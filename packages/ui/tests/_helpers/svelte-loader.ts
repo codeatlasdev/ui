@@ -4,8 +4,12 @@ import { compile, compileModule } from "svelte/compiler";
 /**
  * Teaches `bun test` to import `.svelte` components and `.svelte.[jt]s` rune modules: the one loader of the DOM layer
  * (`generate: "client"`, CSS injected, no virtual CSS modules) and of the SSR layer (`generate: "server"`).
+ *
+ * It is the only loader of its run: from the repository root `bun test` also loads bunfig.toml's unit preload,
+ * whose server-side rune compiler, registered first, would otherwise win over the DOM layer's client one (#2057).
  */
 export function registerSvelteLoader(generate: "client" | "server"): void {
+	plugin.clearAll();
 	// No dead-code elimination: it drops `void version;`, the statement a rune module reads `$state` with to
 	// subscribe, and the module stops reacting under test while the published build keeps it (#1822).
 	const ts = new Bun.Transpiler({ loader: "ts", deadCodeElimination: false });
