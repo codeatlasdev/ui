@@ -115,6 +115,14 @@ For a form, prefer not disabling Save at all: let the submit run, then show a [F
 <IconButton href="tel:+5511999990000" aria-label="Call Ana"><Phone size={16} /></IconButton>
 ```
 
+## Round header tools
+
+`shape="round"` draws an `IconButton` as a circle: the tools of a work-screen header (search, filters, more). A `ghost` round button that opens a menu or a panel keeps its fill (`--ca-action-selected`) while `aria-expanded` is `true`, so the tool shows what is open; `Popover` and `DropdownMenu` triggers set it for you.
+
+```svelte
+<IconButton shape="round" variant="ghost" size="sm" aria-label="More actions"><Ellipsis size={16} /></IconButton>
+```
+
 ## Actions with a label and a value
 
 A row of "Call Campo Grande (67) 3321-0000" buttons breaks badly on a phone: a full-width pill wraps in the middle of the city name, or stacks the number and leaves half the pill empty, and buttons of different sizes sit side by side. Lay it out by width instead:
