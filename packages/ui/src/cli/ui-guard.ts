@@ -760,7 +760,6 @@ export function runGuard(
 ): number {
 	const kit = isKitPackage(cwd) || undefined;
 	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))];
-	if (off.length) log(`off: ${off.join(", ")} (rules in ui-guard.config.json)`);
 	let count = 0;
 	for (const file of files) {
 		const rel = relPosix(cwd, file);

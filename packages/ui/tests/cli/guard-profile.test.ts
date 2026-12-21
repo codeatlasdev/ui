@@ -1,0 +1,80 @@
+import { afterAll, describe, expect, it } from "bun:test";
+import { join } from "node:path";
+import { runDoctor } from "../../src/cli/doctor.ts";
+import { loadGuardConfig } from "../../src/cli/ui-guard-config.ts";
+import { guardSource } from "../../src/cli/ui-guard.ts";
+import { rules } from "../../src/lib/rules/index.ts";
+import { RULE_PROFILES } from "../../src/lib/rules/profiles.ts";
+import { project } from "../_helpers/project";
+import { cleanTmp } from "../_helpers/tmp";
+
+// #1797: a desktop or embedded window (Tauri, Electron) has no browser bar, notch or virtual keyboard, and sets its
+// type on a desktop scale. `"profile": "native"` turns off the rules that only hold in a phone browser; the rest stay.
+afterAll(cleanTmp);
+
+const BIN = join(import.meta.dir, "../../bin/codeatlas-ui.ts");
+const CSS = ":root { font-size: 13px; }\n.tray { height: 100vh; }\n.a { color: #123456; }\n";
+const config = (json: object) =>
+	join(project({ "ui-guard.config.json": JSON.stringify(json) }), "ui-guard.config.json");
+const found = (file: string, profile?: "web" | "native") =>
+	guardSource("app.css", CSS, loadGuardConfig(file, profile))
+		.map((v) => v.rule)
+		.sort();
+
+describe("guard profile (#1797)", () => {
+	it("native drops the phone-browser rules and keeps the others; web keeps them all", () => {
+		expect(found(config({ profile: "native" }))).toEqual(["hex"]);
+		expect(found(config({}))).toEqual(["hex", "px", "viewport-unit"]);
+	});
+
+	it("--profile overrides the config, and a rule turned off stays off in either profile", () => {
+		expect(found(config({ profile: "native" }), "web")).toEqual(["hex", "px", "viewport-unit"]);
+		expect(found(config({ rules: { hex: "off" } }), "native")).toEqual([]);
+	});
+
+	it("lint --profile native names the profile in its off line and reports no 100vh", () => {
+		const root = project({ "src/app.css": CSS });
+		const r = Bun.spawnSync(["bun", BIN, "lint", "--profile", "native"], { cwd: root });
+		const out = r.stdout.toString();
+		expect(out).toMatch(
+			/^off: .*\bpx\b.*\(rules in ui-guard.config.json and the native profile\)$/m
+		);
+		expect(out).toContain("src/app.css:3 hex");
+		expect(out).not.toContain("src/app.css:2 viewport-unit");
+		expect(r.exitCode).toBe(1);
+	});
+
+	// A key that is not the id of a rule `lint` runs (`guard/<name>`) would turn nothing off, silently.
+	it("every profiled rule is a lint rule of the registry", () => {
+		const linted = new Set(rules.flatMap((r) => (r.lint?.startsWith("guard/") ? [r.id] : [])));
+		expect(Object.keys(RULE_PROFILES).filter((id) => !linted.has(id))).toEqual([]);
+	});
+
+	it("an unknown profile stops the run and names the valid ones", () => {
+		expect(() => loadGuardConfig(config({ profile: "desktop" }))).toThrow(
+			'ui-guard.config.json: profile must be "web" or "native"'
+		);
+	});
+});
+
+describe("doctor under the native profile (#1797)", () => {
+	const app = (guard: object) =>
+		project({
+			"package.json": JSON.stringify({
+				dependencies: { svelte: "^5" },
+				devDependencies: { vite: "^8" },
+			}),
+			"index.html": '<meta name="viewport" content="width=device-width, initial-scale=1">',
+			"src/app.css": ":root { font-size: 13px; }\n",
+			"ui-guard.config.json": JSON.stringify(guard),
+		});
+	const ids = (root: string, profile?: "web" | "native") =>
+		runDoctor(root, { log: () => {}, profile }).findings.map((f) => f.id);
+
+	it("does not ask a window for viewport-fit or a 16px root size", () => {
+		expect(ids(app({ profile: "native" }))).not.toContain("viewport-fit");
+		expect(ids(app({ profile: "native" }))).not.toContain("root-font-size");
+		expect(ids(app({}))).toEqual(expect.arrayContaining(["viewport-fit", "root-font-size"]));
+		expect(ids(app({ profile: "native" }), "web")).toContain("viewport-fit");
+	});
+});

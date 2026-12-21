@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { rules as registry } from "../lib/rules/index.ts";
+import { RULE_PROFILES } from "../lib/rules/profiles.ts";
+import type { RuleProfile } from "../lib/rules/types.ts";
 import { type ForbiddenTerm, GUARD_RULES, type GuardRule } from "./ui-guard.ts";
 
 /** `ui-guard.config.json`, read by `lint`, `check` and the MCP `check_svelte`. */
@@ -7,9 +9,13 @@ export interface GuardConfig {
 	allow: string[];
 	forbiddenTerms: ForbiddenTerm[];
 	reloadRoutes: string[];
-	/** Rules the app turns off for every file (`"rules": { "i18n-literal": "off" }`, #1888). */
+	/** Rules off for every file: the app's (`"rules": { "i18n-literal": "off" }`, #1888) and those outside its profile. */
 	off: GuardRule[];
+	/** What kind of app this is (#1797): `web` (default) or `native`, a desktop or embedded window. */
+	profile: RuleProfile;
 }
+
+export const PROFILES: readonly RuleProfile[] = ["web", "native"];
 
 const NAME = "ui-guard.config.json";
 const TERM_KEYS = new Set(["term", "use", "caseSensitive"]);
@@ -68,18 +74,46 @@ function offOf(raw: unknown): GuardRule[] {
 	});
 }
 
+/** `"profile"` (or `--profile`): one of `PROFILES`, `web` when absent. */
+function profileOf(raw: unknown, from: string): RuleProfile {
+	if (raw === undefined) return "web";
+	if (!PROFILES.includes(raw as RuleProfile))
+		throw new Error(
+			`${from} must be ${PROFILES.map((p) => `"${p}"`).join(" or ")}, not ${JSON.stringify(raw)}`
+		);
+	return raw as RuleProfile;
+}
+
+/** The guard rules whose registry entry does not hold in `profile`. */
+const outside = (profile: RuleProfile): GuardRule[] =>
+	registry.flatMap((r) =>
+		r.lint?.startsWith("guard/") && RULE_PROFILES[r.id] && !RULE_PROFILES[r.id].includes(profile)
+			? [r.lint.slice(6) as GuardRule]
+			: []
+	);
+
 /**
- * Reads `ui-guard.config.json` (an absent file is an empty config). Throws naming the file and the entry that is
- * wrong (a `forbiddenTerms` entry that is not a word or `{ term, use?, caseSensitive? }`, a `reloadRoutes` entry
- * that is not a path, a `rules` key that is not a rule), so a typo stops the run instead of checking nothing.
+ * Reads `ui-guard.config.json` (an absent file is an empty config); `profile` (`--profile`) wins over the file's.
+ * Throws naming the file and the entry that is wrong (a `forbiddenTerms` entry that is not a word or
+ * `{ term, use?, caseSensitive? }`, a `reloadRoutes` entry that is not a path, a `rules` key that is not a rule, an
+ * unknown `profile`), so a typo stops the run instead of checking nothing.
  */
-export function loadGuardConfig(file: string): GuardConfig {
-	if (!existsSync(file)) return { allow: [], forbiddenTerms: [], reloadRoutes: [], off: [] };
-	const raw = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+export function loadGuardConfig(file: string, profile?: string): GuardConfig {
+	const raw = existsSync(file)
+		? (JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>)
+		: {};
+	const kind = profile
+		? profileOf(profile, "--profile")
+		: profileOf(raw.profile, `${NAME}: profile`);
 	return {
 		allow: (raw.allow as string[] | undefined) ?? [],
 		forbiddenTerms: termsOf(raw.forbiddenTerms),
 		reloadRoutes: routesOf(raw.reloadRoutes),
-		off: offOf(raw.rules),
+		off: [...new Set([...offOf(raw.rules), ...outside(kind)])],
+		profile: kind,
 	};
 }
+
+/** The line `lint` and `check` print, so a gate never hides a rule silently (#1888, #1797). */
+export const offNote = ({ off, profile }: Pick<GuardConfig, "off" | "profile">): string =>
+	`off: ${off.join(", ")} (rules in ui-guard.config.json${profile === "web" ? "" : ` and the ${profile} profile`})`;

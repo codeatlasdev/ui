@@ -1,9 +1,10 @@
-// The `doctor` checks of how the kit is wired into a Vite app: the theme plugin, the CSS import, the SvelteKit hook and the viewport meta.
+// The `doctor` checks of how the kit is wired into a Vite app: the theme plugin, the CSS import, the SvelteKit hook,
+// the viewport meta and the root font size.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Finding } from "./doctor.ts";
 import { workspaceApps } from "./init-workspace.ts";
-import { lineOf } from "./paths.ts";
+import { lineOf, relPosix } from "./paths.ts";
 
 function read(root: string, path: string): string | null {
 	const file = join(root, path);
@@ -94,4 +95,25 @@ export function noFrameworkFinding(root: string): Finding {
 			"not a SvelteKit, Astro or Vite + Svelte project (no @sveltejs/kit, astro, or svelte and vite dependency)",
 		fix: `run doctor in ${workspaceApps(root)?.join(", ") || "the app directory"}`,
 	};
+}
+
+/** `html { font-size }` or `:root { font-size }` in app CSS rescales every rem token of the kit (#351). */
+export function rootFontFindings(files: string[], root: string): Finding[] {
+	const out: Finding[] = [];
+	for (const file of files.filter((f) => f.endsWith(".css"))) {
+		const src = readFileSync(file, "utf8");
+		for (const rule of src.matchAll(/(^|[}\s,])(html|:root)\s*(?:,[^{]*)?\{([^}]*)\}/g)) {
+			const decl = rule[3].match(/(^|[;\s])font-size\s*:/);
+			if (decl?.index !== undefined)
+				out.push({
+					id: "root-font-size",
+					level: "warn",
+					message: "font-size on html/:root changes the rem base and resizes every component",
+					fix: "set body text with --ca-font-size-body1 (or a typography role) instead",
+					file: relPosix(root, file),
+					line: lineOf(src, (rule.index ?? 0) + rule[0].indexOf("{") + (decl.index ?? 0)),
+				});
+		}
+	}
+	return out;
 }

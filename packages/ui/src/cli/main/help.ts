@@ -36,6 +36,7 @@ Options:
   --format <f> check: text (default), json or agent; tokens export: dart (the only one)
   --fix        doctor: apply the safe fixes (TODO(lib#n) to ca-ui-workaround(#n))
   --dir <p>    project directory (init, brand, doctor; default: cwd)
+  --profile <p>  lint, check, doctor: web (default) or native, a desktop or embedded window (Tauri, Electron): drops the phone-browser rules (raw px, 100vh, safe areas, viewport meta, root font size); wins over "profile" in ui-guard.config.json
   --url <u>    pick: gallery page to open (default: https://ui.codeatlas.com.br/gallery/)
   --timeout <s>  pick: give up after this many seconds (default: 600); audit: one page load (default: 30)
   --viewports <l>  audit: widths, comma separated (default: 360,390,768,1280; 320 always runs the reflow check)

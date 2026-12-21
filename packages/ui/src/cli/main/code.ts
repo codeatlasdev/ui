@@ -9,7 +9,7 @@ import { migrateReact } from "../migrate-react.ts";
 import { migrateSources } from "../migrate-scan.ts";
 import { migrate as runMigrate } from "../migrate.ts";
 import { isHiddenOrVendor, walkFiles } from "../paths.ts";
-import { type GuardConfig, loadGuardConfig } from "../ui-guard-config.ts";
+import { type GuardConfig, loadGuardConfig, offNote } from "../ui-guard-config.ts";
 import { GUARD_RULES, type GuardRule, runGuard } from "../ui-guard.ts";
 import { runWorkarounds } from "../workarounds.ts";
 import type { Command } from "./argv.ts";
@@ -44,7 +44,7 @@ const isGuardRule = (r: string): r is GuardRule => GUARD_NAMES.includes(r);
 const lint: Command = (a) => {
 	let config: GuardConfig;
 	try {
-		config = loadGuardConfig(resolve("ui-guard.config.json"));
+		config = loadGuardConfig(resolve("ui-guard.config.json"), a.flag("profile"));
 	} catch (e) {
 		return fail(e instanceof Error ? e.message : String(e), 2);
 	}
@@ -57,6 +57,7 @@ const lint: Command = (a) => {
 	const unknown = picked?.filter((r) => !isGuardRule(r));
 	if (unknown?.length)
 		return fail(`unknown rule: ${unknown.join(", ")} (rules: ${GUARD_RULES.join(", ")})`, 2);
+	if (config.off.length) console.log(offNote(config));
 	return runGuard(a.args.length ? a.args : ["src"], {
 		...config,
 		rules: picked?.filter(isGuardRule),
@@ -72,6 +73,7 @@ const check: Command = (a, { dist }) => {
 			format: a.flag("format"),
 			emit: a.flag("emit"),
 			baseline: a.has("baseline"),
+			profile: a.flag("profile"),
 		},
 		{
 			cwd,
