@@ -50,7 +50,7 @@ function timeline(o: TimelineOptions): string
 | Type | Declaration | Notes |
 |---|---|---|
 | `BreadcrumbsOptions` | `interface BreadcrumbsOptions extends Common { items: { label: Rich; href?: string }[]; label?: string; tone?: "default" \| "media"; }` |  |
-| `FactsOptions` | `interface FactsOptions extends Common { items: { value: Rich; label: Rich }[]; }` |  |
+| `FactsOptions` | `interface FactsOptions extends Common { items: { value: Rich; label: Rich }[]; tone?: "default" \| "brand"; }` |  |
 | `FloatingLinkOptions` | `interface FloatingLinkOptions extends Common { href: string; label: string; icon?: Rich; external?: boolean; }` |  |
 | `SectionOptions` | `interface SectionOptions extends Common { title?: Rich; intro?: Rich; outro?: Rich; body: Rich; tone?: "default" \| "muted" \| "inverse"; headingLevel?: 2 \| 3; id?: string; }` |  |
 | `TimelineOptions` | `interface TimelineOptions extends Common { items: { label: Rich; title: Rich; text?: Rich }[]; headingLevel?: 2 \| 3 \| 4; }` |  |
@@ -68,6 +68,7 @@ function timeline(o: TimelineOptions): string
 | Field | Type | Notes |
 |---|---|---|
 | `items` | `{ value: Rich; label: Rich }[]` | `value` is shown first and large; `label` is the term of the description list. |
+| `tone?` | `"default" \| "brand"` | `brand`: the values in the brand text colour (`--ca-brand-text`, legible on every surface and in an inverse band). |
 
 ### FloatingLinkOptions
 
