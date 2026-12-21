@@ -116,6 +116,7 @@ carousel({
 
 - **Phone.** One `<details>` wraps the `<nav>`: its `<summary>` is the menu button. Closed, the nav is `display: none` through `::details-content`, because `content-visibility: hidden` leaves the nested summaries in the layout tree. Open, it is a full-width panel under the bar, `max-height: calc(var(--ca-vh) - bar)` with `overflow-y: auto` and `overscroll-behavior: contain`, so nine links still scroll on a short landscape screen. Rows are `--ca-touch-target` (44px) tall and the panel keeps the bottom safe area.
 - **Desktop (900px and up).** The same element is always-visible navigation (`::details-content { display: contents }`, the button hidden), so a browser with scripts off shows it. A group is a dropdown panel.
+- **`menu: "fullscreen"`.** On a phone the open menu covers the screen under the bar in a dark ink, with the bar itself dark while it is open, and its rows are 64px tall in a larger type; the current page is underlined. Desktop is unchanged.
 - **Groups** share one `name` (`id`, default `ca-mk-nav`), so opening one closes the other. Give each header on a page its own `id`.
 
 With scripts off, Tab walks brand, menu button, links; Enter or Space opens the menu and a group. That is the whole feature set. The optional script adds what only script can:

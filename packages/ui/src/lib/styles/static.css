@@ -343,6 +343,15 @@
     .ca-mk-nav__trigger { justify-content: space-between; }
     .ca-mk-nav__sub { padding-inline-start: var(--ca-space-3); }
     .ca-mk-nav__actions { margin-block-start: var(--ca-space-3); flex-direction: column; }
+    /* menu fullscreen: the open menu covers the screen under the bar in the media ink, with large rows. */
+    .ca-mk-nav[data-menu='fullscreen']:has(> .ca-mk-nav__bar > .ca-mk-nav__menu[open]) { animation: none; border-color: transparent; background: var(--ca-mk-media-ink); color: var(--ca-mk-media-fg); text-shadow: none; }
+    .ca-mk-nav[data-menu='fullscreen'] .ca-mk-nav__panel { block-size: calc(var(--ca-vh) - var(--ca-mk-nav-h)); max-block-size: none; padding-block-start: var(--ca-space-6); border: 0; background: var(--ca-mk-media-ink); color: var(--ca-mk-media-fg); text-shadow: none; }
+    .ca-mk-nav[data-menu='fullscreen'] :where(.ca-mk-nav__link, .ca-mk-nav__sublink) { min-block-size: var(--ca-space-16); font-size: var(--ca-font-size-h4); }
+    .ca-mk-nav[data-menu='fullscreen'] .ca-mk-nav__list > li + li { border-block-start: var(--ca-border-width) solid color-mix(in oklab, var(--ca-mk-media-fg) 16%, transparent); }
+    .ca-mk-nav[data-menu='fullscreen'] .ca-mk-nav__sub { color: inherit; background: none; }
+    .ca-mk-nav[data-menu='fullscreen'] .ca-mk-nav__desc { color: color-mix(in oklab, var(--ca-mk-media-fg) 72%, var(--ca-mk-media-ink)); }
+    .ca-mk-nav[data-menu='fullscreen'] :where(.ca-mk-nav__link, .ca-mk-nav__sublink):hover { background: color-mix(in oklab, var(--ca-mk-media-fg) 10%, transparent); }
+    .ca-mk-nav[data-menu='fullscreen'] .ca-mk-nav__link[aria-current='page'] { color: inherit; text-decoration: underline; text-underline-offset: 0.25em; }
   }
 
   /* Wide: the nav is always there (the closed <details> shows its content), groups are dropdowns. */

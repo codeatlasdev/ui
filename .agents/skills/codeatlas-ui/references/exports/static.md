@@ -194,7 +194,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `NavLink` | `interface NavLink extends StaticLink { description?: string; }` |  |
 | `Politeness` | `type Politeness = "polite" \| "assertive";` |  |
 | `Rich` | `type Rich = string \| { html: string };` | Text (escaped) or `{ html }` (trusted markup, written as is). |
-| `SiteHeaderOptions` | `interface SiteHeaderOptions { brand: { name: string; href?: string; logo?: StaticImage }; nav: (StaticLink \| NavGroup)[]; actions?: StaticLink[]; label?: string; locale?: string; id?: string; overlay?: boolean; class?: string; }` |  |
+| `SiteHeaderOptions` | `interface SiteHeaderOptions { brand: { name: string; href?: string; logo?: StaticImage }; nav: (StaticLink \| NavGroup)[]; actions?: StaticLink[]; label?: string; locale?: string; id?: string; overlay?: boolean; menu?: "panel" \| "fullscreen"; class?: string; }` |  |
 | `StaticFormOptions` | `interface StaticFormOptions { action: string; method?: "post" \| "get"; fields: string[]; submit: string; label?: string; hidden?: string; class?: string; }` |  |
 | `StaticImage` | `interface StaticImage { src: string; alt?: string; width?: number; height?: number; srcset?: string; sizes?: string; }` |  |
 | `StaticLink` | `interface StaticLink { label: string; href: string; external?: boolean; current?: boolean; variant?: "primary" \| "secondary"; icon?: Rich; hreflang?: string; lang?: string; }` |  |
@@ -365,6 +365,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `locale?` | `string` | Language of the built-in words. Default `en`. |
 | `id?` | `string` | Needed once more than one header is on a page (exclusive groups share it). Default `ca-mk-nav`. |
 | `overlay?` | `boolean` | Transparent over the hero at the top of the page (put the header just before it), solid once the page scrolls past 24px. CSS only (a scroll-driven animation): a browser without one keeps the header solid. |
+| `menu?` | `"panel" \| "fullscreen"` | The phone menu (below 900px): `panel` (default) under the bar, or `fullscreen`: dark, the whole screen, large rows. |
 | `class?` | `string` |  |
 
 ### StaticFormOptions
