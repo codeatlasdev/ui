@@ -15,6 +15,7 @@ import { explain, findingFrom, getRule, rules, TOPICS } from "../../src/lib/rule
 import type { Rule } from "../../src/lib/rules/types.ts";
 import { ALIVE_MEASURES } from "../../src/lib/testing/alive.ts";
 import { AUDIT_DETECTORS } from "../../src/lib/testing/audit-detectors.ts";
+import { RUNTIME_DETECTORS } from "../../src/lib/testing/audit-runtime.ts";
 import { DETECTORS } from "../../src/lib/testing/detectors.ts";
 import { PAGE_DETECTORS } from "../../src/lib/testing/detectors/page.ts";
 import { built, DIST } from "../_helpers/dist.ts";
@@ -24,7 +25,13 @@ import { built, DIST } from "../_helpers/dist.ts";
 // sources that were read, and claims no more than their kind backs).
 const ROOT = join(import.meta.dir, "../../../..");
 const detectors = [
-	...new Set([...DETECTORS, ...PAGE_DETECTORS, ...ALIVE_MEASURES, ...AUDIT_DETECTORS]),
+	...new Set([
+		...DETECTORS,
+		...PAGE_DETECTORS,
+		...ALIVE_MEASURES,
+		...AUDIT_DETECTORS,
+		...RUNTIME_DETECTORS,
+	]),
 ];
 // ast-grep rules that encode a design rule carry `metadata: { registry: true }`; the repo's own test conventions do not.
 const AST_DIR = join(ROOT, "scripts/lint/ast-grep/rules");

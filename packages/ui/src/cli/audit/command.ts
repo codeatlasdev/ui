@@ -14,7 +14,7 @@ import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;
@@ -34,6 +34,8 @@ export interface AuditArgs {
 	headers?: string[];
 	/** A module whose default export signs in once: `async (page, { url }) => {}`. */
 	login?: string;
+	/** Runtime findings whose message contains one of these are not reported, one per `--runtime-allow`. */
+	runtimeAllow?: string[];
 }
 
 export interface AuditCommandIO {
@@ -94,6 +96,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			parts: io.parts,
 			tap: !a.noTap,
 			timeoutMs: seconds ? seconds * 1000 : undefined,
+			runtimeAllow: a.runtimeAllow,
 			session,
 			cwd: io.cwd,
 			launch: io.launch,

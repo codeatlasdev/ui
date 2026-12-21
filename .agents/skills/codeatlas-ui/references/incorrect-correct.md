@@ -301,6 +301,13 @@ const fullName = $derived(`${first} ${last}`);
 | `status-announced` | A status change is announced | Call `announce(message, politeness)` (one shared live region) or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once. |
 | `repeated-empty` | An empty state is said once | Say it once in one line (`EmptyState` for the group) and give the room to the cards that have content. |
 
+### Runtime
+
+| Rule | Correct | Fix |
+|---|---|---|
+| `runtime-error` | The page runs without errors | Fix the error at the frame named; allow an expected message with `--runtime-allow`. |
+| `failed-request` | The app's own requests succeed | Fix the URL named; a request that may fail shows its error state (`Alert`). |
+
 ### Actions and overlays
 
 | Rule | Correct | Fix |

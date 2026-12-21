@@ -35,6 +35,7 @@ const VALUE_FLAGS = [
 	"storage-state",
 	"login",
 	"ack",
+	"runtime-allow",
 ];
 
 export interface Argv {

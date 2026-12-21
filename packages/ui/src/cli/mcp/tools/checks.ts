@@ -114,6 +114,12 @@ export function registerChecksTools(server: McpServer): void {
 					.describe(
 						"A module (path in the project) whose default export async (page, { url }) signs in once before the routes."
 					),
+				runtimeAllow: z
+					.array(z.string())
+					.optional()
+					.describe(
+						"Runtime findings (uncaught error, console error or warning, failed request to the app) whose message contains one of these are not reported."
+					),
 			},
 		},
 		async (input) => {

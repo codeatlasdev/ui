@@ -1,14 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { EventEmitter } from "node:events";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-	AUDIT_MATRIX,
-	type AuditPage,
-	defineAudit,
-	parseShard,
-	selectVisits,
-} from "../../src/lib/testing/define-audit.ts";
+import { runtime } from "../../src/lib/testing/audit-runtime.ts";
+import { parseShard, selectVisits } from "../../src/lib/testing/audit-shard.ts";
+import { AUDIT_MATRIX, type AuditPage, defineAudit } from "../../src/lib/testing/define-audit.ts";
 
 // #1071: defineAudit generates the config, the spec per visit, the shards and the report, with the verdict
 // behaviours as the default. The page is a fake here; the browser behaviour is in release-audit.e2e.ts.
@@ -281,6 +278,28 @@ describe("defineAudit: a visit", () => {
 		const { expected } = await a.prepare();
 		await a.visit(fakePage([]), expected[0].scene, expected[0].project);
 		expect(order).toEqual(["ready", "detect"]);
+	});
+
+	// #1851: a scene that throws while it hydrates fails the audit with the thrown message.
+	it("reports what threw while the page loaded, under the runtime detector", async () => {
+		const on = new EventEmitter();
+		const page = {
+			...fakePage([]),
+			on: (event: string, handler: (...a: unknown[]) => void) => on.on(event, handler),
+			goto: async () => void on.emit("pageerror", new TypeError("each_key_duplicate")),
+		} as AuditPage;
+		const a = make({ runtime: runtime() });
+		const { expected } = await a.prepare();
+		const rec = await a.visit(page, expected[0].scene, expected[0].project);
+		expect(rec?.findings).toMatchObject([
+			{ detector: "runtime", rule: "runtime-error", severity: "serious" },
+		]);
+		expect(rec?.findings[0].message).toContain("each_key_duplicate");
+		const allowed = make({ runtime: runtime({ allow: ["each_key"] }) });
+		await allowed.prepare();
+		expect((await allowed.visit(page, expected[0].scene, expected[0].project))?.findings).toEqual(
+			[]
+		);
 	});
 
 	it("a visit that is not expected (filtered out) writes nothing and does not throw", async () => {

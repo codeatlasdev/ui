@@ -1,5 +1,6 @@
 import type { ALIVE_MEASURES } from "../testing/alive.js";
 import type { AUDIT_DETECTORS } from "../testing/audit-detectors.js";
+import type { RUNTIME_DETECTORS } from "../testing/audit-runtime.js";
 import type { DetectorName } from "../testing/detectors.js";
 import type { PageDetectorName } from "../testing/detectors/page.js";
 
@@ -29,7 +30,8 @@ export type RuleDetector =
 	| DetectorName
 	| PageDetectorName
 	| (typeof ALIVE_MEASURES)[number]
-	| (typeof AUDIT_DETECTORS)[number];
+	| (typeof AUDIT_DETECTORS)[number]
+	| (typeof RUNTIME_DETECTORS)[number];
 
 export interface Rule {
 	/** Kebab-case and stable. The id of the detector when a detector checks it. */

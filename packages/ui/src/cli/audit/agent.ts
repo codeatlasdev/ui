@@ -20,6 +20,8 @@ export interface AuditScreenInput {
 	storageState?: string;
 	headers?: Record<string, string>;
 	login?: string;
+	/** Runtime findings whose message contains one of these are not reported. */
+	runtimeAllow?: string[];
 }
 
 export interface AuditScreenResult {
@@ -45,6 +47,7 @@ export async function auditScreen(
 			out,
 			parts: io.parts,
 			session,
+			runtimeAllow: input.runtimeAllow,
 			cwd: io.cwd,
 		});
 		const paths = report.routes.flatMap((r) => r.captures.flatMap((c) => [c.top, c.end]));
