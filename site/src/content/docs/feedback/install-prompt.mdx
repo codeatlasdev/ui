@@ -92,6 +92,17 @@ If the browser rejects the install call (the `beforeinstallprompt` event can be 
 
 `installGuide(env)` from `@codeatlasdev/ui/pwa` is the same choice as a pure function: it takes what `detectEnv()` returns, so a server or a test can feed it any user agent.
 
+## Install steps in a dialog
+
+`InstallPrompt` shows itself, on its own rules. When the app offers to install from its own place (a menu item, a help page, a "Get the app" button), open `InstallDialog`: a [Dialog](/docs/feedback/dialog/) with the `InstallGuide` of this browser and system, and an optional `media` above it (a short video of the steps). `bind:open` opens and closes it; `title` replaces the catalog's "Install this app"; the other props go to the `Dialog`.
+
+```svelte
+<Button onclick={() => (open = true)}>Install the app</Button>
+<InstallDialog bind:open>
+  {#snippet media()}<video src="/install-ios.mp4" controls muted playsinline></video>{/snippet}
+</InstallDialog>
+```
+
 ## The first time the app opens
 
 `InstalledWelcome` is a one-time card for the first launch of the installed app (a standalone window, the iOS Home Screen, an Android app): it says the install worked and closes for good (`localStorage`, `storageKey`, default `ca-install-welcomed`). In a browser tab it renders nothing. Mount it once in the root layout next to `InstallPrompt`, and report the close with `onclose`.

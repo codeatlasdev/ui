@@ -628,6 +628,8 @@ Tokens, set on `.ca-annot`: `--ca-annot-ink` (the cursor ring and the text box b
 
 `.ca-install` `.ca-install-dismissed` `.ca-install-title` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
 
+`InstallDialog` (#1829): a `Dialog` (its classes) with `.ca-install-dialog__media` above the guide.
+
 `InstallGuide` (#1113): `.ca-install-guide` (`data-device`, `data-browser`, `data-system`) `.ca-install-guide__step` `.ca-install-guide__where` `.ca-install-guide__text`; the drawn screen is `.ca-install-mock` (`data-device`, `data-kind="bar|list|dialog"`) with `.ca-install-mock__bar` `__pill` `__dot` `__hit` `__list` `__row` `__row--hit` `__icon` `__line` `__line--wide` `__dialog` `__buttons` `__btn` `__btn--hit`. `InstalledWelcome`: `.ca-install-welcome` `.ca-install-welcome__icon` `.ca-install-welcome__body` `.ca-install-welcome__title` `.ca-install-welcome__text`.
 
 ## Offline (UpdateNotice, ConnectionStatus, SendState) (`@codeatlasdev/ui/offline`)
