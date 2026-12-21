@@ -3,14 +3,15 @@
  * plan (`plan.ts`) run two ways. `init` writes it (or, without `--write`, reports the diff), `doctor` compares it with
  * the disk and says what is installed, at which version, and what is stale. Run twice, `init` changes nothing.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { unifiedDiff } from "../diff.ts";
 import { CODEX_HOOKS_FIX, CODEX_PROJECT_FIX } from "./codex-trust.ts";
 import { currentEnvironment, detectAgents, type Environment } from "./detect.ts";
 import { PACKAGE } from "./hooks.ts";
 import { AGENT_IDS, type AgentId, type FileOp, type Op, type PlanContext, plan } from "./plan.ts";
-import { packagedSkillsDir, packageVersion, skillState } from "./skills.ts";
+import { skillState, writeSkill } from "./skill-state.ts";
+import { installedSkillsDir, packagedSkillsDir, packageVersion } from "./skills.ts";
 
 export { AGENT_IDS, type AgentId } from "./plan.ts";
 
@@ -22,7 +23,7 @@ export interface AgentsOptions {
 	log?: (line: string) => void;
 	/** Where `auto` looks beside the project; the real home and PATH by default. */
 	env?: Environment;
-	/** Overrides for tests: the version to pin and the directory to copy skills from. */
+	/** Overrides for tests: the version to pin and the directory to copy skills from when none is installed. */
 	version?: string;
 	skillsDir?: string;
 }
@@ -63,9 +64,11 @@ export function contextFor(
 	root: string,
 	o: Pick<AgentsOptions, "version" | "skillsDir"> = {}
 ): PlanContext {
+	const installed = installedSkillsDir(root);
 	return {
 		version: o.version ?? packageVersion(),
-		skillsDir: o.skillsDir ?? packagedSkillsDir(),
+		skillsDir: installed ?? o.skillsDir ?? packagedSkillsDir(),
+		linkFrom: installed && root,
 		local: dependsOnPackage(root),
 	};
 }
@@ -78,6 +81,7 @@ export function planFor(root: string, agents: readonly AgentId[], ctx: PlanConte
 			existsSync(join(root, "opencode.jsonc")) && !existsSync(join(root, "opencode.json"))
 				? "opencode.jsonc"
 				: "opencode.json",
+		foreign: (path) => skillState(join(root, path), () => new Map()).state === "foreign",
 	});
 }
 
@@ -98,7 +102,7 @@ export interface Entry {
 export function inspect(root: string, ops: readonly Op[]): Entry[] {
 	return ops.map((op): Entry => {
 		if (op.kind === "skill") {
-			const s = skillState(join(root, op.path), op.files);
+			const s = skillState(join(root, op.path), op.files, op.link);
 			if (s.state === "missing") return { op, status: "missing", version: null };
 			if (s.state === "foreign")
 				return { op, status: "foreign", version: null, reason: "a skill of yours with this name" };
@@ -112,16 +116,6 @@ export function inspect(root: string, ops: readonly Op[]): Entry[] {
 		if (current === null || version === null) return { op, status: "missing", version };
 		return { op, status: edit.text === current ? "ok" : "stale", version };
 	});
-}
-
-/** Removes the managed files of a skill that is out of date, then writes the new ones. */
-function writeSkill(root: string, op: Extract<Op, { kind: "skill" }>): void {
-	const dir = join(root, op.path);
-	rmSync(dir, { recursive: true, force: true });
-	for (const [file, body] of op.files) {
-		mkdirSync(dirname(join(dir, file)), { recursive: true });
-		writeFileSync(join(dir, file), body);
-	}
 }
 
 function applyFile(root: string, op: FileOp, write: boolean, log: (l: string) => void) {
@@ -206,18 +200,17 @@ export function initAgents(root: string, o: AgentsOptions): boolean {
 			pending += r.pending;
 			continue;
 		}
-		const s = skillState(join(root, op.path), op.files);
+		const s = skillState(join(root, op.path), op.files, op.link);
+		const verb = s.state === "missing" ? "create" : "update";
+		const copy = () => `${op.path}/ (${op.files().size} files)`;
 		if (s.state === "foreign") log(`  skip    ${op.path}: a ${op.what} of yours with this name`);
 		else if (s.state === "managed" && s.same) log(`  ok      ${op.path} (already set up)`);
 		else if (!o.write) {
 			pending++;
-			log(
-				`  would ${s.state === "missing" ? "create" : "update"}  ${op.path}/ (${op.files.size} files)`
-			);
-		} else {
-			writeSkill(root, op);
-			log(`  ${s.state === "missing" ? "create" : "update"}  ${op.path}/ (${op.files.size} files)`);
-		}
+			log(op.link ? `  would link  ${op.path} -> ${op.link}` : `  would ${verb}  ${copy()}`);
+		} else if (writeSkill(join(root, op.path), op.files, op.link) === "link")
+			log(`  link    ${op.path}`);
+		else log(`  ${op.link ? "copy  " : verb}  ${copy()}`);
 	}
 	if (pending)
 		log(

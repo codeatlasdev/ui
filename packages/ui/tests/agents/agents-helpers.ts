@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildCatalog } from "../../src/cli/check/catalog.ts";
 import type { Git } from "../../src/cli/check/run.ts";
@@ -32,12 +32,22 @@ export function fakeSkills(): string {
 		"ca-build-screen/SKILL.md":
 			"---\nname: ca-build-screen\ndescription: Use when x\n---\n# build\n",
 		"ca-audit/SKILL.md": "---\nname: ca-audit\ndescription: Use when x\n---\n# audit\n",
+		"codeatlas-writing/SKILL.md":
+			"---\nname: codeatlas-writing\ndescription: Use when x\n---\n# writing\n",
 	};
 	for (const [path, content] of Object.entries(skills)) {
 		mkdirSync(dirname(join(dir, path)), { recursive: true });
 		writeFileSync(join(dir, path), content);
 	}
 	return dir;
+}
+
+/** Installs `skillsDir` as the skills of `@codeatlasdev/ui` in `dir`'s `node_modules`; returns that skills directory. */
+export function installPackageSkills(dir: string, skillsDir: string): string {
+	const pkg = join(dir, "node_modules/@codeatlasdev/ui");
+	cpSync(skillsDir, join(pkg, "skills"), { recursive: true });
+	writeFileSync(join(pkg, "package.json"), '{"name":"@codeatlasdev/ui","version":"9.9.9"}\n');
+	return join(pkg, "skills");
 }
 
 /** Every file under `root` (relative, `/`-separated) with its content, `.git` and `node_modules` left out. */

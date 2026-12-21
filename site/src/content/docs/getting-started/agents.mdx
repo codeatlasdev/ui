@@ -45,7 +45,9 @@ The hooks close the loop on their own: after each edit the agent sees only the f
 
 ## What it writes
 
-Every agent gets the same three skills (`codeatlas-ui`, and the two commands `ca-build-screen` and `ca-audit`), copied from the installed package so they always match its code, and the routing block in `AGENTS.md` with the definition of done. Skills go in `.agents/skills`, which Codex, Cursor, Gemini CLI, Copilot, OpenCode and omp read; Claude Code reads `.claude/skills` instead. The hooks write the session baseline to `.codeatlas/`, which `init` adds to `.gitignore`.
+Every agent gets every skill the package ships (`codeatlas-ui`, the two commands `ca-build-screen` and `ca-audit`, `codeatlas-dx` and `codeatlas-writing`) and the routing block in `AGENTS.md` with the definition of done. Skills go in `.agents/skills`, which Codex, Cursor, Gemini CLI, Copilot, OpenCode and omp read; Claude Code reads `.claude/skills` instead. The hooks write the session baseline to `.codeatlas/`, which `init` adds to `.gitignore`.
+
+When the package is installed in `node_modules` (the app's own, or a workspace root's above it), each skill is a symlink to `node_modules/@codeatlasdev/ui/skills/<name>` (a junction on Windows), and `init` lists the links in `.gitignore`. A package update then updates the skills with no new `init`, and no skill file is committed. Without the package installed, each skill is a copy stamped with the version that wrote it; `codeatlas-ui doctor --agents` reports a stale copy and `init --agents <agent> --write` refreshes it. A skill directory of your own under the same name is never touched.
 
 | Agent | Files | Hooks |
 |---|---|---|

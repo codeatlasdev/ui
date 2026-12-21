@@ -45,6 +45,14 @@ export function blockStart(src: string | null, fence: Fence): string | null {
 	return src.slice(start, src.indexOf("\n", start) < 0 ? undefined : src.indexOf("\n", start));
 }
 
+/** The lines inside the block in `src`, without its markers; empty when there is no block. */
+export function blockLines(src: string | null, fence: Fence): string[] {
+	const first = blockStart(src, fence);
+	if (!src || first === null) return [];
+	const from = src.indexOf(first) + first.length;
+	return src.slice(from, src.indexOf(fence.close, from)).split("\n").filter(Boolean);
+}
+
 export type Json = Record<string, unknown>;
 
 /** The indentation the file already uses (a tab, or the width of its first indented line), two spaces for a new one. */

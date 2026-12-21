@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { runAgentsDoctor } from "../../src/cli/agents/doctor.ts";
 import { initAgents } from "../../src/cli/agents/index.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
-import { agentProject, fakeSkills, read, write } from "./agents-helpers";
+import { agentProject, fakeSkills, installPackageSkills, read, write } from "./agents-helpers";
 
 afterAll(cleanTmp);
 
@@ -57,6 +57,20 @@ describe("doctor --agents", () => {
 		// init fixes it, and the doctor agrees
 		init(root, ["claude", "omp"], "2.0.0");
 		expect(doctor(root, "2.0.0").text).toContain("everything installed is up to date");
+	});
+
+	it("calls linked skills and the .gitignore two agents share current", () => {
+		const root = agentProject();
+		installPackageSkills(root, skillsDir);
+		init(root, ["claude", "codex"], "1.0.0");
+		const { reports, text } = doctor(root, "1.0.0");
+		for (const r of reports.filter((r) => r.installed)) expect(r.stale, r.agent).toEqual([]);
+		expect(text).toContain("everything installed is up to date");
+		const claude = reports.find((r) => r.agent === "claude");
+		expect(claude?.ok.map((e) => e.op.path)).toContain(".claude/skills/codeatlas-ui");
+		// a new package version changes the pinned commands, never a linked skill
+		const later = doctor(root, "2.0.0").reports.flatMap((r) => r.stale);
+		expect(later.filter((e) => e.op.kind === "skill")).toEqual([]);
 	});
 
 	it("reports a hook or an MCP entry that was removed as missing, while the rest is still installed", () => {
