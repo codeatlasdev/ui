@@ -177,7 +177,7 @@ Every numbered demo (`site/src/demos/<group>/<page>/<Variant>.svelte`, id in `si
 
 2. **Svelte 5 runes**: all code uses runes (`$state`, `$derived`, `$effect`, `$props`). Never use legacy `writable`/`readable`.
 
-3. **`{@const}`**: valid only as an immediate child of `{#each}`, `{#if}`, `{#snippet}`, `{:else}`, or `Component`. Never inside `<div>` or another element.
+3. **`{@const}`**: valid only as an immediate child of `{#each}`, `{#if}`, `{#snippet}`, `{:else}`, or `Component`. Never inside `<div>` or another element. Svelte 5.62 deprecates it for `{const x = …}`, which needs 5.56: the package supports `^5.33`, so `{@const}` stays until 6.0 and that one warning is off here (`packages/ui/scripts/svelte-check.ts`, `site/svelte.config.js`). `class:` and our own `use:` are gone: write `class={[…]}` and `{@attach name(options)}`.
 
 4. **`svelte:component`**: deprecated in runes mode. Use `{@const Icon = X}<Icon />` or `<X />` directly.
 
