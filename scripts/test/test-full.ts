@@ -46,9 +46,7 @@ const building = step(
 	() => runAsync(["bun", "run", "--cwd", "site", "build"]),
 	", beside the tests"
 );
-await step("unit", () => run(["bun", "run", "test"]));
-await step("DOM", () => run(["bun", "run", "test:dom"]));
-await step("SSR", () => run(["bun", "run", "--cwd", "packages/ui", "test:ssr"]));
+await step("unit, DOM, SSR", () => run(["bun", "run", "test"]));
 await building;
 if (failed.includes("build site")) process.exit(1);
 

@@ -94,8 +94,10 @@ jobs:
       # is a run of its own beside the unit shards, not part of them (#1354). The files that take seconds (the manifest
       # builds, the CLI spawns) are `*.slow.ts`, run by `validate` only (#1654), so no shard's `bun test` is over ~1 s here.
       - if: matrix.shard == 3
-        run: bun run test:dom
-        working-directory: packages/ui
+        run: bun run test --layer=dom
+      # Server renders (`*.ssr.test.ts`, ~1 s): only the release gate ran them before #2156.
+      - if: matrix.shard == 5
+        run: bun run test --layer=ssr
       - uses: ./.github/actions/budget
 
   secrets:
