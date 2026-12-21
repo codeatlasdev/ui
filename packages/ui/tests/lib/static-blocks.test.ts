@@ -856,6 +856,13 @@ describe("card badge and footer, contact image", () => {
 });
 
 describe("overlay header", () => {
+	it("menu fullscreen is a data attribute the phone layout reads (#1837)", () => {
+		const header = (menu?: "panel" | "fullscreen") =>
+			mount(S.siteHeader({ brand: { name: "A" }, nav: [], menu })).querySelector("header");
+		expect(header("fullscreen")?.getAttribute("data-menu")).toBe("fullscreen");
+		expect(header()?.hasAttribute("data-menu")).toBe(false);
+	});
+
 	it("overlay is a data attribute the stylesheet reads; the nav enhancer leaves it alone", () => {
 		const header = (overlay?: boolean) =>
 			mount(S.siteHeader({ brand: { name: "A" }, nav: [], overlay })).querySelector(

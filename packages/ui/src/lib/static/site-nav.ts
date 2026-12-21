@@ -45,6 +45,8 @@ export interface SiteHeaderOptions {
 	 * scrolls past 24px. CSS only (a scroll-driven animation): a browser without one keeps the header solid.
 	 */
 	overlay?: boolean;
+	/** The phone menu (below 900px): `panel` (default) under the bar, or `fullscreen`: dark, the whole screen, large rows. */
+	menu?: "panel" | "fullscreen";
 	class?: string;
 }
 
@@ -79,5 +81,5 @@ export function siteHeader(o: SiteHeaderOptions): string {
 		"ca-mk-actions",
 		"ca-mk-nav__actions ca-mk-actions"
 	);
-	return `<header class="ca-mk-nav${o.class ? ` ${escapeHtml(o.class)}` : ""}"${attrs({ "data-overlay": o.overlay })}><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${escapeHtml(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${escapeHtml(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
+	return `<header class="ca-mk-nav${o.class ? ` ${escapeHtml(o.class)}` : ""}"${attrs({ "data-overlay": o.overlay, "data-menu": o.menu })}><div class="ca-mk-nav__bar">${brand}<details class="ca-mk-nav__menu" data-ca-nav><summary class="ca-mk-nav__toggle">${escapeHtml(m.menu)}</summary><nav class="ca-mk-nav__panel" aria-label="${escapeHtml(label)}"><ul class="ca-mk-nav__list">${o.nav.map(entry).join("")}</ul>${cta}</nav></details></div></header>`;
 }
