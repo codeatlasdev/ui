@@ -3,6 +3,7 @@
   // in place of the rail and panel (brand at the start, `actions` at the end). Modules that do not fit go to a trailing "More"
   // menu; the current one never does. Below the shell's mobile breakpoint the shell shows the mobile header
   // and the bottom navigation, as with the rail. Shells that do not import it keep all of this out of their bundle.
+  import './top-nav.css';
   import { Ellipsis } from '@lucide/svelte';
   import { getContext, onMount, tick } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -19,8 +20,14 @@
   const tb = useMessages(shellBar);
 
   interface Props {
-    /** The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). */
-    modules: NavModule[];
+    /** The modules of the shell (the same list you give `AppShellLayout`, filtered the same way). Not read with `children`. */
+    modules?: NavModule[];
+    /**
+     * Your own navigation in place of the module links and their More menu, between `brand` and `actions`: a
+     * `NavigationMenu variant="pill"` for grouped pills with sectioned panels. The bar keeps its height, so the
+     * shell's top inset still matches it. #1818
+     */
+    children?: Snippet;
     /** Current path; defaults to the one of the enclosing `AppShellLayout`. */
     pathname?: string;
     /** A plain click on a module goes here with its first path; defaults to the `onNavigate` of the enclosing `AppShellLayout`. */
@@ -32,7 +39,7 @@
     class?: string;
   }
 
-  let { modules, pathname, onNavigate, brand, actions, class: className = '' }: Props = $props();
+  let { modules = [], pathname, onNavigate, brand, actions, children, class: className = '' }: Props = $props();
   const shell = getContext<SidebarState | undefined>('appshell');
   // No module matches: none is current (the rail's fallback to the first module would light a wrong link here).
   const activeIndex = $derived(matchModuleIndex(modules, pathname ?? shell?.pathname ?? ''));
@@ -99,6 +106,9 @@
 
 <header class="ca-top-nav {className}" data-ca-blur-layer="chrome">
   {#if brand}<div class="ca-top-nav__brand">{@render brand()}</div>{/if}
+  {#if children}
+    <div class="ca-top-nav__slot">{@render children()}</div>
+  {:else}
   <nav class="ca-top-nav__nav" aria-label={t().appShell.moduleNavigation} bind:this={nav}>
     <ul class="ca-top-nav__list" role="list">
       {#each split.shown as i (modules[i].id)}
@@ -144,6 +154,7 @@
       </li>
     </ul>
   </nav>
+  {/if}
   {#if actions}<div class="ca-top-nav__actions">{@render actions()}</div>{/if}
 </header>
 
@@ -194,157 +205,11 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    .ca-top-nav {
-      position: relative;
-      z-index: var(--ca-z-nav);
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-4);
-      height: var(--ca-header-height);
-      padding-inline: var(--ca-space-4);
-      box-sizing: border-box;
-      background-color: var(--ca-glass-tint-chrome);
-      box-shadow: inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-outline-subtle);
-    }
-    /* No transparency asked: an opaque fill (the blur layer is already off); forced colours: the system canvas. */
-    @media (prefers-reduced-transparency: reduce) {
-      .ca-top-nav { background-color: var(--ca-glass-tint-solid); }
-    }
-    @media (forced-colors: active) {
-      .ca-top-nav { background-color: Canvas; box-shadow: none; }
-    }
-
-    .ca-top-nav__brand {
-      display: flex;
-      align-items: center;
-      flex: none;
-    }
-
-    /* Takes what the brand and the actions leave: its width never depends on its own content (the split reads it). */
-    .ca-top-nav__nav {
-      position: relative;
-      flex: 1 1 0;
-      min-width: 0;
-      overflow: hidden;
-    }
-    .ca-top-nav__list,
-    .ca-top-nav__ruler {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-1);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .ca-top-nav__ruler {
-      position: absolute;
-      inset-block-start: 0;
-      inset-inline-start: 0;
-      inline-size: max-content;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .ca-top-nav__link {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: var(--ca-space-1-5);
-      min-height: var(--ca-control-height);
-      padding: 0 var(--ca-space-3);
-      border: none;
-      border-radius: var(--ca-radius-md);
-      background: transparent;
-      color: var(--ca-text-secondary);
-      font: inherit;
-      font-size: var(--ca-font-size-body2);
-      font-weight: var(--ca-font-weight-medium);
-      white-space: nowrap;
-      text-decoration: none;
-      cursor: pointer;
-      transition:
-        background var(--ca-paint-fast) var(--ca-ease-standard),
-        color      var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-    .ca-top-nav__link:hover {
-      background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
-      color: var(--ca-text-primary);
-    }
-    .ca-top-nav__link--active {
-      background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
-      color: var(--ca-brand-text);
-    }
-    .ca-top-nav__link { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
-
-    /* The marker sits on the label's end: the bar's badge is a dot or a count beside the text, not on a corner. */
+    /* `NavModuleBadge` sits on the label's end: a dot or a count beside the text, not on a corner. The rest is top-nav.css. */
     .ca-top-nav__link :global(.ca-nav-module-badge),
-    .ca-top-nav__dot {
-      position: static;
-      flex: none;
-    }
-    .ca-top-nav__dot {
-      width: var(--ca-space-2);
-      height: var(--ca-space-2);
-      border-radius: var(--ca-radius-round);
-      background: var(--ca-brand-fill);
-    }
-
-    .ca-top-nav__actions {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      flex: none;
-    }
-
-    /* The "More" menu: a popover (top layer) under the button; JS writes the two offsets. */
-    .ca-top-nav__menu {
-      position: fixed;
-      inset: auto;
-      inset-inline-start: auto;
-      inset-block-start: var(--ca-top-menu-y, var(--ca-header-height));
-      inset-inline-end: calc(100vw - var(--ca-top-menu-x, 100vw));
-      margin: 0;
-      padding: var(--ca-space-1);
-      list-style: none;
-      min-width: calc(var(--ca-space-unit) * 40);
-      max-block-size: calc(var(--ca-vh) - var(--ca-header-height));
-      overflow-y: auto;
-      border-radius: var(--ca-radius-lg);
-      color: var(--ca-text-primary);
-    }
-    .ca-top-nav__menu-item {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      min-height: var(--ca-control-height);
-      padding: 0 var(--ca-space-3);
-      border-radius: var(--ca-radius-sm);
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body2);
-      text-decoration: none;
-      cursor: pointer;
-      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-    }
-    .ca-top-nav__menu-item:hover,
-    .ca-top-nav__menu-item:focus-visible { background: var(--ca-action-hover); }
-    .ca-top-nav__menu-label {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
     .ca-top-nav__menu-item :global(.ca-nav-module-badge) {
       position: static;
       flex: none;
-    }
-    /* Drawn by CSS, like the badge: text in the link would join its visible label and the name could not contain it. */
-    .ca-top-nav__menu-item[data-shortcut]::after {
-      content: attr(data-shortcut);
-      flex: none;
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
     }
 }
 </style>
