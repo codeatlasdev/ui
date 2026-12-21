@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { detectOptIn } from "./opt-in.ts";
 import { detectPage } from "./page.ts";
 
 // #1850: a menu closed with Escape must give focus back to its trigger. The menu here is plain DOM: a click opens it
@@ -33,7 +34,7 @@ function menu(restore: boolean) {
 	$("d").onclick = () => toggle($("d"), $("p"), $("p").hidden === true);
 }
 const found = async () =>
-	(await detectPage(window, { only: ["focus-return"] })).map((f) => f.message);
+	(await detectOptIn(window, { only: ["focus-return"] })).map((f) => f.message);
 
 describe("focus-return (#1850)", () => {
 	it("reports a menu whose Escape drops focus on the body", async () => {
@@ -51,11 +52,12 @@ describe("focus-return (#1850)", () => {
 	});
 });
 
-describe("focus-return is opt-in (#2122)", () => {
-	it("runs only when only names it", async () => {
+describe("focus-return is not detectPage's (#2126)", () => {
+	it("detectPage does not take it", async () => {
 		menu(false);
-		const all = await detectPage(window);
-		expect(all.some((f) => f.detector === "focus-return")).toBe(false);
-		expect((await detectPage(window, { only: ["focus-return"] })).length).toBeGreaterThan(0);
+		await expect(detectPage(window, { only: ["focus-return" as never] })).rejects.toThrow(
+			"unknown detector: focus-return"
+		);
+		expect((await detectOptIn(window, { only: ["focus-return"] })).length).toBeGreaterThan(0);
 	});
 });

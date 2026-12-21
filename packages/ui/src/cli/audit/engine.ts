@@ -10,7 +10,7 @@ import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
 import type { AuditBrowser, AuditBrowserPage, AuditState } from "./browser.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
-import { judgePage } from "./judge.ts";
+import { judgePage, type OptInDetectorName } from "./judge.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
 import {
 	type AuditFinding,
@@ -55,8 +55,8 @@ export interface AuditOptions {
 	settleMs?: number;
 	/** Runtime findings (an error, a console message, a failed request) whose message contains or matches one of these are not reported. */
 	runtimeAllow?: (string | RegExp)[];
-	/** Opt-in detectors to run as well (`OPT_IN_PAGE_DETECTORS`: `focus-return`, `painted-over`, …; #2122). */
-	detectors?: readonly string[];
+	/** Opt-in detectors to run as well (`OPT_IN_DETECTORS`: `focus-return`, `painted-over`, …; #2122). */
+	detectors?: readonly OptInDetectorName[];
 	/** Routes behind a login: a storage state, extra headers, a login run once (`session.ts`). */
 	session?: AuditSession;
 	cwd?: string;

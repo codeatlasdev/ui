@@ -38,7 +38,7 @@
 	"./utils/format": 2663,
 	"./rules": 22081,
 	"./testing/detectors": 11206,
-	"./testing/detectors/page": 16344,
+	"./testing/detectors/page": 14503,
 	"./testing/audit": 6002,
 	"./testing/audit/node": 5043,
 	"./map/layers": 24209,
@@ -65,5 +65,6 @@
 	"./offline/worker-data": 486,
 	"./static/carousel-controls": 627,
 	"./static/form-honeypot": 375,
-	"./testing/audit/runtime": 890
+	"./testing/audit/runtime": 890,
+	"./testing/detectors/opt-in": 3965
 }

@@ -1,6 +1,6 @@
 /**
  * Detectors of standards and of the components (#1580, #1581): `@codeatlasdev/ui/testing/detectors/page`.
- * Seventeen checks that run on a rendered page, after the ones of `@codeatlasdev/ui/testing/detectors`.
+ * Thirteen checks that run on a rendered page, after the ones of `@codeatlasdev/ui/testing/detectors`.
  * Same contract: findings are `{ detector, rule, severity, message, selector, rect }` and
  * `explain()` of `@codeatlasdev/ui/rules` adds the registry's check, why and fix.
  *
@@ -13,13 +13,13 @@
  *
  * | Detector | Needs |
  * |---|---|
- * | `target-size`, `modal-stack`, `button-hierarchy`, `line-length`, `off-scale`, `focus-obscured`, `text-spacing`, `text-zoom`, `reimplemented-component`, `contract`, `part-override`, `unreachable-content`, `painted-over`, `focus-return` | A Playwright `Page` or the `Window` this code runs in (a plain document) |
+ * | `target-size`, `modal-stack`, `button-hierarchy`, `line-length`, `off-scale`, `focus-obscured`, `text-spacing`, `text-zoom`, `reimplemented-component`, `contract`, `part-override` | A Playwright `Page` or the `Window` this code runs in (a plain document) |
  * | `reflow` | A Playwright `Page` (`setViewportSize`): it resizes the viewport to 320 px and back |
  * | `reduced-motion` | A Playwright `Page` (`emulateMedia`): it emulates `prefers-reduced-motion: reduce` and back |
  *
- * By default `detectPage` runs every detector the target can drive but `OPT_IN_PAGE_DETECTORS`, which run only when
- * named; `only` names them, and a name the target cannot drive throws. `text-spacing` and `text-zoom` change and put
- * back page styles; `focus-obscured` moves focus and scrolls and puts both back; `focus-return` presses keys.
+ * By default `detectPage` runs every detector the target can drive; `only` names the ones to run, and a name the target
+ * cannot drive throws. `text-spacing` and `text-zoom` change and put back page styles; `focus-obscured` moves focus and
+ * scrolls and puts both back. The opt-in detectors are `@codeatlasdev/ui/testing/detectors/opt-in`.
  *
  * `owner` says where the defect lives: `library` is a `ca-*` element with no override of the app (no app rule
  * outside the library's `ca.*` layers matches it, no inline style); `app` is app markup or a `ca-*` element the
@@ -40,13 +40,11 @@ import {
 	type PageThresholds,
 	type Phase,
 } from "./page-defaults.js";
-import { lateDetectors } from "./page-late.js";
 import { rest, settle } from "./rest.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
 
 export { observeNativeDialogs } from "./native-dialogs.js";
-export { OPT_IN_PAGE_DETECTORS } from "./page-defaults.js";
 
 export {
 	PAGE_DEFAULTS,
@@ -1385,7 +1383,6 @@ export async function detectPage(
 			}
 		}
 	}
-	out.push(...(await lateDetectors(run, page, o, named)));
 
 	return bySeverity(out);
 }

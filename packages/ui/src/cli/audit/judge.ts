@@ -1,32 +1,27 @@
 // What one audit visit runs on the page (split from engine.ts): every detector of `detect` but the tap pass (its own
-// step), and the detectors of `detectPage` but reflow (a visit of its own), `part-override` without `parts.json`,
-// and the opt-in ones (`OPT_IN_PAGE_DETECTORS`) unless `--detectors` names them (#2122).
+// step), the detectors of `detectPage` but reflow (a visit of its own) and `part-override` without `parts.json`, and
+// the opt-in detectors `--detectors` names (#2122, #2126).
 import { DETECTORS, detect, type Finding } from "../../lib/testing/detectors.ts";
-import {
-	detectPage,
-	OPT_IN_PAGE_DETECTORS as OPT_IN,
-	PAGE_DETECTORS,
-	type PageLike,
-} from "../../lib/testing/detectors/page.ts";
+import { detectOptIn, type OptInDetectorName } from "../../lib/testing/detectors/opt-in.ts";
+import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
+
+export type { OptInDetectorName };
 
 const NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
 
 /** The `detectPage` detectors a visit runs. */
-export const visitPageDetectors = (o: { parts?: PartsData; detectors?: readonly string[] }) =>
-	PAGE_DETECTORS.filter((d) =>
-		d === "reflow" || (d === "part-override" && !o.parts)
-			? false
-			: !OPT_IN.includes(d) || !!o.detectors?.includes(d)
-	);
+export const visitPageDetectors = (o: { parts?: PartsData }) =>
+	PAGE_DETECTORS.filter((d) => d !== "reflow" && (d !== "part-override" || !!o.parts));
 
-/** Every finding of `detect` and `detectPage` on the page as it is. */
+/** Every finding of `detect`, `detectPage` and the named opt-in detectors on the page as it is. */
 export async function judgePage(
 	page: PageLike,
-	o: { parts?: PartsData; detectors?: readonly string[] }
+	o: { parts?: PartsData; detectors?: readonly OptInDetectorName[] }
 ): Promise<Finding[]> {
 	return [
 		...(await detect(page, { only: NO_TAP })),
 		...(await detectPage(page, { only: visitPageDetectors(o), parts: o.parts })),
+		...(o.detectors?.length ? await detectOptIn(page, { only: o.detectors }) : []),
 	];
 }

@@ -1,7 +1,10 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OPT_IN_PAGE_DETECTORS as OPT_IN } from "../../lib/testing/detectors/page-defaults.ts";
+import {
+	OPT_IN_DETECTORS as OPT_IN,
+	type OptInDetectorName,
+} from "../../lib/testing/detectors/opt-in.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { findDevUrl } from "../dev-url.ts";
 import {
@@ -84,8 +87,10 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 	const schemes = list(a.schemes);
 	if (schemes && (schemes.length === 0 || schemes.some((s) => s !== "light" && s !== "dark")))
 		return fail(`--schemes must be light, dark or both (default ${DEFAULT_SCHEMES.join(",")})`);
-	const detectors = list(a.detectors);
-	const unknown = detectors?.filter((d) => !(OPT_IN as readonly string[]).includes(d));
+	const named = list(a.detectors);
+	const optIn = (d: string): d is OptInDetectorName => (OPT_IN as readonly string[]).includes(d);
+	const unknown = named?.filter((d) => !optIn(d));
+	const detectors = named?.filter(optIn);
 	if (unknown?.length)
 		return fail(
 			`--detectors takes the opt-in detectors (${OPT_IN.join(", ")}), got "${unknown.join(", ")}"`
