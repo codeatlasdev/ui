@@ -8,6 +8,7 @@ import { compositeOver, evalColor } from "../utils/css-color-mix.js";
 import type { ParsedColor } from "../utils/css-color.js";
 import { contrastRatio } from "../utils/palette-generator.js";
 import { BUILTIN_PRESETS } from "./builtins.js";
+import { glassOverlayIssues } from "./contrast-glass.js";
 import { CONTRAST_PAIRS, SURFACE_TOKENS as REGISTRY_SURFACES, SURFACES } from "./contrast-pairs.js";
 import { missingAliases, presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
 import { ERROR_FILL, oklchCss, SEMANTIC_TONES } from "./semantic-tones.js";
@@ -87,54 +88,6 @@ export function contrastFloors(): Record<string, string> {
 	return out;
 }
 
-/** Text roles an overlay carries, and the pages behind it that are the worst case: a see-through fill is only as readable as the page under it. */
-const OVERLAY_TEXT = ["text", "textSecondary", "textHint"] as const;
-const WORST_PAGES: readonly ParsedColor["rgb"][] = [
-	[0, 0, 0],
-	[1, 1, 1],
-];
-
-/**
- * `glass.overlayFill` as a finding: the overlay's text (`text`, `textSecondary`, `textHint`) on that fill, composited
- * over a white and a black page, under 4.5:1. Measured on the default preset and every brand preset, in both schemes.
- */
-function glassOverlayIssues(
-	t: Pick<ResolvedTheme, "presets"> & Partial<Pick<ResolvedTheme, "glass" | "defaultPreset">>
-): PresetContrastIssue[] {
-	const alpha = t.glass?.overlayFill;
-	if (alpha === undefined) return [];
-	const first = BUILTIN_PRESETS.find((p) => p.id === (t.defaultPreset ?? "amber"));
-	const issues: PresetContrastIssue[] = [];
-	for (const p of [...(first ? [first] : []), ...t.presets]) {
-		const tokens = presetTokens(p);
-		for (const scheme of ["light", "dark"] as const) {
-			const vars = tokens[scheme];
-			const fill = evalColor(vars["--ca-surface-floating"] ?? vars["--ca-surface-overlay"] ?? "");
-			if (!fill) continue;
-			let worst = Number.POSITIVE_INFINITY;
-			let weakest: (typeof OVERLAY_TEXT)[number] = "text";
-			for (const page of WORST_PAGES) {
-				const bg = compositeOver({ ...fill, alpha: fill.alpha * alpha }, page);
-				for (const role of OVERLAY_TEXT) {
-					const color = evalColor(vars[ROLE_TOKENS[role]] ?? "");
-					if (!color) continue;
-					const ratio = wcagRatio(compositeOver(color, bg), bg);
-					if (ratio < worst) [worst, weakest] = [ratio, role];
-				}
-			}
-			if (worst >= AA) continue;
-			issues.push({
-				preset: p.id,
-				scheme,
-				role: weakest,
-				ratio: worst,
-				message: `preset "${p.id}" (${scheme}): ${weakest} on glass.overlayFill ${alpha} is ${worst.toFixed(2)}:1 over a white or black page, under the 4.5:1 WCAG AA minimum for overlay text (${ROLE_TOKENS[weakest]} on the overlay fill). Raise overlayFill; 0.94 holds.`,
-			});
-		}
-	}
-	return issues;
-}
-
 /**
  * Hand-set roles of a brand preset that miss WCAG AA, as findings:
  * - `brandContrast` on `brandFill` under 4.5:1 (a role left unset is measured from the generated
@@ -152,86 +105,120 @@ export function presetContrastIssues(
 		const tokens = presetTokens(p);
 		for (const scheme of ["light", "dark"] as const) {
 			const set = p.colors?.[scheme];
-			const vars = tokens[scheme];
-			for (const pair of FILL_PAIRS) {
-				if (!set?.[pair.fill] && !set?.[pair.label]) continue;
-				const fill = vars[ROLE_TOKENS[pair.fill]] ?? pair.fallback;
-				const text = vars[ROLE_TOKENS[pair.label]];
-				const ratio = fill && text ? contrastRatio(fill, text) : null;
-				if (ratio !== null && ratio < AA)
-					issues.push({
-						preset: p.id,
-						scheme,
-						ratio,
-						message: `preset "${p.id}" (${scheme}): ${pair.label} ${text} on ${pair.fill} ${fill} is ${ratio.toFixed(2)}:1, under the 4.5:1 WCAG AA minimum for ${pair.use} text. Pick a darker/lighter pair.`,
-					});
-			}
-			if (!set) continue;
-			const surfaces = SURFACE_TOKENS.map((s) => evalColor(vars[s] ?? ""))
-				.filter((c): c is ParsedColor => c !== null)
-				.map((c) => compositeOver(c, [1, 1, 1]));
-			for (const pair of STATUS_PAIRS) {
-				if (set[pair.muted] === undefined && set[pair.fg] === undefined) continue;
-				const shipped = SEMANTIC_TONES[scheme][pair.tone as keyof (typeof SEMANTIC_TONES)["light"]];
-				const tone = vars[pair.tone] ?? (shipped ? oklchCss(shipped) : "");
-				const primary = vars["--ca-text-primary"] ?? "";
-				const muted = evalColor(
-					vars[ROLE_TOKENS[pair.muted]] ?? `color-mix(in oklab, ${tone} 14%, transparent)`
-				);
-				const text = evalColor(
-					vars[ROLE_TOKENS[pair.fg]] ?? `color-mix(in oklab, ${tone} 65%, ${primary})`
-				);
-				if (!muted || !text || surfaces.length === 0) continue;
-				const worst = Math.min(
-					...surfaces.map((s) => {
-						const bg = compositeOver(muted, s);
-						return wcagRatio(compositeOver(text, bg), bg);
-					})
-				);
-				if (worst >= AA) continue;
-				const role = set[pair.fg] === undefined ? pair.muted : pair.fg;
-				issues.push({
-					preset: p.id,
-					scheme,
-					ratio: worst,
-					message: `preset "${p.id}" (${scheme}): ${role} text ${vars[ROLE_TOKENS[pair.fg]] ?? "(derived)"} on ${pair.muted} ${vars[ROLE_TOKENS[pair.muted]] ?? "(derived)"} is ${worst.toFixed(2)}:1 after compositing alpha, under the 4.5:1 WCAG AA minimum for status text. Pick a darker/lighter pair.`,
-				});
-			}
-			for (const { role, min, use } of MEASURED_ROLES) {
-				if (set[role] === undefined) continue;
-				const color = evalColor(vars[ROLE_TOKENS[role]] ?? "");
-				if (!color || surfaces.length === 0) continue;
-				const worst = Math.min(...surfaces.map((s) => wcagRatio(compositeOver(color, s), s)));
-				if (worst >= min) continue;
-				issues.push({
-					preset: p.id,
-					scheme,
-					...(role === "text" || role === "textSecondary" || role === "textHint" ? { role } : {}),
-					ratio: worst,
-					message: `preset "${p.id}" (${scheme}): ${role} ${vars[ROLE_TOKENS[role]]} is ${worst.toFixed(2)}:1 on its surface after compositing alpha, under the ${min}:1 WCAG minimum for ${use}. Raise its opacity or lighten/darken it.`,
-				});
-			}
-			// A hover or selected fill sits between a surface and the text drawn on it.
-			for (const role of FILL_ROLES) {
-				if (set[role] === undefined) continue;
-				const fill = evalColor(vars[ROLE_TOKENS[role]] ?? "");
-				const text = evalColor(vars["--ca-text-primary"] ?? "");
-				if (!fill || !text || surfaces.length === 0) continue;
-				const worst = Math.min(
-					...surfaces.map((s) => {
-						const bg = compositeOver(fill, s);
-						return wcagRatio(compositeOver(text, bg), bg);
-					})
-				);
-				if (worst >= AA) continue;
-				issues.push({
-					preset: p.id,
-					scheme,
-					ratio: worst,
-					message: `preset "${p.id}" (${scheme}): text on the ${role} fill ${vars[ROLE_TOKENS[role]]} is ${worst.toFixed(2)}:1 after compositing alpha, under the 4.5:1 WCAG AA minimum. Lower its opacity or pick a quieter color.`,
-				});
-			}
+			const judged = (r: Role) => set?.[r] !== undefined;
+			issues.push(...schemeIssues(`preset "${p.id}"`, p.id, scheme, tokens[scheme], judged));
 		}
+	}
+	return issues;
+}
+
+type Role = keyof typeof ROLE_TOKENS;
+type Tokens = ReturnType<typeof presetTokens>;
+
+/**
+ * A token set an app applies at runtime (`colorScheme.setTokens`, a user-imported editor theme) as findings, the
+ * way `presetContrastIssues` judges a preset: `vars` is laid over `base` (default: the default preset's tokens) in
+ * each scheme, and a role is judged when `vars` sets it, or sets a surface, which every role sits on.
+ */
+export function checkTokens(
+	vars: Record<string, string>,
+	o: { name?: string; base?: Tokens } = {}
+): PresetContrastIssue[] {
+	const name = o.name ?? "tokens";
+	const amber = BUILTIN_PRESETS.find((p) => p.id === "amber");
+	const base = o.base ?? (amber ? presetTokens(amber) : { light: {}, dark: {} });
+	const surface = REGISTRY_SURFACES.some((s) => vars[s] !== undefined);
+	const judged = (r: Role) => surface || vars[ROLE_TOKENS[r]] !== undefined;
+	return (["light", "dark"] as const).flatMap((scheme) =>
+		schemeIssues(name, name, scheme, { ...base[scheme], ...vars }, judged)
+	);
+}
+
+/** The findings of one token set in one scheme. Only `judged` roles are measured: the rest are the library's, which hold. */
+function schemeIssues(
+	name: string,
+	id: string,
+	scheme: "light" | "dark",
+	vars: Record<string, string>,
+	judged: (role: Role) => boolean
+): PresetContrastIssue[] {
+	const issues: PresetContrastIssue[] = [];
+	for (const pair of FILL_PAIRS) {
+		if (!judged(pair.fill) && !judged(pair.label)) continue;
+		const fill = vars[ROLE_TOKENS[pair.fill]] ?? pair.fallback;
+		const text = vars[ROLE_TOKENS[pair.label]];
+		const ratio = fill && text ? contrastRatio(fill, text) : null;
+		if (ratio !== null && ratio < AA)
+			issues.push({
+				preset: id,
+				scheme,
+				ratio,
+				message: `${name} (${scheme}): ${pair.label} ${text} on ${pair.fill} ${fill} is ${ratio.toFixed(2)}:1, under the 4.5:1 WCAG AA minimum for ${pair.use} text. Pick a darker/lighter pair.`,
+			});
+	}
+	const surfaces = SURFACE_TOKENS.map((s) => evalColor(vars[s] ?? ""))
+		.filter((c): c is ParsedColor => c !== null)
+		.map((c) => compositeOver(c, [1, 1, 1]));
+	for (const pair of STATUS_PAIRS) {
+		if (!judged(pair.muted) && !judged(pair.fg)) continue;
+		const shipped = SEMANTIC_TONES[scheme][pair.tone as keyof (typeof SEMANTIC_TONES)["light"]];
+		const tone = vars[pair.tone] ?? (shipped ? oklchCss(shipped) : "");
+		const primary = vars["--ca-text-primary"] ?? "";
+		const muted = evalColor(
+			vars[ROLE_TOKENS[pair.muted]] ?? `color-mix(in oklab, ${tone} 14%, transparent)`
+		);
+		const text = evalColor(
+			vars[ROLE_TOKENS[pair.fg]] ?? `color-mix(in oklab, ${tone} 65%, ${primary})`
+		);
+		if (!muted || !text || surfaces.length === 0) continue;
+		const worst = Math.min(
+			...surfaces.map((s) => {
+				const bg = compositeOver(muted, s);
+				return wcagRatio(compositeOver(text, bg), bg);
+			})
+		);
+		if (worst >= AA) continue;
+		const role = judged(pair.fg) ? pair.fg : pair.muted;
+		issues.push({
+			preset: id,
+			scheme,
+			ratio: worst,
+			message: `${name} (${scheme}): ${role} text ${vars[ROLE_TOKENS[pair.fg]] ?? "(derived)"} on ${pair.muted} ${vars[ROLE_TOKENS[pair.muted]] ?? "(derived)"} is ${worst.toFixed(2)}:1 after compositing alpha, under the 4.5:1 WCAG AA minimum for status text. Pick a darker/lighter pair.`,
+		});
+	}
+	for (const { role, min, use } of MEASURED_ROLES) {
+		if (!judged(role)) continue;
+		const color = evalColor(vars[ROLE_TOKENS[role]] ?? "");
+		if (!color || surfaces.length === 0) continue;
+		const worst = Math.min(...surfaces.map((s) => wcagRatio(compositeOver(color, s), s)));
+		if (worst >= min) continue;
+		issues.push({
+			preset: id,
+			scheme,
+			...(role === "text" || role === "textSecondary" || role === "textHint" ? { role } : {}),
+			ratio: worst,
+			message: `${name} (${scheme}): ${role} ${vars[ROLE_TOKENS[role]]} is ${worst.toFixed(2)}:1 on its surface after compositing alpha, under the ${min}:1 WCAG minimum for ${use}. Raise its opacity or lighten/darken it.`,
+		});
+	}
+	// A hover or selected fill sits between a surface and the text drawn on it.
+	for (const role of FILL_ROLES) {
+		if (!judged(role)) continue;
+		const fill = evalColor(vars[ROLE_TOKENS[role]] ?? "");
+		const text = evalColor(vars["--ca-text-primary"] ?? "");
+		if (!fill || !text || surfaces.length === 0) continue;
+		const worst = Math.min(
+			...surfaces.map((s) => {
+				const bg = compositeOver(fill, s);
+				return wcagRatio(compositeOver(text, bg), bg);
+			})
+		);
+		if (worst >= AA) continue;
+		issues.push({
+			preset: id,
+			scheme,
+			ratio: worst,
+			message: `${name} (${scheme}): text on the ${role} fill ${vars[ROLE_TOKENS[role]]} is ${worst.toFixed(2)}:1 after compositing alpha, under the 4.5:1 WCAG AA minimum. Lower its opacity or pick a quieter color.`,
+		});
 	}
 	return issues;
 }

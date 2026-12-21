@@ -12,7 +12,7 @@
  *   bunx @codeatlasdev/ui tokens import <css|json> [--map <json>] [--out <file>] [--force] [--strict]
  *   bunx @codeatlasdev/ui tokens export --format dart [--theme <file>] [--brand <file>] [--out <file>] [--check]
  *   bunx @codeatlasdev/ui brand [--theme <file>] [--mark <svg>] [--out <dir>] ...
- *   bunx @codeatlasdev/ui theme check [--theme <file>] [--dir <path>]
+ *   bunx @codeatlasdev/ui theme check [--theme <file>] [--tokens <json>] [--dir <path>]
  *   bunx @codeatlasdev/ui workarounds [--strict] [--pending] [paths...]
  *   bunx @codeatlasdev/ui pick [ids...] [--url <gallery>] [--timeout <seconds>]
  *   bunx @codeatlasdev/ui audit <url> [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--storage-state <file>] [--header 'K: V'] [--login <script>]

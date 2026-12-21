@@ -226,7 +226,21 @@ export const theme: ThemeOptions = {
 };
 ```
 
-The same check runs without a build: `bunx @codeatlasdev/ui theme check` loads `src/lib/theme.ts` (`--theme <file>` for another path), prints each pair under AA with its preset, scheme and ratio, and exits 1, so a CI step fails before a build does.
+The same check runs without a build: `bunx @codeatlasdev/ui theme check` loads `src/lib/theme.ts` (`--theme <file>` for another path), prints each pair under AA with its preset, scheme and ratio, and exits 1, so a CI step fails before a build does. The module has to load in plain Bun or Node, so keep it a plain object with `import type` only; when it imports a rune or an alias, the message names the import that failed.
+
+### Tokens set at runtime
+
+A theme the app derives while it runs (a user-imported editor theme applied with `colorScheme.setTokens`) is checked the same way. `checkTokens(vars)` lays the token map over the default preset in light and dark and reports the pairs under AA, judging the roles the map sets (and every role, when it sets a surface). Assert it in a unit test with your imported themes as fixtures, or run it on a JSON file:
+
+```ts
+import { checkTokens } from "@codeatlasdev/ui";
+
+expect(checkTokens(deriveTokens(solarized))).toEqual([]);
+```
+
+```bash
+bunx @codeatlasdev/ui theme check --tokens tokens.json
+```
 
 ### Pairs in your CSS and in dev
 
@@ -247,7 +261,7 @@ const seen = simulateCvd("#16a34a", "deutan"); // the green, as a deuteranope se
 ```
 
 <Callout type="caution">
-  Contrast of your own combinations is your responsibility. Check custom `overrides`, `setTokens` values and text placed over images or gradients.
+  Contrast of your own combinations is your responsibility. Check custom `overrides`, `setTokens` values (`checkTokens`) and text placed over images or gradients.
 </Callout>
 
 ## Writing accessible pages
