@@ -78,10 +78,18 @@ describe("prefers-contrast: more tokens", () => {
 // Every token a control or overlay is drawn with must hold its contrast on every surface it can sit
 // on, in every preset and scheme (plus a brand preset). Resolved from the real CSS, no mirrored constants.
 import { readdirSync, readFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { componentCss } from "../../scripts/manifest/styling.ts";
 import { defineTheme, themeCSS } from "../../src/lib/theme/define.js";
 
 const LIB = new URL("../../src/lib/", import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, LIB), "utf8");
+/** A component's CSS wherever it lives: its `<style>` and the sheets it imports. */
+const cssOf = (p: string) => {
+	const url = new URL(`components/${p}`, LIB);
+	return componentCss(readFileSync(url, "utf8"), dirname(fileURLToPath(url)));
+};
 const tokensCss = read("styles/tokens.css");
 const materialsCss = read("styles/materials.css");
 
@@ -271,7 +279,7 @@ describe("solid semantic fill/contrast pairs (#749)", () => {
 	});
 
 	it("solid Badge reads the pairs, not the fixed on-semantic white", () => {
-		const badge = readFileSync(new URL("components/Badge/Badge.svelte", LIB), "utf8");
+		const badge = cssOf("Badge/Badge.svelte");
 		for (const tone of ["success", "warning", "info", "error"])
 			expect(badge).toContain(`var(--ca-semantic-${tone}-contrast`);
 		expect(badge).not.toMatch(/color:\s*var\(--ca-on-semantic\)/);
@@ -325,7 +333,7 @@ describe("status muted / fg pairs (#675)", () => {
 			});
 
 	it("Badge subtle, Alert, Chip and StatusChip read the pair before their derivation", () => {
-		const read = (file: string) => readFileSync(new URL(`components/${file}`, LIB), "utf8");
+		const read = cssOf;
 		const files = [
 			"Badge/Badge.svelte",
 			"Alert/Alert.svelte",

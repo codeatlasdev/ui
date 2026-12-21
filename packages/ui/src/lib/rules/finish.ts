@@ -63,7 +63,7 @@ export const finish: RuleTopic = {
 			check:
 				"The capitals of a one-line control label (button, tab, option, menu item) are centered in the control within 1 px, in every font the theme can pick.",
 			why: "A label that rides high or low reads as a misaligned control, and it shifts when the theme changes the font: a centered line box is not centered caps, because each face places its baseline differently.",
-			fix: "Leave it to the library: controls trim their label to the caps and give the leading back on both sides (`text-box: trim-both cap alphabetic`, in `base.css`). Never nudge a label with padding on one side or a `translateY`; center the control's content and let the trim do the rest.",
+			fix: "Leave it to the library: controls trim their label to the caps and give the leading back on both sides (`text-box: trim-both cap alphabetic`, in `base.css`). Never nudge a label with padding on one side or a `translateY`; center the control's content and let the trim do the rest. A count on the control's corner is not its label: `Badge` marks it `data-ca-indicator`, which the check skips; mark your own corner indicator the same way.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

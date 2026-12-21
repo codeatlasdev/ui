@@ -821,7 +821,8 @@ function inPage([only, o, rawText]: [
 	// capitals centered in the control: the middle of the cap height, measured from the baseline the font
 	// sets, within `opticalMaxPx` of the box's middle. The baseline comes from the text's own line box and
 	// the font's ascent (the canvas measures the same face, overrides included), so the check holds for any
-	// font: a face with a tall ascent rides high unless the line box is trimmed to the caps.
+	// font: a face with a tall ascent rides high unless the line box is trimmed to the caps. Text inside
+	// `[data-ca-indicator]` (a Badge count on the control's corner) marks the control, it is not its label.
 	if (want("optical-center")) {
 		const ctx = document.createElement("canvas").getContext("2d");
 		const CTRL =
@@ -830,9 +831,7 @@ function inPage([only, o, rawText]: [
 			if (!ctx || !visible(c)) continue;
 			const r = c.getBoundingClientRect();
 			if (r.height < 16 || r.height > 64) continue;
-			const leaves = [...c.querySelectorAll("*"), c].filter(
-				(el) => textLeaves.includes(el) && !el.closest(".ca-sr-only")
-			);
+			const leaves = leavesIn(c).filter((el) => !el.closest(".ca-sr-only,[data-ca-indicator]"));
 			if (leaves.length !== 1) continue;
 			const node = [...leaves[0].childNodes].find((n) => n.nodeType === 3 && n.nodeValue?.trim());
 			if (!node) continue;
