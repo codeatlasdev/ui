@@ -198,7 +198,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `StaticFormOptions` | `interface StaticFormOptions { action: string; method?: "post" \| "get"; fields: string[]; submit: string; label?: string; hidden?: string; class?: string; }` |  |
 | `StaticImage` | `interface StaticImage { src: string; alt?: string; width?: number; height?: number; srcset?: string; sizes?: string; }` |  |
 | `StaticLink` | `interface StaticLink { label: string; href: string; external?: boolean; current?: boolean; variant?: "primary" \| "secondary"; icon?: Rich; hreflang?: string; lang?: string; }` |  |
-| `TeamGridOptions` | `interface TeamGridOptions extends Common { members: TeamMember[]; headingLevel?: number; id?: string; }` |  |
+| `TeamGridOptions` | `interface TeamGridOptions extends Common { members: TeamMember[]; variant?: "default" \| "polaroid"; headingLevel?: number; id?: string; }` |  |
 | `TeamMember` | `interface TeamMember { name: string; role?: string; city?: string; photo?: StaticImage; links?: StaticLink[]; detail?: Rich; }` |  |
 | `ValidityKey` | `type ValidityKey = Exclude<keyof ValidityState, "valid">;` | A validity state of a control: `valueMissing`, `typeMismatch`, `tooShort`, `patternMismatch`… |
 | `VideoFacadeOptions` | `interface VideoFacadeOptions extends Common { provider: "youtube" \| "vimeo"; id: string; title: string; poster?: StaticImage; ratio?: string; }` |  |
@@ -408,6 +408,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | Field | Type | Notes |
 |---|---|---|
 | `members` | `TeamMember[]` |  |
+| `variant?` | `"default" \| "polaroid"` | `polaroid`: each photo in a paper frame with the name and `city` written below, tilted and scattered from 900px, a strip that scrolls sideways below. One card's tilt is `--ca-mk-team-tilt` on its `.ca-mk-member:nth-child(n)`. |
 | `headingLevel?` | `number` |  |
 | `id?` | `string` | Prefix of the popover ids (`<id>-<n>`). Set it when a page has two team grids with details. Default `ca-mk-team`. |
 
