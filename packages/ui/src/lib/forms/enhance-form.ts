@@ -6,10 +6,22 @@
 // Plain TypeScript, no Svelte: a page script imports it from `@codeatlasdev/ui/static` (the same function is exported by `@codeatlasdev/ui/forms`).
 
 import { getGroup } from "../i18n/catalog.js";
-import { forms } from "../i18n/groups/forms.js";
+import { formsSend } from "../i18n/groups/forms-send.js";
 import { announce } from "../utils/announce.js";
+import {
+	type Control,
+	describe,
+	describedBy,
+	type FieldMessages,
+	fields,
+	invalidMessage,
+	isControl,
+	jsonBody,
+} from "./enhance-form-data.js";
 
-type FormMessages = ReturnType<typeof getGroup<typeof forms>>;
+export type { FieldMessages, ValidityKey } from "./enhance-form-data.js";
+
+type FormMessages = ReturnType<typeof getGroup<typeof formsSend>>;
 
 export type EnhanceFormMessages = Partial<
 	Pick<
@@ -38,12 +50,14 @@ export interface EnhanceFormOptions {
 	endpoint?: string;
 	/** Default: the form's `method`, then `POST`. */
 	method?: string;
-	/** Send `application/json` instead of `FormData`. */
+	/** Send `application/json` instead of `FormData`; a checkbox without a `value` is sent as `true` or `false`. */
 	json?: boolean;
 	/** Language of the messages. Default: `<html lang>`, then `en`. */
 	locale?: string;
 	/** Replace any of the built-in messages. */
 	messages?: EnhanceFormMessages;
+	/** The page's message per field, over the browser's: `{ email: { valueMissing: "…", typeMismatch: "…" } }`. */
+	fieldMessages?: FieldMessages;
 	/** A 2xx came back; the form is already reset and the status is focused. */
 	onSuccess?: (response: Response, form: HTMLFormElement) => void;
 	/** The request failed (a status that is not 2xx, or the network). The messages are already shown. */
@@ -52,25 +66,7 @@ export interface EnhanceFormOptions {
 	fetch?: typeof fetch;
 }
 
-type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-
 let seq = 0;
-
-const isControl = (el: Element): el is Control =>
-	el instanceof HTMLInputElement ||
-	el instanceof HTMLSelectElement ||
-	el instanceof HTMLTextAreaElement;
-
-/** Controls the browser would validate, one per name (a radio group is one field). */
-function fields(form: HTMLFormElement): Control[] {
-	const seen = new Set<string>();
-	return [...form.elements].filter(isControl).filter((c) => {
-		if (!c.willValidate || !c.name) return false;
-		if (seen.has(c.name)) return false;
-		seen.add(c.name);
-		return true;
-	});
-}
 
 /**
  * Makes `form` validate, send and report itself. Returns the function that takes it all away.
@@ -82,7 +78,7 @@ function fields(form: HTMLFormElement): Control[] {
  */
 export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}): () => void {
 	const locale = opts.locale ?? (document.documentElement.lang || "en");
-	const t = { ...getGroup(forms, locale), ...opts.messages };
+	const t = { ...getGroup(formsSend, locale), ...opts.messages };
 	const wasNoValidate = form.noValidate;
 	const own = new Map<string, { control: Control; error: HTMLElement }>();
 	const ctl = new AbortController();
@@ -91,7 +87,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 	// The form's own checks, one message each, below: the browser's bubbles would show one field at a time.
 	form.noValidate = true;
 
-	const statusEl = (): HTMLElement => {
+	function say(text: string, state: "sending" | "success" | "error", focus = false) {
 		let el = form.querySelector<HTMLElement>("[data-ca-form-status]");
 		if (!el) {
 			el = document.createElement("p");
@@ -100,11 +96,6 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 			form.append(el);
 		}
 		el.setAttribute("tabindex", "-1");
-		return el;
-	};
-
-	function say(text: string, state: "sending" | "success" | "error", focus = false) {
-		const el = statusEl();
 		el.textContent = text;
 		el.setAttribute("data-state", state);
 		announce(text, state === "error" ? "assertive" : "polite");
@@ -120,8 +111,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 			error.id = `ca-form-err-${++seq}`;
 			error.setAttribute("data-ca-error-for", key);
 			(control.closest(".ca-sform__field") ?? control.parentElement ?? form).append(error);
-			const tokens = (control.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
-			control.setAttribute("aria-describedby", [...tokens, error.id].join(" "));
+			describe(control, [...describedBy(control), error.id]);
 			entry = { control, error };
 			own.set(key, entry);
 		}
@@ -134,19 +124,22 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 		if (!entry) return;
 		const { control, error } = entry;
 		control.removeAttribute("aria-invalid");
-		const rest = (control.getAttribute("aria-describedby") ?? "")
-			.split(" ")
-			.filter((id) => id && id !== error.id);
-		if (rest.length) control.setAttribute("aria-describedby", rest.join(" "));
-		else control.removeAttribute("aria-describedby");
+		describe(
+			control,
+			describedBy(control).filter((id) => id !== error.id)
+		);
 		error.remove();
 		own.delete(key);
 	}
 
+	/** Shows or clears the message of `c`; true when it is valid. */
+	const check = (c: Control) =>
+		c.validity.valid
+			? (clearError(c.name), true)
+			: (showError(c, invalidMessage(c, opts.fieldMessages, t.fieldInvalid)), false);
+
 	function validate(): boolean {
-		const bad = fields(form).filter((c) => !c.validity.valid);
-		for (const c of fields(form)) if (c.validity.valid) clearError(c.name);
-		for (const c of bad) showError(c, c.validationMessage || t.fieldInvalid);
+		const bad = fields(form).filter((c) => !check(c));
 		if (!bad.length) return true;
 		say(t.errorSummary(bad.length), "error");
 		bad[0]?.focus();
@@ -155,9 +148,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 
 	function onInput(e: Event) {
 		const c = e.target;
-		if (!(c instanceof Element) || !isControl(c) || !own.has(c.name)) return;
-		if (c.validity.valid) clearError(c.name);
-		else showError(c, c.validationMessage || t.fieldInvalid);
+		if (c instanceof Element && isControl(c) && own.has(c.name)) check(c);
 	}
 
 	function failure(error: EnhanceFormError) {
@@ -178,7 +169,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 		const method = (opts.method ?? form.getAttribute("method") ?? "POST").toUpperCase();
 		const init: RequestInit = { method, signal: ctl.signal };
 		if (opts.json) {
-			init.body = JSON.stringify(Object.fromEntries(data));
+			init.body = JSON.stringify(jsonBody(form, data));
 			init.headers = { "content-type": "application/json" };
 		} else init.body = data;
 		try {
@@ -222,14 +213,13 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 		void send(endpoint);
 	}
 
-	form.addEventListener("submit", onSubmit);
-	form.addEventListener("input", onInput);
-	form.addEventListener("change", onInput);
+	// The abort that stops a request in flight also removes the listeners.
+	const on = { signal: ctl.signal };
+	form.addEventListener("submit", onSubmit, on);
+	form.addEventListener("input", onInput, on);
+	form.addEventListener("change", onInput, on);
 	return () => {
 		ctl.abort();
-		form.removeEventListener("submit", onSubmit);
-		form.removeEventListener("input", onInput);
-		form.removeEventListener("change", onInput);
 		form.noValidate = wasNoValidate;
 	};
 }

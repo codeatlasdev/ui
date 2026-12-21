@@ -59,12 +59,27 @@ The markup posts to `action` and the browser validates (`required`, `type`, `pat
 
 With no `endpoint` and no `action`, only validation is enhanced and a valid form submits natively. The strings come from the `forms` group in `en` and `pt-BR` (the page's `lang`, or `locale`); `messages` replaces any of them.
 
+A field's message is the browser's own (`validationMessage`), which is in the browser's language, not the page's. `fieldMessages` gives the page's words instead: one text for a field, or one per validity state. A state you leave out falls back to the browser's message.
+
+```ts
+enhanceForm(form, {
+  json: true,
+  fieldMessages: {
+    name: "Tell us your name",
+    email: { valueMissing: "We need an email to reply", typeMismatch: "That is not an email address" },
+  },
+});
+```
+
+With `json`, a checkbox without a `value` is sent as `true` or `false` (`FormData` sends `"on"`, or nothing when it is unchecked); a checkbox with a `value` sends that value when checked.
+
 <Props for="none" rows={[
   { name: "endpoint", type: "string", description: "Where to send the data. Default: the action of the form." },
   { name: "method", type: "string", description: "Default: the method of the form, then POST." },
-  { name: "json", type: "boolean", default: "false", description: "Send application/json instead of FormData." },
+  { name: "json", type: "boolean", default: "false", description: "Send application/json instead of FormData. A checkbox without a value is sent as true or false." },
   { name: "locale", type: "string", description: "Language of the messages. Default: the lang of the page." },
   { name: "messages", type: "EnhanceFormMessages", description: "Replace errorSummary, fieldInvalid, formSending, formSent, formFailed, formTooMany or formOffline." },
+  { name: "fieldMessages", type: "FieldMessages", description: "The page's message per field name, over the browser's: a string, or one per validity state ({ valueMissing, typeMismatch, tooShort, patternMismatch, … })." },
   { name: "onSuccess", type: "(response: Response, form: HTMLFormElement) => void", description: "A 2xx came back; the form is already reset and the status is focused." },
   { name: "onError", type: "(error: EnhanceFormError, form: HTMLFormElement) => void", description: "The request failed; the messages are already shown." },
   { name: "fetch", type: "typeof fetch", description: "Default: the global fetch." },

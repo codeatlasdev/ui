@@ -181,8 +181,9 @@ function videoFacade(o: VideoFacadeOptions): string
 | `ContactCardsOptions` | `interface ContactCardsOptions extends Common { items: ContactCard[]; headingLevel?: number; }` |  |
 | `EnhanceFormError` | `interface EnhanceFormError { message: string; field?: string; status?: number; }` |  |
 | `EnhanceFormMessages` | `type EnhanceFormMessages = Partial< Pick< FormMessages, \| "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline" > >;` |  |
-| `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
+| `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; fieldMessages?: FieldMessages; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
 | `FaqOptions` | `interface FaqOptions extends Common { items: { question: string; answer: Rich; open?: boolean }[]; exclusive?: string; }` |  |
+| `FieldMessages` | `type FieldMessages = Record<string, string \| Partial<Record<ValidityKey, string>>>;` | The page's message for each field, by `name`: one text for any failure, or one per validity state. A state the dictionary leaves out falls back to the browser's message (in the browser's language), then a generic one. |
 | `FooterOptions` | `interface FooterOptions extends Common { brand?: { name: string; href?: string; text?: string; logo?: StaticImage }; columns?: { title: string; links: StaticLink[] }[]; socials?: StaticLink[]; legal?: Rich; headingLevel?: number; }` |  |
 | `FormFieldOptions` | `interface FormFieldOptions { name: string; label: string; kind?: FieldKind; required?: boolean; optional?: boolean; description?: string; value?: string; placeholder?: string; options?: { value: string; label: string }[]; attrs?: Record<string, string \| number \| boolean>; locale?: string; class?: string; }` |  |
 | `GalleryOptions` | `interface GalleryOptions extends Common { images: (StaticImage & { alt: string; caption?: string })[]; columns?: 2 \| 3 \| 4; }` |  |
@@ -199,6 +200,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | `StaticLink` | `interface StaticLink { label: string; href: string; external?: boolean; current?: boolean; variant?: "primary" \| "secondary"; icon?: Rich; hreflang?: string; lang?: string; }` |  |
 | `TeamGridOptions` | `interface TeamGridOptions extends Common { members: TeamMember[]; headingLevel?: number; id?: string; }` |  |
 | `TeamMember` | `interface TeamMember { name: string; role?: string; city?: string; photo?: StaticImage; links?: StaticLink[]; detail?: Rich; }` |  |
+| `ValidityKey` | `type ValidityKey = Exclude<keyof ValidityState, "valid">;` | A validity state of a control: `valueMissing`, `typeMismatch`, `tooShort`, `patternMismatch`… |
 | `VideoFacadeOptions` | `interface VideoFacadeOptions extends Common { provider: "youtube" \| "vimeo"; id: string; title: string; poster?: StaticImage; ratio?: string; }` |  |
 
 ### CardGridOptions
@@ -257,9 +259,10 @@ function videoFacade(o: VideoFacadeOptions): string
 |---|---|---|
 | `endpoint?` | `string` | Where to send the data. Default: the form's `action`. With neither, a valid form submits natively (only validation is enhanced). |
 | `method?` | `string` | Default: the form's `method`, then `POST`. |
-| `json?` | `boolean` | Send `application/json` instead of `FormData`. |
+| `json?` | `boolean` | Send `application/json` instead of `FormData`; a checkbox without a `value` is sent as `true` or `false`. |
 | `locale?` | `string` | Language of the messages. Default: `<html lang>`, then `en`. |
 | `messages?` | `EnhanceFormMessages` | Replace any of the built-in messages. |
+| `fieldMessages?` | `FieldMessages` | The page's message per field, over the browser's: `{ email: { valueMissing: "…", typeMismatch: "…" } }`. |
 | `onSuccess?` | `(response: Response, form: HTMLFormElement) => void` | A 2xx came back; the form is already reset and the status is focused. |
 | `onError?` | `(error: EnhanceFormError, form: HTMLFormElement) => void` | The request failed (a status that is not 2xx, or the network). The messages are already shown. |
 | `fetch?` | `typeof fetch` | Default: `globalThis.fetch`. |

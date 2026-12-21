@@ -332,7 +332,8 @@ class StepForm
 | `CropRect` | `interface CropRect { left: number; top: number; width: number; height: number; }` | A rectangle in source pixels. |
 | `EnhanceFormError` | `interface EnhanceFormError { message: string; field?: string; status?: number; }` |  |
 | `EnhanceFormMessages` | `type EnhanceFormMessages = Partial< Pick< FormMessages, \| "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline" > >;` |  |
-| `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
+| `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; fieldMessages?: FieldMessages; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
+| `FieldMessages` | `type FieldMessages = Record<string, string \| Partial<Record<ValidityKey, string>>>;` | The page's message for each field, by `name`: one text for any failure, or one per validity state. A state the dictionary leaves out falls back to the browser's message (in the browser's language), then a generic one. |
 | `MoneyOptions` | `interface MoneyOptions { currency?: string; locale?: string; }` |  |
 | `SearchEnterAction` | `type SearchEnterAction = \| { kind: "wait" } \| { kind: "use"; index: number } \| { kind: "create"; text: string } \| { kind: "none" };` |  |
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
@@ -344,6 +345,7 @@ class StepForm
 | `StepKind` | `type StepKind = \| "text" \| "textarea" \| "number" \| "date" \| "time" \| "choice" \| "search" \| "list" \| "custom";` |  |
 | `StepListField` | `interface StepListField { id: string; label: string; type?: "text" \| "number" \| "choice"; options?: StepChoice[]; placeholder?: string; default?: string; required?: boolean; summary?: (value: string) => string; }` | A field of a `list` step's item form. |
 | `StepPersist` | `interface StepPersist { key: string; scope?: string; ttlDays?: number; }` |  |
+| `ValidityKey` | `type ValidityKey = Exclude<keyof ValidityState, "valid">;` | A validity state of a control: `valueMissing`, `typeMismatch`, `tooShort`, `patternMismatch`… |
 
 ### CepAddress
 
@@ -415,9 +417,10 @@ class StepForm
 |---|---|---|
 | `endpoint?` | `string` | Where to send the data. Default: the form's `action`. With neither, a valid form submits natively (only validation is enhanced). |
 | `method?` | `string` | Default: the form's `method`, then `POST`. |
-| `json?` | `boolean` | Send `application/json` instead of `FormData`. |
+| `json?` | `boolean` | Send `application/json` instead of `FormData`; a checkbox without a `value` is sent as `true` or `false`. |
 | `locale?` | `string` | Language of the messages. Default: `<html lang>`, then `en`. |
 | `messages?` | `EnhanceFormMessages` | Replace any of the built-in messages. |
+| `fieldMessages?` | `FieldMessages` | The page's message per field, over the browser's: `{ email: { valueMissing: "…", typeMismatch: "…" } }`. |
 | `onSuccess?` | `(response: Response, form: HTMLFormElement) => void` | A 2xx came back; the form is already reset and the status is focused. |
 | `onError?` | `(error: EnhanceFormError, form: HTMLFormElement) => void` | The request failed (a status that is not 2xx, or the network). The messages are already shown. |
 | `fetch?` | `typeof fetch` | Default: `globalThis.fetch`. |
