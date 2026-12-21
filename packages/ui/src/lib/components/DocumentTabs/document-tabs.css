@@ -1,0 +1,164 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-doctabs {
+    --ca-doctab-height: var(--ca-control-height-sm);
+    --ca-doctab-glyph: var(--ca-space-3-5);
+    --ca-doctab-end: var(--ca-space-5);
+    --ca-doctab-max-width: 240px;
+    --ca-doctab-rename-width: 160px;
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-inline-size: 0;
+    border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle);
+  }
+
+  /* Only the tabs scroll: the menu and the actions after them stay in reach (no scrollbar band; the
+     wheel, a trackpad and focus scroll it, and `overflow="menu"` lists what is out of view). */
+  .ca-doctabs__scroll {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ca-doctabs__scroll::-webkit-scrollbar {
+    display: none;
+  }
+  /* At least as wide as the strip: the empty end is a drop target (the last position). */
+  .ca-doctabs__list {
+    display: flex;
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
+  .ca-doctab {
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ca-space-1-5);
+    max-inline-size: var(--ca-doctab-max-width);
+    min-block-size: var(--ca-doctab-height);
+    padding-inline: var(--ca-space-3) var(--ca-space-1);
+    border: none;
+    border-inline-end: var(--ca-border-width) solid var(--ca-outline-subtle);
+    background: transparent;
+    color: var(--ca-text-secondary);
+    font-size: var(--ca-font-size-body2);
+    white-space: nowrap;
+  }
+  .ca-doctab:hover {
+    background: var(--ca-action-hover);
+    color: var(--ca-text-primary);
+  }
+  .ca-doctab[data-state='active'] {
+    background: var(--ca-surface-raised);
+    color: var(--ca-text-primary);
+  }
+  .ca-doctab[data-state='active']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--ca-border-width-focus);
+    background: var(--ca-brand-fill);
+  }
+
+  .ca-doctab__icon,
+  .ca-doctab__close,
+  .ca-doctab__pin {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+  }
+  .ca-doctab :is(.ca-doctab__icon, .ca-doctab__close, .ca-doctab__pin) svg {
+    inline-size: var(--ca-doctab-glyph);
+    block-size: var(--ca-doctab-glyph);
+  }
+  .ca-doctab__label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* One box at the end: the status mark, and the close mark over it. The close shows on hover and focus,
+     and on the selected tab unless a status claims the box; then hover swaps the mark for the close. */
+  .ca-doctab__end {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--ca-doctab-end);
+    block-size: var(--ca-doctab-end);
+  }
+  .ca-doctab__end > * {
+    grid-area: 1 / 1;
+  }
+  .ca-doctab__close {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--ca-radius-xs);
+    opacity: 0;
+  }
+  .ca-doctab__close:hover {
+    background: var(--ca-action-selected);
+  }
+  .ca-doctab:is(:hover, :focus-visible) .ca-doctab__close,
+  .ca-doctab[data-state='active']:not([data-status]) .ca-doctab__close {
+    opacity: 1;
+  }
+  .ca-doctab[data-closable]:is(:hover, :focus-visible) :is(.ca-doctab__dot, .ca-doctab__busy) {
+    opacity: 0;
+  }
+  .ca-doctab__dot {
+    inline-size: var(--ca-space-2);
+    block-size: var(--ca-space-2);
+    border-radius: var(--ca-radius-pill);
+    background: currentColor;
+  }
+  .ca-doctab__pin {
+    color: var(--ca-text-hint);
+  }
+
+  /* The tab under the rename field keeps its box (and the strip its layout) but shows nothing. */
+  .ca-doctab[data-renaming] > * {
+    visibility: hidden;
+  }
+  .ca-doctabs__rename {
+    position: absolute;
+    inset-block: 0;
+    left: var(--ca-doctab-x);
+    inline-size: max(var(--ca-doctab-w), var(--ca-doctab-rename-width));
+    padding-inline: var(--ca-space-2);
+    border: none;
+    background: var(--ca-surface-raised);
+    color: var(--ca-text-primary);
+    font-size: var(--ca-font-size-body2);
+  }
+
+  .ca-doctabs__menu,
+  .ca-doctabs__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ca-space-1);
+    padding-inline: var(--ca-space-1);
+  }
+
+  @media (forced-colors: active) {
+    .ca-doctab[data-state='active']::after {
+      background: Highlight;
+    }
+  }
+  /* No hover on touch: the close shows on the selected tab; the rename field is 16px (no focus zoom). */
+  @media (pointer: coarse) {
+    .ca-doctab {
+      min-block-size: var(--ca-touch-target);
+    }
+    .ca-doctabs__rename {
+      font-size: var(--ca-font-size-body1);
+    }
+  }
+}

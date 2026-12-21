@@ -26,6 +26,10 @@ export function rovingFocus(container: HTMLElement, options: RovingOptions): () 
 
 	const items = () => Array.from(container.querySelectorAll<HTMLElement>(selector));
 	const enabled = () => items().filter((el) => !isDisabled(el));
+	const isChosen = (el: HTMLElement) =>
+		el.getAttribute("aria-selected") === "true" ||
+		el.getAttribute("aria-checked") === "true" ||
+		el.hasAttribute("data-active");
 
 	function sync(active?: HTMLElement) {
 		const all = items();
@@ -34,12 +38,7 @@ export function rovingFocus(container: HTMLElement, options: RovingOptions): () 
 			active && live.includes(active)
 				? active
 				: (live.find((el) => el.tabIndex === 0 && el.hasAttribute("data-roving-active")) ??
-					live.find(
-						(el) =>
-							el.getAttribute("aria-selected") === "true" ||
-							el.getAttribute("aria-checked") === "true" ||
-							el.hasAttribute("data-active")
-					) ??
+					live.find(isChosen) ??
 					live[0]);
 		for (const el of all) {
 			el.tabIndex = el === current ? 0 : -1;
@@ -89,13 +88,23 @@ export function rovingFocus(container: HTMLElement, options: RovingOptions): () 
 	sync();
 	container.addEventListener("keydown", onKeydown);
 	container.addEventListener("focusin", onFocusin);
-	// Items come and go (and get disabled): keep exactly one tab stop.
-	const mo = new MutationObserver(() => sync());
+	// Items come and go (and get disabled): keep exactly one tab stop. While focus is outside, the stop
+	// follows a selection made elsewhere (a click, the app), so Tab lands on the chosen item (APG).
+	const mo = new MutationObserver(() =>
+		sync(container.contains(document.activeElement) ? undefined : enabled().find(isChosen))
+	);
 	mo.observe(container, {
 		childList: true,
 		subtree: true,
 		attributes: true,
-		attributeFilter: ["disabled", "aria-disabled", "data-disabled"],
+		attributeFilter: [
+			"disabled",
+			"aria-disabled",
+			"data-disabled",
+			"aria-selected",
+			"aria-checked",
+			"data-active",
+		],
 	});
 
 	return () => {

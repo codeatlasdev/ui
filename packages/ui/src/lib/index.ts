@@ -227,18 +227,15 @@ export {
 export { default as DeviceList, type Device } from "./components/DeviceList/DeviceList.svelte";
 // ── OVERLAYS & NAVIGATION ─────────────────────────────────────────────────────
 export { default as Dialog } from "./components/Dialog/Dialog.svelte";
-export type { DisplaySection } from "./components/DisplayOptions/DisplayOptions.svelte";
 export { default as DisplayOptions } from "./components/DisplayOptions/DisplayOptions.svelte";
-export {
-	type DisplayOptionsState,
-	type DisplayScalar,
-	type DisplayStorage,
-	type DisplayValue,
-	type UseDisplayOptionsConfig,
-	useDisplayOptions,
-} from "./components/DisplayOptions/display-options.svelte.js";
-export type { DisplayProperties, PropertyVisible } from "./components/DisplayOptions/properties.js";
+export * from "./components/DisplayOptions/index.js";
 export { default as Divider } from "./components/Divider/Divider.svelte";
+export type {
+	DocumentTab,
+	DocumentTabsMove,
+	DocumentTabsReorder,
+} from "./components/DocumentTabs/document-tabs.js";
+export { default as DocumentTabs } from "./components/DocumentTabs/DocumentTabs.svelte";
 export { default as Callout } from "./components/Docs/Callout.svelte";
 export { default as CardGrid } from "./components/Docs/CardGrid.svelte";
 export { default as CodeTab } from "./components/Docs/CodeTab.svelte";

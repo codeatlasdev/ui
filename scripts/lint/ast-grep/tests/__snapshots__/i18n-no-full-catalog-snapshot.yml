@@ -10,6 +10,26 @@ snapshots:
       style: secondary
       start: 21
       end: 34
+  "import { button } from \"../../i18n/groups\";":
+    labels:
+    - source: import { button } from "../../i18n/groups";
+      style: primary
+      start: 0
+      end: 43
+    - source: "\"../../i18n/groups\""
+      style: secondary
+      start: 23
+      end: 42
+  "import { button } from \"../../i18n/groups/index.js\";":
+    labels:
+    - source: import { button } from "../../i18n/groups/index.js";
+      style: primary
+      start: 0
+      end: 52
+    - source: "\"../../i18n/groups/index.js\""
+      style: secondary
+      start: 23
+      end: 51
   "import { getMessages } from \"../../i18n/all.js\";":
     labels:
     - source: import { getMessages } from "../../i18n/all.js";

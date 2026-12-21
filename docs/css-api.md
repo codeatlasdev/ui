@@ -1142,6 +1142,12 @@ Tokens: `--ca-switch-{track-width,track-height,padding,border-width,border-color
 
 `.ca-table` `.ca-table--bare` `.ca-table--cards` `.ca-table--compact` `.ca-table--no-hover` `.ca-table--pinned` `.ca-table--sentence` `.ca-table-empty` `.ca-table-group` `.ca-table-group__chevron` `.ca-table-group__count` `.ca-table-group__toggle` `.ca-table-root` `.ca-table-root--cards` `.ca-table-root--static` `.ca-table-row--interactive` `.ca-table-sort` `.ca-table-sort__icon` `.ca-table-wrap` `.ca-table-wrap--cards` `.ca-user-cell` `.ca-user-cell__email` `.ca-user-cell__info` `.ca-user-cell__name`
 
+## DocumentTabs
+
+`.ca-doctabs` `.ca-doctabs__scroll` `.ca-doctabs__list` `.ca-doctabs__menu` `.ca-doctabs__actions` `.ca-doctabs__rename` `.ca-doctab` `.ca-doctab__icon` `.ca-doctab__label` `.ca-doctab__end` `.ca-doctab__close` `.ca-doctab__dot` `.ca-doctab__busy` `.ca-doctab__pin`
+
+On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `data-pinned`, `data-closable`, `data-renaming` (the rename field lies over it). Scoped variables on `.ca-doctabs`: `--ca-doctab-height` (`--ca-control-height-sm`), `--ca-doctab-glyph` (icon size), `--ca-doctab-end` (the status and close box), `--ca-doctab-max-width` (240px, then the label ellipsizes), `--ca-doctab-rename-width` (160px, the rename field's minimum).
+
 ## Tabs
 
 `.ca-tabs` `.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker`

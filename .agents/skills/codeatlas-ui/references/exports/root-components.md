@@ -385,6 +385,9 @@ function writeDraft(key: string, text: string): void
 | `DocsSearchEntry` | `interface DocsSearchEntry { href: string; title: string; section: string; description: string; headings: { text: string; id: string }[]; text: string; }` | One entry of the search index consumed by DocsSearch. |
 | `DocsSearchResult` | `interface DocsSearchResult { href: string; title: string; context: string; kind: "page" \| "heading"; }` |  |
 | `DocsSection` | `interface DocsSection { id: string; label: string; href: string; }` | A top-level docs section shown in the header (e.g. Guide, API, Compat). |
+| `DocumentTab` | `interface DocumentTab { id: string; label: string; title?: string; icon?: IconComponent; pinned?: boolean; status?: "dirty" \| "busy"; closable?: boolean; }` |  |
+| `DocumentTabsMove` | `interface DocumentTabsMove { id: string; from: { strip: string; index: number }; to: { strip: string; index: number }; }` | A tab dropped on this strip from another strip of the same `group`. |
+| `DocumentTabsReorder` | `interface DocumentTabsReorder { id: string; from: number; to: number; }` | A tab moved inside its own strip: `from` and `to` are its index before and after. |
 | `ElementTag` | `type ElementTag = keyof SvelteHTMLElements;` | Tags `as` can render: the HTML and SVG elements Svelte knows (`svelte:element`). |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FileRejection` | `interface Rejected { file: File; reason: RejectReason; limit?: number; }` |  |
@@ -607,6 +610,34 @@ function writeDraft(key: string, text: string): void
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `href` | `string` | Landing page of the section. |
+
+### DocumentTab
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` | Visible name, and the start of the accessible one. |
+| `title?` | `string` | Hover text (a full path). |
+| `icon?` | `IconComponent` |  |
+| `pinned?` | `boolean` | Pinned tabs come first in `tabs`, have no close button and stay among the pinned ones when moved. |
+| `status?` | `"dirty" \| "busy"` | `dirty`: unsaved changes (a dot); `busy`: work in progress (a spinner). Both join the tab's name. |
+| `closable?` | `boolean` | `false`: no close button, and Delete and the middle click do nothing. Default true; pinned tabs never close. |
+
+### DocumentTabsMove
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `from` | `{ strip: string; index: number }` |  |
+| `to` | `{ strip: string; index: number }` |  |
+
+### DocumentTabsReorder
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `from` | `number` |  |
+| `to` | `number` |  |
 
 ### FileRejection
 
