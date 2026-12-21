@@ -158,3 +158,26 @@ describe("auditLayout: a floating control over a pannable canvas (#1867)", () =>
 		]);
 	});
 });
+
+describe("auditLayout composition: a declared blank surface (#1797)", () => {
+	it("counts a data-ca-surface region as content, and an undeclared one as a band", () => {
+		for (const [attr, bands] of [
+			["", 1],
+			[' data-ca-surface="editor"', 0],
+		] as const) {
+			// `opacity: 1` as a browser computes it (happy-dom leaves it empty, read as transparent).
+			document.body.innerHTML = `<main id="main"><button id="a" style="opacity:1">Tabs</button><div id="ed" style="opacity:1"${attr}></div><button id="b" style="opacity:1">Status</button></main>`;
+			boxes(
+				new Map<Element, [number, number, number, number]>([
+					[byId("main"), [0, 0, 1280, 800]],
+					[byId("a"), [0, 0, 1280, 24]],
+					[byId("ed"), [0, 24, 1280, 752]],
+					[byId("b"), [0, 776, 1280, 24]],
+				])
+			);
+			expect(
+				auditLayout({ composition: true }).filter((i) => i.startsWith("empty band"))
+			).toHaveLength(bands);
+		}
+	});
+});

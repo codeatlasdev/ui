@@ -49,7 +49,8 @@ type Measures = { deadAreaShare: number; maxScreens: number; mobileMaxWidth: num
  * R2 and R10, measured in the page. Self-contained (Playwright serialises it).
  *
  * R2: the first screen, cut into 8px cells, marks every cell under text, a control, an image or an icon
- * (not under a painted box: an empty card is still empty); the largest rectangle of free cells is found
+ * (not under a painted box: an empty card is still empty) or a region blank by nature that declares itself
+ * (`data-ca-surface`: an editor, a terminal, a canvas); the largest rectangle of free cells is found
  * with the histogram method. Desktop only: a phone shows one column, where a short screen is R10's case.
  */
 function measure(o: Measures): Finding[] {
@@ -97,7 +98,7 @@ function measure(o: Measures): Finding[] {
 		for (const r of range.getClientRects()) mark(r);
 	}
 	for (const e of root.querySelectorAll(
-		"img, svg, canvas, video, iframe, input, select, textarea, button, [role='img'], [role='button']"
+		"img, svg, canvas, video, iframe, input, select, textarea, button, [role='img'], [role='button'], [data-ca-surface]"
 	))
 		if (shown(e)) mark(e.getBoundingClientRect());
 
