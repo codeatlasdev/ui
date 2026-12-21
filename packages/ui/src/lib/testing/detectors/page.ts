@@ -1329,6 +1329,16 @@ const settle = async () => {
 };
 
 /**
+ * Every finite animation running is finished: the page at rest. Restoring a media feature gives the entrance
+ * animations their `animation` back and they play from the start (#1871); loops never end and are left alone.
+ * Runs in the page, after `settle`.
+ */
+const rest = () => {
+	for (const a of document.getAnimations())
+		if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+};
+
+/**
  * Runs the detectors on a rendered page and returns the findings, errors first. `target` is a Playwright
  * `Page` or the `Window` this code runs in; see the table at the top for what each detector needs. `opts.only`
  * limits the run to some of {@link PAGE_DETECTORS}; any threshold of {@link PAGE_DEFAULTS} may be given;
@@ -1416,7 +1426,11 @@ export async function detectPage(
 			await run(settle);
 			out.push(...(await phase("motion")));
 		} finally {
-			if (!reduced) await page.emulateMedia({ reducedMotion: null });
+			if (!reduced) {
+				await page.emulateMedia({ reducedMotion: null });
+				await run(settle);
+				await run(rest);
+			}
 		}
 	}
 
