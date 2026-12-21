@@ -8,7 +8,12 @@ import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
 import { optionalPeerFindings, sheetFindings } from "./doctor-imports.ts";
 import { spaFindings } from "./doctor-spa.ts";
-import { hookFindings, viewportFinding, wiringFindings } from "./doctor-wiring.ts";
+import {
+	hookFindings,
+	noFrameworkFinding,
+	viewportFinding,
+	wiringFindings,
+} from "./doctor-wiring.ts";
 import { detectFramework } from "./init.ts";
 import { isHiddenOrVendor, lineOf, relPosix, walkFiles } from "./paths.ts";
 
@@ -235,15 +240,7 @@ export function runDoctor(
 
 	const framework = detectFramework(root);
 	if (!framework) {
-		const findings: Finding[] = [
-			{
-				id: "no-framework",
-				level: "error",
-				message:
-					"not a SvelteKit, Astro or Vite + Svelte project (no @sveltejs/kit, astro, or svelte and vite dependency)",
-				fix: "run doctor in the app directory",
-			},
-		];
+		const findings = [noFrameworkFinding(root)];
 		for (const f of findings) log(`error ${f.message}\n      fix: ${f.fix}`);
 		return { findings, code: 1 };
 	}

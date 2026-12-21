@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Finding } from "./doctor.ts";
+import { workspaceApps } from "./init-workspace.ts";
 import { lineOf } from "./paths.ts";
 
 function read(root: string, path: string): string | null {
@@ -82,4 +83,15 @@ export function viewportFinding(root: string): Finding[] {
 			line: lineOf(html, m.index),
 		},
 	];
+}
+
+/** No app here: at a workspace root, the apps to run doctor in. */
+export function noFrameworkFinding(root: string): Finding {
+	return {
+		id: "no-framework",
+		level: "error",
+		message:
+			"not a SvelteKit, Astro or Vite + Svelte project (no @sveltejs/kit, astro, or svelte and vite dependency)",
+		fix: `run doctor in ${workspaceApps(root)?.join(", ") || "the app directory"}`,
+	};
 }

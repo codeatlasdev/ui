@@ -6,9 +6,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { unifiedDiff } from "../diff.ts";
-import { CODEX_HOOKS_FIX, CODEX_PROJECT_FIX } from "./codex-trust.ts";
 import { currentEnvironment, detectAgents, type Environment } from "./detect.ts";
 import { PACKAGE } from "./hooks.ts";
+import { notes } from "./notes.ts";
 import { AGENT_IDS, type AgentId, type FileOp, type Op, type PlanContext, plan } from "./plan.ts";
 import { skillState, writeSkill } from "./skill-state.ts";
 import { installedSkillsDir, packagedSkillsDir, packageVersion } from "./skills.ts";
@@ -148,34 +148,6 @@ function applyFile(root: string, op: FileOp, write: boolean, log: (l: string) =>
 	return { ok: true, pending: 0 };
 }
 
-/** The lines after the files: what the person still has to do for an agent to use them. */
-function notes(agents: readonly AgentId[], local: boolean, version: string): string[] {
-	const out: string[] = [];
-	if (!local)
-		out.push(
-			`@codeatlasdev/ui is not a dependency of this project: the hooks run it through npx (pinned to ${version}) on every edit. Add it as a dev dependency to run node_modules/.bin/codeatlas-ui instead.`
-		);
-	if (agents.includes("codex"))
-		out.push(
-			`Codex: it skips the hooks until you trust them (silently in codex exec): ${CODEX_HOOKS_FIX} (a changed hook asks again). The project must be trusted too, or .codex/config.toml and .codex/hooks.json do not load: ${CODEX_PROJECT_FIX}. \`codeatlas-ui doctor --agents\` reports both.`
-		);
-	if (agents.includes("claude"))
-		out.push(
-			"Claude Code: approve the codeatlas-ui MCP server from .mcp.json the first time it asks."
-		);
-	if (agents.includes("gemini"))
-		out.push("Gemini CLI: confirm the project hooks when it asks (they are fingerprinted).");
-	if (agents.includes("omp"))
-		out.push(
-			"omp: the before-it-stops check runs in the main session only; omp does not fire session_stop for subagents."
-		);
-	if (agents.includes("opencode"))
-		out.push(
-			"OpenCode: skills, MCP and the AGENTS.md block only; it has no verified hook to run the check."
-		);
-	return out;
-}
-
 /** True when every operation was applied or reported; false when a file needs a person (`manual`). */
 export function initAgents(root: string, o: AgentsOptions): boolean {
 	const log = o.log ?? console.log;
@@ -216,6 +188,6 @@ export function initAgents(root: string, o: AgentsOptions): boolean {
 		log(
 			`\n${pending} change(s) not applied. Re-run with --write to create the files and apply the diffs above.`
 		);
-	for (const n of notes(agents, ctx.local, ctx.version)) log(`\n  note    ${n}`);
+	for (const n of notes(agents, ctx.local, ctx.version, root)) log(`\n  note    ${n}`);
 	return ok;
 }
