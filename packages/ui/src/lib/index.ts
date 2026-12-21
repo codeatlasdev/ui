@@ -586,7 +586,7 @@ export type {
 } from "./theme/preset-tokens.js";
 export type { DesignStyle, DesignStyleId } from "./theme/styles.js";
 export { DESIGN_STYLES, designStyle, mergeTheme } from "./theme/styles.js";
-export type { ThemeOptions } from "./integrations/head/theme-script.js";
+export type { Prepaint, ThemeOptions } from "./integrations/head/theme-script.js";
 // ── TOKENS & UTILS ────────────────────────────────────────────────────────────
 export * from "./tokens/index.js";
 // ── THEME ─────────────────────────────────────────────────────────────────────

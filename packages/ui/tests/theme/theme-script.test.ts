@@ -274,3 +274,50 @@ describe("fonts", () => {
 		expect(fontPreloads(t)).not.toContain("<script>");
 	});
 });
+
+// #1795: a desktop shell sets its own pre-paint attributes and classes through the kit script instead of a copy of it.
+describe("prepaint (#1795)", () => {
+	const shell: ThemeOptions = {
+		...acme,
+		prepaint: {
+			attributes: { "data-style": "solid", "data-window": "opaque" },
+			classes: ["custom-chrome", "tiling-wm"],
+			script: "if (html.getAttribute('data-window') === 'opaque') html.classList.add('probed');",
+		},
+	};
+
+	it("sets the attributes and classes on <html> and runs the script, beside the kit's own work", () => {
+		run(shell);
+		expect(html.getAttribute("data-style")).toBe("solid");
+		expect(html.getAttribute("data-window")).toBe("opaque");
+		expect(html.classList.contains("custom-chrome")).toBe(true);
+		expect(html.classList.contains("tiling-wm")).toBe(true);
+		expect(html.classList.contains("probed")).toBe(true);
+		expect(html.getAttribute("data-preset")).toBe("acme");
+		window.dispatchEvent(new Event("pointerdown"));
+		expect(html.getAttribute("data-ca-focus")).toBe("pointer");
+	});
+
+	it("a script that throws leaves the rest applied", () => {
+		run({ ...acme, prepaint: { classes: ["kept"], script: "throw new Error('probe')" } });
+		expect(html.classList.contains("kept")).toBe(true);
+		expect(html.getAttribute("data-preset")).toBe("acme");
+	});
+
+	it("costs nothing when unset, cannot close the script tag, and reaches themeHead", () => {
+		expect(themeScript({ ...acme, prepaint: {} })).toBe(themeScript(acme));
+		const sneaky = themeScript({
+			...acme,
+			prepaint: { attributes: { "data-x": "</script><b>" }, script: "var s='</script>'" },
+		});
+		expect(sneaky.toLowerCase()).not.toContain("</script");
+		expect(themeHead(shell)).toContain("custom-chrome");
+	});
+
+	it("refuses a name that is not an attribute or a class", () => {
+		expect(() => themeScript({ ...acme, prepaint: { attributes: { "a b": "x" } } })).toThrow(/a b/);
+		expect(() => themeScript({ ...acme, prepaint: { classes: ["two words"] } })).toThrow(
+			/two words/
+		);
+	});
+});

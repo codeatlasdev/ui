@@ -7,4 +7,13 @@ Functions, stores, constants and types this import path exports besides componen
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
+| `Prepaint` | `interface Prepaint { attributes?: Record<string, string>; classes?: string[]; script?: string; }` | What an app adds to the theme init script (#1795): a desktop shell decides its window chrome, platform classes and surface style before the first frame, in the same script as the kit, so it never keeps a copy of that script. |
+| `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition> & { prepaint?: Prepaint };` | Options for themeHead / caThemeHandle / caThemePlugin: the theme, and what the app adds to its init script. |
+
+### Prepaint
+
+| Field | Type | Notes |
+|---|---|---|
+| `attributes?` | `Record<string, string>` | Set on `<html>` before the first paint, after the kit's own: `{ "data-style": "solid" }` forces a style. |
+| `classes?` | `string[]` | Added to `<html>` before the first paint: `["custom-chrome"]`. |
+| `script?` | `string` | JavaScript run in the same script, with `html` (the `<html>` element) in scope, after the scheme, preset and style are applied: a platform probe that adds its own classes. A throw is caught and leaves the rest of the script working. |

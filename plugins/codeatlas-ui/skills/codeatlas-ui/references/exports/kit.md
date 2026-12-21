@@ -223,13 +223,14 @@ const warmOnIdle: Action<HTMLElement, readonly string[] | WarmOnIdleOptions, Rec
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `IslandTheme` | `interface IslandTheme { preset?: string; scheme: IslandScheme; }` |  |
 | `NativeFeelOptions` | `interface NativeFeelOptions { blockZoom?: boolean; allowContextMenu?: (e: MouseEvent) => boolean; }` |  |
+| `Prepaint` | `interface Prepaint { attributes?: Record<string, string>; classes?: string[]; script?: string; }` | What an app adds to the theme init script (#1795): a desktop shell decides its window chrome, platform classes and surface style before the first frame, in the same script as the kit, so it never keeps a copy of that script. |
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
 | `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
 | `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
-| `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition>;` | Options for themeHead / caThemeHandle / caThemePlugin. |
+| `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition> & { prepaint?: Prepaint };` | Options for themeHead / caThemeHandle / caThemePlugin: the theme, and what the app adds to its init script. |
 
 ### CaError
 
@@ -270,6 +271,14 @@ const warmOnIdle: Action<HTMLElement, readonly string[] | WarmOnIdleOptions, Rec
 |---|---|---|
 | `blockZoom?` | `boolean` | Block page zoom (⌘/Ctrl +, -, 0 and pinch). Only for desktop shells (Tauri): on the web zoom is an accessibility feature. @default false |
 | `allowContextMenu?` | `(e: MouseEvent) => boolean` | Keep the browser context menu for this event (e.g. debug builds). Editable fields always keep it. |
+
+### Prepaint
+
+| Field | Type | Notes |
+|---|---|---|
+| `attributes?` | `Record<string, string>` | Set on `<html>` before the first paint, after the kit's own: `{ "data-style": "solid" }` forces a style. |
+| `classes?` | `string[]` | Added to `<html>` before the first paint: `["custom-chrome"]`. |
+| `script?` | `string` | JavaScript run in the same script, with `html` (the `<html>` element) in scope, after the scheme, preset and style are applied: a platform probe that adds its own classes. A throw is caught and leaves the rest of the script working. |
 
 ### PresetDefinition
 
