@@ -1,8 +1,8 @@
 Use @codeatlasdev/ui demo #150 "longpress" (navigation/actions).
 What it shows: A native button that fires a long-press handler after an 800ms hold and shows Long press! for 1.5 seconds. When to use: Touch and desktop shortcuts for secondary actions, such as selecting a row or opening a context menu.
 Spec:
-- `use:longpress={800}` imported from `@codeatlasdev/ui/actions` on a native `<button`
-- `onlongpress={done}` sets `fired = true` and resets it with `setTimeout(() => (fired = false), 1500)`
+- `{@attach longpress({ duration: 800, onlongpress: done })}` imported from `@codeatlasdev/ui/actions` on a native `<button`
+- `done` sets `fired = true` and resets it with `setTimeout(() => (fired = false), 1500)`
 - Label switches with state: `{fired ? 'Long press!' : 'Press and hold (800ms)'}`
 - `let fired = $state(false)`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

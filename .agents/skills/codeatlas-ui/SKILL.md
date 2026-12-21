@@ -85,7 +85,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768 and 1280, light and dark: read its findings, not your own eye. |
 | "A little padding, one hex, a 20px icon box is harmless." | Rule 2: every value is a token. A literal fails `literal-color`, `literal-size` or `layout-css`. |
 | "`confirm()` is quicker." | `AlertDialog`, or `destructive` with `confirm` on a `Screen` action. |
-| "`100vh`, a `setTimeout` focus, a 44 px override." | `var(--ca-vh)`; `primeKeyboard()` then `use:autofocus`; nothing, the 44 px is global under `(pointer: coarse)` ([mobile-theme-seo.md](./references/mobile-theme-seo.md)). |
+| "`100vh`, a `setTimeout` focus, a 44 px override." | `var(--ca-vh)`; `primeKeyboard()` then `{@attach autofocus()}`; nothing, the 44 px is global under `(pointer: coarse)` ([mobile-theme-seo.md](./references/mobile-theme-seo.md)). |
 | "The test data fits on one line." | It never does. Walk 40 rows, a 45-character name, `R$ 1.234.567,89`, empty and error ([states](./playbooks/states.md)). |
 | "The id is a fine title." | `entity.title` is the human name; the id goes in `entity.id` (rule `raw-text`). |
 | "That finding is wrong, I skip it." | Answer it: fix it, or keep it with the rule id and the reason under **Left open**. Silence is not an answer. |

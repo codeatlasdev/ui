@@ -1,7 +1,7 @@
-import type { Action } from "svelte/action";
 import { commits, trackDrag } from "../primitives/gesture.js";
 import { reducedMotion } from "../stores/reduced-motion.svelte.js";
 import { devWarn } from "../utils/dev-warn.js";
+import { attachable } from "./attachable.js";
 
 export interface SwipeActionOptions {
 	/** Pixels the row must be dragged to the left (to the right in RTL). Default 96. */
@@ -10,6 +10,8 @@ export interface SwipeActionOptions {
 	maxDrift?: number;
 	/** Pointer types that swipe. Default `["touch", "pen"]`: a mouse has the button. */
 	pointerTypes?: string[];
+	/** Called with the `swipeaction` event. */
+	onswipeaction?: (e: CustomEvent<SwipeActionDetail>) => void;
 }
 
 /** `event.detail` of the `swipeaction` event. */
@@ -21,7 +23,8 @@ export interface SwipeActionDetail {
 const FALLBACK = "[data-ca-swipe-fallback]";
 
 /**
- * Swipe a list row to run its action (archive, delete): fires a `swipeaction` CustomEvent when the row is
+ * Swipe a list row to run its action (archive, delete): fires a `swipeaction` CustomEvent, and calls
+ * `onswipeaction` with it, when the row is
  * dragged `threshold` px against the reading direction with at most `maxDrift` px of vertical drift.
  * The row follows the finger (`translate`, plus `--ca-swipe-progress` 0 to 1 for a backdrop) and springs
  * back on release, whether it fired or not: the handler removes or marks the row. Touch and pen only.
@@ -30,19 +33,22 @@ const FALLBACK = "[data-ca-swipe-fallback]";
  * `data-ca-swipe-fallback`. Clicking it fires the same event with `detail.source === "button"`, so one
  * handler serves both (a dev warning names the row that has no such button). Pair the handler with
  * `undoable` so the archive can be taken back.
- * @example `<li use:swipeAction onswipeaction={archive}>…<button data-ca-swipe-fallback>Archive</button></li>`
+ * @example `<li {@attach swipeAction({ onswipeaction: archive })}>…<button data-ca-swipe-fallback>Archive</button></li>`
  */
-export const swipeAction: Action<
+export const swipeAction = /* @__PURE__ */ attachable<
 	HTMLElement,
 	SwipeActionOptions | undefined,
 	{ onswipeaction?: (e: CustomEvent<SwipeActionDetail>) => void }
-> = (node, param) => {
+>((node, param) => {
 	let opts = param ?? {};
 	const rtl = getComputedStyle(node).direction === "rtl";
 	const dir = rtl ? 1 : -1;
 	const threshold = () => opts.threshold ?? 96;
-	const fire = (source: SwipeActionDetail["source"]) =>
-		node.dispatchEvent(new CustomEvent<SwipeActionDetail>("swipeaction", { detail: { source } }));
+	const fire = (source: SwipeActionDetail["source"]) => {
+		const event = new CustomEvent<SwipeActionDetail>("swipeaction", { detail: { source } });
+		node.dispatchEvent(event);
+		opts.onswipeaction?.(event);
+	};
 
 	const prevTouchAction = node.style.touchAction;
 	node.style.touchAction = "pan-y";
@@ -104,4 +110,4 @@ export const swipeAction: Action<
 			node.removeAttribute("data-ca-swiping");
 		},
 	};
-};
+});

@@ -54,7 +54,7 @@
   data-panel-id={id}
   class="ca-resizable__panel {className}"
   style:--ca-panel-size={size}
-  use:scrollFocusable
+  {@attach scrollFocusable()}
 >
   {@render children?.()}
 </div>

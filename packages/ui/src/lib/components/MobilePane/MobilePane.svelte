@@ -80,7 +80,7 @@
     data-state={open ? 'open' : 'closed'}
     {@attach presence.ref}
     {@attach modalLayer(() => ({ onDismiss: close, outside: false, initial: 'container', closing: !open, history }))}
-    use:keyboardAware
+    {@attach keyboardAware()}
   >
     <MobileHeader class="ca-mobile-pane__header" title={title} titleSlot={headerTitle}>
       {#snippet leading()}

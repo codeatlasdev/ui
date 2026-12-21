@@ -14,7 +14,7 @@ import Props from "~/components/docs/Props.astro";
   let open = $state(false);
 </script>
 
-<div use:heartbeat={{ url: "/api/presence/ping", intervalMs: 30_000 }}>
+<div {@attach heartbeat({ url: "/api/presence/ping", intervalMs: 30_000 })}>
   <span style="position: relative; display: inline-flex">
     <Avatar alt="Ana Lima" />
     <PresenceDot overlay state="idle" />

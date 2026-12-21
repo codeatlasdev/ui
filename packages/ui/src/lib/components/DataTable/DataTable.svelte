@@ -581,7 +581,7 @@
         bind:this={scrollEl}
         bind:clientHeight={viewport}
         onscroll={windowed ? (e) => (scrollTop = e.currentTarget.scrollTop) : undefined}
-        use:scrollFocusable
+        {@attach scrollFocusable()}
       >
         {#if onReorder}<DndLayer {dnd} />{/if}
         <table

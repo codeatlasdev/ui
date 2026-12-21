@@ -12,7 +12,7 @@ import Props from "~/components/docs/Props.astro";
   import { spatialNav } from "@codeatlasdev/ui/actions";
 </script>
 
-<main use:spatialNav={{ autofocus: true }}>
+<main {@attach spatialNav({ autofocus: true })}>
   <h1>Orders</h1>
   <button>Search</button>
 </main>

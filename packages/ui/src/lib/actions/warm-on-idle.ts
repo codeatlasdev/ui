@@ -1,4 +1,4 @@
-import type { Action } from "svelte/action";
+import { type Attachable, attachable } from "./attachable.js";
 
 /** The browser's Network Information API, which `lib.dom` does not type. */
 interface Connection {
@@ -37,13 +37,13 @@ function whenIdle(run: () => void, timeout: number): () => void {
 }
 
 /**
- * Builds the `warmOnIdle` action around a route loader. `warmOnIdle` from `@codeatlasdev/ui/kit` is this with
+ * Builds `warmOnIdle` around a route loader. `warmOnIdle` from `@codeatlasdev/ui/kit` is this with
  * SvelteKit's `preloadCode`; use this one directly with any other router.
  */
 export function createWarmOnIdle(
 	preload: RoutePreloader
-): Action<HTMLElement, WarmOnIdleOptions | readonly string[]> {
-	return (_node, param) => {
+): Attachable<HTMLElement, WarmOnIdleOptions | readonly string[]> {
+	return attachable((_node, param) => {
 		const read = (p: WarmOnIdleOptions | readonly string[]): WarmOnIdleOptions =>
 			Array.isArray(p) ? { routes: p } : (p as WarmOnIdleOptions);
 		let options = read(param);
@@ -99,5 +99,5 @@ export function createWarmOnIdle(
 				removeEventListener("pointercancel", touchEnd, { capture: true });
 			},
 		};
-	};
+	});
 }

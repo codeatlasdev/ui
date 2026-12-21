@@ -1,14 +1,14 @@
 import { viewport } from "../stores/viewport.svelte.js";
+import { attachable } from "./attachable.js";
 
 /**
  * Keeps an element (composer, sticky action bar, full-screen pane) above the
  * on-screen keyboard: pads its bottom by `--ca-kb-inset` and, when the keyboard
  * resizes the viewport, scrolls the focused field inside it back into view.
  * Starts the viewport store if nobody did.
- *
- *   <form use:keyboardAware>…</form>
+ * @example `<form {@attach keyboardAware()}>…</form>`
  */
-export function keyboardAware(node: HTMLElement) {
+export const keyboardAware = /* @__PURE__ */ attachable<HTMLElement>((node) => {
 	viewport.init();
 	node.style.paddingBottom = "var(--ca-kb-inset, 0px)";
 	const vv = window.visualViewport;
@@ -25,4 +25,4 @@ export function keyboardAware(node: HTMLElement) {
 			node.style.removeProperty("padding-bottom");
 		},
 	};
-}
+});

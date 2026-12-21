@@ -95,8 +95,7 @@
   {oncontextmenu}
   {onkeydown}
   {onpointerdown}
-  use:longpress={{ duration: longPressDelay, pointerTypes: ['touch'] }}
-  {onlongpress}
+  {@attach longpress({ duration: longPressDelay, pointerTypes: ['touch'], onlongpress })}
 >
   {@render children?.()}
 </div>

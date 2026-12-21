@@ -39,8 +39,7 @@
     <li
       class="msg"
       oncontextmenu={(e) => menu.open(e, actions(m))}
-      use:longpress={{ pointerTypes: ['touch'] }}
-      onlongpress={(e) => menu.open(e.detail, actions(m))}
+      {@attach longpress({ pointerTypes: ['touch'], onlongpress: (e) => menu.open(e.detail, actions(m)) })}
     >
       <span class="msg__text"><strong>{m.author}</strong> {m.text}{pinned.includes(m.id) ? ' (pinned)' : ''}</span>
       <button type="button" class="msg__more" aria-label="Actions for {m.author}'s message {m.id}" onclick={(e) => menu.open(e, actions(m))}>⋯</button>

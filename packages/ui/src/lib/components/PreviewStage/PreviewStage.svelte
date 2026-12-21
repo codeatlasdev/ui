@@ -157,7 +157,7 @@
 
   <div class="ca-pstage__canvas" bind:this={canvas} style="--pstage-h:{frameHeight}px;--pstage-w:{shown}px;--pstage-scale:{scale}">
     <div class="ca-pstage__viewport" data-scaled={scaled ? '' : undefined}>
-      <div class="ca-pstage__frame" id="{splitId}-frame" role="group" aria-label={label} use:scrollFocusable>
+      <div class="ca-pstage__frame" id="{splitId}-frame" role="group" aria-label={label} {@attach scrollFocusable()}>
         {#if children}
           {#if scheme === 'inherit' && !preset}
             <div class="ca-pstage__content">{@render children()}</div>

@@ -237,7 +237,7 @@
     <!-- Zero-size and clipped: only its resolved width is read, to know when the aside fits beside the detail. -->
     <div class="ca-md__probe" aria-hidden="true"><div bind:this={probe}></div></div>
   {/if}
-  <section class="ca-md__master" aria-label={masterLabel} use:scrollFocusable>{@render master()}</section>
+  <section class="ca-md__master" aria-label={masterLabel} {@attach scrollFocusable()}>{@render master()}</section>
 
   {#if resizable}
     <!-- A window splitter: focusable separator, arrow keys and pointer drag (wide only). -->
@@ -264,7 +264,7 @@
     aria-modal={modal ? 'true' : 'false'}
     aria-label={detailTitle || t().masterDetail.detail}
     data-state={modal ? 'modal' : 'inline'}
-    use:keyboardAware
+    {@attach keyboardAware()}
   >
     {#if modal || (detailHeader && hasDetail)}
       <!-- A div, as in Dialog: a <header> outside sectioning content is a banner landmark, one per open pane. -->

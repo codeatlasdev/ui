@@ -93,6 +93,12 @@ function firstPaintGuardHead(): string
 const kitUrl: UrlAdapter
 ```
 
+Example:
+
+```ts
+useUrlState(schema, { adapter: kitUrl })
+```
+
 ## mergeTheme
 
 `import { mergeTheme } from "@codeatlasdev/ui/kit"`
@@ -107,7 +113,7 @@ function mergeTheme(a: Partial<ThemeDefinition>, b: Partial<ThemeDefinition>): P
 
 `import { nativeFeel } from "@codeatlasdev/ui/kit"`
 
-Make an app shell behave like a native app instead of a web page: - no browser context menu and no text selection on chrome (buttons, nav, tabs), editable fields and `.ca-selectable` keep both; clickable controls keep the pointer cursor (the reset layer owns it, `nativeFeel` never forces the arrow); - no dragging of links or images; optional zoom lock. Sets `html[data-ca-native]`. Returns a cleanup function.
+Make an app shell behave like a native app instead of a web page: - no browser context menu and no text selection on chrome (buttons, nav, tabs),   editable fields and `.ca-selectable` keep both; clickable controls keep the pointer cursor   (the reset layer owns it, `nativeFeel` never forces the arrow); - no dragging of links or images; optional zoom lock. Sets `html[data-ca-native]`. Returns a cleanup function.
 
 ```ts
 function nativeFeel(options?: NativeFeelOptions): () => void
@@ -121,6 +127,15 @@ Attachment for `<a>`: while SvelteKit navigates to this link's `href`, it carrie
 
 ```ts
 function pendingLink(): Attachment<HTMLAnchorElement>
+```
+
+Example:
+
+```svelte
+<script>
+  import { pendingLink } from '@codeatlasdev/ui/kit';
+</script>
+<a href="/billing" {@attach pendingLink()}>Billing</a>
 ```
 
 ## scrollRestoreHead
@@ -193,6 +208,17 @@ Returns a reactive `BreadcrumbItem[]` derived from the current SvelteKit route p
 function useBreadcrumbs(routes?: Routes): Readable<BreadcrumbItem[]>
 ```
 
+Example:
+
+```svelte
+<script>
+  import { useBreadcrumbs } from '@codeatlasdev/ui/kit';
+  import { Breadcrumb } from '@codeatlasdev/ui';
+  const breadcrumbs = useBreadcrumbs();
+</script>
+<Breadcrumb items={$breadcrumbs} />
+```
+
 ## usePageTitle
 
 `import { usePageTitle } from "@codeatlasdev/ui/kit"`
@@ -203,6 +229,17 @@ Returns a reactive string with the current page title resolved from a NavModule[
 function usePageTitle(modules: NavModule[]): Readable<string>
 ```
 
+Example:
+
+```svelte
+<script>
+  import { usePageTitle } from '@codeatlasdev/ui/kit';
+  import { NAV } from '$lib/nav';
+  const title = usePageTitle(NAV);
+</script>
+<title>{$title}</title>
+```
+
 ## warmOnIdle
 
 `import { warmOnIdle } from "@codeatlasdev/ui/kit"`
@@ -210,7 +247,13 @@ function usePageTitle(modules: NavModule[]): Readable<string>
 Loads the code of likely next routes when the browser is idle, with SvelteKit's `preloadCode`. Never while a finger is down and never with Save-Data or a 2G connection. The routes the service worker already precaches for the boot do not need to be listed.
 
 ```ts
-const warmOnIdle: Action<HTMLElement, readonly string[] | WarmOnIdleOptions, Record<never, any>>
+const warmOnIdle: Attachable<HTMLElement, readonly string[] | WarmOnIdleOptions>
+```
+
+Example:
+
+```svelte
+<nav {@attach warmOnIdle(["/orders", "/customers"])}>
 ```
 
 ## Types

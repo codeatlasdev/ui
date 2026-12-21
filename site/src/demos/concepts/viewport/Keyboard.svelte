@@ -8,7 +8,7 @@
 
 <form
   class="form"
-  use:keyboardAware
+  {@attach keyboardAware()}
   onsubmit={(e) => {
     e.preventDefault();
     sent = true;

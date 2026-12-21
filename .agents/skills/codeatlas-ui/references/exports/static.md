@@ -53,7 +53,7 @@ function enhanceForm(form: HTMLFormElement, opts?: EnhanceFormOptions): () => vo
 
 `import { enhanceSiteNav } from "@codeatlasdev/ui/static"`
 
-What a `siteHeader()` cannot do without script: - Escape closes the open dropdown and returns focus to its trigger (on a phone: closes the menu and focuses its button); - a click or tap outside closes them; - the menu is open on desktop and closed on a phone, re-synced when the window crosses the breakpoint (a browser without `::details-content` needs it; the others already show the nav);
+What a `siteHeader()` cannot do without script: - Escape closes the open dropdown and returns focus to its trigger (on a phone: closes the menu and focuses its button); - a click or tap outside closes them; - the menu is open on desktop and closed on a phone, re-synced when the window crosses the breakpoint (a browser   without `::details-content` needs it; the others already show the nav);
 
 ```ts
 function enhanceSiteNav(root?: ParentNode): () => void

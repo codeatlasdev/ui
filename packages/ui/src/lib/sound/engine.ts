@@ -5,7 +5,7 @@
 // voices (the oldest is stolen). Only the user's own toggle silences it: reduced motion is about
 // what moves on screen, not sound (#1183).
 
-import type { Action } from "svelte/action";
+import { attachable } from "../actions/attachable.js";
 import { type CueName, soundBus } from "../utils/sound-bus.js";
 import { profileFor, type SoundProfile } from "./profiles.js";
 
@@ -255,7 +255,7 @@ const api = {
 	},
 };
 
-/** What `use:sound` accepts. */
+/** What `{@attach sound(…)}` accepts. */
 export interface SoundOptions {
 	/** DOM event that plays the cue. @default "click" */
 	on?: keyof HTMLElementEventMap;
@@ -263,7 +263,7 @@ export interface SoundOptions {
 	cue?: CueName;
 }
 
-const action: Action<HTMLElement, SoundOptions | undefined> = (node, options) => {
+const action = attachable<HTMLElement, SoundOptions | undefined>((node, options) => {
 	let { on = "click", cue = "press" } = options ?? {};
 	const fire = () => soundBus.emit(cue);
 	node.addEventListener(on, fire);
@@ -275,11 +275,11 @@ const action: Action<HTMLElement, SoundOptions | undefined> = (node, options) =>
 		},
 		destroy: () => node.removeEventListener(on, fire),
 	};
-};
+});
 
 /**
- * The engine and the action in one name: `sound.play("success")`, `sound.enable()`, and
- * `<div use:sound={{ on: "click", cue: "press" }}>`. Silent until sound is on (`<SoundToggle />`).
+ * The engine and the attachment in one name: `sound.play("success")`, `sound.enable()`, and
+ * `<div {@attach sound({ on: "click", cue: "press" })}>`. Silent until sound is on (`<SoundToggle />`).
  */
 export const sound = Object.defineProperties(
 	action,

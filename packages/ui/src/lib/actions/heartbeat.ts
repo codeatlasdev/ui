@@ -1,4 +1,4 @@
-import type { Action } from "svelte/action";
+import { attachable } from "./attachable.js";
 
 export interface HeartbeatOptions {
 	/** Where each beat is POSTed. */
@@ -16,10 +16,9 @@ export interface HeartbeatOptions {
  * session (the app shell, the root layout): it POSTs `url` at once and every `intervalMs`, with
  * `keepalive`, never two at a time. A hidden tab sends nothing (zero requests however long it stays
  * hidden); showing it beats again at once.
- *
- *   <div use:heartbeat={{ url: "/api/presence/ping", intervalMs: 30_000 }}>…</div>
+ * @example `<div {@attach heartbeat({ url: "/api/presence/ping", intervalMs: 30_000 })}>…</div>`
  */
-export const heartbeat: Action<Element, HeartbeatOptions> = (_node, options) => {
+export const heartbeat = /* @__PURE__ */ attachable<Element, HeartbeatOptions>((_node, options) => {
 	let opts = options;
 	let timer: ReturnType<typeof setInterval> | undefined;
 	let inflight = false;
@@ -65,4 +64,4 @@ export const heartbeat: Action<Element, HeartbeatOptions> = (_node, options) => 
 			document.removeEventListener("visibilitychange", restart);
 		},
 	};
-};
+});

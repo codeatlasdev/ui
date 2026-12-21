@@ -69,9 +69,9 @@
     </button>
   </div>
   {#if highlightedHtml}
-    <div class="ca-code-snippet__pre" use:scrollFocusable>{@html highlightedHtml}</div>
+    <div class="ca-code-snippet__pre" {@attach scrollFocusable()}>{@html highlightedHtml}</div>
   {:else}
-    <pre class="ca-code-snippet__pre ca-code-snippet__pre--raw" use:scrollFocusable><code>{code}</code></pre>
+    <pre class="ca-code-snippet__pre ca-code-snippet__pre--raw" {@attach scrollFocusable()}><code>{code}</code></pre>
   {/if}
 </div>
 

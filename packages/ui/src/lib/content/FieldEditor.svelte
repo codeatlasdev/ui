@@ -71,7 +71,7 @@
   </Fieldset>
 {:else if field.kind === 'grid'}
   <Fieldset legend={label}>
-    <div class="ca-field-editor__grid" use:scrollFocusable>
+    <div class="ca-field-editor__grid" {@attach scrollFocusable()}>
       {#each items as r, ri (ri)}
         <div class="ca-field-editor__gridrow" style:--ca-grid-cols={cols}>
           {#each row(r) as cell, ci (ci)}

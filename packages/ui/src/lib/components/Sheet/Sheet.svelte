@@ -246,7 +246,7 @@
 				</div>
 			{/if}
 		</div>
-		<div class="ca-sheet__body" use:scrollFocusable>
+		<div class="ca-sheet__body" {@attach scrollFocusable()}>
 			{@render children()}
 		</div>
 		{#if footer}

@@ -25,7 +25,7 @@
     format?: CountFormat | ((n: number) => string);
     /** ISO 4217 code for `format="currency"`. Default `'BRL'`. */
     currency?: string;
-    /** Flash the number for 1.2 s when `value` changes (the `liveFlash` action). Default false. */
+    /** Flash the number for 1.2 s when `value` changes (`liveFlash`). Default false. */
     flash?: boolean;
     class?: string;
   }
@@ -55,7 +55,7 @@
   });
 </script>
 
-<span {...rest} class="ca-animated-number {className}" use:liveFlash={flash ? value : undefined}>
+<span {...rest} class="ca-animated-number {className}" {@attach liveFlash(() => flash ? value : undefined)}>
   {#if tween !== null}<span aria-hidden="true">{write(tween, false)}</span><span class="ca-sr-only">{shown}</span>{:else}{shown}{/if}
 </span>
 

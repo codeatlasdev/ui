@@ -7,7 +7,6 @@ import { longpress } from "../../actions/longpress.js";
  * closes it again. Hover and keyboard focus reveal the slot through CSS alone.
  */
 export const revealActions: Attachment<HTMLElement> = (node) => {
-	const press = longpress(node, {});
 	const open = () => {
 		node.setAttribute("data-actions-open", "");
 		document.addEventListener("pointerdown", away, true);
@@ -25,12 +24,11 @@ export const revealActions: Attachment<HTMLElement> = (node) => {
 	const out = (e: FocusEvent) => {
 		if (!node.contains(e.relatedTarget as Node | null)) close();
 	};
-	node.addEventListener("longpress", open);
+	const release = longpress({ onlongpress: open })(node);
 	node.addEventListener("keydown", key);
 	node.addEventListener("focusout", out);
 	return () => {
-		press?.destroy?.();
-		node.removeEventListener("longpress", open);
+		release?.();
 		node.removeEventListener("keydown", key);
 		node.removeEventListener("focusout", out);
 		close();

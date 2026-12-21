@@ -26,5 +26,5 @@
   data-aside-wait={contentReady ? undefined : ''}
 >
   {@render children()}
-  <aside class={asideClass} aria-label={asideLabel ?? defaultLabel} use:scrollFocusable>{@render aside()}</aside>
+  <aside class={asideClass} aria-label={asideLabel ?? defaultLabel} {@attach scrollFocusable()}>{@render aside()}</aside>
 </div>

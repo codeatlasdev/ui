@@ -1,11 +1,11 @@
-import type { Action } from "svelte/action";
 import { focusables } from "../primitives/focus.js";
+import { attachable } from "./attachable.js";
 
 /**
  * Traps keyboard focus inside the element when `enabled` is true.
- * @example `<div use:focusTrap={open}>`
+ * @example `<div {@attach focusTrap(open)}>`
  */
-export const focusTrap: Action<HTMLElement, boolean> = (node, enabled) => {
+export const focusTrap = /* @__PURE__ */ attachable<HTMLElement, boolean>((node, enabled) => {
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key !== "Tab") return;
 		const focusable = focusables(node);
@@ -36,4 +36,4 @@ export const focusTrap: Action<HTMLElement, boolean> = (node, enabled) => {
 			node.removeEventListener("keydown", handleKeydown);
 		},
 	};
-};
+});

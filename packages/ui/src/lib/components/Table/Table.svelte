@@ -80,7 +80,7 @@
     aria-label={t().table.scrollRegion}
     tabindex="0"
     aria-busy={skeleton ? 'true' : undefined}
-    use:scrollFocusable
+    {@attach scrollFocusable()}
   >
     {@render grid()}
   </div>

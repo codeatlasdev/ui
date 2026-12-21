@@ -84,3 +84,9 @@ export function partsMarkdown(m: Manifest): string {
 		.replace(/\n{3,}/g, "\n\n")
 		.trimEnd()}\n`;
 }
+
+/** An example as a fenced block; markup is `svelte`, a call is `ts`. */
+export const exampleBlock = (example?: string): string[] =>
+	example
+		? ["Example:", "", `\`\`\`${example.startsWith("<") ? "svelte" : "ts"}`, example, "```", ""]
+		: [];

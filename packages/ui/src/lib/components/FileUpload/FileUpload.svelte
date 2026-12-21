@@ -176,7 +176,7 @@
 
 <div
   class={['ca-file-upload', className, { 'ca-file-upload--disabled': disabled }]}
-  use:dropfiles={{ onfiles: (picked) => pick(picked), onover: (over) => { dragging = over; }, disabled: disabled || variant === 'trigger' }}
+  {@attach dropfiles({ onfiles: (picked) => pick(picked), onover: (over) => { dragging = over; }, disabled: disabled || variant === 'trigger' })}
 >
   {#if variant === 'zone'}
   <div

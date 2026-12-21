@@ -109,7 +109,7 @@
 {@render children(guard)}
 
 <Dialog bind:open title={title ?? t().policyGate.title} size="lg" onOpenChange={dismissed}>
-	<div class="ca-policy__text" use:scrollFocusable>
+	<div class="ca-policy__text" {@attach scrollFocusable()}>
 		{#each blocks as block}
 			{#if block.type === "heading"}
 				<svelte:element this={`h${block.level}`} class="ca-policy__heading">{block.text}</svelte:element>

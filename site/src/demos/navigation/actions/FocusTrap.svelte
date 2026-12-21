@@ -7,7 +7,7 @@
 
 <Button onclick={() => (open = true)}>Open trap</Button>
 {#if open}
-  <div use:focusTrap={open} class="trap">
+  <div {@attach focusTrap(open)} class="trap">
     <span>Tab stays inside this box:</span>
     <Button variant="outlined">Button A</Button>
     <Button variant="outlined">Button B</Button>

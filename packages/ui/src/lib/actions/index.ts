@@ -1,5 +1,8 @@
+export type { Attachable } from "./attachable.js";
+export { attachable } from "./attachable.js";
 export { autofocus, focusTextField, primeKeyboard } from "./autofocus.js";
 export { clickOutside } from "./click-outside.js";
+export type { ClipboardOptions } from "./clipboard.js";
 export { clipboard } from "./clipboard.js";
 export type { DropFilesOptions } from "./dropfiles.js";
 export { dropfiles } from "./dropfiles.js";
@@ -9,6 +12,7 @@ export { focusTrap } from "./focus-trap.js";
 export type { HeartbeatOptions } from "./heartbeat.js";
 export { heartbeat } from "./heartbeat.js";
 export { keyboardAware } from "./keyboard-aware.js";
+export type { LongpressDetail, LongpressOptions } from "./longpress.js";
 export { longpress } from "./longpress.js";
 export { pressable } from "./pressable.js";
 export type { ScannerInputOptions } from "./scanner-input.js";

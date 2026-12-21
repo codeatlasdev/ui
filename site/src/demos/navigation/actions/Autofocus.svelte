@@ -7,7 +7,7 @@
 
 <Button onclick={() => key++}>Remount input</Button>
 {#key key}
-  <input use:autofocus placeholder="Focused on mount" class="input" aria-label="Autofocused input" />
+  <input {@attach autofocus()} placeholder="Focused on mount" class="input" aria-label="Autofocused input" />
 {/key}
 
 <style>

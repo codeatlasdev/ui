@@ -194,7 +194,7 @@
       style="--ca-feed-list-h:{height}"
       {onscroll}
       {...selectable ? select.box() : {}}
-      {@attach (node) => (selectable ? undefined : scrollFocusable(node)?.destroy)}
+      {@attach (node) => (selectable ? undefined : scrollFocusable()(node))}
     >
       {#each shown as row, i (getKey(row))}
         {#if selectable}

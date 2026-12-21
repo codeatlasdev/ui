@@ -51,10 +51,10 @@ const profiles: Record<string, SoundProfile>
 
 `import { sound } from "@codeatlasdev/ui/sound"`
 
-The engine and the action in one name: `sound.play("success")`, `sound.enable()`, and `<div use:sound={{ on: "click", cue: "press" }}>`. Silent until sound is on (`<SoundToggle />`).
+The engine and the attachment in one name: `sound.play("success")`, `sound.enable()`, and `<div {@attach sound({ on: "click", cue: "press" })}>`. Silent until sound is on (`<SoundToggle />`).
 
 ```ts
-const sound: Action<HTMLElement, SoundOptions | undefined, Record<never, any>> & { readonly enabled: boolean; readonly volume: number; readonly profile: SoundProfile; readonly unlocked: boolean; enable(on?: boolean): void; setVolume(v: number): void; use(profile: SoundProfile | undefined): void; play(cue: CueName): boolean; dispose(): void; subscribe(fn: () => void): () => void; }
+const sound: Attachable<HTMLElement, SoundOptions | undefined> & { readonly enabled: boolean; readonly volume: number; readonly profile: SoundProfile; readonly unlocked: boolean; enable(on?: boolean): void; setVolume(v: number): void; use(profile: SoundProfile | undefined): void; play(cue: CueName): boolean; dispose(): void; subscribe(fn: () => void): () => void; }
 ```
 
 ## soundBus
@@ -87,7 +87,7 @@ const terminal: SoundProfile
 |---|---|---|
 | `CueName` | `type CueName = \| "press" \| "release" \| "tap" \| "toggle-on" \| "toggle-off" \| "select" \| "check" \| "success" \| "error" \| "warning" \| "notify" \| "open" \| "close" \| "forward" \| "back" \| "tab" \| "tick" \| "hover";` | Semantic cue names. Actions, not components: `press` is any button, `tab` any tab change. |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
-| `SoundOptions` | `interface SoundOptions { on?: keyof HTMLElementEventMap; cue?: CueName; }` | What `use:sound` accepts. |
+| `SoundOptions` | `interface SoundOptions { on?: keyof HTMLElementEventMap; cue?: CueName; }` | What `{@attach sound(…)}` accepts. |
 | `SoundProfile` | `interface SoundProfile { id: string; wave: Wave; root: number; len: number; tone: number; grit: number; gain: number; detune: number; hover: boolean; }` |  |
 | `SoundProp` | `type SoundProp = boolean \| CueName;` | What a component's `sound` prop accepts: `true` plays the component's own cue, a name overrides it. |
 

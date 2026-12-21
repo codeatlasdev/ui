@@ -3,54 +3,95 @@
 
 Functions, stores, constants and types this import path exports besides components. Types use `import type`. The installed package outranks this file: `get_export("<name>")` (MCP) answers for it.
 
+## attachable
+
+`import { attachable } from "@codeatlasdev/ui/actions"`
+
+Gives an action both spellings: called with a node it is the action `use:` runs, called with options it returns an attachment. The action runs untracked, so state it reads on its own never attaches it again.
+
+```ts
+function attachable<E extends Element, P = undefined, On extends Record<string, any> = Record<never, any>>(action: (node: E, options: P) => void | ActionReturn<P, On>): Attachable<E, P, On>
+```
+
+Example:
+
+```ts
+const tip = attachable<HTMLElement, string>((node, text) => { node.title = text; })
+```
+
 ## autofocus
 
 `import { autofocus } from "@codeatlasdev/ui/actions"`
 
-Svelte action: focuses the element on mount without scrolling. On touch it only focuses when `primeKeyboard()` ran in the opening gesture (`{ touch: true }` forces it). Usage: `<input use:autofocus>`.
+Focuses the element on mount without scrolling. On touch it only focuses when `primeKeyboard()` ran in the opening gesture, instead of half-focusing a field with no keyboard; `{ touch: true }` forces it.
 
 ```ts
-const autofocus: Action<HTMLElement, { touch?: boolean; } | undefined, Record<never, any>>
+const autofocus: Attachable<HTMLElement, { touch?: boolean; } | undefined>
+```
+
+Example:
+
+```svelte
+<input {@attach autofocus()}>
 ```
 
 ## clickOutside
 
 `import { clickOutside } from "@codeatlasdev/ui/actions"`
 
-Dispatches 'clickoutside' when user clicks outside the element.
+Calls the handler when a click lands outside the element.
 
 ```ts
-const clickOutside: Action<HTMLElement, () => void, Record<never, any>>
+const clickOutside: Attachable<HTMLElement, () => void>
+```
+
+Example:
+
+```svelte
+<div {@attach clickOutside(() => (open = false))}>
 ```
 
 ## clipboard
 
 `import { clipboard } from "@codeatlasdev/ui/actions"`
 
-Copies `text` to clipboard on click; fires 'copy' custom event.
+Copies a text to the clipboard on click. Once it succeeded it fires a `copy` CustomEvent and calls `oncopy` with it. Nothing happens where the Clipboard API is missing (a page without HTTPS).
 
 ```ts
-const clipboard: Action<HTMLElement, string, { oncopy: (e: CustomEvent<string>) => void; }>
+const clipboard: Attachable<HTMLElement, string | ClipboardOptions, { oncopy?: (e: CustomEvent<string>) => void; }>
+```
+
+Example:
+
+```svelte
+<button {@attach clipboard("some text")}>
+<button {@attach clipboard({ text, oncopy: () => (copied = true) })}>
 ```
 
 ## createWarmOnIdle
 
 `import { createWarmOnIdle } from "@codeatlasdev/ui/actions"`
 
-Builds the `warmOnIdle` action around a route loader. `warmOnIdle` from `@codeatlasdev/ui/kit` is this with SvelteKit's `preloadCode`; use this one directly with any other router.
+Builds `warmOnIdle` around a route loader. `warmOnIdle` from `@codeatlasdev/ui/kit` is this with SvelteKit's `preloadCode`; use this one directly with any other router.
 
 ```ts
-function createWarmOnIdle(preload: RoutePreloader): Action<HTMLElement, WarmOnIdleOptions | readonly string[]>
+function createWarmOnIdle(preload: RoutePreloader): Attachable<HTMLElement, WarmOnIdleOptions | readonly string[]>
 ```
 
 ## dropfiles
 
 `import { dropfiles } from "@codeatlasdev/ui/actions"`
 
-Takes files dropped on an element, and files pasted while focus is inside it (a screenshot, a copied image). Only a drag that carries files, and a paste that carries files, are handled: a text paste goes on as usual. `<div use:dropfiles={{ onfiles: add }}>`
+Takes files dropped on an element, and files pasted while focus is inside it (a screenshot, a copied image). Only a drag that carries files, and a paste that carries files, are handled: a text paste goes on as usual.
 
 ```ts
-const dropfiles: Action<HTMLElement, DropFilesOptions, Record<never, any>>
+const dropfiles: Attachable<HTMLElement, DropFilesOptions>
+```
+
+Example:
+
+```svelte
+<div {@attach dropfiles({ onfiles: add })}>
 ```
 
 ## edgeSwipeBack
@@ -60,7 +101,13 @@ const dropfiles: Action<HTMLElement, DropFilesOptions, Record<never, any>>
 Back by dragging from the start edge, for an app installed to the home screen: there is no browser Back there (iOS draws none), so the gesture the browser would give is brought in. Put it on the app root. Only runs in standalone display mode (a PWA window or iOS home-screen app); in a normal tab it adds nothing.
 
 ```ts
-const edgeSwipeBack: Action<HTMLElement, EdgeSwipeBackOptions | undefined, Record<never, any>>
+const edgeSwipeBack: Attachable<HTMLElement, EdgeSwipeBackOptions | undefined>
+```
+
+Example:
+
+```svelte
+<div class="app" {@attach edgeSwipeBack()}>…</div>
 ```
 
 ## focusTextField
@@ -80,7 +127,13 @@ function focusTextField(el: HTMLElement | null | undefined, force?: boolean): bo
 Traps keyboard focus inside the element when `enabled` is true.
 
 ```ts
-const focusTrap: Action<HTMLElement, boolean, Record<never, any>>
+const focusTrap: Attachable<HTMLElement, boolean>
+```
+
+Example:
+
+```svelte
+<div {@attach focusTrap(open)}>
 ```
 
 ## heartbeat
@@ -90,7 +143,13 @@ const focusTrap: Action<HTMLElement, boolean, Record<never, any>>
 heartbeat: tells the server this person is here. Put it on any element that lives as long as the session (the app shell, the root layout): it POSTs `url` at once and every `intervalMs`, with `keepalive`, never two at a time. A hidden tab sends nothing (zero requests however long it stays hidden); showing it beats again at once.
 
 ```ts
-const heartbeat: Action<Element, HeartbeatOptions, Record<never, any>>
+const heartbeat: Attachable<Element, HeartbeatOptions>
+```
+
+Example:
+
+```svelte
+<div {@attach heartbeat({ url: "/api/presence/ping", intervalMs: 30_000 })}>…</div>
 ```
 
 ## keyboardAware
@@ -100,17 +159,29 @@ const heartbeat: Action<Element, HeartbeatOptions, Record<never, any>>
 Keeps an element (composer, sticky action bar, full-screen pane) above the on-screen keyboard: pads its bottom by `--ca-kb-inset` and, when the keyboard resizes the viewport, scrolls the focused field inside it back into view. Starts the viewport store if nobody did.
 
 ```ts
-function keyboardAware(node: HTMLElement): { destroy(): void; }
+const keyboardAware: Attachable<HTMLElement, undefined>
+```
+
+Example:
+
+```svelte
+<form {@attach keyboardAware()}>…</form>
 ```
 
 ## longpress
 
 `import { longpress } from "@codeatlasdev/ui/actions"`
 
-Fires a `longpress` CustomEvent after the pointer is held still for `duration` ms. A move beyond `slop`, `pointerup`, `pointerleave` or `pointercancel` (the browser took the gesture to scroll) cancels it; touch and pen only unless `pointerTypes` says otherwise; the click that follows a fired press is swallowed once. `detail` is `{ x, y, pointerType }`, so a menu can open under the finger.
+Fires a `longpress` CustomEvent, and calls `onlongpress` with it, after the pointer is held still for `duration` ms. A move beyond `slop`, `pointerup`, `pointerleave` or `pointercancel` (the browser took the gesture to scroll) cancels it; touch and pen only unless `pointerTypes` says otherwise; the click that follows a fired press is swallowed once. `detail` is `{ x, y, pointerType }`, so a menu can open under the finger.
 
 ```ts
-const longpress: Action<HTMLElement, number | LongpressOptions | undefined, { onlongpress?: (e: CustomEvent<LongpressDetail>) => void; }>
+const longpress: Attachable<HTMLElement, number | LongpressOptions | undefined, { onlongpress?: (e: CustomEvent<LongpressDetail>) => void; }>
+```
+
+Example:
+
+```svelte
+<div {@attach longpress({ onlongpress: (e) => open(e.detail) })}>
 ```
 
 ## pressable
@@ -120,7 +191,14 @@ const longpress: Action<HTMLElement, number | LongpressOptions | undefined, { on
 Press feedback for a tappable element that is not a `Button` (a mood picker, a message action): on a touch screen (`hover: none`) it shrinks to `scale` while pressed and returns on release, like `Button` does. With a hovering pointer or `prefers-reduced-motion: reduce` it never touches the transform. The scale is the argument, else `--ca-press-scale` on the element, else 0.97 (Button's). For a smooth press give the element `transition: scale var(--ca-duration-press)`.
 
 ```ts
-function pressable(node: HTMLElement, scale?: number): { update(next?: number): void; destroy(): void; }
+const pressable: Attachable<HTMLElement, number | undefined>
+```
+
+Example:
+
+```svelte
+<button {@attach pressable()}>😀</button>
+<button {@attach pressable(0.82)}>
 ```
 
 ## primeKeyboard
@@ -140,7 +218,13 @@ function primeKeyboard(): void
 Barcode readers in keyboard-wedge mode type the code like a keyboard and finish with Enter or Tab. This tells a scan from typing by speed: a code is the characters that came less than `maxGap` ms apart, ended by a terminator, at least `minLength` long. Slow typing, a held key and shortcuts never count, and nothing is read while a text field has focus (the scan lands in the field, as it should). The element only scopes the lifetime: keys are read on the document.
 
 ```ts
-const scannerInput: Action<HTMLElement, ScannerInputOptions, Record<never, any>>
+const scannerInput: Attachable<HTMLElement, ScannerInputOptions>
+```
+
+Example:
+
+```svelte
+<div {@attach scannerInput({ onScan: (code) => lookup(code) })}>…</div>
 ```
 
 ## scrollFocusable
@@ -150,7 +234,13 @@ const scannerInput: Action<HTMLElement, ScannerInputOptions, Record<never, any>>
 Makes a scroll container keyboard-reachable only while it actually overflows (WCAG 2.1.1, axe `scrollable-region-focusable`): `tabindex="0"` when content is wider/taller than the box, removed otherwise so non-scrolling tables add no tab stop. While it is a Tab stop it carries `data-ca-scroller`, which draws its focus ring inside.
 
 ```ts
-const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>
+const scrollFocusable: Attachable<HTMLElement, undefined>
+```
+
+Example:
+
+```svelte
+<div class="wrap" {@attach scrollFocusable()}>…</div>
 ```
 
 ## spatialNav
@@ -160,17 +250,29 @@ const scrollFocusable: Action<HTMLElement, undefined, Record<never, any>>
 Remote-control navigation for a TV or kiosk screen: the arrows move focus to the nearest item on that side, Enter activates the focused item and Escape (or the remote's Back) calls `onback`. Text fields keep their caret keys until the caret is at the edge. Pair it with `data-ca-scale="tv"` (`@codeatlasdev/ui/styles/tv.css`) for the 10-foot sizes. Keyboard users get it too.
 
 ```ts
-const spatialNav: Action<HTMLElement, SpatialNavOptions | undefined, Record<never, any>>
+const spatialNav: Attachable<HTMLElement, SpatialNavOptions | undefined>
+```
+
+Example:
+
+```svelte
+<main {@attach spatialNav({ onback: () => goto("/") })}>…</main>
 ```
 
 ## swipeAction
 
 `import { swipeAction } from "@codeatlasdev/ui/actions"`
 
-Swipe a list row to run its action (archive, delete): fires a `swipeaction` CustomEvent when the row is dragged `threshold` px against the reading direction with at most `maxDrift` px of vertical drift. The row follows the finger (`translate`, plus `--ca-swipe-progress` 0 to 1 for a backdrop) and springs back on release, whether it fired or not: the handler removes or marks the row. Touch and pen only.
+Swipe a list row to run its action (archive, delete): fires a `swipeaction` CustomEvent, and calls `onswipeaction` with it, when the row is dragged `threshold` px against the reading direction with at most `maxDrift` px of vertical drift. The row follows the finger (`translate`, plus `--ca-swipe-progress` 0 to 1 for a backdrop) and springs back on release, whether it fired or not: the handler removes or marks the row. Touch and pen only.
 
 ```ts
-const swipeAction: Action<HTMLElement, SwipeActionOptions | undefined, { onswipeaction?: (e: CustomEvent<SwipeActionDetail>) => void; }>
+const swipeAction: Attachable<HTMLElement, SwipeActionOptions | undefined, { onswipeaction?: (e: CustomEvent<SwipeActionDetail>) => void; }>
+```
+
+Example:
+
+```svelte
+<li {@attach swipeAction({ onswipeaction: archive })}>…<button data-ca-swipe-fallback>Archive</button></li>
 ```
 
 ## undoable
@@ -183,20 +285,37 @@ The toast that follows a destructive action (an archive by swipe, a delete): `me
 function undoable(message: string, onUndo: () => void, opts?: UndoableOptions): string
 ```
 
+Example:
+
+```ts
+undoable("Notice archived", () => restore(id))
+```
+
 ## Types
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `Attachable` | `interface Attachable<E extends Element, P = undefined, On extends Record<string, any> = Record<never, any>> { (node: E, ...options: Options<P>): void \| ActionReturn<P, On>; (...options: Options<P>): Attachment<E>; }` | Behavior for a plain element: `{@attach name(options)}` on an element or a component. When a state that `options` reads changes, it is detached and attached again. `use:name={options}` still works on elements. |
+| `ClipboardOptions` | `interface ClipboardOptions { text: string; oncopy?: (e: CustomEvent<string>) => void; }` |  |
 | `DropFilesOptions` | `interface DropFilesOptions { onfiles: (files: File[], source: "drop" \| "paste") => void; onover?: (over: boolean) => void; disabled?: boolean; }` |  |
 | `EdgeSwipeBackOptions` | `interface EdgeSwipeBackOptions { onback?: () => void; edge?: number; fraction?: number; }` |  |
 | `HeartbeatOptions` | `interface HeartbeatOptions { url: string; intervalMs?: number; pauseHidden?: boolean; onerror?: (error: unknown) => void; }` |  |
+| `LongpressDetail` | `interface LongpressDetail { x: number; y: number; pointerType: string; }` | `event.detail` of the `longpress` event. |
+| `LongpressOptions` | `interface LongpressOptions { duration?: number; slop?: number; pointerTypes?: string[]; preventClick?: boolean; onlongpress?: (e: CustomEvent<LongpressDetail>) => void; }` |  |
 | `RoutePreloader` | `type RoutePreloader = (route: string) => Promise<unknown>;` | The loader a router gives you: SvelteKit's `preloadCode`, or your own `import()` map. |
 | `ScannerInputOptions` | `interface ScannerInputOptions { onScan: (code: string) => void; terminators?: string[]; maxGap?: number; minLength?: number; }` |  |
 | `SpatialNavOptions` | `interface SpatialNavOptions { selector?: string; onback?: (e: KeyboardEvent) => void; autofocus?: boolean; }` |  |
 | `SwipeActionDetail` | `interface SwipeActionDetail { source: "swipe" \| "button"; }` | `event.detail` of the `swipeaction` event. |
-| `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; }` |  |
+| `SwipeActionOptions` | `interface SwipeActionOptions { threshold?: number; maxDrift?: number; pointerTypes?: string[]; onswipeaction?: (e: CustomEvent<SwipeActionDetail>) => void; }` |  |
 | `UndoableOptions` | `interface UndoableOptions { duration?: number; label?: string; }` |  |
 | `WarmOnIdleOptions` | `interface WarmOnIdleOptions { routes: readonly string[]; timeout?: number; }` |  |
+
+### ClipboardOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `text` | `string` | What a click copies. |
+| `oncopy?` | `(e: CustomEvent<string>) => void` | Called with the `copy` event once the copy succeeded; `event.detail` is the text. |
 
 ### DropFilesOptions
 
@@ -222,6 +341,24 @@ function undoable(message: string, onUndo: () => void, opts?: UndoableOptions): 
 | `intervalMs?` | `number` | Time between beats, in ms. Default 30000. |
 | `pauseHidden?` | `boolean` | Send nothing while the tab is hidden (a beat goes out as soon as it shows again). Default true. |
 | `onerror?` | `(error: unknown) => void` | A beat failed (network error or a non-2xx answer). The next one is still sent. |
+
+### LongpressDetail
+
+| Field | Type | Notes |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+| `pointerType` | `string` |  |
+
+### LongpressOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `duration?` | `number` | Hold time in ms. Default 500. |
+| `slop?` | `number` | Pixels the pointer may drift from the press point before the press is a scroll or a drag. Default 10. |
+| `pointerTypes?` | `string[]` | Pointer types that can long press. Default `["touch", "pen"]`: a mouse has the context menu. |
+| `preventClick?` | `boolean` | Swallow the click that follows a fired long press, so the tap action does not run too. Default true. |
+| `onlongpress?` | `(e: CustomEvent<LongpressDetail>) => void` | Called with the `longpress` event. |
 
 ### ScannerInputOptions
 
@@ -253,6 +390,7 @@ function undoable(message: string, onUndo: () => void, opts?: UndoableOptions): 
 | `threshold?` | `number` | Pixels the row must be dragged to the left (to the right in RTL). Default 96. |
 | `maxDrift?` | `number` | Vertical drift that cancels the swipe, in pixels: a finger that is scrolling, not swiping. Default 24. |
 | `pointerTypes?` | `string[]` | Pointer types that swipe. Default `["touch", "pen"]`: a mouse has the button. |
+| `onswipeaction?` | `(e: CustomEvent<SwipeActionDetail>) => void` | Called with the `swipeaction` event. |
 
 ### UndoableOptions
 

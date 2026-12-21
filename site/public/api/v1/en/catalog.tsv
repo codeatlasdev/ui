@@ -22,7 +22,7 @@ id	group	page	title	names	tags	summary
 021	inputs	file-upload	Images only and disabled		file-upload,dropzone,accept,image,disabled,label	Two FileUpload dropzones: one restricted to images with custom label and hint, and one disabled.
 022	inputs	filter-group	Role filter		filter-group,filter,options,role,bind,category	A FilterGroup of three role options bound to a value that is printed below.
 023	inputs	masked-field	Documents and dates		masked-field,cpf,cnpj,mask,validation,brazil,forms	Five MaskedField inputs for Brazilian documents: CPF, CNPJ, combined CPF or CNPJ, birth date and RG, with validators on three.
-024	inputs	masked-field	use:mask action		mask,action,input-mask,cpf,native-input,forms	A native input masked with the mask action, showing the bound value below.
+024	inputs	masked-field	mask on a plain input		mask,action,input-mask,cpf,native-input,forms	A native input masked with the mask action, showing the bound value below.
 025	inputs	masked-field	Phone and CEP		phone-field,cep-field,lookup,address,brazil,async,forms	A PhoneField and a CepField that looks up an address asynchronously and prints the resolved street, district and city.
 026	inputs	money-input	Min, max, negative, error and disabled		money-input,min-max,negative,error,disabled,currency,forms	Four MoneyInput fields showing min and max bounds, negative values, an error message and a disabled state.
 027	inputs	money-input	Currency and locale		money-input,currency,locale,usd,jpy,eur,forms	MoneyInput in three currencies and locales: USD en-US, JPY without decimals and EUR de-DE.

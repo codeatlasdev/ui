@@ -95,7 +95,7 @@
       <h3 class="ca-email-builder__title">{t().editor.email.preview}</h3>
       <CopyButton value={html} label={t().editor.email.copyHtml} size="sm" variant="outlined" toast={t().editor.email.copied} />
     </div>
-    <div class="ca-email-builder__scroll" use:scrollFocusable>
+    <div class="ca-email-builder__scroll" {@attach scrollFocusable()}>
       <iframe
         bind:this={frame}
         class="ca-email-builder__frame"

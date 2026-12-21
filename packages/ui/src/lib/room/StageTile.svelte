@@ -12,7 +12,7 @@
    * StageTile: one participant of a voice or video room (#668).
    *
    * <StageTile name="Ana" speaking muted live={false} onfullscreen={(el) => toggleFullscreen(el)}>
-   *   {#snippet media()}<video use:attach={track}></video>{/snippet}
+   *   {#snippet media()}<video {@attach (el) => track.attach(el)}></video>{/snippet}
    *   {#snippet fallback()}<Avatar alt="Ana" size={76} />{/snippet}
    * </StageTile>
    */
