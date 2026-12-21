@@ -87,6 +87,17 @@
       line-height: var(--ca-display-leading);
     }
 
+    /* `subtitle`: one line under the title; a long one ends in an ellipsis instead of pushing the actions away. */
+    .ca-page-shell__subtitle {
+      margin: 0 0 var(--ca-space-0-5);
+      min-width: 0;
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .ca-page-shell__description {
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-secondary);
@@ -123,6 +134,15 @@
     }
     [data-density='compact'] .ca-page-shell__meta { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
     [data-density='compact'] .ca-page-shell__status { margin-top: 0; }
+    /* Compact with a subtitle: the title over it in the first column, the status chips beside both. */
+    [data-density='compact'] .ca-page-shell__meta:has(> .ca-page-shell__subtitle) {
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+      column-gap: var(--ca-space-2);
+      row-gap: 0;
+    }
+    [data-density='compact'] .ca-page-shell__meta > .ca-page-shell__subtitle { grid-column: 1; margin: 0; font-size: var(--ca-font-size-caption); }
+    [data-density='compact'] .ca-page-shell__meta:has(> .ca-page-shell__subtitle) > .ca-page-shell__status { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 
     .ca-page-shell__tools { display: flex; align-items: center; gap: var(--ca-space-2); flex-shrink: 0; }
     /* The panel's footer: Clear filters (while one is active), then Done, at the end. */

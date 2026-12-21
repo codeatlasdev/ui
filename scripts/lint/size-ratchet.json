@@ -124,7 +124,7 @@
 	"packages/ui/src/lib/components/NotificationCenter/NotificationCenter.svelte": 320,
 	"packages/ui/src/lib/components/NumberField/NumberField.svelte": 410,
 	"packages/ui/src/lib/components/PageFrame/PageFrame.svelte": 427,
-	"packages/ui/src/lib/components/PageShell/PageShell.svelte": 279,
+	"packages/ui/src/lib/components/PageShell/PageShell.svelte": 269,
 	"packages/ui/src/lib/components/Pagination/Pagination.svelte": 201,
 	"packages/ui/src/lib/components/PinInput/PinInput.svelte": 304,
 	"packages/ui/src/lib/components/PreviewStage/PreviewStage.svelte": 329,

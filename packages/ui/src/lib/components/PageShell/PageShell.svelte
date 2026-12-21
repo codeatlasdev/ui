@@ -17,6 +17,7 @@
   import { devWarn } from '../../utils/dev-warn.js';
   import Chip from '../Chip/Chip.svelte';
   import PageFilters from './PageFilters.svelte';
+  import PageTitle from './PageTitle.svelte';
   import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
   import IconButton from '../Button/IconButton.svelte';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
@@ -43,6 +44,8 @@
     /** Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. */
     display?: boolean;
     description?: string;
+    /** A short line under the title (a period, a count, a pipeline), on one line that ends in an ellipsis; visible in `compact` too. */
+    subtitle?: string;
     /**
      * A row of status chips under the title and description (plan, health, overdue…). The row keeps
      * one chip's height (`--ca-page-status-h`) even while the snippet renders nothing, and never wraps:
@@ -114,7 +117,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, count, titleExtra, display = false, description, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, count, titleExtra, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
@@ -205,20 +208,7 @@
         <span class="ca-page-shell__icon" aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
-        {#if title}
-          <div class="ca-page-shell__heading">
-            <h1 class="ca-page-shell__title ca-sr-only--shell" class:ca-page-shell__title--display={display} id={titleId} aria-label={count !== undefined ? `${title}, ${count}` : undefined} title={compact ? description : undefined} aria-describedby={compact && description ? `${titleId}-d` : undefined}>{title}</h1>
-            {#if count !== undefined}
-              <span class="ca-page-shell__count" aria-hidden="true">{#if compact}{count}{:else}<Badge tone="brand" subtle>{count}</Badge>{/if}</span>
-            {/if}
-            {#if titleExtra}
-              <span class="ca-page-shell__extra">{@render titleExtra()}</span>
-            {/if}
-          </div>
-        {/if}
-        {#if description}
-          <p class="ca-page-shell__description" class:ca-sr-only={compact} id={compact ? `${titleId}-d` : undefined}>{description}</p>
-        {/if}
+        <PageTitle id={titleId} {title} {count} {titleExtra} {display} {subtitle} {description} {compact} />
         {#if status || statusSkeleton}
           <div class="ca-page-shell__status" role="group" aria-label={t().pageShell.status} use:scrollFocusable>
             {#if statusSkeleton > 0}
