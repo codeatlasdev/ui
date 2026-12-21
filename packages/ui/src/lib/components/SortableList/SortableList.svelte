@@ -162,7 +162,7 @@
       {#if draggable}
         <button
           type="button"
-          class="ca-x-bare-button ca-sortable__grip"
+          class="ca-sortable__grip ca-x-bare-button"
           aria-label={t().sortableList.move(nameOf(id))}
           aria-describedby={dnd.instructionsId}
         >
@@ -177,7 +177,7 @@
           {#snippet triggerChild(props)}
             <button
               type="button"
-              class="ca-x-bare-button ca-sortable__menu"
+              class="ca-sortable__menu ca-x-bare-button"
               aria-label={menuItems ? t().sortableList.more(nameOf(id)) : t().sortableList.reorder(nameOf(id))}
               {...props}
             >

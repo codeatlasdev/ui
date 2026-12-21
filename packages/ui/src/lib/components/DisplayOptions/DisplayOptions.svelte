@@ -109,7 +109,7 @@
   {#snippet triggerChild(props)}
     <button
       type="button"
-      class="ca-x-bare-button ca-display-options__trigger"
+      class="ca-display-options__trigger ca-x-bare-button"
       aria-label={name}
       aria-keyshortcuts={openShortcut ? ariaShortcut(openShortcut) : undefined}
       title={openShortcut ? `${name} (${shortcutLabel(openShortcut)})` : name}
@@ -157,7 +157,7 @@
             {#if s.reverse}
               <button
                 type="button"
-                class="ca-x-bare-button ca-display-options__flip"
+                class="ca-display-options__flip ca-x-bare-button"
                 aria-pressed={!!value[`${s.id}Reverse`]}
                 aria-label={t().displayOptions.reverse}
                 onclick={() => set(`${s.id}Reverse`, !value[`${s.id}Reverse`])}
@@ -178,7 +178,7 @@
             {#each s.options as o (o.id)}
               <button
                 type="button"
-                class="ca-x-bare-button ca-display-options__chip"
+                class="ca-display-options__chip ca-x-bare-button"
                 aria-pressed={!!(value[s.id] as Record<string, boolean> | undefined)?.[o.id]}
                 onclick={() => toggleChip(s.id, o.id)}
               >{o.label}</button>
@@ -191,10 +191,10 @@
     {#if dirty || onsavedefault}
       <div class="ca-display-options__foot">
         {#if onsavedefault && dirty}
-          <button type="button" class="ca-x-bare-button ca-display-options__link" onclick={() => onsavedefault(value)}>{t().displayOptions.saveDefault}</button>
+          <button type="button" class="ca-display-options__link ca-x-bare-button" onclick={() => onsavedefault(value)}>{t().displayOptions.saveDefault}</button>
         {/if}
         {#if dirty}
-          <button type="button" class="ca-x-bare-button ca-display-options__link" onclick={reset}>{t().displayOptions.reset}</button>
+          <button type="button" class="ca-display-options__link ca-x-bare-button" onclick={reset}>{t().displayOptions.reset}</button>
         {/if}
       </div>
     {/if}

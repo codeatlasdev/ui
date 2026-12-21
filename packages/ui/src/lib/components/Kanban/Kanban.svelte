@@ -846,7 +846,7 @@
           type="button"
           role="tab"
           id="{uid}-tab-{c.id}"
-          class="ca-x-bare-button ca-kanban__tab"
+          class="ca-kanban__tab ca-x-bare-button"
           aria-selected={current?.id === c.id}
           aria-controls="{uid}-panel-{c.id}"
           tabindex={current?.id === c.id ? 0 : -1}
@@ -903,7 +903,7 @@
                 {#if selection === 'multiple' && (coarse || mobile)}
                   <button
                     type="button"
-                    class="ca-x-bare-button ca-kanban__select"
+                    class="ca-kanban__select ca-x-bare-button"
                     aria-pressed={isChosen}
                     aria-label={t().kanban.select(cardName(id))}
                     onclick={() => toggleCard(id, true)}
@@ -916,7 +916,7 @@
                 {#if showGrip}
                   <button
                     type="button"
-                    class="ca-x-bare-button ca-kanban__grip"
+                    class="ca-kanban__grip ca-x-bare-button"
                     aria-label={t().kanban.grip(cardName(id))}
                     aria-describedby={dnd.instructionsId}
                   >
@@ -950,7 +950,7 @@
                 {#if canMove && mobile}
                   <button
                     type="button"
-                    class="ca-x-bare-button ca-kanban__move"
+                    class="ca-kanban__move ca-x-bare-button"
                     aria-label={t().kanban.moveTo(cardName(id))}
                     aria-haspopup="dialog"
                     onclick={() => openSheet(id)}
@@ -962,7 +962,7 @@
                     {#snippet triggerChild(props)}
                       <button
                         type="button"
-                        class="ca-x-bare-button ca-kanban__move"
+                        class="ca-kanban__move ca-x-bare-button"
                         aria-label={t().kanban.moveTo(cardName(id))}
                         {...props}
                       >
@@ -1001,7 +1001,7 @@
           <button
             type="button"
             id="{uid}-strip-{c.id}"
-            class="ca-x-bare-button ca-kanban__fold"
+            class="ca-kanban__fold ca-x-bare-button"
             aria-expanded="false"
             aria-label={t().kanban.collapsedColumn(c.label, total(c))}
             aria-describedby={canMove ? dnd.instructionsId : undefined}
@@ -1034,7 +1034,7 @@
               {/if}
               <svelte:element this={`h${level}`} class="ca-kanban__title" id="{uid}-h-{c.id}">{c.label}</svelte:element>
               {#if summary && onsummarychange}
-                <button type="button" class="ca-x-bare-button ca-kanban__count ca-kanban__count--toggle" aria-pressed={!!summaryOn[c.id]} onclick={() => toggleSummary(c)}>
+                <button type="button" class="ca-kanban__count ca-kanban__count--toggle ca-x-bare-button" aria-pressed={!!summaryOn[c.id]} onclick={() => toggleSummary(c)}>
                   {#if summaryOn[c.id]}{@render summary(c)}{:else}{total(c)}{/if}
                 </button>
               {:else}
@@ -1051,14 +1051,14 @@
                 {/if}
               {/if}
               {#if onadd}
-                <button type="button" class="ca-x-bare-button ca-kanban__hbtn" aria-label={t().kanban.addTo(c.label)} onclick={() => onadd(c.id)}>
+                <button type="button" class="ca-kanban__hbtn ca-x-bare-button" aria-label={t().kanban.addTo(c.label)} onclick={() => onadd(c.id)}>
                   <Plus size={14} aria-hidden="true" />
                 </button>
               {/if}
               {#if oncollapsechange || columnMenu}
                 <DropdownMenu side="bottom" align="end">
                   {#snippet triggerChild(props)}
-                    <button type="button" class="ca-x-bare-button ca-kanban__hbtn" aria-label={t().kanban.columnActions(c.label)} {...props}>
+                    <button type="button" class="ca-kanban__hbtn ca-x-bare-button" aria-label={t().kanban.columnActions(c.label)} {...props}>
                       <Ellipsis size={14} aria-hidden="true" />
                     </button>
                   {/snippet}
@@ -1100,7 +1100,7 @@
       {@render tablist()}
       <button
         type="button"
-        class="ca-x-bare-button ca-kanban__tab ca-kanban__stages-more"
+        class="ca-kanban__tab ca-kanban__stages-more ca-x-bare-button"
         aria-label={t().kanban.moreStages(tucked.length)}
         aria-haspopup="dialog"
         onclick={() => openSheet()}
@@ -1177,7 +1177,7 @@
           {#each visibleRows as r (r.id)}
             {@const rfolded = rowFolded(r)}
             <div class="ca-kanban__group" role="group" aria-label={r.label}>
-              <button type="button" class="ca-x-bare-button ca-kanban__grouphead" aria-expanded={!rfolded} aria-label={t().kanban.row(r.label, itemsIn(c, r).length, rfolded)} onclick={() => setRowCollapsed(r, !rfolded)}>
+              <button type="button" class="ca-kanban__grouphead ca-x-bare-button" aria-expanded={!rfolded} aria-label={t().kanban.row(r.label, itemsIn(c, r).length, rfolded)} onclick={() => setRowCollapsed(r, !rfolded)}>
                 <ChevronDown class="ca-kanban__chev" size={14} aria-hidden="true" />
                 <span class="ca-kanban__rowname">{r.label}</span>
                 <span class="ca-kanban__count">{itemsIn(c, r).length}</span>
@@ -1190,7 +1190,7 @@
         {/if}
 
         {#if c.hasMore && !c.loading && !folded}
-          <button type="button" class="ca-x-bare-button ca-kanban__more" disabled={c.loadingMore} onclick={() => loadMore(c)}>
+          <button type="button" class="ca-kanban__more ca-x-bare-button" disabled={c.loadingMore} onclick={() => loadMore(c)}>
             {c.loadingMore ? t().kanban.loadingMore : t().kanban.loadMore(Math.max(0, total(c) - itemsIn(c).length))}
           </button>
         {/if}
@@ -1217,7 +1217,7 @@
               onDrop: ondrop,
             }))}
           >
-            <button type="button" class="ca-x-bare-button ca-kanban__hidden-btn" aria-label={t().kanban.showColumn(c.label, total(c))} onclick={() => setCollapsed(c, false)}>
+            <button type="button" class="ca-kanban__hidden-btn ca-x-bare-button" aria-label={t().kanban.showColumn(c.label, total(c))} onclick={() => setCollapsed(c, false)}>
               <span class="ca-kanban__dot" aria-hidden="true"></span>
               <span class="ca-kanban__hidden-name">{c.label}</span>
               <span class="ca-kanban__count">{total(c)}</span>
@@ -1239,7 +1239,7 @@
   {#if chosen.size}
     <div class="ca-kanban__selbar">
       <span class="ca-kanban__selcount">{t().kanban.selected(chosen.size)}</span>
-      <button type="button" class="ca-x-bare-button ca-kanban__selclear" onclick={() => select(new Set())}>{t().kanban.clearSelection}</button>
+      <button type="button" class="ca-kanban__selclear ca-x-bare-button" onclick={() => select(new Set())}>{t().kanban.clearSelection}</button>
     </div>
   {/if}
 

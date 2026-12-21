@@ -90,7 +90,7 @@
 
 <!-- The value as a button: opens the inline editor (`onclick`) or the popover (its trigger attributes). -->
 {#snippet editButton(props: Record<string, unknown>)}
-  <button type="button" class="ca-x-bare-button ca-property-row__button" {...props} aria-labelledby="{uid}-label {uid}-value" bind:this={trigger}>
+  <button type="button" class="ca-property-row__button ca-x-bare-button" {...props} aria-labelledby="{uid}-label {uid}-value" bind:this={trigger}>
     <span id="{uid}-value" class={value ? 'ca-property-row__text' : 'ca-property-row__text ca-property-row__text--empty'}>
       {#if value}{@render value()}{:else}{empty ?? t().propertyList.add}{/if}
     </span>
