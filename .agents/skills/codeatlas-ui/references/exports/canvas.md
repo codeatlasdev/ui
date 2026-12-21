@@ -344,7 +344,7 @@ function zoomAt(c: Camera, factor: number, anchor: Point, limits: { min: number;
 | `Endpoint` | `interface Endpoint { node: string; port: string; }` | One end of an edge: a node and one of its ports. |
 | `Guide` | `interface Guide { axis: "x" \| "y"; at: number; from: number; to: number; }` | A guide line to draw: `axis: "x"` is a vertical line at `at`, spanning `from` to `to` in y. |
 | `Point` | `interface Point { x: number; y: number; }` |  |
-| `PortDef` | `interface PortDef { id: string; side: Side; kind: "source" \| "target"; label?: string; }` | A connection point of a node: which side it sits on and whether edges leave or enter there. |
+| `PortDef` | `interface PortDef { id: string; side: Side; kind: "source" \| "target"; label?: string; tone?: "success" \| "warning" \| "error"; }` | A connection point of a node: which side it sits on and whether edges leave or enter there. |
 | `Rect` | `interface Rect extends Point, Size {}` |  |
 | `Rejection` | `type Rejection = "unknown" \| "self" \| "direction" \| "type" \| "duplicate" \| "full" \| "custom";` | Why a connection is refused. |
 | `Side` | `type Side = "top" \| "right" \| "bottom" \| "left";` |  |
@@ -424,6 +424,7 @@ function zoomAt(c: Camera, factor: number, anchor: Point, limits: { min: number;
 | `side` | `Side` |  |
 | `kind` | `"source" \| "target"` |  |
 | `label?` | `string` |  |
+| `tone?` | `"success" \| "warning" \| "error"` | Colours the handle and its label: an outcome (approved, failed) read at a glance. Default: neutral. |
 
 ### Size
 
