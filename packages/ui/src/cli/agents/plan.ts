@@ -15,7 +15,7 @@ import {
 	setHooks,
 } from "./hooks.ts";
 import { OMP_HOOK_PATH, OMP_MANAGED, ompModule } from "./omp.ts";
-import { INSTALL_SKILLS, readSkill } from "./skills.ts";
+import { gitignoreOp, skillOps } from "./skill-ops.ts";
 import { blockStart, child, editJson, HASH_FENCE, type Json, upsertBlock } from "./text.ts";
 
 export const AGENT_IDS = [
@@ -50,7 +50,9 @@ export interface SkillOp {
 	path: string;
 	agents: AgentId[];
 	name: string;
-	files: Map<string, Buffer>;
+	/** The link target, relative to the skill's parent directory; null: a copy of `files`. */
+	link: string | null;
+	files: () => Map<string, Buffer>;
 	what: string;
 }
 
@@ -58,8 +60,10 @@ export type Op = FileOp | SkillOp;
 
 export interface PlanContext {
 	version: string;
-	/** The directory the skills are copied from. */
+	/** The directory the skills come from: the installed package's when linking. */
 	skillsDir: string;
+	/** The project root, when its skills link to `skillsDir`; null: they are copies. */
+	linkFrom: string | null;
 	/** The app depends on the package, so its hooks call `node_modules/.bin/codeatlas-ui`. */
 	local: boolean;
 }
@@ -131,17 +135,6 @@ function hooksOp(path: string, agent: HookAgent, launch: Launch, top: Json = {})
 		(obj) => hasHooks(obj.hooks, agent)
 	);
 }
-
-const gitignoreOp = (agents: AgentId[]): FileOp => ({
-	kind: "file",
-	path: ".gitignore",
-	agents,
-	what: "ignores the session baseline",
-	edit: (current) => ({
-		text: upsertBlock(current, HASH_FENCE, HASH_FENCE.open, ".codeatlas/"),
-	}),
-	installed: (current) => (blockStart(current, HASH_FENCE) ? "ok" : null),
-});
 
 /** `AGENTS.md`: the same managed block `codeatlas-ui init` writes (routing, definition of done). */
 const agentsMdOp = (agents: AgentId[]): FileOp => ({
@@ -220,33 +213,31 @@ const opencodeOp = (path: string, version: string): FileOp =>
 			isOurMcp(((obj.mcp as Json | undefined)?.servers as Json | undefined)?.["codeatlas-ui"])
 	);
 
-/** Where each agent reads skills from: the shared directory, except Claude Code, which has its own. */
-const SKILLS_AT: Record<AgentId, string> = {
-	claude: ".claude/skills",
-	codex: ".agents/skills",
-	omp: ".agents/skills",
-	cursor: ".agents/skills",
-	gemini: ".agents/skills",
-	copilot: ".agents/skills",
-	opencode: ".agents/skills",
-};
-
 export interface PlanOptions {
 	agents: readonly AgentId[];
 	/** `opencode.jsonc` exists: it is the file OpenCode reads, so it is the one that is edited. */
 	opencodeFile?: string;
+	/** A skill path that holds the user's own skill: never linked, so never ignored. */
+	foreign?: (path: string) => boolean;
 }
 
 /** The operations for `agents`, one per path: an agent that shares a file with another adds itself to it. */
 export function plan(
 	ctx: PlanContext,
-	{ agents, opencodeFile = "opencode.json" }: PlanOptions
+	{ agents, opencodeFile = "opencode.json", foreign = () => false }: PlanOptions
 ): Op[] {
 	const launch: Launch = { local: ctx.local, version: ctx.version };
 	const ops: Op[] = [agentsMdOp([...agents])];
-	// Only a hook writes the baseline: an agent with none (OpenCode) needs no ignore entry.
+	const skills = skillOps(ctx, agents);
+	// Only a hook writes the baseline: an agent with none (OpenCode) ignores only its linked skills.
 	const hooked = agents.filter((a) => a !== "opencode");
-	if (hooked.length) ops.push(gitignoreOp(hooked));
+	const ignore = gitignoreOp(
+		hooked.length ? hooked : [...agents],
+		hooked.length > 0,
+		skills,
+		foreign
+	);
+	if (ignore) ops.push(ignore);
 	for (const agent of agents) {
 		switch (agent) {
 			case "claude":
@@ -303,17 +294,7 @@ export function plan(
 				break;
 		}
 	}
-	for (const dir of new Set(agents.map((a) => SKILLS_AT[a])))
-		for (const name of INSTALL_SKILLS)
-			ops.push({
-				kind: "skill",
-				path: `${dir}/${name}`,
-				agents: agents.filter((a) => SKILLS_AT[a] === dir),
-				name,
-				files: readSkill(ctx.skillsDir, name, ctx.version),
-				what: name.startsWith("ca-") ? "command" : "skill",
-			});
-	return mergeByPath(ops);
+	return mergeByPath([...ops, ...skills]);
 }
 
 /** One operation per path: two agents that write the same file run its edit once, with the union of their keys. */

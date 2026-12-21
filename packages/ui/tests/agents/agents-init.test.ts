@@ -1,10 +1,17 @@
 import { afterAll, describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { initAgents } from "../../src/cli/agents/index.ts";
 import { AGENT_IDS, type AgentId } from "../../src/cli/agents/plan.ts";
-import { cleanTmp } from "../_helpers/tmp";
-import { agentProject, fakeSkills, read, snapshot, write } from "./agents-helpers";
+import { cleanTmp, tmpDir } from "../_helpers/tmp";
+import {
+	agentProject,
+	fakeSkills,
+	installPackageSkills,
+	read,
+	snapshot,
+	write,
+} from "./agents-helpers";
 
 afterAll(cleanTmp);
 
@@ -32,6 +39,8 @@ const SKILLS = (dir: string) => [
 	`${dir}/codeatlas-ui/.codeatlas-ui.json`,
 	`${dir}/codeatlas-ui/SKILL.md`,
 	`${dir}/codeatlas-ui/playbooks/critique.md`,
+	`${dir}/codeatlas-writing/.codeatlas-ui.json`,
+	`${dir}/codeatlas-writing/SKILL.md`,
 ];
 const COMMON = ["AGENTS.md", ".gitignore", "package.json"];
 
@@ -201,8 +210,59 @@ describe("init --agents: what it writes", () => {
 			".agents/skills/ca-audit/SKILL.md",
 		])
 			expect(existsSync(join(root, f)), f).toBe(true);
-		expect(existsSync(join(root, ".agents/skills/codeatlas-dx"))).toBe(false);
+		expect(existsSync(join(root, ".agents/skills/codeatlas-dx/SKILL.md"))).toBe(true);
+		expect(existsSync(join(root, ".agents/skills/codeatlas-writing/SKILL.md"))).toBe(true);
 	}, 15000);
+});
+
+describe("init --agents: skills linked to the installed package", () => {
+	const NAMES = ["ca-audit", "ca-build-screen", "codeatlas-ui", "codeatlas-writing"];
+
+	it("links every skill, ignores the links in git, and follows a package update", () => {
+		const root = agentProject();
+		const installed = installPackageSkills(root, skillsDir);
+		const { lines } = run(root, ["claude", "codex"]);
+		for (const dir of [".claude/skills", ".agents/skills"])
+			for (const name of NAMES) {
+				const path = join(root, dir, name);
+				expect(lstatSync(path).isSymbolicLink(), `${dir}/${name}`).toBe(true);
+				expect(realpathSync(path)).toBe(realpathSync(join(installed, name)));
+				expect(lines).toContain(`link    ${dir}/${name}`);
+			}
+		expect(readlinkSync(join(root, ".claude/skills/ca-audit"))).toBe(
+			"../../node_modules/@codeatlasdev/ui/skills/ca-audit"
+		);
+		const ignore = read(root, ".gitignore");
+		for (const name of NAMES) expect(ignore).toContain(`/.claude/skills/${name}\n`);
+		write(root, "node_modules/@codeatlasdev/ui/skills/ca-audit/SKILL.md", "# audit 2\n");
+		expect(read(root, ".agents/skills/ca-audit/SKILL.md")).toBe("# audit 2\n");
+		const again = run(root, ["claude", "codex"]);
+		expect(again.lines).toContain("ok      .agents/skills/ca-audit (already set up)");
+		expect(again.lines).not.toContain("link    ");
+	});
+
+	it("links the package a workspace root hoisted, from an app below it", () => {
+		const workspace = tmpDir("ca-workspace-");
+		const installed = installPackageSkills(workspace, skillsDir);
+		const app = join(workspace, "apps/web");
+		mkdirSync(app, { recursive: true });
+		cpSync(join(agentProject(), "package.json"), join(app, "package.json"));
+		run(app, ["codex"]);
+		expect(realpathSync(join(app, ".agents/skills/codeatlas-ui"))).toBe(
+			realpathSync(join(installed, "codeatlas-ui"))
+		);
+	});
+
+	it("replaces a copy it wrote before with a link, and keeps a skill of the user's", () => {
+		const root = agentProject({ ".agents/skills/ca-audit/SKILL.md": "my audit\n" });
+		run(root, ["codex"]);
+		installPackageSkills(root, skillsDir);
+		const { lines } = run(root, ["codex"]);
+		expect(lines).toContain("link    .agents/skills/codeatlas-ui");
+		expect(lstatSync(join(root, ".agents/skills/codeatlas-ui")).isSymbolicLink()).toBe(true);
+		expect(read(root, ".agents/skills/ca-audit/SKILL.md")).toBe("my audit\n");
+		expect(read(root, ".gitignore")).not.toContain("/.agents/skills/ca-audit");
+	});
 });
 
 describe("init --agents: user content survives", () => {
