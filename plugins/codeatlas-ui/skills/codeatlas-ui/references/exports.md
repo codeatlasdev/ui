@@ -43,6 +43,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [motion](./exports/motion.md) | `@codeatlasdev/ui/motion` | `celebrate` `fadeIn` `liveFlash` `reveal` `slideMarkers` `stagger` `viewTransition` `vtName` | 6 |
 | [offline](./exports/offline.md) | `@codeatlasdev/ui/offline` | `claimChunkReload` `clearFormDirty` `createChatStream` `createEventStream` `createOutbox` `createPushFlow` `isChunkLoadError` `isFormDirty` `recoverFromChunkErrors` `releaseWatch` | 20 |
 | [offline-worker](./exports/offline-worker.md) | `@codeatlasdev/ui/offline/worker` | `CLEAR_USER_CACHES` `createAppServiceWorker` `createPushWorker` `resolveClickUrl` `SKIP_WAITING` `WORKER_CACHE_PREFIX` | 8 |
+| [offline-worker-data](./exports/offline-worker-data.md) | `@codeatlasdev/ui/offline/worker-data` | `createDataCache` `DATA_CACHE` | 1 |
 | [pdf](./exports/pdf.md) | `@codeatlasdev/ui/pdf` | `captureElement` `createPdf` `downloadPdf` `pagePlan` `PdfDependencyError` `pdfFromElement` | 8 |
 | [print](./exports/print.md) | `@codeatlasdev/ui/print` | `DEFAULT_DPI` `mmToDots` `previewLabel` `PrintError` `rasterHash` `rasterize` `rasterToPng` `toZplRaster` | 7 |
 | [pwa](./exports/pwa.md) | `@codeatlasdev/ui/pwa` | `androidChromeIntent` `browser` `copyLink` `detectEnv` `inAppBrowser` `installGuide` `installRules` `isStandalone` `openInBrowser` `platform` | 11 |

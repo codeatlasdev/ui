@@ -72,4 +72,5 @@ export const API_ENTRIES: Record<string, string> = {
 	[`${PKG}/utils/format`]: "utils/format.ts",
 	[`${PKG}/utils/app-badge`]: "utils/app-badge.ts",
 	[`${PKG}/offline/worker`]: "offline/worker.ts",
+	[`${PKG}/offline/worker-data`]: "offline/worker-data.ts",
 };

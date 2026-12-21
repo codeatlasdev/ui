@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { createDataCache, DATA_CACHE } from "../../src/lib/offline/worker-data.js";
 import { createAppServiceWorker } from "../../src/lib/offline/worker.js";
 
 /**
@@ -9,6 +10,8 @@ import { createAppServiceWorker } from "../../src/lib/offline/worker.js";
 const ORIGIN = "https://app.test";
 
 type Handler = (event: unknown) => void;
+/** Every listener of each event type, in the order they were added, like a real worker scope. */
+type Handlers = Map<string, Handler[]>;
 
 class FakeCache {
 	readonly entries = new Map<string, Response>();
@@ -51,7 +54,7 @@ const net = {
 };
 
 function fakeScope(opts: { active?: boolean; stores?: Map<string, FakeCache> } = {}) {
-	const handlers = new Map<string, Handler>();
+	const handlers: Handlers = new Map();
 	const stores = opts.stores ?? new Map<string, FakeCache>();
 	const scope = {
 		location: { origin: ORIGIN },
@@ -91,28 +94,30 @@ function fakeScope(opts: { active?: boolean; stores?: Map<string, FakeCache> } =
 			},
 		},
 		addEventListener(type: string, fn: Handler) {
-			handlers.set(type, fn);
+			handlers.set(type, [...(handlers.get(type) ?? []), fn]);
 		},
 	};
 	return { scope, stores, handlers };
 }
 
 /** Fires a lifecycle event and waits for what the worker passed to `waitUntil`. */
-async function lifecycle(handlers: Map<string, Handler>, type: "install" | "activate") {
+async function lifecycle(handlers: Handlers, type: "install" | "activate") {
 	let pending: Promise<unknown> = Promise.resolve();
-	handlers.get(type)?.({ waitUntil: (p: Promise<unknown>) => (pending = p) });
+	for (const fn of handlers.get(type) ?? [])
+		fn({ waitUntil: (p: Promise<unknown>) => (pending = p) });
 	await pending;
 }
 
-async function message(handlers: Map<string, Handler>, data: unknown) {
+async function message(handlers: Handlers, data: unknown) {
 	let pending: Promise<unknown> = Promise.resolve();
-	handlers.get("message")?.({ data, waitUntil: (p: Promise<unknown>) => (pending = p) });
+	for (const fn of handlers.get("message") ?? [])
+		fn({ data, waitUntil: (p: Promise<unknown>) => (pending = p) });
 	await pending;
 }
 
 /** Fires a fetch event; `undefined` means the worker did not intercept it. */
 async function fetchEvent(
-	handlers: Map<string, Handler>,
+	handlers: Handlers,
 	path: string,
 	init: { mode?: string; method?: string; destination?: string; origin?: string } = {}
 ) {
@@ -124,7 +129,9 @@ async function fetchEvent(
 		mode: init.mode ?? "no-cors",
 		destination: init.destination ?? "",
 	};
-	handlers.get("fetch")?.({ request, respondWith: (p: Promise<Response>) => (answer = p) });
+	// The first listener that calls respondWith answers, as in a real worker.
+	for (const fn of handlers.get("fetch") ?? [])
+		if (!answer) fn({ request, respondWith: (p: Promise<Response>) => (answer = p) });
 	return answer;
 }
 
@@ -256,6 +263,56 @@ describe("createAppServiceWorker: navigations (#1110)", () => {
 		net.online = false;
 		const b = await fetchEvent(withShell.handlers, "/login", { mode: "navigate" });
 		expect(await b?.text()).toBe("APP SHELL");
+	});
+});
+
+describe("createDataCache: user data offline (#1829)", () => {
+	const setup = async (max?: number) => {
+		reset();
+		net.files.set("/app/trips", "TRIPS v1");
+		const fake = fakeScope();
+		createAppServiceWorker({ version: "1", worker: fake.scope as never });
+		createDataCache({ match: ["/app/"], max, worker: fake.scope as never });
+		await lifecycle(fake.handlers, "install");
+		return fake;
+	};
+
+	it("goes to the network first, keeps the answer, and serves it when the network fails", async () => {
+		const { handlers } = await setup();
+		expect(await (await fetchEvent(handlers, "/app/trips"))?.text()).toBe("TRIPS v1");
+		net.files.set("/app/trips", "TRIPS v2");
+		expect(await (await fetchEvent(handlers, "/app/trips"))?.text()).toBe("TRIPS v2");
+		net.online = false;
+		expect(await (await fetchEvent(handlers, "/app/trips"))?.text()).toBe("TRIPS v2");
+		// Never fetched while online: a network error, as without the worker.
+		expect((await fetchEvent(handlers, "/app/never"))?.type).toBe("error");
+		// Outside `match`, and navigations, stay with the app worker.
+		expect(await fetchEvent(handlers, "/api/x")).toBeUndefined();
+		expect(await (await fetchEvent(handlers, "/app/trips", { mode: "navigate" }))?.text()).toBe(
+			"OFFLINE PAGE"
+		);
+	});
+
+	it("keeps no error answer, and a sign-out clears the data while the offline page stays", async () => {
+		const { handlers, stores } = await setup();
+		await fetchEvent(handlers, "/app/trips");
+		await fetchEvent(handlers, "/app/missing");
+		expect(stores.get(DATA_CACHE)?.paths()).toEqual(["/app/trips"]);
+		await message(handlers, { type: "CLEAR_USER_CACHES" });
+		net.online = false;
+		expect((await fetchEvent(handlers, "/app/trips"))?.type).toBe("error");
+		expect(await (await fetchEvent(handlers, "/x", { mode: "navigate" }))?.text()).toBe(
+			"OFFLINE PAGE"
+		);
+	});
+
+	it("keeps at most max answers, the oldest go first", async () => {
+		const { handlers, stores } = await setup(2);
+		for (const p of ["a", "b", "c"]) {
+			net.files.set(`/app/${p}`, p);
+			await fetchEvent(handlers, `/app/${p}`);
+		}
+		expect(stores.get(DATA_CACHE)?.paths()).toEqual(["/app/b", "/app/c"]);
 	});
 });
 

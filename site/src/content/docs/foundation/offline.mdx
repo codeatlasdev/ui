@@ -23,6 +23,14 @@ createAppServiceWorker({
 });
 ```
 
+To show the last user data while offline (the last trips, the last orders), add `createDataCache` from its own entry, `@codeatlasdev/ui/offline/worker-data`, after the app worker. A same-origin GET whose path matches `match` goes to the network first; when the network fails, the last good answer comes back. Error answers are never kept, at most `max` (50) are, and the cache (`app-data`) is the user's: a sign-out (`CLEAR_USER_CACHES`) deletes it, so the next user never sees it. Leave those paths out of `bypass`.
+
+```ts
+import { createDataCache } from "@codeatlasdev/ui/offline/worker-data";
+
+createDataCache({ match: ["/app/"] });
+```
+
 `bunx @codeatlasdev/ui init --write --with pwa` writes this file without `shell` and `bypass`. Add `caServiceWorkerPlugin()` from `@codeatlasdev/ui/vite` to `vite.config`: the build warns when a worker calls `skipWaiting()` itself.
 
 | Moment | What the worker does |

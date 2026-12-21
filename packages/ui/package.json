@@ -126,6 +126,10 @@
 			"types": "./dist/offline/worker.d.ts",
 			"default": "./dist/offline/worker.js"
 		},
+		"./offline/worker-data": {
+			"types": "./dist/offline/worker-data.d.ts",
+			"default": "./dist/offline/worker-data.js"
+		},
 		"./markdown": {
 			"types": "./dist/markdown/index.d.ts",
 			"svelte": "./dist/markdown/index.js",

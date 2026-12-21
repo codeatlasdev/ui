@@ -3,6 +3,9 @@
 // (every `.svelte` component) or the page half of `./offline`: the only imports are the push half below, whose files
 // import nothing else.
 
+import { matches } from "./push-payload.js";
+import { cacheFirst, type WorkerRequest, type WorkerScope } from "./worker-cache.js";
+
 export { type PushPayload, resolveClickUrl } from "./push-payload.js";
 export type {
 	PushScope,
@@ -11,6 +14,7 @@ export type {
 	PushWorkerOptions,
 } from "./push-worker.js";
 export { createPushWorker } from "./push-worker.js";
+export type { WorkerRequest, WorkerScope } from "./worker-cache.js";
 
 /** Cache name prefix of everything the worker owns: the shell caches and the assets cache. */
 export const WORKER_CACHE_PREFIX = "ca-";
@@ -51,41 +55,6 @@ export interface AppServiceWorkerOptions {
 	worker?: WorkerScope;
 }
 
-/** The part of `Request` the worker reads. */
-export interface WorkerRequest {
-	url: string;
-	method: string;
-	mode: string;
-	destination: string;
-}
-
-interface WorkerCache {
-	add(url: string): Promise<void>;
-	put(request: WorkerRequest, response: Response): Promise<void>;
-	match(request: string | WorkerRequest): Promise<Response | undefined>;
-	keys(): Promise<{ url: string }[]>;
-	delete(request: { url: string }): Promise<boolean>;
-}
-
-/** The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. */
-export interface WorkerScope {
-	location: { origin: string };
-	registration: { active: unknown };
-	skipWaiting(): Promise<void>;
-	clients: { claim(): Promise<void> };
-	caches: {
-		open(name: string): Promise<WorkerCache>;
-		keys(): Promise<string[]>;
-		delete(name: string): Promise<boolean>;
-		match(
-			request: string | WorkerRequest,
-			options?: { cacheName?: string }
-		): Promise<Response | undefined>;
-	};
-	fetch(request: string | WorkerRequest): Promise<Response>;
-	addEventListener(type: string, listener: (event: never) => void): void;
-}
-
 interface Waitable {
 	waitUntil(promise: Promise<unknown>): void;
 }
@@ -106,7 +75,8 @@ const isImmutableAsset = (url: URL, request: WorkerRequest) =>
  * - **Navigations** go to the network first. Offline they get the shell (200) or the offline page, never the
  *   browser error page, `/login` included.
  * - **Assets** are served cache first and cached on use, up to `maxAssets` entries.
- * - **Everything else** (API calls, other methods, other origins, `bypass`) is not touched.
+ * - **Everything else** (API calls, other methods, other origins, `bypass`) is not touched; `createDataCache` from
+ *   `@codeatlasdev/ui/offline/worker-data` serves user data offline.
  * - **`CLEAR_USER_CACHES`** deletes every cache the worker does not own. The shell and assets caches hold only
  *   static files, so a sign-out never costs the offline page.
  */
@@ -128,9 +98,6 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 		precache = precache.slice(0, maxPrecache);
 	}
 	const precached = new Set(precache.map((p) => new URL(p, worker.location.origin).pathname));
-
-	const bypassed = (path: string) =>
-		bypass.some((rule) => (typeof rule === "string" ? path.startsWith(rule) : rule.test(path)));
 
 	worker.addEventListener("install", (event: Waitable) => {
 		event.waitUntil(
@@ -188,35 +155,20 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 		(await worker.caches.match(offlineUrl, { cacheName: shellCache })) ??
 		Response.error();
 
-	async function cacheFirst(request: WorkerRequest): Promise<Response> {
-		const hit = await worker.caches.match(request);
-		if (hit) return hit;
-		const response = await worker.fetch(request);
-		if (response.ok) {
-			const cache = await worker.caches.open(assetsCache);
-			await cache.put(request, response.clone());
-			const keys = await cache.keys();
-			// `keys()` is in insertion order: the front is the oldest.
-			for (const key of keys.slice(0, Math.max(0, keys.length - maxAssets)))
-				await cache.delete(key);
-		}
-		return response;
-	}
-
 	worker.addEventListener(
 		"fetch",
 		(event: { request: WorkerRequest; respondWith(response: Promise<Response>): void }) => {
 			const { request } = event;
 			if (request.method !== "GET") return;
 			const url = new URL(request.url);
-			if (url.origin !== worker.location.origin || bypassed(url.pathname)) return;
+			if (url.origin !== worker.location.origin || matches(bypass, url.pathname)) return;
 
 			if (request.mode === "navigate") {
 				event.respondWith(worker.fetch(request).catch(offlineAnswer));
 				return;
 			}
 			if (precached.has(url.pathname) || isAsset(url, request))
-				event.respondWith(cacheFirst(request));
+				event.respondWith(cacheFirst(worker, assetsCache, maxAssets, request));
 		}
 	);
 }
