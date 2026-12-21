@@ -119,7 +119,7 @@ The service worker, manifest, `robots.txt`, `sitemap.xml` and offline page are [
    });
    ```
 
-2. **Inject the theme script and sanitize server errors in the server hook.** `caThemeHandle` puts the brand presets and the init script right after `<head>` of every SSR and prerendered page, so the first paint already has the right scheme and preset. `createErrorHandler` turns every unexpected server error into `{ message, code, id }` without leaking the message of a 5xx; [pass a `locale` or a `report` callback](/docs/getting-started/i18n/#server-errors) when you need them.
+2. **Inject the theme script and sanitize server errors in the server hook.** `caThemeHandle` puts the brand presets and the init script right after `<head>` of every SSR and prerendered page, so the first paint already has the right scheme and preset. `createErrorHandler` turns every unexpected server error into `{ message, code, id }` without leaking its message; [pass a `locale` or a `report` callback](/docs/getting-started/i18n/#server-errors) when you need them. It reads both hook contracts: SvelteKit 2's `status`, and SvelteKit 3's `kind`, where an error thrown with `error(404, …)` keeps its own body and only an `unknown` error is replaced and reported.
 
    ```ts
    // src/hooks.server.ts

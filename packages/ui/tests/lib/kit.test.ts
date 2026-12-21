@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest, mock, spyOn } from "
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { HandleServerError } from "@sveltejs/kit/hooks";
 import {
 	brandPresetCSS,
 	CA_THEME_MARKER,
@@ -164,6 +165,60 @@ describe("createErrorHandler", () => {
 		const r = createErrorHandler({ report })({ error: new Error("boom"), event, status: 500 });
 		expect(report).toHaveBeenCalledTimes(1);
 		expect(report).toHaveBeenCalledWith(r, event);
+	});
+});
+
+// SvelteKit 3 passes `{ kind, error, event }` with no `status` in production, and merges the return value over the
+// caught error (#2133). In dev, `status` is a getter that warns, so it must never be read.
+describe("createErrorHandler on SvelteKit 3 (#2133)", () => {
+	const event = { url: new URL("https://x.test/a"), route: { id: "/a" } };
+
+	it("hides an unknown error's message and reports it once", () => {
+		const report = mock();
+		const r = createErrorHandler({ report })({
+			kind: "unknown",
+			error: new Error("db password"),
+			event,
+		});
+		expect(r).toMatchObject({ message: "An unexpected error occurred.", code: "INTERNAL_ERROR" });
+		expect(JSON.stringify(r)).not.toContain("db password");
+		expect(report).toHaveBeenCalledTimes(1);
+		expect(report).toHaveBeenCalledWith(r, event);
+	});
+
+	it("keeps an app error's body and does not report it", () => {
+		const report = mock();
+		const h = createErrorHandler({ report });
+		expect(h({ kind: "app", error: { message: "Order not found" }, event })).toBeUndefined();
+		expect(report).not.toHaveBeenCalled();
+	});
+
+	it("keeps the safe message of framework and validation errors, unreported", () => {
+		const report = mock();
+		const h = createErrorHandler({ report });
+		const notFound = h({ kind: "framework", error: { status: 404, message: "Not Found" }, event });
+		const invalid = h({
+			kind: "validation",
+			error: { status: 400, message: "Bad Request" },
+			event,
+		});
+		expect(notFound).toMatchObject({ message: "Not Found", code: "CLIENT_ERROR" });
+		expect(invalid).toMatchObject({ message: "Bad Request", code: "CLIENT_ERROR" });
+		expect(report).not.toHaveBeenCalled();
+	});
+
+	it("never reads the deprecated status getter of dev", () => {
+		const read = mock(() => 500);
+		const input = { kind: "unknown" as const, error: new Error("x"), event };
+		Object.defineProperty(input, "status", { get: read });
+		createErrorHandler()(input);
+		expect(read).not.toHaveBeenCalled();
+	});
+
+	it("is a HandleServerError of SvelteKit 3", () => {
+		const handleError: HandleServerError = createErrorHandler();
+		const localized: HandleServerError = createErrorHandler({ locale: (e) => e.locals?.locale });
+		expect([typeof handleError, typeof localized]).toEqual(["function", "function"]);
 	});
 });
 
