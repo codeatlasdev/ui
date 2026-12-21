@@ -61,3 +61,13 @@ export function writeStop(cwd: string, state: StopState): void {
 }
 
 export const clearStop = (cwd: string): void => rmSync(join(cwd, STOP_STATE_FILE), { force: true });
+
+/** The hook input of a `-stop` target (JSON on stdin); null when there is none or it is not JSON. */
+export async function stopInput(read?: () => Promise<string>): Promise<StopInput | null> {
+	try {
+		const parsed = JSON.parse((await read?.()) ?? "");
+		return parsed && typeof parsed === "object" ? parsed : null;
+	} catch {
+		return null;
+	}
+}

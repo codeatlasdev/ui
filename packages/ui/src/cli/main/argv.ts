@@ -5,6 +5,7 @@
 const VALUE_FLAGS = [
 	"rules",
 	"dir",
+	"profile",
 	"map",
 	"with",
 	"from",

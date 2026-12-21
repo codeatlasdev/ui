@@ -13,6 +13,12 @@ export type RuleStrength = "standard" | "guideline" | "empirical" | "practice" |
 export type RuleSeverity = "error" | "warn";
 
 /**
+ * The kind of app a rule holds in. `web`: a page in a browser, phones included. `native`: a desktop or embedded
+ * window (Tauri, Electron) with no browser bar, notch or virtual keyboard, and its type on a desktop scale.
+ */
+export type RuleProfile = "web" | "native";
+
+/**
  * What can decide the rule: `dom` a computed style or geometry in a rendered page, `static` the source
  * text, `vision` a screenshot, `human` a person reviewing a task.
  */

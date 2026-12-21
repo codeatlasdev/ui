@@ -11,11 +11,13 @@ import { spaFindings } from "./doctor-spa.ts";
 import {
 	hookFindings,
 	noFrameworkFinding,
+	rootFontFindings,
 	viewportFinding,
 	wiringFindings,
 } from "./doctor-wiring.ts";
 import { detectFramework } from "./init.ts";
 import { isHiddenOrVendor, lineOf, relPosix, walkFiles } from "./paths.ts";
+import { loadGuardConfig } from "./ui-guard-config.ts";
 
 export interface Finding {
 	id: string;
@@ -37,6 +39,8 @@ export interface DoctorOptions {
 	log?: (line: string) => void;
 	/** A class of an opt-in style sheet to the import that ships it (`optInSheets` of `parts.json`). */
 	sheetOf?: ReadonlyMap<string, string>;
+	/** `--profile`, else the config file's: `native` (a desktop window) skips the viewport meta and root size checks. */
+	profile?: string;
 }
 
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css|html)$/;
@@ -69,27 +73,6 @@ function peerFindings(deps: Record<string, string>, installed: (n: string) => st
 			message: `@sveltejs/kit ${k.join(".")} is outside ^2.12 || ^3`,
 			fix: "bun add @sveltejs/kit@^2.12 (or ^3)",
 		});
-	return out;
-}
-
-/** `html { font-size }` or `:root { font-size }` in app CSS rescales every rem token of the kit (#351). */
-function rootFontFindings(files: string[], root: string): Finding[] {
-	const out: Finding[] = [];
-	for (const file of files.filter((f) => f.endsWith(".css"))) {
-		const src = readFileSync(file, "utf8");
-		for (const rule of src.matchAll(/(^|[}\s,])(html|:root)\s*(?:,[^{]*)?\{([^}]*)\}/g)) {
-			const decl = rule[3].match(/(^|[;\s])font-size\s*:/);
-			if (decl?.index !== undefined)
-				out.push({
-					id: "root-font-size",
-					level: "warn",
-					message: "font-size on html/:root changes the rem base and resizes every component",
-					fix: "set body text with --ca-font-size-body1 (or a typography role) instead",
-					file: relPosix(root, file),
-					line: lineOf(src, (rule.index ?? 0) + rule[0].indexOf("{") + (decl.index ?? 0)),
-				});
-		}
-	}
 	return out;
 }
 
@@ -228,7 +211,7 @@ function lintGuardFinding(scripts: string): Finding[] {
 
 export function runDoctor(
 	root: string,
-	{ fix = false, log = console.log, sheetOf = new Map() }: DoctorOptions = {}
+	{ fix = false, log = console.log, sheetOf = new Map(), profile }: DoctorOptions = {}
 ): { findings: Finding[]; code: number } {
 	const pkgPath = join(root, "package.json");
 	const pkg: Pkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, "utf8")) : {};
@@ -250,6 +233,7 @@ export function runDoctor(
 			.filter(existsSync)
 	);
 	const scripts = JSON.stringify(pkg.scripts ?? {});
+	const web = loadGuardConfig(join(root, "ui-guard.config.json"), profile).profile === "web";
 
 	const findings = [
 		...peerFindings(deps, installed),
@@ -257,8 +241,8 @@ export function runDoctor(
 		...(framework === "astro" ? [] : wiringFindings(root, files)),
 		...(framework === "sveltekit" ? hookFindings(root) : []),
 		...(framework === "vite-spa" ? spaFindings(root, files) : []),
-		...viewportFinding(root),
-		...rootFontFindings(files, root),
+		// A window has no notch to fit and sets its own desktop type scale (#1797).
+		...(web ? [...viewportFinding(root), ...rootFontFindings(files, root)] : []),
 		...sheetFindings(files, root, sheetOf),
 		...markerFindings(files, root, fix),
 		...selectorFinding(files, root, scripts),

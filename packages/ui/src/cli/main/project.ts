@@ -28,10 +28,19 @@ const init: Command = (a) => {
 		: 1;
 };
 
-const doctor: Command = (a, { dist }) =>
-	a.has("agents")
-		? runAgentsDoctor(dirOf(a)).code
-		: runDoctor(dirOf(a), { fix: a.has("fix"), sheetOf: loadSheetOf(dist) }).code;
+const doctor: Command = (a, { dist }) => {
+	if (a.has("agents")) return runAgentsDoctor(dirOf(a)).code;
+	try {
+		return runDoctor(dirOf(a), {
+			fix: a.has("fix"),
+			sheetOf: loadSheetOf(dist),
+			profile: a.flag("profile"),
+		}).code;
+	} catch (e) {
+		// A wrong `--profile` or `ui-guard.config.json`: the message names the entry.
+		return usage(e instanceof Error ? e.message : String(e));
+	}
+};
 
 const theme: Command = async (a) => {
 	if (a.args[0] !== "check")

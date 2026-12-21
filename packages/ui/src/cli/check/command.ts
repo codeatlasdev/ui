@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { peerChecker } from "../optional-peers.ts";
-import { loadGuardConfig } from "../ui-guard-config.ts";
+import { loadGuardConfig, offNote } from "../ui-guard-config.ts";
 import {
 	BASELINE_FILE,
 	makeBaseline,
@@ -13,7 +13,7 @@ import { EMIT_TARGETS, emit } from "./emit.ts";
 import { agentReport, CHECK_FORMATS, type CheckFormat, jsonReport, textReport } from "./format.ts";
 import { changedFiles, type Git, projectFiles, runCheck } from "./run.ts";
 import { spillTo } from "./spill.ts";
-import { clearStop, nextRound, readStop, type StopInput, writeStop } from "./stop.ts";
+import { clearStop, nextRound, readStop, stopInput, writeStop } from "./stop.ts";
 import type { CheckResult } from "./types.ts";
 
 /** What the `check` subcommand reads from the command line. */
@@ -25,6 +25,8 @@ export interface CheckArgs {
 	emit?: string;
 	/** Record the baseline of the whole project (what a `<agent>-start` hook does too) and exit. */
 	baseline?: boolean;
+	/** `--profile web|native`: wins over the config file's (#1797). */
+	profile?: string;
 }
 
 /** Everything the command touches outside its arguments, so a test runs it in process. */
@@ -43,16 +45,6 @@ export interface CheckEnv {
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-/** The hook input of a `-stop` target; null when there is none or it is not JSON. */
-async function stopInput(env: CheckEnv): Promise<StopInput | null> {
-	try {
-		const parsed = JSON.parse((await env.readStdin?.()) ?? "");
-		return parsed && typeof parsed === "object" ? parsed : null;
-	} catch {
-		return null;
-	}
-}
 
 /**
  * `codeatlas-ui check [files...] [--changed] [--format text|json|agent] [--emit <agent>] [--baseline]`. Resolves to
@@ -94,8 +86,8 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	}
 	let result: CheckResult;
 	try {
-		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"));
-		if (config.off.length) err(`off: ${config.off.join(", ")} (rules in ui-guard.config.json)`);
+		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"), args.profile);
+		if (config.off.length) err(offNote(config));
 		result = targets.length
 			? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
 			: { files: [], findings: [], errors: [] };
@@ -129,7 +121,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 		if (args.emit.endsWith("-stop")) {
 			if (clean) clearStop(cwd);
 			else {
-				stopRound = nextRound(await stopInput(env), readStop(cwd), now);
+				stopRound = nextRound(await stopInput(env.readStdin), readStop(cwd), now);
 				writeStop(cwd, { rounds: stopRound, at: now });
 			}
 		}
