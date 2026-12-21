@@ -77,7 +77,6 @@
 
 <script lang="ts" generics="T">
   import './kanban.css';
-  import '../bare-button.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { Check, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
   import { onMount, tick, untrack } from 'svelte';
