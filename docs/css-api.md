@@ -1055,7 +1055,7 @@ Tokens: `--ca-mk-video-bg` (the video facade's backdrop, set on `.ca-mk-video`).
 
 ## Marketing header (`@codeatlasdev/ui/static`)
 
-`.ca-mk-nav` `.ca-mk-nav__actions` `.ca-mk-nav__bar` `.ca-mk-nav__brand` `.ca-mk-nav__desc` `.ca-mk-nav__group` `.ca-mk-nav__link` `.ca-mk-nav__list` `.ca-mk-nav__logo` `.ca-mk-nav__menu` `.ca-mk-nav__panel` `.ca-mk-nav__sub` `.ca-mk-nav__sublabel` `.ca-mk-nav__sublink` `.ca-mk-nav__toggle` `.ca-mk-nav__trigger`
+`.ca-mk-nav` `.ca-mk-nav__actions` `.ca-mk-nav__bar` `.ca-mk-nav__brand` `.ca-mk-nav__desc` `.ca-mk-nav__group` `.ca-mk-nav__langs` `.ca-mk-nav__link` `.ca-mk-nav__list` `.ca-mk-nav__logo` `.ca-mk-nav__menu` `.ca-mk-nav__panel` `.ca-mk-nav__sub` `.ca-mk-nav__sublabel` `.ca-mk-nav__sublink` `.ca-mk-nav__toggle` `.ca-mk-nav__trigger`
 
 `.ca-mk-nav__menu` is a `<details>` (`[data-ca-nav]`, read by `enhanceSiteNav`) and `.ca-mk-nav__group` a nested `<details name>`. Under 900px the closed menu is `display: none` through `::details-content` and the open panel scrolls (`max-height: calc(var(--ca-vh) - var(--ca-mk-nav-h))`); from 900px the nav is always shown and the toggle hidden.
 

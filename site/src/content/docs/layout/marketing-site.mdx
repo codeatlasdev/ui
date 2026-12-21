@@ -172,9 +172,10 @@ Classes are `ca-mk-*`; see `docs/css-api.md`. They are the stable parts of `styl
 Add `ca-mk-reveal` to the `class` of any block (`cardGrid({ items, class: "ca-mk-reveal" })`) and it fades and rises as it scrolls into view. It is CSS only (`animation-timeline: view()`): in a browser without scroll-driven animations, under reduced motion and in print the block simply shows, and a block already on screen when the page loads is not hidden. `--ca-mk-reveal-shift` (24px) sets how far it rises and `--ca-mk-reveal-range` (60%) how much of its entry the animation takes. Forms are in [Static forms](/docs/inputs/static-form/).
 
 <Props for="none" title="Header options" rows={[
-  { name: "brand", type: "{ name, href?, logo? }", description: "The mark. A logo is an image named after the brand." },
+  { name: "brand", type: "{ name, href?, logo? }", description: "The mark. A logo is an image named after the brand, or an inline SVG through `raw()` (your own trusted markup): it follows the text colour with `fill=\"currentColor\"` (the inverse of an overlay header, the dark of a fullscreen menu) and the link takes the brand name." },
   { name: "nav", type: "(StaticLink | NavGroup)[]", description: "A link, or a group of links with a label." },
   { name: "actions", type: "StaticLink[]", description: "Calls to action at the end of the nav; inside the menu on a phone." },
+  { name: "languages", type: "{ label, href, lang, current? }[]", description: "The same page in other languages, at the end of the nav: each link carries `hreflang` and `lang`, the current one `aria-current`. The list is named Language, or Idioma in pt-BR." },
   { name: "label", type: "string", description: "Accessible name of the nav. Default Main, or Principal in pt-BR." },
   { name: "overlay", type: "boolean", description: "Transparent over the hero at the top (put the header just before it), solid past 24px of scroll. CSS only, a scroll-driven animation; solid in a browser without one." },
   { name: "id", type: "string", default: "ca-mk-nav", description: "Shared name of the groups. Unique per header on a page." },
