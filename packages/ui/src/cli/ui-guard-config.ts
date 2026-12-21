@@ -15,6 +15,8 @@ export interface GuardConfig {
 	profile: RuleProfile;
 	/** `"stopAudit": false`: the stop hook does not audit the changed routes in a browser (#1810). Default true. */
 	stopAudit: boolean;
+	/** `"scale": { "font-size": [11, 12, 13] }`: the px each property may set; `px` reports the rest, in any profile (#1797). */
+	scale: Record<string, number[]>;
 }
 
 export const PROFILES: readonly RuleProfile[] = ["web", "native"];
@@ -109,13 +111,24 @@ export function loadGuardConfig(file: string, profile?: string): GuardConfig {
 		: profileOf(raw.profile, `${NAME}: profile`);
 	if (raw.stopAudit !== undefined && typeof raw.stopAudit !== "boolean")
 		throw new Error(`${NAME}: stopAudit must be true or false`);
+	const scale = (raw.scale ?? {}) as Record<string, unknown>;
+	if (
+		typeof scale !== "object" ||
+		Object.values(scale).some((v) => !Array.isArray(v) || v.some((n) => !Number.isFinite(n)))
+	)
+		throw new Error(
+			`${NAME}: scale must map a CSS property to px numbers, such as { "font-size": [11, 12, 13] }`
+		);
+	// A declared scale keeps `px` on in the native profile: the values on it pass, the rest are reported.
+	const kept = Object.keys(scale).length ? ["px"] : [];
 	return {
 		allow: (raw.allow as string[] | undefined) ?? [],
 		forbiddenTerms: termsOf(raw.forbiddenTerms),
 		reloadRoutes: routesOf(raw.reloadRoutes),
-		off: [...new Set([...offOf(raw.rules), ...outside(kind)])],
+		off: [...new Set([...offOf(raw.rules), ...outside(kind).filter((r) => !kept.includes(r))])],
 		profile: kind,
 		stopAudit: raw.stopAudit !== false,
+		scale: scale as Record<string, number[]>,
 	};
 }
 
