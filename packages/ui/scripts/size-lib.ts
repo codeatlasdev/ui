@@ -17,6 +17,8 @@ export interface Entry {
 	requires?: string;
 	/** Optional peers the entry imports lazily: not part of the byte budget (the consumer installs them). */
 	external?: string[];
+	/** Default `external`: the budget is our own code. `bundled` counts the Svelte runtime too. */
+	svelte?: "external" | "bundled";
 	/**
 	 * Measure only the code under this directory of dist (`canvas/flow`): every other file of the package the entry
 	 * imports is left out, as are the packages it depends on. For a budget stated as "this kit's own bytes".
@@ -31,22 +33,24 @@ export const subpath = (name: string, file: string): Entry => ({
 	requires: file,
 });
 
+/** Entries share most of dist: each file is compiled once per process. */
+const compiled = new Map<string, string>();
+const once = (path: string, make: (source: string) => string) => {
+	const hit = compiled.get(path) ?? make(readFileSync(path, "utf8"));
+	compiled.set(path, hit);
+	return { contents: hit, loader: "js" as const, resolveDir: dirname(path) };
+};
+
 /** Compiles .svelte and .svelte.js/.ts files from dist the way vite-plugin-svelte would. */
 export const sveltePlugin: Plugin = {
 	name: "svelte",
 	setup(b) {
-		b.onLoad({ filter: /\.svelte$/ }, ({ path }) => {
-			const r = compile(readFileSync(path, "utf8"), {
-				filename: path,
-				generate: "client",
-				css: "external",
-			});
-			return { contents: r.js.code, loader: "js", resolveDir: dirname(path) };
-		});
-		b.onLoad({ filter: /\.svelte\.(js|ts)$/ }, ({ path }) => {
-			const r = compileModule(readFileSync(path, "utf8"), { filename: path, generate: "client" });
-			return { contents: r.js.code, loader: "js", resolveDir: dirname(path) };
-		});
+		b.onLoad({ filter: /\.svelte$/ }, ({ path: filename }) =>
+			once(filename, (s) => compile(s, { filename, generate: "client", css: "external" }).js.code)
+		);
+		b.onLoad({ filter: /\.svelte\.(js|ts)$/ }, ({ path: filename }) =>
+			once(filename, (s) => compileModule(s, { filename, generate: "client" }).js.code)
+		);
 	},
 };
 
@@ -67,10 +71,13 @@ function ownOnly(dir: string): Plugin {
 	};
 }
 
-/** Gzip size, plus the package modules that ended up in the bundle (for the tree-shaking guard). */
-export async function measure(
-	e: Entry
-): Promise<{ gzip: number; modules: string[]; code: string }> {
+/** Gzip size, plus the package modules in the bundle (the tree-shaking guard) and the ones that weigh most. */
+export async function measure(e: Entry): Promise<{
+	gzip: number;
+	modules: string[];
+	code: string;
+	top: { module: string; bytes: number }[];
+}> {
 	const res = await build({
 		// The metafile's input paths are relative to this: `dist/...` from any caller's working directory.
 		absWorkingDir: join(dist, ".."),
@@ -89,7 +96,9 @@ export async function measure(
 		plugins: [sveltePlugin, ...(e.own ? [ownOnly(e.own)] : [])],
 		logLevel: "error",
 		// Remote/relative assets (fonts) are not part of the byte budget.
-		external: e.css ? ["*.woff2"] : (e.external ?? []),
+		external: e.css
+			? ["*.woff2"]
+			: [...(e.external ?? []), ...(e.svelte === "bundled" ? [] : ["svelte", "svelte/*"])],
 		// esm-env picks its production build from the "development" condition being absent.
 	});
 	// A CSS bundle yields one .css file; JS bundles yield one .js (esbuild extracts no css for stdin js).
@@ -100,7 +109,11 @@ export async function measure(
 			Object.keys(res.metafile.outputs).find((k) => k.endsWith(e.css ? ".css" : ".js")) ?? ""
 		];
 	const modules = Object.keys(meta?.inputs ?? {}).filter((k) => k.startsWith("dist/"));
-	return { gzip: gzipSync(out.contents, { level: 9 }).length, modules, code: out.text };
+	const top = Object.entries(meta?.inputs ?? {})
+		.map(([module, { bytesInOutput }]) => ({ module, bytes: bytesInOutput }))
+		.sort((a, b) => b.bytes - a.bytes)
+		.slice(0, 6);
+	return { gzip: gzipSync(out.contents, { level: 9 }).length, modules, code: out.text, top };
 }
 
 /**

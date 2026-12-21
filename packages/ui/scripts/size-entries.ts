@@ -1,0 +1,105 @@
+/**
+ * What the size budget measures: one entry per thing a consumer imports on its own. The Svelte runtime is external
+ * everywhere but in `RUNTIME`, so a limit is bytes this package decides (#2149). An optional peer (maplibre, lexical,
+ * yjs) is external too: the app installs it.
+ */
+import { type Entry, subpath } from "./size-lib.js";
+import { STATIC_ENTRIES } from "./size-static.ts";
+
+const root = (name: string): Entry => ({
+	name: `root: ${name} only`,
+	js: `export { ${name} } from "./index.js";`,
+});
+const peers = (name: string, file: string, external: string[]): Entry => ({
+	...subpath(name, file),
+	external,
+});
+/** The code of one kit alone, without the canvas and the components under it: the budgets of ADR 0002, section 11. */
+const kit = (name: string, dir: string): Entry => ({
+	...subpath(`${name} (own code only)`, `${dir}/index.js`),
+	own: dir,
+});
+
+/** Divider is ~350 B of ours: with Svelte bundled it is the floor any component costs. A Svelte bump moves only this. */
+export const RUNTIME: Entry = {
+	name: "svelte runtime (Divider)",
+	js: `export { Divider } from "./index.js";`,
+	svelte: "bundled",
+};
+
+export const ENTRIES: Entry[] = [
+	RUNTIME,
+	root("Button"),
+	root("AppShellLayout"),
+	// AppShellLayout's sidebar layout (`navigation={SidebarNav}`): its own entry so the rail never pays for it.
+	subpath("./shell/sidebar", "shell/sidebar.js"),
+	// Svelte features, each a subpath of its own: a page that uses none pays nothing.
+	subpath("./calendar", "calendar/index.js"),
+	subpath("./commerce", "commerce/index.js"),
+	subpath("./consent", "consent/index.js"),
+	subpath("./content", "content/index.js"),
+	subpath("./feedback", "feedback/index.js"),
+	subpath("./media", "media/index.js"),
+	// Its confetti engine is a dynamic import: a separate chunk in a consumer's build, counted here.
+	subpath("./motion", "motion/index.js"),
+	subpath("./offline", "offline/index.js"),
+	subpath("./qr", "qr/index.js"),
+	subpath("./resource", "resource/index.js"),
+	subpath("./room", "room/index.js"),
+	subpath("./scene", "scene/index.js"),
+	subpath("./seo", "seo/index.js"),
+	subpath("./social", "social/index.js"),
+	subpath("./sound", "sound/index.js"),
+	subpath("./state", "state/index.js"),
+	subpath("./window", "window/index.js"),
+	peers("./editor", "editor/index.js", ["lexical", "@lexical/rich-text", "@lexical/history"]),
+	peers("./map", "map/index.js", [
+		"maplibre-gl",
+		"mapbox-gl",
+		"@deck.gl/core",
+		"@deck.gl/mapbox",
+		"@deck.gl/maplibre",
+	]),
+	peers("./map/interact", "map/interact/index.js", ["@deck.gl/layers"]),
+	peers("./map/layers", "map/layers/index.js", [
+		"h3-js",
+		"@deck.gl/layers",
+		"@deck.gl/aggregation-layers",
+	]),
+	subpath("./canvas", "canvas/index.js"),
+	subpath("./canvas/board", "canvas/board/index.js"),
+	kit("./canvas/board", "canvas/board"),
+	subpath("./canvas/export", "canvas/export.js"),
+	subpath("./canvas/flow", "canvas/flow/index.js"),
+	kit("./canvas/flow", "canvas/flow"),
+	subpath("./canvas/layout", "canvas/layout/index.js"),
+	peers("./canvas/yjs", "canvas/yjs/index.js", ["yjs"]),
+	kit("./canvas/yjs", "canvas/yjs"),
+	// No Svelte at all: a server, a worker, a build or a test runner imports each alone.
+	subpath("./agent", "agent/index.js"),
+	subpath("./analytics", "analytics/index.js"),
+	subpath("./brand", "brand-model.js"),
+	subpath("./offline/worker", "offline/worker.js"),
+	subpath("./offline/worker-data", "offline/worker-data.js"),
+	subpath("./pdf", "pdf/index.js"),
+	subpath("./print", "print/index.js"),
+	subpath("./pwa", "pwa/index.js"),
+	subpath("./rules", "rules/index.js"),
+	subpath("./seo/aeo", "seo/aeo.js"),
+	subpath("./seo/feeds", "seo/feeds.js"),
+	subpath("./seo/og", "seo/og-satori.js"),
+	...STATIC_ENTRIES,
+	subpath("./testing/audit", "testing/audit.js"),
+	peers("./testing/audit/node", "testing/audit-node.js", ["node:fs", "node:path"]),
+	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
+	subpath("./testing/detectors", "testing/detectors.js"),
+	subpath("./testing/detectors/opt-in", "testing/detectors/opt-in.js"),
+	subpath("./testing/detectors/page", "testing/detectors/page.js"),
+	subpath("./utils/format", "utils/format.js"),
+	subpath("./utils/money", "utils/money.js"),
+	// Never built into an app: measured so what it pulls in (detectors, rules) is seen (#1584).
+	subpath("dev audit client (dev server only)", "dev/audit-client.js"),
+	{ name: "styles/core.css", css: "styles/core.css" },
+	{ name: "styles/global.css", css: "styles/global.css" },
+	{ name: "styles/tv.css", css: "styles/tv.css" },
+];
