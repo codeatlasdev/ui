@@ -27,7 +27,8 @@ export interface CaError {
 export interface ErrorEvent {
 	url: URL;
 	route: { id: string | null };
-	locals?: Record<string, unknown>;
+	// oxlint-disable-next-line typescript/no-explicit-any -- SvelteKit's App.Locals is an interface: only an `any` index signature accepts it
+	locals?: Record<string, any>;
 }
 
 export interface CreateErrorHandlerOptions {
@@ -52,37 +53,65 @@ export interface CreateErrorHandlerOptions {
 	locale?: Locale | ((event: ErrorEvent) => Locale | undefined);
 }
 
-/** Builds the SvelteKit `handleError` hook: returns a sanitized `CaError` (`message`, `code`, random `id`), hides the real message of 5xx errors behind a localized fallback, and calls `report` with the sanitized error. */
+/** What SvelteKit 2 passes to `handleError`: only unexpected errors (and its own 404), with their status. */
+export interface ErrorInputKit2 {
+	error: unknown;
+	event: ErrorEvent;
+	status: number;
+}
+
+/**
+ * What SvelteKit 3 passes: every error, with its `kind` and no `status` (in dev `status` is a getter that warns).
+ * `app` is the body given to `error()`, `framework` and `validation` carry SvelteKit's own safe message, `unknown`
+ * is whatever the app's code threw.
+ */
+export type ErrorInputKit3 = { event: ErrorEvent } & (
+	| { kind: "app"; error: unknown }
+	| { kind: "framework" | "validation"; error: { status: number; message: string } }
+	| { kind: "unknown"; error: unknown }
+);
+
+/**
+ * Builds the SvelteKit `handleError` hook (SvelteKit 2 and 3): returns a sanitized `CaError` (`message`, `code`,
+ * random `id`), hides the real message of an unexpected error behind a localized fallback, and calls `report` with
+ * the sanitized error. On SvelteKit 3 an `app` error (`error(404, …)`) returns nothing, so its body is kept, and
+ * only `unknown` errors are reported.
+ */
 export function createErrorHandler(options: CreateErrorHandlerOptions = {}) {
 	const { report, defaultMessage, locale } = options;
-
-	return function handleError({
-		error,
-		event,
-		status,
-	}: {
-		error: unknown;
-		event: ErrorEvent;
-		status: number;
-	}): CaError {
-		const fallback =
-			defaultMessage ??
-			getGroup(kit, (typeof locale === "function" ? locale(event) : locale) ?? "en").defaultError;
-
-		const message =
-			error instanceof Error ? error.message : typeof error === "string" ? error : fallback;
-
-		// Don't expose internal messages for 5xx errors
-		const safeMessage = status >= 500 ? fallback : message;
-
-		const enriched: CaError = {
-			message: safeMessage,
-			code: status >= 500 ? "INTERNAL_ERROR" : "CLIENT_ERROR",
+	const fallbackFor = (event: ErrorEvent) =>
+		defaultMessage ??
+		getGroup(kit, (typeof locale === "function" ? locale(event) : locale) ?? "en").defaultError;
+	const internal = (event: ErrorEvent): CaError => {
+		const enriched = {
+			message: fallbackFor(event),
+			code: "INTERNAL_ERROR",
 			id: crypto.randomUUID(),
 		};
-
 		report?.(enriched, event);
-
 		return enriched;
 	};
+
+	function handleError(input: ErrorInputKit3): CaError | undefined;
+	function handleError(input: ErrorInputKit2): CaError;
+	function handleError(input: ErrorInputKit2 | ErrorInputKit3): CaError | undefined {
+		const { error, event } = input;
+		// SvelteKit 3: decide on `kind` and never touch `status` (#2133).
+		if ("kind" in input) {
+			if (input.kind === "unknown") return internal(event);
+			if (input.kind === "app") return undefined;
+			return { message: input.error.message, code: "CLIENT_ERROR", id: crypto.randomUUID() };
+		}
+		if (input.status >= 500) return internal(event);
+		const message =
+			error instanceof Error
+				? error.message
+				: typeof error === "string"
+					? error
+					: fallbackFor(event);
+		const enriched: CaError = { message, code: "CLIENT_ERROR", id: crypto.randomUUID() };
+		report?.(enriched, event);
+		return enriched;
+	}
+	return handleError;
 }

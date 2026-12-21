@@ -27,10 +27,10 @@ function caThemeHandle(options?: ThemeOptions, options?: ThemeHandleOptions): Ha
 
 `import { createErrorHandler } from "@codeatlasdev/ui/kit"`
 
-Builds the SvelteKit `handleError` hook: returns a sanitized `CaError` (`message`, `code`, random `id`), hides the real message of 5xx errors behind a localized fallback, and calls `report` with the sanitized error.
+Builds the SvelteKit `handleError` hook (SvelteKit 2 and 3): returns a sanitized `CaError` (`message`, `code`, random `id`), hides the real message of an unexpected error behind a localized fallback, and calls `report` with the sanitized error. On SvelteKit 3 an `app` error (`error(404, …)`) returns nothing, so its body is kept, and only `unknown` errors are reported.
 
 ```ts
-function createErrorHandler(options?: CreateErrorHandlerOptions): ({ error, event, status, }: { error: unknown; event: ErrorEvent; status: number; }) => CaError
+function createErrorHandler(options?: CreateErrorHandlerOptions): { (input: ErrorInputKit3): CaError | undefined; (input: ErrorInputKit2): CaError; }
 ```
 
 ## defineTheme
