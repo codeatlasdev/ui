@@ -86,3 +86,29 @@ describe("detectPage reduced-motion (#1871)", () => {
 		expect(running.map((a) => a.playState)).toEqual(["finished", "running"]);
 	});
 });
+
+// #1828: the shape of a Playwright `Page` (its `evaluate` is two generic overloads), passed as is: no cast.
+type PageFunction<Arg, R> = string | ((arg: Arg) => R | Promise<R>);
+interface PlaywrightShapedPage {
+	evaluate<R, Arg>(fn: PageFunction<Arg, R>, arg: Arg): Promise<R>;
+	evaluate<R>(fn: PageFunction<void, R>, arg?: unknown): Promise<R>;
+	keyboard: { press(key: string, options?: { delay?: number }): Promise<void> };
+	emulateMedia(options?: {
+		media?: "screen" | "print" | null;
+		reducedMotion?: "reduce" | "no-preference" | null;
+	}): Promise<void>;
+}
+
+describe("detectPage takes a Playwright Page (#1828)", () => {
+	it("accepts the overloaded evaluate of a real Page without a cast", async () => {
+		const fake = fakePage();
+		const page: PlaywrightShapedPage = {
+			evaluate: (async (fn: (arg: unknown) => unknown, arg?: unknown) =>
+				fn(arg)) as PlaywrightShapedPage["evaluate"],
+			keyboard: { press: async () => {} },
+			emulateMedia: async (o) => fake.emulateMedia?.({ reducedMotion: o?.reducedMotion }),
+		};
+		await detectPage(page, { only: ["reduced-motion"] });
+		expect(running.map((a) => a.playState)).toEqual(["finished", "running"]);
+	});
+});

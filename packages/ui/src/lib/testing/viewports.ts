@@ -55,3 +55,11 @@ export const VIEWPORT_SETS = {
 /** The widths of a set, in its order. */
 export const widthsOf = (set: keyof typeof VIEWPORT_SETS): number[] =>
 	VIEWPORT_SETS[set].map((name) => VIEWPORTS[name].width);
+
+/**
+ * The viewports a screen is checked at (#1347): desktop and phone, with the short heights (768, 720, 640)
+ * where a composition breaks first. The `composition` set of `./viewports.ts`.
+ */
+export const REFERENCE_VIEWPORTS: readonly Viewport[] = VIEWPORT_SETS.composition.map(
+	(name) => VIEWPORTS[name]
+);

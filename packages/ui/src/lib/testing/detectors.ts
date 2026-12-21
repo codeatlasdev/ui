@@ -5,6 +5,7 @@ import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runne
 import { installSelector } from "./detectors/selector.js";
 import type { ShiftLog } from "./detectors/shifts.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
+import type { PlaywrightPageLike } from "./page-like.js";
 
 export { observeShifts } from "./detectors/shifts.js";
 
@@ -87,11 +88,7 @@ export type DetectOptions = Partial<DetectorThresholds> & {
 	only?: readonly string[];
 };
 
-/** What {@link detect} needs of a Playwright `Page`: `evaluate` and a keyboard. Any page-like object fits. */
-export interface PlaywrightPageLike {
-	evaluate: (fn: (arg: never) => unknown, arg?: unknown) => Promise<unknown>;
-	keyboard: { press: (key: string) => Promise<void> };
-}
+export type { PlaywrightPageLike };
 
 /** A control `focus-after-tap` activates. */
 interface Tap {

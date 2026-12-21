@@ -1,44 +1,7 @@
-import { VIEWPORT_SETS, VIEWPORTS, type Viewport } from "./viewports.js";
+import type { LayoutAuditOptions } from "./layout-audit-options.js";
 
-/** Options of {@link auditLayout}. */
-export interface LayoutAuditOptions {
-	/** Also check that every control in `main` is at least `--ca-touch-target` square (a phone viewport). */
-	mobile?: boolean;
-	/** The roots whose text and controls are audited, as a selector list. Default `main, header`; `body` audits the whole page. */
-	scope?: string;
-	/** Elements that overlap by design (avatar stacks, badges on an anchor), skipped by the overlap check. */
-	intentional?: string;
-	/**
-	 * Whole-page composition (#1084), off by default: no empty band in the content of `main` scrolled to the
-	 * end (over 160px with `mobile`, 240px otherwise), no control left under a fixed bar or the unsafe area at
-	 * every scroll position that shows it, and no text or control within 12px of the viewport edge (plus the safe area).
-	 * Scrolls the page and puts it back.
-	 */
-	composition?: boolean;
-	/**
-	 * The screen type (#1347), checked at the current viewport; run it over `REFERENCE_VIEWPORTS`, short
-	 * heights included. `composed` (home, wizard step, login): the page and every scroll region in `main`
-	 * fit, nothing crosses the fold. `collection` (list, table, chat): the page fits, only regions inside it
-	 * scroll. `reading` (docs, changelog): the page scrolls, but no figure is cut by the fold of the first
-	 * screen. `sections` (landing): every `main section` fits one screen. Every type: no figure taller than
-	 * the screen.
-	 */
-	screen?: "composed" | "collection" | "reading" | "sections";
-	/**
-	 * Height budget of the block before the content (#1044): in each `PageShell`, from its top to its body
-	 * (padding, title, description, status, filter chips), at most this share of the viewport height. `true`:
-	 * 15%, or 25% with `mobile`.
-	 */
-	headerBudget?: boolean | number;
-}
-
-/**
- * The viewports a screen is checked at (#1347): desktop and phone, with the short heights (768, 720, 640)
- * where a composition breaks first. The `composition` set of `./viewports.ts`.
- */
-export const REFERENCE_VIEWPORTS: readonly Viewport[] = VIEWPORT_SETS.composition.map(
-	(name) => VIEWPORTS[name]
-);
+export type { LayoutAuditOptions };
+export { REFERENCE_VIEWPORTS } from "./viewports.js";
 
 /**
  * Layout integrity of the current page, as a list of problems (empty when clean): the page never scrolls
@@ -153,6 +116,42 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 			if (ra.some((p) => rc.some((q) => hit(p, q)))) out.push(`overlap ${label(a)} × ${label(c)}`);
 		}
 	const issues = out.slice(0, 10);
+
+	// #1828: cut at the window's side with no way to scroll to it: past the left edge (a page never scrolls there), or
+	// past the right one when the root cuts the x axis (`overflow-x: hidden` or `clip` on html or body).
+	if (options.outsideViewport) {
+		const cut = [de, document.body].some((e) => /hidden|clip/.test(getComputedStyle(e).overflowX));
+		for (const [e, rs] of boxes) {
+			const left = Math.max(...rs.map((p) => -p.l));
+			const past = Math.max(left, cut ? Math.max(...rs.map((p) => p.r - innerWidth)) : 0);
+			if (past > 1)
+				issues.push(
+					`outside the viewport ${label(e)}: ${Math.round(past)}px past the ${past === left ? "left" : "right"} edge`
+				);
+		}
+	}
+	if (options.crushedPanels) {
+		const min = options.crushedPanels === true ? 280 : options.crushedPanels;
+		const PANEL =
+			"aside, section, [role=region], [role=complementary], [class*='panel'], [class*='pane']";
+		for (const e of document.querySelectorAll(within(PANEL, PANEL.replace(/(^|, )/g, "$1main ")))) {
+			const r = e.getBoundingClientRect();
+			if (!shown(e) || r.width >= min || e.closest("nav")) continue;
+			const beside = [...(e.parentElement?.children ?? [])].find((s) => {
+				const q = s.getBoundingClientRect();
+				return (
+					s !== e &&
+					shown(s) &&
+					Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1 &&
+					(q.left >= r.right - 1 || q.right <= r.left + 1)
+				);
+			});
+			if (beside)
+				issues.push(
+					`panel crushed ${label(e)}: ${Math.round(r.width)}px wide beside ${label(beside)}, under ${min}px`
+				);
+		}
+	}
 
 	if (options.mobile) {
 		// Touch targets (WCAG 2.5.5 / HIG): the minimum is the page's own --ca-touch-target.

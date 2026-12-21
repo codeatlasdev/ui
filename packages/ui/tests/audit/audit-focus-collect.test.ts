@@ -3,7 +3,10 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register();
 afterAll(() => GlobalRegistrator.unregister());
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+	document.body.replaceChildren();
+	for (const host of document.querySelectorAll("ca-x-audit")) host.remove();
+});
 
 const { collectFocusStops, focusFindings } = await import("../../src/lib/testing/audit-focus.ts");
 
@@ -56,5 +59,16 @@ describe("collectFocusStops", () => {
 		const t0 = performance.now();
 		await collectFocusStops(pageOver([el]), 1);
 		expect(performance.now() - t0).toBeLessThan(1500);
+	});
+});
+
+describe("collectFocusStops and the dev overlay (#1828)", () => {
+	it("stops at the page's own controls: the overlay outside <body> is not a stop", async () => {
+		const own = field(20);
+		const host = document.documentElement.appendChild(document.createElement("ca-x-audit"));
+		const panel = host.appendChild(document.createElement("button"));
+		const stops = await collectFocusStops(pageOver([own, panel]), 4);
+		expect(stops).toHaveLength(1);
+		expect(stops.some((s) => s.selector.includes("ca-x-audit"))).toBe(false);
 	});
 });
