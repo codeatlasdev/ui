@@ -1,6 +1,6 @@
 /**
  * Detectors of standards and of the components (#1580, #1581): `@codeatlasdev/ui/testing/detectors/page`.
- * Fifteen checks that run on a rendered page, after the ones of `@codeatlasdev/ui/testing/detectors`.
+ * Sixteen checks that run on a rendered page, after the ones of `@codeatlasdev/ui/testing/detectors`.
  * Same contract: findings are `{ detector, rule, severity, message, selector, rect }` and
  * `explain()` of `@codeatlasdev/ui/rules` adds the registry's check, why and fix.
  *
@@ -13,13 +13,14 @@
  *
  * | Detector | Needs |
  * |---|---|
- * | `target-size`, `modal-stack`, `button-hierarchy`, `line-length`, `off-scale`, `focus-obscured`, `text-spacing`, `text-zoom`, `reimplemented-component`, `contract`, `part-override`, `unreachable-content`, `painted-over` | A Playwright `Page` or the `Window` this code runs in (a plain document) |
+ * | `target-size`, `modal-stack`, `button-hierarchy`, `line-length`, `off-scale`, `focus-obscured`, `text-spacing`, `text-zoom`, `reimplemented-component`, `contract`, `part-override`, `unreachable-content`, `painted-over`, `focus-return` | A Playwright `Page` or the `Window` this code runs in (a plain document) |
  * | `reflow` | A Playwright `Page` (`setViewportSize`): it resizes the viewport to 320 px and back |
  * | `reduced-motion` | A Playwright `Page` (`emulateMedia`): it emulates `prefers-reduced-motion: reduce` and back |
  *
  * By default `detectPage` runs every detector the target can drive; `only` names the ones to run and a
  * name the target cannot drive throws. `text-spacing` and `text-zoom` change styles of the page (a probe
- * stylesheet, the root font size) and put them back; `focus-obscured` moves focus and scrolls, and puts both back.
+ * stylesheet, the root font size) and put them back; `focus-obscured` moves focus and scrolls, and puts both back;
+ * `focus-return` opens and closes popups with the keyboard, and closes what Escape left open.
  *
  * `owner` says where the defect lives: `library` is a `ca-*` element with no override of the app (no app rule
  * outside the library's `ca.*` layers matches it, no inline style); `app` is app markup or a `ca-*` element the
@@ -31,6 +32,7 @@
 import type { Finding } from "../detectors.js";
 import { auditLayout } from "../layout-audit.js";
 import { indexParts, type PartsIndex } from "../parts.js";
+import { focusReturn } from "./focus-return.js";
 import {
 	PAGE_DEFAULTS,
 	PAGE_DETECTORS,
@@ -38,6 +40,7 @@ import {
 	type PageDetectorName,
 	type PageLike,
 	type PageThresholds,
+	type Phase,
 } from "./page-defaults.js";
 import { paintedOverInPage } from "./painted-over.js";
 import { rest, settle } from "./rest.js";
@@ -55,23 +58,6 @@ export {
 	type PageLike,
 	type PageThresholds,
 };
-
-/** A phase of {@link inPage}: what it reads or changes. */
-type Phase =
-	| "static"
-	| "reflow"
-	| "motion"
-	| "focus-all"
-	| "focus-reset"
-	| "focus-step"
-	| "focus-clean"
-	| "cut-mark"
-	| "cut-new:text-spacing"
-	| "cut-new:text-zoom"
-	| "spacing-on"
-	| "spacing-off"
-	| "zoom-on"
-	| "zoom-off";
 
 interface Args {
 	only: readonly string[] | null;
@@ -1403,6 +1389,7 @@ export async function detectPage(
 			}
 		}
 	}
+	if (want("focus-return")) out.push(...(await focusReturn(run, page, o.focusReturnMax)));
 
 	return bySeverity(out);
 }

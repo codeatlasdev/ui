@@ -694,14 +694,14 @@
 			"kind": "guideline",
 			"url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
 			"topic": "Keyboard and focus in modal dialogs",
-			"supports": "In a modal dialog focus moves into the dialog on open, Tab and Shift+Tab stay inside, and Escape closes it.",
+			"supports": "In a modal dialog focus moves into the dialog on open, Tab and Shift+Tab stay inside, Escape closes it, and closing it returns focus to the element that opened it.",
 			"doesNotSupport": "A requirement: the APG documents recommended patterns, not conformance criteria.",
 			"strength": "practice",
 			"verified": {
-				"date": "2026-10-25",
+				"date": "2026-12-21",
 				"level": "claim-read",
 				"how": "Page text",
-				"excerpt": "Escape: Closes the dialog. [...] Tab and Shift + Tab do not move focus outside the dialog."
+				"excerpt": "Escape: Closes the dialog. [...] Tab and Shift + Tab do not move focus outside the dialog. [...] When a dialog closes, focus returns to the element that invoked the dialog unless either: [...]"
 			}
 		},
 		{
