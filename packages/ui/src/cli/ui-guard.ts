@@ -56,12 +56,12 @@
  * `allowed:` and not counted. Exit 1 on any counted finding.
  */
 import { join } from "node:path";
-import { BREAKPOINTS } from "../lib/components/Layout/breakpoints.ts";
 import {
 	CONTRAST_PAIRS,
 	SURFACES as ON_SURFACES,
 	SURFACE_TOKENS,
 } from "../lib/theme/contrast-pairs.ts";
+import { longMotion, offBreakpoints } from "./guard-scale.ts";
 import { templateLayout, templateText } from "./guard-template.ts";
 import { WORKAROUND_MARKER } from "./markers.ts";
 import { isKitPackage, KIT_SOURCE, nativeControls } from "./native-control.ts";
@@ -135,6 +135,10 @@ export interface GuardOptions {
 	off?: readonly GuardRule[];
 	/** The px each CSS property may set (`scale` in ui-guard.config.json): `px` passes them (#1797). */
 	scale?: Readonly<Record<string, readonly number[]>>;
+	/** `@media` widths the app's layout also changes at (#2231). */
+	breakpoints?: readonly number[];
+	/** The app's own ceiling for a transition or a finite animation (#2231). */
+	motion?: { maxDurationMs?: number };
 	/**
 	 * The file is a source of the kit itself, not an app's (`native-control` does not read it). Default: the path
 	 * says so (`packages/ui/src/lib/…`); `runGuard` and `runCheck` set it when run from the kit's own package.
@@ -274,8 +278,6 @@ function cssRegions(file: string, src: string): { text: string; offset: number }
 /** Text a template renders: words, not code, numbers or symbols. */
 const HAS_WORDS = /\p{L}{2,}/u;
 
-const scale: number[] = Object.values(BREAKPOINTS);
-
 /** A literal full viewport height: the regex of the package's own `lint:tokens` viewport-unit. */
 const RAW_VIEWPORT = /(?<![\w.-])100(?:vh|dvh|svh|lvh)\b/;
 /** `height`, `min-height`, `max-height` and their logical `block-size` forms, never `line-height`. */
@@ -353,6 +355,8 @@ export function guardSource(
 		off = [],
 		kit,
 		scale: sizes = {},
+		breakpoints,
+		motion,
 	}: GuardOptions = {}
 ): GuardViolation[] {
 	const out: GuardViolation[] = [];
@@ -409,22 +413,8 @@ export function guardSource(
 					`raw size ${px[0]}: use a --ca-space-* or radius token`
 				);
 		}
-		// The scale from BREAKPOINTS; max-width sits 0.02px below a step so both sides never
-		// match at the exact width (#916): `max-width: 899.98px`, `min-width: 900px`.
-		for (const q of text.matchAll(/@media[^{]*/g))
-			for (const m of q[0].matchAll(/\((max|min)-width:\s*([0-9.]+)px\)/g)) {
-				const w = Number(m[2]);
-				const ok =
-					m[1] === "max" ? scale.some((s) => Math.abs(w - (s - 0.02)) < 0.001) : scale.includes(w);
-				if (ok) continue;
-				const near = scale.reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a));
-				const fix = m[1] === "max" ? `${near - 0.02}px` : `${near}px`;
-				add(
-					offset + (q.index ?? 0) + (m.index ?? 0),
-					"breakpoint",
-					`@media ${m[1]}-width ${m[2]}px: use ${m[1]}-width ${fix} (the ${scale.join(" / ")} scale, max-width 0.02px below), or @container`
-				);
-			}
+		for (const h of offBreakpoints(text, breakpoints))
+			add(offset + h.index, "breakpoint", h.message);
 		for (const decl of values.matchAll(
 			/(?<![\w-])(padding|margin|gap|row-gap|column-gap)(?:-[a-z-]+)?\s*:\s*([^;{}]+)[;}]?/g
 		)) {
@@ -509,33 +499,8 @@ export function guardSource(
 				`${f} on ${b} is not a guaranteed pair (#829): ${hint}`
 			);
 		}
-		// #1003 R12: motion names what moves and stays short.
-		for (const m of values.matchAll(
-			/(?<![\w-])(transition(?:-property)?|transition-duration|animation(?:-duration)?)\s*:\s*([^;{}]+)/g
-		)) {
-			const [, prop, value] = m;
-			const at = offset + (m.index ?? 0);
-			if (/^transition(?:-property)?$/.test(prop) && /(?:^|[\s,])all\b/.test(value)) {
-				add(
-					at,
-					"motion",
-					`${prop}: ${value.trim()}: name the properties that move (opacity, transform…), not all (#1003)`
-				);
-				continue;
-			}
-			if (prop.startsWith("animation") && /\binfinite\b/.test(value)) continue;
-			const slow = [
-				...value.replace(/var\([^)]*\)/g, "").matchAll(/(?<![\w.-])(\d*\.?\d+)(ms|s)\b/g),
-			]
-				.map(([, n, u]) => Number(n) * (u === "s" ? 1000 : 1))
-				.find((ms) => ms > 300);
-			if (slow !== undefined)
-				add(
-					at,
-					"motion",
-					`${prop}: ${value.trim()}: ${slow}ms is slow for a UI response; keep it at 300ms or less, or use the --ca-duration-* tokens (#1003)`
-				);
-		}
+		for (const h of longMotion(values, motion?.maxDurationMs))
+			add(offset + h.index, "motion", h.message);
 		// #1464: edges by intent, one focus ring, states as a layer.
 		for (const rule of values.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 			const sel = rule[1] ?? "";

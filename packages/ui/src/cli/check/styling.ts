@@ -3,6 +3,7 @@ import { walkFiles } from "../paths.ts";
 import { unstableSelectors } from "../workarounds-selectors.ts";
 import type { Catalog } from "./catalog.ts";
 import { nearest } from "./nearest.ts";
+import { useAt } from "./token-kinds.ts";
 
 /** A finding at an offset of the file: the rule id, what was measured and the fix. */
 export type Report = (rule: string, offset: number, measured: string, fix: string) => void;
@@ -53,7 +54,8 @@ export function declaredTokens(src: string): Set<string> {
 /**
  * The styling checks of a file: CSS on a `.ca-*` class that is not a stable part (`part-override`), and a
  * `var(--ca-*)` that neither the library nor the app defines (`unknown-token`): the browser silently takes the
- * fallback, or nothing. `declared` are the names the rest of the app defines.
+ * fallback, or nothing. A token in a property of another kind (`color` set to a `font` shorthand) is `token-kind`: it is
+ * invalid at computed time, as silently (#2230). `declared` are the names the rest of the app defines.
  */
 export function checkStyling(
 	src: string,
@@ -81,8 +83,20 @@ export function checkStyling(
 		// app's domain tokens, which its theme generates (`tokens.status.won` is `--ca-token-status-won`).
 		if (next === "{" || next === "$" || name.endsWith("-") || name.startsWith("--ca-token-"))
 			continue;
-		if (tokens.has(name) || own.has(name) || declared().has(name)) continue;
-		const near = GUESSES[name] ? [GUESSES[name]] : nearest(name, tokens);
+		if (own.has(name)) continue;
+		const use = useAt(code, m.index);
+		const kind = catalog.kinds.get(name);
+		if (use?.direct && kind && !use.accepts.includes(kind) && !declared().has(name))
+			report(
+				"token-kind",
+				m.index,
+				`\`${name}\` is a ${kind} and \`${use.property}\` does not take one`,
+				kindFix(name, use, catalog)
+			);
+		if (tokens.has(name) || declared().has(name)) continue;
+		// Only names the property can take: a colour is never told it is a font.
+		const like = use && catalog.kinds.size ? ofKind(use.accepts, catalog) : tokens;
+		const near = GUESSES[name] ? [GUESSES[name]] : nearest(name, like);
 		report(
 			"unknown-token",
 			m.index ?? 0,
@@ -92,6 +106,22 @@ export function checkStyling(
 				: "Use a token `search_tokens` finds, or declare the variable in the app before reading it."
 		);
 	}
+}
+
+type Use = NonNullable<ReturnType<typeof useAt>>;
+const ofKind = (kinds: Use["accepts"], catalog: Catalog) =>
+	[...catalog.kinds].filter(([, k]) => kinds.includes(k)).map(([n]) => n);
+
+/** What to write instead of a token of the wrong kind: the declaration that takes it, or a token the property takes. */
+function kindFix(name: string, { property, accepts }: Use, catalog: Catalog) {
+	const size = name.replace("--ca-text-", "--ca-font-size-");
+	const near =
+		property === "font-size" && catalog.kinds.has(size)
+			? [size]
+			: nearest(name, ofKind(accepts, catalog), 2);
+	const whole =
+		catalog.kinds.get(name) === "font" ? `Set the whole font with \`font: var(${name})\`. ` : "";
+	return `${whole}\`${property}\` takes a ${accepts.join(" or a ")}${near.length ? `, such as ${near.map((n) => `\`${n}\``).join(" or ")}` : ""}: \`search_tokens ${accepts[0]}\` lists them.`;
 }
 
 /** Where the manifest says to look when a selector names a part that is not stable. */

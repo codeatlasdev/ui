@@ -2,6 +2,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { rules as registry } from "../lib/rules/index.ts";
 import { RULE_PROFILES } from "../lib/rules/profiles.ts";
 import type { RuleProfile } from "../lib/rules/types.ts";
+import {
+	breakpointsOf,
+	type MotionBudget,
+	motionOf,
+	NAME,
+	routesOf,
+	termsOf,
+} from "./ui-guard-config-values.ts";
 import { type ForbiddenTerm, GUARD_RULES, type GuardRule } from "./ui-guard.ts";
 
 /** `ui-guard.config.json`, read by `lint`, `check` and the MCP `check_svelte`. */
@@ -17,52 +25,20 @@ export interface GuardConfig {
 	stopAudit: boolean;
 	/** `"scale": { "font-size": [11, 12, 13] }`: the px each property may set; `px` reports the rest, in any profile (#1797). */
 	scale: Record<string, number[]>;
+	/** `"breakpoints": [768, 1025]`: the widths this app's layout changes at, besides the library's (#2231). */
+	breakpoints: number[];
+	/** `"motion": { "maxDurationMs": 1200 }`: how long its transitions and finite animations may last (#2231). */
+	motion: MotionBudget;
 }
 
 export const PROFILES: readonly RuleProfile[] = ["web", "native"];
 
-const NAME = "ui-guard.config.json";
-const TERM_KEYS = new Set(["term", "use", "caseSensitive"]);
 // Widening to string[] is safe: it only lets `includes` take any string.
 const RULE_NAMES: readonly string[] = GUARD_RULES;
 /** The id `check` prints for a guard rule (`literal-color` is `hex`), so either name turns it off (#2013). */
 const BY_CHECK_ID = new Map(
 	registry.flatMap((r) => (r.lint?.startsWith("guard/") ? [[r.id, r.lint.slice(6)] as const] : []))
 );
-
-function termsOf(raw: unknown): ForbiddenTerm[] {
-	const terms = raw ?? [];
-	if (!Array.isArray(terms)) throw new Error(`${NAME}: forbiddenTerms must be an array`);
-	terms.forEach((t, i) => {
-		const ok =
-			typeof t === "string"
-				? t.trim() !== ""
-				: t !== null &&
-					typeof t === "object" &&
-					typeof t.term === "string" &&
-					t.term.trim() !== "" &&
-					(t.use === undefined || typeof t.use === "string") &&
-					(t.caseSensitive === undefined || typeof t.caseSensitive === "boolean") &&
-					Object.keys(t).every((k) => TERM_KEYS.has(k));
-		if (!ok)
-			throw new Error(
-				`${NAME}: forbiddenTerms[${i}] must be a word or { "term": "word", "use"?: "replacement", "caseSensitive"?: true }`
-			);
-	});
-	return terms;
-}
-
-function routesOf(raw: unknown): string[] {
-	const routes = raw ?? [];
-	if (!Array.isArray(routes)) throw new Error(`${NAME}: reloadRoutes must be an array`);
-	routes.forEach((r, i) => {
-		if (typeof r !== "string" || !/^\/(?!\/)/.test(r))
-			throw new Error(
-				`${NAME}: reloadRoutes[${i}] must be a path of the app, such as "/logout" or "/auth/*"`
-			);
-	});
-	return routes;
-}
 
 /** `"rules": { "<rule>": "off" }`: the rules turned off. Only `"off"` exists today, so any other value is a typo. */
 function offOf(raw: unknown): GuardRule[] {
@@ -129,6 +105,8 @@ export function loadGuardConfig(file: string, profile?: string): GuardConfig {
 		profile: kind,
 		stopAudit: raw.stopAudit === true,
 		scale: scale as Record<string, number[]>,
+		breakpoints: breakpointsOf(raw.breakpoints),
+		motion: motionOf(raw.motion),
 	};
 }
 

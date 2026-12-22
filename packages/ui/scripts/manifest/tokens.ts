@@ -1,6 +1,7 @@
 /** Design tokens (`--ca-*` custom properties) and surface styles (`[data-style]` blocks of materials.css). */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { TokenKind } from "../../src/cli/check/token-kinds.ts";
 import { contrastFloors } from "../../src/lib/theme/contrast.ts";
 import {
 	defineTheme,
@@ -12,6 +13,8 @@ import {
 } from "../../src/lib/theme/define.ts";
 import { DESIGN_STYLES } from "../../src/lib/theme/styles.ts";
 import { LIB } from "./paths.ts";
+import { FAMILY_GROUPS } from "./token-families.ts";
+import { kindOf } from "./token-kind.ts";
 
 // ── tokens ────────────────────────────────────────────────────────────────────
 
@@ -21,6 +24,8 @@ export interface ManifestToken {
 	value: string;
 	/** Value under `.dark`, when it differs. */
 	dark?: string;
+	/** What the value is, so a tool knows which properties take it; none for a keyword or a ratio (#2230). */
+	kind?: TokenKind;
 	/** Where it is defined: `tokens.css`, `springs.css` (opt-in sheet), `presets/amber.css` or another stylesheet. */
 	source: string;
 	/**
@@ -38,7 +43,7 @@ export interface ManifestToken {
 }
 
 /** A token as the stylesheets declare it; `buildTokens` adds `public` and `contrast`. */
-type RawToken = Omit<ManifestToken, "public" | "contrast">;
+type RawToken = Omit<ManifestToken, "public" | "contrast" | "kind">;
 
 /** `── Spacing scale (base 4 px) ──` section dividers inside CSS comments. */
 const SECTION = /^\s*──\s*([^─(\n*]+?)\s*(?:\(|─|\*|$)/m;
@@ -150,15 +155,6 @@ export function publicTokenNames(core: Iterable<string>): string[] {
 	].sort();
 }
 
-/** Tokens no stylesheet divider names (the generated preset sheets, `defineTheme` roles, springs): their family. */
-const FAMILY_GROUPS: readonly [RegExp, string][] = [
-	[/^--ca-text-(?:title|heading|body|label|caption|num)-/, "Typography"],
-	[/^--ca-semantic-/, "Semantic colours"],
-	[/^--ca-spring-/, "Springs"],
-	[/^--ca-(?:glass|glow|vibrancy|mat)-|^--ca-page-mesh$/, "Glass and surfaces"],
-	[/^--ca-(?:brand|surface|text|outline|focus|scrim|tooltip)-/, "Colour roles"],
-];
-
 export function buildTokens(): ManifestToken[] {
 	const out = new Map<string, RawToken>();
 	const styles = join(LIB, "styles");
@@ -180,9 +176,13 @@ export function buildTokens(): ManifestToken[] {
 	for (const name of isPublic)
 		if (!out.has(name)) out.set(name, { name, value: "", source: "defineTheme" });
 	const floors = contrastFloors();
+	const roles = new Set<string>(Object.values(ROLE_TOKENS));
+	const valueOf = (name: string) => out.get(name)?.value || out.get(name)?.dark;
 	return [...out.values()]
 		.map((t) => ({
 			...t,
+			// A role `defineTheme` writes with no default in a sheet is a colour.
+			kind: roles.has(t.name) ? "color" : kindOf(t.value || t.dark || "", valueOf),
 			group: t.group ?? FAMILY_GROUPS.find(([re]) => re.test(t.name))?.[1],
 			public: isPublic.has(t.name),
 			...(floors[t.name] ? { contrast: floors[t.name] } : {}),

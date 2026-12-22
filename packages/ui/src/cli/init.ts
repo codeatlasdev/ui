@@ -693,7 +693,7 @@ const WITH_PACKAGE: Record<
 > = {
 	lint: {
 		scripts: {
-			"lint:ui": "codeatlas-ui lint src",
+			"check:ui": "codeatlas-ui check",
 			"check:ca": "codeatlas-ui workarounds --strict src",
 		},
 		devDependencies: {},

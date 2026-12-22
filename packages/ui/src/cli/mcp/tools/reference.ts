@@ -9,7 +9,7 @@ export function registerReferenceTools(server: McpServer): void {
 		"search_tokens",
 		{
 			description:
-				"Search --ca-* design tokens (colors, spacing, radius, z-index, motion, viewport) by name, value or section. Returns name, light value, dark value, and the contrast pair of a colour role. Only the public tokens a theme may set (defineTheme aliases, overrides, your CSS) unless internal is true: the rest are per-material and per-component locals the stylesheets compute.",
+				"Search --ca-* design tokens (colors, spacing, radius, z-index, motion, viewport) by name, value, section or kind (color, length, font, font-family, number, shadow, filter, duration, easing, image). Returns name, kind, light value, dark value, and the contrast pair of a colour role. Only the public tokens a theme may set (defineTheme aliases, overrides, your CSS) unless internal is true: the rest are per-material and per-component locals the stylesheets compute.",
 			inputSchema: args({ query: z.string(), internal: z.boolean().optional() }),
 		},
 		({ query, internal }) => {
@@ -17,12 +17,14 @@ export function registerReferenceTools(server: McpServer): void {
 			const rows = tokens
 				.filter((t) => internal || t.public)
 				.filter((t) =>
-					[t.name, t.value, t.dark ?? "", t.group ?? ""].some((f) => f.toLowerCase().includes(q))
+					[t.name, t.value, t.dark ?? "", t.group ?? "", t.kind ?? ""].some((f) =>
+						f.toLowerCase().includes(q)
+					)
 				)
 				.slice(0, 60)
 				.map(
 					(t) =>
-						`${t.name}${t.public ? "" : " (internal)"}: ${t.value}${t.dark ? ` (dark: ${t.dark})` : ""}${t.group ? `  [${t.group}]` : ""}${t.contrast ? `  contrast ${t.contrast}` : ""}`
+						`${t.name}${t.public ? "" : " (internal)"}: ${t.value}${t.dark ? ` (dark: ${t.dark})` : ""}${t.kind ? `  <${t.kind}>` : ""}${t.group ? `  [${t.group}]` : ""}${t.contrast ? `  contrast ${t.contrast}` : ""}`
 				);
 			const names = tokens.filter((t) => internal || t.public).map((t) => t.name);
 			return text(

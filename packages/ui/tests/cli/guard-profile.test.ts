@@ -43,6 +43,37 @@ describe("guard profile (#1797)", () => {
 		expect(() => loadGuardConfig(config({ scale: { "font-size": ["12px"] } }))).toThrow("scale");
 	});
 
+	it("passes the breakpoints and the motion budget the app declares, and nothing else (#2231)", () => {
+		const css = [
+			"@media (min-width: 768px) { a { top: 0; } }",
+			"@media (max-width: 767px) { a { top: 0; } }",
+			"@media (max-width: 767.98px) { a { top: 0; } }",
+			"@media (max-width: 768px) { a { top: 0; } }",
+			"@media (min-width: 900px) { a { top: 0; } }",
+			".hero { transition: opacity 1.2s; }",
+			".hero { animation: zoom 1300ms; }",
+		].join("\n");
+		const of = (json: object) =>
+			guardSource("app.css", css, loadGuardConfig(config(json))).map((v) => `${v.line} ${v.rule}`);
+		expect(of({ breakpoints: [768, 1025], motion: { maxDurationMs: 1200 } })).toEqual([
+			"4 breakpoint",
+			"7 motion",
+		]);
+		expect(of({})).toEqual(
+			[1, 2, 3, 4].map((n) => `${n} breakpoint`).concat("6 motion", "7 motion")
+		);
+	});
+
+	it.each([
+		[{ breakpoints: ["768px"] }, "breakpoints"],
+		[{ breakpoints: 768 }, "breakpoints"],
+		[{ motion: 1200 }, "motion"],
+		[{ motion: { maxDurationMs: "1.2s" } }, "motion"],
+		[{ motion: { maxDuration: 1200 } }, "motion"],
+	])("stops on %j", (json, key) => {
+		expect(() => loadGuardConfig(config(json))).toThrow(`ui-guard.config.json: ${key}`);
+	});
+
 	it("--profile overrides the config, and a rule turned off stays off in either profile", () => {
 		expect(found(config({ profile: "native" }), "web")).toEqual(["hex", "px", "viewport-unit"]);
 		expect(found(config({ rules: { hex: "off" } }), "native")).toEqual([]);

@@ -304,8 +304,8 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `motion-tokens` | Durations and easings come from tokens | Write `transition: opacity var(--ca-duration-base) var(--ca-ease-standard)`; use `--ca-ease-decelerate` to enter and `--ca-ease-accelerate` to exit. |
 | `off-scale-duration` | Animation durations come from the duration scale | Write `transition-duration: var(--ca-duration-base)`; use `--ca-duration-fast` to exit and `--ca-duration-press` for a press. |
-| `exit-shorter-than-enter` | An exit is shorter than its entrance | Exit with `--ca-duration-fast` and `--ca-ease-accelerate`, enter with `--ca-duration-base` and `--ca-ease-decelerate`. |
-| `reduced-motion-opacity-only` | Under reduced motion only opacity animates | Wrap movement in `@media (prefers-reduced-motion: no-preference)` and fade instead; the core components already switch off their own motion. |
+| `exit-shorter-than-enter` | An exit is shorter than its entrance | Exit with `--ca-duration-fast` and `--ca-ease-accelerate`. |
+| `reduced-motion-opacity-only` | Under reduced motion only opacity animates | Wrap movement in `@media (prefers-reduced-motion: no-preference)` and fade instead. |
 | `motion-never-blocks` | Motion can be cancelled and is rare on frequent actions | Do not lock the control during a transition; give a frequent action no entrance, or `--ca-duration-press` at most. |
 | `motion-budget` | A transition names what moves and stays short | Name the properties (`opacity`, `transform`) and use `--ca-duration-fast` or `--ca-duration-base`. |
 | `response-instant` | A response shows within 100 ms | Use the components' pressed states and `loading` prop (`Button loading`) so the control reacts before the work finishes. |
@@ -398,6 +398,7 @@ const fullName = $derived(`${first} ${last}`);
 | `unknown-component` | Imports name only what the package exports | Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one. |
 | `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them all with their types). |
 | `unknown-token` | Every `var(--ca-*)` exists | Use the token the finding names (`search_tokens`), or declare the variable first. |
+| `token-kind` | A token goes in a property that takes its kind | Use a token of the kind the finding names. |
 | `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |
 
 ### Imports
