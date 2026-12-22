@@ -12,7 +12,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [root-theme](./exports/root-theme.md) | `@codeatlasdev/ui` | `BUILTIN_PRESETS` `catTones` `checkTokens` `defineTheme` `DESIGN_STYLES` `designDefaults` `designStyle` `designTokens` `mergeTheme` `missingAliases` `presetContrastIssues` `presetTokens` `themeCSS` | 43 |
 | [root-stores](./exports/root-stores.md) | `@codeatlasdev/ui` | `barInsets` `colorScheme` `fabSlots` `fixedBar` `hotkeys` `layers` `pageVisibility` `perf` `reducedMotion` `reducedTransparency` `registerHotkey` `responsive` `stageInsets` `toast` `TOAST_MAX` `useFabSlot` `viewport` | 14 |
 | [root-emoji](./exports/root-emoji.md) | `@codeatlasdev/ui` | `emojiData` `emojiLocale` `pushRecent` `readRecents` `searchEmoji` `withTone` | 5 |
-| [root-i18n](./exports/root-i18n.md) | `@codeatlasdev/ui` | `getLocales` `getMessages` `locale` `registerLocale` `setLocale` `useLocale` `useT` | 4 |
+| [root-i18n](./exports/root-i18n.md) | `@codeatlasdev/ui` | `getLocales` `getMessages` `locale` `registerLocale` `setLocale` `useFormat` `useLocale` `useT` | 5 |
 | [root-types](./exports/root-types.md) | `@codeatlasdev/ui` |  | 4 |
 | [root-integrations](./exports/root-integrations.md) | `@codeatlasdev/ui` |  | 2 |
 | [actions](./exports/actions.md) | `@codeatlasdev/ui/actions` | `attachable` `autofocus` `clickOutside` `clipboard` `createWarmOnIdle` `dropfiles` `edgeSwipeBack` `focusTextField` `focusTrap` `heartbeat` `keyboardAware` `longpress` `pressable` `primeKeyboard` `scannerInput` `scrollFocusable` `spatialNav` `swipeAction` `undoable` | 14 |

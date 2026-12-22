@@ -7,7 +7,8 @@
  * method. From 900px up: a narrower screen shows one column. Two pages are left alone: one still loading
  * (`aria-busy`), and one that is a single short message set in the middle (an error page, a sign-in card), where the
  * room around it is the composition. A form (two fields to write in, or three of any kind) may leave half of the screen free: what it asks sets
- * its length, and a field added to fill a wide screen is worse than the room.
+ * its length, and a field added to fill a wide screen is worse than the room. So may a list, under the last of five rows or more: the
+ * data ends there (#2278).
  *
  * It runs in the page (`page.evaluate` sends only this function's source), so it uses nothing from outside.
  */
@@ -115,7 +116,11 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 	// Two selects over a list are its filters; two fields to write in are a form.
 	const form =
 		asked.length >= 3 || asked.filter((f) => /^(INPUT|TEXTAREA)$/.test(f.tagName)).length >= 2;
-	const limit = form ? Math.max(o.deadAreaShare, 1 / 2) : o.deadAreaShare;
+	const lastRow = [...root.querySelectorAll("tbody tr, li, [role=option]")].filter(shown);
+	const ended =
+		lastRow.length >= 5 &&
+		rect.y >= (lastRow.at(-1) as Element).getBoundingClientRect().bottom - cell;
+	const limit = form || ended ? Math.max(o.deadAreaShare, 1 / 2) : o.deadAreaShare;
 	if (share > limit)
 		out.push({
 			detector: "dead-area",

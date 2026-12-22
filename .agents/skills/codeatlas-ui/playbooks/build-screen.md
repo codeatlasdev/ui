@@ -78,7 +78,7 @@ A screen can pass every check and still be gray boxes with text. Answer these th
    - settings: what the choice changes, shown under it ("Now: Tuesday, 4:13 AM"). An `aside` is for a `Card` with a preview or help; three loose lines of text are not one.
 3. **How does it look with 0, 2 and 40 items?** With 0, an `EmptyState` with its `scene` and the first action. With 2, still a composed page: a list keeps its table, a dashboard gives the free room to what to do next. With 40, pages or a virtual list.
 
-The words are the app's language: `<I18nProvider locale="pt-BR">` in the root layout (`setLocale('pt-BR')` in an app with no server render) puts the library's own words, numbers and dates in it; `<html lang="pt-BR">` tells the browser.
+The words are the app's language: `<I18nProvider locale="pt-BR">` in the root layout (`setLocale('pt-BR')` in an app with no server render) puts the library's own words, numbers and dates in it. Yours come from `const format = useFormat()`: `format.date(order.date)`, `format.currency(order.total, "BRL")`. The plain `formatDate` and `formatCurrency` write English unless you pass a locale; `<html lang="pt-BR">` tells the browser.
 
 Colour that says nothing is noise: no gradient, no glow, no second accent, no icon in front of every label. If you cannot say what a colour names, use `neutral`.
 

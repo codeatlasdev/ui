@@ -57,6 +57,20 @@ describe("dead-area (#2239)", () => {
 		expect(await names()).toEqual(["dead-area"]);
 	});
 
+	it("leaves room under the last row of a list of five or more (#2278)", async () => {
+		const list = (n: number, w = 1200) =>
+			show(
+				`<ul>${Array.from({ length: n }, (_, i) => `<li style="opacity:1" data-r="300 ${40 + i * 110} ${w} 100">${text(`300 ${40 + i * 110} ${w} 100`)}</li>`).join("")}</ul>`
+			);
+		list(5);
+		expect(await names()).toEqual([]);
+		// Too short to be a list that filled its page, and a narrow list that leaves the side of the page empty.
+		list(2);
+		expect(await names()).toEqual(["dead-area"]);
+		list(9, 300);
+		expect(await names()).toEqual(["dead-area"]);
+	});
+
 	it("two fields to write in are a form; two selects over a list are not (#2263)", async () => {
 		const field = (y: number, tag: string) =>
 			`<${tag} data-r="300 ${y} 1200 60" style="opacity:1"></${tag}>`;
