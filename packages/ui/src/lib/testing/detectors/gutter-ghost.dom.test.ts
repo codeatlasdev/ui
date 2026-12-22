@@ -1,26 +1,21 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { layoutFromDataRect } from "../../../../tests/_helpers/data-rect.ts";
+import {
+	holdWindowSize,
+	releaseWindowSize,
+} from "../../../../tests/_helpers/dom-layer/window-size.ts";
 import { detect } from "../detectors.ts";
 
-const real = Element.prototype.getBoundingClientRect;
-const width = innerWidth;
-const setWidth = (value: number) =>
-	Object.defineProperty(window, "innerWidth", { configurable: true, value });
-beforeEach(() => {
-	setWidth(390);
-	Element.prototype.getBoundingClientRect = function (this: Element) {
-		const [x, y, w, h] = (this.getAttribute("data-at") ?? "0 0 390 800").split(" ").map(Number);
-		return new DOMRect(x, y, w, h);
-	};
-});
+afterAll(layoutFromDataRect());
+beforeEach(() => holdWindowSize(390));
 afterEach(() => {
-	Element.prototype.getBoundingClientRect = real;
-	setWidth(width);
+	releaseWindowSize();
 	document.body.replaceChildren();
 });
 
 /** An icon button: a 44px hit area whose right edge is 4px from the screen's, around a 20px glyph. */
 const run = async (glyph: string, style = "border: 1px solid transparent") => {
-	document.body.innerHTML = `<button aria-label="Export" style="${style}" data-at="342 2 44 44"><svg data-at="${glyph}"></svg></button>`;
+	document.body.innerHTML = `<button aria-label="Export" style="${style}" data-r="342 2 44 44"><svg data-r="${glyph}"></svg></button>`;
 	return (await detect(window, { only: ["gutter"] })).map(
 		(f) => f.selector?.split(" > ").pop()?.split(":")[0]
 	);
@@ -37,7 +32,7 @@ describe("gutter and a ghost icon button (#2416)", () => {
 
 	it("skips the glyph that is not drawn: a theme button swaps its sun for a moon", async () => {
 		document.body.innerHTML =
-			'<button aria-label="Theme" style="border: 1px solid transparent; overflow-x: visible" data-at="334 4 44 44"><svg data-at="0 0 0 0"></svg><svg data-at="346 16 20 20"></svg></button>';
+			'<button aria-label="Theme" style="border: 1px solid transparent; overflow-x: visible" data-r="334 4 44 44"><svg data-r="0 0 0 0"></svg><svg data-r="346 16 20 20"></svg></button>';
 		expect(await detect(window, { only: ["gutter"] })).toEqual([]);
 	});
 
