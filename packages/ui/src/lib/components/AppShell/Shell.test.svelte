@@ -77,7 +77,7 @@
   {#snippet brand({ collapsed })}<span data-slot="brand">{slots ? collapsed : 'A'}</span>{/snippet}
   {#snippet header()}{#if navigation === 'top'}<TopNav {modules} />{/if}{/snippet}
   {#if bars}
-    <Screen kind="custom" reason="test" entity={{ title: 'Deal' }} primary={{ label: 'Save', onclick: () => {} }} />
+    <Screen kind="custom" reason="test" entity={{ title: 'Deal' }} primary={{ id: 'save', label: 'Save', run: () => {} }} />
     <StickyActions><button type="button">Apply</button></StickyActions>
   {:else if title}<PageShell {title}><p>Page</p></PageShell>{:else}<p>Page</p>{/if}
 </AppShellLayout>
