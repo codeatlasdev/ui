@@ -1,13 +1,15 @@
 import { dismissTopLayer, onLayerChange } from "../primitives/layer.js";
 import {
+	atMostASecond,
 	historyAdapter,
 	isOverlayEntry,
 	markEntry,
+	type OverlayBridge,
 	type OverlayHistoryAdapter,
 } from "./overlay-history-entry.js";
 
-/** The bridge's parameter type, part of its public API. */
-export type { OverlayHistoryAdapter };
+/** The bridge's parameter and return types, part of its public API. */
+export type { OverlayBridge, OverlayHistoryAdapter };
 
 /**
  * Overlay history: the browser's Back (Android hardware Back, the iOS edge swipe, an installed
@@ -27,19 +29,6 @@ export function overlayStep(open: number, entries: number): "push" | "pop" | "id
 	return open > entries ? "push" : open < entries ? "pop" : "idle";
 }
 
-/** Returned by `bridgeOverlaysToHistory`: call it to stop the bridge. */
-export interface OverlayBridge {
-	(): void;
-	/** History entries the bridge holds right now (one per open history layer). */
-	entries(): number;
-	/**
-	 * Gives the entries back in one traversal without closing any layer, and resolves when the
-	 * browser is on the entry under them. A router calls it before it navigates away from a page with
-	 * open layers, so the new page does not sit on top of stale overlay entries.
-	 */
-	unwind(): Promise<void>;
-}
-
 /**
  * Keeps one history entry per open modal layer. Returns the function that stops it.
  * Pass an `adapter` to push through a router (SvelteKit's shallow routing) instead of `pushState`.
@@ -55,13 +44,15 @@ export function bridgeOverlaysToHistory(
 	let ownPops = 0;
 	let waitPop: (() => void) | undefined;
 	let running = false;
+	/** The last run of `step`: settled when no traversal or push of the bridge is in flight. */
+	let work = Promise.resolve();
 	let stopped = false;
 	// Navigation API: `keys[0]` is the page's own entry, `keys[k]` the entry after the k-th push. A close
 	// traverses to an absolute key, so a user Back racing it can never make it overshoot (#858).
 	const nav = window.navigation;
 	const keys: string[] = [];
 	/** The entry a close of ours is traversing to: the `popstate` that lands there is ours, not the user's Back. */
-	let traversing: string | undefined;
+	let traversing: { key: string; landed(): void } | undefined;
 	const currentKey = () => nav?.currentEntry?.key ?? "";
 	/** Overlay entries between the page's own entry and where the browser is now; undefined when off our stack. */
 	const depthNow = () => {
@@ -79,9 +70,13 @@ export function bridgeOverlaysToHistory(
 	/** Brings the browser to `target` and `entries` in line with where it ended up; a no-op when the user's Back already got there. */
 	async function traverseTo(target: string) {
 		if (currentKey() !== target) {
-			traversing = target;
+			const pop = Promise.withResolvers<void>();
+			traversing = { key: target, landed: pop.resolve };
 			try {
 				await nav.traverseTo(target).finished;
+				// Chromium settles `finished` before it fires the `popstate`, WebKit after. Pushing between the two
+				// makes the late `popstate` look like the user's Back on the new entry (#2208).
+				await atMostASecond(pop.promise);
 			} catch {
 				// Superseded (the user's Back, a link): where the browser is now is read below.
 			} finally {
@@ -91,8 +86,11 @@ export function bridgeOverlaysToHistory(
 		entries = Math.min(depthNow() ?? open, entries);
 	}
 
-	async function step() {
-		if (running) return;
+	function step() {
+		if (!running) work = settle();
+	}
+
+	async function settle() {
 		running = true;
 		try {
 			for (;;) {
@@ -121,9 +119,8 @@ export function bridgeOverlaysToHistory(
 		const { promise, resolve } = Promise.withResolvers<void>();
 		waitPop = resolve;
 		history.go(-back);
-		const timer = setTimeout(ownPopDone, 1000);
-		await promise;
-		clearTimeout(timer);
+		await atMostASecond(promise);
+		if (waitPop === resolve) ownPopDone();
 	}
 
 	function ownPopDone() {
@@ -138,7 +135,7 @@ export function bridgeOverlaysToHistory(
 		// Our own close arriving. A layer may have opened while it travelled (a Sheet's button that opens a
 		// Dialog): the counts then agree and would read this as Back on the new layer (#1843). `traverseTo`
 		// syncs `entries` once it settles, and the loop pushes the new layer's entry.
-		if (traversing !== undefined && currentKey() === traversing) return;
+		if (traversing && currentKey() === traversing.key) return traversing.landed();
 		// Navigation API: where the browser is now says how many entries remain, whoever moved it, so our
 		// own traversal and a racing user Back both land on the same count.
 		const depth = depthNow();
@@ -155,7 +152,7 @@ export function bridgeOverlaysToHistory(
 
 	const offLayers = onLayerChange(({ layers }) => {
 		open = layers.filter((l) => l.kind === "modal" && l.history).length;
-		void step();
+		step();
 	});
 	window.addEventListener("popstate", onPop);
 
@@ -167,6 +164,9 @@ export function bridgeOverlaysToHistory(
 	return Object.assign(stop, {
 		entries: () => entries,
 		async unwind() {
+			// A close in the same handler may already be giving the entry back: a second traversal would leave
+			// the page (#2209).
+			while (running) await work;
 			if (entries > 0) await goBackTo(0);
 		},
 	});
