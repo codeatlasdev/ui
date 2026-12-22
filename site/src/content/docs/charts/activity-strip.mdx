@@ -22,10 +22,16 @@ When one side dwarfs the other (a chat receives far more than it sends), the qui
 
 The strip is one `slider`: arrow keys, Home and End walk the columns, a pointer or a finger focuses the column under it, and the counts of that column are written above the strip and spoken as the slider's value text ("03h: Received 10, Sent 5"). A summary with the totals and the highest column is read for the strip. Columns grow from the axis once on entry in 400 ms, and not at all under reduced motion. The strip fills the height of its parent (`height` fixes it), and `loading` and `empty` draw a skeleton and a dashed placeholder in the same box.
 
+A column can carry a goal and can be still to come. `target` draws a tick at that height on the scale of `a`, and `future` draws a dashed slot instead of bars, so it cannot be read as zero. Both are in the column's value text ("Mon: Done 8, target 10", "Tue: not yet").
+
+```svelte
+<ActivityStrip data={[{ label: "Mon", a: 8, target: 10 }, { label: "Tue", a: 0, future: true }]} />
+```
+
 **DiffBars** is the same strip with the sign as the side: a gain goes above the axis in the success colour and a loss below it in the error colour, both solid.
 
 <Props for="ActivityStrip" title="ActivityStrip props" rows={[
-  { name: "data", type: "{ label: string; a: number; b?: number }[]", description: "One column each. Omit b for a strip that only goes up." },
+  { name: "data", type: "{ label: string; a: number; b?: number; target?: number; future?: boolean }[]", description: "One column each. Omit b for a strip that only goes up. `target` is a tick on the scale of a; `future` is a column that has not happened yet." },
   { name: "label", type: "string", description: "Accessible name of the strip. Default: Activity." },
   { name: "aLabel", type: "string", description: "What the values above the axis are, in the value text and the summary." },
   { name: "bLabel", type: "string", description: "What the values below the axis are." },

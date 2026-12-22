@@ -18,10 +18,11 @@ const AXIS_MIN = 20;
 const AXIS_MAX = 80;
 
 export function stripGeometry(
-	data: readonly { a: number; b?: number }[],
+	data: readonly { a: number; b?: number; target?: number }[],
 	{ scale, axis }: { scale: StripScale; axis: StripAxis }
 ): StripGeometry {
-	const maxA = Math.max(0, ...data.map((d) => d.a));
+	// A target above every value still fits: it shares the scale of the side above the axis.
+	const maxA = Math.max(0, ...data.map((d) => Math.max(d.a, d.target ?? 0)));
 	const maxB = Math.max(0, ...data.map((d) => d.b ?? 0));
 	const shared = Math.max(maxA, maxB);
 	const of = (max: number) => (v: number | undefined) =>
