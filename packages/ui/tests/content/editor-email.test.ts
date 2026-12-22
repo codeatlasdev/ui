@@ -262,3 +262,70 @@ describe("renderEmailHtml (#1135)", () => {
 		expect(h).toContain("</html>");
 	});
 });
+
+describe("per-block colours, padding and spacer height (#2358)", () => {
+	const render = (...blocks: Block[]) => html({ ...design(), blocks });
+
+	test("a design without the new fields renders the same HTML as before", () => {
+		expect(html()).toMatchInlineSnapshot(`
+		  "<!DOCTYPE html>
+		  <html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml">
+		  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seu pedido chegou</title></head>
+		  <body style="margin:0;padding:0;background-color:#f1f5f9;">
+		  <div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#f1f5f9;">Retire hoje</div>
+		  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1f5f9" style="background-color:#f1f5f9;"><tr><td align="center" style="padding:24px 12px;">
+		  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background-color:#ffffff;"><tr><td style="padding:24px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;color:#1e293b;">
+		  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left" style="padding:0 0 16px 0;"><h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:700;text-align:center;color:#1e293b;">Olá {{first_name}}</h1></td></tr></table>
+		  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left" style="padding:0 0 16px 0;"><p style="margin:0 0 12px 0;text-align:left;">Seu <strong>pedido</strong> chegou.<br>
+		  Retire com o código <code style="font-family:'Courier New',Courier,monospace;background-color:#edeeef;padding:0 4px;">{{pickup_code}}</code>.</p>
+		  <p style="margin:0 0 0px 0;text-align:left;">Abraços, <em>equipe</em> <a href="https://a.test/loja" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;">loja</a>.</p></td></tr></table>
+		  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:0 0 16px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#0f766e" style="background-color:#0f766e;border-radius:6px;"><a href="https://a.test/pedido" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:6px;">Ver pedido</a></td></tr></table></td></tr></table>
+		  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left" style="padding:0 0 16px 0;"><a href="https://a.test/foto" target="_blank" rel="noopener noreferrer"><img src="https://a.test/foto.jpg" alt="Caixa fechada" width="552" style="display:block;border:0;outline:none;text-decoration:none;max-width:100%;height:auto;"></a></td></tr></table>
+		  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left" style="padding:0 0 16px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" style="height:1px;font-size:0;line-height:0;border-top:1px solid #d2d4d8;">&nbsp;</td></tr></table></td></tr></table>
+		  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="24" style="height:24px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+		  </td></tr></table>
+		  </td></tr></table>
+		  </body>
+		  </html>"
+		`);
+		const empty = design();
+		for (const b of empty.blocks) Object.assign(b, { padding: "" });
+		Object.assign(empty.blocks[2], { backgroundColor: "", textColor: "" });
+		expect(html(empty)).toBe(html());
+		expect(emailBlocks.validate(empty.blocks)).toEqual([]);
+	});
+
+	test("a button renders its own colours inline; a value that is not #rrggbb is not written", () => {
+		const button = { ...design().blocks[2], backgroundColor: "#1D4ED8", textColor: "#fafafa" };
+		const out = render(button);
+		expect(out).toContain('bgcolor="#1d4ed8" style="background-color:#1d4ed8;');
+		expect(out).toContain("color:#fafafa;text-decoration:none");
+		const bad = render({ ...button, backgroundColor: "#000;background:url(x)", textColor: "red" });
+		expect(bad).toBe(render(design().blocks[2]));
+	});
+
+	test("a block padding and a free spacer height reach the HTML", () => {
+		const out = render(
+			{ ...design().blocks[1], padding: "8" },
+			{ id: "s", type: "spacer", height: "40" }
+		);
+		expect(out).toContain('style="padding:8px;"');
+		expect(out).toContain('height="40" style="height:40px;');
+		expect(render({ id: "s", type: "spacer", height: "40px;x" })).toContain('height="24"');
+		expect(render({ ...design().blocks[1], padding: "8px;x" })).toContain("padding:0 0 16px 0;");
+	});
+
+	test("the editor's set accepts the new fields and names a bad one", () => {
+		const blocks: Block[] = [
+			{ ...design().blocks[2], backgroundColor: "#1d4ed8", padding: "8" },
+			{ id: "s", type: "spacer", height: "40" },
+		];
+		expect(emailBlocks.validate(blocks)).toEqual([]);
+		const bad = emailBlocks.validate([{ ...design().blocks[2], textColor: "red", padding: "999" }]);
+		expect(bad.map((i) => `${i.path}:${i.code}`)).toEqual([
+			"textColor:invalid-color",
+			"padding:invalid-option",
+		]);
+		expect(emailBlocks.create("spacer").height).toBe("24");
+	});
+});

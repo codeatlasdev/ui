@@ -8,6 +8,7 @@ import { type Block, defineBlocks } from "../content/blocks.js";
 import { type Inline, parseInline } from "../markdown/parse.js";
 import { readableOn } from "../utils/css-color.js";
 import { escapeHtml } from "../utils/html.js";
+import { color, href, mix, px, str } from "./email-style.js";
 
 export interface EmailSettings {
 	/** The `<title>`; mail apps show their own subject line. */
@@ -30,6 +31,9 @@ export interface EmailDesign {
 }
 
 const align = { kind: "enum", options: ["left", "center", "right"] } as const;
+/** Pixels around the block; empty keeps 16 below it. */
+const padding = { kind: "number", min: 0, max: 64 } as const;
+const paint = { kind: "color", optional: true } as const;
 
 /** The email block types. An image needs its alt text and an absolute address, a button an absolute link. */
 export const emailBlocks = defineBlocks({
@@ -38,14 +42,18 @@ export const emailBlocks = defineBlocks({
 			level: { kind: "enum", options: ["1", "2", "3"] },
 			align,
 			text: { kind: "short", required: true },
+			padding,
 		},
 	},
-	text: { fields: { align, text: { kind: "text", required: true } } },
+	text: { fields: { align, text: { kind: "text", required: true }, padding } },
 	button: {
 		fields: {
 			align,
 			label: { kind: "short", required: true },
 			url: { kind: "url", required: true, absolute: true },
+			backgroundColor: paint,
+			textColor: paint,
+			padding,
 		},
 	},
 	image: {
@@ -54,10 +62,11 @@ export const emailBlocks = defineBlocks({
 			src: { kind: "url", required: true, absolute: true },
 			alt: { kind: "plain", required: true },
 			href: { kind: "url", absolute: true },
+			padding,
 		},
 	},
-	divider: { fields: {} },
-	spacer: { fields: { height: { kind: "enum", options: ["24", "8", "16", "32", "48"] } } },
+	divider: { fields: { padding } },
+	spacer: { fields: { height: { kind: "number", min: 1, max: 400, default: 24 } } },
 });
 
 const DEFAULTS: EmailSettings = {
@@ -96,35 +105,8 @@ export function parseEmailDesign(input: unknown): EmailDesign {
 
 export const serializeEmailDesign = (d: EmailDesign): string => JSON.stringify(d);
 
-// ── Colour ──────────────────────────────────────────────────────────────────────────────────────────
-const HEX = /^#[0-9a-f]{6}$/i;
-const color = (v: unknown, fallback: string) =>
-	typeof v === "string" && HEX.test(v) ? v.toLowerCase() : fallback;
-const channels = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-
-const mix = (a: string, b: string, t: number) =>
-	`#${channels(a)
-		.map((c, i) =>
-			Math.round(c + (channels(b)[i] - c) * t)
-				.toString(16)
-				.padStart(2, "0")
-		)
-		.join("")}`;
-
 // ── HTML ────────────────────────────────────────────────────────────────────────────────────────────
 const esc = (s: unknown) => escapeHtml(String(s ?? ""));
-const str = (v: unknown) => (typeof v === "string" ? v : "");
-/** An absolute http(s) or `mailto:` address, else nothing: a client has no page to resolve a relative one against. */
-function href(v: unknown): string | undefined {
-	const s = str(v).trim();
-	try {
-		const p = new URL(s).protocol;
-		return p === "http:" || p === "https:" || p === "mailto:" ? s : undefined;
-	} catch {
-		return undefined;
-	}
-}
-
 const FONTS = {
 	sans: "Helvetica,Arial,sans-serif",
 	serif: "Georgia,'Times New Roman',serif",
@@ -168,8 +150,10 @@ const textAlign = (b: Block) =>
 	["left", "center", "right"].includes(str(b.align)) ? str(b.align) : "left";
 
 /** Every block sits in its own table row so clients that ignore margins still space them. */
-const row = (inner: string, align = "left", pad = 16) =>
-	`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="${align}" style="padding:0 0 ${pad}px 0;">${inner}</td></tr></table>`;
+const row = (b: Block, inner: string, align = "left") => {
+	const pad = px(b.padding, 0, 64);
+	return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="${align}" style="padding:${pad === undefined ? "0 0 16px 0" : `${pad}px`};">${inner}</td></tr></table>`;
+};
 
 function blockHtml(b: Block, c: Ctx): string {
 	const a = textAlign(b);
@@ -181,6 +165,7 @@ function blockHtml(b: Block, c: Ctx): string {
 				| "3";
 			const size = { "1": 28, "2": 22, "3": 18 }[level];
 			return row(
+				b,
 				`<h${level} style="margin:0;font-size:${size}px;line-height:1.25;font-weight:700;text-align:${a};color:${c.text};">${lines(str(b.text), c)}</h${level}>`
 			);
 		}
@@ -189,6 +174,7 @@ function blockHtml(b: Block, c: Ctx): string {
 				.split(/\n{2,}/)
 				.filter((p) => p.trim());
 			return row(
+				b,
 				paras
 					.map(
 						(p, i) =>
@@ -200,9 +186,11 @@ function blockHtml(b: Block, c: Ctx): string {
 		case "button": {
 			const h = href(b.url);
 			if (!h) return "";
-			const fg = readableOn(c.accent);
+			const bg = color(b.backgroundColor, c.accent);
+			const fg = color(b.textColor, readableOn(bg));
 			return row(
-				`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${c.accent}" style="background-color:${c.accent};border-radius:6px;"><a href="${esc(h)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;font-size:16px;font-weight:700;color:${fg};text-decoration:none;border-radius:6px;">${lines(str(b.label), c)}</a></td></tr></table>`,
+				b,
+				`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;"><a href="${esc(h)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;font-size:16px;font-weight:700;color:${fg};text-decoration:none;border-radius:6px;">${lines(str(b.label), c)}</a></td></tr></table>`,
 				a
 			);
 		}
@@ -212,6 +200,7 @@ function blockHtml(b: Block, c: Ctx): string {
 			const img = `<img src="${esc(src)}" alt="${esc(b.alt)}" width="552" style="display:block;border:0;outline:none;text-decoration:none;max-width:100%;height:auto;">`;
 			const link = href(b.href);
 			return row(
+				b,
 				link && !link.startsWith("mailto:")
 					? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${img}</a>`
 					: img,
@@ -220,10 +209,11 @@ function blockHtml(b: Block, c: Ctx): string {
 		}
 		case "divider":
 			return row(
+				b,
 				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" style="height:1px;font-size:0;line-height:0;border-top:1px solid ${mix(c.canvas, c.text, 0.2)};">&nbsp;</td></tr></table>`
 			);
 		case "spacer": {
-			const h = ["8", "16", "24", "32", "48"].includes(str(b.height)) ? str(b.height) : "24";
+			const h = px(b.height, 1, 400) ?? 24;
 			return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="${h}" style="height:${h}px;font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
 		}
 		default:
