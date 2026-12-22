@@ -103,7 +103,7 @@ A form, a wizard, a detail or a settings page capped at a reading measure leaves
 | `properties` | the fields of a record, always in view next to its tabs | 20rem |
 | `help` | help, status, a checklist | 18rem |
 
-`stickyOffset` keeps it under a fixed bar (`0` inside the page's own scroller) and bounds it to the screen, so a tall aside scrolls inside instead of running off the bottom. Pass `contentReady={false}` while the main column loads: on a phone, where the aside sits under the content, it then appears after the content instead of showing first and being pushed down. A page that draws its own header row passes it to `PageShell` as the `header` snippet, so the aside starts under that row instead of beside it. Lists, boards and dashboards take the whole width instead, with grids that add columns (`CardGrid`, `Grid columns`).
+`stickyOffset` keeps it under a fixed bar (`0` inside the page's own scroller) and bounds it to the screen, so a tall aside scrolls inside instead of running off the bottom. Pass `contentReady={false}` while the main column loads: on a phone, where the aside sits under the content, it then appears after the content instead of showing first and being pushed down. For a preview, `asideStacked="sheet"` on `PageShell` opens it from a header button instead of stacking it. A page that draws its own header row passes it to `PageShell` as the `header` snippet, so the aside starts under that row instead of beside it. Lists, boards and dashboards take the whole width instead, with grids that add columns (`CardGrid`, `Grid columns`).
 
 ```svelte
 <script lang="ts">

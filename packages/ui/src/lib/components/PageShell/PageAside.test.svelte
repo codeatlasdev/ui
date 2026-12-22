@@ -8,10 +8,14 @@
 		page,
 		contentReady,
 		header = false,
+		asideStacked,
+		titled = true,
 	}: {
 		page: "shell" | "form" | "settings" | "frame";
 		contentReady?: boolean;
 		header?: boolean;
+		asideStacked?: "below" | "sheet";
+		titled?: boolean;
 	} = $props();
 	const tabs = [{ value: "general", label: "General" }];
 </script>
@@ -21,7 +25,7 @@
 
 <main id="main">
 	{#if page === "shell"}
-		<PageShell title="Deals" {contentReady} header={header ? own : undefined} {aside}>
+		<PageShell title={titled ? "Deals" : undefined} {contentReady} header={header ? own : undefined} asideLabel="Preview" {asideStacked} {aside}>
 			<p>Rows</p>
 		</PageShell>
 	{:else if page === "form"}

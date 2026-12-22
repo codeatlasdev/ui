@@ -4,17 +4,24 @@
   // prioritised: nothing collapses and the actions wrap onto more lines. Internal to PageShell; its classes are
   // PageShell's (page-shell.css).
   import { untrack, type Snippet } from 'svelte';
-  import { Ellipsis } from '@lucide/svelte';
+  import { Ellipsis, PanelRight } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { pageShell } from '../../i18n/groups/pageShell.js';
   import { devWarn } from '../../utils/dev-warn.js';
   import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
+  import Button from '../Button/Button.svelte';
   import IconButton from '../Button/IconButton.svelte';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   const t = useMessages(pageShell);
 
-  let { actions, compact }: { actions: Snippet; compact: boolean } = $props();
+  let { actions, compact, asideLabel, asideOpen = $bindable() }: {
+    actions?: Snippet;
+    compact: boolean;
+    /** Set while the page's aside is stacked behind a button (`asideStacked="sheet"`): that button's name. */
+    asideLabel?: string;
+    asideOpen: boolean;
+  } = $props();
 
   let row = $state<HTMLElement | null>(null);
   let collapses = $state(false);
@@ -65,7 +72,13 @@
 </script>
 
 <div bind:this={row} class="ca-page-shell__actions" data-collapse={collapses ? '' : undefined}>
-  {@render actions()}
+  {#if asideLabel}
+    <Button variant="outlined" size={compact ? 'sm' : 'md'} aria-haspopup="dialog" aria-expanded={asideOpen} onclick={() => (asideOpen = true)}>
+      {#snippet leading()}<PanelRight size={16} />{/snippet}
+      {asideLabel}
+    </Button>
+  {/if}
+  {@render actions?.()}
   {#if collapses}
     <span class="ca-page-shell__more">
       <DropdownMenu align="end">
