@@ -7,7 +7,7 @@ order: 1
 import { Callout, Steps } from "@codeatlasdev/ui";
 import CodeGroup from "~/components/docs/CodeGroup.astro";
 
-CodeAtlas UI needs Svelte 5 (runes mode). In a SvelteKit or Astro app, `bunx @codeatlasdev/ui init` does the whole setup below for you (see [The `init` command](#the-init-command)). Setup is three things: import the stylesheet once, inject the theme script before first paint, and start the `colorScheme` store in your root layout.
+CodeAtlas UI needs Svelte 5 (runes mode). Install the package, then let `init` do the whole setup below ([what it writes](#the-init-command)): `bunx @codeatlasdev/ui init --write`, or `npx @codeatlasdev/ui init --write`. By hand, setup is three things: import the stylesheet once, inject the theme script before first paint, and start the `colorScheme` store in your root layout.
 
 <CodeGroup sync="pm" tabs={[
   { label: "bun", code: "bun add @codeatlasdev/ui" },
@@ -58,7 +58,7 @@ Every version is published from CI with an npm provenance statement, so you can 
 bunx @codeatlasdev/ui init [--write] [--dir <path>] [--with lint,e2e,pwa]
 ```
 
-`init` detects the framework from `package.json` (`@sveltejs/kit` means SvelteKit, otherwise `astro` means Astro) and prints `Detected SvelteKit.` or `Detected Astro.`. With neither it prints an error and exits with code 1. Then it goes through the files of that framework, one line each:
+`init` detects the framework from `package.json` (`@sveltejs/kit` means SvelteKit, otherwise `astro` means Astro) and prints `Detected SvelteKit.` or `Detected Astro.`. With neither it prints an error and exits with code 1. Then it goes through the files of that framework, `package.json` first (it adds the library when the app does not list it), one line each:
 
 | Line | Meaning |
 |---|---|
@@ -379,5 +379,5 @@ Reload with the toggle on dark and check that there is no white flash. Continue 
 ## Next
 
 - **Build the first screen** from a [recipe](/docs/getting-started/recipes/), or [choose a component](/docs/getting-started/choosing/) for one part of it.
-- **Let your coding agent build with it**: `codeatlas-ui init --agents auto --write` wires the skills, the MCP server and the post-edit check. The [Agents](/docs/getting-started/agents/) group shows the whole loop, from finding a demo to auditing the screen.
+- **Let your coding agent build with it**: `bunx @codeatlasdev/ui init --agents auto --write` sets up the skills, the MCP server and a check after every edit. See [Set up your AI agent](/docs/getting-started/agents/).
 - **Coming from 4.x**: [Upgrade between majors](/docs/getting-started/upgrading/#4x-to-50) has every 5.0 change and what to do about it.

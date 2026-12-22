@@ -1,17 +1,70 @@
 ---
-title: Coding agents
-description: "One command wires Claude Code, Codex, omp, Cursor, Gemini CLI, Copilot and OpenCode to the library: the skills, the MCP server, and a hook that feeds new findings back before the agent says done."
+title: Set up your AI agent
+description: "Two commands connect Claude Code, Codex, Cursor and other coding agents to CodeAtlas UI: the skills, the MCP server, and a check that runs after every edit."
 group: Agents
 order: 40
 ---
+import CodeGroup from "~/components/docs/CodeGroup.astro";
 
-An agent that builds with `@codeatlasdev/ui` needs three things: the skill that tells it how to work, the MCP server that answers for the installed version, and a check that runs after it edits and tells it what is wrong. One command installs all three for the agents you use:
+Run these in the folder of your Svelte app:
+
+<CodeGroup sync="pm" tabs={[
+  { label: "bun", code: "bun add @codeatlasdev/ui\nbunx @codeatlasdev/ui init --agents auto --write" },
+  { label: "npm", code: "npm install @codeatlasdev/ui\nnpx @codeatlasdev/ui init --agents auto --write" },
+  { label: "pnpm", code: "pnpm add @codeatlasdev/ui\npnpm dlx @codeatlasdev/ui init --agents auto --write" },
+]} />
+
+The second one sets up the app (theme, stylesheet, dark mode) and every coding agent it finds on your machine. It never overwrites what is yours. Without `--write` it only shows what it would change.
+
+## What happens next
+
+1. **Restart your agent** in the project, and approve what it asks about:
+
+   | Agent | What it asks |
+   |---|---|
+   | Claude Code | To approve the `codeatlas-ui` server from `.mcp.json`, once. |
+   | Codex | To trust the project. Then open `/hooks`, review ours and trust them, again after any change to them. |
+   | Cursor, Gemini CLI | To confirm the project hooks. Gemini CLI asks again when they change. |
+   | Copilot, OpenCode, omp | Nothing. |
+
+2. **Ask for a screen**, in your own words. For example:
+
+   ```text
+   Build a dashboard at /dashboard for a small online shop: sales this month, orders to pack and low stock. Use CodeAtlas UI.
+   ```
+
+3. **It checks its own work.** After each edit the agent is told what is wrong with the code it just wrote. Before it says it is done it runs `check_svelte` on the code and `audit_screen` on the page, and fixes what they name.
+
+To see what is installed, and whether it is out of date after an upgrade:
 
 ```bash
-./node_modules/.bin/codeatlas-ui init --agents auto --write
+npx @codeatlasdev/ui doctor --agents
 ```
 
-Without a package in `node_modules`, write the package in the command (`npx -y -p @codeatlasdev/ui codeatlas-ui init --agents auto --write`): `bunx codeatlas-ui` on its own downloads a different package.
+## Other ways
+
+You need one of these only when the command above does not fit.
+
+- **Paste a prompt.** [/prompt.txt](/prompt.txt) tells any agent with a terminal to run the setup and then build.
+- **The Claude Code plugin.** The skills, the MCP server, the hooks and a read-only reviewer, `ca-ui-reviewer`, for all your projects. Use the plugin or `init --agents claude`, not both: the check would run twice.
+
+  ```bash
+  claude plugin marketplace add codeatlasdev/ui
+  claude plugin install codeatlas-ui@codeatlas
+  ```
+
+- **Only the MCP server.** For an agent `init` does not know, or by hand:
+
+<CodeGroup tabs={[
+  { label: "Claude Code", lang: "sh", code: "claude mcp add codeatlas-ui -- npx -y -p @codeatlasdev/ui ca-ui-mcp" },
+  { label: "Codex (~/.codex/config.toml)", lang: "toml", code: "[mcp_servers.codeatlas-ui]\ncommand = \"npx\"\nargs = [\"-y\", \"-p\", \"@codeatlasdev/ui\", \"ca-ui-mcp\"]" },
+  { label: "Cursor and others (mcp.json)", lang: "json", code: "{\n  \"mcpServers\": {\n    \"codeatlas-ui\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"-p\", \"@codeatlasdev/ui\", \"ca-ui-mcp\"]\n    }\n  }\n}" },
+]} />
+
+- **Only the skills.** `npx skills add codeatlasdev/ui` copies them from the `main` branch, so they can describe props your installed version does not have yet. `init --agents` links the ones of your version.
+- **No tools at all.** Give the agent [/llms.txt](/llms.txt): plain text, with a complete page to copy for each kind of screen.
+
+## Options of the command
 
 | Option | Does |
 |---|---|
@@ -21,23 +74,17 @@ Without a package in `node_modules`, write the package in the command (`npx -y -
 
 Run it again after an upgrade and only what is out of date changes. It never overwrites what is yours: JSON and TOML files are edited key by key, markdown and `.gitignore` get a fenced block, a server, skill or hook module of yours under the same name is left alone, and a JSON file with comments is not rewritten at all (it says what to add by hand).
 
-```bash
-codeatlas-ui doctor --agents
-```
-
-lists, per installed agent, the version that wrote its files, the version of the package, and every file that `init --agents` would change.
-
 ## The loop, and where each part lives
 
 What an agent does with the library, in order. Each step is one page of this group, and each runs the same rules registry, so the code check, the screen audit and the docs never disagree.
 
 | Step | What the agent gets | Page |
 |---|---|---|
-| 1. Wire it | the skills, the MCP server and the hooks, for every agent you use | this page |
-| 2. Learn the way of working | a short router, four playbooks (build a screen, critique, polish, states) and the generated references | [Agent skills](/docs/getting-started/agent-skills/) |
-| 3. Find and read | `search_demos`, `get_demo`, `get_component`, `get_recipe`, `get_migration` over MCP; `llms.txt` and one text file per page without it | [MCP and text](/docs/getting-started/ai-agents/) |
+| 1. Set it up | the skills, the MCP server and the hooks, for every agent you use | this page |
+| 2. Learn the way of working | a short router, five playbooks (build a screen, critique, polish, states, originality) and the generated references | [Agent skills](/docs/getting-started/agent-skills/) |
+| 3. Find and read | `search_demos`, `get_demo`, `get_component`, `get_recipe`, `get_migration` over MCP; `llms.txt` and one text file per page without it | [MCP tools and text files](/docs/getting-started/ai-agents/) |
 | 4. Check the code | `codeatlas-ui check` and the MCP `check_svelte`: unknown props, deep imports, unstable parts and the lint rules, no browser | [Static check](/docs/getting-started/check/) |
-| 5. Check the screen | `codeatlas-ui audit` and the MCP `audit_screen`: every route at 320 to 1280 px in light and dark, scrolled to the end, with each finding's fix | [Audit a screen](/docs/getting-started/audit/) |
+| 5. Check the screen | `codeatlas-ui audit` and the MCP `audit_screen`: every route at 320 to 1920 px in light and dark, scrolled to the end, with each finding's fix | [Audit a screen](/docs/getting-started/audit/) |
 | 6. Know the rule | every finding is a rule id with its check, its reason, its fix and its source; `get_rules` and `@codeatlasdev/ui/rules` | [Design language](/docs/concepts/design-language/) |
 | 7. Know what was not checked | the rules no detector or lint rule covers yet, generated from the registry, so a clean run is never read as more than it is | [What the checks cover](/docs/getting-started/coverage/) |
 
@@ -86,23 +133,14 @@ At the start of a session the `*-start` hook runs the check over the whole proje
 
 The hook before the agent stops sends it back at most 3 times in a row. The fourth stop is let through, and the findings that are left are shown to you (`systemMessage` in Claude Code, Codex and Gemini CLI, standard error in Cursor and Copilot) and not sent back to the agent. Claude Code and Copilot stop a loop after 8 rounds and Cursor after 5 (its `loop_limit` default); 3 is under all of them.
 
-## Limits
+## Limits of each agent
 
 | Agent | What to know |
 |---|---|
-| Claude Code | Approve the `codeatlas-ui` server from `.mcp.json` the first time it asks. |
-| Codex | A hook runs only after you review and trust it in `/hooks`, and again after any change to it. `.codex/config.toml` loads only in a trusted project. `codeatlas-ui doctor --agents` reads `$CODEX_HOME/config.toml` (default `~/.codex`) and warns, with the fix, when the project or one of our hooks has no trust entry; it cannot check that the stored hash still matches a hook you changed. |
-| omp | The hook is a module, not a settings entry; omp has no verified hook that runs before it stops, so only the edit check runs. |
-| Cursor, Gemini CLI | Confirm the project hooks when the tool asks. Gemini CLI fingerprints them and asks again when they change. |
+| Codex | `.codex/config.toml` loads only in a trusted project. `doctor --agents` reads `$CODEX_HOME/config.toml` (default `~/.codex`) and warns, with the fix, when the project or one of our hooks has no trust entry; it cannot check that the stored hash still matches a hook you changed. |
+| omp | The hook is a module, not a settings entry. |
 | OpenCode | Skills, the MCP server and the `AGENTS.md` block only: its plugin hook format is not verified, so nothing runs the check for it. |
 
-## The Claude Code plugin
+## The plugin version
 
-For Claude Code, the repository is also a plugin marketplace. The plugin carries the skills, the MCP server, the same three hooks (`SessionStart`, `PostToolUse`, `Stop`) and a read-only subagent, `ca-ui-reviewer`, that runs `check_svelte` and `audit_screen` and reports with the critique playbook.
-
-```bash
-claude plugin marketplace add codeatlasdev/ui
-claude plugin install codeatlas-ui@codeatlas
-```
-
-The plugin version is pinned to the package version: Claude Code keeps a plugin on the version in its manifest until that number changes, and the marketplace installs it from the release tag of that version, so the skills, the MCP server and the hooks you get are the ones published together. The hook runs the project's own `codeatlas-ui` when the app depends on 5.0 or later, and the pinned package otherwise. Use either the plugin or `init --agents claude`, not both: both register the hooks, and the check would run twice.
+The plugin version is pinned to the package version: Claude Code keeps a plugin on the version in its manifest until that number changes, and the marketplace installs it from the release tag of that version, so the skills, the MCP server and the hooks you get are the ones published together. The hook runs the project's own `codeatlas-ui` when the app depends on 5.0 or later, and the pinned package otherwise.

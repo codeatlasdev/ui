@@ -17,22 +17,32 @@ const MANAGERS = [
 	{ lock: ["package-lock.json"], install: "npm install", add: "npm install" },
 ] as const;
 
-/** The first directory from `root` upwards that holds one of `names`, or undefined. */
-function findUp(root: string, names: readonly string[]): string | undefined {
+/** The first directory from `root` upwards that holds one of `names`, or undefined; `last` ends the walk at the directory that holds it. */
+function findUp(root: string, names: readonly string[], last?: string): string | undefined {
 	for (let dir = resolve(root); ; dir = dirname(dir)) {
 		if (names.some((n) => existsSync(join(dir, n)))) return dir;
-		if (dirname(dir) === dir) return undefined;
+		if (dirname(dir) === dir || (last && existsSync(join(dir, last)))) return undefined;
 	}
 }
 
-/** The package manager of the project (its nearest lockfile, up the tree); bun when there is none. */
+/**
+ * The package manager of the project: its nearest lockfile, up to the root of the repository (one left in a
+ * parent folder by accident is not the project's). A project with none yet: the one that runs
+ * this command (`npx`, `pnpm dlx` and `bunx` name themselves in `npm_config_user_agent`), else bun.
+ */
 function managerOf(root: string): (typeof MANAGERS)[number] {
 	const dir = findUp(
 		root,
-		MANAGERS.flatMap((m) => m.lock)
+		MANAGERS.flatMap((m) => m.lock),
+		".git"
 	);
-	return (dir && MANAGERS.find((m) => m.lock.some((l) => existsSync(join(dir, l))))) || MANAGERS[0];
+	if (dir) return MANAGERS.find((m) => m.lock.some((l) => existsSync(join(dir, l)))) ?? MANAGERS[0];
+	const agent = process.env.npm_config_user_agent?.split("/")[0] ?? "";
+	return MANAGERS.find((m) => m.add.split(" ")[0] === agent) ?? MANAGERS[0];
 }
+
+/** The command that installs what `package.json` lists, by the project's lockfile. */
+export const installCommand = (root: string): string => managerOf(root).install;
 
 /**
  * What is wrong with an optional peer for the project at `root`, or undefined when it is fine. Installed means

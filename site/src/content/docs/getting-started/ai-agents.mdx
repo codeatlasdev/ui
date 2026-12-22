@@ -1,35 +1,13 @@
 ---
-title: AI agents
-description: Give Claude, Cursor, Codex and other coding agents the context to use CodeAtlas UI correctly, through skills, llms.txt and the agent guide.
+title: MCP tools and text files
+description: "Reference of what an agent can ask: the tools of the ca-ui-mcp server, the plain-text docs, and how to pick a demo by its number."
 group: Agents
 order: 41
 ---
-import { Callout, Steps } from "@codeatlasdev/ui";
-import CodeGroup from "~/components/docs/CodeGroup.astro";
 
-The API is designed so a language model gets it right on the first try. A component name says what the screen is (`AppList`, `AppForm`, `AppSettings`, `PageShell`), props are data, and snippets are the holes you fill. There are no styling decisions to guess: colors, spacing and radius come from `--ca-*` tokens.
+This page is a reference. To connect an agent, start at [Set up your AI agent](/docs/getting-started/agents/).
 
-Typed props are the first source of truth. The package ships TypeScript declarations for every component, so an agent with editor or `svelte-check` feedback sees the exact prop names, unions and defaults.
-
-## Start here
-
-One entry point: [`/llms.txt`](/llms.txt). It opens with a [recipe](/docs/getting-started/recipes/) for every screen type (app shell, list, form, settings, auth, dashboard, landing, theming), then the [decision tables](/docs/getting-started/choosing/) and the [common workarounds](/docs/getting-started/workarounds/), and only then the page index. An agent asked to build a screen copies the recipe whole and changes data, copy and theme. Before it writes CSS, a wrapper, a `setTimeout` or a `// ca-ui-workaround`, it checks the two tables.
-
-## Machine-readable docs
-
-This site publishes its documentation in plain text for tools that cannot render pages.
-
-| Resource | Content |
-|---|---|
-| [`/llms.txt`](/llms.txt) | The canonical entry: recipes, decision tables, workarounds, endpoints, then one line per documentation page. |
-| [`/llms-full.txt`](/llms-full.txt) | The pages an agent reads before it writes a screen in full (introduction, installation, recipes, choosing, workarounds, theming, mobile, i18n, this page, layout primitives), then a summary of every other page: its description and the names, types and defaults of its props. It stays under 350 KB however many pages there are, so it is safe to paste whole. Followed by the rules for an app that uses the package. |
-| `/llms/<group>/<slug>.txt` | One page with the complete source of its demos, for example [`/llms/layout/form-page.txt`](/llms/layout/form-page.txt). The slug is the docs URL path; every page in `llms-full.txt` links its own file. |
-| [`/api/v1/endpoints.json`](/api/v1/endpoints.json) | The machine-readable endpoints that exist: gallery index, demo catalog, demo source and the search index. Any other path under `/api/v1/` is a 404. |
-| [Contributor guide](https://github.com/codeatlasdev/ui/blob/main/AGENTS.md) | `AGENTS.md` in the repository: how to work on this package (issue workflow, tests). Not for apps that consume it. |
-
-An app gets its own rules file: `bunx @codeatlasdev/ui init --write` creates `AGENTS.md` (or adds a block between `<!-- codeatlas-ui:start -->` and `<!-- codeatlas-ui:end -->` to the one you have, leaving the rest alone) with the rules above and the link to `/llms.txt`. Run it again after an upgrade and only that block is replaced.
-
-Every page is also linked with `<link rel="alternate" type="text/plain" href="/llms.txt">` in its head.
+An agent asked to build a screen starts at [`/llms.txt`](/llms.txt) or at the `get_recipe` tool. Both give a complete page for each kind of screen (app shell, list, form, settings, auth, dashboard, landing), which it copies whole before it changes data, copy and theme. Before it writes CSS or a wrapper it checks the [decision tables](/docs/getting-started/choosing/) and the [common workarounds](/docs/getting-started/workarounds/).
 
 ## MCP server
 
@@ -68,15 +46,27 @@ Every page is also linked with `<link rel="alternate" type="text/plain" href="/l
 
 Prop names are never guessed: an agent asks the server and gets the types the compiler sees.
 
-<CodeGroup tabs={[
-  { label: "Claude Code", lang: "sh", code: "claude mcp add codeatlas-ui -- npx -y -p @codeatlasdev/ui ca-ui-mcp" },
-  { label: "Claude Code (.mcp.json)", lang: "json", code: "{\n  \"mcpServers\": {\n    \"codeatlas-ui\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"-p\", \"@codeatlasdev/ui\", \"ca-ui-mcp\"]\n    }\n  }\n}" },
-  { label: "Cursor (.cursor/mcp.json)", lang: "json", code: "{\n  \"mcpServers\": {\n    \"codeatlas-ui\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"-p\", \"@codeatlasdev/ui\", \"ca-ui-mcp\"]\n    }\n  }\n}" },
-]} />
+To connect it, see [Set up your AI agent](/docs/getting-started/agents/).
 
 If the package is already a dependency of your app, point the command at the local binary instead (`node_modules/.bin/ca-ui-mcp`) to skip the download and pin the version your code compiles against.
 
 The same data is available as files: `@codeatlasdev/ui/components.json` (components under `components`, every other export under `exports`) and `@codeatlasdev/ui/tokens.json` (tokens).
+
+## Machine-readable docs
+
+This site publishes its documentation in plain text for tools that cannot render pages.
+
+| Resource | Content |
+|---|---|
+| [`/llms.txt`](/llms.txt) | The canonical entry: recipes, decision tables, workarounds, endpoints, then one line per documentation page. |
+| [`/llms-full.txt`](/llms-full.txt) | The pages an agent reads before it writes a screen in full (introduction, installation, recipes, choosing, workarounds, theming, mobile, i18n, this page, layout primitives), then a summary of every other page: its description and the names, types and defaults of its props. It stays under 350 KB however many pages there are, so it is safe to paste whole. Followed by the rules for an app that uses the package. |
+| `/llms/<group>/<slug>.txt` | One page with the complete source of its demos, for example [`/llms/layout/form-page.txt`](/llms/layout/form-page.txt). The slug is the docs URL path; every page in `llms-full.txt` links its own file. |
+| [`/api/v1/endpoints.json`](/api/v1/endpoints.json) | The machine-readable endpoints that exist: gallery index, demo catalog, demo source and the search index. Any other path under `/api/v1/` is a 404. |
+| [Contributor guide](https://github.com/codeatlasdev/ui/blob/main/AGENTS.md) | `AGENTS.md` in the repository: how to work on this package (issue workflow, tests). Not for apps that consume it. |
+
+An app gets its own rules file: `bunx @codeatlasdev/ui init --write` creates `AGENTS.md` (or adds a block between `<!-- codeatlas-ui:start -->` and `<!-- codeatlas-ui:end -->` to the one you have, leaving the rest alone) with the rules above and the link to `/llms.txt`. Run it again after an upgrade and only that block is replaced.
+
+Every docs page names its own text file in `<link rel="alternate" type="text/plain">`, and the other pages name `/llms.txt`.
 
 ## Pick a demo by number
 
@@ -86,12 +76,7 @@ Every docs demo has a stable id `#NNN` (index: [`/api/v1/catalog.json`](/api/v1/
 2. Port: keep component names, props, variants and motion tokens as in the reference; change only data, copy and theme. Keep the first comment line (license) of the reference in the file you write.
 3. Report one line per demo: `#NNN title → file, what changed, demo link`.
 
-`get_demo` takes ids as `12`, `012`, `#012` or a docs URL ending in `#<slug>`. In Claude Code the plugin installs the skills, the MCP server and the check hooks ([details](/docs/getting-started/agents/)):
-
-```sh
-claude plugin marketplace add codeatlasdev/ui
-claude plugin install codeatlas-ui@codeatlas
-```
+`get_demo` takes ids as `12`, `012`, `#012` or a docs URL ending in `#<slug>`.
 
 Motion demos also carry **Names** (a canonical name and aliases, other languages included) and a **Motion** list with the exact property, duration, easing, delay, stagger or spring. `search_demos` matches a name or alias first, so "fade rise" finds #256 before any summary does. The prompt tells the agent to reproduce those values exactly and to render the final state under `prefers-reduced-motion`. See [Motion](/docs/motion/).
 
@@ -109,84 +94,3 @@ The command listens on `127.0.0.1` only, on a random port, and the callback link
 ## When the library gets in the way
 
 The agent writes a workaround marked `// ca-ui-workaround(#<n>): <why>` and drafts a sanitized issue with `report_issue`, with neutral names only. `bunx @codeatlasdev/ui workarounds` later lists the markers and which issues are closed. Details and the privacy rules: [Reporting problems](/docs/getting-started/reporting/).
-
-## Set up and migrate with the CLI
-
-```sh
-bunx @codeatlasdev/ui init
-```
-
-`init` detects SvelteKit or Astro and wires up what the [installation](/docs/getting-started/installation/) page describes: the theme file, the theme hook or integration, the `global.css` import, `colorScheme.init()` and a mobile-ready viewport meta. It creates files that are missing and never overwrites one that exists: it prints a diff instead, and `--write` applies it. `--dir <path>` runs it on another project directory. Running it twice changes nothing.
-
-```sh
-bunx @codeatlasdev/ui migrate          # print the diff
-bunx @codeatlasdev/ui migrate --write  # apply it
-```
-
-`migrate` rewrites code for renamed APIs by parsing `.svelte`, `.ts`, `.js` and `.astro` files (it walks `src` by default, or the paths you pass), so only real references change (not strings or same-named identifiers from other packages). It renames the `BrandPreset` type to `PresetDefinition` and moves the deprecated `GlassCard`, `GlassSurface` and `Row` to `Card`, `Surface` and `Flex`; an element with a prop it cannot map is left as it was and listed at the end (file:line, reason, recipe). `--strict` exits with code 1 when anything was left.
-
-Coming from React? The [Migrate from React](/docs/getting-started/migrate-react/) guide maps MUI, shadcn/Radix and Chakra components, hooks and themes onto this library, and tells the agent how to report what has no equivalent. In MCP it is `get_guide("migrate-react")`.
-
-One command wires your coding agents (skills, MCP server, hooks, `AGENTS.md`): see [Coding agents](/docs/getting-started/agents/).
-
-## Install the skills
-
-The repository ships three agent skills that work with Claude Code, Cursor, Codex and other agents that support the skills format:
-
-```sh
-npx skills add codeatlasdev/ui
-```
-
-| Skill | What it teaches |
-|---|---|
-| `codeatlas-ui` | A process, not a catalogue: build, review, polish and fix a screen until the checks pass, with the rules, one file per component and the states to walk. See [Agent skills](/docs/getting-started/agent-skills/). |
-| `codeatlas-dx` | File structure and size limits so the codebase stays clean. |
-| `codeatlas-writing` | UI copy that does not read like a chatbot wrote it. |
-
-<Callout type="caution" title="The skill follows main, not your installed version">
-  `npx skills add` copies the skill and its generated references from the `main` branch, so they can describe props, tools and exports that your installed `@codeatlasdev/ui` does not have yet (with 4.1.0 installed, a skill from main already documented the `icon` snippet of `DropdownMenuItem` and the `report_issue` tool, both new in 4.2.0). `references/components.md` in the skill states the version they were generated for. The package you installed is the source of truth: `ca-ui-mcp` ships inside it and answers for exactly that version, as does `node_modules/@codeatlasdev/ui/dist/components.json`. Pin the server to your version (`npx -y -p @codeatlasdev/ui@<your version> ca-ui-mcp`, or `node_modules/.bin/ca-ui-mcp`), and update the skill with `npx skills update` after you upgrade the package.
-</Callout>
-
-## Point your agent at the docs
-
-<Steps>
-
-1. **Claude Code.** Install the skills above, or add a line to your `CLAUDE.md`:
-
-   ```md
-   This project uses @codeatlasdev/ui (Svelte 5). Start at https://ui.codeatlas.com.br/llms.txt:
-   copy the recipe for the screen you build, check "Choosing a component" and "Common workarounds"
-   before writing CSS or a wrapper. Never write layout CSS; use Flex, Stack, Grid and --ca-* tokens.
-   ```
-
-   `init --write` already puts this in the project's `AGENTS.md`.
-
-2. **Cursor.** Add `https://ui.codeatlas.com.br/llms-full.txt` as a custom doc source in Cursor's settings, or put the same instructions in a project rule so every chat starts with them.
-
-3. **Other agents.** Put the instructions in `AGENTS.md` (or your tool's equivalent) at the root of your app, and let the agent fetch `llms.txt` when it needs a component.
-
-</Steps>
-
-## Rules worth repeating to any agent
-
-These come from the agent guide and prevent the most common mistakes:
-
-- Import everything from `@codeatlasdev/ui`, never from internal paths. Charts, DataTable and CodeSnippet come from the `/charts`, `/table` and `/code` subpaths. Interface sound is opt-in: `sound` props do nothing until the app imports `@codeatlasdev/ui/sound` and shows `SoundToggle`; never use sound as the only signal.
-- Import `global.css` once, in the root layout, and call `colorScheme.init()` there.
-- No layout CSS and no hardcoded colors. Use `Grid`, `Flex` and `Stack` with a numeric `gap`, and `--ca-*` tokens.
-- No inline `padding` or `margin`. Inline styles are only for dynamic custom properties such as `style="--bar-w:{pct}%"`.
-- Build pages with `AppList`, `AppForm`, `AppSettings` or `PageShell`, not hand-made wrappers. Put `AppShellLayout` only in authenticated route layouts.
-- Svelte 5 runes only (`$state`, `$derived`, `$props`). No stores from `svelte/store`, no `svelte:component`.
-- Write for the default style (`solid`); glass and frosted are opt-in `defaultStyle` values. Only when you blur: never combine `will-change: transform` with `backdrop-filter`.
-- `ca-*` classes are public API: do not rename or remove them.
-
-<Callout type="tip">
-  Ask the agent to run `svelte-check` after generating UI. Prop typos and wrong snippet names show up as type errors, which is the fastest feedback loop for both people and agents.
-</Callout>
-
-## Why it works
-
-- Page-level components: the agent chooses a template, not forty primitives.
-- Closed prop vocabularies: `variant`, `size` and `severity` are string unions, not free-form classes.
-- One token system: there is one place for color, radius, spacing and type, so output stays consistent across generations.
-- Tested for accessibility: components are checked with axe, so generated pages start from an accessible baseline, see [Accessibility](/docs/getting-started/accessibility/).

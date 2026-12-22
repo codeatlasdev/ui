@@ -15,8 +15,9 @@ export const GET = () =>
 					"demo catalog (tsv)": apiUrl(API_PATHS.catalogTsv),
 					"demo source (text)": apiUrl(API_PATHS.demoSource("{id}")),
 					"docs search index": `${SITE}/search-index.json`,
+					"docs page with props and demo sources (text)": `${SITE}/llms/{group}/{slug}.txt`,
 				},
-				note: "Component props are not served over HTTP: use the ca-ui-mcp server or node_modules/@codeatlasdev/ui/dist/components.json of the installed version.",
+				note: "The props of a component are in the text file of its docs page, for the latest release. For the installed version use the ca-ui-mcp server or node_modules/@codeatlasdev/ui/dist/components.json.",
 			},
 			null,
 			"\t"

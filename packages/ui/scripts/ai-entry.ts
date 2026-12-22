@@ -117,6 +117,10 @@ export function buildLlmsIndex(i: {
 	// A .txt has no anchors, so each recipe is its own file; the whole page stays one link away.
 	const sections = [
 		{
+			heading: "Setup",
+			links: [ENTRY_PAGES.install, ENTRY_PAGES.agents, ENTRY_PAGES.aiAgents].map((s) => page(s, s)),
+		},
+		{
 			heading: "Start here: build a screen",
 			links: [
 				// Single-screen apps have no shell to supply <main>: Standalone page leads the list.
@@ -144,23 +148,6 @@ export function buildLlmsIndex(i: {
 				{ ...page(ENTRY_PAGES.workarounds, "Common workarounds") },
 				{ ...page(ENTRY_PAGES.reporting, "Reporting problems") },
 			],
-		},
-		// What an agent would otherwise search the whole catalog for: comment on the issue instead of rebuilding it.
-		...(i.notProvided?.length
-			? [
-					{
-						heading: "Not provided yet",
-						links: i.notProvided.map((r) => ({
-							title: r.title,
-							href: `${REPO_URL}/issues/${r.number}`,
-							description: "open request: comment there with your use case",
-						})),
-					},
-				]
-			: []),
-		{
-			heading: "Setup",
-			links: [page(ENTRY_PAGES.install, "Installation"), page(ENTRY_PAGES.aiAgents, "AI agents")],
 		},
 		{
 			heading: "Concepts",
@@ -244,7 +231,7 @@ export function buildLlmsIndex(i: {
 				{
 					title: "Agent prompt",
 					href: `${SITE}/prompt.txt`,
-					description: "the paste-in prompt: MCP server, skill, init, demos",
+					description: "the paste-in prompt: setup, a complete page, the checks",
 				},
 			],
 		},
@@ -268,6 +255,19 @@ export function buildLlmsIndex(i: {
 					description: withHtml(d.slug, d.description),
 				})),
 		},
+		// What an agent would otherwise search the whole catalog for: comment on the issue instead of rebuilding it.
+		...(i.notProvided?.length
+			? [
+					{
+						heading: "Not provided yet",
+						links: i.notProvided.map((r) => ({
+							title: r.title,
+							href: `${REPO_URL}/issues/${r.number}`,
+							description: "open request: comment there with your use case",
+						})),
+					},
+				]
+			: []),
 		{
 			heading: "Optional",
 			links: [
@@ -288,7 +288,7 @@ export function buildLlmsIndex(i: {
 	return llmsTxt({
 		title: "CodeAtlas UI",
 		summary:
-			`Svelte 5 component library (\`@codeatlasdev/ui\`${i.version ? ` ${i.version}` : ""}): page templates, app shell, data tables, charts, forms and overlays, with a theme engine and native-feeling mobile behavior.${counts} Install with \`bun add @codeatlasdev/ui\`.`
+			`Svelte 5 component library (\`@codeatlasdev/ui\`${i.version ? ` ${i.version}` : ""}): page templates, app shell, data tables, charts, forms and overlays, with a theme engine and native-feeling mobile behavior.${counts} Install with \`bun add @codeatlasdev/ui\`, then set up the app and your agent (theme, skills, MCP server, checks) with \`bunx @codeatlasdev/ui init --agents auto --write\`.`
 				.replace(/\s+/g, " ")
 				.trim(),
 		intro: [

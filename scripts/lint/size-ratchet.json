@@ -24,7 +24,7 @@
 	"packages/ui/src/cli/check/source.ts": 235,
 	"packages/ui/src/cli/compare.ts": 276,
 	"packages/ui/src/cli/doctor.ts": 226,
-	"packages/ui/src/cli/init.ts": 851,
+	"packages/ui/src/cli/init.ts": 827,
 	"packages/ui/src/cli/migrate-react.ts": 228,
 	"packages/ui/src/cli/migrate.ts": 829,
 	"packages/ui/src/cli/migrations.ts": 168,

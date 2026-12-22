@@ -4,11 +4,39 @@
 		"title": "move to @sveltejs/package 4 (dist/src and dist/types) in 6.0"
 	},
 	{
-		"number": 2191,
-		"title": "one attribute to mark an intentional overlap, honoured by every detector"
+		"number": 2311,
+		"title": "Home page and navigation do not say what the library is"
 	},
 	{
-		"number": 2193,
-		"title": "Release: ~175 changesets since 5.0.0 are unpublished, so apps keep patches for fixes that already exist"
+		"number": 2317,
+		"title": "Markdown: a `link` snippet, and same-origin absolute URLs treated as internal"
+	},
+	{
+		"number": 2318,
+		"title": "ApprovalCard: a body snippet, a disabled/expired state and a running state"
+	},
+	{
+		"number": 2319,
+		"title": "CornerAssistant: make the character an accessible button"
+	},
+	{
+		"number": 2320,
+		"title": "AnnotationEditor: an opaque box to hide part of a screenshot"
+	},
+	{
+		"number": 2321,
+		"title": "RichTextEditor: keep and edit strikethrough, and allow a chat-markup text dialect"
+	},
+	{
+		"number": 2323,
+		"title": "MoneyInput: support an empty value (`null`), distinct from zero"
+	},
+	{
+		"number": 2325,
+		"title": "ProductCard: responsive image sources and a card without a price"
+	},
+	{
+		"number": 2326,
+		"title": "Charts: mixed bar/line/area series with per-series options and a second value axis"
 	}
 ]
