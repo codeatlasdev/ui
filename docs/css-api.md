@@ -868,7 +868,7 @@ Tokens: `--ca-notif-max-height` (tallest the panel grows, default `480px`, cappe
 
 `.ca-page-shell__status` is the `status` snippet's row (`role="group"`): one line (`flex-wrap` off, scrolls sideways), `min-block-size: var(--ca-page-status-h, var(--ca-space-6))` so it keeps its height before its chips arrive (#1068), `contain: layout`.
 
-Header: `.ca-page-shell__icon` is the decorative tile (`icon`), `.ca-page-shell__heading` holds the `<h1>`, `.ca-page-shell__count` (`count`) and `.ca-page-shell__extra` (`titleExtra`). Tokens: `--ca-page-icon-size` (default `var(--ca-space-10)`), `--ca-page-icon-bg` (default `color-mix(in oklab, var(--ca-brand-main) 14%, transparent)`).
+Header: the title and the tile carry `.ca-sr-only--shell` while the shell's mobile header shows the same title (hidden from sight on a phone); a title of its own does not. `.ca-page-shell__icon` is the decorative tile (`icon`), `.ca-page-shell__heading` holds the `<h1>`, `.ca-page-shell__count` (`count`) and `.ca-page-shell__extra` (`titleExtra`). Tokens: `--ca-page-icon-size` (default `var(--ca-space-10)`), `--ca-page-icon-bg` (default `color-mix(in oklab, var(--ca-brand-main) 14%, transparent)`).
 
 ## Pagination
 
