@@ -1,6 +1,5 @@
 /**
- * Numbered demo registry for the ca-prompt catalog (`#NNN`).
- * Ids are never reused or renumbered: a new demo appends the next id; a removed demo keeps its id retired (`manifest -- --check`).
+ * Numbered demo registry for the ca-prompt catalog (`#NNN`). Ids are never reused or renumbered: a new demo appends the next id; a removed demo keeps its id retired (`manifest -- --check`).
  */
 export type DemoEntry = { id: string; path: string };
 
@@ -457,6 +456,7 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5068", path: "layout/app-shell/SidebarModes" },
 	{ id: "5069", path: "feedback/sheet/Snap" },
 	{ id: "5070", path: "display/icon-tile/PerKind" },
+	{ id: "5071", path: "inputs/copy-button/InlineValue" },
 ];
 
 /**

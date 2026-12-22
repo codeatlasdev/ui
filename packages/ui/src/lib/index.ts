@@ -9,7 +9,6 @@
 //   AppSettings → settings with side nav (GitHub/Vercel style)
 //   PageShell   → dashboard, reports, free content (normal scroll)
 //   PageFrame   → map-first apps: a panel over a live stage (map, canvas), reports the covered area
-//
 // ─────────────────────────────────────────────────────────────────────────────
 
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
@@ -167,6 +166,7 @@ export type {
 export { createMenu } from "./components/ContextMenu/menu.svelte.js";
 export { default as ConversationItem } from "./components/ConversationItem/ConversationItem.svelte";
 export { default as CopyButton } from "./components/CopyButton/CopyButton.svelte";
+export { default as CopyText } from "./components/CopyButton/CopyText.svelte";
 export { default as CopyField } from "./components/CopyField/CopyField.svelte";
 export { default as CornerAssistant } from "./components/CornerAssistant/CornerAssistant.svelte";
 export { default as CountdownRing } from "./components/CountdownRing/CountdownRing.svelte";
