@@ -243,7 +243,7 @@ function checkUse(
 	named: Map<string, { spec: string; imported: string }>,
 	spaces: Map<string, string>
 ) {
-	const componentOf = ({ type, name }: Node) => {
+	const componentOf = ({ type, name }: Pick<Node, "type" | "name">) => {
 		const [head, member] = type === "Component" && name ? name.split(".") : [""];
 		const at = member ? { spec: spaces.get(head) ?? "", imported: member } : named.get(head);
 		return at && componentAt(catalog, at.spec, at.imported);

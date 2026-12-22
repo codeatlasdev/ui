@@ -6,22 +6,23 @@
 import { type CatalogComponent, PACKAGE } from "./catalog.ts";
 import type { Report } from "./styling.ts";
 
-interface Node {
+/** A Svelte AST node, read loosely: only the fields this check needs. */
+interface Tag {
 	type: string;
 	start: number;
 	name?: string;
 	data?: unknown;
-	attributes?: Node[];
-	fragment?: { nodes: Node[] };
+	attributes?: Tag[];
+	fragment?: { nodes: Tag[] };
 }
 
-const attribute = (n: Node, name: string) =>
+const attribute = (n: Tag, name: string) =>
 	n.attributes?.find((a) => a.name === name || (a.type === "BindDirective" && a.name === name));
 
 /** Choices in a list are tight on purpose. */
 const CHOICE = /^(?:Checkbox|Radio|Switch)/;
 
-const isField = (n: Node, componentOf: (n: Node) => CatalogComponent | undefined) => {
+const isField = (n: Tag, componentOf: (n: Tag) => CatalogComponent | undefined) => {
 	const component = componentOf(n);
 	const props = new Set(component?.props.map((p) => p.name));
 	return (
@@ -35,8 +36,8 @@ const isField = (n: Node, componentOf: (n: Node) => CatalogComponent | undefined
 
 /** Reports the second field of the first touching pair in `node`, when it is a `Card` that sets no layout. */
 export function checkTouching(
-	node: Node,
-	componentOf: (n: Node) => CatalogComponent | undefined,
+	node: Tag,
+	componentOf: (n: Tag) => CatalogComponent | undefined,
 	report: Report
 ): void {
 	const card = componentOf(node);

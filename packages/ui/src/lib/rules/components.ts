@@ -11,7 +11,7 @@ export const components: RuleTopic = {
 			title: "Markup that copies a component is replaced by the component",
 			check:
 				"No page holds a clickable element without a role, a hand-made backdrop over the page, a hand-made tab list or segmented control, a native `confirm()`, `alert()` or `prompt()`, or a `target=_blank` link that is not an `ExternalLink`.",
-			why: "A copy lacks what the component already does (focus, Escape, roles, themes, touch size) and drifts from the theme.",
+			why: "A copy lacks what the component does (focus, Escape, roles, touch size) and drifts from the theme.",
 			fix: "Use the component named in the finding: `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list or segmented choice, `AlertDialog` for a native confirm, `ExternalLink` for a link out.",
 			strength: "heuristic",
 			sources: [],
@@ -24,7 +24,7 @@ export const components: RuleTopic = {
 			title: "A component is used within its contract",
 			check:
 				"Every `Dialog` has a title, every control with only an icon has an accessible name, every collection has an empty state, and no `z-index` of the app lies among the `--ca-z-*` layers.",
-			why: "Each of these is a prop or a token the component gives for the purpose; leaving it out gives a dialog a screen reader cannot name, a button no one can announce, a blank list, or a layer that covers a modal.",
+			why: "Leaving out the prop or token made for this gives a dialog a screen reader cannot name, a button no one can announce, a blank list, or a layer that covers a modal.",
 			fix: "Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`.",
 			strength: "heuristic",
 			sources: [],
