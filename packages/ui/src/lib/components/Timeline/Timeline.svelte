@@ -11,10 +11,12 @@
     icon?: IconComponent;
     /** Short text badge next to the label: a duration, an outcome. */
     meta?: string;
-    /** Collapsible detail. The label becomes the button of a disclosure that shows it. */
+    /** Detail under the entry. Collapsible by default: the label becomes the button of a disclosure that shows it. */
     children?: Snippet;
     /** Start with the detail expanded. */
     open?: boolean;
+    /** `false` always shows the detail, with no button. Wins over the timeline's `collapsible`. */
+    collapsible?: boolean;
   }
 </script>
 
@@ -32,10 +34,16 @@
      * snippet per item. Collapsible like `children`, which wins for an item that has its own.
      */
     detail?: Snippet<[T, number]>;
+    /** `false` always shows every detail, with no disclosure button. Default true. */
+    collapsible?: boolean;
+    /** Draws the label of every item in place of the string (a badge beside it). In a collapsible entry it is inside the button: no links or controls. */
+    label?: Snippet<[T, number]>;
+    /** Draws the meta of every item in place of the string pill. */
+    meta?: Snippet<[T, number]>;
     class?: string;
   }
 
-  let { items, detail, class: className = '', ...rest }: Props = $props();
+  let { items, detail, collapsible = true, label, meta, class: className = '', ...rest }: Props = $props();
 
   const uid = $props.id();
   const ids = createIds(uid);
@@ -44,11 +52,16 @@
   const isOpen = (item: TimelineItem, i: number) => toggled[i] ?? item.open ?? false;
 </script>
 
+{#snippet name(item: T, i: number)}
+  <span class="ca-timeline__label">{#if label}{@render label(item, i)}{:else}{item.label}{/if}</span>
+{/snippet}
+
 <ol {...rest} class="ca-timeline {className}">
   {#each items as item, i}
     {@const Icon = item.icon}
     {@const expanded = isOpen(item, i)}
-    {@const collapsible = !!(item.children || detail)}
+    {@const body = !!(item.children || detail)}
+    {@const toggles = body && (item.collapsible ?? collapsible)}
     <li class="ca-timeline__item">
       <div class="ca-timeline__track">
         {#if Icon}
@@ -64,7 +77,7 @@
       </div>
       <div class="ca-timeline__content">
         <div class="ca-timeline__header">
-          {#if collapsible}
+          {#if toggles}
             <button
               type="button"
               class="ca-timeline__toggle"
@@ -72,13 +85,15 @@
               aria-controls={ids.item('detail', i)}
               onclick={() => (toggled[i] = !expanded)}
             >
-              <span class="ca-timeline__label">{item.label}</span>
+              {@render name(item, i)}
               <ChevronDown size={14} class="ca-timeline__chevron" aria-hidden="true" />
             </button>
           {:else}
-            <span class="ca-timeline__label">{item.label}</span>
+            {@render name(item, i)}
           {/if}
-          {#if item.meta}
+          {#if meta}
+            <span class="ca-timeline__meta" data-custom>{@render meta(item, i)}</span>
+          {:else if item.meta}
             <span class="ca-timeline__meta">{item.meta}</span>
           {/if}
           {#if item.date}
@@ -88,8 +103,8 @@
         {#if item.description}
           <p class="ca-timeline__desc">{item.description}</p>
         {/if}
-        {#if collapsible}
-          <div id={ids.item('detail', i)} class="ca-timeline__detail" hidden={!expanded}>
+        {#if body}
+          <div id={ids.item('detail', i)} class="ca-timeline__detail" hidden={toggles && !expanded}>
             {#if item.children}{@render item.children()}{:else}{@render detail?.(item, i)}{/if}
           </div>
         {/if}
