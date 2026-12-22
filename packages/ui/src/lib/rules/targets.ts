@@ -104,7 +104,7 @@ export const targets: RuleTopic = {
 			check:
 				"A popover, menu, sheet or dialog opened from a button and closed with Escape leaves keyboard focus on that button, not on the page body.",
 			why: "Focus dropped on the body sends a keyboard or screen reader user back to the top of the page, and they have to find their place again.",
-			fix: "Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus themselves) and back them with history only through `OverlayHistory`, which adds the entry without a navigation that resets focus. Your own overlay calls `trigger.focus()` once it closes.",
+			fix: "Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus) and back them with history only through `OverlayHistory`. Your own overlay calls `trigger.focus()` once it closes.",
 			strength: "guideline",
 			sources: ["W08"],
 			severity: "error",

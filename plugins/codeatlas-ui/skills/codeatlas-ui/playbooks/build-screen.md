@@ -69,13 +69,13 @@ A screen can pass every check and still be gray boxes with text. Answer these th
    import { catTones } from '@codeatlasdev/ui';
    export const tone = catTones(['orders', 'products', 'customers', 'pix', 'card', 'boleto']);
    ```
-   The module's `tone` goes on its `NavModule` and, with its `icon`, on its page (`PageShell`, `AppList`, `AppForm`, `AppSettings`, `entity` of `Screen`). In the content, a kind is an `IconTile` or a `Badge tone={tone.pix} subtle`; a person is a `UserCell` or an `Avatar`; a product or a place is an `Image`. A status (paid, late, failed) is never a kind: it is a `StatusChip`.
+   The module's `tone` goes on its `NavModule` and, with its `icon`, on its page (`PageShell`, `AppList`, `AppForm`, `AppSettings`, `entity` of `Screen`). In the content, a kind is an `IconTile` or a `Badge tone={tone.pix} subtle`; a person is a `UserCell` or an `Avatar` (a customer in an order row is a person); a product or a place is an `Image`. A status (paid, late, failed) is never a kind: it is a `StatusChip`.
 2. **What does this screen have that a table of the same data does not?** One thing, taken from the job the person does here:
-   - a list: the summary says what waits ("8 orders, 2 to ship today"), and the row starts with who or what it is, not with an id;
+   - a list: the summary says what waits ("8 orders, 2 to ship today"), and the row starts with who or what it is, with the number as its `note`, even when the brief lists the number first; the whole row opens the record (`TableRow href`);
    - a form: a preview that answers every keystroke (the card, the message, the page as others will see it);
    - a dashboard: "needs you", the two or three things to do today, each a link to where it is done;
    - a record: what happens next, with its date and its button;
-   - settings: what the choice changes, shown beside it.
+   - settings: what the choice changes, shown under it ("Now: Tuesday, 4:13 AM"). An `aside` is for a `Card` with a preview or help; three loose lines of text are not one.
 3. **How does it look with 0, 2 and 40 items?** With 0, an `EmptyState` with its `scene` and the first action. With 2, still a composed page: a list keeps its table, a dashboard gives the free room to what to do next. With 40, pages or a virtual list.
 
 The words are the app's language: `<I18nProvider locale="pt-BR">` in the root layout (`setLocale('pt-BR')` in an app with no server render) puts the library's own words, numbers and dates in it; `<html lang="pt-BR">` tells the browser.

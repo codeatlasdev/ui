@@ -330,6 +330,7 @@ A dense, spreadsheet-like grid (pinned name, groups, sort, a selected row) is [D
 
 Rules:
 
+- A row that opens a record is `<TableRow href={href}>` with `<UserCell name={order.customer} note={`#${order.id}`} href={href} />` in its first cell: the whole row follows the click and the name is the real link. The person or the thing comes first and the number under it, whatever order the columns were asked for in. Never a `Button` in a cell, which starts off its header.
 - Render rows from `list.rows` (the current page after search and filters), not from your own array. `list.filters`, `list.setFilter(key, value)`, `list.selected` and `list.toggleRow(id)` are on the same `list` object each snippet receives.
 - `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: `{#snippet children(list: UseListStateReturn<User>)}` (`UseListStateReturn` is exported from `@codeatlasdev/ui`). Leave the parameter untyped and Svelte infers it from `AppList`.
 - `FilterGroup` adds an "all" option itself. Read its value with `list.filters[key] ?? "all"`.
@@ -633,7 +634,7 @@ export const m = {
     {#if tab === "general"}
       <FormSection title={s.workspace.title} description={s.workspace.description} layout="stack">
         <!-- What the team sees, answering every keystroke below. -->
-        <Flex align="center" gap="4">
+        <Flex align="center" gap="4" wrap>
           <Avatar alt={workspaceName} shape="rounded" size="xl" decorative />
           <Stack gap="0">
             <strong>{workspaceName}</strong>
@@ -920,9 +921,9 @@ export const m = {
     seriesExpenses: "Expenses",
     todo: "Needs you",
     todos: {
-      overdue: { label: "2 invoices are overdue", description: "Globex, $1,900. The oldest is 12 days late." },
+      admin: { label: "You are the only admin", description: "If you lose access, nobody can change the plan." },
       invites: { label: "1 invite is waiting", description: "Diana Kwan has not accepted yet." },
-      trial: { label: "Initech's trial ends on Friday", description: "They use 9 of 10 seats." },
+      region: { label: "Confirm your time zone", description: "Reports close at midnight in New York." },
     },
     revenueByRegion: "Revenue by region",
     planMix: "Plan mix",
@@ -945,7 +946,7 @@ export const m = {
     formatCurrency,
   } from "@codeatlasdev/ui";
   import { BarChart, LineChart, PieChart } from "@codeatlasdev/ui/charts";
-  import { CreditCard, DollarSign, Hourglass, LayoutDashboard, Mail, UserMinus, UserPlus, Users } from "@lucide/svelte";
+  import { Clock, DollarSign, LayoutDashboard, Mail, ShieldAlert, UserMinus, UserPlus, Users } from "@lucide/svelte";
   import { m } from "#lib/messages.ts";
   import { tone } from "#lib/tones.ts";
 
@@ -962,9 +963,9 @@ export const m = {
   ];
   // What waits for a person today, most urgent first. No rows: say so in one line, do not hide the card.
   const todos = [
-    { ...d.todos.overdue, icon: CreditCard, tone: tone.billing, href: "/billing?status=overdue" },
+    { ...d.todos.admin, icon: ShieldAlert, tone: tone.admin, href: "/users/new" },
     { ...d.todos.invites, icon: Mail, tone: tone.users, href: "/users" },
-    { ...d.todos.trial, icon: Hourglass, tone: tone.dashboard, href: "/accounts/a3" },
+    { ...d.todos.region, icon: Clock, tone: tone.settings, href: "/settings" },
   ];
   const accounts = [
     { id: "a1", name: "Acme", plan: "team", mrr: 4200 },

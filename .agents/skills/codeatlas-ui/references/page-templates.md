@@ -50,7 +50,7 @@ Fullscreen list layout. Built-in search, filters, pagination, empty state.
 
 ```svelte
 <script>
-  import { AppList, Badge, Button, EmptyResults, FilterGroup, Flex, IconButton, SimpleTable, StatusChip, UserCell, formatDate } from '@codeatlasdev/ui';
+  import { AppList, Badge, Button, EmptyResults, FilterGroup, Flex, IconButton, SimpleTable, StatusChip, TableRow, UserCell, formatDate } from '@codeatlasdev/ui';
   import { Pencil, Plus, Trash2, Users } from '@lucide/svelte';
   import { tone } from '#lib/tones.ts'; // catTones(['users', 'admin', 'member'])
 
@@ -86,9 +86,9 @@ Fullscreen list layout. Built-in search, filters, pagination, empty state.
       </thead>
       <tbody>
         {#each list.rows as user (user.id)}
-          <tr>
+          <TableRow href="/users/{user.id}">
             <td class="primary">
-              <UserCell name={user.name} email={user.email} />
+              <UserCell name={user.name} email={user.email} href="/users/{user.id}" />
             </td>
             <td><Badge tone={tone[user.role]} subtle>{roles[user.role]}</Badge></td>
             <td><StatusChip status={user.active ? 'success' : 'neutral'} label={user.active ? 'Active' : 'Inactive'} /></td>
@@ -99,7 +99,7 @@ Fullscreen list layout. Built-in search, filters, pagination, empty state.
                 <IconButton variant="ghost" size="sm" aria-label="Remove {user.name}" onclick={() => remove(user.id)}><Trash2 size={16} /></IconButton>
               </Flex>
             </td>
-          </tr>
+          </TableRow>
         {/each}
       </tbody>
     </SimpleTable>

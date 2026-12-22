@@ -6,6 +6,7 @@ export const CRAFT_DETECTORS = [
 	"ua-appearance",
 	"see-through-bar",
 	"colorless-screen",
+	"cell-offset",
 ] as const;
 
 /** The name of a detector of {@link CRAFT_DETECTORS}. */

@@ -5,7 +5,7 @@ export const craft: RuleTopic = {
 	id: "craft",
 	title: "Craft",
 	summary:
-		"The slips a person notices in the first second: a word cut in two, a gray button of the browser, a bar the page shows through.",
+		"The slips a person notices in the first second: a word cut in two, a crooked column, a gray screen.",
 	rules: [
 		{
 			id: "mid-word-break",
@@ -45,6 +45,18 @@ export const craft: RuleTopic = {
 			severity: "error",
 			checkable: "dom",
 			detector: "see-through-bar",
+		},
+		{
+			id: "cell-offset",
+			title: "Values start where their header starts",
+			check: "No table column has all its values 5 to 28px to the right of the header.",
+			why: "One crooked column makes the table look careless.",
+			fix: "Open a record with `TableRow href` and `UserCell href` or an `<a>`, not a `Button` in the cell.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "cell-offset",
 		},
 		{
 			id: "colorless-screen",

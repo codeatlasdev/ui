@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { devWarn } from '../../utils/dev-warn.js';
   import { ROW_CONTROL } from '../../primitives/selectors.js';
   import type { HTMLAttributes } from 'svelte/elements';
 
@@ -12,8 +13,13 @@
      * focus ring. Events from inline controls (checkbox, button, link, menu, input) never activate it.
      */
     onactivate?: (event: MouseEvent | KeyboardEvent) => void;
+    /**
+     * The record the row opens: a click on any cell follows the link to it. Put that link in the row (`UserCell href`, or
+     * an `<a>` with the same `href`): it is what the keyboard, a screen reader and "open in a new tab" use.
+     */
+    href?: string;
   }
-  let { children, selected = undefined, onactivate, class: className = '', ...rest }: Props = $props();
+  let { children, selected = undefined, onactivate, href, class: className = '', ...rest }: Props = $props();
 
   /** True when the event came from a control inside the row, which owns it. */
   function fromControl(e: Event, row: HTMLElement): boolean {
@@ -22,8 +28,15 @@
   }
 
   function onclick(e: MouseEvent) {
-    if (!onactivate || fromControl(e, e.currentTarget as HTMLElement)) return;
-    onactivate(e);
+    const row = e.currentTarget as HTMLElement;
+    if (fromControl(e, row)) return;
+    if (onactivate) return onactivate(e);
+    // Selecting text in a cell is not opening it.
+    if (getSelection()?.toString()) return;
+    const link = [...row.querySelectorAll<HTMLAnchorElement>('a[href]')].find((a) => a.getAttribute('href') === href);
+    if (!link) devWarn('table-row-href', `<TableRow href="${href}"> has no link to it inside: a keyboard cannot open the row. Use <UserCell href> or an <a> with the same href.`);
+    // The same click on the link, with its keys: Cmd or Ctrl still opens a new tab.
+    else link.dispatchEvent(new MouseEvent('click', e));
   }
   function onkeydown(e: KeyboardEvent) {
     if (!onactivate || e.target !== e.currentTarget) return;
@@ -42,7 +55,7 @@
   class={[className, { 'ca-table-row--interactive': !!onactivate }]}
   aria-selected={selected === undefined ? undefined : selected}
   tabindex={onactivate ? 0 : undefined}
-  onclick={onactivate ? onclick : undefined}
+  onclick={onactivate || href ? onclick : undefined}
   onkeydown={onactivate ? onkeydown : undefined}
 >
   {@render children?.()}

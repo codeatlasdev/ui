@@ -99,8 +99,10 @@ export const ENTRIES: Entry[] = [
 	peers("./testing/detectors", "testing/detectors.js", ["*/focus-after-tap.js", ...IGNORE]),
 	peers("./testing/detectors/craft", "testing/detectors/craft.js", [
 		"*/colorless-screen.js",
+		"*/cell-offset.js",
 		...IGNORE,
 	]),
+	subpath("detectors: cell-offset", "testing/detectors/cell-offset.js"),
 	subpath("detectors: colorless-screen", "testing/detectors/colorless-screen.js"),
 	subpath("detectors: focus-after-tap", "testing/detectors/focus-after-tap.js"),
 	peers("./testing/detectors/opt-in", "testing/detectors/opt-in.js", IGNORE),

@@ -196,7 +196,7 @@ const fullName = $derived(`${first} ${last}`);
 | `focus-offscreen` | Tab never lands outside the viewport | Remove `tabindex` or `visibility` tricks on hidden content: use `inert` or `hidden` on what is off screen, and `Drawer` or `Sheet` for panels that slide in. |
 | `focus-after-tap` | Activating a control keeps focus in place | Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back. |
 | `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
-| `focus-return` | Escape gives focus back to the trigger | Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus themselves) and back them with history only through `OverlayHistory`, which adds the entry without a navigation that resets focus. Your own overlay calls `trigger.focus()` once it closes. |
+| `focus-return` | Escape gives focus back to the trigger | Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus) and back them with history only through `OverlayHistory`. Your own overlay calls `trigger.focus()` once it closes. |
 | `focus-indicator-appearance` | The focus indicator is at least 2 px and 3:1 | Draw focus with `--ca-focus-ring` and `--ca-focus-offset` only; do not thin it or recolor it in the app. |
 
 ### Controls
@@ -212,6 +212,7 @@ const fullName = $derived(`${first} ${last}`);
 | `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word`, not `anywhere`: with `anywhere` the smallest width of the box is one letter, so a table or a grid takes the rest away. Then give the column room, shorten the label, or let the row stack. |
 | `ua-appearance` | No control wears the browser's own look | Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count), next to its radius and padding. |
 | `see-through-bar` | What stays in place hides what scrolls under it | Fill it with `var(--ca-surface-raised)` or `var(--ca-surface-overlay)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: do not set a translucent background on them. |
+| `cell-offset` | Values start where their header starts | Open a record with `TableRow href` and `UserCell href` or an `<a>`, not a `Button` in the cell. |
 | `colorless-screen` | A screen has more colour than its buttons | Give each kind a colour (`catTones`) with `IconTile` or `Badge`, a person a `UserCell`, a product an `Image`, the page its module's `icon` and `tone`. |
 
 ### Layout and navigation
@@ -230,7 +231,7 @@ const fullName = $derived(`${first} ${last}`);
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
-| `dead-area` | The first desktop screen has no large empty rectangle | In this order: move the help, the preview or the recent activity into the `aside` of `PageShell` or `Screen`; give a short list its next step right under it; use an `EmptyState` with a `scene` when there is nothing yet; open the detail beside the list (`MasterDetail`). Centering the content or stretching one column is not a fix. |
+| `dead-area` | The first desktop screen has no large empty rectangle | In this order: a preview, help or recent activity in the `aside` of the page; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Centering or stretching is not a fix. |
 | `long-page` | An app screen is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
 | `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
