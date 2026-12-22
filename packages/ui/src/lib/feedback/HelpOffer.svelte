@@ -26,7 +26,8 @@
   }
   let { class: className = '', signal, onaccept, ondismiss, ...rest }: Props = $props();
 
-  const text = $derived(signal === 'rage-click' ? t().helpOffer.rageClick : signal ? t().helpOffer.invalidSubmit : '');
+  const line = { 'rage-click': 'rageClick', 'dead-click': 'rageClick', 'disabled-click': 'disabledClick', 'invalid-submit': 'invalidSubmit' } as const;
+  const text = $derived(signal ? t().helpOffer[line[signal]] : '');
 
   $effect(() => {
     if (text) announce(text);
