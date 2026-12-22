@@ -7,6 +7,7 @@
   import NavModuleBadge from './NavModuleBadge.svelte';
   import { hideUnderKeyboard } from './bottom-nav-keyboard.js';
   import './bottom-nav-keyboard.css';
+  import './bottom-nav-indicator.css';
   import { isPlainClick, routeLink } from '../../utils/route-link.js';
   import { findActiveHrefIndex, firstModulePath, hasModuleBadge, moduleName, startsGroup, type Navigate, type NavDestination, type NavModule, type NavMoreGroup, type NavMoreSheetProps } from './types.js';
   const t = useMessages(appShell);
@@ -51,6 +52,11 @@
     groups?: NavMoreGroup[];
     /** Extra content in the "More" sheet under the modules (search, account, sign out). */
     overflow?: Snippet;
+    /**
+     * The sliding mark of the current tab: `line` (default), a thin bar on the top edge drawn after `slideMarkers()`;
+     * `pill`, a filled shape behind the icon and label (`--ca-bottom-nav-indicator-bg`), with no setup.
+     */
+    indicator?: 'line' | 'pill';
     class?: string;
   }
 
@@ -67,6 +73,7 @@
     moreSheet,
     groups,
     overflow,
+    indicator = 'line',
     class: className = '',
   }: Props = $props();
 
@@ -148,7 +155,7 @@
   <span class="ca-bottom-nav__more-label">{mod.label}</span>
 {/snippet}
 
-<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation} style="--ca-nav-n:{visibleIdx.length + (overflowing ? 1 : 0)}" {@attach fixedBar('bottom')} {@attach hideUnderKeyboard}>
+<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation} data-indicator={indicator} style="--ca-nav-n:{visibleIdx.length + (overflowing ? 1 : 0)}" {@attach fixedBar('bottom')} {@attach hideUnderKeyboard}>
   {#each visibleIdx as i}
     {@const mod = items[i]}
     {@const href = hrefOf(i)}
@@ -302,47 +309,6 @@
 
     .ca-bottom-nav__btn--active {
       color: var(--ca-brand-text);
-    }
-
-    /* Sliding indicator (`slideMarkers()` from @codeatlasdev/ui/motion, #1098): one bar over the tabs, moved by
-       custom properties alone. The columns are equal, so tab i of n is i whole bar-widths from the start; the
-       transition runs on the duration token (0 under reduced motion). `--ca-nav-n` is set on the bar. Up to 8 tabs. */
-    :global(:root[data-ca-markers] .ca-bottom-nav) {
-      --ca-nav-i: 0;
-    }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(2).ca-bottom-nav__btn--active)) { --ca-nav-i: 1; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(3).ca-bottom-nav__btn--active)) { --ca-nav-i: 2; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(4).ca-bottom-nav__btn--active)) { --ca-nav-i: 3; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(5).ca-bottom-nav__btn--active)) { --ca-nav-i: 4; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(6).ca-bottom-nav__btn--active)) { --ca-nav-i: 5; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(7).ca-bottom-nav__btn--active)) { --ca-nav-i: 6; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(8).ca-bottom-nav__btn--active)) { --ca-nav-i: 7; }
-    :global(:root[data-ca-markers] .ca-bottom-nav::before) {
-      content: '';
-      position: absolute;
-      top: 0;
-      inset-inline-start: var(--ca-safe-left);
-      width: calc((100% - var(--ca-safe-left) - var(--ca-safe-right)) / var(--ca-nav-n));
-      height: var(--ca-border-width-focus);
-      box-sizing: border-box;
-      border-inline: var(--ca-space-4) solid transparent;
-      background: var(--ca-brand-fill);
-      background-clip: padding-box;
-      border-radius: var(--ca-radius-pill);
-      translate: calc(var(--ca-nav-i) * 100%) 0;
-      opacity: 0;
-      transition:
-        translate var(--ca-duration-base) var(--ca-ease-standard),
-        opacity var(--ca-paint-fast) var(--ca-ease-standard);
-      pointer-events: none;
-    }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> .ca-bottom-nav__btn--active)::before) {
-      opacity: 1;
-    }
-    @media (forced-colors: active) {
-      :global(:root[data-ca-markers] .ca-bottom-nav::before) {
-        background-color: Highlight;
-      }
     }
 
     /* A group of the "More" list starts on its own row, under a hairline. */
