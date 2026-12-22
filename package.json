@@ -70,7 +70,7 @@
 		"release:check": "node scripts/release/smoke.js",
 		"lighthouse": "bun scripts/test/test-run.ts bun scripts/test/lighthouse.ts",
 		"clean": "rm -rf packages/ui/dist site/dist site/.astro",
-		"clean:caches": "bun scripts/lib/caches.ts",
+		"clean:caches": "bun scripts/lib/clean-caches.ts",
 		"postinstall": "bun scripts/workflow/install-hooks.ts"
 	},
 	"dependencies": {

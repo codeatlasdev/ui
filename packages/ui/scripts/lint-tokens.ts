@@ -1,6 +1,4 @@
 // Guards the CSS rules that broke glass or layout in production before.
-// Run: bun scripts/lint-tokens.ts   (exit 1 on any violation; wired into `validate`)
-//
 // Declaration-level rules a CSS parser reads natively live in ast-grep (`scripts/lint/ast-grep/rules`, #1918):
 // css-backdrop-owner, css-backdrop-order, css-viewport-unit and media-literal (with an autofix). What stays here
 // needs a whole-file view, a selector test or syntax tree-sitter-css cannot parse (range media, layer lists):
@@ -20,8 +18,8 @@
 //                    `outline: none`, is debt counted per file; scripts/focus-ratchet.json holds the
 //                    ceiling, which only goes down (`--update-focus` lowers it, never raises it).
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative } from "node:path";
+import { cli } from "../../../scripts/lib/cli.ts";
 import { walkFiles } from "../src/cli/paths.ts";
 import { BREAKPOINTS } from "../src/lib/components/Layout/breakpoints.ts";
 import { inputFontFindings } from "./lint-input-font.ts";
@@ -239,19 +237,21 @@ const walk = (dir: string) =>
 		test: (name) => /\.(css|svelte|astro|ts|js)$/.test(name),
 	});
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	const here = dirname(fileURLToPath(import.meta.url));
+if (import.meta.main) {
+	const { flags } = cli({
+		usage: "usage: bun run --cwd packages/ui lint:tokens [--update-focus]   (lowers its ceilings)",
+		options: { "update-focus": { type: "boolean" } },
+	});
+	const REPO = join(import.meta.dir, "../../..");
+	const lib = join(REPO, "packages/ui/src/lib");
 	// The package and the docs site share the contract.
-	const lib = join(here, "../src/lib");
-	const roots = [lib, join(here, "../../../site/src")];
-	const all: Violation[] = [];
-	for (const root of roots)
-		for (const f of walk(root))
-			all.push(...lintSource(relative(join(here, "../../.."), f), readFileSync(f, "utf8")));
+	const all = [lib, join(REPO, "site/src")].flatMap((root) =>
+		walk(root).flatMap((f) => lintSource(relative(REPO, f), readFileSync(f, "utf8")))
+	);
 	for (const x of all) console.error(`${x.file}:${x.line}  [${x.rule}] ${x.message}`);
 
 	// Focus ratchet: package files only; base.css is the one focus system.
-	const ratchetFile = join(here, "focus-ratchet.json");
+	const ratchetFile = join(import.meta.dir, "focus-ratchet.json");
 	const now: Record<string, FocusDebt> = {};
 	for (const f of walk(lib)) {
 		const rel = relative(lib, f).split("\\").join("/");
@@ -261,7 +261,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		if (d.focus || d.outlineNone) now[rel] = d;
 	}
 	const ceiling: Record<string, FocusCeiling> = JSON.parse(readFileSync(ratchetFile, "utf8"));
-	if (process.argv.includes("--update-focus")) {
+	if (flags["update-focus"]) {
 		const lowered: Record<string, FocusCeiling> = {};
 		for (const [file, max] of Object.entries(ceiling)) {
 			const d = now[file];

@@ -1,18 +1,18 @@
 /**
  * `bun run test`: every unit, DOM and server-render test, each layer with the flags it needs.
- *
- *   bun run test                        all of them
- *   bun run test <file|folder|part>…    only the matching files (a `*.slow.ts` or `*.e2e.ts` by its full path)
- *   bun run test Dialog -t "Escape"     `bun test` flags go through
- *   bun run test --layer=dom            one layer (`unit`, `site`, `dom`, `ssr`)
  */
 import { existsSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { helpOnly } from "../lib/cli.ts";
 import { die } from "../lib/proc.ts";
 import { LAYERS, type Layer, layerArgs, plan, splitArgs } from "./layers.ts";
 
 const ROOT = join(import.meta.dir, "../..");
-const argv = process.argv.slice(2);
+const argv =
+	helpOnly(`usage: bun run test                        every unit, DOM and server-render test
+       bun run test <file|folder|part>…    only the matching files (a *.slow.ts or *.e2e.ts by its full path)
+       bun run test Dialog -t "Escape"     flags of \`bun test\` go through
+       bun run test --layer=dom            one layer: ${LAYERS.map((l) => l.name).join(", ")}`);
 const only = argv.find((a) => a.startsWith("--layer="))?.slice("--layer=".length);
 const { flags, targets } = splitArgs(argv.filter((a) => !a.startsWith("--layer=")));
 

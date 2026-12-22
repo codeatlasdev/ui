@@ -2,24 +2,23 @@
 /**
  * Every dependency of the monorepo against npm `latest`, and what stops the ones that are behind.
  *
- *   bun run deps            the ones behind: ready, aging (younger than bunfig's minimumReleaseAge) or held (holds.ts)
- *   bun run deps --json     every row, for an agent
- *   bun run deps --write    bump the ready ones in every package.json and install
- *
  * `bun outdated` leaves out a version the release-age guard blocks, so a package reads as current when it is not.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { cli } from "../lib/cli.ts";
 import { die, run } from "../lib/proc.ts";
 import { ageMs, bump, type Pin, pinsOf, type Registry, rowOf, table } from "./plan.ts";
 
 const ROOT = join(import.meta.dir, "../..");
 const FILES = ["package.json", "packages/ui/package.json", "site/package.json"];
-const FLAGS = ["--json", "--write"];
 
-const flags = process.argv.slice(2);
-const unknown = flags.find((f) => !FLAGS.includes(f));
-if (unknown) die(`deps: unknown option "${unknown}" (${FLAGS.join(", ")})`);
+const { flags } = cli({
+	usage: `usage: bun run deps            the ones behind npm: ready, aging (younger than bunfig's minimumReleaseAge) or held (holds.ts)
+       bun run deps --json     every dependency, as JSON rows
+       bun run deps --write    bump the ready ones in every package.json and install`,
+	options: { json: { type: "boolean" }, write: { type: "boolean" } },
+});
 
 const read = (f: string) => readFileSync(join(ROOT, f), "utf8");
 const byName = Map.groupBy(
@@ -48,9 +47,9 @@ const rows = await Promise.all(
 	)
 ).catch((e: Error) => die(`deps: ${e.message}. Check the network and run it again.`));
 
-console.log(flags.includes("--json") ? JSON.stringify(rows, null, "\t") : table(rows));
+console.log(flags.json ? JSON.stringify(rows, null, "\t") : table(rows));
 
-if (flags.includes("--write")) {
+if (flags.write) {
 	if (!rows.some((r) => r.status === "ready")) process.exit(0);
 	for (const f of FILES) writeFileSync(join(ROOT, f), bump(f, read(f), rows));
 	run("bun", ["install"], { cwd: ROOT, inherit: true });

@@ -1,7 +1,8 @@
-/** Decisions and git helpers of scripts/workflow/issue.ts (tests: packages/ui/tests/tooling/issue-workflow.test.ts). */
 import { existsSync, realpathSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { $ } from "bun";
+/** Decisions and git helpers of scripts/workflow/issue.ts (tests: packages/ui/tests/tooling/issue-workflow.test.ts). */
+import { refuse } from "../lib/cli.ts";
 import { gitCommonDir } from "./gated.ts";
 
 export const REPO_OWNER = "codeatlasdev";
@@ -91,3 +92,13 @@ export async function removeWorktree(root: string, path: string): Promise<void> 
 		Bun.spawnSync(["cmd", "/d", "/c", "rmdir", "/s", "/q", `\\\\?\\${resolve(path)}`]);
 	if (existsSync(path)) throw new Error(`${path} is still on disk after git deregistered it`);
 }
+
+/** `2169` or `#2169` as the number `gh` takes; undefined for anything else. */
+export const issueNumber = (arg = ""): string | undefined => /^#?(\d+)$/.exec(arg)?.[1];
+
+/** The issue number of `bun run <command> <arg>`; anything else ends the command. */
+export const issueArg = (command: string, arg?: string): string =>
+	issueNumber(arg) ??
+	refuse(
+		`${command} needs an issue number${arg ? `, not "${arg}"` : ""}: bun run ${command} 123 (--help for the rest)`
+	);

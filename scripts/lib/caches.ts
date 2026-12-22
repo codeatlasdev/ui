@@ -2,9 +2,7 @@
 /**
  * Everything our tooling writes outside the source tree, with a hard size cap and an age limit each, in ONE table.
  *
- *   bun scripts/lib/caches.ts            show the size of every store and what an eviction would free (`clean:caches`)
- *   bun scripts/lib/caches.ts --clean    evict now
- *
+ * `bun run clean:caches` (clean-caches.ts) shows them and evicts by hand.
  * `evict` also runs at the start of every top-level `scripts/test/test-run.ts` run, so a store never outgrows its cap between two
  * manual cleanups. Eviction is by age first, then least-recently-used until the cap holds; a store with a `prefix`
  * only ever touches entries of that name, so another tool's files in the same directory are safe.
@@ -98,7 +96,7 @@ interface Entry {
 	used: number;
 }
 
-function entriesOf(store: Store): Entry[] {
+export function entriesOf(store: Store): Entry[] {
 	if (!existsSync(store.dir)) return [];
 	return readdirSync(store.dir)
 		.filter((name) => !store.prefix || name.startsWith(store.prefix))
@@ -135,18 +133,4 @@ export function evictAll(dryRun = false): { removed: number; freed: number } {
 			freed: 0,
 		}
 	);
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	const clean = process.argv.includes("--clean");
-	const mb = (n: number) => `${(n / MB).toFixed(1)} MB`;
-	for (const s of STORES) {
-		const size = entriesOf(s).reduce((sum, e) => sum + e.bytes, 0);
-		const count = entriesOf(s).length;
-		const { removed, freed } = evict(s, !clean);
-		console.log(
-			`${s.name.padEnd(20)} ${String(count).padStart(5)} entries ${mb(size).padStart(9)}  cap ${mb(s.maxBytes)}, ${s.maxAgeHours} h  ${clean ? "freed" : "would free"} ${removed} (${mb(freed)})`
-		);
-	}
-	if (!clean) console.log("\nbun run clean:caches -- --clean   to free it");
 }

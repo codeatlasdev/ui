@@ -41,7 +41,7 @@ export const DUPES: Measure = {
 	unit: "copied blocks",
 	limitOf: () => 0,
 	fix: "move the shared part to one module, snippet, component or stylesheet and use it from both",
-	update: "bun run lint:dupes -- --update",
+	command: "bun run lint:dupes",
 };
 
 /** Copied blocks per file: each clone counts once for each side (twice when both sides are in the same file). */
@@ -74,4 +74,4 @@ export async function measure(): Promise<Record<string, number>> {
 }
 
 if (import.meta.main)
-	runRatchet(join(import.meta.dir, "dupe-ratchet.json"), await measure(), DUPES, "dupe ratchet");
+	await runRatchet(join(import.meta.dir, "dupe-ratchet.json"), measure, DUPES, "dupe ratchet");

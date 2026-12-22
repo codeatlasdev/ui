@@ -14,8 +14,14 @@
  */
 import { existsSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
+import { cli } from "../../../scripts/lib/cli.ts";
 import { INPUTS, PKG, ROOT, toolVersions } from "./build-inputs.ts";
 import { contentKey, upToDate } from "./content-hash.ts";
+
+cli({
+	usage: `usage: bun run build:pkg   build packages/ui/dist; stops at once when no input changed
+CA_BUILD_COLD=1 always builds.`,
+});
 
 const stamp = join(PKG, "dist/.ca-input-hash");
 

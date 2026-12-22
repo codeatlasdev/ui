@@ -31,7 +31,7 @@ export const LITERALS: Measure = {
 	unit: "literal values",
 	limitOf: () => 0,
 	fix: "use a --ca-* token, or a named --ca-<component>-<property> for a geometry the scale lacks",
-	update: "bun run lint:literals -- --update",
+	command: "bun run lint:literals",
 };
 
 /** Written-out values of every counted file that has any. */
@@ -51,4 +51,9 @@ export function measure(): Record<string, number> {
 }
 
 if (import.meta.main)
-	runRatchet(join(import.meta.dir, "literal-ratchet.json"), measure(), LITERALS, "literal ratchet");
+	await runRatchet(
+		join(import.meta.dir, "literal-ratchet.json"),
+		measure,
+		LITERALS,
+		"literal ratchet"
+	);

@@ -5,6 +5,7 @@
  * values) are two measures on this engine.
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import { cli } from "../lib/cli.ts";
 
 export interface Measure {
 	/** What is counted, for messages: "lines", "literal values". */
@@ -13,8 +14,8 @@ export interface Measure {
 	limitOf: (file: string) => number;
 	/** How to get under the limit, for messages. */
 	fix: string;
-	/** The command that lowers the ceilings. */
-	update: string;
+	/** The command that checks; with `--update` it lowers the ceilings. */
+	command: string;
 }
 
 /** One message per file over its limit or ceiling, and per ceiling that no longer matches the tree. */
@@ -35,9 +36,12 @@ export function checkCeilings(
 	}
 	for (const [file, max] of Object.entries(ceiling)) {
 		const n = now[file];
-		if (n === undefined) out.push(`${file}: gone or no longer counted: run \`${m.update}\``);
+		if (n === undefined)
+			out.push(`${file}: gone or no longer counted: run \`${m.command} --update\``);
 		else if (n < max)
-			out.push(`${file}: ${n} ${m.unit}, ceiling ${max}: run \`${m.update}\` to lower it`);
+			out.push(
+				`${file}: ${n} ${m.unit}, ceiling ${max}: run \`${m.command} --update\` to lower it`
+			);
 	}
 	return out;
 }
@@ -57,14 +61,20 @@ export function lowerCeilings(
 }
 
 /** Runs a ratchet as a command: `--update` lowers, then the check prints and sets the exit code. */
-export function runRatchet(
+export async function runRatchet(
 	file: string,
-	now: Record<string, number>,
+	measure: () => Record<string, number> | Promise<Record<string, number>>,
 	m: Measure,
 	tag: string
-): void {
+): Promise<void> {
+	const { flags } = cli({
+		usage: `usage: ${m.command}            ${m.unit} per file against their ceilings
+       ${m.command} --update   lower the ceilings to the current counts (never raises one)`,
+		options: { update: { type: "boolean" } },
+	});
+	const now = await measure();
 	const read = (): Record<string, number> => JSON.parse(readFileSync(file, "utf8"));
-	if (process.argv.includes("--update")) {
+	if (flags.update) {
 		const lowered = lowerCeilings(now, read(), m.limitOf);
 		const sorted = Object.fromEntries(
 			Object.entries(lowered).sort(([a], [b]) => a.localeCompare(b))

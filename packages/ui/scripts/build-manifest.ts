@@ -15,19 +15,13 @@
  *                         references/components/<Name>.md, references/exports/<entry>.md, the two indexes,
  *                         incorrect-correct.md, tokens.md, rules.md, demos.md and the Need -> Component block of SKILL.md
  *
- *   bun scripts/build-manifest.ts [--check]
- *
- * How: every public entry (`.`, `./charts`, `./map`, `./sound`, `./motion`, `./table`, `./code`, `./forms`, `./media`, `./commerce`, `./qr`, `./markdown`) is
- * parsed with the TypeScript compiler API to find `export { default as X } from
- * "*.svelte"`. Each component goes through svelte2tsx (valid TS for `lang="ts"`,
- * `generics`, runes), then the AST of that output gives the `$props()` type
- * (own members only; inherited HTML attributes are reported as `extends`), the
- * destructuring defaults, JSDoc and which props are `$bindable`. Everything else an entry
- * exports (stores, functions, types, Vite/Astro/Kit helpers) is resolved with a TypeScript
- * `Program` over the entry files and reported with its signature and JSDoc summary.
+ * How: every public entry (`API_ENTRIES`) is parsed with the TypeScript compiler API to find its components. Each goes
+ * through svelte2tsx, and the AST of that output gives the `$props()` type (own members only; inherited HTML attributes
+ * are `extends`), the defaults, JSDoc and `$bindable`. A TypeScript `Program` resolves everything else an entry exports.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { cli } from "../../../scripts/lib/cli.ts";
 import { loadMigrations, migrationMarkdown } from "../src/cli/migrations.ts";
 import { relPosix } from "../src/cli/paths.ts";
 import { buildAtlasFile } from "./atlas-markdown.ts";
@@ -117,6 +111,12 @@ export const TREE_OUTPUTS = [
 ];
 
 if (import.meta.main) {
+	const { flags } = cli({
+		usage: `usage: bun run --cwd packages/ui manifest           write dist/*.json and the site's public API files
+       bun run --cwd packages/ui manifest --skill   also rewrite the generated skill references
+       bun run --cwd packages/ui manifest --check   validate the demo catalog, write nothing`,
+		options: { check: { type: "boolean" }, skill: { type: "boolean" } },
+	});
 	const manifest = buildManifest();
 	const tokens = buildTokens();
 	const guides = buildGuides();
@@ -130,7 +130,7 @@ if (import.meta.main) {
 		console.error(`demo catalog (site/src/demos/catalog.ts):\n  ${errors.join("\n  ")}`);
 		process.exit(1);
 	}
-	if (process.argv.includes("--check")) {
+	if (flags.check) {
 		const bare = manifest.components.filter((c) => !c.props.length && !c.snippets.length);
 		console.log(
 			`${manifest.components.length} components (${bare.length} without own props), ${tokens.length} tokens, ${guides.length} guides, ${catalog.length} demos`
@@ -185,7 +185,7 @@ if (import.meta.main) {
 					writeFileSync(join(base, name), body);
 				}
 		}
-		if (process.argv.includes("--skill")) {
+		if (flags.skill) {
 			// A removed component's file must go too: the two directories belong to the generator.
 			for (const dir of SKILL_GENERATED_DIRS)
 				rmSync(join(SKILL_DIR, dir), { recursive: true, force: true });

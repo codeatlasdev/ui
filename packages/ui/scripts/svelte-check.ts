@@ -6,6 +6,9 @@
  */
 import { rmSync } from "node:fs";
 import { delimiter, join } from "node:path";
+import { cli } from "../../../scripts/lib/cli.ts";
+
+cli({ usage: "usage: bun run check:svelte   svelte-check on the package; warnings fail" });
 
 const PKG = join(import.meta.dir, "..");
 rmSync(join(PKG, ".svelte-kit/.svelte-check"), { recursive: true, force: true });

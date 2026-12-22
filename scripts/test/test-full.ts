@@ -13,6 +13,11 @@
 import { spawn, spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cli } from "../lib/cli.ts";
+
+cli({
+	usage: "usage: bun run test:full   the release gate: cold build, site, every test, fixtures",
+});
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const testRun = (cmd: string[]) => [join(ROOT, "scripts/test/test-run.ts"), ...cmd];

@@ -2,10 +2,10 @@
  * Builds the React UI equivalence table (#383) from `equivalents/react-ui.json`:
  *   dist/equivalents.json   the rows, with the import path of every target taken from the manifest
  *   migrate-react.mdx       the table between the `equivalents` markers, so the guide cannot drift
- * `--check` fails instead of writing when the guide is stale (the unit test runs the same comparison).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { cli } from "../../../scripts/lib/cli.ts";
 import { equivalentsMarkdown, loadEquivalents } from "../src/cli/equivalents.ts";
 import { buildManifest } from "./build-manifest.ts";
 
@@ -23,6 +23,11 @@ export function withTable(guide: string, table: string): string {
 }
 
 if (import.meta.main) {
+	const { flags } = cli({
+		usage: `usage: bun run --cwd packages/ui equivalents           write the React equivalence table
+       bun run --cwd packages/ui equivalents --check   fail when migrate-react.mdx is stale`,
+		options: { check: { type: "boolean" } },
+	});
 	const rows = loadEquivalents();
 	const manifest = buildManifest();
 	const entryOf = Object.fromEntries(
@@ -49,7 +54,7 @@ if (import.meta.main) {
 	if (existsSync(GUIDE)) {
 		const guide = readFileSync(GUIDE, "utf8");
 		const next = withTable(guide, equivalentsMarkdown(rows));
-		if (process.argv.includes("--check")) {
+		if (flags.check) {
 			if (next !== guide) {
 				console.error("migrate-react.mdx is stale: run `bun run --cwd packages/ui equivalents`");
 				process.exit(1);
