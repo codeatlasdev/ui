@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // An agent runs the commands and opens the paths the contributor docs name. Eight stale ones were found at once
@@ -19,6 +19,9 @@ const DOCS = [
 	"README.md",
 	"docs/library-guide.md",
 	"docs/css-api.md",
+	"docs/component-css.md",
+	"docs/gallery-index.md",
+	"docs/evidence-rules.md",
 ];
 
 /** Inline code spans and fenced code of a markdown file. */
@@ -26,6 +29,15 @@ const code = (md: string) => [
 	...[...md.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map((m) => m[1]),
 	...[...md.replace(/^```[^\n]*\n[\s\S]*?^```/gm, "").matchAll(/`([^`\n]+)`/g)].map((m) => m[1]),
 ];
+
+// Every agent session loads AGENTS.md whole. It was 47 kB, a third of it about one kind of task (#2175): what applies
+// to some changes only goes in a file under docs/, with a row in "Read before you touch". The cap is never raised.
+it("AGENTS.md stays under the cap and links every contributor guide", () => {
+	const md = read("AGENTS.md");
+	expect(Buffer.byteLength(md)).toBeLessThanOrEqual(34_500);
+	const guides = readdirSync(join(ROOT, "docs")).filter((f) => f.endsWith(".md"));
+	expect(guides.filter((f) => !md.includes(`](docs/${f})`))).toEqual([]);
+});
 
 describe("contributor docs name only what exists", () => {
 	for (const doc of DOCS) {

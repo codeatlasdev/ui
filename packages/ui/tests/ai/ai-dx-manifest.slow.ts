@@ -49,6 +49,7 @@ describe("agent guidance teaches only current API (#384)", () => {
 	const files = [
 		"AGENTS.md",
 		"docs/library-guide.md",
+		"docs/component-css.md",
 		".agents/skills/codeatlas-ui/SKILL.md",
 		...["layout", "page-templates", "appshell", "usage-examples", "incorrect-correct"].map(
 			(f) => `.agents/skills/codeatlas-ui/references/${f}.md`

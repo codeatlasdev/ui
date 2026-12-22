@@ -2,8 +2,6 @@
 
 If you are building an app that uses `@codeatlasdev/ui` (not working on this repository), read "Critical rules" below and [docs/library-guide.md](docs/library-guide.md); "Issue workflow" and "Tests" are for contributors. Recipes: https://ui.codeatlas.com.br/docs/getting-started/recipes/ . Choosing between components: https://ui.codeatlas.com.br/docs/getting-started/choosing/ . Common workarounds: https://ui.codeatlas.com.br/docs/getting-started/workarounds/. Upgrading between majors: https://ui.codeatlas.com.br/docs/getting-started/upgrading/
 
-This document covers everything an AI agent needs to know to work in this repository.
-
 ## Start here (contributors and agents)
 
 Instructions, not an overview: an evaluation of context files found that agents follow their instructions while repository overviews add cost without raising task success ([Gloaguen et al., 2026](https://arxiv.org/abs/2602.11988)). Read the rest of this file only for the section your task touches.
@@ -18,13 +16,26 @@ Dependencies stay at npm `latest`: `bun run deps` says which are behind and why 
 
 Every command is TypeScript or JavaScript run by Bun, so it behaves the same on Windows, macOS and Linux; never add a `sh` script, a `:`-joined `PATH` (use `path.delimiter`), or a `/`-only path split to the tooling. The one exception is the release smoke test (`node scripts/release/smoke.js --smoke`): it installs the tarball with npm and builds it under Node, the way a consumer does.
 
+## Read before you touch
+
+These rules apply to one kind of work, so they are not in this file. Open the one your change needs first; the gates hold it to them.
+
+|You are about to change|Read|
+|---|---|
+|A component, its CSS, a preset, a string it shows, a surface with blur, a size limit|[docs/component-css.md](docs/component-css.md)|
+|A component, a demo or a page that uses the library (layouts, components by area, forms, tokens, stores)|[docs/library-guide.md](docs/library-guide.md); props come from the generated skill references and the MCP server, never from memory|
+|A public `ca-*` class or a component token|[docs/css-api.md](docs/css-api.md)|
+|A demo or its `Variant.meta.json`|[docs/gallery-index.md](docs/gallery-index.md)|
+|A Concepts page, the atlas, any claim about users|[docs/evidence-rules.md](docs/evidence-rules.md)|
+|The agent skills, `check`, `audit` or the rules registry|the ADRs in `docs/adr/`|
+
 ---
 
 ## What this project is
 
 `@codeatlasdev/ui` is CodeAtlas's UI package. It is a Svelte 5 library published publicly on npm. Every company frontend imports components, tokens and styles from here.
 
-It is theme-driven: one `ThemeOptions` object (preset color, scheme, `defaultStyle`, radius, density, fonts, paper) decides how every component looks. `defaultStyle` is one knob of that object and defaults to `solid` (opaque paper, no blur); `flat`, `outlined`, `tonal`, `clay`, `neumorphic`, `frosted`, `glass` and `chrome` are the other options. Glass is opt-in, never the default and never the identity: write examples and screens for the default style, and read "Glass and frosted styles" below only when blur is in play.
+It is theme-driven: one `ThemeOptions` object (preset color, scheme, `defaultStyle`, radius, density, fonts, paper) decides how every component looks. `defaultStyle` is one knob of that object and defaults to `solid` (opaque paper, no blur); `flat`, `outlined`, `tonal`, `clay`, `neumorphic`, `frosted`, `glass` and `chrome` are the other options. Glass is opt-in, never the default and never the identity: write examples and screens for the default style, and read "Glass and frosted styles" in [docs/component-css.md](docs/component-css.md) only when blur is in play.
 
 ---
 
@@ -136,19 +147,6 @@ Accessibility rules (package and apps):
 
 ---
 
-## The gallery index (demo facets)
-
-Every numbered demo (`site/src/demos/<group>/<page>/<Variant>.svelte`, id in `site/src/demos/catalog.ts`) has a `Variant.meta.json` sidecar, and the sidecar carries an `index` block: the facets the gallery filters and searches on. `bun run --cwd packages/ui manifest -- --check` (and every build) fails when the block is missing or wrong, so a new demo cannot ship without it.
-
-- **Facets:** `kind` + `subtype`, `industry[]`, `style[]` (a `designStyle` id or one of the planned recipes), `motion` (`none` state-free, `subtle` state change, `expressive` entrance/scroll/loop, `immersive` physics/3D/shader/cursor-driven scene), `interaction[]`, `layout`, `colorMode`, `density`, `tech[]`, `cost`, `components[]`, `aliases[]` (lowercase search synonyms), `related[]` (catalog ids), `a11y { reducedMotion, keyboard }`, `added` (ISO date). The closed vocabularies live in `packages/ui/scripts/index-schema.ts`; an unknown value fails the check.
-- **Inferred, never hand-typed:** `kind`, `subtype`, `components` (must equal the package imports of the demo), `tech`, `cost`, `added`. For a new demo run `bun packages/ui/scripts/index-backfill.ts` (it keeps every value already in a sidecar and fills these), then write `industry`, `style`, `motion`, `interaction`, `layout`, `colorMode`, `density`, `aliases`, `related` and `a11y.keyboard` by reading what the demo renders. Do not copy another demo's block.
-- **Id ranges:** ids stay append-only; 3 digits to 999, 4 digits from 1000. `ID_RANGES` in `index-schema.ts` reserves a block per kind (components 001-299, 400-999 and 5000-5999, motion 300-399 by subtype, sections 1000-2999 in blocks of 100 per subtype, backgrounds 3000-3199, techniques 3200-3399, 3D 3400-3499, shaders 3500-3599, pages 4000-4499, templates 4500-4999). The check fails when an id sits outside the block of its `kind`/`subtype`. Four legacy ids (`256`, `387-389`) are exempt (`LEGACY_OUT_OF_RANGE`); a new id never is.
-- **Publishing gate:** a hand-read facet reaches `index.json`, the markdown twins and every filter only when the one-sided 95% upper bound of its error rate on a seeded, folder-stratified audit is at most 5% (`AUDIT`, `errorUpperBound`, `MAX_ERROR_RATE` in `index-schema.ts`). 0 wrong of 73 reads is "at most ~4% wrong", never "0%". A field above the limit stays in the sidecar, marked `"review": { "<field>": "pending" }`, validated but hidden until it is corrected and re-audited with a new seed; flip it in `AUDIT` only with the new numbers. Only 203 of 385 entries were ever re-read; the other 182 hold the first pass's value as corrected by rules, and are unverified beyond them. Today `industry` is pending (5 wrong of 73, upper bound ~14%). Never fix a field by editing the sample you measured it on: re-audit on entries you have not read.
-- **Output:** the manifest build writes `site/public/api/v1/index.json` (every entry with its facets and per-facet counts) and one markdown twin per id at `site/public/gallery/<id>.md`. Both are generated: never edit them; commit the regenerated files.
-- **Originality:** write every title, summary, alias and prompt in our own words. Never name, link to or credit an external site or product in a demo, sidecar or generated file (`packages/ui/tests/site/demos-index.slow.ts` scans the sidecars).
-
----
-
 ## Critical rules
 
 0. **Test first, always.** Every bug fix and issue starts with a regression test that reproduces the problem. Run it and confirm it fails on the current code, then fix, then confirm it passes. A PR reports that fail-before/pass-after evidence. Tests exist to prove a behavior or a fix, never to pad coverage: no tests of wiring, copies, mock echoes or incidental defaults. If a test cannot fail for a plausible bug, delete it.
@@ -213,49 +211,6 @@ Every numbered demo (`site/src/demos/<group>/<page>/<Variant>.svelte`, id in `si
 
 ---
 
-## Writing the Concepts and the atlas (evidence rules)
-
-Concept pages (`site/src/content/docs/concepts/`) and the design atlas (`site/src/data/atlas/`) make claims about users. Full text: https://ui.codeatlas.com.br/docs/concepts/evidence/. Binding for every page, dataset entry and agent answer you write:
-
-1. **Never brand as science.** The section is "Evidence", the atlas is a "design atlas". Never write "scientifically proven", "science says", "science-based", "studies show", "research proves" or "research says" (`BANNED_PHRASES` in `site/src/data/evidence/references.ts`; `packages/ui/tests/site/evidence-rules.test.ts` fails on them).
-2. **Claim-level sourcing.** Every empirical claim about users is a `<Claim strength="established|supported|preliminary|practice|heuristic" refs="E01" scope="who, which task, which context">`. No verified source: `heuristic` (no `refs`) or cut it.
-3. **Scope with every claim**: who was studied, the task, the context ("brief exposures in a lab; no preference for any style"). Never generalize beyond it.
-4. **Standards are not evidence of preference.** WCAG, specs and platform guides are `practice`: what is required or recommended.
-5. **No causal or demographic claims about taste.** An audience is a labelled hypothesis.
-6. **Each concept page ends with `<Limits reviewed="YYYY-MM-DD">` and `<Refs ids="…">`**, in the template order: definition and vocabulary, evidence, contract, how the library implements it, anti-patterns, checklist, prompt for your AI, limits, references.
-7. **Verify before publishing.** Open the DOI or URL, read the wording you rely on, and record `verified.date`, `verified.level` (`claim-read`, or `identity-only` when the text was not reachable: then no `<Claim>` may cite it) and the `excerpt` in `site/src/data/evidence/references.json`. Unverifiable sources are not added. A source's kind caps its strength (`checkReferences`): a standard or guideline is `practice`, a preprint or a vendor study is `preliminary`.
-8. **No number you cannot trace.** A figure goes with its study and its conditions, or it does not go in.
-9. Design inspiration sites are never named; science and standards are cited by name where they are primary sources.
-
-## Glass and frosted styles
-
-`glass`, `frosted` and the `liquid` recipe are opt-in surface styles (the package default is `solid`: opaque, no blur; a page with no `data-style` on `<html>` is `solid` too). The rules below apply only when blur is used: `html[data-style]` is `glass` or `frosted`, a component sets `data-ca-blur`, or a surface has `material="glass" | "frosted" | "liquid"`. An app on the default style never needs them, and a new example must not add `material="glass"` just to look finished.
-
-- **`backdrop-filter` + `will-change: transform`**: never combine the two on the same element or an ancestor. It kills the glass blur. `backdrop-filter` is declared in `styles/surface.css` and `styles/materials.css` only: a component sets `data-ca-blur="<role>"` (roles: `ultra-thin`, `thin`, `regular`, `thick`, `chrome`, `mat-thin`, `mat-regular`, `overlay`, `chrome-layer`, `tooltip`, `sheet`; `FloatingLayer` takes it as `blur="overlay"|"tooltip"`), or is a `.ca-surface`, so `html[data-style]` drives every blur. The role rules write `-webkit-backdrop-filter` first. `data-ca-blur-wide-off` drops it from 900px up (an inline layout); `.ca-btn--glass` and `.ca-icon-btn--glass` are the `regular` role through their own class and lose it while disabled. The modal scrim is `dialog.ca-overlay::backdrop` in `surface.css`. New blurred element: add the attribute, never the property; `lint:tokens` rejects the property elsewhere.
-- **Blur on an element that holds overlays**: a `backdrop-filter` (like `filter`, `transform`, `contain: paint`) makes its element the containing block of `position: fixed` descendants (#842), so a mobile menu panel inside a glass header collapses to the header box. Headers, top bars and navs that can contain such a panel (`SiteHeader`, `GlassAppBar`) set `data-ca-blur-layer="<role>"` (same roles, in `styles/surface.css`): the blur is a `::before` layer behind the content and the element keeps only its fill and shadow. Never `data-ca-blur`/`.ca-surface` on a header that can contain fixed overlays.
-- **`isolation: isolate`**: `backdrop-filter` inside an `isolation: isolate` parent captures the isolated context, not the real backdrop.
-
----
-
-## Library API (read before writing a component, a demo or a page)
-
-The consumer-facing API (page layouts `AppList`/`AppForm`/`AppSettings`/`PageShell`, `FormSection`, the components by area, optional-peer subpaths, Brazilian form fields, tokens, themes, stores, i18n for apps, the AppShell pattern) is in [docs/library-guide.md](docs/library-guide.md). Read the section your change touches; props and signatures come from the generated skill references and the MCP server, never from memory.
-
-## Editing components: CSS layers, presets, strings
-
-Rules when editing components: (1) new component CSS goes inside `@layer ca.components { ... }` and the `<style>` starts with the full order statement (`@layer ca.reset, ..., ca.components;`), because the first mention of a layer name fixes its priority and a bundler can emit a component chunk before `core.css`; `packages/ui/tests/packaging/component-layer.test.ts` fails otherwise. (2) Inside the layer, `:global(...)` and scoped selectors both work (Svelte keeps the hash class; app rules still win by layer). (3) Avoid `!important` in component CSS: a layered `!important` beats unlayered app CSS (the reverse of normal declarations), so apps could not override it. Same-layer conflicts (error vs focus) are settled by selector order/specificity. Allowed only to beat an inline `style=` the component itself sets (Progress indeterminate width, `.ca-main` spring margin, Shiki inline background) and for `prefers-reduced-motion`; `base.css` focus rules use it on purpose. (4) Unlayered kit CSS is not allowed except `marks.css` and inline brand `<style id="ca-theme">`, which are intentionally app-level.
-
-The built-in presets are generated: edit `packages/ui/src/lib/theme/builtins.ts` and run `bun run --cwd packages/ui themes` (`validate` fails if `styles/presets/*.css` is out of date).
-
-Strings a component shows come from the i18n catalog:
-
-- Catalog: one module per group in `packages/ui/src/lib/i18n/groups/<name>.ts` (e.g. `docs`, `dialog`), each a `defineGroup("docs", { en: {…}, "pt-BR": {…} })`. `en` is the source of truth; `pt-BR` is typed against it (a missing key is a type error). Strings with a value are functions: `notificationBell.label(unread)`. Groups are registered one line each in `groups/index.ts`, which `all.ts` reads (the `Messages` type, `getMessages`, public `useT()`; importing either inside the package fails `lint:ast`); the rune-free `catalog.ts` holds `defineGroup`, `getGroup(group, locale, override?)` and the `registerLocale` registry.
-- **A component pays only for its own strings.** The built-in locales travel inside each group and a component imports only the groups it reads, so tree-shaking drops the rest. Never import `all.ts`, `getMessages` or the public `useT()` inside the package: they name every group and ship the whole catalog (`bun run --cwd packages/ui size` fails if Button's bundle contains another component's text).
-- New text in a component: add the key to the group's `en` **and** `pt-BR` (new group: new file in `groups/` plus one line in `groups/index.ts`), then in `<script>` `import { group } from "../../i18n/groups/<name>.js"` and call `const t = useMessages(group);` at the top level (or in a `.svelte.ts` helper called at component init; `useMessages` reads Svelte context, so it cannot run in event handlers or module scope). Read `t().group.key` in markup/`$derived`, and use `label ?? t().group.key` when there is a prop. Several groups: `useMessages(a, b)`. Never import a global `t`.
-- In DOM tests, call `setLocale("pt-BR")` where the test checks Portuguese text and `setLocale("en")` in `afterEach`; the default is English. SSR tests (`*.ssr.test.ts`) wrap the tree in `I18nProvider`.
-
----
-
 ## Code conventions
 
 - Formatting and lint: oxfmt and oxlint (`bun run lint`, `bun run lint:fix`; configs `.oxfmtrc.json`, `.oxlintrc.json`). Suppress one finding with `// oxlint-disable-next-line <rule> -- reason`; skip formatting one statement with a bare `// oxfmt-ignore` line (a reason on the same line is not recognized: put it on the line above)
@@ -270,12 +225,4 @@ Strings a component shows come from the i18n catalog:
 - No MUI in this package: it is pure Svelte on its own primitives layer (`src/lib/primitives`)
 - No inline CSS except dynamic CSS custom properties (`style="--bar-w:{pct}%"`)
 - A component whose root is one element extends that element's attribute type in `Props`, takes `...rest` in `$props()` and spreads `{...rest}` on the root before its own attributes (#1066); `class` and `style` merge with the component's own, an `aria-describedby` it manages is merged with the caller's. A component without a single root (menu host, fragment, snippet-only) says why in its doc comment.
-
-## Performance (package guards)
-
-- `bun run --cwd packages/ui size` (part of `validate`, 2.4 s) bundles each entry of `packages/ui/scripts/size-entries.ts` with esbuild and compares its gzip size with `packages/ui/size-limit.json`. A limit counts our own code: the Svelte runtime is external everywhere but in `svelte runtime (Divider)`, so a Svelte bump moves that one limit (#2149). Over budget it prints the overshoot in bytes, the heaviest modules and the number a raise needs; `--json` gives the rows, `--total` what a consumer ships with the runtime. The limits only go down: `size:update` lowers them to the measured size plus 5% and records new entries; raising one is the owner's decision, in a commit of its own with the reason.
-- `bun run --cwd packages/ui lint:tokens` (part of `validate`) rejects `will-change` in a file that declares `backdrop-filter`, uses `data-ca-blur` or `.ca-surface`; `font-size` < 16px in an input rule (iOS focus zoom); an off-scale width breakpoint. `bun run lint:ast` (ast-grep, in `bun run lint`) rejects `backdrop-filter` (either spelling) outside `styles/surface.css` and `styles/materials.css` (`css-backdrop-owner`), `backdrop-filter` declared before `-webkit-backdrop-filter` (`css-backdrop-order`: Lightning CSS drops the standard one), a literal `100vh|100dvh|100svh|100lvh` (`css-viewport-unit`: use `var(--ca-vh)`), an `all:` declaration in `src/lib` (`css-all-reset`: it erases the focus ring; use the class `ca-x-bare-button`) and a typed on-scale `matchMedia` width (`media-literal`; `bun run lint:ast:fix` rewrites it). It also holds the focus ratchet (#1229): a package rule that draws its own focus edge (`:focus*` with `outline`, `box-shadow` or `border-color`) or an `outline: none` is counted per file against `packages/ui/scripts/focus-ratchet.json`; a new one fails, and a removed one fails until `bun scripts/lint-tokens.ts --update-focus` lowers the ceiling (it never raises it). The ring belongs to `base.css`.
-- Focus ratchet (#1464): a ring with a colour of its own is the one ring with a scoped `--ca-edge-focus` (`currentColor`), geometry is `--ca-focus-offset`, a radius or fill that changes on focus goes on the element at rest, and a field takes `data-ca-field-ring` (`components/field-ring.css`). A file that still needs its own focus rule or `outline: none` has an entry in `packages/ui/scripts/focus-ratchet.json` with a `why` (a missing `why` fails `lint:tokens`); `--update-focus` keeps it.
 - Ratchets (#1690), one engine (`scripts/lint/ratchet.ts`), in `validate` and CI's lint job: a count per file that only goes down. `bun run lint:size` holds every new source file to the `codeatlas-dx` limits (component 200 lines, module 150, `*.svelte.ts` store 80; tests, harnesses and generated files are not counted). `bun run lint:literals` holds the library and the site to the rule they give apps: no written-out colour, raw px size or rem/em spacing (the `hex`, `px` and `layout-css` rules of `codeatlas-ui lint`); a geometry the token scale lacks is a named `--ca-<component>-<property>` declared once on the component root. A file already over has a ceiling in `scripts/lint/size-ratchet.json` / `scripts/lint/literal-ratchet.json`; a change that lowers a count runs `--update` in the same commit (it never raises one). `bun run lint:dupes` (`validate` only: jscpd takes ~23 s) counts blocks of 9+ lines copied between files or within one (`@jscpd/core`); the docs demos are self-contained copies by design and are not counted. Never raise a ceiling to fit a change: split the file, name the value, or move the copy to one module.
-- Content images: `Image` (requires `width`/`height`; `alt=""` requires `decorative`; `priority` only on the LCP image).
-- Fonts: `defineTheme({ fonts: { body: { family, src, weight, preload, fallback, fallbackMetrics } } })` generates `@font-face`, the fallback with `size-adjust` and the `<link rel="preload">`. A plain string still works.
