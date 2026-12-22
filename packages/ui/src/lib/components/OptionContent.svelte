@@ -12,14 +12,21 @@
   }
 
   let { block, item, selected, content, children }: Props = $props();
+
+  // Whole names, not `{block}__…`: they are public CSS hooks, and a search has to find where they are written.
+  const CLASSES = {
+    'ca-sel': { text: 'ca-sel__item-text', label: 'ca-sel__item-label', description: 'ca-sel__item-description' },
+    'ca-combobox': { text: 'ca-combobox__item-text', label: 'ca-combobox__item-label', description: 'ca-combobox__item-description' },
+  };
+  const c = $derived(CLASSES[block]);
 </script>
 
-{#snippet label()}<span class="{block}__item-label">{#if children}{@render children()}{:else}{item.label}{/if}</span>{/snippet}
+{#snippet label()}<span class={c.label}>{#if children}{@render children()}{:else}{item.label}{/if}</span>{/snippet}
 
 {#if content}
-  <span class="{block}__item-text">{@render content({ option: item, selected })}</span>
+  <span class={c.text}>{@render content({ option: item, selected })}</span>
 {:else if item.description}
-  <span class="{block}__item-text">{@render label()}{' '}<span class="{block}__item-description">{item.description}</span></span>
+  <span class={c.text}>{@render label()}{' '}<span class={c.description}>{item.description}</span></span>
 {:else}
   {@render label()}
 {/if}
