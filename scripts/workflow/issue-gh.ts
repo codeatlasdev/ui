@@ -1,6 +1,8 @@
 /** GitHub reads of the issue commands (scripts/workflow/issue.ts, issue-triage.ts), through an authenticated `gh`. */
 import { $ } from "bun";
+import { run } from "../lib/proc.ts";
 import { ownPr, type PrRef } from "./issue-lib.ts";
+import type { CiRun } from "./land-flow.ts";
 
 export interface Issue {
 	number: number;
@@ -44,4 +46,20 @@ export async function linkedPrs(root: string, n: string): Promise<PrRef[]> {
 	for (const pr of numbers)
 		out.push(JSON.parse(await $`gh pr view ${pr} --json ${PR_FIELDS}`.cwd(root).quiet().text()));
 	return out;
+}
+
+/** The CI runs of the commit checked out in `cwd`, newest first; none when CI has not started on it. */
+export function ciRuns(cwd: string): CiRun[] {
+	const head = run("git", ["rev-parse", "HEAD"], { cwd }).out;
+	const query = [
+		"run",
+		"list",
+		"--workflow",
+		"ci.yml",
+		"--commit",
+		head,
+		"--json",
+		"conclusion,url",
+	];
+	return JSON.parse(run("gh", query, { cwd }).out);
 }

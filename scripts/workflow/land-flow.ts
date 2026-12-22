@@ -15,6 +15,21 @@ export function landBlocker(branch: { dirty: string[]; changed: string[] }): str
 		return "the branch changes nothing against origin/main: merging it would close the issue with no work";
 }
 
+/** A CI run as `gh run list --json conclusion,url` prints it; the conclusion is empty while it runs. */
+export interface CiRun {
+	conclusion: string;
+	url: string;
+}
+
+/**
+ * Why CI keeps this commit from landing: its newest run (`gh` lists it first) has already failed. A land never waits
+ * for CI, but `validate` reads this disk and CI a clone, so a failure there is one the gate cannot see (#2182).
+ */
+export function ciBlocker([newest]: CiRun[]): string | undefined {
+	if (newest && ["failure", "timed_out", "startup_failure"].includes(newest.conclusion))
+		return `CI failed on this commit: ${newest.url}\n  fix it and push; when the code was not the cause, gh run rerun --failed <run>`;
+}
+
 /** GitHub refusals a retry can clear: the base or the head moved while the merge was being asked. */
 const RETRYABLE = /Base branch was modified|Head branch was modified/i;
 

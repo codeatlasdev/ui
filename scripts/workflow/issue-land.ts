@@ -6,8 +6,9 @@ import { availableParallelism, loadavg } from "node:os";
 import { cli } from "../lib/cli.ts";
 import { isGenerated } from "../lib/generated-paths.ts";
 import { die, run } from "../lib/proc.ts";
+import { ciRuns } from "./issue-gh.ts";
 import { issueArg, mainCheckout } from "./issue-lib.ts";
-import { landBlocker, manualConflicts, mergeGated, waitForIdle } from "./land-flow.ts";
+import { ciBlocker, landBlocker, manualConflicts, mergeGated, waitForIdle } from "./land-flow.ts";
 import { holdLock } from "./lock.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
@@ -49,10 +50,11 @@ if (!PR) die(`no PR for ${BRANCH}`);
 console.log(`== #${N}  PR #${PR}  ${BRANCH}`);
 
 git("fetch", "-q", "origin", "main");
-const blocker = landBlocker({
-	dirty: statusPaths("--untracked-files=no"),
-	changed: lines(git("diff", "--name-only", "origin/main...HEAD").out),
-});
+const blocker =
+	landBlocker({
+		dirty: statusPaths("--untracked-files=no"),
+		changed: lines(git("diff", "--name-only", "origin/main...HEAD").out),
+	}) ?? ciBlocker(ciRuns(WT));
 if (blocker) die(`#${N}: ${blocker}\n  in ${WT}`);
 
 /** Rebase on the latest main, rebuild generated files, run `validate` and push: HEAD is then a validated tree. */
@@ -111,12 +113,15 @@ run("gh", ["pr", "ready", PR], { cwd: WT, check: false });
 // GitHub can answer "Base branch was modified" for a few seconds after the push, and main can really have moved
 // (#881): `mergeGated` retries, gating again first when main moved, and stops on any other refusal.
 await mergeGated({
-	merge: () =>
-		run(
+	merge: () => {
+		const err = ciBlocker(ciRuns(WT));
+		if (err) return { ok: false, err };
+		return run(
 			"gh",
 			["pr", "merge", PR, "--squash", "--match-head-commit", git("rev-parse", "HEAD").out],
 			{ cwd: WT, check: false }
-		),
+		);
+	},
 	mainMoved: () => {
 		git("fetch", "-q", "origin", "main");
 		return !run("git", ["merge-base", "--is-ancestor", "origin/main", "HEAD"], {
