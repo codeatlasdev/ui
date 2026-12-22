@@ -119,7 +119,8 @@ async function message(handlers: Handlers, data: unknown) {
 async function fetchEvent(
 	handlers: Handlers,
 	path: string,
-	init: { mode?: string; method?: string; destination?: string; origin?: string } = {}
+	init: { mode?: string; method?: string; destination?: string; origin?: string } = {},
+	preloadResponse: Promise<Response | undefined> = Promise.resolve(undefined)
 ) {
 	let answer: Promise<Response> | undefined;
 	const url = `${init.origin ?? ORIGIN}${path}`;
@@ -131,7 +132,8 @@ async function fetchEvent(
 	};
 	// The first listener that calls respondWith answers, as in a real worker.
 	for (const fn of handlers.get("fetch") ?? [])
-		if (!answer) fn({ request, respondWith: (p: Promise<Response>) => (answer = p) });
+		if (!answer)
+			fn({ request, preloadResponse, respondWith: (p: Promise<Response>) => (answer = p) });
 	return answer;
 }
 
@@ -427,5 +429,52 @@ describe("createAppServiceWorker: other requests (#1110)", () => {
 		}
 		expect(stores.get("ca-shell-1")?.paths()).toEqual(["/a.js", "/b.js", "/offline"]);
 		expect(warned.join()).toContain("keeping the first 2");
+	});
+});
+
+describe("createAppServiceWorker: navigation preload (#2398)", () => {
+	async function preloading() {
+		reset();
+		const s = fakeScope();
+		let enabled = 0;
+		Object.assign(s.scope.registration, {
+			navigationPreload: { enable: async () => void enabled++ },
+		});
+		createAppServiceWorker({ version: "1", bypass: ["/auth/"], worker: s.scope as never });
+		await lifecycle(s.handlers, "install");
+		await lifecycle(s.handlers, "activate");
+		net.calls = [];
+		return { ...s, enabled: () => enabled };
+	}
+	const nav = (handlers: Handlers, path: string, preload?: Promise<Response | undefined>) =>
+		fetchEvent(handlers, path, { mode: "navigate" }, preload);
+
+	it("enables it and answers a navigation from the preload, with no second request", async () => {
+		const { handlers, enabled } = await preloading();
+		expect(enabled()).toBe(1);
+		const res = await nav(handlers, "/clientes", Promise.resolve(new Response("PRELOADED")));
+		expect(await res?.text()).toBe("PRELOADED");
+		expect(net.calls).toEqual([]);
+	});
+
+	it("a failed preload still gets the offline page", async () => {
+		const { handlers } = await preloading();
+		const res = await nav(handlers, "/clientes", Promise.reject(new TypeError("offline")));
+		expect(await res?.text()).toBe("OFFLINE PAGE");
+	});
+
+	it("a bypassed navigation uses the preload too, so the server is asked once", async () => {
+		const { handlers } = await preloading();
+		const res = await nav(handlers, "/auth/callback", Promise.resolve(new Response("SIGNED IN")));
+		expect(await res?.text()).toBe("SIGNED IN");
+		expect(net.calls).toEqual([]);
+	});
+
+	it("without support, a bypassed navigation stays untouched", async () => {
+		reset();
+		const { scope, handlers } = fakeScope();
+		createAppServiceWorker({ version: "1", bypass: ["/auth/"], worker: scope as never });
+		await lifecycle(handlers, "activate");
+		expect(await nav(handlers, "/auth/callback")).toBeUndefined();
 	});
 });

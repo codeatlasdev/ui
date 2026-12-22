@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, jest } from "bun:test";
+import { followPushClicks } from "../../src/lib/offline/push-navigate.js";
 import { resolveClickUrl } from "../../src/lib/offline/push-payload.js";
 import { createPushWorker, type PushScope } from "../../src/lib/offline/push-worker.js";
 import { globalStubs } from "../_helpers/stub-global.js";
@@ -17,15 +18,25 @@ interface FakeWindow {
 	url: string;
 	focused: boolean;
 	navigated: string[];
+	messages: unknown[];
+	postMessage(message: unknown, transfer?: MessagePort[]): void;
 	navigate(url: string): Promise<unknown>;
 	focus(): Promise<unknown>;
 }
 
-function fakeWindow(url: string, opts: { navigateFails?: boolean } = {}): FakeWindow {
+function fakeWindow(
+	url: string,
+	opts: { navigateFails?: boolean; listens?: boolean } = {}
+): FakeWindow {
 	const w: FakeWindow = {
 		url,
 		focused: false,
 		navigated: [],
+		messages: [],
+		postMessage(message, transfer) {
+			w.messages.push(message);
+			if (opts.listens) transfer?.[0]?.postMessage("ok");
+		},
 		async navigate(next) {
 			if (opts.navigateFails) throw new TypeError("not controlled");
 			w.navigated.push(next);
@@ -253,6 +264,107 @@ describe("createPushWorker notificationclick (#1111)", () => {
 		await fire(handlers, "notificationclick", click("/avisos"));
 		expect(tab.focused).toBe(true);
 		expect(opened).toEqual([]);
+	});
+});
+
+describe('createPushWorker click: "message" (#2336)', () => {
+	const click = (url: unknown) => ({ notification: { data: { url }, close() {} } });
+	const setup = (tabs: FakeWindow[]) => {
+		const fake = fakeScope(tabs);
+		createPushWorker({ title: "App", click: "message", allow: ["/avisos"], worker: fake.scope });
+		return fake;
+	};
+
+	it("focuses the open window and posts the URL once, without reloading it", async () => {
+		const tab = fakeWindow(`${ORIGIN}/x`, { listens: true });
+		const { handlers, opened } = setup([tab]);
+		await fire(handlers, "notificationclick", click("/avisos"));
+		expect(tab.messages).toEqual([{ type: "navigate", url: `${ORIGIN}/avisos` }]);
+		expect(tab.focused).toBe(true);
+		expect(tab.navigated).toEqual([]);
+		expect(opened).toEqual([]);
+	});
+
+	it("posts the root for a disallowed URL", async () => {
+		const tab = fakeWindow(`${ORIGIN}/x`, { listens: true });
+		const { handlers } = setup([tab]);
+		await fire(handlers, "notificationclick", click("https://evil.test/phish"));
+		expect(tab.messages).toEqual([{ type: "navigate", url: `${ORIGIN}/` }]);
+	});
+
+	it("opens a window when the app has none", async () => {
+		const { handlers, opened } = setup([]);
+		await fire(handlers, "notificationclick", click("/avisos"));
+		expect(opened).toEqual([`${ORIGIN}/avisos`]);
+	});
+
+	it("navigates a window whose page never answers", async () => {
+		jest.useFakeTimers();
+		try {
+			const tab = fakeWindow(`${ORIGIN}/x`);
+			const { handlers } = setup([tab]);
+			const done = fire(handlers, "notificationclick", click("/avisos"));
+			for (let i = 0; i < 20; i++) await Promise.resolve();
+			jest.advanceTimersByTime(2000);
+			await done;
+			expect(tab.navigated).toEqual([`${ORIGIN}/avisos`]);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it("followPushClicks routes the path, answers the worker and stops", () => {
+		const container = Object.assign(new EventTarget(), { startMessages() {} });
+		globals.stub("navigator", { serviceWorker: container });
+		globals.stub("location", { origin: ORIGIN });
+		const went: string[] = [];
+		const answers: unknown[] = [];
+		const stop = followPushClicks((url) => went.push(url));
+		const post = () => {
+			const event = new Event("message");
+			Object.assign(event, {
+				data: { type: "navigate", url: `${ORIGIN}/avisos?id=1#c` },
+				ports: [{ postMessage: (m: unknown) => answers.push(m) }],
+			});
+			container.dispatchEvent(event);
+		};
+		post();
+		stop();
+		post();
+		expect(went).toEqual(["/avisos?id=1#c"]);
+		expect(answers).toHaveLength(1);
+	});
+});
+
+describe("createPushWorker declarative payload (#2397)", () => {
+	const declarative = (navigate: string) => ({
+		web_push: 8030,
+		notification: { title: "New reply", body: "Open it", navigate, lang: "en", silent: true },
+		app_badge: "3",
+	});
+	const clickFirst = async (navigate: string) => {
+		const calls = badgeNavigator();
+		const tab = fakeWindow(`${ORIGIN}/x`);
+		const { scope, handlers, shown } = fakeScope([tab]);
+		createPushWorker({ title: "App", worker: scope });
+		await fire(handlers, "push", pushEvent(declarative(navigate)));
+		await fire(handlers, "notificationclick", {
+			notification: { data: shown[0]?.options.data, close() {} },
+		});
+		return { calls, tab, shown };
+	};
+
+	it("shows its title and body, sets the badge and opens its URL", async () => {
+		const { calls, tab, shown } = await clickFirst(`${ORIGIN}/inbox`);
+		expect(shown[0]?.title).toBe("New reply");
+		expect(shown[0]?.options).toMatchObject({ body: "Open it", lang: "en", silent: true });
+		expect(calls).toEqual([3]);
+		expect(tab.navigated).toEqual([`${ORIGIN}/inbox`]);
+	});
+
+	it("a cross-origin navigate opens the root", async () => {
+		const { tab } = await clickFirst("https://evil.test/phish");
+		expect(tab.navigated).toEqual([`${ORIGIN}/`]);
 	});
 });
 

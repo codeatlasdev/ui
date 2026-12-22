@@ -206,6 +206,18 @@ describe("createPushFlow enable (#1111)", () => {
 	});
 });
 
+describe("createPushFlow: saving an existing subscription again (#2393)", () => {
+	it("enable() calls save once, without asking for permission", async () => {
+		const { flow, saved, asked, log } = make({ permission: "granted", subscribed: true });
+		await flow.ready;
+		expect(flow.state).toBe("subscribed");
+		expect(log).toEqual([]);
+		await flow.enable();
+		expect(saved).toHaveLength(1);
+		expect(asked).toEqual([]);
+	});
+});
+
 describe("createPushFlow refresh and disable (#1111)", () => {
 	it("refresh leaves denied when the user allows notifications in the browser settings", async () => {
 		const { flow, setPermission } = make({ permission: "denied" });

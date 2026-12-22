@@ -7,7 +7,7 @@ import { applicationServerKey } from "./push-key.js";
  * - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app).
  * - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button.
  * - `subscribing`: the browser prompt or the server call is open.
- * - `subscribed`: the browser has a subscription and the server has it.
+ * - `subscribed`: the browser has a subscription. The server is asked only by `enable()`: see it to save again.
  * - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`.
  * - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again.
  */
@@ -55,7 +55,7 @@ export interface PushFlow {
 	readonly error: unknown;
 	/** Settles when the first read of the permission and the subscription is done. */
 	readonly ready: Promise<void>;
-	/** Asks for permission when undecided, subscribes (or reuses the subscription) and saves it. Resolves whether it ended `subscribed`. Run it from a click. */
+	/** Asks for permission when undecided, subscribes (or reuses the subscription) and saves it. Resolves whether it ended `subscribed`. Run it from a click; on a `subscribed` flow it saves again, with no prompt. */
 	enable(): Promise<boolean>;
 	/** The user turned push off: `api.remove` with the endpoint, then unsubscribes. Sign-out must not call it (the device keeps its subscription). */
 	disable(): Promise<void>;

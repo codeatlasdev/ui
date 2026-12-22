@@ -5,6 +5,7 @@
 
 import { matches } from "./push-payload.js";
 import { cacheFirst, type WorkerRequest, type WorkerScope } from "./worker-cache.js";
+import { fromNetwork, type NavigationEvent, offlineAnswer } from "./worker-navigation.js";
 
 export { type PushPayload, resolveClickUrl } from "./push-payload.js";
 export type {
@@ -59,10 +60,10 @@ interface Waitable {
 	waitUntil(promise: Promise<unknown>): void;
 }
 
-const ASSET_DESTINATIONS = new Set(["script", "style", "font", "image", "worker"]);
+const ASSET_DESTINATION = /^(script|style|font|image|worker)$/;
 
 const isImmutableAsset = (url: URL, request: WorkerRequest) =>
-	ASSET_DESTINATIONS.has(request.destination) || url.pathname.startsWith("/_app/immutable/");
+	ASSET_DESTINATION.test(request.destination) || url.pathname.startsWith("/_app/immutable/");
 
 /**
  * Registers the install, activate, message and fetch handlers of an app service worker.
@@ -71,8 +72,8 @@ const isImmutableAsset = (url: URL, request: WorkerRequest) =>
  *   the boot assets (each best effort). The worker calls `skipWaiting()` only when nothing is active yet, on the
  *   first install; an update waits until the page sends `SKIP_WAITING` (see `releaseWatch`), so code never
  *   changes under an open session.
- * - **Activate** deletes the shell cache of every other build and claims the open pages.
- * - **Navigations** go to the network first. Offline they get the shell (200) or the offline page, never the
+ * - **Activate** deletes the shell cache of every other build, turns navigation preload on and claims the open pages.
+ * - **Navigations** go to the network first (the preloaded response where the browser has one). Offline they get the shell (200) or the offline page, never the
  *   browser error page, `/login` included.
  * - **Assets** are served cache first and cached on use, up to `maxAssets` entries.
  * - **Everything else** (API calls, other methods, other origins, `bypass`) is not touched; `createDataCache` from
@@ -92,9 +93,7 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 
 	let precache = options.precache ?? [];
 	if (precache.length > maxPrecache) {
-		console.warn(
-			`[ca-sw] precache has ${precache.length} entries; keeping the first ${maxPrecache}.`
-		);
+		console.warn(`[ca-sw] keeping the first ${maxPrecache}`);
 		precache = precache.slice(0, maxPrecache);
 	}
 	const precached = new Set(precache.map((p) => new URL(p, worker.location.origin).pathname));
@@ -105,27 +104,28 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 				const cache = await worker.caches.open(shellCache);
 				// The offline page is the one file the worker cannot work without: its failure fails the install.
 				await cache.add(offlineUrl);
-				const rest = [...(options.shell ? [options.shell] : []), ...precache];
-				const results = await Promise.allSettled(rest.map((url) => cache.add(url)));
-				results.forEach((result, i) => {
-					if (result.status === "rejected") console.warn(`[ca-sw] could not precache ${rest[i]}`);
-				});
+				const rest = options.shell ? [options.shell, ...precache] : precache;
+				await Promise.all(
+					rest.map((url) => cache.add(url).catch(() => console.warn("[ca-sw] not cached", url)))
+				);
 				if (!worker.registration.active) await worker.skipWaiting();
 			})()
 		);
 	});
 
+	const drop = async (unwanted: (name: string) => boolean) =>
+		Promise.all(
+			(await worker.caches.keys()).filter(unwanted).map((name) => worker.caches.delete(name))
+		);
+
 	worker.addEventListener("activate", (event: Waitable) => {
 		event.waitUntil(
 			(async () => {
-				const names = await worker.caches.keys();
-				await Promise.all(
-					names
-						.filter(
-							(name) => name.startsWith(`${WORKER_CACHE_PREFIX}shell-`) && name !== shellCache
-						)
-						.map((name) => worker.caches.delete(name))
+				await drop(
+					(name) => name.startsWith(`${WORKER_CACHE_PREFIX}shell-`) && name !== shellCache
 				);
+				// Best effort: without it a navigation is fetched after the worker boots.
+				await worker.registration.navigationPreload?.enable().catch(() => {});
 				await worker.clients.claim();
 			})()
 		);
@@ -135,40 +135,27 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 		const type = event.data?.type;
 		if (type === SKIP_WAITING) event.waitUntil(worker.skipWaiting());
 		else if (type === CLEAR_USER_CACHES)
-			event.waitUntil(
-				worker.caches
-					.keys()
-					.then((names) =>
-						Promise.all(
-							names
-								.filter((name) => !name.startsWith(WORKER_CACHE_PREFIX))
-								.map((name) => worker.caches.delete(name))
-						)
-					)
-			);
+			event.waitUntil(drop((name) => !name.startsWith(WORKER_CACHE_PREFIX)));
 	});
 
-	const offlineAnswer = async () =>
-		(options.shell
-			? await worker.caches.match(options.shell, { cacheName: shellCache })
-			: undefined) ??
-		(await worker.caches.match(offlineUrl, { cacheName: shellCache })) ??
-		Response.error();
-
-	worker.addEventListener(
-		"fetch",
-		(event: { request: WorkerRequest; respondWith(response: Promise<Response>): void }) => {
-			const { request } = event;
-			if (request.method !== "GET") return;
-			const url = new URL(request.url);
-			if (url.origin !== worker.location.origin || matches(bypass, url.pathname)) return;
-
-			if (request.mode === "navigate") {
-				event.respondWith(worker.fetch(request).catch(offlineAnswer));
-				return;
-			}
-			if (precached.has(url.pathname) || isAsset(url, request))
-				event.respondWith(cacheFirst(worker, assetsCache, maxAssets, request));
+	worker.addEventListener("fetch", (event: NavigationEvent) => {
+		const { request } = event;
+		if (request.method !== "GET") return;
+		const url = new URL(request.url);
+		if (url.origin !== worker.location.origin) return;
+		const navigation = request.mode === "navigate";
+		if (matches(bypass, url.pathname)) {
+			// Preload has already asked the server: leaving it to the browser would ask twice.
+			if (navigation && worker.registration.navigationPreload)
+				event.respondWith(fromNetwork(worker, event));
+			return;
 		}
-	);
+		if (navigation) {
+			const offline = () => offlineAnswer(worker, shellCache, offlineUrl, options.shell);
+			event.respondWith(fromNetwork(worker, event).catch(offline));
+			return;
+		}
+		if (precached.has(url.pathname) || isAsset(url, request))
+			event.respondWith(cacheFirst(worker, assetsCache, maxAssets, request));
+	});
 }

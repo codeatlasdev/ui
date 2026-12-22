@@ -37,10 +37,10 @@ createDataCache({ match: ["/app/"] });
 |---|---|
 | First install | Caches the offline page (the install fails without it), the optional `shell` and `precache` (a file that fails to download is skipped with a warning, it does not abort the install), then takes over at once. |
 | Update | Installs and **waits**. It takes over when the page sends `SKIP_WAITING` (`releaseWatch().apply()`), so a deploy never replaces the code of a tab that is open. |
-| Activate | Deletes the shell cache of every other build, so only the boot assets of the newest build remain. |
-| Navigation | Network first. Offline it answers with the `shell` (status 200, so a client-rendered app paints from the JS it already has) or the offline page, never the browser's error page, `/login` included. |
+| Activate | Deletes the shell cache of every other build, so only the boot assets of the newest build remain, and turns on navigation preload where the browser has it. |
+| Navigation | Network first: with navigation preload the request leaves while the worker boots, and is the only one. Offline it answers with the `shell` (status 200, so a client-rendered app paints from the JS it already has) or the offline page, never the browser's error page, `/login` included. |
 | Static file | Cache first, cached on use, never more than `maxAssets` (150) entries: the oldest go first. |
-| API, other methods, other origins, `bypass` | Not touched: the browser goes straight to the network. |
+| API, other methods, other origins, `bypass` | Not touched: the browser goes straight to the network. A navigation to a `bypass` path is answered with its preloaded response (no cache, no offline page), so the server is asked once. |
 | `CLEAR_USER_CACHES` message | Deletes every cache the worker does not own. The shell and assets caches hold only static files, so signing out never costs the offline page. |
 
 ```ts
@@ -53,7 +53,7 @@ createDataCache({ match: ["/app/"] });
   { name: "offlineUrl", type: "string", default: "'/offline'", description: "The prerendered offline page." },
   { name: "shell", type: "string", description: "A generic app document without user data, cached on install and returned for any offline navigation." },
   { name: "precache", type: "string[]", default: "[]", description: "Boot assets cached on install. A file that fails to download does not abort the install." },
-  { name: "bypass", type: "(string | RegExp)[]", default: "[]", description: "Paths the worker never touches. A string matches the start of the path." },
+  { name: "bypass", type: "(string | RegExp)[]", default: "[]", description: "Paths the worker never caches or answers offline. A string matches the start of the path." },
   { name: "isAsset", type: "(url, request) => boolean", description: "Which same-origin GET requests are static assets. Default: scripts, styles, fonts, images, workers and `/_app/immutable/`." },
   { name: "maxAssets", type: "number", default: "150", description: "Ceiling of the assets cache." },
   { name: "maxPrecache", type: "number", default: "400", description: "Ceiling of `precache`; the rest is dropped with a warning." },
@@ -76,12 +76,13 @@ createDataCache({ match: ["/app/"] });
 - **A new version waiting** sets `release.ready` and the notice appears. Nothing is announced for the very first install, when no worker controls the page yet.
 - **A dirty form never reloads.** `apply()` resolves `"blocked"` while the user has typed into a form and not submitted it (or an element carries `data-ca-dirty`, for a rich text editor the browser cannot see). `UpdateNotice` then asks, and only *Reload anyway* forces it.
 - **No worker?** Pass `poll`, a function that resolves `true` when a newer build is out (SvelteKit's `updated.check()`, a version file).
-- **A missing chunk reloads once.** A tab opened before a deploy asks for a file the new build no longer has. `releaseWatch` listens for `vite:preloadError`, rejected dynamic imports and script errors and reloads the page once per session (`claimChunkReload`); a second chunk error does not reload, so a file that is gone for good cannot loop. With unsaved edits it shows the notice instead. `recoverFromChunkErrors()` does the same without a watcher.
+- **A missing chunk reloads once.** A tab opened before a deploy asks for a file the new build no longer has. `releaseWatch` listens for `vite:preloadError`, rejected dynamic imports and script errors and reloads the page once per session (`claimChunkReload`); a second chunk error does not reload, so a file that is gone for good cannot loop. For a tab that lives across several deploys, `claimWindowMs: 600_000` lets an error 10 minutes after the last reload reload again. With unsaved edits it shows the notice instead. `recoverFromChunkErrors()` does the same without a watcher.
 
 <Props for="none" title="releaseWatch options" rows={[
   { name: "intervalMinutes", type: "number", default: "30", description: "Minutes between checks while the tab stays open." },
   { name: "poll", type: "() => boolean | Promise<boolean>", description: "For an app with no service worker: resolves `true` when a newer build is out." },
   { name: "recoverChunks", type: "boolean", default: "true", description: "Reload once on a chunk error." },
+  { name: "claimWindowMs", type: "number", description: "How long that one reload holds before another is allowed. Default: the whole session. `recoverFromChunkErrors` takes it too." },
   { name: "registration", type: "ServiceWorkerRegistration", description: "The registration to watch. Default: the one the browser returns." },
   { name: "reload", type: "() => void", default: "location.reload", description: "How the page reloads." },
 ]} />
@@ -166,7 +167,7 @@ stream.close();
 
 | Situation | What it does |
 |---|---|
-| Connection drops | Reconnects after 1 s, 2 s, 4 s, up to 30 s, plus up to 1.5 s of jitter; a server `retry:` field sets the next wait. |
+| Connection drops | Reconnects after 1 s, 2 s, 4 s, up to 30 s, plus up to 1.5 s of jitter; a server `retry:` field sets the next wait. The wait ends at once (plus jitter) when the tab becomes visible or leaves the back/forward cache; a live stream and `polling` are left alone. |
 | Reconnect | Sends the last `id:` it saw as `Last-Event-ID` (or the query parameter named by `cursorParam`), so nothing repeats. |
 | No bytes for 45 s | Treats the connection as dead and reconnects. A `:` heartbeat counts as bytes. |
 | 401 or 403 | Stops for good and reports `{ status, fatal: true }`. |
@@ -246,9 +247,16 @@ export const push = createPushFlow({
 | `unsupported` | Nothing (no worker or Push API; an iPhone outside the Home Screen app) | |
 | `idle` | The pre-prompt: why you want notifications, and a button | `push.enable()` from that button asks the browser, subscribes and calls `api.save` |
 | `subscribing` | A busy button | |
-| `subscribed` | A switch that is on | `push.disable()` calls `api.remove` and unsubscribes |
+| `subscribed` | A switch that is on (the browser has a subscription; the server was not asked) | `push.disable()` calls `api.remove` and unsubscribes |
 | `denied` | How to turn them back on (the page cannot ask again) and a "Try again" | `push.refresh()` re-reads the permission; it also runs by itself when the tab becomes visible again, which is when someone comes back from the browser settings |
 | `error` | The reason (`push.error`) and a retry | `push.enable()` again |
+
+The first read only asks the browser and never calls `api.save`, so `subscribed` does not mean the server still has the row (it may be lost or expired). To send the subscription again when the app opens, call `enable()` on a flow that is already `subscribed`: permission is granted, so no prompt appears, and `state` is `subscribing` while `api.save` runs.
+
+```ts
+await push.ready;
+if (push.state === "subscribed") await push.enable();
+```
 
 Ask from a click, never on load, and show your own pre-prompt first: a refusal at the browser prompt is hard to undo. Sign-out must not call `disable()`: the device keeps its subscription, and the server decides whom it belongs to on the next sign-in.
 
@@ -270,15 +278,35 @@ createPushWorker({
 
 | Event | What the worker does |
 |---|---|
-| `push` | Shows the payload (`title`, `body`, `icon`, `tag`, `url`) with `title` and the 192 px `icon` as defaults. A numeric `badge` sets the app icon badge (0 clears it); a badge the browser refuses never stops the notification. A plain-text payload becomes the body. `statusIcon` is the small monochrome icon Android shows in the status bar (a white shape on transparency, 96 px). |
+| `push` | Shows the payload (`title`, `body`, `icon`, `tag`, `url`) with `title` and the 192 px `icon` as defaults. A numeric `badge` sets the app icon badge (0 clears it); a badge the browser refuses never stops the notification. A plain-text payload becomes the body. A [Declarative Web Push](https://webkit.org/blog/16535/meet-declarative-web-push/) message (`web_push: 8030`) is read too: `notification.title`, `body`, `icon`, `tag`, `lang`, `dir`, `silent` and `navigate` (checked like `url`), and `app_badge`. `statusIcon` is the small monochrome icon Android shows in the status bar (a white shape on transparency, 96 px). |
 | `notificationclick` | Closes the notification, navigates a window the app already has (a tab on `/login` or the offline page needs no listener in the page) and focuses it, or opens one. The URL is checked against `allow`; another origin, a path outside the list or a malformed URL opens `root`. |
 | `pushsubscriptionchange` | With `api`: subscribes again with the key of the old subscription (else `api.publicKey()`) and calls `api.save`. Without `api` no handler is registered. |
+
+### A click without reloading
+
+By default the open window loads the URL again, which drops unsaved in-memory state. With `click: "message"` the worker focuses it and posts `{ type: "navigate", url }` (the URL already checked), and `followPushClicks` hands the path to your router. With no window, one opens. A page that does not answer within 2 s (no `followPushClicks`) is navigated as by default.
+
+```ts
+// src/service-worker.ts
+createPushWorker({ title: "Acme Comercial", click: "message" });
+```
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { followPushClicks } from "@codeatlasdev/ui/offline";
+
+  $effect(() => followPushClicks(goto));
+</script>
+```
 
 <Props for="none" title="createPushWorker options" rows={[
   { name: "title", type: "string", description: "Title of a push that carries none: the name of your app." },
   { name: "icon", type: "string", description: "Icon of a push that carries none: the 192 px app icon." },
   { name: "allow", type: "(string | RegExp)[]", description: "Where a click may go. A string matches the start of the path. Unset, every path of this origin." },
   { name: "root", type: "string", default: "'/'", description: "Where a click goes when its URL is not allowed." },
+  { name: "click", type: "'navigate' | 'message'", default: "'navigate'", description: "`'message'` hands the URL to the open page (`followPushClicks`) instead of loading it again." },
   { name: "api", type: "{ publicKey, save }", description: "The same transport as the page; enables `pushsubscriptionchange`." },
   { name: "worker", type: "PushScope", description: "The worker global scope; `self` when omitted. Tests pass a fake." },
 ]} />

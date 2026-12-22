@@ -1,6 +1,9 @@
 // ─── Release watcher: a new version is out, reload safely, recover from a missing chunk ──────────
 
+import { claimChunkReload, isChunkLoadError } from "./chunk-error.js";
 import { SKIP_WAITING } from "./worker.js";
+
+export { claimChunkReload, isChunkLoadError };
 
 const DIRTY_ATTR = "data-ca-dirty";
 const edited = new Set<Element>();
@@ -46,37 +49,6 @@ export function clearFormDirty(): void {
 	edited.clear();
 }
 
-const CHUNK_ERROR =
-	/Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS|Loading (CSS )?chunk [\w-]+ failed/i;
-
-/** Whether `error` is the browser failing to load a code-split chunk, which is what a deploy does to a tab that opened before it. */
-export function isChunkLoadError(error: unknown): boolean {
-	if (typeof error === "string") return CHUNK_ERROR.test(error);
-	if (typeof error !== "object" || error === null) return false;
-	const e = error as { name?: unknown; message?: unknown };
-	return (
-		e.name === "ChunkLoadError" || (typeof e.message === "string" && CHUNK_ERROR.test(e.message))
-	);
-}
-
-const CHUNK_RELOAD_KEY = "ca-chunk-reload";
-
-/**
- * The right to reload for a chunk error: `true` the first time in this tab's session, `false` after, so a
- * chunk that is missing for good (not a deploy) cannot reload the page in a loop. `false` too when
- * `sessionStorage` is blocked, where the claim cannot be remembered.
- */
-export function claimChunkReload(storage?: Pick<Storage, "getItem" | "setItem">): boolean {
-	try {
-		const store = storage ?? sessionStorage;
-		if (store.getItem(CHUNK_RELOAD_KEY)) return false;
-		store.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
-		return true;
-	} catch {
-		return false;
-	}
-}
-
 export interface ChunkRecoveryOptions {
 	/** Reloads the page. @default `location.reload()` */
 	reload?: () => void;
@@ -84,12 +56,14 @@ export interface ChunkRecoveryOptions {
 	onBlocked?: () => void;
 	/** Where the one-reload claim lives. @default sessionStorage */
 	storage?: Pick<Storage, "getItem" | "setItem">;
+	/** How long a claim holds: an older one is free, so a tab open across two deploys recovers twice. @default the whole session */
+	claimWindowMs?: number;
 }
 
 /**
  * Reloads the page once when a chunk fails to load (a tab that opened before a deploy asks for a file the new
- * build no longer has). The first chunk error of the session reloads; a second does not, and surfaces as the
- * error it is. With unsaved edits it reloads nothing and calls `onBlocked`. Listens to Vite's
+ * build no longer has). The first chunk error of the session (or `claimWindowMs`) reloads; a second does not,
+ * and surfaces as the error it is. With unsaved edits it reloads nothing and calls `onBlocked`. Listens to Vite's
  * `vite:preloadError`, rejected dynamic imports and script errors. Returns the function that stops it.
  */
 export function recoverFromChunkErrors(options: ChunkRecoveryOptions = {}): () => void {
@@ -103,7 +77,7 @@ export function recoverFromChunkErrors(options: ChunkRecoveryOptions = {}): () =
 			options.onBlocked?.();
 			return true;
 		}
-		if (!claimChunkReload(options.storage)) return false;
+		if (!claimChunkReload(options.storage, options.claimWindowMs)) return false;
 		reload();
 		return true;
 	};
@@ -129,6 +103,8 @@ export interface ReleaseWatchOptions {
 	poll?: () => boolean | Promise<boolean>;
 	/** Reload the page once on a chunk error (see `recoverFromChunkErrors`). @default true */
 	recoverChunks?: boolean;
+	/** See `ChunkRecoveryOptions.claimWindowMs`. */
+	claimWindowMs?: number;
 	/** The registration to watch. @default the one `navigator.serviceWorker.getRegistration()` returns */
 	registration?: ServiceWorkerRegistration;
 	/** Reloads the page. @default `location.reload()` */
@@ -223,7 +199,11 @@ export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 	const stopChunks =
 		options.recoverChunks === false
 			? () => {}
-			: recoverFromChunkErrors({ reload, onBlocked: () => (ready = true) });
+			: recoverFromChunkErrors({
+					reload,
+					onBlocked: () => (ready = true),
+					claimWindowMs: options.claimWindowMs,
+				});
 	void check();
 
 	return {

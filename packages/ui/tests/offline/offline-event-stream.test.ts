@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "bun:test";
 import { createEventStream, type EventStreamOptions } from "../../src/lib/offline/event-stream.js";
+import { globalStubs } from "../_helpers/stub-global.js";
+
+const globals = globalStubs();
 
 /**
  * #1116: an SSE client on fetch. `fetch` is a script of responses; the clock is fake, so a backoff of 4 s costs
@@ -80,6 +83,7 @@ beforeEach(() => jest.useFakeTimers());
 afterEach(() => {
 	for (const s of open) s.close();
 	open = [];
+	globals.restore();
 	jest.useRealTimers();
 });
 
@@ -310,5 +314,89 @@ describe("createEventStream: safety net and shutdown (#1116)", () => {
 		expect(calls).toHaveLength(1);
 		expect(polls).toBe(0);
 		expect(states.at(-1)).toBe("closed");
+	});
+});
+
+describe("createEventStream: back to the foreground (#2335)", () => {
+	/** A page with `document` and `window` listeners, as far as the stream reads them. */
+	const page = () => {
+		const doc = Object.assign(new EventTarget(), { visibilityState: "visible" });
+		const listeners = new Map<string, EventListener>();
+		globals.stub("document", doc);
+		globals.stub("window", {});
+		globals.stub("addEventListener", (t: string, fn: EventListener) => void listeners.set(t, fn));
+		globals.stub("removeEventListener", (t: string) => void listeners.delete(t));
+		return {
+			listeners,
+			visible: (state = "visible") => {
+				doc.visibilityState = state;
+				doc.dispatchEvent(new Event("visibilitychange"));
+			},
+			pageshow: () => listeners.get("pageshow")?.(new Event("pageshow")),
+		};
+	};
+	const long = { baseDelayMs: 30_000, idleMs: 600_000 };
+
+	it("a stream in backoff reconnects on visibility and on pageshow, with jitter", async () => {
+		const { visible, pageshow } = page();
+		const { calls } = start([{ fail: true }], { ...long, jitterMs: 1000, random: () => 0.5 });
+		await drain();
+		visible("hidden");
+		await advance(500);
+		expect(calls).toHaveLength(1);
+		visible();
+		await advance(499);
+		expect(calls).toHaveLength(1);
+		await advance(1);
+		expect(calls).toHaveLength(2);
+		pageshow();
+		await advance(500);
+		expect(calls).toHaveLength(3);
+	});
+
+	it("does not restart a live stream or one whose attempt is in flight", async () => {
+		const { visible } = page();
+		const live = start([{ hang: true }], long);
+		await drain();
+		visible();
+		await advance(5000);
+		expect(live.calls).toHaveLength(1);
+		let requests = 0;
+		const stuck = start([], {
+			...long,
+			fetch: (async () => {
+				if (requests++) return new Promise<Response>(() => {});
+				throw new TypeError("Failed to fetch");
+			}) as unknown as typeof fetch,
+		});
+		await drain();
+		await advance(30_000);
+		expect(requests).toBe(2);
+		expect(stuck.stream.state).toBe("reconnecting");
+		visible();
+		await advance(5000);
+		expect(requests).toBe(2);
+	});
+
+	it("keeps the delay a polling server asked for", async () => {
+		const { visible, pageshow } = page();
+		const { calls, stream } = start([{ status: 503, headers: { "retry-after": "60" } }], long);
+		await drain();
+		visible();
+		pageshow();
+		await advance(59_999);
+		expect(stream.state).toBe("polling");
+		expect(calls).toHaveLength(1);
+	});
+
+	it("close removes the listeners", async () => {
+		const { listeners, visible } = page();
+		const { calls, stream } = start([{ fail: true }], long);
+		await drain();
+		stream.close();
+		expect([...listeners.keys()]).toEqual([]);
+		visible();
+		await advance(5000);
+		expect(calls).toHaveLength(1);
 	});
 });

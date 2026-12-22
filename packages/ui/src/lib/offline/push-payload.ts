@@ -11,6 +11,16 @@ export interface PushPayload {
 	url?: string;
 	/** Unread total for the app icon (Badging API): `0` clears it, absent leaves it alone. */
 	badge?: number;
+	/** `NotificationOptions` of the same names. */
+	lang?: string;
+	dir?: "auto" | "ltr" | "rtl";
+	silent?: boolean;
+}
+
+interface DeclarativePush {
+	web_push?: unknown;
+	notification?: PushPayload & { navigate?: string };
+	app_badge?: string | number;
 }
 
 /** A path matches a rule list: a string is a prefix of it, a RegExp is tested against it (`allow`, `bypass`, `data`). */
@@ -28,25 +38,28 @@ export function resolveClickUrl(
 	allow?: readonly (string | RegExp)[],
 	root = "/"
 ): string {
-	if (typeof url !== "string" || !url) return root;
-	let parsed: URL;
-	try {
-		parsed = new URL(url, origin);
-	} catch {
-		return root;
-	}
-	// `new URL` resolves `/a/../b`, so the allowlist sees the path the browser would request.
-	if (parsed.origin !== origin) return root;
-	if (allow && !matches(allow, parsed.pathname)) return root;
-	return parsed.pathname + parsed.search + parsed.hash;
+	if (typeof url === "string" && url)
+		try {
+			// `new URL` resolves `/a/../b`, so the allowlist sees the path the browser would request.
+			const { origin: from, pathname, search, hash } = new URL(url, origin);
+			if (from === origin && (!allow || matches(allow, pathname))) return pathname + search + hash;
+		} catch {}
+	return root;
 }
 
-/** The payload of a push: JSON as sent, a plain-text payload as `body`, nothing readable as empty. */
+/**
+ * The payload of a push: JSON as sent, a plain-text payload as `body`, nothing readable as empty. A Declarative
+ * Web Push message (`web_push: 8030`, the shape a browser can show with no worker) becomes the flat shape.
+ */
 export function readPayload(data: { json(): unknown; text(): string } | undefined): PushPayload {
 	if (!data) return {};
 	try {
-		const value = data.json();
-		if (value && typeof value === "object") return value as PushPayload;
+		const value = data.json() as DeclarativePush;
+		if (value && typeof value === "object") {
+			const { web_push, notification: n, app_badge } = value;
+			if (web_push !== 8030 || !n) return value as PushPayload;
+			return { ...n, url: n.navigate, badge: app_badge == null ? undefined : +app_badge };
+		}
 	} catch {}
 	try {
 		const body = data.text();

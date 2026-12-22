@@ -4,6 +4,7 @@
 
 import { setAppBadge } from "../utils/app-badge.js";
 import { applicationServerKey } from "./push-key.js";
+import { openClickUrl, type WindowClientLike } from "./push-open.js";
 import { readPayload, resolveClickUrl } from "./push-payload.js";
 
 /** The subscription as the server stores it (`PushSubscription.toJSON()`). */
@@ -34,6 +35,8 @@ export interface PushWorkerOptions {
 	allow?: readonly (string | RegExp)[];
 	/** Where a click goes when its URL is not allowed. @default "/" */
 	root?: string;
+	/** `"message"` hands the URL to the open page (`followPushClicks`) instead of loading it again. @default "navigate" */
+	click?: "navigate" | "message";
 	/**
 	 * The same transport as the page. With it the worker handles `pushsubscriptionchange`: it subscribes again with
 	 * the key of the old subscription and calls `api.save`, so notifications keep coming after the browser rotates it.
@@ -50,12 +53,6 @@ interface Waitable {
 interface PushSubscriptionLike {
 	toJSON(): PushSubscriptionRecord;
 	options?: { applicationServerKey?: BufferSource | null };
-}
-
-interface WindowClientLike {
-	url: string;
-	navigate(url: string): Promise<unknown>;
-	focus(): Promise<unknown>;
 }
 
 /** The part of `ServiceWorkerGlobalScope` push reads, so this file needs no `lib: webworker`. */
@@ -83,10 +80,11 @@ export interface PushScope {
 /**
  * Registers the `push`, `notificationclick` and (with `api`) `pushsubscriptionchange` handlers.
  *
- * - **push** shows the notification: the payload's title, body, tag and icon, else `title` and `icon`. A numeric
+ * - **push** shows the notification: the payload's (flat or Declarative Web Push) title, body, tag and icon, else `title` and `icon`. A numeric
  *   `badge` sets the app icon badge (0 clears it); a badge the browser refuses never stops the notification.
  * - **notificationclick** closes the notification, then navigates a window the app already has (a tab on `/login`
- *   needs no listener in the page) and focuses it, or opens one. The URL goes through `resolveClickUrl`.
+ *   needs no listener in the page) and focuses it, or opens one (`click: "message"` posts it to the page instead).
+ *   The URL goes through `resolveClickUrl`.
  * - **pushsubscriptionchange** subscribes again and hands the new subscription to `api.save`.
  */
 export function createPushWorker(options: PushWorkerOptions): void {
@@ -97,17 +95,30 @@ export function createPushWorker(options: PushWorkerOptions): void {
 	worker.addEventListener(
 		"push",
 		(event: Waitable & { data?: { json(): unknown; text(): string } }) => {
-			const payload = readPayload(event.data);
+			const {
+				title = options.title,
+				body,
+				icon = options.icon,
+				tag,
+				lang,
+				dir,
+				silent,
+				url,
+				badge,
+			} = readPayload(event.data);
 			event.waitUntil(
 				Promise.all([
-					worker.registration.showNotification(payload.title ?? options.title, {
-						body: payload.body,
-						icon: payload.icon ?? options.icon,
-						tag: payload.tag,
-						data: { url: payload.url },
+					worker.registration.showNotification(title, {
+						body,
+						icon,
+						tag,
+						lang,
+						dir,
+						silent,
+						data: { url },
 						...(options.statusIcon ? { badge: options.statusIcon } : {}),
 					}),
-					typeof payload.badge === "number" ? setAppBadge(payload.badge) : undefined,
+					typeof badge === "number" ? setAppBadge(badge) : undefined,
 				])
 			);
 		}
@@ -121,20 +132,9 @@ export function createPushWorker(options: PushWorkerOptions): void {
 				resolveClickUrl(event.notification.data?.url, origin, options.allow, root),
 				origin
 			).href;
-			event.waitUntil(open(url));
+			event.waitUntil(openClickUrl(worker.clients, url, options.click === "message"));
 		}
 	);
-
-	async function open(url: string) {
-		const [tab] = await worker.clients.matchAll({ type: "window", includeUncontrolled: true });
-		if (!tab) {
-			await worker.clients.openWindow(url);
-			return;
-		}
-		// A window the worker does not control refuses `navigate`: it still comes to the front.
-		await tab.navigate(url).catch(() => {});
-		await tab.focus();
-	}
 
 	const { api } = options;
 	if (api)

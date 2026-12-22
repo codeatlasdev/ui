@@ -356,3 +356,42 @@ describe("releaseWatch (#1112)", () => {
 		expect(reg.updates).toBe(seen);
 	});
 });
+
+describe("the chunk reload claim expires (#2344)", () => {
+	const claimed = (ago: number) => {
+		const storage = memory();
+		storage.setItem("ca-chunk-reload", String(Date.now() - ago));
+		return storage;
+	};
+	const fail = () => {
+		const event = new Event("vite:preloadError", { cancelable: true });
+		Object.assign(event, { payload: new TypeError("Importing a module script failed.") });
+		window.dispatchEvent(event);
+	};
+
+	it("reloads again after the window, once, and not inside it", () => {
+		let reloads = 0;
+		for (const ago of [60_000, 601_000]) {
+			const stop = recoverFromChunkErrors({
+				reload: () => reloads++,
+				storage: claimed(ago),
+				claimWindowMs: 600_000,
+			});
+			fail();
+			fail();
+			stop();
+		}
+		expect(reloads).toBe(1);
+	});
+
+	it("releaseWatch takes the window", () => {
+		sessionStorage.setItem("ca-chunk-reload", String(Date.now() - 601_000));
+		let reloads = 0;
+		fakeContainer(false);
+		const watch = releaseWatch({ reload: () => reloads++, claimWindowMs: 600_000 });
+		fail();
+		watch.stop();
+		sessionStorage.clear();
+		expect(reloads).toBe(1);
+	});
+});

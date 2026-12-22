@@ -41,7 +41,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [markdown](./exports/markdown.md) | `@codeatlasdev/ui/markdown` | `isExternalHref` `markdownHref` | 0 |
 | [media](./exports/media.md) | `@codeatlasdev/ui/media` | `chapterAt` `createScreenCapture` `cueAt` `formatTime` `parseVtt` `ScreenCapture` `sortChapters` | 7 |
 | [motion](./exports/motion.md) | `@codeatlasdev/ui/motion` | `celebrate` `fadeIn` `liveFlash` `reveal` `slideMarkers` `stagger` `transitionType` `viewTransition` `vtName` | 6 |
-| [offline](./exports/offline.md) | `@codeatlasdev/ui/offline` | `claimChunkReload` `clearFormDirty` `createChatStream` `createEventStream` `createOutbox` `createPushFlow` `isChunkLoadError` `isFormDirty` `recoverFromChunkErrors` `releaseWatch` | 20 |
+| [offline](./exports/offline.md) | `@codeatlasdev/ui/offline` | `claimChunkReload` `clearFormDirty` `createChatStream` `createEventStream` `createOutbox` `createPushFlow` `followPushClicks` `isChunkLoadError` `isFormDirty` `recoverFromChunkErrors` `releaseWatch` | 20 |
 | [offline-worker](./exports/offline-worker.md) | `@codeatlasdev/ui/offline/worker` | `CLEAR_USER_CACHES` `createAppServiceWorker` `createPushWorker` `resolveClickUrl` `SKIP_WAITING` `WORKER_CACHE_PREFIX` | 8 |
 | [offline-worker-data](./exports/offline-worker-data.md) | `@codeatlasdev/ui/offline/worker-data` | `createDataCache` `DATA_CACHE` | 1 |
 | [pdf](./exports/pdf.md) | `@codeatlasdev/ui/pdf` | `captureElement` `createPdf` `downloadPdf` `pagePlan` `PdfDependencyError` `pdfFromElement` | 8 |
