@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { presetTokens } from "../../src/lib/theme/define.js";
 
 const acme = (colors: object) => presetTokens({ id: "acme", color: "#2563eb", colors });
-const ramp = (tokens: Record<string, string>) =>
+const ramp = (tokens: Record<string, string>): (string | undefined)[] =>
 	Array.from({ length: 8 }, (_, i) => tokens[`--ca-chart-${i + 1}`]);
 
 describe("series colours of a preset (#2400)", () => {
