@@ -189,6 +189,17 @@ The browser cross-fades screenshots, so there is no per-element code. To animate
 
 With `defineRoutes`, `transitionType(routes, from, to)` says which way a navigation goes: `tab` between two tabs, `push` to a descendant, `pop` to an ancestor. The opt-in stylesheet slides (push, pop) or fades (tab) only the shell's content region, so the header, rail and bottom bar stay still and keep no `view-transition-name`. It acts only on a transition typed by `viewTransition`, which does nothing under reduced motion.
 
+```ts
+// src/lib/routes.ts
+import { defineRoutes } from "@codeatlasdev/ui";
+
+export const routes = defineRoutes({
+  "/orders": { title: "Orders", tab: true },
+  "/orders/:id": { title: (p) => `Order ${p.id}`, parent: "/orders" },
+  "/customers": { title: "Customers", tab: true },
+});
+```
+
 ```svelte
 <script lang="ts">
   import { onNavigate } from "$app/navigation";

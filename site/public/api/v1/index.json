@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 456,
+	"count": 457,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,13 +8,13 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 417,
+			"component": 418,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
 			"component/display": 83,
-			"component/feedback": 42,
+			"component/feedback": 43,
 			"component/foundation": 19,
 			"component/input": 105,
 			"component/layout": 77,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 439,
+			"default": 440,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,44 +42,44 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 275
+			"subtle": 276
 		},
 		"interaction": {
 			"cursor": 13,
-			"drag": 40,
+			"drag": 41,
 			"hover": 85,
-			"keyboard": 328,
+			"keyboard": 329,
 			"none": 85,
-			"press": 283,
+			"press": 284,
 			"scroll": 25
 		},
 		"layout": {
 			"carousel": 4,
 			"full-bleed": 6,
 			"grid": 43,
-			"overlay": 53,
+			"overlay": 54,
 			"single-column": 144,
 			"split": 20,
 			"stack": 179,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 454,
+			"both": 455,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 381
+			"regular": 382
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 456,
+			"css": 457,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 416,
+			"css": 417,
 			"js-light": 40
 		},
 		"component": {
@@ -105,7 +105,7 @@
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 126,
+			"Button": 127,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -175,6 +175,7 @@
 			"FilterBar": 1,
 			"FilterGroup": 3,
 			"Flex": 23,
+			"FloatingWindow": 1,
 			"FormSection": 6,
 			"GaugeChart": 5,
 			"GlassAppBar": 2,
@@ -289,7 +290,7 @@
 			"TabsContent": 5,
 			"TabsList": 7,
 			"TabsTrigger": 7,
-			"Text": 1,
+			"Text": 2,
 			"TextArea": 8,
 			"TextField": 41,
 			"ThemeIsland": 2,
@@ -766,6 +767,7 @@
 		{"kind":"component","subtype":"input","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","CopyText","SimpleTable"],"aliases":["copyable text","copy id","inline copy","copy short link"],"related":["5070"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5071","path":"inputs/copy-button/InlineValue","title":"In a table","summary":"A table of short links where each address is text with a copy icon; a click copies the whole URL.","use":"Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.","tags":["copy","clipboard","table","inline","link"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["RadioGroup"],"aliases":["theme picker","image radio","visual picker","thumbnail picker"],"related":["034","037"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5072","path":"inputs/radio/Tiles","title":"Theme tiles","summary":"Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.","use":"One choice among things people recognize by sight: a theme, a cover, a thumbnail, a layout.","tags":["radio-group","radio","cards","theme","picker","thumbnail"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["keyboard","press"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AsideSplit","Badge","Card","FormSection","PropertyList","PropertyRow","TextField"],"aliases":["two columns","side column","record summary","sticky sidebar"],"related":["600"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5073","path":"layout/aside-split/RecordTab","title":"A record's tab","summary":"The tab of a deal: a form section and a summary aside that repeats the names as they are typed.","use":"A region of a page (a tab, a step) that needs a companion column of its own.","tags":["aside","split","layout","record","sticky","summary"],"names":[]},
-		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard","scroll"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Avatar","ConversationItem","FeedList"],"aliases":["conversation list","chat list","inbox list","selectable list","thread picker"],"related":["5065"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5074","path":"display/feed-list/Conversations","title":"Conversation list","summary":"A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.","use":"The master column of an inbox, a support desk or a chat app: pick one conversation with the mouse or the keyboard.","tags":["feed-list","conversation-item","inbox","listbox","avatar"],"names":[]}
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard","scroll"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Avatar","ConversationItem","FeedList"],"aliases":["conversation list","chat list","inbox list","selectable list","thread picker"],"related":["5065"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5074","path":"display/feed-list/Conversations","title":"Conversation list","summary":"A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.","use":"The master column of an inbox, a support desk or a chat app: pick one conversation with the mouse or the keyboard.","tags":["feed-list","conversation-item","inbox","listbox","avatar"],"names":[]},
+		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FloatingWindow","Text"],"aliases":["floating panel","draggable window","assistant window","picture in picture panel"],"related":["090","5069"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5075","path":"feedback/floating-window/Assistant","title":"Assistant window","summary":"A button that opens a floating assistant window with two lines of help, draggable, resizable, expandable and minimisable.","use":"An assistant, a help panel or a tool palette that stays open while the user works on the page behind it.","tags":["floating-window","assistant","drag","resize","dock","non-modal"],"names":[]}
 	]
 }
