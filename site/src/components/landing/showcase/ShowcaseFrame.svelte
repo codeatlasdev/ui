@@ -62,7 +62,8 @@
 			<Switch label="Dark" checked={view.scheme === "dark"} onchange={(on) => set({ scheme: on ? "dark" : "light" })} />
 		</div>
 	</div>
-	<div class="sf__window" data-ready={ready ? "" : undefined}>
+	<div class="sf__window" data-ready={ready ? "" : undefined} aria-busy={!ready}>
+		{#if !ready}<p class="sf__wait">Starting the app…</p>{/if}
 		<iframe bind:this={frame} data-showcase {src} title="A running app built from CodeAtlas UI screens"></iframe>
 	</div>
 </div>
@@ -95,12 +96,22 @@
 		flex: none;
 	}
 	.sf__window {
+		display: grid;
+		grid-template: 100% / 100%;
 		block-size: var(--sf-height);
 		border-radius: var(--ca-radius-xl);
 		overflow: hidden;
 		background: var(--ca-surface-sunken);
 		border: var(--ca-border-width) solid var(--ca-outline-default);
 		box-shadow: var(--ca-shadow-xl);
+	}
+	.sf__window > * {
+		grid-area: 1 / 1;
+	}
+	.sf__wait {
+		place-self: center;
+		margin: 0;
+		color: var(--ca-text-secondary);
 	}
 	.sf__window iframe {
 		display: block;

@@ -79,7 +79,7 @@ html {
 }
 .hero__caption {
 	margin: 0;
-	max-inline-size: var(--ca-measure);
+	max-inline-size: calc(var(--ca-measure) - 2ch);
 	color: var(--ca-text-secondary);
 	font-size: var(--ca-font-size-body2);
 	text-wrap: pretty;
@@ -137,7 +137,7 @@ html {
 }
 .chapter__lead {
 	margin: var(--ca-space-4) 0 0;
-	max-inline-size: var(--ca-measure);
+	max-inline-size: calc(var(--ca-measure) - 2ch);
 	font-size: var(--ca-font-size-lg);
 	line-height: var(--ca-line-height-prose);
 	color: var(--ca-text-secondary);

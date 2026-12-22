@@ -12,7 +12,7 @@
 	let { scope, material, preset }: Props = $props();
 </script>
 
-<div class="sample {scope}" data-ca-tokens data-style={material} data-preset={preset} inert aria-hidden="true" data-ca-audit-ignore="touching-blocks: a cropped picture of a style, not a form">
+<div class="sample {scope}" data-ca-tokens data-style={material} data-preset={preset} inert aria-hidden="true" data-ca-audit-ignore="touching-blocks: a picture of a style, not a form">
 	<div class="sample__page">
 		<div class="sample__head"><strong>Invoices</strong><Badge tone="success" subtle>12 paid</Badge></div>
 		<KpiCard title="Received" value="$48,200" trend={12.4}>
@@ -27,8 +27,6 @@
 
 <style>
 	.sample {
-		--sample-height: 21rem;
-		block-size: var(--sample-height);
 		overflow: hidden;
 		background: var(--ca-page-mesh, none) var(--ca-surface-base);
 		color: var(--ca-text-primary);

@@ -36,7 +36,7 @@
 
   const action = useCopy(() => ({ value, toast: toastMessage, oncopy }));
   const iconSize = $derived(size === 'sm' ? 14 : 16);
-  const iconVariant = $derived(variant === 'ghost' ? 'text' : variant === 'outlined' ? 'glass' : variant);
+  const iconVariant = $derived(variant === 'outlined' ? 'glass' : variant);
 </script>
 
 {#snippet icon()}

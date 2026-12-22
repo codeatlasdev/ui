@@ -46,7 +46,10 @@ const { level: Title = "h3" } = Astro.props;
 	.looks__card {
 		position: relative;
 		display: grid;
-		grid-template-rows: auto 1fr;
+		/* Samples and taglines differ in height: a row of cards shares its two tracks, so the names line up. */
+		grid-row: span 2;
+		grid-template-rows: subgrid;
+		row-gap: 0;
 		overflow: hidden;
 		border-radius: var(--ca-radius-lg);
 		background: var(--ca-surface-raised);
