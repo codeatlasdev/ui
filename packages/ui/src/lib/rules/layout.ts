@@ -164,7 +164,7 @@ export const layout: RuleTopic = {
 			check:
 				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it (half, on a form). A short message in the middle is not judged; a region blank by nature declares `data-ca-surface`.",
 			why: "A large void makes the page look unfinished.",
-			fix: "A preview, help or recent activity in the page's `aside`; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there.",
+			fix: "A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
