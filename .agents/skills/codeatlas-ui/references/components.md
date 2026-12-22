@@ -252,6 +252,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [PreviewStage](./components/PreviewStage.md) | `@codeatlasdev/ui` |  |
 | [PriceTiers](./components/PriceTiers.md) | `@codeatlasdev/ui/commerce` |  |
 | [PrintMark](./components/PrintMark.md) | `@codeatlasdev/ui` |  |
+| [PrintViewer](./components/PrintViewer.md) | `@codeatlasdev/ui/print` | PrintViewer: a full-screen preview of a document, with an options panel and a Print button. |
 | [ProductCard](./components/ProductCard.md) | `@codeatlasdev/ui/commerce` |  |
 | [Progress](./components/Progress.md) | `@codeatlasdev/ui` |  |
 | [PromptSuggestions](./components/PromptSuggestions.md) | `@codeatlasdev/ui` |  |

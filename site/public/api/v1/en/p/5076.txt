@@ -1,0 +1,13 @@
+Use @codeatlasdev/ui demo #5076 "Basic" (feedback/print-viewer).
+What it shows: A full-screen print preview of a short order, with a switch that shows or hides the prices. When to use: Checking a document and choosing its options before printing it.
+Spec:
+- `<PrintViewer bind:open title="Order 1">` with a `panel` and a `document` snippet
+- The panel holds `<Switch label="Show prices" bind:checked={prices} />`
+- The document is a heading and two lines, `Item A` and `Item B`, each with a price
+- Trigger is `<Button variant="outlined" onclick={() => (open = true)}>` labelled Preview order
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5076 Basic → file, what changed, https://ui.codeatlas.com.br/docs/feedback/print-viewer#basic; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5076.txt   Components API: ca-ui-mcp get_component(Button)
