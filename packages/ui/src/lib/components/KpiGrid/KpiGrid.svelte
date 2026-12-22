@@ -132,7 +132,7 @@
       }
     }
 
-    @container (min-width: 44.5rem) {
+    @container (min-width: 52rem) {
       .ca-kpi-grid__grid:has(> :global(:nth-child(4):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)),
       .ca-kpi-grid__grid:has(> :global(:nth-child(12):last-child)) {

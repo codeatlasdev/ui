@@ -6,7 +6,7 @@
  * (`data-ca-surface`: an editor, a terminal, a canvas); the largest rectangle of free cells is found with the histogram
  * method. From 900px up: a narrower screen shows one column. Two pages are left alone: one still loading
  * (`aria-busy`), and one that is a single short message set in the middle (an error page, a sign-in card), where the
- * room around it is the composition. A form (three fields or more) may leave half of the screen free: what it asks sets
+ * room around it is the composition. A form (two fields to write in, or three of any kind) may leave half of the screen free: what it asks sets
  * its length, and a field added to fill a wide screen is worse than the room.
  *
  * It runs in the page (`page.evaluate` sends only this function's source), so it uses nothing from outside.
@@ -111,7 +111,10 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 	const share = (best * cell * cell) / (vw * vh);
 	const fields =
 		"input:not([type=hidden],[type=search],[type=checkbox],[type=radio]),select,textarea,button[role=combobox],button[aria-haspopup=listbox]";
-	const form = [...root.querySelectorAll(fields)].filter(shown).length >= 3;
+	const asked = [...root.querySelectorAll(fields)].filter(shown);
+	// Two selects over a list are its filters; two fields to write in are a form.
+	const form =
+		asked.length >= 3 || asked.filter((f) => /^(INPUT|TEXTAREA)$/.test(f.tagName)).length >= 2;
 	const limit = form ? Math.max(o.deadAreaShare, 1 / 2) : o.deadAreaShare;
 	if (share > limit)
 		out.push({

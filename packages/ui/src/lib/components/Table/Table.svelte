@@ -196,6 +196,15 @@
 
     /* ── Frameless (inside an already framed panel) ── */
     .ca-table--bare { --ca-table-bg: initial; border: none; border-radius: 0; overflow: visible; }
+    /* A table in a card with no padding (#2263): the card is the frame, the head takes the card's fill, and the
+       outer cells start where the card's title does. The card's edge is painted inside it, so the table stays off it. */
+    :global(:is(.ca-card--flush, .ca-card[data-padding='none']) > .ca-table-root:not(.ca-table-root--cards)) { box-sizing: border-box; padding: var(--ca-border-width); }
+    :global(:is(.ca-card--flush, .ca-card[data-padding='none']) > .ca-table-root) > .ca-table:not(.ca-table--cards) {
+      --ca-table-bg: var(--ca-surface-raised);
+      border: none;
+      border-radius: calc(var(--ca-radius-lg) - var(--ca-border-width));
+      background: none;
+    }
 
     /* ── Compact density: rows <= 40px, tokens only ── */
     .ca-table--compact { font-size: var(--ca-font-size-body2); }
@@ -321,5 +330,7 @@
       .ca-table:not(.ca-table--cards) :global(th),
       .ca-table:not(.ca-table--cards) :global(td) { padding-inline: var(--ca-table-cell-px, var(--ca-space-3)); }
     }
+    :global(:is(.ca-card--flush, .ca-card[data-padding='none']) > .ca-table-root) > .ca-table:not(.ca-table--cards) :global(tr:not(.ca-table-group) > :first-child) { padding-inline-start: calc(var(--ca-table-cell-px, var(--ca-space-5)) - var(--ca-border-width)); }
+    :global(:is(.ca-card--flush, .ca-card[data-padding='none']) > .ca-table-root) > .ca-table:not(.ca-table--cards) :global(tr:not(.ca-table-group) > :last-child) { padding-inline-end: calc(var(--ca-table-cell-px, var(--ca-space-5)) - var(--ca-border-width)); }
 }
 </style>
