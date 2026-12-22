@@ -128,7 +128,9 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "isExporting", type: "boolean", default: "undefined", description: "Shows the export button as busy." },
   { name: "onExport", type: "() => void", default: "undefined", description: "Enables the export button in the toolbar." },
   { name: "onRowClick", type: "(row: TData) => void", default: "undefined", description: "Called when a row is clicked, or when Enter or Space is pressed on it; rows become tab stops. Clicks on a control inside a cell (link, button, input, `data-no-row-click`) are ignored." },
-  { name: "rowId", type: "(row: TData) => string", default: "undefined", description: "Stable id of a row. Defaults to its index; set it when you use `onReorder`." },
+  { name: "rowId", type: "(row: TData) => string", default: "undefined", description: "Stable id of a row. Defaults to its index; set it when you use `onReorder` or selection." },
+  { name: "selected", type: "string[]", default: "undefined", description: "Ids of the selected rows, bindable. An array adds the checkboxes. Needs `rowId`." },
+  { name: "bulkActions", type: "(ids: string[]) => DataTableRowAction[]", default: "undefined", description: "Actions on the selected rows, shown in the selection bar. Same shape as `rowActions`; adds the checkboxes. Needs `rowId`." },
   { name: "groupBy", type: "(row: TData) => string", default: "undefined", description: "Rows with the same key share a collapsible `<tbody>`, in first-appearance order." },
   { name: "groupLabel", type: "Snippet<[{ group: string; count: number }]>", default: "undefined", description: "Custom content of a group header button." },
   { name: "onReorder", type: "(e: DataTableReorderEvent) => void", default: "undefined", description: "Shows a drag grip on every row and reports `{ id, from, to }` with `{ group, index }` positions. You apply the move to `data`." },
@@ -141,6 +143,43 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "children", type: "Snippet", default: "undefined", description: "Filter chips such as `DataTableFacetedFilter`, rendered in the toolbar." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
 ]} />
+
+## Selecting rows
+
+Give the table a `rowId` and either `bind:selected` (an array of ids) or `bulkActions`. Every row and phone card gets a checkbox; the header one (on cards, "Select all rows on this page") selects the current page and shows the mixed state when only part of it is selected. While something is selected, a bar below the table shows the count (also announced to screen readers), your actions and "Clear selection". On phones the bar stays at the bottom of the screen.
+
+The selection is a list of ids, so it survives paging, sorting and searching. A row that is removed from `data` leaves the selection in simple mode. In controlled mode `data` is only one page, so the ids are kept: remove them yourself after you delete rows.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Client = { id: string; name: string };
+  let { clients, archive, remove }: {
+    clients: Client[];
+    archive: (ids: string[]) => void;
+    remove: (ids: string[]) => void;
+  } = $props();
+  let selected = $state<string[]>([]);
+  const col = createCaColumnHelper<Client>();
+  const columns = col.columns([col.accessor("name", { header: "Name" })]);
+</script>
+
+<DataTable
+  {columns}
+  data={clients}
+  rowId={(c) => c.id}
+  bind:selected
+  bulkActions={(ids) => [
+    { label: "Archive", onSelect: () => archive(ids) },
+    {
+      label: "Delete",
+      destructive: true,
+      confirm: { title: "Delete the selected clients?", description: "This cannot be undone." },
+      onSelect: () => remove(ids),
+    },
+  ]}
+/>
+```
 
 ## Thousands of rows and editing in place
 

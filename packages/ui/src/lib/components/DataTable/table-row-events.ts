@@ -1,0 +1,57 @@
+// What a table row and a phone card share: tab stop, name, click, keys, intent and the selection mark.
+
+import type { HTMLAttributes } from "svelte/elements";
+import { ROW_CONTROL } from "../../primitives/selectors.js";
+
+export interface RowEventProps<TData> {
+	onRowClick?: (row: TData) => void;
+	onRowIntent?: (row: TData) => void;
+	rowLabel?: (row: TData) => string;
+	selected: (id: string) => boolean;
+}
+
+/** Returns the attributes of a row. `get` is read on every call, so prop changes stay reactive. */
+export function rowPropsFor<TData>(get: () => RowEventProps<TData>) {
+	// One intent per entry: touch fires pointerenter and then pointerdown on the same row.
+	let intentRow: EventTarget | null = null;
+	function intend(e: PointerEvent, row: TData) {
+		if (intentRow === e.currentTarget) return;
+		intentRow = e.currentTarget;
+		get().onRowIntent?.(row);
+	}
+	function leave(e: PointerEvent) {
+		if (intentRow === e.currentTarget) intentRow = null;
+	}
+
+	/** Clicks that belong to a control inside the cell are not row clicks. */
+	function click(e: MouseEvent, row: TData) {
+		const control = (e.target as Element | null)?.closest(ROW_CONTROL);
+		if (control && e.currentTarget instanceof Element && e.currentTarget.contains(control)) return;
+		get().onRowClick?.(row);
+	}
+
+	/** Enter and Space on the row itself (not on a control inside it) act like a click. */
+	function key(e: KeyboardEvent, row: TData) {
+		if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+		e.preventDefault();
+		get().onRowClick?.(row);
+	}
+
+	return (row: {
+		id: string;
+		original: TData;
+	}): HTMLAttributes<HTMLElement> & { "data-selected"?: "" } => {
+		const { onRowClick, onRowIntent, rowLabel, selected } = get();
+		return {
+			class: onRowClick ? "ca-datatable__row--clickable" : undefined,
+			"data-selected": selected(row.id) ? "" : undefined,
+			tabindex: onRowClick ? 0 : undefined,
+			"aria-label": onRowClick && rowLabel ? rowLabel(row.original) : undefined,
+			onclick: onRowClick ? (e) => click(e, row.original) : undefined,
+			onkeydown: onRowClick ? (e) => key(e, row.original) : undefined,
+			onpointerenter: onRowIntent ? (e) => intend(e, row.original) : undefined,
+			onpointerdown: onRowIntent ? (e) => intend(e, row.original) : undefined,
+			onpointerleave: onRowIntent ? leave : undefined,
+		};
+	};
+}
