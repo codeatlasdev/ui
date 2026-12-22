@@ -30,6 +30,8 @@ These components live in the `@codeatlasdev/ui/forms` subpath. A `mask` is a pur
 
 The package never makes network requests. `CepField` only calls the `onlookup` function you inject (for example a ViaCEP client) once 8 digits are typed.
 
+A pasted or autofilled phone keeps its area code: `maskPhoneBR`, and so `PhoneField`, drops a leading `+55` (also typed by hand), `55` before a whole number (12 or 13 digits) and the trunk `0` (`011 …`). Eleven digits starting with 55 are area code 55 and stay. `maskDateBR` turns a pasted ISO date (`2026-12-22`) into `22/12/2026`.
+
 Documents try these values: CPF `123.456.789-09` is valid and `111.111.111-11` is invalid. Validation runs on blur.
 
 <Demo title="Documents and dates" description="CPF, CNPJ, a mask that switches after 11 digits, a birth date and RG." src={DocumentsSrc}><Documents client:visible /></Demo>

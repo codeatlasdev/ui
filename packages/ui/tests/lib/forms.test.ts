@@ -144,3 +144,12 @@ describe("money", () => {
 		expect(parseAmountToCents("1,234", { currency: "JPY", locale: "en-US" })).toBe(1234);
 	});
 });
+
+describe("masks: pasted prefixes and formats (#2324)", () => {
+	test("maskDateBR reads a pasted or autofilled ISO date", () => {
+		expect(maskDateBR("2026-12-22")).toBe("22/12/2026");
+	});
+	test("maskPhoneBR keeps a toll-free 0800 as typed", () => {
+		expect(maskPhoneBR("08001234567")).toBe("(08) 00123-4567");
+	});
+});
