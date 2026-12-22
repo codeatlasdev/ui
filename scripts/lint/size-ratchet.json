@@ -75,7 +75,7 @@
 	"packages/ui/src/lib/components/Combobox/Combobox.svelte": 945,
 	"packages/ui/src/lib/components/CommandPalette/CommandPalette.svelte": 591,
 	"packages/ui/src/lib/components/ContextMenu/menu.svelte.ts": 99,
-	"packages/ui/src/lib/components/DataTable/DataTable.svelte": 1070,
+	"packages/ui/src/lib/components/DataTable/DataTable.svelte": 1085,
 	"packages/ui/src/lib/components/DataTable/DataTableFacetedFilter.svelte": 229,
 	"packages/ui/src/lib/components/DataTable/DataTableToolbar.svelte": 212,
 	"packages/ui/src/lib/components/DataTable/spreadsheet-model.ts": 159,

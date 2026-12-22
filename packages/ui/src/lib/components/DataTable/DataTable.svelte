@@ -37,7 +37,7 @@
   import DataTableCard from './DataTableCard.svelte';
   import DataTableRowActions from './DataTableRowActions.svelte';
   import CellEditor from './DataTableCellEdit.svelte';
-  import { columnLabel } from './table-cards.js';
+  import { columnLabel, rowName } from './table-cards.js';
   import { readPersisted, writePersisted, type DataTableDensity } from './table-persist.js';
   import { windowRange } from './table-window.js';
   const t = useMessages(dataTable, tableGroup);
@@ -66,7 +66,7 @@
     onRowClick?:           (row: TData) => void;
     /** Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. */
     onRowIntent?:          (row: TData) => void;
-    /** Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. */
+    /** Name of a row, such as `row.name`: of the clickable row, its actions menu and sheet, drag grip and selection checkbox. Without it the menu, grip and checkbox use the `mobile: 'title'` column, else the first cell with text. */
     rowLabel?:             (row: TData) => string;
     /** Keeps the header row in view while the body scrolls inside the table's region (default true). */
     stickyHeader?:         boolean;
@@ -111,6 +111,8 @@
     persistKey?:           string;
     /** Below `md` a row is a card showing every column (see `meta.mobile`); `'table'` keeps the scrolling table. Default `'cards'`. */
     mobileLayout?:         'cards' | 'table';
+    /** Metas shown on a card before the rest go into its "more" disclosure (default 3). */
+    cardMetaLimit?:        number;
     class?:                string;
 
     // ── i18n ─────────────────────────────────────────────────────────────────
@@ -164,6 +166,7 @@
     density = $bindable(),
     persistKey,
     mobileLayout = 'cards',
+    cardMetaLimit,
     class: className = '',
     labels,
     ...rest
@@ -352,7 +355,7 @@
 
   // ── Row reorder ───────────────────────────────────────────────────────────
   const dnd = useDnd();
-  const nameOf = (row: Row_) => String(row.getVisibleCells()[0]?.getValue() ?? row.id); // first visible cell
+  const nameOf = (row: Row_) => rowLabel?.(row.original) || rowName(row.getVisibleCells()) || row.id;
   const labelOf = (id: string) => {
     const row = rows.find((r) => r.id === id);
     return row ? nameOf(row) : id;
@@ -543,6 +546,7 @@
                   {#each section.rows as row (row.id)}
                     <DataTableCard
                       {row}
+                      metaLimit={cardMetaLimit}
                       rowProps={rowProps(row)}
                       actions={actionsOf(row.original)}
                       actionsLabel={actionsLabelOf(row)}

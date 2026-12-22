@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, spyOn } from "bun:test";
+import { renderComponent } from "@tanstack/svelte-table";
 import {
 	byRole,
 	checkA11y,
@@ -8,12 +9,15 @@ import {
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { setLocale } from "../../i18n/state.svelte.ts";
 import DataTable from "./DataTable.svelte";
+import DataTableColumnHeader from "./DataTableColumnHeader.svelte";
 
 type Row = { id: string; name: string };
 const rows = (n: number): Row[] =>
 	Array.from({ length: n }, (_, i) => ({ id: `r${i}`, name: `Row ${i}` }));
 const columns = [{ accessorKey: "name", header: "Name" }];
 const rowId = (r: Row) => r.id;
+const sortHeader = ({ column }: { column: unknown }) =>
+	renderComponent(DataTableColumnHeader, { column: column as never, title: "Name" });
 const bulkActions = () => [{ label: "Archive", onSelect: () => {} }];
 
 const box = (root: HTMLElement, name: string) => byRole(root, "checkbox", { name, exact: true });
@@ -41,6 +45,25 @@ describe("DataTable row selection (#2329)", () => {
 		await click(getByRole("button", { name: "Archive" }));
 		expect(seen).toEqual([["r1", "r10"]]);
 		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("keeps the selection on the same rows after sorting", async () => {
+		const { container } = render(DataTable, {
+			columns: [{ accessorKey: "name", header: sortHeader }],
+			data: rows(12),
+			rowId,
+			bulkActions,
+		});
+		await click(box(container, "Select Row 2"));
+		const order = () =>
+			[...container.querySelectorAll("tbody tr[data-row]")].map((tr) => tr.textContent?.trim());
+		await click(byRole(container, "button", { name: "Name" }));
+		await click(byRole(container, "button", { name: "Name" }));
+		expect(order()[0]).toBe("Row 9");
+		expect(count(container)).toBe("1 selected");
+		await click(byRole(container, "button", { name: "Name" }));
+		expect((box(container, "Select Row 2") as HTMLInputElement).checked).toBe(true);
+		expect(box(container, "Select Row 1") as HTMLInputElement).toHaveProperty("checked", false);
 	});
 
 	it("selects the page from the header, mixed when partial, and clears", async () => {

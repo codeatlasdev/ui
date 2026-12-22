@@ -25,14 +25,15 @@
     onsheet: () => void;
     /** The selection checkbox of the card. */
     select?: Snippet<[Row<CaTableFeatures, TData>]>;
+    metaLimit?: number;
   }
 
-  let { row, rowProps, actions, actionsLabel, onrun, onsheet, select }: Props = $props();
+  let { row, rowProps, actions, actionsLabel, onrun, onsheet, select, metaLimit }: Props = $props();
 
   const cells = $derived(
     row.getVisibleCells().map((cell) => ({ cell, id: cell.column.id, mobile: cell.column.columnDef.meta?.mobile }))
   );
-  const layout = $derived(layoutCard(cells));
+  const layout = $derived(layoutCard(cells, metaLimit));
 
   /** Long press → action sheet; the click that ends the press is swallowed so it does not open the row. */
   function press(node: HTMLElement) {
