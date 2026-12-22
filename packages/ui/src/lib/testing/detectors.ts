@@ -1,7 +1,7 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
 import { DEFAULTS, DETECTORS } from "./detectors/defaults.js";
 import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
-import { askedDetectors, bySeverity, pageOf, runnerAtTop } from "./detectors/runner.js";
+import { askedDetectors, finish, pageOf, runnerAtTop } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
 import type { ShiftLog } from "./detectors/shifts.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
@@ -1232,5 +1232,5 @@ export async function detect(
 		});
 	}
 
-	return bySeverity(out);
+	return finish(run, out);
 }

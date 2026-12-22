@@ -116,6 +116,16 @@ The same message seen several times is one finding with its count. A message you
 bunx @codeatlasdev/ui audit http://localhost:5173 --runtime-allow "[vite]" --runtime-allow "/api/telemetry"
 ```
 
+## An exception, written where it is
+
+A finding you accept on purpose is excused in the markup, with the rule and the reason:
+
+```svelte
+<HelpButton data-ca-audit-ignore="overlap: floats over the list on purpose" />
+```
+
+Every tool honours it (the audit, `audit_screen`, the dev overlay, `detect`, `detectPage`, `detectCraft`, `auditLayout`). It covers the element, what is inside it, and a finding elsewhere that names it, such as the text the button covers. Several rules take commas; `overlap` stands for every rule about one thing over another; `dead-area` and `long-page` go on `<main>` or `<body>`. Without a reason it does nothing and the finding says so. The report lists each exception with its reason (`ignored` of the route in `report.json`), so none gets lost.
+
 ## For an agent: audit_screen
 
 ```

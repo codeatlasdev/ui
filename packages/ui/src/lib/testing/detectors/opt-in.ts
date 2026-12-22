@@ -20,7 +20,7 @@
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { focusReturn } from "./focus-return.js";
 import { paintedOverInPage } from "./painted-over.js";
-import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
+import { askedDetectors, finish, pageOf, runnerFor } from "./runner.js";
 import { scrollJankInPage } from "./scroll-jank.js";
 import { installSelector } from "./selector.js";
 import { unreachableInPage } from "./unreachable.js";
@@ -79,5 +79,5 @@ export async function detectOptIn(
 		const jank = { frameMs: o.jankFrameMs, driftPx: o.jankDriftPx, max: o.jankMaxBoxes };
 		out.push(...(await run(scrollJankInPage, jank)));
 	}
-	return bySeverity(out);
+	return finish(run, out);
 }

@@ -14,7 +14,8 @@ import {
 	DEFAULT_SCHEMES,
 	DEFAULT_VIEWPORTS,
 } from "./engine.ts";
-import { exitCodeOf, formatJson, formatSarif, formatText } from "./format.ts";
+import { exitCodeOf, formatJson, formatText } from "./format.ts";
+import { formatSarif } from "./sarif.ts";
 import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 

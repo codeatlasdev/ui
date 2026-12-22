@@ -50,6 +50,12 @@ export function askedDetectors(
 
 const RANK = { error: 0, warn: 1 };
 
-/** Errors first, then warnings, each in the order found. */
-export const bySeverity = (out: Finding[]): Finding[] =>
-	out.sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+/** What a run returns: the findings no `data-ca-audit-ignore` excuses (#2191), errors first, each in the order found. */
+export async function finish(
+	run: ReturnType<typeof runnerFor>,
+	out: Finding[]
+): Promise<Finding[]> {
+	if (!out.length) return out;
+	const { dropIgnored } = await import("./ignore.js"); // a clean page does not load it
+	return (await dropIgnored(run, out)).sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+}

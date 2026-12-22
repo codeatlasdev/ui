@@ -9,6 +9,7 @@ import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.t
 import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
 import type { AuditBrowser, AuditBrowserPage, AuditState } from "./browser.ts";
+import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
 import { judgePage, type OptInDetectorName } from "./judge.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
@@ -16,9 +17,9 @@ import {
 	type AuditFinding,
 	type AuditReport,
 	AuditSetupError,
-	type Capture,
 	type RouteReport,
 	type Scheme,
+	type VisitResult,
 } from "./types.ts";
 
 export { AuditSetupError };
@@ -94,11 +95,6 @@ interface Visit {
 	reflowOnly: boolean;
 	scheme: Scheme;
 }
-
-/** `render`: the route itself failed (HTTP error, timeout, crash, blank, a state out of reach). `audit`: the route rendered and the audit could not judge it. */
-type VisitResult =
-	| { ok: true; findings: AuditFinding[]; capture: Capture; notes: string[] }
-	| { ok: false; reason: string; kind: "render" | "audit" };
 
 /** What Playwright says when a control took the document away under a call. */
 const NAVIGATED = /Execution context was destroyed|frame was detached/;
@@ -232,6 +228,7 @@ async function visit(
 			return {
 				ok: true,
 				findings,
+				ignored: (await page.evaluate(ignoredInPage)) as IgnoredFinding[],
 				capture: { viewport: v.width, scheme: v.scheme, top, end },
 				notes,
 			};
@@ -364,6 +361,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 						}
 						r.findings.push(...res.findings);
 						r.captures.push(res.capture);
+						for (const i of res.ignored) addIgnored((r.ignored ??= []), i);
 						for (const n of res.notes) if (!r.notes.includes(n)) r.notes.push(n);
 					}
 				}

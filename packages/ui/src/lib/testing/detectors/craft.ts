@@ -18,7 +18,7 @@
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { CRAFT_DETECTORS, type CraftDetectorName } from "./craft-defaults.js";
 import { midWordBreakInPage } from "./mid-word-break.js";
-import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
+import { askedDetectors, finish, pageOf, runnerFor } from "./runner.js";
 import { seeThroughBarInPage } from "./see-through-bar.js";
 import { installSelector } from "./selector.js";
 import { uaAppearanceInPage } from "./ua-appearance.js";
@@ -48,5 +48,5 @@ export async function detectCraft(
 	const out: Finding[] = [];
 	for (const name of CRAFT_DETECTORS)
 		if (!only || only.includes(name)) out.push(...(await run(IN_PAGE[name])));
-	return bySeverity(out);
+	return finish(run, out);
 }

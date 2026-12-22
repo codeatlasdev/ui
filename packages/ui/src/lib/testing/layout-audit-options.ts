@@ -8,7 +8,7 @@ export interface LayoutAuditOptions {
 	scope?: string;
 	/**
 	 * Elements that overlap by design (avatar stacks, badges on an anchor, the scroll arrows of a Kanban board),
-	 * skipped by the overlap check. A canvas panel over the nodes of its own canvas is always skipped.
+	 * skipped by the overlap check, next to every element marked `data-ca-audit-ignore="overlap: <reason>"`. A canvas panel over the nodes of its own canvas is always skipped.
 	 */
 	intentional?: string;
 	/**

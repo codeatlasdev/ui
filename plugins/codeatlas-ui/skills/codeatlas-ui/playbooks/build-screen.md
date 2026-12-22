@@ -97,6 +97,8 @@ Run `audit_screen` on the route (CLI: `codeatlas-ui audit`). It renders the page
 
 ## 9. Fix only what a finding names
 
+A finding the user wants as it is gets `data-ca-audit-ignore="<rule>: <reason>"` on the element, and a line under **Decisions**. Never use it to reach zero.
+
 For each finding, in order of severity (`error` before `warn`):
 
 1. Find the rule: [rules.md](../references/rules.md) (Check, Why, Fix) or the row in [incorrect-correct.md](../references/incorrect-correct.md).

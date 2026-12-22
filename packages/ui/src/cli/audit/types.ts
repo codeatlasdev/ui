@@ -1,4 +1,5 @@
 import type { RuleFinding } from "../../lib/rules/index.ts";
+import type { IgnoredFinding } from "../../lib/testing/detectors/ignore.ts";
 
 /** The audit could not start or the input is wrong: no Playwright, no Chromium, a bad option or baseline. Not a result about a screen. */
 export class AuditSetupError extends Error {}
@@ -15,6 +16,14 @@ export interface AuditFinding extends Omit<RuleFinding, "viewport"> {
 	viewport: { width: number; height: number };
 	/** Against a baseline: true for a finding that is not in it. Absent without one. */
 	new?: boolean;
+}
+
+/** A finding the page excuses with `data-ca-audit-ignore`, once per route: not counted, never hidden (#2191). */
+export interface IgnoredReport {
+	rule: string;
+	selector?: string;
+	measured: string;
+	reason: string;
 }
 
 /** The two screenshots of one route at one viewport and scheme: the top and the end of the page. */
@@ -37,6 +46,8 @@ export interface RouteReport {
 	incomplete?: string;
 	findings: AuditFinding[];
 	captures: Capture[];
+	/** Excused in the markup (`data-ca-audit-ignore`), with the reason written there. */
+	ignored?: IgnoredReport[];
 	/** Things that did not fail the audit but the reader should know (a skeleton still busy at the deadline). */
 	notes: string[];
 }
@@ -65,3 +76,14 @@ export interface AuditReport {
 	findings: AuditFinding[];
 	baseline?: BaselineInfo;
 }
+
+/** `render`: the route itself failed (HTTP error, timeout, crash, blank, a state out of reach). `audit`: the route rendered and the audit could not judge it. */
+export type VisitResult =
+	| {
+			ok: true;
+			findings: AuditFinding[];
+			ignored: IgnoredFinding[];
+			capture: Capture;
+			notes: string[];
+	  }
+	| { ok: false; reason: string; kind: "render" | "audit" };

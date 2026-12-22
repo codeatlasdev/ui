@@ -20,6 +20,9 @@ const kit = (name: string, dir: string): Entry => ({
 	own: dir,
 });
 
+/** The chunk of `data-ca-audit-ignore`. */
+const IGNORE = ["*/ignore.js"];
+
 /** Divider is ~350 B of ours: with Svelte bundled it is the floor any component costs. A Svelte bump moves only this. */
 export const RUNTIME: Entry = {
 	name: "svelte runtime (Divider)",
@@ -92,10 +95,12 @@ export const ENTRIES: Entry[] = [
 	subpath("./testing/audit", "testing/audit.js"),
 	peers("./testing/audit/node", "testing/audit-node.js", ["node:fs", "node:path"]),
 	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
-	subpath("./testing/detectors", "testing/detectors.js"),
-	subpath("./testing/detectors/craft", "testing/detectors/craft.js"),
-	subpath("./testing/detectors/opt-in", "testing/detectors/opt-in.js"),
-	subpath("./testing/detectors/page", "testing/detectors/page.js"),
+	// Each loads `ignore.js` only when it has a finding (#2191): counted once, on its own.
+	peers("./testing/detectors", "testing/detectors.js", IGNORE),
+	peers("./testing/detectors/craft", "testing/detectors/craft.js", IGNORE),
+	peers("./testing/detectors/opt-in", "testing/detectors/opt-in.js", IGNORE),
+	peers("./testing/detectors/page", "testing/detectors/page.js", IGNORE),
+	subpath("detectors: data-ca-audit-ignore", "testing/detectors/ignore.js"),
 	subpath("./utils/format", "utils/format.js"),
 	subpath("./utils/money", "utils/money.js"),
 	// Never built into an app: measured so what it pulls in (detectors, rules) is seen (#1584).
@@ -103,6 +108,7 @@ export const ENTRIES: Entry[] = [
 	peers("dev audit client (dev server only)", "dev/audit-client.js", [
 		"*/detectors/craft.js",
 		"*/detectors/emptiness.js",
+		...IGNORE,
 	]),
 	{ name: "styles/core.css", css: "styles/core.css" },
 	{ name: "styles/global.css", css: "styles/global.css" },

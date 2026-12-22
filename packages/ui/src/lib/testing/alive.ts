@@ -20,7 +20,8 @@ import {
 } from "./detectors.js";
 import { ALIVE_MEASURES, EMPTINESS } from "./detectors/alive-defaults.js";
 import { type EmptinessOptions, emptinessInPage } from "./detectors/emptiness.js";
-import { pageOf, runnerAtTop } from "./detectors/runner.js";
+import { finish, pageOf, runnerAtTop } from "./detectors/runner.js";
+import { installSelector } from "./detectors/selector.js";
 
 /** The detectors {@link auditAlive} runs. */
 export const ALIVE_DETECTORS: readonly DetectorName[] = [
@@ -55,7 +56,8 @@ export async function measureEmptiness(
 ): Promise<Finding[]> {
 	const run = runnerAtTop(pageOf(target));
 	await run(() => window.scrollTo(0, 0));
-	return run(emptinessInPage, { deadAreaShare, maxScreens, appOnly });
+	await run(installSelector);
+	return finish(run, await run(emptinessInPage, { deadAreaShare, maxScreens, appOnly }));
 }
 
 /** Runs the alive detectors and R2/R10 on a Playwright page or on the current window. */

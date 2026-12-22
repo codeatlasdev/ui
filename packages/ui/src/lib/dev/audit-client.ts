@@ -21,6 +21,7 @@ import type { DetectOptions, Finding } from "../testing/detectors.js";
 import { DEFAULT_DETECTORS, detectAll } from "./audit-detect.js";
 import { mountOverlay } from "./audit-overlay.js";
 import { locate, verdict } from "./audit-parts.js";
+import { sourceOf } from "./audit-source.js";
 
 /** The finding of the overlay: the registry's check, why and fix with what was measured, and where it is written. */
 export type AuditFinding = RuleFinding;
@@ -43,47 +44,6 @@ export { DEFAULT_DETECTORS };
 export const AUDIT_ENDPOINT = "/__ca/audit";
 
 const DEBOUNCE_MS = 800;
-
-type Meta = {
-	loc?: { file: string; line: number; column: number };
-	parent?: Stack | null;
-};
-type Stack = {
-	type: string;
-	file: string;
-	line: number;
-	column: number;
-	componentTag?: string;
-	parent?: Stack | null;
-};
-
-/**
- * Where an element is written: its `__svelte_meta` (Svelte 5 dev builds). For a `ca-*` element that is the call of
- * the component in the app's markup (the nearest one in the dev stack), not the library's own file.
- */
-function sourceOf(el: Element): AuditFinding["source"] {
-	if (!("__svelte_meta" in el)) return undefined;
-	// Svelte's dev runtime writes this property; its shape is private to Svelte, so it is read as `Meta`.
-	const m = el.__svelte_meta as Meta | undefined;
-	if (!m?.loc) return undefined;
-	let at: { file: string; line: number; column: number } = m.loc;
-	if (el.tagName.startsWith("CA-") || [...el.classList].some((c) => c.startsWith("ca-"))) {
-		const own = m.loc.file
-			.split("/")
-			.pop()
-			?.replace(/\.svelte$/, "");
-		let first: Stack | undefined;
-		let hit: Stack | undefined;
-		for (let p = m.parent; p && !hit; p = p.parent) {
-			if (p.type !== "component") continue;
-			first ??= p;
-			if (p.componentTag === own) hit = p;
-		}
-		const call = hit ?? first;
-		if (call) at = call;
-	}
-	return { file: at.file, line: at.line, column: at.column + 1 };
-}
 
 /** A detector's finding with the registry's prose and, when the element is found, where it is written. */
 function toAuditFinding(f: Finding): AuditFinding {
@@ -155,6 +115,7 @@ export function installAudit(win: Window & typeof globalThis = window): CaAudit 
 	let ranOnce = false;
 	/** How many detectors the last run used, and when it finished: the panel says what a clean page passed. */
 	let checks = DEFAULT_DETECTORS.length;
+	let ignored = 0;
 	let ranAt = "";
 
 	const where = () => ({
@@ -181,7 +142,9 @@ export function installAudit(win: Window & typeof globalThis = window): CaAudit 
 		const job = (async () => {
 			overlay.busy(true);
 			try {
+				Reflect.set(win, "__caIgnored", []);
 				const raw = await detectAll(win, opts);
+				ignored = Reflect.get(win, "__caIgnored").length;
 				current = raw.map(toAuditFinding);
 			} finally {
 				running = null;
@@ -242,7 +205,8 @@ export function installAudit(win: Window & typeof globalThis = window): CaAudit 
 		}
 	})();
 	const overlay = mountOverlay(win, { run, copy }, !nested);
-	const draw = () => overlay.render({ findings: current, ranOnce, checks, ranAt, where: where() });
+	const draw = () =>
+		overlay.render({ findings: current, ranOnce, checks, ignored, ranAt, where: where() });
 	draw();
 
 	// ── when to run ──────────────────────────────────────────────────────────────────────────────────

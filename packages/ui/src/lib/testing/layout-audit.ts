@@ -1,5 +1,4 @@
 import type { LayoutAuditOptions } from "./layout-audit-options.js";
-
 export type { LayoutAuditOptions };
 export { REFERENCE_VIEWPORTS } from "./viewports.js";
 
@@ -14,9 +13,10 @@ export { REFERENCE_VIEWPORTS } from "./viewports.js";
  * any DOM, call it directly.
  */
 export function auditLayout(options: LayoutAuditOptions = {}): string[] {
-	const intentional =
+	const intentional = `${
 		options.intentional ??
-		".ca-avatar-group, .ca-avatar, .ca-pin, [class*='badge'], .ca-kanban__nav";
+		".ca-avatar-group, .ca-avatar, .ca-pin, [class*='badge'], .ca-kanban__nav"
+	}, [data-ca-audit-ignore*="overlap:"]`;
 	const out: string[] = [];
 	const de = document.documentElement;
 	if (de.scrollWidth > de.clientWidth + 1)

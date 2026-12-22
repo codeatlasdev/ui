@@ -57,6 +57,7 @@
 	"./testing/detectors/craft": 2790,
 	"./testing/detectors/opt-in": 3965,
 	"./testing/detectors/page": 14681,
+	"detectors: data-ca-audit-ignore": 618,
 	"./utils/format": 2733,
 	"./utils/money": 1249,
 	"dev audit client (dev server only)": 36509,

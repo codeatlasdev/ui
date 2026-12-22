@@ -41,7 +41,7 @@ import {
 	type Phase,
 } from "./page-defaults.js";
 import { atRest, settle } from "./rest.js";
-import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
+import { askedDetectors, finish, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
 
 export { observeNativeDialogs } from "./native-dialogs.js";
@@ -1384,5 +1384,5 @@ export async function detectPage(
 		}
 	}
 
-	return bySeverity(out);
+	return finish(run, out);
 }
