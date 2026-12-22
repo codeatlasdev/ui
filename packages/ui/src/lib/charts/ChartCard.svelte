@@ -10,8 +10,7 @@
 	import type { HeadingLevel } from "../types.js";
 	import { devWarn } from "../utils/dev-warn.js";
 	import { setCardLegend } from "./card-legend.js";
-	import { chartPalette } from "./palette.js";
-	import { useChartScope } from "./tokens.js";
+	import { useLegendDots } from "./legend-dots.svelte.js";
 	import type { ChartSeries } from "./types.js";
 
 	/** Other attributes go to the root `<Card>`, which forwards them to its element. */
@@ -61,23 +60,11 @@
 	}: Props = $props();
 
 	const msg = useMessages(charts);
-	const scope = useChartScope();
 	const showLegend = $derived(legend ?? series.length >= 2);
 
 	setCardLegend(() => showLegend);
 
-	// The palette needs the real theme: read on the client after mount, so the server and the first client
-	// render agree (the dots use their CSS fallback) and a theme change re-colours them.
-	let palette = $state.raw<string[]>([]);
-	$effect(() => {
-		palette = chartPalette(scope.el);
-	});
-
-	// ECharts hands out palette slots by name, only to the series with no colour of their own.
-	const dots = $derived.by(() => {
-		const auto = [...new Set(series.filter((s) => !s.color).map((s) => s.name))];
-		return series.map((s) => s.color ?? palette[auto.indexOf(s.name) % (palette.length || 1)]);
-	});
+	const dots = useLegendDots(() => series);
 
 	$effect(() => {
 		if (series.length >= 2 && legend === false)
@@ -95,7 +82,7 @@
 	{#if showLegend}
 		<ul class="ca-chart-card__legend" aria-label={msg().charts.legend}>
 			{#each series as s, i}
-				{@const color = dots[i]}
+				{@const color = dots()[i]}
 				<li class="ca-chart-card__legend-item">
 					<span class="ca-chart-card__dot" style={color ? `--ca-chart-card-dot:${color}` : undefined} aria-hidden="true"></span>
 					{s.name}

@@ -9,17 +9,24 @@ export function setCardLegend(shown: () => boolean): void {
 	setContext(CARD_LEGEND, shown);
 }
 
+/** Whether the card around draws the legend. Call during init. */
+export function useCardDrawsLegend(): () => boolean {
+	const shown = getContext<(() => boolean) | undefined>(CARD_LEGEND);
+	return () => !!shown?.();
+}
+
 /** Call during init. The returned function takes the chart's legend, and the room it kept for it, out of an option. */
 export function useCardLegend(): (option: EChartsOption) => EChartsOption {
-	const shown = getContext<(() => boolean) | undefined>(CARD_LEGEND);
+	const shown = useCardDrawsLegend();
 	return (option) => {
-		if (!shown?.() || !(option.legend as { show?: boolean } | undefined)?.show) return option;
+		if (!shown() || !(option.legend as { show?: boolean } | undefined)?.show) return option;
 		const grid = option.grid as { bottom?: number } | undefined;
+		// The theme keeps 28 more under the plot for a legend (theme.ts); a chart with an axis name adds to that.
+		const bottom = grid?.bottom ?? 0;
 		return {
 			...option,
 			legend: { ...(option.legend as object), show: false },
-			// 36 is the theme's room for a legend (theme.ts); 8 is its room without one.
-			...(grid?.bottom === 36 ? { grid: { ...grid, bottom: 8 } } : {}),
+			...(bottom >= 36 ? { grid: { ...grid, bottom: bottom - 28 } } : {}),
 		};
 	};
 }

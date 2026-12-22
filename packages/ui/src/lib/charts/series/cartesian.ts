@@ -5,6 +5,7 @@ import { valueFormatting } from "../option.js";
 import { withChartTheme } from "../theme.js";
 import { useChartScope } from "../tokens.js";
 import type { CartesianSeries } from "../types.js";
+import { barData, endCorners } from "./bar-ends.js";
 import { barSeries } from "./bar.js";
 import { lineSeries } from "./line.js";
 
@@ -40,15 +41,18 @@ function build(
 	const right = valueFormatting(locale, c.rightValueFormatter);
 	const series: Record<string, unknown>[] = [];
 	const gradient: number[] = [];
-	let bars = false;
 	let bands = 0;
 	let hasRight = false;
+	const isBar = (s: CartesianSeries) => (s.type ?? c.kind) === "bar";
+	// Every bar with its stack: the round end of a column goes on its last piece.
+	const stacks = c.series
+		.filter((s) => isBar(s) && !s.data.some(Array.isArray))
+		.map((s) => ({ of: s, data: s.data, stack: s.stack ?? (c.stacked ? "total" : undefined) }));
 
 	for (const s of c.series) {
 		const type = s.type ?? c.kind;
 		const onRight = s.axis === "right";
 		hasRight ||= onRight;
-		bars ||= type === "bar";
 		const axis = onRight ? { [c.horizontal ? "xAxisIndex" : "yAxisIndex"]: 1 } : {};
 		const color = s.color;
 		const line = {
@@ -93,7 +97,8 @@ function build(
 			continue;
 		}
 
-		const stack = s.stack ?? (c.stacked && type === "bar" ? "total" : undefined);
+		const bar = stacks.findIndex((b) => b.of === s);
+		const stack = bar < 0 ? s.stack : stacks[bar].stack;
 		const base = {
 			name: s.name,
 			data: s.data,
@@ -102,12 +107,8 @@ function build(
 			...(onRight ? { tooltip: right.tooltip } : {}),
 		};
 		if (type === "bar") {
-			series.push(
-				barSeries({
-					...base,
-					...(color ? { itemStyle: { color, borderRadius: [6, 6, 0, 0] } } : {}),
-				})
-			);
+			const itemStyle = { ...(color ? { color } : {}), borderRadius: endCorners(!!c.horizontal) };
+			series.push(barSeries({ ...base, data: barData(stacks, bar, !!c.horizontal), itemStyle }));
 			continue;
 		}
 		const filled = s.area ?? c.area;
@@ -126,7 +127,7 @@ function build(
 	const category = {
 		type: "category" as const,
 		data: c.categories,
-		...(c.kind === "line" ? { boundaryGap: !!c.area || bars } : {}),
+		...(c.kind === "line" ? { boundaryGap: !!c.area || c.series.some(isBar) } : {}),
 	};
 	const value = { type: "value" as const, axisLabel: left.axisLabel };
 	const values = hasRight

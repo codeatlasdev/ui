@@ -1,11 +1,10 @@
 // ─── Bar series builder ─────────────────────────────────────────────────────
-// Rounded tops, shadow lift on hover, no blur.
+// Rounded ends (bar-ends.ts), shadow lift on hover, no blur.
 
 export function barSeries(s: Record<string, unknown> = {}): Record<string, unknown> {
 	return {
 		type: "bar",
 		barMaxWidth: 56,
-		itemStyle: { borderRadius: [6, 6, 0, 0] },
 		emphasis: {
 			disabled: false,
 			itemStyle: {

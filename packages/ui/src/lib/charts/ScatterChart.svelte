@@ -6,7 +6,11 @@
 	import { scatterSeries, bubbleSymbolSize } from "./series/scatter.js";
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
+	import { tooltipText } from "./tooltip.js";
 	import type { ScatterSeries } from "./types.js";
+	import { charts } from "../i18n/groups/charts.js";
+	import { useLocale, useMessages } from "../i18n/state.svelte.js";
+	import { numberWriter } from "../utils/format.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
 	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "xName" | "yName" | "xFormatter" | "yFormatter" | "valueFormatter" | "height" | "class" | "option" | "children"> {
@@ -24,21 +28,29 @@
 		$props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
+	const msg = useMessages(charts);
+	const locale = useLocale();
 
 	const option = $derived.by<EChartsOption>(() => {
 		// Auto-detect bubble mode from any point with a 3rd dimension
 		const allPoints = series.flatMap((s) => s.data);
 		const isBubble = allPoints.some((p) => p.length === 3);
 		const maxSize = isBubble ? Math.max(...allPoints.map((p) => (p[2] as number | undefined) ?? 0)) : 0;
-		const fmtX = xFormatter ?? valueFormatter;
-		const fmtY = yFormatter ?? valueFormatter;
+		const write = numberWriter(locale);
+		const fmtX = xFormatter ?? valueFormatter ?? write;
+		const fmtY = yFormatter ?? valueFormatter ?? write;
+		const named = (name: string | undefined, text: string) => (name ? `${name}: ${text}` : text);
 
 		return withChartTheme({
-			grid: { top: 40, right: 16, bottom: 40, left: 16, containLabel: true },
+			// Room for the names of the axes and for the legend, each only when it is drawn.
+			grid: { top: yName ? 32 : 12, bottom: (series.length > 1 ? 36 : 8) + (xName ? 22 : 0) },
 			xAxis: {
 				type: "value",
+				name: xName,
+				nameLocation: "middle",
+				nameGap: 28,
 				scale: true,
-				axisLabel: fmtX ? { formatter: (v: number) => fmtX(v) } : undefined,
+				axisLabel: { formatter: (v: number) => fmtX(v) },
 			},
 			yAxis: {
 				type: "value",
@@ -46,15 +58,14 @@
 				nameLocation: "end",
 				nameTextStyle: { align: "left" },
 				scale: true,
-				axisLabel: fmtY ? { formatter: (v: number) => fmtY(v) } : undefined,
+				axisLabel: { formatter: (v: number) => fmtY(v) },
 			},
 			tooltip: {
 				trigger: "item",
 				formatter: (p: any) => {
 					const [x, y, z] = p.value;
-					const xs = fmtX ? fmtX(x) : String(x);
-					const ys = fmtY ? fmtY(y) : String(y);
-					return isBubble ? `${xs} / ${ys}<br/>Size: <b>${z}</b>` : `${xs} / <b>${ys}</b>`;
+					const at = [named(xName, fmtX(x)), named(yName, fmtY(y))];
+					return tooltipText(p.seriesName, z === undefined ? at : [...at, `${msg().charts.size}: ${write(z)}`]);
 				},
 			},
 			series: series.map((s) =>

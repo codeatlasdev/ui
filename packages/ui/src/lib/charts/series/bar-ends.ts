@@ -1,0 +1,30 @@
+// ─── Rounded bar ends (#2406) ───────────────────────────────────────────────
+// A bar is round where it ends: right when horizontal, below zero at the other side, and in a stack only
+// on the last piece of each column.
+
+type Value = number | null | [number, number];
+interface Bar {
+	data: Value[];
+	stack?: string;
+}
+
+const R = 6;
+
+/** The corners of a bar's end; `down` is the end of a negative value. */
+export const endCorners = (horizontal: boolean, down = false): number[] =>
+	horizontal ? (down ? [R, 0, 0, R] : [0, R, R, 0]) : down ? [0, 0, R, R] : [R, R, 0, 0];
+
+const sign = (v: Value | undefined) => (typeof v === "number" ? Math.sign(v) : 0);
+
+/** The data of `bars[at]`; a value whose corners differ from `endCorners(horizontal)` carries its own. */
+export function barData(bars: Bar[], at: number, horizontal: boolean) {
+	const bar = bars[at];
+	const above = bar.stack ? bars.slice(at + 1).filter((b) => b.stack === bar.stack) : [];
+	return bar.data.map((value, i) => {
+		const s = sign(value);
+		if (!s) return value;
+		const covered = above.some((b) => sign(b.data[i]) === s);
+		if (!covered && s > 0) return value;
+		return { value, itemStyle: { borderRadius: covered ? 0 : endCorners(horizontal, true) } };
+	});
+}

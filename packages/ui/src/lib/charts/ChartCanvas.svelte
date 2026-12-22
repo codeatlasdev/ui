@@ -29,6 +29,10 @@
 		gradientSeries?: number[];
 		/** pointer-events:none overlay slot (e.g. center KPI label in a donut). */
 		overlay?: Snippet;
+		/** Drawn under the plot, inside `height`: the plot gives up the room it takes. */
+		footer?: Snippet;
+		/** The data index under the pointer, `null` once it leaves. */
+		onhover?: (index: number | null) => void;
 		/**
 		 * Not ready yet (#1079): `loading` draws a skeleton, `empty` a baseline and a line of text. Both fill the
 		 * chart's own box, so nothing moves when the data arrives; the canvas stays mounted underneath.
@@ -48,6 +52,8 @@
 		class: className = "",
 		gradientSeries = [],
 		overlay,
+		footer,
+		onhover,
 		status = "ready",
 		ghost = "line",
 		emptyLabel,
@@ -57,6 +63,7 @@
 	}: Props = $props();
 	const msg = useMessages(charts);
 	const own = $derived(status === "empty" ? emptyState : undefined);
+	const under = $derived(status === "ready" ? footer : undefined);
 
 	const scope = useChartScope();
 	const withoutCardLegend = useCardLegend();
@@ -83,6 +90,8 @@
 			ec = echarts;
 			chart = echarts.init(container, null, { renderer: "canvas", locale: "EN" });
 			chart.setOption(painted());
+			chart.on("mouseover", (e) => onhover?.(e.dataIndex));
+			chart.on("mouseout", () => onhover?.(null));
 			// rAF ensures flex/grid layout has settled before reading dimensions
 			requestAnimationFrame(() => chart?.resize());
 			ro = new ResizeObserver(() => chart?.resize());
@@ -102,7 +111,7 @@
 	});
 </script>
 
-<div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
+<div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} data-footer={under ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
 	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]}></div>
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
@@ -118,6 +127,7 @@
 			{@render overlay()}
 		</div>
 	{/if}
+	{@render under?.()}
 </div>
 
 <style>
@@ -170,6 +180,13 @@
   		inset: 0;
   	}
   	[data-own-empty] > .ca-chart-state { position: static; }
+  	.ca-chart-wrap[data-footer] {
+  		display: grid;
+  		grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  		row-gap: var(--ca-space-3);
+  	}
+  	/* Out of flow, and still measured by the plot's row. */
+  	[data-footer] > .ca-chart-overlay { grid-row: 1 / 2; }
   	.ca-chart-overlay {
   		position: absolute;
   		inset: 0;

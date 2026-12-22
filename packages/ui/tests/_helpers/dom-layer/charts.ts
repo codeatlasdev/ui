@@ -7,14 +7,24 @@ type Any = any;
 
 export function recordCharts() {
 	const options: Any[] = [];
+	const handlers = new Map<string, (e: Any) => void>();
 	const spy = spyOn(echarts, "init").mockImplementation(
-		() => ({ setOption: (o: Any) => options.push(o), resize() {}, dispose() {} }) as Any
+		() =>
+			({
+				setOption: (o: Any) => options.push(o),
+				on: (event: string, handler: (e: Any) => void) => handlers.set(event, handler),
+				resize() {},
+				dispose() {},
+			}) as Any
 	);
 	afterEach(() => {
 		options.length = 0;
+		handlers.clear();
 	});
 	afterAll(() => spy.mockRestore());
 	return {
+		/** Sends an ECharts event (`mouseover`, `mouseout`) to the chart. */
+		fire: (event: string, params: Any = {}) => handlers.get(event)?.(params),
 		/** The last option of the only chart on the page, once it matches. */
 		last: (ready: (o: Any) => unknown = () => true) =>
 			until(() => {

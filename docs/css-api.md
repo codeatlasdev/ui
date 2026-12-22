@@ -890,7 +890,7 @@ Header: the title and the tile carry `.ca-sr-only--shell` while the shell's mobi
 
 ## PieChart
 
-`.ca-pie-center` `.ca-pie-center__label` `.ca-pie-center__value` (`@codeatlasdev/ui/charts`): the `centerLabel` of a donut.
+`.ca-pie-center` `.ca-pie-center__label` `.ca-pie-center__value` (`@codeatlasdev/ui/charts`): the centre of a donut: its `centerLabel`, or the slice under the pointer.
 
 ## PinInput
 

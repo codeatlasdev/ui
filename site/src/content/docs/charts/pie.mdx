@@ -1,6 +1,6 @@
 ---
 title: PieChart
-description: Proportional data as pie, donut or Nightingale rose, with an optional center label.
+description: Proportional data as pie, donut or Nightingale rose, with every share written under it.
 group: Charts
 order: 30
 ---
@@ -23,6 +23,8 @@ import AnimatedSrc from "~/demos/charts/pie/Animated.svelte?raw";
 <PieChart data={[{ name: "Cloud", value: 38 }, { name: "SaaS", value: 24 }]} donut />
 ```
 
+Every slice is listed under the chart with its share, so the numbers are there without a pointer. Pointing at a slice of a donut writes it in the centre; a pie and a rose show it beside the pointer.
+
 <Demo title="Basic donut" src={DonutSrc}><Donut client:visible /></Demo>
 <Demo title="Donut with center KPI" description="centerLabel overlays a value and caption in the hole of a donut." src={CenterLabelSrc}><CenterLabel client:visible /></Demo>
 <Demo title="Rose chart" description="Nightingale rose: the radius of each slice scales with its value." src={RoseSrc}><Rose client:visible /></Demo>
@@ -33,6 +35,8 @@ import AnimatedSrc from "~/demos/charts/pie/Animated.svelte?raw";
   { name: "donut", type: "boolean", default: "false", description: "Renders a ring instead of a solid pie." },
   { name: "rose", type: "boolean", default: "false", description: "Nightingale rose, where the slice radius scales with the value." },
   { name: "centerLabel", type: "{ value: string; label: string }", description: "Text centered in a donut, such as a KPI total. Use with donut." },
+  { name: "valueFormatter", type: "(value: number) => string", description: "How the value of a slice is written on hover, beside its share. Default: the locale's number format." },
+  { name: "legend", type: "boolean", default: "true", description: "The list of slices with their shares under the chart. A ChartCard that draws its own legend replaces it." },
   { name: "height", type: "string", default: "'300px'", description: "CSS height of the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

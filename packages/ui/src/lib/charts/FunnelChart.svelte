@@ -41,6 +41,8 @@
 	const scope = useChartScope();
 
 	const palette = $derived(chartPalette(scope.el));
+	const ink = $derived(chartTokens(scope.el).textPrimary);
+	const widest = $derived(Math.max(0, ...data.map((d) => d.value)));
 	const option = $derived<EChartsOption>(
 		withChartTheme({
 			tooltip: { trigger: "item", valueFormatter: (v) => write(v as number) },
@@ -56,11 +58,14 @@
 					gap: 3,
 					minSize: "4%",
 					itemStyle: { borderWidth: 0, borderRadius: 4 },
-					label: { show: true, position: "inside", fontFamily: chartTokens(scope.el).fontSans, formatter: "{b}" },
+					label: { show: true, fontFamily: chartTokens(scope.el).fontSans, formatter: "{b}" },
+					labelLine: { length: 8, lineStyle: { width: 0 } },
 					emphasis: { label: { fontWeight: "bold" } },
 					data: data.map((d, i) => {
 						const color = palette[i % palette.length];
-						return { ...d, itemStyle: { color }, label: { color: readableOn(color) } };
+						// Inside when the name fits in the stage of a phone-wide chart (about 7px a letter in 280px); else beside it.
+						const inside = !widest || (d.value / widest) * 280 > d.name.length * 7 + 8;
+						return { ...d, itemStyle: { color }, label: inside ? { position: "inside", color: readableOn(color) } : { position: "right", color: ink } };
 					}),
 				},
 			],
