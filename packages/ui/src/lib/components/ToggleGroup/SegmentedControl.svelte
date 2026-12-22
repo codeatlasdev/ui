@@ -1,16 +1,19 @@
 <script lang="ts" generics="T extends string = string">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { tick, untrack } from 'svelte';
+  import { tick, untrack, type Snippet } from 'svelte';
   import { rovingFocus } from '../../primitives/index.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   import type { ToggleGroupItem } from './ToggleGroup.svelte';
   import { cutValues, onLayoutChange, revealSegment, roomOf, thumbBox, wheelScroll } from './segmented.js';
+  import ItemContent from './ItemContent.svelte';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role'> {
     /** One of the `items` values; `T` is inferred from them, so a literal union stays narrow (#1235). */
     value?: T;
     items: ToggleGroupItem<T>[];
+    /** Draws the inside of each button instead of the icon and label. The button is still named by `aria-label`, else `label`. */
+    item?: Snippet<[{ item: ToggleGroupItem<T>; selected: boolean }]>;
     size?: 'sm' | 'md';
     disabled?: boolean;
     fullWidth?: boolean;
@@ -33,6 +36,7 @@
   let {
     value = $bindable(),
     items,
+    item: itemContent,
     size = 'md',
     disabled = false,
     fullWidth = false,
@@ -154,7 +158,7 @@
       type="button"
       role="radio"
       aria-checked={on}
-      aria-label={item['aria-label']}
+      aria-label={item['aria-label'] ?? (itemContent ? item.label : undefined)}
       title={item.label && cut.has(item.value) ? item.label : undefined}
       disabled={off}
       data-state={on ? 'on' : 'off'}
@@ -163,11 +167,7 @@
       class="ca-seg__item"
       onclick={() => select(item)}
     >
-      {#if item.icon}
-        {@const Icon = item.icon}
-        <Icon size={size === 'sm' ? 14 : 16} stroke-width={2} />
-      {/if}
-      {#if item.label}<span>{item.label}</span>{/if}
+      <ItemContent {item} selected={on} {size} content={itemContent} />
     </button>
   {/each}
 </div>

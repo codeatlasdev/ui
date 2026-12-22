@@ -16,14 +16,17 @@
 </script>
 
 <script lang="ts" generics="T extends string = string, M extends 'single' | 'multiple' = 'single'">
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { rovingFocus } from '../../primitives/index.js';
   import './toggle-group.css';
+  import ItemContent from './ItemContent.svelte';
 
   /** Other attributes go to the root `<div>`. */
   interface Common extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role'> {
     items: ToggleGroupItem<T>[];
+    /** Draws the inside of each button instead of the icon and label. The button is still named by `aria-label`, else `label`. */
+    item?: Snippet<[{ item: ToggleGroupItem<T>; selected: boolean }]>;
     size?: 'sm' | 'md';
     variant?: 'outlined' | 'ghost';
     disabled?: boolean;
@@ -55,6 +58,7 @@
     type = 'single' as M,
     value = $bindable(),
     items,
+    item: itemContent,
     size = 'md',
     variant = 'outlined',
     disabled = false,
@@ -104,14 +108,6 @@
   }
 </script>
 
-{#snippet content(item: ToggleGroupItem<T>)}
-  {#if item.icon}
-    {@const Icon = item.icon}
-    <Icon size={size === 'sm' ? 14 : 16} stroke-width={2} />
-  {/if}
-  {#if item.label}<span>{item.label}</span>{/if}
-{/snippet}
-
 <div {...rest}
   role="group"
   aria-label={ariaLabel}
@@ -128,7 +124,7 @@
       role={multiple ? undefined : 'radio'}
       aria-checked={multiple ? undefined : on}
       aria-pressed={multiple ? on : undefined}
-      aria-label={item['aria-label']}
+      aria-label={item['aria-label'] ?? (itemContent ? item.label : undefined)}
       disabled={off}
       data-state={on ? 'on' : 'off'}
       data-disabled={off ? '' : undefined}
@@ -136,7 +132,7 @@
       class="ca-toggle-group__item"
       onclick={() => toggle(item)}
     >
-      {@render content(item)}
+      <ItemContent {item} selected={on} {size} content={itemContent} />
     </button>
   {/each}
 </div>
