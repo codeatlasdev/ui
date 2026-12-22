@@ -286,8 +286,15 @@ export const m = {
     />
   {/snippet}
 
-  {#snippet empty()}
-    <EmptyResults title={m.users.empty.title} description={m.users.empty.description} />
+  {#snippet empty(list)}
+    <EmptyResults
+      title={m.users.empty.title}
+      description={m.users.empty.description}
+      onclear={() => {
+        list.search = "";
+        list.clearFilters();
+      }}
+    />
   {/snippet}
 
   {#snippet children(list)}
@@ -332,9 +339,9 @@ Rules:
 
 - A row that opens a record is `<TableRow href={href}>` with `<UserCell name={order.customer} note={`#${order.id}`} href={href} />` in its first cell: the whole row follows the click and the name is the real link. The person or the thing comes first and the number under it, whatever order the columns were asked for in. Never a `Button` in a cell, which starts off its header.
 - Render rows from `list.rows` (the current page after search and filters), not from your own array. `list.filters`, `list.setFilter(key, value)`, `list.selected` and `list.toggleRow(id)` are on the same `list` object each snippet receives.
-- `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: `{#snippet children(list: UseListStateReturn<User>)}` (`UseListStateReturn` is exported from `@codeatlasdev/ui`). Leave the parameter untyped and Svelte infers it from `AppList`.
+- `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: `{#snippet children(list: UseListStateReturn<User>)}` (`UseListStateReturn` is exported from `@codeatlasdev/ui`).
 - `FilterGroup` adds an "all" option itself. Read its value with `list.filters[key] ?? "all"`.
-- `AppList` has no own docs page: it is documented on the page layouts page. It fills its parent, so inside the app shell it needs no wrapper.
+- `AppList` fills its parent: inside the app shell it needs no wrapper.
 - Server-side pagination is the manual mode: omit `data`, render your own `toolbar` and `footer` snippets, and drive the rows from the `load` function. For a heavy grid (sorting, column sizing, thousands of rows) use `DataTable` from `@codeatlasdev/ui/table`, which needs `@tanstack/svelte-table`.
 - Use `SimpleTable` for plain rows. Pass `responsive="cards"` to turn rows into cards on a phone. `density="compact"` keeps rows to 40px, `stickyColumns={2}` pins the checkbox and the name while the table scrolls sideways, `headerCase="sentence"` drops the uppercase labels, and `frame={false}` removes its border inside an already framed panel (`scroll="none"` when you own the scroller).
 - An export is a client-side download: `downloadFile(name, toCsv(rows), "text/csv")` (both from `@codeatlasdev/ui`, `toJson` for JSON) from a `Button onclick`. Never a link to a route you have not written (`/users/export`): a prerendered page that links to a missing route fails the build.

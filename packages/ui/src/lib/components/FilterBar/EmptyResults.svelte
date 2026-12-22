@@ -10,7 +10,8 @@
 
   /** The empty result of a filtered list: the filters in force and a way out, remove the last one or clear them all. */
   interface Props extends Omit<ComponentProps<typeof EmptyState>, 'filters' | 'onclear' | 'title' | 'description' | 'class' | 'children'> {
-    filters:      ActiveFilter[];
+    /** The filters in force, each a chip that removes it. Leave it out in an `AppList`: `onclear` alone draws the button. */
+    filters?:     ActiveFilter[];
     /** Clears every filter. Without it the "Clear filters" button is left out. */
     onclear?:     () => void;
     title?:       string;
@@ -22,7 +23,7 @@
 
 <EmptyState {...rest} class={className} title={title ?? t().filterBar.emptyTitle} description={description ?? t().filterBar.emptyDescription}>
   {#snippet actions()}
-    {#if filters.length}
+    {#if filters?.length}
       <div class="ca-empty-results">
         <ActiveFilterChips {filters} />
         <div class="ca-empty-results__actions">
@@ -30,6 +31,8 @@
           {#if onclear}<Button variant="filled" size="sm" onclick={onclear}>{t().filterBar.clearFilters}</Button>{/if}
         </div>
       </div>
+    {:else if !filters && onclear}
+      <Button variant="outlined" tone="neutral" size="sm" onclick={onclear}>{t().filterBar.clearFilters}</Button>
     {/if}
   {/snippet}
 </EmptyState>

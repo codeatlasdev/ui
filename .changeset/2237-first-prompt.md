@@ -14,4 +14,5 @@ A first prompt gives a screen with life, and the audit says when it did not (#22
 - `KpiGrid`: two tiles across on a phone, with a smaller number, instead of a column of tall cards. `Stat` and `TrendBadge` write `↑12.4%`, not `↑+12.4%`.
 - `AppList`, `AppForm` and `AppSettings` outside an app shell fill the screen, instead of ending where their content ends.
 - `KpiCard`: a long amount no longer makes the page wider than a phone when the text is enlarged.
+- `EmptyResults`: `filters` is optional; `onclear` alone draws the button that clears the search and the filters of an `AppList`.
 - `FormSection` inside a `FormSection` keeps its own layout.

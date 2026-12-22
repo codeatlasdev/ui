@@ -5,7 +5,8 @@
   let { onremove }: { onremove: () => void } = $props();
 </script>
 
-<SimpleTable aria-label="Orders">
+<SimpleTable>
+  <caption class="ca-sr-only">Orders</caption>
   <thead><tr><th>Customer</th><th>Total</th><th>Actions</th></tr></thead>
   <tbody>
     <TableRow href="#order-1042">

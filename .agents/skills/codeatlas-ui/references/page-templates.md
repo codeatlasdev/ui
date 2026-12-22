@@ -75,7 +75,7 @@ Fullscreen list layout. Built-in search, filters, pagination, empty state.
     />
   {/snippet}
 
-  {#snippet empty()}<EmptyResults title="Nobody here" description="Try another name, or clear the filter." />{/snippet}
+  {#snippet empty(list)}<EmptyResults title="Nobody here" onclear={() => { list.search = ''; list.clearFilters(); }} />{/snippet}
 
   {#snippet children(list)}
     <SimpleTable responsive="cards">

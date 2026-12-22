@@ -7,7 +7,7 @@ The installed package outranks this file: `get_component("EmptyResults")` (MCP) 
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `filters` | `ActiveFilter[]` |  |  |
+| `filters?` | `ActiveFilter[]` |  | The filters in force, each a chip that removes it. Leave it out in an `AppList`: `onclear` alone draws the button. |
 | `onclear?` | `() => void` |  | Clears every filter. Without it the "Clear filters" button is left out. |
 | `title?` | `string` |  |  |
 | `description?` | `string` |  |  |
