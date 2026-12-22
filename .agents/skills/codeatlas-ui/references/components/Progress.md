@@ -13,6 +13,8 @@ The installed package outranks this file: `get_component("Progress")` (MCP) answ
 | `class?` | `string` | `''` |  |
 | `label?` | `string` |  |  |
 | `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Bar height: `'sm'` (4px), `'md'` (6px) or `'lg'` (8px, the default). For another height set `--ca-progress-height` on the element or an ancestor; the ends stay pill-shaped. |
+| `marker?` | `number` |  | A target on the same scale as `value`: a tick on the track, also said in the value text. |
+| `meter?` | `boolean` | `false` | A measurement against a range (`role="meter"`), not the progress of a task. Ignored while `indeterminate`. |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-valuenow' \| 'aria-valuemin' \| 'aria-valuemax'>`
 
@@ -20,9 +22,9 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-progress` `ca-progress__indicator` `ca-progress__indicator--indeterminate` `ca-progress__track`
 
-Internal (may change in any release): `ca-progress-shimmer`
+Internal (may change in any release): `ca-progress-shimmer` `ca-x-progress-marker`
 
-Variables: `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track`
+Variables: `--ca-bg-body` `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track` `--ca-x-at`
 
 Data attributes: `data-size` (`lg` `md` `sm`)
 

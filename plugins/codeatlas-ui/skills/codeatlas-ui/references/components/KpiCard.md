@@ -8,6 +8,7 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` |  |  |
+| `compact?` | `'auto'` |  | `'auto'`: a narrow card writes the number in compact notation; screen readers get it whole. See Stat. |
 | `value` | `string \| number \| null` |  | The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. |
 | `format?` | `'number' \| 'currency' \| 'percent'` |  | `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. |
 | `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
@@ -22,16 +23,16 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded card, announced as busy. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `chart`: A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
+Snippets: `labelEnd`: A help tip or small action right after the title, on its line: the card keeps its height.; `chart`: A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
 
 Also accepts: `Omit<ComponentProps<typeof Card>, 'title' \| 'value' \| 'format' \| 'currency' \| 'animate' \| 'unit' \| 'hint' \| 'trend' \| 'trendTone' \| 'icon' \| 'iconStyle' \| 'tone' \| 'chart' \| 'skeleton' \| 'class' \| 'elevation' \| 'gap' \| 'children'>`
 
 Forwards other attributes to its root element.
 
-Parts: `ca-kpi` `ca-kpi__chart` `ca-kpi__icon` `ca-kpi__inner`
+Parts: `ca-kpi` `ca-kpi__chart` `ca-kpi__icon` `ca-kpi__inner` `ca-stat__value`
 
 Variables: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-kpi-tile-tone` `--ca-stat-value-size`
 
-Data attributes: `data-icon-style` (`tile`), `data-tone` (`cat-` `error` `success` `warning`)
+Data attributes: `data-compact`, `data-icon-style` (`tile`), `data-tone` (`cat-` `error` `success` `warning`)
 
 Tokens: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size`

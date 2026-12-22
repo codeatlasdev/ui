@@ -11,7 +11,8 @@
   /**
    * SegmentedBar: one bar split into parts of a whole (payment methods, status mix), with a list under it
    * that names every part, its value and its share. The shares are whole numbers that add up to exactly 100.
-   * The bar is decorative: the list is what assistive technology reads. Colours come from the chart palette.
+   * The bar is decorative: the list is what assistive technology reads (`legend={false}` drops the list, and
+   * the bar is then an image named with every part). Colours come from the chart palette.
    *
    *   <SegmentedBar label="Revenue by channel" items={[{ label: 'Pix', value: 50 }, { label: 'Card', value: 30 }]} />
    */
@@ -27,12 +28,14 @@
     format?: (value: number) => string;
     /** Show each part's share of the whole after its value. Default true. */
     percent?: boolean;
-    /** Accessible name of the list. */
+    /** Accessible name of the list, and the start of the bar's name without it. */
     label?: string;
+    /** Show the list under the bar. Without it the bar's name says each part, value and share. Default true. */
+    legend?: boolean;
     class?: string;
   }
 
-  let { items, format, percent = true, label, class: className = '', ...rest }: Props = $props();
+  let { items, format, percent = true, label, legend = true, class: className = '', ...rest }: Props = $props();
 
   const locale = useLocale();
   const write = $derived(format ?? numberWriter(locale));
@@ -52,16 +55,24 @@
     for (let k = 0; k < missing; k++) out[order[k][1]]++;
     return out;
   });
+  const parts = $derived(items.map((item, i) => `${item.label} ${write(item.value)} (${shares[i]}%)`).join(', '));
+  const name = $derived(label ? `${label}: ${parts}` : parts);
 </script>
 
 <div {...rest} class="ca-segmented-bar {className}">
-  <div class="ca-segmented-bar__bar" aria-hidden="true">
+  <div
+    class="ca-segmented-bar__bar"
+    role={legend ? undefined : 'img'}
+    aria-label={legend ? undefined : name}
+    aria-hidden={legend ? 'true' : undefined}
+  >
     {#each items as item, i}
       {#if values[i] > 0}
         <span class="ca-segmented-bar__seg" style="--ca-seg-grow:{values[i]};{paint(item) ? `--ca-seg-color:${paint(item)}` : ''}"></span>
       {/if}
     {/each}
   </div>
+  {#if legend}
   <ul class="ca-segmented-bar__list" role="list" aria-label={label}>
     {#each items as item, i}
       <li class="ca-segmented-bar__item">
@@ -72,6 +83,7 @@
       </li>
     {/each}
   </ul>
+  {/if}
 </div>
 
 <style>

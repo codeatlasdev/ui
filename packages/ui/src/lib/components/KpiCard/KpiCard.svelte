@@ -12,6 +12,10 @@
   /** Other attributes go to the root `<Card>`, which forwards them to its element. */
   interface Props extends Omit<ComponentProps<typeof Card>, 'title' | 'value' | 'format' | 'currency' | 'animate' | 'unit' | 'hint' | 'trend' | 'trendTone' | 'icon' | 'iconStyle' | 'tone' | 'chart' | 'skeleton' | 'class' | 'elevation' | 'gap' | 'children'> {
     title:   string;
+    /** A help tip or small action right after the title, on its line: the card keeps its height. */
+    labelEnd?: Snippet;
+    /** `'auto'`: a narrow card writes the number in compact notation; screen readers get it whole. See Stat. */
+    compact?: 'auto';
     /** The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. */
     value:   string | number | null;
     /** `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. */
@@ -50,7 +54,7 @@
     class?:  string;
   }
 
-  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone, chart, skeleton = false, class: className = '', ...rest }: Props = $props();
+  let { title, labelEnd, compact, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone, chart, skeleton = false, class: className = '', ...rest }: Props = $props();
 
   // Stat renders the `.ca-kpi__*` classes apps target while it sits inside a KpiCard.
   setContext(KPI_CONTEXT, true);
@@ -74,7 +78,7 @@
         <IconSlot {icon} size={20} stroke-width={1.75} />
       </span>
     {/if}
-    <Stat label={title} {value} {format} {currency} {animate} {unit} {hint} {trend} {trendTone} size={tile ? 'lg' : undefined} />
+    <Stat label={title} {labelEnd} {compact} {value} {format} {currency} {animate} {unit} {hint} {trend} {trendTone} size={tile ? 'lg' : undefined} />
     {#if icon && !tile}
       <span class="ca-kpi__icon" aria-hidden="true">
         <IconSlot {icon} size={16} stroke-width={1.75} />
@@ -99,7 +103,7 @@
     }
 
     /* A long amount at a larger text size stops growing before its card is wider than the page (#2237). */
-    .ca-kpi__inner :global(.ca-stat__value) { font-size: min(var(--ca-stat-value-size), 12cqi); }
+    .ca-kpi__inner :global(.ca-stat:not([data-compact]) .ca-stat__value) { font-size: min(var(--ca-stat-value-size), 12cqi); }
 
     /* The chart sizes itself to the card, so it must not size the card: without `contain` its canvas, set to the width
        it had, would keep the card from shrinking back (the card is at least as wide as its content, above). */

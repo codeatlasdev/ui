@@ -4,8 +4,8 @@
 	import { useMessages } from "../../i18n/state.svelte.js";
 
 	/**
-	 * PresenceDot: who is around. `online` is a solid green dot, `idle` a solid amber one, `offline` a hollow
-	 * ring. All three take the same box, so an avatar or a row never shifts when someone comes or goes; the
+	 * PresenceDot: who is around. `online` is a solid green dot, `idle` a half-filled amber one, `offline` a
+	 * hollow ring: the shapes differ, so they read without colour. Size: `--ca-presence-size`. All three take the same box, so an avatar or a row never shifts when someone comes or goes; the
 	 * caller never has to handle a missing dot. Each state is a named image ("Online", "Away", "Offline"),
 	 * unless `decorative` (the state is already written next to it).
 	 *
@@ -49,7 +49,11 @@
 		background: var(--ca-presence-color, transparent);
 	}
 	:global(.ca-presence[data-state="online"]) { --ca-presence-color: var(--ca-semantic-success); }
-	:global(.ca-presence[data-state="idle"]) { --ca-presence-color: var(--ca-semantic-warning); }
+	/* Half filled: a third shape, next to the solid disc and the ring. */
+	:global(.ca-presence[data-state="idle"]) {
+		--ca-presence-color: var(--ca-semantic-warning);
+		background: linear-gradient(var(--ca-bg-body) 50%, var(--ca-presence-color) 50%);
+	}
 	/* Hollow: the ring is the state, so it reads without colour. */
 	:global(.ca-presence[data-state="offline"]) {
 		--ca-presence-color: var(--ca-outline-default);
@@ -63,7 +67,7 @@
 	@media (forced-colors: active) {
 		:global(.ca-presence) { forced-color-adjust: none; border-color: Canvas; box-shadow: 0 0 0 1px CanvasText; }
 		:global(.ca-presence[data-state="online"]) { background: Highlight; }
-		:global(.ca-presence[data-state="idle"]) { background: GrayText; }
+		:global(.ca-presence[data-state="idle"]) { background: linear-gradient(Canvas 50%, CanvasText 50%); }
 		:global(.ca-presence[data-state="offline"]) { background: Canvas; }
 	}
 }

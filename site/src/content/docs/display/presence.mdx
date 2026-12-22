@@ -26,7 +26,7 @@ import Props from "~/components/docs/Props.astro";
 </div>
 ```
 
-`PresenceDot` has three states: `online` (solid green), `idle` (solid amber) and `offline` (a hollow ring). All three take the same box and `offline` is a dot too, so an avatar or a row never shifts when someone comes or goes and you never handle a missing dot. Each is an image named from the catalog ("Online", "Away" / "Ausente", "Offline"); set `decorative` when the state is written beside it. `overlay` pins it to the bottom-end corner of the nearest positioned ancestor.
+`PresenceDot` has three states: `online` (solid green), `idle` (half-filled amber) and `offline` (a hollow ring). The shapes differ, so they read in greyscale and in forced colors. Set the size with `--ca-presence-size` (default 0.625rem). All three take the same box and `offline` is a dot too, so an avatar or a row never shifts when someone comes or goes and you never handle a missing dot. Each is an image named from the catalog ("Online", "Away" / "Ausente", "Offline"); set `decorative` when the state is written beside it. `overlay` pins it to the bottom-end corner of the nearest positioned ancestor.
 
 `PresenceList` shows each person with an avatar, the dot and the state written out, plus an optional `detail` line. It keeps the order it is given and has no scroll of its own: inside a `Sheet` the sheet body scrolls (and is a keyboard stop while it overflows), so 40 people fit a 390×844 phone.
 

@@ -64,6 +64,23 @@
       border-radius: 0 0 var(--ca-radius-xs) var(--ca-radius-xs);
       transform-origin: top;
     }
+    /* A goal: a line across the column at its height on the side above the axis. A border, so forced colors keep it. */
+    .ca-x-strip-target {
+      position: absolute;
+      inset-inline: 0;
+      bottom: calc(
+        (100 - var(--ca-strip-axis, 50)) * 1% + var(--ca-strip-h) * var(--ca-strip-axis, 50) / 100 * 1% -
+          var(--ca-border-width-strong)
+      );
+      border-block-start: var(--ca-border-width-strong) solid var(--ca-text-primary);
+    }
+    /* Not yet: a dashed slot the height of the plot. A zero column draws nothing. */
+    .ca-x-strip-future {
+      position: absolute;
+      inset: 0;
+      border: var(--ca-border-width) dashed var(--ca-text-hint);
+      border-radius: var(--ca-radius-xs);
+    }
     /* An instant: a line down its column's middle, the label at its top. Columns are equal, as for a tick. */
     .ca-activity-strip__mark {
       position: absolute;

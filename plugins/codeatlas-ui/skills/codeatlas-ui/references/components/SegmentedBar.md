@@ -5,14 +5,15 @@
 
 The installed package outranks this file: `get_component("SegmentedBar")` (MCP) answers for the version the project compiles against.
 
-SegmentedBar: one bar split into parts of a whole (payment methods, status mix), with a list under it that names every part, its value and its share. The shares are whole numbers that add up to exactly 100. The bar is decorative: the list is what assistive technology reads. Colours come from the chart palette.
+SegmentedBar: one bar split into parts of a whole (payment methods, status mix), with a list under it that names every part, its value and its share. The shares are whole numbers that add up to exactly 100. The bar is decorative: the list is what assistive technology reads (`legend={false}` drops the list, and the bar is then an image named with every part). Colours come from the chart palette.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `items` | `SegmentedBarItem[]` |  |  |
 | `format?` | `(value: number) => string` |  | How a value is written in the list. Default: the locale's number format. |
 | `percent?` | `boolean` | `true` | Show each part's share of the whole after its value. Default true. |
-| `label?` | `string` |  | Accessible name of the list. |
+| `label?` | `string` |  | Accessible name of the list, and the start of the bar's name without it. |
+| `legend?` | `boolean` | `true` | Show the list under the bar. Without it the bar's name says each part, value and share. Default true. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`

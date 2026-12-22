@@ -100,6 +100,9 @@
       flex-shrink: 0;
     }
 
+    /* A `meta` snippet brings its own look (a badge): no pill around it. */
+    .ca-timeline__meta[data-custom] { padding-inline: 0; background: none; }
+
     .ca-timeline__toggle {
       display: inline-flex;
       align-items: center;

@@ -44,9 +44,17 @@ A row with `href` is a link and one with `onclick` is a button. The whole row is
 
 <Demo title="Switch rows" src={BasicSrc}><Basic client:visible /></Demo>
 
+`label` and `description` also take a snippet, for a badge or bold text. Its text names the row; put no control in it.
+
+```svelte
+<SettingItem href="/plan">
+  {#snippet label()}Plan <Badge tone="success">Active</Badge>{/snippet}
+</SettingItem>
+```
+
 <Props rows={[
-  { name: "label", type: "string", description: "Setting name. Required." },
-  { name: "description", type: "string", description: "Help text under the label." },
+  { name: "label", type: "string | Snippet", description: "Setting name. Required." },
+  { name: "description", type: "string | Snippet", description: "Help text under the label." },
   { name: "children", type: "Snippet", description: "The control, placed on the right." },
   { name: "icon", type: "Snippet", description: "Leading icon. The separator under the row starts after it." },
   { name: "href", type: "string", description: "Renders the row as a link." },

@@ -19,7 +19,7 @@ Two small charts that are plain HTML, not canvas: they render on the server, wra
 
 **RankedBar** is a ranking: every row is `label · bar · number`. The number is always written, the bar only compares. Rows keep your order (sort first). The label column is as wide as the longest label up to 40% of the list and wraps beyond that (the row grows, nothing is cut), so five rows with short labels stay on one line each at 360px. `floor` is the smallest value a full bar stands for: four rows of `1` with `floor={5}` are 20% wide instead of four full bars. A value above zero is never thinner than 3% of the track. `colors="series"` gives each label its own palette colour, the same one it has in a pie or bar chart.
 
-**SegmentedBar** is a whole split into parts, with a list that names every part, its value and its share. The shares are whole numbers that add up to exactly 100 (largest remainder), a part of zero is listed at 0% and not drawn, and the bar is decorative: the list is what assistive technology reads.
+**SegmentedBar** is a whole split into parts, with a list that names every part, its value and its share. The shares are whole numbers that add up to exactly 100 (largest remainder), a part of zero is listed at 0% and not drawn, and the bar is decorative: the list is what assistive technology reads. On a screen that already lists the parts, `legend={false}` drops the list and names the bar with every part, value and share: `<SegmentedBar legend={false} label="Channels" items={items} />`.
 
 <Props for="RankedBar" title="RankedBar props" rows={[
   { name: "items", type: "{ label: string; value: number; color?: string }[]", description: "The rows, in the order shown." },
@@ -35,6 +35,7 @@ Two small charts that are plain HTML, not canvas: they render on the server, wra
   { name: "items", type: "{ label: string; value: number; color?: string }[]", description: "The parts of the whole." },
   { name: "format", type: "(value: number) => string", description: "How a value is written in the list. Default: the locale's number format." },
   { name: "percent", type: "boolean", default: "true", description: "Show each part's share after its value." },
-  { name: "label", type: "string", description: "Accessible name of the list." },
+  { name: "label", type: "string", description: "Accessible name of the list, and the start of the bar's name without it." },
+  { name: "legend", type: "boolean", default: "true", description: "`false` omits the list; the bar is an image named with each part, value and share." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

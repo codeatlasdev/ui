@@ -30,7 +30,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-activity-strip` `ca-activity-strip__bar` `ca-activity-strip__bar--a` `ca-activity-strip__bar--b` `ca-activity-strip__caption` `ca-activity-strip__col` `ca-activity-strip__empty` `ca-activity-strip__empty-label` `ca-activity-strip__ghost` `ca-activity-strip__loading` `ca-activity-strip__mark` `ca-activity-strip__plot` `ca-activity-strip__tick` `ca-activity-strip__ticks`
 
-Internal (may change in any release): `ca-strip-grow`
+Internal (may change in any release): `ca-strip-grow` `ca-x-strip-future` `ca-x-strip-target`
 
 Variables: `--ca-strip-a` `--ca-strip-at` `--ca-strip-axis` `--ca-strip-b` `--ca-strip-b-opacity` `--ca-strip-cols` `--ca-strip-h`
 

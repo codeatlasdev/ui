@@ -52,8 +52,20 @@ A timeline built from data (a run log: one step per tool call, its output, its e
 </Timeline>
 ```
 
+**Always shown, with rich header.** `collapsible={false}` shows every detail with no button (an item's own `collapsible` wins, in both directions). The `label` and `meta` snippets receive the item and its index and draw the header line in place of the strings, for every item; `meta` then has no pill around it. In a collapsible entry the label is inside the button, so put no link or control in it.
+
+```svelte
+<Timeline {items} collapsible={false}>
+  {#snippet label(item)}{item.label} <Badge>{item.kind}</Badge>{/snippet}
+  {#snippet detail(item)}<p>{item.text}</p>{/snippet}
+</Timeline>
+```
+
 <Props rows={[
-  { name: "items", type: "T[] (T extends TimelineItem)", description: "Events: `{ label, description?, date?, variant?, icon?, meta?, children?, open? }` plus any field of your own. `variant` is `'default' | 'success' | 'error' | 'warning' | 'info'`. Required." },
+  { name: "items", type: "T[] (T extends TimelineItem)", description: "Events: `{ label, description?, date?, variant?, icon?, meta?, children?, open?, collapsible? }` plus any field of your own. `variant` is `'default' | 'success' | 'error' | 'warning' | 'info'`. Required." },
   { name: "detail", type: "Snippet<[T, number]>", default: "undefined", description: "The collapsible detail of every item, from the item and its index. An item's own `children` wins." },
+  { name: "collapsible", type: "boolean", default: "true", description: "`false` always shows every detail, with no disclosure button. An item's `collapsible` wins." },
+  { name: "label", type: "Snippet<[T, number]>", description: "Draws each item's label in place of the string." },
+  { name: "meta", type: "Snippet<[T, number]>", description: "Draws each item's meta in place of the string pill." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

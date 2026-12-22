@@ -1,18 +1,5 @@
 <script lang="ts" module>
-  export interface ActivityStripItem {
-    /** Names the column: "14h", "Mon". Spoken, shown in the caption and under a tick. */
-    label: string;
-    /** The value above the axis. */
-    a: number;
-    /** The value below the axis. Omit for a strip that only goes up. */
-    b?: number;
-  }
-
-  /** An instant on the strip (the session dropped, "now"): a line on column `at`, spoken with that column. */
-  export interface ActivityStripMark {
-    at: number;
-    label: string;
-  }
+  export type { ActivityStripItem, ActivityStripMark } from './types.js';
 </script>
 
 <script lang="ts">
@@ -33,6 +20,8 @@
   import { numberWriter } from '../../utils/format.js';
   import './activity-strip.css';
   import { type StripAxis, type StripScale, stripGeometry } from './strip-scale.js';
+  import { columnText, stripSummary } from './strip-text.js';
+  import type { ActivityStripItem, ActivityStripMark } from './types.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
@@ -91,31 +80,16 @@
 
   const n = $derived(data.length);
   const geo = $derived(stripGeometry(data, { scale, axis }));
-  const hasB = $derived(data.some((d) => d.b !== undefined));
-  const nameA = $derived(aLabel ?? msg().activityStrip.above);
-  const nameB = $derived(bLabel ?? msg().activityStrip.below);
-
-  function textOf(i: number): string {
-    const d = data[i];
-    if (!d) return '';
-    // A side with nothing on it is left out; a column with nothing at all still says so.
-    const parts: string[] = [];
-    if (d.a > 0) parts.push(`${nameA} ${write(d.a)}`);
-    if (d.b && d.b > 0) parts.push(`${nameB} ${write(d.b)}`);
-    if (!parts.length) parts.push(`${nameA} ${write(0)}`);
-    const here = marks.filter((m) => m.at === i).map((m) => m.label);
-    return `${d.label}: ${parts.join(', ')}${here.length ? ` (${here.join(', ')})` : ''}`;
-  }
-
-  const summary = $derived.by(() => {
-    const sum = (pick: (d: ActivityStripItem) => number) => data.reduce((t, d) => t + pick(d), 0);
-    const m = msg().activityStrip;
-    const lines = [m.total(nameA, write(sum((d) => d.a)))];
-    if (hasB) lines.push(m.total(nameB, write(sum((d) => d.b ?? 0))));
-    const top = data.reduce((best, d) => (d.a + (d.b ?? 0) > best.a + (best.b ?? 0) ? d : best), data[0]);
-    if (top) lines.push(m.peak(top.label, write(top.a + (top.b ?? 0))));
-    return lines.join('. ') + '.';
+  const names = $derived({
+    a: aLabel ?? msg().activityStrip.above,
+    b: bLabel ?? msg().activityStrip.below,
+    write,
+    words: msg().activityStrip,
   });
+
+  const textOf = (i: number) =>
+    data[i] ? columnText(data[i], marks.filter((m) => m.at === i).map((m) => m.label), names) : '';
+  const summary = $derived(stripSummary(data, names));
 
   // The column in focus: under the pointer or finger, or reached by keys. null = none.
   let active = $state<number | null>(null);
@@ -191,8 +165,11 @@
     >
       {#each data as d, i (i)}
         <div class="ca-activity-strip__col" data-active={active === i ? '' : undefined}>
+          {#if d.future}<span class="ca-x-strip-future"></span>{:else}
           {#if d.a > 0}<span class="ca-activity-strip__bar ca-activity-strip__bar--a" style="--ca-strip-h:{geo.a(d.a)}"></span>{/if}
           {#if d.b && d.b > 0}<span class="ca-activity-strip__bar ca-activity-strip__bar--b" style="--ca-strip-h:{geo.b(d.b)}"></span>{/if}
+          {/if}
+          {#if d.target !== undefined}<span class="ca-x-strip-target" style="--ca-strip-h:{geo.a(d.target)}"></span>{/if}
         </div>
       {/each}
       {#each marks as m (m.at)}
