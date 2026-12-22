@@ -16,6 +16,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'on
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-avatar` `ca-story-rail` `ca-story-rail__cell` `ca-story-rail__item` `ca-story-rail__name` `ca-story-rail__ring`
+Parts: `ca-avatar` `ca-story-rail` `ca-story-rail__add` `ca-story-rail__badge` `ca-story-rail__cell` `ca-story-rail__item` `ca-story-rail__name` `ca-story-rail__ring`
 
-Data attributes: `data-seen`
+Variables: `--ca-story-rail-add-size` `--ca-story-rail-badge-height` `--ca-story-rail-tone`
+
+Data attributes: `data-ring` (`dashed`), `data-seen`, `data-tone` (`danger` `success` `warning`)
+
+Tokens: `--ca-story-rail-tone`
