@@ -70,4 +70,5 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5073", path: "layout/aside-split/RecordTab" },
 	{ id: "5074", path: "display/feed-list/Conversations" },
 	{ id: "5075", path: "feedback/floating-window/Assistant" },
+	{ id: "5076", path: "feedback/print-viewer/Basic" },
 ];

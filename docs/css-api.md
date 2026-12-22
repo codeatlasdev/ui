@@ -8,6 +8,12 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 ---
 
+## PrintViewer
+
+`.ca-print-viewer` (the `<dialog>`, with the `.ca-dialog` classes) `.ca-print-viewer__layout` `.ca-print-viewer__layout--panel` `.ca-print-viewer__panel` `.ca-print-viewer__stage` `.ca-print-viewer__page`
+
+`--ca-print-paper` (the page, default white) is set on `.ca-print-viewer`, `--ca-print-page-width` on the page from `pageWidth`, `--ca-print-panel-width` on the two-column layout.
+
 ## Optical center of labels
 
 The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trigger__label`), `SegmentedControl`, `ToggleGroup`, `CodeTabs` (`.ca-codetabs__label`) and `Badge` (`.ca-badge__label`) trims its line box to the cap height and the baseline (`text-box: trim-both cap alphabetic`), then gives the same leading back on both sides: the label keeps one line of height and its capitals sit in the middle, in every font.
