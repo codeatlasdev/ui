@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("ConversationItem")` (M
 |---|---|---|---|
 | `title` | `string` |  | Conversation name. |
 | `time?` | `string` |  | Time of the last message, for example `14:32`. |
-| `preview?` | `string` |  | Last message, truncated to one line. |
+| `preview?` | `string` |  | Last message, truncated to one line; the whole text is its tooltip. |
 | `unread?` | `number` |  | Unread count. Shown as a pill, capped at `99+`. Hidden at 0. |
 | `pinned?` | `boolean` | `false` | Show the pin indicator. |
 | `muted?` | `boolean` | `false` | Show the muted indicator and quiet the unread pill. |

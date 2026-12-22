@@ -16,6 +16,12 @@
 .doc { outline: none; }
 .doc__eyebrow { margin: 0 0 var(--ca-space-2); }
 .doc__lead { font-size: var(--ca-font-size-lg); color: var(--ca-text-body); }
+/* A release page is wide for its figures and tables; its prose keeps a readable line. */
+.post > .doc__lead,
+.post-sec > :is(p, ul, ol),
+.post__tl > li,
+.post__bh-item dd,
+.post__upgrade > p { max-inline-size: var(--ca-measure); }
 .doc__footer {
 	display: grid;
 	gap: var(--ca-space-6);

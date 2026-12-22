@@ -46,6 +46,18 @@ describe("observeRuntime", () => {
 		]);
 	});
 
+	it("reports a part of the page that did not hydrate as an error: its controls are dead (#2281)", () => {
+		const p = page();
+		const obs = observeRuntime(p, { origin: ORIGIN });
+		p.emit(
+			"console",
+			console_("error", "[astro-island] Error hydrating /src/Shell.svelte Svelte error")
+		);
+		p.emit("console", console_("error", "Hydration failed because the server HTML did not match"));
+		p.emit("console", console_("warning", "[svelte] hydration_mismatch"));
+		expect(obs.findings().map((f) => f.severity)).toEqual(["error", "error", "warn"]);
+	});
+
 	it("reports the app's failed requests, not a third party's nor an aborted one", () => {
 		const p = page();
 		const obs = observeRuntime(p, { origin: ORIGIN });

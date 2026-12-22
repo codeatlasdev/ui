@@ -25,7 +25,7 @@
     title: string;
     /** Time of the last message, for example `14:32`. */
     time?: string;
-    /** Last message, truncated to one line. */
+    /** Last message, truncated to one line; the whole text is its tooltip. */
     preview?: string;
     /** Leading icon or ticks rendered before the preview. */
     previewIcon?: Snippet;
@@ -88,7 +88,7 @@
   {#if avatar}<span class="ca-conversation__avatar">{@render avatar()}</span>{/if}
   <span class="ca-conversation__main">
     <span class="ca-conversation__line">
-      <span class="ca-conversation__title" data-ca-typeahead>{title}</span>
+      <span class="ca-conversation__title" data-ca-typeahead {title}>{title}</span>
       {#if time}<span class="ca-conversation__time">{time}</span>{/if}
     </span>
     <span class="ca-conversation__line">
@@ -97,7 +97,7 @@
         {#if typing}
           <span class="ca-conversation__preview ca-conversation__preview--typing">{t().chat.typing}</span>
         {:else if preview}
-          <span class="ca-conversation__preview">{preview}</span>
+          <span class="ca-conversation__preview" title={preview}>{preview}</span>
         {/if}
       </span>
       <span class="ca-conversation__flags">
