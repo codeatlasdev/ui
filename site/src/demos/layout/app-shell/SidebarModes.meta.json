@@ -5,7 +5,7 @@
 		"`navigation={SidebarNav}` and `sidebarSurface={surface}` on `AppShellLayout`",
 		"`surface` switches between 'inset', 'flush' and 'floating' through a `SegmentedControl`",
 		"Three modules: a one-page `home` (a plain link), `sales` with a nested `Insights` section, `account`",
-		"`railTop` holds a search button with a ⌘K hint; `railBottom` the signed-in person",
+		"`railTop` holds a `CommandPaletteTrigger`; `brand` and `railBottom` drop their words while `collapsed`",
 		"Stage height is `height: 520px`"
 	],
 	"tags": [
@@ -37,6 +37,7 @@
 			"KpiCard",
 			"KpiGrid",
 			"Card",
+			"CommandPaletteTrigger",
 			"SegmentedControl",
 			"SidebarNav"
 		],

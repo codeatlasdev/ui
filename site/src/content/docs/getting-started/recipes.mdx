@@ -45,7 +45,7 @@ export const m = {
     settings: "Settings",
     workspace: "Workspace",
     profile: "My profile",
-    search: "Search, command K",
+    search: "Search",
   },
   account: { name: "Ana Lima" },
   notifications: [
@@ -70,6 +70,7 @@ export const tone = catTones(["dashboard", "users", "billing", "settings", "admi
     Avatar,
     Button,
     CommandPalette,
+    CommandPaletteTrigger,
     NavMoreSheet,
     NotificationBell,
     ThemeToggle,
@@ -81,7 +82,7 @@ export const tone = catTones(["dashboard", "users", "billing", "settings", "admi
   import { page } from "$app/state";
   import { m } from "#lib/messages.ts";
   import { tone } from "#lib/tones.ts";
-  import { LayoutDashboard, Search, Settings, Users } from "@lucide/svelte";
+  import { LayoutDashboard, Settings, Users } from "@lucide/svelte";
 
   let { children } = $props();
 
@@ -147,9 +148,7 @@ export const tone = catTones(["dashboard", "users", "billing", "settings", "admi
   {/snippet}
 
   {#snippet railTop()}
-    <Button variant="ghost" size="sm" aria-label={m.nav.search} onclick={() => (searchOpen = true)}>
-      {#snippet leading()}<Search size={16} />{/snippet}
-    </Button>
+    <CommandPaletteTrigger label={m.nav.search} onclick={() => (searchOpen = true)} />
   {/snippet}
 
   {#snippet railBottom()}
@@ -178,7 +177,7 @@ Rules:
 - `NavModule.basePath` is where the rail icon goes, `items` fill the panel, and `pathPrefixes` claims pages that belong to the module but sit outside its `basePath`. Icons are `@lucide/svelte` components, not strings.
 - Pages inside the shell render the content area only. They must not add their own `<main>`: the shell is the page landmark. Page layouts such as `AppList` and `AppForm` fill the area and scroll on their own.
 - The `brand` snippet is the logo at the top of the rail and in the mobile header. To link it home, set `brandHref` and `brandLabel` on `AppShellLayout` instead of putting an `<a>` in the snippet: the shell owns the 44px hit area. An interactive element you put in `brand` yourself must be at least 44px on a coarse pointer. Anything that must stay reachable on a phone (an avatar) goes in `railBottom`, with `mobileHeaderActions` for the mobile header.
-- `railLabels` writes each module's label under its rail icon. `railTop` is the slot between the brand and the modules for a search or command-palette trigger: a ghost `Button` that opens a `CommandPalette` (which also opens on Cmd+K). `collapseShortPanel` shows only the rail for a module with 2 destinations or fewer, so a short list does not reserve a column of empty panel.
+- `railLabels` writes each module's label under its rail icon. `railTop` is the slot between the brand and the modules for `CommandPaletteTrigger`, which opens a `CommandPalette` (which also opens on Cmd+K). `collapseShortPanel` shows only the rail for a module with 2 destinations or fewer, so a short list does not reserve a column of empty panel.
 - Below 900px the bottom navigation holds `bottomNavPrimary` tabs (5 by default). With more modules the last tab is More, a dialog with the rest plus the `bottomNavOverflow` snippet (account, sign out), so no module is unreachable. `moreSheet={NavMoreSheet}` swaps that dialog for a swipe-to-dismiss `Sheet`; it is opt-in because it adds about 10 kB gzip.
 - A persistent background (a map, a canvas, a video) is the `stage` snippet: [Map page](/docs/getting-started/map-page-recipe/#a-stage-that-is-not-a-map).
 - `Toaster` is mounted here once, so pages in this group can call `toast.success(...)`. A route outside the group (the auth pages) that toasts needs its own `<Toaster />`; mount it in the root layout instead when both groups toast.

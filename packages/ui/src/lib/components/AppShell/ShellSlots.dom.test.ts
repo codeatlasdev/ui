@@ -1,5 +1,11 @@
 import { describe, expect, it } from "bun:test";
-import { byRole, checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import {
+	byRole,
+	checkA11y,
+	click,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Shell from "./Shell.test.svelte";
 
 // #2238: the same snippets sit in the open sidebar, in the 52px rail and in the mobile header, and were not told.
@@ -10,6 +16,32 @@ const told = (root: HTMLElement, scope: string) =>
 			el.textContent,
 		])
 	);
+
+describe("SidebarNav keeps the focus on its button (#2238)", () => {
+	const named = (name: string) => () =>
+		document.activeElement?.getAttribute("aria-label") === name ? document.activeElement : null;
+
+	it("folding moves it to the button that opens, and back", async () => {
+		const { container } = render(Shell, { navigation: "sidebar" });
+		const close = byRole(container, "button", { name: "Close navigation" });
+		close.focus();
+		await click(close);
+		// While the bar still moves the focus stays where it was, never on the page body.
+		expect(document.activeElement).not.toBe(document.body);
+		const open = await until(named("Open navigation"));
+		await click(open as HTMLElement);
+		await until(named("Close navigation"));
+	});
+
+	it("the [ key leaves the focus of the page alone", async () => {
+		const { container } = render(Shell, { navigation: "sidebar" });
+		const page = container.querySelector(".ca-shell__content") as HTMLElement;
+		page.focus();
+		page.dispatchEvent(new KeyboardEvent("keydown", { key: "[", bubbles: true }));
+		await until(() => container.querySelector(".ca-rail"));
+		expect(document.activeElement).toBe(page);
+	});
+});
 
 describe("AppShell slots know the state of the bar (#2238)", () => {
 	it("open sidebar: not collapsed", () => {
@@ -57,9 +89,14 @@ describe("AppShell slots know the state of the bar (#2238)", () => {
 		}
 	});
 
-	it("mobile header: not collapsed", () => {
+	it("mobile header: the mark beside the page title, the whole brand without one", () => {
 		const { container } = render(Shell, { navigation: "sidebar", slots: true, collapsed: true });
-		expect(told(container, ".ca-mobile-header")).toEqual({ brand: "false", context: "false" });
+		expect(told(container, ".ca-mobile-header")).toEqual({ brand: "true", context: "false" });
+		const untitled = render(Shell, { navigation: "sidebar", slots: true, pathname: "/account" });
+		expect(told(untitled.container, ".ca-mobile-header")).toEqual({
+			brand: "false",
+			context: "false",
+		});
 	});
 
 	it("the search trigger keeps its name where only its icon shows", async () => {

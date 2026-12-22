@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, SegmentedControl, type NavModule } from '@codeatlasdev/ui';
+  import { AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, CommandPaletteTrigger, SegmentedControl, type NavModule } from '@codeatlasdev/ui';
   import { SidebarNav } from '@codeatlasdev/ui/shell/sidebar';
-  import { Activity, BarChart3, CreditCard, Home, Inbox, LayoutDashboard, Search, Settings, Users } from '@lucide/svelte';
+  import { Activity, BarChart3, CreditCard, Home, Inbox, LayoutDashboard, Settings, Users } from '@lucide/svelte';
 
   const modules: NavModule[] = [
     { id: 'home', label: 'Home', icon: Home, basePath: '/home', items: [{ id: 'home', label: 'Home', icon: Home, path: '/home' }] },
@@ -54,12 +54,10 @@
       mainId={null}
       skipLink={false}
     >
-      {#snippet brand()}<span class="brand"><span class="brand__mark" aria-hidden="true">A</span><span class="brand__name">Acme</span></span>{/snippet}
-      {#snippet railTop()}
-        <button type="button" class="search" aria-label="Search" aria-keyshortcuts="Meta+K"><Search size={14} aria-hidden="true" /><span class="search__label">Search</span><kbd>⌘K</kbd></button>
-      {/snippet}
-      {#snippet railBottom()}
-        <span class="me"><Avatar alt="Ana Lima" size="sm" /><span class="me__name">Ana Lima</span></span>
+      {#snippet brand({ collapsed })}<span class="brand"><span class="brand__mark" aria-hidden="true">A</span>{#if !collapsed}Acme{/if}</span>{/snippet}
+      {#snippet railTop()}<CommandPaletteTrigger />{/snippet}
+      {#snippet railBottom({ collapsed })}
+        <span class="me"><Avatar alt="Ana Lima" size="sm" />{#if !collapsed}Ana Lima{/if}</span>
       {/snippet}
       <PageShell title={title} description={pathname}>
         <KpiGrid>
@@ -107,41 +105,11 @@
     color: var(--ca-brand-contrast);
     font-size: var(--ca-font-size-caption);
   }
-  .search {
-    display: flex;
-    align-items: center;
-    gap: var(--ca-space-2);
-    width: 100%;
-    min-height: var(--ca-control-height);
-    padding: 0 var(--ca-space-2);
-    border: 0;
-    border-radius: var(--ca-radius-md);
-    background: var(--ca-action-hover);
-    color: var(--ca-text-secondary);
-    font: inherit;
-    font-size: var(--ca-font-size-body2);
-  }
-  .search__label {
-    flex: 1;
-    text-align: start;
-  }
-  .search kbd {
-    font-family: var(--ca-font-mono);
-    font-size: var(--ca-font-size-caption);
-    color: var(--ca-text-hint);
-  }
   .me {
     display: inline-flex;
     align-items: center;
     gap: var(--ca-space-2);
     font-size: var(--ca-font-size-body2);
-  }
-  /* Collapsed, the same snippets sit in the 52px rail: the marks stay, the words go. */
-  :global(.ca-rail) .search {
-    justify-content: center;
-  }
-  :global(.ca-rail) :is(.brand__name, .search__label, .search kbd, .me__name) {
-    display: none;
   }
   .hint {
     margin: 0;

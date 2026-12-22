@@ -3,7 +3,7 @@
   // group, its sections nested under it. Expanded it is the whole map of the app; collapsed it is the Rail (icons,
   // tooltips, badges) with a button to open it again. The shell owns the width (one spring with the content offset) and
   // the open state; `[` and the button toggle it. It is a subpath of its own so an app on the rail never ships it.
-  import { setContext } from 'svelte';
+  import { setContext, untrack } from 'svelte';
   import { ChevronRight, PanelLeftClose, PanelLeftOpen } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
@@ -24,7 +24,7 @@
   setContext('appshell-sections', new Map<string, boolean>());
 
   // `[` opens and closes the sidebar, as in most desktop apps with one; the rail's panel keeps its own controls.
-  $effect(() => registerHotkey({ keys: '[', description: t().appShell.toggleSidebar, handler: () => onToggle() }));
+  $effect(() => registerHotkey({ keys: '[', description: t().appShell.toggleSidebar, handler: () => toggle(!!document.activeElement?.closest('.ca-sidebar')) }));
 
   // One current page for the whole sidebar: an overview and a deeper sibling are never both lit.
   const activeItem = $derived(findActiveItem(modules[activeIndex]?.items ?? [], pathname));
@@ -39,6 +39,19 @@
     const next = !isOpen(mod, i);
     groupOpen = { ...groupOpen, [mod.id]: next };
     if (persist) writeSectionOpen('sidebar', mod.id, next);
+  }
+
+  // Folding swaps the button under the focus for its counterpart in the other bar: hand the focus over.
+  let handover = $state(false);
+  function toggle(focused = true) {
+    handover = focused;
+    onToggle();
+  }
+  function takeFocus(el: HTMLElement) {
+    untrack(() => {
+      if (handover) el.focus({ preventScroll: true });
+      handover = false;
+    });
   }
 
   const uid = $props.id();
@@ -77,11 +90,11 @@
     class="ca-sidenav"
     aria-label={t().appShell.moduleNavigation}
     style="--sidenav-extra:{extra}px; --sidenav-fade:{fade}"
-    inert={!open || undefined}
+    inert={(!open && !handover) || undefined}
   >
     <div class="ca-sidenav__head">
       {#if brand}<div class="ca-sidenav__brand">{@render brand({ collapsed: false })}</div>{/if}
-      <button type="button" class="ca-sidenav__toggle" aria-label={t().appShell.closeNavigation} aria-keyshortcuts="[" title={`${t().appShell.closeNavigation} ([)`} onclick={onToggle}>
+      <button type="button" class="ca-sidenav__toggle" aria-label={t().appShell.closeNavigation} aria-keyshortcuts="[" title={`${t().appShell.closeNavigation} ([)`} onclick={() => toggle()} {@attach takeFocus}>
         <PanelLeftClose size={16} aria-hidden="true" />
       </button>
     </div>
@@ -103,7 +116,7 @@
 {/if}
 
 {#snippet railTop()}
-  <button type="button" class="ca-sidenav__toggle ca-sidenav__toggle--rail" aria-label={t().appShell.openNavigation} aria-keyshortcuts="[" title={`${t().appShell.openNavigation} ([)`} onclick={onToggle}>
+  <button type="button" class="ca-sidenav__toggle ca-sidenav__toggle--rail" aria-label={t().appShell.openNavigation} aria-keyshortcuts="[" title={`${t().appShell.openNavigation} ([)`} onclick={() => toggle()} {@attach takeFocus}>
     <PanelLeftOpen size={16} aria-hidden="true" />
   </button>
   {@render context?.({ collapsed: true })}

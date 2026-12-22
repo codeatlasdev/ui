@@ -8,6 +8,7 @@ import type { PartsData } from "../../lib/testing/parts.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
 import type { AuditBrowser, AuditBrowserPage, AuditState } from "./browser.ts";
+import { collapsedCheck } from "./collapsed.ts";
 import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
 import { judgePage, type OptInDetectorName } from "./judge.ts";
@@ -83,7 +84,7 @@ const firstLine = (e: unknown) => (e instanceof Error ? e.message : String(e)).s
 
 // ---- one visit -------------------------------------------------------------------------------------------
 
-/** A dev server that reloads mid-run (a dependency it just optimised) destroys the page under the detectors: that visit is run again once. */
+/** A dev server that reloads mid-run destroys the page under the detectors: that visit is run again once. */
 const RELOADED = /Execution context was destroyed/;
 
 interface Visit {
@@ -102,9 +103,8 @@ const NAVIGATED = /Execution context was destroyed|frame was detached/;
 
 /**
  * `focus-after-tap`, run after everything else is judged: it activates controls, and a control may navigate.
- * While the taps run, a navigation of the page is answered with nothing (204), so the page stays where it was
- * and the next control is judged on it; one that still gets away (a script reloading the page) ends the check
- * with a note and leaves the findings of the page alone.
+ * A navigation it causes is answered with nothing (204), so the next control is judged on the same page; one that
+ * still gets away (a script reloading the page) ends the check with a note.
  */
 async function tapCheck(page: AuditBrowserPage, notes: string[]): Promise<Finding[]> {
 	const main = page.mainFrame();
@@ -213,6 +213,7 @@ async function visit(
 				? await detectPage(page, { only: ["reflow"], reflowWidth: o.reflow || DEFAULT_REFLOW })
 				: [
 						...(await judgePage(page, o)),
+						...(await collapsedCheck(page)),
 						...(o.tap ? await tapCheck(page, notes) : []),
 						...(runtime?.findings() ?? []),
 					];
@@ -243,7 +244,7 @@ async function visit(
 	}
 }
 
-/** The widest viewport the audit renders as a touch screen. */
+/** The widest touch screen. */
 const COARSE_MAX_WIDTH = 768;
 
 type Judged = Pick<AuditOptions, "parts" | "reflow" | "runtimeAllow" | "detectors">;

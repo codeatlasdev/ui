@@ -3,6 +3,6 @@
  * snippet is drawn in the open sidebar, in the 52px rail and in the mobile header.
  */
 export interface ShellSlot {
-	/** The bar is the narrow rail: draw the mark only, no words. */
+	/** Little room (the 52px rail, or beside the page's title on a phone): draw the mark only, no words. */
 	collapsed: boolean;
 }

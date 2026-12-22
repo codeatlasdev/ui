@@ -165,7 +165,7 @@
      */
     stageVisible?:  boolean;
     header?:        Snippet;
-    /** Logo at the top of the rail or the sidebar and in the mobile header. It gets `{ collapsed }`, true in the 52px rail: draw the mark only there. */
+    /** Logo at the top of the rail or the sidebar and in the mobile header. It gets `{ collapsed }`, true in the 52px rail and beside the page title on a phone: draw the mark only there. */
     brand?:         Snippet<[ShellSlot]>;
     /**
      * Makes the brand a link home: the shell wraps `brand` in one `<a>` in the Rail and one in the
@@ -509,7 +509,7 @@
   data-ca-shell={shellMode.current}
   data-ca-scroll={scroll === 'document' ? 'document' : undefined}
   data-ca-untitled={routeIndex < 0 && mobileHeader === true && !mobileTitle ? '' : undefined}
-  style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}{shellHeader.height !== undefined ? `; --ca-shell-header-h: ${shellHeader.height}px` : ''}"
+  style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}{Sidebar ? `; --ca-sidenav-width: ${sidebarWidth}px` : ''}{shellHeader.height !== undefined ? `; --ca-shell-header-h: ${shellHeader.height}px` : ''}"
 >
   {#if !fullscreen}
   <!-- Desktop only sidebar -->
