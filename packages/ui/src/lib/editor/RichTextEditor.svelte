@@ -22,6 +22,8 @@
   import { editor as editorMessages } from '../i18n/groups/editor.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import { announce } from '../utils/announce.js';
+  import { fieldBox } from '../utils/field-box.js';
+  import '../components/field-ring.css';
   import { type Engine, type EngineLoader, loadEngine } from './engine.js';
   import { FORMATS, type Mark, readDoc, writeDoc } from './editor-state.js';
   import { matchVariables, parseRich, type RichDialect, serializeRich, type Variable } from './rich.js';
@@ -263,7 +265,7 @@
   {#if status === 'missing'}
     <p class="ca-rte__missing" role="alert">{t().editor.richText.missing('lexical, @lexical/rich-text, @lexical/history')}</p>
   {:else}
-    <div class="ca-rte__box" bind:this={box} data-invalid={error ? '' : undefined}>
+    <div class="ca-rte__box" data-ca-field-ring={fieldBox({ error, disabled, readonly })} bind:this={box} data-invalid={error ? '' : undefined}>
       <Toolbar aria-label={t().editor.richText.toolbar} class="ca-rte__toolbar">
         <Toggle size="sm" variant="ghost" icon={Bold} aria-label={t().editor.richText.bold} pressed={marks.bold} disabled={disabled || readonly || status !== 'ready'} onchange={() => format('bold')} />
         <Toggle size="sm" variant="ghost" icon={Italic} aria-label={t().editor.richText.italic} pressed={marks.italic} disabled={disabled || readonly || status !== 'ready'} onchange={() => format('italic')} />
@@ -328,13 +330,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    border: var(--ca-border-width) solid var(--ca-field-border-color);
     border-radius: min(var(--ca-radius-control), var(--ca-radius-lg));
-    background: var(--ca-field-bg);
-    box-shadow: var(--ca-field-shadow);
   }
-  .ca-rte__box[data-invalid] { border-color: var(--ca-semantic-error); }
-  .ca-rte[data-disabled] .ca-rte__box { opacity: 0.6; }
   .ca-rte :global(.ca-rte__toolbar) { padding: var(--ca-space-1); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
   .ca-rte__insert {
     box-sizing: border-box;
@@ -356,8 +353,6 @@
     box-sizing: border-box;
     min-height: calc(var(--ca-rte-rows, 4) * 1.6em + var(--ca-space-4));
     padding: var(--ca-space-2) var(--ca-space-3);
-    /* The page's one focus ring, drawn inside the box so the box's border stays whole. */
-    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     color: var(--ca-text-primary);
     font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1));
     line-height: 1.6;

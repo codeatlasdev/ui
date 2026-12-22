@@ -3,6 +3,7 @@
   import type { HTMLInputAttributes } from 'svelte/elements';
   import { Eye, EyeOff } from '@lucide/svelte';
   import { uid } from '../../utils/index.js';
+  import { fieldBox } from '../../utils/field-box.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
   import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
@@ -63,7 +64,7 @@
     size?:         'sm' | 'md';
     /** `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. */
     width?:         FieldWidth;
-    /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
+    /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:         FieldVariant;
     /** Loading placeholder: same size as the loaded field, disabled, announced as busy. */
     skeleton?:     boolean;
@@ -198,7 +199,7 @@
 
   <!-- A click on the frame's padding (the input is one line inside it) focuses the input, like its label (#1056). -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class={['ca-tf__wrap', { 'ca-tf__wrap--focused': focused, 'ca-tf__wrap--error': !!error, 'ca-tf__wrap--addons': !!prefix || !!suffix }]} data-ca-field-ring onclick={focusInput}>
+  <div class={['ca-tf__wrap', { 'ca-tf__wrap--focused': focused, 'ca-tf__wrap--error': !!error, 'ca-tf__wrap--addons': !!prefix || !!suffix }]} data-ca-field-ring={fieldBox({ error, disabled, readonly })} onclick={focusInput}>
     {#if prefix}
       {#if typeof prefix === 'string'}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -312,25 +313,9 @@
       height: var(--ca-control-height);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
       padding: 0 var(--ca-space-2-5);
-      background: var(--ca-field-bg);
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      box-shadow: var(--ca-field-shadow);
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
-    .ca-tf__wrap--error {
-      --ca-field-ring: var(--ca-edge-error);
-      border-color: var(--ca-edge-error);
-      box-shadow: var(--ca-tf-error-ring, 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent));
-    }
-
-    .ca-tf--disabled .ca-tf__wrap {
-      background: var(--ca-action-disabled-bg);
-      border-color: var(--ca-outline-default);
-      cursor: not-allowed;
-    }
+    .ca-tf__wrap--error { --ca-x-field-error-shadow: var(--ca-tf-error-ring); }
 
     /* ── Input ─────────────────────────────────────────────────── */
     .ca-tf__input {
@@ -386,7 +371,7 @@
       height: var(--ca-tf-reveal-icon-size, auto);
     }
 
-    /* ── Addons (InputGroup): inside the border, full height, set apart by a divider ─────────── */
+    /* ── Addons (InputGroup): inside the border, full height, on the field's own fill ─────────── */
     .ca-tf__wrap--addons { overflow: hidden; }
 
     .ca-tf__addon {
@@ -396,22 +381,18 @@
       flex-shrink: 0;
       gap: var(--ca-space-1);
       padding: 0 var(--ca-space-2);
-      background: var(--ca-tf-addon-bg, var(--ca-action-hover));
+      background: var(--ca-tf-addon-bg, transparent);
       color: var(--ca-text-secondary);
       font-size: var(--ca-input-font-size);
       white-space: nowrap;
     }
-    /* Pull the addon over the wrapper padding so it touches the border; the divider is an inset
-       shadow (no border on a surface that already has one). */
-    .ca-tf__addon--prefix {
-      margin-inline: calc(var(--ca-space-2-5) * -1) 0;
-      box-shadow: inset calc(var(--ca-border-width) * -1) 0 0 var(--ca-outline-control);
-    }
-    .ca-tf__addon--suffix {
-      margin-inline: 0 calc(var(--ca-space-2-5) * -1);
-      box-shadow: inset var(--ca-border-width) 0 0 var(--ca-outline-control);
-    }
+    /* Pull the addon over the wrapper padding so it touches the border. */
+    .ca-tf__addon--prefix { margin-inline-start: calc(var(--ca-space-2-5) * -1); }
+    .ca-tf__addon--suffix { margin-inline-end: calc(var(--ca-space-2-5) * -1); }
     .ca-tf__addon--text { cursor: text; user-select: none; }
+    /* Text reads on as one line with the value: only the outer side is padded. */
+    .ca-tf__addon--prefix.ca-tf__addon--text { padding-inline: var(--ca-space-2-5) 0; }
+    .ca-tf__addon--suffix.ca-tf__addon--text { padding-inline: 0 var(--ca-space-2-5); }
     /* A control in an addon is already as tall as the field minus its own padding. */
     .ca-tf__addon:has(button, a, select) { padding: 0 var(--ca-space-1); }
 

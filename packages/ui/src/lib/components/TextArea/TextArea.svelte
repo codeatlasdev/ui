@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HTMLTextareaAttributes } from 'svelte/elements';
   import { uid } from '../../utils/index.js';
+  import { fieldBox } from '../../utils/field-box.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
@@ -106,7 +107,7 @@
     </label>
   {/if}
 
-  <div class={['ca-ta__wrap', { 'ca-ta__wrap--focused': focused, 'ca-ta__wrap--error': !!error }]} data-ca-field-ring>
+  <div class={['ca-ta__wrap', { 'ca-ta__wrap--focused': focused, 'ca-ta__wrap--error': !!error }]} data-ca-field-ring={fieldBox({ error, disabled, readonly })}>
     <textarea
       {...rest}
       bind:this={ref}
@@ -165,25 +166,7 @@
       /* A box of several lines never takes the pill (#834): the control radius capped at --ca-radius-lg, derived here so
          a --ca-radius-control set on any wrapper applies; --ca-radius-control-multiline replaces the derived value. */
       border-radius: var(--ca-radius-control-multiline, min(var(--ca-radius-control), var(--ca-radius-lg)));
-      background: var(--ca-field-bg);
-      border: var(--ca-border-width) solid var(--ca-field-border-color);
-      box-shadow: var(--ca-field-shadow);
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
       overflow: hidden;
-    }
-
-    .ca-ta__wrap--error {
-      --ca-field-ring: var(--ca-edge-error);
-      border-color: var(--ca-semantic-error);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-    }
-
-    .ca-ta--disabled .ca-ta__wrap {
-      background: var(--ca-action-disabled-bg);
-      border-color: var(--ca-outline-default);
-      cursor: not-allowed;
     }
 
     /* ── Textarea ──────────────────────────────────────────────── */

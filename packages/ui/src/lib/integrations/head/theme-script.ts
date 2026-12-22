@@ -71,8 +71,7 @@ export function themeScript(
 	};
 	// Only a non-default theme variant costs bytes: the default theme's script is unchanged.
 	const fv = t.components.field?.variant;
-	const fieldAttr =
-		fv && fv !== "outlined" ? `h.setAttribute('data-ca-field',${JSON.stringify(fv)});\n` : "";
+	const fieldAttr = fv ? `h.setAttribute('data-ca-field',${JSON.stringify(fv)});\n` : "";
 	// Performance mode (#665): only a theme that sets `performance` pays for it. The stored choice wins;
 	// `auto` runs the same verdict as the `perf` store (the function's own source).
 	const perfAttr = t.performance

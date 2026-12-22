@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../components/field-ring.css';
   import './step-control.css';
   import './step-option.css';
   import './step-search.css';
@@ -172,7 +173,7 @@
     bind:this={input}
     type="text"
     role="combobox"
-    class="ca-step-search__input ca-x-step-control"
+    class="ca-step-search__input ca-x-step-control" data-ca-field-ring
     autocomplete="off"
     value={query}
     {placeholder}

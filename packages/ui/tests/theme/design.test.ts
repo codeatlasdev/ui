@@ -408,14 +408,13 @@ describe("design knobs → tokens", () => {
 		expect(themeCSS(defineTheme({ components: { field: { variant: "outlined" } } }))).toBe("");
 	});
 
-	it("a non-outlined field variant puts data-ca-field on <html> through the init script (#763)", () => {
+	it("a field variant puts data-ca-field on <html> through the init script (#763, #2414)", () => {
 		const underline = themeScript({ components: { field: { variant: "underline" } } });
 		expect(underline).toContain("data-ca-field");
 		expect(underline).toContain("underline");
 		expect(themeScript({})).not.toContain("data-ca-field");
-		expect(themeScript({ components: { field: { variant: "outlined" } } })).not.toContain(
-			"data-ca-field"
-		);
+		// Asked for by name it is the whole outline, not the style's own field.
+		expect(themeScript({ components: { field: { variant: "outlined" } } })).toContain("outlined");
 	});
 
 	it("the variant blocks exist in materials.css with the documented tokens (#763)", () => {

@@ -1,10 +1,14 @@
-/* Borderless field variants (`filled`, `underline`): the hover, open and error states of a control re-paint
-   its border. For these two variants the border stays transparent and the state shows through the inset
-   line or ring. A field's own `data-ca-field` wins over the one on <html> (the theme's variant). */
+/* `variant="underline"` is a line, not a box: under the pointer the line gets thicker, and in focus or in error it
+   takes that colour, with no halo around an empty rectangle. The states themselves are drawn by field-ring.css; the
+   other variants only change tokens (materials.css). A field's own `data-ca-field` wins over the one on <html>. */
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-  :is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date):is([data-ca-field="filled"], [data-ca-field="underline"]) :is(.ca-tf__wrap, .ca-sel__trigger, .ca-combobox__trigger, .ca-nf__wrap, .ca-date__wrap),
-  :is(html[data-ca-field="filled"], html[data-ca-field="underline"]) :is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date):not([data-ca-field]) :is(.ca-tf__wrap, .ca-sel__trigger, .ca-combobox__trigger, .ca-nf__wrap, .ca-date__wrap) {
-    border-color: transparent !important;
+  :is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring],
+  html[data-ca-field="underline"] :is(.ca-tf, .ca-ta, .ca-sel, .ca-combobox, .ca-nf, .ca-date):not([data-ca-field]) [data-ca-field-ring] {
+    --ca-field-border-hover: transparent;
+    --ca-x-field-state-border: transparent;
+    --ca-x-field-error-shadow: inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-edge-error);
+    --ca-x-field-focus-shadow: inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-field-ring, var(--ca-edge-focus));
+    &:where(:hover) { --ca-field-shadow: inset 0 calc(var(--ca-border-width-strong) * -1) 0 var(--ca-edge-boundary); }
   }
 }

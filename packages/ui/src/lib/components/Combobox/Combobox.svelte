@@ -5,6 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { combobox } from '../../i18n/groups/combobox.js';
   import { uid, valueTriggerName } from '../../utils/index.js';
+  import { fieldBox } from '../../utils/field-box.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
   import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
@@ -70,7 +71,7 @@
     /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
     option?:            Snippet<[{ option: ComboboxOption; selected: boolean }]>;
     size?:              'sm' | 'md';
-    /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
+    /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:              FieldVariant;
     emptyText?:         string;
     onchange?:          (value: string | string[]) => void;
@@ -182,11 +183,8 @@
   /** Labels of every option `loadOptions` has returned, so a chosen value keeps its label once the list has moved on. */
   const known = new Map<string, string>();
   const labelOf = (v: string) => options.find(o => o.value === v)?.label ?? known.get(v);
-  let selectedLabel = $derived(
-    multiple
-      ? (placeholder ?? t().combobox.placeholder)
-      : (labelOf(value as string) ?? placeholder ?? t().combobox.placeholder)
-  );
+  const chosen = $derived(multiple ? undefined : labelOf(value as string));
+  const selectedLabel = $derived(chosen ?? placeholder ?? t().combobox.placeholder);
 
   // ── Remote options (`loadOptions`) ────────────────────────────────────────
   let remote       = $state<ComboboxOption[]>([]);
@@ -524,7 +522,7 @@
     bind:this={trigger}
     id={triggerId}
     class="ca-combobox__trigger"
-    data-ca-field-ring
+    data-ca-field-ring={fieldBox({ error, disabled })}
     {disabled}
     aria-haspopup="listbox"
     aria-expanded={open}
@@ -545,7 +543,7 @@
     }}
   >
     {#if named.nameText}<span id="{triggerId}-name" hidden>{named.nameText}</span>{/if}
-    <span id="{triggerId}-value" class="ca-combobox__trigger-label">
+    <span id="{triggerId}-value" class="ca-combobox__trigger-label" data-placeholder={chosen === undefined ? '' : undefined}>
       {#if multiple && showCount && selectedValues.length > 0}
         <span class="ca-combobox__trigger-count" aria-hidden="true">{t().combobox.selectedCount(selectedValues.length)}</span>
       {:else}
@@ -755,9 +753,6 @@
       padding: var(--ca-space-1) var(--ca-space-2-5);
       min-height: var(--ca-control-height);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      background: var(--ca-field-bg);
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      box-shadow: var(--ca-field-shadow);
       cursor: pointer;
       font-size: var(--ca-input-font-size);
       letter-spacing: var(--ca-cb-letter-spacing, var(--ca-input-letter-spacing, inherit));
@@ -765,19 +760,6 @@
       color: var(--ca-text-primary);
       font-family: inherit;
       text-align: left;
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    :global(.ca-combobox__trigger:hover) {
-      border-color: var(--ca-outline-strong);
-    }
-
-    :global(.ca-combobox--error .ca-combobox__trigger) {
-      --ca-field-ring: var(--ca-edge-error);
-      border-color: var(--ca-semantic-error);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
     }
 
     :global(.ca-combobox__trigger-label) {
@@ -785,6 +767,8 @@
       min-width: 0;
       overflow-wrap: anywhere;
     }
+
+    .ca-combobox__trigger-label[data-placeholder] { color: var(--ca-text-hint); }
 
     :global(.ca-combobox__trigger-count) {
       color: var(--ca-brand-text);

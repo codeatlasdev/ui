@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../components/field-ring.css';
   import './step-control.css';
   import './step-option.css';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -122,7 +123,7 @@
       bind:this={input}
       type="text"
       role="combobox"
-      class="ca-choice__filter ca-x-step-control"
+      class="ca-choice__filter ca-x-step-control" data-ca-field-ring
       autocomplete="off"
       value={filter}
       placeholder={t().stepWizard.filter}

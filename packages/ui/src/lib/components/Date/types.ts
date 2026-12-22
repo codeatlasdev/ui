@@ -63,7 +63,7 @@ export interface DateFieldBaseProps extends Omit<HTMLAttributes<HTMLElement>, 'c
 	readonly?: boolean;
 	locale?: string;
 	size?: 'sm' | 'md';
-	/** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
+	/** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
 	variant?: FieldVariant;
 	class?: string;
 }

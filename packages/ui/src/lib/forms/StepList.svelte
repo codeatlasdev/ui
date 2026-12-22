@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../components/field-ring.css';
   import './step-control.css';
   import './step-list.css';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -165,7 +166,7 @@
           {#if f.type === 'choice'}
             <select
               id={fieldId(f)}
-              class="ca-step-list__control ca-x-step-control"
+              class="ca-step-list__control ca-x-step-control" data-ca-field-ring={problem?.id === f.id ? 'error' : ''}
               bind:value={draft[f.id]}
               aria-invalid={problem?.id === f.id ? 'true' : undefined}
               onkeydown={(e) => onfieldkeydown(e, f)}
@@ -178,7 +179,7 @@
           {:else}
             <input
               id={fieldId(f)}
-              class="ca-step-list__control ca-x-step-control"
+              class="ca-step-list__control ca-x-step-control" data-ca-field-ring={problem?.id === f.id ? 'error' : ''}
               type="text"
               inputmode={f.type === 'number' ? 'decimal' : undefined}
               autocomplete="off"

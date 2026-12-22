@@ -138,7 +138,7 @@ export function lintSource(file: string, source: string): Violation[] {
 			const bodyAt = r.offset + (rule.index ?? 0) + (rule[1]?.length ?? 0) + 1;
 			const sel = rule[1] ?? "";
 			const disabledSel =
-				/:disabled|\[disabled|\[aria-disabled|\[data-disabled|--disabled|__disabled|:global\([^)]*disabled/.test(
+				/:disabled|\[disabled|\[aria-disabled|\[data-disabled|='disabled|--disabled|__disabled|:global\([^)]*disabled/.test(
 					sel
 				);
 			const td = /(^|[^-\w])color\s*:\s*var\(--ca-text-disabled\)/.exec(body);

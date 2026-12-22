@@ -1,27 +1,71 @@
 /*
- * The focus of a field (#1464, #1349), shared by TextField, TextArea, NumberField, Select, Combobox and the
- * date fields. A field draws focus on its own box, never as the page ring around it: the border takes the
- * ring colour and a ring-wide halo turns on, in the error colour for a field in error (`--ca-field-ring` on
- * the box). `data-ca-field-ring` marks the box: the control itself (a trigger) or the wrapper around a
- * text-entry control. It follows the real focus (:has), not a JS class: WebKit keeps focus in the input after an
- * Enter submit while a class drops. An open Select, Combobox or date picker keeps the same look.
+ * The box of a field (#2414): TextField, TextArea, NumberField, Select, Combobox, the date fields and the text
+ * controls of the forms. One place draws it at rest, under the pointer, in focus, in error, read-only and disabled;
+ * the surface styles and the `variant` change the `--ca-field-*` tokens (materials.css), never these rules.
+ *
+ * `data-ca-field-ring` marks the box: the control itself (a trigger, an input) or the wrapper around a text-entry
+ * control. Its value is the state: empty, `error`, `readonly` or `disabled`. `data-active` is a cell of PinInput: the
+ * real input lies over all of them.
+ *
+ * At rest the outline is soft and the lower edge carries the 3:1 of WCAG 1.4.11. Focus (#1464, #1349) is drawn on
+ * the box, never as the page ring around it: a 2px line in the ring colour (`--ca-field-ring`: the error colour for
+ * a field in error) and a soft halo, which nothing else draws. It follows the real focus (:has), not a JS class:
+ * WebKit keeps focus in the input after an Enter submit while a class drops. An open Select, Combobox or date picker
+ * keeps the same look.
  */
 
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-  [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"]):focus-visible), [data-state="open"]) {
-    border-color: var(--ca-field-ring, var(--ca-edge-focus));
-    box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-field-ring, var(--ca-edge-focus));
+  [data-ca-field-ring] {
+    border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
+    background: var(--ca-field-bg);
+    box-shadow: var(--ca-field-shadow);
+    transition:
+      border-color var(--ca-paint-fast) var(--ca-ease-standard),
+      background-color var(--ca-paint-fast) var(--ca-ease-standard),
+      box-shadow var(--ca-paint-fast) var(--ca-ease-standard);
+  }
+  @media (hover: hover) {
+    [data-ca-field-ring]:where(:hover) { border-color: var(--ca-field-border-hover); }
+  }
+  [data-ca-field-ring='error'] {
+    --ca-field-ring: var(--ca-edge-error);
+    border-color: var(--ca-x-field-state-border, var(--ca-edge-error));
+    box-shadow: var(--ca-x-field-error-shadow, inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-error)), var(--ca-field-shadow);
+  }
+  /* The value is there to read and copy: no edge invites typing. */
+  [data-ca-field-ring='readonly'] {
+    border-color: var(--ca-edge-separator);
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-ca-field-ring='disabled'] {
+    border-color: transparent;
+    /* Lighter than a live field, never a slab beside it. */
+    background: color-mix(in oklab, var(--ca-action-disabled-bg) 45%, transparent);
+    box-shadow: none;
+    color: var(--ca-text-disabled);
+    cursor: not-allowed;
+  }
+
+  [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"], [role="textbox"]):focus-visible), [data-state="open"], [data-active]) {
+    --ca-x-field-line: var(--ca-field-ring, var(--ca-edge-focus));
+    --ca-x-field-halo:
+      0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line),
+      0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent);
+    border-color: var(--ca-x-field-state-border, var(--ca-x-field-line));
+    box-shadow: var(--ca-x-field-focus-shadow, var(--ca-x-field-halo));
   }
   /* The box carries the focus: no second stroke of the page ring on the control inside it, or on the trigger. */
   [data-ca-field-ring]:focus-visible,
-  [data-ca-field-ring] :is(input, textarea, [role="spinbutton"]):focus-visible {
+  [data-ca-field-ring] :is(input, textarea, [role="spinbutton"], [role="textbox"]):focus-visible {
     outline: none;
   }
   /* forced-colors drops box-shadow: the focus is an outline in the system colour. */
   @media (forced-colors: active) {
-    [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"]):focus-visible)) {
+    [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"], [role="textbox"]):focus-visible), [data-active]) {
       outline: var(--ca-border-width-strong) solid Highlight;
     }
+    [data-ca-field-ring='disabled'] { border-color: GrayText; }
   }
 }
