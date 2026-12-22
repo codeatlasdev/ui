@@ -7,7 +7,7 @@ order: 44
 
 `codeatlas-ui audit` opens your running app in Chromium and judges what it renders. It is the step of the [agent skills](/docs/getting-started/agent-skills/) that comes after `check_svelte`: a deterministic checker decides whether a defect exists, and the agent (or you) fixes what a finding names. The same engine answers the MCP tool `audit_screen`.
 
-It needs Playwright and a Chromium in your project, as optional peers: `bun add -d playwright && bunx playwright install chromium`. Nothing else in the library needs them.
+It drives the Playwright of your project when it has one, else the Chrome, Edge or Chromium installed on the machine. `--chrome <path>` (or `CHROME_PATH`) picks the executable, and `--cdp http://127.0.0.1:9222` attaches to a browser already running with `--remote-debugging-port`: the audit opens pages of its own there and leaves your tabs alone. Both find the same defects as Playwright. Only `--login`, whose module drives a Playwright `Page`, needs Playwright; a saved session (`--storage-state`) does not.
 
 ## Run it
 
@@ -129,7 +129,7 @@ Every tool honours it (the audit, `audit_screen`, the dev overlay, `detect`, `de
 ## For an agent: audit_screen
 
 ```
-audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, login?, runtimeAllow? })
+audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, login?, runtimeAllow?, detectors?, chrome?, cdp? })
 ```
 
 `url` may be left out in an Atlas project, as on the command line.
@@ -146,6 +146,8 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--storage-state <file>` | none | a Playwright storage state every page starts with |
 | `--header 'Name: value'` | none | an extra header on every request; repeat it for more |
 | `--login <script>` | none | a module whose default export `async (page, { url })` signs in once before the routes |
+| `--chrome <path>` | `CHROME_PATH`, else the installed one | the Chrome, Edge or Chromium to start |
+| `--cdp <address>` | none | attach to a running browser |
 | `--detectors <list>` | none | the opt-in detectors to run as well, comma separated: `unreachable-content`, `painted-over`, `focus-return` (presses Enter and Escape on the page's popups), `scroll-jank` (times frames); `audit_screen` takes the same as `detectors` |
 | `--runtime-allow <text>` | none | do not report a runtime error, console message or failed request whose message contains this text; repeat it for more |
 | `--baseline <file>` | none | write when missing, else mark new findings |

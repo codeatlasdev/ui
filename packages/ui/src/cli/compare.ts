@@ -1,6 +1,9 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { widthsOf } from "../lib/testing/viewports.ts";
+import type { ChromeLookup } from "./cdp/find-chrome.ts";
+import { openBrowser } from "./cdp/open.ts";
+import { comparePixelsInPage, pixelRow } from "./compare-pixels.ts";
 import { formatTable } from "./compare-report.ts";
 
 export interface Rect {
@@ -129,12 +132,14 @@ export interface CompareOptions {
 	/** Where to look for `playwright`. Default `process.cwd()`. */
 	cwd?: string;
 	log?: (line: string) => void;
-	/** Print `{ differences }` instead of the table (`deviation` null: not a distance); a missing Playwright is told on stderr. */
+	/** Print `{ differences }` instead of the table (`deviation` null: not a distance); a missing browser is told on stderr. */
 	json?: boolean;
 	/** Replaces Chromium launching (tests). */
 	launch?: () => Promise<CompareBrowser>;
 	/** Replaces the `playwright` lookup; `null` means it is not installed (tests). */
 	resolve?: (cwd: string) => PlaywrightLike | null;
+	/** Replaces the search for an installed browser (tests). */
+	lookup?: ChromeLookup;
 }
 
 export interface PlaywrightLike {
@@ -161,8 +166,6 @@ export const DEFAULT_PROPS = [
 	"gap",
 ];
 export const TESTID_SELECTOR = "[data-testid]";
-export const MISSING_PLAYWRIGHT =
-	"compare needs playwright (bun add -d playwright && bunx playwright install chromium)";
 
 /** `playwright` is not a dependency: look in the project first, then next to the CLI. */
 export function loadPlaywright(cwd: string): PlaywrightLike | null {
@@ -208,55 +211,6 @@ function measureInPage({ selectors, props, testid }: MeasureArg): Record<string,
 	return out;
 }
 
-interface PixelArg {
-	a: string;
-	b: string;
-}
-
-interface PixelResult {
-	aSize: [number, number];
-	bSize: [number, number];
-	diff: number;
-	total: number;
-}
-
-/** Runs inside the page: decodes both PNG data URLs on a canvas and counts differing pixels. */
-async function comparePixelsInPage({ a, b }: PixelArg): Promise<PixelResult> {
-	const load = (src: string) => {
-		const { promise, resolve, reject } = Promise.withResolvers<HTMLImageElement>();
-		const img = new Image();
-		img.onload = () => resolve(img);
-		img.onerror = () => reject(new Error("could not decode screenshot"));
-		img.src = src;
-		return promise;
-	};
-	const [ia, ib] = await Promise.all([load(a), load(b)]);
-	const aSize: [number, number] = [ia.naturalWidth, ia.naturalHeight];
-	const bSize: [number, number] = [ib.naturalWidth, ib.naturalHeight];
-	if (aSize[0] !== bSize[0] || aSize[1] !== bSize[1]) return { aSize, bSize, diff: 0, total: 0 };
-	const data = (img: HTMLImageElement) => {
-		const canvas = document.createElement("canvas");
-		canvas.width = img.naturalWidth;
-		canvas.height = img.naturalHeight;
-		const ctx = canvas.getContext("2d");
-		if (!ctx) throw new Error("no 2d canvas");
-		ctx.drawImage(img, 0, 0);
-		return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-	};
-	const da = data(ia);
-	const db = data(ib);
-	let diff = 0;
-	for (let i = 0; i < da.length; i += 4)
-		if (
-			da[i] !== db[i] ||
-			da[i + 1] !== db[i + 1] ||
-			da[i + 2] !== db[i + 2] ||
-			da[i + 3] !== db[i + 3]
-		)
-			diff++;
-	return { aSize, bSize, diff, total: da.length / 4 };
-}
-
 async function capture(page: ComparePage, url: string, width: number, arg: MeasureArg) {
 	await page.setViewportSize({ width, height: 800 });
 	await page.goto(url, { waitUntil: "networkidle" });
@@ -265,33 +219,10 @@ async function capture(page: ComparePage, url: string, width: number, arg: Measu
 	return { measured, png };
 }
 
-function pixelRow(viewport: number, r: PixelResult): DiffRow | null {
-	const size = (s: [number, number]) => `${s[0]}x${s[1]}`;
-	if (r.aSize[0] !== r.bSize[0] || r.aSize[1] !== r.bSize[1])
-		return {
-			key: "page",
-			viewport,
-			property: "pixels",
-			a: size(r.aSize),
-			b: size(r.bSize),
-			deviation: 100,
-		};
-	if (r.diff === 0) return null;
-	const pct = Math.round((r.diff / r.total) * 10000) / 100;
-	return {
-		key: "page",
-		viewport,
-		property: "pixels",
-		a: size(r.aSize),
-		b: `${r.diff}px differ`,
-		deviation: pct,
-	};
-}
-
 /**
  * Compare two URLs in Chromium at each viewport and print a table sorted by deviation.
  * Returns the exit code: 0 clean, 1 on any deviation above tolerance or a missing element,
- * 2 when Playwright cannot be loaded.
+ * 2 when no browser can be opened.
  */
 export async function runCompare(
 	urlA: string,
@@ -308,17 +239,18 @@ export async function runCompare(
 		testid: TESTID_SELECTOR,
 	};
 
-	let launch = options.launch;
-	if (!launch) {
-		const pw = (options.resolve ?? loadPlaywright)(cwd);
-		if (!pw) {
-			(options.json ? console.error : log)(MISSING_PLAYWRIGHT);
-			return 2;
+	let browser: CompareBrowser;
+	try {
+		if (options.launch) browser = await options.launch();
+		else {
+			const pw = (options.resolve ?? loadPlaywright)(cwd);
+			const playwright = pw && (() => pw.chromium.launch());
+			({ browser } = await openBrowser({ playwright, lookup: options.lookup }));
 		}
-		launch = () => pw.chromium.launch();
+	} catch (e) {
+		(options.json ? console.error : log)(`compare: ${e instanceof Error ? e.message : String(e)}`);
+		return 2;
 	}
-
-	const browser = await launch();
 	const rows: DiffRow[] = [];
 	try {
 		const page = await browser.newPage();

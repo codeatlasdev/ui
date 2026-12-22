@@ -93,7 +93,7 @@ Run `check_svelte` on the files you wrote (CLI: `codeatlas-ui check`). It answer
 Run `audit_screen` on the route (CLI: `codeatlas-ui audit`). It renders the page at 320, 360, 390, 768, 1280 and 1920 px, in light and dark, scrolled to the end, and reports findings: the rule id, Check, Why, Fix with the measured value, the selector and, in a dev build, the file and line.
 
 - The page did not render: say so, fix the render error, run it again. Nothing is critiqued before it renders.
-- No browser available: say so under **Left open**; run `check_svelte`, `svelte-check` and `codeatlas-ui lint`; look at 360 and 1280 px yourself.
+- No browser found: it uses the project's Playwright or an installed Chrome, Edge or Chromium; attach to a running one with `cdp: "http://127.0.0.1:9222"`. Still none: open the page and read the dev overlay's findings at `GET /__ca/audit`, else say so under **Left open**; run `check_svelte`, `svelte-check` and `codeatlas-ui lint`; look at 360 and 1280 px yourself.
 
 ## 9. Fix only what a finding names
 

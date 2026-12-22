@@ -1,4 +1,4 @@
-// Commands that drive a browser: compare, audit (Playwright, the app's own), routes (what to audit) and pick (opens
+// Commands that drive a browser: compare, audit (the app's Playwright, else an installed Chrome), routes (what to audit) and pick (opens
 // the gallery).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -47,7 +47,7 @@ const audit: Command = async (a, { dist }) => {
 		components && typeof components === "object" && "version" in components
 			? String(components.version)
 			: "0.0.0";
-	// Lazy: only `audit` needs the engine and the app's Playwright.
+	// Lazy: only `audit` needs the engine and a browser.
 	const { runAuditCommand } = await import("../audit/command.ts");
 	// No URL first (`audit /orders`): the dev server Atlas runs for this app (#1810).
 	const hasUrl = /^https?:\/\//.test(a.args[0] ?? "");
@@ -67,6 +67,8 @@ const audit: Command = async (a, { dist }) => {
 			storageState: a.flag("storage-state"),
 			headers: a.all("header"),
 			login: a.flag("login"),
+			cdp: a.flag("cdp"),
+			chrome: a.flag("chrome"),
 			runtimeAllow: a.all("runtime-allow"),
 			detectors: a.flag("detectors"),
 		},

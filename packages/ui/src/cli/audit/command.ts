@@ -1,5 +1,3 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	OPT_IN_DETECTORS as OPT_IN,
@@ -20,7 +18,7 @@ import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;
@@ -40,6 +38,9 @@ export interface AuditArgs {
 	headers?: string[];
 	/** A module whose default export signs in once: `async (page, { url }) => {}`. */
 	login?: string;
+	/** `--cdp`: a running browser; `--chrome`: the executable to start (#2216). */
+	cdp?: string;
+	chrome?: string;
 	/** Runtime findings whose message contains one of these are not reported, one per `--runtime-allow`. */
 	runtimeAllow?: string[];
 	/** `--detectors a,b`: opt-in detectors to run as well (#2122). */
@@ -64,9 +65,10 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		stderr(`audit: ${message}`);
 		return 1;
 	};
+	const cwd = io.cwd ?? process.cwd();
 	let url = a.url;
 	if (!url) {
-		const dev = findDevUrl(io.cwd ?? process.cwd());
+		const dev = findDevUrl(cwd);
 		if (dev.url === null)
 			return fail(`no URL given, and no dev server found: ${dev.reason}\n${AUDIT_USAGE}`);
 		stderr(`audit: ${dev.url} (Atlas service ${dev.service})`);
@@ -96,11 +98,10 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		return fail(
 			`--detectors takes the opt-in detectors (${OPT_IN.join(", ")}), got "${unknown.join(", ")}"`
 		);
-	const seconds = a.timeout === undefined ? undefined : Number(a.timeout);
+	const seconds = a.timeout ? Number(a.timeout) : undefined;
 	if (seconds !== undefined && !(seconds > 0))
 		return fail("--timeout must be a positive number of seconds");
 	try {
-		const cwd = io.cwd ?? process.cwd();
 		const session = await resolveSession(
 			{
 				storageState: a.storageState,
@@ -115,14 +116,16 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			viewports,
 			schemes: schemes as Scheme[] | undefined,
 			baseline: a.baseline,
-			out: a.out ?? join(io.cwd ?? process.cwd(), ".cache", "codeatlas-ui-audit"),
+			out: a.out ?? join(cwd, ".cache", "codeatlas-ui-audit"),
 			parts: io.parts,
 			tap: !a.noTap,
 			timeoutMs: seconds ? seconds * 1000 : undefined,
 			runtimeAllow: a.runtimeAllow,
 			detectors,
 			session,
-			cwd: io.cwd,
+			cdp: a.cdp,
+			chrome: a.chrome,
+			cwd,
 			launch: io.launch,
 			log: (line) => stderr(line),
 		});
@@ -138,9 +141,4 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		if (e instanceof AuditSetupError) return fail(e.message);
 		throw e;
 	}
-}
-
-/** A fresh directory for the files of one audit, for callers that did not choose one (the MCP tool). */
-export function tempAuditDir(): string {
-	return mkdtempSync(join(tmpdir(), "ca-ui-audit-"));
 }
