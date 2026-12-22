@@ -336,6 +336,38 @@ describe('createPushWorker click: "message" (#2336)', () => {
 	});
 });
 
+describe("createPushWorker declarative payload (#2397)", () => {
+	const declarative = (navigate: string) => ({
+		web_push: 8030,
+		notification: { title: "New reply", body: "Open it", navigate, lang: "en", silent: true },
+		app_badge: "3",
+	});
+	const clickFirst = async (navigate: string) => {
+		const calls = badgeNavigator();
+		const tab = fakeWindow(`${ORIGIN}/x`);
+		const { scope, handlers, shown } = fakeScope([tab]);
+		createPushWorker({ title: "App", worker: scope });
+		await fire(handlers, "push", pushEvent(declarative(navigate)));
+		await fire(handlers, "notificationclick", {
+			notification: { data: shown[0]?.options.data, close() {} },
+		});
+		return { calls, tab, shown };
+	};
+
+	it("shows its title and body, sets the badge and opens its URL", async () => {
+		const { calls, tab, shown } = await clickFirst(`${ORIGIN}/inbox`);
+		expect(shown[0]?.title).toBe("New reply");
+		expect(shown[0]?.options).toMatchObject({ body: "Open it", lang: "en", silent: true });
+		expect(calls).toEqual([3]);
+		expect(tab.navigated).toEqual([`${ORIGIN}/inbox`]);
+	});
+
+	it("a cross-origin navigate opens the root", async () => {
+		const { tab } = await clickFirst("https://evil.test/phish");
+		expect(tab.navigated).toEqual([`${ORIGIN}/`]);
+	});
+});
+
 describe("createPushWorker pushsubscriptionchange (#1111)", () => {
 	const key = Buffer.from(Array.from({ length: 65 }, (_, i) => i)).toString("base64url");
 

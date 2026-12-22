@@ -11,6 +11,36 @@ export interface PushPayload {
 	url?: string;
 	/** Unread total for the app icon (Badging API): `0` clears it, absent leaves it alone. */
 	badge?: number;
+	/** `NotificationOptions` of the same names. */
+	lang?: string;
+	dir?: "auto" | "ltr" | "rtl";
+	silent?: boolean;
+}
+
+/** `web_push: 8030` marks a Declarative Web Push message, the shape a browser can show with no worker. */
+interface DeclarativePush {
+	web_push?: unknown;
+	notification?: PushPayload & { navigate?: string };
+	app_badge?: unknown;
+}
+
+function fromDeclarative({ notification, app_badge }: DeclarativePush): PushPayload {
+	const { title, body, icon, tag, lang, dir, silent, navigate } = notification as NonNullable<
+		DeclarativePush["notification"]
+	>;
+	// `app_badge` is a number or a numeric string; `Number("")` would clear the badge.
+	const badge = app_badge === "" ? NaN : Number(app_badge);
+	return {
+		title,
+		body,
+		icon,
+		tag,
+		lang,
+		dir,
+		silent,
+		url: navigate,
+		badge: Number.isInteger(badge) && badge >= 0 ? badge : undefined,
+	};
 }
 
 /** A path matches a rule list: a string is a prefix of it, a RegExp is tested against it (`allow`, `bypass`, `data`). */
@@ -41,12 +71,17 @@ export function resolveClickUrl(
 	return parsed.pathname + parsed.search + parsed.hash;
 }
 
-/** The payload of a push: JSON as sent, a plain-text payload as `body`, nothing readable as empty. */
+/** The payload of a push: JSON as sent (a declarative message mapped to the flat shape), a plain-text payload as `body`, nothing readable as empty. */
 export function readPayload(data: { json(): unknown; text(): string } | undefined): PushPayload {
 	if (!data) return {};
 	try {
 		const value = data.json();
-		if (value && typeof value === "object") return value as PushPayload;
+		if (value && typeof value === "object") {
+			const declared = value as DeclarativePush;
+			return declared.web_push === 8030 && declared.notification
+				? fromDeclarative(declared)
+				: (value as PushPayload);
+		}
 	} catch {}
 	try {
 		const body = data.text();

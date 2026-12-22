@@ -80,7 +80,7 @@ export interface PushScope {
 /**
  * Registers the `push`, `notificationclick` and (with `api`) `pushsubscriptionchange` handlers.
  *
- * - **push** shows the notification: the payload's title, body, tag and icon, else `title` and `icon`. A numeric
+ * - **push** shows the notification: the payload's (flat or Declarative Web Push) title, body, tag and icon, else `title` and `icon`. A numeric
  *   `badge` sets the app icon badge (0 clears it); a badge the browser refuses never stops the notification.
  * - **notificationclick** closes the notification, then navigates a window the app already has (a tab on `/login`
  *   needs no listener in the page) and focuses it, or opens one (`click: "message"` posts it to the page instead).
@@ -102,6 +102,9 @@ export function createPushWorker(options: PushWorkerOptions): void {
 						body: payload.body,
 						icon: payload.icon ?? options.icon,
 						tag: payload.tag,
+						lang: payload.lang,
+						dir: payload.dir,
+						silent: payload.silent,
 						data: { url: payload.url },
 						...(options.statusIcon ? { badge: options.statusIcon } : {}),
 					}),
