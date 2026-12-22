@@ -1,8 +1,9 @@
+/** Decisions and git helpers of scripts/workflow/issue.ts (tests: packages/ui/tests/tooling/issue-workflow.test.ts). */
 import { existsSync, realpathSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { $ } from "bun";
-/** Decisions and git helpers of scripts/workflow/issue.ts (tests: packages/ui/tests/tooling/issue-workflow.test.ts). */
 import { refuse } from "../lib/cli.ts";
+import { TYPES } from "./commit-message.ts";
 import { gitCommonDir } from "./gated.ts";
 
 export const REPO_OWNER = "codeatlasdev";
@@ -39,11 +40,11 @@ export function blockingPrs(linked: PrRef[], branch: string): PrRef[] {
 	);
 }
 
-const CONVENTIONAL = /^[a-z]+(\([^)]+\))?!?: /;
+const CONVENTIONAL = new RegExp(`^(${TYPES.join("|")})(\\([^)]+\\))?!?: `);
 
 /**
  * Draft PR title: the subject starts lowercase (pr-title.yml subjectPattern), at most 120 chars. An issue title
- * already in Conventional Commits form ("chore(deps): …") is the PR title as it is.
+ * already in Conventional Commits form ("chore(deps): …") is the PR title as it is; "audit: …" names an area.
  */
 export function prTitle(type: string, issueTitle: string): string {
 	if (CONVENTIONAL.test(issueTitle)) return issueTitle.slice(0, 120);

@@ -13,7 +13,13 @@ const SCRIPTS: Record<string, Set<string>> = {
 	"packages/ui": scriptsOf("packages/ui"),
 	site: scriptsOf("site"),
 };
-const DOCS = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "docs/library-guide.md"];
+const DOCS = [
+	"AGENTS.md",
+	"CONTRIBUTING.md",
+	"README.md",
+	"docs/library-guide.md",
+	"docs/css-api.md",
+];
 
 /** Inline code spans and fenced code of a markdown file. */
 const code = (md: string) => [
@@ -32,6 +38,16 @@ describe("contributor docs name only what exists", () => {
 					.filter(([cwd, name]) => SCRIPTS[cwd] && !SCRIPTS[cwd].has(name))
 					.map(([cwd, name]) => `${cwd}: ${name}`)
 			);
+			expect(missing).toEqual([]);
+		});
+
+		// Thirteen citations (`tests/unit-suite.test.ts`, …) led nowhere (#2173): a path from the root, or a glob that matches.
+		it(`${doc}: every test file is named by its path from the root`, () => {
+			const missing = spans
+				.flatMap(
+					(s) => s.match(/(?<![\w./*-])[\w./*-]*tests\/[\w./*-]+\.(?:ts|js|svelte)\b/g) ?? []
+				)
+				.filter((s) => new Bun.Glob(s).scanSync({ cwd: ROOT }).next().done);
 			expect(missing).toEqual([]);
 		});
 
