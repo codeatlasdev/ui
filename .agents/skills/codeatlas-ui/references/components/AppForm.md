@@ -30,6 +30,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'child
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-app-form` `ca-app-form--embedded` `ca-app-form__aside` `ca-app-form__body` `ca-app-form__desc` `ca-app-form__footer` `ca-app-form__footer-inner` `ca-app-form__header` `ca-app-form__header-inner` `ca-app-form__inner` `ca-app-form__leading` `ca-app-form__meta` `ca-app-form__title` `ca-app-form__trailing`
+Parts: `ca-app-form` `ca-app-form--embedded` `ca-app-form__aside` `ca-app-form__body` `ca-app-form__desc` `ca-app-form__footer` `ca-app-form__footer-inner` `ca-app-form__header` `ca-app-form__header-inner` `ca-app-form__inner` `ca-app-form__leading` `ca-app-form__meta` `ca-app-form__title` `ca-app-form__trailing` `ca-aside-split__grid`
 
-Internal (may change in any release): `ca-x-aside-split`
+Variables: `--ca-aside-air` `--ca-sticky-top`

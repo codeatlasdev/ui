@@ -14,7 +14,7 @@
   const t = useMessages(asideSplit);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'>, Omit<PageAsideProps, 'aside'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'>, PageAsideProps {
     /** The companion column (a preview, the properties of a record, help). Rendered as `<aside>`. */
     aside: Snippet;
     /** Extra classes on the `<aside>`. */

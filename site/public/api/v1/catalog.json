@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 454,
+	"count": 455,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5068",
-			"count": 76
+			"last": "5073",
+			"count": 77
 		},
 		{
 			"slug": "charts",
@@ -40577,6 +40577,105 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/radio#theme-tiles",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5073",
+			"group": "layout",
+			"page": "aside-split",
+			"variant": "RecordTab",
+			"slug": "a-record-s-tab",
+			"title": "A record's tab",
+			"description": "The fields and a summary that follows them as you type.",
+			"summary": "The tab of a deal: a form section and a summary aside that repeats the names as they are typed.",
+			"use": "A region of a page (a tab, a step) that needs a companion column of its own.",
+			"spec": [
+				"`<AsideSplit asideKind=\"properties\" asideLabel=\"Deal summary\">` around a `Card` with a `FormSection` of two fields",
+				"The `aside` snippet is a `Card` with a status `Badge` and a `PropertyList`; its title and Contact row follow the fields",
+				"Side by side from 64rem of its own width; the aside goes below the form under that"
+			],
+			"tags": [
+				"aside",
+				"split",
+				"layout",
+				"record",
+				"sticky",
+				"summary"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "none",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "split",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"AsideSplit",
+					"Badge",
+					"Card",
+					"FormSection",
+					"PropertyList",
+					"PropertyRow",
+					"TextField"
+				],
+				"aliases": [
+					"two columns",
+					"side column",
+					"record summary",
+					"sticky sidebar"
+				],
+				"related": [
+					"600"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-22",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"AsideSplit",
+				"Badge",
+				"Card",
+				"FormSection",
+				"PropertyList",
+				"PropertyRow",
+				"TextField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"AsideSplit",
+						"Badge",
+						"Card",
+						"FormSection",
+						"PropertyList",
+						"PropertyRow",
+						"TextField"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/aside-split#a-record-s-tab",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
