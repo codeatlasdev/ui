@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("WorkspaceFrame")` (MCP
 | `sideOpen?` | `boolean` | `false` | `bind:` |
 | `sideLabel?` | `string` |  |  |
 | `sideMode?` | `'push' \| 'overlay'` | `'push'` |  |
-| `onexit?` | `() => void` |  | A way out: shows a back button and makes Escape leave when nothing else used it. Focus goes back to what opened the workspace. |
+| `onexit?` | `() => void` |  | A way out: shows a back button and makes Escape step back when nothing else used it: it closes an open side panel, then leaves. Focus goes back to what opened the workspace. |
 | `exitLabel?` | `string` |  |  |
 | `focusOnEnter?` | `boolean` | `true` | Move focus to the surface when the frame appears. Default true. |
 | `class?` | `string` | `''` |  |
@@ -26,8 +26,8 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-wsf` `ca-wsf__bar` `ca-wsf__chip` `ca-wsf__overlay` `ca-wsf__rail` `ca-wsf__side` `ca-wsf__side-body` `ca-wsf__side-head` `ca-wsf__side-title` `ca-wsf__surface` `ca-wsf__zone` `ca-wsf__zone--center` `ca-wsf__zone--end`
 
-Variables: `--ca-bg-default` `--ca-chip-tone` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-wsf-bar-h` `--ca-wsf-min-h` `--ca-wsf-rail-w` `--ca-wsf-side-w` `--ca-wsf-top`
+Variables: `--ca-bg-default` `--ca-chip-tone` `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-wsf-bar-h` `--ca-wsf-min-h` `--ca-wsf-rail-w` `--ca-wsf-side-w` `--ca-wsf-top`
 
-Data attributes: `data-corner` (`bottom-center` `bottom-end` `bottom-start` `top-center` `top-end` `top-start`), `data-side` (`overlay` `push`), `data-tone` (`error` `info` `success` `warning`)
+Data attributes: `data-corner` (`bottom-center` `bottom-end` `bottom-start` `top-center` `top-end` `top-start`), `data-expanded`, `data-side` (`overlay` `push`), `data-tone` (`error` `info` `success` `warning`)
 
 Tokens: `--ca-wsf-top`

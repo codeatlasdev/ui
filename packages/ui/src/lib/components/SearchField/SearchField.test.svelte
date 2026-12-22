@@ -8,5 +8,5 @@
 
 <input aria-label="Note" />
 <SearchField expandable {shortcut} bind:value />
-{#if palette}<CommandPalette modules={[]} bind:open={paletteOpen} /><output data-testid="palette">{paletteOpen}</output>{/if}
+{#if palette}<CommandPalette modules={[]} onNavigate={() => {}} bind:open={paletteOpen} /><output data-testid="palette">{paletteOpen}</output>{/if}
 <output data-testid="value">{value}</output>

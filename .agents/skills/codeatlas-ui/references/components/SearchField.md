@@ -14,7 +14,7 @@ The installed package outranks this file: `get_component("SearchField")` (MCP) a
 | `onsearch?` | `(query: string) => void` |  | The query to run: after the debounce, on Enter, and `""` when the box is cleared. Never twice in a row with the same text. |
 | `count?` | `number` |  | Results of the last search: announced once, as "3 results" or "No results". Leave it out to say nothing. |
 | `expandable?` | `boolean` | `false` | A round search button that opens into the box (a header tool). The box closes back to the button when it loses focus empty, or on Escape once empty; while it holds a query it stays open. |
-| `shortcut?` | `string` |  | Keys that put the focus in the box (and open it when `expandable`): `/`, `mod+k`. Registered with `hotkeys`, so they never fire while the person types in a field or under a modal, and `ShortcutsDialog` lists them. |
+| `shortcut?` | `string \| string[]` |  | Keys that put the focus in the box (and open it when `expandable`): `/`, `mod+k`, or several in an array. Registered with `hotkeys`: a plain key never fires while the person types in a field, none fires under a modal, and `ShortcutsDialog` lists them. `mod+k` here wins over a `CommandPalette` of the page. |
 
 Also accepts: `Omit<ComponentProps<typeof TextField>, 'value' \| 'type' \| 'label' \| 'hideLabel' \| 'leading' \| 'trailing' \| 'revealable' \| 'oninput' \| 'onchange' \| 'error' \| 'required' \| 'optional' \| 'counter' \| 'prefix' \| 'suffix' \| 'below'>`
 
