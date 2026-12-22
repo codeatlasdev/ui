@@ -82,6 +82,28 @@ describe("dead-area (#2239)", () => {
 		expect(await names()).toEqual(["dead-area"]);
 	});
 
+	it("knows the room of a board's columns and of a pane that says what to select (#2287)", async () => {
+		const column = (x: number, name: string) =>
+			text(`${x} 60 300 40`, "New") +
+			`<ul class="${name}" style="opacity:1" data-r="${x} 110 300 980"></ul>`;
+		const board = (name: string) =>
+			show([270, 590, 910, 1230].map((x) => column(x, name)).join(""));
+		board("ca-kanban__list");
+		expect(await names()).toEqual([]);
+		board("lane");
+		expect(await names()).toEqual(["dead-area"]);
+
+		const pane = (says: string) =>
+			show(
+				`${text("260 0 300 1114", "Ana")}<div class="ca-md__body" data-empty="" style="opacity:1" data-r="570 0 998 1114">${says}</div>`
+			);
+		pane(text("900 540 320 40", "Select a conversation"));
+		expect(await names()).toEqual([]);
+		// A pane that says nothing is a hole.
+		pane("");
+		expect(await names()).toEqual(["dead-area"]);
+	});
+
 	it("accepts one short message in the middle, and a page still loading", async () => {
 		show(text("740 480 320 60", "Page not found") + text("740 560 320 40", "Go home"));
 		expect(await names()).toEqual([]);

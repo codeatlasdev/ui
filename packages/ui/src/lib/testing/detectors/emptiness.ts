@@ -3,7 +3,8 @@
  *
  * `dead-area`: the first screen, cut into 8px cells, marks every cell under text, a control, an image or an icon (not
  * under a painted box: an empty card is still empty) or a region blank by nature that declares itself
- * (`data-ca-surface`: an editor, a terminal, a canvas); the largest rectangle of free cells is found with the histogram
+ * (`data-ca-surface`: an editor, a terminal, a canvas) or that the library knows (the column of a `Kanban`, where a card
+ * is dropped; the pane of a `MasterDetail` that says what to select, #2287); the largest rectangle of free cells is found with the histogram
  * method. From 900px up: a narrower screen shows one column. Two pages are left alone: one still loading
  * (`aria-busy`), and one that is a single short message set in the middle (an error page, a sign-in card), where the
  * room around it is the composition. A form (two fields to write in, or three of any kind) may leave half of the screen free: what it asks sets
@@ -76,7 +77,7 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 		for (const r of range.getClientRects()) mark(r);
 	}
 	for (const e of root.querySelectorAll(
-		"img, svg, canvas, video, iframe, input, select, textarea, button, [role='img'], [role='button'], [data-ca-surface]"
+		"img, svg, canvas, video, iframe, input, select, textarea, button, [role='img'], [role='button'], [data-ca-surface], .ca-kanban__list, .ca-md__body[data-empty]:not(:empty)"
 	))
 		if (shown(e)) mark(e.getBoundingClientRect());
 
