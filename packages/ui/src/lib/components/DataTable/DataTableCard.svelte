@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends RowData">
   import { FlexRender, type Row, type RowData } from '@tanstack/svelte-table';
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
@@ -22,14 +23,17 @@
     onrun: (action: DataTableRowAction) => void;
     /** Long press (or the context menu key) on the card. */
     onsheet: () => void;
+    /** The selection checkbox of the card. */
+    select?: Snippet<[Row<CaTableFeatures, TData>]>;
+    metaLimit?: number;
   }
 
-  let { row, rowProps, actions, actionsLabel, onrun, onsheet }: Props = $props();
+  let { row, rowProps, actions, actionsLabel, onrun, onsheet, select, metaLimit }: Props = $props();
 
   const cells = $derived(
     row.getVisibleCells().map((cell) => ({ cell, id: cell.column.id, mobile: cell.column.columnDef.meta?.mobile }))
   );
-  const layout = $derived(layoutCard(cells));
+  const layout = $derived(layoutCard(cells, metaLimit));
 
   /** Long press → action sheet; the click that ends the press is swallowed so it does not open the row. */
   function press(node: HTMLElement) {
@@ -68,19 +72,22 @@
 </script>
 
 {#snippet field(c: (typeof cells)[number])}
-  <div class="ca-datatable__card-field">
+  <div class={['ca-datatable__card-field', c.cell.column.columnDef.meta?.class]}>
     <dt>{columnLabel(c.cell.column)}</dt>
     <dd><FlexRender cell={c.cell} /></dd>
   </div>
 {/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-<li {...rowProps} class={['ca-datatable__card', rowProps.class ?? '', { 'ca-datatable__card--pressable': actions.length > 0 }]} data-row {@attach press}>
+<li {...rowProps} class={['ca-datatable__card', rowProps.class ?? '', { 'ca-datatable__card--pressable': actions.length > 0, 'ca-datatable__card--selectable': select }]} data-row {@attach press}>
+  {#if select}
+    <div class="ca-datatable__card-select" data-no-row-click>{@render select(row)}</div>
+  {/if}
   {#if layout.title}
-    <div class="ca-datatable__card-title"><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span><FlexRender cell={layout.title.cell} /></div>
+    <div class={['ca-datatable__card-title', layout.title.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span><FlexRender cell={layout.title.cell} /></div>
   {/if}
   {#if layout.subtitle}
-    <div class="ca-datatable__card-subtitle"><span class="ca-sr-only">{columnLabel(layout.subtitle.cell.column)}: </span><FlexRender cell={layout.subtitle.cell} /></div>
+    <div class={['ca-datatable__card-subtitle', layout.subtitle.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.subtitle.cell.column)}: </span><FlexRender cell={layout.subtitle.cell} /></div>
   {/if}
   {#if layout.meta.length}
     <dl class="ca-datatable__card-meta">

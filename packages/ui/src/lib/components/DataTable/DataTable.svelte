@@ -1,9 +1,15 @@
 <script lang="ts" generics="TData extends RowData">
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { table as tableGroup } from '../../i18n/groups/table.js';
-  import { ROW_CONTROL } from '../../primitives/selectors.js';
+  import { devWarn } from '../../utils/dev-warn.js';
+  import { rowPropsFor } from './table-row-events.js';
+  import { createSelection } from './table-selection.svelte.js';
+  import DataTableBulkBar from './DataTableBulkBar.svelte';
+  import Checkbox from '../Checkbox/Checkbox.svelte';
+  import './data-table-selection.css';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
   import { tableMessages } from './table-messages.js';
   import { onMount, untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -25,20 +31,18 @@
   import DataTableToolbar from './DataTableToolbar.svelte';
   import DataTablePagination from './DataTablePagination.svelte';
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
-  import Button from '../Button/Button.svelte';
-  import Drawer from '../Drawer/Drawer.svelte';
+  import DataTableActionSheet from './DataTableActionSheet.svelte';
+  import { searchAndSort } from './table-simple.js';
   import { mediaBelow } from '../Layout/breakpoints.js';
   import DataTableCard from './DataTableCard.svelte';
   import DataTableRowActions from './DataTableRowActions.svelte';
   import CellEditor from './DataTableCellEdit.svelte';
-  import { columnLabel } from './table-cards.js';
+  import { columnLabel, rowName } from './table-cards.js';
   import { readPersisted, writePersisted, type DataTableDensity } from './table-persist.js';
   import { windowRange } from './table-window.js';
   const t = useMessages(dataTable, tableGroup);
-  const locale = useLocale();
+  const locale = useLocale(), number = numberWriter(locale);
   const tm = $derived(tableMessages(locale()));
-
-
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     columns:               ColumnDef<typeof caTableFeatures, TData>[];
@@ -62,7 +66,7 @@
     onRowClick?:           (row: TData) => void;
     /** Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. */
     onRowIntent?:          (row: TData) => void;
-    /** Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. */
+    /** Name of a row, such as `row.name`: of the clickable row, its actions menu and sheet, drag grip and selection checkbox. Without it the menu, grip and checkbox use the `mobile: 'title'` column, else the first cell with text. */
     rowLabel?:             (row: TData) => string;
     /** Keeps the header row in view while the body scrolls inside the table's region (default true). */
     stickyHeader?:         boolean;
@@ -74,8 +78,12 @@
     rowActionsCell?:       Snippet<[row: TData]>;
     /** CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. */
     maxHeight?:            string;
-    /** Stable id of a row (default: its index). Needed for `onReorder`. */
+    /** Stable id of a row (default: its index). Needed for `onReorder` and for selection. */
     rowId?:                (row: TData) => string;
+    /** The `rowId`s of the selected rows, bindable. An array (or `bulkActions`) adds a checkbox to every row and card; the header one selects the page. Needs `rowId`. A row that leaves `data` leaves the selection in simple mode; in controlled mode the ids are kept. */
+    selected?:             string[];
+    /** Actions on the selected rows, in a bar with their count and a clear button. */
+    bulkActions?:          (ids: string[]) => DataTableRowAction[];
     /** Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. */
     groupBy?:              (row: TData) => string;
     /** Custom group header content. */
@@ -88,6 +96,8 @@
     onCellEdit?:           (e: DataTableCellEdit<TData>) => void | string | Promise<void | string>;
     /** Rows per page in simple mode (default 10). */
     pageSize?:             number;
+    /** Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. */
+    pageSizes?:            number[];
     searchPlaceholder?:    string;
     isLoading?:            boolean;
     isExporting?:          boolean;
@@ -101,6 +111,10 @@
     persistKey?:           string;
     /** Below `md` a row is a card showing every column (see `meta.mobile`); `'table'` keeps the scrolling table. Default `'cards'`. */
     mobileLayout?:         'cards' | 'table';
+    /** Metas shown on a card before the rest go into its "more" disclosure (default 3). */
+    cardMetaLimit?:        number;
+    /** Attributes of each row and card (`data-*`, `draggable`, handlers). The table's own win; `class` joins and both handlers run. */
+    rowAttributes?:        (row: TData) => HTMLAttributes<HTMLElement>;
     class?:                string;
 
     // ── i18n ─────────────────────────────────────────────────────────────────
@@ -136,12 +150,15 @@
     rowActionsCell,
     maxHeight,
     rowId,
+    selected = $bindable(),
+    bulkActions,
     groupBy,
     groupLabel,
     onReorder,
     virtualize = false,
     onCellEdit,
     pageSize = 10,
+    pageSizes,
     searchPlaceholder,
     isLoading,
     isExporting,
@@ -151,6 +168,8 @@
     density = $bindable(),
     persistKey,
     mobileLayout = 'cards',
+    cardMetaLimit,
+    rowAttributes,
     class: className = '',
     labels,
     ...rest
@@ -172,28 +191,7 @@
   const resolvedSorting    = $derived(isSimple ? _sorting    : (sorting ?? []));
 
   // In simple mode, filter + sort + paginate data locally
-  const resolvedData = $derived.by(() => {
-    if (!isSimple) return data;
-
-    const q = resolvedFilter.trim().toLowerCase();
-    let rows = q
-      ? data.filter(row =>
-          Object.values(row as Record<string, unknown>).some(v =>
-            v != null && String(v).toLowerCase().includes(q)
-          )
-        )
-      : data;
-
-    if (resolvedSorting.length > 0) {
-      const { id, desc } = resolvedSorting[0];
-      rows = [...rows].sort((a, b) => {
-        const av = String((a as Record<string, unknown>)[id] ?? '');
-        const bv = String((b as Record<string, unknown>)[id] ?? '');
-        return desc ? bv.localeCompare(av) : av.localeCompare(bv);
-      });
-    }
-    return rows;
-  });
+  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting) : data);
 
   const resolvedTotal = $derived(isSimple ? resolvedData.length : (total ?? data.length));
 
@@ -283,6 +281,20 @@
   });
 
   const rows         = $derived(table.getRowModel().rows);
+
+  // ── Selection ─────────────────────────────────────────────────────────────
+  const selectable = $derived(!!rowId && (selected !== undefined || !!bulkActions));
+  if (untrack(() => !rowId && (selected !== undefined || !!bulkActions))) {
+    devWarn('datatable-selection', 'DataTable: `selected` and `bulkActions` need `rowId`.');
+  }
+  const selection = createSelection({
+    enabled: () => selectable,
+    ids: () => selected ?? [],
+    set: (ids) => (selected = ids),
+    page: () => rows.map((r) => r.id),
+    all: () => (isSimple && !isLoading ? data.map((r) => rowId!(r)) : null),
+    message: (n) => t().dataTable.selected(n, number(n)),
+  });
   const isEmpty      = $derived(rows.length === 0);
   const isFiltered   = $derived(!!(resolvedFilter || hasActiveFilters));
   const headerGroups = $derived(table.getHeaderGroups());
@@ -310,10 +322,10 @@
   const actionsW = $derived(
     ACTIONS_W + 48 * Math.max(0, ...rows.map((r) => actionsOf(r.original).filter((a) => a.primary).length))
   );
-  const colCount = $derived(table.getVisibleLeafColumns().length + (onReorder ? 1 : 0) + (hasActionsCol ? 1 : 0));
+  const colCount = $derived(table.getVisibleLeafColumns().length + (onReorder ? 1 : 0) + (selectable ? 1 : 0) + (hasActionsCol ? 1 : 0));
   // A fixed layout is exactly as wide as its columns; `width: 100%` would stretch them past their size.
   const tableWidth = $derived(
-    table.getVisibleLeafColumns().reduce((sum, c) => sum + c.getSize(), 0) + (onReorder ? 44 : 0) + (hasActionsCol ? actionsW : 0)
+    table.getVisibleLeafColumns().reduce((sum, c) => sum + c.getSize(), 0) + (onReorder ? 44 : 0) + (selectable ? 44 : 0) + (hasActionsCol ? actionsW : 0)
   );
   const resizable = $derived(table.getAllLeafColumns().some((c) => c.columnDef.meta?.resizable));
 
@@ -346,10 +358,10 @@
 
   // ── Row reorder ───────────────────────────────────────────────────────────
   const dnd = useDnd();
+  const nameOf = (row: Row_) => rowLabel?.(row.original) || rowName(row.getVisibleCells()) || row.id;
   const labelOf = (id: string) => {
     const row = rows.find((r) => r.id === id);
-    const first = row?.getVisibleCells()[0];
-    return String(first?.getValue() ?? id);
+    return row ? nameOf(row) : id;
   };
   function drop(e: DndDropEvent) {
     onReorder?.({
@@ -392,45 +404,7 @@
     handleSortingChange(at < 0 ? [] : [{ id: value.slice(0, at), desc: value.slice(at + 1) === 'desc' }]);
   }
 
-  /** Clicks that belong to a control inside the cell are not row clicks. */
-  function rowClick(e: MouseEvent, row: TData) {
-    const target = e.target as Element | null;
-    const control = target?.closest(ROW_CONTROL);
-    if (control && e.currentTarget instanceof Element && e.currentTarget.contains(control)) return;
-    onRowClick?.(row);
-  }
-
-  /** Enter and Space on the row itself (not on a control inside it) act like a click. */
-  function rowKey(e: KeyboardEvent, row: TData) {
-    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
-    e.preventDefault();
-    onRowClick?.(row);
-  }
-
-  // One intent per entry: touch fires pointerenter and then pointerdown on the same row.
-  let intentRow: EventTarget | null = null;
-  function intend(e: PointerEvent, row: TData) {
-    if (intentRow === e.currentTarget) return;
-    intentRow = e.currentTarget;
-    onRowIntent?.(row);
-  }
-
-  /** Attributes a row and a card share: tab stop, name, click, keys, intent. */
-  function rowProps(row: Row_): HTMLAttributes<HTMLElement> {
-    return {
-      class: onRowClick ? 'ca-datatable__row--clickable' : undefined,
-      tabindex: onRowClick ? 0 : undefined,
-      'aria-label': onRowClick && rowLabel ? rowLabel(row.original) : undefined,
-      onclick: onRowClick ? (e) => rowClick(e, row.original) : undefined,
-      onkeydown: onRowClick ? (e) => rowKey(e, row.original) : undefined,
-      onpointerenter: onRowIntent ? (e) => intend(e, row.original) : undefined,
-      onpointerdown: onRowIntent ? (e) => intend(e, row.original) : undefined,
-      onpointerleave: onRowIntent ? leave : undefined,
-    };
-  }
-  function leave(e: PointerEvent) {
-    if (intentRow === e.currentTarget) intentRow = null;
-  }
+  const rowProps = rowPropsFor<TData>(() => ({ onRowClick, onRowIntent, rowLabel, selected: selection.has, rowAttributes }));
 
   // No rows yet: placeholder rows as tall as real ones (one page of them) instead of a flash of "no results".
   const skeletonRows  = $derived(Array.from({ length: resolvedPagination.pageSize }, (_, i) => i));
@@ -476,6 +450,22 @@
   </div>
 {/snippet}
 
+{#snippet selectPage(label?: string)}
+  <Checkbox
+    class="ca-x-select-all"
+    checked={selection.full}
+    indeterminate={selection.partial}
+    disabled={isEmpty}
+    onchange={selection.togglePage}
+    {label}
+    aria-label={t().dataTable.selectPage}
+  />
+{/snippet}
+
+{#snippet selectRow(row: Row_)}
+  <Checkbox checked={selection.has(row.id)} onchange={(on) => selection.toggle(row.id, on)} aria-label={t().dataTable.selectRow(nameOf(row))} />
+{/snippet}
+
 {#snippet spacer(count: number)}
   <tr class="ca-datatable__spacer" aria-hidden="true" style:--ca-datatable-spacer="{count * rowH}px"><td colspan={colCount}></td></tr>
 {/snippet}
@@ -492,7 +482,7 @@
       {@render groupLabel({ group, count })}
     {:else}
       <span>{group}</span>
-      <span class="ca-datatable__group-count">{count}</span>
+      <span class="ca-datatable__group-count">{number(count)}</span>
     {/if}
   </button>
 {/snippet}
@@ -536,6 +526,9 @@
               </select>
             </label>
           {/if}
+          {#if selectable && !isEmpty}
+            <div class="ca-datatable__select-page">{@render selectPage(t().dataTable.selectPage)}</div>
+          {/if}
           {#if isEmpty && isLoading}
             <ul class="ca-datatable__card-list" aria-hidden="true">
               {#each skeletonRows as n (n)}
@@ -556,11 +549,13 @@
                   {#each section.rows as row (row.id)}
                     <DataTableCard
                       {row}
+                      metaLimit={cardMetaLimit}
                       rowProps={rowProps(row)}
                       actions={actionsOf(row.original)}
                       actionsLabel={actionsLabelOf(row)}
                       onrun={runAction}
                       onsheet={() => openSheet(row)}
+                      select={selectable ? selectRow : undefined}
                     />
                   {/each}
                 </ul>
@@ -589,6 +584,7 @@
             'ca-datatable__table--fixed': resizable, 'ca-datatable__table--sticky': stickyHeader,
             'ca-datatable__table--pinned': pinFirstColumn, 'ca-datatable__table--grip': !!onReorder,
             'ca-datatable__table--compact': density === 'compact',
+            'ca-datatable__table--select': selectable,
           }]}
           style:--ca-datatable-w={resizable ? `${tableWidth}px` : undefined}
           aria-rowcount={windowed && !isEmpty ? rows.length + headerGroups.length : undefined}
@@ -596,6 +592,7 @@
           {#if resizable}
             <colgroup>
               {#if onReorder}<col class="ca-datatable__grip-col" />{/if}
+              {#if selectable}<col class="ca-datatable__grip-col" />{/if}
               {#each table.getVisibleLeafColumns() as column (column.id)}
                 <col style:--ca-col-w="{column.getSize()}px" />
               {/each}
@@ -606,13 +603,14 @@
             {#each headerGroups as hg, hgi (hg.id)}
               <tr aria-rowindex={windowed && !isEmpty ? hgi + 1 : undefined}>
                 {#if onReorder}<th class="ca-datatable__grip-cell" scope="col"><span class="ca-sr-only">{tm.reorder}</span></th>{/if}
+                {#if selectable}<th class="ca-datatable__select-cell" scope="col">{@render selectPage()}</th>{/if}
                 {#each hg.headers as header, hi (header.id)}
                   <th
                     scope="col"
-                    class={{
+                    class={[header.column.columnDef.meta?.class, {
                       'ca-datatable__th--resizable': header.column.columnDef.meta?.resizable,
                       'ca-datatable__pin-start': pinFirstColumn && hi === 0,
-                    }}
+                    }]}
                     aria-sort={header.column.getIsSorted() === 'asc'
                       ? 'ascending'
                       : header.column.getIsSorted() === 'desc'
@@ -695,9 +693,12 @@
                           </button>
                         </td>
                       {/if}
+                      {#if selectable}
+                        <td class="ca-datatable__select-cell" data-no-row-click>{@render selectRow(row)}</td>
+                      {/if}
                       {#each row.getVisibleCells() as cell, ci (cell.id)}
                         {@const editType = onCellEdit ? cell.column.columnDef.meta?.editable : undefined}
-                        <td class={{ 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }}>
+                        <td class={[cell.column.columnDef.meta?.class, { 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }]}>
                           {#if editType}
                             <CellEditor
                               label={columnLabel(cell.column)}
@@ -730,8 +731,18 @@
     </div>
   {/if}
 
+  {#if selectable && selection.ids.length}
+    <DataTableBulkBar
+      label={t().dataTable.selected(selection.ids.length, number(selection.ids.length))}
+      clearLabel={t().dataTable.clearSelection}
+      actions={(bulkActions?.(selection.ids) ?? []).filter((a) => !a.hidden)}
+      onrun={runAction}
+      onclear={selection.clear}
+    />
+  {/if}
+
   {#if !(windowed && isSimple)}
-    <DataTablePagination {table} total={resolvedTotal} />
+    <DataTablePagination {table} total={resolvedTotal} {pageSizes} />
   {/if}
 
   {#if confirming}
@@ -745,25 +756,7 @@
     />
   {/if}
   {#if cards && sheet}
-    <Drawer bind:open={sheetOpen} side="bottom" title={labelOf(sheet.id)}>
-      <ul class="ca-datatable__sheet">
-        {#each sheet.actions as action (action.label)}
-          {@const Icon = action.icon}
-          <li>
-            <Button
-              variant="ghost"
-              tone={action.destructive ? 'danger' : 'brand'}
-              fullWidth
-              align="start"
-              onclick={() => { sheetOpen = false; runAction(action); }}
-            >
-              {#snippet leading()}{#if Icon}<Icon size={16} />{/if}{/snippet}
-              {action.label}
-            </Button>
-          </li>
-        {/each}
-      </ul>
-    </Drawer>
+    <DataTableActionSheet bind:open={sheetOpen} title={labelOf(sheet.id)} actions={sheet.actions} onrun={runAction} />
   {/if}
 </div>
 
@@ -1080,6 +1073,5 @@
       font: inherit;
     }
     .ca-datatable__group-bar { background: var(--ca-surface-sunken, var(--ca-action-hover)); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); font-weight: var(--ca-font-weight-semibold); font-size: var(--ca-font-size-label); color: var(--ca-text-secondary); }
-    .ca-datatable__sheet { display: flex; flex-direction: column; gap: var(--ca-space-1); margin: 0; padding: 0; list-style: none; }
 }
 </style>

@@ -1,0 +1,77 @@
+/* DataTable row selection: the checkbox column, the checkbox of a card, the tint and the bar. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+	.ca-datatable__table--select {
+		--ca-datatable-select-w: var(--ca-touch-target);
+	}
+
+	.ca-datatable .ca-datatable__table .ca-datatable__select-cell {
+		width: var(--ca-touch-target);
+		padding: 0;
+		text-align: center;
+	}
+
+	.ca-datatable__select-cell .ca-checkbox-wrapper {
+		justify-content: center;
+	}
+
+	/* Pinned with the first column: after the grip, and the first column after it. */
+	.ca-datatable .ca-datatable__table--pinned .ca-datatable__select-cell {
+		position: sticky;
+		z-index: 1;
+		inset-inline-start: var(--ca-datatable-grip-w, 0px);
+	}
+
+	.ca-datatable .ca-datatable__table--pinned.ca-datatable__table--select .ca-datatable__pin-start {
+		inset-inline-start: calc(var(--ca-datatable-grip-w, 0px) + var(--ca-datatable-select-w));
+	}
+
+	.ca-datatable .ca-datatable__tbody .ca-datatable__select-cell {
+		background: var(--ca-surface-raised);
+	}
+
+	.ca-datatable .ca-datatable__tbody tr:hover .ca-datatable__select-cell {
+		background: linear-gradient(var(--ca-action-hover), var(--ca-action-hover)),
+			var(--ca-surface-raised);
+	}
+
+	.ca-datatable .ca-datatable__thead .ca-datatable__select-cell {
+		z-index: 3;
+		background: var(--ca-surface-raised);
+	}
+
+	.ca-datatable .ca-datatable__tbody tr[data-selected] > td,
+	.ca-datatable .ca-datatable__tbody tr[data-selected]:hover > td,
+	.ca-datatable .ca-datatable__card[data-selected] {
+		background: color-mix(in oklab, var(--ca-brand-main) 10%, var(--ca-surface-raised));
+	}
+
+	/* A card with a checkbox: it takes a column of its own beside everything else. */
+	.ca-datatable .ca-datatable__card--selectable {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: var(--ca-space-3);
+	}
+
+	.ca-datatable__card--selectable > * {
+		grid-column: 2;
+	}
+
+	.ca-datatable__card--selectable > .ca-datatable__card-select {
+		grid-column: 1;
+		grid-row: 1;
+		align-self: start;
+	}
+
+	.ca-datatable__select-page {
+		padding: var(--ca-space-2) var(--ca-space-3);
+		border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+	}
+
+	.ca-datatable__bulk-count {
+		margin-inline-end: auto;
+		font-size: var(--ca-font-size-body2);
+		color: var(--ca-text-primary);
+		font-variant-numeric: tabular-nums;
+	}
+}

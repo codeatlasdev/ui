@@ -1,6 +1,7 @@
 <script lang="ts" generics="TData extends RowData">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import type { Snippet } from 'svelte';
   import { Search, Download, Loader, Rows3 } from '@lucide/svelte';
@@ -9,8 +10,7 @@
   import type { DataTableDensity } from './table-persist.js';
   import type { RowData } from '@tanstack/svelte-table';
   import DataTableColumnToggle from './DataTableColumnToggle.svelte';
-  const t = useMessages(dataTable);
-
+  const t = useMessages(dataTable), number = numberWriter(useLocale());
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     class?: string;
@@ -70,7 +70,7 @@
       <Loader size={14} class="ca-dt-toolbar__spinner" />
     {/if}
     <span class="ca-dt-toolbar__count" aria-live="polite">
-      {total.toLocaleString()} result{total === 1 ? '' : 's'}
+      {t().dataTable.results(total, number(total))}
     </span>
     {#if onExport}
       <button

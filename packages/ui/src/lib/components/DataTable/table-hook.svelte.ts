@@ -1,12 +1,4 @@
-/**
- * @codeatlas/ui: DataTable shared table hook
- *
- * Usage in every column file:
- *   import type { CaColumnDef } from '@codeatlas/ui'
- *
- * Usage in every table component:
- *   import { createCaTable, createCaColumnHelper } from '@codeatlas/ui'
- */
+// The feature set, types and factory every DataTable and column file share.
 
 import {
 	type Column,
@@ -28,6 +20,8 @@ import type { IconComponent } from "../../types.js";
 export interface CaColumnMeta {
 	/** Human-readable label shown in the column-visibility toggle. */
 	label?: string;
+	/** Class added to the column's header cell, body cells and card field. */
+	class?: string;
 	/** Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. */
 	resizable?: boolean;
 	/**
