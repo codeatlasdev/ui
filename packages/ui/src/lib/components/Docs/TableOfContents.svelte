@@ -28,16 +28,18 @@
 
   const activeHeading = $derived(headings.find((h) => h.id === active) ?? headings[0]);
 
-  // The active heading is the last one that crossed the top fifth of the viewport.
+  // The active heading is the last one above the reading line, at the top fifth of the viewport. The observed box
+  // has no top, so a heading changes side once, however far one scroll goes (#2285).
   $effect(() => {
     const els = headings.flatMap((h) => document.getElementById(h.id) ?? []);
     active = els[0]?.id ?? null;
     if (!els.length) return;
     const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) active = e.target.id;
+      ([{ rootBounds }]) => {
+        const line = rootBounds?.bottom ?? 0;
+        active = (els.findLast((el) => el.getBoundingClientRect().top <= line) ?? els[0]).id;
       },
-      { rootMargin: '-72px 0px -78% 0px' }
+      { rootMargin: '1000000px 0px -78% 0px' }
     );
     for (const el of els) observer.observe(el);
     return () => observer.disconnect();
