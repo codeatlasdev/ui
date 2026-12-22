@@ -35,7 +35,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [feedback](./exports/feedback.md) | `@codeatlasdev/ui/feedback` | `createFeedbackCapture` `createSessionGate` `createStruggleDetector` `redactPii` `redactUrl` | 12 |
 | [forms](./exports/forms.md) | `@codeatlasdev/ui/forms` | `centsToDisplay` `choiceKeyAction` `clearDrafts` `createStepForm` `cropPlan` `currencyDecimals` `enhanceForm` `filterOptions` `FOCAL_STEP` `focalFromCrop` `isEmptyAnswer` `isValidCNPJ` `isValidCPF` `isValidDateBR` `isValidTime` `mask` `maskCEP` `maskCNPJ` `maskCPF` `maskCPFCNPJ` `maskDateBR` `maskPhoneBR` `maskRG` `maskTime` `moveFocal` `parseAmountToCents` `parseDecimalBR` `parseInputToCents` `prefillStepForm` `renderCrop` `searchEnterAction` `StepForm` | 23 |
 | [kit](./exports/kit.md) | `@codeatlasdev/ui/kit` | `back` `caThemeHandle` `createErrorHandler` `defineTheme` `DESIGN_STYLES` `designStyle` `designTokens` `firstPaintGuardHead` `kitUrl` `mergeTheme` `nativeFeel` `pendingLink` `scrollRestoreHead` `seededHead` `setRouteTheme` `setThemeDefaults` `themeCSS` `useAppBack` `useBreadcrumbs` `usePageTitle` `warmOnIdle` | 14 |
-| [map](./exports/map.md) | `@codeatlasdev/ui/map` | `mapColors` `rgbaCss` `tokenColor` `useMapTheme` | 11 |
+| [map](./exports/map.md) | `@codeatlasdev/ui/map` | `deckColor` `mapColors` `rgbaCss` `tokenColor` `useMapTheme` | 11 |
 | [map-interact](./exports/map-interact.md) | `@codeatlasdev/ui/map/interact` |  | 3 |
 | [map-layers](./exports/map-layers.md) | `@codeatlasdev/ui/map/layers` | `aggregateCells` `arcLayer` `columnLayer` `heatLayer` `hexLayer` `pathProgress` `tripsLayer` `voronoiCells` `voronoiLayer` | 9 |
 | [markdown](./exports/markdown.md) | `@codeatlasdev/ui/markdown` | `isExternalHref` `markdownHref` | 0 |

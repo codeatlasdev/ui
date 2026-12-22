@@ -519,7 +519,7 @@ const zIndex: {
 | `OutlineColors` | `interface OutlineColors { subtle: string; default: string; strong: string; }` |  |
 | `PresetId` | `type PresetId = BuiltinPresetId \| (string & {});` | A built-in preset or a brand preset registered via `ThemeOptions.presets`. |
 | `RadiusKey` | `type RadiusKey = keyof typeof radius;` |  |
-| `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). |
+| `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (deck.gl reads alpha as 0-255: `deckColor` of `@codeatlasdev/ui/map`). |
 | `SemanticColors` | `interface SemanticColors { secondary: string; success: string; warning: string; info: string; error: string; }` |  |
 | `ShadowLevel` | `type ShadowLevel = keyof typeof shadows;` |  |
 | `SpringConfig` | `interface SpringConfig { readonly damping: number; readonly stiffness: number; readonly mass: number; }` | A damped spring in physical units, the convention of Motion and of most spring APIs: `damping` (friction against speed), `stiffness` (pull toward the target), `mass`. |
