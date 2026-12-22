@@ -1,0 +1,58 @@
+// What the commands that read or rewrite the app's source (../code.ts) take.
+import { type CommandSpec, DIR, PROFILE } from "./types.ts";
+
+export const CODE_SPECS = {
+	check: {
+		about:
+			'Static check of .svelte files against the library, no browser: unknown components and props (with the nearest real name), deep imports, parts that are not stable, plus the lint rules (turn one off with "rules": { "<id>": "off" } in ui-guard.config.json). Exit 0 clean, 2 findings, 1 could not check.',
+		args: "[files...]",
+		options: {
+			changed: "the files changed against git HEAD plus the untracked ones",
+			"format <name>": "text (default), json or agent",
+			"emit <agent>":
+				"print the hook envelope of an agent (claude, codex, cursor, gemini, copilot, omp; add -stop for its before-it-stops hook, -start for its session-start hook) and exit 0",
+			baseline:
+				"record the findings the project has now in .codeatlas/check-baseline.json; --emit then lists only new ones",
+			"profile <name>": PROFILE,
+			"dir <path>": DIR,
+		},
+	},
+	lint: {
+		about:
+			"UI guard for the app: written-out colors and px, inline styles, .ca-* overrides, literal text, hard navigation, layout and mobile rules (configured in ui-guard.config.json). Exit 1 on a finding.",
+		args: "[paths...]",
+		options: {
+			"rules [list]": "only these rules, comma separated; without a list, print their names",
+			"profile <name>": PROFILE,
+		},
+	},
+	migrate: {
+		about:
+			"Rewrite code for renamed APIs and report what is left, per major (see MIGRATION.md). Without --write it only reports.",
+		args: "[paths...]",
+		options: {
+			"from <major>": "the major the code was written for",
+			"to <major>": "the major to bring it to",
+			write: "apply the rewrites",
+			strict: "exit 1 when a usage not acknowledged was left for you to finish",
+			"ack <ids>":
+				"entries you reviewed (v5-segmented-sizing-auto,…), recorded in .codeatlas/migrations-ack.json and left out of later runs",
+			"report <json|md>": "print the report in this format",
+		},
+	},
+	"migrate-react": {
+		about:
+			"List the shadcn/Radix/Base UI/MUI imports of a React app with their replacement, and the React props in ported .svelte files.",
+		args: "[paths...]",
+		options: { write: "fix the React props" },
+	},
+	workarounds: {
+		about:
+			"List the ca-ui-workaround(#n) markers and which issues are closed, and flag .ca-* selectors that target non-stable parts. Read-only.",
+		args: "[paths...]",
+		options: {
+			strict: "exit 1 when a selector targets a non-stable part or a marker is pending",
+			pending: "only the pending markers (file:line and reason), offline",
+		},
+	},
+} satisfies Record<string, CommandSpec>;

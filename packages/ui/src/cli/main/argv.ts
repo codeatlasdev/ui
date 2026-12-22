@@ -1,49 +1,11 @@
-// The command line of `codeatlas-ui`, parsed once: the command, its positional arguments and its flags.
-// Pure, so every command module reads flags the same way and a test can build one without a process.
-
-/** Flags followed by a value (`--dir <path>`): the value is not a positional argument. */
-const VALUE_FLAGS = [
-	"rules",
-	"dir",
-	"profile",
-	"map",
-	"with",
-	"from",
-	"to",
-	"report",
-	"selector",
-	"viewport",
-	"props",
-	"tolerance",
-	"theme",
-	"tokens",
-	"mark",
-	"out",
-	"base",
-	"manifest",
-	"name",
-	"short-name",
-	"format",
-	"emit",
-	"agents",
-	"url",
-	"timeout",
-	"viewports",
-	"schemes",
-	"baseline",
-	"header",
-	"storage-state",
-	"login",
-	"ack",
-	"runtime-allow",
-	"detectors",
-];
+// The command line of `codeatlas-ui`, parsed once against its command's spec (spec/): the command, its positional
+// arguments and its flags. Pure, so every command module reads flags the same way and a test can build one.
+import { nearest } from "../check/nearest.ts";
+import { SPECS } from "./spec/index.ts";
 
 export interface Argv {
 	/** The first word: `init`, `check`, … (undefined when none was given). */
 	cmd: string | undefined;
-	/** Everything after the command, flags included. */
-	rest: string[];
 	/** The positional arguments after the command: neither a flag nor a flag's value. */
 	args: string[];
 	/** The value after `--<name>`, or undefined. */
@@ -54,26 +16,63 @@ export interface Argv {
 	has(name: string): boolean;
 	/** The comma-separated value of `--<name>` as a list (empty items dropped). */
 	list(name: string): string[] | undefined;
+	/** What the command does not take, for the person: nothing may run while it is set. */
+	problem?: string;
 }
+
+/** `dir <path>` needs a value, `agents [list]` may have one, `write` has none. */
+type Takes = "value" | "optional" | "nothing";
+const optionsOf = (cmd: string | undefined): Map<string, Takes> =>
+	new Map(
+		Object.keys(SPECS[cmd ?? ""]?.options ?? {}).map((spelled) => {
+			const [name, value] = spelled.split(" ");
+			return [name as string, !value ? "nothing" : value.startsWith("<") ? "value" : "optional"];
+		})
+	);
+
+/** ` Did you mean --rules?`, or nothing when no name is close. */
+export const didYouMean = (name: string, names: Iterable<string>, prefix = ""): string => {
+	const [close] = nearest(name, names, 1);
+	return close ? ` Did you mean ${prefix}${close}?` : "";
+};
 
 export function parseArgv(argv: string[]): Argv {
 	const [cmd, ...rest] = argv;
-	const flag = (name: string) => {
-		const i = rest.indexOf(`--${name}`);
-		return i >= 0 ? rest[i + 1] : undefined;
-	};
-	const isFlagValue = (i: number) => VALUE_FLAGS.some((f) => rest[i - 1] === `--${f}`);
+	const options = optionsOf(cmd);
+	const given: [name: string, value: string | undefined][] = [];
+	const args: string[] = [];
+	let problem: string | undefined;
+	for (let i = 0; i < rest.length; i++) {
+		const word = rest[i] as string;
+		if (!word.startsWith("--")) {
+			args.push(word);
+			continue;
+		}
+		const eq = word.indexOf("=");
+		const name = eq < 0 ? word.slice(2) : word.slice(2, eq);
+		const takes = options.get(name);
+		let value = eq < 0 ? undefined : word.slice(eq + 1);
+		if (takes === undefined)
+			problem ??= `unknown option --${name}.${didYouMean(name, options.keys(), "--")}`;
+		else if (takes === "nothing" && value !== undefined) problem ??= `--${name} takes no value`;
+		else if (takes !== "nothing" && value === undefined) {
+			const next = rest[i + 1];
+			if (next !== undefined && !next.startsWith("--")) value = rest[++i];
+			else if (takes === "value") problem ??= `--${name} needs a value`;
+		}
+		given.push([name, value]);
+	}
+	if (args.length && SPECS[cmd ?? ""] && !SPECS[cmd ?? ""]?.args)
+		problem ??= `unexpected argument "${args[0]}".${options.has("dir") ? ` The project directory is --dir ${args[0]}` : ""}`;
+	const flag = (name: string) => given.find(([n]) => n === name)?.[1];
 	return {
 		cmd,
-		rest,
-		args: rest.filter((a, i) => !a.startsWith("--") && !isFlagValue(i)),
+		args,
 		flag,
-		all: (name) =>
-			rest.flatMap((a, i) =>
-				a === `--${name}` && i + 1 < rest.length ? [rest[i + 1] as string] : []
-			),
-		has: (name) => rest.includes(`--${name}`),
+		all: (name) => given.flatMap(([n, v]) => (n === name && v !== undefined ? [v] : [])),
+		has: (name) => given.some(([n]) => n === name),
 		list: (name) => flag(name)?.split(",").filter(Boolean),
+		...(problem ? { problem } : {}),
 	};
 }
 
