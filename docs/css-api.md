@@ -592,7 +592,7 @@ Tokens: `--ca-trackpreview-shade` (the dark the dimmed track around the region m
 
 ## StoryViewer
 
-`.ca-story` `.ca-story__author` `.ca-story__bars` `.ca-story__btn` `.ca-story__caption` `.ca-story__fill` `.ca-story__frame` `.ca-story__head` `.ca-story__media` `.ca-story__nav` `.ca-story__nav--next` `.ca-story__nav--prev` `.ca-story__seg` `.ca-story__spacer` `.ca-story__stage` `.ca-story__time` `.ca-story__top`
+`.ca-story` `.ca-story__actions` `.ca-story__body` `.ca-story__content` `.ca-story__view` `.ca-story__author` `.ca-story__bars` `.ca-story__btn` `.ca-story__caption` `.ca-story__fill` `.ca-story__frame` `.ca-story__head` `.ca-story__media` `.ca-story__nav` `.ca-story__nav--next` `.ca-story__nav--prev` `.ca-story__seg` `.ca-story__spacer` `.ca-story__stage` `.ca-story__time` `.ca-story__top`
 
 `.ca-story` is the native `<dialog>`; `data-paused` is on it while the bar is stopped (a hold, the pause button, Space, a video that has not loaded) and `data-calm` while `prefers-reduced-motion: reduce` is on, when the bar does not animate. Each `.ca-story__seg` carries `data-state="done" | "active" | "todo"`, and `--ca-story-ms` on `.ca-story__frame` is how long the active segment takes. `.ca-story__frame` is a 9:16 column, the whole screen on a phone.
 
