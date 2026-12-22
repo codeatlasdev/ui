@@ -8,12 +8,15 @@ The installed package outranks this file: `get_component("Timeline")` (MCP) answ
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `items` | `T[]` |  |  |
+| `collapsible?` | `boolean` | `true` | `false` always shows every detail, with no disclosure button. Default true. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `detail` (`Snippet<[T, number]>`): The detail of every item, from the item and its index: a timeline built from data (a run log) needs no snippet per item. Collapsible like `children`, which wins for an item that has its own.
+Snippets: `detail` (`Snippet<[T, number]>`): The detail of every item, from the item and its index: a timeline built from data (a run log) needs no snippet per item. Collapsible like `children`, which wins for an item that has its own.; `label` (`Snippet<[T, number]>`): Draws the label of every item in place of the string (a badge beside it). In a collapsible entry it is inside the button: no links or controls.; `meta` (`Snippet<[T, number]>`): Draws the meta of every item in place of the string pill.
 
 Also accepts: `Omit<HTMLOlAttributes, 'class'>`
 
 Forwards other attributes to `<ol>`.
 
 Parts: `ca-timeline` `ca-timeline__chevron` `ca-timeline__connector` `ca-timeline__content` `ca-timeline__date` `ca-timeline__desc` `ca-timeline__detail` `ca-timeline__dot` `ca-timeline__dot--default` `ca-timeline__dot--error` `ca-timeline__dot--info` `ca-timeline__dot--success` `ca-timeline__dot--warning` `ca-timeline__header` `ca-timeline__icon` `ca-timeline__icon--error` `ca-timeline__icon--info` `ca-timeline__icon--success` `ca-timeline__icon--warning` `ca-timeline__item` `ca-timeline__label` `ca-timeline__meta` `ca-timeline__toggle` `ca-timeline__track`
+
+Data attributes: `data-custom`

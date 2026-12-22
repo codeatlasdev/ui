@@ -10,6 +10,7 @@ Stat — a card-less statistic: label, big number, optional unit, trend and hint
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  | What is measured. Wraps when the container is narrow or the text is enlarged: it is never cut. |
+| `compact?` | `'auto'` |  | `'auto'`: in a container up to 15rem wide the number is written in compact notation ("R$1.2M"); screen readers still get the full value. The stat then takes its container's width. |
 | `value` | `string \| number \| null` |  | The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data" in the same box as a number, so the layout does not move when data arrives. |
 | `format?` | `'number' \| 'currency' \| 'percent'` |  | How a number is written, in the app's locale: `'number'` (grouping), `'currency'` (see `currency`) or `'percent'` (the number is already in percent points: `18.4` is "18.4%"). Without it a number is written as is. |
 | `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`, as the money helpers. |
@@ -26,14 +27,18 @@ Stat — a card-less statistic: label, big number, optional unit, trend and hint
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded stat, announced as busy. |
 | `class?` | `string` | `''` |  |
 
+Snippets: `labelEnd`: Sits right after the label, on its line: a help tip or a small action. It does not make the stat taller.
+
 Also accepts: `Omit<HTMLAttributes<HTMLDListElement>, 'class' \| 'children'>`
 
 Forwards other attributes to `<dl>`.
 
 Parts: `ca-stat` `ca-stat__hint` `ca-stat__label` `ca-stat__trend` `ca-stat__unit` `ca-stat__value`
 
+Internal (may change in any release): `ca-x-stat-compact` `ca-x-stat-full` `ca-x-stat-label-end`
+
 Variables: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-size` `--ca-stat-value-weight`
 
-Data attributes: `data-align` (`center`), `data-empty`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
+Data attributes: `data-align` (`center`), `data-compact`, `data-empty`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
 
 Tokens: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-weight`

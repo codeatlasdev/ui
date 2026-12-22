@@ -7,8 +7,8 @@ The installed package outranks this file: `get_component("SettingItem")` (MCP) a
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `label` | `string` |  |  |
-| `description?` | `string` |  |  |
+| `label` | `string \| Snippet` |  | The row's title: a string, or a snippet for a badge beside it. It names the row, so keep text in it and no control. |
+| `description?` | `string \| Snippet` |  | The line under it: a string or a snippet. |
 | `class?` | `string` | `''` |  |
 | `href?` | `string` |  | Renders the row as a link. |
 | `onclick?` | `(event: MouseEvent) => void` |  | Renders the row as a button (ignored with `href`). |
