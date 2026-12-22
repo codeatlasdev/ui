@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import {
+	holdWindowSize,
+	releaseWindowSize,
+} from "../../../tests/_helpers/dom-layer/window-size.ts";
 import { auditLayout } from "./layout-audit.ts";
 
 /**
@@ -11,8 +15,7 @@ const PAGE = 1680;
 let scrollY = 0;
 
 function layout(boxes: Map<Element, { top: number; h: number }>, bar: Element) {
-	Object.defineProperty(window, "innerHeight", { value: VH, configurable: true });
-	Object.defineProperty(window, "innerWidth", { value: 390, configurable: true });
+	holdWindowSize(390, VH);
 	Object.defineProperty(document.documentElement, "scrollHeight", {
 		value: PAGE,
 		configurable: true,
@@ -35,6 +38,7 @@ function layout(boxes: Map<Element, { top: number; h: number }>, bar: Element) {
 
 afterEach(() => {
 	mock.restore();
+	releaseWindowSize();
 	scrollY = 0;
 	document.body.replaceChildren();
 });
@@ -93,8 +97,7 @@ describe("auditLayout composition: covered (#1828)", () => {
 
 /** Each element at its own box (x, y, w, h) in a 1280×800 window that does not scroll sideways. */
 function boxes(map: Map<Element, [number, number, number, number]>) {
-	Object.defineProperty(window, "innerWidth", { value: 1280, configurable: true });
-	Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+	holdWindowSize(1280, 800);
 	spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
 		const b = map.get(this);
 		return b ? new DOMRect(...b) : new DOMRect(0, 0, 0, 0);

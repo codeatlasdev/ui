@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import {
+	holdWindowSize,
+	releaseWindowSize,
+} from "../../../../tests/_helpers/dom-layer/window-size.ts";
 import { detectCraft } from "./craft.ts";
 
 const real = Element.prototype.getBoundingClientRect;
-const width = innerWidth;
 beforeEach(() => {
 	Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 60, 24);
 	globalThis.getComputedStyle = ((el: Element, pseudo?: string) => {
@@ -12,12 +15,12 @@ beforeEach(() => {
 			? new Proxy(cs, { get: (t, k) => (k === "backgroundColor" ? bg : Reflect.get(t, k)) })
 			: cs;
 	}) as typeof getComputedStyle;
-	Object.defineProperty(window, "innerWidth", { configurable: true, value: 1280 });
+	holdWindowSize(1280);
 });
 afterEach(() => {
 	globalThis.getComputedStyle = realStyle;
 	Element.prototype.getBoundingClientRect = real;
-	Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+	releaseWindowSize();
 	document.body.replaceChildren();
 });
 
