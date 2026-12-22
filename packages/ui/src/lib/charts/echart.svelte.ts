@@ -66,7 +66,7 @@ export function useEChart(c: Chart): void {
 	// Re-apply whenever the built option changes: new data, or a theme change (chart options
 	// read tokens through `trackTheme`, so they re-derive when the scheme/preset/style flips).
 	$effect(() => {
-		if (chart) chart.setOption(painted(), { notMerge: false, lazyUpdate: false });
+		if (chart) chart.setOption(painted(), { replaceMerge: ["series"], lazyUpdate: false });
 	});
 
 	onDestroy(() => {

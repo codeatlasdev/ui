@@ -51,6 +51,7 @@ One chart mixes bars and lines: each series sets its own `type`, `stack`, `axis`
   { name: "horizontal", type: "boolean", default: "false", description: "Renders bars horizontally. The first category is at the top." },
   { name: "stacked", type: "boolean", default: "false", description: "Stacks all series into one column per category." },
   { name: "rightValueFormatter", type: "(value: number) => string", description: "Formats the ticks and tooltip values of the right axis. Default: the locale's number format." },
+  { name: "referenceLines", type: "ReferenceLine[]", description: "Lines at a value (axis \"y\") or a category (axis \"x\"): { axis, value, label?, dashed? }. Also read out as text. In a horizontal BarChart they turn with the bars." },
   { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },
   { name: "empty", type: "boolean", default: "false", description: "No data yet: a baseline and a line of text in the same box. A chart with no points at all shows it on its own; a series of zeros is data, so only the app can say it is \"not yet\"." },
   { name: "emptyLabel", type: "string", description: "What the empty chart says, also its accessible name. Default: \"No data yet\"." },

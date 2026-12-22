@@ -39,6 +39,16 @@ A `null` point leaves a gap, and `[low, high]` points draw a band.
 />
 ```
 
+`referenceLines` marks a target, zero or "today"; the axis stretches to reach a value the data does not.
+
+```svelte
+<LineChart
+  {categories}
+  {series}
+  referenceLines={[{ axis: "y", value: 80, label: "Target", dashed: true }, { axis: "x", value: "Mar", label: "Launch" }]}
+/>
+```
+
 <Demo title="Simple line" src={SimpleSrc}><Simple client:visible /></Demo>
 <Demo title="Multi-line comparison" description="Each series gets its own palette color." src={MultiSrc}><Multi client:visible /></Demo>
 <Demo title="Area with gradient fill" description="area fills under each line with a gradient that fades to transparent." src={AreaSrc}><Area client:visible /></Demo>
@@ -50,6 +60,7 @@ A `null` point leaves a gap, and `[low, high]` points draw a band.
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats y-axis ticks and tooltip values." },
   { name: "area", type: "boolean", default: "false", description: "Fills the area under each line with a gradient." },
   { name: "rightValueFormatter", type: "(value: number) => string", description: "Formats the ticks and tooltip values of the right axis. Default: the locale's number format." },
+  { name: "referenceLines", type: "ReferenceLine[]", description: "Lines at a value (axis \"y\") or a category (axis \"x\"): { axis, value, label?, dashed? }. Also read out as text. In a horizontal BarChart they turn with the bars." },
   { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },
   { name: "empty", type: "boolean", default: "false", description: "No data yet: a baseline and a line of text in the same box. A chart with no points at all shows it on its own; a series of zeros is data, so only the app can say it is \"not yet\"." },
   { name: "emptyLabel", type: "string", description: "What the empty chart says, also its accessible name. Default: \"No data yet\"." },

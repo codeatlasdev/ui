@@ -29,6 +29,17 @@ export interface CartesianSeries extends Omit<ChartSeries, "data"> {
 	area?: boolean;
 }
 
+/** A line across a `BarChart` or `LineChart`: a target, zero, "today". */
+export interface ReferenceLine {
+	/** `y` marks a value, `x` a category (in a horizontal `BarChart` the line turns with the bars). */
+	axis: "x" | "y";
+	/** A number for `y`, one of `categories` for `x`. */
+	value: number | string;
+	/** Written on the line. Default: the value. */
+	label?: string;
+	dashed?: boolean;
+}
+
 /** name/value pair — pie, donut, and rose charts. */
 export interface ChartSlice {
 	name: string;

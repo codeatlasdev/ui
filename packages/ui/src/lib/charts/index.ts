@@ -28,6 +28,7 @@ export type {
 	MatrixHeatmapPoint,
 	RadarIndicator,
 	RadarSeries,
+	ReferenceLine,
 	SankeyLink,
 	ScatterPoint,
 	ScatterSeries,

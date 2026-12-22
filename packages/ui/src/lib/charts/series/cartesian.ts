@@ -1,15 +1,13 @@
 // ─── Series of BarChart and LineChart (#2326): type, stack, second axis, line style and low-high band ──
 import type { EChartsOption } from "echarts";
-import { useLocale } from "../../i18n/state.svelte.js";
 import { valueFormatting } from "../option.js";
 import { withChartTheme } from "../theme.js";
-import { useChartScope } from "../tokens.js";
 import type { CartesianSeries } from "../types.js";
 import { barData, endCorners } from "./bar-ends.js";
 import { barSeries } from "./bar.js";
 import { lineSeries } from "./line.js";
 
-interface Cartesian {
+export interface Cartesian {
 	series: CartesianSeries[];
 	categories: string[];
 	/** The type of a series that names none: the chart it is in. */
@@ -22,17 +20,8 @@ interface Cartesian {
 	rightValueFormatter?: (value: number) => string;
 }
 
-/**
- * Call during init. The returned function gives the themed option of a chart and which of its series take the
- * gradient fill; tokens come from the theme island the chart sits in (the page when there is none).
- */
-export function useCartesian() {
-	const locale = useLocale();
-	const scope = useChartScope();
-	return (c: Cartesian) => build(c, locale, scope.el);
-}
-
-function build(
+/** The themed option of a cartesian chart, and which of its series take the gradient fill. */
+export function build(
 	c: Cartesian,
 	locale: () => string,
 	scope: Element | null

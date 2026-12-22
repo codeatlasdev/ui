@@ -24,6 +24,8 @@
 		 * palette. Public chart components pass this; consumers never see it.
 		 */
 		gradientSeries?: number[];
+		/** What the picture shows beyond its data, one line each, for assistive technology. */
+		notes?: string[];
 		/** pointer-events:none overlay slot (e.g. center KPI label in a donut). */
 		overlay?: Snippet;
 		/** Drawn under the plot, inside `height`: the plot gives up the room it takes. */
@@ -49,6 +51,7 @@
 		class: className = "",
 		animate = true,
 		gradientSeries = [],
+		notes,
 		overlay,
 		footer,
 		onhover,
@@ -91,6 +94,11 @@
 		</div>
 	{/if}
 	{@render under?.()}
+	{#if notes && status === "ready"}
+		<ul class="ca-sr-only">
+			{#each notes as note, i (i)}<li>{note}</li>{/each}
+		</ul>
+	{/if}
 </div>
 
 <style>
