@@ -1,5 +1,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+  /* The gap between columns, read by the row and by the strips that close it (#2223). */
+  .ca-kanban { --kanban-gap: var(--ca-kanban-gap, var(--ca-space-3)); }
   .ca-kanban {
     position: relative;
     display: flex;
@@ -22,7 +24,7 @@
   .ca-kanban__board {
     display: flex;
     flex: 1;
-    gap: var(--ca-kanban-gap, var(--ca-space-3));
+    gap: var(--kanban-gap);
     min-height: 0;
     padding: var(--ca-space-1);
     overflow-x: auto;
@@ -81,7 +83,7 @@
   }
   /* Neighbouring strips touch (one hairline between them), so many empty stages stay narrow. */
   .ca-kanban__col[data-collapsed] + .ca-kanban__col[data-collapsed] {
-    margin-inline-start: calc(-1 * var(--ca-kanban-gap, var(--ca-space-3)));
+    margin-inline-start: calc(-1 * var(--kanban-gap));
     border-inline-start-width: 0;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
@@ -258,7 +260,7 @@
   .ca-kanban__cells {
     display: grid;
     grid-template-columns: var(--ca-kanban-tracks);
-    column-gap: var(--ca-kanban-gap, var(--ca-space-3));
+    column-gap: var(--kanban-gap);
     padding-inline: var(--ca-space-1);
   }
   .ca-kanban__colheads {
@@ -365,7 +367,7 @@
   .ca-kanban__hidden-btn:hover { background: var(--ca-action-hover); }
   .ca-kanban__hidden-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Quiet: no column box, the cards are the only surface; the ring replaces the border. */
-  .ca-kanban--quiet .ca-kanban__board { gap: var(--ca-kanban-gap, 0); }
+  .ca-kanban--quiet { --kanban-gap: var(--ca-kanban-gap, 0px); }
   .ca-kanban--quiet .ca-kanban__col { padding-inline: var(--ca-kanban-col-pad, var(--ca-space-2)); }
   .ca-kanban--quiet .ca-kanban__head { min-height: var(--ca-kanban-head-h, var(--ca-space-10)); padding-inline: var(--ca-space-1); }
   .ca-kanban--quiet .ca-kanban__title { font-weight: var(--ca-font-weight-medium); }

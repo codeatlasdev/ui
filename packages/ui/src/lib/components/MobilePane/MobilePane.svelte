@@ -4,7 +4,7 @@
   import { mobilePane } from '../../i18n/groups/mobilePane.js';
   import type { Snippet } from 'svelte';
   import { ArrowLeft } from '@lucide/svelte';
-    import { keyboardAware } from '../../actions/keyboard-aware.js';
+    import { keyboardAware } from '../../actions/keyboard-aware.svelte.js';
   import { createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
   import IconButton from '../Button/IconButton.svelte';

@@ -26,8 +26,12 @@ describe("actions as attachments (#1914)", () => {
 		hold(at("use"), 500);
 		jest.useRealTimers();
 		expect(log).toEqual(["attach 7", "use 7"]);
-		expect(at("both").style.paddingBottom).toBe(at("legacy").style.paddingBottom);
-		expect(at("both").style.paddingBottom).not.toBe("");
+		const reveal = spyOn(HTMLElement.prototype, "scrollIntoView").mockReturnValue(undefined);
+		for (const id of ["both", "legacy"]) {
+			at(id).tabIndex = -1;
+			at(id).focus();
+			expect(reveal.mock.contexts.at(-1)).toBe(at(id));
+		}
 		log.length = 0;
 		await click(container.querySelector("[data-ca-swipe-fallback]") as HTMLElement);
 		expect(log).toEqual(["outside", "swipe button"]);

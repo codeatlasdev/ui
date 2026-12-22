@@ -62,7 +62,7 @@ One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `max
   { name: "onfilesrejected", type: "(rejected: { file: File; reason: 'type' | 'size' | 'count' }[]) => void", description: "Files were refused; also announced." },
   { name: "onescape", type: "() => void", description: "Escape with no list open: clear the banner or cancel an edit." },
   { name: "oneditlast", type: "() => void", description: "ArrowUp in an empty field." },
-  { name: "keyboardAware", type: "boolean", default: "true", description: "Pad the bottom by the on-screen keyboard." },
+  { name: "keyboardAware", type: "boolean", default: "true", description: "Stay above the on-screen keyboard. Inside a `MasterDetail` or a `MobilePane`, which already do it, the composer adds nothing." },
   { name: "banner", type: "Snippet", description: "Above the row: a ComposerReply." },
   { name: "attachments", type: "Snippet", description: "In the attachment strip, after the files." },
   { name: "leading", type: "Snippet", description: "Before the field (a tools menu)." },

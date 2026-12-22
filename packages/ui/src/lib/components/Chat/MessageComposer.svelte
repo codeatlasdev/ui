@@ -8,7 +8,7 @@
   import { composer as composerMessages } from '../../i18n/groups/composer.js';
   import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
-  import { keyboardAware as padForKeyboard } from '../../actions/keyboard-aware.js';
+  import { keyboardAware as padForKeyboard } from '../../actions/keyboard-aware.svelte.js';
   import { viewport } from '../../stores/viewport.svelte.js';
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
   import ComposerAttachment from './ComposerAttachment.svelte';
