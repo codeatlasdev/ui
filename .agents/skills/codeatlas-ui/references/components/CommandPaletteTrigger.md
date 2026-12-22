@@ -14,4 +14,4 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 
 Forwards other attributes to `<button>`.
 
-Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label`
+Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label` `ca-panel` `ca-rail__top` `ca-sidenav__top`

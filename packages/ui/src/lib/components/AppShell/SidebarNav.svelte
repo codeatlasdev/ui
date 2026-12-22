@@ -3,13 +3,14 @@
   // group, its sections nested under it. Expanded it is the whole map of the app; collapsed it is the Rail (icons,
   // tooltips, badges) with a button to open it again. The shell owns the width (one spring with the content offset) and
   // the open state; `[` and the button toggle it. It is a subpath of its own so an app on the rail never ships it.
-  import { setContext, untrack } from 'svelte';
-  import { ChevronRight, PanelLeftClose, PanelLeftOpen } from '@lucide/svelte';
+  import { setContext } from 'svelte';
+  import { ChevronRight } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import { createIds } from '../../primitives/index.js';
   import Rail from './Rail.svelte';
   import NavList from './NavList.svelte';
+  import SidebarToggle from './SidebarToggle.svelte';
   import PanelNavItem from './PanelNavItem.svelte';
   import SectionGroup from './SectionGroup.svelte';
   import { readSectionOpen, writeSectionOpen } from './shell-state.js';
@@ -46,12 +47,6 @@
   function toggle(focused = true) {
     handover = focused;
     onToggle();
-  }
-  function takeFocus(el: HTMLElement) {
-    untrack(() => {
-      if (handover) el.focus({ preventScroll: true });
-      handover = false;
-    });
   }
 
   const uid = $props.id();
@@ -94,9 +89,7 @@
   >
     <div class="ca-sidenav__head">
       {#if brand}<div class="ca-sidenav__brand">{@render brand({ collapsed: false })}</div>{/if}
-      <button type="button" class="ca-sidenav__toggle" aria-label={t().appShell.closeNavigation} aria-keyshortcuts="[" title={`${t().appShell.closeNavigation} ([)`} onclick={() => toggle()} {@attach takeFocus}>
-        <PanelLeftClose size={16} aria-hidden="true" />
-      </button>
+      <SidebarToggle open bind:handover onclick={() => toggle()} />
     </div>
     {#if context}<div class="ca-sidenav__top">{@render context({ collapsed: false })}</div>{/if}
     {#if top}<div class="ca-sidenav__top">{@render top({ collapsed: false })}</div>{/if}
@@ -116,9 +109,7 @@
 {/if}
 
 {#snippet railTop()}
-  <button type="button" class="ca-sidenav__toggle ca-sidenav__toggle--rail" aria-label={t().appShell.openNavigation} aria-keyshortcuts="[" title={`${t().appShell.openNavigation} ([)`} onclick={() => toggle()} {@attach takeFocus}>
-    <PanelLeftOpen size={16} aria-hidden="true" />
-  </button>
+  <SidebarToggle bind:handover onclick={() => toggle()} />
   {@render context?.({ collapsed: true })}
   {@render top?.({ collapsed: true })}
 {/snippet}
@@ -170,31 +161,6 @@
       display: flex;
       align-items: center;
     }
-    .ca-sidenav__toggle {
-      flex: none;
-      display: inline-grid;
-      place-items: center;
-      width: var(--ca-space-8);
-      height: var(--ca-space-8);
-      margin-inline-start: auto;
-      padding: 0;
-      border: 0;
-      border-radius: var(--ca-radius-md);
-      background: transparent;
-      color: var(--ca-text-secondary);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard), color var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-    .ca-sidenav__toggle:hover {
-      background: var(--ca-action-hover);
-      color: var(--ca-text-primary);
-    }
-    @media (pointer: coarse) {
-      .ca-sidenav__toggle {
-        width: var(--ca-touch-target);
-        height: var(--ca-touch-target);
-      }
-    }
-
     .ca-sidenav__top {
       flex: none;
       padding: 0 var(--ca-space-3) var(--ca-space-2);
@@ -287,10 +253,6 @@
       gap: var(--ca-space-1);
       padding: var(--ca-space-2) var(--ca-space-3) calc(var(--ca-space-3) + var(--ca-safe-bottom));
       box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
-    }
-
-    .ca-sidenav__toggle--rail {
-      margin: 0 auto var(--ca-space-1);
     }
 
     @media (prefers-reduced-motion: reduce) {

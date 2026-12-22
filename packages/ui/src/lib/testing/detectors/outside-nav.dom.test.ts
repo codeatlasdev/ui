@@ -1,26 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, describe, expect, it } from "bun:test";
+import { layoutFromDataRect } from "../../../../tests/_helpers/data-rect.ts";
 import { detectCraft } from "./craft.ts";
 
-// happy-dom lays nothing out: `data-r="x y w h"` is the box of an element, and of the text in it.
-const real = Element.prototype.getBoundingClientRect;
-const range = Range.prototype.getBoundingClientRect;
-const box = (el: Element | null) => {
-	const [x = 0, y = 0, w = 0, h = 0] = (el?.getAttribute("data-r") ?? "").split(" ").map(Number);
-	return new DOMRect(x, y, w, h);
-};
-beforeEach(() => {
-	Element.prototype.getBoundingClientRect = function (this: Element) {
-		return box(this);
-	};
-	Range.prototype.getBoundingClientRect = function (this: Range) {
-		return box(this.startContainer.parentElement);
-	};
-});
-afterEach(() => {
-	Element.prototype.getBoundingClientRect = real;
-	Range.prototype.getBoundingClientRect = range;
-	document.body.replaceChildren();
-});
+afterAll(layoutFromDataRect());
+afterEach(() => document.body.replaceChildren());
 
 const run = async (inside: string, tag = "nav") => {
 	document.body.innerHTML = `<${tag} data-r="0 0 52 800">${inside}</${tag}>`;

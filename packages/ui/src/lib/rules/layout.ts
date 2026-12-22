@@ -162,9 +162,9 @@ export const layout: RuleTopic = {
 			id: "dead-area",
 			title: "The first desktop screen has no large empty rectangle",
 			check:
-				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it (half, on a form). A short message in the middle (an error, a sign-in) is not judged; a region blank by nature declares `data-ca-surface`.",
+				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it (half, on a form). A short message in the middle is not judged; a region blank by nature declares `data-ca-surface`.",
 			why: "A large void makes the page look unfinished.",
-			fix: "In this order: a preview, help or recent activity in the `aside` of the page; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Centering or stretching is not a fix.",
+			fix: "A preview, help or recent activity in the page's `aside`; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -188,7 +188,7 @@ export const layout: RuleTopic = {
 			id: "gutter",
 			title: "Content is 12 px from the phone's edge",
 			check:
-				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may touch it). In a strip that scrolls sideways the edge of the strip is measured, not its items: it keeps the gutter or is full-bleed. What `overflow: hidden` or `clip` cuts off is still reported.",
+				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may touch it). A strip that scrolls sideways is measured by its own edge, not by its items.",
 			why: "Text against the glass edge is hard to read and easy to clip under a curved screen.",
 			fix: "Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge.",
 			strength: "heuristic",

@@ -196,7 +196,7 @@ const fullName = $derived(`${first} ${last}`);
 | `focus-offscreen` | Tab never lands outside the viewport | Remove `tabindex` or `visibility` tricks on hidden content: use `inert` or `hidden` on what is off screen, and `Drawer` or `Sheet` for panels that slide in. |
 | `focus-after-tap` | Activating a control keeps focus in place | Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back. |
 | `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
-| `focus-return` | Escape gives focus back to the trigger | Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus) and back them with history only through `OverlayHistory`. Your own overlay calls `trigger.focus()` once it closes. |
+| `focus-return` | Escape gives focus back to the trigger | Use the kit's overlays, which restore the focus, and `OverlayHistory` for the Back button. Your own overlay calls `trigger.focus()` once it closes. |
 | `focus-indicator-appearance` | The focus indicator is at least 2 px and 3:1 | Draw focus with `--ca-focus-ring` and `--ca-focus-offset` only; do not thin it or recolor it in the app. |
 
 ### Controls
@@ -214,6 +214,7 @@ const fullName = $derived(`${first} ${last}`);
 | `see-through-bar` | What stays in place hides what scrolls under it | Fill it with `var(--ca-surface-raised)` or `var(--ca-surface-overlay)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: do not set a translucent background on them. |
 | `cell-offset` | Values start where their header starts | Open a record with `TableRow href` and `UserCell href` or an `<a>`, not a `Button` in the cell. |
 | `touching-blocks` | Stacked fields and cards have air between them | Put the fields in a `FormSection`, or set `gap` on the `Card` or a `Stack` around them. |
+| `outside-nav` | A bar keeps its text inside it | Draw the mark only while `collapsed`, which `brand`, `context`, `railTop` and `railBottom` receive. `CommandPaletteTrigger` and `ShellContext` do it alone. |
 | `zero-wall` | Nothing yet is said once | Until the first event, show one `EmptyState` with the next step: in place of the numbers and the chart, or in the chart's `emptyState`. |
 | `colorless-screen` | A screen has more colour than its buttons | Give each kind a colour (`catTones`) with `IconTile` or `Badge`, a person a `UserCell`, a product an `Image`, the page its module's `icon` and `tone`. |
 
@@ -233,7 +234,7 @@ const fullName = $derived(`${first} ${last}`);
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
-| `dead-area` | The first desktop screen has no large empty rectangle | In this order: a preview, help or recent activity in the `aside` of the page; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Centering or stretching is not a fix. |
+| `dead-area` | The first desktop screen has no large empty rectangle | A preview, help or recent activity in the page's `aside`; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there. |
 | `long-page` | An app screen is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
 | `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
@@ -279,7 +280,7 @@ const fullName = $derived(`${first} ${last}`);
 | `proportional-digits` | Changing numbers use tabular digits | Use `.ca-text-num`, or `Stat`, `KpiCard` and `AnimatedNumber`, which already use tabular digits. |
 | `truncated-with-room` | Text is not cut when there is room beside it | Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` (`@codeatlasdev/ui/styles/text.css`, imported once) for a box that really is tight. |
 | `label-measure` | A wrapping label has room | Stack the label above its field (`Field`) or give its column `min-width: 20ch`. |
-| `control-wrap` | A control in a row keeps its label on one line | Let the row collapse instead of squeezing the label: `DocsHeader` moves its sections into the menu, `Tabs` scroll, a toolbar sends the rest to an overflow menu. Give the labels `white-space: nowrap` and the row a way out. |
+| `control-wrap` | A control in a row keeps its label on one line | Give the labels `white-space: nowrap` and the row a way out: `Tabs` scroll, a `Toolbar` sends the rest to an overflow menu. |
 | `raw-text` | Visible text is words, not an identifier | Map the value to a label from your messages (`useMessages`, i18n groups) and show it with `StatusChip` or `Badge`. |
 | `i18n-literal` | Visible text comes from the messages | Read the text from your messages (`useMessages`, en and pt-BR groups). |
 | `forbidden-term` | The words the app bans are not used | Write the word named in the message's `use`; add or remove terms in `forbiddenTerms`. |
@@ -327,7 +328,7 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `runtime-error` | The page runs without errors | Fix the error at the frame named; allow an expected message with `--runtime-allow`. |
 | `failed-request` | The app's own requests succeed | Fix the URL named; a request that may fail shows its error state (`Alert`). |
-| `scroll-jank` | A scroll does not stutter | Do no layout reads per row while scrolling (`getBoundingClientRect` in a scroll or resize handler), give a virtual list's rows an estimated height close to the real one, and move heavy work out of the scroll. |
+| `scroll-jank` | A scroll does not stutter | Read no layout per row while scrolling (`getBoundingClientRect`), give a virtual list a row height close to the real one, and move heavy work out of the scroll. |
 
 ### Actions and overlays
 
@@ -371,7 +372,7 @@ const fullName = $derived(`${first} ${last}`);
 | `long-connector` | A connector does not outgrow what it connects | Cap it with `flex: 0 1 var(--ca-space-8)`. |
 | `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
-| `optical-center` | A control's label sits on its optical center | Leave it to the library: controls trim their label to the caps and give the leading back on both sides (`text-box: trim-both cap alphabetic`, in `base.css`). Never nudge a label with padding on one side or a `translateY`. A count on the control's corner is not its label: `Badge` marks it `data-ca-indicator`, and so does your own. |
+| `optical-center` | A control's label sits on its optical center | Leave it to the library, which trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does. |
 | `glued-panel` | A tab panel starts apart from its tabs | Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin. |
 | `tight-stack` | Stacked fields are at least 8 px apart | Leave the spacing to `FormSection`, or give each pair 12 to 16 px (`--ca-space-3` to `--ca-space-4`). |
 
@@ -379,7 +380,7 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `reimplemented-component` | Markup that copies a component is replaced by the component | Use the component named in the finding: `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list or segmented choice, `AlertDialog` for a native confirm, `ExternalLink` for a link out. |
+| `reimplemented-component` | Markup that copies a component is replaced by the component | `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list, `AlertDialog` for a native confirm, `ExternalLink` for a link out. |
 | `contract` | A component is used within its contract | Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`. |
 | `native-control` | A form control is the kit's, not the browser's | `Select` (or `Combobox` for a searchable list), `TimeField` or `TimePicker`, `DateField` or `DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; a clickable tile of your own is a `<button>` with a class; excuse a control the kit cannot replace with `ca-ui-workaround(#n)` after opening the issue. |
 | `part-override` | App CSS restyles a part only through the public API | Use the component's variables and data attributes (`get_component`, `list_parts`), a prop such as `variant` or `size`, or a `--ca-*` token; mark a missing hook with `ca-ui-workaround(#n)` after opening the issue. |

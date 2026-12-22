@@ -244,7 +244,6 @@ async function visit(
 	}
 }
 
-/** The widest touch screen. */
 const COARSE_MAX_WIDTH = 768;
 
 type Judged = Pick<AuditOptions, "parts" | "reflow" | "runtimeAllow" | "detectors">;
