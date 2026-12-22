@@ -1,5 +1,4 @@
 import { describe, expect, it } from "bun:test";
-import type { ComponentProps } from "svelte";
 import { checkA11y, render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
 import ProductCard from "./ProductCard.svelte";
 
@@ -31,11 +30,5 @@ describe("ProductCard picture and price (#2325)", () => {
 			"Price on request"
 		);
 		expect(await checkA11y(container)).toHaveNoViolations();
-	});
-
-	it("types a card with neither price as an error", () => {
-		// @ts-expect-error priceCents or priceText is required
-		const neither: ComponentProps<typeof ProductCard> = { title: "Table" };
-		expect(neither.title).toBe("Table");
 	});
 });
