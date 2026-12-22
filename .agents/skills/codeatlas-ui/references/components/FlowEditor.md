@@ -28,6 +28,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-flow` `ca-flow__add` `ca-flow__badge` `ca-flow__bar` `ca-flow__card` `ca-flow__card-icon` `ca-flow__card-summary` `ca-flow__card-text` `ca-flow__card-title` `ca-flow__empty` `ca-flow__issues` `ca-flow__link` `ca-flow__link-go` `ca-flow__list` `ca-flow__list-wrap` `ca-flow__main` `ca-flow__note` `ca-flow__out` `ca-flow__out-label` `ca-flow__outs` `ca-flow__panel` `ca-flow__panel-body` `ca-flow__panel-head` `ca-flow__panel-title` `ca-flow__rail` `ca-flow__rail-btn` `ca-flow__rail-label` `ca-flow__row` `ca-flow__row-error` `ca-flow__row-head` `ca-flow__row-main` `ca-flow__row-title` `ca-flow__row-type` `ca-flow__rows` `ca-flow__select` `ca-flow__stage`
 
-Variables: `--ca-bg-default` `--ca-canvas-error` `--ca-flow-panel-w` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-space-14`
+Variables: `--ca-bg-default` `--ca-canvas-error` `--ca-flow-panel-w` `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-space-14`
 
 Data attributes: `data-count` (`0`), `data-error`, `data-expanded`, `data-selected`
+
+Tokens: `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open`

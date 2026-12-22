@@ -577,9 +577,7 @@
       prevOffsets = nextOffsets.slice();
       if (before.length === 0 || next.length === 0 || before === next) return;
 
-      // A different list (the previous first row is gone, so it is neither a prepend nor an
-      // append): forget the old list's scroll state and measurements and open at the end, like a
-      // fresh mount.
+      // A different list (the previous first row is gone): forget the old one's scroll and sizes, open at the end.
       if (!next.includes(before[0])) {
         sizes.clear();
         // Heights the caller kept for this list (the same conversation reopened) stay known.
@@ -593,6 +591,8 @@
         started = false;
         pendingAppended = 0;
         announced = next.length;
+        // With the swap, not on the next frame: the app decides on it whether the new last row is unread (#2232).
+        if (!lastBottom) onatbottomchange?.((lastBottom = true));
         return;
       }
 

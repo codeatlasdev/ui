@@ -16,6 +16,8 @@ The installed package outranks this file: `get_component("Palette")` (MCP) answe
 
 Parts: `ca-flow` `ca-flow__rail` `ca-flow__rail-btn` `ca-flow__rail-label`
 
-Variables: `--ca-bg-default` `--ca-canvas-error` `--ca-flow-panel-w` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-space-14`
+Variables: `--ca-bg-default` `--ca-canvas-error` `--ca-flow-panel-w` `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-space-14`
 
 Data attributes: `data-count` (`0`), `data-error`, `data-expanded`, `data-selected`
+
+Tokens: `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open`

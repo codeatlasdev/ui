@@ -37,10 +37,11 @@
      */
     expandable?: boolean;
     /**
-     * Keys that put the focus in the box (and open it when `expandable`): `/`, `mod+k`. Registered with `hotkeys`, so
-     * they never fire while the person types in a field or under a modal, and `ShortcutsDialog` lists them.
+     * Keys that put the focus in the box (and open it when `expandable`): `/`, `mod+k`, or several in an array.
+     * Registered with `hotkeys`: a plain key never fires while the person types in a field, none fires under a modal,
+     * and `ShortcutsDialog` lists them. `mod+k` here wins over a `CommandPalette` of the page.
      */
-    shortcut?:  string;
+    shortcut?:  string | string[];
   }
 
   let {
@@ -97,14 +98,18 @@
     root?.querySelector<HTMLElement>('.ca-search__open')?.focus();
   }
 
+  const shortcuts = $derived(shortcut ? [shortcut].flat() : []);
   $effect(() => {
-    if (!shortcut) return;
-    return hotkeys.register({ keys: shortcut, handler: focusBox, description: label ?? t().common.search });
+    const off = shortcuts.map((keys) =>
+      // A combination is not typing, so it answers from a field too.
+      hotkeys.register({ keys, handler: focusBox, description: label ?? t().common.search, allowInInput: /\b(mod|cmd|command|meta|ctrl|control)\b/i.test(keys) })
+    );
+    return () => off.forEach((stop) => stop());
   });
   // After mount: the server cannot know the platform, and a guess would change the attribute during hydration.
   let apple = $state(false);
   onMount(() => (apple = isApplePlatform()));
-  const keyshortcuts = $derived(shortcut ? formatShortcut(shortcut, apple, t().shortcut).aria || undefined : undefined);
+  const keyshortcuts = $derived(shortcuts.map((keys) => formatShortcut(keys, apple, t().shortcut).aria).filter(Boolean).join(' ') || undefined);
 
   function keydown(e: KeyboardEvent) {
     (onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(e);

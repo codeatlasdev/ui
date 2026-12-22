@@ -90,10 +90,10 @@ Two things you may know under other names: the first visible row is `onrangechan
   { name: "loadThreshold", type: "number", default: "120", description: "Distance from the top in px that triggers onloadmore." },
   { name: "onloadmore", type: "() => void | Promise<void>", description: "Load the next older page." },
   { name: "empty", type: "Snippet", description: "Shown when there are no rows." },
-  { name: "separated", type: "(prev: T | undefined, next: T) => boolean", description: "Draw a divider before `next` (a day, an unread line). Needs `separator`. Counted in the row's height; `aria-setsize` and `aria-posinset` count rows only." },
+  { name: "separated", type: "(prev: T | undefined, next: T) => boolean", description: "Draw a divider before `next` (a day, an unread line). Needs `separator`. Counted in the row's height; `aria-setsize` and `aria-posinset` count rows only. Never put day headers in `items`: loading older rows would then change the first key, which reads as another list and jumps to the end." },
   { name: "separator", type: "Snippet<[prev: T | undefined, next: T]>", description: "Content of a divider." },
   { name: "stickySeparators", type: "boolean", default: "false", description: "Pin the divider of the group in view at the top while its rows scroll; the next group's divider pushes it away. The pinned copy is aria-hidden." },
-  { name: "onatbottomchange", type: "(atBottom: boolean) => void", description: "The reader reached or left the end. At most once per frame." },
+  { name: "onatbottomchange", type: "(atBottom: boolean) => void", description: "The reader reached or left the end. At most once per frame. Another list (its first key is not in the old one) opens at the end and says `true` with the swap." },
   { name: "onrangechange", type: "(range: { first: number; last: number }) => void", description: "The first and last row in view changed (indexes into items). At most once per frame." },
 ]} />
 

@@ -297,11 +297,11 @@
   const presence = createPresence(() => open);
 
   function handleGlobal(e: KeyboardEvent) {
-    if (shortcut && (e.metaKey || e.ctrlKey) && e.key === 'k') {
-      e.preventDefault();
-      openedByKeyboard = !open;
-      open = !open;
-    }
+    // Prevented: a hotkey of the page took it (a `SearchField shortcut`).
+    if (!shortcut || e.defaultPrevented || !(e.metaKey || e.ctrlKey) || e.key !== 'k') return;
+    e.preventDefault();
+    openedByKeyboard = !open;
+    open = !open;
   }
 
   // Group server results by their `group` field
