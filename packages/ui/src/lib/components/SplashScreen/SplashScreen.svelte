@@ -16,7 +16,7 @@
    *
    * Leaving: without `target` it vanishes. With `target` (a selector, usually `[data-ca-mark-target]` on the logo
    * of the shell) the logo flies there over `flightMs` (centre on centre) while the background fades; the first
-   * VISIBLE match is the target (a copy hidden by CSS is skipped). No visible target, or `prefers-reduced-motion`,
+   * VISIBLE match is the target (a copy hidden by CSS is skipped); it is invisible until the logo lands. No target, or `prefers-reduced-motion`,
    * and it fades for 180 ms with no transform.
    *
    * Skipped (nothing renders, `ondone` fires at once): `seeded`, or `<html data-ca-seeded>` (`seededHead()` from
@@ -75,10 +75,14 @@
   let finished = false;
   let root: HTMLElement | undefined = $state();
   let logoEl: HTMLElement | undefined = $state();
+  /** Holds the landing target invisible while the logo flies to it; cancelling gives it back as it was. */
+  let cover: Animation | undefined;
+  $effect(() => () => cover?.cancel());
 
   function finish() {
     if (finished) return;
     finished = true;
+    cover?.cancel();
     gone = true;
     ondone?.();
   }
@@ -112,6 +116,7 @@
         { ...timing, easing: FLIGHT_EASE }
       );
       fly.onfinish = finish;
+      cover = to.animate({ opacity: [0, 0] }, { duration: flightMs, fill: 'forwards' });
     } else {
       leaving = 'fade';
       root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' }).onfinish = finish;
