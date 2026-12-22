@@ -24,13 +24,21 @@ import Props from "~/components/docs/Props.astro";
 
 The name is the card's one link and its hit area covers the card; the add button sits above it and stays a separate control. `compareAtCents` is the old price, struck through and read as "was R$ 1.599,00"; `badge` is the server's own words ("-19%", "New"), because the card never works out a discount. `from` prefixes the price with "From" when it is the lowest of several. `unavailable` dims the picture and turns the button into "Unavailable" without losing focus; the button's name is its text plus the product ("Add to cart (Oak table)"). Give `actions` for a `QtyStepper` or a variant picker instead of the button, and `meta` for a rating or delivery line.
 
+A card states a price: `priceCents`, or `priceText` for one that has no amount. `priceText` replaces the amount, the "From" prefix and the old price. The picture takes `Image`'s `srcset`, `widths`, `sizes`, `formats`, `variant` and `priority`, so a grid does not send every card the full file; `priority` belongs on the one picture above the fold.
+
+```svelte
+<ProductCard title="Table" priceText="Price on request"
+  image={{ src: "/t.jpg", width: 640, height: 640, widths: [320, 640], sizes: "50vw" }} />
+```
+
 The picture is decorative when `image.alt` is empty (the name already says it) and keeps its ratio before it loads. Prices are minor units formatted like `MoneyInput`.
 
 <Props rows={[
   { name: "title", type: "string", description: "The product name. Required." },
   { name: "href", type: "string", description: "Where the card goes. Without it the card is not a link." },
-  { name: "image", type: "{ src: string; alt?: string; width: number; height: number }", description: "The picture. An empty alt is decorative." },
-  { name: "priceCents", type: "number | bigint", description: "The price now, minor units. Required." },
+  { name: "image", type: "{ src: string; alt?: string; width: number; height: number; srcset?: string; sizes?: string; widths?: number[]; variant?: ImageVariantUrl; formats?: ImageFormat[]; priority?: boolean }", description: "The picture. An empty alt is decorative; the other fields work as on Image." },
+  { name: "priceCents", type: "number | bigint", description: "The price now, minor units. Required without priceText." },
+  { name: "priceText", type: "string", description: "Words in place of the amount ('Price on request'). Required without priceCents." },
   { name: "compareAtCents", type: "number | bigint", description: "The price before, struck through." },
   { name: "from", type: "boolean", default: "false", description: "The price is the lowest of several." },
   { name: "badge", type: "string", description: "A short label over the picture, the server's words." },
