@@ -1,1 +1,14 @@
-[]
+[
+	{
+		"number": 2187,
+		"title": "move to @sveltejs/package 4 (dist/src and dist/types) in 6.0"
+	},
+	{
+		"number": 2191,
+		"title": "one attribute to mark an intentional overlap, honoured by every detector"
+	},
+	{
+		"number": 2193,
+		"title": "Release: ~175 changesets since 5.0.0 are unpublished, so apps keep patches for fixes that already exist"
+	}
+]
