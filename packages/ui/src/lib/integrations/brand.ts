@@ -20,6 +20,7 @@ import type * as ResvgModule from "@resvg/resvg-js";
 import type * as PngToIcoModule from "png-to-ico";
 import type { Plugin } from "vite";
 import { type BrandDefinition, brandMarkSvg } from "../brand-model.js";
+import { tileColors } from "../brand-tile.js";
 import { defaultPresetTokens, defineTheme } from "../theme/define.js";
 import { oklchToHex } from "../utils/palette-generator.js";
 import type { ThemeOptions } from "./head/theme-script.js";
@@ -498,19 +499,18 @@ export async function generateBrand(o: GenerateBrandOptions): Promise<BrandAsset
 	const outDir = resolve(o.outDir);
 	rmSync(outDir, { recursive: true, force: true });
 	mkdirSync(outDir, { recursive: true });
-	const appleTouch = png(tileSvg(light, 180, tile.inset, brand.light.surface), 180);
+	const app = tileColors(brand.light, o.brand?.tile, o.tint !== undefined);
+	const art = renderMark(mark, app);
+	const icon = (n: number, inset = tile.inset) => png(tileSvg(art, n, inset, app.surface), n);
+	const appleTouch = icon(180);
 	const files: Record<string, Uint8Array | string> = {
 		[`favicon.${hash}.svg`]: faviconSvg(mark, brand),
 		[`favicon.${hash}.ico`]: await pngToIco(SIZES.map((s) => Buffer.from(bare(s)))),
 		[`favicon-32.${hash}.png`]: bare(32),
 		[`apple-touch-icon.${hash}.png`]: appleTouch,
-		[`icon-192.${hash}.png`]: png(tileSvg(light, 192, tile.inset, brand.light.surface), 192),
-		[`icon-512.${hash}.png`]: png(tileSvg(light, 512, tile.inset, brand.light.surface), 512),
-		// Maskable: content inside the central 80% safe zone (W3C maskable icon spec).
-		[`maskable-512.${hash}.png`]: png(
-			tileSvg(light, 512, tile.maskableInset, brand.light.surface),
-			512
-		),
+		[`icon-192.${hash}.png`]: icon(192),
+		[`icon-512.${hash}.png`]: icon(512),
+		[`maskable-512.${hash}.png`]: icon(512, tile.maskableInset),
 	};
 	if (o.pwa?.monochrome) {
 		const one = renderMark(mark, { ink: "#000000", spark: "#000000" });
