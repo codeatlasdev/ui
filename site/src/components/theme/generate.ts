@@ -396,7 +396,9 @@ const SURFACES: StudioState["surface"][] = [
 	"tonal",
 	"chrome",
 ];
-const FIELD_VARIANTS: NonNullable<StudioState["fieldVariant"]>[] = [
+/** `undefined`: the box of the surface style, the default (#2414). */
+const FIELD_VARIANTS: StudioState["fieldVariant"][] = [
+	undefined,
 	"outlined",
 	"filled",
 	"underline",
