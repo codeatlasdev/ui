@@ -4,7 +4,10 @@ description: "A newest-first feed that never moves under the reader: arrivals wa
 group: Display
 order: 16
 ---
+import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
+import Conversations from "~/demos/display/feed-list/Conversations.svelte";
+import ConversationsSrc from "~/demos/display/feed-list/Conversations.svelte?raw";
 
 `LiveList` follows a stream down. `FeedList` is the other shape: a social or team feed with the newest item at the top, where an arrival must never push what the reader is looking at.
 
@@ -52,9 +55,17 @@ A conversation list is newest-first and pages like a feed, but it is a selection
 ```svelte
 <FeedList items={chats} getKey={(c) => c.id} label="Conversations" selectable bind:selected={chatId}
   frame={false} height="100%" {hasMore} onloadmore={older}>
-  {#snippet item(chat)}<ChatRow {chat} />{/snippet}
+  {#snippet item(chat)}
+    <ConversationItem title={chat.name} time={chat.time} preview={chat.last} unread={chat.unread}>
+      {#snippet avatar()}<Avatar alt={chat.name} size="lg" decorative />{/snippet}
+    </ConversationItem>
+  {/snippet}
 </FeedList>
 ```
+
+<Demo title="Conversation list" description="Fills its pane, one row selected, older chats at the end. Arrows move, Enter opens, typing a name jumps to it." src={ConversationsSrc}><Conversations client:visible /></Demo>
+
+[`ConversationItem`](/docs/display/conversation-item/) draws only the row here: inside an option it is no button and no link, so leave out its `href`, `onclick` and `active`. In a row of your own, `data-ca-typeahead` on the name makes typeahead read that text instead of the whole row.
 
 ## NewItemsPill
 
@@ -70,7 +81,7 @@ The pill is its own component: a button reading "N new items" that renders nothi
   { name: "loadingMore", type: "boolean", default: "false", description: "A page is loading: shows a spinner and holds `onloadmore`." },
   { name: "onloadmore", type: "() => void", description: "The end of the feed is in view and `hasMore`: fetch the next page." },
   { name: "buffer", type: "boolean", default: "true", description: "Hold arrivals while the reader is away from the top." },
-  { name: "height", type: "string", default: "'32rem'", description: "Height of the scrolling area." },
+  { name: "height", type: "string", default: "'32rem'", description: "Height of the list, any CSS length. `100%` fills a pane that has a height." },
   { name: "announceDelay", type: "number", default: "600", description: "Quiet period in ms before a batch is announced." },
   { name: "empty", type: "Snippet", description: "Content shown while there are no items." },
   { name: "selectable", type: "boolean", default: "false", description: "A listbox of options to pick one from, instead of a feed of articles." },

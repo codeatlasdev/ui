@@ -296,3 +296,86 @@ describe("enhanceForm: teardown (#755)", () => {
 		expect(submit().defaultPrevented).toBe(false);
 	});
 });
+
+describe("enhanceForm: validate on blur, the page's own words, one press (#2221)", () => {
+	const leave = (name: string, to: Element | null = null) =>
+		field(name).dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: to }));
+	const invalid = (name: string) => field(name).getAttribute("aria-invalid");
+
+	it("shows the message of a wrong value when the person leaves the field", () => {
+		off = enhanceForm(form(), { validateOn: "blur" });
+		leave("email");
+		expect(invalid("email")).toBeNull(); // empty: not wrong yet
+		fill("email", "ana@");
+		expect(invalid("email")).toBeNull();
+		leave("email");
+		expect(invalid("email")).toBe("true");
+		fill("email", "ana@acme.com");
+		expect(invalid("email")).toBeNull();
+	});
+
+	it("leaves the check to the submit when the focus goes to the button", () => {
+		off = enhanceForm(form(), { validateOn: "blur" });
+		fill("email", "ana@");
+		leave("email", form().querySelector("button"));
+		expect(invalid("email")).toBeNull();
+	});
+
+	it("checks on submit only, by default", () => {
+		off = enhanceForm(form());
+		fill("email", "ana@");
+		leave("email");
+		expect(invalid("email")).toBeNull();
+	});
+
+	it("shows the page's text for a server error, and the API's when it gives none", async () => {
+		const answer = { field: "email", error: "Invalid email", code: "bad_email" };
+		const seen: unknown[] = [];
+		off = enhanceForm(form(), {
+			fetch: fetching(respond(422, answer)) as typeof fetch,
+			errorMessage: (body, status) => {
+				seen.push([body, status]);
+				return seen.length === 1 ? "E-mail inválido" : undefined;
+			},
+		});
+		fill("name", "Ana");
+		fill("email", "ana@acme.com");
+		submit();
+		await until(() => invalid("email") === "true");
+		expect(field("email").parentElement?.querySelector(".ca-sform__error")?.textContent).toBe(
+			"E-mail inválido"
+		);
+		expect(seen).toEqual([[answer, 422]]);
+		fill("email", "ana@acme.org");
+		submit();
+		await until(() => seen.length === 2 && invalid("email") === "true");
+		expect(field("email").parentElement?.querySelector(".ca-sform__error")?.textContent).toBe(
+			"Invalid email"
+		);
+	});
+
+	it("marks the button unavailable while it sends, and keeps the focus on it", async () => {
+		let answer: (r: Response) => void = () => {};
+		off = enhanceForm(form(), {
+			fetch: fetching(() => new Promise<Response>((r) => (answer = r))) as typeof fetch,
+			onError: () => {},
+		});
+		const button = form().querySelector("button") as HTMLButtonElement;
+		fill("name", "Ana");
+		fill("email", "ana@acme.com");
+		button.focus();
+		submit();
+		expect(button.getAttribute("aria-disabled")).toBe("true");
+		expect(button.disabled).toBe(false);
+		expect(document.activeElement).toBe(button);
+		submit();
+		expect(calls).toHaveLength(1);
+		answer(new Response(null, { status: 500 }));
+		await until(() => !button.hasAttribute("aria-disabled"));
+	});
+});
+
+async function until(done: () => boolean) {
+	for (let i = 0; i < 50 && !done(); i++) await Promise.resolve();
+	expect(done()).toBe(true);
+}

@@ -277,7 +277,7 @@
         {#if detailHeader}<div class="ca-md__head">{@render detailHeader()}</div>{:else}<span class="ca-md__title">{detailTitle}</span>{/if}
       </div>
     {/if}
-    <div class="ca-md__body" role="group" aria-label={detailTitle || t().masterDetail.detail} {@attach scrollFocusable()}>
+    <div class="ca-md__body" data-empty={hasDetail ? undefined : ''} role="group" aria-label={detailTitle || t().masterDetail.detail} {@attach scrollFocusable()}>
       {#if hasDetail}{@render detail()}{:else if empty}{@render empty()}{/if}
     </div>
   </dialog>

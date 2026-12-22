@@ -51,7 +51,7 @@ describe("scroll-driven animations survive production minification (#1838)", () 
 		.filter(([, css]) => timelines(css) > 0);
 
 	it("keeps every animation-timeline a declaration of its own", () => {
-		expect(sheets.map(([f]) => f)).toEqual(["static.css", "utilities.css"]);
+		expect(sheets.map(([f]) => f)).toEqual(["static-reveal.css", "static.css", "utilities.css"]);
 		const chromium = { chrome: 130 << 16 };
 		for (const [file, css] of sheets)
 			for (const [name, targets] of [

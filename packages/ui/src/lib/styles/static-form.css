@@ -1,0 +1,62 @@
+/* @codeatlasdev/ui — static forms. Opt-in (not in global.css; styles/static.css includes it):
+ *   import "@codeatlasdev/ui/styles/static-form.css";
+ * Styles the markup of `staticForm`, `formField`, `formCheckbox` and `formHoneypot` (`ca-sform*`), and what `enhanceForm` adds to
+ * a form of your own: the message under a field and the status line. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* The submit button, and the links of the marketing blocks. */
+  .ca-mk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--ca-touch-target);
+    padding-inline: var(--ca-space-5);
+    border: var(--ca-border-width) solid transparent;
+    border-radius: var(--ca-radius-control);
+    font: inherit;
+    font-weight: var(--ca-font-weight-semibold);
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+  .ca-mk-btn--primary { background: var(--ca-brand-fill); color: var(--ca-brand-contrast); }
+  .ca-mk-btn--primary:hover { background: var(--ca-brand-fill-hover, var(--ca-brand-fill)); }
+  .ca-mk-btn--secondary { border-color: var(--ca-outline-strong); background: transparent; color: inherit; }
+  .ca-mk-btn--secondary:hover { background: color-mix(in oklab, var(--ca-text-primary) 8%, transparent); }
+
+  /* ── static form ──────────────────────────────────────────────── */
+  :where(.ca-sform) { font-family: var(--ca-font-sans); color: var(--ca-text-primary); box-sizing: border-box; }
+  .ca-sform { display: flex; flex-direction: column; gap: var(--ca-space-4); max-inline-size: 36rem; }
+  .ca-sform__field { display: flex; flex-direction: column; gap: var(--ca-field-gap, var(--ca-space-1)); min-inline-size: 0; }
+  /* formHoneypot (#2081): out of sight and of the layout, like the phone label of .ca-mk-fab (the .ca-sr-only clip lives in utilities.css). */
+  .ca-sform__trap { position: absolute; inline-size: var(--ca-border-width); block-size: var(--ca-border-width); overflow: hidden; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .ca-sform__label { font-size: var(--ca-font-size-label); font-weight: var(--ca-font-weight-medium); }
+  .ca-sform__optional { color: var(--ca-text-secondary); font-weight: var(--ca-font-weight-regular); }
+  .ca-sform__control {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--ca-touch-target);
+    padding: var(--ca-space-2) var(--ca-space-3);
+    border: var(--ca-border-width) solid var(--ca-outline-control);
+    border-radius: var(--ca-radius-control);
+    background: var(--ca-surface-base);
+    color: var(--ca-text-primary);
+    font: inherit;
+    --ca-zoom-floor: 16px;
+    font-size: max(var(--ca-zoom-floor), var(--ca-input-font-size));
+  }
+  textarea.ca-sform__control { min-block-size: calc(var(--ca-touch-target) * 2.5); resize: vertical; }
+  .ca-sform__control[aria-invalid='true'] { border-color: var(--ca-semantic-error); }
+  .ca-sform__hint, .ca-sform__error { margin: 0; font-size: var(--ca-font-size-caption); line-height: var(--ca-line-height-snug); }
+  .ca-sform__hint { color: var(--ca-text-secondary); }
+  .ca-sform__error { color: var(--ca-semantic-error); }
+  .ca-sform__field--check { flex-direction: row; align-items: center; min-block-size: var(--ca-touch-target); gap: var(--ca-space-3); }
+  .ca-sform__check { flex: none; inline-size: var(--ca-space-6); block-size: var(--ca-space-6); margin: 0; accent-color: var(--ca-brand-fill); }
+  .ca-sform__field--check label { flex: 1; font-size: var(--ca-font-size-body2); }
+  .ca-sform__submit { align-self: flex-start; }
+  .ca-sform__status { margin: 0; font-size: var(--ca-font-size-body2); }
+  .ca-sform__status:empty { display: none; }
+  .ca-sform__status[data-state='error'] { color: var(--ca-semantic-error); }
+  .ca-sform__status[data-state='success'] { color: var(--ca-semantic-success); }
+  .ca-sform[aria-busy='true'] .ca-sform__submit { cursor: progress; filter: saturate(0.4); }
+}

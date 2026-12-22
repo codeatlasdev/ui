@@ -1077,6 +1077,8 @@ Tokens: `--ca-mk-nav-solid-at` (scroll distance at which an overlay header turns
 
 ## Static form (`@codeatlasdev/ui/static`)
 
+Own sheet: `styles/static-form.css` (`styles/static.css` includes it, with `styles/static-reveal.css` for `.ca-mk-reveal`).
+
 `.ca-sform` `.ca-sform__check` `.ca-sform__control` `.ca-sform__error` `.ca-sform__field` `.ca-sform__field--check` `.ca-sform__hint` `.ca-sform__label` `.ca-sform__optional` `.ca-sform__status` `.ca-sform__submit` `.ca-sform__trap`
 
 `[data-ca-form-status]` is the status line (plain text, `tabindex="-1"`: it takes focus on success; `announce()` speaks the same text), with `[data-state="sending|success|error"]` set by `enhanceForm`; `[data-ca-error-for="<name>"]` marks a field's message and `aria-busy` the form while it sends.

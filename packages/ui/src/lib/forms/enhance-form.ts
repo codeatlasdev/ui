@@ -12,59 +12,19 @@ import {
 	type Control,
 	describe,
 	describedBy,
-	type FieldMessages,
 	fields,
 	invalidMessage,
 	isControl,
 	jsonBody,
 } from "./enhance-form-data.js";
+import type { EnhanceFormError, EnhanceFormOptions } from "./enhance-form-types.js";
 
 export type { FieldMessages, ValidityKey } from "./enhance-form-data.js";
-
-type FormMessages = ReturnType<typeof getGroup<typeof formsSend>>;
-
-export type EnhanceFormMessages = Partial<
-	Pick<
-		FormMessages,
-		| "errorSummary"
-		| "fieldInvalid"
-		| "formSending"
-		| "formSent"
-		| "formFailed"
-		| "formTooMany"
-		| "formOffline"
-	>
->;
-
-export interface EnhanceFormError {
-	/** What to show: the API's `error`, or the status message. */
-	message: string;
-	/** The field the API named, when it did. */
-	field?: string;
-	/** HTTP status, absent for a network failure. */
-	status?: number;
-}
-
-export interface EnhanceFormOptions {
-	/** Where to send the data. Default: the form's `action`. With neither, a valid form submits natively (only validation is enhanced). */
-	endpoint?: string;
-	/** Default: the form's `method`, then `POST`. */
-	method?: string;
-	/** Send `application/json` instead of `FormData`; a checkbox without a `value` is sent as `true` or `false`. */
-	json?: boolean;
-	/** Language of the messages. Default: `<html lang>`, then `en`. */
-	locale?: string;
-	/** Replace any of the built-in messages. */
-	messages?: EnhanceFormMessages;
-	/** The page's message per field, over the browser's: `{ email: { valueMissing: "…", typeMismatch: "…" } }`. */
-	fieldMessages?: FieldMessages;
-	/** A 2xx came back; the form is already reset and the status is focused. */
-	onSuccess?: (response: Response, form: HTMLFormElement) => void;
-	/** The request failed (a status that is not 2xx, or the network). The messages are already shown. */
-	onError?: (error: EnhanceFormError, form: HTMLFormElement) => void;
-	/** Default: `globalThis.fetch`. */
-	fetch?: typeof fetch;
-}
+export type {
+	EnhanceFormError,
+	EnhanceFormMessages,
+	EnhanceFormOptions,
+} from "./enhance-form-types.js";
 
 let seq = 0;
 
@@ -151,6 +111,27 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 		if (c instanceof Element && isControl(c) && own.has(c.name)) check(c);
 	}
 
+	/** Leaving a field with a wrong value in it. Towards the submit button, the submit checks: a message would move it away. */
+	function onLeave(e: FocusEvent) {
+		const c = e.target;
+		if (!(c instanceof Element) || !isControl(c) || !c.value) return;
+		if (submits().includes(e.relatedTarget as Element)) return;
+		if (!c.validity.valid) check(c);
+	}
+
+	const submits = () =>
+		[...form.elements].filter((el) => el.matches("button:not([type]),[type=submit],[type=image]"));
+
+	/** `aria-disabled`, not `disabled`: that would drop the focus of the button just pressed. A second press is stopped. */
+	function setBusy(on: boolean) {
+		busy = on;
+		for (const el of [form, ...submits()]) {
+			const name = el === form ? "aria-busy" : "aria-disabled";
+			if (on) el.setAttribute(name, "true");
+			else el.removeAttribute(name);
+		}
+	}
+
 	function failure(error: EnhanceFormError) {
 		const control = error.field ? form.elements.namedItem(error.field) : null;
 		if (control && isControl(control as Element)) {
@@ -162,8 +143,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 	}
 
 	async function send(endpoint: string) {
-		busy = true;
-		form.setAttribute("aria-busy", "true");
+		setBusy(true);
 		say(t.formSending, "sending");
 		const data = new FormData(form);
 		const method = (opts.method ?? form.getAttribute("method") ?? "POST").toUpperCase();
@@ -185,11 +165,12 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 					field?: unknown;
 				} | null;
 				const message =
-					res.status === 429
+					opts.errorMessage?.(body, res.status) ??
+					(res.status === 429
 						? t.formTooMany
 						: typeof body?.error === "string" && body.error
 							? body.error
-							: t.formFailed;
+							: t.formFailed);
 				failure({
 					message,
 					status: res.status,
@@ -199,8 +180,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 		} catch {
 			if (!ctl.signal.aborted) failure({ message: t.formOffline });
 		} finally {
-			busy = false;
-			form.removeAttribute("aria-busy");
+			setBusy(false);
 		}
 	}
 
@@ -218,6 +198,7 @@ export function enhanceForm(form: HTMLFormElement, opts: EnhanceFormOptions = {}
 	form.addEventListener("submit", onSubmit, on);
 	form.addEventListener("input", onInput, on);
 	form.addEventListener("change", onInput, on);
+	if (opts.validateOn === "blur") form.addEventListener("focusout", onLeave, on);
 	return () => {
 		ctl.abort();
 		form.noValidate = wasNoValidate;

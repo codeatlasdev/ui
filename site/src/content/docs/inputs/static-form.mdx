@@ -47,6 +47,10 @@ The markup posts to `action` and the browser validates (`required`, `type`, `pat
 
 `formHoneypot(name?, label?)` from `@codeatlasdev/ui/static/form-honeypot` writes a field no person meets: out of sight and of the layout, `aria-hidden`, out of the Tab order and never autofilled. A bot that fills every input fills it too. Add it to `fields` and have the endpoint drop any submission where that field (`website` by default) is not empty. The check has to be on the server: a bot posts without running the page's script. It is its own entry, so a form without it ships nothing more.
 
+### Only the form's styles
+
+`styles/static.css` holds every marketing block. A page that has only a form, or a form written by hand with the `ca-sform*` classes, imports `styles/static-form.css` instead (tokens still come from `global.css`).
+
 ```ts
 import { formHoneypot } from "@codeatlasdev/ui/static/form-honeypot";
 
@@ -61,8 +65,9 @@ staticForm({ action: "/api/lead", submit: "Send", fields: [formField({ name: "em
 | When | What happens |
 |---|---|
 | Submit with invalid fields | The submit is stopped. Each bad field gets `aria-invalid` and a `p.ca-sform__error` joined to its `aria-describedby` (what the field already referenced is kept). Focus moves to the first bad field, the status says how many to fix and `announce()` speaks it assertively. |
+| `validateOn: "blur"`, a field is left | A wrong value shows its message right there. An empty field waits for the submit, and so does a field left for the submit button. |
 | A field is edited | Its message goes as soon as it is valid, and only its own reference is removed. |
-| Submit, all valid | The request is sent once (a second submit while it is in flight is ignored), `aria-busy` is on the form, the status says it is sending (and `announce()` speaks it). |
+| Submit, all valid | The request is sent once (a second submit while it is in flight is ignored), `aria-busy` is on the form and `aria-disabled` on its submit buttons (they keep the focus), the status says it is sending (and `announce()` speaks it). |
 | 2xx | The form is reset, the status says it was sent and **takes focus**, so a keyboard or screen reader user learns the result; the same text is announced. |
 | 4xx or 5xx with `{ error, field }` | `field` gets the message and focus; without `field` the message is in the status. The typed data stays. |
 | 429 | A "too many attempts" status; the data stays. |
@@ -82,6 +87,16 @@ enhanceForm(form, {
 });
 ```
 
+A server that answers in one language only is translated with `errorMessage(body, status)`. Return the page's text, or nothing to keep the default:
+
+```ts
+const text: Record<string, string> = { email_taken: "Este e-mail já está na lista." };
+enhanceForm(form, {
+  validateOn: "blur",
+  errorMessage: (body) => text[(body as { code?: string } | null)?.code ?? ""],
+});
+```
+
 With `json`, a checkbox without a `value` is sent as `true` or `false` (`FormData` sends `"on"`, or nothing when it is unchecked); a checkbox with a `value` sends that value when checked.
 
 <Props for="none" rows={[
@@ -91,6 +106,8 @@ With `json`, a checkbox without a `value` is sent as `true` or `false` (`FormDat
   { name: "locale", type: "string", description: "Language of the messages. Default: the lang of the page." },
   { name: "messages", type: "EnhanceFormMessages", description: "Replace errorSummary, fieldInvalid, formSending, formSent, formFailed, formTooMany or formOffline." },
   { name: "fieldMessages", type: "FieldMessages", description: "The page's message per field name, over the browser's: a string, or one per validity state ({ valueMissing, typeMismatch, tooShort, patternMismatch, … })." },
+  { name: "validateOn", type: "\"submit\" | \"blur\"", default: "\"submit\"", description: "When a field is checked first: on submit, or when the person leaves it with a wrong value in it." },
+  { name: "errorMessage", type: "(body: unknown, status: number) => string | undefined", description: "The page's text for an answer that is not 2xx. body is the parsed JSON, or null. Return nothing for the default." },
   { name: "onSuccess", type: "(response: Response, form: HTMLFormElement) => void", description: "A 2xx came back; the form is already reset and the status is focused." },
   { name: "onError", type: "(error: EnhanceFormError, form: HTMLFormElement) => void", description: "The request failed; the messages are already shown." },
   { name: "fetch", type: "typeof fetch", description: "Default: the global fetch." },

@@ -97,6 +97,9 @@
       overscroll-behavior-y: contain;
     }
 
+    /* Nothing selected: `empty` stands in the middle of the pane, from the top when it does not fit. */
+    .ca-md__body[data-empty] { justify-content: safe center; }
+
     /* Narrow, row selected: the modal layer covers the viewport. */
     .ca-md__detail[data-state='modal'][open] {
       position: fixed;

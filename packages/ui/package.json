@@ -273,6 +273,8 @@
 		"./styles/materials.css": "./dist/styles/materials.css",
 		"./styles/marks.css": "./dist/styles/marks.css",
 		"./styles/static.css": "./dist/styles/static.css",
+		"./styles/static-form.css": "./dist/styles/static-form.css",
+		"./styles/static-reveal.css": "./dist/styles/static-reveal.css",
 		"./styles/breakpoints.css": "./dist/styles/breakpoints.css",
 		"./styles/text.css": "./dist/styles/text.css",
 		"./styles/tv.css": "./dist/styles/tv.css",
