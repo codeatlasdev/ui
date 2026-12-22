@@ -101,6 +101,7 @@ export { pagination } from "./pagination.js";
 export { passwordStrength } from "./passwordStrength.js";
 export { policyGate } from "./policyGate.js";
 export { presence } from "./presence.js";
+export { progress } from "./progress.js";
 export { previewStage } from "./previewStage.js";
 export { propertyList } from "./propertyList.js";
 export { qrCode } from "./qrCode.js";

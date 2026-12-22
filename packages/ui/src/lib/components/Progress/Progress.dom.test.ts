@@ -60,3 +60,27 @@ describe("Progress", () => {
 		}
 	});
 });
+
+// #2387: a value against a goal.
+describe("Progress marker and meter", () => {
+	it("draws the tick at marker/max and says the target", async () => {
+		const screen = render(Progress, { value: 31, max: 50, marker: 40, label: "Goal" });
+		const tick = q<HTMLElement>(screen.container, ".ca-x-progress-marker");
+		expect(tick.style.getPropertyValue("--ca-x-at")).toBe("0.8");
+		const bar = screen.getByRole("progressbar", { name: "Goal" });
+		expect(bar.getAttribute("aria-valuetext")).toBe("31 of 50, target 40");
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("an app's own aria-valuetext wins", () => {
+		const screen = render(Progress, { value: 1, marker: 2, label: "x", "aria-valuetext": "one" });
+		expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("one");
+	});
+
+	it("meter is announced as a measurement", async () => {
+		const screen = render(Progress, { value: 62, meter: true, label: "Monthly goal" });
+		const meter = screen.getByRole("meter", { name: "Monthly goal" });
+		expect(meter.getAttribute("aria-valuenow")).toBe("62");
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});

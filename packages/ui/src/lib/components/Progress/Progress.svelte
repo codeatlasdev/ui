@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { progress } from '../../i18n/groups/progress.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
 
-  /** Other attributes go to the `role="progressbar"` element (`aria-valuetext`, `aria-labelledby`, `data-testid`); the role and values stay owned. */
+  /** Other attributes go to the element with the role (`aria-valuetext`, `aria-labelledby`, `data-testid`); the role and values stay owned. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'role' | 'aria-valuenow' | 'aria-valuemin' | 'aria-valuemax'> {
     value?: number;
     max?: number;
@@ -13,6 +16,10 @@
      * `--ca-progress-height` on the element or an ancestor; the ends stay pill-shaped.
      */
     size?: 'sm' | 'md' | 'lg';
+    /** A target on the same scale as `value`: a tick on the track, also said in the value text. */
+    marker?: number;
+    /** A measurement against a range (`role="meter"`), not the progress of a task. Ignored while `indeterminate`. */
+    meter?: boolean;
   }
 
   let {
@@ -22,8 +29,16 @@
     class: className = '',
     label,
     size = 'lg',
+    marker,
+    meter = false,
     ...rest
   }: Props = $props();
+
+  const msg = useMessages(progress);
+  const locale = useLocale();
+  const write = $derived(numberWriter(locale));
+  const target = $derived(indeterminate ? undefined : marker);
+  const at = (n: number) => Math.min(1, Math.max(0, n / max));
 
   let pct = $derived(
     indeterminate ? null : Math.min(100, Math.max(0, (value / max) * 100))
@@ -32,10 +47,11 @@
 
 <div
   aria-label={label}
+  aria-valuetext={target === undefined ? undefined : msg().progress.target(write(value), write(max), write(target))}
   {...rest}
   class="ca-progress {className}"
   data-size={size}
-  role="progressbar"
+  role={meter && !indeterminate ? 'meter' : 'progressbar'}
   aria-valuenow={indeterminate ? undefined : value}
   aria-valuemin={0}
   aria-valuemax={max}
@@ -45,6 +61,7 @@
       class="ca-progress__indicator{indeterminate ? ' ca-progress__indicator--indeterminate' : ''}"
       style={!indeterminate && pct !== null ? `width:${pct}%` : undefined}
     ></div>
+    {#if target !== undefined}<span class="ca-x-progress-marker" style="--ca-x-at:{at(target)}" aria-hidden="true"></span>{/if}
   </div>
 </div>
 
@@ -73,6 +90,19 @@
       background: var(--ca-progress-bar, var(--ca-brand-main));
       border-radius: var(--ca-radius-pill);
       transition: width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
+    }
+
+    /* The target, placed inside the track at both ends; a body-coloured edge keeps it visible on the fill. */
+    .ca-x-progress-marker {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc((100% - var(--ca-border-width-strong)) * var(--ca-x-at));
+      inline-size: var(--ca-border-width-strong);
+      background: var(--ca-text-primary);
+      box-shadow: 0 0 0 var(--ca-border-width) var(--ca-bg-body);
+    }
+    @media (forced-colors: active) {
+      .ca-x-progress-marker { forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 var(--ca-border-width) Canvas; }
     }
 
     .ca-progress__indicator--indeterminate {

@@ -26,6 +26,12 @@ import AnimatedSrc from "~/demos/feedback/progress/Animated.svelte?raw";
 
 Renders `role="progressbar"` with `aria-valuenow`, `aria-valuemin` (always 0) and `aria-valuemax` (from `max`). Always pass `label` so screen readers know what is progressing. The indeterminate state omits `aria-valuenow`.
 
+**A value against a goal.** `marker` draws a tick on the same scale as `value` and adds the target to the value text ("62 of 100, target 75"). `meter` announces the bar as a measurement (`role="meter"`) instead of the progress of a task.
+
+```svelte
+<Progress value={62} marker={75} meter label="Monthly goal" />
+```
+
 <Demo title="Determinate" description="An explicit value from 0 to max (100 by default)." src={DeterminateSrc}><Determinate /></Demo>
 <Demo title="Indeterminate" description="Use when progress cannot be determined." src={IndeterminateSrc}><Indeterminate /></Demo>
 <Demo title="Sizes" description={"`size` sets the bar height: `sm` 4px, `md` 6px, `lg` 8px (default). Both determinate and indeterminate bars honour it."} src={SizesSrc}><Sizes /></Demo>
@@ -38,8 +44,10 @@ Use `size="sm"` or `"md"` for compact bars in cards and headers. For a height ou
   { name: "max", type: "number", default: "100", description: "Maximum value, also exposed as `aria-valuemax`. The fill width is clamped between 0 and 100%." },
   { name: "indeterminate", type: "boolean", default: "false", description: "Plays the shimmer animation when progress is unknown." },
   { name: "size", type: "'sm' | 'md' | 'lg'", default: "'lg'", description: "Bar height: 4px, 6px or 8px. `--ca-progress-height` overrides it." },
+  { name: "marker", type: "number", description: "Target on the scale of `value`: a tick, also said in the value text." },
+  { name: "meter", type: "boolean", default: "false", description: "Renders `role=\"meter\"`. Ignored while `indeterminate`." },
   { name: "label", type: "string", default: "undefined", description: "Accessible name, set as `aria-label`." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
 ]} />
 
-Other attributes (`aria-valuetext`, `aria-labelledby`, `data-testid`, `id`) are forwarded to the `role="progressbar"` element, and an `aria-label` replaces `label`. The role and the `aria-valuenow`/`min`/`max` numbers stay owned.
+Other attributes (`aria-valuetext`, `aria-labelledby`, `data-testid`, `id`) are forwarded to the `role="progressbar"` (or `meter`) element, and an `aria-label` replaces `label`. The role and the `aria-valuenow`/`min`/`max` numbers stay owned.
