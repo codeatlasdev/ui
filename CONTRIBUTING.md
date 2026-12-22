@@ -154,7 +154,7 @@ Fix any errors before opening a pull request. PRs with failing checks will not b
 
 ## Dependencies
 
-`bun run deps` lists every dependency that is behind npm `latest` and what stops it: `ready` (install it now), `aging` (younger than the 3 days of `minimumReleaseAge` in `bunfig.toml`, with the date it clears) or `held` (`scripts/deps/holds.ts` says why; `.github/dependabot.yml` ignores the same ones). `bun run deps --write` bumps the ready ones, `--json` prints every row. Do not trust `bun outdated` alone: it hides a version the age guard blocks.
+`bun run deps` lists every dependency that is behind npm `latest` and what stops it: `ready` (install it now), `aging` (younger than the 3 days of `minimumReleaseAge` in `bunfig.toml`, with the date it clears) or `held` (`scripts/deps/holds.ts` says why; `.github/dependabot.yml` ignores the same ones). `bun run deps --write` bumps the ready ones, `--json` prints every row. Do not trust `bun outdated` alone: it hides a version the age guard blocks. `bun run deps --write --no-wait` also takes the aging ones; skipping the wait is the owner's decision.
 
 ## Commit style
 

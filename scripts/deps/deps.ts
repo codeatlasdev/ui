@@ -16,8 +16,13 @@ const FILES = ["package.json", "packages/ui/package.json", "site/package.json"];
 const { flags } = cli({
 	usage: `usage: bun run deps            the ones behind npm: ready, aging (younger than bunfig's minimumReleaseAge) or held (holds.ts)
        bun run deps --json     every dependency, as JSON rows
-       bun run deps --write    bump the ready ones in every package.json and install`,
-	options: { json: { type: "boolean" }, write: { type: "boolean" } },
+       bun run deps --write    bump the ready ones in every package.json and install
+       bun run deps --write --no-wait   the aging ones too: skips the supply-chain wait, the owner's call`,
+	options: {
+		json: { type: "boolean" },
+		write: { type: "boolean" },
+		"no-wait": { type: "boolean" },
+	},
 });
 
 const read = (f: string) => readFileSync(join(ROOT, f), "utf8");
@@ -28,7 +33,8 @@ const byName = Map.groupBy(
 const { install } = Bun.TOML.parse(read("bunfig.toml")) as {
 	install?: { minimumReleaseAge?: unknown };
 };
-const minAge = ageMs(install?.minimumReleaseAge);
+const noWait = flags["no-wait"] ?? false;
+const minAge = noWait ? 0 : ageMs(install?.minimumReleaseAge);
 
 async function registry(name: string): Promise<Registry> {
 	const res = await fetch(`https://registry.npmjs.org/${name.replace("/", "%2f")}`);
@@ -52,6 +58,7 @@ console.log(flags.json ? JSON.stringify(rows, null, "\t") : table(rows));
 if (flags.write) {
 	if (!rows.some((r) => r.status === "ready")) process.exit(0);
 	for (const f of FILES) writeFileSync(join(ROOT, f), bump(f, read(f), rows));
-	run("bun", ["install"], { cwd: ROOT, inherit: true });
+	const age = noWait ? ["--minimum-release-age=0"] : [];
+	run("bun", ["install", ...age], { cwd: ROOT, inherit: true });
 	console.error("deps: bumped. Next: bun run validate");
 }

@@ -16,6 +16,9 @@ updates:
       # typescript 7 is the native compiler with no JS API; svelte-check, svelte-package and the unit tests use it.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # @sveltejs/package 4 moves dist/ to dist/src and dist/types: a breaking layout for the exports map, for 6.0 (#2187).
+      - dependency-name: "@sveltejs/package"
+        update-types: ["version-update:semver-major"]
       # luma.gl moves in lockstep with deck.gl: deck.gl 9.4 (latest stable) needs luma.gl 9.4, and a mixed install
       # breaks the map overlay (#1876, #1877). Its major comes with deck.gl's.
       - dependency-name: "@luma.gl/*"
