@@ -7,6 +7,7 @@ export const CRAFT_DETECTORS = [
 	"see-through-bar",
 	"colorless-screen",
 	"cell-offset",
+	"touching-blocks",
 	"zero-wall",
 ] as const;
 

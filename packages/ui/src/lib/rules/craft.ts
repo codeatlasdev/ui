@@ -59,6 +59,19 @@ export const craft: RuleTopic = {
 			detector: "cell-offset",
 		},
 		{
+			id: "touching-blocks",
+			title: "Stacked fields and cards have air between them",
+			check:
+				"In one column, a label is nearer to its own field than to the one above, and rounded cards do not touch.",
+			why: "A label right under the field above reads as that field's caption.",
+			fix: "Put the fields in a `FormSection`, or set `gap` on the `Card` or a `Stack` around them.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "touching-blocks",
+		},
+		{
 			id: "zero-wall",
 			title: "Nothing yet is said once",
 			check: "Two or more numbers do not all read zero beside an empty chart.",

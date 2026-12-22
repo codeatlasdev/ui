@@ -1,18 +1,18 @@
 /**
  * The static check (#1583, ADR 0004 §3): what a `.svelte` file gets wrong about the library, found without
- * a browser. Five checks of its own, all against the generated manifest:
+ * a browser. Its own checks, all against the generated manifest:
  *
  *   unknown-component  an imported name the entry point does not export
  *   unknown-prop       an attribute that is no prop, snippet, forwarded attribute, `data-*`, `aria-*` or handler
  *   internal-import    an import that reaches into the package's files
  *   optional-peer      an entry point imported while the peer it needs is not installed
  *   part-override      app CSS on a `.ca-*` class that is not a stable part
- *   unknown-token      a `var(--ca-*)` that neither the library nor the app defines
+ *   unknown-token      a `var(--ca-*)` nobody defines
+ *   touching-blocks    two fields straight in a `Card` with no `gap`
  *   sheet-import       a class of an opt-in style sheet (`.ca-clamp`) the app never imports
  *
- * plus every `ui-guard` rule (`hex`, `px`, `inline-style`, `global-ca`, `i18n-literal`, ...), run by the
- * guard itself and reported under the registry id of its rule. Every finding carries `source` and a `fix`
- * that names the real API.
+ * plus every `ui-guard` rule (`hex`, `px`, `inline-style`, ...), run by the guard itself and reported under the
+ * registry id of its rule. Every finding carries `source` and a `fix` that names the real API.
  */
 import type { AST } from "svelte/compiler";
 import { findingFrom, getRule } from "../../lib/rules/index.ts";
@@ -25,6 +25,7 @@ import { guardFindings } from "./guard.ts";
 import { nearest } from "./nearest.ts";
 import { checkSheets } from "./sheets.ts";
 import { checkStyling, type Report } from "./styling.ts";
+import { checkTouching } from "./touching.ts";
 import type { CheckFinding } from "./types.ts";
 
 /** A Svelte AST node, read loosely: only the fields the check needs are typed. */
@@ -242,15 +243,14 @@ function checkUse(
 	named: Map<string, { spec: string; imported: string }>,
 	spaces: Map<string, string>
 ) {
-	if (node.type !== "Component" || !node.name) return;
-	const [head, member] = node.name.split(".");
-	const target = member
-		? spaces.has(head)
-			? { spec: spaces.get(head) as string, imported: member }
-			: undefined
-		: named.get(head);
-	const component = target && componentAt(catalog, target.spec, target.imported);
+	const componentOf = ({ type, name }: Pick<Node, "type" | "name">) => {
+		const [head, member] = type === "Component" && name ? name.split(".") : [""];
+		const at = member ? { spec: spaces.get(head) ?? "", imported: member } : named.get(head);
+		return at && componentAt(catalog, at.spec, at.imported);
+	};
+	const component = componentOf(node);
 	if (!component) return;
+	checkTouching(node, componentOf, report);
 
 	const props = new Set([...component.props, ...component.snippets].map((p) => p.name));
 	props.add("children");

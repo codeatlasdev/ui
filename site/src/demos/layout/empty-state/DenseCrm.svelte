@@ -7,7 +7,7 @@
 </script>
 
 <div class="crm">
-  <Card title="Activity" headingLevel={3}>
+  <Card title="Activity" headingLevel={3} gap="md">
     <div class="who">
       <Avatar alt="Ana Lima" tone="neutral" size="sm" />
       <Avatar alt="Bruno Reis" tone="neutral" size="sm" />

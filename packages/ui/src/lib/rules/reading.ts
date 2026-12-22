@@ -184,7 +184,7 @@ export const color: RuleTopic = {
 			title: "Text has 4.5:1 (3:1 when large), in light and dark",
 			check:
 				"Text has a WCAG 2 contrast ratio of at least 4.5:1 against its background (3:1 for large text), in both color schemes.",
-			why: "Low contrast makes text unreadable for people with low vision and for anyone outdoors; a pair that passes in one scheme often fails in the other.",
+			why: "Low contrast makes text unreadable for people with low vision and anyone outdoors; a pair that passes in one scheme may fail in the other.",
 			fix: "Use the `--ca-text-*` tokens on a surface, `--ca-brand-contrast` on `--ca-brand-fill`, and the pairs of `CONTRAST_PAIRS`; never put brand text on the raw seed color.",
 			strength: "standard",
 			sources: ["W12", "H07"],

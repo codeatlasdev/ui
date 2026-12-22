@@ -7,6 +7,7 @@
  * | `mid-word-break` | a word or a number painted on two lines with no hyphen (#2241, #2246) |
  * | `ua-appearance` | a control in the browser's own gray bevel (#2240) |
  * | `see-through-bar` | a bar the page shows through as it scrolls, with no blur (#2247) |
+ * | `touching-blocks` | fields or cards stacked with no air between them (#2268) |
  * | `zero-wall` | numbers that all read zero beside an empty chart (#2235) |
  * | `cell-offset` | a table column that starts a few pixels off its header (#2237) |
  * | `colorless-screen` | an app screen where only the controls and the statuses have a colour (#2237) |
@@ -38,6 +39,7 @@ const IN_PAGE: Record<CraftDetectorName, () => Promise<() => Finding[]>> = {
 	"see-through-bar": async () => (await import("./see-through-bar.js")).seeThroughBarInPage,
 	"colorless-screen": async () => (await import("./colorless-screen.js")).colorlessScreenInPage,
 	"cell-offset": async () => (await import("./cell-offset.js")).cellOffsetInPage,
+	"touching-blocks": async () => (await import("./touching-blocks.js")).touchingBlocksInPage,
 	"zero-wall": async () => (await import("./zero-wall.js")).zeroWallInPage,
 };
 
