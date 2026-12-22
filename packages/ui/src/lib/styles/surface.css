@@ -368,7 +368,6 @@ dialog.ca-overlay::backdrop {
   }
   /* A sheet (Dialog, AlertDialog, Drawer, Sheet) goes opaque: no blur, the solid tint under any --ca-sheet-bg. */
   [data-ca-blur="sheet"] { --ca-sheet-bg: var(--ca-glass-tint-solid); }
-  [data-ca-blur-layer], [data-ca-blur="sheet"] { --ca-blur-role: none; }
 }
 
 /* ── Forced colors: no blur, no shadow, a real border ─────────────────────────── */

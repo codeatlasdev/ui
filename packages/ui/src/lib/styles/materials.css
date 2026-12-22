@@ -189,22 +189,6 @@
 .vibrancy-fill      { background-color: var(--ca-vibrancy-fill); }
 .vibrancy-separator { background-color: var(--ca-vibrancy-separator); }
 
-/* ── Reduced transparency fallback ──────────────────────────────────────── */
-@media (prefers-reduced-transparency: reduce) {
-  .glass-ultra-thin, .glass-thin, .glass-regular,
-  .glass-thick, .glass-chrome,
-  .glass-overlay, .glass-panel, .glass-upload-zone {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background-color: var(--ca-glass-tint-solid) !important;
-  }
-  .glass-btn, .glass-btn-prominent, .glass-btn-clear {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background-color: var(--ca-glass-tint-thick) !important;
-  }
-}
-
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .glass { transition: none; }
@@ -601,6 +585,52 @@
     --ca-glass-tint-thick:      var(--ca-surface-overlay);
     --ca-glass-tint-chrome:     var(--ca-surface-raised);
     --ca-glass-bg:              var(--ca-surface-overlay);
+  }
+}
+
+/* ── Reduced transparency: no blur, opaque fills ────────────────────────────
+ * By token, not by class, so every surface that reads one follows (#2401). Layered `!important` beats the unlayered
+ * theme and brand preset CSS, `defineTheme({ glass })` included. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root :is([data-style], [data-theme-scope], [data-preset], [data-ca-tokens]) {
+    --ca-blur-ultra-thin: none !important;
+    --ca-blur-thin: none !important;
+    --ca-blur-regular: none !important;
+    --ca-blur-thick: none !important;
+    --ca-blur-chrome: none !important;
+    --ca-overlay-blur: none !important;
+    --ca-panel-blur: none !important;
+    --ca-chrome-blur: none !important;
+    --ca-upload-blur: none !important;
+    --ca-tooltip-blur: none !important;
+    --ca-sheet-blur: none !important;
+    --ca-scrim-blur: none !important;
+    --ca-surface-glass-blur-1: none !important;
+    --ca-surface-glass-blur-2: none !important;
+    --ca-surface-glass-blur-3: none !important;
+    --ca-surface-glass-blur-4: none !important;
+    --ca-surface-glass-blur-5: none !important;
+    --ca-surface-frost-blur-1: none !important;
+    --ca-surface-frost-blur-2: none !important;
+    --ca-surface-frost-blur-3: none !important;
+    --ca-surface-frost-blur-4: none !important;
+    --ca-surface-frost-blur-5: none !important;
+    --x-opaque: 100% !important;
+    --ca-glass-tint-ultra-thin: var(--ca-surface-raised) !important;
+    --ca-glass-tint-thin: var(--ca-surface-raised) !important;
+    --ca-glass-tint: var(--ca-surface-raised) !important;
+    --ca-glass-tint-thick: var(--ca-surface-overlay) !important;
+    --ca-glass-tint-chrome: var(--ca-surface-overlay) !important;
+    --ca-glass-bg: var(--ca-surface-overlay) !important;
+    --ca-overlay-bg: var(--ca-surface-floating, var(--ca-surface-overlay)) !important;
+    --ca-panel-bg: var(--ca-surface-overlay) !important;
+    --ca-chrome-bg: var(--ca-surface-raised) !important;
+    --ca-upload-bg: var(--ca-surface-raised) !important;
+  }
+  /* Glass buttons draw a gradient or nothing over their fill: give them a solid one. */
+  .glass-btn, .glass-btn-prominent, .glass-btn-clear {
+    background-color: var(--ca-glass-tint-thick) !important;
   }
 }
 
