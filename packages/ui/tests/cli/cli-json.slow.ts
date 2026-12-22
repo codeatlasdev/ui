@@ -58,7 +58,10 @@ const start = async (args: string[]): Promise<Ran> => {
 		stdout: "pipe",
 		stderr: "pipe",
 	});
-	const [out, err] = await Promise.all([p.stdout.text(), p.stderr.text()]);
+	const [out, err] = await Promise.all([
+		new Response(p.stdout).text(),
+		new Response(p.stderr).text(),
+	]);
 	return { code: await p.exited, out, err };
 };
 const json = async (...args: string[]) => JSON.parse((await cli(...args, "--json")).out);
