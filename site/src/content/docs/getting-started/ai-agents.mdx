@@ -59,6 +59,7 @@ Every page is also linked with `<link rel="alternate" type="text/plain" href="/l
 | `get_term` | One design atlas term as markdown: definition, traits, when to use it and when not, UX risk, evidence and its limits. |
 | `get_reference` | One verified source behind the atlas and the concept pages: citation, kind, strength, what it supports and what it does not. Without `id`, every source. |
 | `get_release` | A release as markdown: what changed and why, behaviour changes to check after upgrading, the upgrade command. Without `version`, every release. |
+| `get_issue_fix` | The release that fixed an issue and what to use instead: how a `ca-ui-workaround(#<n>)` goes away. |
 | `get_rules` | The interface rules from the one registry that feeds the linters, the detectors and the audit: what each checks, why, the fix and how well it is backed. |
 | `check_svelte` | A static check of a Svelte file against the library, no browser: unknown components and props (with the nearest real name), deep imports, overrides of non-stable `.ca-*` classes, lint rules. |
 | `search_issues` | Open issues that match a query (a component, prop or symptom). Call it before `report_issue`: a filed gap gets a comment, not a duplicate. The only tool that needs the network; offline it returns the GitHub search link. |

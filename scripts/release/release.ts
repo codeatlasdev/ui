@@ -2,30 +2,29 @@
 // changesets (version + CHANGELOG), commits, tags @codeatlasdev/ui@X.Y.Z, pushes both atomically
 // and watches the Release workflow the tag starts (npm publish, GitHub Release, docs deploy).
 //
+// Next: `bun run release --next` publishes main as it is, X.Y.Z-next.<time> on dist-tag next: no commit, no tag, no
+// GitHub Release, no docs (#2193).
+//
 // Prerelease: `bunx changeset pre enter beta` (commit .changeset/pre.json), then `bun run release`
 // → X.Y.Z-beta.N on dist-tag beta. `bunx changeset pre exit` before the next stable.
 import { readdirSync, readFileSync } from "node:fs";
 import { cli } from "../lib/cli.ts";
 import { PREFIX, versionSteps } from "./release-meta.ts";
+import { fail, NEXT, REPO, sh, watchRun } from "./watch-run.ts";
 
-const REPO = "codeatlasdev/ui";
 const { flags } = cli({
 	usage: `usage: bun run release                  cut and publish the pending changesets (npm, GitHub, docs)
        bun run release --dry-run        show what would be released, change nothing
+       bun run release --next           publish main as X.Y.Z-next.<time> on the dist-tag next (npm only)
        bun run release --publish <tag>  run the Release workflow again for a tag already on origin`,
-	options: { "dry-run": { type: "boolean" }, publish: { type: "string" } },
+	options: {
+		"dry-run": { type: "boolean" },
+		publish: { type: "string" },
+		next: { type: "boolean" },
+	},
 });
 const dry = flags["dry-run"] ?? false;
 
-function fail(msg: string): never {
-	console.error(`✗ ${msg}`);
-	process.exit(1);
-}
-function sh(cmd: string[], opts: { quiet?: boolean } = {}): string {
-	const p = Bun.spawnSync(cmd, { stdout: "pipe", stderr: opts.quiet ? "pipe" : "inherit" });
-	if (p.exitCode !== 0) fail(`${cmd.join(" ")} failed`);
-	return p.stdout.toString().trim();
-}
 function act(cmd: string[]) {
 	console.log(`+ ${cmd.join(" ")}`);
 	if (!dry && Bun.spawnSync(cmd, { stdio: ["inherit", "inherit", "inherit"] }).exitCode !== 0) {
@@ -37,50 +36,16 @@ const version = () =>
 const onOrigin = (tag: string) =>
 	sh(["git", "ls-remote", "--tags", "origin", `refs/tags/${tag}`]) !== "";
 
-async function watch(tag: string, since: string) {
-	if (dry) return console.log(`+ watch the Release run for ${tag}`);
-	let id = "";
-	for (let i = 0; i < 24 && !id; i++) {
-		await Bun.sleep(5000);
-		id = sh([
-			"gh",
-			"run",
-			"list",
-			"-R",
-			REPO,
-			"--workflow",
-			"release.yml",
-			"--limit",
-			"10",
-			"--json",
-			"databaseId,createdAt,displayTitle",
-			"--jq",
-			`[.[] | select(.createdAt >= "${since}" and (.displayTitle | contains("${tag}")))] | last | .databaseId // empty`,
-		]);
-	}
-	if (!id) fail(`no Release run started for ${tag}`);
-	console.log(`▶ ${sh(["gh", "run", "view", id, "-R", REPO, "--json", "url", "-q", ".url"])}`);
-	Bun.spawnSync(["gh", "run", "watch", id, "-R", REPO, "--interval", "20"], { stdout: "ignore" });
-	const conclusion = sh([
-		"gh",
-		"run",
-		"view",
-		id,
-		"-R",
-		REPO,
-		"--json",
-		"conclusion",
-		"-q",
-		".conclusion",
-	]);
-	if (conclusion !== "success")
-		fail(`Release run ${id}: ${conclusion} (gh run view ${id} --log-failed)`);
-	console.log(
-		`✔ ${tag} published: https://www.npmjs.com/package/@codeatlasdev/ui/v/${tag.slice(PREFIX.length)}`
-	);
-}
-
+const watch = async (tag: string, since: string) =>
+	dry ? console.log(`+ watch the Release run for ${tag}`) : watchRun(tag, since);
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+
+if (flags.next) {
+	const since = now();
+	act(["gh", "workflow", "run", "release.yml", "-R", REPO, "--ref", "main", "-f", "next=true"]);
+	await watch(NEXT, since);
+	process.exit(0);
+}
 
 if (flags.publish !== undefined) {
 	const tag = flags.publish;

@@ -1,5 +1,6 @@
 // Run by the Release workflow (.github/workflows/release.yml) on the pushed tag:
 //   bun scripts/release/release-meta.ts check <tag>    validates the tag, prints version=/channel= for $GITHUB_OUTPUT
+//   bun scripts/release/release-meta.ts next       stamps the pending changesets as X.Y.Z-next.<time>, prints the same two
 //   bun scripts/release/release-meta.ts notes <version> prints the GitHub Release body (CHANGELOG section + install)
 import { readFileSync } from "node:fs";
 
@@ -12,9 +13,15 @@ export const PREFIX = "@codeatlasdev/ui@";
  * rebuilds it. Which files that covers is `TREE_OUTPUTS` (packages/ui/scripts/build-manifest.ts), checked
  * against `scripts/lib/generated-paths.ts`, the one list of generated files.
  */
-export function versionSteps(): string[][] {
+export function versionSteps(next = false): string[][] {
 	return [
-		["bun", "run", "version"],
+		// `next` (#2193): a snapshot of main (`.changeset/config.json`), stamped in the runner and never committed.
+		...(next
+			? [
+					["bunx", "changeset", "version", "--snapshot", "next"],
+					["bun", "install", "--lockfile-only"],
+				]
+			: [["bun", "run", "version"]]),
 		// The Claude Code plugin names the package version in four places (packages/ui/scripts/sync-plugin.ts).
 		["bun", "packages/ui/scripts/sync-plugin.ts"],
 		["bun", "run", "--cwd", "packages/ui", "manifest", "--", "--skill"],
@@ -30,6 +37,13 @@ export function checkTag(tag: string, pkgVersion: string): { version: string; ch
 	const version = tag.slice(PREFIX.length);
 	if (version !== pkgVersion) throw new Error(`tag ${tag} != packages/ui version ${pkgVersion}`);
 	return { version, channel: m[2] ?? "latest" };
+}
+
+/** The version `next` stamped, and its channel. Without pending changesets nothing is stamped: main is the last release. */
+export function nextVersion(version: string): { version: string; channel: string } {
+	if (!/^\d+\.\d+\.\d+-next\.\d+$/.test(version))
+		throw new Error(`no pending changesets: main is ${version}, already released`);
+	return { version, channel: "next" };
 }
 
 /** The `## <version>` section of the CHANGELOG, or a pointer to the file. */
@@ -71,15 +85,20 @@ export function releaseNotes(section: string, version: string): string {
 if (import.meta.main) {
 	const [cmd, arg = ""] = process.argv.slice(2);
 	try {
-		if (cmd === "check") {
+		if (cmd === "check" || cmd === "next") {
+			// Stdout is the step's output file: the steps print to stderr.
+			for (const step of cmd === "next" ? versionSteps(true) : [])
+				if (Bun.spawnSync(step, { stdout: Bun.stderr, stderr: "inherit" }).exitCode !== 0)
+					throw new Error(`${step.join(" ")} failed`);
 			const pkg = JSON.parse(readFileSync("packages/ui/package.json", "utf8"));
-			const { version, channel } = checkTag(arg, pkg.version);
+			const { version, channel } =
+				cmd === "next" ? nextVersion(pkg.version) : checkTag(arg, pkg.version);
 			console.log(`version=${version}\nchannel=${channel}`);
 		} else if (cmd === "notes") {
 			const section = changelogSection(readFileSync("packages/ui/CHANGELOG.md", "utf8"), arg);
 			console.log(releaseNotes(section, arg));
 		} else {
-			throw new Error("usage: release-meta.ts check <tag> | notes <version>");
+			throw new Error("usage: release-meta.ts check <tag> | next | notes <version>");
 		}
 	} catch (e) {
 		console.error(`::error::${(e as Error).message}`);

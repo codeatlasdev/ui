@@ -25,8 +25,8 @@ export interface MalformedMarker {
 const NUMBERED = /ca-ui-workaround\(#(\d+)\)[ \t]*(?:[:—–-][ \t]*)?(.*)$/;
 /** `ca-ui-workaround(pending): reason`, the shape of the numbered marker. */
 const PENDING_AFTER = /ca-ui-workaround\((?:pending|pendente)\)[ \t]*:?[ \t]*(.*)$/;
-/** `ca-ui-workaround(pending: reason)`: the reason runs to the last `)` of the line. */
-const PENDING_IN = /ca-ui-workaround\((?:pending|pendente):[ \t]*(.*)\)/;
+/** `ca-ui-workaround(pending: reason)`: the reason runs to the `)` that closes the marker (#2233). */
+const PENDING_IN = /ca-ui-workaround\((?:pending|pendente):[ \t]*(.*\).*)$/;
 const ANY = /ca-ui-workaround\((.*)$/;
 /** What a near miss holds: an optional `#n` (or bare `n`), a separator, the reason, then the closers. */
 const NEAR = /^[ \t]*#?(\d+)?[ \t]*[,;:)—–-]?[ \t]*(.*?)[ \t]*\)?[ \t]*$/;
@@ -34,11 +34,22 @@ const NEAR = /^[ \t]*#?(\d+)?[ \t]*[,;:)—–-]?[ \t]*(.*?)[ \t]*\)?[ \t]*$/;
 /** A reason without the comment closer (`*\/`, `-->`) of the line it ends. */
 const reason = (s: string) => s.replace(/[ \t]*(?:\*\/|-->)[ \t]*$/, "").trim();
 
+/** The text up to the parenthesis that closes the marker, and what follows a slug: `my-slug): why (x)` is `my-slug: why (x)`. */
+function pendingReason(rest: string): string {
+	let depth = 1;
+	const end = [...rest].findIndex((c) => (depth += c === "(" ? 1 : c === ")" ? -1 : 0) === 0);
+	if (end < 0) return rest.slice(0, rest.lastIndexOf(")"));
+	const after = rest.slice(end + 1).match(/^[ \t]*:[ \t]*(\S.*)$/)?.[1];
+	return after ? `${rest.slice(0, end)}: ${after}` : rest.slice(0, end);
+}
+
 function parse(text: string, line: number): Marker | MalformedMarker | undefined {
 	const n = text.match(NUMBERED);
 	if (n) return { line, issue: Number(n[1]), reason: reason(n[2]) };
-	const p = text.match(PENDING_AFTER) ?? text.match(PENDING_IN);
+	const p = text.match(PENDING_AFTER);
 	if (p) return { line, issue: null, reason: reason(p[1]) };
+	const inside = text.match(PENDING_IN);
+	if (inside) return { line, issue: null, reason: reason(pendingReason(inside[1])) };
 	const any = text.match(ANY);
 	if (!any) return undefined;
 	const [, issue, why] = reason(any[1]).match(NEAR) ?? [];

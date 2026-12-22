@@ -94,7 +94,7 @@ describe("runWorkarounds", () => {
 		const code = await runWorkarounds([join(root, "src")], { cwd: root, fetch: fetchMock, ...out });
 		const text = lines.join("\n");
 		expect(code).toBe(0);
-		expect(calls.sort()).toEqual([
+		expect(calls.filter((u) => u.includes("api.github")).sort()).toEqual([
 			"https://api.github.com/repos/codeatlasdev/ui/issues/12",
 			"https://api.github.com/repos/codeatlasdev/ui/issues/40",
 		]);
@@ -104,7 +104,7 @@ describe("runWorkarounds", () => {
 		expect(text).toMatch(/#40[^\n]*open/);
 		expect(text).not.toContain("#99");
 		expect(text).toContain("2 closed"); // two markers point at the closed #12
-		expect(text).toContain("remove the workaround");
+		expect(text).toContain("closed with no release note");
 	});
 
 	it("degrades to unknown state when offline and still exits 0", async () => {

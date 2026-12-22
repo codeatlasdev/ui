@@ -55,12 +55,13 @@ export const CODE_SPECS = {
 	},
 	workarounds: {
 		about:
-			"List the ca-ui-workaround(#n) markers and which issues are closed, and flag .ca-* selectors that target non-stable parts. Read-only.",
+			"List the ca-ui-workaround(#n) markers, which release fixed each issue and what to use instead, and flag .ca-* selectors that target non-stable parts. Read-only.",
 		args: "[paths...]",
 		options: {
 			strict: "exit 1 when a selector targets a non-stable part or a marker is pending",
 			pending: "only the pending markers (file:line and reason), offline",
-			json: "{ markers, malformed, selectors }",
+			"closed-in <version>": "only the markers whose fix is in that release or before",
+			json: "{ installed, markers, malformed, selectors }",
 		},
 	},
 } satisfies Record<string, CommandSpec>;

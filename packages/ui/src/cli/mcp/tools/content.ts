@@ -1,8 +1,10 @@
-/** ca-ui-mcp tools: get_style, get_release, get_rules. */
+/** ca-ui-mcp tools: get_style, get_release, get_issue_fix, get_rules. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { rules, TOPICS } from "../../../lib/rules/index.ts";
 import type { Rule } from "../../../lib/rules/types.ts";
+import { REPO_URL } from "../../agent-guide.ts";
+import { fixesOf, installedVersion } from "../../issue-fixes.ts";
 import { styles, noStyles, releases, noReleases, text, fail } from "../data.ts";
 import { args, squash } from "../input.ts";
 
@@ -47,6 +49,31 @@ export function registerContentTools(server: McpServer): void {
 			return hit
 				? text(hit)
 				: fail(`No release "${version}". Releases: ${releases.versions.join(", ")}.`);
+		}
+	);
+
+	server.registerTool(
+		"get_issue_fix",
+		{
+			description:
+				"Which release fixed an issue of codeatlasdev/ui and what its notes say to use instead: the way to remove a `ca-ui-workaround(#<n>)` after an update. Answers from the installed notes, offline; asks the site only for a newer release.",
+			inputSchema: args({ issue: z.number().int().positive() }),
+		},
+		async ({ issue }) => {
+			if (!releases) return fail(noReleases);
+			const { found, versions, complete } = await fixesOf([issue], releases, fetch);
+			const fix = found.get(issue);
+			const installed = installedVersion(process.cwd());
+			if (fix)
+				return text(
+					[
+						`#${issue} is in ${fix.releasedIn}${installed ? ` (this project has ${installed})` : ""}.`,
+						...fix.notes,
+					].join("\n\n")
+				);
+			return text(
+				`No release up to ${versions[0]} cites #${issue}${complete ? "" : " (newer ones could not be read)"}: not released yet, or closed without a change. ${REPO_URL}/issues/${issue}`
+			);
 		}
 	);
 
