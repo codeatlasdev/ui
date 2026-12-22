@@ -1,5 +1,5 @@
 name: Release
-run-name: Release ${{ inputs.tag || github.ref_name }}
+run-name: Release ${{ inputs.next && 'next' || inputs.tag || github.ref_name }}
 # CD only. A tag @codeatlasdev/ui@X.Y.Z (pushed by `bun run release`, scripts/release/release.ts) publishes that exact
 # version, or dispatch for an existing tag (re-run after a failure): bun run release --publish <tag>.
 # scripts/release/release-meta.ts validates the tag and writes the release notes.
@@ -7,6 +7,7 @@ run-name: Release ${{ inputs.tag || github.ref_name }}
 # Stable → dist-tag latest + ui.codeatlas.com.br (tag must be on main); X.Y.Z-beta.N → dist-tag beta
 # + beta.codeatlas-ui.pages.dev (any prerelease id). Every step is idempotent: re-running a
 # half-finished release skips what already exists. Keep this filename: npm trusts release.yml.
+# `next: true` (bun run release --next, #2193) publishes main as X.Y.Z-next.<time> on dist-tag next: verify and npm only.
 on:
   push:
     tags: ["@codeatlasdev/ui@*"]
@@ -14,8 +15,11 @@ on:
     inputs:
       tag:
         description: Existing tag to release (@codeatlasdev/ui@X.Y.Z[-pre.N])
-        required: true
         type: string
+      next:
+        description: Publish main as X.Y.Z-next.<time> on the dist-tag next (no tag, no GitHub Release, no docs)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,7 +28,7 @@ env:
   TAG: ${{ inputs.tag || github.ref_name }}
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ inputs.next && 'next' || inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -39,14 +43,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ env.TAG }}
+          ref: ${{ inputs.next && 'refs/heads/main' || format('refs/tags/{0}', env.TAG) }}
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
       - id: meta
         name: Version and channel
+        env:
+          NEXT: ${{ inputs.next }}
         run: |
-          bun scripts/release/release-meta.ts check "$TAG" | tee -a "$GITHUB_OUTPUT"
+          set -o pipefail
+          if [ "$NEXT" = true ]; then set -- next; else set -- check "$TAG"; fi
+          bun scripts/release/release-meta.ts "$@" | tee -a "$GITHUB_OUTPUT"
       - if: steps.meta.outputs.channel == 'latest'
         name: Stable tags must be on main
         run: git merge-base --is-ancestor HEAD origin/main || { echo "::error::stable tag must point to a commit on main"; exit 1; }
@@ -95,6 +103,7 @@ jobs:
   github-release:
     name: GitHub Release
     needs: [verify, publish]
+    if: needs.verify.outputs.channel != 'next'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -129,6 +138,7 @@ jobs:
   site:
     name: Deploy docs
     needs: [verify, publish]
+    if: needs.verify.outputs.channel != 'next'
     runs-on: ubuntu-24.04
     # The site build with OG cards took 7 min for 4.6.0 and passed 15 for 5.0.0 (451 demos, run 47425746845, #1777).
     timeout-minutes: 30

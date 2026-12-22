@@ -4,6 +4,7 @@ import {
 	changelogSection,
 	checkTag,
 	GITHUB_BODY_MAX,
+	nextVersion,
 	releaseNotes,
 	versionSteps,
 } from "../../../../scripts/release/release-meta.ts";
@@ -15,6 +16,14 @@ describe("release tag", () => {
 			channel: "latest",
 		});
 		expect(checkTag("@codeatlasdev/ui@2.4.0-beta.3", "2.4.0-beta.3").channel).toBe("beta");
+	});
+	it("a build of main without a tag goes to `next` (#2193)", () => {
+		expect(nextVersion("5.2.0-next.20261222120000")).toEqual({
+			version: "5.2.0-next.20261222120000",
+			channel: "next",
+		});
+		// Nothing pending, so nothing was stamped: never publish the stable version under `next`.
+		expect(() => nextVersion("5.1.0")).toThrow("no pending changesets");
 	});
 	it("rejects a tag that is not the package version", () => {
 		expect(() => checkTag("@codeatlasdev/ui@2.4.1", "2.4.0")).toThrow("!= packages/ui version");

@@ -127,8 +127,11 @@ const workarounds: Command = (a, { dist }) => {
 	const parts: PartsData | undefined = existsSync(partsFile)
 		? JSON.parse(readFileSync(partsFile, "utf8"))
 		: undefined;
+	const releasesFile = join(dist, "releases.json");
 	return runWorkarounds(paths, {
 		parts,
+		releases: existsSync(releasesFile) ? JSON.parse(readFileSync(releasesFile, "utf8")) : undefined,
+		closedIn: a.flag("closed-in"),
 		strict: a.has("strict"),
 		pendingOnly: a.has("pending"),
 		json: a.has("json"),
