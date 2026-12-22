@@ -10,6 +10,7 @@ export const CRAFT_DETECTORS = [
 	"touching-blocks",
 	"outside-nav",
 	"zero-wall",
+	"mixed-language",
 ] as const;
 
 /** The name of a detector of {@link CRAFT_DETECTORS}. */

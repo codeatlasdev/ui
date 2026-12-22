@@ -1,29 +1,13 @@
 <script lang="ts">
-  // Settings shared by the admin and app templates: same tabs and sections; each passes its copy,
-  // its language list, its sessions and the two layout switches that genuinely differ.
-  import type { Snippet } from 'svelte';
+  // Settings shared by the admin and app templates.
   import {
     AppSettings, FormSection, TextField, Select, Switch,
-    Button, SettingItem, Divider, Avatar, Flex, Chip, Card, SimpleTable,
+    Button, SettingItem, Divider, Avatar, Flex, Chip, Card, IconTile, SimpleTable,
   } from '@codeatlasdev/ui';
-  import { Settings, Bell, Users, Shield, AlertTriangle, Save } from '@lucide/svelte';
-
-  interface Props {
-    langOpts: { value: string; label: string }[];
-    sessions: { device: string; ip: string; last: string; current: boolean }[];
-    /** Section layout of the notification/security/danger groups (the admin template uses "list"). */
-    listLayout?: 'list';
-    /** Wraps the IP-range field (the admin template pads it with a div); the field renders bare without it. */
-    ipFieldWrap?: Snippet<[Snippet]>;
-    copy: {
-      timezoneLabel: string; dangerTitle: string; dangerDesc: string; deleteDesc: string;
-      emailDesc: string; paymentEventsDesc: string; deployLabel: string; deployDesc: string;
-      perfDesc: string; digestDesc: string; invite: string; mfaDesc: string; ssoDesc: string;
-      accessTitle: string; accessDesc: string; ipLabel: string; ipDesc: string;
-      ipRangesLabel: string; ipRangesDesc: string; sessionsTitle: string; currentChip: string; revoke: string;
-    };
-  }
-  let { langOpts, sessions, listLayout, ipFieldWrap, copy }: Props = $props();
+  import {
+    AlertTriangle, Bell, Bug, CalendarDays, CreditCard, Gauge, KeyRound, LogIn, Network, Rocket, Save, Settings, Shield, UserPlus, Users,
+  } from '@lucide/svelte';
+  import { langOpts, members, roleOpts, sessions, tzOpts } from './settings-data';
 
   // General
   let workspaceName = $state('CodeAtlas Inc.');
@@ -45,25 +29,6 @@
   let ssoEnabled = $state(false);
   let ipAllow    = $state(false);
   let ipRange    = $state('');
-
-  const members = [
-    { name: 'Ana Lima',    email: 'ana@acme.com',   role: 'Admin',  status: 'active'  },
-    { name: 'Carlos Melo', email: 'carlos@apex.io', role: 'Editor', status: 'active'  },
-    { name: 'Diana Kwan',  email: 'diana@nova.dev', role: 'Viewer', status: 'pending' },
-    { name: 'Eduardo S.',  email: 'edu@mesh.ai',    role: 'Editor', status: 'active'  },
-  ];
-
-  const tzOpts   = [
-    { value: 'america-sao-paulo', label: 'America/Sao_Paulo (UTC-3)' },
-    { value: 'america-new-york',  label: 'America/New_York (UTC-4)'  },
-    { value: 'europe-london',     label: 'Europe/London (UTC+1)'     },
-    { value: 'asia-tokyo',        label: 'Asia/Tokyo (UTC+9)'        },
-  ];
-  const roleOpts = [
-    { value: 'Admin',  label: 'Admin'  },
-    { value: 'Editor', label: 'Editor' },
-    { value: 'Viewer', label: 'Viewer' },
-  ];
 
   const TABS = [
     { value: 'general',       label: 'General',       icon: Settings },
@@ -91,20 +56,24 @@
     <!-- ── General ──────────────────────────────────────────────── -->
     {#if tab === 'general'}
       <FormSection title="Workspace" description="Basic information about your workspace.">
+        <div class="identity">
+          <Avatar alt={workspaceName} shape="rounded" size="lg" />
+          <Button variant="outlined" size="sm">Change logo</Button>
+        </div>
         <TextField label="Workspace name" bind:value={workspaceName} />
         <TextField
           label="URL slug"
           bind:value={workspaceSlug}
           description="app.codeatlas.dev/{workspaceSlug}"
         />
-        <Select label={copy.timezoneLabel} bind:value={timezone} options={tzOpts} />
+        <Select label="Timezone" bind:value={timezone} options={tzOpts} />
         <Select label="Language" bind:value={language} options={langOpts} />
       </FormSection>
 
-      <FormSection title={copy.dangerTitle} description={copy.dangerDesc} layout={listLayout}>
+      <FormSection title="Danger Zone" description="Irreversible actions. Proceed with caution." layout="list">
         <SettingItem
           label="Delete workspace"
-          description={copy.deleteDesc}
+          description="Permanently delete this workspace and all its data."
         >
           <Button variant="outlined" size="sm" class="ca-btn-danger">
             {#snippet leading()}<AlertTriangle size={14} />{/snippet}
@@ -116,30 +85,36 @@
 
     <!-- ── Notifications ────────────────────────────────────────── -->
     {#if tab === 'notifications'}
-      <FormSection title="Email" description={copy.emailDesc} layout={listLayout}>
+      <FormSection title="Email" description="Choose which events trigger an email to you." layout="list">
         <SettingItem label="New user signed up" description="Email on every new registration.">
+          {#snippet icon()}<IconTile icon={UserPlus} tone="cat-1" size="sm" />{/snippet}
           <Switch bind:checked={emailOnSignup} />
         </SettingItem>
         <Divider />
-        <SettingItem label="Payment events" description={copy.paymentEventsDesc}>
+        <SettingItem label="Payment events" description="Charges, failures, and refunds.">
+          {#snippet icon()}<IconTile icon={CreditCard} tone="cat-4" size="sm" />{/snippet}
           <Switch bind:checked={emailOnPayment} />
         </SettingItem>
         <Divider />
         <SettingItem label="System errors" description="Critical errors and downtime alerts.">
+          {#snippet icon()}<IconTile icon={Bug} tone="cat-5" size="sm" />{/snippet}
           <Switch bind:checked={emailOnError} />
         </SettingItem>
       </FormSection>
 
-      <FormSection title="Push & In-App" description="Real-time notifications inside the platform." layout={listLayout}>
-        <SettingItem label={copy.deployLabel} description={copy.deployDesc}>
+      <FormSection title="Push & In-App" description="Real-time notifications inside the platform." layout="list">
+        <SettingItem label="Deployment notifications" description="When a deployment completes or fails.">
+          {#snippet icon()}<IconTile icon={Rocket} tone="cat-3" size="sm" />{/snippet}
           <Switch bind:checked={pushOnDeploy} />
         </SettingItem>
         <Divider />
-        <SettingItem label="Performance alerts" description={copy.perfDesc}>
+        <SettingItem label="Performance alerts" description="CPU, memory, and disk warnings.">
+          {#snippet icon()}<IconTile icon={Gauge} tone="cat-6" size="sm" />{/snippet}
           <Switch bind:checked={pushOnAlert} />
         </SettingItem>
         <Divider />
-        <SettingItem label="Weekly digest" description={copy.digestDesc}>
+        <SettingItem label="Weekly digest" description="Summary of key metrics every Monday.">
+          {#snippet icon()}<IconTile icon={CalendarDays} tone="cat-2" size="sm" />{/snippet}
           <Switch bind:checked={weeklyDigest} />
         </SettingItem>
       </FormSection>
@@ -149,7 +124,7 @@
     {#if tab === 'members'}
       <Card flush full>
         {#snippet headerActions()}
-          <Button variant="filled" size="sm">{copy.invite}</Button>
+          <Button variant="filled" size="sm">Invite member</Button>
         {/snippet}
         <SimpleTable>
           <thead>
@@ -185,50 +160,48 @@
 
     <!-- ── Security ─────────────────────────────────────────────── -->
     {#if tab === 'security'}
-      <FormSection title="Authentication" description="Control how members sign in." layout={listLayout}>
-        <SettingItem label="Two-factor authentication" description={copy.mfaDesc}>
+      <FormSection title="Authentication" description="Control how members sign in." layout="list">
+        <SettingItem label="Two-factor authentication" description="Require 2FA for all workspace members.">
+          {#snippet icon()}<IconTile icon={KeyRound} tone="cat-3" size="sm" />{/snippet}
           <Switch bind:checked={mfa} />
         </SettingItem>
         <Divider />
-        <SettingItem label="Single sign-on (SSO)" description={copy.ssoDesc}>
+        <SettingItem label="Single sign-on (SSO)" description="Allow login via SAML or OIDC provider.">
+          {#snippet icon()}<IconTile icon={LogIn} tone="cat-1" size="sm" />{/snippet}
           <Switch bind:checked={ssoEnabled} />
         </SettingItem>
       </FormSection>
 
-      <FormSection title={copy.accessTitle} description={copy.accessDesc} layout={listLayout}>
-        <SettingItem label={copy.ipLabel} description={copy.ipDesc}>
+      <FormSection title="Access Control" description="Restrict access by IP." layout="list">
+        <SettingItem label="IP allowlist" description="Only allow access from specific IP ranges.">
+          {#snippet icon()}<IconTile icon={Network} tone="cat-6" size="sm" />{/snippet}
           <Switch bind:checked={ipAllow} />
         </SettingItem>
         {#if ipAllow}
           <Divider />
-          {#snippet ipField()}
+          <div class="ip-ranges">
             <TextField
-              label={copy.ipRangesLabel}
+              label="Allowed IP ranges"
               bind:value={ipRange}
               placeholder="192.168.1.0/24, 10.0.0.1"
-              description={copy.ipRangesDesc}
+              description="Comma-separated CIDR ranges."
             />
-          {/snippet}
-          {#if ipFieldWrap}
-            {@render ipFieldWrap(ipField)}
-          {:else}
-            {@render ipField()}
-          {/if}
+          </div>
         {/if}
       </FormSection>
 
-      <Card title={copy.sessionsTitle} flush full>
+      <Card title="Active Sessions" flush full>
         {#each sessions as s}
           <div class="session-row">
             <div>
               <p class="session-device">
                 {s.device}
-                {#if s.current}<Chip label={copy.currentChip} size="sm" variant="brand" />{/if}
+                {#if s.current}<Chip label="current" size="sm" variant="brand" />{/if}
               </p>
               <p class="session-meta">{s.ip} · {s.last}</p>
             </div>
             {#if !s.current}
-              <Button variant="ghost" size="sm">{copy.revoke}</Button>
+              <Button variant="ghost" size="sm">Revoke</Button>
             {/if}
           </div>
         {/each}
@@ -238,7 +211,8 @@
 </AppSettings>
 
 <style>
-
+  .identity  { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--ca-space-4); }
+  .ip-ranges { padding-top: var(--ca-space-3); }
   .member-name   { margin: 0; font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
   .member-email  { margin: 0; font-size: var(--ca-font-size-micro); color: var(--ca-text-hint); }
 

@@ -12,6 +12,7 @@
  * | `zero-wall` | numbers that all read zero beside an empty chart (#2235) |
  * | `cell-offset` | a table column that starts a few pixels off its header (#2237) |
  * | `colorless-screen` | an app screen where only the controls and the statuses have a colour (#2237) |
+ * | `mixed-language` | a button or a title in English on a Portuguese screen, or the reverse (#2300) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -43,6 +44,7 @@ const IN_PAGE: Record<CraftDetectorName, () => Promise<() => Finding[]>> = {
 	"touching-blocks": async () => (await import("./touching-blocks.js")).touchingBlocksInPage,
 	"outside-nav": async () => (await import("./outside-nav.js")).outsideNavInPage,
 	"zero-wall": async () => (await import("./zero-wall.js")).zeroWallInPage,
+	"mixed-language": async () => (await import("./mixed-language.js")).mixedLanguageInPage,
 };
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */

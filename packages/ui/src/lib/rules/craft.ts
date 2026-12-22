@@ -109,5 +109,18 @@ export const craft: RuleTopic = {
 			checkable: "dom",
 			detector: "colorless-screen",
 		},
+		{
+			id: "mixed-language",
+			title: "One screen, one language",
+			check:
+				"Buttons, labels, tabs, table headers and section titles are in one language, the one `<html lang>` names.",
+			why: "One leftover word looks unfinished, and a wrong `lang` makes a screen reader mispronounce the page.",
+			fix: "Translate the text, set `lang`, and pass the library its `locale` (`I18nProvider`). A brand or a quote gets a `lang` of its own.",
+			strength: "heuristic",
+			sources: [],
+			severity: "warn",
+			checkable: "dom",
+			detector: "mixed-language",
+		},
 	],
 };
