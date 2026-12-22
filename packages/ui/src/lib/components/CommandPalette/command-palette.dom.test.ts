@@ -1,14 +1,20 @@
 import { describe, expect, it } from "bun:test";
+import { createRawSnippet } from "svelte";
 import {
 	allByRole,
 	checkA11y,
 	click,
+	fill,
+	press,
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
-import CommandPalette from "./CommandPalette.svelte";
+import CommandPalette, { type CommandResult } from "./CommandPalette.svelte";
 
+const Icon = createRawSnippet(() => ({ render: () => "<svg data-icon></svg>" }));
 const options = () => allByRole(document.body, "option");
+
+const input = () => document.querySelector<HTMLInputElement>(".ca-cmd-search__input")!;
 
 describe("CommandPalette rows", () => {
 	it("shows the shortcut in words and keys, and marks a danger command (#2348)", async () => {
@@ -34,5 +40,53 @@ describe("CommandPalette rows", () => {
 		expect(await checkA11y(document.body)).toHaveNoViolations();
 		await click(row);
 		expect(ran).toBe(1);
+	});
+
+	const results: CommandResult[] = [
+		{ id: "1", label: "Invoice 1", path: "/i/1", icon: Icon as never, description: "Overdue" },
+		{ id: "2", label: "Invoice 2", path: "/i/2" },
+	];
+
+	it("shows a result's icon and description; Enter and click still select (#2376)", async () => {
+		const picked: string[] = [];
+		render(CommandPalette, {
+			open: true,
+			modules: [],
+			onNavigate: () => {},
+			onSelect: (r) => picked.push(r.id),
+			search: async () => results,
+			searchDebounce: 0,
+		});
+		await fill(await until(input), "inv");
+		const [first, second] = await until(() => (options().length === 2 ? options() : null));
+		expect(first.querySelector("[data-icon]")).not.toBeNull();
+		expect(first.textContent).toContain("Overdue");
+		expect(second.textContent?.trim()).toBe("Invoice 2");
+		await press(input(), "ArrowDown");
+		await press(input(), "Enter");
+		expect(picked).toEqual(["2"]);
+	});
+
+	it("renders the result snippet inside the option (#2376)", async () => {
+		const paths: string[] = [];
+		const result = createRawSnippet<[CommandResult, { active: boolean }]>((r, state) => ({
+			render: () => `<b>${r().label}:${state().active}</b>`,
+		}));
+		render(CommandPalette, {
+			open: true,
+			modules: [],
+			onNavigate: (path) => paths.push(path),
+			search: async () => results,
+			searchDebounce: 0,
+			result,
+		});
+		await fill(await until(input), "inv");
+		const rows = await until(() => (options().length === 2 ? options() : null));
+		expect(rows.map((r) => r.querySelector("b")?.textContent)).toEqual([
+			"Invoice 1:true",
+			"Invoice 2:false",
+		]);
+		await click(rows[0]);
+		expect(paths).toEqual(["/i/1"]);
 	});
 });

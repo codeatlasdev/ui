@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLDialogAttributes } from 'svelte/elements';
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { focusTextField } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { commandPalette } from '../../i18n/groups/commandPalette.js';
@@ -26,6 +26,9 @@
     group?: string;
     /** Path passed to `onNavigate` when the item is activated. */
     path: string;
+    icon?: IconComponent;
+    /** Secondary text shown after the label. */
+    description?: string;
   }
 
   /**
@@ -73,6 +76,8 @@
      * pattern). Returns `CommandResult[]`.
      */
     search?: (query: string, signal: AbortSignal) => Promise<CommandResult[]>;
+    /** Replaces the body of a server result's row. It renders inside the option: text and graphics, no controls. */
+    result?: Snippet<[CommandResult, { active: boolean }]>;
     /** Debounce delay (ms) before `search` is called after the last keystroke. Default 200. */
     searchDebounce?: number;
     /**
@@ -94,6 +99,7 @@
     query              = $bindable(''),
     minQueryLength     = 1,
     search: searchFn,
+    result: resultBody,
     searchDebounce     = 200,
     shortcut           = true,
     history            = true,
@@ -281,19 +287,14 @@
       item.run();
       return;
     }
-    // Server result: call onSelect if provided, otherwise navigate
-    if ('id' in item && !('icon' in item)) {
-      const r = item as CommandResult;
-      if (onSelect) {
-        open = false;
-        onSelect(r);
-      } else {
-        onNavigate(r.path);
-        // close happens on keyup for keyboard, immediately for click
-      }
+    // Server result: call onSelect if provided. A route of `modules` carries its module's label.
+    if (!('moduleLabel' in item) && onSelect) {
+      open = false;
+      onSelect(item);
       return;
     }
-    onNavigate((item as FlatItem).path);
+    // Close happens on keyup for keyboard, immediately for click.
+    onNavigate(item.path);
   }
 
   function clickItem(item: AnyItem) {
@@ -371,9 +372,9 @@
       aria-label={t().commandPalette.commands}
       aria-busy={searchStatus === 'loading' ? 'true' : undefined}
     >
-      {#snippet optionRow(item: AnyItem, module?: string)}
+      {#snippet optionRow(item: AnyItem, module?: string, custom?: typeof resultBody)}
         {@const i = indexOf.get(item) ?? -1}
-        <CommandPaletteItem {item} {module} active={i === selectedIndex} onclick={() => clickItem(item)} onmousemove={() => (selectedIndex = i)} />
+        <CommandPaletteItem {item} {module} {custom} active={i === selectedIndex} onclick={() => clickItem(item)} onmousemove={() => (selectedIndex = i)} />
       {/snippet}
       {#snippet commandRow(command: PaletteCommand, withGroup: boolean)}
         {@render optionRow(command, withGroup ? (command.group ?? t().commandPalette.actions) : undefined)}
@@ -401,7 +402,7 @@
             <div class="ca-cmd-group">
               {#if groupLabel}<div class="ca-cmd-group__label">{groupLabel}</div>{/if}
               {#each items as item}
-                {@render optionRow(item)}
+                {@render optionRow(item, undefined, resultBody)}
               {/each}
             </div>
           {/each}
