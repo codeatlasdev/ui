@@ -3,6 +3,9 @@
 // render and the rules are tested without a browser.
 
 import { foldText, searchItems } from "../utils/search.js";
+import type { SearchSuggestion } from "./search-suggestion.js";
+
+export type { SearchSuggestion };
 
 /** What a key press means in a choice list. */
 export interface ChoiceKeyInput {
@@ -71,14 +74,6 @@ export function choiceKeyAction(input: ChoiceKeyInput): ChoiceKeyAction {
 		return enabled[index] ? { kind: "pick", index } : NONE;
 	}
 	return filterable ? { kind: "filter", text: filter + key } : NONE;
-}
-
-/** A suggestion a search step can offer. */
-export interface SearchSuggestion {
-	value: string;
-	label: string;
-	/** A document number (CPF/CNPJ) the suggestion is found by, in any formatting. */
-	digits?: string;
 }
 
 export interface SearchEnterInput {

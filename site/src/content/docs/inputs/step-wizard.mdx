@@ -66,6 +66,8 @@ One answer out of a few, with no scroll of its own: 8 options per page and "Show
 
 ## StepSearch
 
+A suggestion with `sublabel` shows it on a second line, part of the option's name, to tell equal names apart; the stored entry and the exact-name match use `label` only.
+
 A search that never guesses. The text typed is always offered as a new entry ("New: “x”"). **Enter uses a suggestion only when it was highlighted or its exact name was typed** (accent, case and spacing ignored; a CPF or CNPJ by its digits through `SearchSuggestion.digits`); otherwise the typed text becomes the new entry. While a request runs Enter waits for the answer, and an answer to an older text is never used. `search(query, { signal })` gets an abort signal.
 
 ## StepList
@@ -110,4 +112,4 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
   { name: "fillParent, topAligned", type: "boolean", default: "false", description: "A growing step fills the screen; a short step starts at the top." },
 ]} />
 
-`.ca-step-wizard`, `__body`, `__inner`, `__chips`, `__chip`, `__question`, `__hint`, `__field`, `__input`, `__error`, `__review`, `__rows`, `__row`, `__change`, `__footer`, `__hints`, `__actions`; `.ca-choice`, `__filter`, `__list`, `__option`, `__num`, `__badge`, `__more`, `__empty`; `.ca-step-search`; `.ca-step-list`. The height is `--ca-step-wizard-height` (default `--ca-app-h`) and the reading width `--ca-step-wizard-width` (default 40rem).
+`.ca-step-wizard`, `__body`, `__inner`, `__chips`, `__chip`, `__question`, `__hint`, `__field`, `__input`, `__error`, `__review`, `__rows`, `__row`, `__change`, `__footer`, `__hints`, `__actions`; `.ca-choice`, `__filter`, `__list`, `__option`, `__num`, `__badge`, `__more`, `__empty`; `.ca-step-search`, `__sublabel`; `.ca-step-list`. The height is `--ca-step-wizard-height` (default `--ca-app-h`) and the reading width `--ca-step-wizard-width` (default 40rem).

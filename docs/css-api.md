@@ -477,7 +477,7 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 `.ca-choice` `.ca-choice__badge` `.ca-choice__badge--off` `.ca-choice__check` `.ca-choice__empty` `.ca-choice__filter` `.ca-choice__hint` `.ca-choice__label` `.ca-choice__list` `.ca-choice__more` `.ca-choice__num` `.ca-choice__option` `.ca-choice__text`
 
-`.ca-step-search` `.ca-step-search__input` `.ca-step-search__list` `.ca-step-search__option` `.ca-step-search__option--new` `.ca-step-search__status` `.ca-step-search__status--error`
+`.ca-step-search` `.ca-step-search__input` `.ca-step-search__list` `.ca-step-search__option` `.ca-step-search__option--new` `.ca-step-search__status` `.ca-step-search__status--error` `.ca-step-search__sublabel`
 
 `.ca-step-list` `.ca-step-list__btn` `.ca-step-list__btn--add` `.ca-step-list__btn--danger` `.ca-step-list__btn--primary` `.ca-step-list__control` `.ca-step-list__count` `.ca-step-list__error` `.ca-step-list__field` `.ca-step-list__form` `.ca-step-list__item` `.ca-step-list__item-text` `.ca-step-list__items` `.ca-step-list__label`
 
