@@ -135,6 +135,7 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "virtualize", type: "boolean", default: "false", description: "Renders only the rows in view, with spacer rows for the rest. Simple mode drops the pages and scrolls every row; controlled mode windows each page. The region is bounded by `maxHeight` (default `min(32rem, 70dvh)`). Ignored with `groupBy`, `onReorder` and on phone cards." },
   { name: "onCellEdit", type: "(e: DataTableCellEdit<TData>) => void | string | Promise<void | string>", default: "undefined", description: "Makes the columns with `meta.editable` editable in place and reports `{ row, rowId, column, value, previous }`. Apply it to `data` yourself. A returned string refuses the value and keeps the field open." },
   { name: "pageSize", type: "number", default: "10", description: "Rows per page in simple mode." },
+  { name: "pageSizes", type: "number[]", default: "[10, 20, 50, 100]", description: "Choices of the rows-per-page select. The current size is added when missing." },
   { name: "hasActiveFilters", type: "boolean", default: "undefined", description: "Treats the table as filtered: the empty state reports no results instead of showing `emptyState`." },
   { name: "emptyState", type: "Snippet", default: "undefined", description: "Custom content shown when there is no data and no active filter." },
   { name: "children", type: "Snippet", default: "undefined", description: "Filter chips such as `DataTableFacetedFilter`, rendered in the toolbar." },
@@ -191,9 +192,22 @@ The toolbar always includes `DataTableColumnToggle` on its right side.
 <Props for="DataTablePagination" title="DataTablePagination props" rows={[
   { name: "table", type: "CaTable<TData>", description: "Table instance from `createCaTable`. Required." },
   { name: "total", type: "number", description: "Total row count shown next to the page indicator. Required." },
+  { name: "pageSizes", type: "number[]", default: "[10, 20, 50, 100]", description: "Choices of the page size select. The current size is added when missing." },
 ]} />
 
-It renders a page size select (10, 20, 50 or 100 rows), a `page / pages` indicator and previous and next buttons.
+It renders a page size select, a `page / pages` indicator and previous and next buttons. Every string and number of the table follows the app's locale (`setLocale` or `I18nProvider`).
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type User = { name: string };
+  let { users }: { users: User[] } = $props();
+  const col = createCaColumnHelper<User>();
+  const columns = col.columns([col.accessor("name", { header: "Name" })]);
+</script>
+
+<DataTable {columns} data={users} pageSize={25} pageSizes={[25, 50]} />
+```
 
 <Props for="DataTableColumnHeader" title="DataTableColumnHeader props" rows={[
   { name: "column", type: "CaColumn<TData, TValue>", description: "Column the header belongs to. Required." },

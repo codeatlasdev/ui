@@ -4,6 +4,7 @@
   import { ROW_CONTROL } from '../../primitives/selectors.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
   import { tableMessages } from './table-messages.js';
   import { onMount, untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -35,10 +36,8 @@
   import { readPersisted, writePersisted, type DataTableDensity } from './table-persist.js';
   import { windowRange } from './table-window.js';
   const t = useMessages(dataTable, tableGroup);
-  const locale = useLocale();
+  const locale = useLocale(), number = numberWriter(locale);
   const tm = $derived(tableMessages(locale()));
-
-
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     columns:               ColumnDef<typeof caTableFeatures, TData>[];
@@ -88,6 +87,8 @@
     onCellEdit?:           (e: DataTableCellEdit<TData>) => void | string | Promise<void | string>;
     /** Rows per page in simple mode (default 10). */
     pageSize?:             number;
+    /** Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. */
+    pageSizes?:            number[];
     searchPlaceholder?:    string;
     isLoading?:            boolean;
     isExporting?:          boolean;
@@ -142,6 +143,7 @@
     virtualize = false,
     onCellEdit,
     pageSize = 10,
+    pageSizes,
     searchPlaceholder,
     isLoading,
     isExporting,
@@ -492,7 +494,7 @@
       {@render groupLabel({ group, count })}
     {:else}
       <span>{group}</span>
-      <span class="ca-datatable__group-count">{count}</span>
+      <span class="ca-datatable__group-count">{number(count)}</span>
     {/if}
   </button>
 {/snippet}
@@ -731,7 +733,7 @@
   {/if}
 
   {#if !(windowed && isSimple)}
-    <DataTablePagination {table} total={resolvedTotal} />
+    <DataTablePagination {table} total={resolvedTotal} {pageSizes} />
   {/if}
 
   {#if confirming}

@@ -1,32 +1,30 @@
 <script lang="ts" generics="TData extends RowData">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import type { CaTable } from './table-hook.svelte.js';
   import type { RowData } from '@tanstack/svelte-table';
-  const t = useMessages(dataTable);
+  const t = useMessages(dataTable), number = numberWriter(useLocale());
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     class?: string;
     table: CaTable<TData>;
     total: number;
+    /** Choices of the rows-per-page select (default 10, 20, 50, 100). The current size is always one of them. */
+    pageSizes?: number[];
   }
 
-  let { class: className = '', table, total, ...rest }: Props = $props();
+  let { class: className = '', table, total, pageSizes = [10, 20, 50, 100], ...rest }: Props = $props();
 
   const pagination  = $derived(table.atoms.pagination.get());
   const pageCount   = $derived(table.getPageCount());
   const canPrev     = $derived(table.getCanPreviousPage());
   const canNext     = $derived(table.getCanNextPage());
 
-  const PAGE_SIZES = [
-    { value: '10',  label: '10'  },
-    { value: '20',  label: '20'  },
-    { value: '50',  label: '50'  },
-    { value: '100', label: '100' },
-  ];
+  const sizes = $derived([...new Set([...pageSizes, pagination.pageSize])].sort((a, b) => a - b));
 </script>
 
 <div {...rest} class="ca-dt-pagination {className}">
@@ -39,8 +37,8 @@
       value={String(pagination.pageSize)}
       onchange={(e) => table.setPageSize(Number((e.target as HTMLSelectElement).value))}
     >
-      {#each PAGE_SIZES as opt}
-        <option value={opt.value}>{opt.label}</option>
+      {#each sizes as size (size)}
+        <option value={String(size)}>{number(size)}</option>
       {/each}
     </select>
   </div>
@@ -48,9 +46,9 @@
   <!-- Count + prev/next -->
   <div class="ca-dt-pagination__nav">
     <span class="ca-dt-pagination__count">
-      {pagination.pageIndex + 1} / {pageCount || 1}
+      {number(pagination.pageIndex + 1)} / {number(pageCount || 1)}
       &middot;
-      {total.toLocaleString()}
+      {number(total)}
     </span>
     <button
       class="ca-dt-pagination__btn"

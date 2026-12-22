@@ -26,6 +26,9 @@ export const dataTable = defineGroup("dataTable", {
 		sortAscending: (column: string) => `${column}, ascending`,
 		sortDescending: (column: string) => `${column}, descending`,
 		actionsFor: (row: string) => `Actions: ${row}`,
+		/** `text` is `n` written in the app's locale, as in every count below. */
+		results: (n: number, text: string) => `${text} ${n === 1 ? "result" : "results"}`,
+		selected: (_n: number, text: string) => `${text} selected`,
 	},
 	"pt-BR": {
 		export: "Exportar CSV",
@@ -52,5 +55,7 @@ export const dataTable = defineGroup("dataTable", {
 		sortAscending: (column) => `${column}, crescente`,
 		sortDescending: (column) => `${column}, decrescente`,
 		actionsFor: (row) => `Ações: ${row}`,
+		results: (n, text) => `${text} ${n === 1 ? "resultado" : "resultados"}`,
+		selected: (n, text) => `${text} ${n === 1 ? "selecionado" : "selecionados"}`,
 	},
 });

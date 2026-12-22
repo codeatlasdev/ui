@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { uid } from '../../utils/index.js';
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
@@ -7,8 +8,7 @@
   import { PlusCircle, Check } from '@lucide/svelte';
   import Badge from '../Badge/Badge.svelte';
   import './data-table-controls.css';
-  const t = useMessages(dataTable);
-
+  const t = useMessages(dataTable), number = numberWriter(useLocale());
   interface Props {
     title:             string;
     /** facets: raw key → count, from server */
@@ -58,7 +58,7 @@
     {#if selected.length > 0}
       <span class="ca-facet__sep" aria-hidden="true"></span>
       {#if selected.length > 2}
-        <span class="ca-facet__badge">{selected.length} selected</span>
+        <span class="ca-facet__badge">{t().dataTable.selected(selected.length, number(selected.length))}</span>
       {:else}
         {#each selected as v}
           <span class="ca-facet__badge">{labelMap[v] ?? v}</span>
@@ -97,7 +97,7 @@
               {#if isSelected}<Check size={11} stroke-width={3} />{/if}
             </span>
             <span class="ca-facet__item-label">{label}</span>
-            <span class="ca-facet__count">{count}</span>
+            <span class="ca-facet__count">{number(count)}</span>
           </button>
         {/each}
         {#if options.length === 0}
