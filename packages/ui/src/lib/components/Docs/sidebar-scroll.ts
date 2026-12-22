@@ -32,6 +32,9 @@ export function saveSidebar(aside: HTMLElement, key: string): void {
  * Inline script tag placed right after the sidebar element in the server markup. Built here, not
  * in DocsShell's markup: Vite's dependency scan would read a `<script>` there as a script block
  * (tests/svelte-script-tags.test.ts).
+ *
+ * The server and the client bundle print `restoreSidebar` differently. The script has run before hydration, so
+ * DocsShell ignores Svelte's `hydration_html_changed` for it (#2162).
  */
 export function sidebarScript(key: string): string {
 	const arg = JSON.stringify(key).replace(/</g, "\\u003c");

@@ -144,7 +144,7 @@
     >
       <DocsNav {groups} {pathname} label={activeSection?.label ?? t().docs.nav} />
     </aside>
-    {@html sidebarScript(sidebarKey)}
+    <!-- svelte-ignore hydration_html_changed -->{@html sidebarScript(sidebarKey)}
   {/if}
 
   <main
