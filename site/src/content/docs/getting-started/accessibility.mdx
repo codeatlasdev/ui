@@ -278,8 +278,10 @@ const seen = simulateCvd("#16a34a", "deutan"); // the green, as a deuteranope se
 `@codeatlasdev/ui/testing` is the helper the library uses on its own components: axe-core run after animations settle, with the library's known exceptions, plus `withTheme`, `coarsePointer` and `measure` for the theme matrix, touch devices and fidelity checks, and `expectOpaqueSurface` for the opaque-overlay contract. It takes any `Element` or `Document`, so it works in Vitest browser mode, Playwright component tests or any DOM test environment. `axe-core` is an optional peer dependency: install it where you import the helper.
 
 ```bash
-bun add -d axe-core
+bun add -d axe-core@4.14.0
 ```
+
+Not 4.14.1: it misses an open modal over the iOS scroll lock and fails `target-size` for controls behind it ([details](/docs/concepts/release-audit/#1-accessibility-axe)).
 
 ```ts
 import { render } from "vitest-browser-svelte";
