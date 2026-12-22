@@ -13,6 +13,7 @@ import {
 } from "../../src/lib/theme/define.ts";
 import { DESIGN_STYLES } from "../../src/lib/theme/styles.ts";
 import { LIB } from "./paths.ts";
+import { FAMILY_GROUPS } from "./token-families.ts";
 import { kindOf } from "./token-kind.ts";
 
 // ── tokens ────────────────────────────────────────────────────────────────────
@@ -153,15 +154,6 @@ export function publicTokenNames(core: Iterable<string>): string[] {
 		]),
 	].sort();
 }
-
-/** Tokens no stylesheet divider names (the generated preset sheets, `defineTheme` roles, springs): their family. */
-const FAMILY_GROUPS: readonly [RegExp, string][] = [
-	[/^--ca-text-(?:title|heading|body|label|caption|num)-/, "Typography"],
-	[/^--ca-semantic-/, "Semantic colours"],
-	[/^--ca-spring-/, "Springs"],
-	[/^--ca-(?:glass|glow|vibrancy|mat)-|^--ca-page-mesh$/, "Glass and surfaces"],
-	[/^--ca-(?:brand|surface|text|outline|focus|scrim|tooltip)-/, "Colour roles"],
-];
 
 export function buildTokens(): ManifestToken[] {
 	const out = new Map<string, RawToken>();

@@ -5,8 +5,8 @@ import { Glob } from "bun";
 import { kindOf as readKind } from "../../scripts/manifest/token-kind.ts";
 import { buildTokens, extractTokens } from "../../scripts/manifest/tokens.ts";
 import { buildCatalog } from "../../src/cli/check/catalog.ts";
-import type { TokenKind } from "../../src/cli/check/token-kinds.ts";
 import { checkSource } from "../../src/cli/check/source.ts";
+import type { TokenKind } from "../../src/cli/check/token-kinds.ts";
 
 const tokens = buildTokens();
 const kindOf = (name: string) => tokens.find((t) => t.name === name)?.kind;

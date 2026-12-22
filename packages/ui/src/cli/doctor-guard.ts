@@ -50,7 +50,9 @@ export function guardCommands(app: string): string[] {
 	const names = (path: string) =>
 		[path, basename(path), packageOf(join(ws.root, path)).name].filter((n) => n !== undefined);
 	const mentions = (text: string, path: string) =>
-		names(path).some((n) => new RegExp(`(?<![\\w-])${n.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(?![\\w-])`).test(text));
+		names(path).some((n) =>
+			new RegExp(`(?<![\\w-])${n.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(?![\\w-])`).test(text)
+		);
 	const others = ws.apps.filter((a) => a !== ws.path);
 	return [
 		...commandsOf(app),
