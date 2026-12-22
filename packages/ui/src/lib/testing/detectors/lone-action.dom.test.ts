@@ -33,7 +33,7 @@ describe("lone-action (#2416)", () => {
 		expect(await run(`<div data-at="16 72 358 36">${button()}</div>${list}`)).toEqual([
 			[
 				"warn",
-				'"Export" stands alone in an 84px row under the bar: make it an icon button in the bar',
+				'"Export" stands alone in a row of 84px under the bar: make it an icon button in the bar',
 			],
 		]);
 	});

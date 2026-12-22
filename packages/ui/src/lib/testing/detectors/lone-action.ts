@@ -85,7 +85,7 @@ export function craftInPage(): Finding[] {
 		{
 			detector: "lone-action",
 			severity: "warn",
-			message: `"${text}" stands alone in an ${Math.round(next - under)}px row under the bar: make it an icon button in the bar`,
+			message: `"${text}" stands alone in a row of ${Math.round(next - under)}px under the bar: make it an icon button in the bar`,
 			rect: { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height },
 			selector: w.__caSel(el),
 		},
