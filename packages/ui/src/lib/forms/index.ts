@@ -54,7 +54,8 @@ export type {
 	StepListField,
 	StepPersist,
 } from "./step-form.svelte.js";
-export { clearDrafts, createStepForm, prefillStepForm, StepForm } from "./step-form.svelte.js";
+export { clearDrafts } from "./step-draft.js";
+export { createStepForm, prefillStepForm, StepForm } from "./step-form.svelte.js";
 export type {
 	ChoiceKeyAction,
 	ChoiceKeyInput,

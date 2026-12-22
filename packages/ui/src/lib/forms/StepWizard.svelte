@@ -83,7 +83,7 @@
   let moved = $state(untrack(() => autofocus));
 
   /** Choice steps are `{#key}`ed by id, so their list starts fresh; this puts focus on the new step's field. */
-  const moves = $derived(`${form.index}:${form.isReviewing}`);
+  const moves = $derived(`${step?.id}:${form.isReviewing}`);
   $effect(() => {
     void moves;
     const initial = !seen;
@@ -163,7 +163,7 @@
   });
 
   const listFields = $derived(
-    step?.kind === 'list' ? (typeof step.fields === 'function' ? step.fields(form.values) : (step.fields ?? [])) : []
+    step?.kind === 'list' ? (typeof step.fields === 'function' ? step.fields(form.answers) : (step.fields ?? [])) : []
   );
   const inputMode = $derived(step?.kind === 'number' ? 'decimal' : step?.kind === 'date' || step?.kind === 'time' ? 'numeric' : undefined);
   const placeholder = $derived(

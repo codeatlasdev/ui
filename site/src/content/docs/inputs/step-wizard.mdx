@@ -36,6 +36,16 @@ import Props from "~/components/docs/Props.astro";
 - **Draft.** With `persist`, answers and the step are kept in `localStorage`. `scope` (the user id) keeps one person's draft from the next person at a shared PC; `ttlDays` drops an old one. A draft of an older version only reuses the answers whose shape still fits and returns to step 1 when its step no longer exists. `reset()` goes back to this form's initial answers and removes the draft; a send that works removes it too. On sign-out call `clearDrafts({ scope: user.id })`: it removes that user's drafts and keeps the others (without `scope` it removes all).
 - **Seeding.** `prefillStepForm(form, { name: "Ana" })` sets answers from outside (an AI agent, a link). They stay editable and the form opens on the first step still missing an answer, or on the review.
 
+## Conditional steps
+
+A step with `when(values)` exists only while it returns true. `form.steps`, the progress total, the chips, the review, validation and `onsubmit` all follow it.
+
+```js
+{ id: "detail", label: "Which other type?", kind: "text", when: (v) => v.type === "other" }
+```
+
+Hidden again, a step keeps its answer in `values` and in the draft, and shows it again if it comes back. Meanwhile it is sent empty (`""`, `[]` for a list, `null` for a search), and `validate`, `fields` and the `when` of later steps read it as empty too (`form.answers`). An answer changed from a chip or the review that adds a step asks it before going back.
+
 ## Step kinds
 
 | `kind` | Answer | Notes |
@@ -77,14 +87,15 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
 
 | Option | Description |
 |---|---|
-| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
+| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, when?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
 | `initialValues` | Starting answers. `reset()` returns to these. |
 | `persist` | `{ key, scope?, ttlDays? }`: keep a draft in `localStorage`, for that user and for that many days. |
 | `onsubmit` | `(values) => void \| Promise<void>`, called from the review. A rejection shows its message; a success clears the draft. |
 
 | `StepForm` | Description |
 |---|---|
-| `values` | The answers by step id. |
+| `values`, `answers` | The answers by step id; in `answers`, as sent, a hidden step's is empty. |
+| `steps` | The steps shown now. |
 | `index`, `current`, `isReviewing` | Where the person is. |
 | `error`, `stepError`, `submitError`, `submitting` | Why the person cannot go on, the message for this step, a failed send, a send in progress. |
 | `setValue(id, value \| (prev) => next)` | A function never loses an update when called twice in a row. |
