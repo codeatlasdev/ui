@@ -41,7 +41,12 @@ export function build(
 	// Every bar with its stack: the round end of a column goes on its last piece.
 	const stacks = c.series
 		.filter((s) => isBar(s) && !s.data.some(Array.isArray))
-		.map((s) => ({ of: s, data: s.data, stack: s.stack ?? (c.stacked ? "total" : undefined) }));
+		.map((s) => ({
+			of: s,
+			data: s.data,
+			colors: s.colors,
+			stack: s.stack ?? (c.stacked ? "total" : undefined),
+		}));
 
 	for (const s of c.series) {
 		const type = s.type ?? c.kind;

@@ -6,6 +6,7 @@ type Value = number | null | [number, number];
 interface Bar {
 	data: Value[];
 	stack?: string;
+	colors?: (string | undefined)[];
 }
 
 const R = 6;
@@ -16,7 +17,7 @@ export const endCorners = (horizontal: boolean, down = false): number[] =>
 
 const sign = (v: Value | undefined) => (typeof v === "number" ? Math.sign(v) : 0);
 
-/** The data of `bars[at]`; a value whose corners differ from `endCorners(horizontal)` carries its own. */
+/** The data of `bars[at]`; a value with a colour, or corners other than `endCorners(horizontal)`, carries its own. */
 export function barData(bars: Bar[], at: number, horizontal: boolean) {
 	const bar = bars[at];
 	const above = bar.stack ? bars.slice(at + 1).filter((b) => b.stack === bar.stack) : [];
@@ -24,7 +25,11 @@ export function barData(bars: Bar[], at: number, horizontal: boolean) {
 		const s = sign(value);
 		if (!s) return value;
 		const covered = above.some((b) => sign(b.data[i]) === s);
-		if (!covered && s > 0) return value;
-		return { value, itemStyle: { borderRadius: covered ? 0 : endCorners(horizontal, true) } };
+		const color = bar.colors?.[i];
+		const corners =
+			covered || s < 0 ? { borderRadius: covered ? 0 : endCorners(horizontal, true) } : undefined;
+		return color || corners
+			? { value, itemStyle: { ...corners, ...(color ? { color } : {}) } }
+			: value;
 	});
 }

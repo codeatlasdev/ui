@@ -11,6 +11,12 @@ export interface ChartSeries {
 	color?: string;
 }
 
+/** What was picked: the datum's index, and the series' name on `BarChart` and `LineChart`. */
+export interface ChartSelection {
+	index: number;
+	series?: string;
+}
+
 /** A series of `BarChart` or `LineChart`, which can mix both, stack in groups and use a second value axis. */
 export interface CartesianSeries extends Omit<ChartSeries, "data"> {
 	/** `null` leaves a gap. `[low, high]` points draw a band instead of a bar or a line. */
@@ -23,6 +29,8 @@ export interface CartesianSeries extends Omit<ChartSeries, "data"> {
 	stack?: string;
 	/** `right` uses a second value axis (on top when the chart is `horizontal`), with `rightValueFormatter`. */
 	axis?: "left" | "right";
+	/** Bar series only: a colour per category, over `color`; a hole keeps the series colour. */
+	colors?: (string | undefined)[];
 	/** Line series only. */
 	dashed?: boolean;
 	/** Line series and bands. Default `smooth`. */
@@ -46,6 +54,8 @@ export interface ReferenceLine {
 export interface ChartSlice {
 	name: string;
 	value: number;
+	/** This slice's own colour: a CSS colour or `var(--x)`. */
+	color?: string;
 }
 
 /** x/y point, optionally with a third dimension for bubble sizing. */

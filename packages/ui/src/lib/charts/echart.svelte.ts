@@ -16,6 +16,7 @@ interface Chart {
 	gradientSeries: () => readonly number[];
 	animate: () => boolean;
 	onhover: () => ((index: number | null) => void) | undefined;
+	ondatum: () => ((index: number, series?: string) => void) | undefined;
 }
 
 /** Call during init. */
@@ -54,6 +55,9 @@ export function useEChart(c: Chart): void {
 			ec = echarts;
 			chart = echarts.init(container, null, { renderer: "canvas", locale: "EN" });
 			chart.setOption(painted());
+			chart.on("click", (e) => {
+				if (e.componentType === "series") c.ondatum()?.(e.dataIndex, e.seriesName || undefined);
+			});
 			chart.on("mouseover", (e) => c.onhover()?.(e.dataIndex));
 			chart.on("mouseout", () => c.onhover()?.(null));
 			// rAF ensures flex/grid layout has settled before reading dimensions

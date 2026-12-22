@@ -31,12 +31,13 @@ Every slice is listed under the chart with its share, so the numbers are there w
 <Demo title="Animated proportions" description="Swap the data and the slices animate to the new proportions." src={AnimatedSrc}><Animated client:visible /></Demo>
 
 <Props for="PieChart" rows={[
-  { name: "data", type: "ChartSlice[]", description: "Slices as { name, value }." },
+  { name: "data", type: "ChartSlice[]", description: "Slices as { name, value, color? }." },
   { name: "donut", type: "boolean", default: "false", description: "Renders a ring instead of a solid pie." },
   { name: "rose", type: "boolean", default: "false", description: "Nightingale rose, where the slice radius scales with the value." },
   { name: "centerLabel", type: "{ value: string; label: string }", description: "Text centered in a donut, such as a KPI total. Use with donut." },
   { name: "valueFormatter", type: "(value: number) => string", description: "How the value of a slice is written on hover, beside its share. Default: the locale's number format." },
   { name: "legend", type: "boolean", default: "true", description: "The list of slices with their shares under the chart. A ChartCard that draws its own legend replaces it." },
+  { name: "onselect", type: "(selection: { index: number }) => void", description: "A click on a datum. The keyboard gets one button per datum (one tab stop, arrows move)." },
   { name: "height", type: "string", default: "'300px'", description: "CSS height of the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

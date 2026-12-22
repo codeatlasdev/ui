@@ -8,6 +8,8 @@
 	import type { EChartsOption } from "echarts";
 	import { useEChart } from "./echart.svelte.js";
 	import ChartEmpty from "./ChartEmpty.svelte";
+	import ChartPicks from "./ChartPicks.svelte";
+	import type { ChartPick } from "./series/selection.js";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 
@@ -26,6 +28,10 @@
 		gradientSeries?: number[];
 		/** What the picture shows beyond its data, one line each, for assistive technology. */
 		notes?: string[];
+		/** One button per datum: the keyboard path of `ondatum`. */
+		picks?: ChartPick[];
+		/** A datum was clicked. */
+		ondatum?: (index: number, series?: string) => void;
 		/** pointer-events:none overlay slot (e.g. center KPI label in a donut). */
 		overlay?: Snippet;
 		/** Drawn under the plot, inside `height`: the plot gives up the room it takes. */
@@ -52,6 +58,8 @@
 		animate = true,
 		gradientSeries = [],
 		notes,
+		picks,
+		ondatum,
 		overlay,
 		footer,
 		onhover,
@@ -74,6 +82,7 @@
 		gradientSeries: () => gradientSeries,
 		animate: () => animate,
 		onhover: () => onhover,
+		ondatum: () => ondatum,
 	});
 </script>
 
@@ -94,6 +103,9 @@
 		</div>
 	{/if}
 	{@render under?.()}
+	{#if picks && status === "ready"}
+		<ChartPicks items={picks} />
+	{/if}
 	{#if notes && status === "ready"}
 		<ul class="ca-sr-only">
 			{#each notes as note, i (i)}<li>{note}</li>{/each}

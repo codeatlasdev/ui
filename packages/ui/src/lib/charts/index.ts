@@ -21,6 +21,7 @@ export type {
 	CalendarHeatmapPoint,
 	Candle,
 	CartesianSeries,
+	ChartSelection,
 	ChartSeries,
 	ChartSlice,
 	GaugeZone,

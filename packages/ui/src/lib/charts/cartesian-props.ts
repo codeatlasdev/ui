@@ -1,6 +1,6 @@
 // ─── Props BarChart and LineChart share ──────────────────────────────────────────────────────────────
 import type { Snippet } from "svelte";
-import type { CartesianSeries, ReferenceLine } from "./types.js";
+import type { CartesianSeries, ChartSelection, ReferenceLine } from "./types.js";
 
 export interface CartesianChartProps {
 	/** One or more named series sharing one category axis. Each can also set `type`, `stack`, `axis`, `dashed`, `curve`, `area` or `[low, high]` data. */
@@ -21,6 +21,8 @@ export interface CartesianChartProps {
 	yStep?: number;
 	/** The tooltip's title, from its category. Default: the category. */
 	titleFormatter?: (category: string) => string;
+	/** A click on a bar or point, or its button from the keyboard. */
+	onselect?: (selection: ChartSelection) => void;
 	/** Labelled lines at a value or a category, also read out as text. */
 	referenceLines?: ReferenceLine[];
 	height?: string;

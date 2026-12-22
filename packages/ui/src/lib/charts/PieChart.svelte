@@ -11,10 +11,10 @@
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
 	import { tooltipText } from "./tooltip.js";
-	import type { ChartSlice } from "./types.js";
+	import type { ChartSelection, ChartSlice } from "./types.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "option" | "height" | "class" | "children" | "overlay" | "footer" | "onhover" | "gradientSeries"> {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "option" | "height" | "class" | "children" | "overlay" | "footer" | "onhover" | "onselect" | "picks" | "ondatum" | "gradientSeries"> {
 		data: ChartSlice[];
 		/** Renders as a donut (ring) instead of a solid pie. Its centre reads the slice under the pointer. */
 		donut?: boolean;
@@ -26,11 +26,13 @@
 		valueFormatter?: (value: number) => string;
 		/** The list of slices with their shares under the chart. A `ChartCard` that draws its own legend replaces it. */
 		legend?: boolean;
+		/** A click on a slice, or its button from the keyboard. */
+		onselect?: (selection: ChartSelection) => void;
 		height?: string;
 		class?: string;
 	}
 
-	let { data, donut = false, rose = false, centerLabel, valueFormatter, legend = true, height = "300px", class: className = "", ...rest }: Props = $props();
+	let { data, donut = false, rose = false, centerLabel, valueFormatter, legend = true, onselect, height = "300px", class: className = "", ...rest }: Props = $props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
 	const locale = useLocale();
@@ -63,11 +65,16 @@
 					roseType: rose ? "radius" : undefined,
 					// One slice is a whole circle: no gap to draw.
 					padAngle: data.filter((d) => d.value > 0).length > 1 ? (donut ? 2 : 1) : 0,
-					data,
+					data: data.map((d) => (d.color ? { ...d, itemStyle: { color: d.color } } : d)),
 				}),
 			],
 		}, scope.el),
 	);
+	const picks = $derived(
+		onselect &&
+			data.map((d, index) => ({ label: `${d.name}: ${write(d.value)} · ${share(d.value)}`, select: () => onselect({ index }) }))
+	);
+	const ondatum = $derived(onselect && ((index: number) => onselect({ index })));
 </script>
 
 {#snippet middle()}
@@ -80,8 +87,8 @@
 		</div>
 	{/if}
 {/snippet}
-{#snippet list()}<PieLegend items={data.map((d) => ({ name: d.name, share: share(d.value) }))} />{/snippet}
-<ChartCanvas {...rest} {option} {height} class={className} overlay={donut ? middle : undefined} footer={legend && data.length && !cardLegend() ? list : undefined} onhover={(i) => (hovered = i)} />
+{#snippet list()}<PieLegend items={data.map((d) => ({ name: d.name, share: share(d.value), color: d.color }))} />{/snippet}
+<ChartCanvas {...rest} {picks} {ondatum} {option} {height} class={className} overlay={donut ? middle : undefined} footer={legend && data.length && !cardLegend() ? list : undefined} onhover={(i) => (hovered = i)} />
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

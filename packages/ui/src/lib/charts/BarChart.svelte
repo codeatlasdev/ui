@@ -7,7 +7,7 @@
 	import { useCartesian } from "./series/use-cartesian.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "titleFormatter" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "horizontal" | "stacked" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "titleFormatter" | "onselect" | "notes" | "picks" | "ondatum" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "horizontal" | "stacked" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
 		/** Render bars horizontally instead of vertically. */
 		horizontal?: boolean;
 		/** Stack all series into one column per category. */
@@ -25,6 +25,7 @@
 		yMax,
 		yStep,
 		titleFormatter,
+		onselect,
 		horizontal = false,
 		stacked = false,
 		height = "320px",
@@ -36,7 +37,7 @@
 	}: Props = $props();
 	const status = $derived(chartStatus(loading, empty, series.some((s) => s.data.length > 0)));
 	const cartesian = useCartesian();
-	const built = $derived(cartesian({ series, categories, kind: "bar", stacked, horizontal, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, titleFormatter }));
+	const built = $derived(cartesian({ series, categories, kind: "bar", stacked, horizontal, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, titleFormatter, onselect }));
 </script>
 
-<ChartCanvas {...rest} option={built.option} {height} class={className} gradientSeries={built.gradient} notes={built.notes} {status} ghost="bar" {emptyLabel} />
+<ChartCanvas {...rest} {...built} {height} class={className} {status} ghost="bar" {emptyLabel} />
