@@ -11,7 +11,7 @@ export const components: RuleTopic = {
 			title: "Markup that copies a component is replaced by the component",
 			check:
 				"No page holds a clickable element without a role, a hand-made backdrop over the page, a hand-made tab list or segmented control, a native `confirm()`, `alert()` or `prompt()`, or a `target=_blank` link that is not an `ExternalLink`.",
-			why: "A copy lacks what the component already does (focus, Escape, roles, themes, touch size) and drifts from the theme, so every copy is a defect to find again.",
+			why: "A copy lacks what the component already does (focus, Escape, roles, themes, touch size) and drifts from the theme.",
 			fix: "Use the component named in the finding: `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list or segmented choice, `AlertDialog` for a native confirm, `ExternalLink` for a link out.",
 			strength: "heuristic",
 			sources: [],

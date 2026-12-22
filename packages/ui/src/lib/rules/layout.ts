@@ -11,7 +11,7 @@ export const layout: RuleTopic = {
 			title: "Layout follows the available width, not the device",
 			check:
 				"No user-agent, platform or `isTablet`-style test selects a layout; breakpoints or container queries do.",
-			why: "Window size changes with split screens, foldables and resized windows, so a device test shows the wrong layout in them.",
+			why: "Split screens and resized windows show the wrong layout when the test is the device.",
 			fix: "Read the width with the `responsive` store, a container query or the `Layout` breakpoints (600 / 900 / 1200 / 1536); `AppShellLayout` already does it for navigation.",
 			strength: "guideline",
 			sources: ["G03", "H11"],
@@ -23,7 +23,7 @@ export const layout: RuleTopic = {
 			title: "The set of actions is the same at every width",
 			check:
 				"Every action reachable at 1280 px (an overflow menu included) is still reachable at 360 px.",
-			why: "A narrow window shows less at once, not less of the product: dropping an action strands the person who only has a phone.",
+			why: "Dropping an action strands the person who only has a phone.",
 			fix: "Move secondary actions into `DropdownMenu` or `Sheet` at narrow widths instead of removing them; a `StickyActions` bar keeps the primary in reach.",
 			strength: "guideline",
 			sources: ["B07", "H11"],
@@ -97,7 +97,7 @@ export const layout: RuleTopic = {
 			title: "No two-dimensional scrolling at 320 px",
 			check:
 				"At a viewport 320 CSS px wide the document does not scroll sideways and loses no content or function.",
-			why: "People who zoom to 400% or use a narrow window read in one column; sideways scrolling makes them lose their place on every line.",
+			why: "At 400% zoom people read in one column; scrolling sideways loses the place on every line.",
 			fix: "Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container.",
 			strength: "standard",
 			sources: ["W01", "E07"],
@@ -125,7 +125,7 @@ export const layout: RuleTopic = {
 			title: "Text spacing can be raised without loss",
 			check:
 				"With line height 1.5, paragraph spacing 2em, letter spacing 0.12em and word spacing 0.16em, no text is clipped or overlaps.",
-			why: "People with dyslexia or low vision set this spacing in their browser, and a fixed-height box then cuts the text off.",
+			why: "People with dyslexia or low vision set this spacing, and a fixed-height box then cuts the text.",
 			fix: "Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens.",
 			strength: "standard",
 			sources: ["W03"],

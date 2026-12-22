@@ -18,7 +18,10 @@ function paintsShadow(css: string): boolean {
 	// Each computed layer is `<colour> <x> <y> <blur> <spread>`; a non-zero digit in the lengths is some extent.
 	return css.split(/,(?![^(]*\))/).some((layer) => {
 		const [, color = "", lengths = ""] = /^\s*([\w-]+\([^)]*\)|\S+)(.*)$/.exec(layer) ?? [];
-		return !/^transparent$|[,/]\s*0%?\)$/.test(color) && /[1-9]/.test(lengths);
+		return (
+			!/^transparent$|^rgba\(.*,\s*0(\.0+)?\)$|\/\s*0(\.0+)?%?\)$/.test(color) &&
+			/[1-9]/.test(lengths)
+		);
 	});
 }
 

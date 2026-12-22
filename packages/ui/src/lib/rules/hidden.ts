@@ -12,7 +12,7 @@ export const hidden: RuleTopic = {
 			title: "Clipped content can be scrolled to",
 			check:
 				"No box with `overflow-y: hidden` or `clip` hides text or a control past its bottom, unless the crop is on purpose (a line clamp, a carousel, a canvas, a box the app scrolls itself).",
-			why: "A gesture never scrolls a box that hides its overflow, so what lies past its edge is out of reach; a script still scrolls it, so a programmatic check passes while a person cannot get there.",
+			why: "A gesture never scrolls a box that hides its overflow, so what lies past its edge is out of reach. A script does scroll it, so a scripted check passes.",
 			fix: "Let the box grow (`flex-shrink: 0` or `min-block-size: auto` on a flex child of a scroll column) or let it scroll (`overflow-y: auto`). Keep rounded corners with `overflow: clip` on a box that is not shrunk.",
 			strength: "heuristic",
 			sources: [],

@@ -15,7 +15,8 @@ export function cellOffsetInPage(): Finding[] {
 		__caSeen: (e: Element) => boolean;
 	};
 	const out: Finding[] = [];
-	const clear = (color: string) => /^(transparent|)$|[,/]\s*0(\.0+)?%?\)$/.test(color);
+	const clear = (color: string) =>
+		/^(transparent|)$|^rgba\(.*,\s*0(\.0+)?\)$|\/\s*0(\.0+)?%?\)$/.test(color);
 	const painted = (el: Element) => {
 		const cs = getComputedStyle(el);
 		return (

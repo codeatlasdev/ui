@@ -65,7 +65,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 	// #2130: a link or button that holds elements (a card) and paints no fill, border or shadow shows only its content:
 	// the padding it reserves for a control laid over it (a Kanban "Move to" gutter) is empty. Text leaves keep theirs.
 	const unpainted = (s: CSSStyleDeclaration) =>
-		/^transparent$|\b0\)$/.test(s.backgroundColor) &&
+		/^transparent$|^rgba\(.*,\s*0(\.0+)?\)$|\/\s*0(\.0+)?%?\)$/.test(s.backgroundColor) &&
 		!/\(|[1-9]/.test(s.backgroundImage + s.borderWidth + s.boxShadow);
 	// Per line box: an inline element wrapping over two lines has a bounding rect that spans its neighbours.
 	const visibleRects = (e: Element) => {

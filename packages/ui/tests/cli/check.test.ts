@@ -76,7 +76,9 @@ const catalog = buildCatalog({
 		components: [
 			component("Button", ["variant", "size", "class", "href"], ["button", "a"]),
 			component("Badge", ["tone", "label"], ["span"]),
-			component("Card", ["class"]),
+			component("Card", ["class", "gap", "title"]),
+			component("TextField", ["label", "error"]),
+			component("Checkbox", ["label", "error"]),
 			component("Stack", ["gap", "class"]),
 			component("LineChart", ["data"], undefined, "@codeatlasdev/ui/charts"),
 		],
@@ -103,6 +105,34 @@ const at = (f: { source: { line: number; column: number }; rule: string }) =>
 	`${f.source.line}:${f.source.column} ${f.rule}`;
 const run = (src: string, options = {}) =>
 	checkSource("a.svelte", src, catalog, { guard: false, ...options });
+
+describe("touching-blocks: fields straight in a Card with no gap (#2268)", () => {
+	const lib = 'import { Card, Checkbox, Stack, TextField } from "@codeatlasdev/ui";';
+	const found = (markup: string) => run(`<script>${lib}</script>\n${markup}`).map(at);
+	const field = (name: string) => `<TextField label="${name}" />`;
+
+	it("reports the second field, once", () => {
+		expect(
+			found(
+				`<Card title="Data">\n${field("Name")}\n<!-- b -->\n${field("Owner")}\n${field("Value")}\n</Card>`
+			)
+		).toEqual(["5:1 touching-blocks"]);
+	});
+
+	it("accepts a card that lays its content out, a wrapper, one field, choices and fields apart", () => {
+		const two = field("Name") + field("Owner");
+		for (const ok of [
+			`<Card gap="md">${two}</Card>`,
+			`<Card class="form">${two}</Card>`,
+			`<Card {...rest}>${two}</Card>`,
+			`<Card><Stack gap="4">${two}</Stack></Card>`,
+			`<Card>${field("Name")}</Card>`,
+			`<Card>${field("Name")}<hr />${field("Owner")}</Card>`,
+			'<Card><Checkbox label="A" /><Checkbox label="B" /></Card>',
+		])
+			expect([ok, found(ok)]).toEqual([ok, []]);
+	});
+});
 
 describe("unknown-token: a var(--ca-*) the library and the app never define (#1891)", () => {
 	const withTokens = buildCatalog({
