@@ -28,6 +28,7 @@ The installed package outranks this file: `get_component("Combobox")` (MCP) answ
 | `onchange?` | `(value: string \| string[]) => void` |  |  |
 | `oncreate?` | `(value: string) => void` |  | Called when a new tag is created via `creatable`. Receives the new value string. |
 | `creatable?` | `boolean` | `false` | Show a "Create …" option when the query doesn't match any existing option exactly. |
+| `createSeparators?` | `string[]` |  | `multiple` + `creatable`: typing or pasting one of these (`[',']`) adds the text before it, like choosing "Create". |
 | `validateCreate?` | `(value: string) => string \| undefined` |  | Refuses a new tag before it is added: return the message to show (the typed text stays for a fix); `undefined` accepts it. A tag already in the value is always refused ("Already added", #1214). |
 | `max?` | `number` |  | `multiple`: at most this many values; a pick or a new tag past it is refused with the limit (#1214). |
 | `showCount?` | `boolean` | `false` | Multiple mode: show "N selected" in the trigger instead of the placeholder. Default `false` (the chips already list the selection). |
@@ -37,12 +38,14 @@ The installed package outranks this file: `get_component("Combobox")` (MCP) answ
 | `virtualize?` | `boolean` | `false` | Renders only the rows in view (a list of thousands). Rows have one fixed height and `group` headers are not drawn. |
 | `sheet?` | `false \| 'coarse'` | `false` | `'coarse'`: on a touch screen (`pointer: coarse`) the list opens in a full-width `Sheet` with the field focused and 44px rows, instead of a popover. |
 
+Snippets: `option` (`Snippet<[{ option: ComboboxOption; selected: boolean }]>`): Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`.
+
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'class' \| 'onchange'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-combobox` `ca-combobox--error` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item--virtual` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__panel--sheet` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__retry` `ca-combobox__search-wrap` `ca-combobox__spacer` `ca-combobox__status` `ca-combobox__status--error` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-combobox__viewport--virtual` `ca-field-optional` `ca-validity-proxy`
+Parts: `ca-combobox` `ca-combobox--error` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item--virtual` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__panel--sheet` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__retry` `ca-combobox__search-wrap` `ca-combobox__spacer` `ca-combobox__status` `ca-combobox__status--error` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-combobox__viewport--virtual` `ca-field-optional` `ca-sel` `ca-validity-proxy`
 
 Variables: `--ca-anchor-width` `--ca-cb-count` `--ca-cb-gap` `--ca-cb-hint-leading` `--ca-cb-hint-tracking` `--ca-cb-label-line-height` `--ca-cb-label-tracking` `--ca-cb-letter-spacing` `--ca-cb-line-height` `--ca-cb-row` `--ca-cb-top` `--ca-combobox-max-height` `--ca-field-border-width` `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-surface-floating`
 
-Data attributes: `data-ca-field` (`filled` `underline`), `data-ca-field-ring`, `data-disabled`, `data-highlighted`, `data-state` (`open`)
+Data attributes: `data-ca-field` (`filled` `underline`), `data-ca-field-ring`, `data-described`, `data-disabled`, `data-highlighted`, `data-state` (`open`)
