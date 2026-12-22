@@ -57,6 +57,27 @@ function deliver() {
 	}
 }
 
+describe("VirtualList onatbottomchange on a swap (#2232)", () => {
+	it("says the reader is at the end again when another list opens there", async () => {
+		const said: boolean[] = [];
+		const list = (from: number) =>
+			Array.from({ length: 30 }, (_, i) => ({ id: from + i, text: `Message ${from + i}` }));
+		const { container, rerender } = render(Harness, {
+			items: list(0),
+			onatbottomchange: (b: boolean) => said.push(b),
+		});
+		const box = container.querySelector(".ca-vlist__scroller, [role=region]") as HTMLElement;
+		Object.defineProperties(box, { scrollHeight: { value: 3000 }, clientHeight: { value: 400 } });
+		await frame();
+		box.scrollTop = 100;
+		box.dispatchEvent(new Event("scroll"));
+		await until(() => said.at(-1) === false || null);
+		await rerender({ items: list(1000) });
+		// With the swap, not a frame later: the app decides on it whether the new last row is unread.
+		expect(said).toEqual([false, true]);
+	});
+});
+
 describe("VirtualList row measuring (#1833)", () => {
 	it("a row that mounts at the height it already has causes no re-layout", async () => {
 		const known = new Map(Array.from({ length: 30 }, (_, i) => [i, STORED] as const));

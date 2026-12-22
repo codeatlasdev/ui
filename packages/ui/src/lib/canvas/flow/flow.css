@@ -4,8 +4,6 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
   .ca-flow {
-    --ca-flow-rail-w: calc(var(--ca-space-unit) * 12);
-    --ca-flow-rail-w-open: calc(var(--ca-space-unit) * 40);
     --ca-flow-panel-w: calc(var(--ca-space-unit) * 88);
     display: flex;
     width: 100%;
@@ -23,16 +21,16 @@
   .ca-flow__rail {
     flex: 0 0 auto;
     display: flex;
-    flex-direction: column;
+    flex-direction: var(--ca-flow-rail-dir, column);
     gap: var(--ca-space-1);
-    width: var(--ca-flow-rail-w);
-    padding: var(--ca-space-1);
+    width: var(--ca-flow-rail-w, calc(var(--ca-space-unit) * 12));
+    padding: var(--ca-flow-rail-pad, var(--ca-space-1));
     box-sizing: border-box;
     background: var(--ca-surface-base);
-    box-shadow: inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle);
+    box-shadow: var(--ca-flow-rail-edge, inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle));
     overflow-y: auto;
   }
-  .ca-flow__rail[data-expanded] { width: var(--ca-flow-rail-w-open); }
+  .ca-flow__rail[data-expanded] { width: var(--ca-flow-rail-w-open, calc(var(--ca-space-unit) * 40)); }
   .ca-flow__rail-btn {
     display: flex;
     align-items: center;

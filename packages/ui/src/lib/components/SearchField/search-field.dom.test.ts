@@ -44,6 +44,41 @@ describe("SearchField expandable (#1830)", () => {
 		await until(() => document.activeElement === input || null);
 	});
 
+	it("takes several shortcuts, and wins over the command palette of the page (#2229)", async () => {
+		const modK = (target: EventTarget = document.body) =>
+			target.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true })
+			);
+		const { container } = render(Harness, { shortcut: ["/", "mod+k"], palette: true });
+		const palette = () => container.querySelector("[data-testid='palette']")?.textContent;
+		expect(byRole(container, "button", { name: "Search" }).getAttribute("aria-keyshortcuts")).toBe(
+			"/ Control+K"
+		);
+		// A combination is not typing: it answers from another field too.
+		const note = container.querySelector("input[aria-label='Note']") as HTMLInputElement;
+		note.focus();
+		modK(note);
+		const input = await until(() => box(container));
+		await until(() => document.activeElement === input || null);
+		expect(palette()).toBe("false");
+		modK(input);
+		expect(palette()).toBe("false");
+		await press(input, "Escape");
+		await until(() => container.querySelector(".ca-search__open"));
+		key("/");
+		await until(() => box(container));
+	});
+
+	it("leaves mod+k to the command palette when it does not bind it", async () => {
+		const { container } = render(Harness, { palette: true });
+		document.body.dispatchEvent(
+			new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true })
+		);
+		await Promise.resolve();
+		expect(container.querySelector("[data-testid='palette']")?.textContent).toBe("true");
+		expect(box(container)).toBeNull();
+	});
+
 	it("stays open while it holds a query", async () => {
 		const { container } = render(Harness, { value: "acme" });
 		const input = box(container) as HTMLInputElement;

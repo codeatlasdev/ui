@@ -8,12 +8,14 @@
 		onsizes?: (sizes: ReadonlyMap<string | number, number>) => void;
 		/** Day separators: a divider before the first message of each `day`. */
 		days?: boolean;
+		onatbottomchange?: (atBottom: boolean) => void;
 	}
 	let {
 		items = Array.from({ length: 30 }, (_, i) => ({ id: i, text: `Message ${i}` })),
 		initialSizes,
 		onsizes,
 		days = false,
+		onatbottomchange,
 	}: Props = $props();
 	const separated = (prev: Message | undefined, next: Message) => prev?.day !== next.day;
 </script>
@@ -25,6 +27,7 @@
 	height="400px"
 	{initialSizes}
 	{onsizes}
+	{onatbottomchange}
 	separated={days ? separated : undefined}
 >
 	{#snippet item(m)}<p>{m.text}</p>{/snippet}

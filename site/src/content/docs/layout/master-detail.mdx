@@ -63,7 +63,7 @@ With `resizable`, `persist="key"` saves the list width in px (not a percentage) 
 
 ## In the page's scroll: `layout="stack"`
 
-A short page list with a summary of the selected item (numbers, actions) is not an inbox: it should not take the screen's height or open a full-screen layer. `layout="stack"` keeps the same list, detail and one mount, at natural height. Wide, the two sit side by side, the page scrolls and the detail sticks under `--ca-sticky-top` (your fixed top bar's height). Narrow, the detail follows the list in the flow while a row is selected: no layer, no back button, focus stays on the row. Nothing clears `selected` for you there, so give the panel its own close action if it needs one. Keep the panel shorter than the viewport: a sticky panel taller than the screen shows its end only when the list ends.
+A short page list with a summary of the selected item (numbers, actions) is not an inbox: it should not take the screen's height or open a full-screen layer. `layout="stack"` keeps the same list, detail and one mount, at natural height. Wide, the two sit side by side, the page scrolls and the detail sticks under `--ca-sticky-top` (your fixed top bar's height). Narrow, the detail follows the list in the flow while a row is selected: no layer, no back button, focus stays on the row. Nothing clears `selected` for you there, so give the panel its own close action if it needs one. A panel taller than the screen scrolls inside it, so its end is read with the list still in view. `--ca-md-gap` is the space between the list and the detail, side by side and stacked (16px by default).
 
 ```svelte
 <MasterDetail layout="stack" bind:selected={id} detailTitle={invoice?.number ?? ""} breakpoint="md">

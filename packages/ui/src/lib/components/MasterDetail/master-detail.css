@@ -135,7 +135,7 @@
 
     /* Wide: two columns. The container query is the whole switch, so the first paint is right. */
     @container ca-md (min-width: 600px) {
-      .ca-md--sm { grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
+      .ca-md--sm { --x-md-bound: var(--x-md-wide); --x-md-scroll: auto; grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
       .ca-md--sm .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
       .ca-md--sm.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
       .ca-md--sm .ca-md__split { display: block; }
@@ -144,7 +144,7 @@
     }
 
     @container ca-md (min-width: 840px) {
-      .ca-md--expanded { grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
+      .ca-md--expanded { --x-md-bound: var(--x-md-wide); --x-md-scroll: auto; grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
       .ca-md--expanded .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
       .ca-md--expanded.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
       .ca-md--expanded .ca-md__split { display: block; }
@@ -153,7 +153,7 @@
     }
 
     @container ca-md (min-width: 900px) {
-      .ca-md--md { grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
+      .ca-md--md { --x-md-bound: var(--x-md-wide); --x-md-scroll: auto; grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
       .ca-md--md .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
       .ca-md--md.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
       .ca-md--md .ca-md__split { display: block; }
@@ -162,7 +162,7 @@
     }
 
     @container ca-md (min-width: 1200px) {
-      .ca-md--lg { grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
+      .ca-md--lg { --x-md-bound: var(--x-md-wide); --x-md-scroll: auto; grid-template-columns: var(--ca-md-list) minmax(0, 1fr); }
       .ca-md--lg .ca-md__detail:not([data-state='modal']) { display: flex; flex-direction: column; }
       .ca-md--lg.ca-md--resizable { grid-template-columns: var(--ca-md-list) 0 minmax(0, 1fr); }
       .ca-md--lg .ca-md__split { display: block; }
@@ -206,13 +206,26 @@
     /*
      * `layout="stack"` (#2040): natural height, so the page scrolls and no column does. Rows start at the top so the
      * detail can stick under the app's fixed chrome while the list scrolls past; narrow, it is the row after the list.
+     * Wide, a detail taller than the screen scrolls inside it (`--x-md-*`, set by the container queries above): its end
+     * is read with the list still in view (#2225).
      */
     .ca-md--stack { height: auto; }
-    .ca-md--stack > .ca-md__grid { height: auto; grid-template-rows: auto; align-items: start; }
-    .ca-md--stack .ca-md__master,
-    .ca-md--stack .ca-md__body { overflow: visible; }
+    .ca-md--stack > .ca-md__grid {
+      --x-md-gap: var(--ca-md-gap, var(--ca-space-4));
+      --x-md-wide: calc(var(--ca-vh) - var(--ca-sticky-top, 0px) - var(--x-md-gap) - var(--ca-shell-inset-bottom, 0px));
+      height: auto;
+      grid-template-rows: auto;
+      align-items: start;
+      gap: var(--x-md-gap);
+    }
+    /* The divider stands in the middle of the space: half on each side. */
+    .ca-md--stack > .ca-md--resizable { column-gap: calc(var(--x-md-gap) / 2); }
+    .ca-md--stack > .ca-md--resizable > .ca-md__aside[data-state='inline'] { margin-inline-start: calc(var(--x-md-gap) / 2); }
+    .ca-md--stack .ca-md__probe > div { inline-size: calc(var(--ca-md-list) + var(--ca-md-aside) + var(--ca-md-detail-min) + 2 * var(--x-md-gap)); }
+    .ca-md--stack .ca-md__master { overflow: visible; }
+    .ca-md--stack .ca-md__body { flex: 1 1 auto; overflow-y: var(--x-md-scroll, visible); }
     .ca-md--stack .ca-md__split { align-self: stretch; }
     .ca-md--stack .ca-md__detail[open] { display: flex; flex-direction: column; }
     .ca-md--stack .ca-md__detail,
-    .ca-md--stack .ca-md__aside[data-state='inline'] { position: sticky; top: var(--ca-sticky-top, 0px); }
+    .ca-md--stack .ca-md__aside[data-state='inline'] { position: sticky; top: var(--ca-sticky-top, 0px); max-block-size: var(--x-md-bound, none); }
 }

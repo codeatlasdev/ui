@@ -45,7 +45,7 @@ A free-text search for a toolbar, a map or a picker (#1212). It is a `TextField 
   { name: "debounce", type: "number", default: "250", description: "Milliseconds after the last keystroke. `0` searches on every keystroke." },
   { name: "count", type: "number", description: "Results of the last search, spoken once as `3 results` or `No results`." },
   { name: "expandable", type: "boolean", default: "false", description: "A round search button until pressed; the box closes back to it when empty and unfocused, or on Esc." },
-  { name: "shortcut", type: "string", description: "Keys that focus the box (and open it): `/`, `mod+k`. A hotkey: quiet while typing elsewhere or under a modal." },
+  { name: "shortcut", type: "string | string[]", description: "Keys that focus the box (and open it): `/`, `mod+k`, or several in an array. A hotkey: a plain key is quiet while typing elsewhere, and all are under a modal. With `mod+k` here, a `CommandPalette` of the page stays closed." },
   { name: "label", type: "string", default: "'Search' (localized)", description: "Name of the box." },
   { name: "showLabel", type: "boolean", default: "false", description: "Shows the label instead of keeping it for assistive tech." },
   { name: "placeholder", type: "string", description: "Placeholder text. Defaults to the localized word for Search." },

@@ -71,12 +71,18 @@
     gap: var(--ca-space-1);
     inline-size: var(--ca-wsf-rail-w);
     padding: var(--ca-space-1);
+    /* A `Palette` in the rail fills it: the rail already has the padding and the edge. */
+    --ca-flow-rail-w: 100%;
+    --ca-flow-rail-pad: 0px;
+    --ca-flow-rail-edge: 0 0 transparent;
     box-sizing: border-box;
     min-block-size: 0;
     overflow-y: auto;
     background: var(--ca-surface-base);
     box-shadow: inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle);
   }
+  /* Its labels are open: the rail takes their width. */
+  .ca-wsf__rail:has(> [data-expanded]) { inline-size: auto; }
 
   .ca-wsf__surface { grid-area: surface; position: relative; min-block-size: 0; min-inline-size: 0; overflow: hidden; }
 
@@ -132,7 +138,7 @@
     .ca-wsf { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'bar' 'rail' 'surface'; }
     .ca-wsf__bar { grid-template-columns: 1fr auto; }
     .ca-wsf__zone--center { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
-    .ca-wsf__rail { flex-direction: row; inline-size: auto; overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle); }
+    .ca-wsf__rail { --ca-flow-rail-dir: row; --ca-flow-rail-w: auto; --ca-flow-rail-w-open: auto; flex-direction: row; inline-size: auto; overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle); }
   }
 
   @media (forced-colors: active) {

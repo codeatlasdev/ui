@@ -1,10 +1,10 @@
 <script lang="ts">
 	import WorkspaceFrame from "./WorkspaceFrame.svelte";
 
-	let { onexit }: { onexit: () => void } = $props();
+	let { onexit, sideOpen = $bindable(true) }: { onexit: () => void; sideOpen?: boolean } = $props();
 </script>
 
-<WorkspaceFrame {onexit} sideOpen sideLabel="Properties">
+<WorkspaceFrame {onexit} bind:sideOpen sideLabel="Properties">
 	{#snippet side()}
 		<input aria-label="Name" />
 		<div contenteditable="true" role="textbox" tabindex="0" aria-label="Notes"></div>

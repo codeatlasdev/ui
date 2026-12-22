@@ -173,10 +173,11 @@
   .ca-property-row[data-pending] { background: var(--ca-action-hover); }
   .ca-property-row__inline { display: flex; align-items: center; min-width: 0; }
 
+  /* A 32px button spans the row's padding, as an editable value does: every row is the same height. */
   .ca-property-row__actions {
     display: flex;
     align-items: center;
-    margin: 0;
+    margin: calc(-1 * var(--_pad)) 0;
     opacity: 0;
   }
   .ca-property-row:hover .ca-property-row__actions,

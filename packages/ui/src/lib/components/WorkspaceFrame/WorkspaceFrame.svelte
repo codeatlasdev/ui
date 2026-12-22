@@ -51,7 +51,10 @@
     sideMode?: 'push' | 'overlay';
     /** Floating controls over the surface. Place each child with `data-corner="top-start | top-end | bottom-start | bottom-end"` (also `top-center`, `bottom-center`). */
     overlay?: Snippet;
-    /** A way out: shows a back button and makes Escape leave when nothing else used it. Focus goes back to what opened the workspace. */
+    /**
+     * A way out: shows a back button and makes Escape step back when nothing else used it: it closes an open side
+     * panel, then leaves. Focus goes back to what opened the workspace.
+     */
     onexit?: () => void;
     exitLabel?: string;
     /** Move focus to the surface when the frame appears. Default true. */
@@ -105,13 +108,21 @@
     };
   });
 
+  /** Closes the side panel; focus that was in it moves to the surface instead of the page body. */
+  function closeSide() {
+    const inside = document.activeElement?.closest('.ca-wsf__side');
+    sideOpen = false;
+    if (inside) surface?.focus({ preventScroll: true });
+  }
+
   function keydown(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented || !onexit) return;
     // A field keeps Escape to cancel its edit (#1836); a dialog, menu or list that is open takes it first.
     if (isTypingTarget(e.target)) return;
     if ((e.target as Element).closest('dialog, [role=dialog], [role=menu], [role=listbox], [aria-expanded=true]')) return;
     e.preventDefault();
-    onexit();
+    if (side && sideOpen) closeSide();
+    else onexit();
   }
 
   const sideName = $derived(sideLabel ?? t().workspaceFrame.side);
@@ -177,7 +188,7 @@
       <aside class="ca-wsf__side" aria-label={sideName}>
         <div class="ca-wsf__side-head">
           <h2 class="ca-wsf__side-title">{sideName}</h2>
-          <IconButton variant="ghost" size="sm" aria-label={t().workspaceFrame.close} onclick={() => (sideOpen = false)}><X size={16} /></IconButton>
+          <IconButton variant="ghost" size="sm" aria-label={t().workspaceFrame.close} onclick={closeSide}><X size={16} /></IconButton>
         </div>
         <div class="ca-wsf__side-body">{@render side()}</div>
       </aside>
