@@ -106,6 +106,11 @@
     onmove?: (move: KanbanMove<T>) => void;
     /** A column wants its next page (its list scrolled near the end, or "Load more" was pressed). */
     onloadmore?: (columnId: string) => void;
+    /**
+     * Whether `card` may move to `column` (and `row`): `true`, or why not. A refused drop calls nothing and
+     * announces the reason; "Move to…" lists that destination disabled with it. Never asked for the cell the card is in.
+     */
+    canDrop?: (card: T, column: KanbanColumn<T>, row?: KanbanRow) => true | string;
     /** Cards can be moved. `false` hides the menu and turns dragging off. Default true. */
     canMove?: boolean;
     /**
@@ -262,6 +267,7 @@
     onmove,
     onloadmore,
     canMove = true,
+    canDrop,
     drop = 'container',
     compact,
     variant = 'card',
@@ -449,6 +455,18 @@
   }
   /** The selected cards that are on the board, in board order. */
   const boardOrder = () => columns.flatMap((c) => itemsIn(c).map(getId)).filter((id) => chosen.has(id));
+
+  /** Why `column` refuses the card, or any card that moves with it. */
+  function whyNot(cardId: string, column: KanbanColumn<T>, row?: KanbanRow): string | undefined {
+    if (!canDrop) return;
+    for (const id of chosen.has(cardId) ? [cardId, ...chosen] : [cardId]) {
+      const hit = byId(id);
+      if (!hit || (hit.column.id === column.id && hit.row?.id === row?.id)) continue;
+      const answer = canDrop(hit.card, column, row);
+      if (answer !== true) return answer;
+    }
+  }
+  const refused = (column: KanbanColumn<T>, row?: KanbanRow) => (dnd.active !== null && whyNot(dnd.active, column, row) ? '' : undefined);
 
   const at = (column: string, index: number, row?: string) => (row === undefined ? { column, index } : { column, index, row });
 
@@ -827,6 +845,7 @@
           aria-hidden={folded ? 'true' : undefined}
           data-kanban-list-col={c.id}
           data-kanban-list-row={row?.id}
+          data-refused={refused(c, row)}
           {@attach (node) => nearEndWatch(node, () => c)}
           {@attach dnd.scroller(() => ({ axis: 'y', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || folded, exclusive: autoScroll === false }))}
           {@attach dnd.sortable(() => ({
@@ -841,6 +860,7 @@
             liftKeys: peek ? (cardHref || onopen ? [] : ['Enter']) : cardHref || onopen ? [' '] : undefined,
             disabled: !canMove,
             getItems: () => itemsIn(c, row).map(getId),
+            refuse: (id) => whyNot(id, c, row),
             navigate: row ? (key) => neighbourCell(c, row, key) : undefined,
             getLabel: cardName,
             onDrop: ondrop,
@@ -930,7 +950,11 @@
                     {/snippet}
                     <DropdownMenuLabel>{t().kanban.moveToLabel}</DropdownMenuLabel>
                     {#each targets.filter((x) => !(x.o.id === c.id && x.r?.id === row?.id)) as x (cellId(x.o, x.r))}
-                      <DropdownMenuItem onclick={() => moveTo(id, x.o, x.r)}>{cellLabel(x.o, x.r)}</DropdownMenuItem>
+                      {@const why = whyNot(id, x.o, x.r)}
+                      <DropdownMenuItem class={why ? 'ca-x-refused' : ''} disabled={!!why} onclick={() => moveTo(id, x.o, x.r)}>
+                        {cellLabel(x.o, x.r)}
+                        {#if why}<span class="ca-x-why">{why}</span>{/if}
+                      </DropdownMenuItem>
                     {/each}
                   </DropdownMenu>
                 {/if}
@@ -1164,6 +1188,7 @@
           <div
             class="ca-kanban__hidden-row"
             data-kanban-hidden={c.id}
+            data-refused={refused(c)}
             style:--ca-kanban-color={c.color}
             {@attach dnd.sortable(() => ({
               id: c.id,
@@ -1173,6 +1198,7 @@
               disabled: !canMove,
               getItems: () => itemsIn(c).map(getId),
               getLabel: cardName,
+              refuse: (id) => whyNot(id, c),
               onDrop: ondrop,
             }))}
           >
@@ -1219,7 +1245,7 @@
 
   {#if mobile}
     {@const moving = sheetCard !== undefined ? byId(sheetCard) : undefined}
-    <KanbanPicker bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages} stages={sheetCard !== undefined ? columns : tucked} current={moving?.column.id} count={total} onpick={pick} />
+    <KanbanPicker bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages} stages={sheetCard !== undefined ? columns : tucked} current={moving?.column.id} count={total} why={sheetCard !== undefined ? (o) => whyNot(sheetCard!, o, moving?.row) : undefined} onpick={pick} />
   {/if}
 </div>
 

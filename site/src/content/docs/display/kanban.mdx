@@ -52,6 +52,15 @@ Pass a `summary` snippet to show an aggregate (a money total, a weight, hours) a
 
 By default a column is the drop target as a whole (`drop="container"`): it is highlighted, no insertion line is drawn and `to.index` is always `0`. That is right for columns the server orders (newest first), where dropping "between cards" would mean nothing. Set `drop="position"` to let the card land between cards; the line appears and `to.index` is the position.
 
+## Forbidding moves
+
+`canDrop(card, column, row?)` returns `true`, or a string that says why not. A column that refuses the held card is dimmed for the drag; dropping there, by pointer or keyboard, calls nothing and announces the reason, and "Move to…" (the menu and the compact sheet) lists it disabled with the reason. It is never asked about the cell the card is already in. With several cards selected, one refusal stops them all.
+
+```svelte
+<Kanban {columns} getId={(c) => c.id} {onmove} {card}
+  canDrop={(deal, column) => column.id !== "done" || deal.approved || "Approve it first"} />
+```
+
 ## Empty and collapsed columns
 
 On the desktop board a column with no cards is a narrow strip (`emptyColumns="collapse"`, the default): the name runs vertically with the count, and the whole strip is one button (`aria-expanded`, name "Won, 0 cards, collapsed"). Enter, Space or a click opens it, and the backslash key does too while it has focus. A board of 24 stages with 22 empty ones fits 1440px with no sideways scroll. The strip still takes a drop: while a card is dragged every strip opens to name its stage ("Drop in Won") and they close on drop or Escape; the keyboard drag reaches a strip with the arrows like any column, and the drop is announced. An expanded empty column draws no "No cards" box on the desktop board, only a quiet line of at least 48px; render `empty` (it gets `{ canMove, dragging }`) to say something.
@@ -263,6 +272,7 @@ export const m = {
   { name: "getId", type: "(card: T) => string", default: "required", description: "Stable id of a card." },
   { name: "onmove", type: "(move: { card, from, to }) => void", default: "undefined", description: "A card moved by drag, keyboard or the menu. `from` and `to` are `{ column, index, row? }`. With several cards selected it is a `KanbanMoveMany` (also `cards`, `fromEach`)." },
   { name: "onloadmore", type: "(columnId: string) => void", default: "undefined", description: "A column wants its next page." },
+  { name: "canDrop", type: "(card: T, column: KanbanColumn<T>, row?: KanbanRow) => true | string", default: "undefined", description: "Forbids a destination and says why." },
   { name: "canMove", type: "boolean", default: "true", description: "`false` turns dragging off and hides the menu." },
   { name: "drop", type: "'container' | 'position'", default: "'container'", description: "Whole-column drop (index 0, no line) or positional drop." },
   { name: "variant", type: "'card' | 'flat' | 'quiet'", default: "'card'", description: "`flat` removes the column panel (border, tint). `quiet`: flat columns, status dot, ring instead of a border, 12/13px at weights 450/500." },

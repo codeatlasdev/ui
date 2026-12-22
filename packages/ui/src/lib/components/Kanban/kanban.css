@@ -499,6 +499,13 @@
     outline-offset: calc(-1 * var(--ca-space-1));
     background: var(--ca-action-hover);
   }
+  /* A column that refuses the held card (`canDrop`) is dimmed for the drag. */
+  .ca-kanban__col:has(> .ca-kanban__list[data-refused]), .ca-kanban__cell:has(> .ca-kanban__list[data-refused]),
+  .ca-kanban__group > .ca-kanban__list[data-refused], .ca-kanban__hidden-row[data-refused] { opacity: 0.5; }
+  .ca-kanban__list[data-refused][data-dnd-over] { outline-color: var(--ca-outline-strong); }
+  /* A refused destination says why, in the menu and in the sheet. */
+  .ca-dropdown-item.ca-x-refused { flex-direction: column; align-items: flex-start; justify-content: center; height: auto; min-height: var(--ca-control-height); }
+  .ca-x-why { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
   .ca-kanban__card {
     position: relative;
     display: flex;
@@ -703,6 +710,7 @@
     .ca-kanban__rail, .ca-kanban__dot { background: Highlight; forced-color-adjust: none; }
     .ca-kanban__tab[aria-selected='true'] { outline: var(--ca-border-width-strong) solid Highlight; }
     .ca-kanban__pick:disabled { color: GrayText; }
+    .ca-kanban__list[data-refused] { outline: var(--ca-border-width) dashed GrayText; }
     .ca-kanban__list[data-dnd-over], .ca-kanban__hidden-row[data-dnd-over] { outline-color: Highlight; }
     .ca-kanban__card[data-selected] { outline: var(--ca-border-width-strong) solid Highlight; }
     .ca-kanban__peek, .ca-kanban__selbar { border: 1px solid CanvasText; }

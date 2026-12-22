@@ -6,6 +6,7 @@ import {
 	click,
 	press,
 	render,
+	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Kanban from "./Kanban.svelte";
 
@@ -146,5 +147,69 @@ describe("Kanban onopen (#2331)", () => {
 		await press(body(), "Enter");
 		await press(body(), " ");
 		expect(opened(onopen)).toEqual(["a", "a"]);
+	});
+});
+
+describe("Kanban canDrop (#2385)", () => {
+	const WHY = "Approve it first";
+	const guarded = (props: Record<string, unknown> = {}) => {
+		const onmove = mock();
+		const canDrop = (_: unknown, c: { id: string }) => c.id !== "qualified" || WHY;
+		const screen = compactBoard({ onmove, canDrop, compact: false, ...props });
+		const list = (id: string) =>
+			screen.container.querySelector<HTMLElement>(`[data-kanban-list-col="${id}"]`)!;
+		return { ...screen, onmove, list };
+	};
+	const said = () => until(() => document.querySelector("[aria-live='assertive']")?.textContent);
+
+	it("a keyboard drop on a refusing column moves nothing and says why", async () => {
+		const { container, onmove, list } = guarded();
+		await press(container.querySelector<HTMLElement>(".ca-kanban__body")!, " ");
+		expect(list("qualified").hasAttribute("data-refused")).toBe(true);
+		expect(list("new").hasAttribute("data-refused")).toBe(false);
+		await press(document.activeElement as HTMLElement, "ArrowRight");
+		await press(document.activeElement as HTMLElement, "Enter");
+		expect(onmove).not.toHaveBeenCalled();
+		expect(await said()).toContain(WHY);
+		expect(list("qualified").hasAttribute("data-refused")).toBe(false);
+	});
+
+	it("a pointer drop on a refusing column moves nothing", async () => {
+		const { container, onmove, list } = guarded();
+		list("qualified").getBoundingClientRect = () =>
+			({ left: 100, right: 200, top: 0, bottom: 100, width: 100, height: 100 }) as DOMRect;
+		const at = (target: EventTarget, type: string, x: number) =>
+			target.dispatchEvent(
+				new PointerEvent(type, {
+					bubbles: true,
+					pointerId: 1,
+					isPrimary: true,
+					clientX: x,
+					clientY: x && 50,
+				})
+			);
+		at(container.querySelector(".ca-kanban__body")!, "pointerdown", 0);
+		at(document, "pointermove", 150);
+		at(document, "pointerup", 150);
+		expect(onmove).not.toHaveBeenCalled();
+		expect(await said()).toContain(WHY);
+	});
+
+	it("disables the destination in the Move to menu, with the reason", async () => {
+		const { container, onmove } = guarded();
+		await click(byRole(container, "button", { name: "Move Acme to…" }));
+		const item = byRole(document.body, "menuitem", { name: /Qualified opportunity/ });
+		expect(item.getAttribute("aria-disabled")).toBe("true");
+		expect(item.textContent).toContain(WHY);
+		await click(item);
+		expect(onmove).not.toHaveBeenCalled();
+	});
+
+	it("disables the stage in the compact sheet, with the reason", async () => {
+		const { container } = guarded({ compact: true });
+		await click(byRole(container, "button", { name: "Move Acme to…" }));
+		const stage = byRole(document.body, "button", { name: /Qualified opportunity/ });
+		expect(stage.hasAttribute("disabled")).toBe(true);
+		expect(stage.textContent).toContain(WHY);
 	});
 });

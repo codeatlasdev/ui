@@ -13,6 +13,7 @@
 
 import { announce } from "../utils/announce.js";
 import { swallowDropClick } from "./dnd-click.js";
+import { createOverlay, makeIndicator } from "./dnd-ghost.js";
 
 /** Where an item sits: a container id and an index inside it (zones use index 0). */
 export interface DndPosition {
@@ -89,6 +90,8 @@ export interface SortableOptions {
 	 */
 	instantTouch?: string;
 	disabled?: boolean;
+	/** Why this list will not take the held item (announced; the drop does nothing), or `undefined` if it will. */
+	refuse?: (id: string) => string | undefined;
 	/**
 	 * A list that takes the drop as a whole (`drop: "container"`) sits in a grid of lists (a board with
 	 * rows). While one of its items is lifted from the keyboard, the arrow keys ask here where to go:
@@ -356,14 +359,6 @@ export function createDnd(options: DndOptions = {}): DndController {
 
 	// ── indicator and overlay ──────────────────────────────────────────────────
 
-	function makeIndicator(): HTMLElement {
-		const el = document.createElement("div");
-		el.className = "ca-dnd-indicator";
-		el.setAttribute("aria-hidden", "true");
-		el.hidden = true;
-		return el;
-	}
-
 	function placeIndicator(s: Session) {
 		const t = s.target;
 		const ind = s.indicator;
@@ -372,7 +367,7 @@ export function createDnd(options: DndOptions = {}): DndController {
 			return;
 		}
 		const c = t.container;
-		if (c.kind === "zone" || c.sort?.drop === "container") {
+		if (c.kind === "zone" || c.sort?.drop === "container" || c.sort?.refuse?.(s.id)) {
 			ind.hidden = true;
 			return;
 		}
@@ -410,20 +405,6 @@ export function createDnd(options: DndOptions = {}): DndController {
 		placeIndicator(s);
 	}
 
-	function createOverlay(s: Session): HTMLElement {
-		const clone = s.itemEl.cloneNode(true) as HTMLElement;
-		clone.removeAttribute("id");
-		for (const el of clone.querySelectorAll("[id]")) el.removeAttribute("id");
-		clone.removeAttribute(ATTR_ITEM);
-		clone.setAttribute("aria-hidden", "true");
-		clone.removeAttribute("tabindex");
-		clone.classList.add("ca-dnd-overlay");
-		clone.style.width = `${s.originRect.width}px`;
-		clone.style.height = `${s.originRect.height}px`;
-		(options.root ?? document.body).append(clone);
-		return clone;
-	}
-
 	function moveOverlay(s: Session, x: number, y: number) {
 		if (!s.overlay) return;
 		s.overlay.style.transform = `translate(${x - s.offsetX}px, ${y - s.offsetY}px)`;
@@ -450,7 +431,9 @@ export function createDnd(options: DndOptions = {}): DndController {
 	/** Announces where the held item is now (a zone, or a position in a list). */
 	function sayMoved(s: Session) {
 		const { pos, total, c } = position(s);
-		if (c?.kind === "zone") announce(resolveMessages().over(s.label, c.label));
+		const why = c?.sort?.refuse?.(s.id);
+		if (why) announce(`${c?.label}. ${why}`);
+		else if (c?.kind === "zone") announce(resolveMessages().over(s.label, c.label));
 		else
 			announce(
 				resolveMessages().moved(s.label, pos, total, c && c !== s.source ? c.label : undefined)
@@ -557,6 +540,12 @@ export function createDnd(options: DndOptions = {}): DndController {
 		}
 		if (!commit || !t) {
 			announce(resolveMessages().cancelled(s.label));
+			restoreFocus(s);
+			return;
+		}
+		const why = t.container.sort?.refuse?.(s.id);
+		if (why) {
+			announce(why, "assertive");
 			restoreFocus(s);
 			return;
 		}
@@ -697,7 +686,7 @@ export function createDnd(options: DndOptions = {}): DndController {
 	function startPointerDrag(s: Session, x: number, y: number) {
 		s.offsetX = x - s.originRect.left;
 		s.offsetY = y - s.originRect.top;
-		s.overlay = createOverlay(s);
+		s.overlay = createOverlay(s.itemEl, s.originRect, options.root);
 		moveOverlay(s, x, y);
 		s.lastX = x;
 		s.lastY = y;
