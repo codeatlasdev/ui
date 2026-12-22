@@ -356,7 +356,7 @@ colorScheme.init();
 mount(App, { target: document.getElementById("app")! });
 ```
 
-**The first `vite` run is slower, once.** Vite compiles the whole library into `node_modules/.vite` before it serves the first page, and reuses it until your dependencies change. Expect 2 to 3 seconds on a fast laptop, about 10 on slow cores, and longer when the machine is busy: the page waits, it is not stuck. Do not add `optimizeDeps.exclude: ["@codeatlasdev/ui"]` to avoid it. The browser then asks for each component as its own file, which costs more, and costs it on every start.
+**The first `vite` run is slower, once.** Vite compiles the whole library into `node_modules/.vite` before it serves the first page, and reuses it until your dependencies change. That is 2 to 3 seconds on a fast laptop, and tens of seconds on slow cores or a busy machine: the page waits, it is not stuck. Do not add `optimizeDeps.exclude: ["@codeatlasdev/ui"]` to avoid it: the first run costs the same, and every later one compiles the library again instead of reading the cache.
 
 ## Verify
 
