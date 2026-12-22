@@ -1016,7 +1016,7 @@ What the linters read in the source: tokens instead of literals, one focus syste
 
 - Check: In an app not in English, no formatter is called without a locale.
 - Why: An English date or price in a translated screen reads as a mistake.
-- Fix: Use `useFormat()`.
+- Fix: Write it with `useFormat()`.
 - Strength: heuristic · error · check by static
 
 ### `svelte-ignore`: A `svelte-ignore` lists warning codes only
