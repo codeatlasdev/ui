@@ -15,6 +15,8 @@ The installed package outranks this file: `get_component("FeedList")` (MCP) answ
 | `loadingMore?` | `boolean` | `false` | A page is loading: shows a spinner and holds `onloadmore`. |
 | `onloadmore?` | `() => void` |  | The end of the feed is in view and `hasMore`: fetch the next page. |
 | `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
+| `scroll?` | `'list' \| 'page'` | `'list'` | What scrolls. `list`: the feed scrolls inside its `height`. `page`: it grows with the page, with no scroller or frame of its own (`height` and `frame` do nothing). |
+| `rootMargin?` | `string` | `'0px'` | How far ahead of the end `onloadmore` fires, as `IntersectionObserver` takes it (`'400px'`). |
 | `height?` | `string` | `'32rem'` | Height of the list (any CSS length); `100%` fills a pane that has a height. |
 | `announceDelay?` | `number` | `600` | Quiet period before a batch of arrivals is announced, in ms. |
 | `selectable?` | `boolean` | `false` | A listbox to pick one item from (a conversation list) instead of a feed to read. |
@@ -31,6 +33,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__pill` `ca-feed-list__scroller`
 
-Variables: `--ca-feed-list-h`
+Variables: `--ca-feed-list-h` `--ca-sticky-top`
 
-Data attributes: `data-frame` (`none`), `data-highlighted`
+Data attributes: `data-at-top`, `data-frame` (`none`), `data-highlighted`, `data-scroll` (`page`)

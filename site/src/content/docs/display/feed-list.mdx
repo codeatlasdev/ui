@@ -48,6 +48,16 @@ Prepend arrivals to `items` (a socket message), append older pages (the cursor).
 | Screen readers | One polite announcement per batch ("3 new items"), never one per item. |
 | Paging | `onloadmore` fires when the end of the feed reaches the viewport and `hasMore` is true, never while `loadingMore`, and again if the page left the end still in view. |
 
+## A feed that scrolls with the page
+
+`scroll="page"` gives the feed no scroller, height or frame of its own: it grows with the document, or with the content region of an app shell. Arrivals are held once the top of the feed has passed the top of the screen (below `--ca-sticky-top`, the app's fixed chrome), the pill sticks there while the page scrolls, and pressing it brings the page back to the start of the feed. `onloadmore` fires when the end reaches the screen; `rootMargin="400px"` asks that much earlier. `selectable` and `ConversationItem` rows work the same.
+
+```svelte
+<FeedList scroll="page" items={posts} getKey={(p) => p.id} label="Updates" {hasMore} {loadingMore} onloadmore={more}>
+  {#snippet item(post)}<p>{post.text}</p>{/snippet}
+</FeedList>
+```
+
 ## A list to pick from
 
 A conversation list is newest-first and pages like a feed, but it is a selection control: one row is active, the arrows move it and Enter opens it. Pass `selectable`. The scrolling area becomes `role="listbox"` and each row an `option`, with `aria-selected` on the chosen one. Arrows, Home, End and typeahead move the active row (`aria-activedescendant`, focus stays on the list). Enter or a click selects it (`bind:selected`, `onselect(key)`). Focus lands on the selected row, else the first. The active row stays on its item when arrivals are let in above it, and the buffer, the pill and `onloadmore` work as in a feed. Keep the row content non-interactive: an `option` holds no buttons or links. In a framed pane, `frame={false}` drops the list's own border, and `height="100%"` fills the pane.
@@ -81,6 +91,8 @@ The pill is its own component: a button reading "N new items" that renders nothi
   { name: "loadingMore", type: "boolean", default: "false", description: "A page is loading: shows a spinner and holds `onloadmore`." },
   { name: "onloadmore", type: "() => void", description: "The end of the feed is in view and `hasMore`: fetch the next page." },
   { name: "buffer", type: "boolean", default: "true", description: "Hold arrivals while the reader is away from the top." },
+  { name: "scroll", type: "'list' | 'page'", default: "'list'", description: "What scrolls: the list inside its height, or the page around it (no scroller or frame of its own)." },
+  { name: "rootMargin", type: "string", default: "'0px'", description: "How far ahead of the end onloadmore fires, as IntersectionObserver takes it." },
   { name: "height", type: "string", default: "'32rem'", description: "Height of the list, any CSS length. `100%` fills a pane that has a height." },
   { name: "announceDelay", type: "number", default: "600", description: "Quiet period in ms before a batch is announced." },
   { name: "empty", type: "Snippet", description: "Content shown while there are no items." },

@@ -57,4 +57,25 @@
       inset-inline-start: 50%;
       transform: translateX(-50%);
     }
+
+    /* `scroll="page"`: the page scrolls, so no height or overflow here, and the pill sticks while it does. */
+    .ca-feed-list[data-scroll='page'] { height: auto; min-height: auto; flex-shrink: 0; }
+    .ca-feed-list[data-scroll='page'][data-at-top] { overflow-anchor: none; }
+    .ca-feed-list[data-scroll='page'] .ca-feed-list__frame { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; }
+    .ca-feed-list[data-scroll='page'] .ca-feed-list__frame > * { grid-area: 1 / 1; }
+    .ca-feed-list[data-scroll='page'] .ca-feed-list__scroller {
+      height: auto;
+      overflow: visible;
+      scroll-margin-block-start: var(--ca-sticky-top, 0px);
+    }
+    .ca-feed-list[data-scroll='page'] .ca-feed-list__item { scroll-margin-block-start: var(--ca-sticky-top, 0px); }
+    .ca-feed-list[data-scroll='page'] .ca-feed-list__frame > .ca-feed-list__pill {
+      position: sticky;
+      inset-block-start: calc(var(--ca-sticky-top, 0px) + var(--ca-space-3));
+      inset-inline-start: auto;
+      align-self: start;
+      justify-self: center;
+      transform: none;
+      z-index: var(--ca-z-sticky);
+    }
 }
