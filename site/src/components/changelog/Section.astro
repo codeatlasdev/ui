@@ -19,7 +19,9 @@ const { id, n, title } = Astro.props;
 <style is:global>
 	.post-sec {
 		margin-block: var(--ca-space-12);
-		padding: var(--ca-space-8) var(--ca-space-6) var(--ca-space-6) calc(var(--sk-spiral) + var(--ca-space-5));
+		/* The number sits on the top edge and grows with the text: the title starts under it at any text size. */
+		--post-sec-num-room: 2rem;
+		padding: max(var(--ca-space-8), var(--post-sec-num-room)) var(--ca-space-6) var(--ca-space-6) calc(var(--sk-spiral) + var(--ca-space-5));
 		scroll-margin-block-start: var(--ca-space-20);
 	}
 	.post-sec > h2 {

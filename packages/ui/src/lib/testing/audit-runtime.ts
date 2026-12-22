@@ -66,6 +66,9 @@ function firstFrame(error: Error): string | undefined {
 		?.replace(/^at /, "");
 }
 
+// A framework that caught its own hydration error logs it: the markup is there and nothing in it answers (#2281).
+const DEAD = /(?:error|fail\w*)[^\n]*\bhydrat|\bhydrat\w*[^\n]*\bfail/i;
+
 function sameOrigin(url: string, origin: string): boolean {
 	try {
 		return new URL(url).origin === origin;
@@ -111,7 +114,7 @@ export function observeRuntime(page: RuntimePage, o: RuntimeOptions): RuntimeObs
 		const at = url ? ` at ${url}:${lineNumber + 1}` : "";
 		add(
 			"runtime-error",
-			"warn",
+			type === "error" && DEAD.test(m.text()) ? "error" : "warn",
 			`console.${type === "error" ? "error" : "warn"}: ${clip(m.text())}${at}`
 		);
 	});

@@ -21,6 +21,11 @@ const sceneKeys = new Set(
 		(m) => m[1] ?? m[2]
 	)
 );
+const PAGE_IDS = [
+	...readFileSync(join(ROOT, "site/src/pages/changelog/[version].astro"), "utf8").matchAll(
+		/<h2 id="([a-z-]+)"/g
+	),
+].map((m) => m[1] as string);
 
 // Shipped copy never names or credits an external site or product: the only hosts a post may link to are our own
 // origin and the places a release is recorded. A competitor link would have to be added here on purpose.
@@ -47,6 +52,12 @@ describe.each(files)("post %s", (file) => {
 		});
 		const ids = [...source.matchAll(/<Section\s+id="([a-z0-9-]+)"/g)].map((m) => m[1]);
 		expect(ids).toEqual(meta.highlights.map((h) => h.id));
+	});
+
+	// The page keys its table of contents by id: a repeated one stops the whole shell from hydrating (#2281).
+	test("no highlight takes the id of a section the page adds", () => {
+		expect(PAGE_IDS).toContain("upgrade");
+		expect(meta.highlights.map((h) => h.id).filter((id) => PAGE_IDS.includes(id))).toEqual([]);
 	});
 
 	test("the hero and every figure are registered scenes", () => {

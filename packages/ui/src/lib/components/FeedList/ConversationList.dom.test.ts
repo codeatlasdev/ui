@@ -32,6 +32,13 @@ describe("ConversationItem in a selectable FeedList (#2222)", () => {
 		expect(active?.textContent).toContain("Ana Reis");
 	});
 
+	it("keeps the whole name and preview readable when the row cuts them (#2281)", () => {
+		const { container } = render(Harness);
+		const row = container.querySelector(".ca-conversation") as HTMLElement;
+		expect(row.querySelector("[title='Maria Souza']")?.textContent).toBe("Maria Souza");
+		expect(row.querySelector("[title='See you']")?.textContent).toBe("See you");
+	});
+
 	it("is a button in a feed that does not select", () => {
 		const { container } = render(Harness, { selectable: false });
 		expect(allByRole(container, "button")).toHaveLength(3);
