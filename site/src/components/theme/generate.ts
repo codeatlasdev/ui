@@ -397,12 +397,8 @@ const SURFACES: StudioState["surface"][] = [
 	"chrome",
 ];
 /** `undefined`: the box of the surface style, the default (#2414). */
-const FIELD_VARIANTS: StudioState["fieldVariant"][] = [
-	undefined,
-	"outlined",
-	"filled",
-	"underline",
-];
+type FieldVariant = StudioState["fieldVariant"];
+const FIELD_VARIANTS: FieldVariant[] = [undefined, "outlined", "filled", "underline"];
 const BORDER_WIDTHS = [1, 1, 2];
 const BUTTON_WEIGHTS = [500, 600, 700];
 const BUTTON_TRACKING = ["0", "0.01em", "0.04em"];
