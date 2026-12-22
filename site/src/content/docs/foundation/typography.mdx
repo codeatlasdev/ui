@@ -66,6 +66,12 @@ export const theme: ThemeOptions = {
 
 The library follows. The size tokens components already read (`--ca-font-size-label`, `-body1`, `-caption`) and `--ca-label-tracking` are derived from the roles, so `type.label` restyles field labels, button text and nav items without an override in the app. `size` is a CSS length and replaces the default, which scales with `typography.scale`. Unknown roles and values that are not a length, number or keyword throw at build time.
 
+`type.body.tracking` also sets the letter spacing of all running text, inherited from `body`; headings and labels keep their own:
+
+```ts
+export const theme: ThemeOptions = { type: { body: { tracking: "-0.011em" } } };
+```
+
 <Demo title="Type roles" description="The six roles rendered with Text." src={RolesSrc}><Roles client:visible /></Demo>
 
 ## Display text role
