@@ -76,12 +76,13 @@ createDataCache({ match: ["/app/"] });
 - **A new version waiting** sets `release.ready` and the notice appears. Nothing is announced for the very first install, when no worker controls the page yet.
 - **A dirty form never reloads.** `apply()` resolves `"blocked"` while the user has typed into a form and not submitted it (or an element carries `data-ca-dirty`, for a rich text editor the browser cannot see). `UpdateNotice` then asks, and only *Reload anyway* forces it.
 - **No worker?** Pass `poll`, a function that resolves `true` when a newer build is out (SvelteKit's `updated.check()`, a version file).
-- **A missing chunk reloads once.** A tab opened before a deploy asks for a file the new build no longer has. `releaseWatch` listens for `vite:preloadError`, rejected dynamic imports and script errors and reloads the page once per session (`claimChunkReload`); a second chunk error does not reload, so a file that is gone for good cannot loop. With unsaved edits it shows the notice instead. `recoverFromChunkErrors()` does the same without a watcher.
+- **A missing chunk reloads once.** A tab opened before a deploy asks for a file the new build no longer has. `releaseWatch` listens for `vite:preloadError`, rejected dynamic imports and script errors and reloads the page once per session (`claimChunkReload`); a second chunk error does not reload, so a file that is gone for good cannot loop. For a tab that lives across several deploys, `claimWindowMs: 600_000` lets an error 10 minutes after the last reload reload again. With unsaved edits it shows the notice instead. `recoverFromChunkErrors()` does the same without a watcher.
 
 <Props for="none" title="releaseWatch options" rows={[
   { name: "intervalMinutes", type: "number", default: "30", description: "Minutes between checks while the tab stays open." },
   { name: "poll", type: "() => boolean | Promise<boolean>", description: "For an app with no service worker: resolves `true` when a newer build is out." },
   { name: "recoverChunks", type: "boolean", default: "true", description: "Reload once on a chunk error." },
+  { name: "claimWindowMs", type: "number", description: "How long that one reload holds before another is allowed. Default: the whole session. `recoverFromChunkErrors` takes it too." },
   { name: "registration", type: "ServiceWorkerRegistration", description: "The registration to watch. Default: the one the browser returns." },
   { name: "reload", type: "() => void", default: "location.reload", description: "How the page reloads." },
 ]} />
