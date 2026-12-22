@@ -10,9 +10,7 @@
 // and `data-ca-keyboard` while a keyboard is open. Heights come from
 // documentElement.clientHeight, never window.innerHeight: on iOS innerHeight changes with the
 // URL bar, which would read as a phantom keyboard.
-
-/** A visual viewport this much shorter than the layout viewport is a keyboard; less is browser chrome. */
-const KEYBOARD_MIN = 120;
+import { keyboardDetector } from "./keyboard-detector.js";
 
 function createViewportStore() {
 	let height = $state(0);
@@ -28,6 +26,7 @@ function createViewportStore() {
 		if (teardown) return teardown;
 		const html = document.documentElement;
 		const set = (name: string, px: number) => html.style.setProperty(name, `${px}px`);
+		const keyboard = keyboardDetector(html);
 		let frame = 0;
 		const measure = () => {
 			cancelAnimationFrame(frame);
@@ -38,8 +37,7 @@ function createViewportStore() {
 				height = Math.round(vv.height);
 				offsetTop = Math.round(vv.offsetTop);
 				gap = Math.max(0, layout - height - offsetTop);
-				// The shrink, not the gap: once iOS pans to the keyboard edge the gap is 0.
-				keyboardOpen = layout - height >= KEYBOARD_MIN;
+				keyboardOpen = keyboard(layout, height);
 				set("--ca-app-h", height);
 				set("--ca-app-top", offsetTop);
 				set("--ca-viewport-gap", gap);
@@ -69,7 +67,7 @@ function createViewportStore() {
 		get keyboardInset() {
 			return keyboardOpen ? gap : 0;
 		},
-		/** The visual viewport is at least 120px shorter than the layout viewport (pinch zoom excluded). */
+		/** A keyboard takes at least 120px: from the visual viewport alone (iOS), or from both under a focused field (Android `resizes-content`). */
 		get keyboardOpen() {
 			return keyboardOpen;
 		},

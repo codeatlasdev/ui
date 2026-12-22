@@ -1,15 +1,14 @@
 <script lang="ts">
-  import { Ellipsis } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { Ellipsis, X } from '@lucide/svelte';
+  import type { Component, Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
-  import type { Component } from 'svelte';
-  import { X } from '@lucide/svelte';
-  import type { Navigate, NavDestination, NavModule, NavMoreGroup, NavMoreSheetProps } from './types.js';
+  import { hideUnderKeyboard } from './bottom-nav-keyboard.js';
+  import './bottom-nav-keyboard.css';
   import { isPlainClick, routeLink } from '../../utils/route-link.js';
-  import { findActiveHrefIndex, firstModulePath, hasModuleBadge, moduleName, startsGroup } from './types.js';
+  import { findActiveHrefIndex, firstModulePath, hasModuleBadge, moduleName, startsGroup, type Navigate, type NavDestination, type NavModule, type NavMoreGroup, type NavMoreSheetProps } from './types.js';
   const t = useMessages(appShell);
 
   interface Props {
@@ -149,7 +148,7 @@
   <span class="ca-bottom-nav__more-label">{mod.label}</span>
 {/snippet}
 
-<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation} style="--ca-nav-n:{visibleIdx.length + (overflowing ? 1 : 0)}" {@attach fixedBar('bottom')}>
+<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation} style="--ca-nav-n:{visibleIdx.length + (overflowing ? 1 : 0)}" {@attach fixedBar('bottom')} {@attach hideUnderKeyboard}>
   {#each visibleIdx as i}
     {@const mod = items[i]}
     {@const href = hrefOf(i)}
