@@ -92,6 +92,7 @@
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   import DropdownMenuLabel from '../DropdownMenu/DropdownMenuLabel.svelte';
   import KanbanPicker from './KanbanPicker.svelte';
+  import KanbanOverview from './KanbanOverview.svelte';
   import { boardPan } from './board-pan.js';
   import { openedByClick, openedByKey } from './card-open.js';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
@@ -144,6 +145,8 @@
      * `horizontal`: a vertical wheel over the gaps and empty lists also pans the board sideways.
      */
     wheelPan?: 'native' | 'horizontal';
+    /** Desktop: a strip of column chips above the board; a chip scrolls to its column. Default false. */
+    overview?: boolean;
     /** Desktop: fade the board edge that hides columns. Default false (the stage arrows still show). */
     edgeFade?: boolean;
     /**
@@ -303,6 +306,7 @@
     onsummarychange,
     wheelPan = 'native',
     edgeFade = false,
+    overview = false,
     autoScroll = {},
     selection = 'none',
     selected: selectedProp,
@@ -1091,6 +1095,8 @@
     </div>
   {:else if mobile}
     {@render tablist()}
+  {:else if overview}
+    <KanbanOverview {board} columns={shown} count={total} label={t().kanban.columns} />
   {/if}
 
   {#if arrowPrev}

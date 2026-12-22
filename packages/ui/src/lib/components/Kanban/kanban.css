@@ -54,6 +54,7 @@
     inset-block-start: var(--ca-space-1);
     display: flex;
   }
+  .ca-kanban__overview ~ .ca-kanban__nav { inset-block-start: calc(var(--ca-control-height-sm) + var(--ca-space-4)); }
   .ca-kanban__nav--prev { inset-inline-start: var(--ca-space-1); }
   .ca-kanban__nav--next { inset-inline-end: var(--ca-space-1); }
 
@@ -615,10 +616,10 @@
     font-size: var(--ca-font-size-label);
     cursor: pointer;
   }
-  .ca-kanban__tab[aria-selected='true'] { background: var(--ca-action-selected); color: var(--ca-text-primary); }
+  .ca-kanban__tab[aria-selected='true'], .ca-kanban__tab[aria-current] { background: var(--ca-action-selected); color: var(--ca-text-primary); }
   /* A long stage name ends in an ellipsis instead of pushing the strip; the selected tab shows it whole (#1820). */
   .ca-kanban__tab-label { max-inline-size: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ca-kanban__tab[aria-selected='true'] .ca-kanban__tab-label { max-inline-size: none; }
+  .ca-kanban__tab[aria-selected='true'] .ca-kanban__tab-label, .ca-kanban__tab[aria-current] .ca-kanban__tab-label { max-inline-size: none; }
   .ca-kanban__dot {
     width: var(--ca-space-2);
     height: var(--ca-space-2);
@@ -631,6 +632,9 @@
   .ca-kanban--mobile > .ca-kanban__tabs,
   .ca-kanban--mobile > .ca-kanban__strip { margin-block-end: var(--ca-space-2); }
   .ca-kanban__strip > .ca-kanban__tabs { flex: 1; min-width: 0; }
+  /* The desktop strip (`overview`): denser than the phone's tabs; under a coarse pointer the 44px stays. */
+  .ca-kanban__overview { margin-block-end: var(--ca-space-2); }
+  @media (pointer: fine) { .ca-kanban__overview .ca-kanban__tab { min-height: var(--ca-control-height-sm); } }
   .ca-kanban__stages-more { justify-content: center; min-width: var(--ca-touch-target); }
   .ca-kanban__stages-more:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
   /* The stage list of the compact sheet ("Move to…" and "+N"). */
@@ -708,7 +712,7 @@
     .ca-kanban--quiet .ca-kanban__card[data-selected] { border-color: Highlight; }
     .ca-kanban__col, .ca-kanban__card { border-color: CanvasText; }
     .ca-kanban__rail, .ca-kanban__dot { background: Highlight; forced-color-adjust: none; }
-    .ca-kanban__tab[aria-selected='true'] { outline: var(--ca-border-width-strong) solid Highlight; }
+    .ca-kanban__tab[aria-selected='true'], .ca-kanban__tab[aria-current] { outline: var(--ca-border-width-strong) solid Highlight; }
     .ca-kanban__pick:disabled { color: GrayText; }
     .ca-kanban__list[data-refused] { outline: var(--ca-border-width) dashed GrayText; }
     .ca-kanban__list[data-dnd-over], .ca-kanban__hidden-row[data-dnd-over] { outline-color: Highlight; }

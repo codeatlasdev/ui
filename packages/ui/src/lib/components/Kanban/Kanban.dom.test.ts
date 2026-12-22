@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { createRawSnippet } from "svelte";
+import { createRawSnippet, tick } from "svelte";
 import {
 	byRole,
 	checkA11y,
@@ -211,5 +211,61 @@ describe("Kanban canDrop (#2385)", () => {
 		const stage = byRole(document.body, "button", { name: /Qualified opportunity/ });
 		expect(stage.hasAttribute("disabled")).toBe(true);
 		expect(stage.textContent).toContain(WHY);
+	});
+});
+
+describe("Kanban overview (#2386)", () => {
+	/** Three columns of 100px in a 100px board, scrolled by `at`: happy-dom lays out nothing. */
+	const wide = () => {
+		const screen = compactBoard({
+			compact: false,
+			overview: true,
+			columns: [...columns, { id: "won", label: "Won", items: [] }],
+		});
+		const board = screen.container.querySelector<HTMLElement>(".ca-kanban__board")!;
+		let at = 0;
+		const size = { clientWidth: () => 100, scrollWidth: () => 300, scrollLeft: () => at };
+		for (const [name, get] of Object.entries(size)) Object.defineProperty(board, name, { get });
+		const box = (left: number) => ({ left, right: left + 100, width: 100 }) as DOMRect;
+		board.getBoundingClientRect = () => box(0);
+		const shown: string[] = [];
+		[...board.querySelectorAll<HTMLElement>("[data-kanban-column]")].forEach((col, i) => {
+			col.getBoundingClientRect = () => box(i * 100 - at);
+			col.scrollIntoView = () => shown.push(col.dataset.kanbanColumn!);
+		});
+		const nav = byRole(screen.container, "navigation", { name: "Columns" });
+		const scroll = async (to: number) => {
+			at = to;
+			board.dispatchEvent(new Event("scroll"));
+			await tick();
+		};
+		const current = () =>
+			nav.querySelector("[aria-current]")?.textContent?.replace(/\s+/g, " ").trim();
+		return { ...screen, board, nav, shown, scroll, current };
+	};
+
+	it("a chip scrolls the board to its column and the strip follows the scroll", async () => {
+		const { container, nav, shown, scroll, current } = wide();
+		await click(byRole(nav, "button", { name: /Qualified/ }));
+		expect(shown).toEqual(["qualified"]);
+		expect(current()).toContain("Qualified");
+		await scroll(100);
+		expect(current()).toContain("Qualified");
+		await click(byRole(nav, "button", { name: /New/ }));
+		await scroll(0);
+		expect(current()).toContain("New");
+		// The person takes over: the strip follows the board again.
+		container.querySelector(".ca-kanban__board")!.dispatchEvent(new Event("wheel"));
+		await scroll(200);
+		expect(current()).toContain("Won");
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("is one Tab stop, walked with the arrows", async () => {
+		const { nav } = wide();
+		const chips = [...nav.querySelectorAll<HTMLButtonElement>("button")];
+		expect(chips.map((c) => c.tabIndex)).toEqual([0, -1, -1]);
+		await press(chips[0], "ArrowRight");
+		expect(document.activeElement).toBe(chips[1]);
 	});
 });

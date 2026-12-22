@@ -52,6 +52,14 @@ Pass a `summary` snippet to show an aggregate (a money total, a weight, hours) a
 
 By default a column is the drop target as a whole (`drop="container"`): it is highlighted, no insertion line is drawn and `to.index` is always `0`. That is right for columns the server orders (newest first), where dropping "between cards" would mean nothing. Set `drop="position"` to let the card land between cards; the line appears and `to.index` is the position.
 
+## Column overview
+
+With many columns, `overview` puts a strip of chips above the desktop board: colour, name and count. A chip scrolls the board to its column and the current chip follows as the board is scrolled. The strip is one Tab stop walked with the arrows. The compact layout already has its tab strip and ignores it.
+
+```svelte
+<Kanban overview {columns} getId={(c) => c.id} {card} />
+```
+
 ## Forbidding moves
 
 `canDrop(card, column, row?)` returns `true`, or a string that says why not. A column that refuses the held card is dimmed for the drag; dropping there, by pointer or keyboard, calls nothing and announces the reason, and "Move to…" (the menu and the compact sheet) lists it disabled with the reason. It is never asked about the cell the card is already in. With several cards selected, one refusal stops them all.
@@ -291,6 +299,7 @@ export const m = {
   { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "2", description: "Heading level of the column titles; only the tag changes. 2 under a page `<h1>`, 3 under an `<h2>`. Not used by a custom `header` or the mobile tab layout." },
   { name: "nearEnd", type: "number", default: "240", description: "Distance from the end of a list (px) at which `onloadmore` fires." },
   { name: "wheelPan", type: "'native' | 'horizontal'", default: "'native'", description: "`native`: only deltaX, Shift+wheel and a background drag pan the board. `horizontal`: a vertical wheel over the gaps and empty lists pans it too." },
+  { name: "overview", type: "boolean", default: "false", description: "Desktop: a strip of column chips above the board." },
   { name: "edgeFade", type: "boolean", default: "false", description: "Fade the board edge that hides columns." },
   { name: "autoScroll", type: "{ edge?, speed? } | false", default: "{}", description: "Edge scroll while dragging: zone width in px (48) and top speed in px per second (900). `false` turns it off." },
   { name: "selection", type: "'none' | 'multiple'", default: "'none'", description: "Multi-select (X, Shift+X, Shift+click, Ctrl/Cmd+A). A drag or menu move of a selected card moves all of them." },

@@ -18,6 +18,8 @@ export const kanban = defineGroup("kanban", {
 		/** Fallback button at the end of a column that has more cards. */
 		loadMore: (remaining: number) => `Load more (${remaining})`,
 		loadingMore: "Loading more cards",
+		/** Name of the desktop overview strip. */
+		columns: "Columns",
 		/** Name of the mobile column strip. */
 		stages: "Stages",
 		/** "+N" button beside the mobile strip that lists the hidden stages. */
@@ -82,6 +84,7 @@ export const kanban = defineGroup("kanban", {
 		moved: (card, column) => `${card} movido para ${column}.`,
 		loadMore: (remaining) => `Carregar mais (${remaining})`,
 		loadingMore: "Carregando mais cartões",
+		columns: "Colunas",
 		stages: "Etapas",
 		moreStages: (count) => `Mais ${count} ${count === 1 ? "etapa" : "etapas"}`,
 		previousStages: "Etapas anteriores",
