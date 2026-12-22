@@ -204,7 +204,14 @@ const fullName = $derived(`${first} ${last}`);
 | Rule | Correct | Fix |
 |---|---|---|
 | `label-overflow` | A control's label fits inside it | Let the control take its content's width (`min-inline-size: max-content`, not equal columns), shorten the label, or move the action into a menu. Never squeeze actions into a fixed grid on a phone. |
+
+### Craft
+
+| Rule | Correct | Fix |
+|---|---|---|
 | `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word`, not `anywhere`: with `anywhere` the smallest width of the box is one letter, so a table or a grid takes the rest away. Then give the column room, shorten the label, or let the row stack. |
+| `ua-appearance` | No control wears the browser's own look | Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count), next to its radius and padding. |
+| `see-through-bar` | What stays in place hides what scrolls under it | Fill it with `var(--ca-surface-raised)` or `var(--ca-surface-overlay)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: do not set a translucent background on them. |
 
 ### Layout and navigation
 
@@ -370,7 +377,7 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `reimplemented-component` | Markup that copies a component is replaced by the component | Use the component named in the finding: `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list or segmented choice, `AlertDialog` for a native confirm, `ExternalLink` for a link out. |
 | `contract` | A component is used within its contract | Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`. |
-| `native-control` | A form control is the kit's, not the browser's | `Select` (or `Combobox` for a searchable list), `TimeField` or `TimePicker`, `DateField` or `DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`; excuse a control the kit cannot replace with `ca-ui-workaround(#n)` after opening the issue. |
+| `native-control` | A form control is the kit's, not the browser's | `Select` (or `Combobox` for a searchable list), `TimeField` or `TimePicker`, `DateField` or `DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; a clickable tile of your own is a `<button>` with a class; excuse a control the kit cannot replace with `ca-ui-workaround(#n)` after opening the issue. |
 | `part-override` | App CSS restyles a part only through the public API | Use the component's variables and data attributes (`get_component`, `list_parts`), a prop such as `variant` or `size`, or a `--ca-*` token; mark a missing hook with `ca-ui-workaround(#n)` after opening the issue. |
 
 ### Code and tokens

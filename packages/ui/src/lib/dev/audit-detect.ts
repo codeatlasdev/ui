@@ -1,10 +1,6 @@
 // What one run of the dev overlay checks (split from audit-client.ts).
 import { DETECTORS, type DetectOptions, detect, type Finding } from "../testing/detectors.js";
-import {
-	CRAFT_DETECTORS,
-	type CraftDetectorName,
-	detectCraft,
-} from "../testing/detectors/craft.js";
+import { CRAFT_DETECTORS, type CraftDetectorName } from "../testing/detectors/craft-defaults.js";
 
 const isCraft = (d: string): d is CraftDetectorName => CRAFT_DETECTORS.some((c) => c === d);
 
@@ -19,6 +15,8 @@ export async function detectAll(win: Window, opts: DetectOptions): Promise<Findi
 	const names = opts.only ?? DEFAULT_DETECTORS;
 	const craft = names.filter(isCraft);
 	const rest = names.filter((d) => !isCraft(d));
+	// Loaded by the first run: the page the person is waiting for does not pay for it.
+	const { detectCraft } = await import("../testing/detectors/craft.js");
 	return [
 		...(rest.length ? await detect(win, { ...opts, only: rest }) : []),
 		...(craft.length ? await detectCraft(win, { only: craft }) : []),

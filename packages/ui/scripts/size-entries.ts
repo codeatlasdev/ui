@@ -93,12 +93,14 @@ export const ENTRIES: Entry[] = [
 	peers("./testing/audit/node", "testing/audit-node.js", ["node:fs", "node:path"]),
 	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
 	subpath("./testing/detectors", "testing/detectors.js"),
+	subpath("./testing/detectors/craft", "testing/detectors/craft.js"),
 	subpath("./testing/detectors/opt-in", "testing/detectors/opt-in.js"),
 	subpath("./testing/detectors/page", "testing/detectors/page.js"),
 	subpath("./utils/format", "utils/format.js"),
 	subpath("./utils/money", "utils/money.js"),
 	// Never built into an app: measured so what it pulls in (detectors, rules) is seen (#1584).
-	subpath("dev audit client (dev server only)", "dev/audit-client.js"),
+	// The craft detectors are a lazy chunk with an entry of their own above.
+	peers("dev audit client (dev server only)", "dev/audit-client.js", ["*/detectors/craft.js"]),
 	{ name: "styles/core.css", css: "styles/core.css" },
 	{ name: "styles/global.css", css: "styles/global.css" },
 	{ name: "styles/tv.css", css: "styles/tv.css" },

@@ -27,12 +27,12 @@
   --ca-focus-ring: oklch(0.470 0.24 295);
   --ca-focus-ring-contrast: oklch(1 0 0);
   --ca-semantic-error-contrast: oklch(1 0 0);
-  --ca-glass-bg: oklch(0.97 0.003 295 / 0.82);
-  --ca-glass-tint-ultra-thin: oklch(0.970 0.003 295 / 0.15);
-  --ca-glass-tint-thin: oklch(0.970 0.003 295 / 0.22);
-  --ca-glass-tint: oklch(0.970 0.003 295 / 0.32);
-  --ca-glass-tint-thick: oklch(0.975 0.003 295 / 0.52);
-  --ca-glass-tint-chrome: oklch(0.980 0.002 295 / 0.72);
+  --ca-glass-bg: color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0%), oklch(0.97 0.003 295 / 0.82));
+  --ca-glass-tint-ultra-thin: color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%), oklch(0.970 0.003 295 / 0.15));
+  --ca-glass-tint-thin: color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%), oklch(0.970 0.003 295 / 0.22));
+  --ca-glass-tint: color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%), oklch(0.970 0.003 295 / 0.32));
+  --ca-glass-tint-thick: color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0%), oklch(0.975 0.003 295 / 0.52));
+  --ca-glass-tint-chrome: color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0%), oklch(0.980 0.002 295 / 0.72));
   --ca-glass-tint-solid: oklch(0.960 0.004 295);
   --ca-glow-primary: oklch(0.47 0.24 295 / 0.12);
   --ca-glow-primary-strong: oklch(0.47 0.24 295 / 0.22);
@@ -69,7 +69,7 @@
   --ca-focus-ring: oklch(0.665 0.235 295);
   --ca-focus-ring-contrast: oklch(0.10 0 0);
   --ca-semantic-error-contrast: oklch(1 0 0);
-  --ca-glass-bg: oklch(0.14 0 0 / 0.80);
+  --ca-glass-bg: color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0%), oklch(0.14 0 0 / 0.80));
   --ca-glow-primary: oklch(0.56 0.24 295 / 0.16);
   --ca-glow-primary-strong: oklch(0.56 0.24 295 / 0.32);
   --ca-vibrancy-label: oklch(0.93 0.005 295 / 0.85);
@@ -81,11 +81,11 @@
   --ca-outline-subtle: oklch(1 0 0 / 0.08);
   --ca-outline-default: oklch(1 0 0 / 0.14);
   --ca-outline-strong: oklch(1 0 0 / 0.26);
-  --ca-glass-tint-ultra-thin: oklch(0.20 0 0 / 0.22);
-  --ca-glass-tint-thin: oklch(0.22 0 0 / 0.34);
-  --ca-glass-tint: oklch(0.24 0 0 / 0.44);
-  --ca-glass-tint-thick: oklch(0.20 0 0 / 0.65);
-  --ca-glass-tint-chrome: oklch(0.16 0 0 / 0.85);
+  --ca-glass-tint-ultra-thin: color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%), oklch(0.20 0 0 / 0.22));
+  --ca-glass-tint-thin: color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%), oklch(0.22 0 0 / 0.34));
+  --ca-glass-tint: color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%), oklch(0.24 0 0 / 0.44));
+  --ca-glass-tint-thick: color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0%), oklch(0.20 0 0 / 0.65));
+  --ca-glass-tint-chrome: color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0%), oklch(0.16 0 0 / 0.85));
   --ca-glass-tint-solid: oklch(0.18 0 0);
   --ca-scrim-color: oklch(0 0 0 / 0.50);
 }

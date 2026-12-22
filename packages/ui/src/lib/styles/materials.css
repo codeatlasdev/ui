@@ -382,6 +382,8 @@
   --ca-shadow-xl: 0 0 0 1px var(--ca-outline-default);
 }
 
+[data-style="glass"], [data-style="frosted"], [data-style="chrome"] { --x-opaque: 0%; }
+
 /* ── Opaque material styles: no blur anywhere, overlays on solid surfaces ── */
 [data-style="solid"],
 :root:not([data-style]),
@@ -391,6 +393,7 @@
 [data-style="neumorphic"],
 [data-style="clay"],
 [data-style="tonal"] {
+  --x-opaque: 100%; /* the glass fills of a preset, brand ones included (theme/glass-fills.ts, #2247) */
   --ca-blur-ultra-thin: none;
   --ca-blur-thin:       none;
   --ca-blur-regular:    none;
@@ -591,6 +594,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root,
   [data-theme-scope] {
+    --x-opaque: 100%;
     --ca-glass-tint-ultra-thin: color-mix(in oklab, var(--ca-surface-raised) 92%, transparent);
     --ca-glass-tint-thin:       color-mix(in oklab, var(--ca-surface-raised) 94%, transparent);
     --ca-glass-tint:            color-mix(in oklab, var(--ca-surface-raised) 96%, transparent);

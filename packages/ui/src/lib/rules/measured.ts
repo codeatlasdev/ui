@@ -1,5 +1,6 @@
 import { components } from "./components.js";
 import { controls } from "./controls.js";
+import { craft } from "./craft.js";
 import { finish } from "./finish.js";
 import { hidden } from "./hidden.js";
 import { layout } from "./layout.js";
@@ -20,6 +21,7 @@ import { viewport } from "./viewport.js";
 export const MEASURED_TOPICS: readonly RuleTopic[] = [
 	targets,
 	controls,
+	craft,
 	layout,
 	viewport,
 	hidden,

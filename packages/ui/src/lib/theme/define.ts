@@ -16,6 +16,7 @@ import {
 import type { PerfPreference } from "../utils/perf.js";
 import { BUILTIN_PRESETS, type BuiltinPresetSource } from "./builtins.js";
 import { type ComponentTokens, componentTokens } from "./components.js";
+import { SHARED_NEUTRALS, styledFills } from "./glass-fills.js";
 import {
 	type ColorValue,
 	domainTokens,
@@ -632,9 +633,6 @@ function contrastTokens(src: BuiltinPresetSource | PresetDefinition, scheme: "li
 			};
 }
 
-/** Neutral glass edge and shadow: identical in all built-in presets (per scheme), no `SchemeColors` role. */
-const SHARED_NEUTRALS = ["--ca-glass-border", "--ca-glass-shadow"];
-
 /**
  * CSS for one preset. A preset applies on `<html>` or on any element (`data-preset`
  * islands), and `[data-theme-scope="light"|"dark"]` re-applies a scheme inside it.
@@ -697,7 +695,7 @@ export function presetCSS(
 		light["--ca-input-font-size"] = floored;
 		dark["--ca-input-font-size"] = floored;
 	}
-	return `${cssBlock(lightSel.join(",\n"), light, docs)}\n${cssBlock(darkSel.join(",\n"), dark)}\n${more}`;
+	return `${cssBlock(lightSel.join(",\n"), styledFills(light), docs)}\n${cssBlock(darkSel.join(",\n"), styledFills(dark))}\n${more}`;
 }
 
 /** Resolve a partial definition: fills defaults, validates ids, precomputes theme-color hexes. */
