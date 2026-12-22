@@ -72,9 +72,9 @@
   	}
   	:global(.ca-radio-card:hover:not([data-disabled])) { border-color: var(--ca-outline-default); }
   	:global(.ca-radio-card[data-state='checked']) {
-  		border-color: var(--ca-brand-main);
-  		background: color-mix(in oklab, var(--ca-brand-main) 8%, var(--ca-field-bg));
-  		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-brand-main);
+  		border-color: var(--ca-state-indicator);
+  		background: color-mix(in oklab, var(--ca-state-indicator) 8%, var(--ca-field-bg));
+  		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-state-indicator);
   	}
   	:global(.ca-radio-card[data-disabled]) {
   		background: var(--ca-action-disabled-bg);
@@ -96,7 +96,7 @@
 
   	.ca-radio-card__head { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
   	:global(.ca-radio-card .ca-radio-input) { display: inline-flex; }
-  	:global(.ca-radio-card[data-state='checked'] .ca-radio-input) { border-color: var(--ca-brand-main); }
+  	:global(.ca-radio-card[data-state='checked'] .ca-radio-input) { border-color: var(--ca-state-indicator); }
   	:global(.ca-radio-card:not([data-state='checked']) .ca-radio-indicator) { visibility: hidden; }
   	.ca-radio-card__label {
   		font-weight: var(--ca-font-weight-semibold);
@@ -120,7 +120,7 @@
   		border-radius: inherit;
   		pointer-events: none;
   		box-shadow:
-  			inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main),
+  			inset 0 0 0 var(--ca-border-width-strong) var(--ca-state-indicator),
   			inset 0 0 0 calc(var(--ca-border-width-strong) * 2) var(--ca-surface-raised);
   	}
   	/* Grey, not faded: a name the snippet draws stays legible. */

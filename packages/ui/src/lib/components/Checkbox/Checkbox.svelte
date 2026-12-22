@@ -117,8 +117,8 @@
 
   	:global(.ca-checkbox[data-state="checked"]),
   	:global(.ca-checkbox[data-state="indeterminate"]) {
-  		background: var(--ca-brand-fill);
-  		border-color: var(--ca-brand-fill);
+  		background: var(--ca-state-indicator);
+  		border-color: var(--ca-state-indicator);
   	}
 
   	/* Disabled from tokens, not opacity: the box edge and mark keep a defined contrast. */
@@ -142,7 +142,7 @@
   		display: flex;
   		align-items: center;
   		justify-content: center;
-  		color: var(--ca-brand-contrast);
+  		color: var(--ca-focus-ring-contrast);
   		width: 100%;
   		height: 100%;
   		pointer-events: none;

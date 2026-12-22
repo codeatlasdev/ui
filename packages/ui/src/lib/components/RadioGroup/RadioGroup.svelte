@@ -161,14 +161,14 @@
   	}
 
   	:global(.ca-radio-input[data-state="checked"]) {
-  		border-color: var(--ca-brand-main);
+  		border-color: var(--ca-state-indicator);
   	}
 
   	:global(.ca-radio-indicator) {
   		width: var(--ca-space-2);
   		height: var(--ca-space-2);
   		border-radius: 50%;
-  		background: var(--ca-brand-main);
+  		background: var(--ca-state-indicator);
   		display: block;
   	}
 
