@@ -40,7 +40,6 @@ Every recipe reads its visible text from `src/lib/messages.ts` (see [App copy](/
 export const m = {
   brand: "Acme",
   nav: {
-    main: "Main",
     dashboard: "Dashboard",
     users: "Users",
     settings: "Settings",
@@ -53,17 +52,14 @@ export const m = {
     { title: "New user signed up", body: "Hana Park joined the Pro plan.", time: "2 min ago" },
     { title: "Monthly report ready", body: "September revenue is available.", time: "1 hr ago" },
   ],
-  sections: "Sections",
-  onThisPage: "On this page",
-  workspaceSettings: {
-    title: "Workspace settings",
-    description: "Reading width keeps the form at a comfortable line length.",
-    general: "General",
-    billing: "Billing",
-    name: "Name",
-    slug: "Slug",
-  },
 } as const;
+```
+
+```ts
+// src/lib/tones.ts: a colour per kind of thing, one list for the whole app (new kinds go at the end)
+import { catTones } from "@codeatlasdev/ui";
+
+export const tone = catTones(["dashboard", "users", "billing", "settings", "admin", "editor", "viewer"]);
 ```
 
 ```svelte
@@ -84,26 +80,33 @@ export const m = {
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { m } from "#lib/messages.ts";
+  import { tone } from "#lib/tones.ts";
   import { LayoutDashboard, Search, Settings, Users } from "@lucide/svelte";
 
   let { children } = $props();
 
   const modules: NavModule[] = [
     {
-      id: "main",
-      label: m.nav.main,
+      id: "dashboard",
+      label: m.nav.dashboard,
       icon: LayoutDashboard,
+      tone: tone.dashboard,
       basePath: "/dashboard",
-      pathPrefixes: ["/users"],
-      items: [
-        { id: "dashboard", label: m.nav.dashboard, icon: LayoutDashboard, path: "/dashboard" },
-        { id: "users", label: m.nav.users, icon: Users, path: "/users" },
-      ],
+      items: [{ id: "dashboard", label: m.nav.dashboard, icon: LayoutDashboard, path: "/dashboard" }],
+    },
+    {
+      id: "users",
+      label: m.nav.users,
+      icon: Users,
+      tone: tone.users,
+      basePath: "/users",
+      items: [{ id: "users", label: m.nav.users, icon: Users, path: "/users" }],
     },
     {
       id: "settings",
       label: m.nav.settings,
       icon: Settings,
+      tone: tone.settings,
       basePath: "/settings",
       items: [
         { id: "workspace", label: m.nav.workspace, icon: Settings, path: "/settings" },
@@ -134,6 +137,7 @@ export const m = {
   pathname={page.url.pathname}
   onNavigate={(path) => goto(path)}
   railLabels
+  railWidth={76}
   collapseShortPanel
   bottomNavPrimary={4}
   moreSheet={NavMoreSheet}
@@ -167,75 +171,6 @@ export const m = {
 <Toaster />
 ```
 
-### With a stage (optional)
-
-Skip this block unless the app has a persistent background layer (a map, a canvas, a video). It is not part of the base recipe above: with no `stage` the shell renders none. Add the two props and the snippet to the same layout:
-
-```svelte
-<!-- src/routes/(app)/+layout.svelte: the same layout, plus a stage -->
-<script lang="ts">
-  import { AppShellLayout, type NavModule } from "@codeatlasdev/ui";
-  import { goto } from "$app/navigation";
-  import { page } from "$app/state";
-
-  let { children } = $props();
-  // `modules` is the same array as above.
-  const modules: NavModule[] = [];
-</script>
-
-<AppShellLayout
-  {modules}
-  pathname={page.url.pathname}
-  onNavigate={(path) => goto(path)}
-  {stage}
-  stageVisible={!page.url.pathname.startsWith("/settings")}
->
-  {@render children()}
-</AppShellLayout>
-
-<!-- A layer that lives behind every page and is mounted once: a map, a canvas, a video. -->
-{#snippet stage({ hidden }: { hidden: boolean })}
-  <canvas class={["backdrop", { paused: hidden }]}></canvas>
-{/snippet}
-```
-
-`hidden` is true while `stageVisible` is false, so stop rendering then. `.backdrop` is yours to style: nothing in the package defines it. For a map, use the [Map page](/docs/getting-started/map-page-recipe/#map-page) recipe instead of a hand-made stage.
-
-A page inside the shell. For a form or settings page, `width="reading"` caps the column at about 46rem, and an `aside` snippet puts a section index next to it.
-
-```svelte
-<!-- src/routes/(app)/settings/workspace/+page.svelte -->
-<script lang="ts">
-  import { Card, PageShell, Stack, TextField } from "@codeatlasdev/ui";
-  import { m } from "#lib/messages.ts";
-
-  let name = $state("Acme Inc.");
-  let slug = $state("acme");
-</script>
-
-<!-- Inside the app shell, which owns <main>. With no shell, see Standalone page. -->
-<PageShell
-  title={m.workspaceSettings.title}
-  description={m.workspaceSettings.description}
-  width="reading"
-  asideLabel={m.sections}
->
-  {#snippet aside()}
-    <Card full>
-      <nav aria-label={m.onThisPage}>
-        <a href="#general">{m.workspaceSettings.general}</a>
-        <a href="#billing">{m.workspaceSettings.billing}</a>
-      </nav>
-    </Card>
-  {/snippet}
-
-  <Card title={m.workspaceSettings.general} full gap="md" headingLevel={2}>
-    <TextField label={m.workspaceSettings.name} bind:value={name} />
-    <TextField label={m.workspaceSettings.slug} bind:value={slug} />
-  </Card>
-</PageShell>
-```
-
 Rules:
 
 - Put it in `src/routes/(app)/+layout.svelte` and nowhere else. Never in the root layout: the root layout also wraps the landing page, the sign-in page and the error page, and none of them has a rail.
@@ -245,7 +180,7 @@ Rules:
 - The `brand` snippet is the logo at the top of the rail and in the mobile header. To link it home, set `brandHref` and `brandLabel` on `AppShellLayout` instead of putting an `<a>` in the snippet: the shell owns the 44px hit area. An interactive element you put in `brand` yourself must be at least 44px on a coarse pointer. Anything that must stay reachable on a phone (an avatar) goes in `railBottom`, with `mobileHeaderActions` for the mobile header.
 - `railLabels` writes each module's label under its rail icon. `railTop` is the slot between the brand and the modules for a search or command-palette trigger: a ghost `Button` that opens a `CommandPalette` (which also opens on Cmd+K). `collapseShortPanel` shows only the rail for a module with 2 destinations or fewer, so a short list does not reserve a column of empty panel.
 - Below 900px the bottom navigation holds `bottomNavPrimary` tabs (5 by default). With more modules the last tab is More, a dialog with the rest plus the `bottomNavOverflow` snippet (account, sign out), so no module is unreachable. `moreSheet={NavMoreSheet}` swaps that dialog for a swipe-to-dismiss `Sheet`; it is opt-in because it adds about 10 kB gzip.
-- Optional, see [With a stage](#with-a-stage-optional): a `{#snippet stage({ hidden })}` is a persistent background (a map, canvas or video) rendered once under the pages, so a route change never remounts it and its camera survives. Stop rendering while `hidden` is true. Mark floating panels with `class="ca-stage-panel"`: the content area lets pointer events through to the stage. `stageVisible={false}` hides the stage without unmounting it, for a full-page route that covers it. For a whole map page use the map recipe, not a hand-made stage.
+- A persistent background (a map, a canvas, a video) is the `stage` snippet: [Map page](/docs/getting-started/map-page-recipe/#a-stage-that-is-not-a-map).
 - `Toaster` is mounted here once, so pages in this group can call `toast.success(...)`. A route outside the group (the auth pages) that toasts needs its own `<Toaster />`; mount it in the root layout instead when both groups toast.
 - Copy comes from `src/lib/messages.ts`, never from literals in the template. Copy the `ts` block above next to the route and edit the text there; see [App copy](/docs/getting-started/app-copy/).
 
@@ -260,11 +195,17 @@ Use it for any collection that needs search, filters and pages: users, orders, i
 export const m = {
   users: {
     title: "Users",
+    summary: (total: number, waiting: number) => `${total} people, ${waiting} waiting to accept the invite`,
+    search: "Search by name or email",
     export: "Export",
     create: "New user",
-    columns: { user: "User", role: "Role", status: "Status" },
-    roles: { Admin: "Admin", Editor: "Editor", Viewer: "Viewer" },
-    status: { active: "Active", inactive: "Inactive" },
+    columns: { user: "User", role: "Role", status: "Status", seen: "Last seen" },
+    role: "Role",
+    roles: { admin: "Admin", editor: "Editor", viewer: "Viewer" },
+    status: { active: "Active", invited: "Invited" },
+    never: "Never",
+    empty: { title: "Nobody here", description: "Try another name, or clear the filter." },
+    next: { title: "Who else works with you?", description: "Editors can change content, viewers only read it. You choose when you invite.", action: "Invite a person" },
   },
 } as const;
 ```
@@ -274,85 +215,120 @@ export const m = {
 <script lang="ts">
   import {
     AppList,
+    Badge,
     Button,
+    EmptyResults,
+    EmptyState,
     FilterGroup,
     SimpleTable,
     StatusChip,
     UserCell,
     downloadFile,
+    formatDate,
     toCsv,
   } from "@codeatlasdev/ui";
   import { m } from "#lib/messages.ts";
-  import { Download, Plus } from "@lucide/svelte";
+  import { tone } from "#lib/tones.ts";
+  import { Download, Plus, Users } from "@lucide/svelte";
 
   interface User {
     id: number;
     name: string;
     email: string;
-    role: "Admin" | "Editor" | "Viewer";
-    status: "active" | "inactive";
+    role: "admin" | "editor" | "viewer";
+    status: "active" | "invited";
+    seen: string | null;
   }
 
   const users: User[] = [
-    { id: 1, name: "Ana Lima", email: "ana@acme.com", role: "Admin", status: "active" },
-    { id: 2, name: "Carlos Melo", email: "carlos@apex.io", role: "Editor", status: "active" },
-    { id: 3, name: "Diana Kwan", email: "diana@nova.dev", role: "Viewer", status: "inactive" },
-    { id: 4, name: "Eduardo Silva", email: "edu@mesh.ai", role: "Editor", status: "active" },
+    { id: 1, name: "Ana Lima", email: "ana@acme.com", role: "admin", status: "active", seen: "2026-11-28" },
+    { id: 2, name: "Carlos Melo", email: "carlos@apex.io", role: "editor", status: "active", seen: "2026-11-28" },
+    { id: 3, name: "Diana Kwan", email: "diana@nova.dev", role: "viewer", status: "invited", seen: null },
+    { id: 4, name: "Eduardo de Albuquerque Silva", email: "edu@mesh.ai", role: "editor", status: "active", seen: "2026-11-21" },
   ];
 
-  const roleOptions = (["Admin", "Editor", "Viewer"] as const).map((role) => ({
+  const roleOptions = (["admin", "editor", "viewer"] as const).map((role) => ({
     value: role,
     label: m.users.roles[role],
   }));
+  const waiting = users.filter((user) => user.status === "invited").length;
 
   // Export is a download, not a route: a link to /users/export would 404 on prerender.
   const exportUsers = () => downloadFile("users.csv", toCsv(users), "text/csv");
 </script>
 
-<AppList title={m.users.title} data={users} searchKeys={["name", "email"]} perPage={20}>
+<AppList
+  title={m.users.title}
+  icon={Users}
+  tone={tone.users}
+  description={m.users.summary(users.length, waiting)}
+  data={users}
+  searchKeys={["name", "email"]}
+  searchPlaceholder={m.users.search}
+>
   {#snippet actions()}
-    <Button variant="outlined" tone="neutral" size="sm" onclick={exportUsers}>
-      {#snippet leading()}<Download size={14} />{/snippet}
+    <Button variant="outlined" tone="neutral" onclick={exportUsers}>
+      {#snippet leading()}<Download size={16} />{/snippet}
       {m.users.export}
     </Button>
-    <Button variant="filled" size="sm" href="/users/new">
-      {#snippet leading()}<Plus size={14} />{/snippet}
+    <Button variant="filled" href="/users/new">
+      {#snippet leading()}<Plus size={16} />{/snippet}
       {m.users.create}
     </Button>
   {/snippet}
 
   {#snippet filters(list)}
     <FilterGroup
+      label={m.users.role}
       options={roleOptions}
       value={list.filters["role"] ?? "all"}
       onchange={(value) => list.setFilter("role", value)}
     />
   {/snippet}
 
+  {#snippet empty(list)}
+    <EmptyResults
+      title={m.users.empty.title}
+      description={m.users.empty.description}
+      onclear={() => {
+        list.search = "";
+        list.clearFilters();
+      }}
+    />
+  {/snippet}
+
   {#snippet children(list)}
-    <SimpleTable>
+    <SimpleTable responsive="cards">
       <thead>
         <tr>
           <th>{m.users.columns.user}</th>
           <th>{m.users.columns.role}</th>
           <th>{m.users.columns.status}</th>
+          <th class="num">{m.users.columns.seen}</th>
         </tr>
       </thead>
       <tbody>
         {#each list.rows as user (user.id)}
           <tr>
             <td class="primary"><UserCell name={user.name} email={user.email} /></td>
-            <td>{m.users.roles[user.role]}</td>
+            <td><Badge tone={tone[user.role]} subtle>{m.users.roles[user.role]}</Badge></td>
             <td>
               <StatusChip
-                status={user.status === "active" ? "success" : "neutral"}
+                status={user.status === "active" ? "success" : "warning"}
                 label={m.users.status[user.status]}
               />
             </td>
+            <td class="num">{user.seen ? formatDate(user.seen) : m.users.never}</td>
           </tr>
         {/each}
       </tbody>
     </SimpleTable>
+    <!-- A short list leaves half a screen: it holds what makes the list grow. Gone once there are ten people. -->
+    {#if users.length < 10 && !list.hasFilters}
+      <EmptyState scene="inbox" title={m.users.next.title} description={m.users.next.description}>
+        {#snippet actions()}<Button variant="outlined" tone="neutral" href="/users/new">{m.users.next.action}</Button>{/snippet}
+      </EmptyState>
+    {/if}
   {/snippet}
 </AppList>
 ```
@@ -361,10 +337,11 @@ A dense, spreadsheet-like grid (pinned name, groups, sort, a selected row) is [D
 
 Rules:
 
+- A row that opens a record is `<TableRow href={href}>` with `<UserCell name={order.customer} note={`#${order.id}`} href={href} />` in its first cell: the whole row follows the click and the name is the real link. The person or the thing comes first and the number under it, whatever order the columns were asked for in. Never a `Button` in a cell, which starts off its header.
 - Render rows from `list.rows` (the current page after search and filters), not from your own array. `list.filters`, `list.setFilter(key, value)`, `list.selected` and `list.toggleRow(id)` are on the same `list` object each snippet receives.
-- `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: `{#snippet children(list: UseListStateReturn<User>)}` (`UseListStateReturn` is exported from `@codeatlasdev/ui`). Leave the parameter untyped and Svelte infers it from `AppList`.
+- `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: `{#snippet children(list: UseListStateReturn<User>)}` (`UseListStateReturn` is exported from `@codeatlasdev/ui`).
 - `FilterGroup` adds an "all" option itself. Read its value with `list.filters[key] ?? "all"`.
-- `AppList` has no own docs page: it is documented on the page layouts page. It fills its parent, so inside the app shell it needs no wrapper.
+- `AppList` fills its parent: inside the app shell it needs no wrapper.
 - Server-side pagination is the manual mode: omit `data`, render your own `toolbar` and `footer` snippets, and drive the rows from the `load` function. For a heavy grid (sorting, column sizing, thousands of rows) use `DataTable` from `@codeatlasdev/ui/table`, which needs `@tanstack/svelte-table`.
 - Use `SimpleTable` for plain rows. Pass `responsive="cards"` to turn rows into cards on a phone. `density="compact"` keeps rows to 40px, `stickyColumns={2}` pins the checkbox and the name while the table scrolls sideways, `headerCase="sentence"` drops the uppercase labels, and `frame={false}` removes its border inside an already framed panel (`scroll="none"` when you own the scroller).
 - An export is a client-side download: `downloadFile(name, toCsv(rows), "text/csv")` (both from `@codeatlasdev/ui`, `toJson` for JSON) from a `Button onclick`. Never a link to a route you have not written (`/users/export`): a prerendered page that links to a missing route fails the build.
@@ -388,13 +365,24 @@ export const m = {
     email: "Work email",
     role: "Role",
     roles: { admin: "Admin", editor: "Editor", viewer: "Viewer" },
-    notifications: "Notifications",
-    welcome: "Send a welcome email",
+    invite: { title: "Invitation", description: "They get it by email, with a link to join." },
+    message: "Message",
+    hello: "Hi! I set up a place for you in our workspace. See you there.",
+    welcome: "Send me a copy",
+    join: "Join Acme",
+    from: "Ana Lima invited you to Acme",
     cancel: "Cancel",
     submit: "Create user",
     errors: { name: "Enter a name.", email: "Enter a valid email." },
     created: "User created",
     undo: "Undo",
+    preview: "Preview",
+    unnamed: "New person",
+    can: {
+      admin: ["Change settings and billing", "Invite and remove people", "Edit everything"],
+      editor: ["Edit everything", "Comment"],
+      viewer: ["Read everything", "Comment"],
+    },
   },
 } as const;
 ```
@@ -405,22 +393,25 @@ export const m = {
   import { goto } from "$app/navigation";
   import {
     AppForm,
+    Badge,
     Button,
+    Card,
     ChipGroup,
     FormSection,
     Switch,
+    TextArea,
     TextField,
     toast,
     useForm,
+    UserCell,
   } from "@codeatlasdev/ui";
+  import { Check, UserPlus } from "@lucide/svelte";
   import { m } from "#lib/messages.ts";
+  import { tone } from "#lib/tones.ts";
 
   const f = m.userForm;
-  const roleOptions = [
-    { value: "admin", label: f.roles.admin },
-    { value: "editor", label: f.roles.editor },
-    { value: "viewer", label: f.roles.viewer },
-  ];
+  type Role = keyof typeof f.roles;
+  const roleOptions = (Object.keys(f.roles) as Role[]).map((value) => ({ value, label: f.roles[value] }));
 
   const form = useForm(
     { name: "", email: "", role: "viewer" },
@@ -432,7 +423,12 @@ export const m = {
     },
   );
 
-  let sendWelcome = $state(true);
+  // The preview is the invitation as the person will get it: it answers every keystroke.
+  const name = $derived(form.fields.name.value.trim() || f.unnamed);
+  const role = $derived(form.fields.role.value as Role);
+
+  let message = $state(f.hello);
+  let copyMe = $state(true);
   let saving = $state(false);
 
   async function save() {
@@ -446,7 +442,8 @@ export const m = {
           name: form.fields.name.value,
           email: form.fields.email.value,
           role: form.fields.role.value,
-          sendWelcome,
+          message,
+          copyMe,
         }),
       });
       const { id } = await response.json();
@@ -461,7 +458,7 @@ export const m = {
   }
 </script>
 
-<AppForm title={f.title} description={f.description} backHref="/users">
+<AppForm title={f.title} description={f.description} icon={UserPlus} tone={tone.users} backHref="/users" asideKind="preview" asideLabel={f.preview}>
   <FormSection title={f.account.title} description={f.account.description}>
     <TextField
       label={f.name}
@@ -490,15 +487,34 @@ export const m = {
     />
   </FormSection>
 
-  <FormSection title={f.notifications} layout="list">
-    <Switch label={f.welcome} bind:checked={sendWelcome} />
+  <FormSection title={f.invite.title} description={f.invite.description} layout="stack">
+    <TextArea label={f.message} bind:value={message} rows={4} />
+    <Switch label={f.welcome} bind:checked={copyMe} />
   </FormSection>
+
+  {#snippet aside()}
+    <Card title={f.from} headingLevel={2} gap="md">
+      <UserCell {name} email={form.fields.email.value} />
+      <p class="message">{message}</p>
+      <span><Badge tone={tone[role]} subtle>{f.roles[role]}</Badge></span>
+      {#each f.can[role] as line (line)}
+        <span class="can"><Check size={16} />{line}</span>
+      {/each}
+      <span class="join">{f.join}</span>
+    </Card>
+  {/snippet}
 
   {#snippet footer()}
     <Button variant="ghost" href="/users">{f.cancel}</Button>
     <Button variant="filled" loading={saving} onclick={save}>{f.submit}</Button>
   {/snippet}
 </AppForm>
+
+<style>
+  .message { margin: 0; white-space: pre-line; overflow-wrap: break-word; }
+  .join { padding: var(--ca-space-3); border-radius: var(--ca-radius-md); background: var(--ca-brand-fill); color: var(--ca-brand-contrast); font-weight: var(--ca-font-weight-semibold); text-align: center; }
+  .can { display: flex; align-items: center; gap: var(--ca-space-2); color: var(--ca-text-secondary); }
+</style>
 ```
 
 Rules:
@@ -535,6 +551,13 @@ export const m = {
       slug: "URL slug",
       url: (slug: string) => `acme.app/${slug}`,
     },
+    region: {
+      title: "Language and region",
+      description: "How dates, times and amounts are written for everyone.",
+      language: "Language",
+      timezone: "Time zone",
+      now: (text: string) => `Now: ${text}`,
+    },
     email: {
       title: "Email",
       description: "Choose which events send you an email.",
@@ -551,16 +574,22 @@ export const m = {
 <script lang="ts">
   import {
     AppSettings,
+    Avatar,
     Button,
     Divider,
+    Flex,
     FormSection,
+    IconTile,
+    Select,
     SettingItem,
+    Stack,
     Switch,
     TextField,
     toast,
   } from "@codeatlasdev/ui";
   import { m } from "#lib/messages.ts";
-  import { Bell, Save, Settings } from "@lucide/svelte";
+  import { tone } from "#lib/tones.ts";
+  import { Bell, CreditCard, Mail, Settings, UserPlus } from "@lucide/svelte";
 
   const s = m.settings;
   const tabs = [
@@ -568,8 +597,21 @@ export const m = {
     { value: "notifications", label: s.tabs.notifications, icon: Bell },
   ];
 
-  let workspaceName = $state("Acme Inc.");
+  let workspaceName = $state("Acme Studio");
   let workspaceSlug = $state("acme");
+  let language = $state("en-US");
+  let timeZone = $state("America/New_York");
+  // What the two choices mean, written the way everyone will read it.
+  const sample = $derived(new Date().toLocaleString(language, { timeZone, dateStyle: "full", timeStyle: "short" }));
+  const languages = [
+    { value: "en-US", label: "English" },
+    { value: "pt-BR", label: "Português" },
+    { value: "es-MX", label: "Español" },
+  ];
+  const timeZones = ["America/New_York", "America/Sao_Paulo", "Europe/Lisbon"].map((value) => ({
+    value,
+    label: value.replace("_", " ").split("/")[1] ?? value,
+  }));
   let emailOnSignup = $state(true);
   let emailOnPayment = $state(true);
   let weeklyDigest = $state(false);
@@ -581,7 +623,7 @@ export const m = {
       await fetch("/api/settings", {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ workspaceName, workspaceSlug, emailOnSignup, emailOnPayment, weeklyDigest }),
+        body: JSON.stringify({ workspaceName, workspaceSlug, language, timeZone, emailOnSignup, emailOnPayment, weeklyDigest }),
       });
       toast.success(s.saved);
     } finally {
@@ -590,31 +632,48 @@ export const m = {
   }
 </script>
 
-<AppSettings title={s.title} description={s.description} {tabs}>
+<AppSettings title={s.title} description={s.description} icon={Settings} tone={tone.settings} {tabs}>
   {#snippet actions()}
-    <Button variant="filled" size="sm" loading={saving} onclick={save}>
-      {#snippet leading()}<Save size={14} />{/snippet}
-      {s.save}
-    </Button>
+    <Button variant="filled" loading={saving} onclick={save}>{s.save}</Button>
   {/snippet}
 
   {#snippet children(tab)}
     {#if tab === "general"}
-      <FormSection title={s.workspace.title} description={s.workspace.description}>
-        <TextField label={s.workspace.name} bind:value={workspaceName} />
-        <TextField label={s.workspace.slug} bind:value={workspaceSlug} description={s.workspace.url(workspaceSlug)} />
+      <FormSection title={s.workspace.title} description={s.workspace.description} layout="stack">
+        <!-- What the team sees, answering every keystroke below. -->
+        <Flex align="center" gap="4" wrap>
+          <Avatar alt={workspaceName} shape="rounded" size="xl" decorative />
+          <Stack gap="0">
+            <strong>{workspaceName}</strong>
+            <small>{s.workspace.url(workspaceSlug)}</small>
+          </Stack>
+        </Flex>
+        <FormSection>
+          <TextField label={s.workspace.name} bind:value={workspaceName} />
+          <TextField label={s.workspace.slug} bind:value={workspaceSlug} />
+        </FormSection>
+      </FormSection>
+      <FormSection title={s.region.title} description={s.region.description} layout="stack">
+        <FormSection>
+          <Select label={s.region.language} options={languages} bind:value={language} />
+          <Select label={s.region.timezone} options={timeZones} bind:value={timeZone} />
+        </FormSection>
+        <small>{s.region.now(sample)}</small>
       </FormSection>
     {:else if tab === "notifications"}
-      <FormSection title={s.email.title} description={s.email.description}>
+      <FormSection title={s.email.title} description={s.email.description} layout="list">
         <SettingItem label={s.email.signup.label} description={s.email.signup.description}>
+          {#snippet icon()}<IconTile icon={UserPlus} tone={tone.users} size="sm" />{/snippet}
           <Switch bind:checked={emailOnSignup} />
         </SettingItem>
         <Divider />
         <SettingItem label={s.email.payment.label} description={s.email.payment.description}>
+          {#snippet icon()}<IconTile icon={CreditCard} tone={tone.billing} size="sm" />{/snippet}
           <Switch bind:checked={emailOnPayment} />
         </SettingItem>
         <Divider />
         <SettingItem label={s.email.digest.label} description={s.email.digest.description}>
+          {#snippet icon()}<IconTile icon={Mail} tone={"neutral"} size="sm" />{/snippet}
           <Switch bind:checked={weeklyDigest} />
         </SettingItem>
       </FormSection>
@@ -625,6 +684,7 @@ export const m = {
 
 Rules:
 
+- A tab that edits an ordered list is [Settings editor](/docs/getting-started/admin-list-recipe/#settings-editor); a long page with a section index is [Reading page](/docs/getting-started/admin-list-recipe/#reading-page).
 - `tabs` is data: `{ value, label, icon?, badge?, danger? }`. The `children` snippet receives the active `value`, so branch on it with `{#if tab === "..."}`. Do not build a tab bar yourself.
 - A toggle row is `SettingItem` (label and description on the left) with a `Switch` as its child, not a hand-made flex row. Put a `Divider` between rows.
 - One Save button for the whole page goes in the `actions` snippet. A tab-local save belongs in that tab's content.
@@ -634,89 +694,6 @@ Rules:
 - A value built from data (`description={s.workspace.url(workspaceSlug)}`) is a function in `messages.ts`, so no template concatenates words around it.
 
 See also: [Page layouts (AppSettings)](/docs/layout/list-page/), [SettingItem](/docs/inputs/setting-item/), [Switch](/docs/inputs/switch/), [App copy](/docs/getting-started/app-copy/).
-
-### Settings editor
-
-A settings tab that edits an ordered list (pipeline stages, tags, loss reasons) is `SortableList` around `EditableRow`s. Do not build the grip, the up and down buttons or the collapsing grid by hand.
-
-```ts
-// src/lib/messages.ts (the keys the stages editor reads)
-export const m = {
-  stages: {
-    title: "Pipeline stages",
-    name: "Name",
-    kind: "Kind",
-    kinds: [
-      { value: "open", label: "Open" },
-      { value: "won", label: "Won" },
-      { value: "lost", label: "Lost" },
-    ],
-    staleDays: "Stale after (days)",
-    delete: (name: string) => `Delete ${name}`,
-    reorderFailed: "The new order was not saved.",
-  },
-};
-```
-
-```svelte
-<script lang="ts">
-  import {
-    EditableRow,
-    IconButton,
-    NumberField,
-    Select,
-    SortableList,
-    type SortableListReorder,
-    TextField,
-    toast,
-  } from "@codeatlasdev/ui";
-  import { Trash2 } from "@lucide/svelte";
-  import { m } from "#lib/messages.ts";
-
-  type Stage = { id: string; name: string; kind: string; staleDays: number };
-  let { data }: { data: { stages: Stage[] } } = $props();
-  let stages = $state(data.stages);
-
-  async function remove(id: string) {
-    stages = stages.filter((s) => s.id !== id);
-    await fetch(`/api/stages/${id}`, { method: "DELETE" });
-  }
-
-  // Optimistic: show the new order, save it, put the old one back when the save fails.
-  async function reorder({ from, to }: SortableListReorder) {
-    const before = stages;
-    const next = [...stages];
-    next.splice(to, 0, ...next.splice(from, 1));
-    stages = next;
-    const res = await fetch("/api/stages/order", { method: "PUT", body: JSON.stringify(next.map((s) => s.id)) });
-    if (!res.ok) {
-      stages = before;
-      toast.error(m.stages.reorderFailed);
-    }
-  }
-</script>
-
-<SortableList items={stages} getId={(s) => s.id} getLabel={(s) => s.name} onreorder={reorder} label={m.stages.title}>
-  {#snippet item(stage)}
-    <EditableRow label={stage.name}>
-      {#snippet summary()}{stage.name}{/snippet}
-      <TextField label={m.stages.name} bind:value={stage.name} />
-      <Select label={m.stages.kind} options={[...m.stages.kinds]} bind:value={stage.kind} />
-      <NumberField label={m.stages.staleDays} bind:value={stage.staleDays} min={0} />
-      {#snippet actions()}
-        <IconButton variant="text" aria-label={m.stages.delete(stage.name)} onclick={() => remove(stage.id)}><Trash2 size={16} /></IconButton>
-      {/snippet}
-    </EditableRow>
-  {/snippet}
-</SortableList>
-```
-
-- `onreorder` reports `{ id, from, to }` and the list does not move `items` itself: that is what makes the rollback above possible.
-- The row stacks by its own width, so the same markup works in a 330px phone column and in a wide settings pane.
-- A list with no reordering (loss reasons, tags) is the same `EditableRow`s in a plain `<ul>`; keep `SortableList` for lists whose order matters.
-
-See also: [SortableList and EditableRow](/docs/layout/sortable-list/).
-
 
 ## Auth pages
 
@@ -938,23 +915,31 @@ Use it for an overview page: a row of key numbers (one with a sparkline), then c
 export const m = {
   dashboard: {
     title: "Dashboard",
-    description: "Overview of this half year",
-    export: "Export",
+    description: "January to June",
+    invite: "Invite a person",
     revenue: "Revenue",
     users: "Active users",
     churn: "Churn",
-    churnHint: "Down is good",
-    seatsUsed: "Seats used",
-    revenueByRegion: "Revenue by region",
-    planMix: "Plan mix",
-    plansTotal: "Accounts",
+    lastMonth: "vs last month",
+    seats: "Seats used",
+    seatsHint: "28 left on the Team plan",
     revenueAndExpenses: "Revenue and expenses",
     seriesRevenue: "Revenue",
     seriesExpenses: "Expenses",
+    todo: "Needs you",
+    todos: {
+      admin: { label: "You are the only admin", description: "If you lose access, nobody can change the plan." },
+      invites: { label: "1 invite is waiting", description: "Diana Kwan has not accepted yet." },
+      region: { label: "Confirm your time zone", description: "Reports close at midnight in New York." },
+    },
+    revenueByRegion: "Revenue by region",
+    planMix: "Plan mix",
+    plansTotal: "Accounts",
     topAccounts: "Top accounts",
     topAccountsCaption: "Top accounts by revenue",
     account: "Account",
     plan: "Plan",
+    plans: { team: "Team", pro: "Pro" },
     mrr: "MRR",
   },
 } as const;
@@ -963,83 +948,100 @@ export const m = {
 ```svelte
 <!-- src/routes/(app)/dashboard/+page.svelte -->
 <script lang="ts">
-  import { Button, Card, Grid, KpiCard, KpiGrid, PageShell, Progress, SimpleTable } from "@codeatlasdev/ui";
-  import { BarChart, LineChart, PieChart, Sparkline } from "@codeatlasdev/ui/charts";
-  import { ArrowUpRight, DollarSign, UserMinus, Users } from "@lucide/svelte";
+  import {
+    Avatar, Badge, Button, Card, Flex, Grid, IconTile, KpiCard, KpiGrid, PageShell, Progress, SettingItem, SimpleTable,
+    formatCurrency,
+  } from "@codeatlasdev/ui";
+  import { BarChart, LineChart, PieChart } from "@codeatlasdev/ui/charts";
+  import { Clock, DollarSign, LayoutDashboard, Mail, ShieldAlert, UserMinus, UserPlus, Users } from "@lucide/svelte";
   import { m } from "#lib/messages.ts";
+  import { tone } from "#lib/tones.ts";
 
   const d = m.dashboard;
 
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
   const revenue = [42000, 51000, 58000, 63000, 72000, 80000];
   const expenses = [31000, 36000, 42000, 45000, 51000, 55000];
-  const churn = [2.4, 2.3, 2.1, 2.2, 1.9, 1.7];
   const regions = ["North", "South", "East", "West"];
-  const plans = [
+  const mix = [
     { name: "Free", value: 640 },
     { name: "Pro", value: 280 },
     { name: "Team", value: 96 },
   ];
-  const accounts = [
-    { id: "a1", name: "Acme", plan: "Team", mrr: "$4,200" },
-    { id: "a2", name: "Globex", plan: "Pro", mrr: "$1,900" },
-    { id: "a3", name: "Initech", plan: "Pro", mrr: "$1,450" },
+  // What waits for a person today, most urgent first. No rows: say so in one line, do not hide the card.
+  const todos = [
+    { ...d.todos.admin, icon: ShieldAlert, tone: tone.admin, href: "/users/new" },
+    { ...d.todos.invites, icon: Mail, tone: tone.users, href: "/users" },
+    { ...d.todos.region, icon: Clock, tone: tone.settings, href: "/settings" },
   ];
-  const formatMoney = (value: number) => `$${(value / 1000).toFixed(0)}k`;
+  const accounts = [
+    { id: "a1", name: "Acme", plan: "team", mrr: 4200 },
+    { id: "a2", name: "Globex", plan: "pro", mrr: 1900 },
+    { id: "a3", name: "Initech", plan: "pro", mrr: 1450 },
+  ] as const;
+  const shortMoney = (value: number) => `$${value / 1000}k`;
 </script>
 
 <!-- Inside the app shell, which owns <main>. With no shell, see Standalone page. -->
-<PageShell title={d.title} description={d.description} maxWidth="1200px">
+<PageShell title={d.title} description={d.description} icon={LayoutDashboard} tone={tone.dashboard} layout="dashboard">
   {#snippet actions()}
-    <Button variant="ghost" size="sm">
-      {#snippet leading()}<ArrowUpRight size={14} />{/snippet}
-      {d.export}
+    <Button variant="filled" href="/users/new">
+      {#snippet leading()}<UserPlus size={16} />{/snippet}
+      {d.invite}
     </Button>
   {/snippet}
 
   <KpiGrid>
-    <KpiCard title={d.revenue} value="$80k" trend={11.1} icon={DollarSign} />
-    <KpiCard title={d.users} value="24.8k" trend={12.1} icon={Users} />
-    <KpiCard title={d.churn} value="1.7" unit="%" trend={-0.2} trendTone="positive-down" hint={d.churnHint} icon={UserMinus}>
-      {#snippet chart()}<Sparkline data={churn} trend="up" />{/snippet}
+    <KpiCard title={d.revenue} value={formatCurrency(80000, "USD", "en-US", { maximumFractionDigits: 0 })} trend={11.1} hint={d.lastMonth} icon={DollarSign} iconStyle="tile" tone={tone.billing} />
+    <KpiCard title={d.users} value={24800} format="number" trend={12.1} hint={d.lastMonth} icon={Users} iconStyle="tile" tone={tone.users} />
+    <KpiCard title={d.churn} value={1.7} format="percent" trend={-0.2} trendTone="positive-down" hint={d.lastMonth} icon={UserMinus} iconStyle="tile" tone={tone.users} />
+    <KpiCard title={d.seats} value={72} unit="/ 100" hint={d.seatsHint} icon={UserPlus} iconStyle="tile" tone={tone.settings}>
+      {#snippet chart()}<Progress value={72} label={d.seats} size="sm" />{/snippet}
     </KpiCard>
   </KpiGrid>
 
   <Grid columns={{ base: 1, lg: 2 }} gap="4">
-    <Card title={d.revenueByRegion}>
-      <BarChart series={[{ name: d.seriesRevenue, data: [32, 21, 18, 9] }]} categories={regions} height="240px" />
+    <Card title={d.revenueAndExpenses} headingLevel={2}>
+      <LineChart
+        series={[
+          { name: d.seriesRevenue, data: revenue },
+          { name: d.seriesExpenses, data: expenses },
+        ]}
+        categories={months}
+        valueFormatter={(value) => formatCurrency(value)}
+        axisFormatter={shortMoney}
+        area
+        height="260px"
+      />
     </Card>
-    <Card title={d.planMix}>
-      <PieChart data={plans} donut centerLabel={{ value: "1,016", label: d.plansTotal }} height="240px" />
+    <Card title={d.todo} headingLevel={2}>
+      {#each todos as todo (todo.href)}
+        <SettingItem label={todo.label} description={todo.description} href={todo.href}>
+          {#snippet icon()}<IconTile icon={todo.icon} tone={todo.tone} size="sm" />{/snippet}
+        </SettingItem>
+      {/each}
+    </Card>
+    <Card title={d.revenueByRegion} headingLevel={2}>
+      <BarChart series={[{ name: d.seriesRevenue, data: [32000, 21000, 18000, 9000] }]} categories={regions} axisFormatter={shortMoney} height="240px" />
+    </Card>
+    <Card title={d.planMix} headingLevel={2}>
+      <PieChart data={mix} donut centerLabel={{ value: "1,016", label: d.plansTotal }} height="240px" />
     </Card>
   </Grid>
 
-  <Card title={d.revenueAndExpenses}>
-    <LineChart
-      series={[
-        { name: d.seriesRevenue, data: revenue },
-        { name: d.seriesExpenses, data: expenses },
-      ]}
-      categories={months}
-      valueFormatter={formatMoney}
-      area
-      height="260px"
-    />
-  </Card>
-
-  <Card title={d.seatsUsed} gap="md">
-    <Progress value={72} label={d.seatsUsed} size="sm" />
-  </Card>
-
-  <Card title={d.topAccounts} padding="none">
+  <Card title={d.topAccounts} headingLevel={2} padding="none">
     <SimpleTable>
       <caption class="ca-sr-only">{d.topAccountsCaption}</caption>
       <thead>
-        <tr><th>{d.account}</th><th>{d.plan}</th><th>{d.mrr}</th></tr>
+        <tr><th>{d.account}</th><th>{d.plan}</th><th class="num">{d.mrr}</th></tr>
       </thead>
       <tbody>
         {#each accounts as account (account.id)}
-          <tr><td class="primary">{account.name}</td><td>{account.plan}</td><td>{account.mrr}</td></tr>
+          <tr>
+            <td class="primary"><Flex align="center" gap="3"><Avatar alt={account.name} shape="rounded" size="sm" decorative />{account.name}</Flex></td>
+            <td><Badge tone="neutral" subtle>{d.plans[account.plan]}</Badge></td>
+            <td class="primary num">{formatCurrency(account.mrr)}</td>
+          </tr>
         {/each}
       </tbody>
     </SimpleTable>

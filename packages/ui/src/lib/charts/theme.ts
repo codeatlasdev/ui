@@ -152,7 +152,7 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 	const cartesianDefaults = isItemTrigger
 		? {}
 		: {
-				grid: { top: 36, right: 16, bottom: hasLegend ? 36 : 8, left: 4, containLabel: true },
+				grid: { top: 12, right: 16, bottom: hasLegend ? 36 : 8, left: 4, containLabel: true },
 				xAxis: ax.xAxis,
 				yAxis: ax.yAxis,
 			};

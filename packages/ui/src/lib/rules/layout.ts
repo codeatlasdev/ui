@@ -162,9 +162,9 @@ export const layout: RuleTopic = {
 			id: "dead-area",
 			title: "The first desktop screen has no large empty rectangle",
 			check:
-				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it. A single short message set in the middle (an error page, a sign-in card) is not judged; a region blank by nature declares `data-ca-surface`.",
-			why: "A large void on the first screen makes the page look unfinished and wastes the room the width gives.",
-			fix: "In this order: move the help, the preview or the recent activity into the `aside` of `PageShell` or `Screen`; give a short list its next step right under it; use an `EmptyState` with a `scene` when there is nothing yet; open the detail beside the list (`MasterDetail`). Centering the content or stretching one column is not a fix.",
+				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it (half, on a form). A short message in the middle (an error, a sign-in) is not judged; a region blank by nature declares `data-ca-surface`.",
+			why: "A large void makes the page look unfinished.",
+			fix: "In this order: a preview, help or recent activity in the `aside` of the page; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Centering or stretching is not a fix.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -188,7 +188,7 @@ export const layout: RuleTopic = {
 			id: "gutter",
 			title: "Content is 12 px from the phone's edge",
 			check:
-				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may touch it). Inside a horizontal scroll strip that really scrolls (`overflow-x: auto` or `scroll`), the items past the strip are reached by scrolling and run under its edge, which is measured instead: the strip keeps the gutter, or is full-bleed. Under `overflow: hidden` or `clip`, or with no scroller, what lies past the edge is still reported.",
+				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may touch it). In a strip that scrolls sideways the edge of the strip is measured, not its items: it keeps the gutter or is full-bleed. What `overflow: hidden` or `clip` cuts off is still reported.",
 			why: "Text against the glass edge is hard to read and easy to clip under a curved screen.",
 			fix: "Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge.",
 			strength: "heuristic",

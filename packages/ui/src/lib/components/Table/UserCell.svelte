@@ -1,22 +1,27 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { routed } from '../../utils/route-link.js';
   import Avatar from '../Avatar/Avatar.svelte';
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     class?: string;
     name: string;
     email?: string;
+    /** Second line when it is not an email: the order number, the company. */
+    note?: string;
+    /** The name is a link to the record. In a `TableRow` with the same `href` the whole row opens it. */
+    href?: string;
     src?: string;
     size?: 'sm' | 'md';
   }
-  let { class: className = '', name, email, src, size = 'sm', ...rest }: Props = $props();
+  let { class: className = '', name, email, note, href, src, size = 'sm', ...rest }: Props = $props();
 </script>
 
 <div {...rest} class="ca-user-cell {className}">
-  <Avatar alt={name} {src} {size} />
+  <Avatar alt={name} {src} {size} decorative />
   <div class="ca-user-cell__info">
-    <span class="ca-user-cell__name">{name}</span>
-    {#if email}<span class="ca-user-cell__email">{email}</span>{/if}
+    {#if href}<a class="ca-user-cell__name" {href} onclick={routed()}>{name}</a>{:else}<span class="ca-user-cell__name">{name}</span>{/if}
+    {#if note ?? email}<span class="ca-user-cell__email">{note ?? email}</span>{/if}
   </div>
 </div>
 
@@ -42,6 +47,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    a.ca-user-cell__name { text-decoration: none; }
+    a.ca-user-cell__name:hover { text-decoration: underline; }
     .ca-user-cell__email {
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-secondary);

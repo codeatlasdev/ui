@@ -115,7 +115,7 @@
   <button
     {...rest}
     type="button"
-    disabled={isDisabled}
+    disabled={disabled && !loading}
     aria-label={ariaLabel}
     class={['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, {
       'ca-icon-btn--ghost': look === 'ghost',
@@ -126,7 +126,7 @@
     data-ca-edge={look === 'outlined' || undefined}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}
-    {onclick}
+    onclick={loading ? (e) => (e.preventDefault(), e.stopPropagation()) : onclick}
   >
     {#if loading}
       <Spinner size={spinnerSize} />

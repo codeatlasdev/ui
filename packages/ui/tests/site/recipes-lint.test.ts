@@ -22,6 +22,8 @@ const CLEAN = [
 	"Dashboard with little data",
 	"Admin list",
 	"Dense grid",
+	"Settings editor",
+	"Reading page",
 	"Map page",
 	"Landing page",
 	"Standalone page",

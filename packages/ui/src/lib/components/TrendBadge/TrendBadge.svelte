@@ -4,7 +4,7 @@
    * `goodWhen="up"` (default: revenue, leads), `"down"` (churn, cost, latency) or `"neutral"` (no judgement).
    * A zero change is always neutral. The arrow is decorative; a screen reader hears "better" or "worse".
    *
-   *   <TrendBadge value={-5} goodWhen="down" />   // green "↓-5%"
+   *   <TrendBadge value={-5} goodWhen="down" />   // green "↓ 5%"
    */
   import type { ComponentProps } from 'svelte';
   import Badge from '../Badge/Badge.svelte';
@@ -34,7 +34,7 @@
   );
   const tone = $derived(verdict === 'good' ? 'success' : verdict === 'bad' ? 'danger' : 'neutral');
   const text = $derived(
-    formatNumber(value, locale(), { maximumFractionDigits: 1, signDisplay: 'exceptZero' }) + unit
+    formatNumber(value, locale(), { maximumFractionDigits: 1, signDisplay: 'never' }) + unit
   );
 </script>
 

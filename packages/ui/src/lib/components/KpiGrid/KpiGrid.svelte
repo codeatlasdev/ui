@@ -97,19 +97,19 @@
     }
 
     @container (min-width: 21.5rem) {
-      .ca-kpi-grid__grid:has(> :global(:nth-child(2):last-child)),
-      .ca-kpi-grid__grid:has(> :global(:nth-child(4):last-child)),
-      .ca-kpi-grid__grid:has(> :global(:nth-child(6):last-child)),
-      .ca-kpi-grid__grid:has(> :global(:nth-child(8):last-child)),
-      .ca-kpi-grid__grid:has(> :global(:nth-child(10):last-child)),
-      .ca-kpi-grid__grid:has(> :global(:nth-child(12):last-child)) {
+      .ca-kpi-grid__grid:where(:not(:has(> :global(:nth-child(13))))):has(> :global(:nth-child(even):last-child)) {
         grid-template-columns: repeat(2, minmax(var(--kpi-min), 1fr));
       }
     }
+    /* Two across on a phone: a smaller number, and a pair whose numbers still do not fit takes a row each (#2237). */
+    @container (min-width: 21.5rem) and (max-width: 32.98rem) {
+      .ca-kpi-grid__grid:has(> :global(.ca-kpi:nth-child(even):last-child)) { display: flex; flex-wrap: wrap; }
+      .ca-kpi-grid__grid:has(> :global(.ca-kpi:nth-child(even):last-child)) > :global(*) { flex: 1 1 calc((100% - var(--kpi-gap)) / 2); --ca-card-padding: var(--ca-space-4); }
+      .ca-kpi-grid__grid > :global(.ca-kpi) :global(.ca-stat) { --ca-stat-value-size: var(--ca-font-size-h4); }
+    }
 
-    /* Dense: an odd count up to 11 keeps 2 columns, its last tile across the last row. A tier below whose
-       column count divides the count (3 and 9 at 33rem, 5 at 56rem, 7 at 79rem) puts that tile back. */
-    /* `:where()` keeps these at the specificity of the count tiers, so a later tier that divides wins by order. */
+    /* Dense: an odd count up to 11 keeps 2 columns, its last tile across the last row; a later tier that divides the count
+       (3 and 9 at 33rem, 5 at 56rem, 7 at 79rem) puts it back: `:where()` keeps the specificity of the count tiers. */
     @container (min-width: 21.5rem) {
       :global(:where(.ca-kpi-grid--dense)) .ca-kpi-grid__grid:where(:not(:has(> :global(:nth-child(13))))):has(> :global(:nth-child(odd):last-child)) {
         grid-template-columns: repeat(2, minmax(var(--kpi-min), 1fr));

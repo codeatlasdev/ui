@@ -11,10 +11,10 @@ const trend = (value: number) =>
 
 describe("Stat trend (#2237)", () => {
 	it("writes the change in the reader's locale", () => {
-		expect(trend(12.4)).toBe("↑+12.4%");
+		expect(trend(12.4)).toBe("↑12.4%");
 		setLocale("pt-BR");
-		expect(trend(12.4)).toBe("↑+12,4%");
-		expect(trend(-2)).toBe("↓-2,0%");
+		expect(trend(12.4)).toBe("↑12,4%");
+		expect(trend(-2)).toBe("↓2,0%");
 		expect(trend(0)).toBe("0,0%");
 	});
 });

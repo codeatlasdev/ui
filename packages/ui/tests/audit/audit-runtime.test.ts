@@ -106,7 +106,7 @@ function browserWhere(crash: boolean): AuditBrowser {
 		evaluate: async (fn: { name: string }) => {
 			if (fn.name === "scrollThrough") return { steps: 0, capped: false };
 			if (fn.name === "isBlank") return false;
-			if (fn.name === "inPage") return { findings: [], taps: [], more: false };
+			if (fn.name === "inPage") return { findings: [], more: false };
 			if (fn.name === "scrollTo") return undefined;
 			return [];
 		},

@@ -9,6 +9,7 @@ The installed package outranks this file: `get_component("TableRow")` (MCP) answ
 |---|---|---|---|
 | `selected?` | `boolean` |  | Marks the row `aria-selected` and paints the selected tint (pinned cells stay opaque). |
 | `onactivate?` | `(event: MouseEvent \| KeyboardEvent) => void` |  | Makes the row interactive: reachable by Tab, activates on click, Enter and Space, with an inset focus ring. Events from inline controls (checkbox, button, link, menu, input) never activate it. |
+| `href?` | `string` |  | The record the row opens: a click on any cell follows the link to it. Put that link in the row (`UserCell href`, or an `<a>` with the same `href`): it is what the keyboard, a screen reader and "open in a new tab" use. |
 
 Snippets: `children`
 

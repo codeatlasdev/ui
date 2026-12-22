@@ -6,7 +6,8 @@
  * (`data-ca-surface`: an editor, a terminal, a canvas); the largest rectangle of free cells is found with the histogram
  * method. From 900px up: a narrower screen shows one column. Two pages are left alone: one still loading
  * (`aria-busy`), and one that is a single short message set in the middle (an error page, a sign-in card), where the
- * room around it is the composition.
+ * room around it is the composition. A form (three fields or more) may leave half of the screen free: what it asks sets
+ * its length, and a field added to fill a wide screen is worse than the room.
  *
  * It runs in the page (`page.evaluate` sends only this function's source), so it uses nothing from outside.
  */
@@ -108,11 +109,15 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 		}
 	}
 	const share = (best * cell * cell) / (vw * vh);
-	if (share > o.deadAreaShare)
+	const fields =
+		"input:not([type=hidden],[type=search],[type=checkbox],[type=radio]),select,textarea,button[role=combobox],button[aria-haspopup=listbox]";
+	const form = [...root.querySelectorAll(fields)].filter(shown).length >= 3;
+	const limit = form ? Math.max(o.deadAreaShare, 1 / 2) : o.deadAreaShare;
+	if (share > limit)
 		out.push({
 			detector: "dead-area",
 			severity: "error",
-			message: `an empty area of ${Math.round(rect.width)}x${Math.round(rect.height)}px covers ${Math.round(share * 100)}% of the first screen (over ${Math.round(o.deadAreaShare * 100)}%)`,
+			message: `an empty area of ${Math.round(rect.width)}x${Math.round(rect.height)}px covers ${Math.round(share * 100)}% of the first screen (over ${Math.round(limit * 100)}%)`,
 			rect,
 		});
 	return out;

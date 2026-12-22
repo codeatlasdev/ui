@@ -76,7 +76,7 @@ export const targets: RuleTopic = {
 			id: "focus-after-tap",
 			title: "Activating a control keeps focus in place",
 			check:
-				"After a control is activated, focus stays on it, moves into what it opened, or the control is gone; it never falls to the page body.",
+				"After a control is activated, focus stays on it, moves into what it opened, or the control is gone; it never falls to the page body. A control that navigates is not judged.",
 			why: "Keyboard and screen reader users lose their place when focus drops to the top of the page after they press something.",
 			fix: "Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back.",
 			strength: "heuristic",
@@ -104,7 +104,7 @@ export const targets: RuleTopic = {
 			check:
 				"A popover, menu, sheet or dialog opened from a button and closed with Escape leaves keyboard focus on that button, not on the page body.",
 			why: "Focus dropped on the body sends a keyboard or screen reader user back to the top of the page, and they have to find their place again.",
-			fix: "Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus themselves) and back them with history only through `OverlayHistory`, which adds the entry without a navigation that resets focus. Your own overlay calls `trigger.focus()` once it closes.",
+			fix: "Close overlays through the component (`Popover`, `DropdownMenu`, `Sheet`, `Dialog` restore focus) and back them with history only through `OverlayHistory`. Your own overlay calls `trigger.focus()` once it closes.",
 			strength: "guideline",
 			sources: ["W08"],
 			severity: "error",

@@ -112,21 +112,21 @@
     }
 
     /* ── grid: default, 2 columns for text fields ────────────────── */
-    .ca-form-section--grid .ca-form-section__fields {
+    .ca-form-section--grid > .ca-form-section__fields {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(calc(var(--ca-space-unit) * 65), 1fr));
       gap: var(--ca-space-3);
     }
 
     /* ── list: single flush column: Switch, SettingItem, Divider ─── */
-    .ca-form-section--list .ca-form-section__fields {
+    .ca-form-section--list > .ca-form-section__fields {
       display: flex;
       flex-direction: column;
       gap: 0;
     }
 
     /* ── stack: single column with gap: Avatar row, groups ─────────  */
-    .ca-form-section--stack .ca-form-section__fields {
+    .ca-form-section--stack > .ca-form-section__fields {
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-4);
@@ -136,7 +136,7 @@
        auto-fill already drops to one column when two 65-unit tracks do not fit; below the
        track minimum itself (a phone-width card) the single track must be allowed to shrink. */
     @container (max-width: 599.98px) {
-      .ca-form-section--grid .ca-form-section__fields {
+      .ca-form-section--grid > .ca-form-section__fields {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ca-space-unit) * 65)), 1fr));
       }
     }

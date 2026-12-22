@@ -24,6 +24,9 @@
     line-height: var(--ca-line-height-snug);
   }
 
+  /* With no app shell around it, the page is the screen: it fills it instead of ending where its content ends. */
+  :is(body, body > div, body > main, body > div > main):not(.ca-shell__content) > :is(.ca-app-list, .ca-app-form, .ca-app-settings) { min-block-size: var(--ca-vh-min); }
+
   .ca-app-form__meta,
   .ca-app-settings__meta,
   .ca-app-list__meta { flex: 1; min-width: 0; }

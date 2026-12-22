@@ -29,6 +29,10 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 	{ need: "A small table, a table with sorting and paging", use: ["SimpleTable", "DataTable"] },
 	{ need: "A board with drag between columns", use: ["Kanban"] },
 	{ need: "Nothing here yet, nothing found", use: ["EmptyState", "EmptyResults"] },
+	{
+		need: "Who or what a row is about: a person, a kind of thing, a picture",
+		use: ["UserCell", "Avatar", "IconTile", "Image"],
+	},
 	{ need: "A status, a count, a label on a record", use: ["StatusChip", "Badge", "Chip"] },
 	{ need: "KPIs: number, trend line, a row", use: ["Stat", "KpiCard", "KpiGrid", "TrendLine"] },
 	{ need: "A chart", use: ["LineChart", "BarChart", "Sparkline"] },

@@ -30,7 +30,7 @@ Forwards other attributes to its root element.
 
 Parts: `ca-kpi` `ca-kpi__chart` `ca-kpi__icon` `ca-kpi__inner`
 
-Variables: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-kpi-tile-tone`
+Variables: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-kpi-tile-tone` `--ca-stat-value-size`
 
 Data attributes: `data-icon-style` (`tile`), `data-tone` (`cat-` `error` `success` `warning`)
 

@@ -24,6 +24,7 @@ A screen made only of library components comes out aligned and accessible; these
 | R13 | Loading never shifts the layout | `cls` detector |
 | R14 | Numbers are tabular | `proportional-digits` detector |
 | R15 | One accent colour, with a meaning | theme (`--ca-brand-*`) |
+| R15b | Something besides the controls has a colour or a picture | `colorless-screen` detector |
 | R16 | Safe on a phone: no sideways scroll, safe areas, one scroller | `auditLayout({ mobile: true, composition: true })` |
 
 `auditAlive` from `@codeatlasdev/ui/testing` runs the detectors of R1, R4, R5, R7, R8, R9 and R14 (and `empty-band`) with R2 and R10, on a Playwright page or the current window:
@@ -44,6 +45,6 @@ test("the dashboard is alive with sparse data", async ({ page }) => {
 });
 ```
 
-R2 cuts the first screen into 8px cells and marks the cells under text, controls, images and icons; a painted box with nothing in it is still empty, unless it declares that it is blank by nature with `data-ca-surface` (an editor, a terminal, a canvas). It is a desktop rule: on a phone a short screen is R10's and composition's business. The thresholds are options: `auditAlive(page, { deadAreaShare: 0.25, maxScreens: 3 })`.
+R2 cuts the first screen into 8px cells and marks the cells under text, controls, images and icons; a painted box with nothing in it is still empty, unless it declares that it is blank by nature with `data-ca-surface` (an editor, a terminal, a canvas). It is a desktop rule: on a phone a short screen is R10's and composition's business. A form of three fields or more may leave half of the screen free: what it asks sets its length. The thresholds are options: `auditAlive(page, { deadAreaShare: 0.25, maxScreens: 3 })`.
 
 A screen made of the kit passes it with sparse data when it is composed for it: see [Dashboard with little data](/docs/getting-started/recipes/#dashboard-with-little-data).

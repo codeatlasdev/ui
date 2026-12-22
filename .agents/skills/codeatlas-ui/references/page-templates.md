@@ -1,6 +1,8 @@
 # Page templates
 
-Four page-level components cover every screen type. Pick one; don't build from scratch.
+Four page-level components cover every screen type. Pick one; don't build from scratch. `get_recipe` (MCP) has each one as a whole page with its copy and its data: start from that, and use this file for the props.
+
+All four take `icon` and `tone`: the module's icon and its colour, the same as on its `NavModule`. The colours come from one file, `src/lib/tones.ts` ([build-screen](../playbooks/build-screen.md) step 4).
 
 ## Which one to use
 
@@ -22,7 +24,8 @@ Fullscreen list layout. Built-in search, filters, pagination, empty state.
 | Prop | Type | Default |
 |---|---|---|
 | `title` | `string` | — |
-| `description` | `string` | auto (row count) |
+| `description` | `string` | auto (row count); better: what waits ("8 users, 1 to approve") |
+| `icon`, `tone` | icon, `cat-1` to `cat-8` | — |
 | `data` | `T[]` | — |
 | `searchKeys` | `(keyof T)[]` | every string and number field |
 | `perPage` | `number` | `20` |
@@ -47,56 +50,56 @@ Fullscreen list layout. Built-in search, filters, pagination, empty state.
 
 ```svelte
 <script>
-  import { AppList, SimpleTable, UserCell, StatusChip, FilterGroup, Button, Flex } from '@codeatlasdev/ui';
-  import { Edit2, Trash2 } from '@lucide/svelte';
+  import { AppList, Badge, Button, EmptyResults, FilterGroup, Flex, IconButton, SimpleTable, StatusChip, TableRow, UserCell, formatDate } from '@codeatlasdev/ui';
+  import { Pencil, Plus, Trash2, Users } from '@lucide/svelte';
+  import { tone } from '#lib/tones.ts'; // catTones(['users', 'admin', 'member'])
 
   const users = [...]; // full dataset
+  const roles = { admin: 'Admin', member: 'Member' };
   const roleOpts = [
-    { label: 'All roles', value: '' },
     { label: 'Admin', value: 'admin' },
     { label: 'Member', value: 'member' },
   ];
 </script>
 
-<AppList title="Users" data={users} searchKeys={['name', 'email']} perPage={20}>
+<AppList title="Users" icon={Users} tone={tone.users} description="8 users, 1 to approve" data={users} searchKeys={['name', 'email']}>
   {#snippet actions()}
-    <Button variant="filled" href="/users/new">+ New user</Button>
+    <Button variant="filled" href="/users/new">{#snippet leading()}<Plus size={16} />{/snippet}New user</Button>
   {/snippet}
 
   {#snippet filters(list)}
     <FilterGroup
       options={roleOpts}
-      value={list.filters['role']}
+      value={list.filters['role'] ?? 'all'}
       onchange={v => list.setFilter('role', v)}
     />
   {/snippet}
 
+  {#snippet empty(list)}<EmptyResults title="Nobody here" onclear={() => { list.search = ''; list.clearFilters(); }} />{/snippet}
+
   {#snippet children(list)}
-    <SimpleTable>
+    <SimpleTable responsive="cards">
       <thead>
         <tr>
-          <th>Name</th><th>Role</th><th>Status</th><th></th>
+          <th>Name</th><th>Role</th><th>Status</th><th class="num">Last seen</th><th></th>
         </tr>
       </thead>
       <tbody>
         {#each list.rows as user (user.id)}
-          <tr>
+          <TableRow href="/users/{user.id}">
             <td class="primary">
-              <UserCell name={user.name} email={user.email} />
+              <UserCell name={user.name} email={user.email} href="/users/{user.id}" />
             </td>
-            <td>{user.role}</td>
-            <td><StatusChip status={user.active ? 'success' : 'neutral'} /></td>
+            <td><Badge tone={tone[user.role]} subtle>{roles[user.role]}</Badge></td>
+            <td><StatusChip status={user.active ? 'success' : 'neutral'} label={user.active ? 'Active' : 'Inactive'} /></td>
+            <td class="num">{formatDate(user.seen)}</td>
             <td>
               <Flex gap="1" class="ca-row-actions">
-                <Button variant="ghost" size="sm" href="/users/{user.id}/edit">
-                  <Edit2 size={13} />
-                </Button>
-                <Button variant="ghost" size="sm" onclick={() => remove(user.id)}>
-                  <Trash2 size={13} />
-                </Button>
+                <IconButton variant="ghost" size="sm" aria-label="Edit {user.name}" href="/users/{user.id}/edit"><Pencil size={16} /></IconButton>
+                <IconButton variant="ghost" size="sm" aria-label="Remove {user.name}" onclick={() => remove(user.id)}><Trash2 size={16} /></IconButton>
               </Flex>
             </td>
-          </tr>
+          </TableRow>
         {/each}
       </tbody>
     </SimpleTable>
@@ -137,11 +140,13 @@ Page-level form: sticky header with back button, scrollable body, sticky footer.
 | `title` | `string` | |
 | `description` | `string` | |
 | `backHref` | `string` | Renders back-arrow link |
+| `icon`, `tone` | icon, `cat-1` to `cat-8` | |
+| `aside`, `asideKind` | `Snippet`, `'preview'` | The result beside the fields, changing as they type |
 
 ### Snippets: `footer` (required, action buttons)
 
 ```svelte
-<AppForm title="New user" description="Fill in the details." backHref="/users">
+<AppForm title="New user" description="They get an email with a link to join." icon={UserPlus} tone={tone.users} backHref="/users" asideKind="preview">
   <FormSection title="Account">
     <TextField label="Full name" bind:value={name} />
     <TextField label="Email" type="email" bind:value={email} />
@@ -154,9 +159,11 @@ Page-level form: sticky header with back button, scrollable body, sticky footer.
 
   {#snippet footer()}
     <Button variant="ghost" href="/users">Cancel</Button>
-    <Button variant="filled" type="submit" disabled={saving}>
-      {saving ? 'Saving…' : 'Create user'}
-    </Button>
+    <Button variant="filled" type="submit" loading={saving}>Create user</Button>
+  {/snippet}
+
+  {#snippet aside()}
+    <Card title="The invitation" gap="md"><UserCell name={name || 'New person'} {email} /></Card>
   {/snippet}
 </AppForm>
 ```
@@ -180,13 +187,13 @@ Settings page with left-side section nav. GitHub/Vercel style.
 ```svelte
 <script>
   const TABS = [
-    { id: 'general', label: 'General' },
-    { id: 'security', label: 'Security' },
-    { id: 'billing', label: 'Billing' },
+    { value: 'general', label: 'General', icon: Settings },
+    { value: 'security', label: 'Security', icon: Shield },
+    { value: 'billing', label: 'Billing', icon: CreditCard },
   ];
 </script>
 
-<AppSettings title="Settings" {tabs}>
+<AppSettings title="Settings" icon={Settings} tone={tone.settings} tabs={TABS}>
   {#snippet actions()}
     <Button variant="filled" size="sm" onclick={save}>Save changes</Button>
   {/snippet}
@@ -221,16 +228,25 @@ Settings page with left-side section nav. GitHub/Vercel style.
 Dashboard layout: normal scroll, free content.
 
 ```svelte
-<PageShell title="Dashboard" description="Overview" maxWidth="1200px" gap={24}>
+<PageShell title="Dashboard" description="Last 7 days" icon={LayoutDashboard} tone={tone.dashboard} layout="dashboard">
   {#snippet actions()}
     <Button variant="ghost" size="sm">Export</Button>
     <Select bind:value={period} options={periodOpts} />
   {/snippet}
 
   <KpiGrid>
-    <KpiCard title="Revenue" value="$112k" trend={18.4} />
-    <KpiCard title="Users" value="24.8k" trend={12.1} />
+    <KpiCard title="Revenue" value="$112k" trend={18.4} hint="vs last week" icon={Wallet} iconStyle="tile" tone={tone.billing} />
+    <KpiCard title="Users" value="24.8k" trend={12.1} hint="vs last week" icon={Users} iconStyle="tile" tone={tone.users} />
   </KpiGrid>
+
+  <!-- What waits for a person today, each row a link to where it is done. -->
+  <Card title="Needs you" headingLevel={2}>
+    {#each todos as todo (todo.href)}
+      <SettingItem label={todo.label} description={todo.description} href={todo.href}>
+        {#snippet icon()}<IconTile icon={todo.icon} tone={todo.tone} size="sm" />{/snippet}
+      </SettingItem>
+    {/each}
+  </Card>
 
   <Card title="Revenue vs Expenses">
     <LineChart {series} {categories} area height="260px" />

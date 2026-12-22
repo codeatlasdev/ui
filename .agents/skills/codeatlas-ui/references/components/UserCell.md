@@ -10,6 +10,8 @@ The installed package outranks this file: `get_component("UserCell")` (MCP) answ
 | `class?` | `string` | `''` |  |
 | `name` | `string` |  |  |
 | `email?` | `string` |  |  |
+| `note?` | `string` |  | Second line when it is not an email: the order number, the company. |
+| `href?` | `string` |  | The name is a link to the record. In a `TableRow` with the same `href` the whole row opens it. |
 | `src?` | `string` |  |  |
 | `size?` | `'sm' \| 'md'` | `'sm'` |  |
 
