@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 453,
+	"count": 454,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5071",
-			"count": 104
+			"last": "5072",
+			"count": 105
 		},
 		{
 			"slug": "surfaces",
@@ -40495,6 +40495,88 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-button#in-a-table",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5072",
+			"group": "inputs",
+			"page": "radio",
+			"variant": "Tiles",
+			"slug": "theme-tiles",
+			"title": "Theme tiles",
+			"description": "The item snippet draws the inside of each card.",
+			"summary": "Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.",
+			"use": "One choice among things people recognize by sight: a theme, a cover, a thumbnail, a layout.",
+			"spec": [
+				"`variant=\"cards\"` and `columns=\"6rem\"` with `aria-label=\"Page theme\"`: tiles of at least 6rem, as many per row as fit",
+				"The `item` snippet draws each tile from its own item: a round face, a line and a button in the theme's colours",
+				"`label` stays the accessible name of the radio; the selected tile has a ring drawn over the picture and keeps its size"
+			],
+			"tags": [
+				"radio-group",
+				"radio",
+				"cards",
+				"theme",
+				"picker",
+				"thumbnail"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "grid",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"RadioGroup"
+				],
+				"aliases": [
+					"theme picker",
+					"image radio",
+					"visual picker",
+					"thumbnail picker"
+				],
+				"related": [
+					"034",
+					"037"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-22",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"RadioGroup"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"RadioGroup"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/radio#theme-tiles",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]

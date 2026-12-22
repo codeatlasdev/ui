@@ -1,5 +1,5 @@
 /**
- * Numbered demo registry for the ca-prompt catalog (`#NNN`). Ids are never reused or renumbered: a new demo appends the next id; a removed demo keeps its id retired (`manifest -- --check`).
+ * Numbered demo registry for the ca-prompt catalog (`#NNN`). Ids are never reused or renumbered: a new demo appends the next id; a removed demo keeps its id retired (`manifest -- --check`). The ranges are `ID_RANGES` in `packages/ui/scripts/index-schema.ts`.
  */
 export type DemoEntry = { id: string; path: string };
 
@@ -457,14 +457,5 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5069", path: "feedback/sheet/Snap" },
 	{ id: "5070", path: "display/icon-tile/PerKind" },
 	{ id: "5071", path: "inputs/copy-button/InlineValue" },
+	{ id: "5072", path: "inputs/radio/Tiles" },
 ];
-
-/**
- * Reserved id ranges for the motion catalog (no entries yet). Gaps are allowed: ids only have to be
- * unique, 3-digit and increasing in this array, so append inside the owner's range, never renumber.
- *   text         300-319   split text, reveals, counters, typewriter
- *   scroll       320-339   scroll-linked, sticky, parallax, progress
- *   micro        340-359   hover, press, toggle, feedback micro-interactions
- *   transitions  360-379   page, shared-element, list, dialog transitions
- *   hero/ambient 380-399   hero entrances, backgrounds, ambient loops
- */

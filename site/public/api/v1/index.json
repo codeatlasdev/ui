@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 453,
+	"count": 454,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 414,
+			"component": 415,
 			"motion": 39
 		},
 		"subtype": {
@@ -16,7 +16,7 @@
 			"component/display": 82,
 			"component/feedback": 42,
 			"component/foundation": 19,
-			"component/input": 104,
+			"component/input": 105,
 			"component/layout": 76,
 			"component/map": 1,
 			"component/navigation": 41,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 436,
+			"default": 437,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,21 +42,21 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 120,
-			"subtle": 273
+			"subtle": 274
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 40,
 			"hover": 84,
-			"keyboard": 325,
+			"keyboard": 326,
 			"none": 85,
-			"press": 280,
+			"press": 281,
 			"scroll": 24
 		},
 		"layout": {
 			"carousel": 4,
 			"full-bleed": 6,
-			"grid": 42,
+			"grid": 43,
 			"overlay": 53,
 			"single-column": 144,
 			"split": 19,
@@ -64,22 +64,22 @@
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 451,
+			"both": 452,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 378
+			"regular": 379
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 453,
+			"css": 454,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 413,
+			"css": 414,
 			"js-light": 40
 		},
 		"component": {
@@ -235,7 +235,7 @@
 			"PropertyRow": 1,
 			"PulseDot": 1,
 			"RadarChart": 4,
-			"RadioGroup": 4,
+			"RadioGroup": 5,
 			"RangeCalendar": 2,
 			"Rating": 1,
 			"ReactionBar": 1,
@@ -759,6 +759,7 @@
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AppShellLayout","Avatar","PageShell","KpiCard","KpiGrid","Card","SegmentedControl","SidebarNav"],"aliases":["sidebar","collapsible sidebar","inset layout","app frame"],"related":["166","165","530"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-03","review":{"industry":"pending"},"id":"5068","path":"layout/app-shell/SidebarModes","title":"Sidebar","summary":"The app shell with navigation={SidebarNav}: every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.","use":"An app whose whole map fits in one column: a sidebar instead of a rail and panel, with the content inset as its own sheet.","tags":["app-shell","app-shell-layout","navigation","sidebar","inset","rail","collapsible"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Sheet","Button","SettingGroup","SettingItem"],"aliases":["half sheet","detents","snap points","expandable sheet"],"related":["095"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-03","review":{"industry":"pending"},"id":"5069","path":"feedback/sheet/Snap","title":"Snap points","summary":"A sheet of nearby transit stops that opens at half height and drags up to full height, with the stops as grouped rows.","use":"Phone pickers and result lists that start as a peek over the page and expand on demand.","tags":["sheet","snap points","bottom-sheet","detents","list","mobile"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"none","interaction":["none"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["IconTile","Badge","Flex","Stack"],"aliases":["icon badge","tinted icon","category colour","icon square"],"related":["107"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-12-22","review":{"industry":"pending"},"id":"5070","path":"display/icon-tile/PerKind","title":"One colour per kind","summary":"Three payment methods, each led by a tinted icon tile and closed by a badge in the same colour.","use":"Rows or cards of things that have a kind and no picture: payment methods, channels, document types, modules.","tags":["icon","tile","category","color","row"],"names":[]},
-		{"kind":"component","subtype":"input","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","CopyText","SimpleTable"],"aliases":["copyable text","copy id","inline copy","copy short link"],"related":["5070"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5071","path":"inputs/copy-button/InlineValue","title":"In a table","summary":"A table of short links where each address is text with a copy icon; a click copies the whole URL.","use":"Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.","tags":["copy","clipboard","table","inline","link"],"names":[]}
+		{"kind":"component","subtype":"input","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","CopyText","SimpleTable"],"aliases":["copyable text","copy id","inline copy","copy short link"],"related":["5070"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5071","path":"inputs/copy-button/InlineValue","title":"In a table","summary":"A table of short links where each address is text with a copy icon; a click copies the whole URL.","use":"Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.","tags":["copy","clipboard","table","inline","link"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["RadioGroup"],"aliases":["theme picker","image radio","visual picker","thumbnail picker"],"related":["034","037"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5072","path":"inputs/radio/Tiles","title":"Theme tiles","summary":"Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.","use":"One choice among things people recognize by sight: a theme, a cover, a thumbnail, a layout.","tags":["radio-group","radio","cards","theme","picker","thumbnail"],"names":[]}
 	]
 }

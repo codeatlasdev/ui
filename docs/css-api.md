@@ -896,7 +896,7 @@ Header: `.ca-page-shell__icon` is the decorative tile (`icon`), `.ca-page-shell_
 
 `.ca-radio-card__desc` `.ca-radio-card__head` `.ca-radio-card__input` `.ca-radio-card__label` `.ca-radio-group` `.ca-radio-group--horizontal` `.ca-radio-group--vertical` `.ca-radio-indicator` `.ca-radio-input` `.ca-radio-input__native` `.ca-radio-item` `.ca-radio-label` `.ca-radio-label--disabled`
 
-`variant="cards"`: `.ca-radio-group--cards` holds `.ca-radio-card` items; `data-columns="1|2|3"` (the `columns` prop) caps the cards per row. Scoped variable: `--ca-radio-card-min` (default `min(100%, 168px)`), the narrowest a card gets before the grid drops a column.
+`variant="cards"`: `.ca-radio-group--cards` holds `.ca-radio-card` items; `data-columns="1|2|3"` (the `columns` prop) caps the cards per row, and `"fill"` marks a minimum width given as `columns`. `data-drawn` marks a card drawn by the `item` snippet. Scoped variable: `--ca-radio-card-min` (default `min(100%, 168px)`), the narrowest a card gets before the grid drops a column.
 
 ## RecordHeader
 

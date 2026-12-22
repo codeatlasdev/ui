@@ -452,3 +452,4 @@ id	group	page	title	names	tags	summary
 5069	feedback	sheet	Snap points		sheet,snap points,bottom-sheet,detents,list,mobile	A sheet of nearby transit stops that opens at half height and drags up to full height, with the stops as grouped rows.
 5070	display	icon-tile	One colour per kind		icon,tile,category,color,row	Three payment methods, each led by a tinted icon tile and closed by a badge in the same colour.
 5071	inputs	copy-button	In a table		copy,clipboard,table,inline,link	A table of short links where each address is text with a copy icon; a click copies the whole URL.
+5072	inputs	radio	Theme tiles		radio-group,radio,cards,theme,picker,thumbnail	Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.

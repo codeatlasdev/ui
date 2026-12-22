@@ -21,6 +21,7 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 		need: "Choose one or several from a list",
 		use: ["Select", "Combobox", "ChipGroup", "RadioGroup"],
 	},
+	{ need: "Choose one theme, cover or picture by sight", use: ["RadioGroup"] },
 	{ need: "Ask before something destructive", use: ["AlertDialog"] },
 	{ need: "A modal task or a form in a dialog", use: ["Dialog"] },
 	{ need: "A side panel, a bottom sheet on a phone", use: ["Drawer", "Sheet"] },

@@ -11,6 +11,8 @@ import Horizontal from "~/demos/inputs/radio/Horizontal.svelte";
 import HorizontalSrc from "~/demos/inputs/radio/Horizontal.svelte?raw";
 import Cards from "~/demos/inputs/radio/Cards.svelte";
 import CardsSrc from "~/demos/inputs/radio/Cards.svelte?raw";
+import Tiles from "~/demos/inputs/radio/Tiles.svelte";
+import TilesSrc from "~/demos/inputs/radio/Tiles.svelte?raw";
 import Disabled from "~/demos/inputs/radio/Disabled.svelte";
 import DisabledSrc from "~/demos/inputs/radio/Disabled.svelte?raw";
 
@@ -28,13 +30,21 @@ The options are native radio inputs that share one `name`, so arrow keys move fo
 <Demo title="Vertical" description="The default layout." src={VerticalSrc}><Vertical client:visible /></Demo>
 <Demo title="Horizontal" description="orientation=&quot;horizontal&quot; lays the options out in a row." src={HorizontalSrc}><Horizontal client:visible /></Demo>
 <Demo title="Cards" description="variant=&quot;cards&quot; renders each option as a selectable card with an optional description." src={CardsSrc}><Cards client:visible /></Demo>
+<Demo title="Theme tiles" description="The item snippet draws the inside of each card." src={TilesSrc}><Tiles client:visible /></Demo>
 <Demo title="Disabled" description="Disable a single item, or the whole group." src={DisabledSrc}><Disabled client:visible /></Demo>
+
+## Options that are pictures
+
+A theme, a cover or a thumbnail is chosen by sight. The `item` snippet draws the inside of the card and receives `{ item, selected }`; `item` is your own object, with any extra field typed. The radio, the arrow keys, the hit area and the selected ring stay with the group. `label` is still required: it is the accessible name, and `description` is announced though it is not drawn.
+
+Give `columns` a CSS length for small tiles: `columns="5rem"` fits as many as the row holds, and two tiles stay small in a wide panel.
 
 <Props for="RadioGroup" rows={[
   { name: "value", type: "string", default: "''", description: "Bindable selected value." },
   { name: "items", type: "RadioItem[]", description: "Options: { value, label, description?, disabled? }. description is shown in the cards variant." },
   { name: "variant", type: "'list' | 'cards'", default: "'list'", description: "list renders radio and label rows. cards renders each option as a card in a responsive grid, and the whole card is the hit area." },
-  { name: "columns", type: "1 | 2 | 3 | 'auto'", default: "'auto'", description: "cards only. auto fits as many columns as the width allows and a short list stretches its cards over the whole row. 1 stacks one card per row at full width; 2 and 3 cap the cards per row and drop to fewer columns when the container is too narrow." },
+  { name: "columns", type: "1 | 2 | 3 | 'auto' | string", default: "'auto'", description: "cards only. auto fits as many columns as the width allows and a short list stretches its cards over the whole row. 1 stacks one card per row at full width; 2 and 3 cap the cards per row and drop to fewer columns when the container is too narrow. A CSS length ('5rem') is the minimum width of a card, and a short list keeps that size." },
+  { name: "item", type: "Snippet<[{ item: T, selected: boolean }]>", description: "cards only. Draws the inside of the card in place of the label and the description, which stay its accessible name and description." },
   { name: "name", type: "string", description: "Native name of the radios, so the value is in FormData on a plain form submit (works without JS and with use:enhance). Unset: an internal id groups them and the value is not submitted by name." },
   { name: "orientation", type: "'vertical' | 'horizontal'", default: "'vertical'", description: "Layout direction and arrow-key axis." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the entire group." },
