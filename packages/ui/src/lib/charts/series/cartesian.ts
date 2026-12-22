@@ -3,6 +3,7 @@ import type { EChartsOption } from "echarts";
 import { valueFormatting } from "../option.js";
 import { withChartTheme } from "../theme.js";
 import type { CartesianSeries } from "../types.js";
+import { bandSeries, type Written } from "./band.js";
 import { barData, endCorners } from "./bar-ends.js";
 import { barSeries } from "./bar.js";
 import { lineSeries } from "./line.js";
@@ -18,6 +19,10 @@ export interface Cartesian {
 	valueFormatter?: (value: number) => string;
 	axisFormatter?: (value: number) => string;
 	rightValueFormatter?: (value: number) => string;
+	yMin?: number;
+	yMax?: number;
+	yStep?: number;
+	titleFormatter?: (category: string) => string;
 }
 
 /** The themed option of a cartesian chart, and which of its series take the gradient fill. */
@@ -44,45 +49,19 @@ export function build(
 		hasRight ||= onRight;
 		const axis = onRight ? { [c.horizontal ? "xAxisIndex" : "yAxisIndex"]: 1 } : {};
 		const color = s.color;
+		const own = s.format
+			? valueFormatting(locale, s.format).tooltip
+			: onRight
+				? right.tooltip
+				: undefined;
 		const line = {
 			...(s.curve === "linear" ? { smooth: false } : {}),
 			...(s.curve === "step" ? { smooth: false, step: "middle" } : {}),
 		};
 
 		if (s.data.some(Array.isArray)) {
-			// ECharts has no range area: an unpainted line at `low`, and `high - low` stacked on it, filled.
-			const pairs = s.data.map((d) => (Array.isArray(d) ? d : null));
-			const edge = {
-				name: s.name,
-				stack: `ca-band-${bands++}`,
-				stackStrategy: "all",
-				symbol: "none",
-				lineStyle: { opacity: 0 },
-				...(color ? { itemStyle: { color } } : {}),
-				...line,
-				...axis,
-			};
-			// Each end is written as that axis' tooltip writes any value.
-			const write = (onRight ? right : left).tooltip as { valueFormatter: (v: number) => string };
-			series.push(
-				lineSeries({
-					...edge,
-					data: pairs.map((p) => p?.[0] ?? null),
-					silent: true,
-					tooltip: { show: false },
-				}),
-				lineSeries({
-					...edge,
-					data: pairs.map((p) => (p ? p[1] - p[0] : null)),
-					areaStyle: { opacity: 0.2, ...(color ? { color } : {}) },
-					tooltip: {
-						valueFormatter: (_: unknown, i: number) => {
-							const p = pairs[i];
-							return p ? `${write.valueFormatter(p[0])} – ${write.valueFormatter(p[1])}` : "";
-						},
-					},
-				})
-			);
+			const write = (own ?? left.tooltip) as Written;
+			series.push(...bandSeries(s, bands++, { ...line, ...axis }, write));
 			continue;
 		}
 
@@ -93,7 +72,7 @@ export function build(
 			data: s.data,
 			...(stack ? { stack } : {}),
 			...axis,
-			...(onRight ? { tooltip: right.tooltip } : {}),
+			...(own ? { tooltip: own } : {}),
 		};
 		if (type === "bar") {
 			const itemStyle = { ...(color ? { color } : {}), borderRadius: endCorners(!!c.horizontal) };
@@ -116,9 +95,19 @@ export function build(
 	const category = {
 		type: "category" as const,
 		data: c.categories,
+		// The header of an axis tooltip is its axis pointer's label, shown or not.
+		...(c.titleFormatter
+			? { axisPointer: { label: { formatter: (p: any) => c.titleFormatter!(p.value) } } }
+			: {}),
 		...(c.kind === "line" ? { boundaryGap: !!c.area || c.series.some(isBar) } : {}),
 	};
-	const value = { type: "value" as const, axisLabel: left.axisLabel };
+	const value = {
+		type: "value" as const,
+		axisLabel: left.axisLabel,
+		min: c.yMin,
+		max: c.yMax,
+		interval: c.yStep,
+	};
 	const values = hasRight
 		? [value, { type: "value" as const, axisLabel: right.axisLabel, splitLine: { show: false } }]
 		: value;

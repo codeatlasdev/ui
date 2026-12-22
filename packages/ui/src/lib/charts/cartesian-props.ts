@@ -13,6 +13,14 @@ export interface CartesianChartProps {
 	axisFormatter?: (value: number) => string;
 	/** Formats the ticks and tooltip values of the right axis (the series with `axis: "right"`). Default: the locale's number format. */
 	rightValueFormatter?: (value: number) => string;
+	/** Lowest value of the value axis (the left one). Default: from the data. */
+	yMin?: number;
+	/** Highest value of the value axis (the left one). Default: from the data. */
+	yMax?: number;
+	/** Distance between two ticks of the value axis, e.g. `1` for a 1 to 5 score. */
+	yStep?: number;
+	/** The tooltip's title, from its category. Default: the category. */
+	titleFormatter?: (category: string) => string;
 	/** Labelled lines at a value or a category, also read out as text. */
 	referenceLines?: ReferenceLine[];
 	height?: string;

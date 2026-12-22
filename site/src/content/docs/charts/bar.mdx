@@ -45,13 +45,16 @@ One chart mixes bars and lines: each series sets its own `type`, `stack`, `axis`
 <Demo title="Grouped and stacked" description="Toggling stacked animates between both layouts." src={ToggleSrc}><Toggle client:visible /></Demo>
 
 <Props for="BarChart" rows={[
-  { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area? }. In data, null is a gap and [low, high] points draw a band." },
+  { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area?, format? }. format writes that series in the tooltip. In data, null is a gap and [low, high] points draw a band." },
   { name: "categories", type: "string[]", description: "Category labels, one per bar group." },
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats value-axis ticks and tooltip values." },
   { name: "horizontal", type: "boolean", default: "false", description: "Renders bars horizontally. The first category is at the top." },
   { name: "stacked", type: "boolean", default: "false", description: "Stacks all series into one column per category." },
   { name: "rightValueFormatter", type: "(value: number) => string", description: "Formats the ticks and tooltip values of the right axis. Default: the locale's number format." },
   { name: "referenceLines", type: "ReferenceLine[]", description: "Lines at a value (axis \"y\") or a category (axis \"x\"): { axis, value, label?, dashed? }. Also read out as text. In a horizontal BarChart they turn with the bars." },
+  { name: "yMin, yMax", type: "number", description: "Ends of the value axis (the left one; the horizontal one when a BarChart lies down). Default: from the data." },
+  { name: "yStep", type: "number", description: "Distance between two ticks: yMin={1} yMax={5} yStep={1} shows 1, 2, 3, 4, 5." },
+  { name: "titleFormatter", type: "(category: string) => string", description: "The tooltip's title, from its category." },
   { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },
   { name: "empty", type: "boolean", default: "false", description: "No data yet: a baseline and a line of text in the same box. A chart with no points at all shows it on its own; a series of zeros is data, so only the app can say it is \"not yet\"." },
   { name: "emptyLabel", type: "string", description: "What the empty chart says, also its accessible name. Default: \"No data yet\"." },
