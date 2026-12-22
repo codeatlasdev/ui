@@ -558,9 +558,9 @@ Tokens: `--ca-crop-shade` (the dark the dimmed picture around the frame mixes wi
 
 ## VideoPlayer
 
-`.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track`
+`.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track` `.ca-video__volume`
 
-Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the picture grows, default 80 of the viewport height), `--ca-video-cue-bg`, `--ca-video-cue-fg` and `--ca-video-cue-size` (the caption box). `--ca-video-aspect` is set from the `aspect` prop. `data-immersive` is on `.ca-video` while a vertical video fills the phone screen; `.ca-video__frame` is then `position: fixed`. `.ca-video__play` is the big button over the picture; the small controls are `.ca-video__btn` and carry `ca-video__rate`, `ca-video__cc`, `ca-video__mute` and `ca-video__full`.
+Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the picture grows, default 80 of the viewport height), `--ca-video-cue-bg`, `--ca-video-cue-fg` and `--ca-video-cue-size` (the caption box). `--ca-video-aspect` is set from the `aspect` prop. `data-immersive` is on `.ca-video` while a vertical video fills the phone screen; `.ca-video__frame` is then `position: fixed`. `.ca-video__play` is the big button over the picture; the small controls are `.ca-video__btn` and carry `ca-video__rate`, `ca-video__cc`, `ca-video__mute`, `ca-video__pip` and `ca-video__full`.
 
 On-media colours, set on `.ca-video`: `--ca-video-fg` (controls, default white) and `--ca-video-bg` (the picture and every scrim, default black); each scrim, hover and track is a mix of the two.
 

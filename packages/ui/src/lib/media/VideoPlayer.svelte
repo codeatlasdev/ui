@@ -21,6 +21,11 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, untrack } from 'svelte';
   import { Captions, Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from '@lucide/svelte';
+  import VideoExtraControls from './VideoExtraControls.svelte';
+  import { useCaptions } from './video-captions.svelte.js';
+  import { scrubTarget } from './video-scrub-keys.js';
+  import { createSwipe } from './video-swipe.js';
+  import { setMediaSession } from './video-media-session.js';
   import Spinner from '../components/Spinner/Spinner.svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { videoPlayer } from '../i18n/groups/videoPlayer.js';
@@ -29,7 +34,7 @@
   import { reducedMotion } from '../stores/reduced-motion.svelte.js';
   import { devWarn } from '../utils/dev-warn.js';
   import { scrubTime, setMediaTime } from '../utils/media-seek.js';
-  import { chapterAt, cueAt, formatTime, parseVtt, sortChapters, type Cue } from './vtt.js';
+  import { chapterAt, cueAt, formatTime, sortChapters } from './vtt.js';
   import { mediaBelow } from '../components/Layout/breakpoints.js';
   const t = useMessages(videoPlayer);
 
@@ -49,6 +54,8 @@
    *   `m` mute. On the progress bar: Home, End, Page Up and Page Down (next and previous chapter, else 10 s).
    * - `autoplay` only runs when `muted` is also set and the person has not asked for reduced motion (then the poster stays).
    *   A looping video has the same pause button as any other (WCAG 2.2.2).
+   * - `bind:rate`, `bind:captions`, `bind:muted` and `bind:volume` keep what the person chose, `onpreferencechange`
+   *   reports it. Giving `volume` adds the volume slider; `pip` a picture-in-picture button where supported.
    * - Media Session (lock screen and media keys): title, poster, play, pause and seek.
    * - `onplay`, `onpause`, `onprogress(percent)` (each new whole percent, 0 to 100), `onended` and `onerror`
    *   tell you who watched. On `onerror` the player shows its own message: hide the item if you prefer.
@@ -77,8 +84,20 @@
     preload?: 'none' | 'metadata';
     /** Starts by itself. Needs `muted`, and is ignored under `prefers-reduced-motion`. */
     autoplay?: boolean;
-    /** Starts muted. */
+    /** Bindable. Starts muted, and follows the mute button. */
     muted?: boolean;
+    /** Bindable. Playback speed. Default: the first of `rates`. */
+    rate?: number;
+    /** Bindable. Captions on. */
+    captions?: boolean;
+    /** Bindable, 0 to 1. Given, the player shows a volume slider. */
+    volume?: number;
+    /** A picture-in-picture button, where the browser supports it. */
+    pip?: boolean;
+    /** Seconds where the first play starts. */
+    startAt?: number;
+    /** The person changed the speed, captions, mute or volume. */
+    onpreferencechange?: (preferences: { rate: number; captions: boolean; muted: boolean; volume: number | undefined }) => void;
     /** Starts over at the end. */
     loop?: boolean;
     /** Vertical video on a phone opens immersive on play. @default true */
@@ -108,7 +127,13 @@
     rates = [1, 1.25, 1.5],
     preload = 'none',
     autoplay = false,
-    muted = false,
+    muted = $bindable(false),
+    rate = $bindable(),
+    captions = $bindable(false),
+    volume = $bindable(),
+    pip = false,
+    startAt,
+    onpreferencechange,
     loop = false,
     immersive: allowImmersive = true,
     label,
@@ -144,11 +169,8 @@
   let failed = $state(false);
   let time = $state(0);
   let realDuration = $state<number>();
-  let isMuted = $state(untrack(() => muted));
-  let rateIndex = $state(0);
-  let captionsOn = $state(false);
+  let pendingStart = true;
   let lang = $state(untrack(() => (tracks.find((x) => x.default) ?? tracks[0])?.srclang ?? ''));
-  let cues = $state.raw<Cue[]>([]);
   let isFullscreen = $state(false);
   let inImmersive = $state(false);
   let dragY = $state(0);
@@ -156,13 +178,14 @@
   let lastPercent = -1;
 
   const total = $derived(realDuration ?? duration ?? 0);
-  const rate = $derived(rates[rateIndex % Math.max(rates.length, 1)] ?? 1);
+  const speed = $derived(rate ?? rates[0] ?? 1);
   const sorted = $derived(sortChapters(chapters));
   const chapterIndex = $derived(chapterAt(sorted, time));
   const chapter = $derived(chapterIndex >= 0 ? sorted[chapterIndex] : undefined);
   const fraction = $derived(total > 0 ? Math.min(1, time / total) : 0);
-  const cue = $derived(captionsOn ? cueAt(cues, time) : undefined);
   const track = $derived(tracks.find((x) => x.srclang === lang) ?? tracks[0]);
+  const file = useCaptions(() => (captions ? track?.src : undefined));
+  const cue = $derived(captions ? cueAt(file.cues, time) : undefined);
   const fullscreenOk = $derived(
     typeof document !== 'undefined' && (document.fullscreenEnabled || typeof (video as HTMLVideoElement & { webkitEnterFullscreen?: unknown } | undefined)?.webkitEnterFullscreen === 'function')
   );
@@ -173,7 +196,10 @@
   const mediaSrc = $derived(started ? src : undefined);
 
   $effect(() => {
-    if (video) video.playbackRate = rate;
+    if (video) video.playbackRate = speed;
+  });
+  $effect(() => {
+    if (video && volume !== undefined) video.volume = Math.min(1, Math.max(0, volume));
   });
 
   // A new `src` starts over.
@@ -186,33 +212,7 @@
     failed = false;
     playing = false;
     lastPercent = -1;
-  });
-
-  // The caption file of the chosen language, fetched when captions are on.
-  const cache = new Map<string, Cue[]>();
-  $effect(() => {
-    const file = captionsOn ? track?.src : undefined;
-    if (!file) {
-      cues = [];
-      return;
-    }
-    const hit = cache.get(file);
-    if (hit) {
-      cues = hit;
-      return;
-    }
-    const ctl = new AbortController();
-    fetch(file, { signal: ctl.signal })
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((text) => {
-        const parsed = parseVtt(text);
-        cache.set(file, parsed);
-        cues = parsed;
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') devWarn(`video-vtt:${file}`, `<VideoPlayer> could not read the captions "${file}" (${err?.message ?? err}). They must be same-origin or served with CORS.`);
-      });
-    return () => ctl.abort();
+    pendingStart = true;
   });
 
   function sync() {
@@ -236,20 +236,11 @@
     if (d !== undefined && Number.isFinite(d)) realDuration = d;
   }
 
-  // ── Media Session ───────────────────────────────────────────────────────────
-  function mediaSession() {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    const ms = navigator.mediaSession;
-    try {
-      ms.metadata = new MediaMetadata({ title: title ?? label ?? t().videoPlayer.label, artwork: poster ? [{ src: poster }] : [] });
-      ms.setActionHandler('play', () => void play());
-      ms.setActionHandler('pause', () => pause());
-      ms.setActionHandler('seekbackward', (d) => void seekTo(time - (d.seekOffset ?? 10)));
-      ms.setActionHandler('seekforward', (d) => void seekTo(time + (d.seekOffset ?? 10)));
-      ms.setActionHandler('seekto', (d) => d.seekTime !== undefined && void seekTo(d.seekTime));
-    } catch {
-      // An engine without some action: the rest still work.
-    }
+  /** The first play starts at `startAt`, once the video knows its length. */
+  function applyStart() {
+    if (!pendingStart || !video) return;
+    pendingStart = false;
+    if (startAt && startAt > 0) video.currentTime = startAt;
   }
 
   function onPlay(e: Event) {
@@ -257,7 +248,8 @@
     current = video ?? null;
     playing = true;
     if (!raf) raf = requestAnimationFrame(tick);
-    mediaSession();
+    if (video && video.readyState >= 1) applyStart();
+    setMediaSession({ title: title ?? label ?? t().videoPlayer.label, poster, play, pause, time: () => time, seek: seekTo });
     onplay?.(e);
   }
   function onPause(e: Event) {
@@ -316,6 +308,7 @@
     if (!video || failed || total <= 0) return;
     const next = Math.min(total, Math.max(0, seconds));
     time = next;
+    pendingStart = false;
     if (!started) {
       started = true;
       await Promise.resolve();
@@ -324,9 +317,36 @@
     sync();
   }
 
-  const cycleRate = () => (rateIndex = (rateIndex + 1) % Math.max(rates.length, 1));
-  const toggleMute = () => (isMuted = !isMuted);
-  const toggleCaptions = () => tracks.length > 0 && (captionsOn = !captionsOn);
+  const report = () => onpreferencechange?.({ rate: rate ?? rates[0] ?? 1, captions, muted, volume });
+  function cycleRate() {
+    rate = rates[(rates.indexOf(speed) + 1) % Math.max(rates.length, 1)] ?? 1;
+    report();
+  }
+  function toggleMute() {
+    muted = !muted;
+    report();
+  }
+  function toggleCaptions() {
+    if (!tracks.length) return;
+    captions = !captions;
+    report();
+  }
+  function setVolume(next: number) {
+    volume = next;
+    if (next > 0) muted = false;
+    // Both before the element's `volumechange`, which must find them already agreeing.
+    if (video) Object.assign(video, { muted, volume: next });
+    report();
+  }
+  /** The browser's own controls (the picture-in-picture window) may change them too. */
+  function onVolumeChange() {
+    if (!video) return;
+    const level = volume === undefined ? undefined : video.volume;
+    if (video.muted === muted && level === volume) return;
+    muted = video.muted;
+    volume = level;
+    report();
+  }
 
   async function toggleFullscreen() {
     if (!frame || !video) return;
@@ -384,18 +404,7 @@
 
   // The progress bar owns the arrows, Home, End and the Page keys.
   function onScrubKeydown(e: KeyboardEvent) {
-    let target: number | undefined;
-    if (e.key === 'Home') target = 0;
-    else if (e.key === 'End') target = total;
-    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') target = time + 5;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') target = time - 5;
-    else if (e.key === 'PageUp' || e.key === 'PageDown') {
-      const up = e.key === 'PageUp';
-      if (sorted.length) {
-        const next = up ? sorted[chapterIndex + 1] : sorted[time - (sorted[chapterIndex]?.start ?? 0) > 2 ? chapterIndex : chapterIndex - 1];
-        target = next?.start ?? (up ? total : 0);
-      } else target = time + (up ? 10 : -10);
-    }
+    const target = scrubTarget(e.key, time, total, sorted, chapterIndex);
     if (target === undefined) return;
     e.preventDefault();
     e.stopPropagation();
@@ -436,21 +445,7 @@
     };
   });
 
-  let swipe: { y: number } | null = null;
-  function onFrameDown(e: PointerEvent) {
-    if (!inImmersive || e.button > 0 || (e.target as HTMLElement).closest('.ca-video__bar, .ca-video__close')) return;
-    swipe = { y: e.clientY };
-  }
-  function onFrameMove(e: PointerEvent) {
-    if (swipe) dragY = Math.max(0, e.clientY - swipe.y);
-  }
-  function onFrameUp() {
-    if (!swipe) return;
-    swipe = null;
-    const far = Math.min(160, (frame?.clientHeight ?? 800) * 0.2);
-    if (dragY > far) leaveImmersive();
-    else dragY = 0;
-  }
+  const swipe = createSwipe(() => inImmersive, (px) => (dragY = px), leaveImmersive);
 
   onDestroy(() => {
     if (raf) cancelAnimationFrame(raf);
@@ -479,10 +474,10 @@
     bind:this={frame}
     class="ca-video__frame"
     data-dragging={dragY > 0 ? '' : undefined} style="--_video-drag:{dragY}px"
-    onpointerdown={onFrameDown}
-    onpointermove={onFrameMove}
-    onpointerup={onFrameUp}
-    onpointercancel={onFrameUp}
+    onpointerdown={swipe.down}
+    onpointermove={swipe.move}
+    onpointerup={swipe.up}
+    onpointercancel={swipe.up}
   >
     <!-- svelte-ignore a11y_media_has_caption -->
     <video
@@ -491,7 +486,8 @@
       src={mediaSrc}
       {poster}
       {loop}
-      muted={isMuted}
+      {muted}
+      onvolumechange={onVolumeChange}
       autoplay={autoplayOn}
       playsinline
       preload={started ? 'metadata' : 'none'}
@@ -507,7 +503,8 @@
       oncanplay={() => (busy = false)}
       onloadedmetadata={() => {
         readDuration();
-        if (!playing) busy = false;
+        if (playing) applyStart();
+        else busy = false;
       }}
       ondurationchange={readDuration}
       ontimeupdate={() => !raf && sync()}
@@ -575,7 +572,7 @@
         <div class="ca-video__row">
           <span class="ca-video__time" aria-hidden="true">{formatTime(time)} / {formatTime(total)}</span>
           <span class="ca-video__spacer"></span>
-          <button type="button" class="ca-video__btn ca-video__rate" aria-label={t().videoPlayer.rate(`${rate}x`)} disabled={failed} onclick={cycleRate}>{rate}x</button>
+          <button type="button" class="ca-video__btn ca-video__rate" aria-label={t().videoPlayer.rate(`${speed}x`)} disabled={failed} onclick={cycleRate}>{speed}x</button>
           {#if tracks.length > 0}
             {#if tracks.length > 1}
               <select class="ca-video__lang" aria-label={t().videoPlayer.language} bind:value={lang}>
@@ -584,13 +581,14 @@
                 {/each}
               </select>
             {/if}
-            <button type="button" class="ca-video__btn ca-video__cc" aria-label={t().videoPlayer.captions} aria-pressed={captionsOn} disabled={failed} onclick={toggleCaptions}>
+            <button type="button" class="ca-video__btn ca-video__cc" aria-label={t().videoPlayer.captions} aria-pressed={captions} disabled={failed} onclick={toggleCaptions}>
               <Captions size={20} aria-hidden="true" />
             </button>
           {/if}
-          <button type="button" class="ca-video__btn ca-video__mute" aria-label={isMuted ? t().videoPlayer.unmute : t().videoPlayer.mute} aria-pressed={isMuted} disabled={failed} onclick={toggleMute}>
-            {#if isMuted}<VolumeX size={20} aria-hidden="true" />{:else}<Volume2 size={20} aria-hidden="true" />{/if}
+          <button type="button" class="ca-video__btn ca-video__mute" aria-label={muted ? t().videoPlayer.unmute : t().videoPlayer.mute} aria-pressed={muted} disabled={failed} onclick={toggleMute}>
+            {#if muted}<VolumeX size={20} aria-hidden="true" />{:else}<Volume2 size={20} aria-hidden="true" />{/if}
           </button>
+          <VideoExtraControls {video} {volume} {muted} {pip} disabled={failed} onvolume={setVolume} load={() => play()} />
           {#if fullscreenOk && !inImmersive}
             <button type="button" class="ca-video__btn ca-video__full" aria-label={isFullscreen ? t().videoPlayer.exitFullscreen : t().videoPlayer.fullscreen} disabled={failed} onclick={toggleFullscreen}>
               {#if isFullscreen}<Minimize size={20} aria-hidden="true" />{:else}<Maximize size={20} aria-hidden="true" />{/if}

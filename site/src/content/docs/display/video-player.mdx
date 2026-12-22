@@ -44,6 +44,14 @@ A vertical video on a phone (a coarse pointer under 600 px wide) opens immersive
 
 `autoplay` only runs together with `muted` (browsers block sound that starts by itself; in development the component warns) and not under `prefers-reduced-motion`, where the poster stays. A looping video has the same pause button as any other, so a `loop` video is never a motion the person cannot stop (WCAG 2.2.2).
 
+## Volume, picture-in-picture and preferences
+
+```svelte
+<VideoPlayer {src} startAt={saved} bind:rate bind:captions bind:muted bind:volume pip />
+```
+
+`startAt` is where the first play begins. Giving `volume` adds a volume slider (not on iOS, which ignores it); `pip` adds a picture-in-picture button where the browser supports it. To store what the person chose without bindings, use `onpreferencechange`.
+
 ## Events and errors
 
 `onplay`, `onpause`, `onprogress(percent)` (each new whole percent, 0 to 100; 100 when it ends), `onended` and `onerror` tell you who watched. When the file is missing the player shows "This video is not available", disables the controls and calls `onerror`, so you can hide the item. The Media Session is filled in on play (title, poster, play, pause, seek), and starting one player pauses the other.
@@ -66,7 +74,12 @@ A vertical video on a phone (a coarse pointer under 600 px wide) opens immersive
   { name: "rates", type: "number[]", default: "[1, 1.25, 1.5]", description: "Speeds the rate button cycles through." },
   { name: "preload", type: "'none' | 'metadata'", default: "'none'", description: "Load nothing, or only the length, before the first play." },
   { name: "autoplay", type: "boolean", default: "false", description: "Needs `muted`; ignored under reduced motion." },
-  { name: "muted / loop", type: "boolean", default: "false", description: "Start muted; start over at the end." },
+  { name: "muted / loop", type: "boolean", default: "false", description: "Start muted (`muted` is bindable); start over at the end." },
+  { name: "rate / captions", type: "number / boolean", description: "Bindable. Speed (default: the first of `rates`) and captions on." },
+  { name: "volume", type: "number", description: "Bindable, 0 to 1. Given, a volume slider shows." },
+  { name: "pip", type: "boolean", default: "false", description: "Picture-in-picture button, where supported." },
+  { name: "startAt", type: "number", description: "Seconds where the first play starts." },
+  { name: "onpreferencechange", type: "({ rate, captions, muted, volume }) => void", description: "The person changed one of them." },
   { name: "immersive", type: "boolean", default: "true", description: "A vertical video on a phone opens full screen on play." },
   { name: "title", type: "string", description: "Accessible name and Media Session title." },
   { name: "onplay / onpause / onended / onerror", type: "(e: Event) => void", description: "Media events." },
