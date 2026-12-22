@@ -3,6 +3,7 @@
  * everywhere but in `RUNTIME`, so a limit is bytes this package decides (#2149). An optional peer (maplibre, lexical,
  * yjs) is external too: the app installs it.
  */
+import { CRAFT_DETECTORS } from "../src/lib/testing/detectors/craft-defaults.ts";
 import { type Entry, subpath } from "./size-lib.js";
 import { STATIC_ENTRIES } from "./size-static.ts";
 
@@ -98,12 +99,10 @@ export const ENTRIES: Entry[] = [
 	// Each loads `ignore.js` only when it has a finding (#2191): counted once, on its own.
 	peers("./testing/detectors", "testing/detectors.js", ["*/focus-after-tap.js", ...IGNORE]),
 	peers("./testing/detectors/craft", "testing/detectors/craft.js", [
-		"*/colorless-screen.js",
-		"*/cell-offset.js",
+		...CRAFT_DETECTORS.map((name) => `*/${name}.js`),
 		...IGNORE,
 	]),
-	subpath("detectors: cell-offset", "testing/detectors/cell-offset.js"),
-	subpath("detectors: colorless-screen", "testing/detectors/colorless-screen.js"),
+	...CRAFT_DETECTORS.map((name) => subpath(`detectors: ${name}`, `testing/detectors/${name}.js`)),
 	subpath("detectors: focus-after-tap", "testing/detectors/focus-after-tap.js"),
 	peers("./testing/detectors/opt-in", "testing/detectors/opt-in.js", IGNORE),
 	peers("./testing/detectors/page", "testing/detectors/page.js", IGNORE),

@@ -59,6 +59,18 @@ export const craft: RuleTopic = {
 			detector: "cell-offset",
 		},
 		{
+			id: "zero-wall",
+			title: "Nothing yet is said once",
+			check: "Two or more numbers do not all read zero beside an empty chart.",
+			why: "A wall of zeros fills the first screen a person sees after creating something, and looks like a failure.",
+			fix: "Until the first event, show one `EmptyState` with the next step: in place of the numbers and the chart, or in the chart's `emptyState`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "warn",
+			checkable: "dom",
+			detector: "zero-wall",
+		},
+		{
 			id: "colorless-screen",
 			title: "A screen has more colour than its buttons",
 			check:

@@ -44,7 +44,7 @@ A `null` (or `NaN`) in `data` is an hour, a day or a sample nobody measured. The
   { name: "trend", type: "'up' | 'down' | 'neutral'", description: "Colors the series: success, error or neutral." },
   { name: "color", type: "string", description: "Explicit hex or rgb color. Overrides trend. Use hex or rgb, not oklch." },
   { name: "height", type: "string", default: "'48px'", description: "CSS height of the chart." },
-  { name: "minPoints", type: "number", default: "4", description: "Fewer values than this is \"no data yet\": a dashed placeholder in the same box instead of a line too short to read. Gaps (`null`) do not count; zeros do: a series of zeros (an idle CPU) draws a flat line. `0` draws everything there is." },
+  { name: "minPoints", type: "number", default: "4", description: "Fewer values than this is \"no data yet\": a flat line in the same box instead of a line too short to read. Gaps (`null`) do not count; zeros do: a series of zeros (an idle CPU) draws a flat line. `0` draws everything there is." },
   { name: "emptyLabel", type: "string", description: "Caption under the placeholder (\"Shows up after the first sale\"), also its accessible name. Default name: \"No data yet\"." },
   { name: "loading", type: "boolean", default: "false", description: "Data is on its way: a skeleton in the same box, `aria-busy` on the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },

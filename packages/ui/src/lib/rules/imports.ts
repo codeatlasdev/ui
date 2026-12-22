@@ -22,7 +22,7 @@ export const imports: RuleTopic = {
 			title: "An entry point's optional peer is installed",
 			check:
 				"An app that imports `@codeatlasdev/ui/charts`, `/table`, `/code`, `/markdown` or `/testing` has the peer that entry imports (`echarts`, `@tanstack/svelte-table`, `shiki`, `axe-core`) installed, not only listed in `package.json`.",
-			why: "The entry imports its peer on its own, and the package does not install it: without it the build fails on a missing export of a placeholder module, which does not name the package.",
+			why: "The package does not install the peer, and the build then fails on a placeholder module that does not name it.",
 			fix: "Install the peer the finding names (`bun add echarts`); when it is already listed, run the project's install (`bun install`).",
 			strength: "heuristic",
 			sources: [],

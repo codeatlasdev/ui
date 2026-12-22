@@ -7,6 +7,7 @@ export const CRAFT_DETECTORS = [
 	"see-through-bar",
 	"colorless-screen",
 	"cell-offset",
+	"zero-wall",
 ] as const;
 
 /** The name of a detector of {@link CRAFT_DETECTORS}. */

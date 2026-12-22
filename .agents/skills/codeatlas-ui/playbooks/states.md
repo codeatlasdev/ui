@@ -15,6 +15,7 @@ A screen is every state it can be in, not the one in the mock. Walk this list it
 | State | What to show | Piece |
 |---|---|---|
 | Empty, first use | What this is, and the one action that starts it | `Boundary` `empty` snippet, `EmptyState` |
+| Numbers and a chart, first use | One `EmptyState` with the next step, not a row of zeros over an empty chart | `EmptyState`, `emptyState` on a chart |
 | Empty after a search or filter | That nothing matched, and a way to clear the filter | `EmptyResults` |
 | One item | The same layout, not a degenerate list | the list piece |
 | Many items (40 and more) | Paging or a virtual list; the toolbar stays reachable | `DataTable` pagination, `VirtualList` |

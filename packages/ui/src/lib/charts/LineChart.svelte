@@ -27,7 +27,7 @@
 		area?: boolean;
 		height?: string;
 		class?: string;
-		/** No data yet (#1079): a dashed placeholder in the same box. A chart with no points at all is empty without it; a series of zeros is data. */
+		/** No data yet (#1079): a baseline and a line of text in the same box (`emptyState` puts your own there). A chart with no points at all is empty without it; a series of zeros is data. */
 		empty?: boolean;
 		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
 		emptyLabel?: string;

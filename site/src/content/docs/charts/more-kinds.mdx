@@ -27,8 +27,9 @@ These need the optional peer `echarts` like the other charts and render on the c
   { name: "label", type: "string", description: "Accessible name of the picture and caption of its table." },
   { name: "valueFormatter", type: "(value: number) => string", description: "How a value is written in the tooltip and the table. Default: the locale's number format." },
   { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },
-  { name: "empty", type: "boolean", default: "false", description: "No data yet: a dashed placeholder in the same box." },
-  { name: "emptyLabel", type: "string", description: "Caption under the placeholder, also its accessible name." },
+  { name: "empty", type: "boolean", default: "false", description: "No data yet: a baseline and a line of text in the same box." },
+  { name: "emptyLabel", type: "string", description: "What the empty chart says, also its accessible name. Default: \"No data yet\"." },
+  { name: "emptyState", type: "Snippet", description: "Your own content for the empty chart, in its box: an `EmptyState` with the next step. The box grows to hold it." },
   { name: "loading", type: "boolean", default: "false", description: "A skeleton in the same box." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

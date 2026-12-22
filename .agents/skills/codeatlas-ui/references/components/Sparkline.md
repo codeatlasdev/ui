@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("Sparkline")` (MCP) ans
 | `color?` | `string` |  |  |
 | `height?` | `string` | `"48px"` |  |
 | `class?` | `string` | `""` |  |
-| `minPoints?` | `number` | `4` | Fewer values than this is "no data yet" (#1079): a dashed placeholder in the same box instead of a line too short to read. Gaps (`null`) do not count; zeros do, and draw a flat line (#1796). Default 4. |
+| `minPoints?` | `number` | `4` | Fewer values than this is "no data yet" (#1079): a flat line in the same box instead of a line too short to read. Gaps (`null`) do not count; zeros do, and draw a flat line (#1796). Default 4. |
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 

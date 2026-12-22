@@ -213,6 +213,7 @@ const fullName = $derived(`${first} ${last}`);
 | `ua-appearance` | No control wears the browser's own look | Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count), next to its radius and padding. |
 | `see-through-bar` | What stays in place hides what scrolls under it | Fill it with `var(--ca-surface-raised)` or `var(--ca-surface-overlay)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: do not set a translucent background on them. |
 | `cell-offset` | Values start where their header starts | Open a record with `TableRow href` and `UserCell href` or an `<a>`, not a `Button` in the cell. |
+| `zero-wall` | Nothing yet is said once | Until the first event, show one `EmptyState` with the next step: in place of the numbers and the chart, or in the chart's `emptyState`. |
 | `colorless-screen` | A screen has more colour than its buttons | Give each kind a colour (`catTones`) with `IconTile` or `Badge`, a person a `UserCell`, a product an `Image`, the page its module's `icon` and `tone`. |
 
 ### Layout and navigation
@@ -369,7 +370,7 @@ const fullName = $derived(`${first} ${last}`);
 | `long-connector` | A connector does not outgrow what it connects | Cap it with `flex: 0 1 var(--ca-space-8)`. |
 | `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
-| `optical-center` | A control's label sits on its optical center | Leave it to the library: controls trim their label to the caps and give the leading back on both sides (`text-box: trim-both cap alphabetic`, in `base.css`). Never nudge a label with padding on one side or a `translateY`; center the control's content and let the trim do the rest. A count on the control's corner is not its label: `Badge` marks it `data-ca-indicator`, which the check skips; mark your own corner indicator the same way. |
+| `optical-center` | A control's label sits on its optical center | Leave it to the library: controls trim their label to the caps and give the leading back on both sides (`text-box: trim-both cap alphabetic`, in `base.css`). Never nudge a label with padding on one side or a `translateY`. A count on the control's corner is not its label: `Badge` marks it `data-ca-indicator`, and so does your own. |
 | `glued-panel` | A tab panel starts apart from its tabs | Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin. |
 | `tight-stack` | Stacked fields are at least 8 px apart | Leave the spacing to `FormSection`, or give each pair 12 to 16 px (`--ca-space-3` to `--ca-space-4`). |
 

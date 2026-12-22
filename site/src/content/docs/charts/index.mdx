@@ -46,7 +46,19 @@ All chart components also accept `height` (CSS length, each chart has its own de
 
 ## Loading and empty, in the same box
 
-A chart's box never changes height between loading, no data yet, and data: the skeleton (`loading`) and the dashed placeholder (`empty`, or a `Sparkline` under `minPoints`) are drawn inside it, so nothing below moves when the data arrives. The placeholder is outline only, with no values, in `--ca-text-secondary` (at least 3:1 on every surface), so it never passes for a real series; `emptyLabel` adds a caption such as "Shows up after the first sale".
+A chart's box never changes height between loading, no data yet, and data: the skeleton (`loading`) and the empty state (`empty`, or a `Sparkline` under `minPoints`) are drawn inside it, so nothing below moves when the data arrives. The empty state is a baseline and a line of text, `emptyLabel` ("Shows up after the first sale"). When there is something to do about it, put it there: an `emptyState` snippet holds an `EmptyState` with its action, and `empty` alone never loads ECharts.
+
+```svelte
+<BarChart {series} {categories} empty={total === 0}>
+  {#snippet emptyState()}
+    <EmptyState bare scene="chart" title="No visits yet" description="Share the link and the first ones show up here.">
+      {#snippet actions()}<Button onclick={share}>Share the link</Button>{/snippet}
+    </EmptyState>
+  {/snippet}
+</BarChart>
+```
+
+Numbers that all read zero beside an empty chart say the same thing three times: show one `EmptyState` until the first event (rule `zero-wall`).
 
 ```svelte
 <Sparkline data={sales} loading={!sales} emptyLabel="Shows up after the first sale" />

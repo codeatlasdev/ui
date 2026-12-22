@@ -25,7 +25,7 @@
 		valueFormatter?: (value: number) => string;
 		height?: string;
 		class?: string;
-		/** No data yet: a dashed placeholder in the same box. A chart with no candles is empty without it. */
+		/** No data yet: a baseline and a line of text in the same box (`emptyState` puts your own there). A chart with no candles is empty without it. */
 		empty?: boolean;
 		emptyLabel?: string;
 		/** Data is on its way: a skeleton in the same box. */
