@@ -8,7 +8,7 @@
 // 4. Canvas API colors must be hex/rgba — oklch from chartTokens() won't work.
 
 import type { EChartsOption } from "echarts";
-import { chartPalette } from "./palette.js";
+import { chartPalette, withAlpha } from "./palette.js";
 import { type ChartTokens, chartTokens } from "./tokens.js";
 
 // ── Tooltip ────────────────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ export function chartAxisPointer(
 	}
 	return {
 		type: "line",
-		lineStyle: { color: withAlphaFirst(t, scope), type: "dashed", width: 1 },
+		lineStyle: { color: withAlpha(chartPalette(scope)[0], 0.45), type: "dashed", width: 1 },
 		label: {
 			backgroundColor: t.glassBg,
 			borderColor: t.glassBorder,
@@ -65,19 +65,6 @@ export function chartAxisPointer(
 			padding: [4, 8],
 		},
 	};
-}
-
-function withAlphaFirst(_t: ChartTokens, scope: Element | null = null): string {
-	const [first] = chartPalette(scope);
-	return hexToRgba(first, 0.45);
-}
-
-function hexToRgba(hex: string, alpha: number): string {
-	if (!hex.startsWith("#")) return hex;
-	const r = Number.parseInt(hex.slice(1, 3), 16);
-	const g = Number.parseInt(hex.slice(3, 5), 16);
-	const b = Number.parseInt(hex.slice(5, 7), 16);
-	return `rgba(${r},${g},${b},${alpha})`;
 }
 
 // ── Axis ───────────────────────────────────────────────────────────────────────
@@ -174,13 +161,15 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 
 // ── Utilities ──────────────────────────────────────────────────────────────────
 
-/** Naive deep merge — plain objects only; arrays from b win outright, an `undefined` in b keeps what a says. */
+/** Naive deep merge of plain objects: an `undefined` in b keeps a; arrays from b win, each of two axes over a. */
 function deepMerge(a: object, b: object): object {
 	const out: Record<string, unknown> = { ...a };
 	for (const [k, bv] of Object.entries(b)) {
 		if (bv === undefined) continue;
 		const av = (a as Record<string, unknown>)[k];
-		out[k] = isPlain(av) && isPlain(bv) ? deepMerge(av as object, bv as object) : bv;
+		const merge = (v: object) => deepMerge(av as object, v);
+		const axes = Array.isArray(bv) && k.endsWith("Axis");
+		out[k] = isPlain(av) && axes ? bv.map(merge) : isPlain(av) && isPlain(bv) ? merge(bv) : bv;
 	}
 	return out;
 }

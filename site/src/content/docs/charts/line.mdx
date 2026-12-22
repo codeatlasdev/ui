@@ -27,16 +27,29 @@ import StreamSrc from "~/demos/charts/line/Stream.svelte?raw";
 />
 ```
 
+A `null` point leaves a gap, and `[low, high]` points draw a band.
+
+```svelte
+<LineChart
+  {categories}
+  series={[
+    { name: "Forecast range", data: [[8, 12], [9, 15], [11, 19]] },
+    { name: "Actual", data: [10, null, 16], curve: "linear" },
+  ]}
+/>
+```
+
 <Demo title="Simple line" src={SimpleSrc}><Simple client:visible /></Demo>
 <Demo title="Multi-line comparison" description="Each series gets its own palette color." src={MultiSrc}><Multi client:visible /></Demo>
 <Demo title="Area with gradient fill" description="area fills under each line with a gradient that fades to transparent." src={AreaSrc}><Area client:visible /></Demo>
 <Demo title="Real-time stream" description="Replace the data array and the chart updates in place." src={StreamSrc}><Stream client:visible /></Demo>
 
 <Props for="LineChart" rows={[
-  { name: "series", type: "ChartSeries[]", description: "Named series sharing one category axis. Each is { name, data: number[], color? }." },
+  { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area? }. In data, null is a gap and [low, high] points draw a band." },
   { name: "categories", type: "string[]", description: "X-axis labels, one per data point." },
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats y-axis ticks and tooltip values." },
   { name: "area", type: "boolean", default: "false", description: "Fills the area under each line with a gradient." },
+  { name: "rightValueFormatter", type: "(value: number) => string", description: "Formats the ticks and tooltip values of the right axis. Default: the locale's number format." },
   { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },
   { name: "empty", type: "boolean", default: "false", description: "No data yet: a baseline and a line of text in the same box. A chart with no points at all shows it on its own; a series of zeros is data, so only the app can say it is \"not yet\"." },
   { name: "emptyLabel", type: "string", description: "What the empty chart says, also its accessible name. Default: \"No data yet\"." },

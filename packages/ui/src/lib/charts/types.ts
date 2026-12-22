@@ -11,6 +11,24 @@ export interface ChartSeries {
 	color?: string;
 }
 
+/** A series of `BarChart` or `LineChart`, which can mix both, stack in groups and use a second value axis. */
+export interface CartesianSeries extends Omit<ChartSeries, "data"> {
+	/** `null` leaves a gap. `[low, high]` points draw a band instead of a bar or a line. */
+	data: (number | null | [low: number, high: number])[];
+	/** Default: the chart it is in. */
+	type?: "bar" | "line";
+	/** Series with the same `stack` share a column (or add up, for lines). */
+	stack?: string;
+	/** `right` uses a second value axis (on top when the chart is `horizontal`), with `rightValueFormatter`. */
+	axis?: "left" | "right";
+	/** Line series only. */
+	dashed?: boolean;
+	/** Line series and bands. Default `smooth`. */
+	curve?: "smooth" | "linear" | "step";
+	/** Line series only: fills under the line. Default: the chart's `area`. */
+	area?: boolean;
+}
+
 /** name/value pair — pie, donut, and rose charts. */
 export interface ChartSlice {
 	name: string;
