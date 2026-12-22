@@ -35,7 +35,7 @@
 	"packages/ui/src/lib/components/ToggleGroup/toggle-group.css": 1,
 	"packages/ui/src/lib/components/Tooltip/Tooltip.svelte": 1,
 	"packages/ui/src/lib/components/WorkspaceFrame/WorkspaceFrame.svelte": 1,
-	"packages/ui/src/lib/dev/audit-client.ts": 2,
+	"packages/ui/src/lib/dev/audit-source.ts": 2,
 	"packages/ui/src/lib/forms/ChoiceList.svelte": 1,
 	"packages/ui/src/lib/forms/ImageCrop.svelte": 1,
 	"packages/ui/src/lib/forms/MoneyInput.svelte": 1,
