@@ -177,7 +177,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     /* The docs frame: width and side gutter. The header, DocsShell and an app's own pages read them (#1781). */
-    :root { --ca-docs-header-h: 56px; --ca-docs-max-w: 1440px; --ca-docs-gutter: var(--ca-space-5); }
+    :root { --ca-docs-header-h: max(56px, 3.5rem); --ca-docs-max-w: 1440px; --ca-docs-gutter: var(--ca-space-5); }
 
     :global(html) {
       scroll-padding-top: calc(var(--ca-docs-header-h) + var(--ca-safe-top) + var(--ca-space-6));
@@ -271,7 +271,7 @@
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
-      width: 18rem;
+      min-width: 18rem;
       height: var(--ca-control-height);
       white-space: nowrap;
       padding: 0 var(--ca-space-2) 0 var(--ca-space-3);
@@ -364,7 +364,7 @@
     .ca-docs-header[data-compact] .ca-docs-menu { display: flex; }
 
     @media (max-width: 1199.98px) {
-      :global(:root) { --ca-docs-header-h: 52px; }
+      :global(:root) { --ca-docs-header-h: max(52px, 3.25rem); } /* grows with the text: a brand of two words takes two lines */
       .ca-docs-sections,
       .ca-docs-search-btn { display: none; }
       .ca-docs-icon { display: flex; }
@@ -374,12 +374,12 @@
            page's text edge (--ca-space-5). */
         padding: 0 max(var(--ca-space-3), var(--ca-safe-right)) 0 max(var(--ca-space-3), var(--ca-safe-left));
       }
-      .ca-docs-brand { margin-right: 0; }
+      .ca-docs-brand { margin-right: 0; white-space: normal; line-height: var(--ca-line-height-tight); }
     }
+    @media (max-width: 599.98px) { .ca-docs-header__inner { gap: var(--ca-space-0-5); } .ca-docs-brand { gap: var(--ca-space-1); } }
 
     @media (prefers-reduced-motion: reduce) {
-      .ca-docs-section,
-      .ca-docs-search-btn { transition: none; }
+      .ca-docs-section, .ca-docs-search-btn { transition: none; }
     }
 }
 </style>
