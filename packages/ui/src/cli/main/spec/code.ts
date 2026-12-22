@@ -15,6 +15,7 @@ export const CODE_SPECS = {
 				"record the findings the project has now in .codeatlas/check-baseline.json; --emit then lists only new ones",
 			"profile <name>": PROFILE,
 			"dir <path>": DIR,
+			json: "short for --format json",
 		},
 	},
 	lint: {
@@ -25,6 +26,7 @@ export const CODE_SPECS = {
 		options: {
 			"rules [list]": "only these rules, comma separated; without a list, print their names",
 			"profile <name>": PROFILE,
+			json: "{ findings, allowed, off }",
 		},
 	},
 	migrate: {
@@ -39,13 +41,17 @@ export const CODE_SPECS = {
 			"ack <ids>":
 				"entries you reviewed (v5-segmented-sizing-auto,…), recorded in .codeatlas/migrations-ack.json and left out of later runs",
 			"report <json|md>": "print the report in this format",
+			json: "short for --report json",
 		},
 	},
 	"migrate-react": {
 		about:
 			"List the shadcn/Radix/Base UI/MUI imports of a React app with their replacement, and the React props in ported .svelte files.",
 		args: "[paths...]",
-		options: { write: "fix the React props" },
+		options: {
+			write: "fix the React props",
+			json: "{ imports, changed, left }",
+		},
 	},
 	workarounds: {
 		about:
@@ -54,6 +60,7 @@ export const CODE_SPECS = {
 		options: {
 			strict: "exit 1 when a selector targets a non-stable part or a marker is pending",
 			pending: "only the pending markers (file:line and reason), offline",
+			json: "{ markers, malformed, selectors }",
 		},
 	},
 } satisfies Record<string, CommandSpec>;

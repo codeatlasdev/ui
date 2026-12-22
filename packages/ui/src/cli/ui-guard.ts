@@ -55,8 +55,7 @@
  * A file in `allow` (ui-guard.config.json) may define the app's own glass: its glass findings are reported as
  * `allowed:` and not counted. Exit 1 on any counted finding.
  */
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { BREAKPOINTS } from "../lib/components/Layout/breakpoints.ts";
 import {
 	CONTRAST_PAIRS,
@@ -161,9 +160,7 @@ function termMatchers(terms: readonly ForbiddenTerm[]): { re: RegExp; use?: stri
 }
 
 /** A module the app runs: read for hard-navigation only (#1155). */
-const SCRIPT = /\.[cm]?[jt]s$/;
-/** Tests and type declarations do not navigate the app. */
-const NOT_APP_CODE = /\.(?:test|spec)\.[cm]?[jt]s$|\.d\.[cm]?ts$/;
+export const SCRIPT = /\.[cm]?[jt]s$/;
 
 /** `location`, `window.location`, `document.location`…, never `x.location` or `let location`. */
 const LOCATION = String.raw`(?<![\w$.])(?<!\b(?:const|let|var)\s+)(?:(?:window|document|globalThis|self)\s*\.\s*)?location\b`;
@@ -743,39 +740,4 @@ export function guardSource(
 				);
 	}
 	return out;
-}
-
-const SOURCE = /\.(svelte|astro|css)$/;
-const collect = (path: string): string[] =>
-	walkFiles(path, {
-		skip: isHiddenOrVendor,
-		test: (name) => SOURCE.test(name) || (SCRIPT.test(name) && !NOT_APP_CODE.test(name)),
-	});
-
-export interface RunGuardOptions extends GuardOptions {
-	cwd?: string;
-	log?: (line: string) => void;
-}
-
-/** 0 on a clean tree, 1 when any rule fired. */
-export function runGuard(
-	targets: string[],
-	{ cwd = process.cwd(), log = console.log, ...options }: RunGuardOptions = {}
-): number {
-	const kit = isKitPackage(cwd) || undefined;
-	const files = [...new Set(targets.flatMap((t) => collect(resolve(cwd, t))))];
-	let count = 0;
-	for (const file of files) {
-		const rel = relPosix(cwd, file);
-		for (const v of guardSource(rel, readFileSync(file, "utf8"), { ...options, kit })) {
-			if (v.allowed) {
-				log(`allowed: ${v.file}:${v.line} ${v.rule} (allow in ui-guard.config.json)`);
-				continue;
-			}
-			log(`${v.file}:${v.line} ${v.rule} ${v.message}`);
-			count++;
-		}
-	}
-	log(count ? `\n${count} finding${count === 1 ? "" : "s"}.` : "ui guard: clean.");
-	return count ? 1 : 0;
 }

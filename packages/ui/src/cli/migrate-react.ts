@@ -14,17 +14,15 @@ import { parse } from "svelte/compiler";
 import type * as TS from "typescript";
 import { unifiedDiff } from "./diff.ts";
 import { type Equivalent, findEquivalent, loadEquivalents } from "./equivalents.ts";
+import {
+	closingLines,
+	importLine,
+	type LeftProp,
+	type ReactImport,
+	type ReactReport,
+} from "./migrate-react-report.ts";
 import { lineOf, relPosix } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT } from "./typescript.ts";
-
-export interface ReactImport {
-	line: number;
-	/** Module specifier. */
-	source: string;
-	/** Imported binding (`Button`), or the package for a namespace/default import of a primitive. */
-	imported: string;
-	row?: Equivalent;
-}
 
 /** shadcn keeps components in `@/components/ui/<name>`; Radix and Base UI are npm packages; MUI is `@mui/material`. */
 const SHADCN_PATH = /\/components\/ui\/([a-z0-9-]+)$/;
@@ -128,53 +126,55 @@ export interface MigrateReactOptions {
 	write?: boolean;
 	cwd?: string;
 	log?: (line: string) => void;
+	/** Print `{ imports, changed, left }` instead of lines. */
+	json?: boolean;
 	rows?: Equivalent[];
 }
 
 /** `true` when the run finished (leftovers are not an error); `false` when `typescript` is missing. */
 export function migrateReact(
 	files: string[],
-	{ write = false, cwd = process.cwd(), log = console.log, rows }: MigrateReactOptions = {}
+	{ write = false, cwd = process.cwd(), log = console.log, json, rows }: MigrateReactOptions = {}
 ): boolean {
 	const ts = loadTypescript(cwd);
 	if (!ts) {
-		log(MISSING_TYPESCRIPT);
+		(json ? console.error : log)(MISSING_TYPESCRIPT);
 		return false;
 	}
 	const table = rows ?? loadEquivalentsOnce();
-	let changed = 0;
-	const manual: string[] = [];
+	const report: ReactReport = { imports: [], changed: [], left: [] };
+	const say = json ? () => {} : log;
 	for (const file of files) {
 		const src = readFileSync(file, "utf8");
 		const rel = relPosix(cwd, file);
 		if (/\.(tsx|jsx)$/.test(file)) {
-			for (const f of scanReactImports(src, table, ts)) {
-				const to = f.row?.gap
-					? `no component (gap #${f.row.gap}): ${f.row.workaround}`
-					: f.row?.to.join(", ");
-				log(`  ${rel}:${f.line} ${f.imported} -> ${to}`);
+			for (const { row, ...f } of scanReactImports(src, table, ts)) {
+				const found = {
+					file: rel,
+					...f,
+					to: row?.to ?? [],
+					gap: row?.gap,
+					workaround: row?.workaround,
+				};
+				report.imports.push(found);
+				say(importLine(found));
 			}
 			continue;
 		}
 		if (!file.endsWith(".svelte") || !src.includes("@codeatlasdev/ui")) continue;
-		const next = rewriteSvelte(src, rel, manual);
+		const next = rewriteSvelte(src, rel, report.left);
 		if (next === src) continue;
-		changed++;
-		if (write) {
-			writeFileSync(file, next);
-			log(`  migrate ${rel}`);
-		} else log(`${unifiedDiff(rel, src, next)}\n`);
+		report.changed.push(rel);
+		if (write) writeFileSync(file, next);
+		say(write ? `  migrate ${rel}` : `${unifiedDiff(rel, src, next)}\n`);
 	}
-	if (changed && !write) log(`${changed} file(s) would change. Re-run with --write to apply.`);
-	if (manual.length) {
-		log(`\nleft ${manual.length} prop${manual.length === 1 ? "" : "s"}:`);
-		for (const m of manual) log(`  ${m}`);
-	}
+	if (json) log(JSON.stringify(report, null, 2));
+	else for (const line of closingLines(report, write)) log(line);
 	return true;
 }
 
-/** Renames in the template of one `.svelte` file; pushes `file:line` notes for what it leaves. */
-function rewriteSvelte(src: string, rel: string, manual: string[]): string {
+/** Renames in the template of one `.svelte` file; pushes what it leaves to `left`. */
+function rewriteSvelte(src: string, rel: string, left: LeftProp[]): string {
 	const ast = parse(src, { modern: true });
 	// Names bound from the package, so `Other from "other-lib"` is left alone.
 	const ours = new Set<string>();
@@ -191,6 +191,8 @@ function rewriteSvelte(src: string, rel: string, manual: string[]): string {
 			}
 	}
 	const out = new MagicString(src);
+	const leave = (el: Node, a: Attr, prop: string, note: string) =>
+		left.push({ file: rel, line: lineOf(src, a.start), component: el.name ?? "", prop, note });
 	for (const el of elements(ast.fragment)) {
 		const isOurs = el.type === "Component" && el.name !== undefined && ours.has(el.name);
 		// A plain element is in a file already ported to the library, so `className` is a leftover.
@@ -199,13 +201,11 @@ function rewriteSvelte(src: string, rel: string, manual: string[]): string {
 			if (a.type !== "Attribute" || !a.name) continue;
 			const to = ATTRS[a.name];
 			if (to) out.overwrite(a.start, a.start + a.name.length, to);
-			else if (isOurs && a.name in MANUAL)
-				manual.push(`${rel}:${lineOf(src, a.start)} ${el.name} ${a.name}: ${MANUAL[a.name]}`);
+			else if (isOurs && a.name in MANUAL) leave(el, a, a.name, MANUAL[a.name]);
 			else if (isOurs && el.name === "Button" && a.name === "variant") rewriteVariant(src, a, out);
 		}
 		for (const a of el.attributes ?? [])
-			if (isOurs && a.type === "SpreadAttribute")
-				manual.push(`${rel}:${lineOf(src, a.start)} ${el.name} spread props: map them by hand`);
+			if (isOurs && a.type === "SpreadAttribute") leave(el, a, "spread props", "map them by hand");
 	}
 	return out.toString();
 }

@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { widthsOf } from "../lib/testing/viewports.ts";
+import { formatTable } from "./compare-report.ts";
 
 export interface Rect {
 	x: number;
@@ -101,27 +102,6 @@ export function diffMeasurements(
 	return rows.sort(byDeviation);
 }
 
-/** Plain aligned text, one line per row after a header; `No differences.` when there is nothing to show. */
-export function formatTable(rows: DiffRow[]): string {
-	if (rows.length === 0) return "No differences.";
-	const head = ["element", "viewport", "property", "A", "B", "deviation"];
-	const body = rows.map((r) => [
-		r.key,
-		String(r.viewport),
-		r.property,
-		r.a,
-		r.b,
-		Number.isFinite(r.deviation) ? String(Math.round(r.deviation * 100) / 100) : "∞",
-	]);
-	const widths = head.map((h, i) => Math.max(h.length, ...body.map((row) => row[i].length)));
-	const line = (cells: string[]) =>
-		cells
-			.map((c, i) => c.padEnd(widths[i]))
-			.join("  ")
-			.trimEnd();
-	return [line(head), ...body.map(line)].join("\n");
-}
-
 /** The slice of a Playwright `Page` that compare calls. */
 export interface ComparePage {
 	setViewportSize(size: { width: number; height: number }): Promise<void>;
@@ -149,6 +129,8 @@ export interface CompareOptions {
 	/** Where to look for `playwright`. Default `process.cwd()`. */
 	cwd?: string;
 	log?: (line: string) => void;
+	/** Print `{ differences }` instead of the table (`deviation` null: not a distance); a missing Playwright is told on stderr. */
+	json?: boolean;
 	/** Replaces Chromium launching (tests). */
 	launch?: () => Promise<CompareBrowser>;
 	/** Replaces the `playwright` lookup; `null` means it is not installed (tests). */
@@ -330,7 +312,7 @@ export async function runCompare(
 	if (!launch) {
 		const pw = (options.resolve ?? loadPlaywright)(cwd);
 		if (!pw) {
-			log(MISSING_PLAYWRIGHT);
+			(options.json ? console.error : log)(MISSING_PLAYWRIGHT);
 			return 2;
 		}
 		launch = () => pw.chromium.launch();
@@ -357,6 +339,6 @@ export async function runCompare(
 		await browser.close();
 	}
 	rows.sort(byDeviation);
-	log(formatTable(rows));
+	log(options.json ? JSON.stringify({ differences: rows }, null, 2) : formatTable(rows));
 	return rows.length > 0 ? 1 : 0;
 }

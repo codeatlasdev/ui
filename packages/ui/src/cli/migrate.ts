@@ -7,7 +7,7 @@ import type * as TS from "typescript";
 import { unifiedDiff } from "./diff.ts";
 import { buttonTextToGhost, renameSelectable } from "./markup-rewrites.ts";
 import { readAck, writeAck } from "./migrate-ack.ts";
-import { reportJson, reportMarkdown, reportText } from "./migrate-report.ts";
+import { reportLines } from "./migrate-report.ts";
 import { type Leftover, scanLeftovers } from "./migrate-scan.ts";
 import { loadMigrations, type MigrationFile, migrationsBetween } from "./migrations.ts";
 import { lineOf, relPosix } from "./paths.ts";
@@ -716,9 +716,11 @@ export function migrate(
 		ack,
 	}: MigrateOptions = {}
 ): boolean {
+	// A report is the whole of stdout: anything else goes to stderr.
+	const warn = report ? console.error : log;
 	const loaded = loadTypescript(cwd);
 	if (!loaded) {
-		log(MISSING_TYPESCRIPT);
+		warn(MISSING_TYPESCRIPT);
 		return false;
 	}
 	ts = loaded;
@@ -730,12 +732,12 @@ export function migrate(
 			? writeAck(cwd, ack, new Set(registry.flatMap((m) => m.entries.map((e) => e.id))))
 			: undefined;
 		if (problem) {
-			log(problem);
+			warn(problem);
 			return false;
 		}
 		acked = readAck(cwd);
 	} catch (e) {
-		log((e as Error).message);
+		warn((e as Error).message);
 		return false;
 	}
 	const newest = Math.max(...registry.map((m) => m.major));
@@ -753,7 +755,7 @@ export function migrate(
 			try {
 				if (active.has("layout-primitives")) current = migrateComponents(file, src, skipped);
 			} catch (e) {
-				log(`  skip    ${relPosix(cwd, file)}: ${(e as Error).message}`);
+				warn(`  skip    ${relPosix(cwd, file)}: ${(e as Error).message}`);
 				continue;
 			}
 		}
@@ -771,7 +773,7 @@ export function migrate(
 						out.overwrite(sc.start, sc.start + sc.text.length, local.toString());
 				}
 			} catch (e) {
-				log(`  skip    ${relPosix(cwd, file)}: ${(e as Error).message}`);
+				warn(`  skip    ${relPosix(cwd, file)}: ${(e as Error).message}`);
 				continue;
 			}
 		const next = out.toString();
@@ -822,8 +824,6 @@ export function migrate(
 			.map((e) => e.id)
 			.sort(),
 	};
-	if (report === "json") log(reportJson(summary));
-	else if (report === "md") log(reportMarkdown(summary));
-	else for (const line of reportText(summary)) log(line);
+	for (const line of reportLines(summary, report)) log(line);
 	return !(strict && unmapped.length);
 }

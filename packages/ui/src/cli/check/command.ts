@@ -74,7 +74,13 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	}
 	let targets = args.targets.length ? args.targets : ["src"];
 	if (start) targets = projectFiles(cwd, env.git);
-	else if (args.changed) {
+	if (args.baseline && !args.emit && !targets.length) {
+		err(
+			"--baseline records the files git knows, and there is none here: run it in the app's repository"
+		);
+		return 1;
+	}
+	if (args.changed) {
 		try {
 			targets = changedFiles(cwd, env.git);
 		} catch (e) {
@@ -100,6 +106,8 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 		writeBaseline(cwd, makeBaseline(result, new Date(now)));
 		clearStop(cwd);
 		if (args.emit) out(emit(args.emit, result, { start: { dev: findDevUrl(cwd), audits } }));
+		else if (format === "json")
+			out(JSON.stringify({ baseline: BASELINE_FILE, findings: result.findings.length }));
 		else
 			out(
 				`baseline: ${plural(result.findings.length, "finding")} in ${plural(result.files.length, "file")} recorded in ${BASELINE_FILE}`
