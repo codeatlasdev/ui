@@ -86,7 +86,7 @@ export async function checkA11y(
 		(m) => m.default,
 		(cause) => {
 			throw new Error(
-				"@codeatlasdev/ui/testing needs the optional peer dependency `axe-core`: install it (`bun add -d axe-core`).",
+				"@codeatlasdev/ui/testing needs the optional peer dependency `axe-core`: install it (`bun add -d axe-core@4.14.0`; 4.14.1 misses a modal on iOS, #2125).",
 				{ cause }
 			);
 		}
