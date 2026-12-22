@@ -23,9 +23,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onselect' \| 'placeholder' 
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-step-search` `ca-step-search__input` `ca-step-search__list` `ca-step-search__option` `ca-step-search__option--new` `ca-step-search__status` `ca-step-search__status--error`
+Parts: `ca-step-search` `ca-step-search__input` `ca-step-search__list` `ca-step-search__option` `ca-step-search__option--new` `ca-step-search__status` `ca-step-search__status--error` `ca-step-search__sublabel`
 
-Internal (may change in any release): `ca-x-step-control`
+Internal (may change in any release): `ca-x-step-control` `ca-x-step-option`
 
 Variables: `--ca-field-border-width`
 

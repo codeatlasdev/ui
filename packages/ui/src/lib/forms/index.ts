@@ -40,6 +40,7 @@ export {
 export { default as PhoneField } from "./PhoneField.svelte";
 export type { StepListItem } from "./StepList.svelte";
 export { default as StepList } from "./StepList.svelte";
+export type { StepListPending } from "./step-list-item.js";
 export type { StepSearchEntry } from "./StepSearch.svelte";
 export { default as StepSearch } from "./StepSearch.svelte";
 export type { StepInputContext } from "./StepWizard.svelte";
@@ -53,7 +54,8 @@ export type {
 	StepListField,
 	StepPersist,
 } from "./step-form.svelte.js";
-export { clearDrafts, createStepForm, prefillStepForm, StepForm } from "./step-form.svelte.js";
+export { clearDrafts } from "./step-draft.js";
+export { createStepForm, prefillStepForm, StepForm } from "./step-form.svelte.js";
 export type {
 	ChoiceKeyAction,
 	ChoiceKeyInput,

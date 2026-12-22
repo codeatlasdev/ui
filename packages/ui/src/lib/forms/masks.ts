@@ -36,16 +36,33 @@ export function maskCEP(raw: string): string {
 	return applyPattern(digits(raw).slice(0, 8), "#####-###");
 }
 
+/**
+ * The digits after the country code (`+55`) or the trunk `0` of a pasted or autofilled number. Without a `+`,
+ * only a whole number that still has its prefix loses it: text this mask wrote starts with `(11) `, so an
+ * extra digit typed on an area code 55 number is not read as a prefix.
+ */
+function nationalDigits(raw: string): string {
+	const d = digits(raw);
+	if (/^\D*\+\s*55/.test(raw)) return d.slice(2);
+	if (/^\(\d\d\) /.test(raw)) return d;
+	if (/^55\d{10,11}$/.test(d)) return d.slice(2);
+	// Not `0800`: an area code has no zero in it.
+	return /^0[1-9]{2}\d{8,9}$/.test(d) ? d.slice(1) : d;
+}
+
 /** `(11) 98765-4321` (11 digits) or `(11) 8765-4321` (10 digits). */
 export function maskPhoneBR(raw: string): string {
-	const d = digits(raw).slice(0, 11);
+	// "+55" still being typed stays as written, or the next digit would be read as the area code.
+	if (/^\s*\+5?5?\s*$/.test(raw)) return raw.trim();
+	const d = nationalDigits(raw).slice(0, 11);
 	if (d.length > 10) return applyPattern(d, "(##) #####-####");
 	return applyPattern(d, "(##) ####-####");
 }
 
-/** `dd/mm/aaaa` */
+/** `dd/mm/aaaa`. A pasted or autofilled ISO date (`aaaa-mm-dd`) is turned around, not read as digits. */
 export function maskDateBR(raw: string): string {
-	return applyPattern(digits(raw).slice(0, 8), "##/##/####");
+	const br = raw.replace(/^\s*(\d{4})-(\d\d)-(\d\d).*$/, "$3/$2/$1");
+	return applyPattern(digits(br).slice(0, 8), "##/##/####");
 }
 
 /**

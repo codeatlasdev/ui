@@ -1,5 +1,7 @@
 <script lang="ts">
   import './step-control.css';
+  import './step-option.css';
+  import './step-search.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, untrack } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -196,19 +198,21 @@
       <div
         id={optId(i)}
         role="option"
-        class="ca-step-search__option"
+        class="ca-step-search__option ca-x-step-option"
         aria-selected={highlighted === i}
         data-highlighted={highlighted === i ? '' : undefined}
         onclick={() => onselect(entry(s))}
         onpointermove={() => { highlighted = i; }}
-      >{s.label}</div>
+      >{s.label}
+        {#if s.sublabel}<span class="ca-step-search__sublabel">{s.sublabel}</span>{/if}
+      </div>
     {/each}
     {#if typed}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
       <div
         id={optId(suggestions.length)}
         role="option"
-        class="ca-step-search__option ca-step-search__option--new"
+        class="ca-step-search__option ca-step-search__option--new ca-x-step-option"
         aria-selected={highlighted === suggestions.length}
         data-highlighted={highlighted === suggestions.length ? '' : undefined}
         onclick={() => onselect({ value: typed, label: typed, isNew: true })}
@@ -217,55 +221,3 @@
     {/if}
   </div>
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-step-search {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-      min-width: 0;
-    }
-    .ca-step-search__input {
-      font-size: max(var(--ca-input-font-floor), var(--ca-font-size-h5));
-    }
-    .ca-step-search__input[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
-    .ca-step-search__status {
-      margin: 0;
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-step-search__status--error { color: var(--ca-semantic-error); }
-    .ca-step-search__list {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-1-5);
-    }
-    .ca-step-search__option {
-      display: flex;
-      align-items: center;
-      min-height: var(--ca-touch-target);
-      box-sizing: border-box;
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-raised, var(--ca-field-bg));
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body1);
-      overflow-wrap: anywhere;
-      cursor: pointer;
-    }
-    .ca-step-search__option[data-highlighted] {
-      background: var(--ca-action-hover);
-      border-color: var(--ca-focus-ring);
-    }
-    .ca-step-search__option--new {
-      color: var(--ca-brand-text);
-      border-style: dashed;
-    }
-    @media (forced-colors: active) {
-      .ca-step-search__option[data-highlighted] { outline: var(--ca-border-width-strong) solid Highlight; }
-    }
-}
-</style>

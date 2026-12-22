@@ -4,9 +4,10 @@
 
 import { stepWizard } from "../i18n/groups/stepWizard.js";
 import { useMessages } from "../i18n/state.svelte.js";
-import { storageGet, storageRemove, storageSet } from "../utils/local-storage.js";
 import { isValidDateBR } from "./masks.js";
+import { readDraft, removeDraft, writeDraft } from "./step-draft.js";
 import { isEmptyAnswer, isValidTime, parseDecimalBR, type SearchSuggestion } from "./step-logic.js";
+import { addedStep, emptyFor, resolveSteps, stepAt } from "./step-when.js";
 
 export type StepKind =
 	| "text"
@@ -57,6 +58,11 @@ export interface StepDef {
 	kind: StepKind;
 	/** Default `true`. An optional step may be left empty. */
 	required?: boolean;
+	/**
+	 * The step exists only while this is true. Hidden, it is skipped, not counted, not reviewed, not checked and
+	 * sent empty; its answer is kept in `values` and comes back with the step.
+	 */
+	when?: (values: Record<string, unknown>) => boolean;
 	placeholder?: string;
 	/** `choice`: the options. */
 	options?: readonly StepChoice[];
@@ -97,65 +103,16 @@ export interface StepError {
 	message: string;
 }
 
-const PREFIX = "ca-step-form";
-const DAY = 86_400_000;
-const draftKey = (p: StepPersist) =>
-	`${PREFIX}:${encodeURIComponent(p.scope ?? "")}:${encodeURIComponent(p.key)}`;
-
-interface Draft {
-	v: 1;
-	savedAt: number;
-	/** Id of the step the person was on, or `null` for the review. */
-	step: string | null;
-	values: Record<string, unknown>;
-}
-
-/** A saved answer is reused only when it has the shape its step expects: a draft of an older version never breaks the form. */
-function fits(step: StepDef, value: unknown): boolean {
-	switch (step.kind) {
-		case "list":
-			return Array.isArray(value);
-		case "search":
-			return value === null || (typeof value === "object" && !Array.isArray(value));
-		case "custom":
-			return true;
-		default:
-			return typeof value === "string";
-	}
-}
-
-/** The answer of a step nobody has touched. */
-const emptyFor = (step: StepDef): unknown =>
-	step.kind === "list" ? [] : step.kind === "search" ? null : "";
-
-/**
- * Removes drafts from `localStorage`: those of `scope` (call it on sign-out with the user id), or every draft
- * when called without one. Other scopes keep theirs.
- */
-export function clearDrafts(options: { scope?: string } = {}): void {
-	const prefix =
-		options.scope === undefined ? `${PREFIX}:` : `${PREFIX}:${encodeURIComponent(options.scope)}:`;
-	try {
-		const doomed: string[] = [];
-		for (let i = 0; i < localStorage.length; i++) {
-			const k = localStorage.key(i);
-			if (k?.startsWith(prefix)) doomed.push(k);
-		}
-		for (const k of doomed) storageRemove(k);
-	} catch {
-		// Storage blocked: there is no draft to clear.
-	}
-}
-
 /** What `StepForm` writes to the answers. */
 export type ValueUpdate = unknown | ((previous: unknown) => unknown);
 
 export class StepForm {
-	readonly steps: readonly StepDef[];
+	readonly #all: readonly StepDef[];
 	/** The answers by step id. */
 	values = $state<Record<string, unknown>>({});
-	/** The step on screen (while `isReviewing` is false). */
-	index = $state(0);
+	readonly #shown = $derived.by(() => resolveSteps(this.#all, this.values));
+	/** Id of the step on screen (while `isReviewing` is false); empty for the first. */
+	#at = $state("");
 	isReviewing = $state(false);
 	/** Why the person cannot go on: shown under the field, with `aria-invalid` on it. */
 	error = $state<StepError | null>(null);
@@ -167,15 +124,15 @@ export class StepForm {
 	readonly #persist: StepPersist | undefined;
 	readonly #onsubmit: StepFormOptions["onsubmit"];
 	readonly #t = useMessages(stepWizard);
-	/** Where Continue goes after the step opened from a chip or the review: back to the step the person left, or to the review. */
-	#returnTo: number | "review" | null = null;
+	/** Where Continue goes after a step opened from a chip or the review (`to: null`), and the steps there were then. */
+	#returnTo: { to: StepDef | null; seen: readonly StepDef[] } | null = null;
 
 	constructor(options: StepFormOptions) {
-		this.steps = options.steps;
+		this.#all = options.steps;
 		this.#persist = options.persist;
 		this.#onsubmit = options.onsubmit;
 		const initial: Record<string, unknown> = {};
-		for (const s of this.steps) {
+		for (const s of this.#all) {
 			const given = options.initialValues?.[s.id];
 			initial[s.id] = given !== undefined ? given : emptyFor(s);
 		}
@@ -184,8 +141,28 @@ export class StepForm {
 		this.#restore();
 	}
 
+	/** The steps shown: those without `when`, and those whose `when` is true now. */
+	get steps(): readonly StepDef[] {
+		return this.#shown.steps;
+	}
+
+	/** The answers that count, as they are sent: the answer of a hidden step reads as empty. */
+	get answers(): Record<string, unknown> {
+		return this.#shown.answers;
+	}
+
 	get current(): StepDef | undefined {
-		return this.steps[this.index];
+		return stepAt(this.#all, this.steps, this.#at);
+	}
+
+	/** Position of the current step in `steps`. */
+	get index(): number {
+		const step = this.current;
+		return step ? this.steps.indexOf(step) : 0;
+	}
+
+	set index(index: number) {
+		this.#at = this.steps[index]?.id ?? this.#at;
 	}
 
 	/** The message that belongs on the current step, if any. */
@@ -195,41 +172,22 @@ export class StepForm {
 
 	// ── Draft ───────────────────────────────────────────────────────────────
 	#restore() {
-		const p = this.#persist;
-		if (!p) return;
-		const key = draftKey(p);
-		const draft = storageGet<Draft | null>(key, null);
-		if (!draft || draft.v !== 1) return;
-		if (p.ttlDays !== undefined && Date.now() - draft.savedAt >= p.ttlDays * DAY) {
-			storageRemove(key);
-			return;
-		}
-		for (const s of this.steps) {
-			const saved = draft.values?.[s.id];
-			if (saved !== undefined && fits(s, saved)) this.values[s.id] = saved;
-		}
+		const draft = this.#persist && readDraft(this.#persist, this.#all);
+		if (!draft) return;
+		for (const [id, value] of draft.values) this.values[id] = value;
 		if (draft.step === null) this.isReviewing = true;
-		else
-			this.index = Math.max(
-				0,
-				this.steps.findIndex((s) => s.id === draft.step)
-			);
+		else this.#at = draft.step;
 	}
 
 	#save() {
-		const p = this.#persist;
-		if (!p) return;
-		storageSet<Draft>(draftKey(p), {
-			v: 1,
-			savedAt: Date.now(),
-			step: this.isReviewing ? null : (this.current?.id ?? null),
-			values: $state.snapshot(this.values),
-		});
+		if (!this.#persist) return;
+		const step = this.isReviewing ? null : (this.current?.id ?? null);
+		writeDraft(this.#persist, step, $state.snapshot(this.values));
 	}
 
 	/** Forgets the saved draft (it is also dropped after a successful send). */
 	clearDraft() {
-		if (this.#persist) storageRemove(draftKey(this.#persist));
+		if (this.#persist) removeDraft(this.#persist);
 	}
 
 	// ── Answers ─────────────────────────────────────────────────────────────
@@ -245,11 +203,11 @@ export class StepForm {
 	/** The message for a bad answer to `step`, or `undefined`. An empty answer is bad only when the step is required. */
 	check(step: StepDef): string | undefined {
 		const m = this.#t().stepWizard;
-		const value = this.values[step.id];
+		const value = this.answers[step.id];
 		if (step.kind === "list") {
 			const min = step.min ?? (step.required === false ? 0 : 1);
 			const count = Array.isArray(value) ? value.length : 0;
-			return count < min ? m.addItems(min) : step.validate?.(value, this.values);
+			return count < min ? m.addItems(min) : step.validate?.(value, this.answers);
 		}
 		if (isEmptyAnswer(value)) {
 			if (step.required === false) return undefined;
@@ -259,12 +217,13 @@ export class StepForm {
 		if (step.kind === "time" && !isValidTime(String(value))) return m.invalidTime;
 		if (step.kind === "number" && Number.isNaN(parseDecimalBR(String(value))))
 			return m.invalidNumber;
-		return step.validate?.(value, this.values);
+		return step.validate?.(value, this.answers);
 	}
 
 	// ── Moving ──────────────────────────────────────────────────────────────
-	#show(index: number) {
-		this.index = index;
+	#show(step: StepDef | undefined) {
+		this.#at = step?.id ?? "";
+		this.#at = this.current?.id ?? "";
 		this.isReviewing = false;
 		this.error = null;
 		this.#save();
@@ -286,11 +245,12 @@ export class StepForm {
 			return;
 		}
 		const back = this.#returnTo;
+		const added = back && addedStep(this.#all, this.steps, { ...back, current: step });
+		if (added) return this.#show(added);
 		this.#returnTo = null;
-		if (back === "review") this.#toReview();
-		else if (typeof back === "number") this.#show(back);
-		else if (this.index >= this.steps.length - 1) this.#toReview();
-		else this.#show(this.index + 1);
+		if (back?.to) this.#show(back.to);
+		else if (back || this.index >= this.steps.length - 1) this.#toReview();
+		else this.#show(this.steps[this.index + 1]);
 	}
 
 	#toReview() {
@@ -300,18 +260,18 @@ export class StepForm {
 	}
 
 	async #submit() {
-		for (const [i, step] of this.steps.entries()) {
+		for (const step of this.steps) {
 			const message = this.check(step);
 			if (!message) continue;
-			this.#returnTo = "review";
-			this.#show(i);
+			this.#returnTo = { to: null, seen: this.steps };
+			this.#show(step);
 			this.error = { stepId: step.id, message };
 			return;
 		}
 		this.submitting = true;
 		this.submitError = "";
 		try {
-			await this.#onsubmit?.($state.snapshot(this.values));
+			await this.#onsubmit?.($state.snapshot(this.answers));
 			this.clearDraft();
 		} catch (e) {
 			this.submitError =
@@ -325,8 +285,8 @@ export class StepForm {
 	back() {
 		if (this.submitting) return;
 		this.#returnTo = null;
-		if (this.isReviewing) this.#show(this.steps.length - 1);
-		else if (this.index > 0) this.#show(this.index - 1);
+		if (this.isReviewing) this.#show(this.steps.at(-1));
+		else if (this.index > 0) this.#show(this.steps[this.index - 1]);
 	}
 
 	/**
@@ -335,21 +295,22 @@ export class StepForm {
 	 */
 	goTo(index: number) {
 		if (this.submitting || index < 0 || index >= this.steps.length) return;
-		this.#returnTo = this.isReviewing ? "review" : index < this.index ? this.index : null;
-		this.#show(index);
+		const to = this.isReviewing ? null : index < this.index ? this.current : undefined;
+		this.#returnTo = to === undefined ? null : { to, seen: this.steps };
+		this.#show(this.steps[index]);
 	}
 
 	/** Opens a step, or the review, as a fresh start of the flow (no return to anywhere). */
 	jumpTo(target: number | "review") {
 		this.#returnTo = null;
 		if (target === "review") this.#toReview();
-		else this.#show(target);
+		else this.#show(this.steps[target]);
 	}
 
 	/** Back to the initial answers, the first step and no draft. */
 	reset() {
 		this.values = structuredClone(this.#initial);
-		this.index = 0;
+		this.#at = "";
 		this.isReviewing = false;
 		this.error = null;
 		this.submitError = "";
@@ -369,7 +330,8 @@ export function createStepForm(options: StepFormOptions): StepForm {
  */
 export function prefillStepForm(form: StepForm, answers: Record<string, unknown>): void {
 	for (const [id, value] of Object.entries(answers)) {
-		if (form.steps.some((s) => s.id === id)) form.setValue(id, value);
+		// `values` has a key per step, hidden ones too.
+		if (Object.hasOwn(form.values, id)) form.setValue(id, value);
 	}
 	const open = form.steps.findIndex((s) => form.check(s) !== undefined);
 	form.jumpTo(open >= 0 ? open : "review");

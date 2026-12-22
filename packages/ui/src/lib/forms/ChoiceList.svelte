@@ -1,5 +1,6 @@
 <script lang="ts">
   import './step-control.css';
+  import './step-option.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { untrack, type Snippet } from 'svelte';
   import { Check } from '@lucide/svelte';
@@ -155,7 +156,7 @@
       <div
         id={optId(i)}
         role="option"
-        class="ca-choice__option"
+        class="ca-choice__option ca-x-step-option"
         aria-selected={selected}
         aria-disabled={opt.unavailable ? 'true' : undefined}
         data-highlighted={highlighted === i ? '' : undefined}
@@ -214,23 +215,9 @@
     }
 
     .ca-choice__option {
-      display: flex;
       align-items: center;
       gap: var(--ca-space-3);
-      min-height: var(--ca-touch-target);
-      box-sizing: border-box;
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-raised, var(--ca-field-bg));
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body1);
-      cursor: pointer;
       transition: background var(--ca-paint-fast) var(--ca-ease-standard), border-color var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-    .ca-choice__option[data-highlighted] {
-      background: var(--ca-action-hover);
-      border-color: var(--ca-focus-ring);
     }
     .ca-choice__option[data-selected] {
       border-color: var(--ca-brand-main);

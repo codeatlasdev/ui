@@ -36,6 +36,16 @@ import Props from "~/components/docs/Props.astro";
 - **Draft.** With `persist`, answers and the step are kept in `localStorage`. `scope` (the user id) keeps one person's draft from the next person at a shared PC; `ttlDays` drops an old one. A draft of an older version only reuses the answers whose shape still fits and returns to step 1 when its step no longer exists. `reset()` goes back to this form's initial answers and removes the draft; a send that works removes it too. On sign-out call `clearDrafts({ scope: user.id })`: it removes that user's drafts and keeps the others (without `scope` it removes all).
 - **Seeding.** `prefillStepForm(form, { name: "Ana" })` sets answers from outside (an AI agent, a link). They stay editable and the form opens on the first step still missing an answer, or on the review.
 
+## Conditional steps
+
+A step with `when(values)` exists only while it returns true. `form.steps`, the progress total, the chips, the review, validation and `onsubmit` all follow it.
+
+```js
+{ id: "detail", label: "Which other type?", kind: "text", when: (v) => v.type === "other" }
+```
+
+Hidden again, a step keeps its answer in `values` and in the draft, and shows it again if it comes back. Meanwhile it is sent empty (`""`, `[]` for a list, `null` for a search), and `validate`, `fields` and the `when` of later steps read it as empty too (`form.answers`). An answer changed from a chip or the review that adds a step asks it before going back.
+
 ## Step kinds
 
 | `kind` | Answer | Notes |
@@ -48,7 +58,13 @@ import Props from "~/components/docs/Props.astro";
 | `list` | `Record<string, string>[]` | [StepList](#steplist). |
 | `custom` | anything | The `customInput` snippet draws it; its context has `value`, `set`, `pick` and the `attrs` to put on the control (`id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`). |
 
-A `headerExtra` snippet goes above the chips (a title, a close button).
+A `headerExtra` snippet goes above the chips (a title, a close button). `reviewExtra` goes below the review rows and receives the answers:
+
+```svelte
+<StepWizard {form}>
+  {#snippet reviewExtra(answers)}<p>Total: {total(answers)}</p>{/snippet}
+</StepWizard>
+```
 
 ## ChoiceList
 
@@ -56,11 +72,20 @@ One answer out of a few, with no scroll of its own: 8 options per page and "Show
 
 ## StepSearch
 
+A suggestion with `sublabel` shows it on a second line, part of the option's name, to tell equal names apart; the stored entry and the exact-name match use `label` only.
+
 A search that never guesses. The text typed is always offered as a new entry ("New: “x”"). **Enter uses a suggestion only when it was highlighted or its exact name was typed** (accent, case and spacing ignored; a CPF or CNPJ by its digits through `SearchSuggestion.digits`); otherwise the typed text becomes the new entry. While a request runs Enter waits for the answer, and an answer to an older text is never used. `search(query, { signal })` gets an abort signal.
 
 ## StepList
 
-A step that collects items: a form for one item, then a summary with Change, Remove and "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. `fields` can be an array or a function of the answers so far; a field has `default`, `required`, `type` (`text`, `number`, `choice`) and its own `summary(value)` text. A message about a field is a `role="alert"` that scrolls into view; `min` (default 1) is the fewest items.
+A step that collects items: a form for one item, then a summary with Change, Remove and "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. **Discard**, beside the add button, drops a half-filled item or the changes to one. `fields` can be an array or a function of the answers so far; a field has `default`, `required`, `type` (`text`, `number`, `choice`) and its own `summary(value)` text. A message about a field is a `role="alert"` that scrolls into view; `min` (default 1) is the fewest items.
+
+**The open item is never dropped.** In the wizard, Continue adds or saves the item in the form first; an incomplete one keeps the step and shows the field's message, and a form nobody touched adds nothing. Back or a chip adds nothing: the item stays open, as typed, for when the person returns (it is not part of the saved draft). A `StepList` of your own has the same two tools: call `settle()` on its `bind:this` before leaving (`false` means stay), and `bind:pending` to keep the open item (`{ item, index }`, or `null`) across a remount.
+
+```svelte
+<StepList bind:this={list} {fields} bind:items />
+<button onclick={() => list.settle() && next()}>Continue</button>
+```
 
 ## Pure rules
 
@@ -70,14 +95,15 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
 
 | Option | Description |
 |---|---|
-| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
+| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, when?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
 | `initialValues` | Starting answers. `reset()` returns to these. |
 | `persist` | `{ key, scope?, ttlDays? }`: keep a draft in `localStorage`, for that user and for that many days. |
 | `onsubmit` | `(values) => void \| Promise<void>`, called from the review. A rejection shows its message; a success clears the draft. |
 
 | `StepForm` | Description |
 |---|---|
-| `values` | The answers by step id. |
+| `values`, `answers` | The answers by step id; in `answers`, as sent, a hidden step's is empty. |
+| `steps` | The steps shown now. |
 | `index`, `current`, `isReviewing` | Where the person is. |
 | `error`, `stepError`, `submitError`, `submitting` | Why the person cannot go on, the message for this step, a failed send, a send in progress. |
 | `setValue(id, value \| (prev) => next)` | A function never loses an update when called twice in a row. |
@@ -89,7 +115,8 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
   { name: "autofocus", type: "boolean", default: "false", description: "Focus the first question on mount. Every later step takes focus." },
   { name: "customInput", type: "Snippet<[StepDef, StepInputContext]>", description: "The field of a `custom` step." },
   { name: "headerExtra", type: "Snippet", description: "Above the chips." },
+  { name: "reviewExtra", type: "Snippet<[answers]>", description: "On the review, below the answers: totals or a warning." },
   { name: "fillParent, topAligned", type: "boolean", default: "false", description: "A growing step fills the screen; a short step starts at the top." },
 ]} />
 
-`.ca-step-wizard`, `__body`, `__inner`, `__chips`, `__chip`, `__question`, `__hint`, `__field`, `__input`, `__error`, `__review`, `__rows`, `__row`, `__change`, `__footer`, `__hints`, `__actions`; `.ca-choice`, `__filter`, `__list`, `__option`, `__num`, `__badge`, `__more`, `__empty`; `.ca-step-search`; `.ca-step-list`. The height is `--ca-step-wizard-height` (default `--ca-app-h`) and the reading width `--ca-step-wizard-width` (default 40rem).
+`.ca-step-wizard`, `__body`, `__inner`, `__chips`, `__chip`, `__question`, `__hint`, `__field`, `__input`, `__error`, `__review`, `__rows`, `__row`, `__change`, `__footer`, `__hints`, `__actions`; `.ca-choice`, `__filter`, `__list`, `__option`, `__num`, `__badge`, `__more`, `__empty`; `.ca-step-search`, `__sublabel`; `.ca-step-list`. The height is `--ca-step-wizard-height` (default `--ca-app-h`) and the reading width `--ca-step-wizard-width` (default 40rem).

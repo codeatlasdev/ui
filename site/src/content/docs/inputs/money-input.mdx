@@ -31,6 +31,16 @@ A paste is always read as an amount, in both modes, so pasting `12,5` gives R$ 1
 
 With `allowNegative`, a sign button follows the input (`aria-pressed` while the amount is negative), because a phone's numeric keypad has no minus key. It is reached with Tab and named "Negative" ("Negativo" in pt-BR). Pass `signToggle={false}` to hide it and keep the typed `-` only.
 
+**Empty is not zero.** Pass `null` and the field is empty (only the placeholder), typing `0` gives `0`, and clearing it gives `null` back, as in NumberField. A saved amount that may be cleared takes `nullable`, since a number alone does not say the field is optional. In `fill` mode, Backspace goes from `R$ 0,05` to `R$ 0,00` and then to empty.
+
+```svelte
+<script lang="ts">
+  let discount = $state<number | null>(null);
+</script>
+
+<MoneyInput label="Discount" bind:value={discount} nullable />
+```
+
 `centsToDisplay(cents, { currency, locale })` formats a stored amount outside the field with the same rules: `currency` is an ISO 4217 code (default `"BRL"`) and `locale` a BCP 47 tag (default `"pt-BR"`), so `centsToDisplay(123456, { currency: "USD", locale: "en-US" })` is `$1,234.56`. The helper does not read the app's i18n locale: pass the same `currency` and `locale` you give `MoneyInput`, or the list shows a different format than the field.
 
 `centsToDisplay` returns the text exactly as `Intl` formats it, including the no-break space (U+00A0) between the symbol and the number, so a price in a narrow slot never wraps between `R$` and the amount. The input's own text uses a plain space instead, which is what `parseInputToCents` and the user type, so compare with `centsToDisplay(v).replace(/\u00a0/g, " ")` when you need that form.
@@ -41,7 +51,8 @@ With `allowNegative`, a sign button follows the input (`aria-pressed` while the 
 <Demo title="Helpers" description="Pure functions exported from @codeatlasdev/ui/forms." src={HelpersSrc}><Helpers /></Demo>
 
 <Props rows={[
-  { name: "value", type: "number", default: "0", description: "Bindable amount in the currency's minor unit (integer)." },
+  { name: "value", type: "number | null", default: "0", description: "Bindable amount in the currency's minor unit (integer). `null` is an empty field." },
+  { name: "nullable", type: "boolean", default: "false", description: "Clearing the field gives `null` instead of 0. On by itself once `value` has been `null`." },
   { name: "currency", type: "string", default: "'BRL'", description: "ISO 4217 code. Decimals come from Intl: USD 2, JPY 0, BHD 3. The same option exists on `centsToDisplay(cents, { currency, locale })`." },
   { name: "locale", type: "string", description: "BCP 47 tag for separators and symbol placement. Defaults to the active i18n locale when currency is set, and to 'pt-BR' when it is not, so the BRL default keeps its format. `centsToDisplay` takes the same option but defaults to 'pt-BR' and ignores the i18n locale." },
   { name: "min", type: "number", description: "Minimum value in cents." },
@@ -62,7 +73,7 @@ With `allowNegative`, a sign button follows the input (`aria-pressed` while the 
   { name: "aria-describedby", type: "string", description: "Ids of other elements that describe the input, read before its hint or error, as in TextField." },
   { name: "leading / trailing", type: "Snippet", description: "Content before or after the input." },
   { name: "class", type: "string", description: "Extra classes on the root." },
-  { name: "onchange", type: "(cents: number) => void", description: "Called on every edit with the new cents value." },
+  { name: "onchange", type: "(cents: number | null) => void", description: "Called on every edit with the new cents value, `null` only for a field that can be empty." },
   { name: "onblur", type: "(e: FocusEvent) => void", description: "Called when the input loses focus. The display is re-formatted first." },
 ]} />
 

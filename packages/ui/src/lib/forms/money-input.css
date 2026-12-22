@@ -1,0 +1,22 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-money__sign {
+    font: inherit;
+    font-size: var(--ca-font-size-body1);
+    line-height: 1;
+  }
+  .ca-money__sign[aria-pressed='true']:enabled { color: var(--ca-text-primary); }
+  /* Under a coarse pointer the hit area grows to the 44px touch target, like the base.css list. */
+  @media (pointer: coarse) {
+    .ca-money__sign { position: relative; }
+    .ca-money__sign::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--ca-touch-target));
+      height: max(100%, var(--ca-touch-target));
+      translate: -50% -50%;
+    }
+  }
+}

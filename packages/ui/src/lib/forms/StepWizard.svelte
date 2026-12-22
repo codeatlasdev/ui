@@ -8,8 +8,8 @@
   import ChoiceList from './ChoiceList.svelte';
   import StepSearch, { type StepSearchEntry } from './StepSearch.svelte';
   import StepList, { type StepListItem } from './StepList.svelte';
-  import { maskDateBR } from './masks.js';
-  import { maskTime } from './step-logic.js';
+  import { heldItems } from './step-list-item.js';
+  import { maskAnswer, showAnswer } from './step-answer.js';
   import type { StepDef, StepForm } from './step-form.svelte.js';
   const t = useMessages(stepWizard);
 
@@ -39,6 +39,8 @@
     submitLabel?: string;
     /** The field of a `custom` step. */
     customInput?: Snippet<[StepDef, StepInputContext]>;
+    /** On the review, below the answers: totals, a warning. It gets `form.answers`. */
+    reviewExtra?: Snippet<[Record<string, unknown>]>;
     /** Above the chips: a title, a progress note, a close button. */
     headerExtra?: Snippet;
     /** Focus the first question when the wizard mounts. Off, the first screen never takes focus from the page; the next ones always do. @default false */
@@ -55,6 +57,7 @@
     submitLabel,
     customInput,
     headerExtra,
+    reviewExtra,
     autofocus = false,
     fillParent = false,
     topAligned = false,
@@ -77,12 +80,13 @@
   let title = $state<HTMLElement | null>(null);
   let control = $state<HTMLInputElement | HTMLTextAreaElement | null>(null);
   let reviewEl = $state<HTMLElement | null>(null);
+  let list = $state<ReturnType<typeof StepList> | null>(null);
   let seen = false;
   /** True once a new step may take focus: after the first move, or from the start with `autofocus`. */
   let moved = $state(untrack(() => autofocus));
 
   /** Choice steps are `{#key}`ed by id, so their list starts fresh; this puts focus on the new step's field. */
-  const moves = $derived(`${form.index}:${form.isReviewing}`);
+  const moves = $derived(`${step?.id}:${form.isReviewing}`);
   $effect(() => {
     void moves;
     const initial = !seen;
@@ -100,30 +104,17 @@
     if (problem && control) control.focus({ preventScroll: true });
   });
 
-  // ── What an answer looks like ─────────────────────────────────────────────
-  function show(s: StepDef, value: unknown): string {
-    const m = t().stepWizard;
-    if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) return m.empty;
-    if (s.display) return s.display(value);
-    if (s.kind === 'choice') return s.options?.find((o) => o.value === value)?.label ?? String(value);
-    if (Array.isArray(value)) return m.items(value.length);
-    if (typeof value === 'object') return String((value as { label?: unknown }).label ?? m.empty);
-    return String(value);
-  }
+  const show = (s: StepDef, value: unknown) => showAnswer(s, value, t().stepWizard);
 
-  // ── Typing ────────────────────────────────────────────────────────────────
-  function typed(raw: string): string {
-    if (!step) return raw;
-    if (step.kind === 'date') return maskDateBR(raw);
-    if (step.kind === 'time') return maskTime(raw);
-    if (step.kind === 'number') return raw.replace(/[^\d.,-]/g, '');
-    return raw;
+  /** Continue: an open list item goes in first, and an incomplete one keeps the step. */
+  function onwards() {
+    if (list?.settle() !== false) void form.advance();
   }
 
   function oninput(e: Event) {
     if (!step) return;
     const el = e.currentTarget as HTMLInputElement | HTMLTextAreaElement;
-    const next = typed(el.value);
+    const next = maskAnswer(step, el.value);
     if (next !== el.value) el.value = next;
     form.setValue(step.id, next);
   }
@@ -175,7 +166,7 @@
   });
 
   const listFields = $derived(
-    step?.kind === 'list' ? (typeof step.fields === 'function' ? step.fields(form.values) : (step.fields ?? [])) : []
+    step?.kind === 'list' ? (typeof step.fields === 'function' ? step.fields(form.answers) : (step.fields ?? [])) : []
   );
   const inputMode = $derived(step?.kind === 'number' ? 'decimal' : step?.kind === 'date' || step?.kind === 'time' ? 'numeric' : undefined);
   const placeholder = $derived(
@@ -204,6 +195,7 @@
               </li>
             {/each}
           </ol>
+          {@render reviewExtra?.(form.answers)}
           {#if form.submitError}<p class="ca-step-wizard__error" role="alert">{form.submitError}</p>{/if}
         </section>
       {:else if step}
@@ -281,6 +273,8 @@
               />
             {:else if step.kind === 'list'}
               <StepList
+                bind:this={list}
+                bind:pending={() => heldItems(form.values).get(step.id) ?? null, (p) => heldItems(form.values).set(step.id, p)}
                 fields={listFields}
                 items={(form.values[step.id] as StepListItem[]) ?? []}
                 labelledby={labelId}
@@ -313,7 +307,7 @@
       {:else}
         <span></span>
       {/if}
-      <Button size="lg" loading={form.submitting} onclick={() => void form.advance()}>
+      <Button size="lg" loading={form.submitting} onclick={onwards}>
         {reviewing ? (submitLabel ?? t().stepWizard.submit) : t().stepWizard.continue}
       </Button>
     </div>

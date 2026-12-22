@@ -10,6 +10,7 @@ The installed package outranks this file: `get_component("StepList")` (MCP) answ
 | `fields` | `readonly StepListField[]` |  |  |
 | `items?` | `StepListItem[]` | `[]` | `bind:` The items added so far (bindable). |
 | `onchange?` | `(items: StepListItem[]) => void` |  |  |
+| `pending?` | `StepListPending \| null` | `null` | `bind:` The item open in the form and not yet added, `null` when there is none (bindable). Pass it back to reopen it. |
 | `labelledby?` | `string` |  |  |
 | `describedby?` | `string` |  |  |
 | `autofocus?` | `boolean` | `false` |  |

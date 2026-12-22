@@ -211,7 +211,7 @@ function maskCPFCNPJ(raw: string): string
 
 `import { maskDateBR } from "@codeatlasdev/ui/forms"`
 
-`dd/mm/aaaa`
+`dd/mm/aaaa`. A pasted or autofilled ISO date (`aaaa-mm-dd`) is turned around, not read as digits.
 
 ```ts
 function maskDateBR(raw: string): string
@@ -343,13 +343,14 @@ class StepForm
 | `MoneyOptions` | `interface MoneyOptions { currency?: string; locale?: string; }` |  |
 | `SearchEnterAction` | `type SearchEnterAction = \| { kind: "wait" } \| { kind: "use"; index: number } \| { kind: "create"; text: string } \| { kind: "none" };` |  |
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
-| `SearchSuggestion` | `interface SearchSuggestion { value: string; label: string; digits?: string; }` | A suggestion a search step can offer. |
+| `SearchSuggestion` | `interface SearchSuggestion { value: string; label: string; sublabel?: string; digits?: string; }` | A suggestion a search step can offer. |
 | `StepChoice` | `interface StepChoice { value: string; label: string; hint?: string; badge?: string; unavailable?: boolean; }` | An option of a `choice` step. |
-| `StepDef` | `interface StepDef { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; }` |  |
+| `StepDef` | `interface StepDef { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; }` |  |
 | `StepError` | `interface StepError { stepId: string; message: string; }` |  |
 | `StepFormOptions` | `interface StepFormOptions { steps: readonly StepDef[]; initialValues?: Record<string, unknown>; persist?: StepPersist; onsubmit?: (values: Record<string, unknown>) => void \| Promise<void>; }` |  |
 | `StepKind` | `type StepKind = \| "text" \| "textarea" \| "number" \| "date" \| "time" \| "choice" \| "search" \| "list" \| "custom";` |  |
 | `StepListField` | `interface StepListField { id: string; label: string; type?: "text" \| "number" \| "choice"; options?: StepChoice[]; placeholder?: string; default?: string; required?: boolean; summary?: (value: string) => string; }` | A field of a `list` step's item form. |
+| `StepListPending` | `interface StepListPending { item: Record<string, string>; index: number \| null; }` | The item open in the form and not yet added or saved: `index` is the item being changed, `null` a new one. |
 | `StepPersist` | `interface StepPersist { key: string; scope?: string; ttlDays?: number; }` |  |
 | `ValidityKey` | `type ValidityKey = Exclude<keyof ValidityState, "valid">;` | A validity state of a control: `valueMissing`, `typeMismatch`, `tooShort`, `patternMismatch`… |
 
@@ -456,6 +457,7 @@ class StepForm
 |---|---|---|
 | `value` | `string` |  |
 | `label` | `string` |  |
+| `sublabel?` | `string` | A second line that tells same names apart. Not stored, not matched by Enter. |
 | `digits?` | `string` | A document number (CPF/CNPJ) the suggestion is found by, in any formatting. |
 
 ### StepChoice
@@ -477,6 +479,7 @@ class StepForm
 | `hint?` | `string` | A line of plain language under the question. |
 | `kind` | `StepKind` |  |
 | `required?` | `boolean` | Default `true`. An optional step may be left empty. |
+| `when?` | `(values: Record<string, unknown>) => boolean` | The step exists only while this is true. Hidden, it is skipped, not counted, not reviewed, not checked and sent empty; its answer is kept in `values` and comes back with the step. |
 | `placeholder?` | `string` |  |
 | `options?` | `readonly StepChoice[]` | `choice`: the options. |
 | `search?` | `(query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>` | `search`: the suggestions for a text. Receives an abort signal: a replaced query is aborted. |
@@ -513,6 +516,13 @@ class StepForm
 | `default?` | `string` | The value the field starts with in a new item. |
 | `required?` | `boolean` | An optional field may stay empty. Default `true`: required. |
 | `summary?` | `(value: string) => string` | How this field reads in the summary. Default: the value, or the label of the chosen option. |
+
+### StepListPending
+
+| Field | Type | Notes |
+|---|---|---|
+| `item` | `Record<string, string>` |  |
+| `index` | `number \| null` |  |
 
 ### StepPersist
 
