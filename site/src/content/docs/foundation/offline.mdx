@@ -37,10 +37,10 @@ createDataCache({ match: ["/app/"] });
 |---|---|
 | First install | Caches the offline page (the install fails without it), the optional `shell` and `precache` (a file that fails to download is skipped with a warning, it does not abort the install), then takes over at once. |
 | Update | Installs and **waits**. It takes over when the page sends `SKIP_WAITING` (`releaseWatch().apply()`), so a deploy never replaces the code of a tab that is open. |
-| Activate | Deletes the shell cache of every other build, so only the boot assets of the newest build remain. |
-| Navigation | Network first. Offline it answers with the `shell` (status 200, so a client-rendered app paints from the JS it already has) or the offline page, never the browser's error page, `/login` included. |
+| Activate | Deletes the shell cache of every other build, so only the boot assets of the newest build remain, and turns on navigation preload where the browser has it. |
+| Navigation | Network first: with navigation preload the request leaves while the worker boots, and is the only one. Offline it answers with the `shell` (status 200, so a client-rendered app paints from the JS it already has) or the offline page, never the browser's error page, `/login` included. |
 | Static file | Cache first, cached on use, never more than `maxAssets` (150) entries: the oldest go first. |
-| API, other methods, other origins, `bypass` | Not touched: the browser goes straight to the network. |
+| API, other methods, other origins, `bypass` | Not touched: the browser goes straight to the network. A navigation to a `bypass` path is answered with its preloaded response (no cache, no offline page), so the server is asked once. |
 | `CLEAR_USER_CACHES` message | Deletes every cache the worker does not own. The shell and assets caches hold only static files, so signing out never costs the offline page. |
 
 ```ts
@@ -53,7 +53,7 @@ createDataCache({ match: ["/app/"] });
   { name: "offlineUrl", type: "string", default: "'/offline'", description: "The prerendered offline page." },
   { name: "shell", type: "string", description: "A generic app document without user data, cached on install and returned for any offline navigation." },
   { name: "precache", type: "string[]", default: "[]", description: "Boot assets cached on install. A file that fails to download does not abort the install." },
-  { name: "bypass", type: "(string | RegExp)[]", default: "[]", description: "Paths the worker never touches. A string matches the start of the path." },
+  { name: "bypass", type: "(string | RegExp)[]", default: "[]", description: "Paths the worker never caches or answers offline. A string matches the start of the path." },
   { name: "isAsset", type: "(url, request) => boolean", description: "Which same-origin GET requests are static assets. Default: scripts, styles, fonts, images, workers and `/_app/immutable/`." },
   { name: "maxAssets", type: "number", default: "150", description: "Ceiling of the assets cache." },
   { name: "maxPrecache", type: "number", default: "400", description: "Ceiling of `precache`; the rest is dropped with a warning." },

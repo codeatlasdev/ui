@@ -20,7 +20,7 @@ interface WorkerCache {
 /** The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. */
 export interface WorkerScope {
 	location: { origin: string };
-	registration: { active: unknown };
+	registration: { active: unknown; navigationPreload?: { enable(): Promise<void> } };
 	skipWaiting(): Promise<void>;
 	clients: { claim(): Promise<void> };
 	caches: {
