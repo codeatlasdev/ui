@@ -280,6 +280,7 @@
 		"./styles/text.css": "./dist/styles/text.css",
 		"./styles/tv.css": "./dist/styles/tv.css",
 		"./styles/springs.css": "./dist/styles/springs.css",
+		"./styles/view-transitions.css": "./dist/styles/view-transitions.css",
 		"./styles/type-roles.css": "./dist/styles/type-roles.css",
 		"./tokens": {
 			"types": "./dist/tokens/index.d.ts",
