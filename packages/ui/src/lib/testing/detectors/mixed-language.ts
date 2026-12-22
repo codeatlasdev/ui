@@ -11,7 +11,7 @@
  */
 import type { Finding } from "../detectors.js";
 
-export function mixedLanguageInPage(): Finding[] {
+export function craftInPage(): Finding[] {
 	const w = window as unknown as {
 		__caSel: (e: Element) => string;
 		__caSeen: (e: Element) => boolean;
@@ -22,25 +22,39 @@ export function mixedLanguageInPage(): Finding[] {
 	const list = (s: string) => new Set(s.split(" "));
 	const words = {
 		en: list(
-			"the and of with from your you save delete add remove edit create new open close cancel submit send search filter settings sign next previous back view hide select choose change update help all more recent today yesterday password name customers orders users sales invoices reports members billing"
+			"save delete add remove edit create cancel submit send search filter settings sign previous hide select choose change changes update help recent today yesterday week month year days latest details password name account address phone customers customer orders order users sales invoices products stock reports members billing payment amount price due monthly weekly active pending paid plan usage storage manage invite revoke continue confirm clear export show notifications overview"
 		),
 		pt: list(
-			"não você seu sua seus suas uma com sem para por em mais tudo todos todas salvar excluir cancelar voltar sair entrar enviar adicionar remover editar criar novo abrir fechar buscar pesquisar hoje ontem agora senha nome próximo próxima anterior página cliente clientes pedido pedidos usuário usuários vendas fatura faturas relatórios início ajuda atual mudar alterar convidar revogar escolha mostrar ocultar selecionar gasto prazo equipe configurações"
+			"você salvar excluir cancelar voltar sair entrar enviar adicionar remover editar criar buscar pesquisar filtrar limpar confirmar continuar concluir exportar hoje ontem agora semana mês dias senha nome conta endereço telefone próximo próxima próximos anterior página cliente clientes pedido pedidos usuário usuários vendas compras produto produtos estoque fatura faturas relatórios início ajuda atual mudar alterar trocar convidar revogar escolha escolher mostrar ocultar selecionar gasto gastos mensal semanal valor prazo equipe plano cobrança pagamento cartão armazenamento ativos ativas recentes últimos últimas configurações fazer ver detalhes avisos resumo"
 		),
 	};
+	/** Words a name has too ("The Dark Side", "New York"): they count on a control, not on a title. */
+	const loose = {
+		en: list("the and of with from your you all more new open close next back view"),
+		pt: list(
+			"não seu sua seus suas uma com sem para por em mais tudo todos todas novo nova abrir fechar"
+		),
+	};
+	/** Too short to blame one text for, enough to tell the language of a whole page. */
+	const common = {
+		en: list("is are to for in on this"),
+		pt: list("de do da dos das que os as é foi no na"),
+	};
+	const tokensOf = (text: string) => text.toLowerCase().split(/[\s,:;!?()"“”…]+/);
 	/** The language a text is in, when its words leave no doubt. */
-	const languageOf = (text: string) => {
-		const tokens = text.toLowerCase().split(/[\s,:;!?()"“”…]+/);
-		const en = tokens.some((t) => words.en.has(t));
-		const pt = tokens.some((t) => words.pt.has(t));
-		return en === pt ? undefined : en ? "en" : "pt";
+	const languageOf = (text: string, title: boolean) => {
+		const tokens = tokensOf(text);
+		const has = (l: "en" | "pt") =>
+			tokens.some((t) => words[l].has(t) || (!title && loose[l].has(t)));
+		const en = has("en");
+		return en === has("pt") ? undefined : en ? "en" : "pt";
 	};
 	const theirs =
 		"tr,li,article,code,pre,blockquote,[role=row],[role=listitem],[role=option],[role=log],[translate=no],[lang]:not(html)";
 	const found: { el: Element; text: string; language: "en" | "pt" }[] = [];
 	const count = { en: 0, pt: 0 };
 	for (const el of document.querySelectorAll(
-		"button,label,legend,th,h2,h3,h4,nav a,[role=tab],[role=menuitem],input,textarea"
+		"button,label,legend,th,dt,h2,h3,h4,nav a,[role=tab],[role=menuitem],input,textarea,.ca-setting-item__label"
 	)) {
 		// The bar and the navigation are lists too, and a header cell sits in a row: those are the interface.
 		const chrome = el.matches("th,nav a,[role=tab]");
@@ -50,7 +64,7 @@ export function mixedLanguageInPage(): Finding[] {
 		for (const raw of own) {
 			const text = raw?.trim().replace(/\s+/g, " ") ?? "";
 			// Past a line it is a card that is a button, with content of its own.
-			const language = text.length <= 60 && languageOf(text);
+			const language = text.length <= 60 && languageOf(text, el.matches("h2,h3,h4"));
 			if (!language || found.some((f) => f.text === text)) continue;
 			count[language]++;
 			found.push({ el, text, language });
@@ -58,8 +72,15 @@ export function mixedLanguageInPage(): Finding[] {
 	}
 	const name = { en: "English", pt: "Portuguese" };
 	const most = count.pt > count.en ? "pt" : "en";
-	const clear = count[most] >= 5 && count[most] >= 3 * count[most === "pt" ? "en" : "pt"];
-	const page = clear ? most : tag;
+	const other = most === "pt" ? "en" : "pt";
+	// The labels and the text agree against `lang`: then `lang` is wrong. The text alone may be what people wrote.
+	const read = { ...count };
+	for (const t of count[most] > count[other] && tag !== most
+		? tokensOf(document.body.innerText)
+		: [])
+		for (const l of ["en", "pt"] as const)
+			if (words[l].has(t) || loose[l].has(t) || common[l].has(t)) read[l]++;
+	const page = read[most] >= 5 && read[most] >= 3 * read[other] ? most : tag;
 	if (page !== "en" && page !== "pt") return [];
 	const at = (el: Element, message: string): Finding => {
 		const r = el.getBoundingClientRect();
@@ -68,7 +89,7 @@ export function mixedLanguageInPage(): Finding[] {
 			severity: "warn",
 			message,
 			rect: { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height },
-			selector: w.__caSel(el),
+			selector: el === html ? "html" : w.__caSel(el),
 		};
 	};
 	const out = found

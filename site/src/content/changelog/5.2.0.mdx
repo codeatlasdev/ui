@@ -4,14 +4,14 @@ date: "2026-12-22"
 headline: "The first prompt gives a screen with life"
 lede: "Several apps moved to 5.1.0 and wrote down everything that got in the way. 5.2.0 answers that list. A screen an AI writes from one sentence now has a colour per kind of thing, a line that says what is waiting and something beside the table. The audit reports the small mistakes a person notices at once: a word cut in two, a bar the text shows through, fields that touch, a screen that is mostly empty. And the library tells you which release fixed each workaround you carry, so you know when to delete it."
 hero: hero-5-2-0
-description: "@codeatlasdev/ui 5.2.0: a categorical palette and recipes that give a first prompt a screen with life, eleven new audit and check rules, words and numbers that stay whole, opaque bars, a shell that measures itself, conversation lists, and workarounds that name the release with the fix."
+description: "@codeatlasdev/ui 5.2.0: a categorical palette and recipes that give a first prompt a screen with life, twelve new audit and check rules, words and numbers that stay whole, opaque bars, a shell that measures itself, conversation lists, and workarounds that name the release with the fix."
 highlights:
   - id: life
     title: A first prompt gives a screen with life
     summary: "Eight colours for the kinds of things in your app, recipes that say what is waiting, and a warning when a screen has no colour of its own."
   - id: audit
     title: The audit sees what bothers people
-    summary: "Eleven new rules, 1920 px beside the four widths it had, an installed Chrome instead of Playwright, and one attribute to accept a finding with its reason."
+    summary: "Twelve new rules, 1920 px beside the four widths it had, an installed Chrome instead of Playwright, and one attribute to accept a finding with its reason."
   - id: whole
     title: Words stay whole, bars hide what is under them
     summary: "A pill, a number and a tab label never break inside a word, and a style with no blur always has opaque bars."
@@ -25,12 +25,12 @@ highlights:
     title: Know when to delete a workaround
     summary: "Each marker names the release with its fix and what to use instead, and a build of main can be installed before the release."
 headlineNumbers:
-  - value: "56"
+  - value: "58"
     label: Issues answered
     note: "Distinct issue numbers cited by the changesets of this release, counted on 2026-12-22. Most came from moving apps to 5.1.0."
-  - value: "11"
+  - value: "12"
     label: New rules
-    note: "141 rules in @codeatlasdev/ui/rules on main against 130 at the 5.1.0 tag: eight measured on the rendered page, three read from the source."
+    note: "142 rules in @codeatlasdev/ui/rules on main against 130 at the 5.1.0 tag: nine measured on the rendered page, three read from the source."
   - value: "52 of 52"
     label: Runs where Back lands right
     note: "A dialog that opens as another closes, or closes and navigates, in a real SvelteKit app, production build, Chromium and WebKit at 1280 and 390 px (#2208, #2209). Before the fix, both cases failed in Chromium every time."
@@ -42,7 +42,7 @@ behaviour:
     body: "With a preset of your own, TopNav, StickyActions and the shell's bars were translucent with no blur. They are opaque now in solid, flat, outlined, neumorphic, clay and tonal."
     fix: "Nothing. For a translucent bar, use the glass or frosted style."
   - title: "The audit finds more"
-    body: "Eleven new rules, two that no tool ran before (dead-area, long-page) and 1920 px. A screen that passed on 5.1.0 may have findings now."
+    body: "Twelve new rules, two that no tool ran before (dead-area, long-page) and 1920 px. A screen that passed on 5.1.0 may have findings now."
     fix: "Fix them, narrow the widths with --viewports, or accept one with data-ca-audit-ignore and its reason."
   - title: "A loading button is aria-disabled, not disabled"
     body: "The native attribute dropped the keyboard focus on the page. Clicks and submits are still refused."

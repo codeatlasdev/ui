@@ -47,6 +47,36 @@ describe("mixed-language (#2300)", () => {
 		]);
 	});
 
+	it("reads the label of a number and of a setting", async () => {
+		const found = await run(
+			"en",
+			`${EN}<dl><dt>Gasto mensal</dt></dl><label><span class="ca-setting-item__label">Avisos de fatura</span>
+			<span>${"Texto longo que explica o aviso. ".repeat(3)}</span></label>`
+		);
+		expect(found).toEqual([
+			'"Gasto mensal" is Portuguese on a screen in English',
+			'"Avisos de fatura" is Portuguese on a screen in English',
+		]);
+	});
+
+	it("blames lang, not the labels, when the text of the screen settles it", async () => {
+		const found = await run(
+			"en",
+			`<h1>Conta</h1><button>Conta</button><label>Nome</label><p>O nome que aparece nas faturas e nos avisos da equipe.</p>
+			<p>Não mostramos seu telefone para os clientes.</p><button>Save changes</button>`
+		);
+		expect(found.map((m) => m.split(" on ")[0])).toEqual([
+			'<html lang="en">',
+			'"Save changes" is English',
+		]);
+	});
+
+	it("keeps lang when only what people wrote is in another language", async () => {
+		const mail =
+			"<p>Could you send the invoices to your new address today? This is for the orders.</p>";
+		expect(await run("pt-BR", PT + mail.repeat(8))).toEqual([]);
+	});
+
 	it("trusts lang when the screen is half and half", async () => {
 		const found = await run("en", `${PT}${EN}`);
 		expect(found).toContain('"Novo pedido" is Portuguese on a screen in English');
@@ -69,6 +99,7 @@ describe("mixed-language (#2300)", () => {
 			`<button>English</button>`,
 			`<button>Exportar CSV</button>`,
 			`<h1>The Dark Side of the Moon</h1>`,
+			`<h3>The Dark Side of the Moon</h3><h3>New York</h3>`,
 			`<button aria-label="Excluir Back to Black">x</button>`,
 		])
 			expect(await run("pt-BR", PT + own), own).toEqual([]);
