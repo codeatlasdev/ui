@@ -69,6 +69,16 @@ Two things you may know under other names: the first visible row is `onrangechan
 
 <Demo title="Chat history" description="Scroll to the top to load older messages; the view does not jump." src={HistorySrc}><History client:visible /></Demo>
 
+## Anchor a new turn at the top
+
+In an assistant chat, set `anchorKey` to the question just sent. It moves to the top of the view, with room reserved under it that the answer fills; the reader's position does not move as it grows, and no gap is left after a long answer. While `anchorKey` is set the list does not follow the tail; unset it to follow again.
+
+```svelte
+<VirtualList items={messages} getKey={(m) => m.id} label="Messages" anchorKey={lastQuestionId}>
+  {#snippet item(m)}<Turn {m} />{/snippet}
+</VirtualList>
+```
+
 <Props for="VirtualList" rows={[
   { name: "items", type: "readonly T[]", description: "Rows, oldest first." },
   { name: "item", type: "Snippet<[T, number]>", description: "One row, rendered inside an li." },
@@ -84,6 +94,7 @@ Two things you may know under other names: the first visible row is `onrangechan
   { name: "measureAhead", type: "number | { rows: number } | { px: number }", default: "0", description: "How far above and below to measure while the list is idle (no scroll for 150 ms, and after mount): rows mount a slice per frame, get measured and unmount, so the next scroll keeps its full distance even with one `estimateSize` for mixed content. A number is viewport heights, so the band grows with the scroller; `{ rows: 400 }` or `{ px: 20000 }` stays the same at any height (a 400-message thread measured whole). A scroll pauses it. Off by default because it mounts rows ahead (their images, embeds); 10 or so suits a chat history." },
   { name: "height", type: "string", default: "'24rem'", description: "Height of the scrolling area. A percentage resolves against the parent, which must have a definite height; in a flex column the list gives way to its siblings instead of overflowing it." },
   { name: "bordered", type: "boolean", default: "false", description: "Draw a border and radius around the scroller. Off by default: inside a screen with its own header, panel and footer the list meets their edges (before 4.7 the frame was always drawn; pass `bordered` to keep it)." },
+  { name: "anchorKey", type: "string | number", description: "Row to hold at the top of the view while the rows under it grow." },
   { name: "follow", type: "boolean", default: "true", description: "Stay at the bottom while new rows arrive and you are there." },
   { name: "hasMore", type: "boolean", default: "false", description: "More older rows exist." },
   { name: "loadingMore", type: "boolean", default: "false", description: "A page is loading." },

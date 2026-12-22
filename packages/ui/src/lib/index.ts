@@ -83,6 +83,7 @@ export type {
 	ChatThread,
 	Feedback,
 	PromptSuggestion,
+	Reaction,
 	StreamStatus,
 	ToolDenied,
 	ToolPart,
@@ -123,6 +124,9 @@ export { default as RiskBadge } from "./components/Chat/RiskBadge.svelte";
 export { default as Sources } from "./components/Chat/Sources.svelte";
 export { default as StreamControls } from "./components/Chat/StreamControls.svelte";
 export { default as ToolCallCard } from "./components/Chat/ToolCallCard.svelte";
+export { default as ToolTrace } from "./components/Chat/ToolTrace.svelte";
+export { default as FindBar } from "./components/FindBar/FindBar.svelte";
+export { default as DictationButton } from "./components/DictationButton/DictationButton.svelte";
 export { default as TypingIndicator } from "./components/Chat/TypingIndicator.svelte";
 export { default as Checkbox } from "./components/Checkbox/Checkbox.svelte";
 export type { CheckoutStepItem } from "./components/CheckoutSteps/CheckoutSteps.svelte";

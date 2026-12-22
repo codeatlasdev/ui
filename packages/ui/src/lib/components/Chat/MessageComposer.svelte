@@ -1,7 +1,7 @@
 <script lang="ts">
   import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { onDestroy, tick, untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import { ArrowUp, Paperclip, Square } from '@lucide/svelte';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
@@ -14,15 +14,15 @@
   import ComposerAttachment from './ComposerAttachment.svelte';
   import { caretRect } from './caret.js';
   import { formatBytes } from '../../utils/format.js';
+  import Spinner from '../Spinner/Spinner.svelte';
+  import { useComposerDrop } from './composer-drop.svelte.js';
+  import { useComposerSend } from './composer-send.svelte.js';
   import { filePreviews } from '../../utils/file-previews.svelte.js';
   import { ComposerSuggestions } from './composer-suggestions.svelte.js';
   import { admitFiles } from '../FileUpload/files.js';
   import {
-    clearDraft,
     createTypingThrottle,
-    readDraft,
     sendsOn,
-    writeDraft,
     type ComposerSuggestion,
     type ComposerTrigger,
     type FileRejection,
@@ -45,6 +45,9 @@
    * `ComposerReply`) and the attachment strip grow open above the row, which stays where it is. While `streaming`
    * the send button becomes a stop button (`onstop`). It keeps itself above the on-screen keyboard.
    *
+   * `onsend` may return a promise or `false`: text, files and draft stay until the send is accepted, and no
+   * second send starts meanwhile. `footer` puts the tools and your own send button on a row under the field.
+   *
    * Usage:
    *   <MessageComposer bind:value {onsend} draftKey={channel.id} maxLength={4000} />
    */
@@ -65,8 +68,12 @@
     maxRows?: number;
     /** `enter`, `mod-enter` or `auto` (see above). */
     sendOn?: 'enter' | 'mod-enter' | 'auto';
-    /** Send pressed or the shortcut used. Receives the trimmed text and the files. Not called for an empty message. */
-    onsend?: (text: string, files: File[]) => void;
+    /**
+     * Send pressed or the shortcut used. Receives the trimmed text and the files. Not called for an empty
+     * message. Return `false`, or a promise that rejects or resolves `false`, to keep everything; a promise
+     * keeps it until it resolves. Any other return clears at once.
+     */
+    onsend?: (text: string, files: File[]) => unknown;
     /** The person is typing: at once, then at most every `typingEvery` ms while they keep going. */
     ontyping?: () => void;
     /** Minimum gap between `ontyping` calls, in ms. */
@@ -111,6 +118,8 @@
     leading?: Snippet;
     /** After the field, before send (an `EmojiButton`). */
     trailing?: Snippet;
+    /** A row under a full-width field, with `leading`, the attach button and `trailing`; replaces the send button. */
+    footer?: Snippet<[{ canSend: boolean; pending: boolean; send: () => void }]>;
     /** The suggestion row. Default: the label, and the hint after it. */
     option?: Snippet<[ComposerSuggestion]>;
     class?: string;
@@ -147,6 +156,7 @@
     attachments,
     leading,
     trailing,
+    footer,
     option,
     class: className = '',
     ...rest
@@ -173,34 +183,13 @@
     untrack(syncMode);
   });
 
-  // ── Draft ───────────────────────────────────────────────────────────────────
-  let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  let prevKey: string | undefined;
-  let mounted = false;
-  $effect(() => {
-    const key = draftKey;
-    untrack(() => {
-      clearTimeout(saveTimer);
-      if (mounted && prevKey !== undefined && prevKey !== key) writeDraft(prevKey, value);
-      if (key !== undefined && key !== prevKey) {
-        const saved = readDraft(key);
-        // First mount keeps what the app passed in; a key change swaps in that key's draft.
-        if (mounted || value === '') value = saved;
-      }
-      prevKey = key;
-      mounted = true;
-    });
-  });
-  $effect(() => {
-    const text = value;
-    const key = untrack(() => draftKey);
-    if (key === undefined) return;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => writeDraft(key, text), 400);
-  });
-  onDestroy(() => {
-    clearTimeout(saveTimer);
-    if (draftKey !== undefined) writeDraft(draftKey, value);
+  // ── Draft and send ──────────────────────────────────────────────────────────
+  const sending = useComposerSend({
+    key: () => draftKey,
+    value: () => value,
+    setValue: (v) => (value = v),
+    files: () => files,
+    setFiles: (v) => (files = v),
   });
 
   // ── Typing ──────────────────────────────────────────────────────────────────
@@ -222,19 +211,18 @@
 
   // ── Send ────────────────────────────────────────────────────────────────────
   const hasContent = $derived(value.trim().length > 0 || files.length > 0);
+  const canSend = $derived(hasContent && !disabled && !streaming && !sending.pending);
   function send() {
-    if (disabled || streaming) return;
-    const text = value.trim();
-    if (!text && files.length === 0) return;
-    const out = files.slice();
-    onsend?.(text, out);
-    value = '';
-    files = [];
-    clearTimeout(saveTimer);
-    if (draftKey !== undefined) clearDraft(draftKey);
-    typing.reset();
-    list.close();
-    field?.focus();
+    if (!canSend) return;
+    sending.submit(
+      () => onsend?.(value.trim(), files.slice()),
+      () => {
+        typing.reset();
+        list.close();
+        field?.focus();
+      },
+      () => announce(t().composer.sendFailed, 'assertive'),
+    );
   }
 
   // ── Files ───────────────────────────────────────────────────────────────────
@@ -264,25 +252,7 @@
 
   const previewOf = filePreviews(() => files);
 
-  function onpaste(e: ClipboardEvent) {
-    const got = Array.from(e.clipboardData?.files ?? []);
-    if (got.length === 0) return;
-    e.preventDefault();
-    addFiles(got);
-  }
-  let dragging = $state(false);
-  const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
-  function ondragover(e: DragEvent) {
-    if (disabled || !hasFiles(e)) return;
-    e.preventDefault();
-    dragging = true;
-  }
-  function ondrop(e: DragEvent) {
-    dragging = false;
-    if (disabled || !hasFiles(e)) return;
-    e.preventDefault();
-    addFiles(Array.from(e.dataTransfer?.files ?? []));
-  }
+  const drop = useComposerDrop(() => disabled, addFiles);
 
   // ── Suggestions: the list model is ComposerSuggestions; here, the caret marker, announcements and the text ──
   const list = new ComposerSuggestions(() => field, () => value);
@@ -376,12 +346,12 @@
   {@attach keyboardAware && padForKeyboard()}
   class="ca-composer {className}"
   data-tone={tone === 'note' ? 'note' : undefined}
-  data-dragging={dragging ? '' : undefined}
+  data-dragging={drop.dragging ? '' : undefined}
   role="group"
   aria-label={label ?? t().composer.message}
-  ondragover={chain(rest.ondragover, ondragover)}
-  ondragleave={chain(rest.ondragleave, () => (dragging = false))}
-  ondrop={chain(rest.ondrop, ondrop)}
+  ondragover={chain(rest.ondragover, drop.ondragover)}
+  ondragleave={chain(rest.ondragleave, drop.ondragleave)}
+  ondrop={chain(rest.ondrop, drop.ondrop)}
 >
   {#if banner}
     <div class="ca-composer__grow"><div class="ca-composer__grow-in">{@render banner()}</div></div>
@@ -399,7 +369,7 @@
     </div>
   {/if}
 
-  <div class="ca-composer__row">
+  {#snippet tools()}
     {#if leading}{@render leading()}{/if}
     {#if attach}
       <button type="button" class="ca-composer__btn" aria-label={t().composer.attach} {disabled} onclick={() => picker?.click()}>
@@ -418,6 +388,32 @@
         }}
       />
     {/if}
+  {/snippet}
+  {#snippet end()}
+    {#if trailing}{@render trailing()}{/if}
+    {#if canStop}
+      <button type="button" class="ca-composer__btn ca-composer__btn--send" aria-label={t().composer.stop} onclick={onstop}>
+        <Square size={16} fill="currentColor" aria-hidden="true" />
+      </button>
+    {:else if footer}
+      {@render footer({ canSend, send, pending: sending.pending })}
+    {:else}
+      <button
+        type="button"
+        class="ca-composer__btn ca-composer__btn--send"
+        aria-label={sendLabel}
+        aria-disabled={!hasContent || disabled || sending.pending ? 'true' : undefined}
+        aria-busy={sending.pending || undefined}
+        title={!hasContent && !disabled ? t().composer.sendEmpty : undefined}
+        onclick={send}
+      >
+        {#if sending.pending}<Spinner size={20} role="presentation" aria-hidden="true" />{:else}<ArrowUp size={20} aria-hidden="true" />{/if}
+      </button>
+    {/if}
+  {/snippet}
+
+  <div class="ca-composer__row">
+    {#if !footer}{@render tools()}{/if}
     <div class="ca-composer__field">
       <textarea
         bind:this={field}
@@ -438,7 +434,7 @@
         autocomplete="off"
         {oninput}
         {onkeydown}
-        {onpaste}
+        onpaste={drop.onpaste}
         onfocus={() => {
           list.focused();
           syncMode();
@@ -452,24 +448,14 @@
       ></textarea>
       <span bind:this={caretEl} class="ca-composer__caret" aria-hidden="true"></span>
     </div>
-    {#if trailing}{@render trailing()}{/if}
-    {#if canStop}
-      <button type="button" class="ca-composer__btn ca-composer__btn--send" aria-label={t().composer.stop} onclick={onstop}>
-        <Square size={16} fill="currentColor" aria-hidden="true" />
-      </button>
-    {:else}
-      <button
-        type="button"
-        class="ca-composer__btn ca-composer__btn--send"
-        aria-label={sendLabel}
-        aria-disabled={!hasContent || disabled ? 'true' : undefined}
-        title={!hasContent && !disabled ? t().composer.sendEmpty : undefined}
-        onclick={send}
-      >
-        <ArrowUp size={20} aria-hidden="true" />
-      </button>
-    {/if}
+    {#if !footer}{@render end()}{/if}
   </div>
+  {#if footer}
+    <div class="ca-composer__footer">
+      {@render tools()}
+      <div class="ca-composer__end">{@render end()}</div>
+    </div>
+  {/if}
 
   {#if disabled && disabledReason}
     <p id="{id}-why" class="ca-composer__note">{disabledReason}</p>
@@ -548,6 +534,9 @@
 
     /* One line: the buttons stay level with the bottom of the field as it grows. */
     .ca-composer__row { display: flex; align-items: flex-end; gap: var(--ca-space-2); min-inline-size: 0; }
+    .ca-composer__footer, .ca-composer__end { display: flex; align-items: center; gap: var(--ca-space-2); }
+    .ca-composer__footer { flex-wrap: wrap; }
+    .ca-composer__end { margin-inline-start: auto; }
     .ca-composer__field { position: relative; flex: 1; min-inline-size: 0; display: flex; }
     .ca-composer__input {
       --ca-composer-line: 1.4;

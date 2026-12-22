@@ -37,7 +37,7 @@ The person sees the picture before sending, can leave it out, and can draw on it
 
 ## The annotation editor
 
-`AnnotationEditor` is also exported. Pick Rectangle, Arrow or Text and draw by pointer or finger (the area has `touch-action: none`, so the dialog does not scroll under the drag, and a tap with no drag draws nothing), or focus the drawing area and use the keyboard: the arrow keys move a pointer **1%** of the picture, **10%** with Shift; Enter sets the first corner and a second Enter finishes the shape; the Text tool opens a field at the pointer and Enter places the note. Escape cancels the shape in progress, and with none it leaves the editor. Undo and Clear all are buttons; Done burns the shapes into the PNG that is sent.
+`AnnotationEditor` is also exported. Pick Rectangle, Arrow, Text or Hide (a solid box, one opaque colour in the saved PNG, for what must not be read) and draw by pointer or finger (the area has `touch-action: none`, so the dialog does not scroll under the drag, and a tap with no drag draws nothing), or focus the drawing area and use the keyboard: the arrow keys move a pointer **1%** of the picture, **10%** with Shift; Enter sets the first corner and a second Enter finishes the shape; the Text tool opens a field at the pointer and Enter places the note. Escape cancels the shape in progress, and with none it leaves the editor. Undo and Clear all are buttons; Done burns the shapes into the PNG that is sent.
 
 After `capture.start()`, the report's console lines also carry the page's uncaught errors and unhandled rejections, redacted like the rest. `stop()` removes the listeners.
 

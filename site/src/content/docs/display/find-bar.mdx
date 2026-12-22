@@ -1,0 +1,34 @@
+---
+title: FindBar
+description: "Find in a long or windowed view, with a match count and highlighting."
+group: Display
+order: 25
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Messages from "~/demos/display/find-bar/Messages.svelte";
+import MessagesSrc from "~/demos/display/find-bar/Messages.svelte?raw";
+
+The browser's own find sees only the rows a windowed list has mounted. `FindBar` searches the text you give it, so every row counts, and jumps to a match with your list's `scrollToKey`.
+
+```svelte
+<FindBar
+  texts={messages.map((m) => ({ key: m.id, text: m.text }))}
+  container={scroller}
+  onjump={(key) => list.scrollToKey(key)}
+/>
+```
+
+Mod+F with the focus inside `container` opens the bar (make a plain container focusable; a `VirtualList` scroller already is). Enter and Shift+Enter move between matches, Escape closes only the bar, and the focus goes back where it was. Matching ignores case and accents.
+
+Matches are painted in `container` with the CSS Custom Highlight API, so no element is added; a browser without it still counts and jumps. Put `data-ca-find-key={key}` on each row to draw the current match apart from the others.
+
+<Demo title="Find in messages" description="200 windowed messages; Mod+F or the button opens the bar." src={MessagesSrc}><Messages client:visible /></Demo>
+
+<Props for="FindBar" rows={[
+  { name: "texts", type: "{ key: string | number; text: string }[]", description: "The searchable text of each row, in order, mounted or not. Required." },
+  { name: "container", type: "HTMLElement | null", description: "Where matches are highlighted and Mod+F is taken." },
+  { name: "onjump", type: "(key) => unknown", description: "Brings a row into view." },
+  { name: "open", type: "boolean", default: "false", description: "Bindable." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

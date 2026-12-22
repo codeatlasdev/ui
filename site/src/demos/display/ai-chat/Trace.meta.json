@@ -1,0 +1,34 @@
+{
+	"summary": "The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.",
+	"use": "An assistant reply that ran several tools and should not push the answer off screen.",
+	"spec": [
+		"`<ToolTrace {parts}` with four calls, three done with `durationMs` and one `cancelled`",
+		"`label={(part) => names[part.name]}` gives each call its human name"
+	],
+	"tags": ["assistant", "tool call", "trace", "steps", "chat"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["ToolTrace"],
+		"aliases": ["tool steps", "agent activity", "collapsed tool calls"],
+		"related": ["5047"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-22",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

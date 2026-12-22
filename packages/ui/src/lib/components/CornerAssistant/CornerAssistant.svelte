@@ -4,6 +4,7 @@
 	import { cornerAssistant } from "../../i18n/groups/cornerAssistant.js";
 	import { useMessages } from "../../i18n/state.svelte.js";
 	import { fabSlots } from "../../stores/fab-slot.svelte.js";
+	import "../bare-button.css";
 
 	/**
 	 * CornerAssistant: a help character fixed to a bottom corner, with a speech bubble. The character is
@@ -16,12 +17,14 @@
 	 * it still and the bubble appears without an animation. It lifts above the shell's bottom bar and hides
 	 * while the on-screen keyboard is open.
 	 *
+	 * With `onactivate` the character is a button named by `label`; its walk pauses on hover and focus.
+	 *
 	 *   <CornerAssistant bubble="Need a hand?">
 	 *     {#snippet character()}<svg viewBox="0 0 40 40">…</svg>{/snippet}
 	 *   </CornerAssistant>
 	 */
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> {
-		/** The character: any markup. It is decoration (hidden from assistive tech); the bubble carries the words. */
+		/** The character: any markup. Without `onactivate` it is decoration (hidden from assistive tech). */
 		character: Snippet;
 		/** What the character says: a string, or a snippet for markup. Unset: no bubble. */
 		bubble?: string | Snippet;
@@ -31,6 +34,10 @@
 		open?: boolean;
 		/** The character walks while motion is allowed. Default `true`. */
 		walk?: boolean;
+		/** Makes the character a button and runs on click, Enter or Space. */
+		onactivate?: () => void;
+		/** The name of that button. Default "Open assistant". */
+		label?: string;
 		/** Runs when the user dismisses the bubble. */
 		onclose?: () => void;
 		class?: string;
@@ -43,6 +50,8 @@
 		open = $bindable(true),
 		walk = true,
 		onclose,
+		onactivate,
+		label,
 		class: className = "",
 		...rest
 	}: Props = $props();
@@ -62,9 +71,17 @@
 <svelte:document {onkeydown} />
 
 <div {...rest} class="ca-corner {className}" data-side={corner}>
-	<div class="ca-corner__character" aria-hidden="true" data-walking={walk ? "" : undefined}>
+	<svelte:element
+		this={onactivate ? "button" : "div"}
+		type={onactivate ? "button" : undefined}
+		class={["ca-corner__character", onactivate && "ca-x-bare-button"]}
+		aria-hidden={onactivate ? undefined : "true"}
+		aria-label={onactivate ? (label ?? t().cornerAssistant.activate) : undefined}
+		data-walking={walk ? "" : undefined}
+		onclick={onactivate}
+	>
 		{@render character()}
-	</div>
+	</svelte:element>
 	{#if bubble}
 		<div class="ca-corner__slot">
 			<div role="status">
@@ -153,6 +170,8 @@
 		:global(.ca-corner__character[data-walking]) {
 			animation: ca-corner-walk calc(4s / max(var(--ca-motion-scale, 1), 0.01)) ease-in-out infinite;
 		}
+		/* The target of a click stands still under the pointer or the keyboard focus. */
+		:global(button.ca-corner__character:hover), :global(button.ca-corner__character:focus-visible) { animation-play-state: paused; }
 		:global(.ca-corner__bubble) { animation: ca-corner-pop calc(180ms * var(--ca-motion-scale, 1)) ease-out; }
 	}
 	@keyframes -global-ca-corner-walk {

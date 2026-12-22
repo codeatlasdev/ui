@@ -9,6 +9,7 @@
 		/** Day separators: a divider before the first message of each `day`. */
 		days?: boolean;
 		onatbottomchange?: (atBottom: boolean) => void;
+		anchorKey?: number;
 	}
 	let {
 		items = Array.from({ length: 30 }, (_, i) => ({ id: i, text: `Message ${i}` })),
@@ -16,6 +17,7 @@
 		onsizes,
 		days = false,
 		onatbottomchange,
+		anchorKey,
 	}: Props = $props();
 	const separated = (prev: Message | undefined, next: Message) => prev?.day !== next.day;
 </script>
@@ -28,6 +30,7 @@
 	{initialSizes}
 	{onsizes}
 	{onatbottomchange}
+	{anchorKey}
 	separated={days ? separated : undefined}
 >
 	{#snippet item(m)}<p>{m.text}</p>{/snippet}

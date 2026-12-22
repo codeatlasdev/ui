@@ -1,6 +1,6 @@
 ---
 title: CornerAssistant
-description: A help character of your own drawing fixed to a bottom corner, with a speech bubble that Esc dismisses; it leaves the right corner to a floating action button and stops walking under reduced motion.
+description: A help character you draw, in a bottom corner, with a speech bubble that Esc dismisses; it yields the right corner to a FAB and holds still under reduced motion.
 group: Feedback
 order: 21
 ---
@@ -20,7 +20,17 @@ import Props from "~/components/docs/Props.astro";
 </CornerAssistant>
 ```
 
-The kit draws no character and names none: `character` is any markup (an inline SVG, an `<img>`, an animated component), hidden from assistive tech because the bubble carries the words. The component is fixed to a bottom corner, above `--ca-shell-inset-bottom` (the BottomNav and the safe area), hidden while the on-screen keyboard is open, and takes no tap outside the character and the bubble.
+The kit draws no character and names none: `character` is any markup (an inline SVG, an `<img>`, an animated component), hidden from assistive tech because the bubble carries the words (unless it is a button, below). The component is fixed to a bottom corner, above `--ca-shell-inset-bottom` (the BottomNav and the safe area), hidden while the on-screen keyboard is open, and takes no tap outside the character and the bubble.
+
+## The character as a button
+
+When the character opens something, pass `onactivate`: the wrapper becomes a button named by `label`, reached by Tab and activated by click, Enter or Space. Its walk pauses on hover and focus, so the target does not move.
+
+```svelte
+<CornerAssistant label="Open assistant" onactivate={() => (chat = true)}>
+  {#snippet character()}<svg viewBox="0 0 40 40">…</svg>{/snippet}
+</CornerAssistant>
+```
 
 ## Which corner
 
@@ -52,6 +62,8 @@ While motion is allowed the character walks a short way back and forth (`--ca-co
   { name: "side", type: "'auto' | 'left' | 'right'", default: "'auto'", description: "auto is the right corner, or the left one while useFabSlot('right') holds it." },
   { name: "open", type: "boolean", default: "true", description: "Whether the bubble shows. Bindable; Esc and the close button set it to false." },
   { name: "walk", type: "boolean", default: "true", description: "Walk while motion is allowed." },
+  { name: "onactivate", type: "() => void", description: "Makes the character a button; runs on click, Enter or Space." },
+  { name: "label", type: "string", default: "'Open assistant'", description: "Accessible name of that button. Translated by default." },
   { name: "onclose", type: "() => void", description: "Runs when the user dismisses the bubble." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

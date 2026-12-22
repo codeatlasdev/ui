@@ -8,6 +8,7 @@ export const composer = defineGroup("composer", {
 		send: "Send",
 		/** The send button of a note composer (`tone="note"`). */
 		saveNote: "Save note",
+		sendFailed: "Not sent. Your message was kept.",
 		/** The send button while there is nothing to send. */
 		sendEmpty: "Write a message to send",
 		stop: "Stop response",
@@ -43,6 +44,7 @@ export const composer = defineGroup("composer", {
 		placeholder: "Mensagem",
 		send: "Enviar",
 		saveNote: "Salvar nota",
+		sendFailed: "Não enviada. Sua mensagem foi mantida.",
 		sendEmpty: "Escreva uma mensagem para enviar",
 		stop: "Parar resposta",
 		attach: "Anexar arquivos",

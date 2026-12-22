@@ -16,6 +16,11 @@ export interface ApprovalGate {
 	run<R>(callId: string, execute: () => R | Promise<R>): Promise<R | ToolDenied>;
 	approve(callId: string): void;
 	deny(callId: string): void;
+	/**
+	 * Refuses `approve` for `callId` (a proposal that expired) until the returned function runs; `deny`
+	 * still answers. An `ApprovalCard` with `approveDisabled` holds its own call.
+	 */
+	hold?(callId: string): () => void;
 	/** Calls that wait for an answer now. */
 	readonly pending: readonly string[];
 }
@@ -28,6 +33,8 @@ export function createApprovalGate(): ApprovalGate {
 	type Answer = ToolApproved | ToolDenied;
 	const waiting = new Map<string, (answer: Answer) => void>();
 	const answered = new Map<string, Answer>();
+	/** How many holds each call has. */
+	const held = new Map<string, number>();
 
 	const answer = (callId: string, result: Answer) => {
 		if (answered.has(callId)) return;
@@ -48,7 +55,18 @@ export function createApprovalGate(): ApprovalGate {
 			const result = await wait(callId);
 			return "denied" in result ? result : execute();
 		},
-		approve: (callId) => answer(callId, { approved: true }),
+		approve(callId) {
+			if (!held.get(callId)) answer(callId, { approved: true });
+		},
+		hold(callId) {
+			held.set(callId, (held.get(callId) ?? 0) + 1);
+			let done = false;
+			return () => {
+				if (done) return;
+				done = true;
+				held.set(callId, (held.get(callId) as number) - 1);
+			};
+		},
 		deny: (callId) => answer(callId, { denied: true }),
 		get pending() {
 			return [...waiting.keys()];

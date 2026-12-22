@@ -1,0 +1,28 @@
+---
+title: DictationButton
+description: "A mic button that appends recognised speech to a field."
+group: Inputs
+order: 73
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Composer from "~/demos/inputs/dictation-button/Composer.svelte";
+import ComposerSrc from "~/demos/inputs/dictation-button/Composer.svelte?raw";
+
+```svelte
+<MessageComposer bind:value {onsend}>
+  {#snippet trailing()}<DictationButton bind:value lang="en-US" />{/snippet}
+</MessageComposer>
+```
+
+It uses the browser's `SpeechRecognition` and draws nothing where there is none. Each finished phrase is added after the current text, so edits made while speaking are kept. It stops on a second press, on Escape and when the field is emptied, as a send does. A blocked microphone is said beside the button. Recognition may send audio to the browser vendor's service: say so where your privacy rules ask for it.
+
+<Demo title="Dictate a message" description="Speech is appended to the composer's text." src={ComposerSrc}><Composer client:visible /></Demo>
+
+<Props for="DictationButton" rows={[
+  { name: "value", type: "string", default: "''", description: "Bindable. The text speech is appended to." },
+  { name: "lang", type: "string", description: "Language spoken (BCP 47). Default: the page's locale." },
+  { name: "disabled", type: "boolean", default: "false", description: "Stops and blocks dictation." },
+  { name: "onchange", type: "(value: string) => void", description: "The text after a phrase was appended." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

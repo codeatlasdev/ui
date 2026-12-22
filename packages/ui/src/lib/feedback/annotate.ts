@@ -4,6 +4,7 @@ import { clamp01 } from "../utils/math.js";
 export type Point = { x: number; y: number };
 export type Shape =
 	| { kind: "rect"; a: Point; b: Point }
+	| { kind: "hide"; a: Point; b: Point }
 	| { kind: "arrow"; a: Point; b: Point }
 	| { kind: "text"; at: Point; text: string };
 
@@ -15,6 +16,14 @@ export function normalizeRect(a: Point, b: Point): { x: number; y: number; w: nu
 		w: Math.abs(a.x - b.x),
 		h: Math.abs(a.y - b.y),
 	};
+}
+
+/** The box in pixels of a `w` by `h` picture, grown to whole pixels: a blended edge would let through what it hides. */
+export function pixelBox(a: Point, b: Point, w: number, h: number) {
+	const r = normalizeRect(a, b);
+	const x = Math.floor(r.x * w);
+	const y = Math.floor(r.y * h);
+	return { x, y, w: Math.ceil((r.x + r.w) * w) - x, h: Math.ceil((r.y + r.h) * h) - y };
 }
 
 /** The pointer after an arrow key: 1% of the picture, 10% with Shift, kept inside it. Another key leaves it. */
@@ -40,9 +49,16 @@ export function arrowHead(a: Point, b: Point, size: number): [Point, Point] {
 /** The colour of every annotation: it must read on any screenshot, so it is a fixed red, not a theme token. */
 export const ANNOTATION_COLOR = "#e5322b";
 
+/** The box that hides part of the picture: opaque and the same in every theme. */
+export const HIDE_COLOR = "#111111";
+
 /** Stroke width and type size for a picture `w` px wide. */
 export const strokeFor = (w: number): number => Math.max(2, Math.round(w / 220));
 export const fontFor = (h: number): number => Math.max(14, Math.round(h / 28));
+
+/** Drawing order: every Hide box last, so nothing drawn later reaches over what it hides. */
+export const stacked = (shapes: readonly Shape[]): Shape[] =>
+	[...shapes].sort((a, b) => Number(a.kind === "hide") - Number(b.kind === "hide"));
 
 /** Paints `shapes` (fractions of the picture) onto a canvas context `w` by `h` px. */
 export function drawShapes(
@@ -54,8 +70,13 @@ export function drawShapes(
 	g.lineWidth = strokeFor(w);
 	g.lineJoin = g.lineCap = "round";
 	g.strokeStyle = g.fillStyle = ANNOTATION_COLOR;
-	for (const s of shapes) {
-		if (s.kind === "rect") {
+	for (const s of stacked(shapes)) {
+		if (s.kind === "hide") {
+			const r = pixelBox(s.a, s.b, w, h);
+			g.fillStyle = HIDE_COLOR;
+			g.fillRect(r.x, r.y, r.w, r.h);
+			g.fillStyle = ANNOTATION_COLOR;
+		} else if (s.kind === "rect") {
 			const r = normalizeRect(s.a, s.b);
 			g.strokeRect(r.x * w, r.y * h, r.w * w, r.h * h);
 		} else if (s.kind === "arrow") {

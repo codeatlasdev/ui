@@ -29,7 +29,9 @@
   import { virtualList } from '../../i18n/groups/virtualList.js';
   import { announce } from '../../utils/announce.js';
   import { observedBlockSize } from '../../utils/observed-size.js';
-  import { aheadBand, alignTop, indexAt, layoutOffsets, measuresAhead, pinnedGroup } from './geometry.js';
+  import { alignTop, indexAt, layoutOffsets, pinnedGroup } from './geometry.js';
+  import { useMeasureAhead } from './measure-ahead.svelte.js';
+  import { useTailSpace } from './tail-space.svelte.js';
   import { easeScroll, frames } from './scroll-ease.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
@@ -99,6 +101,12 @@
     footer?: Snippet;
     /** Stay pinned to the newest row while the user is at the bottom; scrolling up lets go. @default true (`false` with `variant="plain"`) */
     follow?: boolean;
+    /**
+     * Key of the row to put at the top of the view, usually the question just sent: room is reserved under
+     * it until the rows below fill the view, so the answer grows without moving the reader. While set, the
+     * list does not follow the tail.
+     */
+    anchorKey?: string | number;
     /** Older rows exist. Shows the "Load older" button and enables scroll-triggered loading. */
     hasMore?: boolean;
     /** Older rows are being fetched. Suppresses further `onloadmore` calls. */
@@ -147,6 +155,7 @@
     header,
     footer,
     follow = variant !== 'plain',
+    anchorKey,
     hasMore = false,
     loadingMore = false,
     loadThreshold = 120,
@@ -199,8 +208,8 @@
     const first = indexAt(scrollTop, offsets);
     const last = indexAt(scrollTop + vh, offsets);
     return {
-      start: Math.max(0, first - overscan - ahead),
-      end: Math.min(n, last + 1 + overscan + ahead),
+      start: Math.max(0, first - overscan - warm.ahead),
+      end: Math.min(n, last + 1 + overscan + warm.ahead),
     };
   });
 
@@ -231,41 +240,28 @@
   });
 
   // ── Measure ahead while idle (#1046) ──────────────────────────────────────
-  /** Extra rows mounted on each side while warming; back to 0 once the band is measured. */
-  let ahead = $state(0);
-  const SLICE = 24;
-  let idleTimer: ReturnType<typeof setTimeout> | undefined;
-  let warming = 0;
-  /** Unmeasured rows exist between `a` and `b` (inclusive). */
-  const unmeasured = (a: number, b: number) => {
-    for (let i = a; i <= b; i++) if (!sizes.has(keys[i])) return true;
-    return false;
-  };
-  function warm(run: number) {
-    if (run !== warming || !scroller || keys.length === 0) return;
-    const vh = viewport || 600;
-    const top = scroller.scrollTop;
-    const [a, b] = aheadBand(measureAhead, top, vh, offsets);
-    const first = indexAt(top, offsets);
-    const last = indexAt(top + vh, offsets);
-    const need = Math.max(0, first - overscan - a, b - last - overscan);
-    // Done, or the window already covers the band and some row there never got a height (hidden):
-    // stop and let the window shrink back, the heights stay in the cache.
-    if (!unmeasured(a, b) || ahead >= need) {
-      ahead = 0;
-      return;
-    }
-    ahead = Math.min(need, ahead + SLICE);
-    // The rows mount and measure this frame; their batch flushes (one `sizeVersion++` with the anchor
-    // restored) before the next slice is decided.
-    requestAnimationFrame(() => requestAnimationFrame(() => warm(run)));
-  }
-  function scheduleWarm() {
-    if (!measuresAhead(measureAhead)) return;
-    clearTimeout(idleTimer);
-    warming++;
-    idleTimer = setTimeout(() => warm(warming), 150);
-  }
+  const warm = useMeasureAhead({
+    spec: () => measureAhead,
+    scroller: () => scroller,
+    count: () => keys.length,
+    offsets: () => offsets,
+    viewport: () => viewport,
+    overscan: () => overscan,
+    measured: (i) => sizes.has(keys[i]),
+  });
+
+  // ── Anchored turn ─────────────────────────────────────────────────────────
+  const tail = useTailSpace({
+    key: () => anchorKey,
+    keys: () => keys,
+    offsets: () => offsets,
+    viewport: () => viewport,
+    scroller: () => scroller,
+    jump: (key) => void scrollToKey(key),
+    release: () => (atBottom = nearBottom()),
+  });
+  /** An anchored turn holds still: the tail is not followed. */
+  const following = $derived(follow && anchorKey === undefined);
 
   // One observer for all rows; sizes are cached by key. Layout-affecting work is flushed in a
   // frame of its own so the observer callback never changes layout (no "loop" errors).
@@ -361,7 +357,7 @@
       // `at` is where the scroll was when the anchor was taken (or where we last put it). Anywhere
       // else, the user scrolled while the restore was pending: their position wins (#544).
       const userMoved = Math.abs(scroller.scrollTop - wanted.at) > 1;
-      if (i >= 0 && !userMoved && !(follow && atBottom)) {
+      if (i >= 0 && !userMoved && !(following && atBottom)) {
         const next = offsets[i] - wanted.delta;
         if (Math.abs(next - scroller.scrollTop) > 0.5) scroller.scrollTop = next;
       }
@@ -392,7 +388,7 @@
     // re-pins instead of reading the gap it opened as the user scrolling away (#1833).
     if (atBottom) pinnedAt = scroller.scrollTop;
     maybeLoad();
-    scheduleWarm();
+    warm.schedule();
     scheduleReport();
   }
 
@@ -411,7 +407,7 @@
 
   /** Pin to the tail, unless the user has scrolled away since the pin was queued. */
   function pin() {
-    if (!scroller || !atBottom || !follow) return;
+    if (!scroller || !atBottom || !following) return;
     // The user may have scrolled since `atBottom` was last computed: trust the DOM.
     if (pinnedAt >= 0 && Math.abs(scroller.scrollTop - pinnedAt) > 1 && !nearBottom()) {
       atBottom = false;
@@ -431,7 +427,7 @@
   let lastFirst = -1;
   let lastLast = -1;
   /** Following the tail counts as at the bottom while a new row waits for its pin. */
-  const bottomNow = () => (follow && atBottom) || nearBottom();
+  const bottomNow = () => (following && atBottom) || nearBottom();
   function scheduleReport() {
     if (reportQueued || (!onatbottomchange && !onrangechange)) return;
     reportQueued = true;
@@ -557,7 +553,7 @@
     started = true;
     queueMicrotask(pin);
     requestAnimationFrame(pin);
-    scheduleWarm();
+    warm.schedule();
   });
 
   // Items changed: detect prepend (previous first key now at k > 0) and append, before paint.
@@ -674,10 +670,9 @@
 
   onDestroy(() => {
     clearTimeout(timer);
-    clearTimeout(idleTimer);
+    warm.stop();
     clearTimeout(flashTimer);
     jumpToken++;
-    warming++;
     ro?.disconnect();
   });
 </script>
@@ -746,6 +741,11 @@
         {/each}
       </svelte:element>
     {/if}
-    {@render footer?.()}
+    {#if anchorKey === undefined}
+      {@render footer?.()}
+    {:else}
+      {#if footer}<div class="ca-x-vlist-foot" {@attach tail.measureFooter}>{@render footer()}</div>{/if}
+      <div class="ca-x-vlist-tail" style="--_vl-tail:{tail.space}px" aria-hidden="true"></div>
+    {/if}
   </div>
 </div>

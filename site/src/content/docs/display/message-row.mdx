@@ -29,6 +29,13 @@ import ThreadSrc from "~/demos/display/message-row/Thread.svelte?raw";
 
 `actions` is the toolbar at the row's corner, inside the row: it shows on hover, on keyboard focus anywhere inside the row and, on touch, by holding the row; a scroll cancels the hold, Escape or a tap elsewhere closes it. `reactions` draws a `ReactionBar` under the body: with `onreact` each chip is a toggle button (`aria-pressed`), with `onaddreaction` the last control is an `EmojiButton`. `state="pending"` greys the message and says "Sending"; `state="failed"` says "Not sent" and, with `onretry`, offers Retry. `reply` is the reference to the message this one answers, a button with `onreplyclick`; `edited` adds "(edited)"; `highlighted` tints the row (the message a jump landed on).
 
+A fixed reaction set can draw icons: give each reaction an `icon` snippet and a `label` for screen readers.
+
+```svelte
+{#snippet thumbsUp()}<ThumbsUp size={16} />{/snippet}
+<ReactionBar reactions={[{ emoji: "agree", label: "Agree", icon: thumbsUp, count: 3, mine: true }]} {ontoggle} />
+```
+
 <Demo title="A flat thread" description="Compact continuations, reactions, a pending and a failed message, and the hover toolbar." src={ThreadSrc}><Thread client:visible /></Demo>
 
 <Props for="MessageRow" rows={[
@@ -60,7 +67,7 @@ import ThreadSrc from "~/demos/display/message-row/Thread.svelte?raw";
 ]} />
 
 <Props title="ReactionBar" rows={[
-  { name: "reactions", type: "{ emoji: string; count?: number; mine?: boolean }[]", description: "The chips." },
+  { name: "reactions", type: "{ emoji: string; count?: number; mine?: boolean; icon?: Snippet; label?: string }[]", description: "The chips. `icon` replaces the glyph and `label` names it; `emoji` stays the key." },
   { name: "ontoggle", type: "(emoji: string, mine: boolean) => void", description: "Chips become toggle buttons (aria-pressed is mine); the app adds or removes." },
   { name: "onadd", type: "(pick: EmojiPick) => void", description: "Adds an Add reaction EmojiButton after the chips." },
   { name: "add", type: "Snippet", description: "Your own add control; ignored when onadd is set." },

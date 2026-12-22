@@ -1,0 +1,34 @@
+{
+	"summary": "A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.",
+	"use": "A long chat, log or document where the browser's own find only sees the rows on screen.",
+	"spec": [
+		"`<FindBar` with `texts` for every message, `container={scroller}`, `onjump` calling `scrollToKey` and `bind:open`",
+		"Each row carries `data-ca-find-key={m.id}`, which draws the current match apart"
+	],
+	"tags": ["find", "search", "highlight", "chat", "virtual list"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "navigation",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Button", "FindBar", "VirtualList"],
+		"aliases": ["find in page", "search in chat", "match highlight"],
+		"related": ["5047"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-22",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

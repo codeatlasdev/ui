@@ -1,14 +1,17 @@
 ---
 title: AI chat blocks
-description: The pieces of an assistant conversation that a message bubble does not cover, in one family. A tool call card, an approval card, the model's reasoning, sources and citations, prompt suggestions, a thread list, stream controls, an error and message feedback.
+description: The pieces of an assistant conversation beyond a message bubble: tool call and approval cards, reasoning, sources and citations, prompt suggestions, a thread list, stream controls, an error and feedback.
 group: Display
 order: 19
 ---
 import Props from "~/components/docs/Props.astro";
+import Demo from "~/components/docs/Demo.astro";
+import Trace from "~/demos/display/ai-chat/Trace.svelte";
+import TraceSrc from "~/demos/display/ai-chat/Trace.svelte?raw";
 
 ```svelte
 <script>
-  import { ToolCallCard, ApprovalCard, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback, RiskBadge } from "@codeatlasdev/ui";
+  import { ToolCallCard, ToolTrace, ApprovalCard, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback, RiskBadge } from "@codeatlasdev/ui";
 </script>
 ```
 
@@ -29,13 +32,31 @@ One tool call as a card: waiting, running, waiting for approval, done or failed,
 A tool that reports its failure inside a successful output (`{ error: "x" }`) is read with `errorFrom`: the card is an error, with the message, never a check. A call that is still waiting or running after `timeoutMs` (30 s; `0` turns it off) becomes an error "The tool did not respond", so nothing spins forever. The output sits behind a "Show result" button (`aria-expanded`, Enter and Space, focus stays on it) and is capped at 8 lines; the `result` snippet draws your own result instead (an image, a card), and the `approval` snippet shows an `ApprovalCard` while the state is `awaiting_approval`. Under `prefers-reduced-motion` the spinner holds still.
 
 <Props for="ToolCallCard" rows={[
-  { name: "part", type: "{ name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string }", description: "The tool call. `state` is `pending`, `running`, `awaiting_approval`, `done`, `error`, or an AI SDK part state." },
+  { name: "part", type: "{ name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; durationMs?: number }", description: "The tool call. `state` is `pending`, `running`, `awaiting_approval`, `done`, `error`, `cancelled`, or an AI SDK part state." },
   { name: "label", type: "string", description: "Human name of the tool. Default: `part.name`." },
   { name: "errorFrom", type: "(output: unknown) => string | null | undefined", description: "Reads a failure out of a finished output: the message, or `null` when the output is fine." },
   { name: "timeoutMs", type: "number", default: "30000", description: "Milliseconds a pending or running call may take before it fails. `0` never times out." },
   { name: "open", type: "boolean", default: "false", description: "The result is shown. Bindable." },
   { name: "result", type: "Snippet", description: "Rich result shown instead of the JSON of the output." },
   { name: "approval", type: "Snippet", description: "Shown while the call is `awaiting_approval`." },
+]} />
+
+A call the person stopped is `state: "cancelled"`: it reads "Stopped", is not drawn or announced as an error and never times out. A part with `durationMs` shows how long it took.
+
+## ToolTrace
+
+The calls of one turn as one collapsed row: the current step and its state, `n of m` and the total time. It opens into a `ToolCallCard` per call, and opens by itself when one waits for approval. The current step is the running one, else one waiting for approval, else the first failure, else the last stop, else the last.
+
+<Demo title="Tool trace" description="Four calls of one turn, the last one stopped." src={TraceSrc}><Trace client:visible /></Demo>
+
+<Props for="ToolTrace" rows={[
+  { name: "parts", type: "ToolPart[]", description: "The calls, in order. Required." },
+  { name: "label", type: "(part: ToolPart) => string | undefined", description: "Human name of a call. Default: `part.name`." },
+  { name: "errorFrom", type: "(output: unknown) => string | null | undefined", description: "As on `ToolCallCard`." },
+  { name: "timeoutMs", type: "number", default: "30000", description: "As on `ToolCallCard`." },
+  { name: "open", type: "boolean", default: "false", description: "The cards are shown. Bindable." },
+  { name: "result", type: "Snippet<[ToolPart]>", description: "Rich result of one call." },
+  { name: "approval", type: "Snippet<[ToolPart]>", description: "Shown in the card of a call that waits for approval." },
 ]} />
 
 ## ApprovalCard and RiskBadge
@@ -51,6 +72,15 @@ Asks before an action with consequences runs. `summary` says what will happen, `
   ondeny={(result) => addToolResult(result)}
   restoreFocus={() => composer}
 />
+```
+
+`children` goes between the details and the buttons: a before and after table, an edit form. A proposal that expired takes `approveDisabled` with `approveDisabledReason`: Approve stays focusable and says why, `gate.approve` is refused for that call, and Deny still works. Pass `state="running"` while the approved action runs.
+
+```svelte
+<ApprovalCard summary="Update 3 items" state={running ? "running" : "pending"}
+  approveDisabled={expired} approveDisabledReason="The prices changed" {onapprove} {ondeny}>
+  <ChangesTable rows={changes} />
+</ApprovalCard>
 ```
 
 `createApprovalGate()` holds the tool back for you. Wrap the tool in `gate.run(callId, execute)`: `execute` does not run until the user approves, and a denial resolves `{ denied: true }` without running it. Give the card the same `gate` and `callId` and Approve and Deny answer it; hand what `run` resolves with to the chat as the tool result.
@@ -75,7 +105,10 @@ Focus moves to the card when it appears and, once the user decides, to the eleme
   { name: "summary", type: "string", description: "One sentence: what will happen." },
   { name: "details", type: "{ label: string; value: string }[]", description: "What is affected, as label and value pairs." },
   { name: "risk", type: "'read' | 'write' | 'send' | 'delete'", description: "How much the action changes the world." },
-  { name: "state", type: "'pending' | 'approved' | 'denied'", default: "'pending'", description: "`approved` and `denied` show the outcome and drop the buttons." },
+  { name: "state", type: "'pending' | 'running' | 'approved' | 'denied'", default: "'pending'", description: "`running` shows progress; `approved` and `denied` show the outcome. Only `pending` has buttons." },
+  { name: "children", type: "Snippet", description: "Between the details and the buttons, in every state." },
+  { name: "approveDisabled", type: "boolean", default: "false", description: "Approve and the gate refuse; Deny still works." },
+  { name: "approveDisabledReason", type: "string", description: "Why. Shown, and Approve stays focusable and says it." },
   { name: "failed", type: "string[]", description: "Items that failed after an approved run." },
   { name: "onapprove", type: "() => void", description: "Called once on Approve." },
   { name: "ondeny", type: "(result: { denied: true }) => void", description: "Called once on Deny, with the result to hand the model." },
@@ -145,8 +178,15 @@ The conversations of a chat under Today, Yesterday and Earlier (pass them newest
 <ChatThreadList {threads} activeId={id} running={streamingId} onselect={open} onnew={create} searchable />
 ```
 
+A thread may carry a `preview` line. An app whose replies continue in the background passes `lockOthers={false}`, so other conversations open while one answers.
+
+```svelte
+<ChatThreadList threads={[{ id: "1", title: "Item A", preview: "Last message" }]} running="1" lockOthers={false} />
+```
+
 <Props for="ChatThreadList" rows={[
-  { name: "threads", type: "{ id: string; title: string; updatedAt?: Date | string | number }[]", description: "The conversations, newest first. An empty title reads Untitled." },
+  { name: "lockOthers", type: "boolean", default: "true", description: "While `running`, disable the other rows and hide their actions." },
+  { name: "threads", type: "{ id: string; title: string; preview?: string; updatedAt?: Date | string | number }[]", description: "The conversations, newest first. An empty title reads Untitled." },
   { name: "activeId", type: "string", description: "The open conversation: `aria-current=\"true\"`." },
   { name: "running", type: "string", description: "Id of the conversation that is answering. The others are disabled." },
   { name: "onselect", type: "(id: string) => void", description: "Called when a row is opened." },

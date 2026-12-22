@@ -1,0 +1,33 @@
+{
+	"summary": "A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.",
+	"use": "A chat or note field where people may speak instead of type, in browsers with speech recognition.",
+	"spec": [
+		"`<DictationButton bind:value lang=\"en-US\" />` in the `trailing` snippet of `<MessageComposer bind:value`"
+	],
+	"tags": ["dictation", "speech to text", "microphone", "composer", "voice"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["DictationButton", "MessageComposer"],
+		"aliases": ["voice input", "speech recognition", "mic button"],
+		"related": ["5047"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-22",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

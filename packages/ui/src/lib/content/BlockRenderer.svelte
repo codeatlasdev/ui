@@ -13,6 +13,7 @@
   import { scrollFocusable } from '../actions/scroll-focusable.js';
   import { content } from '../i18n/groups/content.js';
   import { useMessages } from '../i18n/state.svelte.js';
+  import { useOrigin } from '../markdown/origin.svelte.js';
   import { markdownHref, isExternalHref } from '../markdown/safe.js';
   import type { Block } from './blocks.js';
   import Inline from './Inline.svelte';
@@ -27,6 +28,7 @@
   }
 
   let { blocks, headingStart = 2, fallback, class: className = '', ...rest }: Props = $props();
+  const origin = useOrigin();
 
   const t = useMessages(content);
   const KNOWN = ['heading', 'paragraph', 'list', 'checklist', 'steps', 'callout', 'code', 'image', 'video', 'table', 'faq', 'download-file', 'product-link'];
@@ -113,12 +115,13 @@
       </div>
     {:else}
       {@const href = markdownHref(s(b.url))}
+      {@const external = !!href && isExternalHref(href, origin())}
       <p class="ca-blocks__link" data-kind={b.type}>
         <a
           href={href && !href.startsWith('mailto:') ? href : undefined}
           download={b.type === 'download-file' ? '' : undefined}
-          target={href && isExternalHref(href) ? '_blank' : undefined}
-          rel={href && isExternalHref(href) ? 'noopener noreferrer' : undefined}><Inline source={s(b.label)} /></a>
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}><Inline source={s(b.label)} /></a>
         {#if s(b.description).trim()}<span class="ca-blocks__sub">{s(b.description)}</span>{/if}
       </p>
     {/if}
