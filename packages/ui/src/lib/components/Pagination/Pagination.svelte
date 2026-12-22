@@ -115,7 +115,7 @@
         data-pagination-page=""
         data-value={p.value}
         data-selected={p.value === page ? '' : undefined}
-        aria-label="Page {p.value}"
+        aria-label={t().pagination.page(p.value)}
         aria-current={p.value === page ? 'page' : undefined}
         onclick={() => go(p.value)}
       >

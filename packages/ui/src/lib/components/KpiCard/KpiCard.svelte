@@ -103,7 +103,7 @@
 
     /* The chart sizes itself to the card, so it must not size the card: without `contain` its canvas, set to the width
        it had, would keep the card from shrinking back (the card is at least as wide as its content, above). */
-    .ca-kpi__chart { min-width: 0; contain: inline-size; }
+    .ca-kpi__chart { min-width: 0; contain: inline-size; margin-block-start: auto; } /* on one line across a row */
 
     .ca-kpi__icon {
       position: absolute;
