@@ -129,6 +129,7 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "isExporting", type: "boolean", default: "undefined", description: "Shows the export button as busy." },
   { name: "onExport", type: "() => void", default: "undefined", description: "Enables the export button in the toolbar." },
   { name: "onRowClick", type: "(row: TData) => void", default: "undefined", description: "Called when a row is clicked, or when Enter or Space is pressed on it; rows become tab stops. Clicks on a control inside a cell (link, button, input, `data-no-row-click`) are ignored." },
+  { name: "rowAttributes", type: "(row: TData) => HTMLAttributes<HTMLElement>", default: "undefined", description: "Attributes of each row and phone card, such as `data-*`, `draggable` or handlers. The table's own attributes win; `class` joins and both handlers run." },
   { name: "rowId", type: "(row: TData) => string", default: "undefined", description: "Stable id of a row. Defaults to its index; set it when you use `onReorder` or selection." },
   { name: "selected", type: "string[]", default: "undefined", description: "Ids of the selected rows, bindable. An array adds the checkboxes. Needs `rowId`." },
   { name: "bulkActions", type: "(ids: string[]) => DataTableRowAction[]", default: "undefined", description: "Actions on the selected rows, shown in the selection bar. Same shape as `rowActions`; adds the checkboxes. Needs `rowId`." },
@@ -180,6 +181,22 @@ The selection is a list of ids, so it survives paging, sorting and searching. A 
     },
   ]}
 />
+```
+
+## Styling columns and rows
+
+`meta: { class: "num" }` puts a class on a column's header cell, body cells and phone card field. `rowAttributes` adds attributes to each row and card.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { total: number; state: string };
+  let { orders }: { orders: Order[] } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = col.columns([col.accessor("total", { header: "Total", meta: { class: "num" } })]);
+</script>
+
+<DataTable {columns} data={orders} rowAttributes={(o) => ({ "data-state": o.state })} />
 ```
 
 ## Thousands of rows and editing in place

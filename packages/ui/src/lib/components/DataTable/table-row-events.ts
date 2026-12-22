@@ -2,12 +2,28 @@
 
 import type { HTMLAttributes } from "svelte/elements";
 import { ROW_CONTROL } from "../../primitives/selectors.js";
+import { chain } from "../../utils/chain.js";
 
 export interface RowEventProps<TData> {
 	onRowClick?: (row: TData) => void;
 	onRowIntent?: (row: TData) => void;
 	rowLabel?: (row: TData) => string;
 	selected: (id: string) => boolean;
+	rowAttributes?: (row: TData) => HTMLAttributes<HTMLElement>;
+}
+
+/** The app's attributes under the component's: what the component sets wins, classes join and both handlers run. */
+function merge(app: object, own: object) {
+	const out: Record<string, unknown> = { ...app };
+	for (const [key, value] of Object.entries(own)) {
+		if (value === undefined) continue;
+		const theirs = out[key];
+		if (key === "class") out[key] = [theirs, value];
+		else if (key.startsWith("on") && typeof theirs === "function")
+			out[key] = chain(theirs as (e: Event) => void, value as (e: Event) => void);
+		else out[key] = value;
+	}
+	return out;
 }
 
 /** Returns the attributes of a row. `get` is read on every call, so prop changes stay reactive. */
@@ -41,8 +57,8 @@ export function rowPropsFor<TData>(get: () => RowEventProps<TData>) {
 		id: string;
 		original: TData;
 	}): HTMLAttributes<HTMLElement> & { "data-selected"?: "" } => {
-		const { onRowClick, onRowIntent, rowLabel, selected } = get();
-		return {
+		const { onRowClick, onRowIntent, rowLabel, selected, rowAttributes } = get();
+		const own = {
 			class: onRowClick ? "ca-datatable__row--clickable" : undefined,
 			"data-selected": selected(row.id) ? "" : undefined,
 			tabindex: onRowClick ? 0 : undefined,
@@ -52,6 +68,7 @@ export function rowPropsFor<TData>(get: () => RowEventProps<TData>) {
 			onpointerenter: onRowIntent ? (e) => intend(e, row.original) : undefined,
 			onpointerdown: onRowIntent ? (e) => intend(e, row.original) : undefined,
 			onpointerleave: onRowIntent ? leave : undefined,
-		};
+		} satisfies HTMLAttributes<HTMLElement> & { "data-selected"?: "" };
+		return rowAttributes ? merge(rowAttributes(row.original), own) : own;
 	};
 }

@@ -113,6 +113,8 @@
     mobileLayout?:         'cards' | 'table';
     /** Metas shown on a card before the rest go into its "more" disclosure (default 3). */
     cardMetaLimit?:        number;
+    /** Attributes of each row and card (`data-*`, `draggable`, handlers). The table's own win; `class` joins and both handlers run. */
+    rowAttributes?:        (row: TData) => HTMLAttributes<HTMLElement>;
     class?:                string;
 
     // ── i18n ─────────────────────────────────────────────────────────────────
@@ -167,6 +169,7 @@
     persistKey,
     mobileLayout = 'cards',
     cardMetaLimit,
+    rowAttributes,
     class: className = '',
     labels,
     ...rest
@@ -401,7 +404,7 @@
     handleSortingChange(at < 0 ? [] : [{ id: value.slice(0, at), desc: value.slice(at + 1) === 'desc' }]);
   }
 
-  const rowProps = rowPropsFor<TData>(() => ({ onRowClick, onRowIntent, rowLabel, selected: selection.has }));
+  const rowProps = rowPropsFor<TData>(() => ({ onRowClick, onRowIntent, rowLabel, selected: selection.has, rowAttributes }));
 
   // No rows yet: placeholder rows as tall as real ones (one page of them) instead of a flash of "no results".
   const skeletonRows  = $derived(Array.from({ length: resolvedPagination.pageSize }, (_, i) => i));
@@ -604,10 +607,10 @@
                 {#each hg.headers as header, hi (header.id)}
                   <th
                     scope="col"
-                    class={{
+                    class={[header.column.columnDef.meta?.class, {
                       'ca-datatable__th--resizable': header.column.columnDef.meta?.resizable,
                       'ca-datatable__pin-start': pinFirstColumn && hi === 0,
-                    }}
+                    }]}
                     aria-sort={header.column.getIsSorted() === 'asc'
                       ? 'ascending'
                       : header.column.getIsSorted() === 'desc'
@@ -695,7 +698,7 @@
                       {/if}
                       {#each row.getVisibleCells() as cell, ci (cell.id)}
                         {@const editType = onCellEdit ? cell.column.columnDef.meta?.editable : undefined}
-                        <td class={{ 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }}>
+                        <td class={[cell.column.columnDef.meta?.class, { 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }]}>
                           {#if editType}
                             <CellEditor
                               label={columnLabel(cell.column)}

@@ -72,7 +72,7 @@
 </script>
 
 {#snippet field(c: (typeof cells)[number])}
-  <div class="ca-datatable__card-field">
+  <div class={['ca-datatable__card-field', c.cell.column.columnDef.meta?.class]}>
     <dt>{columnLabel(c.cell.column)}</dt>
     <dd><FlexRender cell={c.cell} /></dd>
   </div>
@@ -84,10 +84,10 @@
     <div class="ca-datatable__card-select" data-no-row-click>{@render select(row)}</div>
   {/if}
   {#if layout.title}
-    <div class="ca-datatable__card-title"><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span><FlexRender cell={layout.title.cell} /></div>
+    <div class={['ca-datatable__card-title', layout.title.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span><FlexRender cell={layout.title.cell} /></div>
   {/if}
   {#if layout.subtitle}
-    <div class="ca-datatable__card-subtitle"><span class="ca-sr-only">{columnLabel(layout.subtitle.cell.column)}: </span><FlexRender cell={layout.subtitle.cell} /></div>
+    <div class={['ca-datatable__card-subtitle', layout.subtitle.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.subtitle.cell.column)}: </span><FlexRender cell={layout.subtitle.cell} /></div>
   {/if}
   {#if layout.meta.length}
     <dl class="ca-datatable__card-meta">
