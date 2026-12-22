@@ -38,4 +38,6 @@ Forwards other attributes to `<input>`.
 
 Parts: `ca-money__sign`
 
+Internal (may change in any release): `ca-x-field-button`
+
 Variables: `--ca-tf-reveal-radius` `--ca-tf-reveal-size`
