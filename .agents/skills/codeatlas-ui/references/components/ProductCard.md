@@ -11,7 +11,8 @@ The installed package outranks this file: `get_component("ProductCard")` (MCP) a
 | `locale?` | `string` |  | BCP 47 tag for separators and symbol placement. Default `pt-BR`, or the active locale once `currency` is set. |
 | `title` | `string` |  |  |
 | `href?` | `string` |  | Where the card goes. Without it the card is not a link. |
-| `image?` | `{ src: string; alt?: string; width: number; height: number; srcset?: string; sizes?: string; widths?: number[]; variant?: ImageVariantUrl; formats?: ImageFormat[]; priority?: boolean; }` |  | The picture. `alt` stays "" when the title already names the product (the usual case). `srcset`, `sizes`, `widths`, `variant`, `formats` and `priority` work as on `Image`. |
+| `image?` | `{ src: string; alt?: string; width: number; height: number }` |  | The picture. `alt` stays "" when the title already names the product (the usual case). |
+| `priceCents` | `Cents` |  | The price now, minor units. |
 | `compareAtCents?` | `Cents` |  | The price before, minor units, shown struck through. |
 | `from?` | `boolean` | `false` | "From R$ 10,00": the price is the lowest of several (a size or tier list). |
 | `badge?` | `string` |  | A short label over the picture, the server's words. |
@@ -21,8 +22,6 @@ The installed package outranks this file: `get_component("ProductCard")` (MCP) a
 | `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Default 3. |
 | `ratio?` | `number` | `1` | Picture ratio, width / height. Default 1. |
 | `class?` | `string` | `""` |  |
-| `priceCents?` | `Cents` |  | The price now, minor units. Required without `priceText`. |
-| `priceText?` | `string` |  | Words in place of the amount ("Price on request"). Required without `priceCents`. |
 
 Snippets: `actions`: Replaces the add button, for a `QtyStepper` or a variant picker.; `meta`: A line under the price: rating, delivery, stock.
 

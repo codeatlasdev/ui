@@ -34,7 +34,6 @@ The installed package outranks this file: `get_component("Kanban")` (MCP) answer
 | `onrowcollapse?` | `(rowId: string, collapsed: boolean) => void` |  | A row was collapsed or expanded (its head, the `T` key, a "Collapse all rows" menu entry). |
 | `cardChrome?` | `'box' \| 'none'` | `'box'` | `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. |
 | `cardHref?` | `(card: T) => string \| undefined` |  | Link target of a card. With it the card body is an `<a href>` (Enter follows the link, Space lifts the card) instead of `div[role=button]`, so a card that is a link has no nested interactive control. |
-| `onopen?` | `(card: T) => void` |  | Opens a card: a click or Enter on its body calls it, Space still lifts the card (and opens it too with `canMove={false}`); a drag never calls it. A card with a `cardHref` follows its link instead. |
 | `swipeStages?` | `boolean` | `true` | Mobile only. `true` (default): the stages are one horizontal swipe track (scroll-snap, one column per screen) and the tab strip follows it. `false`: one column at a time, the tab strip is the only way to change stage. |
 | `value?` | `string` |  | Compact (phone) layout: the stage shown. Default: the first stage with cards (#1064). |
 | `onvaluechange?` | `(id: string) => void` |  | Compact layout: the person picked or swiped to another stage. |
