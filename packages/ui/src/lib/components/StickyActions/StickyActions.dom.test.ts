@@ -1,10 +1,14 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Harness from "./StickyActions.test.svelte";
 
 // #2293: a `PageShell` in a route with no app shell has `overflow-y: auto` and grows with its content, so the window
 // scrolls and the shell does not. The offset for what fixed bars cover was read from the shell's far end: 354 px.
 const WINDOW = 844;
+const happy = (
+	window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }
+).happyDOM;
+const initial = { width: window.innerWidth, height: window.innerHeight };
 const set = (el: Element, sizes: Record<string, number>) => {
 	for (const [name, value] of Object.entries(sizes))
 		Object.defineProperty(el, name, { value, configurable: true });
@@ -23,7 +27,10 @@ function mounted(box: { height: number; content: number; pad?: string }, page: n
 	return { container, clear: bar.style.getPropertyValue("--ca-sticky-clear").trim() };
 }
 
+// A phone: from 900px up the bar is an inline row.
+beforeEach(() => happy.setViewport({ width: 390, height: WINDOW }));
 afterEach(() => {
+	happy.setViewport(initial);
 	for (const name of ["clientHeight", "scrollHeight"])
 		Reflect.deleteProperty(document.documentElement, name);
 });
