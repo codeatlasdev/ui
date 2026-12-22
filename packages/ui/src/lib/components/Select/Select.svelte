@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, untrack, type Snippet } from 'svelte';
   import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -14,6 +14,8 @@
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
   import '../field-ring.css';
+  import '../validity-proxy.css';
+  import OptionContent from '../OptionContent.svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   const t = useMessages(select, common);
 
@@ -22,6 +24,8 @@
     label:     string;
     /** Text of the closed trigger when this option is selected ("Queue of Ana" for "Ana"). Defaults to `label`. */
     triggerLabel?: string;
+    /** A second line under the label, read with the option. */
+    description?: string;
     disabled?: boolean;
     /** Section header this option sits under. Consecutive options with the same `group` share one `role="group"`; options without one render ungrouped. */
     group?:    string;
@@ -49,6 +53,8 @@
     optional?:     boolean;
     /** Native `name`: the selected value is part of `FormData` on a plain form submit. Nothing is sent while no option is selected. */
     name?:         string;
+    /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
+    option?:       Snippet<[{ option: Option; selected: boolean }]>;
     size?:         'sm' | 'md';
     /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
     variant?:         FieldVariant;
@@ -66,6 +72,7 @@
     value       = $bindable(),
     placeholder,
     options,
+    option: optionContent,
     disabled    = false,
     label,
     hideLabel   = false,
@@ -243,7 +250,7 @@
       onclick={() => choose(option)}
       onpointermove={() => !option.disabled && listbox.highlight(i)}
     >
-      <span class="ca-sel__item-label">{option.label}</span>
+      <OptionContent block="ca-sel" item={option} selected={option.value === value} content={optionContent} />
       {#if option.value === value}
         <span class="ca-sel__check" aria-hidden="true">
           <Check size={14} strokeWidth={2.4} />
@@ -469,14 +476,6 @@
       min-height: var(--ca-control-height-sm);
       padding: calc(var(--ca-space-1) / 2) var(--ca-space-2);
       font-size: var(--ca-input-font-size-sm);
-    }
-
-    .ca-validity-proxy {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
     }
 }
 </style>

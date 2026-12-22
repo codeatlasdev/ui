@@ -225,7 +225,7 @@ Variants are `[data-variant="boxed" | "flush"]`, `[data-divided]` and `[data-den
 
 ## Combobox
 
-`.ca-combobox--error` `.ca-combobox--multiple` `.ca-combobox--sm` `.ca-combobox__chevron` `.ca-combobox__chip` `.ca-combobox__chips` `.ca-combobox__content` `.ca-combobox__empty` `.ca-combobox__group` `.ca-combobox__group-label` `.ca-combobox__hint--error` `.ca-combobox__hint` `.ca-combobox__input` `.ca-combobox__item--create` `.ca-combobox__item--virtual` `.ca-combobox__item-check` `.ca-combobox__item-label` `.ca-combobox__item` `.ca-combobox__label` `.ca-combobox__refusal` `.ca-combobox__panel` `.ca-combobox__panel--sheet` `.ca-combobox__req` `.ca-combobox__retry` `.ca-combobox__search-wrap` `.ca-combobox__sheet` `.ca-combobox__spacer` `.ca-combobox__status` `.ca-combobox__status--error` `.ca-combobox__trigger-count` `.ca-combobox__trigger-label` `.ca-combobox__trigger` `.ca-combobox__viewport` `.ca-combobox__viewport--virtual` `.ca-combobox` `.ca-validity-proxy`
+`.ca-combobox--error` `.ca-combobox--multiple` `.ca-combobox--sm` `.ca-combobox__chevron` `.ca-combobox__chip` `.ca-combobox__chips` `.ca-combobox__content` `.ca-combobox__empty` `.ca-combobox__group` `.ca-combobox__group-label` `.ca-combobox__hint--error` `.ca-combobox__hint` `.ca-combobox__input` `.ca-combobox__item--create` `.ca-combobox__item--virtual` `.ca-combobox__item-check` `.ca-combobox__item-description` `.ca-combobox__item-label` `.ca-combobox__item-text` `.ca-combobox__item` `.ca-combobox__label` `.ca-combobox__refusal` `.ca-combobox__panel` `.ca-combobox__panel--sheet` `.ca-combobox__req` `.ca-combobox__retry` `.ca-combobox__search-wrap` `.ca-combobox__sheet` `.ca-combobox__spacer` `.ca-combobox__status` `.ca-combobox__status--error` `.ca-combobox__trigger-count` `.ca-combobox__trigger-label` `.ca-combobox__trigger` `.ca-combobox__viewport` `.ca-combobox__viewport--virtual` `.ca-combobox` `.ca-validity-proxy`
 
 `loadOptions` marks the listbox `aria-busy`; with `virtualize`, `--ca-cb-row` is the fixed row height (36px, `--ca-touch-target` on a coarse pointer) and a row sits at `--ca-cb-top` rows from the top of `.ca-combobox__spacer`.
 
@@ -1001,7 +1001,7 @@ Tokens: `--ca-email-width` (width of the preview frame, default `600px`, the wid
 
 ## Select
 
-`.ca-sel` `.ca-sel--disabled` `.ca-sel--error` `.ca-sel--sm` `.ca-sel__check` `.ca-sel__content` `.ca-sel__group` `.ca-sel__group-label` `.ca-sel__hint` `.ca-sel__hint--error` `.ca-sel__icon` `.ca-sel__item` `.ca-sel__item-label` `.ca-sel__label` `.ca-sel__req` `.ca-sel__trigger` `.ca-sel__value` `.ca-sel__value--placeholder` `.ca-validity-proxy`
+`.ca-sel` `.ca-sel--disabled` `.ca-sel--error` `.ca-sel--sm` `.ca-sel__check` `.ca-sel__content` `.ca-sel__group` `.ca-sel__group-label` `.ca-sel__hint` `.ca-sel__hint--error` `.ca-sel__icon` `.ca-sel__item` `.ca-sel__item-description` `.ca-sel__item-label` `.ca-sel__item-text` `.ca-sel__label` `.ca-sel__req` `.ca-sel__trigger` `.ca-sel__value` `.ca-sel__value--placeholder` `.ca-validity-proxy`
 
 Tokens: `--ca-sel-max-height` (the list scrolls past it, default `280px`).
 

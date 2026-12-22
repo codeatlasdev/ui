@@ -34,7 +34,8 @@ Spacing, label and hint typography and the typed text come from the shared field
 
 <Props rows={[
   { name: "value", type: "string", description: "Bindable selected value. `undefined` means no selection and shows the placeholder; `\"\"` is a valid value when an option declares it." },
-  { name: "options", type: "Array<{ value: string; label: string; disabled?: boolean; triggerLabel?: string; group?: string }>", description: "Option items. `group` puts consecutive options under one section header." },
+  { name: "options", type: "Array<{ value: string; label: string; disabled?: boolean; triggerLabel?: string; group?: string; description?: string }>", description: "Option items. `description` is a second line, read with the option. `group` puts consecutive options under one section header." },
+  { name: "option", type: "Snippet<[{ option, selected }]>", description: "Draws the inside of each option row instead of the label and `description`. The trigger and typeahead still use `label`; the row's accessible name is the text you draw." },
   { name: "placeholder", type: "string", default: "'Select…' (localized)", description: "Text shown when `value` is `undefined` or matches no option. The default comes from the active i18n catalog." },
   { name: "label", type: "string", description: "Visible label above the trigger." },
   { name: "hideLabel", type: "boolean", default: "false", description: "Renders the label with `.ca-sr-only`: read by screen readers, not shown. For a field in a toolbar, table or grid that already shows its name." },
@@ -66,6 +67,18 @@ An option's `triggerLabel` is what the closed trigger shows once it is selected;
   { value: "ana", label: "Ana", triggerLabel: "Queue of Ana" },
 ]} />
 ```
+
+## A second line or custom rows
+
+```svelte
+<Select label="Plan" options={[{ value: "a", label: "Basic", description: "1 seat" }]} />
+
+<Select label="Status" options={statuses}>
+  {#snippet option({ option })}<span class="dot dot--{option.value}" aria-hidden="true"></span> {option.label}{/snippet}
+</Select>
+```
+
+`Combobox` takes the same `description` and `option`. With `virtualize`, rows have one height: set `--ca-cb-row` for a taller custom row.
 
 ## Grouped options
 

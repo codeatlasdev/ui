@@ -1,0 +1,37 @@
+/* Combobox: the rules of `virtualize` and of `sheet="coarse"`. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* `virtualize`: rows are one height and sit at index * height inside a spacer as tall as the whole list. */
+    .ca-combobox__viewport--virtual {
+      --ca-cb-row: 2.25rem;
+      padding-block: 0;
+      position: relative;
+    }
+    @media (pointer: coarse) {
+      .ca-combobox__viewport--virtual { --ca-cb-row: var(--ca-touch-target); }
+    }
+    /* Two lines per row. */
+    .ca-combobox__viewport--virtual[data-described] {
+      --ca-cb-row: calc(var(--ca-space-12) + var(--ca-space-2));
+    }
+    .ca-combobox__spacer {
+      position: relative;
+      height: calc(var(--ca-cb-count) * var(--ca-cb-row));
+    }
+    .ca-combobox__item--virtual {
+      position: absolute;
+      inset-inline: 0;
+      top: calc(var(--ca-cb-top) * var(--ca-cb-row));
+      height: var(--ca-cb-row);
+      box-sizing: border-box;
+    }
+
+    /* On a touch screen with `sheet="coarse"`: the list fills the sheet and every row is a full touch target. */
+    .ca-combobox__panel--sheet .ca-combobox__viewport {
+      max-height: min(60dvh, 28rem);
+    }
+    .ca-combobox__panel--sheet .ca-combobox__item,
+    .ca-combobox__panel--sheet .ca-combobox__input {
+      min-height: var(--ca-touch-target);
+    }
+}

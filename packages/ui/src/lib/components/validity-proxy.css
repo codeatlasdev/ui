@@ -1,0 +1,11 @@
+/* The invisible input that carries native `required` validation for a field drawn as a button (Select, Combobox). */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-validity-proxy {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+}
