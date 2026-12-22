@@ -1,19 +1,13 @@
-// The `config` hook of `caThemePlugin`. @tanstack/svelte-table ships .svelte imports without extensions and shiki is
+// The `config` and `configResolved` parts of `caThemePlugin`. @tanstack/svelte-table ships .svelte imports without extensions and shiki is
 // ESM-only: both are bundled by Vite instead of Node's SSR resolver. In dev, the app's font packages are served
 // (#1886): Bun's isolated installs and pnpm's store link `node_modules/@fontsource/*` to a directory outside the
 // project, and Vite answers 403 for a file outside `server.fs.allow`, so the theme's fonts silently fell back.
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
-import type { ConfigEnv, UserConfig } from "vite";
+import type { ResolvedConfig, UserConfig } from "vite";
 import { SSR_NO_EXTERNAL } from "../theme/define.js";
 
-export async function themePluginConfig(user: UserConfig, env: ConfigEnv): Promise<UserConfig> {
-	const allow = env.command === "serve" ? await fontFsAllow(user.root ?? process.cwd()) : [];
-	return {
-		ssr: { noExternal: SSR_NO_EXTERNAL },
-		...(allow.length ? { server: { fs: { allow } } } : {}),
-	};
-}
+export const themePluginConfig = (): UserConfig => ({ ssr: { noExternal: SSR_NO_EXTERNAL } });
 
 const FONT_PACKAGE = /^@fontsource(?:-variable)?\//;
 
@@ -38,13 +32,14 @@ export function fontPackageDirs(root: string): string[] {
 }
 
 /**
- * `server.fs.allow` for the dev server: the workspace root Vite would allow on its own (setting the option turns
- * that default off) plus each font package outside it. Empty when every font package is inside the project.
+ * Lets the dev server serve each font package outside the project. It adds to the list Vite already resolved
+ * (`configResolved`): setting the option in `config` turns Vite's own default off, and rebuilding that default took
+ * an `import("vite")`, which an isolated install cannot resolve from this package (#2210).
  */
-export async function fontFsAllow(root: string): Promise<string[]> {
-	const dirs = fontPackageDirs(root);
-	if (!dirs.length) return [];
-	// Loaded here, not at the top: this module is the app's Vite config, where `vite` is always installed.
-	const { searchForWorkspaceRoot } = await import("vite");
-	return [searchForWorkspaceRoot(root), ...dirs];
+export function allowFontPackages(
+	config: Pick<ResolvedConfig, "command" | "root" | "server">
+): void {
+	if (config.command !== "serve") return;
+	for (const dir of fontPackageDirs(config.root))
+		config.server.fs.allow.push(dir.replaceAll("\\", "/"));
 }

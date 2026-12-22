@@ -50,7 +50,7 @@ import {
 	themeHead,
 } from "./head/theme-script.js";
 import { optionalPeerResolver } from "./optional-peer-resolver.js";
-import { themePluginConfig } from "./plugin-config.js";
+import { allowFontPackages, themePluginConfig } from "./plugin-config.js";
 
 export type {
 	BrandAssets,
@@ -136,12 +136,12 @@ export function caThemePlugin(
 		// "pre" so configResolved runs before SvelteKit inspects plugins (below).
 		enforce: "pre",
 
-		// SSR bundling of the ESM-only deps, and in dev the font packages linked from outside the project.
 		config: themePluginConfig,
 
 		configResolved(config) {
 			root = config.root;
 			isBuild = config.command === "build";
+			allowFontPackages(config);
 			// SvelteKit never serves index.html: the theme reaches its pages through
 			// caThemeHandle (SSR, dev and build). Kit 3 also warns on any plugin that
 			// declares transformIndexHtml, so drop the hook in SvelteKit apps and keep
