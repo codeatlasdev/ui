@@ -58,7 +58,13 @@ Hidden again, a step keeps its answer in `values` and in the draft, and shows it
 | `list` | `Record<string, string>[]` | [StepList](#steplist). |
 | `custom` | anything | The `customInput` snippet draws it; its context has `value`, `set`, `pick` and the `attrs` to put on the control (`id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`). |
 
-A `headerExtra` snippet goes above the chips (a title, a close button).
+A `headerExtra` snippet goes above the chips (a title, a close button). `reviewExtra` goes below the review rows and receives the answers:
+
+```svelte
+<StepWizard {form}>
+  {#snippet reviewExtra(answers)}<p>Total: {total(answers)}</p>{/snippet}
+</StepWizard>
+```
 
 ## ChoiceList
 
@@ -109,6 +115,7 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
   { name: "autofocus", type: "boolean", default: "false", description: "Focus the first question on mount. Every later step takes focus." },
   { name: "customInput", type: "Snippet<[StepDef, StepInputContext]>", description: "The field of a `custom` step." },
   { name: "headerExtra", type: "Snippet", description: "Above the chips." },
+  { name: "reviewExtra", type: "Snippet<[answers]>", description: "On the review, below the answers: totals or a warning." },
   { name: "fillParent, topAligned", type: "boolean", default: "false", description: "A growing step fills the screen; a short step starts at the top." },
 ]} />
 

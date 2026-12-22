@@ -8,4 +8,6 @@
   export const form = createStepForm(options);
 </script>
 
-<StepWizard {form} />
+<StepWizard {form}>
+  {#snippet reviewExtra(answers)}<p class="total">Total: {answers.qty}</p>{/snippet}
+</StepWizard>

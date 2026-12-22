@@ -39,6 +39,8 @@
     submitLabel?: string;
     /** The field of a `custom` step. */
     customInput?: Snippet<[StepDef, StepInputContext]>;
+    /** On the review, below the answers: totals, a warning. It gets `form.answers`. */
+    reviewExtra?: Snippet<[Record<string, unknown>]>;
     /** Above the chips: a title, a progress note, a close button. */
     headerExtra?: Snippet;
     /** Focus the first question when the wizard mounts. Off, the first screen never takes focus from the page; the next ones always do. @default false */
@@ -55,6 +57,7 @@
     submitLabel,
     customInput,
     headerExtra,
+    reviewExtra,
     autofocus = false,
     fillParent = false,
     topAligned = false,
@@ -192,6 +195,7 @@
               </li>
             {/each}
           </ol>
+          {@render reviewExtra?.(form.answers)}
           {#if form.submitError}<p class="ca-step-wizard__error" role="alert">{form.submitError}</p>{/if}
         </section>
       {:else if step}
