@@ -247,9 +247,16 @@ export const push = createPushFlow({
 | `unsupported` | Nothing (no worker or Push API; an iPhone outside the Home Screen app) | |
 | `idle` | The pre-prompt: why you want notifications, and a button | `push.enable()` from that button asks the browser, subscribes and calls `api.save` |
 | `subscribing` | A busy button | |
-| `subscribed` | A switch that is on | `push.disable()` calls `api.remove` and unsubscribes |
+| `subscribed` | A switch that is on (the browser has a subscription; the server was not asked) | `push.disable()` calls `api.remove` and unsubscribes |
 | `denied` | How to turn them back on (the page cannot ask again) and a "Try again" | `push.refresh()` re-reads the permission; it also runs by itself when the tab becomes visible again, which is when someone comes back from the browser settings |
 | `error` | The reason (`push.error`) and a retry | `push.enable()` again |
+
+The first read only asks the browser and never calls `api.save`, so `subscribed` does not mean the server still has the row (it may be lost or expired). To send the subscription again when the app opens, call `enable()` on a flow that is already `subscribed`: permission is granted, so no prompt appears, and `state` is `subscribing` while `api.save` runs.
+
+```ts
+await push.ready;
+if (push.state === "subscribed") await push.enable();
+```
 
 Ask from a click, never on load, and show your own pre-prompt first: a refusal at the browser prompt is hard to undo. Sign-out must not call `disable()`: the device keeps its subscription, and the server decides whom it belongs to on the next sign-in.
 
