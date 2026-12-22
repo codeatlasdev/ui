@@ -1,12 +1,14 @@
 <script lang="ts">
   import type { HTMLDialogAttributes } from 'svelte/elements';
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { focusTextField } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { commandPalette } from '../../i18n/groups/commandPalette.js';
   import { createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
   import '../Dialog/dialog.css';
+  import './command-palette-item.css';
+  import CommandPaletteItem from './CommandPaletteItem.svelte';
   import { Search, Loader } from '@lucide/svelte';
   import type { NavModule, NavItem } from '../AppShell/types.js';
   import type { IconComponent } from '../../types.js';
@@ -24,6 +26,9 @@
     group?: string;
     /** Path passed to `onNavigate` when the item is activated. */
     path: string;
+    icon?: IconComponent;
+    /** Secondary text shown after the label. */
+    description?: string;
   }
 
   /**
@@ -44,6 +49,11 @@
     keywords?: string[];
     /** Secondary text shown after the label; searched too. */
     description?: string;
+    /** The keys that run it elsewhere in the app (`Mod+Backspace`), shown with the platform's keycaps. Display
+     *  only: the app binds them. Hidden on a touch screen. */
+    shortcut?: string;
+    /** `'danger'` for a destructive action. The label must say what it destroys: colour is not the only signal. */
+    tone?: 'danger';
   }
 
   /** Other attributes go to the root `<dialog>`. */
@@ -66,6 +76,8 @@
      * pattern). Returns `CommandResult[]`.
      */
     search?: (query: string, signal: AbortSignal) => Promise<CommandResult[]>;
+    /** Replaces the body of a server result's row. It renders inside the option: text and graphics, no controls. */
+    result?: Snippet<[CommandResult, { active: boolean }]>;
     /** Debounce delay (ms) before `search` is called after the last keystroke. Default 200. */
     searchDebounce?: number;
     /**
@@ -87,6 +99,7 @@
     query              = $bindable(''),
     minQueryLength     = 1,
     search: searchFn,
+    result: resultBody,
     searchDebounce     = 200,
     shortcut           = true,
     history            = true,
@@ -274,19 +287,14 @@
       item.run();
       return;
     }
-    // Server result: call onSelect if provided, otherwise navigate
-    if ('id' in item && !('icon' in item)) {
-      const r = item as CommandResult;
-      if (onSelect) {
-        open = false;
-        onSelect(r);
-      } else {
-        onNavigate(r.path);
-        // close happens on keyup for keyboard, immediately for click
-      }
+    // Server result: call onSelect if provided. A route of `modules` carries its module's label.
+    if (!('moduleLabel' in item) && onSelect) {
+      open = false;
+      onSelect(item);
       return;
     }
-    onNavigate((item as FlatItem).path);
+    // Close happens on keyup for keyboard, immediately for click.
+    onNavigate(item.path);
   }
 
   function clickItem(item: AnyItem) {
@@ -364,25 +372,12 @@
       aria-label={t().commandPalette.commands}
       aria-busy={searchStatus === 'loading' ? 'true' : undefined}
     >
-      <!-- One option: the button, the active state and the pointer, around the parts the caller gives. -->
-      {#snippet optionRow(item: AnyItem, label: string, Icon?: IconComponent, description?: string, module?: string)}
+      {#snippet optionRow(item: AnyItem, module?: string, custom?: typeof resultBody)}
         {@const i = indexOf.get(item) ?? -1}
-        <button
-          role="option"
-          aria-selected={i === selectedIndex}
-          class="ca-cmd-item {i === selectedIndex ? 'ca-cmd-item--active' : ''}"
-          data-highlighted={i === selectedIndex ? '' : undefined}
-          onclick={() => clickItem(item)}
-          onmousemove={() => { selectedIndex = i; }}
-        >
-          {#if Icon}<Icon size={14} class="ca-cmd-item__icon" />{/if}
-          <span class="ca-cmd-item__label">{label}</span>
-          {#if description}<span class="ca-cmd-item__description">{description}</span>{/if}
-          {#if module}<span class="ca-cmd-item__module">{module}</span>{/if}
-        </button>
+        <CommandPaletteItem {item} {module} {custom} active={i === selectedIndex} onclick={() => clickItem(item)} onmousemove={() => (selectedIndex = i)} />
       {/snippet}
       {#snippet commandRow(command: PaletteCommand, withGroup: boolean)}
-        {@render optionRow(command, command.label, command.icon, command.description, withGroup ? (command.group ?? t().commandPalette.actions) : undefined)}
+        {@render optionRow(command, withGroup ? (command.group ?? t().commandPalette.actions) : undefined)}
       {/snippet}
       {#if filtering}
         {#each shownCommands as command (command.id)}{@render commandRow(command, true)}{/each}
@@ -399,7 +394,7 @@
         <!-- Filtered: local items first, then server results by group -->
         {#if localFiltered.length > 0}
           {#each localFiltered as item}
-            {@render optionRow(item, item.label, item.icon, undefined, item.moduleLabel)}
+            {@render optionRow(item, item.moduleLabel)}
           {/each}
         {/if}
         {#if serverGroups.size > 0}
@@ -407,7 +402,7 @@
             <div class="ca-cmd-group">
               {#if groupLabel}<div class="ca-cmd-group__label">{groupLabel}</div>{/if}
               {#each items as item}
-                {@render optionRow(item, item.label)}
+                {@render optionRow(item, undefined, resultBody)}
               {/each}
             </div>
           {/each}
@@ -418,7 +413,7 @@
           <div class="ca-cmd-group">
             <div class="ca-cmd-group__label">{groupLabel}</div>
             {#each items as item}
-              {@render optionRow(item, item.label, item.icon)}
+              {@render optionRow(item)}
             {/each}
           </div>
         {/each}
@@ -527,42 +522,6 @@
       text-transform: uppercase;
       letter-spacing: var(--ca-overline-tracking);
       padding: var(--ca-space-2) var(--ca-space-2-5) var(--ca-space-1);
-    }
-
-    .ca-cmd-item {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2-5);
-      width: 100%;
-      padding: var(--ca-space-2) var(--ca-space-2-5);
-      border-radius: var(--ca-radius-sm);
-      border: none;
-      background: none;
-      cursor: pointer;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-      text-align: left;
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    .ca-cmd-item--active,
-    .ca-cmd-item:hover {
-      background: var(--ca-action-hover);
-    }
-
-    :global(.ca-cmd-item__icon) {
-      color: var(--ca-text-secondary);
-      flex-shrink: 0;
-    }
-
-    .ca-cmd-item__label {
-      flex: 1;
-    }
-
-    .ca-cmd-item__module,
-    .ca-cmd-item__description {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-hint);
     }
 
     .ca-cmd-empty,

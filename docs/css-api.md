@@ -239,7 +239,7 @@ Tokens: `--ca-combobox-max-height` (the list scrolls past it, default `240px`).
 
 ## CommandPalette
 
-`.ca-cmd-dialog` `.ca-cmd-empty` `.ca-cmd-error` `.ca-cmd-group__label` `.ca-cmd-group` `.ca-cmd-item--active` `.ca-cmd-item__description` `.ca-cmd-item__icon` `.ca-cmd-item__label` `.ca-cmd-item__module` `.ca-cmd-item` `.ca-cmd-list` `.ca-cmd-loading` `.ca-cmd-overlay` `.ca-cmd-search__hint` `.ca-cmd-search__icon` `.ca-cmd-search__input` `.ca-cmd-search__spinner` `.ca-cmd-search` `.ca-cmd-slide-in` `.ca-cmd-slide-out` `.ca-cmd-trigger__kbd` `.ca-cmd-trigger__label` `.ca-cmd-trigger`
+`.ca-cmd-dialog` `.ca-cmd-empty` `.ca-cmd-error` `.ca-cmd-group__label` `.ca-cmd-group` `.ca-cmd-item--active` `.ca-cmd-item--danger` `.ca-cmd-item__shortcut` `.ca-cmd-item__description` `.ca-cmd-item__icon` `.ca-cmd-item__label` `.ca-cmd-item__module` `.ca-cmd-item` `.ca-cmd-list` `.ca-cmd-loading` `.ca-cmd-overlay` `.ca-cmd-search__hint` `.ca-cmd-search__icon` `.ca-cmd-search__input` `.ca-cmd-search__spinner` `.ca-cmd-search` `.ca-cmd-slide-in` `.ca-cmd-slide-out` `.ca-cmd-trigger__kbd` `.ca-cmd-trigger__label` `.ca-cmd-trigger`
 
 Tokens: `--ca-palette-width` (widest the palette grows, default `560px`).
 
@@ -592,7 +592,7 @@ Tokens: `--ca-trackpreview-shade` (the dark the dimmed track around the region m
 
 ## StoryViewer
 
-`.ca-story` `.ca-story__author` `.ca-story__bars` `.ca-story__btn` `.ca-story__caption` `.ca-story__fill` `.ca-story__frame` `.ca-story__head` `.ca-story__media` `.ca-story__nav` `.ca-story__nav--next` `.ca-story__nav--prev` `.ca-story__seg` `.ca-story__spacer` `.ca-story__stage` `.ca-story__time` `.ca-story__top`
+`.ca-story` `.ca-story__actions` `.ca-story__body` `.ca-story__content` `.ca-story__view` `.ca-story__author` `.ca-story__bars` `.ca-story__btn` `.ca-story__caption` `.ca-story__fill` `.ca-story__frame` `.ca-story__head` `.ca-story__media` `.ca-story__nav` `.ca-story__nav--next` `.ca-story__nav--prev` `.ca-story__seg` `.ca-story__spacer` `.ca-story__stage` `.ca-story__time` `.ca-story__top`
 
 `.ca-story` is the native `<dialog>`; `data-paused` is on it while the bar is stopped (a hold, the pause button, Space, a video that has not loaded) and `data-calm` while `prefers-reduced-motion: reduce` is on, when the bar does not animate. Each `.ca-story__seg` carries `data-state="done" | "active" | "todo"`, and `--ca-story-ms` on `.ca-story__frame` is how long the active segment takes. `.ca-story__frame` is a 9:16 column, the whole screen on a phone.
 
@@ -1230,7 +1230,7 @@ Tokens: `--ca-tf-autofill-flood` (how far the autofill overrides paint the field
 
 ## EventCalendar
 
-`.ca-evcal` `.ca-evcal__toolbar` `.ca-evcal__nav` `.ca-evcal__title-text` `.ca-evcal__month` `.ca-evcal__weekdays` `.ca-evcal__week` `.ca-evcal__cell` `.ca-evcal__daynum` `.ca-evcal__events` `.ca-evcal__more` `.ca-evcal__event` `.ca-evcal__time` `.ca-evcal__title` `.ca-evcal__grid` `.ca-evcal__head` `.ca-evcal__dayhead` `.ca-evcal__allday` `.ca-evcal__allday-cell` `.ca-evcal__gutter` `.ca-evcal__body` `.ca-evcal__hour` `.ca-evcal__col` `.ca-evcal__slot` `.ca-evcal__placed` `.ca-evcal__resize` `.ca-evcal__now` `.ca-evcal__agenda` `.ca-evcal__agenda-day` `.ca-evcal__agenda-head` `.ca-evcal__agenda-list` `.ca-evcal__agenda-desc` `.ca-evcal__empty`; tokens `--ca-evcal-hour-h` `--ca-evcal-body-h` `--ca-evcal-gutter` `--ca-evcal-cell-min-h`; `data-view` on `.ca-evcal`; `data-color` (`brand` `success` `warning` `error` `info` `neutral`), `data-all-day`, `data-continues-before`, `data-continues-after`, `data-readonly` on `.ca-evcal__event`; `data-day`, `data-today`, `data-outside` on `.ca-evcal__cell`; `data-today` on `.ca-evcal__dayhead` and `.ca-evcal__col`; `data-hour` on `.ca-evcal__slot`.
+`.ca-evcal` `.ca-evcal__toolbar` `.ca-evcal__nav` `.ca-evcal__title-text` `.ca-evcal__month` `.ca-evcal__weekdays` `.ca-evcal__week` `.ca-evcal__cell` `.ca-evcal__day` `.ca-evcal__daynum` `.ca-evcal__events` `.ca-evcal__more` `.ca-evcal__event` `.ca-evcal__time` `.ca-evcal__title` `.ca-evcal__grid` `.ca-evcal__head` `.ca-evcal__dayhead` `.ca-evcal__allday` `.ca-evcal__allday-cell` `.ca-evcal__gutter` `.ca-evcal__body` `.ca-evcal__hour` `.ca-evcal__col` `.ca-evcal__slot` `.ca-evcal__placed` `.ca-evcal__resize` `.ca-evcal__now` `.ca-evcal__agenda` `.ca-evcal__agenda-day` `.ca-evcal__agenda-head` `.ca-evcal__agenda-list` `.ca-evcal__agenda-desc` `.ca-evcal__empty`; tokens `--ca-evcal-hour-h` `--ca-evcal-body-h` `--ca-evcal-gutter` `--ca-evcal-cell-min-h`; `data-view` on `.ca-evcal`; `data-color` (`brand` `success` `warning` `error` `info` `neutral`), `data-all-day`, `data-continues-before`, `data-continues-after`, `data-readonly` on `.ca-evcal__event`; `data-day`, `data-today`, `data-outside` on `.ca-evcal__cell`; `data-today` on `.ca-evcal__dayhead` and `.ca-evcal__col`; `data-hour` on `.ca-evcal__slot`.
 
 ## Canvas, CanvasPanel, Background, Controls, Minimap, RemoteCursors, FlowEditor
 

@@ -1,0 +1,186 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  dialog.ca-story {
+    /* On-media colours, named once: the stage is black, its controls white, every scrim a mix of the two. */
+    --ca-story-fg: oklch(1 0 0);
+    --ca-story-bg: oklch(0 0 0);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: color-mix(in oklab, var(--ca-story-bg) 92%, transparent);
+    color: var(--ca-story-fg);
+    font: var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    /* The container takes focus on open: keep the global ring (white on this dark surface) off its edge. */
+    outline-color: transparent;
+    --ca-focus-ring: var(--ca-story-fg);
+    overflow: hidden;
+  }
+  dialog.ca-story:not([open]) { display: none; }
+  dialog.ca-story::backdrop { background: transparent; }
+
+  /* A 9:16 column, as tall as the screen allows. */
+  .ca-story__frame {
+    position: relative;
+    block-size: 100%;
+    max-inline-size: 100%;
+    aspect-ratio: 9 / 16;
+    background: var(--ca-story-bg);
+    overflow: hidden;
+    border-radius: var(--ca-radius-lg);
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 599.98px) {
+    .ca-story__frame { inline-size: 100%; aspect-ratio: auto; border-radius: 0; }
+  }
+  /* Vertical drags belong to the gesture, not to page scroll. */
+  .ca-story__view { position: relative; flex: 1; min-block-size: 0; }
+  .ca-story__stage { position: absolute; inset: 0; touch-action: none; user-select: none; }
+  /* The app's content, clear of the bar above and the caption below. */
+  .ca-story__content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: calc(var(--ca-safe-top) + var(--ca-space-24)) var(--ca-space-4) var(--ca-space-16);
+    text-align: center;
+  }
+  .ca-story__body { margin-block: auto; }
+  /* Only content that overflows takes the vertical drag: a short story still swipes down to close. */
+  .ca-story__content[data-scroll] { touch-action: pan-y; overscroll-behavior: contain; }
+  .ca-story__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ca-space-2);
+    padding: var(--ca-space-2) var(--ca-space-4) max(var(--ca-space-3), var(--ca-safe-bottom));
+  }
+  .ca-story__media {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    -webkit-user-drag: none;
+  }
+
+  .ca-story__top {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    padding:
+      max(var(--ca-space-2), var(--ca-safe-top))
+      var(--ca-space-3)
+      var(--ca-space-6);
+    background: linear-gradient(color-mix(in oklab, var(--ca-story-bg) 60%, transparent), transparent);
+    pointer-events: none;
+  }
+  .ca-story__bars { display: flex; gap: var(--ca-space-1); }
+  .ca-story__seg {
+    flex: 1;
+    block-size: var(--ca-space-0-5);
+    min-block-size: var(--ca-border-width-strong);
+    border-radius: var(--ca-radius-pill);
+    background: color-mix(in oklab, var(--ca-story-fg) 35%, transparent);
+    overflow: hidden;
+  }
+  .ca-story__fill {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--ca-story-fg);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  [dir="rtl"] .ca-story__fill { transform-origin: right center; }
+  .ca-story__seg[data-state="done"] .ca-story__fill { transform: scaleX(1); }
+  .ca-story__seg[data-state="active"] .ca-story__fill {
+    animation: ca-story-fill var(--ca-story-ms, 5000ms) linear forwards;
+  }
+  .ca-story[data-paused] .ca-story__seg[data-state="active"] .ca-story__fill {
+    animation-play-state: paused;
+  }
+  /* Reduced motion: the active segment is simply full; nothing advances by itself. */
+  .ca-story[data-calm] .ca-story__seg[data-state="active"] .ca-story__fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+  /* Closing: the bar stops, so the exit waits only for the dialog's own fade. */
+  .ca-story[data-state="closed"] .ca-story__fill { animation: none; }
+  @keyframes ca-story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .ca-story__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-2);
+    margin-block-start: var(--ca-space-2);
+  }
+  .ca-story__author { font-weight: var(--ca-font-weight-semibold); }
+  .ca-story__time { color: color-mix(in oklab, var(--ca-story-fg) 75%, transparent); font-size: var(--ca-font-size-caption); }
+  .ca-story__spacer { flex: 1; }
+
+  .ca-story__btn,
+  .ca-story__nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--ca-touch-target);
+    block-size: var(--ca-touch-target);
+    border: none;
+    border-radius: var(--ca-radius-pill);
+    background: color-mix(in oklab, var(--ca-story-bg) 45%, transparent);
+    color: var(--ca-story-fg);
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ca-story__btn:hover,
+  .ca-story__nav:hover:not([aria-disabled="true"]) { background: color-mix(in oklab, var(--ca-story-bg) 70%, transparent); }
+  .ca-story__nav {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .ca-story__nav--prev { inset-inline-start: max(var(--ca-space-3), var(--ca-safe-left)); }
+  .ca-story__nav--next { inset-inline-end: max(var(--ca-space-3), var(--ca-safe-right)); }
+  .ca-story__nav[aria-disabled="true"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-story-fg) 60%, transparent);
+  }
+  [dir="rtl"] .ca-story__nav svg { scale: -1 1; }
+
+  .ca-story__caption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    margin: 0;
+    padding: var(--ca-space-8) var(--ca-space-4) max(var(--ca-space-4), var(--ca-safe-bottom));
+    background: linear-gradient(transparent, color-mix(in oklab, var(--ca-story-bg) 70%, transparent));
+    text-align: center;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .ca-story__btn,
+    .ca-story__nav { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+    .ca-story__seg { border: 1px solid CanvasText; background: Canvas; }
+    .ca-story__fill { background: Highlight; }
+  }
+
+  .ca-story[data-state="open"] { animation: ca-story-in var(--ca-enter-fast) var(--ca-ease-decelerate) both; }
+  .ca-story[data-state="closed"] { animation: ca-story-out var(--ca-enter-fast) var(--ca-ease-standard) both; }
+  @keyframes ca-story-in { from { opacity: 0; } }
+  @keyframes ca-story-out { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ca-story { animation: none !important; }
+  }
+}

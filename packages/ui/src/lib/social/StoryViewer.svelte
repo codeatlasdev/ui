@@ -1,7 +1,7 @@
 <script lang="ts" module>
   export interface StoryItem {
-    /** Picture or video address. */
-    src: string;
+    /** Picture or video address. Leave it out for a story drawn by the `content` snippet. */
+    src?: string;
     /** `image` (default) or `video`; a video sets its own length. */
     type?: 'image' | 'video';
     /** Describes the picture; names the story for a screen reader. */
@@ -23,7 +23,7 @@
 <script lang="ts">
   import { chain } from '../utils/chain.js';
   import type { HTMLDialogAttributes } from 'svelte/elements';
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { ChevronLeft, ChevronRight, Pause, Play, X } from '@lucide/svelte';
   import Avatar from '../components/Avatar/Avatar.svelte';
   import { modalLayer } from '../components/Dialog/modal-layer.svelte.js';
@@ -33,6 +33,8 @@
   import { reducedMotion } from '../stores/reduced-motion.svelte.js';
   import { announce } from '../utils/announce.js';
   import { classifyRelease, clampIndex, segmentStates, tapZone } from './stories.js';
+  import { storyScroll } from './story-scroll.js';
+  import './story-viewer.css';
   const t = useMessages(stories);
 
   /**
@@ -54,6 +56,10 @@
     /** Called with the new index each time the story changes (tap, key, or the bar running out). */
     onindex?: (index: number) => void;
     onclose?: () => void;
+    /** Draws the story itself (text, a card), over its media if it has any. A tap, a hold and a swipe work on it. */
+    content?: Snippet<[StoryItem, number]>;
+    /** Controls under the story (reply, react). Presses and keys in them never move or pause it. */
+    actions?: Snippet<[StoryItem, number]>;
     /** Give the layer a browser-history entry so Back closes it. Default true. */
     history?: boolean;
   }
@@ -65,6 +71,8 @@
     index = $bindable(0),
     onindex,
     onclose,
+    content,
+    actions,
     history = true,
     ...rest
   }: Props = $props();
@@ -78,9 +86,10 @@
   let held = $state(false);
   let videoMs = $state(0);
   let video = $state<HTMLVideoElement>();
-  const waiting = $derived(item?.type === 'video' && !videoMs);
+  const clip = $derived(item?.type === 'video' && !!item.src);
+  const waiting = $derived(clip && !videoMs);
   const stopped = $derived(paused || held || waiting);
-  const ms = $derived(item?.type === 'video' ? videoMs : (item?.duration ?? 5000));
+  const ms = $derived(clip ? videoMs : (item?.duration ?? 5000));
 
   function go(to: number) {
     if (to >= items.length) return dismiss();
@@ -127,6 +136,8 @@
 
   function onkeydown(e: KeyboardEvent) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    // A field, and anything in the app's actions, keeps its own keys.
+    if ((e.target as Element).closest('.ca-story__actions, input, textarea, select, [contenteditable]')) return;
     const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl';
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -139,10 +150,15 @@
   }
 
   // Pointer: down pauses at once, the release decides (tap, end of a hold, swipe down).
-  let from: { id: number; x: number; y: number; t: number } | null = null;
+  let from: { id: number; x: number; y: number; t: number; scrolls: boolean } | null = null;
   function down(e: PointerEvent) {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    from = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+    // A control in the content keeps its press; capturing the pointer would swallow its click.
+    const at = e.target as Element;
+    if (at.closest('a, button, input, select, textarea, label, summary')) return;
+    const box = at.closest('.ca-story__content');
+    const scrolls = !!box && box.scrollHeight > box.clientHeight;
+    from = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), scrolls };
     held = true;
     try {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -157,7 +173,8 @@
     held = false;
     const el = e.currentTarget as HTMLElement;
     const kind = classifyRelease({ dx: e.clientX - start.x, dy: e.clientY - start.y, ms: performance.now() - start.t });
-    if (kind === 'close') return dismiss();
+    // A drag over content that scrolls is a scroll, not the swipe to close.
+    if (kind === 'close') return start.scrolls ? undefined : dismiss();
     if (kind !== 'tap') return;
     const rtl = getComputedStyle(el).direction === 'rtl';
     const zone = tapZone(e.clientX, el.getBoundingClientRect(), rtl);
@@ -189,35 +206,6 @@
   >
     <h2 id={ids.part('title')} class="ca-sr-only">{item?.alt || item?.author || t().stories.viewer}</h2>
     <div class="ca-story__frame" style:--ca-story-ms="{ms}ms">
-      <div
-        class="ca-story__stage"
-        role="presentation"
-        onpointerdown={down}
-        onpointerup={up}
-        onpointercancel={cancel}
-      >
-        {#if item}
-          {#key at}
-            {#if item.type === 'video'}
-              <!-- svelte-ignore a11y_media_has_caption -->
-              <video
-                bind:this={video}
-                class="ca-story__media"
-                src={item.src}
-                poster={item.poster}
-                aria-label={item.alt || undefined}
-                muted
-                playsinline
-                preload="auto"
-                onloadedmetadata={(e) => (videoMs = Math.round(e.currentTarget.duration * 1000) || 0)}
-              ></video>
-            {:else}
-              <img class="ca-story__media" src={item.src} alt={item.alt ?? ''} draggable="false" />
-            {/if}
-          {/key}
-        {/if}
-      </div>
-
       <div class="ca-story__top">
         <div
           class="ca-story__bars"
@@ -257,8 +245,45 @@
         </div>
       </div>
 
-      {#if item?.caption}
-        <p class="ca-story__caption">{item.caption}</p>
+      <div class="ca-story__view">
+        <div
+          class="ca-story__stage"
+          role="presentation"
+          onpointerdown={down}
+          onpointerup={up}
+          onpointercancel={cancel}
+        >
+          {#if item}
+            {#key at}
+              {#if item.src && item.type === 'video'}
+                <!-- svelte-ignore a11y_media_has_caption -->
+                <video
+                  bind:this={video}
+                  class="ca-story__media"
+                  src={item.src}
+                  poster={item.poster}
+                  aria-label={item.alt || undefined}
+                  muted
+                  playsinline
+                  preload="auto"
+                  onloadedmetadata={(e) => (videoMs = Math.round(e.currentTarget.duration * 1000) || 0)}
+                ></video>
+              {:else if item.src}
+                <img class="ca-story__media" src={item.src} alt={item.alt ?? ''} draggable="false" />
+              {/if}
+              {#if content}
+                <div class="ca-story__content" {@attach storyScroll}><div class="ca-story__body">{@render content(item, at)}</div></div>
+              {/if}
+            {/key}
+          {/if}
+        </div>
+
+        {#if item?.caption}
+          <p class="ca-story__caption">{item.caption}</p>
+        {/if}
+      </div>
+      {#if actions && item}
+        <div class="ca-story__actions">{@render actions(item, at)}</div>
       {/if}
     </div>
     <button
@@ -280,168 +305,3 @@
     </button>
   </dialog>
 {/if}
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-  :global(dialog.ca-story) {
-    /* On-media colours, named once: the stage is black, its controls white, every scrim a mix of the two. */
-    --ca-story-fg: oklch(1 0 0);
-    --ca-story-bg: oklch(0 0 0);
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    border: 0;
-    padding: 0;
-    background: color-mix(in oklab, var(--ca-story-bg) 92%, transparent);
-    color: var(--ca-story-fg);
-    font: var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    /* The container takes focus on open: keep the global ring (white on this dark surface) off its edge. */
-    outline-color: transparent;
-    --ca-focus-ring: var(--ca-story-fg);
-    overflow: hidden;
-  }
-  :global(dialog.ca-story:not([open])) { display: none; }
-  :global(dialog.ca-story::backdrop) { background: transparent; }
-
-  /* A 9:16 column, as tall as the screen allows. */
-  :global(.ca-story__frame) {
-    position: relative;
-    block-size: 100%;
-    max-inline-size: 100%;
-    aspect-ratio: 9 / 16;
-    background: var(--ca-story-bg);
-    overflow: hidden;
-    border-radius: var(--ca-radius-lg);
-  }
-  @media (max-width: 599.98px) {
-    :global(.ca-story__frame) { inline-size: 100%; aspect-ratio: auto; border-radius: 0; }
-  }
-  /* Vertical drags belong to the gesture, not to page scroll. */
-  :global(.ca-story__stage) { position: absolute; inset: 0; touch-action: none; user-select: none; }
-  :global(.ca-story__media) {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
-    -webkit-user-drag: none;
-  }
-
-  :global(.ca-story__top) {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    padding:
-      max(var(--ca-space-2), var(--ca-safe-top))
-      var(--ca-space-3)
-      var(--ca-space-6);
-    background: linear-gradient(color-mix(in oklab, var(--ca-story-bg) 60%, transparent), transparent);
-    pointer-events: none;
-  }
-  :global(.ca-story__bars) { display: flex; gap: var(--ca-space-1); }
-  :global(.ca-story__seg) {
-    flex: 1;
-    block-size: var(--ca-space-0-5);
-    min-block-size: var(--ca-border-width-strong);
-    border-radius: var(--ca-radius-pill);
-    background: color-mix(in oklab, var(--ca-story-fg) 35%, transparent);
-    overflow: hidden;
-  }
-  :global(.ca-story__fill) {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    background: var(--ca-story-fg);
-    transform-origin: left center;
-    transform: scaleX(0);
-  }
-  :global([dir="rtl"] .ca-story__fill) { transform-origin: right center; }
-  :global(.ca-story__seg[data-state="done"] .ca-story__fill) { transform: scaleX(1); }
-  :global(.ca-story__seg[data-state="active"] .ca-story__fill) {
-    animation: ca-story-fill var(--ca-story-ms, 5000ms) linear forwards;
-  }
-  :global(.ca-story[data-paused] .ca-story__seg[data-state="active"] .ca-story__fill) {
-    animation-play-state: paused;
-  }
-  /* Reduced motion: the active segment is simply full; nothing advances by itself. */
-  :global(.ca-story[data-calm] .ca-story__seg[data-state="active"] .ca-story__fill) {
-    animation: none;
-    transform: scaleX(1);
-  }
-  /* Closing: the bar stops, so the exit waits only for the dialog's own fade. */
-  :global(.ca-story[data-state="closed"] .ca-story__fill) { animation: none; }
-  @keyframes ca-story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-  :global(.ca-story__head) {
-    display: flex;
-    align-items: center;
-    gap: var(--ca-space-2);
-    margin-block-start: var(--ca-space-2);
-  }
-  :global(.ca-story__author) { font-weight: var(--ca-font-weight-semibold); }
-  :global(.ca-story__time) { color: color-mix(in oklab, var(--ca-story-fg) 75%, transparent); font-size: var(--ca-font-size-caption); }
-  :global(.ca-story__spacer) { flex: 1; }
-
-  :global(.ca-story__btn),
-  :global(.ca-story__nav) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--ca-touch-target);
-    block-size: var(--ca-touch-target);
-    border: none;
-    border-radius: var(--ca-radius-pill);
-    background: color-mix(in oklab, var(--ca-story-bg) 45%, transparent);
-    color: var(--ca-story-fg);
-    pointer-events: auto;
-    -webkit-tap-highlight-color: transparent;
-  }
-  :global(.ca-story__btn:hover),
-  :global(.ca-story__nav:hover:not([aria-disabled="true"])) { background: color-mix(in oklab, var(--ca-story-bg) 70%, transparent); }
-  :global(.ca-story__nav) {
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
-  }
-  :global(.ca-story__nav--prev) { inset-inline-start: max(var(--ca-space-3), var(--ca-safe-left)); }
-  :global(.ca-story__nav--next) { inset-inline-end: max(var(--ca-space-3), var(--ca-safe-right)); }
-  :global(.ca-story__nav[aria-disabled="true"]) {
-    background: transparent;
-    box-shadow: inset 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-story-fg) 60%, transparent);
-  }
-  :global([dir="rtl"] .ca-story__nav svg) { scale: -1 1; }
-
-  :global(.ca-story__caption) {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    margin: 0;
-    padding: var(--ca-space-8) var(--ca-space-4) max(var(--ca-space-4), var(--ca-safe-bottom));
-    background: linear-gradient(transparent, color-mix(in oklab, var(--ca-story-bg) 70%, transparent));
-    text-align: center;
-    pointer-events: none;
-  }
-
-  @media (forced-colors: active) {
-    :global(.ca-story__btn),
-    :global(.ca-story__nav) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
-    :global(.ca-story__seg) { border: 1px solid CanvasText; background: Canvas; }
-    :global(.ca-story__fill) { background: Highlight; }
-  }
-
-  :global(.ca-story[data-state="open"]) { animation: ca-story-in var(--ca-enter-fast) var(--ca-ease-decelerate) both; }
-  :global(.ca-story[data-state="closed"]) { animation: ca-story-out var(--ca-enter-fast) var(--ca-ease-standard) both; }
-  @keyframes ca-story-in { from { opacity: 0; } }
-  @keyframes ca-story-out { to { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.ca-story) { animation: none !important; }
-  }
-}
-</style>

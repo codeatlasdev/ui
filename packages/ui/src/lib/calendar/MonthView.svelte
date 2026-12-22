@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import EventButton from './EventButton.svelte';
   import { fmtDay, longDay } from './format.js';
   import { slotInstant } from './model.js';
@@ -7,7 +7,13 @@
   import { dayZone, monthStep } from './zones.js';
   import type { CalendarDate } from '@internationalized/date';
 
-  let { cal, helpId }: { cal: EventCalendarState; helpId: string } = $props();
+  interface Props {
+    cal: EventCalendarState;
+    helpId: string;
+    day?: Snippet<[{ date: CalendarDate }]>;
+    dayClass?: (date: CalendarDate) => string | false | null | undefined;
+  }
+  let { cal, helpId, day: dayContent, dayClass }: Props = $props();
 
   const weeks = $derived(Array.from({ length: cal.days.length / 7 }, (_, i) => cal.days.slice(i * 7, i * 7 + 7)));
   const heads = $derived(cal.days.slice(0, 7));
@@ -30,6 +36,12 @@
     ArrowLeft: { days: -1 }, ArrowRight: { days: 1 }, ArrowUp: { days: -7 }, ArrowDown: { days: 7 },
     PageUp: { months: -1 }, PageDown: { months: 1 },
   };
+
+  // The cell itself, or the app's `day` content where it is not a control of its own.
+  function isEmptyDay(e: MouseEvent & { currentTarget: HTMLElement }) {
+    const at = e.target as Element;
+    return at === e.currentTarget || (!!at.closest('.ca-evcal__day') && !at.closest('a, button, input, select, textarea, label, [tabindex]:not([role="gridcell"])'));
+  }
 
   function onKey(e: KeyboardEvent, day: CalendarDate) {
     if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -58,7 +70,7 @@
         {@const shown = segs.length > max ? segs.slice(0, max - 1) : segs}
         {@const hidden = segs.length - shown.length}
         <div
-          class="ca-evcal__cell"
+          class={['ca-evcal__cell', dayClass?.(day)]}
           role="gridcell"
           data-day={String(day)}
           data-today={day.compare(cal.today) === 0 ? '' : undefined}
@@ -66,7 +78,7 @@
           tabindex={String(day) === tabStop ? 0 : -1}
           onfocus={(e) => { if (e.target === e.currentTarget) focused = String(day); }}
           onkeydown={(e) => onKey(e, day)}
-          onclick={(e) => { if (e.target === e.currentTarget) cal.clickSlot(slotInstant(day, 0, cal.tz), true); }}
+          onclick={(e) => { if (isEmptyDay(e)) cal.clickSlot(slotInstant(day, 0, cal.tz), true); }}
           {@attach cal.dnd.dropzone(() => ({
             id: dayZone(day),
             label: longDay(day, cal.locale, cal.tz),
@@ -75,6 +87,7 @@
           }))}
         >
           <span class="ca-evcal__daynum"><span aria-hidden="true">{day.day}</span><span class="ca-sr-only">{longDay(day, cal.locale, cal.tz)}</span></span>
+          {#if dayContent}<div class="ca-evcal__day">{@render dayContent({ date: day })}</div>{/if}
           <div class="ca-evcal__events">
             {#each shown as seg (seg.span.event.id)}
               <EventButton {cal} {seg} {helpId} showTime startZone={dayZone(day)} />

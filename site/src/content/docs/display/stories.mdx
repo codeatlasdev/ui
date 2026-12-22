@@ -49,6 +49,17 @@ A native modal `<dialog>`: the page behind is inert, focus returns to the contro
 
 The page does not scroll under a drag: the stage has `touch-action: none`. The bar is a `role="progressbar"` whose value text reads "Story 2 of 5", the same line is announced when the story changes, and the pause and close buttons and the two arrow buttons are 44 px.
 
+## Stories without media, and actions
+
+`src` is optional: the `content` snippet draws the story (text, a card), and `duration` times it. Tap, hold and swipe work on it; a link or button in it keeps its press. Content taller than the stage scrolls, and a drag on it does not close the viewer. The `actions` snippet sits under the stage for reply and reaction controls: pressing or typing there never moves or pauses the story. The timer keeps running while someone types, so read the index the snippet gave you when you send.
+
+```svelte
+<StoryViewer bind:open bind:index items={[{ duration: 7000, author: "Ana" }]}>
+  {#snippet content(story, i)}<p>Shipping today.</p>{/snippet}
+  {#snippet actions(story, i)}<button onclick={() => reply(i)}>Reply</button>{/snippet}
+</StoryViewer>
+```
+
 ## Reduced motion
 
 Under `prefers-reduced-motion: reduce` the bar does not animate (the active segment is simply full), nothing advances by itself and the pause button is not drawn, because there is nothing to pause. Move with a tap, the arrows or the buttons. A video is paused too, since it would otherwise run past the end of a story the person is still reading.
@@ -59,10 +70,12 @@ Under `prefers-reduced-motion: reduce` the bar does not animate (the active segm
 
 <Props for="StoryViewer" rows={[
   { name: "open", type: "boolean", default: "false", description: "Bindable. Shows the viewer." },
-  { name: "items", type: "StoryItem[]", description: "Each has `src`, and optionally `type` (`image` or `video`), `alt`, `poster`, `author`, `avatar`, `time`, `caption` and `duration` (ms, default 5000)." },
+  { name: "items", type: "StoryItem[]", description: "Each has optionally `src`, `type` (`image` or `video`), `alt`, `poster`, `author`, `avatar`, `time`, `caption` and `duration` (ms, default 5000)." },
   { name: "index", type: "number", default: "0", description: "The story shown. Bindable; kept inside the list." },
   { name: "onindex", type: "(index: number) => void", description: "Called with the new index each time the story changes." },
   { name: "onclose", type: "() => void", description: "Called when the viewer closes by tap, swipe, key, button or the last bar running out." },
+  { name: "content", type: "Snippet<[StoryItem, number]>", description: "Draws the story; `src` is then optional." },
+  { name: "actions", type: "Snippet<[StoryItem, number]>", description: "Controls under the story, outside the gestures and keys." },
   { name: "history", type: "boolean", default: "true", description: "Give the layer a browser-history entry so Back closes it." },
 ]} />
 

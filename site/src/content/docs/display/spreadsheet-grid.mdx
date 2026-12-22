@@ -33,6 +33,18 @@ The grid never changes `rows`. Each gesture calls `onChange` once with every cel
 
 <Demo title="Price table" description={"Move with the arrows, type to replace a cell, paste a block copied from another sheet."} src={PriceTableSrc}><PriceTable client:visible /></Demo>
 
+## Headers and selection
+
+The `headerCell` snippet replaces a column header's text, for an input or a menu; keys, copy and paste inside it stay with the control. `onselectionchange` reports `{ r0, r1, c0, c1 }` (first and last selected row and column) once the grid was entered, so buttons outside it know what to act on.
+
+```svelte
+<SpreadsheetGrid label="Prices" {columns} {rows} onChange={apply}
+  onpasteoverflow={(cells) => grow(cells)}
+  onselectionchange={(bounds) => (selected = bounds)}>
+  {#snippet headerCell(column, i)}<input aria-label="Column name" bind:value={columns[i].header} />{/snippet}
+</SpreadsheetGrid>
+```
+
 ## Keyboard and clipboard
 
 It is an ARIA `grid` with one tab stop (the active cell); focus, a click or Tab into it lands there.
@@ -55,7 +67,7 @@ It is an ARIA `grid` with one tab stop (the active cell); focus, a click or Tab 
 | Ctrl or Cmd and C | Copy the selection as tab-separated text |
 | Ctrl or Cmd and V | Paste tab-separated text (quoted cells, as spreadsheets copy them) from the active cell |
 
-A pasted block is clipped at the last row and column. A read-only column and a value its column cannot hold (text in a `number` column) are skipped and counted; a polite announcement says how many cells were pasted and skipped. A single pasted value fills the whole selection. A `number` column reads `12.5` and `12,5`, and an empty cell is `null`.
+The grid does not grow by itself: cells pasted past the last row or column are handed to `onpasteoverflow` as `{ row, column, value }` (indexes into the grown table, the clipboard text), after `onChange`, and the announcement counts them. A read-only column and a value its column cannot hold (text in a `number` column) are skipped and counted; a polite announcement says how many cells were pasted and skipped. A single pasted value fills the whole selection. A `number` column reads `12.5` and `12,5`, and an empty cell is `null`.
 
 Selected cells carry `aria-selected="true"`, the active cell is outlined, read-only columns are `aria-readonly`, and the editor is named `Column, row n`. Pass `readonly` for a grid that only moves and copies.
 
@@ -64,6 +76,9 @@ Selected cells carry `aria-selected="true"`, the active cell is outlined, read-o
   { name: "columns", type: "SpreadsheetColumn[]", description: "`{ id, header, type?, readonly?, format? }`: `id` is the key in each row, `type` is `text` (default) or `number`, `format` turns a value into its displayed text (the editor and the clipboard keep the raw value). Required." },
   { name: "rows", type: "SpreadsheetRow[]", description: "Values by column id: `string`, `number` or `null`. Required." },
   { name: "onChange", type: "(changes: SpreadsheetChange[]) => void", default: "undefined", description: "Called once per gesture with `{ row, column, value, previous }` for each changed cell. Apply them to `rows`." },
+  { name: "onpasteoverflow", type: "(cells: SpreadsheetOverflowCell[]) => void", description: "Pasted cells that did not fit." },
+  { name: "onselectionchange", type: "(bounds: SpreadsheetBounds) => void", description: "The selected range changed." },
+  { name: "headerCell", type: "Snippet<[SpreadsheetColumn, number]>", description: "Replaces a column header's text." },
   { name: "readonly", type: "boolean", default: "false", description: "No cell can be edited, cleared or pasted into." },
   { name: "rowNumbers", type: "boolean", default: "true", description: "Shows a first column with row numbers." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },

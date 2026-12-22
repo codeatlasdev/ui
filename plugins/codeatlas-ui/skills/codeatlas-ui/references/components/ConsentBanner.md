@@ -9,6 +9,7 @@ The installed package outranks this file: `get_component("ConsentBanner")` (MCP)
 |---|---|---|---|
 | `consent` | `Consent` |  | The visitor's consent, from `createConsent()` in `@codeatlasdev/ui/analytics`. The banner shows while it is undecided. |
 | `privacyHref?` | `string` |  | Link to the privacy policy, shown inside the banner. |
+| `view?` | `'closed' \| 'choices' \| 'categories'` | `'closed'` | `bind:` What shows. Bind it for a "cookie preferences" link: `'categories'` opens the checkboxes on the saved choice and moves focus in; the consent changes only when the visitor saves. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-labelledby'>`
@@ -16,3 +17,5 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-labelledby'>`
 Forwards other attributes to `<section>`.
 
 Parts: `ca-consent` `ca-consent__actions` `ca-consent__hint` `ca-consent__link` `ca-consent__option` `ca-consent__options` `ca-consent__text` `ca-consent__title`
+
+Data attributes: `data-choice`

@@ -30,6 +30,16 @@ A timed event is two instants, a `Date` or an ISO string with an offset or `Z`; 
 
 Drag an event to another day (month) or slot (week and day); in a time grid drag the bottom edge to change when it ends. The step is `slotMinutes`. From the keyboard, Enter opens the event (`onEventClick`), Space lifts it, the arrow keys choose the day or slot, Enter drops and Escape cancels; Shift with Up or Down moves the end by one slot. Every step is announced. `readonly: true` on an event, or `editable={false}`, turns all of it off.
 
+## Day content in the month
+
+The `day` snippet draws under the day number (a total, dots) and `dayClass` adds a class to the cell (a holiday tone). Both receive a `CalendarDate`, so `String(date)` is `2026-12-25`. A click on the content is a click on the day; a link or button in it keeps its own click.
+
+```svelte
+<EventCalendar {events} dayClass={(date) => holidays.has(String(date)) && "holiday"}>
+  {#snippet day({ date })}<small>{totals[String(date)]}</small>{/snippet}
+</EventCalendar>
+```
+
 ## Keyboard in the month
 
 The grid has one tab stop. Arrows move a day or a week, Home and End go to the start and end of the week, PageUp and PageDown change the month, Enter and Space on a day call `onSlotClick`.
@@ -47,6 +57,8 @@ Tokens: `--ca-evcal-hour-h`, `--ca-evcal-body-h`, `--ca-evcal-gutter`, `--ca-evc
   { name: "slotMinutes", type: "5 | 10 | 15 | 20 | 30 | 60", default: "30", description: "Height of a slot and the step of a move and a resize." },
   { name: "editable", type: "boolean", default: "true", description: "Events can be moved and resized." },
   { name: "maxEventsPerDay", type: "number", default: "3", description: "Events a month cell lists before +N more." },
+  { name: "day", type: "Snippet<[{ date: CalendarDate }]>", description: "Month view: content under the day number." },
+  { name: "dayClass", type: "(date: CalendarDate) => string | false | null | undefined", description: "Month view: extra class of a day's cell." },
   { name: "toolbar", type: "boolean", default: "true", description: "Title, navigation and view switcher." },
   { name: "label", type: "string", description: "Accessible name of the calendar." },
   { name: "onEventClick", type: "(event: CalendarEvent) => void", description: "An event was opened." },

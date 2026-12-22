@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { errorPage } from '../../i18n/groups/errorPage.js';
@@ -19,6 +20,8 @@
     onretry?: () => void;
     /** Label of the retry button. Defaults to a localised "Try again". */
     retryLabel?: string;
+    /** Extra buttons in the same row, after retry ("Report problem"). Shown with or without `onretry`. */
+    actions?: Snippet;
     /** Fill the space of the content it replaces instead of the viewport; the title becomes an `h2`. */
     inline?: boolean;
     /** Height to keep, any CSS length (the content it replaces), so nothing shifts. */
@@ -35,6 +38,7 @@
     hideActions = false,
     onretry,
     retryLabel,
+    actions,
     inline = false,
     minHeight,
     alert = false,
@@ -79,7 +83,7 @@
     <svelte:element this={inline ? 'h2' : 'h1'} class="ca-error-page__title">{displayTitle}</svelte:element>
     <p class="ca-error-page__hint">{preset.hint}</p>
 
-    {#if onretry || !hideActions}
+    {#if onretry || actions || !hideActions}
       <div class="ca-error-page__actions">
         {#if onretry}
           <Button onclick={onretry}>
@@ -87,6 +91,7 @@
             {retryLabel ?? t().errorPage.retry}
           </Button>
         {/if}
+        {@render actions?.()}
         {#if !hideActions}
         <Button variant="outlined" onclick={goBack}>
           {#snippet leading()}<RefreshCw size={16} />{/snippet}

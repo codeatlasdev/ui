@@ -1,0 +1,63 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-cmd-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-2-5);
+    width: 100%;
+    padding: var(--ca-space-2) var(--ca-space-2-5);
+    border-radius: var(--ca-radius-sm);
+    border: none;
+    background: none;
+    font-size: var(--ca-font-size-body2);
+    color: var(--ca-text-primary);
+    text-align: left;
+    transition: background var(--ca-paint-fast) var(--ca-ease-standard);
+  }
+
+  .ca-cmd-item--active,
+  .ca-cmd-item:hover {
+    background: var(--ca-action-hover);
+  }
+
+  .ca-cmd-item__icon {
+    color: var(--ca-text-secondary);
+    flex-shrink: 0;
+  }
+
+  .ca-cmd-item__label {
+    flex: 1;
+  }
+
+  .ca-cmd-item__module,
+  .ca-cmd-item__description {
+    font-size: var(--ca-font-size-caption);
+    color: var(--ca-text-hint);
+  }
+
+  /* The keys close the row. */
+  .ca-cmd-item .ca-cmd-item__shortcut {
+    flex: none;
+    border: 0;
+    background: transparent;
+  }
+  .ca-cmd-item--danger,
+  .ca-cmd-item--danger .ca-cmd-item__icon {
+    color: var(--ca-semantic-error);
+  }
+  /* The solid destructive pair of DropdownMenu: its label is solved per preset and scheme to >= 4.5:1. */
+  .ca-cmd-item--danger.ca-cmd-item--active,
+  .ca-cmd-item--danger:hover {
+    background: var(--ca-semantic-error-fill);
+    color: var(--ca-semantic-error-contrast);
+  }
+  .ca-cmd-item--danger.ca-cmd-item--active *,
+  .ca-cmd-item--danger:hover * {
+    color: inherit;
+  }
+  @media (pointer: coarse) {
+    .ca-cmd-item .ca-cmd-item__shortcut {
+      display: none;
+    }
+  }
+}

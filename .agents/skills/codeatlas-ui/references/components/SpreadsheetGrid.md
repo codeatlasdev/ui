@@ -10,12 +10,16 @@ The installed package outranks this file: `get_component("SpreadsheetGrid")` (MC
 | `columns` | `SpreadsheetColumn[]` |  |  |
 | `rows` | `readonly SpreadsheetRow[]` |  |  |
 | `onChange?` | `(changes: SpreadsheetChange[]) => void` |  | The cells one gesture changed (an edit is one, a paste or a clear many). `SpreadsheetGrid` never changes `rows`: apply them. |
+| `onpasteoverflow?` | `(cells: SpreadsheetOverflowCell[]) => void` |  | The pasted cells past the last row or column, after `onChange`: grow `rows` or `columns` and apply them. |
+| `onselectionchange?` | `(bounds: Bounds) => void` |  | The selected rows `r0`-`r1` and columns `c0`-`c1`, on each change once the grid was entered. |
 | `label` | `string` |  | Accessible name of the grid (required). |
 | `readonly?` | `boolean` | `false` | No cell can be edited; the keyboard still moves and copies. |
 | `rowNumbers?` | `boolean` | `true` | A first column with row numbers (default true). |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Snippets: `headerCell` (`Snippet<[SpreadsheetColumn, number]>`): Replaces a column header's text; it may hold controls, whose keys stay out of the grid.
+
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onselectionchange'>`
 
 Forwards other attributes to `<div>`.
 

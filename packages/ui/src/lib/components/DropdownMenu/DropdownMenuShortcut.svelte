@@ -9,8 +9,10 @@
   interface Props {
     /** Platform-neutral spec: `Mod+K`, `Mod+Shift+P`, `Alt+Enter`, `Delete`. */
     keys: string;
+    /** The class of the row that shows it, when it is not a menu row. */
+    class?: string;
   }
-  let { keys }: Props = $props();
+  let { keys, class: className = 'ca-dropdown-item__shortcut' }: Props = $props();
 
   const t = useMessages(shortcutGroup);
   // After mount: the server cannot know the platform, and a guess would flip the keycap during hydration.
@@ -21,6 +23,6 @@
   const fmt = $derived(formatShortcut(keys, apple, t().shortcut));
 </script>
 
-<Kbd class="ca-dropdown-item__shortcut">
+<Kbd class={className}>
   <span aria-hidden="true">{fmt.text}</span><span class="ca-sr-only">{fmt.spoken}</span>
 </Kbd>

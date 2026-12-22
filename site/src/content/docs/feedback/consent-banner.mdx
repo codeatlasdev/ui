@@ -18,10 +18,20 @@ import ChoiceSrc from "~/demos/feedback/consent-banner/Choice.svelte?raw";
 <ConsentBanner {consent} privacyHref="/privacy" />
 ```
 
+```svelte
+<script>
+  let view = $state("closed");
+</script>
+
+<ConsentBanner {consent} bind:view />
+<button onclick={() => (view = "categories")}>Cookie preferences</button>
+```
+
 Render it once, in the root layout. Until the visitor chooses, every category is denied and `createAnalytics` sends nothing (see [Consent and analytics](/docs/getting-started/seo/#consent-and-analytics)).
 
 - **Accept all** and **Reject all** have the same weight: refusing is as easy as accepting. Both are a decision, so the banner does not come back.
 - **Customize** lists Analytics and Marketing (Necessary is on and locked) and saves the draft.
+- A "cookie preferences" link binds `view`: it opens the checkboxes on the saved choice, moves focus into the banner and keeps the consent as it is until the visitor saves. A visitor who already chose also gets **Close** (and Escape), and focus returns to the link.
 - The choice persists in `localStorage`. The banner renders nothing on the server and until it is mounted, so a returning visitor never sees it flash. Bump `version` in `createConsent({ version })` when the purposes change and everyone is asked again; `consent.reset()` withdraws a choice and the banner returns (link it from the footer).
 - English and Portuguese (pt-BR) built in; override the strings through the `consentBanner` i18n group.
 
@@ -30,6 +40,7 @@ Render it once, in the root layout. Until the visitor chooses, every category is
 <Props for="ConsentBanner" rows={[
   { name: "consent", type: "Consent", description: "Required. `createConsent()` from `@codeatlasdev/ui/analytics`. The banner shows while it is undecided." },
   { name: "privacyHref", type: "string", description: "Link to the privacy policy, shown in the banner." },
+  { name: "view", type: "'closed' | 'choices' | 'categories'", default: "'closed'", description: "Bindable. What shows: the first visit opens on `choices` by itself; set `categories` for a preferences link." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
 ]} />
 
