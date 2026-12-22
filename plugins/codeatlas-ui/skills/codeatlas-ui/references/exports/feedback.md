@@ -55,15 +55,15 @@ function redactUrl(url: string): string
 |---|---|---|
 | `ConsoleLine` | `interface ConsoleLine { level: "log" \| "info" \| "warn" \| "error" \| "debug"; text: string; at: number; }` |  |
 | `FeedbackCapture` | `interface FeedbackCapture { start(): void; stop(): void; consoleLines(): ConsoleLine[]; networkEntries(): NetworkEntry[]; screenshot(root?: HTMLElement): Promise<Blob \| null>; }` |  |
-| `FeedbackCaptureOptions` | `interface FeedbackCaptureOptions { ring?: { console?: number; network?: number }; globals?: { console: Console; fetch?: typeof fetch }; exclude?: string; maskSelector?: string; htmlToImage?: () => Promise<HtmlToImageLike>; }` |  |
+| `FeedbackCaptureOptions` | `interface FeedbackCaptureOptions { ring?: { console?: number; network?: number }; globals?: ConsoleSource & { fetch?: typeof fetch }; exclude?: string; maskSelector?: string; htmlToImage?: () => Promise<HtmlToImageLike>; }` |  |
 | `HtmlToImageLike` | `interface HtmlToImageLike { toCanvas( node: HTMLElement, options?: { filter?: (node: Node) => boolean; pixelRatio?: number; cacheBust?: boolean } ): Promise<HTMLCanvasElement>; }` | The part of `html-to-image` the capture uses. |
 | `NetworkEntry` | `interface NetworkEntry { method: string; url: string; status: number \| null; ms: number; at: number; }` |  |
 | `Point` | `type Point = { x: number; y: number };` |  |
 | `Shape` | `type Shape = \| { kind: "rect"; a: Point; b: Point } \| { kind: "arrow"; a: Point; b: Point } \| { kind: "text"; at: Point; text: string };` |  |
 | `StruggleDetector` | `interface StruggleDetector { click(e: { x: number; y: number; target: unknown; at?: number }): void; invalidSubmit(form: unknown): void; validSubmit(form: unknown): void; attach(root?: Document \| HTMLElement): () => void; reset(): void; }` |  |
 | `StruggleGate` | `interface StruggleGate { take(): boolean; }` | Decides whether a signal may be shown. `take()` is true once per session. |
-| `StruggleKind` | `type StruggleKind = "rage-click" \| "invalid-submit";` |  |
-| `StruggleOptions` | `interface StruggleOptions { rageClicks?: { count?: number; windowMs?: number; radius?: number } \| false; invalidSubmits?: number \| false; onSignal: (signal: StruggleSignal) => void; gate?: boolean \| StruggleGate; now?: () => number; }` |  |
+| `StruggleKind` | `type StruggleKind = "rage-click" \| "invalid-submit" \| "dead-click" \| "disabled-click";` |  |
+| `StruggleOptions` | `interface StruggleOptions { rageClicks?: { count?: number; windowMs?: number; radius?: number } \| false; invalidSubmits?: number \| false; deadClicks?: boolean \| { windowMs?: number }; disabledClicks?: boolean \| { count?: number; windowMs?: number }; onSignal: (signal: StruggleSignal) => void; gate?: boolean \| StruggleGate; now?: () => number; }` |  |
 | `StruggleSignal` | `interface StruggleSignal { kind: StruggleKind; target: unknown; count: number; at: number; }` |  |
 
 ### ConsoleLine
@@ -78,8 +78,8 @@ function redactUrl(url: string): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `start` | `() => void` | Starts recording console lines and `fetch` calls. Calling it twice does nothing. |
-| `stop` | `() => void` | Stops and puts `console` and `fetch` back. The buffers keep what they have. |
+| `start` | `() => void` | Starts recording console lines, uncaught errors, unhandled rejections and `fetch` calls. Calling it twice does nothing. |
+| `stop` | `() => void` | Stops, removes the listeners and puts `console` and `fetch` back. The buffers keep what they have. |
 | `consoleLines` | `() => ConsoleLine[]` |  |
 | `networkEntries` | `() => NetworkEntry[]` |  |
 | `screenshot` | `(root?: HTMLElement) => Promise<Blob \| null>` | A PNG of `root` (default `document.body`) without your own UI and with fields and PII pixelated, or `null` when `html-to-image` is missing or fails. Never throws; the live page is not touched. |
@@ -89,7 +89,7 @@ function redactUrl(url: string): string
 | Field | Type | Notes |
 |---|---|---|
 | `ring?` | `{ console?: number; network?: number }` | Buffer sizes. Defaults: 50 console lines, 30 requests. |
-| `globals?` | `{ console: Console; fetch?: typeof fetch }` | Where `console` and `fetch` are patched. Default `globalThis`. |
+| `globals?` | `ConsoleSource & { fetch?: typeof fetch }` | Where `console` and `fetch` are patched and uncaught errors are heard. Default `globalThis`. |
 | `exclude?` | `string` | Selector of what a screenshot leaves out (your own UI). Default `[data-ca-feedback-exclude]`, which `FeedbackPanel` carries. |
 | `maskSelector?` | `string` | Selector of what a screenshot pixelates besides the built-in set. |
 | `htmlToImage?` | `() => Promise<HtmlToImageLike>` | Your own `import("html-to-image")`. Default: the library imports it by name; neither found means no screenshot. |
@@ -124,7 +124,7 @@ function redactUrl(url: string): string
 | `click` | `(e: { x: number; y: number; target: unknown; at?: number }) => void` | One click. `attach()` calls it for you. |
 | `invalidSubmit` | `(form: unknown) => void` | A submit the form refused (native validation or yours). `attach()` listens for the native one. |
 | `validSubmit` | `(form: unknown) => void` | A submit that went through: the count for that form starts over. |
-| `attach` | `(root?: Document \| HTMLElement) => () => void` | Listens on `root` (default `document`) for clicks, `invalid` and `submit`. Returns the way to stop. |
+| `attach` | `(root?: Document \| HTMLElement) => () => void` | Listens on `root` (default `document`) for pointers, clicks, `invalid` and `submit`. Returns the way to stop. |
 | `reset` | `() => void` |  |
 
 ### StruggleGate
@@ -139,6 +139,8 @@ function redactUrl(url: string): string
 |---|---|---|
 | `rageClicks?` | `{ count?: number; windowMs?: number; radius?: number } \| false` | `count` clicks within `windowMs` ms and `radius` px of the first, on the same target. Defaults 3, 800, 40. `false` turns it off. |
 | `invalidSubmits?` | `number \| false` | Invalid submits in a row on one form. Default 2. `false` turns it off. |
+| `deadClicks?` | `boolean \| { windowMs?: number }` | A click on a control that nothing answers within `windowMs` ms (default 1000): no DOM change, navigation, request, layer or focus move. Off by default; `attach()` only. |
+| `disabledClicks?` | `boolean \| { count?: number; windowMs?: number }` | `count` clicks on one disabled or `aria-disabled` control within `windowMs` ms (defaults 2, 3000), once per control. Off by default; `attach()` only. |
 | `onSignal` | `(signal: StruggleSignal) => void` |  |
 | `gate?` | `boolean \| StruggleGate` | `true` lets one signal through per browser session (`createSessionGate()`); or your own gate. Default: every signal. |
 | `now?` | `() => number` | Clock for events without `at`. Default `performance.now()`. |

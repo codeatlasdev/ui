@@ -49,8 +49,9 @@
   const row = (r: unknown): string[] => Array.from({ length: cols }, (_, c) => (Array.isArray(r) && typeof r[c] === 'string' ? (r[c] as string) : ''));
 </script>
 
-{#if field.kind === 'short' || field.kind === 'plain' || field.kind === 'url'}
-  <TextField {label} value={text} oninput={onchange} {error} inputmode={field.kind === 'url' ? 'url' : undefined} />
+{#if field.kind === 'short' || field.kind === 'plain' || field.kind === 'url' || field.kind === 'number' || (field.kind === 'color' && field.optional)}
+  <!-- An optional colour is text: the picker cannot go back to empty. -->
+  <TextField {label} value={typeof value === 'number' ? String(value) : text} oninput={onchange} {error} inputmode={field.kind === 'url' ? 'url' : field.kind === 'number' ? 'numeric' : undefined} />
 {:else if field.kind === 'text' || field.kind === 'code'}
   <TextArea {label} value={text} oninput={onchange} {error} rows={field.kind === 'code' ? 6 : 3} class={field.kind === 'code' ? 'ca-field-editor__mono' : ''} />
 {:else if field.kind === 'color'}

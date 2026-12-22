@@ -43,9 +43,19 @@ A card fixed to the bottom end of the screen that shows while `signal` is set. I
   { name: "ondismiss", type: "() => void", description: "The person said not now, or pressed Escape." },
 ]} />
 
+Two more kinds are off until you ask for them:
+
+```js
+createStruggleDetector({ deadClicks: true, disabledClicks: { count: 2 }, onSignal }).attach();
+```
+
+A `dead-click` needs a button, a role or `cursor: pointer`, so clicks on text do not count. A page that changes its DOM all the time reports none. A `disabled-click` is read from pointer events, because a disabled button dispatches no click.
+
 <Props title="createStruggleDetector options" for="none" rows={[
   { name: "rageClicks", type: "{ count?, windowMs?, radius? } | false", default: "{ count: 3, windowMs: 800, radius: 40 }", description: "Repeated clicks." },
   { name: "invalidSubmits", type: "number | false", default: "2", description: "Refused submits in a row on one form." },
+  { name: "deadClicks", type: "boolean | { windowMs? }", default: "false", description: "A click on a control that nothing answers in 1000 ms: no DOM change, navigation, request, layer or focus move." },
+  { name: "disabledClicks", type: "boolean | { count?, windowMs? }", default: "false", description: "Repeated clicks on a disabled or `aria-disabled` control (2 in 3000 ms), once per control." },
   { name: "onSignal", type: "(signal: StruggleSignal) => void", description: "Called with each signal that passes the gate." },
   { name: "gate", type: "boolean | { take(): boolean }", description: "`true`: one signal per session." },
   { name: "now", type: "() => number", default: "performance.now", description: "Clock for events without a time." },

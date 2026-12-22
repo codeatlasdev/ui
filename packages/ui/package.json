@@ -220,7 +220,8 @@
 			"default": "./dist/pdf/index.js"
 		},
 		"./print": {
-			"types": "./dist/print/index.d.ts",
+			"types": "./dist/print/viewer.d.ts",
+			"svelte": "./dist/print/viewer.js",
 			"default": "./dist/print/index.js"
 		},
 		"./social": {

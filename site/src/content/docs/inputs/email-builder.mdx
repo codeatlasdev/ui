@@ -25,6 +25,13 @@ import Props from "~/components/docs/Props.astro";
 
 It is plain JSON. `serializeEmailDesign(design)` and `parseEmailDesign(text)` go to text and back without loss, and `parseEmailDesign` keeps what the editor does not know (an extra field, a block type of a newer version) instead of dropping it. A missing setting takes its default; a shape that is not a design throws.
 
+A block can override the design. A button takes `backgroundColor` and `textColor` (`#rrggbb`); every block but the spacer takes `padding` (0 to 64 px on all sides, instead of the 16 px below it); a spacer takes any `height` from 1 to 400. Empty or absent keeps the default.
+
+```json
+{ "id": "1", "type": "button", "label": "Item A", "url": "https://example.com", "backgroundColor": "#1d4ed8", "textColor": "#ffffff", "padding": "8" }
+{ "id": "2", "type": "spacer", "height": "40" }
+```
+
 ## The HTML
 
 `renderEmailHtml(design, { lang })` writes a complete document the way mail clients agree on:

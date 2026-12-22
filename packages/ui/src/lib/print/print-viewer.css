@@ -1,0 +1,119 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    dialog.ca-dialog.ca-print-viewer {
+      --ca-print-paper: oklch(1 0 0);
+      inset: var(--ca-app-top, 0px) 0 auto 0;
+      margin-block: 0;
+      inline-size: 100vw;
+      max-inline-size: none;
+      block-size: var(--ca-app-h);
+      max-block-size: var(--ca-app-h);
+      border: 0;
+      border-radius: 0;
+      box-sizing: border-box;
+      padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
+    }
+    .ca-print-viewer .ca-dialog__body {
+      flex: 1 1 auto;
+      min-block-size: 0;
+    }
+    .ca-print-viewer__layout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-4);
+    }
+    .ca-print-viewer__panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-3);
+      min-inline-size: 0;
+    }
+    .ca-print-viewer__stage {
+      min-inline-size: 0;
+      overflow: auto;
+      padding: var(--ca-space-4);
+      border-radius: var(--ca-radius-md);
+      background: var(--ca-surface-sunken);
+    }
+    .ca-print-viewer__page {
+      inline-size: var(--ca-print-page-width);
+      margin-inline: auto;
+      background: var(--ca-print-paper);
+      color: var(--ca-text-primary);
+      box-shadow: var(--ca-surface-shadow);
+    }
+    @media screen and (min-width: 900px) {
+      .ca-print-viewer__layout--panel {
+        --ca-print-panel-width: 18rem;
+        display: grid;
+        grid-template-columns: var(--ca-print-panel-width) minmax(0, 1fr);
+        block-size: 100%;
+      }
+      .ca-print-viewer__layout:not(.ca-print-viewer__layout--panel),
+      .ca-print-viewer__layout:not(.ca-print-viewer__layout--panel) .ca-print-viewer__stage {
+        min-block-size: 100%;
+      }
+      .ca-print-viewer__layout--panel > * {
+        overflow: auto;
+      }
+    }
+    @media (forced-colors: active) {
+      .ca-print-viewer__page {
+        border: var(--ca-border-width) solid CanvasText;
+      }
+    }
+
+    /* Only the document reaches paper. Every other child of `body` leaves the flow (no blank pages), and the
+       dialog is laid out as an ordinary block that can run over several pages. */
+    @media print {
+      html:has(.ca-print-viewer),
+      body:has(.ca-print-viewer) {
+        position: static !important;
+        overflow: visible !important;
+        block-size: auto !important;
+        min-block-size: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+      }
+      body:has(> dialog.ca-print-viewer) > :not(dialog.ca-print-viewer) {
+        display: none !important;
+      }
+      dialog.ca-dialog.ca-print-viewer {
+        position: absolute !important;
+        inset: 0 0 auto 0 !important;
+        display: block !important;
+        inline-size: 100% !important;
+        block-size: auto !important;
+        max-block-size: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+        animation: none !important;
+        transform: none !important;
+      }
+      dialog.ca-dialog.ca-print-viewer::backdrop,
+      .ca-print-viewer .ca-dialog__header,
+      .ca-print-viewer .ca-dialog__actions,
+      .ca-print-viewer__panel {
+        display: none !important;
+      }
+      .ca-print-viewer .ca-dialog__body,
+      .ca-print-viewer__layout,
+      .ca-print-viewer__stage {
+        display: block !important;
+        block-size: auto !important;
+        min-block-size: 0 !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        background: none !important;
+      }
+      .ca-print-viewer__page {
+        max-inline-size: 100%;
+        border: 0;
+        box-shadow: none;
+        print-color-adjust: exact;
+      }
+    }
+}

@@ -462,3 +462,4 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5073 | A record's tab | layout/aside-split | AsideSplit, Badge, Card, FormSection, PropertyList, PropertyRow, TextField |
 | 5074 | Conversation list | display/feed-list | Avatar, ConversationItem, FeedList |
 | 5075 | Assistant window | feedback/floating-window | Button, FloatingWindow, Text |
+| 5076 | Basic | feedback/print-viewer | Button, Switch, PrintViewer |

@@ -1,0 +1,36 @@
+{
+	"summary": "A full-screen print preview of a short order, with a switch that shows or hides the prices.",
+	"use": "Checking a document and choosing its options before printing it.",
+	"spec": [
+		"`<PrintViewer bind:open title=\"Order 1\">` with a `panel` and a `document` snippet",
+		"The panel holds `<Switch label=\"Show prices\" bind:checked={prices} />`",
+		"The document is a heading and two lines, `Item A` and `Item B`, each with a price",
+		"Trigger is `<Button variant=\"outlined\" onclick={() => (open = true)}>` labelled Preview order"
+	],
+	"tags": ["print", "preview", "document", "modal", "options"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "feedback",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Button", "PrintViewer", "Switch"],
+		"aliases": ["print preview", "print dialog"],
+		"related": ["242"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-22",
+		"review": {
+			"industry": "pending"
+		},
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "split",
+		"colorMode": "both",
+		"density": "regular"
+	}
+}

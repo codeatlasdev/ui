@@ -42,6 +42,7 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/content`]: "content/index.ts",
 	[`${PKG}/editor`]: "editor/index.ts",
 	[`${PKG}/shell/sidebar`]: "shell/sidebar.ts",
+	[`${PKG}/print`]: "print/viewer.ts",
 };
 
 /** Entries whose non-component exports are documented: specifier → source file (mirrors package.json#exports). */
@@ -58,7 +59,6 @@ export const API_ENTRIES: Record<string, string> = {
 	[`${PKG}/astro`]: "integrations/astro/index.ts",
 	[`${PKG}/pwa`]: "pwa/index.ts",
 	[`${PKG}/pdf`]: "pdf/index.ts",
-	[`${PKG}/print`]: "print/index.ts",
 	[`${PKG}/agent`]: "agent/index.ts",
 	[`${PKG}/state`]: "state/index.ts",
 	[`${PKG}/actions`]: "actions/index.ts",

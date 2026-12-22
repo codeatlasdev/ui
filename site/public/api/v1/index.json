@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 457,
+	"count": 458,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,13 +8,13 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 418,
+			"component": 419,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
 			"component/display": 83,
-			"component/feedback": 43,
+			"component/feedback": 44,
 			"component/foundation": 19,
 			"component/input": 105,
 			"component/layout": 77,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 440,
+			"default": 441,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 276
+			"subtle": 277
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 41,
 			"hover": 85,
-			"keyboard": 329,
+			"keyboard": 330,
 			"none": 85,
-			"press": 284,
+			"press": 285,
 			"scroll": 25
 		},
 		"layout": {
@@ -59,27 +59,27 @@
 			"grid": 43,
 			"overlay": 54,
 			"single-column": 144,
-			"split": 20,
+			"split": 21,
 			"stack": 179,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 455,
+			"both": 456,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 382
+			"regular": 383
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 457,
+			"css": 458,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 417,
+			"css": 418,
 			"js-light": 40
 		},
 		"component": {
@@ -105,7 +105,7 @@
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 127,
+			"Button": 128,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -234,6 +234,7 @@
 			"PinInput": 2,
 			"Popover": 3,
 			"PreviewStage": 2,
+			"PrintViewer": 1,
 			"Progress": 4,
 			"PropertyList": 4,
 			"PropertyRow": 4,
@@ -281,7 +282,7 @@
 			"StrikeThrough": 1,
 			"Surface": 7,
 			"SwatchGroup": 2,
-			"Switch": 13,
+			"Switch": 14,
 			"TableGroupRow": 1,
 			"TableOfContents": 1,
 			"TableRow": 1,
@@ -768,6 +769,7 @@
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["RadioGroup"],"aliases":["theme picker","image radio","visual picker","thumbnail picker"],"related":["034","037"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5072","path":"inputs/radio/Tiles","title":"Theme tiles","summary":"Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.","use":"One choice among things people recognize by sight: a theme, a cover, a thumbnail, a layout.","tags":["radio-group","radio","cards","theme","picker","thumbnail"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["keyboard","press"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AsideSplit","Badge","Card","FormSection","PropertyList","PropertyRow","TextField"],"aliases":["two columns","side column","record summary","sticky sidebar"],"related":["600"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5073","path":"layout/aside-split/RecordTab","title":"A record's tab","summary":"The tab of a deal: a form section and a summary aside that repeats the names as they are typed.","use":"A region of a page (a tab, a step) that needs a companion column of its own.","tags":["aside","split","layout","record","sticky","summary"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard","scroll"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Avatar","ConversationItem","FeedList"],"aliases":["conversation list","chat list","inbox list","selectable list","thread picker"],"related":["5065"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5074","path":"display/feed-list/Conversations","title":"Conversation list","summary":"A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.","use":"The master column of an inbox, a support desk or a chat app: pick one conversation with the mouse or the keyboard.","tags":["feed-list","conversation-item","inbox","listbox","avatar"],"names":[]},
-		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FloatingWindow","Text"],"aliases":["floating panel","draggable window","assistant window","picture in picture panel"],"related":["090","5069"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5075","path":"feedback/floating-window/Assistant","title":"Assistant window","summary":"A button that opens a floating assistant window with two lines of help, draggable, resizable, expandable and minimisable.","use":"An assistant, a help panel or a tool palette that stays open while the user works on the page behind it.","tags":["floating-window","assistant","drag","resize","dock","non-modal"],"names":[]}
+		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FloatingWindow","Text"],"aliases":["floating panel","draggable window","assistant window","picture in picture panel"],"related":["090","5069"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5075","path":"feedback/floating-window/Assistant","title":"Assistant window","summary":"A button that opens a floating assistant window with two lines of help, draggable, resizable, expandable and minimisable.","use":"An assistant, a help panel or a tool palette that stays open while the user works on the page behind it.","tags":["floating-window","assistant","drag","resize","dock","non-modal"],"names":[]},
+		{"kind":"component","subtype":"feedback","tech":["css"],"cost":"css","components":["Button","PrintViewer","Switch"],"aliases":["print preview","print dialog"],"related":["242"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"split","colorMode":"both","density":"regular","id":"5076","path":"feedback/print-viewer/Basic","title":"Basic","summary":"A full-screen print preview of a short order, with a switch that shows or hides the prices.","use":"Checking a document and choosing its options before printing it.","tags":["print","preview","document","modal","options"],"names":[]}
 	]
 }

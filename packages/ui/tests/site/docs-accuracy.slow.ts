@@ -205,7 +205,7 @@ const ENTRY_FILES: Record<string, string> = {
 	"@codeatlasdev/ui/commerce": join(LIB, "commerce/index.ts"),
 	"@codeatlasdev/ui/qr": join(LIB, "qr/index.ts"),
 	"@codeatlasdev/ui/pdf": join(LIB, "pdf/index.ts"),
-	"@codeatlasdev/ui/print": join(LIB, "print/index.ts"),
+	"@codeatlasdev/ui/print": join(LIB, "print/viewer.ts"),
 	"@codeatlasdev/ui/social": join(LIB, "social/index.ts"),
 	"@codeatlasdev/ui/consent": join(LIB, "consent/index.ts"),
 	"@codeatlasdev/ui/feedback": join(LIB, "feedback/index.ts"),

@@ -16,7 +16,13 @@ The installed package outranks this file: `get_component("VideoPlayer")` (MCP) a
 | `rates?` | `number[]` | `[1, 1.25, 1.5]` | Playback speeds the rate button cycles through. |
 | `preload?` | `'none' \| 'metadata'` | `'none'` | `none` loads nothing until the first interaction; `metadata` reads the length at once. |
 | `autoplay?` | `boolean` | `false` | Starts by itself. Needs `muted`, and is ignored under `prefers-reduced-motion`. |
-| `muted?` | `boolean` | `false` | Starts muted. |
+| `muted?` | `boolean` | `false` | `bind:` Bindable. Starts muted, and follows the mute button. |
+| `rate?` | `number` |  | `bind:` Bindable. Playback speed. Default: the first of `rates`. |
+| `captions?` | `boolean` | `false` | `bind:` Bindable. Captions on. |
+| `volume?` | `number` |  | `bind:` Bindable, 0 to 1. Given, the player shows a volume slider. |
+| `pip?` | `boolean` | `false` | A picture-in-picture button, where the browser supports it. |
+| `startAt?` | `number` |  | Seconds where the first play starts. |
+| `onpreferencechange?` | `(preferences: { rate: number; captions: boolean; muted: boolean; volume: number \| undefined }) => void` |  | The person changed the speed, captions, mute or volume. |
 | `loop?` | `boolean` | `false` | Starts over at the end. |
 | `immersive?` | `boolean` | `true` | Vertical video on a phone opens immersive on play. |
 | `label?` | `string` |  | Name of the player when there is no `title`. Defaults to the localized "Video". |
@@ -32,9 +38,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onplay' \| 'onpa
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video__chapter` `ca-video__chapter-title` `ca-video__close` `ca-video__cue` `ca-video__error` `ca-video__fill` `ca-video__frame` `ca-video__lang` `ca-video__media` `ca-video__overlay` `ca-video__play` `ca-video__play-icon` `ca-video__row` `ca-video__scrub` `ca-video__spacer` `ca-video__track`
+Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video__chapter` `ca-video__chapter-title` `ca-video__close` `ca-video__cue` `ca-video__error` `ca-video__fill` `ca-video__frame` `ca-video__lang` `ca-video__media` `ca-video__overlay` `ca-video__play` `ca-video__play-icon` `ca-video__row` `ca-video__scrub` `ca-video__spacer` `ca-video__track` `ca-video__volume`
 
-Variables: `--ca-video-aspect` `--ca-video-bg` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-fg` `--ca-video-max-h`
+Variables: `--ca-video-aspect` `--ca-video-bg` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-fg` `--ca-video-max-h` `--ca-video-volume-width`
 
 Data attributes: `data-dragging`, `data-immersive`
 

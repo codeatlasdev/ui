@@ -177,6 +177,13 @@
     .ca-video__btn:disabled {
       opacity: 0.5;
     }
+    .ca-video__volume {
+      --ca-video-volume-width: 5rem;
+      flex: 0 1 var(--ca-video-volume-width);
+      min-inline-size: 0;
+      min-block-size: var(--ca-touch-target);
+      accent-color: var(--ca-video-fg);
+    }
     .ca-video__lang {
       min-block-size: var(--ca-touch-target);
       max-inline-size: 9rem;
@@ -215,6 +222,9 @@
     }
 
     @media (forced-colors: active) {
+      .ca-video__volume {
+        accent-color: auto;
+      }
       .ca-video__fill {
         background: Highlight;
         forced-color-adjust: none;

@@ -1,0 +1,44 @@
+---
+title: PrintViewer
+description: A full-screen preview of a document with an options panel and a Print button that prints only the document.
+group: Feedback
+order: 16
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Basic from "~/demos/feedback/print-viewer/Basic.svelte";
+import BasicSrc from "~/demos/feedback/print-viewer/Basic.svelte?raw";
+
+```svelte
+<script>
+  import { PrintViewer } from "@codeatlasdev/ui/print";
+
+  let open = $state(false);
+</script>
+
+<PrintViewer bind:open title="Invoice 1" pageWidth="210mm" {ready}>
+  {#snippet panel()}…{/snippet}
+  {#snippet document()}…{/snippet}
+</PrintViewer>
+```
+
+<Demo code={BasicSrc}>
+  <Basic client:load />
+</Demo>
+
+The button, **Ctrl** or **Cmd** + **Enter** and the browser's own print command all write only the document: the app behind it, the header and the panel stay off the paper. Keep `ready` false while the document loads its data. On a phone the panel sits above the preview.
+
+The document is drawn on light paper in every theme. Paper size and margins are the browser's; add your own `@page` rule to change them.
+
+`PrintViewer` comes with the `svelte` export condition of `@codeatlasdev/ui/print`; the label functions of the same path still work in plain Node.
+
+<Props for="PrintViewer" rows={[
+  { name: "open", type: "boolean", default: "false", description: "Bindable." },
+  { name: "document", type: "Snippet", description: "What is printed. Required." },
+  { name: "panel", type: "Snippet", description: "Options beside the preview. Never printed." },
+  { name: "title", type: "string", default: "'Print preview'", description: "Name of the document, in the header." },
+  { name: "pageWidth", type: "string", default: "'210mm'", description: "Width of the page, any CSS length." },
+  { name: "ready", type: "boolean", default: "true", description: "`false` disables Print and the shortcut." },
+  { name: "onOpenChange", type: "(open: boolean) => void", description: "The viewer opened or closed." },
+  { name: "class", type: "string", default: "''", description: "Extra class on the dialog." },
+]} />

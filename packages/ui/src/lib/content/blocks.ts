@@ -5,7 +5,6 @@
 // them can drift from the others. Text fields hold a small inline Markdown (bold, italic, code, link) and
 // never HTML.
 
-import { type Inline, parseInline } from "../markdown/parse.js";
 import { markdownHref } from "../markdown/safe.js";
 
 export type Field =
@@ -15,7 +14,10 @@ export type Field =
 	| { kind: "plain"; max?: number; required?: boolean; silent?: boolean; label?: string }
 	| { kind: "code"; max?: number; required?: boolean; label?: string }
 	| { kind: "url"; required?: boolean; absolute?: boolean; label?: string }
-	| { kind: "color"; label?: string }
+	/** `optional`: empty is allowed (the default colour then applies). */
+	| { kind: "color"; optional?: boolean; label?: string }
+	/** A whole number from `min` to `max`, kept as its digits; empty is allowed. */
+	| { kind: "number"; min: number; max: number; default?: number; label?: string }
 	| { kind: "enum"; options: readonly string[]; label?: string }
 	| { kind: "bool"; label?: string }
 	| { kind: "strings"; min?: number; max?: number; label?: string }
@@ -35,7 +37,7 @@ export interface BlockDef {
 }
 
 export type FieldValue<F> = F extends {
-	kind: "text" | "short" | "plain" | "code" | "url" | "color";
+	kind: "text" | "short" | "plain" | "code" | "url" | "color" | "number";
 }
 	? string
 	: F extends { kind: "enum"; options: readonly (infer O)[] }
@@ -101,6 +103,8 @@ export function emptyValue(field: Field): unknown {
 			return field.options[0];
 		case "bool":
 			return false;
+		case "number":
+			return String(field.default ?? "");
 		case "strings":
 		case "grid":
 		case "list":
@@ -147,8 +151,15 @@ function check(field: Field, value: unknown, path: string, report: Report): void
 			return;
 		}
 		case "color":
+			if (field.optional && !str(value)) return;
 			if (!/^#[0-9a-f]{6}$/i.test(str(value))) report(path, "invalid-color");
 			return;
+		case "number": {
+			const v = String(value ?? "");
+			if (v && !(/^\d+$/.test(v) && Number(v) >= field.min && Number(v) <= field.max))
+				report(path, "invalid-option");
+			return;
+		}
 		case "enum":
 			if (typeof value !== "string" || !field.options.includes(value))
 				report(path, "invalid-option");
@@ -294,64 +305,4 @@ export const contentBlocks = defineBlocks({
 
 export type ContentBlock = BlockOf<(typeof contentBlocks)["schema"]>;
 
-const flat = (nodes: Inline[]): string =>
-	nodes
-		.map((n) => (n.t === "text" || n.t === "code" ? n.v : n.t === "br" ? "\n" : flat(n.c)))
-		.join("");
-
-/** Plain text of an inline-Markdown source: what a reader sees. */
-export const inlineText = (src: string): string => flat(parseInline(src));
-
-export interface BlockLabels {
-	/** Label of each callout tone, shown (and read) before its text. */
-	callout: Readonly<Record<string, string>>;
-}
-
-function fieldText(field: Field, value: unknown, out: string[]): void {
-	const push = (s: string) => {
-		if (s) out.push(s);
-	};
-	const each = (v: unknown) => (Array.isArray(v) ? v : []);
-	switch (field.kind) {
-		case "text":
-		case "short":
-			push(inlineText(str(value)).trim());
-			break;
-		case "plain":
-			if (!field.silent) push(str(value).trim());
-			break;
-		case "code":
-			push(str(value));
-			break;
-		case "strings":
-			for (const v of each(value)) push(inlineText(str(v)).trim());
-			break;
-		case "grid":
-			for (const row of each(value)) for (const v of each(row)) push(inlineText(str(v)).trim());
-			break;
-		case "list":
-			for (const it of each(value))
-				for (const [name, f] of Object.entries(field.item))
-					fieldText(f, (it as Record<string, unknown>)?.[name], out);
-	}
-}
-
-/**
- * The text a reader gets from one block, in reading order: the same list the page and the PDF show, so
- * a test (or a search index) can compare them. An unknown type has none.
- */
-export function blockText(
-	block: Block,
-	set: Pick<BlockSet<Readonly<Record<string, BlockDef>>>, "schema">,
-	labels?: BlockLabels
-): string[] {
-	const def = set.schema[block.type];
-	if (!def) return [];
-	const out: string[] = [];
-	if (block.type === "callout" && labels) {
-		const label = labels.callout[str(block.tone)];
-		if (label) out.push(label);
-	}
-	for (const [name, f] of Object.entries(def.fields)) fieldText(f, block[name], out);
-	return out;
-}
+export { type BlockLabels, blockText, inlineText } from "./block-text.js";

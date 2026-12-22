@@ -1,6 +1,7 @@
 // ─── What a report carries besides the screenshot: the latest console lines and requests ───────
+import { type ConsoleSource, captureConsole } from "./capture-console.js";
 import { DEFAULT_EXCLUDE, findMaskBoxes, pixelate } from "./mask.js";
-import { redactPii, redactUrl } from "./redact.js";
+import { redactUrl } from "./redact.js";
 import { createRing } from "./ring.js";
 
 export interface ConsoleLine {
@@ -23,8 +24,8 @@ export interface NetworkEntry {
 export interface FeedbackCaptureOptions {
 	/** Buffer sizes. Defaults: 50 console lines, 30 requests. */
 	ring?: { console?: number; network?: number };
-	/** Where `console` and `fetch` are patched. Default `globalThis`. */
-	globals?: { console: Console; fetch?: typeof fetch };
+	/** Where `console` and `fetch` are patched and uncaught errors are heard. Default `globalThis`. */
+	globals?: ConsoleSource & { fetch?: typeof fetch };
 	/** Selector of what a screenshot leaves out (your own UI). Default `[data-ca-feedback-exclude]`, which `FeedbackPanel` carries. */
 	exclude?: string;
 	/** Selector of what a screenshot pixelates besides the built-in set. */
@@ -42,9 +43,9 @@ export interface HtmlToImageLike {
 }
 
 export interface FeedbackCapture {
-	/** Starts recording console lines and `fetch` calls. Calling it twice does nothing. */
+	/** Starts recording console lines, uncaught errors, unhandled rejections and `fetch` calls. Calling it twice does nothing. */
 	start(): void;
-	/** Stops and puts `console` and `fetch` back. The buffers keep what they have. */
+	/** Stops, removes the listeners and puts `console` and `fetch` back. The buffers keep what they have. */
 	stop(): void;
 	consoleLines(): ConsoleLine[];
 	networkEntries(): NetworkEntry[];
@@ -58,44 +59,15 @@ async function importEngine(): Promise<HtmlToImageLike> {
 	return (await import(/* @vite-ignore */ name)) as HtmlToImageLike;
 }
 
-const LEVELS = ["log", "info", "warn", "error", "debug"] as const;
-
-function text(args: unknown[]): string {
-	return redactPii(
-		args
-			.map((a) => {
-				if (typeof a === "string") return a;
-				if (a instanceof Error) return a.stack ?? a.message;
-				try {
-					return JSON.stringify(a) ?? String(a);
-				} catch {
-					return "[unserializable]";
-				}
-			})
-			.join(" ")
-	);
-}
-
 export function createFeedbackCapture(options: FeedbackCaptureOptions = {}): FeedbackCapture {
-	const g =
-		options.globals ?? (globalThis as unknown as { console: Console; fetch?: typeof fetch });
+	const g = options.globals ?? (globalThis as unknown as ConsoleSource & { fetch?: typeof fetch });
 	const consoleRing = createRing<ConsoleLine>(options.ring?.console ?? 50);
 	const networkRing = createRing<NetworkEntry>(options.ring?.network ?? 30);
 	let restore: (() => void) | null = null;
 
 	function start() {
 		if (restore) return;
-		const undo: (() => void)[] = [];
-		for (const level of LEVELS) {
-			const original = g.console[level];
-			g.console[level] = (...args: unknown[]) => {
-				consoleRing.push({ level, text: text(args), at: Date.now() });
-				original.apply(g.console, args);
-			};
-			undo.push(() => {
-				g.console[level] = original;
-			});
-		}
+		const undo: (() => void)[] = [captureConsole(g, consoleRing)];
 		const originalFetch = g.fetch;
 		if (originalFetch) {
 			g.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
