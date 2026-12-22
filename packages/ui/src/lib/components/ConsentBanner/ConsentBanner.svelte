@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import type { Consent, ConsentChoices } from '../../analytics/consent.js';
   import { consentBanner } from '../../i18n/groups/consentBanner.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -8,6 +8,10 @@
   import { announce } from '../../utils/announce.js';
   import Button from '../Button/Button.svelte';
   import Checkbox from '../Checkbox/Checkbox.svelte';
+  import { consentFocus } from './consent-focus.js';
+  import './consent-banner.css';
+
+  type View = 'closed' | 'choices' | 'categories';
 
   /** Other attributes go to the root `<section>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-labelledby'> {
@@ -15,36 +19,63 @@
     consent: Consent;
     /** Link to the privacy policy, shown inside the banner. */
     privacyHref?: string;
+    /**
+     * What shows. Bind it for a "cookie preferences" link: `'categories'` opens the checkboxes on the saved
+     * choice and moves focus in; the consent changes only when the visitor saves.
+     */
+    view?: View;
     class?: string;
   }
 
-  let { consent, privacyHref, class: className = '', ...rest }: Props = $props();
+  let { consent, privacyHref, view = $bindable('closed'), class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(consentBanner);
 
-  // Hidden until mounted: the server cannot know the stored choice, so nothing is rendered there and a
-  // returning visitor never sees the banner flash.
-  let open = $state(false);
-  let customizing = $state(false);
+  // Nothing until mounted: the server cannot know the stored choice, so a returning visitor never sees a flash.
+  let mounted = $state(false);
+  let decided = $state(false);
   let draft = $state<ConsentChoices>({ analytics: false, marketing: false });
+  let section = $state<HTMLElement>();
+  const focus = consentFocus(() => section);
+  // The view the banner set itself: a different one comes from the app.
+  let own: View = 'closed';
 
   onMount(() => {
     const sync = () => {
-      open = !consent.decided;
-      if (!open) customizing = false;
+      decided = consent.decided;
+      if (!decided && view === 'closed') own = view = 'choices';
     };
     sync();
-    return consent.subscribe(sync);
+    mounted = true;
+    return consent.subscribe(() => {
+      sync();
+      if (decided && view !== 'closed') show('closed');
+    });
   });
+
+  $effect.pre(() => {
+    if (view === 'categories') draft = { ...consent.choices };
+  });
+
+  $effect(() => {
+    const next = view;
+    if (mounted) untrack(() => next !== own && show(next));
+  });
+
+  function show(next: View) {
+    own = view = next;
+    if (next === 'closed') focus.leave();
+    else focus.enter();
+  }
 
   function decide(choose: () => void) {
     choose();
     announce(t().consentBanner.saved);
   }
 
-  function customize() {
-    draft = { ...consent.choices };
-    customizing = true;
+  function onkeydown(e: KeyboardEvent & { currentTarget: HTMLElement }) {
+    rest.onkeydown?.(e);
+    if (e.key === 'Escape' && decided && !e.defaultPrevented) show('closed');
   }
 
   const categories = [
@@ -53,15 +84,21 @@
   ] as const;
 </script>
 
-{#if open}
-  <section {...rest} {@attach fixedBar('bottom', { reserve: false })} class="ca-consent {className}" aria-labelledby="ca-consent-title" aria-describedby="ca-consent-text{rest['aria-describedby'] ? ' ' + rest['aria-describedby'] : ''}">
+{#if mounted && view !== 'closed'}
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <section {...rest} bind:this={section} tabindex="-1" {onkeydown} {@attach fixedBar('bottom', { reserve: false })} class="ca-consent {className}" aria-labelledby="ca-consent-title" aria-describedby="ca-consent-text{rest['aria-describedby'] ? ' ' + rest['aria-describedby'] : ''}">
     <p class="ca-consent__title" id="ca-consent-title">{t().consentBanner.title}</p>
     <p class="ca-consent__text" id="ca-consent-text">
       {t().consentBanner.description}
       {#if privacyHref}<a class="ca-consent__link" href={privacyHref}>{t().consentBanner.policy}</a>{/if}
     </p>
 
-    {#if customizing}
+    <!-- A visitor who already chose can leave without changing anything. -->
+    {#snippet close()}
+      {#if decided}<Button size="sm" variant="ghost" onclick={() => show('closed')}>{t().consentBanner.close}</Button>{/if}
+    {/snippet}
+
+    {#if view === 'categories'}
       <fieldset class="ca-consent__options">
         <legend class="ca-sr-only">{t().consentBanner.customize}</legend>
         <div class="ca-consent__option">
@@ -76,7 +113,8 @@
         {/each}
       </fieldset>
       <div class="ca-consent__actions">
-        <Button size="sm" variant="ghost" onclick={() => (customizing = false)}>{t().consentBanner.back}</Button>
+        <Button size="sm" variant="ghost" onclick={() => show('choices')}>{t().consentBanner.back}</Button>
+        {@render close()}
         <Button size="sm" variant="outlined" onclick={() => decide(() => consent.save({ ...draft }))}>
           {t().consentBanner.save}
         </Button>
@@ -84,7 +122,8 @@
     {:else}
       <!-- Reject sits next to Accept with the same look: refusing is as easy as accepting. -->
       <div class="ca-consent__actions">
-        <Button size="sm" variant="ghost" onclick={customize}>{t().consentBanner.customize}</Button>
+        {@render close()}
+        <Button size="sm" variant="ghost" onclick={() => show('categories')}>{t().consentBanner.customize}</Button>
         <Button size="sm" variant="outlined" onclick={() => decide(() => consent.reject())}>
           {t().consentBanner.rejectAll}
         </Button>
@@ -95,72 +134,3 @@
     {/if}
   </section>
 {/if}
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-consent {
-      position: fixed;
-      inset-inline: var(--ca-space-3);
-      inset-block-end: max(var(--ca-space-3), var(--ca-safe-bottom));
-      z-index: var(--ca-z-snackbar);
-      margin-inline: auto;
-      max-width: calc(var(--ca-space-8) * 9);
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-4);
-      border-radius: var(--ca-radius-md);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      background: var(--ca-surface-raised);
-      color: var(--ca-text-primary);
-      box-shadow: var(--ca-shadow-md);
-    }
-
-    .ca-consent__title {
-      margin: 0;
-      font-size: var(--ca-font-size-body1);
-      font-weight: var(--ca-font-weight-semibold);
-    }
-
-    .ca-consent__text,
-    .ca-consent__hint {
-      margin: 0;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-      line-height: var(--ca-line-height-relaxed);
-    }
-
-    .ca-consent__link {
-      color: var(--ca-brand-main);
-      text-underline-offset: var(--ca-space-0-5);
-    }
-
-    .ca-consent__options {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-      margin: 0;
-      padding: 0;
-      border: none;
-    }
-
-    .ca-consent__option {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-0-5);
-    }
-
-    .ca-consent__option .ca-consent__hint {
-      padding-inline-start: var(--ca-space-6);
-    }
-
-    .ca-consent__actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: var(--ca-space-2);
-      margin-top: var(--ca-space-1);
-    }
-}
-</style>
