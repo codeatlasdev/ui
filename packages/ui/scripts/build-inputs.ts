@@ -20,6 +20,7 @@ export const INPUTS = [
 	"packages/ui/tsconfig.json",
 	"packages/ui/scripts/prune-dist.ts",
 	"packages/ui/scripts/content-hash.ts",
+	"scripts/lib/cli.ts",
 	"site/src/demos",
 	"site/src/data",
 	"site/src/lib/changelog",

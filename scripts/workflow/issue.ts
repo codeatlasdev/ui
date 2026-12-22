@@ -3,19 +3,22 @@
  * Issue workflow, the same for contributors and agents. One issue = one worktree = one branch =
  * one draft PR, announced on the issue the moment work starts.
  *
- *   bun run issue:start <n>    claim issue n: worktree ../ui-worktrees/<n>-<slug> on <type>/<n>-<slug>,
- *                              draft PR "Closes #n", label "in progress", assign you, comment on the issue
- *   bun run issue:status       open issues with their owner and PR
- *   bun run issue:triage       before any batch (scripts/workflow/issue-triage.ts)
- *   bun run issue:done <n>     after the PR merged (or closed): remove the worktree and local branch
- *
  * Needs an authenticated `gh`. Never touches other worktrees or branches.
  */
 import { existsSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { $ } from "bun";
-import { type Issue, issue, linkedPrs, prFor } from "./issue-gh.ts";
-import { blockingPrs, mainCheckout, prTitle, removeWorktree, worktrees } from "./issue-lib.ts";
+import { cli, refuse } from "../lib/cli.ts";
+import { issue, linkedPrs, prFor } from "./issue-gh.ts";
+import {
+	blockingPrs,
+	issueArg,
+	mainCheckout,
+	prTitle,
+	removeWorktree,
+	worktrees,
+} from "./issue-lib.ts";
+import { status } from "./issue-status.ts";
 import { holdLock } from "./lock.ts";
 
 // The repository the command runs in, from its main checkout: run from a worktree, worktrees still go beside main.
@@ -122,21 +125,6 @@ async function start(n: string) {
 	);
 }
 
-async function status() {
-	const list: Issue[] = JSON.parse(
-		await $`gh issue list --state open --limit 200 --json number,title,state,labels,assignees`
-			.cwd(ROOT)
-			.text()
-	);
-	for (const is of list.sort((a, b) => a.number - b.number)) {
-		const busy = is.labels.some((l) => l.name === LABEL);
-		const who = is.assignees.map((a) => `@${a.login}`).join(" ");
-		console.log(
-			`#${String(is.number).padEnd(4)} ${busy ? `[in progress ${who}]`.padEnd(28) : "".padEnd(28)} ${is.title}`
-		);
-	}
-}
-
 async function done(n: string) {
 	const wt = (await worktrees(ROOT)).find(
 		(w) => w.branch && new RegExp(`^(fix|feat)/${n}-`).test(w.branch)
@@ -158,8 +146,15 @@ async function done(n: string) {
 	console.log(`#${n}: ${path ? `removed ${path} and ${branch}, ` : ""}cleared "${LABEL}"`);
 }
 
-const [cmd, arg] = process.argv.slice(2);
-if (cmd === "start" && arg) await start(arg);
-else if (cmd === "status") await status();
-else if (cmd === "done" && arg) await done(arg);
-else die("usage: issue start <n> | issue status | issue done <n>");
+const { flags, args } = cli({
+	usage: `usage: bun run issue:start <n>          claim it: worktree, branch, draft PR, label, assignee, comment
+       bun run issue:status [--json]   open issues, who is on them and their worktree
+       bun run issue:done <n>          after the PR merged or closed: remove the worktree and branch`,
+	options: { json: { type: "boolean" } },
+	args: [1, 2],
+});
+const [cmd, arg] = args;
+if (cmd === "status") await status(ROOT, LABEL, flags.json ?? false);
+else if (cmd === "start") await start(issueArg("issue:start", arg));
+else if (cmd === "done") await done(issueArg("issue:done", arg));
+else refuse(`issue: unknown command "${cmd}" (start, status, done)`);

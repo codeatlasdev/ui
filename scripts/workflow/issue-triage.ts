@@ -5,8 +5,14 @@
  */
 import { join } from "node:path";
 import { $ } from "bun";
+import { cli } from "../lib/cli.ts";
 import { type Issue, linkedPrs } from "./issue-gh.ts";
 import { mainCheckout } from "./issue-lib.ts";
+
+cli({
+	usage:
+		"usage: bun run issue:triage   write every open issue, with comments, PRs and commits, to .cache/triage.md",
+});
 
 const ROOT = mainCheckout(process.cwd());
 

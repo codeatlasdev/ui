@@ -2,22 +2,23 @@
 // Land an issue PR: rebase its worktree on origin/main, regenerate generated files, run the local gate (validate),
 // push and squash-merge exactly the validated head (#859, #1878), then clean up. One land at a time. TypeScript, not
 // `sh`, so a maintainer lands the same way on Windows, macOS and Linux (#1324).
-//   bun run issue:land <issue-number>
 import { availableParallelism, loadavg } from "node:os";
+import { cli } from "../lib/cli.ts";
 import { isGenerated } from "../lib/generated-paths.ts";
 import { die, run } from "../lib/proc.ts";
-import { mainCheckout } from "./issue-lib.ts";
+import { issueArg, mainCheckout } from "./issue-lib.ts";
 import { landBlocker, manualConflicts, mergeGated, waitForIdle } from "./land-flow.ts";
 import { holdLock } from "./lock.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
 // worktree it removes (#1326).
 const ROOT = mainCheckout(import.meta.dir);
-const N = process.argv[2];
-if (!N || !/^\d+$/.test(N)) {
-	console.error("usage: bun run issue:land <issue>");
-	process.exit(1);
-}
+const { args } = cli({
+	usage:
+		"usage: bun run issue:land <issue>   rebase on main, validate, push, squash-merge, remove the worktree",
+	args: [1, 1],
+});
+const N = issueArg("issue:land", args[0]);
 // Two lands at once rebase onto a main the other is about to move, and race each other's validate (#1878).
 try {
 	holdLock(ROOT, "issue-land");

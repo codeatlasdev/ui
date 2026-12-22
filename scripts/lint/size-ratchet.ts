@@ -40,7 +40,7 @@ export const SIZE: Measure = {
 	unit: "lines",
 	limitOf,
 	fix: "split it by concern (codeatlas-dx)",
-	update: "bun run lint:size -- --update",
+	command: "bun run lint:size",
 };
 
 /** Lines of every counted file. */
@@ -58,4 +58,4 @@ export function measure(): Record<string, number> {
 }
 
 if (import.meta.main)
-	runRatchet(join(import.meta.dir, "size-ratchet.json"), measure(), SIZE, "size ratchet");
+	await runRatchet(join(import.meta.dir, "size-ratchet.json"), measure, SIZE, "size ratchet");

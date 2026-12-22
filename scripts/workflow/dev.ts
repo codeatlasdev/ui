@@ -1,3 +1,5 @@
+import { cli } from "../lib/cli.ts";
+
 // `bun dev`: package watcher (svelte-package --watch) + docs site. The site resolves
 // @codeatlasdev/ui from packages/ui/dist, so library edits need the watcher running.
 //
@@ -8,6 +10,7 @@
 // half-copied tree ("Cannot find module './seo/aeo.js'").
 // `bun install` first: a checkout that changed branch keeps the old node_modules, and the build then fails
 // on a dependency the new lockfile added (`Could not resolve "smol-toml"`). Under a second when current.
+cli({ usage: "usage: bun run dev   package watcher + docs site on http://127.0.0.1:4321" });
 const io = ["inherit", "inherit", "inherit"] as const;
 for (const cmd of [
 	["bun", "install"],

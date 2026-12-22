@@ -4,7 +4,10 @@
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { cli } from "../lib/cli.ts";
 import { run } from "../lib/proc.ts";
+
+cli({ usage: "usage: bun run check:types   type-check tests, scripts and configs (bun --check)" });
 
 const ROOT = join(import.meta.dir, "../..");
 const { code } = run("bun", ["--check"], { cwd: ROOT, inherit: true, check: false });

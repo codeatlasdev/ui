@@ -60,7 +60,7 @@ export async function axe(page: Page) {
 }
 ```
 
-**Keep `axe-core` at 4.14.0 for now.** 4.14.1 does not see an open modal dialog when `<body>` is `position: fixed`, which is how `Sheet`, `Dialog` and other scroll locks hold the page still on iOS. It then reports `target-size` on a button in the sheet because of the bar behind it ([#2125](https://github.com/codeatlasdev/ui/issues/2125)). `@axe-core/playwright` 4.14.1 brings that version, so pin it in `package.json` with `"overrides": { "axe-core": "4.14.0" }`, which npm and Bun both read.
+**Skip `axe-core` 4.14.1.** It does not see an open modal dialog when `<body>` is `position: fixed`, which is how `Sheet`, `Dialog` and other scroll locks hold the page still on iOS. It then reports `target-size` on a button in the sheet because of the bar behind it ([#2125](https://github.com/codeatlasdev/ui/issues/2125)). The fix is merged ([axe-core#5621](https://github.com/dequelabs/axe-core/pull/5621)) and comes with the next release. Until then, `@axe-core/playwright` 4.14.1 brings the version with the bug, so pin it in `package.json` with `"overrides": { "axe-core": "4.14.0" }`, which npm and Bun both read.
 
 Run it in both schemes: `color-contrast` often fails in only one. Treat `serious` and `critical` as failures; track `moderate` as a number that must not grow.
 

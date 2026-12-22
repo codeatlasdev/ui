@@ -3,15 +3,11 @@
  * `bun run lighthouse`: Lighthouse (SEO, accessibility, best practices, performance) and the
  * installability contract against the BUILT site, served locally. Nothing leaves the machine.
  *
- *   bun run lighthouse                 builds the site first (skip with E2E_PREBUILT=1)
- *   bun run lighthouse -- /docs/ /gallery/   audit these paths instead of the default set
- *
  * Why this is not part of `bun run validate`: it needs a production build (~50 s), a preview
  * server and a Chrome, and Lighthouse is CPU-heavy (a 13 s run burns ~5 CPU-minutes). The
  * performance score moves with machine load, and AGENTS.md forbids a gate that fails only under
  * load. So the deterministic part (SEO and accessibility must be 100, the head and the manifest
- * must be installable) fails this script, and performance is only compared with a floor that
- * catches regressions, not noise.
+ * must be installable) fails this script, and performance only has a floor.
  *
  * Lighthouse dropped its PWA category in v12, so installability is checked here directly: the
  * manifest linked from the page must be `standalone`, carry `id`, 192 and 512 icons and one
@@ -23,12 +19,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
+import { cli } from "../lib/cli.ts";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "../../site");
 const PORT = process.env.LH_PORT ?? "4399";
 const ORIGIN = `http://localhost:${PORT}`;
-const PATHS = process.argv.slice(2).filter((a) => a.startsWith("/"));
-const AUDITED = PATHS.length ? PATHS : ["/", "/docs/getting-started/seo/", "/gallery/"];
+const { args } = cli({
+	usage: "usage: bun run lighthouse [/path/…]   builds the site first (E2E_PREBUILT=1 skips it)",
+	args: [0, 20],
+});
+const AUDITED = args.length ? args : ["/", "/docs/getting-started/seo/", "/gallery/"];
 /** Below this the page regressed for real; load alone does not take a static page this low. */
 const PERFORMANCE_FLOOR = 0.7;
 

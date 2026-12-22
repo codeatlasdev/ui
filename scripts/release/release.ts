@@ -2,18 +2,20 @@
 // changesets (version + CHANGELOG), commits, tags @codeatlasdev/ui@X.Y.Z, pushes both atomically
 // and watches the Release workflow the tag starts (npm publish, GitHub Release, docs deploy).
 //
-//   bun run release                  cut and publish the pending changesets
-//   bun run release --dry-run        show what would be released, change nothing
-//   bun run release --publish <tag>  (re)run the Release workflow for a tag already on origin
-//
 // Prerelease: `bunx changeset pre enter beta` (commit .changeset/pre.json), then `bun run release`
 // → X.Y.Z-beta.N on dist-tag beta. `bunx changeset pre exit` before the next stable.
 import { readdirSync, readFileSync } from "node:fs";
+import { cli } from "../lib/cli.ts";
 import { PREFIX, versionSteps } from "./release-meta.ts";
 
 const REPO = "codeatlasdev/ui";
-const args = process.argv.slice(2);
-const dry = args.includes("--dry-run");
+const { flags } = cli({
+	usage: `usage: bun run release                  cut and publish the pending changesets (npm, GitHub, docs)
+       bun run release --dry-run        show what would be released, change nothing
+       bun run release --publish <tag>  run the Release workflow again for a tag already on origin`,
+	options: { "dry-run": { type: "boolean" }, publish: { type: "string" } },
+});
+const dry = flags["dry-run"] ?? false;
 
 function fail(msg: string): never {
 	console.error(`✗ ${msg}`);
@@ -80,9 +82,8 @@ async function watch(tag: string, since: string) {
 
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 
-const pi = args.indexOf("--publish");
-if (pi !== -1) {
-	const tag = args[pi + 1] ?? fail("--publish needs a tag");
+if (flags.publish !== undefined) {
+	const tag = flags.publish;
 	if (!onOrigin(tag)) fail(`tag ${tag} is not on origin`);
 	const since = now();
 	act(["gh", "workflow", "run", "release.yml", "-R", REPO, "--ref", "main", "-f", `tag=${tag}`]);

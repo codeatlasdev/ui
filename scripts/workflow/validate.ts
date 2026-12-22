@@ -1,3 +1,4 @@
+import { cli } from "../lib/cli.ts";
 import { unitTestEnv } from "../test/unit-tests.ts";
 import { isClean, markGated, treeOf } from "./gated.ts";
 import { type FailedStep, failureSummary, type Step } from "./validate-report.ts";
@@ -11,6 +12,11 @@ import { type FailedStep, failureSummary, type Step } from "./validate-report.ts
 // The tests is queued first so it starts at once; nothing else waits for it.
 // Locally at most 4 steps run at once; CI runs the whole phase in parallel. `bun run validate` has a 90 s
 // budget (scripts/test/test-run.ts).
+
+cli({
+	usage: `usage: bun run validate   the land gate: build, types, lint, every test, ratchets, size (~30 s)
+Run something narrower while editing: bun run test <file>, bun run lint, bun run check:types.`,
+});
 
 const slowUnitFiles = () =>
 	[...new Bun.Glob("**/*.slow.ts").scanSync("packages/ui/tests")]
