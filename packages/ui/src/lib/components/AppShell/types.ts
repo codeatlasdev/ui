@@ -337,6 +337,8 @@ export interface SidebarState {
 	setPanelOpen: (v: boolean) => void;
 	togglePanel: () => void;
 	navigate?: Navigate;
+	/** The layout a shell with `mobileBreakpoint` measured; unset, the 900px default decides. */
+	layout?: "mobile" | "desktop";
 }
 
 /** Type guard: true for a `NavSection` (a titled group of items), false for a plain `NavItem`. */

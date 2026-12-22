@@ -44,7 +44,7 @@
 </script>
 
 <script lang="ts" generics="T = unknown">
-  import { untrack, type Snippet } from 'svelte';
+  import { getContext, untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { DEV } from 'esm-env';
   import { Ellipsis } from '@lucide/svelte';
@@ -223,8 +223,8 @@
   const panes = $derived(Math.min(slots.length, paneCount(room, recipe.panes)));
 
   $effect(() => responsive.init());
-  // Below the `md` breakpoint (900px, where StickyActions turns into a bar) the primary leaves the header.
-  const bottom = $derived(responsive.isMobile && !!primary && recipe.body !== 'auth');
+  const shell = getContext<{ layout?: string } | undefined>('appshell'); // StickyActions is a bar: below 900px, or the shell's `mobileBreakpoint`
+  const bottom = $derived((shell?.layout ? shell.layout === 'mobile' : responsive.isMobile) && !!primary && recipe.body !== 'auth');
   const inHeader = $derived(!!primary && !bottom && recipe.body !== 'auth');
   const hasRow = $derived(recipe.body !== 'auth' && (inHeader || secondary.length > 0 || destructive.length > 0));
 

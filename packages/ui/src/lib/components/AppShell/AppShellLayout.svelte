@@ -468,7 +468,7 @@
     get pathname()   { return pathname; },
     setPanelOpen,
     togglePanel: () => setPanelOpen(!panelOpen),
-    get navigate()   { return onNavigate; },
+    get navigate()   { return onNavigate; }, get layout() { return shellMode.current; },
   });
   // Dev only: an interactive `brand` under the touch target on a coarse pointer (set `brandHref` instead).
   $effect(() => {
