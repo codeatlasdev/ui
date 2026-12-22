@@ -13,7 +13,7 @@
    *
    * Panel tone: `panelTone="flat"` (or a `flat`/`outlined` surface style, with the default
    * `auto`) paints a solid `--ca-auth-panel-bg` and drops the blobs. `--ca-auth-panel-bg`
-   * overrides the background in any tone.
+   * overrides the background in any tone. `--ca-auth-panel-width` (44%) sizes the panel.
    *
    * Inside the `panel` slot, use the CSS vars defined here (derived from `--ca-auth-panel-fg`,
    * white by default on the brand gradient, `--ca-text-primary` on a flat panel):
@@ -182,7 +182,7 @@
     .ca-auth__panel {
       --ca-auth-panel-shade-top: oklch(0.10 0 0);
       --ca-auth-panel-shade-bottom: oklch(0.08 0 0);
-      flex: 0 0 44%;
+      flex: 0 0 var(--ca-auth-panel-width, 44%);
       position: relative;
       /* clip, not hidden: hidden makes a scroll container, and the sticky content below would stick to it. */
       overflow: clip;
