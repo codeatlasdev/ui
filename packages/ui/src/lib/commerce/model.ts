@@ -14,6 +14,8 @@ export interface QtyRules {
 	max?: number;
 	/** Quantities are multiples of this (a box of 6). Default 1. */
 	multiple?: number;
+	/** Where the multiples are counted from: `80` with a `multiple` of 50 allows 80, 130, 180. Default 0. */
+	stepFrom?: number;
 }
 
 /** A price step: from this quantity up, one unit costs `priceCents`. Sent by the server. */
@@ -23,10 +25,12 @@ export interface PriceTier {
 }
 
 /** The smallest and largest allowed quantity on the grid of multiples; `hi < lo` when the grid has no point inside. */
-function bounds({ min = 1, max, multiple = 1 }: QtyRules) {
+function bounds({ min = 1, max, multiple = 1, stepFrom = 0 }: QtyRules) {
+	const on = (round: (n: number) => number, n: number) =>
+		stepFrom + round((n - stepFrom) / multiple) * multiple;
 	return {
-		lo: Math.ceil(min / multiple) * multiple,
-		hi: max === undefined ? Number.POSITIVE_INFINITY : Math.floor(max / multiple) * multiple,
+		lo: on(Math.ceil, min),
+		hi: max === undefined ? Number.POSITIVE_INFINITY : on(Math.floor, max),
 	};
 }
 
@@ -37,22 +41,20 @@ function clampQty(n: number, rules: QtyRules): number {
 	return clamp(n, lo, hi);
 }
 
-/** The nearest allowed quantity: a whole number, a multiple of `multiple`, within `min` and `max`. */
+/** The nearest allowed quantity: a whole number, on the grid of `multiple` from `stepFrom`, within `min` and `max`. */
 export function snapQty(value: number, rules: QtyRules = {}): number {
-	const { multiple = 1 } = rules;
+	const { multiple = 1, stepFrom = 0 } = rules;
 	if (!Number.isFinite(value))
 		return clampQty(value > 0 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY, rules);
-	return clampQty(Math.round(value / multiple) * multiple, rules);
+	return clampQty(stepFrom + Math.round((value - stepFrom) / multiple) * multiple, rules);
 }
 
 /** One step up (`1`) or down (`-1`) to the next multiple, stopping at `min` and `max`. */
 export function stepQty(value: number, direction: 1 | -1, rules: QtyRules = {}): number {
-	const { multiple = 1 } = rules;
-	const next =
-		direction === 1
-			? Math.floor(value / multiple) * multiple + multiple
-			: Math.ceil(value / multiple) * multiple - multiple;
-	return clampQty(next, rules);
+	const { multiple = 1, stepFrom = 0 } = rules;
+	const at = (value - stepFrom) / multiple;
+	const next = direction === 1 ? Math.floor(at) + 1 : Math.ceil(at) - 1;
+	return clampQty(stepFrom + next * multiple, rules);
 }
 
 /** Index (in `tiers` as given) of the tier whose range holds `qty`, or -1 below the first. */

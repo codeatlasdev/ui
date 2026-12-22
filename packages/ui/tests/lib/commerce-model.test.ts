@@ -116,3 +116,15 @@ describe("shippingProgress (#1143)", () => {
 		expect(shippingProgress(0, 0)).toEqual({ remaining: 0, ratio: 1, reached: true });
 	});
 });
+
+describe("steps counted from stepFrom (#2375)", () => {
+	const rules = { min: 80, multiple: 50, stepFrom: 80 };
+	it("steps and snaps on min + k × step", () => {
+		expect(stepQty(80, 1, rules)).toBe(130);
+		expect(stepQty(130, -1, rules)).toBe(80);
+		expect(snapQty(101, rules)).toBe(80);
+		expect(snapQty(110, rules)).toBe(130);
+		expect(snapQty(0, rules)).toBe(80);
+		expect(snapQty(500, { ...rules, max: 200 })).toBe(180);
+	});
+});
