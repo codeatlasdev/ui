@@ -18,17 +18,20 @@ The installed package outranks this file: `get_component("DataTable")` (MCP) ans
 | `onSortingChange?` | `(v: Updater<SortingState>) => void` |  |  |
 | `onRowClick?` | `(row: TData) => void` |  | Clicks on a link, button, input or other control inside a cell never reach this. |
 | `onRowIntent?` | `(row: TData) => void` |  | Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. |
-| `rowLabel?` | `(row: TData) => string` |  | Accessible name of a clickable row, such as `Open ${row.name}`. Without it the row is named by its cells. |
+| `rowLabel?` | `(row: TData) => string` |  | Name of a row, such as `row.name`: of the clickable row, its actions menu and sheet, drag grip and selection checkbox. Without it the menu, grip and checkbox use the `mobile: 'title'` column, else the first cell with text. |
 | `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
 | `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
 | `rowActions?` | `(row: TData) => DataTableRowAction[]` |  | The actions of a row. `primary` ones are shortcuts (on row hover and keyboard focus; always on a card); every visible one is in a menu button that is always there. Adds an actions column pinned to the right whose cells never reach `onRowClick`. `confirm` asks in one dialog shared by the table. |
 | `maxHeight?` | `string` |  | CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. |
-| `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder`. |
+| `rowId?` | `(row: TData) => string` |  | Stable id of a row (default: its index). Needed for `onReorder` and for selection. |
+| `selected?` | `string[]` |  | `bind:` The `rowId`s of the selected rows, bindable. An array (or `bulkActions`) adds a checkbox to every row and card; the header one selects the page. Needs `rowId`. A row that leaves `data` leaves the selection in simple mode; in controlled mode the ids are kept. |
+| `bulkActions?` | `(ids: string[]) => DataTableRowAction[]` |  | Actions on the selected rows, in a bar with their count and a clear button. |
 | `groupBy?` | `(row: TData) => string` |  | Rows with the same key share a `<tbody>` with a collapsible header, in first-appearance order. |
 | `onReorder?` | `(e: DataTableReorderEvent) => void` |  | Shows a drag grip on every row and reports the move; apply it to `data` yourself. |
 | `virtualize?` | `boolean` | `false` | Renders only the rows in view, with every row's place kept by spacers: thousands of rows stay fast. Rows must keep one height (cells do not wrap). Simple mode drops the pages and scrolls all rows; controlled mode keeps paging the server's pages. Ignored with `groupBy`, `onReorder` and on phone cards. The region is bounded (`maxHeight`, default `min(32rem, 70dvh)`). |
 | `onCellEdit?` | `(e: DataTableCellEdit<TData>) => void \| string \| Promise<void \| string>` |  | Columns with `meta.editable` become editable in place: a button on the cell (Enter, Space or click) turns it into an input; Enter or leaving the field saves, Escape cancels. Called with the new value; `DataTable` never changes `data`, so apply it. Return a string (or resolve one) to refuse it with that message: the field stays open. Rows of phone cards are read-only. |
 | `pageSize?` | `number` | `10` | Rows per page in simple mode (default 10). |
+| `pageSizes?` | `number[]` |  | Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. |
 | `searchPlaceholder?` | `string` |  |  |
 | `isLoading?` | `boolean` |  |  |
 | `isExporting?` | `boolean` |  |  |
@@ -38,6 +41,8 @@ The installed package outranks this file: `get_component("DataTable")` (MCP) ans
 | `density?` | `"default" \| "compact"` |  | `bind:` Row height: `compact` for dense work. With `density` (or `persistKey`) the toolbar gets a toggle; bind it to follow the user's choice. |
 | `persistKey?` | `string` |  | Remembers the density and the hidden columns of this table in `localStorage` under this key (unique per table). Without it nothing is stored; blocked storage is ignored. |
 | `mobileLayout?` | `'cards' \| 'table'` | `'cards'` | Below `md` a row is a card showing every column (see `meta.mobile`); `'table'` keeps the scrolling table. Default `'cards'`. |
+| `cardMetaLimit?` | `number` |  | Metas shown on a card before the rest go into its "more" disclosure (default 3). |
+| `rowAttributes?` | `(row: TData) => HTMLAttributes<HTMLElement>` |  | Attributes of each row and card (`data-*`, `draggable`, handlers). The table's own win; `class` joins and both handlers run. |
 | `class?` | `string` | `''` |  |
 | `labels?` | `{ noResults?: string; noResultsSub?: string; clearSearch?: string; noRecords?: string; noRecordsSub?: string; clearFilters?: string; actions?: string; }` |  |  |
 
@@ -47,8 +52,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-datatable` `ca-datatable__busy` `ca-datatable__card-list` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__sheet` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__spacer` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-checkbox-wrapper` `ca-datatable` `ca-datatable__bulk-count` `ca-datatable__busy` `ca-datatable__card` `ca-datatable__card--selectable` `ca-datatable__card-list` `ca-datatable__card-select` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__select-cell` `ca-datatable__select-page` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__spacer` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--select` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
-Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-spacer` `--ca-datatable-w`
+Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-select-w` `--ca-datatable-spacer` `--ca-datatable-w`
+
+Data attributes: `data-selected`
 
 Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
