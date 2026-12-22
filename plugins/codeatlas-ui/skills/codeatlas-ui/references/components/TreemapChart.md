@@ -16,6 +16,8 @@ The installed package outranks this file: `get_component("TreemapChart")` (MCP) 
 | `emptyLabel?` | `string` |  |  |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Snippets: `emptyState`: Your own content for the empty chart, in its box: an `EmptyState` with the next step.
+
 Also accepts: `Omit<ComponentProps<typeof ChartFrame>, "data" \| "label" \| "valueFormatter" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "name" \| "table" \| "status" \| "children">`
 
 Forwards other attributes to `<div>`.

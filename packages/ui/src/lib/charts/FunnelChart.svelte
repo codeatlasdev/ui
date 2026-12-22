@@ -1,6 +1,6 @@
 <script lang="ts">
 	// ─── FunnelChart: stages from widest to narrowest, with a table for assistive tech ──────────────────
-	import type { ComponentProps } from "svelte";
+	import type { ComponentProps, Snippet } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useLocale, useMessages } from "../i18n/state.svelte.js";
@@ -27,6 +27,8 @@
 		/** No data yet: a baseline and a line of text in the same box (`emptyState` puts your own there). A chart with no stages is empty without it. */
 		empty?: boolean;
 		emptyLabel?: string;
+		/** Your own content for the empty chart, in its box: an `EmptyState` with the next step. */
+		emptyState?: Snippet;
 		/** Data is on its way: a skeleton in the same box. */
 		loading?: boolean;
 	}

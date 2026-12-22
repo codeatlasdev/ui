@@ -1,6 +1,6 @@
 <script lang="ts">
 	// ─── BarChart — pass data, get a themed chart ────────────────────────────────
-	import type { ComponentProps } from "svelte";
+	import type { ComponentProps, Snippet } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import { useLocale } from "../i18n/state.svelte.js";
 	import ChartCanvas from "./ChartCanvas.svelte";
@@ -27,6 +27,8 @@
 		empty?: boolean;
 		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
 		emptyLabel?: string;
+		/** Your own content for the empty chart, in its box: an `EmptyState` with the next step. */
+		emptyState?: Snippet;
 		/** Data is on its way: a skeleton in the same box. */
 		loading?: boolean;
 	}

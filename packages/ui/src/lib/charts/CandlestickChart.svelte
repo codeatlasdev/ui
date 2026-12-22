@@ -1,7 +1,7 @@
 <script lang="ts">
 	// ─── CandlestickChart: open, high, low and close per period, with a table for assistive tech ────────
 	// A rising period is hollow and a falling one filled, so the direction never rests on colour alone.
-	import type { ComponentProps } from "svelte";
+	import type { ComponentProps, Snippet } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import { escapeHtml } from "../utils/html.js";
 	import { charts } from "../i18n/groups/charts.js";
@@ -28,6 +28,8 @@
 		/** No data yet: a baseline and a line of text in the same box (`emptyState` puts your own there). A chart with no candles is empty without it. */
 		empty?: boolean;
 		emptyLabel?: string;
+		/** Your own content for the empty chart, in its box: an `EmptyState` with the next step. */
+		emptyState?: Snippet;
 		/** Data is on its way: a skeleton in the same box. */
 		loading?: boolean;
 	}

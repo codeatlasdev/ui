@@ -18,6 +18,8 @@ The installed package outranks this file: `get_component("LineChart")` (MCP) ans
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
 
+Snippets: `emptyState`: Your own content for the empty chart, in its box: an `EmptyState` with the next step.
+
 Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "categories" \| "valueFormatter" \| "axisFormatter" \| "area" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "gradientSeries" \| "status" \| "ghost" \| "children">`
 
 Forwards other attributes to `<div>`.
