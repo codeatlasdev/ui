@@ -8,8 +8,10 @@
 </script>
 
 <div data-id="attach" {@attach longpress({ duration, onlongpress: (e) => log(`attach ${e.detail.x}`) })}></div>
+<!-- svelte-ignore action_deprecated -->
 <div data-id="use" use:longpress={duration} onlongpress={(e) => log(`use ${e.detail.x}`)}></div>
 <div data-id="both" {@attach scrollFocusable()} {@attach keyboardAware()} {@attach clickOutside(() => log('outside'))}></div>
+<!-- svelte-ignore action_deprecated -->
 <div data-id="legacy" use:scrollFocusable use:keyboardAware></div>
 <ul>
   <li {@attach swipeAction({ onswipeaction: (e) => log(`swipe ${e.detail.source}`) })}><button data-ca-swipe-fallback>Archive</button></li>

@@ -102,6 +102,8 @@ if (sh(["git", "rev-parse", "HEAD"]) !== sh(["git", "rev-parse", "origin/main"])
 // `test:full` (cold package build, site build, unit, DOM, SSR and fixture tests; no browser, #1769) runs before anything
 // is versioned or tagged. A red run stops here with the tree untouched. `--dry-run` only reports.
 if (!dry) {
+	// Pulling main leaves the old node_modules: the gate would test the dependencies of an earlier commit (#1914).
+	act(["bun", "install", "--frozen-lockfile"]);
 	console.log("▶ bun run test:full");
 	if (
 		Bun.spawnSync(["bun", "run", "test:full"], { stdio: ["inherit", "inherit", "inherit"] })
