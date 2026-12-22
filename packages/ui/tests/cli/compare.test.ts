@@ -213,16 +213,16 @@ describe("runCompare", () => {
 		expect(lines.join("\n")).toContain("pixels");
 	});
 
-	it("exits 2 with an install hint when playwright cannot be resolved", async () => {
+	it("exits 2 and says how to get a browser when there is none", async () => {
 		const lines: string[] = [];
 		const code = await runCompare("http://a", "http://b", {
 			cwd: tmpDir("ca-compare-"),
 			resolve: () => null,
+			lookup: { platform: "linux", env: {}, exists: () => false },
 			log: (l) => lines.push(l),
 		});
 		expect(code).toBe(2);
 		expect(lines).toHaveLength(1);
-		expect(lines[0]).toContain("playwright");
-		expect(lines[0]).toContain("install");
+		expect(lines[0]).toContain("no browser found: install Chrome");
 	});
 });

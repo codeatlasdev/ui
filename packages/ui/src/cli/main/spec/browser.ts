@@ -4,7 +4,7 @@ import { type CommandSpec, DIR } from "./types.ts";
 export const BROWSER_SPECS = {
 	audit: {
 		about:
-			"Render each route at 320 (reflow), 360, 390, 768, 1280 and 1920 px in light and dark, run every detector and print the findings with their rule's Check, Why and Fix. No url in an Atlas project: the dev server Atlas runs. Exit 0 clean, 2 findings, 1 a route did not render. Needs playwright and a Chromium. `audit compare <a> <b>`: two runs' report.json, the rules that fire more first (exit 2 when one does).",
+			"Render each route at 320 (reflow), 360, 390, 768, 1280 and 1920 px in light and dark, run every detector and print the findings with their rule's Check, Why and Fix. No url in an Atlas project: the dev server Atlas runs. Exit 0 clean, 2 findings, 1 a route did not render. Drives the project's Playwright, else an installed Chrome, Edge or Chromium. `audit compare <a> <b>`: two runs' report.json, the rules that fire more first (exit 2 when one does).",
 		args: "[url] [routes...] | compare <a> <b>",
 		options: {
 			"viewports <list>":
@@ -21,6 +21,10 @@ export const BROWSER_SPECS = {
 			"header <line>": "'Name: value', an extra header on every request; repeat it for more",
 			"login <file>":
 				"a module whose default export async (page, { url }) signs in once before the routes",
+			"chrome <path>":
+				"the Chrome, Edge or Chromium to start (default: CHROME_PATH, else the installed one)",
+			"cdp <address>":
+				"attach to a running browser (http://127.0.0.1:9222); the audit opens pages of its own and leaves your tabs alone",
 			"detectors <list>":
 				"the opt-in detectors to run as well (unreachable-content, painted-over, focus-return, scroll-jank)",
 			"runtime-allow <text>":

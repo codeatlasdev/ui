@@ -6,12 +6,12 @@ import { detect, type Finding, observeShifts } from "../../lib/testing/detectors
 import { detectPage } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
-import { loadPlaywright } from "../compare.ts";
 import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
 import type { AuditBrowser, AuditBrowserPage, AuditState } from "./browser.ts";
 import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
 import { judgePage, type OptInDetectorName } from "./judge.ts";
+import { openAuditBrowser } from "./open-browser.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
 import {
 	type AuditFinding,
@@ -23,9 +23,6 @@ import {
 } from "./types.ts";
 
 export { AuditSetupError };
-
-export const MISSING_PLAYWRIGHT =
-	"audit needs playwright and a Chromium: bun add -d playwright && bunx playwright install chromium";
 
 export const DEFAULT_VIEWPORTS = widthsOf("audit");
 export const DEFAULT_SCHEMES: Scheme[] = ["light", "dark"];
@@ -62,7 +59,11 @@ export interface AuditOptions {
 	session?: AuditSession;
 	cwd?: string;
 	log?: (line: string) => void;
-	/** Replaces the Playwright lookup and launch (tests). */
+	/** The address of a running browser to attach to (`http://127.0.0.1:9222`), in a context of its own (#2216). */
+	cdp?: string;
+	/** The Chrome, Edge or Chromium to start. Without either: the project's Playwright, else an installed one. */
+	chrome?: string;
+	/** Replaces the browser lookup and launch (tests). */
 	launch?: () => Promise<AuditBrowser>;
 }
 
@@ -253,7 +254,7 @@ type Judged = Pick<AuditOptions, "parts" | "reflow" | "runtimeAllow" | "detector
  * Renders every route at every width, in every scheme, scrolls to the end, runs the detectors of
  * `@codeatlasdev/ui/testing/detectors` and `/detectors/page` and returns the findings with the registry's check, why and fix.
  * A route that does not render is reported as that and nothing on it is judged; one that renders and cannot be judged is `incomplete`. Writes `report.json` and the screenshots to `out`.
- * Throws {@link AuditSetupError} when Playwright or Chromium is missing.
+ * Throws {@link AuditSetupError} when no browser can be opened.
  */
 export async function auditScreens(options: AuditOptions): Promise<AuditReport> {
 	const viewports = options.viewports ?? DEFAULT_VIEWPORTS;
@@ -287,19 +288,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		}
 	);
 
-	let launch = options.launch;
-	if (!launch) {
-		const pw = loadPlaywright(options.cwd ?? process.cwd());
-		if (!pw) throw new AuditSetupError(MISSING_PLAYWRIGHT);
-		launch = () => pw.chromium.launch() as unknown as Promise<AuditBrowser>;
-	}
-	let browser: AuditBrowser;
-	try {
-		browser = await launch();
-	} catch (e) {
-		throw new AuditSetupError(`${firstLine(e)}\n${MISSING_PLAYWRIGHT}`);
-	}
-
+	const browser = await openAuditBrowser(options, log);
 	mkdirSync(out, { recursive: true });
 	const routes: RouteReport[] = [];
 	try {

@@ -1,13 +1,18 @@
 /** ca-ui-mcp tools: check_svelte, search_issues, report_issue, audit_screen. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { OPT_IN_DETECTORS } from "../../../lib/testing/detectors/opt-in.ts";
 import { auditScreen } from "../../audit/agent.ts";
 import type { Catalog } from "../../check/catalog.ts";
 import { searchIssues } from "../../issues-search.ts";
 import { buildReport } from "../../report.ts";
 import { DIST, manifest, partsFile, text, fail } from "../data.ts";
 import { args } from "../input.ts";
+import { AUDIT_INPUT } from "./audit-input.ts";
+
+const SCHEMES = z
+	.array(z.enum(["light", "dark"]))
+	.min(1)
+	.optional();
 
 /** The static check's view of the library, built from the manifests on the first `check_svelte` call. */
 let checkCatalog: Catalog | undefined;
@@ -89,52 +94,8 @@ export function registerChecksTools(server: McpServer): void {
 		"audit_screen",
 		{
 			description:
-				"Render a running page and judge it with the library's detectors: 320 px (reflow only), then 360, 390, 768, 1280 and 1920 px, light and dark, scrolled to the end. Returns, per defect, the rule id, what was measured, the fix and where it is (`file:line` in a dev build, else the selector), plus the paths of the top and end screenshots and of `report.json` (output over 6000 characters is cut between findings; the rest is in the file). A route that does not render (HTTP error, crash, timeout, blank) is reported as that and never critiqued. `url` is the dev server (`http://localhost:5173`); `routes` are paths on it (`/orders`; default: the url itself). Needs `playwright` and a Chromium in the project (`bun add -d playwright && bunx playwright install chromium`); one route takes about 10 s. Call it after `check_svelte`, fix only what it names, call it again; at most 3 rounds.",
-			inputSchema: args({
-				url: z
-					.string()
-					.url()
-					.optional()
-					.describe(
-						"The dev server. Leave it out in an Atlas project: the URL of the running service of the app is used."
-					),
-				routes: z.array(z.string()).optional(),
-				viewports: z.array(z.number().int().min(200).max(4000)).optional(),
-				schemes: z
-					.array(z.enum(["light", "dark"]))
-					.min(1)
-					.optional(),
-				storageState: z
-					.string()
-					.optional()
-					.describe(
-						"A Playwright storage state file (path in the project) every page starts with: a signed-in session."
-					),
-				headers: z
-					.record(z.string(), z.string())
-					.optional()
-					.describe(
-						'Extra headers on every request, e.g. { "X-Forwarded-For": "10.0.0.1" } for a proxy.'
-					),
-				login: z
-					.string()
-					.optional()
-					.describe(
-						"A module (path in the project) whose default export async (page, { url }) signs in once before the routes."
-					),
-				runtimeAllow: z
-					.array(z.string())
-					.optional()
-					.describe(
-						"Runtime findings (uncaught error, console error or warning, failed request to the app) whose message contains one of these are not reported."
-					),
-				detectors: z
-					.array(z.enum(OPT_IN_DETECTORS))
-					.optional()
-					.describe(
-						"Opt-in detectors to run as well: content no scroll reaches, a fixed bar painted over, focus after Escape, scroll jank."
-					),
-			}),
+				"Render a running page and judge it with the library's detectors: 320 px (reflow only), then 360, 390, 768, 1280 and 1920 px, light and dark, scrolled to the end. Returns, per defect, the rule id, what was measured, the fix and where it is (`file:line` in a dev build, else the selector), plus the paths of the top and end screenshots and of `report.json` (output over 6000 characters is cut between findings; the rest is in the file). A route that does not render (HTTP error, crash, timeout, blank) is reported as that and never critiqued. `url` is the dev server (`http://localhost:5173`); `routes` are paths on it (`/orders`; default: the url itself). Drives the project's Playwright when it has one, else an installed Chrome, Edge or Chromium (`chrome`, `CHROME_PATH`), or a running one (`cdp`); one route takes about 10 s. Call it after `check_svelte`, fix only what it names, call it again; at most 3 rounds.",
+			inputSchema: args(AUDIT_INPUT),
 		},
 		async (input) => {
 			const r = await auditScreen(input, { parts: partsFile });

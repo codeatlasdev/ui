@@ -1,7 +1,8 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { findDevUrl } from "../dev-url.ts";
-import { tempAuditDir } from "./command.ts";
 import { AuditSetupError, auditScreens } from "./engine.ts";
 import { exitCodeOf, formatAction } from "./format.ts";
 import type { OptInDetectorName } from "./judge.ts";
@@ -23,6 +24,9 @@ export interface AuditScreenInput {
 	storageState?: string;
 	headers?: Record<string, string>;
 	login?: string;
+	/** Attach to a running browser, or the executable to start (#2216). */
+	cdp?: string;
+	chrome?: string;
 	/** Runtime findings whose message contains one of these are not reported. */
 	runtimeAllow?: string[];
 	/** Opt-in detectors to run as well (#2122). */
@@ -40,7 +44,7 @@ export async function auditScreen(
 	input: AuditScreenInput,
 	io: { parts?: PartsData; cwd?: string; out?: string; cap?: number } = {}
 ): Promise<AuditScreenResult> {
-	const out = io.out ?? tempAuditDir();
+	const out = io.out ?? mkdtempSync(join(tmpdir(), "ca-ui-audit-"));
 	const cwd = io.cwd ?? process.cwd();
 	const dev = input.url ? { url: input.url } : findDevUrl(cwd);
 	if (dev.url === null)
@@ -60,6 +64,8 @@ export async function auditScreen(
 			session,
 			runtimeAllow: input.runtimeAllow,
 			detectors: input.detectors,
+			cdp: input.cdp,
+			chrome: input.chrome,
 			cwd: io.cwd,
 		});
 		const paths = report.routes.flatMap((r) => r.captures.flatMap((c) => [c.top, c.end]));
