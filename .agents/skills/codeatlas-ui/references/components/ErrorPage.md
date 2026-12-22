@@ -18,6 +18,8 @@ The installed package outranks this file: `get_component("ErrorPage")` (MCP) ans
 | `alert?` | `boolean` | `false` | `role="alert"`: only for an error that appears after the user did something. |
 | `class?` | `string` | `''` |  |
 
+Snippets: `actions`: Extra buttons in the same row, after retry ("Report problem"). Shown with or without `onretry`.
+
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'role'>`
 
 Forwards other attributes to `<div>`.

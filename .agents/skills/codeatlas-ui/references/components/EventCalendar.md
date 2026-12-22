@@ -17,6 +17,7 @@ The installed package outranks this file: `get_component("EventCalendar")` (MCP)
 | `slotMinutes?` | `5 \| 10 \| 15 \| 20 \| 30 \| 60` | `30` | Minutes of one slot in the week and day views: the step of a move and a resize. Default 30. |
 | `editable?` | `boolean` | `true` | Events can be moved and resized. Default true; one event opts out with `readonly`. |
 | `maxEventsPerDay?` | `number` | `3` | Events a month cell lists before `+N more`. Default 3. |
+| `dayClass?` | `(date: CalendarDate) => string \| false \| null \| undefined` |  | Month view: extra class of a day's cell (a holiday tone). |
 | `toolbar?` | `boolean` | `true` | Show the toolbar (title, navigation, view switcher). Default true. |
 | `label?` | `string` |  | Accessible name of the calendar. |
 | `onEventClick?` | `(event: CalendarEvent) => void` |  |  |
@@ -24,11 +25,13 @@ The installed package outranks this file: `get_component("EventCalendar")` (MCP)
 | `onEventChange?` | `(event: CalendarEvent, previous: CalendarEvent) => void` |  | An event was moved or resized: the new one and the one it replaces. |
 | `class?` | `string` | `''` |  |
 
+Snippets: `day` (`Snippet<[{ date: CalendarDate }]>`): Month view: content under the day number (a total, dots). Text and graphics: the grid keeps one tab stop.
+
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<section>`.
 
-Parts: `ca-evcal` `ca-evcal__agenda` `ca-evcal__agenda-day` `ca-evcal__agenda-desc` `ca-evcal__agenda-head` `ca-evcal__agenda-list` `ca-evcal__allday` `ca-evcal__allday-cell` `ca-evcal__body` `ca-evcal__cell` `ca-evcal__col` `ca-evcal__dayhead` `ca-evcal__daynum` `ca-evcal__empty` `ca-evcal__event` `ca-evcal__events` `ca-evcal__grid` `ca-evcal__gutter` `ca-evcal__head` `ca-evcal__hour` `ca-evcal__month` `ca-evcal__more` `ca-evcal__nav` `ca-evcal__now` `ca-evcal__placed` `ca-evcal__resize` `ca-evcal__slot` `ca-evcal__time` `ca-evcal__title` `ca-evcal__title-text` `ca-evcal__toolbar` `ca-evcal__week` `ca-evcal__weekdays`
+Parts: `ca-evcal` `ca-evcal__agenda` `ca-evcal__agenda-day` `ca-evcal__agenda-desc` `ca-evcal__agenda-head` `ca-evcal__agenda-list` `ca-evcal__allday` `ca-evcal__allday-cell` `ca-evcal__body` `ca-evcal__cell` `ca-evcal__col` `ca-evcal__day` `ca-evcal__dayhead` `ca-evcal__daynum` `ca-evcal__empty` `ca-evcal__event` `ca-evcal__events` `ca-evcal__grid` `ca-evcal__gutter` `ca-evcal__head` `ca-evcal__hour` `ca-evcal__month` `ca-evcal__more` `ca-evcal__nav` `ca-evcal__now` `ca-evcal__placed` `ca-evcal__resize` `ca-evcal__slot` `ca-evcal__time` `ca-evcal__title` `ca-evcal__title-text` `ca-evcal__toolbar` `ca-evcal__week` `ca-evcal__weekdays`
 
 Variables: `--ca-evcal-body-h` `--ca-evcal-cell-min-h` `--ca-evcal-color` `--ca-evcal-cols` `--ca-evcal-end` `--ca-evcal-gutter` `--ca-evcal-hour-h` `--ca-evcal-lane` `--ca-evcal-lanes` `--ca-evcal-line` `--ca-evcal-slot-min` `--ca-evcal-start`
 

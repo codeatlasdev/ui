@@ -15,16 +15,18 @@ The installed package outranks this file: `get_component("StoryViewer")` (MCP) a
 | `onclose?` | `() => void` |  |  |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry so Back closes it. Default true. |
 
+Snippets: `content` (`Snippet<[StoryItem, number]>`): Draws the story itself (text, a card), over its media if it has any. A tap, a hold and a swipe work on it.; `actions` (`Snippet<[StoryItem, number]>`): Controls under the story (reply, react). Presses and keys in them never move or pause it.
+
 Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onclose' \| 'class' \| 'role' \| 'aria-labelledby'>`
 
 Forwards other attributes to `<dialog>`.
 
-Parts: `ca-story` `ca-story__author` `ca-story__bars` `ca-story__btn` `ca-story__caption` `ca-story__fill` `ca-story__frame` `ca-story__head` `ca-story__media` `ca-story__nav` `ca-story__nav--next` `ca-story__nav--prev` `ca-story__seg` `ca-story__spacer` `ca-story__stage` `ca-story__time` `ca-story__top`
+Parts: `ca-story` `ca-story__actions` `ca-story__author` `ca-story__bars` `ca-story__body` `ca-story__btn` `ca-story__caption` `ca-story__content` `ca-story__fill` `ca-story__frame` `ca-story__head` `ca-story__media` `ca-story__nav` `ca-story__nav--next` `ca-story__nav--prev` `ca-story__seg` `ca-story__spacer` `ca-story__stage` `ca-story__time` `ca-story__top` `ca-story__view`
 
 Internal (may change in any release): `ca-story-fill` `ca-story-in` `ca-story-out`
 
 Variables: `--ca-story-bg` `--ca-story-fg` `--ca-story-ms`
 
-Data attributes: `data-calm`, `data-paused`, `data-state` (`active` `closed` `done` `open`)
+Data attributes: `data-calm`, `data-paused`, `data-scroll`, `data-state` (`active` `closed` `done` `open`)
 
 Tokens: `--ca-story-ms`

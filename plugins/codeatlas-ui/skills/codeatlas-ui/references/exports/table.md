@@ -54,6 +54,8 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `DataTableDensity` | `type DataTableDensity = "default" \| "compact";` |  |
 | `DataTableReorderEvent` | `interface DataTableReorderEvent { id: string; from: { group?: string; index: number }; to: { group?: string; index: number }; }` | A row move reported by `DataTable`'s `onReorder`: `from` and `to` are positions inside a group (`group` is undefined without `groupBy`). |
 | `DataTableRowAction` | `interface DataTableRowAction { label: string; icon?: IconComponent; primary?: boolean; destructive?: boolean; hidden?: boolean; confirm?: { title: string; description: string; confirmLabel?: string }; onSelect: () => void \| Promise<void>; }` | One action of a row, from `DataTable`'s `rowActions`. |
+| `SpreadsheetBounds` | `interface Bounds { r0: number; r1: number; c0: number; c1: number; }` |  |
+| `SpreadsheetOverflowCell` | `interface SpreadsheetOverflowCell { row: number; column: number; value: string; }` | A pasted cell that fell past the last row or column. `row` and `column` are indexes into the grown table. |
 
 ### CaColumnMeta
 
@@ -94,3 +96,20 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `hidden?` | `boolean` | Leaves the action out of the menu and the shortcuts (the user may not do it on this row). |
 | `confirm?` | `{ title: string; description: string; confirmLabel?: string }` | Asks first, in one dialog shared by the whole table; cancelling runs nothing. |
 | `onSelect` | `() => void \| Promise<void>` |  |
+
+### SpreadsheetBounds
+
+| Field | Type | Notes |
+|---|---|---|
+| `r0` | `number` |  |
+| `r1` | `number` |  |
+| `c0` | `number` |  |
+| `c1` | `number` |  |
+
+### SpreadsheetOverflowCell
+
+| Field | Type | Notes |
+|---|---|---|
+| `row` | `number` |  |
+| `column` | `number` |  |
+| `value` | `string` | The clipboard text: a column that does not exist yet has no type to parse it with. |
