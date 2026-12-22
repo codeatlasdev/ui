@@ -109,20 +109,7 @@
 <article {...rest} class="ca-product-card {className}" data-unavailable={unavailable ? "" : undefined}>
 	{#if image}
 		<div class="ca-product-card__media">
-			<Image
-				src={image.src}
-				alt={image.alt ?? ""}
-				decorative={!image.alt}
-				width={image.width}
-				height={image.height}
-				srcset={image.srcset}
-				sizes={image.sizes}
-				widths={image.widths}
-				variant={image.variant}
-				formats={image.formats}
-				priority={image.priority}
-				{ratio}
-			/>
+			<Image {...image} alt={image.alt ?? ""} decorative={!image.alt} {ratio} />
 			{#if badge}<span class="ca-product-card__badge">{badge}</span>{/if}
 		</div>
 	{/if}
@@ -131,14 +118,10 @@
 			{#if href}<a class="ca-product-card__link" {href}>{title}</a>{:else}{title}{/if}
 		</svelte:element>
 		<p class="ca-product-card__price">
-			{#if priceText !== undefined}
-				<span class="ca-product-card__now">{priceText}</span>
-			{:else}
-				{#if from}<span class="ca-product-card__from">{t().commerce.from}</span>{/if}
-				<span class="ca-product-card__now">{money(priceCents!)}</span>
-				{#if compareAtCents !== undefined}
-					<s class="ca-product-card__was"><span class="ca-sr-only">{t().commerce.was}{" "}</span>{money(compareAtCents)}</s>
-				{/if}
+			{#if from && !priceText}<span class="ca-product-card__from">{t().commerce.from}</span>{/if}
+			<span class="ca-product-card__now">{priceText ?? money(priceCents!)}</span>
+			{#if compareAtCents !== undefined && !priceText}
+				<s class="ca-product-card__was"><span class="ca-sr-only">{t().commerce.was}{" "}</span>{money(compareAtCents)}</s>
 			{/if}
 		</p>
 		{#if meta}<div class="ca-product-card__meta">{@render meta()}</div>{/if}

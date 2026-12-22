@@ -55,11 +55,7 @@
 	const atMin = $derived(value <= snapQty(Number.NEGATIVE_INFINITY, rules));
 	const atMax = $derived(max !== undefined && value >= snapQty(Number.POSITIVE_INFINITY, rules));
 	/** The rule in words: with a `stepFrom`, the steps do not fall on multiples. */
-	const rule = $derived(
-		stepFrom
-			? t().commerce.stepsFrom(String(multiple), String(snapQty(Number.NEGATIVE_INFINITY, rules)))
-			: t().commerce.multipleOf(String(multiple)),
-	);
+	const rule = $derived(stepFrom ? t().commerce.stepsFrom(`${multiple}`, `${snapQty(Number.NEGATIVE_INFINITY, rules)}`) : t().commerce.multipleOf(`${multiple}`));
 	const hintId = uid("ca-qty");
 	// Typing keeps its own text; null shows the committed value.
 	let draft = $state<string | null>(null);
