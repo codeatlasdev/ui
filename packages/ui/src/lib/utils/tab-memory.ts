@@ -1,4 +1,5 @@
 import type { Routes } from "./routes.js";
+import { restoreScroll } from "./scroll-restore.js";
 
 /** Where each tab was left: its last route and the scroll there. Keyed by tab root. */
 export type TabStacks = Record<string, { path: string; scroll: number }>;
@@ -28,10 +29,11 @@ export function decideTab(
 	roots: readonly string[],
 	from: string,
 	to: string,
-	scroll: number
+	scroll: number,
+	owner: (path: string) => string | undefined = (path) => tabOf(roots, path)
 ): TabMove {
 	if (!roots.includes(to)) return { to, scroll: 0 };
-	const fromTab = tabOf(roots, from);
+	const fromTab = owner(from);
 	if (fromTab === to) return from === to ? { top: true } : { to, scroll: 0 };
 	if (fromTab) mem[fromTab] = { path: from, scroll };
 	const saved = mem[to];
@@ -39,7 +41,7 @@ export function decideTab(
 }
 
 export interface TabMemoryOptions {
-	/** Tab root paths, or the route registry (its `tabs()`). Must be what the bottom bar navigates to. */
+	/** Tab root paths (a tab owns every path under it), or the route registry: its `tabs()` own what `tabRoot` leads to. */
 	roots: readonly string[] | Routes;
 	/** Where the stacks live. Default `sessionStorage` (one tab session); `null` keeps them in memory only. */
 	storage?: Pick<Storage, "getItem" | "setItem"> | null;
@@ -77,7 +79,8 @@ function shellScroll(): { get(): number; set(y: number): void } {
 
 /**
  * Per-tab memory for the mobile bottom navigation: switching tabs returns to where the tab was left (route
- * and scroll), tapping the tab you are on goes to its root, and tapping it at the root scrolls to the top.
+ * and scroll, waiting up to 3s for late content unless the user scrolls), tapping the tab you are on goes to its
+ * root, and tapping it at the root scrolls to the top.
  * Opt-in: nothing of it is bundled unless you import it.
  *
  *   const tabs = createTabMemory({ roots: routes });
@@ -85,22 +88,30 @@ function shellScroll(): { get(): number; set(y: number): void } {
  */
 export function createTabMemory(options: TabMemoryOptions): TabMemory {
 	const { key = "ca-tab-memory", after = (fn) => requestAnimationFrame(fn) } = options;
-	const roots = Array.isArray(options.roots) ? options.roots : (options.roots as Routes).tabs();
+	const registry = Array.isArray(options.roots) ? undefined : (options.roots as Routes);
+	const roots = registry?.tabs() ?? (options.roots as readonly string[]);
+	// The `parent` chain first; a screen it does not place falls back to the path prefix.
+	const owner = (path: string) => {
+		const tab = registry?.tabRoot(path);
+		return roots.find((r) => r === tab || r === `${tab}/`) ?? tabOf(roots, path);
+	};
+	let stop: (() => void) | undefined;
 	const store = options.storage === undefined ? sessionStorage : options.storage;
 	let mem: TabStacks = {};
 	const memory: TabMemory = {
 		async visit(from, to, go) {
+			stop?.();
 			const view = options.scroll ?? shellScroll();
 			try {
 				mem = JSON.parse(store?.getItem(key) ?? "null") ?? mem;
 			} catch {}
-			const move = decideTab(mem, roots, from, to, view.get());
+			const move = decideTab(mem, roots, from, to, view.get(), owner);
 			try {
 				store?.setItem(key, JSON.stringify(mem));
 			} catch {}
 			if ("top" in move) return view.set(0);
 			await go(move.to);
-			if (move.scroll > 0) after(() => view.set(move.scroll));
+			if (move.scroll > 0) after(() => (stop = restoreScroll(view, move.scroll)));
 		},
 		navigate: (go, current) => async (path, via) => {
 			if (via === "link") await go(path);
