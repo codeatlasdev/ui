@@ -3,7 +3,7 @@ What it shows: A map stage with an offline light and dark basemap, four deck.gl 
 Spec:
 - `<MapStage` with `{styles}`, `{layers}`, `label="Store map"`, `padding={{ top: 24, right: 24, bottom: 24, left: 24 }}` and a `fit` of the southeast Brazil bounds
 - `styles` is a `$derived.by` whose `light` and `dark` entries are one inline style with a single `background` layer painted with `rgbaCss(mapColors().surface)`, so the demo needs no tiles, token or hex color
-- `layers` is a `$derived.by` that calls `mapColors()` and returns a deck.gl `ScatterplotLayer` with `getFillColor: c.brandMuted` and `getLineColor: c.brand`, so it re-themes on scheme or preset change
+- `layers` is a `$derived.by` that calls `mapColors()` and returns a deck.gl `ScatterplotLayer` with `getFillColor: deckColor(c.brandMuted)` and `getLineColor: deckColor(c.brand)`, so it re-themes on scheme or preset change
 - `<MapControls />` as the child of `MapStage`
 - The stage box is `360px` high with `var(--ca-radius-lg)` corners
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

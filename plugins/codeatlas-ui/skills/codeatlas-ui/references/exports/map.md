@@ -3,6 +3,22 @@
 
 Functions, stores, constants and types this import path exports besides components. Types use `import type`. The installed package outranks this file: `get_export("<name>")` (MCP) answers for it.
 
+## deckColor
+
+`import { deckColor } from "@codeatlasdev/ui/map"`
+
+A theme colour (`mapColors().brand`, `tokenColor(...)`) for a deck.gl layer. deck.gl reads alpha as 0-255: with the 0-1 of the tokens an opaque colour is drawn at 1/255 and the layer is invisible.
+
+```ts
+const deckColor: ([r, g, b, a]: Rgba) => Rgba
+```
+
+Example:
+
+```ts
+getFillColor: deckColor(mapColors().brand)
+```
+
 ## mapColors
 
 `import { mapColors } from "@codeatlasdev/ui/map"`
@@ -27,7 +43,7 @@ function rgbaCss(options: Rgba): string
 
 `import { tokenColor } from "@codeatlasdev/ui/map"`
 
-A design token (`--ca-brand-main`) or any CSS color (`#f59e0b`, `oklch(...)`, `color-mix(...)`) as `[r, g, b, a]` for deck.gl and map paint properties. `alpha` (0-1) multiplies the color's own alpha. An unset token is transparent black. Server-side it returns transparent black too.
+A design token (`--ca-brand-main`) or any CSS color (`#f59e0b`, `oklch(...)`, `color-mix(...)`) as `[r, g, b, a]`, `a` in 0-1: `deckColor` turns it into a deck.gl colour, `rgbaCss` into a paint one. `alpha` (0-1) multiplies the color's own alpha. An unset token is transparent black. Server-side it returns transparent black too.
 
 ```ts
 function tokenColor(token: string, alpha?: number): Rgba
@@ -57,7 +73,7 @@ function useMapTheme(): MapTheme
 | `MapStyles` | `interface MapStyles<S = string \| object> { light: S; dark: S; }` | A style URL or an inline style object, for the light and dark scheme. |
 | `MapTheme` | `interface MapTheme { readonly scheme: "light" \| "dark"; readonly colors: MapColors; color: (token: string, alpha?: number) => Rgba; }` | Which basemap style to show and the matching palette. `scheme` is `"light"` or `"dark"`. |
 | `MapVertex` | `interface MapVertex extends MapPoint { index: number; }` | A vertex added to the draft polygon; `index` is its place in `draft`. |
-| `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). |
+| `Rgba` | `type Rgba = [number, number, number, number];` | `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (deck.gl reads alpha as 0-255: `deckColor` of `@codeatlasdev/ui/map`). |
 
 ### MapColors
 

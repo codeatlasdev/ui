@@ -7,7 +7,7 @@
 
 import type { CaTokenName } from "../theme/preset-tokens.js";
 
-/** `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (what `@deck.gl/core` `Color` expects, alpha scaled by the caller). */
+/** `[r, g, b, a]`: r, g, b in 0-255, a in 0-1 (deck.gl reads alpha as 0-255: `deckColor` of `@codeatlasdev/ui/map`). */
 export type Rgba = [number, number, number, number];
 
 const cache = new Map<string, Rgba>();
