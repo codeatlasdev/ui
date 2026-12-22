@@ -1,0 +1,24 @@
+/* `titleAlign="center"` (#2341): equal columns on both sides, so the title is centred on the header whatever the two
+   slots measure; one that needs their room takes it (off centre) and wraps, never running under them. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-mobile-header--center.ca-mobile-header--center .ca-mobile-header__inner {
+    display: grid;
+    grid-template-columns: 1fr minmax(min-content, auto) 1fr;
+  }
+  .ca-mobile-header--center.ca-mobile-header--center .ca-mobile-header__leading {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+  .ca-mobile-header--center.ca-mobile-header--center .ca-mobile-header__title {
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: center;
+    text-align: center;
+  }
+  .ca-mobile-header--center.ca-mobile-header--center .ca-mobile-header__trailing {
+    grid-area: 1 / 3;
+    justify-self: end;
+    max-width: none;
+  }
+}

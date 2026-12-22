@@ -19,6 +19,8 @@
     /** The bar's title: the page's name, shown in the bar once the `<h1>` has left the screen. */
     title: string;
     titleSlot?: Snippet;
+    /** The bar's `titleAlign` (`MobileHeader`). */
+    titleAlign?: 'start' | 'center';
     /** Brand mark before the title. */
     leading?: Snippet;
     trailing?: Snippet;
@@ -26,7 +28,7 @@
     pathname?: string;
   }
 
-  let { class: className = '', title, titleSlot, leading, trailing, pathname, style, ...rest }: Props = $props();
+  let { class: className = '', title, titleSlot, titleAlign, leading, trailing, pathname, style, ...rest }: Props = $props();
   const shell = getContext<{ pathname: string } | undefined>('appshell');
   const path = $derived(pathname ?? shell?.pathname);
 
@@ -97,7 +99,7 @@
   data-title={shown ? 'shown' : 'hidden'}
   data-ca-blur-layer={progress > 0 ? 'chrome' : undefined}
 >
-  <MobileHeader class="ca-large-title__bar" {title} {titleSlot} {leading} {trailing} />
+  <MobileHeader class="ca-large-title__bar" {title} {titleSlot} {titleAlign} {leading} {trailing} />
 </div>
 
 <style>

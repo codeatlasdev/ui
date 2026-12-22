@@ -333,6 +333,12 @@ A pushed screen (a record, a thread, an editor) shows no tabs: its header leads 
 </AppShellLayout>
 ```
 
+`titleAlign="center"` on `MobileHeader`, `RouteHeader` or `LargeTitleHeader` centres the title on the header, whatever the leading and trailing slots measure; a title that needs their room takes it and wraps, without running under them. The default is `start`.
+
+```svelte
+<RouteHeader {routes} onBack={nav.back} titleAlign="center" />
+```
+
 With `RouteHeader` as `mobileHeader`, the same route change puts Back and the detail's title in the bar. A detail that draws its own header inside the page (a photo cover, a header with actions) drops the shell's instead: `mobileHeader={routes.showsBack(page.url.pathname) ? false : header}`, and the top inset goes to 0 in the same render. Desktop is unchanged by both.
 
 ## Three layouts, one list of modules
