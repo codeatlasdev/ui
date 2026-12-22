@@ -1,6 +1,6 @@
 <script lang="ts">
   /** The preview of the annotations over the picture, in its own pixels. Internal: `AnnotationEditor` uses it. */
-  import { ANNOTATION_COLOR, arrowHead, fontFor, HIDE_COLOR, normalizeRect, pixelBox, stacked, strokeFor, type Point, type Shape } from './annotate.js';
+  import { ANNOTATION_COLOR, arrowHead, fontFor, HIDE_COLOR, normalizeRect, stacked, strokeFor, type Point, type Shape } from './annotate.js';
 
   let { shapes, size }: { shapes: readonly Shape[]; size: { w: number; h: number } } = $props();
 
@@ -10,12 +10,10 @@
 
 <svg class="ca-annot__svg" viewBox="0 0 {size.w} {size.h}" aria-hidden="true">
   {#each stacked(shapes) as s, i (i)}
-    {#if s.kind === 'hide'}
-      {@const r = pixelBox(s.a, s.b, size.w, size.h)}
-      <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={HIDE_COLOR} shape-rendering="crispEdges" />
-    {:else if s.kind === 'rect'}
+    {#if s.kind === 'rect' || s.kind === 'hide'}
       {@const r = normalizeRect(s.a, s.b)}
-      <rect x={r.x * size.w} y={r.y * size.h} width={r.w * size.w} height={r.h * size.h} fill="none" stroke={ANNOTATION_COLOR} stroke-width={sw} stroke-linejoin="round" />
+      {@const hide = s.kind === 'hide'}
+      <rect x={r.x * size.w} y={r.y * size.h} width={r.w * size.w} height={r.h * size.h} fill={hide ? HIDE_COLOR : 'none'} stroke={hide ? HIDE_COLOR : ANNOTATION_COLOR} stroke-width={hide ? 1 : sw} stroke-linejoin="round" />
     {:else if s.kind === 'arrow'}
       {@const a = px(s.a)}
       {@const b = px(s.b)}

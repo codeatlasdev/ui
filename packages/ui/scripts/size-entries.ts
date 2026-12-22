@@ -42,7 +42,9 @@ export const ENTRIES: Entry[] = [
 	subpath("./commerce", "commerce/index.js"),
 	subpath("./consent", "consent/index.js"),
 	subpath("./content", "content/index.js"),
-	subpath("./feedback", "feedback/index.js"),
+	// What burns the annotations into the picture loads when a person saves it.
+	peers("./feedback", "feedback/index.js", ["*/annotate-paint.js"]),
+	subpath("feedback: annotated picture", "feedback/annotate-paint.js"),
 	subpath("./media", "media/index.js"),
 	// Its confetti engine is a dynamic import: a separate chunk in a consumer's build, counted here.
 	subpath("./motion", "motion/index.js"),

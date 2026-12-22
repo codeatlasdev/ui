@@ -1,13 +1,9 @@
 // ─── @codeatlasdev/ui — barrel export ────────────────────────────────────────
-// CSS — import ONCE in your root layout (includes materials, themes, utilities):
-//   import '@codeatlasdev/ui/styles/global.css';
-//
+// CSS — import ONCE in your root layout: '@codeatlasdev/ui/styles/global.css' (materials, themes, utilities).
 // WHICH LAYOUT TO USE:
-//   AppList     → list/CRUD fullscreen (table + pagination footer)
-//   AppForm     → create/edit form (header + body + sticky footer)
-//   AppSettings → settings with side nav (GitHub/Vercel style)
-//   PageShell   → dashboard, reports, free content (normal scroll)
-//   PageFrame   → map-first apps: a panel over a live stage (map, canvas), reports the covered area
+//   AppList → list/CRUD fullscreen (table + pagination footer); AppForm → create/edit form (sticky footer)
+//   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll)
+//   PageFrame → map-first apps: a panel over a live stage (map, canvas), reports the covered area
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
 export { default as AccordionItem } from "./components/Accordion/AccordionItem.svelte";
 export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelte";

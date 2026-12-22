@@ -6,7 +6,7 @@
   import { feedbackPanel } from '../i18n/groups/feedbackPanel.js';
   import { announce } from '../utils/announce.js';
   import { clamp01 } from '../utils/math.js';
-  import { moveCursor, renderAnnotated, type Point, type Shape } from './annotate.js';
+  import { moveCursor, type Point, type Shape } from './annotate.js';
   import AnnotationShapes from './AnnotationShapes.svelte';
   const t = useMessages(feedbackPanel);
 
@@ -142,6 +142,7 @@
   async function save() {
     saving = true;
     try {
+      const { renderAnnotated } = await import('./annotate-paint.js');
       onsave(await renderAnnotated(src, shapes));
     } finally {
       saving = false;

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import {
-	arrowHead,
-	drawShapes,
-	moveCursor,
-	normalizeRect,
-} from "../../src/lib/feedback/annotate.js";
+import { drawShapes } from "../../src/lib/feedback/annotate-paint.js";
+import { arrowHead, moveCursor, normalizeRect } from "../../src/lib/feedback/annotate.js";
 
 describe("normalizeRect", () => {
 	it("orders the corners whatever the drag direction", () => {
