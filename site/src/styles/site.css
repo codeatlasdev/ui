@@ -1,16 +1,4 @@
 /* Site-only layout. Every color, radius and space comes from @codeatlasdev/ui tokens. */
-.skip-link {
-	position: fixed;
-	top: calc(var(--ca-safe-top) + var(--ca-space-2));
-	left: var(--ca-space-2);
-	z-index: var(--ca-z-tooltip);
-	padding: var(--ca-space-2) var(--ca-space-4);
-	border-radius: var(--ca-radius-md);
-	background: var(--ca-brand-fill);
-	color: var(--ca-brand-contrast);
-	translate: 0 -200%;
-}
-.skip-link:focus-visible { translate: 0 0; }
 
 /* ── Docs article ─────────────────────────────────────────────────────── */
 .doc { outline: none; }

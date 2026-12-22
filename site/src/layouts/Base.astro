@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+import { SkipLink } from "@codeatlasdev/ui";
 import { iconLinks, serializeJsonLd } from "@codeatlasdev/ui/seo";
 import "@codeatlasdev/ui/styles/global.css";
 import "@codeatlasdev/ui/styles/marks.css";
@@ -56,7 +57,7 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 		<slot name="head" />
 	</head>
 	<body>
-		{skipLink && <a class="skip-link" href="#main">Skip to content</a>}
+		{skipLink && <SkipLink />}
 		<slot />
 		<script>
 			// One store instance for every island on the page: theme switches, OS scheme changes
