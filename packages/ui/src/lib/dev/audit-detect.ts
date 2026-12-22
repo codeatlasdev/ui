@@ -2,7 +2,8 @@
 import { DETECTORS, type DetectOptions, detect, type Finding } from "../testing/detectors.js";
 import { ALIVE_MEASURES, EMPTINESS } from "../testing/detectors/alive-defaults.js";
 import { CRAFT_DETECTORS, type CraftDetectorName } from "../testing/detectors/craft-defaults.js";
-import { runnerAtTop } from "../testing/detectors/runner.js";
+import { finish, runnerAtTop } from "../testing/detectors/runner.js";
+import { installSelector } from "../testing/detectors/selector.js";
 
 const isCraft = (d: string): d is CraftDetectorName => CRAFT_DETECTORS.some((c) => c === d);
 const isEmptiness = (d: string) => ALIVE_MEASURES.some((m) => m === d);
@@ -22,8 +23,10 @@ export async function detectAll(win: Window, opts: DetectOptions): Promise<Findi
 	// Loaded by the first run: the page the person is waiting for does not pay for it.
 	const { detectCraft } = await import("../testing/detectors/craft.js");
 	const { emptinessInPage } = await import("../testing/detectors/emptiness.js");
+	const run = runnerAtTop(null);
+	await run(installSelector);
 	const empty = names.some(isEmptiness)
-		? await runnerAtTop(null)(emptinessInPage, { ...EMPTINESS, appOnly: true })
+		? await finish(run, await run(emptinessInPage, { ...EMPTINESS, appOnly: true }))
 		: [];
 	return [
 		...(rest.length ? await detect(win, { ...opts, only: rest }) : []),

@@ -13,6 +13,8 @@ export interface OverlayState {
 	ranOnce: boolean;
 	/** How many detectors the last run used: a clean page says what it passed. */
 	checks: number;
+	/** How many findings the markup excuses (`data-ca-audit-ignore`). */
+	ignored: number;
 	/** When the last run ended, as the person's clock shows it. */
 	ranAt: string;
 	where: { route: string; viewport: { width: number; height: number }; scheme: string };
@@ -115,13 +117,13 @@ export function mountOverlay(
 	if (attach) doc.documentElement.append(host);
 
 	return {
-		render({ findings, ranOnce, checks, ranAt, where: w }: OverlayState) {
+		render({ findings, ranOnce, checks, ignored, ranAt, where: w }: OverlayState) {
 			const errors = findings.filter((f) => f.severity === "error").length;
 			const warns = findings.length - errors;
 			label.textContent = ranOnce ? `UI audit: ${verdict(findings)}` : "UI audit";
 			mark.dataset.count = String(findings.length);
 			pill.dataset.state = !ranOnce ? "idle" : errors ? "error" : warns ? "warn" : "ok";
-			meta.textContent = `${w.route} · ${w.viewport.width} × ${w.viewport.height} · ${w.scheme}${ranAt ? ` · ${ranAt}` : ""}`;
+			meta.textContent = `${w.route} · ${w.viewport.width} × ${w.viewport.height} · ${w.scheme}${ranAt ? ` · ${ranAt}` : ""}${ignored ? ` · ${ignored} excused in the markup` : ""}`;
 			heading.textContent = label.textContent;
 			empty.hidden = !ranOnce || findings.length > 0;
 			emptyText.textContent = `${checks} checks passed. Runs again on every change.`;

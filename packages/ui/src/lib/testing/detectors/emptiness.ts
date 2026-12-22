@@ -80,7 +80,7 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 
 	const sides = Math.abs(used.l - (cols - used.r)) <= cols * 0.08 && used.l > cols * 0.15;
 	const middle = used.t > rows * 0.12 && rows - used.b > rows * 0.12;
-	if (sides && middle && words <= 60) return out;
+	if (words > 0 && words <= 60 && sides && middle) return out;
 
 	// Largest rectangle of free cells: per row, the run of free cells above each column, then the
 	// largest rectangle under that histogram (a stack of increasing heights).

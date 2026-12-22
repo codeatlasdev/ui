@@ -4,13 +4,8 @@ import { join } from "node:path";
 import Ajv from "ajv-draft-04";
 import addFormats from "ajv-formats";
 import { baselineKey, markNew } from "../../src/cli/audit/baseline.ts";
-import {
-	exitCodeOf,
-	formatAction,
-	formatJson,
-	formatSarif,
-	formatText,
-} from "../../src/cli/audit/format.ts";
+import { exitCodeOf, formatAction, formatJson, formatText } from "../../src/cli/audit/format.ts";
+import { formatSarif } from "../../src/cli/audit/sarif.ts";
 import type { AuditFinding, AuditReport, RouteReport } from "../../src/cli/audit/types.ts";
 
 // #1582: what `codeatlas-ui audit` and `audit_screen` print, over MEASURED data: no browser here.

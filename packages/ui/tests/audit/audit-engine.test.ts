@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AuditBrowser, AuditBrowserPage } from "../../src/cli/audit/browser.ts";
 import { auditScreens } from "../../src/cli/audit/engine.ts";
-import { exitCodeOf, formatAction, formatSarif, formatText } from "../../src/cli/audit/format.ts";
+import { exitCodeOf, formatAction, formatText } from "../../src/cli/audit/format.ts";
+import { formatSarif } from "../../src/cli/audit/sarif.ts";
 import type { OptInDetectorName } from "../../src/lib/testing/detectors/opt-in.ts";
 
 // #1620: "could not render" is the route's failure (HTTP, crash, blank, a state out of reach). A route that
