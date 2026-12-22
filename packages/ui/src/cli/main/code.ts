@@ -13,6 +13,7 @@ import { type GuardConfig, loadGuardConfig, offNote } from "../ui-guard-config.t
 import { GUARD_RULES, type GuardRule, runGuard } from "../ui-guard.ts";
 import { runWorkarounds } from "../workarounds.ts";
 import type { Command } from "./argv.ts";
+import { pathsOf } from "./paths-arg.ts";
 
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css)$/;
 const collect = (path: string, pattern = SOURCE) =>
@@ -57,8 +58,10 @@ const lint: Command = (a) => {
 	const unknown = picked?.filter((r) => !isGuardRule(r));
 	if (unknown?.length)
 		return fail(`unknown rule: ${unknown.join(", ")} (rules: ${GUARD_RULES.join(", ")})`, 2);
+	const paths = pathsOf(a);
+	if (!paths) return 1;
 	if (config.off.length) console.log(offNote(config));
-	return runGuard(a.args.length ? a.args : ["src"], {
+	return runGuard(paths, {
 		...config,
 		rules: picked?.filter(isGuardRule),
 	});
@@ -87,7 +90,9 @@ const check: Command = (a, { dist }) => {
 };
 
 const migrate: Command = (a) => {
-	const files = (a.args.length ? a.args : ["src"]).flatMap((t) => migrateSources(resolve(t)));
+	const paths = pathsOf(a);
+	if (!paths) return 1;
+	const files = paths.flatMap((t) => migrateSources(resolve(t)));
 	const majors: Record<"from" | "to", number | undefined> = { from: undefined, to: undefined };
 	for (const name of ["from", "to"] as const) {
 		const v = a.flag(name);
@@ -116,17 +121,20 @@ const migrate: Command = (a) => {
 };
 
 const migrateReactCmd: Command = (a) => {
-	const targets = a.args.length ? a.args : ["src"];
-	const files = targets.flatMap((t) => collect(resolve(t), /\.(svelte|tsx|jsx)$/));
+	const paths = pathsOf(a);
+	if (!paths) return 1;
+	const files = paths.flatMap((t) => collect(resolve(t), /\.(svelte|tsx|jsx)$/));
 	return migrateReact(files, { write: a.has("write"), cwd: process.cwd() }) ? 0 : 1;
 };
 
 const workarounds: Command = (a, { dist }) => {
+	const paths = pathsOf(a);
+	if (!paths) return 1;
 	const partsFile = join(dist, "parts.json");
 	const parts: PartsData | undefined = existsSync(partsFile)
 		? JSON.parse(readFileSync(partsFile, "utf8"))
 		: undefined;
-	return runWorkarounds(a.args.length ? a.args : ["src"], {
+	return runWorkarounds(paths, {
 		parts,
 		strict: a.has("strict"),
 		pendingOnly: a.has("pending"),

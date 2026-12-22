@@ -16,13 +16,10 @@ const usage = (text: string) => {
 
 const init: Command = (a) => {
 	// `--agents` alone means every agent found; a list names them.
-	const agents = a.flag("agents");
 	return runInit(dirOf(a), {
 		write: a.has("write"),
 		with: a.list("with"),
-		agents: a.has("agents")
-			? ((agents?.startsWith("--") ? undefined : agents)?.split(",").filter(Boolean) ?? ["auto"])
-			: undefined,
+		agents: a.has("agents") ? (a.list("agents") ?? ["auto"]) : undefined,
 	})
 		? 0
 		: 1;

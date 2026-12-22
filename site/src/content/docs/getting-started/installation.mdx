@@ -47,6 +47,10 @@ A prerelease with another id (`X.Y.Z-alpha.N`, for example) is published under a
 
 Every version is published from CI with an npm provenance statement, so you can check which commit and workflow built it (`npm audit signatures`).
 
+## The command line
+
+`bunx @codeatlasdev/ui <command> --help` prints a command's options and exit codes and runs nothing. An unknown command or option, or a missing path, exits 1 before the project is touched.
+
 ## The `init` command
 
 ```sh
@@ -81,7 +85,7 @@ When anything is pending it ends with `N change(s) not applied. Re-run with --wr
 
 ### What `init` writes
 
-For each file below, `init` creates it when it is missing, or patches it when it exists. Without `--write` nothing is written: `init` prints `would create` for a missing file and a diff for an existing one. A file that already exists is never overwritten: its diff is applied only with `--write`. Re-running it changes nothing once the setup is complete. A project with nothing but `package.json` and `@sveltejs/kit` works: [`init` creates the config files it needs](#a-bare-app-files-init-creates).
+For each file below, `init` creates it when it is missing, or patches it when it exists. A project with nothing but `package.json` and `@sveltejs/kit` works: [`init` creates the config files it needs](#a-bare-app-files-init-creates).
 
 | File | What `init` puts there | If the file exists |
 |---|---|---|
