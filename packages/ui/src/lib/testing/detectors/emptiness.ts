@@ -116,10 +116,10 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 	// Two selects over a list are its filters; two fields to write in are a form.
 	const form =
 		asked.length >= 3 || asked.filter((f) => /^(INPUT|TEXTAREA)$/.test(f.tagName)).length >= 2;
-	const lastRow = [...root.querySelectorAll("tbody tr, li, [role=option]")].filter(shown);
+	const listed = [...root.querySelectorAll("tbody tr, li, [role=option]")].filter(shown);
+	// The hole starts under the words of the last row, inside the row's own padding.
 	const ended =
-		lastRow.length >= 5 &&
-		rect.y >= (lastRow.at(-1) as Element).getBoundingClientRect().bottom - cell;
+		listed.length >= 5 && rect.y > (listed.at(-1) as Element).getBoundingClientRect().top;
 	const limit = form || ended ? Math.max(o.deadAreaShare, 1 / 2) : o.deadAreaShare;
 	if (share > limit)
 		out.push({

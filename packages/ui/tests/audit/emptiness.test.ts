@@ -60,7 +60,7 @@ describe("dead-area (#2239)", () => {
 	it("leaves room under the last row of a list of five or more (#2278)", async () => {
 		const list = (n: number, w = 1200) =>
 			show(
-				`<ul>${Array.from({ length: n }, (_, i) => `<li style="opacity:1" data-r="300 ${40 + i * 110} ${w} 100">${text(`300 ${40 + i * 110} ${w} 100`)}</li>`).join("")}</ul>`
+				`<ul>${Array.from({ length: n }, (_, i) => `<li style="opacity:1" data-r="300 ${40 + i * 110} ${w} 100">${text(`300 ${60 + i * 110} ${w} 60`)}</li>`).join("")}</ul>`
 			);
 		list(5);
 		expect(await names()).toEqual([]);
