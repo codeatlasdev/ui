@@ -9,6 +9,18 @@ export function phoneLayout(): () => boolean {
 }
 
 /**
+ * The class of a page's title and icon tile: hidden from sight on a phone while the shell's bar shows the same words
+ * (#2419). A record, a form or a route no module names keeps its title on the page: the bar says another. A header of
+ * the app's own (`mobileTitle`, `RouteHeader`) is taken at its word. Call it at component init.
+ */
+export function pageTitleClass(): (title?: string) => string {
+	const shell = getContext<{ barTitle?: string } | undefined>("appshell");
+	const same = (a: string, b = "") => a.trim().toLowerCase() === b.trim().toLowerCase();
+	return (title) =>
+		shell?.barTitle === undefined || same(shell.barTitle, title) ? "ca-sr-only--shell" : "";
+}
+
+/**
  * The bar a phone shows over the page (`MobileHeader` in an `AppShellLayout`), for what the page puts beside its title
  * (#2419). `current` is undefined on a desktop layout, with no such bar (`mobileHeader={false}`, `fullscreen`, a header
  * of the app's own) and for a page inside a dialog, which covers it.

@@ -1,5 +1,6 @@
 <script lang="ts">
   import './app-settings.css';
+  import { pageTitleClass } from '../AppShell/shell-bar.svelte.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { PageAsideProps } from '../../utils/aside.js';
   import AsideSplit from '../AsideSplit/AsideSplit.svelte';
@@ -117,6 +118,7 @@
     children,
     ...rest
   }: Props = $props();
+  const titleClass = pageTitleClass();
 
   function selectTab(value: string) {
     activeTab = value;
@@ -130,9 +132,9 @@
   {#if !embedded && (title || description || actions || backHref)}
     <div class="ca-app-settings__header">
       {#if backHref}<div class="ca-app-settings__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
-      {#if icon}<IconTile {icon} {tone} class="ca-sr-only--shell" />{/if}
+      {#if icon}<IconTile {icon} {tone} class={titleClass(title)} />{/if}
       <div class="ca-app-settings__meta">
-        {#if title}<h1 class="ca-app-settings__title ca-sr-only--shell">{title}</h1>{/if}
+        {#if title}<h1 class={['ca-app-settings__title', titleClass(title)]}>{title}</h1>{/if}
         {#if description}<p class="ca-app-settings__desc">{description}</p>{/if}
       </div>
       {#if actions}

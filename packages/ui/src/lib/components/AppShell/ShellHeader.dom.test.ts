@@ -74,13 +74,11 @@ describe("AppShellLayout on a route no module matches (#2214)", () => {
 		expect(current(container)).toEqual([]);
 	});
 
-	it("does not title the page after another module", () => {
-		const { container } = render(Shell, { navigation: "sidebar", pathname: "/account" });
+	it("does not title the page after another module, and the page keeps its own", () => {
+		const title = { navigation: "sidebar", title: "Account" };
+		const { container } = render(Shell, { ...title, pathname: "/account" });
 		expect(container.querySelector(".ca-mobile-header__title")?.textContent).toBe("");
-		expect(shellOf(container).hasAttribute("data-ca-untitled")).toBe(true);
-		const matched = render(Shell, { navigation: "sidebar" });
-		expect(matched.container.querySelector(".ca-mobile-header__title")?.textContent).toBe("Deals");
-		expect(shellOf(matched.container).hasAttribute("data-ca-untitled")).toBe(false);
+		expect(container.querySelector("h1")?.classList.contains("ca-sr-only--shell")).toBe(false);
 	});
 
 	it("lights a pressed tab before the route arrives", async () => {

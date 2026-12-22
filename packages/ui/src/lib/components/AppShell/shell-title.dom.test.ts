@@ -14,15 +14,15 @@ afterEach(() => {
 });
 
 /** Whether the page `<h1>` is hidden by the shell at this width. */
-async function titleHidden(width: number, mobileBreakpoint?: number) {
+async function titleHidden(width: number, mobileBreakpoint?: number, title = "Deals") {
 	happy.setViewport({ width, height: 800 });
 	const style = document.head.appendChild(document.createElement("style"));
 	style.dataset.test = "";
 	style.textContent = css;
-	const { container } = render(Shell, { navigation: "rail", title: "Orders", mobileBreakpoint });
+	const { container } = render(Shell, { navigation: "rail", title, mobileBreakpoint });
 	const shell = container.querySelector(".ca-shell") as HTMLElement;
 	if (mobileBreakpoint) await until(() => shell.dataset.caShell);
-	const h1 = container.querySelector("h1.ca-sr-only--shell") as HTMLElement;
+	const h1 = container.querySelector("h1") as HTMLElement;
 	return getComputedStyle(h1).position === "absolute";
 }
 
@@ -35,6 +35,10 @@ describe("page title follows the shell layout (#2314)", () => {
 	});
 	it("without the prop: hidden below 900px", async () => {
 		expect(await titleHidden(800)).toBe(true);
+	});
+	it("a title the bar does not show stays on the page (#2419)", async () => {
+		expect(await titleHidden(390, undefined, "Renewal of Acme Corp")).toBe(false);
+		expect(await titleHidden(390, undefined, "deals ")).toBe(true);
 	});
 	it("without the prop: visible from 900px", async () => {
 		expect(await titleHidden(950)).toBe(false);

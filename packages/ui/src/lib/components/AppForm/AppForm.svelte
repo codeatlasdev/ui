@@ -1,5 +1,6 @@
 <script lang="ts">
   import './app-form.css';
+  import { pageTitleClass } from '../AppShell/shell-bar.svelte.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import '../page-title.css';
   import type { PageAsideProps } from '../../utils/aside.js';
@@ -92,6 +93,7 @@
     children,
     ...rest
   }: Props = $props();
+  const titleClass = pageTitleClass();
 
   /** True when the header row should be rendered */
   const showHeader = $derived(
@@ -112,9 +114,9 @@
             <PageBack href={backHref} label={backLabel} {onback} />
           </div>
         {/if}
-        {#if icon}<IconTile {icon} {tone} class="ca-sr-only--shell" />{/if}
+        {#if icon}<IconTile {icon} {tone} class={titleClass(title)} />{/if}
         <div class="ca-app-form__meta">
-          {#if title}<h1 class="ca-app-form__title ca-sr-only--shell">{title}</h1>{/if}
+          {#if title}<h1 class={['ca-app-form__title', titleClass(title)]}>{title}</h1>{/if}
           {#if description}<p class="ca-app-form__desc">{description}</p>{/if}
         </div>
         {#if trailing}

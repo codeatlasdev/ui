@@ -43,7 +43,7 @@ A one-page app does not need `AppShellLayout` for this. See the [Standalone page
 
 Below 900px the header stacks: the description leads and `actions` wrap onto their own row. `Button`s share that row full-width (large tap targets); everything else (`IconButton`, `ThemeToggle`, `StatusChip`, `Chip`, `Badge`, plain text) keeps its natural size and stays at the end of the row.
 
-The shell renders `title` as the page `<h1>`; below 900px inside an `AppShellLayout` it is hidden visually because the mobile header already shows it. Inside a `PageShell`, `AppSettings` or `AppForm`, `EmptyState` and `FormSection` titles default to `<h2>` (under the page `<h1>`). Pass `headingLevel` to `EmptyState`, `FormSection` or `Card` to pick the level explicitly.
+The shell renders `title` as the page `<h1>`. On a phone inside an `AppShellLayout` it is hidden visually while the mobile header shows the same words; a title of its own (a record's name, "Edit deal") stays on the page, beside the back link. Inside a `PageShell`, `AppSettings` or `AppForm`, `EmptyState` and `FormSection` titles default to `<h2>` (under the page `<h1>`). Pass `headingLevel` to `EmptyState`, `FormSection` or `Card` to pick the level explicitly.
 
 <Demo title="Dashboard page" description="KPI cards and a content card inside a PageShell." src={DashboardSrc}><Dashboard /></Demo>
 
@@ -82,7 +82,7 @@ An `aside` kept behind a button (`asideStacked="sheet"`) puts that button in the
 
 `icon` renders a decorative tile (22px icon in a brand-tinted rounded square) before the title; `count` renders a subtle `Badge` after it; `titleExtra` is a snippet for anything else inline with the title (a status badge, a filter chip). Size and tint of the tile come from `--ca-page-icon-size` (default `--ca-space-10`) and `--ca-page-icon-bg` (default the brand at 14%).
 
-The count is part of the page's name: the `<h1>` reads "Deals, 128" to a screen reader (through its `aria-label`, which starts with the visible title; the visible badge is `aria-hidden` so it is not announced twice) and the `role="region"` named by it carries the same name. Below 900px inside an `AppShellLayout` the title is hidden because the mobile header shows it, but the icon tile, the count and `titleExtra` stay visible. A zero count shows; omit `count` to hide the badge.
+The count is part of the page's name: the `<h1>` reads "Deals, 128" to a screen reader (through its `aria-label`, which starts with the visible title; the visible badge is `aria-hidden` so it is not announced twice) and the `role="region"` named by it carries the same name. On a phone the title and its tile are hidden while the shell's mobile header shows the same words; the count and `titleExtra` stay visible. A zero count shows; omit `count` to hide the badge.
 
 <Demo title="Icon tile, count and title extra" description="icon, count and a titleExtra badge in the PageShell header." src={IconCountSrc}><IconCount /></Demo>
 

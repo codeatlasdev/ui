@@ -42,4 +42,21 @@ describe("StickyActions: the edge it rests on (#2293)", () => {
 	it("is the scroller's edge, not the end of its padding (#2419)", () => {
 		expect(mounted({ height: WINDOW, content: 2000, pad: "40px" }, WINDOW).clear).toBe("-40px");
 	});
+
+	it("keeps the keyboard focus of its scroller above it, and lets go when it leaves (#2419)", async () => {
+		const native = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight")!;
+		Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, value: 68 });
+		try {
+			set(document.documentElement, { clientHeight: WINDOW, scrollHeight: WINDOW });
+			const { container, rerender } = render(Harness, {
+				size: (el: HTMLElement) => set(el, { clientHeight: WINDOW, scrollHeight: 2000 }),
+			});
+			const scroller = container.querySelector<HTMLElement>("[data-scroller]")!;
+			expect(scroller.style.scrollPaddingBottom).toBe("68px");
+			await rerender({ shown: false });
+			expect(scroller.style.scrollPaddingBottom).toBe("");
+		} finally {
+			Object.defineProperty(HTMLElement.prototype, "offsetHeight", native);
+		}
+	});
 });

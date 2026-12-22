@@ -429,6 +429,10 @@
       gap: var(--ca-space-6);
     }
     .ca-screen__pane { min-width: 0; order: var(--ca-pane-order, 0); }
+    /* In one column, what stands under a pane that is still loading waits for it: its content would push it down (#2419). */
+    @container ca-screen (max-width: 839.98px) {
+      .ca-screen__pane[data-pane='main']:has(> :global(.ca-boundary[data-state='loading'])) ~ .ca-screen__pane:not([data-pane='steps']) { visibility: hidden; }
+    }
     /* Blocks of a pane stand apart (#2290). No specificity: any margin of the app wins. */
     :where(.ca-screen__pane, .ca-screen__pane > :global(.ca-boundary)) > :global(:where(* + *)) { margin-block-start: var(--ca-space-6); }
     /* A form's body is a reading column, as under the page's own layout. */
