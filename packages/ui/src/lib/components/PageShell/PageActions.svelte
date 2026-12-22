@@ -15,9 +15,11 @@
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   const t = useMessages(pageShell);
 
-  let { actions, compact, asideLabel, asideOpen = $bindable() }: {
+  let { actions, compact, toBar, asideLabel, asideOpen = $bindable() }: {
     actions?: Snippet;
     compact: boolean;
+    /** A phone may take them to the shell's bar: not known yet (the server render). */
+    toBar?: boolean;
     /** Set while the page's aside is stacked behind a button (`asideStacked="sheet"`): that button's name. */
     asideLabel?: string;
     asideOpen: boolean;
@@ -71,7 +73,7 @@
   });
 </script>
 
-<div bind:this={row} class="ca-page-shell__actions" data-collapse={collapses ? '' : undefined}>
+<div bind:this={row} class="ca-page-shell__actions" data-collapse={collapses ? '' : undefined} data-to-bar={toBar ? '' : undefined}>
   {#if asideLabel}
     <Button variant="outlined" size={compact ? 'sm' : 'md'} aria-haspopup="dialog" aria-expanded={asideOpen} onclick={() => (asideOpen = true)}>
       {#snippet leading()}<PanelRight size={16} />{/snippet}

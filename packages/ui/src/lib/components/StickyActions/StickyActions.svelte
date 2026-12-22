@@ -38,6 +38,7 @@
   /** The part of the scroller that fixed bars cover: the bar sticks above it, not at the scroller's own edge. A modal layer covers the bars instead. */
   function clear(el: HTMLElement) {
     const reserved = barInsets.bottom;
+    let scroller: HTMLElement | null = null;
     const update = () => {
       let host = el.parentElement;
       while (host && host !== document.body && !/auto|scroll|hidden|overlay/.test(getComputedStyle(host).overflowY)) host = host.parentElement;
@@ -46,9 +47,13 @@
       const vh = page.clientHeight;
       // A box that holds all its content while the window scrolls is not the scroller: it grew with the page (#2293).
       const grown = !!box && box.scrollHeight <= box.clientHeight + 1 && page.scrollHeight > vh;
-      const scroller = grown ? null : box;
+      scroller = grown ? null : box;
       const covered = el.closest('dialog, [popover]') ? 0 : Math.max(0, (scroller ? scroller.getBoundingClientRect().bottom : vh) - (vh - reserved));
-      el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered)}px`);
+      // A sticky box stops at its scroller's padding: a page's bottom padding left the list showing under the bar (#2419).
+      const pad = scroller ? Number.parseFloat(getComputedStyle(scroller).paddingBottom) || 0 : 0;
+      el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered - pad)}px`);
+      // What the keyboard reaches scrolls clear of the bar (WCAG 2.4.11); the window has it from base.css.
+      if (scroller) scroller.style.scrollPaddingBottom = getComputedStyle(el).position === 'static' ? '' : `${el.offsetHeight}px`;
       // Moving the bar changes whether it rests on the edge, which the registry counts for floating layers.
       barInsets.measure();
       return box;
@@ -61,6 +66,7 @@
       observer?.disconnect();
       window.removeEventListener('resize', update);
       el.style.removeProperty('--ca-sticky-clear');
+      if (scroller) scroller.style.scrollPaddingBottom = '';
     };
   }
 </script>

@@ -36,6 +36,7 @@ Declare the screen by what it is; the width, the header, where the actions go an
 <script lang="ts">
   import { Boundary, EmptyState, Screen } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
+  import { Download } from '@lucide/svelte';
 
   const deal = createResource((signal) => fetch(`/api/deals/${id}`, { signal }).then((r) => r.json()));
 </script>
@@ -44,7 +45,7 @@ Declare the screen by what it is; the width, the header, where the actions go an
   kind="record"
   entity={{ title: deal.data?.name ?? '', id: deal.data?.shortId, type: 'Deal' }}
   primary={{ id: 'send', label: 'Send proposal', run: send }}
-  secondary={[{ id: 'export', label: 'Export', run: exportDeal }]}
+  secondary={[{ id: 'export', label: 'Export', icon: Download, run: exportDeal }]}
   destructive={[{ id: 'delete', label: 'Delete deal', run: remove, confirm: 'Delete this deal?' }]}
   status={[{ tone: 'warning', label: 'Overdue invoice' }]}
 >
@@ -55,6 +56,7 @@ Declare the screen by what it is; the width, the header, where the actions go an
 ```
 
 - One primary. A filled button in the body is a second one; make it `outlined` or `ghost`.
+- An `icon` on every secondary: a phone shows the icon alone, beside the title in the shell's bar, never a row for one button. Without `Screen`, `PageShell barActions` does it.
 - `confirm` on every destructive action. The title is a human name; the id is `entity.id`.
 - Data that loads goes through `createResource` and `Boundary`, which draws loading, ready, empty and error. A collection needs an `empty` snippet.
 - Props you have not used before: `get_component("Screen")`, never from memory.

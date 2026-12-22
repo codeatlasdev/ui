@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Badge, Button, Card, EmptyState, Screen, UserCell, type CatTone } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
-  import { Handshake } from '@lucide/svelte';
+  import { Download, Handshake } from '@lucide/svelte';
 
   type Stage = 'New' | 'Talking' | 'Proposal';
   const tone: Record<Stage, CatTone> = { New: 'cat-1', Talking: 'cat-3', Proposal: 'cat-5' };
@@ -18,7 +18,7 @@
   ]);
 </script>
 
-<Screen kind="list" resource={deals} entity={{ title: 'Deals', icon: Handshake, tone: 'cat-1' }} primary={{ id: 'new', label: 'New deal', run: () => {} }} secondary={[{ id: 'export', label: 'Export', run: () => {} }]}>
+<Screen kind="list" resource={deals} entity={{ title: 'Deals', icon: Handshake, tone: 'cat-1' }} primary={{ id: 'new', label: 'New deal', run: () => {} }} secondary={[{ id: 'export', label: 'Export', icon: Download, run: () => {} }]}>
   {#snippet empty()}
     <EmptyState scene="list" title="No deals yet" description="Create the first one to start the pipeline.">
       {#snippet actions()}<Button variant="outlined" size="sm">Import deals</Button>{/snippet}
@@ -46,12 +46,14 @@
 
 <style>
   .rows { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
-  .rows li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-4); padding-block: var(--ca-space-3); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
-  .who { flex: 1 0 100%; min-inline-size: 0; }
-  .next { flex: 1 1 auto; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+  /* Two lines on a phone, one from 40rem: every row keeps its value in the same place, whatever the words measure. */
+  .rows li { display: grid; grid-template: "who value" "next stage" / minmax(0, 1fr) auto; align-items: center; gap: var(--ca-space-2) var(--ca-space-4); padding-block: var(--ca-space-3); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
+  .who { grid-area: who; min-inline-size: 0; }
+  .next { grid-area: next; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+  .stage { grid-area: stage; justify-self: end; }
+  .value { grid-area: value; justify-self: end; font-variant-numeric: tabular-nums; font-weight: var(--ca-font-weight-semibold); }
   @container (min-width: 40rem) {
-    .rows li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr); }
-    .value { text-align: end; }
+    .rows li { grid-template: "who next stage value" / minmax(0, 3fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .stage { justify-self: start; }
   }
-  .value { font-variant-numeric: tabular-nums; font-weight: var(--ca-font-weight-semibold); }
 </style>

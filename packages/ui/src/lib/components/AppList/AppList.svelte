@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends Record<string, any> = Record<string, any>">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { pageTitleClass } from '../AppShell/shell-bar.svelte.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appList } from '../../i18n/groups/appList.js';
   /**
@@ -134,6 +135,7 @@
     style,
     ...rest
   }: Props = $props();
+  const titleClass = pageTitleClass();
 
   const visible = $derived(propertyVisible(properties));
 
@@ -168,9 +170,7 @@
   }
 
   // Description auto-derived from list state when not provided manually
-  const desc = $derived(
-    description ?? (list ? list.count : undefined),
-  );
+  const desc = $derived(description ?? list?.count);
 </script>
 
 <svelte:window onkeydown={onWindowKey} />
@@ -180,9 +180,9 @@
   <!-- Header -->
   {#if !embedded && (title || desc || actions)}
     <div class="ca-app-list__header">
-      {#if icon}<IconTile {icon} {tone} class="ca-sr-only--shell" />{/if}
+      {#if icon}<IconTile {icon} {tone} class={titleClass(title)} />{/if}
       <div class="ca-app-list__meta">
-        {#if title}<h1 class="ca-app-list__title ca-sr-only--shell">{title}</h1>{/if}
+        {#if title}<h1 class={['ca-app-list__title', titleClass(title)]}>{title}</h1>{/if}
         {#if desc}<p class="ca-app-list__desc">{desc}</p>{/if}
       </div>
       {#if actions}

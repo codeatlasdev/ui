@@ -469,6 +469,7 @@
     setPanelOpen,
     togglePanel: () => setPanelOpen(!panelOpen),
     get navigate()   { return onNavigate; }, get layout() { return shellMode.current; },
+    get barTitle()   { return mobileHeader === true && !mobileTitle ? pageTitle : undefined; },
   });
   // Dev only: an interactive `brand` under the touch target on a coarse pointer (set `brandHref` instead).
   $effect(() => {
@@ -508,7 +509,6 @@
   data-ca-surface={navMode === 'sidebar' ? sidebarSurface : undefined}
   data-ca-shell={shellMode.current}
   data-ca-scroll={scroll === 'document' ? 'document' : undefined}
-  data-ca-untitled={routeIndex < 0 && mobileHeader === true && !mobileTitle ? '' : undefined}
   style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}{Sidebar ? `; --ca-sidenav-width: ${sidebarWidth}px` : ''}{shellHeader.height !== undefined ? `; --ca-shell-header-h: ${shellHeader.height}px` : ''}"
 >
   {#if !fullscreen}

@@ -12,13 +12,14 @@ import DealSrc from "~/demos/layout/screen/Deal.svelte?raw";
 ```svelte
 <script>
   import { Screen } from "@codeatlasdev/ui";
+  import { Download } from "@lucide/svelte";
 </script>
 
 <Screen
   kind="record"
   entity={{ title: deal.name, id: deal.shortId, type: "Deal" }}
   primary={{ id: "send", label: "Send proposal", run: send }}
-  secondary={[{ id: "export", label: "Export", run: exportDeal }]}
+  secondary={[{ id: "export", label: "Export", icon: Download, run: exportDeal }]}
   destructive={[{ id: "delete", label: "Delete deal", run: remove, confirm: "Delete this deal?" }]}
   status={[{ tone: "warning", label: "Overdue invoice" }]}
 >
@@ -34,13 +35,14 @@ import DealSrc from "~/demos/layout/screen/Deal.svelte?raw";
 
 - **One primary.** `primary` is the one prominent action, in the header. Below 900 px it moves to the bar at the bottom of the screen ([StickyActions](/docs/layout/sticky-actions/)), where a thumb reaches it. Two filled buttons on one screen warn in development.
 - **Secondaries by width.** `secondary` actions stay in the header while the header's width holds them; the first one that does not fit and every one after it moves to the "More actions" menu, in the same order. The set of actions never changes with the width, only where they sit.
+- **On a phone, icons beside the title.** Inside `AppShellLayout` the bar already shows the title, so the header row would hold nothing but buttons. A secondary with an `icon` becomes an icon button in that bar, named by its `label`; more than two things, an action with no icon and every destructive one share the "More actions" menu there. In a `form`, a `wizard` and a `focus` screen the first secondary is the other answer (Cancel, Back, Decline): it stays beside the primary at the bottom. Give every secondary an `icon`: development warns when a phone hides one for the lack of it.
 - **Destructive in the menu.** `destructive` actions are never in the header. With `confirm` set, choosing one opens an `AlertDialog` first; the action runs only on its confirm button. The confirm button is the destructive variant.
 - **Status is not a button.** `status` renders `StatusChip`s (see [Badge](/docs/display/badge/) for the other pill) under the title. A chip is a fact; it takes no click and no focus.
 - **A human title.** `entity.title` is the `<h1>`. A title that looks like an id or a slug (`d1f21275`, `acme-corp-renewal`) warns in development, the same test as the `raw-text` detector. Pass the id as `entity.id`: it is shown beside the title as metadata.
 
 ## Why an action went where it did
 
-`ondecisions` is called with one entry per action: `{ action, placement, reason }`. `placement` is `header`, `overflow`, `bottom` or `body` (an `auth` screen, whose actions sit under the form). `reason` is `primary`, `fits`, `container-width` (a secondary the header's width could not hold), `destructive` or `narrow-viewport` (the primary on a phone). It is called when the screen first renders and whenever a move changes it. In development the outermost element of the screen also carries `data-ca-kind` and `data-ca-decisions` (the same list as JSON), so a test or an audit reads the decision without running your code.
+`ondecisions` is called with one entry per action: `{ action, placement, reason }`. `placement` is `header`, `bar` (an icon button in the shell's bar, on a phone), `overflow`, `bottom` or `body` (an `auth` screen, whose actions sit under the form). `reason` is `primary`, `fits`, `container-width` (a secondary the header's width could not hold), `destructive` or `narrow-viewport` (where a phone put it). It is called when the screen first renders and whenever a move changes it. In development the outermost element of the screen also carries `data-ca-kind` and `data-ca-decisions` (the same list as JSON), so a test or an audit reads the decision without running your code.
 
 ```svelte
 <Screen kind="list" entity={{ title: "Deals" }} {secondary} ondecisions={(d) => log(d)} />
@@ -58,7 +60,7 @@ The title is the page `<h1>` and names the region. Actions are real buttons with
   { name: "kind", type: "'record' | 'list' | 'board' | 'dashboard' | 'settings' | 'form' | 'wizard' | 'master-detail' | 'focus' | 'auth' | 'custom'", description: "What the screen is; sets its page width, panes, scroll and states. See Screen recipes." },
   { name: "entity", type: "{ title: string; id?: string; type?: string }", description: "The thing on screen. `title` is the human title, `type` a word before it, `id` metadata beside the title." },
   { name: "primary", type: "ScreenAction", description: "The one prominent action: in the header, at the bottom below 900 px." },
-  { name: "secondary", type: "ScreenAction[]", default: "[]", description: "Header actions while they fit; the rest in the menu." },
+  { name: "secondary", type: "ScreenAction[]", default: "[]", description: "Header actions while they fit; the rest in the menu. On a phone inside a shell, icon buttons in its bar: give each an `icon`." },
   { name: "destructive", type: "ScreenAction[]", default: "[]", description: "Always in the menu; asks first when `confirm` is set." },
   { name: "status", type: "{ tone: 'success' | 'warning' | 'error' | 'info' | 'neutral'; label: string }[]", default: "[]", description: "Chips under the title, never buttons." },
   { name: "reason", type: "string", description: "Why no kind fits. Required with `kind=custom`." },

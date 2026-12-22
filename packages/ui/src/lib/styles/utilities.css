@@ -68,11 +68,11 @@
    AppShellLayout; the mobile header already shows the title, so keep it for assistive
    tech and the document outline and hide it visually. Under a `LargeTitleHeader` the bar starts
    without a title: the <h1> is the large title of the page, and the bar takes it once it scrolls away.
-   `data-ca-untitled`: no module matches the route, so the bar has no title and the page keeps its own. */
+   A title the bar does not show never gets this class (`pageTitleClass`, #2419). */
 /* "The shell is mobile": below 900px while nothing was measured (server markup), else the layout the
    shell wrote in `data-ca-shell`, which follows `mobileBreakpoint` (#2314). Keep the two copies in step. */
 @media (max-width: 899.98px) {
-  .ca-shell:where(:not([data-ca-shell])):not(:has(.ca-large-title), [data-ca-untitled]) .ca-shell__content .ca-sr-only--shell {
+  .ca-shell:where(:not([data-ca-shell])):not(:has(.ca-large-title)) .ca-shell__content .ca-sr-only--shell {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -89,7 +89,7 @@
   }
 }
 
-.ca-shell[data-ca-shell="mobile"]:not(:has(.ca-large-title), [data-ca-untitled]) .ca-shell__content .ca-sr-only--shell {
+.ca-shell[data-ca-shell="mobile"]:not(:has(.ca-large-title)) .ca-shell__content .ca-sr-only--shell {
   position: absolute;
   width: 1px;
   height: 1px;

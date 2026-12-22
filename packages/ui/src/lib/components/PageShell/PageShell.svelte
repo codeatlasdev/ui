@@ -1,5 +1,6 @@
 <script lang="ts">
   import './page-shell.css';
+  import './page-bar.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import PageBack from './PageBack.svelte';
   import type { Snippet } from 'svelte';
@@ -12,13 +13,14 @@
   import type { PageIconProps } from './page-icon.js';
   import IconSlot from '../IconSlot.svelte';
   import '../page-title.css';
-  import { devWarn } from '../../utils/dev-warn.js';
   import Chip from '../Chip/Chip.svelte';
   import PageFilters from './PageFilters.svelte';
   import PageTitle from './PageTitle.svelte';
   import PageActions from './PageActions.svelte';
   import PageAside from './PageAside.svelte';
   import PageStatus from './PageStatus.svelte';
+  import PageBar from './PageBar.svelte';
+  import { pageTitleClass, ShellBar } from '../AppShell/shell-bar.svelte.js';
   const t = useMessages(pageShell);
 
   /** Other attributes go to the root `<div>`. */
@@ -101,6 +103,8 @@
     /** View controls (a segmented Board/List, display options) at the end of the header line. */
     view?: Snippet;
     actions?: Snippet;
+    /** What `actions` become on a phone inside `AppShellLayout`: icon buttons in the shell's bar, two at most (or a More menu). Drawn in place of `actions` while there is such a bar. */
+    barActions?: Snippet;
     /** Renders the standard back link before the title. */
     backHref?: string;
     /** Accessible name of the back link. Default: 'Back' (localized). */
@@ -121,8 +125,9 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
+  const titleClass = pageTitleClass();
   const compact = $derived(density === 'compact');
   const asideName = $derived(asideLabel ?? t().pageShell.aside);
   let stacked = $state(false), asideOpen = $state(false);
@@ -130,12 +135,9 @@
   provideSectionHeadingLevel();
 
   let root = $state<HTMLElement>();
+  const bar = new ShellBar(() => (barActions || stacked ? root : undefined));
+  const inBar = $derived(!!bar.current && !!barActions);
   $effect(() => warnNoMain(root, 'PageShell'));
-  $effect(() => {
-    if (!compact) return;
-    if (description && description.length > 80)
-      devWarn('page-shell-compact-description', `<PageShell density="compact"> description is over 80 characters: it is the title's tooltip, keep it to one short line.`);
-  });
 
   // Only caller-supplied values become inline vars; the defaults live in the stylesheet as tokens.
   const rootStyle = $derived(
@@ -163,13 +165,13 @@
     <div class="ca-page-shell__header">
       {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
       {#if icon}
-        <span class="ca-page-shell__icon ca-sr-only--shell" data-tone={tone} aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
+        <span class={['ca-page-shell__icon', titleClass(title)]} data-tone={tone} aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
         <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />
         {#if status || statusSkeleton}<PageStatus {status} skeleton={statusSkeleton} />{/if}
       </div>
-      {#if actions || stacked}<PageActions {actions} {compact} asideLabel={stacked ? asideName : undefined} bind:asideOpen />{/if}
+      {#if (actions && !inBar) || (stacked && !bar.current)}<PageActions actions={inBar ? undefined : actions} {compact} toBar={!!barActions && !bar.settled} asideLabel={stacked && !bar.current ? asideName : undefined} bind:asideOpen />{/if}
       {#if filters || view}
         <div class="ca-page-shell__tools">
           {#if filters}
@@ -185,6 +187,7 @@
       </div>
     {/if}
   {/if}
+  {#if bar.current}<PageBar bar={bar.current} actions={barActions} asideLabel={stacked ? asideName : undefined} bind:asideOpen />{/if}
   {#if header}<div class="ca-page-shell__top">{@render header()}</div>{/if}
   <div class="ca-page-shell__frame">
     <div class={['ca-page-shell__layout', { 'ca-page-shell__layout--reading': width === 'reading' || layout === 'form' || !!contentMaxWidth, 'ca-page-shell__layout--aside': !!aside }]} style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={asideTop(stickyOffset)} data-aside-bounded={stickyOffset !== undefined ? '' : undefined} data-aside-wait={contentReady ? undefined : ''}>

@@ -1,0 +1,14 @@
+/* A `Button` with an icon alone, in the shell's bar (`ca-x-bar-action`): the touch target is the box. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* A board or a list and its detail that ends in the action bar: the bar is the screen's bottom edge (#2419). */
+  .ca-screen-frame--panes > .ca-page-shell:has(.ca-screen__stack > .ca-sticky-actions) { padding-bottom: 0; }
+
+  .ca-btn.ca-x-bar-action.ca-x-bar-action {
+    flex: none;
+    inline-size: var(--ca-touch-target);
+    min-inline-size: 0;
+    block-size: var(--ca-touch-target);
+    padding: 0;
+  }
+}

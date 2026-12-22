@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Avatar, Button, Card, EmptyState, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
-  import { CalendarClock, FileText, Handshake, MessageSquare, Phone } from '@lucide/svelte';
+  import { CalendarClock, Download, FileText, Handshake, MessageSquare, Phone } from '@lucide/svelte';
 
   type Deal = { owner: string; value: string; term: string; closes: string; lines: { name: string; price: string }[] };
   const deal = createResource<Deal | null>(async () => ({
@@ -15,7 +15,7 @@
   resource={deal}
   entity={{ title: 'Renewal of Acme Corp', id: 'd1f21275', type: 'Deal', icon: Handshake, tone: 'cat-1' }}
   primary={{ id: 'send', label: 'Send proposal', run: () => {} }}
-  secondary={[{ id: 'export', label: 'Export', run: () => {} }]}
+  secondary={[{ id: 'export', label: 'Export', icon: Download, run: () => {} }]}
   destructive={[{ id: 'delete', label: 'Delete deal', run: () => {}, confirm: 'Delete this deal?' }]}
   status={[{ tone: 'warning', label: 'Overdue invoice' }]}
 >

@@ -119,7 +119,7 @@
 	"packages/ui/src/lib/components/PinInput/PinInput.svelte": 304,
 	"packages/ui/src/lib/components/PreviewStage/PreviewStage.svelte": 329,
 	"packages/ui/src/lib/components/RadioGroup/RadioGroup.svelte": 233,
-	"packages/ui/src/lib/components/Screen/Screen.svelte": 568,
+	"packages/ui/src/lib/components/Screen/Screen.svelte": 499,
 	"packages/ui/src/lib/components/ScrollArea/ScrollArea.svelte": 310,
 	"packages/ui/src/lib/components/Select/Select.svelte": 481,
 	"packages/ui/src/lib/components/Sheet/Sheet.svelte": 254,
