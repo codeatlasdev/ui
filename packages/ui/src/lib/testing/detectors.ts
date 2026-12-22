@@ -204,9 +204,10 @@ function staticInPage([only, o, rawText]: [
 				? o.emptyBandPx
 				: Math.max(o.emptyBandPx, Math.round(o.emptyBandScreens * vh));
 		const spans: [number, number][] = [];
-		for (const el of vis) {
-			const pane = el.matches(".ca-screen-frame--panes, [data-ca-surface]"); // a Screen's panes (#1760), a blank editor (#1797)
-			if ((!pane && !isContent(el)) || getComputedStyle(el).position === "fixed") continue;
+		for (const el of [...vis, ...all.filter((e) => e.matches("[inert]") && paints(e))]) {
+			const pane = el.matches(".ca-screen-frame--panes, [data-ca-surface], [inert]"); // a Screen's panes (#1760), a blank editor (#1797), a picture made of components
+			const { position, visibility } = getComputedStyle(el);
+			if ((!pane && !isContent(el)) || position === "fixed" || visibility === "hidden") continue;
 			const r = box(el) as { y: number; height: number };
 			if (r.height <= 0) continue;
 			// A leaf that only paints and spans over a third of the page is the hole's own background.
