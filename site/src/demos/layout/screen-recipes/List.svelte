@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Badge, Button, Card, EmptyState, Screen, UserCell, type CatTone } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
-  import { Handshake } from '@lucide/svelte';
+  import { Download, Handshake } from '@lucide/svelte';
 
   type Stage = 'New' | 'Talking' | 'Proposal';
   const tone: Record<Stage, CatTone> = { New: 'cat-1', Talking: 'cat-3', Proposal: 'cat-5' };
@@ -18,7 +18,7 @@
   ]);
 </script>
 
-<Screen kind="list" resource={deals} entity={{ title: 'Deals', icon: Handshake, tone: 'cat-1' }} primary={{ id: 'new', label: 'New deal', run: () => {} }} secondary={[{ id: 'export', label: 'Export', run: () => {} }]}>
+<Screen kind="list" resource={deals} entity={{ title: 'Deals', icon: Handshake, tone: 'cat-1' }} primary={{ id: 'new', label: 'New deal', run: () => {} }} secondary={[{ id: 'export', label: 'Export', icon: Download, run: () => {} }]}>
   {#snippet empty()}
     <EmptyState scene="list" title="No deals yet" description="Create the first one to start the pipeline.">
       {#snippet actions()}<Button variant="outlined" size="sm">Import deals</Button>{/snippet}

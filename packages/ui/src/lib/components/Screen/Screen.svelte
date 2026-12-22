@@ -12,6 +12,7 @@
     label: string;
     /** Runs when the action is chosen (after the confirmation, when `confirm` is set). */
     run: () => void | Promise<void>;
+    /** Drawn before the label. On a phone the icon alone shows, beside the title: without one the action waits in the menu. */
     icon?: IconComponent;
     disabled?: boolean;
     /** Why `disabled`: said on tap and read as the description, so the action stays reachable. */
@@ -33,42 +34,41 @@
    * Where an action went and why. `reason`: `primary` (the one prominent action, in the header),
    * `fits` (a secondary the header had room for), `container-width` (a secondary the header's width
    * could not hold: it moved into the menu), `destructive` (always in the menu) and `narrow-viewport`
-   * (below 900px the primary goes to the bar at the bottom). `placement: 'body'` is an `auth` screen, whose
+   * (below 900px the primary goes to the bar at the bottom, with the other answer of a `form`, `wizard` or `focus`, and
+   * the rest to the shell's bar: `bar` as icon buttons, `overflow` in its menu). `placement: 'body'` is an `auth` screen, whose
    * actions sit under the form.
    */
   export interface ScreenDecision {
     action: string;
-    placement: 'header' | 'overflow' | 'bottom' | 'body';
+    placement: 'header' | 'bar' | 'overflow' | 'bottom' | 'body';
     reason: 'primary' | 'fits' | 'container-width' | 'destructive' | 'narrow-viewport';
   }
 </script>
 
 <script lang="ts" generics="T = unknown">
-  import { getContext, untrack, type Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { DEV } from 'esm-env';
-  import { Ellipsis } from '@lucide/svelte';
   import { screen } from '../../i18n/groups/screen.js';
   import { useMessages } from '../../i18n/state.svelte.js';
-  import { responsive } from '../../stores/responsive.svelte.js';
   import { devWarn } from '../../utils/dev-warn.js';
-  import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
+  import type { MovedItem } from '../../utils/overflow.js';
   import { looksLikeId } from '../../utils/raw-text.js';
   import type { Resource } from '../../resource/resource.svelte.js';
+  import { phoneLayout, ShellBar } from '../AppShell/shell-bar.svelte.js';
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
   import Boundary, { type BoundaryShape } from '../Boundary/Boundary.svelte';
   import Button from '../Button/Button.svelte';
-  import IconButton from '../Button/IconButton.svelte';
-  import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
-  import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
-  import DropdownMenuSeparator from '../DropdownMenu/DropdownMenuSeparator.svelte';
   import MasterDetail from '../MasterDetail/MasterDetail.svelte';
   import PageShell from '../PageShell/PageShell.svelte';
   import StatusChip from '../StatusChip/StatusChip.svelte';
   import Stepper, { type StepItem } from '../Stepper/Stepper.svelte';
   import StickyActions from '../StickyActions/StickyActions.svelte';
   import { paneCount, screenRecipes, type ScreenKind, type ScreenPane, type ScreenRecipe } from './recipes.js';
+  import { decide, inBar, otherAnswer } from './place.js';
+  import ScreenActions from './ScreenActions.svelte';
   import ScreenAuth from './ScreenAuth.svelte';
+  import ScreenBar from './ScreenBar.svelte';
   const t = useMessages(screen);
 
   /**
@@ -222,56 +222,22 @@
   });
   const panes = $derived(Math.min(slots.length, paneCount(room, recipe.panes)));
 
-  $effect(() => responsive.init());
-  const shell = getContext<{ layout?: string } | undefined>('appshell'); // StickyActions is a bar: below 900px, or the shell's `mobileBreakpoint`
-  const bottom = $derived((shell?.layout ? shell.layout === 'mobile' : responsive.isMobile) && !!primary && recipe.body !== 'auth');
+  const phone = phoneLayout(); // StickyActions is a bar: below 900px, or the shell's `mobileBreakpoint`
+  const bottom = $derived(phone() && !!primary && recipe.body !== 'auth');
+  // On a phone the other answer of a form stays beside the primary; the rest goes to the shell's bar, if it has one.
+  const answer = $derived(otherAnswer(kind, secondary));
+  const beside = $derived(bottom ? answer : undefined);
+  const others = $derived(secondary.filter((a) => a !== beside));
+  const shellBar = new ShellBar(() => (recipe.body === 'auth' ? undefined : (frame ?? undefined)));
+  const placed = $derived(shellBar.current ? inBar(others, destructive.length > 0) : undefined);
   const inHeader = $derived(!!primary && !bottom && recipe.body !== 'auth');
-  const hasRow = $derived(recipe.body !== 'auth' && (inHeader || secondary.length > 0 || destructive.length > 0));
+  const hasRow = $derived(recipe.body !== 'auth' && (inHeader || others.length > 0 || destructive.length > 0));
+  const hasMore = $derived(recipe.body !== 'auth' && (others.length > 0 || destructive.length > 0));
 
-  // The row holds the secondaries and the primary; what does not fit goes to the menu (the same mechanics as
-  // Toolbar overflow="menu" and the PageShell actions). The menu is always there while there is a destructive action.
-  let row = $state<HTMLElement | null>(null);
+  // The secondaries the header had no room for (ScreenActions measures its row).
   let moved = $state.raw<MovedItem[]>([]);
-  const menuAlways = $derived(destructive.length > 0);
 
-  $effect(() => {
-    const bar = row;
-    if (!bar) {
-      moved = [];
-      return;
-    }
-    const always = menuAlways;
-    const layout = () => {
-      const next = layoutOverflow(bar, {
-        trigger: bar.querySelector<HTMLElement>(':scope > .ca-screen__more'),
-        pinned: (el) => el.hasAttribute('data-ca-primary'),
-        reserveAlways: always,
-        previous: untrack(() => moved),
-      });
-      if (next) moved = next;
-      bar.setAttribute('data-ca-measured', '');
-    };
-    layout();
-    // The row is as wide as its items, so it does not resize when the header gains room: watch the header too.
-    const stopRow = observeOverflow(bar, () => overflowItems(bar), layout);
-    const header = bar.closest('.ca-page-shell__header');
-    const ro = new ResizeObserver(layout);
-    if (header) ro.observe(header);
-    return () => {
-      stopRow();
-      ro.disconnect();
-    };
-  });
-
-  const decisions = $derived.by<ScreenDecision[]>(() => {
-    const out: ScreenDecision[] = [];
-    const auth = recipe.body === 'auth';
-    if (primary) out.push(auth ? { action: primary.id, placement: 'body', reason: 'primary' } : bottom ? { action: primary.id, placement: 'bottom', reason: 'narrow-viewport' } : { action: primary.id, placement: 'header', reason: 'primary' });
-    const gone = new Set(moved.map((m) => m.el.dataset.caAction));
-    for (const a of secondary) out.push(auth ? { action: a.id, placement: 'body', reason: 'fits' } : gone.has(a.id) ? { action: a.id, placement: 'overflow', reason: 'container-width' } : { action: a.id, placement: 'header', reason: 'fits' });
-    if (!auth) for (const a of destructive) out.push({ action: a.id, placement: 'overflow', reason: 'destructive' });
-    return out;
-  });
+  const decisions = $derived(decide({ auth: recipe.body === 'auth', primary, secondary, destructive, bottom, beside, bar: placed, moved: new Set(moved.map((m) => m.el.dataset.caAction)) }));
   let told = '';
   $effect(() => {
     const now = decisions;
@@ -310,33 +276,21 @@
   }
 </script>
 
-{#snippet button(a: ScreenAction, variant: 'filled' | 'outlined', isPrimary: boolean, full: boolean)}
+{#snippet button(a: ScreenAction, variant: 'filled' | 'outlined' | 'ghost', isPrimary: boolean, full: boolean)}
   {#snippet lead()}{#if a.icon}{@const Icon = a.icon}<Icon size={16} />{/if}{/snippet}
-  <Button {variant} tone={variant === 'outlined' ? 'neutral' : 'brand'} fullWidth={full} leading={a.icon ? lead : undefined} disabled={a.disabled} disabledReason={a.disabledReason} onclick={() => invoke(a)} data-ca-action={a.id} data-ca-primary={isPrimary ? '' : undefined}>{a.label}</Button>
+  <Button {variant} tone={variant === 'filled' ? 'brand' : 'neutral'} fullWidth={full} leading={a.icon ? lead : undefined} disabled={a.disabled} disabledReason={a.disabledReason} onclick={() => invoke(a)} data-ca-action={a.id} data-ca-primary={isPrimary ? '' : undefined} data-ca-answer={a === answer ? '' : undefined}>{a.label}</Button>
 {/snippet}
 
-{#snippet entry(a: ScreenAction)}
-  {#snippet icon()}{#if a.icon}{@const Icon = a.icon}<Icon size={16} />{/if}{/snippet}
-  <DropdownMenuItem variant="destructive" icon={a.icon ? icon : undefined} disabled={a.disabled} onclick={() => invoke(a)}>{a.label}</DropdownMenuItem>
+{#snippet barActions()}{#if placed}<ScreenBar {placed} {destructive} {invoke} />{/if}{/snippet}
+
+{#snippet bottomBar()}
+  {#if bottom && primary}
+    <StickyActions align="stretch" role="group" aria-label={t().screen.actions}>{#if beside}{@render button(beside, 'ghost', false, false)}{/if}{@render button(primary, 'filled', true, true)}</StickyActions>
+  {/if}
 {/snippet}
 
 {#snippet headerActions()}
-  <div bind:this={row} class="ca-screen__actions">
-    {#each secondary as a (a.id)}{@render button(a, 'outlined', false, false)}{/each}
-    <span class="ca-screen__more" data-always={menuAlways ? '' : undefined}>
-      <DropdownMenu align="end">
-        {#snippet triggerChild(props)}
-          <IconButton {...props} variant="ghost" size="md" aria-label={t().screen.more}><Ellipsis size={16} /></IconButton>
-        {/snippet}
-        {#each moved as item (item.el)}
-          <DropdownMenuItem disabled={item.disabled} onclick={item.activate}>{item.label}</DropdownMenuItem>
-        {/each}
-        {#if moved.length > 0 && destructive.length > 0}<DropdownMenuSeparator />{/if}
-        {#each destructive as a (a.id)}{@render entry(a)}{/each}
-      </DropdownMenu>
-    </span>
-    {#if primary && inHeader}{@render button(primary, 'filled', true, false)}{/if}
-  </div>
+  <ScreenActions bind:moved secondary={others} {destructive} {invoke} {button} primary={inHeader ? primary : undefined} />
 {/snippet}
 
 {#snippet statusRow()}
@@ -428,6 +382,7 @@
       {backHref} {backLabel} {onback}
       status={status.length > 0 ? statusRow : undefined}
       actions={hasRow ? headerActions : undefined}
+      barActions={hasMore ? barActions : undefined}
     >
       {#if recipe.body === 'page'}
         {@render columns()}
@@ -437,14 +392,10 @@
           <div class="ca-screen__fill">
             {#if recipe.body === 'master-detail'}{@render masterDetail()}{:else}{@render body()}{/if}
           </div>
-          {#if bottom && primary}
-            <StickyActions align="stretch" role="group" aria-label={t().screen.actions}>{@render button(primary, 'filled', true, true)}</StickyActions>
-          {/if}
+          {@render bottomBar()}
         </div>
       {/if}
-      {#if recipe.body === 'page' && bottom && primary}
-        <StickyActions align="stretch" role="group" aria-label={t().screen.actions}>{@render button(primary, 'filled', true, true)}</StickyActions>
-      {/if}
+      {#if recipe.body === 'page'}{@render bottomBar()}{/if}
     </PageShell>
   {/if}
 </div>
@@ -531,30 +482,6 @@
     .ca-screen-frame--panes :global(:is(.ca-screen__fill, .ca-md__master) > .ca-boundary:is([data-state='empty'], [data-state='error'])) { display: grid; place-content: center; min-block-size: 100%; } /* said in the pane's middle, #1760 */
     @media (max-width: 599.98px) {
       .ca-screen-frame--bleed :global(:is(.ca-page-shell__header, .ca-page-shell__filters)) { padding-inline: var(--ca-page-px-sm); }
-    }
-
-    /* The header's actions: one line. Each item keeps its size; what does not fit is hidden (`data-overflowed`) and
-       listed in the More menu. Unmeasured (server markup), a phone's row leaves the primary out as hydration will
-       (bottom bar below `md`), and `safe` keeps a too-wide line off the clipped start edge (#1749). */
-    .ca-screen__actions {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: safe flex-end;
-      gap: var(--ca-space-2);
-      flex: 0 1 auto;
-      min-width: 0;
-    }
-    @media (max-width: 899.98px) { .ca-screen__actions:not([data-ca-measured]) > :global([data-ca-primary]) { display: none; } }
-    .ca-screen__actions > :global(*) { flex: none; }
-    .ca-screen__actions > :global([data-overflowed]),
-    .ca-screen__more {
-      display: none;
-    }
-    .ca-screen__more:global([data-shown]),
-    .ca-screen__more:global([data-measuring]),
-    .ca-screen__more:global([data-always]) {
-      display: inline-flex;
     }
 
     /* The id is metadata beside the title: secondary, monospaced, never the title itself. */

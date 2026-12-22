@@ -48,7 +48,9 @@
       const grown = !!box && box.scrollHeight <= box.clientHeight + 1 && page.scrollHeight > vh;
       const scroller = grown ? null : box;
       const covered = el.closest('dialog, [popover]') ? 0 : Math.max(0, (scroller ? scroller.getBoundingClientRect().bottom : vh) - (vh - reserved));
-      el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered)}px`);
+      // A sticky box stops at its scroller's padding: a page's bottom padding left the list showing under the bar (#2419).
+      const pad = scroller ? Number.parseFloat(getComputedStyle(scroller).paddingBottom) || 0 : 0;
+      el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered - pad)}px`);
       // Moving the bar changes whether it rests on the edge, which the registry counts for floating layers.
       barInsets.measure();
       return box;

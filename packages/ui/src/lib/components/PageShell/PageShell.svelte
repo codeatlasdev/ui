@@ -1,5 +1,6 @@
 <script lang="ts">
   import './page-shell.css';
+  import './page-bar.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import PageBack from './PageBack.svelte';
   import type { Snippet } from 'svelte';
@@ -19,6 +20,8 @@
   import PageActions from './PageActions.svelte';
   import PageAside from './PageAside.svelte';
   import PageStatus from './PageStatus.svelte';
+  import PageBar from './PageBar.svelte';
+  import { ShellBar } from '../AppShell/shell-bar.svelte.js';
   const t = useMessages(pageShell);
 
   /** Other attributes go to the root `<div>`. */
@@ -101,6 +104,12 @@
     /** View controls (a segmented Board/List, display options) at the end of the header line. */
     view?: Snippet;
     actions?: Snippet;
+    /**
+     * What `actions` become on a phone inside `AppShellLayout`: icon buttons in the shell's bar, beside the title it shows
+     * (#2419). Two things at most, an `IconButton` or a More menu. While the bar holds them `actions` is not drawn; with
+     * no such bar (a desktop layout, no shell, a dialog) it is the other way round. `Screen` fills it by itself.
+     */
+    barActions?: Snippet;
     /** Renders the standard back link before the title. */
     backHref?: string;
     /** Accessible name of the back link. Default: 'Back' (localized). */
@@ -121,7 +130,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   const asideName = $derived(asideLabel ?? t().pageShell.aside);
@@ -130,6 +139,8 @@
   provideSectionHeadingLevel();
 
   let root = $state<HTMLElement>();
+  const bar = new ShellBar(() => (barActions || stacked ? root : undefined));
+  const inBar = $derived(!!bar.current && !!barActions);
   $effect(() => warnNoMain(root, 'PageShell'));
   $effect(() => {
     if (!compact) return;
@@ -169,7 +180,7 @@
         <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />
         {#if status || statusSkeleton}<PageStatus {status} skeleton={statusSkeleton} />{/if}
       </div>
-      {#if actions || stacked}<PageActions {actions} {compact} asideLabel={stacked ? asideName : undefined} bind:asideOpen />{/if}
+      {#if (actions && !inBar) || (stacked && !bar.current)}<PageActions actions={inBar ? undefined : actions} {compact} toBar={!!barActions && !bar.settled} asideLabel={stacked && !bar.current ? asideName : undefined} bind:asideOpen />{/if}
       {#if filters || view}
         <div class="ca-page-shell__tools">
           {#if filters}
@@ -185,6 +196,7 @@
       </div>
     {/if}
   {/if}
+  {#if bar.current}<PageBar bar={bar.current} actions={barActions} asideLabel={stacked ? asideName : undefined} bind:asideOpen />{/if}
   {#if header}<div class="ca-page-shell__top">{@render header()}</div>{/if}
   <div class="ca-page-shell__frame">
     <div class={['ca-page-shell__layout', { 'ca-page-shell__layout--reading': width === 'reading' || layout === 'form' || !!contentMaxWidth, 'ca-page-shell__layout--aside': !!aside }]} style:--ca-aside-width={asideColumn(asideKind, asideWidth)} style:--ca-aside-top={asideTop(stickyOffset)} data-aside-bounded={stickyOffset !== undefined ? '' : undefined} data-aside-wait={contentReady ? undefined : ''}>

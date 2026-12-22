@@ -63,6 +63,21 @@ Put `data-priority="primary"` on the action that must always be reachable and th
 </PageShell>
 ```
 
+## Actions on a phone
+
+On a phone the shell's bar shows the title, so a header with one "Export" button is a whole row for one button. `barActions` says what `actions` become there: icon buttons beside the title, two things at most (a second one, or a More menu). The page draws one set or the other, never both, and nothing moves when it hydrates. With no such bar (no shell, `mobileHeader={false}`, inside a dialog) `actions` stay in the header. [`Screen`](/docs/layout/screen/) does this by itself from its `secondary` actions.
+
+```svelte
+<PageShell title="Orders">
+  {#snippet actions()}<Button variant="outlined" onclick={exportOrders}>Export</Button>{/snippet}
+  {#snippet barActions()}
+    <IconButton variant="ghost" aria-label="Export" onclick={exportOrders}><Download size={20} /></IconButton>
+  {/snippet}
+</PageShell>
+```
+
+An `aside` kept behind a button (`asideStacked="sheet"`) puts that button in the bar too.
+
 ## Icon tile, count and title extras
 
 `icon` renders a decorative tile (22px icon in a brand-tinted rounded square) before the title; `count` renders a subtle `Badge` after it; `titleExtra` is a snippet for anything else inline with the title (a status badge, a filter chip). Size and tint of the tile come from `--ca-page-icon-size` (default `--ca-space-10`) and `--ca-page-icon-bg` (default the brand at 14%).
@@ -122,6 +137,7 @@ Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and cen
   { name: "layout", type: "'record' | 'dashboard' | 'settings' | 'form' | 'table' | 'fluid'", default: "undefined", description: "Page width by layout recipe: `record`/`dashboard`/`settings` centred at 90rem, `form` with a 56rem content column, `table` at 120rem anchored to the start, `fluid` with no cap (#1080). Unset: `--ca-page-max`." },
   { name: "width", type: "'reading' | 'wide'", default: "'wide'", description: "`reading` caps the body at 46rem (forms, settings), under the title. `wide` fills the shell up to `maxWidth`." },
   { name: "actions", type: "Snippet", description: "Right side of the page header. Mark the ones that must stay visible with `data-priority=\"primary\"`: the rest collapse into a More menu when the row is too narrow (see Action priority)." },
+  { name: "barActions", type: "Snippet", description: "What `actions` become on a phone inside `AppShellLayout`: icon buttons in the shell's bar, beside the title. Two things at most." },
   { name: "backHref", type: "string", description: "Renders the standard back link before the title." },
   { name: "backLabel", type: "string", default: "'Back'", description: "Accessible label of the back link." },
   { name: "onback", type: "(e: MouseEvent) => void", description: "Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over, for example with the history-aware `back(fallback)` from `@codeatlasdev/ui/kit`." },

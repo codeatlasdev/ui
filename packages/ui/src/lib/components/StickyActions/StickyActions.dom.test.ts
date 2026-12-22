@@ -10,11 +10,12 @@ const set = (el: Element, sizes: Record<string, number>) => {
 		Object.defineProperty(el, name, { value, configurable: true });
 };
 
-function mounted(box: { height: number; content: number }, page: number) {
+function mounted(box: { height: number; content: number; pad?: string }, page: number) {
 	set(document.documentElement, { clientHeight: WINDOW, scrollHeight: page });
 	const { container } = render(Harness, {
 		size: (el: HTMLElement) => {
 			set(el, { clientHeight: box.height, scrollHeight: box.content });
+			if (box.pad) el.style.paddingBottom = box.pad;
 			el.getBoundingClientRect = () => new DOMRect(0, 0, 390, box.height);
 		},
 	});
@@ -36,5 +37,9 @@ describe("StickyActions: the edge it rests on (#2293)", () => {
 
 	it("is the visible part of its own scroller when that one scrolls", () => {
 		expect(mounted({ height: 900, content: 2000 }, 900).clear).toBe("56px");
+	});
+
+	it("is the scroller's edge, not the end of its padding (#2419)", () => {
+		expect(mounted({ height: WINDOW, content: 2000, pad: "40px" }, WINDOW).clear).toBe("-40px");
 	});
 });
