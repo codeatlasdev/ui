@@ -12,8 +12,9 @@ The installed package outranks this file: `get_component("Collapsible")` (MCP) a
 | `disabled?` | `boolean` | `false` |  |
 | `variant?` | `'boxed' \| 'flush'` | `'boxed'` | `boxed` (default): bordered, rounded box. `flush`: no box, inherits the parent's gutter. |
 | `divided?` | `boolean` | `false` | With `variant="flush"`: a subtle top border separates this section from the previous one. |
-| `count?` | `number` |  | Number shown beside the title (tabular numerals), outside the trigger. |
-| `density?` | `'compact' \| 'comfortable'` | `'comfortable'` | `compact`: a 32px header with caption text (44px under a coarse pointer), as `PropertyList density="compact"`. |
+| `count?` | `number` |  | Number shown right after the title (tabular numerals). It describes the trigger; the name stays the title. |
+| `density?` | `'compact' \| 'comfortable'` | `'comfortable'` | `compact`: a 32px header with caption text (44px under a coarse pointer) and a body right under it, as `PropertyList density="compact"`. |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Puts the title in the heading outline at this level, the button inside it. Unset: not a heading. |
 | `onOpenChange?` | `(open: boolean) => void` |  |  |
 | `class?` | `string` | `''` |  |
 
@@ -23,10 +24,12 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'child
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-collapsible` `ca-collapsible__actions` `ca-collapsible__body` `ca-collapsible__chevron` `ca-collapsible__content` `ca-collapsible__count` `ca-collapsible__title` `ca-collapsible__trigger`
+Parts: `ca-collapsible` `ca-collapsible__actions` `ca-collapsible__body` `ca-collapsible__chevron` `ca-collapsible__content` `ca-collapsible__count` `ca-collapsible__heading` `ca-collapsible__title` `ca-collapsible__trigger`
 
 Internal (may change in any release): `ca-slide-down` `ca-slide-up`
 
-Variables: `--ca-collapsible-height`
+Variables: `--ca-collapsible-body-padding` `--ca-collapsible-height`
 
 Data attributes: `data-density` (`compact`), `data-divided`, `data-state` (`closed` `open`), `data-style` (`frosted` `glass`), `data-variant` (`flush`)
+
+Tokens: `--ca-collapsible-body-padding`

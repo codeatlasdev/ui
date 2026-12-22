@@ -156,7 +156,7 @@ Example:
 
 `import { keyboardAware } from "@codeatlasdev/ui/actions"`
 
-Keeps an element (composer, sticky action bar, full-screen pane) above the on-screen keyboard: pads its bottom by `--ca-kb-inset` and, when the keyboard resizes the viewport, scrolls the focused field inside it back into view. Starts the viewport store if nobody did.
+Keeps an element (composer, sticky action bar, full-screen pane) above the on-screen keyboard: while it is open, adds `--ca-kb-inset` to the element's own bottom padding, and scrolls the focused field inside it back into view. Inside another element that does it, it adds nothing. Starts the viewport store if nobody did.
 
 ```ts
 const keyboardAware: Attachable<HTMLElement, undefined>
