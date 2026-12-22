@@ -96,8 +96,13 @@ export const ENTRIES: Entry[] = [
 	peers("./testing/audit/node", "testing/audit-node.js", ["node:fs", "node:path"]),
 	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
 	// Each loads `ignore.js` only when it has a finding (#2191): counted once, on its own.
-	peers("./testing/detectors", "testing/detectors.js", IGNORE),
-	peers("./testing/detectors/craft", "testing/detectors/craft.js", IGNORE),
+	peers("./testing/detectors", "testing/detectors.js", ["*/focus-after-tap.js", ...IGNORE]),
+	peers("./testing/detectors/craft", "testing/detectors/craft.js", [
+		"*/colorless-screen.js",
+		...IGNORE,
+	]),
+	subpath("detectors: colorless-screen", "testing/detectors/colorless-screen.js"),
+	subpath("detectors: focus-after-tap", "testing/detectors/focus-after-tap.js"),
 	peers("./testing/detectors/opt-in", "testing/detectors/opt-in.js", IGNORE),
 	peers("./testing/detectors/page", "testing/detectors/page.js", IGNORE),
 	subpath("detectors: data-ca-audit-ignore", "testing/detectors/ignore.js"),
@@ -108,6 +113,7 @@ export const ENTRIES: Entry[] = [
 	peers("dev audit client (dev server only)", "dev/audit-client.js", [
 		"*/detectors/craft.js",
 		"*/detectors/emptiness.js",
+		"*/focus-after-tap.js",
 		...IGNORE,
 	]),
 	{ name: "styles/core.css", css: "styles/core.css" },

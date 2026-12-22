@@ -162,7 +162,7 @@ export const layout: RuleTopic = {
 			id: "dead-area",
 			title: "The first desktop screen has no large empty rectangle",
 			check:
-				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it. A single short message set in the middle (an error page, a sign-in card) is not judged; a region blank by nature declares `data-ca-surface`.",
+				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it (half, on a form). A single short message set in the middle (an error page, a sign-in card) is not judged; a region blank by nature declares `data-ca-surface`.",
 			why: "A large void on the first screen makes the page look unfinished and wastes the room the width gives.",
 			fix: "In this order: move the help, the preview or the recent activity into the `aside` of `PageShell` or `Screen`; give a short list its next step right under it; use an `EmptyState` with a `scene` when there is nothing yet; open the detail beside the list (`MasterDetail`). Centering the content or stretching one column is not a fix.",
 			strength: "heuristic",

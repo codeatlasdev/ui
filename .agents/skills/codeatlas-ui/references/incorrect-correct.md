@@ -212,6 +212,7 @@ const fullName = $derived(`${first} ${last}`);
 | `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word`, not `anywhere`: with `anywhere` the smallest width of the box is one letter, so a table or a grid takes the rest away. Then give the column room, shorten the label, or let the row stack. |
 | `ua-appearance` | No control wears the browser's own look | Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count), next to its radius and padding. |
 | `see-through-bar` | What stays in place hides what scrolls under it | Fill it with `var(--ca-surface-raised)` or `var(--ca-surface-overlay)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: do not set a translucent background on them. |
+| `colorless-screen` | A screen has more colour than its buttons | Give each kind a colour (`catTones`) with `IconTile` or `Badge`, a person a `UserCell`, a product an `Image`, the page its module's `icon` and `tone`. |
 
 ### Layout and navigation
 

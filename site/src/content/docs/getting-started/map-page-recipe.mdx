@@ -280,3 +280,37 @@ Rules:
 - `styles` is the offline background from the shell recipe, so the screen works with no network. For real tiles pass a style URL instead, for example `"https://demotiles.maplibre.org/style.json"` for both schemes: it is fetched at runtime, so it needs network.
 
 See also: [PageFrame](/docs/layout/page-frame/), [Map](/docs/map/), [AppShell](/docs/layout/app-shell/).
+
+### A stage that is not a map
+
+For another persistent background (a canvas, a video), add two props and a snippet to the layout of the [App shell](/docs/getting-started/recipes/#app-shell). It is mounted once, so a route change never remounts it; mark floating panels with `class="ca-stage-panel"`, and the rest of the content area lets pointer events through.
+
+```svelte
+<!-- src/routes/(app)/+layout.svelte: the same layout, plus a stage -->
+<script lang="ts">
+  import { AppShellLayout, type NavModule } from "@codeatlasdev/ui";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+
+  let { children } = $props();
+  // `modules` is the same array as above.
+  const modules: NavModule[] = [];
+</script>
+
+<AppShellLayout
+  {modules}
+  pathname={page.url.pathname}
+  onNavigate={(path) => goto(path)}
+  {stage}
+  stageVisible={!page.url.pathname.startsWith("/settings")}
+>
+  {@render children()}
+</AppShellLayout>
+
+<!-- A layer that lives behind every page and is mounted once: a map, a canvas, a video. -->
+{#snippet stage({ hidden }: { hidden: boolean })}
+  <canvas class={["backdrop", { paused: hidden }]}></canvas>
+{/snippet}
+```
+
+`hidden` is true while `stageVisible` is false, so stop rendering then. `.backdrop` is yours to style: nothing in the package defines it.

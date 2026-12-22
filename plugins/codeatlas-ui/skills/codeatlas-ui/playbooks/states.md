@@ -8,7 +8,7 @@ A screen is every state it can be in, not the one in the mock. Walk this list it
 - <state>: open question. <what you need from the person>
 ```
 
-"Does not apply" always carries its reason ("offline: does not apply, the screen only runs inside the office network" is an answer; "offline: n/a" is not). An open question stops that state, not the others. Used by [build-screen](./build-screen.md) step 4 and by [critique](./critique.md) to find what is missing.
+"Does not apply" always carries its reason ("offline: does not apply, the screen only runs inside the office network" is an answer; "offline: n/a" is not). An open question stops that state, not the others. Used by [build-screen](./build-screen.md) step 5 and by [critique](./critique.md) to find what is missing.
 
 ## Data
 

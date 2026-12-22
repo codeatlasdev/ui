@@ -1,7 +1,7 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
 import { DEFAULTS, DETECTORS } from "./detectors/defaults.js";
 import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
-import { askedDetectors, finish, pageOf, runnerAtTop } from "./detectors/runner.js";
+import { askedDetectors, finish, pageOf, runnerAtTop, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
 import type { ShiftLog } from "./detectors/shifts.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
@@ -62,27 +62,14 @@ export type DetectOptions = Partial<DetectorThresholds> & {
 
 export type { PlaywrightPageLike };
 
-/** A control `focus-after-tap` activates. */
-interface Tap {
-	i: number;
-	x: number;
-	y: number;
-	selector: string;
-	label: string;
-}
-
 /**
- * Every static detector, and the controls `focus-after-tap` will activate. Runs in the page and
- * only reads. Self-contained: Playwright serialises it, so it may not use anything from outside.
+ * Every static detector. Runs in the page and only reads. Self-contained: Playwright serialises it, so it may not use anything from outside.
  */
-function inPage([only, o, rawText]: [
+function staticInPage([only, o, rawText]: [
 	readonly string[] | null,
 	DetectorThresholds,
 	readonly RegExp[],
-]): {
-	findings: Finding[];
-	taps: Tap[];
-} {
+]): Finding[] {
 	const want = (name: DetectorName) => !only || only.includes(name);
 	const out: Finding[] = [];
 	const vw = window.innerWidth;
@@ -1119,31 +1106,7 @@ function inPage([only, o, rawText]: [
 		}
 	}
 
-	// ── focus-after-tap: the controls to activate (the activation itself is the runner's) ─────────
-	const taps: Tap[] = [];
-	if (want("focus-after-tap")) {
-		// Controls that DO something when activated; a text field has nothing to activate.
-		const FOCUSABLE =
-			"button,a[href],summary,[tabindex]:not([tabindex='-1']):not(input):not(select):not(textarea),[role=button],[role=tab],[role=menuitem]";
-		for (const el of document.body.querySelectorAll(FOCUSABLE)) {
-			if (taps.length >= o.tapMax) break;
-			if (!visible(el) || disabled(el)) continue;
-			if (el.matches("a[href]") && !/^(#|javascript:)/.test(el.getAttribute("href") || ""))
-				continue; // would navigate away
-			if (el.matches("input[type=submit],button[type=submit]")) continue; // would submit
-			const r = el.getBoundingClientRect();
-			if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
-			el.setAttribute("data-ca-tap", String(taps.length));
-			taps.push({
-				i: taps.length,
-				x: r.left + r.width / 2,
-				y: r.top + r.height / 2,
-				selector: sel(el),
-				label: text(el) || el.getAttribute("aria-label") || el.tagName.toLowerCase(),
-			});
-		}
-	}
-	return { findings: out, taps };
+	return out;
 }
 
 /**
@@ -1153,10 +1116,6 @@ function inPage([only, o, rawText]: [
  * {@link DEFAULTS} may be given.
  *
  * `cls` reads what {@link observeShifts} recorded and gives nothing when it was never registered.
- * `focus-after-tap` focuses each control and activates it with Enter (Playwright's keyboard), or
- * with `click()` on a `Window`, so what is judged is what the page does on activation, identically
- * on every engine; a pointer press would not be: Safari and WebKit blur the active element on one
- * and never focus a `button` or an `a`.
  */
 export async function detect(
 	target: Window | PlaywrightPageLike,
@@ -1172,7 +1131,7 @@ export async function detect(
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);
 	type InPageArgs = [readonly string[] | null, DetectorThresholds, readonly RegExp[]];
-	const { findings, taps } = await run(inPage, [only, o, RAW_TEXT] as InPageArgs);
+	const findings = await run(staticInPage, [only, o, RAW_TEXT] as InPageArgs);
 	const late = want("label-overflow") ? await run(labelOverflowInPage) : [];
 	const out = [...(want("sideways-scroll") ? await run(sidewaysInPage) : []), ...findings, ...late];
 
@@ -1202,34 +1161,9 @@ export async function detect(
 	}
 
 	if (want("focus-after-tap")) {
-		// The rule (#1229): the control that was activated must not lose focus to the page body.
-		// Focus moving INTO what the activation opened (a dialog, a field) is fine, and so is a
-		// control the activation removed.
-		for (const t of taps) {
-			await run((i: number) => {
-				(document.querySelector(`[data-ca-tap="${i}"]`) as HTMLElement | null)?.focus();
-			}, t.i);
-			if (page) await page.keyboard.press("Enter");
-			else await run(() => (document.activeElement as HTMLElement | null)?.click());
-			const after = await run((i: number) => {
-				const a = document.activeElement;
-				return {
-					body: !a || a === document.body || a === document.documentElement,
-					gone: !document.querySelector(`[data-ca-tap="${i}"]`),
-				};
-			}, t.i);
-			if (after.body && !after.gone)
-				out.push({
-					detector: "focus-after-tap",
-					severity: "error",
-					message: `after activating "${t.label}" the focus is on the page body`,
-					selector: t.selector,
-					rect: { x: t.x - 1, y: t.y - 1, width: 2, height: 2 },
-				});
-		}
-		await run(() => {
-			for (const e of document.querySelectorAll("[data-ca-tap]")) e.removeAttribute("data-ca-tap");
-		});
+		// The dev overlay never presses a control, so it never loads this.
+		const { focusAfterTap } = await import("./detectors/focus-after-tap.js");
+		out.push(...(await focusAfterTap(page, runnerFor(page), o.tapMax)));
 	}
 
 	return finish(run, out);

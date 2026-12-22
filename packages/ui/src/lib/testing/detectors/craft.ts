@@ -7,6 +7,7 @@
  * | `mid-word-break` | a word or a number painted on two lines with no hyphen (#2241, #2246) |
  * | `ua-appearance` | a control in the browser's own gray bevel (#2240) |
  * | `see-through-bar` | a bar the page shows through as it scrolls, with no blur (#2247) |
+ * | `colorless-screen` | an app screen where only the controls and the statuses have a colour (#2237) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -31,7 +32,7 @@ export interface CraftOptions {
 	only?: readonly CraftDetectorName[];
 }
 
-const IN_PAGE: Record<CraftDetectorName, () => Finding[]> = {
+const IN_PAGE = {
 	"mid-word-break": midWordBreakInPage,
 	"ua-appearance": uaAppearanceInPage,
 	"see-through-bar": seeThroughBarInPage,
@@ -46,7 +47,13 @@ export async function detectCraft(
 	const run = runnerFor(pageOf(target));
 	await run(installSelector);
 	const out: Finding[] = [];
-	for (const name of CRAFT_DETECTORS)
-		if (!only || only.includes(name)) out.push(...(await run(IN_PAGE[name])));
+	for (const name of CRAFT_DETECTORS) {
+		if (only && !only.includes(name)) continue;
+		const find =
+			name === "colorless-screen"
+				? (await import("./colorless-screen.js")).colorlessScreenInPage
+				: IN_PAGE[name];
+		out.push(...(await run(find)));
+	}
 	return finish(run, out);
 }

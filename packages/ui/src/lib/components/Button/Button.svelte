@@ -142,6 +142,8 @@
     e.preventDefault();
     announce(disabledReason ?? '', 'assertive');
   }
+  // Busy: never the native `disabled`, which drops the keyboard focus on the page body (#2237).
+  const busy = (e: MouseEvent) => (e.preventDefault(), e.stopPropagation());
   const neutral = $derived(tone === 'neutral' && (look === 'outlined' || look === 'ghost'));
   const danger = $derived(tone === 'danger' && (look === 'outlined' || look === 'ghost'));
 
@@ -210,12 +212,12 @@
   <button
     {...rest}
     type={(type as 'button' | 'submit' | 'reset' | undefined) ?? 'button'}
-    disabled={isDisabled && !reasoned}
+    disabled={isDisabled && !reasoned && !loading}
     class={classes}
     data-ca-edge={look === 'outlined' || undefined}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}
-    onclick={reasoned ? refuse : onclick}
+    onclick={loading ? busy : reasoned ? refuse : onclick}
     aria-label={ariaLabel}
     aria-describedby={describedBy}
     data-ca-reason={reasoned || undefined}
@@ -257,7 +259,6 @@
         box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
         opacity var(--ca-duration-fast) var(--ca-ease-standard);
     }
-
 
     /* Disabled is drawn from tokens, never from opacity: the label keeps a defined contrast
        (--ca-text-disabled is >= 3:1 on every surface and on the disabled fill). Each variant
@@ -457,7 +458,6 @@
 
     /* Loading: keeps the enabled look (it is busy, not unavailable); only the cursor changes.
        The spinner is tinted to the button's text color so it stays legible on every variant. */
-    .ca-btn.ca-btn--loading:disabled,
     .ca-btn.ca-btn--loading[aria-disabled='true'] {
       cursor: progress;
     }

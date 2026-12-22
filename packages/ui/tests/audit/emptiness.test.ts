@@ -46,6 +46,17 @@ describe("dead-area (#2239)", () => {
 		expect(await names()).toEqual([]);
 	});
 
+	it("leaves a form more room than a list, and not all of it (#2237)", async () => {
+		const field = (y: number) => `<input data-r="300 ${y} 1200 60" style="opacity:1" />`;
+		const form = [40, 180, 320, 450, 580].map(field).join("");
+		show(form);
+		expect(await names()).toEqual([]);
+		show(form.replaceAll(" />", ">Row</p>").replaceAll("<input", "<p"));
+		expect(await names()).toEqual(["dead-area"]);
+		show([20, 90, 160].map(field).join(""));
+		expect(await names()).toEqual(["dead-area"]);
+	});
+
 	it("accepts one short message in the middle, and a page still loading", async () => {
 		show(text("740 480 320 60", "Page not found") + text("740 560 320 40", "Go home"));
 		expect(await names()).toEqual([]);

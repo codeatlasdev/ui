@@ -76,7 +76,7 @@ export const targets: RuleTopic = {
 			id: "focus-after-tap",
 			title: "Activating a control keeps focus in place",
 			check:
-				"After a control is activated, focus stays on it, moves into what it opened, or the control is gone; it never falls to the page body.",
+				"After a control is activated, focus stays on it, moves into what it opened, or the control is gone; it never falls to the page body. A control that navigates is not judged.",
 			why: "Keyboard and screen reader users lose their place when focus drops to the top of the page after they press something.",
 			fix: "Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back.",
 			strength: "heuristic",

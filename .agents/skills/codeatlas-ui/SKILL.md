@@ -18,7 +18,7 @@ Svelte 5 components that are prop-driven and compose like Lego. You build a scre
    | Review a screen, or refine it from findings | [critique](./playbooks/critique.md) |
    | Make a working screen look finished | [polish](./playbooks/polish.md) |
    | Decide which states a screen has (empty, error, loading, long data) | [states](./playbooks/states.md) |
-   | Make a landing, marketing or showcase page not look generated, or answer "it looks generic" | [originality](./playbooks/originality.md) |
+   | Answer "it looks generic" or "it looks lifeless" on any screen, or make a landing page not look generated | [originality](./playbooks/originality.md) |
 
 3. **Definition of done.** A screen is done when all five hold:
    1. It compiles and renders. A page that does not render is fixed first, never critiqued.
@@ -58,6 +58,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | A small table, a table with sorting and paging | [`SimpleTable`](./references/components/SimpleTable.md) [`DataTable`](./references/components/DataTable.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/table` |
 | A board with drag between columns | [`Kanban`](./references/components/Kanban.md) | `@codeatlasdev/ui` |
 | Nothing here yet, nothing found | [`EmptyState`](./references/components/EmptyState.md) [`EmptyResults`](./references/components/EmptyResults.md) | `@codeatlasdev/ui` |
+| Who or what a row is about: a person, a kind of thing, a picture | [`UserCell`](./references/components/UserCell.md) [`Avatar`](./references/components/Avatar.md) [`IconTile`](./references/components/IconTile.md) [`Image`](./references/components/Image.md) | `@codeatlasdev/ui` |
 | A status, a count, a label on a record | [`StatusChip`](./references/components/StatusChip.md) [`Badge`](./references/components/Badge.md) [`Chip`](./references/components/Chip.md) | `@codeatlasdev/ui` |
 | KPIs: number, trend line, a row | [`Stat`](./references/components/Stat.md) [`KpiCard`](./references/components/KpiCard.md) [`KpiGrid`](./references/components/KpiGrid.md) [`TrendLine`](./references/components/TrendLine.md) | `@codeatlasdev/ui` |
 | A chart | [`LineChart`](./references/components/LineChart.md) [`BarChart`](./references/components/BarChart.md) [`Sparkline`](./references/components/Sparkline.md) | `@codeatlasdev/ui/charts` |
@@ -82,6 +83,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | "The library has no X, so I build it." | Search first (Start here, step 4). A real gap gets a `// ca-ui-workaround(#n)` marker and a `report_issue`, not a silent rebuild ([library-gaps.md](./references/library-gaps.md)). |
 | "I know this prop." | A name that compiles by luck is not a contract. `get_component` before you write it, `check_svelte` after. |
 | "The empty state can wait." | A collection with no empty state fails `empty-state-present`. Load data through `Boundary`: it requires the empty and the error state. |
+| "It passes every check, so it is done." | A gray screen passes too. Three answers make it this app's screen: a colour per kind, the one thing it has that a table does not, how it looks with 0, 2 and 40 items ([build-screen](./playbooks/build-screen.md) step 4). |
 | "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768, 1280 and 1920, light and dark: read its findings, not your own eye. |
 | "A little padding, one hex, a 20px icon box is harmless." | Rule 2: every value is a token. A literal fails `literal-color`, `literal-size` or `layout-css`. |
 | "`confirm()` is quicker." | `AlertDialog`, or `destructive` with `confirm` on a `Screen` action. |

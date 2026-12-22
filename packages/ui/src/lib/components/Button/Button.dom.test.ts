@@ -21,15 +21,31 @@ describe("Button", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
-	it("loading sets aria-busy, disables and blocks onclick", async () => {
+	it("loading keeps the focus, is busy, and refuses the click and the submit (#2237)", async () => {
 		const onclick = mock();
-		const screen = render(Button, { children: label("Save"), loading: true, onclick });
+		const onsubmit = mock((e: Event) => e.preventDefault());
+		const props = { children: label("Save"), type: "submit", onclick };
+		const screen = render(Button, props);
 		const btn = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+		const form = document.createElement("form");
+		screen.container.before(form);
+		form.append(screen.container);
+		form.addEventListener("submit", onsubmit);
+		btn.focus();
+		await screen.rerender({ loading: true, disabled: true });
+		// The browser takes the focus away from a button that becomes `disabled`.
+		expect(btn.disabled).toBe(false);
+		expect(document.activeElement).toBe(btn);
+		expect(btn.getAttribute("aria-disabled")).toBe("true");
 		expect(btn.getAttribute("aria-busy")).toBe("true");
-		expect(btn.disabled).toBe(true);
 		await click(btn);
 		expect(onclick).not.toHaveBeenCalled();
-		expect(await checkA11y(screen.container)).toHaveNoViolations();
+		expect(onsubmit).not.toHaveBeenCalled();
+		await screen.rerender({ loading: false, disabled: false });
+		await click(btn);
+		expect([onclick.mock.calls.length, onsubmit.mock.calls.length]).toEqual([1, 1]);
+		expect(await checkA11y(form)).toHaveNoViolations();
+		form.remove();
 	});
 
 	it("announces when loading finishes, but not on mount or while loading", async () => {

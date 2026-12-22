@@ -13,7 +13,18 @@ One line before any edit: what the visitor is there to do on **this** page.
 | read | learn or look something up | the title and the text; no hero | `DocsShell`, `.ca-prose`, `TableOfContents` |
 | showcase | experience the work | the work, large | the gallery stage, `Screen` |
 
-Operate and read surfaces keep the kit and its layouts as they are: the work below is for persuade and showcase, plus the copy and honesty rules, which hold everywhere.
+Operate and read surfaces keep the kit and its layouts. A read surface needs only the copy and honesty rules, which hold everywhere. An **operate** surface looks generated in its own way:
+
+| Tell | Instead |
+|---|---|
+| Every icon, label and box is the same gray, and the only colour is the primary button | A colour per kind (`catTones`), the same in the navigation, on the page and in the rows |
+| The row starts with `#1042` | It starts with who or what: `UserCell`, `Avatar`, `IconTile`, `Image`; the number comes after |
+| "Manage your orders" under the title | What waits: "8 orders, 2 to ship today" |
+| Four numbers, a chart and nothing to do | The two or three things that need this person, each a link |
+| A form that is a stack of fields | The result beside it, changing as they type |
+| "No data" in the middle of a blank page | An `EmptyState` with its `scene` and the first action |
+
+The three questions of [build-screen](./build-screen.md) step 4 answer it. The rest of this page is for persuade and showcase.
 
 ## 2. Look for the tells
 

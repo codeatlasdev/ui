@@ -112,9 +112,7 @@
   });
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);
-  const trendLabel = $derived(
-    trend !== undefined ? formatTrend(trend, locale()) : null
-  );
+  const trendLabel = $derived(trend !== undefined ? formatTrend(trend, locale()) : null);
   // good / bad / neutral: the verdict the colour (and, once a tone is set, the label) expresses.
   const verdict = $derived.by(() => {
     if (trendTone === 'neutral' || (!isUp && !isDown)) return 'neutral';
@@ -152,7 +150,7 @@
       data-tone={verdict}
       aria-label={trendAria}
     >
-      {isUp ? '↑' : isDown ? '↓' : ''}{trendLabel}
+      {#if isUp || isDown}<span aria-hidden="true">{isUp ? '↑' : '↓'}</span>{trendLabel.slice(1)}{:else}{trendLabel}{/if}
     </dd>
   {/if}
   {#if hint}<dd class="ca-stat__hint">{hint}</dd>{/if}
