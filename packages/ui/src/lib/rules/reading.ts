@@ -70,8 +70,7 @@ export const text: RuleTopic = {
 		{
 			id: "break-walls-of-text",
 			title: "A long run of text has headings, lists or emphasis",
-			check:
-				"No stretch of body text longer than about a screen lacks a heading, a list or emphasis.",
+			check: "No screen of body text lacks a heading, a list or emphasis.",
 			why: "People who need a fact quickly scan; a wall of unformatted text is the case where they skip most of it.",
 			fix: "Break it with headings, short lists and `Callout`; in prose use `.ca-prose` so headings and lists are styled.",
 			strength: "practice",

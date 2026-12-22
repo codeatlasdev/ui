@@ -35,6 +35,12 @@ describe("gutter and a ghost icon button (#2416)", () => {
 		expect(await run("364 14 20 20")).toContain("button");
 	});
 
+	it("skips the glyph that is not drawn: a theme button swaps its sun for a moon", async () => {
+		document.body.innerHTML =
+			'<button aria-label="Theme" style="border: 1px solid transparent; overflow-x: visible" data-at="334 4 44 44"><svg data-at="0 0 0 0"></svg><svg data-at="346 16 20 20"></svg></button>';
+		expect(await detect(window, { only: ["gutter"] })).toEqual([]);
+	});
+
 	it("measures the box of a control with a fill, a border or a shadow", async () => {
 		for (const style of [
 			"background-color: rgb(0, 0, 0)",

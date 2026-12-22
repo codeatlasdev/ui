@@ -195,10 +195,9 @@ function staticInPage([only, o, rawText]: [
 		isMedia(el) || ownText(el) !== "" || (el.children.length === 0 && paints(el));
 
 	// ── empty-band ────────────────────────────────────────────────────────────────────────────────
-	// Heuristic: collect the vertical spans of every content element, merge them, and the longest
-	// uncovered stretch between 0 and the page height is the band. A tall painted section with
-	// nothing in it still counts as empty (the paint is the hole's wallpaper): only a section whose
-	// *children* draw something covers it. Fixed-position bars are ignored (they sit over the page).
+	// Heuristic: the longest stretch of the page's height that no content element covers. A tall painted section
+	// with nothing in it still counts as empty: only a section whose *children* draw something covers it.
+	// Fixed-position bars are ignored (they sit over the page).
 	if (want("empty-band")) {
 		const limit =
 			vw <= o.mobileMaxWidth
@@ -253,7 +252,9 @@ function staticInPage([only, o, rawText]: [
 				ownText(el) || (tag === "BUTTON" && text(el) !== "")
 					? seenRects(el)
 					: tag === "BUTTON" && !paints(el)
-						? [...el.querySelectorAll("svg,img")].map((g) => g.getBoundingClientRect())
+						? [...el.querySelectorAll("svg,img")]
+								.map((g) => g.getBoundingClientRect())
+								.filter((g) => g.width)
 						: [];
 			if (rr.length) {
 				from = Math.min(...rr.map((x) => x.left));
@@ -423,9 +424,8 @@ function staticInPage([only, o, rawText]: [
 	// Heuristic: in a row of a grid or flex container (items sharing a top), a PAINTED item at least
 	// `stretchMinPx` tall whose content (the lowest text or media inside it) fills less than
 	// `stretchFill` of its inner height, beside an item that is full (>= 60%): the neighbour set the
-	// height, and the card is a box of wallpaper. Empty cards are another problem and are skipped, and
-	// so is the frame of the page, which runs its height on purpose: a navigation or side landmark
-	// (a rail, a section panel) and a column at most a third as wide as the full neighbour.
+	// height. Skipped: an empty card, one still loading (a skeleton is not its content) and the frame of the page
+	// (a navigation or side landmark, a column at most a third as wide as the full neighbour).
 	if (want("stretched-card")) {
 		const visSet = new Set(vis);
 		const filled = (el: El) => {
@@ -442,7 +442,7 @@ function staticInPage([only, o, rawText]: [
 				(d) =>
 					visSet.has(d) && (ownText(d) !== "" || (isMedia(d) && d.tagName.toUpperCase() !== "HR"))
 			);
-			if (!leaves.length || inner <= 0) return null;
+			if (!leaves.length || inner <= 0 || el.querySelector("[aria-busy=true]")) return null;
 			const bottom = Math.max(...leaves.map((d) => d.getBoundingClientRect().bottom));
 			return { fill: Math.max(0, (bottom - top) / inner), height: r.height };
 		};
