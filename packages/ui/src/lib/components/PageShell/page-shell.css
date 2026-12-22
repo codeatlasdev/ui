@@ -302,6 +302,9 @@
        full-width (big tap targets); everything else (icon controls, StatusChip, Chip,
        Badge, text) keeps its natural size and stays at the end, so a lone
        ThemeToggle/IconButton/StatusChip never stretches or centres. */
+    /* The same for a shell that measured itself mobile, at any width (`mobileBreakpoint`, #2314). */
+    .ca-shell[data-ca-shell='mobile']:not(:has(.ca-large-title), [data-ca-untitled]) .ca-shell__content .ca-page-shell__header:not(:has(> :not(.ca-page-shell__icon, .ca-page-shell__meta), .ca-page-shell__heading > :not(.ca-page-shell__title), .ca-page-shell__meta > :not(.ca-page-shell__heading))) { margin-bottom: 0; }
+
     @media (max-width: 899.98px) {
       .ca-page-shell__header {
         flex-direction: column;
@@ -332,7 +335,7 @@
       }
       [data-density='compact'] .ca-page-shell__tools .ca-search--expandable:has(.ca-tf) { flex: 1; inline-size: auto; }
       /* In a shell the bar shows the title and the <h1> is hidden: a header with nothing else takes no room (#2263). */
-      .ca-shell:not(:has(.ca-large-title), [data-ca-untitled]) .ca-shell__content .ca-page-shell__header:not(:has(> :not(.ca-page-shell__icon, .ca-page-shell__meta), .ca-page-shell__heading > :not(.ca-page-shell__title), .ca-page-shell__meta > :not(.ca-page-shell__heading))) { margin-bottom: 0; }
+      .ca-shell:where(:not([data-ca-shell])):not(:has(.ca-large-title), [data-ca-untitled]) .ca-shell__content .ca-page-shell__header:not(:has(> :not(.ca-page-shell__icon, .ca-page-shell__meta), .ca-page-shell__heading > :not(.ca-page-shell__title), .ca-page-shell__meta > :not(.ca-page-shell__heading))) { margin-bottom: 0; }
       .ca-page-shell__actions {
         flex-shrink: 1;
         flex-wrap: wrap;
