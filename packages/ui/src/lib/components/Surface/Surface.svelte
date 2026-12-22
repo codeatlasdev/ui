@@ -20,6 +20,8 @@
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'>, Pick<LayoutProps, 'p' | 'px' | 'py'> {
     /** Element to render. Cards with an `href` render `a` through `Card`. */
     as?: string;
+    /** The button's type, with `as="button"`. */
+    type?: 'button' | 'submit' | 'reset';
     /** Depth 0–5: drop shadow, and the blur/fill tier of the material (0 flat, 3 regular, 5 chrome). */
     elevation?: 0 | 1 | 2 | 3 | 4 | 5;
     /** `auto` follows `<html data-style>`; `solid`, `frosted`, `glass` and `liquid` are absolute. `liquid` adds the SVG refraction layer. */

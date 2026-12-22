@@ -1,0 +1,5 @@
+{
+	// `astro check` reads only .astro files. svelte-check reads the demos agents copy, the templates and the gallery (#2292).
+	"extends": "./tsconfig.json",
+	"include": [".astro/types.d.ts", "src/**/*.svelte", "src/**/*.d.ts"]
+}

@@ -4,9 +4,9 @@
  * of that element is a typo or an invention, not a pass-through.
  *
  * Source: the HTML Standard, "Attributes" index and each element's content attributes
- * (https://html.spec.whatwg.org/multipage/indices.html#attributes-3). `svg` and `svelte:element` take any
- * name (SVG has hundreds, and `svelte:element` is whatever tag the caller chose); a tag this table does
- * not know is read the same way, so the check never invents a finding for an element it cannot judge.
+ * (https://html.spec.whatwg.org/multipage/indices.html#attributes-3). `svg` takes any name (SVG has hundreds);
+ * a tag this table does not know is read the same way, so the check never invents a finding for an element it
+ * cannot judge. `svelte:element` with no `as` takes what some HTML element has: a name none has is a guess (#2292).
  */
 
 const words = (s: string) => new Set(s.split(/\s+/).filter(Boolean));
@@ -57,12 +57,18 @@ const BY_TAG: Record<string, Set<string>> = {
 	ul: words(""),
 };
 
+/** Attributes of elements a component can be with `as`, that the table above has no entry for. */
+const ELSEWHERE =
+	words(`accept-charset action enctype method novalidate cite datetime controls loop muted poster
+	preload playsinline autoplay allow allowfullscreen sandbox srcdoc high low optimum media span`);
+const ANY = new Set([...ELSEWHERE, ...Object.values(BY_TAG).flatMap((own) => [...own])]);
+
 /** `aria-*`, `data-*` and a lowercase `on<event>` handler are valid on every element. */
 const UNIVERSAL = /^(?:aria-[\w-]+|data-[\w.-]+|on[a-z]+)$/;
 
 /** Whether `name` is an attribute of `tag`, or of every element (so a forward cannot be judged wrong). */
 export function isAttributeOf(tag: string, name: string): boolean {
 	if (UNIVERSAL.test(name) || GLOBAL.has(name)) return true;
-	const own = BY_TAG[tag];
+	const own = tag === "svelte:element" ? ANY : BY_TAG[tag];
 	return own === undefined || own.has(name);
 }

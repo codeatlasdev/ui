@@ -16,7 +16,7 @@
     open = true;
   }
 
-  function onkeydown(e: KeyboardEvent) {
+  function onkeydown(e: KeyboardEvent & { currentTarget: HTMLElement }) {
     if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
     e.preventDefault();
     const box = e.currentTarget.getBoundingClientRect();

@@ -20,7 +20,17 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "EmptyState", "KpiCard", "KpiGrid", "Screen"],
+		"components": [
+			"Card",
+			"EmptyState",
+			"IconTile",
+			"KpiCard",
+			"KpiGrid",
+			"Screen",
+			"Timeline",
+			"TrendLine",
+			"UserCell"
+		],
 		"aliases": ["overview", "kpi page", "home dashboard"],
 		"related": ["5057"],
 		"a11y": {

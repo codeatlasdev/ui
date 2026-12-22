@@ -20,7 +20,16 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "EmptyState", "Screen", "TextField"],
+		"components": [
+			"Avatar",
+			"Badge",
+			"Card",
+			"EmptyState",
+			"Screen",
+			"Select",
+			"TextArea",
+			"TextField"
+		],
 		"aliases": ["edit page", "create page", "form page"],
 		"related": ["5057"],
 		"a11y": {

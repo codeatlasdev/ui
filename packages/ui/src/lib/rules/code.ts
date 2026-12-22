@@ -1,3 +1,4 @@
+import { api } from "./code-api.js";
 import type { RuleTopic } from "./types.js";
 
 export const code: RuleTopic = {
@@ -78,29 +79,7 @@ export const code: RuleTopic = {
 			checkable: "static",
 			lint: "tokens/focus-ratchet",
 		},
-		{
-			id: "unknown-component",
-			title: "Imports name only what the package exports",
-			check: "Every name imported from an entry point of the package is exported by it.",
-			why: "An invented name looks plausible, and is `undefined` at run time or breaks the build.",
-			fix: "Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one.",
-			strength: "heuristic",
-			sources: [],
-			severity: "error",
-			checkable: "static",
-		},
-		{
-			id: "unknown-prop",
-			title: "A component receives only props it declares",
-			check:
-				"Every attribute of a library component is one of its props or snippets, an attribute of the element it forwards the rest to, a `data-*` or `aria-*` attribute, or a lowercase `on<event>` handler.",
-			why: "An unknown prop is ignored without an error, so the behavior is missing.",
-			fix: "Use the prop the finding names (`get_component` lists them all with their types).",
-			strength: "heuristic",
-			sources: [],
-			severity: "error",
-			checkable: "static",
-		},
+		...api,
 		{
 			id: "unknown-token",
 			title: "Every `var(--ca-*)` exists",

@@ -33,7 +33,7 @@
     if (id === '__custom') return;
     const family = FONTS.find((f) => f.id === id) ?? null;
     void loadFont(family);
-    patch({ fonts: { ...state.fonts, [role]: family ? stackOf(family) : undefined } });
+    patch({ fonts: { ...theme.fonts, [role]: family ? stackOf(family) : undefined } });
   }
 
   function applyPair(id: string) {

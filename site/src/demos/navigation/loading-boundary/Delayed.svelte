@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, LoadingBoundary, Stack } from '@codeatlasdev/ui';
+  import { Button, Flex, LoadingBoundary, Stack } from '@codeatlasdev/ui';
   import Report from './Report.svelte';
 
   let ms = $state(1500);
@@ -9,10 +9,10 @@
 </script>
 
 <Stack gap="4">
-  <Stack direction="row" gap="2">
+  <Flex gap="2">
     <Button variant="outlined" size="sm" onclick={() => { ms = 100; run++; }}>Fast (100 ms)</Button>
     <Button variant="outlined" size="sm" onclick={() => { ms = 1500; run++; }}>Slow (1.5 s)</Button>
-  </Stack>
+  </Flex>
   {#key run}
     <LoadingBoundary label="Loading invoices">
       <Report load={load(ms)} />

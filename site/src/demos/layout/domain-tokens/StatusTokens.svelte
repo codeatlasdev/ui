@@ -15,13 +15,14 @@
   $effect(() => {
     void colorScheme.resolved;
     void colorScheme.preset;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const el = canvas;
+    const ctx = el?.getContext('2d');
+    if (!el || !ctx) return;
+    ctx.clearRect(0, 0, el.width, el.height);
     statuses.forEach((s, i) => {
       const [r, g, b] = tokenRgba(`status.${s.name}`);
       ctx.fillStyle = `rgb(${r} ${g} ${b})`;
-      ctx.fillRect(i * 100, canvas.height - s.count * 4, 80, s.count * 4);
+      ctx.fillRect(i * 100, el.height - s.count * 4, 80, s.count * 4);
     });
   });
 </script>

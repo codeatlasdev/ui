@@ -20,7 +20,18 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "EmptyState", "Screen"],
+		"components": [
+			"Avatar",
+			"Button",
+			"Card",
+			"EmptyState",
+			"IconTile",
+			"PropertyList",
+			"PropertyRow",
+			"Screen",
+			"Timeline",
+			"UserCell"
+		],
 		"aliases": ["record page", "detail page", "entity page"],
 		"related": ["5057"],
 		"a11y": {

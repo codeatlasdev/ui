@@ -36,7 +36,7 @@
       fullWidth
       size="sm"
       items={DENSITIES.map((value) => ({ value, label: value }))}
-      value={theme.density}
+      value={String(theme.density)}
       onchange={(v) => patch({ density: v as StudioState['density'] })}
     />
   </div>

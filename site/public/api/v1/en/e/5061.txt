@@ -8,28 +8,68 @@ Spec:
 - Resize the frame: the panes follow the width of the room the screen is given, never the device
 Tags: screen, recipe, dashboard, panes, states
 Needs: @codeatlasdev/ui@5.1.0
-Components: Card, EmptyState, KpiCard, KpiGrid, Screen
+Components: Card, EmptyState, IconTile, KpiCard, KpiGrid, Screen, Timeline, TrendLine, UserCell
 Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#this-month
 
 <script lang="ts">
-  import { Card, EmptyState, KpiCard, KpiGrid, Screen } from '@codeatlasdev/ui';
+  import { Card, EmptyState, IconTile, KpiCard, KpiGrid, Screen, Timeline, TrendLine, UserCell, type CatTone, type IconComponent } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
+  import { ChartColumn, FileWarning, Handshake, Percent, Receipt, Wallet } from '@lucide/svelte';
 
-  const month = createResource<{ label: string; value: string }[]>(async () => [
-    { label: 'Revenue', value: '$48,200' },
-    { label: 'New deals', value: '18' },
-    { label: 'Win rate', value: '31%' },
-    { label: 'Open invoices', value: '6' },
+  type Kpi = { title: string; value: string; hint: string; trend?: number; icon: IconComponent; tone: CatTone; days: number[] };
+  const month = createResource<Kpi[]>(async () => [
+    { title: 'Revenue', value: '$48,200', hint: 'Goal: $52,000', trend: 12.4, icon: Wallet, tone: 'cat-1', days: [4, 6, 5, 8, 7, 9, 11] },
+    { title: 'New deals', value: '18', hint: '5 from referrals', trend: 6.1, icon: Handshake, tone: 'cat-3', days: [2, 1, 3, 2, 4, 3, 3] },
+    { title: 'Win rate', value: '31%', hint: 'Best month: 38%', trend: -2.3, icon: Percent, tone: 'cat-5', days: [36, 35, 33, 34, 32, 30, 31] },
+    { title: 'Open invoices', value: '6', hint: '2 are late', icon: Receipt, tone: 'cat-7', days: [9, 8, 8, 7, 7, 6, 6] },
   ]);
+  const closing = [
+    { company: 'Riverside School', next: 'Contract with legal', day: 'Dec 23', value: '$27,000' },
+    { company: 'Cedar Architects', next: 'Demo on Thursday', day: 'Dec 28', value: '$18,500' },
+    { company: 'Atlas Couriers', next: 'Waiting to sign', day: 'Dec 30', value: '$15,900' },
+    { company: 'Lumen Studio', next: 'Security form', day: 'Dec 31', value: '$12,400' },
+  ];
 </script>
 
-<Screen kind="dashboard" resource={month} entity={{ title: 'This month' }} primary={{ id: 'report', label: 'Share report', run: () => {} }} secondary={[{ id: 'range', label: 'Last 30 days', run: () => {} }]}>
-  {#snippet empty()}<EmptyState title="No numbers yet" description="They appear once the first deal is won." />{/snippet}
+<Screen kind="dashboard" resource={month} entity={{ title: 'This month', icon: ChartColumn, tone: 'cat-2' }} primary={{ id: 'report', label: 'Share report', run: () => {} }} secondary={[{ id: 'range', label: 'Last 30 days', run: () => {} }]}>
+  {#snippet empty()}<EmptyState scene="chart" title="No numbers yet" description="They appear once the first deal is won." />{/snippet}
   {#snippet children(kpis)}
     <KpiGrid>
-      {#each kpis as k (k.label)}<KpiCard label={k.label} value={k.value} />{/each}
+      {#each kpis as k (k.title)}
+        <KpiCard title={k.title} value={k.value} hint={k.hint} trend={k.trend} icon={k.icon} tone={k.tone} iconStyle="tile">
+          {#snippet chart()}<TrendLine data={k.days} color="var(--ca-{k.tone})" label="{k.title}, last 7 days" />{/snippet}
+        </KpiCard>
+      {/each}
     </KpiGrid>
+    <Card title="Closing this month">
+      <ul class="closing">
+        {#each closing as d (d.company)}
+          <li><div class="who"><UserCell size="md" name={d.company} note={d.next} href="#deal" /></div><span>{d.day}</span><strong>{d.value}</strong></li>
+        {/each}
+      </ul>
+    </Card>
   {/snippet}
-  {#snippet aside()}<Card title="Next steps"><p>Send three proposals before Friday.</p></Card>{/snippet}
-  {#snippet feed()}<Card title="Activity"><p>Globex signed. Initech opened the proposal.</p></Card>{/snippet}
+  {#snippet aside()}
+    <Card title="Needs you today" gap="md">
+      <div class="late"><IconTile icon={FileWarning} tone="cat-7" size="sm" /><a class="ca-hit" href="#invoices">Two invoices are late</a></div>
+      <UserCell name="Initech" note="Read the proposal today" href="#initech" />
+      <UserCell name="Hooli" note="Trial ends on Friday" href="#hooli" />
+    </Card>
+  {/snippet}
+  {#snippet feed()}
+    <Card title="Activity">
+      <Timeline items={[
+        { label: 'Globex signed', description: 'Two years, $21,300.', date: 'Today, 10:40', variant: 'success' },
+        { label: 'Initech opened the proposal', description: 'Third time this week.', date: 'Today, 09:05', variant: 'info' },
+        { label: 'Umbrella paid invoice 1042', date: 'Yesterday' },
+      ]} />
+    </Card>
+  {/snippet}
 </Screen>
+
+<style>
+  .closing { display: grid; gap: var(--ca-space-4); margin: 0; padding: 0; list-style: none; }
+  .closing li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-6); font-variant-numeric: tabular-nums; }
+  .closing .who { flex: 1 1 12rem; min-inline-size: 0; }
+  .late { display: flex; align-items: center; gap: var(--ca-space-2); }
+</style>

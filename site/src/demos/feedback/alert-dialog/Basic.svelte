@@ -22,7 +22,7 @@
   title="Sign out?"
   description="You will need to sign in again to access your workspace."
   confirmLabel="Sign out"
-  onconfirm={() => push('Signed out')}
+  onconfirm={() => { push('Signed out'); }}
   oncancel={() => push('Sign out cancelled')}
 />
 
@@ -32,7 +32,7 @@
   description="This action cannot be undone. All data will be permanently removed."
   confirmLabel="Delete"
   destructive
-  onconfirm={() => push('Project deleted')}
+  onconfirm={() => { push('Project deleted'); }}
 />
 
 {#if log.length}

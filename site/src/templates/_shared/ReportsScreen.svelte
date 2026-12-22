@@ -28,7 +28,7 @@
     { name: 'Social',   value: 6100  },
   ];
 
-  const planData: PlanRow[] = [
+  const planData = [
     { name: 'Pro',  value: 58 },
     { name: 'Team', value: 27 },
     { name: 'Free', value: 15 },
@@ -38,7 +38,7 @@
   const convRate  = [3.2, 3.8, 4.1, 3.9, 4.5, 4.8, 5.2, 5.0, 5.6];
   const fmtPct    = (v: number) => `${v}%`;
 
-  const topPages: TopPage[] = [
+  const topPages = [
     { page: '/pricing',          visits: 18420, conv: '6.2%', bounce: '31%' },
     { page: '/features',         visits: 14230, conv: '3.8%', bounce: '44%' },
     { page: '/',                 visits: 12800, conv: '2.1%', bounce: '52%' },

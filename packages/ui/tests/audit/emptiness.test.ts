@@ -104,6 +104,19 @@ describe("dead-area (#2239)", () => {
 		expect(await names()).toEqual(["dead-area"]);
 	});
 
+	it("sees a switch, whose native input is transparent, and reads three of them as a form (#2290)", async () => {
+		const row = (y: number, control: string) =>
+			text(`300 ${y} 600 40`, "Weekly digest") +
+			`<input type="checkbox" ${control} data-r="1480 ${y} 44 40" style="opacity:0" />`;
+		const page = (control: string) =>
+			show([60, 200, 340, 480].map((y) => row(y, control)).join(""));
+		page('role="switch"');
+		expect(await names()).toEqual([]);
+		// The boxes that select rows are not a form.
+		page("");
+		expect(await names()).toEqual(["dead-area"]);
+	});
+
 	it("accepts one short message in the middle, and a page still loading", async () => {
 		show(text("740 480 320 60", "Page not found") + text("740 560 320 40", "Go home"));
 		expect(await names()).toEqual([]);

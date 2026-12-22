@@ -20,7 +20,17 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "EmptyState", "Screen", "TextField"],
+		"components": [
+			"Avatar",
+			"Card",
+			"EmptyState",
+			"PropertyList",
+			"PropertyRow",
+			"RadioGroup",
+			"Screen",
+			"TextArea",
+			"TextField"
+		],
 		"aliases": ["stepper page", "multi-step form", "onboarding flow"],
 		"related": ["5057"],
 		"a11y": {

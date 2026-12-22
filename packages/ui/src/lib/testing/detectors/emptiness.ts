@@ -65,7 +65,9 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 	};
 	const shown = (e: Element) => {
 		const s = getComputedStyle(e);
-		return s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05;
+		// A switch or a checkbox is a transparent native input over what is drawn (#2290).
+		const seen = Number(s.opacity) > 0.05 || e.tagName === "INPUT";
+		return s.visibility !== "hidden" && s.display !== "none" && seen;
 	};
 	let words = 0;
 	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -112,7 +114,7 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 	}
 	const share = (best * cell * cell) / (vw * vh);
 	const fields =
-		"input:not([type=hidden],[type=search],[type=checkbox],[type=radio]),select,textarea,button[role=combobox],button[aria-haspopup=listbox]";
+		"input:not([type=hidden],[type=search],[type=checkbox],[type=radio]),[role=switch],select,textarea,button[role=combobox],button[aria-haspopup=listbox]";
 	const asked = [...root.querySelectorAll(fields)].filter(shown);
 	// Two selects over a list are its filters; two fields to write in are a form.
 	const form =
