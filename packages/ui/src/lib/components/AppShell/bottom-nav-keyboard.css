@@ -1,0 +1,12 @@
+/* While a keyboard is open the bottom bar is gone, not riding on top of it (#2316). Its inset follows: the bar
+   registry measures 0, and the token the fallbacks read is released. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* The class twice: it must beat `[data-ca-shell='mobile'] .ca-bottom-nav` in the component, whatever the order. */
+  nav.ca-bottom-nav.ca-bottom-nav[data-ca-keyboard] {
+    display: none;
+  }
+  :root:has(nav.ca-bottom-nav[data-ca-keyboard]) {
+    --ca-bottom-nav-h: 0px;
+  }
+}

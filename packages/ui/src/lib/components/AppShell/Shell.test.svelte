@@ -7,9 +7,18 @@
   import OwnSidebar from './OwnSidebar.test.svelte';
   import SidebarNav from './SidebarNav.svelte';
   import TopNav from './TopNav.svelte';
+  import PageShell from '../PageShell/PageShell.svelte';
+  import Screen from '../Screen/Screen.svelte';
+  import StickyActions from '../StickyActions/StickyActions.svelte';
   import type { NavModule } from './types.js';
 
-  let { onNavigate, navigation, context = false, collapsed = false, pathname = '/crm/deals', scroll, tallHeader = false, slots = false, ownSidebar = false }: {
+  let { onNavigate, navigation, context = false, collapsed = false, pathname = '/crm/deals', scroll, tallHeader = false, slots = false, ownSidebar = false, mobileBreakpoint, title, bars = false, indicator }: {
+    indicator?: 'line' | 'pill';
+    /** Render a `Screen` with a primary action and a `StickyActions` as the page. */
+    bars?: boolean;
+    mobileBreakpoint?: number;
+    /** Render a `PageShell` with this title as the page. */
+    title?: string;
     onNavigate?: (path: string) => void;
     navigation: 'rail' | 'top' | 'sidebar';
     /** Pass a `ShellContext` named "Acme Corp" as the shell's `context`. */
@@ -52,6 +61,8 @@
   {modules}
   {pathname}
   {scroll}
+  {mobileBreakpoint}
+  bottomNavIndicator={indicator}
   mobileHeader={tallHeader ? ownHeader : true}
   {onNavigate}
   navigation={ownSidebar ? OwnSidebar : navigation === 'sidebar' ? SidebarNav : navigation}
@@ -65,5 +76,8 @@
 >
   {#snippet brand({ collapsed })}<span data-slot="brand">{slots ? collapsed : 'A'}</span>{/snippet}
   {#snippet header()}{#if navigation === 'top'}<TopNav {modules} />{/if}{/snippet}
-  <p>Page</p>
+  {#if bars}
+    <Screen kind="custom" reason="test" entity={{ title: 'Deal' }} primary={{ id: 'save', label: 'Save', run: () => {} }} />
+    <StickyActions><button type="button">Apply</button></StickyActions>
+  {:else if title}<PageShell {title}><p>Page</p></PageShell>{:else}<p>Page</p>{/if}
 </AppShellLayout>

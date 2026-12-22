@@ -161,7 +161,7 @@
   // ── Send mode ───────────────────────────────────────────────────────────────
   const softKeyboard = () => {
     const vk = (navigator as Navigator & { virtualKeyboard?: { boundingRect: DOMRect } }).virtualKeyboard;
-    return viewport.keyboardInset > 0 || (vk?.boundingRect?.height ?? 0) > 0;
+    return viewport.keyboardOpen || (vk?.boundingRect?.height ?? 0) > 0;
   };
   const mode = (): 'enter' | 'mod-enter' => (sendOn === 'auto' ? (softKeyboard() ? 'mod-enter' : 'enter') : sendOn);
   /** What `aria-keyshortcuts` says; refreshed when the field takes focus, where the keyboard may just have opened. */
@@ -169,7 +169,7 @@
   const syncMode = () => (shown = mode());
   $effect(() => {
     sendOn;
-    viewport.keyboardInset;
+    viewport.keyboardOpen;
     untrack(syncMode);
   });
 

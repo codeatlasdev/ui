@@ -47,7 +47,7 @@ function copyToClipboard(text: string): Promise<boolean>
 
 `import { createTabMemory } from "@codeatlasdev/ui"`
 
-Per-tab memory for the mobile bottom navigation: switching tabs returns to where the tab was left (route and scroll), tapping the tab you are on goes to its root, and tapping it at the root scrolls to the top. Opt-in: nothing of it is bundled unless you import it.
+Per-tab memory for the mobile bottom navigation: switching tabs returns to where the tab was left (route and scroll, waiting up to 3s for late content unless the user scrolls), tapping the tab you are on goes to its root, and tapping it at the root scrolls to the top. Opt-in: nothing of it is bundled unless you import it.
 
 ```ts
 function createTabMemory(options: TabMemoryOptions): TabMemory
@@ -80,7 +80,7 @@ function decideBack(options: BackState): BackAction
 The decision behind tab memory. A tap is a navigation to a tab root: from another tab it returns to the last screen of that tab (leaving the current one remembered, scroll included); on the tab it is in it goes to the root, and at the root it scrolls to the top. Any other navigation passes through. Updates `mem`.
 
 ```ts
-function decideTab(mem: TabStacks, roots: readonly string[], from: string, to: string, scroll: number): TabMove
+function decideTab(mem: TabStacks, roots: readonly string[], from: string, to: string, scroll: number, owner?: (path: string) => string | undefined): TabMove
 ```
 
 ## defineRoutes
@@ -1102,7 +1102,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 
 | Field | Type | Notes |
 |---|---|---|
-| `roots` | `readonly string[] \| Routes` | Tab root paths, or the route registry (its `tabs()`). Must be what the bottom bar navigates to. |
+| `roots` | `readonly string[] \| Routes` | Tab root paths (a tab owns every path under it), or the route registry: its `tabs()` own what `tabRoot` leads to. |
 | `storage?` | `Pick<Storage, "getItem" \| "setItem"> \| null` | Where the stacks live. Default `sessionStorage` (one tab session); `null` keeps them in memory only. |
 | `key?` | `string` |  |
 | `scroll?` | `{ get(): number; set(y: number): void }` | The scrolling element's position. Default: the shell's content region when it scrolls, else the window. |

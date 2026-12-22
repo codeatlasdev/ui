@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import type { ShellSlot } from './shell-slot.js';
   import { fixedBar } from '../../stores/bar-insets.svelte.js';
+  import './mobile-header-center.css';
 
   /** Other attributes go to the root `<header>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class'> {
@@ -11,16 +12,18 @@
     title?:    string;
     /** Replaces the plain title text (e.g. a tappable session title). */
     titleSlot?: Snippet;
+    /** `center`: the title is centred on the header, between `leading` and `trailing`. @default 'start' */
+    titleAlign?: 'start' | 'center';
     /** The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title. */
     context?:  Snippet<[ShellSlot]>;
     trailing?: Snippet;
     class?:    string;
   }
 
-  let { leading, title, titleSlot, context, trailing, class: className = '', ...rest }: Props = $props();
+  let { leading, title, titleSlot, titleAlign, context, trailing, class: className = '', ...rest }: Props = $props();
 </script>
 
-<header {...rest} class="ca-mobile-header {className}" {@attach fixedBar('top', { reserve: false })}>
+<header {...rest} class={['ca-mobile-header', { 'ca-mobile-header--center': titleAlign === 'center' }, className]} {@attach fixedBar('top', { reserve: false })}>
   <div class="ca-mobile-header__inner">
     {#if leading}
       <div class="ca-mobile-header__leading">{@render leading({ collapsed: !!(title || titleSlot) })}</div>

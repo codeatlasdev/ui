@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Snippet } from 'svelte';
+  import { getContext, type Snippet } from 'svelte';
   import { keyboardAware } from '../../actions/keyboard-aware.svelte.js';
   import { barInsets, fixedBar } from '../../stores/bar-insets.svelte.js';
+  import './sticky-actions-layout.css';
 
   /**
    * StickyActions: primary action bar for a form.
@@ -11,7 +12,8 @@
    * glass chrome, honoring `--ca-safe-bottom` and the virtual keyboard
    * (`keyboardAware`). It registers on the bottom edge (`fixedBar`): a toast or a corner character stacks above it,
    * and it rests above a fixed `BottomNav` when its scroller reaches under it (`--ca-sticky-clear`, written from the
-   * bar insets). On wide screens it becomes an inline row with no chrome.
+   * bar insets). On a desktop layout (from 900px, or what the
+   * shell's `mobileBreakpoint` says) it becomes an inline row with no chrome.
    *
    * Usage:
    *   <StickyActions show={dirty}>
@@ -30,6 +32,8 @@
   }
 
   let { children, align = 'end', show = true, class: className = '', ...rest }: Props = $props();
+
+  const shell = getContext<{ layout?: string } | undefined>('appshell');
 
   /** The part of the scroller that fixed bars cover: the bar sticks above it, not at the scroller's own edge. A modal layer covers the bars instead. */
   function clear(el: HTMLElement) {
@@ -62,7 +66,7 @@
 </script>
 
 {#if show}
-  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off {@attach keyboardAware()} {@attach fixedBar('bottom', { reserve: false })} {@attach clear}>
+  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off data-layout={shell?.layout} {@attach keyboardAware()} {@attach fixedBar('bottom', { reserve: false })} {@attach clear}>
     <div class="ca-sticky-actions__inner">{@render children()}</div>
   </div>
 {/if}
@@ -109,17 +113,6 @@
       .ca-sticky-actions--stretch .ca-sticky-actions__inner > :global(.ca-btn--ghost) {
         flex: 0 0 auto;
         width: auto;
-      }
-    }
-
-    /* Desktop: inline row, no chrome. */
-    @media (min-width: 900px) {
-      .ca-sticky-actions {
-        position: static;
-        margin: 0;
-        padding: 0;
-        background: none;
-        box-shadow: none;
       }
     }
 }

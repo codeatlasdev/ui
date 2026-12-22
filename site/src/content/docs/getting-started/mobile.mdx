@@ -48,7 +48,7 @@ Never add `maximum-scale` or `user-scalable=no`. Zoom is an accessibility featur
 
 ## The on-screen keyboard
 
-iOS keeps the layout viewport at full height when the keyboard opens or a browser bar floats over the page, and only shrinks and pans the visual viewport. The `viewport` store reads `visualViewport` against `document.documentElement.clientHeight` (never `window.innerHeight`, which changes with the URL bar) and writes the box above to `<html>`. `viewport.keyboardOpen` is true, and `<html>` carries `data-ca-keyboard`, while the visual viewport is at least 120px shorter than the layout viewport: a shorter shrink is browser chrome, and pinch zoom is ignored. The shrink decides, not the gap, so the keyboard still reads as open after iOS pans to its edge. While a keyboard is up `--ca-safe-bottom` is `0px`: the home indicator is behind it.
+iOS keeps the layout viewport at full height when the keyboard opens or a browser bar floats over the page, and only shrinks and pans the visual viewport. The `viewport` store reads `visualViewport` against `document.documentElement.clientHeight` (never `window.innerHeight`, which changes with the URL bar) and writes the box above to `<html>`. `viewport.keyboardOpen` is true, and `<html>` carries `data-ca-keyboard`, while a keyboard takes 120px or more (less is browser chrome; pinch zoom is ignored): off the visual viewport alone (iOS), or off both under a focused field (Android, `resizes-content`). `BottomNav` hides then too. While a keyboard is up `--ca-safe-bottom` is `0px`: the home indicator is behind it.
 
 `Dialog`, `Sheet`, `Drawer` and `MobilePane` start the store when they open. A full-screen layer (`MobilePane`, `Dialog fullscreenBelow`, a full-bleed `Drawer`) is the visual viewport box, and a bottom sheet or bottom `Drawer` rests on the visual viewport's bottom edge, above a floating bar or the keyboard.
 
@@ -84,7 +84,7 @@ Toasts, a floating action button, a "new items" pill and bottom bars share three
 
 1. **One z-index scale.** A layer over the page takes `--ca-z-nav`, `--ca-z-sticky`, `--ca-z-fixed`, `--ca-z-drawer`, `--ca-z-modal`, `--ca-z-snackbar` or `--ca-z-tooltip`, never a literal (a unit test keeps the kit's own stylesheets on it).
 2. **Clear every bar on the edge.** `BottomNav`, `MobileHeader`, `StickyActions`, `ConsentBanner` and the app bars register their size per edge, and the registry writes `--ca-inset-top` and `--ca-inset-bottom` (what fixed bars cover, safe area included: pad the page with them) and `--ca-float-top` and `--ca-float-bottom` (the same plus sticky bars: where a floating layer starts) on `<html>`. The `Toaster` and `CornerAssistant` already read them, and `AppShellLayout` pads its content with the inset. A fixed element of your own uses `bottom: calc(var(--ca-float-bottom, 0px) + var(--ca-space-3))`, and a bar of your own registers with `{@attach fixedBar("bottom")}` (`reserve: false` for a sticky or dismissible one).
-3. **Yield to the keyboard.** While a keyboard is open, `<html>` carries `data-ca-keyboard` and `--ca-viewport-gap` is its height. The `Toaster` stacks above it. A FAB or a pill that only adds clutter while typing hides:
+3. **Yield to the keyboard.** While a keyboard is open, `<html>` carries `data-ca-keyboard` and `--ca-viewport-gap` is what it covers. The `Toaster` stacks above it. A FAB or a pill that only adds clutter while typing hides:
 
 ```css
 :root[data-ca-keyboard] .fab { display: none; }

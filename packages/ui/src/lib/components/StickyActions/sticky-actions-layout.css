@@ -1,0 +1,23 @@
+/* Where the bar is an inline row: a desktop layout. A shell that measured itself (`data-layout`, its
+   `mobileBreakpoint`) decides at any width; else from 900px (#2314). The class twice: it beats the bar's own rule. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  @media (min-width: 900px) {
+    div.ca-sticky-actions.ca-sticky-actions:where(:not([data-layout="mobile"])) {
+      position: static;
+      margin: 0;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  div.ca-sticky-actions.ca-sticky-actions[data-layout="desktop"] {
+    --ca-blur-role: none;
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}

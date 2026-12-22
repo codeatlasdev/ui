@@ -1,0 +1,72 @@
+/* The mark of the current tab, one shape over the columns moved by custom properties alone: the columns are equal,
+   so tab i of n is i whole widths from the start; the transition runs on the duration token (0 under reduced
+   motion). `--ca-nav-n` is set on the bar. Up to 8 tabs.
+   `line` needs `slideMarkers()` from @codeatlasdev/ui/motion (#1098); `pill` (#2340) is drawn as asked. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-bottom-nav {
+    --ca-nav-i: 0;
+    --ca-nav-dir: 1;
+  }
+  .ca-bottom-nav:dir(rtl) {
+    --ca-nav-dir: -1;
+  }
+  .ca-bottom-nav:has(> :nth-child(2).ca-bottom-nav__btn--active) { --ca-nav-i: 1; }
+  .ca-bottom-nav:has(> :nth-child(3).ca-bottom-nav__btn--active) { --ca-nav-i: 2; }
+  .ca-bottom-nav:has(> :nth-child(4).ca-bottom-nav__btn--active) { --ca-nav-i: 3; }
+  .ca-bottom-nav:has(> :nth-child(5).ca-bottom-nav__btn--active) { --ca-nav-i: 4; }
+  .ca-bottom-nav:has(> :nth-child(6).ca-bottom-nav__btn--active) { --ca-nav-i: 5; }
+  .ca-bottom-nav:has(> :nth-child(7).ca-bottom-nav__btn--active) { --ca-nav-i: 6; }
+  .ca-bottom-nav:has(> :nth-child(8).ca-bottom-nav__btn--active) { --ca-nav-i: 7; }
+
+  :root[data-ca-markers] .ca-bottom-nav[data-indicator="line"]::before,
+  .ca-bottom-nav[data-indicator="pill"]::before {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline-start: var(--ca-safe-left);
+    width: calc((100% - var(--ca-safe-left) - var(--ca-safe-right)) / var(--ca-nav-n));
+    border-radius: var(--ca-radius-pill);
+    translate: calc(var(--ca-nav-i) * var(--ca-nav-dir) * 100%) 0;
+    opacity: 0;
+    transition:
+      translate var(--ca-duration-base) var(--ca-ease-standard),
+      opacity var(--ca-paint-fast) var(--ca-ease-standard);
+    pointer-events: none;
+  }
+
+  :root[data-ca-markers] .ca-bottom-nav[data-indicator="line"]::before {
+    top: 0;
+    height: var(--ca-border-width-focus);
+    border-inline: var(--ca-space-4) solid transparent;
+    background: var(--ca-brand-fill);
+    background-clip: padding-box;
+  }
+
+  /* Behind the icon and label: under the tabs, over the bar's own fill (the bar is a stacking context). */
+  .ca-bottom-nav[data-indicator="pill"]::before {
+    z-index: -1;
+    top: var(--ca-space-1);
+    bottom: calc(var(--ca-safe-bottom) + var(--ca-space-1));
+    width: calc((100% - var(--ca-safe-left) - var(--ca-safe-right)) / var(--ca-nav-n) - var(--ca-space-2));
+    margin-inline-start: var(--ca-space-1);
+    translate: calc(var(--ca-nav-i) * var(--ca-nav-dir) * (100% + var(--ca-space-2))) 0;
+    background: var(--ca-bottom-nav-indicator-bg, var(--ca-action-selected));
+  }
+
+  :root[data-ca-markers] .ca-bottom-nav[data-indicator="line"]:has(> .ca-bottom-nav__btn--active)::before,
+  .ca-bottom-nav[data-indicator="pill"]:has(> .ca-bottom-nav__btn--active)::before {
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    :root[data-ca-markers] .ca-bottom-nav[data-indicator="line"]::before {
+      background-color: Highlight;
+    }
+    /* An outline, not a fill: the label keeps its system colours. */
+    .ca-bottom-nav[data-indicator="pill"]::before {
+      background: transparent;
+      border: var(--ca-border-width-focus) solid Highlight;
+    }
+  }
+}

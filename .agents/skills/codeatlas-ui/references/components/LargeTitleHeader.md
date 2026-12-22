@@ -9,6 +9,7 @@ The installed package outranks this file: `get_component("LargeTitleHeader")` (M
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 | `title` | `string` |  | The bar's title: the page's name, shown in the bar once the `<h1>` has left the screen. |
+| `titleAlign?` | `'start' \| 'center'` |  | The bar's `titleAlign` (`MobileHeader`). |
 | `pathname?` | `string` |  | Current path, to look for the new page's `<h1>`; defaults to the one of the enclosing `AppShellLayout`. |
 
 Snippets: `titleSlot`; `leading`: Brand mark before the title.; `trailing`

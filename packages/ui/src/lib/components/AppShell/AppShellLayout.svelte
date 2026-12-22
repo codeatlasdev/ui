@@ -220,6 +220,8 @@
      * `bottomNavPrimary`; an unknown id is skipped.
      */
     bottomNavTabs?: string[];
+    /** The mark of the current tab of the bottom navigation: `BottomNav`'s `indicator`. @default 'line' */
+    bottomNavIndicator?: 'line' | 'pill';
     /**
      * Link rows for the "More" sheet, in place of the grid of the modules that did not fit: a map of
      * the app with a title per group, internal routes (`aria-current` on the current one, `onNavigate`
@@ -327,9 +329,7 @@
     railSeparators = true,
     mobileBreakpoint,
     mobileHeader = true,
-    bottomNavPrimary,
-    bottomNavTabs,
-    bottomNavGroups,
+    bottomNavPrimary, bottomNavTabs, bottomNavIndicator, bottomNavGroups,
     moreSheet,
     bottomNavOverflow,
     mobileHeaderActions,
@@ -468,7 +468,7 @@
     get pathname()   { return pathname; },
     setPanelOpen,
     togglePanel: () => setPanelOpen(!panelOpen),
-    get navigate()   { return onNavigate; },
+    get navigate()   { return onNavigate; }, get layout() { return shellMode.current; },
   });
   // Dev only: an interactive `brand` under the touch target on a coarse pointer (set `brandHref` instead).
   $effect(() => {
@@ -626,7 +626,7 @@
   <BottomNav
     {modules}
     primary={bottomNavPrimary}
-    tabs={bottomNavTabs}
+    tabs={bottomNavTabs} indicator={bottomNavIndicator}
     groups={bottomNavGroups}
     activeHref={pathname}
     {onNavigate}
