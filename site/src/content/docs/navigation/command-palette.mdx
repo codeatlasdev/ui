@@ -32,7 +32,9 @@ The palette searches the same `NavModule[]` you pass to [AppShellLayout](/docs/l
 
 `Cmd+K` does not exist on a phone. `CommandPaletteTrigger` is the visible way in: a "Search" button with the platform keycap (`⌘K` or `Ctrl K`, hidden on a touch screen) and `aria-keyshortcuts`, for the rail, a header or the mobile top bar. It only renders the button: open the palette from `onclick`.
 
-Pass `commands` for actions that are not routes. Each `PaletteCommand` is `{ id, label, run, icon?, group?, keywords?, description? }`: picking one (click or Enter) calls `run()` and closes the palette. Commands come before the routes, under their `group` (or "Actions"); the search matches the label, the description, the group and the `keywords`, which are never shown. While filtering a row shows its group, and unfiltered each group is a labelled `role="group"`, so two commands with the same label stay distinguishable by eye and by screen reader. The palette shows everything it is given: pass only the modules and commands the current user may use.
+Pass `commands` for actions that are not routes. Each `PaletteCommand` is `{ id, label, run, icon?, group?, keywords?, description?, shortcut?, tone? }`: picking one (click or Enter) calls `run()` and closes the palette. Commands come before the routes, under their `group` (or "Actions"); the search matches the label, the description, the group and the `keywords`, which are never shown. While filtering a row shows its group, and unfiltered each group is a labelled `role="group"`, so two commands with the same label stay distinguishable by eye and by screen reader. The palette shows everything it is given: pass only the modules and commands the current user may use.
+
+`shortcut` (`Mod+Backspace`) shows the platform's keycaps at the end of the row, and nothing on a touch screen. It is display only: bind the keys yourself. `tone: "danger"` colours a destructive action; say what it destroys in the label.
 
 ```svelte
 <script>
@@ -41,6 +43,7 @@ Pass `commands` for actions that are not routes. Each `PaletteCommand` is `{ id,
   const commands = [
     { id: "new-proposal", label: "New proposal", group: "Sales", keywords: ["quote"], run: () => goto("/sales/new") },
     { id: "theme", label: "Toggle theme", run: () => colorScheme.toggle() },
+    { id: "delete", label: "Delete record", shortcut: "mod+backspace", tone: "danger", run: () => remove() },
   ];
 </script>
 
