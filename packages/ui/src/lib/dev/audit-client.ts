@@ -179,13 +179,9 @@ export function installAudit(win: Window & typeof globalThis = window): CaAudit 
 	function run(opts: DetectOptions = {}): Promise<AuditFinding[]> {
 		if (running) return running;
 		const job = (async () => {
-			const x = win.scrollX;
-			const y = win.scrollY;
 			overlay.busy(true);
 			try {
 				const raw = await detectAll(win, opts);
-				// `detect` scrolls to the top to measure; put the page back where the person was.
-				win.scrollTo({ left: x, top: y, behavior: "instant" });
 				current = raw.map(toAuditFinding);
 			} finally {
 				running = null;

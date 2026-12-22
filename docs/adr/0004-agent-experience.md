@@ -69,7 +69,7 @@ Detectors that know the components are the library's advantage over generic skil
 
 ### 3. Render before judging, at several widths (#1582, #1583, #1584)
 
-`codeatlas-ui audit`, MCP `audit_screen` and the dev overlay run the same detectors on the rendered page at 320 (reflow only), 360, 390, 768 and 1280 px, light and dark, scrolled to the end. A page that did not render is reported as such (exit 1) and never critiqued. Static checks (`check_svelte`, `codeatlas-ui check`) answer in milliseconds without a browser: unknown components and props against the manifest, with the nearest real name.
+`codeatlas-ui audit`, MCP `audit_screen` and the dev overlay run the same detectors on the rendered page at 320 (reflow only), 360, 390, 768, 1280 and 1920 px, light and dark, scrolled to the end. A page that did not render is reported as such (exit 1) and never critiqued. Static checks (`check_svelte`, `codeatlas-ui check`) answer in milliseconds without a browser: unknown components and props against the manifest, with the nearest real name.
 
 ### 4. The loop is short and only keeps improvements
 

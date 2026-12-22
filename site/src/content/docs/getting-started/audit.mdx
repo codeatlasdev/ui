@@ -23,7 +23,7 @@ For every route the audit renders:
 
 | What | How |
 |---|---|
-| Widths | 360, 390, 768 and 1280 px (`--viewports`), plus 320 px for the reflow check only (WCAG 1.4.10) |
+| Widths | 360, 390, 768, 1280 and 1920 px (`--viewports`), plus 320 px for the reflow check only (WCAG 1.4.10) |
 | Schemes | light and dark (`--schemes`) |
 | Ready | the load event, network idle, fonts, no island waiting to hydrate, nothing `aria-busy`, the page height steady: each bounded, never waited for forever (what is still pending at the deadline is a note on the route) |
 | Scroll | to the end, so lazy content, `client:visible` islands and sticky bars have been seen |
@@ -130,7 +130,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 
 | Option | Default | |
 |---|---|---|
-| `--viewports 360,390,...` | `360,390,768,1280` | widths of the full audit; 320 always runs the reflow check |
+| `--viewports 360,390,...` | `360,390,768,1280,1920` | widths of the full audit; 320 always runs the reflow check |
 | `--schemes light,dark` | both | |
 | `--format text\|json\|sarif` | `text` | |
 | `--storage-state <file>` | none | a Playwright storage state every page starts with |

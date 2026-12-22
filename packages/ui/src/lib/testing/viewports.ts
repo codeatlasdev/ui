@@ -30,14 +30,15 @@ export const REFLOW_WIDTH = 320;
 /**
  * What each check runs at:
  * - `audit`: `codeatlas-ui audit` / `audit_screen`, after the reflow pass at {@link REFLOW_WIDTH}: the
- *   library's breakpoints (600, 900, 1200) seen from a small and a common phone, a tablet and a laptop.
+ *   library's breakpoints (600, 900, 1200) seen from a small and a common phone, a tablet and a laptop, and a wide
+ *   desktop, where a page with too little on it shows its hole (#2239).
  * - `compare`: `codeatlas-ui compare`, one phone and one laptop: the two layouts a reference differs in most.
  * - `e2e`: the Playwright projects `init --with e2e` writes: phone, tablet and laptop.
  * - `composition`: `REFERENCE_VIEWPORTS` of `auditLayout({ screen })`, wide screens and the short heights.
  * - `release`: `AUDIT_MATRIX` of the release audit, wide desktops for dead area and phones for clipping.
  */
 export const VIEWPORT_SETS = {
-	audit: ["phone-360", "phone-390", "tablet-768", "laptop-1280"],
+	audit: ["phone-360", "phone-390", "tablet-768", "laptop-1280", "desktop-1920"],
 	compare: ["phone-390", "laptop-1280"],
 	e2e: ["phone-390", "tablet-768", "laptop-1280"],
 	composition: [

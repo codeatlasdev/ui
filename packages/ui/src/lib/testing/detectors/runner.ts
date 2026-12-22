@@ -19,6 +19,25 @@ export const runnerFor =
 			? (page.evaluate(fn as (a: never) => unknown, arg) as Promise<R>)
 			: Promise.resolve(fn(arg as A));
 
+/**
+ * `runnerFor`, with the page at its top for each call. In this window the scroll is put back in the same task, so nothing
+ * is painted and no scroll of the app in between is lost: the dev overlay runs while a person uses the page, and a Back
+ * restores its position in the middle of a run (#2219). `fn` must be synchronous there.
+ */
+export const runnerAtTop = (page: PlaywrightPageLike | null) => {
+	const run = runnerFor(page);
+	return <A, R>(fn: (arg: A) => R, arg?: A): Promise<R> => {
+		if (page) return run(fn, arg);
+		const [left, top] = [scrollX, scrollY];
+		scrollTo({ left: 0, top: 0, behavior: "instant" });
+		try {
+			return run(fn, arg);
+		} finally {
+			scrollTo({ left, top, behavior: "instant" });
+		}
+	};
+};
+
 /** The detectors asked for, `null` for all of them. An unknown name throws, so a typo never runs nothing. */
 export function askedDetectors(
 	asked: readonly string[] | undefined,
