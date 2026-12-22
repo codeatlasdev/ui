@@ -5,7 +5,7 @@ export const controls: RuleTopic = {
 	id: "controls",
 	title: "Controls",
 	summary:
-		"A control or a pill holds its own label: nothing it says is cut, drawn over its border or broken inside a word.",
+		"A button, tab or link-button holds its own label: nothing it says is cut or drawn over its border.",
 	rules: [
 		{
 			id: "label-overflow",
@@ -19,19 +19,6 @@ export const controls: RuleTopic = {
 			severity: "error",
 			checkable: "dom",
 			detector: "label-overflow",
-		},
-		{
-			id: "mid-word-break",
-			title: "A word or a number is never cut in two",
-			check:
-				"No plain word and no number is painted on two lines without a hyphen. An address, a token, a hash and a word past 24 letters may break.",
-			why: '"Ativ / o" and "0,017 / 9" stop the eye on every row, and a number cut between its digits can be read as another number.',
-			fix: "Use `overflow-wrap: break-word`, not `anywhere`: with `anywhere` the smallest width of the box is one letter, so a table or a grid takes the rest away. Then give the column room, shorten the label, or let the row stack.",
-			strength: "heuristic",
-			sources: [],
-			severity: "error",
-			checkable: "dom",
-			detector: "mid-word-break",
 		},
 	],
 };

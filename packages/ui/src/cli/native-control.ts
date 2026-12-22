@@ -33,9 +33,22 @@ const NATIVE_CONTROLS: Record<string, string> = {
 	color: "ColorField",
 };
 
+/** A `<button>` with no class, no style, no spread and no `button` rule in the file: it draws nothing of its own (#2240). */
+function isBareButton(n: TemplateNode, styles: string): boolean {
+	const drawn = n.attributes?.some(
+		(a) =>
+			/^(?:Spread|Class|Style|Attach)/.test(a.type) ||
+			a.name === "class" ||
+			a.name === "style" ||
+			a.name === "id"
+	);
+	return n.name === "button" && !drawn && !/(?:^|[\s,>+~(}])button\b/.test(styles);
+}
+
 /** The native controls of a template: where each starts and what the kit offers instead. */
 export function nativeControls(src: string): { index: number; control: string; use: string }[] {
 	const out: { index: number; control: string; use: string }[] = [];
+	const styles = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
 	const walk = (node: unknown) => {
 		if (!node || typeof node !== "object") return;
 		if (Array.isArray(node)) {
@@ -43,6 +56,12 @@ export function nativeControls(src: string): { index: number; control: string; u
 			return;
 		}
 		const n = node as TemplateNode;
+		if (n.type === "RegularElement" && isBareButton(n, styles))
+			out.push({
+				index: n.start,
+				control: "<button> with no class",
+				use: "Button (IconButton for an icon, CopyButton to copy), or give it a class and draw it",
+			});
 		if (n.type === "RegularElement" && (n.name === "select" || n.name === "input")) {
 			// A plain `type="number"` is `[Text]`; `type={kind}` is an ExpressionTag and cannot be read.
 			const attr = n.attributes?.find(

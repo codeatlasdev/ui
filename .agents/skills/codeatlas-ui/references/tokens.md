@@ -191,15 +191,15 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 
 | Token | Light | Dark | For |
 |---|---|---|---|
-| `--ca-glass-bg` | `oklch(0.97 0.003 55 / 0.82)` | `oklch(0.14 0 0 / 0.80)` | The rail, the nav panel and the header read this one: a preset sets it translucent. |
+| `--ca-glass-bg` | `color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0…` | `color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0…` | The rail, the nav panel and the header read this one: a preset sets it translucent. |
 | `--ca-glass-border` | `oklch(0.700 0 0 / 0.28)` | `oklch(1 0 0 / 0.18)` |  |
 | `--ca-glass-shadow` | `0 2px 8px oklch(0 0 0 / 0.06)` | `0 4px 16px oklch(0 0 0 / 0.35)` |  |
-| `--ca-glass-tint` | `oklch(0.970 0.003 55 / 0.32)` | `oklch(0.24 0 0 / 0.44)` |  |
-| `--ca-glass-tint-chrome` | `oklch(0.980 0.002 55 / 0.72)` | `oklch(0.16 0 0 / 0.85)` |  |
+| `--ca-glass-tint` | `color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%…` | `color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%…` |  |
+| `--ca-glass-tint-chrome` | `color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0…` | `color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0…` |  |
 | `--ca-glass-tint-solid` | `oklch(0.960 0.004 55)` | `oklch(0.18 0 0)` |  |
-| `--ca-glass-tint-thick` | `oklch(0.975 0.003 55 / 0.52)` | `oklch(0.20 0 0 / 0.65)` |  |
-| `--ca-glass-tint-thin` | `oklch(0.970 0.003 55 / 0.22)` | `oklch(0.22 0 0 / 0.34)` |  |
-| `--ca-glass-tint-ultra-thin` | `oklch(0.970 0.003 55 / 0.15)` | `oklch(0.20 0 0 / 0.22)` | glass tints → solid equivalents |
+| `--ca-glass-tint-thick` | `color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0…` | `color-mix(in oklab, var(--ca-surface-overlay) var(--x-opaque, 0…` |  |
+| `--ca-glass-tint-thin` | `color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%…` | `color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%…` |  |
+| `--ca-glass-tint-ultra-thin` | `color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%…` | `color-mix(in oklab, var(--ca-surface-raised) var(--x-opaque, 0%…` | glass tints → solid equivalents |
 | `--ca-glow-primary` | `oklch(0.54 0.21 55 / 0.12)` | `oklch(0.63 0.21 55 / 0.16)` |  |
 | `--ca-glow-primary-strong` | `oklch(0.54 0.21 55 / 0.22)` | `oklch(0.63 0.21 55 / 0.32)` |  |
 | `--ca-mat-chrome-shadow` | `0 1px 0 var(--ca-glass-border)` |  |  |
@@ -360,7 +360,7 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-blur-regular` | `blur(22px) saturate(190%)` | `blur(22px) saturate(180%) brightness(1.02)` |  |
 | `--ca-blur-thick` | `blur(32px) saturate(200%)` | `blur(32px) saturate(200%) brightness(1.01)` |  |
 | `--ca-blur-thin` | `blur(14px) saturate(175%)` | `blur(14px) saturate(165%) brightness(1.02)` |  |
-| `--ca-blur-ultra-thin` | `blur(8px) saturate(160%)` | `blur(8px) saturate(150%) brightness(1.02)` |  |
+| `--ca-blur-ultra-thin` | `blur(8px) saturate(160%)` | `blur(8px) saturate(150%) brightness(1.02)` | the glass fills of a preset, brand ones included (theme/glass-fills.ts, #2247) |
 | `--ca-glass-frost` | `18` |  |  |
 | `--ca-glass-highlight` | `oklch(1 0 0 / 0.60)` | `oklch(1 0 0 / 0.08)` |  |
 | `--ca-glass-rim` | `oklch(1 0 0 / 0.70)` | `oklch(1 0 0 / 0.22)` |  |

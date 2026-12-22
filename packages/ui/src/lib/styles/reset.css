@@ -1,3 +1,4 @@
 button,input,select,textarea{font:inherit}
+:is(button,input:is([type=button],[type=submit],[type=reset])){appearance:none;border-style:solid;border-color:transparent;background:none;color:inherit}
 :is(button,[role=button],[role=tab],[role=option],[role^=menuitem],summary,label[for],a[href]){cursor:pointer}
 :disabled:disabled,[aria-disabled=true][aria-disabled=true]{cursor:not-allowed}

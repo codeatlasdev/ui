@@ -1,0 +1,50 @@
+import type { RuleTopic } from "./types.js";
+
+/** The slips a person sees at once and no standard names: the detectors of `detectCraft`. */
+export const craft: RuleTopic = {
+	id: "craft",
+	title: "Craft",
+	summary:
+		"The slips a person notices in the first second: a word cut in two, a gray button of the browser, a bar the page shows through.",
+	rules: [
+		{
+			id: "mid-word-break",
+			title: "A word or a number is never cut in two",
+			check:
+				"No plain word and no number is painted on two lines without a hyphen. An address, a token, a hash and a word past 24 letters may break.",
+			why: '"Ativ / o" and "0,017 / 9" stop the eye on every row, and a number cut between its digits can be read as another number.',
+			fix: "Use `overflow-wrap: break-word`, not `anywhere`: with `anywhere` the smallest width of the box is one letter, so a table or a grid takes the rest away. Then give the column room, shorten the label, or let the row stack.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "mid-word-break",
+		},
+		{
+			id: "ua-appearance",
+			title: "No control wears the browser's own look",
+			check:
+				"No visible button or field has the browser's `outset` or `inset` border, and no button its gray fill.",
+			why: "The gray 2px bevel is what a page looks like before anyone styled it: it reads as broken, and it changes with every browser and system.",
+			fix: "Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count), next to its radius and padding.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "ua-appearance",
+		},
+		{
+			id: "see-through-bar",
+			title: "What stays in place hides what scrolls under it",
+			check:
+				"A sticky or fixed box with text, over content that scrolls, has a fill of at least 90% or a blur behind it. A box with no fill at all is not judged.",
+			why: "Text scrolling behind text is two texts on top of each other, and neither can be read.",
+			fix: "Fill it with `var(--ca-surface-raised)` or `var(--ca-surface-overlay)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: do not set a translucent background on them.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "see-through-bar",
+		},
+	],
+};

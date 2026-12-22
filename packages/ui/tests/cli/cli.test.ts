@@ -318,7 +318,7 @@ describe("init scaffolds SEO and PWA on SvelteKit (#205)", () => {
 		// #1110: an update waits for the app; the worker takes over without being asked only on the first install.
 		expect(sw).not.toContain("skipWaiting");
 		expect(existsSync(join(root, "src/service-worker"))).toBe(false);
-		expect(read(root, "src/routes/offline/+page.svelte")).toContain("<h1>");
+		expect(read(root, "src/routes/offline/+page.svelte")).toContain("<ErrorPage");
 		expect(read(root, "src/routes/offline/+page.ts")).toContain("export const prerender = true;");
 	});
 

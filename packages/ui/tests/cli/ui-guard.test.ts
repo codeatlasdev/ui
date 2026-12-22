@@ -1019,6 +1019,19 @@ describe("ui guard: native-control (#1897)", () => {
 			expect(v[0]?.column).toBe(2);
 		});
 
+	it("reports a <button> nothing styles, and leaves one the app draws (#2240)", () => {
+		const v = native("A.svelte", '<button type="button" onclick={save}>Save</button>');
+		expect(v).toHaveLength(1);
+		expect(v[0]?.message).toContain("Button");
+		for (const drawn of [
+			'<button class="tile" onclick={open}>Open</button>',
+			"<button class:on onclick={open}>Open</button>",
+			"<button {...props}>Open</button>",
+			"<button>Open</button>\n<style>\n.row button { border: 0; }\n</style>",
+		])
+			expect(native("A.svelte", drawn), drawn).toEqual([]);
+	});
+
 	it("reports every element, in nested blocks and with a case-insensitive type", () => {
 		const src = [
 			"{#each rows as r}",
