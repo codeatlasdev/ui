@@ -62,7 +62,10 @@
       display: inline-flex;
       gap: var(--ca-space-1-5);
       width: auto;
+      height: auto;
       max-width: 100%;
+      /* Next to a long title the title wraps, not a short status word (#2192). */
+      flex: none;
       vertical-align: middle;
       /* One line when it fits. Too long for its cell, or under a larger text size or the spacing of WCAG 1.4.12, the
          label wraps and the pill grows: it never overflows its box (#1657). */
