@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("ChipRow")` (MCP) answe
 |---|---|---|---|
 | `label` | `string` |  | Accessible name of the group ("Filter chats"). |
 | `wrap?` | `boolean` | `false` | Wrap onto several lines instead of scrolling sideways. No scroller, so nothing clips. |
-| `size?` | `'sm' \| 'md'` | `'md'` | Size of the chips in the row (their hit-area room is computed from it). Default `md`. |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size of the chips in the row (their hit-area room is computed from it). Default `md`. |
 | `fade?` | `boolean` | `false` | Fade the edges where more chips are hidden. Ignored with `wrap`. |
 | `class?` | `string` | `''` |  |
 
@@ -19,6 +19,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'ro
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-chip-row` `ca-chip-row--fade` `ca-chip-row--sm` `ca-chip-row--wrap`
+Parts: `ca-chip-row` `ca-chip-row--fade` `ca-chip-row--lg` `ca-chip-row--sm` `ca-chip-row--wrap`
 
 Variables: `--ca-chip-row-h`

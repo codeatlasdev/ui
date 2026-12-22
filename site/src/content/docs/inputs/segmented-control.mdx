@@ -1,6 +1,6 @@
 ---
 title: SegmentedControl
-description: Single-choice control with a sliding thumb. It always has a selection and honors prefers-reduced-motion.
+description: Single-choice control with a sliding thumb that always has a selection.
 group: Inputs
 ---
 import Demo from "~/components/docs/Demo.astro";
@@ -38,9 +38,16 @@ By default (`sizing="auto"`) the segments share the track equally while every la
 
 `sizing="equal"` keeps one shared column width whatever the labels: a label that does not fit is cut with an ellipsis and carries its full text as `title`; one that fits has none. When the options need a sentence each, a `RadioGroup` (one choice per row) reads better than any segmented strip.
 
+```svelte
+<SegmentedControl {items} bind:value aria-label="View">
+  {#snippet item({ item })}<item.icon size={16} /><span class="label-wide">{item.label}</span>{/snippet}
+</SegmentedControl>
+```
+
 <Props rows={[
   { name: "value", type: "T", default: "first enabled item", description: "Bindable selected value. T is inferred from items: a literal union ('list' | 'grid') stays narrow." },
   { name: "items", type: "ToggleGroupItem<T>[]", description: "{ value, label?, icon?, disabled?, 'aria-label'? }." },
+  { name: "item", type: "Snippet<[{ item, selected }]>", description: "Draws the inside of each button instead of the icon and label. The button stays named by `aria-label`, else `label`, even when the text is hidden." },
   { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Item height." },
   { name: "overflow", type: "'scroll' | 'stack'", default: "'scroll'", description: "When the segments do not fit: `scroll` scrolls the strip sideways; `stack` lays them out as rows until they fit again." },
   { name: "sizing", type: "'auto' | 'equal' | 'content'", default: "'auto'", description: "`auto`: equal columns while labels fit, a long label widens its own, never cut (the strip scrolls). `equal`: one shared column width, long labels end in an ellipsis. `content`: each segment is as wide as its content." },

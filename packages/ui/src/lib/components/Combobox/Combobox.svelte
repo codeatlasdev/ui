@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { focusTextField, primeKeyboard } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { combobox } from '../../i18n/groups/combobox.js';
@@ -15,14 +15,20 @@
   import Highlight from '../Highlight/Highlight.svelte';
   import Chip from '../Chip/Chip.svelte';
   import { fold, rankMatches, splitMatch } from './match.js';
+  import { commitTags } from './tags.js';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
   import '../field-ring.css';
+  import '../validity-proxy.css';
+  import './combobox-modes.css';
+  import OptionContent from '../OptionContent.svelte';
   const t = useMessages(combobox, common);
 
   export interface ComboboxOption {
     value: string;
     label: string;
+    /** A second line under the label, read with the option. */
+    description?: string;
     disabled?: boolean;
     /** Section header this option sits under. Consecutive visible options with the same `group` share one `role="group"`; a group with no match for the query is hidden with its header. Options without one render ungrouped. */
     group?: string;
@@ -61,6 +67,8 @@
     required?:          boolean;
     /** Shows "(optional)" after the label, as text in the accessible name (ignored with `required`, #1215). */
     optional?:          boolean;
+    /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
+    option?:            Snippet<[{ option: ComboboxOption; selected: boolean }]>;
     size?:              'sm' | 'md';
     /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
     variant?:              FieldVariant;
@@ -70,6 +78,8 @@
     oncreate?:          (value: string) => void;
     /** Show a "Create …" option when the query doesn't match any existing option exactly. */
     creatable?:         boolean;
+    /** `multiple` + `creatable`: typing or pasting one of these (`[',']`) adds the text before it, like choosing "Create". */
+    createSeparators?:  string[];
     /**
      * Refuses a new tag before it is added: return the message to show (the typed text stays for a fix);
      * `undefined` accepts it. A tag already in the value is always refused ("Already added", #1214).
@@ -101,6 +111,7 @@
     value             = $bindable<string | string[] | undefined>(undefined),
     multiple          = false,
     options,
+    option: optionContent,
     placeholder,
     searchPlaceholder,
     disabled          = false,
@@ -119,6 +130,7 @@
     onchange,
     oncreate,
     creatable         = false,
+    createSeparators,
     validateCreate,
     max,
     showCount         = false,
@@ -142,6 +154,7 @@
   }
 
   function writeValue(next: string[]) {
+    refusal = '';
     if (multiple) {
       value = next;
       onchange?.(next);
@@ -153,6 +166,8 @@
 
   // ── State ─────────────────────────────────────────────────────────────────
   let query       = $state('');
+  /** Why the last pick or new tag was refused; an alert until the text or the value changes, or the list closes. */
+  let refusal     = $state('');
   let searchInput = $state<HTMLInputElement | null>(null);
   let open        = $state(false);
   let trigger     = $state<HTMLElement | null>(null);
@@ -424,12 +439,27 @@
     writeValue(selectedValues.filter(v => v !== val));
   }
 
-  /** Why the last pick or new tag was refused; shown as an alert until the text changes or the list closes. */
-  let refusal = $state('');
-  $effect(() => {
-    void query;
+  /** A typed or pasted tag: the option with that label, else a new one. `null` when added, else why not. */
+  function addTag(tag: string): string | null {
+    const match = source.find(o => fold(o.label) === fold(tag));
+    const added = match?.value ?? tag;
+    if (match?.disabled) return '';
+    if (match && isSelected(added)) return t().combobox.exists;
+    const why = refuse(added, !match);
+    if (why) return why;
+    writeValue([...selectedValues, added]);
+    if (!match) oncreate?.(added);
+    return null;
+  }
+
+  function onQueryInput(e: Event) {
+    const { value: text } = e.currentTarget as HTMLInputElement;
+    const { isComposing, inputType } = e as InputEvent;
     refusal = '';
-  });
+    if (!multiple || !creatable || !createSeparators || isComposing) return;
+    const done = commitTags(text, createSeparators, inputType === 'insertFromPaste', addTag);
+    if (done) ({ rest: query, why: refusal } = done);
+  }
 
   /** A refusal message, or `''` to go on: the limit of `max`, then (for a new tag) duplicates and `validateCreate`. */
   function refuse(adding: string, created: boolean): string {
@@ -455,6 +485,8 @@
   }
 
   function onInputKeydown(e: KeyboardEvent) {
+    // An IME composition owns its keys: Enter accepts the candidate, it does not choose a row.
+    if (e.isComposing) return;
     if (e.key === 'Tab') {
       keepFreeText();
       return close(false);
@@ -559,7 +591,9 @@
       onclick={() => choose(row)}
       onpointermove={() => !(row as ComboboxOption).disabled && listbox.highlight(i)}
     >
-      <span class="ca-combobox__item-label">{#if parts}{parts[0]}<Highlight>{parts[1]}</Highlight>{parts[2]}{:else}{row.label}{/if}</span>
+      <OptionContent block="ca-combobox" item={row as ComboboxOption} {selected} content={isCreate ? undefined : optionContent}>
+        {#if parts}{parts[0]}<Highlight>{parts[1]}</Highlight>{parts[2]}{:else}{row.label}{/if}
+      </OptionContent>
       {#if selected}
         <Check size={14} class="ca-combobox__item-check" />
       {/if}
@@ -586,6 +620,8 @@
           aria-autocomplete="list"
           aria-activedescendant={listbox.activeDescendant}
           onkeydown={onInputKeydown}
+          oninput={onQueryInput}
+          oncompositionend={onQueryInput}
         />
       </div>
       {#if refusal}<p class="ca-combobox__refusal" role="alert">{refusal}</p>{/if}
@@ -596,6 +632,7 @@
         aria-multiselectable={multiple ? 'true' : undefined}
         aria-busy={loading ? 'true' : undefined}
         class={['ca-combobox__viewport', { 'ca-combobox__viewport--virtual': virtualize }]}
+        data-described={source.some(o => o.description) ? '' : undefined}
         bind:this={viewport}
         bind:clientHeight={viewH}
         onscroll={onViewportScroll}
@@ -663,7 +700,7 @@
       onDismiss={(reason) => {
         // Esc clears the typed text first; with nothing typed it closes the list.
         if (reason === 'escape' && query !== '') {
-          query = '';
+          query = refusal = '';
           return;
         }
         if (reason !== 'escape') keepFreeText();
@@ -889,51 +926,11 @@
       cursor: pointer;
     }
 
-    /* `virtualize`: rows are one height and sit at index * height inside a spacer as tall as the whole list. */
-    :global(.ca-combobox__viewport--virtual) {
-      --ca-cb-row: 2.25rem;
-      padding-block: 0;
-      position: relative;
-    }
-    @media (pointer: coarse) {
-      :global(.ca-combobox__viewport--virtual) { --ca-cb-row: var(--ca-touch-target); }
-    }
-    .ca-combobox__spacer {
-      position: relative;
-      height: calc(var(--ca-cb-count) * var(--ca-cb-row));
-    }
-    :global(.ca-combobox__item--virtual) {
-      position: absolute;
-      inset-inline: 0;
-      top: calc(var(--ca-cb-top) * var(--ca-cb-row));
-      height: var(--ca-cb-row);
-      box-sizing: border-box;
-    }
-
-    /* On a touch screen with `sheet="coarse"`: the list fills the sheet and every row is a full touch target. */
-    .ca-combobox__panel--sheet :global(.ca-combobox__viewport) {
-      max-height: min(60dvh, 28rem);
-    }
-    .ca-combobox__panel--sheet :global(.ca-combobox__item) {
-      min-height: var(--ca-touch-target);
-    }
-    .ca-combobox__panel--sheet :global(.ca-combobox__input) {
-      min-height: var(--ca-touch-target);
-    }
-
     .ca-combobox__empty {
       padding: var(--ca-space-4) var(--ca-space-2-5);
       text-align: center;
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-hint);
-    }
-
-    .ca-validity-proxy {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
     }
 
     /* forced-colors */

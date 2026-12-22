@@ -1,6 +1,6 @@
 ---
 title: Chip
-description: "Compact element for tags, filters and status labels, with icons, color variants, selection and deletion."
+description: "Compact element for tags, filters and status labels."
 group: Display
 order: 4
 ---
@@ -41,13 +41,19 @@ A chip becomes a keyboard-focusable toggle button when `onclick` is set: Enter a
 <Demo title="StatusChip" description={"Semantic status indicators with dot and label."} src={StatusSrc}><Status /></Demo>
 
 
+```svelte
+<ChipRow label="Filters" size="lg">
+  <Chip label="In stock" size="lg" onclick={toggle} />
+</ChipRow>
+```
+
 ## ChipRow
 
 A chip is 28px tall and gets its 44px touch target from an invisible overhang. Any scroller clips that overhang (`overflow-x: auto` makes `overflow-y` clip too), so the taps just above and below a chip in a horizontally scrolling row miss. `ChipRow` is that row: `role="group"` with your `label`, children that never shrink, no scrollbar, `overscroll-behavior-x: contain`, and under `pointer: coarse` it pads the scroller by `(--ca-touch-target - chip height) / 2` and cancels it with a negative margin, so the hit area is whole and the layout height is the chips'. Use `size="sm"` for `sm` chips, `fade` for an edge fade, `wrap` to wrap instead of scroll. It suits any row of chip-sized controls, `ToggleGroup` items included.
 
 <Props for="ChipRow" title="ChipRow props" rows={[
   { name: "label", type: "string", description: "Accessible name of the group. Required." },
-  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Size of the chips in the row; sets the hit-area room." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Size of the chips in the row; sets the hit-area room, and with `lg` reserves 44px." },
   { name: "wrap", type: "boolean", default: "false", description: "Wrap onto several lines instead of scrolling sideways." },
   { name: "fade", type: "boolean", default: "false", description: "Fade the edges. Ignored with `wrap`." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
@@ -57,7 +63,7 @@ A chip is 28px tall and gets its 44px touch target from an invisible overhang. A
   { name: "label", type: "string", description: "Text content of the chip. Required." },
   { name: "icon", type: "IconSource", default: "undefined", description: "Icon component rendered before the label, at 14px. A snippet (`{#snippet icon()}…{/snippet}`) is drawn as written." },
   { name: "variant", type: "'default' | 'success' | 'error' | 'warning' | 'info' | 'brand'", default: "'default'", description: "Color variant." },
-  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Chip size." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Chip size. `lg` is 44px tall on any pointer, with body text (a filter rail)." },
   { name: "selected", type: "boolean", default: "false", description: "Selected visual state, exposed as `aria-pressed` on interactive chips." },
   { name: "deletable", type: "boolean", default: "false", description: "Shows a \u00d7 remove button." },
   { name: "onclick", type: "() => void", default: "undefined", description: "Makes the chip interactive (button role, focusable)." },

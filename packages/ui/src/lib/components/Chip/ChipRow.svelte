@@ -9,7 +9,7 @@
     /** Wrap onto several lines instead of scrolling sideways. No scroller, so nothing clips. */
     wrap?: boolean;
     /** Size of the chips in the row (their hit-area room is computed from it). Default `md`. */
-    size?: 'sm' | 'md';
+    size?: 'sm' | 'md' | 'lg';
     /** Fade the edges where more chips are hidden. Ignored with `wrap`. */
     fade?: boolean;
     class?: string;
@@ -23,7 +23,7 @@
      cancels it with a negative margin), because a scroller clips and hit-tests only inside its padding box. -->
 <div {...rest}
   class={['ca-chip-row', className, {
-    'ca-chip-row--wrap': wrap, 'ca-chip-row--sm': size === 'sm', 'ca-chip-row--fade': fade && !wrap,
+    'ca-chip-row--wrap': wrap, 'ca-chip-row--sm': size === 'sm', 'ca-chip-row--lg': size === 'lg', 'ca-chip-row--fade': fade && !wrap,
   }]}
   role="group"
   aria-label={label}
@@ -44,6 +44,7 @@
       scrollbar-width: none;
     }
     .ca-chip-row--sm { --ca-chip-row-h: var(--ca-space-5); }
+    .ca-chip-row--lg { --ca-chip-row-h: var(--ca-touch-target); min-height: var(--ca-chip-row-h); }
     .ca-chip-row::-webkit-scrollbar { display: none; }
     .ca-chip-row > :global(*) { flex-shrink: 0; }
     /* The scroller clips on every side, so the ring is drawn inside the chip (#1229). Inside, it would

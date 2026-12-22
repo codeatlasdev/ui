@@ -18,7 +18,8 @@
     selected?: boolean;
     onclick?: () => void;
     variant?: 'default' | 'success' | 'error' | 'warning' | 'info' | 'brand';
-    size?: 'sm' | 'md';
+    /** `lg` is drawn at the touch target (44px) on any pointer, with body text. */
+    size?: 'sm' | 'md' | 'lg';
     class?: string;
     /** Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden, busy and inert (#1068). */
     skeleton?: boolean;
@@ -46,7 +47,7 @@
     'ca-chip--selected': selected, 'ca-chip--interactive': !!onclick, 'ca-hit': !!onclick,
     'ca-chip--success': variant === 'success', 'ca-chip--error': variant === 'error',
     'ca-chip--warning': variant === 'warning', 'ca-chip--info': variant === 'info',
-    'ca-chip--brand': variant === 'brand', 'ca-chip--sm': size === 'sm',
+    'ca-chip--brand': variant === 'brand', 'ca-chip--sm': size === 'sm', 'ca-chip--lg': size === 'lg',
   }]}
   {@attach devContrast('Chip')}
   data-ca-blur="thin"
@@ -61,7 +62,7 @@
   onkeydown={(e) => { rest.onkeydown?.(e); if (onclick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onclick(); } }}
 >
   {#if icon}
-    <span class="ca-chip__icon" aria-hidden="true"><IconSlot {icon} size={14} stroke-width={1.75} /></span>
+    <span class="ca-chip__icon" aria-hidden="true"><IconSlot {icon} size={size === 'lg' ? 16 : 14} stroke-width={1.75} /></span>
   {/if}
   <span class="ca-chip__label">{label}</span>
   {#if deletable}
@@ -187,5 +188,6 @@
 
     /* Size */
     .ca-chip--sm { font-size: var(--ca-font-size-micro); min-height: var(--ca-space-5); padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-2); }
+    .ca-chip--lg { font-size: var(--ca-font-size-body1); min-height: var(--ca-touch-target); padding-inline: var(--ca-space-4); }
 }
 </style>

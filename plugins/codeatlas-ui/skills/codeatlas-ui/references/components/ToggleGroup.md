@@ -19,6 +19,8 @@ The installed package outranks this file: `get_component("ToggleGroup")` (MCP) a
 | `value?` | `ToggleGroupValue<T, M>` |  | `bind:` Bindable. `T` for single (`''` once cleared), `T[]` for multiple. |
 | `onchange?` | `(value: ToggleGroupValue<T, M>) => void` |  |  |
 
+Snippets: `item` (`Snippet<[{ item: ToggleGroupItem<T>; selected: boolean }]>`): Draws the inside of each button instead of the icon and label. The button is still named by `aria-label`, else `label`.
+
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'aria-label' \| 'onchange' \| 'role'>`
 
 Forwards other attributes to `<div>`.

@@ -14,7 +14,7 @@ The installed package outranks this file: `get_component("Chip")` (MCP) answers 
 | `selected?` | `boolean` | `false` |  |
 | `onclick?` | `() => void` |  |  |
 | `variant?` | `'default' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'brand'` | `'default'` |  |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` | `lg` is drawn at the touch target (44px) on any pointer, with body text. |
 | `class?` | `string` | `''` |  |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden, busy and inert (#1068). |
 
@@ -22,7 +22,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'o
 
 Forwards other attributes to `<span>`.
 
-Parts: `ca-chip` `ca-chip--brand` `ca-chip--error` `ca-chip--info` `ca-chip--interactive` `ca-chip--selected` `ca-chip--sm` `ca-chip--success` `ca-chip--warning` `ca-chip__delete` `ca-chip__icon` `ca-chip__label`
+Parts: `ca-chip` `ca-chip--brand` `ca-chip--error` `ca-chip--info` `ca-chip--interactive` `ca-chip--lg` `ca-chip--selected` `ca-chip--sm` `ca-chip--success` `ca-chip--warning` `ca-chip__delete` `ca-chip__icon` `ca-chip__label`
 
 Variables: `--ca-chip-shade` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
 

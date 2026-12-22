@@ -10,6 +10,9 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 | `id?` | `string` | `uid('nf')` | The input's `id` (`label for`, `FormErrorSummary` links); the label, hint and error ids follow it. Generated when absent. |
 | `autofocus?` | `boolean` |  | Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel. |
 | `value?` | `number \| null` | `0` | `bind:` Bindable. `null` when the field is empty (the user cleared it). |
+| `placeholder?` | `string` |  | The input's `placeholder`. |
+| `enterkeyhint?` | `HTMLInputAttributes['enterkeyhint']` |  | The input's `enterkeyhint`: the label of the Enter key on a virtual keyboard. |
+| `format?` | `Intl.NumberFormatOptions` |  | With `locale`: how the value is shown while the field is not focused (`{ minimumFractionDigits: 2 }` gives `1.234,50`). Editing shows the plain number. |
 | `min?` | `number` |  |  |
 | `max?` | `number` |  |  |
 | `step?` | `number` | `1` |  |
@@ -31,7 +34,7 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 
 Snippets: `suffix`: A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`).
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'role' \| 'aria-labelledby' \| 'id' \| 'autofocus'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'role' \| 'aria-labelledby' \| 'id' \| 'autofocus' \| 'placeholder' \| 'enterkeyhint'>`
 
 Forwards other attributes to `<div>`.
 
