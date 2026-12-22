@@ -58,7 +58,7 @@ export const m = {
 <!-- src/routes/(app)/+layout.svelte: the stage is mounted once, here -->
 <script lang="ts">
   import { AppShellLayout, stageInsets, type NavModule } from "@codeatlasdev/ui";
-  import { MapControls, MapStage, mapColors, rgbaCss } from "@codeatlasdev/ui/map";
+  import { MapControls, MapStage, deckColor, mapColors, rgbaCss } from "@codeatlasdev/ui/map";
   import { ScatterplotLayer } from "@deck.gl/layers";
   import { Compass, Map as MapIcon } from "@lucide/svelte";
   import { goto } from "$app/navigation";
@@ -98,8 +98,8 @@ export const m = {
         // Pixels, not meters: getRadius defaults to meters, and 500 m is invisible on a country-wide map.
         radiusUnits: "pixels",
         getRadius: (d) => (d.id === mapState.selectedId ? 14 : 9),
-        getFillColor: (d) => (d.id === mapState.selectedId ? c.brand : c.brandMuted),
-        getLineColor: c.brand,
+        getFillColor: (d) => deckColor(d.id === mapState.selectedId ? c.brand : c.brandMuted),
+        getLineColor: deckColor(c.brand),
         stroked: true,
         lineWidthMinPixels: 2,
         pickable: true,
@@ -209,7 +209,7 @@ Rules:
 - `MapStage` pads `fit` by what the frame covers, so it needs no `padding` prop. Read `stageInsets.current` (or `--ca-stage-inset-*` on `html`) for anything you position by hand, and never copy the panel widths. A legend you place with `stageInsets.left` sits under the bottom sheet on a phone, where the insets are at the bottom: hide it below 900px or offset it by `stageInsets.current.bottom` too.
 - `mode="page"` (or `stageVisible={false}`) for a route that covers the map; `mode="split"` for a work area beside a map strip.
 - With `sheet`, the panel is a non-modal bottom sheet on phones: the map above it stays interactive and the `toolbar` snippet is hidden at the `peek` detent (it shows the header only). Do not wrap it in `Sheet`. `bind:detent` takes `"peek" | "half" | "full"`.
-- Colors for deck.gl layers come from `mapColors()` or `useMapTheme()` (both reactive), never from `getComputedStyle`. Empty areas of the page pass pointer events to the stage; give your own floating panels `class="ca-stage-panel"`.
+- Colors for deck.gl layers come from `mapColors()` or `useMapTheme()` (both reactive) through `deckColor`. Empty areas of the page pass pointer events to the stage; give your own floating panels `class="ca-stage-panel"`.
 - A one-screen map with no other destinations does not need the shell: see [Map page without a shell](#map-page-without-a-shell).
 
 ### Map page without a shell

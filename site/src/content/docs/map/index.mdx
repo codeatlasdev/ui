@@ -11,13 +11,13 @@ import ThemedMapSrc from "~/demos/map/stage/ThemedMap.svelte?raw";
 
 ```svelte
 <script>
-  import { MapStage, MapControls, mapColors } from "@codeatlasdev/ui/map";
+  import { MapStage, MapControls, deckColor, mapColors } from "@codeatlasdev/ui/map";
   import { ScatterplotLayer } from "@deck.gl/layers";
 
   const layers = $derived.by(() => {
     const c = mapColors(); // reactive: re-runs on scheme or preset change
     return [
-      new ScatterplotLayer({ id: "pins", data, getPosition: (d) => d.xy, radiusUnits: "pixels", getRadius: 8, getFillColor: c.brand }),
+      new ScatterplotLayer({ id: "pins", data, getPosition: (d) => d.xy, radiusUnits: "pixels", getRadius: 8, getFillColor: deckColor(c.brand) }),
     ];
   });
 </script>
@@ -39,7 +39,7 @@ The map lives in the `@codeatlasdev/ui/map` subpath and every engine is an optio
 
 ## Colors for deck.gl
 
-deck.gl takes `[r, g, b, a]` and MapLibre paint wants `rgba()`, but the tokens are `oklch()` and `color-mix()`. `tokenColor(token, alpha?)` resolves any token or CSS color through a 1×1 canvas and caches by the resolved value, so a theme change needs no manual cache reset. `mapColors()` returns the semantic set, and reading it inside `$derived` or `$effect` subscribes to the scheme, preset and surface style. `rgbaCss(color)` turns a result into a string for paint properties.
+The tokens are `oklch()` and `color-mix()`, which WebGL cannot read. `mapColors()` returns the semantic set as `[r, g, b, a]` with `a` in 0-1, and reading it inside `$derived` or `$effect` subscribes to the scheme, preset and surface style; `tokenColor(token, alpha?)` does the same for one token or CSS color. Pass a result through `deckColor(color)` for a deck.gl layer (its alpha is 0-255: without it the layer is invisible) or `rgbaCss(color)` for a paint property.
 
 ## Tooltip and picking
 
@@ -186,5 +186,6 @@ All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what 
   { name: "tokenColor(token, alpha?)", type: "(token: string, alpha?: number) => [number, number, number, number]", description: "A token (`--ca-brand-main`) or CSS color as [r, g, b, a] (a in 0-1). Transparent black for an unset token and on the server." },
   { name: "mapColors()", type: "() => MapColors", description: "brand, brandMuted, surface, text, textMuted, outline, success, warning, error, info as RGBA, reactive to the theme." },
   { name: "useMapTheme()", type: "() => { scheme; colors; color(token, alpha?) }", description: "The same, as a reactive object for component init." },
+  { name: "deckColor(color)", type: "(color: Rgba) => Rgba", description: "The color for a deck.gl layer: alpha in 0-255." },
   { name: "rgbaCss(color)", type: "(color: Rgba) => string", description: "An RGBA array as a CSS rgba() string." },
 ]} />

@@ -6,7 +6,7 @@
   import { announce } from '../../utils/announce.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { mapDraw } from '../../i18n/groups/mapDraw.js';
-  import { tokenColor } from '../color.js';
+  import { deckColor, tokenColor } from '../color.js';
   import { getMapContext } from '../context.js';
   import type { MapEdit, MapVertex } from '../types.js';
   import { onMapClick } from './click.js';
@@ -322,10 +322,7 @@
       return;
     }
     const style = getComputedStyle(m.getContainer());
-    const color = (name: string): [number, number, number, number] => {
-      const [r, g, b, a] = tokenColor(style.getPropertyValue(name).trim());
-      return [r, g, b, Math.round(a * 255)];
-    };
+    const color = (name: string) => deckColor(tokenColor(style.getPropertyValue(name).trim()));
     const colors = {
       stroke: color('--ca-map-draft-stroke'),
       fill: color('--ca-map-draft-fill'),

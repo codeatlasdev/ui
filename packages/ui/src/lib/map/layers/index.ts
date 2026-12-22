@@ -5,7 +5,7 @@
 //
 // Optional peers: `@deck.gl/layers` (all but heatLayer), `h3-js` (hexLayer), `@deck.gl/aggregation-layers` (heatLayer).
 import { reducedMotion } from "../../stores/reduced-motion.svelte.js";
-import type { Rgba } from "../color.js";
+import { deckColor, type Rgba } from "../color.js";
 import { useMapTheme } from "../theme.svelte.js";
 import {
 	aggregateCells,
@@ -22,11 +22,8 @@ export { aggregateCells, pathProgress, voronoiCells } from "./geometry.js";
 
 const theme = useMapTheme();
 
-/** deck.gl reads alpha as 0-255; the tokens give 0-1. */
-const deck = ([r, g, b, a]: Rgba): Rgba => [r, g, b, Math.round(a * 255)];
-
 /** `token` at `alpha`, read through the theme so a `$derived` that calls a layer follows scheme and preset. */
-const tone = (token: string, alpha: number): Rgba => deck(theme.color(token, alpha));
+const tone = (token: string, alpha: number): Rgba => deckColor(theme.color(token, alpha));
 
 /** `base` as a function of `t` (0-1): faint at 0, solid at 1. `base` is read once, so the accessors stay pure. */
 const ramp = ([r, g, b, a]: Rgba, t: number): Rgba => [r, g, b, Math.round(a * (0.15 + 0.85 * t))];

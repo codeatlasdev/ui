@@ -8,7 +8,7 @@ export type { Rgba };
 
 /**
  * A design token (`--ca-brand-main`) or any CSS color (`#f59e0b`, `oklch(...)`, `color-mix(...)`) as
- * `[r, g, b, a]` for deck.gl and map paint properties. `alpha` (0-1) multiplies the color's own
+ * `[r, g, b, a]`, `a` in 0-1: `deckColor` turns it into a deck.gl colour, `rgbaCss` into a paint one. `alpha` (0-1) multiplies the color's own
  * alpha. An unset token is transparent black. Server-side it returns transparent black too.
  */
 export function tokenColor(token: string, alpha = 1): Rgba {
@@ -19,3 +19,10 @@ export function tokenColor(token: string, alpha = 1): Rgba {
 export function rgbaCss([r, g, b, a]: Rgba): string {
 	return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
+
+/**
+ * A theme colour (`mapColors().brand`, `tokenColor(...)`) for a deck.gl layer. deck.gl reads alpha as 0-255: with the
+ * 0-1 of the tokens an opaque colour is drawn at 1/255 and the layer is invisible.
+ * @example `getFillColor: deckColor(mapColors().brand)`
+ */
+export const deckColor = ([r, g, b, a]: Rgba): Rgba => [r, g, b, Math.round(a * 255)];

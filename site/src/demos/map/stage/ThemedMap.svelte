@@ -2,7 +2,7 @@
   import { ScatterplotLayer } from '@deck.gl/layers';
   import { setWorkerUrl } from 'maplibre-gl';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-  import { MapControls, MapStage, mapColors, rgbaCss } from '@codeatlasdev/ui/map';
+  import { deckColor, MapControls, MapStage, mapColors, rgbaCss } from '@codeatlasdev/ui/map';
 
   // maplibre-gl 6 loads its worker from a separate file a bundler cannot locate: wire it once.
   setWorkerUrl(workerUrl);
@@ -35,8 +35,8 @@
         data: stores,
         getPosition: (d: (typeof stores)[number]) => d.coordinates as [number, number],
         getRadius: (d: (typeof stores)[number]) => d.sales * 600,
-        getFillColor: c.brandMuted,
-        getLineColor: c.brand,
+        getFillColor: deckColor(c.brandMuted),
+        getLineColor: deckColor(c.brand),
         stroked: true,
         lineWidthMinPixels: 2,
       }),
