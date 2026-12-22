@@ -45,3 +45,21 @@ export async function placeCard(
 	copyFileSync(cached, target);
 	return hit;
 }
+
+/**
+ * Renders a card, once more when Chromium refused the capture: about one in thousands, on a page that is fine, and
+ * the site is deployed after npm publish (#2200). Every other error, and a second refusal, fails the build.
+ */
+export async function renderCard(
+	render: () => Promise<Uint8Array>,
+	warn: (message: string) => void
+): Promise<Uint8Array> {
+	try {
+		return await render();
+	} catch (e) {
+		const [reason = ""] = String((e as Error).message).split("\n");
+		if (!reason.includes("Unable to capture screenshot")) throw e;
+		warn(`rendering a card again: ${reason}`);
+		return render();
+	}
+}
