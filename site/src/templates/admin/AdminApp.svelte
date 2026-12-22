@@ -9,12 +9,12 @@
   import { getUser, logout, type AuthUser } from '../_shared/auth';
   import TemplateShell from '../_shared/TemplateShell.svelte';
   import Activity from './Activity.svelte';
-  import Billing from './Billing.svelte';
+  import Billing from '../_shared/BillingScreen.svelte';
   import Dashboard from './Dashboard.svelte';
   import NewUser from './NewUser.svelte';
   import Profile from './Profile.svelte';
   import Reports from '../_shared/ReportsScreen.svelte';
-  import Settings from './Settings.svelte';
+  import Settings from '../_shared/SettingsScreen.svelte';
   import Users from './Users.svelte';
 
   interface Props {

@@ -65,7 +65,7 @@ describe("literal ratchet (#1690)", () => {
 			"packages/ui/src/lib/components/X/XMatrix.test.svelte",
 		])
 			expect(literalCounted(p)).toBe(false);
-		expect(literalCounted("site/src/templates/app/Billing.svelte")).toBe(true);
+		expect(literalCounted("site/src/templates/app/Users.svelte")).toBe(true);
 	});
 });
 
@@ -82,7 +82,7 @@ describe("dupe ratchet (#1727)", () => {
 	it("the docs demos are copies by design and are not counted; the site's own code is", () => {
 		expect(dupeCounted("site/src/demos/inputs/slider/Single.svelte")).toBe(false);
 		expect(dupeCounted("site/src/demos-changelog/5.0.0/CheckRun.svelte")).toBe(false);
-		expect(dupeCounted("site/src/templates/app/Billing.svelte")).toBe(true);
+		expect(dupeCounted("site/src/templates/app/Users.svelte")).toBe(true);
 		expect(checkCeilings({ "x.ts": 1 }, {}, DUPES)[0]).toContain("at most 0");
 	});
 });

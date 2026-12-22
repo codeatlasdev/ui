@@ -1,30 +1,11 @@
 <script lang="ts">
-  // Billing shared by the admin and app templates. Layout, tabs and styles are identical; each passes
-  // its own sample data, its copy and the locale used to format numbers.
+  // Billing shared by the admin and app templates.
   import {
     AppSettings, FormSection, Card, Grid, Flex, Button, KpiCard, KpiGrid,
     StatusChip, Chip, SimpleTable,
   } from '@codeatlasdev/ui';
+  import { currentPlan, invoices, plans, usage } from './billing-data';
   import { CreditCard, Download, TrendingUp, DollarSign, Users, Zap, Layers, FileText } from '@lucide/svelte';
-
-  interface Props {
-    currentPlan: { name: string; price: string; cycle: string; nextBill: string; features: string[] };
-    invoices: { id: string; date: string; amount: string; status: string }[];
-    plans: { name: string; price: string; cycle: string; current: boolean; features: string[] }[];
-    usage: { label: string; used: number; limit: string; pct: number | undefined }[];
-    /** Locale for number formatting; undefined uses the runtime default. */
-    locale?: string;
-    copy: {
-      description: string; upgradeCta: string;
-      kpiSpend: string; kpiUsers: string; kpiStorage: string; kpiApi: string; kpiApiValue: string;
-      currentPlanDesc: string; nextLabel: string; changePlan: string;
-      paymentDesc: string; cardholder: string; expires: string;
-      usageDesc: string; noLimit: string;
-      plansTitle: string; currentChip: string;
-      paid: string; failed: string;
-    };
-  }
-  let { currentPlan, invoices, plans, usage, locale, copy }: Props = $props();
 
   const TABS = [
     { value: 'overview', label: 'Overview', icon: CreditCard },
@@ -37,7 +18,7 @@
 
 <AppSettings
   title="Billing"
-  description={copy.description}
+  description="Plan, usage, and invoices."
   tabs={TABS}
   activeTab={tab}
   onTabChange={(t) => (tab = t)}
@@ -45,20 +26,20 @@
   {#snippet actions()}
     <Button variant="filled" size="sm">
       {#snippet leading()}<TrendingUp size={14} />{/snippet}
-      {copy.upgradeCta}
+      Upgrade plan
     </Button>
   {/snippet}
 
   <!-- OVERVIEW -->
   {#if tab === 'overview'}
     <KpiGrid>
-      <KpiCard title={copy.kpiSpend} value="$79"   trend={0}    icon={DollarSign} />
-      <KpiCard title={copy.kpiUsers}  value="12"    trend={20.0} icon={Users}      />
-      <KpiCard title={copy.kpiStorage}  value="82 GB" trend={8.5}  icon={Zap}        />
-      <KpiCard title={copy.kpiApi}     value={copy.kpiApiValue} trend={14.2} icon={TrendingUp} />
+      <KpiCard title="Monthly spend" value="$79"   trend={0}    icon={DollarSign} />
+      <KpiCard title="Active users"  value="12"    trend={20.0} icon={Users}      />
+      <KpiCard title="Storage used"  value="82 GB" trend={8.5}  icon={Zap}        />
+      <KpiCard title="API calls"     value="48.5k" trend={14.2} icon={TrendingUp} />
     </KpiGrid>
 
-    <FormSection title="Current plan" description={copy.currentPlanDesc} layout="stack">
+    <FormSection title="Current plan" description="Your active plan and next billing date." layout="stack">
       <div class="plan-hero">
         <div class="plan-hero__name">
           {currentPlan.name}
@@ -68,7 +49,7 @@
           <span class="price-amount">{currentPlan.price}</span>
           <span class="price-cycle">{currentPlan.cycle}</span>
         </div>
-        <p class="plan-next">{copy.nextLabel} {currentPlan.nextBill}</p>
+        <p class="plan-next">Next billing: {currentPlan.nextBill}</p>
       </div>
       <ul class="plan-features">
         {#each currentPlan.features as f}
@@ -79,22 +60,22 @@
         {/each}
       </ul>
       <Flex gap="2">
-        <Button variant="outlined" size="sm">{copy.changePlan}</Button>
+        <Button variant="outlined" size="sm">Change plan</Button>
         <Button variant="ghost" size="sm" class="ca-btn-danger-ghost">Cancel plan</Button>
       </Flex>
     </FormSection>
 
-    <FormSection title="Payment method" description={copy.paymentDesc} layout="stack">
+    <FormSection title="Payment method" description="Card on file for billing charges." layout="stack">
       <div class="card-display">
         <div class="card-chip"></div>
         <p class="card-number">•••• •••• •••• 4242</p>
         <Flex justify="between">
           <div>
-            <p class="card-meta-label">{copy.cardholder}</p>
+            <p class="card-meta-label">Cardholder</p>
             <p class="card-meta-value">Ana Lima</p>
           </div>
           <div>
-            <p class="card-meta-label">{copy.expires}</p>
+            <p class="card-meta-label">Expires</p>
             <p class="card-meta-value">12 / 27</p>
           </div>
         </Flex>
@@ -107,7 +88,7 @@
       </Flex>
     </FormSection>
 
-    <FormSection title="Usage this cycle" description={copy.usageDesc} layout="stack">
+    <FormSection title="Usage this cycle" description="Current period consumption." layout="stack">
       <Grid columns={{ base: 1, md: 2 }} gap="5">
         {#each usage as u}
           <div class="usage-item">
@@ -115,7 +96,7 @@
               <span class="usage-label">{u.label}</span>
               <span class="usage-value">
                 {u.pct !== undefined
-                  ? `${typeof u.used === 'number' ? u.used.toLocaleString(locale) : u.used} / ${u.limit}`
+                  ? `${typeof u.used === 'number' ? u.used.toLocaleString('en-US') : u.used} / ${u.limit}`
                   : u.used}
               </span>
             </div>
@@ -127,7 +108,7 @@
                 ></div>
               </div>
             {:else}
-              <p class="usage-unlimited">{copy.noLimit}</p>
+              <p class="usage-unlimited">No limit</p>
             {/if}
           </div>
         {/each}
@@ -137,14 +118,14 @@
 
   <!-- PLANS -->
   {#if tab === 'plans'}
-    <FormSection title={copy.plansTitle} description="Upgrade or downgrade at any time." layout="stack">
+    <FormSection title="Choose a plan" description="Upgrade or downgrade at any time." layout="stack">
       <Grid columns={{ base: 1, md: 3 }} gap="4">
         {#each plans as p}
           <Card tone={p.current ? "brand" : "neutral"} p="6">
             <div class="pricing-card">
               <div class="pricing-name">
                 {p.name}
-                {#if p.current}<Chip label={copy.currentChip} variant="brand" size="sm" />{/if}
+                {#if p.current}<Chip label="Current" variant="brand" size="sm" />{/if}
               </div>
               <div class="pricing-price">
                 <span class="pricing-amount">{p.price}</span>
@@ -187,7 +168,7 @@
               <td>
                 <StatusChip
                   status={inv.status === 'paid' ? 'success' : 'error'}
-                  label={inv.status === 'paid' ? copy.paid : copy.failed}
+                  label={inv.status === 'paid' ? 'Paid' : 'Failed'}
                 />
               </td>
               <td>
@@ -209,7 +190,7 @@
   .plan-hero        { display: flex; flex-direction: column; gap: var(--ca-space-1, 4px); }
   .plan-hero__name  { display: flex; align-items: center; gap: var(--ca-space-2, 8px); font-size: var(--ca-font-size-lg); font-weight: var(--ca-font-weight-bold); color: var(--ca-text-primary); }
   .plan-hero__price { display: flex; align-items: baseline; gap: var(--ca-space-1, 4px); margin-top: var(--ca-space-1, 4px); }
-  .price-amount     { --price-amount-font-size: 32px; font-size: var(--price-amount-font-size); font-weight: 800; color: var(--ca-text-primary); line-height: 1; }
+  .price-amount     { font-size: var(--ca-font-size-h2); font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ca-text-primary); line-height: 1; }
   .price-cycle      { font-size: var(--ca-font-size-button); color: var(--ca-text-secondary); }
   .plan-next        { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-hint); }
   .plan-features    { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ca-space-2, 8px); }
@@ -238,7 +219,7 @@
   .usage-item      { display: flex; flex-direction: column; gap: var(--ca-space-1, 6px); }
   .usage-header    { display: flex; justify-content: space-between; align-items: center; }
   .usage-label     { font-size: var(--ca-font-size-body2); font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
-  .usage-value     { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .usage-value     { font-variant-numeric: tabular-nums; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .usage-track     { --usage-track-height: 6px; height: var(--usage-track-height); border-radius: var(--ca-radius-pill); background: var(--ca-action-hover); overflow: hidden; }
   .usage-unlimited { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-semantic-success); }
 

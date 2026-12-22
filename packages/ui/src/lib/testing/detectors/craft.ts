@@ -12,6 +12,7 @@
  * | `zero-wall` | numbers that all read zero beside an empty chart (#2235) |
  * | `cell-offset` | a table column that starts a few pixels off its header (#2237) |
  * | `colorless-screen` | an app screen where only the controls and the statuses have a colour (#2237) |
+ * | `mixed-language` | a button or a title in English on a Portuguese screen, or the reverse (#2300) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -34,15 +35,16 @@ export interface CraftOptions {
 }
 
 /** Each detector is loaded by the run that asks for it. */
-const IN_PAGE: Record<CraftDetectorName, () => Promise<() => Finding[]>> = {
-	"mid-word-break": async () => (await import("./mid-word-break.js")).midWordBreakInPage,
-	"ua-appearance": async () => (await import("./ua-appearance.js")).uaAppearanceInPage,
-	"see-through-bar": async () => (await import("./see-through-bar.js")).seeThroughBarInPage,
-	"colorless-screen": async () => (await import("./colorless-screen.js")).colorlessScreenInPage,
-	"cell-offset": async () => (await import("./cell-offset.js")).cellOffsetInPage,
-	"touching-blocks": async () => (await import("./touching-blocks.js")).touchingBlocksInPage,
-	"outside-nav": async () => (await import("./outside-nav.js")).outsideNavInPage,
-	"zero-wall": async () => (await import("./zero-wall.js")).zeroWallInPage,
+const IN_PAGE: Record<CraftDetectorName, () => Promise<{ craftInPage: () => Finding[] }>> = {
+	"mid-word-break": () => import("./mid-word-break.js"),
+	"ua-appearance": () => import("./ua-appearance.js"),
+	"see-through-bar": () => import("./see-through-bar.js"),
+	"colorless-screen": () => import("./colorless-screen.js"),
+	"cell-offset": () => import("./cell-offset.js"),
+	"touching-blocks": () => import("./touching-blocks.js"),
+	"outside-nav": () => import("./outside-nav.js"),
+	"zero-wall": () => import("./zero-wall.js"),
+	"mixed-language": () => import("./mixed-language.js"),
 };
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
@@ -55,6 +57,6 @@ export async function detectCraft(
 	await run(installSelector);
 	const out: Finding[] = [];
 	for (const name of CRAFT_DETECTORS)
-		if (!only || only.includes(name)) out.push(...(await run(await IN_PAGE[name]())));
+		if (!only || only.includes(name)) out.push(...(await run((await IN_PAGE[name]()).craftInPage)));
 	return finish(run, out);
 }

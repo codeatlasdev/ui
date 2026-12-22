@@ -11,7 +11,7 @@
  */
 import type { Finding } from "../detectors.js";
 
-export function colorlessScreenInPage(): Finding[] {
+export function craftInPage(): Finding[] {
 	const w = window as unknown as {
 		__caSel: (e: Element) => string;
 		__caSeen: (e: Element) => boolean;
