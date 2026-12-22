@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { HTMLAttributes } from 'svelte/elements';
+  import type { HTMLAttributes, HTMLInputAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { numberField } from '../../i18n/groups/numberField.js';
   import { Minus, Plus } from '@lucide/svelte';
@@ -10,18 +10,25 @@
   import '../field-variant.css';
   import { common } from '../../i18n/groups/common.js';
   import { clamp } from '../../utils/math.js';
+  import { add, decimalOf, parseNumber } from './number-text.js';
   import '../field-optional.css';
   import '../field-ring.css';
   const t = useMessages(numberField, common);
 
   /** Other attributes go to the root `<div>`; `id` and `autofocus` go to the input. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange' | 'role' | 'aria-labelledby' | 'id' | 'autofocus'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onchange' | 'role' | 'aria-labelledby' | 'id' | 'autofocus' | 'placeholder' | 'enterkeyhint'> {
     /** The input's `id` (`label for`, `FormErrorSummary` links); the label, hint and error ids follow it. Generated when absent. */
     id?:          string;
     /** Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel. */
     autofocus?:   boolean;
     /** Bindable. `null` when the field is empty (the user cleared it). */
     value?:       number | null;
+    /** The input's `placeholder`. */
+    placeholder?: string;
+    /** The input's `enterkeyhint`: the label of the Enter key on a virtual keyboard. */
+    enterkeyhint?: HTMLInputAttributes['enterkeyhint'];
+    /** With `locale`: how the value is shown while the field is not focused (`{ minimumFractionDigits: 2 }` gives `1.234,50`). Editing shows the plain number. */
+    format?:      Intl.NumberFormatOptions;
     min?:         number;
     max?:         number;
     step?:        number;
@@ -76,6 +83,9 @@
     variant,
     suffix,
     locale,
+    placeholder,
+    enterkeyhint,
+    format,
     onchange,
     id: inputId = uid('nf'),
     autofocus,
@@ -86,12 +96,10 @@
 
   /** Text mode (`locale` set): the user's text while typing; `null` shows the formatted value. */
   let draft = $state<string | null>(null);
-  const decimal = $derived(
-    locale
-      ? (new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.')
-      : '.'
-  );
-  const shown = $derived(draft ?? (value == null ? '' : String(value).replace('.', decimal)));
+  const decimal = $derived(decimalOf(locale));
+  const plain = $derived(value == null ? '' : String(value).replace('.', decimal));
+  const formatter = $derived(locale && format ? new Intl.NumberFormat(locale, format) : undefined);
+  const shown = $derived(draft ?? (formatter && !focused && value != null ? formatter.format(value) : plain));
   // Text mode: a native number input cannot take a decimal comma in an English browser (#1209), so the
   // field is a text input that is a spinbutton of its own (`onkeydown` steps it).
   const mode = $derived(locale
@@ -107,13 +115,7 @@
     onchange?.(next);
   }
 
-  // A step keeps the precision of its operands, so 0.1 + 0.2 lands on 0.3 and 1.125 + 1 on 2.125.
   // An empty field steps to 0, clamped to min/max.
-  const places = (n: number) => (/e/i.test(String(n)) ? -1 : (String(n).split('.')[1] ?? '').length);
-  function add(n: number, delta: number): number {
-    const p = Math.max(places(n), places(delta));
-    return p < 0 ? n + delta : Number((n + delta).toFixed(p));
-  }
   function increment() {
     set(bound(value == null ? 0 : add(value, step)));
   }
@@ -122,19 +124,11 @@
     set(bound(value == null ? 0 : add(value, -step)));
   }
 
-  /** `null` for an empty field, `undefined` while the text is not a number yet (`-`, `2,5,`). */
-  function parse(raw: string): number | null | undefined {
-    const s = raw.replace(/[\s\u00a0\u202f]/g, '');
-    if (s === '') return null;
-    if (!/^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(s)) return undefined;
-    return Number(s.replace(',', '.'));
-  }
-
   function handleInput(e: Event) {
     const el = e.target as HTMLInputElement;
     if (locale) {
       draft = el.value;
-      const n = parse(el.value);
+      const n = parseNumber(el.value);
       if (n !== undefined) set(n);
       return;
     }
@@ -208,7 +202,9 @@
       {...mode}
       {autofocus}
       id={inputId}
-      {name}
+      name={formatter ? undefined : name}
+      {placeholder}
+      {enterkeyhint}
       {disabled}
       {required}
       class="ca-nf__input"
@@ -219,6 +215,8 @@
       oninput={handleInput}
       {onkeydown}
     />
+    <!-- A formatted display is not what a form sends: the plain number goes in its own field. -->
+    {#if formatter && name && !disabled}<input type="hidden" {name} value={plain} />{/if}
     {#if steppers}
       <button
         type="button"
