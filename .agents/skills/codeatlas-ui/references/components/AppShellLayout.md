@@ -7,7 +7,7 @@ The installed package outranks this file: `get_component("AppShellLayout")` (MCP
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `modules` | `NavModule[]` |  |  |
+| `modules` | `NavModule[]` |  | The destinations. A `pathname` that no module matches lights no tab and no sidebar item, and the page keeps its own visible title on a phone; the rail still shows a panel (the last module, then `defaultModule`). |
 | `filterModules?` | `(module: NavModule) => boolean` |  | Hides modules the current user may not see (role, plan, feature flag). Rail, panel, bottom navigation and the active-module logic all work on the filtered list, so indexes never point at a hidden module. Return `true` to keep a module. |
 | `pathname` | `string` |  |  |
 | `onNavigate?` | `Navigate` |  | The router, `(path, via: "tab" \| "link")`: every internal link of the shell on a plain click; unset, links are native. |
@@ -51,8 +51,8 @@ Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel titl
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-bottom-nav` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
-Variables: `--ca-inset-bottom` `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top` `--ca-sidenav-bg` `--ca-sidenav-edge` `--ca-sticky-top`
+Variables: `--ca-inset-bottom` `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-header-h` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top` `--ca-sidenav-bg` `--ca-sidenav-edge` `--ca-sticky-top`
 
 Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-panel` (`closed`), `data-ca-scroll` (`document`), `data-ca-shell` (`mobile`), `data-ca-surface` (`floating` `inset`)
 
-Tokens: `--ca-main-ml`
+Tokens: `--ca-main-ml` `--ca-shell-header-h`

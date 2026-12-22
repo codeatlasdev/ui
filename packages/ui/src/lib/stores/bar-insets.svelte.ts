@@ -62,13 +62,10 @@ function measure() {
 	for (const side of SIDES) {
 		inset[side] = sum[side];
 		float[side] = reach[side];
-		if (count[side] === 0) {
-			root.style.removeProperty(`--ca-inset-${side}`);
-			root.style.removeProperty(`--ca-float-${side}`);
-		} else {
-			root.style.setProperty(`--ca-inset-${side}`, `${sum[side]}px`);
-			root.style.setProperty(`--ca-float-${side}`, `${reach[side]}px`);
-		}
+		const tokens = { inset: sum[side], float: reach[side] };
+		for (const [name, px] of Object.entries(tokens))
+			// An empty value removes the property.
+			root.style.setProperty(`--ca-${name}-${side}`, count[side] === 0 ? "" : `${px}px`);
 	}
 }
 
