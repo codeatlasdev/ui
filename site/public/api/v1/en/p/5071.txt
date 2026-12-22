@@ -1,0 +1,12 @@
+Use @codeatlasdev/ui demo #5071 "In a table" (inputs/copy-button).
+What it shows: A table of short links where each address is text with a copy icon; a click copies the whole URL. When to use: Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.
+Spec:
+- `<CopyText value={link.url} display={link.url.replace("https://", "")} />` shows the short form and copies the full one
+- The address keeps to one line and ends in an ellipsis when the column is narrow
+- A status `Badge` with a dot and an end-aligned visits column complete the row
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5071 In a table → file, what changed, https://ui.codeatlas.com.br/docs/inputs/copy-button#in-a-table; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5071.txt   Components API: ca-ui-mcp get_component(Badge)

@@ -64,7 +64,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | A chart | [`LineChart`](./references/components/LineChart.md) [`BarChart`](./references/components/BarChart.md) [`Sparkline`](./references/components/Sparkline.md) | `@codeatlasdev/ui/charts` |
 | A message after an action | [`Toaster`](./references/components/Toaster.md) | `@codeatlasdev/ui` |
 | An error that stays on screen | [`Alert`](./references/components/Alert.md) [`ErrorPage`](./references/components/ErrorPage.md) [`QueryError`](./references/components/QueryError.md) | `@codeatlasdev/ui` |
-| An external link, a download, a copy button | [`ExternalLink`](./references/components/ExternalLink.md) [`ExportMenu`](./references/components/ExportMenu.md) [`CopyButton`](./references/components/CopyButton.md) | `@codeatlasdev/ui` |
+| An external link, a download, a copy button, an id or a link to copy in a row | [`ExternalLink`](./references/components/ExternalLink.md) [`ExportMenu`](./references/components/ExportMenu.md) [`CopyButton`](./references/components/CopyButton.md) [`CopyText`](./references/components/CopyText.md) | `@codeatlasdev/ui` |
 | Rows that arrive over time | [`LiveList`](./references/components/LiveList.md) [`VirtualList`](./references/components/VirtualList.md) | `@codeatlasdev/ui` |
 | A file upload | [`FileUpload`](./references/components/FileUpload.md) | `@codeatlasdev/ui` |
 | A full-screen view on a phone, a sticky save bar | [`MobilePane`](./references/components/MobilePane.md) [`StickyActions`](./references/components/StickyActions.md) | `@codeatlasdev/ui` |

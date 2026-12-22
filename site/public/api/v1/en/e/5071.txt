@@ -1,0 +1,38 @@
+<!-- @codeatlasdev/ui demo #5071 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/copy-button#in-a-table -->
+Element: #5071 In a table (inputs/copy-button)
+What it shows: A table of short links where each address is text with a copy icon; a click copies the whole URL.
+When to use: Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.
+Spec:
+- `<CopyText value={link.url} display={link.url.replace("https://", "")} />` shows the short form and copies the full one
+- The address keeps to one line and ends in an ellipsis when the column is narrow
+- A status `Badge` with a dot and an end-aligned visits column complete the row
+Tags: copy, clipboard, table, inline, link
+Needs: @codeatlasdev/ui@5.1.0
+Components: Badge, CopyText, SimpleTable
+Live demo: https://ui.codeatlas.com.br/docs/inputs/copy-button#in-a-table
+
+<script lang="ts">
+  import { Badge, CopyText, SimpleTable } from "@codeatlasdev/ui";
+
+  const links = [
+    { url: "https://atla.bio/promo", visits: 1284, live: true },
+    { url: "https://atla.bio/catalogo-de-inverno-2026", visits: 96, live: true },
+    { url: "https://atla.bio/lista-de-espera", visits: 0, live: false },
+  ];
+</script>
+
+<SimpleTable>
+  <caption class="ca-sr-only">Short links</caption>
+  <thead>
+    <tr><th>Link</th><th>Status</th><th class="num">Visits</th></tr>
+  </thead>
+  <tbody>
+    {#each links as link (link.url)}
+      <tr>
+        <td class="primary"><CopyText value={link.url} display={link.url.replace("https://", "")} /></td>
+        <td><Badge tone={link.live ? "success" : "neutral"} subtle dot>{link.live ? "Live" : "Paused"}</Badge></td>
+        <td class="num">{link.visits.toLocaleString("en-US")}</td>
+      </tr>
+    {/each}
+  </tbody>
+</SimpleTable>

@@ -11,11 +11,11 @@
 	"index": {
 		"kind": "component",
 		"subtype": "input",
-		"industry": ["marketing"],
+		"industry": ["saas"],
 		"style": ["default"],
 		"motion": "none",
 		"interaction": ["press", "keyboard"],
-		"layout": "table",
+		"layout": "stack",
 		"colorMode": "both",
 		"density": "regular",
 		"tech": ["css"],
