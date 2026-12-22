@@ -22,15 +22,15 @@ const RULE_STRENGTH = {
 			<tbody>
 				{t.rules.map((r) => (
 					<tr id={`rule-${r.id}`}>
-						<td data-label="Rule"><strong>{r.title}</strong><br /><code>{r.id}</code></td>
-						<td data-label="Check">{r.check}{r.scope && <> <em>Applies: {r.scope}</em></>}</td>
+						<td data-label="Rule" data-cell="flow"><strong>{r.title}</strong><br /><code>{r.id}</code></td>
+						<td data-label="Check" data-cell={r.scope ? "flow" : undefined}>{r.check}{r.scope && <> <em>Applies: {r.scope}</em></>}</td>
 						<td data-label="Why">{r.why}</td>
 						<td data-label="Fix">{r.fix}</td>
-						<td data-label="Strength">
+						<td data-label="Strength" data-cell={r.sources.length ? "flow" : undefined}>
 							{RULE_STRENGTH[r.strength]}, {r.severity === "error" ? "fails" : "warns"}
 							{r.sources.length > 0 && <>{" "}({r.sources.map((id, i) => <>{i > 0 && ", "}<a href={`#ref-${id}`}>{id}</a></>)})</>}
 						</td>
-						<td data-label="Checked by">{r.checkable}{r.detector && <><br /><code>{r.detector}</code></>}{r.lint && <><br /><code>{r.lint}</code></>}</td>
+						<td data-label="Checked by" data-cell={r.detector || r.lint ? "flow" : undefined}>{r.checkable}{r.detector && <><br /><code>{r.detector}</code></>}{r.lint && <><br /><code>{r.lint}</code></>}</td>
 					</tr>
 				))}
 			</tbody>
