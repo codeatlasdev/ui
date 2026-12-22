@@ -20,10 +20,9 @@
   }
 
   /**
-   * StepSearch: a search that never guesses. The text typed is always offered as a new entry; Enter uses a
-   * suggestion only when it was highlighted or its exact name was typed (accent, case and spaces ignored; a
-   * document by its digits). While a request is pending Enter waits for the answer, and an answer to an older
-   * text is never used.
+   * StepSearch: a search that never guesses. The text typed is always offered as a new entry; Enter uses a suggestion
+   * only when it was highlighted or its exact name was typed (accent, case and spaces ignored; a document by its
+   * digits). While a request is pending Enter waits for the answer, and an answer to an older text is never used.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onselect' | 'placeholder' | 'autofocus' | 'class'> {
     /** The suggestions for a text. Receives an abort signal: a replaced query is aborted. */

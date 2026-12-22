@@ -17,10 +17,9 @@
   export type StepListItem = Record<string, string>;
 
   /**
-   * StepList: a step that collects items. A form for one item, then a summary with Change / Remove and
-   * "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. The fields
-   * can start with a default value and read their own way in the summary. A message about a field is a
-   * `role="alert"` that scrolls into view. `settle()` adds or saves the open item before the person leaves.
+   * StepList: a step that collects items. A form for one item, then a summary with Change / Remove and "+ Add another
+   * item". Enter goes to the next empty field and, with the item complete, adds it. The fields can start with a default
+   * value and read their own way in the summary. `settle()` adds or saves the open item before the person leaves.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class' | 'aria-labelledby' | 'role'> {
     fields: readonly StepListField[];
