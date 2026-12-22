@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #642 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/kpi-card#stats-in-a-card -->
+<!-- @codeatlasdev/ui demo #642 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/stat#stats-in-a-card -->
 Element: #642 Stats in a card (layout/kpi-card)
 What it shows: A Card titled This week holding three card-less Stat blocks in a responsive grid: leads with a hint, reply rate with a unit, trend and hint, and booked calls with a positive trend.
 When to use: Plain statistics inside an existing card or panel, with no nested box, instead of several KpiCards.
@@ -11,7 +11,7 @@ Spec:
 Tags: stat, kpi, metric, statistic, dashboard, card-less, hint, trend
 Needs: @codeatlasdev/ui@5.1.0
 Components: Card, Stat
-Live demo: https://ui.codeatlas.com.br/docs/layout/kpi-card#stats-in-a-card
+Live demo: https://ui.codeatlas.com.br/docs/layout/stat#stats-in-a-card
 
 <script lang="ts">
   import { Card, Stat } from '@codeatlasdev/ui';

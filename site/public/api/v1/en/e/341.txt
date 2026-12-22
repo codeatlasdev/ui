@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #341 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro#press-spring -->
+<!-- @codeatlasdev/ui demo #341 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro-interactions#press-spring -->
 Element: #341 Press spring (motion/micro)
 What it shows: A button that scales to 0.94 on press and overshoots past 1 on release before settling, driven by a Spring.
 When to use: Any tappable surface (pay, send, buy) that needs a physical press feel without a color change.
@@ -15,7 +15,7 @@ Names: Press spring | Press scale | Efeito de pressionar | Pression élastique
 Tags: motion, press, button, spring, tap, feedback
 Needs: @codeatlasdev/ui@5.1.0
 Components: MotionStage
-Live demo: https://ui.codeatlas.com.br/docs/motion/micro#press-spring
+Live demo: https://ui.codeatlas.com.br/docs/motion/micro-interactions#press-spring
 
 <script lang="ts">
   import { MotionStage } from '@codeatlasdev/ui';

@@ -53,7 +53,7 @@ const toc = [
 	{ id: "references", text: "References", depth: 2 as const },
 ];
 ---
-<Base title={t.term} description={`${t.definition}. ${t.category}, ${t.subcategory}. Traits, UX risk, sources and the limits of what is known.`} skipLink={false} twin={`/llms/atlas/${termSlug(t)}.txt`}>
+<Base title={`${t.term}: meaning, use and risk`} description={`${t.definition}. ${t.category}, ${t.subcategory}. Traits, UX risk, sources and the limits of what is known.`} skipLink={false} twin={`/llms/atlas/${termSlug(t)}.txt`}>
 	<SiteDocsShell client:load sections={SECTIONS} active="docs" {groups} pathname={Astro.url.pathname} headings={toc} pager={{ prev: prev && { href: termHref(prev), title: prev.term }, next: next && { href: termHref(next), title: next.term } }}>
 		<article class="ca-prose doc atlas-term">
 			<p class="doc__eyebrow sk-eyebrow"><a href="/atlas/">Atlas</a> · {t.id} · {t.category}: {t.subcategory}</p>

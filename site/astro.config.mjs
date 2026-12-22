@@ -7,6 +7,7 @@ import { defineConfig } from "astro/config";
 import { changelogPosts } from "./scripts/changelog-integration.ts";
 import { fsAllow } from "./scripts/fs-allow.ts";
 import { ogCards } from "./scripts/og-integration.ts";
+import { sitemapRules } from "./scripts/sitemap-rules.ts";
 import { THEME_BOOT_HEAD } from "./scripts/theme-boot.ts";
 import { caTables } from "./src/lib/rehype-tables.ts";
 import { theme } from "./src/theme.ts";
@@ -19,7 +20,7 @@ export default defineConfig({
 		svelte(),
 		mdx(),
 		caUI(theme, { head: THEME_BOOT_HEAD }),
-		sitemap(),
+		sitemap(sitemapRules),
 		ogCards(),
 		changelogPosts(),
 	],

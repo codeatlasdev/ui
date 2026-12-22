@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #205 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/charts/overview#dashboard -->
+<!-- @codeatlasdev/ui demo #205 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/charts#dashboard -->
 Element: #205 Dashboard (charts/overview)
 What it shows: An analytics dashboard combining four KPI cards with line, stacked bar, donut, scatter, calendar heatmap, gauge and radar charts.
 When to use: Building an overview page that puts headline KPIs and several chart types on one screen.
@@ -12,7 +12,7 @@ Spec:
 Tags: dashboard, kpi-card, line-chart, bar-chart, pie-chart, scatter-chart, radar-chart
 Needs: @codeatlasdev/ui@5.1.0 + echarts
 Components: Card, Grid, KpiCard, KpiGrid, Stack, LineChart, BarChart, PieChart, ScatterChart, HeatmapChart, GaugeChart, RadarChart
-Live demo: https://ui.codeatlas.com.br/docs/charts/overview#dashboard
+Live demo: https://ui.codeatlas.com.br/docs/charts#dashboard
 
 <script lang="ts">
   import { Card, Grid, KpiCard, KpiGrid, Stack } from '@codeatlasdev/ui';

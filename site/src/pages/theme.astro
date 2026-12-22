@@ -7,11 +7,12 @@ import { SECTIONS } from "~/lib/nav";
 import { theme } from "~/theme";
 ---
 <Base
-	title="Theme Studio"
+	title="Theme Studio: design a theme in the browser"
 	description="Design a theme for @codeatlasdev/ui: pick a brand color, surfaces, shape, fonts and motion, preview a whole app, then copy theme.ts, share a link or hand it to an AI agent."
 	skipLink={false}
 >
 	<SiteDocsShell client:load sections={SECTIONS} active="theme" pathname={Astro.url.pathname}>
+		<h1 class="ca-sr-only">Theme Studio</h1>
 		<ThemeStudio client:load sitePreset={theme.defaultPreset ?? "amber"} />
 	</SiteDocsShell>
 	<SiteFooter />

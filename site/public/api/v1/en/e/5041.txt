@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #5041 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/admin-list#wide -->
+<!-- @codeatlasdev/ui demo #5041 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#wide -->
 Element: #5041 Wide (layout/admin-list)
 What it shows: A back-office customer list: header with a primary action, search and filter bar, a RecordList, server-style paging and a detail drawer whose sections each carry their own empty state.
 When to use: Admin screens where an operator filters a long list, opens a record without leaving the page and must never see a blank panel.
@@ -11,7 +11,7 @@ Spec:
 Tags: admin, list, drawer, filter-bar, pagination, empty-state, recipe
 Needs: @codeatlasdev/ui@5.1.0
 Components: Button, Card, Drawer, EmptyState, FilterBar, PageShell, Pagination, RecordCell, RecordList, RecordRow, SearchField
-Live demo: https://ui.codeatlas.com.br/docs/layout/admin-list#wide
+Live demo: https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#wide
 
 <script lang="ts">
   import {

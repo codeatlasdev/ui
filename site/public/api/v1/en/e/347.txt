@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #347 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro#tilt-card -->
+<!-- @codeatlasdev/ui demo #347 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro-interactions#tilt-card -->
 Element: #347 Tilt card (motion/micro)
 What it shows: A stat card that leans up to 10 degrees toward the pointer in 3D and settles flat on leave, driven by a Spring.
 When to use: Feature cards, pricing tiers or stat tiles on desktop where hover should add depth.
@@ -15,7 +15,7 @@ Names: Tilt card | 3D tilt | Card com inclinação | Carte inclinée
 Tags: motion, tilt, card, hover, 3d, spring
 Needs: @codeatlasdev/ui@5.1.0
 Components: MotionStage
-Live demo: https://ui.codeatlas.com.br/docs/motion/micro#tilt-card
+Live demo: https://ui.codeatlas.com.br/docs/motion/micro-interactions#tilt-card
 
 <script lang="ts">
   import { MotionStage } from '@codeatlasdev/ui';

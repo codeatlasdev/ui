@@ -5,6 +5,7 @@ import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
 import { ITEMS } from "~/lib/gallery-items";
 import { SECTIONS } from "~/lib/nav";
+import { demoTitle } from "~/lib/page-title";
 import { THEME_PRESETS } from "@codeatlasdev/ui";
 import { getCollection } from "astro:content";
 import type { IndexEntry } from "../../../../packages/ui/scripts/index-build";
@@ -25,15 +26,17 @@ const presets = THEME_PRESETS.map((p) => ({ value: p.id, label: p.label }));
 const record = catalog.elements.find((e) => e.id === item.id) as ItemRecord | undefined;
 const entries = index.entries as IndexEntry[];
 const entry = entries.find((e) => e.id === item.id);
-const docSlugs = new Map((await getCollection("docs")).map((d) => [d.id.split("/").pop() as string, d.id]));
+const docs = await getCollection("docs");
+const docSlugs = new Map(docs.map((d) => [d.id.split("/").pop() as string, d.id]));
 const anatomy = record ? buildAnatomy(record, docSlugs) : [];
 const related = record
 	? relatedEntries(entries, item.id, 6).map((e) => ({ id: e.id, title: e.title, subtype: `${e.kind}/${e.subtype}` }))
 	: [];
-const label = item.kind === "page" ? "Page" : `#${item.id}`;
+const shownOn = docs.find((d) => item.docs.startsWith(`/docs/${d.id}/#`))?.data.title ?? item.components[0] ?? "Demo";
+const title = item.kind === "page" ? `${item.title}: Svelte 5 page template` : demoTitle(shownOn, item.title);
 ---
 <Base
-	title={`${label} ${item.title} · Gallery`}
+	title={title}
 	description={item.summary}
 	skipLink={false}
 >

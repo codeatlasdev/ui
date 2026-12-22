@@ -5,8 +5,8 @@ import { slugOf } from "../../../../site/src/lib/heading-ids.ts";
 import { relPosix, walkFiles } from "../../src/cli/paths.ts";
 import { checkIdRange, checkIndexFacets, ID_PATTERN, type IndexFacets } from "../index-schema.ts";
 import type { Manifest } from "./components.ts";
-import { mdxFiles } from "./guides.ts";
-import { API_PATHS, apiUrl, DEMOS_DIR, DOCS_DIR, PKG, SITE } from "./paths.ts";
+import { demoUsages } from "./demo-usages.ts";
+import { API_PATHS, apiUrl, DEMOS_DIR, PKG, SITE } from "./paths.ts";
 
 /** One animated property of a motion demo: literal values, each of which must appear verbatim in the demo source. */
 export interface ManifestMotion {
@@ -58,28 +58,6 @@ const PEERS: Record<string, string> = {
 	[`${PKG}/table`]: "@tanstack/svelte-table",
 	[`${PKG}/code`]: "shiki",
 };
-
-/** `<Demo title description><X client:…>` per demo path, read from every MDX page. */
-function demoUsages() {
-	const out = new Map<string, { title: string; description: string; interactive: boolean }>();
-	if (!existsSync(DOCS_DIR)) return out;
-	for (const file of mdxFiles(DOCS_DIR)) {
-		const raw = readFileSync(file, "utf8");
-		for (const [, name, path] of raw.matchAll(
-			/^import (\w+) from "~\/demos\/([^"?]+)\.svelte";$/gm
-		)) {
-			const tag = raw.match(new RegExp(`<Demo ([^>]*)>\\s*<${name}\\b([^>]*)>`));
-			if (!tag) continue;
-			const attr = (k: string) => tag[1].match(new RegExp(`${k}="([^"]*)"`))?.[1] ?? "";
-			out.set(path, {
-				title: attr("title"),
-				description: attr("description"),
-				interactive: tag[2].includes("client:"),
-			});
-		}
-	}
-	return out;
-}
 
 type DemoMeta = Pick<
 	ManifestDemo,
@@ -289,7 +267,7 @@ export function buildDemos(
 			components,
 			imports,
 			interactive: use?.interactive ?? false,
-			demo: `${SITE}/docs/${group}/${page}#${slug}`,
+			demo: `${SITE}/docs/${use?.doc ?? `${group}/${page}`}#${slug}`,
 			source,
 			needs: [`${PKG}@${manifest.version}`, ...peers].join(" + "),
 		};

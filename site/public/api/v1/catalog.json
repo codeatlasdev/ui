@@ -17694,7 +17694,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/charts/overview#dashboard",
+			"demo": "https://ui.codeatlas.com.br/docs/charts#dashboard",
 			"needs": "@codeatlasdev/ui@5.1.0 + echarts"
 		},
 		{
@@ -23822,7 +23822,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#magnetic-button",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#magnetic-button",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -23924,7 +23924,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#press-spring",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#press-spring",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -24029,7 +24029,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#morphing-toggle",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#morphing-toggle",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -24134,7 +24134,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#like-burst",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#like-burst",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -24235,7 +24235,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#hold-to-confirm",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#hold-to-confirm",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -24342,7 +24342,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#copy-to-check",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#copy-to-check",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -24448,7 +24448,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#add-to-cart-fly",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#add-to-cart-fly",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -24550,7 +24550,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#tilt-card",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#tilt-card",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -24655,7 +24655,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/motion/micro#spring-switch",
+			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#spring-switch",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -29587,7 +29587,7 @@
 				}
 			],
 			"interactive": false,
-			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-card#stats-in-a-card",
+			"demo": "https://ui.codeatlas.com.br/docs/layout/stat#stats-in-a-card",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -30295,7 +30295,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/map/stage#themed-map",
+			"demo": "https://ui.codeatlas.com.br/docs/map#themed-map",
 			"needs": "@codeatlasdev/ui@5.1.0 + maplibre-gl"
 		},
 		{
@@ -30902,7 +30902,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/layout/domain-tokens#status-tokens",
+			"demo": "https://ui.codeatlas.com.br/docs/getting-started/preset-roles#status-tokens",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -35361,7 +35361,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#avatar-group",
+			"demo": "https://ui.codeatlas.com.br/docs/display/avatar-group#avatar-group",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -35439,7 +35439,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#group-sizes",
+			"demo": "https://ui.codeatlas.com.br/docs/display/avatar-group#group-sizes",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -37773,7 +37773,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/layout/admin-list#wide",
+			"demo": "https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#wide",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -37843,7 +37843,7 @@
 			"components": [],
 			"imports": [],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/layout/admin-list#phone",
+			"demo": "https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#phone",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
@@ -38023,7 +38023,7 @@
 			"variant": "TeamChat",
 			"slug": "team-channel-10-000-messages",
 			"title": "Team channel, 10,000 messages",
-			"description": "Scroll, press a quote to jump to it, scroll up to see Jump to latest, hover a row for its toolbar.",
+			"description": "Sticky days, an unread divider, flat rows with hover actions, jump to a quote, a jump-to-latest pill and a composer.",
 			"summary": "A team channel of 10,000 messages in a windowed list: sticky day headers, an unread divider, flat message rows with hover actions and reactions, jump to a quoted message, a jump-to-latest pill and a composer.",
 			"use": "Team chat, community and support timelines where the history is long and the reader jumps around it.",
 			"spec": [
@@ -38502,7 +38502,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/layout/admin-list#status-card",
+			"demo": "https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#status-card",
 			"needs": "@codeatlasdev/ui@5.1.0 + echarts"
 		},
 		{
