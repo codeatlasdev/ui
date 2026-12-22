@@ -1,9 +1,17 @@
 {
 	"version": "5.2.0",
 	"from": "@codeatlasdev/ui@5.1.0",
-	"to": "d1a041dd",
+	"to": "b0615486",
 	"date": "2026-12-22",
 	"changes": [
+		{
+			"title": "first prompt: English dates in a pt-BR app, a 19px link in UserCell, dead-area on a normal list",
+			"kind": "fix",
+			"area": "cli",
+			"pr": 2279,
+			"issue": 2278,
+			"date": "2026-12-22"
+		},
 		{
 			"title": "workarounds: say what replaces each closed workaround, and which release has it",
 			"kind": "feat",
@@ -207,7 +215,7 @@
 	],
 	"changesets": {
 		"major": 0,
-		"minor": 19,
+		"minor": 20,
 		"patch": 6
 	}
 }
