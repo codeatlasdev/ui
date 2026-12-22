@@ -22,6 +22,8 @@ The installed package outranks this file: `get_component("ConversationItem")` (M
 
 Snippets: `previewIcon`: Leading icon or ticks rendered before the preview.; `meta`: A third line inside the card (context, stage, owner, status badges), so the whole card is one click target (#1022). Text and badges only: a control here would nest inside the row's button or link.; `avatar`: Avatar slot.
 
-Forwards other attributes to `<a>` or `<button>`.
+Forwards other attributes to `<div>` or `<a>` or `<button>`.
 
 Parts: `ca-conversation` `ca-conversation--active` `ca-conversation--unread` `ca-conversation__avatar` `ca-conversation__flags` `ca-conversation__line` `ca-conversation__main` `ca-conversation__meta` `ca-conversation__preview` `ca-conversation__preview--typing` `ca-conversation__previewicon` `ca-conversation__previewrow` `ca-conversation__time` `ca-conversation__title` `ca-conversation__unread` `ca-conversation__unread--muted`
+
+Data attributes: `data-disabled`

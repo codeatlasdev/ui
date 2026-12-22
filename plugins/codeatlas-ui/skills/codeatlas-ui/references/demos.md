@@ -451,7 +451,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5062 | Notifications | layout/screen-recipes | Card, EmptyState, Screen, Switch |
 | 5063 | Edit deal | layout/screen-recipes | Card, EmptyState, Screen, TextField |
 | 5064 | New deal | layout/screen-recipes | Card, EmptyState, Screen, TextField |
-| 5065 | Inbox | layout/screen-recipes | Card, EmptyState, Screen |
+| 5065 | Inbox | layout/screen-recipes | Avatar, Card, ConversationItem, EmptyState, FeedList, MessageBubble, Screen |
 | 5066 | Review proposal | layout/screen-recipes | Card, EmptyState, Screen |
 | 5067 | Welcome back | layout/screen-recipes | EmptyState, Screen, TextField |
 | 5068 | Sidebar | layout/app-shell | AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, CommandPaletteTrigger, SegmentedControl, SidebarNav |
@@ -460,3 +460,4 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5071 | In a table | inputs/copy-button | Badge, CopyText, SimpleTable |
 | 5072 | Theme tiles | inputs/radio | RadioGroup |
 | 5073 | A record's tab | layout/aside-split | AsideSplit, Badge, Card, FormSection, PropertyList, PropertyRow, TextField |
+| 5074 | Conversation list | display/feed-list | Avatar, ConversationItem, FeedList |
