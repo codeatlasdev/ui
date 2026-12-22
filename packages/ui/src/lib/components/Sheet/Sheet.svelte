@@ -11,6 +11,8 @@
 	import { scrollFocusable } from "../../actions/scroll-focusable.js";
 	import { reducedMotion } from "../../stores/reduced-motion.svelte";
 	import "../Dialog/dialog.css";
+	import { bodyDrag, nearestPoint } from "./drag.js";
+	import { mediaBelow } from "../Layout/breakpoints.js";
 	import "./sheet.css";
   const t = useMessages(sheet);
 
@@ -21,8 +23,8 @@
 	 * from 900px up it renders as a centered dialog. A native modal <dialog> supplies the top layer, inert
 	 * page, focus restore, Escape, backdrop dismissal and scroll lock. Motion is off under reduced-motion.
 	 *
-	 * Swipe to dismiss: drag the handle or header down on the bottom sheet. Past 30% of the panel
-	 * height, or a release faster than 0.5 px/ms, closes it; otherwise it springs back.
+	 * Swipe to dismiss: drag the handle or header down on the bottom sheet, or the body with a finger once nothing
+	 * under it can scroll up. Past 30% of the panel height, or faster than 0.5 px/ms, closes it; else it springs back.
 	 * Disabled under reduced-motion and in the centered desktop layout (tap/close button still work).
  * The scrim fades with the panel as it is dragged down.
  *
@@ -30,11 +32,7 @@
  * `snap` (bindable, default 0, an index into the points); a drag settles on the nearest point, a flick moves one
  * point in its direction, and a drag down from the lowest one dismisses. The footer stays on screen at every point.
 	 *
-	 * Usage:
-	 *   <Sheet bind:open title="Switch session" description="Choose the active account">
-	 *     …list…
-	 *     {#snippet footer()}<Button fullWidth>New session</Button>{/snippet}
-	 *   </Sheet>
+	 * Usage: `<Sheet bind:open title="Switch session">…list…{#snippet footer()}…{/snippet}</Sheet>`
 	 */
 	/**
 	 * Other attributes (`data-testid`, `id`, `aria-*`) go to the `<dialog>`, like `Drawer`. An `aria-labelledby`
@@ -49,7 +47,7 @@
 		onclose?: () => void;
 		children: Snippet;
 		footer?: Snippet;
-		/** Drag the handle/header down to dismiss (bottom-sheet layout only). Default: true. */
+		/** Drag the handle, header or unscrolled body down to dismiss (bottom-sheet layout only). Default: true. */
 		swipeToDismiss?: boolean;
 		/** Render inside its container (absolute, no top layer, scroll lock or focus trap) so it follows a `data-preset` island. Default false. */
 		inline?: boolean;
@@ -86,7 +84,6 @@
 
 	const DISMISS_RATIO = 0.3;
 	const DISMISS_VELOCITY = 0.5; // px/ms
-
 	/** How far, in ms, a release keeps moving at its speed when it picks a snap point. */
 	const PROJECT_MS = 200;
 
@@ -116,7 +113,6 @@
 	});
 
 	const canSwipe = $derived(swipeToDismiss && !reducedMotion.value);
-
 	/** Single close path (Escape, scrim, close button, swipe): flips `open` and fires `onclose`. */
 	function dismiss() {
 		if (!open) return;
@@ -131,19 +127,23 @@
 		if (target.closest("button, a, input, textarea, select")) return;
 		if (!(e.currentTarget as HTMLElement).offsetParent) return;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+		start(e.clientX, e.clientY, e.timeStamp);
+	}
+
+	function start(x: number, y: number, t: number) {
 		dragging = true;
-		startY = lastY = e.clientY;
+		startY = lastY = y;
 		startH = height.current;
 		dragH = panel?.getBoundingClientRect().height || 1;
-		velocity.reset(e.clientX, e.clientY, e.timeStamp);
+		velocity.reset(x, y, t);
 		offset.set(0, { instant: true });
 	}
 
-	function onDragMove(e: PointerEvent) {
+	function move(x: number, y: number, t: number) {
 		if (!dragging) return;
-		velocity.push(e.clientX, e.clientY, e.timeStamp);
-		lastY = e.clientY;
-		const dy = e.clientY - startY;
+		velocity.push(x, y, t);
+		lastY = y;
+		const dy = y - startY;
 		if (!points) return offset.set(Math.max(0, dy), { instant: true });
 		// Above the lowest point the sheet grows and shrinks; below it the lowest sheet slides away.
 		const want = startH - dy;
@@ -152,10 +152,10 @@
 		offset.set(Math.max(0, low - want), { instant: true });
 	}
 
-	function onDragEnd(e: PointerEvent) {
+	function end(cancelled = false) {
 		if (!dragging) return;
 		dragging = false;
-		(e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+		if (cancelled) return void ((offset.target = 0), (height.target = snapAt(snap)));
 		// Distance comes from the pointer, not `offset.current`: the Spring only advances on the next frame.
 		if (!points) {
 			const h = panel?.getBoundingClientRect().height ?? 0;
@@ -171,14 +171,13 @@
 			return;
 		}
 		// Where the release would carry the sheet, then the nearest point to that.
-		const projected = want - velocity.y * PROJECT_MS;
-		let best = 0;
-		for (let i = 1; i < points.length; i++)
-			if (Math.abs(snapAt(i) - projected) < Math.abs(snapAt(best) - projected)) best = i;
-		snap = best;
-		height.target = snapAt(best);
+		snap = nearestPoint(points.map((_, i) => snapAt(i)), want - velocity.y * PROJECT_MS);
+		height.target = snapAt(snap);
 		offset.target = 0;
 	}
+
+	// The centered desktop dialog does not swipe.
+	const enabled = () => canSwipe && matchMedia(mediaBelow("md")).matches;
 
 	/** The scrim follows the dismiss drag: 1 at rest, 0 once the panel has left. */
 	const scrim = $derived(Math.max(0, 1 - offset.current / dragH));
@@ -193,7 +192,6 @@
 			.filter(Boolean)
 			.join(";") || undefined
 	);
-
 	const uid = $props.id();
 	const ids = createIds(uid);
 	const presence = createPresence(() => open);
@@ -225,9 +223,9 @@
 			role="presentation"
 			class={['ca-sheet__grab', { 'ca-sheet__grab--active': canSwipe }]}
 			onpointerdown={onDragStart}
-			onpointermove={onDragMove}
-			onpointerup={onDragEnd}
-			onpointercancel={onDragEnd}
+			onpointermove={(e) => move(e.clientX, e.clientY, e.timeStamp)}
+			onpointerup={() => end()}
+			onpointercancel={() => end()}
 		>
 			<div class="ca-sheet__handle" aria-hidden="true"></div>
 			{#if title || description}
@@ -246,7 +244,7 @@
 				</div>
 			{/if}
 		</div>
-		<div class="ca-sheet__body" {@attach scrollFocusable()}>
+		<div class="ca-sheet__body" {@attach scrollFocusable()} {@attach bodyDrag({ enabled, start, move, end })}>
 			{@render children()}
 		</div>
 		{#if footer}

@@ -27,7 +27,7 @@ import SnapSrc from "~/demos/feedback/sheet/Snap.svelte?raw";
 
 Below 900px the sheet rises from the bottom edge with a drag handle, safe-area padding and rounded top corners. From 900px up it renders as a centered dialog. Focus trap, focus restore, Escape, overlay dismissal and scroll lock come from the native modal `<dialog>` the sheet renders.
 
-**Swipe to dismiss.** Drag the handle or the header down. Releasing past 30% of the panel height, or faster than 0.5 px/ms, closes the sheet; otherwise it springs back. The gesture is off under `prefers-reduced-motion` and in the centered desktop layout. Keyboard users close it with Escape or the close button. Open the demos below on a phone or in a mobile viewport to try the gesture.
+**Swipe to dismiss.** Drag the handle or the header down, or pull the body down with a finger. The body only moves the sheet when nothing under the finger can scroll up (nested scrollers included); a control, a text selection, an element with `touch-action: none` and a mouse keep their own gesture. Releasing past 30% of the panel height, or faster than 0.5 px/ms, closes the sheet; otherwise it springs back. The gesture is off under `prefers-reduced-motion` and in the centered desktop layout. Keyboard users close it with Escape or the close button. Open the demos below on a phone or in a mobile viewport to try the gesture.
 
 <Demo title="Swipe to dismiss" description="Drag the handle or header down on a viewport below 900px. Above that, it is a centered dialog." src={SwipeSrc}><Swipe client:visible /></Demo>
 **Snap points.** `snapPoints={[0.5, 1]}` rests the sheet at half and at full of its max height, the way a map's result list peeks over the map. It opens at `snap` (bindable, default 0); a drag settles on the nearest point, a quick flick moves one point in its direction, and a drag down from the lowest point dismisses. The body scrolls and the footer stays on screen at every point. While the panel is dragged down the scrim fades with it. The centered desktop dialog ignores the points.
@@ -41,7 +41,7 @@ Below 900px the sheet rises from the bottom edge with a drag handle, safe-area p
   { name: "history", type: "boolean", default: "true", description: "Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Nothing changes until the app mounts the bridge (see Back button on mobile)." },
   { name: "title", type: "string", description: "Header title. Without it the panel falls back to a localized generic aria-label." },
   { name: "description", type: "string", description: "Supporting text under the title." },
-  { name: "swipeToDismiss", type: "boolean", default: "true", description: "Drag the handle or header down to dismiss in the bottom-sheet layout. Ignored under reduced motion and on desktop." },
+  { name: "swipeToDismiss", type: "boolean", default: "true", description: "Drag the handle, header or unscrolled body down to dismiss in the bottom-sheet layout. Ignored under reduced motion and on desktop." },
   { name: "snapPoints", type: "number[]", description: "Resting heights of the bottom sheet as fractions of its max height, e.g. [0.5, 1]. A drag settles on the nearest one. Unset, the sheet is as tall as its content. Ignored by the desktop dialog." },
   { name: "snap", type: "number", default: "0", description: "Bindable index into snapPoints the sheet rests at. A drag writes it." },
   { name: "onclose", type: "() => void", description: "Called when the sheet closes by swipe, close button, Escape or overlay." },
