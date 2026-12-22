@@ -438,9 +438,8 @@ function staticInPage([only, o, rawText]: [
 				px(cs.borderBottomWidth) -
 				px(cs.paddingTop) -
 				px(cs.paddingBottom);
-			const leaves = [...el.querySelectorAll("*")].filter(
-				(d) =>
-					visSet.has(d) && (ownText(d) !== "" || (isMedia(d) && d.tagName.toUpperCase() !== "HR"))
+			const leaves = [...el.querySelectorAll(":not(hr)")].filter(
+				(d) => visSet.has(d) && (ownText(d) || isMedia(d) || d.matches("[role=img]"))
 			);
 			if (!leaves.length || inner <= 0 || el.querySelector("[aria-busy=true]")) return null;
 			const bottom = Math.max(...leaves.map((d) => d.getBoundingClientRect().bottom));
