@@ -3,6 +3,7 @@ import { goto } from "$app/navigation";
 import { page } from "$app/state";
 import { dismissTopLayer } from "../primitives/layer.js";
 import { decideBack, type Routes } from "../utils/routes.js";
+import { gotoOptions } from "./goto-options.js";
 import { navigationDepth } from "./navigation-depth.js";
 
 /**
@@ -29,7 +30,7 @@ export function useAppBack(routes: Routes) {
 				parent: routes.parent(page.url.pathname),
 			});
 			if (action.kind === "history") history.back();
-			else if (action.kind === "parent") void goto(action.to, { replaceState: true });
+			else if (action.kind === "parent") void goto(action.to, gotoOptions({ replace: true }));
 			return action;
 		},
 	};
