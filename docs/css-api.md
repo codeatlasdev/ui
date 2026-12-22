@@ -175,15 +175,15 @@ The body carries `[data-status="ready|loading|empty|error"]`. Tokens: `--ca-char
 
 ## Chip
 
-`.ca-chip` `.ca-chip--brand` `.ca-chip--error` `.ca-chip--info` `.ca-chip--interactive` `.ca-chip--selected` `.ca-chip--sm` `.ca-chip--success` `.ca-chip--warning` `.ca-chip__delete` `.ca-chip__icon` `.ca-chip__label`
+`.ca-chip` `.ca-chip--brand` `.ca-chip--error` `.ca-chip--info` `.ca-chip--interactive` `.ca-chip--lg` `.ca-chip--selected` `.ca-chip--sm` `.ca-chip--success` `.ca-chip--warning` `.ca-chip__delete` `.ca-chip__icon` `.ca-chip__label`
 
 Tokens: `--ca-chip-shade` (the dark the status text colours mix with when the theme has no `--ca-semantic-*-fg`, default black).
 
 ## ChipRow
 
-`.ca-chip-row` `.ca-chip-row--fade` `.ca-chip-row--sm` `.ca-chip-row--wrap`
+`.ca-chip-row` `.ca-chip-row--fade` `.ca-chip-row--lg` `.ca-chip-row--sm` `.ca-chip-row--wrap`
 
-Tokens: `--ca-chip-row-h` (height of the row's chips; `md` by default, `sm` with `size="sm"`).
+Tokens: `--ca-chip-row-h` (height of the row's chips; `md` by default, `sm` or `lg` with `size`).
 
 ## ChipGroup
 
