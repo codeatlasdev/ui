@@ -17,7 +17,8 @@
  * "Delete") and so is `cls` (it needs a recorder registered before the load; `detect(page)` in a test has it).
  */
 import { explain, type RuleFinding } from "../rules/explain.js";
-import { DETECTORS, type DetectOptions, detect, type Finding } from "../testing/detectors.js";
+import type { DetectOptions, Finding } from "../testing/detectors.js";
+import { DEFAULT_DETECTORS, detectAll } from "./audit-detect.js";
 import { mountOverlay } from "./audit-overlay.js";
 import { locate, verdict } from "./audit-parts.js";
 
@@ -36,10 +37,7 @@ export interface CaAudit {
 	copy(): Promise<string>;
 }
 
-/** The detectors a run uses by default: all but the ones that act on the page (`focus-after-tap`) or need a recorder from before the load (`cls`). */
-export const DEFAULT_DETECTORS: readonly string[] = DETECTORS.filter(
-	(d) => d !== "focus-after-tap" && d !== "cls"
-);
+export { DEFAULT_DETECTORS };
 
 /** Where the dev server keeps the findings. */
 export const AUDIT_ENDPOINT = "/__ca/audit";
@@ -185,7 +183,7 @@ export function installAudit(win: Window & typeof globalThis = window): CaAudit 
 			const y = win.scrollY;
 			overlay.busy(true);
 			try {
-				const raw = await detect(win, { only: DEFAULT_DETECTORS, ...opts });
+				const raw = await detectAll(win, opts);
 				// `detect` scrolls to the top to measure; put the page back where the person was.
 				win.scrollTo({ left: x, top: y, behavior: "instant" });
 				current = raw.map(toAuditFinding);

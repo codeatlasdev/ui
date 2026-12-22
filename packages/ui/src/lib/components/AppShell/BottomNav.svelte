@@ -149,7 +149,7 @@
   <span class="ca-bottom-nav__more-label">{mod.label}</span>
 {/snippet}
 
-<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation} {@attach fixedBar('bottom')}>
+<nav class="ca-bottom-nav glass-chrome-layer {className}" aria-label={t().appShell.moduleNavigation} style="--ca-nav-n:{visibleIdx.length + (overflowing ? 1 : 0)}" {@attach fixedBar('bottom')}>
   {#each visibleIdx as i}
     {@const mod = items[i]}
     {@const href = hrefOf(i)}
@@ -253,6 +253,8 @@
       right: 0;
       /* The bar's own background runs through the home-indicator inset: no dark band below it. */
       box-sizing: border-box;
+      container-type: inline-size;
+      --ca-bottom-nav-label-min: 11px;
       min-height: calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom));
       padding: 0 var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
       display: none;
@@ -305,18 +307,10 @@
 
     /* Sliding indicator (`slideMarkers()` from @codeatlasdev/ui/motion, #1098): one bar over the tabs, moved by
        custom properties alone. The columns are equal, so tab i of n is i whole bar-widths from the start; the
-       transition runs on the duration token (0 under reduced motion). Up to 8 tabs, the most a bar holds. */
+       transition runs on the duration token (0 under reduced motion). `--ca-nav-n` is set on the bar. Up to 8 tabs. */
     :global(:root[data-ca-markers] .ca-bottom-nav) {
-      --ca-nav-n: 1;
       --ca-nav-i: 0;
     }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(2):last-child)) { --ca-nav-n: 2; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(3):last-child)) { --ca-nav-n: 3; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(4):last-child)) { --ca-nav-n: 4; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(5):last-child)) { --ca-nav-n: 5; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(6):last-child)) { --ca-nav-n: 6; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(7):last-child)) { --ca-nav-n: 7; }
-    :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(8):last-child)) { --ca-nav-n: 8; }
     :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(2).ca-bottom-nav__btn--active)) { --ca-nav-i: 1; }
     :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(3).ca-bottom-nav__btn--active)) { --ca-nav-i: 2; }
     :global(:root[data-ca-markers] .ca-bottom-nav:has(> :nth-child(4).ca-bottom-nav__btn--active)) { --ca-nav-i: 3; }
@@ -371,12 +365,13 @@
     .ca-bottom-nav__label {
       display: block;
       max-width: 100%;
-      /* 11px floor: tab labels are read at arm length, never shrunk "to fit". */
-      font-size: var(--ca-font-size-micro);
+      /* 11px floor, read at arm length; larger text grows it while 10 letters (5.6em) fit the tab, then hyphens (#2245). */
+      font-size: clamp(var(--ca-bottom-nav-label-min), (100cqi / var(--ca-nav-n) - var(--ca-space-1)) / 5.6, var(--ca-font-size-micro));
       font-weight: var(--ca-font-weight-medium);
       line-height: var(--ca-line-height-tight);
       text-align: center;
-      overflow-wrap: anywhere;
+      hyphens: auto;
+      overflow-wrap: break-word;
     }
 }
 </style>

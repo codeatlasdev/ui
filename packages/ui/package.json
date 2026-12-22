@@ -351,6 +351,10 @@
 			"types": "./dist/testing/detectors.d.ts",
 			"default": "./dist/testing/detectors.js"
 		},
+		"./testing/detectors/craft": {
+			"types": "./dist/testing/detectors/craft.d.ts",
+			"default": "./dist/testing/detectors/craft.js"
+		},
 		"./testing/detectors/page": {
 			"types": "./dist/testing/detectors/page.d.ts",
 			"default": "./dist/testing/detectors/page.js"

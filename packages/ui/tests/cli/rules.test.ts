@@ -17,6 +17,7 @@ import { ALIVE_MEASURES } from "../../src/lib/testing/alive.ts";
 import { AUDIT_DETECTORS } from "../../src/lib/testing/audit-detectors.ts";
 import { RUNTIME_DETECTORS } from "../../src/lib/testing/audit-runtime.ts";
 import { DETECTORS } from "../../src/lib/testing/detectors.ts";
+import { CRAFT_DETECTORS } from "../../src/lib/testing/detectors/craft.ts";
 import { OPT_IN_DETECTORS } from "../../src/lib/testing/detectors/opt-in.ts";
 import { PAGE_DETECTORS } from "../../src/lib/testing/detectors/page.ts";
 import { built, DIST } from "../_helpers/dist.ts";
@@ -29,6 +30,7 @@ const detectors = [
 	...new Set([
 		...DETECTORS,
 		...PAGE_DETECTORS,
+		...CRAFT_DETECTORS,
 		...OPT_IN_DETECTORS,
 		...ALIVE_MEASURES,
 		...AUDIT_DETECTORS,

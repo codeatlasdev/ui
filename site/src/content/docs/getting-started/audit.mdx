@@ -27,7 +27,7 @@ For every route the audit renders:
 | Schemes | light and dark (`--schemes`) |
 | Ready | the load event, network idle, fonts, no island waiting to hydrate, nothing `aria-busy`, the page height steady: each bounded, never waited for forever (what is still pending at the deadline is a note on the route) |
 | Scroll | to the end, so lazy content, `client:visible` islands and sticky bars have been seen |
-| Judge | the 18 detectors of `@codeatlasdev/ui/testing/detectors` (including layout shift, measured from the load), the 13 of `@codeatlasdev/ui/testing/detectors/page`, and `part-override` against the installed library's `parts.json` |
+| Judge | every detector of `@codeatlasdev/ui/testing/detectors` (including layout shift, measured from the load), of `/detectors/craft` and of `/detectors/page`, and `part-override` against the installed library's `parts.json` |
 | Capture | a screenshot of the top and of the end of every route, width and scheme, in `--out` (default `.cache/codeatlas-ui-audit`), with `report.json` |
 
 Each finding carries the rule's id, the measured value, its Check, Why and Fix from the [design language](/docs/concepts/design-language/) registry, the selector, the rectangle, the width and the scheme. In a dev build it also carries `file:line`, read from the element's `__svelte_meta`; for a `ca-*` element that is where your app wrote the component. A production build has no meta and the selector is the locator.

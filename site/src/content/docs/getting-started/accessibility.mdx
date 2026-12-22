@@ -394,7 +394,7 @@ test("the home page has no detector findings on a phone", async ({ page }) => {
 
 ### Detectors of standards and of components
 
-`@codeatlasdev/ui/testing/detectors/page` adds thirteen checks that need a rendered page, next to the eighteen above: ten for standards (#1580) and three that only the library can make because it owns the markup (#1581). It is a separate subpath so the light one stays small. Same contract: `detectPage(target, { only?, parts?, coarse?, ...thresholds })` returns the findings, errors first, and `explain()` of `@codeatlasdev/ui/rules` adds the check, the reason and the fix of the rule a finding names.
+`@codeatlasdev/ui/testing/detectors/page` adds checks that need a rendered page, next to the ones above: for standards (#1580), and three that only the library can make because it owns the markup (#1581). It is a separate subpath so the light one stays small. Same contract: `detectPage(target, { only?, parts?, coarse?, ...thresholds })` returns the findings, errors first, and `explain()` of `@codeatlasdev/ui/rules` adds the check, the reason and the fix of the rule a finding names.
 
 ```ts
 import { detectPage, observeNativeDialogs } from "@codeatlasdev/ui/testing/detectors/page";
@@ -424,6 +424,10 @@ test("the settings screen meets the standards and uses the components", async ({
 | `part-override` | `part-override` | App CSS that sets styles on a `ca-*` class that `dist/parts.json` does not list as stable, with the variables and data attributes the component documents | A page or a Window, and `parts` (the library's `dist/parts.json`) |
 
 Without `only`, `detectPage` runs every detector the target can drive: a `Window` skips `reflow` and `reduced-motion`, and naming one throws. `part-override` runs only with `parts`. The page is put back as it was (viewport, media emulation, root font size, probe stylesheet, focus, scroll), but run it after the screenshot all the same.
+
+#### Craft detectors
+
+`detectCraft(target, { only? })` of `@codeatlasdev/ui/testing/detectors/craft` finds what a person sees at once and no standard names, such as a word cut in two in a status pill (`mid-word-break`). The dev overlay and the audit run it.
 
 #### Opt-in detectors
 

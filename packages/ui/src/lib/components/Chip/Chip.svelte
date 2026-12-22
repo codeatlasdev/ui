@@ -130,7 +130,7 @@
     .ca-chip__label {
       line-height: var(--ca-line-height-snug);
       min-width: 0;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word; /* #2241 */
     }
 
     .ca-chip__delete {
