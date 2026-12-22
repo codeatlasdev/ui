@@ -535,7 +535,7 @@ See also: [AppForm](/docs/layout/form-page/), [useForm](/docs/inputs/use-form/),
 
 ## Settings page
 
-Use it for workspace, account or notification settings that split into a few tabs, each with sections of fields and toggles.
+Use it for workspace, account or notification settings that split into a few tabs, each with two or three sections of fields and toggles. A profile of two fields alone leaves half the screen empty.
 
 ```ts
 // src/lib/messages.ts (the keys the settings page reads)
@@ -1057,7 +1057,7 @@ Rules:
 - Charts come from `@codeatlasdev/ui/charts` and need the `echarts` peer (`bun add echarts`). Pass data only (`series`, `categories`, `data`): there are no ECharts options, colors or styles to set, and the chart follows the theme. `PieChart` takes `donut` and a `centerLabel` for a total in the ring.
 - A number tile is `KpiCard` inside a `KpiGrid`, with `trend` as a percentage and `icon` as a `@lucide/svelte` component. The arrow follows the sign of `trend` and the colour by default says up is good; for a metric where down is good (churn, latency, cost) pass `trendTone="positive-down"` (`"neutral"` to not judge it) instead of dropping `trend`. A number that sits inside a card, a panel or a row without its own surface is `Stat` (`label`, `value`, `unit`, `hint`, `trend`, `trendTone`, `size`, `align`, `skeleton`): it has no border or padding and takes its color from the container.
 - A tile with a sparkline is a `KpiCard` with a `chart` snippet holding a `Sparkline` (`data`, `trend="up" | "down" | "neutral"`, `variant="line" | "bar"`), with its `icon` and `hint` as on any tile. Do not compose `Card` + `Stat` + `Sparkline`. The sparkline color comes from `trend` (success, error or neutral text): do not pass a hex `color`. It is independent of the `trendTone` of the card: for churn going down, give the `Sparkline` `trend="up"` (green) yourself.
-- Side-by-side cards are `Grid columns={{ base: 1, lg: 2 }} gap="4"` with one `Card` per cell. Do not write `:global(.grid-auto-...)` to size a grid: `columns` is the responsive API, and a template such as `repeat(auto-fill, minmax(...))` is a class in your own `<style>`.
+- Side-by-side cards are `Grid columns={{ base: 1, lg: 2 }} gap="4"` with one `Card` per cell. "Needs you" with one item goes above the numbers, full width. To size a grid use `columns`, never `:global(.grid-auto-...)`; a template such as `repeat(auto-fill, minmax(...))` is a class in your own `<style>`.
 - Each chart or table goes in a `Card` with a `title`. A table that should touch the card edges is `Card padding="none"` around a `SimpleTable`; give it a `<caption class="ca-sr-only">`. A card that holds several blocks (a `Stat`, a `Progress`, a `TextField`) takes `gap="md"` so they stack with space between them.
 - `PageShell` is the page container: `title`, `description`, the `actions` snippet and the spacing between blocks. Its `gap` is a number in px, unlike `Flex`, `Stack` and `Grid`, which take spacing steps. A thin bar is `Progress size="sm"`; `Surface grain` adds the paper-grain overlay to a panel that is not a `Card`.
 - Inside the app shell this page needs no extra wrapper. Without a shell, follow [Standalone page](#standalone-page). Charts render on the client, so SSR shows the card and the chart fills in after hydration.

@@ -73,9 +73,9 @@ A screen can pass every check and still be gray boxes with text. Answer these th
 2. **What does this screen have that a table of the same data does not?** One thing, taken from the job the person does here:
    - a list: the summary says what waits ("8 orders, 2 to ship today"), and the row starts with who or what it is, with the number as its `note`, even when the brief lists the number first; the whole row opens the record (`TableRow href`);
    - a form: a preview that answers every keystroke (the card, the message, the page as others will see it);
-   - a dashboard: "needs you", the two or three things to do today, each a link to where it is done;
+   - a dashboard: "needs you", the two or three things to do today, each a link to where it is done. With one thing, it is a full-width row above the numbers: in a grid beside a chart, its card stretches around a hole;
    - a record: what happens next, with its date and its button;
-   - settings: what the choice changes, shown under it ("Now: Tuesday, 4:13 AM"). An `aside` is for a `Card` with a preview or help; three loose lines of text are not one.
+   - settings: what the choice changes, shown under it ("Now: Tuesday, 4:13 AM"). A tab holds two or three sections, not one per topic of the brief: a photo and two fields leave half the screen empty, so the profile shares its tab with language and time zone. An `aside` is for a `Card` with a preview or help; three loose lines of text are not one.
 3. **How does it look with 0, 2 and 40 items?** With 0, an `EmptyState` with its `scene` and the first action. With 2, still a composed page: a list keeps its table, a dashboard gives the free room to what to do next. With 40, pages or a virtual list.
 
 The words are the app's language: `<I18nProvider locale="pt-BR">` in the root layout (`setLocale('pt-BR')` in an app with no server render) puts the library's own words, numbers and dates in it. Yours come from `const format = useFormat()`: `format.date(order.date)`, `format.currency(order.total, "BRL")`. The plain `formatDate` and `formatCurrency` write English unless you pass a locale; `<html lang="pt-BR">` tells the browser.

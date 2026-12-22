@@ -234,7 +234,7 @@ const fullName = $derived(`${first} ${last}`);
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
-| `dead-area` | The first desktop screen has no large empty rectangle | A preview, help or recent activity in the page's `aside`; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there. |
+| `dead-area` | The first desktop screen has no large empty rectangle | A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there. |
 | `long-page` | An app screen is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
 | `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
