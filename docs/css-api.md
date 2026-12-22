@@ -219,9 +219,9 @@ Tokens: `--ca-color-picker-thumb-ring` (the ring of the thumb, default white), `
 
 ## Collapsible
 
-`.ca-collapsible` `.ca-collapsible__actions` `.ca-collapsible__body` `.ca-collapsible__chevron` `.ca-collapsible__content` `.ca-collapsible__count` `.ca-collapsible__title` `.ca-collapsible__trigger` `.ca-slide-down` `.ca-slide-up`
+`.ca-collapsible` `.ca-collapsible__actions` `.ca-collapsible__body` `.ca-collapsible__chevron` `.ca-collapsible__content` `.ca-collapsible__count` `.ca-collapsible__heading` `.ca-collapsible__title` `.ca-collapsible__trigger` `.ca-slide-down` `.ca-slide-up`
 
-Variants are `[data-variant="boxed" | "flush"]`, `[data-divided]` and `[data-density="compact" | "comfortable"]` on `.ca-collapsible`. The root is a grid: the trigger, then `.ca-collapsible__count` and `.ca-collapsible__actions` beside it (outside the button), the content spanning the row below.
+Variants are `[data-variant="boxed" | "flush"]`, `[data-divided]` and `[data-density="compact" | "comfortable"]` on `.ca-collapsible`. The root is a grid: `.ca-collapsible__heading` (an `h2` to `h6` with `headingLevel`, else a `div`) around the trigger, `.ca-collapsible__actions` beside it (outside the button), the content spanning the row below. `.ca-collapsible__count` is inside the trigger, after the title. Token: `--ca-collapsible-body-padding` (the body's padding; default by density and variant).
 
 ## Combobox
 

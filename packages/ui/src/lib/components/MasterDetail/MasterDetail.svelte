@@ -4,7 +4,7 @@
   import { untrack, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { masterDetail } from '../../i18n/groups/masterDetail.js';
-  import { keyboardAware } from '../../actions/keyboard-aware.js';
+  import { keyboardAware } from '../../actions/keyboard-aware.svelte.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { openLayer, type LayerOptions } from '../../primitives/index.js';
   import IconButton from '../Button/IconButton.svelte';

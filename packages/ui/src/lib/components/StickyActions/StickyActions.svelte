@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
-  import { keyboardAware } from '../../actions/keyboard-aware.js';
+  import { keyboardAware } from '../../actions/keyboard-aware.svelte.js';
   import { barInsets, fixedBar } from '../../stores/bar-insets.svelte.js';
 
   /**
