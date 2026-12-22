@@ -59,8 +59,10 @@
   .ca-consent__actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
     gap: var(--ca-space-2);
     margin-top: var(--ca-space-1);
   }
+  .ca-consent__actions > * { flex: 1 1 auto; }
+  /* Reject and Accept share a row at the same width, whatever the language; what is left goes under them. */
+  .ca-consent__actions[data-choice] > :nth-child(-n + 2) { flex-basis: 40%; }
   }

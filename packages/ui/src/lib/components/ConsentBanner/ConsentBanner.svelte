@@ -121,15 +121,15 @@
       </div>
     {:else}
       <!-- Reject sits next to Accept with the same look: refusing is as easy as accepting. -->
-      <div class="ca-consent__actions">
-        {@render close()}
-        <Button size="sm" variant="ghost" onclick={() => show('categories')}>{t().consentBanner.customize}</Button>
+      <div class="ca-consent__actions" data-choice>
         <Button size="sm" variant="outlined" onclick={() => decide(() => consent.reject())}>
           {t().consentBanner.rejectAll}
         </Button>
         <Button size="sm" variant="outlined" onclick={() => decide(() => consent.accept())}>
           {t().consentBanner.acceptAll}
         </Button>
+        <Button size="sm" variant="ghost" onclick={() => show('categories')}>{t().consentBanner.customize}</Button>
+        {@render close()}
       </div>
     {/if}
   </section>
