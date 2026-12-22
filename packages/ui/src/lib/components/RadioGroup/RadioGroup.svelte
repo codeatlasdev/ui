@@ -1,6 +1,4 @@
-<script lang="ts">
-	import '../native-control.css';
-	import type { HTMLAttributes } from "svelte/elements";
+<script lang="ts" module>
 	export interface RadioItem {
 		value: string;
 		label: string;
@@ -8,11 +6,18 @@
 		description?: string;
 		disabled?: boolean;
 	}
+</script>
+
+<script lang="ts" generics="T extends RadioItem = RadioItem">
+	import '../native-control.css';
+	import type { Snippet } from "svelte";
+	import type { HTMLAttributes } from "svelte/elements";
+	import RadioCard from "./RadioCard.svelte";
 
 	/** Other attributes go to the root `<div>`. */
-	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "aria-label" | "onchange" | "role" | "aria-orientation" | "aria-disabled"> {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "style" | "aria-label" | "onchange" | "role" | "aria-orientation" | "aria-disabled"> {
 		value?: string;
-		items: RadioItem[];
+		items: T[];
 		/** Native `name` of the radios, so the value is part of `FormData` on a plain form submit. */
 		name?: string;
 		orientation?: 'vertical' | 'horizontal';
@@ -25,11 +30,18 @@
 		/**
 		 * `variant="cards"` only. `auto` (default): as many columns as fit, and a short list stretches its
 		 * cards over the whole row. `1`: one card per row at full width. `2` / `3`: at most that many per
-		 * row, fewer when the container is too narrow for the cards' minimum width.
+		 * row, fewer when the container is too narrow for the cards' minimum width. A CSS length
+		 * (`"5rem"`) is the minimum width of a card: small tiles fill the row and keep their size.
 		 */
-		columns?: 1 | 2 | 3 | 'auto';
+		columns?: 1 | 2 | 3 | 'auto' | (string & {});
+		/**
+		 * `variant="cards"` only: draws the inside of the card (a theme, a thumbnail) in place of the
+		 * label and the description, which stay its accessible name and description.
+		 */
+		item?: Snippet<[{ item: T; selected: boolean }]>;
 		disabled?: boolean;
 		class?: string;
+		style?: string;
 		'aria-label'?: string;
 		onchange?: (value: string) => void;
 	}
@@ -41,8 +53,10 @@
 		orientation = 'vertical',
 		variant = 'list',
 		columns = 'auto',
+		item,
 		disabled = false,
 		class: className = '',
+		style,
 		'aria-label': ariaLabel,
 		onchange,
 		...rest
@@ -52,6 +66,9 @@
 	// Without `name` the same id is the native radios' name: that is what makes them one group.
 	const uid = $props.id();
 	const groupName = $derived(name ?? uid);
+
+	const cards = $derived(variant === 'cards' && columns !== 'auto');
+	const minWidth = $derived(cards && typeof columns === 'string' ? `--ca-radio-card-min: min(100%, ${columns})` : undefined);
 
 	function select(v: string) {
 		value = v;
@@ -66,39 +83,15 @@
 	aria-disabled={disabled ? 'true' : undefined}
 	data-orientation={orientation}
 	data-disabled={disabled ? '' : undefined}
-	data-columns={variant === 'cards' && columns !== 'auto' ? columns : undefined}
+	data-columns={minWidth ? 'fill' : cards ? columns : undefined}
+	style={[minWidth, style].filter(Boolean).join('; ') || undefined}
 	class="ca-radio-group ca-radio-group--{orientation} ca-radio-group--{variant} {className}"
 >
-	{#each items as item (item.value)}
-		{@const checked = value === item.value}
-		{@const off = disabled || !!item.disabled}
+	{#each items as option (option.value)}
+		{@const checked = value === option.value}
+		{@const off = disabled || !!option.disabled}
 		{#if variant === 'cards'}
-			<label
-				class="ca-radio-card"
-				data-ca-ring
-				data-ca-edge={!checked || undefined}
-				data-state={checked ? 'checked' : 'unchecked'}
-				data-disabled={off ? '' : undefined}
-			>
-				<input
-					type="radio"
-					name={groupName}
-					value={item.value}
-					class="ca-radio-card__input"
-					{checked}
-					aria-checked={checked}
-					disabled={off}
-					aria-describedby={item.description ? `${uid}-${item.value}-d` : undefined}
-					onchange={() => select(item.value)}
-				/>
-				<span class="ca-radio-card__head">
-					<span class="ca-radio-input" aria-hidden="true"><span class="ca-radio-indicator"></span></span>
-					<span class="ca-radio-card__label">{item.label}</span>
-				</span>
-				{#if item.description}
-					<span id="{uid}-{item.value}-d" class="ca-radio-card__desc">{item.description}</span>
-				{/if}
-			</label>
+			<RadioCard {option} {checked} disabled={off} name={groupName} descId="{uid}-{option.value}-d" {item} onselect={select} />
 		{:else}
 			<div class="ca-radio-item">
 				<span
@@ -111,18 +104,18 @@
 					<input
 						type="radio"
 						name={groupName}
-						value={item.value}
-						id="{uid}-{item.value}"
+						value={option.value}
+						id="{uid}-{option.value}"
 						class="ca-radio-input__native ca-x-native-control"
 						{checked}
 						aria-checked={checked}
 						disabled={off}
-						onchange={() => select(item.value)}
+						onchange={() => select(option.value)}
 					/>
 					<span class="ca-radio-indicator" aria-hidden="true"></span>
 				</span>
-				<label for="{uid}-{item.value}" class={['ca-radio-label', { 'ca-radio-label--disabled': off }]}
-				>{item.label}</label>
+				<label for="{uid}-{option.value}" class={['ca-radio-label', { 'ca-radio-label--disabled': off }]}
+				>{option.label}</label>
 			</div>
 		{/if}
 	{/each}
@@ -230,64 +223,11 @@
   			)
   		);
   	}
+  	/* A minimum width: `auto-fill` keeps two thumbnails at their size instead of stretching them over the row. */
+  	:global(.ca-radio-group--cards[data-columns='fill']) {
+  		grid-template-columns: repeat(auto-fill, minmax(var(--ca-radio-card-min), 1fr));
+  	}
   	:global(.ca-radio-group--cards[data-columns='2']) { --rg-cols: 2; }
   	:global(.ca-radio-group--cards[data-columns='3']) { --rg-cols: 3; }
-
-  	:global(.ca-radio-card) {
-  		position: relative;
-  		display: grid;
-  		align-content: start;
-  		gap: var(--ca-space-1);
-  		min-height: var(--ca-touch-target);
-  		padding: var(--ca-space-3);
-  		border: var(--ca-border-width) solid var(--ca-outline-subtle);
-  		border-radius: var(--ca-radius-md);
-  		background: var(--ca-field-bg);
-  		color: var(--ca-text-primary);
-  		font: inherit;
-  		text-align: start;
-  		cursor: pointer;
-  		transition:
-  			border-color var(--ca-paint-fast) var(--ca-ease-standard),
-  			background var(--ca-paint-fast) var(--ca-ease-standard);
-  	}
-  	:global(.ca-radio-card:hover:not([data-disabled])) { border-color: var(--ca-outline-default); }
-  	:global(.ca-radio-card[data-state='checked']) {
-  		border-color: var(--ca-brand-main);
-  		background: color-mix(in oklab, var(--ca-brand-main) 8%, var(--ca-field-bg));
-  		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-brand-main);
-  	}
-  	:global(.ca-radio-card[data-disabled]) {
-  		background: var(--ca-action-disabled-bg);
-  		border-color: var(--ca-outline-default);
-  		color: var(--ca-text-disabled);
-  		cursor: not-allowed;
-  	}
-
-  	/* Visually hidden but focusable/clickable: the card (a <label>) is the hit area. */
-  	:global(.ca-radio-card__input) {
-  		position: absolute;
-  		inset: 0;
-  		width: 100%;
-  		height: 100%;
-  		margin: 0;
-  		opacity: 0;
-  		cursor: inherit;
-  	}
-
-  	.ca-radio-card__head { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
-  	:global(.ca-radio-card .ca-radio-input) { display: inline-flex; }
-  	:global(.ca-radio-card[data-state='checked'] .ca-radio-input) { border-color: var(--ca-brand-main); }
-  	:global(.ca-radio-card:not([data-state='checked']) .ca-radio-indicator) { visibility: hidden; }
-  	.ca-radio-card__label {
-  		font-weight: var(--ca-font-weight-semibold);
-  		font-size: var(--ca-font-size-body2);
-  		overflow-wrap: anywhere;
-  	}
-  	.ca-radio-card__desc {
-  		font-size: var(--ca-font-size-caption);
-  		line-height: var(--ca-line-height-snug);
-  		color: var(--ca-text-secondary);
-  	}
 }
 </style>
