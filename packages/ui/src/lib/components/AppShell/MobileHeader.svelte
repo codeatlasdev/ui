@@ -1,17 +1,18 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
+  import type { ShellSlot } from './shell-slot.js';
   import { fixedBar } from '../../stores/bar-insets.svelte.js';
 
   /** Other attributes go to the root `<header>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class'> {
     /** Brand mark before the title. */
-    leading?:  Snippet;
+    leading?:  Snippet<[ShellSlot]>;
     title?:    string;
     /** Replaces the plain title text (e.g. a tappable session title). */
     titleSlot?: Snippet;
     /** The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title. */
-    context?:  Snippet;
+    context?:  Snippet<[ShellSlot]>;
     trailing?: Snippet;
     class?:    string;
   }
@@ -22,7 +23,7 @@
 <header {...rest} class="ca-mobile-header {className}" {@attach fixedBar('top', { reserve: false })}>
   <div class="ca-mobile-header__inner">
     {#if leading}
-      <div class="ca-mobile-header__leading">{@render leading()}</div>
+      <div class="ca-mobile-header__leading">{@render leading({ collapsed: false })}</div>
     {/if}
     {#if titleSlot}
       <div class="ca-mobile-header__title ca-mobile-header__title--custom">{@render titleSlot()}</div>
@@ -30,7 +31,7 @@
       <span class="ca-mobile-header__title">{title ?? ''}</span>
     {/if}
     {#if context || trailing}
-      <div class="ca-mobile-header__trailing">{@render context?.()}{@render trailing?.()}</div>
+      <div class="ca-mobile-header__trailing">{@render context?.({ collapsed: false })}{@render trailing?.()}</div>
     {/if}
   </div>
 </header>

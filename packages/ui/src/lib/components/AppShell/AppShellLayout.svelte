@@ -1,7 +1,6 @@
 <script lang="ts">
   import './app-shell.css';
-  import type { Component, Snippet } from 'svelte';
-  import { setContext } from 'svelte';
+  import { setContext, type Component, type Snippet } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   import type { Navigate, NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
@@ -13,6 +12,7 @@
   import { ShellMode } from './shell-mode.svelte.js';
   import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import ShellBrand from './ShellBrand.svelte';
+  import type { ShellSlot } from './shell-slot.js';
   import { warnSmallBrand } from '../../utils/warn-small-brand.js';
   import Rail from './Rail.svelte';
   import Panel from './Panel.svelte';
@@ -165,8 +165,8 @@
      */
     stageVisible?:  boolean;
     header?:        Snippet;
-    /** Brand mark (logo) shown at the top of the Rail and in the mobile header. */
-    brand?:         Snippet;
+    /** Logo at the top of the rail or the sidebar and in the mobile header. It gets `{ collapsed }`, true in the 52px rail: draw the mark only there. */
+    brand?:         Snippet<[ShellSlot]>;
     /**
      * Makes the brand a link home: the shell wraps `brand` in one `<a>` in the Rail and one in the
      * mobile header, with a 44px hit area on a coarse pointer (an overhang, the logo keeps its size).
@@ -175,10 +175,10 @@
     brandHref?:     string;
     /** Accessible name of the brand link (`brandHref`). */
     brandLabel?:    string;
-    /** Items pinned to the bottom of the Rail (avatar, notifications…) */
-    railBottom?:    Snippet;
-    /** Control between the brand and the modules in the Rail, e.g. a search / ⌘K trigger. */
-    railTop?:       Snippet;
+    /** Items pinned to the bottom of the rail or the sidebar (avatar, notifications…). Gets `{ collapsed }`. */
+    railBottom?:    Snippet<[ShellSlot]>;
+    /** Control between the brand and the modules, e.g. `CommandPaletteTrigger` (its icon only in the rail). Gets `{ collapsed }`. */
+    railTop?:       Snippet<[ShellSlot]>;
     /** Shows each module's label as a caption under its rail icon. */
     railLabels?:    boolean;
     /**
@@ -251,7 +251,7 @@
      * of the mobile header as a compact control: the page stays the header's title. For the rail put it in
      * `railTop`; it shows its mark only. `ShellContext`'s `elevated` draws the administrative band while elevated.
      */
-    context?: Snippet;
+    context?: Snippet<[ShellSlot]>;
     /**
      * A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at
      * the top of the content region in the page column, so it starts on the same edge as a default
@@ -454,19 +454,14 @@
   // Its own scroller in the document: the headers are sticky bars there, and the page's scroll padding clears them.
   const stickyHeader = $derived(scroll === 'document' && fixedBar('top', { reserve: false }));
 
-  // What the shell chrome covers, for anything laid out over or behind the content (a map's padding,
-  // a floating panel): rail + panel on desktop; 0 in the mobile layout, where the CSS takes over top/bottom.
-  // The rail part is the CSS token, not a JS number, so it follows `railWidth` and any override of
-  // `--ca-rail-width` (also one set after mount) without a measurement.
+  // What the shell covers at the start, for a map or a floating panel; 0 in the mobile layout (CSS). The rail part is
+  // the token, not a number, so it follows `railWidth` and any later override of `--ca-rail-width`.
   let insetLeft = $derived(`calc(var(--ca-rail-width) + ${panelW.current}px)`);
 
   const pageStage = new PageStage(() => !!stage);
   let stageHidden = $derived(!stageVisible || pageStage.hidden);
 
-  setContext<NavExtras>('appshell-nav-extras', {
-    get reorder()  { return reorder; },
-    get itemMenu() { return itemMenu; },
-  });
+  setContext<NavExtras>('appshell-nav-extras', { get reorder() { return reorder; }, get itemMenu() { return itemMenu; } });
 
   setContext('appshell', {
     get panelOpen()  { return panelVisible; },
@@ -487,9 +482,14 @@
   <MobileHeader leading={linkedBrand} title={pageTitle} titleSlot={mobileTitle} {context} trailing={mobileHeaderActions} />
 {/snippet}
 
-{#snippet linkedBrandView()}
-  <ShellBrand href={brandHref ?? '/'} label={brandLabel}>{@render brand?.()}</ShellBrand>
+{#snippet linkedBrandView(slot: ShellSlot)}
+  <ShellBrand href={brandHref ?? '/'} label={brandLabel}>{@render brand?.(slot)}</ShellBrand>
 {/snippet}
+<!-- For a sidebar of the app's own that renders a slot with no argument. -->
+{#snippet sideBrand(slot: ShellSlot = { collapsed: !panelOpen })}{@render linkedBrand?.(slot)}{/snippet}
+{#snippet sideContext(slot: ShellSlot = { collapsed: !panelOpen })}{@render context?.(slot)}{/snippet}
+{#snippet sideTop(slot: ShellSlot = { collapsed: !panelOpen })}{@render railTop?.(slot)}{/snippet}
+{#snippet sideBottom(slot: ShellSlot = { collapsed: !panelOpen })}{@render railBottom?.(slot)}{/snippet}
 
 <!--
   Sidebar is fixed-position; main content shifts right via margin-left.
@@ -523,10 +523,10 @@
       extra={panelW.current}
       onToggle={() => setPanelOpen(!panelOpen)}
       {onNavigate}
-      brand={linkedBrand}
-      {context}
-      top={railTop}
-      bottom={railBottom}
+      brand={brand && sideBrand}
+      context={context && sideContext}
+      top={railTop && sideTop}
+      bottom={railBottom && sideBottom}
       persist={persistPanel}
       {sectionsDefaultOpen}
       tooltip={railTooltip}

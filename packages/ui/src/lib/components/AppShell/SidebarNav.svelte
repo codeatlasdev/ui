@@ -80,13 +80,13 @@
     inert={!open || undefined}
   >
     <div class="ca-sidenav__head">
-      {#if brand}<div class="ca-sidenav__brand">{@render brand()}</div>{/if}
+      {#if brand}<div class="ca-sidenav__brand">{@render brand({ collapsed: false })}</div>{/if}
       <button type="button" class="ca-sidenav__toggle" aria-label={t().appShell.closeNavigation} aria-keyshortcuts="[" title={`${t().appShell.closeNavigation} ([)`} onclick={onToggle}>
         <PanelLeftClose size={16} aria-hidden="true" />
       </button>
     </div>
-    {#if context}<div class="ca-sidenav__top">{@render context()}</div>{/if}
-    {#if top}<div class="ca-sidenav__top">{@render top()}</div>{/if}
+    {#if context}<div class="ca-sidenav__top">{@render context({ collapsed: false })}</div>{/if}
+    {#if top}<div class="ca-sidenav__top">{@render top({ collapsed: false })}</div>{/if}
     <nav class="ca-sidenav__nav" aria-label={t().appShell.sectionNavigation}>
       {#each modules as mod, i (mod.id)}
         {#if leafCount(mod) <= 1}
@@ -98,7 +98,7 @@
         {/if}
       {/each}
     </nav>
-    {#if bottom}<div class="ca-sidenav__foot">{@render bottom()}</div>{/if}
+    {#if bottom}<div class="ca-sidenav__foot">{@render bottom({ collapsed: false })}</div>{/if}
   </aside>
 {/if}
 
@@ -106,8 +106,8 @@
   <button type="button" class="ca-sidenav__toggle ca-sidenav__toggle--rail" aria-label={t().appShell.openNavigation} aria-keyshortcuts="[" title={`${t().appShell.openNavigation} ([)`} onclick={onToggle}>
     <PanelLeftOpen size={16} aria-hidden="true" />
   </button>
-  {@render context?.()}
-  {@render top?.()}
+  {@render context?.({ collapsed: true })}
+  {@render top?.({ collapsed: true })}
 {/snippet}
 
 {#if !open && extra <= 1}
