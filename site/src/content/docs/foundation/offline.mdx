@@ -274,11 +274,31 @@ createPushWorker({
 | `notificationclick` | Closes the notification, navigates a window the app already has (a tab on `/login` or the offline page needs no listener in the page) and focuses it, or opens one. The URL is checked against `allow`; another origin, a path outside the list or a malformed URL opens `root`. |
 | `pushsubscriptionchange` | With `api`: subscribes again with the key of the old subscription (else `api.publicKey()`) and calls `api.save`. Without `api` no handler is registered. |
 
+### A click without reloading
+
+By default the open window loads the URL again, which drops unsaved in-memory state. With `click: "message"` the worker focuses it and posts `{ type: "navigate", url }` (the URL already checked), and `followPushClicks` hands the path to your router. With no window, one opens. A page that does not answer within 2 s (no `followPushClicks`) is navigated as by default.
+
+```ts
+// src/service-worker.ts
+createPushWorker({ title: "Acme Comercial", click: "message" });
+```
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { followPushClicks } from "@codeatlasdev/ui/offline";
+
+  $effect(() => followPushClicks(goto));
+</script>
+```
+
 <Props for="none" title="createPushWorker options" rows={[
   { name: "title", type: "string", description: "Title of a push that carries none: the name of your app." },
   { name: "icon", type: "string", description: "Icon of a push that carries none: the 192 px app icon." },
   { name: "allow", type: "(string | RegExp)[]", description: "Where a click may go. A string matches the start of the path. Unset, every path of this origin." },
   { name: "root", type: "string", default: "'/'", description: "Where a click goes when its URL is not allowed." },
+  { name: "click", type: "'navigate' | 'message'", default: "'navigate'", description: "`'message'` hands the URL to the open page (`followPushClicks`) instead of loading it again." },
   { name: "api", type: "{ publicKey, save }", description: "The same transport as the page; enables `pushsubscriptionchange`." },
   { name: "worker", type: "PushScope", description: "The worker global scope; `self` when omitted. Tests pass a fake." },
 ]} />
