@@ -11,7 +11,7 @@ order: 43
 npx -y -p @codeatlasdev/ui codeatlas-ui check src
 ```
 
-In a project that has the package installed, `./node_modules/.bin/codeatlas-ui check` is the same command. Write the package in the command (`-p @codeatlasdev/ui`): `bunx codeatlas-ui` on its own downloads a different package.
+In a project that has the package installed, `./node_modules/.bin/codeatlas-ui check` is the same command. Without it, name the package in the command (`-p @codeatlasdev/ui`): there is no package called `codeatlas-ui`.
 
 ## What it checks
 
@@ -74,7 +74,7 @@ src/routes/orders/+page.svelte:7:9 unknown-prop: `Button` has no prop `varient` 
 
 ### Hooks: `--emit`
 
-Each agent reads a different JSON from a hook. `--emit <agent>` prints the right one, so a hook is a single command. Add `-stop` for the hook that runs before the agent declares it is done: it blocks the stop once with the findings, and lets it end when the agent says the stop already continued (`stop_hook_active`).
+Each agent reads a different JSON from a hook. `--emit <agent>` prints the right one, so a hook is a single command. Add `-stop` for the hook that runs before the agent declares it is done: it sends the agent back with the findings, at most 3 times in a row.
 
 | Agent | `--emit` | After an edit (stdout) | Before it stops (`-stop`) |
 |---|---|---|---|

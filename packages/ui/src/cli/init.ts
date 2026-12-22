@@ -4,6 +4,7 @@ import { VIEWPORT_SETS, VIEWPORTS } from "../lib/testing/viewports.ts";
 import { initAgents } from "./agents/index.ts";
 import { unifiedDiff } from "./diff.ts";
 import { astroNotes, astroSteps } from "./init-astro.ts";
+import { packageStep } from "./init-package.ts";
 import { OFFLINE_PAGE_TS, offlinePage, ROBOTS_ROUTE, SITEMAP_ROUTE } from "./init-routes.ts";
 import { KIT_HISTORY_NOTE, usesHistoryLayers } from "./init-runtime.ts";
 import {
@@ -59,32 +60,12 @@ export function kitMajor(root: string): number {
  * Import specifier for a module under `src/lib`, from a file in `src/`. Kit 3 removed `$lib` (using
  * it is a build error), and Kit 2 resolves the same `#lib/*` subpath import (Vite and TypeScript's
  * bundler resolution read `package.json#imports`), so init adds the `#lib/*` map to package.json
- * (`kitPackagePatch`) on both and writes `#lib/<name>.ts`: one spelling, the one the recipes use.
+ * (`packageStep`) on both and writes `#lib/<name>.ts`: one spelling, the one the recipes use.
  * The extension is written because neither the map nor Node's native config loader add one. An
  * existing Kit 2 app's own `$lib` imports keep working and are never rewritten.
  */
 function libImport(_root: string, name: string): string {
 	return `#lib/${name}.ts`;
-}
-
-/**
- * package.json for a SvelteKit app. `scripts.prepare` runs `svelte-kit sync` after every install:
- * without the generated types svelte-check cannot resolve `$app/tsconfig` (Kit 3) or
- * `.svelte-kit/tsconfig.json` (Kit 2) on a fresh clone. Both also get `imports["#lib/*"]` (#515).
- * Anything the app already has is kept, never replaced.
- */
-function kitPackagePatch() {
-	return (src: string): string | null => {
-		const pkg = JSON.parse(src);
-		const needImports = !(pkg.imports && "#lib/*" in pkg.imports);
-		const needPrepare = !pkg.scripts?.prepare;
-		if (!needImports && !needPrepare) return src;
-		const next = { ...pkg };
-		if (needImports) next.imports = { ...pkg.imports, "#lib/*": "./src/lib/*" };
-		if (needPrepare) next.scripts = { ...pkg.scripts, prepare: "svelte-kit sync" };
-		const indent = src.match(/^(\s+)"/m)?.[1] ?? "\t";
-		return `${JSON.stringify(next, null, indent)}\n`;
-	};
 }
 
 /**
@@ -557,12 +538,7 @@ function sveltekitSteps(root: string, pwa: boolean, history: boolean): Step[] {
 		(e): e is string => !!e
 	);
 	const steps: Step[] = [
-		{
-			path: "package.json",
-			patch: kitPackagePatch(),
-			manual:
-				'Add `"scripts": { "prepare": "svelte-kit sync" }` and `"imports": { "#lib/*": "./src/lib/*" }` to package.json.',
-		},
+		packageStep(root, true),
 		themeStep("src/lib/theme.ts", THEME_TS, existing),
 		{ path: "src/lib/messages.ts", create: messagesNew(pwa), patch: messagesPatch(pwa) },
 		{
@@ -779,8 +755,8 @@ export function init(
 		fw === "sveltekit"
 			? sveltekitSteps(root, pwa, history)
 			: fw === "astro"
-				? astroSteps(root)
-				: viteSpaSteps(root);
+				? [packageStep(root), ...astroSteps(root)]
+				: [packageStep(root), ...viteSpaSteps(root)];
 	const changeNotes: string[] = [];
 	for (const step of other.length ? [...base, ...withSteps(other)] : base) {
 		if (step.note) {

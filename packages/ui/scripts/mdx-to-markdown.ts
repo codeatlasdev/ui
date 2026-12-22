@@ -6,6 +6,7 @@ import {
 	type Strength,
 } from "../../../site/src/data/evidence/references.ts";
 import { topicsMarkdown } from "./manifest/rules.ts";
+import { expandCards } from "./mdx-tabs.ts";
 
 /**
  * Raw `.svelte` demo sources by import name, for the `<Demo src={XSrc}>` examples of one MDX page.
@@ -81,7 +82,7 @@ export function mdxToMarkdown(mdx: string, sources: Record<string, string> = {})
 	let claimClose = ""; // the scope line to emit at the </Claim> that closes the open claim
 	let inClaim = false;
 	let limitsReviewed = "";
-	for (const raw of mdx.split("\n")) {
+	for (const raw of expandCards(mdx).split("\n")) {
 		const fence = raw.match(/^(\s*)```/);
 		if (fence) {
 			inFence = !inFence;
@@ -172,8 +173,7 @@ export function mdxToMarkdown(mdx: string, sources: Record<string, string> = {})
 		}
 		// An MDX comment on its own line (`{/* … */}`) is for editors, not readers.
 		if (/^\{\/\*.*\*\/\}$/.test(line)) continue;
-		// Any other JSX tag (<Steps>, </Callout>, <LinkCard ... />, <CodeGroup .../>) is layout only.
-		// A tag that does not end on its own line (multi-line props) is skipped until its closing `>`.
+		// Any other JSX tag (<Steps>, </Callout>) is layout only: skipped up to its closing `>`, lines below included.
 		if (/^<\/?[A-Z]/.test(line)) {
 			if (!line.endsWith(">")) skipping = true;
 			continue;

@@ -31,6 +31,7 @@ export const ENTRY_PAGES = {
 	choosing: "getting-started/choosing",
 	workarounds: "getting-started/workarounds",
 	install: "getting-started/installation",
+	agents: "getting-started/agents",
 	aiAgents: "getting-started/ai-agents",
 	reporting: "getting-started/reporting",
 } as const;

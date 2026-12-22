@@ -54,6 +54,7 @@
 		"**/*.css"
 	],
 	"bin": {
+		"ui": "./dist/bin/codeatlas-ui.js",
 		"codeatlas-ui": "./dist/bin/codeatlas-ui.js",
 		"ca-ui-mcp": "./dist/bin/ca-ui-mcp.js"
 	},

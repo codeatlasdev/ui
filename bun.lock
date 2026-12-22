@@ -29,6 +29,7 @@
       "name": "@codeatlasdev/ui",
       "version": "5.1.0",
       "bin": {
+        "ui": "./dist/bin/codeatlas-ui.js",
         "codeatlas-ui": "./dist/bin/codeatlas-ui.js",
         "ca-ui-mcp": "./dist/bin/ca-ui-mcp.js",
       },

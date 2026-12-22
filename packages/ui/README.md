@@ -24,15 +24,16 @@ It is also built to be read by coding agents: the package ships an MCP server, a
 ## How do I install it?
 
 ```sh
-bunx @codeatlasdev/ui init --write
+bun add @codeatlasdev/ui
+bunx @codeatlasdev/ui init --write     # npm: npx @codeatlasdev/ui init --write
 ```
 
-`init` detects SvelteKit 2, SvelteKit 3 or Astro and wires everything: the stylesheet, the theme, dark mode with no white flash on first paint, error pages and the server hook. Prefer to do it by hand? `bun add @codeatlasdev/ui`, then follow [installation](https://ui.codeatlas.com.br/docs/getting-started/installation/).
+`init` detects SvelteKit 2, SvelteKit 3, Astro or Vite + Svelte and wires everything: the stylesheet, the theme, dark mode with no white flash on first paint, error pages and the server hook. Prefer to do it by hand? Follow [installation](https://ui.codeatlas.com.br/docs/getting-started/installation/).
 
-Using a coding agent? `init --agents` also sets up its MCP server, skills and AGENTS.md block. In Claude Code:
+Do you build with Claude Code, Codex, Cursor or another agent? Add `--agents auto`: it also gets the skills, the MCP server and a check that runs after every edit. [What happens next](https://ui.codeatlas.com.br/docs/getting-started/agents/).
 
-```
-/plugin install codeatlas-ui --marketplace codeatlasdev/ui
+```sh
+bunx @codeatlasdev/ui init --agents auto --write
 ```
 
 ## How do I build a full page?

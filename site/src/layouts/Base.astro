@@ -16,8 +16,10 @@ interface Props {
 	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 	/** Off when the page hosts a package shell (DocsShell, AppShellLayout, AuthLayout): it renders its own skip link and `#main`. */
 	skipLink?: boolean;
+	/** The page as plain text for an agent. Without one the page names `/llms.txt`, the index of them all. */
+	twin?: string;
 }
-const { title, description, noindex = false, jsonLd, skipLink = true } = Astro.props;
+const { title, description, noindex = false, jsonLd, skipLink = true, twin } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Placeholder: the og-cards integration renders this page's card after the build and rewrites the
 // URL to its hashed name (scripts/og-integration.ts).
@@ -52,7 +54,7 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 		<meta name="twitter:image" content={ogImage} />
 		<Fragment set:html={iconLinks(brand)} />
 		<link rel="sitemap" href="/sitemap-index.xml" />
-		<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable docs" />
+		<link rel="alternate" type="text/plain" href={twin ?? "/llms.txt"} title={twin ? "This page as text" : "Every page as text"} />
 		{ld && <script type="application/ld+json" set:html={ld} />}
 		<slot name="head" />
 	</head>
