@@ -8,6 +8,7 @@
  *   optional-peer      an entry point imported while the peer it needs is not installed
  *   part-override      app CSS on a `.ca-*` class that is not a stable part
  *   unknown-token      a `var(--ca-*)` nobody defines
+ *   token-kind         a token in a property of another kind (`color` set to a `font` shorthand)
  *   touching-blocks    two fields straight in a `Card` with no `gap`
  *   sheet-import       a class of an opt-in style sheet (`.ca-clamp`) the app never imports
  *

@@ -12,6 +12,8 @@ const tokensCss = read("styles/tokens.css");
 const utilitiesCss = read("styles/type-roles.css");
 
 const ROLES = ["title", "heading", "body", "label", "caption", "num"] as const;
+/** `--ca-text-body` is the colour of long text, so the `font` of that role has its own name (#2230). */
+const shorthandOf = (role: string) => `--ca-text-${role}${role === "body" ? "-font" : ""}`;
 const PARTS = ["size", "leading", "tracking", "weight"] as const;
 
 /** Declarations of the `:root, [data-ca-tokens]` derived block and of the first `:root` block. */
@@ -34,7 +36,7 @@ describe("role tokens (#375)", () => {
 			caption: "--ca-font-size-caption",
 		};
 		for (const role of ROLES) {
-			const v = shorthands[`--ca-text-${role}`] ?? "";
+			const v = shorthands[shorthandOf(role)] ?? "";
 			const size = legacy[role]
 				? `var(${legacy[role]})`
 				: `var(--ca-text-${role}-size, var(--ca-font-size-`;
@@ -60,7 +62,7 @@ describe("role tokens (#375)", () => {
 	it("ships a utility per role, in the utilities layer file", () => {
 		for (const role of ROLES) {
 			const rule = new RegExp(`\\.ca-text-${role}\\s*\\{([^}]*)\\}`).exec(utilitiesCss)?.[1] ?? "";
-			expect(rule, role).toContain(`font: var(--ca-text-${role})`);
+			expect(rule, role).toContain(`font: var(${shorthandOf(role)})`);
 			expect(rule, role).toContain(
 				`letter-spacing: var(--ca-${role === "label" ? "label" : `text-${role}`}-tracking`
 			);

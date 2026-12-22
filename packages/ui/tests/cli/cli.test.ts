@@ -838,7 +838,7 @@ describe("init --with lint,e2e (#383)", () => {
 		const root = base();
 		expect(withFlags(root, ["lint"])).toBe(true);
 		const pkg = JSON.parse(read(root, "package.json"));
-		expect(pkg.scripts["lint:ui"]).toBe("codeatlas-ui lint src");
+		expect(pkg.scripts["check:ui"]).toBe("codeatlas-ui check");
 		expect(pkg.scripts["check:ca"]).toBe("codeatlas-ui workarounds --strict src");
 		expect(read(root, "ui-guard.config.json")).toContain('"allow"');
 	});
@@ -861,14 +861,14 @@ describe("init --with lint,e2e (#383)", () => {
 		const root = project({
 			"package.json": JSON.stringify({
 				devDependencies: { "@sveltejs/kit": "^2.0.0" },
-				scripts: { "lint:ui": "my-guard" },
+				scripts: { "check:ui": "my-guard" },
 			}),
 			"vite.config.ts": VITE,
 			"playwright.config.ts": "// mine\n",
 		});
 		withFlags(root, ["lint", "e2e"]);
 		withFlags(root, ["lint", "e2e"]);
-		expect(JSON.parse(read(root, "package.json")).scripts["lint:ui"]).toBe("my-guard");
+		expect(JSON.parse(read(root, "package.json")).scripts["check:ui"]).toBe("my-guard");
 		expect(read(root, "playwright.config.ts")).toBe("// mine\n");
 	});
 

@@ -37,7 +37,7 @@ export const motion: RuleTopic = {
 			check:
 				"The duration of a transition that dismisses or collapses an element is shorter than the one that shows it.",
 			why: "An exit takes less attention than the next task, so a slow one makes the screen feel sluggish.",
-			fix: "Exit with `--ca-duration-fast` and `--ca-ease-accelerate`, enter with `--ca-duration-base` and `--ca-ease-decelerate`.",
+			fix: "Exit with `--ca-duration-fast` and `--ca-ease-accelerate`.",
 			strength: "guideline",
 			sources: ["G12"],
 			severity: "warn",
@@ -49,7 +49,7 @@ export const motion: RuleTopic = {
 			check:
 				"With `prefers-reduced-motion: reduce`, no animation moves, scales, blurs or loops: `transform` and `filter` do not animate.",
 			why: "Movement, zoom and blur can trigger dizziness and nausea for people with vestibular disorders.",
-			fix: "Wrap movement in `@media (prefers-reduced-motion: no-preference)` and fade instead; the core components already switch off their own motion.",
+			fix: "Wrap movement in `@media (prefers-reduced-motion: no-preference)` and fade instead.",
 			strength: "guideline",
 			sources: ["H07", "E09", "M06"],
 			severity: "error",
@@ -97,7 +97,7 @@ export const motion: RuleTopic = {
 			id: "no-early-spinner",
 			title: "No spinner for a wait under about a second",
 			check: "A spinner or loading state shows only after about 1 s of waiting.",
-			why: "About one second keeps a person's flow of thought unbroken; a spinner that flashes for 200 ms is noise.",
+			why: "About one second keeps a person's flow of thought unbroken.",
 			fix: "Delay the indicator (`LoadingBoundary` takes a `delay` and a `minDuration`) and show a `Skeleton` of the final shape instead of a bare `Spinner`.",
 			strength: "practice",
 			sources: ["N11"],

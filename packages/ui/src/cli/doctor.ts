@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
+import { guardCommands, lintGuardFinding, selectorFinding } from "./doctor-guard.ts";
 import { optionalPeerFindings, sheetFindings } from "./doctor-imports.ts";
 import { spaFindings } from "./doctor-spa.ts";
 import {
@@ -31,7 +32,6 @@ export interface Finding {
 interface Pkg {
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
-	scripts?: Record<string, string>;
 }
 
 export interface DoctorOptions {
@@ -100,27 +100,6 @@ function markerFindings(files: string[], root: string, fix: boolean): Finding[] 
 			);
 	}
 	return fix ? [] : out;
-}
-
-/** A `.ca-*` selector in app CSS with no gate: `workarounds --strict` is that gate. */
-function selectorFinding(files: string[], root: string, scripts: string): Finding[] {
-	if (scripts.includes("workarounds")) return [];
-	for (const file of files.filter((f) => /\.(css|svelte|astro)$/.test(f))) {
-		const src = readFileSync(file, "utf8");
-		const m = src.match(/(^|[\s,>}:)])\.ca-[a-z][\w-]*\s*[{,:.[]/m);
-		if (m?.index !== undefined)
-			return [
-				{
-					id: "ca-selectors",
-					level: "warn",
-					message: "app CSS targets .ca-* classes and no script checks they are stable parts",
-					fix: 'add "check:ca": "codeatlas-ui workarounds --strict" to package.json scripts and run it in CI',
-					file: relPosix(root, file),
-					line: lineOf(src, m.index),
-				},
-			];
-	}
-	return [];
 }
 
 /** The keys of ${group} in English, the shape every other locale is merged over. */
@@ -194,21 +173,6 @@ function localeFindings(files: string[], root: string): Finding[] {
 	return out;
 }
 
-/** An app with no UI guard script has no gate on hex colors, raw px or literal text in its templates. */
-function lintGuardFinding(scripts: string): Finding[] {
-	return /codeatlas-ui lint|ui-guard/.test(scripts)
-		? []
-		: [
-				{
-					id: "lint-guard",
-					level: "warn",
-					message:
-						"no UI guard script: hex colors, raw px and literal text in templates go unchecked",
-					fix: "run init --with lint --write (adds lint:ui: codeatlas-ui lint src)",
-				},
-			];
-}
-
 export function runDoctor(
 	root: string,
 	{ fix = false, log = console.log, sheetOf = new Map(), profile }: DoctorOptions = {}
@@ -232,7 +196,7 @@ export function runDoctor(
 			.map((f) => join(root, f))
 			.filter(existsSync)
 	);
-	const scripts = JSON.stringify(pkg.scripts ?? {});
+	const commands = guardCommands(root);
 	const web = loadGuardConfig(join(root, "ui-guard.config.json"), profile).profile === "web";
 
 	const findings = [
@@ -245,9 +209,9 @@ export function runDoctor(
 		...(web ? [...viewportFinding(root), ...rootFontFindings(files, root)] : []),
 		...sheetFindings(files, root, sheetOf),
 		...markerFindings(files, root, fix),
-		...selectorFinding(files, root, scripts),
+		...selectorFinding(files, root, commands),
 		...localeFindings(files, root),
-		...lintGuardFinding(scripts),
+		...lintGuardFinding(commands),
 	];
 	for (const f of findings) {
 		const at = f.file ? `${f.file}${f.line ? `:${f.line}` : ""} ` : "";

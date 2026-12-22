@@ -1,6 +1,7 @@
 import { stablePartNames } from "../../lib/testing/parts.ts";
 import { optInSheets, type Stylesheet } from "./sheets.ts";
 import { libraryTokens } from "./styling.ts";
+import type { TokenKind } from "./token-kinds.ts";
 
 /** The package name every check looks for in an import. */
 export const PACKAGE = "@codeatlasdev/ui";
@@ -36,6 +37,8 @@ export interface Catalog {
 	partOwner: Map<string, string>;
 	/** Every `--ca-*` the library defines: its tokens and the components' variables. Absent: not known, not checked. */
 	tokens?: Set<string>;
+	/** The kind of each token that has one (`token-kind`). */
+	kinds: ReadonlyMap<string, TokenKind>;
 }
 
 export interface CatalogInput {
@@ -57,7 +60,7 @@ export interface CatalogInput {
 		stylesheets?: Stylesheet[];
 	};
 	/** `tokens.json`: the theme tokens. */
-	tokens?: { tokens: { name: string }[] };
+	tokens?: { tokens: { name: string; kind?: TokenKind }[] };
 	/** The text of the package's style sheets: the knobs they declare or read with a default are public too. */
 	stylesCss?: string;
 	/** Keys of `package.json` `exports`: `.`, `./charts`, `./styles/presets/*.css`. */
@@ -118,8 +121,19 @@ export function buildCatalog({
 			variables,
 			stylesCss
 		);
+	const kinds = new Map(tokens?.tokens.flatMap((t) => (t.kind ? [[t.name, t.kind] as const] : [])));
 	const sheetOf = optInSheets(parts.stylesheets);
-	return { components, exportsAt, homes, entries, sheetOf, stableParts, partOwner, tokens: known };
+	return {
+		components,
+		exportsAt,
+		homes,
+		entries,
+		sheetOf,
+		stableParts,
+		partOwner,
+		tokens: known,
+		kinds,
+	};
 }
 
 /** The component `name` imported from `spec`, when the manifest has it. */

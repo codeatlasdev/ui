@@ -249,7 +249,7 @@ describe("doctor", () => {
 		});
 		const f = r.findings.find((x) => x.id === "ca-selectors");
 		expect(f?.level).toBe("warn");
-		expect(f?.fix).toContain("workarounds --strict");
+		expect(f?.fix).toContain("codeatlas-ui check");
 		expect(r.code).toBe(0);
 	});
 
@@ -288,7 +288,59 @@ describe("doctor", () => {
 		});
 		const f = bare.findings.find((x) => x.id === "lint-guard");
 		expect(f?.level).toBe("warn");
-		expect(f?.fix).toContain("init --with lint");
+		expect(f?.fix).toContain("codeatlas-ui check");
+	});
+
+	describe("a guard the app does not run itself (#2220)", () => {
+		const BARE = JSON.parse(HEALTHY["package.json"]);
+		const app = (scripts: object, name = "@acme/site") =>
+			Object.fromEntries(
+				Object.entries({
+					...HEALTHY,
+					"package.json": JSON.stringify({ ...BARE, name, scripts }),
+					"src/app.css": ".ca-btn { height: 40px }\n",
+				}).map(([p, c]) => [`apps/site/${p}`, c])
+			);
+		const ids = (root: object, files: Record<string, string>) => {
+			const dir = project({ "package.json": JSON.stringify(root), ...files });
+			return runDoctor(join(dir, "apps/site"), { log: () => {} }).findings.map((f) => f.id);
+		};
+		const BOTH = ["ca-selectors", "lint-guard"];
+
+		it("the app's own `check` covers the lint rules and the selectors", () => {
+			expect(ids({}, app({ "check:ui": "codeatlas-ui check" }))).toEqual([]);
+			expect(ids({}, app({ "lint:ui": "bunx @codeatlasdev/ui lint src" }))).toEqual([
+				"ca-selectors",
+			]);
+		});
+
+		it.each([
+			["a root script", { check: "cd apps/site && codeatlas-ui check" }, {}],
+			[
+				"a root script by package name",
+				{ check: "bun --filter @acme/site x codeatlas-ui check" },
+				{},
+			],
+			[
+				"a file a root script runs",
+				{ check: "bun scripts/check.ts" },
+				{ "scripts/check.ts": 'run(["codeatlas-ui", "check"], { cwd: "apps/site" });' },
+			],
+			[
+				"a file that visits every app",
+				{ check: "node ./scripts/ui.mjs" },
+				{ "scripts/ui.mjs": "for (const dir of apps) sh(`codeatlas-ui check`, dir);" },
+			],
+		])("sees %s", (_, scripts, files) => {
+			expect(ids({ workspaces: ["apps/*"], scripts }, { ...app({}), ...files })).toEqual([]);
+		});
+
+		it("still warns when the root guards another app, or nothing", () => {
+			const other = { "apps/admin/package.json": HEALTHY["package.json"], ...app({}) };
+			const scripts = { check: "cd apps/admin && codeatlas-ui check" };
+			expect(ids({ workspaces: ["apps/*"], scripts }, other)).toEqual(BOTH);
+			expect(ids({ workspaces: ["apps/*"], scripts: { check: "tsc" } }, app({}))).toEqual(BOTH);
+		});
 	});
 
 	it("the installation page documents exactly the finding ids doctor can emit", () => {
@@ -303,7 +355,7 @@ describe("doctor", () => {
 					.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g),
 			].map((m) => m[1])
 		);
-		const source = ["doctor.ts", "doctor-imports.ts", "doctor-wiring.ts", "doctor-spa.ts"]
+		const source = ["doctor.ts", "doctor-imports.ts", "doctor-wiring.ts", "doctor-spa.ts", "doctor-guard.ts"]
 			.map((f) => readFileSync(join(import.meta.dir, "../../src/cli", f), "utf8"))
 			.join("\n");
 		const emitted = new Set([...source.matchAll(/id: "([a-z-]+)"/g)].map((m) => m[1]));

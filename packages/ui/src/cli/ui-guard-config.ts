@@ -17,6 +17,10 @@ export interface GuardConfig {
 	stopAudit: boolean;
 	/** `"scale": { "font-size": [11, 12, 13] }`: the px each property may set; `px` reports the rest, in any profile (#1797). */
 	scale: Record<string, number[]>;
+	/** `"breakpoints": [768, 1025]`: the widths this app's layout changes at, besides the library's (#2231). */
+	breakpoints: number[];
+	/** `"motion": { "maxDurationMs": 1200 }`: how long its transitions and finite animations may last (#2231). */
+	motion: { maxDurationMs?: number };
 }
 
 export const PROFILES: readonly RuleProfile[] = ["web", "native"];
@@ -96,6 +100,24 @@ const outside = (profile: RuleProfile): GuardRule[] =>
 			: []
 	);
 
+const positive = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
+
+/** `"breakpoints"`: a list of px, each the first width of a layout. */
+function breakpointsOf(raw: unknown = []): number[] {
+	if (!Array.isArray(raw) || !raw.every(positive))
+		throw new Error(`${NAME}: breakpoints must be a list of px numbers, such as [768, 1025]`);
+	return raw;
+}
+
+/** `"motion"`: only `maxDurationMs` exists, so any other key is a typo. */
+function motionOf(raw: unknown = {}): GuardConfig["motion"] {
+	const { maxDurationMs, ...rest } = Object(raw) as Record<string, unknown>;
+	const ok = maxDurationMs === undefined || positive(maxDurationMs);
+	if (raw !== Object(raw) || !ok || Object.keys(rest).length)
+		throw new Error(`${NAME}: motion must be such as { "maxDurationMs": 1200 }`);
+	return raw as GuardConfig["motion"];
+}
+
 /**
  * Reads `ui-guard.config.json` (an absent file is an empty config); `profile` (`--profile`) wins over the file's.
  * Throws naming the file and the entry that is wrong (a `forbiddenTerms` entry that is not a word or
@@ -129,6 +151,8 @@ export function loadGuardConfig(file: string, profile?: string): GuardConfig {
 		profile: kind,
 		stopAudit: raw.stopAudit === true,
 		scale: scale as Record<string, number[]>,
+		breakpoints: breakpointsOf(raw.breakpoints),
+		motion: motionOf(raw.motion),
 	};
 }
 
