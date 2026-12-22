@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, describe, expect, it, spyOn } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register();
@@ -56,9 +56,13 @@ describe("collectFocusStops", () => {
 		const el = field(20);
 		let y = 20;
 		el.getBoundingClientRect = () => new DOMRect(8, ++y, 200, 32);
-		const t0 = performance.now();
-		await collectFocusStops(pageOver([el]), 1);
-		expect(performance.now() - t0).toBeLessThan(1500);
+		// Each look at the clock is 100 ms later: the verdict is how often it reads the field, not how fast this ran.
+		let now = 0;
+		const clock = spyOn(performance, "now").mockImplementation(() => (now += 100));
+		const stops = await collectFocusStops(pageOver([el]), 1).finally(() => clock.mockRestore());
+		expect(stops).toHaveLength(1);
+		expect(y - 20).toBeGreaterThan(2);
+		expect(y - 20).toBeLessThanOrEqual(10);
 	});
 });
 
