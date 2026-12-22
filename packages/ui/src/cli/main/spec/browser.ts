@@ -31,8 +31,9 @@ export const BROWSER_SPECS = {
 		},
 	},
 	compare: {
+		cannotRun: 2,
 		about:
-			"Diff boxes, computed styles and pixels of the same elements on two pages, sorted by deviation.",
+			"Diff boxes, computed styles and pixels of the same elements on two pages, sorted by deviation. Exit 0 equal, 1 a deviation, 2 could not run.",
 		args: "<urlA> <urlB>",
 		options: {
 			"selector <list>": "CSS selectors, comma separated (default: every [data-testid])",

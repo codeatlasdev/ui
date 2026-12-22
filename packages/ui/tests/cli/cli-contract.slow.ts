@@ -4,6 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { COMMAND_NAMES } from "../../src/cli/main/run.ts";
 
+/** What a command exits with when it could not run: 1, but 2 where 1 already means a finding (#2178). */
+const cannotRun = (name: string) => (name === "lint" || name === "compare" ? 2 : 1);
+
 // #2171: `init --write --help` wrote files and `lint --ruls px` said clean. Every command answers --help and refuses
 // an option it does not have before it touches the project.
 const BIN = join(import.meta.dir, "../../bin/codeatlas-ui.ts");
@@ -34,7 +37,7 @@ describe("every codeatlas-ui command answers --help and refuses what it does not
 				const wrong = cli(name, "--no-such-option");
 				expect(wrong.err).toContain(`${name}: unknown option --no-such-option`);
 				expect(wrong.out).toBe("");
-				expect(wrong.code).toBe(1);
+				expect(wrong.code).toBe(cannotRun(name));
 				expect(tree()).toEqual(before);
 			},
 			20_000
@@ -51,8 +54,20 @@ describe("every codeatlas-ui command answers --help and refuses what it does not
 		for (const name of ["lint", "migrate", "migrate-react", "workarounds"]) {
 			const r = cli(name, "nope");
 			expect(r.err).toContain(`${name}: nope does not exist`);
-			expect(r.code).toBe(1);
+			expect(r.code).toBe(cannotRun(name));
 		}
 		expect(cli("lint").out).toContain("src/App.svelte:1 inline-style");
+	});
+
+	it("an option is used or refused, never ignored (#2178)", () => {
+		expect(cli("doctor", "--agents", "claude").err).toContain('unexpected argument "claude"');
+		expect(cli("compare", "http://a").code).toBe(2);
+		const css = ":root { --background: #fff; --foreground: #000; }\n";
+		mkdirSync(join(app, "inner"));
+		writeFileSync(join(app, "inner/t.css"), css);
+		cli("tokens", "import", "t.css", "--dir", "inner", "--out", "theme.ts");
+		const made = tree().filter((f) => f.endsWith("theme.ts"));
+		rmSync(join(app, "inner"), { recursive: true });
+		expect(made).toEqual([join("inner", "theme.ts")]);
 	});
 });

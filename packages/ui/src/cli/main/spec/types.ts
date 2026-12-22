@@ -4,6 +4,8 @@ export interface CommandSpec {
 	/** Its plain arguments as usage shows them; a command without this takes none. */
 	args?: string;
 	options?: Record<string, string>;
+	/** The exit code when it could not run (default 1): 2 where 1 means it found something. */
+	cannotRun?: 2;
 }
 
 /** Of every command that takes `--dir`. */
