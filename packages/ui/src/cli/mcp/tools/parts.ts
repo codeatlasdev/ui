@@ -3,7 +3,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findEquivalent } from "../../equivalents.ts";
 import { migrationMarkdown } from "../../migrations.ts";
-import { partsFile, migrations, equivalents, text, fail, squash } from "../data.ts";
+import { partsFile, migrations, equivalents, text, fail } from "../data.ts";
+import { args, didYouMean, squash } from "../input.ts";
 
 export function registerPartsTools(server: McpServer): void {
 	server.registerTool(
@@ -11,7 +12,7 @@ export function registerPartsTools(server: McpServer): void {
 		{
 			description:
 				"The official override surface of a component or a shipped style sheet: stable ca-* parts (classes you may target in app CSS), component-scoped CSS variables and data-* attributes, plus the internal parts that may change in any release. Use it before writing a `.ca-*` selector: a part not listed as stable is not safe across releases (open an issue and mark the workaround). `component` is case-insensitive and also takes a sheet (`prose`, `utilities`, `styles/text.css`); without it, lists every component and sheet with its counts.",
-			inputSchema: { component: z.string().optional() },
+			inputSchema: args({ component: z.string().optional() }),
 		},
 		({ component }) => {
 			const all = [...partsFile.components, ...partsFile.stylesheets];
@@ -30,11 +31,9 @@ export function registerPartsTools(server: McpServer): void {
 				);
 			const hits = all.filter((c) => names(c.name).includes(squash(component)));
 			if (!hits.length) {
-				const near = all
-					.filter((c) => squash(c.name).includes(squash(component)))
-					.map((c) => c.name);
+				const known = all.map((c) => c.name);
 				return fail(
-					`No component "${component}" with styling hooks.${near.length ? ` Did you mean: ${near.join(", ")}?` : ""}`
+					`No component "${component}" with styling hooks.${didYouMean(component, known)}`
 				);
 			}
 			const code = (xs: string[]) => xs.map((x) => `\`${x}\``).join(" ");
@@ -64,7 +63,7 @@ export function registerPartsTools(server: McpServer): void {
 		{
 			description:
 				"Breaking changes between two majors of @codeatlasdev/ui, as before -> after with why and whether `bunx @codeatlasdev/ui migrate --from <from> --to <to> --write` rewrites it (`yes`), rewrites part of it and reports the rest (`partial`) or leaves it to you (`no`). `from` is the major the project is on, `to` the one it moves to (default: the newest). Call it before upgrading a project that is not on the latest major.",
-			inputSchema: { from: z.number().int().min(0), to: z.number().int().min(1).optional() },
+			inputSchema: args({ from: z.number().int().min(0), to: z.number().int().min(1).optional() }),
 		},
 		({ from, to }) => {
 			const newest = Math.max(...migrations.map((m) => m.major));
@@ -83,7 +82,7 @@ export function registerPartsTools(server: McpServer): void {
 		{
 			description:
 				"What replaces a React UI component (shadcn/ui, Radix, Base UI or MUI) in @codeatlasdev/ui: the target components with their import path, the prop renames, and for a component the library lacks, the gap issue and the workaround. `name` is the shadcn component (`Dialog`), a Radix/Base UI package (`@radix-ui/react-dialog`) or an MUI name (`Autocomplete`), case-insensitive. Without `name`, lists every shadcn component. Use it before porting a component, then `get_component` for the props.",
-			inputSchema: { name: z.string().optional() },
+			inputSchema: args({ name: z.string().optional() }),
 		},
 		({ name }) => {
 			if (!equivalents.length)

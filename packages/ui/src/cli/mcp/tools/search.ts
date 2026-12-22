@@ -10,6 +10,7 @@ import {
 	searchIndex,
 } from "../../../../scripts/index-search.ts";
 import { entries, noDemos, text, fail } from "../data.ts";
+import { args, demoId } from "../input.ts";
 
 export function registerSearchTools(server: McpServer): void {
 	const entryLine = (e: (typeof entries)[number]) =>
@@ -20,11 +21,11 @@ export function registerSearchTools(server: McpServer): void {
 		{
 			description:
 				"Search the gallery index: words (title, summary, aliases, components) plus facet filters. Several values of one facet are alternatives, different facets all apply. Facets: kind, subtype (`kind/subtype`), style, motion, interaction, layout, colorMode, density, tech, cost, component. Call list_facets for the values that exist. Returns `#id title — kind/subtype — summary`, best match first. Fetch the source with get_demo.",
-			inputSchema: {
+			inputSchema: args({
 				query: z.string().default(""),
 				filters: z.partialRecord(z.enum(FILTER_FACETS), z.array(z.string())).default({}),
 				limit: z.number().int().min(1).max(50).default(10),
-			},
+			}),
 		},
 		({ query, filters, limit }) => {
 			const hits = searchIndex(entries, { query, filters: filters as Filters });
@@ -39,10 +40,10 @@ export function registerSearchTools(server: McpServer): void {
 		{
 			description:
 				"Every filter facet of the gallery index with its values and entry counts, for search_ui. Pass a query or filters to get the counts for that selection (a facet's own choice is ignored, so its siblings stay listed). A value with count 0 would match nothing.",
-			inputSchema: {
+			inputSchema: args({
 				query: z.string().default(""),
 				filters: z.partialRecord(z.enum(FILTER_FACETS), z.array(z.string())).default({}),
-			},
+			}),
 		},
 		({ query, filters }) => {
 			if (!entries.length) return fail(noDemos);
@@ -67,13 +68,10 @@ export function registerSearchTools(server: McpServer): void {
 		{
 			description:
 				"Entries related to a numbered demo: the ones its sidecar names first, then those sharing its subtype, styles and components. Ids as `12`, `012` or `#012`. Returns `#id title — kind/subtype — summary`.",
-			inputSchema: { id: z.string(), limit: z.number().int().min(1).max(20).default(8) },
+			inputSchema: args({ id: z.string(), limit: z.number().int().min(1).max(20).default(8) }),
 		},
 		({ id, limit }) => {
-			const num = id.match(/^#?(\d{1,4})$/)?.[1];
-			const want =
-				num &&
-				(entries.find((e) => e.id === num.padStart(3, "0")) ?? entries.find((e) => e.id === num));
+			const want = entries.find((e) => e.id === demoId(id));
 			if (!want) return fail(entries.length ? `Unknown demo id "${id}"; use search_ui.` : noDemos);
 			const rel = relatedEntries(entries, want.id, limit);
 			return rel.length

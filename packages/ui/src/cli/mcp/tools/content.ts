@@ -3,7 +3,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { rules, TOPICS } from "../../../lib/rules/index.ts";
 import type { Rule } from "../../../lib/rules/types.ts";
-import { styles, noStyles, releases, noReleases, text, fail, squash } from "../data.ts";
+import { styles, noStyles, releases, noReleases, text, fail } from "../data.ts";
+import { args, squash } from "../input.ts";
 
 export function registerContentTools(server: McpServer): void {
 	server.registerTool(
@@ -11,7 +12,7 @@ export function registerContentTools(server: McpServer): void {
 		{
 			description:
 				'A design style of the library as markdown: where it comes from, its traits (type, colour, shape, depth, motion), do and don\'t, accessibility pitfalls with their sources and strength labels, where it fits, the `designStyle("<id>")` ThemeOptions recipe and a prompt. `name` is the style id or title (swiss, editorial, brutalism, sketchbook, glassmorphism, terminal; case-insensitive, forgives spaces and dashes). Without `name`, returns the digest of every style. A recipe is a proposal, not a measurement, and no claim says a style performs better.',
-			inputSchema: { name: z.string().optional() },
+			inputSchema: args({ name: z.string().optional() }),
 		},
 		({ name }) => {
 			// An imported binding is not narrowed inside the callbacks below: read it once.
@@ -33,7 +34,7 @@ export function registerContentTools(server: McpServer): void {
 		{
 			description:
 				"A release of @codeatlasdev/ui as markdown: what changed and why, the headline numbers with the conditions each was measured under, the behaviour changes to check after upgrading, the upgrade command and every merged change grouped by area with its pull request and issue. `version` is `4.6.0` (a leading `v` is accepted). Without `version`, returns the digest of every release, newest first. Call it before upgrading, to know what moves. For breaking changes across majors use get_migration.",
-			inputSchema: { version: z.string().optional() },
+			inputSchema: args({ version: z.string().optional() }),
 		},
 		({ version }) => {
 			if (!releases) return fail(noReleases);
@@ -64,7 +65,7 @@ export function registerContentTools(server: McpServer): void {
 		{
 			description:
 				"The interface rules of the library, from the one registry that also feeds the linters, the detectors and the audit: for each, what it checks, why, the fix (the component, prop or token), how well it is backed (standard, guideline, empirical, practice or heuristic, with the source ids) and what can decide it (a DOM detector, a static check, a lint rule, a person). `id` returns one rule (a finding's `rule`); `query` searches ids, titles, checks, reasons and fixes (`focus`, `padding`, `contrast`); with neither, lists every rule by topic. Use it when a finding names a rule and you need its reason, or before you write a screen to know what will be checked.",
-			inputSchema: { id: z.string().optional(), query: z.string().optional() },
+			inputSchema: args({ id: z.string().optional(), query: z.string().optional() }),
 		},
 		({ id, query }) => {
 			if (id) {

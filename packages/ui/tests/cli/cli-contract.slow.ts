@@ -19,6 +19,8 @@ writeFileSync(
 );
 writeFileSync(join(app, "src/App.svelte"), '<p style="color:#f00">x</p>\n');
 
+/** Each run takes 70 ms alone and seconds on a loaded machine, where the default 5 s is not enough for several. */
+const SEVERAL_RUNS = 30_000;
 const tree = () => readdirSync(app, { recursive: true }).map(String).sort();
 const before = tree();
 const cli = (...args: string[]) => {
@@ -40,34 +42,46 @@ describe("every codeatlas-ui command answers --help and refuses what it does not
 				expect(wrong.code).toBe(cannotRun(name));
 				expect(tree()).toEqual(before);
 			},
-			20_000
+			SEVERAL_RUNS
 		);
 
-	it("an unknown command says so, with the nearest one", () => {
-		const r = cli("chekc");
-		expect(r.err).toContain('unknown command "chekc". Did you mean check?');
-		expect(r.code).toBe(1);
-		expect(cli("toString").code).toBe(1);
-	});
+	it(
+		"an unknown command says so, with the nearest one",
+		() => {
+			const r = cli("chekc");
+			expect(r.err).toContain('unknown command "chekc". Did you mean check?');
+			expect(r.code).toBe(1);
+			expect(cli("toString").code).toBe(1);
+		},
+		SEVERAL_RUNS
+	);
 
-	it("a path that does not exist is not a pass", () => {
-		for (const name of ["lint", "migrate", "migrate-react", "workarounds"]) {
-			const r = cli(name, "nope");
-			expect(r.err).toContain(`${name}: nope does not exist`);
-			expect(r.code).toBe(cannotRun(name));
-		}
-		expect(cli("lint").out).toContain("src/App.svelte:1 inline-style");
-	});
+	it(
+		"a path that does not exist is not a pass",
+		() => {
+			for (const name of ["lint", "migrate", "migrate-react", "workarounds"]) {
+				const r = cli(name, "nope");
+				expect(r.err).toContain(`${name}: nope does not exist`);
+				expect(r.code).toBe(cannotRun(name));
+			}
+			expect(cli("lint").out).toContain("src/App.svelte:1 inline-style");
+		},
+		SEVERAL_RUNS
+	);
 
-	it("an option is used or refused, never ignored (#2178)", () => {
-		expect(cli("doctor", "--agents", "claude").err).toContain('unexpected argument "claude"');
-		expect(cli("compare", "http://a").code).toBe(2);
-		const css = ":root { --background: #fff; --foreground: #000; }\n";
-		mkdirSync(join(app, "inner"));
-		writeFileSync(join(app, "inner/t.css"), css);
-		cli("tokens", "import", "t.css", "--dir", "inner", "--out", "theme.ts");
-		const made = tree().filter((f) => f.endsWith("theme.ts"));
-		rmSync(join(app, "inner"), { recursive: true });
-		expect(made).toEqual([join("inner", "theme.ts")]);
-	});
+	it(
+		"an option is used or refused, never ignored (#2178)",
+		() => {
+			expect(cli("doctor", "--agents", "claude").err).toContain('unexpected argument "claude"');
+			expect(cli("compare", "http://a").code).toBe(2);
+			const css = ":root { --background: #fff; --foreground: #000; }\n";
+			mkdirSync(join(app, "inner"));
+			writeFileSync(join(app, "inner/t.css"), css);
+			cli("tokens", "import", "t.css", "--dir", "inner", "--out", "theme.ts");
+			const made = tree().filter((f) => f.endsWith("theme.ts"));
+			rmSync(join(app, "inner"), { recursive: true });
+			expect(made).toEqual([join("inner", "theme.ts")]);
+		},
+		SEVERAL_RUNS
+	);
 });
