@@ -471,17 +471,9 @@ export {
 	withTone,
 } from "./emoji/emoji.js";
 export type { CustomEmoji, EmojiDataset, EmojiPick, EmojiRow, SkinTone } from "./emoji/types.js";
-export type { DeepPartial, Locale, Messages, MessagesOverride } from "./i18n/index.js";
-export {
-	getLocales,
-	getMessages,
-	I18nProvider,
-	locale,
-	registerLocale,
-	setLocale,
-	useLocale,
-	useT,
-} from "./i18n/index.js";
+// Named too: the manifest lists a component only where an entry point names it.
+export { default as I18nProvider } from "./i18n/I18nProvider.svelte";
+export * from "./i18n/index.js";
 export type {
 	Dnd,
 	DndDropEvent,

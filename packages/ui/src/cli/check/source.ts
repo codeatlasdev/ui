@@ -10,6 +10,7 @@
  *   unknown-token, token-kind   a `var(--ca-*)` nobody defines, or in a property of another kind
  *   touching-blocks    two fields straight in a `Card` with no `gap`
  *   sheet-import       a class of an opt-in style sheet (`.ca-clamp`) the app never imports
+ *   formatter-locale   `formatDate(x)` with no locale in an app that is not in English
  *
  * plus every `ui-guard` rule (`hex`, `px`, `inline-style`, ...), run by the guard itself and reported under the
  * registry id of its rule. Every finding carries `source` and a `fix` that names the real API.
@@ -21,7 +22,9 @@ import { svelteParser } from "../svelte-parse.ts";
 import type { GuardOptions } from "../ui-guard.ts";
 import { isAttributeOf } from "./attributes.ts";
 import { type Catalog, componentAt, isEntryPoint, PACKAGE } from "./catalog.ts";
+import { checkFormatters } from "./formatter-locale.ts";
 import { guardFindings } from "./guard.ts";
+import { internalFix, unknownNameFix } from "./import-fix.ts";
 import { nearest } from "./nearest.ts";
 import { checkSheets } from "./sheets.ts";
 import { checkStyling, type Report } from "./styling.ts";
@@ -68,6 +71,8 @@ export interface CheckOptions extends GuardOptions {
 	declared?: () => ReadonlySet<string>;
 	/** The package style sheets the app imports; without it `sheet-import` does not run. */
 	sheets?: () => ReadonlySet<string>;
+	/** Whether the app has a language that is not English; without it `formatter-locale` does not run. */
+	translated?: () => boolean;
 }
 
 /** Thrown for a file the Svelte parser rejects: it cannot be checked, and the compiler says why. */
@@ -87,7 +92,7 @@ export function checkSource(
 	file: string,
 	src: string,
 	catalog: Catalog,
-	{ guard = true, peerProblem, declared, sheets, ...guardOptions }: CheckOptions = {}
+	{ guard = true, peerProblem, declared, sheets, translated, ...guardOptions }: CheckOptions = {}
 ): CheckFinding[] {
 	const out: CheckFinding[] = [];
 	const starts = lineStarts(src);
@@ -107,6 +112,7 @@ export function checkSource(
 	};
 
 	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report, peerProblem);
+	if (translated && file.endsWith(".svelte")) checkFormatters(src, translated, report);
 	checkStyling(src, file, catalog, report, (line) => starts[line - 1], declared);
 	if (sheets && !file.endsWith(".css")) checkSheets(src, catalog.sheetOf, sheets, report);
 	if (guard) out.push(...guardFindings(file, src, guardOptions, out));
@@ -197,31 +203,6 @@ function checkImport(
 				);
 		}
 	}
-}
-
-function unknownNameFix(name: string, spec: string, exported: Set<string>, catalog: Catalog) {
-	const elsewhere = catalog.homes.get(name);
-	if (elsewhere)
-		return `\`${name}\` is exported by ${elsewhere.map((h) => `\`${h}\``).join(", ")}: import it from there.`;
-	const near = nearest(name, exported);
-	return near.length
-		? `Did you mean ${near.map((n) => `\`${n}\``).join(" or ")}? \`get_export\` lists every name.`
-		: `\`${spec}\` has no such name: find the real one with \`list_components\` or \`get_export\`.`;
-}
-
-function internalFix(spec: string, names: string[], catalog: Catalog) {
-	const guess = spec
-		.split("/")
-		.pop()
-		?.replace(/\.[a-z]+$/, "");
-	const wanted = [...new Set([...names, ...(guess ? [guess] : [])])];
-	const found = wanted.flatMap((n) => {
-		const home = catalog.homes.get(n)?.[0];
-		return home ? [{ name: n, home }] : [];
-	});
-	if (!found.length)
-		return "Import from `@codeatlasdev/ui` or one of its entry points; `get_export` finds the entry point of a name.";
-	return `Import from the entry point: ${found.map((f) => `\`import { ${f.name} } from "${f.home}"\``).join("; ")}.`;
 }
 
 /** Calls `visit` on every node of the template with a `type`, depth first. */

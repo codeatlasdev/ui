@@ -33,8 +33,7 @@ export const code: RuleTopic = {
 		{
 			id: "outline-none",
 			title: "The focus ring is moved, not removed",
-			check:
-				'No `outline: none|0` (or `outline-style: none`) appears outside `:not(:focus-visible)` and `[tabindex="-1"]`.',
+			check: 'No `outline: none|0` outside `:not(:focus-visible)` and `[tabindex="-1"]`.',
 			why: "Removing the outline leaves a keyboard user with no sign of where they are.",
 			fix: "Move the ring with `--ca-focus-offset`; the core draws it with `--ca-focus-ring`.",
 			strength: "practice",
@@ -70,8 +69,7 @@ export const code: RuleTopic = {
 		{
 			id: "focus-ratchet",
 			title: "One focus system",
-			check:
-				"A package file draws no focus edge of its own and removes no outline beyond the ceiling in `scripts/focus-ratchet.json`, which only goes down.",
+			check: "A package file draws no focus edge of its own (`scripts/focus-ratchet.json`).",
 			why: "Several focus systems drift apart and some controls end up with no ring.",
 			fix: "Delete the rule so the core's ring applies; where a file really needs its own, record why in `focus-ratchet.json`.",
 			strength: "heuristic",
@@ -83,9 +81,8 @@ export const code: RuleTopic = {
 		{
 			id: "unknown-component",
 			title: "Imports name only what the package exports",
-			check:
-				"Every name imported from `@codeatlasdev/ui` or one of its entry points is exported by that entry point.",
-			why: "A name the package does not export is `undefined` at run time or breaks the build, and an invented one looks plausible.",
+			check: "Every name imported from an entry point of the package is exported by it.",
+			why: "An invented name looks plausible, and is `undefined` at run time or breaks the build.",
 			fix: "Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one.",
 			strength: "heuristic",
 			sources: [],
@@ -97,7 +94,7 @@ export const code: RuleTopic = {
 			title: "A component receives only props it declares",
 			check:
 				"Every attribute of a library component is one of its props or snippets, an attribute of the element it forwards the rest to, a `data-*` or `aria-*` attribute, or a lowercase `on<event>` handler.",
-			why: "A prop the component does not have is ignored without an error, so the screen looks finished and the behavior is missing.",
+			why: "An unknown prop is ignored without an error, so the behavior is missing.",
 			fix: "Use the prop the finding names (`get_component` lists them all with their types).",
 			strength: "heuristic",
 			sources: [],
@@ -127,10 +124,21 @@ export const code: RuleTopic = {
 			checkable: "static",
 		},
 		{
+			id: "formatter-locale",
+			title: "Values are written in the app's language",
+			check: "In an app not in English, no formatter is called without a locale.",
+			why: "An English date or price in a translated screen reads as a mistake.",
+			fix: "Use `useFormat()`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "static",
+		},
+		{
 			id: "svelte-ignore",
 			title: "A `svelte-ignore` lists warning codes only",
 			check: "A `svelte-ignore` comment holds only warning codes, with no prose after them.",
-			why: "Prose after the codes is read as more codes, and the warning you meant to silence comes back and fails the a11y build.",
+			why: "Prose after the codes is read as more codes, and the warning comes back.",
 			fix: "Put the reason in its own comment above or beside the `svelte-ignore`.",
 			strength: "heuristic",
 			sources: [],

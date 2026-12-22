@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { isKitPackage } from "../native-control.ts";
 import { isHiddenOrVendor, relPosix, walkFiles } from "../paths.ts";
 import type { Catalog } from "./catalog.ts";
+import { setsLanguage } from "./formatter-locale.ts";
 import { sheetImports } from "./sheets.ts";
 import { type CheckOptions, checkSource, ParseError } from "./source.ts";
 import { declaredTokens } from "./styling.ts";
@@ -17,6 +18,12 @@ const IMPORTING = /\.(?:svelte|astro|css|[cm]?[jt]s|html)$/;
 
 const collect = (path: string, test = CHECKED): string[] =>
 	walkFiles(path, { skip: isHiddenOrVendor, test: (name) => test.test(name) });
+
+/** `read`, called at most once. */
+function once<T>(read: () => T): () => T {
+	let value: { of: T } | undefined;
+	return () => (value ??= { of: read() }).of;
+}
 
 /** Runs `git` in `cwd` and returns its lines; a directory that is not a repository throws. */
 export type Git = (args: string[], cwd: string) => string[];
@@ -94,21 +101,17 @@ export function runCheck(
 		};
 		options = { ...options, declared: read };
 	}
-	// `sheet-import`: the sheets any file of the app imports, read once and only when a checked file uses a class
-	// of an opt-in sheet.
-	if (!options.sheets) {
-		let imported: Set<string> | undefined;
-		options = {
-			...options,
-			sheets: () => {
-				if (imported) return imported;
-				const app = projectFiles(cwd, git, IMPORTING).map((f) => resolve(cwd, f));
-				const all = app.length ? app : collect(cwd, IMPORTING);
-				imported = new Set(all.flatMap((f) => sheetImports(readFileSync(f, "utf8"))));
-				return imported;
-			},
-		};
-	}
+	// `sheet-import` and `formatter-locale`: what the whole app imports and which language it sets, read once and only
+	// when a checked file uses a class of an opt-in sheet or a formatter with no locale.
+	const app = once(() => {
+		const files = projectFiles(cwd, git, IMPORTING).map((f) => resolve(cwd, f));
+		return (files.length ? files : collect(cwd, IMPORTING)).map((f) => readFileSync(f, "utf8"));
+	});
+	options = {
+		sheets: once(() => new Set(app().flatMap(sheetImports))),
+		translated: once(() => app().some(setsLanguage)),
+		...options,
+	};
 	for (const abs of files) {
 		const file = relPosix(cwd, abs);
 		result.files.push(file);

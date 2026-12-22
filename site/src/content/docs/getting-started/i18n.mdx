@@ -139,7 +139,19 @@ The UI language does not change date or number formatting. Pass `locale` to the 
 <DatePicker locale="en-US" label="Start date" />
 ```
 
-Formatting helpers such as `formatCurrency`, `formatDate` and `formatNumber` take their own locale too.
+The values you write yourself come from `useFormat()`, called at the top level of a component's `<script>`. It reads the locale of the `I18nProvider` (or of `setLocale`) and follows a switch:
+
+```svelte
+<script>
+  import { useFormat } from "@codeatlasdev/ui";
+  const format = useFormat();
+</script>
+
+<td>{format.date("2026-11-28")}</td>
+<td>{format.currency(1240, "BRL")}</td>
+```
+
+It also has `number`, `percent` and `relative`. The plain functions (`formatCurrency`, `formatDate`, `formatNumber`, `formatRelativeTime`) are for a server or a script: they write English unless you pass a locale, and `codeatlas-ui check` reports one called without it in an app that has another language (`formatter-locale`).
 
 `@codeatlasdev/ui/utils/format` has the pt-BR helpers (money, percent, dates in a fixed zone, relative time, bytes, names, copy templates, plurals, phones, company names, month labels): see [Formatting helpers](/docs/getting-started/formatting/).
 

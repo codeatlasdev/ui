@@ -223,12 +223,15 @@ export const m = {
     StatusChip,
     UserCell,
     downloadFile,
-    formatDate,
     toCsv,
+    useFormat,
   } from "@codeatlasdev/ui";
   import { m } from "#lib/messages.ts";
   import { tone } from "#lib/tones.ts";
   import { Download, Plus, Users } from "@lucide/svelte";
+
+  // Dates and money in the app's language.
+  const format = useFormat();
 
   interface User {
     id: number;
@@ -317,7 +320,7 @@ export const m = {
                 label={m.users.status[user.status]}
               />
             </td>
-            <td class="num">{user.seen ? formatDate(user.seen) : m.users.never}</td>
+            <td class="num">{user.seen ? format.date(user.seen) : m.users.never}</td>
           </tr>
         {/each}
       </tbody>
@@ -949,7 +952,7 @@ export const m = {
 <script lang="ts">
   import {
     Avatar, Badge, Button, Card, Flex, Grid, IconTile, KpiCard, KpiGrid, PageShell, Progress, SettingItem, SimpleTable,
-    formatCurrency,
+    useFormat,
   } from "@codeatlasdev/ui";
   import { BarChart, LineChart, PieChart } from "@codeatlasdev/ui/charts";
   import { Clock, DollarSign, LayoutDashboard, Mail, ShieldAlert, UserMinus, UserPlus, Users } from "@lucide/svelte";
@@ -957,6 +960,7 @@ export const m = {
   import { tone } from "#lib/tones.ts";
 
   const d = m.dashboard;
+  const format = useFormat();
 
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
   const revenue = [42000, 51000, 58000, 63000, 72000, 80000];
@@ -991,7 +995,7 @@ export const m = {
   {/snippet}
 
   <KpiGrid>
-    <KpiCard title={d.revenue} value={formatCurrency(80000, "USD", "en-US", { maximumFractionDigits: 0 })} trend={11.1} hint={d.lastMonth} icon={DollarSign} iconStyle="tile" tone={tone.billing} />
+    <KpiCard title={d.revenue} value={format.currency(80000, "USD", { maximumFractionDigits: 0 })} trend={11.1} hint={d.lastMonth} icon={DollarSign} iconStyle="tile" tone={tone.billing} />
     <KpiCard title={d.users} value={24800} format="number" trend={12.1} hint={d.lastMonth} icon={Users} iconStyle="tile" tone={tone.users} />
     <KpiCard title={d.churn} value={1.7} format="percent" trend={-0.2} trendTone="positive-down" hint={d.lastMonth} icon={UserMinus} iconStyle="tile" tone={tone.users} />
     <KpiCard title={d.seats} value={72} unit="/ 100" hint={d.seatsHint} icon={UserPlus} iconStyle="tile" tone={tone.settings}>
@@ -1007,7 +1011,7 @@ export const m = {
           { name: d.seriesExpenses, data: expenses },
         ]}
         categories={months}
-        valueFormatter={(value) => formatCurrency(value)}
+        valueFormatter={(value) => format.currency(value, "USD")}
         axisFormatter={shortMoney}
         area
         height="260px"
@@ -1039,7 +1043,7 @@ export const m = {
           <tr>
             <td class="primary"><Flex align="center" gap="3"><Avatar alt={account.name} shape="rounded" size="sm" decorative />{account.name}</Flex></td>
             <td><Badge tone="neutral" subtle>{d.plans[account.plan]}</Badge></td>
-            <td class="primary num">{formatCurrency(account.mrr)}</td>
+            <td class="primary num">{format.currency(account.mrr, "USD")}</td>
           </tr>
         {/each}
       </tbody>

@@ -48,6 +48,12 @@
       text-overflow: ellipsis;
     }
     a.ca-user-cell__name { text-decoration: none; }
+    /* The whole cell is the target of the link: a 19px line of text is not one under a finger (#2278). */
+    .ca-user-cell:has(a.ca-user-cell__name) { position: relative; }
+    a.ca-user-cell__name::after { content: ''; position: absolute; inset: 0; }
+    @media (pointer: coarse) {
+      .ca-user-cell:has(a.ca-user-cell__name) { min-block-size: var(--ca-touch-target); }
+    }
     a.ca-user-cell__name:hover { text-decoration: underline; }
     .ca-user-cell__email {
       font-size: var(--ca-font-size-caption);
