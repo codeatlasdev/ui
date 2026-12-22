@@ -33,7 +33,11 @@ Badge wraps its child and positions the indicator on the corner. Pass `count` fo
 
 **A domain colour: `tone="custom"`.** Funnel status, score tier or contact channel come from your own tokens, not from the six semantic tones. `<Badge tone="custom" color="var(--ca-token-status-won)" subtle dot>Won</Badge>` takes any CSS colour (`#7c3aed`, `oklch(...)`, a `var(...)`) and derives the rest from it: the solid fill is the colour with a black or white label chosen for 4.5:1, `subtle` is a 14% tint with the colour pulled toward the primary text colour for the label (so it clears 4.5:1 in light and dark), and the dot keeps the hue. Pick colours with enough weight to read as a fill; a pale colour works as `subtle`, which never depends on the raw hue for the label.
 
-The inline pill is tunable without a selector: `--ca-badge-h` (height), `--ca-badge-font-size`, `--ca-badge-weight` and `--ca-badge-border` (a shorthand such as `1px solid transparent`) default to today's values (20/24px by `size`, medium weight, no border). Set them on the pill or an ancestor.
+The inline pill is tunable without a selector: `--ca-badge-h` (height), `--ca-badge-padding-x`, `--ca-badge-gap`, `--ca-badge-font-size`, `--ca-badge-weight` and `--ca-badge-border` (a shorthand such as `1px solid transparent`) default to today's values (20/24px by `size`, 10px, 6px, medium weight, no border). Set them on the pill or an ancestor, or for the whole app in the theme:
+
+```ts
+defineTheme({ components: { badge: { height: "20px", paddingX: "6px", gap: "4px", weight: 500 } } });
+```
 
 <Demo title="Inline pill" description={"`tone` + `subtle` + `dot` next to a title in a list row."} src={InlinePillSrc}><InlinePill /></Demo>
 

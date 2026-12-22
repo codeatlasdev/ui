@@ -60,7 +60,7 @@
       position: static;
       transform: none;
       display: inline-flex;
-      gap: var(--ca-space-1-5);
+      gap: var(--ca-badge-gap, var(--ca-space-1-5));
       width: auto;
       height: auto;
       max-width: 100%;
@@ -73,7 +73,7 @@
       overflow-wrap: break-word;
       text-align: center;
       line-height: var(--ca-line-height-snug);
-      padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-2-5);
+      padding: calc(var(--ca-space-0-5) / 2) var(--ca-badge-padding-x, var(--ca-space-2-5));
       min-height: var(--ca-badge-h, calc(var(--ca-space-5) + var(--ca-space-0-5)));
       min-width: 0;
       border: var(--ca-badge-border, none);
