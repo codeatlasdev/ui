@@ -6,9 +6,8 @@
   import { onMount } from 'svelte';
   import { Menu, Search } from '@lucide/svelte';
   import Kbd from '../Kbd/Kbd.svelte';
-  import Sheet from '../Sheet/Sheet.svelte';
   import ThemeToggle from '../ThemeToggle/ThemeToggle.svelte';
-  import DocsNav from './DocsNav.svelte';
+  import DocsMenu from './DocsMenu.svelte';
   import DocsSearch from './DocsSearch.svelte';
   import { isTypingTarget } from '../../primitives/typing.js';
   import type { DocsNavGroup, DocsSearchEntry, DocsSection } from './types.js';
@@ -31,6 +30,7 @@
    * `SkipLink`, or `DocsShell`'s).
    */
   interface Props {
+    /** The tabs. In the phone menu of a page with no `groups` each shows its `icon` and `description` too. */
     sections: DocsSection[];
     /** `id` of the current section. */
     active?: string;
@@ -73,9 +73,6 @@
   onMount(() => {
     if (/Mac|iPhone|iPad/.test(navigator.platform)) shortcut = '⌘K';
   });
-
-  const hasSidebar = $derived(groups.some((g) => g.items.length));
-  const activeSection = $derived(sections.find((s) => s.id === active));
 
   function onkeydown(e: KeyboardEvent) {
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isTypingTarget(e.target))) {
@@ -151,25 +148,7 @@
   </div>
 </header>
 
-<Sheet bind:open={menuOpen} title={t().docs.navigation}>
-  {#if sections.length > 1}
-    <nav class="ca-docs-sheet-sections" aria-label={t().docs.sections}>
-      {#each sections as s (s.id)}
-        <a
-          href={s.href}
-          aria-current={s.id === active ? 'page' : undefined}
-          onclick={() => (menuOpen = false)}
-        >
-          {s.label}
-        </a>
-      {/each}
-    </nav>
-  {/if}
-  {#if hasSidebar}
-    <DocsNav {groups} {pathname} label={activeSection?.label ?? t().docs.nav} onNavigate={() => (menuOpen = false)} />
-  {/if}
-  {@render menuFooter?.()}
-</Sheet>
+<DocsMenu bind:open={menuOpen} {sections} {active} {groups} {pathname} footer={menuFooter} />
 
 <DocsSearch bind:open={searchOpen} index={searchIndex} onselect={onnavigate} />
 
@@ -325,38 +304,6 @@
     .ca-docs-header__inner > :global(:not(.ca-docs-spacer)) { flex-shrink: 0; }
     .ca-docs-header__inner > :is(.ca-docs-sections, .ca-docs-brand) { flex-shrink: 1; min-width: 0; }
     .ca-docs-brand > :global(:not(svg, img, picture)) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
-    /* ── Sheet section switcher ─────────────────────────────────────────── */
-
-    .ca-docs-sheet-sections {
-      display: flex;
-      gap: var(--ca-space-2);
-      margin-bottom: var(--ca-space-4);
-      padding-bottom: var(--ca-space-4);
-      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .ca-docs-sheet-sections a {
-      display: inline-flex;
-      align-items: center;
-      flex-shrink: 0;
-      min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-4);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-pill);
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body2);
-      font-weight: var(--ca-font-weight-medium);
-      text-decoration: none;
-    }
-
-    .ca-docs-sheet-sections a[aria-current='page'] {
-      border-color: transparent;
-      background: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
-    }
 
     /* The sections did not fit on one line (`compact`, set by the script): they move into the menu.
        The search bar keeps its place; only the section row changes. */

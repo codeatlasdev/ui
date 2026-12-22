@@ -384,7 +384,7 @@ function writeDraft(key: string, text: string): void
 | `DocsPagerLink` | `interface DocsPagerLink { href: string; title: string; }` | One side of the previous/next pager. |
 | `DocsSearchEntry` | `interface DocsSearchEntry { href: string; title: string; section: string; description: string; headings: { text: string; id: string }[]; text: string; }` | One entry of the search index consumed by DocsSearch. |
 | `DocsSearchResult` | `interface DocsSearchResult { href: string; title: string; context: string; kind: "page" \| "heading"; }` |  |
-| `DocsSection` | `interface DocsSection { id: string; label: string; href: string; }` | A top-level docs section shown in the header (e.g. Guide, API, Compat). |
+| `DocsSection` | `interface DocsSection { id: string; label: string; href: string; description?: string; icon?: IconComponent; }` | A top-level docs section shown in the header (e.g. Guide, API, Compat). |
 | `DocumentTab` | `interface DocumentTab { id: string; label: string; title?: string; icon?: IconComponent; pinned?: boolean; status?: "dirty" \| "busy"; closable?: boolean; }` |  |
 | `DocumentTabsMove` | `interface DocumentTabsMove { id: string; from: { strip: string; index: number }; to: { strip: string; index: number }; }` | A tab dropped on this strip from another strip of the same `group`. |
 | `DocumentTabsReorder` | `interface DocumentTabsReorder { id: string; from: number; to: number; }` | A tab moved inside its own strip: `from` and `to` are its index before and after. |
@@ -611,6 +611,8 @@ function writeDraft(key: string, text: string): void
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `href` | `string` | Landing page of the section. |
+| `description?` | `string` | What is there, in a few words: under the label in the phone menu of a page with no sidebar tree. |
+| `icon?` | `IconComponent` | Beside the label in the same menu. A component, so set it inside an island, not in an `.astro` prop. |
 
 ### DocumentTab
 

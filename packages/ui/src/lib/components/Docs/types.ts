@@ -1,9 +1,15 @@
+import type { IconComponent } from "../../types.js";
+
 /** A top-level docs section shown in the header (e.g. Guide, API, Compat). */
 export interface DocsSection {
 	id: string;
 	label: string;
 	/** Landing page of the section. */
 	href: string;
+	/** What is there, in a few words: under the label in the phone menu of a page with no sidebar tree. */
+	description?: string;
+	/** Beside the label in the same menu. A component, so set it inside an island, not in an `.astro` prop. */
+	icon?: IconComponent;
 }
 
 /** A page link in the sidebar. */
