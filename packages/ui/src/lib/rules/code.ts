@@ -85,7 +85,7 @@ export const code: RuleTopic = {
 			title: "Imports name only what the package exports",
 			check:
 				"Every name imported from `@codeatlasdev/ui` or one of its entry points is exported by that entry point.",
-			why: "A name the package does not export is `undefined` at run time or breaks the build; an invented name looks plausible and is the commonest way to misuse an API you have seen rarely.",
+			why: "A name the package does not export is `undefined` at run time or breaks the build, and an invented one looks plausible.",
 			fix: "Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one.",
 			strength: "heuristic",
 			sources: [],

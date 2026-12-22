@@ -37,7 +37,7 @@ export const components: RuleTopic = {
 			title: "A form control is the kit's, not the browser's",
 			check:
 				"No `.svelte` template of an app holds a native `<select>` or an `<input>` of type `time`, `date`, `datetime-local`, `month`, `week`, `number`, `range`, `checkbox`, `radio` or `color`, nor a `<button>` that nothing styles (no class, no `button` rule in the file).",
-			why: "A native control ignores the theme, the field variants, the focus ring and the sizes, and each platform draws its own (macOS puts a system chevron on a dark box), so a settings page mixes two kinds of field.",
+			why: "A native control ignores the theme, the focus ring and the sizes, and each platform draws its own.",
 			fix: "`Select` (or `Combobox` for a searchable list), `TimeField` or `TimePicker`, `DateField` or `DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; a clickable tile of your own is a `<button>` with a class; excuse a control the kit cannot replace with `ca-ui-workaround(#n)` after opening the issue.",
 			strength: "heuristic",
 			sources: [],

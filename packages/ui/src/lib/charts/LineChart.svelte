@@ -3,7 +3,7 @@
 	// No style/color/font props on purpose: the design system owns presentation.
 	// Escape hatch: `option` merges raw ECharts overrides last, for the rare case
 	// this component's surface doesn't cover.
-	import type { ComponentProps } from "svelte";
+	import type { ComponentProps, Snippet } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import { useLocale } from "../i18n/state.svelte.js";
 	import ChartCanvas from "./ChartCanvas.svelte";
@@ -27,10 +27,12 @@
 		area?: boolean;
 		height?: string;
 		class?: string;
-		/** No data yet (#1079): a dashed placeholder in the same box. A chart with no points at all is empty without it; a series of zeros is data. */
+		/** No data yet (#1079): a baseline and a line of text in the same box (`emptyState` puts your own there). A chart with no points at all is empty without it; a series of zeros is data. */
 		empty?: boolean;
 		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
 		emptyLabel?: string;
+		/** Your own content for the empty chart, in its box: an `EmptyState` with the next step. */
+		emptyState?: Snippet;
 		/** Data is on its way: a skeleton in the same box. */
 		loading?: boolean;
 	}

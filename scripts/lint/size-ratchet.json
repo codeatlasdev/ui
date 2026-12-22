@@ -44,7 +44,6 @@
 	"packages/ui/src/lib/canvas/keys.ts": 151,
 	"packages/ui/src/lib/canvas/state.svelte.ts": 566,
 	"packages/ui/src/lib/canvas/yjs/index.ts": 195,
-	"packages/ui/src/lib/charts/ChartCanvas.svelte": 208,
 	"packages/ui/src/lib/charts/theme.ts": 190,
 	"packages/ui/src/lib/components/AccountMenu/AccountMenu.svelte": 322,
 	"packages/ui/src/lib/components/ActivityStrip/ActivityStrip.svelte": 211,

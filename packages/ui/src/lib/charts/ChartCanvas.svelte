@@ -3,10 +3,11 @@
 	// Public chart components (LineChart, BarChart, ...) build a themed
 	// EChartsOption and hand it here. Not exported from the package root;
 	// consumers never touch ECharts directly.
-	import { onDestroy, onMount } from "svelte";
+	import { onDestroy } from "svelte";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { ECharts, EChartsOption } from "echarts";
+	import ChartEmpty from "./ChartEmpty.svelte";
 	import { chartGradient } from "./gradient.js";
 	import { chartPalette } from "./palette.js";
 	import { useChartScope } from "./tokens.js";
@@ -27,15 +28,16 @@
 		/** pointer-events:none overlay slot (e.g. center KPI label in a donut). */
 		overlay?: Snippet;
 		/**
-		 * Not ready yet (#1079): `loading` draws a skeleton, `empty` a dashed placeholder that cannot pass
-		 * for data (outline only, no values). Both fill the chart's own box, so nothing moves when the
-		 * data arrives; the canvas stays mounted underneath.
+		 * Not ready yet (#1079): `loading` draws a skeleton, `empty` a baseline and a line of text. Both fill the
+		 * chart's own box, so nothing moves when the data arrives; the canvas stays mounted underneath.
 		 */
 		status?: "ready" | "loading" | "empty";
-		/** Shape of the placeholder. */
-		ghost?: "line" | "bar";
-		/** Caption under the placeholder ("Shows up after the first sale"), also its accessible name. */
+		/** The baseline of `empty`: `bar` puts six stubs on it, `none` leaves the default words out (a sparkline is too small). */
+		ghost?: "line" | "bar" | "none";
+		/** What `empty` says ("Shows up after the first sale"). Default: "No data yet". */
 		emptyLabel?: string;
+		/** Your own content for `empty`, in the chart's box: an `EmptyState` with the next step. The box grows to hold it. */
+		emptyState?: Snippet;
 	}
 
 	let {
@@ -47,18 +49,17 @@
 		status = "ready",
 		ghost = "line",
 		emptyLabel,
+		emptyState,
 		style,
 		...rest
 	}: Props = $props();
 	const msg = useMessages(charts);
-	/** Bar heights of the bar placeholder, a fixed shape: never a value. */
-	const GHOST_BARS = [40, 62, 48, 78, 56, 88];
+	const own = $derived(status === "empty" ? emptyState : undefined);
 
 	const scope = useChartScope();
 	let container = $state<HTMLDivElement | null>(null);
 	let chart = $state<ECharts | null>(null);
-	// Module-level so onDestroy can disconnect even if onMount's async chain
-	// hasn't fully resolved before unmount.
+	// At this level so onDestroy can release them, whenever the import resolves.
 	let ec: typeof import("echarts/core") | null = null;
 	let ro: ResizeObserver | null = null;
 
@@ -81,9 +82,11 @@
 		return { ...opt, series: patched as EChartsOption["series"] };
 	}
 
-	// Keep onMount synchronous so Svelte receives the cleanup function.
-	// async onMount returns a Promise — Svelte can't call it as cleanup.
-	onMount(() => {
+	// ECharts is loaded by the first chart that has data on its way: an empty one never asks for it (#2235).
+	let started = false;
+	$effect(() => {
+		if (status === "empty" || started) return;
+		started = true;
 		import("./echarts.js").then(({ default: echarts }) => {
 			if (!container) return;
 			ec = echarts;
@@ -94,10 +97,6 @@
 			ro = new ResizeObserver(() => chart?.resize());
 			ro.observe(container);
 		});
-		return () => {
-			ro?.disconnect();
-			chart?.dispose();
-		};
 	});
 
 	// Re-apply whenever the built option changes: new data, or a theme change (chart options
@@ -112,22 +111,15 @@
 	});
 </script>
 
-<div {...rest} class="ca-chart-wrap {className}" style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
+<div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
 	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]}></div>
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
+	{:else if own}
+		<div class="ca-chart-state" data-ca-chart-state="custom">{@render own()}</div>
 	{:else if status === "empty"}
 		<div class="ca-chart-state ca-chart-empty" data-ca-chart-state="empty" role="img" aria-label={emptyLabel ?? msg().charts.empty}>
-			<svg class="ca-chart-ghost" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-				{#if ghost === "bar"}
-					{#each GHOST_BARS as h, i (i)}
-						<rect data-ca-ghost-mark x={4 + i * 16} y={40 - h * 0.38} width="10" height={h * 0.38} rx="1" />
-					{/each}
-				{:else}
-					<path data-ca-ghost-mark d="M0 30 C 12 26, 20 14, 32 18 S 52 30, 64 20 S 84 6, 100 10" />
-				{/if}
-			</svg>
-			{#if emptyLabel}<span class="ca-chart-empty__label" aria-hidden="true">{emptyLabel}</span>{/if}
+			<ChartEmpty {ghost} label={emptyLabel ?? (ghost === "none" ? undefined : msg().charts.empty)} />
 		</div>
 	{/if}
 	{#if overlay}
@@ -177,25 +169,16 @@
   		background: var(--ca-skeleton-bg, var(--ca-action-hover));
   		border-radius: inherit;
   	}
-  	.ca-chart-ghost {
-  		flex: 1;
-  		width: 100%;
-  		min-height: 0;
-  		overflow: visible;
+  	.ca-chart-wrap[data-own-empty] {
+  		display: grid;
+  		height: auto;
+  		min-height: var(--chart-h, 300px);
   	}
-  	/* Outline only, dashed, in the secondary text colour: >= 3:1 on every surface, and never read as a value. */
-  	.ca-chart-ghost [data-ca-ghost-mark] {
-  		fill: none;
-  		stroke: color-mix(in oklab, var(--ca-text-secondary) 85%, transparent);
-  		stroke-width: 1.5;
-  		stroke-dasharray: 4 3;
-  		vector-effect: non-scaling-stroke;
+  	[data-own-empty] > .ca-chart-container {
+  		position: absolute;
+  		inset: 0;
   	}
-  	.ca-chart-empty__label {
-  		font-size: var(--ca-font-size-caption);
-  		color: var(--ca-text-secondary);
-  		text-align: center;
-  	}
+  	[data-own-empty] > .ca-chart-state { position: static; }
   	.ca-chart-overlay {
   		position: absolute;
   		inset: 0;

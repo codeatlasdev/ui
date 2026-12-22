@@ -21,7 +21,7 @@
 		height?: string;
 		class?: string;
 		/**
-		 * Fewer values than this is "no data yet" (#1079): a dashed placeholder in the same box instead of a
+		 * Fewer values than this is "no data yet" (#1079): a flat line in the same box instead of a
 		 * line too short to read. Gaps (`null`) do not count; zeros do, and draw a flat line (#1796). Default 4.
 		 */
 		minPoints?: number;
@@ -85,4 +85,4 @@
 	});
 </script>
 
-<ChartCanvas {...rest} {option} {height} class={className} {status} ghost={variant} {emptyLabel} />
+<ChartCanvas {...rest} {option} {height} class={className} {status} ghost="none" {emptyLabel} />

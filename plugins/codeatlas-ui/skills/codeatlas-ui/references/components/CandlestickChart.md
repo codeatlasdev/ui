@@ -12,9 +12,11 @@ The installed package outranks this file: `get_component("CandlestickChart")` (M
 | `valueFormatter?` | `(value: number) => string` |  | How a price is written on the axis, in the tooltip and in the table. Default: the locale's number format. |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
-| `empty?` | `boolean` | `false` | No data yet: a dashed placeholder in the same box. A chart with no candles is empty without it. |
+| `empty?` | `boolean` | `false` | No data yet: a baseline and a line of text in the same box (`emptyState` puts your own there). A chart with no candles is empty without it. |
 | `emptyLabel?` | `string` |  |  |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
+
+Snippets: `emptyState`: Your own content for the empty chart, in its box: an `EmptyState` with the next step.
 
 Also accepts: `Omit<ComponentProps<typeof ChartFrame>, "data" \| "label" \| "valueFormatter" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "name" \| "table" \| "status" \| "ghost" \| "children">`
 

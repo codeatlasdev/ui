@@ -726,10 +726,14 @@ describe("preset borderControl (#695)", () => {
 });
 
 describe("chart placeholder stroke (#1079)", () => {
-	// The dashed "no data yet" placeholder is a graphic the user must make out (WCAG 1.4.11): its stroke,
-	// read from ChartCanvas.svelte so the test follows the component, is >= 3:1 on every surface.
-	const canvas = read("charts/ChartCanvas.svelte");
-	const m = /stroke:\s*color-mix\(in oklab, var\((--[\w-]+)\) (\d+)%, transparent\)/.exec(canvas);
+	// An empty chart with no words beside its line (a sparkline) is a graphic the user must make out (WCAG 1.4.11): the
+	// line, read from ChartEmpty.svelte so the test follows the component, is >= 3:1 on every surface. With words, the
+	// words say it and the line is decoration.
+	const canvas = read("charts/ChartEmpty.svelte");
+	const m =
+		/\[data-alone\] \{ border-color:\s*color-mix\(in oklab, var\((--[\w-]+)\) (\d+)%, transparent\)/.exec(
+			canvas
+		);
 	it("the stroke is a text token mixed with transparency", () => {
 		expect(m?.[1]).toBe("--ca-text-secondary");
 	});
