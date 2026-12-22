@@ -1,4 +1,5 @@
 import { goto } from "$app/navigation";
+import { gotoOptions } from "./goto-options.js";
 
 /**
  * In-app navigation depth: +1 for each forward navigation inside the app (link, goto), -1 for each
@@ -27,5 +28,5 @@ export function navigationDepth(): number {
  */
 export function back(fallback: string): void {
 	if (depth > 0) history.back();
-	else void goto(fallback, { replaceState: true });
+	else void goto(fallback, gotoOptions({ replace: true }));
 }

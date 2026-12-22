@@ -574,7 +574,7 @@
     {/if}
   </div>
   {/if}
-  {#if persistPanel}{@html shellScript(resizablePanel, autoCollapseBelow)}{/if}
+  {#if persistPanel}<!-- svelte-ignore hydration_html_changed -->{@html shellScript(resizablePanel, autoCollapseBelow)}{/if}
 
   <!-- Main area -->
   <div
