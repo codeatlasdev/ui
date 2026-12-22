@@ -5,6 +5,7 @@
   import { table } from '../../i18n/groups/table.js';
   import type { Snippet } from 'svelte';
   import './table-cards.css';
+  import './table-pinned.css';
   import { headerLabels, headHeight, pinOffsets } from './table-dom.js';
   const t = useMessages(table);
   /** Other attributes go to the root `<div>`. */
@@ -294,36 +295,6 @@
     .ca-table :global(tbody tr[aria-selected='true']:hover) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 14%, var(--ca-table-bg, var(--ca-surface-base))); }
     .ca-table :global(tbody tr[aria-selected='true'] td) { background: var(--ca-table-row-bg); }
     .ca-table :global(tbody tr.ca-table-row--interactive:focus-visible) { --ca-table-row-bg: color-mix(in oklab, var(--ca-focus-ring) 8%, var(--ca-table-bg, var(--ca-surface-base))); }
-
-    /* ── Pinned columns: first N cells of every row (header, body, group-less) ── */
-    .ca-table--pinned[data-pin='1'] :global(:is(th, td):nth-child(1)),
-    .ca-table--pinned[data-pin='2'] :global(:is(th, td):nth-child(-n + 2)),
-    .ca-table--pinned[data-pin='3'] :global(:is(th, td):nth-child(-n + 3)),
-    .ca-table--pinned[data-pin='4'] :global(:is(th, td):nth-child(-n + 4)),
-    .ca-table--pinned[data-pin='5'] :global(:is(th, td):nth-child(-n + 5)),
-    .ca-table--pinned[data-pin='6'] :global(:is(th, td):nth-child(-n + 6)) {
-      position: sticky;
-      z-index: 1;
-    }
-    .ca-table--pinned :global(:is(th, td):nth-child(1)) { inset-inline-start: var(--ca-pin-1, 0); }
-    .ca-table--pinned :global(:is(th, td):nth-child(2)) { inset-inline-start: var(--ca-pin-2, 0); }
-    .ca-table--pinned :global(:is(th, td):nth-child(3)) { inset-inline-start: var(--ca-pin-3, 0); }
-    .ca-table--pinned :global(:is(th, td):nth-child(4)) { inset-inline-start: var(--ca-pin-4, 0); }
-    .ca-table--pinned :global(:is(th, td):nth-child(5)) { inset-inline-start: var(--ca-pin-5, 0); }
-    .ca-table--pinned :global(:is(th, td):nth-child(6)) { inset-inline-start: var(--ca-pin-6, 0); }
-    /* Opaque paint for pinned body cells in every row state; header cells keep the thead surface and
-       sit above the pinned body cells. */
-    .ca-table--pinned :global(tbody td) { background: var(--ca-table-row-bg); }
-    .ca-table--pinned :global(thead th) { z-index: 3; }
-    /* The last pinned column gets a hairline so scrolled content reads as passing under it. */
-    .ca-table--pinned[data-pin='1'] :global(:is(th, td):nth-child(1)),
-    .ca-table--pinned[data-pin='2'] :global(:is(th, td):nth-child(2)),
-    .ca-table--pinned[data-pin='3'] :global(:is(th, td):nth-child(3)),
-    .ca-table--pinned[data-pin='4'] :global(:is(th, td):nth-child(4)),
-    .ca-table--pinned[data-pin='5'] :global(:is(th, td):nth-child(5)),
-    .ca-table--pinned[data-pin='6'] :global(:is(th, td):nth-child(6)) {
-      box-shadow: inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle);
-    }
 
     /* Narrow slot, scroll mode: tighter gutters so more columns fit before the region scrolls. */
     @container (max-width: 599.98px) {

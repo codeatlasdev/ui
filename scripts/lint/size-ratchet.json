@@ -131,7 +131,7 @@
 	"packages/ui/src/lib/components/SortableList/SortableList.svelte": 310,
 	"packages/ui/src/lib/components/Stat/Stat.svelte": 250,
 	"packages/ui/src/lib/components/Stepper/Stepper.svelte": 267,
-	"packages/ui/src/lib/components/Table/Table.svelte": 325,
+	"packages/ui/src/lib/components/Table/Table.svelte": 307,
 	"packages/ui/src/lib/components/Tabs/TabsTrigger.svelte": 212,
 	"packages/ui/src/lib/components/TextArea/TextArea.svelte": 232,
 	"packages/ui/src/lib/components/TextField/TextField.svelte": 475,
