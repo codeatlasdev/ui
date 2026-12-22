@@ -122,13 +122,12 @@ export function buildCatalog({
 			stylesCss
 		);
 	const kinds = new Map(tokens?.tokens.flatMap((t) => (t.kind ? [[t.name, t.kind] as const] : [])));
-	const sheetOf = optInSheets(parts.stylesheets);
 	return {
 		components,
 		exportsAt,
 		homes,
 		entries,
-		sheetOf,
+		sheetOf: optInSheets(parts.stylesheets),
 		stableParts,
 		partOwner,
 		tokens: known,
