@@ -1,0 +1,38 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* Sized like the TextField reveal toggle: inside the field's own height, no layout shift; under
+     a coarse pointer the hit area grows to the 44px touch target, like the base.css list. */
+  .ca-money__sign {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ca-tf-reveal-size, var(--ca-space-7));
+    height: var(--ca-tf-reveal-size, var(--ca-space-7));
+    margin-inline-end: calc(var(--ca-space-1) * -1);
+    padding: 0;
+    border: none;
+    border-radius: var(--ca-tf-reveal-radius, var(--ca-radius-sm));
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+    background: transparent;
+    color: var(--ca-text-hint);
+    font: inherit;
+    font-size: var(--ca-font-size-body1);
+    line-height: 1;
+    transition: color var(--ca-paint-fast) var(--ca-ease-standard);
+  }
+  .ca-money__sign:hover,
+  .ca-money__sign[aria-pressed='true'] { color: var(--ca-text-primary); }
+  .ca-money__sign:disabled { color: var(--ca-text-disabled); }
+  @media (pointer: coarse) {
+    .ca-money__sign { position: relative; }
+    .ca-money__sign::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--ca-touch-target));
+      height: max(100%, var(--ca-touch-target));
+      translate: -50% -50%;
+    }
+  }
+}

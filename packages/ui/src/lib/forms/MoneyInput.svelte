@@ -1,16 +1,23 @@
-<script lang="ts">
+<script lang="ts" generics="T extends number | null = number">
   import { untrack } from 'svelte';
   import TextField from '../components/TextField/TextField.svelte';
+  import './money-input.css';
   import { useLocale } from '../i18n/index.js';
   import { forms } from '../i18n/groups/forms.js';
   import { useMessages } from '../i18n/state.svelte.js';
-  import { parseAmountToCents, parseInputToCents, toFieldText } from './money.js';
+  import { parseAmountToCents, toFieldText } from './money.js';
+  import { erasedZero, fieldText, readField } from './money-field.js';
   import { clamp } from '../utils/math.js';
   import type { FormFieldAdornProps } from './types.js';
 
   interface Props extends FormFieldAdornProps {
     /** Amount in the currency's minor unit (integer). BRL: `123456` = R$ 1.234,56; JPY: `1234` = ¥1,234. */
-    value?:         number;
+    value?:         T;
+    /**
+     * The field can be empty: clearing it gives `null`, which is not zero. On by itself once `value` has been
+     * `null`; set it for a saved amount that the person may clear.
+     */
+    nullable?:      boolean;
     /**
      * ISO 4217 code. Decimals (USD 2, JPY 0, BHD 3) come from `Intl`. Default `"BRL"`.
      */
@@ -34,11 +41,12 @@
      * separators (`12,5` → R$ 12,50, `1.234` → R$ 1.234,00); formatted on blur.
      */
     entry?:         'fill' | 'typed';
-    onchange?:      (cents: number) => void;
+    onchange?:      (cents: T) => void;
   }
 
   let {
-    value = $bindable(0),
+    value = $bindable(0 as T),
+    nullable = false,
     min,
     max,
     allowNegative = false,
@@ -59,16 +67,22 @@
   });
   const shownPlaceholder = $derived(placeholder ?? toFieldText(0, opts));
 
-  function bound(cents: number): number {
+  // Stays on after the first `null`: the typed amount must not take the empty state away.
+  let sawNull = untrack(() => value) === null;
+  const empties = () => nullable || sawNull;
+
+  function bound(cents: number | null): number | null {
+    if (cents === null) return null;
     return clamp(allowNegative ? cents : Math.abs(cents), min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
   }
 
-  /** What the current text means: a typed amount, or the formatted text of a fill field. */
-  function read(raw: string): number {
-    return entry === 'typed' ? bound(parseAmountToCents(raw, opts)) : parseInputToCents(raw, opts);
+  /** What the current text means; a typed amount is held to the limits. */
+  function read(raw: string): number | null {
+    const cents = readField(raw, entry, empties(), opts);
+    return entry === 'typed' ? bound(cents) : cents;
   }
 
-  let text = $state(toFieldText(bound(value), untrack(() => opts)));
+  let text = $state(fieldText(bound(value), untrack(() => opts)));
 
   // External value changes (reset, programmatic set) refresh the display; an out-of-bounds
   // value is clamped back into `value`. `text` is read untracked: bind:value overwrites it
@@ -77,19 +91,20 @@
   // (the old text would parse to the same number but show the wrong symbol/separators).
   let formatKey = untrack(() => `${opts.locale}\u0000${opts.currency}`);
   $effect(() => {
+    sawNull ||= value === null;
     const v = bound(value);
-    if (v !== value) value = v;
+    if (v !== value) value = v as T;
     const key = `${opts.locale}\u0000${opts.currency}`;
     const changed = key !== formatKey;
     formatKey = key;
     if (changed || untrack(() => read(text)) !== v) {
-      text = toFieldText(v, opts);
+      text = fieldText(v, opts);
     }
   });
 
-  function emit(cents: number) {
-    value = cents;
-    onchange?.(cents);
+  function emit(cents: number | null) {
+    value = cents as T;
+    onchange?.(cents as T);
   }
 
   function onInput(raw: string) {
@@ -101,8 +116,12 @@
     // Type-to-fill: digits shift in from the right. A "-" anywhere toggles negative.
     const digits = raw.replace(/\D/g, '');
     const negative = allowNegative && raw.includes('-');
+    if (empties() && (digits === '' || erasedZero(raw, value, opts))) {
+      text = negative ? '-' : '';
+      return emit(null);
+    }
     const cents = bound((negative ? -1 : 1) * Number(digits || 0));
-    text = digits === '' && !negative ? '' : toFieldText(cents, opts);
+    text = digits === '' && !negative ? '' : fieldText(cents, opts);
     emit(cents);
   }
 
@@ -117,23 +136,28 @@
     if (entry === 'typed') return;
     e.preventDefault();
     const cents = bound(parseAmountToCents(pasted, opts));
-    text = toFieldText(cents, opts);
+    text = fieldText(cents, opts);
     emit(cents);
   }
 
   const showSign = $derived(allowNegative && (signToggle ?? true));
   // A negative zero ("-R$ 0,00", after the toggle) has no negative value yet but shows the sign.
-  const negativeShown = $derived(value < 0 || /^\s*[-−]/.test(text));
+  const negativeShown = $derived((value ?? 0) < 0 || /^\s*[-−]/.test(text));
 
   function toggleSign() {
-    const cents = bound(-value);
+    // An empty field has no amount to negate: only the sign of what is typed next.
+    if (value === null) {
+      text = negativeShown ? '' : '-';
+      return;
+    }
+    const cents = bound(-value) as number;
     // Zero has no sign to show: keep a leading "-" so the digits typed next come in negative.
     text = toFieldText(cents === 0 && !negativeShown ? -0 : cents, opts);
     emit(cents);
   }
 
   function onBlur(e: FocusEvent) {
-    text = toFieldText(value, opts);
+    text = fieldText(value, opts);
     rest.onblur?.(e);
   }
 </script>
@@ -160,44 +184,3 @@
   onpaste={onPaste}
   onblur={onBlur}
 />
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-  /* Sized like the TextField reveal toggle: inside the field's own height, no layout shift; under
-     a coarse pointer the hit area grows to the 44px touch target, like the base.css list. */
-  .ca-money__sign {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--ca-tf-reveal-size, var(--ca-space-7));
-    height: var(--ca-tf-reveal-size, var(--ca-space-7));
-    margin-inline-end: calc(var(--ca-space-1) * -1);
-    padding: 0;
-    border: none;
-    border-radius: var(--ca-tf-reveal-radius, var(--ca-radius-sm));
-    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-    background: transparent;
-    color: var(--ca-text-hint);
-    font: inherit;
-    font-size: var(--ca-font-size-body1);
-    line-height: 1;
-    transition: color var(--ca-paint-fast) var(--ca-ease-standard);
-  }
-  .ca-money__sign:hover,
-  .ca-money__sign[aria-pressed='true'] { color: var(--ca-text-primary); }
-  .ca-money__sign:disabled { color: var(--ca-text-disabled); }
-  @media (pointer: coarse) {
-    .ca-money__sign { position: relative; }
-    .ca-money__sign::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, var(--ca-touch-target));
-      height: max(100%, var(--ca-touch-target));
-      translate: -50% -50%;
-    }
-  }
-}
-</style>
