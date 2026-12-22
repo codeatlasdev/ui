@@ -2,6 +2,7 @@ import type { Align, Side } from "./floating.js";
 import { opener, scriptFocusOnly, trapFocus } from "./focus.js";
 import { anchorInline } from "./layer-anchor-inline.js";
 import { anchorWithCss, anchorWithJs, type Placement, supportsAnchor } from "./layer-anchor.js";
+import { isInside, onScrim } from "./layer-hit.js";
 import { lockScroll } from "./scroll-lock.js";
 
 /**
@@ -218,7 +219,15 @@ function restore(entry: Entry) {
 }
 
 const onKeydown = (e: KeyboardEvent) => {
-	if (e.key === "Escape" && !e.defaultPrevented) topInteractive()?.dismiss("escape", e);
+	if (e.key !== "Escape" || e.defaultPrevented) return;
+	const top = topInteractive();
+	// Consumed: a dialog's `cancel` can be prevented only a few times in a row, then the browser closes it (#2189).
+	if (top && top.opts.escape !== false && topModal()) e.preventDefault();
+	top?.dismiss("escape", e);
+};
+/** Bubble phase: an Escape no layer took (`escape: false`) must not reach the dialog's own close request either. */
+const onKeydownLeft = (e: KeyboardEvent) => {
+	if (e.key === "Escape" && topModal()) e.preventDefault();
 };
 const onPointerdown = (e: PointerEvent) => topInteractive()?.dismiss("pointerdown", e);
 const onFocusin = (e: FocusEvent) => topInteractive()?.dismiss("focusin", e);
@@ -228,6 +237,7 @@ function listen(on: boolean) {
 	listening = on;
 	const method = on ? "addEventListener" : "removeEventListener";
 	document[method]("keydown", onKeydown as EventListener, true);
+	window[method]("keydown", onKeydownLeft as EventListener);
 	document[method]("pointerdown", onPointerdown as EventListener, true);
 	document[method]("focusin", onFocusin as EventListener, true);
 }
@@ -266,24 +276,6 @@ function placeAnchored(node: HTMLElement, o: LayerOptions): Placement {
 	if (o.inline) return anchorInline(node, anchor, o);
 	const mode = o.positioning ?? (supportsAnchor() ? "css" : "js");
 	return mode === "css" ? anchorWithCss(node, anchor, o) : anchorWithJs(node, anchor, o);
-}
-
-/** A press / focus target belongs to the layer, its anchor, or an explicit exclusion. */
-function isInside(e: Entry, target: EventTarget | null) {
-	if (!(target instanceof Node)) return false;
-	const { anchor, exclude } = e.opts;
-	return (
-		e.node.contains(target) ||
-		!!anchor?.contains(target) ||
-		(exclude?.() ?? []).some((x) => x.contains(target))
-	);
-}
-
-/** Pointer coordinates outside the dialog box = a press on `::backdrop` (dispatched to the dialog itself). */
-function onScrim(dialog: HTMLElement, e: MouseEvent) {
-	if (e.target !== dialog) return false;
-	const r = dialog.getBoundingClientRect();
-	return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
 }
 
 /**
@@ -372,7 +364,7 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 			}
 			if (options.outside === false || kind === "modal") return;
 			if (type === "focusin" && !options.focusOutside) return;
-			if (isInside(entry, e.target)) return;
+			if (isInside(el, options, e.target)) return;
 			options.onDismiss?.(type === "pointerdown" ? "outside" : "focus-outside");
 		},
 	};
