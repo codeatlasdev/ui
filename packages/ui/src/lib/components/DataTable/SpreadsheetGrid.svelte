@@ -46,7 +46,7 @@
   import './spreadsheet-grid.css';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onselectionchange'> {
     columns: SpreadsheetColumn[];
     rows: readonly SpreadsheetRow[];
     /** The cells one gesture changed (an edit is one, a paste or a clear many). `SpreadsheetGrid` never changes `rows`: apply them. */
