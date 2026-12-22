@@ -384,6 +384,8 @@
       background: var(--ca-tf-addon-bg, transparent);
       color: var(--ca-text-secondary);
       font-size: var(--ca-input-font-size);
+      /* The value's own line height: at 200% text a taller line was cut by the field (#2414). */
+      line-height: var(--ca-tf-line-height, var(--ca-input-line-height, 1));
       white-space: nowrap;
     }
     /* Pull the addon over the wrapper padding so it touches the border. */
