@@ -48,12 +48,12 @@ function rankGlyphs(brand: BrandDefinition): RankedGlyph[]
 | Type | Declaration | Notes |
 |---|---|---|
 | `BrandColorOverride` | `interface BrandColorOverride { ink?: string; spark?: string; }` |  |
-| `BrandDefinition` | `interface BrandDefinition { name: string; mark: { viewBox: string; glyphs: readonly BrandGlyph[] }; colors: { light: BrandColorOverride; dark: BrandColorOverride }; canvas: { light: `#${string}`; dark: `#${string}` }; tile: { inset: number; maskableInset: number }; }` |  |
+| `BrandDefinition` | `interface BrandDefinition { name: string; mark: { viewBox: string; glyphs: readonly BrandGlyph[] }; colors: { light: BrandColorOverride; dark: BrandColorOverride }; canvas: { light: `#${string}`; dark: `#${string}` }; tile: BrandTile; }` |  |
 | `BrandGlyph` | `interface BrandGlyph extends BrandGlyphInput { tone: BrandGlyphTone; }` |  |
 | `BrandGlyphInput` | `interface BrandGlyphInput { d: string; role: BrandGlyphRole; order: number; fillRule?: "evenodd" \| "nonzero"; tone?: BrandGlyphTone; }` |  |
 | `BrandGlyphRole` | `type BrandGlyphRole = "letter" \| "bar";` |  |
 | `BrandGlyphTone` | `type BrandGlyphTone = "ink" \| "spark";` | Which brand color a glyph is filled with: `ink` is the outline color, `spark` the accent. |
-| `BrandInput` | `interface BrandInput { name: string; mark: { viewBox: string; glyphs: readonly BrandGlyphInput[]; }; colors?: { light?: BrandColorOverride; dark?: BrandColorOverride }; canvas: { light: string; dark: string }; tile?: { inset?: number; maskableInset?: number; }; }` |  |
+| `BrandInput` | `interface BrandInput { name: string; mark: { viewBox: string; glyphs: readonly BrandGlyphInput[]; }; colors?: { light?: BrandColorOverride; dark?: BrandColorOverride }; canvas: { light: string; dark: string }; tile?: BrandTileInput; }` |  |
 | `RankedGlyph` | `interface RankedGlyph extends BrandGlyph { rank: number; last: boolean; }` | A glyph with its position among the glyphs of its role (0-based, by `order`), what the animation staggers by. |
 
 ### BrandColorOverride
@@ -71,7 +71,7 @@ function rankGlyphs(brand: BrandDefinition): RankedGlyph[]
 | `mark` | `{ viewBox: string; glyphs: readonly BrandGlyph[] }` |  |
 | `colors` | `{ light: BrandColorOverride; dark: BrandColorOverride }` |  |
 | `canvas` | `{ light: `#${string}`; dark: `#${string}` }` |  |
-| `tile` | `{ inset: number; maskableInset: number }` |  |
+| `tile` | `BrandTile` |  |
 
 ### BrandGlyph
 
@@ -96,8 +96,8 @@ function rankGlyphs(brand: BrandDefinition): RankedGlyph[]
 | `name` | `string` | Brand name; the default `name` of the generated web app manifest. |
 | `mark` | `{ /** `"minX minY width height"`. */ viewBox: string; glyphs: readonly BrandGlyphInput[]; }` |  |
 | `colors?` | `{ light?: BrandColorOverride; dark?: BrandColorOverride }` | Literal colors of the mark per scheme (`#rgb` or `#rrggbb`). Without it the mark follows the theme: `ink` is `--ca-text-primary`, `spark` is `--ca-brand-main`. |
-| `canvas` | `{ light: string; dark: string }` | Page background in each scheme: the browser chrome (`theme-color`), the splash background, the manifest colors and the fill of the icons. Pass it as `defineTheme({ canvas: brand.canvas })` too. |
-| `tile?` | `{ /** @default 0.14 */ inset?: number; /** Maskable icons keep the mark in the central 80% (W3C safe zone). @default 0.2 */ maskableInset?: number; }` | Margin around the mark in the app icons, as a fraction of the side. |
+| `canvas` | `{ light: string; dark: string }` | Page background in each scheme: the browser chrome (`theme-color`), the splash background, the manifest colors and, without `tile.background`, the fill of the icons. Pass it as `defineTheme({ canvas: brand.canvas })` too. |
+| `tile?` | `BrandTileInput` | Margins and colors of the app icons. |
 
 ### RankedGlyph
 
