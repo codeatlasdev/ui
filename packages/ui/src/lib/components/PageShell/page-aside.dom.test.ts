@@ -1,5 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test";
+import {
+	byRole,
+	checkA11y,
+	click,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { applySheet } from "../../../../tests/_helpers/dom-layer/sheet.ts";
 import Harness from "./PageAside.test.svelte";
 
@@ -18,6 +24,75 @@ beforeAll(() => {
 });
 afterAll(() => {
 	for (const c of cleanups) c();
+});
+
+/** A `ResizeObserver` the test drives: happy-dom has no layout, so it never calls back by itself. */
+const observed = new Set<() => void>();
+const RealObserver = globalThis.ResizeObserver;
+class DrivenObserver {
+	#run: () => void;
+	constructor(callback: ResizeObserverCallback) {
+		this.#run = () => callback([], this as unknown as ResizeObserver);
+	}
+	observe() {
+		observed.add(this.#run);
+		queueMicrotask(this.#run);
+	}
+	unobserve() {}
+	disconnect() {
+		observed.delete(this.#run);
+	}
+}
+afterEach(() => {
+	globalThis.ResizeObserver = RealObserver;
+	observed.clear();
+});
+
+describe('page aside with asideStacked="sheet" (#2244)', () => {
+	const stacked = (props: { titled?: boolean } = {}) => {
+		globalThis.ResizeObserver = DrivenObserver as unknown as typeof ResizeObserver;
+		return render(Harness, { page: "shell", asideStacked: "sheet", ...props });
+	};
+	const button = (root: HTMLElement) =>
+		root.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+
+	it("stacked: no aside in the flow, one button, and the sheet holds the content once", async () => {
+		const { container } = stacked();
+		await until(() => button(container) !== null);
+		expect(getComputedStyle(asideOf(container)).display).toBe("none");
+		expect(document.body.textContent).not.toContain("Summary");
+		expect(button(container)?.textContent?.trim()).toBe("Preview");
+		expect(await checkA11y(container)).toHaveNoViolations();
+		await click(button(container) as HTMLButtonElement);
+		const sheet = byRole(document.body, "dialog", { name: "Preview" });
+		expect(sheet.textContent).toContain("Summary");
+		expect(document.body.textContent?.split("Summary")).toHaveLength(2);
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("beside the content: the aside is there, no button, and an open sheet closes", async () => {
+		const { container } = stacked();
+		await until(() => button(container) !== null);
+		await click(button(container) as HTMLButtonElement);
+		asideOf(container).style.display = "flex"; // the container query of a wide page
+		for (const run of [...observed]) run();
+		await until(() => button(container) === null);
+		expect(asideOf(container).textContent).toContain("Summary");
+		expect(document.querySelector("dialog[open]")).toBeNull();
+	});
+
+	it("shows the button on a page with no title", async () => {
+		const { container } = stacked({ titled: false });
+		const opener = await until(() => button(container));
+		expect(opener.closest(".ca-page-shell__header")).not.toBeNull();
+	});
+
+	it("keeps the aside under the content by default", () => {
+		globalThis.ResizeObserver = DrivenObserver as unknown as typeof ResizeObserver;
+		const { container } = render(Harness, { page: "shell" });
+		expect(asideOf(container).textContent).toContain("Summary");
+		expect(button(container)).toBeNull();
+	});
 });
 
 const pages = ["shell", "form", "settings", "frame"] as const;

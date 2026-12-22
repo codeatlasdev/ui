@@ -11,13 +11,14 @@
   import { warnNoMain } from '../../utils/warn-no-main.js';
   import type { PageIconProps } from './page-icon.js';
   import IconSlot from '../IconSlot.svelte';
-  import Badge from '../Badge/Badge.svelte';
   import '../page-title.css';
   import { devWarn } from '../../utils/dev-warn.js';
   import Chip from '../Chip/Chip.svelte';
   import PageFilters from './PageFilters.svelte';
   import PageTitle from './PageTitle.svelte';
   import PageActions from './PageActions.svelte';
+  import PageAside from './PageAside.svelte';
+  import PageStatus from './PageStatus.svelte';
   const t = useMessages(pageShell);
 
   /** Other attributes go to the root `<div>`. */
@@ -111,13 +112,20 @@
      * one: it spans the page, so the `aside` starts under it, beside the first row of content (#1831).
      */
     header?: Snippet;
+    /**
+     * Where the `aside` goes while there is no room beside the content: under it, or behind a header button, named by
+     * `asideLabel`, that opens it in a `Sheet` (a live preview is no use at the end of a form, #2244). @default 'below'
+     */
+    asideStacked?: 'below' | 'sheet';
     class?: string;
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
+  const asideName = $derived(asideLabel ?? t().pageShell.aside);
+  let stacked = $state(false), asideOpen = $state(false);
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
   provideSectionHeadingLevel();
 
@@ -151,7 +159,7 @@
   tabindex={scroll ? 0 : undefined}
   {@attach scrollFocusable()}
 >
-  {#if title || description || actions || backHref || icon || count !== undefined || status || statusSkeleton || filters || view}
+  {#if title || description || actions || backHref || icon || count !== undefined || status || statusSkeleton || filters || view || stacked}
     <div class="ca-page-shell__header">
       {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
       {#if icon}
@@ -159,17 +167,9 @@
       {/if}
       <div class="ca-page-shell__meta">
         <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />
-        {#if status || statusSkeleton}
-          <div class="ca-page-shell__status" role="group" aria-label={t().pageShell.status} {@attach scrollFocusable()}>
-            {#if statusSkeleton > 0}
-              {#each { length: statusSkeleton } as _, i (i)}<Badge tone="neutral" size="md" skeleton>{'\u2007'.repeat(10)}</Badge>{/each}
-            {:else}
-              {@render status?.()}
-            {/if}
-          </div>
-        {/if}
+        {#if status || statusSkeleton}<PageStatus {status} skeleton={statusSkeleton} />{/if}
       </div>
-      {#if actions}<PageActions {actions} {compact} />{/if}
+      {#if actions || stacked}<PageActions {actions} {compact} asideLabel={stacked ? asideName : undefined} bind:asideOpen />{/if}
       {#if filters || view}
         <div class="ca-page-shell__tools">
           {#if filters}
@@ -191,11 +191,7 @@
       <div class="ca-page-shell__main ca-page-shell__body">
         {@render children?.()}
       </div>
-      {#if aside}
-        <aside class="ca-page-shell__aside" aria-label={asideLabel ?? t().pageShell.aside} {@attach scrollFocusable()}>
-          {@render aside()}
-        </aside>
-      {/if}
+      {#if aside}<PageAside {aside} label={asideName} named={!!asideLabel} sheet={asideStacked === 'sheet'} bind:stacked bind:open={asideOpen} />{/if}
     </div>
   </div>
 </div>
