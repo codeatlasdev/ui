@@ -18,7 +18,7 @@ beforeAll(() => {
 		"./page-shell.css",
 		"../AppForm/app-form.css",
 		"../AppSettings/app-settings.css",
-		"../aside-split.css",
+		"../AsideSplit/aside-split.css",
 	])
 		cleanups.push(applySheet(new URL(sheet, import.meta.url)));
 });
@@ -95,7 +95,7 @@ describe('page aside with asideStacked="sheet" (#2244)', () => {
 	});
 });
 
-const pages = ["shell", "form", "settings", "frame"] as const;
+const pages = ["shell", "form", "settings", "frame", "split"] as const;
 const asideOf = (root: HTMLElement) => root.querySelector("aside") as HTMLElement;
 
 describe("page aside (#1831)", () => {
@@ -109,7 +109,43 @@ describe("page aside (#1831)", () => {
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 
+	it("a split inside a page: the content comes first, in one landmark named by asideLabel", async () => {
+		const { container } = render(Harness, { page: "split" });
+		const aside = asideOf(container);
+		expect(aside.getAttribute("aria-label")).toBe("Summary");
+		const fields = [...container.querySelectorAll("p")].find(
+			(p) => p.textContent === "Fields"
+		) as Element;
+		expect(fields.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	// #2211, #2228: a box that never scrolls but says it does is where a sticky head sticks, and it scrolls away.
+	for (const page of ["form", "settings"] as const) {
+		it(`${page} embedded: no scroller between the content and the page`, () => {
+			const { container } = render(Harness, { page, embedded: true });
+			for (
+				let el = container.querySelector("p");
+				el && el.id !== "main";
+				el = el.parentElement as never
+			) {
+				const { overflowX, overflowY } = getComputedStyle(el);
+				expect([el.className, overflowX || "visible", overflowY || "visible"]).toEqual([
+					el.className,
+					"visible",
+					"visible",
+				]);
+			}
+		});
+	}
+
 	for (const page of pages) {
+		it(`${page}: a card in a bounded aside keeps its height, the aside scrolls (#2248)`, () => {
+			const { container } = render(Harness, { page, stickyOffset: "0" });
+			expect(getComputedStyle(asideOf(container).firstElementChild as Element).flexShrink).toBe(
+				"0"
+			);
+		});
 		it(`${page}: stacked, the aside waits for the content`, async () => {
 			const waiting = render(Harness, { page, contentReady: false });
 			expect(getComputedStyle(asideOf(waiting.container)).display).toBe("none");

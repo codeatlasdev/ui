@@ -1,0 +1,43 @@
+---
+title: AsideSplit
+description: A block of a page split into its content and a sticky companion column that stacks below it on a narrow page.
+group: Layout
+order: 41
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import RecordTab from "~/demos/layout/aside-split/RecordTab.svelte";
+import RecordTabSrc from "~/demos/layout/aside-split/RecordTab.svelte?raw";
+
+```svelte
+<script lang="ts">
+  import { AsideSplit, Card, Text } from "@codeatlasdev/ui";
+</script>
+
+<AsideSplit asideKind="properties" asideLabel="Deal summary">
+  <Card title="Company"><Text>The fields of this tab.</Text></Card>
+  {#snippet aside()}
+    <Card title="Summary"><Text>What stays in view.</Text></Card>
+  {/snippet}
+</AsideSplit>
+```
+
+For a region of a page: the content of a tab, a step, the part under a local toolbar. The component that draws the region owns its aside, however far it is from the `PageShell`. When the whole page has one companion column, use the `aside` of [PageShell](/docs/layout/page-shell/) instead.
+
+The split answers its own width, not the window's: side by side from 64rem, one column below that, the aside after the content. It never scrolls by itself. Where the window scrolls (`AppShellLayout scroll="document"`, `PageShell scroll={false}`) the aside rests under the app's sticky header.
+
+The docs column is narrower than 64rem, so the demo shows the aside below the content.
+
+<Demo title="A record's tab" description="The fields and a summary that follows them as you type." src={RecordTabSrc}><RecordTab client:visible /></Demo>
+
+<Props for="AsideSplit" rows={[
+  { name: "children", type: "Snippet", description: "The content: a column with the page's gap between its blocks." },
+  { name: "aside", type: "Snippet", description: "The companion column, rendered as `<aside>`." },
+  { name: "asideLabel", type: "string", default: "'Side column'", description: "Accessible name of the `<aside>` landmark (localized default)." },
+  { name: "asideKind", type: "'preview' | 'properties' | 'help'", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem." },
+  { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside, any CSS length. Wins over `asideKind`." },
+  { name: "stickyOffset", type: "string", description: "Sticks the aside this far from the top and bounds it to the screen: a taller aside scrolls inside, its cards at their full height." },
+  { name: "contentReady", type: "boolean", default: "true", description: "`false` while the content loads: stacked, the aside stays hidden, so it never shows first and is pushed down. Side by side it shows at once." },
+  { name: "asideClass", type: "string", description: "Extra classes on the `<aside>`." },
+  { name: "class", type: "string", description: "Extra classes on the root." },
+]} />

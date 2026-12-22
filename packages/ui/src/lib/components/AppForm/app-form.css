@@ -42,6 +42,9 @@
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
+      /* Its own scroller: a sticky head inside rests at its top, not under the app's header. */
+      --ca-sticky-top: 0px;
+      --ca-aside-air: 0px;
     }
 
     .ca-app-form__body::-webkit-scrollbar      { width: var(--ca-space-1-5); }
@@ -60,15 +63,9 @@
       width: 100%;
     }
 
-    /* The body is the container: the aside sits beside the form once the area holds 64rem of content (a 1280px page). */
-    .ca-app-form__body:has(> .ca-x-aside-split) { container-type: inline-size; }
     /* The aside's own padding is the gutter. */
-    .ca-app-form__body > .ca-x-aside-split { gap: 0; }
+    .ca-app-form__body .ca-aside-split__grid { gap: 0; }
     .ca-app-form__aside {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-4);
       padding: 0 var(--ca-page-px) var(--ca-space-10);
     }
     @container (min-width: 64rem) {
@@ -114,4 +111,11 @@
         padding-bottom: calc(var(--ca-space-2-5) + var(--ca-safe-bottom));
       }
     }
+
+    /* Embedded: the page scrolls, not the form (#2228), so a sticky head or aside sticks to the page; the form's first
+       row starts on the page's. */
+    .ca-app-form--embedded { overflow: visible; }
+    .ca-app-form--embedded > .ca-app-form__body { overflow-x: visible; overflow-y: visible; --ca-sticky-top: inherit; --ca-aside-air: inherit; }
+    .ca-app-form--embedded :is(.ca-app-form__inner, .ca-app-form__aside) { padding: 0; }
+    .ca-app-form--embedded .ca-aside-split__grid { gap: var(--ca-page-gap); }
 }

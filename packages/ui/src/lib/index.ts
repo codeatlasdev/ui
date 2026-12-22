@@ -347,6 +347,7 @@ export type { ChecklistStep } from "./components/OnboardingChecklist/OnboardingC
 export { default as OnboardingChecklist } from "./components/OnboardingChecklist/OnboardingChecklist.svelte";
 export { default as PageFrame } from "./components/PageFrame/PageFrame.svelte";
 export { default as PageShell } from "./components/PageShell/PageShell.svelte";
+export { default as AsideSplit } from "./components/AsideSplit/AsideSplit.svelte";
 export { default as Pagination } from "./components/Pagination/Pagination.svelte";
 export { default as PasswordStrength } from "./components/PasswordStrength/PasswordStrength.svelte";
 export { type PasswordScore, passwordScore } from "./components/PasswordStrength/score.js";

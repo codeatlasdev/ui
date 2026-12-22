@@ -458,4 +458,5 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5070", path: "display/icon-tile/PerKind" },
 	{ id: "5071", path: "inputs/copy-button/InlineValue" },
 	{ id: "5072", path: "inputs/radio/Tiles" },
+	{ id: "5073", path: "layout/aside-split/RecordTab" },
 ];

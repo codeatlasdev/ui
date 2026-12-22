@@ -34,6 +34,12 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-acc
 
 `.ca-app-list` `.ca-app-list--embedded` `.ca-app-list__actions` `.ca-app-list__body` `.ca-app-list__clear` `.ca-app-list__desc` `.ca-app-list__empty` `.ca-app-list__empty-msg` `.ca-app-list__footer` `.ca-app-list__header` `.ca-app-list__meta` `.ca-app-list__search` `.ca-app-list__sel-label` `.ca-app-list__spacer` `.ca-app-list__title` `.ca-app-list__toolbar` `.ca-app-list__toolbar-sep` `.ca-page-info` `.ca-search-field` `.ca-shell__content`
 
+## AsideSplit
+
+`.ca-aside-split` (the size container) `.ca-aside-split__grid` `.ca-aside-split__main` `.ca-aside-split__aside`
+
+Side by side from 64rem of `.ca-aside-split`. The aside is sticky at `--ca-sticky-top` plus `--ca-aside-air` (default `var(--ca-space-4)`); a host that scrolls by itself (AppForm, AppSettings and PageFrame) sets both to `0px`.
+
 ## AppSettings
 
 `.ca-app-settings` `.ca-app-settings--embedded` `.ca-app-settings__actions` `.ca-app-settings__aside` `.ca-app-settings__body` `.ca-app-settings__content` `.ca-app-settings__desc` `.ca-app-settings__header` `.ca-app-settings__leading` `.ca-app-settings__meta` `.ca-app-settings__nav` `.ca-app-settings__nav-badge` `.ca-app-settings__nav-icon` `.ca-app-settings__nav-item` `.ca-app-settings__nav-label` `.ca-app-settings__title` `.ca-shell__content`
@@ -838,7 +844,7 @@ Tokens: `--ca-notif-max-height` (tallest the panel grows, default `480px`, cappe
 
 `.ca-page-shell__actions` is a right-aligned wrapping flex row (`flex: 0 1 auto`, `min-width: 0`), so many actions wrap instead of being clipped; the title column keeps `min-width: min(12rem, 100%)`. With a `data-priority="primary"` action in it the row gets `data-collapse` (one line, children `flex: none`): `.ca-page-shell__more` wraps the "More" `IconButton` (`ca-icon-btn`) and is shown (`data-shown`) only while an action is hidden; a hidden action carries `data-overflowed` and `display: none` (it stays in the DOM, and its menu entry clicks it). `data-overflow="Label"` names an action's menu entry. The same mechanics as `.ca-toolbar__more`.
 
-`data-aside-bounded` on the aside's grid (`.ca-page-shell__layout`, and the `ca-x-aside-*` wrappers of AppForm, AppSettings and PageFrame) when `stickyOffset` is set: the aside sticks at `--ca-aside-top` and is bounded to `--ca-vh` minus that and the shell insets, scrolling inside (#1055). `asideKind` writes `--ca-aside-width` (`preview` `clamp(26rem, 40%, 44rem)`, `properties` `20rem`, `help` `18rem`). `data-aside-wait` on the same grid while `contentReady` is `false`: stacked, the `<aside>` is `display: none`; side by side it shows (#1831). `data-stacked="sheet"` on the `<aside>` with `asideStacked="sheet"`: `display: none` while stacked, its content behind the header button (#2244). `.ca-page-shell__top` wraps the `header` snippet, a full-width row above the grid, so the aside starts under it (#1831).
+`data-aside-bounded` on the aside's grid (`.ca-page-shell__layout`, and the `.ca-aside-split__grid` of AsideSplit, AppForm, AppSettings and PageFrame) when `stickyOffset` is set: the aside sticks at `--ca-aside-top` and is bounded to `--ca-vh` minus that and the shell insets, scrolling inside (#1055). `asideKind` writes `--ca-aside-width` (`preview` `clamp(26rem, 40%, 44rem)`, `properties` `20rem`, `help` `18rem`). `data-aside-wait` on the same grid while `contentReady` is `false`: stacked, the `<aside>` is `display: none`; side by side it shows (#1831). `data-stacked="sheet"` on the `<aside>` with `asideStacked="sheet"`: `display: none` while stacked, its content behind the header button (#2244). `.ca-page-shell__top` wraps the `header` snippet, a full-width row above the grid, so the aside starts under it (#1831).
 
 `.ca-app-settings--embedded` drops the nav's and the content's own padding (#1831): the nav items start on the host page's edge and the content's first row on the first item; only `--ca-space-3` before the nav's border and `--ca-space-6` after it remain (below 900px, `--ca-space-2` under the strip and `--ca-space-4` above the content).
 

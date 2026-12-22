@@ -2,7 +2,7 @@
   import './app-settings.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { PageAsideProps } from '../../utils/aside.js';
-  import AsideSplit from '../AsideSplit.svelte';
+  import AsideSplit from '../AsideSplit/AsideSplit.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appSettings } from '../../i18n/groups/appSettings.js';
   import PageBack from '../PageShell/PageBack.svelte';
@@ -174,8 +174,8 @@
     <!-- Right-hand content: the only block that scrolls -->
     <div class="ca-app-settings__content" role="tabpanel" aria-label={t().appSettings.content}>
       {#if aside}
-        <AsideSplit {aside} {asideLabel} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-app-settings__aside" defaultLabel={t().appSettings.aside}>
-          <div class="ca-x-aside-main">{@render children?.(activeTab)}</div>
+        <AsideSplit {aside} asideLabel={asideLabel ?? t().appSettings.aside} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-app-settings__aside">
+          {@render children?.(activeTab)}
         </AsideSplit>
       {:else}
         {@render children?.(activeTab)}
