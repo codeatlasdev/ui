@@ -36,7 +36,7 @@ export async function judgePage(
 		...(await detectPage(page, { only: visitPageDetectors(o), parts: o.parts })),
 		...(o.detectors?.length ? await detectOptIn(page, { only: o.detectors }) : []),
 	];
-	const unmeasured = (await page.evaluate(unmeasuredInPage)) as number;
-	if (unmeasured) notes.push(unmeasuredNote(unmeasured));
+	const unmeasured = Number(await page.evaluate(unmeasuredInPage));
+	if (unmeasured > 0) notes.push(unmeasuredNote(unmeasured));
 	return found;
 }
