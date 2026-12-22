@@ -1,9 +1,97 @@
 {
 	"version": "5.2.0",
 	"from": "@codeatlasdev/ui@5.1.0",
-	"to": "b0615486",
+	"to": "a2aa3c93",
 	"date": "2026-12-22",
 	"changes": [
+		{
+			"title": "audit: a screen in two languages passes, and our admin template is one",
+			"kind": "fix",
+			"area": "components",
+			"pr": 2301,
+			"issue": 2300,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "accordion cuts a long title, FormSection grid opens an empty third column",
+			"kind": "fix",
+			"area": "forms",
+			"pr": 2299,
+			"issue": 2298,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "header text cut at 200%, KPI charts out of line, Pagination says Page in every language",
+			"kind": "fix",
+			"area": "map",
+			"pr": 2297,
+			"issue": 2296,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "first prompt: a thin settings tab and a lone card stretched beside a chart",
+			"kind": "feat",
+			"area": "map",
+			"pr": 2295,
+			"issue": 2294,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "seven Screen recipes fail our own audit when pasted into an app",
+			"kind": "fix",
+			"area": "agents",
+			"pr": 2291,
+			"issue": 2290,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "whole-screen demos carry the docs preview box into the app",
+			"kind": "fix",
+			"area": "theme",
+			"pr": 2288,
+			"issue": 2287,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "tableOfContents marks the wrong section after a jump or a scroll up",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 2286,
+			"issue": 2285,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "the audit measures one scheme twice when the theme does not follow the system",
+			"kind": "fix",
+			"area": "cli",
+			"pr": 2284,
+			"issue": 2283,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "the 5.2.0 post page does not hydrate: duplicate section id",
+			"kind": "fix",
+			"area": "components",
+			"pr": 2282,
+			"issue": 2281,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "first prompt: English dates in a pt-BR app, a 19px link in UserCell, dead-area on a normal list",
+			"kind": "fix",
+			"area": "components",
+			"pr": 2280,
+			"issue": 2278,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "release post for 5.2.0",
+			"kind": "fix",
+			"area": "components",
+			"pr": 2277,
+			"issue": 2276,
+			"date": "2026-12-22"
+		},
 		{
 			"title": "first prompt: English dates in a pt-BR app, a 19px link in UserCell, dead-area on a normal list",
 			"kind": "fix",
@@ -215,7 +303,7 @@
 	],
 	"changesets": {
 		"major": 0,
-		"minor": 20,
-		"patch": 6
+		"minor": 23,
+		"patch": 17
 	}
 }
