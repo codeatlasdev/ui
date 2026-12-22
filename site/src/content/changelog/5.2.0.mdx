@@ -1,0 +1,181 @@
+---
+version: 5.2.0
+date: "2026-12-22"
+headline: "The first prompt gives a screen with life"
+lede: "Several apps moved to 5.1.0 and wrote down everything that got in the way. 5.2.0 answers that list. A screen an AI writes from one sentence now has a colour per kind of thing, a line that says what is waiting and something beside the table. The audit reports the small mistakes a person notices at once: a word cut in two, a bar the text shows through, fields that touch, a screen that is mostly empty. And the library tells you which release fixed each workaround you carry, so you know when to delete it."
+hero: hero-5-2-0
+description: "@codeatlasdev/ui 5.2.0: a categorical palette and recipes that give a first prompt a screen with life, ten new audit and check rules, words and numbers that stay whole, opaque bars, a shell that measures itself, conversation lists, and workarounds that name the release with the fix."
+highlights:
+  - id: life
+    title: A first prompt gives a screen with life
+    summary: "Eight colours for the kinds of things in your app, recipes that say what is waiting, and a warning when a screen has no colour of its own."
+  - id: audit
+    title: The audit sees what bothers people
+    summary: "Ten new rules, 1920 px beside the four widths it had, an installed Chrome instead of Playwright, and one attribute to accept a finding with its reason."
+  - id: whole
+    title: Words stay whole, bars hide what is under them
+    summary: "A pill, a number and a tab label never break inside a word, and a style with no blur always has opaque bars."
+  - id: shell
+    title: A shell that measures itself
+    summary: "The header's real height reaches every sticky head, the folded sidebar tells its slots, and Back is right after a dialog closes."
+  - id: work
+    title: Inboxes, records and forms for real work
+    summary: "A conversation list with one listbox, an aside for any region, a value copied with one click, and forms that answer when you leave a field."
+  - id: upgrade
+    title: Know when to delete a workaround
+    summary: "Each marker names the release with its fix and what to use instead, and a build of main can be installed before the release."
+headlineNumbers:
+  - value: "48"
+    label: Issues answered
+    note: "Distinct issue numbers cited by the changesets of this release, counted on 2026-12-22. Most came from moving apps to 5.1.0."
+  - value: "10"
+    label: New rules
+    note: "140 rules in @codeatlasdev/ui/rules on main against 130 at the 5.1.0 tag: eight measured on the rendered page, two read from the source."
+  - value: "52 of 52"
+    label: Runs where Back lands right
+    note: "A dialog that opens as another closes, or closes and navigates, in a real SvelteKit app, production build, Chromium and WebKit at 1280 and 390 px (#2208, #2209). Before the fix, both cases failed in Chromium every time."
+behaviour:
+  - title: "A raw button has no gray look"
+    body: "The reset clears the browser's gray fill and bevel of a <button> and of button inputs. It keeps the size, and sits in the lowest CSS layer, so any rule of yours wins."
+    fix: "Nothing, or use Button where the gray box was the only sign that it is a button."
+  - title: "Bars are opaque in a style with no blur"
+    body: "With a preset of your own, TopNav, StickyActions and the shell's bars were translucent with no blur. They are opaque now in solid, flat, outlined, neumorphic, clay and tonal."
+    fix: "Nothing. For a translucent bar, use the glass or frosted style."
+  - title: "The audit finds more"
+    body: "Ten new rules, two that no tool ran before (dead-area, long-page) and 1920 px. A screen that passed on 5.1.0 may have findings now."
+    fix: "Fix them, narrow the widths with --viewports, or accept one with data-ca-audit-ignore and its reason."
+  - title: "A loading button is aria-disabled, not disabled"
+    body: "The native attribute dropped the keyboard focus on the page. Clicks and submits are still refused."
+    fix: "A test that reads button.disabled while it loads reads aria-disabled."
+  - title: "An embedded AppSettings or AppForm no longer scrolls by itself"
+    body: "The page around it scrolls, so a sticky head or an aside inside it holds on to the page."
+    fix: "Give the box around it a height and a scroll if it has to scroll alone."
+  - title: "The font shorthand of the body role has its own name"
+    body: "--ca-text-body was a colour in the core and a font in styles/type-roles.css, and importing the second one took the colour from long text. The font is --ca-text-body-font. The class .ca-text-body is unchanged."
+    fix: "Only if you wrote font: var(--ca-text-body): rename it."
+---
+import Section from "~/components/changelog/Section.astro";
+import Live from "~/components/changelog/Live.astro";
+import Bench from "~/components/changelog/Bench.astro";
+import Compare from "~/components/changelog/Compare.astro";
+import PaymentsBefore from "~/demos-changelog/5.2.0/PaymentsBefore.svelte";
+import PaymentsAfter from "~/demos-changelog/5.2.0/PaymentsAfter.svelte";
+import Conversations from "~/demos-changelog/5.2.0/Conversations.svelte";
+import ConversationsSrc from "~/demos-changelog/5.2.0/Conversations.svelte?raw";
+
+<Section id="life" n={1} title="A first prompt gives a screen with life">
+
+Ask an agent for "a list of payments" and it wrote something correct and gray: a title, a table, a button. Every check passed. Nobody would call it finished.
+
+<Compare id="payments" beforeLabel="Before" afterLabel="With 5.2.0" caption="The same payments. On the right the colour means the method, on this screen and on every other one.">
+  <PaymentsBefore slot="before" client:visible />
+  <PaymentsAfter slot="after" client:visible />
+</Compare>
+
+Three things changed.
+
+**A colour per kind.** The theme had a brand and four statuses, and nothing for "this is a Pix, this is a card". There are now eight categorical colours, `--ca-cat-1` to `--ca-cat-8`, held at 4.5:1 for text on the surfaces of every preset in light and dark. List your kinds once and each has the same colour in the navigation, on its page and in a table:
+
+```ts
+import { catTones } from "@codeatlasdev/ui";
+export const methodTone = catTones(["pix", "card", "boleto"]);
+```
+
+`IconTile`, `Badge`, `KpiCard`, `PageShell`, `AppList`, `AppForm`, `AppSettings` and the navigation all take the tone.
+
+**Recipes worth copying.** On a first prompt an agent copies the recipe, so the recipes had to be the screens you want. The app shell, list, form, settings and dashboard ones now say what is waiting, show a preview beside a form, and put a next step under a short list. The skill has a step before the markup, "Give it life", with three questions: which kinds have a colour, what this screen has that a table does not, and how it looks with 0, 2 and 40 items.
+
+**A rule that says so.** `colorless-screen` warns when nothing on an app screen has a colour except its controls and statuses. It runs with the rest of the audit, so the agent hears it before you do.
+
+**Values in the app's language.** `const format = useFormat()` gives a component `format.date(order.date)` and `format.currency(order.total, "BRL")` in the language of the page. The plain functions write English unless you pass a locale, and that is how a Portuguese screen of ours ended up with "Nov 28, 2026" in it.
+
+A chart with no data is quiet too: one line of text over a baseline, or your own `emptyState` with the first action.
+
+</Section>
+
+<Section id="audit" n={2} title="The audit sees what bothers people">
+
+The audit was good at what a specification says and blind to what a person sees in one second. These are new:
+
+| Rule | What it reports |
+|---|---|
+| `mid-word-break` | a word or a number painted on two lines with no hyphen ("Ativ / o") |
+| `touching-blocks` | stacked fields or cards with no air between them |
+| `see-through-bar` | a sticky bar the page's text shows through |
+| `ua-appearance` | a control in the browser's own gray look |
+| `cell-offset` | a column whose values start a few pixels off their header |
+| `outside-nav` | text painted past the side of a navigation, folded sidebar included |
+| `zero-wall` | numbers that all read zero beside an empty chart |
+| `colorless-screen` | a screen with no colour of its own |
+| `token-kind` | `color: var(--ca-text-caption)`: a font where a colour goes, which the browser drops in silence |
+| `formatter-locale` | `formatDate(x)` writing "Nov 28, 2026" in an app that is in Portuguese |
+
+`dead-area` and `long-page` existed and no command ran them. A mostly empty screen no longer passes, and the audit renders 1920 px, where the hole shows.
+
+We ran the rules on the pages of this site before shipping them, and they found defects of ours: a translucent action bar, a table 18,289 px tall on a phone, two demos with touching fields. All are fixed in this release.
+
+It is easier to run as well. `codeatlas-ui audit` uses the Chrome, Edge or Chromium on your machine when the project has no Playwright. And when you mean it, you say so once, in the markup, with a reason:
+
+```svelte
+<div data-ca-audit-ignore="overlap: the badge sits on the avatar's edge">
+```
+
+Every tool honours it, and the report lists each exception with its reason.
+
+</Section>
+
+<Section id="whole" n={3} title="Words stay whole, bars hide what is under them">
+
+`StatusChip`, `Badge` and `Chip` are never narrower than their longest word. `Stat` and `KpiCard` never cut a number between its digits. The labels of `BottomNav` grow with the text size as far as a word fits its tab, and hyphenate past that.
+
+<Bench title="Height of the bottom navigation at 200% text" unit="px" rows={[{ label: "5.1.0", value: 113, note: "one label on three lines" }, { label: "5.2.0", value: 63, good: true }]} conditions="Five tabs on a 360 px phone. The first value is the one reported in #2245; the second was measured in a real SvelteKit app in Chromium and WebKit, on 2026-12-22." />
+
+A style with no blur has opaque bars whatever your preset says, so the page no longer shows through a header. A `SimpleTable` in a card takes the card as its frame instead of drawing a border inside a border, and its columns line up with the card's title. Four KPIs fit a tablet in one row with a long amount in them.
+
+</Section>
+
+<Section id="shell" n={4} title="A shell that measures itself">
+
+`AppShellLayout` measures the header it shows, yours included, when the title wraps too. Sticky heads and full-height screens rest right below it, and a focused field never stops under it. `brand`, `context`, `railTop` and `railBottom` receive `{ collapsed }`, so the wordmark can go and the mark stay when the sidebar folds. A route no module matches lights no tab.
+
+Back is right after a dialog. A dialog opened by the handler that closes another one stays open, and `open = false` followed by `goto()` ends on the target page with one entry to go back to.
+
+`caThemePlugin` starts the dev server in an isolated install (Bun's global store, pnpm); in 5.1.0 it asked for a `vite` the package does not declare.
+
+</Section>
+
+<Section id="work" n={5} title="Inboxes, records and forms for real work">
+
+A conversation list is `FeedList selectable` with `ConversationItem` rows: one listbox, the arrows and typing a name to move, the next page at the end, and arrivals that never move what you are reading.
+
+<Live title="A conversation list" hint="Click the list, type &quot;bru&quot; and press Enter. Scroll to the end for the older ones." src={ConversationsSrc} minHeight={420}>
+  <Conversations client:visible />
+</Live>
+
+- `AsideSplit` gives one tab or step the split a whole page has: content and a sticky companion.
+- `PageShell asideStacked="sheet"` puts a live preview behind a button on a phone instead of after the form.
+- `CopyText` is a value read in a row and copied with one click.
+- `RadioGroup variant="cards"` takes an `item` snippet, for options that are pictures.
+- `MasterDetail layout="stack"` keeps a detail taller than the screen readable with the list still in view.
+- `enhanceForm` checks a field when the person leaves it (`validateOn: "blur"`) and shows the page's text instead of the server's (`errorMessage`).
+
+</Section>
+
+<Section id="upgrade" n={6} title="Know when to delete a workaround">
+
+A marker such as `ca-ui-workaround(#1830)` said "closed" from the day a fix merged, with nothing to update to and nothing about what replaced it. Now the command answers both, from the release notes:
+
+```bash
+$ bunx @codeatlasdev/ui workarounds
+src/a.ts:1  #1830  closed, fixed in 5.1.0, you have 5.0.0  round icon button
+
+What the release notes say:
+#1830 in 5.1.0
+  `IconButton shape="round"` (#1830): the button is a circle, for header tools…
+```
+
+`--closed-in 5.2.0 --json` gives a script, or an agent, only the markers this version makes unnecessary, and the MCP tool `get_issue_fix` answers for one issue. A fix that is merged and not released can be installed when we publish a build of `main`: `bun add @codeatlasdev/ui@next`.
+
+Your app's own decisions fit in `ui-guard.config.json` too: `breakpoints` for the widths your layout changes at and `motion.maxDurationMs` for a hero that takes its time. `doctor` sees a check that runs from the root of a monorepo.
+
+</Section>
