@@ -2,7 +2,8 @@
 // Smooth curve, dot grows on hover, no blur — see theme.ts hover design rules.
 
 type Row = readonly unknown[];
-const alone = (data: Row, i: number) =>
+/** A value with nothing on either side. */
+export const alone = (data: Row, i: number): boolean =>
 	data[i] != null && data[i - 1] == null && data[i + 1] == null;
 
 /** A line needs two points: a value between two gaps would not be drawn at all, so it is a dot. */

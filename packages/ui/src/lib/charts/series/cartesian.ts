@@ -66,7 +66,7 @@ export function build(
 
 		if (s.data.some(Array.isArray)) {
 			const write = (own ?? left.tooltip) as Written;
-			series.push(...bandSeries(s, bands++, { ...line, ...axis }, write));
+			series.push(...bandSeries(s, bands++, { ...line, ...axis }, write, c.horizontal));
 			continue;
 		}
 

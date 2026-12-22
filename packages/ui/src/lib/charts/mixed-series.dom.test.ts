@@ -68,6 +68,26 @@ describe("mixed cartesian series (#2326)", () => {
 		expect(o.series[1].tooltip.valueFormatter(5)).toBe("5%");
 	});
 
+	it("draws a [low, high] alone between two gaps as a stroke from low to high", async () => {
+		const strokes = async (data: ([number, number] | null)[]) => {
+			const o = await draw(LineChart, { series: [{ name: "Range", data }] });
+			return o.series
+				.flatMap((x: any) => x.markLine?.data ?? [])
+				.map((ends: any) => ends.map((e: any) => e.coord));
+		};
+		expect(await strokes([[-2, 3], null, [4, 9]])).toEqual([
+			[
+				[0, -2],
+				[0, 3],
+			],
+			[
+				[2, 4],
+				[2, 9],
+			],
+		]);
+		expect(await strokes([[1, 2], [2, 3], null])).toEqual([]);
+	});
+
 	it("draws [low, high] as one band: one legend entry, one tooltip row", async () => {
 		const o = await draw(LineChart, {
 			series: [{ name: "Range", data: [[-2, 3], null, [4, 9]] }],
