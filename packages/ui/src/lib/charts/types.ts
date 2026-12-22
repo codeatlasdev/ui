@@ -7,7 +7,7 @@
 export interface ChartSeries {
 	name: string;
 	data: number[];
-	/** Override the auto-assigned palette color for this series (CSS color or token). */
+	/** Override the auto-assigned palette color for this series: a CSS colour or `var(--x)`, read on the chart. */
 	color?: string;
 }
 
@@ -58,7 +58,7 @@ export interface TreemapNode {
 	name: string;
 	value?: number;
 	children?: TreemapNode[];
-	/** A hex or rgb colour for this node (canvas cannot paint `oklch()`). */
+	/** A colour for this node: hex, rgb or `var(--x)`. */
 	color?: string;
 }
 

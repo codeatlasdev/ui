@@ -3,6 +3,7 @@
 // One 8-color ramp per preset, brand color always first.
 
 import type { BuiltinPresetId } from "../tokens/presets.js";
+import { parseCssColor } from "../utils/css-color.js";
 import { hexToOklch } from "../utils/palette-generator.js";
 import { type AssignOptions, assignColors, scaleColors, withContrast } from "./colors.js";
 import { trackTheme } from "./tokens.js";
@@ -25,11 +26,14 @@ const BRAND_REST = ["#f59e0b", "#22c55e", "#ef4444", "#a78bfa", "#06b6d4", "#f97
 function tokenHex(el: Element, name: string): string | null {
 	const v = getComputedStyle(el).getPropertyValue(name).trim();
 	if (!v) return null;
-	const m = canvasColor(v).match(/[\d.]+/g);
-	if (!m || m.length < 3) return null;
-	return `#${m
-		.slice(0, 3)
-		.map((n) => Math.round(Number(n)).toString(16).padStart(2, "0"))
+	const rgb = parseCssColor(canvasColor(v))?.rgb;
+	if (!rgb) return null;
+	return `#${rgb
+		.map((n) =>
+			Math.round(n * 255)
+				.toString(16)
+				.padStart(2, "0")
+		)
 		.join("")}`;
 }
 
@@ -49,7 +53,10 @@ export function chartPalette(scope: Element | null = null): string[] {
 	const builtin = PRESET_PALETTES[preset as BuiltinPresetId];
 	// Brand presets (ThemeOptions.presets) publish their hex as --ca-chart-brand.
 	const brand = builtin ? "" : getComputedStyle(el).getPropertyValue("--ca-chart-brand").trim();
-	const ramp = builtin ?? (brand ? [brand, ...BRAND_REST] : PRESET_PALETTES.amber);
+	// A theme sets any slot of the ramp with --ca-chart-1 to --ca-chart-8.
+	const ramp = (builtin ?? (brand ? [brand, ...BRAND_REST] : PRESET_PALETTES.amber)).map(
+		(c, i) => tokenHex(el, `--ca-chart-${i + 1}`) ?? c
+	);
 	const card = tokenHex(el, "--ca-surface-raised");
 	if (!card) return ramp;
 	const key = `${ramp.join()}|${card}`;
@@ -98,6 +105,8 @@ export function chartScale(
 
 /** Add alpha to hex (#rrggbb) or rgb(...). oklch/color-mix returned as-is (canvas can't use them anyway). */
 export function withAlpha(color: string, alpha: number): string {
+	// Resolved against the chart before painting (resolve-colors.ts).
+	if (color.includes("var(")) return `color-mix(in srgb, ${color} ${alpha * 100}%, transparent)`;
 	if (color.startsWith("#") && color.length >= 7) {
 		const r = Number.parseInt(color.slice(1, 3), 16);
 		const g = Number.parseInt(color.slice(3, 5), 16);
@@ -116,7 +125,8 @@ export function withAlpha(color: string, alpha: number): string {
  * or a gradient rejects. Painted on a 1×1 canvas and read back (sRGB); hex and rgb pass through untouched.
  */
 export function canvasColor(color: string): string {
-	if (typeof document === "undefined" || /^(#|rgba?\()/i.test(color.trim())) return color;
+	// A var() has no value without an element: resolve-colors.ts resolves it, then calls this again.
+	if (typeof document === "undefined" || /^(#|rgba?\()|var\(/i.test(color.trim())) return color;
 	const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 	if (!ctx) return color;
 	ctx.fillStyle = color;

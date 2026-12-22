@@ -67,6 +67,12 @@
 		palette = chartPalette(scope.el);
 	});
 
+	// ECharts hands out palette slots by name, only to the series with no colour of their own.
+	const dots = $derived.by(() => {
+		const auto = [...new Set(series.filter((s) => !s.color).map((s) => s.name))];
+		return series.map((s) => s.color ?? palette[auto.indexOf(s.name) % (palette.length || 1)]);
+	});
+
 	$effect(() => {
 		if (series.length >= 2 && legend === false)
 			devWarn(
@@ -80,7 +86,7 @@
 	{#if showLegend}
 		<ul class="ca-chart-card__legend" aria-label={msg().charts.legend}>
 			{#each series as s, i}
-				{@const color = s.color ?? palette[i % (palette.length || 1)]}
+				{@const color = dots[i]}
 				<li class="ca-chart-card__legend-item">
 					<span class="ca-chart-card__dot" style={color ? `--ca-chart-card-dot:${color}` : undefined} aria-hidden="true"></span>
 					{s.name}

@@ -17,7 +17,7 @@ import DashboardSrc from "~/demos/charts/overview/Dashboard.svelte?raw";
 <LineChart series={[{ name: "Revenue", data: [42, 58, 51, 74] }]} categories={["Jan", "Feb", "Mar", "Apr"]} />
 ```
 
-Charts live in the `@codeatlasdev/ui/charts` subpath and need the optional peer dependency `echarts` (`bun add echarts`, version 6). Every chart takes data and a few semantic props. There is no style or font prop on purpose: the palette follows the active preset, axes, legend and tooltips read the `--ca-*` tokens, and charts re-theme when the color scheme, preset or surface style changes. Series can take an explicit `color`; use hex or rgb, because ECharts paints on a canvas and cannot parse `oklch()`. Charts render on the client, so hydrate them with `client:visible` in Astro.
+Charts live in the `@codeatlasdev/ui/charts` subpath and need the optional peer dependency `echarts` (`bun add echarts`, version 6). Every chart takes data and a few semantic props. There is no style or font prop on purpose: the palette follows the active preset, axes, legend and tooltips read the `--ca-*` tokens, and charts re-theme when the color scheme, preset or surface style changes. Series can take an explicit `color`: hex, rgb, or `var(--x)`, which is read on the chart and again when the theme changes. Charts render on the client, so hydrate them with `client:visible` in Astro.
 
 |Component|Use for|
 |---|---|
@@ -67,7 +67,7 @@ Numbers that all read zero beside an empty chart say the same thing three times:
 
 ## Colours
 
-Series take the active preset's palette, brand colour first. Every colour reads at least 3:1 on the card (`--ca-surface-raised`, WCAG 1.4.11): a palette colour that does not, such as amber on a light card, is darkened for that theme with its hue kept, so a line never needs a CSS `filter` to show.
+Series take the active preset's palette, brand colour first. Set `--ca-chart-1` to `--ca-chart-8` in your theme to replace any slot of it. Every colour reads at least 3:1 on the card (`--ca-surface-raised`, WCAG 1.4.11): a palette colour that does not, such as amber on a light card, is darkened for that theme with its hue kept, so a line never needs a CSS `filter` to show.
 
 - **One colour per category, in every chart.** `assignChartColors(keys, { fixed })` gives each key the same colour wherever it appears, whatever the other categories are; `fixed` pins a key. Keys meaning "everything else" (`Other`, `Outros`…) share `--ca-chart-other`, and no other category gets that gray.
 - **Meanings.** `--ca-chart-positive`, `--ca-chart-negative`, `--ca-chart-neutral`, `--ca-chart-accent` and `--ca-chart-other` name what a series is, so an app never hand-picks one.

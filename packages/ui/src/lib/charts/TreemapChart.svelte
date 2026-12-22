@@ -8,6 +8,7 @@
 	import { chartStatus } from "./option.js";
 	import { readableOn } from "../utils/css-color.js";
 	import { chartPalette } from "./palette.js";
+	import { resolveColor } from "./resolve-colors.js";
 	import { treemapLeaves } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
 	import { chartTokens, useChartScope } from "./tokens.js";
@@ -49,7 +50,7 @@
 				name: n.name,
 				...(n.children?.length ? { children: paint(n.children, color) } : { value: Math.max(0, n.value ?? 0) }),
 				itemStyle: { color },
-				label: { color: readableOn(color) },
+				label: { color: readableOn(resolveColor(color, scope.el)) },
 			};
 		});
 	}

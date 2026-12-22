@@ -8,8 +8,9 @@
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { ECharts, EChartsOption } from "echarts";
 	import ChartEmpty from "./ChartEmpty.svelte";
-	import { chartGradient } from "./gradient.js";
+	import { applyGradients } from "./gradient.js";
 	import { chartPalette } from "./palette.js";
+	import { resolveColors } from "./resolve-colors.js";
 	import { useChartScope } from "./tokens.js";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useMessages } from "../i18n/state.svelte.js";
@@ -63,23 +64,11 @@
 	let ec: typeof import("echarts/core") | null = null;
 	let ro: ResizeObserver | null = null;
 
-	function applyGradients(opt: EChartsOption): EChartsOption {
-		if (!ec || !gradientSeries.length) return opt;
-		const series = Array.isArray(opt.series) ? [...opt.series] : [];
-		if (!series.length) return opt;
-		const palette = chartPalette(scope.el);
-		const patched = series.map((s, i) => {
-			if (!gradientSeries.includes(i) || !s || typeof s !== "object") return s;
-			const row = s as Record<string, unknown>;
-			const lineColor = (row.lineStyle as Record<string, unknown> | undefined)?.color as string | undefined;
-			const itemColor = (row.itemStyle as Record<string, unknown> | undefined)?.color as string | undefined;
-			const color =
-				(typeof lineColor === "string" ? lineColor : null) ??
-				(typeof itemColor === "string" ? itemColor : null) ??
-				palette[i % palette.length];
-			return { ...s, areaStyle: { ...(row.areaStyle as object | undefined), color: chartGradient(ec as any, color) } };
-		});
-		return { ...opt, series: patched as EChartsOption["series"] };
+	/** The option as ECharts gets it: `var()` resolved on this element (or the scope that does not hold it), then the area fills. */
+	function painted(): EChartsOption {
+		const el = scope.el && !scope.el.contains(container) ? scope.el : container;
+		const resolved = resolveColors(option, el);
+		return gradientSeries.length ? applyGradients(ec as any, resolved, gradientSeries, chartPalette(scope.el)) : resolved;
 	}
 
 	// ECharts is loaded by the first chart that has data on its way: an empty one never asks for it (#2235).
@@ -91,7 +80,7 @@
 			if (!container) return;
 			ec = echarts;
 			chart = echarts.init(container, null, { renderer: "canvas", locale: "EN" });
-			chart.setOption(applyGradients(option));
+			chart.setOption(painted());
 			// rAF ensures flex/grid layout has settled before reading dimensions
 			requestAnimationFrame(() => chart?.resize());
 			ro = new ResizeObserver(() => chart?.resize());
@@ -102,7 +91,7 @@
 	// Re-apply whenever the built option changes: new data, or a theme change (chart options
 	// read tokens through `trackTheme`, so they re-derive when the scheme/preset/style flips).
 	$effect(() => {
-		if (chart) chart.setOption(applyGradients(option), { notMerge: false, lazyUpdate: false });
+		if (chart) chart.setOption(painted(), { notMerge: false, lazyUpdate: false });
 	});
 
 	onDestroy(() => {
