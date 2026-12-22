@@ -5,6 +5,7 @@
   import { DocsHeader, type DocsSection } from '@codeatlasdev/ui';
   import SiteBrand from './SiteBrand.svelte';
   import SiteActions from './SiteActions.svelte';
+  import { withIcons } from './section-icons';
   import { siteHeader } from './site-header';
 
   interface Props {
@@ -15,7 +16,7 @@
   let { sections, active, pathname }: Props = $props();
 </script>
 
-<DocsHeader {sections} {active} {pathname} {...siteHeader} onnavigate={(href) => location.assign(href)}>
+<DocsHeader sections={withIcons(sections)} {active} {pathname} {...siteHeader} onnavigate={(href) => location.assign(href)}>
   {#snippet brand()}<SiteBrand />{/snippet}
   {#snippet actions()}<SiteActions />{/snippet}
 </DocsHeader>

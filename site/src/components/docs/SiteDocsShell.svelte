@@ -11,6 +11,7 @@
   import type { Snippet } from 'svelte';
   import SiteActions from '../site/SiteActions.svelte';
   import SiteBrand from '../site/SiteBrand.svelte';
+  import { withIcons } from '../site/section-icons';
   import { siteHeader } from '../site/site-header';
 
   interface Props {
@@ -26,7 +27,7 @@
 </script>
 
 <DocsShell
-  {sections}
+  sections={withIcons(sections)}
   {active}
   {groups}
   {pathname}
