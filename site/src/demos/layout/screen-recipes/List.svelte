@@ -46,12 +46,14 @@
 
 <style>
   .rows { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
-  .rows li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-4); padding-block: var(--ca-space-3); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
-  .who { flex: 1 0 100%; min-inline-size: 0; }
-  .next { flex: 1 1 auto; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+  /* Two lines on a phone, one from 40rem: every row keeps its value in the same place, whatever the words measure. */
+  .rows li { display: grid; grid-template: "who value" "next stage" / minmax(0, 1fr) auto; align-items: center; gap: var(--ca-space-2) var(--ca-space-4); padding-block: var(--ca-space-3); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
+  .who { grid-area: who; min-inline-size: 0; }
+  .next { grid-area: next; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+  .stage { grid-area: stage; justify-self: end; }
+  .value { grid-area: value; justify-self: end; font-variant-numeric: tabular-nums; font-weight: var(--ca-font-weight-semibold); }
   @container (min-width: 40rem) {
-    .rows li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr); }
-    .value { text-align: end; }
+    .rows li { grid-template: "who next stage value" / minmax(0, 3fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .stage { justify-self: start; }
   }
-  .value { font-variant-numeric: tabular-nums; font-weight: var(--ca-font-weight-semibold); }
 </style>
