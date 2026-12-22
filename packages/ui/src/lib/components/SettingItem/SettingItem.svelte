@@ -10,8 +10,10 @@
    * look: an inset separator that starts after the icon.
    */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children' | 'onclick' | 'type' | 'aria-busy'> {
-    label: string;
-    description?: string;
+    /** The row's title: a string, or a snippet for a badge beside it. It names the row, so keep text in it and no control. */
+    label: string | Snippet;
+    /** The line under it: a string or a snippet. */
+    description?: string | Snippet;
     class?: string;
     /** The control (Switch, Button, etc.). In a link or button row it is a value, never a second control. */
     children?: Snippet;
@@ -50,9 +52,9 @@
 {#snippet inner()}
   {#if icon}<span class="ca-setting-item__icon" aria-hidden="true">{@render icon()}</span>{/if}
   <span class="ca-setting-item__text">
-    <span class="ca-setting-item__label">{label}</span>
+    <span class="ca-setting-item__label">{#if typeof label === 'string'}{label}{:else}{@render label()}{/if}</span>
     {#if description}
-      <span class="ca-setting-item__desc">{description}</span>
+      <span class="ca-setting-item__desc">{#if typeof description === 'string'}{description}{:else}{@render description()}{/if}</span>
     {/if}
   </span>
   {#if children}
