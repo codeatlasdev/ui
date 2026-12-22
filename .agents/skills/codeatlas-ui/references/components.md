@@ -153,6 +153,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [FilterBar](./components/FilterBar.md) | `@codeatlasdev/ui` |  |
 | [FilterGroup](./components/FilterGroup.md) | `@codeatlasdev/ui` | FilterGroup: inline filter chips for list toolbars. |
 | [Flex](./components/Flex.md) | `@codeatlasdev/ui` | Flex — flex container. |
+| [FloatingWindow](./components/FloatingWindow.md) | `@codeatlasdev/ui` |  |
 | [FlowEditor](./components/FlowEditor.md) | `@codeatlasdev/ui/canvas/flow` |  |
 | [FormErrorSummary](./components/FormErrorSummary.md) | `@codeatlasdev/ui/forms` |  |
 | [FormSection](./components/FormSection.md) | `@codeatlasdev/ui` | FormSection: form section with a title, description and field layout. |

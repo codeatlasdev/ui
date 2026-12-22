@@ -401,6 +401,12 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 `.ca-price-tiers` `.ca-price-tiers__price` `.ca-price-tiers__range` `.ca-price-tiers__row` `.ca-price-tiers__unit`. `data-current` and `aria-current="true"` on the row of the current quantity.
 
+## FloatingWindow
+
+`.ca-floating` `.ca-floating__body` `.ca-floating__header` `.ca-floating__preview` `.ca-floating__title`
+
+`.ca-floating` is the `<dialog>` (inside an `<aside>`), with `data-mode="window" | "expanded" | "minimized"`. `.ca-floating__preview` is the dock preview while dragging.
+
 ## FreeShippingBar
 
 `.ca-free-shipping` `.ca-free-shipping__text`; `data-reached` once the threshold is met. The bar is a `Progress`.

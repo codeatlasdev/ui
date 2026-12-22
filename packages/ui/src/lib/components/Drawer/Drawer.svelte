@@ -7,6 +7,8 @@
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
   import { fitActions } from '../Dialog/fit-actions.js';
   import '../Dialog/actions.css';
+  import './drawer-motion.css';
+  import DrawerResizeHandle from './DrawerResizeHandle.svelte';
   import { X } from '@lucide/svelte';
   import '../Dialog/dialog.css';
   const t = useMessages(drawer);
@@ -41,6 +43,13 @@
     width?:        string;
     /** Below this breakpoint (`sm` 600px, `md` 900px, `lg` 1200px) a left/right panel is exactly the viewport width and height (`--ca-vh`), without radius, border or the page strip; safe-area padding is kept. */
     fullBleedBelow?: 'sm' | 'md' | 'lg';
+    /** The user resizes a left/right panel by its inner edge (pointer and arrow keys). No handle while full bleed. */
+    resizable?:    boolean;
+    /** Limits (px) of a resizable panel. Default 280 and 720. */
+    minWidth?:     number;
+    maxWidth?:     number;
+    /** localStorage key that keeps the resized width, like `ResizablePanels`. */
+    persist?:      string;
     /** Render inside its container (absolute, no top layer, scroll lock or focus trap) so it follows a `data-preset` island. Default false. */
     inline?:       boolean;
     /** Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. */
@@ -62,6 +71,10 @@
     chromeless = false,
     width     = '360px',
     fullBleedBelow,
+    resizable = false,
+    minWidth  = 280,
+    maxWidth  = 720,
+    persist,
     inline    = false,
     history   = true,
     class: className = '',
@@ -78,6 +91,7 @@
     ariaLabelledby ?? (rest['aria-label'] || !title ? undefined : ids.part('title'))
   );
 
+  let resized = $state<number | null>(null);
   const presence = createPresence(() => open);
 
   function change(next: boolean) {
@@ -101,7 +115,7 @@
     data-chromeless={chromeless ? '' : undefined}
     data-full-bleed={fullBleedBelow}
     data-inline={inline ? '' : undefined}
-    style="--drawer-w:{width};{style ?? ''}"
+    style="--drawer-w:{resizable && resized !== null ? `${resized}px` : width};{style ?? ''}"
     {@attach presence.ref}
     {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history }))}
   >
@@ -128,6 +142,10 @@
       <div class="ca-drawer__actions" data-ca-actions {@attach fitActions}>
         {@render actions()}
       </div>
+    {/if}
+
+    {#if resizable && side !== 'bottom'}
+      <DrawerResizeHandle {side} {persist} {fullBleedBelow} initial={width} min={minWidth} max={maxWidth} bind:size={resized} />
     {/if}
   </dialog>
 {/if}
@@ -177,30 +195,6 @@
       max-height: calc(var(--ca-app-h) * 0.85);
       border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
       border-bottom: none;
-    }
-
-    /* ── Animations: right ─────────────────────────────────────── */
-    :global(dialog.ca-drawer--right[data-state='open']) {
-      animation: ca-drawer-right-in var(--ca-enter-base) var(--ca-ease-decelerate) both;
-    }
-    :global(dialog.ca-drawer--right[data-state='closed']) {
-      animation: ca-drawer-right-out var(--ca-enter-fast) var(--ca-ease-standard) both;
-    }
-
-    /* ── Animations: left ──────────────────────────────────────── */
-    :global(dialog.ca-drawer--left[data-state='open']) {
-      animation: ca-drawer-left-in var(--ca-enter-base) var(--ca-ease-decelerate) both;
-    }
-    :global(dialog.ca-drawer--left[data-state='closed']) {
-      animation: ca-drawer-left-out var(--ca-enter-fast) var(--ca-ease-standard) both;
-    }
-
-    /* ── Animations: bottom ────────────────────────────────────── */
-    :global(dialog.ca-drawer--bottom[data-state='open']) {
-      animation: ca-drawer-bottom-in var(--ca-enter-base) var(--ca-ease-decelerate) both;
-    }
-    :global(dialog.ca-drawer--bottom[data-state='closed']) {
-      animation: ca-drawer-bottom-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
     /* ── Header ─────────────────────────────────────────────────── */
@@ -302,34 +296,6 @@
     :global(.ca-drawer__actions) {
       padding: var(--ca-space-3) var(--ca-space-5);
       border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
-    }
-
-    /* ── Keyframes ──────────────────────────────────────────────── */
-    @keyframes ca-drawer-right-in {
-      from { transform: translateX(100%); opacity: 0.6; }
-      to   { transform: translateX(0);    opacity: 1;   }
-    }
-    @keyframes ca-drawer-right-out {
-      from { transform: translateX(0);    opacity: 1;   }
-      to   { transform: translateX(100%); opacity: 0;   }
-    }
-
-    @keyframes ca-drawer-left-in {
-      from { transform: translateX(-100%); opacity: 0.6; }
-      to   { transform: translateX(0);     opacity: 1;   }
-    }
-    @keyframes ca-drawer-left-out {
-      from { transform: translateX(0);     opacity: 1;   }
-      to   { transform: translateX(-100%); opacity: 0;   }
-    }
-
-    @keyframes ca-drawer-bottom-in {
-      from { transform: translateY(100%); opacity: 0.6; }
-      to   { transform: translateY(0);    opacity: 1;   }
-    }
-    @keyframes ca-drawer-bottom-out {
-      from { transform: translateY(0);    opacity: 1;   }
-      to   { transform: translateY(100%); opacity: 0;   }
     }
 }
 </style>

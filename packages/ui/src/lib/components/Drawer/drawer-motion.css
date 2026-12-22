@@ -1,0 +1,56 @@
+/* Drawer: the slide in and out of each side. Imported by Drawer.svelte. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* ── Animations: right ─────────────────────────────────────── */
+    dialog.ca-drawer--right[data-state='open'] {
+      animation: ca-drawer-right-in var(--ca-enter-base) var(--ca-ease-decelerate) both;
+    }
+    dialog.ca-drawer--right[data-state='closed'] {
+      animation: ca-drawer-right-out var(--ca-enter-fast) var(--ca-ease-standard) both;
+    }
+
+    /* ── Animations: left ──────────────────────────────────────── */
+    dialog.ca-drawer--left[data-state='open'] {
+      animation: ca-drawer-left-in var(--ca-enter-base) var(--ca-ease-decelerate) both;
+    }
+    dialog.ca-drawer--left[data-state='closed'] {
+      animation: ca-drawer-left-out var(--ca-enter-fast) var(--ca-ease-standard) both;
+    }
+
+    /* ── Animations: bottom ────────────────────────────────────── */
+    dialog.ca-drawer--bottom[data-state='open'] {
+      animation: ca-drawer-bottom-in var(--ca-enter-base) var(--ca-ease-decelerate) both;
+    }
+    dialog.ca-drawer--bottom[data-state='closed'] {
+      animation: ca-drawer-bottom-out var(--ca-enter-fast) var(--ca-ease-standard) both;
+    }
+
+    /* ── Keyframes ──────────────────────────────────────────────── */
+    @keyframes ca-drawer-right-in {
+      from { transform: translateX(100%); opacity: 0.6; }
+      to   { transform: translateX(0);    opacity: 1;   }
+    }
+    @keyframes ca-drawer-right-out {
+      from { transform: translateX(0);    opacity: 1;   }
+      to   { transform: translateX(100%); opacity: 0;   }
+    }
+
+    @keyframes ca-drawer-left-in {
+      from { transform: translateX(-100%); opacity: 0.6; }
+      to   { transform: translateX(0);     opacity: 1;   }
+    }
+    @keyframes ca-drawer-left-out {
+      from { transform: translateX(0);     opacity: 1;   }
+      to   { transform: translateX(-100%); opacity: 0;   }
+    }
+
+    @keyframes ca-drawer-bottom-in {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to   { transform: translateY(0);    opacity: 1;   }
+    }
+    @keyframes ca-drawer-bottom-out {
+      from { transform: translateY(0);    opacity: 1;   }
+      to   { transform: translateY(100%); opacity: 0;   }
+    }
+}

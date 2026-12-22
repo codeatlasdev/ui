@@ -12,7 +12,7 @@ The installed package outranks this file: `get_component("Sheet")` (MCP) answers
 | `description?` | `string` |  |  |
 | `class?` | `string` | `""` |  |
 | `onclose?` | `() => void` |  |  |
-| `swipeToDismiss?` | `boolean` | `true` | Drag the handle/header down to dismiss (bottom-sheet layout only). Default: true. |
+| `swipeToDismiss?` | `boolean` | `true` | Drag the handle, header or unscrolled body down to dismiss (bottom-sheet layout only). Default: true. |
 | `inline?` | `boolean` | `false` | Render inside its container (absolute, no top layer, scroll lock or focus trap) so it follows a `data-preset` island. Default false. |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 | `snapPoints?` | `number[]` |  | Resting heights of the bottom sheet, as fractions of its max height (e.g. `[0.5, 1]`). A drag settles on the nearest one. Unset, the sheet is as tall as its content. The centered desktop dialog ignores them. |

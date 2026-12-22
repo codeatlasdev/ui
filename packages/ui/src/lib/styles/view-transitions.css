@@ -1,0 +1,93 @@
+/*
+ * Opt-in route transitions for the shell (#2338): `import '@codeatlasdev/ui/styles/view-transitions.css'` and pass
+ * `types: [transitionType(routes, from, to)]` to `viewTransition`. Only the shell's content region moves; the header,
+ * rail and bottom bar are never named. The name exists only while a typed transition runs, so the region is not a
+ * stacking context the rest of the time.
+ */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  :root:is([data-ca-vt~="push"], [data-ca-vt~="pop"], [data-ca-vt~="tab"])
+    .ca-shell__content:not(.ca-shell__content .ca-shell__content) {
+    view-transition-name: ca-shell-content;
+  }
+
+  /* The page around it swaps at once: a cross-fade would ghost the bars. */
+  :root:is([data-ca-vt~="push"], [data-ca-vt~="pop"], [data-ca-vt~="tab"])::view-transition-old(root) {
+    display: none;
+  }
+  :root:is([data-ca-vt~="push"], [data-ca-vt~="pop"], [data-ca-vt~="tab"])::view-transition-new(root) {
+    animation: none;
+  }
+
+  :root {
+    --ca-vt-forward: 1;
+  }
+  :root:dir(rtl) {
+    --ca-vt-forward: -1;
+  }
+
+  ::view-transition-group(ca-shell-content) {
+    overflow: clip;
+  }
+  ::view-transition-old(ca-shell-content),
+  ::view-transition-new(ca-shell-content) {
+    mix-blend-mode: normal;
+    animation-duration: calc(var(--ca-duration-base) * var(--ca-motion-scale));
+    animation-timing-function: var(--ca-ease-standard);
+  }
+
+  :root[data-ca-vt~="push"]::view-transition-old(ca-shell-content) {
+    animation-name: ca-vt-to-behind;
+  }
+  :root[data-ca-vt~="push"]::view-transition-new(ca-shell-content) {
+    animation-name: ca-vt-from-ahead;
+  }
+  /* Going back, the leaving screen slides off on top of the one it uncovers. */
+  :root[data-ca-vt~="pop"]::view-transition-old(ca-shell-content) {
+    z-index: 1;
+    animation-name: ca-vt-to-ahead;
+  }
+  :root[data-ca-vt~="pop"]::view-transition-new(ca-shell-content) {
+    animation-name: ca-vt-from-behind;
+  }
+  :root[data-ca-vt~="tab"]::view-transition-old(ca-shell-content) {
+    animation-name: ca-vt-fade-out;
+  }
+  :root[data-ca-vt~="tab"]::view-transition-new(ca-shell-content) {
+    animation-name: ca-vt-fade-in;
+  }
+
+  @keyframes ca-vt-from-ahead {
+    from {
+      translate: calc(100% * var(--ca-vt-forward)) 0;
+    }
+  }
+  @keyframes ca-vt-to-ahead {
+    to {
+      translate: calc(100% * var(--ca-vt-forward)) 0;
+    }
+  }
+  @keyframes ca-vt-from-behind {
+    from {
+      translate: calc(-25% * var(--ca-vt-forward)) 0;
+      opacity: 0;
+    }
+  }
+  @keyframes ca-vt-to-behind {
+    to {
+      translate: calc(-25% * var(--ca-vt-forward)) 0;
+      opacity: 0;
+    }
+  }
+  @keyframes ca-vt-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ca-vt-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+}

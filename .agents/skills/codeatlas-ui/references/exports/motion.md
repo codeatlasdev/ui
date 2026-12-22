@@ -102,6 +102,16 @@ Example:
 <ul {@attach stagger({ step: 80, on: 'view' })}>
 ```
 
+## transitionType
+
+`import { transitionType } from "@codeatlasdev/ui/motion"`
+
+Which way a navigation goes, from the route registry (`defineRoutes`): `tab` between two tab roots' trees, else `push` to a descendant and `pop` to an ancestor; unrelated screens go by their depth.
+
+```ts
+function transitionType(routes: Pick<Routes, "trail" | "tabRoot">, from: string, to: string): "push" | "pop" | "tab"
+```
+
 ## viewTransition
 
 `import { viewTransition } from "@codeatlasdev/ui/motion"`

@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 456,
+	"count": 457,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -17,8 +17,8 @@
 		{
 			"slug": "feedback",
 			"first": "080",
-			"last": "5069",
-			"count": 42
+			"last": "5075",
+			"count": 43
 		},
 		{
 			"slug": "display",
@@ -40882,6 +40882,96 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/feed-list#conversation-list",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5075",
+			"group": "feedback",
+			"page": "floating-window",
+			"variant": "Assistant",
+			"slug": "assistant-window",
+			"title": "Assistant window",
+			"description": "Drag, dock, resize, expand and minimize.",
+			"summary": "A button that opens a floating assistant window with two lines of help, draggable, resizable, expandable and minimisable.",
+			"use": "An assistant, a help panel or a tool palette that stays open while the user works on the page behind it.",
+			"spec": [
+				"`<FloatingWindow bind:open bind:rect bind:mode title=\"Assistant\">`",
+				"Trigger is `<Button variant=\"outlined\"` that toggles between Open assistant and Hide assistant",
+				"Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys"
+			],
+			"tags": [
+				"floating-window",
+				"assistant",
+				"drag",
+				"resize",
+				"dock",
+				"non-modal"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "feedback",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"drag",
+					"press",
+					"keyboard"
+				],
+				"layout": "overlay",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"FloatingWindow",
+					"Text"
+				],
+				"aliases": [
+					"floating panel",
+					"draggable window",
+					"assistant window",
+					"picture in picture panel"
+				],
+				"related": [
+					"090",
+					"5069"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-22",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"FloatingWindow",
+				"Text"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"FloatingWindow",
+						"FloatingRect",
+						"Text"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/feedback/floating-window#assistant-window",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]

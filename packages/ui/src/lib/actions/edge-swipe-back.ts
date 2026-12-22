@@ -19,7 +19,9 @@ export interface EdgeSwipeBackOptions {
  * A fixed strip (`data-ca-edge-swipe`, `edge` px wide, `touch-action: pan-y`) along the left edge (the right
  * in RTL) takes the drag; it covers that strip, so keep tap targets off the first 20px. A drag that
  * covers `fraction` of the width, mostly sideways, calls `onback`; a vertical drag is a scroll and is ignored.
- * While it is dragged the root carries `data-ca-swiping-back` and `--ca-swipe-progress` (0 to 1).
+ * While it is dragged the root carries `data-ca-swiping-back`, `--ca-swipe-progress` (0 to 1 at the commit
+ * distance) and `--ca-swipe-offset` (the finger's travel in px up to the viewport width, negative in RTL), for
+ * a page that follows the finger: `main { translate: var(--ca-swipe-offset, 0px) }`.
  * Touch and pen only. Screen reader and keyboard users have the Back button (`PageBack`).
  * @example `<div class="app" {@attach edgeSwipeBack()}>…</div>`
  */
@@ -49,17 +51,18 @@ export const edgeSwipeBack = /* @__PURE__ */ attachable<
 	const clear = () => {
 		node.removeAttribute("data-ca-swiping-back");
 		node.style.removeProperty("--ca-swipe-progress");
+		node.style.removeProperty("--ca-swipe-offset");
 	};
 	const stop = trackDrag(strip, () => ({
 		axis: "x",
 		direction: dir,
 		pointerTypes: ["touch", "pen"],
 		onStart: () => node.setAttribute("data-ca-swiping-back", ""),
-		onMove: (d) =>
-			node.style.setProperty(
-				"--ca-swipe-progress",
-				String(Math.min(1, Math.max(0, (d.dx * dir) / need())))
-			),
+		onMove(d) {
+			const travel = Math.min(window.innerWidth, Math.max(0, d.dx * dir));
+			node.style.setProperty("--ca-swipe-progress", String(Math.min(1, travel / need())));
+			node.style.setProperty("--ca-swipe-offset", `${travel * dir}px`);
+		},
 		onEnd(d) {
 			clear();
 			// Mostly sideways: a drag that wandered further down than across is a scroll that happened to start here.

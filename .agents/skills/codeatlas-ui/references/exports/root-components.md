@@ -33,6 +33,16 @@ Breakpoints of the shared scale (min-width): sm 600, md 900, lg 1200, xl 1536. `
 const BREAKPOINTS: { readonly sm: 600; readonly md: 900; readonly lg: 1200; readonly xl: 1536; }
 ```
 
+## clampRect
+
+`import { clampRect } from "@codeatlasdev/ui"`
+
+`rect` brought inside `viewport`: no smaller than `min` (nor larger than the viewport), then moved until the whole window shows.
+
+```ts
+function clampRect(rect: FloatingRect, viewport: Size, min?: Size): FloatingRect
+```
+
 ## clearDraft
 
 `import { clearDraft } from "@codeatlasdev/ui"`
@@ -107,6 +117,16 @@ Calls `fn` at once, then at most every `every` ms while it keeps being called: t
 
 ```ts
 function createTypingThrottle(fn: () => void, every?: number, now?: () => number): { ping(): void; reset(): void; }
+```
+
+## defaultRect
+
+`import { defaultRect } from "@codeatlasdev/ui"`
+
+Where a window opens without a rect: the bottom-right corner, 16px off the edges.
+
+```ts
+function defaultRect(viewport: Size, size?: Size): FloatingRect
 ```
 
 ## DirtyGuard
@@ -393,6 +413,7 @@ function writeDraft(key: string, text: string): void
 | `FileRejection` | `interface Rejected { file: File; reason: RejectReason; limit?: number; }` |  |
 | `FilterSpec` | `interface FilterSpec { id: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; }` | One facet of a list: a labelled single choice with an implicit "all". |
 | `FilterValues` | `type FilterValues = Record<string, string>;` | Filter id to chosen value. A filter at its `defaultValue` is not in force. |
+| `FloatingRect` | `interface FloatingRect { x: number; y: number; width: number; height: number; }` |  |
 | `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
 | `GroupedMessage` | `interface GroupedMessage<T> { item: T; grouped: MessageRun; compact: boolean; dayStart: boolean; }` |  |
 | `Justify` | `type Justify = (typeof JUSTIFY)[number];` |  |
@@ -658,6 +679,15 @@ function writeDraft(key: string, text: string): void
 | `label` | `string` |  |
 | `options` | `{ value: string; label: string }[]` |  |
 | `defaultValue?` | `string` | The value that means "no filter" (the param's fallback). Default `""`. |
+
+### FloatingRect
+
+| Field | Type | Notes |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+| `width` | `number` |  |
+| `height` | `number` |  |
 
 ### FoundTrigger
 

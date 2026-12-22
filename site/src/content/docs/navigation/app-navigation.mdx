@@ -157,7 +157,7 @@ Use it on links you render yourself (a list of records, a card, a custom tab). I
 
 ## View transitions
 
-A view transition is for a change of frame, such as a list opening a full-screen detail that leaves the app shell. Inside the shell, where the top bar, rail and bottom navigation stay, do not start one: the browser cross-fades two frozen images of every persistent bar, about 30 frames per navigation on a phone, and the bars look recreated each time. For the same reason never give a persistent bar a `view-transition-name`; the shell's own components set none.
+A view transition is for a change of frame, such as a list opening a full-screen detail that leaves the app shell. Inside the shell, where the top bar, rail and bottom navigation stay, do not start an untyped one (see [the content-only transition](#direction-from-the-route-registry)): the browser cross-fades two frozen images of every persistent bar, about 30 frames per navigation on a phone, and the bars look recreated each time. For the same reason never give a persistent bar a `view-transition-name`; the shell's own components set none.
 
 SvelteKit's `onNavigate` hook starts the transition and waits for the new page. Add it once in the root layout, skip it under reduced motion, and only when the route group (the shell) changes:
 
@@ -184,6 +184,41 @@ SvelteKit's `onNavigate` hook starts the transition and waits for the new page. 
 ```
 
 The browser cross-fades screenshots, so there is no per-element code. To animate only the content inside the shell, name the content region (`view-transition-name` on the page's main column) and leave the bars unnamed, and keep every fixed bar (`BottomNav`, `MobileHeader`, `StickyActions`, `ConsentBanner`) outside that region: a named, transformed or filtered ancestor is a stacking context, so the bar's `z-index` counts only inside it and a fixed box elsewhere can paint over its labels. In development each such bar warns once (`[ca-ui] .ca-bottom-nav is position: fixed inside <main>, which sets view-transition-name…`); the `painted-over` detector of `detectPage` finds the result. Or skip the transition: a changed list is not worth a flicker of the chrome. It does not replace the progress bar: for a navigation that takes time, `NavigationProgress` is what tells the user something is happening, and the transition runs once the page is ready.
+
+### Direction from the route registry
+
+With `defineRoutes`, `transitionType(routes, from, to)` says which way a navigation goes: `tab` between two tabs, `push` to a descendant, `pop` to an ancestor. The opt-in stylesheet slides (push, pop) or fades (tab) only the shell's content region, so the header, rail and bottom bar stay still and keep no `view-transition-name`. It acts only on a transition typed by `viewTransition`, which does nothing under reduced motion.
+
+```ts
+// src/lib/routes.ts
+import { defineRoutes } from "@codeatlasdev/ui";
+
+export const routes = defineRoutes({
+  "/orders": { title: "Orders", tab: true },
+  "/orders/:id": { title: (p) => `Order ${p.id}`, parent: "/orders" },
+  "/customers": { title: "Customers", tab: true },
+});
+```
+
+```svelte
+<script lang="ts">
+  import { onNavigate } from "$app/navigation";
+  import { transitionType, viewTransition } from "@codeatlasdev/ui/motion";
+  import "@codeatlasdev/ui/styles/view-transitions.css";
+  import { routes } from "$lib/routes";
+
+  onNavigate(({ from, to, complete }) => {
+    if (!from || !to || from.url.pathname === to.url.pathname) return;
+    // The persistent bars are outside the named region, so this is safe inside the shell.
+    return new Promise((resolve) => {
+      viewTransition(async () => {
+        resolve();
+        await complete;
+      }, { types: [transitionType(routes, from.url.pathname, to.url.pathname)] });
+    });
+  });
+</script>
+```
 
 ## No hard navigation: `hard-navigation`
 
