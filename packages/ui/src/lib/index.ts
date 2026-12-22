@@ -21,11 +21,9 @@ export { default as DiffBars, type DiffBarsItem } from "./components/ActivityStr
 export { default as Alert } from "./components/Alert/Alert.svelte";
 export { default as AlertDialog } from "./components/AlertDialog/AlertDialog.svelte";
 export { default as AppForm } from "./components/AppForm/AppForm.svelte";
-// ── PAGE LAYOUTS (use these to compose screens) ───────────────────────────────
 export { default as AppList } from "./components/AppList/AppList.svelte";
 export { default as AppSettings } from "./components/AppSettings/AppSettings.svelte";
 export { default as ActionBar, type ActionBarItem } from "./components/AppShell/ActionBar.svelte";
-// ── APP SHELL (authenticated root layout) ────────────────────────────────────
 export { default as AppShellLayout } from "./components/AppShell/AppShellLayout.svelte";
 export { default as BottomNav } from "./components/AppShell/BottomNav.svelte";
 export { default as LargeTitleHeader } from "./components/AppShell/LargeTitleHeader.svelte";
@@ -49,7 +47,6 @@ export * from "./components/AppShell/index.js";
 export { default as AspectRatio } from "./components/AspectRatio/AspectRatio.svelte";
 export { default as AudioPlayer } from "./components/AudioPlayer/AudioPlayer.svelte";
 export { default as AuthCard } from "./components/AuthLayout/AuthCard.svelte";
-// ── AUTH LAYOUTS ───────────────────────────────────────────────────────────────
 export { default as AuthLayout } from "./components/AuthLayout/AuthLayout.svelte";
 export { default as AvailabilityBar } from "./components/AvailabilityBar/AvailabilityBar.svelte";
 export type {
@@ -57,18 +54,15 @@ export type {
 	AvailabilitySegment,
 	AvailabilityStatus,
 } from "./components/AvailabilityBar/segments.js";
-// ── DISPLAY ───────────────────────────────────────────────────────────────────
 export { default as Avatar } from "./components/Avatar/Avatar.svelte";
 export { default as AvatarGroup } from "./components/Avatar/AvatarGroup.svelte";
 export { default as Badge } from "./components/Badge/Badge.svelte";
 export { default as BetaBadge } from "./components/BetaBadge/BetaBadge.svelte";
 export { default as Boundary, type BoundaryShape } from "./components/Boundary/Boundary.svelte";
-// ── GLASS SURFACES ────────────────────────────────────────────────────────────
 export { default as Box } from "./components/Box/Box.svelte";
 export { default as BrandMark } from "./components/BrandMark/BrandMark.svelte";
 export type { BreadcrumbItem } from "./components/Breadcrumb/Breadcrumb.svelte";
 export { default as Breadcrumb } from "./components/Breadcrumb/Breadcrumb.svelte";
-// ── INPUTS ────────────────────────────────────────────────────────────────────
 export { default as Button } from "./components/Button/Button.svelte";
 export { default as IconButton } from "./components/Button/IconButton.svelte";
 export type { ButtonVariant } from "./components/Button/variants.js";
@@ -198,7 +192,6 @@ export {
 	ZonedDateTime,
 } from "./components/Date/index.js";
 export { default as DeviceList, type Device } from "./components/DeviceList/DeviceList.svelte";
-// ── OVERLAYS & NAVIGATION ─────────────────────────────────────────────────────
 export { default as Dialog } from "./components/Dialog/Dialog.svelte";
 export { default as DisplayOptions } from "./components/DisplayOptions/DisplayOptions.svelte";
 export * from "./components/DisplayOptions/index.js";
@@ -278,7 +271,6 @@ export { default as Flex } from "./components/Flex/Flex.svelte";
 export { default as GlassAppBar } from "./components/GlassAppBar/GlassAppBar.svelte";
 export { default as GlassCard } from "./components/GlassCard/GlassCard.svelte";
 export { default as GlassSurface } from "./components/GlassSurface/GlassSurface.svelte";
-// ── LAYOUT PRIMITIVES ─────────────────────────────────────────────────────────
 export { default as Grid } from "./components/Grid/Grid.svelte";
 export { default as Heading } from "./components/Heading/Heading.svelte";
 export { default as Highlight } from "./components/Highlight/Highlight.svelte";
@@ -347,6 +339,7 @@ export type { ChecklistStep } from "./components/OnboardingChecklist/OnboardingC
 export { default as OnboardingChecklist } from "./components/OnboardingChecklist/OnboardingChecklist.svelte";
 export { default as PageFrame } from "./components/PageFrame/PageFrame.svelte";
 export { default as PageShell } from "./components/PageShell/PageShell.svelte";
+export { default as AsideSplit } from "./components/AsideSplit/AsideSplit.svelte";
 export { default as Pagination } from "./components/Pagination/Pagination.svelte";
 export { default as PasswordStrength } from "./components/PasswordStrength/PasswordStrength.svelte";
 export { type PasswordScore, passwordScore } from "./components/PasswordStrength/score.js";
@@ -429,7 +422,6 @@ export { default as SurfacePanel } from "./components/SurfacePanel/SurfacePanel.
 export type { SwatchItem } from "./components/SwatchGroup/SwatchGroup.svelte";
 export { default as SwatchGroup } from "./components/SwatchGroup/SwatchGroup.svelte";
 export { default as Switch } from "./components/Switch/Switch.svelte";
-// ── TABLE (listagens simples) ─────────────────────────────────────────────────
 export {
 	SimpleTable,
 	TableGroupRow,
@@ -449,7 +441,6 @@ export { default as ThemeToggle } from "./components/ThemeToggle/ThemeToggle.sve
 export { default as Timeline, type TimelineItem } from "./components/Timeline/Timeline.svelte";
 export { default as TrendLine } from "./components/TrendLine/TrendLine.svelte";
 export { default as Tip } from "./components/Tip/Tip.svelte";
-// ── FEEDBACK ──────────────────────────────────────────────────────────────────
 export { default as Toaster } from "./components/Toast/Toaster.svelte";
 export { default as Toggle } from "./components/Toggle/Toggle.svelte";
 export { default as SegmentedControl } from "./components/ToggleGroup/SegmentedControl.svelte";
@@ -480,7 +471,6 @@ export {
 	withTone,
 } from "./emoji/emoji.js";
 export type { CustomEmoji, EmojiDataset, EmojiPick, EmojiRow, SkinTone } from "./emoji/types.js";
-// ── STORES ────────────────────────────────────────────────────────────────────
 export type { DeepPartial, Locale, Messages, MessagesOverride } from "./i18n/index.js";
 export {
 	getLocales,
@@ -587,9 +577,7 @@ export { type CatTone, catTones } from "./theme/cat-tones.js";
 export type { DesignStyle, DesignStyleId } from "./theme/styles.js";
 export { DESIGN_STYLES, designStyle, mergeTheme } from "./theme/styles.js";
 export type { Prepaint, ThemeOptions } from "./integrations/head/theme-script.js";
-// ── TOKENS & UTILS ────────────────────────────────────────────────────────────
 export * from "./tokens/index.js";
-// ── THEME ─────────────────────────────────────────────────────────────────────
 export type { BuiltinPresetId, PresetId } from "./tokens/presets.js";
 export { THEME_PRESETS } from "./tokens/presets.js";
 export type { HeadingLevel, IconComponent, IconProps, IconSource } from "./types.js";

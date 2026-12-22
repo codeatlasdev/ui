@@ -42,6 +42,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | A create or edit form page | [`AppForm`](./references/components/AppForm.md) [`FormSection`](./references/components/FormSection.md) | `@codeatlasdev/ui` |
 | A settings page | [`AppSettings`](./references/components/AppSettings.md) [`SettingGroup`](./references/components/SettingGroup.md) | `@codeatlasdev/ui` |
 | A page of your own (record, dashboard) | [`PageShell`](./references/components/PageShell.md) [`Section`](./references/components/Section.md) | `@codeatlasdev/ui` |
+| A side column beside one part of a page | [`AsideSplit`](./references/components/AsideSplit.md) | `@codeatlasdev/ui` |
 | A record's header inside a pane or drawer | [`RecordHeader`](./references/components/RecordHeader.md) | `@codeatlasdev/ui` |
 | App navigation (rail, panel, bottom bar) | [`AppShellLayout`](./references/components/AppShellLayout.md) | `@codeatlasdev/ui` |
 | Data that loads: loading, empty, error | [`Boundary`](./references/components/Boundary.md) [`Skeleton`](./references/components/Skeleton.md) | `@codeatlasdev/ui` |

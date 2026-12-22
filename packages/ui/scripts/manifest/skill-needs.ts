@@ -7,6 +7,7 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 	{ need: "A create or edit form page", use: ["AppForm", "FormSection"] },
 	{ need: "A settings page", use: ["AppSettings", "SettingGroup"] },
 	{ need: "A page of your own (record, dashboard)", use: ["PageShell", "Section"] },
+	{ need: "A side column beside one part of a page", use: ["AsideSplit"] },
 	{ need: "A record's header inside a pane or drawer", use: ["RecordHeader"] },
 	{ need: "App navigation (rail, panel, bottom bar)", use: ["AppShellLayout"] },
 	{ need: "Data that loads: loading, empty, error", use: ["Boundary", "Skeleton"] },

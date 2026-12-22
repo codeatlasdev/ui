@@ -10,6 +10,7 @@ export { appForm } from "./appForm.js";
 export { appList } from "./appList.js";
 export { appSettings } from "./appSettings.js";
 export { appShell } from "./appShell.js";
+export { asideSplit } from "./asideSplit.js";
 export { audioPlayer } from "./audioPlayer.js";
 export { autosave } from "./autosave.js";
 export { availabilityBar } from "./availabilityBar.js";

@@ -69,11 +69,11 @@ export function inferTech(source: string): Pick<IndexFacets, "tech" | "cost"> {
 	return { tech: [...tech], cost };
 }
 
-/** Date (YYYY-MM-DD) of the commit that first listed the id in catalog.ts. */
+/** Date (YYYY-MM-DD) of the commit that first listed the id in the catalog. */
 function addedDates(): Map<string, string> {
 	const log = execFileSync(
 		"git",
-		["log", "--reverse", "--format=COMMIT %as", "-p", "-U0", "--", "site/src/demos/catalog.ts"],
+		["log", "--reverse", "--format=COMMIT %as", "-p", "-U0", "--", "site/src/demos/catalog*.ts"],
 		{ cwd: ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }
 	);
 	const out = new Map<string, string>();

@@ -23,6 +23,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [ApprovalCard](./components/ApprovalCard.md) | `@codeatlasdev/ui` |  |
 | [AppSettings](./components/AppSettings.md) | `@codeatlasdev/ui` | AppSettings: settings/preferences page layout. |
 | [AppShellLayout](./components/AppShellLayout.md) | `@codeatlasdev/ui` |  |
+| [AsideSplit](./components/AsideSplit.md) | `@codeatlasdev/ui` | A block of a page split into its content and a companion `<aside>`: beside it, and sticky, once the block is… |
 | [AspectRatio](./components/AspectRatio.md) | `@codeatlasdev/ui` |  |
 | [AudioPlayer](./components/AudioPlayer.md) | `@codeatlasdev/ui` |  |
 | [AuthCard](./components/AuthCard.md) | `@codeatlasdev/ui` | AuthCard: authentication form card. |

@@ -157,6 +157,9 @@
       min-width: 0;
       overflow-y: auto;
       overflow-x: hidden;
+      /* Its own scroller: a sticky head inside rests at its top, not under the app's header. */
+      --ca-sticky-top: 0px;
+      --ca-aside-air: 0px;
       padding: var(--ca-space-6) var(--ca-page-px) var(--ca-space-12);
       display: flex;
       flex-direction: column;
@@ -172,21 +175,6 @@
     .ca-app-settings__content::-webkit-scrollbar-thumb {
       background: var(--ca-outline-default);
       border-radius: var(--ca-radius-pill);
-    }
-
-    /* The content pane is the container: the aside sits beside the content once the pane holds 64rem
-       (a 1280px page: the nav column is already subtracted). */
-    .ca-app-settings__content:has(> .ca-x-aside-split) { container-type: inline-size; }
-    .ca-app-settings__content .ca-x-aside-main {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-page-gap);
-    }
-    .ca-app-settings__aside {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-4);
     }
 
     /* ── Mobile (<= 768px) ───────────────────────────────────────── */
@@ -244,9 +232,24 @@
     }
 
     /* Embedded (#1831): the nav items start on the host page's title edge and the content's first row on
-       the first item. Only the gap on each side of the nav's border is left. */
+       the first item. Only the gap on each side of the nav's border is left. The page scrolls, not the settings (#2211),
+       so a sticky head or aside inside sticks to the page. */
+    .ca-app-settings--embedded,
+    .ca-app-settings--embedded > .ca-app-settings__body { overflow: visible; }
+    .ca-app-settings--embedded .ca-app-settings__content { overflow-x: visible; overflow-y: visible; --ca-sticky-top: inherit; --ca-aside-air: inherit; }
     .ca-app-settings--embedded .ca-app-settings__nav { padding: 0 var(--ca-space-3) 0 0; }
     .ca-app-settings--embedded .ca-app-settings__content { padding: 0 0 0 var(--ca-space-6); }
+    /* The nav stays in view while the page scrolls; the hairline is the content's, so it keeps the full height. */
+    @media (min-width: 900px) {
+      .ca-app-settings--embedded .ca-app-settings__nav {
+        position: sticky;
+        top: calc(var(--ca-sticky-top, 0px) + var(--ca-space-4));
+        align-self: start;
+        max-block-size: calc(var(--ca-vh) - var(--ca-sticky-top, 0px) - var(--ca-space-8));
+        border-right: none;
+      }
+      .ca-app-settings--embedded .ca-app-settings__content { border-left: var(--ca-border-width) solid var(--ca-outline-subtle); }
+    }
     @media (max-width: 899.98px) {
       .ca-app-settings--embedded .ca-app-settings__nav { padding: 0 0 var(--ca-space-2); }
       .ca-app-settings--embedded .ca-app-settings__content { padding: var(--ca-space-4) 0 0; }

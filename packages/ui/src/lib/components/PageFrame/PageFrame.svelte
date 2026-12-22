@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import type { PageAsideProps } from '../../utils/aside.js';
-  import AsideSplit from '../AsideSplit.svelte';
+  import AsideSplit from '../AsideSplit/AsideSplit.svelte';
   import type { Snippet } from 'svelte';
   import { untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -262,8 +262,8 @@
     <!-- Keyboard-scrollable while it overflows (scrollFocusable); named so the tab stop is announced. -->
     <div class="ca-page-frame__body" data-padded={padded ? '' : undefined} data-aside={mode === 'page' && aside ? '' : undefined} role="group" aria-label={labelText} {@attach scrollFocusable()}>
       {#if mode === 'page' && aside}
-        <AsideSplit {aside} {asideLabel} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-page-frame__aside" defaultLabel={t().pageFrame.aside}>
-          <div>{@render children?.()}</div>
+        <AsideSplit {aside} asideLabel={asideLabel ?? t().pageFrame.aside} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-page-frame__aside">
+          {@render children?.()}
         </AsideSplit>
       {:else}
         {@render children?.()}
@@ -360,10 +360,8 @@
     .ca-page-frame__body[data-padded] {
       padding: var(--ca-frame-pad-y, var(--ca-space-2)) var(--ca-frame-pad-x, var(--ca-space-5)) var(--ca-frame-pad-y, var(--ca-space-5));
     }
-    /* The body is the container: the aside sits beside the content once the area holds 64rem (a 1280px page). */
-    .ca-page-frame__body[data-aside] { container-type: inline-size; }
-    /* The split itself is aside-split.css (AsideSplit), which renders the aside. */
-    :global(.ca-page-frame__aside) { display: flex; flex-direction: column; gap: var(--ca-space-4); }
+    /* The body scrolls by itself: its sticky aside (AsideSplit) rests at its own top. */
+    .ca-page-frame__body[data-aside] { --ca-sticky-top: 0px; --ca-aside-air: 0px; }
 
     .ca-page-frame__footer {
       flex-shrink: 0;

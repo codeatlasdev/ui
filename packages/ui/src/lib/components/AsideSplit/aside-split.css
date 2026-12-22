@@ -1,0 +1,45 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* The content and its companion `<aside>`: AsideSplit, and AppForm, AppSettings and PageFrame through it. The root
+     is the container: stacked, side by side once it holds 64rem, a 1280px page. */
+  .ca-aside-split { container-type: inline-size; min-width: 0; }
+  .ca-aside-split__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ca-page-gap);
+    align-items: start;
+  }
+  .ca-aside-split__main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-page-gap);
+  }
+  .ca-aside-split__aside {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-4);
+  }
+  /* A card clips its overflow, so as a flex item of a bounded aside it would shrink and cut its text (#2248). */
+  .ca-aside-split__aside > * { flex-shrink: 0; }
+
+  /* contentReady={false} (#1831): stacked, the aside appears only once the content above it has
+     arrived, so it never shows first and is pushed down. Side by side it shows at once. */
+  [data-aside-wait] > .ca-aside-split__aside { display: none; }
+
+  @container (min-width: 64rem) {
+    .ca-aside-split__grid { grid-template-columns: minmax(0, 1fr) var(--ca-aside-width, 20rem); }
+    /* Under the app's sticky header, with a little air, where the window scrolls; a host that scrolls by itself
+       (AppForm, AppSettings, PageFrame) resets both. */
+    .ca-aside-split__aside { position: sticky; top: calc(var(--ca-sticky-top, 0px) + var(--ca-aside-air, var(--ca-space-4))); }
+    [data-aside-wait] > .ca-aside-split__aside { display: flex; }
+    /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
+    [data-aside-bounded] > .ca-aside-split__aside {
+      top: var(--ca-aside-top);
+      max-block-size: calc(var(--ca-vh) - var(--ca-aside-top) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+}

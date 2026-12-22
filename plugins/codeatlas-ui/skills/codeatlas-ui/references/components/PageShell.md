@@ -47,6 +47,6 @@ Parts: `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell
 
 Internal (may change in any release): `ca-x-aside-sheet`
 
-Variables: `--ca-aside-top` `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-reading-width` `--ca-screen-h` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
+Variables: `--ca-aside-top` `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-reading-width` `--ca-screen-h` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-sticky-top`
 
-Data attributes: `data-aside-bounded`, `data-aside-wait`, `data-ca-untitled`, `data-collapse`, `data-density` (`compact`), `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`, `data-stacked` (`sheet`), `data-tone`
+Data attributes: `data-aside-bounded`, `data-aside-wait`, `data-ca-scroll` (`document`), `data-ca-untitled`, `data-collapse`, `data-density` (`compact`), `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`, `data-stacked` (`sheet`), `data-tone`

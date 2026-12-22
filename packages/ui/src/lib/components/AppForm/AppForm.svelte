@@ -3,7 +3,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import '../page-title.css';
   import type { PageAsideProps } from '../../utils/aside.js';
-  import AsideSplit from '../AsideSplit.svelte';
+  import AsideSplit from '../AsideSplit/AsideSplit.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appForm } from '../../i18n/groups/appForm.js';
   /**
@@ -127,7 +127,7 @@
   <!-- Body: the only scrollable block -->
   <div class="ca-app-form__body">
     {#if aside}
-      <AsideSplit {aside} {asideLabel} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-app-form__aside" defaultLabel={t().appForm.aside}>
+      <AsideSplit {aside} asideLabel={asideLabel ?? t().appForm.aside} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-app-form__aside">
         <div class="ca-app-form__inner">
           {@render children?.()}
         </div>

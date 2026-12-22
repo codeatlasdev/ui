@@ -250,6 +250,9 @@
       gap: var(--ca-space-4);
     }
 
+    /* A card clips its overflow, so as a flex item of a bounded aside it would shrink and cut its text (#2248). */
+    .ca-page-shell__aside > * { flex-shrink: 0; }
+
     /* `header` (#1831): the page's own header row spans the page; the content/aside split starts under it. */
     .ca-page-shell__top { margin-bottom: var(--ps-gap, var(--ca-space-7)); }
 
@@ -272,6 +275,8 @@
         position: sticky;
         top: 0;
       }
+      /* Where the window scrolls, the aside rests under the app's sticky header. */
+      :is(.ca-page-shell--flow, [data-ca-scroll='document'] .ca-page-shell) .ca-page-shell__aside { top: calc(var(--ca-sticky-top, 0px) + var(--ca-space-4)); }
       /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
       [data-aside-bounded] > .ca-page-shell__aside {
         top: var(--ca-aside-top);

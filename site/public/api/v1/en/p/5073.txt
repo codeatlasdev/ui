@@ -1,0 +1,12 @@
+Use @codeatlasdev/ui demo #5073 "A record's tab" (layout/aside-split).
+What it shows: The tab of a deal: a form section and a summary aside that repeats the names as they are typed. When to use: A region of a page (a tab, a step) that needs a companion column of its own.
+Spec:
+- `<AsideSplit asideKind="properties" asideLabel="Deal summary">` around a `Card` with a `FormSection` of two fields
+- The `aside` snippet is a `Card` with a status `Badge` and a `PropertyList`; its title and Contact row follow the fields
+- Side by side from 64rem of its own width; the aside goes below the form under that
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5073 A record's tab → file, what changed, https://ui.codeatlas.com.br/docs/layout/aside-split#a-record-s-tab; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5073.txt   Components API: ca-ui-mcp get_component(AsideSplit)

@@ -24,6 +24,7 @@ A route is one of these templates. They own the header, the scroll area, the foo
 | A 404, 403, 500 or 503 page | [`ErrorPage`](/docs/layout/error-page/) | Localized copy, home and back actions. |
 | A section or a list with nothing in it | [`EmptyState`](/docs/layout/empty-state/) | Icon, title, description, actions. In `AppList` use its `empty` snippet instead. |
 | A page with a side column, or a narrow form or settings page | [`PageShell`](/docs/layout/page-shell/) `aside` | `{#snippet aside()}` sits next to the content, `asideLabel` names it. `width="reading"` caps the column near 46rem. |
+| A side column for one region of a page (a tab, a step) | [`AsideSplit`](/docs/layout/aside-split/) | The same split as `PageShell aside`, owned by the component that draws the region. |
 | A map-first page with a floating panel | [`PageFrame`](/docs/layout/page-frame/) | `mode` `map`, `split` or `page`; `sheet` makes a bottom sheet on a phone. It tells the stage what it covers through `stageInsets`. |
 | A background that stays mounted across routes (map, canvas, video) | [`AppShellLayout`](/docs/layout/app-shell/) `stage` | `{#snippet stage({ hidden })}`; `stageVisible={false}` hides and pauses it on a full-page route. |
 | Rail captions, a search trigger, more than 5 modules | [`AppShellLayout`](/docs/layout/app-shell/) | `railLabels`, `{#snippet railTop()}` for a search or Cmd+K button, `bottomNavPrimary` and `moreSheet={NavMoreSheet}` for the mobile "More" sheet. `collapseShortPanel` closes the panel for a module with 2 destinations or fewer. |
