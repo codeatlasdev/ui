@@ -346,6 +346,30 @@
   /* Text on --ca-semantic-error-fill (>= 4.5:1), like --ca-brand-contrast on --ca-brand-fill. Emitted by
    * presets; if you re-theme the fill, set this alongside it (defineTheme derives it from colors.*.error). */
 
+  /* ── Categorical colours (light): a colour per kind of thing, never a status (#2237) ── */
+  /* A kind of thing, blue: `data-tone="cat-1"`. */
+  --ca-cat-1: oklch(0.565 0.19 257);
+  /* A kind of thing, orange: `data-tone="cat-2"`. */
+  --ca-cat-2: oklch(0.575 0.175 47);
+  /* A kind of thing, violet: `data-tone="cat-3"`. */
+  --ca-cat-3: oklch(0.580 0.19 295);
+  /* A kind of thing, teal: `data-tone="cat-4"`. */
+  --ca-cat-4: oklch(0.545 0.1 183);
+  /* A kind of thing, pink: `data-tone="cat-5"`. */
+  --ca-cat-5: oklch(0.585 0.19 355);
+  /* A kind of thing, cyan: `data-tone="cat-6"`. */
+  --ca-cat-6: oklch(0.555 0.11 225);
+  /* A kind of thing, purple: `data-tone="cat-7"`. */
+  --ca-cat-7: oklch(0.585 0.19 322);
+  /* A kind of thing, green: `data-tone="cat-8"`. */
+  --ca-cat-8: oklch(0.540 0.17 148);
+  /* Text and icons on a solid categorical fill: >= 4.5:1. */
+  --ca-cat-contrast: oklch(1 0 0);
+  /* How much of the colour is in `--ca-cat-subtle`. */
+  --ca-cat-tint: 14%;
+  /* How much of the colour is in `--ca-cat-text`, the rest is the text colour. */
+  --ca-cat-ink: 70%;
+
   /* ── Action states (light) ───────────────────────────────────────────── */
   --ca-action-hover:       oklch(0.2 0 0 / 0.055);
   --ca-action-selected:    oklch(0.2 0 0 / 0.09);
@@ -390,6 +414,30 @@
   --ca-semantic-warning-contrast: oklch(0.10 0 0);
   --ca-semantic-info-contrast: oklch(0.10 0 0);
 
+  /* ── Categorical colours (dark): a colour per kind of thing, never a status (#2237) ── */
+  /* A kind of thing, blue: `data-tone="cat-1"`. */
+  --ca-cat-1: oklch(0.680 0.15 257);
+  /* A kind of thing, orange: `data-tone="cat-2"`. */
+  --ca-cat-2: oklch(0.690 0.15 47);
+  /* A kind of thing, violet: `data-tone="cat-3"`. */
+  --ca-cat-3: oklch(0.690 0.15 295);
+  /* A kind of thing, teal: `data-tone="cat-4"`. */
+  --ca-cat-4: oklch(0.660 0.12 183);
+  /* A kind of thing, pink: `data-tone="cat-5"`. */
+  --ca-cat-5: oklch(0.695 0.15 355);
+  /* A kind of thing, cyan: `data-tone="cat-6"`. */
+  --ca-cat-6: oklch(0.665 0.13 225);
+  /* A kind of thing, purple: `data-tone="cat-7"`. */
+  --ca-cat-7: oklch(0.695 0.15 322);
+  /* A kind of thing, green: `data-tone="cat-8"`. */
+  --ca-cat-8: oklch(0.660 0.15 148);
+  /* Text and icons on a solid categorical fill: >= 4.5:1. */
+  --ca-cat-contrast: oklch(0.10 0 0);
+  /* How much of the colour is in `--ca-cat-subtle`. */
+  --ca-cat-tint: 18%;
+  /* How much of the colour is in `--ca-cat-text`, the rest is the text colour. */
+  --ca-cat-ink: 78%;
+
   /* ── Action states (dark) ─────────────────────────────────────────────── */
   --ca-action-hover:       oklch(1 0 0 / 0.075);
   --ca-action-selected:    oklch(1 0 0 / 0.13);
@@ -416,3 +464,21 @@
     --ca-control-height-sm: var(--ca-touch-target);
   }
 }
+
+/* A box in a categorical colour (#2237): `data-tone="cat-3"` sets the colour, its tint and the text that reads on both the
+ * page and the tint, and draws its icon. The mixes resolve here, so an island of another scheme gets its own. */
+[data-tone="cat-1"] { --ca-cat: var(--ca-cat-1); }
+[data-tone="cat-2"] { --ca-cat: var(--ca-cat-2); }
+[data-tone="cat-3"] { --ca-cat: var(--ca-cat-3); }
+[data-tone="cat-4"] { --ca-cat: var(--ca-cat-4); }
+[data-tone="cat-5"] { --ca-cat: var(--ca-cat-5); }
+[data-tone="cat-6"] { --ca-cat: var(--ca-cat-6); }
+[data-tone="cat-7"] { --ca-cat: var(--ca-cat-7); }
+[data-tone="cat-8"] { --ca-cat: var(--ca-cat-8); }
+[data-tone^="cat-"] {
+  /* The tint of the kind set by `data-tone`, for a box behind its icon or text. */
+  --ca-cat-subtle: color-mix(in oklab, var(--ca-cat) var(--ca-cat-tint), transparent);
+  /* Text and icons of the kind set by `data-tone`: >= 4.5:1 on every surface and on the tint. */
+  --ca-cat-text: color-mix(in oklab, var(--ca-cat) var(--ca-cat-ink), var(--ca-text-primary));
+}
+[data-tone^="cat-"] > svg { color: var(--ca-cat-text); }

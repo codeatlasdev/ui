@@ -14,6 +14,8 @@ AppSettings: settings/preferences page layout.
 | `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
 | `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
 | `contentReady?` | `boolean` |  | Whether the main column's data has arrived. While `false` and the aside is stacked under the content (a narrow page), the aside stays hidden, so it never shows first and is then pushed down when the content lands (#1831). Side by side it shows at once. |
+| `icon?` | `IconSource` |  | Icon in a decorative tile before the title. Below 900px in an app shell it goes with the title, which the bar shows. |
+| `tone?` | `CatTone` |  | Colour of the tile: the module's own (`cat-1` to `cat-8`), the same as its `NavModule.tone`. Default: the brand. |
 | `title?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `tabs` | `SettingsTab[]` |  |  |

@@ -55,7 +55,7 @@
 </script>
 
 {#snippet body(mod: NavMoreSheetProps['rest'][number], i: number)}
-  <span class="ca-bottom-nav__more-icon">
+  <span class="ca-bottom-nav__more-icon" data-tone={mod.tone}>
     <mod.icon size={22} stroke-width={i === activeIndex ? 2 : 1.5} />
     <NavModuleBadge module={mod} />
   </span>

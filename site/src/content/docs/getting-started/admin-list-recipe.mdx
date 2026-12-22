@@ -67,6 +67,7 @@ export const m = {
     Button, Card, Drawer, EmptyState, FilterBar, PageShell, Pagination, RecordCell, RecordList, RecordRow,
     SearchField, urlParam, useUrlState,
   } from "@codeatlasdev/ui";
+  import { page } from "$app/state";
   import { Inbox, SearchX } from "@lucide/svelte";
   import { m } from "#lib/messages.ts";
 
@@ -112,14 +113,16 @@ export const m = {
   {/snippet}
 
   <div class="bar">
-    <SearchField label={t.search} bind:value={search.value} onsearch={(q) => url.set({ q, page: 1 })} count={data.total} />
+    <div class="search">
+      <SearchField label={t.search} bind:value={search.value} onsearch={(q) => url.set({ q, page: 1 })} count={data.total} />
+    </div>
     <FilterBar
       {filters}
       value={{ status: url.values.status }}
       count={data.total}
       onchange={(next) => url.set({ status: next.status as "all" | "active" | "paused", page: 1 })}
     />
-    <Button variant="outlined" size="sm" href={`/customers/export${location.search}`}>{t.export}</Button>
+    <Button variant="outlined" size="sm" href={`/customers/export${page.url.search}`}>{t.export}</Button>
   </div>
 
   {#if data.rows.length === 0}
@@ -188,7 +191,7 @@ export const m = {
 
 <style>
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-3); margin-block-end: var(--ca-space-4); }
-  .bar :global(.ca-search-field) { flex: 1 1 16rem; }
+  .search { flex: 1 1 16rem; }
   .open { padding: 0; border: none; background: none; color: var(--ca-text-primary); font: inherit; font-weight: var(--ca-font-weight-semibold); text-align: start; }
   .facts { display: grid; grid-template-columns: auto 1fr; gap: var(--ca-space-2) var(--ca-space-4); margin: 0; font-size: var(--ca-font-size-body2); }
   .facts dt { color: var(--ca-text-secondary); }
@@ -198,6 +201,92 @@ export const m = {
 ```
 
 The row opens the drawer from the identity button, a real `button` with the customer's name, so the row has one obvious target on a phone and the actions cell stays a 44px target of its own. The export link carries the current query string, so the file matches what the screen shows.
+
+## Dense grid
+
+Hundreds of rows to compare: `SimpleTable` with `density="compact"`, the checkbox and the name pinned. You own the sort and the selection; the table only draws them.
+
+```ts
+// src/lib/messages.ts (the keys the dense grid reads)
+export const m = {
+  leads: {
+    selectAll: "Select all leads",
+    select: (name: string) => `Select ${name}`,
+    columns: { name: "Name", company: "Company", value: "Value" },
+  },
+} as const;
+```
+
+```svelte
+<!-- src/routes/(app)/leads/+page.svelte -->
+<script lang="ts">
+  import {
+    Checkbox,
+    SimpleTable,
+    TableGroupRow,
+    TableRow,
+    TableSortHeader,
+  } from "@codeatlasdev/ui";
+  import { m } from "#lib/messages.ts";
+
+  interface Lead {
+    id: string;
+    name: string;
+    company: string;
+    stage: "New" | "Won";
+    value: number;
+  }
+
+  const leads: Lead[] = [
+    { id: "l1", name: "Ana Souza", company: "Atlas Co", stage: "New", value: 12000 },
+    { id: "l2", name: "Bruno Lima", company: "Nimbus", stage: "New", value: 8400 },
+    { id: "l3", name: "Carla Dias", company: "Orbit", stage: "Won", value: 22000 },
+  ];
+
+  let sort = $state<"none" | "asc" | "desc">("none");
+  let selectedId = $state<string | undefined>();
+  let opened = $state<Record<string, boolean>>({ New: true, Won: true });
+
+  const sorted = $derived(
+    sort === "none"
+      ? leads
+      : [...leads].sort((a, b) => (sort === "asc" ? 1 : -1) * a.name.localeCompare(b.name)),
+  );
+  const stages = $derived([...new Set(sorted.map((lead) => lead.stage))]);
+  const nextSort = () => (sort = sort === "none" ? "asc" : sort === "asc" ? "desc" : "none");
+  const open = (lead: Lead) => (selectedId = lead.id);
+</script>
+
+<SimpleTable density="compact" stickyColumns={2} headerCase="sentence">
+  <thead>
+    <tr>
+      <th scope="col"><Checkbox aria-label={m.leads.selectAll} /></th>
+      <TableSortHeader {sort} onsort={nextSort}>{m.leads.columns.name}</TableSortHeader>
+      <th scope="col">{m.leads.columns.company}</th>
+      <th scope="col">{m.leads.columns.value}</th>
+    </tr>
+  </thead>
+  {#each stages as stage (stage)}
+    <tbody>
+      <TableGroupRow colspan={4} collapsible bind:open={opened[stage]}>
+        {#snippet label()}{stage}{/snippet}
+      </TableGroupRow>
+      {#if opened[stage]}
+        {#each sorted.filter((lead) => lead.stage === stage) as lead (lead.id)}
+          <TableRow selected={selectedId === lead.id} onactivate={() => open(lead)}>
+            <td><Checkbox aria-label={m.leads.select(lead.name)} /></td>
+            <td class="primary">{lead.name}</td>
+            <td>{lead.company}</td>
+            <td>{lead.value.toLocaleString("en-US", { style: "currency", currency: "USD" })}</td>
+          </TableRow>
+        {/each}
+      {/if}
+    </tbody>
+  {/each}
+</SimpleTable>
+```
+
+A sortable header is `TableSortHeader` (`sort`, `onsort`: you own the state and the next direction), a clickable or selectable row is `TableRow` (`selected`, `onactivate`: Tab, Enter and Space work, and controls inside the row do not trigger it) and a group label is `TableGroupRow` (`colspan`, `collapsible`, `bind:open`, with your own `{#if open}` for the rows). Do not make a `<tr onclick>`.
 
 ## Live demos
 

@@ -266,11 +266,6 @@ export const m = {
     roles: { Admin: "Admin", Editor: "Editor", Viewer: "Viewer" },
     status: { active: "Active", inactive: "Inactive" },
   },
-  leads: {
-    selectAll: "Select all leads",
-    select: (name: string) => `Select ${name}`,
-    columns: { name: "Name", company: "Company", value: "Value" },
-  },
 } as const;
 ```
 
@@ -362,76 +357,7 @@ export const m = {
 </AppList>
 ```
 
-For a dense, spreadsheet-like grid (hundreds of rows, a pinned name column, groups, a selected row) keep `SimpleTable` and switch it to `density="compact"`. You own the sort and the selection; the table only draws them.
-
-```svelte
-<!-- src/routes/(app)/leads/+page.svelte -->
-<script lang="ts">
-  import {
-    Checkbox,
-    SimpleTable,
-    TableGroupRow,
-    TableRow,
-    TableSortHeader,
-  } from "@codeatlasdev/ui";
-  import { m } from "#lib/messages.ts";
-
-  interface Lead {
-    id: string;
-    name: string;
-    company: string;
-    stage: "New" | "Won";
-    value: number;
-  }
-
-  const leads: Lead[] = [
-    { id: "l1", name: "Ana Souza", company: "Atlas Co", stage: "New", value: 12000 },
-    { id: "l2", name: "Bruno Lima", company: "Nimbus", stage: "New", value: 8400 },
-    { id: "l3", name: "Carla Dias", company: "Orbit", stage: "Won", value: 22000 },
-  ];
-
-  let sort = $state<"none" | "asc" | "desc">("none");
-  let selectedId = $state<string | undefined>();
-  let opened = $state<Record<string, boolean>>({ New: true, Won: true });
-
-  const sorted = $derived(
-    sort === "none"
-      ? leads
-      : [...leads].sort((a, b) => (sort === "asc" ? 1 : -1) * a.name.localeCompare(b.name)),
-  );
-  const stages = $derived([...new Set(sorted.map((lead) => lead.stage))]);
-  const nextSort = () => (sort = sort === "none" ? "asc" : sort === "asc" ? "desc" : "none");
-  const open = (lead: Lead) => (selectedId = lead.id);
-</script>
-
-<SimpleTable density="compact" stickyColumns={2} headerCase="sentence">
-  <thead>
-    <tr>
-      <th scope="col"><Checkbox aria-label={m.leads.selectAll} /></th>
-      <TableSortHeader {sort} onsort={nextSort}>{m.leads.columns.name}</TableSortHeader>
-      <th scope="col">{m.leads.columns.company}</th>
-      <th scope="col">{m.leads.columns.value}</th>
-    </tr>
-  </thead>
-  {#each stages as stage (stage)}
-    <tbody>
-      <TableGroupRow colspan={4} collapsible bind:open={opened[stage]}>
-        {#snippet label()}{stage}{/snippet}
-      </TableGroupRow>
-      {#if opened[stage]}
-        {#each sorted.filter((lead) => lead.stage === stage) as lead (lead.id)}
-          <TableRow selected={selectedId === lead.id} onactivate={() => open(lead)}>
-            <td><Checkbox aria-label={m.leads.select(lead.name)} /></td>
-            <td class="primary">{lead.name}</td>
-            <td>{lead.company}</td>
-            <td>{lead.value.toLocaleString("en-US", { style: "currency", currency: "USD" })}</td>
-          </TableRow>
-        {/each}
-      {/if}
-    </tbody>
-  {/each}
-</SimpleTable>
-```
+A dense, spreadsheet-like grid (pinned name, groups, sort, a selected row) is [Dense grid](/docs/getting-started/admin-list-recipe/#dense-grid).
 
 Rules:
 
@@ -441,7 +367,6 @@ Rules:
 - `AppList` has no own docs page: it is documented on the page layouts page. It fills its parent, so inside the app shell it needs no wrapper.
 - Server-side pagination is the manual mode: omit `data`, render your own `toolbar` and `footer` snippets, and drive the rows from the `load` function. For a heavy grid (sorting, column sizing, thousands of rows) use `DataTable` from `@codeatlasdev/ui/table`, which needs `@tanstack/svelte-table`.
 - Use `SimpleTable` for plain rows. Pass `responsive="cards"` to turn rows into cards on a phone. `density="compact"` keeps rows to 40px, `stickyColumns={2}` pins the checkbox and the name while the table scrolls sideways, `headerCase="sentence"` drops the uppercase labels, and `frame={false}` removes its border inside an already framed panel (`scroll="none"` when you own the scroller).
-- In a dense table, a sortable header is `TableSortHeader` (`sort`, `onsort`: you own the state and the next direction), a clickable or selectable row is `TableRow` (`selected`, `onactivate`: Tab, Enter and Space work, and controls inside the row do not trigger it) and a group label is `TableGroupRow` (`colspan`, `collapsible`, `bind:open`, with your own `{#if open}` for the rows). Do not make a `<tr onclick>`.
 - An export is a client-side download: `downloadFile(name, toCsv(rows), "text/csv")` (both from `@codeatlasdev/ui`, `toJson` for JSON) from a `Button onclick`. Never a link to a route you have not written (`/users/export`): a prerendered page that links to a missing route fails the build.
 - Put the toolbar actions in the `actions` snippet: the brand action is `filled`, a secondary one is `variant="outlined" tone="neutral"` (or `ghost`), so it carries no brand color beside the primary.
 - Data values that people read (a role, a status, a stage) are copy too: map them through `messages.ts` (`m.users.roles[user.role]`) and keep the raw value for filtering and keys. Names, emails and numbers from your data are not copy.

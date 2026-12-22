@@ -67,6 +67,7 @@
       background: var(--ca-page-icon-bg, color-mix(in oklab, var(--ca-brand-main) 14%, transparent));
       line-height: 0;
     }
+    .ca-page-shell__icon[data-tone] { background: var(--ca-page-icon-bg, var(--ca-cat-subtle)); }
 
     /* Title, count and extras on one line; they wrap under each other on a very narrow column. */
     .ca-page-shell__heading {

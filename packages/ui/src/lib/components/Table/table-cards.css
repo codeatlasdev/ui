@@ -5,7 +5,7 @@
     /* ── Cards mode (slot narrower than sm = 600px): a 4-column table still fits a
        reading column (~840px), so cards only take over where columns would crush. ── */
     @container (max-width: 599.98px) {
-      table.ca-table.ca-table--cards { border: none; border-radius: 0; overflow: visible; }
+      table.ca-table.ca-table--cards { background: none; border: none; border-radius: 0; overflow: visible; }
 
       /* The header row becomes the cells' captions: utilities.css hides it (a 1px clip box, still read by screen
          readers), but the sticky `thead` rule above is in this later layer and won with `position: sticky`, so the
@@ -29,7 +29,7 @@
         margin-bottom: var(--ca-space-2);
         border: var(--ca-border-width) solid var(--ca-outline-subtle);
         border-radius: var(--ca-radius-md);
-        background: var(--ca-surface-base);
+        background: var(--ca-table-bg, var(--ca-surface-base));
       }
 
       table.ca-table.ca-table--cards tbody td {
@@ -56,6 +56,9 @@
       /* Values keep their intrinsic width (a code chip must not stretch into a field). */
       table.ca-table.ca-table--cards tbody td > * { justify-self: start; max-width: 100%; }
       /* In a card there is no column to scroll: long identifiers break instead of overflowing. */
+      /* One value beside its caption: an amount starts where the other values start. */
+      table.ca-table.ca-table--cards td.num { text-align: start; }
+
       table.ca-table.ca-table--cards td code { white-space: normal; overflow-wrap: anywhere; }
 
       /* The first column identifies the row (name, avatar, id): it heads the card full width,

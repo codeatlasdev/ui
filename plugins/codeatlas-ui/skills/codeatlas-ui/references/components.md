@@ -169,6 +169,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [HtmlContent](./components/HtmlContent.md) | `@codeatlasdev/ui/markdown` | HtmlContent: renders HTML your own system wrote (a note, a CMS body, a legal text) with the prose typography. |
 | [I18nProvider](./components/I18nProvider.md) | `@codeatlasdev/ui` | I18nProvider: request/tree-scoped UI language. |
 | [IconButton](./components/IconButton.md) | `@codeatlasdev/ui` |  |
+| [IconTile](./components/IconTile.md) | `@codeatlasdev/ui` | IconTile: an icon in a tinted square, the colour of a kind of thing. |
 | [Image](./components/Image.md) | `@codeatlasdev/ui` |  |
 | [ImageCrop](./components/ImageCrop.md) | `@codeatlasdev/ui/forms` |  |
 | [InfoTip](./components/InfoTip.md) | `@codeatlasdev/ui` | InfoTip: an (i) button that explains a term or a number. |

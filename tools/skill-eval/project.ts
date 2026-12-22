@@ -11,7 +11,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import type { AgentName, ModelSpec } from "./agents.ts";
 import { cleanEnv, exec } from "./exec.ts";
 import { codexConfig, layerCommand, pointMcpAtLocalBuild } from "./layer.ts";
@@ -63,14 +63,13 @@ export async function packLibrary(dest: string): Promise<string> {
 			"packages/ui/dist is not built: run `cd packages/ui && bun run build` first"
 		);
 	mkdirSync(dest, { recursive: true });
-	const r = await exec(["npm", "pack", "--ignore-scripts", "--json", "--pack-destination", dest], {
-		cwd: PKG,
-		env: cleanEnv(),
-		timeoutMs: 180_000,
-	});
-	if (r.code !== 0) throw new HarnessError(`npm pack failed: ${r.stderr.slice(-400)}`);
-	const file = (JSON.parse(r.stdout) as { filename: string }[])[0].filename;
-	return join(dest, file);
+	// `bun pm pack` writes the real versions of `catalog:` dependencies into the tarball; npm leaves them as they are.
+	const r = await exec(
+		["bun", "pm", "pack", "--ignore-scripts", "--quiet", "--destination", dest],
+		{ cwd: PKG, env: cleanEnv(), timeoutMs: 180_000 }
+	);
+	if (r.code !== 0) throw new HarnessError(`bun pm pack failed: ${r.stderr.slice(-400)}`);
+	return join(dest, basename(r.stdout.trim()));
 }
 
 async function must(cmd: string[], cwd: string, what: string, timeoutMs = 240_000) {

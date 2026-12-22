@@ -822,7 +822,8 @@ describe("contrast pair registry (#829)", () => {
 		);
 		const loose = colours
 			.map((t) => t.name)
-			.filter((n) => !paired.has(n) && !(n in DECORATIVE_TOKENS));
+			// The categorical palette is measured pair by pair in cat-palette.test.ts.
+			.filter((n) => !paired.has(n) && !(n in DECORATIVE_TOKENS) && !/^--ca-cat\b/.test(n));
 		expect(loose, "add a CONTRAST_PAIRS row, or DECORATIVE_TOKENS with the reason").toEqual([]);
 		const stale = Object.keys(DECORATIVE_TOKENS).filter(
 			(n) => paired.has(n) || !colours.some((t) => t.name === n)

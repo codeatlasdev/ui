@@ -522,6 +522,10 @@ Tokens: `--ca-highlight-pad` (inline overhang of the mark, default `0.12em`).
 
 `.ca-hovercard-content` `.ca-hovercard-in` `.ca-hovercard-out` `.ca-hovercard__trigger`
 
+## IconTile
+
+`.ca-icon-tile` with `data-tone`, `data-size="sm|md|lg"` and `data-solid`. Token: `--ca-icon-tile-size`.
+
 ## Image
 
 `.ca-image` `.ca-image--contain` `.ca-image--cover` `.ca-image--ratio` `.ca-image-picture`
@@ -722,7 +726,7 @@ The secondary row of a card at the caption size, wrapping, tabular numbers.
 
 `.ca-kpi` `.ca-kpi__chart` `.ca-kpi__icon` `.ca-kpi__inner` `.ca-kpi__title` `.ca-kpi__trend` `.ca-kpi__trend--down` `.ca-kpi__trend--up` `.ca-kpi__unit` `.ca-kpi__value`
 
-Icon tile (`iconStyle="tile"`): `.ca-kpi__inner` carries `data-icon-style="tile"` and `data-tone="brand|success|warning|error"`, and `.ca-kpi__icon` becomes the tile. Tokens (set on the card or `.ca-kpi__icon`): `--ca-kpi-tile-size` (default `var(--ca-space-10)`), `--ca-kpi-tile-bg` (default the tone at 14%), `--ca-kpi-tile-fg` (default the tone).
+Icon tile (`iconStyle="tile"`): `.ca-kpi__inner` carries `data-icon-style="tile"` and `data-tone="brand|success|warning|error|cat-1…cat-8"`, and `.ca-kpi__icon` becomes the tile. Tokens (set on the card or `.ca-kpi__icon`): `--ca-kpi-tile-size` (default `var(--ca-space-10)`), `--ca-kpi-tile-bg` (default the tone at 14%), `--ca-kpi-tile-fg` (default the tone).
 
 The trend element (`.ca-kpi__trend`, `.ca-stat__trend`) carries `data-tone="good|bad|neutral"`: the verdict behind its colour. `--up`/`--down` only say which way the number moved; with `trendTone="positive-down"` a `--down` trend is `good`. Target `data-tone` to restyle the colour, never `--up`/`--down`.
 
@@ -1370,7 +1374,7 @@ A component token is a custom property a component reads before its default: `--
 - **Dialog, AlertDialog, Drawer, Sheet** (the `sheet` role, next to `overlay`, `panel` and `chrome`; `:root` in `materials.css`; DocsSearch reads `--ca-sheet-bg` too) `--ca-sheet-bg` (default `--ca-surface-floating`, else `--ca-surface-overlay`) `--ca-sheet-blur` (default `none`; read through `data-ca-blur="sheet"`) `--ca-sheet-border` (default `--ca-outline-subtle`; the colour of the panel's CSS border, a drawer keeps no border on its page edge, a bottom sheet none on its bottom) `--ca-sheet-shadow` (default `--ca-shadow-xl`). Set the four on `:root` and every modal panel turns glass, with no selector. `prefers-reduced-transparency: reduce` drops the blur and paints `--ca-glass-tint-solid`; forced colors drop the blur and the shadow. The scrim keeps `--ca-scrim-color` / `--ca-scrim-blur`. Every panel that opens a `<dialog>` or a `FloatingLayer` paints from these roles. The exceptions: the inverse labels (Tooltip, RailTooltip, InfoTip), the Lightbox scrim and the full-screen panes, which paint the page (MobilePane, MasterDetail, the built-in More dialog of BottomNav).
 - **Toaster** `--ca-toaster-bottom` (default `--ca-space-6`; above the `BottomNav` on a phone) `--ca-toaster-top` (stacks at the top, default the safe-area inset plus `--ca-space-6`)
 - **Slider** (`crossing="stop"` holds a range thumb against the other) `--ca-slider-height` `--ca-slider-track-height` `--ca-slider-thumb-size`; `.ca-slider--sm` (`size="sm"`)
-- **SimpleTable** `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-row-h` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-weight` `--ca-table-cell-color` (every density); `.ca-table--no-hover` (`hover={false}`); `data-accent` + `--ca-table-group-accent` on a group row (`TableGroupRow accent`); `--ca-table-head-block` (the sticky header's height, measured by the table: a group head sticks under it; in cards mode it sticks under `--ca-sticky-top`); `.ca-table-sort-th--end` (`TableSortHeader align="end"`)
+- **SimpleTable** `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-row-h` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-bg` (the paper under the rows; `AppList` sets it) `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-weight` `--ca-table-cell-color` (every density); `.ca-table--no-hover` (`hover={false}`); `data-accent` + `--ca-table-group-accent` on a group row (`TableGroupRow accent`); `--ca-table-head-block` (the sticky header's height, measured by the table: a group head sticks under it; in cards mode it sticks under `--ca-sticky-top`); `.ca-table-sort-th--end` (`TableSortHeader align="end"`)
 - **Kbd** `--ca-kbd-size` `--ca-kbd-font-size` `--ca-kbd-line-height`
 - **Avatar** `--ca-avatar-fallback-{bg,color,size,weight}` `--ca-avatar-{xs,sm,md,lg,xl}-fallback-{size,weight}`; prop `tone="neutral"` (`data-tone="neutral"` on `.ca-avatar`, `data-size` on named sizes)
 - **AvatarGroup** `--ca-avatar-group-overlap` `--ca-avatar-group-ring`

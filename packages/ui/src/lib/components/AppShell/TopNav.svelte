@@ -116,7 +116,7 @@
         <li>
           <a
             class={['ca-top-nav__link', { 'ca-top-nav__link--active': i === activeIndex }]}
-            href={firstModulePath(mod)}
+            href={firstModulePath(mod)} data-tone={mod.tone}
             aria-label={name(mod)}
             aria-current={i === activeIndex ? 'page' : undefined}
             aria-keyshortcuts={mod.shortcut}
@@ -187,7 +187,7 @@
           role="menuitem"
           tabindex="-1"
           href={firstModulePath(mod)}
-          aria-label={name(mod)}
+          aria-label={name(mod)} data-tone={mod.tone}
           aria-keyshortcuts={mod.shortcut}
           data-shortcut={mod.shortcut}
           onclick={go}

@@ -1,11 +1,9 @@
 // ─── @codeatlasdev/ui — barrel export ────────────────────────────────────────
-//
 // CSS — import ONCE in your root layout (includes materials, themes, utilities):
 //   import '@codeatlasdev/ui/styles/global.css';
 //
 // ─────────────────────────────────────────────────────────────────────────────
 // WHICH LAYOUT TO USE:
-//
 //   AppList     → list/CRUD fullscreen (table + pagination footer)
 //   AppForm     → create/edit form (header + body + sticky footer)
 //   AppSettings → settings with side nav (GitHub/Vercel style)
@@ -285,6 +283,7 @@ export { default as Grid } from "./components/Grid/Grid.svelte";
 export { default as Heading } from "./components/Heading/Heading.svelte";
 export { default as Highlight } from "./components/Highlight/Highlight.svelte";
 export { default as HoverCard } from "./components/HoverCard/HoverCard.svelte";
+export { default as IconTile } from "./components/IconTile/IconTile.svelte";
 export { default as Image } from "./components/Image/Image.svelte";
 export { default as InfoTip } from "./components/InfoTip/InfoTip.svelte";
 export { default as InputGroup } from "./components/InputGroup/InputGroup.svelte";
@@ -584,6 +583,7 @@ export type {
 	PresetTokenGroups,
 	TokenValue,
 } from "./theme/preset-tokens.js";
+export { type CatTone, catTones } from "./theme/cat-tones.js";
 export type { DesignStyle, DesignStyleId } from "./theme/styles.js";
 export { DESIGN_STYLES, designStyle, mergeTheme } from "./theme/styles.js";
 export type { Prepaint, ThemeOptions } from "./integrations/head/theme-script.js";

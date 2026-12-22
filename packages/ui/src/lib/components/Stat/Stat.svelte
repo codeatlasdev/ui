@@ -13,7 +13,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { KPI_CONTEXT } from './context.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import { countTo, decimalsOf, formatCount } from '../../utils/count.js';
+  import { countTo, decimalsOf, formatCount, formatTrend } from '../../utils/count.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { kpiCard } from '../../i18n/groups/kpiCard.js';
   const t = useMessages(kpiCard);
@@ -113,7 +113,7 @@
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);
   const trendLabel = $derived(
-    trend !== undefined ? `${trend > 0 ? '+' : ''}${trend.toFixed(1)}%` : null
+    trend !== undefined ? formatTrend(trend, locale()) : null
   );
   // good / bad / neutral: the verdict the colour (and, once a tone is set, the label) expresses.
   const verdict = $derived.by(() => {

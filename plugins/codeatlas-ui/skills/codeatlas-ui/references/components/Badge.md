@@ -11,7 +11,7 @@ The installed package outranks this file: `get_component("Badge")` (MCP) answers
 | `max?` | `number` | `99` | Anchored badge: counts above `max` show as `max+` (the label keeps the real count). Default 99. |
 | `dot?` | `boolean` | `false` | Anchored: a plain status dot on the corner. With `tone`: a leading dot inside the pill. |
 | `color?` | `'brand' \| 'success' \| 'error' \| 'warning' \| (string & {})` | `'brand'` | Anchored badge colour (`error` is the same hue as `tone="danger"`). Ignored when `tone` is set, except with `tone="custom"`, where it is any CSS colour (`'#7c3aed'`, `'var(--ca-token-status-won)'`) the pill derives its fill, label and subtle tint from. |
-| `tone?` | `'brand' \| 'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral' \| 'custom'` |  | Renders an inline pill (in text flow, children are its label) instead of a corner indicator: `<Badge tone="danger" subtle dot>Overdue</Badge>`. `'custom'` colours the pill from `color`. |
+| `tone?` | `Tone` |  | Renders an inline pill (in text flow, children are its label) instead of a corner indicator: `<Badge tone="danger" subtle dot>Overdue</Badge>`. `'custom'` colours the pill from `color`. `cat-1` to `cat-8` colour a kind (a channel, a category), never a status: see `catTones`. |
 | `subtle?` | `boolean` | `false` | Pill only: translucent tinted background with tone-coloured text, instead of a solid fill. |
 | `size?` | `'sm' \| 'md'` | `'sm'` | Pill only: `sm` is 20px high, `md` 24px. |
 | `class?` | `string` | `''` |  |
@@ -27,6 +27,6 @@ Parts: `ca-badge` `ca-badge--brand` `ca-badge--custom` `ca-badge--danger` `ca-ba
 
 Variables: `--ca-badge-border` `--ca-badge-custom` `--ca-badge-fg` `--ca-badge-fill` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-muted` `--ca-badge-on` `--ca-badge-tone` `--ca-badge-weight` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-fill` `--ca-semantic-info-muted` `--ca-semantic-neutral-fg` `--ca-semantic-neutral-muted` `--ca-semantic-success-fg` `--ca-semantic-success-fill` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-fill` `--ca-semantic-warning-muted`
 
-Data attributes: `data-skeleton`
+Data attributes: `data-skeleton`, `data-tone` (`cat-`)
 
 Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-weight`

@@ -1,0 +1,35 @@
+{
+	"summary": "Three payment methods, each led by a tinted icon tile and closed by a badge in the same colour.",
+	"use": "Rows or cards of things that have a kind and no picture: payment methods, channels, document types, modules.",
+	"spec": [
+		"`catTones([\"pix\", \"card\", \"boleto\"])` gives each kind one categorical tone",
+		"`<IconTile icon={method.icon} tone={methodTone[method.id]} />` draws the 40px tile",
+		"`<Badge tone={methodTone[method.id]} subtle>` repeats the colour of the kind"
+	],
+	"tags": ["icon", "tile", "category", "color", "row"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["fintech"],
+		"style": ["default"],
+		"motion": "none",
+		"interaction": ["none"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["IconTile", "Badge", "Flex", "Stack"],
+		"aliases": ["icon badge", "tinted icon", "category colour", "icon square"],
+		"related": ["107"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": false
+		},
+		"added": "2026-12-22",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

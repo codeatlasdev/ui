@@ -90,7 +90,7 @@
           type="button"
           role="menuitem"
           tabindex="-1"
-          aria-label={name(mod)}
+          aria-label={name(mod)} data-tone={mod.tone}
           aria-current={i === activeIndex ? 'page' : undefined}
           aria-keyshortcuts={mod.shortcut}
           data-shortcut={mod.shortcut}

@@ -456,3 +456,4 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5067 | Welcome back | layout/screen-recipes | EmptyState, Screen, TextField |
 | 5068 | Sidebar | layout/app-shell | AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, SegmentedControl, SidebarNav |
 | 5069 | Snap points | feedback/sheet | Sheet, Button, SettingGroup, SettingItem |
+| 5070 | One colour per kind | display/icon-tile | IconTile, Badge, Flex, Stack |

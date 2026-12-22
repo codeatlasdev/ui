@@ -70,7 +70,8 @@
       max-width: 100%;
       gap: var(--ca-space-0-5);
       padding: var(--ca-space-1);
-      border-radius: var(--ca-radius-pill);
+      /* Half of one row: a pill on one line, and still a rounded box, not a blob, when the pills wrap. */
+      border-radius: calc(var(--ca-space-4) + var(--ca-border-width));
       background: var(--ca-action-hover);
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
       flex-shrink: 0;

@@ -50,6 +50,8 @@
    *   </AppSettings>
    */
   import type { IconComponent } from '../../types.js';
+  import type { PageIconProps } from '../PageShell/page-icon.js';
+  import IconTile from '../IconTile/IconTile.svelte';
   import type { Snippet } from 'svelte';
   import { provideSectionHeadingLevel } from '../PageShell/heading-context.js';
   const t = useMessages(appSettings);
@@ -66,7 +68,7 @@
   }
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'>, PageAsideProps {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'>, PageAsideProps, PageIconProps {
     title?:        string;
     description?:  string;
     tabs:          SettingsTab[];
@@ -97,6 +99,8 @@
   let {
     title,
     description,
+    icon,
+    tone,
     tabs,
     defaultTab,
     activeTab = $bindable(defaultTab ?? tabs[0]?.value ?? ''),
@@ -126,6 +130,7 @@
   {#if !embedded && (title || description || actions || backHref)}
     <div class="ca-app-settings__header">
       {#if backHref}<div class="ca-app-settings__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
+      {#if icon}<IconTile {icon} {tone} class="ca-sr-only--shell" />{/if}
       <div class="ca-app-settings__meta">
         {#if title}<h1 class="ca-app-settings__title ca-sr-only--shell">{title}</h1>{/if}
         {#if description}<p class="ca-app-settings__desc">{description}</p>{/if}

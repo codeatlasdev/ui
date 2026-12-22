@@ -1,4 +1,5 @@
 import type { EChartsOption } from "echarts";
+import { numberWriter } from "../utils/format.js";
 
 /** `ready` unless the chart is loading or has nothing to draw (`empty` prop or no data). */
 export function chartStatus(
@@ -11,18 +12,21 @@ export function chartStatus(
 
 /**
  * Value formatting shared by the axis charts: y-axis ticks use `axisFormatter ?? valueFormatter`, the tooltip
- * uses `valueFormatter`. Spread `axisLabel` into the value axis and `tooltip` into the option.
+ * uses `valueFormatter`; without one a number is written in the app's locale (`1.500` in pt-BR). Spread `axisLabel`
+ * into the value axis and `tooltip` into the option.
  */
 export function valueFormatting(
-	valueFormatter?: (value: number) => string,
-	axisFormatter?: (value: number) => string
+	locale: () => string,
+	valueFormatter: (value: number) => string = numberWriter(locale),
+	axisFormatter = valueFormatter
 ): {
-	axisLabel: { formatter: (v: number) => string } | undefined;
+	axisLabel: { formatter: (v: number) => string };
 	tooltip: EChartsOption["tooltip"];
 } {
-	const tick = axisFormatter ?? valueFormatter;
 	return {
-		axisLabel: tick ? { formatter: (v: number) => tick(v) } : undefined,
-		tooltip: valueFormatter ? { valueFormatter: (v) => valueFormatter(v as number) } : undefined,
+		axisLabel: { formatter: (v) => axisFormatter(v) },
+		tooltip: {
+			valueFormatter: (v) => (typeof v === "number" ? valueFormatter(v) : String(v ?? "")),
+		},
 	};
 }

@@ -12,9 +12,10 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 | `asideKind?` | `"preview" \| "properties" \| "help"` |  | What the aside holds, which sets its width (#1055): `preview` (a live preview: 2/5 of the split, 26-44rem), `properties` (20rem), `help` (18rem). `asideWidth` wins. |
 | `stickyOffset?` | `string` |  | Sticks the aside this far from the top (any CSS length; `0` inside the page's own scroller) and bounds it to the screen: an aside taller than that scrolls inside. |
 | `contentReady?` | `boolean` | `true` | Whether the main column's data has arrived. While `false` and the aside is stacked under the content (a narrow page), the aside stays hidden, so it never shows first and is then pushed down when the content lands (#1831). Side by side it shows at once. |
+| `icon?` | `IconSource` |  | Icon in a decorative tile before the title. Below 900px in an app shell it goes with the title, which the bar shows. |
+| `tone?` | `CatTone` |  | Colour of the tile: the module's own (`cat-1` to `cat-8`), the same as its `NavModule.tone`. Default: the brand. |
 | `scroll?` | `boolean` | `true` | `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. |
 | `title?` | `string` |  |  |
-| `icon?` | `IconSource` |  | Icon in a decorative tile before the title. Size and tint: `--ca-page-icon-size` and `--ca-page-icon-bg`. |
 | `count?` | `number \| string` |  | A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice. |
 | `titleMenuLabel?` | `string` |  | Accessible name of the `titleMenu` chevron. Default: "{title} options" (localized). |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
@@ -45,4 +46,4 @@ Parts: `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell
 
 Variables: `--ca-aside-top` `--ca-aside-width` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-reading-width` `--ca-screen-h` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
 
-Data attributes: `data-aside-bounded`, `data-aside-wait`, `data-collapse`, `data-density` (`compact`), `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`
+Data attributes: `data-aside-bounded`, `data-aside-wait`, `data-collapse`, `data-density` (`compact`), `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`, `data-tone`

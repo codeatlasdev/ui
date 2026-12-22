@@ -20,6 +20,8 @@ const CLEAN = [
 	"Auth pages",
 	"Dashboard",
 	"Dashboard with little data",
+	"Admin list",
+	"Dense grid",
 	"Map page",
 	"Landing page",
 	"Standalone page",
@@ -30,7 +32,12 @@ const DOCS = join(import.meta.dir, "../../../../site/src/content/docs/getting-st
 const RECIPES = join(DOCS, "recipes.mdx");
 const LANDING = join(DOCS, "landing-page-recipe.mdx");
 // The niche recipes live on their own pages (#1502) and stay under the same lint.
-const RECIPE_FILES = [RECIPES, join(DOCS, "map-page-recipe.mdx"), LANDING];
+const RECIPE_FILES = [
+	RECIPES,
+	join(DOCS, "admin-list-recipe.mdx"),
+	join(DOCS, "map-page-recipe.mdx"),
+	LANDING,
+];
 
 interface Block {
 	id: string;

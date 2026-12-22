@@ -19,6 +19,7 @@ import {
 	unavailableReason,
 	wrapPrompt,
 } from "./agents.ts";
+import { keepShots, readRollouts } from "./artifacts.ts";
 import { cleanEnv, exec } from "./exec.ts";
 import { HOOKS_TRUSTED } from "./layer.ts";
 import { fromAudit, fromCheck, measure, startVite } from "./measure.ts";
@@ -35,14 +36,6 @@ import type { Arm, Finding, RunResult, RunStatus, Task } from "./types.ts";
 
 const TASKS_DIR = join(import.meta.dir, "tasks");
 const DATA_LABEL = { pt: "Dados de exemplo:", en: "Sample data:" } as const;
-
-/** Every session file under a Codex home, joined. */
-function readRollouts(dir: string): string {
-	if (!existsSync(dir)) return "";
-	return [...new Bun.Glob("**/*.jsonl").scanSync(dir)]
-		.map((f) => readFileSync(join(dir, f), "utf8"))
-		.join("\n");
-}
 
 export function loadTasks(): Task[] {
 	return [...new Bun.Glob("*.json").scanSync(TASKS_DIR)]
@@ -232,6 +225,7 @@ export async function executeRun(c: RunCtx): Promise<RunResult> {
 			join(runDir, "audit.json"),
 			scrub(JSON.stringify(m.auditJson ?? null, null, 1), homedir(), root)
 		);
+		keepShots(join(root, ".audit"), join(runDir, "shots"));
 		return finish(result, {}, t0);
 	} finally {
 		const warning = c.spec.agent === "codex" ? dropCodexHome(codexHome) : undefined;

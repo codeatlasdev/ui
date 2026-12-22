@@ -157,7 +157,7 @@
         <li class={{ 'ca-rail__li--group-start': startsGroup(modules, i) }}>
           <button
             class={['ca-rail__icon', { 'ca-rail__icon--active': active, 'ca-rail__icon--labeled': labels }]}
-            aria-label={name(mod)}
+            aria-label={name(mod)} data-tone={mod.tone}
             aria-current={active ? 'page' : undefined}
             title={tooltip ? undefined : mod.fullLabel ?? mod.label}
             type="button"

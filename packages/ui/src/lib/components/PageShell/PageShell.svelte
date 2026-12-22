@@ -9,7 +9,7 @@
   import { pageShell } from '../../i18n/groups/pageShell.js';
   import { provideSectionHeadingLevel } from './heading-context.js';
   import { warnNoMain } from '../../utils/warn-no-main.js';
-  import type { IconSource } from '../../types.js';
+  import type { PageIconProps } from './page-icon.js';
   import IconSlot from '../IconSlot.svelte';
   import Badge from '../Badge/Badge.svelte';
   import '../page-title.css';
@@ -21,15 +21,10 @@
   const t = useMessages(pageShell);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex'>, PageAsideProps {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex'>, PageAsideProps, PageIconProps {
     /** `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. @default true */
     scroll?: boolean;
     title?: string;
-    /**
-     * Icon in a decorative tile before the title. Size and tint: `--ca-page-icon-size` and
-     * `--ca-page-icon-bg`.
-     */
-    icon?: IconSource;
     /**
      * A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and
      * so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice.
@@ -120,7 +115,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const compact = $derived(density === 'compact');
   // The page <h1> is rendered above; titles inside the shell default to <h2>.
@@ -160,7 +155,7 @@
     <div class="ca-page-shell__header">
       {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
       {#if icon}
-        <span class="ca-page-shell__icon" aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
+        <span class="ca-page-shell__icon ca-sr-only--shell" data-tone={tone} aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
         <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />

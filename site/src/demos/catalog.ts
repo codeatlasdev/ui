@@ -1,7 +1,6 @@
 /**
  * Numbered demo registry for the ca-prompt catalog (`#NNN`).
- * Ids are never reused or renumbered: a new demo appends the next id; a removed demo keeps its id retired.
- * `bun run --cwd packages/ui manifest -- --check` fails when a demo is missing here, a path has no file, or an id repeats.
+ * Ids are never reused or renumbered: a new demo appends the next id; a removed demo keeps its id retired (`manifest -- --check`).
  */
 export type DemoEntry = { id: string; path: string };
 
@@ -457,6 +456,7 @@ export const CATALOG: readonly DemoEntry[] = [
 	{ id: "5067", path: "layout/screen-recipes/Auth" },
 	{ id: "5068", path: "layout/app-shell/SidebarModes" },
 	{ id: "5069", path: "feedback/sheet/Snap" },
+	{ id: "5070", path: "display/icon-tile/PerKind" },
 ];
 
 /**
