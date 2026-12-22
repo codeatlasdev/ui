@@ -1,0 +1,84 @@
+---
+// Hero of release 5.2.0: the same screen twice. On the left what a first prompt used to give, everything in one gray; on
+// the right the screen it gives now, a colour per kind of thing, a line that says what waits, and the panel beside the list.
+// Still: the difference is the picture.
+import Arrow from "../Arrow.astro";
+import Hatch from "../Hatch.astro";
+import Scene from "../Scene.astro";
+
+interface Props {
+	version?: string;
+	decorative?: boolean;
+}
+const { decorative = false } = Astro.props;
+const rows = [
+	{ y: 142, cat: 1, w: 84 },
+	{ y: 184, cat: 2, w: 66 },
+	{ y: 226, cat: 4, w: 92 },
+	{ y: 268, cat: 1, w: 58 },
+];
+---
+<Scene
+	{decorative}
+	class="h52"
+	title="Release 5.2.0: a screen with life"
+	desc="The same list screen drawn twice. On the left every row, title and number is one gray. An arrow leads to the right, where each row has an icon tile in the colour of its kind, a line under the title says what is waiting, the first row has its next action, and a panel stands beside the list."
+>
+	<!-- Before: one gray -->
+	<rect x="24" y="56" width="224" height="256" rx="2" class="cs-box" />
+	<rect x="44" y="78" width="72" height="12" class="h52-gray" />
+	<path d="M44 124 H228" class="cs-line" />
+	{rows.map((r) => (
+		<g>
+			<rect x="44" y={r.y + 8} width={r.w} height="7" class="h52-gray" />
+			<rect x="196" y={r.y + 8} width="32" height="7" class="h52-gray" />
+			<path d={`M44 ${r.y + 32} H228`} class="h52-rule" />
+		</g>
+	))}
+	<text x="136" y="338" class="cs-cap cs-mid">the first prompt, before</text>
+
+	<Arrow x1={256} y1={184} x2={292} y2={184} />
+
+	<!-- After: a colour per kind, what waits, the panel beside the list -->
+	<rect x="300" y="40" width="316" height="272" rx="2" class="cs-box" />
+	<rect x="526" y="34" width="72" height="24" class="cs-brand" />
+	<text x="562" y="51" class="cs-mono cs-mid cs-onbrand">5.2.0</text>
+	<rect x="318" y="62" width="28" height="28" rx="6" class="h52-tile h52-c1" />
+	<circle cx="332" cy="76" r="6" class="h52-ink h52-c1" />
+	<rect x="356" y="64" width="88" height="12" class="h52-text" />
+	<rect x="356" y="82" width="124" height="6" class="h52-gray" />
+	<path d="M318 124 H488" class="cs-line" />
+	{rows.map((r) => (
+		<g class={`h52-c${r.cat}`}>
+			<rect x="318" y={r.y - 4} width="26" height="26" rx="6" class="h52-tile" />
+			<circle cx="331" cy={r.y + 9} r="5" class="h52-ink" />
+			<rect x="354" y={r.y} width={r.w * 0.8} height="7" class="h52-text" />
+			<rect x="354" y={r.y + 13} width={r.w * 0.55} height="5" class="h52-gray" />
+			<rect x="456" y={r.y + 4} width="32" height="7" class="h52-text" />
+			<path d={`M318 ${r.y + 32} H488`} class="h52-rule" />
+		</g>
+	))}
+	<rect x="504" y="124" width="94" height="170" rx="2" class="cs-paper" />
+	<g class="h52-c4">
+		<rect x="516" y="138" width="70" height="34" rx="4" class="h52-tile" />
+		<path d="M526 162 L540 152 L554 158 L576 146" class="h52-stroke" />
+	</g>
+	<rect x="516" y="186" width="52" height="7" class="h52-text" />
+	<rect x="516" y="200" width="66" height="5" class="h52-gray" />
+	<rect x="516" y="211" width="48" height="5" class="h52-gray" />
+	<Hatch x={504} y={236} w={94} h={58} />
+	<rect x="516" y="252" width="70" height="22" rx="4" class="cs-brand" />
+	<text x="458" y="338" class="cs-cap cs-mid">the first prompt, now</text>
+</Scene>
+
+<style is:global>
+	.h52 .h52-gray { fill: var(--ca-outline-strong); stroke: none; }
+	.h52 .h52-text { fill: var(--ca-text-primary); stroke: none; }
+	.h52 .h52-rule { stroke: var(--ca-outline-subtle); stroke-width: 1; }
+	.h52 .h52-c1 { --h52-cat: var(--ca-cat-1); }
+	.h52 .h52-c2 { --h52-cat: var(--ca-cat-2); }
+	.h52 .h52-c4 { --h52-cat: var(--ca-cat-4); }
+	.h52 .h52-tile { fill: color-mix(in oklab, var(--h52-cat) 18%, var(--ca-surface-raised)); stroke: none; }
+	.h52 .h52-ink { fill: var(--h52-cat); stroke: none; }
+	.h52 .h52-stroke { fill: none; stroke: var(--h52-cat); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+</style>

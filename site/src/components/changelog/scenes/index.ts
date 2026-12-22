@@ -7,6 +7,7 @@ import GateBeforeAfter from "./GateBeforeAfter.astro";
 import Generic from "./Generic.astro";
 import Hero460 from "./Hero460.astro";
 import Hero500 from "./Hero500.astro";
+import Hero520 from "./Hero520.astro";
 import InlineOverlays from "./InlineOverlays.astro";
 import ItemViewer from "./ItemViewer.astro";
 import ModalHover from "./ModalHover.astro";
@@ -21,6 +22,7 @@ export const SCENES = {
 	generic: Generic,
 	"hero-4-6-0": Hero460,
 	"hero-5-0-0": Hero500,
+	"hero-5-2-0": Hero520,
 	"theme-studio": ThemeStudio,
 	"ui-index": UiIndex,
 	"item-viewer": ItemViewer,

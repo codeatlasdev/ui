@@ -1,0 +1,221 @@
+{
+	"version": "5.2.0",
+	"from": "@codeatlasdev/ui@5.1.0",
+	"to": "b0615486",
+	"date": "2026-12-22",
+	"changes": [
+		{
+			"title": "first prompt: English dates in a pt-BR app, a 19px link in UserCell, dead-area on a normal list",
+			"kind": "fix",
+			"area": "cli",
+			"pr": 2279,
+			"issue": 2278,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "workarounds: say what replaces each closed workaround, and which release has it",
+			"kind": "feat",
+			"area": "agents",
+			"pr": 2275,
+			"issue": 2233,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "check: the unknown-token hint suggests a font shorthand for a color (`--ca-text-caption`)",
+			"kind": "fix",
+			"area": "theme",
+			"pr": 2274,
+			"issue": 2230,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "feedList selectable cannot host ConversationItem, and `height=\"100%\"` does not fill a pane",
+			"kind": "feat",
+			"area": "forms",
+			"pr": 2273,
+			"issue": 2222,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "masterDetail `layout=\"stack\"`: no space between the columns and no height limit on the sticky detail",
+			"kind": "fix",
+			"area": "components",
+			"pr": 2272,
+			"issue": 2225,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "collapsible `density=\"compact\"` keeps the roomy body padding and has no heading level",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 2271,
+			"issue": 2217,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "sidebarNav collapsed: brand and railTop overflow the rail, the slots are not told",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 2270,
+			"issue": 2238,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "audit: stacked fields and cards that touch are not reported",
+			"kind": "fix",
+			"area": "cli",
+			"pr": 2269,
+			"issue": 2268,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "a content + aside split for a region of a page that scrolls the window",
+			"kind": "feat",
+			"area": "shell",
+			"pr": 2267,
+			"issue": 2228,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "appShellLayout: top inset ignores the real height of the mobile header",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 2266,
+			"issue": 2213,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "pageShell: open a stacked preview aside in a Sheet instead of putting it after the content",
+			"kind": "feat",
+			"area": "overlays",
+			"pr": 2265,
+			"issue": 2244,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "first prompt: a table framed twice in a card, four KPIs too tight at 768 px, a two-field form called empty",
+			"kind": "fix",
+			"area": "forms",
+			"pr": 2264,
+			"issue": 2263,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "radioGroup cards: an item snippet, for options that are pictures (themes, thumbnails)",
+			"kind": "feat",
+			"area": "components",
+			"pr": 2262,
+			"issue": 2243,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "copyText: an inline value with a copy action, for tables and records",
+			"kind": "feat",
+			"area": "shell",
+			"pr": 2261,
+			"issue": 2236,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "zero state of a record: dashed ghost bars and 0/0/0 stats, with no room for an action",
+			"kind": "feat",
+			"area": "map",
+			"pr": 2260,
+			"issue": 2235,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "operate screens come out lifeless from the first prompt: palette, playbook step, reference screens and a rule",
+			"kind": "feat",
+			"area": "map",
+			"pr": 2259,
+			"issue": 2237,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "operate screens come out lifeless from the first prompt: palette, playbook step, reference screens and a rule",
+			"kind": "feat",
+			"area": "map",
+			"pr": 2257,
+			"issue": 2237,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "audit / audit_screen: run on an installed Chrome, without Playwright in the project",
+			"kind": "feat",
+			"area": "cli",
+			"pr": 2258,
+			"issue": 2216,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "audit: one attribute to mark an intentional overlap, honoured by every detector",
+			"kind": "feat",
+			"area": "cli",
+			"pr": 2256,
+			"issue": 2191,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "audit: run dead-area and long-page, so a mostly empty screen stops passing",
+			"kind": "feat",
+			"area": "cli",
+			"pr": 2255,
+			"issue": 2239,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "theme: data-style=\"flat\" with a preset gives a translucent TopNav with no blur (page text shows through the bar)",
+			"kind": "fix",
+			"area": "cli",
+			"pr": 2254,
+			"issue": 2247,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "table cards mode: a cell with text and inline code falls apart on a phone (18,000 px tall table)",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 2253,
+			"issue": 2252,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "statusChip and Badge break mid-word in a table cell ('Ativ/o')",
+			"kind": "fix",
+			"area": "forms",
+			"pr": 2251,
+			"issue": 2241,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "overlayHistory: a Dialog opened in the handler that closes a Sheet still closes itself (#1843 is not fixed in 5.1.0",
+			"kind": "fix",
+			"area": "overlays",
+			"pr": 2250,
+			"issue": 2208,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "caThemePlugin: dev server fails with ERR_MODULE_NOT_FOUND 'vite' under Bun's global store (5.1.0)",
+			"kind": "fix",
+			"area": "components",
+			"pr": 2249,
+			"issue": 2210,
+			"date": "2026-12-22"
+		},
+		{
+			"title": "theme colours for deck.gl layers are visible, with deckColor",
+			"kind": "fix",
+			"area": "map",
+			"pr": 2207,
+			"issue": 2206,
+			"date": "2026-12-22"
+		}
+	],
+	"changesets": {
+		"major": 0,
+		"minor": 20,
+		"patch": 6
+	}
+}
