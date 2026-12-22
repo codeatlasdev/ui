@@ -149,8 +149,12 @@ export function render<C extends Component<any>>(
 	};
 }
 
-/** Resolves once `read()` returns a truthy value, polling every frame; rejects with the last value after `timeout` ms. */
-export async function until<T>(read: () => T, timeout = 1_000): Promise<NonNullable<T>> {
+/**
+ * Resolves once `read()` returns a truthy value, polling every frame; rejects with the last value after `timeout` ms. The
+ * limit is only for a condition that never holds: an animation on a loaded machine took more than 1 s (#2308). It stays
+ * under the 5 s of a test, so the message above is the one that is printed.
+ */
+export async function until<T>(read: () => T, timeout = 4_000): Promise<NonNullable<T>> {
 	const deadline = Date.now() + timeout;
 	for (let value = read(); ; value = read()) {
 		if (value) return value as NonNullable<T>;
