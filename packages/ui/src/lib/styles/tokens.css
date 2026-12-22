@@ -457,9 +457,10 @@
 }
 
 /* Touch: every control row is at least the 44px target (fields, selects, segmented, pagers).
- * Fine pointers keep the compact heights above. */
+ * Fine pointers keep the compact heights above. --_touch-floor floors a theme's own field height (#2399). */
 @media (pointer: coarse) {
   :root, [data-ca-tokens] {
+    --_touch-floor:       var(--ca-touch-target);
     --ca-control-height:    var(--ca-touch-target);
     --ca-control-height-sm: var(--ca-touch-target);
   }

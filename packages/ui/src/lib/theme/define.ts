@@ -843,7 +843,7 @@ const DENSITY: Record<Exclude<Density, number>, number> = {
 /** What `density: "auto"` changes under a fine pointer: one desktop step, every axis together. */
 const FINE_POINTER_DENSITY: Record<string, string> = {
 	"--ca-density": "0.75",
-	"--ca-control-height": "32px",
+	"--ca-control-height": "var(--ca-field-height, 32px)",
 	"--ca-control-height-sm": "26px",
 	"--ca-control-height-lg": "38px",
 	"--ca-font-size-body1": "calc(0.875rem * var(--ca-font-scale))",

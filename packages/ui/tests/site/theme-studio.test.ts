@@ -93,7 +93,7 @@ describe("inputs and buttons", () => {
 		expect(o.components?.field).toEqual({ variant: "filled", height: "40px", borderWidth: "2px" });
 		expect(o.components?.textField).toEqual({ errorRing: "none" });
 		const css = themeCSS(defineTheme(o));
-		expect(css).toContain("--ca-control-height: 40px");
+		expect(css).toContain("--ca-field-height: 40px");
 		expect(css).toContain("--ca-field-border-width: 2px");
 	});
 

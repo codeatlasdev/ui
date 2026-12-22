@@ -400,7 +400,7 @@ describe("design knobs → tokens", () => {
 			})
 		);
 		for (const decl of [
-			"--ca-control-height: 44px;",
+			"--ca-field-height: 44px;",
 			"--ca-radius-control: var(--ca-radius-lg);",
 			"--ca-field-border-width: 2px;",
 		])
@@ -622,7 +622,7 @@ describe('density "auto" (#999)', () => {
 		expect(css).toContain("@media (pointer: fine)");
 		for (const decl of [
 			"--ca-density: 0.75;",
-			"--ca-control-height: 32px;",
+			"--ca-control-height: var(--ca-field-height, 32px);",
 			"--ca-control-height-sm: 26px;",
 			"--ca-font-size-body1: calc(0.875rem * var(--ca-font-scale));",
 		])

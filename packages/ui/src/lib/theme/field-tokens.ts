@@ -24,7 +24,7 @@ export interface FieldTokens {
 
 /** `components.field`: the shared field tokens plus the shape of every field. */
 export interface FieldThemeTokens extends FieldTokens {
-	/** `--ca-control-height`: height of every field and button. @default 36px */
+	/** `--ca-control-height`: height of every field and button; never under 44px on a coarse pointer. @default 36px */
 	height?: CssValue;
 	/** `--ca-radius-control`: corner of every field and button. @default `--ca-radius-md` (a field's `underline` variant squares only the field) */
 	radius?: CssValue;
@@ -95,7 +95,11 @@ export function fieldThemeTokens(
 		if (f) fieldTokens(out, prefix, f);
 	const fd = c.field;
 	if (fd) {
-		put(out, "--ca-control-height", fd.height);
+		// Floored under a coarse pointer: this block is unlayered, so it beats the touch rule of tokens.css (#2399).
+		if (fd.height !== undefined) {
+			out["--ca-field-height"] = String(fd.height);
+			out["--ca-control-height"] = "max(var(--ca-field-height), var(--_touch-floor, 0px))";
+		}
 		put(out, "--ca-radius-control", fd.radius);
 		put(out, "--ca-field-border-width", fd.borderWidth);
 		// Floored like the defaults in tokens.css: a theme size never lets iOS zoom into a field (#1903).
