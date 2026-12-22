@@ -59,7 +59,7 @@ const lint: Command = (a) => {
 	if (unknown?.length)
 		return fail(`unknown rule: ${unknown.join(", ")} (rules: ${GUARD_RULES.join(", ")})`, 2);
 	const paths = pathsOf(a);
-	if (!paths) return 1;
+	if (!paths) return 2;
 	if (config.off.length) console.log(offNote(config));
 	return runGuard(paths, {
 		...config,

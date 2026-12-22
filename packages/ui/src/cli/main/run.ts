@@ -5,6 +5,7 @@ import { BROWSER_COMMANDS } from "./browser.ts";
 import { CODE_COMMANDS } from "./code.ts";
 import { commandHelp, HELP } from "./help.ts";
 import { PROJECT_COMMANDS } from "./project.ts";
+import { SPECS } from "./spec/index.ts";
 
 const COMMANDS: Record<string, Command> = {
 	...PROJECT_COMMANDS,
@@ -17,7 +18,7 @@ export const COMMAND_NAMES = Object.keys(COMMANDS);
 
 const isHelp = (word: string | undefined) => word === "--help" || word === "-h";
 
-/** Help and a wrong command line end here, before a command runs: exit 1, since `check` and `audit` use 2 for findings. */
+/** Help and a wrong command line end here, before a command runs, with the code the command has for "could not run". */
 export async function run(argv: string[], ctx: CliContext): Promise<number> {
 	const [name] = argv;
 	if (name === undefined || isHelp(name)) {
@@ -38,7 +39,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
 	const a = parseArgv(argv);
 	if (a.problem) {
 		process.stderr.write(`${name}: ${a.problem}\nOptions: codeatlas-ui ${name} --help\n`);
-		return 1;
+		return SPECS[name]?.cannotRun ?? 1;
 	}
 	return command(a, ctx);
 }

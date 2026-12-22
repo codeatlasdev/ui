@@ -7,9 +7,9 @@ import { runCompare } from "../compare.ts";
 import { parseIds, runPick } from "../pick.ts";
 import type { Command } from "./argv.ts";
 
-const fail = (text: string) => {
+const fail = (text: string, code = 1) => {
 	process.stderr.write(`${text}\n`);
-	return 1;
+	return code;
 };
 
 const compare: Command = (a) => {
@@ -23,7 +23,8 @@ const compare: Command = (a) => {
 		(tolerance && !(Number(tolerance) >= 0))
 	)
 		return fail(
-			"usage: codeatlas-ui compare <urlA> <urlB> [--selector <css,...>] [--viewport 390,1280] [--props <list>] [--tolerance <px>]"
+			"usage: codeatlas-ui compare <urlA> <urlB> [--selector <css,...>] [--viewport 390,1280] [--props <list>] [--tolerance <px>]",
+			2
 		);
 	return runCompare(urlA, urlB, {
 		selectors: a.list("selector"),

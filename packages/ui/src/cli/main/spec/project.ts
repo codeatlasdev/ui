@@ -21,7 +21,7 @@ export const PROJECT_SPECS = {
 			"Check peers, theme wiring, viewport meta, root font size and markers, with a one-line fix for each. Exit 1 on an error.",
 		options: {
 			fix: "apply the safe fixes (TODO(lib#n) to ca-ui-workaround(#n))",
-			"agents [list]": "report which coding agents are set up, at which version, and what is stale",
+			agents: "report which coding agents are set up, at which version, and what is stale",
 			"profile <name>": PROFILE,
 			"dir <path>": DIR,
 		},

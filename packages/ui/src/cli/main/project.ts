@@ -71,7 +71,7 @@ const tokens: Command = async (a) => {
 		out: a.flag("out"),
 		force: a.has("force"),
 		strict: a.has("strict"),
-		cwd: process.cwd(),
+		cwd: dirOf(a),
 	});
 };
 

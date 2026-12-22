@@ -18,8 +18,9 @@ export const CODE_SPECS = {
 		},
 	},
 	lint: {
+		cannotRun: 2,
 		about:
-			"UI guard for the app: written-out colors and px, inline styles, .ca-* overrides, literal text, hard navigation, layout and mobile rules (configured in ui-guard.config.json). Exit 1 on a finding.",
+			"UI guard for the app: written-out colors and px, inline styles, .ca-* overrides, literal text, hard navigation, layout and mobile rules (configured in ui-guard.config.json). Exit 0 clean, 1 findings, 2 could not run.",
 		args: "[paths...]",
 		options: {
 			"rules [list]": "only these rules, comma separated; without a list, print their names",
