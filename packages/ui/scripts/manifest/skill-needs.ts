@@ -39,8 +39,8 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 	{ need: "A message after an action", use: ["Toaster"] },
 	{ need: "An error that stays on screen", use: ["Alert", "ErrorPage", "QueryError"] },
 	{
-		need: "An external link, a download, a copy button",
-		use: ["ExternalLink", "ExportMenu", "CopyButton"],
+		need: "An external link, a download, a copy button, an id or a link to copy in a row",
+		use: ["ExternalLink", "ExportMenu", "CopyButton", "CopyText"],
 	},
 	{ need: "Rows that arrive over time", use: ["LiveList", "VirtualList"] },
 	{ need: "A file upload", use: ["FileUpload"] },

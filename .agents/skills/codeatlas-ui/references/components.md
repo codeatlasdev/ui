@@ -95,6 +95,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [ConversationItem](./components/ConversationItem.md) | `@codeatlasdev/ui` |  |
 | [CopyButton](./components/CopyButton.md) | `@codeatlasdev/ui` |  |
 | [CopyField](./components/CopyField.md) | `@codeatlasdev/ui` | CopyField: a read-only value (an API key, a webhook URL, a recovery code, a curl command) with a copy button… |
+| [CopyText](./components/CopyText.md) | `@codeatlasdev/ui` | CopyText: a value read in a line of text or a table cell, copied with one click: a short link, an id, a key p… |
 | [CornerAssistant](./components/CornerAssistant.md) | `@codeatlasdev/ui` |  |
 | [CountdownRing](./components/CountdownRing.md) | `@codeatlasdev/ui` |  |
 | [DataTable](./components/DataTable.md) | `@codeatlasdev/ui/table` |  |

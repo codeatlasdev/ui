@@ -258,6 +258,10 @@ Tokens: `--ca-palette-width` (widest the palette grows, default `560px`).
 
 `.ca-copy`
 
+## CopyText
+
+`.ca-copy-text` `.ca-copy-text__value` `.ca-copy-text__icon`, with `data-size`, `data-tone`, `data-mono`, `data-wrap` and `data-copied` on the root.
+
 ## CopyField
 
 `.ca-cf` `.ca-cf--multiline` `.ca-cf--sm` `.ca-cf__desc` `.ca-cf__label` `.ca-cf__row` `.ca-cf__value`

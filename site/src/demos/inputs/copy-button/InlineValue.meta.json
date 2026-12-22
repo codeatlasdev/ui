@@ -1,0 +1,35 @@
+{
+	"summary": "A table of short links where each address is text with a copy icon; a click copies the whole URL.",
+	"use": "Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.",
+	"spec": [
+		"`<CopyText value={link.url} display={link.url.replace(\"https://\", \"\")} />` shows the short form and copies the full one",
+		"The address keeps to one line and ends in an ellipsis when the column is narrow",
+		"A status `Badge` with a dot and an end-aligned visits column complete the row"
+	],
+	"tags": ["copy", "clipboard", "table", "inline", "link"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "none",
+		"interaction": ["press", "keyboard"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Badge", "CopyText", "SimpleTable"],
+		"aliases": ["copyable text", "copy id", "inline copy", "copy short link"],
+		"related": ["5070"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-22",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

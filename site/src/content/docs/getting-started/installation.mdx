@@ -247,29 +247,7 @@ Links to routes that do not exist yet (a landing page's `/sign-in`) make the pre
 
 ### PWA and SEO: `--with pwa`
 
-A plain `init` does not write a service worker, manifest, offline page, `robots.txt` or sitemap. A screen app does not need them, they need icons and a public origin you have to supply, and a manifest route you delete later leaves a `manifest` link that fails the prerender. `<Seo>` in the root layout carries a title (read from `src/lib/messages.ts`) and the page's canonical URL, and no `manifest`.
-
-```sh
-bunx @codeatlasdev/ui init --write --with pwa
-```
-
-`--with pwa` writes the set below and links the manifest from `<Seo manifest="/manifest.webmanifest">`. It can be added to an app `init` already set up: the missing files are created and `init`'s own `<Seo>` gains the link (a `<Seo>` you wrote is left alone). `--with` takes a comma separated list: `--with lint,e2e,pwa`.
-
-| File | What `init --with pwa` puts there |
-|---|---|
-| `src/routes/manifest.webmanifest/+server.ts` | a prerendered manifest built with `manifest({ name, theme, icons })`, named from `m.appTitle` |
-| `src/routes/robots.txt/+server.ts`, `src/routes/sitemap.xml/+server.ts` | prerendered `robotsTxt()` (pointing at the sitemap) and `sitemapXml()` listing the static pages (no `[param]` routes, route groups dropped, no `/offline`) |
-| `src/service-worker.ts` (Kit 2) or `src/service-worker/index.ts` (Kit 3), `src/routes/offline/` | the worker from [PWA](/docs/getting-started/pwa/#service-worker) and the prerendered offline page it falls back to, with its copy in `src/lib/messages.ts` |
-| `vite.config.ts` (created, Kit 3) | `sveltekit({ prerender: { handleUnseenRoutes: "ignore" } })`: no page links to `/robots.txt` or `/sitemap.xml`, and Kit fails the build with `prerender_unseen_routes` otherwise |
-| `tsconfig.json` (Kit 3) | `src/service-worker` in `exclude`: the worker has its own tsconfig (`$app/tsconfig/service-worker`) |
-
-After creating them `init` prints what the app still has to provide:
-
-- **The public origin.** While prerendering Kit uses a placeholder origin, and it would end up in `sitemap.xml`, `robots.txt` and every canonical URL. On **Kit 3** it is `sveltekit({ paths: { origin: "https://example.com" } })` in `vite.config.ts`. On **Kit 2** there is no `paths.origin` (Kit 2.70 rejects it with `Unexpected option config.kit.paths.origin`): the option is `kit: { prerender: { origin: "https://example.com" } }` in `svelte.config.js`.
-- **`prerender.handleUnseenRoutes: "ignore"`** when the config already existed without it (Kit 2: under `kit` in `svelte.config.js`).
-- **The manifest icons** (`static/icons/192.png`, `512.png`, `maskable-512.png`), or generate them from one SVG with `caBrandPlugin` (`@codeatlasdev/ui/vite`).
-
-See [SEO](/docs/getting-started/seo/) and [PWA](/docs/getting-started/pwa/).
+`bunx @codeatlasdev/ui init --write --with pwa` adds the manifest, the service worker, the offline page, `robots.txt` and the sitemap, on a new app or one `init` already set up. What it writes and what the app still provides (icons, a public origin): [PWA](/docs/getting-started/pwa/#set-up-with-init).
 
 ## Astro
 

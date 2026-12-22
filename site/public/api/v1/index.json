@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 452,
+	"count": 453,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 413,
+			"component": 414,
 			"motion": 39
 		},
 		"subtype": {
@@ -16,7 +16,7 @@
 			"component/display": 82,
 			"component/feedback": 42,
 			"component/foundation": 19,
-			"component/input": 103,
+			"component/input": 104,
 			"component/layout": 76,
 			"component/map": 1,
 			"component/navigation": 41,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 435,
+			"default": 436,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -41,16 +41,16 @@
 		"motion": {
 			"expressive": 51,
 			"immersive": 9,
-			"none": 119,
+			"none": 120,
 			"subtle": 273
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 40,
 			"hover": 84,
-			"keyboard": 324,
+			"keyboard": 325,
 			"none": 85,
-			"press": 279,
+			"press": 280,
 			"scroll": 24
 		},
 		"layout": {
@@ -60,26 +60,26 @@
 			"overlay": 53,
 			"single-column": 144,
 			"split": 19,
-			"stack": 177,
+			"stack": 178,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 450,
+			"both": 451,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 377
+			"regular": 378
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 452,
+			"css": 453,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 412,
+			"css": 413,
 			"js-light": 40
 		},
 		"component": {
@@ -99,7 +99,7 @@
 			"Avatar": 20,
 			"AvatarGroup": 2,
 			"Background": 1,
-			"Badge": 6,
+			"Badge": 7,
 			"BarChart": 5,
 			"Boundary": 1,
 			"Box": 2,
@@ -137,6 +137,7 @@
 			"ConversationItem": 2,
 			"CopyButton": 3,
 			"CopyField": 3,
+			"CopyText": 1,
 			"DataTable": 4,
 			"DataTableColumnHeader": 1,
 			"DateField": 2,
@@ -256,7 +257,7 @@
 			"SettingItem": 3,
 			"Sheet": 3,
 			"SidebarNav": 1,
-			"SimpleTable": 5,
+			"SimpleTable": 6,
 			"SiteHeader": 1,
 			"Skeleton": 3,
 			"Slider": 7,
@@ -757,6 +758,7 @@
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["EmptyState","Screen","TextField"],"aliases":["login page","sign in","invite page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5067","path":"layout/screen-recipes/Auth","title":"Welcome back","summary":"A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.","use":"Sign in, sign up and invitation pages before the person has a session.","tags":["screen","recipe","auth","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AppShellLayout","Avatar","PageShell","KpiCard","KpiGrid","Card","SegmentedControl","SidebarNav"],"aliases":["sidebar","collapsible sidebar","inset layout","app frame"],"related":["166","165","530"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-03","review":{"industry":"pending"},"id":"5068","path":"layout/app-shell/SidebarModes","title":"Sidebar","summary":"The app shell with navigation={SidebarNav}: every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.","use":"An app whose whole map fits in one column: a sidebar instead of a rail and panel, with the content inset as its own sheet.","tags":["app-shell","app-shell-layout","navigation","sidebar","inset","rail","collapsible"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Sheet","Button","SettingGroup","SettingItem"],"aliases":["half sheet","detents","snap points","expandable sheet"],"related":["095"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-03","review":{"industry":"pending"},"id":"5069","path":"feedback/sheet/Snap","title":"Snap points","summary":"A sheet of nearby transit stops that opens at half height and drags up to full height, with the stops as grouped rows.","use":"Phone pickers and result lists that start as a peek over the page and expand on demand.","tags":["sheet","snap points","bottom-sheet","detents","list","mobile"],"names":[]},
-		{"kind":"component","subtype":"display","style":["default"],"motion":"none","interaction":["none"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["IconTile","Badge","Flex","Stack"],"aliases":["icon badge","tinted icon","category colour","icon square"],"related":["107"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-12-22","review":{"industry":"pending"},"id":"5070","path":"display/icon-tile/PerKind","title":"One colour per kind","summary":"Three payment methods, each led by a tinted icon tile and closed by a badge in the same colour.","use":"Rows or cards of things that have a kind and no picture: payment methods, channels, document types, modules.","tags":["icon","tile","category","color","row"],"names":[]}
+		{"kind":"component","subtype":"display","style":["default"],"motion":"none","interaction":["none"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["IconTile","Badge","Flex","Stack"],"aliases":["icon badge","tinted icon","category colour","icon square"],"related":["107"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-12-22","review":{"industry":"pending"},"id":"5070","path":"display/icon-tile/PerKind","title":"One colour per kind","summary":"Three payment methods, each led by a tinted icon tile and closed by a badge in the same colour.","use":"Rows or cards of things that have a kind and no picture: payment methods, channels, document types, modules.","tags":["icon","tile","category","color","row"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","CopyText","SimpleTable"],"aliases":["copyable text","copy id","inline copy","copy short link"],"related":["5070"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5071","path":"inputs/copy-button/InlineValue","title":"In a table","summary":"A table of short links where each address is text with a copy icon; a click copies the whole URL.","use":"Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.","tags":["copy","clipboard","table","inline","link"],"names":[]}
 	]
 }

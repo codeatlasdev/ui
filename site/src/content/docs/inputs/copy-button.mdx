@@ -1,6 +1,6 @@
 ---
 title: CopyButton
-description: Copies a string to the clipboard, swaps the icon to a check for 2 seconds and announces the result to screen readers.
+description: Copies a string to the clipboard, swaps the icon to a check for 2 seconds and announces the result to screen readers. CopyText does it for a value read in a row.
 group: Inputs
 ---
 import Demo from "~/components/docs/Demo.astro";
@@ -9,6 +9,8 @@ import Default from "~/demos/inputs/copy-button/Default.svelte";
 import DefaultSrc from "~/demos/inputs/copy-button/Default.svelte?raw";
 import Variants from "~/demos/inputs/copy-button/Variants.svelte";
 import VariantsSrc from "~/demos/inputs/copy-button/Variants.svelte?raw";
+import InlineValue from "~/demos/inputs/copy-button/InlineValue.svelte";
+import InlineValueSrc from "~/demos/inputs/copy-button/InlineValue.svelte?raw";
 import IconToast from "~/demos/inputs/copy-button/IconToast.svelte";
 import IconToastSrc from "~/demos/inputs/copy-button/IconToast.svelte?raw";
 
@@ -34,6 +36,23 @@ The result is announced through a polite live region (`Copied`), and a failed co
   { name: "aria-label", type: "string", default: "'Copy' (localized)", description: "Accessible name of the icon-only button. Use one per row in lists. Ignored when `label` is visible." },
   { name: "toast", type: "string", description: "Success toast message. Omit for no toast." },
   { name: "class", type: "string", description: "Extra classes on the button." },
+  { name: "oncopy", type: "(value: string) => void", description: "Called after a successful copy." },
+]} />
+
+## CopyText
+
+A value read in a line of text or a table cell: a short link, an id, a key prefix. The value is the button, on one line that ends in an ellipsis. In a `TableRow` a click copies and does not open the row. A labelled box is [CopyField](/docs/inputs/copy-field/).
+
+<Demo title="In a table" description="The short form is read, the whole URL is copied." src={InlineValueSrc}><InlineValue client:visible /></Demo>
+
+<Props for="CopyText" rows={[
+  { name: "value", type: "string", description: "What is copied; also the tooltip and the accessible name." },
+  { name: "display", type: "string", default: "value", description: "What is read, when it is shorter or friendlier than the value." },
+  { name: "mono", type: "boolean", default: "true", description: "Monospace, for a code, a key or a URL." },
+  { name: "wrap", type: "boolean", default: "false", description: "Breaks a long value onto more lines instead of cutting it." },
+  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Text size." },
+  { name: "tone", type: "'neutral' | 'brand'", default: "'neutral'", description: "As the text around it, or as a link." },
+  { name: "toast", type: "string", description: "Success toast message. Omit for no toast." },
   { name: "oncopy", type: "(value: string) => void", description: "Called after a successful copy." },
 ]} />
 
