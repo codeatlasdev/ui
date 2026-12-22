@@ -116,11 +116,10 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	};
 
 	// ── who owns an element, and where it is written ──────────────────────────────────────────────
-	// The library's own markup carries a `ca-*` class or a `data-ca-*` attribute on the element itself.
 	const isLib = (el: El): boolean =>
 		[...el.classList].some((c) => c.startsWith("ca-")) ||
 		[...el.attributes].some((a) => a.name.startsWith("data-ca-"));
-	// Every style rule of the page, and whether it is the library's (a `ca.*` layer) or the app's.
+	// Every style rule, and whether it is the library's (a `ca.*` layer); its markup has `ca-*` / `data-ca-*`.
 	let rulesSeen: { rule: CSSStyleRule; lib: boolean }[] | null = null;
 	const allRules = () => {
 		if (rulesSeen) return rulesSeen;
@@ -159,9 +158,8 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 			}
 		});
 	};
-	// Whether the value of `props` on `el` comes from the app: the nearest node (the element, then, for an
-	// inherited property, its ancestors) that a rule or a style attribute sets directly decides, and it is the
-	// app's unless every rule that sets it there is the library's (the leading of `h1` in `ca.base`).
+	// Whether `props` on `el` come from the app: the nearest node (for an inherited property, up the ancestors)
+	// that sets one decides, and it is the app's unless only library rules set it there (`h1` in `ca.base`).
 	const setByApp = (el: El, props: string[], inherited: boolean): boolean => {
 		for (let n: El | null = el; n && n !== de; n = inherited ? n.parentElement : null) {
 			const inline = (n as HTMLElement).style;
@@ -843,11 +841,8 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	}
 
 	// ── off-scale ────────────────────────────────────────────────────────────────────────────────
-	// The scales are read from the page's own `--ca-*` tokens, resolved in a probe element (so a theme, a
-	// density or a font scale is what they are NOW). Text whose computed font size or line height, a box whose
-	// radius or shadow, or an element whose transition or animation duration is not a step of its scale. Elements
-	// of the library are left alone (their values are tokens by construction); a page with no tokens of a kind
-	// has no scale to judge by and gets no finding of that kind.
+	// A size, leading, radius, shadow or duration that is no step of its scale: the page's `--ca-*` tokens,
+	// resolved in a probe (theme and density as NOW). Library elements and kinds with no token are left alone.
 	if (want("off-scale")) {
 		const names = (prefixes: string[], not: RegExp = /$^/) => {
 			const found = new Set<string>();
@@ -882,9 +877,13 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 		const sizes = names(["--ca-font-size-"]).map((n) =>
 			px(read("font-size", n, (c) => c.fontSize))
 		);
-		const ratios = names(["--ca-line-height-"]).map(
-			(n) => px(read("line-height", n, (c) => c.lineHeight)) / 100
-		);
+		const [ratios, lengths]: number[][] = [[], []]; // every public leading; a length does not scale
+		const root = getComputedStyle(de);
+		for (const n of names(["--ca-"], /^(?!.*(line-height|leading))/)) {
+			const v = px(read("line-height", n, (c) => c.lineHeight));
+			if (/(px|rem)\s*$/.test(root.getPropertyValue(n))) lengths.push(v);
+			else ratios.push(v / 100);
+		}
 		const radii = names(["--ca-radius-"], /-(base|scale)$/).map((n) =>
 			px(read("border-top-left-radius", n, (c) => c.borderTopLeftRadius))
 		);
@@ -920,7 +919,8 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 					);
 				if (ratios.length && cs.lineHeight !== "normal") {
 					const ratio = px(cs.lineHeight) / fs;
-					if (!near(ratios, ratio, 0.015) && setByApp(el, ["line-height"], true))
+					const stepped = near(ratios, ratio, 0.015) || near(lengths, px(cs.lineHeight));
+					if (!stepped && setByApp(el, ["line-height"], true))
 						note(
 							`off-scale-type|line-height ${ratio.toFixed(2)}`,
 							`line-height ${ratio.toFixed(2)} is not a step of the line-height scale (${[...new Set(ratios)].sort((a, b) => a - b).join(", ")})`,

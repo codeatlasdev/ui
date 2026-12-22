@@ -120,6 +120,24 @@ describe("contrast-text (#2416)", () => {
 		).toHaveLength(1);
 	});
 
+	it("counts text over a mesh painted by body::before, unless a fill covers it", async () => {
+		const real = window.getComputedStyle;
+		// The glass styles paint their gradient on a fixed pseudo element; happy-dom does not resolve one.
+		globalThis.getComputedStyle = ((el: Element, pseudo?: string) =>
+			pseudo === "::before" && el === document.body
+				? { position: "fixed", backgroundImage: "radial-gradient(red, blue)" }
+				: real.call(window, el, pseudo)) as typeof getComputedStyle;
+		try {
+			const card = `<div style="background-color: rgb(255, 255, 255)"><p style="${grey}">Card</p></div>`;
+			document.body.innerHTML = `<p style="${grey}">Bare</p>${card}`;
+			const found = await detectCraft(window, { only: ["contrast-text"] });
+			expect(found.map((f) => f.message.split(" is ")[0])).toEqual(['"Card"']);
+			expect((window as unknown as { __caUnmeasured: number }).__caUnmeasured).toBe(1);
+		} finally {
+			globalThis.getComputedStyle = real;
+		}
+	});
+
 	it("obeys data-ca-audit-ignore", async () => {
 		expect(
 			await run(`<p data-ca-audit-ignore="contrast-text: a watermark" style="${grey}">x</p>`)

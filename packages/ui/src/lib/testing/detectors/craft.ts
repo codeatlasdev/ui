@@ -36,23 +36,20 @@ export interface CraftOptions {
 	only?: readonly CraftDetectorName[];
 }
 
-/** Each detector is loaded by the run that asks for it. */
-const IN_PAGE: Record<
-	CraftDetectorName,
-	() => Promise<{ craftInPage: () => Finding[]; setup?: () => void }>
-> = {
-	"mid-word-break": () => import("./mid-word-break.js"),
-	"ua-appearance": () => import("./ua-appearance.js"),
-	"see-through-bar": () => import("./see-through-bar.js"),
-	"colorless-screen": () => import("./colorless-screen.js"),
-	"cell-offset": () => import("./cell-offset.js"),
-	"touching-blocks": () => import("./touching-blocks.js"),
-	"outside-nav": () => import("./outside-nav.js"),
-	"zero-wall": () => import("./zero-wall.js"),
-	"mixed-language": () => import("./mixed-language.js"),
-	"contrast-text": () => import("./contrast-text.js"),
-	"accessible-name": () => import("./accessible-name.js"),
-};
+/** Each detector is loaded by the run that asks for it. In the order of {@link CRAFT_DETECTORS}: no name twice (size). */
+const IN_PAGE: (() => Promise<{ craftInPage: () => Finding[]; setup?: () => void }>)[] = [
+	() => import("./mid-word-break.js"),
+	() => import("./ua-appearance.js"),
+	() => import("./see-through-bar.js"),
+	() => import("./colorless-screen.js"),
+	() => import("./cell-offset.js"),
+	() => import("./touching-blocks.js"),
+	() => import("./outside-nav.js"),
+	() => import("./zero-wall.js"),
+	() => import("./mixed-language.js"),
+	() => import("./contrast-text.js"),
+	() => import("./accessible-name.js"),
+];
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
 export async function detectCraft(
@@ -63,9 +60,9 @@ export async function detectCraft(
 	const run = runnerFor(pageOf(target));
 	await run(installSelector);
 	const out: Finding[] = [];
-	for (const name of CRAFT_DETECTORS) {
+	for (const [i, name] of CRAFT_DETECTORS.entries()) {
 		if (only && !only.includes(name)) continue;
-		const { setup, craftInPage } = await IN_PAGE[name]();
+		const { setup, craftInPage } = await IN_PAGE[i]();
 		if (setup) await run(setup);
 		out.push(...(await run(craftInPage)));
 	}

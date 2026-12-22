@@ -31,6 +31,8 @@ export function installBackdrop(): void {
 		paints.set(css, p);
 		return p;
 	};
+	// A list of layers reads "none, none" when a card declares two and paints neither.
+	const pictured = (image: string) => !!image && !/^(none(, )?)+$/.test(image);
 	type Layer = { fill: number[]; opacity: number; picture: boolean; blur: boolean };
 	const styles = new Map<Element, CSSStyleDeclaration>();
 	const style = (el: Element) => {
@@ -44,8 +46,7 @@ export function installBackdrop(): void {
 		return {
 			fill: paint(s.backgroundColor),
 			opacity: Number(s.opacity || 1),
-			// A list of layers reads "none, none" when a card declares two and paints neither.
-			picture: !!s.backgroundImage && !/^(none(, )?)+$/.test(s.backgroundImage),
+			picture: pictured(s.backgroundImage),
 			blur: !!filter && filter !== "none",
 		};
 	};
@@ -69,6 +70,12 @@ export function installBackdrop(): void {
 		if (s.visibility === "hidden" || l.opacity === 0) return [];
 		const r = el.getBoundingClientRect();
 		return r.width > 1 && r.height > 1 ? [{ el, r, l, media }] : [];
+	});
+	// The mesh of the glass and frosted styles: a fixed pseudo element behind every box with no fill of its own.
+	const page = [document.documentElement, document.body];
+	const mesh = page.some((el) => {
+		const s = getComputedStyle(el, "::before");
+		return s.position === "fixed" && pictured(s.backgroundImage);
 	});
 	/** The `z-index` of the first positioned box from below `root` down to `el`; `null` when none is. */
 	const level = (el: Element, root: Element) => {
@@ -104,6 +111,7 @@ export function installBackdrop(): void {
 			n = n?.parentElement ?? null;
 		}
 		for (const l of layers) dirty = l.picture || (l.fill[3] > 0.999 ? false : dirty || l.blur);
+		if (mesh && (!top || page.includes(top as HTMLElement))) dirty = true;
 		for (const b of behind) {
 			const { r } = b;
 			if (r.left > from.left + 1 || r.right < from.right - 1) continue;
@@ -116,7 +124,7 @@ export function installBackdrop(): void {
 		if (text[3] === 0) return dirty ? "unmeasured" : null;
 		if (dirty) return "unmeasured";
 		const scheme = style(document.documentElement).colorScheme;
-		const page = scheme === "dark" || scheme === "only dark" ? [18, 18, 18] : [255, 255, 255];
-		return { fg: render(layers, 0, page, text), bg: render(layers, 0, page, null) };
+		const canvas = scheme === "dark" || scheme === "only dark" ? [18, 18, 18] : [255, 255, 255];
+		return { fg: render(layers, 0, canvas, text), bg: render(layers, 0, canvas, null) };
 	};
 }
