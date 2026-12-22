@@ -20,3 +20,5 @@ Forwards other attributes to `<div>`.
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
 
 Variables: `--ca-sticky-clear`
+
+Data attributes: `data-layout` (`desktop` `mobile`)

@@ -15,4 +15,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
 
 Forwards other attributes to `<header>`.
 
-Parts: `ca-app-bar` `ca-app-bar__content` `ca-app-bar__leading` `ca-app-bar__trailing`
+Parts: `ca-app-bar` `ca-app-bar__content` `ca-app-bar__leading` `ca-app-bar__trailing` `ca-bottom-nav`
+
+Data attributes: `data-ca-keyboard`

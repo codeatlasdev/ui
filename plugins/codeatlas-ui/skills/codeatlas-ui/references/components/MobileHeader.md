@@ -8,6 +8,7 @@ The installed package outranks this file: `get_component("MobileHeader")` (MCP) 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title?` | `string` |  |  |
+| `titleAlign?` | `'start' \| 'center'` |  | `center`: the title is centred on the header, between `leading` and `trailing`. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `leading` (`Snippet<[ShellSlot]>`): Brand before the title. It gets `{ collapsed }`, true beside a title: the mark only, the page is the title.; `titleSlot`: Replaces the plain title text (e.g. a tappable session title).; `context` (`Snippet<[ShellSlot]>`): The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title.; `trailing`
@@ -16,4 +17,4 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
 
 Forwards other attributes to `<header>`.
 
-Parts: `ca-mobile-header` `ca-mobile-header__inner` `ca-mobile-header__leading` `ca-mobile-header__title` `ca-mobile-header__title--custom` `ca-mobile-header__trailing`
+Parts: `ca-mobile-header` `ca-mobile-header--center` `ca-mobile-header__inner` `ca-mobile-header__leading` `ca-mobile-header__title` `ca-mobile-header__title--custom` `ca-mobile-header__trailing`

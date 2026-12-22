@@ -18,12 +18,15 @@ The installed package outranks this file: `get_component("BottomNav")` (MCP) ans
 | `tabs?` | `string[]` |  | Ids of the modules (`href` of the destinations) that are tabs, in bar order. Every other one goes to "More", which shows only when something is left. Replaces `primary`; an unknown id is skipped. |
 | `moreSheet?` | `Component<NavMoreSheetProps>` |  | Swap the built-in "More" dialog for another component, e.g. the exported `NavMoreSheet` (a full `Sheet` with swipe-to-dismiss and an exit animation). Opt-in because `Sheet` adds about 10 kB gzip to the shell; the built-in dialog needs nothing the shell does not bundle. |
 | `groups?` | `NavMoreGroup[]` |  | Grouped link rows for the "More" sheet, in place of the grid of the modules that did not fit. Rendered by `NavMoreSheet` only. |
+| `indicator?` | `'line' \| 'pill'` | `'line'` | The sliding mark of the current tab: `line` (default), a thin bar on the top edge drawn after `slideMarkers()`; `pill`, a filled shape behind the icon and label (`--ca-bottom-nav-indicator-bg`), with no setup. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `overflow`: Extra content in the "More" sheet under the modules (search, account, sign out).
 
 Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
 
-Variables: `--ca-bottom-nav-label-min` `--ca-nav-i` `--ca-nav-n`
+Variables: `--ca-bottom-nav-indicator-bg` `--ca-bottom-nav-label-min` `--ca-nav-dir` `--ca-nav-i` `--ca-nav-n`
 
-Data attributes: `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`)
+Data attributes: `data-ca-keyboard`, `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`), `data-indicator` (`line` `pill`)
+
+Tokens: `--ca-bottom-nav-indicator-bg`
