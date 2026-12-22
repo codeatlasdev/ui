@@ -1,7 +1,8 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
-  import type { DateValue } from '@internationalized/date';
+  import type { CalendarDate, DateValue } from '@internationalized/date';
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
   import { eventCalendar } from '../i18n/groups/eventCalendar.js';
   import Button from '../components/Button/Button.svelte';
@@ -37,6 +38,10 @@
     editable?: boolean;
     /** Events a month cell lists before `+N more`. Default 3. */
     maxEventsPerDay?: number;
+    /** Month view: content under the day number (a total, dots). Text and graphics: the grid keeps one tab stop. */
+    day?: Snippet<[{ date: CalendarDate }]>;
+    /** Month view: extra class of a day's cell (a holiday tone). */
+    dayClass?: (date: CalendarDate) => string | false | null | undefined;
     /** Show the toolbar (title, navigation, view switcher). Default true. */
     toolbar?: boolean;
     /** Accessible name of the calendar. */
@@ -60,6 +65,8 @@
     slotMinutes = 30,
     editable = true,
     maxEventsPerDay = 3,
+    day,
+    dayClass,
     toolbar = true,
     label,
     onEventClick,
@@ -119,7 +126,7 @@
     </div>
   {/if}
   {#if view === 'month'}
-    <MonthView {cal} {helpId} />
+    <MonthView {cal} {helpId} {day} {dayClass} />
   {:else if view === 'agenda'}
     <AgendaView {cal} {helpId} />
   {:else}

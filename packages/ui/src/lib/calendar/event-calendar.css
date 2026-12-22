@@ -99,6 +99,7 @@
   .ca-evcal__cell[data-outside] .ca-evcal__daynum { color: var(--ca-text-hint); }
   /* The ring is the shared one (base.css); a cell draws it inside, so a neighbour never clips it. */
   .ca-evcal__cell { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
+  .ca-evcal__day { min-inline-size: 0; font-size: var(--ca-font-size-caption); }
   .ca-evcal__daynum {
     align-self: flex-start;
     min-width: var(--ca-space-6);
