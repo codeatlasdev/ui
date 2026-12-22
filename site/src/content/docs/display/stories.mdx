@@ -24,6 +24,15 @@ Both live in `@codeatlasdev/ui/social`, a subpath of their own: a page without s
 
 One button per author, in a row that scrolls sideways. The ring is the brand colour while there is something new (`seen` unset) and a hairline once it was watched, and the button's name says which ("Maria, new story"). The rail only opens things: `onselect(author, index)` is yours to answer by loading the stories and opening a `StoryViewer`.
 
+An item can say why it is highlighted: `tone` colours the ring and `badge` puts a short label on its corner. The label is part of the button's name; a toned item without one says the tone ("Alert"). `href` makes the cell a real link (`onselect` is not called), and `ring: "dashed"` draws an invitation such as "Add yours": a plus when there is no `src`, and nothing about seen or new stories. `onselect`'s index counts every cell, so filter the invitation and links out before handing the list to a `StoryViewer`.
+
+```svelte
+<StoryRail {onselect} items={[
+  { id: "new", name: "Add yours", ring: "dashed", href: "/stories/new" },
+  { id: 1, name: "Ana", tone: "warning", badge: "Live" },
+]} />
+```
+
 ## StoryViewer
 
 A native modal `<dialog>`: the page behind is inert, focus returns to the control that opened it, and the layer joins the overlay-history bridge so Back closes it (`history={false}` turns that off). Each item has one segment in the bar on top; the earlier ones are full, the active one fills over `duration` ms (5000 by default; a video uses its own length).
@@ -58,7 +67,7 @@ Under `prefers-reduced-motion: reduce` the bar does not animate (the active segm
 ]} />
 
 <Props title="StoryRail props" for="StoryRail" rows={[
-  { name: "items", type: "StoryAuthor[]", description: "Each has `id`, `name`, optionally `src` (photo) and `seen`." },
+  { name: "items", type: "StoryAuthor[]", description: "Each has `id`, `name`, optionally `src` (photo), `seen`, `tone` (info, success, warning, danger), `badge`, `href` and `ring: 'dashed'`." },
   { name: "onselect", type: "(item: StoryAuthor, index: number) => void", description: "An author was chosen." },
   { name: "label", type: "string", default: "\"Stories\"", description: "Accessible name of the row." },
 ]} />

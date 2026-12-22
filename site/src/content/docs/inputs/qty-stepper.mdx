@@ -18,13 +18,16 @@ import Props from "~/components/docs/Props.astro";
 
 `min`, `max` and `multiple` hold on every path. A button steps to the next multiple and stops at the bounds; a typed number is rounded to the nearest allowed one when the field is left or Enter is pressed, and then "Sold in multiples of 6" is announced. At a bound the button stays focusable and announces "Maximum 120" instead of doing nothing silently. ArrowUp and ArrowDown step from the field. The field is a spinbutton, the pair is a named group, and on a touch screen the buttons are 44 px.
 
-The same rules are exported as `snapQty(value, { min, max, multiple })` and `stepQty(value, 1 | -1, rules)` for a server action or a cart reducer. A range with no multiple inside it (a minimum of 7, a maximum of 9, boxes of 6) resolves to the minimum.
+Multiples are counted from zero. To count them from the minimum, pass `stepFrom`: `<QtyStepper min={80} multiple={50} stepFrom={80} />` allows 80, 130, 180, and the rule is read as "In steps of 50 from 80".
+
+The same rules are exported as `snapQty(value, { min, max, multiple, stepFrom })` and `stepQty(value, 1 | -1, rules)` for a server action or a cart reducer. A range with no multiple inside it (a minimum of 7, a maximum of 9, boxes of 6) resolves to the minimum.
 
 <Props rows={[
   { name: "value", type: "number", default: "1", description: "The quantity. Bindable." },
   { name: "min", type: "number", default: "1", description: "Smallest quantity." },
   { name: "max", type: "number", description: "Largest quantity." },
   { name: "multiple", type: "number", default: "1", description: "Quantities are multiples of this, such as the units in a box." },
+  { name: "stepFrom", type: "number", default: "0", description: "Where the multiples are counted from." },
   { name: "label", type: "string", description: "Names the field and the buttons. Default Quantity; give the product where several steppers share a page." },
   { name: "disabled", type: "boolean", default: "false", description: "Locks the field and both buttons." },
   { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Height of the control." },

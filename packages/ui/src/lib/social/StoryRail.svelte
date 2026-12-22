@@ -7,18 +7,27 @@
     src?: string;
     /** `true` once every story of this author was watched: the ring turns quiet. */
     seen?: boolean;
+    /** Why it is highlighted: the colour of the ring. Without a `badge`, a word for it is part of the name. */
+    tone?: 'info' | 'success' | 'warning' | 'danger';
+    /** A short label on the ring's corner ("Live"), read after the name. */
+    badge?: string;
+    /** The cell is a link there, and `onselect` is not called. */
+    href?: string;
+    /** An invitation, not an author ("Add yours"): a dashed ring, a plus without `src`, nothing about stories. */
+    ring?: 'dashed';
   }
 </script>
 
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { Plus } from '@lucide/svelte';
   import Avatar from '../components/Avatar/Avatar.svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { stories } from '../i18n/groups/stories.js';
   const t = useMessages(stories);
 
   /**
-   * StoryRail: a scrolling row of avatars with a ring, one button per author. The ring is brand-coloured
+   * StoryRail: a scrolling row of avatars with a ring, one button (or link, with `href`) per author. The ring is brand-coloured
    * while there is something new and quiet once it was seen. It only opens things: `onselect` gets the
    * author and its index, and a `StoryViewer` shows the stories.
    *
@@ -38,18 +47,29 @@
 <div {...rest} class="ca-story-rail {className}" role="list" aria-label={label ?? t().stories.rail}>
   {#each items as item, i (item.id)}
     <div role="listitem" class="ca-story-rail__cell">
-      <button
-        type="button"
+      <svelte:element
+        this={item.href ? 'a' : 'button'}
+        {...item.href ? { href: item.href } : { type: 'button', onclick: () => onselect?.(item, i) }}
         class="ca-story-rail__item"
         data-seen={item.seen ? '' : undefined}
-        onclick={() => onselect?.(item, i)}
+        data-tone={item.tone}
+        data-ring={item.ring}
       >
         <span class="ca-story-rail__ring">
-          <Avatar src={item.src} alt={item.name} size="lg" decorative />
+          {#if item.ring && !item.src}
+            <span class="ca-story-rail__add" aria-hidden="true"><Plus /></span>
+          {:else}
+            <Avatar src={item.src} alt={item.name} size="lg" decorative />
+          {/if}
         </span>
         <span class="ca-story-rail__name">{item.name}</span>
-        <span class="ca-sr-only">{item.seen ? t().stories.seen : t().stories.unseen}</span>
-      </button>
+        {#if item.badge}<span class="ca-story-rail__badge">{item.badge}</span>{/if}
+        {#if !item.ring}
+          <span class="ca-sr-only">
+            {#if item.tone && !item.badge}{t().stories[item.tone]}{' '}{/if}{item.seen ? t().stories.seen : t().stories.unseen}
+          </span>
+        {/if}
+      </svelte:element>
     </div>
   {/each}
 </div>
@@ -82,6 +102,7 @@
     color: var(--ca-text-primary);
     font: inherit;
     cursor: pointer;
+    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
   /* The ring is a padded disc: brand while new, a hairline once seen. */
@@ -99,7 +120,47 @@
   :global(.ca-story-rail__item[data-seen] .ca-story-rail__ring) {
     background: var(--ca-outline-strong);
   }
+  :global(.ca-story-rail__item[data-tone]) { --ca-story-rail-tone: var(--ca-semantic-info); }
+  :global(.ca-story-rail__item[data-tone='success']) { --ca-story-rail-tone: var(--ca-semantic-success); }
+  :global(.ca-story-rail__item[data-tone='warning']) { --ca-story-rail-tone: var(--ca-semantic-warning); }
+  :global(.ca-story-rail__item[data-tone='danger']) { --ca-story-rail-tone: var(--ca-semantic-error); }
+  :global(.ca-story-rail__item[data-tone] .ca-story-rail__ring) { background: var(--ca-story-rail-tone); }
+  /* Same box as an avatar in its ring, with a dashed line in place of the colour. */
+  :global(.ca-story-rail__item[data-ring='dashed'] .ca-story-rail__ring) {
+    border: var(--ca-border-width-strong) dashed var(--ca-outline-strong);
+    padding: calc(var(--ca-space-1) - var(--ca-border-width-strong));
+    background: none;
+    box-shadow: none;
+  }
+  :global(.ca-story-rail__add) {
+    display: grid;
+    place-items: center;
+    --ca-story-rail-add-size: 48px;
+    inline-size: var(--ca-story-rail-add-size);
+    aspect-ratio: 1;
+  }
+  /* Over the ring's lower corner; in the DOM after the name, so it is read after it. Takes no height. */
+  :global(.ca-story-rail__badge) {
+    --ca-story-rail-badge-height: var(--ca-space-4);
+    position: relative;
+    align-self: flex-end;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    block-size: var(--ca-story-rail-badge-height);
+    margin-block-start: calc(-1 * (var(--ca-story-rail-badge-height) + var(--ca-space-1)));
+    padding-inline: var(--ca-space-1);
+    overflow: hidden;
+    border: var(--ca-border-width) solid var(--ca-story-rail-tone, var(--ca-brand-main));
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-surface-base);
+    color: var(--ca-text-primary);
+    font-size: var(--ca-font-size-caption);
+    line-height: var(--ca-line-height-tight);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   :global(.ca-story-rail__name) {
+    order: 1;
     max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -110,6 +171,9 @@
   @media (forced-colors: active) {
     :global(.ca-story-rail__ring) { border: var(--ca-border-width-strong) solid CanvasText; background: Canvas; }
     :global(.ca-story-rail__item[data-seen] .ca-story-rail__ring) { border-style: dotted; }
+    /* Colour is gone here: a tone is a double line, an invitation a dashed one. */
+    :global(.ca-story-rail__item[data-tone] .ca-story-rail__ring) { border: calc(var(--ca-border-width-strong) * 2) double CanvasText; }
+    :global(.ca-story-rail__item[data-ring='dashed'] .ca-story-rail__ring) { border-style: dashed; }
   }
 }
 </style>

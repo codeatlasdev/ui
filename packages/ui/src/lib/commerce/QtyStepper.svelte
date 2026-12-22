@@ -24,6 +24,8 @@
 		max?: number;
 		/** Quantities are multiples of this, such as the units in a box. Default 1. */
 		multiple?: number;
+		/** Count the steps from here instead of zero: `stepFrom={min}` allows min, min + multiple, and so on. Default 0. */
+		stepFrom?: number;
 		/** Names the field and the buttons. Default "Quantity"; give the product name where several steppers share a page. */
 		label?: string;
 		disabled?: boolean;
@@ -38,6 +40,7 @@
 		min = 1,
 		max,
 		multiple = 1,
+		stepFrom = 0,
 		label,
 		disabled = false,
 		size = "md",
@@ -48,9 +51,11 @@
 	const t = useMessages(commerce);
 
 	const name = $derived(label ?? t().commerce.quantity);
-	const rules = $derived({ min, max, multiple });
+	const rules = $derived({ min, max, multiple, stepFrom });
 	const atMin = $derived(value <= snapQty(Number.NEGATIVE_INFINITY, rules));
 	const atMax = $derived(max !== undefined && value >= snapQty(Number.POSITIVE_INFINITY, rules));
+	/** The rule in words: with a `stepFrom`, the steps do not fall on multiples. */
+	const rule = $derived(stepFrom ? t().commerce.stepsFrom(`${multiple}`, `${snapQty(Number.NEGATIVE_INFINITY, rules)}`) : t().commerce.multipleOf(`${multiple}`));
 	const hintId = uid("ca-qty");
 	// Typing keeps its own text; null shows the committed value.
 	let draft = $state<string | null>(null);
@@ -79,7 +84,7 @@
 		const typed = Number(draft.replace(/\s/g, "").replace(",", "."));
 		const next = snapQty(typed, rules);
 		const off = Number.isFinite(typed) && next !== typed;
-		commit(next, off && multiple > 1 ? t().commerce.multipleOf(String(multiple)) : undefined);
+		commit(next, off && multiple > 1 ? rule : undefined);
 	}
 
 	function onkeydown(e: KeyboardEvent): void {
@@ -129,7 +134,7 @@
 	>
 		<Plus size={16} aria-hidden="true" />
 	</button>
-	{#if multiple > 1}<span id={hintId} class="ca-sr-only">{t().commerce.multipleOf(String(multiple))}</span>{/if}
+	{#if multiple > 1}<span id={hintId} class="ca-sr-only">{rule}</span>{/if}
 </div>
 
 <style>

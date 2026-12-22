@@ -54,7 +54,7 @@ function useDnd(options?: UseDndOptions): Dnd
 | `LayerChange` | `interface LayerChange { layers: LayerInfo[]; count: number; modal: boolean; }` | Detail of the `layerchange` event on `document`. |
 | `LayerInfo` | `interface LayerInfo { kind: LayerKind; rect: DOMRect; history: boolean; }` |  |
 | `LayerKind` | `type LayerKind = "modal" \| "popover" \| "hint";` | The single layer stack. Every overlay (dialog, sheet, menu, popover, tooltip) goes through `openLayer`, so there is one place for the top layer, Escape / outside press / focus-out, focus restoration, scroll lock and the `layerchange` event hosts listen to. |
-| `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
+| `SortableOptions` | `interface SortableOptions { id: string; group?: string; getItems: () => readonly string[]; getLabel?: (id: string) => string; label?: string; axis?: "y" \| "x"; drop?: "position" \| "container"; handle?: string; liftKeys?: readonly string[]; touchHold?: boolean; instantTouch?: string; disabled?: boolean; refuse?: (id: string) => string \| undefined; navigate?: (key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined; onDrop: (e: DndDropEvent) => void; }` |  |
 | `UseDndOptions` | `interface UseDndOptions { messages?: Partial<DndMessages>; threshold?: number; holdMs?: number; edge?: number; id?: string; }` |  |
 
 ### Dnd
@@ -154,6 +154,7 @@ function useDnd(options?: UseDndOptions): Dnd
 | `touchHold?` | `boolean` | Touch needs a press and hold (`holdMs`) before the drag starts, so a swipe still scrolls. Default `true`. `false` starts a touch drag after `threshold` px, like a mouse: for a `handle` that is a grip with `touch-action: none`, which cannot scroll anyway. |
 | `instantTouch?` | `string` | CSS selector of elements inside an item whose touch drags start at once (no hold), while the rest of the item keeps the press and hold. Use it for a grip with `touch-action: none` on an item that must still scroll or swipe by its body. |
 | `disabled?` | `boolean` |  |
+| `refuse?` | `(id: string) => string \| undefined` | Why this list will not take the held item (announced; the drop does nothing), or `undefined` if it will. |
 | `navigate?` | `(key: "ArrowUp" \| "ArrowDown" \| "ArrowLeft" \| "ArrowRight") => string \| undefined` | A list that takes the drop as a whole (`drop: "container"`) sits in a grid of lists (a board with rows). While one of its items is lifted from the keyboard, the arrow keys ask here where to go: return the `id` of the list to move to, or `undefined` to stay. Without it the arrows only cross to the next list in document order. |
 | `onDrop` | `(e: DndDropEvent) => void` | Commit the move (same container: reorder; another container: move). |
 

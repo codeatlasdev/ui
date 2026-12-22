@@ -1,11 +1,19 @@
 <script lang="ts">
+	import type { ComponentProps } from "svelte";
 	import FeedList from "./FeedList.svelte";
 
 	type Chat = { id: string; name: string };
+	type Feed = ComponentProps<typeof FeedList<Chat>>;
 	let {
 		onselect,
 		selected = $bindable(null),
-	}: { onselect?: (key: string | number) => void; selected?: string | number | null } = $props();
+		scroll,
+		rootMargin,
+		hasMore,
+		onloadmore,
+	}: Partial<Pick<Feed, "onselect" | "scroll" | "rootMargin" | "hasMore" | "onloadmore">> & {
+		selected?: string | number | null;
+	} = $props();
 	let items = $state<Chat[]>([
 		{ id: "c3", name: "Maria" },
 		{ id: "c2", name: "Joao" },
@@ -16,6 +24,6 @@
 	}
 </script>
 
-<FeedList {items} getKey={(c) => c.id} label="Conversations" selectable bind:selected {onselect} frame={false}>
+<FeedList {items} getKey={(c) => c.id} label="Conversations" selectable bind:selected {onselect} {scroll} {rootMargin} {hasMore} {onloadmore} frame={false}>
 	{#snippet item(c)}<span>{c.name}</span>{/snippet}
 </FeedList>

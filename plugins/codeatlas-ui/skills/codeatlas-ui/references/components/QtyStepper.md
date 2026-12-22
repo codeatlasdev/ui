@@ -11,6 +11,7 @@ The installed package outranks this file: `get_component("QtyStepper")` (MCP) an
 | `min?` | `number` | `1` | Smallest quantity. Default 1. |
 | `max?` | `number` |  | Largest quantity. Default none. |
 | `multiple?` | `number` | `1` | Quantities are multiples of this, such as the units in a box. Default 1. |
+| `stepFrom?` | `number` | `0` | Count the steps from here instead of zero: `stepFrom={min}` allows min, min + multiple, and so on. Default 0. |
 | `label?` | `string` |  | Names the field and the buttons. Default "Quantity"; give the product name where several steppers share a page. |
 | `disabled?` | `boolean` | `false` |  |
 | `size?` | `"sm" \| "md"` | `"md"` |  |

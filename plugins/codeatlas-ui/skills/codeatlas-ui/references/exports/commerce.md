@@ -27,7 +27,7 @@ function shippingProgress(subtotal: Cents, threshold: Cents, remaining?: Cents):
 
 `import { snapQty } from "@codeatlasdev/ui/commerce"`
 
-The nearest allowed quantity: a whole number, a multiple of `multiple`, within `min` and `max`.
+The nearest allowed quantity: a whole number, on the grid of `multiple` from `stepFrom`, within `min` and `max`.
 
 ```ts
 function snapQty(value: number, rules?: QtyRules): number
@@ -58,7 +58,7 @@ function tierRanges(tiers: PriceTier[]): { from: number; to?: number }[]
 | Type | Declaration | Notes |
 |---|---|---|
 | `PriceTier` | `interface PriceTier { from: number; priceCents: Cents; }` | A price step: from this quantity up, one unit costs `priceCents`. Sent by the server. |
-| `QtyRules` | `interface QtyRules { min?: number; max?: number; multiple?: number; }` |  |
+| `QtyRules` | `interface QtyRules { min?: number; max?: number; multiple?: number; stepFrom?: number; }` |  |
 
 ### PriceTier
 
@@ -74,3 +74,4 @@ function tierRanges(tiers: PriceTier[]): { from: number; to?: number }[]
 | `min?` | `number` | Smallest quantity. Default 1. |
 | `max?` | `number` | Largest quantity. Default none. |
 | `multiple?` | `number` | Quantities are multiples of this (a box of 6). Default 1. |
+| `stepFrom?` | `number` | Where the multiples are counted from: `80` with a `multiple` of 50 allows 80, 130, 180. Default 0. |

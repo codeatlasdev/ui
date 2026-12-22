@@ -6,13 +6,15 @@
   import '../bare-button.css';
   import Sheet from '../Sheet/Sheet.svelte';
 
-  let { open = $bindable(false), title, stages, current, count, onpick }: {
+  let { open = $bindable(false), title, stages, current, count, why, onpick }: {
     open?: boolean;
     title: string;
     stages: C[];
     /** The id of the stage the card being moved is in. */
     current?: string;
     count: (stage: C) => number;
+    /** Why the card being moved cannot go to a stage. */
+    why?: (stage: C) => string | undefined;
     onpick: (stage: C) => void;
   } = $props();
 </script>
@@ -20,10 +22,12 @@
 <Sheet bind:open {title}>
   <ul class="ca-kanban__picker">
     {#each stages as o (o.id)}
+      {@const reason = why?.(o)}
       <li>
-        <button type="button" class="ca-kanban__pick ca-x-bare-button" disabled={o.id === current} aria-current={o.id === current ? 'true' : undefined} onclick={() => onpick(o)}>
+        <button type="button" class="ca-kanban__pick ca-x-bare-button" disabled={o.id === current || !!reason} aria-current={o.id === current ? 'true' : undefined} onclick={() => onpick(o)}>
           <span class="ca-kanban__dot" style:--ca-kanban-color={o.color} aria-hidden="true"></span>
           <span class="ca-kanban__tab-label">{o.label}</span>
+          {#if reason}<span class="ca-x-why">{reason}</span>{/if}
           <span class="ca-kanban__count">{count(o)}</span>
         </button>
       </li>
