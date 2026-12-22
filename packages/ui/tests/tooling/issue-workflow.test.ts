@@ -23,6 +23,7 @@ import {
 	worktrees,
 } from "../../../../scripts/workflow/issue-lib.ts";
 import {
+	ciBlocker,
 	landBlocker,
 	manualConflicts,
 	mergeGated,
@@ -356,5 +357,22 @@ describe("issue-land.ts", () => {
 			"packages/ui/src/lib/index.ts",
 		])
 			expect(generated(p)).toBe(false);
+	});
+});
+
+// #2176 was merged 33 s after its CI failed: the local gate read files that git ignored.
+describe("ciBlocker", () => {
+	const at = (conclusion: string, url = "https://ci/1") => ({ conclusion, url });
+
+	it("stops a land whose CI has failed and names the run (#2182)", () => {
+		expect(ciBlocker([at("failure")])).toContain("https://ci/1");
+		expect(ciBlocker([at("timed_out")])).toContain("https://ci/1");
+	});
+	it("never waits: a run that is missing, still going or cancelled does not stop it", () => {
+		for (const runs of [[], [at("")], [at("cancelled")], [at("success")]])
+			expect(ciBlocker(runs)).toBeUndefined();
+	});
+	it("judges the newest run of the commit, the first that gh lists", () => {
+		expect(ciBlocker([at("success", "https://ci/2"), at("failure")])).toBeUndefined();
 	});
 });
