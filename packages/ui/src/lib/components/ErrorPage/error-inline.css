@@ -1,0 +1,9 @@
+/* An error in place of a list or inside a card (`data-inline`): a section's sizes, whatever the width of the screen (#2311). */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-error-page.ca-error-page[data-inline] { min-height: var(--ca-error-page-min, 0); padding: var(--ca-space-4); }
+  .ca-error-page.ca-error-page[data-inline] .ca-error-page__inner { gap: var(--ca-space-3); }
+  .ca-error-page.ca-error-page[data-inline] .ca-error-page__bubble.ca-error-page__bubble { width: var(--ca-space-12); height: var(--ca-space-12); margin-bottom: 0; }
+  .ca-error-page.ca-error-page[data-inline] .ca-error-page__title.ca-error-page__title { font-size: var(--ca-font-size-h5); }
+  .ca-error-page.ca-error-page[data-inline] .ca-error-page__hint { font-size: var(--ca-font-size-body2); }
+}

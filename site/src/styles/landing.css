@@ -1,11 +1,9 @@
 /* Landing only. Colors, radii, spacing and blur all come from @codeatlasdev/ui tokens.
- * Glass rule: nothing here puts transform/will-change on an element with backdrop-filter or its ancestors.
- * Motion: only the headline's strike-and-rewrite (.rewrite), via a custom property and clip-path.
  * One frame: every band uses --lp-max and --lp-gutter (sketch.css), the header's own content box, so the
  * brand, the headline and every section start on the same vertical line. */
 
 :root {
-	/* Journal display: the theme's serif (site/src/theme.ts), no extra web font to download. */
+	/* The theme's display face (site/src/theme.ts), no extra web font to download. */
 	--lp-display: var(--ca-font-display);
 	--lp-chapter-gap: clamp(5rem, 14vh, 9rem);
 }
@@ -13,26 +11,11 @@
 html {
 	scroll-padding-top: 5rem;
 }
-/* Lenis owns scroll on desktop; native smooth scroll would fight it. */
-html.lenis,
-html.lenis body {
-	height: auto;
-}
-.lenis.lenis-smooth {
-	scroll-behavior: auto !important;
-}
 
 .landing {
 	display: block;
 	overflow-x: clip;
 }
-
-.landing a:focus-visible {
-	outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-	outline-offset: var(--ca-space-1);
-	border-radius: var(--ca-radius-sm);
-}
-
 .landing code {
 	font-family: var(--ca-font-mono);
 	font-size: 0.92em;
@@ -41,116 +24,94 @@ html.lenis body {
 }
 
 /* ── Hero ────────────────────────────────────────────────────────────── */
-/* The promise and its one action on the left; on the right the product at its real size, built from the
-   library's components and restyled from its own dock. Both columns sit inside the frame: nothing bleeds,
-   nothing is scaled down. */
+/* What it is on the left, how to start on the right, and the product under both, already in the first screen. */
 .hero {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--ca-space-12);
+	gap: var(--ca-space-8);
 	max-inline-size: var(--lp-max);
 	margin-inline: auto;
-	padding: var(--ca-space-10) var(--lp-gutter) var(--ca-space-16);
+	margin-block-end: var(--lp-chapter-gap);
+	padding: var(--ca-space-10) var(--lp-gutter) 0;
 }
 @media (min-width: 1200px) {
 	.hero {
-		grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
-		align-items: center;
-		gap: clamp(var(--ca-space-10), 5vw, var(--ca-space-16));
-		min-block-size: calc(var(--ca-vh) - var(--ca-docs-header-h, 56px) - var(--ca-safe-top));
-		padding-block: var(--ca-space-10);
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		align-items: end;
+		gap: var(--ca-space-10) var(--ca-space-12);
+		padding-block-start: var(--ca-space-12);
 	}
-}
-.hero__copy,
-.hero__visual {
-	min-inline-size: 0;
+	.hero__app {
+		grid-column: 1 / -1;
+	}
 }
 .hero__copy {
 	display: grid;
-	gap: var(--ca-space-6);
-	align-content: center;
+	gap: var(--ca-space-5);
+	min-inline-size: 0;
 }
 .hero__title {
+	margin: 0;
 	font-family: var(--lp-display);
 	font-weight: var(--ca-font-weight-semibold);
-	font-size: clamp(2.25rem, 1.2rem + 3vw, 4.25rem);
-	line-height: 1;
+	font-size: var(--ca-font-size-display-2);
+	line-height: var(--ca-display-leading);
 	letter-spacing: -0.025em;
 	text-wrap: balance;
-	margin: 0;
-}
-
-/* Strike-and-rewrite. Static HTML already reads as final: old phrase struck, new phrase shown. */
-.rewrite {
-	--rewrite-gap: 0.12em;
-	display: grid;
-	gap: var(--rewrite-gap);
-}
-.rewrite__old {
-	--strike: 1;
-	position: relative;
-	display: block;
-	text-decoration: none;
-	color: var(--ca-text-secondary);
-	font-weight: var(--ca-font-weight-medium);
-	font-size: 0.5em;
-	letter-spacing: -0.02em;
-	line-height: 1.15;
-	inline-size: fit-content;
-}
-.rewrite__old::after {
-	--rewrite-old-min-block-size: 2px;
-	content: "";
-	position: absolute;
-	inset-inline: -0.04em;
-	inset-block-start: 54%;
-	block-size: 0.07em;
-	min-block-size: var(--rewrite-old-min-block-size);
-	background: var(--ca-brand-main);
-	transform-origin: left center;
-	transform: scaleX(var(--strike));
-	border-radius: var(--ca-radius-pill);
-}
-.rewrite__new {
-	display: block;
-	inline-size: fit-content;
-	color: var(--ca-text-primary);
-	font-style: italic;
 }
 .hero__lead {
 	margin: 0;
-	text-wrap: pretty;
-	max-inline-size: 36rem;
-	font-size: clamp(var(--ca-font-size-body1), 0.95rem + 0.3vw, var(--ca-font-size-lg));
+	max-inline-size: 38rem;
+	font-size: var(--ca-font-size-lg);
 	line-height: var(--ca-line-height-relaxed);
 	color: var(--ca-text-secondary);
+	text-wrap: pretty;
 }
-.hero__count {
-	font-variant-numeric: tabular-nums;
+.hero__free {
+	margin: 0;
+	font-weight: var(--ca-font-weight-medium);
+}
+.hero__app {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ca-space-5);
+	min-inline-size: 0;
+}
+.hero__caption {
+	margin: 0;
+	max-inline-size: var(--ca-measure);
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+	text-wrap: pretty;
+}
+.hero__caption a,
+.chapter__more a {
+	color: var(--ca-brand-text);
+	text-underline-offset: var(--ca-space-1);
 }
 
 /* ── Sections ────────────────────────────────────────────────────────── */
-.chapter,
-.loop,
-.finale {
-	max-inline-size: var(--lp-max);
-	margin-inline: auto;
-	padding: 0 var(--lp-gutter);
-	margin-block-end: var(--lp-chapter-gap);
-}
 .chapter {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--ca-space-8);
 	align-items: start;
+	max-inline-size: var(--lp-max);
+	margin-inline: auto;
+	margin-block-end: var(--lp-chapter-gap);
+	padding: 0 var(--lp-gutter);
 }
 @media (min-width: 1200px) {
-	/* The copy starts level with the demo's first row: centering a short column against a tall demo leaves a
-	   hole above and below the heading. */
 	.chapter--split {
-		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: clamp(var(--ca-space-8), 6vw, var(--ca-space-16));
-		align-items: start;
+	}
+	.chapter--beside {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--ca-space-10) var(--ca-space-12);
+	}
+	.chapter--beside .chapter__demo {
+		grid-column: 1 / -1;
 	}
 	/* The phone is a fixed-width object: its column is its own width, the copy takes the rest. */
 	.chapter--split.chapter--flip {
@@ -162,258 +123,72 @@ html.lenis body {
 	}
 }
 .display {
+	margin: 0;
+	max-inline-size: 22ch;
 	font-family: var(--lp-display);
 	font-weight: var(--ca-font-weight-semibold);
-	font-size: clamp(2rem, 4.6vw, 3.6rem);
-	line-height: 1.02;
-	letter-spacing: -0.03em;
+	font-size: var(--ca-font-size-display-3);
+	line-height: var(--ca-display-leading);
+	letter-spacing: -0.02em;
 	text-wrap: balance;
-	margin: 0;
+}
+.chapter__copy {
+	min-inline-size: 0;
 }
 .chapter__lead {
-	margin: var(--ca-space-5) 0 0;
-	max-inline-size: 36rem;
+	margin: var(--ca-space-4) 0 0;
+	max-inline-size: var(--ca-measure);
 	font-size: var(--ca-font-size-lg);
 	line-height: var(--ca-line-height-prose);
 	color: var(--ca-text-secondary);
 	text-wrap: pretty;
 }
-.chapter__facts ul {
-	margin: var(--ca-space-6) 0 0;
-	padding: 0;
-	list-style: none;
+.chapter__code {
+	min-inline-size: 0;
+	border-radius: var(--ca-radius-lg);
+	background: var(--ca-surface-sunken);
+	overflow: hidden;
+}
+.chapter__code pre {
+	margin: 0;
+}
+.chapter__facts {
 	display: grid;
 	gap: var(--ca-space-3);
-	max-inline-size: 36rem;
-}
-.chapter__facts li {
-	padding-inline-start: var(--ca-space-4);
-	border-inline-start: var(--ca-border-width-strong) solid var(--ca-brand-main);
+	margin: var(--ca-space-6) 0 0;
+	padding-inline-start: var(--ca-space-5);
 	color: var(--ca-text-secondary);
-	font-size: var(--ca-font-size-body1);
 	line-height: var(--ca-line-height-body);
 }
 .chapter__demo {
 	display: grid;
-	gap: var(--ca-space-6);
-	min-inline-size: 0;
-}
-.chapter--wide .chapter__demo {
-	margin-top: var(--ca-space-2);
-}
-
-/* ── The agent loop ──────────────────────────────────────────────────── */
-/* A real sequence (pick, hand over, check), then its two pieces of evidence: the text an agent receives
-   and the measured effect of the agent layer. Denser than the chapters around it, on purpose. */
-.loop {
-	display: grid;
-	gap: var(--ca-space-10);
-}
-.loop__steps {
-	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--ca-space-6);
-	margin: 0;
-	padding: var(--ca-space-6) 0 0;
-	list-style: none;
-	border-block-start: var(--ca-border-width-strong) solid var(--ca-text-primary);
-}
-@media (min-width: 900px) {
-	.loop__steps {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--ca-space-8);
-	}
-}
-.loop__steps h3 {
-	display: flex;
-	align-items: baseline;
-	gap: var(--ca-space-3);
-	margin: 0 0 var(--ca-space-2);
-	font-family: var(--lp-display);
-	font-size: var(--ca-font-size-h4);
-	font-weight: var(--ca-font-weight-semibold);
-	letter-spacing: -0.015em;
-}
-.loop__n {
-	color: var(--ca-brand-text);
-	font-family: var(--ca-font-mono);
-	font-size: var(--ca-font-size-body2);
-	font-variant-numeric: tabular-nums;
-}
-.loop__steps p {
-	margin: 0;
-	max-inline-size: 36ch;
-	color: var(--ca-text-secondary);
-	line-height: var(--ca-line-height-body);
-	text-wrap: pretty;
-}
-.loop a {
-	color: var(--ca-brand-text);
-	text-underline-offset: var(--ca-space-1);
-}
-.loop__proof {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--ca-space-8);
-	align-items: start;
-}
-@media (min-width: 1200px) {
-	.loop__proof {
-		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-		gap: var(--ca-space-12);
-	}
-}
-.loop__text {
-	margin: 0;
-	min-inline-size: 0;
-	display: grid;
-	gap: var(--ca-space-3);
-}
-.loop__text figcaption,
-.loop__bench figcaption {
-	color: var(--ca-text-secondary);
-	font-size: var(--ca-font-size-body2);
-}
-.loop__text pre {
-	margin: 0;
-	padding: var(--ca-space-5);
-	border-radius: var(--ca-radius-md);
-	background: var(--ca-surface-sunken);
-	box-shadow: 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
-	font-family: var(--ca-font-mono);
-	font-size: var(--ca-font-size-caption);
-	line-height: var(--ca-code-line-height);
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-}
-.loop__side {
-	display: grid;
-	gap: var(--ca-space-10);
 	min-inline-size: 0;
 }
-.loop__bench {
+.chapter__more {
 	margin: 0;
-	display: grid;
-	gap: var(--ca-space-4);
-}
-.loop__bench dl {
-	margin: 0;
-	display: grid;
-	gap: var(--ca-space-4);
-}
-/* Each row: the label, the value, and a bar whose length is the value against the larger one. */
-.loop__bench dl > div {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: baseline;
-	gap: var(--ca-space-1) var(--ca-space-4);
-}
-.loop__bench dl > div::after {
-	content: "";
-	grid-column: 1 / -1;
-	inline-size: var(--bar);
-	min-inline-size: var(--ca-space-1);
-	block-size: var(--ca-space-2);
-	background: var(--ca-text-secondary);
-}
-.loop__bench .loop__bench-good::after {
-	background: var(--ca-brand-main);
-}
-.loop__bench dt {
-	color: var(--ca-text-primary);
-}
-.loop__bench dd {
-	margin: 0;
-	font-family: var(--lp-display);
-	font-size: var(--ca-font-size-h3);
-	font-weight: var(--ca-font-weight-semibold);
-	font-variant-numeric: tabular-nums;
-	line-height: 1;
-}
-.loop__source {
-	margin: 0;
-	color: var(--ca-text-secondary);
-	font-size: var(--ca-font-size-body2);
-	line-height: var(--ca-line-height-body);
-	text-wrap: pretty;
-}
-.loop__setup {
-	margin: 0;
-	display: grid;
-	gap: var(--ca-space-4);
-}
-.loop__setup > div {
-	display: grid;
-	gap: var(--ca-space-1);
-	padding-block-start: var(--ca-space-4);
-	border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
-}
-.loop__setup dt {
-	font-weight: var(--ca-font-weight-semibold);
-}
-.loop__setup dd {
-	margin: 0;
-	color: var(--ca-text-secondary);
-	font-size: var(--ca-font-size-body2);
-	line-height: var(--ca-line-height-prose);
 }
 
 /* ── Phone frame (hosts a real 390px document) ───────────────────────── */
-/* Starts on the frame's edge like every other block; it is not centered in its column. */
-.phone {
-	display: grid;
-	justify-items: start;
-}
 .phone__frame {
 	--phone-frame-inline-size: min(100%, calc(390px + 2 * var(--ca-space-3)));
+	--phone-frame-radius: 3rem;
 	inline-size: var(--phone-frame-inline-size);
 	padding: var(--ca-space-3);
-	border-radius: 3rem;
+	border-radius: var(--phone-frame-radius);
 	background: var(--ca-surface-sunken);
-	box-shadow:
-		0 0 0 1px var(--ca-outline-default),
-		var(--ca-shadow-lg);
+	border: var(--ca-border-width) solid var(--ca-outline-default);
+	box-shadow: var(--ca-shadow-lg);
 }
 .phone__screen {
 	--phone-screen-block-size: 760px;
+	--phone-screen-radius: 2.25rem;
 	display: block;
 	inline-size: 100%;
 	block-size: var(--phone-screen-block-size);
 	max-block-size: 82vh;
 	border: 0;
-	border-radius: 2.25rem;
+	border-radius: var(--phone-screen-radius);
 	background: var(--ca-surface-base);
-	color-scheme: light dark;
-}
-.phone__fallback {
-	margin: var(--ca-space-3) 0 0;
-	font-size: var(--ca-font-size-body2);
-}
-.phone__fallback a {
-	color: var(--ca-brand-text);
-}
-
-/* shiki dual theme: pick by the package's own .dark class */
-.chapter .ca-codetab .shiki span {
-	color: var(--shiki-light);
-}
-.dark .chapter .ca-codetab .shiki span {
-	color: var(--shiki-dark);
-}
-
-/* ── Data ────────────────────────────────────────────────────────────── */
-.data {
-	min-inline-size: 0;
-}
-
-/* ── Finale ──────────────────────────────────────────────────────────── */
-.finale .display {
-	font-size: clamp(2.4rem, 7vw, 5.6rem);
-	max-inline-size: 16ch;
-}
-.finale__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--ca-space-3);
-	margin-top: var(--ca-space-8);
 }

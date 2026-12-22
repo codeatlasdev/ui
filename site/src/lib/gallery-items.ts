@@ -278,13 +278,12 @@ const PAGE_SPECS: PageSpec[] = [
 	},
 	{
 		slug: "landing-mobile-app",
-		family: "Mobile",
-		title: "Phone app",
-		summary: "A mobile app at a real phone width: BottomNav, Sheet, MobilePane and StickyActions.",
-		route: "/landing-embed/mobile/",
-		tags: ["mobile", "app", "bottom-nav"],
-		components: ["BottomNav", "Sheet", "MobilePane", "StickyActions"],
-		beta: true,
+		family: "App",
+		title: "Sales app",
+		summary: "Six screen recipes in one shell: a rail on a desktop, a tab bar on a phone.",
+		route: "/landing-embed/app/",
+		tags: ["app", "dashboard", "list", "board", "settings", "mobile"],
+		components: ["AppShellLayout", "Screen", "KpiCard", "Kanban", "SettingGroup"],
 	},
 ];
 
@@ -321,8 +320,8 @@ const pages: GalleryItem[] = PAGE_SPECS.map((p) => ({
 	auth: p.auth,
 }));
 
-/** Pages first: they are what an owner browses for, then the numbered demos in catalog order. */
-export const ITEMS: GalleryItem[] = [...pages, ...demos];
+/** The demos in catalog order, then the full pages, which `/templates/` shows on their own. */
+export const ITEMS: GalleryItem[] = [...demos, ...pages];
 
 export const itemById = (id: string): GalleryItem | undefined => ITEMS.find((i) => i.id === id);
 

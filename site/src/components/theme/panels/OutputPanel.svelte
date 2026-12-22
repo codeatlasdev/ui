@@ -71,7 +71,7 @@
         <p class="ts-note">Applied theme differs from the editor</p>
       {/if}
       <div>
-        <Button variant="outlined" size="sm" onclick={() => site.toggle(false)}>Reset to sketchbook</Button>
+        <Button variant="outlined" size="sm" onclick={() => site.toggle(false)}>Reset to the site's theme</Button>
       </div>
     </div>
   </Card>

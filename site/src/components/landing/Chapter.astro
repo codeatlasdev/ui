@@ -4,8 +4,8 @@ interface Props {
 	id: string;
 	title: string;
 	lead?: string;
-	/** `wide` lets the demo take the full row below the copy. */
-	layout?: "split" | "wide";
+	/** `wide`: the demo takes the full row below the copy. `beside`: the same, with the `beside` slot next to the copy. */
+	layout?: "split" | "wide" | "beside";
 	flip?: boolean;
 }
 const { id, title, lead, layout = "split", flip = false } = Astro.props;
@@ -16,6 +16,7 @@ const { id, title, lead, layout = "split", flip = false } = Astro.props;
 		{lead && <p class="chapter__lead">{lead}</p>}
 		<slot name="copy" />
 	</div>
+	<slot name="beside" />
 	<div class="chapter__demo">
 		<slot />
 	</div>

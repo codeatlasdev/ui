@@ -1,90 +1,45 @@
 ---
-import { readFileSync } from "node:fs";
 import { codeToHtml } from "shiki";
 import { graph, website } from "@codeatlasdev/ui/seo";
 import { NPM_URL as NPM, REPO_URL as REPO, SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
-import FinaleActions from "~/components/landing/FinaleActions.svelte";
+import AuditProof from "~/components/landing/AuditProof.astro";
 import Chapter from "~/components/landing/Chapter.astro";
 import DataShowcase from "~/components/landing/DataShowcase.svelte";
-import HeroStage from "~/components/landing/HeroStage.svelte";
-import QuickStart from "~/components/landing/QuickStart.svelte";
-import ThemeLab from "~/components/landing/ThemeLab.svelte";
-import SiteHeader from "~/components/site/SiteHeader.svelte";
+import GetStarted from "~/components/landing/GetStarted.svelte";
+import HeroActions from "~/components/landing/HeroActions.svelte";
+import { showcaseUrl, SHOWCASE_START } from "~/components/landing/showcase/protocol";
+import ShowcaseFrame from "~/components/landing/showcase/ShowcaseFrame.svelte";
+import StatesDemo from "~/components/landing/StatesDemo.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
-import { SECTIONS } from "~/lib/nav";
-import HeroPrompt from "~/components/landing/HeroPrompt.svelte";
+import SiteHeader from "~/components/site/SiteHeader.svelte";
+import StyleCards from "~/components/styles/StyleCards.astro";
+import { libraryFacts } from "~/data/library-facts";
 import Base from "~/layouts/Base.astro";
-import catalog from "../../public/api/v1/catalog.json";
+import { SECTIONS } from "~/lib/nav";
 import "~/styles/landing.css";
 
+const facts = libraryFacts("..");
+const { components } = facts;
 
-const hl = (code: string, lang: string) =>
-	codeToHtml(code.trim(), { lang, themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" }, defaultColor: false });
+const code = await codeToHtml(
+	`<script lang="ts">
+  const customers = createResource((signal) =>
+    fetch("/api/customers", { signal }).then((r) => r.json()));
+</script>
 
-// The "code" of the agents chapter is the literal prompt the catalog emits for #001.
-const agentPrompt = readFileSync("public/api/v1/en/p/001.txt", "utf8").trim();
-
-const total = catalog.count;
-
-const install = await Promise.all(
-	[
-		["bun", "bun add @codeatlasdev/ui"],
-		["npm", "npm install @codeatlasdev/ui"],
-		["pnpm", "pnpm add @codeatlasdev/ui"],
-	].map(async ([label, cmd]) => ({ label, html: await hl(cmd, "bash") })),
+<Boundary resource={customers} shape="list:3">
+  {#snippet empty()}
+    <EmptyState title="No customers yet" />
+  {/snippet}
+  {#snippet children(rows)}
+    <CustomerList {rows} />
+  {/snippet}
+</Boundary>`,
+	{ lang: "svelte", themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" }, defaultColor: false },
 );
 
-// Same setup as /docs/getting-started/installation/: `init` writes it, the tabs show what it writes.
-const setup = await Promise.all(
-	[
-		[
-			"init",
-			`# SvelteKit or Astro: writes the theme, the plugins, the hook and the layout
-bunx @codeatlasdev/ui init --write
-
-# Optional: wire your coding agent (skills, MCP, post-edit check)
-bunx @codeatlasdev/ui init --agents auto --write`,
-			"bash",
-		],
-		[
-			"SvelteKit",
-			`// vite.config.ts
-import { sveltekit } from "@sveltejs/kit/vite";
-import { caErrorPlugin, caThemePlugin } from "@codeatlasdev/ui/vite";
-import { defineConfig } from "vite";
-import { theme } from "./src/lib/theme.ts";
-
-export default defineConfig({
-  plugins: [sveltekit(), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
-});
-
-// src/hooks.server.ts
-import { sequence } from "@sveltejs/kit/hooks";
-import { caThemeHandle, createErrorHandler } from "@codeatlasdev/ui/kit";
-import { theme } from "#lib/theme.ts";
-
-export const handle = sequence(caThemeHandle(theme));
-export const handleError = createErrorHandler();`,
-			"ts",
-		],
-		[
-			"Astro",
-			`// astro.config.mjs
-import svelte from "@astrojs/svelte";
-import { caUI } from "@codeatlasdev/ui/astro";
-import { defineConfig } from "astro/config";
-import { theme } from "./src/theme.ts";
-
-export default defineConfig({
-  integrations: [svelte(), caUI(theme)],
-});`,
-			"ts",
-		],
-	].map(async ([label, code, lang]) => ({ label, html: await hl(code, lang) })),
-);
-
-const title = "CodeAtlas UI";
-const description = `Svelte 5 UI as a sketchbook: ${total} numbered screens you pick and your AI reproduces, through MCP, a plugin and skills. One theme object, native-feeling on phones.`;
+const title = "Svelte 5 UI library that checks what your AI builds";
+const description = `Free, MIT-licensed UI library for SvelteKit and Astro: ${components} accessible Svelte 5 components, ${facts.pages} full pages, one theme object and an audit that finds what is broken on the finished screen.`;
 
 const jsonLd = graph(
 	website({ id: `${SITE}/#website`, name: "CodeAtlas UI", url: `${SITE}/`, description, inLanguage: "en" }),
@@ -108,165 +63,62 @@ const jsonLd = graph(
 	<main id="main" tabindex="-1" class="landing">
 		<section class="hero" aria-labelledby="hero-h">
 			<div class="hero__copy">
-				<h1 id="hero-h" class="hero__title">
-					<span class="rewrite">
-						<s class="rewrite__old" data-old>Describe a screen and hope.</s>
-						<span class="rewrite__new ca-mark-underline" data-new>Point your AI at a finished page.</span>
-					</span>
-				</h1>
+				<h1 id="hero-h" class="hero__title">The Svelte 5 UI library that checks what your AI builds.</h1>
 				<p class="hero__lead">
-					A Svelte 5 library of <span class="hero__count" data-vrt-freeze>{total}</span> numbered, finished screens. Copy one prompt: your AI picks the right ones and builds your app with them.
+					{components} components and {facts.pages} full pages for SvelteKit and Astro, dressed by one theme object. When a screen is done, an audit opens it and names what is broken, whoever wrote it.
 				</p>
-				<HeroPrompt client:load />
+				<p class="hero__free">Free and open source, MIT.</p>
 			</div>
-			<div class="hero__visual">
-				<HeroStage client:load />
+			<HeroActions client:load />
+			<div class="hero__app">
+				<ShowcaseFrame client:load />
+				<noscript><p><a href={showcaseUrl(SHOWCASE_START)}>Open the demo app</a></p></noscript>
+				<p class="hero__caption">
+					A running app, not a picture: click around in it. Its six screens are <a href="/docs/layout/screen-recipes/">in the docs</a> to copy, and the controls above it change one object, the theme.
+				</p>
 			</div>
 		</section>
 
-		<section id="loop" class="loop" aria-labelledby="loop-h">
-			<div class="loop__head">
-				<h2 id="loop-h" class="display">Your AI reads the page you picked.</h2>
-				<p class="chapter__lead">
-					Every screen in the gallery has a number, and every number is also plain text an agent can read. Pick, hand it over, and the result is checked against the same rules before your AI says it is done.
-				</p>
-			</div>
-			<ol class="loop__steps">
-				<li>
-					<h3><span class="loop__n" aria-hidden="true">1</span>Pick</h3>
-					<p>Tick the screens you want in <a href="/gallery/">the gallery</a>. A link with <code>?pick=012,045</code> is the same selection.</p>
-				</li>
-				<li>
-					<h3><span class="loop__n" aria-hidden="true">2</span>Hand it over</h3>
-					<p>Each number is text at <a href="/api/v1/en/e/012.txt"><code>/api/v1/en/e/012.txt</code></a>; over MCP, <code>get_demo</code> returns the same.</p>
-				</li>
-				<li>
-					<h3><span class="loop__n" aria-hidden="true">3</span>Check</h3>
-					<p><code>codeatlas-ui check</code> reads the code and <code>codeatlas-ui audit</code> renders the screen. Every finding names its rule and its fix.</p>
-				</li>
-			</ol>
-			<div class="loop__proof">
-				<figure class="loop__text">
-					<figcaption>What your AI receives for <a href="/api/v1/en/p/001.txt">#001</a></figcaption>
-					<pre>{agentPrompt}</pre>
-				</figure>
-				<div class="loop__side">
-					<figure class="loop__bench">
-						<figcaption>Findings left on the screen after the agent said it was done</figcaption>
-						<dl>
-							<div style="--bar:100%">
-								<dt>Without the agent layer</dt>
-								<dd>235</dd>
-							</div>
-							<div class="loop__bench-good" style="--bar:6%">
-								<dt>With <code>init --agents</code></dt>
-								<dd>14</dd>
-							</div>
-						</dl>
-						<p class="loop__source">
-							140 runs on 2026-12-02: 7 tasks, two models, 5 repetitions each, scored by <code>check</code> and <code>audit</code> after the run.{" "}
-							<a href={`${REPO}/blob/main/docs/ax-eval/2026-12-02-baseline.md`}>Method and the table per task</a>.
-						</p>
-					</figure>
-					<dl class="loop__setup">
-						<div>
-							<dt>One command</dt>
-							<dd><code>codeatlas-ui init --agents auto --write</code> writes the skills, the MCP server and a check after every edit.</dd>
-						</div>
-						<div>
-							<dt>MCP server</dt>
-							<dd><code>npx -y -p @codeatlasdev/ui ca-ui-mcp</code>: <code>search_demos</code>, <code>get_demo</code>, <code>get_component</code>, <code>check_svelte</code>, <code>audit_screen</code>.</dd>
-						</div>
-						<div>
-							<dt>Claude Code plugin</dt>
-							<dd><code>claude plugin marketplace add codeatlasdev/ui</code>, then <code>claude plugin install codeatlas-ui@codeatlas</code>.</dd>
-						</div>
-						<div>
-							<dt>Any other AI</dt>
-							<dd><a href="/prompt.txt">/prompt.txt</a>, <a href="/llms.txt">llms.txt</a> and <a href="/api/v1/endpoints.json">the endpoint map</a>.</dd>
-						</div>
-					</dl>
-				</div>
-			</div>
-		</section>
-
-		<Chapter
-			id="theme"
-			title="One color in, a whole look out."
-			lead="Choose a brand color and every button, chart and card follows. Eight ready-made palettes come built in. Light and dark modes switch with no flash, and any part of a page can have its own look."
-		>
-			<ThemeLab client:visible />
-			<div slot="copy" class="chapter__facts">
-				<ul>
-					<li>The same settings always give the same result, so design stays predictable.</li>
-					<li>Switch between solid, flat, frosted and glass surfaces without touching a component.</li>
-					<li>Make any section dark while the rest of the page stays light.</li>
-				</ul>
-			</div>
+		<Chapter id="states" layout="beside" title="Loading, empty and error come with the screen." lead="Most screens are designed once, full of perfect data. Here a list already knows what to show while it waits, when there is nothing and when the server says no.">
+			<div slot="beside" class="chapter__code" set:html={code} />
+			<StatesDemo client:visible />
 		</Chapter>
 
-		<Chapter
-			id="mobile"
-			title="Feels like an app on a phone."
-			lead="Notches, the on-screen keyboard and finger-sized buttons are handled for you. This phone is real: tap the tabs, open the bell for a sheet you can swipe away, open a thread for a full-screen view."
-			flip
-		>
+		<Chapter id="styles" layout="wide" title="One theme object, any personality." lead={`Colour, type, corners, depth and density live in one typed file. Start from one of six design styles or from your brand colour, on any of ${facts.surfaces} surface materials, in light and dark.`}>
+			<StyleCards />
+			<p class="chapter__more"><a class="ca-hit" href="/theme/">Build your theme in the browser</a></p>
+		</Chapter>
+
+		<Chapter id="audit" layout="wide" title="It looks at the result, not at the promise." lead="A coding agent says it is done; the audit renders the screen on phones and desktops, in light and dark, and lists what a person would trip over. It runs in your terminal, in CI and inside the agent's own loop.">
+			<AuditProof />
+		</Chapter>
+
+		<Chapter id="phone" flip title="The same app, on a phone." lead="This is the app from the top of the page, at 390 pixels. Nothing was rebuilt for it: the rail became a tab bar, the main action moved to the thumb and the side panel went under the content.">
 			<div class="phone">
 				<div class="phone__frame">
-					<iframe
-						class="phone__screen"
-						data-src="/landing-embed/mobile/"
-						title="Interactive mobile demo built from CodeAtlas UI components"
-						width="390"
-						height="760"
-					></iframe>
+					<iframe class="phone__screen" data-showcase data-src={showcaseUrl({ ...SHOWCASE_START, screen: "list" })} title="The same app at phone width" width="390" height="760"></iframe>
 				</div>
-				<p class="phone__fallback"><a href="/landing-embed/mobile/">Open the mobile demo in its own page</a></p>
 			</div>
-			<div slot="copy" class="chapter__facts">
-				<ul>
-					<li>Bottom tabs, swipe-away sheets, full-screen views and sticky action bars.</li>
-					<li>The layout adapts when the keyboard opens instead of jumping.</li>
-					<li>Form fields never trigger the iPhone zoom.</li>
-				</ul>
-			</div>
+			<ul slot="copy" class="chapter__facts">
+				<li>Notches, the on-screen keyboard and 44-pixel touch targets are handled.</li>
+				<li>Sheets drag, panes slide, the back swipe works.</li>
+				<li>Fields never trigger the iPhone zoom.</li>
+			</ul>
 		</Chapter>
 
-		<Chapter
-			id="data"
-			title="Charts and tables that already match."
-			lead="Hand over your data and get a chart that fits your colors. When the theme changes, the charts change with it. Charts and tables are optional add-ons, so apps that skip them stay small."
-			layout="wide"
-		>
-			<div class="data">
-				<DataShowcase client:visible />
-			</div>
+		<Chapter id="data" layout="wide" title="Hand over the data, get the chart." lead="Charts, data tables, maps, rich text, calendars and a canvas are separate imports: an app that does not use them does not ship them.">
+			<DataShowcase client:visible />
 		</Chapter>
 
-		<Chapter
-			id="start"
-			title="Three steps, then your AI does the rest."
-			lead="Works with SvelteKit and Astro. Install it, add the theme, and start from a ready-made layout."
-			layout="wide"
-		>
-			<QuickStart client:visible {install} {setup} />
+		<Chapter id="start" layout="wide" title="Start by hand or with your agent." lead="Both do the same setup: the theme, the first paint without a flash, the error pages.">
+			<GetStarted client:visible />
 		</Chapter>
-
-		<section class="finale" aria-labelledby="finale-h">
-			<h2 id="finale-h" class="display">Hand them the sketchbook.</h2>
-			<div class="finale__actions">
-				<FinaleActions repo={REPO} npm={NPM} />
-			</div>
-		</section>
 	</main>
 
 	<SiteFooter />
 
 	<script>
-		import { boot, lazyFrames } from "~/lib/landing";
+		import { lazyFrames } from "~/lib/landing";
 		lazyFrames();
-		const run = () => boot();
-		if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 600 });
-		else setTimeout(run, 120);
 	</script>
 </Base>

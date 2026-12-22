@@ -21,70 +21,56 @@ export const GROUPS = [
 ] as const;
 export type Group = (typeof GROUPS)[number];
 
-/** The "build with" journey: where a visitor starts, in the order a product gets built (see `Journey.astro`). */
-interface JourneyStep {
-	/** 1-based position in the journey; `Journey.astro` lists the destinations that have one in this order. */
-	step: number;
-	question: string;
-}
-
-/** One top-level destination of the site. This is the only list of them: the header, the footer and the journey derive from it. */
+/** One top-level destination of the site. This is the only list of them: the header and the footer (nav-footer.ts) derive from it. */
 export interface Destination extends DocsSection {
-	/** What is there: the phone menu shows it, and the journey as its answer. */
+	/** What is there: the phone menu shows it. */
 	description: string;
-	/** `false`: not in the header (it has no room for more), only in the footer. Defaults to shown. */
+	/** `false`: only in the footer, the header names six things a visitor looks for. Defaults to shown. */
 	header?: false;
-	journey?: JourneyStep;
 }
 
 export const DESTINATIONS = [
-	{ id: "docs", label: "Docs", href: "/docs/", description: "Guides, recipes and every prop" },
 	{
-		id: "agents",
-		label: "Agents",
-		href: "/docs/getting-started/agents/",
-		description: "Skills, MCP and prompts for your AI",
+		id: "start",
+		label: "Get started",
+		href: "/docs/getting-started/installation/",
+		description: "Install it in SvelteKit or Astro",
 	},
 	{
 		id: "gallery",
-		label: "Gallery",
+		label: "Components",
 		href: "/gallery/",
-		description: "Every component, section and effect, live",
-		journey: {
-			step: 3,
-			question: "What goes in it?",
-		},
-	},
-	{
-		id: "styles",
-		label: "Styles",
-		href: "/styles/",
-		description: "One theme object, six design languages",
-		journey: {
-			step: 1,
-			question: "How should it look?",
-		},
+		description: "Every component, live, with its code",
 	},
 	{
 		id: "templates",
 		label: "Templates",
 		href: "/templates/",
 		description: "Whole app screens to open and copy",
-		journey: {
-			step: 2,
-			question: "Where do I start?",
-		},
 	},
 	{
 		id: "theme",
-		label: "Theme Studio",
+		label: "Themes",
 		href: "/theme/",
-		description: "Colour, type, radius and density",
-		journey: { step: 4, question: "Is it my brand?" },
+		description: "Colour, type, corners and density, live",
+	},
+	{
+		id: "agents",
+		label: "Use with AI",
+		href: "/docs/getting-started/agents/",
+		description: "Set up your coding agent in one command",
+	},
+	{ id: "docs", label: "Docs", href: "/docs/", description: "Guides, recipes and every prop" },
+	{
+		id: "styles",
+		label: "Design styles",
+		href: "/styles/",
+		description: "One theme object, six design languages",
+		header: false,
 	},
 	{
 		id: "atlas",
-		label: "Design atlas",
+		label: "Design glossary",
 		href: "/atlas/",
 		description: "Design terms, with their traits and risks",
 		header: false,
@@ -94,6 +80,7 @@ export const DESTINATIONS = [
 		label: "Changelog",
 		href: "/changelog/",
 		description: "What each release brings",
+		header: false,
 	},
 ] as const satisfies readonly Destination[];
 
@@ -101,21 +88,6 @@ export const DESTINATIONS = [
 export const SECTIONS: DocsSection[] = DESTINATIONS.filter((d) => !("header" in d)).map(
 	({ id, label, href, description }) => ({ id, label, href, description })
 );
-
-/** The footer's site links: every destination, in the same order. */
-export const FOOTER_LINKS: DocsSection[] = DESTINATIONS.map(({ id, label, href }) => ({
-	id,
-	label,
-	href,
-}));
-
-/** The journey steps in order, each with the destination's own label and address. */
-export const JOURNEY = DESTINATIONS.flatMap((d) =>
-	"journey" in d
-		? [{ id: d.id, label: d.label, href: d.href, answer: d.description, ...d.journey }]
-		: []
-).sort((a, b) => a.step - b.step);
-export type JourneyId = (typeof JOURNEY)[number]["id"];
 
 export interface DocMeta {
 	slug: string;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import './error-inline.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { errorPage } from '../../i18n/groups/errorPage.js';
@@ -117,8 +118,6 @@
       justify-content: center;
       padding: var(--ca-space-6);
     }
-
-    .ca-error-page[data-inline] { min-height: var(--ca-error-page-min, 0); }
 
     .ca-error-page__inner {
       display: flex;

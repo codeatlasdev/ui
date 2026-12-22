@@ -1,22 +1,13 @@
 import type { DocsSection } from "@codeatlasdev/ui";
-import {
-	Blocks,
-	Bot,
-	BookOpen,
-	History,
-	LayoutTemplate,
-	Palette,
-	SwatchBook,
-} from "@lucide/svelte";
+import { Blocks, Bot, BookOpen, LayoutTemplate, Palette, Rocket } from "@lucide/svelte";
 
 const ICONS: Record<string, DocsSection["icon"]> = {
+	start: Rocket,
 	docs: BookOpen,
 	agents: Bot,
 	gallery: Blocks,
-	styles: SwatchBook,
 	templates: LayoutTemplate,
 	theme: Palette,
-	changelog: History,
 };
 
 /** The sections with their icons: a component cannot cross from an `.astro` page into an island, so each island adds them. */

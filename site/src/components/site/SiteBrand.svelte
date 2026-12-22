@@ -2,4 +2,4 @@
   import Logo from '../Logo.svelte';
 </script>
 
-<Logo /> <span>CodeAtlas UI</span> <span class="site-brand__tag">sketchbook</span>
+<Logo /> <span>CodeAtlas UI</span>
