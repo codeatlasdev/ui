@@ -111,10 +111,12 @@
       line-height: var(--ca-line-height-relaxed);
     }
 
-    /* ── grid: default, 2 columns for text fields ────────────────── */
+    /* ── grid: default, 2 columns for text fields ──────────────────
+       A track is at least 65 units and at least 40% of the section, so a third never fits; in a
+       section narrower than 65 units the one track shrinks with it. */
     .ca-form-section--grid > .ca-form-section__fields {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(calc(var(--ca-space-unit) * 65), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ca-space-unit) * 65, 40%)), 1fr));
       gap: var(--ca-space-3);
     }
 
@@ -132,14 +134,6 @@
       gap: var(--ca-space-4);
     }
 
-    /* ── Narrow slot ─────────────────────────────────────────────────
-       auto-fill already drops to one column when two 65-unit tracks do not fit; below the
-       track minimum itself (a phone-width card) the single track must be allowed to shrink. */
-    @container (max-width: 599.98px) {
-      .ca-form-section--grid > .ca-form-section__fields {
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ca-space-unit) * 65)), 1fr));
-      }
-    }
     @media (max-width: 599.98px) {
       .ca-form-section { padding: var(--ca-space-4); }
     }
