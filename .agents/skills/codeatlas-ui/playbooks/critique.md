@@ -48,7 +48,7 @@ One line per finding, no preamble:
 [slows]   target-size-coarse   .toolbar button (28 px at 390 px wide)  IconButton at its own size; remove the app CSS that shrinks it.
 ```
 
-Clean: `✓ pass: 0 findings at 320, 360, 390, 768, 1280, light and dark`. Then **Made / Decisions / Checked / Left open** as in [build-screen](./build-screen.md), where **Made** says "reviewed, no file changed" in review mode.
+Clean: `✓ pass: 0 findings at 320, 360, 390, 768, 1280, 1920, light and dark`. Then **Made / Decisions / Checked / Left open** as in [build-screen](./build-screen.md), where **Made** says "reviewed, no file changed" in review mode.
 
 ## 6. Refine
 

@@ -1,7 +1,7 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
 import { DEFAULTS, DETECTORS } from "./detectors/defaults.js";
 import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
-import { askedDetectors, bySeverity, pageOf, runnerFor } from "./detectors/runner.js";
+import { askedDetectors, bySeverity, pageOf, runnerAtTop } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
 import type { ShiftLog } from "./detectors/shifts.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
@@ -21,7 +21,7 @@ export { observeShifts } from "./detectors/shifts.js";
  *
  * Every detector is a heuristic written down next to it, and each favours a missed finding over a
  * false one: a gate that cries wolf is switched off. Thresholds are options of {@link detect}.
- * The detectors read the page and do not change it, apart from scrolling to the top and, for
+ * The detectors read the page and do not change it, apart from scrolling a Playwright page to the top and, for
  * `focus-after-tap`, focusing and activating a few controls, so run them after the screenshot.
  */
 
@@ -1167,7 +1167,7 @@ export async function detect(
 	const o = { ...DEFAULTS, ...thresholds };
 	const want = (name: DetectorName) => !only || only.includes(name);
 	const page = pageOf(target);
-	const run = runnerFor(page);
+	const run = runnerAtTop(page);
 
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);

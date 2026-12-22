@@ -82,7 +82,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | "The library has no X, so I build it." | Search first (Start here, step 4). A real gap gets a `// ca-ui-workaround(#n)` marker and a `report_issue`, not a silent rebuild ([library-gaps.md](./references/library-gaps.md)). |
 | "I know this prop." | A name that compiles by luck is not a contract. `get_component` before you write it, `check_svelte` after. |
 | "The empty state can wait." | A collection with no empty state fails `empty-state-present`. Load data through `Boundary`: it requires the empty and the error state. |
-| "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768 and 1280, light and dark: read its findings, not your own eye. |
+| "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768, 1280 and 1920, light and dark: read its findings, not your own eye. |
 | "A little padding, one hex, a 20px icon box is harmless." | Rule 2: every value is a token. A literal fails `literal-color`, `literal-size` or `layout-css`. |
 | "`confirm()` is quicker." | `AlertDialog`, or `destructive` with `confirm` on a `Screen` action. |
 | "`100vh`, a `setTimeout` focus, a 44 px override." | `var(--ca-vh)`; `primeKeyboard()` then `{@attach autofocus()}`; nothing, the 44 px is global under `(pointer: coarse)` ([mobile-theme-seo.md](./references/mobile-theme-seo.md)). |

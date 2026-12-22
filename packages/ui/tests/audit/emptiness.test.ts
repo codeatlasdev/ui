@@ -1,0 +1,77 @@
+import { afterAll, afterEach, describe, expect, it } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { layoutFromDataRect } from "../_helpers/data-rect.ts";
+
+GlobalRegistrator.register();
+layoutFromDataRect();
+afterAll(() => GlobalRegistrator.unregister());
+
+const { measureEmptiness } = await import("../../src/lib/testing/alive.ts");
+const { detect } = await import("../../src/lib/testing/detectors.ts");
+
+// A box is its `data-r="left top width height"` (happy-dom lays nothing out); the window is the 1568x1114 of #2239.
+Object.defineProperty(window, "innerWidth", { value: 1568, configurable: true });
+Object.defineProperty(window, "innerHeight", { value: 1114, configurable: true });
+const tall = (px: number) =>
+	Object.defineProperty(document.documentElement, "scrollHeight", {
+		value: px,
+		configurable: true,
+	});
+tall(1114);
+afterEach(() => {
+	document.body.replaceChildren();
+	tall(1114);
+});
+
+const text = (r: string, words = "Members") => `<p data-r="${r}" style="opacity:1">${words}</p>`;
+const list =
+	text("300 40 400 40") +
+	text("300 100 1200 60", "Ana Souza") +
+	text("300 170 1200 60", "Bruno Lima");
+const show = (html: string, attrs = "") =>
+	(document.body.innerHTML = `<main data-r="260 0 1308 1114" ${attrs}>${html}</main>`);
+const names = async () => (await measureEmptiness(window)).map((f) => f.detector);
+
+describe("dead-area (#2239)", () => {
+	it("reports a two-row list with nothing under it, with the hole's rectangle", async () => {
+		show(list);
+		const [f] = await measureEmptiness(window);
+		expect(f).toMatchObject({ detector: "dead-area", severity: "error" });
+		expect(f.rect).toMatchObject({ x: 260, width: 1312 });
+		expect(f.rect?.y).toBeGreaterThanOrEqual(230);
+	});
+
+	it("accepts the same list with an aside and a next step under it", async () => {
+		show(list + text("300 420 780 300", "Invite your team") + text("1120 260 400 700", "Roles"));
+		expect(await names()).toEqual([]);
+	});
+
+	it("accepts one short message in the middle, and a page still loading", async () => {
+		show(text("740 480 320 60", "Page not found") + text("740 560 320 40", "Go home"));
+		expect(await names()).toEqual([]);
+		show(list, 'aria-busy="true"');
+		expect(await names()).toEqual([]);
+	});
+});
+
+describe("long-page", () => {
+	it("judges an app screen and leaves a page made to be read alone", async () => {
+		tall(1114 * 4);
+		show(text("260 0 1308 1114"));
+		expect(await names()).toEqual(["long-page"]);
+		show(`<article>${text("260 0 1308 1114")}</article>`);
+		expect(await names()).toEqual([]);
+	});
+});
+
+describe("a run in the person's own window (#2219)", () => {
+	it("keeps the scroll the router restores in the middle of it", async () => {
+		show(list);
+		window.scrollTo(0, 300);
+		const run = detect(window, { only: ["empty-band", "label-overflow", "gutter"] });
+		expect(window.scrollY).toBe(300);
+		window.scrollTo(0, 900);
+		await run;
+		expect(window.scrollY).toBe(900);
+	});
+});

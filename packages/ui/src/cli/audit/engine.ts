@@ -35,7 +35,7 @@ export interface AuditOptions {
 	url: string;
 	/** Paths (`/orders`) resolved against `url`, or absolute URLs. */
 	routes?: string[];
-	/** Widths for the full audit. Default 360, 390, 768, 1280. */
+	/** Widths for the full audit. Default 360, 390, 768, 1280, 1920. */
 	viewports?: number[];
 	/** The width the reflow check (WCAG 1.4.10) must fit, visited on its own; `false` skips it. Default 320. */
 	reflow?: number | false;

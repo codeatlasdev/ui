@@ -19,7 +19,7 @@ import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]...\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;

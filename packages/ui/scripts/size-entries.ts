@@ -99,8 +99,11 @@ export const ENTRIES: Entry[] = [
 	subpath("./utils/format", "utils/format.js"),
 	subpath("./utils/money", "utils/money.js"),
 	// Never built into an app: measured so what it pulls in (detectors, rules) is seen (#1584).
-	// The craft detectors are a lazy chunk with an entry of their own above.
-	peers("dev audit client (dev server only)", "dev/audit-client.js", ["*/detectors/craft.js"]),
+	// Its lazy chunks are counted by their own entries: the craft detectors above, emptiness in `./testing`.
+	peers("dev audit client (dev server only)", "dev/audit-client.js", [
+		"*/detectors/craft.js",
+		"*/detectors/emptiness.js",
+	]),
 	{ name: "styles/core.css", css: "styles/core.css" },
 	{ name: "styles/global.css", css: "styles/global.css" },
 	{ name: "styles/tv.css", css: "styles/tv.css" },

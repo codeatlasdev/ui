@@ -196,14 +196,14 @@ Layout is decided by the width available, never by the device: panes and navigat
 
 ### `dead-area`: The first desktop screen has no large empty rectangle
 
-- Check: The largest empty rectangle of the first desktop screen covers no more than a third of it.
+- Check: From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it. A single short message set in the middle (an error page, a sign-in card) is not judged; a region blank by nature declares `data-ca-surface`.
 - Why: A large void on the first screen makes the page look unfinished and wastes the room the width gives.
-- Fix: Fill it with columns (`Grid`), an aside, or the content that belongs there (`MasterDetail`); do not stretch a single column across a wide window.
-- Strength: heuristic · warn · check by dom · detector `dead-area` · applies: Desktop widths; a phone shows one column.
+- Fix: In this order: move the help, the preview or the recent activity into the `aside` of `PageShell` or `Screen`; give a short list its next step right under it; use an `EmptyState` with a `scene` when there is nothing yet; open the detail beside the list (`MasterDetail`). Centering the content or stretching one column is not a fix.
+- Strength: heuristic · error · check by dom · detector `dead-area`
 
-### `long-page`: A page is at most 2.5 screens tall
+### `long-page`: An app screen is at most 2.5 screens tall
 
-- Check: The page is no taller than 2.5 screens.
+- Check: The page is no taller than 2.5 screens. A page made to be read (an `article`, `.ca-prose`, a page with a site footer) may be longer.
 - Why: A very long page hides what matters: people give up scrolling before they find it.
 - Fix: Put secondary sections in `Tabs` or `Collapsible`, and cap long lists.
 - Strength: heuristic · warn · check by dom · detector `long-page`

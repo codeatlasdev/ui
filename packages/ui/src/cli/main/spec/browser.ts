@@ -4,11 +4,11 @@ import { type CommandSpec, DIR } from "./types.ts";
 export const BROWSER_SPECS = {
 	audit: {
 		about:
-			"Render each route at 320 (reflow), 360, 390, 768 and 1280 px in light and dark, run every detector and print the findings with their rule's Check, Why and Fix. No url in an Atlas project: the dev server Atlas runs. Exit 0 clean, 2 findings, 1 a route did not render. Needs playwright and a Chromium. `audit compare <a> <b>`: two runs' report.json, the rules that fire more first (exit 2 when one does).",
+			"Render each route at 320 (reflow), 360, 390, 768, 1280 and 1920 px in light and dark, run every detector and print the findings with their rule's Check, Why and Fix. No url in an Atlas project: the dev server Atlas runs. Exit 0 clean, 2 findings, 1 a route did not render. Needs playwright and a Chromium. `audit compare <a> <b>`: two runs' report.json, the rules that fire more first (exit 2 when one does).",
 		args: "[url] [routes...] | compare <a> <b>",
 		options: {
 			"viewports <list>":
-				"widths, comma separated (default: 360,390,768,1280; 320 always runs the reflow check)",
+				"widths, comma separated (default: 360,390,768,1280,1920; 320 always runs the reflow check)",
 			"schemes <list>": "light, dark or both (default: both)",
 			"format <name>": "text (default), json or sarif (2.1.0)",
 			json: "short for --format json",

@@ -229,8 +229,8 @@ const fullName = $derived(`${first} ${last}`);
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
-| `dead-area` | The first desktop screen has no large empty rectangle | Fill it with columns (`Grid`), an aside, or the content that belongs there (`MasterDetail`); do not stretch a single column across a wide window. |
-| `long-page` | A page is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
+| `dead-area` | The first desktop screen has no large empty rectangle | In this order: move the help, the preview or the recent activity into the `aside` of `PageShell` or `Screen`; give a short list its next step right under it; use an `EmptyState` with a `scene` when there is nothing yet; open the detail beside the list (`MasterDetail`). Centering the content or stretching one column is not a fix. |
+| `long-page` | An app screen is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
 | `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
 | `sibling-overlap` | In-flow siblings do not overlap | Let the layout flow with `Stack` or `Grid` and a `gap`, allow `flex-wrap`, set `min-width: 0` on a shrinking child and remove the absolute position. |
