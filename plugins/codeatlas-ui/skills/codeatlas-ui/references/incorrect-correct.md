@@ -399,6 +399,7 @@ const fullName = $derived(`${first} ${last}`);
 | `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them all with their types). |
 | `unknown-token` | Every `var(--ca-*)` exists | Use the token the finding names (`search_tokens`), or declare the variable first. |
 | `token-kind` | A token goes in a property that takes its kind | Use a token of the kind the finding names. |
+| `formatter-locale` | Values are written in the app's language | Use `useFormat()`. |
 | `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |
 
 ### Imports

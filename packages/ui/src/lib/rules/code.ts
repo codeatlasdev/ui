@@ -128,7 +128,7 @@ export const code: RuleTopic = {
 			title: "Values are written in the app's language",
 			check: "In an app not in English, no formatter is called without a locale.",
 			why: "An English date or price in a translated screen reads as a mistake.",
-			fix: "Use `useFormat()`.",
+			fix: "Write it with `useFormat()`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

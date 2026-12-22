@@ -53,6 +53,23 @@ Sets the UI language for client-only apps. `override` is deep-merged over the lo
 function setLocale(next: Locale, override?: MessagesOverride): void
 ```
 
+## useFormat
+
+`import { useFormat } from "@codeatlasdev/ui"`
+
+Dates, numbers and money in the app's language: the locale of the nearest `I18nProvider`, else of `setLocale`. Call it at the top level of a component's `<script>`. The plain `formatDate` and `formatCurrency` write English unless told.
+
+```ts
+function useFormat(): LocaleFormat
+```
+
+Example:
+
+```ts
+const format = useFormat();
+// {format.date(order.date)} {format.currency(order.total, "BRL")}
+```
+
 ## useLocale
 
 `import { useLocale } from "@codeatlasdev/ui"`
@@ -79,5 +96,16 @@ function useT(): () => Messages
 |---|---|---|
 | `DeepPartial` | `type DeepPartial<T> = T extends (...args: never[]) => unknown ? T : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T;` |  |
 | `Locale` | `type Locale = string;` | BCP 47 language tag. `en` and `pt-BR` are built in; add others with `registerLocale`. |
+| `LocaleFormat` | `interface LocaleFormat { number(value: number, options?: Intl.NumberFormatOptions): string; currency( value: number, code: string, options?: Omit<Intl.NumberFormatOptions, "style" \| "currency"> ): string; date(value: Date \| number \| string, options?: Intl.DateTimeFormatOptions): string; relative(value: Date \| number \| string): string; percent(ratio: number, options?: { maximumFractionDigits?: number }): string; }` | What `useFormat` returns: each call reads the active locale, so a value follows a language switch. |
 | `Messages` | `type Messages = { -readonly [K in keyof typeof groups]: GroupMessages<(typeof groups)[K]>; };` | Full message shape: every group's messages, keyed by group id. |
 | `MessagesOverride` | `type MessagesOverride = DeepPartial<Messages>;` | Partial, deep override accepted by `setLocale`, `registerLocale` and `I18nProvider`. |
+
+### LocaleFormat
+
+| Field | Type | Notes |
+|---|---|---|
+| `number` | `(value: number, options?: Intl.NumberFormatOptions) => string` | `1.234,5` in pt-BR, `1,234.5` in en. |
+| `currency` | `(value: number, code: string, options?: Omit<Intl.NumberFormatOptions, "style" \| "currency">) => string` | An amount in units of the currency (`1240`), with its ISO 4217 code (`"BRL"`). |
+| `date` | `(value: Date \| number \| string, options?: Intl.DateTimeFormatOptions) => string` | A `YYYY-MM-DD` string is that day in every time zone. |
+| `relative` | `(value: Date \| number \| string) => string` | "3 days ago", "in 1 hour". |
+| `percent` | `(ratio: number, options?: { maximumFractionDigits?: number }) => string` | A ratio: `0.125` is `12,5%` in pt-BR. |
