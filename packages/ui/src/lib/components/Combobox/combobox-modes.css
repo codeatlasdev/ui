@@ -4,8 +4,11 @@
     /* `virtualize`: rows are one height and sit at index * height inside a spacer as tall as the whole list. */
     .ca-combobox__viewport--virtual {
       --ca-cb-row: 2.25rem;
-      padding-block: 0;
       position: relative;
+    }
+    /* Two classes: it beats the list's own padding whichever stylesheet loads first. */
+    .ca-combobox__viewport.ca-combobox__viewport--virtual {
+      padding-block: 0;
     }
     @media (pointer: coarse) {
       .ca-combobox__viewport--virtual { --ca-cb-row: var(--ca-touch-target); }
