@@ -98,7 +98,11 @@ A command palette or quick switcher sits near the top and keeps its place while 
 
 ## Closing
 
-Setting `open = false` is safe in the same tick as changing the screen the opener lives on. The exit animation plays, but from that moment the dialog is no longer modal: the page behind answers pointer and keyboard at once (the closing panel is `inert` and out of hit-testing), scroll is unlocked and focus returns to the opener. If the opener was removed meanwhile (a "Lose" button replaced by "Reopen"), focus goes to its nearest focusable ancestor, else to `#main`. No need to delay the follow-up work by the animation time. The same holds for `AlertDialog`, `Drawer`, `Sheet` and `CommandPalette`.
+Setting `open = false` is safe in the same tick as changing the screen the opener lives on. The exit animation plays, but from that moment the dialog is no longer modal: the page behind answers pointer and keyboard at once (the closing panel is `inert` and out of hit-testing), scroll is unlocked and focus returns to the opener. If the opener was removed meanwhile (a "Lose" button replaced by "Reopen"), focus goes to its nearest focusable ancestor, else to `#main`. No need to delay the follow-up work by the animation time: save, close and navigate, or swap one layer for another, in one handler. The same holds for `AlertDialog`, `Drawer`, `Sheet` and `CommandPalette`.
+
+```svelte
+<Button onclick={async () => { const { id } = await save(); open = false; await goto(`/items/${id}`); }}>Save</Button>
+```
 
 ## Layers
 

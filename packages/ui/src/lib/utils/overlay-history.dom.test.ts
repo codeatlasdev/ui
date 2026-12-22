@@ -3,8 +3,8 @@ import { type LayerHandle, openLayer } from "../primitives/layer.js";
 import { type OverlayBridge, bridgeOverlaysToHistory } from "./overlay-history.js";
 
 /**
- * The Navigation API as Chromium runs it: `traverseTo` moves to the entry in a later task, fires
- * `popstate` there and then settles `finished`; Back is a `popstate` on the previous entry. An entry's
+ * The Navigation API as Chromium runs it: `traverseTo` moves to the entry in a later task, settles
+ * `finished` and runs its continuations, and only then fires `popstate` (measured, #2208); Back is a `popstate` on the previous entry. An entry's
  * key survives a reload.
  */
 function fakeNavigation() {
@@ -21,8 +21,9 @@ function fakeNavigation() {
 		traverseTo(key: string) {
 			const finished = new Promise<void>((resolve) =>
 				setTimeout(() => {
-					move(keys.indexOf(key));
+					index = keys.indexOf(key);
 					resolve();
+					setImmediate(() => window.dispatchEvent(new PopStateEvent("popstate")));
 				})
 			);
 			return { finished };
@@ -35,6 +36,8 @@ function fakeNavigation() {
 			index = keys.length - 1;
 		},
 		back: () => move(index - 1),
+		go: (delta: number) => setTimeout(() => move(index + delta)),
+		index: () => index,
 	};
 }
 
@@ -111,6 +114,22 @@ describe("bridgeOverlaysToHistory with the Navigation API", () => {
 		await settle();
 		expect(dismissed).toEqual(["dialog"]);
 		expect(bridge.entries()).toBe(0);
+	});
+
+	it("a close and a navigation in one handler give the entry back once (#2209)", async () => {
+		const nav = fakeNavigation();
+		nav.push();
+		const go = spyOn(history, "go").mockImplementation((delta = 0) => void nav.go(delta));
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
+		const dialog = modal("dialog", []);
+		await settle();
+		expect(nav.index()).toBe(2);
+		dialog.close();
+		await bridge.unwind();
+		await settle();
+		expect(nav.index()).toBe(1);
+		expect(bridge.entries()).toBe(0);
+		go.mockRestore();
 	});
 
 	it("closing the top layer by button keeps the one below (#1792)", async () => {

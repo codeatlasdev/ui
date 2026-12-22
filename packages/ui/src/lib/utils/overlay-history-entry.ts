@@ -9,6 +9,27 @@ export interface OverlayHistoryAdapter {
 	isStaleEntry?(): boolean;
 }
 
+/** Returned by `bridgeOverlaysToHistory`: call it to stop the bridge. */
+export interface OverlayBridge {
+	(): void;
+	/** History entries the bridge holds right now (one per open history layer). */
+	entries(): number;
+	/**
+	 * Gives the entries back in one traversal without closing any layer, and resolves when the
+	 * browser is on the entry under them. A router calls it before it navigates away from a page with
+	 * open layers, so the new page does not sit on top of stale overlay entries.
+	 */
+	unwind(): Promise<void>;
+}
+
+/** Waits for a `popstate` that is on its way; a browser that never fires it must not stop the bridge. */
+export async function atMostASecond(arrival: Promise<void>) {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const limit = new Promise<void>((resolve) => (timer = setTimeout(resolve, 1000)));
+	await Promise.race([arrival, limit]);
+	clearTimeout(timer);
+}
+
 interface OverlayState {
 	caOverlays?: number;
 }
