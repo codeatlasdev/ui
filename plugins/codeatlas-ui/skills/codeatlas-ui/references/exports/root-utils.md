@@ -213,7 +213,7 @@ formatCurrency(1234.5, 'USD') // '$1,234.50'
 
 `import { formatDate } from "@codeatlasdev/ui"`
 
-Format a Date or timestamp as a localized date string, in the zone of the machine that runs it. On a server that is usually UTC, so the same instant can be a different day (or hour) than in the browser: pass `timeZone` in `options`, or use `formatDateInZone` / `formatTimeInZone`.
+Format a date, in the zone of the machine that runs it; a `YYYY-MM-DD` string is that calendar day in every zone. A server is usually in UTC: pass `timeZone` in `options`, or use `formatDateInZone` / `formatTimeInZone`.
 
 ```ts
 function formatDate(value: Date | number | string, locale?: string, options?: Intl.DateTimeFormatOptions): string
@@ -288,7 +288,7 @@ function formatNumber(value: number, locale?: string, options?: Intl.NumberForma
 Example:
 
 ```ts
-formatNumber(1234567) // '1,234,567'
+formatNumber(1234567, 'pt-BR') // '1.234.567', by default '1,234,567'
 ```
 
 ## formatOklch

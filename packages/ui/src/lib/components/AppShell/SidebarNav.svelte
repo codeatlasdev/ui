@@ -14,9 +14,9 @@
   import SectionGroup from './SectionGroup.svelte';
   import { readSectionOpen, writeSectionOpen } from './shell-state.js';
   import { registerHotkey } from '../../stores/hotkeys.svelte.js';
-  import type { NavItem, NavModule, SidebarNavProps } from './types.js';
+  import type { NavModule, SidebarNavProps } from './types.js';
   import { firstModulePath, moduleName } from './types.js';
-  import { findActiveItem, leafCount, navRuns } from './nav-tree.js';
+  import { findActiveItem, leafCount, moduleItem, navRuns } from './nav-tree.js';
   const t = useMessages(appShell);
 
   let { modules, activeIndex, pathname, open, extra, onToggle, onNavigate, brand, context, top, bottom, persist, sectionsDefaultOpen = true, tooltip, overflow }: SidebarNavProps = $props();
@@ -26,16 +26,6 @@
   // `[` opens and closes the sidebar, as in most desktop apps with one; the rail's panel keeps its own controls.
   $effect(() => registerHotkey({ keys: '[', description: t().appShell.toggleSidebar, handler: () => onToggle() }));
 
-  /** A module with one destination is a link of its own, not a group of one. */
-  const direct = (mod: NavModule): NavItem => ({
-    id: mod.id,
-    label: mod.fullLabel ?? mod.label,
-    icon: mod.icon,
-    path: firstModulePath(mod),
-    badge: typeof mod.badge === 'number' ? mod.badge : undefined,
-    badgeLabel: mod.badgeLabel,
-    badgeTone: mod.badgeTone,
-  });
   // One current page for the whole sidebar: an overview and a deeper sibling are never both lit.
   const activeItem = $derived(findActiveItem(modules[activeIndex]?.items ?? [], pathname));
 
@@ -66,7 +56,7 @@
       aria-controls={ids.part(`g-${mod.id}`)}
       onclick={() => toggleGroup(mod, i)}
     >
-      <span class="ca-sidenav__group-icon" aria-hidden="true"><mod.icon size={16} /></span>
+      <span class="ca-sidenav__group-icon" data-tone={mod.tone} aria-hidden="true"><mod.icon size={16} /></span>
       <span class="ca-sidenav__group-label">{moduleName(mod, { unread: t().appShell.unread, fresh: t().appShell.new })}</span>
       <span class={['ca-sidenav__chevron', { 'ca-sidenav__chevron--open': isOpenNow }]} aria-hidden="true"><ChevronRight size={14} /></span>
     </button>
@@ -101,7 +91,7 @@
       {#each modules as mod, i (mod.id)}
         {#if leafCount(mod) <= 1}
           <div class="ca-sidenav__direct">
-            <PanelNavItem item={direct(mod)} isActive={i === activeIndex} href={firstModulePath(mod)} />
+            <PanelNavItem item={moduleItem(mod)} isActive={i === activeIndex} href={firstModulePath(mod)} />
           </div>
         {:else}
           {@render group(mod, i)}

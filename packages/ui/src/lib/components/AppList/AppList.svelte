@@ -42,6 +42,8 @@
   import { useListState } from '../../utils/use-list-state.svelte.js';
   import type { UseListStateReturn } from '../../utils/use-list-state.svelte.js';
   import TextField from '../TextField/TextField.svelte';
+  import type { PageIconProps } from '../PageShell/page-icon.js';
+  import IconTile from '../IconTile/IconTile.svelte';
   import Pagination from '../Pagination/Pagination.svelte';
   import { Search } from '@lucide/svelte';
   import '../page-title.css';
@@ -54,7 +56,7 @@
   type ListCtx<T> = UseListStateReturn<T>;
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'class'>, PageIconProps {
     title?:       string;
     description?: string;
 
@@ -110,7 +112,7 @@
   }
 
   let {
-    title,
+    title, icon, tone,
     description,
     data,
     searchKeys,
@@ -178,6 +180,7 @@
   <!-- Header -->
   {#if !embedded && (title || desc || actions)}
     <div class="ca-app-list__header">
+      {#if icon}<IconTile {icon} {tone} class="ca-sr-only--shell" />{/if}
       <div class="ca-app-list__meta">
         {#if title}<h1 class="ca-app-list__title ca-sr-only--shell">{title}</h1>{/if}
         {#if desc}<p class="ca-app-list__desc">{desc}</p>{/if}
@@ -263,12 +266,9 @@
     <!-- Data mode: auto pagination -->
     <div class="ca-app-list__footer">
       <span class="ca-page-info">{list.pageInfo}</span>
-      <Pagination
-        count={list.filtered.length}
-        {perPage}
-        bind:page={list.page}
-        siblingCount={1}
-      />
+      {#if list.filtered.length > perPage}
+        <Pagination count={list.filtered.length} {perPage} bind:page={list.page} siblingCount={1} />
+      {/if}
     </div>
   {:else if footer}
     <!-- Manual mode: pass-through footer snippet -->
@@ -298,13 +298,9 @@
       align-items: center;
       justify-content: space-between;
       gap: var(--ca-space-4);
-      padding:
-        var(--ca-page-pt)
-        var(--ca-page-px)
-        var(--ca-space-3);
+      padding: var(--ca-page-pt) var(--ca-page-px) var(--ca-space-3);
       flex-shrink: 0;
     }
-
 
     .ca-app-list__actions {
       display: flex;
@@ -361,6 +357,9 @@
       min-height: 0;
       overflow-y: auto;
       overflow-x: auto;
+      /* The table starts where the title, the search and the footer start (#2237). */
+      padding: var(--ca-space-3) var(--ca-page-px);
+      --ca-table-bg: var(--ca-surface-raised);
     }
 
     .ca-app-list__body::-webkit-scrollbar      { width: var(--ca-space-1-5); height: var(--ca-space-1-5); }

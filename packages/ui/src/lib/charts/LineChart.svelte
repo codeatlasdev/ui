@@ -5,6 +5,7 @@
 	// this component's surface doesn't cover.
 	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
+	import { useLocale } from "../i18n/state.svelte.js";
 	import ChartCanvas from "./ChartCanvas.svelte";
 	import { chartStatus, valueFormatting } from "./option.js";
 	import { lineSeries } from "./series/line.js";
@@ -38,7 +39,7 @@
 	const status = $derived(chartStatus(loading, empty, series.some((s) => s.data.length > 0)));
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
-	const fmt = $derived(valueFormatting(valueFormatter, axisFormatter));
+	const fmt = $derived(valueFormatting(useLocale(), valueFormatter, axisFormatter));
 
 	const option = $derived<EChartsOption>(
 		withChartTheme({

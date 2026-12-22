@@ -43,6 +43,11 @@
       justify-content: center;
       pointer-events: none;
     }
+    /* In the bottom bar and its "More" the icon is the box, not a wide button: the count goes past its corner, not over it. */
+    :global(:is(.ca-bottom-nav__icon, .ca-bottom-nav__more-icon)) > .ca-nav-module-badge {
+      top: calc(var(--ca-space-1-5) * -1);
+      inset-inline: 60% auto;
+    }
     .ca-nav-module-badge[data-count]::after {
       content: attr(data-count);
     }

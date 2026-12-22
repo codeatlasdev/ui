@@ -1,6 +1,5 @@
 // ─── Glass chart theme — internal only ─────────────────────────────────────────
-// Every public chart component funnels its ECharts option through
-// `withChartTheme()`. Consumers never see or configure any of this.
+// Every public chart component funnels its ECharts option through `withChartTheme()`: consumers never see this.
 //
 // Hover design rules (do not violate — regressions were painful to fix):
 // 1. NO blur/focus:'series' on line charts — dimming makes lines disappear.
@@ -143,18 +142,17 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 		(option.series as Record<string, unknown>[]).some((s) => s?.type === "bar");
 	const apType: AxisPointerType = isItemTrigger
 		? "none"
-		: callerAP === "shadow"
-			? "shadow"
-			: callerAP === "line"
-				? "line"
-				: hasBar
-					? "shadow"
-					: "line";
+		: callerAP === "shadow" || callerAP === "line"
+			? callerAP
+			: hasBar
+				? "shadow"
+				: "line";
 
+	const hasLegend = isItemTrigger || !Array.isArray(option.series) || option.series.length !== 1;
 	const cartesianDefaults = isItemTrigger
 		? {}
 		: {
-				grid: { top: 36, right: 16, bottom: 36, left: 48, containLabel: true },
+				grid: { top: 36, right: 16, bottom: hasLegend ? 36 : 8, left: 4, containLabel: true },
 				xAxis: ax.xAxis,
 				yAxis: ax.yAxis,
 			};
@@ -166,7 +164,8 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 		tooltip: isItemTrigger
 			? { ...chartTooltip(t), trigger: "item" }
 			: { ...chartTooltip(t), trigger: "axis", axisPointer: chartAxisPointer(apType, t, scope) },
-		legend: chartLegend(t),
+		// One series is named by the chart's title: a legend for it repeats the title (#2237). A pie names its slices.
+		legend: { ...chartLegend(t), show: hasLegend },
 		...cartesianDefaults,
 	};
 
@@ -175,10 +174,11 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 
 // ── Utilities ──────────────────────────────────────────────────────────────────
 
-/** Naive deep merge — plain objects only; arrays from b win outright. */
+/** Naive deep merge — plain objects only; arrays from b win outright, an `undefined` in b keeps what a says. */
 function deepMerge(a: object, b: object): object {
 	const out: Record<string, unknown> = { ...a };
 	for (const [k, bv] of Object.entries(b)) {
+		if (bv === undefined) continue;
 		const av = (a as Record<string, unknown>)[k];
 		out[k] = isPlain(av) && isPlain(bv) ? deepMerge(av as object, bv as object) : bv;
 	}

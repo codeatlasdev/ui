@@ -18,7 +18,7 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 | `trendTone?` | `'positive-up' \| 'positive-down' \| 'neutral'` |  | Which direction of `trend` is good news: `'positive-up'` (default colouring), `'positive-down'` (churn, cost, latency) or `'neutral'`. See Stat. |
 | `icon?` | `IconSource` |  | Lucide icon component; size and color are managed by KpiCard |
 | `iconStyle?` | `'corner' \| 'tile'` | `'corner'` | How the icon shows: `'corner'` (default) is the bare 16px icon in the top corner; `'tile'` puts it in a tinted rounded square above the label and sets the number in the large size. Size and tint: `--ca-kpi-tile-size`, `--ca-kpi-tile-bg`. |
-| `tone?` | `'brand' \| 'success' \| 'warning' \| 'error'` | `'brand'` | Tint of the icon tile (`iconStyle="tile"` only). Default `brand`. |
+| `tone?` | `'brand' \| 'success' \| 'warning' \| 'error' \| CatTone` |  | Colour of the icon and its tile: `cat-1` to `cat-8` for the kind of thing measured, or a status. A tile defaults to `brand`. |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded card, announced as busy. |
 | `class?` | `string` | `''` |  |
 
@@ -32,6 +32,6 @@ Parts: `ca-kpi` `ca-kpi__chart` `ca-kpi__icon` `ca-kpi__inner`
 
 Variables: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-kpi-tile-tone`
 
-Data attributes: `data-icon-style` (`tile`), `data-tone` (`error` `success` `warning`)
+Data attributes: `data-icon-style` (`tile`), `data-tone` (`cat-` `error` `success` `warning`)
 
 Tokens: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size`

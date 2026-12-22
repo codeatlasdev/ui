@@ -30,6 +30,19 @@ const MIN = 60_000;
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
 
+describe("formatDate", () => {
+	test("keeps the day of a YYYY-MM-DD string west of Greenwich (#2237)", () => {
+		const zone = process.env.TZ;
+		process.env.TZ = "America/Sao_Paulo";
+		try {
+			expect(formatDate("2026-11-28", "en-US")).toBe("Nov 28, 2026");
+			expect(formatDate("2026-11-28T01:00:00Z", "en-US")).toBe("Nov 27, 2026");
+		} finally {
+			process.env.TZ = zone;
+		}
+	});
+});
+
 describe("issue #1141 acceptance", () => {
 	test("formatMoneyCompact(150000) is R$ 1,5 mil with no-break spaces", () => {
 		expect(formatMoneyCompact(150000)).toBe(`R$${NBSP}1,5${NBSP}mil`);

@@ -54,7 +54,7 @@
   {/if}
   <a
     {href}
-    class="ca-nav-item__link"
+    class="ca-nav-item__link" data-tone={item.tone}
     aria-current={isActive ? 'page' : undefined}
     onclick={(e) => routeLink(e, shell?.navigate, 'link')}
   >
@@ -225,10 +225,8 @@
       color: inherit;
       opacity: 0.65;
     }
-    .ca-nav-item--active :global(.ca-nav-item__icon) {
-      opacity: 1;
-      color: var(--ca-brand-text);
-    }
+    .ca-nav-item--active :global(.ca-nav-item__icon) { opacity: 1; color: var(--ca-brand-text); }
+    .ca-nav-item__link[data-tone] > :global(.ca-nav-item__icon) { opacity: 1; color: var(--ca-cat-text); }
 
     /* A long label wraps and the row grows (#1643): a larger text size or the spacing of WCAG 1.4.12 never cuts it. */
     .ca-nav-item__label {

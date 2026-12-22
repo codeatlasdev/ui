@@ -5,7 +5,8 @@ export const PUBLIC_TOKEN_LIST = `
 action-disabled action-disabled-bg action-hover action-selected app-h bar-h blur-chrome
 blur-regular blur-thick blur-thin blur-ultra-thin border-width border-width-focus
 border-width-medium border-width-strong border-width-thin bottom-nav-h brand-contrast brand-dark
-brand-fill brand-fill-hover brand-light brand-main brand-text card-padding chrome-surface
+brand-fill brand-fill-hover brand-light brand-main brand-text card-padding cat cat-1 cat-2 cat-3
+cat-4 cat-5 cat-6 cat-7 cat-8 cat-contrast cat-ink cat-subtle cat-text cat-tint chrome-surface
 code-line-height content-max control-height control-height-lg control-height-sm control-px
 density display-leading display-tracking duration-base duration-fast duration-loop
 duration-press duration-slow duration-spin ease-accelerate ease-decelerate ease-emphasized

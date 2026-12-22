@@ -1,5 +1,6 @@
 // Queries over a module's tree of items and sections, shared by the panel, the sidebar and the shell.
 import {
+	firstModulePath,
 	isItemActive,
 	isNavSection,
 	type NavItem,
@@ -26,6 +27,18 @@ export function navRuns(entries: readonly (NavItem | NavSection)[]): NavRun[] {
 	}
 	return out;
 }
+
+/** A module with one destination is a link of its own in the sidebar, not a group of one. */
+export const moduleItem = (mod: NavModule): NavItem => ({
+	id: mod.id,
+	label: mod.fullLabel ?? mod.label,
+	icon: mod.icon,
+	tone: mod.tone,
+	path: firstModulePath(mod),
+	badge: typeof mod.badge === "number" ? mod.badge : undefined,
+	badgeLabel: mod.badgeLabel,
+	badgeTone: mod.badgeTone,
+});
 
 /** How many destinations a module lists, sections counted by their items. */
 export function leafCount(mod: NavModule): number {

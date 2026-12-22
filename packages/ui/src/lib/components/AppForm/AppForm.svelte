@@ -36,12 +36,14 @@
    *   </AppForm>
    */
   import type { Snippet } from 'svelte';
+  import type { PageIconProps } from '../PageShell/page-icon.js';
+  import IconTile from '../IconTile/IconTile.svelte';
   import PageBack from '../PageShell/PageBack.svelte';
   import { provideSectionHeadingLevel } from '../PageShell/heading-context.js';
   const t = useMessages(appForm);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'>, PageAsideProps {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'>, PageAsideProps, PageIconProps {
     title?:       string;
     description?: string;
     /** Convenience prop: renders a back-arrow button linking to this href.
@@ -74,6 +76,8 @@
   let {
     title,
     description,
+    icon,
+    tone,
     backHref,
     backLabel,
     onback,
@@ -108,6 +112,7 @@
             <PageBack href={backHref} label={backLabel} {onback} />
           </div>
         {/if}
+        {#if icon}<IconTile {icon} {tone} class="ca-sr-only--shell" />{/if}
         <div class="ca-app-form__meta">
           {#if title}<h1 class="ca-app-form__title ca-sr-only--shell">{title}</h1>{/if}
           {#if description}<p class="ca-app-form__desc">{description}</p>{/if}

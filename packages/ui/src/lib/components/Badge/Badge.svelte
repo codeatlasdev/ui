@@ -4,10 +4,11 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { badge } from '../../i18n/groups/badge.js';
   import type { Snippet } from 'svelte';
+  import type { CatTone } from '../../theme/cat-tones.js';
   import type { HTMLAttributes } from 'svelte/elements';
   const t = useMessages(badge);
 
-  type Tone = 'brand' | 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'custom';
+  type Tone = 'brand' | 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'custom' | CatTone;
 
   /**
    * Other attributes (`data-testid`, `id`, `title`, `aria-*`, handlers) go to the pill `<span>`, or to the
@@ -28,6 +29,7 @@
     /**
      * Renders an inline pill (in text flow, children are its label) instead of a corner indicator:
      * `<Badge tone="danger" subtle dot>Overdue</Badge>`. `'custom'` colours the pill from `color`.
+     * `cat-1` to `cat-8` colour a kind (a channel, a category), never a status: see `catTones`.
      */
     tone?: Tone;
     /** Pill only: translucent tinted background with tone-coloured text, instead of a solid fill. */
@@ -66,6 +68,7 @@
       'ca-badge--subtle': subtle,
     }]}
     style={tone === 'custom' ? `--ca-badge-custom: ${color};${style ?? ''}` : style}
+    data-tone={tone}
     data-skeleton={skeleton ? '' : undefined}
     aria-busy={skeleton ? 'true' : undefined}
     {@attach devContrast('Badge')}

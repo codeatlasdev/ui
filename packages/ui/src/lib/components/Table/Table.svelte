@@ -134,6 +134,7 @@
       /* Cells hold counts, prices and dates: tabular digits keep a column aligned and a value that changes from shifting its neighbours. */
       font-variant-numeric: tabular-nums;
       color: var(--ca-text-primary);
+      background: var(--ca-table-bg, none);
     }
 
     /* Sticky thead: stays visible while body rows scroll */
@@ -141,7 +142,7 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background: var(--ca-table-head-bg, var(--ca-surface-base));
+      background: var(--ca-table-head-bg, var(--ca-table-bg, var(--ca-surface-base)));
     }
 
     .ca-table :global(th) { border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
@@ -155,7 +156,7 @@
       text-transform: uppercase;
       letter-spacing: var(--ca-overline-tracking);
       white-space: nowrap;
-      background: var(--ca-table-head-bg, var(--ca-surface-base));
+      background: var(--ca-table-head-bg, var(--ca-table-bg, var(--ca-surface-base)));
     }
     /* A fixed header height (a cell never gets shorter than its padding + line + border). */
     .ca-table :global(thead th) { height: var(--ca-table-head-h, auto); box-sizing: border-box; }
@@ -181,10 +182,10 @@
       cursor: pointer;
     }
 
-    .ca-table :global(td.primary),
-    .ca-table :global(th.primary) {
-      color: var(--ca-text-primary);
-    }
+    .ca-table :global(:is(td, th).primary) { color: var(--ca-text-primary); }
+
+    /* An amount or a count: digits line up at the end of the column (`class="num"` on the th and its tds). */
+    .ca-table :global(:is(td, th).num) { text-align: end; }
 
     .ca-table :global(.ca-table-empty) {
       text-align: center;
@@ -193,9 +194,8 @@
       font-size: var(--ca-font-size-button);
     }
 
-
     /* ── Frameless (inside an already framed panel) ── */
-    .ca-table--bare { border: none; border-radius: 0; overflow: visible; }
+    .ca-table--bare { --ca-table-bg: initial; border: none; border-radius: 0; overflow: visible; }
 
     /* ── Compact density: rows <= 40px, tokens only ── */
     .ca-table--compact { font-size: var(--ca-font-size-body2); }
@@ -274,17 +274,17 @@
     /* ── Interactive rows (TableRow with onactivate) ──
        The pin background below is an opaque base; hover/selected/focus tint it with a color-mix so a
        pinned cell never turns transparent over scrolled content. */
-    .ca-table { --ca-table-row-bg: var(--ca-surface-base); }
+    .ca-table { --ca-table-row-bg: var(--ca-table-bg, var(--ca-surface-base)); }
     .ca-table :global(tr.ca-table-row--interactive) {
       cursor: pointer;
       border-radius: 0;
       --ca-focus-offset: -2px;
     }
-    .ca-table:not(.ca-table--no-hover) :global(tbody tr:hover) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 4%, var(--ca-surface-base)); }
-    .ca-table :global(tbody tr[aria-selected='true']) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 10%, var(--ca-surface-base)); }
-    .ca-table :global(tbody tr[aria-selected='true']:hover) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 14%, var(--ca-surface-base)); }
+    .ca-table:not(.ca-table--no-hover) :global(tbody tr:hover) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 4%, var(--ca-table-bg, var(--ca-surface-base))); }
+    .ca-table :global(tbody tr[aria-selected='true']) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 10%, var(--ca-table-bg, var(--ca-surface-base))); }
+    .ca-table :global(tbody tr[aria-selected='true']:hover) { --ca-table-row-bg: color-mix(in oklab, var(--ca-brand-main) 14%, var(--ca-table-bg, var(--ca-surface-base))); }
     .ca-table :global(tbody tr[aria-selected='true'] td) { background: var(--ca-table-row-bg); }
-    .ca-table :global(tbody tr.ca-table-row--interactive:focus-visible) { --ca-table-row-bg: color-mix(in oklab, var(--ca-focus-ring) 8%, var(--ca-surface-base)); }
+    .ca-table :global(tbody tr.ca-table-row--interactive:focus-visible) { --ca-table-row-bg: color-mix(in oklab, var(--ca-focus-ring) 8%, var(--ca-table-bg, var(--ca-surface-base))); }
 
     /* ── Pinned columns: first N cells of every row (header, body, group-less) ── */
     .ca-table--pinned[data-pin='1'] :global(:is(th, td):nth-child(1)),

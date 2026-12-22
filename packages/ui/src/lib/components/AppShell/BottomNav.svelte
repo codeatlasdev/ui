@@ -134,7 +134,7 @@
 </script>
 
 {#snippet tabBody(mod: NavModule, i: number)}
-  <span class="ca-bottom-nav__icon">
+  <span class="ca-bottom-nav__icon" data-tone={mod.tone}>
     <mod.icon size={22} stroke-width={i === current ? 2 : 1.5} />
     <NavModuleBadge module={mod} />
   </span>
@@ -142,7 +142,7 @@
 {/snippet}
 
 {#snippet moreBody(mod: NavModule, i: number)}
-  <span class="ca-bottom-nav__more-icon">
+  <span class="ca-bottom-nav__more-icon" data-tone={mod.tone}>
     <mod.icon size={22} stroke-width={i === current ? 2 : 1.5} />
     <NavModuleBadge module={mod} />
   </span>

@@ -9,6 +9,8 @@ AppList: fullscreen CRUD/list layout.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `icon?` | `IconSource` |  | Icon in a decorative tile before the title. Below 900px in an app shell it goes with the title, which the bar shows. |
+| `tone?` | `CatTone` |  | Colour of the tile: the module's own (`cat-1` to `cat-8`), the same as its `NavModule.tone`. Default: the brand. |
 | `title?` | `string` |  |  |
 | `description?` | `string` |  |  |
 | `data?` | `T[]` |  | Full dataset. When provided, AppList manages search/filter/pagination internally. |
@@ -30,3 +32,5 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'children' \| 'cl
 Forwards other attributes to `<div>`.
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
+
+Variables: `--ca-table-bg`

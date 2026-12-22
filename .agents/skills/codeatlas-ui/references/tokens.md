@@ -332,6 +332,22 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-target-min` | `24px` | The smallest hit area on a fine pointer (WCAG 2.5.8). |
 | `--ca-touch-target` | `44px` |  |
 
+## Categorical colours
+
+| Token | Light | Dark | For |
+|---|---|---|---|
+| `--ca-cat-1` | `oklch(0.565 0.19 257)` | `oklch(0.680 0.15 257)` | A kind of thing, blue: `data-tone="cat-1"`. |
+| `--ca-cat-2` | `oklch(0.575 0.175 47)` | `oklch(0.690 0.15 47)` | A kind of thing, orange: `data-tone="cat-2"`. |
+| `--ca-cat-3` | `oklch(0.580 0.19 295)` | `oklch(0.690 0.15 295)` | A kind of thing, violet: `data-tone="cat-3"`. |
+| `--ca-cat-4` | `oklch(0.545 0.1 183)` | `oklch(0.660 0.12 183)` | A kind of thing, teal: `data-tone="cat-4"`. |
+| `--ca-cat-5` | `oklch(0.585 0.19 355)` | `oklch(0.695 0.15 355)` | A kind of thing, pink: `data-tone="cat-5"`. |
+| `--ca-cat-6` | `oklch(0.555 0.11 225)` | `oklch(0.665 0.13 225)` | A kind of thing, cyan: `data-tone="cat-6"`. |
+| `--ca-cat-7` | `oklch(0.585 0.19 322)` | `oklch(0.695 0.15 322)` | A kind of thing, purple: `data-tone="cat-7"`. |
+| `--ca-cat-8` | `oklch(0.540 0.17 148)` | `oklch(0.660 0.15 148)` | A kind of thing, green: `data-tone="cat-8"`. |
+| `--ca-cat-contrast` | `oklch(1 0 0)` | `oklch(0.10 0 0)` | Text and icons on a solid categorical fill: >= 4.5:1. |
+| `--ca-cat-ink` | `70%` | `78%` | How much of the colour is in `--ca-cat-text`, the rest is the text colour. |
+| `--ca-cat-tint` | `14%` | `18%` | How much of the colour is in `--ca-cat-subtle`. |
+
 ## Component roles
 
 | Token | Value | For |
@@ -361,6 +377,9 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-blur-thick` | `blur(32px) saturate(200%)` | `blur(32px) saturate(200%) brightness(1.01)` |  |
 | `--ca-blur-thin` | `blur(14px) saturate(175%)` | `blur(14px) saturate(165%) brightness(1.02)` |  |
 | `--ca-blur-ultra-thin` | `blur(8px) saturate(160%)` | `blur(8px) saturate(150%) brightness(1.02)` | the glass fills of a preset, brand ones included (theme/glass-fills.ts, #2247) |
+| `--ca-cat` | `var(--ca-cat-1)` |  |  |
+| `--ca-cat-subtle` | `color-mix(in oklab, var(--ca-cat) var(--ca-cat-tint), transpare…` |  | The tint of the kind set by `data-tone`, for a box behind its icon or text. |
+| `--ca-cat-text` | `color-mix(in oklab, var(--ca-cat) var(--ca-cat-ink), var(--ca-t…` |  | Text and icons of the kind set by `data-tone`: >= 4.5:1 on every surface and on the tint. |
 | `--ca-glass-frost` | `18` |  |  |
 | `--ca-glass-highlight` | `oklch(1 0 0 / 0.60)` | `oklch(1 0 0 / 0.08)` |  |
 | `--ca-glass-rim` | `oklch(1 0 0 / 0.70)` | `oklch(1 0 0 / 0.22)` |  |

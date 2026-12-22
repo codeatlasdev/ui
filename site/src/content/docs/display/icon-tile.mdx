@@ -1,0 +1,51 @@
+---
+title: IconTile
+description: "An icon in a tinted square, in the colour of a kind of thing: a payment method, a channel, a module of the app."
+group: Display
+order: 3
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import PerKind from "~/demos/display/icon-tile/PerKind.svelte";
+import PerKindSrc from "~/demos/display/icon-tile/PerKind.svelte?raw";
+
+```svelte
+<script>
+  import { IconTile, catTones } from "@codeatlasdev/ui";
+  import { QrCode } from "@lucide/svelte";
+  const methodTone = catTones(["pix", "card", "boleto"]);
+</script>
+
+<IconTile icon={QrCode} tone={methodTone.pix} />
+```
+
+It heads a row, a card or a title where there is no picture. A person is an [Avatar](/docs/display/avatar/), a product or a place is an [Image](/docs/display/image/).
+
+<Demo title="One colour per kind" description={"`catTones` gives each kind a tone, and the badge repeats it."} src={PerKindSrc}><PerKind client:visible /></Demo>
+
+## A colour per kind
+
+Beside the brand and the status colours there are eight categorical ones, `--ca-cat-1` to `--ca-cat-8` (blue, orange, violet, teal, pink, cyan, purple, green). They name a **kind** of thing: a module of the app, a payment method, a channel. They are the same in every preset, so Pix stays teal when the brand changes, and each is readable on every surface in light and dark.
+
+```ts
+// src/lib/tones.ts: the one place that decides the colours
+import { catTones } from "@codeatlasdev/ui";
+
+export const moduleTone = catTones(["dashboard", "orders", "products", "customers"]);
+export const methodTone = catTones(["pix", "card", "boleto"]);
+```
+
+Pass the tone to `NavModule`, `PageShell`, `AppList`, `AppForm`, `AppSettings`, `KpiCard`, `Badge` and `IconTile`. The order of the list decides the colour, so new kinds go at the end. For markup of yours, `data-tone="cat-3"` sets `--ca-cat` (the colour), `--ca-cat-subtle` (its tint) and `--ca-cat-text` (text that reads on both).
+
+`neutral` is for an icon whose colour would say nothing. A status is not a kind: paid, late and failed are a [StatusChip](/docs/display/chip/) in the semantic colours, and the brand colour stays on the primary action.
+
+<Props rows={[
+  { name: "icon", type: "IconSource", default: "required", description: "A `@lucide/svelte` component or a snippet. Its size follows the tile." },
+  { name: "tone", type: "'cat-1' … 'cat-8' | 'brand' | 'neutral'", default: "'brand'", description: "The colour of the tint and the icon." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "28px for a table row, 40px for a list row or a card, 56px for the header of a record." },
+  { name: "solid", type: "boolean", default: "false", description: "The full colour with a contrasting icon, for the one tile that leads the screen." },
+  { name: "label", type: "string", default: "undefined", description: "Names the tile when no text beside it does. Without it the tile is decorative (`aria-hidden`)." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+Other attributes go to the root `<span>`.

@@ -1,5 +1,6 @@
 <script lang="ts" module>
-  import type { IconComponent } from '../../types.js';
+  import type { IconComponent, IconSource } from '../../types.js';
+  import type { CatTone } from '../../theme/cat-tones.js';
 
   export type { ScreenKind } from './recipes.js';
 
@@ -78,8 +79,8 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex' | 'resource'> {
     /** What the screen is. It decides the page width, the panes, where navigation and scrolling live and the skeleton: see `screenRecipes`. */
     kind: ScreenKind;
-    /** The thing on screen: `title` is the human title (the `<h1>`), `type` a word before it ("Deal"), `id` shown beside the title as metadata, never as the title. */
-    entity?: { title: string; id?: string; type?: string };
+    /** The thing on screen: `title` is the human title (the `<h1>`), `type` a word before it ("Deal"), `id` shown beside the title as metadata, never as the title. `icon` and `tone` draw its kind before the title (`PageShell`). */
+    entity?: { title: string; id?: string; type?: string; icon?: IconSource; tone?: CatTone };
     /** The one prominent action. In the header; below 900px in the bar at the bottom (`StickyActions`). In `auth`, under the form. */
     primary?: ScreenAction;
     /** Other actions, in the header while the header's width holds them, the rest in the "More actions" menu (see `ondecisions`). */
@@ -418,15 +419,13 @@
     <PageShell
       {...rest}
       class="ca-screen {className}"
-      title={entity?.title}
+      title={entity?.title} icon={entity?.icon} tone={entity?.tone}
       description={entity?.type}
       titleExtra={entity?.id ? idMark : undefined}
       layout={recipe.layout}
       maxWidth={recipe.maxWidth}
       scroll={recipe.scroll === 'page'}
-      {backHref}
-      {backLabel}
-      {onback}
+      {backHref} {backLabel} {onback}
       status={status.length > 0 ? statusRow : undefined}
       actions={hasRow ? headerActions : undefined}
     >

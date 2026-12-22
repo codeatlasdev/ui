@@ -4,6 +4,7 @@
   import { devWarn } from '../../utils/dev-warn.js';
   import { KPI_CONTEXT } from '../Stat/context.js';
   import type { IconSource } from '../../types.js';
+  import type { CatTone } from '../../theme/cat-tones.js';
   import IconSlot from '../IconSlot.svelte';
   import Card from '../Card/Card.svelte';
   import Stat from '../Stat/Stat.svelte';
@@ -36,8 +37,8 @@
      * `--ca-kpi-tile-size`, `--ca-kpi-tile-bg`.
      */
     iconStyle?: 'corner' | 'tile';
-    /** Tint of the icon tile (`iconStyle="tile"` only). Default `brand`. */
-    tone?: 'brand' | 'success' | 'warning' | 'error';
+    /** Colour of the icon and its tile: `cat-1` to `cat-8` for the kind of thing measured, or a status. A tile defaults to `brand`. */
+    tone?: 'brand' | 'success' | 'warning' | 'error' | CatTone;
     /**
      * A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts
      * `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts`
@@ -49,7 +50,7 @@
     class?:  string;
   }
 
-  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone = 'brand', chart, skeleton = false, class: className = '', ...rest }: Props = $props();
+  let { title, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone, chart, skeleton = false, class: className = '', ...rest }: Props = $props();
 
   // Stat renders the `.ca-kpi__*` classes apps target while it sits inside a KpiCard.
   setContext(KPI_CONTEXT, true);
@@ -67,7 +68,7 @@
 
 <!-- A KpiCard is a Stat inside a Card: the label, number and trend typography come from Stat. -->
 <Card {...rest} elevation={3} class="ca-kpi {className}" {skeleton} gap={chart ? 'md' : undefined}>
-  <div class="ca-kpi__inner" data-icon-style={icon && iconStyle === 'tile' ? 'tile' : undefined} data-tone={icon && iconStyle === 'tile' ? tone : undefined}>
+  <div class="ca-kpi__inner" data-icon-style={icon && iconStyle === 'tile' ? 'tile' : undefined} data-tone={icon ? tone ?? (tile ? 'brand' : undefined) : undefined}>
     {#if icon && tile}
       <span class="ca-kpi__icon" aria-hidden="true">
         <IconSlot {icon} size={20} stroke-width={1.75} />
@@ -112,6 +113,8 @@
       margin-top: var(--ca-border-width);
     }
 
+    .ca-kpi__inner[data-tone] .ca-kpi__icon { --ca-kpi-tile-tone: var(--ca-brand-main); color: var(--ca-kpi-tile-tone); }
+
     /* Keep the label clear of the icon. */
     .ca-kpi__inner:not([data-icon-style='tile']):has(.ca-kpi__icon) :global(.ca-stat__label) {
       padding-inline-end: var(--ca-space-6);
@@ -126,7 +129,6 @@
     }
     .ca-kpi__inner[data-icon-style='tile'] :global(.ca-stat) { align-self: stretch; }
     .ca-kpi__inner[data-icon-style='tile'] .ca-kpi__icon {
-      --ca-kpi-tile-tone: var(--ca-brand-main);
       position: static;
       flex-shrink: 0;
       justify-content: center;
@@ -140,5 +142,6 @@
     .ca-kpi__inner[data-tone='success'] .ca-kpi__icon { --ca-kpi-tile-tone: var(--ca-semantic-success); }
     .ca-kpi__inner[data-tone='warning'] .ca-kpi__icon { --ca-kpi-tile-tone: var(--ca-semantic-warning); }
     .ca-kpi__inner[data-tone='error'] .ca-kpi__icon { --ca-kpi-tile-tone: var(--ca-semantic-error); }
+    .ca-kpi__inner[data-tone^='cat-'] .ca-kpi__icon { --ca-kpi-tile-tone: var(--ca-cat); --ca-kpi-tile-fg: var(--ca-cat-text); color: var(--ca-cat-text); }
 }
 </style>

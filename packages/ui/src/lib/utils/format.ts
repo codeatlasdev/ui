@@ -1,13 +1,11 @@
 // ─── Display formatting helpers ───────────────────────────────────────────────
-
 import { maskPhoneBR } from "../forms/masks.js";
 import { centsToDisplay, currencyDecimals } from "../forms/money.js";
 import { cached, dateFormatter, numberFormat } from "./intl.js";
 
 /**
  * Format a number with locale-aware thousands separator.
- * @example formatNumber(1234567) // '1,234,567'
- * @example formatNumber(1234567, 'pt-BR') // '1.234.567'
+ * @example formatNumber(1234567, 'pt-BR') // '1.234.567', by default '1,234,567'
  */
 export function formatNumber(
 	value: number,
@@ -40,9 +38,8 @@ export function formatCurrency(
 }
 
 /**
- * Format a Date or timestamp as a localized date string, in the zone of the machine that runs it. On
- * a server that is usually UTC, so the same instant can be a different day (or hour) than in the
- * browser: pass `timeZone` in `options`, or use `formatDateInZone` / `formatTimeInZone`.
+ * Format a date, in the zone of the machine that runs it; a `YYYY-MM-DD` string is that calendar day in every zone. A
+ * server is usually in UTC: pass `timeZone` in `options`, or use `formatDateInZone` / `formatTimeInZone`.
  * @example formatDate(new Date()) // 'Sep 16, 2026'
  * @example formatDate(iso, 'pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' })
  */
@@ -51,7 +48,10 @@ export function formatDate(
 	locale = "en-US",
 	options: Intl.DateTimeFormatOptions = { year: "numeric", month: "short", day: "numeric" }
 ): string {
-	return new Intl.DateTimeFormat(locale, options).format(new Date(value));
+	const { time, day } = instant(value);
+	return new Intl.DateTimeFormat(locale, day ? { ...options, timeZone: "UTC" } : options).format(
+		time
+	);
 }
 
 /**

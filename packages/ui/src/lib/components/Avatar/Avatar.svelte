@@ -63,16 +63,8 @@
 
   const SIZES: Record<string, number> = { xs: 20, sm: 28, md: 36, lg: 48, xl: 64 };
 
-  const PALETTES = [
-    { bg: 'oklch(0.88 0.08 250)', fg: 'oklch(0.38 0.14 250)' }, // blue
-    { bg: 'oklch(0.88 0.08 160)', fg: 'oklch(0.38 0.14 160)' }, // teal
-    { bg: 'oklch(0.88 0.08 300)', fg: 'oklch(0.38 0.14 300)' }, // purple
-    { bg: 'oklch(0.88 0.08 40)',  fg: 'oklch(0.42 0.14 40)'  }, // amber
-    { bg: 'oklch(0.88 0.08 20)',  fg: 'oklch(0.42 0.16 20)'  }, // rose
-    { bg: 'oklch(0.88 0.08 130)', fg: 'oklch(0.38 0.14 130)' }, // green
-    { bg: 'oklch(0.88 0.08 200)', fg: 'oklch(0.38 0.12 200)' }, // cyan
-    { bg: 'oklch(0.88 0.08 330)', fg: 'oklch(0.38 0.14 330)' }, // pink
-  ];
+  // The hues of the categorical palette (`--ca-cat-*`), far enough apart that two people side by side differ.
+  const PALETTES = [257, 47, 295, 183, 355, 225, 322, 148].map((h) => ({ bg: `oklch(0.88 0.08 ${h})`, fg: `oklch(0.38 0.14 ${h})` }));
 
   function hashName(s: string): number {
     let h = 0;

@@ -25,6 +25,14 @@ export function formatCount(
 	).format(n);
 }
 
+/** A change in percent points, signed and in the app's locale: "+12.4%", "+12,4%" in pt-BR. */
+export const formatTrend = (n: number, locale: string): string =>
+	new Intl.NumberFormat(locale, {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1,
+		signDisplay: "exceptZero",
+	}).format(n) + "%";
+
 /** Decimals a number is written with: those of its shortest form, at most 4. */
 export const decimalsOf = (n: number) => Math.min(4, (String(n).split(".")[1] ?? "").length);
 

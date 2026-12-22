@@ -8,7 +8,7 @@ The installed package outranks this file: `get_component("Screen")` (MCP) answer
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `kind` | `ScreenKind` |  | What the screen is. It decides the page width, the panes, where navigation and scrolling live and the skeleton: see `screenRecipes`. |
-| `entity?` | `{ title: string; id?: string; type?: string }` |  | The thing on screen: `title` is the human title (the `<h1>`), `type` a word before it ("Deal"), `id` shown beside the title as metadata, never as the title. |
+| `entity?` | `{ title: string; id?: string; type?: string; icon?: IconSource; tone?: CatTone }` |  | The thing on screen: `title` is the human title (the `<h1>`), `type` a word before it ("Deal"), `id` shown beside the title as metadata, never as the title. `icon` and `tone` draw its kind before the title (`PageShell`). |
 | `primary?` | `ScreenAction` |  | The one prominent action. In the header; below 900px in the bar at the bottom (`StickyActions`). In `auth`, under the form. |
 | `secondary?` | `ScreenAction[]` | `[]` | Other actions, in the header while the header's width holds them, the rest in the "More actions" menu (see `ondecisions`). |
 | `destructive?` | `ScreenAction[]` | `[]` | Actions that cannot be undone: always in the menu, with a confirmation when `confirm` is set. Not in `auth`. |

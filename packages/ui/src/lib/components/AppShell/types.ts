@@ -1,6 +1,7 @@
 // ─── AppShell navigation types ────────────────────────────────────────────────
 
 import type { Component, Snippet } from "svelte";
+import type { CatTone } from "../../theme/cat-tones.js";
 import type { IconComponent } from "../../types.js";
 import { devWarn } from "../../utils/dev-warn.js";
 import { clamp } from "../../utils/math.js";
@@ -53,10 +54,9 @@ export interface NavItem {
 	badgeLabel?: string;
 	/** Colour of `badge` (see `NavBadgeTone`). Default `'brand'`. */
 	badgeTone?: NavBadgeTone;
-	/**
-	 * Neutral count shown after the label (records in a folder, items in a list). It is part of the
-	 * link's name as a bare number, never "unread", and `0` renders. Large values abbreviate (`1.2k`).
-	 */
+	/** Colour of the icon, for a kind of thing (`catTones`). Several links of one module share its colour or have none. */
+	tone?: CatTone;
+	/** Neutral count after the label, part of the link's name as a bare number ("Orders 12"); `0` renders, `1.2k` abbreviates. */
 	count?: number;
 	/**
 	 * A per-item marker: any CSS color (`#e11d48`, `var(--ca-success-main)`). Renders a decorative dot
@@ -128,10 +128,9 @@ export interface NavModule {
 	 * `modules` is the order of the groups.
 	 */
 	group?: string;
-	/**
-	 * Keyboard shortcut shown beside the module in the rail "More" menu (`"G I"`). Display only: the
-	 * shell registers no key.
-	 */
+	/** Colour of the module's icon wherever navigation draws it: one per module, also on its page (`PageShell` `tone`). */
+	tone?: CatTone;
+	/** Keyboard shortcut shown beside the module in the rail "More" menu (`"G I"`). Display only. */
 	shortcut?: string;
 	/**
 	 * One line about the module, shown in its rail tooltip (`railTooltip`) next to the `shortcut`:
