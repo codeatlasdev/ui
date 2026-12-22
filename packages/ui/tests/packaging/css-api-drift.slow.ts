@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { buildManifest, buildParts } from "../../scripts/build-manifest.ts";
 import { LIB } from "../../scripts/manifest/paths.ts";
 import { componentCss, extractStyling } from "../../scripts/manifest/styling.ts";
-import { unstableSelectors } from "../../src/cli/workarounds.ts";
+import { unstableSelectors } from "../../src/cli/workarounds-selectors.ts";
 import { stablePartNames } from "../../src/lib/testing/parts.ts";
 
 // #1308: docs/css-api.md is the hand-written list of the public `ca-*` classes (AGENTS.md rule 9),

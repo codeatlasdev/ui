@@ -24,6 +24,7 @@ export const PROJECT_SPECS = {
 			agents: "report which coding agents are set up, at which version, and what is stale",
 			"profile <name>": PROFILE,
 			"dir <path>": DIR,
+			json: "{ findings }, or { agents } with --agents",
 		},
 	},
 	theme: {
@@ -33,6 +34,7 @@ export const PROJECT_SPECS = {
 			"theme <file>": THEME,
 			"tokens <json>": "check these runtime tokens instead",
 			"dir <path>": DIR,
+			json: "{ issues, missingAliases }",
 		},
 	},
 	tokens: {

@@ -10,10 +10,12 @@ import { migrateSources } from "../migrate-scan.ts";
 import { migrate as runMigrate } from "../migrate.ts";
 import { isHiddenOrVendor, walkFiles } from "../paths.ts";
 import { type GuardConfig, loadGuardConfig, offNote } from "../ui-guard-config.ts";
-import { GUARD_RULES, type GuardRule, runGuard } from "../ui-guard.ts";
+import { runGuard } from "../ui-guard-run.ts";
+import { GUARD_RULES, type GuardRule } from "../ui-guard.ts";
 import { runWorkarounds } from "../workarounds.ts";
 import type { Command } from "./argv.ts";
 import { pathsOf } from "./paths-arg.ts";
+import { readStdin } from "./stdin.ts";
 
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css)$/;
 const collect = (path: string, pattern = SOURCE) =>
@@ -22,21 +24,6 @@ const fail = (text: string, code = 1) => {
 	process.stderr.write(`${text}\n`);
 	return code;
 };
-
-/** The hook input an agent pipes in; nothing when run by hand in a terminal, and never longer than a second. */
-function readStdin(): Promise<string> {
-	if (process.stdin.isTTY) return Promise.resolve("");
-	return new Promise((done) => {
-		let data = "";
-		const finish = () => done(data);
-		setTimeout(finish, 1000).unref();
-		process.stdin.setEncoding("utf8");
-		process.stdin.on("data", (c) => {
-			data += c;
-		});
-		process.stdin.on("end", finish);
-	});
-}
 
 // Widening to string[] is safe: it only lets `includes` take any string.
 const GUARD_NAMES: readonly string[] = GUARD_RULES;
@@ -51,7 +38,11 @@ const lint: Command = (a) => {
 	}
 	const pick = a.flag("rules");
 	if (a.has("rules") && !pick) {
-		console.log(`rules: ${GUARD_RULES.join(", ")}\nchoose with --rules hex,px,breakpoint`);
+		console.log(
+			a.has("json")
+				? JSON.stringify({ rules: GUARD_RULES })
+				: `rules: ${GUARD_RULES.join(", ")}\nchoose with --rules hex,px,breakpoint`
+		);
 		return 0;
 	}
 	const picked = pick?.split(",").map((r) => r.trim());
@@ -60,9 +51,11 @@ const lint: Command = (a) => {
 		return fail(`unknown rule: ${unknown.join(", ")} (rules: ${GUARD_RULES.join(", ")})`, 2);
 	const paths = pathsOf(a);
 	if (!paths) return 2;
-	if (config.off.length) console.log(offNote(config));
+	const json = a.has("json");
+	if (config.off.length && !json) console.log(offNote(config));
 	return runGuard(paths, {
 		...config,
+		json,
 		rules: picked?.filter(isGuardRule),
 	});
 };
@@ -73,7 +66,7 @@ const check: Command = (a, { dist }) => {
 		{
 			targets: a.args,
 			changed: a.has("changed"),
-			format: a.flag("format"),
+			format: a.has("json") ? "json" : a.flag("format"),
 			emit: a.flag("emit"),
 			baseline: a.has("baseline"),
 			profile: a.flag("profile"),
@@ -101,7 +94,7 @@ const migrate: Command = (a) => {
 			return fail(`migrate: --${name} must be a major version number, got "${v}"`);
 		majors[name] = Number(v);
 	}
-	const report = a.flag("report");
+	const report = a.has("json") ? "json" : a.flag("report");
 	if (report !== undefined && report !== "json" && report !== "md")
 		return fail(`migrate: --report must be json or md, got "${report}"`);
 	const ack = a
@@ -124,7 +117,7 @@ const migrateReactCmd: Command = (a) => {
 	const paths = pathsOf(a);
 	if (!paths) return 1;
 	const files = paths.flatMap((t) => collect(resolve(t), /\.(svelte|tsx|jsx)$/));
-	return migrateReact(files, { write: a.has("write"), cwd: process.cwd() }) ? 0 : 1;
+	return migrateReact(files, { write: a.has("write"), json: a.has("json") }) ? 0 : 1;
 };
 
 const workarounds: Command = (a, { dist }) => {
@@ -138,6 +131,7 @@ const workarounds: Command = (a, { dist }) => {
 		parts,
 		strict: a.has("strict"),
 		pendingOnly: a.has("pending"),
+		json: a.has("json"),
 	});
 };
 

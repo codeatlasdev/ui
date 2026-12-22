@@ -41,6 +41,7 @@ export const BROWSER_SPECS = {
 			"props <list>":
 				"computed style properties, camelCase (default: weight, size, color, padding, margin, radius, gap)",
 			"tolerance <px>": "ignore box differences up to this many px (default: 0.5)",
+			json: "{ differences }",
 		},
 	},
 	routes: {

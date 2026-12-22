@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { walkFiles } from "../paths.ts";
-import { unstableSelectors } from "../workarounds.ts";
+import { unstableSelectors } from "../workarounds-selectors.ts";
 import type { Catalog } from "./catalog.ts";
 import { nearest } from "./nearest.ts";
 

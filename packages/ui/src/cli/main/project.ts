@@ -1,6 +1,7 @@
 // Commands that set up or inspect a project: init, doctor, theme, tokens, brand. The heavy ones (brand renders
 // with a native binary, tokens export and theme check load the theme) are imported only when they run.
 import { resolve } from "node:path";
+import { agentJson } from "../agents/doctor-json.ts";
 import { runAgentsDoctor } from "../agents/doctor.ts";
 import { loadSheetOf } from "../check/load-catalog.ts";
 import { runDoctor } from "../doctor.ts";
@@ -14,6 +15,8 @@ const usage = (text: string) => {
 	return 1;
 };
 
+const printJson = (value: unknown) => process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+
 const init: Command = (a) => {
 	// `--agents` alone means every agent found; a list names them.
 	return runInit(dirOf(a), {
@@ -26,13 +29,23 @@ const init: Command = (a) => {
 };
 
 const doctor: Command = (a, { dist }) => {
-	if (a.has("agents")) return runAgentsDoctor(dirOf(a)).code;
+	// The report instead of its lines.
+	const json = a.has("json");
+	const log = json ? () => {} : console.log;
+	if (a.has("agents")) {
+		const { reports, code } = runAgentsDoctor(dirOf(a), { log });
+		if (json) printJson({ agents: reports.map(agentJson) });
+		return code;
+	}
 	try {
-		return runDoctor(dirOf(a), {
+		const { findings, code } = runDoctor(dirOf(a), {
+			log,
 			fix: a.has("fix"),
 			sheetOf: loadSheetOf(dist),
 			profile: a.flag("profile"),
-		}).code;
+		});
+		if (json) printJson({ findings });
+		return code;
 	} catch (e) {
 		// A wrong `--profile` or `ui-guard.config.json`: the message names the entry.
 		return usage(e instanceof Error ? e.message : String(e));
@@ -46,7 +59,11 @@ const theme: Command = async (a) => {
 		);
 	// Lazy: it loads the app's theme module; every other command starts without it.
 	const { runThemeCheck } = await import("../theme-check.ts");
-	return runThemeCheck(dirOf(a), { theme: a.flag("theme"), tokens: a.flag("tokens") });
+	return runThemeCheck(dirOf(a), {
+		theme: a.flag("theme"),
+		tokens: a.flag("tokens"),
+		json: a.has("json"),
+	});
 };
 
 const tokens: Command = async (a) => {

@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { GUARD_RULES, guardSource, runGuard } from "../../src/cli/ui-guard.ts";
+import { runGuard } from "../../src/cli/ui-guard-run.ts";
+import { GUARD_RULES, guardSource } from "../../src/cli/ui-guard.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 afterAll(cleanTmp);

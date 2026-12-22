@@ -4,10 +4,10 @@ import {
 	type CompareBrowser,
 	type CompareOptions,
 	diffMeasurements,
-	formatTable,
 	type Measurements,
 	runCompare,
 } from "../../src/cli/compare";
+import { formatTable } from "../../src/cli/compare-report.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 afterAll(cleanTmp);
@@ -158,6 +158,17 @@ describe("runCompare", () => {
 		expect(r.out).toContain("paddingLeft");
 		expect(r.out).not.toContain("rect.");
 		expect(r.out).not.toContain("color");
+	});
+
+	it("json prints the differences as one document, with the same exit code (#2180)", async () => {
+		const save = (over = {}) => ({ "[data-testid=save]": button(over) });
+		const r = await run(save(), save({ fontWeight: "700" }), { json: true });
+		expect(r.code).toBe(1);
+		expect(JSON.parse(r.out).differences).toEqual([
+			expect.objectContaining({ key: "[data-testid=save]", viewport: 390, property: "fontWeight" }),
+		]);
+		const same = await run(save(), save(), { json: true });
+		expect([same.code, JSON.parse(same.out)]).toEqual([0, { differences: [] }]);
 	});
 
 	it("exits 0 with No differences. when both pages match", async () => {

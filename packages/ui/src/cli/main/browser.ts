@@ -31,6 +31,7 @@ const compare: Command = (a) => {
 		viewports,
 		props: a.list("props"),
 		tolerancePx: tolerance ? Number(tolerance) : undefined,
+		json: a.has("json"),
 	});
 };
 

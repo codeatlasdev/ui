@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { checkTokens, presetContrastIssues } from "../lib/theme/contrast.js";
+import {
+	checkTokens,
+	type PresetContrastIssue,
+	presetContrastIssues,
+} from "../lib/theme/contrast.js";
 import { defineTheme, missingAliases } from "../lib/theme/define.js";
 
 export interface ThemeCheckOptions {
@@ -10,6 +14,8 @@ export interface ThemeCheckOptions {
 	/** A JSON file of `--ca-*` tokens the app applies at runtime (`colorScheme.setTokens`): checked over the default preset instead of a theme module (#1799). */
 	tokens?: string;
 	log?: (msg: string) => void;
+	/** Print `{ issues, missingAliases }` instead of lines; a theme that does not load is told on stderr. */
+	json?: boolean;
 }
 
 /** What to do when the theme module does not load outside the app's bundler. */
@@ -24,7 +30,34 @@ function failedModule(e: unknown, root: string): string | undefined {
 	return relative(root, at.startsWith("file:") ? fileURLToPath(at) : at);
 }
 
-function runTokensCheck(root: string, file: string, log: (msg: string) => void): 0 | 1 {
+/** The report on stdout; exit 1 with an issue. */
+function report(
+	issues: PresetContrastIssue[],
+	missingAliases: string[],
+	{ json, log = console.log }: ThemeCheckOptions
+): 0 | 1 {
+	if (json) log(JSON.stringify({ issues, missingAliases }, null, 2));
+	else {
+		for (const i of issues) log(`theme check: ${i.message}`);
+		if (missingAliases.length)
+			log(
+				`theme check: note: ${missingAliases.length} colour role(s) left to the preset by aliases: ${missingAliases.join(", ")}`
+			);
+		log(
+			issues.length
+				? `theme check: ${issues.length} pair(s) under WCAG AA.`
+				: "theme check: no contrast issue."
+		);
+	}
+	return issues.length ? 1 : 0;
+}
+
+function runTokensCheck(
+	root: string,
+	file: string,
+	o: ThemeCheckOptions,
+	log: (msg: string) => void
+): 0 | 1 {
 	let vars: unknown;
 	try {
 		vars = JSON.parse(readFileSync(resolve(root, file), "utf8"));
@@ -39,13 +72,7 @@ function runTokensCheck(root: string, file: string, log: (msg: string) => void):
 		return 1;
 	}
 	const issues = checkTokens(vars as Record<string, string>, { name: file });
-	for (const i of issues) log(`theme check: ${i.message}`);
-	if (issues.length) {
-		log(`theme check: ${issues.length} pair(s) under WCAG AA.`);
-		return 1;
-	}
-	log("theme check: no contrast issue.");
-	return 0;
+	return report(issues, [], o);
 }
 
 /**
@@ -55,8 +82,8 @@ function runTokensCheck(root: string, file: string, log: (msg: string) => void):
  * preset are listed as a note (exit 0).
  */
 export async function runThemeCheck(root: string, o: ThemeCheckOptions = {}): Promise<0 | 1> {
-	const log = o.log ?? console.log;
-	if (o.tokens) return runTokensCheck(root, o.tokens, log);
+	const log = o.json ? console.error : (o.log ?? console.log);
+	if (o.tokens) return runTokensCheck(root, o.tokens, o, log);
 	const file = resolve(root, o.theme ?? "src/lib/theme.ts");
 	let theme: unknown;
 	try {
@@ -76,17 +103,5 @@ export async function runThemeCheck(root: string, o: ThemeCheckOptions = {}): Pr
 		log(`theme check: ${e instanceof Error ? e.message : String(e)}`);
 		return 1;
 	}
-	const issues = presetContrastIssues(resolved);
-	for (const i of issues) log(`theme check: ${i.message}`);
-	const missing = missingAliases(resolved.aliases);
-	if (missing.length)
-		log(
-			`theme check: note: ${missing.length} colour role(s) left to the preset by aliases: ${missing.join(", ")}`
-		);
-	if (issues.length) {
-		log(`theme check: ${issues.length} pair(s) under WCAG AA.`);
-		return 1;
-	}
-	log("theme check: no contrast issue.");
-	return 0;
+	return report(presetContrastIssues(resolved), missingAliases(resolved.aliases), o);
 }

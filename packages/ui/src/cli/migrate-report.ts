@@ -114,3 +114,11 @@ export function reportJson(s: RunSummary): string {
 		"\t"
 	);
 }
+
+/** The report in the format asked for; lines of text without one. */
+export const reportLines = (summary: RunSummary, format?: "json" | "md"): string[] =>
+	format === "json"
+		? [reportJson(summary)]
+		: format === "md"
+			? [reportMarkdown(summary)]
+			: reportText(summary);
