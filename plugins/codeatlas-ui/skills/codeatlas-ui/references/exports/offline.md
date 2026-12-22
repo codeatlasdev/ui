@@ -7,10 +7,10 @@ Functions, stores, constants and types this import path exports besides componen
 
 `import { claimChunkReload } from "@codeatlasdev/ui/offline"`
 
-The right to reload for a chunk error: `true` the first time in this tab's session, `false` after, so a chunk that is missing for good (not a deploy) cannot reload the page in a loop. `false` too when `sessionStorage` is blocked, where the claim cannot be remembered.
+The right to reload for a chunk error: `true` the first time in this tab's session, `false` after (until the claim is `windowMs` old), so a chunk that is missing for good (not a deploy) cannot reload the page in a loop. `false` too when `sessionStorage` is blocked, where the claim cannot be remembered.
 
 ```ts
-function claimChunkReload(storage?: Pick<Storage, "getItem" | "setItem">): boolean
+function claimChunkReload(storage?: Pick<Storage, "getItem" | "setItem">, windowMs?: number): boolean
 ```
 
 ## clearFormDirty
@@ -63,6 +63,16 @@ The page half of web push, with the transport injected: permission and pre-promp
 function createPushFlow(options: PushFlowOptions): PushFlow
 ```
 
+## followPushClicks
+
+`import { followPushClicks } from "@codeatlasdev/ui/offline"`
+
+Takes the notification clicks of `createPushWorker({ click: "message" })`: `navigate` gets the path the worker resolved (query and hash included) and the page is not reloaded, so what the user was doing stays. It answers the worker; a page that does not is navigated by it after 2 s. Call it once at the app root. Returns the function that stops it; on the server it does nothing.
+
+```ts
+function followPushClicks(navigate: (url: string) => unknown): () => void
+```
+
 ## isChunkLoadError
 
 `import { isChunkLoadError } from "@codeatlasdev/ui/offline"`
@@ -87,7 +97,7 @@ function isFormDirty(): boolean
 
 `import { recoverFromChunkErrors } from "@codeatlasdev/ui/offline"`
 
-Reloads the page once when a chunk fails to load (a tab that opened before a deploy asks for a file the new build no longer has). The first chunk error of the session reloads; a second does not, and surfaces as the error it is. With unsaved edits it reloads nothing and calls `onBlocked`. Listens to Vite's `vite:preloadError`, rejected dynamic imports and script errors. Returns the function that stops it.
+Reloads the page once when a chunk fails to load (a tab that opened before a deploy asks for a file the new build no longer has). The first chunk error of the session (or `claimWindowMs`) reloads; a second does not, and surfaces as the error it is. With unsaved edits it reloads nothing and calls `onBlocked`. Listens to Vite's `vite:preloadError`, rejected dynamic imports and script errors. Returns the function that stops it.
 
 ```ts
 function recoverFromChunkErrors(options?: ChunkRecoveryOptions): () => void
@@ -111,7 +121,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `ChatStreamEnd` | `interface ChatStreamEnd { reason: "done" \| "idle" \| "stopped"; }` |  |
 | `ChatStreamError` | `interface ChatStreamError { code: "run_in_progress" \| "http" \| "network" \| "frame"; status?: number; }` |  |
 | `ChatStreamOptions` | `interface ChatStreamOptions { url: string \| URL; onFrame: (frame: unknown) => void; onEnd?: (end: ChatStreamEnd) => void; onError?: (error: ChatStreamError) => void; prepare?: (info: { resume: boolean }) => RequestInit \| Promise<RequestInit>; stopUrl?: string \| URL; retries?: number; fetch?: typeof fetch; }` |  |
-| `ChunkRecoveryOptions` | `interface ChunkRecoveryOptions { reload?: () => void; onBlocked?: () => void; storage?: Pick<Storage, "getItem" \| "setItem">; }` |  |
+| `ChunkRecoveryOptions` | `interface ChunkRecoveryOptions { reload?: () => void; onBlocked?: () => void; storage?: Pick<Storage, "getItem" \| "setItem">; claimWindowMs?: number; }` |  |
 | `EventStream` | `interface EventStream { readonly state: EventStreamState; readonly cursor: string \| undefined; close(): void; }` |  |
 | `EventStreamError` | `interface EventStreamError { status?: number; fatal: boolean; }` |  |
 | `EventStreamMessage` | `interface EventStreamMessage { event: string; data: string; id?: string; }` |  |
@@ -124,9 +134,9 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `PushFlow` | `interface PushFlow { readonly state: PushState; readonly error: unknown; readonly ready: Promise<void>; enable(): Promise<boolean>; disable(): Promise<void>; refresh(): Promise<void>; destroy(): void; }` |  |
 | `PushFlowOptions` | `interface PushFlowOptions { api: PushApi; registration?: () => Promise<PushRegistration \| undefined>; permission?: { get(): NotificationPermission; request(): Promise<NotificationPermission> }; }` |  |
 | `PushRegistration` | `interface PushRegistration { pushManager: { getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }; }` | The part of `ServiceWorkerRegistration` the flow uses. |
-| `PushState` | `type PushState = "unsupported" \| "idle" \| "subscribing" \| "subscribed" \| "denied" \| "error";` | Where the flow is: - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app). - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button. - `subscribing`: the browser prompt or the server call is open. - `subscribed`: the browser has a subscription and the server has it. - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`. - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again. |
+| `PushState` | `type PushState = "unsupported" \| "idle" \| "subscribing" \| "subscribed" \| "denied" \| "error";` | Where the flow is: - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app). - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button. - `subscribing`: the browser prompt or the server call is open. - `subscribed`: the browser has a subscription. The server is asked only by `enable()`: see it to save again. - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`. - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again. |
 | `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
-| `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| Promise<boolean>; recoverChunks?: boolean; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
+| `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| Promise<boolean>; recoverChunks?: boolean; claimWindowMs?: number; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
 
 ### ChatStream
 
@@ -167,6 +177,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `reload?` | `() => void` | Reloads the page. @default `location.reload()` |
 | `onBlocked?` | `() => void` | The user has unsaved edits, so the page was not reloaded; show them a notice instead (`releaseWatch` sets `ready`). |
 | `storage?` | `Pick<Storage, "getItem" \| "setItem">` | Where the one-reload claim lives. @default sessionStorage |
+| `claimWindowMs?` | `number` | How long a claim holds: an older one is free, so a tab open across two deploys recovers twice. @default the whole session |
 
 ### EventStream
 
@@ -259,7 +270,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `state` | `PushState` | Reactive. See `PushState`. |
 | `error` | `unknown` | The reason of the last `error`, else `undefined`. Reactive. |
 | `ready` | `Promise<void>` | Settles when the first read of the permission and the subscription is done. |
-| `enable` | `() => Promise<boolean>` | Asks for permission when undecided, subscribes (or reuses the subscription) and saves it. Resolves whether it ended `subscribed`. Run it from a click. |
+| `enable` | `() => Promise<boolean>` | Asks for permission when undecided, subscribes (or reuses the subscription) and saves it. Resolves whether it ended `subscribed`. Run it from a click; on a `subscribed` flow it saves again, with no prompt. |
 | `disable` | `() => Promise<void>` | The user turned push off: `api.remove` with the endpoint, then unsubscribes. Sign-out must not call it (the device keeps its subscription). |
 | `refresh` | `() => Promise<void>` | Reads the permission and the subscription again. Runs by itself when the tab becomes visible, which is when someone comes back from the browser settings. |
 | `destroy` | `() => void` | Removes the listener. |
@@ -295,5 +306,6 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `intervalMinutes?` | `number` | Minutes between checks while the tab stays open; it also checks on start, when the tab becomes visible and when the network returns. @default 30 |
 | `poll?` | `() => boolean \| Promise<boolean>` | For an app with no service worker: resolves `true` when a newer build is out (a version file, or SvelteKit's `updated.check()`). |
 | `recoverChunks?` | `boolean` | Reload the page once on a chunk error (see `recoverFromChunkErrors`). @default true |
+| `claimWindowMs?` | `number` | See `ChunkRecoveryOptions.claimWindowMs`. |
 | `registration?` | `ServiceWorkerRegistration` | The registration to watch. @default the one `navigator.serviceWorker.getRegistration()` returns |
 | `reload?` | `() => void` | Reloads the page. @default `location.reload()` |

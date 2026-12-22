@@ -68,13 +68,13 @@ const WORKER_CACHE_PREFIX: "ca-"
 | Type | Declaration | Notes |
 |---|---|---|
 | `AppServiceWorkerOptions` | `interface AppServiceWorkerOptions { version: string; offlineUrl?: string; shell?: string; precache?: readonly string[]; bypass?: readonly (string \| RegExp)[]; isAsset?: (url: URL, request: WorkerRequest) => boolean; maxAssets?: number; maxPrecache?: number; worker?: WorkerScope; }` |  |
-| `PushPayload` | `interface PushPayload { title?: string; body?: string; icon?: string; tag?: string; url?: string; badge?: number; }` | What the server sends in a push: every field is optional, a plain-text payload becomes `body`. |
+| `PushPayload` | `interface PushPayload { title?: string; body?: string; icon?: string; tag?: string; url?: string; badge?: number; lang?: string; dir?: "auto" \| "ltr" \| "rtl"; silent?: boolean; }` | What the server sends in a push: every field is optional, a plain-text payload becomes `body`. |
 | `PushScope` | `interface PushScope { location: { origin: string }; registration: { showNotification(title: string, options?: Record<string, unknown>): Promise<void>; pushManager: { subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource \| string; }): Promise<PushSubscriptionLike>; }; }; clients: { matchAll(options?: { type?: string; includeUncontrolled?: boolean; }): Promise<readonly WindowClientLike[]>; openWindow(url: string): Promise<unknown>; }; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` push reads, so this file needs no `lib: webworker`. |
 | `PushSubscriptionRecord` | `type PushSubscriptionRecord = Record<string, unknown>;` | The subscription as the server stores it (`PushSubscription.toJSON()`). |
 | `PushWorkerApi` | `interface PushWorkerApi { publicKey(): string \| Promise<string>; save(subscription: PushSubscriptionRecord): unknown \| Promise<unknown>; }` |  |
-| `PushWorkerOptions` | `interface PushWorkerOptions { title: string; icon?: string; statusIcon?: string; allow?: readonly (string \| RegExp)[]; root?: string; api?: PushWorkerApi; worker?: PushScope; }` |  |
+| `PushWorkerOptions` | `interface PushWorkerOptions { title: string; icon?: string; statusIcon?: string; allow?: readonly (string \| RegExp)[]; root?: string; click?: "navigate" \| "message"; api?: PushWorkerApi; worker?: PushScope; }` |  |
 | `WorkerRequest` | `interface WorkerRequest { url: string; method: string; mode: string; destination: string; }` | The part of `Request` the worker reads. |
-| `WorkerScope` | `interface WorkerScope { location: { origin: string }; registration: { active: unknown }; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> }; caches: { open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }; fetch(request: string \| WorkerRequest): Promise<Response>; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. |
+| `WorkerScope` | `interface WorkerScope { location: { origin: string }; registration: { active: unknown; navigationPreload?: { enable(): Promise<void> } }; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> }; caches: { open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }; fetch(request: string \| WorkerRequest): Promise<Response>; addEventListener(type: string, listener: (event: never) => void): void; }` | The part of `ServiceWorkerGlobalScope` the worker reads, so this file needs no `lib: webworker`. |
 
 ### AppServiceWorkerOptions
 
@@ -100,6 +100,9 @@ const WORKER_CACHE_PREFIX: "ca-"
 | `tag?` | `string` | Tag of the notification: a later push with the same tag replaces it. |
 | `url?` | `string` | Where a click goes (a path of this app). Checked against `allow`. |
 | `badge?` | `number` | Unread total for the app icon (Badging API): `0` clears it, absent leaves it alone. |
+| `lang?` | `string` | `NotificationOptions` of the same names. |
+| `dir?` | `"auto" \| "ltr" \| "rtl"` |  |
+| `silent?` | `boolean` |  |
 
 ### PushScope
 
@@ -126,6 +129,7 @@ const WORKER_CACHE_PREFIX: "ca-"
 | `statusIcon?` | `string` | The small monochrome icon Android shows in the status bar (`NotificationOptions.badge`): a white shape on transparency, 96 px. Unset, the browser draws its own. Not the unread count, which is the payload's `badge`. |
 | `allow?` | `readonly (string \| RegExp)[]` | Where a click may go: a string matches the start of the path (`"/avisos"`), a RegExp is tested against it. Anything else (another origin, a path outside the list, a malformed URL) opens `root`. Unset, every path of this origin is allowed. |
 | `root?` | `string` | Where a click goes when its URL is not allowed. @default "/" |
+| `click?` | `"navigate" \| "message"` | `"message"` hands the URL to the open page (`followPushClicks`) instead of loading it again. @default "navigate" |
 | `api?` | `PushWorkerApi` | The same transport as the page. With it the worker handles `pushsubscriptionchange`: it subscribes again with the key of the old subscription and calls `api.save`, so notifications keep coming after the browser rotates it. |
 | `worker?` | `PushScope` | The worker global scope; `self` when omitted. Tests pass a fake. |
 
@@ -143,7 +147,7 @@ const WORKER_CACHE_PREFIX: "ca-"
 | Field | Type | Notes |
 |---|---|---|
 | `location` | `{ origin: string }` |  |
-| `registration` | `{ active: unknown }` |  |
+| `registration` | `{ active: unknown; navigationPreload?: { enable(): Promise<void> } }` |  |
 | `skipWaiting` | `() => Promise<void>` |  |
 | `clients` | `{ claim(): Promise<void> }` |  |
 | `caches` | `{ open(name: string): Promise<WorkerCache>; keys(): Promise<string[]>; delete(name: string): Promise<boolean>; match( request: string \| WorkerRequest, options?: { cacheName?: string } ): Promise<Response \| undefined>; }` |  |
