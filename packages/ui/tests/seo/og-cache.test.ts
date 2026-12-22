@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evict, STORES, type Store } from "../../../../scripts/lib/caches.ts";
-import { cardKey, placeCard } from "../../../../site/scripts/og-cache";
+import { cardKey, placeCard, renderCard } from "../../../../site/scripts/og-cache";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 // The site build renders ~880 social cards (63 s of a 135 s build). The land gate rebuilds the site after every
@@ -105,5 +105,35 @@ describe("og card cache pruning", () => {
 		expect(evict(store(dir)).removed).toBe(0);
 		expect(existsSync(join(dir, "notes.txt"))).toBe(true);
 		expect(evict(store(join(dir, "missing"))).removed).toBe(0);
+	});
+});
+
+describe("renderCard", () => {
+	const png = new Uint8Array([1]);
+	const refused = new Error(
+		"page.screenshot: Protocol error: Unable to capture screenshot\nCall log:"
+	);
+	/** Fails with each error in turn, then renders. */
+	const failing = (...errors: Error[]) => {
+		const warned: string[] = [];
+		const render = async () => {
+			const e = errors.shift();
+			if (e) throw e;
+			return png;
+		};
+		return { warned, run: () => renderCard(render, (m) => warned.push(m)) };
+	};
+
+	it("renders again a card the browser refused to capture, and says so", async () => {
+		const card = failing(refused);
+		expect(await card.run()).toBe(png);
+		expect(card.warned).toHaveLength(1);
+	});
+
+	it("fails on a second refusal and on any other error", async () => {
+		await expect(failing(refused, refused).run()).rejects.toThrow("Unable to capture");
+		const broken = failing(new Error("page.setContent: Timeout"));
+		await expect(broken.run()).rejects.toThrow("Timeout");
+		expect(broken.warned).toEqual([]);
 	});
 });

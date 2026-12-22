@@ -13,7 +13,7 @@ import type { AstroIntegration } from "astro";
 import { evict, STORES, type Store } from "../../scripts/lib/caches.ts";
 import { cpuCap } from "../../scripts/lib/cpu-cap.ts";
 import { theme } from "../src/theme.ts";
-import { placeCard } from "./og-cache.ts";
+import { placeCard, renderCard } from "./og-cache.ts";
 
 /** Bump when the card template or its CSS changes: every card is renamed. */
 const TEMPLATE_VERSION = "2";
@@ -93,7 +93,10 @@ export function ogCards(): AstroIntegration {
 								colors,
 							});
 							const hit = await placeCard(cacheDir, version, card, join(outDir, name), (h) =>
-								renderOgImage(browser, h, { format: "png" })
+								renderCard(
+									() => renderOgImage(browser, h, { format: "png" }),
+									(message) => logger.warn(`${slug}: ${message}`)
+								)
 							);
 							if (hit) hits += 1;
 							writeFileSync(
