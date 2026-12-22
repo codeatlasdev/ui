@@ -67,8 +67,15 @@ function libFiles(dir = LIB, out: string[] = []): string[] {
 }
 
 /** Listed parts that markup composes at runtime, out of reach of a text search: inside a KpiCard,
- * `Stat` writes `${kpi}__${part}` with `kpi = "ca-kpi"` (Stat.svelte). */
-const COMPOSED = new Set(["ca-kpi__title", "ca-kpi__value", "ca-kpi__unit", "ca-kpi__trend"]);
+ * `Stat` writes `${kpi}__${part}` with `kpi = "ca-kpi"` (Stat.svelte); the option row of Select and Combobox is
+ * `{block}__item-label` with `block = "ca-combobox"` (OptionContent.svelte). */
+const COMPOSED = new Set([
+	"ca-kpi__title",
+	"ca-kpi__value",
+	"ca-kpi__unit",
+	"ca-kpi__trend",
+	"ca-combobox__item-label",
+]);
 
 /** Listed classes removed in a minor with no changelog note. Removing them from the list would
  * document a breaking change that already shipped, so they stay listed until a maintainer decides.
