@@ -60,10 +60,10 @@ interface Waitable {
 	waitUntil(promise: Promise<unknown>): void;
 }
 
-const ASSET_DESTINATIONS = new Set(["script", "style", "font", "image", "worker"]);
+const ASSET_DESTINATION = /^(script|style|font|image|worker)$/;
 
 const isImmutableAsset = (url: URL, request: WorkerRequest) =>
-	ASSET_DESTINATIONS.has(request.destination) || url.pathname.startsWith("/_app/immutable/");
+	ASSET_DESTINATION.test(request.destination) || url.pathname.startsWith("/_app/immutable/");
 
 /**
  * Registers the install, activate, message and fetch handlers of an app service worker.
@@ -93,9 +93,7 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 
 	let precache = options.precache ?? [];
 	if (precache.length > maxPrecache) {
-		console.warn(
-			`[ca-sw] precache has ${precache.length} entries; keeping the first ${maxPrecache}.`
-		);
+		console.warn(`[ca-sw] keeping the first ${maxPrecache}`);
 		precache = precache.slice(0, maxPrecache);
 	}
 	const precached = new Set(precache.map((p) => new URL(p, worker.location.origin).pathname));
@@ -106,26 +104,25 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 				const cache = await worker.caches.open(shellCache);
 				// The offline page is the one file the worker cannot work without: its failure fails the install.
 				await cache.add(offlineUrl);
-				const rest = [...(options.shell ? [options.shell] : []), ...precache];
-				const results = await Promise.allSettled(rest.map((url) => cache.add(url)));
-				results.forEach((result, i) => {
-					if (result.status === "rejected") console.warn(`[ca-sw] could not precache ${rest[i]}`);
-				});
+				const rest = options.shell ? [options.shell, ...precache] : precache;
+				await Promise.all(
+					rest.map((url) => cache.add(url).catch(() => console.warn("[ca-sw] not cached", url)))
+				);
 				if (!worker.registration.active) await worker.skipWaiting();
 			})()
 		);
 	});
 
+	const drop = async (unwanted: (name: string) => boolean) =>
+		Promise.all(
+			(await worker.caches.keys()).filter(unwanted).map((name) => worker.caches.delete(name))
+		);
+
 	worker.addEventListener("activate", (event: Waitable) => {
 		event.waitUntil(
 			(async () => {
-				const names = await worker.caches.keys();
-				await Promise.all(
-					names
-						.filter(
-							(name) => name.startsWith(`${WORKER_CACHE_PREFIX}shell-`) && name !== shellCache
-						)
-						.map((name) => worker.caches.delete(name))
+				await drop(
+					(name) => name.startsWith(`${WORKER_CACHE_PREFIX}shell-`) && name !== shellCache
 				);
 				// Best effort: without it a navigation is fetched after the worker boots.
 				await worker.registration.navigationPreload?.enable().catch(() => {});
@@ -138,17 +135,7 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 		const type = event.data?.type;
 		if (type === SKIP_WAITING) event.waitUntil(worker.skipWaiting());
 		else if (type === CLEAR_USER_CACHES)
-			event.waitUntil(
-				worker.caches
-					.keys()
-					.then((names) =>
-						Promise.all(
-							names
-								.filter((name) => !name.startsWith(WORKER_CACHE_PREFIX))
-								.map((name) => worker.caches.delete(name))
-						)
-					)
-			);
+			event.waitUntil(drop((name) => !name.startsWith(WORKER_CACHE_PREFIX)));
 	});
 
 	worker.addEventListener("fetch", (event: NavigationEvent) => {

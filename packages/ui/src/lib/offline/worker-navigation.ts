@@ -22,8 +22,8 @@ export async function offlineAnswer(
 	shell?: string
 ): Promise<Response> {
 	return (
-		(shell ? await worker.caches.match(shell, { cacheName }) : undefined) ??
-		(await worker.caches.match(offlineUrl, { cacheName })) ??
+		(shell && (await worker.caches.match(shell, { cacheName }))) ||
+		(await worker.caches.match(offlineUrl, { cacheName })) ||
 		Response.error()
 	);
 }

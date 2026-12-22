@@ -95,20 +95,30 @@ export function createPushWorker(options: PushWorkerOptions): void {
 	worker.addEventListener(
 		"push",
 		(event: Waitable & { data?: { json(): unknown; text(): string } }) => {
-			const payload = readPayload(event.data);
+			const {
+				title = options.title,
+				body,
+				icon = options.icon,
+				tag,
+				lang,
+				dir,
+				silent,
+				url,
+				badge,
+			} = readPayload(event.data);
 			event.waitUntil(
 				Promise.all([
-					worker.registration.showNotification(payload.title ?? options.title, {
-						body: payload.body,
-						icon: payload.icon ?? options.icon,
-						tag: payload.tag,
-						lang: payload.lang,
-						dir: payload.dir,
-						silent: payload.silent,
-						data: { url: payload.url },
+					worker.registration.showNotification(title, {
+						body,
+						icon,
+						tag,
+						lang,
+						dir,
+						silent,
+						data: { url },
 						...(options.statusIcon ? { badge: options.statusIcon } : {}),
 					}),
-					typeof payload.badge === "number" ? setAppBadge(payload.badge) : undefined,
+					typeof badge === "number" ? setAppBadge(badge) : undefined,
 				])
 			);
 		}
