@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("SidebarNav")` (MCP) answers for the version the project compiles against.
 
-Parts: `ca-sidenav` `ca-sidenav__brand` `ca-sidenav__chevron` `ca-sidenav__chevron--open` `ca-sidenav__direct` `ca-sidenav__foot` `ca-sidenav__group` `ca-sidenav__group-body` `ca-sidenav__group-icon` `ca-sidenav__group-label` `ca-sidenav__group-trigger` `ca-sidenav__head` `ca-sidenav__nav` `ca-sidenav__toggle` `ca-sidenav__toggle--rail` `ca-sidenav__top`
+Parts: `ca-sidenav` `ca-sidenav__brand` `ca-sidenav__chevron` `ca-sidenav__chevron--open` `ca-sidenav__direct` `ca-sidenav__foot` `ca-sidenav__group` `ca-sidenav__group-body` `ca-sidenav__group-icon` `ca-sidenav__group-label` `ca-sidenav__group-trigger` `ca-sidenav__head` `ca-sidenav__nav` `ca-sidenav__top`
 
 Variables: `--ca-sidenav-bg` `--ca-sidenav-edge` `--ca-sidenav-width`
 

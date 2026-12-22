@@ -72,6 +72,19 @@ export const craft: RuleTopic = {
 			detector: "touching-blocks",
 		},
 		{
+			id: "outside-nav",
+			title: "A bar keeps its text inside it",
+			check:
+				"No text of a `nav` or an `aside` is painted past its side. The audit folds a `SidebarNav` too.",
+			why: "A wordmark over the page is what a sidebar shows when nobody looked at it folded.",
+			fix: "Draw the mark only while `collapsed`, which `brand`, `context`, `railTop` and `railBottom` receive. `CommandPaletteTrigger` and `ShellContext` do it alone.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "outside-nav",
+		},
+		{
 			id: "zero-wall",
 			title: "Nothing yet is said once",
 			check: "Two or more numbers do not all read zero beside an empty chart.",

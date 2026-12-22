@@ -7,7 +7,8 @@
 
   /**
    * The visible way into a `CommandPalette` (#1179): a "Search" button with the platform shortcut, for the rail,
-   * a header or the mobile top bar, where Mod+K does not exist. Open the palette from `onclick`
+   * a header or the mobile top bar, where Mod+K does not exist. In the 52px rail it is the icon only, with the same
+   * name. Open the palette from `onclick`
    * (`<CommandPaletteTrigger onclick={() => (open = true)} />`). Other attributes go to the `<button>`.
    */
   interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'type'> {
@@ -18,6 +19,8 @@
 
   let { label, class: className = '', ...rest }: Props = $props();
   const t = useMessages(commandPalette);
+  // Named by reference: in the rail the label is not drawn, and a reference still reads it.
+  const id = $props.id();
 
   // After mount: the server cannot know the platform, and a guess would flip the keycap during hydration.
   let mac = $state(false);
@@ -27,13 +30,14 @@
 </script>
 
 <button
+  aria-labelledby={rest['aria-label'] ? undefined : id}
   {...rest}
   type="button"
   class="ca-cmd-trigger {className}"
   aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
 >
   <Search size={14} aria-hidden="true" />
-  <span class="ca-cmd-trigger__label">{label ?? t().commandPalette.trigger}</span>
+  <span class="ca-cmd-trigger__label" {id}>{label ?? t().commandPalette.trigger}</span>
   <Kbd class="ca-cmd-trigger__kbd" aria-hidden="true">{mac ? '⌘K' : 'Ctrl K'}</Kbd>
 </button>
 
@@ -63,6 +67,16 @@
       flex: 1;
       text-align: start;
     }
+
+    /* Across the sidebar or a panel; in the rail, the icon alone. */
+    :global(:is(.ca-sidenav__top, .ca-panel)) .ca-cmd-trigger { width: 100%; }
+    :global(.ca-rail__top) .ca-cmd-trigger {
+      justify-content: center;
+      width: var(--ca-control-height);
+      min-height: var(--ca-control-height);
+      padding: 0;
+    }
+    :global(.ca-rail__top) .ca-cmd-trigger > :global(:not(svg)) { display: none; }
 
     /* No keyboard on a touch screen: the keycap would promise a shortcut nobody can press. */
     @media (pointer: coarse) {

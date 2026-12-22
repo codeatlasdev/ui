@@ -1,17 +1,18 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
+  import type { ShellSlot } from './shell-slot.js';
   import { fixedBar } from '../../stores/bar-insets.svelte.js';
 
   /** Other attributes go to the root `<header>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class'> {
-    /** Brand mark before the title. */
-    leading?:  Snippet;
+    /** Brand before the title. It gets `{ collapsed }`, true beside a title: the mark only, the page is the title. */
+    leading?:  Snippet<[ShellSlot]>;
     title?:    string;
     /** Replaces the plain title text (e.g. a tappable session title). */
     titleSlot?: Snippet;
     /** The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title. */
-    context?:  Snippet;
+    context?:  Snippet<[ShellSlot]>;
     trailing?: Snippet;
     class?:    string;
   }
@@ -22,7 +23,7 @@
 <header {...rest} class="ca-mobile-header {className}" {@attach fixedBar('top', { reserve: false })}>
   <div class="ca-mobile-header__inner">
     {#if leading}
-      <div class="ca-mobile-header__leading">{@render leading()}</div>
+      <div class="ca-mobile-header__leading">{@render leading({ collapsed: !!(title || titleSlot) })}</div>
     {/if}
     {#if titleSlot}
       <div class="ca-mobile-header__title ca-mobile-header__title--custom">{@render titleSlot()}</div>
@@ -30,7 +31,7 @@
       <span class="ca-mobile-header__title">{title ?? ''}</span>
     {/if}
     {#if context || trailing}
-      <div class="ca-mobile-header__trailing">{@render context?.()}{@render trailing?.()}</div>
+      <div class="ca-mobile-header__trailing">{@render context?.({ collapsed: false })}{@render trailing?.()}</div>
     {/if}
   </div>
 </header>
@@ -60,6 +61,9 @@
       /* One 48px row; a title that wraps (zoom, text spacing, a long name) grows it. The vertical air is the
          title's own padding, so a single line keeps the row at 48px and only a wrapped one adds to it. */
       min-height: var(--ca-space-12);
+      /* Too narrow for the brand, the longest word of the title and the actions: they take a second line. */
+      flex-wrap: wrap;
+      row-gap: 0;
       padding: 0 max(var(--ca-space-4), var(--ca-safe-left)) 0 max(var(--ca-space-4), var(--ca-safe-right));
     }
 
@@ -76,13 +80,15 @@
       letter-spacing: var(--ca-heading-tracking);
       text-transform: var(--ca-heading-case);
       color: var(--ca-text-primary);
-      overflow-wrap: anywhere;
+      /* Not `anywhere`: with it the longest word is one letter, and a tight row stacked the title letter by letter. */
+      overflow-wrap: break-word;
       padding-block: var(--ca-space-1-5);
-      flex: 1 1 auto;
+      flex: 1 1 min-content;
       min-width: 0;
     }
 
     .ca-mobile-header__title--custom {
+      flex-basis: var(--ca-space-16);
       display: flex;
       align-items: center;
     }
@@ -95,6 +101,7 @@
 
     /* An `ActionBar` measures its own room: the trailing area takes what the title leaves (at least one action and
        its More button) instead of the width of its content, which would be the width it is trying to measure. */
+    .ca-mobile-header__inner:has(.ca-mobile-header__trailing > :global(.ca-action-bar)) { flex-wrap: nowrap; }
     .ca-mobile-header__inner:has(.ca-mobile-header__trailing > :global(.ca-action-bar)) .ca-mobile-header__title {
       flex: 0 1 auto;
     }

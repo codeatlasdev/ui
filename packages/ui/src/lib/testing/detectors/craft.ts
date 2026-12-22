@@ -8,6 +8,7 @@
  * | `ua-appearance` | a control in the browser's own gray bevel (#2240) |
  * | `see-through-bar` | a bar the page shows through as it scrolls, with no blur (#2247) |
  * | `touching-blocks` | fields or cards stacked with no air between them (#2268) |
+ * | `outside-nav` | text of a sidebar painted past its side, over the page (#2238) |
  * | `zero-wall` | numbers that all read zero beside an empty chart (#2235) |
  * | `cell-offset` | a table column that starts a few pixels off its header (#2237) |
  * | `colorless-screen` | an app screen where only the controls and the statuses have a colour (#2237) |
@@ -40,6 +41,7 @@ const IN_PAGE: Record<CraftDetectorName, () => Promise<() => Finding[]>> = {
 	"colorless-screen": async () => (await import("./colorless-screen.js")).colorlessScreenInPage,
 	"cell-offset": async () => (await import("./cell-offset.js")).cellOffsetInPage,
 	"touching-blocks": async () => (await import("./touching-blocks.js")).touchingBlocksInPage,
+	"outside-nav": async () => (await import("./outside-nav.js")).outsideNavInPage,
 	"zero-wall": async () => (await import("./zero-wall.js")).zeroWallInPage,
 };
 

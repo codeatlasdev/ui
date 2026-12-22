@@ -126,7 +126,7 @@ export const text: RuleTopic = {
 			check:
 				"In a row of three or more links or buttons (a nav, tabs, a toolbar, a segmented group), no label breaks into two lines while the others fit on one.",
 			why: "A wrapped item breaks the row's one baseline, changes its height and reads as two items; it is the row running out of room.",
-			fix: "Let the row collapse instead of squeezing the label: `DocsHeader` moves its sections into the menu, `Tabs` scroll, a toolbar sends the rest to an overflow menu. Give the labels `white-space: nowrap` and the row a way out.",
+			fix: "Give the labels `white-space: nowrap` and the row a way out: `Tabs` scroll, a `Toolbar` sends the rest to an overflow menu.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

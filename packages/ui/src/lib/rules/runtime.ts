@@ -37,7 +37,7 @@ export const runtime: RuleTopic = {
 			check:
 				"A fling and a few PageDown jumps over the page and each tall scroll box keep every frame under 34 ms, run no long task, and leave the content height where it was.",
 			why: "A frame that takes two frames' time reads as a stutter under the finger, and content that grows while it scrolls makes the page jump.",
-			fix: "Do no layout reads per row while scrolling (`getBoundingClientRect` in a scroll or resize handler), give a virtual list's rows an estimated height close to the real one, and move heavy work out of the scroll.",
+			fix: "Read no layout per row while scrolling (`getBoundingClientRect`), give a virtual list a row height close to the real one, and move heavy work out of the scroll.",
 			strength: "heuristic",
 			sources: [],
 			severity: "warn",

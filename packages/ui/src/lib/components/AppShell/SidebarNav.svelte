@@ -4,12 +4,13 @@
   // tooltips, badges) with a button to open it again. The shell owns the width (one spring with the content offset) and
   // the open state; `[` and the button toggle it. It is a subpath of its own so an app on the rail never ships it.
   import { setContext } from 'svelte';
-  import { ChevronRight, PanelLeftClose, PanelLeftOpen } from '@lucide/svelte';
+  import { ChevronRight } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import { createIds } from '../../primitives/index.js';
   import Rail from './Rail.svelte';
   import NavList from './NavList.svelte';
+  import SidebarToggle from './SidebarToggle.svelte';
   import PanelNavItem from './PanelNavItem.svelte';
   import SectionGroup from './SectionGroup.svelte';
   import { readSectionOpen, writeSectionOpen } from './shell-state.js';
@@ -24,7 +25,7 @@
   setContext('appshell-sections', new Map<string, boolean>());
 
   // `[` opens and closes the sidebar, as in most desktop apps with one; the rail's panel keeps its own controls.
-  $effect(() => registerHotkey({ keys: '[', description: t().appShell.toggleSidebar, handler: () => onToggle() }));
+  $effect(() => registerHotkey({ keys: '[', description: t().appShell.toggleSidebar, handler: () => toggle(!!document.activeElement?.closest('.ca-sidebar')) }));
 
   // One current page for the whole sidebar: an overview and a deeper sibling are never both lit.
   const activeItem = $derived(findActiveItem(modules[activeIndex]?.items ?? [], pathname));
@@ -39,6 +40,13 @@
     const next = !isOpen(mod, i);
     groupOpen = { ...groupOpen, [mod.id]: next };
     if (persist) writeSectionOpen('sidebar', mod.id, next);
+  }
+
+  // Folding swaps the button under the focus for its counterpart in the other bar: hand the focus over.
+  let handover = $state(false);
+  function toggle(focused = true) {
+    handover = focused;
+    onToggle();
   }
 
   const uid = $props.id();
@@ -77,16 +85,14 @@
     class="ca-sidenav"
     aria-label={t().appShell.moduleNavigation}
     style="--sidenav-extra:{extra}px; --sidenav-fade:{fade}"
-    inert={!open || undefined}
+    inert={(!open && !handover) || undefined}
   >
     <div class="ca-sidenav__head">
-      {#if brand}<div class="ca-sidenav__brand">{@render brand()}</div>{/if}
-      <button type="button" class="ca-sidenav__toggle" aria-label={t().appShell.closeNavigation} aria-keyshortcuts="[" title={`${t().appShell.closeNavigation} ([)`} onclick={onToggle}>
-        <PanelLeftClose size={16} aria-hidden="true" />
-      </button>
+      {#if brand}<div class="ca-sidenav__brand">{@render brand({ collapsed: false })}</div>{/if}
+      <SidebarToggle open bind:handover onclick={() => toggle()} />
     </div>
-    {#if context}<div class="ca-sidenav__top">{@render context()}</div>{/if}
-    {#if top}<div class="ca-sidenav__top">{@render top()}</div>{/if}
+    {#if context}<div class="ca-sidenav__top">{@render context({ collapsed: false })}</div>{/if}
+    {#if top}<div class="ca-sidenav__top">{@render top({ collapsed: false })}</div>{/if}
     <nav class="ca-sidenav__nav" aria-label={t().appShell.sectionNavigation}>
       {#each modules as mod, i (mod.id)}
         {#if leafCount(mod) <= 1}
@@ -98,16 +104,14 @@
         {/if}
       {/each}
     </nav>
-    {#if bottom}<div class="ca-sidenav__foot">{@render bottom()}</div>{/if}
+    {#if bottom}<div class="ca-sidenav__foot">{@render bottom({ collapsed: false })}</div>{/if}
   </aside>
 {/if}
 
 {#snippet railTop()}
-  <button type="button" class="ca-sidenav__toggle ca-sidenav__toggle--rail" aria-label={t().appShell.openNavigation} aria-keyshortcuts="[" title={`${t().appShell.openNavigation} ([)`} onclick={onToggle}>
-    <PanelLeftOpen size={16} aria-hidden="true" />
-  </button>
-  {@render context?.()}
-  {@render top?.()}
+  <SidebarToggle bind:handover onclick={() => toggle()} />
+  {@render context?.({ collapsed: true })}
+  {@render top?.({ collapsed: true })}
 {/snippet}
 
 {#if !open && extra <= 1}
@@ -157,31 +161,6 @@
       display: flex;
       align-items: center;
     }
-    .ca-sidenav__toggle {
-      flex: none;
-      display: inline-grid;
-      place-items: center;
-      width: var(--ca-space-8);
-      height: var(--ca-space-8);
-      margin-inline-start: auto;
-      padding: 0;
-      border: 0;
-      border-radius: var(--ca-radius-md);
-      background: transparent;
-      color: var(--ca-text-secondary);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard), color var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-    .ca-sidenav__toggle:hover {
-      background: var(--ca-action-hover);
-      color: var(--ca-text-primary);
-    }
-    @media (pointer: coarse) {
-      .ca-sidenav__toggle {
-        width: var(--ca-touch-target);
-        height: var(--ca-touch-target);
-      }
-    }
-
     .ca-sidenav__top {
       flex: none;
       padding: 0 var(--ca-space-3) var(--ca-space-2);
@@ -274,10 +253,6 @@
       gap: var(--ca-space-1);
       padding: var(--ca-space-2) var(--ca-space-3) calc(var(--ca-space-3) + var(--ca-safe-bottom));
       box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
-    }
-
-    .ca-sidenav__toggle--rail {
-      margin: 0 auto var(--ca-space-1);
     }
 
     @media (prefers-reduced-motion: reduce) {

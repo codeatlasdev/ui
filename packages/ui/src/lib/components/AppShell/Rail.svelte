@@ -3,10 +3,9 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
-  import { tick } from 'svelte';
-  import type { Snippet } from 'svelte';
+  import { tick, type Component, type Snippet } from 'svelte';
+  import type { ShellSlot } from './shell-slot.js';
   import { Ellipsis } from '@lucide/svelte';
-  import type { Component } from 'svelte';
   import { roving } from './rail-keys.js';
   import type { NavModule, RailMoreProps, RailTooltipProps } from './types.js';
   import { hasModuleBadge, moduleName, startsGroup } from './types.js';
@@ -20,11 +19,11 @@
     activeIndex: number;
     onSelect:    (index: number) => void;
     /** Brand mark at the top of the rail. Defaults to the "CA" wordmark. */
-    brand?:      Snippet;
+    brand?:      Snippet<[ShellSlot]>;
     /** Control between the brand and the modules, e.g. a search / ⌘K trigger. */
-    top?:        Snippet;
+    top?:        Snippet<[ShellSlot]>;
     /** Items pinned to the bottom of the rail (avatar, notifications, etc.) */
-    bottom?:     Snippet;
+    bottom?:     Snippet<[ShellSlot]>;
     /** Shows the module label under each icon (small caption). The button's name is the same either way. */
     labels?:     boolean;
     /** The hairline under the brand and the one above the bottom slot. */
@@ -122,7 +121,7 @@
 >
   <!-- Logo -->
   {#if brand}
-    <div class="ca-rail__logo">{@render brand()}</div>
+    <div class="ca-rail__logo">{@render brand({ collapsed: true })}</div>
   {:else}
     <div class="ca-rail__logo" aria-hidden="true">
       <span class="ca-rail__logo-mark">CA</span>
@@ -133,7 +132,7 @@
 
   <!-- Top slot: search / ⌘K trigger -->
   {#if top}
-    <div class="ca-rail__top">{@render top()}</div>
+    <div class="ca-rail__top">{@render top({ collapsed: true })}</div>
   {/if}
 
   <!-- Module icons: flex:1 so they push bottom items down -->
@@ -216,7 +215,7 @@
   {#if bottom}
     <div class="ca-rail__bottom">
       {#if separators}<div class="ca-rail__bottom-sep" aria-hidden="true"></div>{/if}
-      {@render bottom()}
+      {@render bottom({ collapsed: true })}
     </div>
   {/if}
 </nav>

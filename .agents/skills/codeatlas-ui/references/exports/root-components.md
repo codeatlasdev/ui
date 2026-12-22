@@ -434,6 +434,7 @@ function writeDraft(key: string, text: string): void
 | `ScreenBody` | `type ScreenBody = "page" \| "master-detail" \| "board" \| "auth";` | What fills the screen under the header: a column of panes, a list and its detail, a board, or the two sides of an auth page. |
 | `ScreenPane` | `type ScreenPane = "main" \| "aside" \| "feed" \| "steps" \| "master" \| "detail";` | The panes a screen can lay out. `master` and `detail` are the two columns of a `master-detail` screen. |
 | `ScreenRecipe` | `interface ScreenRecipe { layout: "record" \| "dashboard" \| "settings" \| "form" \| "table" \| "fluid" \| undefined; body: ScreenBody; panes: 1 \| 2 \| 3; scroll: "page" \| "panes"; nav: "shell" \| "steps" \| "back" \| "none"; shape: BoundaryShape; mobile: readonly ScreenPane[]; maxWidth?: string; }` | What a kind of screen decides, from the width it is given and never from the device. One entry per kind: a recipe is a row of this table, and the docs, the dev attributes and the tests read the same row. |
+| `ShellSlot` | `interface ShellSlot { collapsed: boolean; }` | What the shell tells the snippets that sit in its bars (`brand`, `context`, `railTop`, `railBottom`): the same snippet is drawn in the open sidebar, in the 52px rail and in the mobile header. |
 | `Space` | `type Space = (typeof SPACE)[number] \| `${(typeof SPACE)[number]}`;` |  |
 | `StreamStatus` | `type StreamStatus = "ready" \| "submitted" \| "streaming" \| "error";` |  |
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
@@ -939,6 +940,12 @@ function writeDraft(key: string, text: string): void
 | `shape` | `BoundaryShape` | The shape of the skeleton while the first load runs (`Boundary shape`); the `shape` prop replaces it. |
 | `mobile` | `readonly ScreenPane[]` | The panes under 840 px, top to bottom. |
 | `maxWidth?` | `string` | Caps the whole column and centres it (any CSS length). |
+
+### ShellSlot
+
+| Field | Type | Notes |
+|---|---|---|
+| `collapsed` | `boolean` | Little room (the 52px rail, or beside the page's title on a phone): draw the mark only, no words. |
 
 ### ToolApproved
 

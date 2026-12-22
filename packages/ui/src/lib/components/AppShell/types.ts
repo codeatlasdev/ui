@@ -1,11 +1,10 @@
-// ─── AppShell navigation types ────────────────────────────────────────────────
-
 import type { Component, Snippet } from "svelte";
 import type { CatTone } from "../../theme/cat-tones.js";
 import type { IconComponent } from "../../types.js";
 import { devWarn } from "../../utils/dev-warn.js";
 import { clamp } from "../../utils/math.js";
 import { capCount } from "./count.js";
+import type { ShellSlot } from "./shell-slot.js";
 
 export const PANEL_WIDTH = 200; // px, side panel (default)
 export const PANEL_MIN_WIDTH = 160; // px, narrowest panel `panelWidth` or the resize handle can reach
@@ -435,7 +434,7 @@ export function moduleName(
 
 /**
  * Props the shell passes to the component given as `AppShellLayout navigation` (`SidebarNav` from
- * `@codeatlasdev/ui/shell/sidebar`, or your own with the same contract).
+ * `@codeatlasdev/ui/shell/sidebar`, or your own). A slot rendered with no argument gets the state of `open`.
  */
 export interface SidebarNavProps {
 	modules: NavModule[];
@@ -447,13 +446,13 @@ export interface SidebarNavProps {
 	extra: number;
 	onToggle: () => void;
 	onNavigate?: Navigate;
-	brand?: Snippet;
+	brand?: Snippet<[slot?: ShellSlot]>;
 	/** The shell's `context` (a `ShellContext`): first under the brand, its mark only while collapsed. */
-	context?: Snippet;
+	context?: Snippet<[slot?: ShellSlot]>;
 	/** Under the brand: a search or ⌘K trigger (the shell's `railTop`). */
-	top?: Snippet;
+	top?: Snippet<[slot?: ShellSlot]>;
 	/** Pinned at the end: account, notifications (the shell's `railBottom`). */
-	bottom?: Snippet;
+	bottom?: Snippet<[slot?: ShellSlot]>;
 	persist: boolean;
 	sectionsDefaultOpen?: boolean;
 	tooltip?: Component<RailTooltipProps>;

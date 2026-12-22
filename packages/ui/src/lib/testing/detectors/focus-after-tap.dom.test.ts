@@ -46,6 +46,22 @@ describe("focus-after-tap", () => {
 		expect(found).toEqual([]);
 	});
 
+	it("does not press a control that an earlier one made inert (#2238)", async () => {
+		const fold = () => document.getElementById("bar")?.setAttribute("hidden", "");
+		const { pressed, found } = await tap(
+			`<button id="fold">Fold</button><div id="bar"><button id="search">Search</button></div>`,
+			{
+				fold: () => {
+					fold();
+					document.getElementById("search")?.setAttribute("disabled", "");
+				},
+				search: lose,
+			}
+		);
+		expect(pressed).toEqual(["fold"]);
+		expect(found).toEqual([]);
+	});
+
 	it("a router that navigates moves the focus on purpose, and the check ends there (#2237)", async () => {
 		const go = (el: HTMLElement) => {
 			navigation.dispatchEvent(new Event("navigate"));

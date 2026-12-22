@@ -61,6 +61,7 @@
 	"detectors: colorless-screen": 1049,
 	"detectors: cell-offset": 981,
 	"detectors: touching-blocks": 1320,
+	"detectors: outside-nav": 791,
 	"detectors: zero-wall": 621,
 	"detectors: focus-after-tap": 1048,
 	"./testing/detectors/opt-in": 3965,

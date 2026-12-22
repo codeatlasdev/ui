@@ -11,7 +11,7 @@ export const controls: RuleTopic = {
 			id: "label-overflow",
 			title: "A control's label fits inside it",
 			check:
-				"No button, tab or button-like link has its own label or icon running past its border (painted over the edge or clipped by it). A badge or ripple positioned outside the box on purpose is not the label, nor is visually hidden text.",
+				"No button, tab or button-like link has its own label or icon running past its border, painted or clipped. A badge placed outside the box is not the label.",
 			why: "A label cut or drawn over the border reads as broken, and the clipped part is a word the person cannot read.",
 			fix: "Let the control take its content's width (`min-inline-size: max-content`, not equal columns), shorten the label, or move the action into a menu. Never squeeze actions into a fixed grid on a phone.",
 			strength: "heuristic",

@@ -64,9 +64,12 @@ export async function focusAfterTap(
 	const out: Finding[] = [];
 	for (const t of await run(markInPage, max)) {
 		const href = await run((i: number) => {
-			document.querySelector<HTMLElement>(`[data-ca-tap="${i}"]`)?.focus();
-			return location.href;
+			const el = document.querySelector<HTMLElement>(`[data-ca-tap="${i}"]`);
+			el?.focus();
+			return el && el === document.activeElement ? location.href : "";
 		}, t.i);
+		// An activation before this one hid or removed it (a sidebar that folds): there is nothing to press.
+		if (!href) continue;
 		if (page) await page.keyboard.press("Enter");
 		else await run(() => (document.activeElement as HTMLElement | null)?.click());
 		const after = await run(

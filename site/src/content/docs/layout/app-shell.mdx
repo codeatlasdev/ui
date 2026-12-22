@@ -82,7 +82,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "railSeparators", type: "boolean", default: "true", description: "`false` removes the rail hairlines." },
   { name: "mobileBreakpoint", type: "number", description: "Width in px from which the rail and panel show; below it the mobile header and bottom navigation take over. Unset, the switch is the static 900px media query, painted before any JS. Set, the shell follows a `matchMedia` at that width and marks its root `data-ca-shell=\"mobile|desktop\"`; a server-rendered page shows the 900px layout until it hydrates." },
   { name: "mobileHeader", type: "boolean | Snippet", default: "true", description: "`false` renders no header in the mobile layout and sets `--ca-shell-inset-top` to 0. A snippet replaces the default header with your own; pass `RouteHeader` for a Back button, the route title and a create action from a route registry." },
-  { name: "railTop", type: "Snippet", description: "Control between the brand and the modules in the rail, such as a search or ⌘K trigger that opens a `CommandPalette`." },
+  { name: "railTop", type: "Snippet<[ShellSlot]>", description: "Control between the brand and the modules: a `CommandPaletteTrigger` (its icon only in the rail, with the same name). Gets `{ collapsed }`." },
   { name: "bottomNavPrimary", type: "number", default: "5", description: "Most tabs on the mobile bottom navigation. With more modules, the first `bottomNavPrimary - 1` stay and the last tab is More, a dialog with the rest, so no module is ever unreachable. The More tab is current when the active module is inside it." },
   { name: "bottomNavTabs", type: "string[]", description: "Ids of the modules that are tabs on the mobile bottom navigation, in bar order. Every other module goes to More, which shows only when something is left there. Replaces `bottomNavPrimary`; an unknown id is skipped." },
   { name: "bottomNavGroups", type: "NavMoreGroup[]", description: "Link rows for the More sheet instead of the grid of the modules that did not fit: `{ title?, rows: { label, href, icon?, external?, tone?, badge?, badgeLabel?, badgeTone? }[] }[]`. The row of the current route gets `aria-current=page`, a click calls `onNavigate` and closes the sheet, and an `external` row opens a new tab. Needs `moreSheet={NavMoreSheet}`." },
@@ -91,13 +91,13 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "stage", type: "Snippet<[{ hidden: boolean }]>", description: "A persistent background layer (map, canvas, video, 3D) rendered once, full-bleed under the content, beside the rail and above the bottom navigation. It survives route changes. The snippet gets `{ hidden }`: pause rendering while it is true. Content passes pointer events through; mark panels with `class=\"ca-stage-panel\"`." },
   { name: "stageVisible", type: "boolean", default: "true", description: "`false` hides the stage (`visibility: hidden`, `inert`) and passes `hidden: true` to it, without unmounting: for a full-page route that covers it. A page outside the component can set `data-ca-stage=\"hidden\"` on `<html>` for the same effect." },
   { name: "header", type: "Snippet", description: "Desktop header rendered above the page content. Hidden in the mobile layout." },
-  { name: "brand", type: "Snippet", description: "Logo shown at the top of the rail and in the mobile header." },
+  { name: "brand", type: "Snippet<[ShellSlot]>", description: "Logo at the top of the rail or the sidebar and in the mobile header. Gets `{ collapsed }`: draw the mark only while it is true (the 52px rail, and beside the page's title on a phone). See One brand, three places." },
   { name: "brandHref", type: "string", description: "Makes the brand a link home. The shell wraps `brand` in one `<a>` in the rail and one in the mobile header, with a 44px hit area on a coarse pointer (an overhang: the logo keeps its size) and the library focus ring. Do not put your own `<a>` inside `brand` when you set it." },
   { name: "brandLabel", type: "string", description: "Accessible name of the brand link (`brandHref`), for example `Acme, home`." },
-  { name: "railBottom", type: "Snippet", description: "Items pinned to the bottom of the rail, such as an avatar or notifications." },
+  { name: "railBottom", type: "Snippet<[ShellSlot]>", description: "Items pinned to the bottom of the rail or the sidebar, such as an avatar or notifications. Gets `{ collapsed }`." },
   { name: "mobileHeaderActions", type: "Snippet", description: "Controls at the trailing edge of the mobile header. Use it for anything that must stay reachable in the mobile layout, and for the context of the page (the active session or workspace, as a compact pill): the title names the page, the trailing edge says where it applies." },
   { name: "mobileTitle", type: "Snippet", description: "Replaces the plain page title in the mobile header, for example a tappable title that opens a sheet. Keep it the page's name, one line: a context switcher goes in `mobileHeaderActions`, not beside the title." },
-  { name: "context", type: "Snippet", description: "The current context of the app (the workspace, the tenant an admin acts as): pass the exported `ShellContext`. It sits at the top of the panel or the sidebar and at the end of the mobile header; the page stays the header's title. For the rail put it in `railTop`. See Context and administrative mode." },
+  { name: "context", type: "Snippet<[ShellSlot]>", description: "The current context of the app (the workspace, the tenant an admin acts as): pass the exported `ShellContext`. It sits at the top of the panel or the sidebar and at the end of the mobile header; the page stays the header's title. For the rail put it in `railTop`. See Context and administrative mode." },
   { name: "banner", type: "Snippet", description: "A notice above every page (lost connection, unlinked account, plan limit). It sits at the top of the content region in the `PageShell` column (`--ca-page-max`, `--ca-page-px`), so it starts on the page title's edge, and scrolls with the page. Class `ca-shell__banner`." },
   { name: "mainId", type: "string | null", default: "'main'", description: "`id` of the content region, which is the page `<main tabindex=\"-1\">` landmark and the skip link target. Pass `null` when your page renders its own `<main id=\"main\" tabindex=\"-1\">`: the region becomes a plain `div`." },
   { name: "skipLink", type: "boolean", default: "true", description: "Renders the SkipLink. Turn it off when the shell is embedded in a page that already has one." },
@@ -353,6 +353,17 @@ The sidebar is a component you pass, `navigation={SidebarNav}` from `@codeatlasd
 <AppShellLayout {modules} {pathname} {onNavigate} navigation={SidebarNav} sidebarSurface="inset">
   …
 </AppShellLayout>
+```
+
+### One brand, three places
+
+The same `brand` is drawn in the open sidebar, in the 52px rail and in the mobile header. `brand`, `context`, `railTop` and `railBottom` receive `{ collapsed }`: draw the words only while there is room. A wordmark that ignores it is cut by the rail, and `codeatlas-ui audit`, which folds the sidebar, reports it (rule `outside-nav`). `CommandPaletteTrigger` and `ShellContext` need nothing: they show their mark alone.
+
+```svelte
+{#snippet brand({ collapsed })}
+  <Logo size={24} />{#if !collapsed}<strong>Acme</strong>{/if}
+{/snippet}
+{#snippet railTop()}<CommandPaletteTrigger onclick={() => (searchOpen = true)} />{/snippet}
 ```
 
 <Demo title="Sidebar" description="navigation={SidebarNav} with the three surfaces. Press [ inside the frame to fold it to the rail." src={SidebarModesSrc} stage><SidebarModes client:visible /></Demo>

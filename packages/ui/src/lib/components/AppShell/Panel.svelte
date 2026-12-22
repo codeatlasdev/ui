@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { getContext, setContext } from 'svelte';
+  import { getContext, setContext, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import type { NavItem, NavModule, PanelOverride, PanelSlotContext } from './types.js';
-  import type { Snippet } from 'svelte';
+  import type { ShellSlot } from './shell-slot.js';
   import { X } from '@lucide/svelte';
   import { findActiveItem, navRuns } from './nav-tree.js';
   import NavList from './NavList.svelte';
@@ -30,7 +30,7 @@
     /** Open state of a section that sets no `defaultOpen` (`AppShellLayout` passes its `sectionsDefaultOpen`). */
     sectionsDefaultOpen?: boolean;
     /** Sits at the top of the panel, above the module header (`AppShellLayout.context`). */
-    context?:          Snippet;
+    context?:          Snippet<[ShellSlot]>;
     /** Replaces the title of the module header. */
     header?:           Snippet<[PanelSlotContext]>;
     /** Pinned under the list, at the end of the panel. */
@@ -94,7 +94,7 @@
     aria-label={t().appShell.sectionNavigation}
     style="--panel-w:{panelW}px; --panel-opacity:{panelW < 20 ? panelW / 20 : 1}"
   >
-    {#if context}<div class="ca-panel__context">{@render context()}</div>{/if}
+    {#if context}<div class="ca-panel__context">{@render context({ collapsed: false })}</div>{/if}
     {#if override}
       <!-- Override: its own header with a close button, then its content; Escape closes it too. -->
       <div class="ca-panel__header" onkeydown={(e) => { if (e.key === 'Escape') onCloseOverride?.(); }} role="presentation">

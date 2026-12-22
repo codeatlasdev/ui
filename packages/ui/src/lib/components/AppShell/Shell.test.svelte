@@ -3,11 +3,13 @@
   import { House, Users } from '@lucide/svelte';
   import AppShellLayout from './AppShellLayout.svelte';
   import ShellContext from './ShellContext.svelte';
+  import CommandPaletteTrigger from '../CommandPalette/CommandPaletteTrigger.svelte';
+  import OwnSidebar from './OwnSidebar.test.svelte';
   import SidebarNav from './SidebarNav.svelte';
   import TopNav from './TopNav.svelte';
   import type { NavModule } from './types.js';
 
-  let { onNavigate, navigation, context = false, collapsed = false, pathname = '/crm/deals', scroll, tallHeader = false }: {
+  let { onNavigate, navigation, context = false, collapsed = false, pathname = '/crm/deals', scroll, tallHeader = false, slots = false, ownSidebar = false }: {
     onNavigate?: (path: string) => void;
     navigation: 'rail' | 'top' | 'sidebar';
     /** Pass a `ShellContext` named "Acme Corp" as the shell's `context`. */
@@ -18,6 +20,10 @@
     scroll?: 'shell' | 'document';
     /** A mobile header of the app's own, instead of the built-in one. */
     tallHeader?: boolean;
+    /** Pass slots that draw themselves by `collapsed`, and a `CommandPaletteTrigger` as `railTop`. */
+    slots?: boolean;
+    /** A sidebar of the app's own, written before the slots took an argument. */
+    ownSidebar?: boolean;
   } = $props();
 
   const modules: NavModule[] = [
@@ -36,6 +42,9 @@
   ];
 </script>
 
+{#snippet slotTop({ collapsed }: { collapsed: boolean })}<CommandPaletteTrigger /><i data-slot="top">{collapsed}</i>{/snippet}
+{#snippet slotBottom({ collapsed }: { collapsed: boolean })}<i data-slot="bottom">{collapsed}</i>{/snippet}
+{#snippet slotContext({ collapsed }: { collapsed: boolean })}<i data-slot="context">{collapsed}</i>{/snippet}
 {#snippet ownHeader()}<header>Own header</header>{/snippet}
 {#snippet contextView()}<ShellContext label="Acme Corp" caption="Owner" />{/snippet}
 
@@ -45,14 +54,16 @@
   {scroll}
   mobileHeader={tallHeader ? ownHeader : true}
   {onNavigate}
-  navigation={navigation === 'sidebar' ? SidebarNav : navigation}
+  navigation={ownSidebar ? OwnSidebar : navigation === 'sidebar' ? SidebarNav : navigation}
   persistPanel={false}
   brandHref="/"
   brandLabel="Acme"
-  context={context ? contextView : undefined}
+  context={slots ? slotContext : context ? contextView : undefined}
+  railTop={slots ? slotTop : undefined}
+  railBottom={slots ? slotBottom : undefined}
   autoCollapseBelow={collapsed ? Number.MAX_SAFE_INTEGER : undefined}
 >
-  {#snippet brand()}<span>A</span>{/snippet}
+  {#snippet brand({ collapsed })}<span data-slot="brand">{slots ? collapsed : 'A'}</span>{/snippet}
   {#snippet header()}{#if navigation === 'top'}<TopNav {modules} />{/if}{/snippet}
   <p>Page</p>
 </AppShellLayout>

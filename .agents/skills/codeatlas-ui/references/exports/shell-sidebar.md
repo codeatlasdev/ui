@@ -7,7 +7,7 @@ Functions, stores, constants and types this import path exports besides componen
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `SidebarNavProps` | `interface SidebarNavProps { modules: NavModule[]; activeIndex: number; pathname: string; open: boolean; extra: number; onToggle: () => void; onNavigate?: Navigate; brand?: Snippet; context?: Snippet; top?: Snippet; bottom?: Snippet; persist: boolean; sectionsDefaultOpen?: boolean; tooltip?: Component<RailTooltipProps>; overflow?: Component<RailMoreProps>; }` | Props the shell passes to the component given as `AppShellLayout navigation` (`SidebarNav` from `@codeatlasdev/ui/shell/sidebar`, or your own with the same contract). |
+| `SidebarNavProps` | `interface SidebarNavProps { modules: NavModule[]; activeIndex: number; pathname: string; open: boolean; extra: number; onToggle: () => void; onNavigate?: Navigate; brand?: Snippet<[slot?: ShellSlot]>; context?: Snippet<[slot?: ShellSlot]>; top?: Snippet<[slot?: ShellSlot]>; bottom?: Snippet<[slot?: ShellSlot]>; persist: boolean; sectionsDefaultOpen?: boolean; tooltip?: Component<RailTooltipProps>; overflow?: Component<RailMoreProps>; }` | Props the shell passes to the component given as `AppShellLayout navigation` (`SidebarNav` from `@codeatlasdev/ui/shell/sidebar`, or your own). A slot rendered with no argument gets the state of `open`. |
 
 ### SidebarNavProps
 
@@ -20,10 +20,10 @@ Functions, stores, constants and types this import path exports besides componen
 | `extra` | `number` | Animated extra width over the rail, in px: the list fades in as it grows. |
 | `onToggle` | `() => void` |  |
 | `onNavigate?` | `Navigate` |  |
-| `brand?` | `Snippet` |  |
-| `context?` | `Snippet` | The shell's `context` (a `ShellContext`): first under the brand, its mark only while collapsed. |
-| `top?` | `Snippet` | Under the brand: a search or ⌘K trigger (the shell's `railTop`). |
-| `bottom?` | `Snippet` | Pinned at the end: account, notifications (the shell's `railBottom`). |
+| `brand?` | `Snippet<[slot?: ShellSlot]>` |  |
+| `context?` | `Snippet<[slot?: ShellSlot]>` | The shell's `context` (a `ShellContext`): first under the brand, its mark only while collapsed. |
+| `top?` | `Snippet<[slot?: ShellSlot]>` | Under the brand: a search or ⌘K trigger (the shell's `railTop`). |
+| `bottom?` | `Snippet<[slot?: ShellSlot]>` | Pinned at the end: account, notifications (the shell's `railBottom`). |
 | `persist` | `boolean` |  |
 | `sectionsDefaultOpen?` | `boolean` |  |
 | `tooltip?` | `Component<RailTooltipProps>` |  |

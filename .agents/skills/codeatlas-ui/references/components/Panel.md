@@ -22,7 +22,7 @@ The installed package outranks this file: `get_component("Panel")` (MCP) answers
 | `onCloseOverride?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
 
-Snippets: `context`: Sits at the top of the panel, above the module header (`AppShellLayout.context`).; `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
+Snippets: `context` (`Snippet<[ShellSlot]>`): Sits at the top of the panel, above the module header (`AppShellLayout.context`).; `header` (`Snippet<[PanelSlotContext]>`): Replaces the title of the module header.; `footer` (`Snippet<[PanelSlotContext]>`): Pinned under the list, at the end of the panel.
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
