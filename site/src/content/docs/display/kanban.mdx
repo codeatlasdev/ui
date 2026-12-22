@@ -67,7 +67,7 @@ Header extras, all optional and additive: `oncollapsechange` gives each header a
 | Mouse and pen | Press a card and move 5px. The empty board background pans sideways when dragged. By default (`wheelPan="native"`) the wheel is the browser's own: a trackpad swipe (`deltaX`) or Shift+wheel pans the board from anywhere, over a card list included, and a vertical wheel over the background does nothing; over a list it scrolls the list. `wheelPan="horizontal"` also turns a vertical wheel over the gaps and empty lists into a sideways pan. |
 | Stage arrows | On the desktop board, when columns are hidden to a side, a "Previous stages" / "Next stages" button sits in the fade of that edge (only on the side that has hidden columns, in the tab order, 44px under a coarse pointer). Each press scrolls the board by one column; the scroll is instant under `prefers-reduced-motion`. The compact layout has none (its tab strip and swipe track do that job). |
 | Touch | Press and hold 250ms, then drag, or drag the grip (`dragHandle`) at once. |
-| Keyboard | Focus a card: Up and Down move focus between the cards of a column, Left and Right to the same position (clamped) in the neighbouring column. Space lifts it, Left and Right move it to the same index of the neighbouring column (an empty column receives it), Up, Down, Home and End move inside a column (with `drop="position"`), Enter drops, Escape cancels. Every step is announced. |
+| Keyboard | Focus a card: Up and Down move focus between the cards of a column, Left and Right to the same position (clamped) in the neighbouring column. Enter opens a card that has `onopen` or a link, Space lifts it, Left and Right move it to the same index of the neighbouring column (an empty column receives it), Up, Down, Home and End move inside a column (with `drop="position"`), Enter drops, Escape cancels. Every step is announced. |
 | Drag at the edge | While a card is held within 48px of the board edge, or of a column list, that box scrolls, faster the closer the pointer (top 900px per second, the same on a 60 Hz and a 120 Hz screen). `autoScroll={{ edge, speed }}` tunes it, `autoScroll={false}` turns it off. A held card is a fixed clone at full opacity with the card's own ring; the original stays in place. Escape cancels without moving anything. |
 | Menu | Every card has a "Move to…" button. On a desktop board it opens a menu of the other columns; in the compact layout it opens a bottom sheet listing every stage with its count, the card's own stage disabled. It is the touch and screen reader alternative to dragging and announces the result. |
 
@@ -88,7 +88,7 @@ Header extras, all optional and additive: `oncollapsechange` gives each header a
 | Alt+Shift+Up, Alt+Shift+Down | Send the card to the top or the bottom (`drop="position"`) |
 | X, Shift+X, Ctrl/Cmd+A, Escape | Select, add, select the column, clear |
 | Space | Open the peek (with `peek`); otherwise lift the card |
-| Enter | Lift the card (follow the link on a link card) |
+| Enter | Open the card (`onopen`, or the link of a link card); without either, lift it |
 
 A `peek` snippet previews the card: Space opens it as a non-modal dialog beside the card, Escape or a press outside closes it, and a drag closes it too. With `peek`, Space no longer lifts; Enter does, and a link card is moved by drag or the "Move to…" menu. `edgeFade` brings back the fade on the board edge that hides columns (off by default; the stage arrows stay either way).
 
@@ -147,6 +147,14 @@ Tokens, on the board or an ancestor: `--ca-kanban-card-bg`, `--ca-kanban-card-bg
 `density="compact"` (`comfortable` by default) tightens the card padding from 8/12 to 6/10, the gap between cards and the chips (18px), which fits at least a fifth more cards in the same height; under a coarse pointer and in the phone layout the card keeps its 44px target. A product can pick it from a [display options](/docs/display/kanban/) popover.
 
 `moveVisibility="hover"` takes the "Move to…" button out of the row for a fine pointer: it sits in the card corner (28px), shows on hover, on focus inside the card and while its menu is open, and stays in the tab order. Its room is always reserved: the card body pads by `--ca-kanban-move-gutter` (also published on each card, so a card snippet can pad its own title row with `padding-inline-end: var(--ca-kanban-move-gutter)`), so no text is covered, nothing moves when it appears and the card height is the same at rest, on hover and on focus. Touch and the phone layout keep the button in the row at 44px.
+
+## Opening a card
+
+`onopen={(card) => (openId = card.id)}` makes the card body a button that opens it: a click or Enter calls it, Space lifts the card, and a drag never calls it, even when the card is dropped back where it was. With `canMove={false}` the body stays a button and Space opens too. With `peek`, Space peeks and Enter opens. A press on a control of your own inside the card (a link, a button) is that control's. A card with a `cardHref` follows its link instead.
+
+```svelte
+<Kanban {columns} getId={(c) => c.id} {onmove} onopen={(card) => (openId = card.id)} {card} />
+```
 
 ## Cards that are links
 
@@ -261,6 +269,7 @@ export const m = {
   { name: "density", type: "'comfortable' | 'compact'", default: "'comfortable'", description: "`compact` tightens card padding, the gap and chips (about a fifth more cards per screen)." },
   { name: "moveVisibility", type: "'always' | 'hover'", default: "'always'", description: "`hover`: with a fine pointer the Move to button shows on hover or focus, its room always reserved. Touch keeps it in the row." },
   { name: "cardChrome", type: "'box' | 'none'", default: "'box'", description: "`none` removes the card's border and background: the `card` snippet owns its chrome." },
+  { name: "onopen", type: "(card: T) => void", default: "undefined", description: "A click or Enter on a card body; Space still lifts, a drag never calls it." },
   { name: "cardHref", type: "(card: T) => string | undefined", default: "undefined", description: "Link target of a card: its body becomes an `<a href>`. Enter follows the link, Space lifts." },
   { name: "swipeStages", type: "boolean", default: "true", description: "Mobile: the stages are a swipeable, scroll-snapped track and the tabs follow it. `false`: one column at a time." },
   { name: "value", type: "string", default: "undefined", description: "Mobile: the stage shown. Without it the board opens on the first stage with cards, not on an empty first stage. The active tab is always scrolled into the strip." },

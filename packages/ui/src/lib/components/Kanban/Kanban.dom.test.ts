@@ -1,9 +1,10 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { createRawSnippet } from "svelte";
 import {
 	byRole,
 	checkA11y,
 	click,
+	press,
 	render,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Kanban from "./Kanban.svelte";
@@ -96,5 +97,54 @@ describe("Kanban rows, folded stage (#1820)", () => {
 			cells.filter((c) => !c.hasAttribute("data-collapsed")).every((c) => !c.dataset.label)
 		).toBe(true);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});
+
+describe("Kanban onopen (#2331)", () => {
+	const open = (props: Record<string, unknown> = {}) => {
+		const onopen = mock();
+		const screen = compactBoard({ onopen, compact: false, ...props });
+		const body = () => screen.container.querySelector<HTMLElement>(".ca-kanban__body")!;
+		return { ...screen, onopen, body };
+	};
+	const opened = (onopen: ReturnType<typeof mock>) => onopen.mock.calls.map((c) => lead(c[0]).id);
+	const pointer = (target: EventTarget, type: string, x: number) =>
+		target.dispatchEvent(
+			new PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, clientX: x })
+		);
+
+	it("a click and Enter open the card; Space lifts it", async () => {
+		const { container, onopen, body } = open();
+		await click(body());
+		await press(body(), "Enter");
+		expect(opened(onopen)).toEqual(["a", "a"]);
+		expect(container.querySelector("[data-dnd-dragging]")).toBeNull();
+		expect(await checkA11y(container)).toHaveNoViolations();
+		await press(body(), " ");
+		expect(container.querySelector("[data-dnd-dragging]")).not.toBeNull();
+		await press(body(), "Escape");
+		expect(onopen).toHaveBeenCalledTimes(2);
+	});
+
+	it("a drag released on the same card does not open it", async () => {
+		const { onopen, body } = open();
+		pointer(body(), "pointerdown", 0);
+		pointer(document, "pointermove", 40);
+		// The hand is still down: the click comes long after the drag began.
+		await new Promise((done) => setTimeout(done));
+		pointer(document, "pointerup", 40);
+		await click(body());
+		expect(onopen).not.toHaveBeenCalled();
+		await new Promise((done) => setTimeout(done));
+		await click(body());
+		expect(opened(onopen)).toEqual(["a"]);
+	});
+
+	it("a board that cannot move still opens with Enter and Space", async () => {
+		const { onopen, body } = open({ canMove: false });
+		expect(body().getAttribute("role")).toBe("button");
+		await press(body(), "Enter");
+		await press(body(), " ");
+		expect(opened(onopen)).toEqual(["a", "a"]);
 	});
 });

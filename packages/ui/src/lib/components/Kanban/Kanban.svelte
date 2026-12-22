@@ -92,6 +92,8 @@
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   import DropdownMenuLabel from '../DropdownMenu/DropdownMenuLabel.svelte';
   import KanbanPicker from './KanbanPicker.svelte';
+  import { boardPan } from './board-pan.js';
+  import { openedByClick, openedByKey } from './card-open.js';
   import { sectionHeadingLevel } from '../PageShell/heading-context.js';
   import { propertyVisible, type DisplayProperties } from '../DisplayOptions/properties.js';
 
@@ -202,6 +204,11 @@
      */
     cardHref?: (card: T) => string | undefined;
     /**
+     * Opens a card: a click or Enter on its body calls it, Space still lifts the card (and opens it too with
+     * `canMove={false}`); a drag never calls it. A card with a `cardHref` follows its link instead.
+     */
+    onopen?: (card: T) => void;
+    /**
      * Mobile only. `true` (default): the stages are one horizontal swipe track (scroll-snap, one column per
      * screen) and the tab strip follows it. `false`: one column at a time, the tab strip is the only way
      * to change stage.
@@ -268,6 +275,7 @@
     moveVisibility = 'always',
     cardChrome = 'box',
     cardHref,
+    onopen,
     swipeStages = true,
     value,
     onvaluechange,
@@ -553,65 +561,6 @@
     queueMicrotask(measureFade);
   });
 
-  // ── Board pan (mouse on the background) and wheel → sideways ──────────────
-  function pan(node: HTMLElement) {
-    let id = -1;
-    let startX = 0;
-    let startLeft = 0;
-    const onDown = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      // Only the empty background pans (the board itself, never a column, card or control).
-      if (e.target !== node) return;
-      id = e.pointerId;
-      startX = e.clientX;
-      startLeft = node.scrollLeft;
-      node.setAttribute('data-panning', '');
-    };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      node.scrollLeft = startLeft - (e.clientX - startX);
-    };
-    const onUp = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      id = -1;
-      node.removeAttribute('data-panning');
-    };
-    // `wheelPan="horizontal"`: a vertical wheel over the gaps scrolls the board sideways; trackpad deltaX and
-    // wheels over a column list (which scrolls itself) stay native. `native` leaves only Shift+wheel to us. The target is decided on the first tick of a
-    // gesture and held until the wheel rests (160 ms between event.timeStamp values, not between handler runs: a main
-    // thread busy for longer delivers the queued ticks late but stamped close together, #1412): the board
-    // slides under a still cursor, and re-deciding per event handed the rest of the gesture to the list now under it (#1049).
-    // Shift+wheel is always sideways, over a list too.
-    let lock: 'board' | 'native' | null = null;
-    let lastTick = -Infinity;
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return;
-      if (e.timeStamp - lastTick > 160) lock = null;
-      lastTick = e.timeStamp;
-      const vertical = Math.abs(e.deltaY) > Math.abs(e.deltaX);
-      if (lock === null) {
-        const inList = (e.target as Element).closest('.ca-kanban__list');
-        const listScrolls = !!inList && inList.scrollHeight > inList.clientHeight;
-        lock = vertical && (e.shiftKey || (wheelPan === 'horizontal' && !listScrolls)) ? 'board' : 'native';
-      }
-      if (lock !== 'board' || !vertical || node.scrollWidth <= node.clientWidth) return;
-      e.preventDefault();
-      node.scrollLeft += e.deltaY;
-    };
-    node.addEventListener('pointerdown', onDown);
-    document.addEventListener('pointermove', onMove);
-    document.addEventListener('pointerup', onUp);
-    document.addEventListener('pointercancel', onUp);
-    node.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      node.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerup', onUp);
-      document.removeEventListener('pointercancel', onUp);
-      node.removeEventListener('wheel', onWheel);
-    };
-  }
-
   // ── Per-column infinite scroll ────────────────────────────────────────────
   function nearEndWatch(node: HTMLElement, getColumn: () => KanbanColumn<T>) {
     let asked = -1;
@@ -634,9 +583,18 @@
     onloadmore?.(c.id);
   }
 
-  // Shift+click adds a card to the selection and does not follow a link.
+  const openCard = (id: string) => {
+    const hit = byId(id);
+    if (hit) onopen?.(hit.card);
+  };
+
+  // A click opens a card; Shift+click adds it to the selection instead, and does not follow a link.
   function onBoardClick(e: MouseEvent) {
-    if (selection !== 'multiple' || !e.shiftKey || !(e.target instanceof Element)) return;
+    if (!(e.target instanceof Element)) return;
+    if (selection !== 'multiple' || !e.shiftKey) {
+      const id = onopen && openedByClick(e);
+      return id ? openCard(id) : undefined;
+    }
     const id = e.target.closest<HTMLElement>('[data-card-id]')?.dataset.cardId;
     if (id === undefined) return;
     e.preventDefault();
@@ -710,6 +668,10 @@
     if (peek && e.key === ' ' && !e.altKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       return peekId === cardId ? closePeek() : openPeek(cardId);
+    }
+    if (onopen && openedByKey(e, body, canMove)) {
+      e.preventDefault();
+      return openCard(cardId);
     }
     if (canMove && drop === 'position' && column && e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
@@ -872,11 +834,11 @@
             group: 'kanban',
             label: cellLabel(c, row),
             drop,
-            // A link card keeps Enter for the link (Space lifts); the body is then the handle, because an
-            // anchor is neither the item nor a button.
+            // A card that opens keeps Enter for that (Space lifts). A link body is also the handle, because
+            // an anchor is neither the item nor a button.
             handle: cardHref ? '.ca-kanban__body, .ca-kanban__grip' : undefined,
             instantTouch: showGrip ? '.ca-kanban__grip' : undefined,
-            liftKeys: peek ? (cardHref ? [] : ['Enter']) : cardHref ? [' '] : undefined,
+            liftKeys: peek ? (cardHref || onopen ? [] : ['Enter']) : cardHref || onopen ? [' '] : undefined,
             disabled: !canMove,
             getItems: () => itemsIn(c, row).map(getId),
             navigate: row ? (key) => neighbourCell(c, row, key) : undefined,
@@ -924,12 +886,12 @@
                   <a class="ca-kanban__body" {href} aria-describedby={describedby} draggable="false">
                     {@render card(item, { dragging: dnd.active === id, active: dnd.active !== null, visible })}
                   </a>
-                {:else if canMove}
+                {:else if canMove || (onopen && !href)}
                   <div
                     class="ca-kanban__body"
                     tabindex="0"
                     role="button"
-                    aria-describedby={describedby}
+                    aria-describedby={canMove ? describedby : undefined}
                     aria-haspopup={peek ? 'dialog' : undefined}
                     aria-expanded={peek ? peekId === id : undefined}
                   >
@@ -1117,7 +1079,7 @@
 
   <!-- Delegated arrow keys for the focusable card bodies inside; the board itself is not a control. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach pan} {@attach dnd.scroller(() => ({ axis: 'x', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || (mobile && !swipeStages), exclusive: autoScroll === false }))} {@attach dnd.scroller(() => ({ axis: 'y', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || !(rowsOn && !mobile), exclusive: autoScroll === false }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown} onclick={onBoardClick}>
+  <div bind:this={board} class="ca-kanban__board" data-dragging={dnd.active !== null ? '' : undefined} {@attach boardPan(() => wheelPan)} {@attach dnd.scroller(() => ({ axis: 'x', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || (mobile && !swipeStages), exclusive: autoScroll === false }))} {@attach dnd.scroller(() => ({ axis: 'y', edge: autoScroll ? autoScroll.edge : undefined, speed: autoScroll ? autoScroll.speed : undefined, disabled: autoScroll === false || !(rowsOn && !mobile), exclusive: autoScroll === false }))} {@attach (node) => (swipe && shownKey ? trackSync(node) : undefined)} onscroll={measureFade} onkeydown={onBoardKeydown} onclick={onBoardClick}>
     {#if rowsOn && !mobile}
       <div class="ca-kanban__grid" role="table" aria-label={t().kanban.rows} style:--ca-kanban-tracks={tracks}>
         <div class="ca-kanban__colheads" role="row">

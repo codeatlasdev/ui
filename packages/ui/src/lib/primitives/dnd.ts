@@ -12,6 +12,7 @@
 // the shared live region (`announce`).
 
 import { announce } from "../utils/announce.js";
+import { swallowDropClick } from "./dnd-click.js";
 
 /** Where an item sits: a container id and an index inside it (zones use index 0). */
 export interface DndPosition {
@@ -778,10 +779,7 @@ export function createDnd(options: DndOptions = {}): DndController {
 			s.pointerId = pointerId;
 			startPointerDrag(s, x, y);
 			trackPointer(s);
-			// A click right after the drag must not activate the item.
-			const swallow = (ev: Event) => ev.stopPropagation();
-			itemEl.addEventListener("click", swallow, { capture: true, once: true });
-			setTimeout(() => itemEl.removeEventListener("click", swallow, true), 0);
+			swallowDropClick(itemEl, pointerId);
 		};
 		const pre = (ev: PointerEvent) => {
 			if (ev.pointerId !== pointerId) return;
