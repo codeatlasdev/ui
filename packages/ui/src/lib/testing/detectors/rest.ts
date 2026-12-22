@@ -26,3 +26,9 @@ export const rest = () => {
 	for (const a of document.getAnimations())
 		if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
 };
+
+/** After a viewport or media change is put back: the page as a visitor who changed nothing sees it. */
+export const atRest = async (run: (fn: () => unknown) => Promise<unknown>) => {
+	await run(settle);
+	await run(rest);
+};
