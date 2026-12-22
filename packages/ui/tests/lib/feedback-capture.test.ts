@@ -117,3 +117,56 @@ describe("network buffer", () => {
 		expect(g.fetch).toBe(real);
 	});
 });
+
+describe("uncaught errors (#2354)", () => {
+	function page() {
+		const { c } = fakeConsole();
+		const target = new EventTarget();
+		const g = {
+			console: c,
+			addEventListener: target.addEventListener.bind(target),
+			removeEventListener: target.removeEventListener.bind(target),
+		};
+		const emit = (type: string, fields: object) =>
+			target.dispatchEvent(Object.assign(new Event(type), fields));
+		return { c, emit, cap: createFeedbackCapture({ globals: g }) };
+	}
+
+	it("records an uncaught error and an unhandled rejection, redacted", () => {
+		const { cap, emit } = page();
+		cap.start();
+		const error = new Error("boom for a@b.com");
+		emit("error", { error, message: error.message });
+		emit("unhandledrejection", { reason: "denied to c@d.com" });
+		emit("error", { error: null, message: "Script error." });
+		const lines = cap.consoleLines();
+		expect(lines.map((l) => l.level)).toEqual(["error", "error", "error"]);
+		expect(lines[0].text).toStartWith("Uncaught ");
+		expect(lines[0].text).toContain("boom for [email]");
+		expect(lines[1].text).toBe("Unhandled rejection: denied to [email]");
+		expect(lines[2].text).toBe("Uncaught Script error.");
+		cap.stop();
+	});
+
+	it("an error also written to console.error is kept once, in either order", () => {
+		const { c, cap, emit } = page();
+		cap.start();
+		const first = new Error("first");
+		c.error(first);
+		emit("error", { error: first, message: "first" });
+		const second = new Error("second");
+		emit("unhandledrejection", { reason: second });
+		c.error("Uncaught (in promise)", second);
+		expect(cap.consoleLines()).toHaveLength(2);
+		cap.stop();
+	});
+
+	it("stop() removes the listeners", () => {
+		const { cap, emit } = page();
+		cap.start();
+		cap.stop();
+		emit("error", { error: new Error("late"), message: "late" });
+		emit("unhandledrejection", { reason: "late" });
+		expect(cap.consoleLines()).toEqual([]);
+	});
+});
