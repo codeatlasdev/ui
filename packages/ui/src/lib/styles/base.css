@@ -343,7 +343,7 @@ html[data-ca-native] .ca-selectable * {
     .ca-alert__close, .ca-install__close, .ca-toast__action, .ca-toast__close, .ca-btn, .ca-icon-btn, .ca-combobox__trigger, .ca-collapsible__trigger,
     .ca-tooltip__trigger, .ca-rail-btn, .ca-locale, .ca-toggle-group__item, .ca-dt-pagination__btn,
     .ca-table-sort, .ca-table-group__toggle, .ca-tf__reveal,
-    .ca-carousel__nav, .ca-carousel__play,
+    .ca-carousel__nav, .ca-carousel__play, .ca-auth__mobile-brand,
     .pass-btn, .glass-btn, .glass-btn-prominent, .glass-btn-clear
   ) {
     position: relative;
@@ -355,7 +355,7 @@ html[data-ca-native] .ca-selectable * {
     .ca-alert__close, .ca-install__close, .ca-toast__action, .ca-toast__close, .ca-btn, .ca-icon-btn, .ca-combobox__trigger, .ca-collapsible__trigger,
     .ca-tooltip__trigger, .ca-rail-btn, .ca-locale, .ca-toggle-group__item, .ca-dt-pagination__btn,
     .ca-table-sort, .ca-table-group__toggle, .ca-tf__reveal,
-    .ca-carousel__nav, .ca-carousel__play,
+    .ca-carousel__nav, .ca-carousel__play, .ca-auth__mobile-brand,
     .pass-btn, .glass-btn, .glass-btn-prominent, .glass-btn-clear
   )::after {
     content: "";

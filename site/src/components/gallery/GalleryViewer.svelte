@@ -17,12 +17,12 @@
 	} from "@codeatlasdev/ui";
 	import { CodeSnippet } from "@codeatlasdev/ui/code";
 	import { ArrowLeft, ArrowRight, Check, ExternalLink, Moon, RotateCcw, Sun } from "@lucide/svelte";
-	import type { Component } from "svelte";
-	import { onMount } from "svelte";
+	import { type Component, onMount } from "svelte";
 	import type { IndexEntry } from "../../../../packages/ui/scripts/index-build";
 	import type { GalleryItem } from "~/lib/gallery-items";
 	import { type AnatomyPart, buildPrompt, type ItemRecord } from "~/lib/item-tabs";
 	import { loadDemo, loadSource } from "./demo-loader";
+	import DemoMount from "./DemoMount.svelte";
 	import { ensureDemoSession } from "./demo-session";
 	import { copyText, parsePicks } from "./picks";
 	import { stageUrl, type StageScheme } from "./stage-protocol";
@@ -267,7 +267,7 @@
 						<PreviewStage {label} bind:width {scheme} preset={preset || undefined} height={stageHeight} widths={WIDTHS}>
 							{#snippet toolbar()}{@render stageTools()}{/snippet}
 							{#if Demo}
-								<Demo />
+								<DemoMount demo={Demo} path={item.path} />
 							{:else if failed}
 								<p class="viewer__note">This demo has no preview. See the docs link.</p>
 							{/if}

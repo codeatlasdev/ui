@@ -20,7 +20,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["EmptyState", "Kanban", "Screen"],
+		"components": ["Avatar", "EmptyState", "Kanban", "Screen"],
 		"aliases": ["pipeline", "kanban page", "board page"],
 		"related": ["5057"],
 		"a11y": {

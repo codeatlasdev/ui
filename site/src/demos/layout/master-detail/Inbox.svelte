@@ -34,6 +34,7 @@
 </div>
 
 <style>
+  /* Demo frame only: in a route the page gives MasterDetail its height. */
   .frame { width: 100%; height: 22rem; border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-lg); overflow: hidden; }
   .list { list-style: none; margin: 0; padding: 0; }
   .row { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ca-space-0-5); width: 100%; padding: var(--ca-space-3) var(--ca-space-4); background: none; border: 0; color: inherit; text-align: start; cursor: pointer; }
