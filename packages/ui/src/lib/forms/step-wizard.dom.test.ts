@@ -106,3 +106,35 @@ describe("StepWizard list step and its open item (#2322)", () => {
 		expect((await until(() => input())).value).toBe("");
 	});
 });
+
+describe("StepList: a way out of the open item (#2322)", () => {
+	it("Discard drops a half-filled new item and returns to the list", async () => {
+		const { form, screen, button, input, add } = setup();
+		await add("A");
+		await button("+ Add another item");
+		await fill(input(1), "3");
+		await button("Discard");
+		expect(screen.queryByRole("button", { name: "Add item" })).toBeNull();
+		await button("Continue");
+		expect(names(form.values.items)).toEqual(["A"]);
+		expect(form.index).toBe(2);
+	});
+
+	it("Discard keeps an item as it was before the change", async () => {
+		const { form, button, input, add } = setup();
+		await add("A");
+		await button("Change item 1");
+		await fill(input(), "A2");
+		await button("Discard");
+		expect(names(form.values.items)).toEqual(["A"]);
+	});
+
+	it("Discard empties the first item of a list, and is absent while untouched", async () => {
+		const { screen, button, input } = setup(0);
+		expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+		await fill(input(), "A");
+		await button("Discard");
+		expect(input().value).toBe("");
+		expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+	});
+});

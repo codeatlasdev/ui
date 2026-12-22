@@ -1,0 +1,86 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-3);
+      min-width: 0;
+    }
+    .ca-step-list__form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-3);
+    }
+    .ca-step-list__field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-1);
+    }
+    .ca-step-list__label {
+      font-size: var(--ca-font-size-label);
+      font-weight: var(--ca-font-weight-medium);
+      color: var(--ca-text-primary);
+    }
+    .ca-step-list__control {
+      font-size: var(--ca-input-font-size);
+    }
+    .ca-step-list__control[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
+    .ca-step-list__error {
+      margin: 0;
+      color: var(--ca-semantic-error);
+      font-size: var(--ca-font-size-body2);
+    }
+    .ca-step-list__count {
+      margin: 0;
+      font-size: var(--ca-font-size-label);
+      color: var(--ca-text-secondary);
+    }
+    .ca-step-list__items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-2);
+    }
+    .ca-step-list__item {
+      display: flex;
+      align-items: center;
+      gap: var(--ca-space-2);
+      min-height: var(--ca-touch-target);
+      padding: var(--ca-space-1) var(--ca-space-3);
+      border-radius: var(--ca-radius-md);
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+      background: var(--ca-surface-raised, var(--ca-field-bg));
+    }
+    .ca-step-list__item-text {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: var(--ca-text-primary);
+    }
+    .ca-step-list__btn {
+      flex: none;
+      min-height: var(--ca-touch-target);
+      min-width: var(--ca-touch-target);
+      padding: 0 var(--ca-space-3);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
+      border-radius: var(--ca-radius-md);
+      background: transparent;
+      color: var(--ca-text-primary);
+      font: inherit;
+      font-size: var(--ca-font-size-body2);
+      cursor: pointer;
+    }
+    .ca-step-list__btn:hover { background: var(--ca-action-hover); }
+    .ca-step-list__btn--primary {
+      background: var(--ca-brand-fill);
+      border-color: var(--ca-brand-fill);
+      color: var(--ca-brand-contrast);
+    }
+    .ca-step-list__btn--danger { color: var(--ca-semantic-error); }
+    .ca-step-list__btn--add {
+      border-style: dashed;
+      color: var(--ca-brand-text);
+    }
+}

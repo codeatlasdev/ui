@@ -60,7 +60,7 @@ A search that never guesses. The text typed is always offered as a new entry ("N
 
 ## StepList
 
-A step that collects items: a form for one item, then a summary with Change, Remove and "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. `fields` can be an array or a function of the answers so far; a field has `default`, `required`, `type` (`text`, `number`, `choice`) and its own `summary(value)` text. A message about a field is a `role="alert"` that scrolls into view; `min` (default 1) is the fewest items.
+A step that collects items: a form for one item, then a summary with Change, Remove and "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. **Discard**, beside the add button, drops a half-filled item or the changes to one. `fields` can be an array or a function of the answers so far; a field has `default`, `required`, `type` (`text`, `number`, `choice`) and its own `summary(value)` text. A message about a field is a `role="alert"` that scrolls into view; `min` (default 1) is the fewest items.
 
 **The open item is never dropped.** In the wizard, Continue adds or saves the item in the form first; an incomplete one keeps the step and shows the field's message, and a form nobody touched adds nothing. Back or a chip adds nothing: the item stays open, as typed, for when the person returns (it is not part of the saved draft). A `StepList` of your own has the same two tools: call `settle()` on its `bind:this` before leaving (`false` means stay), and `bind:pending` to keep the open item (`{ item, index }`, or `null`) across a remount.
 

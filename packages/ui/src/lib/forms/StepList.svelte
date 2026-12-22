@@ -1,5 +1,6 @@
 <script lang="ts">
   import './step-control.css';
+  import './step-list.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
@@ -104,6 +105,18 @@
     return !open || commit();
   }
 
+  /** The way out of a half-filled item: back to the list, or to an empty form when there is none. */
+  async function discard() {
+    draft = blank();
+    editing = null;
+    problem = null;
+    pending = null;
+    if (items.length === 0) return focusField(fields[0]?.id);
+    mode = 'summary';
+    await tick();
+    summaryHead?.focus({ preventScroll: true });
+  }
+
   async function startNew() {
     draft = blank();
     editing = null;
@@ -183,6 +196,9 @@
       <button type="button" class="ca-step-list__btn ca-step-list__btn--primary" onclick={commit}>
         {editing === null ? t().stepWizard.addItem : t().stepWizard.saveItem}
       </button>
+      {#if open || items.length > 0}
+        <button type="button" class="ca-step-list__btn" onclick={discard}>{t().stepWizard.discardItem}</button>
+      {/if}
     </div>
   {:else}
     <p bind:this={summaryHead} class="ca-step-list__count" tabindex="-1">{t().stepWizard.items(items.length)}</p>
@@ -198,92 +214,3 @@
     <button type="button" class="ca-step-list__btn ca-step-list__btn--add" onclick={startNew}>{t().stepWizard.addAnother}</button>
   {/if}
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-step-list {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-3);
-      min-width: 0;
-    }
-    .ca-step-list__form {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-3);
-    }
-    .ca-step-list__field {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-1);
-    }
-    .ca-step-list__label {
-      font-size: var(--ca-font-size-label);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-primary);
-    }
-    .ca-step-list__control {
-      font-size: var(--ca-input-font-size);
-    }
-    .ca-step-list__control[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
-    .ca-step-list__error {
-      margin: 0;
-      color: var(--ca-semantic-error);
-      font-size: var(--ca-font-size-body2);
-    }
-    .ca-step-list__count {
-      margin: 0;
-      font-size: var(--ca-font-size-label);
-      color: var(--ca-text-secondary);
-    }
-    .ca-step-list__items {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-    }
-    .ca-step-list__item {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      min-height: var(--ca-touch-target);
-      padding: var(--ca-space-1) var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-raised, var(--ca-field-bg));
-    }
-    .ca-step-list__item-text {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      color: var(--ca-text-primary);
-    }
-    .ca-step-list__btn {
-      flex: none;
-      min-height: var(--ca-touch-target);
-      min-width: var(--ca-touch-target);
-      padding: 0 var(--ca-space-3);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-md);
-      background: transparent;
-      color: var(--ca-text-primary);
-      font: inherit;
-      font-size: var(--ca-font-size-body2);
-      cursor: pointer;
-    }
-    .ca-step-list__btn:hover { background: var(--ca-action-hover); }
-    .ca-step-list__btn--primary {
-      background: var(--ca-brand-fill);
-      border-color: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
-    }
-    .ca-step-list__btn--danger { color: var(--ca-semantic-error); }
-    .ca-step-list__btn--add {
-      border-style: dashed;
-      color: var(--ca-brand-text);
-    }
-}
-</style>
