@@ -6,7 +6,8 @@
   import { stepWizard } from '../i18n/groups/stepWizard.js';
   import { announce } from '../utils/announce.js';
   import { focusTextField } from '../actions/autofocus.js';
-  import { isEmptyAnswer, parseDecimalBR } from './step-logic.js';
+  import { isEmptyAnswer } from './step-logic.js';
+  import { blankItem, openItem, summarizeItem, verifyItem, type StepListPending } from './step-list-item.js';
   import type { StepListField } from './step-form.svelte.js';
   const t = useMessages(stepWizard);
 
@@ -17,13 +18,15 @@
    * StepList: a step that collects items. A form for one item, then a summary with Change / Remove and
    * "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. The fields
    * can start with a default value and read their own way in the summary. A message about a field is a
-   * `role="alert"` that scrolls into view.
+   * `role="alert"` that scrolls into view. `settle()` adds or saves the open item before the person leaves.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class' | 'aria-labelledby' | 'role'> {
     fields: readonly StepListField[];
     /** The items added so far (bindable). */
     items?: StepListItem[];
     onchange?: (items: StepListItem[]) => void;
+    /** The item open in the form and not yet added, `null` when there is none (bindable). Pass it back to reopen it. */
+    pending?: StepListPending | null;
     labelledby?: string;
     describedby?: string;
     autofocus?: boolean;
@@ -34,6 +37,7 @@
     fields,
     items = $bindable([]),
     onchange,
+    pending = $bindable(null),
     labelledby,
     describedby,
     autofocus = false,
@@ -44,10 +48,15 @@
   const uid = $props.id();
   const fieldId = (f: StepListField) => `${uid}-f-${f.id}`;
 
-  const blank = (): StepListItem => Object.fromEntries(fields.map((f) => [f.id, f.default ?? '']));
-  let draft = $state<StepListItem>(untrack(blank));
-  let editing = $state<number | null>(null);
-  let mode = $state<'form' | 'summary'>(untrack(() => (items.length > 0 ? 'summary' : 'form')));
+  const blank = () => blankItem(fields);
+  const start = untrack(() => pending);
+  let draft = $state<StepListItem>(untrack(() => (start ? { ...start.item } : blank())));
+  let editing = $state<number | null>(untrack(() => (start?.index != null && start.index < items.length ? start.index : null)));
+  let mode = $state<'form' | 'summary'>(untrack(() => (!start && items.length > 0 ? 'summary' : 'form')));
+  const open = $derived(mode === 'form' ? openItem(draft, editing, items, fields) : null);
+  $effect(() => {
+    pending = open;
+  });
   let problem = $state<{ id: string; message: string } | null>(null);
   let alertEl = $state<HTMLElement | null>(null);
   let summaryHead = $state<HTMLElement | null>(null);
@@ -67,27 +76,13 @@
     else el?.focus({ preventScroll: true });
   }
 
-  /** The message for the first field that is not right, or `null`. */
-  function verify(): { id: string; message: string } | null {
-    for (const f of fields) {
-      const v = draft[f.id] ?? '';
-      if (isEmptyAnswer(v)) {
-        if (f.required === false) continue;
-        return { id: f.id, message: `${f.label}: ${t().stepWizard.required}` };
-      }
-      if (f.type === 'number' && Number.isNaN(parseDecimalBR(v))) {
-        return { id: f.id, message: `${f.label}: ${t().stepWizard.invalidNumber}` };
-      }
-    }
-    return null;
-  }
-
-  async function commit() {
-    const bad = verify();
-    problem = bad;
-    if (bad) {
-      await tick();
-      return focusField(bad.id);
+  /** Adds or saves the item in the form; `false` when a field is not right (its message shows). */
+  function commit(): boolean {
+    problem = verifyItem(draft, fields, t().stepWizard);
+    if (problem) {
+      const { id } = problem;
+      void tick().then(() => focusField(id));
+      return false;
     }
     const next = editing === null ? [...items, { ...draft }] : items.map((it, i) => (i === editing ? { ...draft } : it));
     items = next;
@@ -95,8 +90,18 @@
     draft = blank();
     editing = null;
     mode = 'summary';
-    await tick();
-    summaryHead?.focus({ preventScroll: true });
+    // Now, not in the effect: a caller that leaves the step at once unmounts the list first.
+    pending = null;
+    void tick().then(() => summaryHead?.focus({ preventScroll: true }));
+    return true;
+  }
+
+  /**
+   * Call before leaving the list: adds or saves a touched item. `false` when it is incomplete, with the field's
+   * message on screen; `true` otherwise, also for an untouched form.
+   */
+  export function settle(): boolean {
+    return !open || commit();
   }
 
   async function startNew() {
@@ -134,19 +139,7 @@
     const order = [...fields.slice(at + 1), ...fields.slice(0, at)];
     const open = order.find((x) => x.required !== false && isEmptyAnswer(draft[x.id] ?? ''));
     if (open) focusField(open.id);
-    else void commit();
-  }
-
-  function summarize(it: StepListItem): string {
-    return fields
-      .map((f) => {
-        const v = it[f.id] ?? '';
-        if (isEmptyAnswer(v)) return '';
-        if (f.summary) return f.summary(v);
-        return f.type === 'choice' ? (f.options?.find((o) => o.value === v)?.label ?? v) : v;
-      })
-      .filter(Boolean)
-      .join(' · ');
+    else commit();
   }
 </script>
 
@@ -196,7 +189,7 @@
     <ul class="ca-step-list__items">
       {#each items as it, i}
         <li class="ca-step-list__item">
-          <span class="ca-step-list__item-text">{summarize(it)}</span>
+          <span class="ca-step-list__item-text">{summarizeItem(it, fields)}</span>
           <button type="button" class="ca-step-list__btn" aria-label={t().stepWizard.changeItem(i + 1)} onclick={() => change(i)}>{t().stepWizard.change}</button>
           <button type="button" class="ca-step-list__btn ca-step-list__btn--danger" aria-label={t().stepWizard.removeItem(i + 1)} onclick={() => remove(i)}>×</button>
         </li>
