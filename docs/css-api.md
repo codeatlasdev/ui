@@ -239,7 +239,7 @@ Tokens: `--ca-combobox-max-height` (the list scrolls past it, default `240px`).
 
 ## CommandPalette
 
-`.ca-cmd-dialog` `.ca-cmd-empty` `.ca-cmd-error` `.ca-cmd-group__label` `.ca-cmd-group` `.ca-cmd-item--active` `.ca-cmd-item__description` `.ca-cmd-item__icon` `.ca-cmd-item__label` `.ca-cmd-item__module` `.ca-cmd-item` `.ca-cmd-list` `.ca-cmd-loading` `.ca-cmd-overlay` `.ca-cmd-search__hint` `.ca-cmd-search__icon` `.ca-cmd-search__input` `.ca-cmd-search__spinner` `.ca-cmd-search` `.ca-cmd-slide-in` `.ca-cmd-slide-out` `.ca-cmd-trigger__kbd` `.ca-cmd-trigger__label` `.ca-cmd-trigger`
+`.ca-cmd-dialog` `.ca-cmd-empty` `.ca-cmd-error` `.ca-cmd-group__label` `.ca-cmd-group` `.ca-cmd-item--active` `.ca-cmd-item--danger` `.ca-cmd-item__shortcut` `.ca-cmd-item__description` `.ca-cmd-item__icon` `.ca-cmd-item__label` `.ca-cmd-item__module` `.ca-cmd-item` `.ca-cmd-list` `.ca-cmd-loading` `.ca-cmd-overlay` `.ca-cmd-search__hint` `.ca-cmd-search__icon` `.ca-cmd-search__input` `.ca-cmd-search__spinner` `.ca-cmd-search` `.ca-cmd-slide-in` `.ca-cmd-slide-out` `.ca-cmd-trigger__kbd` `.ca-cmd-trigger__label` `.ca-cmd-trigger`
 
 Tokens: `--ca-palette-width` (widest the palette grows, default `560px`).
 
