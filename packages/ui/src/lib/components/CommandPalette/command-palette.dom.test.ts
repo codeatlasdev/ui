@@ -9,7 +9,7 @@ import {
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
-import CommandPalette, { type CommandResult } from "./CommandPalette.svelte";
+import CommandPalette from "./CommandPalette.svelte";
 
 const Icon = createRawSnippet(() => ({ render: () => "<svg data-icon></svg>" }));
 const options = () => allByRole(document.body, "option");
@@ -42,7 +42,7 @@ describe("CommandPalette rows", () => {
 		expect(ran).toBe(1);
 	});
 
-	const results: CommandResult[] = [
+	const results: { id: string; label: string; [key: string]: unknown }[] = [
 		{ id: "1", label: "Invoice 1", path: "/i/1", icon: Icon as never, description: "Overdue" },
 		{ id: "2", label: "Invoice 2", path: "/i/2" },
 	];
@@ -53,7 +53,7 @@ describe("CommandPalette rows", () => {
 			open: true,
 			modules: [],
 			onNavigate: () => {},
-			onSelect: (r) => picked.push(r.id),
+			onSelect: (r: { id: string }) => picked.push(r.id),
 			search: async () => results,
 			searchDebounce: 0,
 		});
@@ -69,13 +69,15 @@ describe("CommandPalette rows", () => {
 
 	it("renders the result snippet inside the option (#2376)", async () => {
 		const paths: string[] = [];
-		const result = createRawSnippet<[CommandResult, { active: boolean }]>((r, state) => ({
-			render: () => `<b>${r().label}:${state().active}</b>`,
-		}));
+		const result = createRawSnippet<[{ id: string; label: string }, { active: boolean }]>(
+			(r, state) => ({
+				render: () => `<b>${r().label}:${state().active}</b>`,
+			})
+		);
 		render(CommandPalette, {
 			open: true,
 			modules: [],
-			onNavigate: (path) => paths.push(path),
+			onNavigate: (path: string) => paths.push(path),
 			search: async () => results,
 			searchDebounce: 0,
 			result,

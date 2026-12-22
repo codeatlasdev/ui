@@ -28,8 +28,8 @@ describe("SpreadsheetGrid (#2370)", () => {
 			label: "Prices",
 			columns,
 			rows,
-			onChange: (c) => changes.push(...c),
-			onpasteoverflow: (cells) => (overflow = cells),
+			onChange: (c: unknown[]) => changes.push(...c),
+			onpasteoverflow: (cells: unknown) => (overflow = cells),
 		});
 		paste(cell(container, "1:1"), "1\t2\n3\n4");
 		expect(changes).toHaveLength(1);
@@ -70,7 +70,8 @@ describe("SpreadsheetGrid (#2370)", () => {
 			label: "Prices",
 			columns,
 			rows,
-			onselectionchange: (b) => seen.push(`${b.r0}${b.r1}${b.c0}${b.c1}`),
+			onselectionchange: (b: { r0: number; r1: number; c0: number; c1: number }) =>
+				seen.push(`${b.r0}${b.r1}${b.c0}${b.c1}`),
 		});
 		expect(seen).toEqual([]);
 		cell(container, "0:0").focus();

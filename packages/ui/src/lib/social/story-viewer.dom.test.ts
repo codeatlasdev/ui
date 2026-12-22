@@ -6,7 +6,9 @@ import {
 	render,
 	until,
 } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
-import StoryViewer, { type StoryItem } from "./StoryViewer.svelte";
+import StoryViewer from "./StoryViewer.svelte";
+
+type StoryItem = { duration?: number; author?: string };
 
 const items: StoryItem[] = [{ duration: 7000, author: "Ana" }, { author: "Bia" }];
 const content = createRawSnippet<[StoryItem, number]>((_, i) => ({
