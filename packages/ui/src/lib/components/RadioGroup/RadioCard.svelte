@@ -123,6 +123,7 @@
   			inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main),
   			inset 0 0 0 calc(var(--ca-border-width-strong) * 2) var(--ca-surface-raised);
   	}
-  	:global(.ca-radio-card[data-drawn][data-disabled] > :not(input)) { opacity: 0.5; }
+  	/* Grey, not faded: a name the snippet draws stays legible. */
+  	:global(.ca-radio-card[data-drawn][data-disabled] > :not(input)) { filter: grayscale(1); }
 }
 </style>

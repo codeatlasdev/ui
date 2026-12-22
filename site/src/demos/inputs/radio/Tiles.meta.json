@@ -2,7 +2,7 @@
 	"summary": "Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.",
 	"use": "One choice among things people recognize by sight: a theme, a cover, a thumbnail, a layout.",
 	"spec": [
-		"`<RadioGroup variant=\"cards\" columns=\"6rem\"` with `aria-label=\"Page theme\"`: tiles of at least 6rem, as many per row as fit",
+		"`variant=\"cards\"` and `columns=\"6rem\"` with `aria-label=\"Page theme\"`: tiles of at least 6rem, as many per row as fit",
 		"The `item` snippet draws each tile from its own item: a round face, a line and a button in the theme's colours",
 		"`label` stays the accessible name of the radio; the selected tile has a ring drawn over the picture and keeps its size"
 	],

@@ -1,0 +1,12 @@
+Use @codeatlasdev/ui demo #5072 "Theme tiles" (inputs/radio).
+What it shows: Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring. When to use: One choice among things people recognize by sight: a theme, a cover, a thumbnail, a layout.
+Spec:
+- `variant="cards"` and `columns="6rem"` with `aria-label="Page theme"`: tiles of at least 6rem, as many per row as fit
+- The `item` snippet draws each tile from its own item: a round face, a line and a button in the theme's colours
+- `label` stays the accessible name of the radio; the selected tile has a ring drawn over the picture and keeps its size
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5072 Theme tiles → file, what changed, https://ui.codeatlas.com.br/docs/inputs/radio#theme-tiles; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5072.txt   Components API: ca-ui-mcp get_component(RadioGroup)
