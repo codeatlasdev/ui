@@ -180,7 +180,7 @@
       margin: 0;
       min-width: 0;
       max-width: 100%;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       font-size: var(--ca-stat-label-size, var(--ca-font-size-micro));
       font-weight: var(--ca-stat-label-weight, var(--ca-font-weight-semibold));
       color: var(--ca-text-secondary);
@@ -200,9 +200,9 @@
       gap: var(--ca-space-1);
       margin: var(--ca-space-0-5) 0 0;
       /* One line while it fits; a value wider than its tile (a range, 200% text, WCAG 1.4.12 spacing) wraps
-         instead of running into the next tile (#1865). */
+         at its spaces instead of running into the next tile (#1865), never between two digits (#2246). */
       flex-wrap: wrap;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       font-size: var(--ca-stat-value-size);
       font-family: var(--ca-stat-value-font, var(--ca-font-display));
       font-weight: var(--ca-stat-value-weight, var(--ca-font-weight-heading));

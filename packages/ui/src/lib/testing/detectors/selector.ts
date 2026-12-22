@@ -8,10 +8,25 @@
  */
 export type CaSelector = (el: Element) => string;
 
-/** Defines `window.__caSel` once. Self-contained: it runs in the page. */
+/** Defines `window.__caSel` and `window.__caSeen` once. Self-contained: it runs in the page. */
 export function installSelector(): void {
-	const w = window as unknown as { __caSel?: CaSelector };
+	const w = window as unknown as { __caSel?: CaSelector; __caSeen?: (el: Element) => boolean };
 	if (w.__caSel) return;
+	// Text a person can see: not hidden, and not in a visually hidden box, on it or on an ancestor (`ca-sr-only` and
+	// its relatives: clipped to a pixel, where every letter wraps and runs past the control that holds it).
+	w.__caSeen = (el) => {
+		const own = getComputedStyle(el);
+		if (own.visibility === "hidden" || own.visibility === "collapse" || el.closest("[hidden]"))
+			return false;
+		for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+			const cs = getComputedStyle(n);
+			if (cs.display === "none" || cs.opacity === "0") return false;
+			if (cs.clipPath === "inset(50%)" || cs.clipPath === "inset(100%)") return false;
+			const r = n.getBoundingClientRect();
+			if (r.width <= 1 && r.height <= 1 && cs.overflowX !== "visible") return false;
+		}
+		return true;
+	};
 	const one = (s: string) => document.querySelectorAll(s).length === 1;
 	w.__caSel = (el) => {
 		if (el.id && one(`#${CSS.escape(el.id)}`)) return `#${CSS.escape(el.id)}`;

@@ -204,6 +204,7 @@ const fullName = $derived(`${first} ${last}`);
 | Rule | Correct | Fix |
 |---|---|---|
 | `label-overflow` | A control's label fits inside it | Let the control take its content's width (`min-inline-size: max-content`, not equal columns), shorten the label, or move the action into a menu. Never squeeze actions into a fixed grid on a phone. |
+| `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word`, not `anywhere`: with `anywhere` the smallest width of the box is one letter, so a table or a grid takes the rest away. Then give the column room, shorten the label, or let the row stack. |
 
 ### Layout and navigation
 

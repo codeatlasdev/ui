@@ -245,7 +245,7 @@
 
     :global(.ca-chip-group__text) {
       min-width: 0;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word; /* #2241 */
     }
 
     /* Native radio stretched over the chip: invisible, but it is the focus target and hit area. */

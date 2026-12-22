@@ -68,8 +68,9 @@
       flex: none;
       vertical-align: middle;
       /* One line when it fits. Too long for its cell, or under a larger text size or the spacing of WCAG 1.4.12, the
-         label wraps and the pill grows: it never overflows its box (#1657). */
-      overflow-wrap: anywhere;
+         label wraps and the pill grows: it never overflows its box (#1657), and a table
+         column never gets narrower than its longest word (#2241). */
+      overflow-wrap: break-word;
       text-align: center;
       line-height: var(--ca-line-height-snug);
       padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-2-5);

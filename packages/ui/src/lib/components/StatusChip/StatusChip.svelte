@@ -38,7 +38,8 @@
 
     .ca-status-chip__label {
       min-width: 0;
-      overflow-wrap: anywhere;
+      /* Not `anywhere`: the chip's smallest width would be one letter, and a table would take the rest (#2241). */
+      overflow-wrap: break-word;
     }
 
     .ca-status-chip--success {
