@@ -16,19 +16,21 @@
 		table: ChartTable;
 		height: string;
 		class?: string;
+		/** `false` draws without entry or update animation; `prefers-reduced-motion: reduce` does the same on its own. */
+		animate?: boolean;
 		status: "ready" | "loading" | "empty";
 		ghost?: "line" | "bar";
 		emptyLabel?: string;
 		emptyState?: Snippet;
 	}
 
-	let { option, name, table, height, class: className = "", status, ghost = "bar", emptyLabel, emptyState, ...rest }: Props = $props();
+	let { option, name, table, height, class: className = "", animate = true, status, ghost = "bar", emptyLabel, emptyState, ...rest }: Props = $props();
 </script>
 
 <div {...rest} class="ca-chart-frame {className}">
 	<!-- Only a ready chart is a picture: the loading and empty states name themselves. -->
 	<div role={status === "ready" ? "img" : undefined} aria-label={status === "ready" ? name : undefined}>
-		<ChartCanvas {option} {height} {status} {ghost} {emptyLabel} {emptyState} />
+		<ChartCanvas {option} {animate} {height} {status} {ghost} {emptyLabel} {emptyState} />
 	</div>
 	{#if status === "ready"}
 		<table class="ca-sr-only">

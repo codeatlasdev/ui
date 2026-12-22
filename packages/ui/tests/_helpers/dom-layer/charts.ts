@@ -23,6 +23,8 @@ export function recordCharts() {
 	});
 	afterAll(() => spy.mockRestore());
 	return {
+		/** Forgets the options of earlier charts in the same test. */
+		reset: () => void (options.length = 0),
 		/** Sends an ECharts event (`mouseover`, `mouseout`) to the chart. */
 		fire: (event: string, params: Any = {}) => handlers.get(event)?.(params),
 		/** The last option of the only chart on the page, once it matches. */

@@ -3,16 +3,11 @@
 	// Public chart components (LineChart, BarChart, ...) build a themed
 	// EChartsOption and hand it here. Not exported from the package root;
 	// consumers never touch ECharts directly.
-	import { onDestroy } from "svelte";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
-	import type { ECharts, EChartsOption } from "echarts";
-	import { useCardLegend } from "./card-legend.js";
+	import type { EChartsOption } from "echarts";
+	import { useEChart } from "./echart.svelte.js";
 	import ChartEmpty from "./ChartEmpty.svelte";
-	import { applyGradients } from "./gradient.js";
-	import { chartPalette } from "./palette.js";
-	import { resolveColors } from "./resolve-colors.js";
-	import { useChartScope } from "./tokens.js";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 
@@ -21,6 +16,8 @@
 		option: EChartsOption;
 		height?: string;
 		class?: string;
+		/** `false` draws without entry or update animation; `prefers-reduced-motion: reduce` does the same on its own. */
+		animate?: boolean;
 		/**
 		 * Series indices that should get a canvas gradient area fill.
 		 * Resolved against the series' own lineStyle.color → itemStyle.color →
@@ -50,6 +47,7 @@
 		option,
 		height = "320px",
 		class: className = "",
+		animate = true,
 		gradientSeries = [],
 		overlay,
 		footer,
@@ -65,49 +63,14 @@
 	const own = $derived(status === "empty" ? emptyState : undefined);
 	const under = $derived(status === "ready" ? footer : undefined);
 
-	const scope = useChartScope();
-	const withoutCardLegend = useCardLegend();
 	let container = $state<HTMLDivElement | null>(null);
-	let chart = $state<ECharts | null>(null);
-	// At this level so onDestroy can release them, whenever the import resolves.
-	let ec: typeof import("echarts/core") | null = null;
-	let ro: ResizeObserver | null = null;
-
-	/** The option as ECharts gets it: `var()` resolved on this element (or the scope that does not hold it), then the area fills. */
-	function painted(): EChartsOption {
-		const el = scope.el && !scope.el.contains(container) ? scope.el : container;
-		const resolved = resolveColors(withoutCardLegend(option), el);
-		return gradientSeries.length ? applyGradients(ec as any, resolved, gradientSeries, chartPalette(scope.el)) : resolved;
-	}
-
-	// ECharts is loaded by the first chart that has data on its way: an empty one never asks for it (#2235).
-	let started = false;
-	$effect(() => {
-		if (status === "empty" || started) return;
-		started = true;
-		import("./echarts.js").then(({ default: echarts }) => {
-			if (!container) return;
-			ec = echarts;
-			chart = echarts.init(container, null, { renderer: "canvas", locale: "EN" });
-			chart.setOption(painted());
-			chart.on("mouseover", (e) => onhover?.(e.dataIndex));
-			chart.on("mouseout", () => onhover?.(null));
-			// rAF ensures flex/grid layout has settled before reading dimensions
-			requestAnimationFrame(() => chart?.resize());
-			ro = new ResizeObserver(() => chart?.resize());
-			ro.observe(container);
-		});
-	});
-
-	// Re-apply whenever the built option changes: new data, or a theme change (chart options
-	// read tokens through `trackTheme`, so they re-derive when the scheme/preset/style flips).
-	$effect(() => {
-		if (chart) chart.setOption(painted(), { notMerge: false, lazyUpdate: false });
-	});
-
-	onDestroy(() => {
-		ro?.disconnect();
-		chart?.dispose();
+	useEChart({
+		container: () => container,
+		option: () => option,
+		empty: () => status === "empty",
+		gradientSeries: () => gradientSeries,
+		animate: () => animate,
+		onhover: () => onhover,
 	});
 </script>
 

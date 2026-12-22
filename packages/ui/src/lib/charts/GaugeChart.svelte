@@ -16,7 +16,7 @@
 	];
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "value" | "min" | "max" | "variant" | "zones" | "label" | "formatter" | "animated" | "height" | "class" | "option" | "children"> {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "value" | "min" | "max" | "variant" | "zones" | "label" | "formatter" | "animated" | "animate" | "height" | "class" | "option" | "children"> {
 		value: number;
 		min?: number;
 		max?: number;
@@ -24,6 +24,8 @@
 		zones?: GaugeZone[];
 		label?: string;
 		formatter?: (value: number) => string;
+		/** `false` draws the needle and the value in place; `animated={false}` does the same. */
+		animate?: boolean;
 		animated?: boolean;
 		height?: string;
 		class?: string;
@@ -37,6 +39,7 @@
 		zones = DEFAULT_ZONES,
 		label,
 		formatter,
+		animate = true,
 		animated = true,
 		height = "280px",
 		class: className = "",
@@ -121,4 +124,4 @@
 	});
 </script>
 
-<ChartCanvas {...rest} {option} {height} class={className} />
+<ChartCanvas {...rest} animate={animate && animated} {option} {height} class={className} />
