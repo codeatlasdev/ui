@@ -16,8 +16,9 @@ export function besidePointer(
 ): [number, number] {
 	const GAP = 16;
 	const [width] = size.contentSize;
-	const right = point[0] + GAP;
-	return [right + width <= size.viewSize[0] ? right : Math.max(0, point[0] - GAP - width), 8];
+	// The gap shrinks before the box changes side: on the left it covers the value axis of a narrow card.
+	const right = Math.min(point[0] + GAP, size.viewSize[0] - width);
+	return [right > point[0] ? right : Math.max(0, point[0] - GAP - width), 8];
 }
 
 export function chartTooltip(t: ChartTokens = chartTokens()): EChartsOption["tooltip"] {

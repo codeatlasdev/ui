@@ -84,6 +84,22 @@ describe("charts keep the theme and their own numbers (#2406)", () => {
 		expect(option.tooltip.extraCssText).not.toContain("backdrop-filter");
 	});
 
+	it("a tooltip stays off the axis labels on the left in a narrow card", async () => {
+		const { option } = await draw(BarChart, {
+			categories: ["a"],
+			series: [{ name: "A", data: [1] }],
+		});
+		const left = (pointer: number) =>
+			option.tooltip.position([pointer, 90], null, null, null, {
+				contentSize: [149, 74],
+				viewSize: [306, 260],
+			})[0];
+		// No room for the whole gap on the right: closer to the pointer, not over the labels.
+		expect(left(150)).toBe(157);
+		// Past the middle the left side has the room.
+		expect(left(280)).toBe(115);
+	});
+
 	it("ring: the arc is the share between min and max", async () => {
 		const { option } = await draw(GaugeChart, { value: 75, min: 50, max: 100, variant: "ring" });
 		expect(option.series[0].axisLine.lineStyle.color[0][0]).toBe(0.5);
