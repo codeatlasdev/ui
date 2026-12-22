@@ -113,7 +113,7 @@ export const layout: RuleTopic = {
 			check:
 				"With the root font size doubled, nothing is clipped or overlaps and every function still works.",
 			why: "Many people enlarge text; a layout that truncates or overlaps at that size hides content from them.",
-			fix: "Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText` or `.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`) instead of a fixed height.",
+			fix: "Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText`/`.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once) instead of a fixed height.",
 			strength: "standard",
 			sources: ["W02", "H07"],
 			severity: "error",
@@ -162,9 +162,9 @@ export const layout: RuleTopic = {
 			id: "dead-area",
 			title: "The first desktop screen has no large empty rectangle",
 			check:
-				"From 900 px of width, the largest empty rectangle of the first screen covers no more than a third of it (half, on a form). A short message in the middle is not judged; a region blank by nature declares `data-ca-surface`.",
+				"From 900 px of width, the largest empty rectangle of the first screen covers at most a third of it (a form: half). A short centred message passes; a region blank by nature declares `data-ca-surface`.",
 			why: "A large void makes the page look unfinished.",
-			fix: "A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there.",
+			fix: "A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Never centre or stretch.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -188,7 +188,7 @@ export const layout: RuleTopic = {
 			id: "gutter",
 			title: "Content is 12 px from the phone's edge",
 			check:
-				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may touch it). A strip that scrolls sideways is measured by its own edge, not by its items.",
+				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may). A sideways strip is measured by its own edge, not its items.",
 			why: "Text against the glass edge is hard to read and easy to clip under a curved screen.",
 			fix: "Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge.",
 			strength: "heuristic",

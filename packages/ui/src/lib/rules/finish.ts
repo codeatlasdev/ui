@@ -63,7 +63,7 @@ export const finish: RuleTopic = {
 			check:
 				"The capitals of a one-line control label (button, tab, option, menu item) are centered in the control within 1 px, in every font the theme can pick.",
 			why: "A label that rides high or low reads as a misaligned control, and it shifts with the font: a centered line box is not centered caps.",
-			fix: "Leave it to the library, which trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does.",
+			fix: "The library trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

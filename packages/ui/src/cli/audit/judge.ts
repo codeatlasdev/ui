@@ -7,8 +7,12 @@ import { detectCraft } from "../../lib/testing/detectors/craft.ts";
 import { detectOptIn, type OptInDetectorName } from "../../lib/testing/detectors/opt-in.ts";
 import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
+import { unmeasuredNote } from "./notes.ts";
 
 export type { OptInDetectorName };
+
+/** What `contrast-text` counted and did not judge (#2416). */
+const unmeasuredInPage = () => (window as unknown as { __caUnmeasured?: number }).__caUnmeasured;
 
 const NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
 
@@ -16,16 +20,23 @@ const NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
 export const visitPageDetectors = (o: { parts?: PartsData }) =>
 	PAGE_DETECTORS.filter((d) => d !== "reflow" && (d !== "part-override" || !!o.parts));
 
-/** Every finding of `detect`, `detectCraft`, `detectPage` and the named opt-in detectors on the page as it is. */
+/**
+ * Every finding of `detect`, `detectCraft`, `detectPage` and the named opt-in detectors on the page as it is. What
+ * could not be measured goes to `notes`.
+ */
 export async function judgePage(
 	page: PageLike,
-	o: { parts?: PartsData; detectors?: readonly OptInDetectorName[] }
+	o: { parts?: PartsData; detectors?: readonly OptInDetectorName[] },
+	notes: string[]
 ): Promise<Finding[]> {
-	return [
+	const found = [
 		...(await detect(page, { only: NO_TAP })),
 		...(await detectCraft(page)),
 		...(await measureEmptiness(page)),
 		...(await detectPage(page, { only: visitPageDetectors(o), parts: o.parts })),
 		...(o.detectors?.length ? await detectOptIn(page, { only: o.detectors }) : []),
 	];
+	const unmeasured = (await page.evaluate(unmeasuredInPage)) as number;
+	if (unmeasured) notes.push(unmeasuredNote(unmeasured));
+	return found;
 }

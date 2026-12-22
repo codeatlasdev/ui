@@ -13,7 +13,7 @@ import { collapsedCheck } from "./collapsed.ts";
 import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
 import { judgePage, type OptInDetectorName } from "./judge.ts";
-import { sameLook } from "./notes.ts";
+import { oneUnmeasured, sameLook } from "./notes.ts";
 import { openAuditBrowser } from "./open-browser.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
 import { tapCheck } from "./tap.ts";
@@ -184,7 +184,7 @@ async function visit(
 			const detected = v.reflowOnly
 				? await detectPage(page, { only: ["reflow"], reflowWidth: o.reflow || DEFAULT_REFLOW })
 				: [
-						...(await judgePage(page, o)),
+						...(await judgePage(page, o, notes)),
 						...(await collapsedCheck(page)),
 						...(o.tap ? await tapCheck(page, notes) : []),
 						...(runtime?.findings() ?? []),
@@ -326,8 +326,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 						for (const n of res.notes) if (!r.notes.includes(n)) r.notes.push(n);
 					}
 				}
-				const same = sameLook(r.captures);
-				if (same) r.notes.push(same);
+				r.notes = oneUnmeasured(r.notes, sameLook(r.captures));
 				routes.push(r);
 				index++;
 			}

@@ -190,6 +190,7 @@ export const color: RuleTopic = {
 			sources: ["W12", "H07"],
 			severity: "error",
 			checkable: "dom",
+			detector: "contrast-text",
 		},
 		{
 			id: "contrast-ui",

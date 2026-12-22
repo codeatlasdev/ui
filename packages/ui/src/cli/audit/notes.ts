@@ -4,6 +4,21 @@ import type { Capture, RouteReport } from "./types.ts";
 /** What the reader must know about a route beside its findings, one line each, in every format. */
 export const notesOf = (r: RouteReport) => r.notes.map((n) => `  note: ${n}`);
 
+const UNMEASURED = " texts not measured by contrast-text: ";
+
+export const unmeasuredNote = (n: number) =>
+	`${n}${UNMEASURED}over a background image, a gradient, a video, a canvas or a backdrop-filter`;
+
+/** The notes of a route with one unmeasured line, the largest count of its visits, and `more` at the end. */
+export function oneUnmeasured(notes: readonly string[], more?: string): string[] {
+	const counts = notes.filter((n) => n.includes(UNMEASURED)).map((n) => Number.parseInt(n, 10));
+	return [
+		...notes.filter((n) => !n.includes(UNMEASURED)),
+		...(counts.length ? [unmeasuredNote(Math.max(...counts))] : []),
+		...(more ? [more] : []),
+	];
+}
+
 /**
  * A note when the page looks the same in every scheme at every width: an app that keeps its scheme outside the
  * library, or that has only one, is measured twice and must not read as judged in both (#2283).

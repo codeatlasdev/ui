@@ -13,6 +13,8 @@
  * | `cell-offset` | a table column that starts a few pixels off its header (#2237) |
  * | `colorless-screen` | an app screen where only the controls and the statuses have a colour (#2237) |
  * | `mixed-language` | a button or a title in English on a Portuguese screen, or the reverse (#2300) |
+ * | `contrast-text` | text under 4.5:1 (3:1 when large) against what is painted behind it (#2416) |
+ * | `accessible-name` | a button, a link, a field or an image with no name for a screen reader (#2416) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -35,7 +37,10 @@ export interface CraftOptions {
 }
 
 /** Each detector is loaded by the run that asks for it. */
-const IN_PAGE: Record<CraftDetectorName, () => Promise<{ craftInPage: () => Finding[] }>> = {
+const IN_PAGE: Record<
+	CraftDetectorName,
+	() => Promise<{ craftInPage: () => Finding[]; setup?: () => void }>
+> = {
 	"mid-word-break": () => import("./mid-word-break.js"),
 	"ua-appearance": () => import("./ua-appearance.js"),
 	"see-through-bar": () => import("./see-through-bar.js"),
@@ -45,6 +50,8 @@ const IN_PAGE: Record<CraftDetectorName, () => Promise<{ craftInPage: () => Find
 	"outside-nav": () => import("./outside-nav.js"),
 	"zero-wall": () => import("./zero-wall.js"),
 	"mixed-language": () => import("./mixed-language.js"),
+	"contrast-text": () => import("./contrast-text.js"),
+	"accessible-name": () => import("./accessible-name.js"),
 };
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
@@ -56,7 +63,11 @@ export async function detectCraft(
 	const run = runnerFor(pageOf(target));
 	await run(installSelector);
 	const out: Finding[] = [];
-	for (const name of CRAFT_DETECTORS)
-		if (!only || only.includes(name)) out.push(...(await run((await IN_PAGE[name]()).craftInPage)));
+	for (const name of CRAFT_DETECTORS) {
+		if (only && !only.includes(name)) continue;
+		const { setup, craftInPage } = await IN_PAGE[name]();
+		if (setup) await run(setup);
+		out.push(...(await run(craftInPage)));
+	}
 	return finish(run, out);
 }

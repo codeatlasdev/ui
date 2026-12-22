@@ -121,5 +121,17 @@ export const craft: RuleTopic = {
 			checkable: "dom",
 			detector: "mixed-language",
 		},
+		{
+			id: "accessible-name",
+			title: "Controls and images have a name",
+			check: "Buttons, links, fields and images have an accessible name.",
+			why: "A screen reader says only “button”.",
+			fix: "`aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "accessible-name",
+		},
 	],
 };

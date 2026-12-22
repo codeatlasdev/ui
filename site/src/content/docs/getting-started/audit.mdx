@@ -32,6 +32,15 @@ For every route the audit renders:
 
 Each finding carries the rule's id, the measured value, its Check, Why and Fix from the [design language](/docs/concepts/design-language/) registry, the selector, the rectangle, the width and the scheme. In a dev build it also carries `file:line`, read from the element's `__svelte_meta`; for a `ca-*` element that is where your app wrote the component. A production build has no meta and the selector is the locator.
 
+## Contrast and names
+
+Two checks of `detectCraft`, errors in the audit, `audit_screen` and the dev overlay:
+
+- `contrast-text`: every visible text, and the placeholder of an empty field, against what is painted behind it: 4.5:1, or 3:1 when large (24px, or 18.66px bold), with every alpha and `opacity` composited. Disabled controls and their labels, `aria-hidden`, `inert`, visually hidden and transparent text are not judged. One colour pair repeated in a list is one finding with a count.
+- `accessible-name`: a button, a link, a form field, a control role, an `<img>` without `alt` or an `svg[role=img]` with no accessible name.
+
+Text over a background image, a gradient, a video, a canvas or a `backdrop-filter` is not guessed: the route gets a note with the count, in the terminal, `report.json` and SARIF. Look at it yourself.
+
 ## What it prints
 
 ```
