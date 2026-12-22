@@ -52,6 +52,7 @@ const SOURCES = [
 	...files(".agents/skills", /\.md$/),
 	"AGENTS.md",
 	"docs/library-guide.md",
+	"docs/component-css.md",
 	"README.md",
 ];
 
