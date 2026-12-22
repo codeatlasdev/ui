@@ -1,5 +1,7 @@
+import { groupFindings, where } from "./group.ts";
 import { ignoredLines } from "./ignored.ts";
-import type { AuditFinding, AuditReport, RouteReport } from "./types.ts";
+import { notesOf } from "./notes.ts";
+import type { AuditReport, RouteReport } from "./types.ts";
 
 /** What stopped the audit of a route, in words: it did not render, or it rendered and could not be judged. */
 export const stopped = (r: RouteReport) =>
@@ -13,43 +15,6 @@ export const stopped = (r: RouteReport) =>
 export function exitCodeOf(report: AuditReport): 0 | 1 | 2 {
 	if (report.routes.some((r) => stopped(r))) return 1;
 	return report.findings.some((f) => (report.baseline ? f.new === true : true)) ? 2 : 0;
-}
-
-/** Where a finding is: `file:line` in a dev build, else the selector. */
-const where = (f: AuditFinding) =>
-	f.source ? `${f.source.file}:${f.source.line}` : (f.selector ?? "(page)");
-
-/** The same defect seen at several widths and schemes, as one line. */
-export interface FindingGroup {
-	first: AuditFinding;
-	/** `390 light`, `390 dark`, ... in the order they were found. */
-	seen: string[];
-	new: boolean;
-}
-
-/** Groups the findings of one route by rule and element, so a defect found at eight widths and schemes is one entry. */
-export function groupFindings(findings: readonly AuditFinding[]): FindingGroup[] {
-	const groups = new Map<string, FindingGroup>();
-	for (const f of findings) {
-		const key = [
-			f.rule,
-			f.state ?? "",
-			f.selector ?? "",
-			f.source?.file ?? "",
-			f.source?.line ?? "",
-		].join("|");
-		const g = groups.get(key) ?? { first: f, seen: [], new: false };
-		g.seen.push(`${f.viewport.width} ${f.scheme}`);
-		g.new ||= f.new === true;
-		groups.set(key, g);
-	}
-	const rank = { error: 0, warn: 1 };
-	return [...groups.values()].sort(
-		(a, b) =>
-			rank[a.first.severity] - rank[b.first.severity] ||
-			where(a.first).localeCompare(where(b.first)) ||
-			a.first.rule.localeCompare(b.first.rule)
-	);
 }
 
 export const label = (r: { route: string; state?: string }) =>
@@ -85,7 +50,7 @@ export function formatText(report: AuditReport): string {
 			continue;
 		}
 		if (r.findings.length === 0) {
-			lines.push(`${label(r)}  ✓ pass`);
+			lines.push(`${label(r)}  ✓ pass`, ...notesOf(r));
 			continue;
 		}
 		lines.push(label(r));
@@ -97,7 +62,7 @@ export function formatText(report: AuditReport): string {
 			lines.push(`    ${f.measured}${f.source && f.selector ? ` (${f.selector})` : ""}`);
 			lines.push(`    Fix: ${f.fix}`);
 		}
-		for (const n of r.notes) lines.push(`  note: ${n}`);
+		lines.push(...notesOf(r));
 	}
 	lines.push("", ...ignoredLines(report), summary(report));
 	lines.push(`Screenshots and report.json: ${report.out}`);
@@ -134,6 +99,7 @@ export function formatAction(report: AuditReport, cap: number): string {
 	const excused = ignoredLines(report);
 	if (excused.length) out.push(excused.join("\n"));
 	if (clean.length) out.push(`✓ pass: ${clean.join(", ")}`);
+	for (const r of report.routes) if (r.notes.length) out.push([label(r), ...notesOf(r)].join("\n"));
 	let used = out.join("\n").length;
 	let shown = 0;
 	for (const b of blocks) {

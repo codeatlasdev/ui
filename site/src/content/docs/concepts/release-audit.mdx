@@ -375,7 +375,7 @@ Environment, all read by `defineAudit`:
 | `AUDIT_ONLY=orders` | Only scenes whose name contains one of these; a value that matches nothing throws |
 | `AUDIT_SHARD=2/4` | This machine runs and judges the second of four parts; the visits are split by a hash, so adding a scene does not move the others |
 
-The matrix is `AUDIT_MATRIX` (also from `/node`) (1440 and 1920 desktop, 390 and 360 phone, light and dark, touch on the phones); pass `projects` to change it.
+The matrix is `AUDIT_MATRIX` (also from `/node`) (1440 and 1920 desktop, 390 and 360 phone, light and dark, touch on the phones); pass `projects` to change it. A visit stores the scheme of its project as the user's choice before the page loads, so a theme that opens dark is measured in light too.
 
 Guidelines for the harness:
 

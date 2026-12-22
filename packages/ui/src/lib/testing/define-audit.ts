@@ -50,6 +50,7 @@ import {
 	type VisitRecord,
 	type Waiver,
 } from "./release-audit.js";
+import { holdScheme } from "./scheme.js";
 import { VIEWPORT_SETS, VIEWPORTS } from "./viewports.js";
 
 export type { AuditFinding };
@@ -268,9 +269,8 @@ export function defineAudit<P extends AuditPage = AuditPage>(o: DefineAuditOptio
 		},
 
 		/**
-		 * One visit: the slow API when `AUDIT_SLOW_API=1`, shift tracking, the page, the scene's `ready`, then
-		 * every detector (a throw is recorded, not fatal). Writes the result file. `null` when this visit is
-		 * not part of the run (filtered out or in another shard).
+		 * One visit: the slow API when `AUDIT_SLOW_API=1`, the project's scheme, the page, its `ready`, then every detector (a
+		 * throw is recorded, not fatal). Writes the result file; `null` when the visit is filtered out or in another shard.
 		 */
 		async visit(page: P, sceneName: string, projectName: string): Promise<VisitRecord | null> {
 			const exp = readExpected();
@@ -282,8 +282,8 @@ export function defineAudit<P extends AuditPage = AuditPage>(o: DefineAuditOptio
 				return null;
 
 			if (slowApiEnabled(env)) await slowApi(page);
-			await page.addInitScript(observeShifts);
-			await page.addInitScript(observeTheme);
+			for (const script of [observeShifts, observeTheme, holdScheme[project.colorScheme]])
+				await page.addInitScript(script);
 			const origin = new URL(scene.path, requireBaseUrl(env)).origin;
 			const runtime = o.runtime && page.on ? o.runtime(page as RuntimePage, origin) : null;
 			await page.goto(scene.path);

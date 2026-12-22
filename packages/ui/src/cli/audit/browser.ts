@@ -63,3 +63,7 @@ export interface AuditState {
 	/** Runs after the page is ready and before the detectors; a throw means the state could not be reached. */
 	setup(page: AuditBrowserPage): Promise<void>;
 }
+
+/** Playwright's messages carry a call log after the first line. */
+export const firstLine = (e: unknown) =>
+	(e instanceof Error ? e.message : String(e)).split("\n")[0];
