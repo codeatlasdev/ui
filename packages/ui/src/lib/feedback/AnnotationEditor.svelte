@@ -66,6 +66,11 @@
     add({ kind: tool, a: from, b: to });
   }
 
+  function openField() {
+    typing = cursor;
+    queueMicrotask(() => field?.focus());
+  }
+
   function down(e: PointerEvent) {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     surface?.focus({ preventScroll: true });
@@ -76,9 +81,8 @@
     }
     cursor = at(e);
     if (tool === 'text') {
-      typing = cursor;
+      openField();
       anchor = null;
-      queueMicrotask(() => field?.focus());
     } else anchor = cursor;
   }
   function move(e: PointerEvent) {
@@ -99,8 +103,7 @@
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (tool === 'text') {
-        typing = cursor;
-        queueMicrotask(() => field?.focus());
+        openField();
       } else if (!anchor) {
         anchor = cursor;
         announce(t().feedbackPanel.started);

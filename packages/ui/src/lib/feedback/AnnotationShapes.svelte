@@ -13,7 +13,7 @@
     {#if s.kind === 'rect' || s.kind === 'hide'}
       {@const r = normalizeRect(s.a, s.b)}
       {@const hide = s.kind === 'hide'}
-      <rect x={r.x * size.w} y={r.y * size.h} width={r.w * size.w} height={r.h * size.h} fill={hide ? HIDE_COLOR : 'none'} stroke={hide ? HIDE_COLOR : ANNOTATION_COLOR} stroke-width={hide ? 1 : sw} stroke-linejoin="round" />
+      <rect x={r.x * size.w} y={r.y * size.h} width={r.w * size.w} height={r.h * size.h} fill={hide ? HIDE_COLOR : 'none'} stroke={hide ? 'none' : ANNOTATION_COLOR} stroke-width={sw} stroke-linejoin="round" />
     {:else if s.kind === 'arrow'}
       {@const a = px(s.a)}
       {@const b = px(s.b)}
