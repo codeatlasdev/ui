@@ -13,10 +13,10 @@ export const PACKAGE = "@codeatlasdev/ui";
 export interface CatalogComponent {
 	name: string;
 	import: string;
-	props: { name: string }[];
-	snippets: { name: string }[];
-	/** Tags the remaining attributes go to (#1066); absent: none. */
-	rest?: string[];
+	props: { name: string; optional?: boolean }[];
+	snippets: { name: string; optional?: boolean }[];
+	rest?: string[]; // the tags the remaining attributes go to (#1066); absent: none
+	extends?: string; // the type the props extend, as written
 }
 
 /** What the static check knows about the library: the manifest, the entry points and the stable parts. */

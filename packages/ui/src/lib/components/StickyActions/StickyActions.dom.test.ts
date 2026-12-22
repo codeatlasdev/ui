@@ -1,0 +1,40 @@
+import { afterEach, describe, expect, it } from "bun:test";
+import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import Harness from "./StickyActions.test.svelte";
+
+// #2293: a `PageShell` in a route with no app shell has `overflow-y: auto` and grows with its content, so the window
+// scrolls and the shell does not. The offset for what fixed bars cover was read from the shell's far end: 354 px.
+const WINDOW = 844;
+const set = (el: Element, sizes: Record<string, number>) => {
+	for (const [name, value] of Object.entries(sizes))
+		Object.defineProperty(el, name, { value, configurable: true });
+};
+
+function mounted(box: { height: number; content: number }, page: number) {
+	set(document.documentElement, { clientHeight: WINDOW, scrollHeight: page });
+	const { container } = render(Harness, {
+		size: (el: HTMLElement) => {
+			set(el, { clientHeight: box.height, scrollHeight: box.content });
+			el.getBoundingClientRect = () => new DOMRect(0, 0, 390, box.height);
+		},
+	});
+	const bar = container.querySelector(".ca-sticky-actions") as HTMLElement;
+	return { container, clear: bar.style.getPropertyValue("--ca-sticky-clear").trim() };
+}
+
+afterEach(() => {
+	for (const name of ["clientHeight", "scrollHeight"])
+		Reflect.deleteProperty(document.documentElement, name);
+});
+
+describe("StickyActions: the edge it rests on (#2293)", () => {
+	it("is the window's when the box around it grows and the window scrolls", async () => {
+		const { container, clear } = mounted({ height: 1198, content: 1198 }, 1198);
+		expect(clear).toBe("0px");
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("is the visible part of its own scroller when that one scrolls", () => {
+		expect(mounted({ height: 900, content: 2000 }, 900).clear).toBe("56px");
+	});
+});

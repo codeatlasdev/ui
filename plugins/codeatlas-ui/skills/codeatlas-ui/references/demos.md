@@ -259,7 +259,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 252 | Voice messages | display/audio-player | AudioPlayer |
 | 253 | Mixed media | display/media-grid | MediaGrid |
 | 254 | Chat history | display/virtual-list | Button, Stack, VirtualList |
-| 255 | Fast and slow loads | navigation/loading-boundary | Button, LoadingBoundary, Stack |
+| 255 | Fast and slow loads | navigation/loading-boundary | Button, Flex, LoadingBoundary, Stack |
 | 256 | Fade rise | motion/basics | Card, MotionStage |
 | 300 | Split text reveal | motion/text | Button, MotionStage |
 | 301 | Text scramble | motion/text | MotionStage |
@@ -442,17 +442,17 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5053 | Journey | display/canvas | Background, Canvas, CanvasPanel, Controls, Minimap |
 | 5054 | Launch board | display/whiteboard | Whiteboard |
 | 5055 | One full queue, four empty | layout/collection-group | Card, CollectionGroup |
-| 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Stack |
+| 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Flex, Stack |
 | 5057 | A deal | layout/screen | Card, Screen |
-| 5058 | A deal | layout/screen-recipes | Card, EmptyState, Screen |
-| 5059 | Deals | layout/screen-recipes | Button, EmptyState, Screen |
+| 5058 | A deal | layout/screen-recipes | Avatar, Button, Card, EmptyState, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell |
+| 5059 | Deals | layout/screen-recipes | Badge, Button, Card, EmptyState, Screen, UserCell |
 | 5060 | Pipeline | layout/screen-recipes | Avatar, EmptyState, Kanban, Screen |
-| 5061 | This month | layout/screen-recipes | Card, EmptyState, KpiCard, KpiGrid, Screen |
-| 5062 | Notifications | layout/screen-recipes | Card, EmptyState, Screen, Switch |
-| 5063 | Edit deal | layout/screen-recipes | Card, EmptyState, Screen, TextField |
-| 5064 | New deal | layout/screen-recipes | Card, EmptyState, Screen, TextField |
+| 5061 | This month | layout/screen-recipes | Card, EmptyState, IconTile, KpiCard, KpiGrid, Screen, Timeline, TrendLine, UserCell |
+| 5062 | Notifications | layout/screen-recipes | Card, EmptyState, IconTile, Screen, SettingGroup, SettingItem, Switch |
+| 5063 | Edit deal | layout/screen-recipes | Avatar, Badge, Card, EmptyState, Screen, Select, TextArea, TextField |
+| 5064 | New deal | layout/screen-recipes | Avatar, Card, EmptyState, PropertyList, PropertyRow, RadioGroup, Screen, TextArea, TextField |
 | 5065 | Inbox | layout/screen-recipes | Avatar, Card, ConversationItem, EmptyState, FeedList, MessageBubble, Screen |
-| 5066 | Review proposal | layout/screen-recipes | Card, EmptyState, Screen |
+| 5066 | Review proposal | layout/screen-recipes | Card, EmptyState, IconTile, Screen, UserCell |
 | 5067 | Welcome back | layout/screen-recipes | EmptyState, Screen, TextField |
 | 5068 | Sidebar | layout/app-shell | AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, CommandPaletteTrigger, SegmentedControl, SidebarNav |
 | 5069 | Snap points | feedback/sheet | Sheet, Button, SettingGroup, SettingItem |

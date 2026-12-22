@@ -21,7 +21,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Boundary", "Button", "EmptyState", "Stack"],
+		"components": ["Boundary", "Button", "EmptyState", "Flex", "Stack"],
 		"aliases": ["data loading states", "loading empty error", "slow api"],
 		"related": ["5055"],
 		"a11y": {

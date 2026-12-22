@@ -4,6 +4,7 @@
  *
  *   unknown-component  an imported name the entry point does not export
  *   unknown-prop       an attribute that is no prop, snippet, forwarded attribute, `data-*`, `aria-*` or handler
+ *   missing-prop       a required prop or snippet the tag does not pass
  *   internal-import    an import that reaches into the package's files
  *   optional-peer      an entry point imported while the peer it needs is not installed
  *   part-override      app CSS on a `.ca-*` class that is not a stable part
@@ -20,12 +21,11 @@ import { findingFrom, getRule } from "../../lib/rules/index.ts";
 import { missingPeerMessage, type PeerProblem, peerOf } from "../optional-peers.ts";
 import { svelteParser } from "../svelte-parse.ts";
 import type { GuardOptions } from "../ui-guard.ts";
-import { isAttributeOf } from "./attributes.ts";
 import { type Catalog, componentAt, isEntryPoint, PACKAGE } from "./catalog.ts";
 import { checkFormatters } from "./formatter-locale.ts";
 import { guardFindings } from "./guard.ts";
 import { internalFix, unknownNameFix } from "./import-fix.ts";
-import { nearest } from "./nearest.ts";
+import { checkProps } from "./props.ts";
 import { checkSheets } from "./sheets.ts";
 import { checkStyling, type Report } from "./styling.ts";
 import { checkTouching } from "./touching.ts";
@@ -56,8 +56,6 @@ interface ImportNode {
 	importKind?: string;
 	start: number;
 }
-
-const REACT_NAMES: Record<string, string> = { className: "class", htmlFor: "for" };
 
 /** An import path that reaches into the package's files from a relative `node_modules` path. */
 const DEEP_PATH = /node_modules\/@codeatlasdev\/ui\//;
@@ -233,32 +231,5 @@ function checkUse(
 	if (!component) return;
 	checkTouching(node, componentOf, report);
 
-	const props = new Set([...component.props, ...component.snippets].map((p) => p.name));
-	props.add("children");
-	const forwarded = component.rest ?? [];
-	const accepts = (name: string) =>
-		props.has(name) ||
-		forwarded.some((tag) => isAttributeOf(tag, name)) ||
-		/^(?:aria-|data-)/.test(name) ||
-		/^on[a-z]+$/.test(name);
-	const flag = (name: string, offset: number) => {
-		if (accepts(name)) return;
-		const near = nearest(REACT_NAMES[name] ?? name, props);
-		const hint = REACT_NAMES[name] && props.has(REACT_NAMES[name]) ? [REACT_NAMES[name]] : near;
-		const list = [...props].filter((p) => p !== "children").slice(0, 12);
-		const fix = hint.length
-			? `Use ${hint.map((n) => `\`${n}\``).join(" or ")}.`
-			: `\`${component.name}\` takes ${list.map((n) => `\`${n}\``).join(", ")}${props.size > 13 ? ", ..." : ""} ; \`get_component\` lists them with their types${forwarded.length ? "" : ". It forwards no other attributes"}.`;
-		report("unknown-prop", offset, `\`${component.name}\` has no prop \`${name}\``, fix);
-	};
-
-	for (const a of node.attributes ?? []) {
-		if (a.type === "Attribute" && a.name) flag(a.name, a.start);
-		else if (a.type === "BindDirective" && a.name && a.name !== "this") flag(a.name, a.start);
-	}
-	for (const child of node.fragment?.nodes ?? [])
-		if (child.type === "SnippetBlock") {
-			const name = (child.expression as { name?: string } | undefined)?.name;
-			if (name) flag(name, child.start);
-		}
+	checkProps(node, component, catalog, report);
 }

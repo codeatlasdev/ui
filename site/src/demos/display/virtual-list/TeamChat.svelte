@@ -74,12 +74,12 @@
     });
   }
 
-  let reply = $state<Msg | null>(null);
+  let replying = $state<Msg | null>(null);
   let text = $state('');
   async function send(body: string) {
     const id = messages.length + 1;
-    messages = [...messages, { id, author: 'You', at: Date.now(), text: body, replyTo: reply?.id, reactions: [] }];
-    reply = null;
+    messages = [...messages, { id, author: 'You', at: Date.now(), text: body, replyTo: replying?.id, reactions: [] }];
+    replying = null;
     lastRead = id;
     unseen = 0;
     await list?.scrollToBottom();
@@ -137,7 +137,7 @@
           {#snippet avatar()}<span class="avatar" aria-hidden="true">{m.author[0]}</span>{/snippet}
           {#snippet reply()}{#if original}{original.author}: {original.text}{/if}{/snippet}
           {#snippet actions()}
-            <IconButton aria-label="Reply" size="sm" variant="ghost" tone="neutral" onclick={() => (reply = m)}><CornerUpLeft size={16} /></IconButton>
+            <IconButton aria-label="Reply" size="sm" variant="ghost" tone="neutral" onclick={() => (replying = m)}><CornerUpLeft size={16} /></IconButton>
             <EmojiButton size="sm" onpick={(pick) => toggle(m, pick.emoji)} />
           {/snippet}
           {m.text}
@@ -157,16 +157,16 @@
   <MessageComposer
     bind:value={text}
     onsend={(body) => send(body)}
-    onescape={() => (reply = null)}
+    onescape={() => (replying = null)}
     draftKey="demo-team-chat"
     placeholder="Message #general"
-    banner={reply ? replyBanner : undefined}
+    banner={replying ? replyBanner : undefined}
   />
   <div class="tools"><Button size="sm" variant="outlined" onclick={receive}>Receive a message</Button></div>
 </div>
 
 {#snippet replyBanner()}
-  {#if reply}<ComposerReply author={reply.author} onclose={() => (reply = null)}>{reply.text}</ComposerReply>{/if}
+  {#if replying}<ComposerReply author={replying.author} onclose={() => (replying = null)}>{replying.text}</ComposerReply>{/if}
 {/snippet}
 
 <style>

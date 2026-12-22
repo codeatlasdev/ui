@@ -20,7 +20,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "EmptyState", "Screen"],
+		"components": ["Card", "EmptyState", "IconTile", "Screen", "UserCell"],
 		"aliases": ["review page", "approval page", "single task"],
 		"related": ["5057"],
 		"a11y": {

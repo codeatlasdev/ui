@@ -153,7 +153,7 @@
     font-size: var(--ca-font-size-body2);
     color: var(--ca-text-primary);
   }
-  .ca-property-row__text { display: inline-block; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; }
+  .ca-property-row__text { display: inline-block; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .ca-property-row__text--empty { color: var(--ca-text-hint); }
 
   /* The value is text at rest; only hover and focus say it can be edited. The button spans the row's padding:

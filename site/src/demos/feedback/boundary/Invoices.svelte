@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Boundary, Button, EmptyState, Stack } from '@codeatlasdev/ui';
+  import { Boundary, Button, EmptyState, Flex, Stack } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
 
   type Answer = 'rows' | 'none' | 'fail';
@@ -26,11 +26,11 @@
 </script>
 
 <Stack gap="4">
-  <Stack direction="row" gap="2" wrap>
+  <Flex gap="2" wrap>
     <Button variant="outlined" size="sm" onclick={() => ask('rows')}>Load rows</Button>
     <Button variant="outlined" size="sm" onclick={() => ask('none')}>Load nothing</Button>
     <Button variant="outlined" size="sm" onclick={() => ask('fail')}>Fail</Button>
-  </Stack>
+  </Flex>
   <Boundary resource={invoices} shape="list:4" label="Loading invoices">
     {#snippet empty()}
       <EmptyState title="No invoices yet" description="They appear here once a customer is billed." />

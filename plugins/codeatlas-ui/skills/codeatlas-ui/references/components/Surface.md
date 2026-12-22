@@ -13,6 +13,7 @@ Surface — the one painted container every card, panel and sheet is built on. I
 | `px?` | `Responsive<Space>` |  | Horizontal padding. |
 | `py?` | `Responsive<Space>` |  | Vertical padding. |
 | `as?` | `string` | `'div'` | Element to render. Cards with an `href` render `a` through `Card`. |
+| `type?` | `'button' \| 'submit' \| 'reset'` |  | The button's type, with `as="button"`. |
 | `elevation?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5` | `1` | Depth 0–5: drop shadow, and the blur/fill tier of the material (0 flat, 3 regular, 5 chrome). |
 | `material?` | `'auto' \| 'solid' \| 'frosted' \| 'glass' \| 'liquid'` | `'auto'` | `auto` follows `<html data-style>`; `solid`, `frosted`, `glass` and `liquid` are absolute. `liquid` adds the SVG refraction layer. |
 | `tone?` | `'neutral' \| 'brand' \| 'success' \| 'warning' \| 'error' \| 'info'` | `'neutral'` | Semantic tint over the fill (and the outline color of `variant="outlined"`). |

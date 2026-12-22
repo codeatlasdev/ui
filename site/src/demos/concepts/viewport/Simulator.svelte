@@ -9,7 +9,7 @@
   let mode = $state('resizes-content');
 
   const device = $derived(DEVICE_PRESETS[preset as PresetName]);
-  const state = $derived({
+  const view = $derived({
     screen: device.screen,
     bars: device.bars,
     safe: edgeToEdge ? device.safe : { top: 0, bottom: 0 },
@@ -17,12 +17,12 @@
     collapsed,
     keyboardMode: mode === 'resizes-visual' ? ('resizes-visual' as const) : ('resizes-content' as const),
   });
-  const h = $derived(viewportHeights(state));
+  const h = $derived(viewportHeights(view));
   const rows = $derived(
     (['lvh', 'svh', 'dvh'] as const).map((unit) => ({
       unit,
       px: h[unit],
-      hidden: hiddenBy(unit, state),
+      hidden: hiddenBy(unit, view),
     }))
   );
   const SCALE = 0.32;
@@ -60,9 +60,9 @@
     >
       <div class={['sim__bar sim__bar--top', { 'is-off': collapsed }]} style="--bar:{(device.bars / 2) * SCALE}px"></div>
       <div class="sim__visible" style="--top:{collapsed ? 0 : (device.bars / 2) * SCALE}px; --vis:{h.visible * SCALE}px">
-        {#if state.safe.top}<div class="sim__safe sim__safe--top" style="--s:{state.safe.top * SCALE}px"></div>{/if}
+        {#if view.safe.top}<div class="sim__safe sim__safe--top" style="--s:{view.safe.top * SCALE}px"></div>{/if}
         <p class="sim__label">{h.visible}px visible</p>
-        {#if state.safe.bottom && keyboard === 0}<div class="sim__safe sim__safe--bottom" style="--s:{state.safe.bottom * SCALE}px"></div>{/if}
+        {#if view.safe.bottom && keyboard === 0}<div class="sim__safe sim__safe--bottom" style="--s:{view.safe.bottom * SCALE}px"></div>{/if}
       </div>
       <div class={['sim__bar sim__bar--bottom', { 'is-off': collapsed }]} style="--bar:{(device.bars / 2) * SCALE}px"></div>
       {#if keyboard}<div class="sim__keyboard" style="--kb:{keyboard * SCALE}px">keyboard</div>{/if}

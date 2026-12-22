@@ -34,6 +34,9 @@
     .ca-page-shell--fit .ca-page-shell__layout { flex: 1 0 auto; align-items: stretch; }
 
     /* scroll={false}: the window (or an outer shell) scrolls; clear what the shell pins at the bottom (#935). */
+    /* scrollFocusable drops the tab stop of a shell that does not scroll: with no scroller of its own, what is sticky
+       inside follows the window (#2293). */
+    .ca-page-shell:not([tabindex]) { overflow: visible; }
     .ca-page-shell--flow {
       flex: none;
       overflow: visible;
@@ -279,7 +282,7 @@
         top: 0;
       }
       /* Where the window scrolls, the aside rests under the app's sticky header. */
-      :is(.ca-page-shell--flow, [data-ca-scroll='document'] .ca-page-shell) .ca-page-shell__aside { top: calc(var(--ca-sticky-top, 0px) + var(--ca-space-4)); }
+      :is(.ca-page-shell--flow, .ca-page-shell:not([tabindex]), [data-ca-scroll='document'] .ca-page-shell) .ca-page-shell__aside { top: calc(var(--ca-sticky-top, 0px) + var(--ca-space-4)); }
       /* stickyOffset (#1055): under a fixed bar, bounded to the screen; a taller aside scrolls inside. */
       [data-aside-bounded] > .ca-page-shell__aside {
         top: var(--ca-aside-top);

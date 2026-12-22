@@ -20,7 +20,15 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "EmptyState", "Screen", "Switch"],
+		"components": [
+			"Card",
+			"EmptyState",
+			"IconTile",
+			"Screen",
+			"SettingGroup",
+			"SettingItem",
+			"Switch"
+		],
 		"aliases": ["preferences", "account settings", "options page"],
 		"related": ["5057"],
 		"a11y": {

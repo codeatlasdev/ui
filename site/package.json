@@ -10,7 +10,7 @@
 		"precheck": "bun run brand",
 		"build": "astro build",
 		"preview": "astro preview --port 4321 --force",
-		"check": "astro check --minimumFailingSeverity warning && tsc -p functions/tsconfig.json && tsc -p functions/tsconfig.test.json",
+		"check": "astro check --minimumFailingSeverity warning && svelte-check --tsconfig ./tsconfig.svelte.json --threshold error && tsc -p functions/tsconfig.json && tsc -p functions/tsconfig.test.json",
 		"test:unit": "bun test ./functions"
 	},
 	"dependencies": {
@@ -45,6 +45,7 @@
 		"@astrojs/check": "0.9.12",
 		"@playwright/test": "1.66.1",
 		"happy-dom": "catalog:",
+		"svelte-check": "4.8.2",
 		"typescript": "catalog:",
 		"wrangler": "4.176.2"
 	}

@@ -395,8 +395,9 @@ const fullName = $derived(`${first} ${last}`);
 | `all-reset` | No `all:` reset on a control | Reset margin, padding, border and background only. |
 | `focus-ring-token` | A focus rule reads the ring token | Use `outline: ... var(--ca-focus-ring)`. |
 | `focus-ratchet` | One focus system | Delete the rule so the core's ring applies; where a file really needs its own, record why in `focus-ratchet.json`. |
-| `unknown-component` | Imports name only what the package exports | Import the real name from the entry point that exports it (`get_export`, `list_components`); the finding names the nearest one. |
-| `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them all with their types). |
+| `unknown-component` | Imports name only what the package exports | Import the name the finding gives (`get_export` finds its entry point). |
+| `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them). |
+| `missing-prop` | A component receives every prop it requires | Pass the props the finding names. |
 | `unknown-token` | Every `var(--ca-*)` exists | Use the token the finding names (`search_tokens`), or declare the variable first. |
 | `token-kind` | A token goes in a property that takes its kind | Use a token of the kind the finding names. |
 | `formatter-locale` | Values are written in the app's language | Write it with `useFormat()`. |

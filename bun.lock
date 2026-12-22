@@ -180,6 +180,7 @@
         "@astrojs/check": "0.9.12",
         "@playwright/test": "1.66.1",
         "happy-dom": "catalog:",
+        "svelte-check": "4.8.2",
         "typescript": "catalog:",
         "wrangler": "4.176.2",
       },

@@ -9,4 +9,4 @@ Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/co
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #5063 Edit deal → file, what changed, https://ui.codeatlas.com.br/docs/layout/screen-recipes#edit-deal; what you could not check (light/dark, 375px, keyboard, reduced motion).
-Reference: https://ui.codeatlas.com.br/api/v1/en/e/5063.txt   Components API: ca-ui-mcp get_component(Card)
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5063.txt   Components API: ca-ui-mcp get_component(Avatar)

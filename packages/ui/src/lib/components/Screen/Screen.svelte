@@ -477,10 +477,9 @@
       align-items: start;
       gap: var(--ca-space-6);
     }
-    .ca-screen__pane {
-      min-width: 0;
-      order: var(--ca-pane-order, 0);
-    }
+    .ca-screen__pane { min-width: 0; order: var(--ca-pane-order, 0); }
+    /* Blocks of a pane stand apart (#2290). No specificity: any margin of the app wins. */
+    :where(.ca-screen__pane, .ca-screen__pane > :global(.ca-boundary)) > :global(:where(* + *)) { margin-block-start: var(--ca-space-6); }
     /* A form's body is a reading column, as under the page's own layout. */
     :global(.ca-page-shell[data-layout='form']) .ca-screen__panes { --ca-screen-main: var(--ca-reading-width, 56rem); }
     /* PageShell caps its layout grid to the reading column; here the columns are the panes', so the cap moves to the body. */

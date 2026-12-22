@@ -37,17 +37,21 @@
     const update = () => {
       let host = el.parentElement;
       while (host && host !== document.body && !/auto|scroll|hidden|overlay/.test(getComputedStyle(host).overflowY)) host = host.parentElement;
-      const scroller = host && host !== document.body ? host : null;
-      const vh = document.documentElement.clientHeight;
+      const box = host && host !== document.body ? host : null;
+      const page = document.documentElement;
+      const vh = page.clientHeight;
+      // A box that holds all its content while the window scrolls is not the scroller: it grew with the page (#2293).
+      const grown = !!box && box.scrollHeight <= box.clientHeight + 1 && page.scrollHeight > vh;
+      const scroller = grown ? null : box;
       const covered = el.closest('dialog, [popover]') ? 0 : Math.max(0, (scroller ? scroller.getBoundingClientRect().bottom : vh) - (vh - reserved));
       el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered)}px`);
       // Moving the bar changes whether it rests on the edge, which the registry counts for floating layers.
       barInsets.measure();
-      return scroller;
+      return box;
     };
-    const scroller = update();
+    const box = update();
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update);
-    if (scroller) observer?.observe(scroller);
+    if (box) observer?.observe(box);
     window.addEventListener('resize', update);
     return () => {
       observer?.disconnect();
