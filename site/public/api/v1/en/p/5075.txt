@@ -1,0 +1,12 @@
+Use @codeatlasdev/ui demo #5075 "Assistant window" (feedback/floating-window).
+What it shows: A button that opens a floating assistant window with two lines of help, draggable, resizable, expandable and minimisable. When to use: An assistant, a help panel or a tool palette that stays open while the user works on the page behind it.
+Spec:
+- `<FloatingWindow bind:open bind:rect bind:mode title="Assistant">`
+- Trigger is `<Button variant="outlined"` that toggles between Open assistant and Hide assistant
+- Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5075 Assistant window → file, what changed, https://ui.codeatlas.com.br/docs/feedback/floating-window#assistant-window; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5075.txt   Components API: ca-ui-mcp get_component(Button)

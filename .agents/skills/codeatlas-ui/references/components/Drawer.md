@@ -16,6 +16,10 @@ Drawer: side panel, second layer.
 | `chromeless?` | `boolean` | `false` | Omits the header (and its close button) and the body padding: the content brings its own header, close button and scroll area. Name the panel with `title` (screen readers only), `aria-label` or `aria-labelledby`. |
 | `width?` | `string` | `'360px'` | Width (left/right). Default: 360px |
 | `fullBleedBelow?` | `'sm' \| 'md' \| 'lg'` |  | Below this breakpoint (`sm` 600px, `md` 900px, `lg` 1200px) a left/right panel is exactly the viewport width and height (`--ca-vh`), without radius, border or the page strip; safe-area padding is kept. |
+| `resizable?` | `boolean` | `false` | The user resizes a left/right panel by its inner edge (pointer and arrow keys). No handle while full bleed. |
+| `minWidth?` | `number` | `280` | Limits (px) of a resizable panel. Default 280 and 720. |
+| `maxWidth?` | `number` | `720` |  |
+| `persist?` | `string` |  | localStorage key that keeps the resized width, like `ResizablePanels`. |
 | `inline?` | `boolean` | `false` | Render inside its container (absolute, no top layer, scroll lock or focus trap) so it follows a `data-preset` island. Default false. |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 | `class?` | `string` | `''` |  |
