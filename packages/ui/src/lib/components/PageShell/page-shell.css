@@ -255,7 +255,7 @@
 
     /* asideStacked="sheet" (#2244): stacked, its content is in a Sheet behind the header's button (PageAside.svelte). */
     .ca-page-shell__aside[data-stacked='sheet'] { display: none; }
-    .ca-page-shell__aside-sheet { display: grid; gap: var(--ca-space-4); min-width: 0; }
+    .ca-x-aside-sheet { display: grid; gap: var(--ca-space-4); min-width: 0; }
 
     /* contentReady={false} (#1831): stacked, the aside appears only once the content above it has arrived. */
     [data-aside-wait] > .ca-page-shell__aside { display: none; }

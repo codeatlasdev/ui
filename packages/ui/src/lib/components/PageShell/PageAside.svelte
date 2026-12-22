@@ -39,5 +39,5 @@
   {#if !stacked}{@render aside()}{/if}
 </aside>
 {#if stacked}
-  <Sheet bind:open title={label}><div class="ca-page-shell__aside-sheet">{@render aside()}</div></Sheet>
+  <Sheet bind:open title={label}><div class="ca-x-aside-sheet">{@render aside()}</div></Sheet>
 {/if}
