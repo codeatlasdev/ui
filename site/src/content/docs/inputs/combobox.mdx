@@ -39,6 +39,10 @@ Add `creatable` to offer a `Create "text"` row when the query matches no option 
 <Demo title="Multiple" description="Searchable multi-select with removable chips and a disabled option." src={MultipleSrc}><Multiple client:visible /></Demo>
 <Demo title="Creatable tags" description="Create a tag from the search text when nothing matches." src={CreatableSrc}><Creatable client:visible /></Demo>
 
+```svelte
+<Combobox multiple creatable createSeparators={[","]} options={[]} label="Tags" bind:value={tags} />
+```
+
 ## Options from a server
 
 For a list too long to ship (cities, addresses, people), pass `loadOptions(query, { signal, offset })` instead of `options`. It is called when the list opens and, after `debounce` ms (default 200), when the text changes; the list is then the server's answer, not filtered again here. A request that is replaced is aborted through `signal` and its answer is never shown. Return the options, or `{ options, total }` to page.
@@ -71,6 +75,7 @@ With `total`, the list ends with "Showing 50 of 250" and asks for the next page,
   { name: "multiple", type: "boolean", default: "false", description: "Multi-select: `value` is `string[]`, the list stays open after each pick, selections render as removable chips." },
   { name: "showCount", type: "boolean", default: "false", description: "With `multiple`, shows \"N selected\" in the trigger instead of the placeholder. The chips already list the selection, so it is off by default." },
   { name: "creatable", type: "boolean", default: "false", description: "Offers a `Create \"query\"` row when the query matches no option label exactly." },
+  { name: "createSeparators", type: "string[]", description: "With `multiple` and `creatable`: typing or pasting one of these adds the text before it, with the same `validateCreate`, `max` and duplicate checks. `[',']` for comma-separated tags." },
   { name: "validateCreate", type: "(value: string) => string | undefined", description: "Refuses a new tag: return the message to show (an alert under the search field, the typed text stays). A tag already in the value is always refused with \"Already added\"." },
   { name: "max", type: "number", description: "Multiple: at most this many values. A pick or a new tag past it is refused with \"Limit of N reached\"." },
   { name: "oncreate", type: "(value: string) => void", description: "Called with the new text when the create row is chosen." },

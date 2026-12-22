@@ -15,6 +15,7 @@
   import Highlight from '../Highlight/Highlight.svelte';
   import Chip from '../Chip/Chip.svelte';
   import { fold, rankMatches, splitMatch } from './match.js';
+  import { commitTags } from './tags.js';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
   import '../field-ring.css';
@@ -77,6 +78,8 @@
     oncreate?:          (value: string) => void;
     /** Show a "Create …" option when the query doesn't match any existing option exactly. */
     creatable?:         boolean;
+    /** `multiple` + `creatable`: typing or pasting one of these (`[',']`) adds the text before it, like choosing "Create". */
+    createSeparators?:  string[];
     /**
      * Refuses a new tag before it is added: return the message to show (the typed text stays for a fix);
      * `undefined` accepts it. A tag already in the value is always refused ("Already added", #1214).
@@ -127,6 +130,7 @@
     onchange,
     oncreate,
     creatable         = false,
+    createSeparators,
     validateCreate,
     max,
     showCount         = false,
@@ -150,6 +154,7 @@
   }
 
   function writeValue(next: string[]) {
+    refusal = '';
     if (multiple) {
       value = next;
       onchange?.(next);
@@ -161,6 +166,8 @@
 
   // ── State ─────────────────────────────────────────────────────────────────
   let query       = $state('');
+  /** Why the last pick or new tag was refused; an alert until the text or the value changes, or the list closes. */
+  let refusal     = $state('');
   let searchInput = $state<HTMLInputElement | null>(null);
   let open        = $state(false);
   let trigger     = $state<HTMLElement | null>(null);
@@ -432,12 +439,27 @@
     writeValue(selectedValues.filter(v => v !== val));
   }
 
-  /** Why the last pick or new tag was refused; shown as an alert until the text changes or the list closes. */
-  let refusal = $state('');
-  $effect(() => {
-    void query;
+  /** A typed or pasted tag: the option with that label, else a new one. `null` when added, else why not. */
+  function addTag(tag: string): string | null {
+    const match = source.find(o => fold(o.label) === fold(tag));
+    const added = match?.value ?? tag;
+    if (match?.disabled) return '';
+    if (match && isSelected(added)) return t().combobox.exists;
+    const why = refuse(added, !match);
+    if (why) return why;
+    writeValue([...selectedValues, added]);
+    if (!match) oncreate?.(added);
+    return null;
+  }
+
+  function onQueryInput(e: Event) {
+    const { value: text } = e.currentTarget as HTMLInputElement;
+    const { isComposing, inputType } = e as InputEvent;
     refusal = '';
-  });
+    if (!multiple || !creatable || !createSeparators || isComposing) return;
+    const done = commitTags(text, createSeparators, inputType === 'insertFromPaste', addTag);
+    if (done) ({ rest: query, why: refusal } = done);
+  }
 
   /** A refusal message, or `''` to go on: the limit of `max`, then (for a new tag) duplicates and `validateCreate`. */
   function refuse(adding: string, created: boolean): string {
@@ -463,6 +485,8 @@
   }
 
   function onInputKeydown(e: KeyboardEvent) {
+    // An IME composition owns its keys: Enter accepts the candidate, it does not choose a row.
+    if (e.isComposing) return;
     if (e.key === 'Tab') {
       keepFreeText();
       return close(false);
@@ -596,6 +620,8 @@
           aria-autocomplete="list"
           aria-activedescendant={listbox.activeDescendant}
           onkeydown={onInputKeydown}
+          oninput={onQueryInput}
+          oncompositionend={onQueryInput}
         />
       </div>
       {#if refusal}<p class="ca-combobox__refusal" role="alert">{refusal}</p>{/if}
@@ -674,7 +700,7 @@
       onDismiss={(reason) => {
         // Esc clears the typed text first; with nothing typed it closes the list.
         if (reason === 'escape' && query !== '') {
-          query = '';
+          query = refusal = '';
           return;
         }
         if (reason !== 'escape') keepFreeText();
