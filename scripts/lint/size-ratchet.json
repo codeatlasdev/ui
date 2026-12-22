@@ -44,7 +44,7 @@
 	"packages/ui/src/lib/canvas/keys.ts": 151,
 	"packages/ui/src/lib/canvas/state.svelte.ts": 566,
 	"packages/ui/src/lib/canvas/yjs/index.ts": 195,
-	"packages/ui/src/lib/charts/theme.ts": 179,
+	"packages/ui/src/lib/charts/theme.ts": 190,
 	"packages/ui/src/lib/components/AccountMenu/AccountMenu.svelte": 322,
 	"packages/ui/src/lib/components/AppList/AppList.svelte": 418,
 	"packages/ui/src/lib/components/AppShell/AppShellLayout.svelte": 662,
