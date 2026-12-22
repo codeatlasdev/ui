@@ -25,8 +25,8 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-badge` `ca-badge--brand` `ca-badge--custom` `ca-badge--danger` `ca-badge--dot` `ca-badge--error` `ca-badge--info` `ca-badge--inline` `ca-badge--md` `ca-badge--neutral` `ca-badge--subtle` `ca-badge--success` `ca-badge--warning` `ca-badge-wrapper` `ca-badge__dot`
 
-Variables: `--ca-badge-border` `--ca-badge-custom` `--ca-badge-fg` `--ca-badge-fill` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-muted` `--ca-badge-on` `--ca-badge-tone` `--ca-badge-weight` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-fill` `--ca-semantic-info-muted` `--ca-semantic-neutral-fg` `--ca-semantic-neutral-muted` `--ca-semantic-success-fg` `--ca-semantic-success-fill` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-fill` `--ca-semantic-warning-muted`
+Variables: `--ca-badge-border` `--ca-badge-custom` `--ca-badge-fg` `--ca-badge-fill` `--ca-badge-font-size` `--ca-badge-gap` `--ca-badge-h` `--ca-badge-muted` `--ca-badge-on` `--ca-badge-padding-x` `--ca-badge-tone` `--ca-badge-weight` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-fill` `--ca-semantic-info-muted` `--ca-semantic-neutral-fg` `--ca-semantic-neutral-muted` `--ca-semantic-success-fg` `--ca-semantic-success-fill` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-fill` `--ca-semantic-warning-muted`
 
 Data attributes: `data-skeleton`, `data-tone` (`cat-`)
 
-Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-h` `--ca-badge-weight`
+Tokens: `--ca-badge-border` `--ca-badge-font-size` `--ca-badge-gap` `--ca-badge-h` `--ca-badge-padding-x` `--ca-badge-weight`

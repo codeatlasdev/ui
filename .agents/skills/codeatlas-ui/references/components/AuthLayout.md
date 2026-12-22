@@ -25,8 +25,8 @@ Parts: `ca-auth` `ca-auth--right` `ca-auth__blob` `ca-auth__blob--a` `ca-auth__b
 
 Internal (may change in any release): `ca-auth-float`
 
-Variables: `--ca-auth-blob-tint` `--ca-auth-panel-bg` `--ca-auth-panel-fg` `--ca-auth-panel-shade-bottom` `--ca-auth-panel-shade-top`
+Variables: `--ca-auth-blob-tint` `--ca-auth-panel-bg` `--ca-auth-panel-fg` `--ca-auth-panel-shade-bottom` `--ca-auth-panel-shade-top` `--ca-auth-panel-width`
 
 Data attributes: `data-panel-hidden` (`expanded` `lg`), `data-panel-tone` (`auto` `flat` `none`), `data-style` (`flat` `outlined`)
 
-Tokens: `--ca-auth-panel-bg`
+Tokens: `--ca-auth-panel-bg` `--ca-auth-panel-width`

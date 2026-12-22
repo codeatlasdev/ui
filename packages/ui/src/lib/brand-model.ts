@@ -8,6 +8,7 @@
  * Pure: no Node, no DOM. A Vite config and a component import the same file.
  */
 
+import { type BrandTile, type BrandTileInput, brandTile, hex } from "./brand-tile.js";
 import { escapeHtml } from "./utils/html.js";
 
 export type BrandGlyphRole = "letter" | "bar";
@@ -52,16 +53,11 @@ export interface BrandInput {
 	colors?: { light?: BrandColorOverride; dark?: BrandColorOverride };
 	/**
 	 * Page background in each scheme: the browser chrome (`theme-color`), the splash background, the
-	 * manifest colors and the fill of the icons. Pass it as `defineTheme({ canvas: brand.canvas })` too.
+	 * manifest colors and, without `tile.background`, the fill of the icons. Pass it as `defineTheme({ canvas: brand.canvas })` too.
 	 */
 	canvas: { light: string; dark: string };
-	/** Margin around the mark in the app icons, as a fraction of the side. */
-	tile?: {
-		/** @default 0.14 */
-		inset?: number;
-		/** Maskable icons keep the mark in the central 80% (W3C safe zone). @default 0.2 */
-		maskableInset?: number;
-	};
+	/** Margins and colors of the app icons. */
+	tile?: BrandTileInput;
 }
 
 export interface BrandDefinition {
@@ -69,35 +65,16 @@ export interface BrandDefinition {
 	mark: { viewBox: string; glyphs: readonly BrandGlyph[] };
 	colors: { light: BrandColorOverride; dark: BrandColorOverride };
 	canvas: { light: `#${string}`; dark: `#${string}` };
-	tile: { inset: number; maskableInset: number };
+	tile: BrandTile;
 }
 
-const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9eE+\-.,\s]+$/;
-
-function hex(value: unknown, where: string): `#${string}` {
-	if (typeof value !== "string" || !HEX.test(value.trim()))
-		throw new Error(
-			`[codeatlasdev/ui] defineBrand: ${where} must be #rgb or #rrggbb, got ${JSON.stringify(value)}`
-		);
-	const v = value.trim().toLowerCase();
-	return (v.length === 4 ? `#${v[1]}${v[1]}${v[2]}${v[2]}${v[3]}${v[3]}` : v) as `#${string}`;
-}
 
 function override(c: BrandColorOverride | undefined, where: string): BrandColorOverride {
 	const out: BrandColorOverride = {};
 	if (c?.ink !== undefined) out.ink = hex(c.ink, `${where}.ink`);
 	if (c?.spark !== undefined) out.spark = hex(c.spark, `${where}.spark`);
 	return out;
-}
-
-function fraction(v: number | undefined, fallback: number, where: string): number {
-	const n = v ?? fallback;
-	if (!(n >= 0 && n < 0.5))
-		throw new Error(
-			`[codeatlasdev/ui] defineBrand: ${where} must be at least 0 and under 0.5, got ${n}`
-		);
-	return n;
 }
 
 /** Validates the input and returns the brand every consumer reads. Throws, naming the field, on the first problem. */
@@ -152,10 +129,7 @@ export function defineBrand(input: BrandInput): BrandDefinition {
 			light: hex(input.canvas.light, "canvas.light"),
 			dark: hex(input.canvas.dark, "canvas.dark"),
 		},
-		tile: {
-			inset: fraction(input.tile?.inset, 0.14, "tile.inset"),
-			maskableInset: fraction(input.tile?.maskableInset, 0.2, "tile.maskableInset"),
-		},
+		tile: brandTile(input.tile),
 	};
 }
 

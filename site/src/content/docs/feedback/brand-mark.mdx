@@ -69,6 +69,12 @@ caBrandPlugin({
 
 `brand` replaces the mark SVG file: the favicon, the 192/512/maskable icons and the manifest are drawn from the same glyphs and `canvas` (its `light` and `dark`) fills them and sets `theme_color` and `background_color` for the default scheme. `defineTheme({ canvas })` makes the same two colors the `<meta name="theme-color">` of every preset and the background of `SplashScreen` (`--ca-canvas`). File names carry a hash of the geometry, the colors and the tile, so changing the brand renames every icon (`assets.hash`).
 
+`tile.background`, `tile.ink` and `tile.spark` color the installed app icons (apple-touch, 192, 512 and maskable) apart from the page. `theme-color`, the manifest colors, the splash images and the favicon stay on `canvas`:
+
+```ts
+defineBrand({ name, mark, canvas, tile: { background: "#111827", ink: "#ffffff", spark: "#f59e0b" } });
+```
+
 `pwa` adds, each only when asked for: `startupImages`, one portrait iOS image per device (`IOS_STARTUP_SIZES`: 22 sizes, in light and dark, so 44 files) with the `media` that picks it (`assets.startup`; `iconLinks({ …brand, startup: brand.startup })` writes the `<link rel="apple-touch-startup-image">` tags); `monochrome`, a `purpose: "monochrome"` icon in the manifest; `rootAliases`, `/apple-touch-icon.png` and `/apple-touch-icon-precomposed.png` in the public directory, the paths iOS asks for when a page has no link (ignore them in git).
 
 <Props for="BrandMark" rows={[

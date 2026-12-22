@@ -67,6 +67,12 @@ The default panel is the brand gradient with three animated blobs. A theme with 
 /* The text inside the panel follows --ca-auth-panel-fg (white on brand, --ca-text-primary on flat). */
 ```
 
+The panel takes 44% of the row. `--ca-auth-panel-width`, on any ancestor, changes it on either side, with `panelBleed` too; `panelHidden` still hides it:
+
+```css
+:root { --ca-auth-panel-width: 50%; }
+```
+
 <Demo title="Flat panel" description="Opens a sign-in page with a flat panel; toggle Brand to see the gradient and blobs." src={FlatPanelSrc}><FlatPanel client:visible /></Demo>
 
 ## Hero panel with a WebGL scene

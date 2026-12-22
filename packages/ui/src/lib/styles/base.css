@@ -107,6 +107,7 @@ body {
   font-family: var(--ca-font-sans);
   font-size: var(--ca-font-size-body1);
   line-height: var(--ca-line-height-body);
+  letter-spacing: var(--ca-text-body-tracking, normal); /* `type.body.tracking` of the theme (#2404) */
   color: var(--ca-text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
