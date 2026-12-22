@@ -63,6 +63,13 @@ describe("prTitle", () => {
 			"fix: sheet: close button sits 2 px low"
 		);
 	});
+	// #2168: "audit: axe 4.14 …" passed as a conventional commit; pr-title.yml refused it and main got the subject.
+	it("puts the type before an area that only looks like one", () => {
+		expect(prTitle("fix", "audit: counts controls behind a modal")).toBe(
+			"fix: audit: counts controls behind a modal"
+		);
+		expect(prTitle("feat", "cli(check): a new option")).toBe("feat: cli(check): a new option");
+	});
 });
 
 describe("issue:start", () => {
