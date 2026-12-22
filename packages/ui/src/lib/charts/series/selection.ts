@@ -28,7 +28,9 @@ export function selection(
 	});
 	const rows = (option.series as Record<string, unknown>[]).map((s) =>
 		// A line has nothing under the pointer until its points are drawn.
-		s.type === "line" && s.showSymbol === false ? { ...s, showSymbol: true } : s
+		s.type === "line" && (s.showSymbol === false || typeof s.symbolSize === "function")
+			? { ...s, showSymbol: true, symbolSize: 5 }
+			: s
 	);
 	return {
 		option: { ...option, series: rows as EChartsOption["series"] },

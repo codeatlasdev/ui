@@ -12,6 +12,7 @@ const lines = [
 	{ axis: "x", value: "Feb", label: "Today" },
 ];
 const draw = async (component: any, props: Record<string, unknown>) => {
+	charts.reset();
 	const view = render(component, { categories, series, ...props } as any);
 	return { ...view, option: await charts.last() };
 };
@@ -37,6 +38,16 @@ describe("chart reference lines (#2378)", () => {
 			"Reference line: Today, Feb",
 		]);
 		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("leaves room for the label of a line on the edge of the plot (#2378)", async () => {
+		const up = (await draw(LineChart, { referenceLines: lines })).option.grid;
+		const flat = (await draw(BarChart, { horizontal: true, referenceLines: lines })).option.grid;
+		const plain = (await draw(LineChart, {})).option.grid;
+		expect(up.top).toBeGreaterThanOrEqual(20);
+		expect(flat.right).toBeGreaterThanOrEqual(20);
+		expect(up.right).toBe(plain.right);
+		expect(flat.top).toBe(plain.top);
 	});
 
 	it("turns with a horizontal bar chart", async () => {

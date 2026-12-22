@@ -7,6 +7,7 @@ import LineChart from "./LineChart.svelte";
 const charts = recordCharts();
 const categories = ["a", "b", "c"];
 const draw = async (component: typeof BarChart, props: Record<string, unknown>) => {
+	charts.reset();
 	render(component, { categories, ...props } as any);
 	return charts.last();
 };
@@ -29,6 +30,25 @@ describe("mixed cartesian series (#2326)", () => {
 		expect(o.series[2]).toMatchObject({ smooth: false, step: "middle" });
 		expect(o.series[2].lineStyle.type).toBe("dashed");
 		expect(o.series[2].connectNulls).toBeUndefined();
+	});
+
+	it("draws a value alone between two gaps as a dot, not as nothing", async () => {
+		const shown = async (data: (number | null)[], extra = {}) => {
+			const [s] = (await draw(LineChart, { series: [{ name: "Rate", data }], ...extra })).series;
+			const size = (dataIndex: number) =>
+				typeof s.symbolSize === "function" ? s.symbolSize(0, { dataIndex }) : s.symbolSize;
+			return data.map((_, i) => s.showSymbol && size(i) > 0);
+		};
+		expect(await shown([10, null, 30])).toEqual([true, false, true]);
+		expect(await shown([1, 2, null])).toEqual([false, false, false]);
+		expect(await shown([1, 2, 3])).toEqual([false, false, false]);
+		// With `onselect` every point is something to click.
+		expect(await shown([10, null, 30, 28], { onselect: () => {} })).toEqual([
+			true,
+			true,
+			true,
+			true,
+		]);
 	});
 
 	it("puts a series on a right axis with its own formatter and the theme's axis", async () => {

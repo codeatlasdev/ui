@@ -49,10 +49,16 @@ export function useReferenceLines() {
 				})),
 			},
 		};
+		// The label stands past the line: on a line at the edge of the plot it needs a line of text there.
+		const side = horizontal ? "right" : "top";
+		const room = lines.some((l) => l.axis === "y")
+			? Math.max(option.grid[side], 24)
+			: option.grid[side];
 		return {
 			...built,
 			option: {
 				...option,
+				grid: { ...option.grid, [side]: room },
 				legend: { ...option.legend, data: [...new Set(option.series.map((s: any) => s.name))] },
 				series: [...option.series, carrier],
 			} as EChartsOption,
