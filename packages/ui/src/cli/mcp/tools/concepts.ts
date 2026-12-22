@@ -2,7 +2,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ManifestGuide } from "../../../../scripts/build-manifest.ts";
-import { guides, atlas, noAtlas, text, fail, squash } from "../data.ts";
+import { guides, atlas, noAtlas, text, fail } from "../data.ts";
+import { args, didYouMean, squash } from "../input.ts";
 
 export function registerConceptsTools(server: McpServer): void {
 	/** The Concepts docs group: pages whose claims about users carry a strength label, a scope and a review date. */
@@ -16,7 +17,7 @@ export function registerConceptsTools(server: McpServer): void {
 		{
 			description:
 				"List the concept pages (why interfaces are built a certain way): id, title, last-reviewed date and what each covers. Each claim in a concept carries a strength label (established, supported, preliminary, practice, heuristic), its scope and its sources. Read `evidence` first for the rules. Get one with get_concept.",
-			inputSchema: {},
+			inputSchema: args({}),
 		},
 		() =>
 			text(
@@ -34,7 +35,7 @@ export function registerConceptsTools(server: McpServer): void {
 		{
 			description:
 				"One concept page as markdown with its definition, evidence claims (strength label, sources, scope), the contract, library implementation, anti-patterns, checklist, a prompt for your AI, limits with the last-reviewed date, and references with what each does not support. `id` is from list_concepts (viewport, evidence).",
-			inputSchema: { id: z.string() },
+			inputSchema: args({ id: z.string() }),
 		},
 		({ id }) => {
 			const n = squash(id.replace(/^concepts\//, ""));
@@ -54,7 +55,7 @@ export function registerConceptsTools(server: McpServer): void {
 		{
 			description:
 				"Search the design atlas: 269 terms for aesthetics, layouts, interaction patterns and design-system languages. Matches term, category, definition, traits and sectors (every word of the query must match). Returns one line per term with its status and the three 1-5 scales, which are heuristic editorial judgements, not study results. Use get_term for the full entry.",
-			inputSchema: { query: z.string().optional(), category: z.string().optional() },
+			inputSchema: args({ query: z.string().optional(), category: z.string().optional() }),
 		},
 		({ query, category }) => {
 			if (!atlas) return fail(noAtlas);
@@ -81,7 +82,7 @@ export function registerConceptsTools(server: McpServer): void {
 		{
 			description:
 				"One design atlas term as markdown: definition, traits, when to use it and when not, UX risk and mitigation, evidence with what the sources do not support, the limits, the heuristic scales, our design-style recipes and a prompt for your AI. `id` is DS001 to DS269, a slug (swiss-style) or the term's name.",
-			inputSchema: { id: z.string() },
+			inputSchema: args({ id: z.string() }),
 		},
 		({ id }) => {
 			if (!atlas) return fail(noAtlas);
@@ -93,10 +94,14 @@ export function registerConceptsTools(server: McpServer): void {
 					squash(t.term) === n
 			);
 			if (!hit) {
-				const near = atlas.terms.filter((t) => squash(t.term).includes(n)).slice(0, 8);
-				return fail(
-					`No atlas term "${id}".${near.length ? ` Did you mean: ${near.map((t) => `${t.id} ${t.term}`).join(", ")}?` : " Use search_terms."}`
-				);
+				const { terms } = atlas;
+				const label = (real: string) => {
+					const t = terms.find((t) => t.term === real || t.slug === real);
+					return `${t?.id} ${t?.term}`;
+				};
+				const names = terms.flatMap((t) => [t.term, t.slug]);
+				const near = didYouMean(id, names, label) || " Use search_terms.";
+				return fail(`No atlas term "${id}".${near}`);
 			}
 			return text(hit.text);
 		}
@@ -107,7 +112,7 @@ export function registerConceptsTools(server: McpServer): void {
 		{
 			description:
 				"One verified source behind the atlas and the concept pages (ids E01-E22, N, W, M, D): citation, kind, strength label, what it supports, what it does not support, the date it was opened and the wording read. Without `id`, lists every source.",
-			inputSchema: { id: z.string().optional() },
+			inputSchema: args({ id: z.string().optional() }),
 		},
 		({ id }) => {
 			if (!atlas) return fail(noAtlas);

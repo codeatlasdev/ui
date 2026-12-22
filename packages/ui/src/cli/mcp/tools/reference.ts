@@ -1,7 +1,8 @@
 /** ca-ui-mcp tools: search_tokens, list_surfaces, get_guide. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { tokens, guides, surfaces, text, fail, squash } from "../data.ts";
+import { tokens, guides, surfaces, text, fail } from "../data.ts";
+import { args, didYouMean, squash } from "../input.ts";
 
 export function registerReferenceTools(server: McpServer): void {
 	server.registerTool(
@@ -9,7 +10,7 @@ export function registerReferenceTools(server: McpServer): void {
 		{
 			description:
 				"Search --ca-* design tokens (colors, spacing, radius, z-index, motion, viewport) by name, value or section. Returns name, light value, dark value, and the contrast pair of a colour role. Only the public tokens a theme may set (defineTheme aliases, overrides, your CSS) unless internal is true: the rest are per-material and per-component locals the stylesheets compute.",
-			inputSchema: { query: z.string(), internal: z.boolean().optional() },
+			inputSchema: args({ query: z.string(), internal: z.boolean().optional() }),
 		},
 		({ query, internal }) => {
 			const q = query.toLowerCase();
@@ -23,7 +24,10 @@ export function registerReferenceTools(server: McpServer): void {
 					(t) =>
 						`${t.name}${t.public ? "" : " (internal)"}: ${t.value}${t.dark ? ` (dark: ${t.dark})` : ""}${t.group ? `  [${t.group}]` : ""}${t.contrast ? `  contrast ${t.contrast}` : ""}`
 				);
-			return text(rows.length ? rows.join("\n") : `No token matches "${query}".`);
+			const names = tokens.filter((t) => internal || t.public).map((t) => t.name);
+			return text(
+				rows.length ? rows.join("\n") : `No token matches "${query}".${didYouMean(query, names)}`
+			);
 		}
 	);
 
@@ -38,7 +42,7 @@ export function registerReferenceTools(server: McpServer): void {
 		{
 			description:
 				"List the surface styles, one knob of the theme (<html data-style>, colorScheme.setStyle, ThemeOptions.defaultStyle; the package default is solid, glass and frosted are opt-in): glass, frosted, solid, flat, outlined, neumorphic, clay, tonal, chrome. Each has its blur behaviour (full/reduced/none), the tokens it rewrites and the design recipes that default to it. Generated from the [data-style] selectors in materials.css. Optional query filters by id, description, token or recipe.",
-			inputSchema: { query: z.string().optional() },
+			inputSchema: args({ query: z.string().optional() }),
 		},
 		({ query }) => {
 			const q = query ? squash(query) : "";
@@ -66,7 +70,7 @@ export function registerReferenceTools(server: McpServer): void {
 		{
 			description:
 				"Documentation page as markdown. `name` is a slug (inputs/button, getting-started/theming) or a title (Button, Theming). Without `name`, lists every guide.",
-			inputSchema: { name: z.string().optional() },
+			inputSchema: args({ name: z.string().optional() }),
 		},
 		({ name }) => {
 			if (!name)
@@ -81,12 +85,10 @@ export function registerReferenceTools(server: McpServer): void {
 				guides.find((g) => squash(g.title) === n) ??
 				guides.find((g) => squash(g.slug).endsWith(n));
 			if (!hit) {
-				const near = guides.filter(
-					(g) => squash(g.slug).includes(n) || squash(g.title).includes(n)
-				);
-				return fail(
-					`No guide "${name}".${near.length ? ` Did you mean: ${near.map((g) => g.slug).join(", ")}?` : " Call get_guide without a name to list them."}`
-				);
+				const near =
+					didYouMean(name, [...guides.map((g) => g.slug), ...guides.map((g) => g.title)]) ||
+					" Call get_guide without a name to list them.";
+				return fail(`No guide "${name}".${near}`);
 			}
 			return text(`# ${hit.title}\n\n${hit.description}\n\n${hit.markdown}`);
 		}

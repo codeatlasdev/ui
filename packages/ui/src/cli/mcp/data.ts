@@ -62,6 +62,3 @@ export const noReleases = "No release posts in this build (dist/releases.json is
 
 export const text = (s: string) => ({ content: [{ type: "text" as const, text: s }] });
 export const fail = (s: string) => ({ ...text(s), isError: true });
-
-/** Case-insensitive match that also forgives `-`, `_` and spaces ("app list" finds AppList). */
-export const squash = (s: string) => s.toLowerCase().replace(/[\s_-]/g, "");

@@ -4,7 +4,8 @@ import { join } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { API_DIR, API_PATHS } from "../../agent-guide.ts";
-import { DIST, demos, noDemos, text, fail, squash } from "../data.ts";
+import { DIST, demos, noDemos, text, fail } from "../data.ts";
+import { args, demoId, didYouMean, squash } from "../input.ts";
 
 export function registerDemosTools(server: McpServer): void {
 	server.registerTool(
@@ -12,11 +13,11 @@ export function registerDemosTools(server: McpServer): void {
 		{
 			description:
 				"Find numbered demos (#NNN) of the gallery by words in motion names (a name or an alias, in any language), title, summary, tags or component names. Names rank first. Returns `#id title — group/page — summary — components`. Fetch the source with get_demo.",
-			inputSchema: {
+			inputSchema: args({
 				query: z.string(),
 				group: z.string().optional(),
 				limit: z.number().int().max(50).default(10),
-			},
+			}),
 		},
 		({ query, group, limit }) => {
 			const words = query.split(/\s+/).map(squash).filter(Boolean);
@@ -40,7 +41,12 @@ export function registerDemosTools(server: McpServer): void {
 				.filter((h) => h.score > 0)
 				.sort((a, b) => b.score - a.score)
 				.slice(0, limit);
-			if (!hits.length) return fail(demos.length ? `No demo matches "${query}".` : noDemos);
+			if (!hits.length) {
+				const components = [...new Set(demos.flatMap((d) => d.components))];
+				return fail(
+					demos.length ? `No demo matches "${query}".${didYouMean(query, components)}` : noDemos
+				);
+			}
 			return text(
 				hits
 					.map(
@@ -57,14 +63,14 @@ export function registerDemosTools(server: McpServer): void {
 		{
 			description:
 				"Reference source of up to 8 numbered demos: license line, header (what it shows, spec, needs, components, live link) and the raw .svelte. Ids as `12`, `012`, `#012` or a docs URL ending `#<slug>`. Keep the first comment line when porting.",
-			inputSchema: { ids: z.array(z.string()).min(1).max(8) },
+			inputSchema: args({ ids: z.array(z.string()).min(1).max(8) }),
 		},
 		({ ids }) => {
 			const out: string[] = [];
 			for (const raw of ids) {
-				const num = raw.match(/^#?(\d{1,3})$/)?.[1];
-				const hit = num
-					? demos.find((d) => d.id === num.padStart(3, "0"))
+				const id = demoId(raw);
+				const hit = id
+					? demos.find((d) => d.id === id)
 					: demos.find((d) => raw.endsWith(d.demo.slice(d.demo.indexOf("/docs/"))));
 				if (!hit)
 					return fail(demos.length ? `Unknown demo id "${raw}"; use search_demos.` : noDemos);
