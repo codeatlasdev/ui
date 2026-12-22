@@ -46,12 +46,16 @@
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-semibold);
       text-decoration: none;
-      /* Off-screen until focused; stays in the tab order and the accessibility tree. */
-      transform: translateY(calc(-100% - var(--ca-space-8)));
+      /* Invisible in its own place until focused: no paint and no taps, still in the tab order and the
+         accessibility tree. Never parked above the screen: iOS Safari shifts fixed boxes while its bars move,
+         and half of the link showed over the page (#2304). */
+      opacity: 0;
+      pointer-events: none;
     }
 
     .ca-skip-link:focus-visible {
-      transform: none;
+      opacity: 1;
+      pointer-events: auto;
     }
 
     /* A 44px hit area under a coarse pointer without growing the link (the shared rule in base.css lists only core controls). */
