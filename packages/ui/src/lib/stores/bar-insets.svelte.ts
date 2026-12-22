@@ -34,20 +34,22 @@ function measure() {
 	const vh = root.clientHeight;
 	const count = { top: 0, bottom: 0 };
 	const sum = { top: 0, bottom: 0 };
-	const loose: { edge: BarEdge; top: number; bottom: number }[] = [];
+	const loose: { el: HTMLElement; edge: BarEdge; top: number; bottom: number }[] = [];
 	for (const [el, { edge, reserve }] of bars) {
 		count[edge]++;
 		const style = getComputedStyle(el);
 		if (style.display === "none" || style.position === "static") continue;
 		const r = el.getBoundingClientRect();
 		if (r.height === 0) continue;
-		if (!reserve) loose.push({ edge, top: r.top, bottom: r.bottom });
+		if (!reserve) loose.push({ el, edge, top: r.top, bottom: r.bottom });
 		else if (style.position === "fixed")
 			sum[edge] += Math.max(0, Math.ceil(edge === "top" ? r.bottom : vh - r.top));
 		else sum[edge] += Math.ceil(r.height);
 	}
 	const reach = { ...sum };
 	for (const bar of loose) {
+		// A bar inside another one (a mobile header in the shell's sticky header) is the same bar.
+		if (loose.some((outer) => outer !== bar && outer.el.contains(bar.el))) continue;
 		// A sticky bar counts only while it rests against the clearance line of its edge.
 		const h = Math.ceil(bar.bottom - bar.top);
 		if (
@@ -60,13 +62,10 @@ function measure() {
 	for (const side of SIDES) {
 		inset[side] = sum[side];
 		float[side] = reach[side];
-		if (count[side] === 0) {
-			root.style.removeProperty(`--ca-inset-${side}`);
-			root.style.removeProperty(`--ca-float-${side}`);
-		} else {
-			root.style.setProperty(`--ca-inset-${side}`, `${sum[side]}px`);
-			root.style.setProperty(`--ca-float-${side}`, `${reach[side]}px`);
-		}
+		const tokens = { inset: sum[side], float: reach[side] };
+		for (const [name, px] of Object.entries(tokens))
+			// An empty value removes the property.
+			root.style.setProperty(`--ca-${name}-${side}`, count[side] === 0 ? "" : `${px}px`);
 	}
 }
 
