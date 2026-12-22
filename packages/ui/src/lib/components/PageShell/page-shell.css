@@ -297,6 +297,12 @@
         align-items: stretch;
         gap: var(--ca-space-3);
       }
+      /* The tile stays beside the title; the back link, the actions and the tools take their own lines. */
+      .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header:has(> .ca-page-shell__icon) {
+        flex-flow: row wrap;
+        align-items: flex-start;
+      }
+      .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header:has(> .ca-page-shell__icon) > :is(.ca-page-shell__leading, .ca-page-shell__tools) { flex-basis: 100%; }
       /* Compact stays one line on a phone: the title shrinks, the actions keep their size. */
       [data-density='compact'] > .ca-page-shell__header {
         flex-direction: row;
@@ -315,7 +321,7 @@
       }
       [data-density='compact'] .ca-page-shell__tools .ca-search--expandable:has(.ca-tf) { flex: 1; inline-size: auto; }
       /* In a shell the bar shows the title and the <h1> is hidden: a header with nothing else takes no room (#2263). */
-      .ca-shell:not(:has(.ca-large-title)) .ca-shell__content .ca-page-shell__header:not(:has(> :not(.ca-page-shell__icon, .ca-page-shell__meta), .ca-page-shell__heading > :not(.ca-page-shell__title), .ca-page-shell__meta > :not(.ca-page-shell__heading))) { margin-bottom: 0; }
+      .ca-shell:not(:has(.ca-large-title), [data-ca-untitled]) .ca-shell__content .ca-page-shell__header:not(:has(> :not(.ca-page-shell__icon, .ca-page-shell__meta), .ca-page-shell__heading > :not(.ca-page-shell__title), .ca-page-shell__meta > :not(.ca-page-shell__heading))) { margin-bottom: 0; }
       .ca-page-shell__actions {
         flex-shrink: 1;
         flex-wrap: wrap;

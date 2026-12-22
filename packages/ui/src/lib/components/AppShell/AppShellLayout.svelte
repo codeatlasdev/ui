@@ -8,7 +8,10 @@
   import { clampPanelWidth, firstModulePath, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { findActiveItem, leafCount } from './nav-tree.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
+  import { ShellHeader } from './shell-header.svelte.js';
+  import { PageStage } from './shell-stage.svelte.js';
   import { ShellMode } from './shell-mode.svelte.js';
+  import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import ShellBrand from './ShellBrand.svelte';
   import { warnSmallBrand } from '../../utils/warn-small-brand.js';
   import Rail from './Rail.svelte';
@@ -18,6 +21,7 @@
   import SkipLink from '../SkipLink/SkipLink.svelte';
 
   interface Props {
+    /** The destinations. A `pathname` that no module matches lights no tab and no sidebar item, and the page keeps its own visible title on a phone; the rail still shows a panel (the last module, then `defaultModule`). */
     modules:        NavModule[];
     /**
      * Hides modules the current user may not see (role, plan, feature flag). Rail, panel, bottom
@@ -385,11 +389,13 @@
   let selectedIndex = $state(resolveModule(pathname));
 
   let activeModuleIndex = $derived(resolveModule(pathname));
+  // What the URL alone says, -1 when no module matches it. A tab writes it before the route arrives.
+  let routeIndex = $derived(matchModuleIndex(modules, pathname));
   $effect(() => { selectedIndex = activeModuleIndex; });
 
   // Current page title for MobileHeader: active item label, fallback to module label
   let pageTitle = $derived.by(() => {
-    const mod = modules[activeModuleIndex];
+    const mod = modules[routeIndex];
     if (!mod) return '';
     return findActiveItem(mod.items, pathname)?.label ?? mod.fullLabel ?? mod.label;
   });
@@ -444,6 +450,9 @@
   });
 
   const shellMode = new ShellMode(() => mobileBreakpoint);
+  const shellHeader = new ShellHeader();
+  // Its own scroller in the document: the headers are sticky bars there, and the page's scroll padding clears them.
+  const stickyHeader = $derived(scroll === 'document' && fixedBar('top', { reserve: false }));
 
   // What the shell chrome covers, for anything laid out over or behind the content (a map's padding,
   // a floating panel): rail + panel on desktop; 0 in the mobile layout, where the CSS takes over top/bottom.
@@ -451,18 +460,8 @@
   // `--ca-rail-width` (also one set after mount) without a measurement.
   let insetLeft = $derived(`calc(var(--ca-rail-width) + ${panelW.current}px)`);
 
-  // A page outside the component (PageFrame mode="page") can hide the stage through <html>.
-  let htmlHidden = $state(false);
-  $effect(() => {
-    if (!stage) return;
-    const root = document.documentElement;
-    const read = () => (htmlHidden = root.getAttribute('data-ca-stage') === 'hidden');
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(root, { attributes: true, attributeFilter: ['data-ca-stage'] });
-    return () => mo.disconnect();
-  });
-  let stageHidden = $derived(!stageVisible || htmlHidden);
+  const pageStage = new PageStage(() => !!stage);
+  let stageHidden = $derived(!stageVisible || pageStage.hidden);
 
   setContext<NavExtras>('appshell-nav-extras', {
     get reorder()  { return reorder; },
@@ -509,7 +508,8 @@
   data-ca-surface={navMode === 'sidebar' ? sidebarSurface : undefined}
   data-ca-shell={shellMode.current}
   data-ca-scroll={scroll === 'document' ? 'document' : undefined}
-  style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}"
+  data-ca-untitled={routeIndex < 0 && mobileHeader === true && !mobileTitle ? '' : undefined}
+  style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}{shellHeader.height !== undefined ? `; --ca-shell-header-h: ${shellHeader.height}px` : ''}"
 >
   {#if !fullscreen}
   <!-- Desktop only sidebar -->
@@ -517,7 +517,7 @@
     {#if Sidebar}
     <Sidebar
       {modules}
-      activeIndex={activeModuleIndex}
+      activeIndex={routeIndex}
       {pathname}
       open={panelOpen}
       extra={panelW.current}
@@ -584,13 +584,13 @@
     <!-- Desktop header, only rendered when header snippet is provided -->
     {#if !fullscreen}
       {#if header}
-        <div class="ca-shell__desktop-header">
+        <div class="ca-shell__desktop-header" {@attach shellHeader.watch} {@attach stickyHeader}>
           {@render header()}
         </div>
       {/if}
       <!-- Mobile header -->
       {#if mobileHeader}
-        <div class="ca-shell__mobile-header">
+        <div class="ca-shell__mobile-header" {@attach shellHeader.watch} {@attach stickyHeader}>
           {@render (mobileHeader === true ? defaultMobileHeader : mobileHeader)()}
         </div>
       {/if}
@@ -633,9 +633,9 @@
     {onPreload}
     {moreSheet}
     overflow={bottomNavOverflow}
-    activeIndex={selectedIndex}
+    activeIndex={routeIndex}
     onSelect={(i) => {
-      selectedIndex = i;
+      selectedIndex = routeIndex = i;
       onNavigate?.(firstModulePath(modules[i]), 'tab');
     }}
   />

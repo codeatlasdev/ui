@@ -59,7 +59,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "modules", type: "NavModule[]", description: "Navigation modules. Each has id, label, icon, basePath, optional pathPrefixes and items (NavItem or NavSection). Prefixes match whole path segments and the longest one wins, so a module at `basePath: \"/\"` only gets the pages no other module claims." },
   { name: "pathname", type: "string", description: "Current location. Decides the active module and item. An item is active on its `path` and below it; when several match (`/items` and `/items/a` on `/items/a`) the most specific one wins, whatever the order, and its label is the mobile header title. An item at `path: \"/\"` is active on `/` only." },
   { name: "onNavigate", type: "(path: string, via: \"tab\" | \"link\") => void", description: "The app's router. A plain click on any internal link of the shell calls it: `\"tab\"` with the module's first path when the rail, top bar or bottom navigation switches module, `\"link\"` for a panel or sidebar item, the brand or a More row. Unset, links navigate natively." },
-  { name: "defaultModule", type: "number", default: "0", description: "Module index used when the URL matches no module and none was stored." },
+  { name: "defaultModule", type: "number", default: "0", description: "Module whose panel the rail shows when the URL matches no module and none was stored. Such a route lights no tab and no sidebar item." },
   { name: "persistPanel", type: "boolean", default: "true", description: "Keeps the shell across page loads: panel open or closed, selected module and expanded sections (localStorage), panel scroll (sessionStorage). Restored before the first paint. Turn it off for demos and embeds that must always start from the defaults." },
   { name: "panelWidth", type: "number", default: "200", description: "Width of the navigation panel in px, for lists with long labels. Held between 160 and 480. The content offset and the open and close animation follow it, so nothing misaligns. Prefer it to overriding `--ca-panel-width`, which the layout does not read." },
   { name: "resizablePanel", type: "boolean", default: "false", description: "Adds a drag handle on the panel's trailing edge. It is a keyboard-operable separator: Arrow keys move it by 8px, Shift by 32px, Home and End jump to the bounds. With `persistPanel` the chosen width is kept like the open state and restored before the first paint; `panelWidth` is the width used until the user picks one." },
@@ -394,7 +394,7 @@ A CRM with nine sections and a cluster of tools wants a bar, not a rail. `naviga
 
 A bar that is too short for its modules sends the rest to a trailing More menu. The split is measured on a hidden copy of every link, so it depends on the room only: the same window gives the same bar after any number of resizes, and before the first measurement every module is on the bar. Items leave from the end, the ones that are not `primary` first, then the `primary` ones; a `moreOnly` module starts in the menu and stands on the bar only while it is the current one; the current module never leaves. When modules inside the menu carry a badge, More shows a dot and its name carries the sum ("More, 99+ unread"). The menu is a native popover: Escape and an outside press close it, and the arrow keys move between rows.
 
-`--ca-shell-inset-top` is the bar's height (52px), so `PageFrame`, a stage and a sticky page header offset below it with no code of yours. It is the bar that sets it: if you replace the `header` with a bar of another height, set the variable on the shell. Below 900px it is the mobile header's height (or 0 with `mobileHeader={false}`).
+`--ca-shell-inset-top` is the header's height, measured, so `PageFrame`, a stage and a sticky page header offset below it with no code of yours: your own `header` or `mobileHeader` snippet of any height, and a title that wraps at 200% text. Before the first measure it is the token's value (52px for the bar, 48px plus the safe area for the mobile header), and it is 0 with `mobileHeader={false}`.
 
 ### Grouped pills in the bar
 
@@ -432,6 +432,10 @@ By default the shell is the viewport's height and its content region scrolls, wh
   {@render children()}
 </AppShellLayout>
 ```
+
+### A route outside every module
+
+An account page reached from the avatar menu belongs to no tab. When no `basePath` or `pathPrefixes` matches the `pathname`, the bottom navigation, the sidebar and `TopNav` light nothing, and on a phone the bar has no title: the page's own title (`PageShell`, `AppForm`, `AppList`, `AppSettings`) stays visible in the page. To light a tab on such a route, add its path to that module's `pathPrefixes`.
 
 ## Actions that fit the mobile bar
 

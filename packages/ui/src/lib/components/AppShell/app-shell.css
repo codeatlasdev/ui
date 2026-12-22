@@ -4,7 +4,9 @@
       /* The space the shell chrome takes on each side of the content region. Desktop: the rail and
          panel (left, inline style: it follows the spring) and the optional header (top).
          Below 900px: the mobile header (top) and the bottom nav + home-indicator inset (bottom). */
-      --ca-shell-inset-top: 0px;
+      /* The measured header (inline style, shell-header.svelte.ts). Reset here so an inner shell never inherits it. */
+      --ca-shell-header-h: initial;
+      --ca-shell-inset-top: var(--ca-shell-header-h, 0px);
       --ca-shell-inset-right: 0px;
       --ca-shell-inset-bottom: 0px;
       display: block;
@@ -57,7 +59,7 @@
        layout's insets (its header, or none) win below the breakpoint. `html` raises it above the pre-hydration panel rules. */
     .ca-shell:where([data-ca-nav='top']) {
       --ca-shell-inset-left: 0px !important;
-      --ca-shell-inset-top: var(--ca-header-height);
+      --ca-shell-inset-top: var(--ca-shell-header-h, var(--ca-header-height));
     }
     html .ca-shell[data-ca-nav='top'] .ca-main {
       margin-left: 0 !important;
@@ -72,7 +74,7 @@
     @media (min-width: 900px) {
       .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset'] {
         --ca-sidenav-edge: transparent;
-        --ca-shell-inset-top: var(--ca-space-2);
+        --ca-shell-inset-top: calc(var(--ca-shell-header-h, 0px) + var(--ca-space-2));
         --ca-shell-inset-right: var(--ca-space-2);
         --ca-shell-inset-bottom: var(--ca-space-2);
         background: var(--ca-sidenav-bg, var(--ca-chrome-surface, var(--ca-surface-raised)));
@@ -174,7 +176,7 @@
     @media (max-width: 899.98px) {
       .ca-shell:where(:not([data-ca-shell])) {
         --ca-shell-inset-left: 0px !important;
-        --ca-shell-inset-top: calc(var(--ca-space-12) + var(--ca-safe-top));
+        --ca-shell-inset-top: var(--ca-shell-header-h, calc(var(--ca-space-12) + var(--ca-safe-top)));
         --ca-shell-inset-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
       }
 
@@ -204,7 +206,7 @@
     /* `mobileBreakpoint` set: the same layout, keyed on the width the shell measured (#1172). */
     .ca-shell[data-ca-shell='mobile'] {
       --ca-shell-inset-left: 0px !important;
-      --ca-shell-inset-top: calc(var(--ca-space-12) + var(--ca-safe-top));
+      --ca-shell-inset-top: var(--ca-shell-header-h, calc(var(--ca-space-12) + var(--ca-safe-top)));
       --ca-shell-inset-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
     }
 
@@ -252,7 +254,7 @@
      * it beats the fixed-height rules above by order.
      */
     .ca-shell[data-ca-scroll='document'] {
-      --ca-sticky-top: var(--ca-shell-inset-top);
+      --ca-sticky-top: var(--ca-shell-header-h, var(--ca-shell-inset-top));
       height: auto;
       overflow: visible;
     }

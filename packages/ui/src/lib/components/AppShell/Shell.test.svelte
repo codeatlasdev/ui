@@ -7,13 +7,17 @@
   import TopNav from './TopNav.svelte';
   import type { NavModule } from './types.js';
 
-  let { onNavigate, navigation, context = false, collapsed = false }: {
+  let { onNavigate, navigation, context = false, collapsed = false, pathname = '/crm/deals', scroll, tallHeader = false }: {
     onNavigate?: (path: string) => void;
     navigation: 'rail' | 'top' | 'sidebar';
     /** Pass a `ShellContext` named "Acme Corp" as the shell's `context`. */
     context?: boolean;
     /** Start with the panel or sidebar closed (no spring to wait for). */
     collapsed?: boolean;
+    pathname?: string;
+    scroll?: 'shell' | 'document';
+    /** A mobile header of the app's own, instead of the built-in one. */
+    tallHeader?: boolean;
   } = $props();
 
   const modules: NavModule[] = [
@@ -32,11 +36,14 @@
   ];
 </script>
 
+{#snippet ownHeader()}<header>Own header</header>{/snippet}
 {#snippet contextView()}<ShellContext label="Acme Corp" caption="Owner" />{/snippet}
 
 <AppShellLayout
   {modules}
-  pathname="/crm/deals"
+  {pathname}
+  {scroll}
+  mobileHeader={tallHeader ? ownHeader : true}
   {onNavigate}
   navigation={navigation === 'sidebar' ? SidebarNav : navigation}
   persistPanel={false}

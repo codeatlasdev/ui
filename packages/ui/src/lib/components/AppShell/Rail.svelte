@@ -100,7 +100,7 @@
   // current one. Index `shown` is the More button.
   let stop = $state<number | null>(null);
   $effect(() => { void activeIndex; stop = null; });
-  let tabStop = $derived(Math.min(stop ?? activeIndex, moreMode ? shown : shown - 1));
+  let tabStop = $derived(Math.min(stop ?? Math.max(0, activeIndex), moreMode ? shown : shown - 1));
 
   function scaleFor(i: number): number {
     const el = iconEls[i];
