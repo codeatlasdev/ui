@@ -6,6 +6,7 @@
   import { createSelection } from './table-selection.svelte.js';
   import DataTableBulkBar from './DataTableBulkBar.svelte';
   import Checkbox from '../Checkbox/Checkbox.svelte';
+  import '../field-ring.css';
   import './data-table-selection.css';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
@@ -517,7 +518,7 @@
           {#if sortable.length}
             <label class="ca-datatable__sort">
               <span>{t().dataTable.sortBy}</span>
-              <select aria-label={t().dataTable.sortBy} value={sortValue} onchange={(e) => sortBy(e.currentTarget.value)}>
+              <select data-ca-field-ring aria-label={t().dataTable.sortBy} value={sortValue} onchange={(e) => sortBy(e.currentTarget.value)}>
                 <option value="">{t().dataTable.sortDefault}</option>
                 {#each sortable as c (c.id)}
                   <option value="{c.id}:asc">{t().dataTable.sortAscending(columnLabel(c))}</option>
@@ -1066,9 +1067,7 @@
       min-width: 0;
       min-height: var(--ca-touch-target);
       padding: 0 var(--ca-space-2);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-control);
-      background: var(--ca-surface-raised);
+      border-radius: var(--ca-field-radius, var(--ca-radius-control));
       color: var(--ca-text-primary);
       font: inherit;
     }
