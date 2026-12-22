@@ -30,10 +30,10 @@ const parts = (text: string) => text.split("`").map((t, i) => ({ code: i % 2 ===
 	<tbody>
 		{entries.map((e) => (
 			<tr id={e.id}>
-				<td data-label="Change"><code>{e.id}</code><br />{e.kind}</td>
+				<td data-label="Change" data-cell="flow"><code>{e.id}</code><br />{e.kind}</td>
 				<td data-label="Where"><code>{e.selector}</code></td>
-				<td data-label="What changed">{parts(e.note).map((p) => (p.code ? <code>{p.t}</code> : p.t))}</td>
-				<td data-label="What to do">{parts(e.replacement).map((p) => (p.code ? <code>{p.t}</code> : p.t))}</td>
+				<td data-label="What changed" data-cell="flow">{parts(e.note).map((p) => (p.code ? <code>{p.t}</code> : p.t))}</td>
+				<td data-label="What to do" data-cell="flow">{parts(e.replacement).map((p) => (p.code ? <code>{p.t}</code> : p.t))}</td>
 				<td data-label="migrate">{CODEMOD[e.codemod]}</td>
 			</tr>
 		))}

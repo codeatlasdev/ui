@@ -4,6 +4,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { table } from '../../i18n/groups/table.js';
   import type { Snippet } from 'svelte';
+  import './table-cards.css';
   import { headerLabels, headHeight, pinOffsets } from './table-dom.js';
   const t = useMessages(table);
   /** Other attributes go to the root `<div>`. */
@@ -16,7 +17,8 @@
      * caption is its column header, filled in the browser after hydration; in a server-rendered page write
      * `data-label` on every `<td>`, so the first paint already has its final layout (a caption that arrives
      * later narrows the value and shifts the rows below). `data-cell="multi"` on a `<td>` (chips, tags) puts
-     * the value under its caption at the card's full width; `data-cell="actions"` moves the cell into the
+     * the value under its caption at the card's full width; `data-cell="flow"` (set for you after hydration) does
+     * so for a sentence with inline markup; `data-cell="actions"` moves the cell into the
      * card header, without a caption. A column whose header is visually hidden (`.ca-sr-only`) is an actions column.
      */
     responsive?: 'scroll' | 'cards';
@@ -318,161 +320,6 @@
     @container (max-width: 599.98px) {
       .ca-table:not(.ca-table--cards) :global(th),
       .ca-table:not(.ca-table--cards) :global(td) { padding-inline: var(--ca-table-cell-px, var(--ca-space-3)); }
-    }
-
-    /* ── Cards mode (slot narrower than sm = 600px): a 4-column table still fits a
-       reading column (~840px), so cards only take over where columns would crush. ── */
-    @container (max-width: 599.98px) {
-      .ca-table--cards { border: none; border-radius: 0; overflow: visible; }
-
-      /* The header row becomes the cells' captions: utilities.css hides it (a 1px clip box, still read by screen
-         readers), but the sticky `thead` rule above is in this later layer and won with `position: sticky`, so the
-         "hidden" header kept its height and its full 700px of width and scrolled the cards sideways (#1632). */
-      .ca-table--cards :global(thead) { position: revert-layer; }
-
-      .ca-table--cards,
-      .ca-table--cards :global(tbody),
-      .ca-table--cards :global(tr),
-      .ca-table--cards :global(td) {
-        display: block;
-      }
-
-      /* One label track shared by every row of the card (subgrid): labels take the width of the
-         longest one, values start on the same line, and nothing leaves a 40% hole. */
-      .ca-table--cards :global(tbody tr:not(.ca-table-group)) {
-        display: grid;
-        grid-template-columns: max-content minmax(0, 1fr);
-        gap: var(--ca-space-1) var(--ca-space-6);
-        padding: var(--ca-space-3) var(--ca-space-4);
-        margin-bottom: var(--ca-space-2);
-        border: var(--ca-border-width) solid var(--ca-outline-subtle);
-        border-radius: var(--ca-radius-md);
-        background: var(--ca-surface-base);
-      }
-
-      .ca-table--cards :global(tbody td) {
-        display: grid;
-        grid-column: 1 / -1;
-        grid-template-columns: subgrid;
-        /* Center: a label beside a two-line value (avatar + name + email) sits on its middle. */
-        align-items: center;
-        padding: var(--ca-space-1) 0;
-        border-bottom: none;
-      }
-
-      .ca-table--cards :global(tbody td[data-label])::before {
-        content: attr(data-label);
-        font-size: var(--ca-font-size-micro);
-        font-weight: var(--ca-font-weight-semibold);
-        color: var(--ca-text-hint);
-        text-transform: uppercase;
-        letter-spacing: var(--ca-overline-tracking);
-      }
-
-      /* Values keep their intrinsic width (a code chip must not stretch into a field). */
-      .ca-table--cards :global(tbody td > *) { justify-self: start; max-width: 100%; }
-      /* In a card there is no column to scroll: long identifiers break instead of overflowing. */
-      .ca-table--cards :global(td code) { white-space: normal; overflow-wrap: anywhere; }
-
-      /* The first column identifies the row (name, avatar, id): it heads the card full width,
-         without its caption, above a divider; the remaining columns are label/value pairs. */
-      .ca-table--cards :global(tbody td:first-child) {
-        grid-row: 1;
-        grid-template-columns: 1fr;
-        padding-bottom: var(--ca-space-3);
-        margin-bottom: var(--ca-space-2);
-        color: var(--ca-text-primary);
-      }
-      /* One divider under the whole header row (identity, selection, actions), drawn by the row: a border per cell
-         breaks at every column gap. */
-      .ca-table--cards :global(tbody tr:not(.ca-table-group))::before {
-        content: '';
-        grid-column: 1 / -1;
-        grid-row: 1;
-        align-self: end;
-        margin-bottom: var(--ca-space-2);
-        border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-        pointer-events: none;
-      }
-      .ca-table--cards :global(tbody td:first-child)::before { display: none; }
-
-      /* A leading selection cell (`.ca-col-check`) is the header's first item: checkbox, identity, actions on one
-         line. The identity starts in the value column, so the name lines up with the values under it. */
-      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:first-child) {
-        align-self: center;
-        justify-self: start;
-        display: flex;
-        padding-top: 0;
-      }
-      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:nth-child(2)) {
-        grid-column: 2 / -1;
-        grid-row: 1;
-        grid-template-columns: 1fr;
-        padding-bottom: var(--ca-space-3);
-        margin-bottom: var(--ca-space-2);
-        color: var(--ca-text-primary);
-      }
-      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:nth-child(2) > *) { grid-column: auto; }
-      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child) > td:nth-child(2))::before { display: none; }
-      .ca-table--cards :global(tbody tr:has(> td.ca-col-check:first-child):has(> td[data-cell='actions']) > td:nth-child(2)) {
-        grid-column: 2;
-      }
-
-      .ca-table--cards :global(tbody td:not([data-label])) {
-        grid-template-columns: 1fr;
-        grid-column: 1 / -1;
-      }
-
-      /* A multi-value cell (chips, tags): the caption on its own line, the value under it at the
-         card's full width, wrapping as a flow instead of one chip per line beside a wide caption. */
-      .ca-table--cards :global(tbody td[data-cell='multi']) {
-        grid-template-columns: minmax(0, 1fr);
-        align-items: start;
-        row-gap: var(--ca-space-1);
-      }
-      .ca-table--cards :global(tbody td[data-cell='multi'] > *) { justify-self: stretch; }
-      /* Before the caption arrives (server HTML, the browser adds `data-label` after hydration) the caption's line is
-         already there, empty, so the chips do not drop by a line and push every card below it (#1632). */
-      .ca-table--cards :global(tbody td[data-cell='multi']:not([data-label], :first-child))::before {
-        content: '\200b';
-        font-size: var(--ca-font-size-micro);
-      }
-
-      /* The actions cell joins the card header, beside the identifying first cell: a third track
-         on that row's grid, no caption, no row of its own. */
-      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions'])) {
-        grid-template-columns: max-content minmax(0, 1fr) auto;
-      }
-      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions']) > td:first-child) {
-        grid-column: 1 / 3;
-        grid-row: 1;
-      }
-      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions']) > td > *) { grid-column: 2 / -1; }
-      .ca-table--cards :global(tbody tr:has(> td[data-cell='actions']) > td:is(:first-child, [data-cell]) > *) {
-        grid-column: auto;
-      }
-      .ca-table--cards :global(tbody td[data-cell='actions']) {
-        display: flex;
-        grid-column: 3;
-        grid-row: 1;
-        align-items: start;
-        justify-content: end;
-        gap: var(--ca-space-1);
-        padding-bottom: var(--ca-space-3);
-        margin-bottom: var(--ca-space-2);
-      }
-      .ca-table--cards :global(tbody td[data-cell='actions'])::before { display: none; }
-
-      .ca-table--cards :global(tbody tr:hover td) { background: transparent; }
-      .ca-table--cards:not(.ca-table--no-hover) :global(tbody tr:not(.ca-table-group):hover) {
-        background: color-mix(in oklab, var(--ca-brand-main) 4%, transparent);
-        cursor: pointer;
-      }
-
-      .ca-table--cards :global(.ca-table-empty) {
-        display: block;
-        padding: var(--ca-space-12) var(--ca-space-4);
-      }
     }
 }
 </style>

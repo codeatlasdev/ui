@@ -38,10 +38,21 @@ export function pinOffsets(table: HTMLTableElement, count: number) {
 	};
 }
 
+/** The cell draws more than one piece side by side (text and `<code>`, two elements): in a grid each would be an item. */
+function isFlow(cell: Element): boolean {
+	const pieces = [...cell.childNodes].filter((n) => {
+		if (n.nodeType === Node.TEXT_NODE) return !!n.textContent?.trim();
+		if (!(n instanceof HTMLElement)) return n.nodeType === Node.ELEMENT_NODE;
+		const cs = getComputedStyle(n);
+		return cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed";
+	});
+	return pieces.length > 1;
+}
+
 /**
  * Cards mode: caption every cell with its column header unless the author set one. Re-runs when rows change
  * (sorting, paging, filtering), so new rows are captioned too. A header nobody sees (only `.ca-sr-only` text)
- * names an actions column: no visible caption.
+ * names an actions column: no visible caption. A cell of several pieces is marked `flow` (#2252).
  */
 export function headerLabels(table: HTMLTableElement) {
 	const label = () => {
@@ -59,6 +70,7 @@ export function headerLabels(table: HTMLTableElement) {
 				if (hidden[i]) {
 					if (i > 0 && !cell.hasAttribute("data-cell")) cell.dataset.cell = "actions";
 				} else if (!cell.hasAttribute("data-label") && heads[i]) cell.dataset.label = heads[i];
+				if (!cell.hasAttribute("data-cell") && isFlow(cell)) cell.dataset.cell = "flow";
 			});
 		}
 	};
