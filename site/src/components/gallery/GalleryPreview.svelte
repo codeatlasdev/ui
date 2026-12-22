@@ -2,6 +2,7 @@
 	import type { Component } from "svelte";
 	import { onMount } from "svelte";
 	import { loadDemo } from "./demo-loader";
+	import DemoMount from "./DemoMount.svelte";
 
 	interface Props {
 		/** `<group>/<page>/<Variant>`, relative to `src/demos`. */
@@ -39,7 +40,7 @@
 
 <div class="preview" bind:this={host} role="group" aria-label={`${title} preview`}>
 	{#if Demo}
-		<Demo />
+		<DemoMount demo={Demo} {path} />
 	{:else if failed}
 		<span class="preview__note">Preview unavailable. Open it to see the demo.</span>
 	{/if}

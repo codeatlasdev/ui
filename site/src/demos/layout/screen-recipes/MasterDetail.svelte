@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Avatar, Card, ConversationItem, EmptyState, FeedList, MessageBubble, Screen } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
+  import { MessagesSquare } from '@lucide/svelte';
 
   type Thread = { id: string; name: string; time: string; unread?: number; messages: { mine?: boolean; time: string; text: string }[] };
   let selected = $state<string | null>(null);
@@ -11,35 +12,34 @@
       { time: '14:32', text: 'Great news! The report is attached, can you check page 4?' },
     ] },
     { id: 'joao', name: 'João Lima', time: '13:10', messages: [{ time: '13:10', text: 'Can we move the visit to Thursday?' }] },
+    { id: 'priya', name: 'Priya Nair', time: '11:45', unread: 1, messages: [{ time: '11:45', text: 'Two windows came with the wrong glass. Photos attached.' }] },
+    { id: 'tomas', name: 'Tomás Rocha', time: '09:02', messages: [{ time: '09:02', text: 'Concrete arrives at seven tomorrow.' }] },
     { id: 'ana', name: 'Ana Costa', time: 'Mon', messages: [{ mine: true, time: '16:02', text: 'The contract is ready for you.' }, { time: '17:40', text: 'Thanks, signed.' }] },
+    { id: 'lena', name: 'Lena Fischer', time: 'Mon', messages: [{ time: '10:18', text: 'We chose the darker oak for the stairs.' }] },
   ]);
   const open = $derived(threads.data?.find((t) => t.id === selected));
 </script>
 
-<div class="frame">
-  <Screen kind="master-detail" resource={threads} entity={{ title: 'Inbox' }} primary={{ id: 'compose', label: 'New message', run: () => {} }} bind:selected detailTitle={open?.name} masterLabel="Conversations">
-    {#snippet empty()}<EmptyState title="No conversations yet" />{/snippet}
-    {#snippet master(all)}
-      <FeedList items={all} getKey={(t) => t.id} label="Conversations" selectable bind:selected frame={false} height="100%">
-        {#snippet item(t)}
-          <ConversationItem title={t.name} time={t.time} preview={t.messages.at(-1)?.text} unread={t.unread}>
-            {#snippet avatar()}<Avatar alt={t.name} size="lg" decorative />{/snippet}
-          </ConversationItem>
-        {/snippet}
-      </FeedList>
-    {/snippet}
-    {#snippet detail()}
-      <div class="thread">
-        {#each open?.messages ?? [] as m (m.time)}<MessageBubble direction={m.mine ? 'out' : 'in'} time={m.time}>{m.text}</MessageBubble>{/each}
-      </div>
-    {/snippet}
-    {#snippet unselected()}<EmptyState title="Select a conversation" />{/snippet}
-    {#snippet aside()}<Card title="Contact"><p>Customer since 2024.</p></Card>{/snippet}
-  </Screen>
-</div>
+<Screen kind="master-detail" resource={threads} entity={{ title: 'Inbox', icon: MessagesSquare, tone: 'cat-2' }} primary={{ id: 'compose', label: 'New message', run: () => {} }} bind:selected detailTitle={open?.name} masterLabel="Conversations">
+  {#snippet empty()}<EmptyState scene="inbox" title="No conversations yet" description="Messages from your clients show here." />{/snippet}
+  {#snippet master(all)}
+    <FeedList items={all} getKey={(t) => t.id} label="Conversations" selectable bind:selected frame={false} height="100%">
+      {#snippet item(t)}
+        <ConversationItem title={t.name} time={t.time} preview={t.messages.at(-1)?.text} unread={t.unread}>
+          {#snippet avatar()}<Avatar alt={t.name} size="lg" decorative />{/snippet}
+        </ConversationItem>
+      {/snippet}
+    </FeedList>
+  {/snippet}
+  {#snippet detail()}
+    <div class="thread">
+      {#each open?.messages ?? [] as m (m.time)}<MessageBubble direction={m.mine ? 'out' : 'in'} time={m.time}>{m.text}</MessageBubble>{/each}
+    </div>
+  {/snippet}
+  {#snippet unselected()}<EmptyState scene="chat" title="Select a conversation" description="Two clients are waiting for an answer." />{/snippet}
+  {#snippet aside()}<Card title="Contact"><p>Customer since 2024.</p></Card>{/snippet}
+</Screen>
 
 <style>
-  /* The screen is a size container: it adds no width of its own, so the frame takes the preview's (#1748). */
-  .frame { inline-size: 100%; block-size: 34rem; display: flex; flex-direction: column; }
   .thread { display: grid; gap: var(--ca-space-2); padding: var(--ca-space-4); }
 </style>

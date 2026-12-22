@@ -10,8 +10,10 @@ interface Props {
 	src?: string;
 	/** Center the preview in a framed stage. */
 	stage?: boolean;
+	/** The demo is a whole screen: the preview is its window, so its source carries no box of its own (#2287). */
+	screen?: boolean;
 }
-const { title, description, src, stage = false } = Astro.props;
+const { title, description, src, stage = false, screen = false } = Astro.props;
 // The catalog slug (packages/ui/scripts/build-manifest.ts) is slugOf(title); the heading id is that slug
 // unless the page already uses it (see lib/heading-ids.ts).
 const slug = slugOf(title);
@@ -25,7 +27,7 @@ const num = catalog.elements.find((e) => e.group === group && e.page === page &&
 	<h2 id={id}>{title}</h2>
 	{description && <p class="demo__desc">{description}</p>}
 	<div class:list={["demo__preview", { "demo__preview--stage": stage }]}>
-		<slot />
+		{screen ? <div class="demo-window"><slot /></div> : <slot />}
 	</div>
 	{num && (
 		<p class="demo__ref sk-caption">

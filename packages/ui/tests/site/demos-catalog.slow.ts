@@ -64,6 +64,15 @@ describe("demo catalog", () => {
 		expect(bad.map((d) => `#${d.id} ${d.path}`)).toEqual([]);
 	});
 
+	it("a whole-screen demo is the page itself, with no box of the docs preview (#2287)", () => {
+		const screens = demos.filter((d) => d.page === "screen-recipes");
+		expect(screens.length).toBeGreaterThan(8);
+		for (const d of screens) {
+			const markup = d.source.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").trim();
+			expect(markup, d.demo).toMatch(/^<Screen\b[\s\S]*<\/Screen>$/);
+		}
+	});
+
 	it("chart demos declare the echarts peer", () => {
 		const chart = demos.find((d) => d.imports.some((i) => i.from.endsWith("/charts")));
 		expect(chart?.needs).toContain("echarts");

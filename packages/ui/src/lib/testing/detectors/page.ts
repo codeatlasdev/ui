@@ -763,9 +763,9 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	// ── line-length ──────────────────────────────────────────────────────────────────────────────
 	// Body text (`p`, `li`, `dd`, `blockquote`, `figcaption` outside navigation, controls, tables and code) of
 	// two lines or more. The characters of each RENDERED line are counted by walking the text one character
-	// at a time with a Range and starting a line when the box drops by more than half a line. Error over
-	// `lineError` on any line; warning when the typical line (the median, the last one left out) is over
-	// `lineMax`, or, for three lines or more, under `lineMin`, unless the column is the screen's own width.
+	// at a time with a Range and starting a line when the box drops by more than half a line. Error over `lineError` on
+	// any line; warning when the typical line (the median, the last one left out) is over `lineMax`, or, for three lines or
+	// more, under `lineMin`, unless the column is the screen's width or the text sits in several boxes: a card (#2289).
 	if (want("line-length")) {
 		const BLOCK = "p,li,dd,blockquote,figcaption";
 		const SKIP =
@@ -784,6 +784,7 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 			const lines: number[] = [];
 			let lineY = -1e9;
 			let budget = 3000;
+			const boxes = new Set<Node>();
 			const fs = px(getComputedStyle(el).fontSize) || 16;
 			const walk = (n: Node) => {
 				for (const c of n.childNodes) {
@@ -793,6 +794,10 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 						walk(c);
 					} else if (c.nodeType === 3) {
 						const data = c.nodeValue ?? "";
+						let holder = n as El;
+						while (holder !== el && /^(inline|contents)/.test(getComputedStyle(holder).display))
+							holder = holder.parentElement as El;
+						if (data.trim()) boxes.add(holder);
 						const range = document.createRange();
 						for (let i = 0; i < data.length && budget > 0; i++, budget--) {
 							range.setStart(c, i);
@@ -823,15 +828,10 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 					`a line of ${sel(el)} holds ${longest} characters (at most ${o.lineError})`,
 					el
 				);
-			else if (typical > o.lineMax)
-				add(
-					"line-length",
-					"line-length",
-					"warn",
-					`${sel(el)} sets ${typical} characters per line (45 to ${o.lineMax})`,
-					el
-				);
-			else if (typical < o.lineMin && lines.length >= 3 && bw < vw * 0.9)
+			else if (
+				typical > o.lineMax ||
+				(typical < o.lineMin && lines.length >= 3 && boxes.size < 2 && bw < vw * 0.9)
+			)
 				add(
 					"line-length",
 					"line-length",

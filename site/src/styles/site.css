@@ -49,6 +49,9 @@
 	padding: var(--ca-space-6) 0;
 }
 .demo__preview--stage { --demo-preview-stage-min-height: 220px; justify-content: center; min-height: var(--demo-preview-stage-min-height); }
+/* The window of a whole-screen demo: what fills the viewport in an app fills this box. A layer over the page keeps the real one. */
+.demo-window { --demo-window-h: 34rem; --ca-vh: var(--demo-window-h); --ca-vh-min: var(--demo-window-h); inline-size: 100%; block-size: var(--demo-window-h); overflow: auto; }
+.demo-window dialog { --ca-vh: var(--ca-app-h); }
 .demo__code { margin-top: var(--ca-space-2); }
 .demo__code summary {
 	cursor: pointer;

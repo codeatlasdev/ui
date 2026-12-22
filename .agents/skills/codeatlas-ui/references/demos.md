@@ -446,7 +446,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5057 | A deal | layout/screen | Card, Screen |
 | 5058 | A deal | layout/screen-recipes | Card, EmptyState, Screen |
 | 5059 | Deals | layout/screen-recipes | Button, EmptyState, Screen |
-| 5060 | Pipeline | layout/screen-recipes | EmptyState, Kanban, Screen |
+| 5060 | Pipeline | layout/screen-recipes | Avatar, EmptyState, Kanban, Screen |
 | 5061 | This month | layout/screen-recipes | Card, EmptyState, KpiCard, KpiGrid, Screen |
 | 5062 | Notifications | layout/screen-recipes | Card, EmptyState, Screen, Switch |
 | 5063 | Edit deal | layout/screen-recipes | Card, EmptyState, Screen, TextField |
