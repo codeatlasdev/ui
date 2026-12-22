@@ -68,4 +68,5 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5071", path: "inputs/copy-button/InlineValue" },
 	{ id: "5072", path: "inputs/radio/Tiles" },
 	{ id: "5073", path: "layout/aside-split/RecordTab" },
+	{ id: "5074", path: "display/feed-list/Conversations" },
 ];

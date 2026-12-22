@@ -1,7 +1,6 @@
 <script lang="ts" generics="T">
   import type { HTMLAttributes } from 'svelte/elements';
-  import type { Snippet } from 'svelte';
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, untrack, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { feedList } from '../../i18n/groups/feedList.js';
   import { announce } from '../../utils/announce.js';
@@ -10,6 +9,7 @@
   import Spinner from '../Spinner/Spinner.svelte';
   import './feed-list.css';
   import { feedSelect } from './feed-select.svelte.js';
+  import { provideFeedOption } from './feed-option.js';
   const t = useMessages(feedList);
 
   /**
@@ -33,7 +33,7 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onselect'> {
     /** Every item received, newest first. Prepend new arrivals; append older pages. */
     items: readonly T[];
-    /** One item, rendered inside an `<article>` (an `option` when `selectable`). Nothing interactive inside an option. */
+    /** One item, rendered inside an `<article>` (an `option` when `selectable`). Nothing interactive inside an option; a `ConversationItem` there draws the row only. */
     item: Snippet<[T, number]>;
     /** Stable key per item. Required: arrivals are told apart from the rest by key. */
     getKey: (item: T) => string | number;
@@ -49,7 +49,7 @@
     onloadmore?: () => void;
     /** Hold arrivals while the reader is away from the top. `false` inserts them at once. @default true */
     buffer?: boolean;
-    /** Height of the scrolling area (any CSS length). @default '32rem' */
+    /** Height of the list (any CSS length); `100%` fills a pane that has a height. @default '32rem' */
     height?: string;
     /** Quiet period before a batch of arrivals is announced, in ms. @default 600 */
     announceDelay?: number;
@@ -84,12 +84,13 @@
     onselect,
     frame = true,
     class: className = '',
+    style,
     ...rest
   }: Props = $props();
 
+  provideFeedOption(() => selectable);
   /** Distance from the top, in px, that still counts as "at the top". */
   const NEAR_TOP = 24;
-
   let scroller = $state<HTMLElement | null>(null);
   let sentinel = $state<HTMLElement | null>(null);
   let atTop = $state(true);
@@ -180,7 +181,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div {...rest} class="ca-feed-list {className}">
+<div {...rest} class="ca-feed-list {className}" style="--ca-feed-list-h:{height}{style ? `; ${style}` : ''}">
   <div class="ca-feed-list__frame">
     <!-- A feed is a Tab stop only while it overflows (scrollFocusable); a listbox always is. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -191,7 +192,6 @@
       role={selectable ? 'listbox' : 'feed'}
       aria-label={label}
       aria-busy={loadingMore}
-      style="--ca-feed-list-h:{height}"
       {onscroll}
       {...selectable ? select.box() : {}}
       {@attach (node) => (selectable ? undefined : scrollFocusable()(node))}

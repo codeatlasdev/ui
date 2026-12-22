@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 455,
+	"count": 456,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,12 +8,12 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 416,
+			"component": 417,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
-			"component/display": 82,
+			"component/display": 83,
 			"component/feedback": 42,
 			"component/foundation": 19,
 			"component/input": 105,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 438,
+			"default": 439,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,16 +42,16 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 274
+			"subtle": 275
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 40,
-			"hover": 84,
-			"keyboard": 327,
+			"hover": 85,
+			"keyboard": 328,
 			"none": 85,
-			"press": 282,
-			"scroll": 24
+			"press": 283,
+			"scroll": 25
 		},
 		"layout": {
 			"carousel": 4,
@@ -60,26 +60,26 @@
 			"overlay": 53,
 			"single-column": 144,
 			"split": 20,
-			"stack": 178,
+			"stack": 179,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 453,
+			"both": 454,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 380
+			"regular": 381
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 455,
+			"css": 456,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 415,
+			"css": 416,
 			"js-light": 40
 		},
 		"component": {
@@ -97,7 +97,7 @@
 			"AuthCard": 2,
 			"AuthLayout": 1,
 			"AvailabilityBar": 1,
-			"Avatar": 20,
+			"Avatar": 22,
 			"AvatarGroup": 2,
 			"Background": 1,
 			"Badge": 8,
@@ -136,7 +136,7 @@
 			"Container": 1,
 			"ContextMenu": 2,
 			"Controls": 1,
-			"ConversationItem": 2,
+			"ConversationItem": 4,
 			"CopyButton": 3,
 			"CopyField": 3,
 			"CopyText": 1,
@@ -170,6 +170,7 @@
 			"ErrorPage": 1,
 			"ExportMenu": 1,
 			"ExternalLink": 1,
+			"FeedList": 2,
 			"FileUpload": 3,
 			"FilterBar": 1,
 			"FilterGroup": 3,
@@ -206,7 +207,7 @@
 			"Menubar": 2,
 			"MenubarMenu": 2,
 			"MenuHost": 1,
-			"MessageBubble": 4,
+			"MessageBubble": 5,
 			"MessageComposer": 2,
 			"MessageRow": 2,
 			"MethodBadge": 1,
@@ -755,7 +756,7 @@
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen","Switch"],"aliases":["preferences","account settings","options page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5062","path":"layout/screen-recipes/Settings","title":"Notifications","summary":"A settings page: grouped switches in a reading column, one primary to save, help beside it from 840 px.","use":"Workspace or account preferences edited as one page.","tags":["screen","recipe","settings","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen","TextField"],"aliases":["edit page","create page","form page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5063","path":"layout/screen-recipes/Form","title":"Edit deal","summary":"A create or edit form: a reading column, a preview beside it from 840 px, save and cancel as the same two actions at every width.","use":"A long form that is one task and has a preview or help.","tags":["screen","recipe","form","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen","TextField"],"aliases":["stepper page","multi-step form","onboarding flow"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5064","path":"layout/screen-recipes/Wizard","title":"New deal","summary":"A wizard: the steps as a progress bar on a phone and a vertical list beside the step from 840 px; Back and Continue never change.","use":"A task of several steps done once (onboarding, a purchase, an import).","tags":["screen","recipe","wizard","panes","states"],"names":[]},
-		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen"],"aliases":["inbox","list detail","two pane"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5065","path":"layout/screen-recipes/MasterDetail","title":"Inbox","summary":"An inbox: the list and the thread side by side from 840 px, the thread as a full-screen pane below it, a context pane from 1600 px.","use":"A list whose rows open a detail the person keeps working in (messages, tickets).","tags":["screen","recipe","master-detail","panes","states"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Avatar","Card","ConversationItem","EmptyState","FeedList","MessageBubble","Screen"],"aliases":["inbox","list detail","two pane"],"related":["5057","5074"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5065","path":"layout/screen-recipes/MasterDetail","title":"Inbox","summary":"An inbox: the list and the thread side by side from 840 px, the thread as a full-screen pane below it, a context pane from 1600 px.","use":"A list whose rows open a detail the person keeps working in (messages, tickets).","tags":["screen","recipe","master-detail","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Card","EmptyState","Screen"],"aliases":["review page","approval page","single task"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5066","path":"layout/screen-recipes/Focus","title":"Review proposal","summary":"A focus screen: one centred column with a back link and one decision, no side panes at any width.","use":"One decision that needs no distraction (review, approve, confirm).","tags":["screen","recipe","focus","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["EmptyState","Screen","TextField"],"aliases":["login page","sign in","invite page"],"related":["5057"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-01","review":{"industry":"pending"},"id":"5067","path":"layout/screen-recipes/Auth","title":"Welcome back","summary":"A sign-in page: the form and its actions in one column, the brand panel beside it from 840 px, outside the app shell.","use":"Sign in, sign up and invitation pages before the person has a session.","tags":["screen","recipe","auth","panes","states"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AppShellLayout","Avatar","PageShell","KpiCard","KpiGrid","Card","CommandPaletteTrigger","SegmentedControl","SidebarNav"],"aliases":["sidebar","collapsible sidebar","inset layout","app frame"],"related":["166","165","530"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-03","review":{"industry":"pending"},"id":"5068","path":"layout/app-shell/SidebarModes","title":"Sidebar","summary":"The app shell with navigation={SidebarNav}: every module as a group in one column, folding to the rail with a button or [, shown on three surfaces.","use":"An app whose whole map fits in one column: a sidebar instead of a rail and panel, with the content inset as its own sheet.","tags":["app-shell","app-shell-layout","navigation","sidebar","inset","rail","collapsible"],"names":[]},
@@ -763,6 +764,7 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"none","interaction":["none"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["IconTile","Badge","Flex","Stack"],"aliases":["icon badge","tinted icon","category colour","icon square"],"related":["107"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-12-22","review":{"industry":"pending"},"id":"5070","path":"display/icon-tile/PerKind","title":"One colour per kind","summary":"Three payment methods, each led by a tinted icon tile and closed by a badge in the same colour.","use":"Rows or cards of things that have a kind and no picture: payment methods, channels, document types, modules.","tags":["icon","tile","category","color","row"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"none","interaction":["press","keyboard"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","CopyText","SimpleTable"],"aliases":["copyable text","copy id","inline copy","copy short link"],"related":["5070"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5071","path":"inputs/copy-button/InlineValue","title":"In a table","summary":"A table of short links where each address is text with a copy icon; a click copies the whole URL.","use":"Ids, short links and key prefixes read inside a table or a record, where a boxed field would be too heavy.","tags":["copy","clipboard","table","inline","link"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["RadioGroup"],"aliases":["theme picker","image radio","visual picker","thumbnail picker"],"related":["034","037"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5072","path":"inputs/radio/Tiles","title":"Theme tiles","summary":"Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.","use":"One choice among things people recognize by sight: a theme, a cover, a thumbnail, a layout.","tags":["radio-group","radio","cards","theme","picker","thumbnail"],"names":[]},
-		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["keyboard","press"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AsideSplit","Badge","Card","FormSection","PropertyList","PropertyRow","TextField"],"aliases":["two columns","side column","record summary","sticky sidebar"],"related":["600"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5073","path":"layout/aside-split/RecordTab","title":"A record's tab","summary":"The tab of a deal: a form section and a summary aside that repeats the names as they are typed.","use":"A region of a page (a tab, a step) that needs a companion column of its own.","tags":["aside","split","layout","record","sticky","summary"],"names":[]}
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["keyboard","press"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AsideSplit","Badge","Card","FormSection","PropertyList","PropertyRow","TextField"],"aliases":["two columns","side column","record summary","sticky sidebar"],"related":["600"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5073","path":"layout/aside-split/RecordTab","title":"A record's tab","summary":"The tab of a deal: a form section and a summary aside that repeats the names as they are typed.","use":"A region of a page (a tab, a step) that needs a companion column of its own.","tags":["aside","split","layout","record","sticky","summary"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard","scroll"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Avatar","ConversationItem","FeedList"],"aliases":["conversation list","chat list","inbox list","selectable list","thread picker"],"related":["5065"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5074","path":"display/feed-list/Conversations","title":"Conversation list","summary":"A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.","use":"The master column of an inbox, a support desk or a chat app: pick one conversation with the mouse or the keyboard.","tags":["feed-list","conversation-item","inbox","listbox","avatar"],"names":[]}
 	]
 }

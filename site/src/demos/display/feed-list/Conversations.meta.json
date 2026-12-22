@@ -1,0 +1,36 @@
+{
+	"summary": "A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.",
+	"use": "The master column of an inbox, a support desk or a chat app: pick one conversation with the mouse or the keyboard.",
+	"spec": [
+		"`selectable bind:selected frame={false} height=\"100%\"`: a listbox as tall as the `.pane` around it",
+		"each row is a `<ConversationItem` and nothing to press inside: the list selects it",
+		"`onloadmore={more}` adds the 4 chats of `older` when the end comes into view",
+		"`<Avatar alt={c.name} size=\"lg\" decorative />` keeps one colour per person"
+	],
+	"tags": ["feed-list", "conversation-item", "inbox", "listbox", "avatar"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["real-estate"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "hover", "keyboard", "scroll"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Avatar", "ConversationItem", "FeedList"],
+		"aliases": ["conversation list", "chat list", "inbox list", "selectable list", "thread picker"],
+		"related": ["5065"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-22",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

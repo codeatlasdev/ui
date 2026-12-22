@@ -23,8 +23,10 @@ export function feedSelect<T>(opts: {
 			opts.rows().map((_, i) => ({
 				id: optionId(i),
 				el: () => document.getElementById(optionId(i)),
+				// The name of the row when it says which part that is: an avatar's initials come before it.
 				get text() {
-					return document.getElementById(optionId(i))?.textContent ?? "";
+					const el = document.getElementById(optionId(i));
+					return (el?.querySelector("[data-ca-typeahead]") ?? el)?.textContent?.trim() ?? "";
 				},
 			})),
 		onHighlight: (_, i) => (cursor = i < 0 ? undefined : opts.getKey(opts.rows()[i])),

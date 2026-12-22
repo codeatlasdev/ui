@@ -1,28 +1,38 @@
 <script lang="ts">
-  import { Card, EmptyState, Screen } from '@codeatlasdev/ui';
+  import { Avatar, Card, ConversationItem, EmptyState, FeedList, MessageBubble, Screen } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
 
-  type Thread = { id: string; name: string; last: string };
+  type Thread = { id: string; name: string; time: string; unread?: number; messages: { mine?: boolean; time: string; text: string }[] };
   let selected = $state<string | null>(null);
   const threads = createResource<Thread[]>(async () => [
-    { id: 'maria', name: 'Maria Souza', last: 'The report is attached.' },
-    { id: 'joao', name: 'João Lima', last: 'Can we move the call?' },
-    { id: 'ana', name: 'Ana Costa', last: 'Thanks, signed.' },
+    { id: 'maria', name: 'Maria Souza', time: '14:32', unread: 2, messages: [
+      { time: '14:20', text: 'Did the survey of the old kitchen come back?' },
+      { mine: true, time: '14:28', text: 'It did. The north wall can come down.' },
+      { time: '14:32', text: 'Great news! The report is attached, can you check page 4?' },
+    ] },
+    { id: 'joao', name: 'João Lima', time: '13:10', messages: [{ time: '13:10', text: 'Can we move the visit to Thursday?' }] },
+    { id: 'ana', name: 'Ana Costa', time: 'Mon', messages: [{ mine: true, time: '16:02', text: 'The contract is ready for you.' }, { time: '17:40', text: 'Thanks, signed.' }] },
   ]);
   const open = $derived(threads.data?.find((t) => t.id === selected));
 </script>
 
 <div class="frame">
-  <Screen kind="master-detail" resource={threads} entity={{ title: 'Inbox' }} primary={{ id: 'compose', label: 'New message', run: () => {} }} bind:selected detailTitle={open?.name}>
+  <Screen kind="master-detail" resource={threads} entity={{ title: 'Inbox' }} primary={{ id: 'compose', label: 'New message', run: () => {} }} bind:selected detailTitle={open?.name} masterLabel="Conversations">
     {#snippet empty()}<EmptyState title="No conversations yet" />{/snippet}
     {#snippet master(all)}
-      <ul class="rows">
-        {#each all as t (t.id)}
-          <li><button type="button" class="row" aria-current={t.id === selected ? 'true' : undefined} onclick={() => (selected = t.id)}><strong>{t.name}</strong><span>{t.last}</span></button></li>
-        {/each}
-      </ul>
+      <FeedList items={all} getKey={(t) => t.id} label="Conversations" selectable bind:selected frame={false} height="100%">
+        {#snippet item(t)}
+          <ConversationItem title={t.name} time={t.time} preview={t.messages.at(-1)?.text} unread={t.unread}>
+            {#snippet avatar()}<Avatar alt={t.name} size="lg" decorative />{/snippet}
+          </ConversationItem>
+        {/snippet}
+      </FeedList>
     {/snippet}
-    {#snippet detail()}<div class="thread"><p>{open?.last}</p></div>{/snippet}
+    {#snippet detail()}
+      <div class="thread">
+        {#each open?.messages ?? [] as m (m.time)}<MessageBubble direction={m.mine ? 'out' : 'in'} time={m.time}>{m.text}</MessageBubble>{/each}
+      </div>
+    {/snippet}
     {#snippet unselected()}<EmptyState title="Select a conversation" />{/snippet}
     {#snippet aside()}<Card title="Contact"><p>Customer since 2024.</p></Card>{/snippet}
   </Screen>
@@ -31,9 +41,5 @@
 <style>
   /* The screen is a size container: it adds no width of its own, so the frame takes the preview's (#1748). */
   .frame { inline-size: 100%; block-size: 34rem; display: flex; flex-direction: column; }
-  .rows { margin: 0; padding: 0; list-style: none; }
-  .row { display: grid; gap: var(--ca-space-1); inline-size: 100%; min-block-size: var(--ca-touch-target); padding: var(--ca-space-3) var(--ca-page-px); text-align: start; background: none; border: 0; color: inherit; cursor: pointer; }
-  .row span { color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
-  .row[aria-current='true'] { background: var(--ca-action-selected); }
-  .thread { padding: var(--ca-space-4); }
+  .thread { display: grid; gap: var(--ca-space-2); padding: var(--ca-space-4); }
 </style>

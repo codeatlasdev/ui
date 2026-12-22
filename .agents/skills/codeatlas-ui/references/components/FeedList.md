@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("FeedList")` (MCP) answ
 | `loadingMore?` | `boolean` | `false` | A page is loading: shows a spinner and holds `onloadmore`. |
 | `onloadmore?` | `() => void` |  | The end of the feed is in view and `hasMore`: fetch the next page. |
 | `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
-| `height?` | `string` | `'32rem'` | Height of the scrolling area (any CSS length). |
+| `height?` | `string` | `'32rem'` | Height of the list (any CSS length); `100%` fills a pane that has a height. |
 | `announceDelay?` | `number` | `600` | Quiet period before a batch of arrivals is announced, in ms. |
 | `selectable?` | `boolean` | `false` | A listbox to pick one item from (a conversation list) instead of a feed to read. |
 | `selected?` | `string \| number \| null` | `null` | `bind:` With `selectable`: key of the selected item, or `null`. Bindable. |
@@ -23,7 +23,7 @@ The installed package outranks this file: `get_component("FeedList")` (MCP) answ
 | `frame?` | `boolean` | `true` | `false` drops the scroller's own border and radius, for a list inside a framed pane. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>` (an `option` when `selectable`). Nothing interactive inside an option.; `empty`: Shown while there are no items.
+Snippets: `item` (`Snippet<[T, number]>`): One item, rendered inside an `<article>` (an `option` when `selectable`). Nothing interactive inside an option; a `ConversationItem` there draws the row only.; `empty`: Shown while there are no items.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onselect'>`
 

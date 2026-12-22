@@ -3,6 +3,7 @@
 	"use": "A list whose rows open a detail the person keeps working in (messages, tickets).",
 	"spec": [
 		"`kind=\"master-detail\"` and `resource={threads}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+		"the rows are a `<FeedList` with `selectable bind:selected`, each drawn by `<ConversationItem`: one listbox, arrows and typeahead",
 		"`primary` and the other actions are data: the same set at every width, only where they sit changes",
 		"Resize the frame: the panes follow the width of the room the screen is given, never the device"
 	],
@@ -20,9 +21,17 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "EmptyState", "Screen"],
+		"components": [
+			"Avatar",
+			"Card",
+			"ConversationItem",
+			"EmptyState",
+			"FeedList",
+			"MessageBubble",
+			"Screen"
+		],
 		"aliases": ["inbox", "list detail", "two pane"],
-		"related": ["5057"],
+		"related": ["5057", "5074"],
 		"a11y": {
 			"reducedMotion": true,
 			"keyboard": true

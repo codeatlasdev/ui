@@ -37,6 +37,6 @@ Parts: `ca-md` `ca-md--expanded` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-
 
 Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-gap` `--ca-md-list` `--ca-shell-inset-bottom` `--ca-sticky-top`
 
-Data attributes: `data-aside` (`column`), `data-state` (`drawer` `inline` `modal`)
+Data attributes: `data-aside` (`column`), `data-empty`, `data-state` (`drawer` `inline` `modal`)
 
 Tokens: `--ca-md-gap`

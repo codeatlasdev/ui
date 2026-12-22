@@ -454,3 +454,4 @@ id	group	page	title	names	tags	summary
 5071	inputs	copy-button	In a table		copy,clipboard,table,inline,link	A table of short links where each address is text with a copy icon; a click copies the whole URL.
 5072	inputs	radio	Theme tiles		radio-group,radio,cards,theme,picker,thumbnail	Theme picker: five tiles that draw a page theme (paper, ink, accent), one selected with a ring.
 5073	layout	aside-split	A record's tab		aside,split,layout,record,sticky,summary	The tab of a deal: a form section and a summary aside that repeats the names as they are typed.
+5074	display	feed-list	Conversation list		feed-list,conversation-item,inbox,listbox,avatar	A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.

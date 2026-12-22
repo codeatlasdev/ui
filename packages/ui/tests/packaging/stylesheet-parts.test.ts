@@ -23,7 +23,7 @@ describe("style sheet override surface (#1837)", () => {
 	});
 
 	it("documents the reveal class and its two knobs as stable", () => {
-		const s = sheet("styles/static.css");
+		const s = sheet("styles/static-reveal.css");
 		expect(s?.parts).toContainEqual({ name: "ca-mk-reveal", stable: true });
 		expect(s?.variables).toEqual(
 			expect.arrayContaining(["--ca-mk-reveal-range", "--ca-mk-reveal-shift"])

@@ -1,11 +1,13 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    .ca-feed-list { min-width: 0; }
+    /* The height is the root's, so a percentage is one of the pane around it; in a column it gives way to its siblings. */
+    .ca-feed-list { height: var(--ca-feed-list-h); min-width: 0; min-height: 0; }
 
-    .ca-feed-list__frame { position: relative; }
+    .ca-feed-list__frame { position: relative; height: 100%; }
 
     .ca-feed-list__scroller {
-      height: var(--ca-feed-list-h);
+      box-sizing: border-box;
+      height: 100%;
       overflow-y: auto;
       overscroll-behavior-y: contain;
       /* The browser keeps the viewport still when items land above it; the buffer means none do while scrolled. */
@@ -29,6 +31,10 @@
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
     }
+
+    /* A ConversationItem brings its own padding and hover: the row is the whole option. */
+    .ca-feed-list__item:has(> .ca-conversation) { padding: 0; }
+    .ca-feed-list__item > .ca-conversation { border-radius: 0; }
 
     .ca-feed-list__empty {
       display: grid;

@@ -54,9 +54,12 @@
     /* Row layout (900px and up): the title column never gets narrower than 12rem; the actions give way. */
     .ca-page-shell__meta { flex: 1; min-width: min(12rem, 100%); }
 
-    /* Only a title beside the tile: both on one centre line (#2263). */
+    /* Only a title beside the tile or the actions: all on one centre line (#2263, #2222). */
     .ca-page-shell__icon + .ca-page-shell__meta:not(:has(> :not(.ca-page-shell__heading))) { align-self: center; }
-    .ca-page-shell__icon + .ca-page-shell__meta:not(:has(> :not(.ca-page-shell__heading))) > .ca-page-shell__heading { margin: 0; }
+    .ca-page-shell__meta:not(:has(> :not(.ca-page-shell__heading))) > .ca-page-shell__heading { margin: 0; }
+    @media (min-width: 900px) {
+      .ca-page-shell__meta:not(:has(> :not(.ca-page-shell__heading))) { align-self: center; }
+    }
 
     /* Decorative tile before the title; centred on the first line of text, not on the description. */
     .ca-page-shell__icon {

@@ -1,0 +1,18 @@
+/* @codeatlasdev/ui — reveal on scroll. Opt-in (not in global.css; styles/static.css includes it):
+ *   import "@codeatlasdev/ui/styles/static-reveal.css";
+ * Tokens: --ca-mk-reveal-range (how far into view it ends), --ca-mk-reveal-shift (how far it rises). */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* reveal: any block with `class: "ca-mk-reveal"` fades and rises as it scrolls into view. It is an animation
+     from the hidden look to the plain one, so without scroll-driven animations, under reduced motion and in
+     print the block simply shows; a block already in view when the page loads is shown at once. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ca-mk-reveal { animation-name: ca-mk-reveal-in; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry var(--ca-mk-reveal-range, 60%); }
+      @keyframes ca-mk-reveal-in {
+        from { opacity: 0; translate: 0 var(--ca-mk-reveal-shift, var(--ca-space-6)); }
+      }
+    }
+  }
+}

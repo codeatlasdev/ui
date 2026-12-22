@@ -89,7 +89,7 @@ Never: build a fixed full-screen panel by hand, set `z-index` on an overlay, or 
 | Rows that arrive over time (SSE, WebSocket, a bulk job) | [`LiveList`](/docs/display/live-list/) | Batched polite announcements, follow-the-tail that never steals focus. Needs `label`. |
 | A very long list, or chat history that loads older items at the top | [`VirtualList`](/docs/display/virtual-list/) | Windowed, keeps the scroll position when older rows load. |
 | Events in time order | [`Timeline`](/docs/display/timeline/) | Colored markers on a chronological list. |
-| A list of rows the user picks one of (places, conversations, results) | `Button variant="ghost" tone="neutral" align="between" fullWidth` with `aria-pressed`, in `Stack as="ul"` | `RecordList` and `RecordRow` do not take a row click. Inside a table, `TableRow onactivate`. A chat thread list is `ConversationItem`. |
+| A list of rows the user picks one of (places, conversations, results) | `Button variant="ghost" tone="neutral" align="between" fullWidth` with `aria-pressed`, in `Stack as="ul"` | `RecordList` and `RecordRow` do not take a row click. Inside a table, `TableRow onactivate`. A conversation list is `FeedList selectable` with `ConversationItem` rows. |
 | Dense CRM-style list with pinned columns, row selection, groups and sort | [`SimpleTable`](/docs/display/table/) | `density="compact"`, `stickyColumns={1}`; rows are `TableRow` (`selected`, `onactivate`), sections `TableGroupRow` (`collapsible`, `bind:open`), headers `TableSortHeader` (`sort`, `onsort`). |
 | Cards in columns (pipeline, status board) | [`Kanban`](/docs/display/kanban/) | Drag between columns, keyboard "Move to…", `onmove`, per-column `onloadmore`, tabs on a phone. Needs `columns` and `getId`. |
 

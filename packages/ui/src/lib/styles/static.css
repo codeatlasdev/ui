@@ -1,12 +1,15 @@
 /* @codeatlasdev/ui — static marketing blocks. Opt-in (not in global.css):
  *   import "@codeatlasdev/ui/styles/static.css";
- * Styles the markup of `@codeatlasdev/ui/static` (`ca-mk-*`, `ca-sform*`): no script is needed to look right.
+ * Styles the markup of `@codeatlasdev/ui/static` (`ca-mk-*`): no script is needed to look right. Includes
+ * static-form.css (`ca-sform*`) and static-reveal.css (`ca-mk-reveal`), which a page can import alone.
  * Tokens: --ca-mk-max (content width), --ca-mk-gap (grid gap), --ca-mk-hero-min-h, --ca-mk-nav-h (header bar),
  * --ca-mk-video-ratio (set inline by the `ratio` option of `videoFacade`). */
 
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@import url('./static-form.css');
+@import url('./static-reveal.css');
 @layer ca.components {
-  :where(.ca-mk-hero, .ca-mk-cards, .ca-mk-team, .ca-mk-logos, .ca-mk-gallery, .ca-mk-contacts, .ca-mk-faq, .ca-mk-footer, .ca-mk-nav, .ca-mk-video, .ca-mk-crumbs, .ca-mk-timeline, .ca-mk-facts, .ca-mk-section, .ca-mk-carousel, .ca-mk-fab, .ca-mk-prose, .ca-sform) {
+  :where(.ca-mk-hero, .ca-mk-cards, .ca-mk-team, .ca-mk-logos, .ca-mk-gallery, .ca-mk-contacts, .ca-mk-faq, .ca-mk-footer, .ca-mk-nav, .ca-mk-video, .ca-mk-crumbs, .ca-mk-timeline, .ca-mk-facts, .ca-mk-section, .ca-mk-carousel, .ca-mk-fab, .ca-mk-prose) {
     --ca-mk-max: 72rem;
     --ca-mk-gap: var(--ca-space-6);
     font-family: var(--ca-font-sans);
@@ -24,23 +27,6 @@
 
   /* ── buttons (links that look like buttons) ───────────────────── */
   .ca-mk-actions { display: flex; flex-wrap: wrap; gap: var(--ca-space-3); }
-  .ca-mk-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-block-size: var(--ca-touch-target);
-    padding-inline: var(--ca-space-5);
-    border: var(--ca-border-width) solid transparent;
-    border-radius: var(--ca-radius-control);
-    font: inherit;
-    font-weight: var(--ca-font-weight-semibold);
-    text-decoration: none;
-    touch-action: manipulation;
-  }
-  .ca-mk-btn--primary { background: var(--ca-brand-fill); color: var(--ca-brand-contrast); }
-  .ca-mk-btn--primary:hover { background: var(--ca-brand-fill-hover, var(--ca-brand-fill)); }
-  .ca-mk-btn--secondary { border-color: var(--ca-outline-strong); background: transparent; color: inherit; }
-  .ca-mk-btn--secondary:hover { background: color-mix(in oklab, var(--ca-text-primary) 8%, transparent); }
 
   /* ── hero ─────────────────────────────────────────────────────── */
   .ca-mk-hero {
@@ -300,17 +286,6 @@
       from { background: transparent; border-block-end-color: transparent; color: var(--ca-mk-media-fg); text-shadow: 0 1px var(--ca-space-2) color-mix(in oklab, var(--ca-scrim-color) 60%, transparent); }
     }
   }
-  /* reveal: any block with `class: "ca-mk-reveal"` fades and rises as it scrolls into view. It is an animation
-     from the hidden look to the plain one, so without scroll-driven animations, under reduced motion and in
-     print the block simply shows; a block already in view when the page loads is shown at once. */
-  @media screen and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .ca-mk-reveal { animation-name: ca-mk-reveal-in; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry var(--ca-mk-reveal-range, 60%); }
-      @keyframes ca-mk-reveal-in {
-        from { opacity: 0; translate: 0 var(--ca-mk-reveal-shift, var(--ca-space-6)); }
-      }
-    }
-  }
   .ca-mk-nav__brand { display: inline-flex; align-items: center; min-block-size: var(--ca-touch-target); color: inherit; font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-bold); text-decoration: none; }
   .ca-mk-nav__logo { display: block; block-size: var(--ca-space-8); inline-size: auto; }
   .ca-mk-nav__logo > svg { display: block; block-size: 100%; inline-size: auto; }
@@ -381,41 +356,6 @@
     }
     .ca-mk-nav__sublink { border-radius: var(--ca-radius-md); }
   }
-
-  /* ── static form ──────────────────────────────────────────────── */
-  .ca-sform { display: flex; flex-direction: column; gap: var(--ca-space-4); max-inline-size: 36rem; }
-  .ca-sform__field { display: flex; flex-direction: column; gap: var(--ca-field-gap, var(--ca-space-1)); min-inline-size: 0; }
-  /* formHoneypot (#2081): out of sight and of the layout, like the phone label of .ca-mk-fab (the .ca-sr-only clip lives in utilities.css). */
-  .ca-sform__trap { position: absolute; inline-size: var(--ca-border-width); block-size: var(--ca-border-width); overflow: hidden; white-space: nowrap; opacity: 0; pointer-events: none; }
-  .ca-sform__label { font-size: var(--ca-font-size-label); font-weight: var(--ca-font-weight-medium); }
-  .ca-sform__optional { color: var(--ca-text-secondary); font-weight: var(--ca-font-weight-regular); }
-  .ca-sform__control {
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-block-size: var(--ca-touch-target);
-    padding: var(--ca-space-2) var(--ca-space-3);
-    border: var(--ca-border-width) solid var(--ca-outline-control);
-    border-radius: var(--ca-radius-control);
-    background: var(--ca-surface-base);
-    color: var(--ca-text-primary);
-    font: inherit;
-    --ca-zoom-floor: 16px;
-    font-size: max(var(--ca-zoom-floor), var(--ca-input-font-size));
-  }
-  textarea.ca-sform__control { min-block-size: calc(var(--ca-touch-target) * 2.5); resize: vertical; }
-  .ca-sform__control[aria-invalid='true'] { border-color: var(--ca-semantic-error); }
-  .ca-sform__hint, .ca-sform__error { margin: 0; font-size: var(--ca-font-size-caption); line-height: var(--ca-line-height-snug); }
-  .ca-sform__hint { color: var(--ca-text-secondary); }
-  .ca-sform__error { color: var(--ca-semantic-error); }
-  .ca-sform__field--check { flex-direction: row; align-items: center; min-block-size: var(--ca-touch-target); gap: var(--ca-space-3); }
-  .ca-sform__check { flex: none; inline-size: var(--ca-space-6); block-size: var(--ca-space-6); margin: 0; accent-color: var(--ca-brand-fill); }
-  .ca-sform__field--check label { flex: 1; font-size: var(--ca-font-size-body2); }
-  .ca-sform__submit { align-self: flex-start; font: inherit; font-weight: var(--ca-font-weight-semibold); }
-  .ca-sform__status { margin: 0; font-size: var(--ca-font-size-body2); }
-  .ca-sform__status:empty { display: none; }
-  .ca-sform__status[data-state='error'] { color: var(--ca-semantic-error); }
-  .ca-sform__status[data-state='success'] { color: var(--ca-semantic-success); }
-  .ca-sform[aria-busy='true'] .ca-sform__submit { opacity: 0.6; pointer-events: none; }
 
   /* ── breadcrumbs ──────────────────────────────────────────────── */
   .ca-mk-crumbs { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }

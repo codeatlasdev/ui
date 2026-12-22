@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 455,
+	"count": 456,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5070",
-			"count": 77
+			"last": "5074",
+			"count": 78
 		},
 		{
 			"slug": "navigation",
@@ -39855,6 +39855,7 @@
 			"use": "A list whose rows open a detail the person keeps working in (messages, tickets).",
 			"spec": [
 				"`kind=\"master-detail\"` and `resource={threads}`: what the screen loads, drawn by the screen in the recipe's own skeleton, `empty` and error states",
+				"the rows are a `<FeedList` with `selectable bind:selected`, each drawn by `<ConversationItem`: one listbox, arrows and typeahead",
 				"`primary` and the other actions are data: the same set at every width, only where they sit changes",
 				"Resize the frame: the panes follow the width of the room the screen is given, never the device"
 			],
@@ -39888,8 +39889,12 @@
 				],
 				"cost": "css",
 				"components": [
+					"Avatar",
 					"Card",
+					"ConversationItem",
 					"EmptyState",
+					"FeedList",
+					"MessageBubble",
 					"Screen"
 				],
 				"aliases": [
@@ -39898,7 +39903,8 @@
 					"two pane"
 				],
 				"related": [
-					"5057"
+					"5057",
+					"5074"
 				],
 				"a11y": {
 					"reducedMotion": true,
@@ -39910,16 +39916,24 @@
 				}
 			},
 			"components": [
+				"Avatar",
 				"Card",
+				"ConversationItem",
 				"EmptyState",
+				"FeedList",
+				"MessageBubble",
 				"Screen"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Avatar",
 						"Card",
+						"ConversationItem",
 						"EmptyState",
+						"FeedList",
+						"MessageBubble",
 						"Screen"
 					]
 				},
@@ -40679,6 +40693,96 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/aside-split#a-record-s-tab",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5074",
+			"group": "display",
+			"page": "feed-list",
+			"variant": "Conversations",
+			"slug": "conversation-list",
+			"title": "Conversation list",
+			"description": "Fills its pane, one row selected, older chats at the end. Arrows move, Enter opens, typing a name jumps to it.",
+			"summary": "A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.",
+			"use": "The master column of an inbox, a support desk or a chat app: pick one conversation with the mouse or the keyboard.",
+			"spec": [
+				"`selectable bind:selected frame={false} height=\"100%\"`: a listbox as tall as the `.pane` around it",
+				"each row is a `<ConversationItem` and nothing to press inside: the list selects it",
+				"`onloadmore={more}` adds the 4 chats of `older` when the end comes into view",
+				"`<Avatar alt={c.name} size=\"lg\" decorative />` keeps one colour per person"
+			],
+			"tags": [
+				"feed-list",
+				"conversation-item",
+				"inbox",
+				"listbox",
+				"avatar"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"real-estate"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"hover",
+					"keyboard",
+					"scroll"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Avatar",
+					"ConversationItem",
+					"FeedList"
+				],
+				"aliases": [
+					"conversation list",
+					"chat list",
+					"inbox list",
+					"selectable list",
+					"thread picker"
+				],
+				"related": [
+					"5065"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-22",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Avatar",
+				"ConversationItem",
+				"FeedList"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Avatar",
+						"ConversationItem",
+						"FeedList"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/feed-list#conversation-list",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
