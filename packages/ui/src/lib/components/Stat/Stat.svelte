@@ -9,11 +9,12 @@
    *
    * Semantics are a description list: the label is the `<dt>`, the value the `<dd>`.
    */
-  import { getContext, untrack } from 'svelte';
+  import { getContext, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { KPI_CONTEXT } from './context.js';
-  import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import { countTo, decimalsOf, formatCount, formatTrend } from '../../utils/count.js';
+  import { statValue } from './stat-value.svelte.js';
+  import './stat.css';
+  import { formatTrend } from '../../utils/count.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { kpiCard } from '../../i18n/groups/kpiCard.js';
   const t = useMessages(kpiCard);
@@ -23,6 +24,13 @@
   interface Props extends Omit<HTMLAttributes<HTMLDListElement>, 'class' | 'children'> {
     /** What is measured. Wraps when the container is narrow or the text is enlarged: it is never cut. */
     label: string;
+    /** Sits right after the label, on its line: a help tip or a small action. It does not make the stat taller. */
+    labelEnd?: Snippet;
+    /**
+     * `'auto'`: in a container up to 15rem wide the number is written in compact notation ("R$1.2M"); screen
+     * readers still get the full value. The stat then takes its container's width.
+     */
+    compact?: 'auto';
     /**
      * The number (or short text). Tabular numerals, never wraps. `null` is "no data yet": it reads "No data"
      * in the same box as a number, so the layout does not move when data arrives.
@@ -68,7 +76,7 @@
   }
 
   let {
-    label, value, format, currency, animate = true, unit, hint, trend, trendTone,
+    label, labelEnd, value, format, currency, compact, animate = true, unit, hint, trend, trendTone,
     size = 'md',
     align = 'start',
     labelPlacement = 'above',
@@ -83,33 +91,9 @@
   const kpi = getContext<boolean | undefined>(KPI_CONTEXT) ? 'ca-kpi' : null;
   const k = (part: string) => (kpi ? ` ${kpi}__${part}` : '');
 
-  // A currency symbol stays glued to its number ("R$ 1.234", "1 234 €"): the space between them is a
-  // no-break space, so copied text, a reader's line break and a wrapping caller never split them (#1157).
-  const glued = (v: string) =>
-    v.replace(/(\p{Sc})[ \t]+(?=[-+\d])/gu, '$1\u00a0').replace(/(\d)[ \t]+(?=\p{Sc})/gu, '$1\u00a0');
-
-  // Counting: `tween` holds the number on screen while a change animates, null the rest of the time.
-  const target = $derived(typeof value === 'number' ? value : null);
-  const decimals = $derived(target === null ? 0 : decimalsOf(target));
-  const write = (n: number, exact: boolean) => formatCount(n, locale(), format, currency, decimals, exact);
-  const shown = $derived(
-    value === null ? t().kpiCard.noData : typeof value === 'string' ? glued(value) : write(value, true)
-  );
-
-  let tween = $state<number | null>(null);
-  let last: number | null = null;
-  const DURATION = 350;
-  $effect(() => reducedMotion.init());
-  $effect(() => {
-    const to = target;
-    const from = untrack(() => tween) ?? last;
-    last = to;
-    if (to === null || from === null || from === to || !animate || reducedMotion.value) {
-      tween = null;
-      return;
-    }
-    return countTo(from, to, DURATION, (n) => (tween = n), () => (tween = null));
-  });
+  const v = statValue(() => ({
+    value, format, currency, animate, compact: compact === 'auto', noData: t().kpiCard.noData, locale: locale(),
+  }));
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);
   const trendLabel = $derived(trend !== undefined ? formatTrend(trend, locale()) : null);
@@ -135,11 +119,12 @@
   data-label-case={labelCase}
   data-value-font={valueFont}
   data-skeleton={skeleton ? '' : undefined}
+  data-compact={v.short === null ? undefined : ''}
   aria-busy={skeleton ? 'true' : undefined}
 >
-  <dt class="ca-stat__label{k('title')}">{label}</dt>
+  <dt class="ca-stat__label{k('title')}">{label}{#if labelEnd}<span class="ca-x-stat-label-end">{@render labelEnd()}</span>{/if}</dt>
   <dd class="ca-stat__value{k('value')}" data-empty={value === null ? '' : undefined}>
-    {#if tween !== null}<span aria-hidden="true">{write(tween, false)}</span><span class="ca-sr-only">{shown}</span>{:else}{shown}{/if}{#if unit && value !== null}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}
+    {#if v.counting !== null || v.short !== null}<span aria-hidden="true">{#if v.short !== null}<span class="ca-x-stat-full">{v.counting ?? v.shown}</span><span class="ca-x-stat-compact">{v.short}</span>{:else}{v.counting}{/if}</span><span class="ca-sr-only">{v.shown}</span>{:else}{v.shown}{/if}{#if unit && value !== null}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}
   </dd>
   {#if trendLabel}
     <dd

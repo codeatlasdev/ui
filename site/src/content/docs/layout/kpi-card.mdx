@@ -43,12 +43,22 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
 
 `trend` is a relative percent change (`12.4` renders `+12.4%`), computed by you: a metric that went from 80 to 90 passes `12.5`, not `10`. By default a rise is green and a fall red. `trendTone="positive-down"` flips the colour for metrics where down is good (churn, cost, latency); the arrow still follows the sign and the accessible label says "better" or "worse". `trendTone="neutral"` judges neither way. Do not omit `trend` to avoid a wrong colour.
 
+`labelEnd` puts a help tip or a small action beside the title without changing the card height (`headerActions` adds a header row). `compact="auto"` writes the number in compact notation on a narrow card (up to 15rem of content); screen readers still get the full value.
+
+```svelte
+<KpiCard title="Revenue" value={1234567} format="currency" compact="auto" hint="This month">
+  {#snippet labelEnd()}<InfoTip label="About revenue" content="Paid orders only" />{/snippet}
+</KpiCard>
+```
+
 `chart` is a snippet, usually `<TrendLine data={...} />` from the root entry: one SVG, no chart library, so a KPI row ships no ECharts. Use `<Sparkline>` from `@codeatlasdev/ui/charts` (it needs the `echarts` peer) when the line needs a tooltip. It is not a data prop because the charts subpath stays out of the core entry. The sparkline colour comes from its own `trend` (`"up"` is green), independent of `trendTone`: for a falling churn give the `Sparkline` `trend="up"`. Do not compose `Card` + `Stat` + `Sparkline` for this tile.
 
 **Context by default.** A number alone does not say whether it is good: give every card a `hint` or a `trend`. Dev builds warn once per title when a card has neither (silence it with `hint=""`). **Counting.** When `value` changes the number counts from the old one to the new in 350 ms with tabular numerals, so the width does not jump; the first render, `animate={false}` and `prefers-reduced-motion` skip it, and a screen reader hears the final value at once. **No data.** `value={null}` shows "No data" (`Sem dados` in pt-BR) in a card exactly as tall as one with a number. For a placeholder while loading see `KpiSkeleton` in [KpiGrid](/docs/layout/kpi-grid/).
 
 <Props rows={[
   { name: "title", type: "string", description: "Metric name." },
+  { name: "labelEnd", type: "Snippet", description: "A help tip or small action right after the title. The card keeps its height." },
+  { name: "compact", type: "'auto'", description: "On a narrow card a number is written in compact notation; screen readers get it whole. See Stat." },
   { name: "value", type: "string | number | null", description: "Main value. One line, never wraps; a currency symbol stays glued to its number (`R$ 1.234` renders with a no-break space). `null` reads \"No data\" in a card as tall as one with a number. `KpiGrid` picks its columns from its own width, not the viewport." },
   { name: "format", type: "'number' | 'currency' | 'percent'", description: "Writes a number in the app locale (`percent` takes percent points). See Stat." },
   { name: "currency", type: "string", default: "'BRL'", description: "ISO 4217 code for `format=\"currency\"`." },

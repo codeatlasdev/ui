@@ -1,0 +1,21 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* One line box tall: a button taller than the label overflows it evenly and adds no height (#2382). */
+    .ca-x-stat-label-end {
+      display: inline-flex;
+      align-items: center;
+      block-size: 1lh;
+      margin-inline-start: var(--ca-space-1);
+      vertical-align: top;
+      font-weight: var(--ca-font-weight-regular);
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* compact="auto": the stat is its own query container, so it takes the width it is given. */
+    .ca-stat[data-compact] { container-type: inline-size; inline-size: 100%; }
+    .ca-x-stat-compact { display: none; }
+    @container (max-width: 15rem) {
+      .ca-x-stat-compact { display: inline; }
+      .ca-x-stat-full { display: none; }
+    }
+}
