@@ -22,37 +22,19 @@
       gap: var(--ca-space-1-5);
     }
     .ca-step-search__option {
-      display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: var(--ca-touch-target);
-      box-sizing: border-box;
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-raised, var(--ca-field-bg));
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body1);
       overflow-wrap: anywhere;
-      cursor: pointer;
     }
     .ca-step-search__sublabel {
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-secondary);
     }
-    .ca-step-search__option[data-highlighted] {
-      background: var(--ca-action-hover);
-      border-color: var(--ca-focus-ring);
-    }
-    .ca-step-search__option--new {
+    .ca-step-search__option.ca-step-search__option--new {
       color: var(--ca-brand-text);
       border-style: dashed;
     }
     @media (forced-colors: active) {
-      .ca-step-search__sublabel {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-step-search__option[data-highlighted] { outline: var(--ca-border-width-strong) solid Highlight; }
+      .ca-step-search__option[data-highlighted] { outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }

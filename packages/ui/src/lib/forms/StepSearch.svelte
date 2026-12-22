@@ -1,5 +1,6 @@
 <script lang="ts">
   import './step-control.css';
+  import './step-option.css';
   import './step-search.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy, untrack } from 'svelte';
@@ -197,7 +198,7 @@
       <div
         id={optId(i)}
         role="option"
-        class="ca-step-search__option"
+        class="ca-step-search__option ca-x-step-option"
         aria-selected={highlighted === i}
         data-highlighted={highlighted === i ? '' : undefined}
         onclick={() => onselect(entry(s))}
@@ -211,7 +212,7 @@
       <div
         id={optId(suggestions.length)}
         role="option"
-        class="ca-step-search__option ca-step-search__option--new"
+        class="ca-step-search__option ca-step-search__option--new ca-x-step-option"
         aria-selected={highlighted === suggestions.length}
         data-highlighted={highlighted === suggestions.length ? '' : undefined}
         onclick={() => onselect({ value: typed, label: typed, isNew: true })}

@@ -14,7 +14,7 @@ The installed package outranks this file: `get_component("StepWizard")` (MCP) an
 | `topAligned?` | `boolean` | `false` | A short step starts at the top instead of the middle. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `customInput` (`Snippet<[StepDef, StepInputContext]>`): The field of a `custom` step.; `headerExtra`: Above the chips: a title, a progress note, a close button.
+Snippets: `customInput` (`Snippet<[StepDef, StepInputContext]>`): The field of a `custom` step.; `reviewExtra` (`Snippet<[Record<string, unknown>]>`): On the review, below the answers: totals, a warning. It gets `form.answers`.; `headerExtra`: Above the chips: a title, a progress note, a close button.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
 

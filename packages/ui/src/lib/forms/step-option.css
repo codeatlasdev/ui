@@ -1,0 +1,20 @@
+/* One answer in a step's list (`ca-x-step-option`): an option of ChoiceList, a suggestion of StepSearch. How its content is laid out stays with each. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-x-step-option {
+    display: flex;
+    min-height: var(--ca-touch-target);
+    box-sizing: border-box;
+    padding: var(--ca-space-2) var(--ca-space-3);
+    border-radius: var(--ca-radius-md);
+    border: var(--ca-border-width) solid var(--ca-outline-subtle);
+    background: var(--ca-surface-raised, var(--ca-field-bg));
+    color: var(--ca-text-primary);
+    font-size: var(--ca-font-size-body1);
+    cursor: pointer;
+  }
+  .ca-x-step-option[data-highlighted] {
+    background: var(--ca-action-hover);
+    border-color: var(--ca-focus-ring);
+  }
+}

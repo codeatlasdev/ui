@@ -10,6 +10,7 @@
   import { textField } from '../../i18n/groups/textField.js';
   import { common } from '../../i18n/groups/common.js';
   import '../field-optional.css';
+  import '../field-button.css';
   import '../field-ring.css';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
@@ -243,7 +244,7 @@
         {#if canReveal}
           <button
             type="button"
-            class="ca-tf__reveal"
+            class="ca-tf__reveal ca-x-field-button"
             aria-label={revealed ? t().textField.hidePassword : t().textField.showPassword}
             aria-pressed={revealed}
             disabled={disabled || skeleton}
@@ -380,28 +381,10 @@
 
     /* Reveal toggle: sized to the field's own height inside the wrap, so it adds no layout shift;
        the global (pointer: coarse) rule in base.css extends its hit area to 44px. */
-    .ca-tf__reveal {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-tf-reveal-size, var(--ca-space-7));
-      height: var(--ca-tf-reveal-size, var(--ca-space-7));
-      margin-inline-end: calc(var(--ca-space-1) * -1);
-      padding: 0;
-      border: none;
-      border-radius: var(--ca-tf-reveal-radius, var(--ca-radius-sm));
-      background: transparent;
-      color: var(--ca-text-hint);
-      cursor: pointer;
-      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
-    }
     .ca-tf__reveal :global(svg) {
       width: var(--ca-tf-reveal-icon-size, auto);
       height: var(--ca-tf-reveal-icon-size, auto);
     }
-    .ca-tf__reveal:hover { color: var(--ca-text-primary); }
-    .ca-tf__reveal:disabled { cursor: not-allowed; color: var(--ca-text-disabled); }
 
     /* ── Addons (InputGroup): inside the border, full height, set apart by a divider ─────────── */
     .ca-tf__wrap--addons { overflow: hidden; }

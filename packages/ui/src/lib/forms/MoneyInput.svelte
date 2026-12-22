@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends number | null = number">
   import { untrack } from 'svelte';
   import TextField from '../components/TextField/TextField.svelte';
+  import '../components/field-button.css';
   import './money-input.css';
   import { useLocale } from '../i18n/index.js';
   import { forms } from '../i18n/groups/forms.js';
@@ -166,7 +167,7 @@
   {@render rest.trailing?.()}
   <button
     type="button"
-    class="ca-money__sign"
+    class="ca-money__sign ca-x-field-button"
     aria-label={t().forms.moneyNegative}
     aria-pressed={negativeShown}
     disabled={rest.disabled || rest.readonly}
