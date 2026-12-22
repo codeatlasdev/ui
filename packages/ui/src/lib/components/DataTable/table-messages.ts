@@ -12,7 +12,7 @@ export interface TableMessages {
 	/** SpreadsheetGrid: the row-number column's header, the name of a cell's input, and what a paste or a clear announces. */
 	rowHeader: string;
 	cellInput: (column: string, row: number) => string;
-	pasted: (cells: number, skipped: number) => string;
+	pasted: (cells: number, skipped: number, outside?: number) => string;
 	cleared: (cells: number) => string;
 }
 
@@ -25,8 +25,8 @@ const en: TableMessages = {
 	saveFailed: "Could not save",
 	rowHeader: "Row",
 	cellInput: (column, row) => `${column}, row ${row}`,
-	pasted: (cells, skipped) =>
-		`${cells} ${cells === 1 ? "cell" : "cells"} pasted${skipped ? `, ${skipped} skipped` : ""}`,
+	pasted: (cells, skipped, outside) =>
+		`${cells} ${cells === 1 ? "cell" : "cells"} pasted${skipped ? `, ${skipped} skipped` : ""}${outside ? `, ${outside} did not fit` : ""}`,
 	cleared: (cells) => `${cells} ${cells === 1 ? "cell" : "cells"} cleared`,
 };
 
@@ -39,8 +39,8 @@ const ptBR: TableMessages = {
 	saveFailed: "Não foi possível salvar",
 	rowHeader: "Linha",
 	cellInput: (column, row) => `${column}, linha ${row}`,
-	pasted: (cells, skipped) =>
-		`${cells} ${cells === 1 ? "célula colada" : "células coladas"}${skipped ? `, ${skipped} ignoradas` : ""}`,
+	pasted: (cells, skipped, outside) =>
+		`${cells} ${cells === 1 ? "célula colada" : "células coladas"}${skipped ? `, ${skipped} ignoradas` : ""}${outside ? `, ${outside} fora da grade` : ""}`,
 	cleared: (cells) => `${cells} ${cells === 1 ? "célula limpa" : "células limpas"}`,
 };
 

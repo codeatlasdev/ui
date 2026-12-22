@@ -128,32 +128,3 @@ export function parseValue(
 	const n = Number(/^[+-]?\d+,\d+$/.test(t) ? t.replace(",", ".") : t);
 	return Number.isFinite(n) ? { ok: true, value: n } : { ok: false };
 }
-
-/**
- * The edits a paste makes. The block starts at the selection's top-left and is clipped to the grid; a single
- * value fills the whole selection. Read-only columns and values the column cannot hold are skipped and counted.
- */
-export function planPaste(
-	cols: { type: CellType; readonly?: boolean }[],
-	rowCount: number,
-	sel: Bounds,
-	matrix: string[][]
-): { edits: Edit[]; skipped: number } {
-	const edits: Edit[] = [];
-	let skipped = 0;
-	const put = (row: number, col: number, raw: string) => {
-		const c = cols[col];
-		if (!c || row >= rowCount) return;
-		const v = c.readonly ? { ok: false as const } : parseValue(raw, c.type);
-		if (v.ok) edits.push({ row, col, value: v.value });
-		else skipped++;
-	};
-	if (matrix.length === 1 && matrix[0].length === 1 && (sel.r1 > sel.r0 || sel.c1 > sel.c0)) {
-		for (let r = sel.r0; r <= sel.r1; r++)
-			for (let c = sel.c0; c <= sel.c1; c++) put(r, c, matrix[0][0]);
-	} else {
-		for (let r = 0; r < matrix.length; r++)
-			for (let c = 0; c < matrix[r].length; c++) put(sel.r0 + r, sel.c0 + c, matrix[r][c]);
-	}
-	return { edits, skipped };
-}

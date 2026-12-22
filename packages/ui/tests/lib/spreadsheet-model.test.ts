@@ -5,9 +5,9 @@ import {
 	nextCell,
 	parseTsv,
 	parseValue,
-	planPaste,
 	toTsv,
 } from "../../src/lib/components/DataTable/spreadsheet-model.js";
+import { planPaste } from "../../src/lib/components/DataTable/spreadsheet-paste.js";
 
 const size = { rows: 10, cols: 4 };
 

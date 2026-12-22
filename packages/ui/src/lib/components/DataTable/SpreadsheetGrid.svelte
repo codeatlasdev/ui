@@ -27,7 +27,7 @@
 
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { tick } from 'svelte';
+  import { tick, untrack, type Snippet } from 'svelte';
   import { useLocale } from '../../i18n/state.svelte.js';
   import { announce } from '../../utils/announce.js';
   import { tableMessages } from './table-messages.js';
@@ -37,11 +37,13 @@
     nextCell,
     parseTsv,
     parseValue,
-    planPaste,
     toTsv,
+    type Bounds,
     type Edit,
     type Pos,
   } from './spreadsheet-model.js';
+  import { planPaste, type SpreadsheetOverflowCell } from './spreadsheet-paste.js';
+  import './spreadsheet-grid.css';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
@@ -49,6 +51,12 @@
     rows: readonly SpreadsheetRow[];
     /** The cells one gesture changed (an edit is one, a paste or a clear many). `SpreadsheetGrid` never changes `rows`: apply them. */
     onChange?: (changes: SpreadsheetChange[]) => void;
+    /** The pasted cells past the last row or column, after `onChange`: grow `rows` or `columns` and apply them. */
+    onpasteoverflow?: (cells: SpreadsheetOverflowCell[]) => void;
+    /** The selected rows `r0`-`r1` and columns `c0`-`c1`, on each change once the grid was entered. */
+    onselectionchange?: (bounds: Bounds) => void;
+    /** Replaces a column header's text; it may hold controls, whose keys stay out of the grid. */
+    headerCell?: Snippet<[SpreadsheetColumn, number]>;
     /** Accessible name of the grid (required). */
     label: string;
     /** No cell can be edited; the keyboard still moves and copies. */
@@ -58,7 +66,7 @@
     class?: string;
   }
 
-  let { columns, rows, onChange, label, readonly = false, rowNumbers = true, class: className = '', ...rest }: Props = $props();
+  let { columns, rows, onChange, onpasteoverflow, onselectionchange, headerCell, label, readonly = false, rowNumbers = true, class: className = '', ...rest }: Props = $props();
   const locale = useLocale();
   const tm = $derived(tableMessages(locale()));
   const uid = $props.id();
@@ -81,6 +89,27 @@
     const v = rows[r]?.[col.id] ?? null;
     return col.format ? col.format(v) : String(v ?? '');
   };
+
+  let entered = $state(false);
+  const selKey = $derived(`${sel.r0}:${sel.r1}:${sel.c0}:${sel.c1}`);
+  $effect(() => {
+    void selKey;
+    if (entered) untrack(() => onselectionchange?.({ ...sel }));
+  });
+
+  // Rows or columns the app removed take the selection with them: it moves back inside, keeping the tab stop.
+  $effect(() => {
+    const { rows: r, cols: c } = size;
+    untrack(() => {
+      if (!r || !c || (active.row < r && active.col < c && anchor.row < r && anchor.col < c)) return;
+      const fit = (p: Pos) => ({ row: Math.min(p.row, r - 1), col: Math.min(p.col, c - 1) });
+      active = fit(active);
+      anchor = fit(anchor);
+    });
+  });
+
+  /** A key, copy or paste from the header belongs to the control there. */
+  const fromHeader = (e: Event) => !!(e.target as Element).closest?.('thead');
 
   async function focusCell(p: Pos) {
     await tick();
@@ -164,7 +193,7 @@
   }
 
   function keydown(e: KeyboardEvent) {
-    if (editing || !rows.length || !columns.length) return;
+    if (editing || !rows.length || !columns.length || fromHeader(e)) return;
     const ctrl = e.ctrlKey || e.metaKey;
     if (NAV.has(e.key)) {
       e.preventDefault();
@@ -204,6 +233,7 @@
   /** Focus that arrives by Tab, a click or a script makes that cell the active one. */
   function focusin(e: FocusEvent) {
     const p = posOf(e.target);
+    if (p) entered = true;
     if (!p || editing || (p.row === active.row && p.col === active.col)) return;
     active = p;
     anchor = p;
@@ -230,7 +260,7 @@
   }
 
   function copy(e: ClipboardEvent) {
-    if (editing) return;
+    if (editing || fromHeader(e)) return;
     const m: string[][] = [];
     for (let r = sel.r0; r <= sel.r1; r++) {
       const line: string[] = [];
@@ -242,7 +272,7 @@
   }
 
   function paste(e: ClipboardEvent) {
-    if (editing) return;
+    if (editing || fromHeader(e)) return;
     const text = e.clipboardData?.getData('text/plain') ?? '';
     e.preventDefault();
     const matrix = parseTsv(text);
@@ -254,7 +284,8 @@
       matrix
     );
     const n = emit(plan.edits);
-    announce(tm.pasted(n, plan.skipped));
+    if (plan.overflow.length) onpasteoverflow?.(plan.overflow);
+    announce(tm.pasted(n, plan.skipped, plan.overflow.length));
   }
 </script>
 
@@ -279,8 +310,8 @@
     <thead>
       <tr>
         {#if rowNumbers}<th scope="col" class="ca-spreadsheet__corner"><span class="ca-sr-only">{tm.rowHeader}</span></th>{/if}
-        {#each columns as c (c.id)}
-          <th scope="col" class={{ 'ca-spreadsheet__num': c.type === 'number' }}>{c.header}</th>
+        {#each columns as c, ci (c.id)}
+          <th scope="col" class={{ 'ca-spreadsheet__num': c.type === 'number' }}>{#if headerCell}{@render headerCell(c, ci)}{:else}{c.header}{/if}</th>
         {/each}
       </tr>
     </thead>
@@ -324,70 +355,3 @@
     </tbody>
   </table>
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-spreadsheet {
-      min-width: 0;
-      overflow: auto;
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      border-radius: var(--ca-radius-lg);
-      background: var(--ca-surface-raised);
-    }
-    .ca-spreadsheet__grid { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--ca-font-size-body2); }
-    .ca-spreadsheet__grid th,
-    .ca-spreadsheet__grid td {
-      padding: 0 var(--ca-space-3);
-      height: var(--ca-control-height);
-      white-space: nowrap;
-      text-align: start;
-      border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle);
-      border-inline-end: var(--ca-border-width) solid var(--ca-outline-subtle);
-    }
-    .ca-spreadsheet__grid thead th {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      background: var(--ca-surface-raised);
-      color: var(--ca-text-secondary);
-      font-weight: var(--ca-font-weight-semibold);
-    }
-    .ca-spreadsheet__rownum {
-      width: 1%;
-      color: var(--ca-text-hint);
-      font-weight: var(--ca-font-weight-regular);
-      font-variant-numeric: tabular-nums;
-      text-align: end;
-      background: var(--ca-surface-sunken, var(--ca-action-hover));
-    }
-    .ca-spreadsheet__grid .ca-spreadsheet__num { text-align: end; font-variant-numeric: tabular-nums; }
-    .ca-spreadsheet__cell { position: relative; color: var(--ca-text-primary); --ca-focus-offset: calc(-1 * var(--ca-focus-ring-offset)); }
-    .ca-spreadsheet__cell--readonly { color: var(--ca-text-secondary); }
-    .ca-spreadsheet__cell[aria-selected='true'] { background: var(--ca-action-selected); }
-    .ca-spreadsheet__cell[data-active] { box-shadow: inset 0 0 0 var(--ca-border-width-strong, 2px) var(--ca-brand-main); }
-    .ca-spreadsheet__input {
-      width: 100%;
-      min-width: var(--ca-space-24);
-      height: 100%;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--ca-text-primary);
-      font: inherit;
-      text-align: inherit;
-    }
-    .ca-spreadsheet__error {
-      position: absolute;
-      inset-inline-start: 0;
-      top: 100%;
-      z-index: 2;
-      padding: var(--ca-space-0-5) var(--ca-space-2);
-      border-radius: var(--ca-radius-sm);
-      background: var(--ca-surface-raised);
-      color: var(--ca-semantic-error);
-      font-size: var(--ca-font-size-caption);
-      box-shadow: var(--ca-shadow-sm, none);
-    }
-}
-</style>
