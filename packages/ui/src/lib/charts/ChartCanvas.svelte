@@ -7,6 +7,7 @@
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { ECharts, EChartsOption } from "echarts";
+	import { useCardLegend } from "./card-legend.js";
 	import ChartEmpty from "./ChartEmpty.svelte";
 	import { applyGradients } from "./gradient.js";
 	import { chartPalette } from "./palette.js";
@@ -58,6 +59,7 @@
 	const own = $derived(status === "empty" ? emptyState : undefined);
 
 	const scope = useChartScope();
+	const withoutCardLegend = useCardLegend();
 	let container = $state<HTMLDivElement | null>(null);
 	let chart = $state<ECharts | null>(null);
 	// At this level so onDestroy can release them, whenever the import resolves.
@@ -67,7 +69,7 @@
 	/** The option as ECharts gets it: `var()` resolved on this element (or the scope that does not hold it), then the area fills. */
 	function painted(): EChartsOption {
 		const el = scope.el && !scope.el.contains(container) ? scope.el : container;
-		const resolved = resolveColors(option, el);
+		const resolved = resolveColors(withoutCardLegend(option), el);
 		return gradientSeries.length ? applyGradients(ec as any, resolved, gradientSeries, chartPalette(scope.el)) : resolved;
 	}
 

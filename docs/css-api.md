@@ -161,7 +161,7 @@ Tokens: `--ca-btn-shade` (the dark the destructive hover and the pressed inset s
 
 ## ChartCard
 
-`.ca-chart-card` `.ca-chart-card__body` `.ca-chart-card__dot` `.ca-chart-card__empty` `.ca-chart-card__legend` `.ca-chart-card__legend-item` `.ca-chart-card__skeleton` `.ca-chart-card__state`
+`.ca-chart-card` `.ca-chart-card__body` `.ca-chart-card__description` `.ca-chart-card__dot` `.ca-chart-card__empty` `.ca-chart-card__legend` `.ca-chart-card__legend-item` `.ca-chart-card__skeleton` `.ca-chart-card__state`
 
 The body carries `[data-status="ready|loading|empty|error"]`. Tokens: `--ca-chart-card-h` (body height, set from `height`), `--ca-chart-card-dot` (colour of one legend dot).
 
