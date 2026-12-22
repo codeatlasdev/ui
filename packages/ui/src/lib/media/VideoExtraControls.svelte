@@ -37,14 +37,13 @@
 
   $effect(() => {
     if (!video) return;
-    const on = () => (floating = true);
-    const off = () => (floating = false);
+    const on = (e: Event) => (floating = e.type === 'enterpictureinpicture');
     const el = video;
     el.addEventListener('enterpictureinpicture', on);
-    el.addEventListener('leavepictureinpicture', off);
+    el.addEventListener('leavepictureinpicture', on);
     return () => {
       el.removeEventListener('enterpictureinpicture', on);
-      el.removeEventListener('leavepictureinpicture', off);
+      el.removeEventListener('leavepictureinpicture', on);
     };
   });
 
@@ -54,7 +53,7 @@
     if (video.readyState < 1) {
       const ready = new Promise((resolve) => video.addEventListener('loadedmetadata', resolve, { once: true }));
       await load();
-      if (video.readyState < 1) await ready;
+      await ready;
     }
     // Refused (no user activation left, or disabled on the element): the video stays where it is.
     await video.requestPictureInPicture().catch(() => {});

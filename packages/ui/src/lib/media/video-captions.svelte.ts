@@ -29,7 +29,7 @@ export function useCaptions(file: () => string | undefined) {
 				if (err?.name !== "AbortError")
 					devWarn(
 						`video-vtt:${src}`,
-						`<VideoPlayer> could not read the captions "${src}" (${err?.message ?? err}). They must be same-origin or served with CORS.`
+						`<VideoPlayer> captions "${src}" did not load (${err?.message ?? err}). Serve them same-origin or with CORS.`
 					);
 			});
 		return () => ctl.abort();

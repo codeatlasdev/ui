@@ -17,8 +17,7 @@ export function createSwipe(active: () => boolean, drag: (px: number) => void, l
 		up(e: PointerEvent) {
 			if (from === null) return;
 			from = null;
-			const height = (e.currentTarget as HTMLElement).clientHeight || 800;
-			if (dy > Math.min(160, height * 0.2)) leave();
+			if (dy > Math.min(160, (e.currentTarget as HTMLElement).clientHeight / 5)) leave();
 			else drag(0);
 		},
 	};

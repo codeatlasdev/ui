@@ -159,7 +159,7 @@
 
   // Autoplay is a muted, motion-allowed start: anything else would be blocked by the browser or ignored by the person.
   if (untrack(() => autoplay && !muted))
-    devWarn('video-autoplay', '<VideoPlayer autoplay> needs `muted`: browsers block sound that starts by itself, so it does not autoplay. Add `muted`.');
+    devWarn('video-autoplay', '<VideoPlayer autoplay> needs `muted`: browsers block sound that starts by itself.');
   const autoplayOn = $derived(autoplay && muted && !reducedMotion.value);
 
   // Seeded once: these are initial choices; later plays attach the source anyway.
@@ -240,7 +240,7 @@
   function applyStart() {
     if (!pendingStart || !video) return;
     pendingStart = false;
-    if (startAt && startAt > 0) video.currentTime = startAt;
+    if (startAt) video.currentTime = startAt;
   }
 
   function onPlay(e: Event) {
@@ -317,7 +317,7 @@
     sync();
   }
 
-  const report = () => onpreferencechange?.({ rate: rate ?? rates[0] ?? 1, captions, muted, volume });
+  const report = () => onpreferencechange?.({ rate: speed, captions, muted, volume });
   function cycleRate() {
     rate = rates[(rates.indexOf(speed) + 1) % Math.max(rates.length, 1)] ?? 1;
     report();

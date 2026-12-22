@@ -10,9 +10,8 @@ const DISABLED =
 export function disabledUnder(e: MouseEvent): Element | null {
 	const target = e.target as Element;
 	const own = target.closest?.(DISABLED);
-	if (own) return own;
 	// A keyboard click has no place.
-	if (e.type === "click" && e.detail === 0) return null;
+	if (own || (e.type === "click" && !e.detail)) return own;
 	for (const el of target.querySelectorAll?.(DISABLED) ?? []) {
 		const r = el.getBoundingClientRect();
 		if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)

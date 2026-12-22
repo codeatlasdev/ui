@@ -15,8 +15,8 @@ export function setMediaSession({
 	time: () => number;
 	seek: (seconds: number) => unknown;
 }): void {
-	if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
 	const ms = navigator.mediaSession;
+	if (!ms) return;
 	try {
 		ms.metadata = new MediaMetadata({ title, artwork: poster ? [{ src: poster }] : [] });
 		ms.setActionHandler("play", () => void play());

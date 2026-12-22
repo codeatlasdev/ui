@@ -55,7 +55,7 @@ export function createStruggleDetector(options: StruggleOptions): StruggleDetect
 				);
 	const invalidMax = options.invalidSubmits === false ? 0 : (options.invalidSubmits ?? 2);
 	const now = options.now ?? (() => performance.now());
-	const gate = options.gate === true ? defaultGate() : options.gate || null;
+	const gate = options.gate === true ? defaultGate() : options.gate;
 
 	const dead = options.deadClicks
 		? createDeadClicks(options.deadClicks === true ? {} : options.deadClicks, (target) =>

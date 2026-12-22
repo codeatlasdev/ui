@@ -5,7 +5,7 @@ const CONTROL =
 /** A click here is answered by the browser with nothing a page can see, or by nothing on purpose. */
 const NATIVE =
 	'a[href]:not([href="#"]):not([href^="javascript:"]), input:not([type="button"]), textarea, select, label, canvas, video, audio, [contenteditable]:not([contenteditable="false"]), [aria-selected="true"], [aria-current]:not([aria-current="false"])';
-/** Anything of these after the click is an answer. */
+/** Any of these after the click is an answer. A new URL is read when the window ends, so it needs no event. */
 const ANSWERS = [
 	"submit",
 	"invalid",
@@ -15,33 +15,25 @@ const ANSWERS = [
 	"blur",
 	"scroll",
 	"toggle",
-	"beforetoggle",
 	"copy",
-	"cut",
 	"play",
 	"pause",
 	"fullscreenchange",
 	"visibilitychange",
 	"beforeprint",
-	"popstate",
-	"hashchange",
-	"pagehide",
 	"beforeunload",
 ];
 
 function controlOf(target: Element): Element | null {
 	if (!target.closest || target.closest(NATIVE)) return null;
-	const control = target.closest(CONTROL);
-	if (control) return control;
-	const view = target.ownerDocument.defaultView;
-	return view?.getComputedStyle(target).cursor === "pointer" ? target : null;
+	return target.closest(CONTROL) ?? (getComputedStyle(target).cursor === "pointer" ? target : null);
 }
 
 /** Calls `answered` for the first request made from now on; returns the way to stop watching. */
 function onRequest(view: Window & typeof globalThis, answered: () => void): () => void {
 	const fetched = view.fetch;
-	const xhr = view.XMLHttpRequest?.prototype;
-	const sent = xhr?.send;
+	const xhr = view.XMLHttpRequest.prototype;
+	const sent = xhr.send;
 	const fetch = ((...args) => {
 		answered();
 		return fetched.apply(view, args);
@@ -50,12 +42,12 @@ function onRequest(view: Window & typeof globalThis, answered: () => void): () =
 		answered();
 		sent.call(this, body);
 	}
-	if (typeof fetched === "function") view.fetch = fetch;
-	if (xhr) xhr.send = send;
+	view.fetch = fetch;
+	xhr.send = send;
 	return () => {
 		// Someone who wrapped after us keeps their wrapper; ours only passes through.
 		if (view.fetch === fetch) view.fetch = fetched;
-		if (xhr?.send === send) xhr.send = sent;
+		if (xhr.send === send) xhr.send = sent;
 	};
 }
 
@@ -74,7 +66,7 @@ export function createDeadClicks(
 	function watch(e: Event) {
 		const control = controlOf(e.target as Element);
 		// The same dead control clicked again keeps the window it opened.
-		if (pending && pending.control === control) return;
+		if (pending?.control === control) return;
 		cancel();
 		const view = control?.ownerDocument.defaultView;
 		if (!control || !view || signalled.has(control)) return;
@@ -83,7 +75,7 @@ export function createDeadClicks(
 			if (event instanceof view.Event) {
 				const at = event.target as Node;
 				// The clicked control taking focus is not an answer, nor is an element losing it.
-				if (event.type === "blur" && event.target !== view) return;
+				if (event.type === "blur" && at !== (view as unknown)) return;
 				if (event.type === "focusin" && (control.contains(at) || at.contains(control))) return;
 			}
 			cancel();
