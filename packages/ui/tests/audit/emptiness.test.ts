@@ -57,6 +57,17 @@ describe("dead-area (#2239)", () => {
 		expect(await names()).toEqual(["dead-area"]);
 	});
 
+	it("two fields to write in are a form; two selects over a list are not (#2263)", async () => {
+		const field = (y: number, tag: string) =>
+			`<${tag} data-r="300 ${y} 1200 60" style="opacity:1"></${tag}>`;
+		const page = (tag: string) =>
+			show([40, 240].map((y) => field(y, tag)).join("") + text("300 440 1200 200"));
+		page("textarea");
+		expect(await names()).toEqual([]);
+		page("select");
+		expect(await names()).toEqual(["dead-area"]);
+	});
+
 	it("accepts one short message in the middle, and a page still loading", async () => {
 		show(text("740 480 320 60", "Page not found") + text("740 560 320 40", "Go home"));
 		expect(await names()).toEqual([]);

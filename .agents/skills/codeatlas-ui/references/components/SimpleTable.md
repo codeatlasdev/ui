@@ -23,10 +23,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'ar
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-table` `ca-table--bare` `ca-table--cards` `ca-table--compact` `ca-table--no-hover` `ca-table--pinned` `ca-table--sentence` `ca-table-group` `ca-table-root` `ca-table-root--cards` `ca-table-root--static`
+Parts: `ca-card` `ca-card--flush` `ca-table` `ca-table--bare` `ca-table--cards` `ca-table--compact` `ca-table--no-hover` `ca-table--pinned` `ca-table--sentence` `ca-table-group` `ca-table-root` `ca-table-root--cards` `ca-table-root--static`
 
 Variables: `--ca-pin-1` `--ca-pin-2` `--ca-pin-3` `--ca-pin-4` `--ca-pin-5` `--ca-pin-6` `--ca-table-bg` `--ca-table-cell-color` `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-group-accent` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-weight` `--ca-table-row-bg` `--ca-table-row-h`
 
-Data attributes: `data-accent`, `data-cell` (`actions` `flow` `multi`), `data-label`, `data-pin` (`1` `2` `3` `4` `5` `6`)
+Data attributes: `data-accent`, `data-cell` (`actions` `flow` `multi`), `data-label`, `data-padding` (`none`), `data-pin` (`1` `2` `3` `4` `5` `6`)
 
 Tokens: `--ca-table-bg` `--ca-table-cell-color` `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-weight` `--ca-table-row-h`
