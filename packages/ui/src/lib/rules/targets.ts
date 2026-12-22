@@ -4,7 +4,7 @@ export const targets: RuleTopic = {
 	id: "targets-focus",
 	title: "Targets and focus",
 	summary:
-		"How big and how far apart a control is, and where keyboard focus goes. Fail under 24 px (the standard's floor); warn under 44 px on a coarse pointer (the platform guides' size).",
+		"Control size and spacing, and keyboard focus. Fail under 24 px (the standard); warn under 44 px on a coarse pointer (the platform guides).",
 	rules: [
 		{
 			id: "target-size",

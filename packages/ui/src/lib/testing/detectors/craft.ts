@@ -15,6 +15,7 @@
  * | `mixed-language` | a button or a title in English on a Portuguese screen, or the reverse (#2300) |
  * | `contrast-text` | text under 4.5:1 (3:1 when large) against what is painted behind it (#2416) |
  * | `accessible-name` | a button, a link, a field or an image with no name for a screen reader (#2416) |
+ * | `lone-action` | a phone's first row under the bar that is one small button (#2416) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -49,22 +50,23 @@ const IN_PAGE: (() => Promise<{ craftInPage: () => Finding[]; setup?: () => void
 	() => import("./mixed-language.js"),
 	() => import("./contrast-text.js"),
 	() => import("./accessible-name.js"),
+	() => import("./lone-action.js"),
 ];
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
 export async function detectCraft(
 	target: Window | PlaywrightPageLike,
-	{ only: asked }: CraftOptions = {}
+	options: CraftOptions = {}
 ): Promise<Finding[]> {
-	const only = askedDetectors(asked, CRAFT_DETECTORS);
+	const only = askedDetectors(options.only, CRAFT_DETECTORS);
 	const run = runnerFor(pageOf(target));
 	await run(installSelector);
 	const out: Finding[] = [];
 	for (const [i, name] of CRAFT_DETECTORS.entries()) {
 		if (only && !only.includes(name)) continue;
-		const { setup, craftInPage } = await IN_PAGE[i]();
-		if (setup) await run(setup);
-		out.push(...(await run(craftInPage)));
+		const m = await IN_PAGE[i]();
+		if (m.setup) await run(m.setup);
+		out.push(...(await run(m.craftInPage)));
 	}
 	return finish(run, out);
 }

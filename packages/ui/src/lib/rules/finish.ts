@@ -4,7 +4,7 @@ export const finish: RuleTopic = {
 	id: "finish",
 	title: "Finish",
 	summary:
-		"The details that make a screen look done with care: alignment, spacing, a number with its context. These are our own judgement, written down so a detector can hold them; none has a study behind it.",
+		"The details that make a screen look done with care: alignment, spacing, a number with its context. Our own judgement, held by detectors; no study backs them.",
 	rules: [
 		{
 			id: "lonely-kpi",

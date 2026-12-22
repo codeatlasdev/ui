@@ -154,7 +154,6 @@ function staticInPage([only, o, rawText]: [
 	const vis = all.filter(visible);
 	const textLeaves = vis.filter((el) => ownText(el) !== "");
 	const leavesIn = (el: El) => textLeaves.filter((l) => el.contains(l));
-	/** A range over the contents of `n`: the boxes its text lays out in, not the element's. */
 	const rangeOf = (n: Node): Range => {
 		const range = document.createRange();
 		range.selectNodeContents(n);
@@ -179,15 +178,16 @@ function staticInPage([only, o, rawText]: [
 	const isMedia = (el: El) => MEDIA.test(el.tagName.toUpperCase());
 	const paints = (el: El): boolean => {
 		const cs = getComputedStyle(el);
-		const bg = cs.backgroundColor;
-		const painted = bg && bg !== "transparent" && !/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)/.test(bg);
+		const seen = (c: string) => !!c && !/^transparent$|^rgba\(.*, ?0\)$|\/ ?0\)$/.test(c);
 		return !!(
-			painted ||
+			seen(cs.backgroundColor) ||
+			(cs.boxShadow && cs.boxShadow !== "none") ||
 			(cs.backgroundImage && cs.backgroundImage !== "none") ||
 			["Top", "Right", "Bottom", "Left"].some(
 				(s) =>
 					px(cs[`border${s}Width` as "borderTopWidth"]) > 0 &&
-					cs[`border${s}Style` as "borderTopStyle"] !== "none"
+					cs[`border${s}Style` as "borderTopStyle"] !== "none" &&
+					seen(cs[`border${s}Color` as "borderTopColor"] || cs.color)
 			)
 		);
 	};
@@ -237,9 +237,8 @@ function staticInPage([only, o, rawText]: [
 	}
 
 	// ── gutter ────────────────────────────────────────────────────────────────────────────────────
-	// Heuristic (phone widths only): text, controls and media stay `gutterPx` away from the viewport
-	// edge. A full-bleed image or video may touch the edges; for a full-width text block the text's
-	// own box is measured, not the (padded or not) element's.
+	// Heuristic (phones): text, controls and media stay `gutterPx` from the viewport edge. A full-bleed image or
+	// video may touch it; a full-width text block is measured by its text, not by the element.
 	if (want("gutter") && vw <= o.mobileMaxWidth) {
 		const seen = new Set<El>();
 		for (const el of vis) {
@@ -249,22 +248,24 @@ function staticInPage([only, o, rawText]: [
 			if (r.width >= vw * 0.96 && (!ownText(el) || r.left <= 0.5) && tag) continue;
 			let from = r.left;
 			let to = r.right;
-			// A control with a label is measured by its text, whether the text is its own or sits in a label
-			// element inside it (`.ca-btn__label`): the markup of a component must not change the verdict.
-			if (ownText(el) || (tag === "BUTTON" && text(el) !== "")) {
-				const rr = seenRects(el);
-				if (rr.length) {
-					from = Math.min(...rr.map((x) => x.left));
-					to = Math.max(...rr.map((x) => x.right));
-					// Text that overflows a clipping box is not on screen beyond it.
-					if (getComputedStyle(el).overflowX !== "visible") {
-						from = Math.max(from, r.left);
-						to = Math.min(to, r.right);
-					}
+			// A labelled control is measured by its text (`.ca-btn__label` too); a ghost icon one by its glyph.
+			const rr =
+				ownText(el) || (tag === "BUTTON" && text(el) !== "")
+					? seenRects(el)
+					: tag === "BUTTON" && !paints(el)
+						? [...el.querySelectorAll("svg,img")].map((g) => g.getBoundingClientRect())
+						: [];
+			if (rr.length) {
+				from = Math.min(...rr.map((x) => x.left));
+				to = Math.max(...rr.map((x) => x.right));
+				// Text that overflows a clipping box is not on screen beyond it.
+				if (getComputedStyle(el).overflowX !== "visible") {
+					from = Math.max(from, r.left);
+					to = Math.min(to, r.right);
 				}
 			}
 			if (r.right < 0 || r.left > vw) continue; // off-screen on purpose (a carousel, a drawer)
-			// Clipped away by a horizontal scroller it sits in (the next slide of a swipe track): its text is not on screen either.
+			// Clipped away by a horizontal scroller (the next slide of a swipe track): not on screen either.
 			let clipped = false;
 			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
 				if (getComputedStyle(p).overflowX === "visible") continue;
@@ -275,8 +276,7 @@ function staticInPage([only, o, rawText]: [
 				}
 			}
 			if (clipped) continue;
-			// Inside a scroll strip, the side its box cuts is the strip's edge: the strip keeps the gutter,
-			// unless it is full-bleed (flush with the viewport), and the items run under its edge.
+			// In a scroll strip, the cut side is the strip's edge: the strip keeps the gutter, unless it is full-bleed.
 			const [left, end] = scrolled(el, from, to);
 			const right = vw - end;
 			const edge = Math.min(left, right);

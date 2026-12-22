@@ -133,5 +133,17 @@ export const craft: RuleTopic = {
 			checkable: "dom",
 			detector: "accessible-name",
 		},
+		{
+			id: "lone-action",
+			title: "A phone's first row is not one button",
+			check: "Under 600px, no lone button in the row below the bar.",
+			why: "It spends a row on one button.",
+			fix: "`icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar.",
+			strength: "heuristic",
+			sources: [],
+			severity: "warn",
+			checkable: "dom",
+			detector: "lone-action",
+		},
 	],
 };

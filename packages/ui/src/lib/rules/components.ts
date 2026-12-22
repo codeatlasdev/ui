@@ -24,7 +24,7 @@ export const components: RuleTopic = {
 			title: "A component is used within its contract",
 			check:
 				"Every `Dialog` has a title, every control with only an icon has an accessible name, every collection has an empty state, and no `z-index` of the app lies among the `--ca-z-*` layers.",
-			why: "Leaving out the prop or token made for this gives a dialog a screen reader cannot name, a button no one can announce, a blank list, or a layer that covers a modal.",
+			why: "Without them: an unnamed dialog or button, a blank list, or a layer over a modal.",
 			fix: "Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`.",
 			strength: "heuristic",
 			sources: [],

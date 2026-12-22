@@ -4,7 +4,7 @@ export const text: RuleTopic = {
 	id: "text",
 	title: "Text and reading",
 	summary:
-		"Line length, size, weight and how a number or a label reads. Line length is the one rule here with a study behind it, and its scope is narrow: read the source.",
+		"Line length, size, weight, numbers and labels. Only line length has a study behind it, with a narrow scope.",
 	rules: [
 		{
 			id: "line-length",
