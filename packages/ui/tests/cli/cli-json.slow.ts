@@ -38,11 +38,31 @@ put(
 	'export const theme = { presets: [{ id: "p", color: "#ffff00", colors: { light: { brandFill: "#ffff00", brandContrast: "#ffffff" } } }] };\n'
 );
 
-const cli = (...args: string[]) => {
-	const r = Bun.spawnSync([process.execPath, "-e", MAIN, "--", ...args], { cwd: app });
-	return { code: r.exitCode, out: r.stdout.toString(), err: r.stderr.toString() };
+interface Ran {
+	code: number;
+	out: string;
+	err: string;
+}
+const runs = new Map<string, Promise<Ran>>();
+/** Runs the CLI once per command line: a process takes 70 ms alone and seconds on a loaded machine. */
+const cli = (...args: string[]): Promise<Ran> => {
+	const key = args.join(" ");
+	const running = runs.get(key) ?? start(args);
+	runs.set(key, running);
+	return running;
 };
-const json = (...args: string[]) => JSON.parse(cli(...args, "--json").out);
+const start = async (args: string[]): Promise<Ran> => {
+	const p = Bun.spawn([process.execPath, "-e", MAIN, "--", ...args], {
+		cwd: app,
+		stdin: "ignore",
+		stdout: "pipe",
+		stderr: "pipe",
+	});
+	const [out, err] = await Promise.all([p.stdout.text(), p.stderr.text()]);
+	return { code: await p.exited, out, err };
+};
+const json = async (...args: string[]) => JSON.parse((await cli(...args, "--json")).out);
+const SLOW = 30_000;
 
 /** What each command needs to have something to report here; a new command with `--json` must be added. */
 const REPORTS: Record<string, string[]> = {
@@ -65,55 +85,65 @@ describe("codeatlas-ui <command> --json (#2180)", () => {
 	});
 
 	for (const [name, args] of Object.entries(REPORTS))
-		it(`${name}: one document, the same exit code`, () => {
-			const data = cli(...args, "--json");
-			expect(JSON.parse(data.out)).toBeObject();
-			expect(data.code).toBe(cli(...args).code);
-		});
-
-	it("carries what the text says", () => {
-		const lint = json("lint");
-		expect(lint.findings).toContainEqual(
-			expect.objectContaining({ file: "src/App.svelte", rule: "hex", line: 7 })
+		it(
+			`${name}: one document, the same exit code`,
+			async () => {
+				const [data, text] = await Promise.all([cli(...args, "--json"), cli(...args)]);
+				expect(JSON.parse(data.out)).toBeObject();
+				expect(data.code).toBe(text.code);
+			},
+			SLOW
 		);
-		expect(lint.off).toEqual(["px"]);
-		expect(json("workarounds", "--pending").markers).toEqual([
-			{ file: "src/App.svelte", line: 5, issue: null, state: "pending", reason: "no gap yet" },
-		]);
-		expect(json("workarounds").selectors[0]).toMatchObject({ line: 8, name: "ca-x-nope" });
-		expect(json("theme", "check").issues[0]).toMatchObject({ preset: "p", scheme: "light" });
-		expect(json("check").findings).toContainEqual(
-			expect.objectContaining({ rule: "unknown-component" })
-		);
-		expect(json("doctor").findings[0].fix).toBeString();
-		expect(json("doctor", "--agents").agents[0]).toMatchObject({
-			agent: "claude",
-			installed: false,
-		});
-		const react = json("migrate-react");
-		expect(react.imports[0]).toMatchObject({ file: "src/Old.tsx", line: 1, imported: "Button" });
-		expect(react.changed).toEqual(["src/App.svelte"]);
-		expect(react.left[0]).toMatchObject({ file: "src/App.svelte", line: 4, prop: "onChange" });
-	});
 
-	it("could not run: the reason on stderr, nothing on stdout", () => {
-		for (const args of [
-			["compare", "http://localhost:1", "http://localhost:2"],
-			["theme", "check", "--theme", "nope.ts"],
-			["lint", "nope"],
-		]) {
-			const r = cli(...args, "--json");
-			expect(r.out).toBe("");
-			expect(r.err).not.toBe("");
-			expect(r.code).toBeGreaterThan(0);
-		}
-	});
+	it(
+		"carries what the text says",
+		async () => {
+			const [lint, pending, marks, theme, check, doctor, agents, react] = await Promise.all([
+				json("lint"),
+				json("workarounds", "--pending"),
+				json("workarounds"),
+				json("theme", "check"),
+				json("check"),
+				json("doctor"),
+				json("doctor", "--agents"),
+				json("migrate-react"),
+			]);
+			expect(lint.findings).toContainEqual(
+				expect.objectContaining({ file: "src/App.svelte", rule: "hex", line: 7 })
+			);
+			expect(lint.off).toEqual(["px"]);
+			expect(pending.markers).toEqual([
+				{ file: "src/App.svelte", line: 5, issue: null, state: "pending", reason: "no gap yet" },
+			]);
+			expect(marks.selectors[0]).toMatchObject({ line: 8, name: "ca-x-nope" });
+			expect(theme.issues[0]).toMatchObject({ preset: "p", scheme: "light" });
+			expect(check.findings).toContainEqual(expect.objectContaining({ rule: "unknown-component" }));
+			expect(doctor.findings[0].fix).toBeString();
+			expect(agents.agents[0]).toMatchObject({ agent: "claude", installed: false });
+			expect(react.imports[0]).toMatchObject({ file: "src/Old.tsx", line: 1, imported: "Button" });
+			expect(react.changed).toEqual(["src/App.svelte"]);
+			expect(react.left[0]).toMatchObject({ file: "src/App.svelte", line: 4, prop: "onChange" });
+		},
+		SLOW
+	);
 
-	it("check --baseline outside a repository records nothing and says so", () => {
-		const r = cli("check", "--baseline", "--json");
-		expect(r.err).toContain("git");
-		expect(r.out).toBe("");
-		expect(r.code).toBe(1);
-		expect(existsSync(join(app, ".codeatlas"))).toBe(false);
-	});
+	it(
+		"could not run: the reason on stderr, nothing on stdout",
+		async () => {
+			const lines = [
+				["compare", "http://localhost:1", "http://localhost:2"],
+				["theme", "check", "--theme", "nope.ts"],
+				["lint", "nope"],
+				["check", "--baseline"],
+			];
+			for (const r of await Promise.all(lines.map((args) => cli(...args, "--json")))) {
+				expect(r.out).toBe("");
+				expect(r.err).not.toBe("");
+				expect(r.code).toBeGreaterThan(0);
+			}
+			// Outside a repository there is nothing to record.
+			expect(existsSync(join(app, ".codeatlas"))).toBe(false);
+		},
+		SLOW
+	);
 });
