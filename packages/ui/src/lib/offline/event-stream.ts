@@ -1,7 +1,9 @@
 // ─── createEventStream: a server-sent events client on fetch ─────────────────────────────────────
 // `EventSource` cannot send headers and cannot read the status of a failed connection. Built on `fetch`, this
 // client sends the auth header, stops on 401 and 403, honours `Retry-After` and resumes from the last event id.
-// No imports: a worker or a plain script can use it.
+// No DOM needed: a worker or a plain script can use it.
+
+import { offline, onForeground, retryAfterMs } from "./event-stream-env.js";
 
 export type EventStreamState =
 	/** First connection in flight. */
@@ -75,15 +77,6 @@ export interface EventStream {
 	close(): void;
 }
 
-/** `Retry-After` as milliseconds: delta seconds or an HTTP date; `undefined` when absent or unreadable. */
-function retryAfterMs(value: string | null): number | undefined {
-	if (!value) return undefined;
-	const seconds = Number(value);
-	if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
-	const at = Date.parse(value);
-	return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now());
-}
-
 /**
  * Opens a server-sent events stream and keeps it open.
  *
@@ -93,6 +86,7 @@ function retryAfterMs(value: string | null): number | undefined {
  * - 401 and 403 (`stopOn`) end the stream for good; so does a 204.
  * - 503 or 429 with `Retry-After`: it waits that long and runs `poll` meanwhile.
  * - Offline, it waits for the `online` event instead of burning attempts.
+ * - Waiting to reconnect, it does so at once when the page comes back to the foreground.
  * - `poll` also runs every `pollMs` while open, so a lost event is recovered within a minute.
  */
 export function createEventStream(options: EventStreamOptions): EventStream {
@@ -133,17 +127,16 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 		clearTimeout(retryTimer);
 		clearTimeout(idleTimer);
 		setState(next);
-		retryTimer = setTimeout(() => void connect(), delay);
+		retryTimer = setTimeout(() => {
+			retryTimer = undefined;
+			void connect();
+		}, delay);
 	}
 
 	function backoff(): number {
 		const delay = serverRetryMs ?? Math.min(maxMs, baseMs * 2 ** attempt);
 		attempt++;
 		return delay + random() * jitterMs;
-	}
-
-	function offline() {
-		return typeof navigator !== "undefined" && navigator.onLine === false;
 	}
 
 	function drop() {
@@ -262,6 +255,7 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 		clearTimeout(retryTimer);
 		clearTimeout(idleTimer);
 		clearInterval(pollTimer);
+		stopWake();
 		if (typeof window !== "undefined") removeEventListener("online", onOnline);
 		if (typeof window !== "undefined") removeEventListener("offline", onOffline);
 		setState("closed");
@@ -273,6 +267,12 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 		clearTimeout(retryTimer);
 		void connect();
 	};
+	// Only a backoff is cut short: an attempt in flight has no timer, and `polling` keeps the server's delay.
+	const stopWake = onForeground(() => {
+		if (state !== "reconnecting" || retryTimer === undefined) return;
+		attempt = 0;
+		schedule(random() * jitterMs, "reconnecting");
+	});
 	const onOffline = () => {
 		if (closed) return;
 		controller?.abort();

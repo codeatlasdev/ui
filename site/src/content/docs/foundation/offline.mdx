@@ -166,7 +166,7 @@ stream.close();
 
 | Situation | What it does |
 |---|---|
-| Connection drops | Reconnects after 1 s, 2 s, 4 s, up to 30 s, plus up to 1.5 s of jitter; a server `retry:` field sets the next wait. |
+| Connection drops | Reconnects after 1 s, 2 s, 4 s, up to 30 s, plus up to 1.5 s of jitter; a server `retry:` field sets the next wait. The wait ends at once (plus jitter) when the tab becomes visible or leaves the back/forward cache; a live stream and `polling` are left alone. |
 | Reconnect | Sends the last `id:` it saw as `Last-Event-ID` (or the query parameter named by `cursorParam`), so nothing repeats. |
 | No bytes for 45 s | Treats the connection as dead and reconnects. A `:` heartbeat counts as bytes. |
 | 401 or 403 | Stops for good and reports `{ status, fatal: true }`. |
