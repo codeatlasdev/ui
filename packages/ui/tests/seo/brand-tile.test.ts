@@ -42,7 +42,7 @@ function pixels(png: Buffer) {
 
 async function build(brand: BrandInput) {
 	const outDir = tmpDir("brand-tile-");
-	const assets = await generateBrand({ brand: defineBrand(brand), outDir });
+	const assets = await generateBrand({ brand: defineBrand(brand), theme: {}, outDir });
 	const read = (name: string) => readFileSync(join(outDir, `${name}.${assets.hash}.png`));
 	const file = (name: string, ext: string) =>
 		readFileSync(join(outDir, `${name}.${assets.hash}.${ext}`), "utf8");
@@ -68,7 +68,7 @@ describe("brand tile colours (#2402)", () => {
 
 	it("renames the files when a tile colour changes, and only then", () => {
 		const hash = (t: BrandInput["tile"]) =>
-			brandUrls({ brand: defineBrand({ ...input, tile: t }) }).hash;
+			brandUrls({ brand: defineBrand({ ...input, tile: t }), theme: {} }).hash;
 		expect(hash(tile)).not.toBe(hash(undefined));
 		expect(hash({ ...tile, spark: "#ff0000" })).not.toBe(hash(tile));
 		expect(hash({})).toBe(hash(undefined));
