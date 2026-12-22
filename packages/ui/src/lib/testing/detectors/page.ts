@@ -14,7 +14,7 @@
  * | Detector | Needs |
  * |---|---|
  * | `target-size`, `modal-stack`, `button-hierarchy`, `line-length`, `off-scale`, `focus-obscured`, `text-spacing`, `text-zoom`, `reimplemented-component`, `contract`, `part-override` | A Playwright `Page` or the `Window` this code runs in (a plain document) |
- * | `reflow` | A Playwright `Page` (`setViewportSize`): it resizes the viewport to 320 px and back |
+ * | `reflow` | A Playwright `Page` (`setViewportSize`): it resizes the viewport to 320 px and back, last: what a resize remounts loads again (#2190) |
  * | `reduced-motion` | A Playwright `Page` (`emulateMedia`): it emulates `prefers-reduced-motion: reduce` and back |
  *
  * By default `detectPage` runs every detector the target can drive; `only` names the ones to run, and a name the target
@@ -40,7 +40,7 @@ import {
 	type PageThresholds,
 	type Phase,
 } from "./page-defaults.js";
-import { rest, settle } from "./rest.js";
+import { atRest, settle } from "./rest.js";
 import { askedDetectors, bySeverity, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
 
@@ -1339,17 +1339,6 @@ export async function detectPage(
 		}
 	}
 
-	if (want("reflow") && page?.setViewportSize) {
-		const was = await run(() => ({ width: innerWidth, height: innerHeight }));
-		await page.setViewportSize({ width: o.reflowWidth, height: was.height });
-		try {
-			await run(settle);
-			out.push(...(await phase("reflow")));
-		} finally {
-			await page.setViewportSize(was);
-		}
-	}
-
 	if (want("reduced-motion") && page?.emulateMedia) {
 		const reduced = await run(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
 		if (!reduced) await page.emulateMedia({ reducedMotion: "reduce" });
@@ -1359,8 +1348,7 @@ export async function detectPage(
 		} finally {
 			if (!reduced) {
 				await page.emulateMedia({ reducedMotion: null });
-				await run(settle);
-				await run(rest);
+				await atRest(run);
 			}
 		}
 	}
@@ -1381,6 +1369,18 @@ export async function detectPage(
 				await phase("focus-clean");
 				await run(() => window.scrollTo(0, 0));
 			}
+		}
+	}
+
+	if (want("reflow") && page?.setViewportSize) {
+		const was = await run(() => ({ width: innerWidth, height: innerHeight }));
+		await page.setViewportSize({ width: o.reflowWidth, height: was.height });
+		try {
+			await run(settle);
+			out.push(...(await phase("reflow")));
+		} finally {
+			await page.setViewportSize(was);
+			await atRest(run);
 		}
 	}
 
