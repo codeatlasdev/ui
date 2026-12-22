@@ -1,10 +1,20 @@
 import { describe, expect, it } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // An agent runs the commands and opens the paths the contributor docs name. Eight stale ones were found at once
 // (#1910: `test:changed`, `test:bench`, `scripts/size-limit.ts`, …), so the docs are checked against the repo.
 const ROOT = join(import.meta.dir, "../../../..");
+/** What a clone gets: tracked or about to be. A file `.gitignore` hides is on this disk only (#2175: three guides). */
+const REPO = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard"], {
+	cwd: ROOT,
+})
+	.stdout.toString()
+	.split("\n");
+const inRepo = (path: string) => {
+	const at = path.replace(/\/$/, "");
+	return REPO.some((f) => f === at || f.startsWith(`${at}/`));
+};
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const scriptsOf = (dir: string) =>
 	new Set(Object.keys(JSON.parse(read(join(dir, "package.json"))).scripts ?? {}));
@@ -35,8 +45,10 @@ const code = (md: string) => [
 it("AGENTS.md stays under the cap and links every contributor guide", () => {
 	const md = read("AGENTS.md");
 	expect(Buffer.byteLength(md)).toBeLessThanOrEqual(34_500);
-	const guides = readdirSync(join(ROOT, "docs")).filter((f) => f.endsWith(".md"));
-	expect(guides.filter((f) => !md.includes(`](docs/${f})`))).toEqual([]);
+	const guides = REPO.filter((f) => /^docs\/[^/]+\.md$/.test(f));
+	expect(guides.filter((f) => !md.includes(`](${f})`))).toEqual([]);
+	const linked = [...md.matchAll(/\]\((docs\/[^)#]+)\)/g)].map((m) => m[1] as string);
+	expect(linked.filter((f) => !inRepo(f))).toEqual([]);
 });
 
 describe("contributor docs name only what exists", () => {
@@ -59,7 +71,7 @@ describe("contributor docs name only what exists", () => {
 				.flatMap(
 					(s) => s.match(/(?<![\w./*-])[\w./*-]*tests\/[\w./*-]+\.(?:ts|js|svelte)\b/g) ?? []
 				)
-				.filter((s) => new Bun.Glob(s).scanSync({ cwd: ROOT }).next().done);
+				.filter((s) => !REPO.some((f) => new Bun.Glob(s).match(f)));
 			expect(missing).toEqual([]);
 		});
 
@@ -68,7 +80,7 @@ describe("contributor docs name only what exists", () => {
 				.filter((s) => /^(scripts|packages|site|docs|\.github|\.agents|plugins)\/[\w./-]+$/.test(s))
 				// dist/ is build output: named in the docs, absent from a fresh clone.
 				.filter((s) => !s.includes("...") && !/(^|\/)dist(\/|$)/.test(s))
-				.filter((s) => !existsSync(join(ROOT, s)));
+				.filter((s) => !inRepo(s));
 			expect(missing).toEqual([]);
 		});
 	}
