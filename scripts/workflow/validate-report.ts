@@ -10,16 +10,22 @@ export interface FailedStep extends Step {
 	output: string;
 }
 
+/** The test files with a failed test: `bun test` prints a file's name above its results (a DOM one from packages/ui). */
+function failedFiles(output: string): string[] {
+	const files = new Set<string>();
+	let file = "";
+	for (const line of Bun.stripANSI(output).split("\n")) {
+		const header = /^(?:packages\/ui\/)?((?:tests|src)\/\S+\.ts):$/.exec(line);
+		if (header) file = `packages/ui/${header[1]}`;
+		else if (file && /^(✗|\(fail\)) /.test(line)) files.add(file);
+	}
+	return [...files];
+}
+
 /** The command that runs only this step, from the repo root. A test run names the files that failed. */
 export function rerun(step: FailedStep): string {
-	const files = [
-		...new Set(
-			[...Bun.stripANSI(step.output).matchAll(/^(packages\/ui\/tests\/\S+\.ts):$/gm)].map(
-				(m) => m[1]
-			)
-		),
-	];
-	if (files.length) return `bun test ${files.map((f) => `./${f}`).join(" ")}`;
+	const files = failedFiles(step.output);
+	if (files.length) return `bun run test ${files.join(" ")}`;
 	const [bin, sub, ...rest] = step.cmd;
 	return [bin, sub, ...(step.cwd ? ["--cwd", step.cwd] : []), ...rest].join(" ");
 }

@@ -48,9 +48,29 @@ describe("validate summary (#2147)", () => {
 		expect(text.split("\n")).toEqual([
 			"validate: 3 steps failed. Rerun only what failed:",
 			"  ✗ types (package)  bun run --cwd packages/ui check",
-			"  ✗ slow unit tests  bun test ./packages/ui/tests/packaging/x.slow.ts",
+			"  ✗ slow unit tests  bun run test packages/ui/tests/packaging/x.slow.ts",
 			"  ✗ lint             bun run lint",
 		]);
+	});
+});
+
+describe("validate summary: which test files", () => {
+	it("names the files with a failed test, from every layer, and not the ones that only logged", () => {
+		const output = [
+			"── unit ──",
+			"packages/ui/tests/lib/kit.test.ts:",
+			"a warning a passing test logs",
+			"packages/ui/tests/ai/llms-budget.test.ts:",
+			"error: expect(received).toBe(expected)",
+			"✗ llms-full.txt > stays under the cap [0.49ms]",
+			"packages/ui/tests/seo/brand.test.ts:",
+			"── dom ──",
+			"src/lib/components/Tabs/Tabs.dom.test.ts:",
+			"(fail) Tabs > moves [3.00ms]",
+		].join("\n");
+		expect(failureSummary([{ name: "tests", cmd: ["bun", "run", "test"], output }])).toContain(
+			"✗ tests  bun run test packages/ui/tests/ai/llms-budget.test.ts packages/ui/src/lib/components/Tabs/Tabs.dom.test.ts"
+		);
 	});
 });
 
