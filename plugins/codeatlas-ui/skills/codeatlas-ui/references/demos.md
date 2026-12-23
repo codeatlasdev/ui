@@ -444,15 +444,15 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5055 | One full queue, four empty | layout/collection-group | Card, CollectionGroup |
 | 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Flex, Stack |
 | 5057 | A deal | layout/screen | Card, Screen |
-| 5058 | A deal | layout/screen-recipes | Avatar, Button, Card, EmptyState, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell |
+| 5058 | A deal | layout/screen-recipes | Avatar, Button, Card, EmptyState, Flex, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell |
 | 5059 | Deals | layout/screen-recipes | Badge, Button, Card, EmptyState, Screen, UserCell |
 | 5060 | Pipeline | layout/screen-recipes | Avatar, EmptyState, Kanban, Screen |
 | 5061 | This month | layout/screen-recipes | Card, EmptyState, IconTile, KpiCard, KpiGrid, Screen, Timeline, TrendLine, UserCell |
-| 5062 | Notifications | layout/screen-recipes | Card, EmptyState, IconTile, Screen, SettingGroup, SettingItem, Switch |
+| 5062 | Notifications | layout/screen-recipes | Card, EmptyState, Flex, IconTile, Screen, SettingGroup, SettingItem, Switch |
 | 5063 | Edit deal | layout/screen-recipes | Avatar, Badge, Card, EmptyState, Screen, Select, TextArea, TextField |
 | 5064 | New deal | layout/screen-recipes | Avatar, Card, EmptyState, PropertyList, PropertyRow, RadioGroup, Screen, TextArea, TextField |
 | 5065 | Inbox | layout/screen-recipes | Avatar, Card, ConversationItem, EmptyState, FeedList, MessageBubble, Screen |
-| 5066 | Review proposal | layout/screen-recipes | Card, EmptyState, IconTile, Screen, UserCell |
+| 5066 | Review proposal | layout/screen-recipes | Card, EmptyState, Flex, IconTile, Screen, UserCell |
 | 5067 | Welcome back | layout/screen-recipes | EmptyState, Screen, TextField |
 | 5068 | Sidebar | layout/app-shell | AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, CommandPaletteTrigger, SegmentedControl, SidebarNav |
 | 5069 | Snap points | feedback/sheet | Sheet, Button, SettingGroup, SettingItem |
