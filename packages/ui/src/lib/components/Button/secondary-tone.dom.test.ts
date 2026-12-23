@@ -15,9 +15,9 @@ describe("outlined and ghost tone", () => {
 	});
 
 	it("has one theme key for the brand look", () => {
-		expect(componentTokens({ button: { tone: "brand" } })["--ca-btn-secondary-fg"]).toBe(
-			"var(--ca-brand-text)"
-		);
+		expect(componentTokens({ button: { tone: "brand" } })).toEqual({
+			"--ca-btn-secondary-brand": "100%",
+		});
 		expect(componentTokens({ button: { tone: "neutral" } })).toEqual({});
 	});
 });

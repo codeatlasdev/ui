@@ -66,11 +66,11 @@
     /* Outlined */
     .ca-icon-btn--outlined {
       background: transparent;
-      border: var(--ca-border-width) solid var(--ca-btn-secondary-border, var(--ca-outline-control));
-      color: var(--ca-btn-secondary-fg, var(--ca-text-primary));
+      border: var(--ca-border-width) solid color-mix(in oklab, var(--ca-brand-main) var(--ca-btn-secondary-brand, 0%), var(--ca-outline-control));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, 0%), var(--ca-text-primary));
     }
     .ca-icon-btn--outlined:hover:not(:disabled) {
-      background: var(--ca-btn-secondary-hover, var(--ca-action-hover));
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-action-hover));
     }
     .ca-icon-btn--brand.ca-icon-btn--outlined {
       border-color: var(--ca-brand-main);
