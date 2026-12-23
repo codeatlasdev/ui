@@ -23,6 +23,7 @@
   import '../validity-proxy.css';
   import './combobox-modes.css';
   import OptionContent from '../OptionContent.svelte';
+  import './combobox.css';
   const t = useMessages(combobox, common);
 
   export interface ComboboxOption {
@@ -70,7 +71,7 @@
     optional?:          boolean;
     /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
     option?:            Snippet<[{ option: ComboboxOption; selected: boolean }]>;
-    size?:              'sm' | 'md';
+    size?:              'sm' | 'md' | 'lg';
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:              FieldVariant;
     emptyText?:         string;
@@ -106,6 +107,14 @@
     virtualize?:        boolean;
     /** `'coarse'`: on a touch screen (`pointer: coarse`) the list opens in a full-width `Sheet` with the field focused and 44px rows, instead of a popover. @default false */
     sheet?:             false | 'coarse';
+    /**
+     * The list stays on the page, under its search field: no trigger and no popover (a long catalogue beside its
+     * result, a full step on a phone). Same keys, groups, `option` and `virtualize`. Size the list with
+     * `--ca-combobox-max-height`. @default false
+     */
+    inline?:            boolean;
+    /** Submits the value (or each value) in a `<form>` under this name. */
+    name?:              string;
   }
 
   let {
@@ -140,6 +149,8 @@
     minChars          = 0,
     virtualize        = false,
     sheet             = false,
+    inline            = false,
+    name,
     ...rest
   }: Props = $props();
 
@@ -170,14 +181,15 @@
   /** Why the last pick or new tag was refused; an alert until the text or the value changes, or the list closes. */
   let refusal     = $state('');
   let searchInput = $state<HTMLInputElement | null>(null);
-  let open        = $state(false);
+  let open        = $derived(inline);
   let trigger     = $state<HTMLElement | null>(null);
   let popup       = $state<HTMLElement | null>(null);
 
   const triggerId = uid('cbx');
   const named = $derived(valueTriggerName(triggerId, { label, ariaLabel }));
 
-  $effect(() => { focusTextField(searchInput); });
+  // An inline list is part of the page: it never takes the focus by itself.
+  $effect(() => { if (!inline) focusTextField(searchInput); });
 
   // ── Label for the trigger (single mode) ──────────────────────────────────
   /** Labels of every option `loadOptions` has returned, so a chosen value keeps its label once the list has moved on. */
@@ -343,6 +355,15 @@
     scrollTop = viewport.scrollTop;
   }
 
+  /** Scrolls the list, and only the list, to an option. */
+  function revealInline(id: string) {
+    const el = document.getElementById(id);
+    if (!el || !viewport) return;
+    const box = viewport.getBoundingClientRect();
+    const row = el.getBoundingClientRect();
+    viewport.scrollTop += Math.min(0, row.top - box.top) + Math.max(0, row.bottom - box.bottom);
+  }
+
   function onViewportScroll(e: Event) {
     const el = e.currentTarget as HTMLElement;
     scrollTop = el.scrollTop;
@@ -360,7 +381,7 @@
   }
 
   let rootClass = $derived(
-    ['ca-combobox', multiple ? 'ca-combobox--multiple' : '', size === 'sm' ? 'ca-combobox--sm' : '', error ? 'ca-combobox--error' : '', className]
+    ['ca-combobox', multiple ? 'ca-combobox--multiple' : '', size === 'sm' ? 'ca-combobox--sm' : '', size === 'lg' ? 'ca-combobox--lg' : '', error ? 'ca-combobox--error' : '', className]
       .filter(Boolean).join(' ')
   );
 
@@ -371,7 +392,8 @@
     items: () =>
       rows.map((row, i) => ({
         id: `${triggerId}-opt-${i}`,
-        el: () => document.getElementById(`${triggerId}-opt-${i}`),
+        // Inline the list is part of the page: `scrollIntoView` would move the page to it.
+        el: () => (inline ? null : document.getElementById(`${triggerId}-opt-${i}`)),
         text: row.label,
         disabled: (row as ComboboxOption).disabled,
       })),
@@ -379,6 +401,7 @@
     onHighlight: (_item, i) => {
       if (i < 0) return;
       if (virtualize) reveal(i);
+      else if (inline) revealInline(`${triggerId}-opt-${i}`);
       if (loadOptions && i >= remote.length - 1) loadMore();
     },
   });
@@ -394,7 +417,7 @@
 
   // ── Choose ────────────────────────────────────────────────────────────────
   function choose(row: Row) {
-    if (!row) return;
+    if (!row || disabled) return;
     if ((row as ComboboxOption).disabled) return;
 
     if ('_create' in row && row._create) {
@@ -469,6 +492,8 @@
   }
 
   function close(restoreFocus = true) {
+    // Inline there is nothing to close: the text and the highlight stay.
+    if (inline) return void (refusal = '');
     open = false;
     asSheet = false;
     refusal = '';
@@ -485,6 +510,10 @@
   function onInputKeydown(e: KeyboardEvent) {
     // An IME composition owns its keys: Enter accepts the candidate, it does not choose a row.
     if (e.isComposing) return;
+    if (e.key === 'Escape' && inline) {
+      if (query !== '') { e.preventDefault(); query = refusal = ''; }
+      return;
+    }
     if (e.key === 'Tab') {
       keepFreeText();
       return close(false);
@@ -516,42 +545,44 @@
     </div>
   {/if}
 
-  <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
-  <button
-    type="button"
-    bind:this={trigger}
-    id={triggerId}
-    class="ca-combobox__trigger"
-    data-ca-field-ring={fieldBox({ error, disabled })}
-    {disabled}
-    aria-haspopup="listbox"
-    aria-expanded={open}
-    aria-controls={open ? `${triggerId}-popup` : undefined}
-    aria-labelledby={named.labelledby}
-    aria-describedby={error ? `${triggerId}-err` : description ? `${triggerId}-hint` : undefined}
-    aria-invalid={error ? 'true' : undefined}
-    data-state={open ? 'open' : 'closed'}
-    onclick={() => {
-      if (open) return close();
-      openList();
-    }}
-    onkeydown={(e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (!open) openList();
-      }
-    }}
-  >
-    {#if named.nameText}<span id="{triggerId}-name" hidden>{named.nameText}</span>{/if}
-    <span id="{triggerId}-value" class="ca-combobox__trigger-label" data-placeholder={chosen === undefined ? '' : undefined}>
-      {#if multiple && showCount && selectedValues.length > 0}
-        <span class="ca-combobox__trigger-count" aria-hidden="true">{t().combobox.selectedCount(selectedValues.length)}</span>
-      {:else}
-        {selectedLabel}
-      {/if}
-    </span>
-    <ChevronDown size={16} class="ca-combobox__chevron" />
-  </button>
+  {#if !inline}
+    <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
+    <button
+      type="button"
+      bind:this={trigger}
+      id={triggerId}
+      class="ca-combobox__trigger"
+      data-ca-field-ring={fieldBox({ error, disabled })}
+      {disabled}
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      aria-controls={open ? `${triggerId}-popup` : undefined}
+      aria-labelledby={named.labelledby}
+      aria-describedby={error ? `${triggerId}-err` : description ? `${triggerId}-hint` : undefined}
+      aria-invalid={error ? 'true' : undefined}
+      data-state={open ? 'open' : 'closed'}
+      onclick={() => {
+        if (open) return close();
+        openList();
+      }}
+      onkeydown={(e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!open) openList();
+        }
+      }}
+    >
+      {#if named.nameText}<span id="{triggerId}-name" hidden>{named.nameText}</span>{/if}
+      <span id="{triggerId}-value" class="ca-combobox__trigger-label" data-placeholder={chosen === undefined ? '' : undefined}>
+        {#if multiple && showCount && selectedValues.length > 0}
+          <span class="ca-combobox__trigger-count" aria-hidden="true">{t().combobox.selectedCount(selectedValues.length)}</span>
+        {:else}
+          {selectedLabel}
+        {/if}
+      </span>
+      <ChevronDown size={16} class="ca-combobox__chevron" />
+    </button>
+  {/if}
   {#if required}
     <input
       class="ca-validity-proxy"
@@ -559,7 +590,7 @@
       aria-hidden="true"
       required
       value={selectedValues[0] ?? ''}
-      oninvalid={(e) => { e.preventDefault(); trigger?.focus(); }}
+      oninvalid={(e) => { e.preventDefault(); (inline ? searchInput : trigger)?.focus(); }}
     />
   {/if}
 
@@ -604,6 +635,10 @@
         <!-- In the sheet the dialog's own `showModal()` focus is what keeps the field focused (it was opened by a tap, so the keyboard may rise). -->
         <!-- svelte-ignore a11y_autofocus -->
         <input
+          id={inline ? triggerId : undefined}
+          {disabled}
+          aria-describedby={inline ? (error ? `${triggerId}-err` : description ? `${triggerId}-hint` : undefined) : undefined}
+          aria-invalid={inline && error ? 'true' : undefined}
           autofocus={asSheet}
           bind:this={searchInput}
           bind:value={query}
@@ -612,7 +647,7 @@
           class="ca-combobox__input"
           autocomplete="off"
           placeholder={searchPlaceholder ?? t().combobox.searchPlaceholder}
-          aria-label={searchPlaceholder ?? t().combobox.searchPlaceholder}
+          aria-label={inline && label ? undefined : ((inline && ariaLabel) || (searchPlaceholder ?? t().combobox.searchPlaceholder))}
           aria-controls="{triggerId}-list"
           aria-expanded="true"
           aria-autocomplete="list"
@@ -675,7 +710,13 @@
     </div>
   {/snippet}
 
-  {#if asSheet}
+  {#if name}
+    {#each selectedValues as val (val)}<input type="hidden" {name} value={val} {disabled} />{/each}
+  {/if}
+
+  {#if inline}
+    <div class="ca-combobox__inline">{@render panel()}</div>
+  {:else if asSheet}
     <Sheet
       open={open && asSheet}
       title={label ?? ariaLabel ?? placeholder ?? t().combobox.placeholder}
@@ -713,169 +754,20 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    :global(.ca-combobox) {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-cb-gap, var(--ca-field-gap, var(--ca-space-1)));
-      width: var(--ca-field-width, 100%);
-      min-width: var(--ca-field-min-width, 0);
-    }
-
-    /* ── Label ─────────────────────────────────────────────────── */
-    :global(.ca-combobox__label) {
-      display: block;
-      font-size: var(--ca-font-size-label);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-primary);
-      line-height: var(--ca-cb-label-line-height, var(--ca-field-label-leading, var(--ca-line-height-snug)));
-      letter-spacing: var(--ca-cb-label-tracking, var(--ca-field-label-tracking, inherit));
-      user-select: none;
-    }
-
-    :global(.ca-combobox__req) {
-      color: var(--ca-field-required-color, var(--ca-semantic-error));
-    }
-
-    /* ── Chips row (multiple mode) ──────────────────────────────── */
-    :global(.ca-combobox__chips) {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--ca-space-1);
-    }
-
-    /* ── Trigger ───────────────────────────────────────────────── */
-    :global(.ca-combobox__trigger) {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: var(--ca-space-1) var(--ca-space-2-5);
-      min-height: var(--ca-control-height);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      cursor: pointer;
-      font-size: var(--ca-input-font-size);
-      letter-spacing: var(--ca-cb-letter-spacing, var(--ca-input-letter-spacing, inherit));
-      line-height: var(--ca-cb-line-height, var(--ca-input-line-height, inherit));
-      color: var(--ca-text-primary);
-      font-family: inherit;
-      text-align: left;
-    }
-
-    :global(.ca-combobox__trigger-label) {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
     .ca-combobox__trigger-label[data-placeholder] { color: var(--ca-text-hint); }
-
-    :global(.ca-combobox__trigger-count) {
-      color: var(--ca-brand-text);
-      font-weight: var(--ca-font-weight-medium);
-    }
-
-    :global(.ca-combobox__chevron) {
-      color: var(--ca-text-hint);
-      flex-shrink: 0;
-      transition: transform var(--ca-duration-fast) var(--ca-ease-standard);
-    }
-
-    :global(.ca-combobox__trigger[data-state="open"] .ca-combobox__chevron) {
-      transform: rotate(180deg);
-    }
-
-    /* ── Size: sm ──────────────────────────────────────────────── */
-    :global(.ca-combobox--sm .ca-combobox__trigger) {
-      min-height: var(--ca-control-height-sm);
-      padding: calc(var(--ca-space-1) / 2) var(--ca-space-2);
-      font-size: var(--ca-input-font-size-sm);
-    }
-
-    /* ── Helper / error text ───────────────────────────────────── */
-    :global(.ca-combobox__hint) {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-field-hint-color, var(--ca-text-secondary));
-      margin: 0;
-      line-height: var(--ca-cb-hint-leading, var(--ca-field-hint-leading, var(--ca-line-height-snug)));
-      letter-spacing: var(--ca-cb-hint-tracking, var(--ca-field-hint-tracking, inherit));
-    }
-
-    :global(.ca-combobox__hint--error) {
-      color: var(--ca-semantic-error);
-    }
-
-    /* ── Dropdown content ──────────────────────────────────────── */
-    :global(.ca-combobox__content) {
-      border-radius: var(--ca-radius-lg);
-      background: var(--ca-surface-floating, var(--ca-surface-overlay));
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      box-shadow: var(--ca-shadow-lg);
-      overflow: hidden;
-      min-width: var(--ca-anchor-width, 200px);
-    }
 
     .ca-combobox__search-wrap {
       padding: var(--ca-space-2);
       border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
     }
 
-    :global(.ca-combobox__input) {
-      width: 100%;
-      padding: var(--ca-space-1-5) var(--ca-space-2-5);
-      border-radius: var(--ca-radius-sm);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-action-hover);
-      font-size: var(--ca-input-font-size);
-      color: var(--ca-text-primary);
-      font-family: inherit;
-      box-sizing: border-box;
-    }
-
-    :global(.ca-combobox__viewport) {
-      --ca-combobox-max-height: 240px;
-      max-height: var(--ca-combobox-max-height);
-      overflow-y: auto;
-      padding: var(--ca-space-1);
-    }
-
-    :global(.ca-combobox__group-label) {
-      padding: var(--ca-space-1-5) var(--ca-space-2-5) var(--ca-space-1);
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-secondary);
-      user-select: none;
-    }
-
-    :global(.ca-combobox__item) {
+    .ca-combobox__inline {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--ca-space-2) var(--ca-space-2-5);
-      border-radius: var(--ca-radius-sm);
-      cursor: pointer;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    :global(.ca-combobox__item[data-highlighted]) {
-      background: var(--ca-action-hover);
-    }
-
-    :global(.ca-combobox__item[data-disabled]) {
-      color: var(--ca-text-disabled);
-      pointer-events: none;
-    }
-
-    :global(.ca-combobox__item-check) {
-      color: var(--ca-brand-text);
-      flex-shrink: 0;
-    }
-
-    :global(.ca-combobox__item--create) {
-      color: var(--ca-brand-text);
-      font-style: italic;
+      flex-direction: column;
+      min-height: 0;
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+      border-radius: var(--ca-radius-md);
+      overflow: hidden;
     }
 
     /* A refused pick or new tag: why, under the search field (#1214). */
@@ -915,12 +807,6 @@
       text-align: center;
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-hint);
-    }
-
-    /* forced-colors */
-    @media (forced-colors: active) {
-      :global(.ca-combobox__chips) { gap: var(--ca-space-1); }
-      :global(.ca-combobox__chip)  { border-color: CanvasText; }
     }
 }
 </style>

@@ -13,6 +13,7 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 | `placeholder?` | `string` |  | The input's `placeholder`. |
 | `enterkeyhint?` | `HTMLInputAttributes['enterkeyhint']` |  | The input's `enterkeyhint`: the label of the Enter key on a virtual keyboard. |
 | `format?` | `Intl.NumberFormatOptions` |  | With `locale`: how the value is shown while the field is not focused (`{ minimumFractionDigits: 2 }` gives `1.234,50`). Editing shows the plain number. |
+| `nullable?` | `boolean` | `true` | `false`: the field always holds a number. Emptied, it reports nothing and shows the last one again when left. |
 | `min?` | `number` |  |  |
 | `max?` | `number` |  |  |
 | `step?` | `number` | `1` |  |
@@ -27,10 +28,11 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 | `required?` | `boolean` | `false` |  |
 | `optional?` | `boolean` | `false` | Shows "(optional)" after the label, as text in the accessible name (ignored with `required`, #1215). |
 | `name?` | `string` |  |  |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
 | `locale?` | `string` |  | Locale the user types in (BCP 47). With it the field reads and shows that locale's decimal mark (`2,5` in `pt-BR`; a `.` is accepted too) and is a text input with `inputmode="decimal"` and `role="spinbutton"`, stepped by ArrowUp/ArrowDown and Home/End. Without it the field is a native `type="number"`, whose decimal mark follows the browser. |
 | `onchange?` | `(value: number \| null) => void` |  | Called with the new value, `null` when the field was cleared. |
+| `onsave?` | `OnSave<number \| null>` |  | Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape restores the saved number. Resolve `false` (or throw) to refuse it: the typed number stays. |
 
 Snippets: `suffix`: A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`).
 
@@ -38,9 +40,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'ro
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-field-optional` `ca-nf` `ca-nf--disabled` `ca-nf--sm` `ca-nf__btn` `ca-nf__hint` `ca-nf__hint--error` `ca-nf__input` `ca-nf__label` `ca-nf__req` `ca-nf__row` `ca-nf__suffix` `ca-nf__wrap`
+Parts: `ca-field-optional` `ca-nf` `ca-nf--disabled` `ca-nf--lg` `ca-nf--sm` `ca-nf__btn` `ca-nf__hint` `ca-nf__hint--error` `ca-nf__input` `ca-nf__label` `ca-nf__req` `ca-nf__row` `ca-nf__suffix` `ca-nf__wrap`
 
-Variables: `--ca-field-border-width` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-label-line-height` `--ca-nf-label-tracking` `--ca-nf-letter-spacing` `--ca-nf-line-height` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables: `--ca-field-border-width` `--ca-field-height-lg` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-label-line-height` `--ca-nf-label-tracking` `--ca-nf-letter-spacing` `--ca-nf-line-height` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
 Data attributes: `data-active`, `data-ca-field` (`underline`), `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)
 

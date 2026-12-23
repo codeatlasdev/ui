@@ -1,15 +1,12 @@
 <script lang="ts" generics="T extends number | null = number">
   import { untrack } from 'svelte';
   import TextField from '../components/TextField/TextField.svelte';
-  import '../components/field-button.css';
-  import './money-input.css';
+  import MoneySign from './MoneySign.svelte';
   import { useLocale } from '../i18n/index.js';
-  import { forms } from '../i18n/groups/forms.js';
-  import { useMessages } from '../i18n/state.svelte.js';
   import { parseAmountToCents, toFieldText } from './money.js';
   import { selectOnFocus } from './focus-select.js';
-  import { erasedZero, fieldText, readField } from './money-field.js';
-  import { clamp } from '../utils/math.js';
+  import { boundCents, fieldText, readField, toggledSign, typeFill } from './money-field.js';
+  import type { OnSave } from '../components/Autosave/autosave.svelte.js';
   import type { FormFieldAdornProps } from './types.js';
 
   interface Props extends FormFieldAdornProps {
@@ -44,6 +41,11 @@
      */
     entry?:         'fill' | 'typed';
     onchange?:      (cents: T) => void;
+    /**
+     * Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape
+     * restores the saved amount. Resolve `false` (or throw) to refuse it: the typed text stays.
+     */
+    onsave?:        OnSave<T>;
   }
 
   let {
@@ -58,10 +60,10 @@
     locale,
     placeholder,
     onchange,
+    onsave,
     ...rest
   }: Props = $props();
 
-  const t = useMessages(forms);
   const activeLocale = useLocale();
   const opts = $derived({
     currency: currency ?? 'BRL',
@@ -73,10 +75,8 @@
   let sawNull = untrack(() => value) === null;
   const empties = () => nullable || sawNull;
 
-  function bound(cents: number | null): number | null {
-    if (cents === null) return null;
-    return clamp(allowNegative ? cents : Math.abs(cents), min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
-  }
+  const limits = $derived({ min, max, allowNegative });
+  const bound = (cents: number | null) => boundCents(cents, limits);
 
   /** What the current text means; a typed amount is held to the limits. */
   function read(raw: string): number | null {
@@ -115,16 +115,9 @@
       emit(read(raw));
       return;
     }
-    // Type-to-fill: digits shift in from the right. A "-" anywhere toggles negative.
-    const digits = raw.replace(/\D/g, '');
-    const negative = allowNegative && raw.includes('-');
-    if (empties() && (digits === '' || erasedZero(raw, value, opts))) {
-      text = negative ? '-' : '';
-      return emit(null);
-    }
-    const cents = bound((negative ? -1 : 1) * Number(digits || 0));
-    text = digits === '' && !negative ? '' : fieldText(cents, opts);
-    emit(cents);
+    const next = typeFill(raw, value, empties(), limits, opts);
+    text = next.text;
+    emit(next.cents!);
   }
 
   // A paste is an amount ("1.234,56", "12,5"), never a digit stream; text without a digit is
@@ -147,18 +140,31 @@
   const negativeShown = $derived((value ?? 0) < 0 || /^\s*[-−]/.test(text));
 
   function toggleSign() {
-    // An empty field has no amount to negate: only the sign of what is typed next.
-    if (value === null) {
-      text = negativeShown ? '' : '-';
-      return;
-    }
-    const cents = bound(-value) as number;
-    // Zero has no sign to show: keep a leading "-" so the digits typed next come in negative.
-    text = toFieldText(cents === 0 && !negativeShown ? -0 : cents, opts);
-    emit(cents);
+    const next = toggledSign(value, negativeShown, limits, opts);
+    text = next.text;
+    if (next.cents === undefined) return;
+    emit(next.cents);
+    // The button took no focus from the field, or took it after the blur saved the old sign.
+    if (next.cents !== 0) field?.save();
   }
 
   const caret = selectOnFocus();
+  let field = $state<ReturnType<typeof TextField>>();
+
+  // Autosave writes the text back (Escape, a declined save): the amount follows it.
+  $effect(() => {
+    const raw = text;
+    untrack(() => {
+      if (!onsave) return;
+      const cents = read(raw);
+      if (cents !== value) emit(cents);
+    });
+  });
+
+  /** `TextField` compares and saves text: it is formatted first, so one amount is one text. */
+  function onKeydown(e: KeyboardEvent) {
+    if (onsave && e.key === 'Enter') text = fieldText(value, opts);
+  }
 
   function onBlur(e: FocusEvent) {
     caret.blur(e);
@@ -169,17 +175,11 @@
 
 {#snippet signTrailing()}
   {@render rest.trailing?.()}
-  <button
-    type="button"
-    class="ca-money__sign ca-x-field-button"
-    aria-label={t().forms.moneyNegative}
-    aria-pressed={negativeShown}
-    disabled={rest.disabled || rest.readonly}
-    onclick={toggleSign}
-  ><span aria-hidden="true">±</span></button>
+  <MoneySign pressed={negativeShown} disabled={rest.disabled || rest.readonly} onclick={toggleSign} />
 {/snippet}
 
 <TextField
+  bind:this={field}
   {...rest}
   trailing={showSign ? signTrailing : rest.trailing}
   inputmode={entry === 'typed' ? 'decimal' : 'numeric'}
@@ -190,4 +190,6 @@
   onpointerdown={caret.press}
   onfocus={(e) => { caret.focus(e); rest.onfocus?.(e); }}
   onblur={onBlur}
+  onkeydown={onKeydown}
+  onsave={onsave && ((raw, signal) => onsave(read(raw) as T, signal))}
 />

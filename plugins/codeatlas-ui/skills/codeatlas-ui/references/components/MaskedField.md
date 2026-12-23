@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("MaskedField")` (MCP) a
 | `disabled?` | `boolean` |  |  |
 | `required?` | `boolean` |  |  |
 | `readonly?` | `boolean` |  |  |
-| `size?` | `'sm' \| 'md'` |  |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` |  |  |
 | `class?` | `string` |  |  |
 | `name?` | `string` |  |  |
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
@@ -30,6 +30,7 @@ The installed package outranks this file: `get_component("MaskedField")` (MCP) a
 | `autocomplete?` | `HTMLInputAttributes['autocomplete']` |  |  |
 | `oninput?` | `(value: string) => void` |  |  |
 | `onchange?` | `(value: string) => void` |  |  |
+| `onsave?` | `OnSave<string>` |  | Saves the masked value on blur and Enter, as `TextField` does; Escape restores the saved one. |
 
 Snippets: `leading`; `trailing`
 

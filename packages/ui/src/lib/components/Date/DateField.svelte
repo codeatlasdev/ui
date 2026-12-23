@@ -1,5 +1,6 @@
-<script lang="ts">
+<script lang="ts" generics="V extends DateInput = DateValue">
   import { parseDate, toCalendarDate, type DateValue } from '@internationalized/date';
+  import { dateText, toDateValue, type DateInput, type DateOutput } from './date-text.svelte.js';
   import type { ComponentProps } from 'svelte';
   import TextField from '../TextField/TextField.svelte';
   import { uid } from '../../utils/index.js';
@@ -12,12 +13,12 @@
   import './date.css';
 
   interface Props extends DateFieldNamedProps {
-    /** Selected date. Bindable. */
-    value?:        DateValue;
+    /** Selected date. Bindable. A string is ISO text in and out (`""` is empty). */
+    value?:        V;
     /** Starting point of an empty field (decides the segment format). Bindable. */
     placeholder?:  DateValue;
-    minValue?:     DateValue;
-    maxValue?:     DateValue;
+    minValue?:     DateInput;
+    maxValue?:     DateInput;
     /** Adds hour/minute(/second) segments. Default 'day'. */
     granularity?:  'day' | 'hour' | 'minute' | 'second';
     hourCycle?:    12 | 24;
@@ -26,7 +27,7 @@
      * `max` from `minValue` / `maxValue`; `value` stays a `DateValue` (a `CalendarDate`). Day granularity only (#1216).
      */
     native?:       boolean;
-    onchange?:     (value: DateValue | undefined) => void;
+    onchange?:     (value: DateOutput<V> | undefined) => void;
   }
 
   let {
@@ -40,8 +41,8 @@
     readonly    = false,
     value       = $bindable(),
     placeholder = $bindable(),
-    minValue,
-    maxValue,
+    minValue: min,
+    maxValue: max,
     locale      = 'pt-BR',
     granularity = 'day',
     hourCycle,
@@ -54,14 +55,25 @@
     ...rest
   }: Props = $props();
 
+  const text = dateText(() => [value], () => granularity);
+  const date = $derived(toDateValue(value));
+  const minValue = $derived(toDateValue(min));
+  const maxValue = $derived(toDateValue(max));
+
+  function commit(next: DateValue | undefined) {
+    // Sent from here, not read back: a function binding may update later.
+    const out = text.out(next);
+    value = out as V;
+    if (next) placeholder = next;
+    onchange?.(out as DateOutput<V> | undefined);
+  }
+
   /** `YYYY-MM-DD`, the only format `<input type="date">` reads and writes. */
   const iso = (v: DateValue | undefined) => (v ? toCalendarDate(v).toString() : undefined);
 
   function commitNative(raw: string) {
     const next = raw ? parseDate(raw) : undefined;
-    value = next;
-    if (next) placeholder = next;
-    onchange?.(next);
+    commit(next);
   }
 
   const id = uid('df');
@@ -75,19 +87,15 @@
 
   const field = new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {
     mode: 'date',
-    getValue: () => value,
-    setValue: (v) => {
-      value = v as DateValue | undefined;
-      if (v) placeholder = v as DateValue;
-      onchange?.(value);
-    },
+    getValue: () => date,
+    setValue: (v) => commit(v as DateValue | undefined),
     getPlaceholder: () => basePlaceholder,
     getGranularity: () => granularity,
     getHourCycle: () => hourCycle,
     getRoot: () => wrap,
   }));
 
-  $effect(() => field.sync(value));
+  $effect(() => field.sync(date));
   // The native branch is an `<input>`: the segment group's attribute type is read as the input's.
   const nativeRest = $derived(rest as ComponentProps<typeof TextField>);
 </script>
@@ -108,7 +116,7 @@
     {size}
     {variant}
     {name}
-    value={iso(value) ?? ''}
+    value={iso(date) ?? ''}
     min={iso(minValue)}
     max={iso(maxValue)}
     onchange={commitNative}
@@ -130,7 +138,7 @@
   {variant}
   class={className}
   {name}
-  formValue={value?.toString()}
+  formValue={date?.toString()}
   bind:wrap
 />
 {/if}

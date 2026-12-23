@@ -1,5 +1,6 @@
-<script lang="ts" generics="O extends { label: string; description?: string }">
+<script lang="ts" generics="O extends { label: string; description?: string; color?: string }">
   import type { Snippet } from 'svelte';
+  import './option-swatch.css';
 
   /** The inside of a `Select` or `Combobox` option row: the label, its `description`, or the app's `option` snippet. */
   interface Props {
@@ -23,6 +24,7 @@
 
 {#snippet label()}<span class={c.label}>{#if children}{@render children()}{:else}{item.label}{/if}</span>{/snippet}
 
+{#if block === 'ca-sel' && item.color && !content}<i class="ca-option-swatch" style:--_swatch-color={item.color} aria-hidden="true"></i>{/if}
 {#if content}
   <span class={c.text}>{@render content({ option: item, selected })}</span>
 {:else if item.description}
@@ -34,6 +36,9 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    /* Beside a swatch the label takes the row, so it stays by its dot. */
+    :global(.ca-sel__item-label) { flex: 1; }
+
     :global(.ca-sel__item-text),
     :global(.ca-combobox__item-text) {
       display: flex;

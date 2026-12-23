@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 464,
+	"count": 473,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5079",
-			"count": 106
+			"last": "5098",
+			"count": 115
 		},
 		{
 			"slug": "surfaces",
@@ -41585,6 +41585,719 @@
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states",
 			"needs": "@codeatlasdev/ui@5.1.0 + echarts"
+		},
+		{
+			"id": "5085",
+			"group": "inputs",
+			"page": "money-input",
+			"variant": "Autosave",
+			"slug": "saving-in-place",
+			"title": "Saving in place",
+			"description": "",
+			"summary": "An amount and a number that save on blur and Enter.",
+			"use": "Editing one value in place without a form.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`class=\"stack\"`",
+				"`label=\"Balance\"`"
+			],
+			"tags": [
+				"money-input",
+				"autosave",
+				"inline edit",
+				"onsave"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"MoneyInput",
+					"NumberField"
+				],
+				"aliases": [
+					"autosave",
+					"inline edit"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"NumberField",
+				"MoneyInput"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"NumberField"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/forms",
+					"names": [
+						"MoneyInput"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#saving-in-place",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5086",
+			"group": "inputs",
+			"page": "date-picker",
+			"variant": "RangeButton",
+			"slug": "range-as-a-button",
+			"title": "Range as a button",
+			"description": "",
+			"summary": "A small button that shows the period and opens presets and the calendar.",
+			"use": "A date filter in a toolbar or report header.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`trigger=\"button\"`",
+				"`size=\"sm\"`"
+			],
+			"tags": [
+				"date-picker",
+				"date filter button",
+				"date range",
+				"toolbar"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"DateRangePicker"
+				],
+				"aliases": [
+					"date filter button",
+					"date range"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"DateRangePicker"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"DateRangePicker"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5087",
+			"group": "inputs",
+			"page": "switch",
+			"variant": "Described",
+			"slug": "with-a-description",
+			"title": "With a description",
+			"description": "",
+			"summary": "A switch with a line that explains it.",
+			"use": "A setting inside a form.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Alerts\"`",
+				"`description=\"An e-mail when a proposal is answered.\"`"
+			],
+			"tags": [
+				"switch",
+				"setting",
+				"description",
+				"toggle"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Switch"
+				],
+				"aliases": [
+					"setting",
+					"description"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Switch"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Switch"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#with-a-description",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5088",
+			"group": "inputs",
+			"page": "select",
+			"variant": "Swatch",
+			"slug": "colour-swatches",
+			"title": "Colour swatches",
+			"description": "",
+			"summary": "Colour swatches beside the names in a Select and a ToggleGroup.",
+			"use": "Choosing the colour of a stage or a tag.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Stage colour\"`",
+				"`options={colours}`"
+			],
+			"tags": [
+				"select",
+				"colour swatch",
+				"color picker",
+				"toggle group"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Select",
+					"ToggleGroup"
+				],
+				"aliases": [
+					"colour swatch",
+					"color picker"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Select",
+				"ToggleGroup"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Select",
+						"ToggleGroup"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#colour-swatches",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5089",
+			"group": "inputs",
+			"page": "number-field",
+			"variant": "Required",
+			"slug": "never-empty",
+			"title": "Never empty",
+			"description": "",
+			"summary": "A number field that never ends up empty.",
+			"use": "A limit that must always hold a number.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Days\"`",
+				"`min={1}`"
+			],
+			"tags": [
+				"number-field",
+				"required number",
+				"limits",
+				"keep value"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"NumberField"
+				],
+				"aliases": [
+					"required number",
+					"limits"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"NumberField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"NumberField"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5090",
+			"group": "inputs",
+			"page": "date-picker",
+			"variant": "IsoStrings",
+			"slug": "bound-to-text",
+			"title": "Bound to text",
+			"description": "",
+			"summary": "Date fields that take and answer ISO strings.",
+			"use": "Forms of an app whose API sends dates as text.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Day\"`",
+				"`value={day}`"
+			],
+			"tags": [
+				"date-picker",
+				"iso string",
+				"date range",
+				"json api"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"DatePicker",
+					"DateRangePicker"
+				],
+				"aliases": [
+					"iso string",
+					"date range"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"DatePicker",
+				"DateRangePicker"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"DatePicker",
+						"DateRangePicker"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#bound-to-text",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5091",
+			"group": "inputs",
+			"page": "checkbox-group",
+			"variant": "Cards",
+			"slug": "cards",
+			"title": "Cards",
+			"description": "",
+			"summary": "Multiple choice cards with price, description and a reason on the one that is sold out.",
+			"use": "Buying extras or formats where each option has a price.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Formats\"`",
+				"`variant=\"cards\"`"
+			],
+			"tags": [
+				"checkbox-group",
+				"option cards",
+				"multiple choice",
+				"price cards"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"CheckboxGroup"
+				],
+				"aliases": [
+					"option cards",
+					"multiple choice"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"CheckboxGroup"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"CheckboxGroup"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox-group#cards",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5096",
+			"group": "inputs",
+			"page": "combobox",
+			"variant": "Inline",
+			"slug": "on-the-page",
+			"title": "On the page",
+			"description": "",
+			"summary": "A searchable list kept on the page, with 200 virtualised options.",
+			"use": "A long catalogue beside its result, or a full step on a phone.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Size\"`",
+				"`name=\"size\"`"
+			],
+			"tags": [
+				"combobox",
+				"listbox",
+				"inline list",
+				"searchable list"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Combobox"
+				],
+				"aliases": [
+					"listbox",
+					"inline list"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Combobox"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Combobox"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#on-the-page",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5098",
+			"group": "inputs",
+			"page": "text-field",
+			"variant": "Large",
+			"slug": "large-for-public-forms",
+			"title": "Large, for public forms",
+			"description": "",
+			"summary": "Large fields at the height of a large button.",
+			"use": "Public signup and checkout forms.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`class=\"stack\"`",
+				"`size=\"lg\"`"
+			],
+			"tags": [
+				"text-field",
+				"large fields",
+				"public form",
+				"size lg"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"TextField",
+					"Select",
+					"Button"
+				],
+				"aliases": [
+					"large fields",
+					"public form"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"Select",
+				"TextField"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"Select",
+						"TextField"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms",
+			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
 }

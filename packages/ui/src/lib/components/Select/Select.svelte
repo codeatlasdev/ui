@@ -17,7 +17,9 @@
   import '../field-ring.css';
   import '../validity-proxy.css';
   import OptionContent from '../OptionContent.svelte';
+  import '../option-swatch.css';
   import type { HTMLButtonAttributes } from 'svelte/elements';
+  import './select.css';
   const t = useMessages(select, common);
 
   interface Option {
@@ -27,6 +29,8 @@
     triggerLabel?: string;
     /** A second line under the label, read with the option. */
     description?: string;
+    /** A CSS colour: a decorative swatch before the label, in the list and in the closed trigger. */
+    color?:    string;
     disabled?: boolean;
     /** Section header this option sits under. Consecutive options with the same `group` share one `role="group"`; options without one render ungrouped. */
     group?:    string;
@@ -56,7 +60,7 @@
     name?:         string;
     /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
     option?:       Snippet<[{ option: Option; selected: boolean }]>;
-    size?:         'sm' | 'md';
+    size?:         'sm' | 'md' | 'lg';
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:         FieldVariant;
     /** Accessible name when there is no visible `label`. The trigger's name is this text followed by the current value, so it still contains the visible text. */
@@ -182,7 +186,7 @@
   }
 </script>
 
-<div class={['ca-sel', className, { 'ca-sel--sm': size === 'sm', 'ca-sel--error': !!error, 'ca-sel--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
+<div class={['ca-sel', className, { 'ca-sel--sm': size === 'sm', 'ca-sel--lg': size === 'lg', 'ca-sel--error': !!error, 'ca-sel--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
     <label for={id} id="{id}-label" class={['ca-sel__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required}<span class="ca-sel__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().select.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
@@ -213,6 +217,7 @@
     onkeydown={onTriggerKeydown}
   >
     <span id="{id}-value" class={['ca-sel__value', { 'ca-sel__value--placeholder': !selected }]} title={selected ? (selected.triggerLabel ?? selected.label) : undefined}>
+      {#if selected?.color}<i class="ca-option-swatch" style:--_swatch-color={selected.color} aria-hidden="true"></i>{/if}
       {selected ? (selected.triggerLabel ?? selected.label) : (placeholder ?? t().select.placeholder)}
     </span>
     <span class="ca-sel__icon" aria-hidden="true">
@@ -330,30 +335,6 @@
       color: var(--ca-field-required-color, var(--ca-semantic-error));
     }
 
-    /* ── Trigger ───────────────────────────────────────────────── */
-    :global(.ca-sel__trigger) {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ca-space-2);
-      min-height: var(--ca-control-height);
-      padding: var(--ca-space-1) var(--ca-space-2-5);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      cursor: pointer;
-      font-family: var(--ca-font-sans);
-      font-size: var(--ca-input-font-size);
-      letter-spacing: var(--ca-sel-letter-spacing, var(--ca-input-letter-spacing, inherit));
-      line-height: var(--ca-sel-line-height, var(--ca-input-line-height, inherit));
-      color: var(--ca-text-primary);
-      width: 100%;
-    }
-
-    @media (pointer: coarse) {
-      :global(.ca-sel__trigger) {
-        min-height: var(--ca-touch-target);
-      }
-    }
-
     .ca-sel__value {
       flex: 1;
       min-width: 0;
@@ -370,63 +351,6 @@
       align-items: center;
       color: var(--ca-text-hint);
       flex-shrink: 0;
-    }
-
-    /* ── Dropdown content ──────────────────────────────────────── */
-    :global(.ca-sel__content) {
-      min-width: var(--ca-anchor-width);
-      --ca-sel-max-height: 280px;
-      max-height: var(--ca-sel-max-height);
-      overflow-y: auto;
-      background: var(--ca-surface-floating, var(--ca-surface-overlay));
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      /* A multi-row panel follows the control radius but never past --ca-radius-lg: a pill theme would turn it
-         into a stadium that clips the first and last options (#921). The default (md) is unchanged. */
-      border-radius: min(var(--ca-radius-control), var(--ca-radius-lg));
-      box-shadow: var(--ca-shadow-lg);
-      padding: var(--ca-space-1);
-    }
-
-    :global(.ca-sel__group-label) {
-      padding: var(--ca-space-1-5) var(--ca-space-2-5) var(--ca-space-1);
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-secondary);
-      user-select: none;
-    }
-
-    :global(.ca-sel__item) {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-1-5) var(--ca-space-2-5);
-      border-radius: var(--ca-radius-sm);
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    :global(.ca-sel__item[data-highlighted]) {
-      background: var(--ca-action-hover);
-    }
-
-    :global(.ca-sel__item[data-disabled]) {
-      color: var(--ca-text-disabled);
-      cursor: not-allowed;
-    }
-
-    :global(.ca-sel__item[data-selected]) {
-      color: var(--ca-brand-text);
-      font-weight: var(--ca-font-weight-medium);
-    }
-
-    .ca-sel__item-label {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .ca-sel__check {
@@ -454,6 +378,13 @@
       min-height: var(--ca-control-height-sm);
       padding: calc(var(--ca-space-1) / 2) var(--ca-space-2);
       font-size: var(--ca-input-font-size-sm);
+    }
+
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    .ca-sel--lg :global(.ca-sel__trigger) {
+      min-height: var(--ca-field-height-lg, var(--ca-control-height-lg));
+      padding-inline: var(--ca-space-3);
+      font-size: var(--ca-font-size-body1);
     }
 }
 </style>

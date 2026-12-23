@@ -1,0 +1,31 @@
+{
+	"summary": "A number field that never ends up empty.",
+	"use": "A limit that must always hold a number.",
+	"spec": ["`lang=\"ts\"`", "`label=\"Days\"`", "`min={1}`"],
+	"tags": ["number-field", "required number", "limits", "keep value"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["NumberField"],
+		"aliases": ["required number", "limits"],
+		"related": ["020"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

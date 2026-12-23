@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 | `disabled?` | `boolean` |  |  |
 | `required?` | `boolean` |  |  |
 | `readonly?` | `boolean` |  |  |
-| `size?` | `'sm' \| 'md'` |  |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` |  |  |
 | `class?` | `string` |  |  |
 | `name?` | `string` |  |  |
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
@@ -33,13 +33,8 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 | `signToggle?` | `boolean` |  | A sign button after the input (`aria-pressed` while the amount is negative), for keypads without a minus key. Default: on when `allowNegative` is set. |
 | `entry?` | `'fill' \| 'typed'` | `'fill'` | `"fill"` (default): digits shift in from the right, `123456` → R$ 1.234,56. `"typed"`: the text is free while focused and read as an amount with the locale's separators (`12,5` → R$ 12,50, `1.234` → R$ 1.234,00); formatted on blur. |
 | `onchange?` | `(cents: T) => void` |  |  |
+| `onsave?` | `OnSave<T>` |  | Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape restores the saved amount. Resolve `false` (or throw) to refuse it: the typed text stays. |
 
 Snippets: `leading`; `trailing`
 
 Forwards other attributes to `<input>`.
-
-Parts: `ca-money__sign`
-
-Internal (may change in any release): `ca-x-field-button`
-
-Variables: `--ca-tf-reveal-radius` `--ca-tf-reveal-size`

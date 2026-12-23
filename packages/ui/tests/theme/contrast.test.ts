@@ -515,7 +515,7 @@ describe("--ca-state-indicator: selected markers (#24)", () => {
 
 	it("every control that is on draws its marker with the token", () => {
 		for (const [file, sel] of [
-			["Switch/Switch.svelte", /\.ca-switch\[data-state='checked'\]\)\s*\{[^}]*\}/],
+			["Switch/switch.css", /\.ca-switch\[data-state='checked'\]\s*\{[^}]*\}/],
 			["Slider/Slider.svelte", /:global\(\.ca-slider__range\)\s*\{[^}]*\}/],
 			// One colour for every control that is on: in dark the action fill is another orange (#2414).
 			["Checkbox/Checkbox.svelte", /\.ca-checkbox\[data-state="indeterminate"\]\)\s*\{[^}]*\}/],

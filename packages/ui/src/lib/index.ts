@@ -125,6 +125,7 @@ export { default as FindBar } from "./components/FindBar/FindBar.svelte";
 export { default as DictationButton } from "./components/DictationButton/DictationButton.svelte";
 export { default as TypingIndicator } from "./components/Chat/TypingIndicator.svelte";
 export { default as Checkbox } from "./components/Checkbox/Checkbox.svelte";
+export { default as CheckboxGroup } from "./components/CheckboxGroup/CheckboxGroup.svelte";
 export type { CheckoutStepItem } from "./components/CheckoutSteps/CheckoutSteps.svelte";
 export { default as CheckoutSteps } from "./components/CheckoutSteps/CheckoutSteps.svelte";
 export { default as Chip } from "./components/Chip/Chip.svelte";
@@ -512,62 +513,7 @@ export type {
 export { TOAST_MAX, toast } from "./stores/toast.svelte.js";
 export { viewport } from "./stores/viewport.svelte.js";
 export { pageVisibility } from "./stores/visibility.svelte.js";
-export type { BuiltinPresetSource } from "./theme/builtins.js";
-export { BUILTIN_PRESETS } from "./theme/builtins.js";
-export type { PresetContrastIssue } from "./theme/contrast.js";
-export { checkTokens, presetContrastIssues } from "./theme/contrast.js";
-export type {
-	AvatarTokens,
-	ButtonSizeTokens,
-	ButtonTokens,
-	CardTokens,
-	ComponentTokens,
-	Density,
-	ElevationModel,
-	EmptyStateTokens,
-	FieldTokens,
-	FieldVariant,
-	FontDescriptor,
-	FontFallbackMetrics,
-	FontSpec,
-	GlassOptions,
-	IconButtonTokens,
-	KbdTokens,
-	MotionOptions,
-	Paper,
-	PresetDefinition,
-	PresetSizes,
-	ResolvedTheme,
-	SchemeColors,
-	SegmentedTokens,
-	SwitchSizeTokens,
-	SwitchTokens,
-	TextAreaTokens,
-	ThemeDefinition,
-	TypeRole,
-	TypeRoleSpec,
-	TypeScale,
-	TypographyOptions,
-} from "./theme/define.js";
-export {
-	defineTheme,
-	designDefaults,
-	designTokens,
-	missingAliases,
-	presetTokens,
-	themeCSS,
-} from "./theme/define.js";
-export type {
-	CaTokenName,
-	CaTokenRegistry,
-	ColorValue,
-	PresetTokenGroups,
-	TokenValue,
-} from "./theme/preset-tokens.js";
-export { type CatTone, catTones } from "./theme/cat-tones.js";
-export type { DesignStyle, DesignStyleId } from "./theme/styles.js";
-export { DESIGN_STYLES, designStyle, mergeTheme } from "./theme/styles.js";
-export type { Prepaint, ThemeOptions } from "./integrations/head/theme-script.js";
+export * from "./theme/root-exports.js";
 export * from "./tokens/index.js";
 export type { BuiltinPresetId, PresetId } from "./tokens/presets.js";
 export { THEME_PRESETS } from "./tokens/presets.js";

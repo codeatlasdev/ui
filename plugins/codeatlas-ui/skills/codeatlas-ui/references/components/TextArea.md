@@ -20,6 +20,7 @@ The installed package outranks this file: `get_component("TextArea")` (MCP) answ
 | `required?` | `boolean` | `false` |  |
 | `optional?` | `boolean` | `false` | Shows "(optional)" after the label, as text in the accessible name (ignored with `required`, #1215). |
 | `readonly?` | `boolean` | `false` |  |
+| `size?` | `'md' \| 'lg'` | `'md'` | `lg`: the text and padding of a `lg` TextField, for public forms. |
 | `resize?` | `'none' \| 'vertical' \| 'horizontal' \| 'both'` | `'vertical'` |  |
 | `counter?` | `boolean \| { max?: number; from?: number; warnAt?: number }` |  | Character counter `n/max` beside the hint, counting against `maxlength`. `{ max }` sets a soft limit instead (typing goes past it, error tone), `{ from }` hides it below that many characters and `{ warnAt }` (default `0.9`) is where the warning tone starts and a screen reader hears the count, once. |
 | `class?` | `string` | `''` |  |
@@ -36,7 +37,7 @@ Also accepts: `Omit<HTMLTextareaAttributes, 'value' \| 'class' \| 'children' \| 
 
 Forwards other attributes to `<textarea>`.
 
-Parts: `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-ta` `ca-ta__hint` `ca-ta__hint--error` `ca-ta__input` `ca-ta__label` `ca-ta__req` `ca-ta__wrap`
+Parts: `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-ta` `ca-ta--lg` `ca-ta__hint` `ca-ta__hint--error` `ca-ta__input` `ca-ta__label` `ca-ta__req` `ca-ta__wrap`
 
 Variables: `--ca-field-border-width` `--ca-field-hint-leading` `--ca-field-label-leading` `--ca-field-ring` `--ca-radius-control-multiline` `--ca-ta-gap` `--ca-ta-label-line-height` `--ca-ta-min-height` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 

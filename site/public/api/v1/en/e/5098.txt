@@ -1,0 +1,26 @@
+<!-- @codeatlasdev/ui demo #5098 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms -->
+Element: #5098 Large, for public forms (inputs/text-field)
+What it shows: Large fields at the height of a large button.
+When to use: Public signup and checkout forms.
+Spec:
+- `lang="ts"`
+- `class="stack"`
+- `size="lg"`
+Tags: text-field, large fields, public form, size lg
+Needs: @codeatlasdev/ui@5.1.0
+Components: Button, Select, TextField
+Live demo: https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms
+
+<script lang="ts">
+  import { Button, Select, TextField } from "@codeatlasdev/ui";
+</script>
+
+<div class="stack">
+  <TextField size="lg" label="Email" type="email" />
+  <Select size="lg" label="Country" options={[{ value: "br", label: "Brazil" }]} />
+  <Button size="lg" fullWidth>Continue</Button>
+</div>
+
+<style>
+  .stack { display: grid; gap: var(--ca-space-3); max-width: 24rem; }
+</style>

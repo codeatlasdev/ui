@@ -1,0 +1,31 @@
+{
+	"summary": "An amount and a number that save on blur and Enter.",
+	"use": "Editing one value in place without a form.",
+	"spec": ["`lang=\"ts\"`", "`class=\"stack\"`", "`label=\"Balance\"`"],
+	"tags": ["money-input", "autosave", "inline edit", "onsave"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["MoneyInput", "NumberField"],
+		"aliases": ["autosave", "inline edit"],
+		"related": ["020"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

@@ -463,3 +463,12 @@ id	group	page	title	names	tags	summary
 5082	display	data-table	Orders list		orders-list,server-table,url-state,bulk-actions,totals	An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.
 5083	display	spreadsheet-grid	Editable shape	Spreadsheet grid | Price table | Grade de planilha | Tabela de preços	spreadsheet,editable-table,add-column,add-row,price-table	A price table whose rows and columns the user adds, removes, renames, moves and highlights.
 5084	charts	heatmap	Matrix of states		matrix-grid,cohort,day-strip,goal,status,selection	A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.
+5085	inputs	money-input	Saving in place		money-input,autosave,inline edit,onsave	An amount and a number that save on blur and Enter.
+5086	inputs	date-picker	Range as a button		date-picker,date filter button,date range,toolbar	A small button that shows the period and opens presets and the calendar.
+5087	inputs	switch	With a description		switch,setting,description,toggle	A switch with a line that explains it.
+5088	inputs	select	Colour swatches		select,colour swatch,color picker,toggle group	Colour swatches beside the names in a Select and a ToggleGroup.
+5089	inputs	number-field	Never empty		number-field,required number,limits,keep value	A number field that never ends up empty.
+5090	inputs	date-picker	Bound to text		date-picker,iso string,date range,json api	Date fields that take and answer ISO strings.
+5091	inputs	checkbox-group	Cards		checkbox-group,option cards,multiple choice,price cards	Multiple choice cards with price, description and a reason on the one that is sold out.
+5096	inputs	combobox	On the page		combobox,listbox,inline list,searchable list	A searchable list kept on the page, with 200 virtualised options.
+5098	inputs	text-field	Large, for public forms		text-field,large fields,public form,size lg	Large fields at the height of a large button.

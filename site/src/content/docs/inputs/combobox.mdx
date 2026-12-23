@@ -3,6 +3,8 @@ title: Combobox
 description: Select with built-in search for long option lists.
 group: Inputs
 ---
+import InlineDemo from "~/demos/inputs/combobox/Inline.svelte";
+import InlineDemoSrc from "~/demos/inputs/combobox/Inline.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/combobox/Basic.svelte";
@@ -66,11 +68,23 @@ With `total`, the list ends with "Showing 50 of 250" and asks for the next page,
 
 `virtualize` renders only the rows in view, so a list of 5,000 opens at once. Rows get one fixed height (36px, 44px on a touch screen), `group` headers are not drawn, and every row carries `aria-setsize` and `aria-posinset`, so a screen reader still hears "City 4,999, 4,999 of 5,000". Arrow keys, `Home`, `End` and typing work over the whole list.
 
+## The list on the page
+
+`inline` keeps the search field and the list on the page, for a long catalogue beside its result or a full step on a phone. It never takes focus by itself. Size the list with `--ca-combobox-max-height`; `name` submits the value in a form.
+
+```svelte
+<Combobox inline label="Size" name="size" options={sizes} bind:value virtualize />
+```
+
 ## A sheet on a phone
 
 `sheet="coarse"` opens the list in a bottom [Sheet](/docs/feedback/sheet/) on a touch screen (`pointer: coarse`) instead of a popover: the search field is focused when the keyboard was primed by the tap, and every row is a 44px target. A mouse keeps the popover, and the choice is made when the list opens, so it never swaps while in use.
 
+<Demo title="On the page" src={InlineDemoSrc}><InlineDemo client:visible /></Demo>
+
 <Props rows={[
+  { name: "inline", type: "boolean", default: "false", description: "The list stays on the page: no trigger, no popover." },
+  { name: "name", type: "string", description: "Submits the value in a form." },
   { name: "value", type: "string | string[]", default: "'' (or [] when multiple)", description: "Bindable selected value. A `string[]` when `multiple` is set." },
   { name: "multiple", type: "boolean", default: "false", description: "Multi-select: `value` is `string[]`, the list stays open after each pick, selections render as removable chips." },
   { name: "showCount", type: "boolean", default: "false", description: "With `multiple`, shows \"N selected\" in the trigger instead of the placeholder. The chips already list the selection, so it is off by default." },
@@ -99,7 +113,7 @@ With `total`, the list ends with "Showing 50 of 250" and asks for the next page,
   { name: "required", type: "boolean", default: "false", description: "Marks the field as required." },
   { name: "optional", type: "boolean", default: "false", description: "Shows \"(optional)\" (localized) after the label, as text that is part of the accessible name. Ignored with required." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the combobox." },
-  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Trigger height." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Trigger height." },
   { name: "class", type: "string", description: "Extra classes on the root." },
   { name: "onchange", type: "(value: string | string[]) => void", description: "Called when the selection changes. Receives the array when `multiple`." },
 ]} />

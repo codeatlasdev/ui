@@ -3,7 +3,9 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { numberField } from '../../i18n/groups/numberField.js';
   import { Minus, Plus } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { onDestroy, untrack, type Snippet } from 'svelte';
+  import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
+  import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   import { uid } from '../../utils/index.js';
   import { fieldBox } from '../../utils/field-box.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
@@ -14,6 +16,7 @@
   import { add, decimalOf, parseNumber } from './number-text.js';
   import '../field-optional.css';
   import '../field-ring.css';
+  import './number-field.css';
   const t = useMessages(numberField, common);
 
   /** Other attributes go to the root `<div>`; `id` and `autofocus` go to the input. */
@@ -30,6 +33,11 @@
     enterkeyhint?: HTMLInputAttributes['enterkeyhint'];
     /** With `locale`: how the value is shown while the field is not focused (`{ minimumFractionDigits: 2 }` gives `1.234,50`). Editing shows the plain number. */
     format?:      Intl.NumberFormatOptions;
+    /**
+     * `false`: the field always holds a number. Emptied, it reports nothing and shows the last one again when left.
+     * @default true
+     */
+    nullable?:    boolean;
     min?:         number;
     max?:         number;
     step?:        number;
@@ -48,7 +56,7 @@
     /** Shows "(optional)" after the label, as text in the accessible name (ignored with `required`, #1215). */
     optional?:    boolean;
     name?:        string;
-    size?:        'sm' | 'md';
+    size?:        'sm' | 'md' | 'lg';
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:        FieldVariant;
     /** A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`). */
@@ -62,10 +70,16 @@
     locale?:      string;
     /** Called with the new value, `null` when the field was cleared. */
     onchange?:    (value: number | null) => void;
+    /**
+     * Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape
+     * restores the saved number. Resolve `false` (or throw) to refuse it: the typed number stays.
+     */
+    onsave?:      OnSave<number | null>;
   }
 
   let {
     value    = $bindable(0),
+    nullable = true,
     min,
     max,
     step     = 1,
@@ -88,6 +102,7 @@
     enterkeyhint,
     format,
     onchange,
+    onsave,
     id: inputId = uid('nf'),
     autofocus,
     ...rest
@@ -111,10 +126,21 @@
   const bound = (n: number) => clamp(n, min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
 
   function set(next: number | null) {
-    if (next === value) return;
+    if (next === value || (next === null && !nullable)) return;
     value = next;
     onchange?.(next);
   }
+
+  const auto = new Autosave<number | null>(untrack(() => value), () => onsave, (v) => {
+    draft = null;
+    set(v);
+  });
+  onDestroy(() => auto.destroy());
+  // A value set from outside while nobody is editing is the new saved value.
+  $effect(() => {
+    const v = value;
+    untrack(() => { if (!focused && auto.state !== 'saving') auto.saved = v; });
+  });
 
   // An empty field steps to 0, clamped to min/max.
   function increment() {
@@ -123,6 +149,12 @@
 
   function decrement() {
     set(bound(value == null ? 0 : add(value, -step)));
+  }
+
+  /** A step button leaves the input unfocused: no blur or Enter follows, so it saves by itself. */
+  function press(step: () => void) {
+    step();
+    if (onsave) void auto.save(value);
   }
 
   function handleInput(e: Event) {
@@ -143,16 +175,34 @@
     if (!Number.isNaN(v)) set(v);
   }
 
-  /** Leaving the field: typed values are clamped to min/max and the text shows the committed value. */
+  /** Clamps a typed value to min/max and shows it: at once, a form submitted by Enter reads the input. */
+  function settle(el: HTMLInputElement) {
+    draft = null;
+    if (value != null) set(bound(value));
+    // The input keeps its own text: an emptied, half-typed or clamped one shows the value again.
+    if (locale) el.value = shown;
+    else if (el.validity.badInput || (el.value === '' ? value != null : Number(el.value) !== value)) el.value = String(value ?? '');
+  }
+
+  /** Leaving the field. */
   function commit(e: FocusEvent) {
     focused = false;
-    draft = null;
-    const el = e.target as HTMLInputElement;
-    if (value != null) set(bound(value));
-    if (!locale && el.validity.badInput) el.value = value == null ? '' : String(value);
+    settle(e.target as HTMLInputElement);
+    if (onsave) void auto.save(value);
   }
 
   function onkeydown(e: KeyboardEvent) {
+    const el = e.currentTarget as HTMLInputElement;
+    if (e.key === 'Enter' && (onsave || !nullable)) {
+      settle(el);
+      if (onsave) void auto.save(value);
+    } else if (onsave && e.key === 'Escape' && (value !== auto.saved || auto.state !== 'idle' || (!nullable && el.value === ''))) {
+      // Escape undoes the edit first; only an unchanged field lets the key reach a dialog behind it.
+      e.preventDefault();
+      e.stopPropagation();
+      set(auto.revert());
+      settle(el);
+    }
     if (!locale) return;
     const keys: Record<string, () => void> = {
       ArrowUp: increment,
@@ -172,7 +222,7 @@
 </script>
 
 <div {...rest}
-  class={['ca-nf', className, { 'ca-nf--sm': size === 'sm', 'ca-nf--error': !!error, 'ca-nf--disabled': disabled }]}
+  class={['ca-nf', className, { 'ca-nf--sm': size === 'sm', 'ca-nf--lg': size === 'lg', 'ca-nf--error': !!error, 'ca-nf--disabled': disabled }]}
   style:--ca-field-width={fieldWidth(width)}
   data-ca-field={variant}
   role={suffix ? 'group' : undefined}
@@ -192,7 +242,7 @@
         class="ca-nf__btn"
         aria-label={t().numberField.decrease}
         disabled={disabled || atMin}
-        onclick={decrement}
+        onclick={() => press(decrement)}
       >
         <Minus size={14} />
       </button>
@@ -209,8 +259,8 @@
       {disabled}
       {required}
       class="ca-nf__input"
-      aria-describedby={error ? `${inputId}-err` : description ? `${inputId}-hint` : undefined}
-      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={[error ? `${inputId}-err` : description ? `${inputId}-hint` : '', onsave ? `${inputId}-save` : ''].filter(Boolean).join(' ') || undefined}
+      aria-invalid={error || auto.state === 'error' ? 'true' : undefined}
       onfocus={() => (focused = true)}
       onblur={commit}
       oninput={handleInput}
@@ -224,7 +274,7 @@
         class="ca-nf__btn"
         aria-label={t().numberField.increase}
         disabled={disabled || atMax}
-        onclick={increment}
+        onclick={() => press(increment)}
       >
         <Plus size={14} />
       </button>
@@ -245,6 +295,10 @@
     <p id="{inputId}-err" class="ca-nf__hint ca-nf__hint--error" role="alert">{error}</p>
   {:else if description}
     <p id="{inputId}-hint" class="ca-nf__hint">{description}</p>
+  {/if}
+
+  {#if onsave}
+    <AutosaveStatus id="{inputId}-save" state={auto.state} onretry={() => void auto.save(value, true)} />
   {/if}
 </div>
 
@@ -285,87 +339,6 @@
 
     .ca-nf--disabled .ca-nf__wrap { pointer-events: none; }
 
-    /* ── Suffix: the unit companion shares the control row ─────── */
-    .ca-nf__row {
-      display: flex;
-      align-items: stretch;
-      gap: var(--ca-space-2);
-    }
-
-    .ca-nf__row > .ca-nf__wrap {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .ca-nf__suffix {
-      display: flex;
-      align-items: stretch;
-      flex: 0 0 auto;
-    }
-
-    /* ── Buttons ───────────────────────────────────────────────── */
-    .ca-nf__btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-space-7);
-      margin: var(--ca-space-0-5);
-      border-radius: var(--ca-radius-sm);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--ca-text-secondary);
-      transition:
-        background var(--ca-paint-fast) var(--ca-ease-standard),
-        color      var(--ca-paint-fast) var(--ca-ease-standard);
-      flex-shrink: 0;
-    }
-
-    .ca-nf__btn:hover:not(:disabled) {
-      background: var(--ca-action-hover);
-      color: var(--ca-text-primary);
-    }
-
-    .ca-nf__btn:disabled {
-      color: var(--ca-text-disabled);
-      cursor: not-allowed;
-    }
-
-    /* ── Input ─────────────────────────────────────────────────── */
-    .ca-nf__input {
-      flex: 1;
-      min-width: 0;
-      background: none;
-      border: none;
-      text-align: center;
-      font-size: var(--ca-input-font-size);
-      letter-spacing: var(--ca-nf-letter-spacing, var(--ca-input-letter-spacing, inherit));
-      line-height: var(--ca-nf-line-height, var(--ca-input-line-height, inherit));
-      color: var(--ca-text-primary);
-      font-family: inherit;
-      /* Hide native number spinners */
-      -moz-appearance: textfield;
-      appearance: textfield;
-    }
-
-    .ca-nf__input::-webkit-inner-spin-button,
-    .ca-nf__input::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-    }
-
-    /* ── Helper / error text ───────────────────────────────────── */
-    .ca-nf__hint {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-field-hint-color, var(--ca-text-secondary));
-      margin: 0;
-      line-height: var(--ca-nf-hint-leading, var(--ca-field-hint-leading, var(--ca-line-height-snug)));
-      letter-spacing: var(--ca-nf-hint-tracking, var(--ca-field-hint-tracking, inherit));
-    }
-
-    .ca-nf__hint--error {
-      color: var(--ca-semantic-error);
-    }
-
     /* ── Size: sm ──────────────────────────────────────────────── */
     .ca-nf--sm .ca-nf__wrap {
       height: var(--ca-control-height-sm);
@@ -379,5 +352,8 @@
       font-size: var(--ca-input-font-size-sm);
     }
 
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    .ca-nf--lg .ca-nf__wrap { height: var(--ca-field-height-lg, var(--ca-control-height-lg)); }
+    .ca-nf--lg .ca-nf__input { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }
 }
 </style>

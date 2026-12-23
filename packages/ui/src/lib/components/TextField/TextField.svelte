@@ -13,11 +13,13 @@
   import '../field-optional.css';
   import '../field-button.css';
   import '../field-ring.css';
+  import { KEYBOARD } from './input-type.js';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
   import FieldFoot from '../FieldFoot.svelte';
   import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
+  import './text-field.css';
   const t = useMessages(textField, common);
 
   interface Props
@@ -61,7 +63,7 @@
      * `{ warnAt }` (default `0.9`) is where the warning tone starts and a screen reader hears the count, once.
      */
     counter?:      boolean | { max?: number; from?: number; warnAt?: number };
-    size?:         'sm' | 'md';
+    size?:         'sm' | 'md' | 'lg';
     /** `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. */
     width?:         FieldWidth;
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
@@ -161,6 +163,10 @@
     const v = value;
     untrack(() => { if (!focused && auto.state !== 'saving') auto.saved = v; });
   });
+  /** For a wrapper that changes the text with no blur or Enter after it (`MoneyInput`'s sign button). */
+  export function save() {
+    void auto.save(value);
+  }
   function keydown(e: KeyboardEvent) {
     rest.onkeydown?.(e as KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement });
     if (!onsave || e.defaultPrevented) return;
@@ -177,12 +183,6 @@
   function focusInput(e: MouseEvent) {
     if (e.target === e.currentTarget) ref?.focus();
   }
-  /** A type's usual keyboard and autofill by default (#1213); an explicit `inputmode` / `autocomplete` wins. */
-  const KEYBOARD: Record<string, Pick<HTMLInputAttributes, 'inputmode' | 'autocomplete'>> = {
-    email: { inputmode: 'email', autocomplete: 'email' },
-    tel: { inputmode: 'tel', autocomplete: 'tel' },
-    url: { inputmode: 'url', autocomplete: 'url' },
-  };
   const keyboard = $derived(KEYBOARD[type]);
 
   const canReveal = $derived(revealable && type === 'password');
@@ -190,7 +190,7 @@
   const inputType = $derived(canReveal && revealed ? 'text' : type);
 </script>
 
-<div class={['ca-tf', className, { 'ca-tf--sm': size === 'sm', 'ca-tf--error': !!error, 'ca-tf--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} data-autosave={onsave ? auto.state : undefined}>
+<div class={['ca-tf', className, { 'ca-tf--sm': size === 'sm', 'ca-tf--lg': size === 'lg', 'ca-tf--error': !!error, 'ca-tf--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
     <label for={id} class={['ca-tf__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required && requiredIndicator}<span class="ca-tf__req" aria-hidden="true"> *</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
@@ -408,19 +408,6 @@
     /* A `below` snippet that renders nothing (a link hidden while there is an error) takes no gap. */
     .ca-tf__below:empty { display: none; }
 
-    /* ── Helper / error text ───────────────────────────────────── */
-    :global(.ca-tf__hint) {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-field-hint-color, var(--ca-text-secondary));
-      margin: 0;
-      line-height: var(--ca-tf-hint-leading, var(--ca-field-hint-leading, var(--ca-line-height-snug)));
-      letter-spacing: var(--ca-tf-hint-tracking, var(--ca-field-hint-tracking, inherit));
-    }
-
-    :global(.ca-tf__hint--error) {
-      color: var(--ca-semantic-error);
-    }
-
     /* ── Size: sm ──────────────────────────────────────────────── */
     .ca-tf--sm .ca-tf__wrap {
       height: var(--ca-control-height-sm);
@@ -437,5 +424,14 @@
     .ca-tf--sm .ca-tf__addon--prefix { margin-inline-start: calc(var(--ca-space-2) * -1); }
     .ca-tf--sm .ca-tf__addon--suffix { margin-inline-end: calc(var(--ca-space-2) * -1); }
 
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    .ca-tf--lg .ca-tf__wrap {
+      height: var(--ca-field-height-lg, var(--ca-control-height-lg));
+      padding: 0 var(--ca-space-3);
+    }
+    .ca-tf--lg .ca-tf__input,
+    .ca-tf--lg .ca-tf__addon { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }
+    .ca-tf--lg .ca-tf__addon--prefix { margin-inline-start: calc(var(--ca-space-3) * -1); }
+    .ca-tf--lg .ca-tf__addon--suffix { margin-inline-end: calc(var(--ca-space-3) * -1); }
 }
 </style>

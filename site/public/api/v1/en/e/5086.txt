@@ -1,0 +1,18 @@
+<!-- @codeatlasdev/ui demo #5086 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button -->
+Element: #5086 Range as a button (inputs/date-picker)
+What it shows: A small button that shows the period and opens presets and the calendar.
+When to use: A date filter in a toolbar or report header.
+Spec:
+- `lang="ts"`
+- `trigger="button"`
+- `size="sm"`
+Tags: date-picker, date filter button, date range, toolbar
+Needs: @codeatlasdev/ui@5.1.0
+Components: DateRangePicker
+Live demo: https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button
+
+<script lang="ts">
+  import { DateRangePicker } from "@codeatlasdev/ui";
+</script>
+
+<DateRangePicker trigger="button" size="sm" presets label="Period" />

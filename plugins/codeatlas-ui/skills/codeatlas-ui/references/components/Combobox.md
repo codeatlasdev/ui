@@ -22,7 +22,7 @@ The installed package outranks this file: `get_component("Combobox")` (MCP) answ
 | `description?` | `string` |  |  |
 | `required?` | `boolean` | `false` |  |
 | `optional?` | `boolean` | `false` | Shows "(optional)" after the label, as text in the accessible name (ignored with `required`, #1215). |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
 | `emptyText?` | `string` |  |  |
 | `onchange?` | `(value: string \| string[]) => void` |  |  |
@@ -37,6 +37,8 @@ The installed package outranks this file: `get_component("Combobox")` (MCP) answ
 | `minChars?` | `number` | `0` | `loadOptions`: fewer characters than this asks nothing and shows "Type at least N characters". |
 | `virtualize?` | `boolean` | `false` | Renders only the rows in view (a list of thousands). Rows have one fixed height and `group` headers are not drawn. |
 | `sheet?` | `false \| 'coarse'` | `false` | `'coarse'`: on a touch screen (`pointer: coarse`) the list opens in a full-width `Sheet` with the field focused and 44px rows, instead of a popover. |
+| `inline?` | `boolean` | `false` | The list stays on the page, under its search field: no trigger and no popover (a long catalogue beside its result, a full step on a phone). Same keys, groups, `option` and `virtualize`. Size the list with `--ca-combobox-max-height`. |
+| `name?` | `string` |  | Submits the value (or each value) in a `<form>` under this name. |
 
 Snippets: `option` (`Snippet<[{ option: ComboboxOption; selected: boolean }]>`): Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`.
 
@@ -44,8 +46,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'class' \| 
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-combobox` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item--virtual` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__panel--sheet` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__retry` `ca-combobox__search-wrap` `ca-combobox__spacer` `ca-combobox__status` `ca-combobox__status--error` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-combobox__viewport--virtual` `ca-field-optional` `ca-sel` `ca-validity-proxy`
+Parts: `ca-combobox` `ca-combobox--lg` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__inline` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item--virtual` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__panel--sheet` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__retry` `ca-combobox__search-wrap` `ca-combobox__spacer` `ca-combobox__status` `ca-combobox__status--error` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-combobox__viewport--virtual` `ca-field-optional` `ca-sel` `ca-validity-proxy`
 
-Variables: `--ca-anchor-width` `--ca-cb-count` `--ca-cb-gap` `--ca-cb-hint-leading` `--ca-cb-hint-tracking` `--ca-cb-label-line-height` `--ca-cb-label-tracking` `--ca-cb-letter-spacing` `--ca-cb-line-height` `--ca-cb-row` `--ca-cb-top` `--ca-combobox-max-height` `--ca-field-border-width` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-surface-floating` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables: `--ca-anchor-width` `--ca-cb-count` `--ca-cb-gap` `--ca-cb-hint-leading` `--ca-cb-hint-tracking` `--ca-cb-label-line-height` `--ca-cb-label-tracking` `--ca-cb-letter-spacing` `--ca-cb-line-height` `--ca-cb-row` `--ca-cb-top` `--ca-combobox-max-height` `--ca-field-border-width` `--ca-field-height-lg` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-surface-floating` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
 Data attributes: `data-active`, `data-ca-field` (`underline`), `data-ca-field-ring` (`disabled` `error` `readonly`), `data-described`, `data-disabled`, `data-highlighted`, `data-placeholder`, `data-state` (`open`)
+
+Tokens: `--ca-combobox-max-height`

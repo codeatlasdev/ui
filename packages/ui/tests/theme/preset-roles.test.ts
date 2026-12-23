@@ -376,7 +376,7 @@ describe("brandText, focusRing, hover, selected and floating are preset roles (#
 	});
 
 	it("Popover, Select, Combobox and Dialog read the floating surface, falling back to overlay", () => {
-		for (const f of ["components/Select/Select.svelte", "components/Combobox/Combobox.svelte"])
+		for (const f of ["components/Select/select.css", "components/Combobox/combobox.css"])
 			expect(readFileSync(new URL(`../../src/lib/${f}`, import.meta.url), "utf8")).toContain(
 				"var(--ca-surface-floating, var(--ca-surface-overlay))"
 			);

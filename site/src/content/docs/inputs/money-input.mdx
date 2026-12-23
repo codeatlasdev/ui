@@ -3,6 +3,8 @@ title: MoneyInput
 description: Currency field. The bound value is an integer in the currency's minor unit and the display is formatted as you type. BRL by default.
 group: Inputs
 ---
+import AutosaveDemo from "~/demos/inputs/money-input/Autosave.svelte";
+import AutosaveDemoSrc from "~/demos/inputs/money-input/Autosave.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Default from "~/demos/inputs/money-input/Default.svelte";
@@ -50,7 +52,10 @@ With `allowNegative`, a sign button follows the input (`aria-pressed` while the 
 <Demo title="Currency and locale" description="currency picks the minor unit (USD 2 decimals, JPY none); locale picks separators and symbol placement." src={CurrencySrc}><Currency client:visible /></Demo>
 <Demo title="Helpers" description="Pure functions exported from @codeatlasdev/ui/forms." src={HelpersSrc}><Helpers /></Demo>
 
+<Demo title="Saving in place" src={AutosaveDemoSrc}><AutosaveDemo client:visible /></Demo>
+
 <Props rows={[
+  { name: "onsave", type: "OnSave<T>", description: "Saves on blur and Enter with Saving / Saved / Try again; Escape restores; resolve false to refuse." },
   { name: "value", type: "number | null", default: "0", description: "Bindable amount in the currency's minor unit (integer). `null` is an empty field." },
   { name: "nullable", type: "boolean", default: "false", description: "Clearing the field gives `null` instead of 0. On by itself once `value` has been `null`." },
   { name: "currency", type: "string", default: "'BRL'", description: "ISO 4217 code. Decimals come from Intl: USD 2, JPY 0, BHD 3. The same option exists on `centsToDisplay(cents, { currency, locale })`." },

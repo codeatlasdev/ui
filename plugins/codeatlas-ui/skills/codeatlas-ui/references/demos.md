@@ -469,3 +469,12 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5082 | Orders list | display/data-table | Badge, Button, Drawer, PropertyList, PropertyRow, DataTable, DataTableFacetedFilter |
 | 5083 | Editable shape | display/spreadsheet-grid | SpreadsheetGrid |
 | 5084 | Matrix of states | charts/heatmap | MatrixGrid |
+| 5085 | Saving in place | inputs/money-input | NumberField, MoneyInput |
+| 5086 | Range as a button | inputs/date-picker | DateRangePicker |
+| 5087 | With a description | inputs/switch | Switch |
+| 5088 | Colour swatches | inputs/select | Select, ToggleGroup |
+| 5089 | Never empty | inputs/number-field | NumberField |
+| 5090 | Bound to text | inputs/date-picker | DatePicker, DateRangePicker |
+| 5091 | Cards | inputs/checkbox-group | CheckboxGroup |
+| 5096 | On the page | inputs/combobox | Combobox |
+| 5098 | Large, for public forms | inputs/text-field | Button, Select, TextField |

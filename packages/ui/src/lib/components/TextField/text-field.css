@@ -1,0 +1,16 @@
+/* TextField: the hint and error lines, drawn by FieldFoot. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* ── Helper / error text ───────────────────────────────────── */
+    .ca-tf__hint {
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-field-hint-color, var(--ca-text-secondary));
+      margin: 0;
+      line-height: var(--ca-tf-hint-leading, var(--ca-field-hint-leading, var(--ca-line-height-snug)));
+      letter-spacing: var(--ca-tf-hint-tracking, var(--ca-field-hint-tracking, inherit));
+    }
+
+    .ca-tf__hint--error {
+      color: var(--ca-semantic-error);
+    }
+}

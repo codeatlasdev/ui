@@ -7,8 +7,9 @@ import { docProse, jsDoc, oneLine, propName } from "./ast.ts";
 import { collectExports, type Found } from "./entries.ts";
 import type { ManifestExport } from "./exports.ts";
 import { extractExports } from "./exports.ts";
-import { layoutPick, polymorphicOwn } from "./layout-props.ts";
+import { layoutPick, omitOf, polymorphicOwn } from "./layout-props.ts";
 import { API_ENTRIES, LIB, ROOT } from "./paths.ts";
+import { findPropsDecl, readDefaults } from "./props-decl.ts";
 import { restTargets } from "./rest.ts";
 import {
 	componentStyling,
@@ -71,47 +72,6 @@ export interface Manifest {
 
 // ── props extraction ──────────────────────────────────────────────────────────
 
-/** Defaults live in the destructuring: `let { size = 'md', value = $bindable('a') } = $props()`. */
-function readDefaults(decl: ts.VariableDeclaration, sf: ts.SourceFile) {
-	const defaults = new Map<string, { text?: string; bindable: boolean }>();
-	if (!ts.isObjectBindingPattern(decl.name)) return defaults;
-	for (const el of decl.name.elements) {
-		if (el.dotDotDotToken) continue;
-		const key = el.propertyName
-			? propName(el.propertyName as ts.PropertyName)
-			: (el.name as ts.Identifier).text;
-		let text: string | undefined;
-		let bindable = false;
-		const init = el.initializer;
-		if (init) {
-			if (ts.isCallExpression(init) && init.expression.getText(sf) === "$bindable") {
-				bindable = true;
-				text = init.arguments[0]?.getText(sf);
-			} else text = init.getText(sf);
-		}
-		defaults.set(key, { text, bindable });
-	}
-	return defaults;
-}
-
-/** Find `let {...}: T = $props()` in the svelte2tsx output. */
-function findPropsDecl(sf: ts.SourceFile) {
-	let found: ts.VariableDeclaration | undefined;
-	const visit = (n: ts.Node) => {
-		if (found) return;
-		if (
-			ts.isVariableDeclaration(n) &&
-			n.initializer &&
-			ts.isCallExpression(n.initializer) &&
-			n.initializer.expression.getText(sf) === "$props"
-		)
-			found = n;
-		else ts.forEachChild(n, visit);
-	};
-	visit(sf);
-	return found;
-}
-
 /**
  * Members of one interface: its own, the members of every base interface that is not generic (declared in the
  * same script or imported from a relative module, recursively) and `Pick<LayoutProps, ...>` picks. Anything
@@ -122,20 +82,27 @@ function interfaceMembers(sf: ts.SourceFile, inner: ts.InterfaceDeclaration): Pr
 	const external: string[] = [];
 	for (const h of inner.heritageClauses ?? [])
 		for (const t of h.types) {
-			const base =
-				ts.isIdentifier(t.expression) && !t.typeArguments
-					? findDecl(sf, t.expression.text)
-					: undefined;
 			const picked = layoutPick(t);
-			if (picked) inherited.push(...picked);
-			else if (base && ts.isInterfaceDeclaration(base.decl)) {
-				const up = interfaceMembers(base.sf, base.decl);
-				inherited.push(...up.members);
-				if (up.ext) external.push(up.ext);
-			} else external.push(t.getText(sf));
+			const up: PropsMembers | undefined = picked
+				? { members: picked, ext: undefined }
+				: baseMembers(sf, t);
+			inherited.push(...(up?.members ?? []));
+			const ext = up ? up.ext : t.getText(sf);
+			if (ext) external.push(ext);
 		}
 	const members = [...inherited, ...inner.members];
 	return { members, ext: external.join(", ") || undefined };
+}
+
+/** What `extends Base` or `extends Omit<Base, 'a' | 'b'>` brings when `Base` is an interface of the package. */
+function baseMembers(sf: ts.SourceFile, t: ts.ExpressionWithTypeArguments) {
+	const omit = omitOf(t);
+	const name = omit?.base ?? (t.typeArguments ? undefined : t.expression.getText(sf));
+	const base = name && findDecl(sf, name);
+	if (!base || !ts.isInterfaceDeclaration(base.decl)) return undefined;
+	const all = interfaceMembers(base.sf, base.decl);
+	const kept = all.members.filter((m) => !omit?.keys.has(m.name ? propName(m.name) : ""));
+	return { ...all, members: kept };
 }
 
 /** Members of the `Props` interface/type alias, or of an inline type literal. */

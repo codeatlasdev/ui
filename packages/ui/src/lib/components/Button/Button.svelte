@@ -294,7 +294,7 @@
     }
     .ca-btn--lg {
       gap: var(--ca-btn-lg-gap, var(--ca-btn-gap, var(--ca-space-1-5)));
-      min-height: var(--ca-btn-lg-height, var(--ca-control-height-lg));
+      min-height: var(--ca-btn-lg-height, var(--ca-field-height-lg, var(--ca-control-height-lg)));
       padding: 0 var(--ca-btn-lg-padding-x, var(--ca-space-5));
       font-size: var(--ca-btn-lg-font-size, var(--ca-font-size-dialog));
       font-weight: var(--ca-btn-lg-font-weight, var(--ca-btn-font-weight, var(--ca-font-weight-medium)));

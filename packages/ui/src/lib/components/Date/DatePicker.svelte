@@ -1,8 +1,9 @@
-<script lang="ts">
+<script lang="ts" generics="V extends DateInput = DateValue">
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { CalendarDays } from '@lucide/svelte';
   import type { DateValue } from '@internationalized/date';
+  import { dateText, toDateValue, type DateInput, type DateOutput } from './date-text.svelte.js';
   import { uid } from '../../utils/index.js';
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
@@ -17,9 +18,11 @@
   import './date.css';
   const t = useMessages(calendar);
 
-  interface Props extends CalendarPickerBaseProps {
-    /** Selected date. Bindable. */
-    value?:        DateValue;
+  interface Props extends Omit<CalendarPickerBaseProps, 'minValue' | 'maxValue'> {
+    /** Selected date. Bindable. A string is ISO text in and out (`""` is empty). */
+    value?:        V;
+    minValue?:     DateInput;
+    maxValue?:     DateInput;
     /** Name for the hidden input (ISO string) in native forms. */
     name?:         string;
     /** Adds hour/minute segments to the field. Default 'day'. */
@@ -27,7 +30,7 @@
     closeOnDateSelect?: boolean;
     /** A "Clear date" button while there is a value: back to no date, `onchange(undefined)` (#1210). */
     clearable?:    boolean;
-    onchange?:     (value: DateValue | undefined) => void;
+    onchange?:     (value: DateOutput<V> | undefined) => void;
   }
 
   let {
@@ -42,8 +45,8 @@
     value        = $bindable(),
     placeholder  = $bindable(),
     open         = $bindable(false),
-    minValue,
-    maxValue,
+    minValue: min,
+    maxValue: max,
     locale       = 'pt-BR',
     weekStartsOn = 1,
     granularity  = 'day',
@@ -66,32 +69,39 @@
   let wrap = $state<HTMLElement | null>(null);
   let triggerEl = $state<HTMLElement | null>(null);
 
+  const text = dateText(() => [value], () => granularity);
+  const date = $derived(toDateValue(value));
+  const minValue = $derived(toDateValue(min));
+  const maxValue = $derived(toDateValue(max));
+
   const basePlaceholder = $derived(
-    placeholder ?? defaultDate({ value, granularity, minValue, maxValue }),
+    placeholder ?? defaultDate({ value: date, granularity, minValue, maxValue }),
   );
 
   function commit(v: DateValue | undefined) {
-    value = v;
+    // Sent from here, not read back: a function binding may update later.
+    const out = text.out(v);
+    value = out as V;
     if (v) placeholder = v;
-    onchange?.(v);
+    onchange?.(out as DateOutput<V> | undefined);
   }
 
   const field = new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {
     mode: 'date',
-    getValue: () => value,
+    getValue: () => date,
     setValue: (v) => commit(v as DateValue | undefined),
     getPlaceholder: () => basePlaceholder,
     getGranularity: () => granularity,
     getRoot: () => wrap,
   }));
-  $effect(() => field.sync(value));
+  $effect(() => field.sync(date));
 
   const cal = new CalendarState(calendarOptions(
     () => ({ minValue, maxValue, disabled, readonly, locale, weekStartsOn, numberOfMonths, isDateDisabled, isDateUnavailable }),
     {
       mode: 'single',
-      getValue: () => value,
-      getPlaceholder: () => placeholder ?? value,
+      getValue: () => date,
+      getPlaceholder: () => placeholder ?? date,
       setPlaceholder: (d) => (placeholder = d),
       commit,
       onSelect: () => {
@@ -135,9 +145,9 @@
   onToggle={() => (open = !open)}
   onClear={clearable ? clear : undefined}
   clearLabel={t().calendar.clearDate}
-  hasValue={!!value}
+  hasValue={!!date}
   {name}
-  formValue={value?.toString()}
+  formValue={date?.toString()}
   bind:wrap
 />
 

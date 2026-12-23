@@ -68,6 +68,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [ChatError](./components/ChatError.md) | `@codeatlasdev/ui` |  |
 | [ChatThreadList](./components/ChatThreadList.md) | `@codeatlasdev/ui` |  |
 | [Checkbox](./components/Checkbox.md) | `@codeatlasdev/ui` |  |
+| [CheckboxGroup](./components/CheckboxGroup.md) | `@codeatlasdev/ui` |  |
 | [CheckoutSteps](./components/CheckoutSteps.md) | `@codeatlasdev/ui` |  |
 | [Chip](./components/Chip.md) | `@codeatlasdev/ui` |  |
 | [ChipGroup](./components/ChipGroup.md) | `@codeatlasdev/ui` |  |

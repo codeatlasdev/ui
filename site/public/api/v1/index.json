@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 464,
+	"count": 473,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 425,
+			"component": 434,
 			"motion": 39
 		},
 		"subtype": {
@@ -16,7 +16,7 @@
 			"component/display": 86,
 			"component/feedback": 44,
 			"component/foundation": 19,
-			"component/input": 106,
+			"component/input": 115,
 			"component/layout": 77,
 			"component/map": 1,
 			"component/navigation": 42,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 447,
+			"default": 456,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 283
+			"subtle": 292
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 41,
 			"hover": 86,
-			"keyboard": 335,
+			"keyboard": 344,
 			"none": 85,
-			"press": 291,
+			"press": 300,
 			"scroll": 25
 		},
 		"layout": {
@@ -58,28 +58,28 @@
 			"full-bleed": 6,
 			"grid": 43,
 			"overlay": 54,
-			"single-column": 147,
+			"single-column": 156,
 			"split": 21,
 			"stack": 182,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 462,
+			"both": 471,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 389
+			"regular": 398
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 464,
+			"css": 473,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 424,
+			"css": 433,
 			"js-light": 40
 		},
 		"component": {
@@ -105,7 +105,7 @@
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 130,
+			"Button": 131,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -118,6 +118,7 @@
 			"CenteredPage": 1,
 			"CepField": 1,
 			"Checkbox": 6,
+			"CheckboxGroup": 1,
 			"Chip": 11,
 			"ChipGroup": 3,
 			"ChipRow": 1,
@@ -128,7 +129,7 @@
 			"Collapsible": 3,
 			"CollectionGroup": 1,
 			"ColorField": 2,
-			"Combobox": 4,
+			"Combobox": 5,
 			"CommandPalette": 2,
 			"CommandPaletteTrigger": 1,
 			"ComposerReply": 2,
@@ -144,8 +145,8 @@
 			"DataTableColumnHeader": 1,
 			"DataTableFacetedFilter": 1,
 			"DateField": 2,
-			"DatePicker": 2,
-			"DateRangePicker": 1,
+			"DatePicker": 3,
+			"DateRangePicker": 3,
 			"Dialog": 7,
 			"DictationButton": 1,
 			"DirtyGuardDialog": 1,
@@ -218,7 +219,7 @@
 			"MethodBadge": 1,
 			"Minimap": 1,
 			"MobilePane": 1,
-			"MoneyInput": 3,
+			"MoneyInput": 4,
 			"MonthPicker": 1,
 			"MotionStage": 39,
 			"NavigationMenu": 3,
@@ -228,7 +229,7 @@
 			"NavItemMenu": 1,
 			"NavReorder": 1,
 			"NotificationBell": 2,
-			"NumberField": 5,
+			"NumberField": 7,
 			"PageFrame": 1,
 			"PageShell": 14,
 			"Pagination": 4,
@@ -261,7 +262,7 @@
 			"SearchField": 1,
 			"Section": 1,
 			"SegmentedControl": 9,
-			"Select": 13,
+			"Select": 15,
 			"SettingGroup": 2,
 			"SettingItem": 4,
 			"Sheet": 3,
@@ -286,7 +287,7 @@
 			"StrikeThrough": 1,
 			"Surface": 7,
 			"SwatchGroup": 2,
-			"Switch": 14,
+			"Switch": 15,
 			"TableGroupRow": 1,
 			"TableOfContents": 1,
 			"TableRow": 1,
@@ -297,7 +298,7 @@
 			"TabsTrigger": 7,
 			"Text": 2,
 			"TextArea": 8,
-			"TextField": 41,
+			"TextField": 42,
 			"ThemeIsland": 2,
 			"ThemeToggle": 1,
 			"TimeField": 2,
@@ -305,7 +306,7 @@
 			"TimePicker": 1,
 			"Toaster": 6,
 			"Toggle": 1,
-			"ToggleGroup": 2,
+			"ToggleGroup": 3,
 			"Toolbar": 3,
 			"Tooltip": 4,
 			"ToolTrace": 1,
@@ -781,6 +782,15 @@
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press","hover"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","Button","DataTable","DataTableFacetedFilter","Drawer","PropertyList","PropertyRow"],"aliases":["orders list","admin list","server side table"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5082","path":"display/data-table/Orders","title":"Orders list","summary":"An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.","use":"A server-paged list screen such as orders, invoices or tickets.","tags":["orders-list","server-table","url-state","bulk-actions","totals"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["SpreadsheetGrid"],"aliases":["editable table add column"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5083","path":"display/spreadsheet-grid/Editable","title":"Editable shape","summary":"A price table whose rows and columns the user adds, removes, renames, moves and highlights.","use":"A reference table people maintain by hand: price lists, size tables, rate cards.","tags":["spreadsheet","editable-table","add-column","add-row","price-table"],"names":["Spreadsheet grid","Price table","Grade de planilha","Tabela de preços"]},
-		{"kind":"component","subtype":"chart","style":["default"],"motion":"subtle","interaction":["press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["MatrixGrid"],"aliases":["cohort table","day strip","goal grid"],"related":["198","200","205"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5084","path":"charts/heatmap/Grid","title":"Matrix of states","summary":"A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.","use":"A goal grid or daily status strip where a click opens the detail.","tags":["matrix-grid","cohort","day-strip","goal","status","selection"],"names":[]}
+		{"kind":"component","subtype":"chart","style":["default"],"motion":"subtle","interaction":["press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["MatrixGrid"],"aliases":["cohort table","day strip","goal grid"],"related":["198","200","205"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5084","path":"charts/heatmap/Grid","title":"Matrix of states","summary":"A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.","use":"A goal grid or daily status strip where a click opens the detail.","tags":["matrix-grid","cohort","day-strip","goal","status","selection"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["MoneyInput","NumberField"],"aliases":["autosave","inline edit"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5085","path":"inputs/money-input/Autosave","title":"Saving in place","summary":"An amount and a number that save on blur and Enter.","use":"Editing one value in place without a form.","tags":["money-input","autosave","inline edit","onsave"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DateRangePicker"],"aliases":["date filter button","date range"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5086","path":"inputs/date-picker/RangeButton","title":"Range as a button","summary":"A small button that shows the period and opens presets and the calendar.","use":"A date filter in a toolbar or report header.","tags":["date-picker","date filter button","date range","toolbar"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Switch"],"aliases":["setting","description"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5087","path":"inputs/switch/Described","title":"With a description","summary":"A switch with a line that explains it.","use":"A setting inside a form.","tags":["switch","setting","description","toggle"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Select","ToggleGroup"],"aliases":["colour swatch","color picker"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5088","path":"inputs/select/Swatch","title":"Colour swatches","summary":"Colour swatches beside the names in a Select and a ToggleGroup.","use":"Choosing the colour of a stage or a tag.","tags":["select","colour swatch","color picker","toggle group"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["NumberField"],"aliases":["required number","limits"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5089","path":"inputs/number-field/Required","title":"Never empty","summary":"A number field that never ends up empty.","use":"A limit that must always hold a number.","tags":["number-field","required number","limits","keep value"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DatePicker","DateRangePicker"],"aliases":["iso string","date range"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5090","path":"inputs/date-picker/IsoStrings","title":"Bound to text","summary":"Date fields that take and answer ISO strings.","use":"Forms of an app whose API sends dates as text.","tags":["date-picker","iso string","date range","json api"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["CheckboxGroup"],"aliases":["option cards","multiple choice"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5091","path":"inputs/checkbox-group/Cards","title":"Cards","summary":"Multiple choice cards with price, description and a reason on the one that is sold out.","use":"Buying extras or formats where each option has a price.","tags":["checkbox-group","option cards","multiple choice","price cards"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Combobox"],"aliases":["listbox","inline list"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5096","path":"inputs/combobox/Inline","title":"On the page","summary":"A searchable list kept on the page, with 200 virtualised options.","use":"A long catalogue beside its result, or a full step on a phone.","tags":["combobox","listbox","inline list","searchable list"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["TextField","Select","Button"],"aliases":["large fields","public form"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5098","path":"inputs/text-field/Large","title":"Large, for public forms","summary":"Large fields at the height of a large button.","use":"Public signup and checkout forms.","tags":["text-field","large fields","public form","size lg"],"names":[]}
 	]
 }

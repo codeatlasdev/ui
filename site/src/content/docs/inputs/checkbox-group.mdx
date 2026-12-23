@@ -1,0 +1,25 @@
+---
+title: CheckboxGroup
+description: Multiple choice as a list or as option cards with title, description, price and a reason when one cannot be chosen.
+group: Inputs
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Cards from "~/demos/inputs/checkbox-group/Cards.svelte";
+import CardsSrc from "~/demos/inputs/checkbox-group/Cards.svelte?raw";
+
+Option cards for several choices: a plan's extras, the formats to buy on a screen, the days to deliver. For one choice use `RadioGroup variant="cards"` with the same items. Do not put a price or a reason inside `label`: they have `meta` and `disabledReason`.
+
+<Demo title="Cards" src={CardsSrc}><Cards client:visible /></Demo>
+
+<Props rows={[
+  { name: "items", type: "{ value, label, description?, meta?, disabled?, disabledReason? }[]", description: "The options." },
+  { name: "value", type: "string[]", default: "[]", description: "Bindable, in the order of `items`." },
+  { name: "variant", type: "'list' | 'cards'", default: "'list'", description: "Rows, or selectable cards." },
+  { name: "columns", type: "1 | 2 | 3 | 'auto'", default: "'auto'", description: "Cards per row at most." },
+  { name: "item", type: "Snippet<[{ item, selected }]>", description: "Draws the inside of a card." },
+  { name: "name", type: "string", description: "Submits the values in a form." },
+  { name: "aria-label", type: "string", description: "Names the group." },
+  { name: "disabled", type: "boolean", default: "false", description: "Disables every option." },
+  { name: "onchange", type: "(value: string[]) => void", description: "After each pick." },
+]} />

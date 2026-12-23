@@ -1,0 +1,15 @@
+/* TextArea: the hint and error lines, drawn by FieldFoot. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* ── Helper / error text ───────────────────────────────────── */
+    .ca-ta__hint {
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+      margin: 0;
+      line-height: var(--ca-line-height-snug);
+    }
+
+    .ca-ta__hint--error {
+      color: var(--ca-semantic-error);
+    }
+}
