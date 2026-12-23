@@ -30,6 +30,7 @@
   import { caTableFeatures, createCaTable, type DataTableCellEdit, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
   import DataTableColumnResize from './DataTableColumnResize.svelte';
   import DataTableToolbar from './DataTableToolbar.svelte';
+  import { knownTotal } from './known-total.svelte.js';
   import DataTablePagination from './DataTablePagination.svelte';
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
   import DataTableActionSheet from './DataTableActionSheet.svelte';
@@ -193,8 +194,7 @@
 
   // In simple mode, filter + sort + paginate data locally
   const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting) : data);
-
-  const resolvedTotal = $derived(isSimple ? resolvedData.length : (total ?? data.length));
+  const shownTotal = knownTotal(() => (isSimple ? resolvedData.length : (total ?? data.length)), () => isLoading);
 
   // ── Callbacks ─────────────────────────────────────────────────────────────
   function handleFilterChange(v: string) {
@@ -264,7 +264,7 @@
     get manualFiltering()  { return !isSimple; },
     get manualPagination() { return !isSimple; },
     get manualSorting()    { return !isSimple; },
-    get rowCount()           { return resolvedTotal; },
+    get rowCount()           { return shownTotal() ?? 0; },
     // DataTable owns pagination state and slices `data` per page itself: the
     // table must not treat each page change as a data change and reset to page 0.
     autoResetPageIndex: false,
@@ -491,7 +491,7 @@
 <div {...rest} class="ca-datatable {className}">
   <DataTableToolbar
     {table}
-    total={resolvedTotal}
+    total={shownTotal()}
     globalFilter={resolvedFilter}
     onGlobalFilterChange={handleFilterChange}
     {searchPlaceholder}
@@ -743,7 +743,7 @@
   {/if}
 
   {#if !(windowed && isSimple)}
-    <DataTablePagination {table} total={resolvedTotal} {pageSizes} />
+    <DataTablePagination {table} total={shownTotal()} {pageSizes} />
   {/if}
 
   {#if confirming}

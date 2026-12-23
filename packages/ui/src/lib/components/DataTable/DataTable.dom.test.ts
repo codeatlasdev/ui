@@ -45,3 +45,41 @@ describe("DataTable in the app's language (#2330)", () => {
 		expect(container.querySelector(".ca-facet__badge")?.textContent).toBe("3 selecionados");
 	});
 });
+
+describe("DataTable count while a server table loads (#2736)", () => {
+	const count = (c: Element) => c.querySelector(".ca-dt-toolbar__count")?.textContent?.trim();
+	const pager = (c: Element) => c.querySelector(".ca-dt-pagination__count")?.textContent ?? "";
+
+	it("says nothing before the first page, then the count, and keeps it on a refresh", async () => {
+		const { container, rerender } = render(DataTable, {
+			columns,
+			data: [],
+			total: 0,
+			isLoading: true,
+			globalFilter: "",
+			pagination: { pageIndex: 0, pageSize: 10 },
+		});
+		expect(count(container)).toBe("");
+		expect(pager(container)).not.toContain("0");
+		await rerender({ data: rows(2), total: 40, isLoading: false });
+		expect(count(container)).toBe("40 results");
+		expect(pager(container)).toContain("40");
+		await rerender({ isLoading: true });
+		expect(count(container)).toBe("40 results");
+	});
+
+	it("says 0 results once an empty answer arrived, and through its refresh", async () => {
+		const { container, rerender } = render(DataTable, {
+			columns,
+			data: [],
+			total: 0,
+			isLoading: true,
+			globalFilter: "",
+			pagination: { pageIndex: 0, pageSize: 10 },
+		});
+		await rerender({ isLoading: false });
+		expect(count(container)).toBe("0 results");
+		await rerender({ isLoading: true });
+		expect(count(container)).toBe("0 results");
+	});
+});

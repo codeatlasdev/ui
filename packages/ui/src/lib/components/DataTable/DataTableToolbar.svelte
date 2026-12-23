@@ -15,7 +15,7 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> {
     class?: string;
     table:                CaTable<TData>;
-    total:                number;
+    total:                number | undefined; // undefined while the first page loads: no count
     globalFilter:         string;
     onGlobalFilterChange: (v: string) => void;
     searchPlaceholder?:   string;
@@ -70,13 +70,13 @@
       <Loader size={14} class="ca-dt-toolbar__spinner" />
     {/if}
     <span class="ca-dt-toolbar__count" aria-live="polite">
-      {t().dataTable.results(total, number(total))}
+      {#if total !== undefined}{t().dataTable.results(total, number(total))}{/if}
     </span>
     {#if onExport}
       <button
         class="ca-dt-toolbar__export"
         onclick={onExport}
-        disabled={isExporting || total === 0}
+        disabled={isExporting || !total}
         type="button"
         title={t().dataTable.export}
       >
