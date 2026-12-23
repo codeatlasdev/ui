@@ -1,6 +1,8 @@
 <script lang="ts" generics="TData extends RowData">
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { table as tableGroup } from '../../i18n/groups/table.js';
+  import { createLoading, type DataTableQuery } from './table-loading.svelte.js';
+  import { warnReorder } from './table-order-warning.svelte.js';
   import { devWarn } from '../../utils/dev-warn.js';
   import { rowPropsFor } from './table-row-events.js';
   import { createSelection } from './table-selection.svelte.js';
@@ -8,6 +10,7 @@
   import Checkbox from '../Checkbox/Checkbox.svelte';
   import '../field-ring.css';
   import './data-table-selection.css';
+  import './data-table-loading.css';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { numberWriter } from '../../utils/format.js';
@@ -35,6 +38,7 @@
   import DataTableActionSheet from './DataTableActionSheet.svelte';
   import { searchAndSort } from './table-simple.js';
   import { mediaBelow } from '../Layout/breakpoints.js';
+  import QueryError from '../ErrorPage/QueryError.svelte';
   import DataTableCard from './DataTableCard.svelte';
   import DataTableRowActions from './DataTableRowActions.svelte';
   import CellEditor from './DataTableCellEdit.svelte';
@@ -100,6 +104,13 @@
     /** Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. */
     pageSizes?:            number[];
     searchPlaceholder?:    string;
+    /** The query behind `data` (a TanStack Query result, or the same flags): the table takes `loading` and `refreshing` from it, and shows a failed first load with a retry (`refetch`). */
+    query?:                DataTableQuery;
+    /** The rows asked for are not here yet: skeleton rows, or with old rows still on screen (another page or sort) a progress line and `aria-busy`. */
+    loading?:              boolean;
+    /** The rows on screen are being fetched again (focus, interval, invalidation): a thin line after 400 ms, nothing else changes. */
+    refreshing?:           boolean;
+    /** @deprecated Use `query`, or `loading` and `refreshing`. With rows on screen it means `refreshing`. */
     isLoading?:            boolean;
     isExporting?:          boolean;
     onExport?:             () => void;
@@ -161,6 +172,9 @@
     pageSize = 10,
     pageSizes,
     searchPlaceholder,
+    query,
+    loading,
+    refreshing,
     isLoading,
     isExporting,
     onExport,
@@ -192,7 +206,7 @@
   const resolvedSorting    = $derived(isSimple ? _sorting    : (sorting ?? []));
 
   // In simple mode, filter + sort + paginate data locally
-  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting) : data);
+  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting, rowId) : data);
 
   const resolvedTotal = $derived(isSimple ? resolvedData.length : (total ?? data.length));
 
@@ -283,6 +297,9 @@
 
   const rows         = $derived(table.getRowModel().rows);
 
+  const load = createLoading<TData>(() => ({ query, loading, refreshing, isLoading, shown: rows.length }));
+  warnReorder<TData>(() => ({ data, server: !isSimple, rowId, sorting: resolvedSorting, pagination: resolvedPagination, filter: resolvedFilter, stale: load.stale }));
+
   // ── Selection ─────────────────────────────────────────────────────────────
   const selectable = $derived(!!rowId && (selected !== undefined || !!bulkActions));
   if (untrack(() => !rowId && (selected !== undefined || !!bulkActions))) {
@@ -293,7 +310,7 @@
     ids: () => selected ?? [],
     set: (ids) => (selected = ids),
     page: () => rows.map((r) => r.id),
-    all: () => (isSimple && !isLoading ? data.map((r) => rowId!(r)) : null),
+    all: () => (isSimple && !load.waiting ? data.map((r) => rowId!(r)) : null),
     message: (n) => t().dataTable.selected(n, number(n)),
   });
   const isEmpty      = $derived(rows.length === 0);
@@ -495,7 +512,7 @@
     globalFilter={resolvedFilter}
     onGlobalFilterChange={handleFilterChange}
     {searchPlaceholder}
-    {isLoading}
+    isLoading={load.pending}
     {isExporting}
     showDensity={densityEnabled && !cards}
     density={density ?? 'default'}
@@ -505,16 +522,20 @@
     {@render children?.()}
   </DataTableToolbar>
 
-  {#if isEmpty && !isFiltered && emptyState && !isLoading}
+  {#if isEmpty && !load.pending && query?.isError}
+    <div class="ca-datatable__empty-panel">
+      <QueryError onretry={query.refetch ? () => query.refetch?.() : undefined} />
+    </div>
+  {:else if isEmpty && !isFiltered && emptyState && !load.pending}
     <!-- Virgin empty: surface panel, no header row -->
     <div class="ca-datatable__empty-panel">
       {@render emptyState()}
     </div>
   {:else}
     <div class="ca-datatable__glass">
-      {#if isLoading && !isEmpty}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
+      {#if load.working}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
       {#if cards}
-        <div class={['ca-datatable__cards', { 'ca-datatable__cards--busy': isLoading && !isEmpty }]} aria-busy={isLoading ? 'true' : undefined}>
+        <div class="ca-datatable__cards" aria-busy={load.busy}>
           {#if sortable.length}
             <label class="ca-datatable__sort">
               <span>{t().dataTable.sortBy}</span>
@@ -530,7 +551,7 @@
           {#if selectable && !isEmpty}
             <div class="ca-datatable__select-page">{@render selectPage(t().dataTable.selectPage)}</div>
           {/if}
-          {#if isEmpty && isLoading}
+          {#if load.pending}
             <ul class="ca-datatable__card-list" aria-hidden="true">
               {#each skeletonRows as n (n)}
                 <li class="ca-datatable__card-skeleton"><span class="ca-datatable__skeleton">&nbsp;</span></li>
@@ -568,11 +589,11 @@
       <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
-        class={['ca-datatable__scroll', { 'ca-datatable__scroll--busy': isLoading && !isEmpty }]}
+        class="ca-datatable__scroll"
         role="region"
         aria-label={t().table.scrollRegion}
         tabindex="0"
-        aria-busy={isLoading ? 'true' : undefined}
+        aria-busy={load.busy}
         style:--ca-datatable-max-h={maxHeight ?? (windowed ? 'min(32rem, 70dvh)' : undefined)}
         bind:this={scrollEl}
         bind:clientHeight={viewport}
@@ -635,7 +656,7 @@
               </tr>
             {/each}
           </thead>
-          {#if isEmpty && isLoading}
+          {#if load.pending}
             <tbody class="ca-datatable__tbody" aria-hidden="true">
               {#each skeletonRows as n (n)}
                 <tr>
@@ -800,43 +821,6 @@
     }
     /* The base focus ring, drawn inside: the region is as wide as its card. */
     .ca-datatable__scroll { --ca-focus-offset: calc(-1 * var(--ca-focus-ring-offset)); }
-
-    /* ── Loading: a thin bar over the old rows, placeholder rows when there are none ── */
-    .ca-datatable__busy {
-      position: absolute;
-      inset: 0 0 auto 0;
-      z-index: 4;
-      height: var(--ca-space-0-5);
-      overflow: hidden;
-      background: var(--ca-action-hover);
-      pointer-events: none;
-    }
-    .ca-datatable__busy::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--ca-brand-main);
-      transform: translateX(-100%);
-      animation: ca-shimmer var(--ca-duration-loop) var(--ca-ease-standard) infinite;
-    }
-    .ca-datatable__scroll--busy .ca-datatable__tbody { opacity: 0.7; }
-    .ca-datatable__skeleton {
-      display: block;
-      width: 60%;
-      border-radius: var(--ca-radius-sm);
-      background: var(--ca-action-hover);
-      color: transparent;
-      user-select: none;
-      animation: ca-skeleton-pulse var(--ca-duration-loop) var(--ca-ease-standard) infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ca-datatable__busy::after { animation: none; transform: none; opacity: 0.5; }
-      .ca-datatable__skeleton { animation: none; }
-    }
-    @media (forced-colors: active) {
-      .ca-datatable__busy { background: CanvasText; }
-      .ca-datatable__skeleton { background: GrayText; }
-    }
 
     /* ── Table ────────────────────────────────────────────────────────────── */
     .ca-datatable__table {
@@ -1050,7 +1034,6 @@
 
     /* ── Cards (below md) ─────────────────────────────────────────────────── */
     .ca-datatable__cards { display: flex; flex-direction: column; min-width: 0; }
-    .ca-datatable__cards--busy { opacity: 0.7; }
     .ca-datatable__card-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
     .ca-datatable__card-skeleton { padding: var(--ca-space-4) var(--ca-space-3); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
     .ca-datatable__sort {
