@@ -7,7 +7,7 @@ import { docProse, jsDoc, oneLine, propName } from "./ast.ts";
 import { collectExports, type Found } from "./entries.ts";
 import type { ManifestExport } from "./exports.ts";
 import { extractExports } from "./exports.ts";
-import { layoutPick, polymorphicOwn } from "./layout-props.ts";
+import { layoutPick, omitOf, polymorphicOwn } from "./layout-props.ts";
 import { API_ENTRIES, LIB, ROOT } from "./paths.ts";
 import { restTargets } from "./rest.ts";
 import {
@@ -126,7 +126,7 @@ function interfaceMembers(sf: ts.SourceFile, inner: ts.InterfaceDeclaration): Pr
 				ts.isIdentifier(t.expression) && !t.typeArguments
 					? findDecl(sf, t.expression.text)
 					: undefined;
-			const picked = layoutPick(t);
+			const picked = layoutPick(t) ?? omitted(sf, t);
 			if (picked) inherited.push(...picked);
 			else if (base && ts.isInterfaceDeclaration(base.decl)) {
 				const up = interfaceMembers(base.sf, base.decl);
@@ -136,6 +136,16 @@ function interfaceMembers(sf: ts.SourceFile, inner: ts.InterfaceDeclaration): Pr
 		}
 	const members = [...inherited, ...inner.members];
 	return { members, ext: external.join(", ") || undefined };
+}
+
+/** `extends Omit<Base, 'a' | 'b'>` of an interface of the package: its members, less the omitted ones. */
+function omitted(sf: ts.SourceFile, t: ts.ExpressionWithTypeArguments) {
+	const omit = omitOf(t);
+	const base = omit && findDecl(sf, omit.base);
+	if (!base || !ts.isInterfaceDeclaration(base.decl)) return undefined;
+	return interfaceMembers(base.sf, base.decl).members.filter(
+		(m) => !omit.keys.has(m.name ? propName(m.name) : "")
+	);
 }
 
 /** Members of the `Props` interface/type alias, or of an inline type literal. */

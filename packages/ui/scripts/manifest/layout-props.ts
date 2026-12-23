@@ -49,3 +49,14 @@ export function polymorphicOwn(type: ts.TypeNode): ts.TypeElement[] | undefined 
 	const own = type.typeArguments?.[1];
 	return own && ts.isTypeReferenceNode(own) ? layoutPick(own) : undefined;
 }
+
+/** The base name and the omitted keys of `Omit<Base, 'a' | 'b'>`, or `undefined` for any other shape. */
+export function omitOf(t: ts.ExpressionWithTypeArguments) {
+	if (t.expression.getText() !== "Omit") return undefined;
+	const [base, keys] = t.typeArguments ?? [];
+	if (!base || !keys || !ts.isTypeReferenceNode(base) || base.typeArguments) return undefined;
+	const names = (ts.isUnionTypeNode(keys) ? keys.types : [keys]).map((k) =>
+		ts.isLiteralTypeNode(k) && ts.isStringLiteral(k.literal) ? k.literal.text : ""
+	);
+	return { base: base.typeName.getText(), keys: new Set(names) };
+}

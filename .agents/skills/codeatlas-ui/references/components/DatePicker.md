@@ -7,6 +7,25 @@ The installed package outranks this file: `get_component("DatePicker")` (MCP) an
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `label?` | `string` |  |  |
+| `hideLabel?` | `boolean` | `false` | Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. |
+| `width?` | `FieldWidth` |  | `full` (default), `auto`, `fit` or a CSS length (`--ca-field-width`). |
+| `description?` | `string` |  |  |
+| `error?` | `string` |  |  |
+| `disabled?` | `boolean` | `false` |  |
+| `required?` | `boolean` | `false` |  |
+| `readonly?` | `boolean` | `false` |  |
+| `locale?` | `string` | `'pt-BR'` |  |
+| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
+| `class?` | `string` | `''` |  |
+| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
+| `numberOfMonths?` | `number` | `1` |  |
+| `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
+| `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
+| `placeholder?` | `DateValue` |  | `bind:` Controls the visible month when empty. Bindable. |
+| `open?` | `boolean` | `false` | `bind:` Popover open state. Bindable. |
+| `triggerLabel?` | `string` |  | aria-label of the calendar button. |
 | `value?` | `V` |  | `bind:` Selected date. Bindable. A string is ISO text in and out (`""` is empty). |
 | `minValue?` | `DateInput` |  |  |
 | `maxValue?` | `DateInput` |  |  |
@@ -15,8 +34,6 @@ The installed package outranks this file: `get_component("DatePicker")` (MCP) an
 | `closeOnDateSelect?` | `boolean` | `true` |  |
 | `clearable?` | `boolean` | `false` | A "Clear date" button while there is a value: back to no date, `onchange(undefined)` (#1210). |
 | `onchange?` | `(value: DateOutput<V> \| undefined) => void` |  |  |
-
-Also accepts: `Omit<CalendarPickerBaseProps, 'minValue' \| 'maxValue'>`
 
 Forwards other attributes to `<div>`.
 
