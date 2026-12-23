@@ -112,8 +112,9 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
 		fg: "--ca-focus-ring-contrast",
 		on: "--ca-focus-ring",
 		min: 4.5,
-		use: "Label of a list or menu item under the keyboard",
+		use: "Label of a filled control focused by keyboard",
 	},
+	{ fg: "--ca-highlight-fg", on: "--ca-highlight-bg", min: 4.5, use: "Row under the keyboard" },
 	{
 		fg: "--ca-focus-ring",
 		on: "--ca-action-selected",

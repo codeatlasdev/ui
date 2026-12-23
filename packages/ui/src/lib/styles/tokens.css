@@ -374,6 +374,10 @@
   /* ── Action states (light) ───────────────────────────────────────────── */
   --ca-action-hover:       oklch(0.2 0 0 / 0.055);
   --ca-action-selected:    oklch(0.2 0 0 / 0.09);
+  /* The list or menu row under the keyboard: neutral, with an edge (base.css). Theme keys `highlight`, `highlightContrast`. */
+  --ca-highlight-bg: var(--ca-action-selected);
+  --ca-highlight-fg: var(--ca-text-primary);
+  --ca-highlight-danger: var(--ca-semantic-error);
   --ca-action-disabled:    oklch(0.2 0 0 / 0.30);
   --ca-action-disabled-bg: oklch(0.2 0 0 / 0.08);
 
@@ -442,6 +446,10 @@
   /* ── Action states (dark) ─────────────────────────────────────────────── */
   --ca-action-hover:       oklch(1 0 0 / 0.075);
   --ca-action-selected:    oklch(1 0 0 / 0.13);
+  /* The list or menu row under the keyboard: neutral, with an edge (base.css). Theme keys `highlight`, `highlightContrast`. */
+  --ca-highlight-bg: var(--ca-action-selected);
+  --ca-highlight-fg: var(--ca-text-primary);
+  --ca-highlight-danger: var(--ca-semantic-error);
   --ca-action-disabled:    oklch(1 0 0 / 0.30);
   --ca-action-disabled-bg: oklch(1 0 0 / 0.10);
 

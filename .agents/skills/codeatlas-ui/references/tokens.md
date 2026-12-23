@@ -175,6 +175,9 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-action-disabled-bg` | `oklch(0.2 0 0 / 0.08)` | `oklch(1 0 0 / 0.10)` |  |
 | `--ca-action-hover` | `oklch(0.2 0 0 / 0.055)` | `oklch(1 0 0 / 0.075)` |  |
 | `--ca-action-selected` | `oklch(0.2 0 0 / 0.09)` | `oklch(1 0 0 / 0.13)` |  |
+| `--ca-highlight-bg` | `var(--ca-action-selected)` |  | The list or menu row under the keyboard: neutral, with an edge (base.css). |
+| `--ca-highlight-danger` | `var(--ca-semantic-error)` |  |  |
+| `--ca-highlight-fg` | `var(--ca-text-primary)` |  |  |
 
 ## Edges by intent
 

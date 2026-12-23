@@ -115,8 +115,12 @@ export interface SchemeColors extends SeriesColors {
 	borderControl?: ColorValue;
 	/** Brand-coloured text: outlined and ghost labels, links, active nav (--ca-brand-text). Measured at 4.5:1 on every surface. Defaults to a value solved from the brand. */
 	brandText?: ColorValue;
-	/** Keyboard focus ring (--ca-focus-ring). Measured at 3:1 on every surface (WCAG 1.4.11). Defaults to a value solved from the brand. */
+	/** Keyboard focus ring (--ca-focus-ring) of buttons and fields; menu and listbox rows use `highlight`. Measured at 3:1 on every surface (WCAG 1.4.11). Defaults to a value solved from the brand. */
 	focusRing?: ColorValue;
+	/** Fill of the list or menu row under the keyboard (--ca-highlight-bg). Unset: the selected fill, neutral. Set it to the ring colour for a solid desktop-menu highlight. */
+	highlight?: ColorValue;
+	/** Text on `highlight` (--ca-highlight-fg). Unset with a `highlight`: white or ink, whichever reads better on it. */
+	highlightContrast?: ColorValue;
 	/** Hover fill of rows, items and ghost controls (--ca-action-hover); may be translucent. Text is measured over it. */
 	hover?: ColorValue;
 	/** Selected fill (--ca-action-selected); may be translucent. Text is measured over it. */
@@ -171,6 +175,8 @@ export const ROLE_TOKENS: Record<Exclude<keyof SchemeColors, "brand" | "series">
 	borderControl: "--ca-outline-control",
 	brandText: "--ca-brand-text",
 	focusRing: "--ca-focus-ring",
+	highlight: "--ca-highlight-bg",
+	highlightContrast: "--ca-highlight-fg",
 	hover: "--ca-action-hover",
 	selected: "--ca-action-selected",
 	floating: "--ca-surface-floating",
