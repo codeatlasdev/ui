@@ -10,6 +10,7 @@ QueryError: a failed data fetch, in the place of the content it could not load. 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `onretry?` | `() => void` |  | Called by the retry button, e.g. `() => query.refetch()` or `invalidate`. Without it there is no button. |
+| `error?` | `unknown` |  | The failure (`query.error`): title, text and whether retry is offered then follow `error.status` (401, 403, 404, other 4xx, 5xx), offline or a network failure. `error.userMessage`, when a string, is the text shown; `error.message` never is. |
 | `message?` | `string` |  | Replaces the default hint. |
 | `title?` | `string` |  | Replaces the default title. |
 | `retryLabel?` | `string` |  | Label of the retry button. |

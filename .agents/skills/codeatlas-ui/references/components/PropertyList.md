@@ -7,7 +7,7 @@ The installed package outranks this file: `get_component("PropertyList")` (MCP) 
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `label` | `string` |  | Title of the section. Names the list. |
+| `label?` | `string` |  | Title of the section. Names the list. Leave it out in a card that already has the title, with `aria-label` or `aria-labelledby`. |
 | `count?` | `number` |  | Number shown after the title (tabular numerals). |
 | `density?` | `'compact' \| 'comfortable'` | `'comfortable'` | `compact` is a 32px row, `comfortable` 36px. Set `--ca-property-row-height` to tune either. |
 | `collapsible?` | `boolean` | `false` | The header toggles the rows (`aria-expanded`). |
@@ -17,7 +17,7 @@ The installed package outranks this file: `get_component("PropertyList")` (MCP) 
 
 Snippets: `actions`: An icon button or link at the right of the header.; `children`: `PropertyRow`s.
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'children' \| 'class' \| 'aria-labelledby'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'children' \| 'class'>`
 
 Forwards other attributes to `<section>`.
 

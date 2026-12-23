@@ -2,15 +2,16 @@
   import { setContext, type Snippet } from 'svelte';
   import type { ComponentProps } from 'svelte';
   import { devWarn } from '../../utils/dev-warn.js';
-  import { KPI_CONTEXT } from '../Stat/context.js';
+  import { KPI_CONTEXT, type KpiContext } from '../Stat/context.js';
   import type { IconSource } from '../../types.js';
   import type { CatTone } from '../../theme/cat-tones.js';
   import IconSlot from '../IconSlot.svelte';
   import Card from '../Card/Card.svelte';
   import Stat from '../Stat/Stat.svelte';
+  import KpiNested from './KpiNested.svelte';
 
   /** Other attributes go to the root `<Card>`, which forwards them to its element. */
-  interface Props extends Omit<ComponentProps<typeof Card>, 'title' | 'value' | 'format' | 'currency' | 'animate' | 'unit' | 'hint' | 'trend' | 'trendTone' | 'icon' | 'iconStyle' | 'tone' | 'chart' | 'skeleton' | 'class' | 'elevation' | 'gap' | 'children'> {
+  interface Props extends Omit<ComponentProps<typeof Card>, 'title' | 'value' | 'format' | 'currency' | 'animate' | 'unit' | 'hint' | 'trend' | 'trendTone' | 'icon' | 'iconStyle' | 'tone' | 'chart' | 'skeleton' | 'onclick' | 'href' | 'class' | 'elevation' | 'gap' | 'children'> {
     title:   string;
     /** A help tip or small action right after the title, on its line: the card keeps its height. */
     labelEnd?: Snippet;
@@ -49,20 +50,39 @@
      * peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
      */
     chart?: Snippet;
+    /** Where the number leads: the whole card is the link, named by `title` and described by the value. */
+    href?: string;
+    /** Makes the whole card a button (with `href`, runs before the navigation). `labelEnd` controls stay clickable. */
+    onclick?: (event: MouseEvent) => void;
+    /** Accessible name of that link or button. Default: `title`; keep the title inside it. */
+    linkLabel?: string;
+    /** The query failed: the text (yours, or "Could not load") takes the number's place, at the same height. */
+    error?: boolean | string;
+    /** Shows a retry button beside the error. */
+    onretry?: () => void;
+    /** Under the number and the chart: a target bar, a note. */
+    footer?: Snippet;
     /** Loading placeholder: same size as the loaded card, announced as busy. */
     skeleton?: boolean;
     class?:  string;
   }
 
-  let { title, labelEnd, compact, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone, chart, skeleton = false, class: className = '', ...rest }: Props = $props();
+  let { title, labelEnd, compact, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone, chart, skeleton = false, href, onclick, linkLabel, error, onretry, footer, target, class: className = '', ...rest }: Props = $props();
 
   // Stat renders the `.ca-kpi__*` classes apps target while it sits inside a KpiCard.
-  setContext(KPI_CONTEXT, true);
+  setContext(KPI_CONTEXT, {
+    get href() { return href; },
+    get target() { return target; },
+    get onclick() { return onclick; },
+    get linkLabel() { return linkLabel; },
+    get error() { return error; },
+    get onretry() { return onretry; },
+  } satisfies KpiContext);
 
   const tile = $derived(iconStyle === 'tile');
 
   $effect(() => {
-    if (!skeleton && trend === undefined && hint === undefined)
+    if (!skeleton && !error && trend === undefined && hint === undefined)
       devWarn(
         'kpi-no-context',
         `<KpiCard title="${title}"> has no \`hint\` and no \`trend\`: a number alone does not say whether it is good. Add one line of context, or pass \`hint=""\` when it really stands alone.`
@@ -71,7 +91,7 @@
 </script>
 
 <!-- A KpiCard is a Stat inside a Card: the label, number and trend typography come from Stat. -->
-<Card {...rest} elevation={3} class="ca-kpi {className}" {skeleton} gap={chart ? 'md' : undefined}>
+<Card {...rest} elevation={3} class="ca-kpi {className}" {skeleton} gap={chart || footer ? 'md' : undefined} data-linked={href || onclick ? '' : undefined}>
   <div class="ca-kpi__inner" data-icon-style={icon && iconStyle === 'tile' ? 'tile' : undefined} data-tone={icon ? tone ?? (tile ? 'brand' : undefined) : undefined}>
     {#if icon && tile}
       <span class="ca-kpi__icon" aria-hidden="true">
@@ -86,7 +106,10 @@
     {/if}
   </div>
   {#if chart}
-    <div class="ca-kpi__chart">{@render chart()}</div>
+    <div class="ca-kpi__chart"><KpiNested children={chart} /></div>
+  {/if}
+  {#if footer}
+    <div class="ca-kpi__footer"><KpiNested children={footer} /></div>
   {/if}
 </Card>
 
@@ -102,8 +125,16 @@
       min-width: 0;
     }
 
+    /* #2492: a linked card is one target. The title's link covers it, so nothing in between may be positioned. */
+    :global(.ca-kpi[data-linked]) { position: relative; }
+    :global(.ca-kpi[data-linked]:hover) { --ca-surface-tint: linear-gradient(var(--ca-action-hover), var(--ca-action-hover)); }
+    :global(.ca-kpi[data-linked]:active) { --ca-surface-tint: linear-gradient(var(--ca-action-selected), var(--ca-action-selected)); }
+    .ca-kpi__inner:has(:global(.ca-x-stat-link)) { position: static; }
+    .ca-kpi__inner:has(:global(.ca-x-stat-link)) .ca-kpi__icon { inset-block-start: var(--ca-card-padding, var(--ca-space-5)); inset-inline-end: var(--ca-card-padding, var(--ca-space-5)); }
+    :global(.ca-kpi[data-linked]) :global(.ca-x-stat-label-end) { position: relative; z-index: 2; }
+
     /* A long amount at a larger text size stops growing before its card is wider than the page (#2237). */
-    .ca-kpi__inner :global(.ca-stat:not([data-compact]) .ca-stat__value) { font-size: min(var(--ca-stat-value-size), 12cqi); }
+    .ca-kpi__inner :global(.ca-stat:not([data-compact]) .ca-stat__value:not([data-error])) { font-size: min(var(--ca-stat-value-size), 12cqi); }
 
     /* The chart sizes itself to the card, so it must not size the card: without `contain` its canvas, set to the width
        it had, would keep the card from shrinking back (the card is at least as wide as its content, above). */

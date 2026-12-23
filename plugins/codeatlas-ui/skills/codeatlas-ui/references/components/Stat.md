@@ -35,10 +35,10 @@ Forwards other attributes to `<dl>`.
 
 Parts: `ca-stat` `ca-stat__hint` `ca-stat__label` `ca-stat__trend` `ca-stat__unit` `ca-stat__value`
 
-Internal (may change in any release): `ca-x-stat-compact` `ca-x-stat-full` `ca-x-stat-label-end`
+Internal (may change in any release): `ca-x-stat-compact` `ca-x-stat-full` `ca-x-stat-label-end` `ca-x-stat-link` `ca-x-stat-retry`
 
 Variables: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-size` `--ca-stat-value-weight`
 
-Data attributes: `data-align` (`center`), `data-compact`, `data-empty`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
+Data attributes: `data-align` (`center`), `data-compact`, `data-empty`, `data-error`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
 
 Tokens: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-weight`

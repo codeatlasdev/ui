@@ -53,7 +53,14 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
 
 `chart` is a snippet, usually `<TrendLine data={...} />` from the root entry: one SVG, no chart library, so a KPI row ships no ECharts. Use `<Sparkline>` from `@codeatlasdev/ui/charts` (it needs the `echarts` peer) when the line needs a tooltip. It is not a data prop because the charts subpath stays out of the core entry. The sparkline colour comes from its own `trend` (`"up"` is green), independent of `trendTone`: for a falling churn give the `Sparkline` `trend="up"`. Do not compose `Card` + `Stat` + `Sparkline` for this tile.
 
-**Context by default.** A number alone does not say whether it is good: give every card a `hint` or a `trend`. Dev builds warn once per title when a card has neither (silence it with `hint=""`). **Counting.** When `value` changes the number counts from the old one to the new in 350 ms with tabular numerals, so the width does not jump; the first render, `animate={false}` and `prefers-reduced-motion` skip it, and a screen reader hears the final value at once. **No data.** `value={null}` shows "No data" (`Sem dados` in pt-BR) in a card exactly as tall as one with a number. For a placeholder while loading see `KpiSkeleton` in [KpiGrid](/docs/layout/kpi-grid/).
+**Context by default.** A number alone does not say whether it is good: give every card a `hint` or a `trend`. Dev builds warn once per title when a card has neither (silence it with `hint=""`). **Counting.** When `value` changes the number counts from the old one to the new in 350 ms with tabular numerals, so the width does not jump; the first render, `animate={false}` and `prefers-reduced-motion` skip it, and a screen reader hears the final value at once. **Open the list behind it.** `href` (or `onclick`) makes the whole card one link, named by the title and described by the value; `labelEnd` controls stay clickable. **Failed query.** `error` (`true` or your message) takes the number's place at the same height, and `onretry` adds a retry button, so a failure never reads as "No data".
+
+```svelte
+<KpiCard title="Open invoices" value={data?.open ?? null} href="/invoices?status=open"
+  skeleton={query.isPending} error={query.isError} onretry={query.refetch} />
+```
+
+**No data.** `value={null}` shows "No data" (`Sem dados` in pt-BR) in a card exactly as tall as one with a number. For a placeholder while loading see `KpiSkeleton` in [KpiGrid](/docs/layout/kpi-grid/).
 
 <Props rows={[
   { name: "title", type: "string", description: "Metric name." },
@@ -71,6 +78,12 @@ Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on 
   { name: "iconStyle", type: "'corner' | 'tile'", default: "'corner'", description: "`corner`: the bare 16px icon in the top corner. `tile`: a tinted rounded square above the label, with the large number size." },
   { name: "tone", type: "'brand' | 'success' | 'warning' | 'error'", default: "'brand'", description: "Tint of the icon tile (`iconStyle=\"tile\"` only)." },
   { name: "chart", type: "Snippet", description: "A chart under the number, usually a `TrendLine` (no chart library), or the charts `Sparkline` for a tooltip. Give it an accessible name when it carries information." },
+  { name: "href", type: "string", description: "The whole card is this link." },
+  { name: "onclick", type: "(event: MouseEvent) => void", description: "The whole card is a button; with `href` it runs before the navigation." },
+  { name: "linkLabel", type: "string", description: "Accessible name of the link or button. Default: `title`." },
+  { name: "error", type: "boolean | string", description: "The query failed: the text takes the number's place at the same height." },
+  { name: "onretry", type: "() => void", description: "A retry button beside the error." },
+  { name: "footer", type: "Snippet", description: "Under the number and the chart, such as a target bar." },
   { name: "skeleton", type: "boolean", default: "false", description: "Loading placeholder with the exact size of the loaded card. See Skeleton." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

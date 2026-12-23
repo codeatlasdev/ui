@@ -66,7 +66,10 @@ describe("styling contract (#381)", () => {
 
 	it("keeps the component-scoped variables of Card and Progress", () => {
 		expect(styling("Card")?.variables).toContain("--ca-card-gap");
-		expect(styling("Progress")?.data).toEqual([{ name: "data-size", values: ["lg", "md", "sm"] }]);
+		expect(styling("Progress")?.data).toContainEqual({
+			name: "data-size",
+			values: ["lg", "md", "sm"],
+		});
 	});
 
 	it("never lists a variable that is a global token, and never an unstable part as stable", () => {

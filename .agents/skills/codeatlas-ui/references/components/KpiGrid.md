@@ -11,6 +11,8 @@ KpiGrid: a row of KpiCards (or any equal-weight tiles) that never ends on a part
 |---|---|---|---|
 | `gap?` | `number \| string` |  |  |
 | `dense?` | `boolean` | `false` | Odd counts keep 2 columns on a narrow container; the last tile spans the last row (#1240). |
+| `min?` | `string` |  | Smallest tile width (`'11.5rem'`): as many equal columns as fit, whatever the tile count. |
+| `columns?` | `LayoutProps['columns']` |  | A fixed column count, as `Grid`: `6` or `{ base: 2, lg: 6 }` (viewport breakpoints). Wins over `min`. |
 | `variant?` | `'cards' \| 'strip'` | `'cards'` | `'cards'` (default) or `'strip'`: one surface, the cells separated by dividers. |
 | `class?` | `string` | `''` |  |
 
@@ -20,6 +22,8 @@ Also accepts: `Omit<ComponentProps<typeof Card>, 'class' \| 'children' \| 'gap' 
 
 Forwards other attributes to its root element or `<div>`.
 
-Parts: `ca-card` `ca-kpi` `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid--strip` `ca-kpi-grid__grid` `ca-stat`
+Parts: `ca-card` `ca-kpi` `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid--strip` `ca-kpi-grid__grid`
 
-Variables: `--ca-card-radius` `--ca-card-shadow` `--ca-stat-gap` `--ca-stat-value-size`
+Variables: `--ca-card-radius` `--ca-card-shadow` `--ca-kpi-grid-min` `--ca-stat-gap` `--ca-stat-value-size`
+
+Data attributes: `data-auto`, `data-min`

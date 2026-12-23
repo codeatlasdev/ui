@@ -1,10 +1,11 @@
 {
-	"summary": "Four determinate progress bars at 25, 50, 75 and 100 percent, each with a percent label.",
+	"summary": "Determinate progress bars at 25, 50, 75 and 100 percent, and one over its limit with an error tone and a target tick.",
 	"use": "Showing known completion, such as quota used or onboarding steps done.",
 	"spec": [
 		"`{#each [25, 50, 75, 100] as v}` renders one row per value",
 		"`<Progress value={v} label=\"{v} percent\" />` gives each bar an accessible label",
 		"Text `{v}%` shown beside each bar",
+		"`<Progress value={112} marker={80} meter tone=\"error\" label=\"Budget used\" />` is over budget",
 		"Column has `max-width: 480px`"
 	],
 	"tags": ["progress", "determinate", "value", "percent", "label"],

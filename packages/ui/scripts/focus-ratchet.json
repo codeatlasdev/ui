@@ -48,5 +48,10 @@
 		"focus": 1,
 		"outlineNone": 1,
 		"why": "The one opt-out of the ring for anchored layers: the layer box (`tabindex=-1`) and the rows of a menu or listbox (roving focus) take focus from the layer engine and show it with a highlight fill, not a ring around the panel. Controls inside a layer keep the ring."
+	},
+	"components/ListItem/ListItem.svelte": {
+		"focus": 2,
+		"outlineNone": 0,
+		"why": "the title's link covers the row, so the row's ring is drawn by its ::after and the title's own is hidden"
 	}
 }

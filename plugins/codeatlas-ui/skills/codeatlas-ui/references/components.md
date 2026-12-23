@@ -197,6 +197,8 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [LineChart](./components/LineChart.md) | `@codeatlasdev/ui/charts` |  |
 | [LinkCard](./components/LinkCard.md) | `@codeatlasdev/ui` |  |
 | [LiquidGlass](./components/LiquidGlass.md) | `@codeatlasdev/ui` |  |
+| [ListGroup](./components/ListGroup.md) | `@codeatlasdev/ui` |  |
+| [ListItem](./components/ListItem.md) | `@codeatlasdev/ui` |  |
 | [ListSkeleton](./components/ListSkeleton.md) | `@codeatlasdev/ui` |  |
 | [LiveList](./components/LiveList.md) | `@codeatlasdev/ui` |  |
 | [LoadingBoundary](./components/LoadingBoundary.md) | `@codeatlasdev/ui` |  |
@@ -355,6 +357,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [StoryViewer](./components/StoryViewer.md) | `@codeatlasdev/ui/social` |  |
 | [StreamControls](./components/StreamControls.md) | `@codeatlasdev/ui` |  |
 | [StrikeThrough](./components/StrikeThrough.md) | `@codeatlasdev/ui` |  |
+| [SummaryLine](./components/SummaryLine.md) | `@codeatlasdev/ui` |  |
 | [Surface](./components/Surface.md) | `@codeatlasdev/ui` | Surface — the one painted container every card, panel and sheet is built on. |
 | [SurfacePanel](./components/SurfacePanel.md) | `@codeatlasdev/ui` | SurfacePanel — a raised `<section>` (elevation 2; with an accessible name it is a region landmark) for a labe… |
 | [SwatchGroup](./components/SwatchGroup.md) | `@codeatlasdev/ui` |  |

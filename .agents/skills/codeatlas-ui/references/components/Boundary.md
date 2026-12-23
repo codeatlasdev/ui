@@ -7,14 +7,17 @@ The installed package outranks this file: `get_component("Boundary")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `resource` | `Resource<T>` |  | What to draw: a `createResource(...)`. |
+| `resource?` | `Resource<T>` |  | What to draw: a `createResource(...)`. Pass this or `query`. |
+| `query?` | `BoundaryQuery<T>` |  | What to draw, from any loader with `data`, `error`, `isPending` and `refetch()` (a TanStack Query result as it is). Data on screen stays while it refetches and when a refetch fails. |
+| `emptyWhen?` | `(data: T) => boolean` |  | With `query`: true when the data has nothing to show. |
+| `errorTitle?` | `string` |  | Title of the default error state: what could not be loaded. |
 | `shape?` | `BoundaryShape` | `'list:3'` | Final shape of the content, so the skeleton has its geometry. |
 | `delay?` | `number` | `1000` | Wait this long (ms) before the skeleton shows. |
 | `label?` | `string` |  | Accessible name of the busy region. Default: a localised "Loading…". |
 | `emptyLabel?` | `string` |  | Title of the default empty state and the message announced when the resource is empty. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `children` (`Snippet<[T]>`): The content, given the data.; `loading`: Replaces the skeleton. It is still hidden until `delay`, so give it the geometry of the content.; `empty`: The resource is a collection (or `isEmpty` says so) and holds nothing. Without it a collection warns in dev.; `error` (`Snippet<[unknown, () => void]>`): A failed load. Gets the error and `retry`. Default: `QueryError` with a retry button.
+Snippets: `children` (`Snippet<[T]>`): The content, given the data.; `loading`: Replaces the skeleton. It is still hidden until `delay`, so give it the geometry of the content.; `empty`: The resource is a collection (or `isEmpty` says so) and holds nothing. Without it a collection warns in dev.; `error` (`Snippet<[unknown, () => void]>`): A failed load. Gets the error and `retry`. Default: `QueryError` for that error.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'resource' \| 'aria-busy' \| 'aria-label' \| 'role'>`
 
@@ -26,4 +29,4 @@ Variables: `--ca-boundary-card` `--ca-boundary-gap` `--ca-boundary-row`
 
 Data attributes: `data-shown` (`false`)
 
-Tokens: `--ca-boundary-gap`
+Tokens: `--ca-boundary-card` `--ca-boundary-gap` `--ca-boundary-row`

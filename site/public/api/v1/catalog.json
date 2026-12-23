@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 477,
+	"count": 464,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5098",
-			"count": 117
+			"last": "5079",
+			"count": 106
 		},
 		{
 			"slug": "surfaces",
@@ -23,26 +23,26 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5083",
+			"last": "5093",
 			"count": 82
 		},
 		{
 			"slug": "navigation",
 			"first": "146",
-			"last": "5097",
-			"count": 42
+			"last": "5036",
+			"count": 41
 		},
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5095",
+			"last": "5081",
 			"count": 78
 		},
 		{
 			"slug": "charts",
 			"first": "190",
-			"last": "5084",
-			"count": 31
+			"last": "219",
+			"count": 30
 		},
 		{
 			"slug": "foundation",
@@ -7106,7 +7106,7 @@
 			"summary": "A medium dialog containing an invite form with name, email and role fields and a Send invite button disabled until name and email are filled.",
 			"use": "Short create or invite flows that collect a few fields without leaving the page.",
 			"spec": [
-				"`<Dialog bind:open title=\"Invite team member\" size=\"md\" mobile=\"sheet\">`",
+				"`<Dialog bind:open title=\"Invite team member\" size=\"md\">`",
 				"Fields stacked in `<Stack gap=\"3.5\">`: two `<TextField` (Full name, Email with `type=\"email\"`) using `bind:value={name}` and `bind:value={email}`",
 				"`<Select label=\"Role\" bind:value={role} options={roleOpts}` with three options: Admin, Editor, Viewer",
 				"`let role = $state('viewer')` is the default role",
@@ -7813,12 +7813,13 @@
 			"slug": "determinate",
 			"title": "Determinate",
 			"description": "An explicit value from 0 to max (100 by default).",
-			"summary": "Four determinate progress bars at 25, 50, 75 and 100 percent, each with a percent label.",
+			"summary": "Determinate progress bars at 25, 50, 75 and 100 percent, and one over its limit with an error tone and a target tick.",
 			"use": "Showing known completion, such as quota used or onboarding steps done.",
 			"spec": [
 				"`{#each [25, 50, 75, 100] as v}` renders one row per value",
 				"`<Progress value={v} label=\"{v} percent\" />` gives each bar an accessible label",
 				"Text `{v}%` shown beside each bar",
+				"`<Progress value={112} marker={80} meter tone=\"error\" label=\"Budget used\" />` is over budget",
 				"Column has `max-width: 480px`"
 			],
 			"tags": [
@@ -15069,14 +15070,14 @@
 			"slug": "four-cards",
 			"title": "Four cards",
 			"description": "Four across, then 2 x 2, then one column.",
-			"summary": "A KpiGrid holding four KPI cards: Revenue, Users, Growth and Uptime, each with a trend and icon.",
+			"summary": "A KpiGrid holding four KPI cards: Revenue, Users, Growth and Uptime, two of them links and one a failed query with a retry.",
 			"use": "A full-width row of headline metrics at the top of a dashboard.",
 			"spec": [
 				"`<KpiGrid>` with 4 `KpiCard` items",
-				"`<KpiCard title=\"Revenue\" value=\"$112k\" trend={18.4} icon={DollarSign} />`",
-				"`<KpiCard title=\"Users\" value=\"24.8k\" trend={12.1} icon={Users} />`",
+				"`<KpiCard title=\"Revenue\" value=\"$112k\" trend={18.4} icon={DollarSign} href=\"?open=revenue\" />`",
+				"`<KpiCard title=\"Users\" value=\"24.8k\" trend={12.1} icon={Users} href=\"?open=users\" />`",
 				"`<KpiCard title=\"Growth\" value=\"34\" unit=\"%\" trend={5.6} icon={TrendingUp} />`",
-				"`<KpiCard title=\"Uptime\" value=\"99.9\" unit=\"%\" trend={0.1} icon={Activity} />`"
+				"`<KpiCard title=\"Uptime\" value={null} hint=\"Last 30 days\" icon={Activity} error onretry={() => {}} />` (a failed query)"
 			],
 			"tags": [
 				"kpi-grid",
@@ -27529,20 +27530,22 @@
 			"slug": "type-to-confirm",
 			"title": "Type to confirm",
 			"description": "children renders a field under the description, confirmDisabled keeps Confirm off until the key matches, description takes a snippet for rich text, and confirmProps tags the button for tests.",
-			"summary": "A destructive alert dialog opened from its own trigger; Confirm stays disabled until the key is typed.",
+			"summary": "A destructive alert dialog with a rich description and a TextField body; Confirm stays disabled until the key is typed.",
 			"use": "Irreversible deletes that need a deliberate confirmation, such as typing the item key.",
 			"spec": [
-				"`<AlertDialog` without a bound open state: `{#snippet triggerChild(props)}` renders `<Button {...props} variant=\"destructive\">` labelled `Delete {key}` with a `<Trash2 size={14} />` leading icon",
-				"`title=\"Delete {key}?\"`, `confirmLabel=\"Delete\"`, `cancelVariant=\"outlined\"`, `destructive` and `typeToConfirm={key}` where `const key = 'PRJ-42'`",
-				"`confirmProps={{ 'data-testid': 'confirm-delete' }}`",
+				"Trigger `<Button variant=\"destructive\"` labelled `Delete {key}` with a `<Trash2 size={14} />` leading icon; it resets `typed = ''` and opens the dialog",
+				"`<AlertDialog` with `bind:open`, `title=\"Delete {key}?\"`, `confirmLabel=\"Delete\"`, `cancelVariant=\"outlined\"` and `destructive`",
+				"`confirmDisabled={typed !== key}` where `const key = 'PRJ-42'`, and `confirmProps={{ 'data-testid': 'confirm-delete' }}`",
 				"`{#snippet description()}` renders `This removes <strong>3 linked records</strong> too and cannot be undone.`",
+				"Body is `<TextField label=\"Type {key} to confirm\" bind:value={typed} />`",
 				"`onconfirm` sets `deleted = true`, which shows `{key} deleted.` in a `<span class=\"out\" aria-live=\"polite\">`"
 			],
 			"tags": [
 				"alert-dialog",
 				"type-to-confirm",
-				"trigger",
+				"confirm-disabled",
 				"destructive",
+				"children",
 				"confirm-props"
 			],
 			"shape": "wide",
@@ -27569,7 +27572,8 @@
 				"cost": "css",
 				"components": [
 					"AlertDialog",
-					"Button"
+					"Button",
+					"TextField"
 				],
 				"aliases": [
 					"typed confirmation",
@@ -27591,14 +27595,16 @@
 			},
 			"components": [
 				"AlertDialog",
-				"Button"
+				"Button",
+				"TextField"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"AlertDialog",
-						"Button"
+						"Button",
+						"TextField"
 					]
 				}
 			],
@@ -41313,111 +41319,25 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5080",
-			"group": "inputs",
-			"page": "file-upload",
-			"variant": "Upload",
-			"slug": "upload-reorder-and-cover",
-			"title": "Upload, reorder and cover",
-			"description": "",
-			"summary": "A FileUpload that sends each photo, shows progress and keeps a reorderable gallery with a cover.",
-			"use": "Product photos, banners and attachments that go to a server or a signed URL.",
+			"id": "5081",
+			"group": "layout",
+			"page": "summary-line",
+			"variant": "Today",
+			"slug": "today",
+			"title": "Today",
+			"description": "Linked parts, the empty sentence and the loading line.",
+			"summary": "One line of linked facts with a tone icon each, the empty sentence and the loading placeholder.",
+			"use": "Above a list or on a dashboard: what needs attention since the last visit, each fact linking to the filtered rows.",
 			"spec": [
-				"`upload` calls `onprogress(done / 5)`",
-				"`bind:value={photos}`",
-				"`multiple`, `capture`, `reorderable`, `cover`",
-				"`accept=\"image/*\"`"
+				"`parts={[` reads as one sentence",
+				"`empty` is said with no parts",
+				"`loading` keeps one line of height"
 			],
 			"tags": [
-				"file-upload",
-				"upload",
-				"progress",
-				"gallery",
-				"reorder",
-				"camera"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"drag",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"FileUpload"
-				],
-				"aliases": [
-					"upload to s3",
-					"presigned upload",
-					"attachments",
-					"image gallery"
-				],
-				"related": [
-					"021"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"FileUpload"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"FileUpload",
-						"UploadContext"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/file-upload#upload-reorder-and-cover",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5082",
-			"group": "display",
-			"page": "data-table",
-			"variant": "Orders",
-			"slug": "orders-list",
-			"title": "Orders list",
-			"description": "URL state, filters, selection, side panel, background refetch and totals.",
-			"summary": "An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.",
-			"use": "A server-paged list screen such as orders, invoices or tickets.",
-			"spec": [
-				"`useTableState({ sort: \"id\", desc: true, pageSize: 10, filters: [\"status\"] })` keeps page, sort, search and filters in the URL",
-				"`{...table.props}` wires `DataTable`, `table.input` is the query input",
-				"`sortableHeaders`, `meta: { align: \"end\" }` and `footer` need no header components or CSS",
-				"`refreshing={refetching}` never dims rows"
-			],
-			"tags": [
-				"orders-list",
-				"server-table",
-				"url-state",
-				"bulk-actions",
-				"totals"
+				"summary-line",
+				"since-your-last-visit",
+				"facts",
+				"status"
 			],
 			"shape": "wide",
 			"index": {
@@ -41431,13 +41351,92 @@
 				],
 				"motion": "subtle",
 				"interaction": [
-					"keyboard",
 					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"SummaryLine"
+				],
+				"aliases": [
+					"summary line",
+					"since your last visit",
+					"attention strip"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"SummaryLine"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"SummaryLine"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/summary-line#today",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5092",
+			"group": "display",
+			"page": "list-item",
+			"variant": "Payments",
+			"slug": "payments",
+			"title": "Payments",
+			"description": "Status dot, meta line, amount, badge and an action per row; the open one is marked.",
+			"summary": "A grouped list of payments: status dot, payee, meta line, amount, badge and a receipt button, the open one marked and a loading row.",
+			"use": "A transaction list, inbox, activity feed, search result or grouped phone list where each row has a title, a few facts, a trailing value and its own actions.",
+			"spec": [
+				"`<ListGroup label=\"Recent payments\" variant=\"inset\">` is the named list with dividers",
+				"`<ListItem title={p.payee} description={p.note}` makes the whole row the target",
+				"`leading`, `badge` and `actions` snippets stay separate from the row's own target",
+				"`<ListItem title=\"Loading\" skeleton />` keeps the row height"
+			],
+			"tags": [
+				"list",
+				"list-row",
+				"transaction-list",
+				"inbox",
+				"grouped-list",
+				"activity"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard",
 					"hover"
 				],
 				"layout": "single-column",
 				"colorMode": "both",
-				"density": "regular",
+				"density": "compact",
 				"tech": [
 					"css"
 				],
@@ -41445,16 +41444,15 @@
 				"components": [
 					"Badge",
 					"Button",
-					"DataTable",
-					"DataTableFacetedFilter",
-					"Drawer",
-					"PropertyList",
-					"PropertyRow"
+					"ListGroup",
+					"ListItem",
+					"PulseDot"
 				],
 				"aliases": [
-					"orders list",
-					"admin list",
-					"server side table"
+					"list row",
+					"transaction list",
+					"inbox row",
+					"grouped list"
 				],
 				"related": [],
 				"a11y": {
@@ -41469,11 +41467,9 @@
 			"components": [
 				"Badge",
 				"Button",
-				"Drawer",
-				"PropertyList",
-				"PropertyRow",
-				"DataTable",
-				"DataTableFacetedFilter"
+				"ListGroup",
+				"ListItem",
+				"PulseDot"
 			],
 			"imports": [
 				{
@@ -41481,79 +41477,64 @@
 					"names": [
 						"Badge",
 						"Button",
-						"Drawer",
-						"PropertyList",
-						"PropertyRow"
-					]
-				},
-				{
-					"from": "@codeatlasdev/ui/table",
-					"names": [
-						"createCaColumnHelper",
-						"DataTable",
-						"DataTableFacetedFilter",
-						"useTableState"
+						"ListGroup",
+						"ListItem",
+						"PulseDot"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#orders-list",
-			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
+			"demo": "https://ui.codeatlas.com.br/docs/display/list-item#payments",
+			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5083",
+			"id": "5093",
 			"group": "display",
-			"page": "spreadsheet-grid",
-			"variant": "Editable",
-			"slug": "editable-shape",
-			"title": "Editable shape",
-			"description": "Rename headers, add, remove, move and highlight rows.",
-			"summary": "A price table whose rows and columns the user adds, removes, renames, moves and highlights.",
-			"use": "A reference table people maintain by hand: price lists, size tables, rate cards.",
+			"page": "list-item",
+			"variant": "Sortable",
+			"slug": "reorderable",
+			"title": "Reorderable",
+			"description": "Drag a row or use its menu; the open one is marked.",
+			"summary": "Rows that can be reordered, with the open one marked.",
+			"use": "A list of sections or steps the user reorders and picks one of.",
 			"spec": [
-				"`editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in",
-				"`onStructureChange={(next) => ({ columns, rows } = next)}` applies every change of shape"
+				"`<ListItem title={s.name} current={open === s.id}` marks the selected row",
+				"`<SortableList {items} label=\"Sections\" variant=\"rows\"` owns the grip and the menu"
 			],
 			"tags": [
-				"spreadsheet",
-				"editable-table",
-				"add-column",
-				"add-row",
-				"price-table"
-			],
-			"names": [
-				"Spreadsheet grid",
-				"Price table",
-				"Grade de planilha",
-				"Tabela de preços"
+				"sortable-list",
+				"list",
+				"selected-row"
 			],
 			"shape": "wide",
 			"index": {
 				"kind": "component",
 				"subtype": "display",
 				"industry": [
-					"e-commerce"
+					"saas"
 				],
 				"style": [
 					"default"
 				],
 				"motion": "subtle",
 				"interaction": [
+					"press",
 					"keyboard",
-					"press"
+					"hover"
 				],
 				"layout": "single-column",
 				"colorMode": "both",
-				"density": "regular",
+				"density": "compact",
 				"tech": [
 					"css"
 				],
 				"cost": "css",
 				"components": [
-					"SpreadsheetGrid"
+					"ListItem",
+					"SortableList"
 				],
 				"aliases": [
-					"editable table add column"
+					"reorderable list"
 				],
 				"related": [],
 				"a11y": {
@@ -41566,1051 +41547,20 @@
 				}
 			},
 			"components": [
-				"SpreadsheetGrid"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui/table",
-					"names": [
-						"SpreadsheetGrid",
-						"SpreadsheetChange",
-						"SpreadsheetColumn",
-						"SpreadsheetRow"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape",
-			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
-		},
-		{
-			"id": "5084",
-			"group": "charts",
-			"page": "heatmap",
-			"variant": "Grid",
-			"slug": "matrix-of-states",
-			"title": "Matrix of states",
-			"description": "Tones with icons, a legend and selectable cells.",
-			"summary": "A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.",
-			"use": "A goal grid or daily status strip where a click opens the detail.",
-			"spec": [
-				"`<MatrixGrid`",
-				"`label=\"Daily goal\"`",
-				"`legend={[`",
-				"`onselect={(r, c) => (picked = `${people[r]}, day ${days[c]}`)}`"
-			],
-			"tags": [
-				"matrix-grid",
-				"cohort",
-				"day-strip",
-				"goal",
-				"status",
-				"selection"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "chart",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"MatrixGrid"
-				],
-				"aliases": [
-					"cohort table",
-					"day strip",
-					"goal grid"
-				],
-				"related": [
-					"198",
-					"200",
-					"205"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"MatrixGrid"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui/charts",
-					"names": [
-						"MatrixGrid"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states",
-			"needs": "@codeatlasdev/ui@5.1.0 + echarts"
-		},
-		{
-			"id": "5085",
-			"group": "inputs",
-			"page": "money-input",
-			"variant": "Autosave",
-			"slug": "saving-in-place",
-			"title": "Saving in place",
-			"description": "",
-			"summary": "An amount and a number that save on blur and Enter.",
-			"use": "Editing one value in place without a form.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`class=\"stack\"`",
-				"`label=\"Balance\"`"
-			],
-			"tags": [
-				"money-input",
-				"autosave",
-				"inline edit",
-				"onsave"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"MoneyInput",
-					"NumberField"
-				],
-				"aliases": [
-					"autosave",
-					"inline edit"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"NumberField",
-				"MoneyInput"
+				"ListItem",
+				"SortableList"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"NumberField"
-					]
-				},
-				{
-					"from": "@codeatlasdev/ui/forms",
-					"names": [
-						"MoneyInput"
+						"ListItem",
+						"SortableList"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#saving-in-place",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5086",
-			"group": "inputs",
-			"page": "date-picker",
-			"variant": "RangeButton",
-			"slug": "range-as-a-button",
-			"title": "Range as a button",
-			"description": "",
-			"summary": "A small button that shows the period and opens presets and the calendar.",
-			"use": "A date filter in a toolbar or report header.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`trigger=\"button\"`",
-				"`size=\"sm\"`"
-			],
-			"tags": [
-				"date-picker",
-				"date filter button",
-				"date range",
-				"toolbar"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"DateRangePicker"
-				],
-				"aliases": [
-					"date filter button",
-					"date range"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"DateRangePicker"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"DateRangePicker"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5087",
-			"group": "inputs",
-			"page": "switch",
-			"variant": "Described",
-			"slug": "with-a-description",
-			"title": "With a description",
-			"description": "",
-			"summary": "A switch with a line that explains it.",
-			"use": "A setting inside a form.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`label=\"Alerts\"`",
-				"`description=\"An e-mail when a proposal is answered.\"`"
-			],
-			"tags": [
-				"switch",
-				"setting",
-				"description",
-				"toggle"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"Switch"
-				],
-				"aliases": [
-					"setting",
-					"description"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"Switch"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"Switch"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#with-a-description",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5088",
-			"group": "inputs",
-			"page": "select",
-			"variant": "Swatch",
-			"slug": "colour-swatches",
-			"title": "Colour swatches",
-			"description": "",
-			"summary": "Colour swatches beside the names in a Select and a ToggleGroup.",
-			"use": "Choosing the colour of a stage or a tag.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`label=\"Stage colour\"`",
-				"`options={colours}`"
-			],
-			"tags": [
-				"select",
-				"colour swatch",
-				"color picker",
-				"toggle group"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"Select",
-					"ToggleGroup"
-				],
-				"aliases": [
-					"colour swatch",
-					"color picker"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"Select",
-				"ToggleGroup"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"Select",
-						"ToggleGroup"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#colour-swatches",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5089",
-			"group": "inputs",
-			"page": "number-field",
-			"variant": "Required",
-			"slug": "never-empty",
-			"title": "Never empty",
-			"description": "",
-			"summary": "A number field that never ends up empty.",
-			"use": "A limit that must always hold a number.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`label=\"Days\"`",
-				"`min={1}`"
-			],
-			"tags": [
-				"number-field",
-				"required number",
-				"limits",
-				"keep value"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"NumberField"
-				],
-				"aliases": [
-					"required number",
-					"limits"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"NumberField"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"NumberField"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5090",
-			"group": "inputs",
-			"page": "date-picker",
-			"variant": "IsoStrings",
-			"slug": "bound-to-text",
-			"title": "Bound to text",
-			"description": "",
-			"summary": "Date fields that take and answer ISO strings.",
-			"use": "Forms of an app whose API sends dates as text.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`label=\"Day\"`",
-				"`value={day}`"
-			],
-			"tags": [
-				"date-picker",
-				"iso string",
-				"date range",
-				"json api"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"DatePicker",
-					"DateRangePicker"
-				],
-				"aliases": [
-					"iso string",
-					"date range"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"DatePicker",
-				"DateRangePicker"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"DatePicker",
-						"DateRangePicker"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#bound-to-text",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5091",
-			"group": "inputs",
-			"page": "checkbox-group",
-			"variant": "Cards",
-			"slug": "cards",
-			"title": "Cards",
-			"description": "",
-			"summary": "Multiple choice cards with price, description and a reason on the one that is sold out.",
-			"use": "Buying extras or formats where each option has a price.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`label=\"Formats\"`",
-				"`variant=\"cards\"`"
-			],
-			"tags": [
-				"checkbox-group",
-				"option cards",
-				"multiple choice",
-				"price cards"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"CheckboxGroup"
-				],
-				"aliases": [
-					"option cards",
-					"multiple choice"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"CheckboxGroup"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"CheckboxGroup"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox-group#cards",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5094",
-			"group": "inputs",
-			"page": "step-wizard",
-			"variant": "ListSave",
-			"slug": "saving-each-item",
-			"title": "Saving each item",
-			"description": "",
-			"summary": "A list step that saves each item, keeps what was typed on a refusal and adds a field as the person types.",
-			"use": "Order and proposal wizards whose lines are saved to a server one at a time.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`class=\"frame\"`",
-				"`type=\"button\"`"
-			],
-			"tags": [
-				"step-wizard",
-				"step list",
-				"async add",
-				"wizard"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"StepWizard"
-				],
-				"aliases": [
-					"step list",
-					"async add"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"StepWizard"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui/forms",
-					"names": [
-						"StepWizard",
-						"createStepForm"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/step-wizard#saving-each-item",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5095",
-			"group": "layout",
-			"page": "auth-layout",
-			"variant": "SignIn",
-			"slug": "sign-in",
-			"title": "Sign in",
-			"description": "Submit a wrong password to see the refusal on its field.",
-			"summary": "A sign-in card: a provider button, email and password, a refusal shown under its field and links to reset or register.",
-			"use": "The sign-in screen of an app, inside AuthLayout.",
-			"spec": [
-				"`<AuthCard title=\"Sign in\">` wraps the form, which has one `providers` entry `Continue with SSO`",
-				"`onsubmit={signIn}` waits 600 ms and refuses the `password` field unless it is `demo`",
-				"`forgotHref=\"#forgot\"` and `signUpHref=\"#register\"`"
-			],
-			"tags": [
-				"auth",
-				"sign-in",
-				"login",
-				"form",
-				"password"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "layout",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"keyboard",
-					"press"
-				],
-				"layout": "stack",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"AuthCard",
-					"AuthForm"
-				],
-				"aliases": [
-					"login page",
-					"sign in form"
-				],
-				"related": [],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"AuthCard",
-				"AuthForm"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"AuthCard",
-						"AuthForm",
-						"AuthFormValues"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/layout/auth-layout#sign-in",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5096",
-			"group": "inputs",
-			"page": "combobox",
-			"variant": "Inline",
-			"slug": "on-the-page",
-			"title": "On the page",
-			"description": "",
-			"summary": "A searchable list kept on the page, with 200 virtualised options.",
-			"use": "A long catalogue beside its result, or a full step on a phone.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`label=\"Size\"`",
-				"`name=\"size\"`"
-			],
-			"tags": [
-				"combobox",
-				"listbox",
-				"inline list",
-				"searchable list"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"Combobox"
-				],
-				"aliases": [
-					"listbox",
-					"inline list"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"Combobox"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"Combobox"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#on-the-page",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5097",
-			"group": "navigation",
-			"page": "stepper",
-			"variant": "Stages",
-			"slug": "stages-of-a-record-dots-and-bar",
-			"title": "Stages of a record, dots and bar",
-			"description": "",
-			"summary": "The stages of a record as dots, a refused one, and a thin bar for a list card.",
-			"use": "Status of a request, a return or a payment in a card or a record page.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`class=\"stack\"`",
-				"`steps={stages}`"
-			],
-			"tags": [
-				"stepper",
-				"stages",
-				"status bar",
-				"progress"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "navigation",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"Stepper"
-				],
-				"aliases": [
-					"stages",
-					"status bar"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"Stepper"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"Stepper"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/navigation/stepper#stages-of-a-record-dots-and-bar",
-			"needs": "@codeatlasdev/ui@5.1.0"
-		},
-		{
-			"id": "5098",
-			"group": "inputs",
-			"page": "text-field",
-			"variant": "Large",
-			"slug": "large-for-public-forms",
-			"title": "Large, for public forms",
-			"description": "",
-			"summary": "Large fields at the height of a large button.",
-			"use": "Public signup and checkout forms.",
-			"spec": [
-				"`lang=\"ts\"`",
-				"`class=\"stack\"`",
-				"`size=\"lg\"`"
-			],
-			"tags": [
-				"text-field",
-				"large fields",
-				"public form",
-				"size lg"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "input",
-				"industry": [
-					"general"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"press",
-					"keyboard"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"TextField",
-					"Select",
-					"Button"
-				],
-				"aliases": [
-					"large fields",
-					"public form"
-				],
-				"related": [
-					"020"
-				],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"Button",
-				"Select",
-				"TextField"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"Button",
-						"Select",
-						"TextField"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms",
+			"demo": "https://ui.codeatlas.com.br/docs/display/list-item#reorderable",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]

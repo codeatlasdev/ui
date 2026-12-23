@@ -314,7 +314,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 433 | Groups | display/data-table | Button, DataTable, DataTableColumnHeader |
 | 460 | Line | navigation/tabs | Tabs, TabsList, TabsTrigger |
 | 461 | Own header | feedback/drawer | Drawer, Button |
-| 462 | Type to confirm | feedback/alert-dialog | AlertDialog, Button |
+| 462 | Type to confirm | feedback/alert-dialog | AlertDialog, Button, TextField |
 | 470 | Close on pick | navigation/popover | Popover, Button, Calendar |
 | 480 | Panel width | layout/app-shell | AppShellLayout, PageShell, Card |
 | 481 | Color, count, actions and reorder | layout/app-shell | AppShellLayout, DropdownMenuItem, NavItemMenu, NavReorder, PageShell, Card |
@@ -466,19 +466,6 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5077 | Tool trace | display/ai-chat | ToolTrace |
 | 5078 | Find in messages | display/find-bar | Button, FindBar, VirtualList |
 | 5079 | Dictate a message | inputs/dictation-button | DictationButton, MessageComposer |
-| 5080 | Upload, reorder and cover | inputs/file-upload | FileUpload |
-| 5082 | Orders list | display/data-table | Badge, Button, Drawer, PropertyList, PropertyRow, DataTable, DataTableFacetedFilter |
-| 5083 | Editable shape | display/spreadsheet-grid | SpreadsheetGrid |
-| 5084 | Matrix of states | charts/heatmap | MatrixGrid |
-| 5085 | Saving in place | inputs/money-input | NumberField, MoneyInput |
-| 5086 | Range as a button | inputs/date-picker | DateRangePicker |
-| 5087 | With a description | inputs/switch | Switch |
-| 5088 | Colour swatches | inputs/select | Select, ToggleGroup |
-| 5089 | Never empty | inputs/number-field | NumberField |
-| 5090 | Bound to text | inputs/date-picker | DatePicker, DateRangePicker |
-| 5091 | Cards | inputs/checkbox-group | CheckboxGroup |
-| 5094 | Saving each item | inputs/step-wizard | StepWizard |
-| 5095 | Sign in | layout/auth-layout | AuthCard, AuthForm |
-| 5096 | On the page | inputs/combobox | Combobox |
-| 5097 | Stages of a record, dots and bar | navigation/stepper | Stepper |
-| 5098 | Large, for public forms | inputs/text-field | Button, Select, TextField |
+| 5081 | Today | layout/summary-line | SummaryLine |
+| 5092 | Payments | display/list-item | Badge, Button, ListGroup, ListItem, PulseDot |
+| 5093 | Reorderable | display/list-item | ListItem, SortableList |

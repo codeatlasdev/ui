@@ -1,0 +1,34 @@
+{
+	"summary": "Rows that can be reordered, with the open one marked.",
+	"use": "A list of sections or steps the user reorders and picks one of.",
+	"spec": [
+		"`<ListItem title={s.name} current={open === s.id}` marks the selected row",
+		"`<SortableList {items} label=\"Sections\" variant=\"rows\"` owns the grip and the menu"
+	],
+	"tags": ["sortable-list", "list", "selected-row"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard", "hover"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "compact",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["ListItem", "SortableList"],
+		"aliases": ["reorderable list"],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}
