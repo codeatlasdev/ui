@@ -148,3 +148,16 @@ describe("band fill (#2729)", () => {
 		expect(option.series.find((s: any) => s.areaStyle).areaStyle.opacity).toBe(0.14);
 	});
 });
+
+describe("bar width in a stack (#2729)", () => {
+	it("applies to the whole stack, whichever series names it", async () => {
+		const { option } = await draw(BarChart, {
+			stacked: true,
+			series: [
+				{ name: "a", data: [1, 2], barWidth: 12 },
+				{ name: "b", data: [1, 2] },
+			],
+		});
+		expect(option.series.map((s: any) => s.barMaxWidth)).toEqual([12, 12]);
+	});
+});

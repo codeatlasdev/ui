@@ -84,7 +84,11 @@ export function build(
 			...(own ? { tooltip: own } : {}),
 		};
 		if (type === "bar") {
-			series.push(bar(s, base, stacks, at, !!c.horizontal));
+			// ECharts takes one width per stack (the last series'), so every bar of it gets the named one.
+			const barWidth = stack
+				? stacks.findLast((b) => b.stack === stack && b.of.barWidth !== undefined)?.of.barWidth
+				: s.barWidth;
+			series.push(bar({ ...s, barWidth }, base, stacks, at, !!c.horizontal));
 			continue;
 		}
 		const filled = !!(s.area ?? c.area);

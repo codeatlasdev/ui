@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "bun:test";
 import { recordCharts } from "../../../tests/_helpers/dom-layer/charts.ts";
 import { checkA11y, render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { setLocale } from "../i18n/state.svelte.js";
