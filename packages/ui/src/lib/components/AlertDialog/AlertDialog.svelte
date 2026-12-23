@@ -7,6 +7,8 @@
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
   import { fitActions } from '../Dialog/fit-actions.js';
   import Button from '../Button/Button.svelte';
+  import TextField from '../TextField/TextField.svelte';
+  import { createTriggerProps } from '../Popover/trigger.js';
   import '../Dialog/dialog.css';
   import '../Dialog/actions.css';
   const t = useMessages(alertDialog);
@@ -60,6 +62,13 @@
     cancelVariant?: 'ghost' | 'outlined' | 'glass' | 'filled';
     /** Keeps Confirm disabled (type-to-confirm). Escape and Cancel still work. */
     confirmDisabled?: boolean;
+    /** Adds a field under the description; Confirm stays off until exactly this text is typed. Empty again on close. */
+    typeToConfirm?: string;
+    /**
+     * The control that opens the dialog; spread the props on it: `{#snippet trigger(props)}<Button {...props}>Delete</Button>{/snippet}`.
+     * Its click does not reach a clickable row or card around it. Then no `bind:open` is needed.
+     */
+    trigger?: Snippet<[Record<string, unknown>]>;
     /** Attributes for the confirm button (`data-testid`, `id`, `aria-*`). */
     confirmProps?: ButtonExtras;
     /** Attributes for the cancel button. */
@@ -86,6 +95,8 @@
     cancelLabel,
     cancelVariant = 'ghost',
     confirmDisabled = false,
+    typeToConfirm,
+    trigger,
     confirmProps,
     cancelProps,
     children,
@@ -119,6 +130,19 @@
 
   const uid = $props.id();
   const ids = createIds(uid);
+
+  let typed = $state('');
+  $effect(() => {
+    if (!open) typed = '';
+  });
+  const makeTrigger = createTriggerProps(() => {});
+  const triggerProps = $derived({
+    ...makeTrigger({ id: `${uid}-trigger`, popup: 'dialog', open, controls: ids.part('dialog'), onToggle: () => {} }),
+    onclick: (e: MouseEvent) => {
+      e.stopPropagation();
+      open = true;
+    },
+  });
   const presence = createPresence(() => open);
 
   /** Escape counts as a cancel; a click on the scrim never dismisses an alert dialog. */
@@ -130,8 +154,11 @@
   }
 </script>
 
+{@render trigger?.(triggerProps)}
+
 {#if presence.present}
   <dialog {...rest}
+    id={ids.part('dialog')}
     class="ca-overlay ca-dialog ca-dialog--sm ca-alert-dialog {className}"
     role="alertdialog"
     tabindex="-1"
@@ -154,8 +181,13 @@
       </p>
     {/if}
 
-    {#if children}
-      <div class="ca-dialog__body">{@render children()}</div>
+    {#if children || typeToConfirm !== undefined}
+      <div class="ca-dialog__body">
+        {@render children?.()}
+        {#if typeToConfirm !== undefined}
+          <TextField label={t().alertDialog.typeToConfirm(typeToConfirm)} autocomplete="off" bind:value={typed} />
+        {/if}
+      </div>
     {/if}
 
     <div class="ca-dialog__actions ca-alert-dialog__actions" data-ca-actions {@attach fitActions}>
@@ -163,7 +195,7 @@
       <Button
         {...confirmProps}
         variant={destructive ? 'destructive' : 'filled'}
-        disabled={confirmDisabled}
+        disabled={confirmDisabled || (typeToConfirm !== undefined && typed !== typeToConfirm)}
         loading={isPending}
         onclick={confirm}
       >

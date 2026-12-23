@@ -39,7 +39,21 @@ Unlike [Dialog](/docs/feedback/dialog/), there is no close button and a click ou
 
 <Demo title="Type to confirm" description="children renders a field under the description, confirmDisabled keeps Confirm off until the key matches, description takes a snippet for rich text, and confirmProps tags the button for tests." src={TypeToConfirmSrc}><TypeToConfirm client:visible /></Demo>
 
+## Its own trigger, and type to confirm
+
+```svelte
+<AlertDialog title="Delete machine?" destructive typeToConfirm={machine.name} onconfirm={() => remove(machine.id)}>
+  {#snippet trigger(props)}
+    <IconButton {...props} aria-label="Delete {machine.name}"><Trash2 /></IconButton>
+  {/snippet}
+</AlertDialog>
+```
+
+The dialog owns `open`, and the click does not reach a clickable row around the button.
+
 <Props for="AlertDialog" rows={[
+  { name: "trigger", type: "Snippet<[Record<string, unknown>]>", description: "The control that opens it; spread the props on it." },
+  { name: "typeToConfirm", type: "string", description: "Confirm stays off until exactly this text is typed." },
   { name: "open", type: "boolean", default: "false", description: "Bindable open state." },
   { name: "title", type: "string", description: "Required. Dialog title and accessible name." },
   { name: "description", type: "string | Snippet", description: "Supporting text below the title. Pass a snippet for rich text; it still describes the dialog." },
