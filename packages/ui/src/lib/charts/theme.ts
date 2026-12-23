@@ -35,6 +35,11 @@ export function chartAxis(t: ChartTokens = chartTokens()): { xAxis: object; yAxi
 
 export function chartLegend(t: ChartTokens = chartTokens()): EChartsOption["legend"] {
 	return {
+		// More names than fit one line page sideways: a wrapped second line covered the axis labels.
+		type: "scroll",
+		pageTextStyle: { color: t.textSecondary },
+		pageIconColor: t.textSecondary,
+		pageIconInactiveColor: t.textDisabled,
 		// On the edge of the box: at ECharts' own 15px it sat on the axis labels (#2406).
 		bottom: 0,
 		textStyle: { color: t.textSecondary, fontFamily: t.fontSans, fontSize: 12, fontWeight: 500 },

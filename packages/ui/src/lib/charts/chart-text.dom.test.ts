@@ -64,3 +64,22 @@ describe("chart axis text", () => {
 		expect(option.xAxis.axisLabel.color).toBe(option.legend.textStyle.color);
 	});
 });
+
+describe("chart legend and empty pie", () => {
+	it("keeps the legend on one line instead of wrapping over the axis", async () => {
+		charts.reset();
+		render(BarChart, {
+			categories: ["a"],
+			series: [
+				{ name: "s", data: [1] },
+				{ name: "t", data: [2] },
+			],
+		});
+		expect(((await charts.last()) as any).legend.type).toBe("scroll");
+	});
+
+	it("a pie with no slices says so instead of drawing an empty disc", () => {
+		const screen = render(PieChart, { data: [] });
+		expect(screen.getByRole("img", { name: "No data yet" })).not.toBeNull();
+	});
+});
