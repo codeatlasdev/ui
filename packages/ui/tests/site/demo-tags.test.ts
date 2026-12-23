@@ -20,7 +20,7 @@ function problems(mdx: string): string[] {
 	const page = mdx.replace(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, "");
 	return [...page.matchAll(new RegExp(`<Demo\\b((?:${VALUE}|[^>"'{])*)>`, "g"))].flatMap(
 		([, attrs]) => {
-			const names = attrs.replace(new RegExp(VALUE, "g"), "").match(/[\w-]+/g) ?? [];
+			const names: string[] = attrs.replace(new RegExp(VALUE, "g"), "").match(/[\w-]+/g) ?? [];
 			return [
 				...required.filter((p) => !names.includes(p)).map((p) => `no ${p}`),
 				...names.filter((n) => !known.includes(n)).map((n) => `unknown ${n}`),
