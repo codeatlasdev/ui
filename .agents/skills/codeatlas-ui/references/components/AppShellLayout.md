@@ -52,8 +52,8 @@ Snippets: `panelHeader` (`Snippet<[PanelSlotContext]>`): Replaces the panel titl
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-bottom-nav` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
-Variables: `--ca-inset-bottom` `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-header-h` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top` `--ca-sidenav-bg` `--ca-sidenav-edge` `--ca-sticky-top`
+Variables: `--ca-inset-bottom` `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-gutter` `--ca-shell-header-h` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top` `--ca-sidenav-bg` `--ca-sidenav-edge` `--ca-sticky-top`
 
-Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-panel` (`closed`), `data-ca-scroll` (`document`), `data-ca-shell` (`mobile`), `data-ca-surface` (`floating` `inset`)
+Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-page`, `data-ca-panel` (`closed`), `data-ca-scroll` (`document`), `data-ca-shell` (`mobile`), `data-ca-surface` (`floating` `inset`)
 
-Tokens: `--ca-main-ml` `--ca-shell-header-h`
+Tokens: `--ca-main-ml` `--ca-shell-gutter` `--ca-shell-header-h`

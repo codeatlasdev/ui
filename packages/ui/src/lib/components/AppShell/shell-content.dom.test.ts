@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { applySheet } from "../../../../tests/_helpers/dom-layer/sheet.ts";
+import { componentTokens } from "../../theme/components.ts";
 
 let undo = () => {};
 afterEach(() => {
@@ -23,8 +24,14 @@ function content(page: string, shell = "ca-shell") {
 }
 
 describe("shell content region", () => {
-	it("scrolls a plain page and gives it the page gutter", () => {
-		expect(content("<div>feed</div>")).toEqual({ overflowY: "auto", padded: true });
+	it("scrolls a plain page", () => {
+		expect(content("<div>feed</div>").overflowY).toBe("auto");
+	});
+
+	it("adds the gutter only when the theme asks, so a padded app keeps one", () => {
+		expect(componentTokens({ page: { gutter: true } })).toEqual({ "--ca-shell-gutter": "1" });
+		expect(componentTokens({ page: { gutter: false } })).toEqual({ "--ca-shell-gutter": "0" });
+		expect(componentTokens({})).toEqual({});
 	});
 
 	it("never squeezes a child of a plain page", () => {

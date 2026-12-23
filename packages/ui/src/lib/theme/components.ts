@@ -215,6 +215,10 @@ export interface SwitchTokens extends SwitchSizeTokens {
 
 /** `ThemeOptions.components`: component tokens, emitted on `:root`. */
 export interface ComponentTokens {
+	page?: {
+		/** A page with no `PageShell` gets the page gutter in `AppShellLayout` (`--ca-shell-gutter`). @default follows `look` */
+		gutter?: boolean;
+	};
 	button?: ButtonTokens;
 	iconButton?: IconButtonTokens;
 	kbd?: KbdTokens;
@@ -287,6 +291,7 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
+	if (c.page?.gutter !== undefined) out["--ca-shell-gutter"] = c.page.gutter ? "1" : "0";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);
