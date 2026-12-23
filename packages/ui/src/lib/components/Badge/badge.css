@@ -32,6 +32,9 @@
     }
 
     /* The default count is neutral; `--ca-badge-count-brand: 100%` (theme `countTone: "brand"`) mixes it to brand. */
+    /* A count ticks: fixed-width digits keep it from changing size. */
+    .ca-badge > .ca-badge__label { font-variant-numeric: tabular-nums; }
+
     .ca-badge--count {
       background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-badge-count-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
       color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-badge-count-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
