@@ -58,7 +58,9 @@ The blur behind the tooltip is `--ca-tooltip-blur` (default `var(--ca-blur-ultra
 ```
 
 <Props for="InfoTip" title="InfoTip props" rows={[
-  { name: "content", type: "string", description: "The explanation. Required." },
+  { name: "content", type: "string", description: "The explanation, plain text." },
+  { name: "link", type: "{ href: string; label: string }", description: "A link under the text. The tip then opens as a popover by click." },
+  { name: "children", type: "Snippet", description: "Rich content under the text (also a popover)." },
   { name: "label", type: "string", description: "Accessible name of the button. Default \"More information\"." },
   { name: "side", type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", description: "Preferred placement side." },
   { name: "class", type: "string", default: "''", description: "Extra classes on the button." },
