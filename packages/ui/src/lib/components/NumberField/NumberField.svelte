@@ -16,6 +16,7 @@
   import { add, decimalOf, parseNumber } from './number-text.js';
   import '../field-optional.css';
   import '../field-ring.css';
+  import './number-field.css';
   const t = useMessages(numberField, common);
 
   /** Other attributes go to the root `<div>`; `id` and `autofocus` go to the input. */
@@ -337,87 +338,6 @@
     }
 
     .ca-nf--disabled .ca-nf__wrap { pointer-events: none; }
-
-    /* ── Suffix: the unit companion shares the control row ─────── */
-    .ca-nf__row {
-      display: flex;
-      align-items: stretch;
-      gap: var(--ca-space-2);
-    }
-
-    .ca-nf__row > .ca-nf__wrap {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .ca-nf__suffix {
-      display: flex;
-      align-items: stretch;
-      flex: 0 0 auto;
-    }
-
-    /* ── Buttons ───────────────────────────────────────────────── */
-    .ca-nf__btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--ca-space-7);
-      margin: var(--ca-space-0-5);
-      border-radius: var(--ca-radius-sm);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--ca-text-secondary);
-      transition:
-        background var(--ca-paint-fast) var(--ca-ease-standard),
-        color      var(--ca-paint-fast) var(--ca-ease-standard);
-      flex-shrink: 0;
-    }
-
-    .ca-nf__btn:hover:not(:disabled) {
-      background: var(--ca-action-hover);
-      color: var(--ca-text-primary);
-    }
-
-    .ca-nf__btn:disabled {
-      color: var(--ca-text-disabled);
-      cursor: not-allowed;
-    }
-
-    /* ── Input ─────────────────────────────────────────────────── */
-    .ca-nf__input {
-      flex: 1;
-      min-width: 0;
-      background: none;
-      border: none;
-      text-align: center;
-      font-size: var(--ca-input-font-size);
-      letter-spacing: var(--ca-nf-letter-spacing, var(--ca-input-letter-spacing, inherit));
-      line-height: var(--ca-nf-line-height, var(--ca-input-line-height, inherit));
-      color: var(--ca-text-primary);
-      font-family: inherit;
-      /* Hide native number spinners */
-      -moz-appearance: textfield;
-      appearance: textfield;
-    }
-
-    .ca-nf__input::-webkit-inner-spin-button,
-    .ca-nf__input::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-    }
-
-    /* ── Helper / error text ───────────────────────────────────── */
-    .ca-nf__hint {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-field-hint-color, var(--ca-text-secondary));
-      margin: 0;
-      line-height: var(--ca-nf-hint-leading, var(--ca-field-hint-leading, var(--ca-line-height-snug)));
-      letter-spacing: var(--ca-nf-hint-tracking, var(--ca-field-hint-tracking, inherit));
-    }
-
-    .ca-nf__hint--error {
-      color: var(--ca-semantic-error);
-    }
 
     /* ── Size: sm ──────────────────────────────────────────────── */
     .ca-nf--sm .ca-nf__wrap {
