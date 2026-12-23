@@ -7,20 +7,27 @@ The installed package outranks this file: `get_component("BarChart")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `series` | `ChartSeries[]` |  |  |
-| `categories` | `string[]` |  |  |
-| `valueFormatter?` | `(value: number) => string` |  |  |
-| `axisFormatter?` | `(value: number) => string` |  | Formats y-axis (value-axis) ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
-| `horizontal?` | `boolean` | `false` | Render bars horizontally instead of vertically. |
-| `stacked?` | `boolean` | `false` | Stack all series into one column per category. |
+| `series` | `CartesianSeries[]` |  | One or more named series sharing one category axis. Each can also set `type`, `stack`, `axis`, `dashed`, `curve`, `area` or `[low, high]` data. |
+| `categories` | `string[]` |  | Category labels, one per data point. |
+| `valueFormatter?` | `(value: number) => string` |  | Formats value-axis ticks and tooltip values, e.g. `` (v) => `$${v}k` `` |
+| `axisFormatter?` | `(value: number) => string` |  | Formats value-axis ticks only; `valueFormatter` keeps the tooltip. Use `moneyAxis()` for amounts in cents: short ticks on the axis, the exact value in the tooltip. |
+| `rightValueFormatter?` | `(value: number) => string` |  | Formats the ticks and tooltip values of the right axis (the series with `axis: "right"`). Default: the locale's number format. |
+| `yMin?` | `number` |  | Lowest value of the value axis (the left one). Default: from the data. |
+| `yMax?` | `number` |  | Highest value of the value axis (the left one). Default: from the data. |
+| `yStep?` | `number` |  | Distance between two ticks of the value axis, e.g. `1` for a 1 to 5 score. |
+| `titleFormatter?` | `(category: string) => string` |  | The tooltip's title, from its category. Default: the category. |
+| `onselect?` | `(selection: ChartSelection) => void` |  | A click on a bar or point, or its button from the keyboard. |
+| `referenceLines?` | `ReferenceLine[]` |  | Labelled lines at a value or a category, also read out as text. |
 | `height?` | `string` | `"320px"` |  |
 | `class?` | `string` | `""` |  |
 | `empty?` | `boolean` | `false` | No data yet (#1079): a baseline and a line of text in the same box (`emptyState` puts your own there). A chart with no points at all is empty without it; a series of zeros is data. |
 | `emptyLabel?` | `string` |  | Caption under the placeholder ("Shows up after the first sale"), also its accessible name. |
 | `loading?` | `boolean` | `false` | Data is on its way: a skeleton in the same box. |
+| `horizontal?` | `boolean` | `false` | Render bars horizontally instead of vertically. |
+| `stacked?` | `boolean` | `false` | Stack all series into one column per category. |
 
 Snippets: `emptyState`: Your own content for the empty chart, in its box: an `EmptyState` with the next step.
 
-Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "categories" \| "valueFormatter" \| "axisFormatter" \| "horizontal" \| "stacked" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "status" \| "ghost" \| "children">`
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "categories" \| "yMin" \| "yMax" \| "yStep" \| "titleFormatter" \| "onselect" \| "notes" \| "picks" \| "ondatum" \| "referenceLines" \| "rightValueFormatter" \| "valueFormatter" \| "axisFormatter" \| "horizontal" \| "stacked" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "gradientSeries" \| "status" \| "ghost" \| "children">`
 
 Forwards other attributes to `<div>`.

@@ -14,10 +14,11 @@ The installed package outranks this file: `get_component("GaugeChart")` (MCP) an
 | `zones?` | `GaugeZone[]` | `DEFAULT_ZONES` |  |
 | `label?` | `string` |  |  |
 | `formatter?` | `(value: number) => string` |  |  |
+| `animate?` | `boolean` | `true` | `false` draws the needle and the value in place; `animated={false}` does the same. |
 | `animated?` | `boolean` | `true` |  |
 | `height?` | `string` | `"280px"` |  |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "value" \| "min" \| "max" \| "variant" \| "zones" \| "label" \| "formatter" \| "animated" \| "height" \| "class" \| "option" \| "children">`
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "value" \| "min" \| "max" \| "variant" \| "zones" \| "label" \| "formatter" \| "animated" \| "animate" \| "height" \| "class" \| "option" \| "children">`
 
 Forwards other attributes to `<div>`.
