@@ -1,9 +1,12 @@
 import { describe, expect, it, mock } from "bun:test";
 import { drawChart, recordCharts } from "../../../tests/_helpers/dom-layer/charts.ts";
+import { formatCurrency, formatDate } from "../utils/format.js";
 import BarChart from "./BarChart.svelte";
 import LineChart from "./LineChart.svelte";
 
 const charts = recordCharts();
+const rowsOf = (c: HTMLElement) =>
+	[...c.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((cell) => cell.textContent));
 const draw = (component: any, props: Record<string, unknown>) =>
 	drawChart(charts, component, props);
 
@@ -58,15 +61,41 @@ describe("per-series presentation (#2729)", () => {
 		expect(onselect).toHaveBeenCalledWith({ index: 1, series: "open" });
 	});
 
-	it("gives format and titleFormatter the row index", async () => {
-		const { option } = await draw(BarChart, {
-			titleFormatter: (category: string, i: number) => `${category}#${i}`,
-			series: [{ name: "s", data: [1, 2], format: (v: number, i: number) => `${v}@${i}` }],
+	it("gives rowFormat and rowTitle the row, also with repeated categories", async () => {
+		const names = ["Alpha", "Beta"];
+		const { container } = await draw(BarChart, {
+			categories: ["T", "T"],
+			rowTitle: (_: string, i: number) => names[i],
+			series: [
+				{ name: "s", data: [1, 2], rowFormat: (v: number, i: number) => `${v}@${i}` },
+				{
+					name: "band",
+					data: [
+						[1, 2],
+						[3, 4],
+					],
+					rowFormat: (v: number, i: number) => `${v}/${i}`,
+				},
+			],
 		});
-		expect(option.series[0].tooltip.valueFormatter(2, 1)).toBe("2@1");
-		expect(
-			option.xAxis.axisPointer.label.formatter({ value: "b", seriesData: [{ dataIndex: 1 }] })
-		).toBe("b#1");
+		expect(rowsOf(container)).toEqual([
+			["Alpha", "1@0", "1/0 – 2/0"],
+			["Beta", "2@1", "3/1 – 4/1"],
+		]);
+	});
+
+	it("keeps passing format and titleFormatter one argument", async () => {
+		const { container } = await draw(BarChart, {
+			categories: ["2026-01-02"],
+			titleFormatter: formatDate,
+			onselect: () => {},
+			series: [
+				{ name: "money", data: [3], format: formatCurrency },
+				{ name: "band", data: [[1, 2]], format: formatCurrency },
+			],
+		});
+		expect(rowsOf(container)).toEqual([["Jan 2, 2026", "$3.00", "$1.00 – $2.00"]]);
+		expect(container.querySelector("button")?.textContent?.trim()).toContain("money: $3.00");
 	});
 
 	it("never ticks halves on whole numbers", async () => {

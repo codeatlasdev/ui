@@ -52,7 +52,7 @@ export function chartTable(option: EChartsOption, name: string): ChartTable {
 		rows: axis.data
 			.slice(0, CAP)
 			.map((category: string, i: number) => [
-				title ? title({ value: category }) : category,
+				title ? title({ value: category, seriesData: [{ dataIndex: i }] }) : category,
 				...series.map((s) => cell(s.data[i], i, write(s))),
 			]),
 	};

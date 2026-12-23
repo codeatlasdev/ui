@@ -24,7 +24,8 @@ export interface Cartesian {
 	rightMin?: number;
 	rightMax?: number;
 	hideCategories?: boolean;
-	titleFormatter?: (category: string, index: number) => string;
+	titleFormatter?: (category: string) => string;
+	rowTitle?: (category: string, index: number) => string;
 }
 
 /** The themed option of a cartesian chart, and which of its series take the gradient fill. */
@@ -56,14 +57,16 @@ export function build(
 		const onRight = s.axis === "right";
 		hasRight ||= onRight;
 		const axis = onRight ? { [c.horizontal ? "xAxisIndex" : "yAxisIndex"]: 1 } : {};
-		const own = s.format
+		const own = s.rowFormat
 			? {
 					valueFormatter: (v: unknown, i: number) =>
-						typeof v === "number" ? s.format!(v, i) : String(v ?? ""),
+						typeof v === "number" ? s.rowFormat!(v, i) : String(v ?? ""),
 				}
-			: onRight
-				? right.tooltip
-				: undefined;
+			: s.format
+				? valueFormatting(locale, s.format).tooltip
+				: onRight
+					? right.tooltip
+					: undefined;
 
 		if (s.data.some(Array.isArray)) {
 			const write = (own ?? left.tooltip) as Written;
@@ -90,24 +93,19 @@ export function build(
 		series.push(line(s, base, filled));
 	}
 
+	const title =
+		c.rowTitle || c.titleFormatter
+			? (p: any) =>
+					c.rowTitle
+						? c.rowTitle(p.value, p.seriesData?.[0]?.dataIndex ?? c.categories.indexOf(p.value))
+						: c.titleFormatter!(p.value)
+			: undefined;
 	const category = {
 		type: "category" as const,
 		data: c.categories,
 		...(c.hideCategories ? { show: false } : {}),
 		// The header of an axis tooltip is its axis pointer's label, shown or not.
-		...(c.titleFormatter
-			? {
-					axisPointer: {
-						label: {
-							formatter: (p: any) =>
-								c.titleFormatter!(
-									p.value,
-									p.seriesData?.[0]?.dataIndex ?? c.categories.indexOf(p.value)
-								),
-						},
-					},
-				}
-			: {}),
+		...(title ? { axisPointer: { label: { formatter: title } } } : {}),
 		...(c.kind === "line" ? { boundaryGap: !!c.area || c.series.some(isBar) } : {}),
 	};
 	const value = {

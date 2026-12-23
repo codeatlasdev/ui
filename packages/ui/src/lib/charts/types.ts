@@ -22,7 +22,9 @@ export interface CartesianSeries extends Omit<ChartSeries, "data"> {
 	/** `null` leaves a gap. `[low, high]` points draw a band instead of a bar or a line. */
 	data: (number | null | [low: number, high: number])[];
 	/** How this series is written in the tooltip. Default: the formatter of its axis. */
-	format?: (value: number, index: number) => string;
+	format?: (value: number) => string;
+	/** `format` that also gets the position in `categories`, to read the row. Wins over `format`. */
+	rowFormat?: (value: number, index: number) => string;
 	/** Default: the chart it is in. */
 	type?: "bar" | "line";
 	/** Series with the same `stack` share a column (or add up, for lines). */

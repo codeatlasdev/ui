@@ -3,7 +3,7 @@
 import type { CartesianSeries } from "../types.js";
 import { alone, lineSeries } from "./line.js";
 
-export type Written = { valueFormatter: (v: number) => string };
+export type Written = { valueFormatter: (v: number, index: number) => string };
 
 /** The two series of band number `at`; `extra` is the curve and axis, `write` the format of each end, `flat` a chart whose values run sideways. */
 export function bandSeries(
@@ -53,7 +53,7 @@ export function bandSeries(
 			tooltip: {
 				valueFormatter: (_: unknown, i: number) => {
 					const p = pairs[i];
-					return p ? `${write.valueFormatter(p[0])} – ${write.valueFormatter(p[1])}` : "";
+					return p ? `${write.valueFormatter(p[0], i)} – ${write.valueFormatter(p[1], i)}` : "";
 				},
 			},
 		}),
