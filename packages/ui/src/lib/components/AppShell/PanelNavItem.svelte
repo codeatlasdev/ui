@@ -240,8 +240,8 @@
       height: var(--ca-space-4);
       padding: 0 var(--ca-space-1);
       border-radius: var(--ca-radius-round);
-      background: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
+      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
       font-size: var(--ca-font-size-nano);
       font-weight: var(--ca-font-weight-semibold);
       display: flex;
