@@ -7,6 +7,7 @@ The installed package outranks this file: `get_component("BarChart")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `label?` | `string` |  | Names the picture for assistive technology, which reads its data as a table. |
 | `series` | `CartesianSeries[]` |  | One or more named series sharing one category axis. Each can also set `type`, `stack`, `axis`, `dashed`, `curve`, `area` or `[low, high]` data. |
 | `categories` | `string[]` |  | Category labels, one per data point. |
 | `valueFormatter?` | `(value: number) => string` |  | Formats value-axis ticks and tooltip values, e.g. `` (v) => `$${v}k` `` |

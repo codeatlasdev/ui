@@ -7,6 +7,7 @@ The installed package outranks this file: `get_component("PieChart")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `label?` | `string` |  | Names the picture for assistive technology, which reads its data as a table. |
 | `data` | `ChartSlice[]` |  |  |
 | `donut?` | `boolean` | `false` | Renders as a donut (ring) instead of a solid pie. Its centre reads the slice under the pointer. |
 | `rose?` | `boolean` | `false` | Nightingale rose — slice radius scales with value. |
