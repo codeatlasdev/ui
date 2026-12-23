@@ -1,0 +1,35 @@
+{
+	"summary": "A sign-in card: a provider button, email and password, a refusal shown under its field and links to reset or register.",
+	"use": "The sign-in screen of an app, inside AuthLayout.",
+	"spec": [
+		"`<AuthCard title=\"Sign in\">` wraps the form, which has one `providers` entry `Continue with SSO`",
+		"`onsubmit={signIn}` waits 600 ms and refuses the `password` field unless it is `demo`",
+		"`forgotHref=\"#forgot\"` and `signUpHref=\"#register\"`"
+	],
+	"tags": ["auth", "sign-in", "login", "form", "password"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "layout",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["AuthCard", "AuthForm"],
+		"aliases": ["login page", "sign in form"],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

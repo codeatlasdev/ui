@@ -216,6 +216,29 @@
     max-height: calc(var(--ca-vh) - var(--ca-dialog-top-offset, var(--ca-space-24, 6rem)) - var(--ca-space-4));
   }
 
+  /* ── mobile="sheet": the same panel on the bottom edge of the visual viewport below 900px. Before
+     fullscreenBelow, which wins under its breakpoint. */
+  @media (max-width: 899.98px) {
+    dialog.ca-dialog[data-mobile='sheet'] {
+      inset: auto 0 var(--ca-viewport-gap, 0px) 0;
+      margin: 0;
+      width: 100%;
+      max-width: none;
+      height: fit-content;
+      max-height: min(calc(var(--ca-vh) * 0.88), calc(var(--ca-app-h, var(--ca-vh)) - var(--ca-inset-top, 0px)));
+      border-bottom: 0;
+      border-radius: var(--ca-dialog-radius, var(--ca-radius-xl)) var(--ca-dialog-radius, var(--ca-radius-xl)) 0 0;
+      padding: 0 var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
+      box-sizing: border-box;
+    }
+    dialog.ca-dialog[data-mobile='sheet'][data-state='open'] {
+      animation: ca-dialog-sheet-in var(--ca-enter-slow) var(--ca-ease-decelerate) both;
+    }
+    dialog.ca-dialog[data-mobile='sheet'][data-state='closed'] {
+      animation: ca-dialog-sheet-out var(--ca-enter-base) var(--ca-ease-standard) both;
+    }
+  }
+
   /* ── fullscreenBelow: any size, edge to edge under the breakpoint; the box is the visual viewport ─ */
   @media (max-width: 599.98px) {
     dialog.ca-dialog[data-fullscreen-below='sm'] {
@@ -300,5 +323,13 @@
   @keyframes ca-dialog-out {
     from { opacity: 1; transform: scale(1)    translateY(0);   }
     to   { opacity: 0; transform: scale(0.98) translateY(var(--ca-space-1)); }
+  }
+  @keyframes ca-dialog-sheet-in {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+  @keyframes ca-dialog-sheet-out {
+    from { transform: translateY(0); }
+    to   { transform: translateY(100%); }
   }
 }

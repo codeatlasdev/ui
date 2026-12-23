@@ -3,7 +3,7 @@
   // `readonly`) over a thin progress bar. Internal: rendered by `Stepper`, which owns `current`, the root props and the CSS
   // (`stepper-compact.css`: its classes are `Stepper`'s public parts).
   import type { HTMLAttributes } from 'svelte/elements';
-  import { ChevronDown } from '@lucide/svelte';
+  import { ChevronDown, X } from '@lucide/svelte';
   import { stepper } from '../../i18n/groups/stepper.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import '../bare-button.css';
@@ -15,12 +15,13 @@
     steps: StepItem[];
     /** The step shown, 0-indexed. */
     at: number;
+    status?: 'error';
     readonly: boolean;
     select: (index: number) => void;
     class: string;
   }
 
-  let { steps, at, readonly, select, class: className, ...rest }: Props = $props();
+  let { steps, at, status, readonly, select, class: className, ...rest }: Props = $props();
 
   const t = useMessages(stepper);
   const n = $derived(Math.min(at + 1, steps.length));
@@ -28,9 +29,10 @@
   const step = $derived(steps[at]);
 </script>
 
-<svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class="ca-stepper ca-stepper--compact {className}">
+<svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class={['ca-stepper ca-stepper--compact', { 'ca-stepper--error': status === 'error' }, className]}>
   <p class="ca-stepper__summary">
     <span class="ca-stepper__count">{count}</span>
+    {#if status === 'error'}<X size={14} stroke-width={2.5} aria-hidden="true" /><span class="ca-sr-only">{t().stepper.error}</span>{/if}
     {#if step && !readonly}
       <DropdownMenu side="bottom" align="start">
         {#snippet triggerChild(props)}
@@ -47,7 +49,7 @@
   <div
     class="ca-stepper__bar"
     role="progressbar"
-    aria-label={step ? `${count}: ${step.label}` : count}
+    aria-label={(step ? `${count}: ${step.label}` : count) + (status === 'error' ? `, ${t().stepper.error}` : '')}
     aria-valuemin={1}
     aria-valuemax={steps.length}
     aria-valuenow={n}

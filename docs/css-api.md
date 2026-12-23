@@ -16,6 +16,10 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 `.ca-checkbox-group__reason`
 
+## AuthForm
+
+`.ca-auth-form` `.ca-auth-form__fields` `.ca-auth-form__forgot` `.ca-auth-form__or` `.ca-auth-form__switch`
+
 ## PrintViewer
 
 `.ca-print-viewer` (the `<dialog>`, with the `.ca-dialog` classes) `.ca-print-viewer__layout` `.ca-print-viewer__layout--panel` `.ca-print-viewer__panel` `.ca-print-viewer__stage` `.ca-print-viewer__page`
@@ -491,7 +495,7 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 ## FileUpload
 
-`.ca-file-upload` `.ca-file-upload--disabled` `.ca-file-upload__errors` `.ca-file-upload__file` `.ca-file-upload__file-icon` `.ca-file-upload__file-name` `.ca-file-upload__file-size` `.ca-file-upload__hint` `.ca-file-upload__icon` `.ca-file-upload__input` `.ca-file-upload__label` `.ca-file-upload__list` `.ca-file-upload__remove` `.ca-file-upload__alt` `.ca-file-upload__alt-hint` `.ca-file-upload__alt-label` `.ca-file-upload__attachment` `.ca-file-upload__attachment-body` `.ca-file-upload__preview` `.ca-file-upload__progress` `.ca-file-upload__status` `.ca-file-upload__status--error` `.ca-file-upload__thumb` `.ca-file-upload__tray` `.ca-file-upload__zone` `.ca-file-upload__zone--dragging`
+`.ca-file-upload__alt-hint` `.ca-file-upload__alt-label` `.ca-file-upload__alt` `.ca-file-upload__attachment-body` `.ca-file-upload__attachment` `.ca-file-upload__capture` `.ca-file-upload__cover` `.ca-file-upload__errors` `.ca-file-upload__file-icon` `.ca-file-upload__file-name` `.ca-file-upload__file-size` `.ca-file-upload__file` `.ca-file-upload__hint` `.ca-file-upload__icon` `.ca-file-upload__input` `.ca-file-upload__label` `.ca-file-upload__list` `.ca-file-upload__preview` `.ca-file-upload__progress` `.ca-file-upload__remove` `.ca-file-upload__status--error` `.ca-file-upload__status` `.ca-file-upload__thumb--large` `.ca-file-upload__thumb` `.ca-file-upload__tray` `.ca-file-upload__uploaded` `.ca-file-upload__zone--dragging` `.ca-file-upload__zone` `.ca-file-upload--disabled` `.ca-file-upload`
 
 ## FilterBar
 
@@ -503,7 +507,7 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 ## StepWizard, ChoiceList, StepSearch, StepList (`@codeatlasdev/ui/forms`)
 
-`.ca-step-wizard` `.ca-step-wizard--fill` `.ca-step-wizard--top` `.ca-step-wizard__actions` `.ca-step-wizard__body` `.ca-step-wizard__change` `.ca-step-wizard__chip` `.ca-step-wizard__chip-label` `.ca-step-wizard__chip-value` `.ca-step-wizard__chips` `.ca-step-wizard__error` `.ca-step-wizard__field` `.ca-step-wizard__footer` `.ca-step-wizard__hint` `.ca-step-wizard__hints` `.ca-step-wizard__inner` `.ca-step-wizard__input` `.ca-step-wizard__input--area` `.ca-step-wizard__progress` `.ca-step-wizard__question` `.ca-step-wizard__review` `.ca-step-wizard__row` `.ca-step-wizard__row-label` `.ca-step-wizard__row-value` `.ca-step-wizard__rows`
+`.ca-step-list__hint` `.ca-step-list__item-extra` `.ca-step-wizard__actions` `.ca-step-wizard__body` `.ca-step-wizard__change` `.ca-step-wizard__chip-label` `.ca-step-wizard__chip-value` `.ca-step-wizard__chip` `.ca-step-wizard__chips` `.ca-step-wizard__error` `.ca-step-wizard__field` `.ca-step-wizard__footer` `.ca-step-wizard__hint` `.ca-step-wizard__hints` `.ca-step-wizard__inner` `.ca-step-wizard__input--area` `.ca-step-wizard__input` `.ca-step-wizard__progress` `.ca-step-wizard__question` `.ca-step-wizard__review` `.ca-step-wizard__row-label` `.ca-step-wizard__row-value` `.ca-step-wizard__row` `.ca-step-wizard__rows` `.ca-step-wizard--fill` `.ca-step-wizard--top` `.ca-step-wizard`
 
 `.ca-choice` `.ca-choice__badge` `.ca-choice__badge--off` `.ca-choice__check` `.ca-choice__empty` `.ca-choice__filter` `.ca-choice__hint` `.ca-choice__label` `.ca-choice__list` `.ca-choice__more` `.ca-choice__num` `.ca-choice__option` `.ca-choice__text`
 
@@ -1145,7 +1149,7 @@ State attribute on a row: `data-dragging`. Each row carries `data-dnd-item="<id>
 
 ## Stepper
 
-`.ca-stepper` `.ca-stepper--compact` `.ca-stepper__bar` `.ca-stepper__bar-fill` (`--ca-stepper-progress`, 0 to 1) `.ca-stepper__bubble` `.ca-stepper__count` `.ca-stepper__desc` `.ca-stepper__jump` (the `compact` label that opens the step menu) `.ca-stepper__label` `.ca-stepper__line` (vertical layout only) `.ca-stepper__line--done` `.ca-stepper__step` `.ca-stepper__step--active` `.ca-stepper__step--done` `.ca-stepper__summary` `.ca-stepper__text` `.ca-stepper__list` (`data-orientation`). Scoped variable: `--ca-stepper-text-max` (default `40ch`). The horizontal connector is the step's `::after`.
+`.ca-stepper` `.ca-stepper--compact` `.ca-stepper__bar` `.ca-stepper__bar-fill` (`--ca-stepper-progress`, 0 to 1) `.ca-stepper__bubble` `.ca-stepper__count` `.ca-stepper__desc` `.ca-stepper__jump` (the `compact` label that opens the step menu) `.ca-stepper__label` `.ca-stepper__line` (vertical layout only) `.ca-stepper__line--done` `.ca-stepper__step` `.ca-stepper__step--active` `.ca-stepper__step--done` `.ca-stepper__summary` `.ca-stepper__step--error` `.ca-stepper--dots` `.ca-stepper__segments` `.ca-stepper__segment` `.ca-stepper__segment--done` `.ca-stepper__segment--error` (`--ca-stepper-bar-height`; the current bubble reads `--ca-stepper-active-bg`, `-color`, `-border`, `-shadow`) `.ca-stepper__text` `.ca-stepper__list` (`data-orientation`). Scoped variable: `--ca-stepper-text-max` (default `40ch`). The horizontal connector is the step's `::after`. `.ca-stepper--error`
 
 ## StickyActions
 

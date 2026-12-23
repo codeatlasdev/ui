@@ -33,8 +33,8 @@ Forwards other attributes to `<dialog>`.
 
 Parts: `ca-drawer` `ca-drawer--bottom` `ca-drawer--left` `ca-drawer--right` `ca-drawer__actions` `ca-drawer__body` `ca-drawer__header` `ca-drawer__header--bare` `ca-drawer__title` `ca-layer-close` `ca-overlay` `ca-overlay--inline`
 
-Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-drawer-bottom-in` `ca-drawer-bottom-out` `ca-drawer-left-in` `ca-drawer-left-out` `ca-drawer-right-in` `ca-drawer-right-out` `ca-overlay-in` `ca-overlay-out`
+Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-drawer-bottom-in` `ca-drawer-bottom-out` `ca-drawer-left-in` `ca-drawer-left-out` `ca-drawer-right-in` `ca-drawer-right-out` `ca-overlay-in` `ca-overlay-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-overlay-inline-width` `--ca-viewport-gap`
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-viewport-gap`
 
-Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-chromeless`, `data-full-bleed` (`lg` `md` `sm`), `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
+Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-chromeless`, `data-full-bleed` (`lg` `md` `sm`), `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)

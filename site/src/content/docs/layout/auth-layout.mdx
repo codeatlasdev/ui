@@ -4,6 +4,8 @@ description: A two-column page for sign in, sign up and password reset, with Aut
 group: Layout
 order: 100
 ---
+import SignIn from "~/demos/layout/auth-layout/SignIn.svelte";
+import SignInSrc from "~/demos/layout/auth-layout/SignIn.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import FlatPanel from "~/demos/layout/auth-layout/FlatPanel.svelte";
@@ -125,4 +127,34 @@ A branded login with a live globe or shader in the panel is the one place a deco
   { name: "surface", type: "'none' | 'frosted'", default: "'none'", description: "`frosted` wraps the form in a translucent card with a hairline, a brand glow (`--ca-auth-glow`) and its own padding (16 px on a phone, 32 px from 600 px). The blur is the theme's `data-ca-blur` role: none under `solid`, `flat` and the low performance mode." },
   { name: "footer", type: "Snippet", description: "Links under the form, such as sign up." },
   { name: "children", type: "Snippet", description: "The form." },
+]} />
+
+## AuthForm
+
+The form inside the card: sign in, sign up, forgot and reset. You write the auth call; it handles labels, `autocomplete`, the pending button, the refusal under its field (with focus) or in an alert, the repeated password of a reset and the "link is on its way" state.
+
+```svelte
+<AuthLayout logoName="Acme">
+  <AuthCard title="Sign in">
+    <AuthForm
+      providers={[{ id: "google", label: "Continue with Google", onclick: google }]}
+      onsubmit={async ({ email, password }) => {
+        const { error } = await auth.signIn(email, password);
+        if (error) return { error: error.message, field: "password" };
+        goto("/");
+      }}
+      forgotHref="/forgot"
+      signUpHref="/register"
+    />
+  </AuthCard>
+</AuthLayout>
+```
+
+<Demo title="Sign in" description="Submit a wrong password to see the refusal on its field." src={SignInSrc}><SignIn client:visible /></Demo>
+
+<Props for="AuthForm" rows={[
+  { name: "mode", type: "'sign-in' | 'sign-up' | 'forgot' | 'reset'", default: "'sign-in'", description: "Which fields and texts." },
+  { name: "onsubmit", type: "({ email, password, name }) => void | { error, field? } | Promise", description: "Your auth call. Return an error to refuse." },
+  { name: "providers", type: "{ id, label, icon?, onclick }[]", description: "Buttons above the form." },
+  { name: "forgotHref / signUpHref / signInHref", type: "string", description: "Links between modes." },
 ]} />

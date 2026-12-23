@@ -2,8 +2,9 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { stepper } from '../../i18n/groups/stepper.js';
-  import { Check } from '@lucide/svelte';
+  import { Check, X } from '@lucide/svelte';
   import StepperCompact from './StepperCompact.svelte';
+  import './stepper.css';
   import './stepper-compact.css';
   const t = useMessages(stepper);
 
@@ -28,6 +29,14 @@
      * for many steps on a phone, where the vertical list would push the form down (#1050).
      */
     orientation?: 'horizontal' | 'vertical' | 'auto' | 'compact';
+    /**
+     * `numbers` (default): numbered circles with ✓ on done steps. `dots`: small dots with the labels, for the stages
+     * of a record. `bar`: one thin segment per step and no visible text, for a list card; display only, each step is
+     * still read out. In `dots` and `bar` the step reached is filled too. @default 'numbers'
+     */
+    variant?: 'numbers' | 'dots' | 'bar';
+    /** `error`: the current step failed or was refused. It is drawn in the error colour and said in its name. */
+    status?: 'error';
     /** `false` keeps only the labels (the descriptions take a line each under them). @default true */
     showDescriptions?: boolean;
     /**
@@ -43,7 +52,7 @@
     class?: string;
   }
 
-  let { steps, current = $bindable(0), orientation = 'auto', showDescriptions = true, readonly = false, onselect, class: className = '', ...rest }: Props = $props();
+  let { steps, current = $bindable(0), orientation = 'auto', variant = 'numbers', status, showDescriptions = true, readonly = false, onselect, class: className = '', ...rest }: Props = $props();
 
   function select(i: number) {
     current = i;
@@ -52,30 +61,43 @@
 
   // `null` (no step reached): the list marks no step; the compact summary, a position in a flow, starts at the first.
   const at = $derived(current ?? -1);
+
+  const name = (i: number, label: string, done: boolean) =>
+    t().stepper.step(i + 1, label, done) + (status === 'error' && i === at ? `, ${t().stepper.error}` : '');
 </script>
 
-{#if orientation === 'compact'}
-  <StepperCompact {...rest} {steps} at={current ?? 0} {readonly} {select} class={className} />
+{#if variant === 'bar'}
+  <div {...rest} class="ca-stepper {className}">
+    <ol class="ca-stepper__segments" aria-label={t().stepper.label}>
+      {#each steps as step, i}
+        <li class={['ca-stepper__segment', { 'ca-stepper__segment--done': i <= at, 'ca-stepper__segment--error': status === 'error' && i === at }]} aria-current={i === at ? 'step' : undefined}>
+          <span class="ca-sr-only">{name(i, step.label, i < at)}</span>
+        </li>
+      {/each}
+    </ol>
+  </div>
+{:else if orientation === 'compact'}
+  <StepperCompact {...rest} {steps} at={current ?? 0} {status} {readonly} {select} class={className} />
 {:else}
-<svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class="ca-stepper {className}">
+<svelte:element this={readonly ? 'div' : 'nav'} {...rest} aria-label={readonly ? undefined : t().stepper.label} class={['ca-stepper', { 'ca-stepper--dots': variant === 'dots' }, className]}>
   <ol class="ca-stepper__list" data-orientation={orientation} aria-label={readonly ? t().stepper.label : undefined}>
   {#each steps as step, i}
     {@const done = i < at}
     {@const active = i === at}
-    <li class={['ca-stepper__step', { 'ca-stepper__step--done': done, 'ca-stepper__step--active': active }]} aria-current={readonly && active ? 'step' : undefined}>
+    <li class={['ca-stepper__step', { 'ca-stepper__step--done': done, 'ca-stepper__step--active': active, 'ca-stepper__step--error': active && status === 'error' }]} aria-current={readonly && active ? 'step' : undefined}>
       {#snippet mark()}
-        {#if done}<Check size={14} stroke-width={2.5} />{:else}<span>{i + 1}</span>{/if}
+        {#if active && status === 'error'}<X size={variant === 'dots' ? 8 : 14} stroke-width={variant === 'dots' ? 4 : 2.5} />{:else if variant === 'dots'}{:else if done}<Check size={14} stroke-width={2.5} />{:else}<span>{i + 1}</span>{/if}
       {/snippet}
       {#if readonly}
         <span class="ca-stepper__bubble" data-ca-blur="ultra-thin" aria-hidden="true">{@render mark()}</span>
-        <span class="ca-sr-only">{t().stepper.step(i + 1, step.label, done)}</span>
+        <span class="ca-sr-only">{name(i, step.label, done)}</span>
       {:else}
         <button
           type="button"
           class="ca-stepper__bubble"
           data-ca-blur="ultra-thin"
           aria-current={active ? 'step' : undefined}
-          aria-label={t().stepper.step(i + 1, step.label, done)}
+          aria-label={name(i, step.label, done)}
           onclick={() => select(i)}
         >{@render mark()}</button>
       {/if}
@@ -97,113 +119,6 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    /* The nav is the container; the list inside reads its width (#988). */
-    .ca-stepper {
-      container: ca-stepper / inline-size;
-      width: 100%;
-    }
-
-    .ca-stepper__list {
-      display: flex;
-      align-items: flex-start;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    /* Horizontal: equal columns, so the text gets the room (#988). The connector is drawn from this
-       number to the next one across the column gap, not a flex item that eats the row. */
-    .ca-stepper__step {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--ca-space-2);
-      flex: 1 1 0;
-      min-width: 0;
-    }
-    .ca-stepper__step:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      top: calc(var(--ca-space-4) - var(--ca-border-width-strong) / 2);
-      left: calc(50% + var(--ca-space-4) + var(--ca-space-2));
-      right: calc(-50% + var(--ca-space-4) + var(--ca-space-2));
-      height: var(--ca-border-width-strong);
-      background: var(--ca-outline-subtle);
-      transition: background calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
-    }
-    .ca-stepper__step--done:not(:last-child)::after { background: var(--ca-brand-main); }
-
-    .ca-stepper__bubble {
-      width: var(--ca-space-8);
-      height: var(--ca-space-8);
-      border-radius: 50%;
-      border: var(--ca-border-width-strong) solid var(--ca-outline-default);
-      background: var(--ca-glass-bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-semibold);
-      color: var(--ca-text-hint);
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        background var(--ca-paint-fast) var(--ca-ease-standard),
-        color var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    .ca-stepper__step--active .ca-stepper__bubble {
-      border-color: var(--ca-brand-main);
-      background: color-mix(in oklab, var(--ca-brand-main) 12%, transparent);
-      color: var(--ca-brand-text);
-    }
-
-    .ca-stepper__step--done .ca-stepper__bubble {
-      border-color: var(--ca-brand-fill);
-      background: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
-    }
-
-    .ca-stepper__text {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--ca-space-0-5);
-      text-align: center;
-      max-width: var(--ca-stepper-text-max, 40ch);
-      min-width: 0;
-    }
-
-    .ca-stepper__label {
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-secondary);
-      overflow-wrap: anywhere;
-    }
-
-    .ca-stepper__step--active .ca-stepper__label,
-    .ca-stepper__step--done .ca-stepper__label {
-      color: var(--ca-text-primary);
-    }
-
-    .ca-stepper__desc {
-      font-size: var(--ca-font-size-micro);
-      color: var(--ca-text-hint);
-    }
-
-    /* The rail item only shows in the vertical list. */
-    .ca-stepper__line {
-      display: none;
-      height: var(--ca-border-width-strong);
-      background: var(--ca-outline-subtle);
-      margin-top: calc(var(--ca-space-4) - var(--ca-border-width-strong) / 2); /* align with bubble center */
-      transition: background calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
-    }
-
-    .ca-stepper__line--done {
-      background: var(--ca-brand-main);
-    }
-
     /* Vertical (explicit, or auto in a narrow container): number then text, a short rail between steps. */
     .ca-stepper__list[data-orientation='vertical'] {
       flex-direction: column;

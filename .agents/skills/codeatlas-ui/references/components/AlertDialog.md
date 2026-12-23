@@ -16,6 +16,7 @@ AlertDialog: confirmation that requires an explicit answer (role="alertdialog").
 | `cancelLabel?` | `string` |  |  |
 | `cancelVariant?` | `'ghost' \| 'outlined' \| 'glass' \| 'filled'` | `'ghost'` | Cancel button variant. Default `ghost`. |
 | `confirmDisabled?` | `boolean` | `false` | Keeps Confirm disabled (type-to-confirm). Escape and Cancel still work. |
+| `typeToConfirm?` | `string` |  | Adds a field under the description; Confirm stays off until exactly this text is typed. Empty again on close. |
 | `confirmProps?` | `ButtonExtras` |  | Attributes for the confirm button (`data-testid`, `id`, `aria-*`). |
 | `cancelProps?` | `ButtonExtras` |  | Attributes for the cancel button. |
 | `destructive?` | `boolean` | `false` | Confirm button uses the destructive variant. |
@@ -25,7 +26,7 @@ AlertDialog: confirmation that requires an explicit answer (role="alertdialog").
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `children`: Body between the description and the buttons: a confirmation field or a choice.
+Snippets: `triggerChild` (`Snippet<[Record<string, unknown>]>`): The control that opens the dialog; spread the props on it: `{#snippet triggerChild(props)}<Button {...props}>Delete</Button>{/snippet}`. Its click does not reach a clickable row or card around it. Then no `bind:open` is needed.; `children`: Body between the description and the buttons: a confirmation field or a choice.
 
 Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'title' \| 'children' \| 'oncancel' \| 'class' \| 'role' \| 'tabindex' \| 'aria-labelledby' \| 'aria-busy'>`
 
@@ -33,10 +34,10 @@ Forwards other attributes to `<dialog>`.
 
 Parts: `ca-dialog` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-overlay`
 
-Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out`
+Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-overlay-in` `ca-overlay-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-overlay-inline-width`
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-viewport-gap`
 
-Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
+Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`

@@ -1,0 +1,174 @@
+/* StepWizard. Imported by StepWizard.svelte. Public `ca-step-wizard*` class contract. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* The screen is a column: the body scrolls inside, the footer never leaves (nor does it under the keyboard,
+       which shrinks --ca-app-h). */
+    .ca-step-wizard {
+      display: flex;
+      flex-direction: column;
+      height: var(--ca-step-wizard-height, var(--ca-app-h, var(--ca-vh)));
+      min-height: 0;
+      box-sizing: border-box;
+      color: var(--ca-text-primary);
+    }
+    .ca-step-wizard__body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      /* Short content sits in the middle; auto margins keep long content scrollable from its top. */
+    }
+    .ca-step-wizard__inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-3);
+      width: min(100%, var(--ca-step-wizard-width, 40rem));
+      margin: auto;
+      padding: var(--ca-space-4);
+      box-sizing: border-box;
+    }
+    .ca-step-wizard--top .ca-step-wizard__inner { margin-block: 0 auto; }
+    .ca-step-wizard--fill .ca-step-wizard__inner { flex: 1; align-self: stretch; margin-block: 0; }
+    .ca-step-wizard--fill .ca-step-wizard__field { flex: 1; }
+    .ca-step-wizard--fill .ca-step-wizard__input--area { height: 100%; resize: none; }
+
+    .ca-step-wizard__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ca-space-1-5);
+    }
+    .ca-step-wizard__chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--ca-space-1-5);
+      max-width: 100%;
+      min-height: var(--ca-touch-target);
+      padding: 0 var(--ca-space-3);
+      border-radius: var(--ca-radius-pill);
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+      background: var(--ca-surface-raised, var(--ca-field-bg));
+      color: var(--ca-text-primary);
+      font: inherit;
+      font-size: var(--ca-font-size-caption);
+      align-items: center;
+      cursor: pointer;
+    }
+    .ca-step-wizard__chip:hover { background: var(--ca-action-hover); }
+    .ca-step-wizard__chip-label { flex: none; color: var(--ca-text-secondary); }
+    .ca-step-wizard__chip-value {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ca-step-wizard__progress {
+      margin: 0;
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+    }
+    .ca-step-wizard__question {
+      margin: 0;
+      font-family: var(--ca-font-display);
+      font-size: var(--ca-font-size-h4);
+      font-weight: var(--ca-font-weight-heading);
+      line-height: var(--ca-line-height-tight);
+      overflow-wrap: anywhere;
+    }
+    .ca-step-wizard__hint {
+      margin: 0;
+      font-size: var(--ca-font-size-body1);
+      color: var(--ca-text-secondary);
+    }
+    .ca-step-wizard__field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-2);
+      min-width: 0;
+    }
+    .ca-step-wizard__input {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: var(--ca-touch-target);
+      padding: var(--ca-space-2) var(--ca-space-3);
+      border-radius: var(--ca-field-radius, var(--ca-radius-control));
+      color: var(--ca-text-primary);
+      font: inherit;
+      font-size: max(var(--ca-input-font-floor), var(--ca-font-size-h5));
+    }
+    .ca-step-wizard__error {
+      margin: 0;
+      color: var(--ca-semantic-error);
+      font-size: var(--ca-font-size-body2);
+    }
+
+    .ca-step-wizard__rows {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-2);
+    }
+    .ca-step-wizard__review { display: flex; flex-direction: column; gap: var(--ca-space-3); }
+    .ca-step-wizard__row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--ca-space-0-5) var(--ca-space-3);
+      align-items: center;
+      padding: var(--ca-space-2) var(--ca-space-3);
+      border-radius: var(--ca-radius-md);
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+    }
+    .ca-step-wizard__row-label {
+      grid-column: 1;
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+    }
+    .ca-step-wizard__row-value {
+      grid-column: 1;
+      overflow-wrap: anywhere;
+      font-size: var(--ca-font-size-body1);
+    }
+    .ca-step-wizard__row-value[data-empty] { color: var(--ca-text-secondary); }
+    .ca-step-wizard__change {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      min-height: var(--ca-touch-target);
+      padding: 0 var(--ca-space-3);
+      border: 0;
+      background: transparent;
+      color: var(--ca-brand-text);
+      font: inherit;
+      font-size: var(--ca-font-size-body2);
+      cursor: pointer;
+    }
+
+    .ca-step-wizard__footer {
+      flex: none;
+      padding: var(--ca-space-3) var(--ca-space-4) calc(var(--ca-space-3) + var(--ca-safe-bottom, 0px));
+      border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
+      background: var(--ca-surface-floating, var(--ca-surface-overlay));
+    }
+    .ca-step-wizard__hints {
+      margin: 0 auto var(--ca-space-2);
+      width: min(100%, var(--ca-step-wizard-width, 40rem));
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+      text-align: center;
+    }
+    /* Keyboard hints are for a keyboard: not on a touch screen. */
+    @media (pointer: coarse) {
+      .ca-step-wizard__hints { display: none; }
+    }
+    .ca-step-wizard__actions {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--ca-space-3);
+      width: min(100%, var(--ca-step-wizard-width, 40rem));
+      margin: 0 auto;
+    }
+}

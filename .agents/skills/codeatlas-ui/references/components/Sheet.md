@@ -26,10 +26,10 @@ Forwards other attributes to `<dialog>`.
 
 Parts: `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet` `ca-sheet__body` `ca-sheet__close` `ca-sheet__description` `ca-sheet__footer` `ca-sheet__grab` `ca-sheet__grab--active` `ca-sheet__handle` `ca-sheet__header` `ca-sheet__meta` `ca-sheet__title`
 
-Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
+Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
 
 Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-sheet-h` `--ca-sheet-handle-width` `--ca-sheet-max-height` `--ca-sheet-scrim` `--ca-sheet-title-line` `--ca-sheet-width` `--ca-viewport-gap`
 
-Data attributes: `data-fullscreen-below` (`md` `sm`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-state` (`closed` `open`)
+Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-state` (`closed` `open`)
 
 Tokens: `--ca-sheet-scrim`

@@ -1,0 +1,31 @@
+{
+	"summary": "A FileUpload that sends each photo, shows progress and keeps a reorderable gallery with a cover.",
+	"use": "Product photos, banners and attachments that go to a server or a signed URL.",
+	"spec": [
+		"`upload` calls `onprogress(done / 5)`",
+		"`bind:value={photos}`",
+		"`multiple`, `capture`, `reorderable`, `cover`",
+		"`accept=\"image/*\"`"
+	],
+	"tags": ["file-upload", "upload", "progress", "gallery", "reorder", "camera"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "drag", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["FileUpload"],
+		"aliases": ["upload to s3", "presigned upload", "attachments", "image gallery"],
+		"related": ["021"],
+		"a11y": { "reducedMotion": true, "keyboard": true },
+		"added": "2026-12-23",
+		"review": { "industry": "pending" }
+	}
+}

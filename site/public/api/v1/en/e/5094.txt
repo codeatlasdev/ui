@@ -1,0 +1,49 @@
+<!-- @codeatlasdev/ui demo #5094 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/step-wizard#saving-each-item -->
+Element: #5094 Saving each item (inputs/step-wizard)
+What it shows: A list step that saves each item, keeps what was typed on a refusal and adds a field as the person types.
+When to use: Order and proposal wizards whose lines are saved to a server one at a time.
+Spec:
+- `lang="ts"`
+- `class="frame"`
+- `type="button"`
+Tags: step-wizard, step list, async add, wizard
+Needs: @codeatlasdev/ui@5.1.0
+Components: StepWizard
+Live demo: https://ui.codeatlas.com.br/docs/inputs/step-wizard#saving-each-item
+
+<script lang="ts">
+  import { StepWizard, createStepForm } from "@codeatlasdev/ui/forms";
+
+  const form = createStepForm({
+    steps: [
+      {
+        id: "items",
+        label: "What is in the order?",
+        kind: "list",
+        fields: (_, item) => [
+          { id: "name", label: "Item" },
+          ...(item.name ? [{ id: "color", label: "Colour", type: "custom" as const, optional: true }] : []),
+        ],
+        onadd: async (item) => {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          if (item.name === "none") throw new Error("That item is out of stock.");
+          return { ...item, id: crypto.randomUUID() };
+        },
+      },
+    ],
+  });
+</script>
+
+<div class="frame">
+  <StepWizard {form}>
+    {#snippet fieldInput(_field, { value, set, attrs })}
+      <button type="button" {...attrs} onclick={() => set("Red")}>{value || "Pick red"}</button>
+    {/snippet}
+    {#snippet draftExtra(item)}<small>{item.name ? `Adding ${item.name}` : "Type a name"}</small>{/snippet}
+    {#snippet rowExtra(_item, index)}<small>Saved as line {index + 1}</small>{/snippet}
+  </StepWizard>
+</div>
+
+<style>
+  .frame { height: 34rem; --ca-step-wizard-height: 100%; }
+</style>

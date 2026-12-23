@@ -3,6 +3,9 @@ title: StepWizard
 description: One question per screen with a keyboard-first choice list, a search that never guesses, an item list step, a review and a saved draft.
 group: Inputs
 ---
+import Demo from "~/components/docs/Demo.astro";
+import ListSaveDemo from "~/demos/inputs/step-wizard/ListSave.svelte";
+import ListSaveDemoSrc from "~/demos/inputs/step-wizard/ListSave.svelte?raw";
 import Props from "~/components/docs/Props.astro";
 
 ```svelte
@@ -78,13 +81,48 @@ A search that never guesses. The text typed is always offered as a new entry ("N
 
 ## StepList
 
-A step that collects items: a form for one item, then a summary with Change, Remove and "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. **Discard**, beside the add button, drops a half-filled item or the changes to one. `fields` can be an array or a function of the answers so far; a field has `default`, `required`, `type` (`text`, `number`, `choice`) and its own `summary(value)` text. A message about a field is a `role="alert"` that scrolls into view; `min` (default 1) is the fewest items.
+A step that collects items: a form for one item, then a summary with Change, Remove and "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. **Discard**, beside the add button, drops a half-filled item or the changes to one. `fields` can be an array or a function of the answers so far; a field has `default`, `required`, `optional` (marked "(optional)"), `hint`, `type` (`text`, `number`, `choice`, `custom`) and its own `summary(value, item)` text (`""` leaves it out). A message about a field is a `role="alert"` that scrolls into view; `min` (default 1) is the fewest items.
 
-**The open item is never dropped.** In the wizard, Continue adds or saves the item in the form first; an incomplete one keeps the step and shows the field's message, and a form nobody touched adds nothing. Back or a chip adds nothing: the item stays open, as typed, for when the person returns (it is not part of the saved draft). A `StepList` of your own has the same two tools: call `settle()` on its `bind:this` before leaving (`false` means stay), and `bind:pending` to keep the open item (`{ item, index }`, or `null`) across a remount.
+**The open item is never dropped.** In the wizard, Continue adds or saves the item in the form first; an incomplete one keeps the step and shows the field's message, and a form nobody touched adds nothing. Back or a chip adds nothing: the item stays open, as typed, for when the person returns (it is not part of the saved draft). A `StepList` of your own has the same two tools: call `settle()` on its `bind:this` before leaving (`false` means stay; with `onadd` or `onupdate` it returns a promise, so `await` it), and `bind:pending` to keep the open item (`{ item, index }`, or `null`) across a remount.
 
 ```svelte
 <StepList bind:this={list} {fields} bind:items />
-<button onclick={() => list.settle() && next()}>Continue</button>
+<button onclick={async () => (await list.settle()) && next()}>Continue</button>
+```
+
+### Saving each item, custom fields and extras
+
+`onadd`, `onupdate` and `onremove` (on the step, or on your own `StepList`) may return a promise: the fields and the footer lock until it settles. A rejection shows the error's message and keeps what was typed, `false` refuses without a message, and `onadd` may return the item to store (with the id the server gave it). `fields(answers, item)` follows the item being typed: a new field starts at its `default`, and a choice no longer offered is cleared.
+
+```svelte
+<script>
+  const form = createStepForm({
+    steps: [{
+      id: "items", label: "What is in the order?", kind: "list",
+      fields: (answers, item) => item.paper === "ribbon"
+        ? [paper, { id: "color", label: "Colour", type: "custom" }]
+        : [paper],
+      onadd: async (item) => ({ ...item, id: await api.addItem(item) }),
+      onremove: (item) => api.removeItem(item.id),
+    }],
+  });
+</script>
+
+<StepWizard {form}>
+  {#snippet fieldInput(field, { value, set, attrs })}
+    <Combobox {...attrs} label={field.label} hideLabel {value} onchange={set} loadOptions={search} />
+  {/snippet}
+  {#snippet draftExtra(item, set)}<Price {item} onuse={(v) => set("price", v)} />{/snippet}
+  {#snippet rowExtra(item, index)}<small>{stockOf(item)}</small>{/snippet}
+</StepWizard>
+```
+
+### Before leaving a step
+
+`onleave(answers)` on a step runs when Continue leaves it with a good answer, and may return a promise: a server check, or creating the record the next steps write to. Continue waits, a rejection shows its message on the step, `false` stays. `validate` stays for checks that need no server.
+
+```js
+{ id: "client", label: "Who is it for?", kind: "search", search, onleave: async (answers) => { proposalId = await api.create(answers.client); } }
 ```
 
 ## Pure rules
@@ -95,7 +133,7 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
 
 | Option | Description |
 |---|---|
-| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, when?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
+| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, optional?, onleave?, onadd?, onupdate?, onremove?, when?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
 | `initialValues` | Starting answers. `reset()` returns to these. |
 | `persist` | `{ key, scope?, ttlDays? }`: keep a draft in `localStorage`, for that user and for that many days. |
 | `onsubmit` | `(values) => void \| Promise<void>`, called from the review. A rejection shows its message; a success clears the draft. |
@@ -109,11 +147,20 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
 | `setValue(id, value \| (prev) => next)` | A function never loses an update when called twice in a row. |
 | `advance()`, `back()`, `goTo(i)`, `jumpTo(i \| "review")`, `reset()`, `check(step)`, `clearDraft()` | `advance` is Continue (ignored while `submitting`). `goTo` from the review returns to the review; from a chip, to the step left. |
 
+<Demo title="Saving each item" src={ListSaveDemoSrc}><ListSaveDemo client:visible /></Demo>
+
+<Props title="StepList" for="StepList" rows={[
+  { name: "onadd, onupdate, onremove", type: "(item) => unknown", description: "Run before the list changes, also as fields of a list step of the wizard; a rejection keeps what was typed." },
+]} />
+
 <Props for="StepWizard" rows={[
   { name: "form", type: "StepForm", description: "From `createStepForm`." },
   { name: "submitLabel", type: "string", default: "'Send' (localized)", description: "Label of the button on the review." },
   { name: "autofocus", type: "boolean", default: "false", description: "Focus the first question on mount. Every later step takes focus." },
   { name: "customInput", type: "Snippet<[StepDef, StepInputContext]>", description: "The field of a `custom` step." },
+  { name: "fieldInput", type: "Snippet<[StepListField, StepFieldContext]>", description: "The control of a `custom` field of a `list` step." },
+  { name: "draftExtra", type: "Snippet<[item, set]>", description: "Under the fields of a `list` step's item form." },
+  { name: "rowExtra", type: "Snippet<[item, index]>", description: "Under each item of a `list` step." },
   { name: "headerExtra", type: "Snippet", description: "Above the chips." },
   { name: "reviewExtra", type: "Snippet<[answers]>", description: "On the review, below the answers: totals or a warning." },
   { name: "fillParent, topAligned", type: "boolean", default: "false", description: "A growing step fills the screen; a short step starts at the top." },

@@ -61,6 +61,12 @@
      * viewport (`--ca-vh`), square corners, safe-area padding kept. Focus trap and Escape are unchanged.
      */
     fullscreenBelow?: 'sm' | 'md';
+    /**
+     * `'sheet'`: below 900px the dialog is drawn as a bottom sheet (full width, `actions` at the end); wider, as
+     * usual. CSS only, so a rotation never remounts the form. `size` and `placement` do not apply to the sheet;
+     * `fullscreenBelow` wins under its breakpoint. @default 'dialog'
+     */
+    mobile?: 'dialog' | 'sheet';
     /** `'top'` anchors the panel `--ca-dialog-top-offset` (default `--ca-space-24`) below the top edge, for a palette or quick switcher whose results change height. @default 'center' */
     placement?: 'center' | 'top';
     /**
@@ -89,6 +95,7 @@
     splitColumns,
     splitSize,
     fullscreenBelow,
+    mobile,
     placement = 'center',
     inline      = false,
     history     = true,
@@ -145,6 +152,7 @@
     aria-describedby={[description ? ids.part('description') : '', ariaDescribedby ?? ''].filter(Boolean).join(' ') || undefined}
     data-state={open ? 'open' : 'closed'}
     data-fullscreen-below={fullscreenBelow}
+    data-mobile={mobile}
     data-placement={placement === 'top' ? 'top' : undefined}
     data-inline={inline ? '' : undefined}
     style:--dialog-max-w={maxW[size]}
@@ -154,15 +162,7 @@
     {@attach presence.ref}
     {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history }))}
   >
-    {#if chromeless}
-      {#if title}
-        <h2 id={ids.part('title')} class="ca-sr-only">{title}</h2>
-      {/if}
-      {#if description}
-        <p id={ids.part('description')} class="ca-sr-only">{description}</p>
-      {/if}
-      <div class="ca-dialog__body">{@render children?.()}</div>
-    {:else}
+    {#if !chromeless}
       <div class="ca-dialog__header">
         {#if title}
           <h2 id={ids.part('title')} class="ca-dialog__title">{title}</h2>
@@ -171,18 +171,20 @@
           <X size={16} stroke-width={2} />
         </button>
       </div>
+    {:else if title}
+      <h2 id={ids.part('title')} class="ca-sr-only">{title}</h2>
+    {/if}
 
-      {#if description}
-        <p id={ids.part('description')} class="ca-dialog__description">{description}</p>
-      {/if}
+    {#if description}
+      <p id={ids.part('description')} class={chromeless ? 'ca-sr-only' : 'ca-dialog__description'}>{description}</p>
+    {/if}
 
-      {#if children}
-        <div class="ca-dialog__body">{@render children()}</div>
-      {/if}
+    {#if children || chromeless}
+      <div class="ca-dialog__body">{@render children?.()}</div>
+    {/if}
 
-      {#if actions}
-        <div class="ca-dialog__actions" data-ca-actions {@attach fitActions}>{@render actions()}</div>
-      {/if}
+    {#if actions && !chromeless}
+      <div class="ca-dialog__actions" data-ca-actions {@attach fitActions}>{@render actions()}</div>
     {/if}
   </dialog>
 {/if}

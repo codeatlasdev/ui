@@ -9,7 +9,22 @@ export interface FileLimits {
 	bytesByMime?: Record<string, number>;
 }
 
-export type RejectReason = "type" | "size" | "count";
+export type RejectReason = "type" | "size" | "count" | "check";
+
+/** How an uploaded result shows: its name, and a `url` to open it (and to preview an image). */
+export interface UploadedItem {
+	name: string;
+	url?: string;
+	type?: string;
+}
+
+/** `itemLabel` when the app gives none: a URL string, or an object with `name` / `url` / `type`. */
+export function uploadedItem(result: unknown): UploadedItem {
+	const from =
+		typeof result === "string" ? { url: result } : ((result ?? {}) as Partial<UploadedItem>);
+	const tail = from.url?.split(/[?#]/)[0]?.split("/").filter(Boolean).pop();
+	return { name: from.name ?? tail ?? String(result), url: from.url, type: from.type };
+}
 
 export interface Rejected {
 	file: File;

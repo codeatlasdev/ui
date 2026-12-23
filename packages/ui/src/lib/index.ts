@@ -39,6 +39,8 @@ export { default as TopNav } from "./components/AppShell/TopNav.svelte";
 export * from "./components/AppShell/index.js";
 export { default as AspectRatio } from "./components/AspectRatio/AspectRatio.svelte";
 export { default as AudioPlayer } from "./components/AudioPlayer/AudioPlayer.svelte";
+export { default as AuthForm } from "./components/AuthForm/AuthForm.svelte";
+export * from "./components/AuthForm/index.js";
 export { default as AuthCard } from "./components/AuthLayout/AuthCard.svelte";
 export { default as AuthLayout } from "./components/AuthLayout/AuthLayout.svelte";
 export { default as AvailabilityBar } from "./components/AvailabilityBar/AvailabilityBar.svelte";
@@ -148,14 +150,7 @@ export { default as Container } from "./components/Container/Container.svelte";
 export { default as ContentLoader } from "./components/ContentLoader/ContentLoader.svelte";
 export { default as ContextMenu } from "./components/ContextMenu/ContextMenu.svelte";
 export { default as MenuHost } from "./components/ContextMenu/MenuHost.svelte";
-export type {
-	Menu,
-	MenuEntry,
-	MenuItemSpec,
-	MenuSeparatorSpec,
-	MenuTarget,
-} from "./components/ContextMenu/menu.svelte.js";
-export { createMenu } from "./components/ContextMenu/menu.svelte.js";
+export * from "./components/ContextMenu/menu.svelte.js";
 export { default as ConversationItem } from "./components/ConversationItem/ConversationItem.svelte";
 export { default as CopyButton } from "./components/CopyButton/CopyButton.svelte";
 export { default as CopyText } from "./components/CopyButton/CopyText.svelte";
@@ -261,6 +256,7 @@ export { default as Field, type FieldControlProps } from "./components/Field/Fie
 export { default as Fieldset } from "./components/Field/Fieldset.svelte";
 export { default as Label } from "./components/Field/Label.svelte";
 export { default as FileUpload } from "./components/FileUpload/FileUpload.svelte";
+export * from "./components/FileUpload/index.js";
 export { default as ActiveFilterChips } from "./components/FilterBar/ActiveFilterChips.svelte";
 export { default as EmptyResults } from "./components/FilterBar/EmptyResults.svelte";
 export { default as FilterBar } from "./components/FilterBar/FilterBar.svelte";

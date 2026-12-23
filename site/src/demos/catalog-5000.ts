@@ -74,6 +74,7 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5077", path: "display/ai-chat/Trace" },
 	{ id: "5078", path: "display/find-bar/Messages" },
 	{ id: "5079", path: "inputs/dictation-button/Composer" },
+	{ id: "5080", path: "inputs/file-upload/Upload" },
 	{ id: "5082", path: "display/data-table/Orders" },
 	{ id: "5083", path: "display/spreadsheet-grid/Editable" },
 	{ id: "5084", path: "charts/heatmap/Grid" },
@@ -84,6 +85,9 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5089", path: "inputs/number-field/Required" },
 	{ id: "5090", path: "inputs/date-picker/IsoStrings" },
 	{ id: "5091", path: "inputs/checkbox-group/Cards" },
+	{ id: "5094", path: "inputs/step-wizard/ListSave" },
+	{ id: "5095", path: "layout/auth-layout/SignIn" },
 	{ id: "5096", path: "inputs/combobox/Inline" },
+	{ id: "5097", path: "navigation/stepper/Stages" },
 	{ id: "5098", path: "inputs/text-field/Large" },
 ];

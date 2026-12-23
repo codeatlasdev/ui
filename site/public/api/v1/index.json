@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 473,
+	"count": 477,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 434,
+			"component": 438,
 			"motion": 39
 		},
 		"subtype": {
@@ -16,10 +16,10 @@
 			"component/display": 86,
 			"component/feedback": 44,
 			"component/foundation": 19,
-			"component/input": 115,
-			"component/layout": 77,
+			"component/input": 117,
+			"component/layout": 78,
 			"component/map": 1,
-			"component/navigation": 42,
+			"component/navigation": 43,
 			"component/surface": 19,
 			"motion/ambient": 7,
 			"motion/basics": 1,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 456,
+			"default": 460,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 292
+			"subtle": 296
 		},
 		"interaction": {
 			"cursor": 13,
-			"drag": 41,
+			"drag": 42,
 			"hover": 86,
-			"keyboard": 344,
+			"keyboard": 348,
 			"none": 85,
-			"press": 300,
+			"press": 304,
 			"scroll": 25
 		},
 		"layout": {
@@ -58,28 +58,28 @@
 			"full-bleed": 6,
 			"grid": 43,
 			"overlay": 54,
-			"single-column": 156,
+			"single-column": 159,
 			"split": 21,
-			"stack": 182,
+			"stack": 183,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 471,
+			"both": 475,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 398
+			"regular": 402
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 473,
+			"css": 477,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 433,
+			"css": 437,
 			"js-light": 40
 		},
 		"component": {
@@ -94,7 +94,8 @@
 			"AsideSplit": 1,
 			"AspectRatio": 1,
 			"AudioPlayer": 1,
-			"AuthCard": 2,
+			"AuthCard": 3,
+			"AuthForm": 1,
 			"AuthLayout": 1,
 			"AvailabilityBar": 1,
 			"Avatar": 26,
@@ -174,7 +175,7 @@
 			"ExportMenu": 1,
 			"ExternalLink": 1,
 			"FeedList": 2,
-			"FileUpload": 3,
+			"FileUpload": 4,
 			"FilterBar": 1,
 			"FilterGroup": 3,
 			"FindBar": 1,
@@ -281,8 +282,9 @@
 			"Stack": 42,
 			"Stat": 2,
 			"StatusChip": 3,
-			"Stepper": 3,
+			"Stepper": 4,
 			"Steps": 1,
+			"StepWizard": 1,
 			"StickyActions": 3,
 			"StrikeThrough": 1,
 			"Surface": 7,
@@ -298,7 +300,7 @@
 			"TabsTrigger": 7,
 			"Text": 2,
 			"TextArea": 8,
-			"TextField": 42,
+			"TextField": 41,
 			"ThemeIsland": 2,
 			"ThemeToggle": 1,
 			"TimeField": 2,
@@ -628,7 +630,7 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["drag","keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","DataTable","DataTableColumnHeader"],"aliases":["grouped rows","drag reorder","sprint backlog","resizable columns"],"related":["123","122","760"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-16","review":{"industry":"pending"},"id":"433","path":"display/data-table/Groups","title":"Groups","summary":"A DataTable of tasks grouped into collapsible sprints, with a resizable Task column, drag-to-reorder rows between groups and a button inside a cell.","use":"Backlogs, boards in table form and any grouped list where rows are reordered or moved and cells hold controls.","tags":["data-table","groups","resize","reorder","drag","interactive-cells"],"names":["Grouped table","Resizable columns","Reorderable rows","Tabela agrupada","Tabla agrupada"]},
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Tabs","TabsList","TabsTrigger"],"aliases":["view switcher","underline tabs"],"related":["164","163","237"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-17","review":{"industry":"pending"},"id":"460","path":"navigation/tabs/Line","title":"Line","summary":"Tabs with variant=\"line\": bare text tabs with an underline on the active one, used as a view switcher with no panels.","use":"Page headers and view switchers where the tabs change what the page shows, not a panel under the list.","tags":["tabs","line","variant","view-switcher","aria-label","tabs-list"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Drawer","Button"],"aliases":["issue detail","custom header"],"related":["700","089","090"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-17","review":{"industry":"pending"},"id":"461","path":"feedback/drawer/CustomHeader","title":"Own header","summary":"A drawer without a title whose own header carries the item key, a heading and a close button; aria-labelledby names the panel.","use":"Detail panels that build their own header (key, actions) and still need an accessible name.","tags":["drawer","aria-labelledby","custom-header","accessible-name","detail-panel"],"names":[]},
-		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AlertDialog","Button","TextField"],"aliases":["typed confirmation","dangerous action"],"related":["081","080","082"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-17","review":{"industry":"pending"},"id":"462","path":"feedback/alert-dialog/TypeToConfirm","title":"Type to confirm","summary":"A destructive alert dialog with a rich description and a TextField body; Confirm stays disabled until the key is typed.","use":"Irreversible deletes that need a deliberate confirmation, such as typing the item key.","tags":["alert-dialog","type-to-confirm","confirm-disabled","destructive","children","confirm-props"],"names":[]},
+		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AlertDialog","Button"],"aliases":["typed confirmation","dangerous action"],"related":["081","080","082"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-17","review":{"industry":"pending"},"id":"462","path":"feedback/alert-dialog/TypeToConfirm","title":"Type to confirm","summary":"A destructive alert dialog opened from its own trigger; Confirm stays disabled until the key is typed.","use":"Irreversible deletes that need a deliberate confirmation, such as typing the item key.","tags":["alert-dialog","type-to-confirm","trigger","destructive","confirm-props"],"names":[]},
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Popover","Button","Calendar"],"aliases":["date picker","close on select"],"related":["160","161"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-17","review":{"industry":"pending"},"id":"470","path":"navigation/popover/CloseOnPick","title":"Close on pick","summary":"A button showing the chosen date that opens a popover holding a calendar; picking a day closes the popover.","use":"A choice made inside a popover (date, option, color) that should dismiss it and hand focus back to the trigger.","tags":["popover","calendar","bind-open","close","date","overlay"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["drag","keyboard","hover"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AppShellLayout","PageShell","Card"],"aliases":["resize sidebar","wide panel","drag handle"],"related":["166","962","601"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-17","review":{"industry":"pending"},"id":"480","path":"layout/app-shell/ResizablePanel","title":"Panel width","summary":"An app shell whose panel starts at 280px for long item names and has a drag handle on its edge.","use":"Navigation lists with long labels, or when users want to choose how wide the panel is.","tags":["app-shell","panel-width","resizable","separator","sidebar","navigation"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AppShellLayout","DropdownMenuItem","NavItemMenu","NavReorder","PageShell","Card"],"aliases":["reorder nav","row menu","color dot","badge count"],"related":["166","530","480"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-17","review":{"industry":"pending"},"id":"481","path":"layout/app-shell/ItemExtras","title":"Color, count, actions and reorder","summary":"App shell panel rows with a color dot, a neutral count, a per-row actions menu and drag-to-reorder.","use":"Lists of user-owned things (workspaces, folders, saved views) that need a marker, a total, quick actions and a custom order.","tags":["app-shell","nav-item","color","count","actions-menu","reorder","drag-and-drop","sidebar"],"names":[]},
@@ -780,6 +782,7 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["ToolTrace"],"aliases":["tool steps","agent activity","collapsed tool calls"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5077","path":"display/ai-chat/Trace","title":"Tool trace","summary":"The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.","use":"An assistant reply that ran several tools and should not push the answer off screen.","tags":["assistant","tool call","trace","steps","chat"],"names":[]},
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FindBar","VirtualList"],"aliases":["find in page","search in chat","match highlight"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5078","path":"display/find-bar/Messages","title":"Find in messages","summary":"A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.","use":"A long chat, log or document where the browser's own find only sees the rows on screen.","tags":["find","search","highlight","chat","virtual list"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","drag","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["FileUpload"],"aliases":["upload to s3","presigned upload","attachments","image gallery"],"related":["021"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5080","path":"inputs/file-upload/Upload","title":"Upload, reorder and cover","summary":"A FileUpload that sends each photo, shows progress and keeps a reorderable gallery with a cover.","use":"Product photos, banners and attachments that go to a server or a signed URL.","tags":["file-upload","upload","progress","gallery","reorder","camera"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press","hover"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","Button","DataTable","DataTableFacetedFilter","Drawer","PropertyList","PropertyRow"],"aliases":["orders list","admin list","server side table"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5082","path":"display/data-table/Orders","title":"Orders list","summary":"An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.","use":"A server-paged list screen such as orders, invoices or tickets.","tags":["orders-list","server-table","url-state","bulk-actions","totals"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["SpreadsheetGrid"],"aliases":["editable table add column"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5083","path":"display/spreadsheet-grid/Editable","title":"Editable shape","summary":"A price table whose rows and columns the user adds, removes, renames, moves and highlights.","use":"A reference table people maintain by hand: price lists, size tables, rate cards.","tags":["spreadsheet","editable-table","add-column","add-row","price-table"],"names":["Spreadsheet grid","Price table","Grade de planilha","Tabela de preços"]},
 		{"kind":"component","subtype":"chart","style":["default"],"motion":"subtle","interaction":["press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["MatrixGrid"],"aliases":["cohort table","day strip","goal grid"],"related":["198","200","205"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5084","path":"charts/heatmap/Grid","title":"Matrix of states","summary":"A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.","use":"A goal grid or daily status strip where a click opens the detail.","tags":["matrix-grid","cohort","day-strip","goal","status","selection"],"names":[]},
@@ -790,7 +793,10 @@
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["NumberField"],"aliases":["required number","limits"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5089","path":"inputs/number-field/Required","title":"Never empty","summary":"A number field that never ends up empty.","use":"A limit that must always hold a number.","tags":["number-field","required number","limits","keep value"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DatePicker","DateRangePicker"],"aliases":["iso string","date range"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5090","path":"inputs/date-picker/IsoStrings","title":"Bound to text","summary":"Date fields that take and answer ISO strings.","use":"Forms of an app whose API sends dates as text.","tags":["date-picker","iso string","date range","json api"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["CheckboxGroup"],"aliases":["option cards","multiple choice"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5091","path":"inputs/checkbox-group/Cards","title":"Cards","summary":"Multiple choice cards with price, description and a reason on the one that is sold out.","use":"Buying extras or formats where each option has a price.","tags":["checkbox-group","option cards","multiple choice","price cards"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["StepWizard"],"aliases":["step list","async add"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5094","path":"inputs/step-wizard/ListSave","title":"Saving each item","summary":"A list step that saves each item, keeps what was typed on a refusal and adds a field as the person types.","use":"Order and proposal wizards whose lines are saved to a server one at a time.","tags":["step-wizard","step list","async add","wizard"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AuthCard","AuthForm"],"aliases":["login page","sign in form"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5095","path":"layout/auth-layout/SignIn","title":"Sign in","summary":"A sign-in card: a provider button, email and password, a refusal shown under its field and links to reset or register.","use":"The sign-in screen of an app, inside AuthLayout.","tags":["auth","sign-in","login","form","password"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Combobox"],"aliases":["listbox","inline list"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5096","path":"inputs/combobox/Inline","title":"On the page","summary":"A searchable list kept on the page, with 200 virtualised options.","use":"A long catalogue beside its result, or a full step on a phone.","tags":["combobox","listbox","inline list","searchable list"],"names":[]},
+		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Stepper"],"aliases":["stages","status bar"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5097","path":"navigation/stepper/Stages","title":"Stages of a record, dots and bar","summary":"The stages of a record as dots, a refused one, and a thin bar for a list card.","use":"Status of a request, a return or a payment in a card or a record page.","tags":["stepper","stages","status bar","progress"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["TextField","Select","Button"],"aliases":["large fields","public form"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5098","path":"inputs/text-field/Large","title":"Large, for public forms","summary":"Large fields at the height of a large button.","use":"Public signup and checkout forms.","tags":["text-field","large fields","public form","size lg"],"names":[]}
 	]
 }

@@ -3,7 +3,7 @@ Element: #085 Form (feedback/dialog)
 What it shows: A medium dialog containing an invite form with name, email and role fields and a Send invite button disabled until name and email are filled.
 When to use: Short create or invite flows that collect a few fields without leaving the page.
 Spec:
-- `<Dialog bind:open title="Invite team member" size="md">`
+- `<Dialog bind:open title="Invite team member" size="md" mobile="sheet">`
 - Fields stacked in `<Stack gap="3.5">`: two `<TextField` (Full name, Email with `type="email"`) using `bind:value={name}` and `bind:value={email}`
 - `<Select label="Role" bind:value={role} options={roleOpts}` with three options: Admin, Editor, Viewer
 - `let role = $state('viewer')` is the default role
@@ -29,7 +29,7 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/dialog#form
 
 <Button variant="filled" onclick={() => (open = true)}>Invite member</Button>
 
-<Dialog bind:open title="Invite team member" size="md">
+<Dialog bind:open title="Invite team member" size="md" mobile="sheet">
   <Stack gap="3.5">
     <TextField label="Full name" bind:value={name} placeholder="Ada Lovelace" />
     <TextField label="Email" type="email" bind:value={email} placeholder="ada@company.com" />
