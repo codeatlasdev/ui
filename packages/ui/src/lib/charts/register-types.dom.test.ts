@@ -10,7 +10,8 @@ const charts = recordCharts();
 describe("a chart whose data arrives later", () => {
 	it("starts only once an option names a series", async () => {
 		const view = render(BarChart, { categories: [], series: [], loading: true });
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		// A frame is long after the already loaded `echarts.js` resolves.
+		await new Promise((resolve) => requestAnimationFrame(resolve));
 		expect(echarts.init).not.toHaveBeenCalled();
 		await view.rerender({ categories: ["a"], series: [{ name: "s", data: [1] }], loading: false });
 		expect(((await charts.last()) as any).series).toHaveLength(1);

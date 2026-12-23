@@ -77,7 +77,10 @@ describe("MatrixGrid", () => {
 
 	it("tells info from brand by more than colour", () => {
 		const tones = ["info", "brand"] as const;
-		const { container } = render(MatrixGrid, { ...base, cell: (_, c) => ({ tone: tones[c] }) });
+		const { container } = render(MatrixGrid, {
+			...base,
+			cell: (_: number, c: number) => ({ tone: tones[c] }),
+		});
 		const [info, brand] = [...container.querySelectorAll("tbody td [aria-hidden]")];
 		expect(info.textContent).not.toBe(brand.textContent);
 	});
