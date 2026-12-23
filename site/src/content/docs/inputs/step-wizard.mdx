@@ -117,6 +117,14 @@ A step that collects items: a form for one item, then a summary with Change, Rem
 </StepWizard>
 ```
 
+### Before leaving a step
+
+`onleave(answers)` on a step runs when Continue leaves it with a good answer, and may return a promise: a server check, or creating the record the next steps write to. Continue waits, a rejection shows its message on the step, `false` stays. `validate` stays for checks that need no server.
+
+```js
+{ id: "client", label: "Who is it for?", kind: "search", search, onleave: async (answers) => { proposalId = await api.create(answers.client); } }
+```
+
 ## Pure rules
 
 The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a browser: `choiceKeyAction`, `searchEnterAction`, `filterOptions` (on the accent-free search of `searchItems`), `isEmptyAnswer`, `parseDecimalBR`, `maskTime`, `isValidTime`.
@@ -125,7 +133,7 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
 
 | Option | Description |
 |---|---|
-| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, optional?, onadd?, onupdate?, onremove?, when?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
+| `steps` | `StepDef[]`: `{ id, label, hint?, kind, required?, optional?, onleave?, onadd?, onupdate?, onremove?, when?, placeholder?, options?, search?, fields?, min?, validate?, display? }`. `required` defaults to true. |
 | `initialValues` | Starting answers. `reset()` returns to these. |
 | `persist` | `{ key, scope?, ttlDays? }`: keep a draft in `localStorage`, for that user and for that many days. |
 | `onsubmit` | `(values) => void \| Promise<void>`, called from the review. A rejection shows its message; a success clears the draft. |

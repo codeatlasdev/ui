@@ -345,7 +345,7 @@ class StepForm
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
 | `SearchSuggestion` | `interface SearchSuggestion { value: string; label: string; sublabel?: string; digits?: string; }` | A suggestion a search step can offer. |
 | `StepChoice` | `interface StepChoice { value: string; label: string; hint?: string; badge?: string; unavailable?: boolean; }` | An option of a `choice` step. |
-| `StepDef` | `interface StepDef extends StepListHooks { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; optional?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; }` |  |
+| `StepDef` | `interface StepDef extends StepListHooks { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; optional?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; onleave?: (values: Record<string, unknown>) => unknown; }` |  |
 | `StepError` | `interface StepError { stepId: string; message: string; }` |  |
 | `StepFormOptions` | `interface StepFormOptions { steps: readonly StepDef[]; initialValues?: Record<string, unknown>; persist?: StepPersist; onsubmit?: (values: Record<string, unknown>) => void \| Promise<void>; }` |  |
 | `StepKind` | `type StepKind = \| "text" \| "textarea" \| "number" \| "date" \| "time" \| "choice" \| "search" \| "list" \| "custom";` |  |
@@ -490,6 +490,7 @@ class StepForm
 | `min?` | `number` | `list`: the fewest items. Default 1. |
 | `validate?` | `(value: unknown, values: Record<string, unknown>) => string \| undefined` | The message to show for a bad answer, or `undefined`. Runs after the built-in checks, only for a non-empty answer. |
 | `display?` | `(value: unknown) => string` | How the answer reads in the chips and in the review. |
+| `onleave?` | `(values: Record<string, unknown>) => unknown` | Runs when Continue leaves this step with a good answer: a server check, creating the record the next steps write to. May return a promise: Continue waits. A rejection shows its message on the step; `false` stays. |
 
 ### StepError
 

@@ -99,6 +99,11 @@ export interface StepDef extends StepListHooks {
 	validate?: (value: unknown, values: Record<string, unknown>) => string | undefined;
 	/** How the answer reads in the chips and in the review. */
 	display?: (value: unknown) => string;
+	/**
+	 * Runs when Continue leaves this step with a good answer: a server check, creating the record the next steps
+	 * write to. May return a promise: Continue waits. A rejection shows its message on the step; `false` stays.
+	 */
+	onleave?: (values: Record<string, unknown>) => unknown;
 }
 
 export interface StepPersist {
@@ -140,6 +145,8 @@ export class StepForm {
 	/** A failed send: the message to show on the review. */
 	submitError = $state("");
 	submitting = $state(false);
+	/** A step's `onleave` is running: nothing moves. */
+	leaving = $state(false);
 
 	readonly #initial: Record<string, unknown>;
 	readonly #persist: StepPersist | undefined;
@@ -256,7 +263,7 @@ export class StepForm {
 	 * On the review: checks every step, jumps to the first one with a problem, or sends. Ignored while sending.
 	 */
 	async advance(): Promise<void> {
-		if (this.submitting) return;
+		if (this.submitting || this.leaving) return;
 		if (this.isReviewing) return this.#submit();
 		const step = this.current;
 		if (!step) return;
@@ -264,6 +271,19 @@ export class StepForm {
 		if (message) {
 			this.error = { stepId: step.id, message };
 			return;
+		}
+		if (step.onleave) {
+			this.leaving = true;
+			this.error = null;
+			try {
+				if ((await step.onleave($state.snapshot(this.answers))) === false) return;
+			} catch (e) {
+				const why = e instanceof Error && e.message ? e.message : this.#t().stepWizard.sendFailed;
+				this.error = { stepId: step.id, message: why };
+				return;
+			} finally {
+				this.leaving = false;
+			}
 		}
 		const back = this.#returnTo;
 		const added = back && addedStep(this.#all, this.steps, { ...back, current: step });
@@ -304,7 +324,7 @@ export class StepForm {
 
 	/** Back one step. From the review, to the last step. It never leaves the form. */
 	back() {
-		if (this.submitting) return;
+		if (this.submitting || this.leaving) return;
 		this.#returnTo = null;
 		if (this.isReviewing) this.#show(this.steps.at(-1));
 		else if (this.index > 0) this.#show(this.steps[this.index - 1]);
@@ -315,7 +335,7 @@ export class StepForm {
 	 * no step is skipped and none is seen blank.
 	 */
 	goTo(index: number) {
-		if (this.submitting || index < 0 || index >= this.steps.length) return;
+		if (this.submitting || this.leaving || index < 0 || index >= this.steps.length) return;
 		const to = this.isReviewing ? null : index < this.index ? this.current : undefined;
 		this.#returnTo = to === undefined ? null : { to, seen: this.steps };
 		this.#show(this.steps[index]);

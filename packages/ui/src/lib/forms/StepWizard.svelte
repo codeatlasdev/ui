@@ -336,11 +336,11 @@
     {/if}
     <div class="ca-step-wizard__actions">
       {#if reviewing || form.index > 0}
-        <Button variant="outlined" size="lg" disabled={busy} onclick={() => form.back()}>{t().stepWizard.back}</Button>
+        <Button variant="outlined" size="lg" disabled={busy || form.leaving} onclick={() => form.back()}>{t().stepWizard.back}</Button>
       {:else}
         <span></span>
       {/if}
-      <Button size="lg" loading={form.submitting || busy} onclick={onwards}>
+      <Button size="lg" loading={form.submitting || form.leaving || busy} onclick={onwards}>
         {reviewing ? (submitLabel ?? t().stepWizard.submit) : t().stepWizard.continue}
       </Button>
     </div>
