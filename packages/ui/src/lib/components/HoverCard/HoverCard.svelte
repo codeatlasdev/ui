@@ -191,7 +191,7 @@
     }
 
     :global(.ca-hovercard-content[data-state='closed']) {
-      animation: ca-hovercard-out var(--ca-enter-fast) var(--ca-ease-standard);
+      animation: ca-hovercard-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
     @keyframes ca-hovercard-in {

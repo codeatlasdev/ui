@@ -1,7 +1,7 @@
 /**
  * Keeps content mounted while it plays its exit animation.
- * `present` is true while `getOpen()` is true, and after it turns false for as long as the
- * node (or a descendant) has running CSS/WAAPI animations. With no animation (or reduced
+ * `present` is true while `getOpen()` is true, and after it turns false for as long as the animations
+ * that the close started run, on the node or in it. With no animation (or reduced
  * motion collapsing them to zero) it drops immediately. The caller sets `data-state`.
  *
  *   const p = createPresence(() => open);
@@ -26,15 +26,7 @@ export function createPresence(getOpen: () => boolean): Presence {
 	// and back) just because its exit started.
 	const present = $derived(getOpen() || exiting || (armed && node !== null));
 
-	/** The animations an exit waits for: running and finite. An endless one (a spinner inside the
-	 * content) never settles, and waiting on it kept a closed dialog mounted for good (#1334). */
-	function runningAnimations(el: HTMLElement): Animation[] {
-		return el
-			.getAnimations({ subtree: true })
-			.filter(
-				(a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity
-			);
-	}
+	const animations = (el: HTMLElement) => el.getAnimations({ subtree: true });
 
 	$effect.pre(() => {
 		const open = getOpen();
@@ -48,12 +40,20 @@ export function createPresence(getOpen: () => boolean): Presence {
 		const el = node;
 		if (!el) return;
 		const mine = ++token;
+		// Read before `data-state` flips: what the content was already playing is not the exit (#2650).
+		const before = animations(el);
 		// The caller flips `data-state="closed"` in the same flush; wait one frame so the
 		// exit animation has been created before we look for it.
 		exiting = true;
 		const frame = requestAnimationFrame(() => {
 			if (mine !== token) return;
-			const anims = runningAnimations(el);
+			// Finite ones: an endless one never settles, and kept a closed dialog mounted for good (#1334).
+			const anims = animations(el).filter(
+				(a) =>
+					!before.includes(a) &&
+					a.playState === "running" &&
+					a.effect?.getComputedTiming().endTime !== Infinity
+			);
 			if (anims.length === 0) {
 				exiting = false;
 				return;

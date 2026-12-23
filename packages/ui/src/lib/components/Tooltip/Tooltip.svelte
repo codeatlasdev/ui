@@ -172,7 +172,7 @@
     }
 
     :global(.ca-tooltip-content[data-state='closed']) {
-      animation: ca-tooltip-out var(--ca-enter-fast) var(--ca-ease-standard);
+      animation: ca-tooltip-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
     @keyframes ca-tooltip-in {

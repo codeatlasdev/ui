@@ -73,7 +73,7 @@
     }
 
     .ca-collapsible__content[data-state="closed"] {
-      animation: ca-slide-up calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-accelerate);
+      animation: ca-slide-up calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-accelerate) both;
     }
 
     .ca-collapsible__body {

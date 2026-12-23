@@ -270,7 +270,7 @@
       animation: ca-navmenu-in var(--ca-enter-fast) var(--ca-ease-decelerate);
     }
     :global(.ca-navmenu-panel[data-state='closed']) {
-      animation: ca-navmenu-out var(--ca-enter-fast) var(--ca-ease-standard);
+      animation: ca-navmenu-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
     /* Sections in columns: two or more sections default to two columns; `columns` says it outright. */
     :global(.ca-navmenu-panel:where(:has(> .ca-navmenu__section + .ca-navmenu__section))),

@@ -148,7 +148,7 @@
     }
 
     :global(.ca-popover-content[data-state='closed']) {
-      animation: ca-popover-out var(--ca-enter-fast) var(--ca-ease-standard);
+      animation: ca-popover-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
     @keyframes ca-popover-in {

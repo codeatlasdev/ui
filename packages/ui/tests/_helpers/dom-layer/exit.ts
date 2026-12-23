@@ -20,7 +20,13 @@ export function holdExit(): HeldExit {
 		effect: { getComputedTiming: () => ({ endTime: 250 }) },
 		finished,
 	} as unknown as Animation;
-	const spy = spyOn(HTMLElement.prototype, "getAnimations").mockImplementation(() => [exit]);
+	// As in a browser: the exit exists once the closed state is in the DOM.
+	const spy = spyOn(HTMLElement.prototype, "getAnimations").mockImplementation(function (
+		this: HTMLElement
+	) {
+		const closed = '[data-state="closed"]';
+		return this.matches(closed) || this.querySelector(closed) ? [exit] : [];
+	});
 	return { finish, restore: () => spy.mockRestore() };
 }
 
