@@ -199,6 +199,23 @@ The selection is a list of ids, so it survives paging, sorting and searching. A 
 <DataTable {columns} data={orders} rowAttributes={(o) => ({ "data-state": o.state })} />
 ```
 
+To drag a row out of the table (onto a chat, a board, a folder), give it `draggable` and put the data on the event. No markup queries are needed:
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { total: number };
+  let { orders }: { orders: Order[] } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = col.columns([col.accessor("total", { header: "Total" })]);
+</script>
+
+<DataTable {columns} data={orders} rowAttributes={(o) => ({
+  draggable: true,
+  ondragstart: (e) => e.dataTransfer?.setData("application/x-record+json", JSON.stringify(o)),
+})} />
+```
+
 ## Thousands of rows and editing in place
 
 - **Virtualize.** `virtualize` renders only the rows in view plus a few beyond them. Two spacer rows stand in for the rest, so the scroll bar, the sticky header, `aria-rowcount` and each row's `aria-rowindex` describe the whole table. In simple mode the pages go away and search, sort and the scroll region cover every row; in controlled mode your pages stay, and each page is windowed. Rows must keep one height (cells do not wrap, as in every `DataTable`); the height is measured from the rows themselves, so `density` just works. The region is bounded, `maxHeight` or `min(32rem, 70dvh)` by default, because a region as tall as its rows has nothing to window. It is ignored with `groupBy` and `onReorder` (they need every row in the DOM) and on phone cards, which page as usual. A row scrolled out of the window is not in the DOM, so a keyboard user reaches the next rows by Tab or Arrow and the table scrolls to them.
