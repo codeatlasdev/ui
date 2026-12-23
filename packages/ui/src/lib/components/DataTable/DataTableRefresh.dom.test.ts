@@ -1,5 +1,5 @@
-import { describe, expect, it, spyOn } from "bun:test";
-import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { describe, expect, it, mock, spyOn } from "bun:test";
+import { checkA11y, click, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import DataTable from "./DataTable.svelte";
 import { searchAndSort } from "./table-simple.ts";
 
@@ -79,5 +79,29 @@ describe("DataTable loading and refreshing (#2620)", () => {
 	it("breaks ties by rowId when it sorts itself", () => {
 		const sorted = searchAndSort(rows, "", [{ id: "group", desc: false }], (r) => r.id);
 		expect(sorted.map((r) => r.id)).toEqual(["a", "b"]);
+	});
+});
+
+describe("DataTable with a failed query (#2620)", () => {
+	const failed = { isPending: false, isFetching: false, isError: true };
+
+	it("says so with a retry instead of `no results`", async () => {
+		const refetch = mock(() => {});
+		const view = render(DataTable, {
+			...server,
+			data: [],
+			total: 0,
+			globalFilter: "x",
+			query: { ...failed, refetch },
+		});
+		await click(view.getByRole("button", { name: "Try again" }));
+		expect(refetch).toHaveBeenCalled();
+		expect(view.container.querySelector("table")).toBeNull();
+		expect(await checkA11y(view.container)).toHaveNoViolations();
+	});
+
+	it("keeps old rows on screen when a refetch fails", () => {
+		const { container } = render(DataTable, { ...base, query: failed });
+		expect(container.querySelectorAll("tbody tr[data-row]")).toHaveLength(2);
 	});
 });
