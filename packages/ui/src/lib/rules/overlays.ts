@@ -4,7 +4,7 @@ export const actions: RuleTopic = {
 	id: "actions",
 	title: "Actions and overlays",
 	summary:
-		"Few prominent buttons, a primary that is never destructive, one modal and one popover at a time. Where Material and Apple differ, the stricter reading is the rule.",
+		"Few prominent buttons, a primary that is never destructive, one modal and one popover at a time. Where Material and Apple differ, the stricter wins.",
 	rules: [
 		{
 			id: "button-hierarchy",

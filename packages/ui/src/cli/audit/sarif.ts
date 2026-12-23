@@ -67,10 +67,15 @@ export function formatSarif(report: AuditReport, version: string): string {
 				invocations: [
 					{
 						executionSuccessful: failed.length === 0,
-						toolExecutionNotifications: failed.map((r) => ({
-							level: "error",
-							message: { text: `${label(r)}: ${stopped(r)}` },
-						})),
+						toolExecutionNotifications: [
+							...failed.map((r) => ({
+								level: "error",
+								message: { text: `${label(r)}: ${stopped(r)}` },
+							})),
+							...report.routes.flatMap((r) =>
+								r.notes.map((n) => ({ level: "note", message: { text: `${label(r)}: ${n}` } }))
+							),
+						],
 					},
 				],
 				results,

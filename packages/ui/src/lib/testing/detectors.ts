@@ -154,7 +154,6 @@ function staticInPage([only, o, rawText]: [
 	const vis = all.filter(visible);
 	const textLeaves = vis.filter((el) => ownText(el) !== "");
 	const leavesIn = (el: El) => textLeaves.filter((l) => el.contains(l));
-	/** A range over the contents of `n`: the boxes its text lays out in, not the element's. */
 	const rangeOf = (n: Node): Range => {
 		const range = document.createRange();
 		range.selectNodeContents(n);
@@ -179,15 +178,16 @@ function staticInPage([only, o, rawText]: [
 	const isMedia = (el: El) => MEDIA.test(el.tagName.toUpperCase());
 	const paints = (el: El): boolean => {
 		const cs = getComputedStyle(el);
-		const bg = cs.backgroundColor;
-		const painted = bg && bg !== "transparent" && !/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)/.test(bg);
+		const seen = (c: string) => !!c && !/^transparent$|^rgba\(.*, ?0\)$|\/ ?0\)$/.test(c);
 		return !!(
-			painted ||
+			seen(cs.backgroundColor) ||
+			(cs.boxShadow && cs.boxShadow !== "none") ||
 			(cs.backgroundImage && cs.backgroundImage !== "none") ||
 			["Top", "Right", "Bottom", "Left"].some(
 				(s) =>
 					px(cs[`border${s}Width` as "borderTopWidth"]) > 0 &&
-					cs[`border${s}Style` as "borderTopStyle"] !== "none"
+					cs[`border${s}Style` as "borderTopStyle"] !== "none" &&
+					seen(cs[`border${s}Color` as "borderTopColor"] || cs.color)
 			)
 		);
 	};
@@ -195,19 +195,19 @@ function staticInPage([only, o, rawText]: [
 		isMedia(el) || ownText(el) !== "" || (el.children.length === 0 && paints(el));
 
 	// ── empty-band ────────────────────────────────────────────────────────────────────────────────
-	// Heuristic: collect the vertical spans of every content element, merge them, and the longest
-	// uncovered stretch between 0 and the page height is the band. A tall painted section with
-	// nothing in it still counts as empty (the paint is the hole's wallpaper): only a section whose
-	// *children* draw something covers it. Fixed-position bars are ignored (they sit over the page).
+	// Heuristic: the longest stretch of the page's height that no content element covers. A tall painted section
+	// with nothing in it still counts as empty: only a section whose *children* draw something covers it.
+	// Fixed-position bars are ignored (they sit over the page).
 	if (want("empty-band")) {
 		const limit =
 			vw <= o.mobileMaxWidth
 				? o.emptyBandPx
 				: Math.max(o.emptyBandPx, Math.round(o.emptyBandScreens * vh));
 		const spans: [number, number][] = [];
-		for (const el of vis) {
-			const pane = el.matches(".ca-screen-frame--panes, [data-ca-surface]"); // a Screen's panes (#1760), a blank editor (#1797)
-			if ((!pane && !isContent(el)) || getComputedStyle(el).position === "fixed") continue;
+		for (const el of [...vis, ...all.filter((e) => e.matches("[inert]") && paints(e))]) {
+			const pane = el.matches(".ca-screen-frame--panes, [data-ca-surface], [inert]"); // a Screen's panes (#1760), a blank editor (#1797), a picture made of components
+			const { position, visibility } = getComputedStyle(el);
+			if ((!pane && !isContent(el)) || position === "fixed" || visibility === "hidden") continue;
 			const r = box(el) as { y: number; height: number };
 			if (r.height <= 0) continue;
 			// A leaf that only paints and spans over a third of the page is the hole's own background.
@@ -237,9 +237,8 @@ function staticInPage([only, o, rawText]: [
 	}
 
 	// ── gutter ────────────────────────────────────────────────────────────────────────────────────
-	// Heuristic (phone widths only): text, controls and media stay `gutterPx` away from the viewport
-	// edge. A full-bleed image or video may touch the edges; for a full-width text block the text's
-	// own box is measured, not the (padded or not) element's.
+	// Heuristic (phones): text, controls and media stay `gutterPx` from the viewport edge. A full-bleed image or
+	// video may touch it; a full-width text block is measured by its text, not by the element.
 	if (want("gutter") && vw <= o.mobileMaxWidth) {
 		const seen = new Set<El>();
 		for (const el of vis) {
@@ -249,22 +248,26 @@ function staticInPage([only, o, rawText]: [
 			if (r.width >= vw * 0.96 && (!ownText(el) || r.left <= 0.5) && tag) continue;
 			let from = r.left;
 			let to = r.right;
-			// A control with a label is measured by its text, whether the text is its own or sits in a label
-			// element inside it (`.ca-btn__label`): the markup of a component must not change the verdict.
-			if (ownText(el) || (tag === "BUTTON" && text(el) !== "")) {
-				const rr = seenRects(el);
-				if (rr.length) {
-					from = Math.min(...rr.map((x) => x.left));
-					to = Math.max(...rr.map((x) => x.right));
-					// Text that overflows a clipping box is not on screen beyond it.
-					if (getComputedStyle(el).overflowX !== "visible") {
-						from = Math.max(from, r.left);
-						to = Math.min(to, r.right);
-					}
+			// A labelled control is measured by its text (`.ca-btn__label` too); a ghost icon one by its glyph.
+			const rr =
+				ownText(el) || (tag === "BUTTON" && text(el) !== "")
+					? seenRects(el)
+					: tag === "BUTTON" && !paints(el)
+						? [...el.querySelectorAll("svg,img")]
+								.map((g) => g.getBoundingClientRect())
+								.filter((g) => g.width)
+						: [];
+			if (rr.length) {
+				from = Math.min(...rr.map((x) => x.left));
+				to = Math.max(...rr.map((x) => x.right));
+				// Text that overflows a clipping box is not on screen beyond it.
+				if (getComputedStyle(el).overflowX !== "visible") {
+					from = Math.max(from, r.left);
+					to = Math.min(to, r.right);
 				}
 			}
 			if (r.right < 0 || r.left > vw) continue; // off-screen on purpose (a carousel, a drawer)
-			// Clipped away by a horizontal scroller it sits in (the next slide of a swipe track): its text is not on screen either.
+			// Clipped away by a horizontal scroller (the next slide of a swipe track): not on screen either.
 			let clipped = false;
 			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
 				if (getComputedStyle(p).overflowX === "visible") continue;
@@ -275,8 +278,7 @@ function staticInPage([only, o, rawText]: [
 				}
 			}
 			if (clipped) continue;
-			// Inside a scroll strip, the side its box cuts is the strip's edge: the strip keeps the gutter,
-			// unless it is full-bleed (flush with the viewport), and the items run under its edge.
+			// In a scroll strip, the cut side is the strip's edge: the strip keeps the gutter, unless it is full-bleed.
 			const [left, end] = scrolled(el, from, to);
 			const right = vw - end;
 			const edge = Math.min(left, right);
@@ -423,9 +425,8 @@ function staticInPage([only, o, rawText]: [
 	// Heuristic: in a row of a grid or flex container (items sharing a top), a PAINTED item at least
 	// `stretchMinPx` tall whose content (the lowest text or media inside it) fills less than
 	// `stretchFill` of its inner height, beside an item that is full (>= 60%): the neighbour set the
-	// height, and the card is a box of wallpaper. Empty cards are another problem and are skipped, and
-	// so is the frame of the page, which runs its height on purpose: a navigation or side landmark
-	// (a rail, a section panel) and a column at most a third as wide as the full neighbour.
+	// height. Skipped: an empty card, one still loading (a skeleton is not its content) and the frame of the page
+	// (a navigation or side landmark, a column at most a third as wide as the full neighbour).
 	if (want("stretched-card")) {
 		const visSet = new Set(vis);
 		const filled = (el: El) => {
@@ -438,11 +439,10 @@ function staticInPage([only, o, rawText]: [
 				px(cs.borderBottomWidth) -
 				px(cs.paddingTop) -
 				px(cs.paddingBottom);
-			const leaves = [...el.querySelectorAll("*")].filter(
-				(d) =>
-					visSet.has(d) && (ownText(d) !== "" || (isMedia(d) && d.tagName.toUpperCase() !== "HR"))
+			const leaves = [...el.querySelectorAll(":not(hr)")].filter(
+				(d) => visSet.has(d) && (ownText(d) || isMedia(d) || d.matches("[role=img]"))
 			);
-			if (!leaves.length || inner <= 0) return null;
+			if (!leaves.length || inner <= 0 || el.querySelector("[aria-busy=true]")) return null;
 			const bottom = Math.max(...leaves.map((d) => d.getBoundingClientRect().bottom));
 			return { fill: Math.max(0, (bottom - top) / inner), height: r.height };
 		};

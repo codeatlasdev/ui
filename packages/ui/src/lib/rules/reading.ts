@@ -4,7 +4,7 @@ export const text: RuleTopic = {
 	id: "text",
 	title: "Text and reading",
 	summary:
-		"Line length, size, weight and how a number or a label reads. Line length is the one rule here with a study behind it, and its scope is narrow: read the source.",
+		"Line length, size, weight, numbers and labels. Only line length has a study behind it, with a narrow scope.",
 	rules: [
 		{
 			id: "line-length",
@@ -70,8 +70,7 @@ export const text: RuleTopic = {
 		{
 			id: "break-walls-of-text",
 			title: "A long run of text has headings, lists or emphasis",
-			check:
-				"No stretch of body text longer than about a screen lacks a heading, a list or emphasis.",
+			check: "No screen of body text lacks a heading, a list or emphasis.",
 			why: "People who need a fact quickly scan; a wall of unformatted text is the case where they skip most of it.",
 			fix: "Break it with headings, short lists and `Callout`; in prose use `.ca-prose` so headings and lists are styled.",
 			strength: "practice",
@@ -190,6 +189,7 @@ export const color: RuleTopic = {
 			sources: ["W12", "H07"],
 			severity: "error",
 			checkable: "dom",
+			detector: "contrast-text",
 		},
 		{
 			id: "contrast-ui",

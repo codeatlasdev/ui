@@ -5,7 +5,7 @@ export const code: RuleTopic = {
 	id: "code",
 	title: "Code and tokens",
 	summary:
-		"What the linters read in the source: tokens instead of literals, one focus system, the documented parts of a component. The linters are `codeatlas-ui lint` (in an app) and the package's own token lint.",
+		"What `codeatlas-ui lint` and the token lint read in the source: tokens instead of literals, one focus system, documented parts.",
 	rules: [
 		{
 			id: "inline-style",

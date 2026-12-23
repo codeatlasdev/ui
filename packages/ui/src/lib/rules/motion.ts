@@ -4,7 +4,7 @@ export const motion: RuleTopic = {
 	id: "motion",
 	title: "Motion and feedback",
 	summary:
-		"Durations and easings come from tokens, exits are shorter than entrances, reduced motion means opacity only, and a response shows within the time people expect.",
+		"Durations and easings from tokens, shorter exits, opacity only under reduced motion, a quick response.",
 	rules: [
 		{
 			id: "motion-tokens",

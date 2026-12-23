@@ -43,7 +43,10 @@ export function craftInPage(): Finding[] {
 	};
 	/** A wrapper of one field: its label, and the box around the field that is painted (the input itself may be bare). */
 	const fieldBlock = (el: Element): Block | null => {
-		const fields = (el.matches(FIELD) ? [el] : [...el.querySelectorAll(FIELD)]).filter(w.__caSeen);
+		// A field in an `inert` box is a picture of one: a style sample, the page behind a dialog.
+		const fields = (el.matches(FIELD) ? [el] : [...el.querySelectorAll(FIELD)]).filter(
+			(f) => w.__caSeen(f) && !f.closest("[inert]")
+		);
 		if (fields.length !== 1) return null;
 		let box = fields[0];
 		while (box !== el && !painted(box) && box.parentElement) box = box.parentElement;

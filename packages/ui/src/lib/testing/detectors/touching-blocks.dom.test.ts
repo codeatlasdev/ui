@@ -24,6 +24,12 @@ describe("touching-blocks (#2268)", () => {
 		]);
 	});
 
+	it("leaves out fields nobody can use: a style sample is a picture of a form", async () => {
+		const sample = (y: number, i: number) =>
+			`<section inert data-r="20 ${y} 400 60">${field(y, i)}</section>`;
+		expect(await run(stack(5, 60, sample))).toEqual([]);
+	});
+
 	it("measures from the box that is painted, not from a bare input inside it", async () => {
 		const boxed = (y: number, i: number) =>
 			`<div data-r="20 ${y} 400 60"><label data-r="20 ${y} 60 18">Field ${i}</label><div data-r="20 ${y + 24} 400 36" style="border:1px solid rgb(0, 0, 0)"><input data-r="30 ${y + 34} 380 15" style="border:0;background-color:transparent"></div></div>`;

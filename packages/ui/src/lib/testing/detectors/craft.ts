@@ -13,6 +13,9 @@
  * | `cell-offset` | a table column that starts a few pixels off its header (#2237) |
  * | `colorless-screen` | an app screen where only the controls and the statuses have a colour (#2237) |
  * | `mixed-language` | a button or a title in English on a Portuguese screen, or the reverse (#2300) |
+ * | `contrast-text` | text under 4.5:1 (3:1 when large) against what is painted behind it (#2416) |
+ * | `accessible-name` | a button, a link, a field or an image with no name for a screen reader (#2416) |
+ * | `lone-action` | a phone's first row under the bar that is one small button (#2416) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -34,29 +37,36 @@ export interface CraftOptions {
 	only?: readonly CraftDetectorName[];
 }
 
-/** Each detector is loaded by the run that asks for it. */
-const IN_PAGE: Record<CraftDetectorName, () => Promise<{ craftInPage: () => Finding[] }>> = {
-	"mid-word-break": () => import("./mid-word-break.js"),
-	"ua-appearance": () => import("./ua-appearance.js"),
-	"see-through-bar": () => import("./see-through-bar.js"),
-	"colorless-screen": () => import("./colorless-screen.js"),
-	"cell-offset": () => import("./cell-offset.js"),
-	"touching-blocks": () => import("./touching-blocks.js"),
-	"outside-nav": () => import("./outside-nav.js"),
-	"zero-wall": () => import("./zero-wall.js"),
-	"mixed-language": () => import("./mixed-language.js"),
-};
+/** Each detector is loaded by the run that asks for it. In the order of {@link CRAFT_DETECTORS}: no name twice (size). */
+const IN_PAGE: (() => Promise<{ craftInPage: () => Finding[]; setup?: () => void }>)[] = [
+	() => import("./mid-word-break.js"),
+	() => import("./ua-appearance.js"),
+	() => import("./see-through-bar.js"),
+	() => import("./colorless-screen.js"),
+	() => import("./cell-offset.js"),
+	() => import("./touching-blocks.js"),
+	() => import("./outside-nav.js"),
+	() => import("./zero-wall.js"),
+	() => import("./mixed-language.js"),
+	() => import("./contrast-text.js"),
+	() => import("./accessible-name.js"),
+	() => import("./lone-action.js"),
+];
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
 export async function detectCraft(
 	target: Window | PlaywrightPageLike,
-	{ only: asked }: CraftOptions = {}
+	options: CraftOptions = {}
 ): Promise<Finding[]> {
-	const only = askedDetectors(asked, CRAFT_DETECTORS);
+	const only = askedDetectors(options.only, CRAFT_DETECTORS);
 	const run = runnerFor(pageOf(target));
 	await run(installSelector);
 	const out: Finding[] = [];
-	for (const name of CRAFT_DETECTORS)
-		if (!only || only.includes(name)) out.push(...(await run((await IN_PAGE[name]()).craftInPage)));
+	for (const [i, name] of CRAFT_DETECTORS.entries()) {
+		if (only && !only.includes(name)) continue;
+		const m = await IN_PAGE[i]();
+		if (m.setup) await run(m.setup);
+		out.push(...(await run(m.craftInPage)));
+	}
 	return finish(run, out);
 }

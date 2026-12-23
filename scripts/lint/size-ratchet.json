@@ -20,7 +20,7 @@
 	"packages/ui/src/cli/agents/hooks.ts": 184,
 	"packages/ui/src/cli/agents/index.ts": 193,
 	"packages/ui/src/cli/agents/plan.ts": 313,
-	"packages/ui/src/cli/audit/engine.ts": 371,
+	"packages/ui/src/cli/audit/engine.ts": 370,
 	"packages/ui/src/cli/check/source.ts": 235,
 	"packages/ui/src/cli/compare.ts": 276,
 	"packages/ui/src/cli/doctor.ts": 226,

@@ -4,7 +4,7 @@ export const targets: RuleTopic = {
 	id: "targets-focus",
 	title: "Targets and focus",
 	summary:
-		"How big and how far apart a control is, and where keyboard focus goes. Fail under 24 px (the standard's floor); warn under 44 px on a coarse pointer (the platform guides' size).",
+		"Control size and spacing, and keyboard focus. Fail under 24 px (the standard); warn under 44 px on a coarse pointer (the platform guides).",
 	rules: [
 		{
 			id: "target-size",
@@ -91,7 +91,7 @@ export const targets: RuleTopic = {
 			check:
 				"A control that receives keyboard focus is not entirely hidden by a sticky header, a fixed bar or a banner.",
 			why: "Focus that moves under a fixed bar is invisible, so a keyboard user cannot see what they are on.",
-			fix: "Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`.",
+			fix: "Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) to scroll focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`.",
 			strength: "standard",
 			sources: ["W05", "E07"],
 			severity: "error",
