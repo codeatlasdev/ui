@@ -63,7 +63,7 @@
     button.ca-x-seg-row:hover { background: var(--ca-action-hover); }
     button.ca-segmented-bar__seg { padding: 0; border: 0; }
     button.ca-segmented-bar__seg:hover { filter: brightness(1.12); }
-    button.ca-segmented-bar__seg:focus-visible { outline: var(--ca-border-width-strong) solid var(--ca-text-primary); outline-offset: calc(-2 * var(--ca-border-width-strong)); }
+    button.ca-segmented-bar__seg { --ca-focus-offset: calc(-1 * var(--ca-border-width-strong)); }
     /* The share sits on its own chip, so it reads on any segment colour; a segment under 3rem shows none. */
     .ca-segmented-bar__bar[data-values] { height: var(--ca-space-6); }
     .ca-segmented-bar__bar[data-values] .ca-segmented-bar__seg { container-type: inline-size; display: grid; place-items: center; }
