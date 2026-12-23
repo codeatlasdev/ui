@@ -2,5 +2,5 @@
 "@codeatlasdev/ui": minor
 ---
 
-Button and IconButton: `outlined` (and Button `ghost`) with no `tone` are neutral instead of brand coloured;
-`tone="brand"` opts in. Visual change: `components: { button: { tone: "brand" } }` in the theme brings the old look back.
+Button and IconButton: with `look: "calm"` (or `components.button.tone: "neutral"`) `outlined` and `ghost` with no
+`tone` are neutral. No change without it. `tone="brand"` pins the brand on one button.

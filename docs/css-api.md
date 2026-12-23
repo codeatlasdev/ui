@@ -139,6 +139,8 @@ Each bar carries `[data-role="bar"]` and `[data-order]`. Tokens: `--ca-print-mar
 
 Tokens: `--ca-btn-shade` (the dark the destructive hover and the pressed inset shadow mix with, default black).
 
+`.ca-btn--brand` `.ca-icon-btn--brand`: `tone="brand"` on outlined and ghost. `--ca-btn-secondary-brand` (`0%` to `100%`, theme `components.button.tone`) mixes outlined and ghost from neutral to brand.
+
 ## ButtonGroup
 
 `.ca-btn-group` (`min-width: 0`, so inside a flex row it shrinks below its buttons); `data-orientation="horizontal|vertical"` on the root. Members are its direct children (`.ca-btn`, `.ca-icon-btn`), which lose their inner corner radius and overlap by one `--ca-border-width`; the hovered, open or `:focus-visible` member gets `z-index` 1 or 2.

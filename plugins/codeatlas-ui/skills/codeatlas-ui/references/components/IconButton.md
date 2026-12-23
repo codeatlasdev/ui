@@ -28,6 +28,6 @@ Forwards other attributes to `<a>` or `<button>`.
 
 Parts: `ca-icon-btn` `ca-icon-btn--brand` `ca-icon-btn--danger` `ca-icon-btn--filled` `ca-icon-btn--glass` `ca-icon-btn--lg` `ca-icon-btn--loading` `ca-icon-btn--md` `ca-icon-btn--neutral` `ca-icon-btn--outlined` `ca-icon-btn--round` `ca-icon-btn--sm` `ca-icon-btn--text`
 
-Variables: `--ca-btn-secondary-border` `--ca-btn-secondary-fg` `--ca-btn-secondary-hover` `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-width` `--ca-icon-btn-disabled-color` `--ca-icon-btn-disabled-opacity` `--ca-icon-btn-font-weight` `--ca-icon-btn-letter-spacing` `--ca-icon-btn-size-lg` `--ca-icon-btn-size-md` `--ca-icon-btn-size-sm` `--ca-icon-btn-touch-size`
+Variables: `--ca-btn-secondary-brand` `--ca-calm` `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-width` `--ca-icon-btn-disabled-color` `--ca-icon-btn-disabled-opacity` `--ca-icon-btn-font-weight` `--ca-icon-btn-letter-spacing` `--ca-icon-btn-size-lg` `--ca-icon-btn-size-md` `--ca-icon-btn-size-sm` `--ca-icon-btn-touch-size`
 
 Tokens: `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-width` `--ca-icon-btn-disabled-color` `--ca-icon-btn-disabled-opacity` `--ca-icon-btn-font-weight` `--ca-icon-btn-letter-spacing` `--ca-icon-btn-size-lg` `--ca-icon-btn-size-md` `--ca-icon-btn-size-sm` `--ca-icon-btn-touch-size`

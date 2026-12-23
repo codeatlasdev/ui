@@ -212,7 +212,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `tone?` | `"neutral" \| "brand"` | Colour of `outlined` and `ghost` buttons that pass no `tone`; `'brand'` paints them in the brand colour. Sets `--ca-btn-secondary-{fg,border,hover}`. @default 'neutral' |
+| `tone?` | `"neutral" \| "brand"` | Colour of `outlined` and `ghost` buttons that pass no `tone`; `'brand'` paints them in the brand colour. Sets `--ca-btn-secondary-brand`. @default follows the theme's `look`: brand, or neutral with `look: "calm"` |
 | `weight?` | `CssValue` | `--ca-btn-font-weight`, every size. @default 500 |
 | `tracking?` | `CssValue` | `--ca-btn-letter-spacing`, every size. @default the label tracking |
 | `leading?` | `CssValue` | `--ca-btn-line-height` (unitless or length). @default inherited |

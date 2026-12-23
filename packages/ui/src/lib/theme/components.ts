@@ -39,7 +39,7 @@ export interface ButtonSizeTokens {
 export interface ButtonTokens extends ButtonSizeTokens {
 	/**
 	 * Colour of `outlined` and `ghost` buttons that pass no `tone`; `'brand'` paints them in the brand colour.
-	 * Sets `--ca-btn-secondary-brand`. @default 'neutral'
+	 * Sets `--ca-btn-secondary-brand`. @default follows the theme's `look`: brand, or neutral with `look: "calm"`
 	 */
 	tone?: "neutral" | "brand";
 	/** `--ca-btn-font-weight`, every size. @default 500 */
@@ -292,7 +292,7 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
-	if (c.button?.tone === "brand") out["--ca-btn-secondary-brand"] = "100%";
+	if (c.button?.tone) out["--ca-btn-secondary-brand"] = c.button?.tone === "brand" ? "100%" : "0%";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);

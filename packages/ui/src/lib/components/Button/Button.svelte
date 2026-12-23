@@ -342,22 +342,22 @@
     /* Outlined */
     .ca-btn--outlined {
       background: transparent;
-      border: var(--ca-border-width) solid color-mix(in oklab, var(--ca-brand-main) var(--ca-btn-secondary-brand, 0%), var(--ca-outline-control));
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, 0%), var(--ca-text-primary));
+      border: var(--ca-border-width) solid color-mix(in oklab, var(--ca-brand-main) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
     .ca-btn--outlined:hover:not(:disabled) {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-action-hover));
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
     }
 
     /* Ghost */
     .ca-btn--ghost {
       background: transparent;
       border: var(--ca-btn-ghost-border-width, var(--ca-border-width)) solid transparent;
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, 0%), var(--ca-text-secondary));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-secondary));
     }
     .ca-btn--ghost:hover:not(:disabled) {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-action-hover));
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, 0%), var(--ca-text-primary));
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     /* `tone="brand"` (outlined, ghost): the brand label and border, opt in. */
