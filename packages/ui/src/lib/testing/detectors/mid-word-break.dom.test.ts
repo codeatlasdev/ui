@@ -44,9 +44,15 @@ describe("mid-word-break", () => {
 
 	it("accepts what has to break: an address, a token, a very long word, a script with no spaces", async () => {
 		expect(await run(`<p data-cols="10">maria.souza@example.com.br</p>`)).toEqual([]);
+		expect(await run(`<p data-cols="4">See https://example.com/orders/new</p>`)).toEqual([]);
 		expect(await run(`<p data-cols="10">tok_9f8e7d6c5b4a39281706</p>`)).toEqual([]);
 		expect(await run(`<p data-cols="10">Donaudampfschifffahrtsgesellschaft</p>`)).toEqual([]);
 		expect(await run(`<p data-cols="4">東京都渋谷区神南</p>`)).toEqual([]);
+	});
+
+	it("leaves code alone (#2608)", async () => {
+		expect(await run(`<p>Run <code data-cols="4">validate</code></p>`)).toEqual([]);
+		expect(await run(`<pre data-cols="4"><span>validate</span></pre>`)).toEqual([]);
 	});
 
 	it("leaves alone what the browser hyphenates and what only a screen reader gets", async () => {
