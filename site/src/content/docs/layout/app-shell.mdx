@@ -383,7 +383,7 @@ The same `brand` is drawn in the open sidebar, in the 52px rail and in the mobil
 
 ## Page scroll and gutter
 
-A page needs no wrapper: the content region scrolls. With `components: { page: { gutter: true } }` in the theme (or `look: "calm"`) it also takes the page gutter (`--ca-page-pt`, `--ca-page-px`, `--ca-page-px-sm` under 600px).
+A page needs no wrapper: the content region scrolls. With `components: { page: { gutter: true } }` in the theme (`init` writes it) it also takes the page gutter (`--ca-page-pt`, `--ca-page-px`, `--ca-page-px-sm` under 600px).
 
 ```svelte
 <AppShellLayout {modules} {pathname}>
