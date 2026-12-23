@@ -27,3 +27,29 @@ describe("useTableState with an app's old URLs (#2706)", () => {
 		expect(open("?filters=nonsense").input.filters).toEqual({});
 	});
 });
+
+// A router that writes JSON quotes a string which would parse as JSON: `?search="1234"`.
+const quoted = {
+	params: ["filters", "search"],
+	read: (p: URLSearchParams) => {
+		const text = p.get("search") ?? "";
+		return {
+			filters: JSON.parse(p.get("filters") ?? "{}"),
+			search: text.startsWith('"') ? JSON.parse(text) : text || undefined,
+		};
+	},
+};
+
+describe("useTableState with quoted search links (#2706)", () => {
+	it("unquotes an old search and leaves today's alone", () => {
+		const read = (search: string) => {
+			history.replaceState(null, "", `/orders${search}`);
+			let table: any;
+			render(TableState, { legacy: quoted, expose: (t: unknown) => (table = t) });
+			return table.props.globalFilter;
+		};
+		expect(read("?search=%221234%22")).toBe("1234");
+		expect(read("?search=1234")).toBe("1234");
+		expect(read("?search=ana&status=paid")).toBe("ana");
+	});
+});
