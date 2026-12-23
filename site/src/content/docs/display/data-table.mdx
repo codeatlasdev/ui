@@ -7,6 +7,8 @@ order: 7
 import Demo from "~/components/docs/Demo.astro";
 import CodeGroup from "~/components/docs/CodeGroup.astro";
 import Props from "~/components/docs/Props.astro";
+import Orders from "~/demos/display/data-table/Orders.svelte";
+import OrdersSrc from "~/demos/display/data-table/Orders.svelte?raw";
 import Simple from "~/demos/display/data-table/Simple.svelte";
 import SimpleSrc from "~/demos/display/data-table/Simple.svelte?raw";
 import Controlled from "~/demos/display/data-table/Controlled.svelte";
@@ -56,7 +58,7 @@ Four options turn the table into a backlog or board in table form. They are inde
 - **Row actions.** `rowActions={(row) => actions}` returns `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }` per row. Every visible action is in a menu button that is always shown (the menu scrolls inside its panel when it is long); `primary` ones are also shortcuts that appear on row hover and keyboard focus, and are always visible on touch screens and cards. `hidden` leaves an action out of both, so you can decide per row. An action with `confirm: { title, description, confirmLabel? }` opens one confirmation dialog shared by the whole table; cancelling runs nothing. `rowActionsCell` renders your own content in the same column, before the menu.
 - **Phones.** Below `md` (900px) each row is a card instead of a table row, and every column is on it: no cell is clipped and the page never scrolls sideways. A column's `meta.mobile` is its role: `title` (the heading; the first column by default), `subtitle` (a line under it), `meta` (a value labelled with its column header; the default) or `hidden`. Up to three metas show on the card (`cardMetaLimit` changes that); the rest are in a "more" disclosure on the same card, never dropped. A switch, button or link inside a cell works without opening the row, a tap elsewhere calls `onRowClick`, and a long press opens a sheet with the row's actions. A select replaces the header row for sorting. `mobileLayout="table"` keeps the scrolling table. The first render, on the server too, is the table; the cards replace it after mount.
 - **Density and remembered columns.** `density="compact"` (bindable) tightens the rows and adds a toggle to the toolbar. `persistKey="clients"` stores the density and the hidden columns of that table in `localStorage` (`ca.datatable.clients`, restored after mount so the server markup never differs); the key must be unique per table. Without `persistKey` nothing is written. When storage is blocked the change lasts until the page reloads and nothing throws.
-- **Loading.** `isLoading` marks the table `aria-busy`. With no rows yet it renders one page of placeholder rows with the same box as the loaded rows (no layout shift); with rows already shown it keeps them and draws a thin bar over the top edge.
+- **Loading and refreshing.** Pass the query behind the rows (`query={orders}`, a TanStack Query result) or the two flags yourself. `loading` means the rows asked for are not here: with none on screen, one page of placeholder rows with the same box as loaded rows; with the previous page still shown (`isPlaceholderData`), `aria-busy` and a thin bar. `refreshing` means the rows on screen are being fetched again: the bar appears after 400 ms (`--ca-datatable-busy-delay`) and nothing else changes. Rows are never dimmed. A query that failed with no rows shows `QueryError` with a retry that calls `refetch`; with rows on screen they stay. In development the table warns when a refetch of the same sort, page and search returns the same ids in a new order: add a unique last key to the `ORDER BY`.
 - **Empty states.** A table with no records and no filter says "No records" (`labels.noRecords`, `labels.noRecordsSub`), not "no results". `onClearFilters` turns the empty state's button into "Clear filters": it clears the search and then calls your handler, where you reset your facets and `hasActiveFilters`. Without it the button clears only the search.
 
 ```svelte
@@ -78,7 +80,7 @@ Four options turn the table into a backlog or board in table form. They are inde
 <DataTable
   {columns}
   data={clients}
-  isLoading={loading}
+  {loading}
   pinFirstColumn
   rowActions={(c) => [
     { label: "Edit", primary: true, onSelect: () => open(c) },
@@ -112,6 +114,9 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "sorting", type: "SortingState", default: "undefined", description: "Controlled sorting, `[{ id, desc }]`." },
   { name: "onSortingChange", type: "(v: Updater<SortingState>) => void", default: "undefined", description: "Called when the user clicks a column header." },
   { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch?, noRecords?, noRecordsSub?, clearFilters?, actions? }", default: "undefined", description: "Overrides the strings of the empty states and of the actions column header." },
+  { name: "sortableHeaders", type: "boolean", default: "false", description: "Every string header of a sortable column is its sort button." },
+  { name: "emptyCell", type: "string", default: "'—'", description: "What an empty value shows in a column without its own `cell`." },
+  { name: "mobileSort", type: "boolean", default: "true", description: "The sort select above phone cards." },
   { name: "stickyHeader", type: "boolean", default: "true", description: "Keeps the header row at the top of the scroll region while the body scrolls." },
   { name: "pinFirstColumn", type: "boolean", default: "false", description: "Pins the first column, after the drag grip, to the left while the table scrolls sideways." },
   { name: "rowActions", type: "(row: TData) => DataTableRowAction[]", default: "undefined", description: "Actions of a row: `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }`. Adds a pinned last column with a menu button, hover and focus shortcuts for `primary` ones, and one shared confirmation dialog. Clicks inside it never reach `onRowClick`." },
@@ -125,7 +130,10 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "rowLabel", type: "(row: TData) => string", default: "undefined", description: "Name of a row, such as `Ana`: of the clickable row, its actions menu and sheet, drag grip and checkbox. Without it those use the `mobile: 'title'` column, else the first cell with text." },
   { name: "onClearFilters", type: "() => void", default: "undefined", description: "Makes the empty state's button a Clear filters button that clears the search and runs this handler." },
   { name: "searchPlaceholder", type: "string", default: "undefined", description: "Placeholder of the search input." },
-  { name: "isLoading", type: "boolean", default: "undefined", description: "Marks the table `aria-busy`. Placeholder rows when there are none, a bar over the old rows otherwise; also a spinner in the toolbar." },
+  { name: "query", type: "{ isPending, isFetching, isPlaceholderData?, isError?, refetch? }", default: "undefined", description: "The query behind `data`: sets `loading` and `refreshing`." },
+  { name: "loading", type: "boolean", default: "query.isPending", description: "The rows asked for are not here: placeholder rows, or `aria-busy` and a bar over the previous ones." },
+  { name: "refreshing", type: "boolean", default: "query.isFetching", description: "A background fetch of the rows on screen: a thin bar after 400 ms, no dimming." },
+  { name: "isLoading", type: "boolean", default: "undefined", description: "Deprecated. Without rows it is `loading`, with rows `refreshing`." },
   { name: "isExporting", type: "boolean", default: "undefined", description: "Shows the export button as busy." },
   { name: "onExport", type: "() => void", default: "undefined", description: "Enables the export button in the toolbar." },
   { name: "onRowClick", type: "(row: TData) => void", default: "undefined", description: "Called when a row is clicked, or when Enter or Space is pressed on it; rows become tab stops. Clicks on a control inside a cell (link, button, input, `data-no-row-click`) are ignored." },
@@ -145,6 +153,86 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "children", type: "Snippet", default: "undefined", description: "Filter chips such as `DataTableFacetedFilter`, rendered in the toolbar." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
 ]} />
+
+## A list screen: sort headers, numbers and totals
+
+`sortableHeaders` makes every string `header` of a sortable column its sort button. `meta: { align: "end" }` puts a column's header, cells, footer and card value at the end. A column with a `footer` draws a totals row, listed under the cards on a phone; with server paging, pass the totals your server computed.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { customer: string; total: number };
+  let { orders, sum }: { orders: Order[]; sum: string } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = $derived(col.columns([
+    col.accessor("customer", { header: "Customer", footer: "Total" }),
+    col.accessor("total", { header: "Value", meta: { align: "end" }, footer: sum }),
+  ]));
+</script>
+
+<DataTable {columns} data={orders} sortableHeaders />
+```
+
+## A server list in the URL
+
+`useTableState` keeps page, page size, sort, search and filters of a server-paged table in the URL. Spread `table.props` on `DataTable` and send `table.input` to the query; a new sort, search or filter returns to the first page, and `search` follows the field 300 ms after typing stops. In SvelteKit pass `adapter: kitUrl`.
+
+Links saved before the screen used it keep working with `legacy`: name the old params and say what they meant. The next change writes the new ones and drops them.
+
+```svelte
+<script lang="ts">
+  import { useTableState } from "@codeatlasdev/ui/table";
+
+  // Old links carried every filter in one JSON param, and quoted a search like "1234".
+  const table = useTableState({
+    filters: ["status"],
+    legacy: {
+      params: ["filters", "search"],
+      read: (p) => {
+        const text = p.get("search") ?? "";
+        return {
+          filters: JSON.parse(p.get("filters") ?? "{}"),
+          search: text.startsWith('"') ? JSON.parse(text) : text || undefined,
+        };
+      },
+    },
+  });
+</script>
+```
+
+<Demo title="Orders list" description="URL state, filters, selection, side panel, background refetch and totals." src={OrdersSrc}><Orders client:visible /></Demo>
+
+## List details
+
+An empty value (null, undefined or `""`) in a column without its own `cell` shows a muted dash, read as "No value"; `emptyCell=""` leaves it blank. `labels.total` writes the count beside the page number, `labels.error` the title of a failed load, and `mobileSort={false}` leaves the sort select off phone cards. The search box is outlined while it filters (`--ca-datatable-search-active-border`).
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { note: string | null };
+  let { orders }: { orders: Order[] } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = col.columns([col.accessor("note", { header: "Note" })]);
+</script>
+
+<DataTable {columns} data={orders} mobileSort={false}
+  labels={{ total: (n) => `${n} records`, error: "Orders did not load" }} />
+```
+
+## Matching a design
+
+The look is set with variables, on `:root` or on a class you pass to the table, never by overriding `ca-*` parts:
+
+```css
+.ledger {
+  --ca-datatable-head-h: 2.25rem;
+  --ca-datatable-head-font-size: var(--ca-font-size-caption);
+  --ca-datatable-head-case: none;
+  --ca-datatable-cell-p: var(--ca-space-2) var(--ca-space-3);
+}
+```
+
+All of them: `--ca-datatable-card-gap` `--ca-datatable-card-label-size` `--ca-datatable-card-p` `--ca-datatable-card-title-size` `--ca-datatable-card-title-weight` `--ca-datatable-card-value-size` `--ca-datatable-cell-p` `--ca-datatable-compact-cell-py` `--ca-datatable-compact-head-h` `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius` `--ca-datatable-count-display` `--ca-datatable-empty-bg` `--ca-datatable-empty-min-h` `--ca-datatable-font-size` `--ca-datatable-gap` `--ca-datatable-head-bg` `--ca-datatable-head-case` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-font-weight` `--ca-datatable-head-h` `--ca-datatable-head-p` `--ca-datatable-head-tracking` `--ca-datatable-no-results-gap` `--ca-datatable-no-results-icon` `--ca-datatable-no-results-icon-bg` `--ca-datatable-no-results-icon-radius` `--ca-datatable-no-results-p` `--ca-datatable-no-results-sub-size` `--ca-datatable-no-results-title-size` `--ca-datatable-page-btn-bg` `--ca-datatable-page-btn-size` `--ca-datatable-page-radius` `--ca-datatable-page-size-bg` `--ca-datatable-page-size-h` `--ca-datatable-page-size-w` `--ca-datatable-search-bg` `--ca-datatable-search-font-size` `--ca-datatable-search-h` `--ca-datatable-search-w` `--ca-datatable-sort-gap` `--ca-datatable-sort-h` `--ca-datatable-sort-idle-opacity` `--ca-datatable-sort-p` `--ca-datatable-sort-radius` `--ca-datatable-tools-display` `--ca-datatable-tools-gap`.
 
 ## Selecting rows
 

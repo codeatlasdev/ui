@@ -3,7 +3,7 @@
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { numberWriter } from '../../utils/format.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
-  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import { ChevronDown, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import '../field-ring.css';
   import type { CaTable } from './table-hook.svelte.js';
   import type { RowData } from '@tanstack/svelte-table';
@@ -17,9 +17,11 @@
     total: number | undefined;
     /** Choices of the rows-per-page select (default 10, 20, 50, 100). The current size is always one of them. */
     pageSizes?: number[];
+    /** Writes the total, given already formatted for the locale. */
+    formatTotal?: (total: string) => string;
   }
 
-  let { class: className = '', table, total, pageSizes = [10, 20, 50, 100], ...rest }: Props = $props();
+  let { class: className = '', table, total, pageSizes = [10, 20, 50, 100], formatTotal, ...rest }: Props = $props();
 
   const pagination  = $derived(table.atoms.pagination.get());
   const pageCount   = $derived(table.getPageCount());
@@ -33,6 +35,7 @@
   <!-- Page size -->
   <div class="ca-dt-pagination__size">
     <span class="ca-dt-pagination__label">{t().dataTable.rows}</span>
+    <span class="ca-x-dt-pagination-pick">
     <select
       class="ca-dt-pagination__select"
       data-ca-field-ring
@@ -44,6 +47,8 @@
         <option value={String(size)}>{number(size)}</option>
       {/each}
     </select>
+    <ChevronDown size={12} aria-hidden="true" />
+    </span>
   </div>
 
   <!-- Count + prev/next -->
@@ -52,7 +57,7 @@
       {#if total !== undefined}
         {number(pagination.pageIndex + 1)} / {number(pageCount || 1)}
         &middot;
-        {number(total)}
+        {formatTotal ? formatTotal(number(total)) : number(total)}
       {/if}
     </span>
     <button
@@ -99,13 +104,18 @@
       color: var(--ca-text-secondary);
     }
 
+    .ca-x-dt-pagination-pick { position: relative; display: inline-flex; align-items: center; }
+    .ca-x-dt-pagination-pick :global(svg) { position: absolute; inset-inline-end: var(--ca-space-1-5); pointer-events: none; color: var(--ca-text-secondary); }
     .ca-dt-pagination__select {
-      height: var(--ca-control-height-sm);
-      padding: 0 var(--ca-space-1-5);
-      border-radius: var(--ca-radius-sm);
+      appearance: none;
+      height: var(--ca-datatable-page-size-h, var(--ca-control-height-sm));
+      padding: 0 var(--ca-space-6) 0 var(--ca-space-2);
+      border-radius: var(--ca-datatable-page-radius, var(--ca-radius-sm));
       color: var(--ca-text-primary);
       font-size: var(--ca-font-size-caption);
       cursor: pointer;
+      width: var(--ca-datatable-page-size-w, auto);
+      background: var(--ca-datatable-page-size-bg, transparent);
     }
 
     .ca-dt-pagination__nav {
@@ -121,14 +131,14 @@
     }
 
     .ca-dt-pagination__btn {
-      width: var(--ca-space-7);
-      height: var(--ca-space-7);
+      width: var(--ca-datatable-page-btn-size, var(--ca-space-7));
+      height: var(--ca-datatable-page-btn-size, var(--ca-space-7));
       display: flex;
       align-items: center;
       justify-content: center;
       border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-sm);
-      background: transparent;
+      border-radius: var(--ca-datatable-page-radius, var(--ca-radius-sm));
+      background: var(--ca-datatable-page-btn-bg, transparent);
       cursor: pointer;
       color: var(--ca-text-secondary);
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);

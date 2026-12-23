@@ -1,6 +1,8 @@
 <script lang="ts" generics="TData extends RowData">
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { table as tableGroup } from '../../i18n/groups/table.js';
+  import { createLoading, type DataTableQuery } from './table-loading.svelte.js';
+  import { warnReorder } from './table-order-warning.svelte.js';
   import { devWarn } from '../../utils/dev-warn.js';
   import { rowPropsFor } from './table-row-events.js';
   import { createSelection } from './table-selection.svelte.js';
@@ -8,6 +10,7 @@
   import Checkbox from '../Checkbox/Checkbox.svelte';
   import '../field-ring.css';
   import './data-table-selection.css';
+  import './data-table-loading.css';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { numberWriter } from '../../utils/format.js';
@@ -23,12 +26,18 @@
     type RowData,
     type ColumnVisibilityState,
   } from '@tanstack/svelte-table';
-  import { ChevronDown, GripVertical, Inbox, SearchX } from '@lucide/svelte';
+  import { ChevronDown, GripVertical } from '@lucide/svelte';
   import { useDnd } from '../../primitives/dnd.svelte.js';
   import type { DndDropEvent } from '../../primitives/dnd.js';
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
   import { caTableFeatures, createCaTable, type DataTableCellEdit, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
+  import DataTableColumnHeader from './DataTableColumnHeader.svelte';
   import DataTableColumnResize from './DataTableColumnResize.svelte';
+  import { createRowActions } from './table-actions.svelte.js';
+  import DataTableFoot from './DataTableFoot.svelte';
+  import DataTableNoResults from './DataTableNoResults.svelte';
+  import { valueCell } from './table-empty-cell.js';
+  import './data-table-list.css';
   import DataTableToolbar from './DataTableToolbar.svelte';
   import { knownTotal } from './known-total.svelte.js';
   import DataTablePagination from './DataTablePagination.svelte';
@@ -36,10 +45,11 @@
   import DataTableActionSheet from './DataTableActionSheet.svelte';
   import { searchAndSort } from './table-simple.js';
   import { mediaBelow } from '../Layout/breakpoints.js';
+  import QueryError from '../ErrorPage/QueryError.svelte';
   import DataTableCard from './DataTableCard.svelte';
   import DataTableRowActions from './DataTableRowActions.svelte';
   import CellEditor from './DataTableCellEdit.svelte';
-  import { columnLabel, rowName } from './table-cards.js';
+  import { columnLabel, endClass, rowName } from './table-cards.js';
   import { readPersisted, writePersisted, type DataTableDensity } from './table-persist.js';
   import { windowRange } from './table-window.js';
   const t = useMessages(dataTable, tableGroup);
@@ -72,6 +82,12 @@
     rowLabel?:             (row: TData) => string;
     /** Keeps the header row in view while the body scrolls inside the table's region (default true). */
     stickyHeader?:         boolean;
+    /** What an empty value (null, undefined, "") shows in a column without its own `cell` (default "—"; "" is blank). */
+    emptyCell?:            string;
+    /** The sort select above phone cards (default true). */
+    mobileSort?:           boolean;
+    /** Every string `header` of a sortable column is its sort button (default false). */
+    sortableHeaders?:      boolean;
     /** Pins the first column (after the drag grip) to the left while the table scrolls sideways. */
     pinFirstColumn?:       boolean;
     /** The actions of a row. `primary` ones are shortcuts (on row hover and keyboard focus; always on a card); every visible one is in a menu button that is always there. Adds an actions column pinned to the right whose cells never reach `onRowClick`. `confirm` asks in one dialog shared by the table. */
@@ -101,6 +117,13 @@
     /** Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. */
     pageSizes?:            number[];
     searchPlaceholder?:    string;
+    /** The query behind `data` (a TanStack Query result, or the same flags): the table takes `loading` and `refreshing` from it, and shows a failed first load with a retry (`refetch`). */
+    query?:                DataTableQuery;
+    /** The rows asked for are not here yet: skeleton rows, or with old rows still on screen (another page or sort) a progress line and `aria-busy`. */
+    loading?:              boolean;
+    /** The rows on screen are being fetched again (focus, interval, invalidation): a thin line after 400 ms, nothing else changes. */
+    refreshing?:           boolean;
+    /** @deprecated Use `query`, or `loading` and `refreshing`. With rows on screen it means `refreshing`. */
     isLoading?:            boolean;
     isExporting?:          boolean;
     onExport?:             () => void;
@@ -128,6 +151,10 @@
       noRecordsSub?: string;
       clearFilters?: string;
       actions?:      string;
+      /** The title of a failed load (`query`). */
+      error?:        string;
+      /** The total beside the page number, such as `(n) => \`${n} records\``. */
+      total?:        (total: string) => string;
     };
   }
 
@@ -147,6 +174,9 @@
     onRowIntent,
     rowLabel,
     stickyHeader = true,
+    emptyCell = '—',
+    mobileSort = true,
+    sortableHeaders = false,
     pinFirstColumn = false,
     rowActions,
     rowActionsCell,
@@ -162,6 +192,9 @@
     pageSize = 10,
     pageSizes,
     searchPlaceholder,
+    query,
+    loading,
+    refreshing,
     isLoading,
     isExporting,
     onExport,
@@ -193,7 +226,7 @@
   const resolvedSorting    = $derived(isSimple ? _sorting    : (sorting ?? []));
 
   // In simple mode, filter + sort + paginate data locally
-  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting) : data);
+  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting, rowId) : data);
   const shownTotal = knownTotal(() => (isSimple ? resolvedData.length : (total ?? data.length)), () => isLoading);
 
   // ── Callbacks ─────────────────────────────────────────────────────────────
@@ -258,6 +291,7 @@
 
   // ── Table instance ────────────────────────────────────────────────────────
   const table = createCaTable({
+    defaultColumn: { cell: valueCell(() => ({ text: emptyCell, label: tm.noValue })) },
     get columns()            { return columns; },
     get data()               { return resolvedPageData; },
     getRowId: (row: TData, index: number) => (rowId ? rowId(row) : String(index)),
@@ -283,6 +317,9 @@
 
   const rows         = $derived(table.getRowModel().rows);
 
+  const load = createLoading<TData>(() => ({ query, loading, refreshing, isLoading, shown: rows.length }));
+  warnReorder<TData>(() => ({ data, server: !isSimple, rowId, sorting: resolvedSorting, pagination: resolvedPagination, filter: resolvedFilter, stale: load.stale }));
+
   // ── Selection ─────────────────────────────────────────────────────────────
   const selectable = $derived(!!rowId && (selected !== undefined || !!bulkActions));
   if (untrack(() => !rowId && (selected !== undefined || !!bulkActions))) {
@@ -293,7 +330,7 @@
     ids: () => selected ?? [],
     set: (ids) => (selected = ids),
     page: () => rows.map((r) => r.id),
-    all: () => (isSimple && !isLoading ? data.map((r) => rowId!(r)) : null),
+    all: () => (isSimple && !load.waiting ? data.map((r) => rowId!(r)) : null),
     message: (n) => t().dataTable.selected(n, number(n)),
   });
   const isEmpty      = $derived(rows.length === 0);
@@ -372,28 +409,8 @@
     });
   }
 
-  // ── Row actions: one confirmation dialog and one action sheet per table ───
-  let confirming = $state<DataTableRowAction | null>(null);
-  let confirmOpen = $state(false);
-  function runAction(action: DataTableRowAction) {
-    if (!action.confirm) {
-      action.onSelect();
-      return;
-    }
-    confirming = action;
-    confirmOpen = true;
-  }
+  const acts = createRowActions<TData>(actionsOf);
   const actionsLabelOf = (row: { id: string }) => t().dataTable.actionsFor(labelOf(row.id));
-
-  // The sheet a long press on a card opens: the same actions, as full-width buttons.
-  let sheet = $state<{ id: string; actions: DataTableRowAction[] } | null>(null);
-  let sheetOpen = $state(false);
-  function openSheet(row: { id: string; original: TData }) {
-    const actions = actionsOf(row.original);
-    if (!actions.length || sheetOpen) return;
-    sheet = { id: row.id, actions };
-    sheetOpen = true;
-  }
 
   // Cards have no header row to sort by: a select takes its place.
   const sortable = $derived(table.getVisibleLeafColumns().filter((c) => c.getCanSort()));
@@ -412,44 +429,6 @@
   const skeletonCells = $derived(Array.from({ length: colCount }, (_, i) => i));
 </script>
 
-{#snippet noResults()}
-  <div class="ca-datatable__no-results-inner">
-    <div class="ca-datatable__no-results-icon">
-      {#if isFiltered}
-        <SearchX size={20} stroke-width={1.5} />
-      {:else}
-        <Inbox size={20} stroke-width={1.5} />
-      {/if}
-    </div>
-    <p class="ca-datatable__no-results-title">
-      {#if isFiltered}
-        {labels?.noResults ?? t().dataTable.noResults}
-      {:else}
-        {labels?.noRecords ?? t().dataTable.noRecords}
-      {/if}
-    </p>
-    <p class="ca-datatable__no-results-sub">
-      {#if isFiltered}
-        {labels?.noResultsSub ?? t().dataTable.noResultsSub}
-      {:else}
-        {labels?.noRecordsSub ?? t().dataTable.noRecordsSub}
-      {/if}
-    </p>
-    {#if onClearFilters && isFiltered}
-      <button
-        class="ca-datatable__clear"
-        onclick={() => { handleFilterChange(''); onClearFilters(); }}
-        type="button"
-      >{labels?.clearFilters ?? t().dataTable.clearFilters}</button>
-    {:else if resolvedFilter}
-      <button
-        class="ca-datatable__clear"
-        onclick={() => handleFilterChange('')}
-        type="button"
-      >{labels?.clearSearch ?? t().dataTable.clearSearch}</button>
-    {/if}
-  </div>
-{/snippet}
 
 {#snippet selectPage(label?: string)}
   <Checkbox
@@ -495,7 +474,7 @@
     globalFilter={resolvedFilter}
     onGlobalFilterChange={handleFilterChange}
     {searchPlaceholder}
-    {isLoading}
+    isLoading={load.pending}
     {isExporting}
     showDensity={densityEnabled && !cards}
     density={density ?? 'default'}
@@ -505,17 +484,21 @@
     {@render children?.()}
   </DataTableToolbar>
 
-  {#if isEmpty && !isFiltered && emptyState && !isLoading}
+  {#if isEmpty && !load.pending && query?.isError}
+    <div class="ca-datatable__empty-panel">
+      <QueryError title={labels?.error} onretry={query.refetch ? () => query.refetch?.() : undefined} />
+    </div>
+  {:else if isEmpty && !isFiltered && emptyState && !load.pending}
     <!-- Virgin empty: surface panel, no header row -->
     <div class="ca-datatable__empty-panel">
       {@render emptyState()}
     </div>
   {:else}
     <div class="ca-datatable__glass">
-      {#if isLoading && !isEmpty}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
+      {#if load.working}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
       {#if cards}
-        <div class={['ca-datatable__cards', { 'ca-datatable__cards--busy': isLoading && !isEmpty }]} aria-busy={isLoading ? 'true' : undefined}>
-          {#if sortable.length}
+        <div class="ca-datatable__cards" aria-busy={load.busy}>
+          {#if mobileSort && sortable.length}
             <label class="ca-datatable__sort">
               <span>{t().dataTable.sortBy}</span>
               <select data-ca-field-ring aria-label={t().dataTable.sortBy} value={sortValue} onchange={(e) => sortBy(e.currentTarget.value)}>
@@ -530,14 +513,14 @@
           {#if selectable && !isEmpty}
             <div class="ca-datatable__select-page">{@render selectPage(t().dataTable.selectPage)}</div>
           {/if}
-          {#if isEmpty && isLoading}
+          {#if load.pending}
             <ul class="ca-datatable__card-list" aria-hidden="true">
               {#each skeletonRows as n (n)}
                 <li class="ca-datatable__card-skeleton"><span class="ca-datatable__skeleton">&nbsp;</span></li>
               {/each}
             </ul>
           {:else if isEmpty}
-            {@render noResults()}
+            <DataTableNoResults filtered={isFiltered} {labels} search={resolvedFilter} onsearchclear={() => handleFilterChange('')} {onClearFilters} />
           {:else}
             {#each sections as section (section.key ?? '')}
               {@const group = section.key}
@@ -554,8 +537,8 @@
                       rowProps={rowProps(row)}
                       actions={actionsOf(row.original)}
                       actionsLabel={actionsLabelOf(row)}
-                      onrun={runAction}
-                      onsheet={() => openSheet(row)}
+                      onrun={acts.run}
+                      onsheet={() => acts.openSheet(row)}
                       select={selectable ? selectRow : undefined}
                     />
                   {/each}
@@ -563,16 +546,17 @@
               {/if}
             {/each}
           {/if}
+          {#if !isEmpty}<DataTableFoot {table} cards />{/if}
         </div>
       {:else}
       <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
-        class={['ca-datatable__scroll', { 'ca-datatable__scroll--busy': isLoading && !isEmpty }]}
+        class="ca-datatable__scroll"
         role="region"
         aria-label={t().table.scrollRegion}
         tabindex="0"
-        aria-busy={isLoading ? 'true' : undefined}
+        aria-busy={load.busy}
         style:--ca-datatable-max-h={maxHeight ?? (windowed ? 'min(32rem, 70dvh)' : undefined)}
         bind:this={scrollEl}
         bind:clientHeight={viewport}
@@ -608,7 +592,7 @@
                 {#each hg.headers as header, hi (header.id)}
                   <th
                     scope="col"
-                    class={[header.column.columnDef.meta?.class, {
+                    class={[header.column.columnDef.meta?.class, endClass(header.column.columnDef.meta), {
                       'ca-datatable__th--resizable': header.column.columnDef.meta?.resizable,
                       'ca-datatable__pin-start': pinFirstColumn && hi === 0,
                     }]}
@@ -619,7 +603,11 @@
                         : undefined}
                   >
                     {#if !header.isPlaceholder}
-                      <FlexRender {header} />
+                      {#if sortableHeaders && typeof header.column.columnDef.header === 'string' && header.column.getCanSort()}
+                        <DataTableColumnHeader column={header.column} title={header.column.columnDef.header} />
+                      {:else}
+                        <FlexRender {header} />
+                      {/if}
                     {/if}
                     {#if header.column.columnDef.meta?.resizable}
                       <DataTableColumnResize
@@ -635,7 +623,7 @@
               </tr>
             {/each}
           </thead>
-          {#if isEmpty && isLoading}
+          {#if load.pending}
             <tbody class="ca-datatable__tbody" aria-hidden="true">
               {#each skeletonRows as n (n)}
                 <tr>
@@ -649,7 +637,7 @@
             <tbody class="ca-datatable__tbody">
               <tr>
                 <td class="ca-datatable__no-results" colspan={colCount}>
-                  {@render noResults()}
+                  <DataTableNoResults filtered={isFiltered} {labels} search={resolvedFilter} onsearchclear={() => handleFilterChange('')} {onClearFilters} />
                 </td>
               </tr>
             </tbody>
@@ -699,7 +687,7 @@
                       {/if}
                       {#each row.getVisibleCells() as cell, ci (cell.id)}
                         {@const editType = onCellEdit ? cell.column.columnDef.meta?.editable : undefined}
-                        <td class={[cell.column.columnDef.meta?.class, { 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }]}>
+                        <td class={[cell.column.columnDef.meta?.class, endClass(cell.column.columnDef.meta), { 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }]}>
                           {#if editType}
                             <CellEditor
                               label={columnLabel(cell.column)}
@@ -713,10 +701,10 @@
                         </td>
                       {/each}
                       {#if hasActionsCol}
-                        {@const acts = actionsOf(row.original)}
+                        {@const listed = actionsOf(row.original)}
                         <td class="ca-datatable__pin-end" data-no-row-click>
                           {@render rowActionsCell?.(row.original)}
-                          {#if acts.length}<DataTableRowActions actions={acts} label={actionsLabelOf(row)} onrun={runAction} />{/if}
+                          {#if listed.length}<DataTableRowActions actions={listed} label={actionsLabelOf(row)} onrun={acts.run} />{/if}
                         </td>
                       {/if}
                     </tr>
@@ -726,6 +714,7 @@
               </tbody>
             {/each}
           {/if}
+          {#if !isEmpty}<DataTableFoot {table} reorder={!!onReorder} {selectable} actions={hasActionsCol} />{/if}
         </table>
       </div>
       {/if}
@@ -737,27 +726,28 @@
       label={t().dataTable.selected(selection.ids.length, number(selection.ids.length))}
       clearLabel={t().dataTable.clearSelection}
       actions={(bulkActions?.(selection.ids) ?? []).filter((a) => !a.hidden)}
-      onrun={runAction}
+      onrun={acts.run}
       onclear={selection.clear}
     />
   {/if}
 
   {#if !(windowed && isSimple)}
-    <DataTablePagination {table} total={shownTotal()} {pageSizes} />
+    <DataTablePagination {table} total={shownTotal()} {pageSizes} formatTotal={labels?.total} />
   {/if}
 
-  {#if confirming}
+  {#if acts.confirming}
+    {@const action = acts.confirming}
     <AlertDialog
-      bind:open={confirmOpen}
-      title={confirming.confirm?.title ?? confirming.label}
-      description={confirming.confirm?.description}
-      confirmLabel={confirming.confirm?.confirmLabel}
-      destructive={confirming.destructive}
-      onconfirm={() => confirming?.onSelect()}
+      bind:open={acts.confirmOpen}
+      title={action.confirm?.title ?? action.label}
+      description={action.confirm?.description}
+      confirmLabel={action.confirm?.confirmLabel}
+      destructive={action.destructive}
+      onconfirm={() => action.onSelect()}
     />
   {/if}
-  {#if cards && sheet}
-    <DataTableActionSheet bind:open={sheetOpen} title={labelOf(sheet.id)} actions={sheet.actions} onrun={runAction} />
+  {#if cards && acts.sheet}
+    <DataTableActionSheet bind:open={acts.sheetOpen} title={labelOf(acts.sheet.id)} actions={acts.sheet.actions} onrun={acts.run} />
   {/if}
 </div>
 
@@ -767,7 +757,7 @@
     .ca-datatable {
       display: flex;
       flex-direction: column;
-      gap: var(--ca-space-3);
+      gap: var(--ca-datatable-gap, var(--ca-space-3));
       min-height: 0;
       min-width: 0;
       flex: 1;
@@ -801,48 +791,11 @@
     /* The base focus ring, drawn inside: the region is as wide as its card. */
     .ca-datatable__scroll { --ca-focus-offset: calc(-1 * var(--ca-focus-ring-offset)); }
 
-    /* ── Loading: a thin bar over the old rows, placeholder rows when there are none ── */
-    .ca-datatable__busy {
-      position: absolute;
-      inset: 0 0 auto 0;
-      z-index: 4;
-      height: var(--ca-space-0-5);
-      overflow: hidden;
-      background: var(--ca-action-hover);
-      pointer-events: none;
-    }
-    .ca-datatable__busy::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--ca-brand-main);
-      transform: translateX(-100%);
-      animation: ca-shimmer var(--ca-duration-loop) var(--ca-ease-standard) infinite;
-    }
-    .ca-datatable__scroll--busy .ca-datatable__tbody { opacity: 0.7; }
-    .ca-datatable__skeleton {
-      display: block;
-      width: 60%;
-      border-radius: var(--ca-radius-sm);
-      background: var(--ca-action-hover);
-      color: transparent;
-      user-select: none;
-      animation: ca-skeleton-pulse var(--ca-duration-loop) var(--ca-ease-standard) infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ca-datatable__busy::after { animation: none; transform: none; opacity: 0.5; }
-      .ca-datatable__skeleton { animation: none; }
-    }
-    @media (forced-colors: active) {
-      .ca-datatable__busy { background: CanvasText; }
-      .ca-datatable__skeleton { background: GrayText; }
-    }
-
     /* ── Table ────────────────────────────────────────────────────────────── */
     .ca-datatable__table {
       width: 100%;
       border-collapse: collapse;
-      font-size: var(--ca-font-size-body2);
+      font-size: var(--ca-datatable-font-size, var(--ca-font-size-body2));
     }
 
     .ca-datatable__thead tr {
@@ -850,11 +803,13 @@
     }
 
     .ca-datatable__thead th {
-      height: var(--ca-control-height);
-      padding: 0 var(--ca-space-3);
+      height: var(--ca-datatable-head-h, var(--ca-control-height));
+      padding: var(--ca-datatable-head-p, 0 var(--ca-space-3));
       text-align: left;
       vertical-align: middle;
       white-space: nowrap;
+      font-size: var(--ca-datatable-head-font-size, inherit);
+      color: var(--ca-datatable-head-color, inherit);
     }
 
     .ca-datatable__tbody tr {
@@ -888,7 +843,7 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background: var(--ca-surface-raised);
+      background: var(--ca-datatable-head-bg, var(--ca-surface-raised));
       box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle);
     }
     .ca-datatable__pin-end { width: var(--ca-touch-target); text-align: end; }
@@ -970,7 +925,7 @@
     .ca-datatable__grip:hover { background: var(--ca-action-hover); }
 
     .ca-datatable__tbody td {
-      padding: var(--ca-space-2-5) var(--ca-space-3);
+      padding: var(--ca-datatable-cell-p, var(--ca-space-2-5) var(--ca-space-3));
       vertical-align: middle;
       white-space: nowrap;
       color: var(--ca-text-primary);
@@ -979,13 +934,13 @@
     /* ── Empty panel (virgin) ─────────────────────────────────────────────── */
     .ca-datatable__empty-panel {
       flex: 1;
-      min-height: calc(var(--ca-space-24) * 3 - var(--ca-space-2));
+      min-height: var(--ca-datatable-empty-min-h, calc(var(--ca-space-24) * 3 - var(--ca-space-2)));
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: var(--ca-radius-lg);
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-raised);
+      background: var(--ca-datatable-empty-bg, var(--ca-surface-raised));
     }
 
     /* ── Filtered no-results ──────────────────────────────────────────────── */
@@ -994,63 +949,12 @@
       text-align: center;
     }
 
-    .ca-datatable__no-results-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-12) var(--ca-space-6);
-    }
-
-    .ca-datatable__no-results-icon {
-      width: var(--ca-control-height-lg);
-      height: var(--ca-control-height-lg);
-      border-radius: 50%;
-      background: var(--ca-action-hover);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ca-text-hint);
-    }
-
-    .ca-datatable__no-results-title {
-      font-size: var(--ca-font-size-body1);
-      font-family: var(--ca-font-display);
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      margin: 0;
-    }
-
-    .ca-datatable__no-results-sub {
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-      margin: 0;
-    }
-
-    .ca-datatable__clear {
-      margin-top: var(--ca-space-1);
-      height: var(--ca-control-height-sm);
-      padding: 0 var(--ca-control-px);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-control);
-      background: transparent;
-      cursor: pointer;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    .ca-datatable__clear:hover { background: var(--ca-action-hover); }
-
     /* ── Compact density ──────────────────────────────────────────────────── */
-    .ca-datatable__table--compact .ca-datatable__thead th { height: var(--ca-control-height-sm); }
-    .ca-datatable__table--compact .ca-datatable__tbody td { padding-block: var(--ca-space-1); }
+    .ca-datatable__table--compact .ca-datatable__thead th { height: var(--ca-datatable-compact-head-h, var(--ca-control-height-sm)); }
+    .ca-datatable__table--compact .ca-datatable__tbody td { padding-block: var(--ca-datatable-compact-cell-py, var(--ca-space-1)); }
 
     /* ── Cards (below md) ─────────────────────────────────────────────────── */
     .ca-datatable__cards { display: flex; flex-direction: column; min-width: 0; }
-    .ca-datatable__cards--busy { opacity: 0.7; }
     .ca-datatable__card-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
     .ca-datatable__card-skeleton { padding: var(--ca-space-4) var(--ca-space-3); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
     .ca-datatable__sort {

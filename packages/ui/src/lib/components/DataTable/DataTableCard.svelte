@@ -5,7 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import DataTableRowActions from './DataTableRowActions.svelte';
-  import { columnLabel, layoutCard } from './table-cards.js';
+  import { columnLabel, endClass, layoutCard } from './table-cards.js';
   import type { CaTableFeatures, DataTableRowAction } from './table-hook.svelte.js';
   const t = useMessages(dataTable);
 
@@ -72,7 +72,7 @@
 </script>
 
 {#snippet field(c: (typeof cells)[number])}
-  <div class={['ca-datatable__card-field', c.cell.column.columnDef.meta?.class]}>
+  <div class={['ca-datatable__card-field', c.cell.column.columnDef.meta?.class, endClass(c.cell.column.columnDef.meta)]}>
     <dt>{columnLabel(c.cell.column)}</dt>
     <dd><FlexRender cell={c.cell} /></dd>
   </div>
@@ -115,15 +115,15 @@
     .ca-datatable__card {
       display: flex;
       flex-direction: column;
-      gap: var(--ca-space-1-5);
-      padding: var(--ca-space-3);
+      gap: var(--ca-datatable-card-gap, var(--ca-space-1-5));
+      padding: var(--ca-datatable-card-p, var(--ca-space-3));
       border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
     }
     .ca-datatable__card--pressable { -webkit-touch-callout: none; user-select: none; }
     .ca-datatable__card.ca-datatable__row--clickable { cursor: pointer; }
     .ca-datatable__card.ca-datatable__row--clickable:hover { background: var(--ca-action-hover); }
     .ca-datatable__card:last-child { border-bottom: none; }
-    .ca-datatable__card-title { font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); min-width: 0; overflow-wrap: anywhere; }
+    .ca-datatable__card-title { font-weight: var(--ca-datatable-card-title-weight, var(--ca-font-weight-semibold)); color: var(--ca-text-primary); min-width: 0; overflow-wrap: anywhere; font-size: var(--ca-datatable-card-title-size, inherit); }
     .ca-datatable__card-subtitle { color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); min-width: 0; overflow-wrap: anywhere; }
     .ca-datatable__card-meta {
       display: grid;
@@ -132,8 +132,8 @@
       margin: 0;
     }
     .ca-datatable__card-field { min-width: 0; }
-    .ca-datatable__card-field dt { font-size: var(--ca-font-size-caption); color: var(--ca-text-hint); }
-    .ca-datatable__card-field dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ca-text-primary); font-size: var(--ca-font-size-body2); }
+    .ca-datatable__card-field dt { font-size: var(--ca-datatable-card-label-size, var(--ca-font-size-caption)); color: var(--ca-text-hint); }
+    .ca-datatable__card-field dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ca-text-primary); font-size: var(--ca-datatable-card-value-size, var(--ca-font-size-body2)); }
     .ca-datatable__card-more summary {
       display: flex;
       align-items: center;

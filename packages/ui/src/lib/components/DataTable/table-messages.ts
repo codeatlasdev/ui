@@ -23,9 +23,12 @@ export interface TableMessages {
 	mark: (marker: string, row: number) => string;
 	headerInput: (column: number) => string;
 	shape: (rows: number, columns: number) => string;
+	/** What a screen reader says for the dash of an empty cell. */
+	noValue: string;
 }
 
 const en: TableMessages = {
+	noValue: "No value",
 	reorder: "Reorder",
 	move: (row) => `Move ${row}`,
 	resize: (column) => `Resize ${column}`,
@@ -49,6 +52,7 @@ const en: TableMessages = {
 };
 
 const ptBR: TableMessages = {
+	noValue: "Sem valor",
 	reorder: "Reordenar",
 	move: (row) => `Mover ${row}`,
 	resize: (column) => `Redimensionar ${column}`,

@@ -23,7 +23,7 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5083",
+			"last": "5082",
 			"count": 81
 		},
 		{
@@ -8578,13 +8578,13 @@
 			"variant": "Sizes",
 			"slug": "sizes",
 			"title": "Sizes",
-			"description": "sm, md and lg are 16, 24 and 40 pixels. A number of pixels or a CSS length works too.",
+			"description": "The size prop takes a number of pixels or any CSS length.",
 			"summary": "Three spinners side by side at 16, 24 and 40 pixels.",
 			"use": "Choosing a spinner size: small for inline text and buttons, large for page or section loaders.",
 			"spec": [
-				"`<Spinner size=\"sm\" />`",
-				"`<Spinner size=\"md\" />`",
-				"`<Spinner size=\"lg\" />`",
+				"`<Spinner size={16} />`",
+				"`<Spinner size={24} />`",
+				"`<Spinner size={40} />`",
 				"Wrapped in `<Flex gap=\"6\" align=\"center\">`"
 			],
 			"tags": [
@@ -39245,7 +39245,6 @@
 					"Button",
 					"Card",
 					"EmptyState",
-					"Flex",
 					"IconTile",
 					"PropertyList",
 					"PropertyRow",
@@ -39275,7 +39274,6 @@
 				"Button",
 				"Card",
 				"EmptyState",
-				"Flex",
 				"IconTile",
 				"PropertyList",
 				"PropertyRow",
@@ -39291,7 +39289,6 @@
 						"Button",
 						"Card",
 						"EmptyState",
-						"Flex",
 						"IconTile",
 						"PropertyList",
 						"PropertyRow",
@@ -39665,7 +39662,6 @@
 				"components": [
 					"Card",
 					"EmptyState",
-					"Flex",
 					"IconTile",
 					"Screen",
 					"SettingGroup",
@@ -39692,7 +39688,6 @@
 			"components": [
 				"Card",
 				"EmptyState",
-				"Flex",
 				"IconTile",
 				"Screen",
 				"SettingGroup",
@@ -39705,14 +39700,11 @@
 					"names": [
 						"Card",
 						"EmptyState",
-						"Flex",
 						"IconTile",
 						"Screen",
 						"SettingGroup",
 						"SettingItem",
-						"Switch",
-						"CatTone",
-						"IconComponent"
+						"Switch"
 					]
 				},
 				{
@@ -40094,7 +40086,6 @@
 				"components": [
 					"Card",
 					"EmptyState",
-					"Flex",
 					"IconTile",
 					"Screen",
 					"UserCell"
@@ -40119,7 +40110,6 @@
 			"components": [
 				"Card",
 				"EmptyState",
-				"Flex",
 				"IconTile",
 				"Screen",
 				"UserCell"
@@ -40130,7 +40120,6 @@
 					"names": [
 						"Card",
 						"EmptyState",
-						"Flex",
 						"IconTile",
 						"Screen",
 						"UserCell",
@@ -41318,38 +41307,34 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5083",
+			"id": "5082",
 			"group": "display",
-			"page": "spreadsheet-grid",
-			"variant": "Editable",
-			"slug": "editable-shape",
-			"title": "Editable shape",
-			"description": "Rename headers, add, remove, move and highlight rows.",
-			"summary": "A price table whose rows and columns the user adds, removes, renames, moves and highlights.",
-			"use": "A reference table people maintain by hand: price lists, size tables, rate cards.",
+			"page": "data-table",
+			"variant": "Orders",
+			"slug": "orders-list",
+			"title": "Orders list",
+			"description": "URL state, filters, selection, side panel, background refetch and totals.",
+			"summary": "An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.",
+			"use": "A server-paged list screen such as orders, invoices or tickets.",
 			"spec": [
-				"`editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in",
-				"`onStructureChange={(next) => ({ columns, rows } = next)}` applies every change of shape"
+				"`useTableState({ sort: \"id\", desc: true, pageSize: 10, filters: [\"status\"] })` keeps page, sort, search and filters in the URL",
+				"`{...table.props}` wires `DataTable`, `table.input` is the query input",
+				"`sortableHeaders`, `meta: { align: \"end\" }` and `footer` need no header components or CSS",
+				"`refreshing={refetching}` never dims rows"
 			],
 			"tags": [
-				"spreadsheet",
-				"editable-table",
-				"add-column",
-				"add-row",
-				"price-table"
-			],
-			"names": [
-				"Spreadsheet grid",
-				"Price table",
-				"Grade de planilha",
-				"Tabela de preços"
+				"orders-list",
+				"server-table",
+				"url-state",
+				"bulk-actions",
+				"totals"
 			],
 			"shape": "wide",
 			"index": {
 				"kind": "component",
 				"subtype": "display",
 				"industry": [
-					"e-commerce"
+					"saas"
 				],
 				"style": [
 					"default"
@@ -41357,7 +41342,8 @@
 				"motion": "subtle",
 				"interaction": [
 					"keyboard",
-					"press"
+					"press",
+					"hover"
 				],
 				"layout": "single-column",
 				"colorMode": "both",
@@ -41367,10 +41353,18 @@
 				],
 				"cost": "css",
 				"components": [
-					"SpreadsheetGrid"
+					"Badge",
+					"Button",
+					"DataTable",
+					"DataTableFacetedFilter",
+					"Drawer",
+					"PropertyList",
+					"PropertyRow"
 				],
 				"aliases": [
-					"editable table add column"
+					"orders list",
+					"admin list",
+					"server side table"
 				],
 				"related": [],
 				"a11y": {
@@ -41383,21 +41377,37 @@
 				}
 			},
 			"components": [
-				"SpreadsheetGrid"
+				"Badge",
+				"Button",
+				"Drawer",
+				"PropertyList",
+				"PropertyRow",
+				"DataTable",
+				"DataTableFacetedFilter"
 			],
 			"imports": [
 				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Badge",
+						"Button",
+						"Drawer",
+						"PropertyList",
+						"PropertyRow"
+					]
+				},
+				{
 					"from": "@codeatlasdev/ui/table",
 					"names": [
-						"SpreadsheetGrid",
-						"SpreadsheetChange",
-						"SpreadsheetColumn",
-						"SpreadsheetRow"
+						"createCaColumnHelper",
+						"DataTable",
+						"DataTableFacetedFilter",
+						"useTableState"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape",
+			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#orders-list",
 			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
 		}
 	]

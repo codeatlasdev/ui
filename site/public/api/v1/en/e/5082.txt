@@ -1,0 +1,115 @@
+<!-- @codeatlasdev/ui demo #5082 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/data-table#orders-list -->
+Element: #5082 Orders list (display/data-table)
+What it shows: An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.
+When to use: A server-paged list screen such as orders, invoices or tickets.
+Spec:
+- `useTableState({ sort: "id", desc: true, pageSize: 10, filters: ["status"] })` keeps page, sort, search and filters in the URL
+- `{...table.props}` wires `DataTable`, `table.input` is the query input
+- `sortableHeaders`, `meta: { align: "end" }` and `footer` need no header components or CSS
+- `refreshing={refetching}` never dims rows
+Tags: orders-list, server-table, url-state, bulk-actions, totals
+Needs: @codeatlasdev/ui@5.1.0 + @tanstack/svelte-table
+Components: Badge, Button, Drawer, PropertyList, PropertyRow, DataTable, DataTableFacetedFilter
+Live demo: https://ui.codeatlas.com.br/docs/display/data-table#orders-list
+
+<script lang="ts">
+  import { Badge, Button, Drawer, PropertyList, PropertyRow } from "@codeatlasdev/ui";
+  import {
+    createCaColumnHelper,
+    DataTable,
+    DataTableFacetedFilter,
+    useTableState,
+  } from "@codeatlasdev/ui/table";
+
+  type Order = { id: string; customer: string; status: string; total: number };
+  const STATUS = { open: "Open", paid: "Paid", late: "Late" };
+  const CUSTOMERS = ["Northwind", "Acme", "Globex", "Initech", "Umbrella"];
+  const ALL: Order[] = Array.from({ length: 63 }, (_, i) => ({
+    id: String(1000 + i),
+    customer: CUSTOMERS[i % 5],
+    status: ["open", "paid", "late"][i % 3],
+    total: ((i * 37) % 900) + 50,
+  }));
+  const money = (value: number) => `$${value.toLocaleString("en-US")}.00`;
+
+  // Page, sort, search and filters live in the URL. In SvelteKit pass `adapter: kitUrl`.
+  const table = useTableState({ sort: "id", desc: true, pageSize: 10, filters: ["status"] });
+
+  // Stands in for `createQuery(() => ({ ...options(table.input), placeholderData: keepPreviousData }))`.
+  function server(input: typeof table.input) {
+    const q = input.search?.toLowerCase() ?? "";
+    const statuses = input.filters.status;
+    const rows = ALL.filter(
+      (o) => (!q || `${o.id} ${o.customer}`.toLowerCase().includes(q)) && (!statuses || statuses.includes(o.status)),
+    );
+    const by = (input.sortBy ?? "id") as keyof Order;
+    const sign = input.sortOrder === "asc" ? 1 : -1;
+    rows.sort((a, b) => sign * String(a[by]).localeCompare(String(b[by]), "en", { numeric: true }) || a.id.localeCompare(b.id));
+    const from = input.page * input.pageSize;
+    return {
+      items: rows.slice(from, from + input.pageSize),
+      total: rows.length,
+      sum: rows.reduce((sum, o) => sum + o.total, 0),
+    };
+  }
+
+  const data = $derived(server(table.input));
+  let refetching = $state(false);
+  function refetch() {
+    refetching = true;
+    setTimeout(() => (refetching = false), 1500);
+  }
+
+  let selected = $state<string[]>([]);
+  let open = $state<Order | null>(null);
+
+  const col = createCaColumnHelper<Order>();
+  const columns = $derived(
+    col.columns([
+      col.accessor("id", { header: "Order", footer: "Total" }),
+      col.accessor("customer", { header: "Customer", meta: { mobile: "subtitle" } }),
+      col.accessor("status", { header: "Status", cell: (c) => STATUS[c.getValue() as keyof typeof STATUS] }),
+      col.accessor("total", { header: "Value", meta: { align: "end" }, cell: (c) => money(c.getValue()), footer: money(data.sum) }),
+    ]),
+  );
+</script>
+
+<div class="wrap">
+  <DataTable
+    {...table.props}
+    {columns}
+    data={data.items}
+    total={data.total}
+    rowId={(o) => o.id}
+    rowLabel={(o) => `order ${o.id}`}
+    onRowClick={(o) => (open = o)}
+    refreshing={refetching}
+    bind:selected
+    bulkActions={(ids) => [{ label: "Mark as paid", onSelect: () => ids.forEach((id) => (ALL.find((o) => o.id === id)!.status = "paid")) }]}
+    sortableHeaders
+    searchPlaceholder="Search order or customer…"
+  >
+    <DataTableFacetedFilter
+      title="Status"
+      labelMap={STATUS}
+      selected={table.filter("status")}
+      onSelectionChange={(values) => table.setFilter("status", values)}
+      facets={{ open: 21, paid: 21, late: 21 }}
+    />
+    <Button variant="ghost" tone="neutral" size="sm" onclick={refetch}>Refetch</Button>
+  </DataTable>
+</div>
+
+<Drawer open={!!open} title={open ? `Order ${open.id}` : ""} onOpenChange={(o) => !o && (open = null)}>
+  {#if open}
+    <PropertyList aria-label="Order">
+      <PropertyRow label="Customer">{#snippet value()}{open?.customer}{/snippet}</PropertyRow>
+      <PropertyRow label="Status">{#snippet value()}<Badge subtle>{STATUS[open!.status as keyof typeof STATUS]}</Badge>{/snippet}</PropertyRow>
+      <PropertyRow label="Value">{#snippet value()}{money(open!.total)}{/snippet}</PropertyRow>
+    </PropertyList>
+  {/if}
+</Drawer>
+
+<style>
+  .wrap { width: 100%; min-width: 0; }
+</style>

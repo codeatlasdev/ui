@@ -141,34 +141,32 @@
     }
 
     .ca-dt-toolbar__input {
-      height: var(--ca-control-height-sm);
+      height: var(--ca-datatable-search-h, var(--ca-control-height-sm));
       padding: 0 var(--ca-space-2-5) 0 var(--ca-space-7);
-      width: calc(var(--ca-space-24) * 2 + var(--ca-space-2));
+      width: var(--ca-datatable-search-w, calc(var(--ca-space-24) * 2 + var(--ca-space-2)));
       border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-control);
-      background: var(--ca-surface-raised);
+      border-radius: var(--ca-datatable-control-radius, var(--ca-radius-control));
+      background: var(--ca-datatable-search-bg, var(--ca-surface-raised));
       color: var(--ca-text-primary);
-      font-size: var(--ca-input-font-size);
+      font-size: var(--ca-datatable-search-font-size, var(--ca-input-font-size));
       font-family: var(--ca-font-sans);
       transition: border-color var(--ca-paint-fast) var(--ca-ease-standard),
                   background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
+    .ca-dt-toolbar__input:not(:placeholder-shown) { border-color: var(--ca-datatable-search-active-border, var(--ca-brand-main)); }
     .ca-dt-toolbar__input::placeholder {
       color: var(--ca-text-hint);
     }
 
     .ca-dt-toolbar__input:focus { background: var(--ca-surface-overlay); }
 
-    .ca-dt-toolbar__input::-webkit-search-cancel-button {
-      -webkit-appearance: none;
-      appearance: none;
-    }
+    .ca-dt-toolbar__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 
     .ca-dt-toolbar__right {
-      display: flex;
+      display: var(--ca-datatable-tools-display, flex);
       align-items: center;
-      gap: var(--ca-space-1-5);
+      gap: var(--ca-datatable-tools-gap, var(--ca-space-1-5));
       flex-shrink: 0;
     }
 
@@ -180,12 +178,12 @@
     @keyframes ca-spin {
       to { transform: rotate(360deg); }
     }
-
     .ca-dt-toolbar__count {
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-secondary);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      display: var(--ca-datatable-count-display, inline);
     }
 
     .ca-dt-toolbar__export:hover:not(:disabled) {
@@ -196,12 +194,12 @@
       color: var(--ca-text-disabled);
       cursor: default;
     }
-
     /* Narrow slot: the search field takes the full row, actions wrap below it. */
     @container (max-width: 599.98px) {
       .ca-dt-toolbar__left,
       .ca-dt-toolbar__search,
       .ca-dt-toolbar__input { width: 100%; }
+      .ca-dt-toolbar__left { flex-basis: 100%; }
     }
 
     .ca-dt-toolbar__density[aria-pressed='true'] {

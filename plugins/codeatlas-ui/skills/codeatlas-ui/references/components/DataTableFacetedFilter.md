@@ -14,3 +14,5 @@ The installed package outranks this file: `get_component("DataTableFacetedFilter
 | `onSelectionChange` | `(values: string[]) => void` |  |  |
 
 Parts: `ca-facet__badge` `ca-facet__check` `ca-facet__clear` `ca-facet__content` `ca-facet__count` `ca-facet__empty` `ca-facet__footer` `ca-facet__item` `ca-facet__item--active` `ca-facet__item-label` `ca-facet__list` `ca-facet__sep` `ca-facet__trigger`
+
+Variables: `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius`

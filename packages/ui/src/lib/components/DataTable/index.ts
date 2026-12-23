@@ -18,6 +18,8 @@ export type { SpreadsheetOverflowCell } from "./spreadsheet-paste.js";
 export type { Bounds as SpreadsheetBounds } from "./spreadsheet-model.js";
 export { default as SpreadsheetGrid } from "./SpreadsheetGrid.svelte";
 export { default as Table } from "./Table.svelte";
+export type { TableStateOptions, TableUrlValues } from "./table-state-schema.js";
+export { useTableState } from "./table-state.svelte.js";
 export type {
 	CaColumn,
 	CaColumnDef,

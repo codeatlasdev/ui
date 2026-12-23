@@ -16,3 +16,5 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'type'>`
 Forwards other attributes to `<span>` or `<button>`.
 
 Parts: `ca-col-header` `ca-col-header__idle`
+
+Variables: `--ca-datatable-head-case` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-font-weight` `--ca-datatable-head-tracking` `--ca-datatable-sort-gap` `--ca-datatable-sort-h` `--ca-datatable-sort-idle-opacity` `--ca-datatable-sort-p` `--ca-datatable-sort-radius`

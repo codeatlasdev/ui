@@ -1,0 +1,44 @@
+{
+	"summary": "An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.",
+	"use": "A server-paged list screen such as orders, invoices or tickets.",
+	"spec": [
+		"`useTableState({ sort: \"id\", desc: true, pageSize: 10, filters: [\"status\"] })` keeps page, sort, search and filters in the URL",
+		"`{...table.props}` wires `DataTable`, `table.input` is the query input",
+		"`sortableHeaders`, `meta: { align: \"end\" }` and `footer` need no header components or CSS",
+		"`refreshing={refetching}` never dims rows"
+	],
+	"tags": ["orders-list", "server-table", "url-state", "bulk-actions", "totals"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press", "hover"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [
+			"Badge",
+			"Button",
+			"DataTable",
+			"DataTableFacetedFilter",
+			"Drawer",
+			"PropertyList",
+			"PropertyRow"
+		],
+		"aliases": ["orders list", "admin list", "server side table"],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}
