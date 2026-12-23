@@ -132,7 +132,7 @@
     :global(.ca-kpi[data-linked]) :global(.ca-x-stat-label-end) { position: relative; z-index: 1; }
 
     /* A long amount at a larger text size stops growing before its card is wider than the page (#2237). */
-    .ca-kpi__inner :global(.ca-stat:not([data-compact]) .ca-stat__value) { font-size: min(var(--ca-stat-value-size), 12cqi); }
+    .ca-kpi__inner :global(.ca-stat:not([data-compact]) .ca-stat__value:not([data-error])) { font-size: min(var(--ca-stat-value-size), 12cqi); }
 
     /* The chart sizes itself to the card, so it must not size the card: without `contain` its canvas, set to the width
        it had, would keep the card from shrinking back (the card is at least as wide as its content, above). */
