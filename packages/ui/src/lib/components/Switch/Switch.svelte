@@ -217,6 +217,8 @@
       gap: var(--ca-space-4);
     }
     .ca-switch-wrapper--described :global(.ca-switch) { order: 1; }
+    /* The save state takes a line of its own, under the text and the switch. */
+    .ca-switch-wrapper--described :global(.ca-autosave) { order: 2; flex-basis: 100%; }
     .ca-switch__text {
       display: flex;
       flex: 1;
