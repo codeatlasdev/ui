@@ -125,3 +125,11 @@ describe("doctor under the native profile (#1797)", () => {
 		expect(ids(app({ profile: "native" }), "web")).toContain("viewport-fit");
 	});
 });
+
+describe("a registered property (#2688)", () => {
+	it("holds its own number: `initial-value` takes no token", () => {
+		const css =
+			'@property --mark { syntax: "<length>"; inherits: false; initial-value: 24px; }\n.mark { width: 24px; }\n';
+		expect(guardSource("app.css", css).map((v) => `${v.line} ${v.rule}`)).toEqual(["2 px"]);
+	});
+});

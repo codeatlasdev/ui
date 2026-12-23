@@ -7,6 +7,7 @@ Functions, stores, constants and types this import path exports besides componen
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `GlyphSize` | `type GlyphSize = \| "sm" \| "md" \| "lg" \| number \| `${number}${"px" \| "rem" \| "em"}` \| `var(--${string})`;` | The size of a drawn mark (`Spinner`, `BrandMark`, `PrintMark`): a name of the kit, a number of pixels, a length with its unit or a token. |
 | `HeadingLevel` | `type HeadingLevel = 2 \| 3 \| 4 \| 5 \| 6;` | Level of a rendered `<h2>`–`<h6>`. `<h1>` is reserved for the page title (`PageShell`). |
 | `IconComponent` | `type IconComponent = Component<IconProps>;` | Any Svelte 5 icon component accepting {@link IconProps}. Structural, so `@lucide/svelte` icons (and compatible libraries) fit. Data fields (nav items, menu entries) take only this; a component's own `icon` prop is an {@link IconSource}. |
 | `IconProps` | `type IconProps = { size?: number \| string; class?: string; "stroke-width"?: number \| string; };` | Props the library passes to icon components. |

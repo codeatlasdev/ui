@@ -3,7 +3,7 @@
 </script>
 
 <Flex gap="6" align="center">
-  <Spinner size={16} />
-  <Spinner size={24} />
-  <Spinner size={40} />
+  <Spinner size="sm" />
+  <Spinner size="md" />
+  <Spinner size="lg" />
 </Flex>

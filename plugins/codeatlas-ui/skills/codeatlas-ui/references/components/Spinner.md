@@ -7,7 +7,7 @@ The installed package outranks this file: `get_component("Spinner")` (MCP) answe
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `size?` | `number \| string` | `24` |  |
+| `size?` | `GlyphSize` | `'md'` | `sm` (16px), `md` (24px), `lg` (40px), a number of pixels or a length with its unit. |
 | `class?` | `string` | `''` |  |
 | `label?` | `string` |  |  |
 
@@ -18,3 +18,5 @@ Forwards other attributes to `<svg>`.
 Parts: `ca-spinner` `ca-spinner__arc` `ca-spinner__track`
 
 Internal (may change in any release): `ca-spin`
+
+Data attributes: `data-size` (`lg` `sm`)

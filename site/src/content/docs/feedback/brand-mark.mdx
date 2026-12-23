@@ -81,7 +81,7 @@ defineBrand({ name, mark, canvas, tile: { background: "#111827", ink: "#ffffff",
   { name: "brand", type: "BrandDefinition", default: "required", description: "The brand from `defineBrand`." },
   { name: "mood", type: "'auto' | 'idle' | 'printing' | 'scanning' | 'breathing' | 'pulse'", default: "'idle'", description: "What animates." },
   { name: "still", type: "boolean", default: "false", description: "Draw the mark at rest whatever the mood." },
-  { name: "size", type: "number | string", default: "32", description: "Width; a number is px. The height follows the mark." },
+  { name: "size", type: "'sm' | 'md' | 'lg' | number | CSS length", default: "'md'", description: "Width: 24, 32 or 48px by name, a number of pixels, or a length with its unit. The height follows the mark." },
   { name: "interval", type: "readonly [number, number]", default: "[3000, 5000]", description: "Ms range between moods in `auto`." },
   { name: "label", type: "string", default: "undefined", description: "Accessible name; gives the SVG `role=\"img\"`. Without it the mark is `aria-hidden`." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
@@ -89,7 +89,7 @@ defineBrand({ name, mark, canvas, tile: { background: "#111827", ink: "#ffffff",
 
 <Props for="PrintMark" rows={[
   { name: "brand", type: "BrandDefinition", default: "required", description: "The brand from `defineBrand`; its `bar` glyphs are drawn." },
-  { name: "size", type: "number | string", default: "32", description: "Width; a number is px." },
+  { name: "size", type: "'sm' | 'md' | 'lg' | number | CSS length", default: "'md'", description: "Width: 24, 32 or 48px by name, a number of pixels, or a length with its unit." },
   { name: "label", type: "string", default: "undefined", description: "Accessible name; gives the SVG `role=\"img\"`. Without it the loader is `aria-hidden`." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

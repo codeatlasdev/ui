@@ -8578,13 +8578,13 @@
 			"variant": "Sizes",
 			"slug": "sizes",
 			"title": "Sizes",
-			"description": "The size prop takes a number of pixels or any CSS length.",
+			"description": "sm, md and lg are 16, 24 and 40 pixels. A number of pixels or a CSS length works too.",
 			"summary": "Three spinners side by side at 16, 24 and 40 pixels.",
 			"use": "Choosing a spinner size: small for inline text and buttons, large for page or section loaders.",
 			"spec": [
-				"`<Spinner size={16} />`",
-				"`<Spinner size={24} />`",
-				"`<Spinner size={40} />`",
+				"`<Spinner size=\"sm\" />`",
+				"`<Spinner size=\"md\" />`",
+				"`<Spinner size=\"lg\" />`",
 				"Wrapped in `<Flex gap=\"6\" align=\"center\">`"
 			],
 			"tags": [

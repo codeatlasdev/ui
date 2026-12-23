@@ -22,3 +22,15 @@ export type IconSource = IconComponent | Snippet;
 
 /** Level of a rendered `<h2>`–`<h6>`. `<h1>` is reserved for the page title (`PageShell`). */
 export type HeadingLevel = 2 | 3 | 4 | 5 | 6;
+
+/**
+ * The size of a drawn mark (`Spinner`, `BrandMark`, `PrintMark`): a name of the kit, a number of pixels, a length with
+ * its unit or a token.
+ */
+export type GlyphSize =
+	| "sm"
+	| "md"
+	| "lg"
+	| number
+	| `${number}${"px" | "rem" | "em"}`
+	| `var(--${string})`;
