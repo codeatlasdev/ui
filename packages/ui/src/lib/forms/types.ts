@@ -13,6 +13,8 @@ export interface CepAddress {
 // oxfmt-ignore
 export interface FormFieldProps {
 	label?: string;
+	/** Keeps the label for assistive technology only (passed to `TextField`). */
+	hideLabel?: boolean;
 	placeholder?: string;
 	error?: string;
 	description?: string;
@@ -28,6 +30,7 @@ export interface FormFieldProps {
 	autofocus?: boolean;
 	/** Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). */
 	"aria-describedby"?: string;
+	onfocus?: (e: FocusEvent) => void;
 	onblur?: (e: FocusEvent) => void;
 }
 

@@ -64,7 +64,7 @@ export interface EventStreamOptions {
 	/** Statuses that end the stream for good. @default [401, 403] */
 	stopOn?: readonly number[];
 	/** @default the global `fetch` */
-	fetch?: typeof fetch;
+	fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 	/** @default `Math.random` */
 	random?: () => number;
 }

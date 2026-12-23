@@ -157,7 +157,19 @@
     emit(cents);
   }
 
+  /** The next focus leaves the caret alone: a press is placing it, or the window is coming back to this field. */
+  let keepCaret = false;
+
+  // Focus from `autofocus`, a script or a label selects the amount, as Tab does natively: with the caret at the
+  // end, the first digit typed would shift into the saved amount (843,56 and a 5 gave 8.435,65, #2533).
+  function onFocus(e: FocusEvent) {
+    if (!keepCaret) (e.currentTarget as HTMLInputElement).select();
+    keepCaret = false;
+    rest.onfocus?.(e);
+  }
+
   function onBlur(e: FocusEvent) {
+    keepCaret = document.activeElement === e.currentTarget;
     text = fieldText(value, opts);
     rest.onblur?.(e);
   }
@@ -183,5 +195,7 @@
   bind:value={text}
   oninput={onInput}
   onpaste={onPaste}
+  onpointerdown={() => (keepCaret = true)}
+  onfocus={onFocus}
   onblur={onBlur}
 />
