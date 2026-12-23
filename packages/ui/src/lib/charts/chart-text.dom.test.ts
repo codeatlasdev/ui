@@ -83,3 +83,33 @@ describe("chart legend and empty pie", () => {
 		expect(screen.getByRole("img", { name: "No data yet" })).not.toBeNull();
 	});
 });
+
+describe("an empty donut", () => {
+	it("does not print its centre over the empty state", () => {
+		const { container } = render(PieChart, {
+			donut: true,
+			data: [],
+			centerLabel: { value: "$0", label: "Total" },
+		});
+		expect(container.textContent).not.toContain("Total");
+	});
+});
+
+describe("a long series in the text alternative", () => {
+	afterEach(() => setLocale("en"));
+
+	it("is capped at 200 rows, and the caption says how many of how many", async () => {
+		const categories = Array.from({ length: 1250 }, (_, i) => `${i}`);
+		const view = render(LineChart, {
+			label: "Load",
+			categories,
+			series: [{ name: "s", data: categories.map(Number) }],
+		});
+		const caption = () => view.container.querySelector("caption")?.textContent;
+		expect(view.container.querySelectorAll("tbody tr")).toHaveLength(200);
+		expect(caption()).toBe("Load: first 200 of 1,250 rows");
+		setLocale("pt-BR");
+		await view.rerender({});
+		expect(caption()).toBe("Load: primeiras 200 de 1.250 linhas");
+	});
+});

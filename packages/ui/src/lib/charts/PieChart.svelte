@@ -89,7 +89,7 @@
 	{/if}
 {/snippet}
 {#snippet list()}<PieLegend items={data.map((d) => ({ name: d.name, share: share(d.value), color: d.color }))} />{/snippet}
-<ChartCanvas readable status={data.length ? "ready" : "empty"} {...rest} {picks} {ondatum} {option} {height} class={className} overlay={donut ? middle : undefined} footer={legend && data.length && !cardLegend() ? list : undefined} onhover={(i) => (hovered = i)} />
+<ChartCanvas readable status={data.length ? "ready" : "empty"} {...rest} {picks} {ondatum} {option} {height} class={className} overlay={donut && data.length ? middle : undefined} footer={legend && data.length && !cardLegend() ? list : undefined} onhover={(i) => (hovered = i)} />
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
