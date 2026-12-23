@@ -53,10 +53,10 @@
 		withChartTheme({
 			// A donut has a place for the slice under the pointer: a box there covered the total (#2406).
 			tooltip: donut
-				? { trigger: "item", show: false, valueFormatter: write }
+				? { trigger: "item", show: false, valueFormatter: (v: unknown) => write(v as number) }
 				: {
 						trigger: "item",
-						valueFormatter: write,
+						valueFormatter: (v: unknown) => write(v as number),
 						formatter: (p: any) => tooltipText(p.name, [`${write(p.value)} · ${share(p.value)}`]),
 					},
 			legend: { show: false },
