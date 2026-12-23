@@ -76,7 +76,7 @@
     {#if item.color}
       <span class="ca-nav-item__color" style="--ca-nav-color:{item.color}" aria-hidden="true"></span>
     {/if}
-    <span class="ca-nav-item__label">{item.label}</span>
+    <span class="ca-nav-item__label">{item.label}{#if item.description}<span class="ca-nav-item__description" aria-hidden="true">{item.description}</span>{/if}</span>
     {#if item.count !== undefined && item.count >= 0}
       <span class="ca-nav-item__count" aria-hidden="true">{compactCount(item.count)}</span>
       <span class="ca-sr-only">{item.count}</span>
@@ -156,6 +156,11 @@
     .ca-nav-item__link, .ca-nav-item__grip { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     .ca-nav-item__shortcut { flex-shrink: 0; }
+    /* Where nothing can hover there is no tooltip: the description is a second line. */
+    .ca-nav-item__description { display: none; }
+    @media (hover: none) {
+      .ca-nav-item__description { display: block; font-size: var(--ca-font-size-caption); color: var(--ca-text-hint); }
+    }
     @media (hover: none) { .ca-nav-item__shortcut { display: none; } }
 
     /* Per-item marker dot (NavItem.color) */

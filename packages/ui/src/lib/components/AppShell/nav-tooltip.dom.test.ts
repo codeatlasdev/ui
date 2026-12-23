@@ -20,6 +20,12 @@ describe("panel row description and shortcut", () => {
 		const id = link.getAttribute("aria-describedby") ?? "missing";
 		expect(container.querySelector(`[id="${id}"]`)?.textContent).toBe(item.description);
 		expect(link.querySelector("kbd")?.textContent).toContain("G C");
+		// The second line of a touch screen: hidden from assistive tech, which reads the description once.
+		const line = link.querySelector(".ca-nav-item__description");
+		expect([line?.textContent, line?.getAttribute("aria-hidden")]).toEqual([
+			item.description,
+			"true",
+		]);
 	});
 
 	it("shows the description on keyboard focus and hides it on Escape", async () => {
