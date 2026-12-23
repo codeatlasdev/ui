@@ -66,6 +66,8 @@ Top navigation, action bar, rail tooltip, context and large title (opt-in compon
 
 `data-ca-page` on an app's element inside `.ca-shell__content` takes the whole region: no page gutter and no shell scroll (a map, a board).
 
+`--ca-shell-gutter` (`0` or `1`, theme `components.page.gutter`): a page with no `PageShell` takes the page gutter.
+
 ## AudioPlayer
 
 `.ca-audio` `.ca-audio--inherit` `.ca-audio--voice` `.ca-audio__bar` `.ca-audio__bar--played` `.ca-audio__error` `.ca-audio__meta` `.ca-audio__rate` `.ca-audio__scrub` `.ca-audio__wave`
