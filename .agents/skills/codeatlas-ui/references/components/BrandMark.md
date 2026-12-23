@@ -10,7 +10,7 @@ The installed package outranks this file: `get_component("BrandMark")` (MCP) ans
 | `brand` | `BrandDefinition` |  | The brand from `defineBrand`. |
 | `mood?` | `'auto' \| Mood` | `'idle'` |  |
 | `still?` | `boolean` | `false` | Draws the mark at rest whatever the mood. |
-| `size?` | `number \| string` | `32` | Width: a number is px, a string is any CSS length. The height follows the mark's proportions. |
+| `size?` | `GlyphSize` | `'md'` | Width: `sm` (24px), `md` (32px), `lg` (48px), a number of pixels or a length with its unit. The height follows the mark. |
 | `interval?` | `readonly [number, number]` | `[3000, 5000]` | `[min, max]` ms between moods in `auto`. |
 | `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the mark is decorative (`aria-hidden`). |
 | `class?` | `string` | `''` |  |
@@ -25,6 +25,4 @@ Internal (may change in any release): `ca-brand-blink` `ca-brand-breathe` `ca-br
 
 Variables: `--ca-brand-mark-size` `--ca-glyph-rank`
 
-Data attributes: `data-last`, `data-mood` (`breathing` `printing` `pulse` `scanning`), `data-role` (`bar` `letter`), `data-tone` (`ink` `spark`)
-
-Tokens: `--ca-brand-mark-size`
+Data attributes: `data-last`, `data-mood` (`breathing` `printing` `pulse` `scanning`), `data-role` (`bar` `letter`), `data-size` (`lg` `sm`), `data-tone` (`ink` `spark`)

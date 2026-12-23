@@ -8,7 +8,7 @@ The installed package outranks this file: `get_component("PrintMark")` (MCP) ans
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `brand` | `BrandDefinition` |  | The brand from `defineBrand`; its `bar` glyphs are drawn. |
-| `size?` | `number \| string` | `32` | Width: a number is px, a string is any CSS length. |
+| `size?` | `GlyphSize` | `'md'` | Width: `sm` (24px), `md` (32px), `lg` (48px), a number of pixels or a length with its unit. The height follows the mark. |
 | `label?` | `string` |  | Accessible name: gives the SVG `role="img"`. Without it the loader is decorative (`aria-hidden`). |
 | `class?` | `string` | `''` |  |
 
@@ -22,4 +22,4 @@ Internal (may change in any release): `ca-print-bar`
 
 Variables: `--ca-glyph-rank` `--ca-print-mark-size`
 
-Tokens: `--ca-print-mark-size`
+Data attributes: `data-size` (`lg` `sm`)

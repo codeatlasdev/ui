@@ -2,15 +2,17 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { spinner } from '../../i18n/groups/spinner.js';
   import type { SVGAttributes } from 'svelte/elements';
+  import type { GlyphSize } from '../../types.js';
   const t = useMessages(spinner);
   /** Other attributes go to the `<svg>`; a `role` or `aria-label` replaces the default `status` and localized name. */
   interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'children' | 'viewBox' | 'fill' | 'xmlns'> {
-    size?: number | string;
+    /** `sm` (16px), `md` (24px), `lg` (40px), a number of pixels or a length with its unit. @default "md" */
+    size?: GlyphSize;
     class?: string;
     label?: string;
   }
-  let { size = 24, class: className = '', label, style, ...rest }: Props = $props();
-  let px = $derived(typeof size === 'number' ? `${size}px` : size);
+  let { size = 'md', class: className = '', label, style, ...rest }: Props = $props();
+  let px = $derived(+size ? `${size}px` : size);
 </script>
 
 <svg
@@ -18,6 +20,7 @@
   aria-label={label ?? t().spinner.label}
   {...rest}
   class="ca-spinner {className}"
+  data-size={size}
   style="--spinner-size:{px};{style ?? ''}"
   viewBox="0 0 24 24"
   fill="none"
@@ -37,15 +40,23 @@
 </svg>
 
 <style>
+/* A word that is not a length falls back to 24px here, instead of filling the container (#2688). */
+@property --spinner-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 24px;
+}
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-spinner {
       display: inline-block;
       flex-shrink: 0;
-      width: var(--spinner-size, var(--ca-space-6));
-      height: var(--spinner-size, var(--ca-space-6));
+      width: var(--spinner-size);
+      height: var(--spinner-size);
       animation: ca-spin var(--ca-duration-spin) linear infinite;
     }
+    .ca-spinner[data-size='sm'] { width: var(--ca-space-4); height: var(--ca-space-4); }
+    .ca-spinner[data-size='lg'] { width: var(--ca-space-10); height: var(--ca-space-10); }
     .ca-spinner__track {
       stroke: var(--ca-outline-subtle);
     }

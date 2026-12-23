@@ -391,11 +391,11 @@ export function guardSource(
 		const painted = text.replace(/\[[^\]]*\]/g, (s) => " ".repeat(s.length));
 		for (const m of painted.matchAll(/#[0-9a-fA-F]{3,8}\b/g))
 			add(offset + (m.index ?? 0), "hex", "literal color: use a --ca-* token");
-		// A declaration value only: not a media query, and not the fallback inside var(--x, 12px).
+		// A declaration value only: not a media query, a fallback inside var(--x, 12px) or `@property`, which takes no token.
 		// At-rule preludes (`@media (min-width: 900px)`) are conditions, not sizes: blank them, keep offsets.
 		const values = text.replace(/@(?:media|container|supports)[^{]*/g, (c) => " ".repeat(c.length));
 		for (const decl of values.matchAll(/([a-z-]+)\s*:\s*([^;{}]+)[;}]?/g)) {
-			if (decl[1].startsWith("--")) continue;
+			if (/^(--|initial-value$)/.test(decl[1])) continue;
 			const value = decl[2].replace(/var\([^)]*\)/g, "");
 			// A colour written out by function or by name is as literal as a hex (#1712); a relative colour
 			// over a token and a mix of tokens are not.

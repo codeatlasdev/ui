@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SVGAttributes } from 'svelte/elements';
+  import type { GlyphSize } from '../../types.js';
   import { type BrandDefinition, rankGlyphs } from '../../brand-model.js';
 
   /**
@@ -14,14 +15,14 @@
   interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'class' | 'viewBox' | 'role' | 'aria-label' | 'aria-hidden' | 'focusable' | 'xmlns'> {
     /** The brand from `defineBrand`; its `bar` glyphs are drawn. */
     brand: BrandDefinition;
-    /** Width: a number is px, a string is any CSS length. */
-    size?: number | string;
+    /** Width: `sm` (24px), `md` (32px), `lg` (48px), a number of pixels or a length with its unit. The height follows the mark. @default "md" */
+    size?: GlyphSize;
     /** Accessible name: gives the SVG `role="img"`. Without it the loader is decorative (`aria-hidden`). */
     label?: string;
     class?: string;
   }
 
-  let { brand, size = 32, label, class: className = '', style, ...rest }: Props = $props();
+  let { brand, size = 'md', label, class: className = '', style, ...rest }: Props = $props();
 
   let bars = $derived(rankGlyphs(brand).filter((g) => g.role === 'bar'));
 </script>
@@ -29,7 +30,8 @@
 <svg {...rest}
   class="ca-print-mark {className}"
   viewBox={brand.mark.viewBox}
-  style="--ca-print-mark-size:{typeof size === 'number' ? `${size}px` : size};{style ?? ''}"
+  data-size={size}
+  style="--ca-print-mark-size:{+size ? `${size}px` : size};{style ?? ''}"
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
@@ -49,14 +51,22 @@
 </svg>
 
 <style>
+/* A word that is not a length falls back to 32px here, instead of filling the container (#2688). */
+@property --ca-print-mark-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 32px;
+}
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-print-mark {
       display: inline-block;
       flex-shrink: 0;
-      width: var(--ca-print-mark-size, 2rem);
+      width: var(--ca-print-mark-size);
       height: auto;
     }
+    .ca-print-mark[data-size='sm'] { width: var(--ca-space-6); }
+    .ca-print-mark[data-size='lg'] { width: var(--ca-space-12); }
     .ca-print-mark__bar {
       fill: var(--ca-brand-main);
       transform-box: fill-box;

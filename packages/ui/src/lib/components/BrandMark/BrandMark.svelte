@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SVGAttributes } from 'svelte/elements';
+  import type { GlyphSize } from '../../types.js';
   import { type BrandDefinition, rankGlyphs } from '../../brand-model.js';
 
   /**
@@ -22,8 +23,8 @@
     mood?: 'auto' | Mood;
     /** Draws the mark at rest whatever the mood. */
     still?: boolean;
-    /** Width: a number is px, a string is any CSS length. The height follows the mark's proportions. */
-    size?: number | string;
+    /** Width: `sm` (24px), `md` (32px), `lg` (48px), a number of pixels or a length with its unit. The height follows the mark. @default "md" */
+    size?: GlyphSize;
     /** `[min, max]` ms between moods in `auto`. */
     interval?: readonly [number, number];
     /** Accessible name: gives the SVG `role="img"`. Without it the mark is decorative (`aria-hidden`). */
@@ -35,7 +36,7 @@
     brand,
     mood = 'idle',
     still = false,
-    size = 32,
+    size = 'md',
     interval = [3000, 5000],
     label,
     class: className = '',
@@ -79,7 +80,8 @@
 <svg {...rest}
   class="ca-brand-mark {className}"
   viewBox={brand.mark.viewBox}
-  style="--ca-brand-mark-size:{typeof size === 'number' ? `${size}px` : size};{style ?? ''}"
+  data-size={size}
+  style="--ca-brand-mark-size:{+size ? `${size}px` : size};{style ?? ''}"
   data-mood={shown}
   role={label ? 'img' : undefined}
   aria-label={label}
@@ -105,14 +107,22 @@
 </svg>
 
 <style>
+/* A word that is not a length falls back to 32px here, instead of filling the container (#2688). */
+@property --ca-brand-mark-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 32px;
+}
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-brand-mark {
       display: inline-block;
       flex-shrink: 0;
-      width: var(--ca-brand-mark-size, 2rem);
+      width: var(--ca-brand-mark-size);
       height: auto;
     }
+    .ca-brand-mark[data-size='sm'] { width: var(--ca-space-6); }
+    .ca-brand-mark[data-size='lg'] { width: var(--ca-space-12); }
     .ca-brand-mark__glyph[data-tone="ink"] { fill: var(--ca-text-primary); }
     .ca-brand-mark__glyph[data-tone="spark"] { fill: var(--ca-brand-main); }
     .ca-brand-mark__scan {

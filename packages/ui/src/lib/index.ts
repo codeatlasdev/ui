@@ -571,7 +571,7 @@ export type { Prepaint, ThemeOptions } from "./integrations/head/theme-script.js
 export * from "./tokens/index.js";
 export type { BuiltinPresetId, PresetId } from "./tokens/presets.js";
 export { THEME_PRESETS } from "./tokens/presets.js";
-export type { HeadingLevel, IconComponent, IconProps, IconSource } from "./types.js";
+export type { GlyphSize, HeadingLevel, IconComponent, IconProps, IconSource } from "./types.js";
 export { announce, type Politeness } from "./utils/announce.js";
 export { interceptLinks, type Router, setRouter } from "./utils/route-link.js";
 export type { Oklch, PaletteColor, WcagLevel } from "./utils/color.js";

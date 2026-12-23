@@ -18,17 +18,17 @@ import SectionLoaderSrc from "~/demos/feedback/spinner/SectionLoader.svelte?raw"
   import { Spinner } from "@codeatlasdev/ui";
 </script>
 
-<Spinner size={24} />
+<Spinner size="md" />
 ```
 
 The spinner has `role="status"` and a localized `aria-label`. Under `prefers-reduced-motion` it slows down instead of stopping. For buttons, prefer `Button`'s `loading` prop, which swaps the leading icon for a spinner and sets `aria-busy`.
 
-<Demo title="Sizes" description="The size prop takes a number of pixels or any CSS length." src={SizesSrc}><Sizes /></Demo>
+<Demo title="Sizes" description="sm, md and lg are 16, 24 and 40 pixels. A number of pixels or a CSS length works too." src={SizesSrc}><Sizes /></Demo>
 <Demo title="In a button" description="Use the loading prop of Button instead of placing a Spinner by hand." src={InButtonSrc}><InButton client:visible /></Demo>
 <Demo title="Section loader" src={SectionLoaderSrc}><SectionLoader /></Demo>
 
 <Props for="Spinner" rows={[
-  { name: "size", type: "number | string", default: "24", description: "Diameter. Numbers are pixels; strings are any CSS length." },
+  { name: "size", type: "'sm' | 'md' | 'lg' | number | CSS length", default: "'md'", description: "Diameter: 16, 24 or 40px by name, a number of pixels, or a length with its unit ('1.5em', 'var(--ca-space-5)'). Any other word is a type error." },
   { name: "label", type: "string", default: "'Loading…' (localized)", description: "Accessible label. Defaults to the active locale's string." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
 ]} />
