@@ -31,7 +31,19 @@ For a display that is not a control (where a journey stands, a "4 steps to go li
 
 <Demo title="Horizontal stepper" description="Four steps with Back and Next controls." src={HorizontalSrc}><Horizontal client:visible /></Demo>
 
+## Record stages
+
+`variant="dots"` draws the stages of a record with their labels; `variant="bar"` is one thin segment per stage for a list card, read out by a screen reader. `status="error"` marks the current step as refused, in colour, icon and name.
+
+```svelte
+<Stepper steps={stages} current={index} readonly variant="bar" status={refused ? "error" : undefined} />
+```
+
+A solid current dot with a halo needs no CSS on internal classes: set `--ca-stepper-active-bg`, `--ca-stepper-active-color` and `--ca-stepper-active-shadow`.
+
 <Props for="Stepper" rows={[
+  { name: "variant", type: "'numbers' | 'dots' | 'bar'", default: "'numbers'", description: "The look: numbered circles, small dots, or segments." },
+  { name: "status", type: "'error'", description: "The current step failed or was refused." },
   { name: "steps", type: "StepItem[]", description: "Array of { label, description? }." },
   { name: "current", type: "number | null", default: "0", description: "Bindable, zero-indexed active step. Earlier steps render as completed. `null`: no step reached (an explainer with `readonly`); `compact` reads it as the first step." },
   { name: "orientation", type: "'horizontal' | 'vertical' | 'auto' | 'compact'", default: "'auto'", description: "`auto` stacks the steps as a list when the stepper is narrower than 40rem (container query) and lays them in a row above. `horizontal` and `vertical` force one layout. `compact` is one line, \"Step 2 of 6\" and the current label, over a thin progress bar (`role=\"progressbar\"`): for many steps on a phone, where the list would push the form below the fold; Back and Next in the form move between steps." },
