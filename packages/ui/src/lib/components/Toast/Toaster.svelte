@@ -4,6 +4,7 @@
   import { TOAST_MAX, toast, type ToastPosition } from '../../stores/toast.svelte.js';
   import { pageVisibility } from '../../stores/visibility.svelte.js';
   import { overModal } from '../../primitives/over-modal.js';
+  import { glide, leave } from './toast-motion.js';
   import ToastItem from './ToastItem.svelte';
   const t = useMessages(toastMessages);
 
@@ -44,12 +45,15 @@
     aria-label={stack.pos === position ? t().toast.region : t().toast.regionAt(stack.pos)}
   >
     {#each stack.items as item (item.id)}
-      <ToastItem
-        {item}
-        onclose={() => toast.remove(item.id)}
-        onpause={() => toast.pause(item.id)}
-        onresume={() => toast.resume(item.id)}
-      />
+      <!-- Global: a toast with a position of its own takes its stack along, and still leaves in time. -->
+      <div animate:glide out:leave|global>
+        <ToastItem
+          {item}
+          onclose={() => toast.remove(item.id)}
+          onpause={() => toast.pause(item.id)}
+          onresume={() => toast.resume(item.id)}
+        />
+      </div>
     {/each}
   </div>
 {/each}
