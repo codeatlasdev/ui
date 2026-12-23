@@ -35,7 +35,7 @@ describe("KpiCard link, action and error", () => {
 		const link = screen.getByRole("link", { name: "Open invoices" });
 		expect(link.getAttribute("href")).toBe("/invoices");
 		const value = screen.container.querySelector(".ca-stat__value");
-		expect(link.getAttribute("aria-describedby")).toBe(value?.id);
+		expect(link.getAttribute("aria-describedby")).toBe(value?.id ?? "");
 		expect(screen.container.querySelectorAll("a, button")).toHaveLength(1);
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
