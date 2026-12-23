@@ -18,8 +18,12 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onerror' | 'class' | 'aria-busy'> {
     /** Name of the property. Part of the row's accessible name. */
     label: string;
-    /** The value. Leave it out when the property has no value yet. */
-    value?: Snippet;
+    /** The value: plain text, or a snippet. Leave it out when the property has no value yet. */
+    value?: string | Snippet;
+    /** Beside the label, outside the row's name: an `InfoTip`. */
+    labelEnd?: Snippet;
+    /** Colors a value that needs a look. */
+    tone?: 'info' | 'success' | 'warning' | 'danger';
     /** Makes the row editable: the content of the popover (or of the row, with `inline`). */
     editor?: Snippet<[EditorArgs]>;
     /** Edit in the row itself instead of a popover (text, money). */
@@ -40,6 +44,8 @@
   let {
     label,
     value,
+    labelEnd,
+    tone,
     editor,
     inline = false,
     empty,
@@ -88,21 +94,26 @@
   };
 </script>
 
+{#snippet shown()}{#if typeof value === 'string'}{value}{:else if value}{@render value()}{/if}{/snippet}
+
 <!-- The value as a button: opens the inline editor (`onclick`) or the popover (its trigger attributes). -->
 {#snippet editButton(props: Record<string, unknown>)}
   <button type="button" class="ca-property-row__button ca-x-bare-button" {...props} aria-labelledby="{uid}-label {uid}-value" bind:this={trigger}>
     <span id="{uid}-value" class={value ? 'ca-property-row__text' : 'ca-property-row__text ca-property-row__text--empty'}>
-      {#if value}{@render value()}{:else}{empty ?? t().propertyList.add}{/if}
+      {#if value}{@render shown()}{:else}{empty ?? t().propertyList.add}{/if}
     </span>
   </button>
 {/snippet}
 
-<div {...rest} class="ca-property-row {className}" data-pending={pending ? '' : undefined} aria-busy={pending || undefined}>
-  <dt class="ca-property-row__label" id="{uid}-label">{label}</dt>
+<div {...rest} class="ca-property-row {className}" data-tone={tone} data-pending={pending ? '' : undefined} aria-busy={pending || undefined}>
+  <dt class="ca-property-row__label">
+    <span id="{uid}-label">{label}</span>
+    {@render labelEnd?.()}
+  </dt>
   <dd class="ca-property-row__value">
     {#if !editor}
       {#if value}
-        <span class="ca-property-row__text">{@render value()}</span>
+        <span class="ca-property-row__text">{@render shown()}</span>
       {:else}
         <span class="ca-property-row__text ca-property-row__text--empty" aria-hidden="true">—</span>
         <span class="ca-sr-only">{t().propertyList.noValue}</span>
@@ -155,6 +166,10 @@
   }
   .ca-property-row__text { display: inline-block; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .ca-property-row__text--empty { color: var(--ca-text-hint); }
+  .ca-property-row[data-tone='info'] .ca-property-row__value { color: var(--ca-semantic-info-fg); }
+  .ca-property-row[data-tone='success'] .ca-property-row__value { color: var(--ca-semantic-success-fg); }
+  .ca-property-row[data-tone='warning'] .ca-property-row__value { color: var(--ca-semantic-warning-fg); }
+  .ca-property-row[data-tone='danger'] .ca-property-row__value { color: var(--ca-semantic-error-fg); }
 
   /* The value is text at rest; only hover and focus say it can be edited. The button spans the row's padding:
      an editable row is as tall as a read-only one, and the whole height is its hit area (#1839). */

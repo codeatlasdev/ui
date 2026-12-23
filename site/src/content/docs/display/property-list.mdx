@@ -27,6 +27,22 @@ A side panel or drawer that shows a record is a list of properties, not a form. 
 
 <Demo title="Deal panel" description="Click a value to edit it: Stage opens a popover, Amount and Owner edit in the row (Enter saves, Esc cancels), Email is empty and invites. Hover Owner for the copy action." src={PanelSrc}><Panel client:visible /></Demo>
 
+## Facts
+
+A list of facts needs no snippets: `<PropertyRow label="Plate" value={plate} />`. `tone` colors a value that needs a look and `labelEnd` puts a tip beside the label, outside the row's name. In a card that already has a title, leave `label` out of `PropertyList` and name it with `aria-label` or `aria-labelledby`.
+
+```svelte
+<script lang="ts">
+  import { InfoTip, PropertyList, PropertyRow } from "@codeatlasdev/ui";
+</script>
+
+<PropertyList aria-label="Balance">
+  <PropertyRow label="Overdue" tone="danger" value="$40.00">
+    {#snippet labelEnd()}<InfoTip content="Past the due date" />{/snippet}
+  </PropertyRow>
+</PropertyList>
+```
+
 ## Editing
 
 A row with an `editor` snippet is a button named "label value" (the label is part of the name, WCAG 2.5.3). Enter, Space or a click opens the editor; Esc closes it and gives the focus back to the row.

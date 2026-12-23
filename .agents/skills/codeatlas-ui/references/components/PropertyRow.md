@@ -8,6 +8,8 @@ The installed package outranks this file: `get_component("PropertyRow")` (MCP) a
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label` | `string` |  | Name of the property. Part of the row's accessible name. |
+| `value?` | `string \| Snippet` |  | The value: plain text, or a snippet. Leave it out when the property has no value yet. |
+| `tone?` | `'info' \| 'success' \| 'warning' \| 'danger'` |  | Colors a value that needs a look. |
 | `inline?` | `boolean` | `false` | Edit in the row itself instead of a popover (text, money). |
 | `empty?` | `string` |  | The invitation of an editable row with no value. Default: Add. |
 | `onsave?` | `(value: unknown) => Promise<boolean \| void> \| boolean \| void` |  | Called by `save(value)`. Resolve `false` or throw to refuse. |
@@ -15,7 +17,7 @@ The installed package outranks this file: `get_component("PropertyRow")` (MCP) a
 | `open?` | `boolean` | `false` | `bind:` Bindable. The editor is open. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `value`: The value. Leave it out when the property has no value yet.; `editor` (`Snippet<[EditorArgs]>`): Makes the row editable: the content of the popover (or of the row, with `inline`).; `actions`: Per-row actions (copy, call, open): shown on hover and focus, always on touch.
+Snippets: `labelEnd`: Beside the label, outside the row's name: an `InfoTip`.; `editor` (`Snippet<[EditorArgs]>`): Makes the row editable: the content of the popover (or of the row, with `inline`).; `actions`: Per-row actions (copy, call, open): shown on hover and focus, always on touch.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onerror' \| 'class' \| 'aria-busy'>`
 
@@ -25,8 +27,8 @@ Parts: `ca-property-row` `ca-property-row__actions` `ca-property-row__button` `c
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-property-row-height`
+Variables: `--ca-property-row-height` `--ca-semantic-error-fg` `--ca-semantic-info-fg` `--ca-semantic-success-fg` `--ca-semantic-warning-fg`
 
-Data attributes: `data-pending`
+Data attributes: `data-pending`, `data-tone` (`danger` `info` `success` `warning`)
 
 Tokens: `--ca-property-row-height`
