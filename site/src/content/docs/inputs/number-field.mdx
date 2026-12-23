@@ -3,6 +3,8 @@ title: NumberField
 description: Stepper input for numeric values with optional min, max and step.
 group: Inputs
 ---
+import RequiredDemo from "~/demos/inputs/number-field/Required.svelte";
+import RequiredDemoSrc from "~/demos/inputs/number-field/Required.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/number-field/Basic.svelte";
@@ -39,6 +41,8 @@ A `suffix` snippet renders a companion control, typically a unit `Select`, insid
 ```svelte
 <NumberField label="Weight" locale="pt-BR" format={{ minimumFractionDigits: 1 }} placeholder="0" enterkeyhint="next" bind:value={kg} />
 ```
+
+<Demo title="Never empty" src={RequiredDemoSrc}><RequiredDemo client:visible /></Demo>
 
 <Props rows={[
   { name: "nullable", type: "boolean", default: "true", description: "`false`: emptied, it keeps and shows the last number." },
