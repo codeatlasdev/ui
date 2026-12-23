@@ -1,30 +1,3 @@
-<script lang="ts" module>
-  import type { CellType, CellValue } from './spreadsheet-model.js';
-
-  export interface SpreadsheetColumn {
-    /** Key of the value in each row. */
-    id: string;
-    header: string;
-    /** `number` cells are right-aligned and take numbers only (a dot or a decimal comma). Default `text`. */
-    type?: CellType;
-    /** The column cannot be edited, cleared or pasted into. */
-    readonly?: boolean;
-    /** How a value shows in the cell (the clipboard and the editor keep the raw value). */
-    format?: (value: CellValue) => string;
-  }
-
-  /** A row: values by column id. */
-  export type SpreadsheetRow = Record<string, CellValue | undefined>;
-
-  /** One cell that changed. `row` is the index in `rows`. */
-  export interface SpreadsheetChange {
-    row: number;
-    column: string;
-    value: CellValue;
-    previous: CellValue;
-  }
-</script>
-
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack, type Snippet } from 'svelte';
@@ -33,6 +6,7 @@
   import { tableMessages } from './table-messages.js';
   import {
     boundsOf,
+    cellAt,
     moveActive,
     nextCell,
     parseTsv,
@@ -42,7 +16,14 @@
     type Edit,
     type Pos,
   } from './spreadsheet-model.js';
-  import { planPaste, type SpreadsheetOverflowCell } from './spreadsheet-paste.js';
+  import { planClear, planPaste, selected, type SpreadsheetOverflowCell } from './spreadsheet-paste.js';
+  import * as shape from './spreadsheet-structure.js';
+  import type { SpreadsheetChange, SpreadsheetColumn, SpreadsheetRow, SpreadsheetRowMarker, SpreadsheetStructureChange } from './spreadsheet-types.js';
+  import SpreadsheetRowActions from './SpreadsheetRowActions.svelte';
+  import { Plus } from '@lucide/svelte';
+  import SpreadsheetHead from './SpreadsheetHead.svelte';
+  import SpreadsheetEditor from './SpreadsheetEditor.svelte';
+  import '../bare-button.css';
   import './spreadsheet-grid.css';
 
   /** Other attributes go to the root `<div>`. */
@@ -64,9 +45,23 @@
     /** A first column with row numbers (default true). */
     rowNumbers?: boolean;
     class?: string;
+    /** Header names are fields. */
+    editableHeaders?: boolean;
+    /** An "Add row" button; Enter on the last row and a paste past it add rows too. */
+    addRows?: boolean;
+    /** An "Add column" button; a paste past the last column adds columns too. */
+    addColumns?: boolean;
+    /** Every row and column has a remove button. */
+    removable?: boolean;
+    /** Every row has move up and move down buttons. */
+    reorderable?: boolean;
+    /** A toggle per row, stored as 1 or null in `row[key]`. */
+    rowMarker?: SpreadsheetRowMarker;
+    /** A header was renamed, or rows or columns changed: assign `columns` and `rows`. Cell edits still come in `onChange`. */
+    onStructureChange?: (change: SpreadsheetStructureChange) => void;
   }
 
-  let { columns, rows, onChange, onpasteoverflow, onselectionchange, headerCell, label, readonly = false, rowNumbers = true, class: className = '', ...rest }: Props = $props();
+  let { columns, rows, onChange, onpasteoverflow, onselectionchange, headerCell, label, readonly = false, rowNumbers = true, class: className = '', editableHeaders = false, addRows = false, addColumns = false, removable = false, reorderable = false, rowMarker, onStructureChange, ...rest }: Props = $props();
   const locale = useLocale();
   const tm = $derived(tableMessages(locale()));
   const uid = $props.id();
@@ -108,8 +103,23 @@
     });
   });
 
-  /** A key, copy or paste from the header belongs to the control there. */
-  const fromHeader = (e: Event) => !!(e.target as Element).closest?.('thead');
+  /** A key, copy or paste from the header or a row's buttons belongs to the control there. */
+  const fromControl = (e: Event) => !!(e.target as Element).closest?.('thead, .ca-spreadsheet__actions');
+
+  // ── Shape ─────────────────────────────────────────────────────────────────
+  const rowButtons = $derived(removable || reorderable || !!rowMarker);
+  const table = (): shape.Table => ({ columns, rows: [...rows] });
+
+  /** Reports the next table, then puts focus on the first of `focus` that exists and is enabled. */
+  async function reshape(kind: SpreadsheetStructureChange['kind'], next: shape.Table, ...focus: string[]) {
+    onStructureChange?.({ kind, columns: next.columns, rows: next.rows });
+    announce(tm.shape(next.rows.length, next.columns.length));
+    await tick();
+    for (const selector of focus) {
+      const el = grid?.parentElement?.querySelector<HTMLElement>(`${selector}:not(:disabled)`);
+      if (el) return el.focus();
+    }
+  }
 
   async function focusCell(p: Pos) {
     await tick();
@@ -160,10 +170,22 @@
     void focusCell(active);
   }
 
+  /** Enter on the last row saves and adds the next one. */
+  function enterNewRow() {
+    const { row, col } = active;
+    const parsed = parseValue(editing!.draft, columns[col].type ?? 'text');
+    if (!commit()) return;
+    const next = parsed.ok ? shape.setRow(table(), row, { [columns[col].id]: parsed.value }) : table();
+    void reshape('add-row', shape.addRow(next), `[data-cell="${row + 1}:${col}"]`);
+  }
+
   function inputKey(e: KeyboardEvent) {
     // The grid's own key handling must not see a key the field already used.
     e.stopPropagation();
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && addRows && !e.shiftKey && active.row === rows.length - 1) {
+      e.preventDefault();
+      enterNewRow();
+    } else if (e.key === 'Enter') {
       e.preventDefault();
       commit(moveActive(active, e.shiftKey ? 'ArrowUp' : 'ArrowDown', size));
     } else if (e.key === 'Tab') {
@@ -183,17 +205,15 @@
   // ── Keyboard, pointer, clipboard ──────────────────────────────────────────
   const NAV = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
 
+  const specs = () => columns.map((c, i) => ({ type: c.type ?? 'text', readonly: !editable(i) }));
+
   function clearSelection() {
-    const edits: Edit[] = [];
-    for (let r = sel.r0; r <= sel.r1; r++)
-      for (let c = sel.c0; c <= sel.c1; c++)
-        if (editable(c)) edits.push({ row: r, col: c, value: columns[c].type === 'number' ? null : '' });
-    const n = emit(edits);
+    const n = emit(planClear(specs(), sel));
     if (n) announce(tm.cleared(n));
   }
 
   function keydown(e: KeyboardEvent) {
-    if (editing || !rows.length || !columns.length || fromHeader(e)) return;
+    if (editing || !rows.length || !columns.length || fromControl(e)) return;
     const ctrl = e.ctrlKey || e.metaKey;
     if (NAV.has(e.key)) {
       e.preventDefault();
@@ -223,16 +243,9 @@
     }
   }
 
-  function posOf(target: EventTarget | null): Pos | null {
-    const cell = (target as Element | null)?.closest<HTMLElement>('[data-cell]');
-    if (!cell || !grid?.contains(cell)) return null;
-    const [row, col] = (cell.dataset.cell as string).split(':').map(Number);
-    return { row, col };
-  }
-
   /** Focus that arrives by Tab, a click or a script makes that cell the active one. */
   function focusin(e: FocusEvent) {
-    const p = posOf(e.target);
+    const p = cellAt(grid, e.target);
     if (p) entered = true;
     if (!p || editing || (p.row === active.row && p.col === active.col)) return;
     active = p;
@@ -240,7 +253,7 @@
   }
 
   function mousedown(e: MouseEvent) {
-    const p = posOf(e.target);
+    const p = cellAt(grid, e.target);
     if (!p || (editing && p.row === active.row && p.col === active.col)) return;
     if (editing && !commit()) {
       e.preventDefault();
@@ -256,36 +269,32 @@
   }
 
   function dblclick(e: MouseEvent) {
-    if (posOf(e.target)) startEdit();
+    if (cellAt(grid, e.target)) startEdit();
   }
 
   function copy(e: ClipboardEvent) {
-    if (editing || fromHeader(e)) return;
-    const m: string[][] = [];
-    for (let r = sel.r0; r <= sel.r1; r++) {
-      const line: string[] = [];
-      for (let c = sel.c0; c <= sel.c1; c++) line.push(raw(r, c));
-      m.push(line);
-    }
-    e.clipboardData?.setData('text/plain', toTsv(m));
+    if (editing || fromControl(e)) return;
+    e.clipboardData?.setData('text/plain', toTsv(selected(sel, raw)));
     e.preventDefault();
   }
 
   function paste(e: ClipboardEvent) {
-    if (editing || fromHeader(e)) return;
+    if (editing || fromControl(e)) return;
     const text = e.clipboardData?.getData('text/plain') ?? '';
     e.preventDefault();
     const matrix = parseTsv(text);
     if (!matrix.length) return;
     const plan = planPaste(
-      columns.map((c, i) => ({ type: c.type ?? 'text', readonly: !editable(i) })),
+      specs(),
       rows.length,
       sel,
       matrix
     );
     const n = emit(plan.edits);
-    if (plan.overflow.length) onpasteoverflow?.(plan.overflow);
-    announce(tm.pasted(n, plan.skipped, plan.overflow.length));
+    const grown = shape.grow(table(), plan.edits, plan.overflow, { rows: addRows, columns: addColumns });
+    if (grown.left.length) onpasteoverflow?.(grown.left);
+    if (grown.grew) void reshape('paste', grown);
+    announce(tm.pasted(n + plan.overflow.length - grown.left.length, plan.skipped, grown.left.length));
   }
 </script>
 
@@ -296,7 +305,7 @@
     role="grid"
     aria-label={label}
     aria-rowcount={rows.length + 1}
-    aria-colcount={columns.length + (rowNumbers ? 1 : 0)}
+    aria-colcount={columns.length + (rowNumbers ? 1 : 0) + (rowButtons || addColumns ? 1 : 0)}
     aria-multiselectable="true"
     aria-readonly={readonly ? 'true' : undefined}
     bind:this={grid}
@@ -307,14 +316,8 @@
     oncopy={copy}
     onpaste={paste}
   >
-    <thead>
-      <tr>
-        {#if rowNumbers}<th scope="col" class="ca-spreadsheet__corner"><span class="ca-sr-only">{tm.rowHeader}</span></th>{/if}
-        {#each columns as c, ci (c.id)}
-          <th scope="col" class={{ 'ca-spreadsheet__num': c.type === 'number' }}>{#if headerCell}{@render headerCell(c, ci)}{:else}{c.header}{/if}</th>
-        {/each}
-      </tr>
-    </thead>
+    <SpreadsheetHead {tm} {table} {reshape} {columns} {rowNumbers} {headerCell} {rowButtons}
+      editable={editableHeaders} addable={addColumns} {removable} />
     <tbody>
       {#each rows as _row, r (r)}
         <tr>
@@ -332,26 +335,23 @@
               aria-readonly={!editable(ci) ? 'true' : undefined}
             >
               {#if isActive && editing}
-                <input
-                  class="ca-spreadsheet__input"
-                  type="text"
-                  inputmode={c.type === 'number' ? 'decimal' : undefined}
-                  aria-label={tm.cellInput(c.header, r + 1)}
-                  aria-invalid={editing.error ? 'true' : undefined}
-                  aria-describedby={editing.error ? `${uid}-err` : undefined}
-                  bind:value={editing.draft}
-                  onkeydown={inputKey}
-                  onblur={inputBlur}
-                  {@attach (node) => { node.focus(); node.setSelectionRange(node.value.length, node.value.length); }}
-                />
-                {#if editing.error}<span class="ca-spreadsheet__error" role="alert" id="{uid}-err">{editing.error}</span>{/if}
+                <SpreadsheetEditor bind:editing label={tm.cellInput(c.header, r + 1)} numeric={c.type === 'number'} errorId="{uid}-err" onkeydown={inputKey} onblur={inputBlur} />
               {:else}
                 {shown(r, ci)}
               {/if}
             </td>
           {/each}
+          {#if rowButtons}
+            <SpreadsheetRowActions {tm} {table} {reshape} row={r} marker={rowMarker} movable={reorderable} {removable} />
+          {:else if addColumns}
+            <td class="ca-spreadsheet__actions"></td>
+          {/if}
         </tr>
       {/each}
     </tbody>
   </table>
+  {#if addRows}
+    <button type="button" class="ca-spreadsheet__add ca-x-bare-button"
+      onclick={() => reshape('add-row', shape.addRow(table()), `[data-cell="${rows.length}:0"]`)}><Plus size={14} aria-hidden="true" />{tm.addRow}</button>
+  {/if}
 </div>

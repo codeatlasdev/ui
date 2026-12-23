@@ -128,3 +128,11 @@ export function parseValue(
 	const n = Number(/^[+-]?\d+,\d+$/.test(t) ? t.replace(",", ".") : t);
 	return Number.isFinite(n) ? { ok: true, value: n } : { ok: false };
 }
+
+/** The cell of `grid` that `target` is in, from its `data-cell="row:col"`. */
+export function cellAt(grid: Element | null, target: EventTarget | null): Pos | null {
+	const cell = (target as Element | null)?.closest<HTMLElement>("[data-cell]");
+	if (!cell || !grid?.contains(cell)) return null;
+	const [row, col] = (cell.dataset.cell as string).split(":").map(Number);
+	return { row: row!, col: col! };
+}

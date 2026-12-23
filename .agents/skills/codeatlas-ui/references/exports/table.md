@@ -59,6 +59,8 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `SpreadsheetColumn` | `interface SpreadsheetColumn { id: string; header: string; type?: CellType; readonly?: boolean; format?: (value: CellValue) => string; }` |  |
 | `SpreadsheetOverflowCell` | `interface SpreadsheetOverflowCell { row: number; column: number; value: string; }` | A pasted cell that fell past the last row or column. `row` and `column` are indexes into the grown table. |
 | `SpreadsheetRow` | `type SpreadsheetRow = Record<string, CellValue \| undefined>;` | A row: values by column id. |
+| `SpreadsheetRowMarker` | `interface SpreadsheetRowMarker { label: string; key: string; }` | A flag per row (highlight, favorite): `row[key]` is 1 or null. |
+| `SpreadsheetStructureChange` | `interface SpreadsheetStructureChange { kind: \| "header" \| "add-row" \| "add-column" \| "remove-row" \| "remove-column" \| "move-row" \| "mark" \| "paste"; columns: SpreadsheetColumn[]; rows: SpreadsheetRow[]; }` | A change of the table's shape. `columns` and `rows` are the whole next table: assign both. |
 
 ### CaColumnMeta
 
@@ -135,3 +137,18 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `row` | `number` |  |
 | `column` | `number` |  |
 | `value` | `string` | The clipboard text: a column that does not exist yet has no type to parse it with. |
+
+### SpreadsheetRowMarker
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `key` | `string` |  |
+
+### SpreadsheetStructureChange
+
+| Field | Type | Notes |
+|---|---|---|
+| `kind` | `\| "header" \| "add-row" \| "add-column" \| "remove-row" \| "remove-column" \| "move-row" \| "mark" \| "paste"` |  |
+| `columns` | `SpreadsheetColumn[]` |  |
+| `rows` | `SpreadsheetRow[]` |  |

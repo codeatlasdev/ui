@@ -16,6 +16,13 @@ The installed package outranks this file: `get_component("SpreadsheetGrid")` (MC
 | `readonly?` | `boolean` | `false` | No cell can be edited; the keyboard still moves and copies. |
 | `rowNumbers?` | `boolean` | `true` | A first column with row numbers (default true). |
 | `class?` | `string` | `''` |  |
+| `editableHeaders?` | `boolean` | `false` | Header names are fields. |
+| `addRows?` | `boolean` | `false` | An "Add row" button; Enter on the last row and a paste past it add rows too. |
+| `addColumns?` | `boolean` | `false` | An "Add column" button; a paste past the last column adds columns too. |
+| `removable?` | `boolean` | `false` | Every row and column has a remove button. |
+| `reorderable?` | `boolean` | `false` | Every row has move up and move down buttons. |
+| `rowMarker?` | `SpreadsheetRowMarker` |  | A toggle per row, stored as 1 or null in `row[key]`. |
+| `onStructureChange?` | `(change: SpreadsheetStructureChange) => void` |  | A header was renamed, or rows or columns changed: assign `columns` and `rows`. Cell edits still come in `onChange`. |
 
 Snippets: `headerCell` (`Snippet<[SpreadsheetColumn, number]>`): Replaces a column header's text; it may hold controls, whose keys stay out of the grid.
 
@@ -23,6 +30,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onselectionchang
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-spreadsheet` `ca-spreadsheet__cell` `ca-spreadsheet__cell--readonly` `ca-spreadsheet__error` `ca-spreadsheet__grid` `ca-spreadsheet__input` `ca-spreadsheet__num` `ca-spreadsheet__rownum`
+Parts: `ca-spreadsheet` `ca-spreadsheet__action` `ca-spreadsheet__actions` `ca-spreadsheet__add` `ca-spreadsheet__cell` `ca-spreadsheet__cell--readonly` `ca-spreadsheet__error` `ca-spreadsheet__grid` `ca-spreadsheet__head` `ca-spreadsheet__input` `ca-spreadsheet__num` `ca-spreadsheet__rownum`
+
+Internal (may change in any release): `ca-x-bare-button`
 
 Data attributes: `data-active`
