@@ -8,6 +8,7 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label?` | `string` |  |  |
+| `hideLabel?` | `boolean` |  | Keeps the label for assistive technology only (passed to `TextField`). |
 | `placeholder?` | `string` |  |  |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
@@ -20,6 +21,7 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `autofocus?` | `boolean` |  | Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel (passed to `TextField`). |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
+| `onfocus?` | `(e: FocusEvent) => void` |  |  |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
 | `value?` | `T` | `0 as T` | `bind:` Amount in the currency's minor unit (integer). BRL: `123456` = R$ 1.234,56; JPY: `1234` = ¥1,234. |
 | `nullable?` | `boolean` | `false` | The field can be empty: clearing it gives `null`, which is not zero. On by itself once `value` has been `null`; set it for a saved amount that the person may clear. |

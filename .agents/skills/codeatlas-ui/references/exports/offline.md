@@ -125,7 +125,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `EventStream` | `interface EventStream { readonly state: EventStreamState; readonly cursor: string \| undefined; close(): void; }` |  |
 | `EventStreamError` | `interface EventStreamError { status?: number; fatal: boolean; }` |  |
 | `EventStreamMessage` | `interface EventStreamMessage { event: string; data: string; id?: string; }` |  |
-| `EventStreamOptions` | `interface EventStreamOptions { url: string \| URL; cursor?: string; cursorParam?: string; headers?: HeadersInit \| (() => HeadersInit \| Promise<HeadersInit>); onEvent: (message: EventStreamMessage) => void; onState?: (state: EventStreamState) => void; onError?: (error: EventStreamError) => void; poll?: () => unknown \| Promise<unknown>; pollMs?: number; baseDelayMs?: number; maxDelayMs?: number; jitterMs?: number; idleMs?: number; stopOn?: readonly number[]; fetch?: typeof fetch; random?: () => number; }` |  |
+| `EventStreamOptions` | `interface EventStreamOptions { url: string \| URL; cursor?: string; cursorParam?: string; headers?: HeadersInit \| (() => HeadersInit \| Promise<HeadersInit>); onEvent: (message: EventStreamMessage) => void; onState?: (state: EventStreamState) => void; onError?: (error: EventStreamError) => void; poll?: () => unknown \| Promise<unknown>; pollMs?: number; baseDelayMs?: number; maxDelayMs?: number; jitterMs?: number; idleMs?: number; stopOn?: readonly number[]; fetch?: (input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>; random?: () => number; }` |  |
 | `EventStreamState` | `type EventStreamState = \| "connecting" \| "live" \| "reconnecting" \| "polling" \| "offline" \| "closed";` |  |
 | `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; destroy(): void; }` |  |
 | `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; }` |  |
@@ -220,7 +220,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `jitterMs?` | `number` | Random delay (0 to this) added to each reconnect, so a thousand clients do not return together. @default 1500 |
 | `idleMs?` | `number` | No bytes (events or `:` heartbeats) for this long means the connection is dead: reconnect. @default 45_000 |
 | `stopOn?` | `readonly number[]` | Statuses that end the stream for good. @default [401, 403] |
-| `fetch?` | `typeof fetch` |  |
+| `fetch?` | `(input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>` |  |
 | `random?` | `() => number` |  |
 
 ### Outbox

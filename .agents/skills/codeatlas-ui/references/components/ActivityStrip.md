@@ -34,4 +34,4 @@ Internal (may change in any release): `ca-strip-grow` `ca-x-strip-future` `ca-x-
 
 Variables: `--ca-strip-a` `--ca-strip-at` `--ca-strip-axis` `--ca-strip-b` `--ca-strip-b-opacity` `--ca-strip-cols` `--ca-strip-h`
 
-Data attributes: `data-active`
+Data attributes: `data-active`, `data-before`

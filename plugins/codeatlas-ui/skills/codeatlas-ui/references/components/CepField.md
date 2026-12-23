@@ -8,6 +8,7 @@ The installed package outranks this file: `get_component("CepField")` (MCP) answ
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label?` | `string` |  |  |
+| `hideLabel?` | `boolean` |  | Keeps the label for assistive technology only (passed to `TextField`). |
 | `placeholder?` | `string` | `'00000-000'` |  |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
@@ -20,6 +21,7 @@ The installed package outranks this file: `get_component("CepField")` (MCP) answ
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `autofocus?` | `boolean` |  | Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel (passed to `TextField`). |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
+| `onfocus?` | `(e: FocusEvent) => void` |  |  |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
 | `value?` | `string` | `''` | `bind:` Masked CEP (`01310-100`). |
 | `onlookup?` | `(cep: string) => Promise<CepAddress \| null>` |  | Resolve an 8-digit CEP to an address. The package never fetches: inject ViaCEP (or any provider) here. Return `null` when the CEP is unknown. |
