@@ -12,6 +12,10 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 `.ca-matrix`
 
+## CheckboxGroup
+
+`.ca-checkbox-group__reason`
+
 ## PrintViewer
 
 `.ca-print-viewer` (the `<dialog>`, with the `.ca-dialog` classes) `.ca-print-viewer__layout` `.ca-print-viewer__layout--panel` `.ca-print-viewer__panel` `.ca-print-viewer__stage` `.ca-print-viewer__page`
@@ -235,7 +239,7 @@ Variants are `[data-variant="boxed" | "flush"]`, `[data-divided]` and `[data-den
 
 ## Combobox
 
-`.ca-combobox--error` `.ca-combobox--multiple` `.ca-combobox--sm` `.ca-combobox__chevron` `.ca-combobox__chip` `.ca-combobox__chips` `.ca-combobox__content` `.ca-combobox__empty` `.ca-combobox__group` `.ca-combobox__group-label` `.ca-combobox__hint--error` `.ca-combobox__hint` `.ca-combobox__input` `.ca-combobox__item--create` `.ca-combobox__item--virtual` `.ca-combobox__item-check` `.ca-combobox__item-description` `.ca-combobox__item-label` `.ca-combobox__item-text` `.ca-combobox__item` `.ca-combobox__label` `.ca-combobox__refusal` `.ca-combobox__panel` `.ca-combobox__panel--sheet` `.ca-combobox__req` `.ca-combobox__retry` `.ca-combobox__search-wrap` `.ca-combobox__sheet` `.ca-combobox__spacer` `.ca-combobox__status` `.ca-combobox__status--error` `.ca-combobox__trigger-count` `.ca-combobox__trigger-label` `.ca-combobox__trigger` `.ca-combobox__viewport` `.ca-combobox__viewport--virtual` `.ca-combobox` `.ca-validity-proxy`
+`.ca-combobox__chevron` `.ca-combobox__chip` `.ca-combobox__chips` `.ca-combobox__content` `.ca-combobox__empty` `.ca-combobox__group-label` `.ca-combobox__group` `.ca-combobox__hint--error` `.ca-combobox__hint` `.ca-combobox__inline` `.ca-combobox__input` `.ca-combobox__item--create` `.ca-combobox__item--virtual` `.ca-combobox__item-check` `.ca-combobox__item-description` `.ca-combobox__item-label` `.ca-combobox__item-text` `.ca-combobox__item` `.ca-combobox__label` `.ca-combobox__panel--sheet` `.ca-combobox__panel` `.ca-combobox__refusal` `.ca-combobox__req` `.ca-combobox__retry` `.ca-combobox__search-wrap` `.ca-combobox__sheet` `.ca-combobox__spacer` `.ca-combobox__status--error` `.ca-combobox__status` `.ca-combobox__trigger-count` `.ca-combobox__trigger-label` `.ca-combobox__trigger` `.ca-combobox__viewport--virtual` `.ca-combobox__viewport` `.ca-combobox--error` `.ca-combobox--lg` `.ca-combobox--multiple` `.ca-combobox--sm` `.ca-combobox` `.ca-validity-proxy`
 
 `loadOptions` marks the listbox `aria-busy`; with `virtualize`, `--ca-cb-row` is the fixed row height (36px, `--ca-touch-target` on a coarse pointer) and a row sits at `--ca-cb-top` rows from the top of `.ca-combobox__spacer`.
 
@@ -858,7 +862,7 @@ Tokens: `--ca-notif-max-height` (tallest the panel grows, default `480px`, cappe
 
 ## NumberField
 
-`.ca-nf` `.ca-nf--disabled` `.ca-nf--error` `.ca-nf--sm` `.ca-nf__btn` `.ca-nf__hint` `.ca-nf__hint--error` `.ca-nf__input` `.ca-nf__label` `.ca-nf__req` `.ca-nf__row` `.ca-nf__suffix` `.ca-nf__wrap` `.ca-nf__wrap--error` `.ca-nf__wrap--focused`
+`.ca-nf__btn` `.ca-nf__hint--error` `.ca-nf__hint` `.ca-nf__input` `.ca-nf__label` `.ca-nf__req` `.ca-nf__row` `.ca-nf__suffix` `.ca-nf__wrap--error` `.ca-nf__wrap--focused` `.ca-nf__wrap` `.ca-nf--disabled` `.ca-nf--error` `.ca-nf--lg` `.ca-nf--sm` `.ca-nf`
 
 ## PageFrame
 
@@ -926,7 +930,7 @@ Header: the title and the tile carry `.ca-sr-only--shell` while the shell's mobi
 
 ## RadioGroup
 
-`.ca-radio-card__desc` `.ca-radio-card__head` `.ca-radio-card__input` `.ca-radio-card__label` `.ca-radio-group` `.ca-radio-group--horizontal` `.ca-radio-group--vertical` `.ca-radio-indicator` `.ca-radio-input` `.ca-radio-input__native` `.ca-radio-item` `.ca-radio-label` `.ca-radio-label--disabled`
+`.ca-radio-card__desc` `.ca-radio-card__head` `.ca-radio-card__input` `.ca-radio-card__label` `.ca-radio-group--horizontal` `.ca-radio-group--vertical` `.ca-radio-group` `.ca-radio-indicator` `.ca-radio-input__native` `.ca-radio-input` `.ca-radio-item` `.ca-radio-label__reason` `.ca-radio-label--disabled` `.ca-radio-label`
 
 `variant="cards"`: `.ca-radio-group--cards` holds `.ca-radio-card` items; `data-columns="1|2|3"` (the `columns` prop) caps the cards per row, and `"fill"` marks a minimum width given as `columns`. `data-drawn` marks a card drawn by the `item` snippet. Scoped variable: `--ca-radio-card-min` (default `min(100%, 168px)`), the narrowest a card gets before the grid drops a column.
 
@@ -1023,7 +1027,7 @@ Tokens: `--ca-email-width` (width of the preview frame, default `600px`, the wid
 
 ## Autosave (shared by TextField, Select and Switch)
 
-`.ca-autosave` `.ca-autosave--error` `.ca-autosave__retry`. The root of the field carries `data-autosave="idle | saving | saved | error"` while `onsave` is set. `onsave` resolving `"cancel"` restores the saved value and leaves `idle`.
+`.ca-autosave` `.ca-autosave--error` `.ca-autosave__retry`. The root of the field carries `data-autosave="idle | saving | saved | error"` while `onsave` is set. `onsave` resolving `"cancel"` restores the saved value and leaves `idle`. `.ca-sel--lg` `.ca-switch-wrapper--described` `.ca-switch__description` `.ca-switch__text` `.ca-tf--lg`
 
 ## Select
 
@@ -1216,7 +1220,7 @@ The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-ro
 
 ## TextArea
 
-`.ca-ta` `.ca-ta--disabled` `.ca-ta--error` `.ca-ta__hint` `.ca-ta__hint--error` `.ca-ta__input` `.ca-ta__label` `.ca-ta__req` `.ca-ta__wrap` `.ca-ta__wrap--error` `.ca-ta__wrap--focused`
+`.ca-ta__hint--error` `.ca-ta__hint` `.ca-ta__input` `.ca-ta__label` `.ca-ta__req` `.ca-ta__wrap--error` `.ca-ta__wrap--focused` `.ca-ta__wrap` `.ca-ta--disabled` `.ca-ta--error` `.ca-ta--lg` `.ca-ta`
 
 ## Field labels (shared)
 

@@ -37,9 +37,8 @@ Spacing, label and hint typography and the typed text come from the shared field
 <Demo title="Colour swatches" src={SwatchDemoSrc}><SwatchDemo client:visible /></Demo>
 
 <Props rows={[
-  { name: "options[].color", type: "string", description: "A CSS colour: a swatch before the label, in the list and the trigger." },
   { name: "value", type: "string", description: "Bindable selected value. `undefined` means no selection and shows the placeholder; `\"\"` is a valid value when an option declares it." },
-  { name: "options", type: "Array<{ value: string; label: string; disabled?: boolean; triggerLabel?: string; group?: string; description?: string }>", description: "Option items. `description` is a second line, read with the option. `group` puts consecutive options under one section header." },
+  { name: "options", type: "Array<{ value: string; label: string; disabled?: boolean; triggerLabel?: string; group?: string; description?: string; color?: string }>", description: "Option items. `color` is a CSS colour, drawn as a swatch before the label in the list and the trigger. `description` is a second line, read with the option. `group` puts consecutive options under one section header." },
   { name: "option", type: "Snippet<[{ option, selected }]>", description: "Draws the inside of each option row instead of the label and `description`. The trigger and typeahead still use `label`; the row's accessible name is the text you draw." },
   { name: "placeholder", type: "string", default: "'Select…' (localized)", description: "Text shown when `value` is `undefined` or matches no option. The default comes from the active i18n catalog." },
   { name: "label", type: "string", description: "Visible label above the trigger." },
