@@ -8,15 +8,23 @@ export interface AuthUser {
 export const DEMO_EMAIL = "demo@codeatlas.dev";
 export const DEMO_PASSWORD = "demo123";
 
-const KEY = "ca_auth";
+export const DEMO_USER_KEY = "ca_auth";
 const DEMO_USERS = [
 	{ email: DEMO_EMAIL, password: DEMO_PASSWORD, name: "Ana Lima", role: "Admin" },
 	{ email: "dev@codeatlas.dev", password: "dev123", name: "Carlos Melo", role: "Editor" },
 ];
 
+const asUser = ({ name, email, role }: AuthUser): AuthUser => ({ name, email, role });
+
+/** The session of a demo account, as `login` stores it. */
+export function demoUser(email: string): AuthUser | undefined {
+	const found = DEMO_USERS.find((u) => u.email === email);
+	return found && asUser(found);
+}
+
 export function getUser(): AuthUser | null {
 	try {
-		const raw = localStorage.getItem(KEY);
+		const raw = localStorage.getItem(DEMO_USER_KEY);
 		return raw ? (JSON.parse(raw) as AuthUser) : null;
 	} catch {
 		return null;
@@ -26,9 +34,9 @@ export function getUser(): AuthUser | null {
 export function login(email: string, password: string): AuthUser | null {
 	const found = DEMO_USERS.find((u) => u.email === email && u.password === password);
 	if (!found) return null;
-	const user: AuthUser = { name: found.name, email: found.email, role: found.role };
+	const user = asUser(found);
 	try {
-		localStorage.setItem(KEY, JSON.stringify(user));
+		localStorage.setItem(DEMO_USER_KEY, JSON.stringify(user));
 	} catch {
 		// Storage can be unavailable (private mode); the session just won't persist.
 	}
@@ -37,7 +45,7 @@ export function login(email: string, password: string): AuthUser | null {
 
 export function logout(): void {
 	try {
-		localStorage.removeItem(KEY);
+		localStorage.removeItem(DEMO_USER_KEY);
 	} catch {
 		// Nothing persisted, nothing to clear.
 	}

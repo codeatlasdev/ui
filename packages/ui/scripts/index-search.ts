@@ -1,11 +1,11 @@
 /**
- * Search and facet filtering over the gallery index. Pure and dependency-free: the gallery page (instant client-side
- * filtering) and the MCP tools (`search_ui`, `list_facets`, `get_related`) run this one module over the entries of
- * `api/v1/index.json`, so a filter means the same thing for a person and for an agent.
- *
- * Only published facets exist on an entry (see `publishedFacets`); a facet that is absent is never filterable.
+ * Search and facet filtering over the gallery index: the gallery page and the MCP tools (`search_ui`, `list_facets`,
+ * `get_related`) run this one module, so a filter means the same thing for a person and for an agent. Only published
+ * facets exist on an entry (see `publishedFacets`); an absent one is never filterable.
  */
 import type { IndexEntry } from "./index-build.ts";
+
+export type SearchEntry = Omit<IndexEntry, "path" | "names">;
 
 /** Filter facets, as they are named in the URL (`?kind=section&style=brutalism`) and in `search_ui`. */
 export const FILTER_FACETS = [
@@ -27,7 +27,7 @@ export type FilterFacet = (typeof FILTER_FACETS)[number];
 export type Filters = Partial<Record<FilterFacet, string[]>>;
 
 /** The values an entry holds for a facet; `undefined` when the facet is not published for it. */
-export function facetValues(e: IndexEntry, facet: FilterFacet): string[] | undefined {
+export function facetValues(e: SearchEntry, facet: FilterFacet): string[] | undefined {
 	switch (facet) {
 		case "kind":
 			return [e.kind as string];
@@ -58,7 +58,7 @@ export function facetValues(e: IndexEntry, facet: FilterFacet): string[] | undef
 const squash = (s: string) => s.toLowerCase().replace(/[\s_-]/g, "");
 
 /** Everything a word can match, in one squashed string per entry (build it once per entry, not per keystroke). */
-export function haystack(e: IndexEntry): string {
+export function haystack(e: SearchEntry): string {
 	return squash(
 		[
 			e.id,
@@ -72,7 +72,7 @@ export function haystack(e: IndexEntry): string {
 	);
 }
 
-function matchesFilters(e: IndexEntry, filters: Filters, skip?: FilterFacet): boolean {
+function matchesFilters(e: SearchEntry, filters: Filters, skip?: FilterFacet): boolean {
 	for (const facet of FILTER_FACETS) {
 		const wanted = filters[facet];
 		if (facet === skip || !wanted?.length) continue;
@@ -93,12 +93,12 @@ export interface SearchOptions {
  * Entries that match every query word and every chosen facet, best match first. A word in the title or an alias
  * outranks one only in the summary; with no query the catalog order is kept (the ids are append-only).
  */
-export function searchIndex(
-	entries: readonly IndexEntry[],
+export function searchIndex<E extends SearchEntry>(
+	entries: readonly E[],
 	{ query = "", filters = {}, haystacks }: SearchOptions = {}
-): IndexEntry[] {
+): E[] {
 	const words = query.split(/\s+/).map(squash).filter(Boolean);
-	const scored: { e: IndexEntry; score: number }[] = [];
+	const scored: { e: E; score: number }[] = [];
 	for (const e of entries) {
 		if (!matchesFilters(e, filters)) continue;
 		let score = 0;
@@ -125,7 +125,7 @@ export function searchIndex(
  * disabled chip.
  */
 export function chipCounts(
-	entries: readonly IndexEntry[],
+	entries: readonly SearchEntry[],
 	{ query = "", filters = {}, haystacks }: SearchOptions = {}
 ): Record<FilterFacet, Record<string, number>> {
 	const words = query.split(/\s+/).map(squash).filter(Boolean);

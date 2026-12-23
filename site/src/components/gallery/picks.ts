@@ -1,5 +1,5 @@
 /** `?pick=012,045` → known ids only, deduplicated, in the order given. */
-export function parsePicks(raw: string | null, known: ReadonlySet<string>): string[] {
+export function parsePicks(raw: string | null, known: Pick<ReadonlySet<string>, "has">): string[] {
 	if (!raw) return [];
 	const ids = raw
 		.split(",")

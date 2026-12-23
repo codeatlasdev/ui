@@ -66,6 +66,20 @@ function libFiles(dir = LIB, out: string[] = []): string[] {
 	return out;
 }
 
+/** Every class the library declares, and its source without comments. Read here, like the manifest: a busy machine took
+ * more than the 5 s a test may take over it, and two landings stopped for that. */
+const declared = new Set<string>();
+const source = libFiles()
+	.map((file) => {
+		const src = readFileSync(file, "utf8");
+		const css = file.endsWith(".svelte") ? componentCss(src, dirname(file)) : src;
+		if (/\.(svelte|css)$/.test(file))
+			for (const p of extractStyling(css, src).parts) declared.add(p.name);
+		return src.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|^\s*\/\/.*$/gm, "");
+	})
+	.join("\n");
+const words = new Set(source.match(/[\w-]+/g));
+
 /** Listed parts that markup composes at runtime, out of reach of a text search: inside a KpiCard,
  * `Stat` writes `${kpi}__${part}` with `kpi = "ca-kpi"` (Stat.svelte). */
 const COMPOSED = new Set(["ca-kpi__title", "ca-kpi__value", "ca-kpi__unit", "ca-kpi__trend"]);
@@ -99,22 +113,12 @@ describe("css-api.md drift (#1308)", () => {
 	});
 
 	it("lists no class the library dropped", () => {
-		const declared = new Set<string>();
-		const text: string[] = [];
-		for (const file of libFiles()) {
-			const src = readFileSync(file, "utf8");
-			const css = file.endsWith(".svelte") ? componentCss(src, dirname(file)) : src;
-			if (/\.(svelte|css)$/.test(file))
-				for (const p of extractStyling(css, src).parts) declared.add(p.name);
-			text.push(src.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|^\s*\/\/.*$/gm, ""));
-		}
-		const all = text.join("\n");
 		const written = (name: string) => {
-			if (new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(all)) return true;
+			if (words.has(name)) return true;
 			// `ca-btn--{variant}` in markup, `ca-btn--${variant}` in a script.
 			const stems = [name.replace(/[A-Za-z0-9]+$/, ""), name.match(/^(.*?(?:--|__))[^-_]/)?.[1]];
 			return stems.some(
-				(s) => s && s.length > 3 && (all.includes(`${s}{`) || all.includes(`${s}\${`))
+				(s) => s && s.length > 3 && (source.includes(`${s}{`) || source.includes(`${s}\${`))
 			);
 		};
 		const listed = classesIn(doc);

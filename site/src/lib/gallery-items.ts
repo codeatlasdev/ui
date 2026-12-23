@@ -325,9 +325,6 @@ export const ITEMS: GalleryItem[] = [...demos, ...pages];
 
 export const itemById = (id: string): GalleryItem | undefined => ITEMS.find((i) => i.id === id);
 
-/** The `/gallery/<id>/` href of an item. */
-export const viewerHref = (id: string) => `/gallery/${id}/`;
-
 /** Neighbours inside a list (the viewer pages through the filtered set, else the whole list). */
 export function neighbours(ids: string[], id: string): { prev?: string; next?: string } {
 	const i = ids.indexOf(id);
