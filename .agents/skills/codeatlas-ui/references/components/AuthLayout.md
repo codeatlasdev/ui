@@ -9,8 +9,8 @@ AuthLayout: two-column layout for authentication pages.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `logoMark?` | `string` | `'CA'` |  |
-| `logoName?` | `string` |  | Name beside the mark. Defaults to "CodeAtlas UI" unless `brand` is set. |
+| `logoMark?` | `string` |  | Text inside the logo square. |
+| `logoName?` | `string` |  | Name of the app beside the mark. With no name, mark or `brand` there is no logo. |
 | `logoHref?` | `string` | `'/'` |  |
 | `mobileBrand?` | `boolean` | `true` | While the side panel is hidden, `true` shows a compact strip with the brand above the form. A `header` snippet replaces the strip. |
 | `panelTone?` | `'auto' \| 'brand' \| 'flat' \| 'none'` | `'auto'` | Panel background. `brand` is the brand gradient with animated blobs; `flat` is a solid `--ca-auth-panel-bg` with no blobs (design systems that forbid gradients); `auto` (default) is `flat` under the `flat` and `outlined` surface styles and `brand` otherwise. `none` paints nothing (transparent, no blobs, no hairline): the `panel` snippet owns the backdrop, a WebGL scene say, and the brand gradient is never rasterized under it. `--ca-auth-panel-bg` still wins. |
@@ -19,7 +19,7 @@ AuthLayout: two-column layout for authentication pages.
 | `panelHidden?` | `'expanded' \| 'md' \| 'lg'` | `'md'` | Viewport width from which the panel shows: `expanded` 840px, `md` 900px, `lg` 1200px. Below it only the form shows. |
 | `align?` | `'center' \| 'start'` | `'center'` | Horizontal alignment of the form: centered (default) or flush to the start. |
 
-Snippets: `brand`: Replaces the whole logo (mark and name), e.g. an SVG wordmark. Pass `logoName` as well to render a name next to it.; `panel`: Side column content: a quote, steps, or (with `panelBleed`) a map or image.; `header`: Bar across the top of the form column (logo, language switcher, CTA). Sticks to the top with the safe-area inset and replaces the mobile brand strip.; `children`: Form column
+Snippets: `brand`: Replaces the mark, e.g. an SVG wordmark. Pass `logoName` as well to render a name next to it.; `panel`: Side column content: a quote, steps, or (with `panelBleed`) a map or image.; `header`: Bar across the top of the form column (logo, language switcher, CTA). Sticks to the top with the safe-area inset and replaces the mobile brand strip.; `children`: Form column
 
 Parts: `ca-auth` `ca-auth--right` `ca-auth__blob` `ca-auth__blob--a` `ca-auth__blob--b` `ca-auth__blob--c` `ca-auth__blobs` `ca-auth__col` `ca-auth__col--framed` `ca-auth__col--start` `ca-auth__header` `ca-auth__logo` `ca-auth__main` `ca-auth__mark` `ca-auth__mobile-brand` `ca-auth__mobile-mark` `ca-auth__mobile-name` `ca-auth__name` `ca-auth__panel` `ca-auth__panel--bleed` `ca-auth__panel-inner` `ca-auth__slot`
 

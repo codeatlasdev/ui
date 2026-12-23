@@ -16,7 +16,7 @@ The installed package outranks this file: `get_component("Rail")` (MCP) answers 
 | `tooltip?` | `Component<RailTooltipProps>` |  | The exported `RailTooltip`: a styled tooltip on each icon, in place of the browser's `title`. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `brand` (`Snippet<[ShellSlot]>`): Brand mark at the top of the rail. Defaults to the "CA" wordmark.; `top` (`Snippet<[ShellSlot]>`): Control between the brand and the modules, e.g. a search / ⌘K trigger.; `bottom` (`Snippet<[ShellSlot]>`): Items pinned to the bottom of the rail (avatar, notifications, etc.)
+Snippets: `brand` (`Snippet<[ShellSlot]>`): Brand mark at the top of the rail, with a hairline under it. Without one the modules start at the top.; `top` (`Snippet<[ShellSlot]>`): Control between the brand and the modules, e.g. a search / ⌘K trigger.; `bottom` (`Snippet<[ShellSlot]>`): Items pinned to the bottom of the rail (avatar, notifications, etc.)
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 

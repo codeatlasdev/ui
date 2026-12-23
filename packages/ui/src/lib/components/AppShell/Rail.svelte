@@ -112,7 +112,7 @@
 >
   <!-- Logo -->
   {#if brand}
-    <div class="ca-rail__logo">{@render brand({ collapsed: true })}</div>
+    <div class="ca-rail__logo ca-rail__logo-mark">{@render brand({ collapsed: true })}</div>
     {#if separators}<div class="ca-rail__sep" aria-hidden="true"></div>{/if}
   {/if}
 
@@ -234,12 +234,11 @@
 
     .ca-rail > :first-child:not(.ca-rail__logo) { margin-block-start: var(--ca-space-2); }
 
-    /* For a text mark inside `brand`. */
-    :global(.ca-rail__logo-mark) {
+    /* A `brand` that is text: an image or an SVG takes nothing from it. */
+    .ca-rail__logo-mark {
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-bold);
       letter-spacing: var(--ca-heading-tracking);
-      color: var(--ca-brand-text);
     }
 
     .ca-rail__sep {
