@@ -1,0 +1,35 @@
+{
+	"summary": "A price table whose rows and columns the user adds, removes, renames, moves and highlights.",
+	"use": "A reference table people maintain by hand: price lists, size tables, rate cards.",
+	"spec": [
+		"`editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in",
+		"`onStructureChange={(next) => ({ columns, rows } = next)}` applies every change of shape"
+	],
+	"tags": ["spreadsheet", "editable-table", "add-column", "add-row", "price-table"],
+	"names": ["Spreadsheet grid", "Price table", "Grade de planilha", "Tabela de preços"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["e-commerce"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["SpreadsheetGrid"],
+		"aliases": ["editable table add column"],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

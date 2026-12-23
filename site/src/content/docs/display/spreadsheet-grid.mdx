@@ -8,6 +8,8 @@ import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import PriceTable from "~/demos/display/spreadsheet-grid/PriceTable.svelte";
 import PriceTableSrc from "~/demos/display/spreadsheet-grid/PriceTable.svelte?raw";
+import Editable from "~/demos/display/spreadsheet-grid/Editable.svelte";
+import EditableSrc from "~/demos/display/spreadsheet-grid/Editable.svelte?raw";
 
 SpreadsheetGrid is for data people fill by hand, such as price lists and rate cards, where `DataTable` (read and sort) and `EditableRow` (one record) are the wrong shape. It lives in the `@codeatlasdev/ui/table` entry point but does not need TanStack Table.
 
@@ -74,6 +76,8 @@ Selected cells carry `aria-selected="true"`, the active cell is outlined, read-o
 ## Rows and columns the user can change
 
 `editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in. Each gesture calls `onStructureChange` with the whole next `columns` and `rows`: assign both. Enter on the last row adds one, and a paste past the edge grows the grid where adding is allowed. New columns get the ids `col-N`; a marked row has 1 in `row[rowMarker.key]`.
+
+<Demo title="Editable shape" description="Rename headers, add, remove, move and highlight rows." src={EditableSrc}><Editable client:visible /></Demo>
 
 ```svelte
 <script lang="ts">
