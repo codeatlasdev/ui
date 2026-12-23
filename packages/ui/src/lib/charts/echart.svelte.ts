@@ -27,6 +27,7 @@ export function useEChart(c: Chart): void {
 	// At this level so onDestroy can release them, whenever the import resolves.
 	let ec: typeof import("echarts/core") | null = null;
 	let ro: ResizeObserver | null = null;
+	let add: typeof import("./echarts.js").register | null = null;
 
 	/** The option as ECharts gets it: `var()` resolved on this element (or the scope that does not hold it), then the area fills. */
 	function painted(): EChartsOption {
@@ -49,7 +50,9 @@ export function useEChart(c: Chart): void {
 	$effect(() => {
 		if (c.empty() || started) return;
 		started = true;
-		void import("./echarts.js").then(({ default: echarts }) => {
+		void import("./echarts.js").then(async ({ default: echarts, register }) => {
+			await register(c.option());
+			add = register;
 			const container = c.container();
 			if (!container) return;
 			ec = echarts;
@@ -70,7 +73,13 @@ export function useEChart(c: Chart): void {
 	// Re-apply whenever the built option changes: new data, or a theme change (chart options
 	// read tokens through `trackTheme`, so they re-derive when the scheme/preset/style flips).
 	$effect(() => {
-		if (chart) chart.setOption(painted(), { replaceMerge: ["series"], lazyUpdate: false });
+		if (!chart) return;
+		const next = painted();
+		const draw = () => chart?.setOption(next, { replaceMerge: ["series"], lazyUpdate: false });
+		// A type this chart did not have yet is registered first.
+		const pending = add?.(next);
+		if (pending) void pending.then(draw);
+		else draw();
 	});
 
 	onDestroy(() => {
