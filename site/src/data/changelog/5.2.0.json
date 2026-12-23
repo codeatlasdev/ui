@@ -1,14 +1,23 @@
 {
 	"version": "5.2.0",
 	"from": "@codeatlasdev/ui@5.1.0",
-	"to": "87921ec2",
+	"to": "910ea5de",
 	"date": "2026-12-23",
 	"changes": [
 		{
-			"title": "release post: the last eight groups and the final numbers",
-			"kind": "docs",
+			"title": "release post for 5.2.0: the last eight groups and the final numbers",
+			"kind": "fix",
 			"area": "components",
-			"pr": 2763,
+			"pr": 2764,
+			"issue": 2763,
+			"date": "2026-12-23"
+		},
+		{
+			"title": "dataTable toolbar and compact Stepper changed their look on a phone",
+			"kind": "fix",
+			"area": "shell",
+			"pr": 2766,
+			"issue": 2765,
 			"date": "2026-12-23"
 		},
 		{
