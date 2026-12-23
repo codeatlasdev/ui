@@ -288,7 +288,7 @@
     :global(.ca-dropdown-content[data-side='top'][data-align='end']) { transform-origin: bottom right; }
 
     :global(.ca-dropdown-content[data-state='closed']) {
-      animation: ca-dropdown-out var(--ca-enter-fast) var(--ca-ease-standard);
+      animation: ca-dropdown-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
     @keyframes ca-dropdown-in {

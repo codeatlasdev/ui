@@ -459,7 +459,7 @@
     }
 
     :global(.ca-cmd-dialog[data-state='closed']) {
-      animation: ca-cmd-slide-out var(--ca-enter-fast) var(--ca-ease-standard);
+      animation: ca-cmd-slide-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
     .ca-cmd-search {

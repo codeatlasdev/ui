@@ -153,7 +153,7 @@
     }
 
     :global(.ca-accordion-item__content[data-state='closed']) {
-      animation: ca-accordion-up calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
+      animation: ca-accordion-up calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard) both;
     }
 
     :global(.ca-accordion-item__content[data-state='open']) {
