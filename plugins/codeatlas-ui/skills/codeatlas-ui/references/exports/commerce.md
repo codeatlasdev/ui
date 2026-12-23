@@ -59,6 +59,7 @@ function tierRanges(tiers: PriceTier[]): { from: number; to?: number }[]
 |---|---|---|
 | `PriceTier` | `interface PriceTier { from: number; priceCents: Cents; }` | A price step: from this quantity up, one unit costs `priceCents`. Sent by the server. |
 | `QtyRules` | `interface QtyRules { min?: number; max?: number; multiple?: number; stepFrom?: number; }` |  |
+| `SummaryLine` | `interface SummaryLine { label: string; amountCents?: Cents; display?: string; tone?: "discount" \| "muted"; note?: string; }` |  |
 
 ### PriceTier
 
@@ -75,3 +76,13 @@ function tierRanges(tiers: PriceTier[]): { from: number; to?: number }[]
 | `max?` | `number` | Largest quantity. Default none. |
 | `multiple?` | `number` | Quantities are multiples of this (a box of 6). Default 1. |
 | `stepFrom?` | `number` | Where the multiples are counted from: `80` with a `multiple` of 50 allows 80, 130, 180. Default 0. |
+
+### SummaryLine
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `amountCents?` | `Cents` | Minor units, signed: a discount is negative and shows with its minus. |
+| `display?` | `string` | Text instead of an amount ("Calculated at checkout"). |
+| `tone?` | `"discount" \| "muted"` | A line whose amount is 0 reads "Free" unless `display` says otherwise. |
+| `note?` | `string` | A short second line under the label ("Code SPRING10", "Delivery in 2 days"). |

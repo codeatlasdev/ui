@@ -139,6 +139,16 @@ Leave-with-unsaved-changes guard (#1077): `leave(go)` runs `go` at once when not
 class DirtyGuard
 ```
 
+## EMPTY_SCENES
+
+`import { EMPTY_SCENES } from "@codeatlasdev/ui"`
+
+The scenes of `EmptyScene`, by subject.
+
+```ts
+const EMPTY_SCENES: readonly ["list", "search", "inbox", "calendar", "chat", "chart", "file", "error", "offline", "permission"]
+```
+
 ## findActiveItem
 
 `import { findActiveItem } from "@codeatlasdev/ui"`
@@ -375,27 +385,42 @@ function writeDraft(key: string, text: string): void
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `AccountMenuItem` | `interface AccountMenuItem { label: string; icon?: IconComponent; href?: string; onclick?: () => void; }` | An entry of the account menu (settings, notifications, help). |
+| `ActionBarItem` | `interface ActionBarItem { id: string; label: string; icon: IconComponent; onclick: () => void; pinned?: boolean; }` | One action of an `ActionBar`: an icon button on the bar, a labelled row in the "More actions" menu. |
 | `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
+| `ActivityStripItem` | `interface ActivityStripItem { label: string; a: number; b?: number; target?: number; future?: boolean; }` |  |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
 | `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; hold?(callId: string): () => void; readonly pending: readonly string[]; }` |  |
 | `AvailabilityInterval` | `interface AvailabilityInterval { from: Date \| number \| string; to: Date \| number \| string; status: AvailabilityStatus; }` |  |
 | `AvailabilitySegment` | `interface AvailabilitySegment { status: AvailabilityStatus \| "gap"; from: number; to: number; share: number; }` |  |
 | `AvailabilityStatus` | `type AvailabilityStatus = "up" \| "degraded" \| "down";` |  |
+| `BoundaryShape` | `type BoundaryShape = `list:${number}` \| `record:${number}` \| `cards:${number}`;` | The final shape of the content, as `kind:count`: `list:5` rows, `record:4` label/value rows, `cards:3` cards. |
+| `BreadcrumbItem` | `interface BreadcrumbItem { label: string; href?: string; }` |  |
 | `ButtonVariant` | `type ButtonVariant = "filled" \| "glass" \| "outlined" \| "ghost";` | The variants Button and IconButton share (#1233). `ghost` is the background-less one on both; `Button` adds `destructive`. Each also accepts `text` until the next major, as a deprecated alias of `ghost` (it was IconButton's name for it): the component renders `ghost` (IconButton also warns once in dev). |
+| `Channel` | `interface Channel { id: string; label: string; description?: string; }` |  |
 | `ChatErrorCode` | `type ChatErrorCode = "run_in_progress" \| "rate_limited" \| "network" \| "timeout" \| "unknown";` |  |
 | `ChatSource` | `interface ChatSource { title: string; url?: string; }` |  |
 | `ChatThread` | `interface ChatThread { id: string; title: string; preview?: string; updatedAt?: Date \| string \| number; }` |  |
+| `ChecklistStep` | `interface ChecklistStep { id: string; title: string; description?: string; done?: boolean; roles?: string[]; href?: string; actionLabel?: string; }` |  |
+| `CheckoutStepItem` | `interface CheckoutStepItem { id: string; title: string; summary?: string; done?: boolean; }` |  |
+| `ChipGroupItem` | `interface ChipGroupItem { value: string; label: string; disabled?: boolean; }` |  |
+| `CodeTabItem` | `interface CodeTabItem { label: string; code?: string; html?: string; }` | A tab given as data: plain `code`, or pre-highlighted `html` (e.g. shiki output at build time). |
 | `Columns` | `type Columns = (typeof COLUMNS)[number] \| `${(typeof COLUMNS)[number]}`;` |  |
+| `ComboboxOption` | `interface ComboboxOption { value: string; label: string; description?: string; disabled?: boolean; group?: string; }` |  |
+| `CommandResult` | `interface CommandResult { id: string; label: string; group?: string; path: string; icon?: IconComponent; description?: string; }` | A result returned by the `search` callback (server-side / async results). |
 | `ComposerSuggestion` | `interface ComposerSuggestion { id: string \| number; label: string; hint?: string; }` | What a trigger's `items` returns and the list shows: an id, the text to show and insert, anything else you carry. |
 | `ComposerTrigger` | `interface ComposerTrigger<T extends ComposerSuggestion = ComposerSuggestion> { char: string; items(query: string): readonly T[] \| Promise<readonly T[]>; insert?(item: T): string; onselect?(item: T): void; label?: string; minQuery?: number; }` | One autocomplete: typing `char` at the start of a word opens a list of `items(query)`. Choosing one replaces the typed `char` + query with `insert(item)`, by default `char + label + " "`. Return a token the app can serialize instead (`<@42> `): the field then holds the token, and the app renders it when it shows the message. |
 | `DateRange` | `interface DateRange { start: DateValue \| undefined; end: DateValue \| undefined; }` | Value of RangeCalendar / DateRangePicker. Both ends are undefined until picked. |
 | `DateRangePreset` | `interface DateRangePreset { label: string; range: \| { start: DateValue; end: DateValue } \| ((today: CalendarDate) => { start: DateValue; end: DateValue }); }` | A custom DateRangePicker preset: its label and its range, or a function of today that returns one. |
 | `DateRangePresetId` | `type DateRangePresetId = \| "today" \| "yesterday" \| "last7Days" \| "last30Days" \| "last90Days" \| "thisMonth" \| "lastMonth" \| "thisYear";` | A built-in DateRangePicker preset, labelled from the i18n catalog. "Last N days" ends today; `thisMonth` / `lastMonth` / `thisYear` run from the first to the last day. |
+| `Device` | `interface Device { id: string; name: string; detail?: string; }` |  |
+| `DiffBarsItem` | `interface DiffBarsItem { label: string; value: number; }` |  |
 | `Direction` | `type Direction = (typeof DIRECTION)[number];` |  |
 | `DirtyGuardOptions` | `interface DirtyGuardOptions { onstay?: () => void; }` |  |
 | `DisplayOptionsState` | `interface DisplayOptionsState<V extends DisplayValue> { readonly value: V; readonly modified: boolean; set(id: string, next: DisplayScalar \| Record<string, boolean>): void; toggle(group: string, key: string): void; reset(): void; readonly defaults: V; }` |  |
 | `DisplayProperties` | `type DisplayProperties = \| ReadonlySet<string> \| readonly string[] \| Readonly<Record<string, boolean>>;` | The card properties a view shows: the keys that are on (a `Set`, a list, or the chips record `{ key: boolean }`). |
 | `DisplayScalar` | `type DisplayScalar = string \| boolean;` |  |
+| `DisplaySection` | `type DisplaySection = \| { kind: 'layout'; id: string; label?: string; options: { id: string; label: string; icon?: IconComponent }[] } \| { kind: 'select'; id: string; label: string; options: { id: string; label: string }[]; reverse?: boolean } \| { kind: 'switch'; id: string; label: string } \| { kind: 'chips'; id: string; label: string; options: { id: string; label: string }[] } \| { kind: 'title'; label: string };` |  |
 | `DisplayStorage` | `interface DisplayStorage { get(key: string): string \| null \| Promise<string \| null>; set(key: string, raw: string): void \| Promise<void>; remove(key: string): void \| Promise<void>; }` | Where a preference lives. The default is `localStorage`; give a server adapter for a per-account preference. |
 | `DisplayValue` | `type DisplayValue = Record<string, DisplayScalar \| Record<string, boolean>>;` |  |
 | `DocsHeading` | `interface DocsHeading { id: string; text: string; depth: 2 \| 3; }` |  |
@@ -408,17 +433,28 @@ function writeDraft(key: string, text: string): void
 | `DocumentTab` | `interface DocumentTab { id: string; label: string; title?: string; icon?: IconComponent; pinned?: boolean; status?: "dirty" \| "busy"; closable?: boolean; }` |  |
 | `DocumentTabsMove` | `interface DocumentTabsMove { id: string; from: { strip: string; index: number }; to: { strip: string; index: number }; }` | A tab dropped on this strip from another strip of the same `group`. |
 | `DocumentTabsReorder` | `interface DocumentTabsReorder { id: string; from: number; to: number; }` | A tab moved inside its own strip: `from` and `to` are its index before and after. |
+| `EditableListRowState` | `interface EditableListRowState { index: number; position: number; }` |  |
+| `EditableSectionField` | `interface EditableSectionField { key: string; label: string; format?: (value: unknown) => string; }` |  |
 | `ElementTag` | `type ElementTag = keyof SvelteHTMLElements;` | Tags `as` can render: the HTML and SVG elements Svelte knows (`svelte:element`). |
+| `EmptySceneName` | `type EmptySceneName = (typeof EMPTY_SCENES)[number];` |  |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
+| `FieldControlProps` | `interface FieldControlProps { id: string; 'aria-describedby': string \| undefined; 'aria-invalid': 'true' \| undefined; 'aria-required': 'true' \| undefined; }` | What `Field` passes to its control: spread it onto the element that takes the value. |
 | `FileRejection` | `interface Rejected { file: File; reason: RejectReason; limit?: number; }` |  |
 | `FilterSpec` | `interface FilterSpec { id: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; }` | One facet of a list: a labelled single choice with an implicit "all". |
 | `FilterValues` | `type FilterValues = Record<string, string>;` | Filter id to chosen value. A filter at its `defaultValue` is not in force. |
 | `FloatingRect` | `interface FloatingRect { x: number; y: number; width: number; height: number; }` |  |
 | `FoundTrigger` | `interface FoundTrigger { char: string; query: string; start: number; }` |  |
+| `FrameChip` | `interface FrameChip { label: string; tone?: 'neutral' \| 'info' \| 'success' \| 'warning' \| 'error'; href?: string; onclick?: () => void; description?: string; }` | A notice as a compact chip in the bar: it takes the place of a full-width banner. |
 | `GroupedMessage` | `interface GroupedMessage<T> { item: T; grouped: MessageRun; compact: boolean; dayStart: boolean; }` |  |
 | `Justify` | `type Justify = (typeof JUSTIFY)[number];` |  |
+| `KanbanCardState` | `interface KanbanCardState { dragging: boolean; active: boolean; visible: PropertyVisible; }` |  |
+| `KanbanColumn` | `interface KanbanColumn<T> { id: string; label: string; color?: string; items: T[]; total?: number; hasMore?: boolean; loading?: boolean; loadingMore?: boolean; hidden?: boolean; collapsed?: boolean; limit?: number; status?: Snippet; }` |  |
+| `KanbanMove` | `interface KanbanMove<T> { card: T; from: { column: string; index: number; row?: string }; to: { column: string; index: number; row?: string }; }` |  |
+| `KanbanMoveMany` | `interface KanbanMoveMany<T> extends KanbanMove<T> { cards: T[]; fromEach: { column: string; index: number; row?: string }[]; }` | `onmove` of a drop or a menu move of a selected card while `selection="multiple"` has several cards selected. It is a `KanbanMove` of the dragged card (apps that ignore `cards` still move that one) plus the whole list. |
 | `KeyboardLayout` | `type KeyboardLayout = "qwerty" \| "numeric";` |  |
 | `LayoutProps` | `interface LayoutProps { gap?: Responsive<Space>; p?: Responsive<Space>; px?: Responsive<Space>; py?: Responsive<Space>; align?: Responsive<Align>; justify?: Responsive<Justify>; direction?: Responsive<Direction>; columns?: Responsive<Columns>; wrap?: Responsive<boolean>; }` | Props shared by every layout primitive. Each one also takes a responsive object. |
+| `LightboxItem` | `interface LightboxItem { type?: "image" \| "video"; src: string; alt?: string; caption?: string; meta?: string; poster?: string; download?: string; }` |  |
+| `MediaGridItem` | `interface MediaGridItem { type?: 'image' \| 'video' \| 'document'; src: string; thumb?: string; alt?: string; title?: string; caption?: string; meta?: string; duration?: string; poster?: string; download?: string; size?: string; }` |  |
 | `Menu` | `interface Menu { readonly isOpen: boolean; readonly items: readonly MenuEntry[]; readonly point: { x: number; y: number } \| null; readonly anchor: HTMLElement \| null; open(target: MenuTarget, items: readonly MenuEntry[]): void; close(): void; }` |  |
 | `MenuEntry` | `type MenuEntry = MenuItemSpec \| MenuSeparatorSpec;` |  |
 | `MenuItemSpec` | `interface MenuItemSpec { label: string; icon?: IconComponent; shortcut?: string; variant?: "default" \| "destructive"; disabled?: boolean; checked?: boolean; children?: MenuEntry[]; onselect?: (checked?: boolean) => void; }` | One row of a data-driven menu. |
@@ -439,34 +475,73 @@ function writeDraft(key: string, text: string): void
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
 | `NavSection` | `interface NavSection { label?: string; collapsible?: boolean; defaultOpen?: boolean; items: NavItem[]; onReorder?: (e: NavReorderEvent) => void; }` |  |
+| `NotificationCenterItem` | `interface NotificationCenterItem extends NotificationItem { archived?: boolean; }` | A `NotificationBell` item that can also be archived. |
+| `NotificationFilter` | `type NotificationFilter = 'all' \| 'unread' \| 'archived';` |  |
+| `NotificationItem` | `interface NotificationItem { id: string; title: string; body?: string; time?: string; read?: boolean; variant?: 'default' \| 'info' \| 'success' \| 'warning' \| 'error'; href?: string; icon?: Component<{ size?: number; 'stroke-width'?: number; 'aria-hidden'?: 'true' }>; }` |  |
+| `PaletteCommand` | `interface PaletteCommand { id: string; label: string; run: () => void; icon?: IconComponent; group?: string; keywords?: string[]; description?: string; shortcut?: string; tone?: 'danger'; }` | An action the palette runs instead of a route to open (#1179): "New proposal", "Toggle theme". Pass only the actions the current user may run; the palette shows everything it is given. |
 | `PanelOverride` | `interface PanelOverride { id: string; icon?: IconComponent; label: string; content: Snippet<[{ close: () => void }]>; }` | Panel content that replaces the module's header, list and footer (`AppShellLayout.panelOverride`): an account panel, a profile, settings. It opens and closes without changing the route. |
 | `PanelSlotContext` | `interface PanelSlotContext { module: NavModule; }` | What `panelHeader` and `panelFooter` receive: the module the panel is showing. |
 | `PasswordScore` | `type PasswordScore = 0 \| 1 \| 2 \| 3;` | 0 = empty, 1 = weak, 2 = fair, 3 = strong. |
 | `PolicyBlock` | `type PolicyBlock = \| { type: "heading"; level: number; text: string } \| { type: "paragraph"; text: string } \| { type: "list"; items: string[] };` |  |
 | `PolymorphicAttributes` | `type PolymorphicAttributes<T extends ElementTag, Own = object> = Omit<SvelteHTMLElements[T], "class" \| "children" \| "as" \| keyof Own> & Own;` | The tag's own attributes and event handlers, minus what the primitive declares itself (`Own`, `class`, `children`, `as`). |
 | `PolymorphicProps` | `type PolymorphicProps<T extends ElementTag, Own = object> = { as?: T; class?: string; children?: Snippet; } & PolymorphicAttributes<T, Own>;` | Props of a primitive that renders `as` an element: the tag's own attributes and event handlers (`as="form"` takes `novalidate`, `onsubmit` with `currentTarget: HTMLFormElement`), its token props, `class` and `children`. |
+| `PresencePerson` | `interface PresencePerson { id: string; name: string; state: "online" \| "idle" \| "offline"; src?: string; detail?: string; }` |  |
 | `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
 | `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
+| `RadioItem` | `interface RadioItem { value: string; label: string; description?: string; disabled?: boolean; }` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RailTooltipProps` | `interface RailTooltipProps { modules: NavModule[]; dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). |
 | `Reaction` | `interface Reaction { emoji: string; count?: number; mine?: boolean; icon?: Snippet; label?: string; }` | One chip of a `ReactionBar`. |
 | `ReleaseChange` | `interface ReleaseChange { type?: "new" \| "improved" \| "fixed" \| "removed"; text: string; }` |  |
 | `ReleaseNote` | `interface ReleaseNote { version: string; date: string \| Date; title?: string; body?: string; changes?: ReleaseChange[]; }` | One release of the product. |
 | `Responsive` | `type Responsive<T> = T \| ({ base?: T } & { [B in Breakpoint]?: T });` | A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. |
+| `ScreenAction` | `interface ScreenAction { id: string; label: string; run: () => void \| Promise<void>; icon?: IconComponent; disabled?: boolean; disabledReason?: string; confirm?: string \| { title: string; description?: string; confirmLabel?: string }; }` | One thing a person can do on a screen. |
 | `ScreenBody` | `type ScreenBody = "page" \| "master-detail" \| "board" \| "auth";` | What fills the screen under the header: a column of panes, a list and its detail, a board, or the two sides of an auth page. |
+| `ScreenDecision` | `interface ScreenDecision { action: string; placement: 'header' \| 'bar' \| 'overflow' \| 'bottom' \| 'body'; reason: 'primary' \| 'fits' \| 'container-width' \| 'destructive' \| 'narrow-viewport'; }` | Where an action went and why. `reason`: `primary` (the one prominent action, in the header), `fits` (a secondary the header had room for), `container-width` (a secondary the header's width could not hold: it moved into the menu), `destructive` (always in the menu) and `narrow-viewport` (below 900px the primary goes to the bar at the bottom, with the other answer of a `form`, `wizard` or `focus`, and the rest to the shell's bar: `bar` as icon buttons, `overflow` in its menu). `placement: 'body'` is an `auth` screen, whose actions sit under the form. |
+| `ScreenKind` | `type ScreenKind = keyof typeof screenRecipes;` | The kind of screen: a key of {@link screenRecipes}. `custom` is the audited way out (then `reason` says why no other fits). |
 | `ScreenPane` | `type ScreenPane = "main" \| "aside" \| "feed" \| "steps" \| "master" \| "detail";` | The panes a screen can lay out. `master` and `detail` are the two columns of a `master-detail` screen. |
 | `ScreenRecipe` | `interface ScreenRecipe { layout: "record" \| "dashboard" \| "settings" \| "form" \| "table" \| "fluid" \| undefined; body: ScreenBody; panes: 1 \| 2 \| 3; scroll: "page" \| "panes"; nav: "shell" \| "steps" \| "back" \| "none"; shape: BoundaryShape; mobile: readonly ScreenPane[]; maxWidth?: string; }` | What a kind of screen decides, from the width it is given and never from the device. One entry per kind: a recipe is a row of this table, and the docs, the dev attributes and the tests read the same row. |
+| `ScreenStatus` | `interface ScreenStatus { tone: 'success' \| 'warning' \| 'error' \| 'info' \| 'neutral'; label: string; }` | A fact about the thing on screen (plan, health, overdue). Drawn as a chip, never as a button. |
 | `ShellSlot` | `interface ShellSlot { collapsed: boolean; }` | What the shell tells the snippets that sit in its bars (`brand`, `context`, `railTop`, `railBottom`): the same snippet is drawn in the open sidebar, in the 52px rail and in the mobile header. |
+| `SortableListReorder` | `interface SortableListReorder { id: string; from: number; to: number; }` |  |
+| `SortableListRowState` | `interface SortableListRowState { dragging: boolean; index: number; count: number; }` |  |
 | `Space` | `type Space = (typeof SPACE)[number] \| `${(typeof SPACE)[number]}`;` |  |
+| `StepItem` | `interface StepItem { label: string; description?: string; }` |  |
 | `StreamStatus` | `type StreamStatus = "ready" \| "submitted" \| "streaming" \| "error";` |  |
+| `SwatchItem` | `interface SwatchItem { value: string; label?: string; color?: string; disabled?: boolean; }` |  |
+| `TimelineItem` | `interface TimelineItem { label: string; description?: string; date?: string; variant?: 'default' \| 'success' \| 'error' \| 'warning' \| 'info'; icon?: IconComponent; meta?: string; children?: Snippet; open?: boolean; collapsible?: boolean; }` |  |
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
+| `ToggleGroupItem` | `interface ToggleGroupItem<T extends string = string> { value: T; label?: string; icon?: IconComponent; disabled?: boolean; 'aria-label'?: string; }` | `T`: the option values, e.g. a literal union (`'list' \| 'grid'`); `string` when omitted (#1235). |
 | `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
 | `ToolDenied` | `interface ToolDenied { denied: true; }` | The result a denied tool call hands back to the model. |
 | `ToolPart` | `interface ToolPart { name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; durationMs?: number; }` |  |
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
 | `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
 | `ToolState` | `type ToolState = \| "pending" \| "running" \| "awaiting_approval" \| "done" \| "error" \| "cancelled";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
+| `TourStep` | `interface TourStep { target: string \| (() => HTMLElement \| null); title: string; body: string; side?: Side; }` |  |
+| `TreeNode` | `interface TreeNode { id: string; label: string; children?: TreeNode[]; hasChildren?: boolean; disabled?: boolean; }` |  |
 | `UseDisplayOptionsConfig` | `interface UseDisplayOptionsConfig<V extends DisplayValue> { userId?: string; storage?: DisplayStorage; version?: number; migrate?: (stored: unknown, from: number) => unknown; parse?: (raw: unknown) => V \| undefined; }` |  |
+| `VirtualListAlign` | `type VirtualListAlign = "start" \| "center" \| "end" \| "nearest";` | Where `scrollToKey` puts the row: the top edge, the middle, the bottom edge, or the least movement that shows it. |
+| `VirtualListHandle` | `interface VirtualListHandle { scrollToKey( key: string \| number, options?: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean } ): Promise<boolean>; scrollToBottom(options?: { smooth?: boolean }): Promise<void>; isAtBottom(): boolean; }` |  |
+
+### AccountMenuItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `icon?` | `IconComponent` |  |
+| `href?` | `string` | Where the entry goes. Without `onclick`, a plain click calls `onNavigate(href)`, or the browser navigates when there is no `onNavigate`. |
+| `onclick?` | `() => void` | Runs on pick, instead of navigating. |
+
+### ActionBarItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` | Name of the icon button and text of its menu row. |
+| `icon` | `IconComponent` |  |
+| `onclick` | `() => void` |  |
+| `pinned?` | `boolean` | Stays on the bar as long as anything can: the others leave first, from the end. |
 
 ### ActiveFilter
 
@@ -475,6 +550,16 @@ function writeDraft(key: string, text: string): void
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `onremove` | `() => void` |  |
+
+### ActivityStripItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` | Names the column: "14h", "Mon". Spoken, shown in the caption and under a tick. |
+| `a` | `number` | The value above the axis. |
+| `b?` | `number` | The value below the axis. Omit for a strip that only goes up. |
+| `target?` | `number` | A goal for the value above the axis: a tick at its height, said with the column. |
+| `future?` | `boolean` | It has not happened yet: a dashed slot instead of bars, said as such (not as zero). |
 
 ### ApprovalGate
 
@@ -504,6 +589,21 @@ function writeDraft(key: string, text: string): void
 | `to` | `number` |  |
 | `share` | `number` | Share of the whole range, 0 to 100. |
 
+### BreadcrumbItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `href?` | `string` |  |
+
+### Channel
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `description?` | `string` | A line under the label: "On this phone". |
+
 ### ChatSource
 
 | Field | Type | Notes |
@@ -519,6 +619,64 @@ function writeDraft(key: string, text: string): void
 | `title` | `string` |  |
 | `preview?` | `string` | A second line on the row, for example the last message. "Responding" replaces it while the thread answers. |
 | `updatedAt?` | `Date \| string \| number` | Last activity: groups the thread under Today, Yesterday or Earlier. |
+
+### ChecklistStep
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `title` | `string` |  |
+| `description?` | `string` |  |
+| `done?` | `boolean` |  |
+| `roles?` | `string[]` | Roles this step is for. Without it every role sees it. |
+| `href?` | `string` | The step is a link: its title goes there. |
+| `actionLabel?` | `string` | Label of the button that calls `onstep`. Default from the locale ("Start"). |
+
+### CheckoutStepItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `title` | `string` |  |
+| `summary?` | `string` | What the finished step holds, one line: "ana@example.com", "Visa ending 4242". |
+| `done?` | `boolean` | The step is finished: closed, it shows `summary` and an Edit button. |
+
+### ChipGroupItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `disabled?` | `boolean` |  |
+
+### CodeTabItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `code?` | `string` |  |
+| `html?` | `string` |  |
+
+### ComboboxOption
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `description?` | `string` | A second line under the label, read with the option. |
+| `disabled?` | `boolean` |  |
+| `group?` | `string` | Section header this option sits under. Consecutive visible options with the same `group` share one `role="group"`; a group with no match for the query is hidden with its header. Options without one render ungrouped. |
+
+### CommandResult
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Unique id within the result set. |
+| `label` | `string` | Display label. |
+| `group?` | `string` | Optional group heading shown above the result. |
+| `path` | `string` | Path passed to `onNavigate` when the item is activated. |
+| `icon?` | `IconComponent` |  |
+| `description?` | `string` | Secondary text shown after the label. |
 
 ### ComposerSuggestion
 
@@ -552,6 +710,21 @@ function writeDraft(key: string, text: string): void
 |---|---|---|
 | `label` | `string` |  |
 | `range` | `\| { start: DateValue; end: DateValue } \| ((today: CalendarDate) => { start: DateValue; end: DateValue })` |  |
+
+### Device
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `name` | `string` |  |
+| `detail?` | `string` | A second line: "Android, seen today". |
+
+### DiffBarsItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `value` | `number` | Above the axis when positive, below when negative. |
 
 ### DirtyGuardOptions
 
@@ -666,6 +839,30 @@ function writeDraft(key: string, text: string): void
 | `from` | `number` |  |
 | `to` | `number` |  |
 
+### EditableListRowState
+
+| Field | Type | Notes |
+|---|---|---|
+| `index` | `number` | Position among the rows shown (0-based). |
+| `position` | `number` | Real 1-based position in the whole list. |
+
+### EditableSectionField
+
+| Field | Type | Notes |
+|---|---|---|
+| `key` | `string` | Key in `values` (and in the patch). |
+| `label` | `string` | Label of the read-only `<dt>`. |
+| `format?` | `(value: unknown) => string` | Text for the read view. Default: the value as a string; arrays join with a comma. |
+
+### FieldControlProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `aria-describedby` | `string \| undefined` |  |
+| `aria-invalid` | `'true' \| undefined` |  |
+| `aria-required` | `'true' \| undefined` |  |
+
 ### FileRejection
 
 | Field | Type | Notes |
@@ -700,6 +897,16 @@ function writeDraft(key: string, text: string): void
 | `query` | `string` | What was typed after the character, up to the caret. |
 | `start` | `number` | Index of the character in the text. |
 
+### FrameChip
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `tone?` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'error'` | Default `neutral`. |
+| `href?` | `string` | Where to resolve it: the chip is a link. |
+| `onclick?` | `() => void` | Or a button. |
+| `description?` | `string` | The full text, in a tooltip. |
+
 ### GroupedMessage
 
 | Field | Type | Notes |
@@ -708,6 +915,46 @@ function writeDraft(key: string, text: string): void
 | `grouped` | `MessageRun` | Position in its run: feeds `MessageBubble`'s `grouped`. |
 | `compact` | `boolean` | A continuation of the run above: feeds `MessageRow`'s `compact` (no avatar, name or full header). |
 | `dayStart` | `boolean` | The first message of its calendar day: where a day separator goes. |
+
+### KanbanCardState
+
+| Field | Type | Notes |
+|---|---|---|
+| `dragging` | `boolean` |  |
+| `active` | `boolean` | Another card of the board is being dragged. |
+| `visible` | `PropertyVisible` | Whether a card property is on (the `properties` prop); true for every key without it. |
+
+### KanbanColumn
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `color?` | `string` | Status colour of the header rail and the tab dot: any CSS colour or token (`var(--ca-semantic-info)`). |
+| `items` | `T[]` | Loaded cards, in display order. With `rows`, all of the column's cards; `getRow` says which row each sits in. |
+| `total?` | `number` | Server-side count, shown in the header and used by "Load more (N)". Default: `items.length`. |
+| `hasMore?` | `boolean` | More cards exist on the server: shows the "Load more (N)" fallback and fires `onloadmore` near the end. |
+| `loading?` | `boolean` | First page loading: skeleton cards instead of the list. |
+| `loadingMore?` | `boolean` | A next page is loading: skeleton cards after the last card. |
+| `hidden?` | `boolean` | Compact layout only: the stage stays out of the tab strip and the swipe track (a long funnel with many empty stages) but is still a "Move to…" destination, and a "+N" button lists it with its count. Picking it there shows it. The desktop board shows every column. |
+| `collapsed?` | `boolean` | Desktop board: the column is a narrow strip (name and count, no cards) that still takes a drop and opens on a click. Set by the app, it wins over `emptyColumns`; unset, an empty column follows `emptyColumns`. The compact layout has tabs, not strips. |
+| `limit?` | `number` | Work-in-progress limit: the header shows `n/limit` and marks the column over it. It never blocks a drop. |
+| `status?` | `Snippet` | Status icon or dot (14px) before the title, in the column colour. |
+
+### KanbanMove
+
+| Field | Type | Notes |
+|---|---|---|
+| `card` | `T` |  |
+| `from` | `{ column: string; index: number; row?: string }` | `row` is set when the board has `rows`. |
+| `to` | `{ column: string; index: number; row?: string }` |  |
+
+### KanbanMoveMany
+
+| Field | Type | Notes |
+|---|---|---|
+| `cards` | `T[]` | Every card that moves, the dragged one first, the rest in board order. |
+| `fromEach` | `{ column: string; index: number; row?: string }[]` | Where each of `cards` came from, in the same order. |
 
 ### LayoutProps
 
@@ -722,6 +969,34 @@ function writeDraft(key: string, text: string): void
 | `direction?` | `Responsive<Direction>` | `flex-direction` (Flex only; Stack is always a column). |
 | `columns?` | `Responsive<Columns>` | Equal grid tracks (Grid only). |
 | `wrap?` | `Responsive<boolean>` | `flex-wrap: wrap`. |
+
+### LightboxItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `type?` | `"image" \| "video"` | `image` (default) or `video`. |
+| `src` | `string` |  |
+| `alt?` | `string` | Image description / video title. Names the dialog while this item is shown. |
+| `caption?` | `string` |  |
+| `meta?` | `string` | Secondary line under the caption, e.g. sender and time. |
+| `poster?` | `string` | Video poster. |
+| `download?` | `string` | Original file to download when it differs from `src`. |
+
+### MediaGridItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `type?` | `'image' \| 'video' \| 'document'` | `image` (default), `video` or `document`. |
+| `src` | `string` | Full-size media, or the file to open for a document. |
+| `thumb?` | `string` | Smaller image shown in the tile. Defaults to `src` (images) or `poster` (videos). |
+| `alt?` | `string` | Image description. Also names the tile and the gallery dialog. |
+| `title?` | `string` | File or video name. Preferred over `alt` for the tile name. |
+| `caption?` | `string` | Gallery caption. |
+| `meta?` | `string` | Secondary gallery line, e.g. sender and time. |
+| `duration?` | `string` | Video length shown on the tile, already formatted (e.g. `0:42`). |
+| `poster?` | `string` | Video poster, shown in the tile and the gallery. |
+| `download?` | `string` | Original file to download when it differs from `src`. |
+| `size?` | `string` | File size shown on a document tile, already formatted (e.g. `2 MB`). |
 
 ### Menu
 
@@ -901,6 +1176,39 @@ function writeDraft(key: string, text: string): void
 | `items` | `NavItem[]` |  |
 | `onReorder?` | `(e: NavReorderEvent) => void` | Makes the items of this section reorderable: each row gets a grip (mouse, touch press-and-hold and keyboard through `useDnd`). Needs `reorder={NavReorder}` on `AppShellLayout` (opt-in, so the drag engine is only bundled by apps that reorder). The shell never reorders `items` itself; commit the move in your state, the new order flows back in. Not called when the drop lands where it started. |
 
+### NotificationCenterItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `archived?` | `boolean` | Out of "All" and "Unread", listed under "Archived". |
+
+### NotificationItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `title` | `string` |  |
+| `body?` | `string` |  |
+| `time?` | `string` |  |
+| `read?` | `boolean` |  |
+| `variant?` | `'default' \| 'info' \| 'success' \| 'warning' \| 'error'` |  |
+| `href?` | `string` | Link target. The row becomes an `<a>`; a separate "mark as read" button replaces the row-as-action. |
+| `icon?` | `Component<{ size?: number; 'stroke-width'?: number; 'aria-hidden'?: 'true' }>` | Leading icon (a lucide component) shown in place of the unread dot, tinted by `variant`. |
+
+### PaletteCommand
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Unique id among the commands. |
+| `label` | `string` |  |
+| `run` | `() => void` | Runs when the command is picked (click or Enter); the palette closes. |
+| `icon?` | `IconComponent` |  |
+| `group?` | `string` | Group heading; commands without one go under "Actions". Rows show it while filtering, so two commands with one label stay distinguishable (#1137). |
+| `keywords?` | `string[]` | Extra words the search matches (synonyms, the old name of a page) that are not shown. |
+| `description?` | `string` | Secondary text shown after the label; searched too. |
+| `shortcut?` | `string` | The keys that run it elsewhere in the app (`Mod+Backspace`), shown with the platform's keycaps. Display only: the app binds them. Hidden on a touch screen. |
+| `tone?` | `'danger'` | `'danger'` for a destructive action. The label must say what it destroys: colour is not the only signal. |
+
 ### PanelOverride
 
 | Field | Type | Notes |
@@ -916,6 +1224,16 @@ function writeDraft(key: string, text: string): void
 |---|---|---|
 | `module` | `NavModule` |  |
 
+### PresencePerson
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `name` | `string` |  |
+| `state` | `"online" \| "idle" \| "offline"` |  |
+| `src?` | `string` | Photo URL; the initials show without it. |
+| `detail?` | `string` | A second line: "Designer", "5 min ago". |
+
 ### PromptSuggestion
 
 | Field | Type | Notes |
@@ -923,6 +1241,15 @@ function writeDraft(key: string, text: string): void
 | `label` | `string` | Text on the chip. |
 | `prompt` | `string` | What is sent when the chip is picked. |
 | `icon?` | `IconComponent` |  |
+
+### RadioItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `description?` | `string` | Secondary line, shown in `variant="cards"`. |
+| `disabled?` | `boolean` |  |
 
 ### RailMoreProps
 
@@ -973,6 +1300,26 @@ function writeDraft(key: string, text: string): void
 | `body?` | `string` | Plain text under the title. |
 | `changes?` | `ReleaseChange[]` |  |
 
+### ScreenAction
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Stable id; the `decisions` name an action by it. |
+| `label` | `string` | What the button says, a verb or a verb and its object ("Export", "Delete deal"). |
+| `run` | `() => void \| Promise<void>` | Runs when the action is chosen (after the confirmation, when `confirm` is set). |
+| `icon?` | `IconComponent` | Drawn before the label. On a phone the icon alone shows, beside the title: without one the action waits in the menu. |
+| `disabled?` | `boolean` |  |
+| `disabledReason?` | `string` | Why `disabled`: said on tap and read as the description, so the action stays reachable. |
+| `confirm?` | `string \| { title: string; description?: string; confirmLabel?: string }` | Asks before running, in an `AlertDialog`: the question (`'Delete this deal?'`) or the whole copy. The confirm button says `confirmLabel` (default: the action's `label`). |
+
+### ScreenDecision
+
+| Field | Type | Notes |
+|---|---|---|
+| `action` | `string` |  |
+| `placement` | `'header' \| 'bar' \| 'overflow' \| 'bottom' \| 'body'` |  |
+| `reason` | `'primary' \| 'fits' \| 'container-width' \| 'destructive' \| 'narrow-viewport'` |  |
+
 ### ScreenRecipe
 
 | Field | Type | Notes |
@@ -986,11 +1333,74 @@ function writeDraft(key: string, text: string): void
 | `mobile` | `readonly ScreenPane[]` | The panes under 840 px, top to bottom. |
 | `maxWidth?` | `string` | Caps the whole column and centres it (any CSS length). |
 
+### ScreenStatus
+
+| Field | Type | Notes |
+|---|---|---|
+| `tone` | `'success' \| 'warning' \| 'error' \| 'info' \| 'neutral'` |  |
+| `label` | `string` |  |
+
 ### ShellSlot
 
 | Field | Type | Notes |
 |---|---|---|
 | `collapsed` | `boolean` | Little room (the 52px rail, or beside the page's title on a phone): draw the mark only, no words. |
+
+### SortableListReorder
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `from` | `number` |  |
+| `to` | `number` |  |
+
+### SortableListRowState
+
+| Field | Type | Notes |
+|---|---|---|
+| `dragging` | `boolean` | This row is being dragged. |
+| `index` | `number` |  |
+| `count` | `number` |  |
+
+### StepItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `description?` | `string` |  |
+
+### SwatchItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` | Selected value. When `color` is omitted it is also the `data-preset` the swatch paints from. |
+| `label?` | `string` | Accessible name; falls back to `value`. |
+| `color?` | `string` | Any CSS color. Omit to paint from the preset named by `value`. |
+| `disabled?` | `boolean` |  |
+
+### TimelineItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `description?` | `string` |  |
+| `date?` | `string` |  |
+| `variant?` | `'default' \| 'success' \| 'error' \| 'warning' \| 'info'` |  |
+| `icon?` | `IconComponent` | Leading icon: replaces the dot in the track (decorative; the label carries the meaning). |
+| `meta?` | `string` | Short text badge next to the label: a duration, an outcome. |
+| `children?` | `Snippet` | Detail under the entry. Collapsible by default: the label becomes the button of a disclosure that shows it. |
+| `open?` | `boolean` | Start with the detail expanded. |
+| `collapsible?` | `boolean` | `false` always shows the detail, with no button. Wins over the timeline's `collapsible`. |
+
+### ToggleGroupItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `T` |  |
+| `label?` | `string` |  |
+| `icon?` | `IconComponent` |  |
+| `disabled?` | `boolean` |  |
+| `aria-label?` | `string` | Required for icon-only items (no `label`). |
 
 ### ToolApproved
 
@@ -1015,6 +1425,25 @@ function writeDraft(key: string, text: string): void
 | `errorText?` | `string` | Message of a failed call (`output-error`). |
 | `durationMs?` | `number` | How long the call took, in milliseconds. |
 
+### TourStep
+
+| Field | Type | Notes |
+|---|---|---|
+| `target` | `string \| (() => HTMLElement \| null)` | The element the step points at: a CSS selector or a function returning it. |
+| `title` | `string` |  |
+| `body` | `string` |  |
+| `side?` | `Side` |  |
+
+### TreeNode
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `children?` | `TreeNode[]` | Loaded children. Omit and set `hasChildren` to load them on first expand. |
+| `hasChildren?` | `boolean` |  |
+| `disabled?` | `boolean` |  |
+
 ### UseDisplayOptionsConfig
 
 | Field | Type | Notes |
@@ -1024,3 +1453,11 @@ function writeDraft(key: string, text: string): void
 | `version?` | `number` | Bump it when the shape of the value changes: an older value is dropped unless `migrate` reads it. Default 1. |
 | `migrate?` | `(stored: unknown, from: number) => unknown` | Turns what an older version stored into the current shape; the result then goes through `parse` (or the field-by-field check) and is written back once as the current version. `from` is the stored `version`, or 0 for a value in another format under the same key (your app's own JSON, or plain text), so a preference the app kept before adopting the hook survives. Throwing gives the defaults. |
 | `parse?` | `(raw: unknown) => V \| undefined` | Replaces the field-by-field check: return the value to use, or `undefined` for the defaults. |
+
+### VirtualListHandle
+
+| Field | Type | Notes |
+|---|---|---|
+| `scrollToKey` | `(key: string \| number, options?: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean }) => Promise<boolean>` | Scrolls to the row with this key, even when it is far outside the rendered window or above rows that were just prepended, and resolves `true` once it sits there (its measured height included). Resolves `false` for a key that is not in the list and when the reader takes over (wheel, touch, key, scrollbar) before it lands. `highlight` sets `data-ca-flash` on the row for a moment. `smooth` eases over ~18 frames; it is ignored under `prefers-reduced-motion`. |
+| `scrollToBottom` | `(options?: { smooth?: boolean }) => Promise<void>` | Scrolls to the newest row and hands the tail back to `follow`. |
+| `isAtBottom` | `() => boolean` | The reader is at the end of the list (the same state `onatbottomchange` reports). |

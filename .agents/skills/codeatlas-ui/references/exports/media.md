@@ -83,7 +83,10 @@ function sortChapters(chapters: readonly Chapter[]): Chapter[]
 | `Chapter` | `interface Chapter { start: number; title: string; }` | A named point of the media. |
 | `Cue` | `interface Cue { start: number; end: number; text: string; }` | One caption: seconds from the start of the media. |
 | `FocusBehavior` | `type FocusBehavior = \| "no-focus-change" \| "focus-capturing-application" \| "focus-captured-surface";` |  |
+| `Region` | `interface Region { x: number; y: number; width: number; height: number; }` | A rectangle in picture pixels. |
 | `ScreenCaptureOptions` | `interface ScreenCaptureOptions { hint?: "motion" \| "detail"; cursor?: boolean; maxSize?: { w: number; h: number }; audio?: boolean; getDisplayMedia?: ((options: DisplayMediaStreamOptions) => Promise<MediaStream>) \| null; RTCPeerConnection?: new (config?: RTCConfiguration) => RTCPeerConnection; controller?: CaptureControllerLike \| null; focus?: FocusBehavior; preferH264?: boolean; debug?: (message: string, detail?: unknown) => void; }` |  |
+| `VideoChapter` | `type VideoChapter = Chapter;` |  |
+| `VideoTrack` | `interface VideoTrack { src: string; srclang: string; label: string; default?: boolean; }` | One caption file. `srclang` is a BCP 47 tag (`pt-BR`) and what the language list returns. |
 
 ### CaptureControllerLike
 
@@ -116,6 +119,15 @@ function sortChapters(chapters: readonly Chapter[]): Chapter[]
 | `end` | `number` |  |
 | `text` | `string` |  |
 
+### Region
+
+| Field | Type | Notes |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+| `width` | `number` |  |
+| `height` | `number` |  |
+
 ### ScreenCaptureOptions
 
 | Field | Type | Notes |
@@ -130,3 +142,12 @@ function sortChapters(chapters: readonly Chapter[]): Chapter[]
 | `focus?` | `FocusBehavior` | Focus behaviour to ask for after the capture starts. @default 'no-focus-change' |
 | `preferH264?` | `boolean` | Prefer H.264 when the peer connection is made (hardware decoders on TVs and boxes). @default false |
 | `debug?` | `(message: string, detail?: unknown) => void` | Where a non-fatal failure goes (a refused focus behaviour, a refused codec preference). @default console.debug |
+
+### VideoTrack
+
+| Field | Type | Notes |
+|---|---|---|
+| `src` | `string` |  |
+| `srclang` | `string` |  |
+| `label` | `string` |  |
+| `default?` | `boolean` | The language shown when captions are turned on. Default: the first track. |

@@ -49,4 +49,33 @@ function tapZone(x: number, rect: { left: number; width: number }, rtl?: boolean
 |---|---|---|
 | `Release` | `type Release = "tap" \| "hold" \| "close" \| "none";` | What a pointer release means: a tap on a half, the end of a hold, a swipe down, or nothing. |
 | `SegmentState` | `type SegmentState = "done" \| "active" \| "todo";` |  |
+| `StoryAuthor` | `interface StoryAuthor { id: string \| number; name: string; src?: string; seen?: boolean; tone?: 'info' \| 'success' \| 'warning' \| 'danger'; badge?: string; href?: string; ring?: 'dashed'; }` |  |
+| `StoryItem` | `interface StoryItem { src?: string; type?: 'image' \| 'video'; alt?: string; poster?: string; author?: string; avatar?: string; time?: string; caption?: string; duration?: number; }` |  |
 | `TapZone` | `type TapZone = "prev" \| "next";` |  |
+
+### StoryAuthor
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string \| number` |  |
+| `name` | `string` | Shown under the avatar and spoken as its name. |
+| `src?` | `string` | Photo URL; the initials show without it. |
+| `seen?` | `boolean` | `true` once every story of this author was watched: the ring turns quiet. |
+| `tone?` | `'info' \| 'success' \| 'warning' \| 'danger'` | Why it is highlighted: the colour of the ring. Without a `badge`, a word for it is part of the name. |
+| `badge?` | `string` | A short label on the ring's corner ("Live"), read after the name. |
+| `href?` | `string` | The cell is a link there, and `onselect` is not called. |
+| `ring?` | `'dashed'` | An invitation, not an author ("Add yours"): a dashed ring, a plus without `src`, nothing about stories. |
+
+### StoryItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `src?` | `string` | Picture or video address. Leave it out for a story drawn by the `content` snippet. |
+| `type?` | `'image' \| 'video'` | `image` (default) or `video`; a video sets its own length. |
+| `alt?` | `string` | Describes the picture; names the story for a screen reader. |
+| `poster?` | `string` | Video poster. |
+| `author?` | `string` | Who posted it, shown in the header. |
+| `avatar?` | `string` | Author photo URL. |
+| `time?` | `string` | When, already formatted: "2 h". |
+| `caption?` | `string` |  |
+| `duration?` | `number` | How long a picture stays, in ms. Default 5000. |

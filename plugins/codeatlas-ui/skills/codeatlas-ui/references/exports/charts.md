@@ -58,10 +58,12 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `MatrixHeatmapPoint` | `type MatrixHeatmapPoint = [x: number, y: number, value: number];` | [xIndex, yIndex, value] — matrix heatmap. |
 | `RadarIndicator` | `interface RadarIndicator { name: string; max: number; }` |  |
 | `RadarSeries` | `interface RadarSeries { name: string; values: number[]; color?: string; }` |  |
+| `RankedBarItem` | `interface RankedBarItem { label: string; value: number; color?: string; }` |  |
 | `ReferenceLine` | `interface ReferenceLine { axis: "x" \| "y"; value: number \| string; label?: string; dashed?: boolean; }` | A line across a `BarChart` or `LineChart`: a target, zero, "today". |
 | `SankeyLink` | `interface SankeyLink { source: string; target: string; value: number; }` | A flow from one named node to another; nodes are created from the names. |
 | `ScatterPoint` | `type ScatterPoint = [x: number, y: number] \| [x: number, y: number, size: number];` | x/y point, optionally with a third dimension for bubble sizing. |
 | `ScatterSeries` | `interface ScatterSeries { name: string; data: ScatterPoint[]; color?: string; }` |  |
+| `SegmentedBarItem` | `interface SegmentedBarItem { label: string; value: number; color?: string; }` |  |
 | `SparklineTrend` | `type SparklineTrend = "up" \| "down" \| "neutral";` |  |
 | `TreemapNode` | `interface TreemapNode { name: string; value?: number; children?: TreemapNode[]; color?: string; }` | One node of a treemap; a node with `children` is worth the sum of them, and its own `value` is ignored. |
 
@@ -134,6 +136,14 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `values` | `number[]` |  |
 | `color?` | `string` |  |
 
+### RankedBarItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `value` | `number` |  |
+| `color?` | `string` | A CSS colour for this bar. Wins over `colors`. |
+
 ### ReferenceLine
 
 | Field | Type | Notes |
@@ -158,6 +168,14 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `name` | `string` |  |
 | `data` | `ScatterPoint[]` |  |
 | `color?` | `string` |  |
+
+### SegmentedBarItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `value` | `number` |  |
+| `color?` | `string` | A CSS colour for this segment. Wins over the palette. |
 
 ### TreemapNode
 

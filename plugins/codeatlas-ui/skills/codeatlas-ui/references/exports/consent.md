@@ -27,4 +27,14 @@ function hostOf(uri: string): string
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `Permission` | `interface Permission { id: string \| number; label: string; description?: string; risk: Risk; }` |  |
 | `Risk` | `type Risk = "low" \| "medium" \| "high";` |  |
+
+### Permission
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string \| number` |  |
+| `label` | `string` |  |
+| `description?` | `string` | A plain sentence on what this lets the app do. |
+| `risk` | `Risk` |  |

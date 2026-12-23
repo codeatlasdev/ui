@@ -122,6 +122,7 @@ function wrapLines(text: string, maxWidth: number, size: number, measure?: Measu
 | `CanvasDoc` | `interface CanvasDoc { nodes: CanvasNode[]; edges: CanvasEdge[]; }` |  |
 | `Op` | `type Op = \| { op: "rect"; x: number; y: number; width: number; height: number; radius: number; fill?: string; fillOpacity?: number; stroke?: string; strokeWidth?: number; } \| { op: "ellipse"; cx: number; cy: number; rx: number; ry: number; fill?: string; fillOpacity?: number; stroke?: string; strokeWidth?: number; } \| { op: "path"; d: string; stroke: string; strokeWidth: number; fill?: string } \| { op: "text"; x: number; y: number; lines: string[]; size: number; lineHeight: number; color: string; align: "start" \| "middle"; weight?: number; };` |  |
 | `Palette` | `interface Palette { text: string; surface: string; border: string; presets: readonly [string, string, string, string, string, string]; }` | Plain colors (`#rrggbb`): a canvas and a file cannot read `var(--ca-brand-main)`. |
+| `Tool` | `type Tool = 'select' \| 'hand' \| 'sticky' \| 'rect' \| 'ellipse' \| 'text' \| 'pen';` |  |
 
 ### CanvasDoc
 

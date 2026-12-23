@@ -6,6 +6,7 @@ import type { ManifestComponent } from "./components.ts";
 import { exportDoc } from "./export-doc.ts";
 import { exportMembers, type ManifestExportMember, TYPE_FLAGS } from "./export-members.ts";
 import { API_ENTRIES, LIB } from "./paths.ts";
+import { svelteHost, svelteOf } from "./svelte-host.ts";
 
 export type ExportKind = "function" | "store" | "const" | "class" | "type";
 
@@ -129,14 +130,14 @@ function constType(type: ts.Type, at: ts.Node, checker: ts.TypeChecker): string 
 /** The documented exports, and every name each entry point exports (the static check's list of what exists). */
 export interface ExtractedExports {
 	exports: ManifestExport[];
-	/** Import specifier to every export name of that entry, re-exports of other packages and types declared in `.svelte` files included. */
+	/** Import specifier to every export name of that entry, re-exports of other packages included. */
 	names: Record<string, string[]>;
 }
 
 /** Every export of every entry that is not a component and is declared in this package. */
 export function extractExports(components: ManifestComponent[]): ExtractedExports {
 	const files = Object.values(API_ENTRIES).map((f) => join(LIB, f));
-	const program = ts.createProgram(files, {
+	const options: ts.CompilerOptions = {
 		target: ts.ScriptTarget.ESNext,
 		module: ts.ModuleKind.ESNext,
 		moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -144,7 +145,8 @@ export function extractExports(components: ManifestComponent[]): ExtractedExport
 		skipLibCheck: true,
 		noEmit: true,
 		types: [],
-	});
+	};
+	const program = ts.createProgram(files, options, svelteHost(options));
 	const checker = program.getTypeChecker();
 	const component = new Set(components.map((c) => `${c.import}:${c.name}`));
 	const out: ManifestExport[] = [];
@@ -162,13 +164,7 @@ export function extractExports(components: ManifestComponent[]): ExtractedExport
 			const decl = target.declarations?.[0];
 			const declFile = decl?.getSourceFile();
 			// Foreign (`@internationalized/date`, `clsx`, svelte) symbols are not this package's API.
-			if (
-				!decl ||
-				!declFile ||
-				declFile.fileName.includes("node_modules") ||
-				declFile.fileName.endsWith(".svelte")
-			)
-				continue;
+			if (!decl || !declFile || declFile.fileName.includes("node_modules")) continue;
 			const { kind, signature } = exportSignature(exported.name, decl, declFile, checker);
 			const members = exportMembers(decl, declFile, checker);
 			out.push({
@@ -178,7 +174,7 @@ export function extractExports(components: ManifestComponent[]): ExtractedExport
 				signature,
 				...exportDoc(decl, declFile),
 				...(members ? { members } : {}),
-				source: relative(LIB, declFile.fileName),
+				source: relative(LIB, svelteOf(declFile.fileName) ?? declFile.fileName),
 			});
 		}
 	}
