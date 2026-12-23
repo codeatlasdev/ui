@@ -177,6 +177,21 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
 
 <Demo title="Orders list" description="URL state, filters, selection, side panel, background refetch and totals." src={OrdersSrc}><Orders client:visible /></Demo>
 
+## Matching a design
+
+The look is set with variables, on `:root` or on a class you pass to the table, never by overriding `ca-*` parts:
+
+```css
+.ledger {
+  --ca-datatable-head-h: 2.25rem;
+  --ca-datatable-head-font-size: var(--ca-font-size-caption);
+  --ca-datatable-head-case: none;
+  --ca-datatable-cell-p: var(--ca-space-2) var(--ca-space-3);
+}
+```
+
+All of them: `--ca-datatable-card-gap` `--ca-datatable-card-label-size` `--ca-datatable-card-p` `--ca-datatable-card-title-size` `--ca-datatable-card-title-weight` `--ca-datatable-card-value-size` `--ca-datatable-cell-p` `--ca-datatable-compact-cell-py` `--ca-datatable-compact-head-h` `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius` `--ca-datatable-count-display` `--ca-datatable-empty-bg` `--ca-datatable-empty-min-h` `--ca-datatable-font-size` `--ca-datatable-gap` `--ca-datatable-head-bg` `--ca-datatable-head-case` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-font-weight` `--ca-datatable-head-h` `--ca-datatable-head-p` `--ca-datatable-head-tracking` `--ca-datatable-no-results-gap` `--ca-datatable-no-results-icon` `--ca-datatable-no-results-icon-bg` `--ca-datatable-no-results-icon-radius` `--ca-datatable-no-results-p` `--ca-datatable-no-results-sub-size` `--ca-datatable-no-results-title-size` `--ca-datatable-page-btn-bg` `--ca-datatable-page-btn-size` `--ca-datatable-page-radius` `--ca-datatable-page-size-bg` `--ca-datatable-page-size-h` `--ca-datatable-page-size-w` `--ca-datatable-search-bg` `--ca-datatable-search-font-size` `--ca-datatable-search-h` `--ca-datatable-search-w` `--ca-datatable-sort-gap` `--ca-datatable-sort-h` `--ca-datatable-sort-idle-opacity` `--ca-datatable-sort-p` `--ca-datatable-sort-radius` `--ca-datatable-tools-display` `--ca-datatable-tools-gap`.
+
 ## Selecting rows
 
 Give the table a `rowId` and either `bind:selected` (an array of ids) or `bulkActions`. Every row and phone card gets a checkbox; the header one (on cards, "Select all rows on this page") selects the current page and shows the mixed state when only part of it is selected. While something is selected, a bar below the table shows the count (also announced to screen readers), your actions and "Clear selection". On phones the bar stays at the bottom of the screen.

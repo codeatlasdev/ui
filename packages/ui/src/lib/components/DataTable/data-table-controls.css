@@ -6,11 +6,11 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ca-space-1-5);
-    height: var(--ca-control-height-sm);
+    height: var(--ca-datatable-control-h, var(--ca-control-height-sm));
     padding: 0 var(--ca-space-2-5);
     border: var(--ca-border-width) solid var(--ca-outline-default);
-    border-radius: var(--ca-radius-control);
-    background: transparent;
+    border-radius: var(--ca-datatable-control-radius, var(--ca-radius-control));
+    background: var(--ca-datatable-control-bg, transparent);
     cursor: pointer;
     font-size: var(--ca-font-size-body2);
     font-weight: var(--ca-font-weight-medium);

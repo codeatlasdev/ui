@@ -782,7 +782,7 @@
     .ca-datatable {
       display: flex;
       flex-direction: column;
-      gap: var(--ca-space-3);
+      gap: var(--ca-datatable-gap, var(--ca-space-3));
       min-height: 0;
       min-width: 0;
       flex: 1;
@@ -820,7 +820,7 @@
     .ca-datatable__table {
       width: 100%;
       border-collapse: collapse;
-      font-size: var(--ca-font-size-body2);
+      font-size: var(--ca-datatable-font-size, var(--ca-font-size-body2));
     }
 
     .ca-datatable__thead tr {
@@ -828,11 +828,13 @@
     }
 
     .ca-datatable__thead th {
-      height: var(--ca-control-height);
-      padding: 0 var(--ca-space-3);
+      height: var(--ca-datatable-head-h, var(--ca-control-height));
+      padding: var(--ca-datatable-head-p, 0 var(--ca-space-3));
       text-align: left;
       vertical-align: middle;
       white-space: nowrap;
+      font-size: var(--ca-datatable-head-font-size, inherit);
+      color: var(--ca-datatable-head-color, inherit);
     }
 
     .ca-datatable__tbody tr {
@@ -866,7 +868,7 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background: var(--ca-surface-raised);
+      background: var(--ca-datatable-head-bg, var(--ca-surface-raised));
       box-shadow: inset 0 calc(-1 * var(--ca-border-width)) 0 var(--ca-outline-subtle);
     }
     .ca-datatable__pin-end { width: var(--ca-touch-target); text-align: end; }
@@ -948,7 +950,7 @@
     .ca-datatable__grip:hover { background: var(--ca-action-hover); }
 
     .ca-datatable__tbody td {
-      padding: var(--ca-space-2-5) var(--ca-space-3);
+      padding: var(--ca-datatable-cell-p, var(--ca-space-2-5) var(--ca-space-3));
       vertical-align: middle;
       white-space: nowrap;
       color: var(--ca-text-primary);
@@ -957,13 +959,13 @@
     /* ── Empty panel (virgin) ─────────────────────────────────────────────── */
     .ca-datatable__empty-panel {
       flex: 1;
-      min-height: calc(var(--ca-space-24) * 3 - var(--ca-space-2));
+      min-height: var(--ca-datatable-empty-min-h, calc(var(--ca-space-24) * 3 - var(--ca-space-2)));
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: var(--ca-radius-lg);
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-raised);
+      background: var(--ca-datatable-empty-bg, var(--ca-surface-raised));
     }
 
     /* ── Filtered no-results ──────────────────────────────────────────────── */
@@ -971,28 +973,25 @@
       padding: 0;
       text-align: center;
     }
-
     .ca-datatable__no-results-inner {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-12) var(--ca-space-6);
+      gap: var(--ca-datatable-no-results-gap, var(--ca-space-2));
+      padding: var(--ca-datatable-no-results-p, var(--ca-space-12) var(--ca-space-6));
     }
-
     .ca-datatable__no-results-icon {
-      width: var(--ca-control-height-lg);
-      height: var(--ca-control-height-lg);
-      border-radius: 50%;
-      background: var(--ca-action-hover);
+      width: var(--ca-datatable-no-results-icon, var(--ca-control-height-lg));
+      height: var(--ca-datatable-no-results-icon, var(--ca-control-height-lg));
+      border-radius: var(--ca-datatable-no-results-icon-radius, 50%);
+      background: var(--ca-datatable-no-results-icon-bg, var(--ca-action-hover));
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--ca-text-hint);
     }
-
     .ca-datatable__no-results-title {
-      font-size: var(--ca-font-size-body1);
+      font-size: var(--ca-datatable-no-results-title-size, var(--ca-font-size-body1));
       font-family: var(--ca-font-display);
       font-weight: var(--ca-font-weight-heading);
       letter-spacing: var(--ca-heading-tracking);
@@ -1002,7 +1001,7 @@
     }
 
     .ca-datatable__no-results-sub {
-      font-size: var(--ca-font-size-body2);
+      font-size: var(--ca-datatable-no-results-sub-size, var(--ca-font-size-body2));
       color: var(--ca-text-secondary);
       margin: 0;
     }
@@ -1023,8 +1022,8 @@
     .ca-datatable__clear:hover { background: var(--ca-action-hover); }
 
     /* ── Compact density ──────────────────────────────────────────────────── */
-    .ca-datatable__table--compact .ca-datatable__thead th { height: var(--ca-control-height-sm); }
-    .ca-datatable__table--compact .ca-datatable__tbody td { padding-block: var(--ca-space-1); }
+    .ca-datatable__table--compact .ca-datatable__thead th { height: var(--ca-datatable-compact-head-h, var(--ca-control-height-sm)); }
+    .ca-datatable__table--compact .ca-datatable__tbody td { padding-block: var(--ca-datatable-compact-cell-py, var(--ca-space-1)); }
 
     /* ── Cards (below md) ─────────────────────────────────────────────────── */
     .ca-datatable__cards { display: flex; flex-direction: column; min-width: 0; }

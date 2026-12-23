@@ -45,7 +45,7 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 
 `import { useTableState } from "@codeatlasdev/ui/table"`
 
-Page, page size, sort, search and filters of a server-paged `DataTable`, kept in the URL (`page`, `pageSize`, `sortBy`, `sortDesc`, `search` and one param per filter). Spread `props` on the table and send `input` to the query. A new sort, search or filter returns to the first page. Call it during component init.
+Page, page size, sort, search and filters of a server-paged `DataTable`, kept in the URL (`page`, `pageSize`, `sortBy`, `sortDesc`, `search` and one param per filter). Spread `props` on the table and send `input` to the query. A new sort, search or filter returns to the first page. Call it during component init. ```svelte const table = useTableState({ sort: "createdAt", desc: true, filters: ["status"] }); <DataTable {...table.props} {columns} data={rows} {total} /> ```
 
 ```ts
 function useTableState<const F extends string = never>(options?: TableStateOptions<F>): { readonly props: { globalFilter: string; onGlobalFilterChange: (value: string) => void; pagination: PaginationState; onPaginationChange: (updater: Updater<PaginationState>) => void; sorting: SortingState; onSortingChange: (updater: Updater<SortingState>) => void; hasActiveFilters: boolean; onClearFilters: (() => void) | undefined; }; readonly input: { page: number; pageSize: number; sortBy: string; sortOrder: "asc" | "desc"; search: string | undefined; filters: Partial<Record<F, string[]>>; }; filter: (key: F) => string[]; setFilter: (key: F, values: string[]) => void; clearFilters: () => void; }

@@ -97,12 +97,14 @@
     }
 
     .ca-dt-pagination__select {
-      height: var(--ca-control-height-sm);
+      height: var(--ca-datatable-page-size-h, var(--ca-control-height-sm));
       padding: 0 var(--ca-space-1-5);
-      border-radius: var(--ca-radius-sm);
+      border-radius: var(--ca-datatable-page-radius, var(--ca-radius-sm));
       color: var(--ca-text-primary);
       font-size: var(--ca-font-size-caption);
       cursor: pointer;
+      width: var(--ca-datatable-page-size-w, auto);
+      background: var(--ca-datatable-page-size-bg, transparent);
     }
 
     .ca-dt-pagination__nav {
@@ -118,14 +120,14 @@
     }
 
     .ca-dt-pagination__btn {
-      width: var(--ca-space-7);
-      height: var(--ca-space-7);
+      width: var(--ca-datatable-page-btn-size, var(--ca-space-7));
+      height: var(--ca-datatable-page-btn-size, var(--ca-space-7));
       display: flex;
       align-items: center;
       justify-content: center;
       border: var(--ca-border-width) solid var(--ca-outline-default);
-      border-radius: var(--ca-radius-sm);
-      background: transparent;
+      border-radius: var(--ca-datatable-page-radius, var(--ca-radius-sm));
+      background: var(--ca-datatable-page-btn-bg, transparent);
       cursor: pointer;
       color: var(--ca-text-secondary);
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);

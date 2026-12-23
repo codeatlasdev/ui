@@ -42,19 +42,19 @@
     .ca-col-header {
       display: inline-flex;
       align-items: center;
-      gap: var(--ca-space-1);
-      height: var(--ca-space-7);
-      padding: 0 var(--ca-space-1-5);
+      gap: var(--ca-datatable-sort-gap, var(--ca-space-1));
+      height: var(--ca-datatable-sort-h, var(--ca-space-7));
+      padding: var(--ca-datatable-sort-p, 0 var(--ca-space-1-5));
       margin-left: calc(-1 * var(--ca-space-1-5));
       border: none;
       background: transparent;
       cursor: pointer;
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-semibold);
-      color: var(--ca-text-secondary);
-      text-transform: uppercase;
-      letter-spacing: var(--ca-overline-tracking);
-      border-radius: var(--ca-radius-sm);
+      font-size: var(--ca-datatable-head-font-size, var(--ca-font-size-caption));
+      font-weight: var(--ca-datatable-head-font-weight, var(--ca-font-weight-semibold));
+      color: var(--ca-datatable-head-color, var(--ca-text-secondary));
+      text-transform: var(--ca-datatable-head-case, uppercase);
+      letter-spacing: var(--ca-datatable-head-tracking, var(--ca-overline-tracking));
+      border-radius: var(--ca-datatable-sort-radius, var(--ca-radius-sm));
       transition: background var(--ca-paint-fast) var(--ca-ease-standard),
                   color var(--ca-paint-fast) var(--ca-ease-standard);
     }
@@ -65,7 +65,7 @@
     }
 
     :global(.ca-col-header__idle) {
-      opacity: 0.4;
+      opacity: var(--ca-datatable-sort-idle-opacity, 0.4);
     }
 }
 </style>

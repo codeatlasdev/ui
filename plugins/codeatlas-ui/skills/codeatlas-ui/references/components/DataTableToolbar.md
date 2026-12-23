@@ -29,3 +29,5 @@ Forwards other attributes to `<div>`.
 Parts: `ca-col-toggle__check` `ca-col-toggle__item` `ca-col-toggle__trigger` `ca-dt-toolbar` `ca-dt-toolbar__count` `ca-dt-toolbar__density` `ca-dt-toolbar__export` `ca-dt-toolbar__input` `ca-dt-toolbar__left` `ca-dt-toolbar__right` `ca-dt-toolbar__search` `ca-dt-toolbar__search-icon` `ca-dt-toolbar__spinner`
 
 Internal (may change in any release): `ca-spin`
+
+Variables: `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius` `--ca-datatable-count-display` `--ca-datatable-search-bg` `--ca-datatable-search-font-size` `--ca-datatable-search-h` `--ca-datatable-search-w` `--ca-datatable-tools-display` `--ca-datatable-tools-gap`
