@@ -4,6 +4,7 @@ import { valueFormatting } from "../option.js";
 import { withChartTheme } from "../theme.js";
 import type { CartesianSeries } from "../types.js";
 import { bandSeries, type Written } from "./band.js";
+import { categoryAxis } from "./category-axis.js";
 import { bar, curveOf, line } from "./one-series.js";
 import { whole } from "./whole-ticks.js";
 
@@ -97,21 +98,7 @@ export function build(
 		series.push(line(s, base, filled));
 	}
 
-	const title =
-		c.rowTitle || c.titleFormatter
-			? (p: any) =>
-					c.rowTitle
-						? c.rowTitle(p.value, p.seriesData?.[0]?.dataIndex ?? c.categories.indexOf(p.value))
-						: c.titleFormatter!(p.value)
-			: undefined;
-	const category = {
-		type: "category" as const,
-		data: c.categories,
-		...(c.hideCategories ? { show: false } : {}),
-		// The header of an axis tooltip is its axis pointer's label, shown or not.
-		...(title ? { axisPointer: { label: { formatter: title } } } : {}),
-		...(c.kind === "line" ? { boundaryGap: !!c.area || c.series.some(isBar) } : {}),
-	};
+	const category = categoryAxis(c, c.series.some(isBar));
 	const value = {
 		type: "value" as const,
 		// Long amounts lying side by side, or a chart too short for every tick: skip one, never overlap.
