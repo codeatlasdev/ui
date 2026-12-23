@@ -21,6 +21,7 @@
 	 */
 	import type { HTMLAttributes } from "svelte/elements";
 	import { scrollFocusable } from "../actions/scroll-focusable.js";
+  import './matrix-grid.css';
 
 	/** Other attributes go to the root `<div>`. */
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children" | "onselect"> {
@@ -140,85 +141,3 @@
 		</ul>
 	{/if}
 </div>
-
-<style>
-	.ca-matrix {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ca-space-2);
-		min-width: 0;
-	}
-	.ca-x-matrix-scroll {
-		overflow-x: auto;
-	}
-	table {
-		border-collapse: separate;
-		border-spacing: var(--ca-space-0-5);
-		font-size: var(--ca-font-size-caption);
-		font-variant-numeric: tabular-nums;
-		color: var(--ca-text-primary);
-	}
-	th {
-		font-weight: var(--ca-font-weight-semibold);
-		color: var(--ca-text-secondary);
-		white-space: nowrap;
-	}
-	th:first-child {
-		position: sticky;
-		inset-inline-start: 0;
-		z-index: 1;
-		background: var(--ca-surface-fill, var(--ca-bg-body));
-		text-align: start;
-		padding-inline-end: var(--ca-space-2);
-	}
-	td {
-		min-width: var(--ca-space-8);
-		height: var(--ca-space-8);
-		text-align: center;
-		border-radius: var(--ca-radius-sm);
-		white-space: nowrap;
-	}
-	[data-tone] {
-		--ca-x-tone: var(--ca-text-secondary);
-		background: color-mix(in oklab, var(--ca-x-tone) calc(8% + var(--ca-x-level, 1) * 24%), transparent);
-	}
-	[data-tone="success"] { --ca-x-tone: var(--ca-semantic-success); }
-	[data-tone="warning"] { --ca-x-tone: var(--ca-semantic-warning); }
-	[data-tone="error"] { --ca-x-tone: var(--ca-semantic-error); }
-	[data-tone="info"] { --ca-x-tone: var(--ca-semantic-info); }
-	[data-tone="brand"] { --ca-x-tone: var(--ca-brand-main); }
-	button {
-		display: block;
-		inline-size: 100%;
-		block-size: 100%;
-		padding: 0 var(--ca-space-1);
-		border: 0;
-		border-radius: inherit;
-		background: none;
-		color: inherit;
-		font: inherit;
-	}
-	button:hover { background: var(--ca-action-hover); }
-	button:focus-visible { outline: var(--ca-border-width-strong) solid var(--ca-brand-main); outline-offset: calc(-1 * var(--ca-border-width-strong)); }
-	.ca-x-matrix-detail {
-		margin: 0;
-		min-height: 1lh;
-		font-size: var(--ca-font-size-caption);
-		color: var(--ca-text-secondary);
-	}
-	.ca-x-matrix-legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--ca-space-1) var(--ca-space-4);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		font-size: var(--ca-font-size-caption);
-		color: var(--ca-text-secondary);
-	}
-	.ca-x-matrix-legend li { display: inline-flex; align-items: center; gap: var(--ca-space-1-5); }
-	.ca-x-matrix-legend span { display: grid; place-items: center; inline-size: var(--ca-space-4); block-size: var(--ca-space-4); border-radius: var(--ca-radius-xs); color: var(--ca-text-primary); }
-	@media (forced-colors: active) {
-		td[data-tone] { outline: var(--ca-border-width) solid CanvasText; }
-	}
-</style>
