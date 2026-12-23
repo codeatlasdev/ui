@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 461,
+	"count": 462,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5079",
-			"count": 106
+			"last": "5085",
+			"count": 107
 		},
 		{
 			"slug": "surfaces",
@@ -41304,6 +41304,91 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5085",
+			"group": "inputs",
+			"page": "money-input",
+			"variant": "Autosave",
+			"slug": "saving-in-place",
+			"title": "Saving in place",
+			"description": "",
+			"summary": "An amount and a number that save on blur and Enter.",
+			"use": "Editing one value in place without a form.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`class=\"stack\"`",
+				"`label=\"Balance\"`"
+			],
+			"tags": [
+				"money-input",
+				"autosave",
+				"inline edit",
+				"onsave"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"MoneyInput",
+					"NumberField"
+				],
+				"aliases": [
+					"autosave",
+					"inline edit"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"NumberField",
+				"MoneyInput"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"NumberField"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/forms",
+					"names": [
+						"MoneyInput"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#saving-in-place",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
