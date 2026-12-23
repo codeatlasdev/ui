@@ -37,6 +37,8 @@ The installed package outranks this file: `get_component("DateRangePicker")` (MC
 | `trigger?` | `'field' \| 'button'` | `'field'` | `field` (default): the segmented form field. `button`: one small button that shows the range and opens the same presets and calendar, for a toolbar or a report header. The button's name is the label and the range. |
 | `onchange?` | `(value: { start: DateOutput<V> \| undefined; end: DateOutput<V> \| undefined }) => void` |  |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
 Forwards other attributes to `<div>`.
 
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--sm` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__preset` `ca-date__presets` `ca-date__range-sep` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap`

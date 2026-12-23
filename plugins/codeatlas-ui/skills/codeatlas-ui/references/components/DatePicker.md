@@ -35,6 +35,8 @@ The installed package outranks this file: `get_component("DatePicker")` (MCP) an
 | `clearable?` | `boolean` | `false` | A "Clear date" button while there is a value: back to no date, `onchange(undefined)` (#1210). |
 | `onchange?` | `(value: DateOutput<V> \| undefined) => void` |  |  |
 
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
+
 Forwards other attributes to `<div>`.
 
 Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day` `ca-cal__grid` `ca-cal__head-cell` `ca-cal__header` `ca-cal__heading` `ca-cal__months` `ca-cal__nav` `ca-date` `ca-date--sm` `ca-date__clear` `ca-date__content` `ca-date__hint` `ca-date__hint--error` `ca-date__input` `ca-date__label` `ca-date__req` `ca-date__segment` `ca-date__trigger` `ca-date__wrap`
