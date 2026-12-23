@@ -2,7 +2,7 @@
 import { Button } from "@codeatlasdev/ui";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import SiteHeader from "~/components/site/SiteHeader.svelte";
-import TemplateShot from "~/components/templates/TemplateShot.svelte";
+import PageThumb from "~/components/gallery/PageThumb.svelte";
 import { screens, starters } from "~/data/templates";
 import Base from "~/layouts/Base.astro";
 import { SECTIONS } from "~/lib/nav";
@@ -29,7 +29,7 @@ import { SECTIONS } from "~/lib/nav";
 			<div class="tpl__starters">
 				{starters.map((s) => (
 					<article class="tpl__starter" aria-labelledby={`s-${s.id}`}>
-						<a class="tpl__shot" href={s.open} aria-label={`Open ${s.title}`}><TemplateShot client:load route={s.open} title={s.title} /></a>
+						<a class="tpl__shot" href={s.open} aria-label={`Open ${s.title}`}><PageThumb route={s.open} /></a>
 						<div class="tpl__starter-head">
 							<h3 id={`s-${s.id}`}>{s.title}</h3>
 							<p>{s.lead}</p>
@@ -68,7 +68,7 @@ import { SECTIONS } from "~/lib/nav";
 							{g.pages.map((p) => (
 								<li>
 									<a href={p.href}>
-										<span class="tpl__shot"><TemplateShot client:load route={p.href} title={p.title} /></span>
+										<span class="tpl__shot"><PageThumb route={p.href} /></span>
 										<span>{p.title}</span>
 									</a>
 								</li>

@@ -1,16 +1,28 @@
 ---
 import Gallery from "~/components/gallery/Gallery.svelte";
+import { groupLabel } from "~/components/gallery/labels";
 import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
+import { PAGE, toCard, viewerHref } from "~/lib/gallery-card";
 import { ITEMS } from "~/lib/gallery-items";
 import { SECTIONS } from "~/lib/nav";
 import catalog from "../../../public/api/v1/catalog.json";
 import type { IndexEntry } from "../../../../packages/ui/scripts/index-build";
+import { chipCounts } from "../../../../packages/ui/scripts/index-search";
 import index from "../../../public/api/v1/index.json";
 
-// Only what a card renders: the full catalog (imports, needs, spec, ...) stays in the API.
 const groups = [...catalog.groups.map((g) => g.slug), "pages"];
+const byGroup = groups.map((slug) => ({ slug, items: ITEMS.filter((i) => i.group === slug) }));
+// The first cards and the numbers. The rest is /gallery/cards.json, fetched when a search or a scroll needs it.
+const start = {
+	cards: ITEMS.slice(0, PAGE).map(toCard),
+	total: ITEMS.length,
+	pages: ITEMS.filter((i) => i.route).length,
+	groups: Object.fromEntries(byGroup.map((g) => [g.slug, g.items.length])),
+	// The list of the ~200 components is not shown, only searched.
+	counts: { ...chipCounts(index.entries as IndexEntry[]), component: {} },
+};
 ---
 <Base
 	title="Svelte 5 components and examples"
@@ -18,7 +30,25 @@ const groups = [...catalog.groups.map((g) => g.slug), "pages"];
 	skipLink={false}
 >
 	<SiteDocsShell client:load sections={SECTIONS} active="gallery" pathname={Astro.url.pathname}>
-		<Gallery client:load elements={ITEMS} {groups} entries={index.entries as IndexEntry[]} />
+		<Gallery client:load {groups} {start} />
+		<details class="gx-names">
+			<summary>All {ITEMS.length} by name</summary>
+			{byGroup.map((g) => (
+				<section aria-labelledby={`names-${g.slug}`}>
+					<h2 id={`names-${g.slug}`}>{groupLabel(g.slug)}</h2>
+					<ul>{g.items.map((i) => <li><a href={viewerHref(i.id)}>{i.title}</a></li>)}</ul>
+				</section>
+			))}
+		</details>
 	</SiteDocsShell>
 	<SiteFooter />
 </Base>
+
+<style>
+	.gx-names { margin-block-start: var(--ca-space-10); }
+	.gx-names summary { min-block-size: var(--ca-touch-target); align-content: center; font-weight: var(--ca-font-weight-semibold); }
+	.gx-names h2 { margin: var(--ca-space-6) 0 var(--ca-space-2); font-size: var(--ca-font-size-h6); }
+	.gx-names ul { list-style: none; margin: 0; padding: 0; columns: 14rem; column-gap: var(--ca-space-6); }
+	.gx-names a { display: block; padding-block: var(--ca-space-1-5); color: var(--ca-text-secondary); text-decoration: none; }
+	.gx-names a:hover { color: var(--ca-brand-text); text-decoration: underline; }
+</style>

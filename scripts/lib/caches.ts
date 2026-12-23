@@ -42,6 +42,14 @@ export const STORES: Store[] = [
 		maxAgeHours: 30 * 24,
 		maxBytes: 256 * MB,
 	},
+	// Pictures of the full pages (site/scripts/page-shots.ts): two per page, ~60 KB each; a library change replaces them all.
+	{
+		name: "page shots",
+		dir: join(tmp, "ca-page-shots"),
+		match: /^[0-9a-f]{64}\.png$/,
+		maxAgeHours: 30 * 24,
+		maxBytes: 64 * MB,
+	},
 	// Playwright's per-launch directories: empty or a few KB, never removed by Playwright itself.
 	{
 		name: "playwright tracing",

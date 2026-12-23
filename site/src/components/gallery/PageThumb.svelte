@@ -1,86 +1,61 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { PAGE_SHOT, pageShot } from "~/lib/page-shot";
 	import { stageUrl } from "./stage-protocol";
 
-	interface Props {
-		route: string;
-		title: string;
-		scheme: "light" | "dark";
-	}
-	let { route, title, scheme }: Props = $props();
+	/** A full page drawn small: `/templates/app/dashboard/`. A picture only, so the link around it carries the name. */
+	let { route }: { route: string } = $props();
 
-	// The page is laid out at a real desktop width and scaled down to the card.
-	const WIDTH = 1280;
-	const HEIGHT = 800;
-
-	let host = $state<HTMLElement>();
-	let near = $state(false);
-	let boxWidth = $state(0);
-	// Cover the box: fill the width, and if the page is then shorter than the box, scale up to fill it.
-	let boxHeight = $state(0);
-	const scale = $derived(boxWidth > 0 ? Math.max(boxWidth / WIDTH, boxHeight / HEIGHT) : 0.2);
-
-	// Same rule as demo previews: the iframe exists only while the card is near the viewport.
-	onMount(() => {
-		if (!host) return;
-		const r = host.getBoundingClientRect();
-		boxWidth = r.width;
-		boxHeight = r.height;
-		const ro = new ResizeObserver(([e]) => {
-			boxWidth = e.contentRect.width;
-			boxHeight = e.contentRect.height;
-		});
-		ro.observe(host);
-		const io = new IntersectionObserver((entries) => (near = entries.some((e) => e.isIntersecting)), {
-			rootMargin: "200px",
-		});
-		io.observe(host);
-		return () => {
-			ro.disconnect();
-			io.disconnect();
-		};
-	});
+	const SCHEMES = ["light", "dark"] as const;
+	// The build takes the pictures (scripts/page-shots.ts). They were live pages in iframes: each one loaded and ran a
+	// whole app to fill a thumbnail, and a phone ran out of memory (#2769). `astro dev` has no pictures and keeps those.
+	const live = import.meta.env.DEV;
 </script>
 
-<div class="thumb" bind:this={host} style="--thumb-scale:{scale}">
-	{#if near}
-		<!-- A picture of the page, not a second copy to tab through: inert and out of the a11y tree. -->
-		<iframe
-			class="thumb__frame"
-			src={stageUrl(route, { scheme })}
-			title={`${title} thumbnail`}
-			loading="lazy"
-			tabindex="-1"
-			aria-hidden="true"
-			inert
-		></iframe>
-	{/if}
+<div class="thumb" aria-hidden="true">
+	{#each SCHEMES as scheme (scheme)}
+		{#if live}
+			<iframe class="thumb__page thumb__page--{scheme}" src={stageUrl(route, { scheme })} title="" loading="lazy" tabindex="-1" inert></iframe>
+		{:else}
+			<img class="thumb__shot thumb__shot--{scheme}" src={pageShot(route, scheme)} alt="" loading="lazy" decoding="async" width={PAGE_SHOT.width} height={PAGE_SHOT.height} />
+		{/if}
+	{/each}
 </div>
 
 <style>
 	.thumb {
+		container-type: size;
 		position: relative;
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
 		background: var(--ca-surface-sunken, var(--ca-surface-raised));
 	}
-	.thumb__frame {
-		--thumb-frame-width: 1280px;
-		--thumb-frame-height: 800px;
+	.thumb__shot {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top left;
+	}
+	/* The one that is not shown is not downloaded: a lazy image or frame with no box never loads. */
+	:global(:root.dark) .thumb__shot--light,
+	:global(:root:not(.dark)) .thumb__shot--dark,
+	:global(:root.dark) .thumb__page--light,
+	:global(:root:not(.dark)) .thumb__page--dark {
+		display: none;
+	}
+	.thumb__page {
+		--thumb-page-width: 1280px;
+		--thumb-page-height: 800px;
 		position: absolute;
 		inset-block-start: 0;
 		inset-inline-start: 0;
-		width: var(--thumb-frame-width);
-		height: var(--thumb-frame-height);
+		width: var(--thumb-page-width);
+		height: var(--thumb-page-height);
 		border: 0;
-		transform: scale(var(--thumb-scale));
+		/* The width of the box over the width of the page, as a number. */
+		transform: scale(max(tan(atan2(100cqw, var(--thumb-page-width))), tan(atan2(100cqh, var(--thumb-page-height)))));
 		transform-origin: top left;
 		pointer-events: none;
-	}
-	:global([dir="rtl"]) .thumb__frame {
-		inset-inline-start: auto;
-		inset-inline-end: 0;
-		transform-origin: top right;
 	}
 </style>
