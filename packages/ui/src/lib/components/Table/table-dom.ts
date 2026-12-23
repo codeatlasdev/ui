@@ -1,6 +1,6 @@
 // What `SimpleTable` (Table.svelte) measures and writes on its `<table>` in the browser: attachments, each
 // returning its cleanup. Body rows are `tbody tr` minus group heads (`TableGroupRow`), which are not data rows.
-const BODY_ROWS = "tbody tr:not(.ca-table-group)";
+const BODY_ROWS = "tbody:not(.ca-table-empty-body) tr:not(.ca-table-group), tfoot tr";
 
 /**
  * Pinned columns: column N sits at the summed width of the N-1 before it. Widths change with content, so they
@@ -92,4 +92,10 @@ export function headHeight(table: HTMLTableElement) {
 		ro.disconnect();
 		table.style.removeProperty("--ca-table-head-block");
 	};
+}
+
+/** The `empty` cell spans the columns of the header. */
+export function spanHead(cell: HTMLTableCellElement) {
+	const heads = cell.closest("table")?.querySelector("thead tr:last-child")?.children.length;
+	cell.colSpan = heads || 1;
 }

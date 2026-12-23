@@ -1180,7 +1180,7 @@ Tokens: `--ca-switch-{track-width,track-height,padding,border-width,border-color
 
 ## Table
 
-`.ca-table` `.ca-table--bare` `.ca-table--cards` `.ca-table--compact` `.ca-table--no-hover` `.ca-table--pinned` `.ca-table--sentence` `.ca-table-empty` `.ca-table-group` `.ca-table-group__chevron` `.ca-table-group__count` `.ca-table-group__toggle` `.ca-table-root` `.ca-table-root--cards` `.ca-table-root--static` `.ca-table-row--interactive` `.ca-table-sort` `.ca-table-sort__icon` `.ca-table-wrap` `.ca-table-wrap--cards` `.ca-user-cell` `.ca-user-cell__email` `.ca-user-cell__info` `.ca-user-cell__name`
+`.ca-table` `.ca-table--bare` `.ca-table--cards` `.ca-table--compact` `.ca-table--no-hover` `.ca-table--pinned` `.ca-table--sentence` `.ca-table--sticky-foot` `.ca-table-empty` `.ca-table-empty-body` `.ca-table-group` `.ca-table-group__chevron` `.ca-table-group__count` `.ca-table-group__toggle` `.ca-table-root` `.ca-table-root--cards` `.ca-table-root--static` `.ca-table-row--interactive` `.ca-table-sort` `.ca-table-sort__icon` `.ca-table-wrap` `.ca-table-wrap--cards` `.ca-user-cell` `.ca-user-cell__email` `.ca-user-cell__info` `.ca-user-cell__name`
 
 ## DocumentTabs
 

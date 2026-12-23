@@ -16,14 +16,15 @@ The installed package outranks this file: `get_component("SimpleTable")` (MCP) a
 | `stickyColumns?` | `number` | `0` | Pins the first N columns to the left while the table scrolls horizontally (checkbox + primary column). Needs `scroll="none"` inside a scroller you own, or the default `x`. |
 | `headerCase?` | `'upper' \| 'sentence'` | `'upper'` | `upper` (default): micro uppercase labels. `sentence`: regular-size labels in their own case. |
 | `hover?` | `boolean` | `true` | `true` (default): body rows tint on hover and show a pointer. `false`: no tint and no pointer on a plain row (an interactive `TableRow onactivate` keeps its pointer and focus ring). |
+| `stickyFooter?` | `boolean` | `false` | Keeps the `tfoot` in view while the body scrolls under it. |
 
-Snippets: `children`
+Snippets: `children`; `empty`: Shown across all columns when there is no body row.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'aria-busy' \| 'role' \| 'aria-label' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-card` `ca-card--flush` `ca-table` `ca-table--bare` `ca-table--cards` `ca-table--compact` `ca-table--no-hover` `ca-table--pinned` `ca-table--sentence` `ca-table-group` `ca-table-root` `ca-table-root--cards` `ca-table-root--static`
+Parts: `ca-card` `ca-card--flush` `ca-table` `ca-table--bare` `ca-table--cards` `ca-table--compact` `ca-table--no-hover` `ca-table--pinned` `ca-table--sentence` `ca-table--sticky-foot` `ca-table-empty` `ca-table-empty-body` `ca-table-group` `ca-table-root` `ca-table-root--cards` `ca-table-root--static`
 
 Variables: `--ca-pin-1` `--ca-pin-2` `--ca-pin-3` `--ca-pin-4` `--ca-pin-5` `--ca-pin-6` `--ca-table-bg` `--ca-table-cell-color` `--ca-table-cell-px` `--ca-table-cell-py` `--ca-table-group-accent` `--ca-table-head-bg` `--ca-table-head-font-size` `--ca-table-head-h` `--ca-table-head-py` `--ca-table-head-weight` `--ca-table-row-bg` `--ca-table-row-h`
 

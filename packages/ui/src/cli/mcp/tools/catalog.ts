@@ -1,6 +1,7 @@
 /** ca-ui-mcp tools: get_recipe, list_components, get_component, get_export. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { ALSO_CALLED } from "../../check/import-fix.ts";
 import { demos, fail, manifest, recipes, text } from "../data.ts";
 import { args, didYouMean, squash } from "../input.ts";
 import { findRecipes, recipePages } from "../recipe-match.ts";
@@ -60,7 +61,9 @@ export function registerCatalogTools(server: McpServer): void {
 			inputSchema: args({ name: z.string() }),
 		},
 		({ name }) => {
-			const hits = manifest.components.filter((c) => squash(c.name) === squash(name));
+			const wanted =
+				Object.entries(ALSO_CALLED).find(([also]) => squash(also) === squash(name))?.[1] ?? name;
+			const hits = manifest.components.filter((c) => squash(c.name) === squash(wanted));
 			if (!hits.length) {
 				const other = manifest.exports.some((e) => squash(e.name) === squash(name));
 				return fail(

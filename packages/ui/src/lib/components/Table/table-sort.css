@@ -1,0 +1,28 @@
+/* The sortable header button of a SimpleTable (TableSortHeader). */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* ── Sortable header button (TableSortHeader) ── */
+  .ca-table .ca-table-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ca-space-1);
+    min-height: var(--ca-space-6);
+    padding: 0 var(--ca-space-1-5);
+    margin-inline-start: calc(-1 * var(--ca-space-1-5));
+    border: none;
+    border-radius: var(--ca-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  .ca-table .ca-table-sort:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
+  .ca-table th[aria-sort] .ca-table-sort { color: var(--ca-text-primary); }
+  .ca-table .ca-table-sort__icon { flex: none; opacity: 0.4; }
+  .ca-table th[aria-sort] .ca-table-sort__icon { opacity: 1; }
+  /* Numeric columns (#683): the label and its arrow at the end, aligned with the values. */
+  .ca-table th.ca-table-sort-th--end { text-align: end; }
+  .ca-table th.ca-table-sort-th--end .ca-table-sort { flex-direction: row-reverse; margin-inline: 0 calc(-1 * var(--ca-space-1-5)); }
+}

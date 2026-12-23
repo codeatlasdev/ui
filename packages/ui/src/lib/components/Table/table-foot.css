@@ -1,0 +1,43 @@
+/* SimpleTable totals (`<tfoot>`) and the `empty` row. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-table.ca-table tfoot td {
+    border-block-start: var(--ca-border-width) solid var(--ca-outline-default);
+    border-block-end: none;
+    color: var(--ca-text-primary);
+    font-weight: var(--ca-font-weight-semibold);
+  }
+  .ca-table--sticky-foot tfoot td {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    background: var(--ca-table-head-bg, var(--ca-table-bg, var(--ca-surface-base)));
+  }
+  .ca-table.ca-table:has(> tbody:not(.ca-table-empty-body) > tr) > .ca-table-empty-body { display: none; }
+
+  @container (max-width: 599.98px) {
+    table.ca-table.ca-table--cards tfoot { display: block; }
+    table.ca-table.ca-table--cards tfoot tr {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--ca-space-1) var(--ca-space-6);
+      padding: var(--ca-space-3) var(--ca-space-4);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
+      border-radius: var(--ca-radius-md);
+    }
+    table.ca-table.ca-table--cards tfoot td {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      padding: var(--ca-space-1) 0;
+      border: none;
+    }
+    table.ca-table.ca-table--cards tfoot td[data-label]::before {
+      content: attr(data-label);
+      font-size: var(--ca-font-size-micro);
+      color: var(--ca-text-hint);
+      text-transform: uppercase;
+    }
+    table.ca-table.ca-table--cards tfoot td.num { text-align: start; }
+  }
+}
