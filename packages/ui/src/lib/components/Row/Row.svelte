@@ -15,8 +15,10 @@
   interface Props extends Omit<ComponentProps<typeof Flex>, 'gap' | 'align' | 'justify' | 'wrap' | 'class' | 'children' | 'direction'> {
     /** Pixels (a multiple of 2px on the spacing scale: 8 → step 2) or a spacing step string. */
     gap?:     number | Space;
-    align?:   string;
-    justify?: string;
+    /** The names of `Flex` or the CSS ones (`flex-start`). Another value is ignored, with a warning in development. */
+    align?:   Align | (string & {});
+    /** The names of `Flex` or the CSS ones (`space-between`). Another value is ignored, with a warning in development. */
+    justify?: Justify | (string & {});
     wrap?:    boolean;
     class?:   string;
     children?: Snippet;
@@ -30,7 +32,12 @@
 
   // Row used to default to flex-start alignment; Flex leaves it to the browser (stretch).
   const FLEX: Record<string, Align | undefined> = { 'flex-start': 'start', start: 'start', 'flex-end': 'end', end: 'end', center: 'center', stretch: 'stretch', baseline: 'baseline' };
-  const JUSTIFY: Record<string, Justify | undefined> = { 'flex-start': 'start', start: 'start', 'flex-end': 'end', end: 'end', center: 'center', 'space-between': 'between', 'space-around': 'around', 'space-evenly': 'evenly' };
+  const JUSTIFY: Record<string, Justify | undefined> = { 'flex-start': 'start', start: 'start', 'flex-end': 'end', end: 'end', center: 'center', 'space-between': 'between', 'space-around': 'around', 'space-evenly': 'evenly', between: 'between', around: 'around', evenly: 'evenly' };
+
+  $effect.pre(() => {
+    for (const [prop, value, names] of [['align', align, FLEX], ['justify', justify, JUSTIFY]] as const)
+      if (value && !names[value]) devWarn(`row-${prop}-${value}`, `<Row ${prop}="${value}"> is not one of ${Object.keys(names).join(', ')} and is ignored.`);
+  });
 
   // A pixel gap becomes the step of the same size (px / 4); one off the scale is dropped, with a warning.
   const step = $derived.by(() => {
