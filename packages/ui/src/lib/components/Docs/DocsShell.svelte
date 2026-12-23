@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './docs-toc-inline.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
   import type { Snippet } from 'svelte';
@@ -302,26 +303,11 @@
     /* The column's padding is the one gap above the index (#1790): the rail's own top padding would add 24px. */
     .ca-docs-toc :global(.ca-toc--rail) { padding-top: 0; }
 
-    :global(.ca-docs-toc-inline) { display: none; }
-
     /* ── Responsive ─────────────────────────────────────────────────────── */
 
     @media (max-width: 1199.98px) {
       .ca-docs { display: block; }
       .ca-docs-toc { display: none; }
-      /* Docked under the header (#1348): edge to edge, no card, the header's surface and a hairline. The index
-         text sits on the article's edge, and the main's top padding is the one gap before the content. */
-      .ca-docs-main :global(.ca-docs-toc-inline) {
-        display: block;
-        margin: calc(var(--x-docs-pt) * -1) calc(var(--x-docs-pr) * -1) var(--x-docs-pt) calc(var(--x-docs-pl) * -1);
-        border: none;
-        border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-        border-radius: 0;
-        background: var(--ca-surface-base);
-      }
-      .ca-docs-main :global(.ca-docs-toc-inline summary) {
-        padding-inline: var(--x-docs-pl) var(--x-docs-pr);
-      }
       .ca-docs-sidebar { display: none; }
     }
 

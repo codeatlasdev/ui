@@ -966,14 +966,14 @@
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-secondary);
     }
+    /* The floor is 16px under a touch pointer: iOS zooms the page into a smaller field. */
     .ca-datatable__sort select {
       flex: 1;
-      min-width: 0;
-      min-height: var(--ca-touch-target);
+      min-width: 0; min-height: var(--ca-touch-target);
       padding: 0 var(--ca-space-2);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
       color: var(--ca-text-primary);
-      font: inherit;
+      font: inherit; font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body2));
     }
     .ca-datatable__group-bar { background: var(--ca-surface-sunken, var(--ca-action-hover)); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); font-weight: var(--ca-font-weight-semibold); font-size: var(--ca-font-size-label); color: var(--ca-text-secondary); }
 }

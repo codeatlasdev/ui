@@ -6,32 +6,24 @@ import {
 	markEntry,
 	type OverlayBridge,
 	type OverlayHistoryAdapter,
+	overlayStep,
+	traverse,
 } from "./overlay-history-entry.js";
+import { watchLeaving } from "./overlay-history-leaving.js";
 
 /** The bridge's parameter and return types, part of its public API. */
 export type { OverlayBridge, OverlayHistoryAdapter };
 
 /**
- * Overlay history: the browser's Back (Android hardware Back, the iOS edge swipe, an installed
- * PWA's Back) closes the topmost modal layer instead of leaving the page.
- *
- * One history entry per open modal layer (Dialog, AlertDialog, Sheet, Drawer, MobilePane,
- * CommandPalette, Lightbox; a layer opts out with `history={false}`). Popovers, menus and hints
- * never enter history. Closing a layer by button, Escape or scrim consumes its entry, so the
- * history length is the same after open + close as before.
- *
- * Opt-in at app level: nothing happens until `bridgeOverlaysToHistory()` runs (SvelteKit mounts
- * `<OverlayHistory />` from `@codeatlasdev/ui/kit`; Astro and plain Vite call it once).
- */
-
-/** What the bridge has to do to bring the history entries in line with the open layers. */
-export function overlayStep(open: number, entries: number): "push" | "pop" | "idle" {
-	return open > entries ? "push" : open < entries ? "pop" : "idle";
-}
-
-/**
- * Keeps one history entry per open modal layer. Returns the function that stops it.
+ * Keeps one history entry per open modal layer, so the browser's Back (Android hardware Back, the iOS edge swipe, an
+ * installed PWA's Back) closes the topmost one instead of leaving the page. Returns the function that stops it.
  * Pass an `adapter` to push through a router (SvelteKit's shallow routing) instead of `pushState`.
+ *
+ * Modal layers are Dialog, AlertDialog, Sheet, Drawer, MobilePane, CommandPalette and Lightbox; one opts out with
+ * `history={false}`. Popovers, menus and hints never enter history. Closing a layer by button, Escape or scrim consumes
+ * its entry, so the history length is the same after open + close as before.
+ *
+ * Opt-in at app level: SvelteKit mounts `<OverlayHistory />` from `@codeatlasdev/ui/kit`; Astro and plain Vite call it once.
  */
 export function bridgeOverlaysToHistory(
 	adapter: OverlayHistoryAdapter = historyAdapter
@@ -73,7 +65,7 @@ export function bridgeOverlaysToHistory(
 			const pop = Promise.withResolvers<void>();
 			traversing = { key: target, landed: pop.resolve };
 			try {
-				await nav.traverseTo(target).finished;
+				await traverse(target);
 				// Chromium settles `finished` before it fires the `popstate`, WebKit after. Pushing between the two
 				// makes the late `popstate` look like the user's Back on the new entry (#2208).
 				await atMostASecond(pop.promise);
@@ -89,11 +81,13 @@ export function bridgeOverlaysToHistory(
 	function step() {
 		if (!running) work = settle();
 	}
+	const leaving = watchLeaving(step);
 
 	async function settle() {
 		running = true;
 		try {
 			for (;;) {
+				if (open < entries && (await leaving.soon())) break;
 				const action = overlayStep(open, entries);
 				if (action === "idle" || stopped) break;
 				if (action === "push") {
@@ -158,6 +152,7 @@ export function bridgeOverlaysToHistory(
 
 	const stop = () => {
 		stopped = true;
+		leaving.stop();
 		offLayers();
 		window.removeEventListener("popstate", onPop);
 	};

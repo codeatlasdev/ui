@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { overlayStep } from "../../src/lib/utils/overlay-history.ts";
+import { overlayStep } from "../../src/lib/utils/overlay-history-entry.ts";
 
 // One history entry per open modal layer: the bridge pushes when a layer opened, pops when one
 // closed without Back, and does nothing when the counts agree.

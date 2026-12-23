@@ -1,0 +1,35 @@
+/* "On this page" of DocsShell below the width of its side column. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+	.ca-docs-main .ca-docs-toc-inline {
+		display: none;
+	}
+	@media (max-width: 1199.98px) {
+		/* Docked under the header (#1348) and staying there (#2779): edge to edge, no card, the header's surface and a
+		   hairline. The index text sits on the article's edge, and the main's top padding is the one gap before the content. */
+		.ca-docs-main .ca-docs-toc-inline {
+			display: block;
+			position: sticky;
+			top: calc(var(--ca-docs-header-h) + var(--ca-safe-top));
+			z-index: var(--ca-z-sticky);
+			margin: calc(var(--x-docs-pt) * -1) calc(var(--x-docs-pr) * -1) var(--x-docs-pt) calc(var(--x-docs-pl) * -1);
+			border: none;
+			border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+			border-radius: 0;
+			background: var(--ca-surface-base);
+		}
+		.ca-docs-toc-inline summary {
+			padding-inline: var(--x-docs-pl) var(--x-docs-pr);
+		}
+		/* The bar does not leave the screen, so an index longer than it scrolls inside. */
+		.ca-docs-toc-inline nav {
+			max-height: calc(var(--ca-vh) - var(--ca-docs-header-h) - var(--ca-safe-top) - var(--ca-touch-target) - var(--ca-safe-bottom));
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+		/* A heading of the index lands below both bars. */
+		:root:has(.ca-docs-toc-inline) {
+			scroll-padding-top: calc(var(--ca-docs-header-h) + var(--ca-safe-top) + var(--ca-touch-target) + var(--ca-space-6));
+		}
+	}
+}

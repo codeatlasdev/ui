@@ -1,6 +1,7 @@
 // Helpers of the running app (history, performance, routes, shortcuts, sound, tab memory), re-exported by the root.
 export type { OverlayBridge, OverlayHistoryAdapter } from "./overlay-history.js";
-export { bridgeOverlaysToHistory, overlayStep } from "./overlay-history.js";
+export { bridgeOverlaysToHistory } from "./overlay-history.js";
+export { overlayStep } from "./overlay-history-entry.js";
 export type { PerfMode, PerfPreference, PerfSignals } from "./perf.js";
 export { lowPerformance } from "./perf.js";
 export type { QuietHours } from "./quiet-hours.js";

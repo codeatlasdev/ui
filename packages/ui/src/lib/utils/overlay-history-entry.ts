@@ -22,6 +22,18 @@ export interface OverlayBridge {
 	unwind(): Promise<void>;
 }
 
+/** What the bridge has to do to bring the history entries in line with the open layers. */
+export function overlayStep(open: number, entries: number): "push" | "pop" | "idle" {
+	return open > entries ? "push" : open < entries ? "pop" : "idle";
+}
+
+/** Goes to the entry `key`. `committed` rejects along with `finished` when a link or Back overtakes it: one error, not two. */
+export async function traverse(key: string) {
+	const { committed, finished } = window.navigation.traverseTo(key);
+	committed?.catch(() => {});
+	await finished;
+}
+
 /** Waits for a `popstate` that is on its way; a browser that never fires it must not stop the bridge. */
 export async function atMostASecond(arrival: Promise<void>) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
