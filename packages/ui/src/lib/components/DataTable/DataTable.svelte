@@ -227,7 +227,7 @@
 
   // In simple mode, filter + sort + paginate data locally
   const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting, rowId) : data);
-  const shownTotal = knownTotal(() => (isSimple ? resolvedData.length : (total ?? data.length)), () => isLoading);
+  const shownTotal = knownTotal(() => (isSimple ? resolvedData.length : (total ?? data.length)), () => (loading ?? query?.isPending ?? isLoading) || (query?.isError && data.length === 0));
 
   // ── Callbacks ─────────────────────────────────────────────────────────────
   function handleFilterChange(v: string) {
@@ -318,7 +318,7 @@
   const rows         = $derived(table.getRowModel().rows);
 
   const load = createLoading<TData>(() => ({ query, loading, refreshing, isLoading, shown: rows.length }));
-  warnReorder<TData>(() => ({ data, server: !isSimple, rowId, sorting: resolvedSorting, pagination: resolvedPagination, filter: resolvedFilter, stale: load.stale }));
+  warnReorder<TData>(() => ({ data, server: !isSimple && !onReorder, rowId, sorting: resolvedSorting, pagination: resolvedPagination, filter: resolvedFilter, stale: load.stale }));
 
   // ── Selection ─────────────────────────────────────────────────────────────
   const selectable = $derived(!!rowId && (selected !== undefined || !!bulkActions));
@@ -484,7 +484,7 @@
     {@render children?.()}
   </DataTableToolbar>
 
-  {#if isEmpty && !load.pending && query?.isError}
+  {#if data.length === 0 && !load.pending && query?.isError}
     <div class="ca-datatable__empty-panel">
       <QueryError title={labels?.error} onretry={query.refetch ? () => query.refetch?.() : undefined} />
     </div>
@@ -497,7 +497,7 @@
     <div class="ca-datatable__glass">
       {#if load.working}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
       {#if cards}
-        <div class="ca-datatable__cards" aria-busy={load.busy}>
+        <div class={['ca-datatable__cards', { 'ca-datatable__cards--busy': load.working }]} aria-busy={load.busy}>
           {#if mobileSort && sortable.length}
             <label class="ca-datatable__sort">
               <span>{t().dataTable.sortBy}</span>
@@ -552,7 +552,7 @@
       <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
-        class="ca-datatable__scroll"
+        class={['ca-datatable__scroll', { 'ca-datatable__scroll--busy': load.working }]}
         role="region"
         aria-label={t().table.scrollRegion}
         tabindex="0"

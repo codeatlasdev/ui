@@ -1,4 +1,5 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
+import { flushSync } from "svelte";
 import { checkA11y, click, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import DataTable from "./DataTable.svelte";
 import { searchAndSort } from "./table-simple.ts";
@@ -27,7 +28,6 @@ const server = {
 };
 
 const busy = (c: Element) => c.querySelector("[aria-busy='true']");
-const dimmed = (c: Element) => c.querySelector("[class*='--busy']");
 
 describe("DataTable loading and refreshing (#2620)", () => {
 	it.each([
@@ -37,7 +37,6 @@ describe("DataTable loading and refreshing (#2620)", () => {
 	])("%s keeps the rows as they are and shows the line", async (_, props) => {
 		const { container } = render(DataTable, { ...base, ...props });
 		expect(busy(container)).toBeNull();
-		expect(dimmed(container)).toBeNull();
 		expect(container.querySelector(".ca-datatable__busy")).not.toBeNull();
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
@@ -52,13 +51,22 @@ describe("DataTable loading and refreshing (#2620)", () => {
 		expect(container.querySelector(".ca-datatable__skeleton")).not.toBeNull();
 	});
 
-	it("is busy, not dimmed, while the old page stands in for the new one", () => {
+	it("is busy while the old page stands in for the new one", () => {
 		const { container } = render(DataTable, {
 			...base,
 			query: { isPending: false, isFetching: true, isPlaceholderData: true },
 		});
 		expect(busy(container)).not.toBeNull();
-		expect(dimmed(container)).toBeNull();
+	});
+
+	it("does not warn about ORDER BY for a row the user dragged", async () => {
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		const props = { ...server, onReorder: () => {} };
+		const view = render(DataTable, props);
+		await view.rerender({ ...props, data: [...rows] });
+		await view.rerender({ ...props, data: [...rows].reverse() });
+		expect(warn.mock.calls.join()).not.toContain("came back in a new order");
+		warn.mockRestore();
 	});
 
 	it("warns when the same rows come back in another order, not after a sort", async () => {
@@ -103,5 +111,50 @@ describe("DataTable with a failed query (#2620)", () => {
 	it("keeps old rows on screen when a refetch fails", () => {
 		const { container } = render(DataTable, { ...base, query: failed });
 		expect(container.querySelectorAll("tbody tr[data-row]")).toHaveLength(2);
+	});
+});
+
+describe("DataTable count on a first load through `query` or `loading` (#2622)", () => {
+	const count = (c: Element) => c.querySelector(".ca-dt-pagination__count")!.textContent?.trim();
+	const none = { ...server, data: [], total: 0 };
+
+	it.each([
+		["a pending query", { query: { isPending: true, isFetching: true } }],
+		["`loading`", { loading: true }],
+		["a failed first load", { query: { isPending: false, isFetching: false, isError: true } }],
+	])("%s says none", (_, props) => {
+		const { container } = render(DataTable, { ...none, ...props });
+		expect(count(container)).toBe("");
+		expect(container.textContent).not.toContain("0 results");
+	});
+
+	it("says zero once the query answered zero", async () => {
+		const view = render(DataTable, { ...none, query: { isPending: true, isFetching: true } });
+		await view.rerender({ ...none, query: { isPending: false, isFetching: false } });
+		expect(count(view.container)).toContain("0");
+	});
+
+	it("keeps `no results` for a search when the rows are here and a refetch failed", () => {
+		const view = render(DataTable, {
+			...server,
+			data: [],
+			total: 0,
+			globalFilter: "zz",
+		});
+		expect(view.container.querySelector("table")).not.toBeNull();
+		const simple = render(DataTable, {
+			...base,
+			query: { isPending: false, isFetching: false, isError: true },
+		});
+		const input = simple.container.querySelector<HTMLInputElement>("input")!;
+		input.value = "zz";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		flushSync();
+		expect(simple.container.querySelector(".ca-datatable__no-results")).not.toBeNull();
+	});
+
+	it("keeps the public `--busy` classes while rows are refetched", () => {
+		const { container } = render(DataTable, { ...base, refreshing: true });
+		expect(container.querySelector(".ca-datatable__scroll--busy")).not.toBeNull();
 	});
 });

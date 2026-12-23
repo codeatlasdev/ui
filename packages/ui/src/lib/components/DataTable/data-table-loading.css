@@ -13,7 +13,7 @@
     animation: ca-x-datatable-late var(--ca-datatable-busy-delay, 400ms) step-end;
   }
   @keyframes ca-x-datatable-late {
-    from { visibility: hidden; }
+    from { opacity: 0; }
   }
   .ca-datatable__busy::after {
     content: '';
