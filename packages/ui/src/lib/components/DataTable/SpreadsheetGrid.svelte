@@ -107,11 +107,14 @@
   const fromControl = (e: Event) => !!(e.target as Element).closest?.('thead, .ca-spreadsheet__actions');
 
   // ── Shape ─────────────────────────────────────────────────────────────────
-  const rowButtons = $derived(removable || reorderable || !!rowMarker);
+  // `readonly` takes every way to change the shape with it.
+  const rowButtons = $derived(!readonly && (removable || reorderable || !!rowMarker));
+  const growRows = $derived(addRows && !readonly), growCols = $derived(addColumns && !readonly);
   const table = (): shape.Table => ({ columns, rows: [...rows] });
 
   /** Reports the next table, then puts focus on the first of `focus` that exists and is enabled. */
   async function reshape(kind: SpreadsheetStructureChange['kind'], next: shape.Table, ...focus: string[]) {
+    editing = null; // A refused value belongs to a cell that may now be another one.
     onStructureChange?.({ kind, columns: next.columns, rows: next.rows });
     announce(tm.shape(next.rows.length, next.columns.length));
     await tick();
@@ -182,7 +185,7 @@
   function inputKey(e: KeyboardEvent) {
     // The grid's own key handling must not see a key the field already used.
     e.stopPropagation();
-    if (e.key === 'Enter' && addRows && !e.shiftKey && active.row === rows.length - 1) {
+    if (e.key === 'Enter' && growRows && !e.shiftKey && active.row === rows.length - 1) {
       e.preventDefault();
       enterNewRow();
     } else if (e.key === 'Enter') {
@@ -284,17 +287,12 @@
     e.preventDefault();
     const matrix = parseTsv(text);
     if (!matrix.length) return;
-    const plan = planPaste(
-      specs(),
-      rows.length,
-      sel,
-      matrix
-    );
+    const plan = planPaste(specs(), rows.length, sel, matrix);
     const n = emit(plan.edits);
-    const grown = shape.grow(table(), plan.edits, plan.overflow, { rows: addRows, columns: addColumns });
+    const grown = shape.grow(table(), plan.edits, plan.overflow, { rows: growRows, columns: growCols });
     if (grown.left.length) onpasteoverflow?.(grown.left);
     if (grown.grew) void reshape('paste', grown);
-    announce(tm.pasted(n + plan.overflow.length - grown.left.length, plan.skipped, grown.left.length));
+    announce(tm.pasted(n + plan.overflow.length - grown.left.length - grown.skipped, plan.skipped + grown.skipped, grown.left.length));
   }
 </script>
 
@@ -305,7 +303,7 @@
     role="grid"
     aria-label={label}
     aria-rowcount={rows.length + 1}
-    aria-colcount={columns.length + (rowNumbers ? 1 : 0) + (rowButtons || addColumns ? 1 : 0)}
+    aria-colcount={columns.length + (rowNumbers ? 1 : 0) + (rowButtons || growCols ? 1 : 0)}
     aria-multiselectable="true"
     aria-readonly={readonly ? 'true' : undefined}
     bind:this={grid}
@@ -317,7 +315,7 @@
     onpaste={paste}
   >
     <SpreadsheetHead {tm} {table} {reshape} {columns} {rowNumbers} {headerCell} {rowButtons}
-      editable={editableHeaders} addable={addColumns} {removable} />
+      editable={editableHeaders && !readonly} addable={growCols} removable={removable && !readonly} />
     <tbody>
       {#each rows as _row, r (r)}
         <tr>
@@ -343,14 +341,14 @@
           {/each}
           {#if rowButtons}
             <SpreadsheetRowActions {tm} {table} {reshape} row={r} marker={rowMarker} movable={reorderable} {removable} />
-          {:else if addColumns}
+          {:else if growCols}
             <td class="ca-spreadsheet__actions"></td>
           {/if}
         </tr>
       {/each}
     </tbody>
   </table>
-  {#if addRows}
+  {#if growRows}
     <button type="button" class="ca-spreadsheet__add ca-x-bare-button"
       onclick={() => reshape('add-row', shape.addRow(table()), `[data-cell="${rows.length}:0"]`)}><Plus size={14} aria-hidden="true" />{tm.addRow}</button>
   {/if}

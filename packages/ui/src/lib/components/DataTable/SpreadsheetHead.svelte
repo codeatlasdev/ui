@@ -29,25 +29,33 @@
   }
 </script>
 
+{#snippet title(c: SpreadsheetColumn, ci: number)}
+  {#if headerCell}
+    {@render headerCell(c, ci)}
+  {:else if editable}
+    <input class="ca-spreadsheet__input" data-head={ci} aria-label={tm.headerInput(ci + 1)} value={c.header}
+      onchange={(e) => rename(ci, e.currentTarget.value)} />
+  {:else}
+    {c.header}
+  {/if}
+{/snippet}
+
 <thead>
   <tr>
     {#if rowNumbers}<th scope="col" class="ca-spreadsheet__corner"><span class="ca-sr-only">{tm.rowHeader}</span></th>{/if}
     {#each columns as c, ci (c.id)}
       <th scope="col" class={{ 'ca-spreadsheet__num': c.type === 'number' }}>
-        <div class="ca-spreadsheet__head">
-        {#if headerCell}
-          {@render headerCell(c, ci)}
-        {:else if editable}
-          <input class="ca-spreadsheet__input" data-head={ci} aria-label={tm.headerInput(ci + 1)} value={c.header}
-            onchange={(e) => rename(ci, e.currentTarget.value)} />
+        {#if editable || (removable && columns.length > 1)}
+          <div class="ca-spreadsheet__head">
+            {@render title(c, ci)}
+            {#if removable && columns.length > 1}
+              <button type="button" class="ca-spreadsheet__action ca-x-bare-button" aria-label={tm.removeColumn(c.header || String(ci + 1))} data-act="col:{ci}"
+                onclick={() => reshape('remove-column', shape.removeColumn(table(), ci), `[data-act="col:${ci}"]`, `[data-act="col:${ci - 1}"]`)}><X size={14} aria-hidden="true" /></button>
+            {/if}
+          </div>
         {:else}
-          {c.header}
+          {@render title(c, ci)}
         {/if}
-        {#if removable && columns.length > 1}
-          <button type="button" class="ca-spreadsheet__action ca-x-bare-button" aria-label={tm.removeColumn(c.header || String(ci + 1))} data-act="col:{ci}"
-            onclick={() => reshape('remove-column', shape.removeColumn(table(), ci), `[data-act="col:${ci}"]`, `[data-act="col:${ci - 1}"]`)}><X size={14} aria-hidden="true" /></button>
-        {/if}
-        </div>
       </th>
     {/each}
     {#if rowButtons || addable}

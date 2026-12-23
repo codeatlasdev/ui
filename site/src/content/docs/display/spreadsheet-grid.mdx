@@ -104,7 +104,7 @@ Selected cells carry `aria-selected="true"`, the active cell is outlined, read-o
   { name: "onpasteoverflow", type: "(cells: SpreadsheetOverflowCell[]) => void", description: "Pasted cells that did not fit." },
   { name: "onselectionchange", type: "(bounds: SpreadsheetBounds) => void", description: "The selected range changed." },
   { name: "headerCell", type: "Snippet<[SpreadsheetColumn, number]>", description: "Replaces a column header's text." },
-  { name: "readonly", type: "boolean", default: "false", description: "No cell can be edited, cleared or pasted into." },
+  { name: "readonly", type: "boolean", default: "false", description: "No cell can be edited, cleared or pasted into, and the rows and columns cannot be changed." },
   { name: "rowNumbers", type: "boolean", default: "true", description: "Shows a first column with row numbers." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
   { name: "editableHeaders", type: "boolean", default: "false", description: "Header names are fields." },

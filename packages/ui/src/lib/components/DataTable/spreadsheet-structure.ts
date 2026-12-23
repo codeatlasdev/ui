@@ -50,17 +50,18 @@ export const setRow = ({ columns, rows }: Table, at: number, values: Spreadsheet
 
 /**
  * The table after a paste that ran past its edge: the edits it made, plus new rows and columns for
- * the rest where allowed. `left` is what still did not fit.
+ * the rest where allowed. `left` is what still did not fit, `skipped` what its column cannot hold.
  */
 export function grow(
 	table: Table,
 	edits: Edit[],
 	overflow: SpreadsheetOverflowCell[],
 	allow: { rows: boolean; columns: boolean }
-): Table & { left: SpreadsheetOverflowCell[]; grew: boolean } {
+): Table & { left: SpreadsheetOverflowCell[]; skipped: number; grew: boolean } {
 	const columns = [...table.columns];
 	const rows = table.rows.map((r) => ({ ...r }));
 	const left: SpreadsheetOverflowCell[] = [];
+	let skipped = 0;
 	for (const e of edits) rows[e.row]![columns[e.col]!.id] = e.value;
 	for (const cell of overflow) {
 		const fits =
@@ -77,6 +78,7 @@ export function grow(
 			? { ok: false as const }
 			: parseValue(cell.value, col.type ?? "text");
 		if (value.ok) rows[cell.row]![col.id] = value.value;
+		else skipped++;
 	}
-	return { columns, rows, left, grew: overflow.length > left.length };
+	return { columns, rows, left, skipped, grew: overflow.length > left.length };
 }
