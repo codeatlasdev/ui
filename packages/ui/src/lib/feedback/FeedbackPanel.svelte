@@ -95,12 +95,12 @@
 
   async function send() {
     status = 'sending';
-    const withActivity = !!capture && includeActivity;
+    const activity = includeActivity ? capture : undefined;
     const report: FeedbackReport = {
       message: message.trim(),
       screenshot: includeShot ? shot : null,
-      console: withActivity ? (capture?.consoleLines() ?? []) : [],
-      network: withActivity ? (capture?.networkEntries() ?? []) : [],
+      console: activity?.consoleLines() ?? [],
+      network: activity?.networkEntries() ?? [],
       page: redactUrl(location.href),
       at: Date.now(),
     };

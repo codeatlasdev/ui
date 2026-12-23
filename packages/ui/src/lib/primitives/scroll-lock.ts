@@ -10,13 +10,7 @@ function apply(): () => void {
 	const html = document.documentElement;
 	const body = document.body;
 	const scrollbar = window.innerWidth - html.clientWidth;
-	const prev = {
-		overflow: body.style.overflow,
-		paddingRight: body.style.paddingRight,
-		position: body.style.position,
-		top: body.style.top,
-		width: body.style.width,
-	};
+	const { overflow, paddingRight, position, top, width } = body.style;
 	const scrollY = window.scrollY;
 	const scrollX = window.scrollX;
 	const ios = isIOS();
@@ -34,12 +28,9 @@ function apply(): () => void {
 	}
 
 	return () => {
-		body.style.overflow = prev.overflow;
-		body.style.paddingRight = prev.paddingRight;
+		Object.assign(body.style, { overflow, paddingRight });
 		if (ios) {
-			body.style.position = prev.position;
-			body.style.top = prev.top;
-			body.style.width = prev.width;
+			Object.assign(body.style, { position, top, width });
 			window.scrollTo(scrollX, scrollY);
 		}
 	};

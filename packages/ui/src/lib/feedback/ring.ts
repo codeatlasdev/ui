@@ -10,9 +10,8 @@ export function createRing<T>(max: number): Ring<T> {
 	let list: T[] = [];
 	return {
 		push(item) {
-			if (max <= 0) return;
 			list.push(item);
-			if (list.length > max) list = list.slice(list.length - max);
+			if (list.length > max) list.shift();
 		},
 		items: () => list.slice(),
 		clear() {

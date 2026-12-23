@@ -59,8 +59,11 @@
     announce(t().feedbackPanel.added(label(shape.kind), shapes.length));
   }
 
-  function finish(from: Point, to: Point) {
-    if (tool === 'text') return;
+  /** Ends the shape in progress, if there is one, at `to`. */
+  function finish(to: Point) {
+    const from = anchor;
+    anchor = null;
+    if (!from || tool === 'text') return;
     // A press with no drag is a mis-tap, not a shape.
     if (Math.hypot((to.x - from.x) * size.w, (to.y - from.y) * size.h) < 6) return;
     add({ kind: tool, a: from, b: to });
@@ -69,6 +72,11 @@
   function openField() {
     typing = cursor;
     queueMicrotask(() => field?.focus());
+  }
+
+  function closeField() {
+    typing = null;
+    surface?.focus();
   }
 
   function down(e: PointerEvent) {
@@ -89,10 +97,7 @@
     if (anchor || e.pointerType === 'mouse') cursor = at(e);
   }
   function up(e: PointerEvent) {
-    if (!anchor || !e.isPrimary) return;
-    const from = anchor;
-    anchor = null;
-    finish(from, at(e));
+    if (e.isPrimary) finish(at(e));
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -107,11 +112,7 @@
       } else if (!anchor) {
         anchor = cursor;
         announce(t().feedbackPanel.started);
-      } else {
-        const from = anchor;
-        anchor = null;
-        finish(from, cursor);
-      }
+      } else finish(cursor);
     }
   }
 
@@ -122,10 +123,8 @@
       if (e.key !== 'Escape' || !root?.contains(e.target as Node)) return;
       // The layer skips an Escape that is already prevented.
       e.preventDefault();
-      if (typing) {
-        typing = null;
-        surface?.focus();
-      } else if (anchor) anchor = null;
+      if (typing) closeField();
+      else if (anchor) anchor = null;
       else oncancel();
     };
     window.addEventListener('keydown', onEscape, true);
@@ -137,8 +136,7 @@
       e.preventDefault();
       const text = field?.value.trim();
       if (text && typing) add({ kind: 'text', at: typing, text });
-      typing = null;
-      surface?.focus();
+      closeField();
     }
   }
 
