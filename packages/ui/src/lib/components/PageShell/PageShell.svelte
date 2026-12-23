@@ -45,6 +45,11 @@
     /** Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. */
     display?: boolean;
     description?: string;
+    /**
+     * `visible` keeps the title on the page on a phone inside `AppShellLayout`, where it is hidden from sight
+     * while the shell's bar shows the same words. @default 'auto'
+     */
+    mobileTitle?: 'auto' | 'visible';
     /** A short line under the title (a period, a count, a pipeline), on one line that ends in an ellipsis; visible in `compact` too. */
     subtitle?: string;
     /**
@@ -125,7 +130,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, mobileTitle = 'auto', subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const titleClass = pageTitleClass();
   const compact = $derived(density === 'compact');
@@ -168,7 +173,7 @@
         <span class={['ca-page-shell__icon', titleClass(title)]} data-tone={tone} aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
-        <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />
+        <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} keep={mobileTitle === 'visible'} />
         {#if status || statusSkeleton}<PageStatus {status} skeleton={statusSkeleton} />{/if}
       </div>
       {#if (actions && !inBar) || (stacked && !bar.current)}<PageActions actions={inBar ? undefined : actions} {compact} toBar={!!barActions && !bar.settled} asideLabel={stacked && !bar.current ? asideName : undefined} bind:asideOpen />{/if}

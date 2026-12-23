@@ -15,6 +15,8 @@
     line-height: var(--ca-line-height-tight);
   }
 
+  .ca-page-shell__title { font-size: var(--ca-page-title-size, var(--ca-shell-title-size, var(--ca-font-size-h5))); }
+
   .ca-app-form__desc,
   .ca-app-settings__desc,
   .ca-app-list__desc {

@@ -12,7 +12,7 @@
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   const t = useMessages(pageShell);
 
-  let { id, title, count, titleExtra, titleMenu, menuLabel, display, subtitle, description, compact }: {
+  let { id, title, count, titleExtra, titleMenu, menuLabel, display, subtitle, description, compact, keep }: {
     id: string;
     title?: string;
     count?: number | string;
@@ -23,6 +23,8 @@
     subtitle?: string;
     description?: string;
     compact: boolean;
+    /** `mobileTitle="visible"`: never hidden by the shell. */
+    keep?: boolean;
   } = $props();
   const titleClass = pageTitleClass();
   $effect(() => {
@@ -33,7 +35,7 @@
 
 {#if title}
   <div class="ca-page-shell__heading">
-    <h1 class={['ca-page-shell__title', titleClass(title), { 'ca-page-shell__title--display': display }]} {id} aria-label={count !== undefined ? `${title}, ${count}` : undefined} title={compact ? description : undefined} aria-describedby={compact && description ? `${id}-d` : undefined}>{title}</h1>
+    <h1 class={['ca-page-shell__title', keep ? '' : titleClass(title), { 'ca-page-shell__title--display': display }]} {id} aria-label={count !== undefined ? `${title}, ${count}` : undefined} title={compact ? description : undefined} aria-describedby={compact && description ? `${id}-d` : undefined}>{title}</h1>
     {#if titleMenu}
       <span class="ca-page-shell__title-menu">
         <DropdownMenu align="start">
