@@ -26,8 +26,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-seg` `ca-seg--md` `ca-seg--sm` `ca-seg__item` `ca-seg__thumb`
 
-Variables: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--ca-seg-item-padding-x` `--ca-seg-md-item-font-size` `--ca-seg-md-item-line-height` `--ca-seg-md-item-padding-x` `--ca-seg-sm-item-font-size` `--ca-seg-sm-item-line-height` `--ca-seg-sm-item-padding-x`
+Variables: `--ca-seg-brand` `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--ca-seg-item-padding-x` `--ca-seg-md-item-font-size` `--ca-seg-md-item-line-height` `--ca-seg-md-item-padding-x` `--ca-seg-sm-item-font-size` `--ca-seg-sm-item-line-height` `--ca-seg-sm-item-padding-x`
 
 Data attributes: `data-fullwidth`, `data-no-motion`, `data-sizing` (`auto`), `data-stacked`, `data-state` (`on`)
 
-Tokens: `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--ca-seg-item-padding-x` `--ca-seg-md-item-font-size` `--ca-seg-md-item-line-height` `--ca-seg-md-item-padding-x` `--ca-seg-sm-item-font-size` `--ca-seg-sm-item-line-height` `--ca-seg-sm-item-padding-x`
+Tokens: `--ca-seg-brand` `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--ca-seg-item-padding-x` `--ca-seg-md-item-font-size` `--ca-seg-md-item-line-height` `--ca-seg-md-item-padding-x` `--ca-seg-sm-item-font-size` `--ca-seg-sm-item-line-height` `--ca-seg-sm-item-padding-x`

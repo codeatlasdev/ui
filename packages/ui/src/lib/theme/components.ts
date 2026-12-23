@@ -136,6 +136,8 @@ export interface SegmentedItemTokens {
 }
 
 export interface SegmentedTokens extends SegmentedItemTokens {
+	/** `'brand'`: brand label and edge on the selected segment (`--ca-seg-brand`). @default 'neutral' */
+	tone?: "neutral" | "brand";
 	/** One size: `--ca-seg-<sm|md>-item-*`. */
 	sm?: SegmentedItemTokens;
 	md?: SegmentedItemTokens;
@@ -215,6 +217,10 @@ export interface SwitchTokens extends SwitchSizeTokens {
 
 /** `ThemeOptions.components`: component tokens, emitted on `:root`. */
 export interface ComponentTokens {
+	tabs?: {
+		/** `'brand'` fills the active pill tab with the brand (`--ca-tabs-brand`). @default 'neutral' */
+		tone?: "neutral" | "brand";
+	};
 	button?: ButtonTokens;
 	iconButton?: IconButtonTokens;
 	kbd?: KbdTokens;
@@ -287,6 +293,8 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
+	if (c.tabs?.tone === "brand") out["--ca-tabs-brand"] = "100%";
+	if (c.segmented?.tone === "brand") out["--ca-seg-brand"] = "100%";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);

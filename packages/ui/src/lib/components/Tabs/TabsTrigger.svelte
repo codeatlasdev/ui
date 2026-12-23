@@ -94,9 +94,18 @@
       background: var(--ca-action-hover);
     }
 
+    /* The active pill is a raised neutral one: position takes no strong colour. `--ca-tabs-brand: 100%` (theme
+       `components.tabs.tone: "brand"`) mixes it to the brand fill; `--ca-tabs-active-{bg,fg,shadow}` override. */
     :global(.ca-tabs-trigger[data-state='active']) {
-      background: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
+      background: var(--ca-tabs-active-bg, color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, 0%), var(--ca-surface-overlay)));
+      color: var(--ca-tabs-active-fg, color-mix(in oklab, var(--ca-brand-contrast) var(--ca-tabs-brand, 0%), var(--ca-text-primary)));
+      box-shadow: var(--ca-tabs-active-shadow, var(--ca-shadow-sm), inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, 0%), var(--ca-outline-control)));
+    }
+    @media (forced-colors: active) {
+      :global(.ca-tabs-trigger[data-state='active']:not([data-variant='line'])) {
+        outline: var(--ca-border-width-focus) solid Highlight;
+        outline-offset: calc(var(--ca-border-width-focus) * -1);
+      }
     }
 
     :global(.ca-tabs-trigger[disabled]) {
@@ -106,6 +115,7 @@
     :global(.ca-tabs-trigger[disabled][data-state='active']) {
       background: var(--ca-action-disabled-bg);
       color: var(--ca-text-disabled);
+      box-shadow: none;
     }
 
     /* line: no fill; the active tab gets a 2px underline that sits on the list's hairline. */
@@ -126,6 +136,7 @@
     :global(.ca-tabs-trigger[data-variant='line'][data-state='active']) {
       background: transparent;
       color: var(--ca-text-primary);
+      box-shadow: none;
     }
     :global(.ca-tabs-trigger[data-variant='line'][data-state='active']::after) {
       background: var(--ca-brand-fill);
@@ -177,16 +188,20 @@
       inset: 0;
       z-index: -1;
       border-radius: inherit;
-      background: var(--ca-brand-fill);
+      background: var(--ca-tabs-active-bg, color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, 0%), var(--ca-surface-overlay)));
+      box-shadow: var(--ca-tabs-active-shadow, var(--ca-shadow-sm), inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, 0%), var(--ca-outline-control)));
       pointer-events: none;
     }
     :global(:root[data-ca-markers] .ca-tabs-trigger[data-state='active']:not([disabled], [data-variant='line'])) {
       background: transparent;
+      box-shadow: none;
     }
     :global(:root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled]) .ca-tabs-trigger__marker) {
       inset: auto var(--ca-space-2) 0;
       height: var(--ca-border-width-focus);
       border-radius: var(--ca-radius-pill);
+      background: var(--ca-brand-fill);
+      box-shadow: none;
     }
     :global(:root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled])::after) {
       background: transparent;
