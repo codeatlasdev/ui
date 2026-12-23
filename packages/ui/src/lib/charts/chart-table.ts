@@ -4,6 +4,9 @@ import type { ChartTable } from "./types.js";
 
 type Write = (value: any, index: number) => string;
 
+/** A hidden table is rebuilt on every update: a long series reads its first rows. */
+const CAP = 200;
+
 /** Categories (or slices, or radar indicators) by series, each value written as its tooltip writes it. */
 export function chartTable(option: EChartsOption, name: string): ChartTable {
 	const o = option as Record<string, any>;
@@ -21,20 +24,23 @@ export function chartTable(option: EChartsOption, name: string): ChartTable {
 		const data: any[] = all[0]?.data ?? [];
 		return {
 			head: [name, ...data.map((d) => d.name)],
-			rows: o.radar.indicator.map((axis: any, i: number) => [
-				axis.name,
-				...data.map((d) => cell(d.value[i], i, write(all[0]))),
-			]),
+			total: o.radar.indicator.length,
+			rows: o.radar.indicator
+				.slice(0, CAP)
+				.map((axis: any, i: number) => [
+					axis.name,
+					...data.map((d) => cell(d.value[i], i, write(all[0]))),
+				]),
 		};
 	}
 	const axis = [o.xAxis, o.yAxis].find((a) => a?.type === "category");
 	if (!axis) {
 		return {
 			head: [name, name],
-			rows: (all[0]?.data ?? []).map((d: any, i: number) => [
-				d.name,
-				cell(d.value, i, write(all[0])),
-			]),
+			total: all[0]?.data?.length ?? 0,
+			rows: (all[0]?.data ?? [])
+				.slice(0, CAP)
+				.map((d: any, i: number) => [d.name, cell(d.value, i, write(all[0]))]),
 		};
 	}
 	// A silent series only draws: the floor of a band, the carrier of the reference lines.
@@ -42,9 +48,12 @@ export function chartTable(option: EChartsOption, name: string): ChartTable {
 	const title = axis.axisPointer?.label?.formatter;
 	return {
 		head: [name, ...series.map((s) => s.name)],
-		rows: axis.data.map((category: string, i: number) => [
-			title ? title({ value: category }) : category,
-			...series.map((s) => cell(s.data[i], i, write(s))),
-		]),
+		total: axis.data.length,
+		rows: axis.data
+			.slice(0, CAP)
+			.map((category: string, i: number) => [
+				title ? title({ value: category }) : category,
+				...series.map((s) => cell(s.data[i], i, write(s))),
+			]),
 	};
 }

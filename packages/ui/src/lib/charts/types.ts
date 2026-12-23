@@ -142,4 +142,6 @@ export interface Candle {
 export interface ChartTable {
 	head: string[];
 	rows: (string | number)[][];
+	/** How many rows the data has, when `rows` holds only the first of them. */
+	total?: number;
 }

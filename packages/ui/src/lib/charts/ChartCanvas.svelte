@@ -98,7 +98,10 @@
 
 <div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} data-footer={under ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
 	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]} role={table || label ? "img" : undefined} aria-label={table || label ? name : undefined}></div>
-	{#if table}<ChartDataTable {name} {table} />{/if}
+	{#if table}
+		{@const all = table.total ?? 0}
+		<ChartDataTable name={all > table.rows.length ? msg().charts.firstRows(name, table.rows.length, all) : name} {table} />
+	{/if}
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
 	{:else if own}

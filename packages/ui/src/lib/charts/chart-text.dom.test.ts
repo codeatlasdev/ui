@@ -1,7 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { recordCharts } from "../../../tests/_helpers/dom-layer/charts.ts";
 import { checkA11y, render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { setLocale } from "../i18n/state.svelte.js";
 import BarChart from "./BarChart.svelte";
+import LineChart from "./LineChart.svelte";
 import PieChart from "./PieChart.svelte";
 
 const charts = recordCharts();
