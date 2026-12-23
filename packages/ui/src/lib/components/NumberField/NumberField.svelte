@@ -32,6 +32,11 @@
     enterkeyhint?: HTMLInputAttributes['enterkeyhint'];
     /** With `locale`: how the value is shown while the field is not focused (`{ minimumFractionDigits: 2 }` gives `1.234,50`). Editing shows the plain number. */
     format?:      Intl.NumberFormatOptions;
+    /**
+     * `false`: the field always holds a number. Emptied, it reports nothing and shows the last one again when left.
+     * @default true
+     */
+    nullable?:    boolean;
     min?:         number;
     max?:         number;
     step?:        number;
@@ -73,6 +78,7 @@
 
   let {
     value    = $bindable(0),
+    nullable = true,
     min,
     max,
     step     = 1,
@@ -119,7 +125,7 @@
   const bound = (n: number) => clamp(n, min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
 
   function set(next: number | null) {
-    if (next === value) return;
+    if (next === value || (next === null && !nullable)) return;
     value = next;
     onchange?.(next);
   }
@@ -168,7 +174,8 @@
     draft = null;
     const el = e.target as HTMLInputElement;
     if (value != null) set(bound(value));
-    if (!locale && el.validity.badInput) el.value = value == null ? '' : String(value);
+    // The native input keeps its own text: an emptied or half-typed one shows the value again.
+    if (!locale && (el.validity.badInput || (el.value === '' && value != null))) el.value = String(value ?? '');
     if (onsave) void auto.save(value);
   }
 

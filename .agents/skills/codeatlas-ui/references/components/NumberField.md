@@ -13,6 +13,7 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 | `placeholder?` | `string` |  | The input's `placeholder`. |
 | `enterkeyhint?` | `HTMLInputAttributes['enterkeyhint']` |  | The input's `enterkeyhint`: the label of the Enter key on a virtual keyboard. |
 | `format?` | `Intl.NumberFormatOptions` |  | With `locale`: how the value is shown while the field is not focused (`{ minimumFractionDigits: 2 }` gives `1.234,50`). Editing shows the plain number. |
+| `nullable?` | `boolean` | `true` | `false`: the field always holds a number. Emptied, it reports nothing and shows the last one again when left. |
 | `min?` | `number` |  |  |
 | `max?` | `number` |  |  |
 | `step?` | `number` | `1` |  |

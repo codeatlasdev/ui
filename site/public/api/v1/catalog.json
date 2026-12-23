@@ -5,7 +5,7 @@
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5088",
+			"last": "5089",
 			"count": 107
 		},
 		{
@@ -41307,25 +41307,25 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5088",
+			"id": "5089",
 			"group": "inputs",
-			"page": "select",
-			"variant": "Swatch",
-			"slug": "colour-swatches",
-			"title": "Colour swatches",
+			"page": "number-field",
+			"variant": "Required",
+			"slug": "never-empty",
+			"title": "Never empty",
 			"description": "",
-			"summary": "Colour swatches beside the names in a Select and a ToggleGroup.",
-			"use": "Choosing the colour of a stage or a tag.",
+			"summary": "A number field that never ends up empty.",
+			"use": "A limit that must always hold a number.",
 			"spec": [
 				"`lang=\"ts\"`",
-				"`label=\"Stage colour\"`",
-				"`options={colours}`"
+				"`label=\"Days\"`",
+				"`min={1}`"
 			],
 			"tags": [
-				"select",
-				"colour swatch",
-				"color picker",
-				"toggle group"
+				"number-field",
+				"required number",
+				"limits",
+				"keep value"
 			],
 			"shape": "wide",
 			"index": {
@@ -41350,12 +41350,11 @@
 				],
 				"cost": "css",
 				"components": [
-					"Select",
-					"ToggleGroup"
+					"NumberField"
 				],
 				"aliases": [
-					"colour swatch",
-					"color picker"
+					"required number",
+					"limits"
 				],
 				"related": [
 					"020"
@@ -41370,20 +41369,18 @@
 				}
 			},
 			"components": [
-				"Select",
-				"ToggleGroup"
+				"NumberField"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Select",
-						"ToggleGroup"
+						"NumberField"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#colour-swatches",
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]

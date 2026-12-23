@@ -1,0 +1,20 @@
+<!-- @codeatlasdev/ui demo #5089 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty -->
+Element: #5089 Never empty (inputs/number-field)
+What it shows: A number field that never ends up empty.
+When to use: A limit that must always hold a number.
+Spec:
+- `lang="ts"`
+- `label="Days"`
+- `min={1}`
+Tags: number-field, required number, limits, keep value
+Needs: @codeatlasdev/ui@5.1.0
+Components: NumberField
+Live demo: https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty
+
+<script lang="ts">
+  import { NumberField } from "@codeatlasdev/ui";
+
+  let days = $state<number | null>(30);
+</script>
+
+<NumberField label="Days" min={1} max={3650} nullable={false} bind:value={days} />
