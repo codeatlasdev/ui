@@ -129,7 +129,7 @@
   /** Continue: an open list item goes in first, and an incomplete one keeps the step. */
   function onwards() {
     const settled = list?.settle();
-    if (settled instanceof Promise) void settled.then((ok) => ok && form.advance());
+    if (settled instanceof Promise) void settled.then((ok) => { if (ok) void form.advance(); });
     else if (settled !== false) void form.advance();
   }
 

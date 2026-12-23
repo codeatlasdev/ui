@@ -14,13 +14,13 @@ The installed package outranks this file: `get_component("StepWizard")` (MCP) an
 | `topAligned?` | `boolean` | `false` | A short step starts at the top instead of the middle. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `customInput` (`Snippet<[StepDef, StepInputContext]>`): The field of a `custom` step.; `reviewExtra` (`Snippet<[Record<string, unknown>]>`): On the review, below the answers: totals, a warning. It gets `form.answers`.; `headerExtra`: Above the chips: a title, a progress note, a close button.
+Snippets: `customInput` (`Snippet<[StepDef, StepInputContext]>`): The field of a `custom` step.; `fieldInput` (`Snippet<[StepListField, StepFieldContext]>`): The control of a `custom` field of a `list` step.; `draftExtra` (`Snippet<[StepListItem, (id: string, value: string) => void]>`): Under the fields of a `list` step's item form.; `rowExtra` (`Snippet<[StepListItem, number]>`): Under each item of a `list` step.; `reviewExtra` (`Snippet<[Record<string, unknown>]>`): On the review, below the answers: totals, a warning. It gets `form.answers`.; `headerExtra`: Above the chips: a title, a progress note, a close button.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-step-wizard` `ca-step-wizard--fill` `ca-step-wizard--top` `ca-step-wizard__actions` `ca-step-wizard__body` `ca-step-wizard__change` `ca-step-wizard__chip` `ca-step-wizard__chip-label` `ca-step-wizard__chip-value` `ca-step-wizard__chips` `ca-step-wizard__error` `ca-step-wizard__field` `ca-step-wizard__footer` `ca-step-wizard__hint` `ca-step-wizard__hints` `ca-step-wizard__inner` `ca-step-wizard__input` `ca-step-wizard__input--area` `ca-step-wizard__progress` `ca-step-wizard__question` `ca-step-wizard__review` `ca-step-wizard__row` `ca-step-wizard__row-label` `ca-step-wizard__row-value` `ca-step-wizard__rows`
+Parts: `ca-field-optional` `ca-step-wizard` `ca-step-wizard--fill` `ca-step-wizard--top` `ca-step-wizard__actions` `ca-step-wizard__body` `ca-step-wizard__change` `ca-step-wizard__chip` `ca-step-wizard__chip-label` `ca-step-wizard__chip-value` `ca-step-wizard__chips` `ca-step-wizard__error` `ca-step-wizard__field` `ca-step-wizard__footer` `ca-step-wizard__hint` `ca-step-wizard__hints` `ca-step-wizard__inner` `ca-step-wizard__input` `ca-step-wizard__input--area` `ca-step-wizard__progress` `ca-step-wizard__question` `ca-step-wizard__review` `ca-step-wizard__row` `ca-step-wizard__row-label` `ca-step-wizard__row-value` `ca-step-wizard__rows`
 
 Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-step-wizard-height` `--ca-step-wizard-width` `--ca-surface-floating` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 

@@ -3,6 +3,9 @@ title: StepWizard
 description: One question per screen with a keyboard-first choice list, a search that never guesses, an item list step, a review and a saved draft.
 group: Inputs
 ---
+import Demo from "~/components/docs/Demo.astro";
+import ListSaveDemo from "~/demos/inputs/step-wizard/ListSave.svelte";
+import ListSaveDemoSrc from "~/demos/inputs/step-wizard/ListSave.svelte?raw";
 import Props from "~/components/docs/Props.astro";
 
 ```svelte
@@ -136,7 +139,10 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
 | `setValue(id, value \| (prev) => next)` | A function never loses an update when called twice in a row. |
 | `advance()`, `back()`, `goTo(i)`, `jumpTo(i \| "review")`, `reset()`, `check(step)`, `clearDraft()` | `advance` is Continue (ignored while `submitting`). `goTo` from the review returns to the review; from a chip, to the step left. |
 
+<Demo title="Saving each item" src={ListSaveDemoSrc}><ListSaveDemo client:visible /></Demo>
+
 <Props for="StepWizard" rows={[
+  { name: "onadd, onupdate, onremove", type: "(item) => unknown", description: "Of a list step or StepList: run before the list changes; a rejection keeps what was typed." },
   { name: "form", type: "StepForm", description: "From `createStepForm`." },
   { name: "submitLabel", type: "string", default: "'Send' (localized)", description: "Label of the button on the review." },
   { name: "autofocus", type: "boolean", default: "false", description: "Focus the first question on mount. Every later step takes focus." },

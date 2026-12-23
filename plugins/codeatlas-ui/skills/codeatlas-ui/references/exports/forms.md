@@ -345,11 +345,13 @@ class StepForm
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
 | `SearchSuggestion` | `interface SearchSuggestion { value: string; label: string; sublabel?: string; digits?: string; }` | A suggestion a search step can offer. |
 | `StepChoice` | `interface StepChoice { value: string; label: string; hint?: string; badge?: string; unavailable?: boolean; }` | An option of a `choice` step. |
-| `StepDef` | `interface StepDef { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; }` |  |
+| `StepDef` | `interface StepDef extends StepListHooks { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; optional?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; }` |  |
 | `StepError` | `interface StepError { stepId: string; message: string; }` |  |
 | `StepFormOptions` | `interface StepFormOptions { steps: readonly StepDef[]; initialValues?: Record<string, unknown>; persist?: StepPersist; onsubmit?: (values: Record<string, unknown>) => void \| Promise<void>; }` |  |
 | `StepKind` | `type StepKind = \| "text" \| "textarea" \| "number" \| "date" \| "time" \| "choice" \| "search" \| "list" \| "custom";` |  |
-| `StepListField` | `interface StepListField { id: string; label: string; type?: "text" \| "number" \| "choice"; options?: StepChoice[]; placeholder?: string; default?: string; required?: boolean; summary?: (value: string) => string; }` | A field of a `list` step's item form. |
+| `StepListField` | `interface StepListField { id: string; label: string; type?: "text" \| "number" \| "choice" \| "custom"; hint?: string; options?: StepChoice[]; placeholder?: string; default?: string; required?: boolean; optional?: boolean; summary?: (value: string, item: StepListItem) => string; }` | A field of a `list` step's item form. |
+| `StepListHooks` | `interface StepListHooks { onadd?: (item: StepListItem) => unknown; onupdate?: (item: StepListItem, previous: StepListItem) => unknown; onremove?: (item: StepListItem) => unknown; }` | What the app does with an item, before the list changes. May return a promise: the fields lock until it settles. A rejection shows the error's message and keeps what was typed; `false` refuses without a message. |
+| `StepListItem` | `type StepListItem = Record<string, string>;` | One item of a `list` step: a value per field id, plus whatever `onadd` returned (a server id). |
 | `StepListPending` | `interface StepListPending { item: Record<string, string>; index: number \| null; }` | The item open in the form and not yet added or saved: `index` is the item being changed, `null` a new one. |
 | `StepPersist` | `interface StepPersist { key: string; scope?: string; ttlDays?: number; }` |  |
 | `ValidityKey` | `type ValidityKey = Exclude<keyof ValidityState, "valid">;` | A validity state of a control: `valueMissing`, `typeMismatch`, `tooShort`, `patternMismatch`… |
@@ -479,11 +481,12 @@ class StepForm
 | `hint?` | `string` | A line of plain language under the question. |
 | `kind` | `StepKind` |  |
 | `required?` | `boolean` | Default `true`. An optional step may be left empty. |
+| `optional?` | `boolean` | May be left empty, and the question says "(optional)". |
 | `when?` | `(values: Record<string, unknown>) => boolean` | The step exists only while this is true. Hidden, it is skipped, not counted, not reviewed, not checked and sent empty; its answer is kept in `values` and comes back with the step. |
 | `placeholder?` | `string` |  |
 | `options?` | `readonly StepChoice[]` | `choice`: the options. |
 | `search?` | `(query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>` | `search`: the suggestions for a text. Receives an abort signal: a replaced query is aborted. |
-| `fields?` | `\| readonly StepListField[] \| ((values: Record<string, unknown>) => readonly StepListField[])` | `list`: the fields of one item, or a function of the answers so far. |
+| `fields?` | `\| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[])` | `list`: the fields of one item, or a function of the answers so far and of the item being typed. |
 | `min?` | `number` | `list`: the fewest items. Default 1. |
 | `validate?` | `(value: unknown, values: Record<string, unknown>) => string \| undefined` | The message to show for a bad answer, or `undefined`. Runs after the built-in checks, only for a non-empty answer. |
 | `display?` | `(value: unknown) => string` | How the answer reads in the chips and in the review. |
@@ -510,12 +513,22 @@ class StepForm
 |---|---|---|
 | `id` | `string` |  |
 | `label` | `string` |  |
-| `type?` | `"text" \| "number" \| "choice"` | `text` (default), `number` (decimal, pt-BR) or `choice` (needs `options`). |
+| `type?` | `"text" \| "number" \| "choice" \| "custom"` | `text` (default), `number` (decimal, pt-BR), `choice` (needs `options`) or `custom` (the `fieldInput` snippet). |
+| `hint?` | `string` | A line under the field: how to fill it. |
 | `options?` | `StepChoice[]` |  |
 | `placeholder?` | `string` |  |
 | `default?` | `string` | The value the field starts with in a new item. |
 | `required?` | `boolean` | An optional field may stay empty. Default `true`: required. |
-| `summary?` | `(value: string) => string` | How this field reads in the summary. Default: the value, or the label of the chosen option. |
+| `optional?` | `boolean` | May stay empty, and says "(optional)" after the label. |
+| `summary?` | `(value: string, item: StepListItem) => string` | How this field reads in the summary (`""` leaves it out). Default: the value, or the label of the chosen option. |
+
+### StepListHooks
+
+| Field | Type | Notes |
+|---|---|---|
+| `onadd?` | `(item: StepListItem) => unknown` | Return an item to store it instead (with the id the server gave it). |
+| `onupdate?` | `(item: StepListItem, previous: StepListItem) => unknown` | As `onadd`, for a changed item. |
+| `onremove?` | `(item: StepListItem) => unknown` |  |
 
 ### StepListPending
 
