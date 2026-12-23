@@ -1,5 +1,361 @@
 # Changelog
 
+## 5.2.0
+
+### Minor Changes
+
+- 0960348: `data-ca-audit-ignore="<rule>: <reason>"` excuses a finding you accept on purpose, in the markup (#2191). One attribute for every tool: the audit, `audit_screen`, the dev overlay, `detect`, `detectPage`, `detectCraft`, `auditLayout` and `auditAlive`. It names one or more rules (`overlap` stands for every rule about one thing over another), covers the element and what is inside it, and a finding on another element that names it. Without a reason the finding stays and says so. The report lists every exception with its reason, and the dev overlay counts them.
+- 35b82dc: `codeatlas-ui audit`, `codeatlas-ui compare` and the MCP `audit_screen` no longer need Playwright in the project (#2216). They use the project's Playwright when it is there, else the Chrome, Edge or Chromium installed on the machine; `--chrome <path>` or `CHROME_PATH` picks one, and `--cdp http://127.0.0.1:9222` attaches to a running browser and leaves its tabs alone (`chrome` and `cdp` in `audit_screen`). The findings are the same. Only `--login` still needs Playwright. No new dependency.
+- 92e6b4e: `Collapsible`: `count` sits right after the title instead of at the far end of the header (#2218), `headingLevel` puts the title in the heading outline, and `density="compact"` starts the body right under the 32px header (#2217). `--ca-collapsible-body-padding` sets the body's padding. A focus ring at the edge of an open body is no longer cut.
+  
+  `keyboardAware` keeps the element's own bottom padding (#2224): `MessageComposer` and `StickyActions` sat flush on the bottom edge. The keyboard's height is added while it is open, and once: a composer inside `MasterDetail` was padded twice.
+  
+  `Kanban variant="quiet"`: neighbouring collapsed strips no longer overlap (#2223).
+- 086d063: A conversation list is `FeedList selectable` with `ConversationItem` rows: the row draws itself without a button inside the option, typeahead reads the name and not the avatar's initials, and `height="100%"` fills the pane (#2222).
+  
+  `Screen kind="master-detail"`: a line divides the list from the detail, `unselected` stands in the middle of the pane, and on a phone the primary button keeps its margin. A page header with only a title puts it on the centre line of the actions. An unread `ConversationItem` keeps its name in the text colour (#2222).
+  
+  `enhanceForm`: `validateOn: "blur"` shows the message of a wrong value when the person leaves the field, `errorMessage(body, status)` replaces the server's text with the page's, and the submit buttons are `aria-disabled` while it sends (#2221).
+  
+  `styles/static-form.css` and `styles/static-reveal.css` bring the static form and `ca-mk-reveal` without the rest of `static.css`, which still includes both (#2221).
+- efde87d: `MasterDetail layout="stack"` draws a space between the list and the detail (`--ca-md-gap`), and a detail taller than the screen scrolls inside it, with the list still in view (#2225).
+  
+  `WorkspaceFrame`: Escape steps back. It closes an open side panel first and calls `onexit` next, and the focus stays in the workspace (#2234).
+  
+  `SearchField shortcut` takes several keys, `shortcut={["/", "mod+k"]}`, and `CommandPalette` leaves a key the page already handled (#2229).
+  
+  `Palette` from `canvas/flow` has its width outside `FlowEditor`, and fills the rail of a `WorkspaceFrame` with one border and one padding (#2226).
+  
+  A `PropertyRow` with `actions` is as tall as the others (#2227). `VirtualList` calls `onatbottomchange(true)` together with a list swap, not a frame later (#2232).
+- cbf9352: `AsideSplit`: the content and a sticky companion column for one region of a page (a tab, a step), owned by the component that draws it (#2228). It is the split `AppForm`, `AppSettings` and `PageFrame` use, with the same `asideKind`, `stickyOffset` and `contentReady`.
+  
+  `AppSettings embedded` and `AppForm embedded` no longer scroll by themselves: the page does, so a sticky head inside (`EditableList scroll="page"`) or an aside sticks to the page (#2211). The settings nav stays in view, and an embedded form starts on the page's first row.
+  
+  A card in an aside with `stickyOffset` keeps its height and the aside scrolls, instead of the card cutting its text (#2248). Where the window scrolls, a page's aside rests under the app's sticky header.
+- bc0bae7: `codeatlas-ui check` reports a token in a property of another kind (`token-kind`): `color: var(--ca-text-caption)` is a `font` shorthand, so the browser dropped it silently. The hint of `unknown-token` offers only names the property takes, and `tokens.json` and `search_tokens` say the `kind` of each token (#2230).
+  
+  `ui-guard.config.json` takes `breakpoints` (`[768, 1025]`) and `motion` (`{ "maxDurationMs": 1200 }`), next to `scale`: what the app declares passes, anything else is still reported (#2231).
+  
+  `doctor` counts `codeatlas-ui check` as the guard, and in a workspace sees it in the root's scripts and in the files they run. `init --with lint` adds `check:ui` (`codeatlas-ui check`) instead of `lint:ui` (#2220).
+  
+  Fixed: with `styles/type-roles.css` imported, long text (`.ca-prose`) lost its colour, because that sheet declared `--ca-text-body` as a font and the core reads it as a colour. The shorthand is now `--ca-text-body-font`; `.ca-text-body` is unchanged.
+- 949719a: `codeatlas-ui workarounds` says which release fixed each issue, whether the app has it (`fixed in 5.1.0, you have 5.0.0`), and prints the release notes that cite the issue, with what to use instead. `--closed-in <version>` lists only the markers that version makes unnecessary, and `--json` adds `installed`, `releasedIn` and `notes`. The MCP tool `get_issue_fix` answers the same for one issue (#2233, #2193).
+  
+  A reason with parentheses is read whole: `ca-ui-workaround(pending:my-slug): the bar (200% text)` used to lose its end (#2233).
+  
+  A build of `main` between releases is published on request on the `next` dist-tag, `bun add @codeatlasdev/ui@next` (#2193).
+- d3026f2: A chart with nothing yet is quiet and can hold the next step (#2235).
+  
+  - `emptyState` snippet on `BarChart`, `LineChart`, `FunnelChart`, `TreemapChart`, `SankeyChart` and `CandlestickChart`: your own content in the chart's box, usually an `EmptyState` with a scene and an action. The box grows to hold it.
+  - The default empty chart is a baseline and a line of text ("No data yet", or `emptyLabel`), not dashed bars at the full height of the chart.
+  - An empty chart no longer loads ECharts: it is fetched when there is data on its way.
+  - New rule `zero-wall` (warning) in `codeatlas-ui audit`, `audit_screen` and the dev overlay: two or more numbers that all read zero beside an empty chart.
+- 1392042: `CopyText`: a value read in a line or a table cell, copied with one click (#2236). One line with an ellipsis (`wrap` to break it), `value` for what is copied and `display` for what is read, the whole value in the tooltip and the accessible name, and one target that does not open its `TableRow`. `CopyField` stays for a labelled box and `CopyButton` for a copy action with no value to read.
+- e2175f6: A colour per kind, and defaults that no longer draw a gray screen (#2237).
+  
+  - A categorical palette of eight colours, `--ca-cat-1` to `--ca-cat-8`, readable on the surfaces of every preset in light and dark (4.5:1 for text, measured in the tests). `catTones(["pix", "card", "boleto"])` gives each kind of thing one colour for the whole app. The tones `cat-1` to `cat-8` work on `Badge`, `KpiCard`, `PageShell`, `Screen` (`entity.icon`, `entity.tone`), `NavModule` and `NavItem`, so a module has the same colour in the navigation and on its page. `data-tone="cat-3"` on an element of yours sets `--ca-cat`, `--ca-cat-subtle` and `--ca-cat-text`.
+  - `IconTile`: an icon in a tinted square, for rows and cards of things that have no picture.
+  - `AppList`, `AppForm` and `AppSettings` take `icon` and `tone`, as `PageShell` does. On a phone inside the app shell the icon goes away with the title the bar already shows (#2242).
+  - `AppList`: the table starts at the page's gutter instead of the window's edge, its rows are on paper like a card, and one page of rows has no page buttons.
+  - `SimpleTable`: `class="num"` on a `th` and its `td`s aligns amounts at the end of the column.
+  - `KpiCard` and `Stat` write `trend` in the app's locale (`+12,4%` in pt-BR); `tone` also colours the corner icon.
+  - Charts: `BarChart` and `LineChart` with no `valueFormatter` lost every number of the value axis; they are back, written in the app's locale. One series has no legend, since the title already names it.
+  - `formatDate("2026-11-28")` is that day in every time zone; west of Greenwich it was the day before.
+  - The count of a bottom navigation tab sits on the icon's corner, not over it. A `FilterGroup` that wraps is a rounded box, not a blob. Two people side by side get avatar colours that are further apart.
+- b50a44f: A first prompt gives a screen with life, and the audit says when it did not (#2237).
+  
+  - The `codeatlas-ui` skill has a step before the markup, "Give it life": a colour per kind, the one thing this screen has that a table does not, and how it looks with 0, 2 and 40 items. The app shell, list, form, settings and dashboard recipes show it: a summary that says what waits, a live preview beside a form, a "needs you" card, a next step under a short list. `get_recipe` serves them, with the admin list and the dense grid.
+  - New rule `colorless-screen` (warning): an app screen where only the controls and the statuses have a colour. It runs in `codeatlas-ui audit`, `audit_screen` and the dev overlay.
+  - New rule `cell-offset` (error): a table column whose values start a few pixels to the right of their header, which a `Button` in the cell does.
+  - `TableRow href` opens a record with a click on any cell, and `UserCell` takes `href` (the name is the link) and `note` (a second line that is not an email). The avatar of a `UserCell` no longer repeats the name to a screen reader.
+  - `focus-after-tap` no longer reports a menu item that navigates: a router moves the focus on purpose. It tries the controls of the page before those of the navigation.
+  - `dead-area` lets a form of three fields or more leave half of the first screen free.
+  - `Button` and `IconButton`: `loading` keeps the keyboard focus on the button. It was drawn with the native `disabled`, which drops the focus on the page. The button is still announced as disabled and busy, and refuses clicks and submits; a test that read `button.disabled` while loading reads `aria-disabled` now.
+  - `KpiGrid`: two tiles across on a phone, with a smaller number, instead of a column of tall cards. `Stat` and `TrendBadge` write `↑12.4%`, not `↑+12.4%`.
+  - `AppList`, `AppForm` and `AppSettings` outside an app shell fill the screen, instead of ending where their content ends.
+  - `KpiCard`: a long amount no longer makes the page wider than a phone when the text is enlarged.
+  - `EmptyResults`: `filters` is optional; `onclear` alone draws the button that clears the search and the filters of an `AppList`.
+  - `FormSection` inside a `FormSection` keeps its own layout.
+- 13e970a: `AppShellLayout` tells its slots how much room they have (#2238): `brand`, `context`, `railTop` and `railBottom` receive `{ collapsed }`, true in the 52px rail, so the wordmark goes and the mark stays. A snippet that ignores the argument works as before. `CommandPaletteTrigger` in the rail is its icon, with the same accessible name.
+  
+  `codeatlas-ui audit` folds a `SidebarNav` and judges the rail too. The new craft detector `outside-nav` reports the text of a `nav` or an `aside` painted past its side.
+  
+  Folding and opening the sidebar keeps the focus on its button, which was lost to the page body. The mobile header gives the page's title its longest word: a tight row moves the actions to a second line instead of stacking the title letter by letter.
+- 58857f9: A mostly empty screen no longer passes the audit.
+  
+  - `dead-area` and `long-page` run in `codeatlas-ui audit`, the MCP `audit_screen` and the dev overlay (#2239). They were measured only by `auditAlive`. `dead-area` is an `error`, says the size of the hole and gives its rectangle; its fix names the moves in order (an aside, a next step, an `EmptyState` with a scene, the detail beside the list). It starts at 900 px of width and leaves alone a page still loading and a single short message set in the middle (an error page, a sign-in card).
+  - `long-page` judges app screens there: an `article`, `.ca-prose` or a page with a site footer may be long. `auditAlive` judges every page, as before.
+  - The audit renders 1920 px too (360, 390, 768, 1280, 1920): that is where the hole shows. `--viewports` narrows it.
+  - The dev overlay does not move the page: a Back that restores the scroll during a run keeps its position (#2219). `detect(window)` puts the scroll back as well.
+- 98e925e: Words and numbers stay whole.
+  
+  - `StatusChip`, `Badge`, `Chip` and `ChipGroup` are never narrower than their longest word: "Ativ / o" in a table cell is gone (#2241). A long label still wraps between its words.
+  - `Stat` and `KpiCard` never cut a number between its digits ("US$ 0,017 / 9" on a phone, #2246).
+  - `BottomNav` labels grow with the text size as far as a word of 11 letters fits its tab, and hyphenate past that: "Nego / ciaçõ / es" at 200% text is gone, and the bar keeps its height (#2245).
+  - New audit rule `mid-word-break` (`error`): a plain word or a number painted on two lines with no hyphen. Addresses, tokens and words past 24 letters are left alone. It is the first of the craft detectors, `detectCraft()` of `@codeatlasdev/ui/testing/detectors/craft`; the dev overlay, `codeatlas-ui audit` and the MCP `audit_screen` run them.
+  - `label-overflow` skips text only a screen reader gets: no more false errors on the collapsed `Palette` rail (#2215).
+- 9d61024: `RadioGroup variant="cards"` takes an `item` snippet that draws the inside of a card, for options that are pictures: themes, covers, thumbnails (#2243). The native radio, the arrow keys, the selected ring and the hit area stay with the group, and `label` stays the accessible name. `columns` also takes a CSS length, the minimum width of a card (`columns="5rem"`).
+- 166b83e: `PageShell asideStacked="sheet"`: while there is no room beside the content, the `aside` leaves the flow and the header shows a button, named by `asideLabel`, that opens it in a `Sheet` (#2244). For a live preview, which is no use at the end of a long form. The switch follows the width of the page body, so it is right with the sidebar open and collapsed. The default stays under the content.
+- 8459273: Bars that hide what scrolls under them, and no more gray buttons.
+  
+  - A style with no blur (`solid`, `flat`, `outlined`, `neumorphic`, `clay`, `tonal`, or no `data-style`) always has opaque `--ca-glass-*` fills, whatever the preset. A preset from `createTheme` used to win and leave `TopNav`, `StickyActions` and the shell bars 72% to 85% opaque with no blur, so the page text showed through (#2247). `glass`, `frosted` and `chrome` are unchanged.
+  - A raw `<button>` (and `<input type="submit|button|reset">`) has no gray fill and no 2px bevel: the reset clears the paint and keeps the size, in the lowest layer, so any rule of yours wins. `Surface as="button"` drew that bevel too (#2240).
+  - New audit rule `see-through-bar` (`error`): a sticky or fixed box with text and a fill under 90%, with no blur, over content that scrolls.
+  - New audit rule `ua-appearance` (`error`): a control in the browser's own look.
+  - `codeatlas-ui check`, rule `native-control`: a `<button>` that nothing styles (no class, no `button` rule in the file) is reported, naming `Button`, `IconButton` and `CopyButton`. The offline page `init --with pwa` writes had one: it is now an `ErrorPage`, with your theme.
+- 4c7c1b8: The audit reports stacked fields and cards that touch (#2268): `touching-blocks`, a craft detector of `codeatlas-ui audit`, the dev overlay, `audit_screen` and `detectCraft`. A label nearer to the field above it than to its own field reads as that field's caption, and two rounded cards with no air between them look like a mistake. `codeatlas-ui check` reports the sure case from the source, with no browser: two fields straight in a `Card` with no `gap`. Joined controls, tables and tight lists of choices are not findings.
+  
+  Pure black is no longer read as transparent: a black focus ring counts as a visible focus, and a black box as a painted one.
+- 0cfafa2: `useFormat()` writes dates, numbers, money, percentages and relative times in the app's language, the one of `I18nProvider` or `setLocale` (#2278). The plain `formatDate` and `formatCurrency` write English unless they get a locale, so a Portuguese screen showed "Nov 28, 2026"; the recipes and the skill now use `useFormat`, and `codeatlas-ui check` reports a formatter with no locale in an app that has another language (`formatter-locale`).
+  
+  `UserCell href`: the whole cell is the target of the link, 44px tall under a finger. `dead-area` lets a list of five rows or more leave half of the first screen free under its last row (#2278).
+- 0958b99: `Markdown` takes a `link` snippet to draw each link yourself, and a link to your own origin now opens in the same tab (#2317).
+- 0958b99: `ApprovalCard` takes content between its details and buttons, can block Approve with a reason (the approval gate refuses too) and has a `running` state (#2318).
+- 0958b99: `CornerAssistant` takes `onactivate` and `label`: the character becomes a named button and stops walking on hover and focus (#2319).
+- 0958b99: `AnnotationEditor` has a Hide tool that covers part of a screenshot with a solid, opaque box that stays above every other shape (#2320).
+- 0958b99: `RichTextEditor` keeps and edits strikethrough, and `dialect="chat"` saves chat-app markup (`*bold*`, `_italic_`, `~strike~`, triple backticks) (#2321).
+- 2487dd8: `ProductCard` hands `srcset`, `sizes`, `widths`, `variant`, `formats` and `priority` from `image` to the picture, and takes `priceText` ("Price on request") in place of `priceCents` (#2325).
+- f4710e8: `DataTable` selects rows: with `rowId` plus `bind:selected` or `bulkActions`, every row and phone card gets a checkbox, the header one selects the page, and a bar shows the count, your actions and a clear button (#2329).
+- f4710e8: `DataTable` counts, facet filter text and numbers follow the app's locale, and the new `pageSizes` prop sets the rows-per-page choices; the current `pageSize` is always one of them (#2330).
+- 2487dd8: `Kanban` takes `onopen(card)`: a click or Enter on a card opens it, Space lifts it, and a drag released on its own card no longer clicks it (or follows its link) (#2331).
+- 2487dd8: `FeedList scroll="page"` follows the page's scroll instead of owning a fixed-height scroller, with buffering, a pill that stays on screen and paging; `rootMargin` sets how early the next page is asked for (#2332).
+- 0958b99: `MessageComposer` keeps the text, files and draft until a send succeeds (`onsend` can return a promise or `false`) and has a `footer` snippet for tools and your own send button under the field (#2334).
+- 0958b99: `VirtualList` takes `anchorKey`: a new turn moves to the top and its answer grows into the space under it without moving the reader (#2350).
+- 0958b99: `DictationButton` adds spoken text to a field, for example in `MessageComposer`, and hides where the browser cannot (#2351).
+- 0958b99: Tool calls can be `cancelled` (stopped, not failed) and show `durationMs`, and `ToolTrace` collapses the calls of one turn into one row (#2352).
+- 0958b99: `FindBar` finds text in a long or windowed view, with a match count, next and previous, and highlighting that does not change the page (#2353).
+- 0958b99: `ChatThreadList` can leave other threads usable while one answers (`lockOthers={false}`), and a thread can show a `preview` line (#2356).
+- 2487dd8: `QtyStepper`, `snapQty` and `stepQty` take `stepFrom`, so quantities can be counted from the minimum (80, 130, 180) (#2375).
+- f4710e8: `DataTable` columns take `meta.class` (header cells, body cells and card fields), and the new `rowAttributes` prop adds `data-*`, `draggable` or handlers to each row and card (#2383).
+- f4710e8: `DataTable` names a row's actions menu, sheet, drag grip and checkbox with `rowLabel` (else the title column or the first cell with text, never `[object Object]`), and `cardMetaLimit` sets how many fields a phone card shows (#2384).
+- 2487dd8: `Kanban` takes `canDrop(card, column, row?)`: a refused destination is dimmed during the drag, moves nothing, and is disabled in "Move to…" with the reason you return (#2385).
+- 2487dd8: `Kanban overview` shows a strip of column chips (colour, name, count) above the desktop board: a chip scrolls to its column and the current one follows the scroll (#2386).
+- 2487dd8: `StoryRail` items take `tone` and `badge` to say why they are highlighted, `href` to be a link, and `ring: 'dashed'` for an "Add yours" cell (#2392).
+- 0958b99: `ReactionBar` reactions can draw an `icon` with its own `label`, in the bar and in `MessageRow` (#2395).
+- cb53516: AppShellLayout: `bind:panelOpen` and `onPanelOpenChange` control the panel from the app. The panel state stored by version 2 (`ca-panel-open`) is no longer read.
+- 44a3766: On a phone, a screen no longer spends a row on one button (#2419). Inside `AppShellLayout`, the `secondary` actions of a `Screen` go to the shell's bar, beside the title: one with an `icon` as an icon button, the others and the destructive ones in a More menu there. Cancel, Back and Decline (`form`, `wizard`, `focus`) stay beside the primary at the bottom. `ondecisions` reports the new placement `bar`. Give every secondary an `icon`; development warns when a phone hides one for the lack of it.
+  
+  `PageShell` takes `barActions`: what its `actions` become on a phone. The button of an `asideStacked="sheet"` aside goes to the bar too.
+  
+  `StickyActions` rests on the edge of its scroller, no longer above the page's bottom padding: the list does not show in a gap under it.
+  
+  A page keeps its title on a phone when the shell's bar shows another (#2419). The bar names the module ("Deals"), and the title of a record ("Renewal of Acme Corp") or of a form ("Edit deal") was hidden with nothing in its place. Now only a title the bar already shows is hidden, in `PageShell`, `Screen`, `AppForm`, `AppList` and `AppSettings`; the back link stands beside it.
+  
+  The keyboard focus stops above a `StickyActions` bar instead of under it, and in one column the side pane of a `Screen` waits for the content above it, so nothing is pushed down when the data arrives.
+- cb53516: `PageShell`: `--ca-page-title-size` and `--ca-page-header-gap`, and `mobileHeading="visible"` keeps the title on the page inside the phone shell (#2427).
+- 5b36030: Tabs (`pill`) and SegmentedControl: with `look: "calm"` (or `components.tabs.tone` / `segmented.tone: "neutral"`) the
+  selected item is neutral. No change without them. New tokens `--ca-tabs-active-{bg,fg,shadow}`, `--ca-tabs-list-{bg,border-color}`.
+- 1da47af: `useEventStream(() => ({ url, events, enabled }))` from `@codeatlasdev/ui/offline`: server-sent events tied to a component, with reactive `state` and `connected`; `createEventStream` takes `credentials` (#2451).
+- d50fa3d: `<Boundary query={result}>` draws the loading, empty, error and ready states of any query result (`data`, `error`, `isPending`, `refetch`), with `emptyWhen` and `errorTitle`, and `<QueryError error={result.error}>` says what happened by HTTP status, offline or network failure and offers retry only when it can help (#2489).
+- 3be8952: `<AuthForm mode="sign-in" onsubmit={…}>`: sign in, sign up, forgot and reset password as one component, with providers, server errors and links between modes (#2496).
+- 3be8952: `<Dialog mobile="sheet">` is drawn as a bottom sheet below 900px (full width, `actions` at the end) and as a dialog on wider screens. It is the same dialog, so its name, focus, Escape and Back behavior do not change (#2497).
+- d50fa3d: `InfoTip` takes a `link` or rich children; it then opens as a popover by click, with the same trigger (#2503).
+- 1da47af: Kit: `closeThenGoto(url, options)` changes the URL while an overlay is open and keeps `replace`, scroll, focus and `state`.
+  A plain `goto` there is still replayed without its options, and now says so in dev.
+- 1da47af: Kit: `useUrlPanel(param)` drives a Drawer or Dialog from a URL param with one history entry per open.
+- 5b36030: Menus and listboxes: with `look: "calm"` the row under the keyboard is the selected fill with a 3:1 edge instead of a
+  solid block in the focus ring colour. New theme keys `highlight` and `highlightContrast`. No change without them, except in forced colors,
+  where the row under the keyboard now takes the system highlight colors.
+- 5b36030: Alert: `tone="quiet"` (the default with `look: "calm"`) is a card surface with the severity on the stripe and icon.
+  `components.alert.tone` pins it either way. No change without them.
+- 5b36030: Avatar: with `look: "calm"` (or `components.avatar.tone: "neutral"`) the fallback is a neutral wash instead of a name
+  hue. `tone="palette"` pins the hue on one. No change without them.
+- cb53516: AppShellLayout: `panelItemTooltip={NavTooltip}` shows a panel or sidebar row's `description` on hover and keyboard focus (a
+  second line on touch, and the link's accessible description) and its `shortcut` as a keycap.
+- cb53516: `defineNav(tree).for({ can, badges })`: one list of screens gives the shell and palette `modules`, page titles,
+  breadcrumbs and phone tabs. The command palette also finds a screen by `description` and `keywords`.
+- cb53516: AppShellLayout: `phone={phoneTabs({ tabs, more, exclude })}` builds the phone tabs and the grouped "More" from the same `modules`
+  (with `moreSheet={NavMoreSheet}`); a `mobileHeader` snippet receives `{ pushed }`.
+- 5b36030: Badge: with `look: "calm"` (or `components.badge.countTone: "neutral"`) the anchored count is neutral. No change without
+  them. New tokens `--ca-badge-indicator-{size,offset,font-size,weight}`.
+- 1da47af: `releaseWatch`: `poll` can answer `"required"`; after `graceMs` `release.required` turns on and `UpdateNotice` blocks with a dialog that cannot be dismissed (#2600).
+- cb53516: AppShellLayout: a page scrolls without a `PageShell` (a plain child was clipped at the first screen).
+  `components: { page: { gutter: true } }` also gives it the page gutter; off by default, so an app that pads its own pages
+  keeps one gutter. `data-ca-page` on an app's element takes the whole region (a map, a board).
+- 5b36030: Button and IconButton: with `look: "calm"` (or `components.button.tone: "neutral"`) `outlined` and `ghost` with no
+  `tone` are neutral. No change without it. `tone="brand"` pins the brand on one button.
+- 3be8952: `<AlertDialog>` opens from its own `triggerChild` snippet, without a `bind:open` and without clicking the row around it, and `typeToConfirm="name"` keeps Confirm off until the text is typed (#2646).
+- 1da47af: `bun test` for Svelte components with one line: `preload = ["@codeatlasdev/ui/testing/bun"]` (happy-dom, `.svelte` loaders, cleanup), and `render` from `@codeatlasdev/ui/testing/render` (#2663).
+- d50fa3d: `<TabsTrigger count={12}>` draws how many records a tab holds, with grouped digits and tabular figures (#2691).
+- 5b36030: AppShell: with `look: "calm"` (or `components.shell.tone: "neutral"`) the current place is neutral in the rail, panel,
+  sidebar, bottom and top bar, the More menu and sheet, and `RailIcon`. No change without them.
+- 5b36030: Theme: `look: "calm"` turns on the neutral styles (no brand colour on position) in one line. `init` writes it for a new
+  app. An existing app does not change until it adds it.
+- 424ba8e: `ActivityStrip` columns take `target` (a goal tick) and `future` (a dashed slot, not a zero), both said in the value text. (#2389)
+- 0df421c: The audit, `audit_screen` and the dev overlay now report text under 4.5:1 (3:1 when large) with `contrast-text` and controls or images with no accessible name with `accessible-name`, and say how much text over pictures they did not measure. (#2416)
+- 7c24015: Five false alarms of the audit are gone. `empty-band` leaves alone a screen without scroll that ends on its bottom edge, like a new chat (#2668). `repeated-empty` no longer counts the value of a row ("Phones: None yet") as an empty state (#2669). `optical-center` no longer takes a count positioned on the corner of an icon button for its label (#2670). `raw-text` does not judge a name the user gave when it is marked with `translate="no"`, `<code>` or `<bdi>`, or is editable, and an unmarked `kebab-case` name is a warning that says both ways out (#2690).
+  
+  `mid-word-break` leaves alone code and addresses, which have to break somewhere (#2608).
+- 0df421c: New detector `lone-action`: on a phone, warns when the first row under the title bar holds one small button and nothing else. (#2416)
+- ca26610: A baseline of `codeatlas-ui audit` knows a finding by the element it is on, not by its position (#2661). One list added at the top of a page made 40 of 44 old findings new; it now makes none. A width added to `--viewports` later no longer makes old debt new either. Files of 5.1 are still read, and the report says how to renew them. Each finding of the JSON report has `element` (`button "Save"`), and the SARIF fingerprint is `codeatlasAuditKey/v2`.
+  
+  `codeatlas-ui audit` and `audit_screen` no longer press buttons on your running app unless you ask (#2658). They pressed any button, "Delete project" included, to check where focus went. The check is now `--tap` (`tap: true` in `audit_screen`): it never presses a control in a form or one that deletes, discards or signs out, no request that writes reaches the server, and the report lists what was pressed and what was stopped. `detect()` skips the same controls. `--no-tap` is still accepted.
+- 7c5ca20: `--ca-auth-panel-width` sets the width of the AuthLayout side panel (44% by default). (#2394)
+- 7c5ca20: `components.badge` themes the inline Badge (`height`, `paddingX`, `gap`, `weight`, `fontSize`, `border`), with new `--ca-badge-padding-x` and `--ca-badge-gap` tokens. (#2403)
+- e014f4f: `BottomNav` has `indicator="pill"` (`bottomNavIndicator` on `AppShellLayout`): a filled shape that slides behind the current tab, coloured by `--ca-bottom-nav-indicator-bg`. (#2340)
+- 7c5ca20: `defineBrand({ tile: { background, ink, spark } })` colors the installed app icons apart from the page background. (#2402)
+- 387411c: `BarChart` and `LineChart` take `yMin`, `yMax`, `yStep` and `titleFormatter`, and each series can set its own tooltip `format`. The pie tooltip's value already follows `PieChart`'s `valueFormatter`. (#2380)
+- 387411c: A chart in a `ChartCard` shows one legend, and the card takes a `description` under its title. (#2328)
+- 9229816: Charts: `referenceLines[].side`, `rightMin` / `rightMax`, `hideCategories`, `dots` on line series and `dashed` radar series. (#2645)
+- 387411c: `BarChart` and `LineChart` mix bars and lines with per-series stacks, dashed or step lines, a right axis with `rightValueFormatter`, gaps for `null` and a band for `[low, high]` points. (#2326)
+- 387411c: `BarChart`, `LineChart` and `PieChart` take `onselect`, with a keyboard path, a slice takes its own `color` and a bar series takes `colors`. (#2379)
+- 387411c: Charts stand still under `prefers-reduced-motion`, also when the setting changes while they are on screen, and take `animate={false}`. (#2381)
+- 387411c: `BarChart` and `LineChart` draw labelled reference lines at a value or a category with `referenceLines`, and read them out to assistive technology. (#2378)
+- 9229816: Cartesian series take `barWidth`, `radius`, `opacity`, `strokeWidth`, `dashed: [dash, gap]`, `dotSize`, `selectable` and the `step-start` / `step-end` curves; a series takes `rowFormat` and the chart takes `rowTitle`, which also receive the index; reference lines take `tone`; axes of whole numbers never tick halves. (#2729)
+- 387411c: Charts read clearly while you point at them. A donut writes the slice in its centre instead of covering the total with a box, and a pie lists every slice with its share as text (`legend`, `valueFormatter`). Tooltips are opaque and stay off the axis labels, a scatter draws `xName` and themed axes, a bar is round only where it ends, a gauge ring respects `min`, and a narrow funnel stage keeps its name. (#2406)
+- eb44195: `Chip` and `ChipRow` take `size="lg"`: a 44px chip with body text on any pointer. (#2372)
+- 4984512: `releaseWatch` and `recoverFromChunkErrors` take `claimWindowMs`: a tab left open across two deploys reloads for a missing chunk both times, and a reload loop stays bounded (#2344).
+- eb44195: A creatable multiple `Combobox` takes `createSeparators`: typing or pasting a comma (or any separator you choose) adds the tag. (#2373)
+- ea8f27c: `Combobox inline` keeps the search field and the list on the page (no trigger, no popover), with the same keys, groups, `option` snippet and `virtualize`; size the list with `--ca-combobox-max-height`. `Combobox` also takes `name`, so its value submits in a `<form>`.
+- 15a7375: `ConsentBanner` has a bindable `view`: a "cookie preferences" link reopens it on the saved choices, with focus, without withdrawing consent. (#2377)
+- 7b380e2: `DataTable`: `emptyCell="—"` shows an empty value as a muted dash, `labels.total` and `labels.error` write the count and the failed load, `mobileSort={false}` drops the phone sort select. The page size select draws one chevron in every browser and the search box is outlined while it filters.
+- 7b380e2: `DataTable`: `sortableHeaders` turns string headers into sort buttons, `meta.align: "end"` aligns a column to the end, and a column `footer` draws a totals row (under the cards on a phone).
+- 7b380e2: `DataTable` tells a first load from a background refresh. Pass `query={orders}`, or `loading` and `refreshing`. Rows on screen are never dimmed, and a refresh only draws a thin line after 400 ms.
+  
+  **Behaviour change:** `isLoading` still works and is deprecated, but with rows on screen it now means refreshing: the rows are no longer dimmed and the table is no longer `aria-busy`. Use `loading` to mark that the rows asked for are not there yet.
+  
+   A failed first load shows a retry. A dev warning reports a refetch that returns the same rows in another order, and simple mode breaks sort ties by `rowId`.
+- 7b380e2: `DataTable` header, cells, sort button, toolbar controls, pagination, empty state and phone cards take `--ca-datatable-*` variables, so matching a design needs no selector override. The default look is unchanged.
+- ea8f27c: `DatePicker`, `DateRangePicker` and `DateField` take ISO date strings: a string `value` answers strings (`""` is empty), and `minValue` / `maxValue` accept them.
+- ea8f27c: `DateRangePicker trigger="button"`: one small button that shows the range and opens the same presets and calendar, for a toolbar or a report header.
+- facc646: The phone menu of `DocsHeader` is a menu on a page with no sidebar: a full-width row for each section, with the new optional `icon` and `description` of `DocsSection`. It was one line of pills, the last one cut, over an empty sheet. Over a sidebar the pills wrap, so none hides behind a sideways scroll (#2305).
+- 480bf8b: `Drawer resizable` lets the user drag the edge of a side panel or move it with the arrow keys, between `minWidth` and `maxWidth`, and `persist` keeps the width (#2343).
+- 480bf8b: `edgeSwipeBack` publishes `--ca-swipe-offset`, the finger's travel in px (negative in RTL), so the page can follow it past the commit distance (#2339).
+- e498914: `EmailBuilder` buttons take their own colours, blocks their own padding and a spacer any height; designs without these fields render as before (#2358).
+- 15a7375: `EventCalendar` month view takes a `day` snippet under the day number and a `dayClass` function for the cell. (#2374)
+- e498914: `createFeedbackCapture` records the page's uncaught errors and unhandled rejections in the report, redacted, with no extra code (#2354).
+- ea8f27c: `TextField`, `TextArea`, `Select`, `NumberField` and `Combobox` take `size="lg"`, the height of a `Button size="lg"`, for public forms: no CSS on internal classes. One token sets both: `--ca-field-height-lg` (default: the large control height, 44px, or 38px under `density: "auto"` with a fine pointer). `MoneyInput`, `PhoneField` and `MaskedField` take it too.
+- 146abcd: Fields have a new box: a soft outline with a firm lower edge that keeps the 3:1 of WCAG 1.4.11, a hover on every field, a focus ring with a soft halo and an error that no longer looks like focus. Text prefixes, suffixes and number steppers sit on the field without boxes of their own, a read-only field stops looking editable, and a disabled one is lighter than the live ones. `variant="outlined"` or `components.field.variant: "outlined"` gives the full outline back. (#2414) A checked checkbox and radio take the colour of a switch that is on (`--ca-state-indicator`): in dark they were two oranges.
+- 3be8952: `FileUpload` runs the upload: give it `upload(file, { onprogress, signal })` and bind `value`. Progress, retry, abort, three at a time, results in pick order, a large preview for a single image, `reorderable` and `cover` for a gallery. Also new: async `validate` per file, `capture` (phone camera), `paste` (page-wide), and `createUploadQueue` for composers.
+- e0ada6c: Agents find a screen from a plain request. `get_recipe` serves a page for every `Screen` kind (record, wizard, board, inbox and the rest) and matches whole words in English or Portuguese: "record detail with edit" or "tela de pedidos com filtros" answer the right page, and "board" no longer answers the dashboard (#2467). `get_export` knows `createResource` and `Resource`, and lists the members of exported classes (#2468).
+- 480bf8b: New `FloatingWindow`: a non-modal window that moves, resizes, docks to sides and corners, expands to a modal view and minimizes, with `clampRect` and `defaultRect` helpers (#2337).
+- 8e1abbd: `init --write` adds `@codeatlasdev/ui` to the app's dependencies and prints the install command: it wrote imports of a package the app did not have. `npx @codeatlasdev/ui <command>` and `pnpm dlx @codeatlasdev/ui <command>` work: they stopped at "could not determine executable to run". The text file of a docs page keeps its install and configuration blocks, and `llms.txt` starts with the setup (#2310).
+- 1da47af: `<UnsavedGuard when={dirty} />` in `@codeatlasdev/ui/kit`: holds navigations while there are edits, asks before discarding them, and turns on the browser's prompt for close and reload.
+- d50fa3d: `KpiCard` takes `href` / `onclick` (the whole card is one target), `linkLabel`, `error` with `onretry`, and a `footer` snippet. (#2492)
+- d50fa3d: `KpiGrid` takes `min` and `columns`; 5, 7 and 11 tiles fill columns instead of stacking, and a `dense` grid in a narrow card shows two per row. (#2537)
+- d50fa3d: `ListGroup` and `ListItem`: list rows with a leading visual, title, description, meta line, value, badge and actions. The whole row can be a link or button while the actions stay separate controls.
+- 9229816: `MatrixGrid` (`@codeatlasdev/ui/charts`): rows by columns of values or states with tones, row and cell selection, a footer and a legend, with no chart library. (#2538)
+- e9c9a54: A menu opened at a point (`ContextMenu`, `createMenu()`, `DropdownMenu anchor`) is where it was asked for inside a pane with a `transform` or `will-change` (#2657). It was offset by the pane, and not painted at all when the pane clips. `onLayerChange` also tells when an open layer moved: a menu opened again elsewhere, a scroll, a resize (#2685).
+- 62a776e: A menu keeps to itself. Opening a `DropdownMenu` in a clickable row, or choosing an item, by pointer or by Enter and Space, no longer presses the row too (#2682); the click of a link in a menu still goes up, because a client-side router needs it. A `createMenu()` menu no longer closes when something else on the page scrolls, like a log that follows its tail, only when what it was opened on moves (#2681).
+- e7b828b: `codeatlas-ui check` reports a required prop or snippet that a tag does not pass (`missing-prop`, #2292), and an invented prop on a component that can be any element (`<Stack direction="row">`, `<KpiCard label="Revenue">`). Both passed before, and the number showed with no name. A prop taken from the component it extends is known, and a tag with a spread is not judged for what is missing. `Surface` takes `type` with `as="button"`.
+- 42ff3e5: New audit rule `mixed-language`: a button, label, tab, table header or section title in English on a Portuguese screen, or the reverse, and an `<html lang>` that is not the language of the screen (#2300).
+- e014f4f: `MobileHeader`, `RouteHeader` and `LargeTitleHeader` take `titleAlign="center"`, which centres the title on the header. (#2341)
+- 0cfa91c: `MoneyInput` can be empty: pass `null` (or set `nullable`) and clearing it gives `null`, which is not zero; a `number` field behaves as before (#2323).
+- ea8f27c: `MoneyInput`, `MaskedField` and `NumberField` take `onsave`, with the contract of `TextField`: saves on blur and Enter, Escape restores, a refusal keeps what was typed and offers "Try again".
+- eb44195: `NumberField` takes `placeholder`, `enterkeyhint` and, with `locale`, `format`: the unfocused field shows `1.234,5` and editing shows the plain number. (#2368)
+- ea8f27c: `NumberField nullable={false}`: emptied, it reports nothing and shows the last number again when left.
+- ea8f27c: `CheckboxGroup`: several choices with the items of `RadioGroup`, as rows or selectable cards. Items of both take `meta` (a price) and `disabledReason`. Accessibility change in `RadioGroup variant="cards"`: a card is now named by its title alone (it was title and description), and price, description and reason are read as its description. A test that matched the full name needs the title.
+- ea8f27c: `Select` options and `ToggleGroup` items take `color`: a decorative swatch before the label.
+- 15a7375: `CommandPalette` server results can have an `icon` and a `description`, and a `result` snippet draws the row your way. (#2376)
+- 15a7375: A `CommandPalette` command can show its keyboard shortcut (`shortcut`) and be marked destructive (`tone: "danger"`). (#2348)
+- 387411c: A theme preset sets the series colours of its charts per scheme with `colors.<scheme>.series`, and a `colors.dark.brand` now reaches the charts in dark. (#2400)
+- e498914: New `PrintViewer` in `@codeatlasdev/ui/print`: a full-screen document preview with an options panel, where printing writes only the document (#2346).
+- 424ba8e: `Progress` takes `marker` (a target tick, also in the value text) and `meter` (`role="meter"` for a value against a goal). (#2387)
+- d50fa3d: `Progress shape="ring"`: a goal ring with a target tick and content in the middle. (#2647)
+- d50fa3d: `Progress` takes `tone` (`success`, `warning`, `error`, `info`) for the bar colour, and a value over `max` is said in the value text. (#2508)
+- d50fa3d: `PropertyRow` takes a plain text `value`, a `tone` and a `labelEnd` snippet (a tip beside the label). `PropertyList` no longer needs `label` when it has `aria-label` or `aria-labelledby`.
+- 4984512: `createPushWorker({ click: "message" })` with `followPushClicks(goto)` lets a notification click move the open app with its own router, without reloading the page and losing what was typed (#2336).
+- 4984512: `createPushWorker` reads a Declarative Web Push payload (`web_push: 8030`), so one server payload shows the same title, body, badge and click target on browsers that run the worker (#2397).
+- 15a7375: `QueryError` and `ErrorPage` take an `actions` snippet for a second button beside retry. (#2349)
+- 97508ef: The audit measures the scheme it names (#2283). It only emulated the system preference, which a theme with `defaultScheme: "dark"` (the default) or `"light"` does not follow, so both visits measured the same scheme. `audit`, `audit_screen` and `defineAudit` now set the scheme as the user's choice. An app with such a theme can get new findings from the scheme that was never measured: fix them, write a new baseline, or pass `--schemes dark` when users have no other scheme. A page that looks the same in both says so. The notes of a route are now printed for a clean route and returned to an agent.
+- 424ba8e: `SegmentedBar` takes `legend={false}`: only the bar, named for screen readers with each part and share. (#2388)
+- d50fa3d: `SegmentedBar` takes `marks`, `labelAt` and `max`: parts and targets on one scale (a bullet bar), with no chart library. (#2523)
+- d50fa3d: `SegmentedBar` takes `onselect` (rows and segments open a part) and `showValue` (the share inside each segment). (#2513)
+- eb44195: `Select` and `Combobox` options take a `description` (a second line, read with the option) and an `option` snippet that draws the row. (#2369)
+- 424ba8e: `SettingItem` `label` and `description` also take a snippet, so a badge can sit inside the title. (#2391)
+- 7b380e2: `SimpleTable` styles a `tfoot` totals row (also as a card), takes an `empty` snippet and `stickyFooter`. `check` and `get_component` answer `Table` with `SimpleTable`.
+- 63ee88f: `Spinner`, `BrandMark` and `PrintMark` take the kit's size names: `sm`, `md` and `lg` (#2688). `<Spinner size="sm" />` passed the types and drew a spinner as large as its container. `size` is now `"sm" | "md" | "lg"`, a number of pixels or a length with its unit; another word is a type error, and at run time it is drawn at `md`. `codeatlas-ui lint` no longer reports the `initial-value` of an `@property`, which cannot be a token.
+- 15a7375: `SpreadsheetGrid` hands the app the pasted cells that did not fit (`onpasteoverflow`) and counts them aloud, takes a `headerCell` snippet and reports the selection (`onselectionchange`). (#2370)
+- 7b380e2: `SpreadsheetGrid` can change its shape: `editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable`, `rowMarker` and `onStructureChange`. A paste past the edge grows the grid where adding is allowed.
+- 1da47af: `audit` finds `stacked-fields`: on a wide screen, filters stacked at full width instead of sitting in a `Toolbar` or `FilterBar`.
+- 424ba8e: `Stat` and `KpiCard` take `labelEnd` (help or an action beside the label, same height) and `compact="auto"` (short number on a narrow card, full value for screen readers). (#2382)
+- 0cfa91c: A step of `createStepForm` can take `when(values)`: it appears only when an earlier answer calls for it, and progress, review, validation, the draft and submit follow (#2365).
+- 3be8952: `StepList` and `StepWizard` lists can save each item: `onadd` / `onupdate` / `onremove` lock the form while they run, show a rejection's message and keep what was typed. New: `custom` fields (`fieldInput` snippet), `fields` that follow the item being typed, `draftExtra` and `rowExtra` snippets, a field `hint`, and `optional` on steps and fields (marked "(optional)").
+  
+  A step also takes `onleave`, run when Continue leaves it: it may be async, and a rejection keeps the person on the step with its message.
+- 0cfa91c: A `StepSearch` suggestion can take `sublabel`, a second line that tells equal names apart (#2366).
+- 0cfa91c: `StepWizard` takes a `reviewExtra` snippet, shown below the answers on the review, for totals or a warning (#2367).
+- 3be8952: `Stepper` takes `variant="dots"` (the stages of a record) and `variant="bar"` (segments for a list card), and `status="error"` marks the current step as refused, in colour, icon and name. The current step reads `--ca-stepper-active-bg`, `-color`, `-border` and `-shadow`, for a solid dot with a halo without CSS on internal classes.
+- 15a7375: `StoryViewer` shows stories without media (`src` is optional, `content` draws them) and takes app controls under them (`actions`). (#2333)
+- e498914: `createStruggleDetector` can also signal `dead-click` (a click nothing answers) and `disabled-click` (repeated clicks on a disabled control), both off unless you enable them (#2357).
+- d50fa3d: `SummaryLine`: one line of linked facts above a list or on a dashboard, with tone icons, a loading line and an empty sentence.
+- ea8f27c: `Switch` takes `description`: a line under the label, read with the switch; the row then puts the switch at its end.
+- 7b380e2: `useTableState` (from `@codeatlasdev/ui/table`) keeps page, sort, search and filters of a server-paged `DataTable` in the URL: spread `table.props`, query with `table.input`. `legacy` reads the params of links saved before.
+- 424ba8e: `Timeline` takes `collapsible={false}` (also per item) to always show the detail with no button, and `label` and `meta` snippets for badges in the header line. (#2390)
+- c3bdd6e: A toast that goes fades out, and the ones around it glide to their new place (#2652). It vanished in one frame and the stack jumped by its height, whether it was closed, ran out or was pushed out by a newer one. The leaving toast takes no clicks; under reduced motion it only fades.
+- af426b3: A toast can be seen and pressed while a `Dialog`, `Sheet` or `Drawer` is open (#2680). It was painted under the scrim and inert, so the Undo of `undoable()` could not be used from a dialog. The `Toaster` now moves into the topmost modal and back; pressing a toast does not close the dialog.
+- eb44195: `ToggleGroup` and `SegmentedControl` take an `item` snippet that draws each button, which keeps its `aria-label` or `label` as its name. (#2371)
+- ff092cd: `get_export`, the skill references and `components.json` know the types a component declares in its own file (#2425): `KanbanColumn`, `SpreadsheetChange`, `TreeNode`, `StepItem`: 66 in all. They could be imported, and the only way to see their fields was to read the package.
+- e498914: `VideoPlayer` gets a volume slider, picture-in-picture, a start position and bindable speed, captions, mute and volume with `onpreferencechange` to save them (#2345).
+- 480bf8b: `transitionType(routes, from, to)` tells a push, pop or tab change from the route registry, and `styles/view-transitions.css` animates only the shell content, leaving the bars still (#2338).
+- 4984512: `createAppServiceWorker` turns on navigation preload, so a page load no longer waits for the service worker to start before asking the server; offline it still gets the shell or offline page (#2398).
+
+### Patch Changes
+
+- 3a7d7f6: `<OverlayHistory />` / `bridgeOverlaysToHistory`, in browsers with the Navigation API: a Dialog opened in the handler that closes a Sheet, Drawer or Dialog stays open (#2208), and `open = false` followed by `goto()` in one handler ends on the target, with one Back to the page the dialog was opened on (#2209). The bridge waits for the `popstate` of its own traversal before it pushes again, and never starts a second traversal while one is in flight.
+- 13ae9bd: `caThemePlugin`: the dev server starts in isolated installs (Bun's global store, pnpm). It no longer imports `vite`, which the package does not declare; the font packages linked from outside the project are added to the `server.fs.allow` list Vite already resolved (#2210)
+- 6e11049: `AppShellLayout` measures the header it shows (#2213, #2212). `--ca-shell-inset-top` is the real height of the built-in header, or of your own `header` and `mobileHeader` snippets, also when a title wraps at 200% text; sticky heads and full-height screens rest right below it. With `scroll="document"` the page's `scroll-padding` clears it too, so a focused field never stops under a tall header.
+  
+  A route that no module matches lights no tab in the bottom navigation and no item in the sidebar (#2214). On a phone the bar has no title there, and the page keeps its own, beside its icon tile instead of under it.
+- 3e0acc9: `SimpleTable responsive="cards"`: a cell that mixes text and inline elements ("Use `gap`, not `margin`.") is one flow under its caption on a phone. Each piece used to be a grid item of its own, so the text ran past the card and identifiers broke one letter per line (#2252). The table marks such a cell `data-cell="flow"` after hydration; write it yourself in a page with no JavaScript.
+- a9d4dbd: Finish of the first screens an agent writes (#2263). A `SimpleTable` in a `Card padding="none"` takes the card as its frame: no border inside a border, the head in the card's own fill, and the outer cells aligned with the card's title at every width. `KpiGrid` puts four cards in a row from 52rem, so a long amount fits at 768px. On a phone, a `PageShell` whose header holds only the title (shown by the shell's bar) leaves no empty band above the content, and a title alone is centred on its icon tile. `dead-area` counts two fields to write in as a form.
+- 9b3af75: `dead-area` measures the room under a list from its last row, padding included, so a list of five rows or more that ends there is no longer reported on a 1920 px screen (#2278).
+- 0958b99: Block content keeps a link to your own origin in the same tab and draws `~~strikethrough~~`, as `Markdown` does (#2317).
+- 0958b99: `ChatThreadList` search ignores accents, so `joao` finds `João` (#2355).
+- 1da47af: `caThemeHandle` gives its theme script the CSP nonce SvelteKit put on the page, so a `csp.mode: "nonce"` policy no longer blocks it (#2665).
+- 60a28f5: `Accordion` wraps a long title instead of cutting it, and the trigger grows with it. `FormSection layout="grid"` never opens more than the 2 columns it documents, so two fields fill a wide section (#2298).
+- e014f4f: `StickyActions` and the primary action of `Screen` follow the shell's `mobileBreakpoint`: a bottom bar on a mobile shell, inline on a desktop one. (#2314)
+- eac1230: `codeatlas-ui audit` ends when its Chrome does (#2758). Two runs side by side, five routes each, took every screenshot and then never ended nor wrote their report: they waited for Chrome's crash handler, which outlives it. An agent can audit groups of routes at once now.
+- 3d2b567: The bar of `StickyActions`, which `DataTable` uses for selected rows, no longer makes a page with a side gutter under 16px scroll sideways on a phone (#2728). Three audit rules (`proportional-digits`, `body-text-size`, `off-scale-type`) advise what works in an app that imports `global.css` alone, not `ca-text-*` classes that stylesheet does not carry (#2725).
+- 7c5ca20: `type.body.tracking` in the theme now sets the letter spacing of all running text, not only of `.ca-text-body` elements. (#2404)
+- e014f4f: `BottomNav` hides while the on-screen keyboard is open, Android included, and `viewport.keyboardOpen` now detects that keyboard. (#2316)
+- 37c5888: `AlertDialog` takes an `onconfirm` that returns anything (`() => mutation.mutateAsync(id)`); only an exact `false` keeps it open (#2432). `createEventStream` takes any `fetch`-shaped function, with no cast under Bun's types (#2431).
+- 06b5681: The title of a `Card` with `padding="none"` or `flush` starts at the same height as the title of a default card beside it: it was 4 px higher, and did not follow `--ca-card-padding` (#2601).
+- 9229816: Chart axis labels use the secondary text colour (they read as disabled), and charts keep their surface under forced colors. (#2674)
+- 9229816: A chart legend that does not fit one line pages sideways instead of wrapping over the axis labels, and a `PieChart` with no slices shows the empty state. (#2674)
+- 9229816: Charts load each ECharts series type only when a chart draws it: a page with bar and line charts downloads about 196 KB gzip of ECharts instead of 254 KB. (#2687)
+- 9229816: `BarChart`, `LineChart`, `PieChart` and `RadarChart` take `label` and give their data to screen readers as a table. (#2674) The table holds the first 200 rows, and its caption says so.
+- 387411c: Charts paint a `var(--x)` series colour in light and dark, `--ca-chart-1` to `--ca-chart-8` set the palette of a theme, and `ChartCard` dots match the chart when only some series have their own colour. (#2327)
+- 8abb19f: `codeatlas-ui` writes its whole output to a pipe (#2755). A report over 64 KB was cut there, so `check --json` on a large app did not parse and an agent reading the text saw part of the findings. A reader that stops early (`| head`) ends it quietly, with the exit code of the command.
+- 8db74e5: A closed `Popover`, menu, `Tooltip` or `HoverCard` is gone when its own exit ends (#2650). With a finite animation running in its content (a highlight, a spinner with a capped count) it faded out, came back at full opacity and stayed until that animation ended. `Dialog`, `Drawer` and the other overlays no longer stay mounted for it either.
+- 15a7375: `ConsentBanner` keeps "Reject all" and "Accept all" on one row at the same width in every language; "Customize" goes under them. (#2377)
+- 9dadf9f: `TableOfContents` marks the section the reader is in after a jump and after a scroll up (#2285). It followed only headings that entered a band near the top, so the way back to the top left the last section marked, on the phone bar too.
+- d0d5e18: A colour a preset sets for one scheme alone stays in that scheme (#2531). `colors.light.brand` painted the dark charts, `colors.light.floating` left the menus of a dark page white, and the hover, selected and status colours carried over the same way. The scheme without a value now uses the library's own.
+- 0d9e457: `dead-area` knows two regions that are blank by nature (#2287): the column of a `Kanban`, where a card is dropped, and the pane of a `MasterDetail` that says what to select. A pane that says nothing is still reported.
+- 62c8915: A `Dialog`, `AlertDialog` or `Drawer` lays its action footer out before it is first painted (#2732). It was measured while still closed, stacked for no reason and corrected on opening, which WebKit reported on `window` as `ResizeObserver loop completed with undelivered notifications`.
+- 7c5ca20: A theme that sets `components.field.height` no longer shrinks fields under 44px on touch screens, and the height now also applies with `density: "auto"`. (#2399)
+- a1750a9: `DocsHeader` keeps the whole brand and search label with text at 200% or with wider text spacing: the bar grows with the text. `KpiCard` charts sit on one line across a row when one card has no `trend`. `Pagination` names its page buttons in the current language (#2296).
+- cda71dd: A part of the page that failed to hydrate is an error in the audit, not a warning (#2281): its markup is there and its controls do nothing. `ConversationItem` carries its whole name and preview as tooltips, so a cut line can be read and `text-zoom` passes it.
+- 8a14146: An error in place of a list or inside a card (`QueryError`, `Boundary`, `ErrorPage inline`) takes a section's title size instead of the page's, and `Card` no longer warns about double padding for a numbered or bulleted list. (#2311)
+- 0d9e457: `line-length` no longer reads a card in a list as a narrow paragraph (#2289): text split over several boxes is not judged as too narrow. A real narrow paragraph and the 80-character maximum are reported as before.
+- 36d8542: `deckColor(color)` in `@codeatlasdev/ui/map` turns a theme colour into a deck.gl one (#2206). `mapColors()` and `tokenColor()` give alpha as 0-1 and deck.gl reads 0-255, so a layer that took them as the docs showed, `getFillColor: mapColors().brand`, was drawn at 1/255: an empty map with no error. Wrap them: `getFillColor: deckColor(c.brand)`. The ready-made layers and `MapDraw` were right already.
+- 37c5888: `MoneyInput` selects its amount when focus arrives from `autofocus`, a script or its label, as Tab does: the first digit replaces a saved amount instead of shifting into it (843,56 and a typed 5 gave 8.435,65). A click still places the caret. The `/forms` text fields also type `hideLabel` and `onfocus`, which they already passed on (#2533).
+- faf9c8f: `viewTransition`: a second navigation keeps its direction when the first one ends (#2653), and on Safari 18.0, 18.1 and Chrome 111 to 124, whose `startViewTransition` takes only a function, the page changes instead of the promise rejecting (#2654). The `smooth` scroll of `VirtualList` lasts `--ca-duration-slow` at any frame rate: it was counted in frames, half as long at 120 Hz (#2656).
+- 0df421c: `off-scale-type` no longer reports a line height that comes from a public leading token such as `--ca-display-leading` or `--ca-code-line-height`. (#2416)
+- 0cfa91c: Pasting or autofilling a phone with `+55`, `55` or a leading `0` no longer turns the country code into the area code, and a pasted ISO date is no longer scrambled (#2324).
+- 424ba8e: `PresenceDot` `idle` is now half filled, so online, idle and offline read without colour, in forced colors too. (#2396)
+- 4984512: The `createPushFlow` docs say that `subscribed` only means the browser has a subscription, and show how to send it to the server again when the app opens (#2393).
+- 83ba499: The ten Screen recipes pass `codeatlas-ui check` as they are (#2474). An agent copies one whole, and `check` then reported 97 things in code it had been told was right: their text is in one object now, ready to move to your messages, and none has more than five lines of CSS.
+- 7c5ca20: With reduced transparency asked, no kit surface blurs and the bottom bar, rail, panel and overlays are opaque in every surface style, glass included. (#2401)
+- 992c9f3: The deprecated `Row` takes the names of `Flex` for `justify` (`between`, `around`, `evenly`), which it ignored in silence, and says a value it does not know in development (#2520). `<address>` is no longer in italics (#2743).
+- e7b828b: The `Screen` demos for a list, a record, a dashboard, settings, a form, a wizard and a focus page show a real screen for their job, with a colour per kind, and pass the library's own audit when pasted into a route (#2290). Blocks in a pane of `Screen` stand apart by default (they touched), and any margin of yours wins. Values in a `PropertyRow` use tabular digits. `dead-area` sees a switch, and reads three of them as a form.
+- d0d5e18: The npm page links to the documentation site, and the address of a demo in the catalog and the MCP server opens the page that shows it: 15 of them were a 404 (#2312).
+- 6bbe0ff: The search fields of `AppList` and `CommandPalette` have an accessible name (#2751). They had only a placeholder, which our own audit reports as an error, in code the app could not reach. `AppList` uses `searchPlaceholder` when the app gives one.
+- 480bf8b: A `Sheet` closes by pulling its body down with a finger once nothing under it can scroll up, not only from the handle and header; controls, text selection and `swipeToDismiss={false}` are respected (#2342).
+- 96d627e: `SkipLink` paints nothing and takes no tap until it has keyboard focus. It waited above the screen, and iOS Safari, which shifts fixed boxes while its bars move, showed half of it over the page (#2304).
+- 480bf8b: `SplashScreen` hides the `target` while the logo flies to it, so only one mark shows (#2347).
+- 0cfa91c: `StepWizard` no longer drops the list item being typed or changed: Continue adds it (or asks for the missing field), Back keeps it open for the way back, Discard throws it away, and `StepList` offers `settle()` and `bind:pending` for your own screens (#2322).
+- e7b828b: `StickyActions` stays on the bottom edge when the window scrolls (#2293). In a route with no `AppShellLayout`, `PageShell` was a scroll container that never scrolled, so the bar moved up with the page and stopped over the content. A `PageShell` with nothing to scroll now leaves the scroll to the window, and a focused control is brought clear of the bar.
+- 4984512: `createEventStream` waiting to reconnect does so at once when the tab becomes visible again or the page is restored from the back/forward cache (#2335).
+- 37c5888: `ActivityStrip`: the label of a mark in the second half sits before its line, so it no longer leaves the plot and scrolls the page sideways, and the first and last tick stop at the edge, right-to-left included (#2517).
+- e014f4f: `createTabMemory` remembers a detail screen under the tab its route `parent` leads to, and restores the scroll of a list that loads late. (#2315)
+- fffffca: `DataTable` no longer says "0 results" while the first page of a server table loads, on screen or to a screen reader (#2736). The count and the pager's total appear with the first answer and stay through later refreshes.
+- 113aae6: The guidance agents read says how to fill a settings tab (two or three sections, not one topic each) and where a single "Needs you" item goes (a full-width row, not a card beside a chart), and the fix of `dead-area` names thin tabs (#2294).
+- e9e4a7c: `TimeField`, `DateField` and the date pickers are as tall as a `Select` or `TextField` of the same size (#2684). They were 38 px in both sizes, beside 30 and 36.
+- e014f4f: The page title stays visible on a desktop shell and shows only once on a mobile one when `mobileBreakpoint` is not 900. (#2314)
+- b953d62: A layer turned around halfway goes on from where it is (#2651). Reopening a `Dialog`, `Drawer`, `Sheet`, `Popover`, menu, `Accordion` or `Collapsible` while it closed, or closing it while it opened, jumped to the far end first: a drawer went 138 px further open before it left, an accordion fell from 214 px to 2 px and pulled the page with it.
+- 0d9e457: The Pipeline, Inbox and Welcome back demos (5060, 5065, 5067) are whole pages: pasted into a route they fill the window (#2287). They carried the 34rem box of the docs preview, which left the phone's action bar in the middle of the screen. They also have a colour per kind, realistic data and drawn empty states, and pass the library's own audit. The brand link of `AuthLayout` above the form has the full touch target on a touch screen.
+
 ## 5.1.0
 
 ### Minor Changes
