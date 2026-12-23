@@ -24,12 +24,14 @@ Live demo: https://ui.codeatlas.com.br/docs/display/data-table#orders-list
   type Order = { id: string; customer: string; status: string; total: number };
   const STATUS = { open: "Open", paid: "Paid", late: "Late" };
   const CUSTOMERS = ["Northwind", "Acme", "Globex", "Initech", "Umbrella"];
-  const ALL: Order[] = Array.from({ length: 63 }, (_, i) => ({
-    id: String(1000 + i),
-    customer: CUSTOMERS[i % 5],
-    status: ["open", "paid", "late"][i % 3],
-    total: ((i * 37) % 900) + 50,
-  }));
+  const ALL = $state<Order[]>(
+    Array.from({ length: 63 }, (_, i) => ({
+      id: String(1000 + i),
+      customer: CUSTOMERS[i % 5],
+      status: ["open", "paid", "late"][i % 3],
+      total: ((i * 37) % 900) + 50,
+    })),
+  );
   const money = (value: number) => `$${value.toLocaleString("en-US")}.00`;
 
   // Page, sort, search and filters live in the URL. In SvelteKit pass `adapter: kitUrl`.
@@ -102,7 +104,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/data-table#orders-list
 
 <Drawer open={!!open} title={open ? `Order ${open.id}` : ""} onOpenChange={(o) => !o && (open = null)}>
   {#if open}
-    <PropertyList aria-label="Order">
+    <PropertyList label="Details">
       <PropertyRow label="Customer">{#snippet value()}{open?.customer}{/snippet}</PropertyRow>
       <PropertyRow label="Status">{#snippet value()}<Badge subtle>{STATUS[open!.status as keyof typeof STATUS]}</Badge>{/snippet}</PropertyRow>
       <PropertyRow label="Value">{#snippet value()}{money(open!.total)}{/snippet}</PropertyRow>

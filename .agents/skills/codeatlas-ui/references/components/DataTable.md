@@ -20,7 +20,7 @@ The installed package outranks this file: `get_component("DataTable")` (MCP) ans
 | `onRowIntent?` | `(row: TData) => void` |  | Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. |
 | `rowLabel?` | `(row: TData) => string` |  | Name of a row, such as `row.name`: of the clickable row, its actions menu and sheet, drag grip and selection checkbox. Without it the menu, grip and checkbox use the `mobile: 'title'` column, else the first cell with text. |
 | `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
-| `emptyCell?` | `string` | `'—'` | What an empty value (null, undefined, "") shows in a column without its own `cell` (default "—"; "" is blank). |
+| `emptyCell?` | `string` | `''` | What an empty value (null, undefined, "") shows in a column without its own `cell` (default "": blank). |
 | `mobileSort?` | `boolean` | `true` | The sort select above phone cards (default true). |
 | `sortableHeaders?` | `boolean` | `false` | Every string `header` of a sortable column is its sort button (default false). |
 | `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
