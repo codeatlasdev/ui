@@ -111,8 +111,13 @@
 
   type Ends = { start: V | undefined; end: V | undefined };
   type Sent = Parameters<NonNullable<Props['onchange']>>[0];
-  const store = (next: DateRange) => (value = { start: text.out(next.start), end: text.out(next.end) } as Ends);
-  const report = () => onchange?.(value as unknown as Sent);
+  // What is sent is what was stored, not `value` read back: a binding may update later, or hand back a proxy.
+  function store(next: DateRange) {
+    const ends = { start: text.out(next.start), end: text.out(next.end) } as Ends;
+    value = ends;
+    return ends;
+  }
+  const report = (ends: Ends) => onchange?.(ends as unknown as Sent);
 
   const basePlaceholder = $derived(
     placeholder ?? defaultDate({ value: range.start, minValue, maxValue }),
@@ -120,9 +125,10 @@
 
   /** Both ends are reported together, once complete (or cleared). */
   function commit(next: DateRange) {
-    store(next);
+    const ends = store(next);
     if (next.start) placeholder = next.start;
-    if (next.start && next.end) report();
+    if (next.start && next.end) report(ends);
+    return ends;
   }
 
   function endField(which: 'start' | 'end') {
@@ -133,12 +139,9 @@
         const d = v as DateValue | undefined;
         const next = { ...range, [which]: d };
         // typing an end before the start swaps them, like picking in the calendar does
-        if (next.start && next.end && next.end.compare(next.start) < 0) {
-          commit({ start: next.end, end: next.start });
-        } else {
-          commit(next);
-        }
-        if (!d) report();
+        const swap = next.start && next.end && next.end.compare(next.start) < 0;
+        const ends = commit(swap ? { start: next.end, end: next.start } : next);
+        if (!d) report(ends);
       },
       getPlaceholder: () => basePlaceholder,
       getRoot: () => wrap,
@@ -176,8 +179,7 @@
   /** Both ends at once, reported like a cleared end is; focus moves to the calendar trigger. */
   function clear() {
     const empty: DateRange = { start: undefined, end: undefined };
-    store(empty);
-    report();
+    report(store(empty));
     triggerEl?.focus();
   }
 
@@ -314,7 +316,7 @@
     </div>
   {/if}
   <CalendarFrame state={cal} {disabled} {readonly} range />
-  {#if trigger === 'button' && clearable && (range.start || range.end)}
+  {#if trigger === 'button' && clearable && !disabled && !readonly && (range.start || range.end)}
     <Button variant="ghost" tone="neutral" size="sm" onclick={clear}>{t().calendar.clearDates}</Button>
   {/if}
 </PickerPopover>
