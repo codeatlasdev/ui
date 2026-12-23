@@ -7,6 +7,7 @@
   import { forms } from '../i18n/groups/forms.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import { parseAmountToCents, toFieldText } from './money.js';
+  import { selectOnFocus } from './focus-select.js';
   import { erasedZero, fieldText, readField } from './money-field.js';
   import { clamp } from '../utils/math.js';
   import type { FormFieldAdornProps } from './types.js';
@@ -157,7 +158,10 @@
     emit(cents);
   }
 
+  const caret = selectOnFocus();
+
   function onBlur(e: FocusEvent) {
+    caret.blur(e);
     text = fieldText(value, opts);
     rest.onblur?.(e);
   }
@@ -183,5 +187,7 @@
   bind:value={text}
   oninput={onInput}
   onpaste={onPaste}
+  onpointerdown={caret.press}
+  onfocus={(e) => { caret.focus(e); rest.onfocus?.(e); }}
   onblur={onBlur}
 />

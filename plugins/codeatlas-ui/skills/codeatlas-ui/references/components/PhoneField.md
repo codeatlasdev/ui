@@ -8,6 +8,7 @@ The installed package outranks this file: `get_component("PhoneField")` (MCP) an
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `label?` | `string` |  |  |
+| `hideLabel?` | `boolean` |  | Keeps the label for assistive technology only (passed to `TextField`). |
 | `placeholder?` | `string` | `'(11) 98765-4321'` |  |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
@@ -20,6 +21,7 @@ The installed package outranks this file: `get_component("PhoneField")` (MCP) an
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
 | `autofocus?` | `boolean` |  | Focuses the input when it mounts; a `Dialog` keeps that focus on open instead of focusing its panel (passed to `TextField`). |
 | `aria-describedby?` | `string` |  | Ids of other elements that describe the input, kept ahead of its hint or error ids (passed to `TextField`). |
+| `onfocus?` | `(e: FocusEvent) => void` |  |  |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
 | `value?` | `string` | `''` | `bind:` E.164 value, e.g. `+5511987654321`. Empty string when incomplete or empty. |
 | `country?` | `'BR'` | `'BR'` | Only `BR` is supported today. |

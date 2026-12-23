@@ -20,7 +20,7 @@ AlertDialog: confirmation that requires an explicit answer (role="alertdialog").
 | `cancelProps?` | `ButtonExtras` |  | Attributes for the cancel button. |
 | `destructive?` | `boolean` | `false` | Confirm button uses the destructive variant. |
 | `pending?` | `boolean` | `false` | Controlled pending state. When omitted, pending is tracked while `onconfirm` is awaited. |
-| `onconfirm` | `() => void \| boolean \| Promise<void \| boolean>` |  | Runs on confirm. Dialog closes when it resolves (sync or async), unless it resolves `false`: the dialog stays open (a refused request that shows its own error in the body). |
+| `onconfirm` | `() => unknown` |  | Runs on confirm. Dialog closes when it resolves (sync or async), unless it resolves `false`: the dialog stays open (a refused request that shows its own error in the body). |
 | `oncancel?` | `() => void` |  |  |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
 | `class?` | `string` | `''` |  |

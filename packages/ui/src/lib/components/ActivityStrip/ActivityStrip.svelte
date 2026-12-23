@@ -173,7 +173,7 @@
         </div>
       {/each}
       {#each marks as m (m.at)}
-        {#if data[m.at]}<span class="ca-activity-strip__mark" style="--ca-strip-at:{m.at}" aria-hidden="true">{m.label}</span>{/if}
+        {#if data[m.at]}<span class="ca-activity-strip__mark" data-before={m.at * 2 >= n || undefined} style="--ca-strip-at:{m.at}" aria-hidden="true">{m.label}</span>{/if}
       {/each}
     </div>
     {#if ticks.length}

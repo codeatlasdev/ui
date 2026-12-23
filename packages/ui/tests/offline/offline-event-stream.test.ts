@@ -185,7 +185,7 @@ describe("createEventStream: reconnecting (#1116)", () => {
 		const calls: number[] = [];
 		const stream = createEventStream({
 			url: "https://app.test/s",
-			fetch: ((...a: Parameters<typeof fetch>) => (calls.push(1), fetchFn(...a))) as typeof fetch,
+			fetch: (input, init) => (calls.push(1), fetchFn(input, init)),
 			onEvent: () => {},
 		});
 		open.push(stream);

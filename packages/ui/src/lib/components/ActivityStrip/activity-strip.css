@@ -82,36 +82,51 @@
       border-radius: var(--ca-radius-xs);
     }
     /* An instant: a line down its column's middle, the label at its top. Columns are equal, as for a tick. */
+    /* The box runs from its line to the far edge of the plot: a long label ends in an ellipsis there, never outside. */
     .ca-activity-strip__mark {
       position: absolute;
       inset-block: 0;
-      inset-inline-start: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100%);
+      inset-inline: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100%) 0;
       border-inline-start: var(--ca-border-width) dashed var(--ca-text-secondary);
       padding-inline-start: var(--ca-space-1);
       font-size: var(--ca-font-size-caption);
       line-height: 1;
       color: var(--ca-text-secondary);
       white-space: nowrap;
+      overflow-x: clip;
+      text-overflow: ellipsis;
       pointer-events: none;
+    }
+    /* In the second half the room is before the line (#2517). */
+    .ca-activity-strip__mark[data-before] {
+      inset-inline: 0 calc((var(--ca-strip-cols) - var(--ca-strip-at) - 0.5) / var(--ca-strip-cols) * 100%);
+      border-inline: 0 var(--ca-border-width) dashed var(--ca-text-secondary);
+      padding-inline: 0 var(--ca-space-1);
+      text-align: end;
     }
     @keyframes ca-strip-grow {
       from { transform: scaleY(0); }
       to { transform: scaleY(1); }
     }
     .ca-activity-strip__ticks {
+      container-type: inline-size;
       position: relative;
       height: 1lh;
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-secondary);
     }
-    /* A tick is centred under its column: columns are equal, so its middle is (index + 0.5) / count of the width. */
+    /* A tick is centred under its column: columns are equal, so its middle is (index + 0.5) / count of the width. Near
+       an edge it stops there instead of leaving the plot (#2517). */
     .ca-activity-strip__tick {
+      --_at: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100cqi);
       position: absolute;
-      inset-inline-start: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100%);
-      translate: -50% 0;
+      inset-inline-start: var(--_at);
+      --_shift: clamp(-1 * var(--_at), -50%, 100cqi - var(--_at) - 100%);
+      translate: var(--_shift) 0;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
+    [dir="rtl"] .ca-activity-strip__tick { translate: calc(-1 * var(--_shift)) 0; }
     .ca-activity-strip__empty {
       flex: 1;
       display: flex;
