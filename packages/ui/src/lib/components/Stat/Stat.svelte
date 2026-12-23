@@ -11,7 +11,8 @@
    */
   import { getContext, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { KPI_CONTEXT } from './context.js';
+  import { KPI_CONTEXT, type KpiContext } from './context.js';
+  import { routed } from '../../utils/route-link.js';
   import { statValue } from './stat-value.svelte.js';
   import './stat.css';
   import { formatTrend } from '../../utils/count.js';
@@ -88,12 +89,17 @@
   }: Props = $props();
 
   // Inside a KpiCard the parts also carry its documented `ca-kpi__*` classes (rendered in the markup, so SSR has them).
-  const kpi = getContext<boolean | undefined>(KPI_CONTEXT) ? 'ca-kpi' : null;
+  const card = getContext<KpiContext | undefined>(KPI_CONTEXT);
+  const kpi = card ? 'ca-kpi' : null;
   const k = (part: string) => (kpi ? ` ${kpi}__${part}` : '');
 
   const v = statValue(() => ({
     value, format, currency, animate, compact: compact === 'auto', noData: t().kpiCard.noData, locale: locale(),
   }));
+  const error = $derived(skeleton ? undefined : card?.error || undefined);
+  const linked = $derived(!!(card?.href || card?.onclick));
+  const valueId = $props.id();
+
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);
   const trendLabel = $derived(trend !== undefined ? formatTrend(trend, locale()) : null);
@@ -122,11 +128,12 @@
   data-compact={v.short === null ? undefined : ''}
   aria-busy={skeleton ? 'true' : undefined}
 >
-  <dt class="ca-stat__label{k('title')}">{label}{#if labelEnd}<span class="ca-x-stat-label-end">{@render labelEnd()}</span>{/if}</dt>
-  <dd class="ca-stat__value{k('value')}" data-empty={value === null ? '' : undefined}>
-    {#if v.counting !== null || v.short !== null}<span aria-hidden="true">{#if v.short !== null}<span class="ca-x-stat-full">{v.counting ?? v.shown}</span><span class="ca-x-stat-compact">{v.short}</span>{:else}{v.counting}{/if}</span><span class="ca-sr-only">{v.shown}</span>{:else}{v.shown}{/if}{#if unit && value !== null}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}
+  <dt class="ca-stat__label{k('title')}">{#if card?.href}<a class="ca-x-stat-link" href={card.href} aria-label={card.linkLabel} aria-describedby={valueId} onclick={routed(card.onclick)}>{label}</a>{:else if card?.onclick}<button type="button" class="ca-x-stat-link" aria-label={card.linkLabel} aria-describedby={valueId} onclick={card.onclick}>{label}</button>{:else}{label}{/if}{#if labelEnd}<span class="ca-x-stat-label-end">{@render labelEnd()}</span>{/if}</dt>
+  <dd class="ca-stat__value{k('value')}" id={linked ? valueId : undefined} data-empty={!error && value === null ? '' : undefined} data-error={error ? '' : undefined}>
+    {#if error}{typeof error === 'string' ? error : t().kpiCard.error}{#if card?.onretry}<button type="button" class="ca-x-stat-retry" onclick={card.onretry}>{t().kpiCard.retry}</button>{/if}{:else}
+    {#if v.counting !== null || v.short !== null}<span aria-hidden="true">{#if v.short !== null}<span class="ca-x-stat-full">{v.counting ?? v.shown}</span><span class="ca-x-stat-compact">{v.short}</span>{:else}{v.counting}{/if}</span><span class="ca-sr-only">{v.shown}</span>{:else}{v.shown}{/if}{#if unit && value !== null}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}{/if}
   </dd>
-  {#if trendLabel}
+  {#if trendLabel && !error}
     <dd
       class={[`ca-stat__trend${k('trend')}`, {
         'ca-stat__trend--up': isUp, 'ca-stat__trend--down': isDown,
@@ -198,6 +205,7 @@
     .ca-stat[data-align='center'] .ca-stat__value { justify-content: center; }
     /* Quiet text beside or instead of the number: the unit, and the word shown when there is no data. */
     .ca-stat__value[data-empty],
+    .ca-stat__value[data-error],
     .ca-stat__unit {
       font-family: var(--ca-font-sans);
       font-size: var(--ca-font-size-body2);
@@ -207,6 +215,14 @@
     }
     /* No data: the word fills the box a number would, so the card does not change height. */
     .ca-stat__value[data-empty] { align-items: center; min-height: var(--ca-stat-value-size); }
+    /* #2492: a failed query takes the box of the number too, with the number's line, so nothing moves. */
+    .ca-stat__value[data-error] { align-items: center; column-gap: var(--ca-space-2); line-height: var(--ca-stat-value-size); color: var(--ca-semantic-error); }
+    .ca-x-stat-retry { position: relative; z-index: 1; padding: 0; border: 0; background: none; font: inherit; line-height: inherit; color: var(--ca-text-primary); text-decoration: underline; }
+    /* The one link or button of a KpiCard: the title, stretched over the whole card. */
+    .ca-x-stat-link { padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; text-decoration: none; }
+    .ca-x-stat-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+    .ca-x-stat-link:focus-visible { outline: none; }
+    .ca-x-stat-link:focus-visible::after { outline: var(--ca-border-width-strong) solid var(--ca-brand-main); outline-offset: calc(-1 * var(--ca-border-width-strong)); }
 
     .ca-stat__trend {
       display: inline-flex;
