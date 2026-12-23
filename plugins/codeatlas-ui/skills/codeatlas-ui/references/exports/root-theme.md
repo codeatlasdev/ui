@@ -152,7 +152,7 @@ function themeCSS(t: ResolvedTheme): string
 | `ElevationModel` | `type ElevationModel = "soft" \| "none" \| "hard" \| "glow";` | Shadow model: how elevation is drawn. |
 | `EmptyStateTokens` | `interface EmptyStateTokens { padding?: CssValue; titleSize?: CssValue; titleWeight?: CssValue; iconBg?: CssValue; iconBorder?: CssValue; iconRadius?: CssValue; titleGap?: CssValue; titleLeading?: CssValue; titleTracking?: CssValue; descriptionSize?: CssValue; descriptionLeading?: CssValue; descriptionMaxWidth?: CssValue; actionsMargin?: CssValue; }` |  |
 | `FieldTokens` | `interface FieldTokens { gap?: CssValue; labelLeading?: CssValue; labelTracking?: CssValue; hintLeading?: CssValue; hintTracking?: CssValue; letterSpacing?: CssValue; lineHeight?: CssValue; }` |  |
-| `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style. `outlined` is the style's own field. |
+| `FieldVariant` | `type FieldVariant = "outlined" \| "filled" \| "underline";` | How a field is drawn, independent of the surface style: the whole outline, a tinted fill or one line. Absent: the style's own field. |
 | `FontDescriptor` | `interface FontDescriptor { family: string; src: string; weight?: number \| string; style?: "normal" \| "italic"; display?: "auto" \| "block" \| "swap" \| "fallback" \| "optional"; preload?: boolean; fallback?: string; fallbackMetrics?: FontFallbackMetrics; generic?: string; }` | A self-hosted web font. Emits `@font-face`, an optional preload and a metric-matched fallback face. |
 | `FontFallbackMetrics` | `interface FontFallbackMetrics { sizeAdjust?: string \| number; ascent?: string; descent?: string; lineGap?: string; }` | Metrics of the fallback face, from the font's own tables, so the swap does not shift layout. |
 | `FontSpec` | `type FontSpec = string \| FontDescriptor;` | A font stack string (existing behavior) or a self-hosted font descriptor. |
@@ -288,7 +288,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `gap?` | `CssValue` | `--ca-<prefix>-gap`: space between label, box and hint. @default `--ca-space-1` |
+| `gap?` | `CssValue` | `--ca-<prefix>-gap`: space between label, box and hint. @default `--ca-space-1-5` |
 | `labelLeading?` | `CssValue` | `--ca-<prefix>-label-line-height` (`--ca-field-label-leading` on `components.field`). @default `--ca-line-height-snug` |
 | `labelTracking?` | `CssValue` | `--ca-<prefix>-label-tracking`. @default inherited |
 | `hintLeading?` | `CssValue` | `--ca-<prefix>-hint-leading`: line-height of the hint and error text. @default `--ca-line-height-snug` |

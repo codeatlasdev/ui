@@ -28,6 +28,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-cf` `ca-cf--multiline` `ca-cf--sm` `ca-cf__desc` `ca-cf__label` `ca-cf__row` `ca-cf__value`
 
-Variables: `--ca-cf-gap` `--ca-field-gap` `--ca-field-label-leading`
+Variables: `--ca-cf-gap` `--ca-field-label-leading`
 
 Tokens: `--ca-cf-gap`

@@ -28,6 +28,6 @@ Parts: `ca-choice` `ca-choice__badge` `ca-choice__check` `ca-choice__empty` `ca-
 
 Internal (may change in any release): `ca-x-step-control` `ca-x-step-option`
 
-Variables: `--ca-field-border-width`
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
-Data attributes: `data-highlighted`, `data-selected`, `data-unavailable`
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-highlighted`, `data-selected`, `data-state` (`open`), `data-unavailable`

@@ -30,8 +30,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-rte` `ca-rte__box` `ca-rte__field` `ca-rte__hint` `ca-rte__hint--error` `ca-rte__input` `ca-rte__insert` `ca-rte__label` `ca-rte__list` `ca-rte__loading` `ca-rte__missing` `ca-rte__none` `ca-rte__opt-key` `ca-rte__placeholder`
 
-Variables: `--ca-field-gap` `--ca-rte-rows` `--ca-rte-x` `--ca-rte-y`
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-rte-rows` `--ca-rte-x` `--ca-rte-y` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
-Data attributes: `data-active`, `data-disabled`, `data-invalid`
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)
 
 Tokens: `--ca-rte-rows`

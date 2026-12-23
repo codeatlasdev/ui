@@ -54,8 +54,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-checkbox-wrapper` `ca-datatable` `ca-datatable__bulk-count` `ca-datatable__busy` `ca-datatable__card` `ca-datatable__card--selectable` `ca-datatable__card-list` `ca-datatable__card-select` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__select-cell` `ca-datatable__select-page` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__spacer` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--select` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
 
-Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-select-w` `--ca-datatable-spacer` `--ca-datatable-w`
+Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-select-w` `--ca-datatable-spacer` `--ca-datatable-w` `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
-Data attributes: `data-selected`
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-selected`, `data-state` (`open`)
 
 Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`

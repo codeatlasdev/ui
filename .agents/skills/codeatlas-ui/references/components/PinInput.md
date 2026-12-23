@@ -23,8 +23,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'inputmode' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-pin` `ca-pin--disabled` `ca-pin--error` `ca-pin__caret` `ca-pin__cell` `ca-pin__cells` `ca-pin__hint` `ca-pin__hint--error` `ca-pin__input` `ca-pin__label` `ca-pin__root`
+Parts: `ca-pin` `ca-pin--disabled` `ca-pin__caret` `ca-pin__cell` `ca-pin__cells` `ca-pin__hint` `ca-pin__hint--error` `ca-pin__input` `ca-pin__label` `ca-pin__root`
 
 Internal (may change in any release): `ca-pin-blink`
 
-Data attributes: `data-active`
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)

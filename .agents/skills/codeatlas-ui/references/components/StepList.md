@@ -24,4 +24,6 @@ Parts: `ca-step-list` `ca-step-list__btn` `ca-step-list__btn--add` `ca-step-list
 
 Internal (may change in any release): `ca-x-step-control`
 
-Variables: `--ca-field-border-width`
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)

@@ -307,6 +307,7 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-card-padding` | `var(--ca-space-5)` |  |  |
 | `--ca-content-max` | `76rem` |  |  |
 | `--ca-control-px` | `var(--ca-space-3-5)` |  |  |
+| `--ca-field-gap` | `var(--ca-space-1-5)` |  |  |
 | `--ca-gutter` | `clamp(var(--ca-space-4), 0.5rem + 3vw, var(--ca-space-12))` |  |  |
 | `--ca-page-gap` | `var(--ca-space-5)` |  |  |
 | `--ca-page-pt` | `var(--ca-space-5)` |  |  |
