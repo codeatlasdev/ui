@@ -6,8 +6,11 @@ import { stepWizard } from "../i18n/groups/stepWizard.js";
 import { useMessages } from "../i18n/state.svelte.js";
 import { isValidDateBR } from "./masks.js";
 import { readDraft, removeDraft, writeDraft } from "./step-draft.js";
+import type { StepChoice, StepListField, StepListHooks, StepListItem } from "./step-list-types.js";
 import { isEmptyAnswer, isValidTime, parseDecimalBR, type SearchSuggestion } from "./step-logic.js";
 import { addedStep, emptyFor, resolveSteps, stepAt } from "./step-when.js";
+
+export type { StepChoice, StepListField, StepListHooks, StepListItem } from "./step-list-types.js";
 
 export type StepKind =
 	| "text"
@@ -20,35 +23,7 @@ export type StepKind =
 	| "list"
 	| "custom";
 
-/** An option of a `choice` step. */
-export interface StepChoice {
-	value: string;
-	label: string;
-	/** A line under the label. */
-	hint?: string;
-	/** A small tag next to the label ("New", "2 left"). */
-	badge?: string;
-	/** Shown but never focused, highlighted or picked. */
-	unavailable?: boolean;
-}
-
-/** A field of a `list` step's item form. */
-export interface StepListField {
-	id: string;
-	label: string;
-	/** `text` (default), `number` (decimal, pt-BR) or `choice` (needs `options`). */
-	type?: "text" | "number" | "choice";
-	options?: StepChoice[];
-	placeholder?: string;
-	/** The value the field starts with in a new item. */
-	default?: string;
-	/** An optional field may stay empty. Default `true`: required. */
-	required?: boolean;
-	/** How this field reads in the summary. Default: the value, or the label of the chosen option. */
-	summary?: (value: string) => string;
-}
-
-export interface StepDef {
+export interface StepDef extends StepListHooks {
 	/** Key of the answer in `values`. */
 	id: string;
 	/** The question, shown large. */
@@ -58,6 +33,8 @@ export interface StepDef {
 	kind: StepKind;
 	/** Default `true`. An optional step may be left empty. */
 	required?: boolean;
+	/** May be left empty, and the question says "(optional)". */
+	optional?: boolean;
 	/**
 	 * The step exists only while this is true. Hidden, it is skipped, not counted, not reviewed, not checked and
 	 * sent empty; its answer is kept in `values` and comes back with the step.
@@ -68,16 +45,21 @@ export interface StepDef {
 	options?: readonly StepChoice[];
 	/** `search`: the suggestions for a text. Receives an abort signal: a replaced query is aborted. */
 	search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>;
-	/** `list`: the fields of one item, or a function of the answers so far. */
+	/** `list`: the fields of one item, or a function of the answers so far and of the item being typed. */
 	fields?:
 		| readonly StepListField[]
-		| ((values: Record<string, unknown>) => readonly StepListField[]);
+		| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]);
 	/** `list`: the fewest items. Default 1. */
 	min?: number;
 	/** The message to show for a bad answer, or `undefined`. Runs after the built-in checks, only for a non-empty answer. */
 	validate?: (value: unknown, values: Record<string, unknown>) => string | undefined;
 	/** How the answer reads in the chips and in the review. */
 	display?: (value: unknown) => string;
+	/**
+	 * Runs when Continue leaves this step with a good answer: a server check, creating the record the next steps
+	 * write to. May return a promise: Continue waits. A rejection shows its message on the step; `false` stays.
+	 */
+	onleave?: (values: Record<string, unknown>) => unknown;
 }
 
 export interface StepPersist {
@@ -119,6 +101,8 @@ export class StepForm {
 	/** A failed send: the message to show on the review. */
 	submitError = $state("");
 	submitting = $state(false);
+	/** A step's `onleave` is running: nothing moves. */
+	leaving = $state(false);
 
 	readonly #initial: Record<string, unknown>;
 	readonly #persist: StepPersist | undefined;
@@ -205,12 +189,12 @@ export class StepForm {
 		const m = this.#t().stepWizard;
 		const value = this.answers[step.id];
 		if (step.kind === "list") {
-			const min = step.min ?? (step.required === false ? 0 : 1);
+			const min = step.min ?? (step.required === false || step.optional ? 0 : 1);
 			const count = Array.isArray(value) ? value.length : 0;
 			return count < min ? m.addItems(min) : step.validate?.(value, this.answers);
 		}
 		if (isEmptyAnswer(value)) {
-			if (step.required === false) return undefined;
+			if (step.required === false || step.optional) return undefined;
 			return step.kind === "choice" || step.kind === "search" ? m.chooseOne : m.required;
 		}
 		if (step.kind === "date" && !isValidDateBR(String(value))) return m.invalidDate;
@@ -235,7 +219,7 @@ export class StepForm {
 	 * On the review: checks every step, jumps to the first one with a problem, or sends. Ignored while sending.
 	 */
 	async advance(): Promise<void> {
-		if (this.submitting) return;
+		if (this.submitting || this.leaving) return;
 		if (this.isReviewing) return this.#submit();
 		const step = this.current;
 		if (!step) return;
@@ -243,6 +227,19 @@ export class StepForm {
 		if (message) {
 			this.error = { stepId: step.id, message };
 			return;
+		}
+		if (step.onleave) {
+			this.leaving = true;
+			this.error = null;
+			try {
+				if ((await step.onleave($state.snapshot(this.answers))) === false) return;
+			} catch (e) {
+				const why = e instanceof Error && e.message ? e.message : this.#t().stepWizard.sendFailed;
+				this.error = { stepId: step.id, message: why };
+				return;
+			} finally {
+				this.leaving = false;
+			}
 		}
 		const back = this.#returnTo;
 		const added = back && addedStep(this.#all, this.steps, { ...back, current: step });
@@ -283,7 +280,7 @@ export class StepForm {
 
 	/** Back one step. From the review, to the last step. It never leaves the form. */
 	back() {
-		if (this.submitting) return;
+		if (this.submitting || this.leaving) return;
 		this.#returnTo = null;
 		if (this.isReviewing) this.#show(this.steps.at(-1));
 		else if (this.index > 0) this.#show(this.steps[this.index - 1]);
@@ -294,7 +291,7 @@ export class StepForm {
 	 * no step is skipped and none is seen blank.
 	 */
 	goTo(index: number) {
-		if (this.submitting || index < 0 || index >= this.steps.length) return;
+		if (this.submitting || this.leaving || index < 0 || index >= this.steps.length) return;
 		const to = this.isReviewing ? null : index < this.index ? this.current : undefined;
 		this.#returnTo = to === undefined ? null : { to, seen: this.steps };
 		this.#show(this.steps[index]);

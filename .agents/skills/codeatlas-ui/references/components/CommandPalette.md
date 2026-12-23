@@ -28,8 +28,8 @@ Forwards other attributes to `<dialog>`.
 
 Parts: `ca-cmd-dialog` `ca-cmd-empty` `ca-cmd-error` `ca-cmd-group__label` `ca-cmd-item` `ca-cmd-item--active` `ca-cmd-item--danger` `ca-cmd-item__description` `ca-cmd-item__icon` `ca-cmd-item__label` `ca-cmd-item__module` `ca-cmd-item__shortcut` `ca-cmd-list` `ca-cmd-loading` `ca-cmd-overlay` `ca-cmd-search` `ca-cmd-search__hint` `ca-cmd-search__icon` `ca-cmd-search__input` `ca-cmd-search__spinner` `ca-overlay`
 
-Internal (may change in any release): `ca-cmd-slide-in` `ca-cmd-slide-out` `ca-cmd-spin` `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out`
+Internal (may change in any release): `ca-cmd-slide-in` `ca-cmd-slide-out` `ca-cmd-spin` `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-overlay-in` `ca-overlay-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-overlay-inline-width` `--ca-palette-width`
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-palette-width` `--ca-viewport-gap`
 
-Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-state` (`closed` `open`)
+Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-state` (`closed` `open`)

@@ -1,21 +1,26 @@
 <script lang="ts" module>
-  import type { FileRejection, FileStatus, RejectReason, TrayItem } from './files.js';
-  export type { FileRejection, FileStatus, TrayItem };
+  import type { FileRejection, FileStatus, RejectReason, TrayItem, UploadedItem } from './files.js';
+  export type { FileRejection, FileStatus, TrayItem, UploadedItem };
 </script>
 
-<script lang="ts">
+<script lang="ts" generics="R">
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { fileUpload } from '../../i18n/groups/fileUpload.js';
   import { dropfiles } from '../../actions/dropfiles.js';
-  import { Upload, X, File as FileIcon, Image as ImageIcon } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { Camera, Upload, X, File as FileIcon, Image as ImageIcon } from '@lucide/svelte';
+  import { onDestroy, type Snippet } from 'svelte';
+  import Button from '../Button/Button.svelte';
+  import UploadList from './UploadList.svelte';
+  import { UploadQueue, type UploadFn } from './upload-queue.svelte.js';
   import { filePreviews } from '../../utils/file-previews.svelte.js';
   import { SvelteMap } from 'svelte/reactivity';
   import type { HTMLInputAttributes } from 'svelte/elements';
-  import { admitFiles, type FileLimits } from './files.js';
+  import { admitFiles, uploadedItem, type FileLimits } from './files.js';
   import { formatBytes } from '../../utils/format.js';
   import { announce } from '../../utils/announce.js';
   import '../field-ring.css';
+  import '../bare-button.css';
+  import './file-upload.css';
   const t = useMessages(fileUpload);
   const locale = useLocale();
 
@@ -58,6 +63,26 @@
     /** `false` while an image still lacks its description (`altRequired`): bind it to disable your Send button. */
     ready?: boolean;
     class?: string;
+    /**
+     * Sends one file (to a signed URL, an API) and returns what your app keeps. The component runs the queue: progress,
+     * retry, remove (aborts), three at a time, results in `value` in the order picked. `files`, `list` and `tray` are
+     * not used then.
+     */
+    upload?: UploadFn<R>;
+    /** With `upload`: the uploaded results, the value of the field (bindable). One item when not `multiple`. */
+    value?: R[];
+    /** How a result shows. Default: a URL string, or an object with `name` / `url` / `type`. */
+    itemLabel?: (result: R) => UploadedItem;
+    /** A message refuses the file before it is taken: a video's length, an image's size in pixels. */
+    validate?: (file: File) => string | null | undefined | Promise<string | null | undefined>;
+    /** On a phone, a "Take photo" button that opens the back camera. */
+    capture?: boolean;
+    /** Takes files pasted anywhere on the page. For a screen with one upload; a paste with focus inside always works. */
+    paste?: boolean;
+    /** With `upload`: the results are reordered by drag or by keyboard, and `value` keeps the order. */
+    reorderable?: boolean;
+    /** With `reorderable`: the first result is marked as the cover. */
+    cover?: boolean;
     /** The native `<input type="file">`, to read it or click it from your own button (or call `open()`). */
     ref?: HTMLInputElement | null;
     onchange?: (files: File[]) => void;
@@ -85,8 +110,34 @@
     ref = $bindable(null),
     onchange,
     children,
+    upload,
+    value = $bindable([]),
+    itemLabel = uploadedItem,
+    validate: check,
+    capture = false,
+    paste = false,
+    reorderable = false,
+    cover = false,
     ...rest
   }: Props = $props();
+
+  let camera = $state<HTMLInputElement | null>(null);
+
+  const queue = new UploadQueue<R>({
+    upload: (file, context) => upload!(file, context),
+    ondone: (result, file) => {
+      value = multiple ? [...value, result] : [result];
+      announce(`${file.name}: ${t().fileUpload.uploaded}`);
+    },
+    onerror: (message, file) => announce(`${file.name}: ${message || t().fileUpload.failed}`, 'assertive'),
+  });
+  let destroyed = false;
+  /** Picks whose async `validate` has not answered yet. */
+  let checking = $state(0);
+  onDestroy(() => {
+    destroyed = true;
+    queue.clear();
+  });
 
   const uid = $props.id();
   const labelId = `${uid}-label`;
@@ -116,7 +167,7 @@
     })
   );
   $effect.pre(() => {
-    ready = !trayItems.some((it) => it.missingAlt);
+    ready = !queue.busy && checking === 0 && !trayItems.some((it) => it.missingAlt);
   });
 
   /** Opens the file picker (no-op while disabled): the handle for a button outside the dropzone. */
@@ -126,6 +177,7 @@
 
   function message(r: { file: File; reason: RejectReason; limit?: number }): string {
     const m = t().fileUpload;
+    if (r.reason === 'check') return '';
     if (r.reason === 'type') return m.wrongType(r.file.name);
     if (r.reason === 'count') return m.tooMany(r.file.name, r.limit ?? 0);
     return m.tooLarge(r.file.name, ((r.limit ?? 0) / 1024 / 1024).toFixed(1));
@@ -133,13 +185,14 @@
 
   /** Takes what the rules allow, shows and reports the rest. The next pick replaces the messages. */
   function validate(picked: FileList | File[]): File[] {
-    const taken = (list ? files.length : 0) + inFlight;
+    const held = upload ? value.length + queue.items.length : list ? files.length : 0;
+    const taken = held + inFlight;
     const { accepted, rejected } = admitFiles(Array.from(picked), {
       accept,
       maxSize,
       limits,
       // A single-file picker replaces its file, so the one it holds is not "taken".
-      taken: !multiple && list ? inFlight : taken,
+      taken: !multiple && (list || upload) ? inFlight : taken,
     });
     rejections = rejected.map((r) => ({ file: r.file, reason: r.reason, message: message(r) }));
     if (rejections.length === 0) return accepted;
@@ -153,15 +206,59 @@
   function pick(picked: FileList | File[] | null) {
     if (!picked) return;
     const valid = validate(picked);
+    // Clearing the input lets the same file be picked again (nothing below keeps the FileList).
+    if (ref && (upload || !list)) ref.value = '';
+    if (camera) camera.value = '';
+    if (!check) return take(valid);
+    checking++;
+    void Promise.all(
+      valid.map(async (file) => {
+        try {
+          return { file, message: await check(file) };
+        } catch (error) {
+          console.error(error);
+          return { file, message: t().fileUpload.checkFailed(file.name) };
+        }
+      })
+    ).then((checked) => {
+      checking--;
+      if (destroyed) return;
+      const refused = checked.filter((c) => c.message).map((c) => ({ file: c.file, reason: 'check' as const, message: c.message! }));
+      if (refused.length > 0) {
+        rejections = [...rejections, ...refused];
+        onreject?.(refused);
+        if (!showTray) announce(refused.map((r) => r.message).join('. '), 'assertive');
+      }
+      take(checked.filter((c) => !c.message).map((c) => c.file));
+    });
+  }
+
+  function take(valid: File[]) {
+    if (upload) {
+      if (valid.length === 0) return;
+      if (!multiple) queue.clear();
+      queue.add(multiple ? valid : valid.slice(0, 1));
+      return;
+    }
     if (!list) {
-      // Plain picker: hand the new files over and forget them. Clearing the input lets the same file be picked again.
-      if (ref) ref.value = '';
+      // Plain picker: hand the new files over and forget them.
       onchange?.(valid);
       return;
     }
     if (!multiple) for (const old of files) alts.delete(old);
     files = multiple ? [...files, ...valid] : valid;
     onchange?.(files);
+  }
+
+  /** A paste anywhere on the page; one inside the component is already handled. */
+  function onpagepaste(e: ClipboardEvent) {
+    const pasted = Array.from(e.clipboardData?.files ?? []);
+    if (!paste || disabled || e.defaultPrevented || pasted.length === 0) return;
+    // Text with a picture (spreadsheet cells) pasted into a field is the field's.
+    const field = (e.target as Element).closest?.('input, textarea, [contenteditable]:not([contenteditable="false"])');
+    if (field && e.clipboardData?.types.includes('text/plain')) return;
+    e.preventDefault();
+    pick(pasted);
   }
 
   function remove(idx: number) {
@@ -175,7 +272,10 @@
   }
 </script>
 
+<svelte:document onpaste={onpagepaste} />
+
 <div
+  data-ca-dirty={queue.busy || checking > 0 ? '' : undefined}
   class={['ca-file-upload', className, { 'ca-file-upload--disabled': disabled }]}
   {@attach dropfiles({ onfiles: (picked) => pick(picked), onover: (over) => { dragging = over; }, disabled: disabled || variant === 'trigger' })}
 >
@@ -201,6 +301,26 @@
   </div>
   {/if}
 
+  {#if capture}
+    <div class="ca-file-upload__capture">
+      <Button variant="outlined" tone="neutral" fullWidth {disabled} onclick={() => camera?.click()}>
+        {#snippet leading()}<Camera size={16} />{/snippet}
+        {t().fileUpload.takePhoto}
+      </Button>
+      <input
+        bind:this={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        {disabled}
+        class="ca-file-upload__input"
+        tabindex="-1"
+        aria-hidden="true"
+        onchange={(e) => pick((e.target as HTMLInputElement).files)}
+      />
+    </div>
+  {/if}
+
   <input
     {...rest}
     bind:this={ref}
@@ -222,7 +342,21 @@
     </ul>
   {/if}
 
-  {#if showTray && (files.length > 0 || rejections.length > 0)}
+  {#if upload}
+    {#if value.length > 0 || queue.items.length > 0}
+      <UploadList
+        {value}
+        {queue}
+        {itemLabel}
+        large={!multiple || reorderable}
+        {reorderable}
+        {cover}
+        {disabled}
+        label={label ?? t().fileUpload.tray}
+        onchange={(next) => (value = next)}
+      />
+    {/if}
+  {:else if showTray && (files.length > 0 || rejections.length > 0)}
     {#if typeof tray === 'function'}
       {@render tray(trayItems)}
     {:else}
@@ -269,7 +403,7 @@
                 />
               {/if}
             </div>
-            <button type="button" class="ca-file-upload__remove" aria-label={t().fileUpload.remove(it.file.name)} onclick={it.remove}>
+            <button type="button" class="ca-file-upload__remove ca-x-bare-button" aria-label={t().fileUpload.remove(it.file.name)} onclick={it.remove}>
               <X size={14} />
             </button>
           </li>
@@ -281,7 +415,7 @@
               <span class="ca-file-upload__file-name">{r.file.name}</span>
               <span class="ca-file-upload__status ca-file-upload__status--error" role="alert">{r.message}</span>
             </div>
-            <button type="button" class="ca-file-upload__remove" aria-label={t().fileUpload.dismiss(r.file.name)} onclick={() => { rejections = rejections.filter((x) => x !== r); }}>
+            <button type="button" class="ca-file-upload__remove ca-x-bare-button" aria-label={t().fileUpload.dismiss(r.file.name)} onclick={() => { rejections = rejections.filter((x) => x !== r); }}>
               <X size={14} />
             </button>
           </li>
@@ -291,7 +425,7 @@
         <p id="{uid}-alt-hint" class="ca-file-upload__alt-hint" role="status">{t().fileUpload.altMissing}</p>
       {/if}
     {/if}
-  {:else if list && files.length > 0}
+  {:else if list && !upload && files.length > 0}
     <ul class="ca-file-upload__list">
       {#each files as f, i}
         <li class="ca-file-upload__file">
@@ -302,12 +436,7 @@
           {/if}
           <span class="ca-file-upload__file-name">{f.name}</span>
           <span class="ca-file-upload__file-size">{formatBytes(f.size, { locale: locale() })}</span>
-          <button
-            type="button"
-            class="ca-file-upload__remove"
-            aria-label={t().fileUpload.remove(f.name)}
-            onclick={() => remove(i)}
-          >
+          <button type="button" class="ca-file-upload__remove ca-x-bare-button" aria-label={t().fileUpload.remove(f.name)} onclick={() => remove(i)}>
             <X size={14} />
           </button>
         </li>
@@ -316,225 +445,3 @@
   {/if}
 </div>
 
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-file-upload {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-    }
-
-    .ca-file-upload__zone {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-8) var(--ca-space-6);
-      border-radius: var(--ca-radius-lg);
-      border: var(--ca-border-width-strong) dashed var(--ca-outline-subtle);
-      --x-upload-tint: color-mix(in oklab, var(--ca-brand-main) 5%, transparent);
-      cursor: pointer;
-      text-align: center;
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        background var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    .ca-file-upload__zone:hover {
-      border-color: var(--ca-brand-main);
-      background: var(--x-upload-tint);
-    }
-    .ca-file-upload__zone:focus-visible {
-      background: var(--x-upload-tint);
-    }
-
-    .ca-file-upload__zone--dragging {
-      border-color: var(--ca-brand-main);
-      background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
-    }
-
-    .ca-file-upload__input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      width: 0;
-      height: 0;
-      pointer-events: none;
-    }
-
-    :global(.ca-file-upload__icon) {
-      color: var(--ca-text-hint);
-    }
-
-    .ca-file-upload__label {
-      font-size: var(--ca-font-size-label);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-primary);
-    }
-    .ca-file-upload--disabled .ca-file-upload__label { color: var(--ca-text-secondary); }
-
-    .ca-file-upload__hint {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-hint);
-    }
-
-    .ca-file-upload--disabled .ca-file-upload__zone {
-      /* No opacity: it would drop the label below 4.5:1. Muted text + border convey the state. */
-      border-style: dashed;
-      background: var(--ca-action-disabled-bg);
-      cursor: not-allowed;
-      pointer-events: none;
-    }
-
-    .ca-file-upload__errors {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-1);
-    }
-
-    .ca-file-upload__errors li {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-semantic-error);
-    }
-
-    .ca-file-upload__list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-1);
-    }
-
-    .ca-file-upload__file {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-radius-sm);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-action-hover);
-    }
-
-    :global(.ca-file-upload__file-icon) {
-      color: var(--ca-text-hint);
-      flex-shrink: 0;
-    }
-
-    .ca-file-upload__file-name {
-      flex: 1;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ca-file-upload__file-size {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-hint);
-      flex-shrink: 0;
-    }
-
-    .ca-file-upload__remove {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--ca-text-hint);
-      padding: var(--ca-space-0-5);
-      border-radius: var(--ca-radius-xs);
-      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    .ca-file-upload__remove:hover {
-      color: var(--ca-semantic-error);
-    }
-
-    /* Tray: a row per attachment with a preview, its state, and the description an image needs. */
-    .ca-file-upload__tray {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-    }
-    .ca-file-upload__attachment {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--ca-space-3);
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-action-hover);
-    }
-    .ca-file-upload__attachment[data-state="error"] {
-      border-color: var(--ca-semantic-error);
-    }
-    .ca-file-upload__thumb {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: var(--ca-touch-target);
-      height: var(--ca-touch-target);
-      border-radius: var(--ca-radius-sm);
-      background: var(--ca-surface-sunken);
-      overflow: hidden;
-    }
-    .ca-file-upload__preview {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .ca-file-upload__attachment-body {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-1);
-    }
-    .ca-file-upload__progress {
-      width: 100%;
-      height: var(--ca-space-1);
-      accent-color: var(--ca-brand-fill);
-    }
-    .ca-file-upload__status {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-file-upload__status--error { color: var(--ca-semantic-error); }
-    .ca-file-upload__alt-label {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-file-upload__alt {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-2-5);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      color: var(--ca-text-primary);
-      font: inherit;
-      font-size: var(--ca-input-font-size);
-    }
-    .ca-file-upload__alt-hint {
-      margin: 0;
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-semantic-error);
-    }
-    @media (pointer: coarse) {
-      .ca-file-upload__remove { min-width: var(--ca-touch-target); min-height: var(--ca-touch-target); }
-    }
-}
-</style>

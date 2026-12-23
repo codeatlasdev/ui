@@ -44,6 +44,8 @@
       background: var(--ca-brand-main);
       transition: width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
     }
+    .ca-stepper--error .ca-stepper__summary > svg { align-self: center; flex: none; color: var(--ca-semantic-error); }
+    .ca-stepper--error .ca-stepper__bar-fill { background: var(--ca-semantic-error); }
     @media (forced-colors: active) {
       .ca-stepper__bar { border: 1px solid CanvasText; }
       .ca-stepper__bar-fill { background: Highlight; }

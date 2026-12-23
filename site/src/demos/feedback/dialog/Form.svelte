@@ -14,7 +14,7 @@
 
 <Button variant="filled" onclick={() => (open = true)}>Invite member</Button>
 
-<Dialog bind:open title="Invite team member" size="md">
+<Dialog bind:open title="Invite team member" size="md" mobile="sheet">
   <Stack gap="3.5">
     <TextField label="Full name" bind:value={name} placeholder="Ada Lovelace" />
     <TextField label="Email" type="email" bind:value={email} placeholder="ada@company.com" />

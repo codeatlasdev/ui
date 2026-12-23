@@ -5,6 +5,8 @@ group: Inputs
 ---
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
+import Upload from "~/demos/inputs/file-upload/Upload.svelte";
+import UploadSrc from "~/demos/inputs/file-upload/Upload.svelte?raw";
 import Basic from "~/demos/inputs/file-upload/Basic.svelte";
 import BasicSrc from "~/demos/inputs/file-upload/Basic.svelte?raw";
 import Variants from "~/demos/inputs/file-upload/Variants.svelte";
@@ -37,6 +39,21 @@ When your own button is the only way in (a "Change photo" beside an avatar), add
 
 <Demo title="External trigger, no list" description="variant=&quot;trigger&quot; and list={false}: no drop zone, an Add files button calls open()." src={ExternalTriggerSrc}><ExternalTrigger client:visible /></Demo>
 
+## Upload to a server
+
+Give `upload` and the component runs the queue: progress per file, retry, remove (it aborts the request), three at a time, and `value` holds your results in the order the files were picked. There is no queue to write.
+
+<Demo title="Upload, reorder and cover" src={UploadSrc}><Upload client:visible /></Demo>
+
+```svelte
+<FileUpload label="Attachments" multiple maxSize={10_000_000} capture paste
+  upload={async (file, { onprogress, signal }) => putToSignedUrl(await sign(file), file, { onprogress, signal })}
+  validate={async (file) => (file.type.startsWith("video/") && (await seconds(file)) > 30 ? "The video is over 30 s" : null)}
+  bind:value={attachments} />
+```
+
+A result is a URL string or `{ name, url?, type? }`; say how yours shows with `itemLabel`. Without `multiple` one large preview is kept and a new pick replaces it. `reorderable` sorts by drag and keyboard, `cover` marks the first. `ready` is false while a file is going up: disable your Send button with it. A composer that draws its own rows uses the same queue: `createUploadQueue({ upload, ondone })`.
+
 ## Limits, paste and a tray
 
 `limits={{ count, bytesByMime }}` caps what is taken, whether it comes from the picker, a drop or a paste. `count` is the most files at once and counts those already attached plus `inFlight` (files your app is still uploading when `list={false}`): with 3 uploading and `count: 4` the fourth is taken and the fifth refused. `bytesByMime` sets a size by type, most specific first (`image/png`, then `image/*`, then `*`): `{ "image/*": 10 * 1024 * 1024, "application/pdf": 20 * 1024 * 1024 }` refuses an 11 MB image and takes a 19 MB PDF. A file whose type is not in `accept` is refused on a drop too, not only in the picker. Refused files are never added; each gets a message (a refused file never uses up a place), and `onreject(rejections)` receives `{ file, reason: "type" | "size" | "count", message }`. These are client checks: validate again on the server, from the same numbers.
@@ -61,6 +78,14 @@ A file pasted while focus is in the component (a screenshot, a copied image) is 
 ```
 
 <Props rows={[
+  { name: "upload", type: "(file, { onprogress, signal }) => Promise<R>", description: "Sends one file; the component runs the queue." },
+  { name: "value", type: "R[]", description: "Bindable: the uploaded results." },
+  { name: "itemLabel", type: "(result: R) => { name, url?, type? }", description: "How a result shows." },
+  { name: "validate", type: "(file) => string | null | Promise", description: "A message refuses the file, with or without upload." },
+  { name: "capture", type: "boolean", default: "false", description: "A Take photo button on touch screens." },
+  { name: "paste", type: "boolean", default: "false", description: "Takes files pasted anywhere on the page." },
+  { name: "reorderable", type: "boolean", default: "false", description: "Reorder the uploaded results." },
+  { name: "cover", type: "boolean", default: "false", description: "Mark the first as the cover." },
   { name: "files", type: "File[]", default: "[]", description: "Bindable list of selected files." },
   { name: "accept", type: "string", description: "Accepted types, for example \"image/*,.pdf\". Shown as the hint when hint is not set." },
   { name: "multiple", type: "boolean", default: "false", description: "Allows selecting multiple files." },

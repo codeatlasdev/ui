@@ -1,0 +1,13 @@
+Use @codeatlasdev/ui demo #5080 "Upload, reorder and cover" (inputs/file-upload).
+What it shows: A FileUpload that sends each photo, shows progress and keeps a reorderable gallery with a cover. When to use: Product photos, banners and attachments that go to a server or a signed URL.
+Spec:
+- `upload` calls `onprogress(done / 5)`
+- `bind:value={photos}`
+- `multiple`, `capture`, `reorderable`, `cover`
+- `accept="image/*"`
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5080 Upload, reorder and cover → file, what changed, https://ui.codeatlas.com.br/docs/inputs/file-upload#upload-reorder-and-cover; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5080.txt   Components API: ca-ui-mcp get_component(FileUpload)

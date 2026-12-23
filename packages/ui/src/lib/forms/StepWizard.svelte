@@ -4,15 +4,20 @@
   import { useMessages } from '../i18n/state.svelte.js';
   import { stepWizard } from '../i18n/groups/stepWizard.js';
   import { focusTextField } from '../actions/autofocus.js';
+  import { viewport } from '../stores/viewport.svelte.js';
   import Button from '../components/Button/Button.svelte';
   import ChoiceList from './ChoiceList.svelte';
   import StepSearch, { type StepSearchEntry } from './StepSearch.svelte';
-  import StepList, { type StepListItem } from './StepList.svelte';
-  import { heldItems } from './step-list-item.js';
+  import StepList from './StepList.svelte';
+  import { heldItems, type StepFieldContext } from './step-list-item.js';
+  import './step-wizard.css';
   import '../components/field-ring.css';
+  import '../components/field-optional.css';
+  import { common } from '../i18n/groups/common.js';
   import { maskAnswer, showAnswer } from './step-answer.js';
-  import type { StepDef, StepForm } from './step-form.svelte.js';
+  import type { StepDef, StepForm, StepListField, StepListItem } from './step-form.svelte.js';
   const t = useMessages(stepWizard);
+  const c = useMessages(common);
 
   /** What a `customInput` snippet gets to build its own field for a `custom` step. */
   export interface StepInputContext {
@@ -40,6 +45,12 @@
     submitLabel?: string;
     /** The field of a `custom` step. */
     customInput?: Snippet<[StepDef, StepInputContext]>;
+    /** The control of a `custom` field of a `list` step. */
+    fieldInput?: Snippet<[StepListField, StepFieldContext]>;
+    /** Under the fields of a `list` step's item form. */
+    draftExtra?: Snippet<[StepListItem, (id: string, value: string) => void]>;
+    /** Under each item of a `list` step. */
+    rowExtra?: Snippet<[StepListItem, number]>;
     /** On the review, below the answers: totals, a warning. It gets `form.answers`. */
     reviewExtra?: Snippet<[Record<string, unknown>]>;
     /** Above the chips: a title, a progress note, a close button. */
@@ -57,6 +68,9 @@
     form,
     submitLabel,
     customInput,
+    fieldInput,
+    draftExtra,
+    rowExtra,
     headerExtra,
     reviewExtra,
     autofocus = false,
@@ -82,6 +96,8 @@
   let control = $state<HTMLInputElement | HTMLTextAreaElement | null>(null);
   let reviewEl = $state<HTMLElement | null>(null);
   let list = $state<ReturnType<typeof StepList> | null>(null);
+  /** A list hook is running: nothing leaves the step. */
+  let busy = $state(false);
   let seen = false;
   /** True once a new step may take focus: after the first move, or from the start with `autofocus`. */
   let moved = $state(untrack(() => autofocus));
@@ -105,11 +121,22 @@
     if (problem && control) control.focus({ preventScroll: true });
   });
 
+  // The footer stays above the keyboard: the height follows the visual viewport without the app wiring anything.
+  // Never torn down, like the other users: the tracker is one and shared with modal layers.
+  $effect(() => void viewport.init());
+
   const show = (s: StepDef, value: unknown) => showAnswer(s, value, t().stepWizard);
 
   /** Continue: an open list item goes in first, and an incomplete one keeps the step. */
   function onwards() {
-    if (list?.settle() !== false) void form.advance();
+    const settled = list?.settle();
+    if (settled instanceof Promise) void settled.then((ok) => { if (ok) void form.advance(); });
+    else if (settled !== false) void form.advance();
+  }
+
+  /** What the person answers. While `onleave` runs, its step is already on its way to the server. */
+  function answer(id: string, value: unknown) {
+    if (!form.leaving) form.setValue(id, value);
   }
 
   function oninput(e: Event) {
@@ -117,7 +144,7 @@
     const el = e.currentTarget as HTMLInputElement | HTMLTextAreaElement;
     const next = maskAnswer(step, el.value);
     if (next !== el.value) el.value = next;
-    form.setValue(step.id, next);
+    answer(step.id, next);
   }
 
   /** Enter continues from a one-line field; in a text area it is a line break and Ctrl/Cmd+Enter continues. */
@@ -131,7 +158,7 @@
 
   function pick(value: unknown) {
     if (!step) return;
-    form.setValue(step.id, value);
+    answer(step.id, value);
     void form.advance();
   }
 
@@ -166,9 +193,12 @@
     }
   });
 
-  const listFields = $derived(
-    step?.kind === 'list' ? (typeof step.fields === 'function' ? step.fields(form.answers) : (step.fields ?? [])) : []
-  );
+  const listFields = $derived.by(() => {
+    const fields = step?.kind === 'list' ? (step.fields ?? []) : [];
+    if (typeof fields !== 'function') return fields;
+    const answers = form.answers;
+    return (draft: StepListItem) => fields(answers, draft);
+  });
   const inputMode = $derived(step?.kind === 'number' ? 'decimal' : step?.kind === 'date' || step?.kind === 'time' ? 'numeric' : undefined);
   const placeholder = $derived(
     step?.placeholder ?? (step?.kind === 'date' ? t().stepWizard.datePlaceholder : step?.kind === 'time' ? t().stepWizard.timePlaceholder : undefined)
@@ -205,7 +235,7 @@
             <nav class="ca-step-wizard__chips" aria-label={t().stepWizard.answers}>
               {#each answered as s, i (s.id)}
                 {@const v = show(s, form.values[s.id])}
-                <button type="button" class="ca-step-wizard__chip" aria-label={t().stepWizard.goToStep(s.label, v)} onclick={() => form.goTo(i)}>
+                <button type="button" class="ca-step-wizard__chip" aria-label={t().stepWizard.goToStep(s.label, v)} disabled={busy} onclick={() => form.goTo(i)}>
                   <span class="ca-step-wizard__chip-label">{s.label}</span>
                   <span class="ca-step-wizard__chip-value">{v}</span>
                 </button>
@@ -219,10 +249,11 @@
             {:else}
               {step.label}
             {/if}
+            {#if step.optional}{' '}<span class="ca-field-optional">({c().common.optional})</span>{/if}
           </h2>
           {#if step.hint}<p id={hintId} class="ca-step-wizard__hint">{step.hint}</p>{/if}
 
-          <div class="ca-step-wizard__field">
+          <div class="ca-step-wizard__field" inert={form.leaving && (step.kind === 'list' || step.kind === 'custom')}>
             {#if step.kind === 'textarea'}
               <textarea
                 bind:this={control}
@@ -230,6 +261,7 @@
                 class="ca-step-wizard__input ca-step-wizard__input--area" data-ca-field-ring={problem ? 'error' : ''}
                 rows="4"
                 value={String(form.values[step.id] ?? '')}
+                readonly={form.leaving}
                 {placeholder}
                 aria-describedby={describedby}
                 aria-invalid={problem ? 'true' : undefined}
@@ -245,6 +277,7 @@
                 inputmode={inputMode}
                 autocomplete="off"
                 value={String(form.values[step.id] ?? '')}
+                readonly={form.leaving}
                 {placeholder}
                 aria-describedby={describedby}
                 aria-invalid={problem ? 'true' : undefined}
@@ -275,18 +308,25 @@
             {:else if step.kind === 'list'}
               <StepList
                 bind:this={list}
+                bind:busy
+                onadd={step.onadd}
+                onupdate={step.onupdate}
+                onremove={step.onremove}
+                {fieldInput}
+                {draftExtra}
+                {rowExtra}
                 bind:pending={() => heldItems(form.values).get(step.id) ?? null, (p) => heldItems(form.values).set(step.id, p)}
                 fields={listFields}
                 items={(form.values[step.id] as StepListItem[]) ?? []}
                 labelledby={labelId}
                 {describedby}
                 autofocus={moved}
-                onchange={(items) => form.setValue(step.id, items)}
+                onchange={(items) => answer(step.id, items)}
               />
             {:else if step.kind === 'custom' && customInput}
               {@render customInput(step, {
                 value: form.values[step.id],
-                set: (v) => form.setValue(step.id, v),
+                set: (v) => answer(step.id, v),
                 pick,
                 attrs: { id: fieldId, 'aria-labelledby': labelId, 'aria-describedby': describedby, 'aria-invalid': problem ? 'true' : undefined },
               })}
@@ -304,188 +344,14 @@
     {/if}
     <div class="ca-step-wizard__actions">
       {#if reviewing || form.index > 0}
-        <Button variant="outlined" size="lg" onclick={() => form.back()}>{t().stepWizard.back}</Button>
+        <Button variant="outlined" size="lg" disabled={busy || form.leaving} onclick={() => form.back()}>{t().stepWizard.back}</Button>
       {:else}
         <span></span>
       {/if}
-      <Button size="lg" loading={form.submitting} onclick={onwards}>
+      <Button size="lg" loading={form.submitting || form.leaving || busy} onclick={onwards}>
         {reviewing ? (submitLabel ?? t().stepWizard.submit) : t().stepWizard.continue}
       </Button>
     </div>
   </footer>
 </div>
 
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    /* The screen is a column: the body scrolls inside, the footer never leaves (nor does it under the keyboard,
-       which shrinks --ca-app-h). */
-    .ca-step-wizard {
-      display: flex;
-      flex-direction: column;
-      height: var(--ca-step-wizard-height, var(--ca-app-h, var(--ca-vh)));
-      min-height: 0;
-      box-sizing: border-box;
-      color: var(--ca-text-primary);
-    }
-    .ca-step-wizard__body {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      display: flex;
-      flex-direction: column;
-      /* Short content sits in the middle; auto margins keep long content scrollable from its top. */
-    }
-    .ca-step-wizard__inner {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-3);
-      width: min(100%, var(--ca-step-wizard-width, 40rem));
-      margin: auto;
-      padding: var(--ca-space-4);
-      box-sizing: border-box;
-    }
-    .ca-step-wizard--top .ca-step-wizard__inner { margin-block: 0 auto; }
-    .ca-step-wizard--fill .ca-step-wizard__inner { flex: 1; align-self: stretch; margin-block: 0; }
-    .ca-step-wizard--fill .ca-step-wizard__field { flex: 1; }
-    .ca-step-wizard--fill .ca-step-wizard__input--area { height: 100%; resize: none; }
-
-    .ca-step-wizard__chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--ca-space-1-5);
-    }
-    .ca-step-wizard__chip {
-      display: inline-flex;
-      align-items: baseline;
-      gap: var(--ca-space-1-5);
-      max-width: 100%;
-      min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-3);
-      border-radius: var(--ca-radius-pill);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-raised, var(--ca-field-bg));
-      color: var(--ca-text-primary);
-      font: inherit;
-      font-size: var(--ca-font-size-caption);
-      align-items: center;
-      cursor: pointer;
-    }
-    .ca-step-wizard__chip:hover { background: var(--ca-action-hover); }
-    .ca-step-wizard__chip-label { flex: none; color: var(--ca-text-secondary); }
-    .ca-step-wizard__chip-value {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ca-step-wizard__progress {
-      margin: 0;
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-step-wizard__question {
-      margin: 0;
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-font-size-h4);
-      font-weight: var(--ca-font-weight-heading);
-      line-height: var(--ca-line-height-tight);
-      overflow-wrap: anywhere;
-    }
-    .ca-step-wizard__hint {
-      margin: 0;
-      font-size: var(--ca-font-size-body1);
-      color: var(--ca-text-secondary);
-    }
-    .ca-step-wizard__field {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-      min-width: 0;
-    }
-    .ca-step-wizard__input {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: var(--ca-touch-target);
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      color: var(--ca-text-primary);
-      font: inherit;
-      font-size: max(var(--ca-input-font-floor), var(--ca-font-size-h5));
-    }
-    .ca-step-wizard__error {
-      margin: 0;
-      color: var(--ca-semantic-error);
-      font-size: var(--ca-font-size-body2);
-    }
-
-    .ca-step-wizard__rows {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-2);
-    }
-    .ca-step-wizard__review { display: flex; flex-direction: column; gap: var(--ca-space-3); }
-    .ca-step-wizard__row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: var(--ca-space-0-5) var(--ca-space-3);
-      align-items: center;
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-    }
-    .ca-step-wizard__row-label {
-      grid-column: 1;
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-step-wizard__row-value {
-      grid-column: 1;
-      overflow-wrap: anywhere;
-      font-size: var(--ca-font-size-body1);
-    }
-    .ca-step-wizard__row-value[data-empty] { color: var(--ca-text-secondary); }
-    .ca-step-wizard__change {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-3);
-      border: 0;
-      background: transparent;
-      color: var(--ca-brand-text);
-      font: inherit;
-      font-size: var(--ca-font-size-body2);
-      cursor: pointer;
-    }
-
-    .ca-step-wizard__footer {
-      flex: none;
-      padding: var(--ca-space-3) var(--ca-space-4) calc(var(--ca-space-3) + var(--ca-safe-bottom, 0px));
-      border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
-      background: var(--ca-surface-floating, var(--ca-surface-overlay));
-    }
-    .ca-step-wizard__hints {
-      margin: 0 auto var(--ca-space-2);
-      width: min(100%, var(--ca-step-wizard-width, 40rem));
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-      text-align: center;
-    }
-    /* Keyboard hints are for a keyboard: not on a touch screen. */
-    @media (pointer: coarse) {
-      .ca-step-wizard__hints { display: none; }
-    }
-    .ca-step-wizard__actions {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--ca-space-3);
-      width: min(100%, var(--ca-step-wizard-width, 40rem));
-      margin: 0 auto;
-    }
-}
-</style>

@@ -7,7 +7,11 @@ The installed package outranks this file: `get_component("StepList")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `fields` | `readonly StepListField[]` |  |  |
+| `onadd?` | `(item: StepListItem) => unknown` |  | Return an item to store it instead (with the id the server gave it). |
+| `onupdate?` | `(item: StepListItem, previous: StepListItem) => unknown` |  | As `onadd`, for a changed item. |
+| `onremove?` | `(item: StepListItem) => unknown` |  |  |
+| `fields` | `StepListFields` |  | The fields of one item, or a function of the item being typed. |
+| `busy?` | `boolean` | `false` | `bind:` True while `onadd`, `onupdate` or `onremove` runs (bind to lock what is around the list). |
 | `items?` | `StepListItem[]` | `[]` | `bind:` The items added so far (bindable). |
 | `onchange?` | `(items: StepListItem[]) => void` |  |  |
 | `pending?` | `StepListPending \| null` | `null` | `bind:` The item open in the form and not yet added, `null` when there is none (bindable). Pass it back to reopen it. |
@@ -16,14 +20,10 @@ The installed package outranks this file: `get_component("StepList")` (MCP) answ
 | `autofocus?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 
+Snippets: `fieldInput` (`Snippet<[StepListField, StepFieldContext]>`): The control of a `custom` field.; `draftExtra` (`Snippet<[StepListItem, (id: string, value: string) => void]>`): Under the fields: a price, a hint computed from the item being typed; `set` writes one of its values.; `rowExtra` (`Snippet<[StepListItem, number]>`): Under each added item.
+
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'autofocus' \| 'class' \| 'aria-labelledby' \| 'role'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-step-list` `ca-step-list__btn` `ca-step-list__btn--add` `ca-step-list__btn--danger` `ca-step-list__btn--primary` `ca-step-list__control` `ca-step-list__count` `ca-step-list__error` `ca-step-list__field` `ca-step-list__form` `ca-step-list__item` `ca-step-list__item-text` `ca-step-list__items` `ca-step-list__label`
-
-Internal (may change in any release): `ca-x-step-control`
-
-Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
-
-Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)
+Parts: `ca-step-list` `ca-step-list__btn` `ca-step-list__btn--add` `ca-step-list__btn--danger` `ca-step-list__btn--primary` `ca-step-list__control` `ca-step-list__count` `ca-step-list__error` `ca-step-list__field` `ca-step-list__form` `ca-step-list__hint` `ca-step-list__item` `ca-step-list__item-extra` `ca-step-list__item-text` `ca-step-list__items` `ca-step-list__label`

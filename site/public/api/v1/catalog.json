@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 473,
+	"count": 477,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
 			"last": "5098",
-			"count": 115
+			"count": 117
 		},
 		{
 			"slug": "surfaces",
@@ -29,14 +29,14 @@
 		{
 			"slug": "navigation",
 			"first": "146",
-			"last": "5036",
-			"count": 41
+			"last": "5097",
+			"count": 42
 		},
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5073",
-			"count": 77
+			"last": "5095",
+			"count": 78
 		},
 		{
 			"slug": "charts",
@@ -7106,7 +7106,7 @@
 			"summary": "A medium dialog containing an invite form with name, email and role fields and a Send invite button disabled until name and email are filled.",
 			"use": "Short create or invite flows that collect a few fields without leaving the page.",
 			"spec": [
-				"`<Dialog bind:open title=\"Invite team member\" size=\"md\">`",
+				"`<Dialog bind:open title=\"Invite team member\" size=\"md\" mobile=\"sheet\">`",
 				"Fields stacked in `<Stack gap=\"3.5\">`: two `<TextField` (Full name, Email with `type=\"email\"`) using `bind:value={name}` and `bind:value={email}`",
 				"`<Select label=\"Role\" bind:value={role} options={roleOpts}` with three options: Admin, Editor, Viewer",
 				"`let role = $state('viewer')` is the default role",
@@ -27529,22 +27529,20 @@
 			"slug": "type-to-confirm",
 			"title": "Type to confirm",
 			"description": "children renders a field under the description, confirmDisabled keeps Confirm off until the key matches, description takes a snippet for rich text, and confirmProps tags the button for tests.",
-			"summary": "A destructive alert dialog with a rich description and a TextField body; Confirm stays disabled until the key is typed.",
+			"summary": "A destructive alert dialog opened from its own trigger; Confirm stays disabled until the key is typed.",
 			"use": "Irreversible deletes that need a deliberate confirmation, such as typing the item key.",
 			"spec": [
-				"Trigger `<Button variant=\"destructive\"` labelled `Delete {key}` with a `<Trash2 size={14} />` leading icon; it resets `typed = ''` and opens the dialog",
-				"`<AlertDialog` with `bind:open`, `title=\"Delete {key}?\"`, `confirmLabel=\"Delete\"`, `cancelVariant=\"outlined\"` and `destructive`",
-				"`confirmDisabled={typed !== key}` where `const key = 'PRJ-42'`, and `confirmProps={{ 'data-testid': 'confirm-delete' }}`",
+				"`<AlertDialog` without a bound open state: `{#snippet triggerChild(props)}` renders `<Button {...props} variant=\"destructive\">` labelled `Delete {key}` with a `<Trash2 size={14} />` leading icon",
+				"`title=\"Delete {key}?\"`, `confirmLabel=\"Delete\"`, `cancelVariant=\"outlined\"`, `destructive` and `typeToConfirm={key}` where `const key = 'PRJ-42'`",
+				"`confirmProps={{ 'data-testid': 'confirm-delete' }}`",
 				"`{#snippet description()}` renders `This removes <strong>3 linked records</strong> too and cannot be undone.`",
-				"Body is `<TextField label=\"Type {key} to confirm\" bind:value={typed} />`",
 				"`onconfirm` sets `deleted = true`, which shows `{key} deleted.` in a `<span class=\"out\" aria-live=\"polite\">`"
 			],
 			"tags": [
 				"alert-dialog",
 				"type-to-confirm",
-				"confirm-disabled",
+				"trigger",
 				"destructive",
-				"children",
 				"confirm-props"
 			],
 			"shape": "wide",
@@ -27571,8 +27569,7 @@
 				"cost": "css",
 				"components": [
 					"AlertDialog",
-					"Button",
-					"TextField"
+					"Button"
 				],
 				"aliases": [
 					"typed confirmation",
@@ -27594,16 +27591,14 @@
 			},
 			"components": [
 				"AlertDialog",
-				"Button",
-				"TextField"
+				"Button"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"AlertDialog",
-						"Button",
-						"TextField"
+						"Button"
 					]
 				}
 			],
@@ -41318,6 +41313,90 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
+			"id": "5080",
+			"group": "inputs",
+			"page": "file-upload",
+			"variant": "Upload",
+			"slug": "upload-reorder-and-cover",
+			"title": "Upload, reorder and cover",
+			"description": "",
+			"summary": "A FileUpload that sends each photo, shows progress and keeps a reorderable gallery with a cover.",
+			"use": "Product photos, banners and attachments that go to a server or a signed URL.",
+			"spec": [
+				"`upload` calls `onprogress(done / 5)`",
+				"`bind:value={photos}`",
+				"`multiple`, `capture`, `reorderable`, `cover`",
+				"`accept=\"image/*\"`"
+			],
+			"tags": [
+				"file-upload",
+				"upload",
+				"progress",
+				"gallery",
+				"reorder",
+				"camera"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"drag",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"FileUpload"
+				],
+				"aliases": [
+					"upload to s3",
+					"presigned upload",
+					"attachments",
+					"image gallery"
+				],
+				"related": [
+					"021"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"FileUpload"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"FileUpload",
+						"UploadContext"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/file-upload#upload-reorder-and-cover",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
 			"id": "5082",
 			"group": "display",
 			"page": "data-table",
@@ -42140,6 +42219,164 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
+			"id": "5094",
+			"group": "inputs",
+			"page": "step-wizard",
+			"variant": "ListSave",
+			"slug": "saving-each-item",
+			"title": "Saving each item",
+			"description": "",
+			"summary": "A list step that saves each item, keeps what was typed on a refusal and adds a field as the person types.",
+			"use": "Order and proposal wizards whose lines are saved to a server one at a time.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`class=\"frame\"`",
+				"`type=\"button\"`"
+			],
+			"tags": [
+				"step-wizard",
+				"step list",
+				"async add",
+				"wizard"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"StepWizard"
+				],
+				"aliases": [
+					"step list",
+					"async add"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"StepWizard"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui/forms",
+					"names": [
+						"StepWizard",
+						"createStepForm"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/step-wizard#saving-each-item",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5095",
+			"group": "layout",
+			"page": "auth-layout",
+			"variant": "SignIn",
+			"slug": "sign-in",
+			"title": "Sign in",
+			"description": "Submit a wrong password to see the refusal on its field.",
+			"summary": "A sign-in card: a provider button, email and password, a refusal shown under its field and links to reset or register.",
+			"use": "The sign-in screen of an app, inside AuthLayout.",
+			"spec": [
+				"`<AuthCard title=\"Sign in\">` wraps the form, which has one `providers` entry `Continue with SSO`",
+				"`onsubmit={signIn}` waits 600 ms and refuses the `password` field unless it is `demo`",
+				"`forgotHref=\"#forgot\"` and `signUpHref=\"#register\"`"
+			],
+			"tags": [
+				"auth",
+				"sign-in",
+				"login",
+				"form",
+				"password"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "layout",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"AuthCard",
+					"AuthForm"
+				],
+				"aliases": [
+					"login page",
+					"sign in form"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"AuthCard",
+				"AuthForm"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"AuthCard",
+						"AuthForm",
+						"AuthFormValues"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/auth-layout#sign-in",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
 			"id": "5096",
 			"group": "inputs",
 			"page": "combobox",
@@ -42214,6 +42451,83 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#on-the-page",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5097",
+			"group": "navigation",
+			"page": "stepper",
+			"variant": "Stages",
+			"slug": "stages-of-a-record-dots-and-bar",
+			"title": "Stages of a record, dots and bar",
+			"description": "",
+			"summary": "The stages of a record as dots, a refused one, and a thin bar for a list card.",
+			"use": "Status of a request, a return or a payment in a card or a record page.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`class=\"stack\"`",
+				"`steps={stages}`"
+			],
+			"tags": [
+				"stepper",
+				"stages",
+				"status bar",
+				"progress"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "navigation",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Stepper"
+				],
+				"aliases": [
+					"stages",
+					"status bar"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Stepper"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Stepper"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/navigation/stepper#stages-of-a-record-dots-and-bar",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{

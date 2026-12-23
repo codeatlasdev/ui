@@ -119,6 +119,14 @@ Calls `fn` at once, then at most every `every` ms while it keeps being called: t
 function createTypingThrottle(fn: () => void, every?: number, now?: () => number): { ping(): void; reset(): void; }
 ```
 
+## createUploadQueue
+
+`import { createUploadQueue } from "@codeatlasdev/ui"`
+
+```ts
+const createUploadQueue: <R>(options: UploadQueueOptions<R>) => UploadQueue<R>
+```
+
 ## defaultRect
 
 `import { defaultRect } from "@codeatlasdev/ui"`
@@ -361,6 +369,14 @@ Drops the failed answer, keeping everything up to and including the last user me
 function trimFailedTurn<T extends { role: string }>(messages: readonly T[]): T[]
 ```
 
+## UploadQueue
+
+`import { UploadQueue } from "@codeatlasdev/ui"`
+
+```ts
+class UploadQueue<R>
+```
+
 ## useDisplayOptions
 
 `import { useDisplayOptions } from "@codeatlasdev/ui"`
@@ -391,6 +407,10 @@ function writeDraft(key: string, text: string): void
 | `ActivityStripItem` | `interface ActivityStripItem { label: string; a: number; b?: number; target?: number; future?: boolean; }` |  |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
 | `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; hold?(callId: string): () => void; readonly pending: readonly string[]; }` |  |
+| `AuthFormMode` | `type AuthFormMode = 'sign-in' \| 'sign-up' \| 'forgot' \| 'reset';` |  |
+| `AuthFormResult` | `type AuthFormResult = void \| { error: string; field?: 'email' \| 'password' \| 'name' };` | Return `{ error }` to show a refusal; `field` puts it under that field and focuses it. |
+| `AuthFormValues` | `interface AuthFormValues { email: string; password: string; name: string; }` | What the person typed. Fields a mode does not show are `''`. |
+| `AuthProvider` | `interface AuthProvider { id: string; label: string; icon?: Snippet; onclick: () => unknown; }` |  |
 | `AvailabilityInterval` | `interface AvailabilityInterval { from: Date \| number \| string; to: Date \| number \| string; status: AvailabilityStatus; }` |  |
 | `AvailabilitySegment` | `interface AvailabilitySegment { status: AvailabilityStatus \| "gap"; from: number; to: number; share: number; }` |  |
 | `AvailabilityStatus` | `type AvailabilityStatus = "up" \| "degraded" \| "down";` |  |
@@ -520,6 +540,11 @@ function writeDraft(key: string, text: string): void
 | `ToolState` | `type ToolState = \| "pending" \| "running" \| "awaiting_approval" \| "done" \| "error" \| "cancelled";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
 | `TourStep` | `interface TourStep { target: string \| (() => HTMLElement \| null); title: string; body: string; side?: Side; }` |  |
 | `TreeNode` | `interface TreeNode { id: string; label: string; children?: TreeNode[]; hasChildren?: boolean; disabled?: boolean; }` |  |
+| `UploadContext` | `interface UploadContext { onprogress: (ratio: number) => void; signal: AbortSignal; }` |  |
+| `UploadedItem` | `interface UploadedItem { name: string; url?: string; type?: string; }` | How an uploaded result shows: its name, and a `url` to open it (and to preview an image). |
+| `UploadFn` | `type UploadFn<R> = (file: File, context: UploadContext) => Promise<R>;` |  |
+| `UploadItem` | `interface UploadItem { readonly id: number; readonly file: File; state: "queued" \| "uploading" \| "done" \| "error"; progress: number \| undefined; error: string; }` |  |
+| `UploadQueueOptions` | `interface UploadQueueOptions<R> { upload: UploadFn<R>; ondone: (result: R, file: File) => void; onerror?: (message: string, file: File) => void; concurrency?: number; }` |  |
 | `UseDisplayOptionsConfig` | `interface UseDisplayOptionsConfig<V extends DisplayValue> { userId?: string; storage?: DisplayStorage; version?: number; migrate?: (stored: unknown, from: number) => unknown; parse?: (raw: unknown) => V \| undefined; }` |  |
 | `VirtualListAlign` | `type VirtualListAlign = "start" \| "center" \| "end" \| "nearest";` | Where `scrollToKey` puts the row: the top edge, the middle, the bottom edge, or the least movement that shows it. |
 | `VirtualListHandle` | `interface VirtualListHandle { scrollToKey( key: string \| number, options?: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean } ): Promise<boolean>; scrollToBottom(options?: { smooth?: boolean }): Promise<void>; isAtBottom(): boolean; }` |  |
@@ -571,6 +596,23 @@ function writeDraft(key: string, text: string): void
 | `deny` | `(callId: string) => void` |  |
 | `hold?` | `(callId: string) => () => void` | Refuses `approve` for `callId` (a proposal that expired) until the returned function runs; `deny` still answers. An `ApprovalCard` with `approveDisabled` holds its own call. |
 | `pending` | `readonly string[]` | Calls that wait for an answer now. |
+
+### AuthFormValues
+
+| Field | Type | Notes |
+|---|---|---|
+| `email` | `string` |  |
+| `password` | `string` |  |
+| `name` | `string` |  |
+
+### AuthProvider
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` | The button's whole text: "Continue with Google". |
+| `icon?` | `Snippet` |  |
+| `onclick` | `() => unknown` |  |
 
 ### AvailabilityInterval
 
@@ -1446,6 +1488,40 @@ function writeDraft(key: string, text: string): void
 | `children?` | `TreeNode[]` | Loaded children. Omit and set `hasChildren` to load them on first expand. |
 | `hasChildren?` | `boolean` |  |
 | `disabled?` | `boolean` |  |
+
+### UploadContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `onprogress` | `(ratio: number) => void` | 0 to 1. |
+| `signal` | `AbortSignal` | Aborted when the person removes the file or the component leaves. |
+
+### UploadedItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` |  |
+| `url?` | `string` |  |
+| `type?` | `string` |  |
+
+### UploadItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `number` |  |
+| `file` | `File` |  |
+| `state` | `"queued" \| "uploading" \| "done" \| "error"` |  |
+| `progress` | `number \| undefined` | 0 to 1; `undefined` until the upload reports it. |
+| `error` | `string` |  |
+
+### UploadQueueOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `upload` | `UploadFn<R>` |  |
+| `ondone` | `(result: R, file: File) => void` | A file finished: keep its result. |
+| `onerror?` | `(message: string, file: File) => void` |  |
+| `concurrency?` | `number` | Uploads at once. @default 3 |
 
 ### UseDisplayOptionsConfig
 

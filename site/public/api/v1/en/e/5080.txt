@@ -1,0 +1,30 @@
+<!-- @codeatlasdev/ui demo #5080 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/file-upload#upload-reorder-and-cover -->
+Element: #5080 Upload, reorder and cover (inputs/file-upload)
+What it shows: A FileUpload that sends each photo, shows progress and keeps a reorderable gallery with a cover.
+When to use: Product photos, banners and attachments that go to a server or a signed URL.
+Spec:
+- `upload` calls `onprogress(done / 5)`
+- `bind:value={photos}`
+- `multiple`, `capture`, `reorderable`, `cover`
+- `accept="image/*"`
+Tags: file-upload, upload, progress, gallery, reorder, camera
+Needs: @codeatlasdev/ui@5.1.0
+Components: FileUpload
+Live demo: https://ui.codeatlas.com.br/docs/inputs/file-upload#upload-reorder-and-cover
+
+<script lang="ts">
+  import { FileUpload, type UploadContext } from "@codeatlasdev/ui";
+
+  let photos = $state<{ name: string; url: string; type: string }[]>([]);
+
+  /** Stands for a PUT to a signed URL. */
+  async function upload(file: File, { onprogress, signal }: UploadContext) {
+    for (let done = 1; done <= 5 && !signal.aborted; done++) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      onprogress(done / 5);
+    }
+    return { name: file.name, url: URL.createObjectURL(file), type: file.type };
+  }
+</script>
+
+<FileUpload label="Product photos" accept="image/*" multiple capture reorderable cover {upload} bind:value={photos} />

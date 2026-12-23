@@ -27,6 +27,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [AspectRatio](./components/AspectRatio.md) | `@codeatlasdev/ui` |  |
 | [AudioPlayer](./components/AudioPlayer.md) | `@codeatlasdev/ui` |  |
 | [AuthCard](./components/AuthCard.md) | `@codeatlasdev/ui` | AuthCard: authentication form card. |
+| [AuthForm](./components/AuthForm.md) | `@codeatlasdev/ui` |  |
 | [AuthLayout](./components/AuthLayout.md) | `@codeatlasdev/ui` | AuthLayout: two-column layout for authentication pages. |
 | [AvailabilityBar](./components/AvailabilityBar.md) | `@codeatlasdev/ui` | AvailabilityBar: one bar for a stretch of time, cut by interval into available, degraded and unavailable, wit… |
 | [Avatar](./components/Avatar.md) | `@codeatlasdev/ui` | Avatar: user identity display component. |
