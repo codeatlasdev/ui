@@ -6,7 +6,7 @@
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
   import { createTriggerProps } from '../Popover/trigger.js';
   import { MENU_CONTEXT } from './menu-context.js';
-  import { ownItems } from './menu-items.js';
+  import { keepIn, ownItems } from './menu-items.js';
 
   interface Props {
     class?: string;
@@ -138,27 +138,15 @@
         }
       },
       onKeydown: (e) => {
+        keepIn(e);
         ontriggerkeydown?.(e);
         if (e.defaultPrevented) return;
-        if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (!open) {
-            triggerOpened = true;
-            openWith('first');
-          }
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          if (!open) {
-            triggerOpened = true;
-            openWith('last');
-          }
-        } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
-          e.preventDefault();
-          if (!open) {
-            triggerOpened = true;
-            openWith('first');
-          }
-        }
+        const menuKey = e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10');
+        if (!menuKey && !['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) return;
+        e.preventDefault();
+        if (open) return;
+        triggerOpened = true;
+        openWith(e.key === 'ArrowUp' ? 'last' : 'first');
       },
     })
   );
@@ -196,6 +184,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
+    keepIn(e);
     onmenukeydown?.(e);
     if (e.defaultPrevented) return;
     if (e.key === 'Tab') {
@@ -246,6 +235,7 @@
   tabindex={-1}
   class="ca-dropdown-content glass-overlay {className}"
   onDismiss={(reason) => close(reason === 'escape')}
+  onclick={keepIn}
   {onkeydown}
   {onMounted}
 >

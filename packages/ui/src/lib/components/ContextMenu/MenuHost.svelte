@@ -16,14 +16,18 @@
 
   let { menu, class: className = '' }: Props = $props();
 
-  // A menu opened at a point or under a button goes stale when the page moves: scrolling, resizing or
-  // leaving the window closes it (a scroll inside the menu itself, a long menu, does not).
+  // A menu opened at a point or under a button goes stale when that spot moves: resizing or leaving the window
+  // closes it, and so does a scroll of what holds the spot. A log that follows its tail elsewhere on the page, or
+  // a long menu that scrolls, moves nothing (#2681).
   $effect(() => {
     if (!menu.isOpen) return;
     const close = () => menu.close();
-    const scroll = (e: Event) => {
-      if (!(e.target instanceof Element && e.target.closest('[role="menu"]'))) menu.close();
-    };
+    const at = menu.point;
+    const spot = at ? document.elementsFromPoint(at.x, at.y).find((el) => !el.closest('[role="menu"]')) : menu.anchor;
+    // Read now: a list that renders its rows as it scrolls may have dropped the row by the time the event arrives.
+    const holders = new Set<EventTarget>([document]);
+    for (let el: Element | null | undefined = spot; el; el = el.parentElement) holders.add(el);
+    const scroll = (e: Event) => e.target && holders.has(e.target) && menu.close();
     window.addEventListener('scroll', scroll, true);
     window.addEventListener('resize', close);
     window.addEventListener('blur', close);

@@ -27,6 +27,7 @@
     tabindex?: number;
     /** Receives the layer element (to focus it, query items, etc.). */
     ref?: HTMLElement | null;
+    onclick?: (e: MouseEvent) => void;
     onkeydown?: (e: KeyboardEvent) => void;
     onpointerenter?: (e: PointerEvent) => void;
     onpointerleave?: (e: PointerEvent) => void;
@@ -150,6 +151,7 @@
     aria-labelledby={rest['aria-labelledby']}
     aria-orientation={rest['aria-orientation']}
     tabindex={rest.tabindex}
+    onclick={rest.onclick}
     onkeydown={rest.onkeydown}
     onpointerenter={rest.onpointerenter}
     onpointerleave={rest.onpointerleave}
