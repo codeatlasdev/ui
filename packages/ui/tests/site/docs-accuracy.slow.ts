@@ -427,10 +427,10 @@ describe("docs links", () => {
 
 // ── The `.ca-overlay` role guide (#291) ──────────────────────────────────────
 
-describe("theming guide: dialogs, drawers and the scrim", () => {
-	const theming = pages.find((p) => p.rel === "getting-started/theming.mdx")?.src ?? "";
+describe("component tokens guide: dialogs, drawers and the scrim", () => {
+	const guide = pages.find((p) => p.rel === "getting-started/component-tokens.mdx")?.src ?? "";
 	const section =
-		theming.match(/^## Dialogs, drawers and the scrim\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
+		guide.match(/^## Dialogs, drawers and the scrim\n([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1] ?? "";
 	const css = readFileSync(
 		join(import.meta.dir, "../../src/lib/components/Dialog/dialog.css"),
 		"utf8"
