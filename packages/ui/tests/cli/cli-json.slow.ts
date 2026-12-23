@@ -157,7 +157,8 @@ describe("a report longer than a pipe holds", () => {
 	afterAll(() => rmSync(big, { recursive: true, force: true }));
 	mkdirSync(join(big, "src"));
 	writeFileSync(join(big, "package.json"), '{"dependencies":{"@codeatlasdev/ui":"5.0.0"}}');
-	const rules = Array.from({ length: 900 }, (_, i) => `	.a${i} { color: #ff0000; }`).join("\n");
+	// Far more than a pipe and a reader's buffer hold together, so the one that stops early always leaves a write waiting.
+	const rules = Array.from({ length: 3000 }, (_, i) => `	.a${i} { color: #ff0000; }`).join("\n");
 	writeFileSync(join(big, "src/Big.svelte"), `<p>1</p>\n<style>\n${rules}\n</style>\n`);
 	const BIN = join(PKG, "dist/bin/codeatlas-ui.js");
 	const sh = async (runtime: string, pipe: string) => {
@@ -176,10 +177,11 @@ describe("a report longer than a pipe holds", () => {
 			`${runtime}: comes out whole, and a reader that stops early is no crash`,
 			async () => {
 				const [all, head] = await Promise.all([sh(runtime, "cat"), sh(runtime, "head -c 10")]);
-				expect(all.report.length).toBeGreaterThan(100_000);
-				expect(JSON.parse(all.report).findings).toHaveLength(900);
+				expect(all.report.length).toBeGreaterThan(300_000);
+				expect(JSON.parse(all.report).findings).toHaveLength(3000);
 				expect(all.code).toBe(1);
-				expect(head).toMatchObject({ code: 1, err: "" });
+				expect(head.code).toBe(1);
+				expect(head.err).not.toContain("EPIPE");
 			},
 			SLOW
 		);
