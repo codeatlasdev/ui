@@ -138,7 +138,7 @@ function themeCSS(t: ResolvedTheme): string
 | `AvatarTokens` | `interface AvatarTokens extends AvatarFallbackTokens { size?: Partial<Record<"xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight">>>; }` |  |
 | `BuiltinPresetSource` | `interface BuiltinPresetSource { id: string; label: string; color: `#${string}`; hue: number; chroma: number; lightL: number; overrides: { light: TokenMap; dark: TokenMap }; }` |  |
 | `ButtonSizeTokens` | `interface ButtonSizeTokens { height?: CssValue; paddingX?: CssValue; fontSize?: CssValue; weight?: CssValue; tracking?: CssValue; gap?: CssValue; }` | Typography and box tokens of one Button size. |
-| `ButtonTokens` | `interface ButtonTokens extends ButtonSizeTokens { weight?: CssValue; tracking?: CssValue; leading?: CssValue; gap?: CssValue; ghostBorderWidth?: CssValue; disabledBg?: CssValue; touchHeight?: CssValue; sm?: ButtonSizeTokens; md?: ButtonSizeTokens; lg?: ButtonSizeTokens; }` |  |
+| `ButtonTokens` | `interface ButtonTokens extends ButtonSizeTokens { tone?: "neutral" \| "brand"; weight?: CssValue; tracking?: CssValue; leading?: CssValue; gap?: CssValue; ghostBorderWidth?: CssValue; disabledBg?: CssValue; touchHeight?: CssValue; sm?: ButtonSizeTokens; md?: ButtonSizeTokens; lg?: ButtonSizeTokens; }` |  |
 | `CardTokens` | `interface CardTokens { bg?: CssValue; radius?: CssValue; border?: CssValue; shadow?: CssValue; }` |  |
 | `CaTokenName` | `type CaTokenName = keyof CaTokenRegistry extends never ? never : keyof CaTokenRegistry & string;` | Names declared through `CaTokenRegistry`, else any `group.name` string. |
 | `CaTokenRegistry` | `interface CaTokenRegistry {}` | Registry of domain tokens an app declares, for typed names. Augment it to get autocomplete in `tokenRgba("status.new")`: |
@@ -212,6 +212,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
+| `tone?` | `"neutral" \| "brand"` | Colour of `outlined` and `ghost` buttons that pass no `tone`; `'brand'` paints them in the brand colour. Sets `--ca-btn-secondary-{fg,border,hover}`. @default 'neutral' |
 | `weight?` | `CssValue` | `--ca-btn-font-weight`, every size. @default 500 |
 | `tracking?` | `CssValue` | `--ca-btn-letter-spacing`, every size. @default the label tracking |
 | `leading?` | `CssValue` | `--ca-btn-line-height` (unitless or length). @default inherited |

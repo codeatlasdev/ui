@@ -43,7 +43,7 @@
 
   let {
     variant = 'glass',
-    tone = 'brand',
+    tone,
     size = 'md',
     shape = 'square',
     disabled = false,
@@ -96,6 +96,7 @@
     class={['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, {
       'ca-icon-btn--ghost': look === 'ghost',
       'ca-icon-btn--neutral': tone === 'neutral' && look === 'outlined',
+      'ca-icon-btn--brand': tone === 'brand' && look === 'outlined',
       'ca-icon-btn--danger': tone === 'danger' && (look === 'outlined' || look === 'ghost'),
       'ca-icon-btn--loading': loading, 'ca-icon-btn--round': shape === 'round',
     }]}
@@ -120,6 +121,7 @@
     class={['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, {
       'ca-icon-btn--ghost': look === 'ghost',
       'ca-icon-btn--neutral': tone === 'neutral' && look === 'outlined',
+      'ca-icon-btn--brand': tone === 'brand' && look === 'outlined',
       'ca-icon-btn--danger': tone === 'danger' && (look === 'outlined' || look === 'ghost'),
       'ca-icon-btn--loading': loading, 'ca-icon-btn--round': shape === 'round',
     }]}

@@ -37,6 +37,11 @@ export interface ButtonSizeTokens {
 }
 
 export interface ButtonTokens extends ButtonSizeTokens {
+	/**
+	 * Colour of `outlined` and `ghost` buttons that pass no `tone`; `'brand'` paints them in the brand colour.
+	 * Sets `--ca-btn-secondary-{fg,border,hover}`. @default 'neutral'
+	 */
+	tone?: "neutral" | "brand";
 	/** `--ca-btn-font-weight`, every size. @default 500 */
 	weight?: CssValue;
 	/** `--ca-btn-letter-spacing`, every size. @default the label tracking */
@@ -286,6 +291,11 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-size`, t.fallbackSize);
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
+	}
+	if (c.button?.tone === "brand") {
+		out["--ca-btn-secondary-fg"] = "var(--ca-brand-text)";
+		out["--ca-btn-secondary-border"] = "var(--ca-brand-main)";
+		out["--ca-btn-secondary-hover"] = "color-mix(in oklab, var(--ca-brand-main) 8%, transparent)";
 	}
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);

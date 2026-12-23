@@ -103,7 +103,7 @@
 
   let {
     variant = 'filled',
-    tone = 'brand',
+    tone,
     size = 'md',
     disabled = false,
     loading = false,
@@ -172,7 +172,7 @@
   const spinnerSize = $derived(size === 'lg' ? 18 : size === 'md' ? 16 : 14);
   // One class list and one content for both elements (<a> and <button>).
   const classes = $derived(['ca-btn', `ca-btn--${look}`, `ca-btn--${size}`, className, {
-    'ca-btn--neutral': neutral, 'ca-btn--danger': danger, 'ca-btn--between': align === 'between',
+    'ca-btn--neutral': neutral, 'ca-btn--brand': tone === 'brand' && (look === 'outlined' || look === 'ghost'), 'ca-btn--danger': danger, 'ca-btn--between': align === 'between',
     'ca-btn--start': align === 'start', 'ca-btn--full-width': fullWidth, 'ca-btn--loading': loading,
   }]);
 </script>
@@ -342,20 +342,33 @@
     /* Outlined */
     .ca-btn--outlined {
       background: transparent;
-      border: var(--ca-border-width) solid var(--ca-brand-main);
-      color: var(--ca-brand-text);
+      border: var(--ca-border-width) solid var(--ca-btn-secondary-border, var(--ca-outline-control));
+      color: var(--ca-btn-secondary-fg, var(--ca-text-primary));
     }
     .ca-btn--outlined:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
+      background: var(--ca-btn-secondary-hover, var(--ca-action-hover));
     }
 
     /* Ghost */
     .ca-btn--ghost {
       background: transparent;
       border: var(--ca-btn-ghost-border-width, var(--ca-border-width)) solid transparent;
-      color: var(--ca-brand-text);
+      color: var(--ca-btn-secondary-fg, var(--ca-text-secondary));
     }
     .ca-btn--ghost:hover:not(:disabled) {
+      background: var(--ca-btn-secondary-hover, var(--ca-action-hover));
+      color: var(--ca-btn-secondary-fg, var(--ca-text-primary));
+    }
+
+    /* `tone="brand"` (outlined, ghost): the brand label and border, opt in. */
+    .ca-btn--brand.ca-btn--outlined {
+      border-color: var(--ca-brand-main);
+      color: var(--ca-brand-text);
+    }
+    .ca-btn--brand.ca-btn--ghost {
+      color: var(--ca-brand-text);
+    }
+    .ca-btn--brand:is(.ca-btn--outlined, .ca-btn--ghost):hover:not(:disabled) {
       background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
     }
 
