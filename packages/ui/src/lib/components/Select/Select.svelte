@@ -19,6 +19,7 @@
   import OptionContent from '../OptionContent.svelte';
   import '../option-swatch.css';
   import type { HTMLButtonAttributes } from 'svelte/elements';
+  import './select.css';
   const t = useMessages(select, common);
 
   interface Option {
@@ -334,30 +335,6 @@
       color: var(--ca-field-required-color, var(--ca-semantic-error));
     }
 
-    /* ── Trigger ───────────────────────────────────────────────── */
-    :global(.ca-sel__trigger) {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ca-space-2);
-      min-height: var(--ca-control-height);
-      padding: var(--ca-space-1) var(--ca-space-2-5);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      cursor: pointer;
-      font-family: var(--ca-font-sans);
-      font-size: var(--ca-input-font-size);
-      letter-spacing: var(--ca-sel-letter-spacing, var(--ca-input-letter-spacing, inherit));
-      line-height: var(--ca-sel-line-height, var(--ca-input-line-height, inherit));
-      color: var(--ca-text-primary);
-      width: 100%;
-    }
-
-    @media (pointer: coarse) {
-      :global(.ca-sel__trigger) {
-        min-height: var(--ca-touch-target);
-      }
-    }
-
     .ca-sel__value {
       flex: 1;
       min-width: 0;
@@ -374,56 +351,6 @@
       align-items: center;
       color: var(--ca-text-hint);
       flex-shrink: 0;
-    }
-
-    /* ── Dropdown content ──────────────────────────────────────── */
-    :global(.ca-sel__content) {
-      min-width: var(--ca-anchor-width);
-      --ca-sel-max-height: 280px;
-      max-height: var(--ca-sel-max-height);
-      overflow-y: auto;
-      background: var(--ca-surface-floating, var(--ca-surface-overlay));
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      /* A multi-row panel follows the control radius but never past --ca-radius-lg: a pill theme would turn it
-         into a stadium that clips the first and last options (#921). The default (md) is unchanged. */
-      border-radius: min(var(--ca-radius-control), var(--ca-radius-lg));
-      box-shadow: var(--ca-shadow-lg);
-      padding: var(--ca-space-1);
-    }
-
-    :global(.ca-sel__group-label) {
-      padding: var(--ca-space-1-5) var(--ca-space-2-5) var(--ca-space-1);
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-secondary);
-      user-select: none;
-    }
-
-    :global(.ca-sel__item) {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-1-5) var(--ca-space-2-5);
-      border-radius: var(--ca-radius-sm);
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    :global(.ca-sel__item[data-highlighted]) {
-      background: var(--ca-action-hover);
-    }
-
-    :global(.ca-sel__item[data-disabled]) {
-      color: var(--ca-text-disabled);
-      cursor: not-allowed;
-    }
-
-    :global(.ca-sel__item[data-selected]) {
-      color: var(--ca-brand-text);
-      font-weight: var(--ca-font-weight-medium);
     }
 
     .ca-sel__check {

@@ -5,6 +5,7 @@
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
   import type { HTMLInputAttributes } from 'svelte/elements';
+  import './switch.css';
 
   /**
    * Like `Checkbox`, other attributes (`data-testid`, `id`, `title`, `aria-describedby`, `onclick`) go to
@@ -125,75 +126,6 @@
       display: inline-flex;
       align-items: center;
       gap: var(--ca-space-2-5);
-    }
-
-    :global(.ca-switch) {
-      /* Geometry comes from --ca-switch-* tokens (theme: components.switch). The thumb sits in the
-         content box (inside border and padding) and travels the free width, so it is flush at both
-         ends for any size. */
-      --_track-w: var(--ca-switch-track-width, calc(var(--ca-space-10) + var(--ca-space-1)));
-      --_track-h: var(--ca-switch-track-height, var(--ca-space-6));
-      --_pad: var(--ca-switch-padding, var(--ca-space-0-5));
-      --_bw: var(--ca-switch-border-width, 0px);
-      --_thumb: var(--ca-switch-thumb-size, calc(var(--_track-h) - 2 * (var(--_pad) + var(--_bw))));
-      box-sizing: border-box;
-      display: inline-flex;
-      align-items: center;
-      width: var(--_track-w);
-      height: var(--_track-h);
-      border-radius: var(--ca-radius-pill);
-      background: var(--ca-outline-default);
-      border: var(--_bw) solid var(--ca-switch-border-color, transparent);
-      cursor: pointer;
-      padding: var(--_pad);
-      flex-shrink: 0;
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
-      position: relative;
-    }
-
-    /* Compact step: its own tokens, defaults 32 x 20, 2px padding, 1px border, 14px thumb. */
-    :global(.ca-switch[data-size='sm']) {
-      --_track-w: var(--ca-switch-sm-track-width, var(--ca-space-8));
-      --_track-h: var(--ca-switch-sm-track-height, var(--ca-space-5));
-      --_pad: var(--ca-switch-sm-padding, var(--ca-space-0-5));
-      --_bw: var(--ca-switch-border-width, 1px);
-      --_thumb: var(--ca-switch-sm-thumb-size, calc(var(--_track-h) - 2 * (var(--_pad) + var(--_bw))));
-    }
-
-    :global(.ca-switch[data-state='checked']) {
-      background: var(--ca-switch-on-bg, var(--ca-state-indicator));
-    }
-
-    /* Disabled from tokens, not opacity: track and thumb keep a defined contrast. */
-    :global(.ca-switch[data-disabled]) {
-      cursor: not-allowed;
-      background: var(--ca-action-disabled-bg);
-      box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-default);
-    }
-    :global(.ca-switch[data-disabled][data-state='checked']) {
-      background: var(--ca-text-disabled);
-      box-shadow: none;
-    }
-
-    :global(.ca-switch__input) {
-    	cursor: inherit;
-    }
-
-    :global(.ca-switch__thumb) {
-      display: block;
-      width: var(--_thumb);
-      height: var(--_thumb);
-      border-radius: 50%;
-      background: var(--ca-switch-thumb-bg, oklch(1 0 0));
-      box-shadow: var(--ca-switch-thumb-shadow, var(--ca-shadow-sm));
-      transition: transform var(--ca-duration-fast) var(--ca-ease-spring);
-      transform: translateX(0);
-      flex-shrink: 0;
-      pointer-events: none;
-    }
-
-    :global(.ca-switch[data-state='checked'] .ca-switch__thumb) {
-      transform: translateX(calc(var(--_track-w) - var(--_thumb) - 2 * (var(--_pad) + var(--_bw))));
     }
 
     .ca-switch__label {
