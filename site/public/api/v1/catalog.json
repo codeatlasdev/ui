@@ -5,7 +5,7 @@
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5091",
+			"last": "5082",
 			"count": 107
 		},
 		{
@@ -41307,25 +41307,25 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5091",
+			"id": "5082",
 			"group": "inputs",
-			"page": "checkbox-group",
-			"variant": "Cards",
-			"slug": "cards",
-			"title": "Cards",
+			"page": "combobox",
+			"variant": "Inline",
+			"slug": "on-the-page",
+			"title": "On the page",
 			"description": "",
-			"summary": "Multiple choice cards with price, description and a reason on the one that is sold out.",
-			"use": "Buying extras or formats where each option has a price.",
+			"summary": "A searchable list kept on the page, with 200 virtualised options.",
+			"use": "A long catalogue beside its result, or a full step on a phone.",
 			"spec": [
 				"`lang=\"ts\"`",
-				"`label=\"Formats\"`",
-				"`variant=\"cards\"`"
+				"`label=\"Size\"`",
+				"`name=\"size\"`"
 			],
 			"tags": [
-				"checkbox-group",
-				"option cards",
-				"multiple choice",
-				"price cards"
+				"combobox",
+				"listbox",
+				"inline list",
+				"searchable list"
 			],
 			"shape": "wide",
 			"index": {
@@ -41350,11 +41350,11 @@
 				],
 				"cost": "css",
 				"components": [
-					"CheckboxGroup"
+					"Combobox"
 				],
 				"aliases": [
-					"option cards",
-					"multiple choice"
+					"listbox",
+					"inline list"
 				],
 				"related": [
 					"020"
@@ -41369,18 +41369,18 @@
 				}
 			},
 			"components": [
-				"CheckboxGroup"
+				"Combobox"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"CheckboxGroup"
+						"Combobox"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox-group#cards",
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#on-the-page",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
