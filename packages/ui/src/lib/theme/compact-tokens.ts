@@ -4,7 +4,7 @@ import { type CssValue, put } from "./css-value.js";
 
 /** The inline pill (`<Badge tone>`); the anchored count badge is not affected. */
 export interface BadgeTokens {
-	/** `'brand'` paints an anchored count with no `color` in the brand fill (`--ca-badge-count-brand`). @default 'neutral' */
+	/** `'brand'` paints an anchored count with no `color` in the brand fill (`--ca-badge-count-brand`). @default follows `look` */
 	countTone?: "neutral" | "brand";
 	/** `--ca-badge-h`: minimum height, both sizes. @default 20px (`sm`), 24px (`md`) */
 	height?: CssValue;
@@ -41,7 +41,7 @@ export function compactTokens(
 ): void {
 	const b = c.badge;
 	if (b) {
-		if (b.countTone === "brand") out["--ca-badge-count-brand"] = "100%";
+		if (b.countTone) out["--ca-badge-count-brand"] = b.countTone === "brand" ? "100%" : "0%";
 		put(out, "--ca-badge-h", b.height);
 		put(out, "--ca-badge-padding-x", b.paddingX);
 		put(out, "--ca-badge-gap", b.gap);

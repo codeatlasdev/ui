@@ -33,8 +33,8 @@
 
     /* The default count is neutral; `--ca-badge-count-brand: 100%` (theme `countTone: "brand"`) mixes it to brand. */
     .ca-badge--count {
-      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-badge-count-brand, 0%), var(--ca-text-primary));
-      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-badge-count-brand, 0%), var(--ca-surface-base));
+      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-badge-count-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-badge-count-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
     }
     .ca-badge-wrapper > .ca-badge--neutral {
       background: var(--ca-text-primary);

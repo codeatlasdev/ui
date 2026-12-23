@@ -21,8 +21,8 @@
     /** Anchored: a plain status dot on the corner. With `tone`: a leading dot inside the pill. */
     dot?: boolean;
     /**
-     * Anchored badge colour. Unset: neutral (text colour under surface text), because a count is information, not
-     * an alarm; the theme's `components.badge.countTone` decides. (`error` is the same hue as `tone="danger"`). Ignored when `tone` is set,
+     * Anchored badge colour. Unset, the theme's `components.badge.countTone` or `look` decides: brand, or neutral
+     * with `look: "calm"` (a count is information, not an alarm). (`error` is the same hue as `tone="danger"`). Ignored when `tone` is set,
      * except with `tone="custom"`, where it is any CSS colour (`'#7c3aed'`, `'var(--ca-token-status-won)'`)
      * the pill derives its fill, label and subtle tint from.
      */
