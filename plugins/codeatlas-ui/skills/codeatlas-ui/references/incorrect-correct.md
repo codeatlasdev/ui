@@ -276,11 +276,11 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `line-length` | Body text runs 45 to 75 characters a line | Wrap running text in `.ca-prose` or cap it with `max-width: var(--ca-measure)` (52ch). |
 | `line-length-max` | Text never runs past 80 characters a line | Wrap running text in `.ca-prose` or cap it with `max-width: var(--ca-measure)`. |
-| `body-text-size` | Running text is not smaller than 12 px | Use `<Text variant="body">`, `--ca-font-size-body1`, or the classes `.ca-text-body` and `.ca-text-caption` once the app imports `@codeatlasdev/ui/styles/type-roles.css`; keep `--ca-font-size-micro` for non-essential labels. |
-| `off-scale-type` | Font sizes come from the type scale | Use `Text` and `Heading`, `--ca-font-size-*` with `--ca-line-height-*`, or the classes `.ca-text-title`, `.ca-text-heading`, `.ca-text-body`, `.ca-text-label` and `.ca-text-caption` once the app imports `@codeatlasdev/ui/styles/type-roles.css`. |
+| `body-text-size` | Running text is not smaller than 12 px | Use `<Text variant="body">` or `--ca-font-size-body1`; keep `--ca-font-size-micro` for non-essential labels. |
+| `off-scale-type` | Font sizes come from the type scale | Use `Text`, `Heading`, or `--ca-font-size-*` with `--ca-line-height-*`. |
 | `no-light-small-text` | Small text is not set in a light weight | Use the regular, medium or semibold weights of the type roles; never `font-weight: 300` on body or caption text. |
 | `break-walls-of-text` | A long run of text has headings, lists or emphasis | Break it with headings, short lists and `Callout`; in prose use `.ca-prose` so headings and lists are styled. |
-| `proportional-digits` | Changing numbers use tabular digits | Set `font-variant-numeric: tabular-nums` on it, or use `Stat`, `KpiCard` or `AnimatedNumber`, which already do. The class `.ca-text-num` does it too, once the app imports `@codeatlasdev/ui/styles/type-roles.css`. |
+| `proportional-digits` | Changing numbers use tabular digits | Set `font-variant-numeric: tabular-nums`, or use `Stat`, `KpiCard` or `AnimatedNumber`, which already do. |
 | `truncated-with-room` | Text is not cut when there is room beside it | Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` (`@codeatlasdev/ui/styles/text.css`, imported once) for a box that really is tight. |
 | `label-measure` | A wrapping label has room | Stack the label above its field (`Field`) or give its column `min-width: 20ch`. |
 | `control-wrap` | A control in a row keeps its label on one line | Give the labels `white-space: nowrap` and the row a way out: `Tabs` scroll, a `Toolbar` sends the rest to an overflow menu. |

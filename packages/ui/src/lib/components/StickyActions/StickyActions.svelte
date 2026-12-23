@@ -35,14 +35,16 @@
 
   const shell = getContext<{ layout?: string } | undefined>('appshell');
 
+  const px = (length: string) => Number.parseFloat(length) || 0;
+
   /** What the bar can bleed over: the narrower side between its parent's content and the scroller, or the page scrolls sideways (#2728). */
   function gutter(parent: HTMLElement, scroller: HTMLElement | null) {
     const cs = getComputedStyle(parent);
-    const inset = (side: 'Left' | 'Right') => (Number.parseFloat(cs[`border${side}Width`]) || 0) + (Number.parseFloat(cs[`padding${side}`]) || 0);
     const box = parent.getBoundingClientRect();
     const from = scroller ? scroller.getBoundingClientRect().left + scroller.clientLeft : 0;
-    const to = from + (scroller ?? document.documentElement).clientWidth;
-    return Math.max(0, Math.floor(Math.min(box.left + inset('Left') - from, to - box.right + inset('Right'))));
+    const left = box.left + px(cs.borderLeftWidth) + px(cs.paddingLeft) - from;
+    const right = from + (scroller ?? document.documentElement).clientWidth - box.right + px(cs.borderRightWidth) + px(cs.paddingRight);
+    return Math.max(0, Math.floor(Math.min(left, right)));
   }
 
   /** The part of the scroller that fixed bars cover: the bar sticks above it, not at the scroller's own edge. A modal layer covers the bars instead. */
@@ -60,7 +62,7 @@
       scroller = grown ? null : box;
       const covered = el.closest('dialog, [popover]') ? 0 : Math.max(0, (scroller ? scroller.getBoundingClientRect().bottom : vh) - (vh - reserved));
       // A sticky box stops at its scroller's padding: a page's bottom padding left the list showing under the bar (#2419).
-      const pad = scroller ? Number.parseFloat(getComputedStyle(scroller).paddingBottom) || 0 : 0;
+      const pad = scroller ? px(getComputedStyle(scroller).paddingBottom) : 0;
       el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered - pad)}px`);
       el.style.setProperty('--ca-sticky-room', `${gutter(el.parentElement!, scroller)}px`);
       // What the keyboard reaches scrolls clear of the bar (WCAG 2.4.11); the window has it from base.css.

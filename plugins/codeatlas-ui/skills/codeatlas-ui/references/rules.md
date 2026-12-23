@@ -434,14 +434,14 @@ Line length, size, weight, numbers and labels. Only line length has a study behi
 
 - Check: No running text is set under 12 CSS px, and body text defaults to 16 px.
 - Why: Small text is hard to read for everyone and worse on a phone; Apple's minimum on iOS is 11 pt for a default of 17 pt.
-- Fix: Use `<Text variant="body">`, `--ca-font-size-body1`, or the classes `.ca-text-body` and `.ca-text-caption` once the app imports `@codeatlasdev/ui/styles/type-roles.css`; keep `--ca-font-size-micro` for non-essential labels.
+- Fix: Use `<Text variant="body">` or `--ca-font-size-body1`; keep `--ca-font-size-micro` for non-essential labels.
 - Strength: guideline (H08) · warn · check by dom · applies: The 16 px and 12 px values are ours, reconciled with the platform sizes.
 
 ### `off-scale-type`: Font sizes come from the type scale
 
 - Check: Every computed `font-size` and `line-height` of text is a step of the type tokens.
 - Why: A closed scale keeps a hierarchy readable: a size that is almost, but not quite, another one reads as a mistake.
-- Fix: Use `Text` and `Heading`, `--ca-font-size-*` with `--ca-line-height-*`, or the classes `.ca-text-title`, `.ca-text-heading`, `.ca-text-body`, `.ca-text-label` and `.ca-text-caption` once the app imports `@codeatlasdev/ui/styles/type-roles.css`.
+- Fix: Use `Text`, `Heading`, or `--ca-font-size-*` with `--ca-line-height-*`.
 - Strength: guideline (G08) · warn · check by dom · detector `off-scale`
 
 ### `no-light-small-text`: Small text is not set in a light weight
@@ -462,7 +462,7 @@ Line length, size, weight, numbers and labels. Only line length has a study behi
 
 - Check: Numbers that tick, align or compare (counts, prices, KPIs, table cells) set `font-variant-numeric: tabular-nums`.
 - Why: Proportional digits make a number change width as it ticks and keep a column from lining up.
-- Fix: Set `font-variant-numeric: tabular-nums` on it, or use `Stat`, `KpiCard` or `AnimatedNumber`, which already do. The class `.ca-text-num` does it too, once the app imports `@codeatlasdev/ui/styles/type-roles.css`.
+- Fix: Set `font-variant-numeric: tabular-nums`, or use `Stat`, `KpiCard` or `AnimatedNumber`, which already do.
 - Strength: heuristic · warn · check by dom · detector `proportional-digits`
 
 ### `truncated-with-room`: Text is not cut when there is room beside it
