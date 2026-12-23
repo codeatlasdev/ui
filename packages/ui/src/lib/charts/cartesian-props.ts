@@ -19,6 +19,11 @@ export interface CartesianChartProps {
 	yMax?: number;
 	/** Distance between two ticks of the value axis, e.g. `1` for a 1 to 5 score. */
 	yStep?: number;
+	/** Lowest and highest value of the right axis. Default: from the data. */
+	rightMin?: number;
+	rightMax?: number;
+	/** No category labels: a strip of bars too short to carry them. */
+	hideCategories?: boolean;
 	/** The tooltip's title, from its category. Default: the category. */
 	titleFormatter?: (category: string) => string;
 	/** A click on a bar or point, or its button from the keyboard. */

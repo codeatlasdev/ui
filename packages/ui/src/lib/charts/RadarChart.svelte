@@ -43,7 +43,10 @@
 						name: s.name,
 						value: s.values,
 						areaStyle: { opacity: series.length > 1 ? 0.15 : 0.2 },
-						...(s.color ? { itemStyle: { color: s.color }, lineStyle: { color: s.color } } : {}),
+						...(s.color ? { itemStyle: { color: s.color } } : {}),
+						...(s.color || s.dashed
+							? { lineStyle: { ...(s.color ? { color: s.color } : {}), ...(s.dashed ? { type: "dashed" } : {}) } }
+							: {}),
 					})),
 				},
 			],

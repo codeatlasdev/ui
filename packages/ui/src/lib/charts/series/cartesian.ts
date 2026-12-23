@@ -22,6 +22,9 @@ export interface Cartesian {
 	yMin?: number;
 	yMax?: number;
 	yStep?: number;
+	rightMin?: number;
+	rightMax?: number;
+	hideCategories?: boolean;
 	titleFormatter?: (category: string) => string;
 }
 
@@ -92,6 +95,13 @@ export function build(
 				...lonePoints(s.data),
 				...(color ? { color, lineStyle: { color }, itemStyle: { color } } : {}),
 				...(s.dashed ? { lineStyle: { ...(color ? { color } : {}), type: "dashed" } } : {}),
+				...(s.dots
+					? {
+							showSymbol: true,
+							symbolSize: (_v: unknown, p: { dataIndex: number }) =>
+								s.dots === true || (s.dots as boolean[])[p.dataIndex] ? 8 : 0,
+						}
+					: {}),
 				...line,
 				...(filled ? { areaStyle: {} } : {}),
 			})
@@ -101,6 +111,7 @@ export function build(
 	const category = {
 		type: "category" as const,
 		data: c.categories,
+		...(c.hideCategories ? { show: false } : {}),
 		// The header of an axis tooltip is its axis pointer's label, shown or not.
 		...(c.titleFormatter
 			? { axisPointer: { label: { formatter: (p: any) => c.titleFormatter!(p.value) } } }
@@ -115,7 +126,16 @@ export function build(
 		interval: c.yStep,
 	};
 	const values = hasRight
-		? [value, { type: "value" as const, axisLabel: right.axisLabel, splitLine: { show: false } }]
+		? [
+				value,
+				{
+					type: "value" as const,
+					axisLabel: right.axisLabel,
+					min: c.rightMin,
+					max: c.rightMax,
+					splitLine: { show: false },
+				},
+			]
 		: value;
 	return {
 		option: withChartTheme(

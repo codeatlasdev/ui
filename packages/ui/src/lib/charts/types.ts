@@ -33,6 +33,8 @@ export interface CartesianSeries extends Omit<ChartSeries, "data"> {
 	colors?: (string | undefined)[];
 	/** Line series only. */
 	dashed?: boolean;
+	/** Line series only: points that stay drawn, all of them or one flag per category. */
+	dots?: boolean | boolean[];
 	/** Line series and bands. Default `smooth`. */
 	curve?: "smooth" | "linear" | "step";
 	/** Line series only: fills under the line. Default: the chart's `area`. */
@@ -45,6 +47,8 @@ export interface ReferenceLine {
 	axis: "x" | "y";
 	/** A number for `y`, one of `categories` for `x`. */
 	value: number | string;
+	/** `right`: a `y` line measured on the right axis. */
+	side?: "left" | "right";
 	/** Written on the line. Default: the value. */
 	label?: string;
 	dashed?: boolean;
@@ -76,6 +80,7 @@ export interface RadarSeries {
 	name: string;
 	values: number[];
 	color?: string;
+	dashed?: boolean;
 }
 
 /** [date (YYYY-MM-DD), value] — calendar heatmap. */

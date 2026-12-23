@@ -8,15 +8,15 @@
 	import { useCartesian } from "./series/use-cartesian.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "titleFormatter" | "onselect" | "notes" | "picks" | "ondatum" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "area" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "rightMin" | "rightMax" | "hideCategories" | "titleFormatter" | "onselect" | "notes" | "picks" | "ondatum" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "area" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
 		/** Fills the area under each line with a gradient down to transparent. */
 		area?: boolean;
 	}
 
-	let { series, categories, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, titleFormatter, onselect, area = false, height = "320px", class: className = "", empty = false, emptyLabel, loading = false, ...rest }: Props = $props();
+	let { series, categories, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, rightMin, rightMax, hideCategories, titleFormatter, onselect, area = false, height = "320px", class: className = "", empty = false, emptyLabel, loading = false, ...rest }: Props = $props();
 	const status = $derived(chartStatus(loading, empty, series.some((s) => s.data.length > 0)));
 	const cartesian = useCartesian();
-	const built = $derived(cartesian({ series, categories, kind: "line", area, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, titleFormatter, onselect }));
+	const built = $derived(cartesian({ series, categories, kind: "line", area, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, rightMin, rightMax, hideCategories, titleFormatter, onselect }));
 </script>
 
 <ChartCanvas {...rest} {...built} {height} class={className} {status} ghost="line" {emptyLabel} />
