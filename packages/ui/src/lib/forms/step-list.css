@@ -26,8 +26,11 @@
       color: var(--ca-text-primary);
     }
     .ca-step-list__control {
+      min-height: var(--ca-touch-target);
       font-size: var(--ca-input-font-size);
     }
+    /* WebKit ignores the height of a native select drawn as a menulist. */
+    select.ca-step-list__control { -webkit-appearance: menulist-button; height: var(--ca-touch-target); }
     .ca-step-list__control[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
     .ca-step-list__hint {
       margin: 0;
@@ -89,6 +92,8 @@
       border-color: var(--ca-brand-fill);
       color: var(--ca-brand-contrast);
     }
+    /* After a tap the hover sticks on a phone: the fill must stay under its own text. */
+    .ca-step-list__btn--primary:hover { background: var(--ca-brand-fill); }
     .ca-step-list__btn--danger { color: var(--ca-semantic-error); }
     .ca-step-list__btn--add {
       border-style: dashed;
