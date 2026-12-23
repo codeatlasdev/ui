@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it, mock } from "bun:test";
 import { CalendarDate, CalendarDateTime } from "@internationalized/date";
 import { flushSync } from "svelte";
 import {
@@ -9,6 +9,18 @@ import {
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import DatePicker from "./DatePicker.svelte";
 import DateRangePicker from "./DateRangePicker.svelte";
+
+// happy-dom has no top layer: the popover opened by the prop asks for it.
+const proto = HTMLElement.prototype as { showPopover?: () => void; hidePopover?: () => void };
+const had = { show: proto.showPopover, hide: proto.hidePopover };
+beforeAll(() => {
+	proto.showPopover ??= () => {};
+	proto.hidePopover ??= () => {};
+});
+afterAll(() => {
+	proto.showPopover = had.show;
+	proto.hidePopover = had.hide;
+});
 
 describe("DateRangePicker trigger=button (#2512)", () => {
 	it("names the button by label and range, and a preset changes it", async () => {
@@ -64,10 +76,10 @@ describe("DateRangePicker trigger=button, locked (#2677)", () => {
 				trigger: "button",
 				label: "Period",
 				clearable: true,
-				open: true,
 				[lock]: true,
 				value: { start: new CalendarDate(2026, 3, 1), end: new CalendarDate(2026, 3, 5) },
 			} as never);
+			await screen.rerender({ open: true });
 			await until(() => document.querySelector("[data-ca-day]"));
 			expect(screen.queryByRole("button", { name: "Clear dates" })).toBeNull();
 			expect(document.body.textContent).not.toContain("Clear dates");
