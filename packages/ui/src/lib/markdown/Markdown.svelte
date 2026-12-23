@@ -7,15 +7,19 @@
    * The source is parsed to a tree and drawn with Svelte elements and text, never as HTML: a script tag or
    * `<img onerror>` in the source shows as text, an image is dropped (its alt text stays), and a link gets
    * an `href` only for http(s), `mailto:` or a relative path (`javascript:` and `data:` never reach the
-   * DOM). An external link opens in a new tab with `rel="noopener noreferrer nofollow"`. Code blocks are
+   * DOM). A link to another origin opens in a new tab with `rel="noopener noreferrer nofollow"`; the `link`
+   * snippet draws each link yourself. Code blocks are
    * `CodeSnippet`s (syntax highlighting needs the optional peer `shiki`, a copy button comes with it).
    *
    * `streaming` closes what the reply has left open (a code fence, `**bold`, a half-written link), so the
    * page shows the finished shape from the first chunk, and a new chunk redraws only the last block.
    */
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import MarkdownBlock from './MarkdownBlock.svelte';
+  import { useOrigin } from './origin.svelte.js';
   import { splitBlocks } from './parse.js';
+  import type { MarkdownLink } from './safe.js';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
     /** The Markdown text. */
@@ -26,17 +30,20 @@
     headingStart?: 1 | 2 | 3 | 4 | 5 | 6;
     /** `compact` for a chat bubble: smaller headings, tighter spacing. */
     size?: 'default' | 'compact';
+    /** Draws every link instead of the default `<a>`. Its `href` is already safe. */
+    link?: Snippet<[MarkdownLink]>;
     class?: string;
   }
 
-  let { source, streaming = false, headingStart = 2, size = 'default', class: className = '', ...rest }: Props = $props();
+  let { source, streaming = false, headingStart = 2, size = 'default', link, class: className = '', ...rest }: Props = $props();
 
   const chunks = $derived(splitBlocks(source));
+  const origin = useOrigin();
 </script>
 
 <div {...rest} class="ca-prose ca-markdown {className}" data-size={size} aria-busy={streaming || undefined}>
   {#each chunks as chunk, i (i)}
-    <MarkdownBlock source={chunk} heal={streaming && i === chunks.length - 1} {headingStart} />
+    <MarkdownBlock source={chunk} heal={streaming && i === chunks.length - 1} {headingStart} origin={origin()} {link} />
   {/each}
 </div>
 

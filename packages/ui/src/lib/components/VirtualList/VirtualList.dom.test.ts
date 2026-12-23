@@ -6,6 +6,7 @@ import {
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { type HeldResize, holdResize } from "../../../../tests/_helpers/dom-layer/resize.ts";
 import Harness from "./VirtualList.test.svelte";
 import Plain from "./VirtualListPlain.test.svelte";
 
@@ -13,49 +14,19 @@ import Plain from "./VirtualListPlain.test.svelte";
 const ROW = 101.4375;
 const STORED = Math.round(ROW * 100) / 100;
 
-/** A ResizeObserver the test drives: `deliver()` reports every observed element at its laid-out height. */
-let observers: { cb: ResizeObserverCallback; els: Set<Element> }[] = [];
-const Native = globalThis.ResizeObserver;
+let resize: HeldResize;
+const deliver = () => resize.deliver(ROW);
 beforeEach(() => {
-	observers = [];
-	globalThis.ResizeObserver = class {
-		#o = { cb: (() => {}) as ResizeObserverCallback, els: new Set<Element>() };
-		constructor(cb: ResizeObserverCallback) {
-			this.#o.cb = cb;
-			observers.push(this.#o);
-		}
-		observe(el: Element) {
-			this.#o.els.add(el);
-		}
-		unobserve(el: Element) {
-			this.#o.els.delete(el);
-		}
-		disconnect() {
-			this.#o.els.clear();
-		}
-	} as unknown as typeof ResizeObserver;
+	resize = holdResize();
 	// Every row has the same laid-out box, and so does `getBoundingClientRect` (no transform).
 	spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
 		new DOMRect(0, 0, 300, ROW)
 	);
 });
 afterEach(() => {
-	globalThis.ResizeObserver = Native;
+	resize.restore();
 	mock.restore();
 });
-
-function deliver() {
-	for (const o of observers) {
-		const entries = [...o.els].map(
-			(target) =>
-				({
-					target,
-					borderBoxSize: [{ blockSize: ROW, inlineSize: 300 }],
-				}) as unknown as ResizeObserverEntry
-		);
-		if (entries.length) o.cb(entries, {} as ResizeObserver);
-	}
-}
 
 describe("VirtualList onatbottomchange on a swap (#2232)", () => {
 	it("says the reader is at the end again when another list opens there", async () => {

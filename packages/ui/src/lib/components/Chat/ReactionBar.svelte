@@ -5,9 +5,8 @@
   import { chat } from '../../i18n/groups/chat.js';
   import type { EmojiPick } from '../../emoji/types.js';
   import EmojiButton from '../EmojiPicker/EmojiButton.svelte';
+  import type { Reaction } from './reaction.js';
   const t = useMessages(chat);
-
-  type Reaction = { emoji: string; count?: number; mine?: boolean };
 
   /**
    * ReactionBar: the reaction chips of one message, with who reacted counted and yours marked. With `ontoggle`
@@ -43,14 +42,14 @@
           type="button"
           class={['ca-reactions__chip', { 'ca-reactions__chip--mine': r.mine }]}
           aria-pressed={r.mine ? 'true' : 'false'}
-          aria-label={t().chat.reaction(r.emoji, r.count, !!r.mine)}
+          aria-label={t().chat.reaction(r.label ?? r.emoji, r.count, !!r.mine)}
           onclick={() => ontoggle(r.emoji, !!r.mine)}
         >
-          <span aria-hidden="true">{r.emoji}</span>{#if r.count !== undefined}<span class="ca-reactions__count" aria-hidden="true">{r.count}</span>{/if}
+          <span class="ca-x-reaction-glyph" aria-hidden="true">{#if r.icon}{@render r.icon()}{:else}{r.emoji}{/if}</span>{#if r.count !== undefined}<span class="ca-reactions__count" aria-hidden="true">{r.count}</span>{/if}
         </button>
       {:else}
-        <span class={['ca-reactions__chip', { 'ca-reactions__chip--mine': r.mine }]} role="img" aria-label={t().chat.reaction(r.emoji, r.count, !!r.mine)}>
-          <span aria-hidden="true">{r.emoji}</span>{#if r.count !== undefined}<span class="ca-reactions__count" aria-hidden="true">{r.count}</span>{/if}
+        <span class={['ca-reactions__chip', { 'ca-reactions__chip--mine': r.mine }]} role="img" aria-label={t().chat.reaction(r.label ?? r.emoji, r.count, !!r.mine)}>
+          <span class="ca-x-reaction-glyph" aria-hidden="true">{#if r.icon}{@render r.icon()}{:else}{r.emoji}{/if}</span>{#if r.count !== undefined}<span class="ca-reactions__count" aria-hidden="true">{r.count}</span>{/if}
         </span>
       {/if}
     {/each}
@@ -94,6 +93,7 @@
       box-shadow: inset 0 0 0 1px var(--ca-brand-main);
       background: var(--ca-action-selected);
     }
+    .ca-x-reaction-glyph { display: inline-flex; }
     .ca-reactions__count { font-variant-numeric: tabular-nums; }
 
     @media (pointer: coarse) {

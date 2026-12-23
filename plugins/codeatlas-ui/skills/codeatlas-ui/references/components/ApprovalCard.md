@@ -10,7 +10,9 @@ The installed package outranks this file: `get_component("ApprovalCard")` (MCP) 
 | `summary` | `string` |  | One sentence: what will happen. |
 | `details?` | `{ label: string; value: string }[]` | `[]` |  |
 | `risk?` | `"read" \| "write" \| "send" \| "delete"` |  |  |
-| `state?` | `'pending' \| 'approved' \| 'denied'` | `'pending'` | `pending` asks; `approved` and `denied` show the outcome and drop the buttons. |
+| `state?` | `'pending' \| 'running' \| 'approved' \| 'denied'` | `'pending'` | `pending` asks; `running` shows progress; `approved` and `denied` show the outcome. Only `pending` has buttons. |
+| `approveDisabled?` | `boolean` | `false` | The proposal can no longer be approved: the button and the `gate` refuse it. |
+| `approveDisabledReason?` | `string` |  | Why: shown under the content, and the button keeps focus and says it (as `Button` `disabledReason`). |
 | `failed?` | `string[]` | `[]` | Items that failed after an approved run, one line each. |
 | `onapprove?` | `() => void` |  |  |
 | `ondeny?` | `(result: ToolDenied) => void` |  |  |
@@ -20,10 +22,12 @@ The installed package outranks this file: `get_component("ApprovalCard")` (MCP) 
 | `restoreFocus?` | `() => HTMLElement \| null \| undefined` |  | Where focus goes once the user decides: the composer. |
 | `class?` | `string` | `''` |  |
 
+Snippets: `children`: Drawn between the details and the buttons, in every state.
+
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' \| 'class' \| 'role' \| 'aria-labelledby' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-approval` `ca-approval__actions` `ca-approval__details` `ca-approval__failed` `ca-approval__head` `ca-approval__outcome` `ca-approval__summary`
+Parts: `ca-approval` `ca-approval__actions` `ca-approval__details` `ca-approval__failed` `ca-approval__head` `ca-approval__outcome` `ca-approval__reason` `ca-approval__summary`
 
 Data attributes: `data-outcome` (`partial`)

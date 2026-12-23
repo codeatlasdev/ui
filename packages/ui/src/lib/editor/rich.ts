@@ -1,11 +1,16 @@
 // ─── The text a template editor saves ──────────────────────────────────────────────────────────────
-// A small inline Markdown (`**bold**`, `*italic*`, `` `code` ``), one paragraph per line, and `{{key}}` for a
-// variable. The editor (Lexical) and this model meet here: the editor builds a `RichDoc` from its state and
-// reads one back, and the saved string is what `parseRich` and `serializeRich` agree on. The inline parser is
-// the one `Markdown` uses (#1513), so a mark means the same thing in both. No HTML, no links: a link or a tag in
+// A small inline Markdown (`**bold**`, `*italic*`, `~~strike~~`, `` `code` ``), or the markup of chat apps
+// (`chat-markup.ts`), one paragraph per line, and `{{key}}` for a variable. The editor (Lexical) and this model meet here: the editor builds a `RichDoc` from its state and
+// reads one back, and the saved string is what `parseRich` and `serializeRich` agree on. The Markdown parser
+// is the one `Markdown` uses (#1513), so a mark means the same thing in both. No HTML, no links: a link or a tag in
 // a source is text.
 import { type Inline, parseInline } from "../markdown/parse.js";
 import { foldText } from "../utils/search.js";
+import { parseChat } from "./chat-markup.js";
+import { writeLine } from "./rich-write.js";
+
+/** How the saved text is written: `markdown` (default) or `chat` (`*bold*`, `_italic_`, `~strike~`). */
+export type RichDialect = "markdown" | "chat";
 
 export interface Variable {
 	/** What the saved text holds: `{{key}}`. Letters, digits, `_`, `.` and `-`. */
@@ -18,6 +23,7 @@ export interface Variable {
 export interface Marks {
 	bold?: boolean;
 	italic?: boolean;
+	strike?: boolean;
 	code?: boolean;
 }
 export type RichSeg = ({ t: "text"; v: string } | { t: "var"; key: string }) & Marks;
@@ -33,15 +39,20 @@ function flatten(nodes: Inline[], marks: Marks, out: RichSeg[]): void {
 		else if (n.t === "br") out.push({ t: "text", v: " ", ...marks });
 		else if (n.t === "strong") flatten(n.c, { ...marks, bold: true }, out);
 		else if (n.t === "em") flatten(n.c, { ...marks, italic: true }, out);
+		else if (n.t === "del") flatten(n.c, { ...marks, strike: true }, out);
 		else flatten(n.c, marks, out);
 	}
 }
 
 const same = (a: Marks, b: Marks) =>
-	!!a.bold === !!b.bold && !!a.italic === !!b.italic && !!a.code === !!b.code;
+	!!a.bold === !!b.bold &&
+	!!a.italic === !!b.italic &&
+	!!a.strike === !!b.strike &&
+	!!a.code === !!b.code;
 const marksOf = (s: Marks): Marks => ({
 	...(s.bold && { bold: true }),
 	...(s.italic && { italic: true }),
+	...(s.strike && { strike: true }),
 	...(s.code && { code: true }),
 });
 
@@ -71,63 +82,23 @@ function split(segs: RichSeg[], allowed: ReadonlySet<string>): RichSeg[] {
 }
 
 /** Source → model. A `{{key}}` whose key is not in `variables` stays text. */
-export function parseRich(source: string, variables: readonly Variable[]): RichDoc {
+export function parseRich(
+	source: string,
+	variables: readonly Variable[],
+	dialect: RichDialect = "markdown"
+): RichDoc {
 	const allowed = new Set(variables.map((v) => v.key));
 	return source.split("\n").map((line) => {
+		if (dialect === "chat") return split(parseChat(line), allowed);
 		const segs: RichSeg[] = [];
 		flatten(parseInline(line), {}, segs);
 		return split(segs, allowed);
 	});
 }
 
-const escapeText = (s: string) => s.replace(/[\\*_`[~]/g, "\\$&");
-
-/** Inline code: a fence longer than any backtick run inside, padded when the code starts or ends with one. */
-function code(inner: string): string {
-	const longest = Math.max(0, ...[...inner.matchAll(/`+/g)].map((m) => m[0].length));
-	const fence = "`".repeat(longest + 1);
-	return inner.startsWith("`") || inner.endsWith("`")
-		? `${fence} ${inner} ${fence}`
-		: `${fence}${inner}${fence}`;
-}
-
-/** Applies `mark` to `inner`, keeping the space at its edges outside (a mark cannot open or close on a space). */
-function wrap(inner: string, mark: (s: string) => string): string {
-	const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(inner) as RegExpExecArray;
-	return m[2] ? `${m[1]}${mark(m[2])}${m[3]}` : inner;
-}
-
-function render(segs: RichSeg[], level: 0 | 1 | 2): string {
-	if (level === 2) {
-		// Code is the innermost mark; its text is literal.
-		let out = "";
-		for (let i = 0; i < segs.length;) {
-			let j = i;
-			while (j < segs.length && !!segs[j].code === !!segs[i].code) j++;
-			const run = segs.slice(i, j);
-			const text = run
-				.map((s) => (s.t === "var" ? `{{${s.key}}}` : s.code ? s.v : escapeText(s.v)))
-				.join("");
-			out += segs[i].code ? wrap(text, code) : text;
-			i = j;
-		}
-		return out;
-	}
-	const key = level === 0 ? "bold" : "italic";
-	let out = "";
-	for (let i = 0; i < segs.length;) {
-		let j = i;
-		while (j < segs.length && !!segs[j][key] === !!segs[i][key]) j++;
-		const inner = render(segs.slice(i, j), (level + 1) as 1 | 2);
-		out += segs[i][key] ? wrap(inner, (x) => (level === 0 ? `**${x}**` : `*${x}*`)) : inner;
-		i = j;
-	}
-	return out;
-}
-
 /** Model → source. Adjacent text with the same marks is one run. */
-export function serializeRich(doc: RichDoc): string {
-	return doc.map((p) => render(p, 0)).join("\n");
+export function serializeRich(doc: RichDoc, dialect: RichDialect = "markdown"): string {
+	return doc.map((p) => writeLine(p, dialect)).join("\n");
 }
 
 /** The variables the list offers for what was typed after `{{`: label or key, accents and case ignored, label hits first. */

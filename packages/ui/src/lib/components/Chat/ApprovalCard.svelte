@@ -1,10 +1,12 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { Ban, Check, TriangleAlert } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
+  import { announce } from '../../utils/announce.js';
   import Button from '../Button/Button.svelte';
+  import Spinner from '../Spinner/Spinner.svelte';
   import RiskBadge from './RiskBadge.svelte';
   import type { ApprovalGate } from './approval-gate.js';
   import type { ToolDenied, ToolRisk } from './chat.js';
@@ -20,6 +22,10 @@
    * `restoreFocus` returns (the composer). After the run, pass `state="approved"` with `failed` to list
    * the items that did not go through: a partial failure is never drawn as a success.
    *
+   * `children` (a change preview, an edit form) goes between the details and the buttons. A proposal that
+   * is no longer valid takes `approveDisabled`: Approve and the `gate` refuse, Deny still works. While the
+   * approved action runs, pass `state="running"`.
+   *
    * Usage:
    *   <ApprovalCard summary="Send this message to Ana" risk="send" details={[{ label: 'To', value: 'Ana' }]}
    *     onapprove={run} ondeny={(r) => addToolResult(r)} restoreFocus={() => composer} />
@@ -29,8 +35,14 @@
     summary: string;
     details?: { label: string; value: string }[];
     risk?: ToolRisk;
-    /** `pending` asks; `approved` and `denied` show the outcome and drop the buttons. */
-    state?: 'pending' | 'approved' | 'denied';
+    /** `pending` asks; `running` shows progress; `approved` and `denied` show the outcome. Only `pending` has buttons. */
+    state?: 'pending' | 'running' | 'approved' | 'denied';
+    /** Drawn between the details and the buttons, in every state. */
+    children?: Snippet;
+    /** The proposal can no longer be approved: the button and the `gate` refuse it. */
+    approveDisabled?: boolean;
+    /** Why: shown under the content, and the button keeps focus and says it (as `Button` `disabledReason`). */
+    approveDisabledReason?: string;
     /** Items that failed after an approved run, one line each. */
     failed?: string[];
     onapprove?: () => void;
@@ -50,6 +62,9 @@
     risk,
     state: status = 'pending',
     failed = [],
+    children,
+    approveDisabled = false,
+    approveDisabledReason,
     onapprove,
     ondeny,
     gate,
@@ -65,6 +80,13 @@
   let decided = $state(false);
   const partial = $derived(status === 'approved' && failed.length > 0);
   const outcome = $derived(partial ? 'partial' : status);
+
+  $effect(() => {
+    if (approveDisabled && gate && callId) return gate.hold?.(callId);
+  });
+  $effect(() => {
+    if (status === 'running') announce(t().aiChat.toolCall.changed(summary, t().aiChat.toolCall.state.running));
+  });
 
   onMount(() => {
     if (focusOnMount && status === 'pending') root?.focus();
@@ -90,11 +112,17 @@
       {/each}
     </dl>
   {/if}
+  {@render children?.()}
   {#if status === 'pending'}
+    {#if approveDisabled && approveDisabledReason}<p class="ca-approval__reason">{approveDisabledReason}</p>{/if}
     <div class="ca-approval__actions">
-      <Button size="sm" tone={risk === 'delete' ? 'danger' : 'brand'} disabled={decided} onclick={() => decide(() => { if (gate && callId) gate.approve(callId); onapprove?.(); })}>{t().aiChat.approval.approve}</Button>
+      <Button size="sm" tone={risk === 'delete' ? 'danger' : 'brand'} disabled={decided || approveDisabled} disabledReason={approveDisabled && !decided ? approveDisabledReason : undefined} onclick={() => decide(() => { if (gate && callId) gate.approve(callId); onapprove?.(); })}>{t().aiChat.approval.approve}</Button>
       <Button size="sm" variant="outlined" tone="neutral" disabled={decided} onclick={() => decide(() => { if (gate && callId) gate.deny(callId); ondeny?.({ denied: true }); })}>{t().aiChat.approval.deny}</Button>
     </div>
+  {:else if status === 'running'}
+    <p class="ca-approval__outcome">
+      <Spinner size={16} role="presentation" aria-hidden="true" />{t().aiChat.toolCall.state.running}
+    </p>
   {:else}
     <p class="ca-approval__outcome">
       {#if partial}
@@ -134,6 +162,7 @@
     .ca-approval__details dt { color: var(--ca-text-secondary); min-inline-size: 5rem; }
     .ca-approval__details dd { margin: 0; overflow-wrap: anywhere; }
     .ca-approval__actions { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
+    .ca-approval__reason { margin: 0; color: var(--ca-text-secondary); }
     .ca-approval__outcome { display: flex; align-items: center; gap: var(--ca-space-1-5); margin: 0; color: var(--ca-text-secondary); }
     .ca-approval[data-outcome='partial'] .ca-approval__outcome { color: var(--ca-text-primary); }
     .ca-approval__failed { margin: 0; padding-inline-start: var(--ca-space-5); color: var(--ca-semantic-error); }

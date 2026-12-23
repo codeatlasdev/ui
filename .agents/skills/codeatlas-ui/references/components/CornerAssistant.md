@@ -11,16 +11,20 @@ The installed package outranks this file: `get_component("CornerAssistant")` (MC
 | `side?` | `"auto" \| "left" \| "right"` | `"auto"` | `auto` (default) is the right corner, or the left one while `useFabSlot("right")` holds it. |
 | `open?` | `boolean` | `true` | `bind:` Whether the bubble is showing. Bindable; Esc and the close button set it to false. Default `true`. |
 | `walk?` | `boolean` | `true` | The character walks while motion is allowed. Default `true`. |
+| `onactivate?` | `() => void` |  | Makes the character a button and runs on click, Enter or Space. |
+| `label?` | `string` |  | The name of that button. Default "Open assistant". |
 | `onclose?` | `() => void` |  | Runs when the user dismisses the bubble. |
 | `class?` | `string` | `""` |  |
 
-Snippets: `character`: The character: any markup. It is decoration (hidden from assistive tech); the bubble carries the words.
+Snippets: `character`: The character: any markup. Without `onactivate` it is decoration (hidden from assistive tech).
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
 
 Forwards other attributes to `<div>`.
 
 Parts: `ca-corner` `ca-corner__bubble` `ca-corner__character` `ca-corner__close` `ca-corner__slot`
+
+Internal (may change in any release): `ca-x-bare-button`
 
 Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-float-bottom` `--ca-shell-inset-bottom` `--ca-surface-floating`
 

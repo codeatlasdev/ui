@@ -3,9 +3,11 @@
    * One top-level piece of a Markdown source. It parses only its own `source`, so while a reply streams in
    * only the last piece changes and every earlier one is left alone. Internal: use `Markdown`.
    */
+  import type { Snippet } from 'svelte';
   import CodeSnippet from '../components/CodeSnippet/CodeSnippet.svelte';
   import { scrollFocusable } from '../actions/scroll-focusable.js';
   import { type Block, type Inline, parseBlocks } from './parse.js';
+  import { isExternalHref, type MarkdownLink } from './safe.js';
 
   interface Props {
     source: string;
@@ -13,9 +15,12 @@
     heal?: boolean;
     /** Level of a `#` heading; deeper ones follow (`#` → this, `##` → this + 1), capped at 6. */
     headingStart?: number;
+    /** `location.origin` once mounted: a link to it is not external. */
+    origin?: string;
+    link?: Snippet<[MarkdownLink]>;
   }
 
-  let { source, heal = false, headingStart = 2 }: Props = $props();
+  let { source, heal = false, headingStart = 2, origin, link }: Props = $props();
 
   const blocks = $derived(parseBlocks(source, heal));
   const level = (depth: number) => Math.min(6, headingStart + depth - 1);
@@ -30,7 +35,8 @@
     {:else if n.t === 'del'}<del>{@render inline(n.c)}</del>
     {:else if n.t === 'br'}<br />
     {:else if n.t === 'link'}
-      <a href={n.href} target={n.external ? '_blank' : undefined} rel={n.external ? 'noopener noreferrer nofollow' : undefined}>{@render inline(n.c)}</a>
+      {@const external = n.external && isExternalHref(n.href, origin)}
+      {#if link}{#snippet children()}{@render inline(n.c)}{/snippet}{@render link({ href: n.href, external, children })}{:else}<a href={n.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer nofollow' : undefined}>{@render inline(n.c)}</a>{/if}
     {/if}
   {/each}
 {/snippet}

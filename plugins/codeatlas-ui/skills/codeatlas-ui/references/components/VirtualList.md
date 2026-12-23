@@ -20,6 +20,7 @@ The installed package outranks this file: `get_component("VirtualList")` (MCP) a
 | `variant?` | `'list' \| 'plain'` | `'list'` | `list` (default): a chat history (`ul`/`li`, arrivals announced). `plain`: `div` rows, no semantics of its own. |
 | `scroller?` | `HTMLElement \| null` | `null` | `bind:` Bindable, read-only: the scrolling element (find in page, scroll to a line, the app's keyboard handling). |
 | `follow?` | `boolean` | `variant !== 'plain'` | Stay pinned to the newest row while the user is at the bottom; scrolling up lets go. |
+| `anchorKey?` | `string \| number` |  | Key of the row to put at the top of the view, usually the question just sent: room is reserved under it until the rows below fill the view, so the answer grows without moving the reader. While set, the list does not follow the tail. |
 | `hasMore?` | `boolean` | `false` | Older rows exist. Shows the "Load older" button and enables scroll-triggered loading. |
 | `loadingMore?` | `boolean` | `false` | Older rows are being fetched. Suppresses further `onloadmore` calls. |
 | `loadThreshold?` | `number` | `120` | Distance from the top, in px, that triggers `onloadmore`. |
@@ -38,7 +39,7 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-virtual-list` `ca-virtual-list--bordered` `ca-virtual-list__empty` `ca-virtual-list__head` `ca-virtual-list__item` `ca-virtual-list__list` `ca-virtual-list__loading` `ca-virtual-list__older` `ca-virtual-list__pin` `ca-virtual-list__scroller` `ca-virtual-list__sticky`
 
-Internal (may change in any release): `ca-virtual-list-flash`
+Internal (may change in any release): `ca-virtual-list-flash` `ca-x-vlist-foot` `ca-x-vlist-tail`
 
 Variables: `--ca-virtual-list-h`
 

@@ -17,6 +17,7 @@ export { default as RichTextEditor } from "./RichTextEditor.svelte";
 export {
 	matchVariables,
 	parseRich,
+	type RichDialect,
 	type RichDoc,
 	type RichSeg,
 	renderRich,

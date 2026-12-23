@@ -1,26 +1,17 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { MoveUpRight, Square, Type, Undo2 } from '@lucide/svelte';
+  import { EyeOff, MoveUpRight, Square, Type, Undo2 } from '@lucide/svelte';
   import Button from '../components/Button/Button.svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { feedbackPanel } from '../i18n/groups/feedbackPanel.js';
   import { announce } from '../utils/announce.js';
   import { clamp01 } from '../utils/math.js';
-  import {
-    ANNOTATION_COLOR,
-    arrowHead,
-    fontFor,
-    moveCursor,
-    normalizeRect,
-    renderAnnotated,
-    strokeFor,
-    type Point,
-    type Shape,
-  } from './annotate.js';
+  import { moveCursor, type Point, type Shape } from './annotate.js';
+  import AnnotationShapes from './AnnotationShapes.svelte';
   const t = useMessages(feedbackPanel);
 
   /**
-   * AnnotationEditor: draw rectangles, arrows and text on a screenshot, by pointer (touch included) or by
+   * AnnotationEditor: draw rectangles, arrows, text and opaque boxes (Hide) on a screenshot, by pointer (touch included) or by
    * keyboard. Focus the drawing area; the arrow keys move a pointer (1%, Shift 10%), Enter sets the first
    * corner and, on a second press, finishes the shape (the Text tool opens a field instead), Escape cancels
    * the field or shape in progress or, with none, the editor. `onsave` gets the picture with the shapes burnt in.
@@ -36,7 +27,7 @@
   }
   let { class: className = '', src, onsave, oncancel, ...rest }: Props = $props();
 
-  type Tool = 'rect' | 'arrow' | 'text';
+  type Tool = Shape['kind'];
   let tool = $state<Tool>('rect');
   let shapes = $state<Shape[]>([]);
   let size = $state({ w: 1600, h: 900 });
@@ -50,11 +41,12 @@
 
   const uid = $props.id();
   const hintId = `${uid}-hint`;
-  const label = (kind: Tool) => t().feedbackPanel[kind === 'rect' ? 'rectangle' : kind === 'arrow' ? 'arrow' : 'text'];
+  const label = (kind: Tool) => t().feedbackPanel[kind === 'rect' ? 'rectangle' : kind];
   const TOOLS = [
     { id: 'rect', icon: Square },
     { id: 'arrow', icon: MoveUpRight },
     { id: 'text', icon: Type },
+    { id: 'hide', icon: EyeOff },
   ] as const;
 
   function at(e: PointerEvent): Point {
@@ -74,6 +66,11 @@
     add({ kind: tool, a: from, b: to });
   }
 
+  function openField() {
+    typing = cursor;
+    queueMicrotask(() => field?.focus());
+  }
+
   function down(e: PointerEvent) {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     surface?.focus({ preventScroll: true });
@@ -84,9 +81,8 @@
     }
     cursor = at(e);
     if (tool === 'text') {
-      typing = cursor;
+      openField();
       anchor = null;
-      queueMicrotask(() => field?.focus());
     } else anchor = cursor;
   }
   function move(e: PointerEvent) {
@@ -107,8 +103,7 @@
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (tool === 'text') {
-        typing = cursor;
-        queueMicrotask(() => field?.focus());
+        openField();
       } else if (!anchor) {
         anchor = cursor;
         announce(t().feedbackPanel.started);
@@ -150,15 +145,14 @@
   async function save() {
     saving = true;
     try {
+      const { renderAnnotated } = await import('./annotate-paint.js');
       onsave(await renderAnnotated(src, shapes));
     } finally {
       saving = false;
     }
   }
 
-  const px = (p: Point) => ({ x: p.x * size.w, y: p.y * size.h });
   const preview = $derived<Shape | null>(anchor && tool !== 'text' ? { kind: tool, a: anchor, b: cursor } : null);
-  const sw = $derived(strokeFor(size.w));
 </script>
 
 <div {...rest} class="ca-annot {className}" bind:this={root}>
@@ -211,22 +205,7 @@
         size = { w: img.naturalWidth || 1600, h: img.naturalHeight || 900 };
       }}
     />
-    <svg class="ca-annot__svg" viewBox="0 0 {size.w} {size.h}" aria-hidden="true">
-      {#each preview ? [...shapes, preview] : shapes as s, i (i)}
-        {#if s.kind === 'rect'}
-          {@const r = normalizeRect(s.a, s.b)}
-          <rect x={r.x * size.w} y={r.y * size.h} width={r.w * size.w} height={r.h * size.h} fill="none" stroke={ANNOTATION_COLOR} stroke-width={sw} stroke-linejoin="round" />
-        {:else if s.kind === 'arrow'}
-          {@const a = px(s.a)}
-          {@const b = px(s.b)}
-          {@const [l, r] = arrowHead(a, b, sw * 5)}
-          <path d="M{a.x} {a.y} L{b.x} {b.y} M{l.x} {l.y} L{b.x} {b.y} L{r.x} {r.y}" fill="none" stroke={ANNOTATION_COLOR} stroke-width={sw} stroke-linecap="round" stroke-linejoin="round" />
-        {:else}
-          {@const p = px(s.at)}
-          <text x={p.x} y={p.y} dominant-baseline="hanging" font-size={fontFor(size.h)} font-weight="700" fill={ANNOTATION_COLOR} stroke="#fff" stroke-width={Math.max(3, fontFor(size.h) / 5)} paint-order="stroke">{s.text}</text>
-        {/if}
-      {/each}
-    </svg>
+    <AnnotationShapes shapes={preview ? [...shapes, preview] : shapes} {size} />
     <span class="ca-annot__cursor" aria-hidden="true" style="--_annot-x:{cursor.x * 100}%;--_annot-y:{cursor.y * 100}%"></span>
     {#if typing}
       <input

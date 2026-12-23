@@ -134,3 +134,73 @@ describe("renderRich (#1134)", () => {
 		expect(renderRich("Olá {{first_name}} {{x}}", { first_name: "Ana" })).toBe("Olá Ana {{x}}");
 	});
 });
+
+// #2321: strikethrough is kept, and a chat app's markup is a dialect of its own.
+describe("strikethrough (#2321)", () => {
+	test("`~~x~~` loads as strikethrough and saves back, nested too", () => {
+		expect(parseRich("~~gone~~", vars)[0]).toEqual([{ t: "text", v: "gone", strike: true }]);
+		for (const src of [
+			"~~gone~~",
+			"a ~~b **c** d~~ e",
+			"**a ~~b~~ c**",
+			"*~~x~~*",
+			"~~Oi {{first_name}}~~",
+			"~~`a`~~ \\~b\\~",
+		])
+			expect(roundtrip(src)).toBe(src);
+	});
+
+	test("a single tilde is still text in the default dialect", () => {
+		expect(roundtrip("~gone~")).toBe("\\~gone\\~");
+	});
+});
+
+describe("chat dialect (#2321)", () => {
+	const chat = (s: string) => serializeRich(parseRich(s, vars, "chat"), "chat");
+
+	test("`*bold*`, `_italic_`, `~strike~` and triple backticks are the marks", () => {
+		const doc = parseRich("*a* _b_ ~c~ ```d *e*```", vars, "chat");
+		expect(doc[0].filter((s) => s.t === "text" && s.v !== " ")).toEqual([
+			{ t: "text", v: "a", bold: true },
+			{ t: "text", v: "b", italic: true },
+			{ t: "text", v: "c", strike: true },
+			{ t: "text", v: "d *e*", code: true },
+		]);
+		const marked = (v: string, mark: object) => ({ t: "text" as const, v, ...mark });
+		expect(
+			serializeRich(
+				[
+					[
+						marked("a", { bold: true }),
+						marked(" ", {}),
+						marked("b", { italic: true }),
+						marked(" ", {}),
+						marked("c", { strike: true }),
+						marked(" ", {}),
+						marked("d", { code: true }),
+					],
+				],
+				"chat"
+			)
+		).toBe("*a* _b_ ~c~ ```d```");
+	});
+
+	test("a chat string with variables loads and saves back unchanged", () => {
+		for (const src of [
+			"*Pedido {{order.total}}*\n_Olá, {{first_name}}!_ ~{{pickup_code}}~",
+			"_a *b ~c~* d_ e",
+			"*_x_*",
+			"2 * 3 = 6, a_b_c, snake_{{first_name}}_x",
+			"**x** __y__ ~~z~~ *a**b* * not * `one`",
+			"C:\\temp \\*kept\\* [a](b) <b> https://a.test/_x_y",
+			"```\nfirst *line*\nlast\n```",
+		])
+			expect(chat(src)).toBe(src);
+	});
+
+	test("a variable inside a mark is a token that keeps it", () => {
+		expect(parseRich("*{{first_name}}*", vars, "chat")[0]).toEqual([
+			{ t: "var", key: "first_name", bold: true },
+		]);
+	});
+});

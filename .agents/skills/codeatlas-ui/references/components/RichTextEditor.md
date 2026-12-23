@@ -9,8 +9,9 @@ RichTextEditor: a message template editor with variables as tokens.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `value?` | `string` | `''` | `bind:` Bindable. The saved text: inline Markdown with `{{key}}` for each variable. |
+| `value?` | `string` | `''` | `bind:` Bindable. The saved text, in `dialect`, with `{{key}}` for each variable. |
 | `variables?` | `readonly Variable[]` | `[]` | The variables the app allows. A key that is not here cannot be inserted. |
+| `dialect?` | `"markdown" \| "chat"` | `'markdown'` | How `value` is read and written: `markdown` (default) or `chat` (`*bold*`, `_italic_`, `~strike~`). |
 | `label` | `string` |  | Accessible name; also the visible label unless `hideLabel`. |
 | `hideLabel?` | `boolean` | `false` |  |
 | `description?` | `string` |  |  |

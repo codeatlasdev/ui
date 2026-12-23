@@ -59,7 +59,7 @@ function redactUrl(url: string): string
 | `HtmlToImageLike` | `interface HtmlToImageLike { toCanvas( node: HTMLElement, options?: { filter?: (node: Node) => boolean; pixelRatio?: number; cacheBust?: boolean } ): Promise<HTMLCanvasElement>; }` | The part of `html-to-image` the capture uses. |
 | `NetworkEntry` | `interface NetworkEntry { method: string; url: string; status: number \| null; ms: number; at: number; }` |  |
 | `Point` | `type Point = { x: number; y: number };` |  |
-| `Shape` | `type Shape = \| { kind: "rect"; a: Point; b: Point } \| { kind: "arrow"; a: Point; b: Point } \| { kind: "text"; at: Point; text: string };` |  |
+| `Shape` | `type Shape = \| { kind: "rect"; a: Point; b: Point } \| { kind: "hide"; a: Point; b: Point } \| { kind: "arrow"; a: Point; b: Point } \| { kind: "text"; at: Point; text: string };` |  |
 | `StruggleDetector` | `interface StruggleDetector { click(e: { x: number; y: number; target: unknown; at?: number }): void; invalidSubmit(form: unknown): void; validSubmit(form: unknown): void; attach(root?: Document \| HTMLElement): () => void; reset(): void; }` |  |
 | `StruggleGate` | `interface StruggleGate { take(): boolean; }` | Decides whether a signal may be shown. `take()` is true once per session. |
 | `StruggleKind` | `type StruggleKind = "rage-click" \| "invalid-submit" \| "dead-click" \| "disabled-click";` |  |

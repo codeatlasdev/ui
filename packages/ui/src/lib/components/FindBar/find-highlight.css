@@ -1,0 +1,14 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  ::highlight(ca-find) {
+    background-color: color-mix(in oklab, var(--ca-semantic-warning) 35%, transparent);
+  }
+  ::highlight(ca-find-current) {
+    background-color: var(--ca-brand-fill);
+    color: var(--ca-brand-contrast);
+  }
+  @media (forced-colors: active) {
+    ::highlight(ca-find) { background-color: Mark; color: MarkText; }
+    ::highlight(ca-find-current) { background-color: Highlight; color: HighlightText; }
+  }
+}

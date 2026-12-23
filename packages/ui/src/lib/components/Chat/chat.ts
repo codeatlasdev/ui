@@ -2,7 +2,14 @@
 import type { IconComponent } from "../../types.js";
 
 /** What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. */
-export type ToolState = "pending" | "running" | "awaiting_approval" | "done" | "error";
+export type ToolState =
+	| "pending"
+	| "running"
+	| "awaiting_approval"
+	| "done"
+	| "error"
+	/** Cut by the person (the Stop button): not a failure. */
+	| "cancelled";
 
 export type ToolPartState =
 	| ToolState
@@ -20,6 +27,8 @@ export interface ToolPart {
 	output?: unknown;
 	/** Message of a failed call (`output-error`). */
 	errorText?: string;
+	/** How long the call took, in milliseconds. */
+	durationMs?: number;
 }
 
 const TOOL_STATE: Record<ToolPartState, ToolState> = {
@@ -33,6 +42,7 @@ const TOOL_STATE: Record<ToolPartState, ToolState> = {
 	"approval-requested": "awaiting_approval",
 	"output-available": "done",
 	"output-error": "error",
+	cancelled: "cancelled",
 };
 
 export function toolState(state: ToolPartState): ToolState {
@@ -58,9 +68,13 @@ export interface PromptSuggestion {
 export interface ChatThread {
 	id: string;
 	title: string;
+	/** A second line on the row, for example the last message. "Responding" replaces it while the thread answers. */
+	preview?: string;
 	/** Last activity: groups the thread under Today, Yesterday or Earlier. */
 	updatedAt?: Date | string | number;
 }
+
+export type { Reaction } from "./reaction.js";
 
 export type StreamStatus = "ready" | "submitted" | "streaming" | "error";
 

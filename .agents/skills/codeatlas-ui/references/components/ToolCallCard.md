@@ -20,7 +20,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'part' \| 'class' \| 'role' 
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-toolcall--error` `ca-toolcall--running` `ca-toolcall__error` `ca-toolcall__head` `ca-toolcall__icon` `ca-toolcall__label` `ca-toolcall__names` `ca-toolcall__output` `ca-toolcall__spin` `ca-toolcall__state` `ca-toolcall__still` `ca-toolcall__tech` `ca-toolcall__toggle`
+Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-toolcall--error` `ca-toolcall--running` `ca-toolcall__error` `ca-toolcall__head` `ca-toolcall__icon` `ca-toolcall__label` `ca-toolcall__names` `ca-toolcall__output` `ca-toolcall__spin` `ca-toolcall__state` `ca-toolcall__still` `ca-toolcall__tech` `ca-toolcall__time` `ca-toolcall__toggle`
 
 Internal (may change in any release): `ca-toolcall-spin`
 

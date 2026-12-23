@@ -6,14 +6,14 @@
    *
    * Type `{{` (or use the Insert variable menu) to pick from the list of variables the app allows: a variable
    * becomes one token that moves, selects and deletes as a whole. Only a listed variable can be inserted. Bold,
-   * italic and code come with Ctrl or Cmd + B, I and E, or the toolbar. `value` is a small inline Markdown with
-   * `{{key}}` for each variable (see `serializeRich` and `renderRich`), so a template saves as plain text.
+   * italic and code come with Ctrl or Cmd + B, I and E, or the toolbar, which also has strikethrough. `value`
+   * is a small inline Markdown (or chat markup, `dialect="chat"`) with `{{key}}` for each variable (see `serializeRich` and `renderRich`), so a template saves as plain text.
    *
    * The engine (Lexical) is an optional peer, loaded when the editor mounts: pass `engine` with your own
    * imports so your bundler includes it.
    */
   import type { HTMLAttributes } from 'svelte/elements';
-  import { Bold, Braces, Code, Italic } from '@lucide/svelte';
+  import { Bold, Braces, Code, Italic, Strikethrough } from '@lucide/svelte';
   import type { LexicalCommand } from 'lexical';
   import Toggle from '../components/Toggle/Toggle.svelte';
   import DropdownMenu from '../components/DropdownMenu/DropdownMenu.svelte';
@@ -23,14 +23,17 @@
   import { useMessages } from '../i18n/state.svelte.js';
   import { announce } from '../utils/announce.js';
   import { type Engine, type EngineLoader, loadEngine } from './engine.js';
-  import { matchVariables, parseRich, type RichDoc, serializeRich, type Variable } from './rich.js';
+  import { FORMATS, type Mark, readDoc, writeDoc } from './editor-state.js';
+  import { matchVariables, parseRich, type RichDialect, serializeRich, type Variable } from './rich.js';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' | 'onchange' | 'class'> {
-    /** Bindable. The saved text: inline Markdown with `{{key}}` for each variable. */
+    /** Bindable. The saved text, in `dialect`, with `{{key}}` for each variable. */
     value?: string;
     /** The variables the app allows. A key that is not here cannot be inserted. */
     variables?: readonly Variable[];
+    /** How `value` is read and written: `markdown` (default) or `chat` (`*bold*`, `_italic_`, `~strike~`). */
+    dialect?: RichDialect;
     /** Accessible name; also the visible label unless `hideLabel`. */
     label: string;
     hideLabel?: boolean;
@@ -51,6 +54,7 @@
   let {
     value = $bindable(''),
     variables = [],
+    dialect = 'markdown',
     label,
     hideLabel = false,
     description,
@@ -77,7 +81,7 @@
   /** The last text the editor produced or took, so a value set from outside is told apart from our own. */
   let last = '';
 
-  let marks = $state({ bold: false, italic: false, code: false });
+  let marks = $state({ bold: false, italic: false, strike: false, code: false });
   let empty = $state(true);
 
   // ── The `{{` list ─────────────────────────────────────────────────────────────
@@ -96,45 +100,7 @@
     if (active >= items.length) active = Math.max(0, items.length - 1);
   });
 
-  // ── Editor state ⇄ model ─────────────────────────────────────────────────────
-  function toDoc(e: Engine): RichDoc {
-    const L = e.lexical;
-    const lines: RichDoc = [];
-    for (const block of L.$getRoot().getChildren()) {
-      let line: RichDoc[number] = [];
-      const kids = L.$isElementNode(block) ? block.getChildren() : [block];
-      for (const n of kids) {
-        if (L.$isLineBreakNode(n)) {
-          lines.push(line);
-          line = [];
-          continue;
-        }
-        if (!L.$isTextNode(n)) continue;
-        const m = { ...(n.hasFormat('bold') && { bold: true }), ...(n.hasFormat('italic') && { italic: true }), ...(n.hasFormat('code') && { code: true }) };
-        const key = e.variableKey(n);
-        line.push(key ? { t: 'var', key, ...m } : { t: 'text', v: n.getTextContent(), ...m });
-      }
-      lines.push(line);
-    }
-    return lines;
-  }
-
-  function fill(e: Engine, source: string) {
-    const L = e.lexical;
-    const root = L.$getRoot();
-    root.clear();
-    for (const line of parseRich(source, variables)) {
-      const p = L.$createParagraphNode();
-      for (const s of line) {
-        const node = s.t === 'var' ? new e.Variable(labelOf(s.key), s.key) : L.$createTextNode(s.v);
-        if (s.bold) node.toggleFormat('bold');
-        if (s.italic) node.toggleFormat('italic');
-        if (s.code) node.toggleFormat('code');
-        p.append(node);
-      }
-      root.append(p);
-    }
-  }
+  const fill = (e: Engine, source: string) => writeDoc(e, parseRich(source, variables, dialect), labelOf);
 
   function caretPoint() {
     const sel = host?.ownerDocument.getSelection();
@@ -178,9 +144,9 @@
     ed.focus();
   }
 
-  function format(kind: 'bold' | 'italic' | 'code') {
+  function format(kind: Mark) {
     if (!ed || !eng) return;
-    ed.dispatchCommand(eng.lexical.FORMAT_TEXT_COMMAND, kind);
+    ed.dispatchCommand(eng.lexical.FORMAT_TEXT_COMMAND, FORMATS[kind]);
     ed.focus();
   }
 
@@ -198,6 +164,8 @@
         const editor = L.createEditor({
           namespace: 'ca-rich-text',
           nodes: [e.Variable as never],
+          // Lexical draws bold, italic and code with their own elements; strikethrough only with a class.
+          theme: { text: { strikethrough: 'ca-x-rte-strike' } },
           onError: (err) => {
             throw err;
           },
@@ -230,7 +198,7 @@
             editorState.read(() => {
               const sel = L.$getSelection();
               if (L.$isRangeSelection(sel)) {
-                marks = { bold: sel.hasFormat('bold'), italic: sel.hasFormat('italic'), code: sel.hasFormat('code') };
+                marks = { bold: sel.hasFormat('bold'), italic: sel.hasFormat('italic'), strike: sel.hasFormat('strikethrough'), code: sel.hasFormat('code') };
                 const node = sel.anchor.getNode();
                 const m =
                   sel.isCollapsed() && L.$isTextNode(node) && !e.variableKey(node)
@@ -244,7 +212,7 @@
                 } else open = false;
               } else open = false;
               if (dirtyElements.size === 0 && dirtyLeaves.size === 0) return;
-              const next = serializeRich(toDoc(e));
+              const next = serializeRich(readDoc(e), dialect);
               empty = next === '';
               if (next === last) return;
               last = next;
@@ -299,6 +267,7 @@
       <Toolbar aria-label={t().editor.richText.toolbar} class="ca-rte__toolbar">
         <Toggle size="sm" variant="ghost" icon={Bold} aria-label={t().editor.richText.bold} pressed={marks.bold} disabled={disabled || readonly || status !== 'ready'} onchange={() => format('bold')} />
         <Toggle size="sm" variant="ghost" icon={Italic} aria-label={t().editor.richText.italic} pressed={marks.italic} disabled={disabled || readonly || status !== 'ready'} onchange={() => format('italic')} />
+        <Toggle size="sm" variant="ghost" icon={Strikethrough} aria-label={t().editor.richText.strike} pressed={marks.strike} disabled={disabled || readonly || status !== 'ready'} onchange={() => format('strike')} />
         <Toggle size="sm" variant="ghost" icon={Code} aria-label={t().editor.richText.code} pressed={marks.code} disabled={disabled || readonly || status !== 'ready'} onchange={() => format('code')} />
         {#if variables.length}
           <DropdownMenu side="bottom" align="start">
@@ -397,6 +366,7 @@
   }
   .ca-rte__input :global(p) { margin: 0; }
   .ca-rte__input :global(code), .ca-rte__input :global([class*='code']) { font-family: var(--ca-font-mono); }
+  .ca-rte__input :global(.ca-x-rte-strike) { text-decoration: line-through; }
   .ca-rte__placeholder, .ca-rte__loading { position: absolute; inset: var(--ca-space-2) var(--ca-space-3) auto; color: var(--ca-text-secondary); pointer-events: none; }
   /* A variable is one token: a pill, with the braces drawn so it is not told apart by colour alone. */
   .ca-rte__input :global(.ca-rte__variable) {

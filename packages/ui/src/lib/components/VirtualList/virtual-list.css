@@ -62,6 +62,10 @@
       padding: 0;
     }
 
+    /* The room reserved under an anchored row (`anchorKey`). */
+    .ca-x-vlist-tail { block-size: var(--_vl-tail); }
+    .ca-x-vlist-foot { display: flow-root; }
+
     .ca-virtual-list__item {
       position: absolute;
       inset-block-start: 0;

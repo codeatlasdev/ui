@@ -11,6 +11,7 @@
   import SearchField from '../SearchField/SearchField.svelte';
   import VirtualList from '../VirtualList/VirtualList.svelte';
   import type { ChatThread } from './chat.js';
+  import { type ThreadEntry, threadEntries } from './thread-entries.js';
   const t = useMessages(aiChat);
 
   /**
@@ -19,8 +20,8 @@
    * Home and End move focus between rows and Enter opens. Above `virtualizeAbove` rows (100) it renders
    * through `VirtualList`, so 500 conversations keep a few dozen rows in the DOM.
    *
-   * While `running` names a conversation that is answering, the other rows are disabled and the running
-   * one reads "Responding", announced once. `searchable` adds a debounced search box; `onrename` and
+   * While `running` names a conversation that is answering, it reads "Responding", announced once, and the
+   * other rows are disabled; `lockOthers={false}` keeps them usable. `searchable` adds a debounced search box; `onrename` and
    * `ondelete` add a pencil and a bin to every row, and delete asks first.
    *
    * Usage:
@@ -31,6 +32,8 @@
     activeId?: string;
     /** Id of the thread that is answering now. */
     running?: string;
+    /** While `running`, disable the other rows and hide their actions. Default true. */
+    lockOthers?: boolean;
     onselect?: (id: string) => void;
     /** Shows the New chat button. */
     onnew?: () => void;
@@ -49,6 +52,7 @@
     threads,
     activeId,
     running,
+    lockOthers = true,
     onselect,
     onnew,
     onrename,
@@ -60,8 +64,6 @@
     class: className = '',
   }: Props = $props();
 
-  type Entry = { kind: 'group'; key: string; label: string } | { kind: 'thread'; key: string; thread: ChatThread };
-
   let query = $state('');
   let editing = $state<string | null>(null);
   let draft = $state('');
@@ -69,25 +71,7 @@
   let removeOpen = $state(false);
   let list = $state<HTMLElement>();
 
-  const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
-  const entries = $derived.by<Entry[]>(() => {
-    const q = query.trim().toLowerCase();
-    const today = dayStart(new Date());
-    const buckets: Record<'today' | 'yesterday' | 'earlier', ChatThread[]> = { today: [], yesterday: [], earlier: [] };
-    for (const th of threads) {
-      if (q && !(th.title || t().aiChat.threads.untitled).toLowerCase().includes(q)) continue;
-      const at = th.updatedAt === undefined ? Number.NEGATIVE_INFINITY : dayStart(new Date(th.updatedAt));
-      buckets[at >= today ? 'today' : at >= today - 86_400_000 ? 'yesterday' : 'earlier'].push(th);
-    }
-    const out: Entry[] = [];
-    for (const g of ['today', 'yesterday', 'earlier'] as const) {
-      if (buckets[g].length === 0) continue;
-      out.push({ kind: 'group', key: `g:${g}`, label: t().aiChat.threads[g] });
-      for (const thread of buckets[g]) out.push({ kind: 'thread', key: `t:${thread.id}`, thread });
-    }
-    return out;
-  });
+  const entries = $derived(threadEntries(threads, query, t().aiChat.threads.untitled));
   const rows = $derived(entries.length - entries.filter((e) => e.kind === 'group').length);
 
   // "Responding" is spoken when a conversation starts answering, not on every re-render.
@@ -127,9 +111,9 @@
   }
 </script>
 
-{#snippet entry(e: Entry)}
+{#snippet entry(e: ThreadEntry)}
   {#if e.kind === 'group'}
-    <h3 class="ca-threads__group">{e.label}</h3>
+    <h3 class="ca-threads__group">{t().aiChat.threads[e.group]}</h3>
   {:else}
     {@const th = e.thread}
     <div class="ca-threads__row">
@@ -150,14 +134,14 @@
       {:else}
         <ConversationItem
           title={th.title || t().aiChat.threads.untitled}
-          preview={running === th.id ? t().aiChat.threads.responding : undefined}
+          preview={running === th.id ? t().aiChat.threads.responding : th.preview}
           active={th.id === activeId}
-          disabled={!!running && running !== th.id}
+          disabled={lockOthers && !!running && running !== th.id}
           onclick={() => onselect?.(th.id)}
         >
           {#snippet previewIcon()}{#if running === th.id}<span class="ca-threads__spin"><LoaderCircle size={14} stroke-width={2} aria-hidden="true" /></span>{/if}{/snippet}
         </ConversationItem>
-        {#if (onrename || ondelete) && !running}
+        {#if (onrename || ondelete) && !(running && (lockOthers || running === th.id))}
           <div class="ca-threads__actions">
             {#if onrename}
               <IconButton size="sm" variant="ghost" tone="neutral" aria-label={t().aiChat.threads.rename(th.title || t().aiChat.threads.untitled)} onclick={() => start(th)}><Pencil size={14} stroke-width={2} /></IconButton>

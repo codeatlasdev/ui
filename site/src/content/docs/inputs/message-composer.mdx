@@ -36,10 +36,30 @@ One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `max
 
 <Demo title="Chat composer" description="Reply banner, attach with rules, @ mentions and / templates, an emoji button, a counter and a typing indicator." src={ChatSrc}><Chat client:visible /></Demo>
 
+## A send that can fail
+
+Return a promise (or `false`) from `onsend` and the composer keeps the text, the files and the draft until the send is accepted. A rejection or `false` keeps everything and is announced; while the promise is pending no second send starts, and what the person types after the sent text stays. A handler that returns nothing clears at once. Resolve when the message is accepted, not when a long reply ends.
+
+```svelte
+<MessageComposer draftKey="post" onsend={(text, files) => publish(text, files)} />
+```
+
+## Tools under the field
+
+With a `footer` snippet the field takes the full width, and `leading`, the attach button and `trailing` move to a row under it, where your button replaces the send button. It receives `canSend`, `pending` and `send`. While `streaming`, the stop button shows instead.
+
+```svelte
+<MessageComposer onsend={publish}>
+  {#snippet footer({ canSend, pending, send })}
+    <Button onclick={send} disabled={!canSend} loading={pending}>Publish</Button>
+  {/snippet}
+</MessageComposer>
+```
+
 <Props for="MessageComposer" rows={[
   { name: "value", type: "string", default: "''", description: "Bindable. The text; cleared after a send." },
   { name: "files", type: "File[]", default: "[]", description: "Bindable. Files waiting to be sent; cleared after a send." },
-  { name: "onsend", type: "(text: string, files: File[]) => void", description: "Send pressed or the shortcut used; the trimmed text. Not called for an empty message." },
+  { name: "onsend", type: "(text: string, files: File[]) => unknown", description: "Send pressed or the shortcut used; the trimmed text. A promise or `false` keeps everything until accepted." },
   { name: "sendOn", type: "'enter' | 'mod-enter' | 'auto'", default: "'auto'", description: "Which keys send. auto: Enter, except with a soft keyboard open." },
   { name: "ontyping", type: "() => void", description: "The person is typing: at once, then at most every typingEvery ms." },
   { name: "typingEvery", type: "number", default: "8000", description: "Minimum gap between ontyping calls." },
@@ -67,6 +87,7 @@ One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `max
   { name: "attachments", type: "Snippet", description: "In the attachment strip, after the files." },
   { name: "leading", type: "Snippet", description: "Before the field (a tools menu)." },
   { name: "trailing", type: "Snippet", description: "After the field, before send (an EmojiButton)." },
+  { name: "footer", type: "Snippet<[{ canSend, pending, send }]>", description: "A row under a full-width field with the tools; replaces the send button." },
   { name: "placeholder", type: "string", description: "Placeholder. Default: a localized Message." },
   { name: "label", type: "string", description: "Accessible name of the field. Default: a localized Message." },
 ]} />

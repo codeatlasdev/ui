@@ -26,10 +26,24 @@ import Props from "~/components/docs/Props.astro";
 
 - Raw HTML in the source is text. `<script>` and `<img onerror=...>` show as the characters you typed.
 - A link gets an `href` only for `http:`, `https:`, `mailto:` or a relative path (the same `safeHref` rule as the chat sources). `[x](javascript:alert(1))`, `data:` and `vbscript:` links keep their label and have no `href` at all.
-- An external link opens in a new tab with `rel="noopener noreferrer nofollow"`.
+- A link to another origin opens in a new tab with `rel="noopener noreferrer nofollow"`; a relative link, or an absolute one to your own origin, opens in the same tab. The server has no `location`, so server HTML marks every absolute link external and the page corrects your own after it mounts.
 - Images are not drawn (a model can use one to leak data in a URL); the alt text stays as text.
 
 Use it for anything a person or a model wrote. The exported `markdownHref(url)` is the same check, for a link you build yourself.
+
+## Your own links
+
+The `link` snippet draws every link: a citation chip, a preview card, a router link. It receives `href`, `external` and `children` (the label), and is called only with an `href` the check above accepted. While streaming, an unfinished destination shows the label alone.
+
+```svelte
+<Markdown source={reply} streaming={!done}>
+  {#snippet link({ href, external, children })}
+    <a {href} class="chip" target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+      {@render children()}
+    </a>
+  {/snippet}
+</Markdown>
+```
 
 ## Streaming
 
@@ -53,6 +67,7 @@ Headings, paragraphs, bold, italic, strike, inline code, links and bare URLs, or
   { name: "streaming", type: "boolean", default: "false", description: "The source is still growing: close open blocks and mark the region busy." },
   { name: "headingStart", type: "1 | 2 | 3 | 4 | 5 | 6", default: "2", description: "Level of a `#` heading; deeper ones follow, capped at 6." },
   { name: "size", type: "'default' | 'compact'", default: "'default'", description: "`compact` for a chat bubble: smaller headings and tighter spacing." },
+  { name: "link", type: "Snippet<[{ href, external, children }]>", description: "Draws every link instead of the default `<a>`." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />
 

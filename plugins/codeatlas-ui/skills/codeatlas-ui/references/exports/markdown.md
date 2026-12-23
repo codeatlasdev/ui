@@ -7,10 +7,10 @@ Functions, stores, constants and types this import path exports besides componen
 
 `import { isExternalHref } from "@codeatlasdev/ui/markdown"`
 
-An absolute (or protocol-relative) http(s) link: it leaves the app, so it opens in a new tab.
+An absolute (or protocol-relative) http(s) link: it leaves the app, so it opens in a new tab. With `origin` (`location.origin`), a link to that origin stays in the app; a server render has none.
 
 ```ts
-const isExternalHref: (href: string) => boolean
+function isExternalHref(href: string, origin?: string): boolean
 ```
 
 ## markdownHref
@@ -22,3 +22,17 @@ const isExternalHref: (href: string) => boolean
 ```ts
 function markdownHref(url: string | null | undefined): string | undefined
 ```
+
+## Types
+
+| Type | Declaration | Notes |
+|---|---|---|
+| `MarkdownLink` | `interface MarkdownLink { href: string; external: boolean; children: Snippet; }` | What the `link` snippet of `Markdown` receives. |
+
+### MarkdownLink
+
+| Field | Type | Notes |
+|---|---|---|
+| `href` | `string` | Already accepted by `markdownHref`: never `javascript:` or `data:`. |
+| `external` | `boolean` | Leaves the app: another origin. |
+| `children` | `Snippet` | The label. |

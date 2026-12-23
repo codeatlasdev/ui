@@ -1,0 +1,20 @@
+<!-- @codeatlasdev/ui demo #5079 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message -->
+Element: #5079 Dictate a message (inputs/dictation-button)
+What it shows: A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.
+When to use: A chat or note field where people may speak instead of type, in browsers with speech recognition.
+Spec:
+- `<DictationButton bind:value lang="en-US" />` in the `trailing` snippet of `<MessageComposer bind:value`
+Tags: dictation, speech to text, microphone, composer, voice
+Needs: @codeatlasdev/ui@5.1.0
+Components: DictationButton, MessageComposer
+Live demo: https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message
+
+<script lang="ts">
+  import { DictationButton, MessageComposer } from "@codeatlasdev/ui";
+
+  let value = $state("");
+</script>
+
+<MessageComposer bind:value onsend={() => {}}>
+  {#snippet trailing()}<DictationButton bind:value lang="en-US" />{/snippet}
+</MessageComposer>

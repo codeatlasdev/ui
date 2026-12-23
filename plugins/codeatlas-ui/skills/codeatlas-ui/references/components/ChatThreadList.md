@@ -10,6 +10,7 @@ The installed package outranks this file: `get_component("ChatThreadList")` (MCP
 | `threads` | `readonly ChatThread[]` |  |  |
 | `activeId?` | `string` |  |  |
 | `running?` | `string` |  | Id of the thread that is answering now. |
+| `lockOthers?` | `boolean` | `true` | While `running`, disable the other rows and hide their actions. Default true. |
 | `onselect?` | `(id: string) => void` |  |  |
 | `onnew?` | `() => void` |  | Shows the New chat button. |
 | `onrename?` | `(id: string, title: string) => void` |  |  |

@@ -7,11 +7,11 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chat } from '../../i18n/groups/chat.js';
   import { revealActions } from './message-actions.js';
+  import type { Reaction } from './reaction.js';
   import ReactionBar from './ReactionBar.svelte';
   import type { EmojiPick } from '../../emoji/types.js';
   const t = useMessages(chat);
 
-  type Reaction = { emoji: string; count?: number; mine?: boolean };
 
   /**
    * MessageRow: one message of a flat, team-chat timeline. No bubble: avatar, author and time on the first
