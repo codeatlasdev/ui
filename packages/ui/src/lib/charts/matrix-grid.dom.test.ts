@@ -49,6 +49,17 @@ describe("MatrixGrid", () => {
 		await press(document.activeElement as HTMLElement, "ArrowRight");
 		(document.activeElement as HTMLButtonElement).click();
 		expect(onselect).toHaveBeenCalledWith(0, 1);
+		it("shows the tip of a read-only grid that has a legend", async () => {
+			const { container } = render(MatrixGrid, {
+				...base,
+				legend: [{ tone: "success" as const, label: "Met" }],
+			});
+			container.querySelector("tbody td span")?.dispatchEvent(new PointerEvent("pointerenter"));
+			await Promise.resolve();
+			flushSync();
+			expect(container.querySelector(".ca-x-matrix-detail")?.textContent).toBe("Ana, 01: 0, 0:0");
+		});
+
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
