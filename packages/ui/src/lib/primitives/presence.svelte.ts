@@ -16,7 +16,6 @@ export interface Presence {
 export function createPresence(getOpen: () => boolean): Presence {
 	let node: HTMLElement | null = null;
 	let exiting = $state(false);
-	let token = 0;
 	// The `{#if present}` block re-reads `present` in the same flush that flips `open`, before the
 	// pre-effect below can raise `exiting`: without a bridge the node is destroyed with no exit.
 	// `armed` is that bridge: set while open, spent when the pre-effect takes the close over.
@@ -26,43 +25,45 @@ export function createPresence(getOpen: () => boolean): Presence {
 	// and back) just because its exit started.
 	const present = $derived(getOpen() || exiting || (armed && node !== null));
 
-	const animations = (el: HTMLElement) => el.getAnimations({ subtree: true });
+	/** What an element and its content play; an animation found this way always has an effect. */
+	const playing = (el: HTMLElement) =>
+		el.getAnimations({ subtree: true }) as (CSSAnimation & { effect: KeyframeEffect })[];
 
 	$effect.pre(() => {
 		const open = getOpen();
 		if (open) {
 			exiting = false;
 			armed = true;
-			token++;
 			return;
 		}
 		armed = false;
 		const el = node;
 		if (!el) return;
-		const mine = ++token;
-		// Read before `data-state` flips: what the content was already playing is not the exit (#2650).
-		const before = animations(el);
+		let closing = true;
+		// Read before `data-state` flips: what the content was already playing is not the exit (#2650). By element and
+		// keyframes, not by object: a dialog that stops being modal starts its content's animations over.
+		const before = playing(el);
 		// The caller flips `data-state="closed"` in the same flush; wait one frame so the
 		// exit animation has been created before we look for it.
 		exiting = true;
 		const frame = requestAnimationFrame(() => {
-			if (mine !== token) return;
-			// Finite ones: an endless one never settles, and kept a closed dialog mounted for good (#1334).
-			const anims = animations(el).filter(
+			const exits = playing(el).filter(
 				(a) =>
-					!before.includes(a) &&
-					a.playState === "running" &&
-					a.effect?.getComputedTiming().endTime !== Infinity
+					// An endless one never settles, and kept a closed dialog mounted for good (#1334).
+					a.effect.getComputedTiming().endTime !== Infinity &&
+					!before.some(
+						(b) => b.effect.target === a.effect.target && b.animationName === a.animationName
+					)
 			);
-			if (anims.length === 0) {
-				exiting = false;
-				return;
-			}
-			void Promise.allSettled(anims.map((a) => a.finished)).then(() => {
-				if (mine === token) exiting = false;
+			// None: this settles before the frame is painted.
+			void Promise.allSettled(exits.map((a) => a.finished)).then(() => {
+				if (closing) exiting = false;
 			});
 		});
-		return () => cancelAnimationFrame(frame);
+		return () => {
+			closing = false; // reopened
+			cancelAnimationFrame(frame);
+		};
 	});
 
 	return {
