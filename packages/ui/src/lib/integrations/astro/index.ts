@@ -12,6 +12,7 @@
  *   by a middleware that rewrites the rendered page (`astro-middleware.js`).
  * - Keeps the theme across `<ClientRouter />` (View Transitions) navigations.
  * - Bundles the ESM-only/extensionless deps for SSR (tanstack table, shiki).
+ * - Sends an island only its own component when it is imported from the package root (`islands.ts`).
  *
  * Import `@codeatlasdev/ui/styles/global.css` once in your base layout.
  */
@@ -28,6 +29,7 @@ import {
 } from "../../theme/page-theme-color.js";
 import { type ThemeOptions, themeHead } from "../head/theme-script.js";
 import { optionalPeerResolver } from "../optional-peer-resolver.js";
+import { islandFiles } from "./islands.js";
 import { THEME_PERSIST_SCRIPT } from "./persist-script.js";
 
 /** Virtual module the middleware imports: the markup to put first in `<head>`. */
@@ -81,6 +83,7 @@ function headFirstHooks(markup: string, themeOptions: ThemeOptions, audit: boole
 								: null,
 					},
 					{ name: "@codeatlasdev/ui:peers", resolveId: optionalPeerResolver() },
+					islandFiles(),
 				],
 				ssr: { noExternal: SSR_NO_EXTERNAL },
 			},
