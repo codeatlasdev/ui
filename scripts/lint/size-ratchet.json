@@ -101,7 +101,6 @@
 	"packages/ui/src/lib/components/HoverCard/HoverCard.svelte": 207,
 	"packages/ui/src/lib/components/InstallPrompt/InstallPrompt.svelte": 274,
 	"packages/ui/src/lib/components/Kanban/Kanban.svelte": 1264,
-	"packages/ui/src/lib/components/KpiGrid/KpiGrid.svelte": 241,
 	"packages/ui/src/lib/components/Lightbox/Lightbox.svelte": 412,
 	"packages/ui/src/lib/components/LiveList/LiveList.svelte": 269,
 	"packages/ui/src/lib/components/MasterDetail/MasterDetail.svelte": 309,
