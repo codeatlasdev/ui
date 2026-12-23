@@ -3,7 +3,9 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { numberField } from '../../i18n/groups/numberField.js';
   import { Minus, Plus } from '@lucide/svelte';
-  import type { Snippet } from 'svelte';
+  import { onDestroy, untrack, type Snippet } from 'svelte';
+  import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
+  import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
   import { uid } from '../../utils/index.js';
   import { fieldBox } from '../../utils/field-box.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
@@ -62,6 +64,11 @@
     locale?:      string;
     /** Called with the new value, `null` when the field was cleared. */
     onchange?:    (value: number | null) => void;
+    /**
+     * Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape
+     * restores the saved number. Resolve `false` (or throw) to refuse it: the typed number stays.
+     */
+    onsave?:      OnSave<number | null>;
   }
 
   let {
@@ -88,6 +95,7 @@
     enterkeyhint,
     format,
     onchange,
+    onsave,
     id: inputId = uid('nf'),
     autofocus,
     ...rest
@@ -115,6 +123,17 @@
     value = next;
     onchange?.(next);
   }
+
+  const auto = new Autosave<number | null>(untrack(() => value), () => onsave, (v) => {
+    draft = null;
+    set(v);
+  });
+  onDestroy(() => auto.destroy());
+  // A value set from outside while nobody is editing is the new saved value.
+  $effect(() => {
+    const v = value;
+    untrack(() => { if (!focused && auto.state !== 'saving') auto.saved = v; });
+  });
 
   // An empty field steps to 0, clamped to min/max.
   function increment() {
@@ -150,9 +169,18 @@
     const el = e.target as HTMLInputElement;
     if (value != null) set(bound(value));
     if (!locale && el.validity.badInput) el.value = value == null ? '' : String(value);
+    if (onsave) void auto.save(value);
   }
 
   function onkeydown(e: KeyboardEvent) {
+    if (onsave && e.key === 'Enter') void auto.save(value);
+    else if (onsave && e.key === 'Escape' && (value !== auto.saved || auto.state !== 'idle')) {
+      // Escape undoes the edit first; only an unchanged field lets the key reach a dialog behind it.
+      e.preventDefault();
+      e.stopPropagation();
+      draft = null;
+      set(auto.revert());
+    }
     if (!locale) return;
     const keys: Record<string, () => void> = {
       ArrowUp: increment,
@@ -245,6 +273,10 @@
     <p id="{inputId}-err" class="ca-nf__hint ca-nf__hint--error" role="alert">{error}</p>
   {:else if description}
     <p id="{inputId}-hint" class="ca-nf__hint">{description}</p>
+  {/if}
+
+  {#if onsave}
+    <AutosaveStatus state={auto.state} onretry={() => void auto.save(value, true)} />
   {/if}
 </div>
 
