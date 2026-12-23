@@ -3,6 +3,8 @@ title: Combobox
 description: Select with built-in search for long option lists.
 group: Inputs
 ---
+import InlineDemo from "~/demos/inputs/combobox/Inline.svelte";
+import InlineDemoSrc from "~/demos/inputs/combobox/Inline.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/combobox/Basic.svelte";
@@ -77,6 +79,8 @@ With `total`, the list ends with "Showing 50 of 250" and asks for the next page,
 ## A sheet on a phone
 
 `sheet="coarse"` opens the list in a bottom [Sheet](/docs/feedback/sheet/) on a touch screen (`pointer: coarse`) instead of a popover: the search field is focused when the keyboard was primed by the tap, and every row is a 44px target. A mouse keeps the popover, and the choice is made when the list opens, so it never swaps while in use.
+
+<Demo title="On the page" src={InlineDemoSrc}><InlineDemo client:visible /></Demo>
 
 <Props rows={[
   { name: "inline", type: "boolean", default: "false", description: "The list stays on the page: no trigger, no popover." },

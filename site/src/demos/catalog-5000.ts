@@ -74,4 +74,5 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5077", path: "display/ai-chat/Trace" },
 	{ id: "5078", path: "display/find-bar/Messages" },
 	{ id: "5079", path: "inputs/dictation-button/Composer" },
+	{ id: "5082", path: "inputs/combobox/Inline" },
 ];

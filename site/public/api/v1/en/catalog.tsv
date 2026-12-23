@@ -460,3 +460,4 @@ id	group	page	title	names	tags	summary
 5077	display	ai-chat	Tool trace		assistant,tool call,trace,steps,chat	The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.
 5078	display	find-bar	Find in messages		find,search,highlight,chat,virtual list	A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.
 5079	inputs	dictation-button	Dictate a message		dictation,speech to text,microphone,composer,voice	A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.
+5082	inputs	combobox	On the page		combobox,listbox,inline list,searchable list	A searchable list kept on the page, with 200 virtualised options.

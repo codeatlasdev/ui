@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 461,
+	"count": 462,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,7 +8,7 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 422,
+			"component": 423,
 			"motion": 39
 		},
 		"subtype": {
@@ -16,7 +16,7 @@
 			"component/display": 84,
 			"component/feedback": 44,
 			"component/foundation": 19,
-			"component/input": 106,
+			"component/input": 107,
 			"component/layout": 77,
 			"component/map": 1,
 			"component/navigation": 42,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 444,
+			"default": 445,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 280
+			"subtle": 281
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 41,
 			"hover": 85,
-			"keyboard": 333,
+			"keyboard": 334,
 			"none": 85,
-			"press": 288,
+			"press": 289,
 			"scroll": 25
 		},
 		"layout": {
@@ -58,28 +58,28 @@
 			"full-bleed": 6,
 			"grid": 43,
 			"overlay": 54,
-			"single-column": 144,
+			"single-column": 145,
 			"split": 21,
 			"stack": 182,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 459,
+			"both": 460,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 386
+			"regular": 387
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 461,
+			"css": 462,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 421,
+			"css": 422,
 			"js-light": 40
 		},
 		"component": {
@@ -128,7 +128,7 @@
 			"Collapsible": 3,
 			"CollectionGroup": 1,
 			"ColorField": 2,
-			"Combobox": 4,
+			"Combobox": 5,
 			"CommandPalette": 2,
 			"CommandPaletteTrigger": 1,
 			"ComposerReply": 2,
@@ -776,6 +776,7 @@
 		{"kind":"component","subtype":"feedback","tech":["css"],"cost":"css","components":["Button","PrintViewer","Switch"],"aliases":["print preview","print dialog"],"related":["242"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"split","colorMode":"both","density":"regular","id":"5076","path":"feedback/print-viewer/Basic","title":"Order preview","summary":"A full-screen print preview of a short order, with a switch that shows or hides the prices.","use":"Checking a document and choosing its options before printing it.","tags":["print","preview","document","modal","options"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["ToolTrace"],"aliases":["tool steps","agent activity","collapsed tool calls"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5077","path":"display/ai-chat/Trace","title":"Tool trace","summary":"The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.","use":"An assistant reply that ran several tools and should not push the answer off screen.","tags":["assistant","tool call","trace","steps","chat"],"names":[]},
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FindBar","VirtualList"],"aliases":["find in page","search in chat","match highlight"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5078","path":"display/find-bar/Messages","title":"Find in messages","summary":"A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.","use":"A long chat, log or document where the browser's own find only sees the rows on screen.","tags":["find","search","highlight","chat","virtual list"],"names":[]},
-		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]}
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Combobox"],"aliases":["listbox","inline list"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5082","path":"inputs/combobox/Inline","title":"On the page","summary":"A searchable list kept on the page, with 200 virtualised options.","use":"A long catalogue beside its result, or a full step on a phone.","tags":["combobox","listbox","inline list","searchable list"],"names":[]}
 	]
 }

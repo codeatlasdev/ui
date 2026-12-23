@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 461,
+	"count": 462,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5079",
-			"count": 106
+			"last": "5082",
+			"count": 107
 		},
 		{
 			"slug": "surfaces",
@@ -41304,6 +41304,83 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5082",
+			"group": "inputs",
+			"page": "combobox",
+			"variant": "Inline",
+			"slug": "on-the-page",
+			"title": "On the page",
+			"description": "",
+			"summary": "A searchable list kept on the page, with 200 virtualised options.",
+			"use": "A long catalogue beside its result, or a full step on a phone.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Size\"`",
+				"`name=\"size\"`"
+			],
+			"tags": [
+				"combobox",
+				"listbox",
+				"inline list",
+				"searchable list"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Combobox"
+				],
+				"aliases": [
+					"listbox",
+					"inline list"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Combobox"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Combobox"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#on-the-page",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
