@@ -12,7 +12,8 @@ const options = [
 	{ value: "r", label: "Red", color: "rgb(255, 0, 0)" },
 	{ value: "g", label: "Green", color: "rgb(0, 128, 0)" },
 ];
-const dots = (root: ParentNode) => root.querySelectorAll('.ca-swatch[aria-hidden="true"]').length;
+const dots = (root: ParentNode) =>
+	root.querySelectorAll('.ca-option-swatch[aria-hidden="true"]').length;
 
 describe("option swatch (#2699)", () => {
 	it("Select shows it in the trigger and in the list", async () => {

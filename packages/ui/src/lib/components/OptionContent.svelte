@@ -1,6 +1,6 @@
 <script lang="ts" generics="O extends { label: string; description?: string; color?: string }">
   import type { Snippet } from 'svelte';
-  import './swatch.css';
+  import './option-swatch.css';
 
   /** The inside of a `Select` or `Combobox` option row: the label, its `description`, or the app's `option` snippet. */
   interface Props {
@@ -24,7 +24,7 @@
 
 {#snippet label()}<span class={c.label}>{#if children}{@render children()}{:else}{item.label}{/if}</span>{/snippet}
 
-{#if item?.color && !content}<span class="ca-swatch" style:--_swatch-color={item.color} aria-hidden="true"></span>{/if}
+{#if item?.color && !content}<span class="ca-option-swatch" style:--_swatch-color={item.color} aria-hidden="true"></span>{/if}
 {#if content}
   <span class={c.text}>{@render content({ option: item, selected })}</span>
 {:else if item.description}

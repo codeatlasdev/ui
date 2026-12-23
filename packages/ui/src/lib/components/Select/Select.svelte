@@ -17,7 +17,7 @@
   import '../field-ring.css';
   import '../validity-proxy.css';
   import OptionContent from '../OptionContent.svelte';
-  import '../swatch.css';
+  import '../option-swatch.css';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   const t = useMessages(select, common);
 
@@ -216,7 +216,7 @@
     onkeydown={onTriggerKeydown}
   >
     <span id="{id}-value" class={['ca-sel__value', { 'ca-sel__value--placeholder': !selected }]} title={selected ? (selected.triggerLabel ?? selected.label) : undefined}>
-      {#if selected?.color}<span class="ca-swatch" style:--_swatch-color={selected.color} aria-hidden="true"></span>{/if}
+      {#if selected?.color}<span class="ca-option-swatch" style:--_swatch-color={selected.color} aria-hidden="true"></span>{/if}
       {selected ? (selected.triggerLabel ?? selected.label) : (placeholder ?? t().select.placeholder)}
     </span>
     <span class="ca-sel__icon" aria-hidden="true">
