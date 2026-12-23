@@ -308,7 +308,7 @@
     }
 
     .ca-bottom-nav__btn--active {
-      color: var(--ca-brand-text);
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, 0%), var(--ca-text-primary));
     }
 
     /* A group of the "More" list starts on its own row, under a hairline. */

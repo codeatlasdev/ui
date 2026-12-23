@@ -127,7 +127,7 @@
       font-weight: var(--ca-font-weight-medium);
       box-shadow:
         inset 0 var(--ca-border-width) 0 var(--ca-glass-rim),
-        0 0 var(--ca-space-2-5) var(--ca-glow-primary);
+        0 0 var(--ca-space-2-5) color-mix(in oklab, var(--ca-glow-primary) var(--ca-nav-brand, 0%), transparent);
     }
     /* The link fills the row; the row owns the box, hover and active look. */
     .ca-nav-item__link {
@@ -216,8 +216,8 @@
       width: var(--ca-space-1);
       height: var(--ca-space-4);
       border-radius: var(--ca-radius-round);
-      background: var(--ca-brand-main);
-      box-shadow: 0 0 var(--ca-space-1-5) var(--ca-glow-primary-strong);
+      background: color-mix(in oklab, var(--ca-brand-main) var(--ca-nav-brand, 0%), var(--ca-text-primary));
+      box-shadow: 0 0 var(--ca-space-1-5) color-mix(in oklab, var(--ca-glow-primary-strong) var(--ca-nav-brand, 0%), transparent);
     }
 
     :global(.ca-nav-item__icon) {
@@ -225,7 +225,7 @@
       color: inherit;
       opacity: 0.65;
     }
-    .ca-nav-item--active :global(.ca-nav-item__icon) { opacity: 1; color: var(--ca-brand-text); }
+    .ca-nav-item--active :global(.ca-nav-item__icon) { opacity: 1; color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, 0%), var(--ca-text-primary)); }
     .ca-nav-item__link[data-tone] > :global(.ca-nav-item__icon) { opacity: 1; color: var(--ca-cat-text); }
 
     /* A long label wraps and the row grows (#1643): a larger text size or the spacing of WCAG 1.4.12 never cuts it. */
