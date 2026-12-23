@@ -215,7 +215,7 @@
     }
 
     /* ── Size: lg ──────────────────────────────────────────────── */
-    .ca-ta--lg .ca-ta__input { font-size: var(--ca-font-size-body1); }
+    .ca-ta--lg .ca-ta__input { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }
 
 }
 </style>

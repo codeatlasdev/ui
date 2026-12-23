@@ -56,3 +56,21 @@ describe("DatePicker granularity=minute", () => {
 		expect(String(onchange.mock.calls.at(-1)?.[0])).toBe("2026-03-12T09:00:00");
 	});
 });
+
+describe("DateRangePicker trigger=button, locked (#2677)", () => {
+	for (const lock of ["readonly", "disabled"]) {
+		it(`${lock}: offers no Clear`, async () => {
+			const screen = render(DateRangePicker, {
+				trigger: "button",
+				label: "Period",
+				clearable: true,
+				open: true,
+				[lock]: true,
+				value: { start: new CalendarDate(2026, 3, 1), end: new CalendarDate(2026, 3, 5) },
+			} as never);
+			await until(() => document.querySelector("[data-ca-day]"));
+			expect(screen.queryByRole("button", { name: "Clear dates" })).toBeNull();
+			expect(document.body.textContent).not.toContain("Clear dates");
+		});
+	}
+});

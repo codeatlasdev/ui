@@ -443,6 +443,8 @@
       padding: 0 var(--ca-space-3);
     }
     .ca-tf--lg .ca-tf__input,
-    .ca-tf--lg .ca-tf__addon { font-size: var(--ca-font-size-body1); }
+    .ca-tf--lg .ca-tf__addon { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }
+    .ca-tf--lg .ca-tf__addon--prefix { margin-inline-start: calc(var(--ca-space-3) * -1); }
+    .ca-tf--lg .ca-tf__addon--suffix { margin-inline-end: calc(var(--ca-space-3) * -1); }
 }
 </style>

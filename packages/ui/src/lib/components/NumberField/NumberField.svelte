@@ -420,6 +420,6 @@
 
     /* ── Size: lg (public forms; the height of a Button lg) ──── */
     .ca-nf--lg .ca-nf__wrap { height: var(--ca-field-height-lg, var(--ca-control-height-lg)); }
-    .ca-nf--lg .ca-nf__input { font-size: var(--ca-font-size-body1); }
+    .ca-nf--lg .ca-nf__input { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }
 }
 </style>

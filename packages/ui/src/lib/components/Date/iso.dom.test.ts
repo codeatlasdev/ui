@@ -1,5 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
-import { flushSync } from "svelte";
+import { CalendarDate } from "@internationalized/date";
+import { flushSync, mount, unmount } from "svelte";
 import { click, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import DateField from "./DateField.svelte";
 import DatePicker from "./DatePicker.svelte";
@@ -56,5 +57,50 @@ describe("ISO strings in the date fields (#2717)", () => {
 		input.dispatchEvent(new Event("change", { bubbles: true }));
 		flushSync();
 		expect(onchange.mock.calls.at(-1)?.[0]).toBe("2026-04-01");
+	});
+});
+
+describe("ISO strings: limits, empty fields, the button (#2720, #2677)", () => {
+	it('starts from "" and holds string limits', async () => {
+		const onchange = mock();
+		const screen = render(DatePicker, {
+			label: "Day",
+			value: "",
+			minValue: "2026-03-10",
+			maxValue: "2026-03-20",
+			placeholder: new CalendarDate(2026, 3, 15),
+			onchange,
+		} as never);
+		await click(screen.getByRole("button", { name: "Open calendar" }));
+		expect((await day("09")).getAttribute("aria-disabled")).toBe("true");
+		await click(await day("12"));
+		expect(onchange.mock.calls.at(-1)?.[0]).toBe("2026-03-12");
+	});
+
+	it("reports the picked date to a binding that updates later", async () => {
+		const onchange = mock();
+		const props = { label: "Day", onchange };
+		Object.defineProperty(props, "value", { get: () => "2026-03-10", set() {}, enumerable: true });
+		const target = document.body.appendChild(document.createElement("div"));
+		// `render` copies props into its own state: a lagging binding needs `mount`.
+		const view = mount(DatePicker, { target, props: props as never });
+		flushSync();
+		await click(target.querySelector<HTMLElement>('[aria-label="Open calendar"]')!);
+		await click(await day("12"));
+		expect(onchange.mock.calls.at(-1)?.[0]).toBe("2026-03-12");
+		await unmount(view);
+		target.remove();
+	});
+
+	it("the range button reads string ends", () => {
+		const screen = render(DateRangePicker, {
+			trigger: "button",
+			label: "Period",
+			locale: "en-US",
+			value: { start: "2026-03-01", end: "2026-03-05" },
+		} as never);
+		expect(screen.container.querySelector("button")!.getAttribute("aria-label")).toMatch(
+			/^Period: Mar 1.+5, 2026$/
+		);
 	});
 });
