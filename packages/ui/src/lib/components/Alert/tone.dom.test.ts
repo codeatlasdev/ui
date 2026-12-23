@@ -15,6 +15,6 @@ describe("Alert tone", () => {
 
 	it("has one theme key for the tinted look", () => {
 		expect(componentTokens({ alert: { tone: "tinted" } })).toEqual({ "--ca-alert-tint": "100%" });
-		expect(componentTokens({ alert: { tone: "quiet" } })).toEqual({});
+		expect(componentTokens({ alert: { tone: "quiet" } })).toEqual({ "--ca-alert-tint": "0%" });
 	});
 });

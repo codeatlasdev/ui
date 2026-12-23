@@ -216,7 +216,7 @@ export interface SwitchTokens extends SwitchSizeTokens {
 /** `ThemeOptions.components`: component tokens, emitted on `:root`. */
 export interface ComponentTokens {
 	alert?: {
-		/** `'tinted'` paints the whole card in the severity tint (`--ca-alert-tint`). @default 'quiet' */
+		/** `'tinted'` paints the whole card in the severity tint (`--ca-alert-tint`). @default follows the theme's `look`: tinted, or quiet with `look: "calm"` */
 		tone?: "quiet" | "tinted";
 	};
 	button?: ButtonTokens;
@@ -291,7 +291,7 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
-	if (c.alert?.tone === "tinted") out["--ca-alert-tint"] = "100%";
+	if (c.alert?.tone) out["--ca-alert-tint"] = c.alert?.tone === "tinted" ? "100%" : "0%";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);

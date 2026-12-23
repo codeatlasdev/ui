@@ -11,7 +11,7 @@ The installed package outranks this file: `get_component("Alert")` (MCP) answers
 | `title?` | `string` |  |  |
 | `variant?` | `'inline' \| 'banner'` | `'inline'` | `inline` (default) is a card in the flow; `banner` spans its container edge to edge, square, for a page-wide notice (maintenance, trial ending) at the top of a page or shell. |
 | `closable?` | `boolean` | `false` |  |
-| `tone?` | `'quiet' \| 'tinted'` |  | `quiet` (default): a card surface and primary text, the severity on the stripe and the icon only. `tinted`: the whole card takes the severity tint, for a page-level error. A summary with a heading and figures is a `Card` with `PropertyList` or `KpiCard`, never an Alert. |
+| `tone?` | `'quiet' \| 'tinted'` |  | `quiet` (the default with `look: "calm"`): a card surface and primary text, the severity on the stripe and the icon only. `tinted`: the whole card takes the severity tint, for a page-level error. A summary with a heading and figures is a `Card` with `PropertyList` or `KpiCard`, never an Alert. |
 | `onclose?` | `() => void` |  |  |
 | `class?` | `string` | `''` |  |
 
@@ -23,6 +23,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-alert` `ca-alert--banner` `ca-alert--error` `ca-alert--info` `ca-alert--quiet` `ca-alert--success` `ca-alert--tinted` `ca-alert--warning` `ca-alert__bar` `ca-alert__body` `ca-alert__close` `ca-alert__content` `ca-alert__icon` `ca-alert__title`
 
-Variables: `--ca-alert-tint` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
+Variables: `--ca-alert-tint` `--ca-calm` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
 
 Tokens: `--ca-alert-tint`

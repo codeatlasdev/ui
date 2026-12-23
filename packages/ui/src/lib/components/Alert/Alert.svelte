@@ -19,7 +19,7 @@
     variant?: 'inline' | 'banner';
     closable?: boolean;
     /**
-     * `quiet` (default): a card surface and primary text, the severity on the stripe and the icon only. `tinted`: the
+     * `quiet` (the default with `look: "calm"`): a card surface and primary text, the severity on the stripe and the icon only. `tinted`: the
      * whole card takes the severity tint, for a page-level error. A summary with a heading and figures is a `Card`
      * with `PropertyList` or `KpiCard`, never an Alert.
      */
@@ -135,9 +135,9 @@
     .ca-alert--tinted { --ca-alert-tint: 100%; }
     /* `--ca-alert-tint` mixes from the quiet card (0%) to the severity tint (100%). */
     .ca-alert {
-      background: color-mix(in oklab, var(--al-muted) var(--ca-alert-tint, 0%), var(--ca-surface-raised));
-      border-color: color-mix(in oklab, color-mix(in oklab, var(--al-tone) 20%, transparent) var(--ca-alert-tint, 0%), var(--ca-outline-subtle));
-      color: color-mix(in oklab, var(--al-fg) var(--ca-alert-tint, 0%), var(--ca-text-primary));
+      background: color-mix(in oklab, var(--al-muted) var(--ca-alert-tint, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-raised));
+      border-color: color-mix(in oklab, color-mix(in oklab, var(--al-tone) 20%, transparent) var(--ca-alert-tint, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-subtle));
+      color: color-mix(in oklab, var(--al-fg) var(--ca-alert-tint, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
     .ca-alert__bar { background: var(--al-tone); }
     .ca-alert__icon { color: var(--al-tone); }

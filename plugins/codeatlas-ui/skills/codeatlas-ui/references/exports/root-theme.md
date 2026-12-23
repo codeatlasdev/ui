@@ -236,7 +236,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `alert?` | `{ /** `'tinted'` paints the whole card in the severity tint (`--ca-alert-tint`). @default 'quiet' */ tone?: "quiet" \| "tinted"; }` |  |
+| `alert?` | `{ /** `'tinted'` paints the whole card in the severity tint (`--ca-alert-tint`). @default follows the theme's `look`: tinted, or quiet with `look: "calm"` */ tone?: "quiet" \| "tinted"; }` |  |
 | `button?` | `ButtonTokens` |  |
 | `iconButton?` | `IconButtonTokens` |  |
 | `kbd?` | `KbdTokens` |  |

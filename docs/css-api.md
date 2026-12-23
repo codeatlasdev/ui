@@ -28,6 +28,8 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-acc
 
 `.ca-alert` `.ca-alert--banner` `.ca-alert--error` `.ca-alert--info` `.ca-alert--success` `.ca-alert--warning` `.ca-alert__bar` `.ca-alert__body` `.ca-alert__close` `.ca-alert__content` `.ca-alert__icon` `.ca-alert__title`
 
+`.ca-alert--quiet` `.ca-alert--tinted`: the `tone` prop. `--ca-alert-tint` (`0%` quiet to `100%` tinted, theme `components.alert.tone`).
+
 ## AlertDialog
 
 `.ca-alert-dialog` `.ca-alert-dialog__actions` `.ca-dialog` `.ca-dialog--sm` `.ca-dialog__actions` `.ca-dialog__body` `.ca-dialog__description` `.ca-dialog__header` `.ca-dialog__title` `.ca-overlay`
