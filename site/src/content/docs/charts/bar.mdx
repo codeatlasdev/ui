@@ -45,6 +45,7 @@ One chart mixes bars and lines: each series sets its own `type`, `stack`, `axis`
 <Demo title="Grouped and stacked" description="Toggling stacked animates between both layouts." src={ToggleSrc}><Toggle client:visible /></Demo>
 
 <Props for="BarChart" rows={[
+  { name: "label", type: "string", description: "Names the picture; its data follows as a table for screen readers." },
   { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area?, format?, colors?, dots? }. dots keeps points drawn (all, or one flag per category). colors paints one bar at a time; format writes that series in the tooltip. In data, null is a gap and [low, high] points draw a band." },
   { name: "categories", type: "string[]", description: "Category labels, one per bar group." },
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats value-axis ticks and tooltip values." },

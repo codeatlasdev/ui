@@ -7,7 +7,7 @@
 	import { useCartesian } from "./series/use-cartesian.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "rightMin" | "rightMax" | "hideCategories" | "titleFormatter" | "onselect" | "notes" | "picks" | "ondatum" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "horizontal" | "stacked" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "rightMin" | "rightMax" | "hideCategories" | "titleFormatter" | "onselect" | "notes" | "picks" | "ondatum" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "horizontal" | "stacked" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "readable" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
 		/** Render bars horizontally instead of vertically. */
 		horizontal?: boolean;
 		/** Stack all series into one column per category. */
@@ -43,4 +43,4 @@
 	const built = $derived(cartesian({ series, categories, kind: "bar", stacked, horizontal, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, rightMin, rightMax, hideCategories, titleFormatter, onselect }));
 </script>
 
-<ChartCanvas {...rest} {...built} {height} class={className} {status} ghost="bar" {emptyLabel} />
+<ChartCanvas readable {...rest} {...built} {height} class={className} {status} ghost="bar" {emptyLabel} />

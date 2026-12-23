@@ -8,7 +8,7 @@
 	import { useCartesian } from "./series/use-cartesian.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "rightMin" | "rightMax" | "hideCategories" | "titleFormatter" | "onselect" | "notes" | "picks" | "ondatum" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "area" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "series" | "categories" | "yMin" | "yMax" | "yStep" | "rightMin" | "rightMax" | "hideCategories" | "titleFormatter" | "onselect" | "notes" | "picks" | "ondatum" | "referenceLines" | "rightValueFormatter" | "valueFormatter" | "axisFormatter" | "area" | "height" | "class" | "empty" | "emptyLabel" | "loading" | "option" | "readable" | "gradientSeries" | "status" | "ghost" | "children">, CartesianChartProps {
 		/** Fills the area under each line with a gradient down to transparent. */
 		area?: boolean;
 	}
@@ -19,4 +19,4 @@
 	const built = $derived(cartesian({ series, categories, kind: "line", area, valueFormatter, axisFormatter, rightValueFormatter, referenceLines, yMin, yMax, yStep, rightMin, rightMax, hideCategories, titleFormatter, onselect }));
 </script>
 
-<ChartCanvas {...rest} {...built} {height} class={className} {status} ghost="line" {emptyLabel} />
+<ChartCanvas readable {...rest} {...built} {height} class={className} {status} ghost="line" {emptyLabel} />

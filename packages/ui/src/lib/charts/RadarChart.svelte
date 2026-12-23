@@ -9,7 +9,7 @@
 	import type { RadarIndicator, RadarSeries } from "./types.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "indicators" | "series" | "height" | "class" | "option" | "children"> {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "indicators" | "series" | "height" | "class" | "option" | "readable" | "children"> {
 		indicators: RadarIndicator[];
 		series: RadarSeries[];
 		height?: string;
@@ -54,4 +54,4 @@
 	});
 </script>
 
-<ChartCanvas {...rest} {option} {height} class={className} />
+<ChartCanvas readable {...rest} {option} {height} class={className} />

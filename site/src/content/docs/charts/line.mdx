@@ -55,6 +55,7 @@ A `null` point leaves a gap, and `[low, high]` points draw a band.
 <Demo title="Real-time stream" description="Replace the data array and the chart updates in place." src={StreamSrc}><Stream client:visible /></Demo>
 
 <Props for="LineChart" rows={[
+  { name: "label", type: "string", description: "Names the picture; its data follows as a table for screen readers." },
   { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area?, format?, colors?, dots? }. dots keeps points drawn (all, or one flag per category). format writes that series in the tooltip. In data, null is a gap and [low, high] points draw a band." },
   { name: "categories", type: "string[]", description: "X-axis labels, one per data point." },
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats y-axis ticks and tooltip values." },
