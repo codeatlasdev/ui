@@ -17,7 +17,6 @@ export function useEChart(c: MountedChart): void {
 	// At this level so onDestroy can release them, whenever the import resolves.
 	let ec: typeof import("echarts/core") | null = null;
 	let ro: ResizeObserver | null = null;
-	let add: typeof import("./echarts.js").withTypes | null = null;
 
 	/** The option as ECharts gets it: `var()` resolved on this element (or the scope that does not hold it), then the area fills. */
 	function painted(): EChartsOption {
@@ -38,11 +37,11 @@ export function useEChart(c: MountedChart): void {
 	// ECharts is loaded by the first chart that has data on its way: an empty one never asks for it (#2235).
 	let started = false;
 	$effect(() => {
-		if (c.empty() || started) return;
+		// ECharts copies its layout handlers at `init`, so a series type has to be registered before it.
+		if (started || c.empty() || ![c.option().series].flat().length) return;
 		started = true;
-		void import("./echarts.js").then(async ({ default: echarts, register, withTypes }) => {
+		void import("./echarts.js").then(async ({ default: echarts, register }) => {
 			await register(c.option());
-			add = withTypes;
 			const container = c.container();
 			if (!container) return;
 			ec = echarts;
@@ -64,9 +63,7 @@ export function useEChart(c: MountedChart): void {
 	// read tokens through `trackTheme`, so they re-derive when the scheme/preset/style flips).
 	$effect(() => {
 		if (!chart) return;
-		const next = painted();
-		// A type this chart did not have yet is registered first.
-		add?.(next, () => chart?.setOption(next, { replaceMerge: ["series"], lazyUpdate: false }));
+		chart.setOption(painted(), { replaceMerge: ["series"], lazyUpdate: false });
 	});
 
 	onDestroy(() => {

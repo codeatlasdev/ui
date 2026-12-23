@@ -32,26 +32,13 @@ const loaders: Record<string, () => Promise<{ default: Parameters<typeof echarts
 	sankey: () => import("./register/sankey.js"),
 	candlestick: () => import("./register/candlestick.js"),
 };
-const loaded = new Set<string>();
 
-/** Registers the series types of `option`, then calls `draw`: at once when they all are. */
-export function withTypes(option: { series?: unknown }, draw: () => void): void {
-	const pending = register(option);
-	if (pending) void pending.then(draw);
-	else draw();
-}
-
-/** `undefined` when every type is registered, else when they will be. */
-export function register(option: { series?: unknown }): Promise<unknown> | undefined {
-	const types = [option.series]
-		.flat()
-		.map((s) => (s as { type?: string } | undefined)?.type ?? "")
-		.filter((type) => !loaded.has(type) && loaders[type]);
-	if (!types.length) return;
+/** Registers the series types `option` names; a chart must wait for it before `init`. */
+export function register(option: { series?: unknown }): Promise<unknown> {
 	return Promise.all(
-		types.map(async (type) => {
-			echarts.use((await loaders[type]()).default);
-			loaded.add(type);
+		[option.series].flat().map(async (s) => {
+			const type = (s as { type?: string } | undefined)?.type ?? "";
+			if (loaders[type]) echarts.use((await loaders[type]()).default);
 		})
 	);
 }
