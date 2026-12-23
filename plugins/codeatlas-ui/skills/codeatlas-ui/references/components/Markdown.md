@@ -15,6 +15,8 @@ Markdown: renders a Markdown source safely, also while it is still streaming in.
 | `size?` | `'default' \| 'compact'` | `'default'` | `compact` for a chat bubble: smaller headings, tighter spacing. |
 | `class?` | `string` | `''` |  |
 
+Snippets: `link` (`Snippet<[MarkdownLink]>`): Draws every link instead of the default `<a>`. Its `href` is already safe.
+
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 
 Forwards other attributes to `<div>`.

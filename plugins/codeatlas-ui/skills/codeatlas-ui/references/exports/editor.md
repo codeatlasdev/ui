@@ -53,7 +53,7 @@ function parseEmailDesign(input: unknown): EmailDesign
 Source → model. A `{{key}}` whose key is not in `variables` stays text.
 
 ```ts
-function parseRich(source: string, variables: readonly Variable[]): RichDoc
+function parseRich(source: string, variables: readonly Variable[], dialect?: RichDialect): RichDoc
 ```
 
 ## readableOn
@@ -101,7 +101,7 @@ const serializeEmailDesign: (d: EmailDesign) => string
 Model → source. Adjacent text with the same marks is one run.
 
 ```ts
-function serializeRich(doc: RichDoc): string
+function serializeRich(doc: RichDoc, dialect?: RichDialect): string
 ```
 
 ## variablesIn
@@ -121,6 +121,7 @@ function variablesIn(source: string): string[]
 | `EmailDesign` | `interface EmailDesign { settings: EmailSettings; blocks: Block[]; }` |  |
 | `EmailSettings` | `interface EmailSettings { subject: string; preheader: string; backgroundColor: string; canvasColor: string; textColor: string; accentColor: string; font: "sans" \| "serif" \| "mono"; }` |  |
 | `EngineLoader` | `type EngineLoader = () => Promise<readonly unknown[]>;` | Returns the three modules, in any order: `() => Promise.all([import("lexical"), import("@lexical/rich-text"), import("@lexical/history")])`. |
+| `RichDialect` | `type RichDialect = "markdown" \| "chat";` | How the saved text is written: `markdown` (default) or `chat` (`*bold*`, `_italic_`, `~strike~`). |
 | `RichDoc` | `type RichDoc = RichSeg[][];` | One array per paragraph. |
 | `RichSeg` | `type RichSeg = ({ t: "text"; v: string } \| { t: "var"; key: string }) & Marks;` |  |
 | `Variable` | `interface Variable { key: string; label: string; description?: string; }` |  |

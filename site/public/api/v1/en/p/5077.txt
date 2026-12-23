@@ -1,0 +1,11 @@
+Use @codeatlasdev/ui demo #5077 "Tool trace" (display/ai-chat).
+What it shows: The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call. When to use: An assistant reply that ran several tools and should not push the answer off screen.
+Spec:
+- `<ToolTrace {parts}` with four calls, three done with `durationMs` and one `cancelled`
+- `label={(part) => names[part.name]}` gives each call its human name
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5077 Tool trace → file, what changed, https://ui.codeatlas.com.br/docs/display/ai-chat#tool-trace; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5077.txt   Components API: ca-ui-mcp get_component(ToolTrace)

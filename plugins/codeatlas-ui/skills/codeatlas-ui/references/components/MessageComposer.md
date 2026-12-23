@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("MessageComposer")` (MC
 | `sendLabel?` | `string` |  | The accessible name of the send button while there is something to send. Default: "Send", or "Save note". |
 | `maxRows?` | `number` | `8` | Rows the field grows to before it scrolls. |
 | `sendOn?` | `'enter' \| 'mod-enter' \| 'auto'` | `'auto'` | `enter`, `mod-enter` or `auto` (see above). |
-| `onsend?` | `(text: string, files: File[]) => void` |  | Send pressed or the shortcut used. Receives the trimmed text and the files. Not called for an empty message. |
+| `onsend?` | `(text: string, files: File[]) => unknown` |  | Send pressed or the shortcut used. Receives the trimmed text and the files. Not called for an empty message. Return `false`, or a promise that rejects or resolves `false`, to keep everything; a promise keeps it until it resolves. Any other return clears at once. |
 | `ontyping?` | `() => void` |  | The person is typing: at once, then at most every `typingEvery` ms while they keep going. |
 | `typingEvery?` | `number` | `8000` | Minimum gap between `ontyping` calls, in ms. |
 | `draftKey?` | `string` |  | Keep the text per key (a conversation id) in local storage. |
@@ -36,13 +36,13 @@ The installed package outranks this file: `get_component("MessageComposer")` (MC
 | `keyboardAware?` | `boolean` | `true` | Pad the bottom by the on-screen keyboard (`keyboardAware`). Default true. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `banner`: Above the row: a `ComposerReply`.; `attachments`: In the attachment strip, after the files: uploads you track yourself (`ComposerAttachment`).; `leading`: Before the field (a "+" tools menu).; `trailing`: After the field, before send (an `EmojiButton`).; `option` (`Snippet<[ComposerSuggestion]>`): The suggestion row. Default: the label, and the hint after it.
+Snippets: `banner`: Above the row: a `ComposerReply`.; `attachments`: In the attachment strip, after the files: uploads you track yourself (`ComposerAttachment`).; `leading`: Before the field (a "+" tools menu).; `trailing`: After the field, before send (an `EmojiButton`).; `footer` (`Snippet<[{ canSend: boolean; pending: boolean; send: () => void }]>`): A row under a full-width field, with `leading`, the attach button and `trailing`; replaces the send button.; `option` (`Snippet<[ComposerSuggestion]>`): The suggestion row. Default: the label, and the hint after it.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'placeholder' \| 'class' \| 'role' \| 'aria-label'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-composer` `ca-composer__btn` `ca-composer__btn--send` `ca-composer__caret` `ca-composer__count` `ca-composer__count--low` `ca-composer__field` `ca-composer__grow` `ca-composer__grow-in` `ca-composer__input` `ca-composer__list` `ca-composer__note` `ca-composer__opt` `ca-composer__opt-hint` `ca-composer__opt-label` `ca-composer__row` `ca-composer__strip`
+Parts: `ca-composer` `ca-composer__btn` `ca-composer__btn--send` `ca-composer__caret` `ca-composer__count` `ca-composer__count--low` `ca-composer__end` `ca-composer__field` `ca-composer__footer` `ca-composer__grow` `ca-composer__grow-in` `ca-composer__input` `ca-composer__list` `ca-composer__note` `ca-composer__opt` `ca-composer__opt-hint` `ca-composer__opt-label` `ca-composer__row` `ca-composer__strip`
 
 Internal (may change in any release): `ca-composer-open`
 

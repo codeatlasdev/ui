@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 458,
+	"count": 461,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,18 +8,18 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 419,
+			"component": 422,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 30,
-			"component/display": 83,
+			"component/display": 84,
 			"component/feedback": 44,
 			"component/foundation": 19,
-			"component/input": 105,
+			"component/input": 106,
 			"component/layout": 77,
 			"component/map": 1,
-			"component/navigation": 41,
+			"component/navigation": 42,
 			"component/surface": 19,
 			"motion/ambient": 7,
 			"motion/basics": 1,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 441,
+			"default": 444,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 277
+			"subtle": 280
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 41,
 			"hover": 85,
-			"keyboard": 330,
+			"keyboard": 333,
 			"none": 85,
-			"press": 285,
+			"press": 288,
 			"scroll": 25
 		},
 		"layout": {
@@ -60,26 +60,26 @@
 			"overlay": 54,
 			"single-column": 144,
 			"split": 21,
-			"stack": 179,
+			"stack": 182,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 456,
+			"both": 459,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 383
+			"regular": 386
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 458,
+			"css": 461,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 418,
+			"css": 421,
 			"js-light": 40
 		},
 		"component": {
@@ -105,7 +105,7 @@
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 128,
+			"Button": 129,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -146,6 +146,7 @@
 			"DatePicker": 2,
 			"DateRangePicker": 1,
 			"Dialog": 7,
+			"DictationButton": 1,
 			"DirtyGuardDialog": 1,
 			"Divider": 4,
 			"DndLayer": 3,
@@ -174,6 +175,7 @@
 			"FileUpload": 3,
 			"FilterBar": 1,
 			"FilterGroup": 3,
+			"FindBar": 1,
 			"Flex": 23,
 			"FloatingWindow": 1,
 			"FormSection": 6,
@@ -209,7 +211,7 @@
 			"MenubarMenu": 2,
 			"MenuHost": 1,
 			"MessageBubble": 5,
-			"MessageComposer": 2,
+			"MessageComposer": 3,
 			"MessageRow": 2,
 			"MethodBadge": 1,
 			"Minimap": 1,
@@ -304,11 +306,12 @@
 			"ToggleGroup": 2,
 			"Toolbar": 3,
 			"Tooltip": 4,
+			"ToolTrace": 1,
 			"TrendLine": 1,
 			"Turnstile": 1,
 			"TypingIndicator": 2,
 			"UserCell": 5,
-			"VirtualList": 2,
+			"VirtualList": 3,
 			"Whiteboard": 1
 		}
 	},
@@ -770,6 +773,9 @@
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["keyboard","press"],"layout":"split","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AsideSplit","Badge","Card","FormSection","PropertyList","PropertyRow","TextField"],"aliases":["two columns","side column","record summary","sticky sidebar"],"related":["600"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5073","path":"layout/aside-split/RecordTab","title":"A record's tab","summary":"The tab of a deal: a form section and a summary aside that repeats the names as they are typed.","use":"A region of a page (a tab, a step) that needs a companion column of its own.","tags":["aside","split","layout","record","sticky","summary"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","hover","keyboard","scroll"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Avatar","ConversationItem","FeedList"],"aliases":["conversation list","chat list","inbox list","selectable list","thread picker"],"related":["5065"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5074","path":"display/feed-list/Conversations","title":"Conversation list","summary":"A conversation list that fills its pane: coloured avatars, unread counts, one row selected, older chats loaded at the end.","use":"The master column of an inbox, a support desk or a chat app: pick one conversation with the mouse or the keyboard.","tags":["feed-list","conversation-item","inbox","listbox","avatar"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FloatingWindow","Text"],"aliases":["floating panel","draggable window","assistant window","picture in picture panel"],"related":["090","5069"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5075","path":"feedback/floating-window/Assistant","title":"Assistant window","summary":"A button that opens a floating assistant window with two lines of help, draggable, resizable, expandable and minimisable.","use":"An assistant, a help panel or a tool palette that stays open while the user works on the page behind it.","tags":["floating-window","assistant","drag","resize","dock","non-modal"],"names":[]},
-		{"kind":"component","subtype":"feedback","tech":["css"],"cost":"css","components":["Button","PrintViewer","Switch"],"aliases":["print preview","print dialog"],"related":["242"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"split","colorMode":"both","density":"regular","id":"5076","path":"feedback/print-viewer/Basic","title":"Basic","summary":"A full-screen print preview of a short order, with a switch that shows or hides the prices.","use":"Checking a document and choosing its options before printing it.","tags":["print","preview","document","modal","options"],"names":[]}
+		{"kind":"component","subtype":"feedback","tech":["css"],"cost":"css","components":["Button","PrintViewer","Switch"],"aliases":["print preview","print dialog"],"related":["242"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"split","colorMode":"both","density":"regular","id":"5076","path":"feedback/print-viewer/Basic","title":"Basic","summary":"A full-screen print preview of a short order, with a switch that shows or hides the prices.","use":"Checking a document and choosing its options before printing it.","tags":["print","preview","document","modal","options"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["ToolTrace"],"aliases":["tool steps","agent activity","collapsed tool calls"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5077","path":"display/ai-chat/Trace","title":"Tool trace","summary":"The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.","use":"An assistant reply that ran several tools and should not push the answer off screen.","tags":["assistant","tool call","trace","steps","chat"],"names":[]},
+		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FindBar","VirtualList"],"aliases":["find in page","search in chat","match highlight"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5078","path":"display/find-bar/Messages","title":"Find in messages","summary":"A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.","use":"A long chat, log or document where the browser's own find only sees the rows on screen.","tags":["find","search","highlight","chat","virtual list"],"names":[]},
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]}
 	]
 }

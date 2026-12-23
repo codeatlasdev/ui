@@ -20,3 +20,5 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'ontoggle' \| 'class' \| 'ro
 Forwards other attributes to `<div>`.
 
 Parts: `ca-reactions` `ca-reactions__chip` `ca-reactions__chip--mine` `ca-reactions__count`
+
+Internal (may change in any release): `ca-x-reaction-glyph`

@@ -1,0 +1,34 @@
+<!-- @codeatlasdev/ui demo #5078 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/find-bar#find-in-messages -->
+Element: #5078 Find in messages (display/find-bar)
+What it shows: A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.
+When to use: A long chat, log or document where the browser's own find only sees the rows on screen.
+Spec:
+- `<FindBar` with `texts` for every message, `container={scroller}`, `onjump` calling `scrollToKey` and `bind:open`
+- Each row carries `data-ca-find-key={m.id}`, which draws the current match apart
+Tags: find, search, highlight, chat, virtual list
+Needs: @codeatlasdev/ui@5.1.0
+Components: Button, FindBar, VirtualList
+Live demo: https://ui.codeatlas.com.br/docs/display/find-bar#find-in-messages
+
+<script lang="ts">
+  import { Button, FindBar, VirtualList } from "@codeatlasdev/ui";
+
+  const messages = Array.from({ length: 200 }, (_, i) => ({
+    id: i,
+    text: i % 17 === 0 ? `Order ${i}: João asked about the delivery.` : `Message ${i}`,
+  }));
+  let list = $state<{ scrollToKey(key: string | number): Promise<boolean> }>();
+  let scroller = $state<HTMLElement | null>(null);
+  let open = $state(false);
+</script>
+
+<Button variant="outlined" onclick={() => (open = true)}>Find in messages</Button>
+<FindBar
+  texts={messages.map((m) => ({ key: m.id, text: m.text }))}
+  container={scroller}
+  onjump={(key) => list?.scrollToKey(key)}
+  bind:open
+/>
+<VirtualList bind:this={list} bind:scroller items={messages} getKey={(m) => m.id} label="Messages" height="16rem">
+  {#snippet item(m)}<p data-ca-find-key={m.id}>{m.text}</p>{/snippet}
+</VirtualList>

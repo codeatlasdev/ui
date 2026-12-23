@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 458,
+	"count": 461,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5072",
-			"count": 105
+			"last": "5079",
+			"count": 106
 		},
 		{
 			"slug": "surfaces",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5074",
-			"count": 78
+			"last": "5078",
+			"count": 80
 		},
 		{
 			"slug": "navigation",
@@ -41062,6 +41062,248 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/print-viewer#basic",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5077",
+			"group": "display",
+			"page": "ai-chat",
+			"variant": "Trace",
+			"slug": "tool-trace",
+			"title": "Tool trace",
+			"description": "Four calls of one turn, the last one stopped.",
+			"summary": "The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.",
+			"use": "An assistant reply that ran several tools and should not push the answer off screen.",
+			"spec": [
+				"`<ToolTrace {parts}` with four calls, three done with `durationMs` and one `cancelled`",
+				"`label={(part) => names[part.name]}` gives each call its human name"
+			],
+			"tags": [
+				"assistant",
+				"tool call",
+				"trace",
+				"steps",
+				"chat"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"ToolTrace"
+				],
+				"aliases": [
+					"tool steps",
+					"agent activity",
+					"collapsed tool calls"
+				],
+				"related": [
+					"5047"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-22",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"ToolTrace"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"ToolTrace"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/ai-chat#tool-trace",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5078",
+			"group": "display",
+			"page": "find-bar",
+			"variant": "Messages",
+			"slug": "find-in-messages",
+			"title": "Find in messages",
+			"description": "200 windowed messages; Mod+F or the button opens the bar.",
+			"summary": "A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.",
+			"use": "A long chat, log or document where the browser's own find only sees the rows on screen.",
+			"spec": [
+				"`<FindBar` with `texts` for every message, `container={scroller}`, `onjump` calling `scrollToKey` and `bind:open`",
+				"Each row carries `data-ca-find-key={m.id}`, which draws the current match apart"
+			],
+			"tags": [
+				"find",
+				"search",
+				"highlight",
+				"chat",
+				"virtual list"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "navigation",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Button",
+					"FindBar",
+					"VirtualList"
+				],
+				"aliases": [
+					"find in page",
+					"search in chat",
+					"match highlight"
+				],
+				"related": [
+					"5047"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-22",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Button",
+				"FindBar",
+				"VirtualList"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Button",
+						"FindBar",
+						"VirtualList"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/find-bar#find-in-messages",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5079",
+			"group": "inputs",
+			"page": "dictation-button",
+			"variant": "Composer",
+			"slug": "dictate-a-message",
+			"title": "Dictate a message",
+			"description": "Speech is appended to the composer's text.",
+			"summary": "A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.",
+			"use": "A chat or note field where people may speak instead of type, in browsers with speech recognition.",
+			"spec": [
+				"`<DictationButton bind:value lang=\"en-US\" />` in the `trailing` snippet of `<MessageComposer bind:value`"
+			],
+			"tags": [
+				"dictation",
+				"speech to text",
+				"microphone",
+				"composer",
+				"voice"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"DictationButton",
+					"MessageComposer"
+				],
+				"aliases": [
+					"voice input",
+					"speech recognition",
+					"mic button"
+				],
+				"related": [
+					"5047"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-22",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"DictationButton",
+				"MessageComposer"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"DictationButton",
+						"MessageComposer"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]

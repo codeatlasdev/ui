@@ -1,0 +1,11 @@
+Use @codeatlasdev/ui demo #5078 "Find in messages" (display/find-bar).
+What it shows: A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents. When to use: A long chat, log or document where the browser's own find only sees the rows on screen.
+Spec:
+- `<FindBar` with `texts` for every message, `container={scroller}`, `onjump` calling `scrollToKey` and `bind:open`
+- Each row carries `data-ca-find-key={m.id}`, which draws the current match apart
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5078 Find in messages → file, what changed, https://ui.codeatlas.com.br/docs/display/find-bar#find-in-messages; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5078.txt   Components API: ca-ui-mcp get_component(Button)

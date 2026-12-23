@@ -111,6 +111,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [DateRangePicker](./components/DateRangePicker.md) | `@codeatlasdev/ui` |  |
 | [DeviceList](./components/DeviceList.md) | `@codeatlasdev/ui` |  |
 | [Dialog](./components/Dialog.md) | `@codeatlasdev/ui` | Dialog: second-layer modal. |
+| [DictationButton](./components/DictationButton.md) | `@codeatlasdev/ui` |  |
 | [DiffBars](./components/DiffBars.md) | `@codeatlasdev/ui` | DiffBars: gains above the axis, losses below it, one column per period, on one shared scale. |
 | [DirtyGuardDialog](./components/DirtyGuardDialog.md) | `@codeatlasdev/ui` |  |
 | [DisplayOptions](./components/DisplayOptions.md) | `@codeatlasdev/ui` |  |
@@ -152,6 +153,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [FileUpload](./components/FileUpload.md) | `@codeatlasdev/ui` |  |
 | [FilterBar](./components/FilterBar.md) | `@codeatlasdev/ui` |  |
 | [FilterGroup](./components/FilterGroup.md) | `@codeatlasdev/ui` | FilterGroup: inline filter chips for list toolbars. |
+| [FindBar](./components/FindBar.md) | `@codeatlasdev/ui` |  |
 | [Flex](./components/Flex.md) | `@codeatlasdev/ui` | Flex — flex container. |
 | [FloatingWindow](./components/FloatingWindow.md) | `@codeatlasdev/ui` |  |
 | [FlowEditor](./components/FlowEditor.md) | `@codeatlasdev/ui/canvas/flow` |  |
@@ -380,6 +382,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [Toolbar](./components/Toolbar.md) | `@codeatlasdev/ui` |  |
 | [ToolCallCard](./components/ToolCallCard.md) | `@codeatlasdev/ui` |  |
 | [Tooltip](./components/Tooltip.md) | `@codeatlasdev/ui` |  |
+| [ToolTrace](./components/ToolTrace.md) | `@codeatlasdev/ui` |  |
 | [TopNav](./components/TopNav.md) | `@codeatlasdev/ui` |  |
 | [Tour](./components/Tour.md) | `@codeatlasdev/ui` |  |
 | [TrackPreview](./components/TrackPreview.md) | `@codeatlasdev/ui/media` |  |

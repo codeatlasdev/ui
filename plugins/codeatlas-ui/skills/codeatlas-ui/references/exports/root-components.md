@@ -377,14 +377,14 @@ function writeDraft(key: string, text: string): void
 |---|---|---|
 | `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `Align` | `type Align = (typeof ALIGN)[number];` |  |
-| `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; readonly pending: readonly string[]; }` |  |
+| `ApprovalGate` | `interface ApprovalGate { wait(callId: string): Promise<ToolApproved \| ToolDenied>; run<R>(callId: string, execute: () => R \| Promise<R>): Promise<R \| ToolDenied>; approve(callId: string): void; deny(callId: string): void; hold?(callId: string): () => void; readonly pending: readonly string[]; }` |  |
 | `AvailabilityInterval` | `interface AvailabilityInterval { from: Date \| number \| string; to: Date \| number \| string; status: AvailabilityStatus; }` |  |
 | `AvailabilitySegment` | `interface AvailabilitySegment { status: AvailabilityStatus \| "gap"; from: number; to: number; share: number; }` |  |
 | `AvailabilityStatus` | `type AvailabilityStatus = "up" \| "degraded" \| "down";` |  |
 | `ButtonVariant` | `type ButtonVariant = "filled" \| "glass" \| "outlined" \| "ghost";` | The variants Button and IconButton share (#1233). `ghost` is the background-less one on both; `Button` adds `destructive`. Each also accepts `text` until the next major, as a deprecated alias of `ghost` (it was IconButton's name for it): the component renders `ghost` (IconButton also warns once in dev). |
 | `ChatErrorCode` | `type ChatErrorCode = "run_in_progress" \| "rate_limited" \| "network" \| "timeout" \| "unknown";` |  |
 | `ChatSource` | `interface ChatSource { title: string; url?: string; }` |  |
-| `ChatThread` | `interface ChatThread { id: string; title: string; updatedAt?: Date \| string \| number; }` |  |
+| `ChatThread` | `interface ChatThread { id: string; title: string; preview?: string; updatedAt?: Date \| string \| number; }` |  |
 | `Columns` | `type Columns = (typeof COLUMNS)[number] \| `${(typeof COLUMNS)[number]}`;` |  |
 | `ComposerSuggestion` | `interface ComposerSuggestion { id: string \| number; label: string; hint?: string; }` | What a trigger's `items` returns and the list shows: an id, the text to show and insert, anything else you carry. |
 | `ComposerTrigger` | `interface ComposerTrigger<T extends ComposerSuggestion = ComposerSuggestion> { char: string; items(query: string): readonly T[] \| Promise<readonly T[]>; insert?(item: T): string; onselect?(item: T): void; label?: string; minQuery?: number; }` | One autocomplete: typing `char` at the start of a word opens a list of `items(query)`. Choosing one replaces the typed `char` + query with `insert(item)`, by default `char + label + " "`. Return a token the app can serialize instead (`<@42> `): the field then holds the token, and the app renders it when it shows the message. |
@@ -449,6 +449,7 @@ function writeDraft(key: string, text: string): void
 | `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RailTooltipProps` | `interface RailTooltipProps { modules: NavModule[]; dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). |
+| `Reaction` | `interface Reaction { emoji: string; count?: number; mine?: boolean; icon?: Snippet; label?: string; }` | One chip of a `ReactionBar`. |
 | `ReleaseChange` | `interface ReleaseChange { type?: "new" \| "improved" \| "fixed" \| "removed"; text: string; }` |  |
 | `ReleaseNote` | `interface ReleaseNote { version: string; date: string \| Date; title?: string; body?: string; changes?: ReleaseChange[]; }` | One release of the product. |
 | `Responsive` | `type Responsive<T> = T \| ({ base?: T } & { [B in Breakpoint]?: T });` | A value, or one value per breakpoint: `{ base: "2", md: "6" }`. A breakpoint applies from its width up. |
@@ -461,10 +462,10 @@ function writeDraft(key: string, text: string): void
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
 | `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
 | `ToolDenied` | `interface ToolDenied { denied: true; }` | The result a denied tool call hands back to the model. |
-| `ToolPart` | `interface ToolPart { name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; }` |  |
+| `ToolPart` | `interface ToolPart { name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; durationMs?: number; }` |  |
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
 | `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
-| `ToolState` | `type ToolState = "pending" \| "running" \| "awaiting_approval" \| "done" \| "error";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
+| `ToolState` | `type ToolState = \| "pending" \| "running" \| "awaiting_approval" \| "done" \| "error" \| "cancelled";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
 | `UseDisplayOptionsConfig` | `interface UseDisplayOptionsConfig<V extends DisplayValue> { userId?: string; storage?: DisplayStorage; version?: number; migrate?: (stored: unknown, from: number) => unknown; parse?: (raw: unknown) => V \| undefined; }` |  |
 
 ### ActiveFilter
@@ -483,6 +484,7 @@ function writeDraft(key: string, text: string): void
 | `run` | `(callId: string, execute: () => R \| Promise<R>) => Promise<R \| ToolDenied>` | Holds `execute` back until the call is approved: resolves with its result, or with `{ denied: true }` (and never calls it) when the user denies. Hand the result to the model as the tool result. |
 | `approve` | `(callId: string) => void` |  |
 | `deny` | `(callId: string) => void` |  |
+| `hold?` | `(callId: string) => () => void` | Refuses `approve` for `callId` (a proposal that expired) until the returned function runs; `deny` still answers. An `ApprovalCard` with `approveDisabled` holds its own call. |
 | `pending` | `readonly string[]` | Calls that wait for an answer now. |
 
 ### AvailabilityInterval
@@ -515,6 +517,7 @@ function writeDraft(key: string, text: string): void
 |---|---|---|
 | `id` | `string` |  |
 | `title` | `string` |  |
+| `preview?` | `string` | A second line on the row, for example the last message. "Responding" replaces it while the thread answers. |
 | `updatedAt?` | `Date \| string \| number` | Last activity: groups the thread under Today, Yesterday or Earlier. |
 
 ### ComposerSuggestion
@@ -943,6 +946,16 @@ function writeDraft(key: string, text: string): void
 | `dock` | `HTMLElement \| null` | The rail dock, which the tooltip listens on and anchors to the icon under the pointer or focus. |
 | `delay?` | `number` | Hover delay in ms. Default 400; moving from one icon to the next opens at once. |
 
+### Reaction
+
+| Field | Type | Notes |
+|---|---|---|
+| `emoji` | `string` | The character shown, and the key `ontoggle` receives. |
+| `count?` | `number` |  |
+| `mine?` | `boolean` |  |
+| `icon?` | `Snippet` | Drawn instead of the `emoji` string (a fixed set of icon reactions). |
+| `label?` | `string` | Its accessible name. Default: `emoji`. |
+
 ### ReleaseChange
 
 | Field | Type | Notes |
@@ -1000,6 +1013,7 @@ function writeDraft(key: string, text: string): void
 | `input?` | `unknown` |  |
 | `output?` | `unknown` |  |
 | `errorText?` | `string` | Message of a failed call (`output-error`). |
+| `durationMs?` | `number` | How long the call took, in milliseconds. |
 
 ### UseDisplayOptionsConfig
 
