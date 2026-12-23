@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #340 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro#magnetic-button -->
+<!-- @codeatlasdev/ui demo #340 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro-interactions#magnetic-button -->
 Element: #340 Magnetic button (motion/micro)
 What it shows: A pill button that leans toward the pointer inside a 72px range, pulled by a Spring and released on leave.
 When to use: Primary call to action on a landing page or hero where the button should feel attracted to the cursor.
@@ -16,7 +16,7 @@ Names: Magnetic button | Botão magnético | Bouton magnétique
 Tags: motion, magnetic, button, hover, spring, pointer
 Needs: @codeatlasdev/ui@5.1.0
 Components: MotionStage
-Live demo: https://ui.codeatlas.com.br/docs/motion/micro#magnetic-button
+Live demo: https://ui.codeatlas.com.br/docs/motion/micro-interactions#magnetic-button
 
 <script lang="ts">
   import { MotionStage } from '@codeatlasdev/ui';

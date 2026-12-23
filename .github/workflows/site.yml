@@ -23,7 +23,9 @@ jobs:
       url: https://ui.codeatlas.com.br
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # The sitemap dates each page by the last commit of its file.
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
         # OG cards are rendered with Chromium at build time.

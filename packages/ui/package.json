@@ -4,7 +4,7 @@
 	"description": "Svelte 5 UI library and design system for SvelteKit and Astro: 380+ accessible components, full page templates, OKLCH themes from one brand color, and an MCP server so coding agents use the real API.",
 	"license": "MIT",
 	"author": "codeatlasdev",
-	"homepage": "https://github.com/codeatlasdev/ui#readme",
+	"homepage": "https://ui.codeatlas.com.br",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/codeatlasdev/ui.git",

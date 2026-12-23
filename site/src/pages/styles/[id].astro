@@ -35,7 +35,7 @@ const AXIS_LABEL = { type: "Type", colour: "Colour", shape: "Shape", depth: "Dep
 const others = STYLE_LIST.filter((s) => s.id !== doc.id);
 ---
 <Base
-	title={`${doc.name} style`}
+	title={`${doc.name} design style`}
 	description={`${doc.tagline} Origin, traits, do and don't, accessibility pitfalls, before and after on real components, the ThemeOptions recipe and a prompt for your AI. This page is rendered in the ${doc.name} style.`}
 >
 	<SiteHeader client:load sections={SECTIONS} active="styles" pathname={Astro.url.pathname} />

@@ -299,7 +299,7 @@ const demos: GalleryItem[] = catalog.elements.map((e) => ({
 	tags: e.tags,
 	components: e.components,
 	path: `${e.group}/${e.page}/${e.variant}`,
-	docs: new URL(e.demo).pathname + new URL(e.demo).hash,
+	docs: `${new URL(e.demo).pathname}/${new URL(e.demo).hash}`,
 	beta: false,
 	motion: e.group === "motion",
 }));

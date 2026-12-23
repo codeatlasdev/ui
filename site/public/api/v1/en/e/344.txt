@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #344 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro#hold-to-confirm -->
+<!-- @codeatlasdev/ui demo #344 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/motion/micro-interactions#hold-to-confirm -->
 Element: #344 Hold to confirm (motion/micro)
 What it shows: A destructive button that only fires after a 1.2 second hold, filling a progress ring; releasing early cancels and drains the ring. Space and Enter work the same way.
 When to use: Deleting data, sending money or any action that must be deliberate without a confirmation dialog.
@@ -15,7 +15,7 @@ Names: Hold to confirm | Press and hold | Segurar para confirmar | Maintenir pou
 Tags: motion, hold, confirm, progress, button, destructive
 Needs: @codeatlasdev/ui@5.1.0
 Components: MotionStage
-Live demo: https://ui.codeatlas.com.br/docs/motion/micro#hold-to-confirm
+Live demo: https://ui.codeatlas.com.br/docs/motion/micro-interactions#hold-to-confirm
 
 <script lang="ts">
   import { MotionStage, announce } from '@codeatlasdev/ui';

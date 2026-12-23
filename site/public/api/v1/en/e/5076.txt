@@ -1,5 +1,5 @@
-<!-- @codeatlasdev/ui demo #5076 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/print-viewer#basic -->
-Element: #5076 Basic (feedback/print-viewer)
+<!-- @codeatlasdev/ui demo #5076 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/print-viewer#order-preview -->
+Element: #5076 Order preview (feedback/print-viewer)
 What it shows: A full-screen print preview of a short order, with a switch that shows or hides the prices.
 When to use: Checking a document and choosing its options before printing it.
 Spec:
@@ -10,7 +10,7 @@ Spec:
 Tags: print, preview, document, modal, options
 Needs: @codeatlasdev/ui@5.1.0
 Components: Button, Switch, PrintViewer
-Live demo: https://ui.codeatlas.com.br/docs/feedback/print-viewer#basic
+Live demo: https://ui.codeatlas.com.br/docs/feedback/print-viewer#order-preview
 
 <script lang="ts">
   import { Button, Switch } from '@codeatlasdev/ui';

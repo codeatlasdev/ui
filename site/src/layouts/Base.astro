@@ -6,6 +6,7 @@ import { iconLinks, serializeJsonLd } from "@codeatlasdev/ui/seo";
 import "@codeatlasdev/ui/styles/global.css";
 import "@codeatlasdev/ui/styles/marks.css";
 import { brand } from "~/generated/brand";
+import { fullTitle } from "~/lib/page-title";
 import "~/styles/site.css";
 import "~/styles/sketch.css";
 
@@ -26,7 +27,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // A version path has dots (`/changelog/4.6.0/`): the card name keeps only [a-z0-9-], one card per page.
 const slug = Astro.url.pathname.replace(/^\/|\/$/g, "").replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase() || "home";
 const ogImage = new URL(`/brand/og/${slug}.png`, Astro.site).href;
-const fullTitle = title === "CodeAtlas UI" ? title : `${title} · CodeAtlas UI`;
 const ld = jsonLd && serializeJsonLd(jsonLd);
 ---
 <!doctype html>
@@ -34,22 +34,22 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-		<title>{fullTitle}</title>
+		<title>{fullTitle(title)}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
 		<meta name="robots" content={noindex ? "noindex,nofollow" : "index,follow,max-image-preview:large"} />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="CodeAtlas UI" />
-		<meta property="og:title" content={fullTitle} />
+		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:image" content={ogImage} />
 		<meta property="og:image:type" content="image/png" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content={fullTitle} />
+		<meta property="og:image:alt" content={title} />
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />
 		<Fragment set:html={iconLinks(brand)} />

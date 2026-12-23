@@ -4,14 +4,14 @@ date: "2026-12-22"
 headline: "The first prompt gives a screen with life"
 lede: "Several apps moved to 5.1.0 and wrote down everything that got in the way. 5.2.0 answers that list. A screen an AI writes from one sentence now has a colour per kind of thing, a line that says what is waiting and something beside the table. The audit reports the small mistakes a person notices at once: a word cut in two, a bar the text shows through, fields that touch, a screen that is mostly empty. And the library tells you which release fixed each workaround you carry, so you know when to delete it."
 hero: hero-5-2-0
-description: "@codeatlasdev/ui 5.2.0: a categorical palette and recipes that give a first prompt a screen with life, twelve new audit and check rules, words and numbers that stay whole, opaque bars, a shell that measures itself, conversation lists, and workarounds that name the release with the fix."
+description: "@codeatlasdev/ui 5.2.0: a categorical palette and recipes that give a first prompt a screen with life, fourteen new audit and check rules, charts and fields redrawn, words and numbers that stay whole, opaque bars, a shell that measures itself, conversation lists, and workarounds that name the release with the fix."
 highlights:
   - id: life
     title: A first prompt gives a screen with life
     summary: "Eight colours for the kinds of things in your app, recipes that say what is waiting, and a warning when a screen has no colour of its own."
   - id: audit
     title: The audit sees what bothers people
-    summary: "Twelve new rules, 1920 px beside the four widths it had, an installed Chrome instead of Playwright, and one attribute to accept a finding with its reason."
+    summary: "Fourteen new rules, 1920 px beside the four widths it had, an installed Chrome instead of Playwright, and one attribute to accept a finding with its reason."
   - id: whole
     title: Words stay whole, bars hide what is under them
     summary: "A pill, a number and a tab label never break inside a word, and a style with no blur always has opaque bars."
@@ -21,20 +21,32 @@ highlights:
   - id: work
     title: Inboxes, records and forms for real work
     summary: "A conversation list with one listbox, an aside for any region, a value copied with one click, and forms that answer when you leave a field."
+  - id: charts
+    title: Charts you can read while you point at them
+    summary: "Bars and lines in one chart, a right axis, reference lines, a click with a keyboard path, and tooltips that no longer cover the number."
+  - id: fields
+    title: Fields with a lighter box
+    summary: "A soft outline with a firm lower edge, a hover on every field, and an error that no longer looks like focus."
   - id: workarounds
     title: Know when to delete a workaround
     summary: "Each marker names the release with its fix and what to use instead, and a build of main can be installed before the release."
 headlineNumbers:
-  - value: "60"
+  - value: "155"
     label: Issues answered
-    note: "Distinct issue numbers cited by the changesets of this release, counted on 2026-12-22. Most came from moving apps to 5.1.0."
-  - value: "12"
+    note: "Distinct issue numbers cited by the changesets of this release, counted on 2026-12-22. None was closed before 5.1.0 was tagged."
+  - value: "14"
     label: New rules
-    note: "142 rules in @codeatlasdev/ui/rules on main against 130 at the 5.1.0 tag: nine measured on the rendered page, three read from the source."
+    note: "144 rules in @codeatlasdev/ui/rules against 130 at the 5.1.0 tag: eleven measured on the rendered page, three read from the source."
   - value: "52 of 52"
     label: Runs where Back lands right
     note: "A dialog that opens as another closes, or closes and navigates, in a real SvelteKit app, production build, Chromium and WebKit at 1280 and 390 px (#2208, #2209). Before the fix, both cases failed in Chromium every time."
 behaviour:
+  - title: "Fields look different"
+    body: "The hard outline on four sides is now a soft one with a firm lower edge, and prefixes and steppers lost their own boxes. A checked checkbox takes the colour of a switch."
+    fix: "Nothing, or components.field.variant: 'outlined' in the theme for the full outline."
+  - title: "On a phone, a lone secondary action moves to the bar"
+    body: "Inside AppShellLayout, the secondary actions of a Screen go beside the title: one with an icon as an icon button, the others in a More menu."
+    fix: "Give every secondary action an icon. Development warns when a phone hides one for the lack of it."
   - title: "A raw button has no gray look"
     body: "The reset clears the browser's gray fill and bevel of a <button> and of button inputs. It keeps the size, and sits in the lowest CSS layer, so any rule of yours wins."
     fix: "Nothing, or use Button where the gray box was the only sign that it is a button."
@@ -42,7 +54,7 @@ behaviour:
     body: "With a preset of your own, TopNav, StickyActions and the shell's bars were translucent with no blur. They are opaque now in solid, flat, outlined, neumorphic, clay and tonal."
     fix: "Nothing. For a translucent bar, use the glass or frosted style."
   - title: "The audit finds more"
-    body: "Twelve new rules, two that no tool ran before (dead-area, long-page) and 1920 px. A screen that passed on 5.1.0 may have findings now."
+    body: "Fourteen new rules, text contrast measured on the page, two that no tool ran before (dead-area, long-page) and 1920 px. A screen that passed on 5.1.0 may have findings now."
     fix: "Fix them, narrow the widths with --viewports, or accept one with data-ca-audit-ignore and its reason."
   - title: "A loading button is aria-disabled, not disabled"
     body: "The native attribute dropped the keyboard focus on the page. Clicks and submits are still refused."
@@ -110,7 +122,11 @@ The audit was good at what a specification says and blind to what a person sees 
 | `mixed-language` | "Save changes" on a screen in Portuguese, or an `<html lang>` that is not its language |
 | `token-kind` | `color: var(--ca-text-caption)`: a font where a colour goes, which the browser drops in silence |
 | `formatter-locale` | `formatDate(x)` writing "Nov 28, 2026" in an app that is in Portuguese |
+| `accessible-name` | a button, a link, a field or an image with no name for a screen reader |
+| `lone-action` | a phone's first row spent on one small button |
 | `missing-prop` | a component without a prop it requires: four numbers on a dashboard with no name |
+
+`contrast-text` now measures the text of the rendered page against what is painted behind it: 4.5:1, or 3:1 when it is large. Text over a picture is not measured, and the report says how much there was.
 
 `dead-area` and `long-page` existed and no command ran them. A mostly empty screen no longer passes, and the audit renders 1920 px, where the hole shows.
 
@@ -140,6 +156,8 @@ A style with no blur has opaque bars whatever your preset says, so the page no l
 
 `AppShellLayout` measures the header it shows, yours included, when the title wraps too. Sticky heads and full-height screens rest right below it, and a focused field never stops under it. `brand`, `context`, `railTop` and `railBottom` receive `{ collapsed }`, so the wordmark can go and the mark stay when the sidebar folds. A route no module matches lights no tab.
 
+On a phone, a screen no longer spends a row on one button. An Export with an icon becomes an icon in the bar, beside the title, and the primary action stays at the bottom, under the thumb. The bar names the module, and the title of a record or a form stays on the page instead of being hidden by it.
+
 Back is right after a dialog. A dialog opened by the handler that closes another one stays open, and `open = false` followed by `goto()` ends on the target page with one entry to go back to.
 
 `caThemePlugin` starts the dev server in an isolated install (Bun's global store, pnpm); in 5.1.0 it asked for a `vite` the package does not declare.
@@ -163,7 +181,34 @@ A conversation list is `FeedList selectable` with `ConversationItem` rows: one l
 
 </Section>
 
-<Section id="workarounds" n={6} title="Know when to delete a workaround">
+<Section id="charts" n={6} title="Charts you can read while you point at them">
+
+The tooltip of a donut covered the total in its centre, the one thing you were reading. The slice now writes its name and value there. Tooltips are opaque and stay off the axis labels, a bar is round only where it ends, and a narrow funnel stage keeps its name.
+
+`BarChart` and `LineChart` do what a real report asks for:
+
+- bars and lines in the same chart, with a stack per series, and a right axis with its own format;
+- dashed and step lines, a gap where a value is `null`, and a band between a low and a high;
+- `referenceLines` with a label, for a goal or a launch date, read out to assistive technology;
+- `yMin`, `yMax` and `yStep`.
+
+`onselect` turns a point into a click, with a keyboard path. A series paints any `var(--x)` in light and dark, and `--ca-chart-1` to `--ca-chart-8` set the palette of a theme. With `prefers-reduced-motion` a chart stands still, also when the setting changes while it is on screen.
+
+</Section>
+
+<Section id="fields" n={7} title="Fields with a lighter box">
+
+Every field had a hard outline on four sides, a box inside the box for a prefix or a stepper, no hover, and an error that looked like focus. One stylesheet now draws them all, native selects and date fields included: a soft outline with a firm lower edge, which keeps the 3:1 that WCAG 1.4.11 asks for.
+
+Hover, focus, error, read-only and disabled each look different. If you prefer the full outline, ask for it once in the theme:
+
+```ts
+export const theme = { components: { field: { variant: "outlined" } } } satisfies ThemeOptions;
+```
+
+</Section>
+
+<Section id="workarounds" n={8} title="Know when to delete a workaround">
 
 A marker such as `ca-ui-workaround(#1830)` said "closed" from the day a fix merged, with nothing to update to and nothing about what replaced it. Now the command answers both, from the release notes:
 

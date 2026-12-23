@@ -19,16 +19,16 @@
 
 <div class="charts">
 	<Card title="Revenue and costs" headingLevel={3} class="charts__wide">
-		<LineChart area height="280px" categories={months} valueFormatter={(v) => `$${v}k`} series={[{ name: "Revenue", data: [42, 48, 45, 58, 63, 61, 74, 82] }, { name: "Costs", data: [30, 31, 33, 36, 38, 41, 43, 46] }]} />
+		<LineChart role="img" aria-label="Line chart, January to August: revenue grows from $42k to $82k, costs from $30k to $46k." area height="280px" categories={months} valueFormatter={(v) => `$${v}k`} series={[{ name: "Revenue", data: [42, 48, 45, 58, 63, 61, 74, 82] }, { name: "Costs", data: [30, 31, 33, 36, 38, 41, 43, 46] }]} />
 	</Card>
 	<Card title="Where orders come from" headingLevel={3}>
-		<PieChart donut height="280px" centerLabel={{ value: "1,284", label: "orders" }} data={[{ name: "App", value: 612 }, { name: "Site", value: 398 }, { name: "Phone", value: 171 }, { name: "Partners", value: 103 }]} />
+		<PieChart role="img" aria-label="Donut chart of 1,284 orders: almost half come from the app, then the site, the phone and partners." donut height="280px" centerLabel={{ value: "1,284", label: "orders" }} data={[{ name: "App", value: 612 }, { name: "Site", value: 398 }, { name: "Phone", value: 171 }, { name: "Partners", value: 103 }]} />
 	</Card>
 	<Card title="New customers" headingLevel={3}>
-		<BarChart stacked height="240px" categories={months.slice(2)} series={[{ name: "Referral", data: [12, 18, 15, 22, 26, 31] }, { name: "Search", data: [20, 24, 22, 28, 27, 35] }]} />
+		<BarChart role="img" aria-label="Stacked bar chart of new customers, March to August: referrals grow from 12 to 31 a month, search from 20 to 35." stacked height="240px" categories={months.slice(2)} series={[{ name: "Referral", data: [12, 18, 15, 22, 26, 31] }, { name: "Search", data: [20, 24, 22, 28, 27, 35] }]} />
 	</Card>
 	<Card title="Busy hours" headingLevel={3} class="charts__wide">
-		<HeatmapChart variant="matrix" height="240px" matrixData={cells} xCategories={days} yCategories={hours} tooltipFormatter={(v) => `${v} orders`} />
+		<HeatmapChart role="img" aria-label="Heatmap of orders by weekday and hour: the busiest time is Saturday at 20h." variant="matrix" height="240px" matrixData={cells} xCategories={days} yCategories={hours} tooltipFormatter={(v) => `${v} orders`} />
 	</Card>
 </div>
 

@@ -13,7 +13,7 @@ import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
 import { loadChangelog } from "~/lib/changelog/load";
-import { channelOf, llmsPath, releaseUrl } from "~/lib/changelog/model";
+import { llmsPath, releaseUrl } from "~/lib/changelog/model";
 import { NPM_URL, REPO_URL, SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
 import { SECTIONS } from "~/lib/nav";
 
@@ -70,12 +70,12 @@ const jsonLd = graph(
 );
 const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.version} release notes`;
 ---
-<Base title={title} description={page.lede} skipLink={false} {jsonLd}>
+<Base title={title} description={page.lede} noindex={!page.hasPost} skipLink={false} {jsonLd}>
 	<link slot="head" rel="alternate" type="application/atom+xml" title="CodeAtlas UI changelog" href="/changelog/feed.xml" />
 	<link slot="head" rel="alternate" type="text/plain" href={llmsPath(page.version)} title={`Release ${page.version} for agents`} />
 	<SiteDocsShell client:load sections={SECTIONS} active="changelog" pathname={Astro.url.pathname} headings={toc} pager={{ prev: older && { href: `/changelog/${older.version}/`, title: older.version }, next: newer && { href: `/changelog/${newer.version}/`, title: newer.version } }}>
 		<article class="ca-prose doc post" data-version={page.version} data-has-post={page.hasPost ? "" : undefined}>
-			<p class="doc__eyebrow sk-eyebrow"><a href="/changelog/">Changelog</a> · {channelOf(page.version)}</p>
+			<p class="doc__eyebrow sk-eyebrow"><a href="/changelog/">Changelog</a>{(!newer || page.channel !== "latest") && ` · ${page.channel}`}</p>
 			<h1>{page.headline}</h1>
 			<p class="post__meta">
 				{page.date && <time datetime={page.date}>{fmt(page.date)}</time>}
