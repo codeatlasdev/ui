@@ -23,6 +23,7 @@
   .ca-table .ca-table-sort__icon { flex: none; opacity: 0.4; }
   .ca-table th[aria-sort] .ca-table-sort__icon { opacity: 1; }
   /* Numeric columns (#683): the label and its arrow at the end, aligned with the values. */
-  .ca-table th.ca-table-sort-th--end { text-align: end; }
+  /* Twice the class: the header's own `text-align: left` loads later with the same weight. */
+  .ca-table.ca-table th.ca-table-sort-th--end { text-align: end; }
   .ca-table th.ca-table-sort-th--end .ca-table-sort { flex-direction: row-reverse; margin-inline: 0 calc(-1 * var(--ca-space-1-5)); }
 }

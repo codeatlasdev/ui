@@ -65,13 +65,16 @@ export function headerLabels(table: HTMLTableElement) {
 					th.querySelector(".ca-sr-only")?.textContent?.trim() === heads[i])
 		);
 		for (const row of table.querySelectorAll(BODY_ROWS)) {
-			[...row.children].forEach((cell, i) => {
-				if (!(cell instanceof HTMLTableCellElement)) return;
+			let next = 0;
+			for (const cell of row.children) {
+				if (!(cell instanceof HTMLTableCellElement)) continue;
+				const i = next;
+				next += cell.colSpan;
 				if (hidden[i]) {
 					if (i > 0 && !cell.hasAttribute("data-cell")) cell.dataset.cell = "actions";
 				} else if (!cell.hasAttribute("data-label") && heads[i]) cell.dataset.label = heads[i];
 				if (!cell.hasAttribute("data-cell") && isFlow(cell)) cell.dataset.cell = "flow";
-			});
+			}
 		}
 	};
 	label();

@@ -26,4 +26,13 @@ describe("SimpleTable totals and empty (#2487)", () => {
 			"Target"
 		);
 	});
+
+	it("counts `colspan` when it captions a cell", () => {
+		document.body.innerHTML = `<table><thead><tr><th>Month</th><th>Note</th><th>Target</th></tr></thead>
+			<tfoot><tr><td colspan="2">Total</td><td>9</td></tr></tfoot></table>`;
+		headerLabels(document.querySelector("table")!)();
+		expect(document.querySelector<HTMLElement>("tfoot td:nth-child(2)")!.dataset.label).toBe(
+			"Target"
+		);
+	});
 });
