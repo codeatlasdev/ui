@@ -1,0 +1,31 @@
+{
+	"summary": "Large fields at the height of a large button.",
+	"use": "Public signup and checkout forms.",
+	"spec": ["`lang=\"ts\"`", "`class=\"stack\"`", "`size=\"lg\"`"],
+	"tags": ["text-field", "large fields", "public form", "size lg"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["TextField", "Select", "Button"],
+		"aliases": ["large fields", "public form"],
+		"related": ["020"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

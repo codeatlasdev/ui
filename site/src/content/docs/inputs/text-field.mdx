@@ -3,6 +3,8 @@ title: TextField
 description: Styled text input with label, helper text, error state and leading and trailing slots.
 group: Inputs
 ---
+import LargeDemo from "~/demos/inputs/text-field/Large.svelte";
+import LargeDemoSrc from "~/demos/inputs/text-field/Large.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Default from "~/demos/inputs/text-field/Default.svelte";
@@ -85,6 +87,8 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
 
 `--ca-field-gap` (label to box to hint, default `--ca-space-1`) and the rest of the field family (label and hint tracking and leading, `--ca-input-letter-spacing`, `--ca-input-line-height`) are shared with every field; `--ca-tf-gap`, `--ca-tf-label-line-height` and the other `--ca-tf-*` set this component only and win. The password reveal button reads `--ca-tf-reveal-size`, `--ca-tf-reveal-radius` and `--ca-tf-reveal-icon-size`; `--ca-tf-error-ring: none` keeps the error state to the border colour. See [Field tokens](/docs/getting-started/component-tokens/#field-tokens).
 
+<Demo title="Large, for public forms" src={LargeDemoSrc}><LargeDemo client:visible /></Demo>
+
 <Props rows={[
   { name: "label", type: "string", description: "Label text." },
   { name: "hideLabel", type: "boolean", default: "false", description: "Renders the label with `.ca-sr-only`: read by screen readers, not shown." },
@@ -105,7 +109,7 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
   { name: "name", type: "string", description: "Native name, for form submission." },
   { name: "id", type: "string", description: "Id of the input, generated when absent. The label's `for` and the hint, error, counter and text-addon ids derive from it (`<id>-hint`, `<id>-err`, `<id>-count`)." },
   { name: "aria-describedby", type: "string", description: "Ids of other elements that describe the input. They are read after the field's own text-addon, hint or error and counter ids." },
-  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Field height." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Field height; `lg` is the height of a `Button size=\"lg\"` (`--ca-field-height-lg`), for public forms." },
   { name: "leading", type: "Snippet", description: "Icon or element before the input." },
   { name: "trailing", type: "Snippet", description: "Icon or element after the input." },
   { name: "prefix", type: "string | Snippet", description: "Addon before the input, inside the border. A string is text read as part of the description; a snippet is interactive content (Button, IconButton, select)." },

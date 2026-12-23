@@ -56,7 +56,7 @@
     name?:         string;
     /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
     option?:       Snippet<[{ option: Option; selected: boolean }]>;
-    size?:         'sm' | 'md';
+    size?:         'sm' | 'md' | 'lg';
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:         FieldVariant;
     /** Accessible name when there is no visible `label`. The trigger's name is this text followed by the current value, so it still contains the visible text. */
@@ -182,7 +182,7 @@
   }
 </script>
 
-<div class={['ca-sel', className, { 'ca-sel--sm': size === 'sm', 'ca-sel--error': !!error, 'ca-sel--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
+<div class={['ca-sel', className, { 'ca-sel--sm': size === 'sm', 'ca-sel--lg': size === 'lg', 'ca-sel--error': !!error, 'ca-sel--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
     <label for={id} id="{id}-label" class={['ca-sel__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required}<span class="ca-sel__req" aria-hidden="true"> *</span><span class="ca-sr-only"> ({t().select.required})</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
@@ -454,6 +454,13 @@
       min-height: var(--ca-control-height-sm);
       padding: calc(var(--ca-space-1) / 2) var(--ca-space-2);
       font-size: var(--ca-input-font-size-sm);
+    }
+
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    .ca-sel--lg :global(.ca-sel__trigger) {
+      min-height: var(--ca-field-height-lg, var(--ca-control-height-lg));
+      padding-inline: var(--ca-space-3);
+      font-size: var(--ca-font-size-body1);
     }
 }
 </style>

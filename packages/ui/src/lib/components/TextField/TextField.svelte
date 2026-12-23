@@ -61,7 +61,7 @@
      * `{ warnAt }` (default `0.9`) is where the warning tone starts and a screen reader hears the count, once.
      */
     counter?:      boolean | { max?: number; from?: number; warnAt?: number };
-    size?:         'sm' | 'md';
+    size?:         'sm' | 'md' | 'lg';
     /** `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. */
     width?:         FieldWidth;
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
@@ -190,7 +190,7 @@
   const inputType = $derived(canReveal && revealed ? 'text' : type);
 </script>
 
-<div class={['ca-tf', className, { 'ca-tf--sm': size === 'sm', 'ca-tf--error': !!error, 'ca-tf--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} data-autosave={onsave ? auto.state : undefined}>
+<div class={['ca-tf', className, { 'ca-tf--sm': size === 'sm', 'ca-tf--lg': size === 'lg', 'ca-tf--error': !!error, 'ca-tf--disabled': disabled }]} style:--ca-field-width={fieldWidth(width)} data-ca-field={variant} aria-busy={skeleton ? 'true' : undefined} data-skeleton={skeleton ? '' : undefined} data-autosave={onsave ? auto.state : undefined}>
   {#if label}
     <label for={id} class={['ca-tf__label', { 'ca-sr-only': hideLabel }]}>
       {label}{#if required && requiredIndicator}<span class="ca-tf__req" aria-hidden="true"> *</span>{/if}{#if optional && !required}{' '}<span class="ca-field-optional">({t().common.optional})</span>{/if}
@@ -437,5 +437,12 @@
     .ca-tf--sm .ca-tf__addon--prefix { margin-inline-start: calc(var(--ca-space-2) * -1); }
     .ca-tf--sm .ca-tf__addon--suffix { margin-inline-end: calc(var(--ca-space-2) * -1); }
 
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    .ca-tf--lg .ca-tf__wrap {
+      height: var(--ca-field-height-lg, var(--ca-control-height-lg));
+      padding: 0 var(--ca-space-3);
+    }
+    .ca-tf--lg .ca-tf__input,
+    .ca-tf--lg .ca-tf__addon { font-size: var(--ca-font-size-body1); }
 }
 </style>

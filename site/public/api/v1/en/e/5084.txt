@@ -1,36 +1,26 @@
-<!-- @codeatlasdev/ui demo #5084 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states -->
-Element: #5084 Matrix of states (charts/heatmap)
-What it shows: A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.
-When to use: A goal grid or daily status strip where a click opens the detail.
+<!-- @codeatlasdev/ui demo #5084 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms -->
+Element: #5084 Large, for public forms (inputs/text-field)
+What it shows: Large fields at the height of a large button.
+When to use: Public signup and checkout forms.
 Spec:
-- `<MatrixGrid`
-- `label="Daily goal"`
-- `legend={[`
-- `onselect={(r, c) => (picked = `${people[r]}, day ${days[c]}`)}`
-Tags: matrix-grid, cohort, day-strip, goal, status, selection
-Needs: @codeatlasdev/ui@5.1.0 + echarts
-Components: MatrixGrid
-Live demo: https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states
+- `lang="ts"`
+- `class="stack"`
+- `size="lg"`
+Tags: text-field, large fields, public form, size lg
+Needs: @codeatlasdev/ui@5.1.0
+Components: Button, Select, TextField
+Live demo: https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms
 
 <script lang="ts">
-  import { MatrixGrid } from '@codeatlasdev/ui/charts';
-
-  const people = ['Ana', 'Bruno', 'Carla'];
-  const days = Array.from({ length: 14 }, (_, i) => String(i + 1).padStart(2, '0'));
-  const tones = ['success', 'warning', 'error'] as const;
-  let picked = $state('Pick a cell');
+  import { Button, Select, TextField } from "@codeatlasdev/ui";
 </script>
 
-<MatrixGrid
-  label="Daily goal"
-  rows={people}
-  columns={days}
-  cell={(r, c) => ({ tone: tones[(r + c * 2) % 3], tip: `${(r + c) % 9} sales` })}
-  legend={[
-    { tone: 'success', label: 'Goal met' },
-    { tone: 'warning', label: 'Half or more' },
-    { tone: 'error', label: 'Below half' },
-  ]}
-  onselect={(r, c) => (picked = `${people[r]}, day ${days[c]}`)}
-/>
-<p>{picked}</p>
+<div class="stack">
+  <TextField size="lg" label="Email" type="email" />
+  <Select size="lg" label="Country" options={[{ value: "br", label: "Brazil" }]} />
+  <Button size="lg" fullWidth>Continue</Button>
+</div>
+
+<style>
+  .stack { display: grid; gap: var(--ca-space-3); max-width: 24rem; }
+</style>

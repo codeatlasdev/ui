@@ -77,4 +77,13 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5082", path: "display/data-table/Orders" },
 	{ id: "5083", path: "display/spreadsheet-grid/Editable" },
 	{ id: "5084", path: "charts/heatmap/Grid" },
+	{ id: "5085", path: "inputs/money-input/Autosave" },
+	{ id: "5086", path: "inputs/date-picker/RangeButton" },
+	{ id: "5087", path: "inputs/switch/Described" },
+	{ id: "5088", path: "inputs/select/Swatch" },
+	{ id: "5089", path: "inputs/number-field/Required" },
+	{ id: "5090", path: "inputs/date-picker/IsoStrings" },
+	{ id: "5091", path: "inputs/checkbox-group/Cards" },
+	{ id: "5096", path: "inputs/combobox/Inline" },
+	{ id: "5098", path: "inputs/text-field/Large" },
 ];

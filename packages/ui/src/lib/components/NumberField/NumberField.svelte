@@ -48,7 +48,7 @@
     /** Shows "(optional)" after the label, as text in the accessible name (ignored with `required`, #1215). */
     optional?:    boolean;
     name?:        string;
-    size?:        'sm' | 'md';
+    size?:        'sm' | 'md' | 'lg';
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:        FieldVariant;
     /** A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`). */
@@ -172,7 +172,7 @@
 </script>
 
 <div {...rest}
-  class={['ca-nf', className, { 'ca-nf--sm': size === 'sm', 'ca-nf--error': !!error, 'ca-nf--disabled': disabled }]}
+  class={['ca-nf', className, { 'ca-nf--sm': size === 'sm', 'ca-nf--lg': size === 'lg', 'ca-nf--error': !!error, 'ca-nf--disabled': disabled }]}
   style:--ca-field-width={fieldWidth(width)}
   data-ca-field={variant}
   role={suffix ? 'group' : undefined}
@@ -379,5 +379,8 @@
       font-size: var(--ca-input-font-size-sm);
     }
 
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    .ca-nf--lg .ca-nf__wrap { height: var(--ca-field-height-lg, var(--ca-control-height-lg)); }
+    .ca-nf--lg .ca-nf__input { font-size: var(--ca-font-size-body1); }
 }
 </style>

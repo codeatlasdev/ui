@@ -29,6 +29,8 @@
     /** Shows "(optional)" after the label, as text in the accessible name (ignored with `required`, #1215). */
     optional?:    boolean;
     readonly?:    boolean;
+    /** `lg`: the text and padding of a `lg` TextField, for public forms. @default 'md' */
+    size?: 'md' | 'lg';
     resize?:      'none' | 'vertical' | 'horizontal' | 'both';
     /**
      * Character counter `n/max` beside the hint, counting against `maxlength`. `{ max }` sets a soft limit
@@ -65,6 +67,7 @@
     optional     = false,
     readonly     = false,
     resize       = 'vertical',
+    size         = 'md',
     counter,
     class: className = '',
     name,
@@ -99,7 +102,7 @@
 </script>
 
 <div
-  class={['ca-ta', className, { 'ca-ta--error': !!error, 'ca-ta--disabled': disabled }]}
+  class={['ca-ta', className, { 'ca-ta--lg': size === 'lg', 'ca-ta--error': !!error, 'ca-ta--disabled': disabled }]}
 >
   {#if label}
     <label for={id} class={['ca-ta__label', { 'ca-sr-only': hideLabel }]}>
@@ -210,6 +213,9 @@
     :global(.ca-ta__hint--error) {
       color: var(--ca-semantic-error);
     }
+
+    /* ── Size: lg ──────────────────────────────────────────────── */
+    .ca-ta--lg .ca-ta__input { font-size: var(--ca-font-size-body1); }
 
 }
 </style>

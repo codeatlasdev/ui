@@ -70,7 +70,7 @@
     optional?:          boolean;
     /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
     option?:            Snippet<[{ option: ComboboxOption; selected: boolean }]>;
-    size?:              'sm' | 'md';
+    size?:              'sm' | 'md' | 'lg';
     /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:              FieldVariant;
     emptyText?:         string;
@@ -360,7 +360,7 @@
   }
 
   let rootClass = $derived(
-    ['ca-combobox', multiple ? 'ca-combobox--multiple' : '', size === 'sm' ? 'ca-combobox--sm' : '', error ? 'ca-combobox--error' : '', className]
+    ['ca-combobox', multiple ? 'ca-combobox--multiple' : '', size === 'sm' ? 'ca-combobox--sm' : '', size === 'lg' ? 'ca-combobox--lg' : '', error ? 'ca-combobox--error' : '', className]
       .filter(Boolean).join(' ')
   );
 
@@ -921,6 +921,12 @@
     @media (forced-colors: active) {
       :global(.ca-combobox__chips) { gap: var(--ca-space-1); }
       :global(.ca-combobox__chip)  { border-color: CanvasText; }
+    }
+
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    :global(.ca-combobox--lg .ca-combobox__trigger) {
+      min-height: var(--ca-field-height-lg, var(--ca-control-height-lg));
+      font-size: var(--ca-font-size-body1);
     }
 }
 </style>

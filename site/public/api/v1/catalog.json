@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 464,
+	"count": 462,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5079",
-			"count": 106
+			"last": "5084",
+			"count": 107
 		},
 		{
 			"slug": "surfaces",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5083",
-			"count": 82
+			"last": "5078",
+			"count": 80
 		},
 		{
 			"slug": "navigation",
@@ -41,8 +41,8 @@
 		{
 			"slug": "charts",
 			"first": "190",
-			"last": "5084",
-			"count": 31
+			"last": "219",
+			"count": 30
 		},
 		{
 			"slug": "foundation",
@@ -41318,220 +41318,30 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5082",
-			"group": "display",
-			"page": "data-table",
-			"variant": "Orders",
-			"slug": "orders-list",
-			"title": "Orders list",
-			"description": "URL state, filters, selection, side panel, background refetch and totals.",
-			"summary": "An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.",
-			"use": "A server-paged list screen such as orders, invoices or tickets.",
-			"spec": [
-				"`useTableState({ sort: \"id\", desc: true, pageSize: 10, filters: [\"status\"] })` keeps page, sort, search and filters in the URL",
-				"`{...table.props}` wires `DataTable`, `table.input` is the query input",
-				"`sortableHeaders`, `meta: { align: \"end\" }` and `footer` need no header components or CSS",
-				"`refreshing={refetching}` never dims rows"
-			],
-			"tags": [
-				"orders-list",
-				"server-table",
-				"url-state",
-				"bulk-actions",
-				"totals"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "display",
-				"industry": [
-					"saas"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"keyboard",
-					"press",
-					"hover"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"Badge",
-					"Button",
-					"DataTable",
-					"DataTableFacetedFilter",
-					"Drawer",
-					"PropertyList",
-					"PropertyRow"
-				],
-				"aliases": [
-					"orders list",
-					"admin list",
-					"server side table"
-				],
-				"related": [],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"Badge",
-				"Button",
-				"Drawer",
-				"PropertyList",
-				"PropertyRow",
-				"DataTable",
-				"DataTableFacetedFilter"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui",
-					"names": [
-						"Badge",
-						"Button",
-						"Drawer",
-						"PropertyList",
-						"PropertyRow"
-					]
-				},
-				{
-					"from": "@codeatlasdev/ui/table",
-					"names": [
-						"createCaColumnHelper",
-						"DataTable",
-						"DataTableFacetedFilter",
-						"useTableState"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#orders-list",
-			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
-		},
-		{
-			"id": "5083",
-			"group": "display",
-			"page": "spreadsheet-grid",
-			"variant": "Editable",
-			"slug": "editable-shape",
-			"title": "Editable shape",
-			"description": "Rename headers, add, remove, move and highlight rows.",
-			"summary": "A price table whose rows and columns the user adds, removes, renames, moves and highlights.",
-			"use": "A reference table people maintain by hand: price lists, size tables, rate cards.",
-			"spec": [
-				"`editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in",
-				"`onStructureChange={(next) => ({ columns, rows } = next)}` applies every change of shape"
-			],
-			"tags": [
-				"spreadsheet",
-				"editable-table",
-				"add-column",
-				"add-row",
-				"price-table"
-			],
-			"names": [
-				"Spreadsheet grid",
-				"Price table",
-				"Grade de planilha",
-				"Tabela de preços"
-			],
-			"shape": "wide",
-			"index": {
-				"kind": "component",
-				"subtype": "display",
-				"industry": [
-					"e-commerce"
-				],
-				"style": [
-					"default"
-				],
-				"motion": "subtle",
-				"interaction": [
-					"keyboard",
-					"press"
-				],
-				"layout": "single-column",
-				"colorMode": "both",
-				"density": "regular",
-				"tech": [
-					"css"
-				],
-				"cost": "css",
-				"components": [
-					"SpreadsheetGrid"
-				],
-				"aliases": [
-					"editable table add column"
-				],
-				"related": [],
-				"a11y": {
-					"reducedMotion": true,
-					"keyboard": true
-				},
-				"added": "2026-12-23",
-				"review": {
-					"industry": "pending"
-				}
-			},
-			"components": [
-				"SpreadsheetGrid"
-			],
-			"imports": [
-				{
-					"from": "@codeatlasdev/ui/table",
-					"names": [
-						"SpreadsheetGrid",
-						"SpreadsheetChange",
-						"SpreadsheetColumn",
-						"SpreadsheetRow"
-					]
-				}
-			],
-			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape",
-			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
-		},
-		{
 			"id": "5084",
-			"group": "charts",
-			"page": "heatmap",
-			"variant": "Grid",
-			"slug": "matrix-of-states",
-			"title": "Matrix of states",
-			"description": "Tones with icons, a legend and selectable cells.",
-			"summary": "A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.",
-			"use": "A goal grid or daily status strip where a click opens the detail.",
+			"group": "inputs",
+			"page": "text-field",
+			"variant": "Large",
+			"slug": "large-for-public-forms",
+			"title": "Large, for public forms",
+			"description": "",
+			"summary": "Large fields at the height of a large button.",
+			"use": "Public signup and checkout forms.",
 			"spec": [
-				"`<MatrixGrid`",
-				"`label=\"Daily goal\"`",
-				"`legend={[`",
-				"`onselect={(r, c) => (picked = `${people[r]}, day ${days[c]}`)}`"
+				"`lang=\"ts\"`",
+				"`class=\"stack\"`",
+				"`size=\"lg\"`"
 			],
 			"tags": [
-				"matrix-grid",
-				"cohort",
-				"day-strip",
-				"goal",
-				"status",
-				"selection"
+				"text-field",
+				"large fields",
+				"public form",
+				"size lg"
 			],
 			"shape": "wide",
 			"index": {
 				"kind": "component",
-				"subtype": "chart",
+				"subtype": "input",
 				"industry": [
 					"general"
 				],
@@ -41540,7 +41350,8 @@
 				],
 				"motion": "subtle",
 				"interaction": [
-					"press"
+					"press",
+					"keyboard"
 				],
 				"layout": "single-column",
 				"colorMode": "both",
@@ -41550,17 +41361,16 @@
 				],
 				"cost": "css",
 				"components": [
-					"MatrixGrid"
+					"TextField",
+					"Select",
+					"Button"
 				],
 				"aliases": [
-					"cohort table",
-					"day strip",
-					"goal grid"
+					"large fields",
+					"public form"
 				],
 				"related": [
-					"198",
-					"200",
-					"205"
+					"020"
 				],
 				"a11y": {
 					"reducedMotion": true,
@@ -41572,19 +41382,23 @@
 				}
 			},
 			"components": [
-				"MatrixGrid"
+				"Button",
+				"Select",
+				"TextField"
 			],
 			"imports": [
 				{
-					"from": "@codeatlasdev/ui/charts",
+					"from": "@codeatlasdev/ui",
 					"names": [
-						"MatrixGrid"
+						"Button",
+						"Select",
+						"TextField"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states",
-			"needs": "@codeatlasdev/ui@5.1.0 + echarts"
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms",
+			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
 }
