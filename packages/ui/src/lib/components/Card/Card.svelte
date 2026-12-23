@@ -166,21 +166,21 @@
     :global(.ca-card[data-gap]) .ca-card__title,
     :global(.ca-card[data-gap]) .ca-card__header-actions { margin-bottom: 0; }
 
-    /* The card's own padding already insets the header. Only a card with no padding needs the inset. A header whose
-       title and actions do not fit one line wraps: the actions drop under the title instead of squeezing it to a
-       few characters a line, or being cut under a larger text size (#1657). */
+    /* A card with no padding gives its header the default card's top, so two titles in a row line up (#2601; the token
+       may hold two values), and the sides of a table cell. A header whose title and actions do not fit one line wraps:
+       the actions drop under the title, which is never squeezed or cut under a larger text size (#1657). */
     .ca-card__header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 0;
       gap: 0 var(--ca-space-3);
     }
     :global(.ca-card[data-gap]) .ca-card__header { row-gap: var(--ca-space-2); }
-    :global(.ca-card--flush) .ca-card__header,
-    :global(.ca-card[data-padding='none']) .ca-card__header {
-      padding: var(--ca-space-4) var(--ca-space-5) 0;
+    :global(.ca-card:is(.ca-card--flush, [data-padding='none'])) .ca-card__header {
+      padding: var(--ca-card-padding);
+      padding-inline: var(--ca-space-5);
+      padding-bottom: 0;
     }
 
     .ca-card__title {
