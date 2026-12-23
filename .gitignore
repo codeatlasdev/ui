@@ -28,6 +28,7 @@ __traces__/
 # running beside the test does not read a half-written file.
 .astro-order-*/
 .astro-fixture-*/
+.testing-bun-*/
 site/test-results/
 site/playwright-report/
 site/.astro/
