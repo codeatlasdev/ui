@@ -18,3 +18,18 @@ describe("AppList footer (#2237)", () => {
 		expect(list(21, 20).querySelectorAll(".ca-pagination__page")).toHaveLength(2);
 	});
 });
+
+// axe takes a placeholder for a name, so `checkA11y` does not see this: it goes as soon as a person types.
+describe("AppList search (#2751)", () => {
+	const field = (over = {}) =>
+		render(AppList, { data: [{ id: 1, name: "Ana" }], ...over } as never).container.querySelector(
+			".ca-search-field input"
+		) as HTMLInputElement;
+
+	it("has a label of its own, the app's text when it gives one", () => {
+		expect(field().labels?.[0]?.textContent?.trim()).toBe("Search");
+		expect(field({ searchPlaceholder: "Search customers" }).labels?.[0]?.textContent?.trim()).toBe(
+			"Search customers"
+		);
+	});
+});

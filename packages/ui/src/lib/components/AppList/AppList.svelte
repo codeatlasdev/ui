@@ -197,7 +197,7 @@
     <div class="ca-app-list__toolbar">
       {#if showField}
         <TextField
-          placeholder={searchPlaceholder ?? t().appList.searchPlaceholder}
+          label={searchPlaceholder ?? t().appList.search} hideLabel placeholder={searchPlaceholder ?? t().appList.searchPlaceholder}
           bind:value={list.search}
           bind:ref={searchInput}
           class="ca-search-field"
