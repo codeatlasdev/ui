@@ -21,6 +21,8 @@
     name?: string;
     /** `md` is today's 44 x 24 track; `sm` the compact 32 x 20 one for a dense row. Geometry comes from the `--ca-switch-*` tokens (`components.switch`). */
     size?: 'sm' | 'md';
+    /** A line under the label, read with the switch. The row then fills the width, the switch at its end. */
+    description?: string;
     /** Accessible name when no visible `label` is rendered. */
     'aria-label'?: string;
     'aria-labelledby'?: string;
@@ -39,6 +41,7 @@
     hideLabel = false,
     name,
     size = 'md',
+    description,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledby,
     class: className = '',
@@ -60,7 +63,7 @@
   });
 </script>
 
-<div class="ca-switch-wrapper {className}" data-autosave={onsave ? auto.state : undefined}>
+<div class={['ca-switch-wrapper', { 'ca-switch-wrapper--described': description }, className]} data-autosave={onsave ? auto.state : undefined}>
   <!-- Native checkbox with role="switch" is the control (keyboard, form, label association);
        the track and thumb around it only paint. -->
   <span class="ca-switch" data-ca-ring data-size={size === 'sm' ? 'sm' : undefined} data-state={checked ? 'checked' : 'unchecked'} data-disabled={disabled ? '' : undefined}>
@@ -76,7 +79,7 @@
       aria-checked={checked}
       aria-label={label ? undefined : ariaLabel}
       aria-labelledby={label ? undefined : ariaLabelledby}
-      aria-describedby={onsave ? [rest['aria-describedby'], `${switchId}-save`].filter(Boolean).join(' ') : rest['aria-describedby']}
+      aria-describedby={[rest['aria-describedby'], description && `${switchId}-desc`, onsave && `${switchId}-save`].filter(Boolean).join(' ') || undefined}
       onchange={(e) => {
         checked = e.currentTarget.checked;
         const cue = cueFor(sound, checked ? 'toggle-on' : 'toggle-off');
@@ -95,10 +98,20 @@
     />
     <span class="ca-switch__thumb" aria-hidden="true"></span>
   </span>
+  {#snippet labelPart()}
   {#if label}
     <label for={switchId} class={['ca-switch__label', { 'ca-switch__label--disabled': disabled, 'ca-sr-only': hideLabel }]}>
       {label}
     </label>
+  {/if}
+  {/snippet}
+  {#if description}
+    <span class="ca-switch__text">
+      {@render labelPart()}
+      <span id="{switchId}-desc" class="ca-switch__description">{description}</span>
+    </span>
+  {:else}
+    {@render labelPart()}
   {/if}
   {#if onsave}
     <AutosaveStatus id="{switchId}-save" state={auto.state} onretry={() => void auto.save(checked, true)} />
@@ -193,6 +206,27 @@
     .ca-switch__label--disabled {
       color: var(--ca-text-disabled);
       cursor: not-allowed;
+    }
+
+    /* With a description it is a form row: text first, the switch at the end. */
+    .ca-switch-wrapper--described {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--ca-space-4);
+    }
+    .ca-switch-wrapper--described :global(.ca-switch) { order: 1; }
+    .ca-switch__text {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      gap: var(--ca-space-0-5);
+    }
+    .ca-switch__description {
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
     }
 }
 </style>

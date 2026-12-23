@@ -13,6 +13,7 @@ The installed package outranks this file: `get_component("Switch")` (MCP) answer
 | `hideLabel?` | `boolean` | `false` | Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. |
 | `name?` | `string` |  | Native `name`, so the switch is part of `FormData` on a plain form submit (value `on` when checked). |
 | `size?` | `'sm' \| 'md'` | `'md'` | `md` is today's 44 x 24 track; `sm` the compact 32 x 20 one for a dense row. Geometry comes from the `--ca-switch-*` tokens (`components.switch`). |
+| `description?` | `string` |  | A line under the label, read with the switch. The row then fills the width, the switch at its end. |
 | `aria-label?` | `string` |  | Accessible name when no visible `label` is rendered. |
 | `aria-labelledby?` | `string` |  |  |
 | `class?` | `string` | `''` |  |
@@ -24,7 +25,7 @@ Also accepts: `Omit<HTMLInputAttributes, 'checked' \| 'class' \| 'children' \| '
 
 Forwards other attributes to `<input>`.
 
-Parts: `ca-switch` `ca-switch-wrapper` `ca-switch__input` `ca-switch__label` `ca-switch__label--disabled` `ca-switch__thumb`
+Parts: `ca-switch` `ca-switch-wrapper` `ca-switch-wrapper--described` `ca-switch__description` `ca-switch__input` `ca-switch__label` `ca-switch__label--disabled` `ca-switch__text` `ca-switch__thumb`
 
 Internal (may change in any release): `ca-x-native-control`
 

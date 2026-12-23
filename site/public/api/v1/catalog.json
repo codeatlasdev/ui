@@ -5,7 +5,7 @@
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5089",
+			"last": "5087",
 			"count": 107
 		},
 		{
@@ -41307,25 +41307,25 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5089",
+			"id": "5087",
 			"group": "inputs",
-			"page": "number-field",
-			"variant": "Required",
-			"slug": "never-empty",
-			"title": "Never empty",
+			"page": "switch",
+			"variant": "Described",
+			"slug": "with-a-description",
+			"title": "With a description",
 			"description": "",
-			"summary": "A number field that never ends up empty.",
-			"use": "A limit that must always hold a number.",
+			"summary": "A switch with a line that explains it.",
+			"use": "A setting inside a form.",
 			"spec": [
 				"`lang=\"ts\"`",
-				"`label=\"Days\"`",
-				"`min={1}`"
+				"`label=\"Alerts\"`",
+				"`description=\"An e-mail when a proposal is answered.\"`"
 			],
 			"tags": [
-				"number-field",
-				"required number",
-				"limits",
-				"keep value"
+				"switch",
+				"setting",
+				"description",
+				"toggle"
 			],
 			"shape": "wide",
 			"index": {
@@ -41350,11 +41350,11 @@
 				],
 				"cost": "css",
 				"components": [
-					"NumberField"
+					"Switch"
 				],
 				"aliases": [
-					"required number",
-					"limits"
+					"setting",
+					"description"
 				],
 				"related": [
 					"020"
@@ -41369,18 +41369,18 @@
 				}
 			},
 			"components": [
-				"NumberField"
+				"Switch"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"NumberField"
+						"Switch"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty",
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#with-a-description",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
