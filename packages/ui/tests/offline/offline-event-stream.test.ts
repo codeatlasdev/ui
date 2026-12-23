@@ -324,8 +324,13 @@ describe("createEventStream: back to the foreground (#2335)", () => {
 		const listeners = new Map<string, EventListener>();
 		globals.stub("document", doc);
 		globals.stub("window", {});
-		globals.stub("addEventListener", (t: string, fn: EventListener) => void listeners.set(t, fn));
-		globals.stub("removeEventListener", (t: string) => void listeners.delete(t));
+		globals.stub(
+			"addEventListener",
+			(t: string, fn: EventListener, { signal }: AddEventListenerOptions) => {
+				listeners.set(t, fn);
+				signal?.addEventListener("abort", () => listeners.delete(t));
+			}
+		);
 		return {
 			listeners,
 			visible: (state = "visible") => {

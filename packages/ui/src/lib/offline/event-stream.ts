@@ -3,79 +3,15 @@
 // client sends the auth header, stops on 401 and 403, honours `Retry-After` and resumes from the last event id.
 // No DOM needed: a worker or a plain script can use it.
 
-import { offline, onForeground, retryAfterMs } from "./event-stream-env.js";
+import { offline, onForeground, readBlocks, retryAfterMs } from "./event-stream-env.js";
+import type {
+	EventStream,
+	EventStreamError,
+	EventStreamOptions,
+	EventStreamState,
+} from "./event-stream-types.js";
 
-export type EventStreamState =
-	/** First connection in flight. */
-	| "connecting"
-	/** Connected and reading. */
-	| "live"
-	/** Dropped; a new attempt is scheduled. */
-	| "reconnecting"
-	/** The server asked us to wait (503 or 429 with `Retry-After`): `poll` carries the data until the next attempt. */
-	| "polling"
-	/** The device is offline; the next attempt waits for the network. */
-	| "offline"
-	/** Over: `close()`, a 204, or a refusal (401, 403). */
-	| "closed";
-
-export interface EventStreamMessage {
-	/** The `event:` field; `"message"` when the server sent none. */
-	event: string;
-	data: string;
-	/** The `id:` field, also kept as the cursor sent on the next connection. */
-	id?: string;
-}
-
-export interface EventStreamError {
-	/** The HTTP status of a refused connection; absent for a network failure. */
-	status?: number;
-	/** `true` when the client will not try again. */
-	fatal: boolean;
-}
-
-export interface EventStreamOptions {
-	url: string | URL;
-	/** Where to resume from on the first connection. Later connections resume from the last `id:` received. */
-	cursor?: string;
-	/** Sent as the `Last-Event-ID` header and, with `cursorParam`, as that query parameter. @default `"Last-Event-ID"` */
-	cursorParam?: string;
-	/** Extra request headers (an `Authorization` token). */
-	headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>);
-	/** Called for every event. */
-	onEvent: (message: EventStreamMessage) => void;
-	onState?: (state: EventStreamState) => void;
-	onError?: (error: EventStreamError) => void;
-	/**
-	 * Catches up on what the stream may have missed: a version check, a refetch. Runs every `pollMs` while the
-	 * stream is open, so a lost event is recovered within a minute, and once when the server asks us to wait.
-	 */
-	poll?: () => unknown | Promise<unknown>;
-	/** @default 60_000 */
-	pollMs?: number;
-	/** First reconnect delay; it doubles each failed attempt up to `maxDelayMs`. @default 1000 */
-	baseDelayMs?: number;
-	/** @default 30_000 */
-	maxDelayMs?: number;
-	/** Random delay (0 to this) added to each reconnect, so a thousand clients do not return together. @default 1500 */
-	jitterMs?: number;
-	/** No bytes (events or `:` heartbeats) for this long means the connection is dead: reconnect. @default 45_000 */
-	idleMs?: number;
-	/** Statuses that end the stream for good. @default [401, 403] */
-	stopOn?: readonly number[];
-	/** @default the global `fetch` */
-	fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
-	/** @default `Math.random` */
-	random?: () => number;
-}
-
-export interface EventStream {
-	readonly state: EventStreamState;
-	/** The id of the last event received, or the initial `cursor`. */
-	readonly cursor: string | undefined;
-	/** Ends the stream: aborts the request and every timer. */
-	close(): void;
-}
+export type * from "./event-stream-types.js";
 
 /**
  * Opens a server-sent events stream and keeps it open.
@@ -114,19 +50,26 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 		options.onState?.(next);
 	};
 
-	const runPoll = () => {
+	const runPoll = async () => {
 		try {
-			Promise.resolve(options.poll?.()).catch(() => {});
+			await options.poll?.();
 		} catch {
 			// A failing poll must never take the stream down.
 		}
 	};
-	const pollTimer = options.poll ? setInterval(runPoll, options.pollMs ?? 60_000) : undefined;
+	const pollTimer = options.poll
+		? setInterval(() => void runPoll(), options.pollMs ?? 60_000)
+		: undefined;
 
-	function schedule(delay: number, next: EventStreamState) {
+	/** Moves to a state with nothing scheduled. */
+	function rest(next: EventStreamState) {
 		clearTimeout(retryTimer);
 		clearTimeout(idleTimer);
 		setState(next);
+	}
+
+	function schedule(delay: number, next: EventStreamState) {
+		rest(next);
 		retryTimer = setTimeout(() => {
 			retryTimer = undefined;
 			void connect();
@@ -134,21 +77,15 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 	}
 
 	function backoff(): number {
-		const delay = serverRetryMs ?? Math.min(maxMs, baseMs * 2 ** attempt);
-		attempt++;
-		return delay + random() * jitterMs;
+		const delay = Math.min(maxMs, baseMs * 2 ** attempt++);
+		return (serverRetryMs ?? delay) + random() * jitterMs;
 	}
 
 	function drop() {
 		if (closed) return;
 		controller?.abort();
-		if (offline()) {
-			clearTimeout(retryTimer);
-			clearTimeout(idleTimer);
-			setState("offline");
-			return;
-		}
-		schedule(backoff(), "reconnecting");
+		if (offline()) rest("offline");
+		else schedule(backoff(), "reconnecting");
 	}
 
 	function finish(error?: EventStreamError) {
@@ -161,10 +98,8 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 		let id: string | undefined;
 		const data: string[] = [];
 		for (const line of block.split("\n")) {
-			if (!line || line.startsWith(":")) continue;
-			const colon = line.indexOf(":");
-			const field = colon === -1 ? line : line.slice(0, colon);
-			const value = colon === -1 ? "" : line.slice(colon + 1).replace(/^ /, "");
+			// A comment (`: ping`) has no field name.
+			const [, field, value = ""] = /^([^:]*)(?:: ?(.*))?$/s.exec(line) ?? [];
 			if (field === "data") data.push(value);
 			else if (field === "event") event = value || "message";
 			else if (field === "id") id = value;
@@ -203,7 +138,12 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 				else headers.set("last-event-id", cursor);
 			}
 			watchdog();
-			const response = await doFetch(url, { headers, signal: ctrl.signal, cache: "no-store" });
+			const response = await doFetch(url, {
+				headers,
+				signal: ctrl.signal,
+				cache: "no-store",
+				credentials: options.credentials,
+			});
 			if (closed || controller !== ctrl) return;
 
 			if (response.status === 204) return finish();
@@ -214,7 +154,7 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 				const wait = retryAfterMs(response.headers.get("retry-after"));
 				if ((response.status === 503 || response.status === 429) && wait !== undefined) {
 					clearTimeout(idleTimer);
-					runPoll();
+					void runPoll();
 					return schedule(wait, "polling");
 				}
 				return drop();
@@ -223,21 +163,7 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 			attempt = 0;
 			serverRetryMs = undefined;
 			setState("live");
-			const reader = response.body.getReader();
-			const decoder = new TextDecoder();
-			let buffer = "";
-			for (;;) {
-				const { done, value } = await reader.read();
-				if (done) break;
-				watchdog();
-				buffer += decoder.decode(value, { stream: true }).replace(/\r\n?/g, "\n");
-				let end = buffer.indexOf("\n\n");
-				while (end !== -1) {
-					dispatch(buffer.slice(0, end));
-					buffer = buffer.slice(end + 2);
-					end = buffer.indexOf("\n\n");
-				}
-			}
+			await readBlocks(response.body, dispatch, watchdog);
 			if (controller === ctrl) drop();
 		} catch {
 			// An abort comes from `drop` or `close`, which already decided what happens next.
@@ -252,37 +178,34 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 		if (closed) return;
 		closed = true;
 		controller?.abort();
-		clearTimeout(retryTimer);
-		clearTimeout(idleTimer);
 		clearInterval(pollTimer);
-		stopWake();
-		if (typeof window !== "undefined") removeEventListener("online", onOnline);
-		if (typeof window !== "undefined") removeEventListener("offline", onOffline);
-		setState("closed");
+		listening.abort();
+		rest("closed");
 	}
 
 	const onOnline = () => {
-		if (closed || state === "live" || state === "connecting") return;
+		if (state === "live" || state === "connecting") return;
 		attempt = 0;
 		clearTimeout(retryTimer);
 		void connect();
 	};
 	// Only a backoff is cut short: an attempt in flight has no timer, and `polling` keeps the server's delay.
-	const stopWake = onForeground(() => {
+	const listening = new AbortController();
+	onForeground(() => {
 		if (state !== "reconnecting" || retryTimer === undefined) return;
 		attempt = 0;
 		schedule(random() * jitterMs, "reconnecting");
-	});
-	const onOffline = () => {
-		if (closed) return;
-		controller?.abort();
-		clearTimeout(retryTimer);
-		clearTimeout(idleTimer);
-		setState("offline");
-	};
+	}, listening);
 	if (typeof window !== "undefined") {
-		addEventListener("online", onOnline);
-		addEventListener("offline", onOffline);
+		addEventListener("online", onOnline, listening);
+		addEventListener(
+			"offline",
+			() => {
+				controller?.abort();
+				rest("offline");
+			},
+			listening
+		);
 	}
 
 	void connect();

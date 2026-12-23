@@ -14,10 +14,8 @@ export const pageOf = <P extends PlaywrightPageLike>(target: Window | P): P | nu
  */
 export const runnerFor =
 	(page: PlaywrightPageLike | null) =>
-	<A, R>(fn: (arg: A) => R, arg?: A): Promise<R> =>
-		page
-			? (page.evaluate(fn as (a: never) => unknown, arg) as Promise<R>)
-			: Promise.resolve(fn(arg as A));
+	async <A, R>(fn: (arg: A) => R, arg?: A): Promise<R> =>
+		page ? (page.evaluate(fn as (a: never) => unknown, arg) as Promise<R>) : fn(arg as A);
 
 /**
  * `runnerFor`, with the page at its top for each call. In this window the scroll is put back in the same task, so nothing

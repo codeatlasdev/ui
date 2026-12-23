@@ -398,6 +398,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [TrendLine](./components/TrendLine.md) | `@codeatlasdev/ui` | TrendLine: a sparkline as one inline SVG, for a KPI's trend (#1889). |
 | [Turnstile](./components/Turnstile.md) | `@codeatlasdev/ui/forms` |  |
 | [TypingIndicator](./components/TypingIndicator.md) | `@codeatlasdev/ui` |  |
+| [UnsavedGuard](./components/UnsavedGuard.md) | `@codeatlasdev/ui/kit` | `<UnsavedGuard when={dirty} />`: keeps a person from losing edits. |
 | [UnverifiedAppAlert](./components/UnverifiedAppAlert.md) | `@codeatlasdev/ui/consent` |  |
 | [UpdateNotice](./components/UpdateNotice.md) | `@codeatlasdev/ui/offline` |  |
 | [UserCell](./components/UserCell.md) | `@codeatlasdev/ui` |  |

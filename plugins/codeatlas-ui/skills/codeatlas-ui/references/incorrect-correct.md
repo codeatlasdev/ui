@@ -209,7 +209,7 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word`, not `anywhere`: that one lets a table or a grid shrink the box to one letter. Then widen the column, shorten the label, or stack the row. |
+| `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word`: `anywhere` lets a table or a grid shrink the box to one letter. Then widen the column, shorten the label, or stack the row. |
 | `ua-appearance` | No control wears the browser's own look | Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count). |
 | `see-through-bar` | What stays in place hides what scrolls under it | Fill it with `var(--ca-surface-raised)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: set no background on them. |
 | `cell-offset` | Values start where their header starts | Open a record with `TableRow href` and `UserCell href` or an `<a>`, not a `Button` in the cell. |
@@ -220,6 +220,7 @@ const fullName = $derived(`${first} ${last}`);
 | `mixed-language` | One screen, one language | Translate it, or set `lang` on `<html>` and `locale` on `I18nProvider`. A quote gets its own `lang`. |
 | `accessible-name` | Controls and images have a name | `aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`. |
 | `lone-action` | A phone's first row is not one button | `icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar. |
+| `stacked-fields` | Filters sit in a row | `Toolbar`, `FilterBar` or `filters` of `PageShell`. |
 
 ### Layout and navigation
 

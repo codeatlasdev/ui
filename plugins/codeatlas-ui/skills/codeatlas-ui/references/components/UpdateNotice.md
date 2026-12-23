@@ -15,4 +15,12 @@ Also accepts: `Omit<ComponentProps<typeof Alert>, 'severity' \| 'variant' \| 'ro
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-update-notice__actions` `ca-update-notice__text`
+Parts: `ca-dialog` `ca-dialog__title` `ca-overlay` `ca-update-notice__actions` `ca-update-notice__required` `ca-update-notice__text`
+
+Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-overlay-in` `ca-overlay-out`
+
+Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-overlay-inline-width`
+
+Data attributes: `data-fullscreen-below` (`md` `sm`), `data-placement` (`top`), `data-state` (`closed` `open`)
+
+Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`

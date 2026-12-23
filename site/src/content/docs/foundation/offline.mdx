@@ -147,9 +147,37 @@ createDataCache({ match: ["/app/"] });
   { name: "onretry, ondiscard (SendState)", type: "() => void", description: "The buttons shown on `failed`." },
 ]} />
 
+A release that breaks old tabs: make `poll` answer `"required"`. The notice is offered for `graceMs` (30 s), then `release.required` turns on and `UpdateNotice` blocks with a dialog that cannot be dismissed; unsaved edits are still confirmed first.
+
+```ts
+const release = releaseWatch({
+  poll: async () => {
+    const server = await (await fetch("/release.json", { cache: "no-store" })).json();
+    return server.minBuild > BUILD ? "required" : server.build !== BUILD;
+  },
+});
+```
+
 ## Event stream
 
 `createEventStream` is a server-sent events client on `fetch`: it sends headers (an auth token), reads the status of a refused connection and keeps the stream open.
+
+In a component use `useEventStream`: it closes on destroy, reopens when `url`, `enabled`, `credentials` or `cursor` change, and has reactive `state` and `connected`.
+
+```svelte
+<script lang="ts">
+  import { useEventStream } from "@codeatlasdev/ui/offline";
+
+  let updated = $state<string[]>([]);
+  const live = useEventStream(() => ({
+    url: "/api/live",
+    credentials: "include",
+    events: { "orders:updated": (id) => updated.push(id) },
+  }));
+</script>
+
+{#if !live.connected}<p>Reconnecting…</p>{/if}
+```
 
 ```ts
 import { createEventStream } from "@codeatlasdev/ui/offline";
@@ -180,6 +208,7 @@ stream.close();
   { name: "url", type: "string | URL", description: "The stream endpoint." },
   { name: "onEvent", type: "({ event, data, id }) => void", description: "Called for every event; `event` is `'message'` when the server names none." },
   { name: "cursor / cursorParam", type: "string", description: "Where to resume on the first connection, and the query parameter to send it in (default: the `Last-Event-ID` header)." },
+  { name: "credentials", type: "RequestCredentials", description: "`'include'` sends cookies to another origin." },
   { name: "headers", type: "HeadersInit | () => HeadersInit | Promise<HeadersInit>", description: "Extra request headers, read again on every connection." },
   { name: "poll / pollMs", type: "() => unknown / number", default: "60000", description: "The safety net that catches up on what the stream missed." },
   { name: "baseDelayMs / maxDelayMs / jitterMs", type: "number", default: "1000 / 30000 / 1500", description: "The reconnect schedule." },

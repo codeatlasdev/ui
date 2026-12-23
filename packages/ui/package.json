@@ -352,6 +352,15 @@
 			"types": "./dist/testing/index.d.ts",
 			"default": "./dist/testing/index.js"
 		},
+		"./testing/bun": {
+			"types": "./dist/testing/bun.d.ts",
+			"default": "./dist/testing/bun.js"
+		},
+		"./testing/render": {
+			"types": "./dist/testing/render.d.ts",
+			"svelte": "./dist/testing/render.js",
+			"default": "./dist/testing/render.js"
+		},
 		"./testing/detectors": {
 			"types": "./dist/testing/detectors.d.ts",
 			"default": "./dist/testing/detectors.js"
@@ -499,13 +508,17 @@
 		"@lexical/history": ">=0.53.0 <0.55.0",
 		"@dagrejs/dagre": "^3.1.0",
 		"elkjs": "^0.12.0",
-		"yjs": "^13.6.0"
+		"yjs": "^13.6.0",
+		"@happy-dom/global-registrator": ">=20"
 	},
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org",
 		"access": "public"
 	},
 	"peerDependenciesMeta": {
+		"@happy-dom/global-registrator": {
+			"optional": true
+		},
 		"@dagrejs/dagre": {
 			"optional": true
 		},

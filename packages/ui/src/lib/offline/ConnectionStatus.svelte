@@ -62,14 +62,14 @@
       ask();
     };
     const down = () => (online = false);
-    addEventListener('online', up);
-    addEventListener('offline', down);
+    const listening = new AbortController();
+    addEventListener('online', up, listening);
+    addEventListener('offline', down, listening);
     ask();
     const timer = probe ? setInterval(ask, probeEvery) : undefined;
     return () => {
       clearInterval(timer);
-      removeEventListener('online', up);
-      removeEventListener('offline', down);
+      listening.abort();
     };
   });
 

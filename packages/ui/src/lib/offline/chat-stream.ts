@@ -2,7 +2,9 @@
 // An answer streams as `data: {json}` frames ended by `data: [DONE]` (the public message stream protocol, read
 // here without importing any SDK). This client survives what a phone does to a tab: a reload mid-answer resumes
 // the run through the same endpoint, a dropped connection resumes without repeating text, and stop() cancels it.
-// No imports: a worker or a plain script can use it.
+// No DOM needed: a worker or a plain script can use it.
+
+import { readBlocks } from "./event-stream-env.js";
 
 export interface ChatStreamError {
 	/**
@@ -123,26 +125,15 @@ export function createChatStream(options: ChatStreamOptions): ChatStream {
 			if (response.status === 409) return fail({ code: "run_in_progress", status: 409 });
 			if (!response.ok || !response.body) return fail({ code: "http", status: response.status });
 
-			const reader = response.body.getReader();
-			const decoder = new TextDecoder();
-			let buffer = "";
 			let position = 0;
-			for (;;) {
-				const { done, value } = await reader.read();
-				if (done) break;
-				buffer += decoder.decode(value, { stream: true }).replace(/\r\n?/g, "\n");
-				let split = buffer.indexOf("\n\n");
-				while (split !== -1) {
-					const block = buffer.slice(0, split);
-					buffer = buffer.slice(split + 2);
-					if (block.includes("data:")) position++;
-					if (read(block, position)) return;
-					split = buffer.indexOf("\n\n");
-				}
+			const over = await readBlocks(response.body, (block) => {
+				if (block.includes("data:")) position++;
+				const ended = read(block, position);
 				// A frame that reached us proves the connection is good again.
 				attempt = 0;
-			}
-			if (controller === ctrl) resume();
+				return ended;
+			});
+			if (!over && controller === ctrl) resume();
 		} catch {
 			// An abort is `stop()` or an end we already decided; anything else is a drop to resume from.
 			if (!finished && controller === ctrl && !ctrl.signal.aborted) resume();

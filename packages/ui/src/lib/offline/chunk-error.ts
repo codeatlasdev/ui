@@ -5,12 +5,8 @@ const CHUNK_ERROR =
 
 /** Whether `error` is the browser failing to load a code-split chunk, which is what a deploy does to a tab that opened before it. */
 export function isChunkLoadError(error: unknown): boolean {
-	if (typeof error === "string") return CHUNK_ERROR.test(error);
-	if (typeof error !== "object" || error === null) return false;
-	const e = error as { name?: unknown; message?: unknown };
-	return (
-		e.name === "ChunkLoadError" || (typeof e.message === "string" && CHUNK_ERROR.test(e.message))
-	);
+	const e = error as { name?: unknown; message?: unknown } | null | undefined;
+	return e?.name === "ChunkLoadError" || CHUNK_ERROR.test(String(e?.message ?? error));
 }
 
 const CHUNK_RELOAD_KEY = "ca-chunk-reload";
