@@ -1,0 +1,39 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* Measured sizing (auto, content): segments are never shrunk below their label, so nothing is cut. A
+       track wider than its container scrolls sideways with a hidden scrollbar; the vertical
+       gesture still scrolls the page. content: each segment as wide as its label. */
+    .ca-seg[data-sizing] {
+      grid-auto-columns: max-content;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    /* auto: equal shares of the track while every label fits in one; a longer label widens only its own column. */
+    .ca-seg[data-sizing='auto'] {
+      grid-auto-columns: minmax(max-content, 1fr);
+    }
+
+    .ca-seg[data-sizing]::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ca-seg[data-sizing] .ca-seg__item {
+      overflow: visible;
+    }
+
+    /* Stacked (overflow="stack"): one option per row, each as wide as the track; the selected row is filled in place
+       of the sliding thumb, whose measured box is a row's. */
+    .ca-seg[data-stacked] {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      overflow-x: visible;
+    }
+    .ca-seg[data-stacked] .ca-seg__item { justify-content: flex-start; white-space: normal; text-align: start; }
+    .ca-seg[data-stacked] .ca-seg__thumb { display: none; }
+    .ca-seg[data-stacked] .ca-seg__item[data-state='on'] {
+      background: var(--ca-surface-overlay);
+      box-shadow: var(--ca-shadow-sm), 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-state-indicator) var(--ca-seg-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
+    }
+}

@@ -174,8 +174,8 @@
     }
 
     .ca-bottom-nav__more-btn--active {
-      background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
-      color: var(--ca-brand-text);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     .ca-bottom-nav__more-label {
@@ -234,8 +234,8 @@
       -webkit-tap-highlight-color: transparent;
     }
     .ca-nav-more__row[aria-current='page'] {
-      background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
-      color: var(--ca-brand-text);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
     .ca-nav-more__icon {
       display: flex;
@@ -281,8 +281,8 @@
       box-sizing: border-box;
       padding: 0 var(--ca-space-1-5);
       border-radius: var(--ca-radius-round);
-      background: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
+      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
       font-size: var(--ca-font-size-caption);
       font-weight: var(--ca-font-weight-semibold);
       line-height: var(--ca-space-5);

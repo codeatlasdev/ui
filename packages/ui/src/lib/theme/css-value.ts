@@ -5,3 +5,6 @@ export type CssValue = string | number;
 export function put(out: Record<string, string>, name: string, v: CssValue | undefined): void {
 	if (v !== undefined) out[name] = String(v);
 }
+
+/** The sizes a component token can be set for. */
+export const SIZES = ["sm", "md", "lg"] as const;

@@ -9,17 +9,17 @@
       position: absolute;
       top: 0;
       right: 0;
-      transform: translate(25%, -25%);
+      transform: translate(var(--ca-badge-indicator-offset, 25%), calc(-1 * var(--ca-badge-indicator-offset, 25%)));
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: var(--ca-radius-pill);
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-bold);
+      font-size: var(--ca-badge-indicator-font-size, var(--ca-font-size-caption));
+      font-weight: var(--ca-badge-indicator-weight, var(--ca-font-weight-bold));
       line-height: 1;
       padding: 0 var(--ca-space-1);
-      min-width: calc(var(--ca-space-4) + var(--ca-space-0-5));
-      height: calc(var(--ca-space-4) + var(--ca-space-0-5));
+      min-width: var(--ca-badge-indicator-size, calc(var(--ca-space-4) + var(--ca-space-0-5)));
+      height: var(--ca-badge-indicator-size, calc(var(--ca-space-4) + var(--ca-space-0-5)));
       border: var(--ca-border-width-strong) solid var(--ca-surface-base);
     }
 
@@ -34,6 +34,17 @@
     .ca-badge--brand {
       background: var(--ca-brand-fill);
       color: var(--ca-brand-contrast);
+    }
+
+    /* A bare count keeps `--brand` for app CSS; `--ca-badge-count-brand: 0%` (`look: "calm"`, or theme
+       `countTone: "neutral"`) mixes it to neutral. After `--brand`, which it overrides. */
+    .ca-badge--count {
+      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-badge-count-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-badge-count-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
+    }
+    .ca-badge-wrapper > .ca-badge--neutral:not(.ca-badge--inline) {
+      background: var(--ca-text-primary);
+      color: var(--ca-surface-base);
     }
 
     .ca-badge--success {

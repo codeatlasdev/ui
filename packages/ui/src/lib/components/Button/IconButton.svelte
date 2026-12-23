@@ -43,7 +43,7 @@
 
   let {
     variant = 'glass',
-    tone = 'brand',
+    tone,
     size = 'md',
     shape = 'square',
     disabled = false,
@@ -84,6 +84,12 @@
     wasLoading = loading;
   });
   const spinnerSize = $derived(size === 'lg' ? 22 : size === 'md' ? 18 : 16);
+  // A tone is for outlined; `danger` colors a ghost too.
+  const tint = $derived((look === 'outlined' || (look === 'ghost' && tone === 'danger')) && tone);
+  const classes = $derived(['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, tint && `ca-icon-btn--${tint}`, {
+    'ca-icon-btn--ghost': look === 'ghost',
+    'ca-icon-btn--loading': loading, 'ca-icon-btn--round': shape === 'round',
+  }]);
 </script>
 
 {#if href}
@@ -93,12 +99,7 @@
     {target}
     {rel}
     aria-label={ariaLabel}
-    class={['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, {
-      'ca-icon-btn--ghost': look === 'ghost',
-      'ca-icon-btn--neutral': tone === 'neutral' && look === 'outlined',
-      'ca-icon-btn--danger': tone === 'danger' && (look === 'outlined' || look === 'ghost'),
-      'ca-icon-btn--loading': loading, 'ca-icon-btn--round': shape === 'round',
-    }]}
+    class={classes}
     data-ca-edge={look === 'outlined' || undefined}
     aria-disabled={isDisabled || undefined}
     aria-busy={loading || undefined}
@@ -117,12 +118,7 @@
     type="button"
     disabled={disabled && !loading}
     aria-label={ariaLabel}
-    class={['ca-icon-btn', `ca-icon-btn--${kind}`, `ca-icon-btn--${size}`, className, {
-      'ca-icon-btn--ghost': look === 'ghost',
-      'ca-icon-btn--neutral': tone === 'neutral' && look === 'outlined',
-      'ca-icon-btn--danger': tone === 'danger' && (look === 'outlined' || look === 'ghost'),
-      'ca-icon-btn--loading': loading, 'ca-icon-btn--round': shape === 'round',
-    }]}
+    class={classes}
     data-ca-edge={look === 'outlined' || undefined}
     aria-disabled={isDisabled}
     aria-busy={loading || undefined}

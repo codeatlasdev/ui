@@ -9,7 +9,12 @@ import type { ParsedColor } from "../utils/css-color.js";
 import { contrastRatio } from "../utils/palette-generator.js";
 import { BUILTIN_PRESETS } from "./builtins.js";
 import { glassOverlayIssues } from "./contrast-glass.js";
-import { CONTRAST_PAIRS, SURFACE_TOKENS as REGISTRY_SURFACES, SURFACES } from "./contrast-pairs.js";
+import {
+	CONTRAST_PAIRS,
+	SURFACE_TOKENS as REGISTRY_SURFACES,
+	STATUS_PAIRS,
+	SURFACES,
+} from "./contrast-pairs.js";
 import { missingAliases, presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
 import { ERROR_FILL, oklchCss, SEMANTIC_TONES } from "./semantic-tones.js";
 
@@ -29,19 +34,7 @@ const AA = WCAG.AA;
 const FILL_PAIRS = [
 	{ fill: "brandFill", label: "brandContrast", use: "button", fallback: "" },
 	{ fill: "errorFill", label: "errorContrast", use: "button", fallback: oklchCss(ERROR_FILL) },
-] as const;
-
-/**
- * Muted background and on-muted text of a status (`--ca-semantic-<tone>-muted` / `-fg`), measured as a
- * pair at 4.5:1 over every surface after compositing alpha. The side a preset leaves unset is the
- * derivation the components use: tint = tone at 14%, text = tone 65% toward the primary text colour.
- */
-const STATUS_PAIRS = [
-	{ muted: "successMuted", fg: "successFg", tone: "--ca-semantic-success" },
-	{ muted: "warningMuted", fg: "warningFg", tone: "--ca-semantic-warning" },
-	{ muted: "infoMuted", fg: "infoFg", tone: "--ca-semantic-info" },
-	{ muted: "errorMuted", fg: "errorFg", tone: "--ca-semantic-error" },
-	{ muted: "neutralMuted", fg: "neutralFg", tone: "--ca-text-secondary" },
+	{ fill: "highlight", label: "highlightContrast", use: "menu row", fallback: "" },
 ] as const;
 
 /** The floor `CONTRAST_PAIRS` holds for this token on every surface step: the registry is the one list of floors. */

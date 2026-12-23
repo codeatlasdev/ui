@@ -3,11 +3,11 @@ import { BUILTIN_PRESETS } from "../../src/lib/theme/builtins.js";
 import {
 	CONTRAST_PAIRS,
 	type ContrastPair,
-	DECORATIVE_TOKENS,
 	SURFACES as ON_SURFACES,
 	pairedTokens,
 	SURFACE_TOKENS,
 } from "../../src/lib/theme/contrast-pairs.js";
+import { DECORATIVE_TOKENS } from "../../src/lib/theme/decorative-tokens.js";
 import { presetCSS, ROLE_TOKENS } from "../../src/lib/theme/define.js";
 import { hexToRgb, type Rgb, wcagRatio } from "../../src/lib/utils/color-space.js";
 import { evalColor } from "../../src/lib/utils/css-color-mix.js";

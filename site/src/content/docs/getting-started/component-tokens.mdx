@@ -36,6 +36,22 @@ export const theme = {
 };
 ```
 
+## Calm or brand, per component
+
+`look: "calm"` ([Theming](/docs/getting-started/theming/#the-calm-look)) sets all of these; a key of `components` pins one component either way:
+
+| Component | Key (`components.…`) | Neutral | Brand or colour |
+|---|---|---|---|
+| Outlined and ghost `Button`, `IconButton` | `button.tone` | `"neutral"` | `"brand"` |
+| `Alert` | `alert.tone` | `"quiet"` | `"tinted"` |
+| `Avatar` fallback | `avatar.tone` | `"neutral"` | `"palette"` |
+| Anchored `Badge` count | `badge.countTone` | `"neutral"` | `"brand"` |
+| Pill `Tabs` | `tabs.tone` | `"neutral"` | `"brand"` |
+| `SegmentedControl` | `segmented.tone` | `"neutral"` | `"brand"` |
+| Current place in `AppShellLayout` | `shell.tone` | `"neutral"` | `"brand"` |
+
+The menu and listbox row under the keyboard follows `look`; `colors.<scheme>.highlight` and `highlightContrast` set its fill and text in either look.
+
 ## Field tokens
 
 Every field (`TextField`, `TextArea`, `Select`, `Combobox`, `NumberField`, `DateField`, `TimeField`, `DatePicker`, `DateRangePicker`) reads one chain: the component's own token, then the shared `--ca-field-*` one, then the default. Prefixes: `tf`, `ta`, `sel`, `cb`, `nf`, `date`.

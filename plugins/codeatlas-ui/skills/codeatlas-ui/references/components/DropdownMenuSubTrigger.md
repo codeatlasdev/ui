@@ -17,4 +17,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-dropdown-item` `ca-dropdown-item--sub-trigger` `ca-dropdown-item__chevron` `ca-dropdown-item__icon` `ca-dropdown-item__label`
 
+Variables: `--ca-highlight-danger`
+
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`, `data-state` (`open`)

@@ -18,12 +18,18 @@
     /** `inline` (default) is a card in the flow; `banner` spans its container edge to edge, square, for a page-wide notice (maintenance, trial ending) at the top of a page or shell. */
     variant?: 'inline' | 'banner';
     closable?: boolean;
+    /**
+     * `quiet` (the default with `look: "calm"`): a card surface and primary text, the severity on the stripe and the icon only. `tinted`: the
+     * whole card takes the severity tint, for a page-level error. A summary with a heading and figures is a `Card`
+     * with `PropertyList` or `KpiCard`, never an Alert.
+     */
+    tone?: 'quiet' | 'tinted';
     onclose?: () => void;
     class?: string;
     children?: Snippet;
   }
 
-  let { severity, title, variant = 'inline', closable = false, onclose, class: className = '', children, ...rest }: Props = $props();
+  let { severity, title, variant = 'inline', closable = false, tone, onclose, class: className = '', children, ...rest }: Props = $props();
 
   const icons = {
     success: CheckCircle2,
@@ -35,7 +41,7 @@
   let Icon = $derived(icons[severity]);
 </script>
 
-<div role="alert" aria-live="polite" {...rest} class={['ca-alert', `ca-alert--${severity}`, className, { 'ca-alert--banner': variant === 'banner' }]} {@attach devContrast('Alert')}>
+<div role="alert" aria-live="polite" {...rest} class={['ca-alert', `ca-alert--${severity}`, className, { 'ca-alert--banner': variant === 'banner', 'ca-alert--quiet': tone === 'quiet', 'ca-alert--tinted': tone === 'tinted' }]} {@attach devContrast('Alert')}>
   <div class="ca-alert__bar" aria-hidden="true"></div>
   <span class="ca-alert__icon" aria-hidden="true">
     <Icon size={18} stroke-width={2} />
@@ -125,40 +131,35 @@
     }
 
 
-    /* Success */
+    .ca-alert--quiet { --ca-alert-tint: 0%; }
+    .ca-alert--tinted { --ca-alert-tint: 100%; }
+    /* `--ca-alert-tint` mixes from the quiet card (0%) to the severity tint (100%). */
+    .ca-alert {
+      background: color-mix(in oklab, var(--al-muted) var(--ca-alert-tint, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-raised));
+      border-color: color-mix(in oklab, color-mix(in oklab, var(--al-tone) 20%, transparent) var(--ca-alert-tint, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-subtle));
+      color: color-mix(in oklab, var(--al-fg) var(--ca-alert-tint, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+    }
+    .ca-alert__bar { background: var(--al-tone); }
+    .ca-alert__icon { color: var(--al-tone); }
     .ca-alert--success {
-      background: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 8%, var(--ca-alert-surface)));
-      border-color: color-mix(in oklab, var(--ca-semantic-success) 20%, transparent);
-      color: var(--ca-semantic-success-fg, var(--ca-text-primary));
+      --al-tone: var(--ca-semantic-success);
+      --al-muted: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 8%, var(--ca-alert-surface)));
+      --al-fg: var(--ca-semantic-success-fg, var(--ca-text-primary));
     }
-    .ca-alert--success .ca-alert__bar { background: var(--ca-semantic-success); }
-    .ca-alert--success .ca-alert__icon { color: var(--ca-semantic-success); }
-
-    /* Warning */
     .ca-alert--warning {
-      background: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 8%, var(--ca-alert-surface)));
-      border-color: color-mix(in oklab, var(--ca-semantic-warning) 20%, transparent);
-      color: var(--ca-semantic-warning-fg, var(--ca-text-primary));
+      --al-tone: var(--ca-semantic-warning);
+      --al-muted: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 8%, var(--ca-alert-surface)));
+      --al-fg: var(--ca-semantic-warning-fg, var(--ca-text-primary));
     }
-    .ca-alert--warning .ca-alert__bar { background: var(--ca-semantic-warning); }
-    .ca-alert--warning .ca-alert__icon { color: var(--ca-semantic-warning); }
-
-    /* Error */
     .ca-alert--error {
-      background: var(--ca-semantic-error-muted, color-mix(in oklab, var(--ca-semantic-error) 8%, var(--ca-alert-surface)));
-      border-color: color-mix(in oklab, var(--ca-semantic-error) 20%, transparent);
-      color: var(--ca-semantic-error-fg, var(--ca-text-primary));
+      --al-tone: var(--ca-semantic-error);
+      --al-muted: var(--ca-semantic-error-muted, color-mix(in oklab, var(--ca-semantic-error) 8%, var(--ca-alert-surface)));
+      --al-fg: var(--ca-semantic-error-fg, var(--ca-text-primary));
     }
-    .ca-alert--error .ca-alert__bar { background: var(--ca-semantic-error); }
-    .ca-alert--error .ca-alert__icon { color: var(--ca-semantic-error); }
-
-    /* Info */
     .ca-alert--info {
-      background: var(--ca-semantic-info-muted, color-mix(in oklab, var(--ca-semantic-info) 8%, var(--ca-alert-surface)));
-      border-color: color-mix(in oklab, var(--ca-semantic-info) 20%, transparent);
-      color: var(--ca-semantic-info-fg, var(--ca-text-primary));
+      --al-tone: var(--ca-semantic-info);
+      --al-muted: var(--ca-semantic-info-muted, color-mix(in oklab, var(--ca-semantic-info) 8%, var(--ca-alert-surface)));
+      --al-fg: var(--ca-semantic-info-fg, var(--ca-text-primary));
     }
-    .ca-alert--info .ca-alert__bar { background: var(--ca-semantic-info); }
-    .ca-alert--info .ca-alert__icon { color: var(--ca-semantic-info); }
 }
 </style>

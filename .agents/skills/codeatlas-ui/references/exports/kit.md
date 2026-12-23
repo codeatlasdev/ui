@@ -80,7 +80,7 @@ function designStyle(id: DesignStyleId, overrides?: Partial<ThemeDefinition>): P
 Design knobs → root custom properties. Only values that differ from the stylesheet defaults.
 
 ```ts
-function designTokens(t: Pick<ResolvedTheme, "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle">): Record<string, string>
+function designTokens(t: Pick<ResolvedTheme, "radius" | "controlRadius" | "density" | "border" | "typography" | "type" | "elevation" | "motion" | "iconStroke" | "noise" | "paper" | "defaultStyle" | "look">): Record<string, string>
 ```
 
 ## firstPaintGuardHead
@@ -291,7 +291,7 @@ Example:
 | `ResolvedTheme` | `interface ResolvedTheme extends ThemeDefinition { known: string[]; themeColor: Record<string, { light: string; dark: string }>; }` |  |
 | `RouteThemes` | `type RouteThemes = Record<string, Partial<IslandTheme>>;` | Route id prefixes (`event.route.id`, e.g. `"/(marketing)"`) → the theme their pages use. Longest prefix wins. |
 | `ScrollRestoreOptions` | `interface ScrollRestoreOptions { end?: string; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; look?: "calm"; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `ThemeHandleOptions` | `interface ThemeHandleOptions { routes?: RouteThemes; }` | Options of the second argument of `caThemeHandle`. |
 | `ThemeOptions` | `type ThemeOptions = Partial<ThemeDefinition> & { prepaint?: Prepaint };` | Options for themeHead / caThemeHandle / caThemePlugin: the theme, and what the app adds to its init script. |
 
@@ -375,6 +375,7 @@ Example:
 | `defaultPreset` | `string` | Preset applied until the user picks one. @default "amber" |
 | `defaultScheme` | `ColorScheme` | Scheme applied until the user picks one. @default "dark" |
 | `defaultStyle` | `SurfaceStyle` | Surface material applied until the user picks one. @default "solid" |
+| `look?` | `"calm"` | `'calm'`: no brand colour on position. Outlined and ghost buttons, tabs, segments, the current place in the shell, counts, avatars, alerts and the menu highlight are neutral; the brand stays on the main action and on states. Sets `--ca-calm`. `components.<name>.tone` pins one component either way. @default unset |
 | `fonts` | `{ display?: FontSpec; body?: FontSpec; mono?: FontSpec }` | Fonts for --ca-font-sans (body), --ca-font-mono and --ca-font-display. A string is a plain stack. |
 | `radius` | `number` | Radius multiplier (0 = square corners, 2 = very round). 0.8 makes `--ca-radius-md` 8px. Also scales `--ca-radius-round` (swatches, pips, dots, chips), so 0 squares those too. @default 0.8 |
 | `controlRadius` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"` | Corner role used by buttons, fields and chips. @default "md" |

@@ -103,7 +103,7 @@
 
   let {
     variant = 'filled',
-    tone = 'brand',
+    tone,
     size = 'md',
     disabled = false,
     loading = false,
@@ -144,8 +144,8 @@
   }
   // Busy: never the native `disabled`, which drops the keyboard focus on the page body (#2237).
   const busy = (e: MouseEvent) => (e.preventDefault(), e.stopPropagation());
-  const neutral = $derived(tone === 'neutral' && (look === 'outlined' || look === 'ghost'));
-  const danger = $derived(tone === 'danger' && (look === 'outlined' || look === 'ghost'));
+  // `ca-btn--{brand,neutral,danger}`: only outlined and ghost take a tone.
+  const tint = $derived((look === 'outlined' || look === 'ghost') && tone);
 
   // A new tab must not reach `window.opener`: add the tokens to whatever `rel` the caller passed (#290).
   const rel = $derived(
@@ -171,10 +171,15 @@
   };
   const spinnerSize = $derived(size === 'lg' ? 18 : size === 'md' ? 16 : 14);
   // One class list and one content for both elements (<a> and <button>).
-  const classes = $derived(['ca-btn', `ca-btn--${look}`, `ca-btn--${size}`, className, {
-    'ca-btn--neutral': neutral, 'ca-btn--danger': danger, 'ca-btn--between': align === 'between',
-    'ca-btn--start': align === 'start', 'ca-btn--full-width': fullWidth, 'ca-btn--loading': loading,
+  const classes = $derived(['ca-btn', `ca-btn--${look}`, `ca-btn--${size}`, className, tint && `ca-btn--${tint}`, align !== 'center' && `ca-btn--${align}`, {
+    'ca-btn--full-width': fullWidth, 'ca-btn--loading': loading,
   }]);
+  // What the two elements share.
+  const shared = $derived({
+    class: classes, 'data-ca-edge': look === 'outlined' || undefined, 'data-ca-reason': reasoned || undefined,
+    'aria-disabled': isDisabled, 'aria-busy': loading || undefined, 'aria-label': ariaLabel, 'aria-describedby': describedBy,
+    onpointerdown: down, onpointerup: up,
+  });
 </script>
 
 {#snippet content()}
@@ -192,37 +197,21 @@
 {#if href}
   <a
     {...rest}
+    {...shared}
     {href}
     {target}
     {type}
     {rel}
-    class={classes}
-    data-ca-edge={look === 'outlined' || undefined}
-    aria-disabled={isDisabled}
-    aria-busy={loading || undefined}
     tabindex={isDisabled && !reasoned ? -1 : undefined}
-    aria-label={ariaLabel}
-    aria-describedby={describedBy}
-    data-ca-reason={reasoned || undefined}
     onclick={reasoned ? refuse : isDisabled ? (e) => e.preventDefault() : routed(onclick)}
-    onpointerdown={down}
-    onpointerup={up}
   >{@render content()}</a>
 {:else}
   <button
     {...rest}
+    {...shared}
     type={(type as 'button' | 'submit' | 'reset' | undefined) ?? 'button'}
     disabled={isDisabled && !reasoned && !loading}
-    class={classes}
-    data-ca-edge={look === 'outlined' || undefined}
-    aria-disabled={isDisabled}
-    aria-busy={loading || undefined}
     onclick={loading ? busy : reasoned ? refuse : onclick}
-    aria-label={ariaLabel}
-    aria-describedby={describedBy}
-    data-ca-reason={reasoned || undefined}
-    onpointerdown={down}
-    onpointerup={up}
   >{@render content()}</button>
 {/if}
 {#if reasoned}<span id={reasonId} hidden>{disabledReason}</span>{/if}
@@ -342,22 +331,24 @@
     /* Outlined */
     .ca-btn--outlined {
       background: transparent;
-      border: var(--ca-border-width) solid var(--ca-brand-main);
-      color: var(--ca-brand-text);
+      border: var(--ca-border-width) solid color-mix(in oklab, var(--ca-brand-main) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
     .ca-btn--outlined:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
     }
 
     /* Ghost */
     .ca-btn--ghost {
       background: transparent;
       border: var(--ca-btn-ghost-border-width, var(--ca-border-width)) solid transparent;
-      color: var(--ca-brand-text);
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-secondary));
     }
     .ca-btn--ghost:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
     }
+    /* `tone="brand"` (outlined, ghost) pins the mix above. */
+    .ca-btn--brand { --ca-btn-secondary-brand: 100%; }
 
     /* Neutral tone (outlined, ghost): a secondary action next to a brand one. Label, border and the
        hover/pressed fills come from neutral tokens, never --ca-brand-*. */
@@ -385,7 +376,8 @@
       border-color: var(--ca-semantic-error);
       color: var(--ca-semantic-error);
     }
-    .ca-btn--danger.ca-btn--ghost {
+    .ca-btn--danger.ca-btn--ghost,
+    .ca-btn--danger.ca-btn--ghost:hover:not(:disabled) {
       color: var(--ca-semantic-error);
     }
     .ca-btn--danger:hover:not(:disabled) {

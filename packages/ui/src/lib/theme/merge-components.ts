@@ -1,4 +1,5 @@
-import { type ComponentTokens, SIZES } from "./components.js";
+import type { ComponentTokens } from "./components.js";
+import { SIZES } from "./css-value.js";
 
 type Nested = Record<string, unknown>;
 
