@@ -30,7 +30,7 @@ function createSeed<T>(key: string, options?: SeedOptions): Seed<T>
 `current` is `source()` once it has not changed for `ms`: a search box that asks the server after the person stops typing. Create it while a component initialises (it owns an `$effect`).
 
 ```ts
-class Debounced
+class Debounced<T>
 ```
 
 ## defineStore
@@ -140,7 +140,7 @@ function startSession(userId: string): void
 `current` is `source()` at most once every `ms`; the last change always lands, at the end of the window.
 
 ```ts
-class Throttled
+class Throttled<T>
 ```
 
 ## Types

@@ -61,6 +61,7 @@ export const API_ENTRIES: Record<string, string> = {
 	[`${PKG}/pdf`]: "pdf/index.ts",
 	[`${PKG}/agent`]: "agent/index.ts",
 	[`${PKG}/state`]: "state/index.ts",
+	[`${PKG}/resource`]: "resource/index.ts",
 	[`${PKG}/actions`]: "actions/index.ts",
 	[`${PKG}/seo`]: "seo/index.ts",
 	[`${PKG}/seo/feeds`]: "seo/feeds.ts",

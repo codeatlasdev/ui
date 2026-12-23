@@ -1,29 +1,31 @@
 /** ca-ui-mcp tools: get_recipe, list_components, get_component, get_export. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { manifest, recipes, text, fail } from "../data.ts";
+import { demos, fail, manifest, recipes, text } from "../data.ts";
 import { args, didYouMean, squash } from "../input.ts";
+import { findRecipes, recipePages } from "../recipe-match.ts";
 
 const componentNames = manifest.components.map((c) => c.name);
+const pages = recipePages(recipes, demos);
+const line = (p: (typeof pages)[number]) => `- ${p.id}: ${p.use ?? p.title}`;
 
 export function registerCatalogTools(server: McpServer): void {
 	server.registerTool(
 		"get_recipe",
 		{
 			description:
-				"Complete copy-pasteable page for a screen type: app shell, list page, form page, settings page, auth pages, dashboard, landing page, theming. Call it first when asked to build a screen, then change only data, copy and theme. `name` is the recipe id or title (case-insensitive, forgives spaces and dashes). Without `name`, lists the recipes.",
+				'Complete copy-pasteable page for a screen type: app shell, list, record, form, wizard, board, inbox, settings, auth pages, dashboard, landing page, theming. Call it first when asked to build a screen, then change only data, copy and theme. `name` is a recipe id or a few plain words in English or Portuguese ("record detail with edit", "tela de pedidos com filtros"). Without `name`, lists the recipes.',
 			inputSchema: args({ name: z.string().optional() }),
 		},
 		({ name }) => {
 			if (!recipes.length) return fail("No recipes in this build (dist/recipes.json is missing).");
-			if (!name) return text(recipes.map((r) => `- ${r.id}: ${r.title}`).join("\n"));
-			const n = squash(name);
-			const hit =
-				recipes.find((r) => squash(r.id) === n || squash(r.title) === n) ??
-				recipes.find((r) => squash(r.id).includes(n) || squash(r.title).includes(n));
-			if (!hit)
-				return fail(`No recipe "${name}". Recipes: ${recipes.map((r) => r.id).join(", ")}.`);
-			return text(`# ${hit.title}\n\n${hit.markdown}`);
+			if (!name) return text(pages.map(line).join("\n"));
+			const [hit, ...others] = findRecipes(name, pages);
+			if (!hit) return fail(`No recipe "${name}". Recipes:\n${pages.map(line).join("\n")}`);
+			const also = others.slice(0, 3).map(line).join("\n");
+			return text(
+				`# ${hit.title}\n\n${hit.markdown}${also ? `\n\nAlso close to "${name}":\n${also}` : ""}`
+			);
 		}
 	);
 

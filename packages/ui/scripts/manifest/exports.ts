@@ -1,9 +1,10 @@
 /** Non-component exports of every entry point: functions, stores, constants, classes and types, with signature and summary. */
 import { join, relative } from "node:path";
 import ts from "typescript";
-import { docProse, oneLine, propName } from "./ast.ts";
+import { oneLine } from "./ast.ts";
 import type { ManifestComponent } from "./components.ts";
 import { exportDoc } from "./export-doc.ts";
+import { exportMembers, type ManifestExportMember, TYPE_FLAGS } from "./export-members.ts";
 import { API_ENTRIES, LIB } from "./paths.ts";
 
 export type ExportKind = "function" | "store" | "const" | "class" | "type";
@@ -19,58 +20,13 @@ export interface ManifestExport {
 	description?: string;
 	/** The code of its `@example`. */
 	example?: string;
-	/** Fields of an exported interface (or object type alias): name, type, optionality, JSDoc. */
+	/** Fields of an exported interface (or object type alias) and the public members of a class: name, type, optionality, JSDoc. */
 	members?: ManifestExportMember[];
 	/** Source file relative to `src/lib`. */
 	source: string;
 }
 
-export interface ManifestExportMember {
-	name: string;
-	type: string;
-	optional: boolean;
-	description?: string;
-}
-
 // ── non-component exports ─────────────────────────────────────────────────────
-
-/** Fields of an interface or object type alias, with the JSDoc of each. Methods and index signatures are kept as written. */
-function exportMembers(
-	decl: ts.Declaration,
-	sf: ts.SourceFile
-): ManifestExportMember[] | undefined {
-	let elements: readonly ts.TypeElement[] | undefined;
-	if (ts.isInterfaceDeclaration(decl)) elements = decl.members;
-	else if (ts.isTypeAliasDeclaration(decl) && ts.isTypeLiteralNode(decl.type))
-		elements = decl.type.members;
-	if (!elements?.length) return undefined;
-	const out: ManifestExportMember[] = [];
-	for (const m of elements) {
-		if (!ts.isPropertySignature(m) && !ts.isMethodSignature(m)) continue;
-		const doc = ts.getJSDocCommentsAndTags(m).find(ts.isJSDoc);
-		const description = doc
-			? docProse(
-					doc
-						.getText(sf)
-						.replace(/^\/\*\*|\*\/$/g, "")
-						.replace(/^\s*\* ?/gm, "")
-				)
-			: undefined;
-		const type = ts.isPropertySignature(m)
-			? oneLine(m.type?.getText(sf) ?? "unknown")
-			: `(${m.parameters.map((p) => p.getText(sf)).join(", ")}) => ${oneLine(m.type?.getText(sf) ?? "void")}`;
-		out.push({
-			name: propName(m.name),
-			type,
-			optional: !!m.questionToken,
-			...(description ? { description } : {}),
-		});
-	}
-	return out.length ? out : undefined;
-}
-
-const TYPE_FLAGS =
-	ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
 
 /** `name?: Type` for one parameter: no default value; an unannotated parameter shows its inferred type. */
 function paramSignature(
@@ -117,7 +73,10 @@ function exportSignature(
 			.replace(/^export\s+/, "");
 		return { kind: "type", signature: oneLine(text) };
 	}
-	if (ts.isClassDeclaration(decl)) return { kind: "class", signature: `class ${name}` };
+	if (ts.isClassDeclaration(decl)) {
+		const tp = decl.typeParameters?.map((t) => t.getText(sf)).join(", ");
+		return { kind: "class", signature: `class ${name}${tp ? `<${tp}>` : ""}` };
+	}
 	if (ts.isVariableDeclaration(decl) || ts.isBindingElement(decl)) {
 		const type = checker.getTypeAtLocation(decl);
 		const init = ts.isVariableDeclaration(decl) ? decl.initializer : undefined;
@@ -211,7 +170,7 @@ export function extractExports(components: ManifestComponent[]): ExtractedExport
 			)
 				continue;
 			const { kind, signature } = exportSignature(exported.name, decl, declFile, checker);
-			const members = exportMembers(decl, declFile);
+			const members = exportMembers(decl, declFile, checker);
 			out.push({
 				name: exported.name,
 				import: entry,
