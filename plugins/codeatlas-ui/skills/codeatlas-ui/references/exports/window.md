@@ -27,11 +27,22 @@ function windowChrome(probe: WindowProbe): WindowChromePlan
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `AppMenuCommand` | `interface AppMenuCommand { id: string; label: string; shortcut?: string; disabled?: boolean; separator?: boolean; }` | One command of the app menu: the same entry the command palette lists. |
 | `CaptionButton` | `type CaptionButton = "minimize" \| "maximize" \| "close";` |  |
 | `CaptionSides` | `interface CaptionSides { start: CaptionButton[]; end: CaptionButton[]; }` |  |
 | `WindowChromePlan` | `interface WindowChromePlan { nativeTitleBar: "overlay" \| "none"; nativeMenubar: boolean; captions: CaptionSides; glyphs: "mac" \| "windows" \| "symbolic"; appMenuInRow: boolean; doubleClickMaximizes: boolean; opaque: boolean; }` |  |
 | `WindowOS` | `type WindowOS = "macos" \| "windows" \| "linux";` |  |
 | `WindowProbe` | `interface WindowProbe { os: WindowOS; tiling?: boolean; buttonLayout?: string; prefersReducedTransparency?: boolean; }` | What the shell knows about the window. |
+
+### AppMenuCommand
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `shortcut?` | `string` | Platform-neutral spec: `Mod+N`, `Mod+Shift+P`. A hint only: the app binds the key. |
+| `disabled?` | `boolean` |  |
+| `separator?` | `boolean` | Draw a divider above this command (a new group). |
 
 ### CaptionSides
 

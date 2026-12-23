@@ -354,3 +354,40 @@ describe("token descriptions (#21, #22)", () => {
 		expect(byName("--ca-semantic-error-contrast")?.description).toMatch(/semantic-error-fill/);
 	});
 });
+
+describe("types a component declares in its own file (#2425)", () => {
+	const of = (name: string) => manifest.exports.find((e) => e.name === name);
+
+	it("are looked up like any other, with their members", () => {
+		for (const [name, member] of [
+			["KanbanColumn", "label"],
+			["KanbanCardState", "dragging"],
+			["SpreadsheetChange", "value"],
+		])
+			expect(of(name)?.members?.map((m) => m.name)).toContain(member);
+		expect(of("KanbanColumn")?.source).toBe("components/Kanban/Kanban.svelte");
+	});
+
+	it("every exported type that a prop or a snippet names has an entry", () => {
+		const known = new Set(manifest.exports.map((e) => e.name));
+		const exported = new Set(Object.values(manifest.entryNames).flat());
+		const components = new Set(manifest.components.map((c) => c.name));
+		// Of other packages (`@internationalized/date`, TanStack Table): their own docs say what they are.
+		for (const foreign of [
+			"DateValue",
+			"CalendarDate",
+			"Time",
+			"PaginationState",
+			"SortingState",
+			"Updater",
+		])
+			known.add(foreign);
+		const missing = new Set<string>();
+		for (const c of manifest.components)
+			for (const { type } of [...c.props, ...c.snippets])
+				for (const [name] of (type ?? "").matchAll(/\b[A-Z]\w+/g))
+					if (exported.has(name) && !known.has(name) && !components.has(name))
+						missing.add(`${c.name}: ${name}`);
+		expect([...missing]).toEqual([]);
+	});
+});

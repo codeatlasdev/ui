@@ -73,7 +73,9 @@ function validTargets(blocks: Blocks, flow: CanvasDoc, from: Endpoint, isValid?:
 | `CanvasEdge` | `interface CanvasEdge { id: string; fromNode: string; fromPort?: string; fromSide?: Side; toNode: string; toPort?: string; toSide?: Side; label?: string; color?: string; [extra: string]: unknown; }` |  |
 | `CanvasNode` | `interface CanvasNode { id: string; type?: string; x: number; y: number; width: number; height: number; data?: Record<string, unknown>; color?: string; [extra: string]: unknown; }` | A node of the document. Unknown fields travel with it (JSON Canvas round trip). |
 | `Endpoint` | `interface Endpoint { node: string; port: string; }` | One end of an edge: a node and one of its ports. |
+| `FlowIssue` | `interface FlowIssue { nodeId: string; message: string; }` |  |
 | `IsValidConnection` | `type IsValidConnection = (from: Endpoint, to: Endpoint, flow: CanvasDoc) => boolean;` |  |
+| `PaletteItem` | `interface PaletteItem { id: string; label: string; icon?: IconComponent; description?: string; }` | One entry of a `Palette`: what it adds. |
 | `PortSpec` | `interface PortSpec { kind: "source" \| "target"; type?: string; accepts?: string[]; label?: string; tone?: PortDef["tone"]; side?: Side; max?: number; }` | One connection point of a block. |
 | `Rejection` | `type Rejection = "unknown" \| "self" \| "direction" \| "type" \| "duplicate" \| "full" \| "custom";` | Why a connection is refused. |
 
@@ -128,6 +130,22 @@ function validTargets(blocks: Blocks, flow: CanvasDoc, from: Endpoint, isValid?:
 |---|---|---|
 | `node` | `string` |  |
 | `port` | `string` |  |
+
+### FlowIssue
+
+| Field | Type | Notes |
+|---|---|---|
+| `nodeId` | `string` |  |
+| `message` | `string` |  |
+
+### PaletteItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `icon?` | `IconComponent` |  |
+| `description?` | `string` | One line for the tooltip. |
 
 ### PortSpec
 

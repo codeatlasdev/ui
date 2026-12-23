@@ -340,6 +340,7 @@ class StepForm
 | `EnhanceFormMessages` | `type EnhanceFormMessages = Partial<Pick<FormMessages, "errorSummary" \| "fieldInvalid" \| "formSending" \| "formSent" \| "formFailed" \| "formTooMany" \| "formOffline">>;` |  |
 | `EnhanceFormOptions` | `interface EnhanceFormOptions { endpoint?: string; method?: string; json?: boolean; locale?: string; messages?: EnhanceFormMessages; fieldMessages?: FieldMessages; validateOn?: "submit" \| "blur"; errorMessage?: (body: unknown, status: number) => string \| undefined; onSuccess?: (response: Response, form: HTMLFormElement) => void; onError?: (error: EnhanceFormError, form: HTMLFormElement) => void; fetch?: typeof fetch; }` |  |
 | `FieldMessages` | `type FieldMessages = Record<string, string \| Partial<Record<ValidityKey, string>>>;` | The page's message for each field, by `name`: one text for any failure, or one per validity state. A state the dictionary leaves out falls back to the browser's message (in the browser's language), then a generic one. |
+| `FormError` | `interface FormError { for: string; message: string; }` | One problem of the form: `for` is the control's `id` (or its `name`), `message` what to fix. |
 | `MoneyOptions` | `interface MoneyOptions { currency?: string; locale?: string; }` |  |
 | `SearchEnterAction` | `type SearchEnterAction = \| { kind: "wait" } \| { kind: "use"; index: number } \| { kind: "create"; text: string } \| { kind: "none" };` |  |
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
@@ -348,10 +349,14 @@ class StepForm
 | `StepDef` | `interface StepDef { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; }` |  |
 | `StepError` | `interface StepError { stepId: string; message: string; }` |  |
 | `StepFormOptions` | `interface StepFormOptions { steps: readonly StepDef[]; initialValues?: Record<string, unknown>; persist?: StepPersist; onsubmit?: (values: Record<string, unknown>) => void \| Promise<void>; }` |  |
+| `StepInputContext` | `interface StepInputContext { value: unknown; set: (value: unknown) => void; pick: (value: unknown) => void; attrs: { id: string; 'aria-labelledby': string; 'aria-describedby': string \| undefined; 'aria-invalid': 'true' \| undefined }; }` | What a `customInput` snippet gets to build its own field for a `custom` step. |
 | `StepKind` | `type StepKind = \| "text" \| "textarea" \| "number" \| "date" \| "time" \| "choice" \| "search" \| "list" \| "custom";` |  |
 | `StepListField` | `interface StepListField { id: string; label: string; type?: "text" \| "number" \| "choice"; options?: StepChoice[]; placeholder?: string; default?: string; required?: boolean; summary?: (value: string) => string; }` | A field of a `list` step's item form. |
+| `StepListItem` | `type StepListItem = Record<string, string>;` | One item of the list: a value per field id. |
 | `StepListPending` | `interface StepListPending { item: Record<string, string>; index: number \| null; }` | The item open in the form and not yet added or saved: `index` is the item being changed, `null` a new one. |
 | `StepPersist` | `interface StepPersist { key: string; scope?: string; ttlDays?: number; }` |  |
+| `StepSearchEntry` | `interface StepSearchEntry { value: string; label: string; isNew?: boolean; }` | What a search step answers: a suggestion that was chosen, or the text typed as a new entry. |
+| `TurnstileHandle` | `interface TurnstileHandle { getToken(): string \| undefined; reset(): void; }` | What `bind:handle` gives you. |
 | `ValidityKey` | `type ValidityKey = Exclude<keyof ValidityState, "valid">;` | A validity state of a control: `valueMissing`, `typeMismatch`, `tooShort`, `patternMismatch`… |
 
 ### CepAddress
@@ -434,6 +439,13 @@ class StepForm
 | `onError?` | `(error: EnhanceFormError, form: HTMLFormElement) => void` | The request failed (a status that is not 2xx, or the network). The messages are already shown. |
 | `fetch?` | `typeof fetch` | Default: `globalThis.fetch`. |
 
+### FormError
+
+| Field | Type | Notes |
+|---|---|---|
+| `for` | `string` |  |
+| `message` | `string` |  |
+
 ### MoneyOptions
 
 | Field | Type | Notes |
@@ -504,6 +516,15 @@ class StepForm
 | `persist?` | `StepPersist` |  |
 | `onsubmit?` | `(values: Record<string, unknown>) => void \| Promise<void>` | Called with the answers from the review. While it runs, `submitting` is true and `advance()` does nothing. |
 
+### StepInputContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `unknown` |  |
+| `set` | `(value: unknown) => void` | Stores the answer. |
+| `pick` | `(value: unknown) => void` | Stores the answer and goes on to the next step. |
+| `attrs` | `{ id: string; 'aria-labelledby': string; 'aria-describedby': string \| undefined; 'aria-invalid': 'true' \| undefined }` | Put on the control: it names the field, links the message and the hint, and marks it invalid. |
+
 ### StepListField
 
 | Field | Type | Notes |
@@ -531,3 +552,18 @@ class StepForm
 | `key` | `string` | Name of the form's draft in `localStorage`. |
 | `scope?` | `string` | Who the draft belongs to (the user id): another scope never sees it. |
 | `ttlDays?` | `number` | The draft is dropped after this many days. |
+
+### StepSearchEntry
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `isNew?` | `boolean` | `true` when the person typed it instead of choosing a suggestion. |
+
+### TurnstileHandle
+
+| Field | Type | Notes |
+|---|---|---|
+| `getToken` | `() => string \| undefined` | The current token, or `undefined` before the check passed, after it expired or after `reset()`. |
+| `reset` | `() => void` | Starts a fresh challenge and clears the token. Call it after a failed submit: a token is single-use. |

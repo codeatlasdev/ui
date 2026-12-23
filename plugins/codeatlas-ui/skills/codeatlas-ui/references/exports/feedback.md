@@ -56,6 +56,7 @@ function redactUrl(url: string): string
 | `ConsoleLine` | `interface ConsoleLine { level: "log" \| "info" \| "warn" \| "error" \| "debug"; text: string; at: number; }` |  |
 | `FeedbackCapture` | `interface FeedbackCapture { start(): void; stop(): void; consoleLines(): ConsoleLine[]; networkEntries(): NetworkEntry[]; screenshot(root?: HTMLElement): Promise<Blob \| null>; }` |  |
 | `FeedbackCaptureOptions` | `interface FeedbackCaptureOptions { ring?: { console?: number; network?: number }; globals?: ConsoleSource & { fetch?: typeof fetch }; exclude?: string; maskSelector?: string; htmlToImage?: () => Promise<HtmlToImageLike>; }` |  |
+| `FeedbackReport` | `interface FeedbackReport { message: string; screenshot: Blob \| null; console: ConsoleLine[]; network: NetworkEntry[]; page: string; at: number; }` | What `transport` receives. |
 | `HtmlToImageLike` | `interface HtmlToImageLike { toCanvas( node: HTMLElement, options?: { filter?: (node: Node) => boolean; pixelRatio?: number; cacheBust?: boolean } ): Promise<HTMLCanvasElement>; }` | The part of `html-to-image` the capture uses. |
 | `NetworkEntry` | `interface NetworkEntry { method: string; url: string; status: number \| null; ms: number; at: number; }` |  |
 | `Point` | `type Point = { x: number; y: number };` |  |
@@ -93,6 +94,17 @@ function redactUrl(url: string): string
 | `exclude?` | `string` | Selector of what a screenshot leaves out (your own UI). Default `[data-ca-feedback-exclude]`, which `FeedbackPanel` carries. |
 | `maskSelector?` | `string` | Selector of what a screenshot pixelates besides the built-in set. |
 | `htmlToImage?` | `() => Promise<HtmlToImageLike>` | Your own `import("html-to-image")`. Default: the library imports it by name; neither found means no screenshot. |
+
+### FeedbackReport
+
+| Field | Type | Notes |
+|---|---|---|
+| `message` | `string` |  |
+| `screenshot` | `Blob \| null` | The screenshot, annotated if the person drew on it; `null` when none was taken or wanted. |
+| `console` | `ConsoleLine[]` | Recent console lines, already redacted; empty when the person left activity out. |
+| `network` | `NetworkEntry[]` | Recent requests, query values hidden; empty when the person left activity out. |
+| `page` | `string` | The page, without query values or fragment. |
+| `at` | `number` |  |
 
 ### HtmlToImageLike
 
