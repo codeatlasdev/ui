@@ -41,6 +41,7 @@ A `suffix` snippet renders a companion control, typically a unit `Select`, insid
 ```
 
 <Props rows={[
+  { name: "nullable", type: "boolean", default: "true", description: "`false`: emptied, it keeps and shows the last number." },
   { name: "value", type: "number | null", default: "0", description: "Bindable numeric value. null when the user cleared the field. A typed value outside min/max is clamped when the field is left." },
   { name: "min", type: "number", description: "Minimum value. The decrement button disables at this value." },
   { name: "max", type: "number", description: "Maximum value. The increment button disables at this value." },
