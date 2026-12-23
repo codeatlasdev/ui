@@ -9,7 +9,6 @@ import {
 	generatePreset,
 	hexToOklch,
 	oklchToHex,
-	onFill,
 	presetVars,
 	type TokenMap,
 } from "../utils/palette-generator.js";
@@ -24,6 +23,7 @@ import {
 	roleColor,
 } from "./preset-tokens.js";
 import { PUBLIC_TOKEN_LIST } from "./public-tokens.js";
+import { bothSchemes, withSemanticContrast } from "./scheme-tokens.js";
 import { type SeriesColors, seriesTokens } from "./series-tokens.js";
 
 export type {
@@ -516,29 +516,6 @@ const DEFAULT_HEADING_WEIGHT = 600;
 /** Materials whose stylesheet draws the page mesh (base.css); `paper: "plain"` must switch it off there. */
 const MESH_STYLES: readonly SurfaceStyle[] = ["glass", "frosted"];
 
-/** Tones with a solid fill and a label of their own: `--ca-semantic-<tone>-fill` + `-contrast`. */
-const SOLID_TONES = "error success warning info".split(" ");
-
-/**
- * Solid fill and label for each tone of a hand-set map: an opaque `--ca-semantic-<tone>` colour (or an
- * explicit `-fill`) becomes that tone's fill, and `-contrast` is white or ink, whichever reads better
- * on it, like `--ca-brand-contrast` for the brand fill. A map that sets neither keeps the stylesheet's pair.
- */
-function withSemanticContrast<T extends Record<string, string>>(vars?: T): T {
-	const out: Record<string, string> = { ...vars };
-	for (const t of SOLID_TONES) {
-		const k = `--ca-semantic-${t}`;
-		const c = out[`${k}-fill`] ?? out[k] ?? "";
-		const m = c.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)/);
-		const lch = m ? [+m[1], +m[2], +m[3]] : HEX.test(c) ? Object.values(hexToOklch(c)) : null;
-		if (lch) {
-			out[`${k}-fill`] = c;
-			out[`${k}-contrast`] ??= onFill(lch[0], lch[1], lch[2]);
-		}
-	}
-	return out as T;
-}
-
 /** Light/dark token maps (with `color-scheme`) for a built-in or brand preset. */
 export function presetTokens(src: BuiltinPresetSource | PresetDefinition) {
 	let vars: { light: TokenMap; dark: TokenMap };
@@ -657,7 +634,8 @@ export function presetCSS(
 	kind: "root" | "builtin" | "brand",
 	docs?: Record<string, string>
 ): string {
-	const { light, dark } = presetTokens(src);
+	const own = presetTokens(src);
+	const { light, dark } = kind === "brand" ? bothSchemes(own) : own;
 	// A built-in file leaves out what no preset role can set and what is the same in all eight
 	// presets: `:root` / `.dark` (amber's blocks, same layer, earlier) already carry them for the
 	// scheme, and inheritance gives every `[data-preset]` element the nearest scheme's value. Brand

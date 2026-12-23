@@ -215,7 +215,7 @@
 	"packages/ui/src/lib/theme/components.ts": 398,
 	"packages/ui/src/lib/theme/contrast-pairs.ts": 241,
 	"packages/ui/src/lib/theme/contrast.ts": 247,
-	"packages/ui/src/lib/theme/define.ts": 1048,
+	"packages/ui/src/lib/theme/define.ts": 1031,
 	"packages/ui/src/lib/theme/styles.ts": 400,
 	"packages/ui/src/lib/tokens/springs.ts": 158,
 	"packages/ui/src/lib/utils/color.ts": 266,
