@@ -49,17 +49,6 @@ describe("MatrixGrid", () => {
 		await press(document.activeElement as HTMLElement, "ArrowRight");
 		(document.activeElement as HTMLButtonElement).click();
 		expect(onselect).toHaveBeenCalledWith(0, 1);
-		it("shows the tip of a read-only grid that has a legend", async () => {
-			const { container } = render(MatrixGrid, {
-				...base,
-				legend: [{ tone: "success" as const, label: "Met" }],
-			});
-			container.querySelector("tbody td span")?.dispatchEvent(new PointerEvent("pointerenter"));
-			await Promise.resolve();
-			flushSync();
-			expect(container.querySelector(".ca-x-matrix-detail")?.textContent).toBe("Ana, 01: 0, 0:0");
-		});
-
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
@@ -71,13 +60,25 @@ describe("MatrixGrid", () => {
 		});
 		expect(container.querySelector("tbody td")?.textContent).toContain("✕");
 
-		it("tells info from brand by more than colour", () => {
-			const tones = ["info", "brand"] as const;
-			const { container } = render(MatrixGrid, { ...base, cell: (_, c) => ({ tone: tones[c] }) });
-			const [info, brand] = [...container.querySelectorAll("tbody td [aria-hidden]")];
-			expect(info.textContent).not.toBe(brand.textContent);
-		});
 		expect(container.querySelector("tbody td .ca-sr-only")?.textContent).toBe("Below half");
 		expect(container.querySelector(".ca-x-matrix-legend")?.textContent).toContain("Below half");
+	});
+
+	it("shows the tip of a read-only grid that has a legend", async () => {
+		const { container } = render(MatrixGrid, {
+			...base,
+			legend: [{ tone: "success" as const, label: "Met" }],
+		});
+		container.querySelector("tbody td span")?.dispatchEvent(new PointerEvent("pointerenter"));
+		await Promise.resolve();
+		flushSync();
+		expect(container.querySelector(".ca-x-matrix-detail")?.textContent).toBe("Ana, 01: 0, 0:0");
+	});
+
+	it("tells info from brand by more than colour", () => {
+		const tones = ["info", "brand"] as const;
+		const { container } = render(MatrixGrid, { ...base, cell: (_, c) => ({ tone: tones[c] }) });
+		const [info, brand] = [...container.querySelectorAll("tbody td [aria-hidden]")];
+		expect(info.textContent).not.toBe(brand.textContent);
 	});
 });
