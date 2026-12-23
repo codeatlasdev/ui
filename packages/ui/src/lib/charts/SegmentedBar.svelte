@@ -36,10 +36,16 @@
     onselect?: (item: SegmentedBarItem) => void;
     /** Writes each share inside its segment, where it fits; a segment too narrow shows none. */
     showValue?: boolean;
+    /** End of the scale (a budget, a capacity): the bar is filled only up to the parts. Default: their sum, or the highest mark. */
+    max?: number;
+    /** Targets on the same scale as the parts, drawn as ticks and listed under them. */
+    marks?: { label: string; value: number }[];
+    /** Index of the mark written above the bar. */
+    labelAt?: number;
     class?: string;
   }
 
-  let { items, format, percent = true, label, legend = true, onselect, showValue = false, class: className = '', ...rest }: Props = $props();
+  let { items, format, percent = true, label, legend = true, onselect, showValue = false, max, marks = [], labelAt, class: className = '', ...rest }: Props = $props();
 
   const locale = useLocale();
   const write = $derived(format ?? numberWriter(locale));
@@ -48,6 +54,11 @@
 
   const values = $derived(items.map((i) => Math.max(0, i.value)));
   const total = $derived(values.reduce((a, b) => a + b, 0));
+  const scale = $derived(Math.max(max ?? 0, total, ...marks.map((m) => m.value)));
+  const rest_ = $derived(Math.max(0, scale - total));
+  const at = (v: number) => (scale > 0 ? Math.min(1, Math.max(0, v / scale)) : 0);
+  const chosen = $derived(labelAt === undefined ? undefined : marks[labelAt]);
+
   // Largest remainder: floor every share, then hand the missing points to the biggest fractions, so the
   // rounded shares add up to 100 instead of 99 or 101.
   const shares = $derived.by(() => {
@@ -59,13 +70,21 @@
     for (let k = 0; k < missing; k++) out[order[k][1]]++;
     return out;
   });
-  const parts = $derived(items.map((item, i) => `${item.label} ${write(item.value)} (${shares[i]}%)`).join(', '));
+  const parts = $derived(
+    [...items.map((item, i) => `${item.label} ${write(item.value)} (${shares[i]}%)`), ...marks.map((m) => `${m.label} ${write(m.value)}`)].join(', ')
+  );
   const name = $derived(label ? `${label}: ${parts}` : parts);
 </script>
 
 <div {...rest} class="ca-segmented-bar {className}">
+  <div class="ca-x-seg-scale">
+  {#if chosen}
+    <!-- Past the middle the label ends at the mark, before it starts there: half the width each way, so it never leaves. -->
+    <span class="ca-x-seg-label" data-end={at(chosen.value) > 0.5 ? '' : undefined} style="--ca-x-at:{at(chosen.value)}" aria-hidden="true">{chosen.label} {write(chosen.value)}</span>
+  {/if}
   <div
     class="ca-segmented-bar__bar"
+    data-scaled={marks.length || rest_ ? '' : undefined}
     data-values={showValue ? '' : undefined}
     role={legend || onselect ? undefined : 'img'}
     aria-label={legend || onselect ? undefined : name}
@@ -86,6 +105,11 @@
         >{#if showValue}<span class="ca-x-seg-value" aria-hidden="true">{shares[i]}%</span>{/if}</svelte:element>
       {/if}
     {/each}
+    {#if rest_ > 0 && total > 0}<span class="ca-x-seg-rest" style="--ca-seg-grow:{rest_}"></span>{/if}
+  </div>
+  {#each marks as mark, i}
+    <span class="ca-x-seg-mark" data-chosen={i === labelAt ? '' : undefined} style="--ca-x-at:{at(mark.value)}" aria-hidden="true"></span>
+  {/each}
   </div>
   {#if legend}
   <ul class="ca-segmented-bar__list" role="list" aria-label={label}>
@@ -97,6 +121,15 @@
         <span class="ca-segmented-bar__value">{write(item.value)}</span>
         {#if percent}<span class="ca-segmented-bar__pct">{shares[i]}%</span>{/if}
         </svelte:element>
+      </li>
+    {/each}
+    {#each marks as mark, i}
+      <li class="ca-segmented-bar__item">
+        <span class="ca-x-seg-row">
+          <span class="ca-x-seg-tick" data-chosen={i === labelAt ? '' : undefined} aria-hidden="true"></span>
+          <span class="ca-segmented-bar__name">{mark.label}</span>
+          <span class="ca-segmented-bar__value">{write(mark.value)}</span>
+        </span>
       </li>
     {/each}
   </ul>
@@ -120,6 +153,16 @@
       background: var(--ca-outline-default);
       overflow: hidden;
     }
+    .ca-x-seg-scale { position: relative; }
+    .ca-segmented-bar__bar[data-scaled] { gap: 0; }
+    .ca-x-seg-rest { flex: var(--ca-seg-grow) 1 0; }
+    .ca-x-seg-mark, .ca-x-seg-tick { inline-size: var(--ca-border-width-strong); background: var(--ca-text-secondary); }
+    .ca-x-seg-mark { position: absolute; inset-block-end: calc(-1 * var(--ca-space-1)); block-size: calc(var(--ca-space-3) + 2 * var(--ca-space-1)); inset-inline-start: calc((100% - var(--ca-border-width-strong)) * var(--ca-x-at)); box-shadow: 0 0 0 var(--ca-border-width) var(--ca-bg-body); }
+    .ca-x-seg-tick { block-size: var(--ca-space-3); justify-self: center; }
+    .ca-x-seg-mark[data-chosen], .ca-x-seg-tick[data-chosen] { inline-size: calc(2 * var(--ca-border-width-strong)); background: var(--ca-text-primary); }
+    .ca-x-seg-label { display: block; box-sizing: border-box; max-inline-size: 50%; margin-inline-start: calc(100% * var(--ca-x-at)); margin-block-end: var(--ca-space-1-5); font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); overflow-wrap: anywhere; }
+    .ca-x-seg-label[data-end] { margin-inline-start: auto; margin-inline-end: calc(100% * (1 - var(--ca-x-at))); inline-size: fit-content; text-align: end; }
+    @media (forced-colors: active) { .ca-x-seg-mark, .ca-x-seg-tick { forced-color-adjust: none; background: CanvasText; } }
     .ca-segmented-bar__seg {
       flex: var(--ca-seg-grow) 1 0;
       min-width: var(--ca-space-0-5);

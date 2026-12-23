@@ -27,6 +27,14 @@ Two small charts that are plain HTML, not canvas: they render on the server, wra
 <SegmentedBar items={costs} showValue onselect={(item) => open(item)} />
 ```
 
+**Targets on the same scale.** `marks` draws ticks over the parts and lists them; `labelAt` writes one above the bar; `max` ends the scale past the sum (a budget). This is the bullet bar.
+
+```svelte
+<SegmentedBar label="Month" percent={false}
+  items={[{ label: "Received", value: 60, color: "var(--ca-semantic-success)" }, { label: "Short", value: 15, color: "var(--ca-semantic-warning)" }]}
+  marks={[{ label: "Minimum", value: 70 }, { label: "Goal", value: 90 }]} labelAt={1} />
+```
+
 <Props for="RankedBar" title="RankedBar props" rows={[
   { name: "items", type: "{ label: string; value: number; color?: string }[]", description: "The rows, in the order shown." },
   { name: "floor", type: "number", default: "0", description: "Smallest value a full bar stands for." },
@@ -43,6 +51,9 @@ Two small charts that are plain HTML, not canvas: they render on the server, wra
   { name: "percent", type: "boolean", default: "true", description: "Show each part's share after its value." },
   { name: "label", type: "string", description: "Accessible name of the list, and the start of the bar's name without it." },
   { name: "legend", type: "boolean", default: "true", description: "`false` omits the list; the bar is an image named with each part, value and share." },
+  { name: "marks", type: "{ label: string; value: number }[]", description: "Targets on the scale of the parts." },
+  { name: "labelAt", type: "number", description: "Index of the mark written above the bar." },
+  { name: "max", type: "number", description: "End of the scale. Default: the sum of the parts, or the highest mark." },
   { name: "onselect", type: "(item) => void", description: "A part was picked, from its row or its segment." },
   { name: "showValue", type: "boolean", default: "false", description: "Writes the share inside each segment that has room." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },

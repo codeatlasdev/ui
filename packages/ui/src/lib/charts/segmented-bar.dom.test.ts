@@ -59,3 +59,41 @@ describe("SegmentedBar onselect and showValue", () => {
 		expect(inside).toEqual(["60%", "40%"]);
 	});
 });
+
+// #2523: parts and several target marks on one scale.
+describe("SegmentedBar max and marks", () => {
+	const marks = [
+		{ label: "Minimum", value: 70 },
+		{ label: "Goal", value: 200 },
+	];
+	const parts = [
+		{ label: "Received", value: 60 },
+		{ label: "Short", value: 20 },
+	];
+
+	it("puts segments and marks on the same scale", () => {
+		const { container } = render(SegmentedBar, { items: parts, marks });
+		const at = [...container.querySelectorAll<HTMLElement>(".ca-x-seg-mark")].map((m) =>
+			m.style.getPropertyValue("--ca-x-at")
+		);
+		expect(at).toEqual(["0.35", "1"]);
+		const rest = container.querySelector<HTMLElement>(".ca-x-seg-rest");
+		expect(rest?.style.getPropertyValue("--ca-seg-grow")).toBe("120");
+	});
+
+	it("lists the marks and labels the chosen one on the bar", async () => {
+		const { container } = render(SegmentedBar, { items: parts, marks, labelAt: 0 });
+		expect(
+			[...container.querySelectorAll("li")].map((li) => li.textContent?.replace(/\s+/g, " ").trim())
+		).toEqual(["Received 60 75%", "Short 20 25%", "Minimum 70", "Goal 200"]);
+		expect(
+			container.querySelector(".ca-x-seg-label")?.textContent?.replace(/\s+/g, " ").trim()
+		).toBe("Minimum 70");
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("without the list the name says every mark", () => {
+		const screen = render(SegmentedBar, { items: parts, marks, legend: false, max: 100 });
+		screen.getByRole("img", { name: "Received 60 (75%), Short 20 (25%), Minimum 70, Goal 200" });
+	});
+});
