@@ -24,7 +24,7 @@
 
 {#snippet label()}<span class={c.label}>{#if children}{@render children()}{:else}{item.label}{/if}</span>{/snippet}
 
-{#if item?.color && !content}<span class="ca-swatch" style:background={item.color} aria-hidden="true"></span>{/if}
+{#if item?.color && !content}<span class="ca-swatch" style:--_swatch-color={item.color} aria-hidden="true"></span>{/if}
 {#if content}
   <span class={c.text}>{@render content({ option: item, selected })}</span>
 {:else if item.description}

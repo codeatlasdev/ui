@@ -17,7 +17,7 @@
 {#if content}
   {@render content({ item, selected })}
 {:else}
-  {#if item.color}<span class="ca-swatch" style:background={item.color} aria-hidden="true"></span>{/if}
+  {#if item.color}<span class="ca-swatch" style:--_swatch-color={item.color} aria-hidden="true"></span>{/if}
   {#if item.icon}
     {@const Icon = item.icon}
     <Icon size={size === 'sm' ? 14 : 16} stroke-width={2} />
