@@ -30,7 +30,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onselectionchang
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-spreadsheet` `ca-spreadsheet__action` `ca-spreadsheet__actions` `ca-spreadsheet__add` `ca-spreadsheet__cell` `ca-spreadsheet__cell--readonly` `ca-spreadsheet__error` `ca-spreadsheet__grid` `ca-spreadsheet__input` `ca-spreadsheet__num` `ca-spreadsheet__rownum`
+Parts: `ca-spreadsheet` `ca-spreadsheet__action` `ca-spreadsheet__actions` `ca-spreadsheet__add` `ca-spreadsheet__cell` `ca-spreadsheet__cell--readonly` `ca-spreadsheet__error` `ca-spreadsheet__grid` `ca-spreadsheet__head` `ca-spreadsheet__input` `ca-spreadsheet__num` `ca-spreadsheet__rownum`
 
 Internal (may change in any release): `ca-x-bare-button`
 

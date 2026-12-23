@@ -34,6 +34,7 @@
     {#if rowNumbers}<th scope="col" class="ca-spreadsheet__corner"><span class="ca-sr-only">{tm.rowHeader}</span></th>{/if}
     {#each columns as c, ci (c.id)}
       <th scope="col" class={{ 'ca-spreadsheet__num': c.type === 'number' }}>
+        <div class="ca-spreadsheet__head">
         {#if headerCell}
           {@render headerCell(c, ci)}
         {:else if editable}
@@ -46,6 +47,7 @@
           <button type="button" class="ca-spreadsheet__action ca-x-bare-button" aria-label={tm.removeColumn(c.header || String(ci + 1))} data-act="col:{ci}"
             onclick={() => reshape('remove-column', shape.removeColumn(table(), ci), `[data-act="col:${ci}"]`, `[data-act="col:${ci - 1}"]`)}><X size={14} aria-hidden="true" /></button>
         {/if}
+        </div>
       </th>
     {/each}
     {#if rowButtons || addable}

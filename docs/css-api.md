@@ -1109,7 +1109,7 @@ Own sheet: `styles/static-form.css` (`styles/static.css` includes it, with `styl
 
 ## SpreadsheetGrid
 
-`.ca-spreadsheet` `.ca-spreadsheet__action` `.ca-spreadsheet__actions` `.ca-spreadsheet__add` `.ca-spreadsheet__cell` `.ca-spreadsheet__cell--readonly` `.ca-spreadsheet__corner` `.ca-spreadsheet__error` `.ca-spreadsheet__grid` `.ca-spreadsheet__input` `.ca-spreadsheet__num` `.ca-spreadsheet__rownum`
+`.ca-spreadsheet` `.ca-spreadsheet__action` `.ca-spreadsheet__actions` `.ca-spreadsheet__add` `.ca-spreadsheet__cell` `.ca-spreadsheet__cell--readonly` `.ca-spreadsheet__corner` `.ca-spreadsheet__error` `.ca-spreadsheet__grid` `.ca-spreadsheet__head` `.ca-spreadsheet__input` `.ca-spreadsheet__num` `.ca-spreadsheet__rownum`
 
 Cells are `td[data-cell="row:col"]`; `[data-active]` marks the active cell and `[aria-selected="true"]` the selected ones.
 
