@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { guardSource } from "../../src/cli/ui-guard.ts";
 
@@ -95,6 +95,31 @@ describe("recipe page code blocks pass the UI guard (#474)", () => {
 		it(`pending ${b.section}: ${b.id} still fails (move it to CLEAN once it passes)`, () => {
 			expect(findings(b).length).toBeGreaterThan(0);
 		});
+});
+
+// `get_recipe` hands one of these to an agent for each kind of screen, and it copies the file whole.
+describe("the Screen recipes pass the UI guard as they are (#2474)", () => {
+	const DIR = join(import.meta.dir, "../../../../site/src/demos/layout/screen-recipes");
+	const recipes = globSync("*.svelte", { cwd: DIR }).map((name) => ({
+		name,
+		src: readFileSync(join(DIR, name), "utf8"),
+	}));
+
+	it("with nothing to fix before the app's own work starts", () => {
+		expect(recipes).toHaveLength(10);
+		const found = recipes.flatMap(({ name, src }) =>
+			guardSource(name, src, { allow: [] }).map((v) => `${name}:${v.line} ${v.rule}`)
+		);
+		expect(found).toEqual([]);
+	});
+
+	it("with at most five lines of CSS each: the components do the layout", () => {
+		const long = recipes.filter(({ src }) => {
+			const css = src.match(/<style>\n([\s\S]*?)<\/style>/)?.[1] ?? "";
+			return css.split("\n").filter((l) => l.trim()).length > 5;
+		});
+		expect(long.map((r) => r.name)).toEqual([]);
+	});
 });
 
 describe("list page recipe links (#507)", () => {

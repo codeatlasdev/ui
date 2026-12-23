@@ -37,12 +37,13 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#pipeline
   ]);
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   const columns = (all: Deal[]): KanbanColumn<Deal>[] => stages.map((s) => ({ ...s, items: all.filter((d) => d.stage === s.id) }));
+  const m = { empty: 'No deals in the pipeline', start: 'Add the first company you are talking to.', board: 'Deals pipeline' };
 </script>
 
 <Screen kind="board" resource={deals} entity={{ title: 'Pipeline', icon: Handshake, tone: 'cat-1' }} primary={{ id: 'new', label: 'New deal', run: () => {} }}>
-  {#snippet empty()}<EmptyState scene="list" title="No deals in the pipeline" description="Add the first company you are talking to." />{/snippet}
+  {#snippet empty()}<EmptyState scene="list" title={m.empty} description={m.start} />{/snippet}
   {#snippet children(all)}
-    <Kanban columns={columns(all)} getId={(d: Deal) => d.id} label="Deals pipeline" emptyColumns="show">
+    <Kanban columns={columns(all)} getId={(d: Deal) => d.id} label={m.board} emptyColumns="show">
       {#snippet card(deal: Deal)}
         <div class="deal">
           <Avatar alt={deal.company} size="sm" shape="rounded" decorative />

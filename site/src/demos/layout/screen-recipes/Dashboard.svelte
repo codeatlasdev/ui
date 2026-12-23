@@ -16,19 +16,27 @@
     { company: 'Atlas Couriers', next: 'Waiting to sign', day: 'Dec 30', value: '$15,900' },
     { company: 'Lumen Studio', next: 'Security form', day: 'Dec 31', value: '$12,400' },
   ];
+  const waiting = [
+    { name: 'Initech', note: 'Read the proposal today', href: '#initech' },
+    { name: 'Hooli', note: 'Trial ends on Friday', href: '#hooli' },
+  ];
+  const m = {
+    empty: 'No numbers yet', start: 'They appear once the first deal is won.', week: 'last 7 days',
+    closing: 'Closing this month', today: 'Needs you today', late: 'Two invoices are late', activity: 'Activity',
+  };
 </script>
 
 <Screen kind="dashboard" resource={month} entity={{ title: 'This month', icon: ChartColumn, tone: 'cat-2' }} primary={{ id: 'report', label: 'Share report', run: () => {} }} secondary={[{ id: 'range', label: 'Last 30 days', icon: CalendarDays, run: () => {} }]}>
-  {#snippet empty()}<EmptyState scene="chart" title="No numbers yet" description="They appear once the first deal is won." />{/snippet}
+  {#snippet empty()}<EmptyState scene="chart" title={m.empty} description={m.start} />{/snippet}
   {#snippet children(kpis)}
     <KpiGrid>
       {#each kpis as k (k.title)}
         <KpiCard title={k.title} value={k.value} hint={k.hint} trend={k.trend} icon={k.icon} tone={k.tone} iconStyle="tile">
-          {#snippet chart()}<TrendLine data={k.days} color="var(--ca-{k.tone})" label="{k.title}, last 7 days" />{/snippet}
+          {#snippet chart()}<TrendLine data={k.days} color="var(--ca-{k.tone})" label="{k.title}, {m.week}" />{/snippet}
         </KpiCard>
       {/each}
     </KpiGrid>
-    <Card title="Closing this month">
+    <Card title={m.closing}>
       <ul class="closing">
         {#each closing as d (d.company)}
           <li><div class="who"><UserCell size="md" name={d.company} note={d.next} href="#deal" /></div><span>{d.day}</span><strong>{d.value}</strong></li>
@@ -37,14 +45,13 @@
     </Card>
   {/snippet}
   {#snippet aside()}
-    <Card title="Needs you today" gap="md">
-      <div class="late"><IconTile icon={FileWarning} tone="cat-7" size="sm" /><a class="ca-hit" href="#invoices">Two invoices are late</a></div>
-      <UserCell name="Initech" note="Read the proposal today" href="#initech" />
-      <UserCell name="Hooli" note="Trial ends on Friday" href="#hooli" />
+    <Card title={m.today} gap="md">
+      <div class="late"><IconTile icon={FileWarning} tone="cat-7" size="sm" /><a class="ca-hit" href="#invoices">{m.late}</a></div>
+      {#each waiting as w (w.name)}<UserCell {...w} />{/each}
     </Card>
   {/snippet}
   {#snippet feed()}
-    <Card title="Activity">
+    <Card title={m.activity}>
       <Timeline items={[
         { label: 'Globex signed', description: 'Two years, $21,300.', date: 'Today, 10:40', variant: 'success' },
         { label: 'Initech opened the proposal', description: 'Third time this week.', date: 'Today, 09:05', variant: 'info' },

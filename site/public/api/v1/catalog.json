@@ -39245,6 +39245,7 @@
 					"Button",
 					"Card",
 					"EmptyState",
+					"Flex",
 					"IconTile",
 					"PropertyList",
 					"PropertyRow",
@@ -39274,6 +39275,7 @@
 				"Button",
 				"Card",
 				"EmptyState",
+				"Flex",
 				"IconTile",
 				"PropertyList",
 				"PropertyRow",
@@ -39289,6 +39291,7 @@
 						"Button",
 						"Card",
 						"EmptyState",
+						"Flex",
 						"IconTile",
 						"PropertyList",
 						"PropertyRow",
@@ -39662,6 +39665,7 @@
 				"components": [
 					"Card",
 					"EmptyState",
+					"Flex",
 					"IconTile",
 					"Screen",
 					"SettingGroup",
@@ -39688,6 +39692,7 @@
 			"components": [
 				"Card",
 				"EmptyState",
+				"Flex",
 				"IconTile",
 				"Screen",
 				"SettingGroup",
@@ -39700,11 +39705,14 @@
 					"names": [
 						"Card",
 						"EmptyState",
+						"Flex",
 						"IconTile",
 						"Screen",
 						"SettingGroup",
 						"SettingItem",
-						"Switch"
+						"Switch",
+						"CatTone",
+						"IconComponent"
 					]
 				},
 				{
@@ -40086,6 +40094,7 @@
 				"components": [
 					"Card",
 					"EmptyState",
+					"Flex",
 					"IconTile",
 					"Screen",
 					"UserCell"
@@ -40110,6 +40119,7 @@
 			"components": [
 				"Card",
 				"EmptyState",
+				"Flex",
 				"IconTile",
 				"Screen",
 				"UserCell"
@@ -40120,6 +40130,7 @@
 					"names": [
 						"Card",
 						"EmptyState",
+						"Flex",
 						"IconTile",
 						"Screen",
 						"UserCell",
