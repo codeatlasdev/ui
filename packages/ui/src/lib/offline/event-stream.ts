@@ -63,6 +63,8 @@ export interface EventStreamOptions {
 	idleMs?: number;
 	/** Statuses that end the stream for good. @default [401, 403] */
 	stopOn?: readonly number[];
+	/** Cookies: `"include"` sends them to another origin. @default the fetch default, `"same-origin"` */
+	credentials?: RequestCredentials;
 	/** @default the global `fetch` */
 	fetch?: typeof fetch;
 	/** @default `Math.random` */
@@ -203,7 +205,12 @@ export function createEventStream(options: EventStreamOptions): EventStream {
 				else headers.set("last-event-id", cursor);
 			}
 			watchdog();
-			const response = await doFetch(url, { headers, signal: ctrl.signal, cache: "no-store" });
+			const response = await doFetch(url, {
+				headers,
+				signal: ctrl.signal,
+				cache: "no-store",
+				credentials: options.credentials,
+			});
 			if (closed || controller !== ctrl) return;
 
 			if (response.status === 204) return finish();

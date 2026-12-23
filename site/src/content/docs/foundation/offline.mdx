@@ -151,6 +151,22 @@ createDataCache({ match: ["/app/"] });
 
 `createEventStream` is a server-sent events client on `fetch`: it sends headers (an auth token), reads the status of a refused connection and keeps the stream open.
 
+In a component use `useEventStream`: it closes on destroy, reopens when `url`, `enabled`, `credentials` or `cursor` change, and has reactive `state` and `connected`.
+
+```svelte
+<script lang="ts">
+  import { useEventStream } from "@codeatlasdev/ui/offline";
+
+  const live = useEventStream(() => ({
+    url: "/api/live",
+    credentials: "include",
+    events: { "orders:updated": (data) => apply(JSON.parse(data)) },
+  }));
+</script>
+
+{#if !live.connected}<p>Reconnecting…</p>{/if}
+```
+
 ```ts
 import { createEventStream } from "@codeatlasdev/ui/offline";
 
@@ -180,6 +196,7 @@ stream.close();
   { name: "url", type: "string | URL", description: "The stream endpoint." },
   { name: "onEvent", type: "({ event, data, id }) => void", description: "Called for every event; `event` is `'message'` when the server names none." },
   { name: "cursor / cursorParam", type: "string", description: "Where to resume on the first connection, and the query parameter to send it in (default: the `Last-Event-ID` header)." },
+  { name: "credentials", type: "RequestCredentials", description: "`'include'` sends cookies to another origin." },
   { name: "headers", type: "HeadersInit | () => HeadersInit | Promise<HeadersInit>", description: "Extra request headers, read again on every connection." },
   { name: "poll / pollMs", type: "() => unknown / number", default: "60000", description: "The safety net that catches up on what the stream missed." },
   { name: "baseDelayMs / maxDelayMs / jitterMs", type: "number", default: "1000 / 30000 / 1500", description: "The reconnect schedule." },
