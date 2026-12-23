@@ -236,7 +236,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `tabs?` | `{ /** `'brand'` fills the active pill tab with the brand (`--ca-tabs-brand`). @default 'neutral' */ tone?: "neutral" \| "brand"; }` |  |
+| `tabs?` | `{ /** `'brand'` fills the active pill tab with the brand (`--ca-tabs-brand`). @default follows `look` */ tone?: "neutral" \| "brand"; }` |  |
 | `button?` | `ButtonTokens` |  |
 | `iconButton?` | `IconButtonTokens` |  |
 | `kbd?` | `KbdTokens` |  |
@@ -435,7 +435,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `tone?` | `"neutral" \| "brand"` | `'brand'`: brand label and edge on the selected segment (`--ca-seg-brand`). @default 'neutral' |
+| `tone?` | `"neutral" \| "brand"` | `'brand'`: brand label and edge on the selected segment (`--ca-seg-brand`). @default follows `look` |
 | `sm?` | `SegmentedItemTokens` | One size: `--ca-seg-<sm\|md>-item-*`. |
 | `md?` | `SegmentedItemTokens` |  |
 

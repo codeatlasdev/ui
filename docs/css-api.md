@@ -1196,6 +1196,8 @@ On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `da
 
 `data-fade="start|end|both"` on `.ca-tabs-list` (with `fade`) marks the edges that still hide tabs. Scoped variable: `--ca-tabs-scroll-gutter` (default `--ca-space-8`, the fade width), the room kept beside a revealed or focused tab while an edge is faded.
 
+`--ca-tabs-brand` (`0%` to `100%`, theme `components.tabs.tone`), `--ca-tabs-active-bg`, `--ca-tabs-active-fg`, `--ca-tabs-active-shadow`, `--ca-tabs-list-bg`, `--ca-tabs-list-border-color`. `--ca-seg-brand` does the same for `.ca-seg` (theme `components.segmented.tone`).
+
 ## templates
 
 `.ca-form-section` `.ca-form-section--grid` `.ca-form-section--list` `.ca-form-section--stack` `.ca-form-section--nested` `.ca-form-section__desc` `.ca-form-section__fields` `.ca-form-section__header` `.ca-form-section__title`

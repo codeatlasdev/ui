@@ -97,9 +97,9 @@
     /* The active pill is a raised neutral one: position takes no strong colour. `--ca-tabs-brand: 100%` (theme
        `components.tabs.tone: "brand"`) mixes it to the brand fill; `--ca-tabs-active-{bg,fg,shadow}` override. */
     :global(.ca-tabs-trigger[data-state='active']) {
-      background: var(--ca-tabs-active-bg, color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, 0%), var(--ca-surface-overlay)));
-      color: var(--ca-tabs-active-fg, color-mix(in oklab, var(--ca-brand-contrast) var(--ca-tabs-brand, 0%), var(--ca-text-primary)));
-      box-shadow: var(--ca-tabs-active-shadow, var(--ca-shadow-sm), inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, 0%), var(--ca-outline-control)));
+      background: var(--ca-tabs-active-bg, color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-overlay)));
+      color: var(--ca-tabs-active-fg, color-mix(in oklab, var(--ca-brand-contrast) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary)));
+      box-shadow: var(--ca-tabs-active-shadow, inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control)));
     }
     @media (forced-colors: active) {
       :global(.ca-tabs-trigger[data-state='active']:not([data-variant='line'])) {
@@ -188,8 +188,8 @@
       inset: 0;
       z-index: -1;
       border-radius: inherit;
-      background: var(--ca-tabs-active-bg, color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, 0%), var(--ca-surface-overlay)));
-      box-shadow: var(--ca-tabs-active-shadow, var(--ca-shadow-sm), inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, 0%), var(--ca-outline-control)));
+      background: var(--ca-tabs-active-bg, color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-overlay)));
+      box-shadow: var(--ca-tabs-active-shadow, inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control)));
       pointer-events: none;
     }
     :global(:root[data-ca-markers] .ca-tabs-trigger[data-state='active']:not([disabled], [data-variant='line'])) {

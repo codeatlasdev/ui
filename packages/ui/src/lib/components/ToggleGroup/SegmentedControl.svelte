@@ -234,7 +234,7 @@
       background: var(--ca-surface-overlay);
       box-shadow:
         var(--ca-shadow-sm),
-        0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-state-indicator) var(--ca-seg-brand, 0%), var(--ca-outline-control));
+        0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-state-indicator) var(--ca-seg-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
       transform: translateX(calc(var(--seg-index) * (100% + var(--ca-seg-gap, 0px))));
       transition: transform var(--ca-duration-base) var(--ca-ease-spring);
       pointer-events: none;
@@ -273,7 +273,7 @@
     :global(.ca-seg[data-stacked] .ca-seg__thumb) { display: none; }
     :global(.ca-seg[data-stacked] .ca-seg__item[data-state='on']) {
       background: var(--ca-surface-overlay);
-      box-shadow: var(--ca-shadow-sm), 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-state-indicator) var(--ca-seg-brand, 0%), var(--ca-outline-control));
+      box-shadow: var(--ca-shadow-sm), 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-state-indicator) var(--ca-seg-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
     }
 
     :global(.ca-seg__item) {
@@ -318,7 +318,7 @@
 
     /* Neutral by default; `--ca-seg-brand: 100%` (theme `components.segmented.tone: "brand"`) mixes to brand. */
     :global(.ca-seg__item[data-state='on']) {
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-seg-brand, 0%), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-seg-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     /* Measured sizing scrolls sideways, and the scroller clips the outer ring (#1229): draw it inside. */

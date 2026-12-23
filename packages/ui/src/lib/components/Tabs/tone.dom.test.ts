@@ -7,6 +7,6 @@ describe("selected tab and segment tone", () => {
 			"--ca-tabs-brand": "100%",
 			"--ca-seg-brand": "100%",
 		});
-		expect(componentTokens({ tabs: { tone: "neutral" } })).toEqual({});
+		expect(componentTokens({ tabs: { tone: "neutral" } })).toEqual({ "--ca-tabs-brand": "0%" });
 	});
 });

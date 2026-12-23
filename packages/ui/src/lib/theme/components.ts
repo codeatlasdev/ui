@@ -136,7 +136,7 @@ export interface SegmentedItemTokens {
 }
 
 export interface SegmentedTokens extends SegmentedItemTokens {
-	/** `'brand'`: brand label and edge on the selected segment (`--ca-seg-brand`). @default 'neutral' */
+	/** `'brand'`: brand label and edge on the selected segment (`--ca-seg-brand`). @default follows `look` */
 	tone?: "neutral" | "brand";
 	/** One size: `--ca-seg-<sm|md>-item-*`. */
 	sm?: SegmentedItemTokens;
@@ -218,7 +218,7 @@ export interface SwitchTokens extends SwitchSizeTokens {
 /** `ThemeOptions.components`: component tokens, emitted on `:root`. */
 export interface ComponentTokens {
 	tabs?: {
-		/** `'brand'` fills the active pill tab with the brand (`--ca-tabs-brand`). @default 'neutral' */
+		/** `'brand'` fills the active pill tab with the brand (`--ca-tabs-brand`). @default follows `look` */
 		tone?: "neutral" | "brand";
 	};
 	button?: ButtonTokens;
@@ -293,8 +293,8 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
-	if (c.tabs?.tone === "brand") out["--ca-tabs-brand"] = "100%";
-	if (c.segmented?.tone === "brand") out["--ca-seg-brand"] = "100%";
+	if (c.tabs?.tone) out["--ca-tabs-brand"] = c.tabs?.tone === "brand" ? "100%" : "0%";
+	if (c.segmented?.tone) out["--ca-seg-brand"] = c.segmented?.tone === "brand" ? "100%" : "0%";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);
