@@ -559,7 +559,12 @@ export function presetTokens(src: BuiltinPresetSource | PresetDefinition) {
 				...g.light,
 				...withSemanticContrast(roleTokens(src, "light")),
 			},
-			dark: { ...g.dark, ...withSemanticContrast(roleTokens(src, "dark")) },
+			// Set again: without it a brand pinned for light alone stays on the dark charts through the cascade.
+			dark: {
+				"--ca-chart-brand": src.color,
+				...g.dark,
+				...withSemanticContrast(roleTokens(src, "dark")),
+			},
 		};
 	}
 	const tokens = "hue" in src ? undefined : domainTokens(src.id, src.tokens);

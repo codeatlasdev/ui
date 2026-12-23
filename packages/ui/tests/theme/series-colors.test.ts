@@ -30,4 +30,10 @@ describe("series colours of a preset (#2400)", () => {
 		const { dark } = acme({ dark: { brand: "#60a5fa" } });
 		expect(dark["--ca-chart-brand"]).toBe("#60a5fa");
 	});
+
+	it("a light brand stays out of the charts in dark", () => {
+		const { light, dark } = acme({ light: { brand: "#1e3a8a" } });
+		expect(light["--ca-chart-brand"]).toBe("#1e3a8a");
+		expect(dark["--ca-chart-brand"]).toBe("#2563eb");
+	});
 });
