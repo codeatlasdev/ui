@@ -20,13 +20,13 @@ export function chartAxis(t: ChartTokens = chartTokens()): { xAxis: object; yAxi
 		axisTick: { show: false },
 		splitLine: { lineStyle: { color: t.outlineSubtle, type: "dashed" as const } },
 		axisLabel: {
-			color: t.textDisabled,
+			color: t.textSecondary,
 			fontFamily: t.fontSans,
 			fontSize: 11,
 			fontWeight: "400",
 			margin: 8,
 		},
-		nameTextStyle: { color: t.textDisabled, fontFamily: t.fontSans, fontSize: 11 },
+		nameTextStyle: { color: t.textSecondary, fontFamily: t.fontSans, fontSize: 11 },
 	};
 	return { xAxis: shared, yAxis: shared };
 }

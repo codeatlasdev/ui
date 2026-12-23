@@ -49,3 +49,18 @@ describe("chart text alternative", () => {
 		]);
 	});
 });
+
+describe("chart axis text", () => {
+	it("is written in the secondary text colour, not the disabled one", async () => {
+		charts.reset();
+		render(BarChart, {
+			categories: ["a"],
+			series: [
+				{ name: "s", data: [1] },
+				{ name: "t", data: [2] },
+			],
+		});
+		const option: any = await charts.last();
+		expect(option.xAxis.axisLabel.color).toBe(option.legend.textStyle.color);
+	});
+});

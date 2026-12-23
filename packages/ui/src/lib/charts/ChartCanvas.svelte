@@ -161,6 +161,14 @@
   	.ca-x-chart-hidden {
   		visibility: hidden;
   	}
+  	/* A canvas keeps its theme colours under forced colors: it keeps the theme surface behind it too, or
+  	   light text would sit on a forced white page. */
+  	@media (forced-colors: active) {
+  		.ca-chart-container {
+  			forced-color-adjust: none;
+  			background: var(--ca-surface-fill, var(--ca-bg-body));
+  		}
+  	}
   	.ca-chart-state {
   		position: absolute;
   		inset: 0;
