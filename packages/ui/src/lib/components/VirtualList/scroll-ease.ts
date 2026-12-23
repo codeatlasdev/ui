@@ -9,20 +9,22 @@ export const frames = (n: number) =>
 	});
 
 /**
- * Eases from `from` to `target()` in 18 frames (cubic out), calling `set` with each position. `target` is re-read every
+ * Eases from `from` to `target()` in `ms` milliseconds (cubic out), whatever the frame rate (#2656), calling `set` with each position. `target` is re-read every
  * frame (rows measure on the way); `alive()` turning false (the reader took over) stops it.
  */
 export function easeScroll(
 	from: number,
 	target: () => number,
 	set: (y: number) => void,
-	alive: () => boolean
+	alive: () => boolean,
+	ms: number
 ) {
 	return new Promise<void>((resolve) => {
-		let k = 0;
-		const step = () => {
+		let start: number | undefined;
+		const step = (now: number) => {
 			if (!alive()) return resolve();
-			const p = Math.min(1, ++k / 18);
+			start ??= now;
+			const p = ms > 0 ? Math.min(1, (now - start) / ms) : 1;
 			set(from + (target() - from) * (1 - (1 - p) ** 3));
 			if (p < 1) requestAnimationFrame(step);
 			else resolve();
