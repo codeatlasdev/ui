@@ -150,7 +150,7 @@
 	"packages/ui/src/lib/i18n/groups/aiChat.ts": 157,
 	"packages/ui/src/lib/i18n/groups/content.ts": 205,
 	"packages/ui/src/lib/i18n/state.svelte.ts": 120,
-	"packages/ui/src/lib/index.ts": 638,
+	"packages/ui/src/lib/index.ts": 637,
 	"packages/ui/src/lib/integrations/brand.ts": 698,
 	"packages/ui/src/lib/integrations/vite.ts": 334,
 	"packages/ui/src/lib/map/interact/MapDraw.svelte": 360,
