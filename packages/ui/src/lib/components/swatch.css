@@ -1,0 +1,15 @@
+/* The colour swatch of an option (Select, ToggleGroup): decorative, the label names the colour. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-swatch {
+    display: inline-block;
+    flex: none;
+    width: var(--ca-swatch-size, 0.875rem);
+    height: var(--ca-swatch-size, 0.875rem);
+    margin-inline-end: var(--ca-space-1-5);
+    border-radius: var(--ca-radius-pill);
+    border: var(--ca-border-width) solid var(--ca-outline-subtle);
+    vertical-align: -0.125em;
+    forced-color-adjust: none;
+  }
+}
