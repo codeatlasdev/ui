@@ -36,7 +36,9 @@
     row-gap: 0;
     gap: var(--ca-space-2);
     min-height: var(--ca-control-height);
-    padding: 0 var(--ca-space-2-5);
+    /* The room a range needs when its end date wraps, never more than the small control has (#2684). */
+    --ca-date-pad-y: max(0px, calc((var(--ca-control-height-sm) - var(--ca-space-6)) / 2 - var(--ca-border-width)));
+    padding: var(--ca-date-pad-y) var(--ca-space-2-5);
     border-radius: var(--ca-field-radius, var(--ca-radius-control));
     font-family: var(--ca-font-sans);
     font-size: var(--ca-input-font-size);
@@ -44,7 +46,7 @@
     color: var(--ca-text-primary);
   }
 
-  .ca-date--sm .ca-date__wrap { min-height: var(--ca-control-height-sm); padding: 0 var(--ca-space-2); font-size: var(--ca-input-font-size-sm); }
+  .ca-date--sm .ca-date__wrap { min-height: var(--ca-control-height-sm); padding-inline: var(--ca-space-2); font-size: var(--ca-input-font-size-sm); }
 
   @media (pointer: coarse) {
     .ca-date__wrap { min-height: var(--ca-touch-target); }
@@ -70,7 +72,6 @@
     flex: 1 1 0;
     min-width: 0;
     gap: var(--ca-border-width);
-    padding: var(--ca-space-1-5) 0;
   }
 
   .ca-date__segment {
