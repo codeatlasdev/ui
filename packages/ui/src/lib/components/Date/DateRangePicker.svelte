@@ -3,6 +3,7 @@
   import { calendar } from '../../i18n/groups/calendar.js';
   import { dateRangePicker } from '../../i18n/groups/dateRangePicker.js';
   import { CalendarRange } from '@lucide/svelte';
+  import Button from '../Button/Button.svelte';
   import {
     getLocalTimeZone,
     toCalendarDate,
@@ -10,6 +11,7 @@
     type DateValue,
   } from '@internationalized/date';
   import { announce } from '../../utils/announce.js';
+  import { dateFormatter } from '../../utils/intl.js';
   import { uid } from '../../utils/index.js';
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
@@ -26,6 +28,7 @@
     longDate,
     PRESET_RANGES,
     sameDay,
+    toJsDate,
   } from './date-utils.js';
   import { fieldOptions } from './field-options.js';
   import { FieldState } from './field-state.svelte.js';
@@ -52,6 +55,11 @@
     today?:        DateValue;
     /** IANA time zone of "today" for presets (`'America/Sao_Paulo'`). Default: the browser's. */
     timeZone?:     string;
+    /**
+     * `field` (default): the segmented form field. `button`: one small button that shows the range and opens the same
+     * presets and calendar, for a toolbar or a report header. The button's name is the label and the range.
+     */
+    trigger?:      'field' | 'button';
     onchange?:     (value: DateRange) => void;
   }
 
@@ -82,6 +90,7 @@
     presets      = false,
     today,
     timeZone,
+    trigger = 'field',
     onchange,
     class: className = '',
     ...rest
@@ -143,6 +152,14 @@
     },
   ));
 
+  /** What the button reads: the range in the locale, or the label while there is none. */
+  const summary = $derived.by(() => {
+    const { start, end } = value;
+    if (!start || !end) return label ?? t().calendar.rangeLabel;
+    return dateFormatter(locale, { dateStyle: 'medium' }).formatRange(toJsDate(start), toJsDate(end));
+  });
+  const buttonName = $derived(value.start && value.end && label ? `${label}: ${summary}` : summary);
+
   /** Both ends at once, reported like a cleared end is; focus moves to the calendar trigger. */
   function clear() {
     const empty: DateRange = { start: undefined, end: undefined };
@@ -184,56 +201,82 @@
   }
 </script>
 
-<DateFieldShell
-  {...rest}
-  range
-  {id}
-  field={startField}
-  {label}
-  {hideLabel}
-  width={fieldWidth(width)}
-  {description}
-  {error}
-  {disabled}
-  {readonly}
-  {required}
-  {size}
-  {variant}
-  class={className}
-  {open}
-  triggerIcon={CalendarRange}
-  triggerLabel={triggerLabel ?? t().calendar.openCalendar}
-  bind:triggerEl
-  onToggle={() => (open = !open)}
-  onClear={clearable ? clear : undefined}
-  clearLabel={t().calendar.clearDates}
-  hasValue={!!(value.start || value.end)}
-  bind:wrap
->
-  {#snippet segments()}
-    <DateSegments
-      field={startField}
-      base="{id}-s"
-      tag="div"
-      role="presentation"
-      labelId={label ? `${id}-label` : undefined}
+{#if trigger === 'button'}
+  <div {...rest} class={['ca-date-button', className]}>
+    <Button
+      {@attach (el: HTMLElement) => void (triggerEl = el)}
+      variant="outlined"
+      tone="neutral"
+      {size}
       {disabled}
-      {readonly}
-      invalid={!!error}
-    />
-    <span class="ca-date__range-sep" aria-hidden="true">–</span>
-    <DateSegments
-      field={endFieldState}
-      base="{id}-e"
-      tag="div"
-      role="presentation"
-      labelId={label ? `${id}-label` : undefined}
-      {disabled}
-      {readonly}
-      invalid={!!error}
-    />
-  {/snippet}
-</DateFieldShell>
+      aria-label={buttonName}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={open ? `${id}-content` : undefined}
+      aria-describedby={error ? `${id}-err` : description ? `${id}-hint` : undefined}
+      onclick={() => (open = !open)}
+    >
+      {#snippet leading()}<CalendarRange size={16} />{/snippet}
+      {summary}
+    </Button>
+    {#if error}
+      <p id="{id}-err" class="ca-date__hint ca-date__hint--error" role="alert">{error}</p>
+    {:else if description}
+      <p id="{id}-hint" class="ca-date__hint">{description}</p>
+    {/if}
+  </div>
+{:else}
+  <DateFieldShell
+    {...rest}
+    range
+    {id}
+    field={startField}
+    {label}
+    {hideLabel}
+    width={fieldWidth(width)}
+    {description}
+    {error}
+    {disabled}
+    {readonly}
+    {required}
+    {size}
+    {variant}
+    class={className}
+    {open}
+    triggerIcon={CalendarRange}
+    triggerLabel={triggerLabel ?? t().calendar.openCalendar}
+    bind:triggerEl
+    onToggle={() => (open = !open)}
+    onClear={clearable ? clear : undefined}
+    clearLabel={t().calendar.clearDates}
+    hasValue={!!(value.start || value.end)}
+    bind:wrap
+  >
+    {#snippet segments()}
+      <DateSegments
+        field={startField}
+        base="{id}-s"
+        tag="div"
+        role="presentation"
+        labelId={label ? `${id}-label` : undefined}
+        {disabled}
+        {readonly}
+        invalid={!!error}
+      />
+      <span class="ca-date__range-sep" aria-hidden="true">–</span>
+      <DateSegments
+        field={endFieldState}
+        base="{id}-e"
+        tag="div"
+        role="presentation"
+        labelId={label ? `${id}-label` : undefined}
+        {disabled}
+        {readonly}
+        invalid={!!error}
+      />
+    {/snippet}
+  </DateFieldShell>
+{/if}
 
 <PickerPopover
   {open}
@@ -258,4 +301,7 @@
     </div>
   {/if}
   <CalendarFrame state={cal} {disabled} {readonly} range />
+  {#if trigger === 'button' && clearable && (value.start || value.end)}
+    <Button variant="ghost" tone="neutral" size="sm" onclick={clear}>{t().calendar.clearDates}</Button>
+  {/if}
 </PickerPopover>
