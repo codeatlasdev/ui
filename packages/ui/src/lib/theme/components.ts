@@ -88,6 +88,8 @@ export interface AvatarFallbackTokens {
 }
 
 export interface AvatarTokens extends AvatarFallbackTokens {
+	/** `'palette'` colours each fallback by name when the call passes no `tone` (`--ca-avatar-palette`). @default 'neutral' */
+	tone?: "neutral" | "palette";
 	/** One avatar size (`xs`, `sm`, `md`, `lg`, `xl`): `--ca-avatar-<size>-fallback-{size,weight}`. */
 	size?: Partial<
 		Record<
@@ -287,6 +289,7 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
+	if (c.avatar?.tone === "palette") out["--ca-avatar-palette"] = "100%";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);

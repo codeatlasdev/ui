@@ -48,9 +48,8 @@
     /** Loading placeholder: same size, no image request, announced as busy. */
     skeleton?: boolean;
     /**
-     * Fallback colour: `'palette'` (default) derives a colour from the name, so each person keeps theirs;
-     * `'neutral'` draws every fallback the same, on `--ca-surface-overlay` with `--ca-text-secondary` and a
-     * hairline ring, for a dense list where coloured discs compete with the content.
+     * Fallback colour. `'neutral'` (default): one wash of the text colour for everyone. `'palette'`: a colour derived
+     * from the name, so each person keeps theirs. Unset, the theme's `components.avatar.tone` decides.
      */
     tone?:     Tone;
     /**
@@ -94,7 +93,7 @@
     crossorigin,
     onerror,
     skeleton = false,
-    tone     = 'palette',
+    tone,
     decorative = false,
     class: className = '',
     style,
@@ -130,7 +129,7 @@
   data-speaking={speaking ? '' : undefined}
   aria-busy={skeleton ? 'true' : undefined}
   aria-hidden={decorative ? 'true' : undefined}
-  style="--av-size:{px}px;--av-radius:{radius};{tone === 'neutral' ? '' : `--av-bg:${palette.bg};--av-fg:${palette.fg};`}--av-fs:{fontSize}px;--av-dot:{dotSize}px;{style ?? ''}"
+  style="--av-size:{px}px;--av-radius:{radius};{tone === 'neutral' ? '' : tone === 'palette' ? `--av-bg:${palette.bg};--av-fg:${palette.fg};` : `--av-pal-bg:${palette.bg};--av-pal-fg:${palette.fg};`}--av-fs:{fontSize}px;--av-dot:{dotSize}px;{style ?? ''}"
 >
   <!-- The fallback is always rendered beneath the <img>, so a slow or failed load never changes the box. -->
   <span class={['ca-avatar__fallback', { 'ca-avatar__fallback--covered': covered }]} aria-hidden={covered ? 'true' : undefined}>
@@ -206,24 +205,13 @@
       width: 100%;
       height: 100%;
       border-radius: inherit;
-      background: var(--ca-avatar-fallback-bg, var(--av-bg));
-      color: var(--ca-avatar-fallback-color, var(--av-fg));
+      background: var(--ca-avatar-fallback-bg, var(--av-bg, color-mix(in oklab, var(--av-pal-bg, transparent) var(--ca-avatar-palette, 0%), color-mix(in oklab, var(--ca-text-primary) 10%, transparent))));
+      color: var(--ca-avatar-fallback-color, var(--av-fg, color-mix(in oklab, var(--av-pal-fg, var(--ca-text-primary)) var(--ca-avatar-palette, 0%), var(--ca-text-primary))));
       font-size: var(--ca-avatar-fallback-size, var(--av-fs));
       font-weight: var(--ca-avatar-fallback-weight, var(--ca-font-weight-semibold));
       letter-spacing: var(--ca-heading-tracking);
       line-height: 1;
       user-select: none;
-    }
-
-    /* Neutral tone: one fallback for everyone, from neutral tokens, never the name palette (the
-       palette is not emitted inline for it). The hairline is an inset ring on the fallback, so it
-       adds no layout shift and sits under a loaded photo. */
-    :global(.ca-avatar[data-tone='neutral']) {
-      --av-bg: var(--ca-surface-overlay);
-      --av-fg: var(--ca-text-secondary);
-    }
-    :global(.ca-avatar[data-tone='neutral'] .ca-avatar__fallback) {
-      box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
     }
 
     /* Per avatar size, --ca-avatar-<xs|sm|md|lg|xl>-fallback-{size,weight} beat the all-sizes token. */
