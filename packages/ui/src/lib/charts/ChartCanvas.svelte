@@ -8,12 +8,12 @@
 	import type { EChartsOption } from "echarts";
 	import { useEChart } from "./echart.svelte.js";
 	import { chartTable } from "./chart-table.js";
+	import ChartDataTable from "./ChartDataTable.svelte";
 	import ChartEmpty from "./ChartEmpty.svelte";
 	import ChartPicks from "./ChartPicks.svelte";
 	import type { ChartPick } from "./series/selection.js";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useMessages } from "../i18n/state.svelte.js";
-
 	/** Other attributes go to the root `<div>`. */
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children" | "aria-busy"> {
 		option: EChartsOption;
@@ -98,17 +98,7 @@
 
 <div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} data-footer={under ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
 	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]} role={table || label ? "img" : undefined} aria-label={table || label ? name : undefined}></div>
-	{#if table}
-		<table class="ca-sr-only">
-			<caption>{name}</caption>
-			<thead><tr>{#each table.head as h, i (i)}<th scope="col">{h}</th>{/each}</tr></thead>
-			<tbody>
-				{#each table.rows as row, r (r)}
-					<tr>{#each row as cell, c (c)}{#if c === 0}<th scope="row">{cell}</th>{:else}<td>{cell}</td>{/if}{/each}</tr>
-				{/each}
-			</tbody>
-		</table>
-	{/if}
+	{#if table}<ChartDataTable {name} {table} />{/if}
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
 	{:else if own}
@@ -161,8 +151,7 @@
   	.ca-x-chart-hidden {
   		visibility: hidden;
   	}
-  	/* A canvas keeps its theme colours under forced colors: it keeps the theme surface behind it too, or
-  	   light text would sit on a forced white page. */
+  	/* The canvas keeps its theme colours under forced colors, so it keeps the theme surface behind it. */
   	@media (forced-colors: active) {
   		.ca-chart-container {
   			forced-color-adjust: none;

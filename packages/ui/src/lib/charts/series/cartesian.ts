@@ -6,7 +6,7 @@ import type { CartesianSeries } from "../types.js";
 import { bandSeries, type Written } from "./band.js";
 import { barData, endCorners } from "./bar-ends.js";
 import { barSeries } from "./bar.js";
-import { lineSeries, lonePoints } from "./line.js";
+import { lineSeries, lonePoints, marked } from "./line.js";
 
 export interface Cartesian {
 	series: CartesianSeries[];
@@ -95,13 +95,7 @@ export function build(
 				...lonePoints(s.data),
 				...(color ? { color, lineStyle: { color }, itemStyle: { color } } : {}),
 				...(s.dashed ? { lineStyle: { ...(color ? { color } : {}), type: "dashed" } } : {}),
-				...(s.dots
-					? {
-							showSymbol: true,
-							symbolSize: (_v: unknown, p: { dataIndex: number }) =>
-								s.dots === true || (s.dots as boolean[])[p.dataIndex] ? 8 : 0,
-						}
-					: {}),
+				...(s.dots ? marked(s.dots) : {}),
 				...line,
 				...(filled ? { areaStyle: {} } : {}),
 			})

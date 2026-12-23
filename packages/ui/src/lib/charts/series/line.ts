@@ -15,6 +15,13 @@ export const lonePoints = (data: Row): Record<string, unknown> =>
 			}
 		: {};
 
+/** Points that stay drawn: all of them, or one flag per category. */
+export const marked = (dots: true | boolean[]): Record<string, unknown> => ({
+	showSymbol: true,
+	symbolSize: (_v: unknown, p: { dataIndex: number }) =>
+		dots === true || dots[p.dataIndex] ? 8 : 0,
+});
+
 export function lineSeries(s: Record<string, unknown> = {}): Record<string, unknown> {
 	return {
 		type: "line",
