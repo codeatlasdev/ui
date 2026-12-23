@@ -25,7 +25,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "style" \| "aria-
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item` `ca-radio-label` `ca-radio-label--disabled`
+Parts: `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item` `ca-radio-label` `ca-radio-label--disabled` `ca-radio-label__reason`
 
 Internal (may change in any release): `ca-x-native-control`
 

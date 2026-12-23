@@ -125,6 +125,7 @@ export { default as FindBar } from "./components/FindBar/FindBar.svelte";
 export { default as DictationButton } from "./components/DictationButton/DictationButton.svelte";
 export { default as TypingIndicator } from "./components/Chat/TypingIndicator.svelte";
 export { default as Checkbox } from "./components/Checkbox/Checkbox.svelte";
+export { default as CheckboxGroup } from "./components/CheckboxGroup/CheckboxGroup.svelte";
 export type { CheckoutStepItem } from "./components/CheckoutSteps/CheckoutSteps.svelte";
 export { default as CheckoutSteps } from "./components/CheckoutSteps/CheckoutSteps.svelte";
 export { default as Chip } from "./components/Chip/Chip.svelte";

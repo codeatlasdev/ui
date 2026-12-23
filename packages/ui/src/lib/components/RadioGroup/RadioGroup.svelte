@@ -4,6 +4,10 @@
 		label: string;
 		/** Secondary line, shown in `variant="cards"`. */
 		description?: string;
+		/** A price or a count, on the card's title line ("R$ 40 / week"). `variant="cards"`. */
+		meta?: string;
+		/** Why it cannot be chosen: disables the option and says so under it, read with it. */
+		disabledReason?: string;
 		disabled?: boolean;
 	}
 </script>
@@ -89,7 +93,7 @@
 >
 	{#each items as option (option.value)}
 		{@const checked = value === option.value}
-		{@const off = disabled || !!option.disabled}
+		{@const off = disabled || !!option.disabled || !!option.disabledReason}
 		{#if variant === 'cards'}
 			<RadioCard {option} {checked} disabled={off} name={groupName} descId="{uid}-{option.value}-d" {item} onselect={select} />
 		{:else}
@@ -115,7 +119,7 @@
 					<span class="ca-radio-indicator" aria-hidden="true"></span>
 				</span>
 				<label for="{uid}-{option.value}" class={['ca-radio-label', { 'ca-radio-label--disabled': off }]}
-				>{option.label}</label>
+				>{option.label}{#if option.disabledReason}<span class="ca-radio-label__reason">{option.disabledReason}</span>{/if}</label>
 			</div>
 		{/if}
 	{/each}
@@ -193,6 +197,12 @@
   		color: var(--ca-text-primary);
   		cursor: pointer;
   		user-select: none;
+  	}
+
+  	.ca-radio-label__reason {
+  		display: block;
+  		font-size: var(--ca-font-size-caption);
+  		color: var(--ca-text-secondary);
   	}
 
   	.ca-radio-label--disabled {

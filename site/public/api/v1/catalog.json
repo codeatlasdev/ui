@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 461,
+	"count": 462,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5079",
-			"count": 106
+			"last": "5091",
+			"count": 107
 		},
 		{
 			"slug": "surfaces",
@@ -41304,6 +41304,83 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5091",
+			"group": "inputs",
+			"page": "checkbox-group",
+			"variant": "Cards",
+			"slug": "cards",
+			"title": "Cards",
+			"description": "",
+			"summary": "Multiple choice cards with price, description and a reason on the one that is sold out.",
+			"use": "Buying extras or formats where each option has a price.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`label=\"Formats\"`",
+				"`variant=\"cards\"`"
+			],
+			"tags": [
+				"checkbox-group",
+				"option cards",
+				"multiple choice",
+				"price cards"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"CheckboxGroup"
+				],
+				"aliases": [
+					"option cards",
+					"multiple choice"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"CheckboxGroup"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"CheckboxGroup"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox-group#cards",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
