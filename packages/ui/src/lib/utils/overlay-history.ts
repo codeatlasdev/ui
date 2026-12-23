@@ -1,4 +1,4 @@
-import { dismissTopLayer, onLayerChange } from "../primitives/layer.js";
+import { dismissTopLayer, onLayerChange } from "../primitives/index.js";
 import {
 	atMostASecond,
 	historyAdapter,

@@ -6,7 +6,7 @@
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
   import { createTriggerProps } from '../Popover/trigger.js';
   import { MENU_CONTEXT } from './menu-context.js';
-  import { keepIn, ownItems } from './menu-items.js';
+  import { inBody, keepIn, menuMoved, ownItems } from './menu-items.js';
 
   interface Props {
     class?: string;
@@ -122,6 +122,7 @@
     wasOpen = now;
   });
 
+  $effect(() => void (point && menuMoved()));
   const makeTrigger = createTriggerProps((el) => (triggerEl = el));
   const triggerAttrs = $derived(
     makeTrigger({
@@ -209,10 +210,9 @@
 {/if}
 
 {#if point}
-  <!-- Zero-size anchor at the pointer: the layer engine positions against an element. `style:` directives
-       touch only their own property: a `style` attribute would be rewritten and wipe the engine's `anchor-name`. -->
+  <!-- Zero-size anchor at the pointer. `style:` directives: a `style` attribute would wipe the engine's `anchor-name`. -->
   <span
-    bind:this={marker}
+    bind:this={marker} {@attach inline ? undefined : inBody}
     class="ca-dropdown__point"
     aria-hidden="true"
     style:--ca-point-x="{point.x}px"
