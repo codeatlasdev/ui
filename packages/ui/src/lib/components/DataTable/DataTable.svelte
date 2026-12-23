@@ -865,7 +865,7 @@
       background: linear-gradient(var(--ca-action-hover), var(--ca-action-hover)), var(--ca-surface-raised);
     }
     .ca-datatable__table--pinned .ca-datatable__thead :is(.ca-datatable__pin-start, .ca-datatable__grip-cell),
-    .ca-datatable__thead th.ca-datatable__pin-end { z-index: 3; background: var(--ca-surface-raised); }
+    .ca-datatable__thead th.ca-datatable__pin-end { z-index: 3; background: var(--ca-datatable-head-bg, var(--ca-surface-raised)); }
     .ca-datatable__table--pinned .ca-datatable__pin-start { box-shadow: inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle); }
     .ca-datatable__pin-end { box-shadow: inset var(--ca-border-width) 0 0 var(--ca-outline-subtle); }
     .ca-datatable__table--sticky .ca-datatable__thead .ca-datatable__pin-start {

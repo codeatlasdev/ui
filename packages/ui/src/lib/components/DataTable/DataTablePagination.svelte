@@ -115,7 +115,7 @@
       font-size: var(--ca-font-size-caption);
       cursor: pointer;
       width: var(--ca-datatable-page-size-w, auto);
-      background: var(--ca-datatable-page-size-bg, transparent);
+      background: var(--ca-datatable-page-size-bg, var(--ca-field-bg));
     }
 
     .ca-dt-pagination__nav {

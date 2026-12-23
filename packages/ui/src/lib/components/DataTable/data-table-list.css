@@ -4,7 +4,7 @@
   .ca-datatable .ca-datatable__thead .ca-datatable__end .ca-col-header { margin-inline: 0 calc(-1 * var(--ca-space-1-5)); }
   .ca-datatable .ca-datatable__card .ca-datatable__end { text-align: end; }
   .ca-datatable__tfoot td {
-    padding: var(--ca-space-2-5) var(--ca-space-3);
+    padding: var(--ca-datatable-cell-p, var(--ca-space-2-5) var(--ca-space-3));
     border-block-start: var(--ca-border-width) solid var(--ca-outline-default);
     font-weight: var(--ca-font-weight-semibold);
     white-space: nowrap;
