@@ -930,6 +930,10 @@ Header: the title and the tile carry `.ca-sr-only--shell` while the shell's mobi
 
 A `<header>` that wraps: below the width of the title column (`flex: 1 1 16rem` on `__main`) the actions go under the title. `__id` holds the monospace id and its `CopyButton`; `__actions` holds the `primary` snippet and the "More actions" `DropdownMenu`.
 
+## SummaryLine
+
+`.ca-summary-line` `.ca-summary-line__bone` `.ca-summary-line__lead` `.ca-summary-line__link` `.ca-summary-line__part`, `data-tone` on a part.
+
 ## RecordList
 
 `.ca-record-cell` `.ca-record-list` `.ca-record-list__body` `.ca-record-list__head` `.ca-record-row` `.ca-record-row__actions` `.ca-record-row__cells` `.ca-record-row__identity`

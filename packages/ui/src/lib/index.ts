@@ -420,6 +420,7 @@ export { default as Surface } from "./components/Surface/Surface.svelte";
 export { default as SurfacePanel } from "./components/SurfacePanel/SurfacePanel.svelte";
 export type { SwatchItem } from "./components/SwatchGroup/SwatchGroup.svelte";
 export { default as SwatchGroup } from "./components/SwatchGroup/SwatchGroup.svelte";
+export { default as SummaryLine } from "./components/SummaryLine/SummaryLine.svelte";
 export { default as Switch } from "./components/Switch/Switch.svelte";
 export {
 	SimpleTable,

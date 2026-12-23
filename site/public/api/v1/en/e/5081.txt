@@ -1,0 +1,27 @@
+<!-- @codeatlasdev/ui demo #5081 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/summary-line#today -->
+Element: #5081 Today (layout/summary-line)
+What it shows: One line of linked facts with a tone icon each, the empty sentence and the loading placeholder.
+When to use: Above a list or on a dashboard: what needs attention since the last visit, each fact linking to the filtered rows.
+Spec:
+- `parts={[` reads as one sentence
+- `empty` is said with no parts
+- `loading` keeps one line of height
+Tags: summary-line, since-your-last-visit, facts, status
+Needs: @codeatlasdev/ui@5.1.0
+Components: SummaryLine
+Live demo: https://ui.codeatlas.com.br/docs/layout/summary-line#today
+
+<script lang="ts">
+  import { SummaryLine } from "@codeatlasdev/ui";
+</script>
+
+<SummaryLine
+  lead="Today"
+  parts={[
+    { text: "12 overdue", tone: "danger", href: "?status=overdue" },
+    { text: "8 from one customer", tone: "warning", href: "?q=acme" },
+    { text: "3 paid", tone: "success" },
+  ]}
+/>
+<SummaryLine parts={[]} empty="Nothing needs attention" />
+<SummaryLine parts={[]} loading />

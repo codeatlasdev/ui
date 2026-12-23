@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 461,
+	"count": 462,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -35,8 +35,8 @@
 		{
 			"slug": "layout",
 			"first": "165",
-			"last": "5073",
-			"count": 77
+			"last": "5081",
+			"count": 78
 		},
 		{
 			"slug": "charts",
@@ -41304,6 +41304,82 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5081",
+			"group": "layout",
+			"page": "summary-line",
+			"variant": "Today",
+			"slug": "today",
+			"title": "Today",
+			"description": "Linked parts, the empty sentence and the loading line.",
+			"summary": "One line of linked facts with a tone icon each, the empty sentence and the loading placeholder.",
+			"use": "Above a list or on a dashboard: what needs attention since the last visit, each fact linking to the filtered rows.",
+			"spec": [
+				"`parts={[` reads as one sentence",
+				"`empty` is said with no parts",
+				"`loading` keeps one line of height"
+			],
+			"tags": [
+				"summary-line",
+				"since-your-last-visit",
+				"facts",
+				"status"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"SummaryLine"
+				],
+				"aliases": [
+					"summary line",
+					"since your last visit",
+					"attention strip"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"SummaryLine"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"SummaryLine"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/summary-line#today",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
