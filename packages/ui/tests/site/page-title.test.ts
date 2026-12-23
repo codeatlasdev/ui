@@ -11,6 +11,15 @@ describe("page titles for a stranger (#2312)", () => {
 		);
 	});
 
+	it("a long title gives up the site's name before its own words", () => {
+		const long = "Charts with a shared legend and a brush";
+		expect(fullTitle(long)).toBe(`${long} · CodeAtlas UI`);
+		expect(fullTitle(`${long} over a year of data`)).toBe(`${long} over a year of data`);
+		const demo = "SortableList and EditableRow, Pipeline stages editor of a team";
+		expect(fullTitle(`${demo}: Svelte 5 example`)).toBe(demo);
+		expect(fullTitle(`${demo} with roles`).length).toBeLessThanOrEqual(65);
+	});
+
 	it("a title that already names the product is left alone", () => {
 		expect(fullTitle("CodeAtlas UI: Svelte 5 UI library")).toBe(
 			"CodeAtlas UI: Svelte 5 UI library"
