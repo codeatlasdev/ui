@@ -53,3 +53,14 @@ describe("useTableState with quoted search links (#2706)", () => {
 		expect(read("?search=ana&status=paid")).toBe("ana");
 	});
 });
+
+describe("useTableState after the first change (#2707)", () => {
+	it("no longer reads today's URL as an old one", async () => {
+		history.replaceState(null, "", "/orders");
+		let table: any;
+		render(TableState, { legacy: quoted, expose: (t: unknown) => (table = t) });
+		table.props.onGlobalFilterChange('"1234"');
+		await until(() => location.search.includes("1234") || null);
+		expect(table.props.globalFilter).toBe('"1234"');
+	});
+});

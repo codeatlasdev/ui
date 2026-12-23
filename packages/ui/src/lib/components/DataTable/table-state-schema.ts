@@ -26,7 +26,7 @@ export interface TableStateOptions<F extends string> {
 	adapter?: UrlAdapter;
 	/**
 	 * Links saved before this screen used `useTableState`: when the URL has one of `params`, `read` says
-	 * what they meant. They are dropped on the next change.
+	 * what they meant. They are dropped on the next change; a URL the table wrote is never read this way.
 	 */
 	legacy?: { params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> };
 }
@@ -37,11 +37,17 @@ export function tableAdapter<F extends string>({
 	legacy,
 }: TableStateOptions<F>): UrlAdapter {
 	if (!legacy) return adapter;
+	// Today's URLs may reuse an old name (`search`): what this table wrote is read as it is, back and forward too.
+	const written = new Set<string>();
 	return {
-		navigate: (url, options) => adapter.navigate(url, options),
+		navigate(url, options) {
+			written.add(url.search);
+			return adapter.navigate(url, options);
+		},
 		url() {
 			const url = adapter.url();
-			if (!legacy.params.some((name) => url.searchParams.has(name))) return url;
+			if (written.has(url.search) || !legacy.params.some((name) => url.searchParams.has(name)))
+				return url;
 			let old: TableUrlValues<F> = {};
 			try {
 				old = legacy.read(url.searchParams);

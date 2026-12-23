@@ -15,7 +15,7 @@ import { next, tableAdapter, type TableStateOptions, tableSchema } from "./table
  * ```
  */
 export function useTableState<const F extends string = never>(options: TableStateOptions<F> = {}) {
-	const { sort = "", filters = [] } = options;
+	const { sort = "", desc = false, filters = [] } = options;
 	const url = useUrlState(tableSchema(options), { adapter: tableAdapter(options) });
 	const search = url.field("search");
 	const settled = new Debounced(() => search.value, 300);
@@ -41,8 +41,8 @@ export function useTableState<const F extends string = never>(options: TableStat
 		url.set({ page: to.pageIndex, pageSize: to.pageSize });
 	};
 	const onSorting = (updater: Updater<SortingState>) => {
-		const [to] = next(updater, sorting);
-		url.set({ page: 0, sortBy: to?.id ?? sort, sortDesc: to?.desc ? "true" : "false" });
+		const [to = { id: sort, desc }] = next(updater, sorting);
+		url.set({ page: 0, sortBy: to.id, sortDesc: to.desc ? "true" : "false" });
 	};
 
 	return {

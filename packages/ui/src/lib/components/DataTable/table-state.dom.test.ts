@@ -25,3 +25,15 @@ describe("useTableState (#2706)", () => {
 		await until(() => !query().includes("status") || null);
 	});
 });
+
+describe("useTableState default sort (#2707)", () => {
+	it("goes back to the default direction when the user picks no sort", async () => {
+		let table!: any;
+		render(TableState, { expose: (t: typeof table) => (table = t) });
+		table.props.onSortingChange([{ id: "total", desc: false }]);
+		await until(() => location.search.includes("sortBy=total") || null);
+		table.props.onSortingChange([]);
+		await until(() => !location.search.includes("sortBy") || null);
+		expect(table.input).toMatchObject({ sortBy: "createdAt", sortOrder: "desc" });
+	});
+});
