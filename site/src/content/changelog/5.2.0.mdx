@@ -4,14 +4,14 @@ date: "2026-12-22"
 headline: "The first prompt gives a screen with life"
 lede: "Several apps moved to 5.1.0 and wrote down everything that got in the way. 5.2.0 answers that list. A screen an AI writes from one sentence now has a colour per kind of thing, a line that says what is waiting and something beside the table. The audit reports the small mistakes a person notices at once: a word cut in two, a bar the text shows through, fields that touch, a screen that is mostly empty. And the library tells you which release fixed each workaround you carry, so you know when to delete it."
 hero: hero-5-2-0
-description: "@codeatlasdev/ui 5.2.0: a categorical palette and recipes that give a first prompt a screen with life, fourteen new audit and check rules, charts and fields redrawn, words and numbers that stay whole, opaque bars, a shell that measures itself, conversation lists, and workarounds that name the release with the fix."
+description: "@codeatlasdev/ui 5.2.0: a categorical palette and recipes that give a first prompt a screen with life, fifteen new audit and check rules, charts and fields redrawn, words and numbers that stay whole, opaque bars, a shell that measures itself, conversation lists, and workarounds that name the release with the fix."
 highlights:
   - id: life
     title: A first prompt gives a screen with life
     summary: "Eight colours for the kinds of things in your app, recipes that say what is waiting, and a warning when a screen has no colour of its own."
   - id: audit
     title: The audit sees what bothers people
-    summary: "Fourteen new rules, 1920 px beside the four widths it had, an installed Chrome instead of Playwright, and one attribute to accept a finding with its reason."
+    summary: "Fifteen new rules, 1920 px beside the four widths it had, an installed Chrome instead of Playwright, and one attribute to accept a finding with its reason."
   - id: whole
     title: Words stay whole, bars hide what is under them
     summary: "A pill, a number and a tab label never break inside a word, and a style with no blur always has opaque bars."
@@ -27,16 +27,22 @@ highlights:
   - id: fields
     title: Fields with a lighter box
     summary: "A soft outline with a firm lower edge, a hover on every field, and an error that no longer looks like focus."
+  - id: calm
+    title: One switch for a calmer look
+    summary: "With look: 'calm' the brand stays on the main action and on real states, and leaves the current tab, the count and the avatar."
+  - id: kit
+    title: The code every app wrote again
+    summary: "A guard for unsaved edits, a panel in the URL, an update that cannot wait, live events in a component, and bun test for Svelte in one line."
   - id: workarounds
     title: Know when to delete a workaround
     summary: "Each marker names the release with its fix and what to use instead, and a build of main can be installed before the release."
 headlineNumbers:
-  - value: "193"
+  - value: "215"
     label: Issues answered
     note: "Distinct issue numbers cited by the changesets of this release, counted on 2026-12-23. None was closed before 5.1.0 was tagged."
-  - value: "14"
+  - value: "15"
     label: New rules
-    note: "144 rules in @codeatlasdev/ui/rules against 130 at the 5.1.0 tag: eleven measured on the rendered page, three read from the source."
+    note: "145 rules in @codeatlasdev/ui/rules against 130 at the 5.1.0 tag: twelve measured on the rendered page, three read from the source."
   - value: "52 of 52"
     label: Runs where Back lands right
     note: "A dialog that opens as another closes, or closes and navigates, in a real SvelteKit app, production build, Chromium and WebKit at 1280 and 390 px (#2208, #2209). Before the fix, both cases failed in Chromium every time."
@@ -54,7 +60,7 @@ behaviour:
     body: "With a preset of your own, TopNav, StickyActions and the shell's bars were translucent with no blur. They are opaque now in solid, flat, outlined, neumorphic, clay and tonal."
     fix: "Nothing. For a translucent bar, use the glass or frosted style."
   - title: "The audit finds more"
-    body: "Fourteen new rules, text contrast measured on the page, two that no tool ran before (dead-area, long-page) and 1920 px. A screen that passed on 5.1.0 may have findings now."
+    body: "Fifteen new rules, text contrast measured on the page, two that no tool ran before (dead-area, long-page) and 1920 px. A screen that passed on 5.1.0 may have findings now."
     fix: "Fix them, narrow the widths with --viewports, or accept one with data-ca-audit-ignore and its reason."
   - title: "A loading button is aria-disabled, not disabled"
     body: "The native attribute dropped the keyboard focus on the page. Clicks and submits are still refused."
@@ -62,6 +68,15 @@ behaviour:
   - title: "An embedded AppSettings or AppForm no longer scrolls by itself"
     body: "The page around it scrolls, so a sticky head or an aside inside it holds on to the page."
     fix: "Give the box around it a height and a scroll if it has to scroll alone."
+  - title: "isLoading on a DataTable means refreshing once it has rows"
+    body: "It still works and is deprecated. With rows on screen they are no longer dimmed, and the table is not aria-busy."
+    fix: "Pass query, or loading for a first load and refreshing for the rest."
+  - title: "A card of RadioGroup is named by its title"
+    body: "The description was part of the name; it is now read as the description, with the price and the reason an option is off."
+    fix: "Only a test that matched the full name: match the title."
+  - title: "Chart axis labels are darker"
+    body: "They were drawn in the colour of disabled text. They use the secondary text colour now."
+    fix: "Nothing."
   - title: "The font shorthand of the body role has its own name"
     body: "--ca-text-body was a colour in the core and a font in styles/type-roles.css, and importing the second one took the colour from long text. The font is --ca-text-body-font. The class .ca-text-body is unchanged."
     fix: "Only if you wrote font: var(--ca-text-body): rename it."
@@ -124,6 +139,7 @@ The audit was good at what a specification says and blind to what a person sees 
 | `formatter-locale` | `formatDate(x)` writing "Nov 28, 2026" in an app that is in Portuguese |
 | `accessible-name` | a button, a link, a field or an image with no name for a screen reader |
 | `lone-action` | a phone's first row spent on one small button |
+| `stacked-fields` | filters stacked at full width on a wide screen instead of sitting in a row |
 | `missing-prop` | a component without a prop it requires: four numbers on a dashboard with no name |
 
 `contrast-text` now measures the text of the rendered page against what is painted behind it: 4.5:1, or 3:1 when it is large. Text over a picture is not measured, and the report says how much there was.
@@ -158,6 +174,8 @@ A style with no blur has opaque bars whatever your preset says, so the page no l
 
 On a phone, a screen no longer spends a row on one button. An Export with an icon becomes an icon in the bar, beside the title, and the primary action stays at the bottom, under the thumb. The bar names the module, and the title of a record or a form stays on the page instead of being hidden by it.
 
+One list of screens is enough. `defineNav(tree).for({ can, badges })` gives the modules of the shell and of the command palette, the page titles, the breadcrumbs and the phone tabs, and `phoneTabs({ tabs })` builds the bottom bar and a grouped More from the same modules. `bind:panelOpen` opens and closes the panel from your code, and `panelItemTooltip={NavTooltip}` shows what a screen is for.
+
 Back is right after a dialog. A dialog opened by the handler that closes another one stays open, and `open = false` followed by `goto()` ends on the target page with one entry to go back to.
 
 `caThemePlugin` starts the dev server in an isolated install (Bun's global store, pnpm); in 5.1.0 it asked for a `vite` the package does not declare.
@@ -172,6 +190,14 @@ A conversation list is `FeedList selectable` with `ConversationItem` rows: one l
   <Conversations client:visible />
 </Live>
 
+A server-paged table keeps its page, sort, search and filters in the URL with `useTableState`, and `query={orders}` tells it a first load from a background refresh, so rows on screen are never dimmed. String headers sort with `sortableHeaders`, and a column `footer` draws the totals row. `SpreadsheetGrid` adds, removes and reorders rows and columns.
+
+`FileUpload` runs the upload: give it `upload(file, { onprogress, signal })` and it shows progress, retries, cancels, sends three at a time and keeps the order the person picked. `AuthForm` is sign in, sign up, forgot and reset password in one component.
+
+- `ListItem` in a `ListGroup` is a row with a title, facts, a value and its own actions, and `SummaryLine` is one line of linked facts above a list.
+- `Dialog mobile="sheet"` is a bottom sheet on a phone and the same dialog on a desktop.
+- `Boundary` draws the states of any query result, and `QueryError` offers a retry only when a retry can help.
+- `KpiCard` can be one link, and shows a failed query at the height of its number.
 - `AsideSplit` gives one tab or step the split a whole page has: content and a sticky companion.
 - `PageShell asideStacked="sheet"` puts a live preview behind a button on a phone instead of after the form.
 - `CopyText` is a value read in a row and copied with one click.
@@ -192,6 +218,8 @@ The tooltip of a donut covered the total in its centre, the one thing you were r
 - `referenceLines` with a label, for a goal or a launch date, read out to assistive technology;
 - `yMin`, `yMax` and `yStep`.
 
+Every chart takes a `label` and gives its data to a screen reader as a table. `MatrixGrid` draws rows by columns of states with no chart library, and a page with bar and line charts downloads about 196 KB of ECharts instead of 254 KB (gzip).
+
 `onselect` turns a point into a click, with a keyboard path. A series paints any `var(--x)` in light and dark, and `--ca-chart-1` to `--ca-chart-8` set the palette of a theme. With `prefers-reduced-motion` a chart stands still, also when the setting changes while it is on screen.
 
 </Section>
@@ -206,9 +234,36 @@ Hover, focus, error, read-only and disabled each look different. If you prefer t
 export const theme = { components: { field: { variant: "outlined" } } } satisfies ThemeOptions;
 ```
 
+The date fields take ISO strings and answer with strings. `size="lg"` is the height of a large button, for a public form. `CheckboxGroup` has the cards of `RadioGroup`, with a price and the reason an option is off. `MoneyInput`, `MaskedField` and `NumberField` save in place with `onsave`, and `Combobox inline` puts the list on the page.
+
 </Section>
 
-<Section id="workarounds" n={8} title="Know when to delete a workaround">
+<Section id="calm" n={8} title="One switch for a calmer look">
+
+A brand colour on the current tab, on every count and on every secondary button leaves nothing for the main action. One line changes that:
+
+```ts
+export const theme = { look: "calm" } satisfies ThemeOptions;
+```
+
+Outlined and ghost buttons, alerts, avatars without a photo, counts, tabs, the current place in the shell and the row under the keyboard turn neutral. The brand stays on the main action and on real states. A key such as `components.tabs.tone` pins one component either way.
+
+`init` writes the line for a new app. Your app does not change until you add it: we compared the 458 demos of this site pixel by pixel without the switch, in light, in dark and at 390 px.
+
+</Section>
+
+<Section id="kit" n={9} title="The code every app wrote again">
+
+- `<UnsavedGuard when={dirty} />` asks before a navigation drops edits, a link to another site included.
+- `useUrlPanel("order")` drives a Drawer from the URL with one history entry per open, and `closeThenGoto` changes the URL while a dialog is open.
+- `releaseWatch` can hear `"required"` from your server, and `UpdateNotice` then asks for the reload in a dialog that stays.
+- `useEventStream` ties server-sent events to a component, with a reactive `connected`.
+- `preload = ["@codeatlasdev/ui/testing/bun"]` in `bunfig.toml` is all `bun test` needs to render a Svelte component.
+- `caThemeHandle` gives its script the nonce of SvelteKit, so a strict content security policy no longer blocks it.
+
+</Section>
+
+<Section id="workarounds" n={10} title="Know when to delete a workaround">
 
 A marker such as `ca-ui-workaround(#1830)` said "closed" from the day a fix merged, with nothing to update to and nothing about what replaced it. Now the command answers both, from the release notes:
 
