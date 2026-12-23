@@ -8,19 +8,28 @@ Spec:
 - Resize the frame: the panes follow the width of the room the screen is given, never the device
 Tags: screen, recipe, record, panes, states
 Needs: @codeatlasdev/ui@5.1.0
-Components: Avatar, Button, Card, EmptyState, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell
+Components: Avatar, Button, Card, EmptyState, Flex, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell
 Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#a-deal
 
 <script lang="ts">
-  import { Avatar, Button, Card, EmptyState, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell } from '@codeatlasdev/ui';
+  import { Avatar, Button, Card, EmptyState, Flex, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell } from '@codeatlasdev/ui';
   import { createResource } from '@codeatlasdev/ui/resource';
   import { CalendarClock, Download, FileText, Handshake, MessageSquare, Phone } from '@lucide/svelte';
 
-  type Deal = { owner: string; value: string; term: string; closes: string; lines: { name: string; price: string }[] };
+  type Deal = { next: string; owner: string; value: string; term: string; closes: string; lines: { name: string; price: string }[] };
   const deal = createResource<Deal | null>(async () => ({
+    next: 'Finance call on Thursday at 14:00, about the longer term.',
     owner: 'Ana Souza', value: '$48,000', term: '12 months', closes: 'January 21',
     lines: [{ name: 'Team plan, 40 seats', price: '$38,400' }, { name: 'Onboarding', price: '$6,000' }, { name: 'Priority support', price: '$3,600' }],
   }), { isEmpty: (d) => d === null });
+  const people = [
+    { name: 'Carla Mendes', note: 'Finance, signs the contract', href: '#carla' },
+    { name: 'Diego Prado', note: 'Operations, daily user', href: '#diego' },
+  ];
+  const m = {
+    empty: 'This deal no longer exists', next: 'What happens next', open: 'Open the invitation', proposal: 'Proposal', total: 'Total per year',
+    people: 'People in the decision', properties: 'Properties', owner: 'Owner', value: 'Value', term: 'Term', closes: 'Closes', activity: 'Activity',
+  };
 </script>
 
 <Screen
@@ -32,38 +41,37 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#a-deal
   destructive={[{ id: 'delete', label: 'Delete deal', run: () => {}, confirm: 'Delete this deal?' }]}
   status={[{ tone: 'warning', label: 'Overdue invoice' }]}
 >
-  {#snippet empty()}<EmptyState scene="file" title="This deal no longer exists" />{/snippet}
+  {#snippet empty()}<EmptyState scene="file" title={m.empty} />{/snippet}
   {#snippet children(d)}
-    <Card title="What happens next">
-      <div class="next">
+    <Card title={m.next}>
+      <Flex align="center" gap="3" wrap>
         <IconTile icon={CalendarClock} tone="cat-3" />
-        <p>Finance call on Thursday at 14:00, about the longer term.</p>
-        <Button variant="outlined" size="sm">Open the invitation</Button>
-      </div>
+        <p class="grow">{d?.next}</p>
+        <Button variant="outlined" size="sm">{m.open}</Button>
+      </Flex>
     </Card>
-    <Card title="Proposal">
+    <Card title={m.proposal}>
       <ul class="lines">
         {#each d?.lines ?? [] as line (line.name)}<li><span>{line.name}</span><strong>{line.price}</strong></li>{/each}
-        <li class="total"><span>Total per year</span><strong>{d?.value}</strong></li>
+        <li class="total"><span>{m.total}</span><strong>{d?.value}</strong></li>
       </ul>
     </Card>
-    <Card title="People in the decision">
+    <Card title={m.people}>
       <div class="people">
-        <UserCell size="md" name="Carla Mendes" note="Finance, signs the contract" href="#carla" />
-        <UserCell size="md" name="Diego Prado" note="Operations, daily user" href="#diego" />
+        {#each people as p (p.name)}<UserCell size="md" {...p} />{/each}
       </div>
     </Card>
   {/snippet}
   {#snippet aside()}
-    <PropertyList label="Properties">
-      <PropertyRow label="Owner">{#snippet value()}<span class="person"><Avatar alt="Ana Souza" size="xs" decorative />{deal.data?.owner}</span>{/snippet}</PropertyRow>
-      <PropertyRow label="Value">{#snippet value()}{deal.data?.value}{/snippet}</PropertyRow>
-      <PropertyRow label="Term">{#snippet value()}{deal.data?.term}{/snippet}</PropertyRow>
-      <PropertyRow label="Closes">{#snippet value()}{deal.data?.closes}{/snippet}</PropertyRow>
+    <PropertyList label={m.properties}>
+      <PropertyRow label={m.owner}>{#snippet value()}<Flex as="span" align="center" gap="2"><Avatar alt={deal.data?.owner ?? ''} size="xs" decorative />{deal.data?.owner}</Flex>{/snippet}</PropertyRow>
+      <PropertyRow label={m.value}>{#snippet value()}{deal.data?.value}{/snippet}</PropertyRow>
+      <PropertyRow label={m.term}>{#snippet value()}{deal.data?.term}{/snippet}</PropertyRow>
+      <PropertyRow label={m.closes}>{#snippet value()}{deal.data?.closes}{/snippet}</PropertyRow>
     </PropertyList>
   {/snippet}
   {#snippet feed()}
-    <Card title="Activity">
+    <Card title={m.activity}>
       <Timeline items={[
         { label: 'Buyer asked for a longer term', description: 'Twelve months instead of six.', date: 'Today, 09:12', icon: MessageSquare, variant: 'info' },
         { label: 'Proposal sent', description: 'Version 2, with onboarding.', date: 'Monday', icon: FileText, variant: 'success' },
@@ -74,11 +82,9 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#a-deal
 </Screen>
 
 <style>
-  .next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-3); }
-  .next p { flex: 1 1 14rem; margin: 0; }
+  .grow { flex: 1 1 14rem; margin: 0; }
   .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--ca-space-4); }
   .lines { display: grid; gap: var(--ca-space-3); margin: 0; padding: 0; list-style: none; }
   .lines li { display: flex; justify-content: space-between; gap: var(--ca-space-4); font-variant-numeric: tabular-nums; }
-  .total { padding-block-start: var(--ca-space-3); border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle); }
-  .person { display: inline-flex; align-items: center; gap: var(--ca-space-2); }
+  .total { padding-block-start: var(--ca-space-3); border-block-start: var(--ca-border-width) solid var(--ca-edge-separator); }
 </style>

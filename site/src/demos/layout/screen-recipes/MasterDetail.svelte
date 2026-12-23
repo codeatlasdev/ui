@@ -18,12 +18,16 @@
     { id: 'lena', name: 'Lena Fischer', time: 'Mon', messages: [{ time: '10:18', text: 'We chose the darker oak for the stairs.' }] },
   ]);
   const open = $derived(threads.data?.find((t) => t.id === selected));
+  const m = {
+    empty: 'No conversations yet', start: 'Messages from your clients show here.', list: 'Conversations',
+    select: 'Select a conversation', waiting: 'Two clients are waiting for an answer.', contact: 'Contact', since: 'Customer since 2024.',
+  };
 </script>
 
-<Screen kind="master-detail" resource={threads} entity={{ title: 'Inbox', icon: MessagesSquare, tone: 'cat-2' }} primary={{ id: 'compose', label: 'New message', run: () => {} }} bind:selected detailTitle={open?.name} masterLabel="Conversations">
-  {#snippet empty()}<EmptyState scene="inbox" title="No conversations yet" description="Messages from your clients show here." />{/snippet}
+<Screen kind="master-detail" resource={threads} entity={{ title: 'Inbox', icon: MessagesSquare, tone: 'cat-2' }} primary={{ id: 'compose', label: 'New message', run: () => {} }} bind:selected detailTitle={open?.name} masterLabel={m.list}>
+  {#snippet empty()}<EmptyState scene="inbox" title={m.empty} description={m.start} />{/snippet}
   {#snippet master(all)}
-    <FeedList items={all} getKey={(t) => t.id} label="Conversations" selectable bind:selected frame={false} height="100%">
+    <FeedList items={all} getKey={(t) => t.id} label={m.list} selectable bind:selected frame={false} height="100%">
       {#snippet item(t)}
         <ConversationItem title={t.name} time={t.time} preview={t.messages.at(-1)?.text} unread={t.unread}>
           {#snippet avatar()}<Avatar alt={t.name} size="lg" decorative />{/snippet}
@@ -36,8 +40,8 @@
       {#each open?.messages ?? [] as m (m.time)}<MessageBubble direction={m.mine ? 'out' : 'in'} time={m.time}>{m.text}</MessageBubble>{/each}
     </div>
   {/snippet}
-  {#snippet unselected()}<EmptyState scene="chat" title="Select a conversation" description="Two clients are waiting for an answer." />{/snippet}
-  {#snippet aside()}<Card title="Contact"><p>Customer since 2024.</p></Card>{/snippet}
+  {#snippet unselected()}<EmptyState scene="chat" title={m.select} description={m.waiting} />{/snippet}
+  {#snippet aside()}<Card title={m.contact}><p>{m.since}</p></Card>{/snippet}
 </Screen>
 
 <style>

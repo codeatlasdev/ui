@@ -23,6 +23,7 @@
 		"components": [
 			"Card",
 			"EmptyState",
+			"Flex",
 			"IconTile",
 			"Screen",
 			"SettingGroup",
