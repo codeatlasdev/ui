@@ -49,6 +49,31 @@
     font: inherit;
     text-align: inherit;
   }
+  .ca-spreadsheet__grid .ca-spreadsheet__actions {
+    position: sticky;
+    inset-inline-end: 0;
+    width: 1%;
+    padding-inline: var(--ca-space-1);
+    text-align: end;
+    background: var(--ca-surface-raised);
+  }
+  .ca-spreadsheet__action {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--ca-space-8);
+    min-height: var(--ca-space-8);
+    border-radius: var(--ca-radius-sm);
+    color: var(--ca-text-secondary);
+    vertical-align: middle;
+  }
+  .ca-spreadsheet__action:hover:not(:disabled) { background: var(--ca-action-hover); }
+  .ca-spreadsheet__action:disabled { color: var(--ca-text-disabled); }
+  .ca-spreadsheet__action[aria-pressed='true'] { color: var(--ca-brand-text); }
+  .ca-spreadsheet__action[aria-pressed='true'] svg { fill: currentcolor; }
+  .ca-spreadsheet__add { display: flex; align-items: center; gap: var(--ca-space-2); width: 100%; min-height: var(--ca-touch-target); padding: 0 var(--ca-space-3); color: var(--ca-text-secondary); }
+  @media (pointer: coarse) {
+    .ca-spreadsheet__action { min-width: var(--ca-touch-target); min-height: var(--ca-touch-target); }
+  }
   .ca-spreadsheet__error {
     position: absolute;
     inset-inline-start: 0;

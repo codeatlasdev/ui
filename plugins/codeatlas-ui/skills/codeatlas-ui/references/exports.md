@@ -63,7 +63,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [static-carousel-controls](./exports/static-carousel-controls.md) | `@codeatlasdev/ui/static/carousel-controls` | `enhanceCarouselControls` | 1 |
 | [static-form-honeypot](./exports/static-form-honeypot.md) | `@codeatlasdev/ui/static/form-honeypot` | `formHoneypot` | 0 |
 | [static-sections](./exports/static-sections.md) | `@codeatlasdev/ui/static/sections` | `breadcrumbs` `facts` `floatingLink` `section` `timeline` | 5 |
-| [table](./exports/table.md) | `@codeatlasdev/ui/table` | `caTableFeatures` `createCaColumnHelper` `createCaTable` | 11 |
+| [table](./exports/table.md) | `@codeatlasdev/ui/table` | `caTableFeatures` `createCaColumnHelper` `createCaTable` | 16 |
 | [tokens](./exports/tokens.md) | `@codeatlasdev/ui/tokens` | `actionDark` `actionLight` `darkMaterialTokens` `defaultBrand` `duration` `easing` `elevation` `fontFamily` `fontSize` `fontWeight` `getPreset` `GLASS_OPTICS` `letterSpacing` `lightMaterialTokens` `lineHeight` `MATERIAL_BLUR_VARS` `MATERIAL_CSS_VARS` `nearestSpring` `neutralRamp` `onTokensChange` `radius` `semanticDark` `semanticLight` `shadows` `springCurve` `springPosition` `springs` `springSettle` `springTween` `THEME_PRESETS` `tokenRgba` `zIndex` | 20 |
 | [utils-app-badge](./exports/utils-app-badge.md) | `@codeatlasdev/ui/utils/app-badge` | `setAppBadge` | 0 |
 | [utils-color](./exports/utils-color.md) | `@codeatlasdev/ui/utils/color` | `contrast` `extractPalette` `formatColor` `formatOklch` `maxChroma` `oklchHex` `oklchSlice` `parseColorInput` `peakChroma` `pickBrand` `toHex` `toOklch` `wcagLevel` | 3 |

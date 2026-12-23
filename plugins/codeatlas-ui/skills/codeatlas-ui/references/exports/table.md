@@ -55,7 +55,12 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `DataTableReorderEvent` | `interface DataTableReorderEvent { id: string; from: { group?: string; index: number }; to: { group?: string; index: number }; }` | A row move reported by `DataTable`'s `onReorder`: `from` and `to` are positions inside a group (`group` is undefined without `groupBy`). |
 | `DataTableRowAction` | `interface DataTableRowAction { label: string; icon?: IconComponent; primary?: boolean; destructive?: boolean; hidden?: boolean; confirm?: { title: string; description: string; confirmLabel?: string }; onSelect: () => void \| Promise<void>; }` | One action of a row, from `DataTable`'s `rowActions`. |
 | `SpreadsheetBounds` | `interface Bounds { r0: number; r1: number; c0: number; c1: number; }` |  |
+| `SpreadsheetChange` | `interface SpreadsheetChange { row: number; column: string; value: CellValue; previous: CellValue; }` | One cell that changed. `row` is the index in `rows`. |
+| `SpreadsheetColumn` | `interface SpreadsheetColumn { id: string; header: string; type?: CellType; readonly?: boolean; format?: (value: CellValue) => string; }` |  |
 | `SpreadsheetOverflowCell` | `interface SpreadsheetOverflowCell { row: number; column: number; value: string; }` | A pasted cell that fell past the last row or column. `row` and `column` are indexes into the grown table. |
+| `SpreadsheetRow` | `type SpreadsheetRow = Record<string, CellValue \| undefined>;` | A row: values by column id. |
+| `SpreadsheetRowMarker` | `interface SpreadsheetRowMarker { label: string; key: string; }` | A flag per row (highlight, favorite): `row[key]` is 1 or null. |
+| `SpreadsheetStructureChange` | `interface SpreadsheetStructureChange { kind: \| "header" \| "add-row" \| "add-column" \| "remove-row" \| "remove-column" \| "move-row" \| "mark" \| "paste"; columns: SpreadsheetColumn[]; rows: SpreadsheetRow[]; }` | A change of the table's shape. `columns` and `rows` are the whole next table: assign both. |
 
 ### CaColumnMeta
 
@@ -106,6 +111,25 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `c0` | `number` |  |
 | `c1` | `number` |  |
 
+### SpreadsheetChange
+
+| Field | Type | Notes |
+|---|---|---|
+| `row` | `number` |  |
+| `column` | `string` |  |
+| `value` | `CellValue` |  |
+| `previous` | `CellValue` |  |
+
+### SpreadsheetColumn
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` | Key of the value in each row. |
+| `header` | `string` |  |
+| `type?` | `CellType` | `number` cells are right-aligned and take numbers only (a dot or a decimal comma). Default `text`. |
+| `readonly?` | `boolean` | The column cannot be edited, cleared or pasted into. |
+| `format?` | `(value: CellValue) => string` | How a value shows in the cell (the clipboard and the editor keep the raw value). |
+
 ### SpreadsheetOverflowCell
 
 | Field | Type | Notes |
@@ -113,3 +137,18 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `row` | `number` |  |
 | `column` | `number` |  |
 | `value` | `string` | The clipboard text: a column that does not exist yet has no type to parse it with. |
+
+### SpreadsheetRowMarker
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `key` | `string` |  |
+
+### SpreadsheetStructureChange
+
+| Field | Type | Notes |
+|---|---|---|
+| `kind` | `\| "header" \| "add-row" \| "add-column" \| "remove-row" \| "remove-column" \| "move-row" \| "mark" \| "paste"` |  |
+| `columns` | `SpreadsheetColumn[]` |  |
+| `rows` | `SpreadsheetRow[]` |  |
