@@ -3,6 +3,8 @@ title: Switch
 description: Toggle control for binary on/off settings, with `role="switch"`.
 group: Inputs
 ---
+import DescribedDemo from "~/demos/inputs/switch/Described.svelte";
+import DescribedDemoSrc from "~/demos/inputs/switch/Described.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/switch/Basic.svelte";
@@ -60,6 +62,8 @@ Keep the contrast of the thumb against both track colours at 3:1 or more when yo
 <Demo title="Disabled" src={DisabledSrc}><Disabled client:visible /></Demo>
 <Demo title="Without label" description="Provide aria-label when no visible label is rendered." src={WithoutLabelSrc}><WithoutLabel client:visible /></Demo>
 <Demo title="Settings list" description="Common pattern: a row with title, helper text and a trailing switch." src={SettingsListSrc}><SettingsList client:visible /></Demo>
+
+<Demo title="With a description" src={DescribedDemoSrc}><DescribedDemo client:visible /></Demo>
 
 <Props rows={[
   { name: "description", type: "string", description: "A line under the label; the switch moves to the end of the row." },
