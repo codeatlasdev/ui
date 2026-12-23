@@ -12,6 +12,6 @@ The installed package outranks this file: `get_component("RadarChart")` (MCP) an
 | `height?` | `string` | `"340px"` |  |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "indicators" \| "series" \| "height" \| "class" \| "option" \| "children">`
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "indicators" \| "series" \| "height" \| "class" \| "option" \| "readable" \| "children">`
 
 Forwards other attributes to `<div>`.

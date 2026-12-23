@@ -206,6 +206,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [Markdown](./components/Markdown.md) | `@codeatlasdev/ui/markdown` | Markdown: renders a Markdown source safely, also while it is still streaming in. |
 | [MaskedField](./components/MaskedField.md) | `@codeatlasdev/ui/forms` |  |
 | [MasterDetail](./components/MasterDetail.md) | `@codeatlasdev/ui` |  |
+| [MatrixGrid](./components/MatrixGrid.md) | `@codeatlasdev/ui/charts` | MatrixGrid: rows by columns of values or states, such as a goal per person per day or a retention cohort. |
 | [MediaGrid](./components/MediaGrid.md) | `@codeatlasdev/ui` |  |
 | [Menubar](./components/Menubar.md) | `@codeatlasdev/ui` |  |
 | [MenubarMenu](./components/MenubarMenu.md) | `@codeatlasdev/ui` |  |

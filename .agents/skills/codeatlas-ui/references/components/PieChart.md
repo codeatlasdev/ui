@@ -17,7 +17,7 @@ The installed package outranks this file: `get_component("PieChart")` (MCP) answ
 | `height?` | `string` | `"300px"` |  |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "option" \| "height" \| "class" \| "children" \| "overlay" \| "footer" \| "onhover" \| "onselect" \| "picks" \| "ondatum" \| "gradientSeries">`
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "option" \| "readable" \| "height" \| "class" \| "children" \| "overlay" \| "footer" \| "onhover" \| "onselect" \| "picks" \| "ondatum" \| "gradientSeries">`
 
 Forwards other attributes to `<div>`.
 
