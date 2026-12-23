@@ -5,7 +5,7 @@
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5090",
+			"last": "5086",
 			"count": 107
 		},
 		{
@@ -41307,25 +41307,25 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5090",
+			"id": "5086",
 			"group": "inputs",
 			"page": "date-picker",
-			"variant": "IsoStrings",
-			"slug": "iso-strings",
-			"title": "ISO strings",
+			"variant": "RangeButton",
+			"slug": "range-as-a-button",
+			"title": "Range as a button",
 			"description": "",
-			"summary": "Date fields that take and answer ISO strings.",
-			"use": "Forms of an app whose API sends dates as text.",
+			"summary": "A small button that shows the period and opens presets and the calendar.",
+			"use": "A date filter in a toolbar or report header.",
 			"spec": [
 				"`lang=\"ts\"`",
-				"`label=\"Day\"`",
-				"`value={day}`"
+				"`trigger=\"button\"`",
+				"`size=\"sm\"`"
 			],
 			"tags": [
 				"date-picker",
-				"iso string",
+				"date filter button",
 				"date range",
-				"json api"
+				"toolbar"
 			],
 			"shape": "wide",
 			"index": {
@@ -41350,11 +41350,10 @@
 				],
 				"cost": "css",
 				"components": [
-					"DatePicker",
 					"DateRangePicker"
 				],
 				"aliases": [
-					"iso string",
+					"date filter button",
 					"date range"
 				],
 				"related": [
@@ -41370,20 +41369,18 @@
 				}
 			},
 			"components": [
-				"DatePicker",
 				"DateRangePicker"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"DatePicker",
 						"DateRangePicker"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#iso-strings",
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
