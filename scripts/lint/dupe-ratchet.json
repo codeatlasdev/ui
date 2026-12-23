@@ -8,8 +8,6 @@
 	"packages/ui/src/lib/components/ChipGroup/ChipGroup.svelte": 1,
 	"packages/ui/src/lib/components/Date/Calendar.svelte": 1,
 	"packages/ui/src/lib/components/Date/date.css": 2,
-	"packages/ui/src/lib/components/Date/DatePicker.svelte": 1,
-	"packages/ui/src/lib/components/Date/MonthPicker.svelte": 1,
 	"packages/ui/src/lib/components/Date/RangeCalendar.svelte": 1,
 	"packages/ui/src/lib/components/Dialog/dialog.css": 2,
 	"packages/ui/src/lib/components/Drawer/Drawer.svelte": 4,
