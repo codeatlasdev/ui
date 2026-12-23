@@ -150,6 +150,12 @@
     set(bound(value == null ? 0 : add(value, -step)));
   }
 
+  /** A step button leaves the input unfocused: no blur or Enter follows, so it saves by itself. */
+  function press(step: () => void) {
+    step();
+    if (onsave) void auto.save(value);
+  }
+
   function handleInput(e: Event) {
     const el = e.target as HTMLInputElement;
     if (locale) {
@@ -168,25 +174,33 @@
     if (!Number.isNaN(v)) set(v);
   }
 
-  /** Leaving the field: typed values are clamped to min/max and the text shows the committed value. */
+  /** Clamps a typed value to min/max and shows it: at once, a form submitted by Enter reads the input. */
+  function settle(el: HTMLInputElement) {
+    draft = null;
+    if (value != null) set(bound(value));
+    // The input keeps its own text: an emptied, half-typed or clamped one shows the value again.
+    if (locale) el.value = shown;
+    else if (el.validity.badInput || (el.value === '' ? value != null : Number(el.value) !== value)) el.value = String(value ?? '');
+  }
+
+  /** Leaving the field. */
   function commit(e: FocusEvent) {
     focused = false;
-    draft = null;
-    const el = e.target as HTMLInputElement;
-    if (value != null) set(bound(value));
-    // The native input keeps its own text: an emptied or half-typed one shows the value again.
-    if (!locale && (el.validity.badInput || (el.value === '' && value != null))) el.value = String(value ?? '');
+    settle(e.target as HTMLInputElement);
     if (onsave) void auto.save(value);
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (onsave && e.key === 'Enter') void auto.save(value);
-    else if (onsave && e.key === 'Escape' && (value !== auto.saved || auto.state !== 'idle')) {
+    const el = e.currentTarget as HTMLInputElement;
+    if (e.key === 'Enter' && (onsave || !nullable)) {
+      settle(el);
+      if (onsave) void auto.save(value);
+    } else if (onsave && e.key === 'Escape' && (value !== auto.saved || auto.state !== 'idle' || (!nullable && el.value === ''))) {
       // Escape undoes the edit first; only an unchanged field lets the key reach a dialog behind it.
       e.preventDefault();
       e.stopPropagation();
-      draft = null;
       set(auto.revert());
+      settle(el);
     }
     if (!locale) return;
     const keys: Record<string, () => void> = {
@@ -227,7 +241,7 @@
         class="ca-nf__btn"
         aria-label={t().numberField.decrease}
         disabled={disabled || atMin}
-        onclick={decrement}
+        onclick={() => press(decrement)}
       >
         <Minus size={14} />
       </button>
@@ -244,8 +258,8 @@
       {disabled}
       {required}
       class="ca-nf__input"
-      aria-describedby={error ? `${inputId}-err` : description ? `${inputId}-hint` : undefined}
-      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={[error ? `${inputId}-err` : description ? `${inputId}-hint` : '', onsave ? `${inputId}-save` : ''].filter(Boolean).join(' ') || undefined}
+      aria-invalid={error || auto.state === 'error' ? 'true' : undefined}
       onfocus={() => (focused = true)}
       onblur={commit}
       oninput={handleInput}
@@ -259,7 +273,7 @@
         class="ca-nf__btn"
         aria-label={t().numberField.increase}
         disabled={disabled || atMax}
-        onclick={increment}
+        onclick={() => press(increment)}
       >
         <Plus size={14} />
       </button>
@@ -283,7 +297,7 @@
   {/if}
 
   {#if onsave}
-    <AutosaveStatus state={auto.state} onretry={() => void auto.save(value, true)} />
+    <AutosaveStatus id="{inputId}-save" state={auto.state} onretry={() => void auto.save(value, true)} />
   {/if}
 </div>
 
