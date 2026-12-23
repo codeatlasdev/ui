@@ -6,6 +6,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import Popover from '../Popover/Popover.svelte';
   import '../bare-button.css';
+  import './property-row.css';
 
   interface EditorArgs {
     /** Closes the editor and returns focus to the row. */
@@ -137,79 +138,3 @@
   </dd>
   {#if actions}<dd class="ca-property-row__actions">{@render actions()}</dd>{/if}
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-  .ca-property-row {
-    --_pad: var(--ca-space-1);
-    display: grid;
-    grid-template-columns: minmax(0, 35%) minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--ca-space-2);
-    min-height: var(--ca-property-row-height, calc(var(--ca-space-8) + var(--ca-space-1)));
-    padding: var(--_pad) var(--ca-space-3);
-  }
-  /* A long term wraps and the row grows (#1657): a larger text size or the spacing of WCAG 1.4.12 never cuts it. */
-  .ca-property-row__label {
-    min-width: 0;
-    margin: 0;
-    overflow-wrap: anywhere;
-    font-size: var(--ca-font-size-caption);
-    color: var(--ca-text-secondary);
-  }
-  .ca-property-row__value {
-    min-width: 0;
-    margin: 0;
-    font-size: var(--ca-font-size-body2);
-    color: var(--ca-text-primary);
-  }
-  .ca-property-row__text { display: inline-block; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-  .ca-property-row__text--empty { color: var(--ca-text-hint); }
-  .ca-property-row[data-tone='info'] .ca-property-row__value { color: var(--ca-semantic-info-fg); }
-  .ca-property-row[data-tone='success'] .ca-property-row__value { color: var(--ca-semantic-success-fg); }
-  .ca-property-row[data-tone='warning'] .ca-property-row__value { color: var(--ca-semantic-warning-fg); }
-  .ca-property-row[data-tone='danger'] .ca-property-row__value { color: var(--ca-semantic-error-fg); }
-
-  /* The value is text at rest; only hover and focus say it can be edited. The button spans the row's padding:
-     an editable row is as tall as a read-only one, and the whole height is its hit area (#1839). */
-  .ca-property-row__button {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    margin-block: calc(-1 * var(--_pad));
-    min-height: var(--ca-property-row-height, calc(var(--ca-space-8) + var(--ca-space-1)));
-    border-radius: var(--ca-radius-sm);
-    --ca-focus-offset: 2px;
-  }
-  .ca-property-row__button:hover { background: var(--ca-action-hover); }
-  /* Pending is a quiet fill, not dimming: dimmed text would fail contrast while it saves. */
-  .ca-property-row[data-pending] { background: var(--ca-action-hover); }
-  .ca-property-row__inline { display: flex; align-items: center; min-width: 0; }
-
-  /* A 32px button spans the row's padding, as an editable value does: every row is the same height. */
-  .ca-property-row__actions {
-    display: flex;
-    align-items: center;
-    margin: calc(-1 * var(--_pad)) 0;
-    opacity: 0;
-  }
-  .ca-property-row:hover .ca-property-row__actions,
-  .ca-property-row:focus-within .ca-property-row__actions { opacity: 1; }
-  @media (hover: none) {
-    .ca-property-row__actions { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .ca-property-row__actions { transition: opacity var(--ca-duration-fast) var(--ca-ease-standard); }
-  }
-
-  @media (pointer: coarse) {
-    .ca-property-row,
-    .ca-property-row__button { min-height: var(--ca-touch-target); }
-  }
-  @media (forced-colors: active) {
-    .ca-property-row__button:hover { outline: 1px solid Highlight; }
-  }
-}
-</style>
