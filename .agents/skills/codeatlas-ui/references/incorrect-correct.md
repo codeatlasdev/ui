@@ -220,6 +220,7 @@ const fullName = $derived(`${first} ${last}`);
 | `mixed-language` | One screen, one language | Translate it, or set `lang` on `<html>` and `locale` on `I18nProvider`. A quote gets its own `lang`. |
 | `accessible-name` | Controls and images have a name | `aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`. |
 | `lone-action` | A phone's first row is not one button | `icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar. |
+| `stacked-fields` | Filters sit in a row | `<Toolbar>` or `<FilterBar>`, or the `filters` of `PageShell`. |
 
 ### Layout and navigation
 
