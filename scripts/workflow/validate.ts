@@ -1,4 +1,5 @@
 import { cli } from "../lib/cli.ts";
+import { gateSteps } from "../lib/cpu-cap.ts";
 import { unitTestEnv } from "../test/unit-tests.ts";
 import { isClean, markGated, treeOf } from "./gated.ts";
 import { type FailedStep, failureSummary, type Step } from "./validate-report.ts";
@@ -10,8 +11,8 @@ import { type FailedStep, failureSummary, type Step } from "./validate-report.ts
 //   phase 1 (parallel, needs dist/ for the last two): generated themes, token lint, oxlint + oxfmt, unit tests,
 //     test/config type check, package type check, site type check, size budget
 // The tests is queued first so it starts at once; nothing else waits for it.
-// Locally at most 4 steps run at once; CI runs the whole phase in parallel. `bun run validate` has a 90 s
-// budget (scripts/test/test-run.ts).
+// Locally at most 4 steps run at once; a GitHub runner runs the whole phase in parallel (`gateSteps`).
+// `bun run validate` has a 90 s budget (scripts/test/test-run.ts).
 
 cli({
 	usage: `usage: bun run validate   the land gate: build, types, lint, every test, ratchets, size (~30 s)
@@ -80,8 +81,7 @@ async function runPhase(phase: Step[]): Promise<void> {
 	const worker = async () => {
 		while (next < phase.length) await run(phase[next++]);
 	};
-	const limit = process.env.CI ? phase.length : 4;
-	await Promise.all(Array.from({ length: Math.min(limit, phase.length) }, worker));
+	await Promise.all(Array.from({ length: gateSteps(phase.length) }, worker));
 }
 
 for (const phase of [phase0, phase1]) {

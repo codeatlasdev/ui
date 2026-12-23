@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cpuCap } from "../../../../scripts/lib/cpu-cap.ts";
+import { cpuCap, gateSteps } from "../../../../scripts/lib/cpu-cap.ts";
 
 /** #632: the tooling's workers are one number. */
 describe("cpuCap", () => {
@@ -13,6 +13,19 @@ describe("cpuCap", () => {
 	it("ignores nonsense and never exceeds the machine", () => {
 		for (const v of ["", "0", "-2", "abc", "2.5"]) expect(cpuCap({ CA_CPU_CAP: v }, 12)).toBe(3);
 		expect(cpuCap({ CA_CPU_CAP: "64" }, 8)).toBe(8);
+	});
+});
+
+describe("gateSteps (#2532)", () => {
+	it("runs every step at once on a GitHub runner only", () => {
+		expect(gateSteps(12, { GITHUB_ACTIONS: "true", CI: "true" })).toBe(12);
+		expect(gateSteps(12, {})).toBe(4);
+	});
+	it("does not take a coding agent's shell for a runner: it sets CI too", () => {
+		expect(gateSteps(12, { CI: "true" })).toBe(4);
+	});
+	it("never starts more steps than there are", () => {
+		expect(gateSteps(1, {})).toBe(1);
 	});
 });
 
