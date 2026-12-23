@@ -34,10 +34,14 @@ const related = record
 	: [];
 const shownOn = docs.find((d) => item.docs.startsWith(`/docs/${d.id}/#`))?.data.title ?? item.components[0] ?? "Demo";
 const title = item.kind === "page" ? `${item.title}: Svelte 5 page template` : demoTitle(shownOn, item.title);
+const description =
+	item.kind === "page"
+		? `${item.summary} ${item.auth ? "Inside the signed-in admin app: a" : "A"} Svelte 5 page template to open, use and copy.`
+		: `${item.summary} ${shownOn} for Svelte 5, live, with the code to copy.`;
 ---
 <Base
 	title={title}
-	description={item.summary}
+	description={description}
 	skipLink={false}
 >
 	<SiteDocsShell client:load sections={SECTIONS} active="gallery" pathname={Astro.url.pathname}>

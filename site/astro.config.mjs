@@ -8,6 +8,7 @@ import { cpuCap } from "../scripts/lib/cpu-cap.ts";
 import { changelogPosts } from "./scripts/changelog-integration.ts";
 import { fsAllow } from "./scripts/fs-allow.ts";
 import { ogCards } from "./scripts/og-integration.ts";
+import { pageCheck } from "./scripts/page-check.ts";
 import { pageShots } from "./scripts/page-shots.ts";
 import { sitemapRules } from "./scripts/sitemap-rules.ts";
 import { THEME_BOOT_HEAD } from "./scripts/theme-boot.ts";
@@ -26,6 +27,7 @@ export default defineConfig({
 		ogCards(),
 		pageShots(),
 		changelogPosts(),
+		pageCheck(),
 	],
 	markdown: {
 		// Astro's default processor, with one HAST plugin: tables get the package's phone layout and a named scroll

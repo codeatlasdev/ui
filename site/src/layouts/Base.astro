@@ -6,6 +6,7 @@ import { iconLinks, serializeJsonLd } from "@codeatlasdev/ui/seo";
 import "@codeatlasdev/ui/styles/global.css";
 import "@codeatlasdev/ui/styles/marks.css";
 import { brand } from "~/generated/brand";
+import { breadcrumbs, metaDescription } from "~/lib/page-meta";
 import { fullTitle } from "~/lib/page-title";
 import "~/styles/site.css";
 import "~/styles/sketch.css";
@@ -20,7 +21,9 @@ interface Props {
 	/** The page as plain text for an agent. Without one the page names `/llms.txt`, the index of them all. */
 	twin?: string;
 }
-const { title, description, noindex = false, jsonLd, skipLink = true, twin } = Astro.props;
+const { title, noindex = false, skipLink = true, twin } = Astro.props;
+const description = metaDescription(Astro.props.description);
+const jsonLd = Astro.props.jsonLd ?? (noindex ? undefined : breadcrumbs(Astro.url.pathname, title));
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Placeholder: the og-cards integration renders this page's card after the build and rewrites the
 // URL to its hashed name (scripts/og-integration.ts).
@@ -65,7 +68,9 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 			// One store instance for every island on the page: theme switches, OS scheme changes
 			// and browser chrome color (theme-color / Safari 26 edge sampling) stay in sync.
 			import { colorScheme } from "@codeatlasdev/ui";
+			import { holdDemoLinks } from "~/lib/demo-links";
 			colorScheme.init();
+			holdDemoLinks(".demo__preview, .preview, .ca-pstage");
 		</script>
 	</body>
 </html>
