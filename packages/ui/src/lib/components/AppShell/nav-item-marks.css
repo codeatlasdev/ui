@@ -1,0 +1,27 @@
+/* What a PanelNavItem row shows beside its label: the marker dot, leading slot and count. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* Per-item marker dot (NavItem.color) */
+  .ca-nav-item__color {
+    flex-shrink: 0;
+    width: var(--ca-space-2);
+    height: var(--ca-space-2);
+    border-radius: var(--ca-radius-round);
+    background: var(--ca-nav-color);
+  }
+  .ca-nav-item__leading {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ca-space-4);
+  }
+
+  /* Neutral count (NavItem.count): plain text, no fill, so it never reads as an unread badge */
+  .ca-nav-item__count {
+    flex-shrink: 0;
+    font-size: var(--ca-font-size-micro);
+    font-variant-numeric: tabular-nums;
+    color: var(--ca-text-hint);
+  }
+}

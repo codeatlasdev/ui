@@ -103,12 +103,10 @@
 
   function scaleFor(i: number): number {
     const el = iconEls[i];
-    if (!el || !Number.isFinite(mouseY)) return 1;
-    const rect   = el.getBoundingClientRect();
-    const center = rect.top + rect.height / 2;
-    const dist   = Math.abs(mouseY - center);
-    const maxDist = 72;
-    return dist >= maxDist ? 1 : 1 + 0.35 * (1 - dist / maxDist);
+    if (!el || mouseY === Infinity) return 1;
+    const { top, height } = el.getBoundingClientRect();
+    // 1.35 under the pointer, 1 from 72px away.
+    return 1 + 0.35 * Math.max(0, 1 - Math.abs(mouseY - top - height / 2) / 72);
   }
 </script>
 

@@ -65,7 +65,7 @@ function measure() {
 		const tokens = { inset: sum[side], float: reach[side] };
 		for (const [name, px] of Object.entries(tokens))
 			// An empty value removes the property.
-			root.style.setProperty(`--ca-${name}-${side}`, count[side] === 0 ? "" : `${px}px`);
+			root.style.setProperty(`--ca-${name}-${side}`, count[side] ? `${px}px` : "");
 	}
 }
 

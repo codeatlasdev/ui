@@ -100,11 +100,36 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "mobileTitle", type: "Snippet", description: "Replaces the plain page title in the mobile header, for example a tappable title that opens a sheet. Keep it the page's name, one line: a context switcher goes in `mobileHeaderActions`, not beside the title." },
   { name: "context", type: "Snippet<[ShellSlot]>", description: "The current context of the app (the workspace, the tenant an admin acts as): pass the exported `ShellContext`. It sits at the top of the panel or the sidebar and at the end of the mobile header; the page stays the header's title. For the rail put it in `railTop`. See Context and administrative mode." },
   { name: "banner", type: "Snippet", description: "A notice above every page (lost connection, unlinked account, plan limit). It sits at the top of the content region in the `PageShell` column (`--ca-page-max`, `--ca-page-px`), so it starts on the page title's edge, and scrolls with the page. Class `ca-shell__banner`." },
+  { name: "panelOpen", type: "boolean", description: "Open state of the panel or sidebar, bindable: `bind:panelOpen` for your own button or shortcut. A value you pass wins over the stored one." },
+  { name: "onPanelOpenChange", type: "(open: boolean) => void", description: "The shell opened or closed the panel (rail click, `SiteHeader`, `[`)." },
+  { name: "panelItemTooltip", type: "Component", description: "Pass `NavTooltip`: a panel or sidebar row shows its `description` on hover and keyboard focus (a second line where nothing can hover) and its `shortcut` as a keycap. The description is also the link's accessible description. Without it the rows show neither." },
+  { name: "phone", type: "PhoneNav", description: "The phone tabs and More from the same `modules`: `phone={phoneTabs({ tabs: ['/', 'sales'] })}` (a module id or a screen path; `more`, `exclude`) with `moreSheet={NavMoreSheet}`. A `mobileHeader` snippet receives `{ pushed }`." },
   { name: "mainId", type: "string | null", default: "'main'", description: "`id` of the content region, which is the page `<main tabindex=\"-1\">` landmark and the skip link target. Pass `null` when your page renders its own `<main id=\"main\" tabindex=\"-1\">`: the region becomes a plain `div`." },
   { name: "skipLink", type: "boolean", default: "true", description: "Renders the SkipLink. Turn it off when the shell is embedded in a page that already has one." },
   { name: "fullscreen", type: "boolean", default: "false", description: "First-run mode: no rail, panel, headers or bottom navigation, and the page fills the viewport, so Continue and Skip are never under a bar. The page stays mounted: set it back to `false` when the flow ends and the navigation appears over a page that was loading all along. See [First run](#first-run)." },
   { name: "children", type: "Snippet", description: "Page content." },
 ]} />
+
+## One declared navigation
+
+`defineNav` takes the list of screens once and `.for({ can, badges })` gives what this viewer sees: `modules` for the shell and the command palette, `title(pathname)`, `crumbs(pathname)` for `Breadcrumb` and `tabs` for `phone={phoneTabs({ tabs: view.tabs })}`.
+
+```ts
+import { defineNav } from "@codeatlasdev/ui";
+
+export const nav = defineNav({
+  modules: [{ id: "sales", label: "Sales", icon: Chart, items: [
+    { path: "/orders", label: "Orders", icon: Box, description: "All orders", permission: "orders", detailTitle: "Order", tab: 1 },
+    { path: "/orders/new", label: "New order", hidden: true },
+  ] }],
+  screens: [{ path: "/account", label: "Account" }],
+});
+```
+
+```svelte
+const view = $derived(nav.for({ can, badges: { "/orders": open } }));
+<AppShellLayout modules={view.modules} pathname={page.url.pathname} onNavigate={goto} />
+```
 
 ## Header breadcrumb
 
@@ -380,6 +405,18 @@ The same `brand` is drawn in the open sidebar, in the 52px rail and in the mobil
 ```
 
 <Demo title="Sidebar" description="navigation={SidebarNav} with the three surfaces. Press [ inside the frame to fold it to the rail." src={SidebarModesSrc} stage><SidebarModes client:visible /></Demo>
+
+## Page scroll and gutter
+
+A page needs no wrapper: the content region scrolls. With `components: { page: { gutter: true } }` in the theme (`init` writes it) it also takes the page gutter (`--ca-page-pt`, `--ca-page-px`, `--ca-page-px-sm` under 600px).
+
+```svelte
+<AppShellLayout {modules} {pathname}>
+  <Feed />
+</AppShellLayout>
+```
+
+`PageShell` keeps its own column and gutter. `AppList`, `AppForm` and `AppSettings` keep their header and footer and scroll their own panes. A screen that owns the whole region (a map, a board) says so on its root: `<div data-ca-page="bleed">`.
 
 ## Top navigation
 

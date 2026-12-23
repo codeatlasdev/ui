@@ -11,6 +11,7 @@
   import { provideSectionHeadingLevel } from './heading-context.js';
   import { warnNoMain } from '../../utils/warn-no-main.js';
   import type { PageIconProps } from './page-icon.js';
+  import type { PageToolsProps } from './page-tools-props.js';
   import IconSlot from '../IconSlot.svelte';
   import '../page-title.css';
   import Chip from '../Chip/Chip.svelte';
@@ -24,7 +25,7 @@
   const t = useMessages(pageShell);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex'>, PageAsideProps, PageIconProps {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children' | 'role' | 'aria-labelledby' | 'tabindex'>, PageAsideProps, PageIconProps, PageToolsProps {
     /** `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. @default true */
     scroll?: boolean;
     title?: string;
@@ -45,6 +46,11 @@
     /** Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. */
     display?: boolean;
     description?: string;
+    /**
+     * `visible` keeps the title on the page on a phone inside `AppShellLayout`, where it is hidden from sight
+     * while the shell's bar shows the same words. @default 'auto'
+     */
+    mobileHeading?: 'auto' | 'visible';
     /** A short line under the title (a period, a count, a pipeline), on one line that ends in an ellipsis; visible in `compact` too. */
     subtitle?: string;
     /**
@@ -91,20 +97,6 @@
      * accessible description instead of a visible line. Keep one filled action. @default 'comfortable'
      */
     density?: 'comfortable' | 'compact';
-    /**
-     * Filter controls, behind a Filters button on the header line that counts `activeFilters`: a popover, a bottom
-     * sheet below 900px. A Done button closes it, and Clear filters joins it while one is active with `onclearfilters`.
-     */
-    filters?: Snippet;
-    /** Clears every filter: the Clear filters button of the `filters` panel, shown while `activeFilters` has one. */
-    onclearfilters?: () => void;
-    /** The filters in force: one removable chip each, in a row under the header that exists only while one is set. */
-    activeFilters?: { id: string; label: string; onremove: () => void }[];
-    /** View controls (a segmented Board/List, display options) at the end of the header line. */
-    view?: Snippet;
-    actions?: Snippet;
-    /** What `actions` become on a phone inside `AppShellLayout`: icon buttons in the shell's bar, two at most (or a More menu). Drawn in place of `actions` while there is such a bar. */
-    barActions?: Snippet;
     /** Renders the standard back link before the title. */
     backHref?: string;
     /** Accessible name of the back link. Default: 'Back' (localized). */
@@ -125,9 +117,11 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, mobileHeading = 'auto', subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const titleClass = pageTitleClass();
+  // What the shell hides on a phone while its bar shows the same words: the title and its tile.
+  const headingClass = $derived(mobileHeading === 'visible' ? '' : titleClass(title));
   const compact = $derived(density === 'compact');
   const asideName = $derived(asideLabel ?? t().pageShell.aside);
   let stacked = $state(false), asideOpen = $state(false);
@@ -165,10 +159,10 @@
     <div class="ca-page-shell__header">
       {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
       {#if icon}
-        <span class={['ca-page-shell__icon', titleClass(title)]} data-tone={tone} aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
+        <span class={['ca-page-shell__icon', headingClass]} data-tone={tone} aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
-        <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} />
+        <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} {headingClass} />
         {#if status || statusSkeleton}<PageStatus {status} skeleton={statusSkeleton} />{/if}
       </div>
       {#if (actions && !inBar) || (stacked && !bar.current)}<PageActions actions={inBar ? undefined : actions} {compact} toBar={!!barActions && !bar.settled} asideLabel={stacked && !bar.current ? asideName : undefined} bind:asideOpen />{/if}

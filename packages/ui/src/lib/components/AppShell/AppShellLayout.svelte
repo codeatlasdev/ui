@@ -3,10 +3,11 @@
   import { setContext, type Component, type Snippet } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import type { Navigate, NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
+  import type { Navigate, NavExtras, NavModule, PanelOverride, PanelSlotContext, NavTooltipProps, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
   import { clampPanelWidth, firstModulePath, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { findActiveItem, leafCount } from './nav-tree.js';
-  import { readShellState, shellScript, writeShellState } from './shell-state.js';
+  import { readShellState, writeShellState, type ShellState } from './shell-state.js';
+  import { shellScript } from './shell-script.js';
   import { ShellHeader } from './shell-header.svelte.js';
   import { PageStage } from './shell-stage.svelte.js';
   import { ShellMode } from './shell-mode.svelte.js';
@@ -16,11 +17,12 @@
   import { warnSmallBrand } from '../../utils/warn-small-brand.js';
   import Rail from './Rail.svelte';
   import Panel from './Panel.svelte';
+  import type { ShellMobileProps } from './mobile-props.js';
   import MobileHeader from './MobileHeader.svelte';
   import BottomNav from './BottomNav.svelte';
   import SkipLink from '../SkipLink/SkipLink.svelte';
 
-  interface Props {
+  interface Props extends ShellMobileProps {
     /** The destinations. A `pathname` that no module matches lights no tab and no sidebar item, and the page keeps its own visible title on a phone; the rail still shows a panel (the last module, then `defaultModule`). */
     modules:        NavModule[];
     /**
@@ -99,6 +101,13 @@
      */
     panelOverride?: PanelOverride | null;
     /**
+     * Open state of the panel (of the sidebar with `SidebarNav`), for a button or shortcut of the app's own:
+     * `bind:panelOpen`. A value you pass wins over the stored one; unset, the shell keeps it (`persistPanel`).
+     */
+    panelOpen?: boolean;
+    /** The shell opened or closed the panel (rail click, `SiteHeader`, `[`). */
+    onPanelOpenChange?: (open: boolean) => void;
+    /**
      * What a rail too short for every module does. Unset it scrolls: an edge fade, a chevron button and the
      * active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go
      * to a trailing "More" menu (label, badge, shortcut). Opt-in so the measuring and the menu are only
@@ -112,6 +121,11 @@
      * the floating layer is only bundled by apps that use it.
      */
     railTooltip?: Component<RailTooltipProps>;
+    /**
+     * Pass the exported `NavTooltip` and a panel or sidebar row shows its `description` on hover and keyboard focus (and
+     * as the link's accessible description) and its `shortcut` as a keycap. Without it the rows show neither.
+     */
+    panelItemTooltip?: Component<NavTooltipProps>;
     /**
      * How the desktop navigation is laid out; below the mobile breakpoint every mode is the mobile header and
      * the bottom navigation, from the same `modules`.
@@ -192,101 +206,6 @@
      * whose design separates the groups by spacing alone.
      */
     railSeparators?: boolean;
-    /**
-     * Width in px from which the rail and panel show; below it the mobile header and the bottom
-     * navigation take over. Unset, the switch is the static 900px media query, painted before any
-     * JS. Set, the shell follows a `matchMedia` at this width and marks its root
-     * `data-ca-shell="mobile|desktop"` (a media query cannot read a prop); a server-rendered page
-     * shows the 900px layout until it hydrates.
-     */
-    mobileBreakpoint?: number;
-    /**
-     * Renders the header (brand, page title, `mobileHeaderActions`) in the mobile layout. `false` renders
-     * none and sets `--ca-shell-inset-top: 0`: for a design that puts the page title inside the
-     * page itself. Without a header the brand and `mobileHeaderActions` are not shown on mobile,
-     * so keep an account entry point elsewhere (`bottomNavOverflow`).
-     * A snippet replaces the header with your own: pass the opt-in `RouteHeader` for a Back button, the
-     * route's title and its "+" from a `defineRoutes` registry (opt-in, so none of it weighs on the shell).
-     */
-    mobileHeader?:  boolean | Snippet;
-    /**
-     * Most tabs on the mobile bottom navigation. With more modules the first `bottomNavPrimary - 1`
-     * stay and the last tab is "More", a dialog with the rest. Default 5.
-     */
-    bottomNavPrimary?: number;
-    /**
-     * Ids of the modules that are tabs on the mobile bottom navigation, in bar order. Every other
-     * module goes to "More" (the tab shows only when something is left there). Replaces
-     * `bottomNavPrimary`; an unknown id is skipped.
-     */
-    bottomNavTabs?: string[];
-    /** The mark of the current tab of the bottom navigation: `BottomNav`'s `indicator`. @default 'line' */
-    bottomNavIndicator?: 'line' | 'pill';
-    /**
-     * Link rows for the "More" sheet, in place of the grid of the modules that did not fit: a map of
-     * the app with a title per group, internal routes (`aria-current` on the current one, `onNavigate`
-     * on a click, the sheet closes) and external links. Needs `moreSheet={NavMoreSheet}`.
-     */
-    bottomNavGroups?: NavMoreGroup[];
-    /**
-     * Replaces the built-in "More" dialog with another component: pass the exported `NavMoreSheet`
-     * for a full `Sheet` (swipe to dismiss, exit animation). Opt-in because `Sheet` adds about 10 kB
-     * gzip to the shell; the built-in dialog is a plain native `<dialog>` and costs about 1 kB.
-     */
-    moreSheet?: Component<NavMoreSheetProps>;
-    /** Extra content in the "More" dialog under the modules (search, account, sign out). */
-    bottomNavOverflow?: Snippet;
-    /**
-     * Compact controls rendered at the trailing edge of the single mobile header
-     * (session/workspace switcher, account menu…). In the mobile layout the desktop `header`
-     * snippet is hidden, so put anything that must stay reachable here.
-     */
-    mobileHeaderActions?: Snippet;
-    /**
-     * Replaces the plain page-title text in the mobile header, e.g. a tappable session
-     * title that opens a Sheet. It fills the space between the brand and `mobileHeaderActions`.
-     */
-    mobileTitle?: Snippet;
-    /**
-     * The current context of the app (the workspace, the tenant an admin acts as): the exported `ShellContext`.
-     * It sits at the top of the panel or the sidebar (only its mark in a collapsed one) and, on phones, at the end
-     * of the mobile header as a compact control: the page stays the header's title. For the rail put it in
-     * `railTop`; it shows its mark only. `ShellContext`'s `elevated` draws the administrative band while elevated.
-     */
-    context?: Snippet<[ShellSlot]>;
-    /**
-     * A notice above every page (a lost connection, an unlinked account, a plan limit): rendered at
-     * the top of the content region in the page column, so it starts on the same edge as a default
-     * `PageShell` title and body, and scrolls with the page (#1337).
-     */
-    banner?: Snippet;
-    /**
-     * `id` given to the content region, the target of the skip link. By default the region is the
-     * page's `<main id tabindex="-1">` landmark. Pass `null` when your own
-     * `<main id="main" tabindex="-1">` is the target: the region then renders as a plain `div`
-     * so the page never gets two landmarks.
-     */
-    mainId?:        string | null;
-    /**
-     * Render the "Skip to content" link. Turn it off when the shell is embedded in a page
-     * that already has one (a framed demo, a preview), so the page does not get two.
-     */
-    skipLink?:      boolean;
-    /**
-     * First-run mode: no rail, panel, headers or bottom navigation; the page fills the viewport, so
-     * a Continue or Skip button is never under a bar. The first run belongs to the shell, not to a
-     * tab. The page snippet stays mounted, so flipping this to `false` when the flow ends reveals
-     * the navigation over a page that has been loading all along. Decide it with one rule (nothing
-     * paired yet), derived from state, not written from the page.
-     */
-    fullscreen?:    boolean;
-    /**
-     * Below the breakpoint, show the bottom bar (default). `false` for a pushed screen (a record, a thread, an
-     * editor): the bar and the space it reserved go in the same render, so a detail never shows under the tabs,
-     * and the mobile header (`RouteHeader` with `onBack`) leads back. Decide it from the route, not from data:
-     * `bottomNav={!routes.showsBack(pathname)}`. Desktop is unchanged.
-     */
-    bottomNav?:     boolean;
     children?:      Snippet;
   }
 
@@ -308,8 +227,11 @@
     panelHeader,
     panelFooter,
     panelOverride = $bindable(null),
+    panelOpen = $bindable(),
+    onPanelOpenChange,
     railOverflow,
     railTooltip,
+    panelItemTooltip: RowHint,
     navigation = 'rail',
     scroll = 'shell',
     sidebarWidth = 264,
@@ -329,7 +251,7 @@
     railSeparators = true,
     mobileBreakpoint,
     mobileHeader = true,
-    bottomNavPrimary, bottomNavTabs, bottomNavIndicator, bottomNavGroups,
+    bottomNavPrimary, bottomNavTabs, bottomNavIndicator, bottomNavGroups, phone,
     moreSheet,
     bottomNavOverflow,
     mobileHeaderActions,
@@ -351,6 +273,7 @@
   // without waiting for hydration.
   // svelte-ignore state_referenced_locally
   const stored = persistPanel ? readShellState() : null;
+  const save = (patch: Partial<ShellState>) => persistPanel && writeShellState(patch);
 
   // Lets Panel and SectionGroup know they should keep their scroll / open state.
   setContext('appshell-persist', {
@@ -366,8 +289,11 @@
   }
 
   // `autoCollapseBelow` decides the session's first state only; the stored preference is left alone.
+  // The app's value at first render, for the inline script: it paints before hydration.
   // svelte-ignore state_referenced_locally
-  let panelOpen = $state(autoCollapseBelow && typeof innerWidth === 'number' && innerWidth < autoCollapseBelow ? false : (stored?.panel ?? true));
+  const appOpen = panelOpen;
+  // svelte-ignore state_referenced_locally
+  panelOpen ??= autoCollapseBelow && typeof innerWidth === 'number' && innerWidth < autoCollapseBelow ? false : (stored?.panel ?? true);
 
   // The width the user dragged to wins over the `panelWidth` default, and only for a resizable
   // panel: on a fixed one the prop is the contract, whatever an earlier version stored.
@@ -401,8 +327,10 @@
   });
 
   function setPanelOpen(v: boolean) {
+    if (v === panelOpen) return;
     panelOpen = v;
-    if (persistPanel) writeShellState({ panel: v });
+    save({ panel: v });
+    onPanelOpenChange?.(v);
   }
 
   // A panel listing a single destination only repeats the rail icon and the
@@ -429,7 +357,7 @@
 
   function commitWidth(next: number) {
     dragged = next;
-    if (persistPanel) writeShellState({ panelWidth: next });
+    save({ panelWidth: next });
   }
 
   // Keep <html data-ca-*> in step with the live state so CSS and the next page load agree, and persist the
@@ -449,6 +377,8 @@
     return () => root.removeAttribute('data-ca-hydrated');
   });
 
+  const phoneBar = $derived(phone?.(modules, pathname, !!moreSheet));
+
   const shellMode = new ShellMode(() => mobileBreakpoint);
   const shellHeader = new ShellHeader();
   // Its own scroller in the document: the headers are sticky bars there, and the page's scroll padding clears them.
@@ -461,7 +391,7 @@
   const pageStage = new PageStage(() => !!stage);
   let stageHidden = $derived(!stageVisible || pageStage.hidden);
 
-  setContext<NavExtras>('appshell-nav-extras', { get reorder() { return reorder; }, get itemMenu() { return itemMenu; } });
+  setContext<NavExtras>('appshell-nav-extras', { get reorder() { return reorder; }, get itemMenu() { return itemMenu; }, get itemTooltip() { return RowHint; } });
 
   setContext('appshell', {
     get panelOpen()  { return panelVisible; },
@@ -476,6 +406,8 @@
     if (brandHref || !brand) return;
     warnSmallBrand(document.querySelectorAll('.ca-rail__logo, .ca-mobile-header__leading'));
   });
+  // For a sidebar of the app's own that renders a slot with no argument.
+  const ownSlot = $derived<ShellSlot>({ collapsed: !panelOpen });
   const linkedBrand = $derived(brandHref && brand ? linkedBrandView : brand);
 </script>
 
@@ -486,11 +418,10 @@
 {#snippet linkedBrandView(slot: ShellSlot)}
   <ShellBrand href={brandHref ?? '/'} label={brandLabel}>{@render brand?.(slot)}</ShellBrand>
 {/snippet}
-<!-- For a sidebar of the app's own that renders a slot with no argument. -->
-{#snippet sideBrand(slot: ShellSlot = { collapsed: !panelOpen })}{@render linkedBrand?.(slot)}{/snippet}
-{#snippet sideContext(slot: ShellSlot = { collapsed: !panelOpen })}{@render context?.(slot)}{/snippet}
-{#snippet sideTop(slot: ShellSlot = { collapsed: !panelOpen })}{@render railTop?.(slot)}{/snippet}
-{#snippet sideBottom(slot: ShellSlot = { collapsed: !panelOpen })}{@render railBottom?.(slot)}{/snippet}
+{#snippet sideBrand(slot: ShellSlot = ownSlot)}{@render linkedBrand?.(slot)}{/snippet}
+{#snippet sideContext(slot: ShellSlot = ownSlot)}{@render context?.(slot)}{/snippet}
+{#snippet sideTop(slot: ShellSlot = ownSlot)}{@render railTop?.(slot)}{/snippet}
+{#snippet sideBottom(slot: ShellSlot = ownSlot)}{@render railBottom?.(slot)}{/snippet}
 
 <!--
   Sidebar is fixed-position; main content shifts right via margin-left.
@@ -514,12 +445,13 @@
   {#if !fullscreen}
   <!-- Desktop only sidebar -->
   <div class="ca-sidebar">
+    {#if RowHint}<RowHint />{/if}
     {#if Sidebar}
     <Sidebar
       {modules}
       activeIndex={routeIndex}
       {pathname}
-      open={panelOpen}
+      open={!!panelOpen}
       extra={panelW.current}
       onToggle={() => setPanelOpen(!panelOpen)}
       {onNavigate}
@@ -547,7 +479,7 @@
         panelOverride = null;
         if (i !== selectedIndex) {
           selectedIndex = i;
-          if (persistPanel) writeShellState({ module: modules[i].id });
+          save({ module: modules[i].id });
           if (navigateOnSelect || !hasChoices(modules[i])) onNavigate?.(firstModulePath(modules[i]), 'tab');
         }
         if (!panelOpen) setPanelOpen(true);
@@ -574,7 +506,7 @@
     {/if}
   </div>
   {/if}
-  {#if persistPanel}<!-- svelte-ignore hydration_html_changed -->{@html shellScript(resizablePanel, autoCollapseBelow)}{/if}
+  {#if persistPanel}<!-- svelte-ignore hydration_html_changed -->{@html shellScript(resizablePanel, autoCollapseBelow, appOpen)}{/if}
 
   <!-- Main area -->
   <div
@@ -591,7 +523,7 @@
       <!-- Mobile header -->
       {#if mobileHeader}
         <div class="ca-shell__mobile-header" {@attach shellHeader.watch} {@attach stickyHeader}>
-          {@render (mobileHeader === true ? defaultMobileHeader : mobileHeader)()}
+          {@render (mobileHeader === true ? defaultMobileHeader : mobileHeader)({ pushed: !!phoneBar?.pushed })}
         </div>
       {/if}
     {/if}
@@ -634,9 +566,11 @@
     {moreSheet}
     overflow={bottomNavOverflow}
     activeIndex={routeIndex}
+    {...phoneBar?.bar}
     onSelect={(i) => {
-      selectedIndex = routeIndex = i;
-      onNavigate?.(firstModulePath(modules[i]), 'tab');
+      const path = firstModulePath((phoneBar?.bar.modules ?? modules)[i]);
+      selectedIndex = routeIndex = phoneBar ? matchModuleIndex(modules, path) : i;
+      onNavigate?.(path, 'tab');
     }}
   />
   {/if}
@@ -656,7 +590,6 @@
     .ca-shell--stage :global(.ca-stage-panel) {
       pointer-events: auto;
     }
-    .ca-shell:not([data-ca-scroll='document']) .ca-shell__content:has(> :global(.ca-page-shell)) { overflow-y: auto; }
     .ca-shell__content > :global(.ca-page-shell) { flex: 1 0 auto; overflow: visible; }
 }
 </style>

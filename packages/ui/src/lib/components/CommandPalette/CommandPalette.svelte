@@ -10,9 +10,9 @@
   import './command-palette-item.css';
   import CommandPaletteItem from './CommandPaletteItem.svelte';
   import { Search, Loader } from '@lucide/svelte';
-  import type { NavModule, NavItem } from '../AppShell/types.js';
+  import type { NavModule } from '../AppShell/types.js';
+  import { type FlatItem, flatItems, matchItems } from './command-items.js';
   import type { IconComponent } from '../../types.js';
-  import { isNavSection } from '../AppShell/types.js';
   import { announce } from '../../utils/announce.js';
   const t = useMessages(commandPalette);
 
@@ -115,33 +115,12 @@
   let searchStatus = $state<SearchStatus>('idle');
   let serverResults = $state.raw<CommandResult[]>([]);
 
-  // ── Local items (from modules) ────────────────────────────────────────────
-  type FlatItem = NavItem & { moduleLabel: string };
-
-  function flatItems(mods: NavModule[]): FlatItem[] {
-    return mods.flatMap((mod) =>
-      mod.items.flatMap((entry) => {
-        if (isNavSection(entry)) {
-          return entry.items.map((item) => ({ ...item, moduleLabel: mod.label }));
-        }
-        return [{ ...entry, moduleLabel: mod.label }];
-      })
-    );
-  }
-
   let allItems = $derived(flatItems(modules));
 
   const term = $derived(query.trim().toLowerCase());
   const filtering = $derived(term.length >= Math.max(1, minQueryLength));
 
-  let localFiltered = $derived(
-    filtering
-      ? allItems.filter(
-          (item) =>
-            item.label.toLowerCase().includes(term) || item.moduleLabel.toLowerCase().includes(term)
-        )
-      : allItems
-  );
+  let localFiltered = $derived(filtering ? matchItems(allItems, term) : allItems);
 
   // Map<moduleLabel, items> for the unfiltered grouped view
   let grouped = $derived(

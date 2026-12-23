@@ -49,7 +49,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: var(--ca-space-4);
-      margin-bottom: var(--ps-gap, var(--ca-space-7));
+      margin-bottom: var(--ca-page-header-gap, var(--ps-gap, var(--ca-space-7)));
     }
 
     .ca-page-shell__leading { flex-shrink: 0; }
@@ -123,7 +123,7 @@
     [data-density='compact'] > .ca-page-shell__header {
       align-items: center;
       min-block-size: var(--ca-space-10);
-      margin-bottom: var(--ca-space-3);
+      margin-bottom: var(--ca-page-header-gap, var(--ca-space-3));
     }
     [data-density='compact'] .ca-page-shell__icon {
       width: auto;
@@ -133,7 +133,7 @@
     }
     [data-density='compact'] .ca-page-shell__heading { margin: 0; flex-wrap: nowrap; min-width: 0; }
     [data-density='compact'] .ca-page-shell__title {
-      font-size: var(--ca-font-size-h6);
+      font-size: var(--ca-page-title-size, var(--ca-font-size-h6));
       font-weight: var(--ca-font-weight-medium);
       margin: 0;
       overflow: hidden;
@@ -180,7 +180,7 @@
       align-items: center;
       gap: var(--ca-space-2);
       min-block-size: var(--ca-space-8);
-      margin: calc(var(--ca-space-1) - var(--ps-gap, var(--ca-space-7))) 0 var(--ps-gap, var(--ca-space-7));
+      margin: calc(var(--ca-space-1) - var(--ca-page-header-gap, var(--ps-gap, var(--ca-space-7)))) 0 var(--ps-gap, var(--ca-space-7));
       overflow-x: auto;
       scrollbar-width: none;
     }

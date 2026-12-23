@@ -137,6 +137,16 @@ Where a window opens without a rect: the bottom-right corner, 16px off the edges
 function defaultRect(viewport: Size, size?: Size): FloatingRect
 ```
 
+## defineNav
+
+`import { defineNav } from "@codeatlasdev/ui"`
+
+One list of screens for the rail, panel, phone menu, palette, breadcrumbs and page title.
+
+```ts
+function defineNav<const P extends string = string>(tree: NavTree<P>): { for({ can, badges, }?: { can?: (permission: P) => boolean; badges?: Record<string, number>; }): NavView<P>; }
+```
+
 ## DirtyGuard
 
 `import { DirtyGuard } from "@codeatlasdev/ui"`
@@ -285,6 +295,16 @@ Pure, dependency-free strength estimate: unique characters and character classes
 
 ```ts
 function passwordScore(value: string): PasswordScore
+```
+
+## phoneTabs
+
+`import { phoneTabs } from "@codeatlasdev/ui"`
+
+The bottom bar and its "More" from the same `modules` as the desktop: `<AppShellLayout phone={phoneTabs({ tabs: ["/", "sales"] })} moreSheet={NavMoreSheet}>`.
+
+```ts
+function phoneTabs(options: PhoneTabs): PhoneNav
 ```
 
 ## PolicyNotAcceptedError
@@ -485,8 +505,8 @@ function writeDraft(key: string, text: string): void
 | `MotionCtx` | `interface MotionCtx { playing: boolean; reduced: boolean; takeover(): void; play(): void; pause(): void; cycle: number; }` | What a motion demo receives from `MotionStage`. Demos render from this and never run their own timers. |
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
 | `NavDestination` | `interface NavDestination { label: string; href: string; icon: IconComponent; shortLabel?: string; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | A destination of the bottom bar that is a route: a real link, active by route prefix (`BottomNav.destinations`). |
-| `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
-| `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; tone?: CatTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
+| `NavExtras` | `interface NavExtras { itemTooltip?: Component<NavTooltipProps>; reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
+| `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; tone?: CatTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; keywords?: string[]; }` |  |
 | `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; tone?: CatTone; shortcut?: string; description?: string; primary?: boolean; moreOnly?: boolean; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
 | `NavMoreGroup` | `interface NavMoreGroup { title?: string; rows: NavMoreRow[]; sections?: { title: string; rows: NavMoreRow[] }[]; }` | A titled list of rows in the "More" sheet (`BottomNav.groups`). |
 | `NavMoreRow` | `interface NavMoreRow { label: string; href: string; icon?: IconComponent; description?: string; external?: boolean; tone?: NavMoreRowTone; badge?: number \| string; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. |
@@ -494,7 +514,13 @@ function writeDraft(key: string, text: string): void
 | `NavMoreSheetProps` | `interface NavMoreSheetProps { open: boolean; title: string; modules: NavModule[]; rest: NavModule[]; visibleCount: number; activeIndex: number; close: () => void; overflow?: Snippet; groups?: NavMoreGroup[]; activeHref?: string; onNavigate?: Navigate; onPick: (index: number, event?: MouseEvent) => void; }` | Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). |
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
+| `NavScreen` | `type NavScreen<P extends string = string> = Omit<NavItem, "id" \| "icon"> & { id?: string; icon?: NavItem["icon"]; permission?: P; hidden?: boolean; detailTitle?: string; tab?: number; };` | One screen of the app. `id` defaults to `path`; `path` may hold `:param` segments on a `hidden` screen. |
+| `NavScreenSection` | `interface NavScreenSection<P extends string = string> extends Omit<NavSection, "items"> { items: NavScreen<P>[]; }` |  |
 | `NavSection` | `interface NavSection { label?: string; collapsible?: boolean; defaultOpen?: boolean; items: NavItem[]; onReorder?: (e: NavReorderEvent) => void; }` |  |
+| `NavTooltipProps` | `interface NavTooltipProps { item?: NavItem; id?: string; delay?: number; }` | Props of the opt-in `NavTooltip` (see `AppShellLayout.panelItemTooltip`): with an `item` it draws what that row shows. |
+| `NavTree` | `interface NavTree<P extends string = string> { modules: NavTreeModule<P>[]; screens?: NavScreen<P>[]; }` |  |
+| `NavTreeModule` | `type NavTreeModule<P extends string = string> = Omit<NavModule, "items" \| "basePath" \| "badge"> & { basePath?: string; permission?: P; items: (NavScreen<P> \| NavScreenSection<P>)[]; };` |  |
+| `NavView` | `interface NavView<P extends string = string> { modules: NavModule[]; tabs: string[]; match( pathname: string ): { screen: NavScreen<P>; module?: NavModule; detail: boolean } \| undefined; title(pathname: string): string \| undefined; crumbs(pathname: string): { label: string; href?: string }[]; }` | What the viewer sees of the tree. |
 | `NotificationCenterItem` | `interface NotificationCenterItem extends NotificationItem { archived?: boolean; }` | A `NotificationBell` item that can also be archived. |
 | `NotificationFilter` | `type NotificationFilter = 'all' \| 'unread' \| 'archived';` |  |
 | `NotificationItem` | `interface NotificationItem { id: string; title: string; body?: string; time?: string; read?: boolean; variant?: 'default' \| 'info' \| 'success' \| 'warning' \| 'error'; href?: string; icon?: Component<{ size?: number; 'stroke-width'?: number; 'aria-hidden'?: 'true' }>; }` |  |
@@ -502,6 +528,9 @@ function writeDraft(key: string, text: string): void
 | `PanelOverride` | `interface PanelOverride { id: string; icon?: IconComponent; label: string; content: Snippet<[{ close: () => void }]>; }` | Panel content that replaces the module's header, list and footer (`AppShellLayout.panelOverride`): an account panel, a profile, settings. It opens and closes without changing the route. |
 | `PanelSlotContext` | `interface PanelSlotContext { module: NavModule; }` | What `panelHeader` and `panelFooter` receive: the module the panel is showing. |
 | `PasswordScore` | `type PasswordScore = 0 \| 1 \| 2 \| 3;` | 0 = empty, 1 = weak, 2 = fair, 3 = strong. |
+| `PhoneBar` | `interface PhoneBar { bar: { modules: NavModule[]; tabs: string[]; groups?: NavMoreGroup[]; activeIndex: number; }; pushed: boolean; }` | The bottom bar of one route. |
+| `PhoneNav` | `type PhoneNav = (modules: NavModule[], pathname: string, hasSheet: boolean) => PhoneBar;` | `AppShellLayout` `phone`, built by `phoneTabs`. `hasSheet`: the shell got a `moreSheet`, which can list screens. |
+| `PhoneTabs` | `interface PhoneTabs { tabs: string[]; more?: "screens" \| "modules"; exclude?: string[]; }` | Options of `phoneTabs`. |
 | `PolicyBlock` | `type PolicyBlock = \| { type: "heading"; level: number; text: string } \| { type: "paragraph"; text: string } \| { type: "list"; items: string[] };` |  |
 | `PolymorphicAttributes` | `type PolymorphicAttributes<T extends ElementTag, Own = object> = Omit<SvelteHTMLElements[T], "class" \| "children" \| "as" \| keyof Own> & Own;` | The tag's own attributes and event handlers, minus what the primitive declares itself (`Own`, `class`, `children`, `as`). |
 | `PolymorphicProps` | `type PolymorphicProps<T extends ElementTag, Own = object> = { as?: T; class?: string; children?: Snippet; } & PolymorphicAttributes<T, Own>;` | Props of a primitive that renders `as` an element: the tag's own attributes and event handlers (`as="form"` takes `novalidate`, `onsubmit` with `currentTarget: HTMLFormElement`), its token props, `class` and `children`. |
@@ -1106,6 +1135,7 @@ function writeDraft(key: string, text: string): void
 
 | Field | Type | Notes |
 |---|---|---|
+| `itemTooltip?` | `Component<NavTooltipProps>` |  |
 | `reorder?` | `Component<NavReorderProps>` |  |
 | `itemMenu?` | `Component<{ label: string; actions: Snippet }>` |  |
 
@@ -1128,6 +1158,7 @@ function writeDraft(key: string, text: string): void
 | `isNew?` | `boolean` |  |
 | `shortcut?` | `string` |  |
 | `description?` | `string` |  |
+| `keywords?` | `string[]` | Other words the command palette finds it by. |
 
 ### NavModule
 
@@ -1208,6 +1239,12 @@ function writeDraft(key: string, text: string): void
 | `label` | `string` |  |
 | `isActive` | `(item: NavItem) => boolean` |  |
 
+### NavScreenSection
+
+| Field | Type | Notes |
+|---|---|---|
+| `items` | `NavScreen<P>[]` |  |
+
 ### NavSection
 
 | Field | Type | Notes |
@@ -1217,6 +1254,31 @@ function writeDraft(key: string, text: string): void
 | `defaultOpen?` | `boolean` | Starts open (`true`) or closed (`false`) until the user toggles it. Unset follows `AppShellLayout`'s `sectionsDefaultOpen` (open by default). The section holding the current page always opens. |
 | `items` | `NavItem[]` |  |
 | `onReorder?` | `(e: NavReorderEvent) => void` | Makes the items of this section reorderable: each row gets a grip (mouse, touch press-and-hold and keyboard through `useDnd`). Needs `reorder={NavReorder}` on `AppShellLayout` (opt-in, so the drag engine is only bundled by apps that reorder). The shell never reorders `items` itself; commit the move in your state, the new order flows back in. Not called when the drop lands where it started. |
+
+### NavTooltipProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `item?` | `NavItem` |  |
+| `id?` | `string` | `id` of the item's description, which its link points at. |
+| `delay?` | `number` | Hover delay in ms. @default 400 |
+
+### NavTree
+
+| Field | Type | Notes |
+|---|---|---|
+| `modules` | `NavTreeModule<P>[]` |  |
+| `screens?` | `NavScreen<P>[]` | Screens outside every module (account, sign-in help). Never in a menu. |
+
+### NavView
+
+| Field | Type | Notes |
+|---|---|---|
+| `modules` | `NavModule[]` | For `AppShellLayout` and `CommandPalette` `modules`. |
+| `tabs` | `string[]` | Paths of the screens with a `tab`, in order. |
+| `match` | `(pathname: string) => { screen: NavScreen<P>; module?: NavModule; detail: boolean } \| undefined` | The screen of `pathname`: the longest path it sits on, and whether it is a record page below it. |
+| `title` | `(pathname: string) => string \| undefined` |  |
+| `crumbs` | `(pathname: string) => { label: string; href?: string }[]` | For `Breadcrumb` `items`: module, screen, record. |
 
 ### NotificationCenterItem
 
@@ -1265,6 +1327,21 @@ function writeDraft(key: string, text: string): void
 | Field | Type | Notes |
 |---|---|---|
 | `module` | `NavModule` |  |
+
+### PhoneBar
+
+| Field | Type | Notes |
+|---|---|---|
+| `bar` | `{ /** The bar's modules, then "More" or the modules that are not tabs. */ modules: NavModule[]; tabs: string[]; groups?: NavMoreGroup[]; /** The current entry of `modules`, -1 when the desktop marks nothing either. */ activeIndex: number; }` | What `BottomNav` takes. |
+| `pushed` | `boolean` | `pathname` is no tab's own page: the phone header can offer Back. |
+
+### PhoneTabs
+
+| Field | Type | Notes |
+|---|---|---|
+| `tabs` | `string[]` | The tabs, in bar order: a module `id`, or the `path` of one screen. |
+| `more?` | `"screens" \| "modules"` | What "More" lists: every other screen grouped by module (`'screens'`, needs `moreSheet={NavMoreSheet}`), or the modules that are not tabs. @default 'screens' |
+| `exclude?` | `string[]` | Paths "More" leaves out (a screen the phone header already links to). |
 
 ### PresencePerson
 

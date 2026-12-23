@@ -234,6 +234,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.1.
 | [NavItemMenu](./components/NavItemMenu.md) | `@codeatlasdev/ui` |  |
 | [NavMoreSheet](./components/NavMoreSheet.md) | `@codeatlasdev/ui` |  |
 | [NavReorder](./components/NavReorder.md) | `@codeatlasdev/ui` |  |
+| [NavTooltip](./components/NavTooltip.md) | `@codeatlasdev/ui` |  |
 | [NewItemsPill](./components/NewItemsPill.md) | `@codeatlasdev/ui` |  |
 | [NotificationBell](./components/NotificationBell.md) | `@codeatlasdev/ui` |  |
 | [NotificationCenter](./components/NotificationCenter.md) | `@codeatlasdev/ui` |  |
