@@ -21,6 +21,12 @@ Two small charts that are plain HTML, not canvas: they render on the server, wra
 
 **SegmentedBar** is a whole split into parts, with a list that names every part, its value and its share. The shares are whole numbers that add up to exactly 100 (largest remainder), a part of zero is listed at 0% and not drawn, and the bar is decorative: the list is what assistive technology reads. On a screen that already lists the parts, `legend={false}` drops the list and names the bar with every part, value and share: `<SegmentedBar legend={false} label="Channels" items={items} />`.
 
+**Open a part.** `onselect` makes the list rows buttons (the keyboard path) and lets the pointer click a segment; without the list the segments themselves are the buttons. `showValue` writes each share inside its segment where it has room.
+
+```svelte
+<SegmentedBar items={costs} showValue onselect={(item) => open(item)} />
+```
+
 <Props for="RankedBar" title="RankedBar props" rows={[
   { name: "items", type: "{ label: string; value: number; color?: string }[]", description: "The rows, in the order shown." },
   { name: "floor", type: "number", default: "0", description: "Smallest value a full bar stands for." },
@@ -37,5 +43,7 @@ Two small charts that are plain HTML, not canvas: they render on the server, wra
   { name: "percent", type: "boolean", default: "true", description: "Show each part's share after its value." },
   { name: "label", type: "string", description: "Accessible name of the list, and the start of the bar's name without it." },
   { name: "legend", type: "boolean", default: "true", description: "`false` omits the list; the bar is an image named with each part, value and share." },
+  { name: "onselect", type: "(item) => void", description: "A part was picked, from its row or its segment." },
+  { name: "showValue", type: "boolean", default: "false", description: "Writes the share inside each segment that has room." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

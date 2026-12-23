@@ -32,10 +32,14 @@
     label?: string;
     /** Show the list under the bar. Without it the bar's name says each part, value and share. Default true. */
     legend?: boolean;
+    /** A part was picked. The list rows become buttons (the keyboard path) and the segments take the pointer. */
+    onselect?: (item: SegmentedBarItem) => void;
+    /** Writes each share inside its segment, where it fits; a segment too narrow shows none. */
+    showValue?: boolean;
     class?: string;
   }
 
-  let { items, format, percent = true, label, legend = true, class: className = '', ...rest }: Props = $props();
+  let { items, format, percent = true, label, legend = true, onselect, showValue = false, class: className = '', ...rest }: Props = $props();
 
   const locale = useLocale();
   const write = $derived(format ?? numberWriter(locale));
@@ -62,13 +66,24 @@
 <div {...rest} class="ca-segmented-bar {className}">
   <div
     class="ca-segmented-bar__bar"
-    role={legend ? undefined : 'img'}
-    aria-label={legend ? undefined : name}
+    data-values={showValue ? '' : undefined}
+    role={legend || onselect ? undefined : 'img'}
+    aria-label={legend || onselect ? undefined : name}
     aria-hidden={legend ? 'true' : undefined}
   >
     {#each items as item, i}
       {#if values[i] > 0}
-        <span class="ca-segmented-bar__seg" style="--ca-seg-grow:{values[i]};{paint(item) ? `--ca-seg-color:${paint(item)}` : ''}"></span>
+        <!-- With the list, a segment is a second target for the pointer: not focusable, not announced. -->
+        <svelte:element
+          this={onselect ? 'button' : 'span'}
+          type={onselect ? 'button' : undefined}
+          tabindex={onselect && legend ? -1 : undefined}
+          aria-label={onselect && !legend ? `${item.label} ${write(item.value)} (${shares[i]}%)` : undefined}
+          role={onselect ? 'button' : undefined}
+          class="ca-segmented-bar__seg"
+          style="--ca-seg-grow:{values[i]};{paint(item) ? `--ca-seg-color:${paint(item)}` : ''}"
+          onclick={onselect && (() => onselect(item))}
+        >{#if showValue}<span class="ca-x-seg-value" aria-hidden="true">{shares[i]}%</span>{/if}</svelte:element>
       {/if}
     {/each}
   </div>
@@ -76,10 +91,12 @@
   <ul class="ca-segmented-bar__list" role="list" aria-label={label}>
     {#each items as item, i}
       <li class="ca-segmented-bar__item">
+        <svelte:element this={onselect ? 'button' : 'span'} type={onselect ? 'button' : undefined} role={onselect ? 'button' : undefined} class="ca-x-seg-row" onclick={onselect && (() => onselect(item))}>
         <span class="ca-segmented-bar__swatch" style={paint(item) ? `--ca-seg-color:${paint(item)}` : undefined} aria-hidden="true"></span>
         <span class="ca-segmented-bar__name">{item.label}</span>
         <span class="ca-segmented-bar__value">{write(item.value)}</span>
         {#if percent}<span class="ca-segmented-bar__pct">{shares[i]}%</span>{/if}
+        </svelte:element>
       </li>
     {/each}
   </ul>
@@ -123,8 +140,33 @@
       grid-template-columns: subgrid;
       grid-column: 1 / -1;
       align-items: center;
+    }
+    .ca-x-seg-row {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: center;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      text-align: start;
+      border-radius: var(--ca-radius-xs);
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
+    }
+    button.ca-x-seg-row:hover { background: var(--ca-action-hover); }
+    button.ca-segmented-bar__seg { padding: 0; border: 0; }
+    button.ca-segmented-bar__seg:hover { filter: brightness(1.12); }
+    button.ca-segmented-bar__seg:focus-visible { outline: var(--ca-border-width-strong) solid var(--ca-text-primary); outline-offset: calc(-2 * var(--ca-border-width-strong)); }
+    /* The share sits on its own chip, so it reads on any segment colour; a segment under 3rem shows none. */
+    .ca-segmented-bar__bar[data-values] { height: var(--ca-space-6); }
+    .ca-segmented-bar__bar[data-values] .ca-segmented-bar__seg { container-type: inline-size; display: grid; place-items: center; }
+    .ca-x-seg-value { display: none; padding: 0 var(--ca-space-1); border-radius: var(--ca-radius-xs); background: var(--ca-surface-overlay); color: var(--ca-text-primary); font-size: var(--ca-font-size-micro); font-variant-numeric: tabular-nums; line-height: var(--ca-line-height-snug); }
+    @container (min-width: 3rem) { .ca-x-seg-value { display: block; } }
+    @media (forced-colors: active) {
+      .ca-segmented-bar__seg { forced-color-adjust: none; outline: var(--ca-border-width) solid CanvasText; }
+      .ca-segmented-bar__swatch { forced-color-adjust: none; }
     }
     .ca-segmented-bar__swatch {
       width: var(--ca-space-2-5);

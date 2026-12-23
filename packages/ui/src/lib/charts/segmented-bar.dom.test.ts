@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { checkA11y, render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
 import SegmentedBar from "./SegmentedBar.svelte";
 
@@ -25,5 +25,37 @@ describe("SegmentedBar legend={false} (#2388)", () => {
 		const { container } = render(SegmentedBar, { items });
 		expect(container.querySelectorAll("li").length).toBe(2);
 		expect(container.querySelector("[role=img]")).toBeNull();
+	});
+});
+
+// #2513: the bar is often the way into the detail.
+describe("SegmentedBar onselect and showValue", () => {
+	it("legend rows are the keyboard path; segments take the pointer only", async () => {
+		const onselect = mock();
+		const { container } = render(SegmentedBar, { items, onselect, label: "Costs" });
+		const rows = [...container.querySelectorAll<HTMLButtonElement>("li button")];
+		expect(rows).toHaveLength(2);
+		rows[1].click();
+		expect(onselect).toHaveBeenLastCalledWith(items[1]);
+		container.querySelector<HTMLElement>(".ca-segmented-bar__seg")?.click();
+		expect(onselect).toHaveBeenLastCalledWith(items[0]);
+		expect(container.querySelector(".ca-segmented-bar__bar")?.getAttribute("aria-hidden")).toBe(
+			"true"
+		);
+		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("without the list the segments are the buttons", async () => {
+		const onselect = mock();
+		const screen = render(SegmentedBar, { items, onselect, legend: false });
+		screen.getByRole("button", { name: "Store 40 (40%)" }).click();
+		expect(onselect).toHaveBeenCalledWith(items[1]);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+
+	it("showValue writes the share inside each segment", () => {
+		const { container } = render(SegmentedBar, { items, showValue: true });
+		const inside = [...container.querySelectorAll(".ca-x-seg-value")].map((e) => e.textContent);
+		expect(inside).toEqual(["60%", "40%"]);
 	});
 });
