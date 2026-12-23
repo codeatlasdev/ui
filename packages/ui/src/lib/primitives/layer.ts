@@ -149,13 +149,11 @@ export function modalBlocks(el?: Element | null): boolean {
 const isClosing = (e: Entry) => e.opts.closing?.() === true;
 
 export function topModal(): HTMLElement | undefined {
-	for (let i = stack.length - 1; i >= 0; i--)
-		if (stack[i].kind === "modal" && !isClosing(stack[i])) return stack[i].node;
+	return stack.findLast((e) => e.kind === "modal" && !isClosing(e))?.node;
 }
 
 function topInteractive(): Entry | undefined {
-	for (let i = stack.length - 1; i >= 0; i--)
-		if (stack[i].kind !== "hint" && !isClosing(stack[i])) return stack[i];
+	return stack.findLast((e) => e.kind !== "hint" && !isClosing(e));
 }
 
 /**
@@ -187,25 +185,16 @@ function rehost(entry: Entry) {
 			el.before(entry.home);
 		}
 		host.appendChild(el);
-	} else if (entry.home) {
-		// The dialog hosting this layer was removed with the layer inside (the node is detached): its
-		// owner has already dropped or will drop it, and putting it back would resurrect it as a stray
-		// copy in the page's flow, with no `popover` (#324).
-		if (el.isConnected && entry.home.isConnected) entry.home.replaceWith(el);
-		else {
-			entry.home.remove();
-			el.remove();
-		}
-		entry.home = undefined;
-	} else return;
+	} else if (entry.home) restore(entry);
+	else return;
 	if (el.isConnected && el.hasAttribute("popover") && !el.matches(":popover-open"))
 		el.showPopover();
 }
 
 /**
- * Closing a popover/hint: put it back where its owner declared it. Dropped instead when its owner
- * is gone (the marker is detached) or already removed it: Svelte removes a hosted node from wherever
- * it sits before this runs, and putting it back would resurrect it as a stray, non-popover element.
+ * Puts a popover/hint back where its owner declared it: it closes, or no modal is open any more. Dropped instead when its
+ * owner is gone (the marker is detached) or already removed it, with the dialog that hosted it or on its own: putting it
+ * back would resurrect it as a stray, non-popover copy in the page's flow (#324).
  */
 function restore(entry: Entry) {
 	const { home, node } = entry;

@@ -25,44 +25,46 @@ export function createPresence(getOpen: () => boolean): Presence {
 	// and back) just because its exit started.
 	const present = $derived(getOpen() || exiting || (armed && node !== null));
 
-	/** What an element and its content play; an animation found this way always has an effect. */
+	/** What an element and its content play: the animation, its effect (one found this way has it) and how its target looks. */
 	const playing = (el: HTMLElement) =>
-		el.getAnimations({ subtree: true }) as (CSSAnimation & { effect: KeyframeEffect })[];
+		(el.getAnimations({ subtree: true }) as CSSAnimation[]).map((a) => {
+			const effect = a.effect as KeyframeEffect;
+			const { opacity, transform, height } = getComputedStyle(effect.target as Element);
+			return [a, effect, { opacity, transform, height }] as const;
+		});
 
 	$effect.pre(() => {
 		const open = getOpen();
-		if (open) {
-			exiting = false;
-			armed = true;
-			return;
-		}
-		armed = false;
 		const el = node;
+		armed = open;
+		exiting = !open && el !== null;
 		if (!el) return;
-		let closing = true;
 		// Read before `data-state` flips: what the content was already playing is not the exit (#2650). By element and
 		// keyframes, not by object: a dialog that stops being modal starts its content's animations over.
 		const before = playing(el);
-		// The caller flips `data-state="closed"` in the same flush; wait one frame so the
-		// exit animation has been created before we look for it.
-		exiting = true;
-		const frame = requestAnimationFrame(() => {
-			const exits = playing(el).filter(
-				(a) =>
-					// An endless one never settles, and kept a closed dialog mounted for good (#1334).
-					a.effect.getComputedTiming().endTime !== Infinity &&
-					!before.some(
-						(b) => b.effect.target === a.effect.target && b.animationName === a.animationName
-					)
-			);
+		// The caller flips `data-state` in the same flush; wait one frame so the animations of the new state are there.
+		let frame = requestAnimationFrame(() => {
+			const ends = playing(el).map(([a, effect]) => {
+				const was = before.filter((b) => b[1].target === effect.target);
+				// An endless one never settles, and kept a closed dialog mounted for good (#1334).
+				if (
+					effect.getComputedTiming().endTime === Infinity ||
+					was.some((b) => b[0].animationName === a.animationName)
+				)
+					return null;
+				// Turned around halfway: it goes on from how it looks, not from its first keyframe (#2651).
+				const [first, ...rest] = effect.getKeyframes();
+				if (was[0]) effect.setKeyframes([{ ...first, ...was[0][2] }, ...rest]);
+				return a.finished;
+			});
 			// None: this settles before the frame is painted.
-			void Promise.allSettled(exits.map((a) => a.finished)).then(() => {
-				if (closing) exiting = false;
+			void Promise.allSettled(ends).then(() => {
+				if (frame) exiting = false;
 			});
 		});
 		return () => {
-			closing = false; // reopened
 			cancelAnimationFrame(frame);
+			frame = 0;
 		};
 	});
 

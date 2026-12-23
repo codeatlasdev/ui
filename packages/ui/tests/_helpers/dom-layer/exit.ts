@@ -17,7 +17,12 @@ export function holdExit(): HeldExit {
 	const finished = new Promise<void>((resolve) => (finish = resolve));
 	const exit = {
 		playState: "running",
-		effect: { getComputedTiming: () => ({ endTime: 250 }) },
+		effect: {
+			target: document.body,
+			getComputedTiming: () => ({ endTime: 250 }),
+			getKeyframes: () => [{}, {}],
+			setKeyframes() {},
+		},
 		finished,
 	} as unknown as Animation;
 	// As in a browser: the exit exists once the closed state is in the DOM.

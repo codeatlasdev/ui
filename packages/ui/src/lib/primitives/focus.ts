@@ -59,11 +59,7 @@ export function opener(): HTMLElement | null {
 			: null;
 	// WebKit focuses the nearest focusable ANCESTOR of a tapped button (e.g. <main tabindex="-1">),
 	// or nothing at all: in both cases the pressed control is the real opener.
-	if (
-		pressed &&
-		(!active || active === document.body || (active !== pressed && active.contains(pressed)))
-	)
-		return pressed;
+	if (pressed && (!active || active.contains(pressed))) return pressed;
 	return active && active !== document.body ? active : null;
 }
 
