@@ -1147,6 +1147,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 
 | Field | Type | Notes |
 |---|---|---|
+| `search` | `string` | Bind to a search input |
 | `filters` | `Record<string, string>` | Current filter values, keyed by field name |
 | `setFilter` | `(key: string, value: string \| undefined) => void` | Set (or clear when value is undefined/'all') a single filter |
 | `clearFilters` | `() => void` | Reset all filters |
@@ -1154,6 +1155,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `filtered` | `T[]` | Rows after search + filters applied |
 | `count` | `string` | Human-readable count, e.g. "8 of 24" |
 | `rows` | `T[]` | Current page slice |
+| `page` | `number` |  |
 | `pageCount` | `number` |  |
 | `pageInfo` | `string` | Human-readable range, e.g. "1–8 of 24" |
 | `selected` | `Set<T[keyof T]>` |  |

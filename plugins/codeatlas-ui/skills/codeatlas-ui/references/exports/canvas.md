@@ -114,7 +114,7 @@ function fromJSONCanvas(json: unknown): CanvasDoc
 Undo and redo over whole snapshots (the document is immutable, so a snapshot is a reference). `record(prev, key)` stores the state before a change; consecutive records with the same `key` (a drag, typing) make one step.
 
 ```ts
-class History
+class History<T>
 ```
 
 ## moveNodes

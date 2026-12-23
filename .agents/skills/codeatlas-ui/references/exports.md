@@ -48,6 +48,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [print](./exports/print.md) | `@codeatlasdev/ui/print` | `DEFAULT_DPI` `mmToDots` `previewLabel` `PrintError` `rasterHash` `rasterize` `rasterToPng` `toZplRaster` | 7 |
 | [pwa](./exports/pwa.md) | `@codeatlasdev/ui/pwa` | `androidChromeIntent` `browser` `copyLink` `detectEnv` `inAppBrowser` `installGuide` `installRules` `isStandalone` `openInBrowser` `platform` | 11 |
 | [qr](./exports/qr.md) | `@codeatlasdev/ui/qr` | `drawQr` `encodeQr` `qrDataUrl` `QrError` `qrPath` `qrSvg` | 3 |
+| [resource](./exports/resource.md) | `@codeatlasdev/ui/resource` | `createResource` `Resource` | 2 |
 | [room](./exports/room.md) | `@codeatlasdev/ui/room` | `bestFit` `parseAspect` `spotlightLayout` `stableOrder` `stageCapabilities` `toggleFullscreen` `togglePictureInPicture` `visibleCount` | 6 |
 | [seo](./exports/seo.md) | `@codeatlasdev/ui/seo` | `AI_BOT_USER_AGENT` `appleMeta` `article` `breadcrumbList` `faqPage` `graph` `iconLinks` `llmsTxt` `manifest` `markdownNegotiation` `OG_SIZE` `ogCard` `ogImageRoute` `organization` `product` `renderOgImage` `robotsTxt` `seoHead` `seoTags` `serializeJsonLd` `sitemapXml` `softwareApplication` `website` | 28 |
 | [seo-aeo](./exports/seo-aeo.md) | `@codeatlasdev/ui/seo/aeo` | `aeoAssets` `aeoHandle` `llmsFiles` `markdownTwinHref` `withMarkdownAlternate` | 3 |

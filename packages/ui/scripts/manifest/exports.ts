@@ -19,7 +19,7 @@ export interface ManifestExport {
 	description?: string;
 	/** The code of its `@example`. */
 	example?: string;
-	/** Fields of an exported interface (or object type alias): name, type, optionality, JSDoc. */
+	/** Fields of an exported interface (or object type alias) and the public members of a class: name, type, optionality, JSDoc. */
 	members?: ManifestExportMember[];
 	/** Source file relative to `src/lib`. */
 	source: string;
@@ -34,19 +34,32 @@ export interface ManifestExportMember {
 
 // ── non-component exports ─────────────────────────────────────────────────────
 
-/** Fields of an interface or object type alias, with the JSDoc of each. Methods and index signatures are kept as written. */
+const HIDDEN = ts.ModifierFlags.Private | ts.ModifierFlags.Protected | ts.ModifierFlags.Static;
+
+/** What a caller of an instance sees: no constructor, setter, `#private` or static member. */
+const isPublicMember = (m: ts.ClassElement): boolean =>
+	!!m.name &&
+	!ts.isPrivateIdentifier(m.name) &&
+	!ts.isSetAccessor(m) &&
+	(ts.getCombinedModifierFlags(m) & HIDDEN) === 0;
+
+/** Fields of an interface or object type alias, or the public members of a class, with the JSDoc of each. */
 function exportMembers(
 	decl: ts.Declaration,
-	sf: ts.SourceFile
+	sf: ts.SourceFile,
+	checker: ts.TypeChecker
 ): ManifestExportMember[] | undefined {
-	let elements: readonly ts.TypeElement[] | undefined;
+	let elements: readonly (ts.TypeElement | ts.ClassElement)[] | undefined;
 	if (ts.isInterfaceDeclaration(decl)) elements = decl.members;
 	else if (ts.isTypeAliasDeclaration(decl) && ts.isTypeLiteralNode(decl.type))
 		elements = decl.type.members;
+	else if (ts.isClassDeclaration(decl)) elements = decl.members.filter(isPublicMember);
 	if (!elements?.length) return undefined;
 	const out: ManifestExportMember[] = [];
 	for (const m of elements) {
-		if (!ts.isPropertySignature(m) && !ts.isMethodSignature(m)) continue;
+		const isMethod = ts.isMethodSignature(m) || ts.isMethodDeclaration(m);
+		const isField = ts.isPropertySignature(m) || ts.isPropertyDeclaration(m) || ts.isGetAccessor(m);
+		if (!isMethod && !isField) continue;
 		const doc = ts.getJSDocCommentsAndTags(m).find(ts.isJSDoc);
 		const description = doc
 			? docProse(
@@ -56,13 +69,19 @@ function exportMembers(
 						.replace(/^\s*\* ?/gm, "")
 				)
 			: undefined;
-		const type = ts.isPropertySignature(m)
-			? oneLine(m.type?.getText(sf) ?? "unknown")
-			: `(${m.parameters.map((p) => p.getText(sf)).join(", ")}) => ${oneLine(m.type?.getText(sf) ?? "void")}`;
+		const inferred = () =>
+			ts.isClassDeclaration(decl)
+				? checker.typeToString(checker.getTypeAtLocation(m), m, TYPE_FLAGS)
+				: undefined;
+		const type = isMethod
+			? m.type || !inferred()
+				? `(${m.parameters.map((p) => p.getText(sf)).join(", ")}) => ${oneLine(m.type?.getText(sf) ?? "void")}`
+				: oneLine(inferred() ?? "")
+			: oneLine(m.type?.getText(sf) ?? inferred() ?? "unknown");
 		out.push({
 			name: propName(m.name),
 			type,
-			optional: !!m.questionToken,
+			optional: "questionToken" in m && !!m.questionToken,
 			...(description ? { description } : {}),
 		});
 	}
@@ -117,7 +136,10 @@ function exportSignature(
 			.replace(/^export\s+/, "");
 		return { kind: "type", signature: oneLine(text) };
 	}
-	if (ts.isClassDeclaration(decl)) return { kind: "class", signature: `class ${name}` };
+	if (ts.isClassDeclaration(decl)) {
+		const tp = decl.typeParameters?.map((t) => t.getText(sf)).join(", ");
+		return { kind: "class", signature: `class ${name}${tp ? `<${tp}>` : ""}` };
+	}
 	if (ts.isVariableDeclaration(decl) || ts.isBindingElement(decl)) {
 		const type = checker.getTypeAtLocation(decl);
 		const init = ts.isVariableDeclaration(decl) ? decl.initializer : undefined;
@@ -211,7 +233,7 @@ export function extractExports(components: ManifestComponent[]): ExtractedExport
 			)
 				continue;
 			const { kind, signature } = exportSignature(exported.name, decl, declFile, checker);
-			const members = exportMembers(decl, declFile);
+			const members = exportMembers(decl, declFile, checker);
 			out.push({
 				name: exported.name,
 				import: entry,
