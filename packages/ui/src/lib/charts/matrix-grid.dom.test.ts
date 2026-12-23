@@ -70,6 +70,13 @@ describe("MatrixGrid", () => {
 			legend: [{ tone: "error" as const, label: "Below half" }],
 		});
 		expect(container.querySelector("tbody td")?.textContent).toContain("✕");
+
+		it("tells info from brand by more than colour", () => {
+			const tones = ["info", "brand"] as const;
+			const { container } = render(MatrixGrid, { ...base, cell: (_, c) => ({ tone: tones[c] }) });
+			const [info, brand] = [...container.querySelectorAll("tbody td [aria-hidden]")];
+			expect(info.textContent).not.toBe(brand.textContent);
+		});
 		expect(container.querySelector("tbody td .ca-sr-only")?.textContent).toBe("Below half");
 		expect(container.querySelector(".ca-x-matrix-legend")?.textContent).toContain("Below half");
 	});

@@ -46,7 +46,7 @@
 
 	let { label, rows, columns, cell, onselect, onrowselect, footer, legend, class: className = "", ...rest }: Props = $props();
 
-	const ICONS: Record<MatrixTone, string> = { neutral: "–", success: "✓", warning: "◐", error: "✕", info: "•", brand: "•" };
+	const ICONS: Record<MatrixTone, string> = { neutral: "–", success: "✓", warning: "◐", error: "✕", info: "•", brand: "◆" };
 	const t = useMessages(matrixGrid);
 	const meaning = (tone?: MatrixTone) => legend?.find((l) => l.tone === tone)?.label;
 	const said = (c: MatrixCell) => [c.text ?? meaning(c.tone) ?? (c.tone && t().matrixGrid[c.tone]), c.tip].filter(Boolean).join(", ");
