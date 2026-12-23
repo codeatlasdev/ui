@@ -53,13 +53,15 @@ const HEAD_CHECKS = [
 	},
 ];
 const warned = new Set<number>();
+const SCRIPT_NONCE = /<script\b[^>]*?\snonce="([A-Za-z0-9+/_=-]+)"/;
 
 /**
  * SvelteKit `Handle` that puts the theme head (brand presets + init script)
  * right after `<head>`, before any stylesheet or script, so the first paint
  * already has the right preset and scheme.
  *
- * Idempotent: skips pages that already contain the init script.
+ * Idempotent: skips pages that already contain the init script. With SvelteKit's `csp` in `nonce` mode the
+ * script takes the response's nonce; no option.
  *
  * A full-page theme island (a light landing inside a dark app) reaches the browser with its preset,
  * `data-theme-scope` and `dark` class already on `<html>`: declare it with `setRouteTheme(event, …)` in a
@@ -87,7 +89,12 @@ export function caThemeHandle(
 				const route = resolveRouteTheme(event, routes);
 				const page = route ? applyRouteTheme(html, route, known) : html;
 				if (page.includes(CA_THEME_MARKER)) return page;
-				return headFirst(page, head);
+				// Under a nonce CSP SvelteKit stamps its own scripts; ours takes the same nonce or the policy blocks it (#2665).
+				const nonce = SCRIPT_NONCE.exec(page)?.[1];
+				return headFirst(
+					page,
+					nonce ? head.replace(/<(script|style)\b/g, `<$1 nonce="${nonce}"`) : head
+				);
 			},
 		});
 }
