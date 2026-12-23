@@ -216,7 +216,7 @@
 			"MethodBadge": 1,
 			"Minimap": 1,
 			"MobilePane": 1,
-			"MoneyInput": 4,
+			"MoneyInput": 3,
 			"MonthPicker": 1,
 			"MotionStage": 39,
 			"NavigationMenu": 3,
@@ -226,7 +226,7 @@
 			"NavItemMenu": 1,
 			"NavReorder": 1,
 			"NotificationBell": 2,
-			"NumberField": 6,
+			"NumberField": 5,
 			"PageFrame": 1,
 			"PageShell": 14,
 			"Pagination": 4,
@@ -259,7 +259,7 @@
 			"SearchField": 1,
 			"Section": 1,
 			"SegmentedControl": 9,
-			"Select": 13,
+			"Select": 14,
 			"SettingGroup": 2,
 			"SettingItem": 4,
 			"Sheet": 3,
@@ -303,7 +303,7 @@
 			"TimePicker": 1,
 			"Toaster": 6,
 			"Toggle": 1,
-			"ToggleGroup": 2,
+			"ToggleGroup": 3,
 			"Toolbar": 3,
 			"Tooltip": 4,
 			"ToolTrace": 1,
@@ -777,6 +777,6 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["ToolTrace"],"aliases":["tool steps","agent activity","collapsed tool calls"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5077","path":"display/ai-chat/Trace","title":"Tool trace","summary":"The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.","use":"An assistant reply that ran several tools and should not push the answer off screen.","tags":["assistant","tool call","trace","steps","chat"],"names":[]},
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FindBar","VirtualList"],"aliases":["find in page","search in chat","match highlight"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5078","path":"display/find-bar/Messages","title":"Find in messages","summary":"A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.","use":"A long chat, log or document where the browser's own find only sees the rows on screen.","tags":["find","search","highlight","chat","virtual list"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]},
-		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["MoneyInput","NumberField"],"aliases":["autosave","inline edit"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5085","path":"inputs/money-input/Autosave","title":"Saving in place","summary":"An amount and a number that save on blur and Enter.","use":"Editing one value in place without a form.","tags":["money-input","autosave","inline edit","onsave"],"names":[]}
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Select","ToggleGroup"],"aliases":["colour swatch","color picker"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5088","path":"inputs/select/Swatch","title":"Colour swatches","summary":"Colour swatches beside the names in a Select and a ToggleGroup.","use":"Choosing the colour of a stage or a tag.","tags":["select","colour swatch","color picker","toggle group"],"names":[]}
 	]
 }

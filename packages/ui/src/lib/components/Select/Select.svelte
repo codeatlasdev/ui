@@ -17,6 +17,7 @@
   import '../field-ring.css';
   import '../validity-proxy.css';
   import OptionContent from '../OptionContent.svelte';
+  import '../option-swatch.css';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   const t = useMessages(select, common);
 
@@ -27,6 +28,8 @@
     triggerLabel?: string;
     /** A second line under the label, read with the option. */
     description?: string;
+    /** A CSS colour: a decorative swatch before the label, in the list and in the closed trigger. */
+    color?:    string;
     disabled?: boolean;
     /** Section header this option sits under. Consecutive options with the same `group` share one `role="group"`; options without one render ungrouped. */
     group?:    string;
@@ -213,6 +216,7 @@
     onkeydown={onTriggerKeydown}
   >
     <span id="{id}-value" class={['ca-sel__value', { 'ca-sel__value--placeholder': !selected }]} title={selected ? (selected.triggerLabel ?? selected.label) : undefined}>
+      {#if selected?.color}<i class="ca-option-swatch" style:--_swatch-color={selected.color} aria-hidden="true"></i>{/if}
       {selected ? (selected.triggerLabel ?? selected.label) : (placeholder ?? t().select.placeholder)}
     </span>
     <span class="ca-sel__icon" aria-hidden="true">

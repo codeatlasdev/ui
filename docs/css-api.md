@@ -1027,7 +1027,7 @@ Tokens: `--ca-email-width` (width of the preview frame, default `600px`, the wid
 
 ## Select
 
-`.ca-sel` `.ca-sel--disabled` `.ca-sel--error` `.ca-sel--sm` `.ca-sel__check` `.ca-sel__content` `.ca-sel__group` `.ca-sel__group-label` `.ca-sel__hint` `.ca-sel__hint--error` `.ca-sel__icon` `.ca-sel__item` `.ca-sel__item-description` `.ca-sel__item-label` `.ca-sel__item-text` `.ca-sel__label` `.ca-sel__req` `.ca-sel__trigger` `.ca-sel__value` `.ca-sel__value--placeholder` `.ca-validity-proxy`
+`.ca-sel` `.ca-sel--disabled` `.ca-sel--error` `.ca-sel--sm` `.ca-sel__check` `.ca-sel__content` `.ca-sel__group` `.ca-sel__group-label` `.ca-sel__hint` `.ca-sel__hint--error` `.ca-sel__icon` `.ca-sel__item` `.ca-sel__item-description` `.ca-sel__item-label` `.ca-sel__item-text` `.ca-sel__label` `.ca-sel__req` `.ca-sel__trigger` `.ca-option-swatch` (`--ca-option-swatch-size`) `.ca-sel__value` `.ca-sel__value--placeholder` `.ca-validity-proxy`
 
 Tokens: `--ca-sel-max-height` (the list scrolls past it, default `280px`).
 

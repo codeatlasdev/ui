@@ -1,0 +1,24 @@
+<!-- @codeatlasdev/ui demo #5088 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/select#colour-swatches -->
+Element: #5088 Colour swatches (inputs/select)
+What it shows: Colour swatches beside the names in a Select and a ToggleGroup.
+When to use: Choosing the colour of a stage or a tag.
+Spec:
+- `lang="ts"`
+- `label="Stage colour"`
+- `options={colours}`
+Tags: select, colour swatch, color picker, toggle group
+Needs: @codeatlasdev/ui@5.1.0
+Components: Select, ToggleGroup
+Live demo: https://ui.codeatlas.com.br/docs/inputs/select#colour-swatches
+
+<script lang="ts">
+  import { Select, ToggleGroup } from "@codeatlasdev/ui";
+
+  const colours = [
+    { value: "r", label: "Red", color: "#d33" },
+    { value: "g", label: "Green", color: "#293" },
+  ];
+</script>
+
+<Select label="Stage colour" options={colours} value="r" />
+<ToggleGroup aria-label="Tag colour" items={colours} value="g" />

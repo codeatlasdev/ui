@@ -5,7 +5,7 @@
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5085",
+			"last": "5088",
 			"count": 107
 		},
 		{
@@ -41307,25 +41307,25 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5085",
+			"id": "5088",
 			"group": "inputs",
-			"page": "money-input",
-			"variant": "Autosave",
-			"slug": "saving-in-place",
-			"title": "Saving in place",
+			"page": "select",
+			"variant": "Swatch",
+			"slug": "colour-swatches",
+			"title": "Colour swatches",
 			"description": "",
-			"summary": "An amount and a number that save on blur and Enter.",
-			"use": "Editing one value in place without a form.",
+			"summary": "Colour swatches beside the names in a Select and a ToggleGroup.",
+			"use": "Choosing the colour of a stage or a tag.",
 			"spec": [
 				"`lang=\"ts\"`",
-				"`class=\"stack\"`",
-				"`label=\"Balance\"`"
+				"`label=\"Stage colour\"`",
+				"`options={colours}`"
 			],
 			"tags": [
-				"money-input",
-				"autosave",
-				"inline edit",
-				"onsave"
+				"select",
+				"colour swatch",
+				"color picker",
+				"toggle group"
 			],
 			"shape": "wide",
 			"index": {
@@ -41350,12 +41350,12 @@
 				],
 				"cost": "css",
 				"components": [
-					"MoneyInput",
-					"NumberField"
+					"Select",
+					"ToggleGroup"
 				],
 				"aliases": [
-					"autosave",
-					"inline edit"
+					"colour swatch",
+					"color picker"
 				],
 				"related": [
 					"020"
@@ -41370,25 +41370,20 @@
 				}
 			},
 			"components": [
-				"NumberField",
-				"MoneyInput"
+				"Select",
+				"ToggleGroup"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"NumberField"
-					]
-				},
-				{
-					"from": "@codeatlasdev/ui/forms",
-					"names": [
-						"MoneyInput"
+						"Select",
+						"ToggleGroup"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#saving-in-place",
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#colour-swatches",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]

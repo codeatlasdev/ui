@@ -6,6 +6,8 @@
     value: T;
     label?: string;
     icon?: IconComponent;
+    /** A CSS colour: a decorative swatch before the label. */
+    color?: string;
     disabled?: boolean;
     /** Required for icon-only items (no `label`). */
     'aria-label'?: string;

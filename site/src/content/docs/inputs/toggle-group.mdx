@@ -35,6 +35,7 @@ In `single` mode the user can press the active item again to clear the selection
 ```
 
 <Props rows={[
+  { name: "items[].color", type: "string", description: "A CSS colour: a swatch before the label." },
   { name: "type", type: "'single' | 'multiple'", default: "'single'", description: "Selection mode." },
   { name: "value", type: "T | '' | T[]", description: "Bindable. One T for single ('' once cleared), T[] for multiple. T is inferred from items, so a literal union stays narrow." },
   { name: "items", type: "ToggleGroupItem<T>[]", description: "{ value, label?, icon?, disabled?, 'aria-label'? }. Icon-only items need aria-label." },
