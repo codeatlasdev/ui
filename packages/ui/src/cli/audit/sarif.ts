@@ -1,5 +1,5 @@
 import { getRule } from "../../lib/rules/index.ts";
-import { baselineKey } from "./baseline.ts";
+import { fingerprint } from "./baseline.ts";
 import { label, stopped } from "./format.ts";
 import type { AuditFinding, AuditReport } from "./types.ts";
 
@@ -32,7 +32,7 @@ export function formatSarif(report: AuditReport, version: string): string {
 						],
 					},
 		],
-		partialFingerprints: { "codeatlasAuditKey/v1": baselineKey(f) },
+		partialFingerprints: { "codeatlasAuditKey/v2": fingerprint(f) },
 		...(report.baseline ? { baselineState: f.new ? "new" : "unchanged" } : {}),
 		properties: {
 			route: f.route,

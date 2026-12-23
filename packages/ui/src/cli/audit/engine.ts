@@ -7,9 +7,10 @@ import { detectPage } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { holdScheme } from "../../lib/testing/scheme.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
-import { markNew, readBaseline, writeBaseline } from "./baseline.ts";
+import { applyBaseline, readBaseline } from "./baseline.ts";
 import { type AuditBrowser, type AuditState, firstLine } from "./browser.ts";
 import { collapsedCheck } from "./collapsed.ts";
+import { describeInPage } from "./describe.ts";
 import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
 import { judgePage, type OptInDetectorName } from "./judge.ts";
@@ -189,10 +190,15 @@ async function visit(
 						...(runtime?.findings() ?? []), // before the tap check: a request it stops is not the app's failure
 						...(o.tap ? await tapCheck(page, notes) : []),
 					];
-			const findings = detected.map((d): AuditFinding => {
+			const on = await page.evaluate(
+				describeInPage,
+				detected.map((d) => d.selector ?? "")
+			);
+			const findings = detected.map((d, i): AuditFinding => {
 				const f = explain(d);
 				return {
 					...f,
+					...(on[i] ? { element: on[i] } : {}),
 					route: v.route,
 					...(v.state ? { state: v.state.name } : {}),
 					scheme: v.scheme,
@@ -242,7 +248,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 	const out = resolve(options.out);
 	const baselineFile = options.baseline ? resolve(options.baseline) : undefined;
 	// Read first: a baseline that is not one stops the run before a browser starts.
-	const baselineKeys = baselineFile ? readBaseline(baselineFile) : null;
+	const baseline = baselineFile ? readBaseline(baselineFile) : null;
 
 	let base: URL;
 	try {
@@ -348,23 +354,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		routes,
 		findings,
 	};
-	if (baselineFile) {
-		if (baselineKeys) {
-			markNew(findings, baselineKeys);
-			const fresh = findings.filter((f) => f.new).length;
-			report.baseline = {
-				file: baselineFile,
-				mode: "compared",
-				existing: findings.length - fresh,
-				new: fresh,
-			};
-		} else if (routes.every((r) => r.rendered && !r.incomplete)) {
-			writeBaseline(baselineFile, findings);
-			report.baseline = { file: baselineFile, mode: "written", existing: findings.length, new: 0 };
-		} else {
-			report.baseline = { file: baselineFile, mode: "skipped", existing: 0, new: 0 };
-		}
-	}
+	if (baselineFile) applyBaseline(report, baselineFile, baseline);
 	writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
 	return report;
 }

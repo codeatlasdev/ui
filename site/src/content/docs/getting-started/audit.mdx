@@ -74,11 +74,13 @@ A button may navigate. While the check runs, the audit answers a navigation of t
 bunx @codeatlasdev/ui audit http://localhost:5173 /orders --baseline audit-baseline.json
 ```
 
-When the file does not exist the current findings are written to it and the run is accepted. Later runs read it: a finding that is in it is *existing*, one that is not is **NEW**, and only new findings fail the run (exit 2). The key of a finding is its rule, route, selector, width and scheme, so a measured value that moves by a pixel is still the same finding. Commit the file and let it shrink.
+When the file does not exist the current findings are written to it and the run is accepted. Later runs read it: a finding that is in it is *existing*, one that is not is **NEW**, and only new findings fail the run (exit 2). A finding is the same when its rule and route are, and it is on the same element: the same role, name and text wherever it moved to, or the same place when its text changed. So a list added above old debt does not make it new, a second copy of an old defect is new, and a width you add to `--viewports` later is compared with what the others showed. Commit the file and let it shrink.
+
+A file written before 5.2 is still read, by position only, and the report says how to write it anew.
 
 ## Compare two runs
 
-A baseline matches findings element by element, so any markup change makes old findings look new. After an upgrade, audit the old build and the new one with the same version of the package and compare the two runs per rule and per scene (route, width and scheme). The rules that fire more come first:
+A baseline matches findings element by element, so a redesign, which changes both the words and the places, makes old findings look new. After an upgrade, audit the old build and the new one with the same version of the package and compare the two runs per rule and per scene (route, width and scheme). The rules that fire more come first:
 
 ```sh
 bunx @codeatlasdev/ui audit http://localhost:4173 --out .cache/audit-before   # the old build
