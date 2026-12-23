@@ -25,7 +25,11 @@
     @media (pointer: coarse) {
       .ca-stepper__jump { min-height: var(--ca-touch-target); }
     }
+    /* Reads as the summary line, not as the caption under a number (stepper.css). */
     .ca-stepper--compact .ca-stepper__label {
+      font-size: inherit;
+      font-weight: inherit;
+      color: inherit;
       min-width: 0;
       overflow-wrap: anywhere;
     }

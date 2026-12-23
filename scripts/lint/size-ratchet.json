@@ -74,7 +74,7 @@
 	"packages/ui/src/lib/components/ContextMenu/menu.svelte.ts": 99,
 	"packages/ui/src/lib/components/DataTable/DataTable.svelte": 980,
 	"packages/ui/src/lib/components/DataTable/DataTableFacetedFilter.svelte": 229,
-	"packages/ui/src/lib/components/DataTable/DataTableToolbar.svelte": 210,
+	"packages/ui/src/lib/components/DataTable/DataTableToolbar.svelte": 209,
 	"packages/ui/src/lib/components/DataTable/SpreadsheetGrid.svelte": 355,
 	"packages/ui/src/lib/components/DataTable/table-hook.svelte.ts": 110,
 	"packages/ui/src/lib/components/Date/calendar-state.svelte.ts": 363,
