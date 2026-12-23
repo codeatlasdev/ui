@@ -50,9 +50,11 @@
   --ca-text-body: color-mix(in oklab, var(--ca-text-primary) 78%, var(--ca-text-secondary));
   /* Control roles: fields, chips and alerts read these, so surface styles restyle them too. */
   --ca-field-bg:           var(--ca-surface-raised);
-  /* >= 3:1 on every surface and on the 5% field tint (WCAG 1.4.11); --ca-outline-subtle is for dividers. */
-  --ca-field-border-color: var(--ca-edge-boundary);
-  --ca-field-shadow:       0 0 transparent;
+  /* A soft outline and a firm lower edge (#2414): the edge is the >= 3:1 that marks an empty field (WCAG 1.4.11). */
+  --ca-field-border-color: color-mix(in oklab, var(--ca-text-primary) 14%, transparent);
+  --ca-field-border-hover: color-mix(in oklab, var(--ca-text-primary) 36%, transparent);
+  --ca-field-edge:         inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-boundary);
+  --ca-field-shadow:       var(--ca-field-edge);
   --ca-chip-bg:            var(--ca-glass-tint-thin);
   --ca-chip-border-color:  var(--ca-glass-border);
   --ca-chip-shadow:        0 0 transparent;
@@ -425,7 +427,9 @@
   --ca-shadow-lg: none;
   --ca-shadow-xl: none;
   --ca-field-bg:           var(--ca-surface-base);
-  --ca-field-border-color: var(--ca-border-color);
+  --ca-field-border-color: var(--ca-edge-boundary);
+  --ca-field-border-hover: var(--ca-text-secondary);
+  --ca-field-shadow:       0 0 transparent;
   --ca-chip-bg:            transparent;
   --ca-chip-border-color:  var(--ca-border-color);
   --ca-alert-border-color: var(--ca-border-color);
@@ -459,6 +463,7 @@
   --ca-field-bg:           var(--ca-surface-base);
   --ca-field-border-color: transparent;
   --ca-field-shadow:
+    var(--ca-field-edge),
     inset calc(var(--ca-neu-distance) * 0.5) calc(var(--ca-neu-distance) * 0.5) calc(var(--ca-neu-blur) * 0.5) var(--ca-neu-dark),
     inset calc(var(--ca-neu-distance) * -0.5) calc(var(--ca-neu-distance) * -0.5) calc(var(--ca-neu-blur) * 0.5) var(--ca-neu-light);
   --ca-chip-bg:            var(--ca-surface-base);
@@ -492,7 +497,7 @@
   --ca-overlay-shadow: var(--ca-mat-thick-shadow), var(--ca-mat-edge);
   --ca-panel-shadow:   var(--ca-mat-thick-shadow), var(--ca-mat-edge);
   --ca-field-border-color: transparent;
-  --ca-field-shadow:       inset 0 2px 5px color-mix(in oklab, black 10%, transparent);
+  --ca-field-shadow:       var(--ca-field-edge), inset 0 2px 5px color-mix(in oklab, black 10%, transparent);
   --ca-chip-bg:            var(--ca-surface-raised);
   --ca-chip-border-color:  transparent;
   --ca-chip-shadow:        var(--ca-mat-edge), var(--ca-mat-ultra-thin-shadow);
@@ -516,7 +521,7 @@
   --ca-mat-thick-shadow:    0 0 36px color-mix(in oklab, var(--ca-brand-main) 34%, transparent);
   --ca-field-bg:           linear-gradient(180deg, var(--ca-surface-sunken, var(--ca-surface-base)), var(--ca-surface-raised));
   --ca-field-border-color: color-mix(in oklab, var(--ca-brand-main) 35%, var(--ca-outline-default));
-  --ca-field-shadow:       inset 0 2px 4px color-mix(in oklab, black 14%, transparent);
+  --ca-field-shadow:       var(--ca-field-edge), inset 0 2px 4px color-mix(in oklab, black 14%, transparent);
   --ca-chip-bg:            linear-gradient(180deg, var(--ca-chrome-hi), var(--ca-chrome-lo));
   --ca-chip-border-color:  color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-outline-default));
   --ca-chip-shadow:        inset 0 1px 0 color-mix(in oklab, white 80%, transparent);
@@ -548,21 +553,24 @@
   /* M3 filled text field: tinted fill, bottom indicator. */
   --ca-field-bg:           color-mix(in oklab, var(--ca-brand-main) 7%, var(--ca-surface-raised));
   --ca-field-border-color: transparent;
-  --ca-field-shadow:       inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-outline-strong);
+  --ca-field-shadow:       var(--ca-field-edge);
   --ca-chip-bg:            color-mix(in oklab, var(--ca-brand-main) 12%, var(--ca-surface-raised));
   --ca-chip-border-color:  transparent;
 }
 
 /* Field variants (#763). `data-ca-field` sits on a field's root (the `variant` prop) or on <html> (the theme's
-   `components.field.variant`): how every field is drawn, independent of the surface style. `outlined` is the
-   style's own field and writes nothing. State rules of the controls re-paint `border-color`, so the controls
-   neutralise that for the two borderless variants in `components/field-variant.css`. */
+   `components.field.variant`): how every field is drawn, whatever the surface style. With none, a field is the
+   style's own. */
 [data-ca-field="outlined"] {
+  --ca-field-border-color: var(--ca-edge-boundary);
+  --ca-field-border-hover: var(--ca-text-secondary);
+  --ca-field-shadow:       0 0 transparent;
   --ca-field-radius:       var(--ca-radius-control);
 }
 [data-ca-field="filled"] {
   --ca-field-bg:           color-mix(in oklch, var(--ca-text-primary) 6%, var(--ca-surface-base));
   --ca-field-border-color: transparent;
+  --ca-field-shadow:       var(--ca-field-edge);
   --ca-field-radius:       var(--ca-radius-control);
 }
 [data-ca-field="underline"] {
@@ -570,6 +578,17 @@
   --ca-field-border-color: transparent;
   --ca-field-shadow:       inset 0 calc(-1 * var(--ca-field-border-width, var(--ca-border-width))) 0 var(--ca-edge-boundary);
   --ca-field-radius:       0;
+}
+/* The soft outline is decoration; here it is asked to be a line. */
+@media (prefers-contrast: more) {
+  :root,
+  [data-ca-tokens],
+  [data-theme-scope],
+  [data-preset],
+  [data-style],
+  [data-ca-field="filled"] {
+    --ca-field-border-color: var(--ca-edge-boundary);
+  }
 }
 
 /* ── No backdrop-filter (old WebViews, some Android browsers): translucent tints would

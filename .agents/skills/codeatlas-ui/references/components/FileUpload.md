@@ -35,6 +35,6 @@ Forwards other attributes to `<input>`.
 
 Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__alt` `ca-file-upload__alt-hint` `ca-file-upload__alt-label` `ca-file-upload__attachment` `ca-file-upload__attachment-body` `ca-file-upload__errors` `ca-file-upload__file` `ca-file-upload__file-icon` `ca-file-upload__file-name` `ca-file-upload__file-size` `ca-file-upload__hint` `ca-file-upload__icon` `ca-file-upload__input` `ca-file-upload__label` `ca-file-upload__list` `ca-file-upload__preview` `ca-file-upload__progress` `ca-file-upload__remove` `ca-file-upload__status` `ca-file-upload__status--error` `ca-file-upload__thumb` `ca-file-upload__tray` `ca-file-upload__zone` `ca-file-upload__zone--dragging`
 
-Variables: `--ca-field-border-width`
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
-Data attributes: `data-state` (`error`)
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`error` `open`)

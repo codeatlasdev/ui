@@ -2,11 +2,11 @@
 // (`textField`, `textArea`, `select`, `combobox`, `numberField`), and how they become custom properties.
 import { type CssValue, put } from "./css-value.js";
 
-/** How a field is drawn, independent of the surface style. `outlined` is the style's own field. */
+/** How a field is drawn, independent of the surface style: the whole outline, a tinted fill or one line. Absent: the style's own field. */
 export type FieldVariant = "outlined" | "filled" | "underline";
 
 export interface FieldTokens {
-	/** `--ca-<prefix>-gap`: space between label, box and hint. @default `--ca-space-1` */
+	/** `--ca-<prefix>-gap`: space between label, box and hint. @default `--ca-space-1-5` */
 	gap?: CssValue;
 	/** `--ca-<prefix>-label-line-height` (`--ca-field-label-leading` on `components.field`). @default `--ca-line-height-snug` */
 	labelLeading?: CssValue;
@@ -37,7 +37,7 @@ export interface FieldThemeTokens extends FieldTokens {
 	fontSize?: CssValue;
 	/** `--ca-input-font-size-sm`: the same for `size="sm"` fields, floored the same way. @default `--ca-font-size-caption` */
 	fontSizeSm?: CssValue;
-	/** Look of every field (`data-ca-field` on `<html>`); a field's own `variant` prop wins. `outlined` writes nothing. @default "outlined" */
+	/** Look of every field (`data-ca-field` on `<html>`); a field's own `variant` prop wins. @default the surface style's own field */
 	variant?: FieldVariant;
 }
 
@@ -48,7 +48,7 @@ export interface TextFieldTokens extends FieldTokens {
 	revealRadius?: CssValue;
 	/** `--ca-tf-reveal-icon-size`: the eye icon. @default 16px (14px for `size="sm"`) */
 	revealIconSize?: CssValue;
-	/** `--ca-tf-error-ring`: `none` leaves the error state to the border colour. @default a 2px ring in the error colour at 18% */
+	/** `--ca-tf-error-ring`: a `box-shadow` for a field in error; `none` leaves the state to the border colour. @default a firm lower edge in the error colour */
 	errorRing?: CssValue;
 }
 

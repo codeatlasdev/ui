@@ -17,3 +17,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-dt-pagination` `ca-dt-pagination__btn` `ca-dt-pagination__count` `ca-dt-pagination__label` `ca-dt-pagination__nav` `ca-dt-pagination__select` `ca-dt-pagination__size`
+
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)

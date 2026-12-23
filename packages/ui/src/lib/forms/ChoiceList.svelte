@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../components/field-ring.css';
   import './step-control.css';
   import './step-option.css';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -13,10 +14,9 @@
 
   /**
    * ChoiceList: one answer out of a few, by keyboard or tap, with no scroll of its own.
-   * 8 options per page with "Show more (N left)"; with more options than a page a filter field appears
-   * (accent- and case-insensitive). ↑↓ move with wrap, Home/End, Enter picks, 1-9 pick that position while the
-   * filter is empty, a letter filters, Esc clears the filter. An unavailable option is shown but never
-   * focused or picked. State (filter, page, highlight) belongs to this list: render it with a `{#key}` per step.
+   * 8 options per page with "Show more (N left)"; with more options than a page a filter field appears (accent- and
+   * case-insensitive). ↑↓ move with wrap, Home/End, Enter picks, 1-9 pick that position while the filter is empty, a letter
+   * filters, Esc clears it. An unavailable option is never focused or picked. Render it with a `{#key}` per step.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'autofocus' | 'class'> {
     options: readonly StepChoice[];
@@ -122,7 +122,7 @@
       bind:this={input}
       type="text"
       role="combobox"
-      class="ca-choice__filter ca-x-step-control"
+      class="ca-choice__filter ca-x-step-control" data-ca-field-ring
       autocomplete="off"
       value={filter}
       placeholder={t().stepWizard.filter}

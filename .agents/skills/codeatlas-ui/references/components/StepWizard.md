@@ -22,8 +22,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-step-wizard` `ca-step-wizard--fill` `ca-step-wizard--top` `ca-step-wizard__actions` `ca-step-wizard__body` `ca-step-wizard__change` `ca-step-wizard__chip` `ca-step-wizard__chip-label` `ca-step-wizard__chip-value` `ca-step-wizard__chips` `ca-step-wizard__error` `ca-step-wizard__field` `ca-step-wizard__footer` `ca-step-wizard__hint` `ca-step-wizard__hints` `ca-step-wizard__inner` `ca-step-wizard__input` `ca-step-wizard__input--area` `ca-step-wizard__progress` `ca-step-wizard__question` `ca-step-wizard__review` `ca-step-wizard__row` `ca-step-wizard__row-label` `ca-step-wizard__row-value` `ca-step-wizard__rows`
 
-Variables: `--ca-field-border-width` `--ca-step-wizard-height` `--ca-step-wizard-width` `--ca-surface-floating`
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-step-wizard-height` `--ca-step-wizard-width` `--ca-surface-floating` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
-Data attributes: `data-empty`
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-empty`, `data-state` (`open`)
 
 Tokens: `--ca-step-wizard-height` `--ca-step-wizard-width`

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../components/field-ring.css';
   import './step-control.css';
   import './step-list.css';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -16,10 +17,9 @@
   export type StepListItem = Record<string, string>;
 
   /**
-   * StepList: a step that collects items. A form for one item, then a summary with Change / Remove and
-   * "+ Add another item". Enter goes to the next empty field and, with the item complete, adds it. The fields
-   * can start with a default value and read their own way in the summary. A message about a field is a
-   * `role="alert"` that scrolls into view. `settle()` adds or saves the open item before the person leaves.
+   * StepList: a step that collects items. A form for one item, then a summary with Change / Remove and "+ Add another
+   * item". Enter goes to the next empty field and, with the item complete, adds it. The fields can start with a default
+   * value and read their own way in the summary. `settle()` adds or saves the open item before the person leaves.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class' | 'aria-labelledby' | 'role'> {
     fields: readonly StepListField[];
@@ -165,7 +165,7 @@
           {#if f.type === 'choice'}
             <select
               id={fieldId(f)}
-              class="ca-step-list__control ca-x-step-control"
+              class="ca-step-list__control ca-x-step-control" data-ca-field-ring={problem?.id === f.id ? 'error' : ''}
               bind:value={draft[f.id]}
               aria-invalid={problem?.id === f.id ? 'true' : undefined}
               onkeydown={(e) => onfieldkeydown(e, f)}
@@ -178,7 +178,7 @@
           {:else}
             <input
               id={fieldId(f)}
-              class="ca-step-list__control ca-x-step-control"
+              class="ca-step-list__control ca-x-step-control" data-ca-field-ring={problem?.id === f.id ? 'error' : ''}
               type="text"
               inputmode={f.type === 'number' ? 'decimal' : undefined}
               autocomplete="off"

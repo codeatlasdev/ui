@@ -5,6 +5,7 @@
   import { Minus, Plus } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { uid } from '../../utils/index.js';
+  import { fieldBox } from '../../utils/field-box.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
   import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
@@ -48,7 +49,7 @@
     optional?:    boolean;
     name?:        string;
     size?:        'sm' | 'md';
-    /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
+    /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:        FieldVariant;
     /** A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`). */
     suffix?:      Snippet;
@@ -184,7 +185,7 @@
   {/if}
 
   {#snippet control()}
-  <div class={['ca-nf__wrap', { 'ca-nf__wrap--focused': focused, 'ca-nf__wrap--error': !!error }]} data-ca-field-ring>
+  <div class={['ca-nf__wrap', { 'ca-nf__wrap--focused': focused, 'ca-nf__wrap--error': !!error }]} data-ca-field-ring={fieldBox({ error, disabled })}>
     {#if steppers}
       <button
         type="button"
@@ -278,28 +279,11 @@
       display: inline-flex;
       align-items: stretch;
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      background: var(--ca-field-bg);
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      box-shadow: var(--ca-field-shadow);
       overflow: hidden;
       height: var(--ca-control-height);
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
-    .ca-nf__wrap--error {
-      --ca-field-ring: var(--ca-edge-error);
-      border-color: var(--ca-semantic-error);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-    }
-
-    .ca-nf--disabled .ca-nf__wrap {
-      background: var(--ca-action-disabled-bg);
-      border-color: var(--ca-outline-default);
-      color: var(--ca-text-disabled);
-      pointer-events: none;
-    }
+    .ca-nf--disabled .ca-nf__wrap { pointer-events: none; }
 
     /* ── Suffix: the unit companion shares the control row ─────── */
     .ca-nf__row {
@@ -324,7 +308,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: var(--ca-space-8);
+      width: var(--ca-space-7);
+      margin: var(--ca-space-0-5);
+      border-radius: var(--ca-radius-sm);
       background: none;
       border: none;
       cursor: pointer;
@@ -343,14 +329,6 @@
     .ca-nf__btn:disabled {
       color: var(--ca-text-disabled);
       cursor: not-allowed;
-    }
-
-    .ca-nf__btn:first-child {
-      border-right: var(--ca-border-width) solid var(--ca-outline-subtle);
-    }
-
-    .ca-nf__btn:last-child {
-      border-left: var(--ca-border-width) solid var(--ca-outline-subtle);
     }
 
     /* ── Input ─────────────────────────────────────────────────── */

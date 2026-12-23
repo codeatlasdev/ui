@@ -12,6 +12,7 @@
   import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
   import '../field-ring.css';
+  import { fieldBox } from '../../utils/field-box.js';
   import type { FieldState } from './field-state.svelte.js';
 
   /** Other attributes go to the field's control: the segment group (the `<input>` of a native `DateField`); `class` goes to the wrapper. */
@@ -108,7 +109,7 @@
     <div
       {...rest}
       class="ca-date__wrap"
-      data-ca-field-ring
+      data-ca-field-ring={fieldBox({ error, disabled, readonly })}
       role="group"
       bind:this={wrap}
       aria-label={range ? label : undefined}

@@ -294,6 +294,7 @@
   --ca-page-gap:   var(--ca-space-5);
   --ca-card-padding:     var(--ca-space-5);
   --ca-control-px:       var(--ca-space-3-5);
+  --ca-field-gap:        var(--ca-space-1-5);
 }
 
 @supports (height: 100dvh) {

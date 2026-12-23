@@ -15,3 +15,7 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type'>`
 Forwards other attributes to `<button>`.
 
 Parts: `ca-cmd-trigger` `ca-cmd-trigger__kbd` `ca-cmd-trigger__label` `ca-panel` `ca-rail__top` `ca-sidenav__top`
+
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)

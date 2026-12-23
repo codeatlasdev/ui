@@ -4,6 +4,7 @@
   import { numberWriter } from '../../utils/format.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import '../field-ring.css';
   import type { CaTable } from './table-hook.svelte.js';
   import type { RowData } from '@tanstack/svelte-table';
   const t = useMessages(dataTable), number = numberWriter(useLocale());
@@ -33,6 +34,7 @@
     <span class="ca-dt-pagination__label">{t().dataTable.rows}</span>
     <select
       class="ca-dt-pagination__select"
+      data-ca-field-ring
       aria-label={t().dataTable.rowsPerPage}
       value={String(pagination.pageSize)}
       onchange={(e) => table.setPageSize(Number((e.target as HTMLSelectElement).value))}
@@ -97,15 +99,10 @@
     .ca-dt-pagination__select {
       height: var(--ca-control-height-sm);
       padding: 0 var(--ca-space-1-5);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
       border-radius: var(--ca-radius-sm);
-      background: var(--ca-surface-raised);
       color: var(--ca-text-primary);
       font-size: var(--ca-font-size-caption);
       cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      width: calc(var(--ca-space-12) + var(--ca-space-2));
     }
 
     .ca-dt-pagination__nav {

@@ -310,8 +310,9 @@ describe("generate", () => {
 		expect(underline).toBeDefined();
 		const opts = toThemeOptions(underline as NonNullable<typeof underline>);
 		expect(opts.components?.field?.variant).toBe("underline");
-		const outlined = looks.find((l) => l.fieldVariant === "outlined");
-		expect(themeScript(toThemeOptions(outlined as NonNullable<typeof outlined>))).not.toContain(
+		// The style's own box is one of the looks, and it writes nothing (#2414).
+		const own = looks.find((l) => l.fieldVariant === undefined);
+		expect(themeScript(toThemeOptions(own as NonNullable<typeof own>))).not.toContain(
 			"data-ca-field"
 		);
 		expect(themeScript(opts)).toContain("data-ca-field");

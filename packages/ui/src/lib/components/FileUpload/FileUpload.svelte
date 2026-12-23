@@ -15,6 +15,7 @@
   import { admitFiles, type FileLimits } from './files.js';
   import { formatBytes } from '../../utils/format.js';
   import { announce } from '../../utils/announce.js';
+  import '../field-ring.css';
   const t = useMessages(fileUpload);
   const locale = useLocale();
 
@@ -257,7 +258,7 @@
                 <label class="ca-file-upload__alt-label" for={altId}>{t().fileUpload.altLabel(it.file.name)}</label>
                 <input
                   id={altId}
-                  class="ca-file-upload__alt"
+                  class="ca-file-upload__alt" data-ca-field-ring={it.missingAlt ? 'error' : ''}
                   type="text"
                   required
                   placeholder={t().fileUpload.altPlaceholder}
@@ -523,13 +524,10 @@
       min-height: var(--ca-touch-target);
       padding: 0 var(--ca-space-2-5);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      background: var(--ca-field-bg);
       color: var(--ca-text-primary);
       font: inherit;
       font-size: var(--ca-input-font-size);
     }
-    .ca-file-upload__alt[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
     .ca-file-upload__alt-hint {
       margin: 0;
       font-size: var(--ca-font-size-caption);

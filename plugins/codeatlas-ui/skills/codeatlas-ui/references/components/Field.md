@@ -23,6 +23,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-field` `ca-field__description` `ca-field__error`
 
-Variables: `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading`
+Variables: `--ca-field-hint-color` `--ca-field-hint-leading`
 
 Tokens: `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading`

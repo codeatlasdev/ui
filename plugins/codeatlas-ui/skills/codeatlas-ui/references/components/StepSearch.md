@@ -27,6 +27,6 @@ Parts: `ca-step-search` `ca-step-search__input` `ca-step-search__list` `ca-step-
 
 Internal (may change in any release): `ca-x-step-control` `ca-x-step-option`
 
-Variables: `--ca-field-border-width`
+Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
-Data attributes: `data-highlighted`
+Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-highlighted`, `data-state` (`open`)

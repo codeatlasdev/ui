@@ -8,6 +8,7 @@
   import { topologicalOrder } from '../core/ports.js';
   import type { CanvasDoc, CanvasNode } from '../core/types.js';
   import { type Blocks, type Endpoint, type IsValidConnection, portsOf, validTargets } from './blocks.js';
+  import '../../components/field-ring.css';
   import './flow.css';
 
   interface Props {
@@ -81,7 +82,7 @@
 <section bind:this={root} class="ca-flow__list {className}" aria-label={t().flowEditor.listLabel} onkeydown={keydown}>
   {#if !readonly}
     <div class="ca-flow__add" data-add>
-      <select class="ca-flow__select" aria-label={t().flowEditor.blockType} bind:value={addType}>
+      <select class="ca-flow__select" data-ca-field-ring aria-label={t().flowEditor.blockType} bind:value={addType}>
         <option value="">{t().flowEditor.addBlock}</option>
         {#each types as type (type.value)}<option value={type.value}>{type.label}</option>{/each}
       </select>
@@ -130,7 +131,7 @@
                       <!-- Reset to the placeholder after each choice: keyed on the edge count, so it is a fresh control per connection. -->
                       {#key flow.edges.length}
                         <select
-                          class="ca-flow__select"
+                          class="ca-flow__select" data-ca-field-ring
                           aria-label="{t().flowEditor.connectFrom(nodeLabel(n))} {out.label ?? out.id}"
                           onchange={(e) => {
                             const [node, port] = e.currentTarget.value.split('\u0000');

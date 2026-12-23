@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { tick, untrack } from 'svelte';
+  import { fieldBox } from '../../utils/field-box.js';
+  import '../field-ring.css';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'inputmode' | 'class'> {
@@ -126,7 +128,7 @@
   <div class="ca-pin__root">
     <div class="ca-pin__cells">
       {#each cells as cell, i (i)}
-        <div class="ca-pin__cell" data-active={cell.active ? '' : undefined} data-inactive={cell.active ? undefined : ''}>
+        <div class="ca-pin__cell" data-ca-field-ring={fieldBox({ error, disabled })} data-active={cell.active ? '' : undefined} data-inactive={cell.active ? undefined : ''}>
           {#if cell.char !== null}
             {mask ? '•' : cell.char}
           {:else if cell.caret}
@@ -170,7 +172,7 @@
     .ca-pin {
       display: inline-flex;
       flex-direction: column;
-      gap: var(--ca-space-1);
+      gap: var(--ca-field-gap, var(--ca-space-1));
       font-family: var(--ca-font-sans);
     }
 
@@ -231,39 +233,14 @@
       width: var(--ca-space-10);
       height: var(--ca-space-12);
       border-radius: var(--ca-radius-control);
-      background: var(--ca-field-bg);
-      border: var(--ca-border-width) solid var(--ca-field-border-color);
-      box-shadow: var(--ca-field-shadow);
       color: var(--ca-text-primary);
       font-size: var(--ca-font-size-h5);
       font-weight: var(--ca-font-weight-semibold);
       font-variant-numeric: tabular-nums;
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        box-shadow var(--ca-paint-fast) var(--ca-ease-standard);
-    }
-
-    :global(.ca-pin__cell[data-active]) {
-      border-color: var(--ca-focus-ring);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-focus-ring);
-    }
-
-    .ca-pin--error :global(.ca-pin__cell) {
-      border-color: var(--ca-semantic-error);
-    }
-
-    /* One edge per control: the focused cell in error keeps the error border, halo solid (#1349). */
-    .ca-pin--error :global(.ca-pin__cell[data-active]) {
-      box-shadow: 0 0 0 var(--ca-border-width-focus) var(--ca-semantic-error);
     }
 
     .ca-pin--disabled {
       cursor: not-allowed;
-    }
-    .ca-pin--disabled :global(.ca-pin__cell) {
-      background: var(--ca-action-disabled-bg);
-      border-color: var(--ca-outline-default);
-      color: var(--ca-text-disabled);
     }
 
     .ca-pin__caret {

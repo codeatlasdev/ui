@@ -5,6 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { select } from '../../i18n/groups/select.js';
   import { uid, valueTriggerName } from '../../utils/index.js';
+  import { fieldBox } from '../../utils/field-box.js';
   import { fieldWidth, type FieldWidth } from '../../utils/field-width.js';
   import type { FieldVariant } from '../../theme/field-tokens.js';
   import '../field-variant.css';
@@ -56,7 +57,7 @@
     /** Draws the inside of each option row instead of the label and `description`; typeahead, filtering and the trigger still use `label`. */
     option?:       Snippet<[{ option: Option; selected: boolean }]>;
     size?:         'sm' | 'md';
-    /** How the field is drawn: `outlined` (the style's own), `filled` or `underline`. Default follows the theme (`components.field.variant`). */
+    /** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
     variant?:         FieldVariant;
     /** Accessible name when there is no visible `label`. The trigger's name is this text followed by the current value, so it still contains the visible text. */
     'aria-label'?: string;
@@ -197,7 +198,7 @@
     {id}
     bind:this={trigger}
     class="ca-sel__trigger"
-    data-ca-field-ring
+    data-ca-field-ring={fieldBox({ error, disabled })}
     {disabled}
     aria-haspopup="listbox"
     aria-expanded={open}
@@ -338,9 +339,6 @@
       min-height: var(--ca-control-height);
       padding: var(--ca-space-1) var(--ca-space-2-5);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      background: var(--ca-field-bg);
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      box-shadow: var(--ca-field-shadow);
       cursor: pointer;
       font-family: var(--ca-font-sans);
       font-size: var(--ca-input-font-size);
@@ -348,32 +346,12 @@
       line-height: var(--ca-sel-line-height, var(--ca-input-line-height, inherit));
       color: var(--ca-text-primary);
       width: 100%;
-      transition:
-        border-color var(--ca-paint-fast) var(--ca-ease-standard),
-        box-shadow   var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
     @media (pointer: coarse) {
       :global(.ca-sel__trigger) {
         min-height: var(--ca-touch-target);
       }
-    }
-
-    :global(.ca-sel__trigger:hover):not(:disabled) {
-      border-color: var(--ca-outline-strong);
-    }
-
-    :global(.ca-sel__trigger[aria-invalid='true']) {
-      --ca-field-ring: var(--ca-edge-error);
-      border-color: var(--ca-semantic-error);
-      box-shadow: 0 0 0 var(--ca-border-width-focus) color-mix(in oklab, var(--ca-semantic-error) 18%, transparent);
-    }
-
-    :global(.ca-sel__trigger:disabled) {
-      background: var(--ca-action-disabled-bg);
-      border-color: var(--ca-outline-default);
-      color: var(--ca-text-disabled);
-      cursor: not-allowed;
     }
 
     .ca-sel__value {
@@ -384,7 +362,7 @@
     }
 
     .ca-sel__value--placeholder {
-      color: var(--ca-text-secondary);
+      color: var(--ca-text-hint);
     }
 
     .ca-sel__icon {

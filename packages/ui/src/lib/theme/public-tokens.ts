@@ -12,9 +12,9 @@ density display-leading display-tracking duration-base duration-fast duration-lo
 duration-press duration-slow duration-spin ease-accelerate ease-decelerate ease-emphasized
 ease-in-out-quart ease-out-expo ease-out-quart ease-spring ease-standard edge-boundary
 edge-error edge-focus edge-selected edge-separator edge-surface enter-base enter-fast
-enter-scale enter-slow focus-ring focus-ring-contrast focus-ring-offset font-display font-mono
-font-sans font-scale font-size-body1 font-size-body2 font-size-button font-size-caption
-font-size-dialog font-size-display-1 font-size-display-2 font-size-display-3
+enter-scale enter-slow field-gap focus-ring focus-ring-contrast focus-ring-offset font-display
+font-mono font-sans font-scale font-size-body1 font-size-body2 font-size-button
+font-size-caption font-size-dialog font-size-display-1 font-size-display-2 font-size-display-3
 font-size-display-hero font-size-h1 font-size-h2 font-size-h3 font-size-h4 font-size-h5
 font-size-h6 font-size-label font-size-lg font-size-micro font-size-nano font-size-xl
 font-weight-bold font-weight-heading font-weight-medium font-weight-regular font-weight-semibold

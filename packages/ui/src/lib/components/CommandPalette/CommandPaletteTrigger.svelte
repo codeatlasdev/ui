@@ -4,6 +4,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { commandPalette } from '../../i18n/groups/commandPalette.js';
   import Kbd from '../Kbd/Kbd.svelte';
+  import '../field-ring.css';
 
   /**
    * The visible way into a `CommandPalette` (#1179): a "Search" button with the platform shortcut, for the rail,
@@ -34,6 +35,7 @@
   {...rest}
   type="button"
   class="ca-cmd-trigger {className}"
+  data-ca-field-ring
   aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
 >
   <Search size={14} aria-hidden="true" />
@@ -50,18 +52,13 @@
       gap: var(--ca-space-2);
       min-height: var(--ca-control-height-sm);
       padding: 0 var(--ca-space-2) 0 var(--ca-space-3);
-      border-radius: var(--ca-radius-control);
-      border: var(--ca-border-width) solid var(--ca-outline-control);
-      background: var(--ca-surface-raised);
+      border-radius: var(--ca-field-radius, var(--ca-radius-control));
       color: var(--ca-text-secondary);
       font-size: var(--ca-font-size-body2);
       white-space: nowrap;
     }
 
-    .ca-cmd-trigger:hover {
-      background: var(--ca-action-hover);
-      color: var(--ca-text-primary);
-    }
+    .ca-cmd-trigger:hover { color: var(--ca-text-primary); }
 
     .ca-cmd-trigger__label {
       flex: 1;

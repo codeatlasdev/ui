@@ -9,6 +9,7 @@
   import StepSearch, { type StepSearchEntry } from './StepSearch.svelte';
   import StepList, { type StepListItem } from './StepList.svelte';
   import { heldItems } from './step-list-item.js';
+  import '../components/field-ring.css';
   import { maskAnswer, showAnswer } from './step-answer.js';
   import type { StepDef, StepForm } from './step-form.svelte.js';
   const t = useMessages(stepWizard);
@@ -226,7 +227,7 @@
               <textarea
                 bind:this={control}
                 id={fieldId}
-                class="ca-step-wizard__input ca-step-wizard__input--area"
+                class="ca-step-wizard__input ca-step-wizard__input--area" data-ca-field-ring={problem ? 'error' : ''}
                 rows="4"
                 value={String(form.values[step.id] ?? '')}
                 {placeholder}
@@ -240,7 +241,7 @@
                 bind:this={control}
                 id={fieldId}
                 type="text"
-                class="ca-step-wizard__input"
+                class="ca-step-wizard__input" data-ca-field-ring={problem ? 'error' : ''}
                 inputmode={inputMode}
                 autocomplete="off"
                 value={String(form.values[step.id] ?? '')}
@@ -410,13 +411,10 @@
       min-height: var(--ca-touch-target);
       padding: var(--ca-space-2) var(--ca-space-3);
       border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      border: var(--ca-field-border-width, var(--ca-border-width)) solid var(--ca-field-border-color);
-      background: var(--ca-field-bg);
       color: var(--ca-text-primary);
       font: inherit;
       font-size: max(var(--ca-input-font-floor), var(--ca-font-size-h5));
     }
-    .ca-step-wizard__input[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
     .ca-step-wizard__error {
       margin: 0;
       color: var(--ca-semantic-error);
