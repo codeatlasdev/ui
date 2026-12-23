@@ -43,6 +43,8 @@ const SOFT_FIELD = {
 	"--ca-field-shadow": "0 0 transparent",
 };
 
+/** A page of an opaque material. `:scope` is there because `@scope` looks for an ancestor below its root, and `<html>` carries it. */
+const OPAQUE = `:is(:scope, :scope *):is([data-style="solid"], [data-style="flat"])`;
 const QUIET = ":is(.ca-btn, .ca-icon-btn)";
 
 /**
@@ -56,8 +58,8 @@ const SOFT_LAYER = `@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials
 @scope (:root) to ([data-ca-look="off"]) {
 :is(.ca-btn--outlined, .ca-icon-btn--outlined):not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 12%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-tone)); border-color: transparent; }
 :is(.ca-btn--outlined, .ca-icon-btn--outlined):hover:not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 20%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-tone-hover)); }
-:is([data-style="solid"], [data-style="flat"]) ${QUIET}:is(.ca-btn--glass, .ca-icon-btn--glass):not(:disabled) { background: var(--ca-surface-raised); border-color: transparent; box-shadow: none; }
-:is([data-style="solid"], [data-style="flat"]) ${QUIET}:is(.ca-btn--glass, .ca-icon-btn--glass):hover:not(:disabled) { background: var(--ca-soft-tone-hover); }
+${OPAQUE} ${QUIET}:is(.ca-btn--glass, .ca-icon-btn--glass):not(:disabled) { background: var(--ca-surface-raised); border-color: transparent; box-shadow: none; }
+${OPAQUE} ${QUIET}:is(.ca-btn--glass, .ca-icon-btn--glass):hover:not(:disabled) { background: var(--ca-soft-tone-hover); }
 .ca-seg { background: var(--ca-soft-tone); border-color: transparent; }
 .ca-seg__thumb, .ca-seg[data-stacked] .ca-seg__item[data-state="on"] { background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-seg-brand, 0%), var(--ca-text-primary)); box-shadow: none; }
 .ca-seg__item[data-state="on"], .ca-seg__item[data-state="on"]:hover:not([disabled]) { color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-seg-brand, 0%), var(--ca-surface-base)); }

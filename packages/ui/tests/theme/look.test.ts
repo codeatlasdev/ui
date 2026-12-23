@@ -50,6 +50,12 @@ describe("look: soft (#2777)", () => {
 		expect(soft).toContain('@scope (:root) to ([data-ca-look="off"])');
 	});
 
+	it("sees the material on <html>, the root of its scope", () => {
+		// Inside `@scope` a selector with no `:scope` starts below the root.
+		for (const [selector] of soft.matchAll(/^[^\n{]*\[data-style=[^\n{]*/gm))
+			expect(selector).toStartWith(":is(:scope, :scope *)");
+	});
+
 	it("keeps a choice the theme makes", () => {
 		const own = themeCSS(
 			defineTheme({
