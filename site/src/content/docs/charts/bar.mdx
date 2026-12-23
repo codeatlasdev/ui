@@ -44,15 +44,17 @@ One chart mixes bars and lines: each series sets its own `type`, `stack`, `axis`
 <Demo title="Stacked bars" src={StackedSrc}><Stacked client:visible /></Demo>
 <Demo title="Grouped and stacked" description="Toggling stacked animates between both layouts." src={ToggleSrc}><Toggle client:visible /></Demo>
 
+**How a series looks** is set on the series: `barWidth`, `radius` (the free end), `opacity` (a bar or area fill: a projection beside what happened), `strokeWidth`, `dashed` (`true` or `[dash, gap]`), `dotSize`, and `curve` with `"step-start"` or `"step-end"`. `selectable: false` leaves it out of `onselect`. `format` and `titleFormatter` also receive the index, to read the row: `titleFormatter={(c, i) => rows[i].model}`. A reference line takes `tone`.
+
 <Props for="BarChart" rows={[
   { name: "label", type: "string", description: "Names the picture; its data follows as a table for screen readers." },
-  { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area?, format?, colors?, dots? }. dots keeps points drawn (all, or one flag per category). colors paints one bar at a time; format writes that series in the tooltip. In data, null is a gap and [low, high] points draw a band." },
+  { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area?, format?, colors?, dots?, dotSize?, strokeWidth?, barWidth?, radius?, opacity?, selectable? }. dots keeps points drawn (all, or one flag per category). colors paints one bar at a time; format writes that series in the tooltip. In data, null is a gap and [low, high] points draw a band." },
   { name: "categories", type: "string[]", description: "Category labels, one per bar group." },
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats value-axis ticks and tooltip values." },
   { name: "horizontal", type: "boolean", default: "false", description: "Renders bars horizontally. The first category is at the top." },
   { name: "stacked", type: "boolean", default: "false", description: "Stacks all series into one column per category." },
   { name: "rightValueFormatter", type: "(value: number) => string", description: "Formats the ticks and tooltip values of the right axis. Default: the locale's number format." },
-  { name: "referenceLines", type: "ReferenceLine[]", description: "Lines at a value (axis \"y\") or a category (axis \"x\"): { axis, value, label?, dashed?, side? }; side \"right\" measures a y line on the right axis. Also read out as text. In a horizontal BarChart they turn with the bars." },
+  { name: "referenceLines", type: "ReferenceLine[]", description: "Lines at a value (axis \"y\") or a category (axis \"x\"): { axis, value, label?, dashed?, side?, tone? }; side \"right\" measures a y line on the right axis. Also read out as text. In a horizontal BarChart they turn with the bars." },
   { name: "yMin, yMax", type: "number", description: "Ends of the value axis (the left one; the horizontal one when a BarChart lies down). Default: from the data." },
   { name: "yStep", type: "number", description: "Distance between two ticks: yMin={1} yMax={5} yStep={1} shows 1, 2, 3, 4, 5." },
   { name: "rightMin, rightMax", type: "number", description: "Bounds of the right axis." },

@@ -1,17 +1,12 @@
 import { describe, expect, it } from "bun:test";
-import { recordCharts } from "../../../tests/_helpers/dom-layer/charts.ts";
-import { render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { drawChart, recordCharts } from "../../../tests/_helpers/dom-layer/charts.ts";
 import BarChart from "./BarChart.svelte";
 import LineChart from "./LineChart.svelte";
 import RadarChart from "./RadarChart.svelte";
 
 const charts = recordCharts();
-const categories = ["a", "b"];
-const draw = async (component: any, props: Record<string, unknown>) => {
-	charts.reset();
-	const view = render(component, { categories, ...props } as any);
-	return { ...view, option: await charts.last() };
-};
+const draw = (component: any, props: Record<string, unknown>) =>
+	drawChart(charts, component, props);
 const pareto = [
 	{ name: "Sold", data: [10, 20] },
 	{ name: "Share", data: [40, 100], type: "line", axis: "right" },

@@ -4,9 +4,8 @@ import { valueFormatting } from "../option.js";
 import { withChartTheme } from "../theme.js";
 import type { CartesianSeries } from "../types.js";
 import { bandSeries, type Written } from "./band.js";
-import { barData, endCorners } from "./bar-ends.js";
-import { barSeries } from "./bar.js";
-import { lineSeries, lonePoints, marked } from "./line.js";
+import { bar, curveOf, line } from "./one-series.js";
+import { whole } from "./whole-ticks.js";
 
 export interface Cartesian {
 	series: CartesianSeries[];
@@ -25,7 +24,7 @@ export interface Cartesian {
 	rightMin?: number;
 	rightMax?: number;
 	hideCategories?: boolean;
-	titleFormatter?: (category: string) => string;
+	titleFormatter?: (category: string, index: number) => string;
 }
 
 /** The themed option of a cartesian chart, and which of its series take the gradient fill. */
@@ -48,6 +47,7 @@ export function build(
 			of: s,
 			data: s.data,
 			colors: s.colors,
+			radius: s.radius,
 			stack: s.stack ?? (c.stacked ? "total" : undefined),
 		}));
 
@@ -56,25 +56,23 @@ export function build(
 		const onRight = s.axis === "right";
 		hasRight ||= onRight;
 		const axis = onRight ? { [c.horizontal ? "xAxisIndex" : "yAxisIndex"]: 1 } : {};
-		const color = s.color;
 		const own = s.format
-			? valueFormatting(locale, s.format).tooltip
+			? {
+					valueFormatter: (v: unknown, i: number) =>
+						typeof v === "number" ? s.format!(v, i) : String(v ?? ""),
+				}
 			: onRight
 				? right.tooltip
 				: undefined;
-		const line = {
-			...(s.curve === "linear" ? { smooth: false } : {}),
-			...(s.curve === "step" ? { smooth: false, step: "middle" } : {}),
-		};
 
 		if (s.data.some(Array.isArray)) {
 			const write = (own ?? left.tooltip) as Written;
-			series.push(...bandSeries(s, bands++, { ...line, ...axis }, write, c.horizontal));
+			series.push(...bandSeries(s, bands++, { ...curveOf(s), ...axis }, write, c.horizontal));
 			continue;
 		}
 
-		const bar = stacks.findIndex((b) => b.of === s);
-		const stack = bar < 0 ? s.stack : stacks[bar].stack;
+		const at = stacks.findIndex((b) => b.of === s);
+		const stack = at < 0 ? s.stack : stacks[at].stack;
 		const base = {
 			name: s.name,
 			data: s.data,
@@ -83,23 +81,13 @@ export function build(
 			...(own ? { tooltip: own } : {}),
 		};
 		if (type === "bar") {
-			const itemStyle = { ...(color ? { color } : {}), borderRadius: endCorners(!!c.horizontal) };
-			series.push(barSeries({ ...base, data: barData(stacks, bar, !!c.horizontal), itemStyle }));
+			series.push(bar(s, base, stacks, at, !!c.horizontal));
 			continue;
 		}
-		const filled = s.area ?? c.area;
-		if (filled) gradient.push(series.length);
-		series.push(
-			lineSeries({
-				...base,
-				...lonePoints(s.data),
-				...(color ? { color, lineStyle: { color }, itemStyle: { color } } : {}),
-				...(s.dashed ? { lineStyle: { ...(color ? { color } : {}), type: "dashed" } } : {}),
-				...(s.dots ? marked(s.dots) : {}),
-				...line,
-				...(filled ? { areaStyle: {} } : {}),
-			})
-		);
+		const filled = !!(s.area ?? c.area);
+		// An `opacity` is a flat fill; without one the area fades to the baseline.
+		if (filled && s.opacity === undefined) gradient.push(series.length);
+		series.push(line(s, base, filled));
 	}
 
 	const category = {
@@ -108,25 +96,38 @@ export function build(
 		...(c.hideCategories ? { show: false } : {}),
 		// The header of an axis tooltip is its axis pointer's label, shown or not.
 		...(c.titleFormatter
-			? { axisPointer: { label: { formatter: (p: any) => c.titleFormatter!(p.value) } } }
+			? {
+					axisPointer: {
+						label: {
+							formatter: (p: any) =>
+								c.titleFormatter!(
+									p.value,
+									p.seriesData?.[0]?.dataIndex ?? c.categories.indexOf(p.value)
+								),
+						},
+					},
+				}
 			: {}),
 		...(c.kind === "line" ? { boundaryGap: !!c.area || c.series.some(isBar) } : {}),
 	};
 	const value = {
 		type: "value" as const,
-		axisLabel: left.axisLabel,
+		// Long amounts lying side by side, or a chart too short for every tick: skip one, never overlap.
+		axisLabel: { ...left.axisLabel, hideOverlap: true },
 		min: c.yMin,
 		max: c.yMax,
 		interval: c.yStep,
+		...whole(c.series, "left"),
 	};
 	const values = hasRight
 		? [
 				value,
 				{
 					type: "value" as const,
-					axisLabel: right.axisLabel,
+					axisLabel: { ...right.axisLabel, hideOverlap: true },
 					min: c.rightMin,
 					max: c.rightMax,
+					...whole(c.series, "right"),
 					splitLine: { show: false },
 				},
 			]

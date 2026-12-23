@@ -20,9 +20,10 @@
   import { useLocale } from '../i18n/state.svelte.js';
   import { chartColors } from './chart-colors.svelte.js';
   import { numberWriter } from '../utils/format.js';
+  import './segmented-bar.css';
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onselect'> {
     items: SegmentedBarItem[];
     /** How a value is written in the list. Default: the locale's number format. */
     format?: (value: number) => string;
@@ -32,10 +33,20 @@
     label?: string;
     /** Show the list under the bar. Without it the bar's name says each part, value and share. Default true. */
     legend?: boolean;
+    /** A part was picked. The list rows become buttons (the keyboard path) and the segments take the pointer. */
+    onselect?: (item: SegmentedBarItem) => void;
+    /** Writes each share inside its segment, where it fits; a segment too narrow shows none. */
+    showValue?: boolean;
+    /** End of the scale (a budget, a capacity): the bar is filled only up to the parts. Default: their sum, or the highest mark. */
+    max?: number;
+    /** Targets on the same scale as the parts, drawn as ticks and listed under them. */
+    marks?: { label: string; value: number }[];
+    /** Index of the mark written above the bar. */
+    labelAt?: number;
     class?: string;
   }
 
-  let { items, format, percent = true, label, legend = true, class: className = '', ...rest }: Props = $props();
+  let { items, format, percent = true, label, legend = true, onselect, showValue = false, max, marks = [], labelAt, class: className = '', ...rest }: Props = $props();
 
   const locale = useLocale();
   const write = $derived(format ?? numberWriter(locale));
@@ -44,6 +55,11 @@
 
   const values = $derived(items.map((i) => Math.max(0, i.value)));
   const total = $derived(values.reduce((a, b) => a + b, 0));
+  const scale = $derived(Math.max(max ?? 0, total, ...marks.map((m) => m.value)));
+  const rest_ = $derived(Math.max(0, scale - total));
+  const at = (v: number) => (scale > 0 ? Math.min(1, Math.max(0, v / scale)) : 0);
+  const chosen = $derived(labelAt === undefined ? undefined : marks[labelAt]);
+
   // Largest remainder: floor every share, then hand the missing points to the biggest fractions, so the
   // rounded shares add up to 100 instead of 99 or 101.
   const shares = $derived.by(() => {
@@ -55,96 +71,68 @@
     for (let k = 0; k < missing; k++) out[order[k][1]]++;
     return out;
   });
-  const parts = $derived(items.map((item, i) => `${item.label} ${write(item.value)} (${shares[i]}%)`).join(', '));
+  const parts = $derived(
+    [...items.map((item, i) => `${item.label} ${write(item.value)} (${shares[i]}%)`), ...marks.map((m) => `${m.label} ${write(m.value)}`)].join(', ')
+  );
   const name = $derived(label ? `${label}: ${parts}` : parts);
 </script>
 
 <div {...rest} class="ca-segmented-bar {className}">
+  <div class="ca-x-seg-scale">
+  {#if chosen}
+    <!-- Past the middle the label ends at the mark, before it starts there: half the width each way, so it never leaves. -->
+    <span class="ca-x-seg-label" data-end={at(chosen.value) > 0.5 ? '' : undefined} style="--ca-x-at:{at(chosen.value)}" aria-hidden="true">{chosen.label} {write(chosen.value)}</span>
+  {/if}
   <div
     class="ca-segmented-bar__bar"
-    role={legend ? undefined : 'img'}
-    aria-label={legend ? undefined : name}
+    data-scaled={marks.length || rest_ ? '' : undefined}
+    data-values={showValue ? '' : undefined}
+    role={legend || onselect ? undefined : 'img'}
+    aria-label={legend || onselect ? undefined : name}
     aria-hidden={legend ? 'true' : undefined}
   >
     {#each items as item, i}
       {#if values[i] > 0}
-        <span class="ca-segmented-bar__seg" style="--ca-seg-grow:{values[i]};{paint(item) ? `--ca-seg-color:${paint(item)}` : ''}"></span>
+        <!-- With the list, a segment is a second target for the pointer: not focusable, not announced. -->
+        <svelte:element
+          this={onselect ? 'button' : 'span'}
+          type={onselect ? 'button' : undefined}
+          tabindex={onselect && legend ? -1 : undefined}
+          aria-label={onselect && !legend ? `${item.label} ${write(item.value)} (${shares[i]}%)` : undefined}
+          role={onselect ? 'button' : undefined}
+          class="ca-segmented-bar__seg"
+          style="--ca-seg-grow:{values[i]};{paint(item) ? `--ca-seg-color:${paint(item)}` : ''}"
+          onclick={onselect && (() => onselect(item))}
+        >{#if showValue}<span class="ca-x-seg-value" aria-hidden="true">{shares[i]}%</span>{/if}</svelte:element>
       {/if}
     {/each}
+    {#if rest_ > 0 && total > 0}<span class="ca-x-seg-rest" style="--ca-seg-grow:{rest_}"></span>{/if}
+  </div>
+  {#each marks as mark, i}
+    <span class="ca-x-seg-mark" data-chosen={i === labelAt ? '' : undefined} style="--ca-x-at:{at(mark.value)}" aria-hidden="true"></span>
+  {/each}
   </div>
   {#if legend}
   <ul class="ca-segmented-bar__list" role="list" aria-label={label}>
     {#each items as item, i}
       <li class="ca-segmented-bar__item">
+        <svelte:element this={onselect ? 'button' : 'span'} type={onselect ? 'button' : undefined} role={onselect ? 'button' : undefined} class="ca-x-seg-row" onclick={onselect && (() => onselect(item))}>
         <span class="ca-segmented-bar__swatch" style={paint(item) ? `--ca-seg-color:${paint(item)}` : undefined} aria-hidden="true"></span>
         <span class="ca-segmented-bar__name">{item.label}</span>
         <span class="ca-segmented-bar__value">{write(item.value)}</span>
         {#if percent}<span class="ca-segmented-bar__pct">{shares[i]}%</span>{/if}
+        </svelte:element>
+      </li>
+    {/each}
+    {#each marks as mark, i}
+      <li class="ca-segmented-bar__item">
+        <span class="ca-x-seg-row">
+          <span class="ca-x-seg-tick" data-chosen={i === labelAt ? '' : undefined} aria-hidden="true"></span>
+          <span class="ca-segmented-bar__name">{mark.label}</span>
+          <span class="ca-segmented-bar__value">{write(mark.value)}</span>
+        </span>
       </li>
     {/each}
   </ul>
   {/if}
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-segmented-bar {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-3);
-      min-width: 0;
-    }
-    .ca-segmented-bar__bar {
-      display: flex;
-      gap: var(--ca-space-0-5);
-      height: var(--ca-space-3);
-      border-radius: var(--ca-radius-pill);
-      background: var(--ca-outline-default);
-      overflow: hidden;
-    }
-    .ca-segmented-bar__seg {
-      flex: var(--ca-seg-grow) 1 0;
-      min-width: var(--ca-space-0-5);
-      background: var(--ca-seg-color, var(--ca-brand-main));
-    }
-    .ca-segmented-bar__list {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
-      column-gap: var(--ca-space-2);
-      row-gap: var(--ca-space-1-5);
-      align-items: center;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .ca-segmented-bar__item {
-      display: grid;
-      grid-template-columns: subgrid;
-      grid-column: 1 / -1;
-      align-items: center;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-    }
-    .ca-segmented-bar__swatch {
-      width: var(--ca-space-2-5);
-      height: var(--ca-space-2-5);
-      border-radius: var(--ca-radius-xs);
-      background: var(--ca-seg-color, var(--ca-brand-main));
-    }
-    .ca-segmented-bar__name {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .ca-segmented-bar__value,
-    .ca-segmented-bar__pct {
-      white-space: nowrap;
-      text-align: end;
-      font-variant-numeric: tabular-nums;
-    }
-    .ca-segmented-bar__value { font-weight: var(--ca-font-weight-semibold); }
-    .ca-segmented-bar__pct { color: var(--ca-text-secondary); min-width: 4ch; }
-}
-</style>

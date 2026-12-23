@@ -29,6 +29,14 @@ export function useReferenceLines() {
 		};
 		// `y` is a value and `x` a category, also when the bars lie down and the axes swap.
 		const key = (l: ReferenceLine) => ((l.axis === "y") === horizontal ? "xAxis" : "yAxis");
+		const tones = {
+			neutral: t.textSecondary,
+			subtle: t.outline,
+			brand: t.brand,
+			success: t.success,
+			warning: t.warning,
+			error: t.error,
+		};
 		const carrier = (own: ReferenceLine[], side: object) => ({
 			...side,
 			type: "line",
@@ -47,7 +55,10 @@ export function useReferenceLines() {
 				lineStyle: { color: t.textSecondary, width: 1 },
 				data: own.map((l) => ({
 					[key(l)]: l.value,
-					lineStyle: { type: l.dashed ? "dashed" : "solid" },
+					lineStyle: {
+						type: l.dashed ? "dashed" : "solid",
+						...(l.tone ? { color: tones[l.tone] } : {}),
+					},
 					label: {
 						position: "insideEndTop",
 						formatter: () => l.label ?? write(l),

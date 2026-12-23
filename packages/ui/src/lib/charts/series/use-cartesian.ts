@@ -23,7 +23,7 @@ export function useCartesian() {
 		const { option, gradient, notes } = reference(build(c, locale, scope.el), c.referenceLines);
 		const props = { option, gradientSeries: gradient, notes };
 		if (!c.onselect) return props;
-		const write = (s: Cartesian["series"][number]) =>
+		const write = (s: Cartesian["series"][number]): ((v: number, i: number) => string) =>
 			s.format ??
 			(s.axis === "right" ? c.rightValueFormatter : c.valueFormatter) ??
 			numberWriter(locale);

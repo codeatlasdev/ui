@@ -24,8 +24,8 @@ export interface CartesianChartProps {
 	rightMax?: number;
 	/** No category labels: a strip of bars too short to carry them. */
 	hideCategories?: boolean;
-	/** The tooltip's title, from its category. Default: the category. */
-	titleFormatter?: (category: string) => string;
+	/** The tooltip's title, from its category and position. Default: the category. */
+	titleFormatter?: (category: string, index: number) => string;
 	/** A click on a bar or point, or its button from the keyboard. */
 	onselect?: (selection: ChartSelection) => void;
 	/** Labelled lines at a value or a category, also read out as text. */

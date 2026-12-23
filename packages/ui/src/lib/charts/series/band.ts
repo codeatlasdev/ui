@@ -38,7 +38,7 @@ export function bandSeries(
 		lineSeries({
 			...edge,
 			data: pairs.map((p) => (p ? p[1] - p[0] : null)),
-			areaStyle: { opacity: 0.2, ...(color ? { color } : {}) },
+			areaStyle: { opacity: s.opacity ?? 0.2, ...(color ? { color } : {}) },
 			...(lone.length
 				? {
 						markLine: {
