@@ -2,5 +2,5 @@
 "@codeatlasdev/ui": minor
 ---
 
-Avatar: the fallback is neutral by default (AccountMenu follows). `tone="palette"` colours one by name;
-`components: { avatar: { tone: "palette" } }` in the theme brings the old look back.
+Avatar: with `look: "calm"` (or `components.avatar.tone: "neutral"`) the fallback is a neutral wash instead of a name
+hue. `tone="palette"` pins the hue on one. No change without them.

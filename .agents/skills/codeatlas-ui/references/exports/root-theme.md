@@ -183,7 +183,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `tone?` | `"neutral" \| "palette"` | `'palette'` colours each fallback by name when the call passes no `tone` (`--ca-avatar-palette`). @default 'neutral' |
+| `tone?` | `"neutral" \| "palette"` | `'palette'` colours each fallback by name when the call passes no `tone` (`--ca-avatar-palette`). @default follows `look` |
 | `size?` | `Partial<Record<"xs" \| "sm" \| "md" \| "lg" \| "xl", Pick<AvatarFallbackTokens, "fallbackSize" \| "fallbackWeight">>>` | One avatar size (`xs`, `sm`, `md`, `lg`, `xl`): `--ca-avatar-<size>-fallback-{size,weight}`. |
 
 ### BuiltinPresetSource

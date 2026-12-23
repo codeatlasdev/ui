@@ -48,8 +48,8 @@
     /** Loading placeholder: same size, no image request, announced as busy. */
     skeleton?: boolean;
     /**
-     * Fallback colour. `'neutral'` (default): one wash of the text colour for everyone. `'palette'`: a colour derived
-     * from the name, so each person keeps theirs. Unset, the theme's `components.avatar.tone` decides.
+     * Fallback colour. `'palette'`: a colour derived from the name, so each person keeps theirs. `'neutral'`: the same
+     * disc for everyone. Unset, the theme's `components.avatar.tone` or `look` decides (palette; a wash with `calm`).
      */
     tone?:     Tone;
     /**
@@ -205,13 +205,22 @@
       width: 100%;
       height: 100%;
       border-radius: inherit;
-      background: var(--ca-avatar-fallback-bg, var(--av-bg, color-mix(in oklab, var(--av-pal-bg, transparent) var(--ca-avatar-palette, 0%), color-mix(in oklab, var(--ca-text-primary) 10%, transparent))));
-      color: var(--ca-avatar-fallback-color, var(--av-fg, color-mix(in oklab, var(--av-pal-fg, var(--ca-text-primary)) var(--ca-avatar-palette, 0%), var(--ca-text-primary))));
+      background: var(--ca-avatar-fallback-bg, var(--av-bg, color-mix(in oklab, var(--av-pal-bg, transparent) var(--ca-avatar-palette, calc(100% - var(--ca-calm, 0%))), color-mix(in oklab, var(--ca-text-primary) 10%, transparent))));
+      color: var(--ca-avatar-fallback-color, var(--av-fg, color-mix(in oklab, var(--av-pal-fg, var(--ca-text-primary)) var(--ca-avatar-palette, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary))));
       font-size: var(--ca-avatar-fallback-size, var(--av-fs));
       font-weight: var(--ca-avatar-fallback-weight, var(--ca-font-weight-semibold));
       letter-spacing: var(--ca-heading-tracking);
       line-height: 1;
       user-select: none;
+    }
+
+    /* `tone="neutral"`: one fallback for everyone, on an overlay disc with a hairline ring. */
+    :global(.ca-avatar[data-tone='neutral']) {
+      --av-bg: var(--ca-surface-overlay);
+      --av-fg: var(--ca-text-secondary);
+    }
+    :global(.ca-avatar[data-tone='neutral'] .ca-avatar__fallback) {
+      box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
     }
 
     /* Per avatar size, --ca-avatar-<xs|sm|md|lg|xl>-fallback-{size,weight} beat the all-sizes token. */

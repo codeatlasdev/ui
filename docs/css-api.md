@@ -94,6 +94,8 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `.ca-avatar` `.ca-avatar__fallback` `.ca-avatar__fallback--covered` `.ca-avatar__img` `.ca-avatar__ring` `.ca-avatar__status` `.ca-avatar__status--away` `.ca-avatar__status--busy` `.ca-avatar__status--offline` `.ca-avatar__status--online`. `data-speaking` on the root while `speaking`: the ring is an `.ca-avatar__ring` border whose `opacity` animates (forced colors: `Highlight`).
 
+`--ca-avatar-palette` (`0%` neutral to `100%` name hue, theme `components.avatar.tone`).
+
 ## AvatarGroup
 
 `.ca-avatar-group` `.ca-avatar-group__item` `.ca-avatar-group__more`

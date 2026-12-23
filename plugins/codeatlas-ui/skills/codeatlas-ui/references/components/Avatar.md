@@ -21,7 +21,7 @@ Avatar: user identity display component.
 | `crossorigin?` | `'anonymous' \| 'use-credentials'` |  | Passed to the `<img>`. |
 | `onerror?` | `(event: Event) => void` |  | Called when the image fails; the fallback shows. Use it to refetch a signed URL. |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size, no image request, announced as busy. |
-| `tone?` | `'palette' \| 'neutral'` |  | Fallback colour. `'neutral'` (default): one wash of the text colour for everyone. `'palette'`: a colour derived from the name, so each person keeps theirs. Unset, the theme's `components.avatar.tone` decides. |
+| `tone?` | `'palette' \| 'neutral'` |  | Fallback colour. `'palette'`: a colour derived from the name, so each person keeps theirs. `'neutral'`: the same disc for everyone. Unset, the theme's `components.avatar.tone` or `look` decides (palette; a wash with `calm`). |
 | `decorative?` | `boolean` | `false` | The avatar repeats a name that is already visible next to it: hidden from assistive tech (no name, no image role, no status label) so a screen reader does not say the name twice. |
 | `class?` | `string` | `''` |  |
 
@@ -33,8 +33,8 @@ Parts: `ca-avatar` `ca-avatar__fallback` `ca-avatar__fallback--covered` `ca-avat
 
 Internal (may change in any release): `ca-avatar-ring`
 
-Variables: `--ca-avatar-fallback-bg` `--ca-avatar-fallback-color` `--ca-avatar-fallback-size` `--ca-avatar-fallback-weight` `--ca-avatar-lg-fallback-size` `--ca-avatar-lg-fallback-weight` `--ca-avatar-md-fallback-size` `--ca-avatar-md-fallback-weight` `--ca-avatar-palette` `--ca-avatar-sm-fallback-size` `--ca-avatar-sm-fallback-weight` `--ca-avatar-xl-fallback-size` `--ca-avatar-xl-fallback-weight` `--ca-avatar-xs-fallback-size` `--ca-avatar-xs-fallback-weight` `--ca-bg-body`
+Variables: `--ca-avatar-fallback-bg` `--ca-avatar-fallback-color` `--ca-avatar-fallback-size` `--ca-avatar-fallback-weight` `--ca-avatar-lg-fallback-size` `--ca-avatar-lg-fallback-weight` `--ca-avatar-md-fallback-size` `--ca-avatar-md-fallback-weight` `--ca-avatar-palette` `--ca-avatar-sm-fallback-size` `--ca-avatar-sm-fallback-weight` `--ca-avatar-xl-fallback-size` `--ca-avatar-xl-fallback-weight` `--ca-avatar-xs-fallback-size` `--ca-avatar-xs-fallback-weight` `--ca-bg-body` `--ca-calm`
 
-Data attributes: `data-size` (`lg` `md` `sm` `xl` `xs`)
+Data attributes: `data-size` (`lg` `md` `sm` `xl` `xs`), `data-tone` (`neutral`)
 
 Tokens: `--ca-avatar-fallback-bg` `--ca-avatar-fallback-color` `--ca-avatar-fallback-size` `--ca-avatar-fallback-weight` `--ca-avatar-lg-fallback-size` `--ca-avatar-lg-fallback-weight` `--ca-avatar-md-fallback-size` `--ca-avatar-md-fallback-weight` `--ca-avatar-palette` `--ca-avatar-sm-fallback-size` `--ca-avatar-sm-fallback-weight` `--ca-avatar-xl-fallback-size` `--ca-avatar-xl-fallback-weight` `--ca-avatar-xs-fallback-size` `--ca-avatar-xs-fallback-weight`

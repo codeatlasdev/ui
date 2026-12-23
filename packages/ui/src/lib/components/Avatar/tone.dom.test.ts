@@ -9,8 +9,9 @@ const style = (tone?: "neutral" | "palette") =>
 		?.getAttribute("style") ?? "";
 
 describe("Avatar tone", () => {
-	it("paints no name hue unless asked", () => {
+	it("leaves the hue to the theme unless the call names one", () => {
 		expect(style()).not.toContain("--av-bg:");
+		expect(style()).toContain("--av-pal-bg:");
 		expect(style("palette")).toContain("--av-bg:");
 	});
 
