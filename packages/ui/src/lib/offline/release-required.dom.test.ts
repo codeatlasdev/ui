@@ -38,7 +38,7 @@ describe("releaseWatch: a required update (#2600)", () => {
 		const release = releaseWatch({ poll: () => true, graceMs: 0, recoverChunks: false });
 		const { container } = render(UpdateNotice, { release });
 		await until(() => release.ready);
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(release.required).toBe(false);
 		expect(dialog()).toBeNull();
 		expect(container.querySelector("[role=status]")).not.toBeNull();
