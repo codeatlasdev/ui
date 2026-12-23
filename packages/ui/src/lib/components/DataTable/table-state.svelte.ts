@@ -4,7 +4,6 @@ import { untrack } from "svelte";
 import { Debounced } from "../../state/timed.svelte.js";
 import { useUrlState } from "../../utils/url-state.svelte.js";
 import { next, type TableStateOptions, tableSchema } from "./table-state-schema.js";
-
 /**
  * Page, page size, sort, search and filters of a server-paged `DataTable`, kept in the URL (`page`,
  * `pageSize`, `sortBy`, `sortDesc`, `search` and one param per filter). Spread `props` on the table and
