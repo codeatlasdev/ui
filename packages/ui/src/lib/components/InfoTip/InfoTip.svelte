@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+  import Popover from '../Popover/Popover.svelte';
   /**
    * InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it also works on touch:
    * a tap opens it, a second tap or a tap elsewhere closes it. With a keyboard, focus opens it and
@@ -7,6 +9,7 @@
    *   <span>Conversion <InfoTip content="Won deals divided by closed deals." /></span>
    */
   import { chain } from '../../utils/chain.js';
+  import { routed } from '../../utils/route-link.js';
   import { Info } from '@lucide/svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { modalBlocks } from '../../primitives/index.js';
@@ -19,14 +22,18 @@
   /** Other attributes go to the trigger `<button>`. */
   interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'type' | 'aria-label'> {
     /** The explanation. Plain text. */
-    content: string;
+    content?: string;
+    /** A "learn more" link under the text. It makes the tip a popover: opened by click, Escape closes it. */
+    link?: { href: string; label: string };
+    /** Rich content under the text (also a popover). */
+    children?: Snippet;
     /** Accessible name of the button. Default: "More information" from the i18n catalog. */
     label?: string;
     side?: 'top' | 'bottom' | 'left' | 'right';
     class?: string;
   }
 
-  let { content, label, side = 'top', class: className = '', ...rest }: Props = $props();
+  let { content, link, children: body, label, side = 'top', class: className = '', ...rest }: Props = $props();
 
   const id = uid('info');
   let open = $state(false);
@@ -49,6 +56,32 @@
   };
 </script>
 
+{#if link || body}
+  <!-- Something to click inside: a popover, not a tooltip. -->
+  <Popover {side} label={label ?? t().infoTip.label}>
+    {#snippet triggerChild(props)}
+    <button
+      {...rest}
+      {...props}
+      type="button"
+      id={rest.id ?? (props.id as string)}
+      onclick={chain(rest.onclick, props.onclick as (e: MouseEvent) => void)}
+      onkeydown={chain(rest.onkeydown, props.onkeydown as (e: KeyboardEvent) => void)}
+      class="ca-info-tip {className}"
+      aria-label={label ?? t().infoTip.label}
+    >
+      <Info size={16} stroke-width={1.75} aria-hidden="true" />
+    </button>
+    {/snippet}
+    {#snippet children(_)}
+      <div class="ca-info-tip__rich">
+        {#if content}<p>{content}</p>{/if}
+        {@render body?.()}
+        {#if link}<a class="ca-link" href={link.href} onclick={routed()}>{link.label}</a>{/if}
+      </div>
+    {/snippet}
+  </Popover>
+{:else}
 <button
   {...rest}
   bind:this={anchor}
@@ -81,6 +114,7 @@
 >
   {content}
 </FloatingLayer>
+{/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
@@ -115,6 +149,9 @@
         translate: -50% -50%;
       }
     }
+
+    .ca-info-tip__rich { display: grid; gap: var(--ca-space-2); max-width: 16rem; font-size: var(--ca-font-size-body2); line-height: var(--ca-line-height-body); }
+    .ca-info-tip__rich p { margin: 0; }
 
     /* Same surface as a Tooltip. */
     :global(.ca-info-tip-content) {

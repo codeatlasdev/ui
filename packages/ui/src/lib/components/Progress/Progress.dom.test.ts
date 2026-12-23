@@ -84,3 +84,47 @@ describe("Progress marker and meter", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 });
+
+// #2508: the bar colour says over budget, behind or done.
+describe("Progress tone", () => {
+	it("marks the bar with its tone; the default has none", async () => {
+		const plain = render(Progress, { value: 1, label: "x" });
+		expect(plain.getByRole("progressbar").hasAttribute("data-tone")).toBe(false);
+		const over = render(Progress, {
+			value: 112,
+			max: 100,
+			tone: "error",
+			meter: true,
+			label: "Budget",
+		});
+		const meter = over.getByRole("meter", { name: "Budget" });
+		expect(meter.getAttribute("data-tone")).toBe("error");
+		expect(await checkA11y(over.container)).toHaveNoViolations();
+	});
+
+	it("clamps the bar over max while the value text says the real number", () => {
+		const screen = render(Progress, { value: 112, max: 100, label: "Budget" });
+		expect(indicator(screen.container).style.width).toBe("100%");
+		expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("112 of 100");
+	});
+});
+
+// #2647: a goal ring inside a card, without a chart library.
+describe("Progress shape=ring", () => {
+	it("keeps the meter semantics and draws the arc and the marker", async () => {
+		const screen = render(Progress, {
+			shape: "ring",
+			value: 25,
+			marker: 75,
+			meter: true,
+			label: "Goal",
+		});
+		const meter = screen.getByRole("meter", { name: "Goal" });
+		expect(meter.getAttribute("aria-valuetext")).toBe("25 of 100, target 75");
+		expect(q(screen.container, ".ca-x-progress-arc").getAttribute("stroke-dashoffset")).toBe("75");
+		expect(q(screen.container, ".ca-x-progress-tick").getAttribute("transform")).toBe(
+			"rotate(270 32 32)"
+		);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});

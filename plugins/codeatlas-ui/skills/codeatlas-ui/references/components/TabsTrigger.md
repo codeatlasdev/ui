@@ -9,6 +9,7 @@ The installed package outranks this file: `get_component("TabsTrigger")` (MCP) a
 |---|---|---|---|
 | `value` | `string` |  |  |
 | `disabled?` | `boolean` | `false` |  |
+| `count?` | `number` |  | How many records the tab holds, after the label: grouped digits, part of the tab's name. `0` shows. |
 | `brandIcon?` | `boolean` | `false` | The icon is a brand mark (fixed colors, not a `currentColor` glyph): it is never recolored by the active, hover or disabled state. Pair with `SchemeAsset` for light/dark variants. |
 | `class?` | `string` | `''` |  |
 
@@ -18,7 +19,7 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'value' \| 't
 
 Forwards other attributes to `<button>`.
 
-Parts: `ca-tabs-list` `ca-tabs-trigger` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
+Parts: `ca-tabs-trigger` `ca-tabs-trigger__count` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
 
 Variables: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 

@@ -7,7 +7,7 @@
     <TabsList>
       <TabsTrigger value="overview">Overview</TabsTrigger>
       <TabsTrigger value="props">Props</TabsTrigger>
-      <TabsTrigger value="examples">Examples</TabsTrigger>
+      <TabsTrigger value="examples" count={12}>Examples</TabsTrigger>
     </TabsList>
     <TabsContent value="overview">
       <div class="panel">

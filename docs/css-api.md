@@ -944,6 +944,16 @@ Header: the title and the tile carry `.ca-sr-only--shell` while the shell's mobi
 
 A `<header>` that wraps: below the width of the title column (`flex: 1 1 16rem` on `__main`) the actions go under the title. `__id` holds the monospace id and its `CopyButton`; `__actions` holds the `primary` snippet and the "More actions" `DropdownMenu`.
 
+## ListItem
+
+`.ca-list-group` `.ca-list-group__label` `.ca-list-group__rows` `.ca-list-item` `.ca-list-item--press` `.ca-list-item__actions` `.ca-list-item__body` `.ca-list-item__bone` `.ca-list-item__chevron` `.ca-list-item__desc` `.ca-list-item__end` `.ca-list-item__hint` `.ca-list-item__leading` `.ca-list-item__meta` `.ca-list-item__target` `.ca-list-item__text` `.ca-list-item__title` `.ca-list-item__value`
+
+`data-variant` (group), `data-tone`, `data-current`, `data-loading` (row). `--ca-list-item-px`, `--ca-list-item-py` and `--ca-list-item-min-height` size a row; declare them on the group or on `:root`.
+
+## SummaryLine
+
+`.ca-summary-line` `.ca-summary-line__bone` `.ca-summary-line__lead` `.ca-summary-line__link` `.ca-summary-line__part`, `data-tone` on a part.
+
 ## RecordList
 
 `.ca-record-cell` `.ca-record-list` `.ca-record-list__body` `.ca-record-list__head` `.ca-record-row` `.ca-record-row__actions` `.ca-record-row__cells` `.ca-record-row__identity`
@@ -1206,7 +1216,7 @@ On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `da
 
 ## Tabs
 
-`.ca-tabs` `.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker`
+`.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger__count` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker` `.ca-tabs-trigger` `.ca-tabs`
 
 `.ca-tabs-trigger__marker` is the active tab's marker, drawn only while `slideMarkers()` (`@codeatlasdev/ui/motion`) is on (`data-ca-markers` on `<html>`): it then paints the pill fill or the line underline and slides to the next tab, and the trigger itself stops painting them.
 
@@ -1302,7 +1312,7 @@ Tokens: `--ca-tooltip-max-width` (default `240px`).
 
 ## InfoTip
 
-`.ca-info-tip` `.ca-info-tip-content`
+`.ca-info-tip__rich` `.ca-info-tip-content` `.ca-info-tip`
 
 `data-state="open|closed"` on `.ca-info-tip`. Under a coarse pointer the button gets an invisible `--ca-touch-target` square (`::after`).
 

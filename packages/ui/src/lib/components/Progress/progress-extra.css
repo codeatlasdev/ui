@@ -1,0 +1,38 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* #2508: the status fills; `--ca-progress-bar` set by the app still wins. */
+    .ca-progress[data-tone='success'] { --_tone: var(--ca-semantic-success); }
+    .ca-progress[data-tone='warning'] { --_tone: var(--ca-semantic-warning); }
+    .ca-progress[data-tone='error'] { --_tone: var(--ca-semantic-error-fill); }
+    .ca-progress[data-tone='info'] { --_tone: var(--ca-semantic-info); }
+
+    .ca-progress[data-shape='ring'] { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; inline-size: var(--_ring); block-size: var(--_ring); }
+    .ca-progress[data-shape='ring'][data-size='sm'] { --_ring: var(--ca-space-12); }
+    .ca-progress[data-shape='ring'][data-size='md'] { --_ring: var(--ca-space-16); }
+    .ca-progress[data-shape='ring'][data-size='lg'] { --_ring: var(--ca-space-24); }
+    .ca-x-progress-ring { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; rotate: -90deg; fill: none; stroke-width: 6; overflow: visible; }
+    .ca-x-progress-rail { stroke: var(--ca-progress-track, var(--ca-outline-default)); }
+    .ca-x-progress-arc { stroke: var(--ca-progress-bar, var(--_tone, var(--ca-brand-main))); stroke-linecap: round; transition: stroke-dashoffset calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard); }
+    .ca-x-progress-ring[data-indeterminate] { animation: ca-progress-spin var(--ca-duration-loop) linear infinite; }
+    .ca-x-progress-tick { stroke: var(--ca-text-primary); stroke-width: 2; }
+    .ca-x-progress-middle { grid-area: 1 / 1; font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); font-variant-numeric: tabular-nums; }
+    @keyframes ca-progress-spin { to { transform: rotate(360deg); } }
+    @media (forced-colors: active) {
+      .ca-x-progress-rail { stroke: GrayText; }
+      .ca-x-progress-arc { stroke: Highlight; }
+      .ca-x-progress-tick { stroke: CanvasText; }
+    }
+
+    /* The target, placed inside the track at both ends; a body-coloured edge keeps it visible on the fill. */
+    .ca-x-progress-marker {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc((100% - var(--ca-border-width-strong)) * var(--ca-x-at));
+      inline-size: var(--ca-border-width-strong);
+      background: var(--ca-text-primary);
+      box-shadow: 0 0 0 var(--ca-border-width) var(--ca-bg-body);
+    }
+    @media (forced-colors: active) {
+      .ca-x-progress-marker { forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 var(--ca-border-width) Canvas; }
+    }
+}

@@ -3,11 +3,13 @@
   import type { Snippet } from 'svelte';
   import { ChevronDown } from '@lucide/svelte';
   import '../bare-button.css';
+  import { devWarn } from '../../utils/dev-warn.js';
+  import { untrack } from 'svelte';
 
   /** Other attributes go to the root `<section>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'class' | 'aria-labelledby'> {
-    /** Title of the section. Names the list. */
-    label: string;
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'class'> {
+    /** Title of the section. Names the list. Leave it out in a card that already has the title, with `aria-label` or `aria-labelledby`. */
+    label?: string;
     /** Number shown after the title (tabular numerals). */
     count?: number;
     /** `compact` is a 32px row, `comfortable` 36px. Set `--ca-property-row-height` to tune either. */
@@ -35,15 +37,22 @@
     actions,
     children,
     class: className = '',
+    'aria-labelledby': labelledby,
     ...rest
   }: Props = $props();
+  const header = $derived(label !== undefined || count !== undefined || !!actions);
+  if (untrack(() => !label && !rest['aria-label'] && !labelledby))
+    devWarn('property-list-name', '<PropertyList> has no name: pass `label`, or `aria-label` / `aria-labelledby`.');
 
   const uid = $props.id();
-  const shown = $derived(!collapsible || open);
+  // Without a label there is no toggle, so nothing may stay hidden.
+  const shown = $derived(!collapsible || open || label === undefined);
 </script>
 
-<section {...rest} class="ca-property-list {className}" data-density={density} aria-labelledby="{uid}-title">
+<section {...rest} class="ca-property-list {className}" data-density={density} aria-labelledby={labelledby ?? (label !== undefined ? `${uid}-title` : undefined)}>
+  {#if header}
   <header class="ca-property-list__header">
+    {#if label !== undefined}
     <svelte:element this={`h${level}`} class="ca-property-list__title" id="{uid}-title">
       {#if collapsible}
         <button
@@ -60,9 +69,11 @@
         <span class="ca-property-list__text">{label}</span>
       {/if}
     </svelte:element>
+    {/if}
     {#if count !== undefined}<span class="ca-property-list__count">{count}</span>{/if}
     {#if actions}<div class="ca-property-list__actions">{@render actions()}</div>{/if}
   </header>
+  {/if}
   <dl class="ca-property-list__rows" id="{uid}-rows" hidden={!shown}>{@render children()}</dl>
 </section>
 

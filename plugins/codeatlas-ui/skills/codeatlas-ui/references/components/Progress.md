@@ -7,25 +7,29 @@ The installed package outranks this file: `get_component("Progress")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `value?` | `number` | `0` |  |
-| `max?` | `number` | `100` |  |
-| `indeterminate?` | `boolean` | `false` |  |
-| `class?` | `string` | `''` |  |
+| `value?` | `number` |  |  |
+| `max?` | `number` |  |  |
+| `indeterminate?` | `boolean` |  |  |
+| `shape?` | `'bar' \| 'ring'` | `'bar'` | `'ring'`: a circle, for a goal inside a card; `children` is written in its middle. |
+| `class?` | `string` |  |  |
 | `label?` | `string` |  |  |
-| `size?` | `'sm' \| 'md' \| 'lg'` | `'lg'` | Bar height: `'sm'` (4px), `'md'` (6px) or `'lg'` (8px, the default). For another height set `--ca-progress-height` on the element or an ancestor; the ends stay pill-shaped. |
+| `size?` | `'sm' \| 'md' \| 'lg'` |  | Bar height: `'sm'` (4px), `'md'` (6px) or `'lg'` (8px, the default). For another height set `--ca-progress-height` on the element or an ancestor; the ends stay pill-shaped. |
 | `marker?` | `number` |  | A target on the same scale as `value`: a tick on the track, also said in the value text. |
-| `meter?` | `boolean` | `false` | A measurement against a range (`role="meter"`), not the progress of a task. Ignored while `indeterminate`. |
+| `meter?` | `boolean` |  | A measurement against a range (`role="meter"`), not the progress of a task. Ignored while `indeterminate`. |
+| `tone?` | `'brand' \| 'success' \| 'warning' \| 'error' \| 'info'` | `'brand'` | A status colour for the bar (over budget, behind, done). Colour is not the only signal: keep the number beside it. |
+
+Snippets: `children`: Ring only: what its middle says (the percent, an icon). The number for assistive technology is on the ring.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'role' \| 'aria-valuenow' \| 'aria-valuemin' \| 'aria-valuemax'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-progress` `ca-progress__indicator` `ca-progress__indicator--indeterminate` `ca-progress__track`
+Parts: `ca-progress`
 
-Internal (may change in any release): `ca-progress-shimmer` `ca-x-progress-marker`
+Internal (may change in any release): `ca-progress-spin` `ca-x-progress-arc` `ca-x-progress-marker` `ca-x-progress-middle` `ca-x-progress-rail` `ca-x-progress-ring` `ca-x-progress-tick`
 
-Variables: `--ca-bg-body` `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track` `--ca-x-at`
+Variables: `--ca-bg-body` `--ca-progress-bar` `--ca-progress-track` `--ca-x-at`
 
-Data attributes: `data-size` (`lg` `md` `sm`)
+Data attributes: `data-indeterminate`, `data-shape` (`ring`), `data-size` (`lg` `md` `sm`), `data-tone` (`error` `info` `success` `warning`)
 
-Tokens: `--ca-progress-bar` `--ca-progress-height` `--ca-progress-track`
+Tokens: `--ca-progress-bar` `--ca-progress-track`

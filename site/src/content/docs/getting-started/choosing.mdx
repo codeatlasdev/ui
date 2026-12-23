@@ -84,6 +84,7 @@ Never: build a fixed full-screen panel by hand, set `z-index` on an overlay, or 
 |---|---|---|
 | A plain table with your own markup | [`SimpleTable`](/docs/display/table/) | Sticky header, hover rows. `responsive="cards"` turns rows into cards in a narrow container. |
 | Sorting, column visibility, resizing, row groups, many columns | [`DataTable`](/docs/display/data-table/) | Import from `@codeatlasdev/ui/table`. Needs the optional peer `@tanstack/svelte-table`. |
+| A list of rows: title, a few facts, a value, a badge and actions (payments, inbox, activity, grouped phone list) | [`ListItem`](/docs/display/list-item/) in a `ListGroup` | The whole row is a link or button; actions stay separate. No row CSS. |
 | Records as dense rows with identity, a few columns and a row menu | [`RecordList`](/docs/layout/record-list/) | Re-flows to a compact two-line row on a phone. |
 | A whole index page with search, filters and paging | [`AppList`](/docs/layout/list-page/) | A page template: it holds a table or a `RecordList` in its `children` snippet. |
 | Rows that arrive over time (SSE, WebSocket, a bulk job) | [`LiveList`](/docs/display/live-list/) | Batched polite announcements, follow-the-tail that never steals focus. Needs `label`. |

@@ -10,12 +10,19 @@
   import { errorPage } from '../../i18n/groups/errorPage.js';
   import { announce } from '../../utils/announce.js';
   import ErrorPage from './ErrorPage.svelte';
+  import { describeError } from './describe-error.js';
   const t = useMessages(errorPage);
 
   /** Other attributes go to the root `<ErrorPage>`, which forwards them to its element. */
   interface Props extends Omit<ComponentProps<typeof ErrorPage>, 'onretry' | 'message' | 'title' | 'retryLabel' | 'minHeight' | 'alert' | 'class' | 'status' | 'inline' | 'hideActions' | 'children'> {
     /** Called by the retry button, e.g. `() => query.refetch()` or `invalidate`. Without it there is no button. */
     onretry?: () => void;
+    /**
+     * The failure (`query.error`): title, text and whether retry is offered then follow `error.status`
+     * (401, 403, 404, other 4xx, 5xx), offline or a network failure. `error.userMessage`, when a string,
+     * is the text shown; `error.message` never is.
+     */
+    error?: unknown;
     /** Replaces the default hint. */
     message?: string;
     /** Replaces the default title. */
@@ -29,10 +36,22 @@
     class?: string;
   }
 
-  let { onretry, message, title, retryLabel, minHeight, alert = false, class: className = '', ...rest }: Props = $props();
+  let { onretry, message, title, retryLabel, minHeight, alert = false, error, class: className = '', ...rest }: Props = $props();
+
+  const copy = $derived.by(() => {
+    const m = t().errorPage;
+    if (error === undefined || error === null)
+      return { title: m.queryTitle, hint: m.queryHint, retryable: true };
+    const { kind, retryable, sentence } = describeError(error);
+    const said =
+      kind === 'forbidden' ? { title: m.noAccessTitle, hint: m.noAccessHint }
+      : kind === 'rejected' || kind === 'unknown' ? { title: m.queryTitle, hint: m.kinds[kind] }
+      : m.kinds[kind];
+    return { title: said.title, hint: sentence ?? said.hint, retryable };
+  });
 
   $effect(() => {
-    if (!alert) announce(title ?? t().errorPage.queryTitle);
+    if (!alert) announce(title ?? copy.title);
   });
 </script>
 
@@ -40,11 +59,11 @@
   status={null}
   inline
   hideActions
-  {onretry}
+  onretry={copy.retryable ? onretry : undefined}
   {retryLabel}
   {minHeight}
   {alert}
-  title={title ?? t().errorPage.queryTitle}
-  message={message ?? t().errorPage.queryHint}
+  title={title ?? copy.title}
+  message={message ?? copy.hint}
   class={className}
 />

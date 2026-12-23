@@ -20,19 +20,26 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 | `icon?` | `IconSource` |  | Lucide icon component; size and color are managed by KpiCard |
 | `iconStyle?` | `'corner' \| 'tile'` | `'corner'` | How the icon shows: `'corner'` (default) is the bare 16px icon in the top corner; `'tile'` puts it in a tinted rounded square above the label and sets the number in the large size. Size and tint: `--ca-kpi-tile-size`, `--ca-kpi-tile-bg`. |
 | `tone?` | `'brand' \| 'success' \| 'warning' \| 'error' \| CatTone` |  | Colour of the icon and its tile: `cat-1` to `cat-8` for the kind of thing measured, or a status. A tile defaults to `brand`. |
+| `href?` | `string` |  | Where the number leads: the whole card is the link, named by `title` and described by the value. |
+| `onclick?` | `(event: MouseEvent) => void` |  | Makes the whole card a button (with `href`, runs before the navigation). `labelEnd` controls stay clickable. |
+| `linkLabel?` | `string` |  | Accessible name of that link or button. Default: `title`; keep the title inside it. |
+| `error?` | `boolean \| string` |  | The query failed: the text (yours, or "Could not load") takes the number's place, at the same height. |
+| `onretry?` | `() => void` |  | Shows a retry button beside the error. |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded card, announced as busy. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `labelEnd`: A help tip or small action right after the title, on its line: the card keeps its height.; `chart`: A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.
+Snippets: `labelEnd`: A help tip or small action right after the title, on its line: the card keeps its height.; `chart`: A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.; `footer`: Under the number and the chart: a target bar, a note.
 
-Also accepts: `Omit<ComponentProps<typeof Card>, 'title' \| 'value' \| 'format' \| 'currency' \| 'animate' \| 'unit' \| 'hint' \| 'trend' \| 'trendTone' \| 'icon' \| 'iconStyle' \| 'tone' \| 'chart' \| 'skeleton' \| 'class' \| 'elevation' \| 'gap' \| 'children'>`
+Also accepts: `Omit<ComponentProps<typeof Card>, 'title' \| 'value' \| 'format' \| 'currency' \| 'animate' \| 'unit' \| 'hint' \| 'trend' \| 'trendTone' \| 'icon' \| 'iconStyle' \| 'tone' \| 'chart' \| 'skeleton' \| 'onclick' \| 'href' \| 'class' \| 'elevation' \| 'gap' \| 'children'>`
 
 Forwards other attributes to its root element.
 
 Parts: `ca-kpi` `ca-kpi__chart` `ca-kpi__icon` `ca-kpi__inner` `ca-stat__value`
 
+Internal (may change in any release): `ca-x-stat-label-end`
+
 Variables: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-kpi-tile-tone` `--ca-stat-value-size`
 
-Data attributes: `data-compact`, `data-icon-style` (`tile`), `data-tone` (`cat-` `error` `success` `warning`)
+Data attributes: `data-compact`, `data-error`, `data-icon-style` (`tile`), `data-linked`, `data-tone` (`cat-` `error` `success` `warning`)
 
 Tokens: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size`

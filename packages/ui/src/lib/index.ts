@@ -1,9 +1,10 @@
 // ─── @codeatlasdev/ui — barrel export ────────────────────────────────────────
 // CSS — import ONCE in your root layout: '@codeatlasdev/ui/styles/global.css' (materials, themes, utilities).
+// WHICH LAYOUT: AppList → list/CRUD fullscreen (table + pagination); AppForm → create/edit form; AppSettings → side nav;
+// PageShell → dashboard, reports, free content; PageFrame → map-first apps (a panel over a live map or canvas).
 // WHICH LAYOUT TO USE:
 //   AppList → list/CRUD fullscreen (table + pagination footer); AppForm → create/edit form (sticky footer)
-//   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll)
-//   PageFrame → map-first apps: a panel over a live stage (map, canvas), reports the covered area
+//   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll); PageFrame → map-first apps (a panel over a map)
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
 export { default as AccordionItem } from "./components/Accordion/AccordionItem.svelte";
 export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelte";
@@ -307,6 +308,8 @@ export type {
 } from "./components/Layout/layout.js";
 export { default as Lightbox, type LightboxItem } from "./components/Lightbox/Lightbox.svelte";
 export { default as LiquidGlass } from "./components/LiquidGlass/LiquidGlass.svelte";
+export { default as ListGroup } from "./components/ListItem/ListGroup.svelte";
+export { default as ListItem } from "./components/ListItem/ListItem.svelte";
 export { default as LiveList } from "./components/LiveList/LiveList.svelte";
 export { default as LoadingBoundary } from "./components/LoadingBoundary/LoadingBoundary.svelte";
 export { default as LocaleSwitcher } from "./components/LocaleSwitcher/LocaleSwitcher.svelte";
@@ -417,6 +420,7 @@ export { default as Surface } from "./components/Surface/Surface.svelte";
 export { default as SurfacePanel } from "./components/SurfacePanel/SurfacePanel.svelte";
 export type { SwatchItem } from "./components/SwatchGroup/SwatchGroup.svelte";
 export { default as SwatchGroup } from "./components/SwatchGroup/SwatchGroup.svelte";
+export { default as SummaryLine } from "./components/SummaryLine/SummaryLine.svelte";
 export { default as Switch } from "./components/Switch/Switch.svelte";
 export {
 	SimpleTable,
@@ -611,27 +615,4 @@ export {
 	useUrlState,
 	writeUrlState,
 } from "./utils/index.js";
-export type { OverlayBridge, OverlayHistoryAdapter } from "./utils/overlay-history.js";
-export { bridgeOverlaysToHistory, overlayStep } from "./utils/overlay-history.js";
-export type { PerfMode, PerfPreference, PerfSignals } from "./utils/perf.js";
-export { lowPerformance } from "./utils/perf.js";
-export type { QuietHours } from "./utils/quiet-hours.js";
-export { isQuietAt, quietHours } from "./utils/quiet-hours.js";
-export type {
-	BackAction,
-	BackState,
-	ResolvedRoute,
-	RouteCommand,
-	RouteCreate,
-	RouteEntry,
-	RouteMap,
-	Routes,
-} from "./utils/routes.js";
-export { decideBack, defineRoutes } from "./utils/routes.js";
-export type { FormattedShortcut, ShortcutNames } from "./utils/shortcut.js";
-export { formatShortcut, isApplePlatform } from "./utils/shortcut.js";
-export type { CueName, SoundProp } from "./utils/sound-bus.js";
-export { soundBus } from "./utils/sound-bus.js";
-export { emitAfterGesture, hasGesture, unlockOnGesture } from "./utils/sound-gesture.js";
-export type { TabMemory, TabMemoryOptions, TabMove, TabStacks } from "./utils/tab-memory.js";
-export { createTabMemory, decideTab, tabOf } from "./utils/tab-memory.js";
+export * from "./utils/app-helpers.js";

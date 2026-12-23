@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 477,
+	"count": 480,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5083",
-			"count": 82
+			"last": "5093",
+			"count": 84
 		},
 		{
 			"slug": "navigation",
@@ -36,7 +36,7 @@
 			"slug": "layout",
 			"first": "165",
 			"last": "5095",
-			"count": 78
+			"count": 79
 		},
 		{
 			"slug": "charts",
@@ -7813,12 +7813,13 @@
 			"slug": "determinate",
 			"title": "Determinate",
 			"description": "An explicit value from 0 to max (100 by default).",
-			"summary": "Four determinate progress bars at 25, 50, 75 and 100 percent, each with a percent label.",
+			"summary": "Determinate progress bars at 25, 50, 75 and 100 percent, and one over its limit with an error tone and a target tick.",
 			"use": "Showing known completion, such as quota used or onboarding steps done.",
 			"spec": [
 				"`{#each [25, 50, 75, 100] as v}` renders one row per value",
 				"`<Progress value={v} label=\"{v} percent\" />` gives each bar an accessible label",
 				"Text `{v}%` shown beside each bar",
+				"`<Progress value={112} marker={80} meter tone=\"error\" label=\"Budget used\" />` is over budget",
 				"Column has `max-width: 480px`"
 			],
 			"tags": [
@@ -15069,14 +15070,14 @@
 			"slug": "four-cards",
 			"title": "Four cards",
 			"description": "Four across, then 2 x 2, then one column.",
-			"summary": "A KpiGrid holding four KPI cards: Revenue, Users, Growth and Uptime, each with a trend and icon.",
+			"summary": "A KpiGrid holding four KPI cards: Revenue, Users, Growth and Uptime, two of them links and one a failed query with a retry.",
 			"use": "A full-width row of headline metrics at the top of a dashboard.",
 			"spec": [
 				"`<KpiGrid>` with 4 `KpiCard` items",
-				"`<KpiCard title=\"Revenue\" value=\"$112k\" trend={18.4} icon={DollarSign} />`",
-				"`<KpiCard title=\"Users\" value=\"24.8k\" trend={12.1} icon={Users} />`",
+				"`<KpiCard title=\"Revenue\" value=\"$112k\" trend={18.4} icon={DollarSign} href=\"?open=revenue\" />`",
+				"`<KpiCard title=\"Users\" value=\"24.8k\" trend={12.1} icon={Users} href=\"?open=users\" />`",
 				"`<KpiCard title=\"Growth\" value=\"34\" unit=\"%\" trend={5.6} icon={TrendingUp} />`",
-				"`<KpiCard title=\"Uptime\" value=\"99.9\" unit=\"%\" trend={0.1} icon={Activity} />`"
+				"`<KpiCard title=\"Uptime\" value={null} hint=\"Last 30 days\" icon={Activity} error onretry={() => {}} />` (a failed query)"
 			],
 			"tags": [
 				"kpi-grid",
@@ -41397,6 +41398,82 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
+			"id": "5081",
+			"group": "layout",
+			"page": "summary-line",
+			"variant": "Today",
+			"slug": "today",
+			"title": "Today",
+			"description": "Linked parts, the empty sentence and the loading line.",
+			"summary": "One line of linked facts with a tone icon each, the empty sentence and the loading placeholder.",
+			"use": "Above a list or on a dashboard: what needs attention since the last visit, each fact linking to the filtered rows.",
+			"spec": [
+				"`parts={[` reads as one sentence",
+				"`empty` is said with no parts",
+				"`loading` keeps one line of height"
+			],
+			"tags": [
+				"summary-line",
+				"since-your-last-visit",
+				"facts",
+				"status"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"SummaryLine"
+				],
+				"aliases": [
+					"summary line",
+					"since your last visit",
+					"attention strip"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"SummaryLine"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"SummaryLine"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/layout/summary-line#today",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
 			"id": "5082",
 			"group": "display",
 			"page": "data-table",
@@ -42216,6 +42293,175 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox-group#cards",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5092",
+			"group": "display",
+			"page": "list-item",
+			"variant": "Payments",
+			"slug": "payments",
+			"title": "Payments",
+			"description": "Status dot, meta line, amount, badge and an action per row; the open one is marked.",
+			"summary": "A grouped list of payments: status dot, payee, meta line, amount, badge and a receipt button, the open one marked and a loading row.",
+			"use": "A transaction list, inbox, activity feed, search result or grouped phone list where each row has a title, a few facts, a trailing value and its own actions.",
+			"spec": [
+				"`<ListGroup label=\"Recent payments\" variant=\"inset\">` is the named list with dividers",
+				"`<ListItem title={p.payee} description={p.note}` makes the whole row the target",
+				"`leading`, `badge` and `actions` snippets stay separate from the row's own target",
+				"`<ListItem title=\"Loading\" skeleton />` keeps the row height"
+			],
+			"tags": [
+				"list",
+				"list-row",
+				"transaction-list",
+				"inbox",
+				"grouped-list",
+				"activity"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard",
+					"hover"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Badge",
+					"Button",
+					"ListGroup",
+					"ListItem",
+					"PulseDot"
+				],
+				"aliases": [
+					"list row",
+					"transaction list",
+					"inbox row",
+					"grouped list"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Badge",
+				"Button",
+				"ListGroup",
+				"ListItem",
+				"PulseDot"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Badge",
+						"Button",
+						"ListGroup",
+						"ListItem",
+						"PulseDot"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/list-item#payments",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5093",
+			"group": "display",
+			"page": "list-item",
+			"variant": "Sortable",
+			"slug": "reorderable",
+			"title": "Reorderable",
+			"description": "Drag a row or use its menu; the open one is marked.",
+			"summary": "Rows that can be reordered, with the open one marked.",
+			"use": "A list of sections or steps the user reorders and picks one of.",
+			"spec": [
+				"`<ListItem title={s.name} current={open === s.id}` marks the selected row",
+				"`<SortableList {items} label=\"Sections\" variant=\"rows\"` owns the grip and the menu"
+			],
+			"tags": [
+				"sortable-list",
+				"list",
+				"selected-row"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard",
+					"hover"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "compact",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"ListItem",
+					"SortableList"
+				],
+				"aliases": [
+					"reorderable list"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"ListItem",
+				"SortableList"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"ListItem",
+						"SortableList"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/list-item#reorderable",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{

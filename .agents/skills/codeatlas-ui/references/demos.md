@@ -467,6 +467,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5078 | Find in messages | display/find-bar | Button, FindBar, VirtualList |
 | 5079 | Dictate a message | inputs/dictation-button | DictationButton, MessageComposer |
 | 5080 | Upload, reorder and cover | inputs/file-upload | FileUpload |
+| 5081 | Today | layout/summary-line | SummaryLine |
 | 5082 | Orders list | display/data-table | Badge, Button, Drawer, PropertyList, PropertyRow, DataTable, DataTableFacetedFilter |
 | 5083 | Editable shape | display/spreadsheet-grid | SpreadsheetGrid |
 | 5084 | Matrix of states | charts/heatmap | MatrixGrid |
@@ -477,6 +478,8 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5089 | Never empty | inputs/number-field | NumberField |
 | 5090 | Bound to text | inputs/date-picker | DatePicker, DateRangePicker |
 | 5091 | Cards | inputs/checkbox-group | CheckboxGroup |
+| 5092 | Payments | display/list-item | Badge, Button, ListGroup, ListItem, PulseDot |
+| 5093 | Reorderable | display/list-item | ListItem, SortableList |
 | 5094 | Saving each item | inputs/step-wizard | StepWizard |
 | 5095 | Sign in | layout/auth-layout | AuthCard, AuthForm |
 | 5096 | On the page | inputs/combobox | Combobox |

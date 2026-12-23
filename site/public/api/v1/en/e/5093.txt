@@ -1,0 +1,23 @@
+<!-- @codeatlasdev/ui demo #5093 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/list-item#reorderable -->
+Element: #5093 Reorderable (display/list-item)
+What it shows: Rows that can be reordered, with the open one marked.
+When to use: A list of sections or steps the user reorders and picks one of.
+Spec:
+- `<ListItem title={s.name} current={open === s.id}` marks the selected row
+- `<SortableList {items} label="Sections" variant="rows"` owns the grip and the menu
+Tags: sortable-list, list, selected-row
+Needs: @codeatlasdev/ui@5.1.0
+Components: ListItem, SortableList
+Live demo: https://ui.codeatlas.com.br/docs/display/list-item#reorderable
+
+<script lang="ts">
+  import { ListItem, SortableList } from "@codeatlasdev/ui";
+  let items = $state([{ id: 'a', name: 'Cover' }, { id: 'b', name: 'Prices' }]);
+  let open = $state('a');
+</script>
+
+<SortableList {items} label="Sections" variant="rows" getId={(s) => s.id} onreorder={() => {}}>
+  {#snippet item(s)}
+    <ListItem title={s.name} current={open === s.id} chevron={false} onclick={() => (open = s.id)} />
+  {/snippet}
+</SortableList>

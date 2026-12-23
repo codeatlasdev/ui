@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 477,
+	"count": 480,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,12 +8,12 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 438,
+			"component": 441,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 31,
-			"component/display": 86,
+			"component/display": 89,
 			"component/feedback": 44,
 			"component/foundation": 19,
 			"component/input": 117,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 460,
+			"default": 463,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 296
+			"subtle": 299
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 42,
-			"hover": 86,
-			"keyboard": 348,
+			"hover": 88,
+			"keyboard": 351,
 			"none": 85,
-			"press": 304,
+			"press": 307,
 			"scroll": 25
 		},
 		"layout": {
@@ -58,28 +58,28 @@
 			"full-bleed": 6,
 			"grid": 43,
 			"overlay": 54,
-			"single-column": 159,
+			"single-column": 162,
 			"split": 21,
 			"stack": 183,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 475,
+			"both": 478,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
-			"compact": 62,
+			"compact": 65,
 			"regular": 402
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 477,
+			"css": 480,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 437,
+			"css": 440,
 			"js-light": 40
 		},
 		"component": {
@@ -101,12 +101,12 @@
 			"Avatar": 26,
 			"AvatarGroup": 2,
 			"Background": 1,
-			"Badge": 11,
+			"Badge": 12,
 			"BarChart": 5,
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 131,
+			"Button": 132,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -202,6 +202,8 @@
 			"LineChart": 5,
 			"LinkCard": 1,
 			"LiquidGlass": 1,
+			"ListGroup": 1,
+			"ListItem": 2,
 			"LiveList": 1,
 			"LoadingBoundary": 1,
 			"LocaleSwitcher": 2,
@@ -244,7 +246,7 @@
 			"Progress": 4,
 			"PropertyList": 5,
 			"PropertyRow": 5,
-			"PulseDot": 1,
+			"PulseDot": 2,
 			"RadarChart": 4,
 			"RadioGroup": 6,
 			"RangeCalendar": 2,
@@ -273,7 +275,7 @@
 			"Skeleton": 3,
 			"Slider": 7,
 			"SliderField": 1,
-			"SortableList": 2,
+			"SortableList": 3,
 			"SoundToggle": 2,
 			"Sparkline": 6,
 			"Spinner": 2,
@@ -287,6 +289,7 @@
 			"StepWizard": 1,
 			"StickyActions": 3,
 			"StrikeThrough": 1,
+			"SummaryLine": 1,
 			"Surface": 7,
 			"SwatchGroup": 2,
 			"Switch": 15,
@@ -413,7 +416,7 @@
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"overlay","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Drawer","Button","Stack"],"aliases":["bottom sheet","side panel","off canvas"],"related":["089","157","096"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-16","review":{"industry":"pending"},"id":"090","path":"feedback/drawer/Sides","title":"Left and bottom","summary":"Two drawers opened from separate buttons: a 280px left navigation drawer and a bottom sort drawer.","use":"Mobile style navigation from the left and option pickers sliding up from the bottom.","tags":["drawer","left","bottom","navigation","sort","side-panel"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","Lightbox"],"aliases":["image viewer","zoom image"],"related":["242","083"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-16","review":{"industry":"pending"},"id":"091","path":"feedback/lightbox/Basic","title":"Open from a button","summary":"A lightbox opened from a button to show a single generated SVG image.","use":"Enlarging one thumbnail or photo to full view on click.","tags":["lightbox","image","preview","modal","alt-text"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"expressive","interaction":["press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Progress","Button"],"aliases":["upload progress","progress bar"],"related":["093","094","641"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-16","review":{"industry":"pending"},"id":"092","path":"feedback/progress/Animated","title":"Animated","summary":"A progress bar that fills from 0 to 100 percent in steps of 5 every 100 ms when Start upload is clicked.","use":"Showing upload or export progress that the app updates as work completes.","tags":["progress","animated","upload","determinate","button"],"names":[]},
-		{"kind":"component","subtype":"feedback","style":["default"],"motion":"none","interaction":["none"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Progress"],"aliases":["progress bar","percent"],"related":["092","094","641"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"093","path":"feedback/progress/Determinate","title":"Determinate","summary":"Four determinate progress bars at 25, 50, 75 and 100 percent, each with a percent label.","use":"Showing known completion, such as quota used or onboarding steps done.","tags":["progress","determinate","value","percent","label"],"names":[]},
+		{"kind":"component","subtype":"feedback","style":["default"],"motion":"none","interaction":["none"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Progress"],"aliases":["progress bar","percent"],"related":["092","094","641"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"093","path":"feedback/progress/Determinate","title":"Determinate","summary":"Determinate progress bars at 25, 50, 75 and 100 percent, and one over its limit with an error tone and a target tick.","use":"Showing known completion, such as quota used or onboarding steps done.","tags":["progress","determinate","value","percent","label"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"expressive","interaction":["none"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Progress"],"aliases":["loading bar","busy"],"related":["093","092","641"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"094","path":"feedback/progress/Indeterminate","title":"Indeterminate","summary":"Two indeterminate progress bars labelled Loading and Syncing for work of unknown length.","use":"Background loading or syncing where no percentage is available.","tags":["progress","indeterminate","loading","sync","label"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Sheet","Button","Stack"],"aliases":["bottom sheet","action sheet"],"related":["096","090","089"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-16","review":{"industry":"pending"},"id":"095","path":"feedback/sheet/Footer","title":"Footer and swipeToDismiss","summary":"A bottom sheet titled Sessions with a footer button, opened with swipe to dismiss on or off.","use":"Mobile sheets with a pinned primary action that sometimes must not be dismissed by dragging.","tags":["sheet","footer","swipe-to-dismiss","bottom-sheet","mobile"],"names":[]},
 		{"kind":"component","subtype":"feedback","style":["default"],"motion":"subtle","interaction":["drag","press","keyboard"],"layout":"overlay","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Sheet","Button","Stack"],"aliases":["bottom sheet","swipe to dismiss","account switcher"],"related":["095","090"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-10-16","review":{"industry":"pending"},"id":"096","path":"feedback/sheet/Swipe","title":"Swipe to dismiss","summary":"A sheet titled Switch session with a description and a list of eight accounts that close it on click.","use":"Mobile account or option pickers that slide up and can be dragged down to dismiss.","tags":["sheet","swipe","bottom-sheet","account-switcher","list","mobile"],"names":[]},
@@ -498,7 +501,7 @@
 		{"kind":"component","subtype":"layout","style":["default","bento"],"motion":"none","interaction":["none"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["KpiCard","KpiGrid"],"aliases":["metric card","dashboard stat","trend indicator"],"related":["176","177","178","984"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"175","path":"layout/kpi-card/Metrics","title":"Basic metrics","summary":"Three KPI cards with title, value, an optional unit, a positive or negative trend and an icon, inside a KpiGrid.","use":"Dashboard headline numbers such as revenue, users and conversion with their period-over-period change.","tags":["kpi-card","kpi-grid","metrics","trend","dashboard","unit","icon"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default","bento"],"motion":"none","interaction":["none"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["KpiCard","KpiGrid"],"aliases":["falling is good","churn metric","inverted trend"],"related":["984","175","177"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"176","path":"layout/kpi-card/NegativeTrend","title":"Negative trend","summary":"Two KPI cards whose trends fall and are good news (`trendTone=\"positive-down\"`), one with an icon and one without.","use":"Metrics where a falling number is good news, such as churn rate and response time.","tags":["kpi-card","kpi-grid","negative-trend","metrics","churn","unit"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default","bento"],"motion":"none","interaction":["none"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["KpiCard","KpiGrid"],"aliases":["plain metric","value only","stat without delta"],"related":["175","179","642"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"177","path":"layout/kpi-card/NoTrend","title":"Without trend","summary":"Three KPI cards without a trend value, one with an icon and two plain.","use":"Snapshot counters, such as orders today or error rate, that have no comparison period.","tags":["kpi-card","kpi-grid","no-trend","metrics","counters","unit"],"names":[]},
-		{"kind":"component","subtype":"layout","style":["bento","default"],"motion":"none","interaction":["none"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["KpiCard","KpiGrid"],"aliases":["four metrics","dashboard row","stat grid"],"related":["179","175","187"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"178","path":"layout/kpi-grid/Four","title":"Four cards","summary":"A KpiGrid holding four KPI cards: Revenue, Users, Growth and Uptime, each with a trend and icon.","use":"A full-width row of headline metrics at the top of a dashboard.","tags":["kpi-grid","kpi-card","dashboard","metrics","four-columns","grid"],"names":[]},
+		{"kind":"component","subtype":"layout","style":["bento","default"],"motion":"none","interaction":["none"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["KpiCard","KpiGrid"],"aliases":["four metrics","dashboard row","stat grid"],"related":["179","175","187"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"178","path":"layout/kpi-grid/Four","title":"Four cards","summary":"A KpiGrid holding four KPI cards: Revenue, Users, Growth and Uptime, two of them links and one a failed query with a retry.","use":"A full-width row of headline metrics at the top of a dashboard.","tags":["kpi-grid","kpi-card","dashboard","metrics","four-columns","grid"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["bento","default"],"motion":"none","interaction":["none"],"layout":"grid","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["KpiCard","KpiGrid"],"aliases":["three metrics","odd count","uneven grid"],"related":["178","175","177"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"179","path":"layout/kpi-grid/Odd","title":"Three cards","summary":"A KpiGrid holding three KPI cards to show how the grid lays out an odd number of items.","use":"Dashboards with three headline metrics, where the grid should still look balanced.","tags":["kpi-grid","kpi-card","odd","three-columns","dashboard","grid"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["none"],"layout":"stack","colorMode":"both","density":"airy","tech":["css"],"cost":"css","components":["Container","Section","Stack","Card"],"aliases":["page container","section wrapper","pricing plans"],"related":["181","182","187"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"180","path":"layout/layout-primitives/Page","title":"Container and Section","summary":"A Container and Section holding a Stack of two plan cards, showing the page-level layout primitives.","use":"Structuring a marketing or settings page with a centered container, a labelled section and stacked cards.","tags":["container","section","stack","card","layout","page","heading-level"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"none","interaction":["none"],"layout":"grid","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Grid","Box"],"aliases":["breakpoints","responsive columns","media query grid"],"related":["180","182","178"],"a11y":{"reducedMotion":true,"keyboard":false},"added":"2026-10-16","review":{"industry":"pending"},"id":"181","path":"layout/layout-primitives/Responsive","title":"Responsive Grid","summary":"A Grid with responsive column counts and gaps holding eight numbered cells.","use":"Card galleries and dashboards that go from one column on phones to four on large screens.","tags":["grid","responsive","columns","gap","breakpoints","box","layout"],"names":[]},
@@ -783,6 +786,7 @@
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FindBar","VirtualList"],"aliases":["find in page","search in chat","match highlight"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5078","path":"display/find-bar/Messages","title":"Find in messages","summary":"A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.","use":"A long chat, log or document where the browser's own find only sees the rows on screen.","tags":["find","search","highlight","chat","virtual list"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","drag","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["FileUpload"],"aliases":["upload to s3","presigned upload","attachments","image gallery"],"related":["021"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5080","path":"inputs/file-upload/Upload","title":"Upload, reorder and cover","summary":"A FileUpload that sends each photo, shows progress and keeps a reorderable gallery with a cover.","use":"Product photos, banners and attachments that go to a server or a signed URL.","tags":["file-upload","upload","progress","gallery","reorder","camera"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["SummaryLine"],"aliases":["summary line","since your last visit","attention strip"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5081","path":"layout/summary-line/Today","title":"Today","summary":"One line of linked facts with a tone icon each, the empty sentence and the loading placeholder.","use":"Above a list or on a dashboard: what needs attention since the last visit, each fact linking to the filtered rows.","tags":["summary-line","since-your-last-visit","facts","status"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press","hover"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","Button","DataTable","DataTableFacetedFilter","Drawer","PropertyList","PropertyRow"],"aliases":["orders list","admin list","server side table"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5082","path":"display/data-table/Orders","title":"Orders list","summary":"An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.","use":"A server-paged list screen such as orders, invoices or tickets.","tags":["orders-list","server-table","url-state","bulk-actions","totals"],"names":[]},
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["SpreadsheetGrid"],"aliases":["editable table add column"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5083","path":"display/spreadsheet-grid/Editable","title":"Editable shape","summary":"A price table whose rows and columns the user adds, removes, renames, moves and highlights.","use":"A reference table people maintain by hand: price lists, size tables, rate cards.","tags":["spreadsheet","editable-table","add-column","add-row","price-table"],"names":["Spreadsheet grid","Price table","Grade de planilha","Tabela de preços"]},
 		{"kind":"component","subtype":"chart","style":["default"],"motion":"subtle","interaction":["press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["MatrixGrid"],"aliases":["cohort table","day strip","goal grid"],"related":["198","200","205"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5084","path":"charts/heatmap/Grid","title":"Matrix of states","summary":"A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.","use":"A goal grid or daily status strip where a click opens the detail.","tags":["matrix-grid","cohort","day-strip","goal","status","selection"],"names":[]},
@@ -793,6 +797,8 @@
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["NumberField"],"aliases":["required number","limits"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5089","path":"inputs/number-field/Required","title":"Never empty","summary":"A number field that never ends up empty.","use":"A limit that must always hold a number.","tags":["number-field","required number","limits","keep value"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DatePicker","DateRangePicker"],"aliases":["iso string","date range"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5090","path":"inputs/date-picker/IsoStrings","title":"Bound to text","summary":"Date fields that take and answer ISO strings.","use":"Forms of an app whose API sends dates as text.","tags":["date-picker","iso string","date range","json api"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["CheckboxGroup"],"aliases":["option cards","multiple choice"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5091","path":"inputs/checkbox-group/Cards","title":"Cards","summary":"Multiple choice cards with price, description and a reason on the one that is sold out.","use":"Buying extras or formats where each option has a price.","tags":["checkbox-group","option cards","multiple choice","price cards"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","keyboard","hover"],"layout":"single-column","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["Badge","Button","ListGroup","ListItem","PulseDot"],"aliases":["list row","transaction list","inbox row","grouped list"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5092","path":"display/list-item/Payments","title":"Payments","summary":"A grouped list of payments: status dot, payee, meta line, amount, badge and a receipt button, the open one marked and a loading row.","use":"A transaction list, inbox, activity feed, search result or grouped phone list where each row has a title, a few facts, a trailing value and its own actions.","tags":["list","list-row","transaction-list","inbox","grouped-list","activity"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["press","keyboard","hover"],"layout":"single-column","colorMode":"both","density":"compact","tech":["css"],"cost":"css","components":["ListItem","SortableList"],"aliases":["reorderable list"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5093","path":"display/list-item/Sortable","title":"Reorderable","summary":"Rows that can be reordered, with the open one marked.","use":"A list of sections or steps the user reorders and picks one of.","tags":["sortable-list","list","selected-row"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["StepWizard"],"aliases":["step list","async add"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5094","path":"inputs/step-wizard/ListSave","title":"Saving each item","summary":"A list step that saves each item, keeps what was typed on a refusal and adds a field as the person types.","use":"Order and proposal wizards whose lines are saved to a server one at a time.","tags":["step-wizard","step list","async add","wizard"],"names":[]},
 		{"kind":"component","subtype":"layout","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["AuthCard","AuthForm"],"aliases":["login page","sign in form"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5095","path":"layout/auth-layout/SignIn","title":"Sign in","summary":"A sign-in card: a provider button, email and password, a refusal shown under its field and links to reset or register.","use":"The sign-in screen of an app, inside AuthLayout.","tags":["auth","sign-in","login","form","password"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Combobox"],"aliases":["listbox","inline list"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5096","path":"inputs/combobox/Inline","title":"On the page","summary":"A searchable list kept on the page, with 200 virtualised options.","use":"A long catalogue beside its result, or a full step on a phone.","tags":["combobox","listbox","inline list","searchable list"],"names":[]},

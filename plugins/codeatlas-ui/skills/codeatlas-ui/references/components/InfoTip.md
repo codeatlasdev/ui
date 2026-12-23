@@ -9,16 +9,19 @@ InfoTip: an (i) button that explains a term or a number. Unlike a Tooltip it als
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `content` | `string` |  | The explanation. Plain text. |
+| `content?` | `string` |  | The explanation. Plain text. |
+| `link?` | `{ href: string; label: string }` |  | A "learn more" link under the text. It makes the tip a popover: opened by click, Escape closes it. |
 | `label?` | `string` |  | Accessible name of the button. Default: "More information" from the i18n catalog. |
 | `side?` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |  |
 | `class?` | `string` | `''` |  |
+
+Snippets: `children`: Rich content under the text (also a popover).
 
 Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'type' \| 'aria-label'>`
 
 Forwards other attributes to `<button>`.
 
-Parts: `ca-info-tip` `ca-info-tip-content`
+Parts: `ca-info-tip` `ca-info-tip-content` `ca-info-tip__rich`
 
 Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
 

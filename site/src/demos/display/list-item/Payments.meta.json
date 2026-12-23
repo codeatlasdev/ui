@@ -1,0 +1,36 @@
+{
+	"summary": "A grouped list of payments: status dot, payee, meta line, amount, badge and a receipt button, the open one marked and a loading row.",
+	"use": "A transaction list, inbox, activity feed, search result or grouped phone list where each row has a title, a few facts, a trailing value and its own actions.",
+	"spec": [
+		"`<ListGroup label=\"Recent payments\" variant=\"inset\">` is the named list with dividers",
+		"`<ListItem title={p.payee} description={p.note}` makes the whole row the target",
+		"`leading`, `badge` and `actions` snippets stay separate from the row's own target",
+		"`<ListItem title=\"Loading\" skeleton />` keeps the row height"
+	],
+	"tags": ["list", "list-row", "transaction-list", "inbox", "grouped-list", "activity"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard", "hover"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "compact",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Badge", "Button", "ListGroup", "ListItem", "PulseDot"],
+		"aliases": ["list row", "transaction list", "inbox row", "grouped list"],
+		"related": [],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

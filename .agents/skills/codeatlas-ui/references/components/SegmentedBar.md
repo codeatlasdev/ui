@@ -14,12 +14,21 @@ SegmentedBar: one bar split into parts of a whole (payment methods, status mix),
 | `percent?` | `boolean` | `true` | Show each part's share of the whole after its value. Default true. |
 | `label?` | `string` |  | Accessible name of the list, and the start of the bar's name without it. |
 | `legend?` | `boolean` | `true` | Show the list under the bar. Without it the bar's name says each part, value and share. Default true. |
+| `onselect?` | `(item: SegmentedBarItem) => void` |  | A part was picked. The list rows become buttons (the keyboard path) and the segments take the pointer. |
+| `showValue?` | `boolean` | `false` | Writes each share inside its segment, where it fits; a segment too narrow shows none. |
+| `max?` | `number` |  | End of the scale (a budget, a capacity): the bar is filled only up to the parts. Default: their sum, or the highest mark. |
+| `marks?` | `{ label: string; value: number }[]` | `[]` | Targets on the same scale as the parts, drawn as ticks and listed under them. |
+| `labelAt?` | `number` |  | Index of the mark written above the bar. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onselect'>`
 
 Forwards other attributes to `<div>`.
 
 Parts: `ca-segmented-bar` `ca-segmented-bar__bar` `ca-segmented-bar__item` `ca-segmented-bar__list` `ca-segmented-bar__name` `ca-segmented-bar__pct` `ca-segmented-bar__seg` `ca-segmented-bar__swatch` `ca-segmented-bar__value`
 
-Variables: `--ca-seg-color` `--ca-seg-grow`
+Internal (may change in any release): `ca-x-seg-label` `ca-x-seg-mark` `ca-x-seg-rest` `ca-x-seg-row` `ca-x-seg-scale` `ca-x-seg-tick` `ca-x-seg-value`
+
+Variables: `--ca-bg-body` `--ca-seg-color` `--ca-seg-grow` `--ca-x-at`
+
+Data attributes: `data-chosen`, `data-end`, `data-scaled`, `data-values`

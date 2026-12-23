@@ -37,6 +37,16 @@ import InvoicesSrc from "~/demos/feedback/boundary/Invoices.svelte?raw";
 - **Reload with data.** While a reload runs the previous `data` stays, and `Boundary` keeps showing it (busy, no skeleton), so refreshing moves nothing.
 - Reload when an input changes with `$effect(() => { id; invoices.reload(); })`.
 
+## A query library
+
+`query` takes any result with `data`, `error`, `isPending` and `refetch()`, a TanStack Query result as it is. Data on screen stays while it refetches and when a refetch fails. `emptyWhen` says what empty means for data that is not an array, and the default error state is a [`QueryError`](/docs/layout/error-page/) for that error, titled by `errorTitle`.
+
+```svelte
+<Boundary query={invoice} shape="record:4" errorTitle="Couldn't load the invoice">
+  {#snippet children(data)}<Invoice {data} />{/snippet}
+</Boundary>
+```
+
 ## Loading
 
 While the first load runs the region is `role="group"` with `aria-busy="true"` and a name ("Loading…", `label` replaces it). The skeleton is built from `shape` and holds the final geometry from the first frame; it only paints after `delay` (1000 ms): under about a second progress is noise, beyond it the user needs a sign that something is happening (Miller 1968; Card et al. 1991, via NN/g). Skeleton and spinner do not differ in measured speed (Mejtoft et al. 2018), so the reason to use a skeleton is that nothing moves when the content arrives.
@@ -58,7 +68,10 @@ Never size the placeholder in `vh`: it is wrong on every screen but one. Rows ar
 [`LoadingBoundary`](/docs/navigation/loading-boundary/) wraps content that suspends on `await` (needs `experimental.async`) and knows nothing about the result. `Boundary` follows a `createResource` you own, so it can draw empty and error and pass the data to its content. Use one per region.
 
 <Props for="Boundary" rows={[
-  { name: "resource", type: "Resource<T>", description: "From `createResource`." },
+  { name: "resource", type: "Resource<T>", description: "From `createResource`. Pass this or `query`." },
+  { name: "query", type: "{ data, error, isPending, refetch() }", description: "A query result (TanStack Query)." },
+  { name: "emptyWhen", type: "(data: T) => boolean", description: "With `query`: the data has nothing to show. Default: an empty array, Set or Map." },
+  { name: "errorTitle", type: "string", description: "Title of the default error state." },
   { name: "children", type: "Snippet<[T]>", description: "The content, given the data." },
   { name: "shape", type: "'list:N' | 'record:N' | 'cards:N'", default: "'list:3'", description: "Final shape of the content; the skeleton takes it." },
   { name: "empty", type: "Snippet", description: "Shown for an empty collection and announced. Without it a collection warns in dev." },

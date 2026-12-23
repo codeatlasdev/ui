@@ -1,0 +1,98 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* SegmentedBar: the bar, its marks and its list. */
+    .ca-segmented-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-space-3);
+      min-width: 0;
+    }
+    .ca-segmented-bar__bar {
+      display: flex;
+      gap: var(--ca-space-0-5);
+      height: var(--ca-space-3);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-outline-default);
+      overflow: hidden;
+    }
+    .ca-x-seg-scale { position: relative; }
+    .ca-segmented-bar__bar[data-scaled] { gap: 0; }
+    .ca-x-seg-rest { flex: var(--ca-seg-grow) 1 0; }
+    .ca-x-seg-mark, .ca-x-seg-tick { inline-size: var(--ca-border-width-strong); background: var(--ca-text-secondary); }
+    .ca-x-seg-mark { position: absolute; inset-block-end: calc(-1 * var(--ca-space-1)); block-size: calc(var(--ca-space-3) + 2 * var(--ca-space-1)); inset-inline-start: calc((100% - var(--ca-border-width-strong)) * var(--ca-x-at)); box-shadow: 0 0 0 var(--ca-border-width) var(--ca-bg-body); }
+    .ca-x-seg-tick { block-size: var(--ca-space-3); justify-self: center; }
+    .ca-x-seg-mark[data-chosen], .ca-x-seg-tick[data-chosen] { inline-size: calc(2 * var(--ca-border-width-strong)); background: var(--ca-text-primary); }
+    .ca-x-seg-label { display: block; box-sizing: border-box; max-inline-size: 50%; margin-inline-start: calc(100% * var(--ca-x-at)); margin-block-end: var(--ca-space-1-5); font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); overflow-wrap: anywhere; }
+    .ca-x-seg-label[data-end] { margin-inline-start: auto; margin-inline-end: calc(100% * (1 - var(--ca-x-at))); inline-size: fit-content; text-align: end; }
+    @media (forced-colors: active) { .ca-x-seg-mark, .ca-x-seg-tick { forced-color-adjust: none; background: CanvasText; } }
+    .ca-segmented-bar__seg {
+      flex: var(--ca-seg-grow) 1 0;
+      min-width: var(--ca-space-0-5);
+      background: var(--ca-seg-color, var(--ca-brand-main));
+    }
+    .ca-segmented-bar__list {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      column-gap: var(--ca-space-2);
+      row-gap: var(--ca-space-1-5);
+      align-items: center;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .ca-segmented-bar__item {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: center;
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-text-primary);
+    }
+    .ca-x-seg-row {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: center;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      text-align: start;
+      border-radius: var(--ca-radius-xs);
+    }
+    button.ca-x-seg-row:hover { background: var(--ca-action-hover); }
+    button.ca-segmented-bar__seg { padding: 0; border: 0; }
+    button.ca-segmented-bar__seg:hover { filter: brightness(1.12); }
+    button.ca-segmented-bar__seg { --ca-focus-offset: calc(-1 * var(--ca-border-width-strong)); }
+    /* The share sits on its own chip, so it reads on any segment colour; a segment under 3rem shows none. */
+    .ca-segmented-bar__bar[data-values] { height: var(--ca-space-6); }
+    .ca-segmented-bar__bar[data-values] .ca-segmented-bar__seg { container-type: inline-size; display: grid; place-items: center; }
+    .ca-x-seg-value { display: none; padding: 0 var(--ca-space-1); border-radius: var(--ca-radius-xs); background: var(--ca-surface-overlay); color: var(--ca-text-primary); font-size: var(--ca-font-size-micro); font-variant-numeric: tabular-nums; line-height: var(--ca-line-height-snug); }
+    @container (min-width: 3rem) { .ca-x-seg-value { display: block; } }
+    @media (forced-colors: active) {
+      .ca-segmented-bar__seg { forced-color-adjust: none; outline: var(--ca-border-width) solid CanvasText; }
+      .ca-segmented-bar__swatch { forced-color-adjust: none; }
+    }
+    .ca-segmented-bar__swatch {
+      width: var(--ca-space-2-5);
+      height: var(--ca-space-2-5);
+      border-radius: var(--ca-radius-xs);
+      background: var(--ca-seg-color, var(--ca-brand-main));
+    }
+    .ca-segmented-bar__name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ca-segmented-bar__value,
+    .ca-segmented-bar__pct {
+      white-space: nowrap;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+    .ca-segmented-bar__value { font-weight: var(--ca-font-weight-semibold); }
+    .ca-segmented-bar__pct { color: var(--ca-text-secondary); min-width: 4ch; }
+}

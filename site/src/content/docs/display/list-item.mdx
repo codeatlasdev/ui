@@ -1,0 +1,60 @@
+---
+title: ListItem
+description: "List rows: leading visual, title, meta, value, badge and actions."
+group: Display
+order: 41
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Payments from "~/demos/display/list-item/Payments.svelte";
+import PaymentsSrc from "~/demos/display/list-item/Payments.svelte?raw";
+import Sortable from "~/demos/display/list-item/Sortable.svelte";
+import SortableSrc from "~/demos/display/list-item/Sortable.svelte?raw";
+
+```svelte
+<script>
+  import { ListGroup, ListItem } from "@codeatlasdev/ui";
+</script>
+
+<ListGroup label="Recent payments">
+  <ListItem title="Northwind Traders" meta={["Transfer", "May 2"]} value="$1,240.00" href="/payments/1" />
+</ListGroup>
+```
+
+One row shape for transaction lists, inboxes, activity, search results and grouped phone lists. With `href` or `onclick` the whole row is the target; `actions` and links inside `description` stay separate controls. When the value and badge do not fit beside the text they drop under it, and on a narrow row the actions take their own line. For columns that line up across rows use [`RecordList`](/docs/layout/record-list/) or [`DataTable`](/docs/display/data-table/).
+
+A `ListItem` inside a `ListGroup` is an `<li>`; anywhere else (a `SortableList` row) it is a `<div>`.
+
+<Demo title="Payments" description="Status dot, meta line, amount, badge and an action per row; the open one is marked." src={PaymentsSrc}><Payments client:visible /></Demo>
+
+## Reorderable rows
+
+Inside a [`SortableList`](/docs/foundation/drag-and-drop/) the grip and the move menu are the list's; `current` marks the open row.
+
+<Demo title="Reorderable" description="Drag a row or use its menu; the open one is marked." src={SortableSrc}><Sortable client:visible /></Demo>
+
+<Props for="ListItem" rows={[
+  { name: "title", type: "string | Snippet", description: "Names the row and its link or button. Required." },
+  { name: "description", type: "string | Snippet", description: "A line under the title; may hold a text link." },
+  { name: "meta", type: "(string | null | undefined)[]", description: "Short facts on one line; empty ones are left out." },
+  { name: "value", type: "string", description: "Trailing value." },
+  { name: "valueHint", type: "string", description: "A line under the value." },
+  { name: "tone", type: "'info' | 'success' | 'warning' | 'error'", description: "Colors the value; in a row without one, the description." },
+  { name: "href", type: "string", description: "The row is a link." },
+  { name: "onclick", type: "(event: MouseEvent) => void", description: "The row is a button." },
+  { name: "current", type: "boolean", default: "false", description: "The row that is open: `aria-current` and a fill." },
+  { name: "chevron", type: "boolean", description: "Default on for a link or button row." },
+  { name: "skeleton", type: "boolean", default: "false", description: "A placeholder row." },
+  { name: "leading", type: "Snippet", description: "Icon, avatar or status dot." },
+  { name: "badge", type: "Snippet", description: "Beside the value." },
+  { name: "actions", type: "Snippet", description: "Buttons of the row." },
+  { name: "children", type: "Snippet", description: "Anything else under the meta line." },
+  { name: "class", type: "string", description: "Extra class names." },
+]} />
+
+<Props for="ListGroup" title="ListGroup props" rows={[
+  { name: "label", type: "string", description: "Visible heading that names the list." },
+  { name: "variant", type: "'plain' | 'inset' | 'cards'", default: "'plain'", description: "Dividers, a bordered box, or a card per row." },
+  { name: "children", type: "Snippet", description: "The rows. Required." },
+  { name: "class", type: "string", description: "Extra class names." },
+]} />

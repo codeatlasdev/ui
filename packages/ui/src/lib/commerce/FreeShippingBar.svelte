@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from "svelte/elements";
-	import Progress from "../components/Progress/Progress.svelte";
+	import ProgressBar from "../components/Progress/ProgressBar.svelte";
 	import { commerce } from "../i18n/groups/commerce.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 	import { announce } from "../utils/announce.js";
@@ -50,7 +50,7 @@
 
 <div {...rest} class="ca-free-shipping {className}" data-reached={progress.reached ? "" : undefined}>
 	<p class="ca-free-shipping__text">{message}</p>
-	<Progress
+	<ProgressBar
 		size="md"
 		value={Math.round(progress.ratio * 100)}
 		label={t().commerce.freeShippingLabel}
