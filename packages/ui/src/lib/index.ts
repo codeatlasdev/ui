@@ -32,6 +32,7 @@ export { default as RailIcon } from "./components/AppShell/RailIcon.svelte";
 export { default as RailList } from "./components/AppShell/RailList.svelte";
 export { default as RailMore } from "./components/AppShell/RailMore.svelte";
 export { default as RailTooltip } from "./components/AppShell/RailTooltip.svelte";
+export { default as NavTooltip } from "./components/AppShell/NavTooltip.svelte";
 export { default as RouteHeader } from "./components/AppShell/RouteHeader.svelte";
 export { default as SectionGroup } from "./components/AppShell/SectionGroup.svelte";
 export { default as ShellContext } from "./components/AppShell/ShellContext.svelte";

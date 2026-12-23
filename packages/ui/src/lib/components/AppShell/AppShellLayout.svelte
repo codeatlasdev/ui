@@ -3,7 +3,7 @@
   import { setContext, type Component, type Snippet } from 'svelte';
   import { Spring } from 'svelte/motion';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
-  import type { Navigate, NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
+  import type { Navigate, NavExtras, NavModule, NavMoreGroup, NavMoreSheetProps, PanelOverride, PanelSlotContext, NavTooltipProps, RailMoreProps, RailTooltipProps, SidebarNavProps } from './types.js';
   import { clampPanelWidth, firstModulePath, matchModuleIndex, PANEL_WIDTH } from './types.js';
   import { findActiveItem, leafCount } from './nav-tree.js';
   import { readShellState, shellScript, writeShellState } from './shell-state.js';
@@ -112,6 +112,11 @@
      * the floating layer is only bundled by apps that use it.
      */
     railTooltip?: Component<RailTooltipProps>;
+    /**
+     * Pass the exported `NavTooltip` to show a panel or sidebar row's `description` (and `shortcut`) on hover and
+     * keyboard focus. Without it the description is still the link's accessible description.
+     */
+    panelItemTooltip?: Component<NavTooltipProps>;
     /**
      * How the desktop navigation is laid out; below the mobile breakpoint every mode is the mobile header and
      * the bottom navigation, from the same `modules`.
@@ -310,6 +315,7 @@
     panelOverride = $bindable(null),
     railOverflow,
     railTooltip,
+    panelItemTooltip,
     navigation = 'rail',
     scroll = 'shell',
     sidebarWidth = 264,
@@ -461,7 +467,7 @@
   const pageStage = new PageStage(() => !!stage);
   let stageHidden = $derived(!stageVisible || pageStage.hidden);
 
-  setContext<NavExtras>('appshell-nav-extras', { get reorder() { return reorder; }, get itemMenu() { return itemMenu; } });
+  setContext<NavExtras>('appshell-nav-extras', { get reorder() { return reorder; }, get itemMenu() { return itemMenu; }, get itemTooltip() { return panelItemTooltip; } });
 
   setContext('appshell', {
     get panelOpen()  { return panelVisible; },

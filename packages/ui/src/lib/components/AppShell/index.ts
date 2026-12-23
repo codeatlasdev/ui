@@ -17,6 +17,7 @@ export type {
 	PanelOverride,
 	PanelSlotContext,
 	RailMoreProps,
+	NavTooltipProps,
 	RailTooltipProps,
 } from "./types.js";
 export {

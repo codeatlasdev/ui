@@ -429,7 +429,7 @@ function writeDraft(key: string, text: string): void
 | `MotionCtx` | `interface MotionCtx { playing: boolean; reduced: boolean; takeover(): void; play(): void; pause(): void; cycle: number; }` | What a motion demo receives from `MotionStage`. Demos render from this and never run their own timers. |
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
 | `NavDestination` | `interface NavDestination { label: string; href: string; icon: IconComponent; shortLabel?: string; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | A destination of the bottom bar that is a route: a real link, active by route prefix (`BottomNav.destinations`). |
-| `NavExtras` | `interface NavExtras { reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
+| `NavExtras` | `interface NavExtras { itemTooltip?: Component<NavTooltipProps>; reorder?: Component<NavReorderProps>; itemMenu?: Component<{ label: string; actions: Snippet }>; }` | Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. |
 | `NavItem` | `interface NavItem { id: string; label: string; icon: IconComponent; path: string; badge?: number; badgeLabel?: string; badgeTone?: NavBadgeTone; tone?: CatTone; count?: number; color?: string; leading?: Snippet; actions?: Snippet; isNew?: boolean; shortcut?: string; description?: string; }` |  |
 | `NavModule` | `interface NavModule { id: string; label: string; fullLabel?: string; shortLabel?: string; icon: IconComponent; basePath: string; group?: string; tone?: CatTone; shortcut?: string; description?: string; primary?: boolean; moreOnly?: boolean; pathPrefixes?: string[]; items: (NavItem \| NavSection)[]; onReorder?: (e: NavReorderEvent) => void; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` |  |
 | `NavMoreGroup` | `interface NavMoreGroup { title?: string; rows: NavMoreRow[]; sections?: { title: string; rows: NavMoreRow[] }[]; }` | A titled list of rows in the "More" sheet (`BottomNav.groups`). |
@@ -439,6 +439,7 @@ function writeDraft(key: string, text: string): void
 | `NavReorderEvent` | `interface NavReorderEvent { id: string; from: number; to: number; }` | A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. |
 | `NavReorderProps` | `interface NavReorderProps { items: NavItem[]; onReorder: (e: NavReorderEvent) => void; label: string; isActive: (item: NavItem) => boolean; }` | Props of the opt-in `NavReorder` list (see `NavExtras.reorder`). |
 | `NavSection` | `interface NavSection { label?: string; collapsible?: boolean; defaultOpen?: boolean; items: NavItem[]; onReorder?: (e: NavReorderEvent) => void; }` |  |
+| `NavTooltipProps` | `interface NavTooltipProps { dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `NavTooltip` (see `AppShellLayout.panelItemTooltip`). |
 | `PanelOverride` | `interface PanelOverride { id: string; icon?: IconComponent; label: string; content: Snippet<[{ close: () => void }]>; }` | Panel content that replaces the module's header, list and footer (`AppShellLayout.panelOverride`): an account panel, a profile, settings. It opens and closes without changing the route. |
 | `PanelSlotContext` | `interface PanelSlotContext { module: NavModule; }` | What `panelHeader` and `panelFooter` receive: the module the panel is showing. |
 | `PasswordScore` | `type PasswordScore = 0 \| 1 \| 2 \| 3;` | 0 = empty, 1 = weak, 2 = fair, 3 = strong. |
@@ -789,6 +790,7 @@ function writeDraft(key: string, text: string): void
 
 | Field | Type | Notes |
 |---|---|---|
+| `itemTooltip?` | `Component<NavTooltipProps>` |  |
 | `reorder?` | `Component<NavReorderProps>` |  |
 | `itemMenu?` | `Component<{ label: string; actions: Snippet }>` |  |
 
@@ -900,6 +902,13 @@ function writeDraft(key: string, text: string): void
 | `defaultOpen?` | `boolean` | Starts open (`true`) or closed (`false`) until the user toggles it. Unset follows `AppShellLayout`'s `sectionsDefaultOpen` (open by default). The section holding the current page always opens. |
 | `items` | `NavItem[]` |  |
 | `onReorder?` | `(e: NavReorderEvent) => void` | Makes the items of this section reorderable: each row gets a grip (mouse, touch press-and-hold and keyboard through `useDnd`). Needs `reorder={NavReorder}` on `AppShellLayout` (opt-in, so the drag engine is only bundled by apps that reorder). The shell never reorders `items` itself; commit the move in your state, the new order flows back in. Not called when the drop lands where it started. |
+
+### NavTooltipProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `dock` | `HTMLElement \| null` | The element that holds the rows. |
+| `delay?` | `number` | Hover delay in ms. @default 400 |
 
 ### PanelOverride
 

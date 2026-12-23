@@ -5,6 +5,7 @@
   import { DEV } from 'esm-env';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
+  import Kbd from '../Kbd/Kbd.svelte';
   import { capCount, compactCount } from './count.js';
   import { routeLink } from '../../utils/route-link.js';
   import type { NavExtras, NavItem, SidebarState } from './types.js';
@@ -26,6 +27,8 @@
   }
 
   let { item, isActive, href, grip = false, describedby, class: className = '', ...rest }: Props = $props();
+
+  const uid = $props.id();
 
   // A toned badge needs its meaning as text (#1176). DEV comes from esm-env, like Image's checks.
   if (DEV) $effect(() => { if (item.badge && item.badge > 0) warnToneLabel('NavItem', item); });
@@ -56,6 +59,9 @@
     {href}
     class="ca-nav-item__link" data-tone={item.tone}
     aria-current={isActive ? 'page' : undefined}
+    aria-describedby={item.description ? `${uid}-desc` : undefined}
+    data-ca-description={item.description}
+    data-ca-shortcut={item.shortcut}
     onclick={(e) => routeLink(e, shell?.navigate, 'link')}
   >
     {#if item.leading}
@@ -85,7 +91,9 @@
       <span class="ca-nav-item__dot" aria-hidden="true"></span>
       <span class="ca-sr-only">{t().appShell.new}</span>
     {/if}
+    {#if item.shortcut}<span class="ca-nav-item__shortcut" aria-hidden="true"><Kbd>{item.shortcut}</Kbd></span>{/if}
   </a>
+  {#if item.description}<span class="ca-sr-only" id="{uid}-desc">{item.description}</span>{/if}
   {#if item.actions && extras?.itemMenu}
     {@const Menu = extras.itemMenu}
     <span class="ca-nav-item__actions">
@@ -146,6 +154,9 @@
       padding-left: var(--ca-space-1);
     }
     .ca-nav-item__link, .ca-nav-item__grip { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
+
+    .ca-nav-item__shortcut { flex-shrink: 0; }
+    @media (hover: none) { .ca-nav-item__shortcut { display: none; } }
 
     /* Per-item marker dot (NavItem.color) */
     .ca-nav-item__color {

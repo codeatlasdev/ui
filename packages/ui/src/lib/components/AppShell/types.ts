@@ -199,6 +199,14 @@ export interface RailMoreProps {
 	onSelect: (index: number) => void;
 }
 
+/** Props of the opt-in `NavTooltip` (see `AppShellLayout.panelItemTooltip`). */
+export interface NavTooltipProps {
+	/** The element that holds the rows. */
+	dock: HTMLElement | null;
+	/** Hover delay in ms. @default 400 */
+	delay?: number;
+}
+
 /** Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). */
 export interface RailTooltipProps {
 	modules: NavModule[];
@@ -320,6 +328,7 @@ export function findActiveHrefIndex(hrefs: readonly string[], pathname: string):
 
 /** Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. */
 export interface NavExtras {
+	itemTooltip?: Component<NavTooltipProps>;
 	reorder?: Component<NavReorderProps>;
 	itemMenu?: Component<{ label: string; actions: Snippet }>;
 }

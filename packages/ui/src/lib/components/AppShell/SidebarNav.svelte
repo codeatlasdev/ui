@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getContext } from 'svelte';
   // `AppShellLayout navigation={SidebarNav}` (`@codeatlasdev/ui/shell/sidebar`): one column that lists every module as a
   // group, its sections nested under it. Expanded it is the whole map of the app; collapsed it is the Rail (icons,
   // tooltips, badges) with a button to open it again. The shell owns the width (one spring with the content offset) and
@@ -15,7 +16,7 @@
   import SectionGroup from './SectionGroup.svelte';
   import { readSectionOpen, writeSectionOpen } from './shell-state.js';
   import { registerHotkey } from '../../stores/hotkeys.svelte.js';
-  import type { NavModule, SidebarNavProps } from './types.js';
+  import type { NavModule, SidebarNavProps , NavExtras } from './types.js';
   import { firstModulePath, moduleName } from './types.js';
   import { findActiveItem, leafCount, moduleItem, navRuns } from './nav-tree.js';
   const t = useMessages(appShell);
@@ -52,6 +53,9 @@
   const uid = $props.id();
   const ids = createIds(uid);
   const fade = $derived(Math.min(1, extra / 96));
+
+  let nav = $state<HTMLElement | null>(null);
+  const extras = getContext<NavExtras | undefined>('appshell-nav-extras');
 </script>
 
 {#snippet group(mod: NavModule, i: number)}
@@ -93,7 +97,7 @@
     </div>
     {#if context}<div class="ca-sidenav__top">{@render context({ collapsed: false })}</div>{/if}
     {#if top}<div class="ca-sidenav__top">{@render top({ collapsed: false })}</div>{/if}
-    <nav class="ca-sidenav__nav" aria-label={t().appShell.sectionNavigation}>
+    <nav class="ca-sidenav__nav" aria-label={t().appShell.sectionNavigation} bind:this={nav}>
       {#each modules as mod, i (mod.id)}
         {#if leafCount(mod) <= 1}
           <div class="ca-sidenav__direct">
@@ -104,6 +108,7 @@
         {/if}
       {/each}
     </nav>
+    {#if extras?.itemTooltip}<extras.itemTooltip dock={nav} />{/if}
     {#if bottom}<div class="ca-sidenav__foot">{@render bottom({ collapsed: false })}</div>{/if}
   </aside>
 {/if}

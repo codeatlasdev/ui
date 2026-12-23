@@ -3,7 +3,7 @@
   import { getContext, setContext, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
-  import type { NavItem, NavModule, PanelOverride, PanelSlotContext } from './types.js';
+  import type { NavItem, NavModule, PanelOverride, PanelSlotContext , NavExtras } from './types.js';
   import type { ShellSlot } from './shell-slot.js';
   import { X } from '@lucide/svelte';
   import { findActiveItem, navRuns } from './nav-tree.js';
@@ -59,6 +59,7 @@
   const persist = getContext<{ readonly enabled: boolean } | undefined>('appshell-persist');
 
   let nav = $state<HTMLElement | null>(null);
+  const extras = getContext<NavExtras | undefined>('appshell-nav-extras');
 
   // Scroll is saved per module, so switching module in the rail never lands mid-list of another one.
   // The inline `shellScript` already restored the first one before paint; this covers module
@@ -129,6 +130,7 @@
         {/each}
       {/if}
     </nav>
+    {#if extras?.itemTooltip}<extras.itemTooltip dock={nav} />{/if}
     {#if footer && activeModule}
       <div class="ca-panel__footer">{@render footer({ module: activeModule })}</div>
     {/if}
