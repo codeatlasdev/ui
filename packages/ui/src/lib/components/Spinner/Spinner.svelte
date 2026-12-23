@@ -40,14 +40,14 @@
 </svg>
 
 <style>
-/* A word that is not a length falls back to 24px here, instead of filling the container (#2688). */
-@property --spinner-size {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 24px;
-}
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    /* A word that is not a length falls back to 24px here, instead of filling the container (#2688). */
+    @property --spinner-size {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 24px;
+    }
     .ca-spinner {
       display: inline-block;
       flex-shrink: 0;

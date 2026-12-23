@@ -51,14 +51,14 @@
 </svg>
 
 <style>
-/* A word that is not a length falls back to 32px here, instead of filling the container (#2688). */
-@property --ca-print-mark-size {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 32px;
-}
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    /* A word that is not a length falls back to 32px here, instead of filling the container (#2688). */
+    @property --ca-print-mark-size {
+      syntax: '<length>';
+      inherits: false;
+      initial-value: 32px;
+    }
     .ca-print-mark {
       display: inline-block;
       flex-shrink: 0;
