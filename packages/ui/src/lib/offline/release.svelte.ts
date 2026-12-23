@@ -99,8 +99,13 @@ export function recoverFromChunkErrors(options: ChunkRecoveryOptions = {}): () =
 export interface ReleaseWatchOptions {
 	/** Minutes between checks while the tab stays open; it also checks on start, when the tab becomes visible and when the network returns. @default 30 */
 	intervalMinutes?: number;
-	/** For an app with no service worker: resolves `true` when a newer build is out (a version file, or SvelteKit's `updated.check()`). */
-	poll?: () => boolean | Promise<boolean>;
+	/**
+	 * Asks your server, with or without a service worker: resolves `true` when a newer build is out (a version
+	 * file, or SvelteKit's `updated.check()`), `"required"` when the running build is too old to keep using.
+	 */
+	poll?: () => boolean | "required" | Promise<boolean | "required">;
+	/** How long a required update is only offered before `required` turns on and `UpdateNotice` blocks. @default 30_000 */
+	graceMs?: number;
 	/** Reload the page once on a chunk error (see `recoverFromChunkErrors`). @default true */
 	recoverChunks?: boolean;
 	/** See `ChunkRecoveryOptions.claimWindowMs`. */
@@ -114,6 +119,8 @@ export interface ReleaseWatchOptions {
 export interface ReleaseWatch {
 	/** A newer version is waiting: show `UpdateNotice`. */
 	readonly ready: boolean;
+	/** The running build is too old and the grace period is over: `UpdateNotice` shows a dialog that cannot be dismissed. */
+	readonly required: boolean;
 	/** The user has unsaved edits: reloading would lose them. */
 	readonly dirty: boolean;
 	/** Asks the browser for a newer worker now. */
@@ -135,10 +142,13 @@ export interface ReleaseWatch {
  */
 export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 	let ready = $state(false);
+	let required = $state(false);
+	let grace: ReturnType<typeof setTimeout> | undefined;
 	const inert = typeof window === "undefined" || typeof navigator === "undefined";
 	if (inert) {
 		return {
 			ready: false,
+			required: false,
 			dirty: false,
 			check: async () => {},
 			apply: async () => "blocked",
@@ -173,7 +183,10 @@ export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 				await reg.update();
 				if (reg.waiting && sw?.controller) ready = true;
 			}
-			if (options.poll && (await options.poll())) ready = true;
+			const answer = await options.poll?.();
+			if (answer) ready = true;
+			if (answer === "required")
+				grace ??= setTimeout(() => (required = true), options.graceMs ?? 30_000);
 		} catch {
 			// Offline or the worker script is unreachable: the next wake asks again.
 		}
@@ -210,6 +223,9 @@ export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 		get ready() {
 			return ready;
 		},
+		get required() {
+			return required;
+		},
 		get dirty() {
 			return isFormDirty();
 		},
@@ -217,6 +233,7 @@ export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 		apply,
 		stop() {
 			clearInterval(timer);
+			clearTimeout(grace);
 			document.removeEventListener("visibilitychange", onWake);
 			removeEventListener("online", onOnline);
 			stopChunks();

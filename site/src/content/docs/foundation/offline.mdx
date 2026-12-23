@@ -147,6 +147,17 @@ createDataCache({ match: ["/app/"] });
   { name: "onretry, ondiscard (SendState)", type: "() => void", description: "The buttons shown on `failed`." },
 ]} />
 
+A release that breaks old tabs: make `poll` answer `"required"`. The notice is offered for `graceMs` (30 s), then `release.required` turns on and `UpdateNotice` blocks with a dialog that cannot be dismissed; unsaved edits are still confirmed first.
+
+```ts
+const release = releaseWatch({
+  poll: async () => {
+    const server = await (await fetch("/release.json", { cache: "no-store" })).json();
+    return server.minBuild > BUILD ? "required" : server.build !== BUILD;
+  },
+});
+```
+
 ## Event stream
 
 `createEventStream` is a server-sent events client on `fetch`: it sends headers (an auth token), reads the status of a refused connection and keeps the stream open.

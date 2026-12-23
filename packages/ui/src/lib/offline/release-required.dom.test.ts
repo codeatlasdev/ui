@@ -1,0 +1,47 @@
+import { describe, expect, it } from "bun:test";
+import {
+	checkA11y,
+	click,
+	render,
+	until,
+} from "../../../tests/_helpers/dom-layer/render.svelte.ts";
+import UpdateNotice from "./UpdateNotice.svelte";
+import { releaseWatch } from "./release.svelte.js";
+
+const dialog = () => document.body.querySelector<HTMLElement>("[role=dialog]");
+
+describe("releaseWatch: a required update (#2600)", () => {
+	it("blocks with a dialog that cannot be dismissed, after the grace period", async () => {
+		let reloads = 0;
+		const release = releaseWatch({
+			poll: () => "required" as const,
+			graceMs: 30,
+			reload: () => reloads++,
+			recoverChunks: false,
+		});
+		render(UpdateNotice, { release });
+		await until(() => release.ready);
+		expect(release.required).toBe(false);
+		expect(dialog()).toBeNull();
+		await until(dialog);
+		expect(release.required).toBe(true);
+		dialog()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		expect(dialog()).not.toBeNull();
+		expect(dialog()!.querySelectorAll("button")).toHaveLength(1);
+		expect(await checkA11y(document.body)).toHaveNoViolations();
+		await click(dialog()!.querySelector("button")!);
+		await until(() => reloads === 1);
+		release.stop();
+	});
+
+	it("stays a banner for an ordinary update", async () => {
+		const release = releaseWatch({ poll: () => true, graceMs: 0, recoverChunks: false });
+		const { container } = render(UpdateNotice, { release });
+		await until(() => release.ready);
+		await new Promise((resolve) => setTimeout(resolve, 10));
+		expect(release.required).toBe(false);
+		expect(dialog()).toBeNull();
+		expect(container.querySelector("[role=status]")).not.toBeNull();
+		release.stop();
+	});
+});
