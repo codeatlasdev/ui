@@ -33,6 +33,6 @@ export {
 export { createListbox, Listbox, type ListboxItem, type ListboxOptions } from "./listbox.svelte.js";
 export { createPresence, type Presence } from "./presence.svelte.js";
 export { type RovingOptions, rovingFocus } from "./roving.js";
-export { lockScroll, pageScrollY, withPageInPlace } from "./scroll-lock.js";
+export { inPlaceOnLeave, lockScroll, pageScrollY, withPageInPlace } from "./scroll-lock.js";
 export { createTypeahead, type TypeaheadItem } from "./typeahead.js";
 export { onLayerChange } from "./layer-change.js";

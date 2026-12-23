@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { scrollRestoreHead } from "../integrations/head/first-paint.js";
-import { lockScroll, pageScrollY } from "./scroll-lock.js";
+import { inPlaceOnLeave, lockScroll, pageScrollY } from "./scroll-lock.js";
 
 const agent = navigator.userAgent;
 beforeEach(() => {
@@ -37,6 +37,7 @@ describe("the position of a page locked on an iPhone (#2791)", () => {
 	});
 
 	it("is pinned again when the visitor comes back, and only while a layer is open", () => {
+		const stop = inPlaceOnLeave();
 		const unlock = lockScroll();
 		pinned();
 		window.dispatchEvent(new Event("pagehide"));

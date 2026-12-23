@@ -1,93 +1,82 @@
 let count = 0;
 let restore: (() => void) | null = null;
-/** iOS: the body, pinned where the reader is. `window.scrollY` reads 0 while it is on. */
-let pin: ReturnType<typeof pinBody> | undefined;
-/** Who has the page back in place right now (`withPageInPlace`): a lock taken meanwhile pins it afterwards. */
-let inPlace = 0;
+/** Who needs the page unlocked right now (`withPageInPlace`). */
+let recording = 0;
+
+// On iOS the body is pinned while a layer is open and the window reads 0. A browser, a router and a reload record the
+// position of the page at moments of their own, so the lock lets go for each of them and takes the page again after (#2791).
+function letGo() {
+	restore?.();
+	restore = null;
+}
+function takeAgain() {
+	if (count && !recording) restore ??= apply();
+}
 
 /** How far down the page the reader is, also with a layer open. Whoever keeps the position of the page reads this. */
-export const pageScrollY = (): number => pin?.at() ?? window.scrollY;
+export const pageScrollY = (): number =>
+	window.scrollY || -Number.parseFloat(document.body.style.top) || 0;
 
-/**
- * Runs `record` with the page where the reader left it, then pins it again. A browser and a router store the position of
- * the page when a history entry is added: behind a pinned body they store 0 and go back to the top (#2791).
- */
+/** Runs `record` with the page where the reader left it, also with a layer open: what adds a history entry, or navigates. */
 export async function withPageInPlace(record: () => void | Promise<void>): Promise<void> {
-	inPlace++;
-	pin?.off();
+	recording++;
+	letGo();
 	try {
 		await record();
 	} finally {
-		if (--inPlace === 0) pin?.on();
+		recording--;
+		takeAgain();
 	}
+}
+
+/**
+ * Puts the page back in place when it is left with a layer open (a reload, a link, another tab), where a router records
+ * its position. Capture runs before the router's own listeners. Returns what stops it.
+ */
+export function inPlaceOnLeave(): () => void {
+	const events = new AbortController();
+	for (const type of ["pagehide", "pageshow", "visibilitychange"])
+		window.addEventListener(
+			type,
+			() => (type === "pagehide" || document.hidden ? letGo() : takeAgain()),
+			{ capture: true, signal: events.signal }
+		);
+	return () => events.abort();
 }
 
 function isIOS() {
 	const ua = navigator.userAgent;
-	return /iP(hone|ad|od)/.test(ua) || (ua.includes("Mac") && navigator.maxTouchPoints > 1);
-}
-
-/** overflow:hidden does not stop touch scrolling on iOS Safari: the body is pinned instead. */
-function pinBody() {
-	const { style } = document.body;
-	const { position, top, width } = style;
-	let place: { left: number; top: number } | undefined;
-	return {
-		at: () => place?.top,
-		on() {
-			if (place) return;
-			place = { left: window.scrollX, top: window.scrollY };
-			Object.assign(style, { position: "fixed", top: `-${place.top}px`, width: "100%" });
-		},
-		off() {
-			if (!place) return;
-			Object.assign(style, { position, top, width });
-			// Instant: with `scroll-behavior: smooth` on the page the reader would watch it travel from the top.
-			window.scrollTo({ ...place, behavior: "instant" });
-			place = undefined;
-		},
-	};
-}
-
-/**
- * The document is left (a reload, a link, another tab) with the page pinned: a router reads the position in these events, and
- * capture on `window` runs before it. iOS has no `beforeunload`.
- */
-function pinWhileShown(): () => void {
-	const body = pinBody();
-	pin = body;
-	const show = () => {
-		if (pin === body && inPlace === 0 && document.visibilityState === "visible") body.on();
-	};
-	const leave = () => body.off();
-	const events = new AbortController();
-	const options = { capture: true, signal: events.signal };
-	window.addEventListener("pagehide", leave, options);
-	window.addEventListener("pageshow", show, options);
-	window.addEventListener("visibilitychange", () => (document.hidden ? leave() : show()), options);
-	show();
-	return () => {
-		events.abort();
-		pin = undefined;
-		body.off();
-	};
+	return /iP[aho]/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
 }
 
 function apply(): () => void {
-	const { style } = document.body;
-	const scrollbar = window.innerWidth - document.documentElement.clientWidth;
-	const { overflow, paddingRight } = style;
+	const html = document.documentElement;
+	const body = document.body;
+	const scrollbar = window.innerWidth - html.clientWidth;
+	const { overflow, paddingRight, position, top, width } = body.style;
+	const scrollY = window.scrollY;
+	const scrollX = window.scrollX;
+	const ios = isIOS();
 
 	if (scrollbar > 0) {
-		const current = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
-		style.paddingRight = `${current + scrollbar}px`;
+		const current = parseFloat(getComputedStyle(body).paddingRight) || 0;
+		body.style.paddingRight = `${current + scrollbar}px`;
 	}
-	const unpin = isIOS() ? pinWhileShown() : undefined;
-	style.overflow = "hidden";
+	body.style.overflow = "hidden";
+	if (ios) {
+		// overflow:hidden does not stop touch scrolling on iOS Safari: pin the body instead.
+		body.style.position = "fixed";
+		body.style.top = `-${scrollY}px`;
+		body.style.width = "100%";
+	}
 
 	return () => {
-		Object.assign(style, { overflow, paddingRight });
-		unpin?.();
+		Object.assign(body.style, { overflow, paddingRight });
+		if (ios) {
+			Object.assign(body.style, { position, top, width });
+			// Instant: with `scroll-behavior: smooth` on the page the reader would watch it travel from the top.
+			window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+		}
 	};
 }
 
