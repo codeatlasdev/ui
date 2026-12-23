@@ -40979,9 +40979,9 @@
 			"group": "feedback",
 			"page": "print-viewer",
 			"variant": "Basic",
-			"slug": "basic",
-			"title": "Basic",
-			"description": "",
+			"slug": "order-preview",
+			"title": "Order preview",
+			"description": "A short order on paper, with a switch that shows or hides the prices.",
 			"summary": "A full-screen print preview of a short order, with a switch that shows or hides the prices.",
 			"use": "Checking a document and choosing its options before printing it.",
 			"spec": [
@@ -41061,7 +41061,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/feedback/print-viewer#basic",
+			"demo": "https://ui.codeatlas.com.br/docs/feedback/print-viewer#order-preview",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
