@@ -351,7 +351,7 @@
       <input
         bind:this={inputRef}
         bind:value={query}
-        type="text"
+        type="text" aria-label={t().commandPalette.trigger}
         placeholder={t().commandPalette.placeholder}
         class="ca-cmd-search__input"
         onkeydown={handleKeydown}

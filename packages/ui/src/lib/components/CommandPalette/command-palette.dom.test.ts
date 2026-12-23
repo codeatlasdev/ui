@@ -37,6 +37,7 @@ describe("CommandPalette rows", () => {
 		expect(row.querySelector("kbd [aria-hidden]")?.textContent).toMatch(/Ctrl\+Backspace|⌘⌫/);
 		expect(row.querySelector("kbd .ca-sr-only")?.textContent).toMatch(/Backspace/);
 		expect(row.classList.contains("ca-cmd-item--danger")).toBe(true);
+		expect(input().getAttribute("aria-label")).toBe("Search"); // a placeholder is not a name (#2751)
 		expect(await checkA11y(document.body)).toHaveNoViolations();
 		await click(row);
 		expect(ran).toBe(1);
