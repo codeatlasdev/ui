@@ -4,6 +4,7 @@ import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts"
 import { render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { onLayerChange } from "../../primitives/layer-change.ts";
 import type { LayerChange } from "../../primitives/layer.ts";
+import LayerLog from "./LayerLog.test.svelte";
 import Harness from "./MenuAtPoint.test.svelte";
 
 stubPopoverApi();
@@ -58,5 +59,14 @@ describe("onLayerChange and a layer that moves (#2685)", () => {
 			stop();
 			Element.prototype.getBoundingClientRect = real;
 		}
+	});
+});
+
+describe("a listener that keeps what it hears in $state", () => {
+	it("does not become part of the effect that opened the layer", async () => {
+		const { container, rerender } = render(LayerLog, { open: false });
+		await rerender({ open: true });
+		await frame();
+		expect(container.querySelector("output")?.textContent).toBe("1");
 	});
 });

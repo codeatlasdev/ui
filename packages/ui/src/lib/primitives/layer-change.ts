@@ -1,3 +1,4 @@
+import { untrack } from "svelte";
 import { type LayerChange, openLayers } from "./layer.js";
 
 /** What a layer sends on `document` when it moved without opening or closing (a menu opened again at another point). */
@@ -15,7 +16,8 @@ export function onLayerChange(listener: (change: LayerChange) => void): () => vo
 	let frame = 0;
 	const tell = (change: LayerChange) => {
 		told = JSON.stringify(change);
-		listener(change);
+		// A layer opens inside an effect: the state the listener reads is not that effect's to follow.
+		untrack(() => listener(change));
 	};
 	const changed = (e: Event) => tell((e as CustomEvent<LayerChange>).detail);
 	const moved = () => {

@@ -110,6 +110,7 @@
   // Opened from code (`open = true`, usually with `anchor`): remember where focus was and start on
   // the first item, like a keyboard open. A trigger open sets `pendingFocus` itself before this runs.
   let wasOpen = false;
+  $effect(() => void (point && wasOpen && menuMoved())); // before the effect below: a menu that only opens did not move
   let triggerOpened = false;
   $effect(() => {
     const now = open;
@@ -122,7 +123,6 @@
     wasOpen = now;
   });
 
-  $effect(() => void (point && menuMoved()));
   const makeTrigger = createTriggerProps((el) => (triggerEl = el));
   const triggerAttrs = $derived(
     makeTrigger({
