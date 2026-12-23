@@ -1,6 +1,7 @@
 <script lang="ts" generics="TData extends RowData">
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { table as tableGroup } from '../../i18n/groups/table.js';
+  import { DEV } from 'esm-env';
   import { devWarn } from '../../utils/dev-warn.js';
   import { rowPropsFor } from './table-row-events.js';
   import { createSelection } from './table-selection.svelte.js';
@@ -100,6 +101,13 @@
     /** Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. */
     pageSizes?:            number[];
     searchPlaceholder?:    string;
+    /** The query behind `data` (a TanStack Query result, or the same three flags): the table takes `loading` and `refreshing` from it. */
+    query?:                { isPending: boolean; isFetching: boolean; isPlaceholderData?: boolean };
+    /** The rows asked for are not here yet: skeleton rows, or with old rows still on screen (another page or sort) a progress line and `aria-busy`. */
+    loading?:              boolean;
+    /** The rows on screen are being fetched again (focus, interval, invalidation): a thin line after 400 ms, nothing else changes. */
+    refreshing?:           boolean;
+    /** @deprecated Use `query`, or `loading` and `refreshing`. With rows on screen it means `refreshing`. */
     isLoading?:            boolean;
     isExporting?:          boolean;
     onExport?:             () => void;
@@ -161,6 +169,9 @@
     pageSize = 10,
     pageSizes,
     searchPlaceholder,
+    query,
+    loading,
+    refreshing,
     isLoading,
     isExporting,
     onExport,
@@ -192,7 +203,7 @@
   const resolvedSorting    = $derived(isSimple ? _sorting    : (sorting ?? []));
 
   // In simple mode, filter + sort + paginate data locally
-  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting) : data);
+  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting, rowId) : data);
 
   const resolvedTotal = $derived(isSimple ? resolvedData.length : (total ?? data.length));
 
@@ -283,6 +294,41 @@
 
   const rows         = $derived(table.getRowModel().rows);
 
+  // ── Loading and refreshing ────────────────────────────────────────────────
+  // Rows on screen are never dimmed: a background fetch only draws the line.
+  const waiting = $derived(!!(loading ?? query?.isPending ?? isLoading));
+  const pending = $derived(waiting && rows.length === 0);
+  /** Old rows standing in for the page or sort that was asked for. */
+  const stale = $derived(rows.length > 0 && !!(loading || query?.isPlaceholderData));
+  const working = $derived(rows.length > 0 && (stale || !!(refreshing ?? query?.isFetching ?? isLoading)));
+  const busy = $derived(pending || stale ? 'true' : undefined);
+
+  if (DEV) {
+    // The same rows in another order for the same sort, page and search: the server's ORDER BY has ties.
+    let asked = '';
+    let seen: { data: TData[]; ids: string[] | null } | undefined;
+    $effect(() => {
+      const list = data;
+      if (isSimple || !rowId) return;
+      const key = JSON.stringify([resolvedSorting, resolvedPagination, resolvedFilter]);
+      if (key !== asked) {
+        asked = key;
+        // These rows may still be the old answer: compare from the next ones.
+        seen = { data: list, ids: null };
+        return;
+      }
+      if (seen?.data === list || stale) return;
+      const ids = list.map(rowId);
+      const before = seen?.ids;
+      if (before && before.length === ids.length && before.some((id, i) => id !== ids[i])) {
+        const now = new Set(ids);
+        if (before.every((id) => now.has(id)))
+          devWarn('datatable-order', `DataTable: the same ${ids.length} rows came back in a new order. Add a unique last key to the ORDER BY (for example id).`);
+      }
+      seen = { data: list, ids };
+    });
+  }
+
   // ── Selection ─────────────────────────────────────────────────────────────
   const selectable = $derived(!!rowId && (selected !== undefined || !!bulkActions));
   if (untrack(() => !rowId && (selected !== undefined || !!bulkActions))) {
@@ -293,7 +339,7 @@
     ids: () => selected ?? [],
     set: (ids) => (selected = ids),
     page: () => rows.map((r) => r.id),
-    all: () => (isSimple && !isLoading ? data.map((r) => rowId!(r)) : null),
+    all: () => (isSimple && !waiting ? data.map((r) => rowId!(r)) : null),
     message: (n) => t().dataTable.selected(n, number(n)),
   });
   const isEmpty      = $derived(rows.length === 0);
@@ -495,7 +541,7 @@
     globalFilter={resolvedFilter}
     onGlobalFilterChange={handleFilterChange}
     {searchPlaceholder}
-    {isLoading}
+    isLoading={pending}
     {isExporting}
     showDensity={densityEnabled && !cards}
     density={density ?? 'default'}
@@ -505,16 +551,16 @@
     {@render children?.()}
   </DataTableToolbar>
 
-  {#if isEmpty && !isFiltered && emptyState && !isLoading}
+  {#if isEmpty && !isFiltered && emptyState && !pending}
     <!-- Virgin empty: surface panel, no header row -->
     <div class="ca-datatable__empty-panel">
       {@render emptyState()}
     </div>
   {:else}
     <div class="ca-datatable__glass">
-      {#if isLoading && !isEmpty}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
+      {#if working}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
       {#if cards}
-        <div class={['ca-datatable__cards', { 'ca-datatable__cards--busy': isLoading && !isEmpty }]} aria-busy={isLoading ? 'true' : undefined}>
+        <div class="ca-datatable__cards" aria-busy={busy}>
           {#if sortable.length}
             <label class="ca-datatable__sort">
               <span>{t().dataTable.sortBy}</span>
@@ -530,7 +576,7 @@
           {#if selectable && !isEmpty}
             <div class="ca-datatable__select-page">{@render selectPage(t().dataTable.selectPage)}</div>
           {/if}
-          {#if isEmpty && isLoading}
+          {#if pending}
             <ul class="ca-datatable__card-list" aria-hidden="true">
               {#each skeletonRows as n (n)}
                 <li class="ca-datatable__card-skeleton"><span class="ca-datatable__skeleton">&nbsp;</span></li>
@@ -568,11 +614,11 @@
       <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
-        class={['ca-datatable__scroll', { 'ca-datatable__scroll--busy': isLoading && !isEmpty }]}
+        class="ca-datatable__scroll"
         role="region"
         aria-label={t().table.scrollRegion}
         tabindex="0"
-        aria-busy={isLoading ? 'true' : undefined}
+        aria-busy={busy}
         style:--ca-datatable-max-h={maxHeight ?? (windowed ? 'min(32rem, 70dvh)' : undefined)}
         bind:this={scrollEl}
         bind:clientHeight={viewport}
@@ -635,7 +681,7 @@
               </tr>
             {/each}
           </thead>
-          {#if isEmpty && isLoading}
+          {#if pending}
             <tbody class="ca-datatable__tbody" aria-hidden="true">
               {#each skeletonRows as n (n)}
                 <tr>
@@ -801,7 +847,7 @@
     /* The base focus ring, drawn inside: the region is as wide as its card. */
     .ca-datatable__scroll { --ca-focus-offset: calc(-1 * var(--ca-focus-ring-offset)); }
 
-    /* ── Loading: a thin bar over the old rows, placeholder rows when there are none ── */
+    /* ── Loading: a thin bar over the rows on screen, placeholder rows when there are none ── */
     .ca-datatable__busy {
       position: absolute;
       inset: 0 0 auto 0;
@@ -810,6 +856,11 @@
       overflow: hidden;
       background: var(--ca-action-hover);
       pointer-events: none;
+      /* A fetch that answers at once draws nothing. */
+      animation: ca-x-datatable-late var(--ca-datatable-busy-delay, 400ms) step-end;
+    }
+    @keyframes ca-x-datatable-late {
+      from { visibility: hidden; }
     }
     .ca-datatable__busy::after {
       content: '';
@@ -819,7 +870,6 @@
       transform: translateX(-100%);
       animation: ca-shimmer var(--ca-duration-loop) var(--ca-ease-standard) infinite;
     }
-    .ca-datatable__scroll--busy .ca-datatable__tbody { opacity: 0.7; }
     .ca-datatable__skeleton {
       display: block;
       width: 60%;
@@ -1050,7 +1100,6 @@
 
     /* ── Cards (below md) ─────────────────────────────────────────────────── */
     .ca-datatable__cards { display: flex; flex-direction: column; min-width: 0; }
-    .ca-datatable__cards--busy { opacity: 0.7; }
     .ca-datatable__card-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
     .ca-datatable__card-skeleton { padding: var(--ca-space-4) var(--ca-space-3); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
     .ca-datatable__sort {
