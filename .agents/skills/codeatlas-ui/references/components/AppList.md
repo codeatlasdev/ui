@@ -33,4 +33,4 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
 
-Variables: `--ca-table-bg`
+Variables: `--ca-page-title-size` `--ca-table-bg`

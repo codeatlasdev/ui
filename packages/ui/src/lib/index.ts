@@ -33,6 +33,7 @@ export { default as RailIcon } from "./components/AppShell/RailIcon.svelte";
 export { default as RailList } from "./components/AppShell/RailList.svelte";
 export { default as RailMore } from "./components/AppShell/RailMore.svelte";
 export { default as RailTooltip } from "./components/AppShell/RailTooltip.svelte";
+export { default as NavTooltip } from "./components/AppShell/NavTooltip.svelte";
 export { default as RouteHeader } from "./components/AppShell/RouteHeader.svelte";
 export { default as SectionGroup } from "./components/AppShell/SectionGroup.svelte";
 export { default as ShellContext } from "./components/AppShell/ShellContext.svelte";
@@ -45,11 +46,7 @@ export * from "./components/AuthForm/index.js";
 export { default as AuthCard } from "./components/AuthLayout/AuthCard.svelte";
 export { default as AuthLayout } from "./components/AuthLayout/AuthLayout.svelte";
 export { default as AvailabilityBar } from "./components/AvailabilityBar/AvailabilityBar.svelte";
-export type {
-	AvailabilityInterval,
-	AvailabilitySegment,
-	AvailabilityStatus,
-} from "./components/AvailabilityBar/segments.js";
+export type * from "./components/AvailabilityBar/index.js";
 export { default as Avatar } from "./components/Avatar/Avatar.svelte";
 export { default as AvatarGroup } from "./components/Avatar/AvatarGroup.svelte";
 export { default as Badge } from "./components/Badge/Badge.svelte";

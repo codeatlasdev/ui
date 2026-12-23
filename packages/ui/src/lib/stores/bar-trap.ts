@@ -11,10 +11,10 @@ import { devWarn } from "../utils/dev-warn.js";
 export function trappedBy(el: Element): { ancestor: Element; property: string } | null {
 	for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
 		const s = getComputedStyle(a);
-		const set = (p: string) =>
-			!["", "none", "normal", "auto"].includes(s.getPropertyValue(p).trim());
 		const property =
-			["transform", "filter", "perspective", "backdrop-filter", "view-transition-name"].find(set) ??
+			["transform", "filter", "perspective", "backdrop-filter", "view-transition-name"].find(
+				(p) => !/^(|none|normal|auto)$/.test(s.getPropertyValue(p).trim())
+			) ??
 			(/paint|layout|strict|content/.test(s.getPropertyValue("contain")) ? "contain" : undefined);
 		if (property) return { ancestor: a, property };
 	}
@@ -27,9 +27,9 @@ export function warnTrappedBar(el: HTMLElement): void {
 	const trap = trappedBy(el);
 	if (!trap) return;
 	const bar = el.classList[0] ?? el.localName;
-	const host = `<${trap.ancestor.localName}${trap.ancestor.id ? `#${trap.ancestor.id}` : ""}>`;
+	const host = trap.ancestor.localName + (trap.ancestor.id && `#${trap.ancestor.id}`);
 	devWarn(
 		`fixed-bar-trapped:${bar}`,
-		`.${bar} is position: fixed inside ${host}, which sets ${trap.property}: its z-index counts only inside that element, so a fixed box elsewhere can paint over it. Render the bar outside ${host}.`
+		`.${bar} is fixed inside <${host}>, whose ${trap.property} traps its z-index: a fixed box elsewhere can paint over it. Render it outside.`
 	);
 }

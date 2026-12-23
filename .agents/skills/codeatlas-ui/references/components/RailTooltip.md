@@ -4,5 +4,3 @@
 `import { RailTooltip } from "@codeatlasdev/ui"`
 
 The installed package outranks this file: `get_component("RailTooltip")` (MCP) answers for the version the project compiles against.
-
-Parts: `ca-kbd` `ca-rail-tip` `ca-rail-tip__description` `ca-rail-tip__label`

@@ -5,6 +5,7 @@
   import { DEV } from 'esm-env';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
+  import './nav-item-marks.css';
   import { capCount, compactCount } from './count.js';
   import { routeLink } from '../../utils/route-link.js';
   import type { NavExtras, NavItem, SidebarState } from './types.js';
@@ -26,6 +27,8 @@
   }
 
   let { item, isActive, href, grip = false, describedby, class: className = '', ...rest }: Props = $props();
+
+  const uid = $props.id();
 
   // A toned badge needs its meaning as text (#1176). DEV comes from esm-env, like Image's checks.
   if (DEV) $effect(() => { if (item.badge && item.badge > 0) warnToneLabel('NavItem', item); });
@@ -56,6 +59,7 @@
     {href}
     class="ca-nav-item__link" data-tone={item.tone}
     aria-current={isActive ? 'page' : undefined}
+    aria-describedby={item.description && extras?.itemTooltip ? uid : undefined}
     onclick={(e) => routeLink(e, shell?.navigate, 'link')}
   >
     {#if item.leading}
@@ -85,6 +89,7 @@
       <span class="ca-nav-item__dot" aria-hidden="true"></span>
       <span class="ca-sr-only">{t().appShell.new}</span>
     {/if}
+    {#if extras?.itemTooltip}{@const Marks = extras.itemTooltip}<Marks {item} id={uid} />{/if}
   </a>
   {#if item.actions && extras?.itemMenu}
     {@const Menu = extras.itemMenu}
@@ -146,30 +151,6 @@
       padding-left: var(--ca-space-1);
     }
     .ca-nav-item__link, .ca-nav-item__grip { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
-
-    /* Per-item marker dot (NavItem.color) */
-    .ca-nav-item__color {
-      flex-shrink: 0;
-      width: var(--ca-space-2);
-      height: var(--ca-space-2);
-      border-radius: var(--ca-radius-round);
-      background: var(--ca-nav-color);
-    }
-    .ca-nav-item__leading {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: var(--ca-space-4);
-    }
-
-    /* Neutral count (NavItem.count): plain text, no fill, so it never reads as an unread badge */
-    .ca-nav-item__count {
-      flex-shrink: 0;
-      font-size: var(--ca-font-size-micro);
-      font-variant-numeric: tabular-nums;
-      color: var(--ca-text-hint);
-    }
 
     /* Grip (reorderable list) and the "…" actions button: revealed on hover/focus, always on touch */
     .ca-nav-item__grip {

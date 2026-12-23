@@ -36,4 +36,4 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-app-settings` `ca-app-settings--embedded` `ca-app-settings__actions` `ca-app-settings__body` `ca-app-settings__content` `ca-app-settings__desc` `ca-app-settings__header` `ca-app-settings__leading` `ca-app-settings__meta` `ca-app-settings__nav` `ca-app-settings__nav-badge` `ca-app-settings__nav-icon` `ca-app-settings__nav-item` `ca-app-settings__nav-label` `ca-app-settings__title`
 
-Variables: `--ca-aside-air` `--ca-sticky-top`
+Variables: `--ca-aside-air` `--ca-page-title-size` `--ca-sticky-top`

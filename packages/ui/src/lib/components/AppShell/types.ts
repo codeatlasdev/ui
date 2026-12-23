@@ -73,6 +73,8 @@ export interface NavItem {
 	isNew?: boolean;
 	shortcut?: string;
 	description?: string;
+	/** Other words the command palette finds it by. */
+	keywords?: string[];
 }
 
 /** A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. */
@@ -199,15 +201,6 @@ export interface RailMoreProps {
 	onSelect: (index: number) => void;
 }
 
-/** Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). */
-export interface RailTooltipProps {
-	modules: NavModule[];
-	/** The rail dock, which the tooltip listens on and anchors to the icon under the pointer or focus. */
-	dock: HTMLElement | null;
-	/** Hover delay in ms. Default 400; moving from one icon to the next opens at once. */
-	delay?: number;
-}
-
 /** What `panelHeader` and `panelFooter` receive: the module the panel is showing. */
 export interface PanelSlotContext {
 	module: NavModule;
@@ -242,61 +235,11 @@ export interface NavDestination {
 	badgeTone?: NavBadgeTone;
 }
 
-/** Tint of a `NavMoreRow` icon. */
-export type NavMoreRowTone = "brand" | "success" | "warning" | "error" | "info";
+import type { NavTooltipProps, RailTooltipProps } from "./hint-types.js";
+import type { NavMoreRow } from "./more-types.js";
 
-/** One row of a `NavMoreGroup`: a link with an icon, a label, a badge at the end and a chevron. */
-export interface NavMoreRow {
-	label: string;
-	href: string;
-	icon?: IconComponent;
-	/** Second line under the label (what the screen is for); the row's accessible description. */
-	description?: string;
-	/** Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`) and says so in its name; the sheet never calls `onNavigate` for it. */
-	external?: boolean;
-	/** Tints the icon. Default: the text colour. */
-	tone?: NavMoreRowTone;
-	/** Text or count at the end of the row; a number is capped at 99+. */
-	badge?: number | string;
-	/** Accessible text for `badge`, in place of "N unread" (a number) or the text itself. Needed with a `badgeTone` other than `'brand'`. */
-	badgeLabel?: string;
-	/** Colour of `badge`. Default `'brand'`. */
-	badgeTone?: NavBadgeTone;
-}
-
-/** A titled list of rows in the "More" sheet (`BottomNav.groups`). */
-export interface NavMoreGroup {
-	/** Heading of the group; the list is named by it. */
-	title?: string;
-	rows: NavMoreRow[];
-	/** Titled sub-lists after `rows`, one heading level below the group (a group with sections and no rows of its own: `rows: []`). One level only. */
-	sections?: { title: string; rows: NavMoreRow[] }[];
-}
-
-/** Props of the opt-in `NavMoreSheet` (see `AppShellLayout.moreSheet`). */
-export interface NavMoreSheetProps {
-	open: boolean;
-	title: string;
-	/** Every module (or destination) of the shell, in order, tabs included. */
-	modules: NavModule[];
-	/** Modules that did not fit on the bar. */
-	rest: NavModule[];
-	/** How many tabs the bar shows. */
-	visibleCount: number;
-	activeIndex: number;
-	/** Closes the sheet. */
-	close: () => void;
-	/** Content under the list (account, sign out). */
-	overflow?: Snippet;
-	/** Grouped rows instead of the grid of `rest`: the sheet lists exactly these. */
-	groups?: NavMoreGroup[];
-	/** Route that is current, for the row (or destination) that gets `aria-current="page"`. */
-	activeHref?: string;
-	/** Called with a row's `href` (`"link"`) on a plain click; without it the link navigates natively. */
-	onNavigate?: Navigate;
-	/** `event` is set for a destination link: the shell lets a modified click open its tab. */
-	onPick: (index: number, event?: MouseEvent) => void;
-}
+export type { NavTooltipProps, RailTooltipProps } from "./hint-types.js";
+export type { NavMoreGroup, NavMoreRow, NavMoreRowTone, NavMoreSheetProps } from "./more-types.js";
 
 /**
  * Index of the `href` that is current for `pathname`: the longest one that equals it or sits above
@@ -320,6 +263,7 @@ export function findActiveHrefIndex(hrefs: readonly string[], pathname: string):
 
 /** Opt-in nav features passed to `AppShellLayout` (`reorder`, `itemMenu`), shared through context. */
 export interface NavExtras {
+	itemTooltip?: Component<NavTooltipProps>;
 	reorder?: Component<NavReorderProps>;
 	itemMenu?: Component<{ label: string; actions: Snippet }>;
 }

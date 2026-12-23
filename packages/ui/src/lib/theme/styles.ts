@@ -5,8 +5,8 @@
 // Taxonomy ids refer to the Atlas of interface aesthetics (DS001…DS269). Values are design
 // proposals, not measurements; contrast-sensitive styles keep text tokens AA by default.
 
-import { mergeComponents } from "./components.js";
 import type { ThemeDefinition, TypeRole } from "./define.js";
+import { mergeComponents } from "./merge-components.js";
 
 export type DesignStyleId =
 	| "default"

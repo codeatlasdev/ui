@@ -120,11 +120,16 @@ export type Rendered = {
 /** Mounts `Component` with `props` into the page, flushes it, and unmounts it after the test. */
 export function render<C extends Component<any>>(
 	Component: C,
-	props?: ComponentProps<C>
+	props?: ComponentProps<C>,
+	context?: Map<unknown, unknown>
 ): Rendered {
 	const container = document.body.appendChild(document.createElement("div"));
 	const reactive = $state({ ...(props ?? {}) }) as Record<string, unknown>;
-	const instance = mount(Component, { target: container, props: reactive as ComponentProps<C> });
+	const instance = mount(Component, {
+		target: container,
+		props: reactive as ComponentProps<C>,
+		context,
+	});
 	flushSync();
 	let live = true;
 	const stop = () => {

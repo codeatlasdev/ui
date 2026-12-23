@@ -37,18 +37,13 @@
     if (!dragging) return;
     onResize(clampPanelWidth(startW + e.clientX - startX));
   }
-  function up(e: PointerEvent) {
-    if (!dragging) return;
-    dragging = false;
-    (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
-    onDragChange?.(false);
-    onCommit?.(clampPanelWidth(startW + e.clientX - startX));
-  }
-  function cancel() {
+  /** The drag is over: at the pointer, or back at the start when the browser took the pointer (`pointercancel`). */
+  function end(e: PointerEvent) {
     if (!dragging) return;
     dragging = false;
     onDragChange?.(false);
-    onResize(startW);
+    if (e.type === 'pointerup') onCommit?.(clampPanelWidth(startW + e.clientX - startX));
+    else onResize(startW);
   }
 
   function key(e: KeyboardEvent) {
@@ -79,8 +74,8 @@
   tabindex="0"
   onpointerdown={down}
   onpointermove={move}
-  onpointerup={up}
-  onpointercancel={cancel}
+  onpointerup={end}
+  onpointercancel={end}
   onkeydown={key}
 ></div>
 

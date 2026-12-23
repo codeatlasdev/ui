@@ -58,6 +58,8 @@
   // Only inside an AppShellLayout with persistPanel (a bare Panel keeps nothing).
   const persist = getContext<{ readonly enabled: boolean } | undefined>('appshell-persist');
 
+  const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseOverride?.(); };
+
   let nav = $state<HTMLElement | null>(null);
 
   // Scroll is saved per module, so switching module in the rail never lands mid-list of another one.
@@ -69,20 +71,17 @@
     if (!el || !id || !persist?.enabled) return;
     el.scrollTop = readShellScroll()[id] ?? 0;
     let timer: ReturnType<typeof setTimeout>;
+    const listening = new AbortController();
     // A hidden nav (below 900px the sidebar is display:none) reads scrollTop 0: keep the saved value.
-    const save = () => {
-      if (el.clientHeight > 0) saveShellScroll(id, el.scrollTop);
-    };
-    const onScroll = () => {
+    const save = () => el.clientHeight && saveShellScroll(id, el.scrollTop);
+    el.addEventListener('scroll', () => {
       clearTimeout(timer);
       timer = setTimeout(save, 100);
-    };
-    el.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pagehide', save);
+    }, { passive: true, signal: listening.signal });
+    addEventListener('pagehide', save, listening);
     return () => {
       clearTimeout(timer);
-      el.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pagehide', save);
+      listening.abort();
     };
   });
 </script>
@@ -97,13 +96,13 @@
     {#if context}<div class="ca-panel__context">{@render context({ collapsed: false })}</div>{/if}
     {#if override}
       <!-- Override: its own header with a close button, then its content; Escape closes it too. -->
-      <div class="ca-panel__header" onkeydown={(e) => { if (e.key === 'Escape') onCloseOverride?.(); }} role="presentation">
+      <div class="ca-panel__header" onkeydown={escape} role="presentation">
         <span class="ca-panel__title">{override.label}</span>
         <button type="button" class="ca-panel__close" aria-label={t().appShell.closePanel(override.label)} onclick={() => onCloseOverride?.()}>
           <X size={16} aria-hidden="true" />
         </button>
       </div>
-      <div class="ca-panel__override" role="presentation" onkeydown={(e) => { if (e.key === 'Escape') onCloseOverride?.(); }}>
+      <div class="ca-panel__override" role="presentation" onkeydown={escape}>
         {@render override.content({ close: () => onCloseOverride?.() })}
       </div>
     {:else}

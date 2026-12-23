@@ -215,6 +215,10 @@ export interface SwitchTokens extends SwitchSizeTokens {
 
 /** `ThemeOptions.components`: component tokens, emitted on `:root`. */
 export interface ComponentTokens {
+	page?: {
+		/** A page with no `PageShell` gets the page gutter in `AppShellLayout` (`--ca-shell-gutter`). @default false */
+		gutter?: boolean;
+	};
 	button?: ButtonTokens;
 	iconButton?: IconButtonTokens;
 	kbd?: KbdTokens;
@@ -237,7 +241,7 @@ export interface ComponentTokens {
 	badge?: BadgeTokens;
 }
 
-const SIZES = ["sm", "md", "lg"] as const;
+export const SIZES = ["sm", "md", "lg"] as const;
 
 function buttonSize(out: Record<string, string>, prefix: string, t: ButtonSizeTokens): void {
 	put(out, `${prefix}-height`, t.height);
@@ -287,6 +291,7 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
+	if (c.page?.gutter !== undefined) out["--ca-shell-gutter"] = c.page.gutter ? "1" : "0";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);
@@ -357,42 +362,4 @@ function segmentedItem(out: Record<string, string>, prefix: string, t: Segmented
 	put(out, `${prefix}-padding-x`, t.itemPaddingX);
 	put(out, `${prefix}-font-size`, t.itemFontSize);
 	put(out, `${prefix}-line-height`, t.itemLeading);
-}
-
-type Nested = Record<string, unknown>;
-
-/** `b` over `a`, merging nested plain objects (avatar `size.sm`) instead of replacing them. */
-function mergeDeep(a: Nested, b: Nested): Nested {
-	const out: Nested = { ...a, ...b };
-	for (const k of Object.keys(b)) {
-		const x = a[k];
-		const y = b[k];
-		if (x && y && typeof x === "object" && typeof y === "object")
-			out[k] = mergeDeep(x as Nested, y as Nested);
-	}
-	return out;
-}
-
-/** Deep merge of two `components` blocks: `b` wins per token, blocks and sizes are merged, not replaced. */
-export function mergeComponents(
-	a: ComponentTokens | undefined,
-	b: ComponentTokens | undefined
-): ComponentTokens | undefined {
-	if (!a || !b) return a ?? b;
-	const out: Record<string, Record<string, unknown>> = {};
-	for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof ComponentTokens>) {
-		const x = a[key] as Record<string, unknown> | undefined;
-		const y = b[key] as Record<string, unknown> | undefined;
-		const merged: Record<string, unknown> = { ...x, ...y };
-		for (const nested of [...SIZES, "size"])
-			if (
-				x?.[nested] &&
-				y?.[nested] &&
-				typeof x[nested] === "object" &&
-				typeof y[nested] === "object"
-			)
-				merged[nested] = mergeDeep(x[nested] as Nested, y[nested] as Nested);
-		out[key] = merged;
-	}
-	return out as ComponentTokens;
 }
