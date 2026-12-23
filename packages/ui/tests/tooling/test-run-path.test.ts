@@ -11,19 +11,21 @@ afterAll(cleanTmp);
 
 describe("test-run PATH", () => {
 	it("starts a binary that only node_modules/.bin has", () => {
-		// A child of this suite must not append to the timings of the run that started it.
 		const env: Record<string, string> = {};
 		for (const [k, v] of Object.entries(process.env)) {
 			if (v === undefined || /^path$/i.test(k) || k.startsWith("CA_TEST_")) continue;
 			env[k] = v;
 		}
+		// Timings of its own: not those of the run that started this suite, and a nested run leaves the real caches alone.
+		env.CA_TEST_TIMINGS = join(tmpDir("ca-path-"), "timings.jsonl");
 		env.PATH = (process.env.PATH ?? "")
 			.split(delimiter)
 			.filter((p) => !p.includes("node_modules"))
 			.join(delimiter);
-		const r = Bun.spawnSync([process.execPath, SCRIPT, "oxlint", "--version"], { cwd: ROOT, env });
+		// `sg` is a small native binary: `oxlint` starts Node and a 50 MB library, up to 4 s of the 5 on CI (#2757).
+		const r = Bun.spawnSync([process.execPath, SCRIPT, "sg", "--version"], { cwd: ROOT, env });
 		expect(r.stderr.toString()).not.toContain("could not start");
-		expect(r.stdout.toString()).toContain("Version");
+		expect(r.stdout.toString()).toContain("ast-grep");
 		expect(r.exitCode).toBe(0);
 	});
 });
