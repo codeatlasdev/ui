@@ -18,4 +18,24 @@
       .ca-x-stat-compact { display: inline; }
       .ca-x-stat-full { display: none; }
     }
+    /* Quiet text beside or instead of the number: the unit, and the word shown when there is no data. */
+    .ca-stat__value[data-empty],
+    .ca-stat__value[data-error],
+    .ca-stat__unit {
+      font-family: var(--ca-font-sans);
+      font-size: var(--ca-font-size-body2);
+      font-weight: var(--ca-font-weight-regular);
+      letter-spacing: normal;
+      color: var(--ca-text-secondary);
+    }
+    /* No data: the word fills the box a number would, so the card does not change height. */
+    .ca-stat__value[data-empty] { align-items: center; min-height: var(--ca-stat-value-size); }
+    /* #2492: a failed query takes the box of the number too, with the number's line, so nothing moves. */
+    .ca-stat__value[data-error] { align-items: center; column-gap: var(--ca-space-2); line-height: var(--ca-stat-value-size); color: var(--ca-semantic-error); }
+    .ca-x-stat-retry { position: relative; z-index: 1; padding: 0; border: 0; background: none; font: inherit; line-height: inherit; color: var(--ca-text-primary); text-decoration: underline; }
+    /* The one link or button of a KpiCard: the title, stretched over the whole card. */
+    .ca-x-stat-link { padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; text-decoration: none; }
+    .ca-x-stat-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+    .ca-x-stat-link:focus-visible { outline: none; }
+    .ca-x-stat-link:focus-visible::after { outline: var(--ca-border-width-strong) solid var(--ca-brand-main); outline-offset: calc(-1 * var(--ca-border-width-strong)); }
 }
