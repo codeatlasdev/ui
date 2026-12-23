@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("DataTablePagination")`
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 | `table` | `CaTable<TData>` |  |  |
-| `total` | `number` |  |  |
+| `total` | `number \| undefined` |  | `undefined` while the first page loads: the count is left out. |
 | `pageSizes?` | `number[]` | `[10, 20, 50, 100]` | Choices of the rows-per-page select (default 10, 20, 50, 100). The current size is always one of them. |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`

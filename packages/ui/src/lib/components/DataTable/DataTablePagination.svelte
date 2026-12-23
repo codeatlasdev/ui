@@ -13,7 +13,8 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
     class?: string;
     table: CaTable<TData>;
-    total: number;
+    /** `undefined` while the first page loads: the count is left out. */
+    total: number | undefined;
     /** Choices of the rows-per-page select (default 10, 20, 50, 100). The current size is always one of them. */
     pageSizes?: number[];
   }
@@ -48,9 +49,11 @@
   <!-- Count + prev/next -->
   <div class="ca-dt-pagination__nav">
     <span class="ca-dt-pagination__count">
-      {number(pagination.pageIndex + 1)} / {number(pageCount || 1)}
-      &middot;
-      {number(total)}
+      {#if total !== undefined}
+        {number(pagination.pageIndex + 1)} / {number(pageCount || 1)}
+        &middot;
+        {number(total)}
+      {/if}
     </span>
     <button
       class="ca-dt-pagination__btn"

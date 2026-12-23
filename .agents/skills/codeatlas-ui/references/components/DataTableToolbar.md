@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("DataTableToolbar")` (M
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 | `table` | `CaTable<TData>` |  |  |
-| `total` | `number` |  |  |
+| `total` | `number \| undefined` |  |  |
 | `globalFilter` | `string` |  |  |
 | `onGlobalFilterChange` | `(v: string) => void` |  |  |
 | `searchPlaceholder?` | `string` |  |  |
