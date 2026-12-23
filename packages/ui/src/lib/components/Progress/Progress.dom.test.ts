@@ -108,3 +108,23 @@ describe("Progress tone", () => {
 		expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("112 of 100");
 	});
 });
+
+// #2647: a goal ring inside a card, without a chart library.
+describe("Progress shape=ring", () => {
+	it("keeps the meter semantics and draws the arc and the marker", async () => {
+		const screen = render(Progress, {
+			shape: "ring",
+			value: 25,
+			marker: 75,
+			meter: true,
+			label: "Goal",
+		});
+		const meter = screen.getByRole("meter", { name: "Goal" });
+		expect(meter.getAttribute("aria-valuetext")).toBe("25 of 100, target 75");
+		expect(q(screen.container, ".ca-x-progress-arc").getAttribute("stroke-dashoffset")).toBe("75");
+		expect(q(screen.container, ".ca-x-progress-tick").getAttribute("transform")).toBe(
+			"rotate(270 32 32)"
+		);
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+	});
+});

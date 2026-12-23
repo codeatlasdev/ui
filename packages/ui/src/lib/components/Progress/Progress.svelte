@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { progress } from '../../i18n/groups/progress.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
@@ -9,6 +10,10 @@
     value?: number;
     max?: number;
     indeterminate?: boolean;
+    /** `'ring'`: a circle, for a goal inside a card; `children` is written in its middle. */
+    shape?: 'bar' | 'ring';
+    /** Ring only: what its middle says (the percent, an icon). The number for assistive technology is on the ring. */
+    children?: Snippet;
     class?: string;
     label?: string;
     /**
@@ -33,6 +38,8 @@
     size = 'lg',
     marker,
     meter = false,
+    shape = 'bar',
+    children,
     tone = 'brand',
     ...rest
   }: Props = $props();
@@ -58,12 +65,22 @@
   {...rest}
   class="ca-progress {className}"
   data-size={size}
+  data-shape={shape === 'ring' ? shape : undefined}
   data-tone={tone === 'brand' ? undefined : tone}
   role={meter && !indeterminate ? 'meter' : 'progressbar'}
   aria-valuenow={indeterminate ? undefined : value}
   aria-valuemin={0}
   aria-valuemax={max}
 >
+  {#if shape === 'ring'}
+    <svg class="ca-x-progress-ring" viewBox="0 0 64 64" aria-hidden="true" data-indeterminate={indeterminate ? '' : undefined}>
+      <circle class="ca-x-progress-rail" cx="32" cy="32" r="29" />
+      <!-- pathLength makes the dash a percentage. -->
+      <circle class="ca-x-progress-arc" cx="32" cy="32" r="29" pathLength="100" stroke-dasharray="100" stroke-dashoffset={100 - (pct ?? 25)} />
+      {#if target !== undefined}<line class="ca-x-progress-tick" transform="rotate({at(target) * 360} 32 32)" x1="57" x2="65" y1="32" y2="32" />{/if}
+    </svg>
+    {#if children}<span class="ca-x-progress-middle" aria-hidden="true">{@render children()}</span>{/if}
+  {:else}
   <div class="ca-progress__track">
     <div
       class="ca-progress__indicator{indeterminate ? ' ca-progress__indicator--indeterminate' : ''}"
@@ -71,6 +88,7 @@
     ></div>
     {#if target !== undefined}<span class="ca-x-progress-marker" style="--ca-x-at:{at(target)}" aria-hidden="true"></span>{/if}
   </div>
+  {/if}
 </div>
 
 <style>
@@ -89,6 +107,23 @@
     .ca-progress[data-tone='warning'] { --_tone: var(--ca-semantic-warning); }
     .ca-progress[data-tone='error'] { --_tone: var(--ca-semantic-error-fill); }
     .ca-progress[data-tone='info'] { --_tone: var(--ca-semantic-info); }
+
+    .ca-progress[data-shape='ring'] { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; inline-size: var(--_ring); block-size: var(--_ring); }
+    .ca-progress[data-shape='ring'][data-size='sm'] { --_ring: var(--ca-space-12); }
+    .ca-progress[data-shape='ring'][data-size='md'] { --_ring: var(--ca-space-16); }
+    .ca-progress[data-shape='ring'][data-size='lg'] { --_ring: var(--ca-space-24); }
+    .ca-x-progress-ring { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; rotate: -90deg; fill: none; stroke-width: 6; overflow: visible; }
+    .ca-x-progress-rail { stroke: var(--ca-progress-track, var(--ca-outline-default)); }
+    .ca-x-progress-arc { stroke: var(--ca-progress-bar, var(--_tone, var(--ca-brand-main))); stroke-linecap: round; transition: stroke-dashoffset calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard); }
+    .ca-x-progress-ring[data-indeterminate] { animation: ca-progress-spin var(--ca-duration-loop) linear infinite; }
+    .ca-x-progress-tick { stroke: var(--ca-text-primary); stroke-width: 2; }
+    .ca-x-progress-middle { grid-area: 1 / 1; font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); font-variant-numeric: tabular-nums; }
+    @keyframes ca-progress-spin { to { transform: rotate(360deg); } }
+    @media (forced-colors: active) {
+      .ca-x-progress-rail { stroke: GrayText; }
+      .ca-x-progress-arc { stroke: Highlight; }
+      .ca-x-progress-tick { stroke: CanvasText; }
+    }
 
     .ca-progress__track {
       width: 100%;

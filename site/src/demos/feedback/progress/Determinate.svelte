@@ -13,6 +13,10 @@
     <span class="label">112%</span>
     <Progress value={112} marker={80} meter tone="error" label="Budget used" />
   </div>
+  <div class="row">
+    <span class="label">Goal</span>
+    <Progress shape="ring" size="md" value={62} marker={75} tone="warning" meter label="Monthly goal">62%</Progress>
+  </div>
 </div>
 
 <style>
