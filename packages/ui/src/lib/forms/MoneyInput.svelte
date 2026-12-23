@@ -7,6 +7,7 @@
   import { forms } from '../i18n/groups/forms.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import { parseAmountToCents, toFieldText } from './money.js';
+  import { selectOnFocus } from './focus-select.js';
   import { erasedZero, fieldText, readField } from './money-field.js';
   import { clamp } from '../utils/math.js';
   import type { FormFieldAdornProps } from './types.js';
@@ -157,19 +158,10 @@
     emit(cents);
   }
 
-  /** The next focus leaves the caret alone: a press is placing it, or the window is coming back to this field. */
-  let keepCaret = false;
-
-  // Focus from `autofocus`, a script or a label selects the amount, as Tab does natively: with the caret at the
-  // end, the first digit typed would shift into the saved amount (843,56 and a 5 gave 8.435,65, #2533).
-  function onFocus(e: FocusEvent) {
-    if (!keepCaret) (e.currentTarget as HTMLInputElement).select();
-    keepCaret = false;
-    rest.onfocus?.(e);
-  }
+  const caret = selectOnFocus();
 
   function onBlur(e: FocusEvent) {
-    keepCaret = document.activeElement === e.currentTarget;
+    caret.blur(e);
     text = fieldText(value, opts);
     rest.onblur?.(e);
   }
@@ -195,7 +187,7 @@
   bind:value={text}
   oninput={onInput}
   onpaste={onPaste}
-  onpointerdown={() => (keepCaret = true)}
-  onfocus={onFocus}
+  onpointerdown={caret.press}
+  onfocus={(e) => { caret.focus(e); rest.onfocus?.(e); }}
   onblur={onBlur}
 />
