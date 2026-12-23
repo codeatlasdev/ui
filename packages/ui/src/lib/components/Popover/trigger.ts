@@ -61,7 +61,11 @@ export function createTriggerProps(setAnchor: (el: HTMLElement | null) => void) 
 		"aria-expanded": open,
 		"aria-controls": open ? controls : undefined,
 		"data-state": open ? "open" : "closed",
-		onclick: () => onToggle(),
+		onclick: (e?: Event) => {
+			// A menu in a clickable row: opening it is not a press of the row (#2682).
+			if (popup === "menu") e?.stopPropagation();
+			onToggle();
+		},
 		onkeydown: onKeydown,
 		[key]: attach,
 	});
