@@ -49,7 +49,6 @@ export type { Manifest, ManifestComponent, ManifestProp } from "./manifest/compo
 export { buildManifest, componentDeprecated, componentDoc } from "./manifest/components.ts";
 export type { ManifestDemo, ManifestMotion } from "./manifest/demos.ts";
 export { buildDemos, checkCatalog, checkMeta, HELPERS, importedNames } from "./manifest/demos.ts";
-export type { ManifestExportMember } from "./manifest/export-members.ts";
 export type { ExportKind, ManifestExport } from "./manifest/exports.ts";
 export { extractExports } from "./manifest/exports.ts";
 export type { ManifestGuide } from "./manifest/guides.ts";
