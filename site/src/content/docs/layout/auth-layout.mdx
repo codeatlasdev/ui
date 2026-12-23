@@ -4,6 +4,8 @@ description: A two-column page for sign in, sign up and password reset, with Aut
 group: Layout
 order: 100
 ---
+import SignIn from "~/demos/layout/auth-layout/SignIn.svelte";
+import SignInSrc from "~/demos/layout/auth-layout/SignIn.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import FlatPanel from "~/demos/layout/auth-layout/FlatPanel.svelte";
@@ -147,6 +149,8 @@ The form inside the card: sign in, sign up, forgot and reset. You write the auth
   </AuthCard>
 </AuthLayout>
 ```
+
+<Demo title="Sign in" description="Submit a wrong password to see the refusal on its field." src={SignInSrc}><SignIn client:visible /></Demo>
 
 <Props for="AuthForm" rows={[
   { name: "mode", type: "'sign-in' | 'sign-up' | 'forgot' | 'reset'", default: "'sign-in'", description: "Which fields and texts." },

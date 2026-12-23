@@ -1,0 +1,30 @@
+<!-- @codeatlasdev/ui demo #5081 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/auth-layout#sign-in -->
+Element: #5081 Sign in (layout/auth-layout)
+What it shows: A sign-in card: a provider button, email and password, a refusal shown under its field and links to reset or register.
+When to use: The sign-in screen of an app, inside AuthLayout.
+Spec:
+- `<AuthCard title="Sign in">` wraps the form, which has one `providers` entry `Continue with SSO`
+- `onsubmit={signIn}` waits 600 ms and refuses the `password` field unless it is `demo`
+- `forgotHref="#forgot"` and `signUpHref="#register"`
+Tags: auth, sign-in, login, form, password
+Needs: @codeatlasdev/ui@5.1.0
+Components: AuthCard, AuthForm
+Live demo: https://ui.codeatlas.com.br/docs/layout/auth-layout#sign-in
+
+<script lang="ts">
+  import { AuthCard, AuthForm, type AuthFormValues } from '@codeatlasdev/ui';
+
+  async function signIn({ password }: AuthFormValues) {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    if (password !== 'demo') return { error: 'The password is "demo".', field: 'password' as const };
+  }
+</script>
+
+<AuthCard title="Sign in">
+  <AuthForm
+    providers={[{ id: 'sso', label: 'Continue with SSO', onclick: () => {} }]}
+    onsubmit={signIn}
+    forgotHref="#forgot"
+    signUpHref="#register"
+  />
+</AuthCard>
