@@ -14,7 +14,9 @@
 	import type { ChartSelection, ChartSlice } from "./types.js";
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "option" | "height" | "class" | "children" | "overlay" | "footer" | "onhover" | "onselect" | "picks" | "ondatum" | "gradientSeries"> {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "option" | "readable" | "height" | "class" | "children" | "overlay" | "footer" | "onhover" | "onselect" | "picks" | "ondatum" | "gradientSeries"> {
+		/** Names the picture for assistive technology, which reads its data as a table. */
+		label?: string;
 		data: ChartSlice[];
 		/** Renders as a donut (ring) instead of a solid pie. Its centre reads the slice under the pointer. */
 		donut?: boolean;
@@ -53,9 +55,10 @@
 		withChartTheme({
 			// A donut has a place for the slice under the pointer: a box there covered the total (#2406).
 			tooltip: donut
-				? { trigger: "item", show: false }
+				? { trigger: "item", show: false, valueFormatter: (v: unknown) => write(v as number) }
 				: {
 						trigger: "item",
+						valueFormatter: (v: unknown) => write(v as number),
 						formatter: (p: any) => tooltipText(p.name, [`${write(p.value)} · ${share(p.value)}`]),
 					},
 			legend: { show: false },
@@ -88,7 +91,7 @@
 	{/if}
 {/snippet}
 {#snippet list()}<PieLegend items={data.map((d) => ({ name: d.name, share: share(d.value), color: d.color }))} />{/snippet}
-<ChartCanvas {...rest} {picks} {ondatum} {option} {height} class={className} overlay={donut ? middle : undefined} footer={legend && data.length && !cardLegend() ? list : undefined} onhover={(i) => (hovered = i)} />
+<ChartCanvas readable status={data.length ? "ready" : "empty"} {...rest} {picks} {ondatum} {option} {height} class={className} overlay={donut && data.length ? middle : undefined} footer={legend && data.length && !cardLegend() ? list : undefined} onhover={(i) => (hovered = i)} />
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

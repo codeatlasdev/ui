@@ -8,6 +8,10 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 ---
 
+## MatrixGrid
+
+`.ca-matrix`
+
 ## PrintViewer
 
 `.ca-print-viewer` (the `<dialog>`, with the `.ca-dialog` classes) `.ca-print-viewer__layout` `.ca-print-viewer__layout--panel` `.ca-print-viewer__panel` `.ca-print-viewer__stage` `.ca-print-viewer__page`

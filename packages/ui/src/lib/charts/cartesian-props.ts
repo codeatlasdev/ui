@@ -3,6 +3,8 @@ import type { Snippet } from "svelte";
 import type { CartesianSeries, ChartSelection, ReferenceLine } from "./types.js";
 
 export interface CartesianChartProps {
+	/** Names the picture for assistive technology, which reads its data as a table. */
+	label?: string;
 	/** One or more named series sharing one category axis. Each can also set `type`, `stack`, `axis`, `dashed`, `curve`, `area` or `[low, high]` data. */
 	series: CartesianSeries[];
 	/** Category labels, one per data point. */
@@ -19,8 +21,15 @@ export interface CartesianChartProps {
 	yMax?: number;
 	/** Distance between two ticks of the value axis, e.g. `1` for a 1 to 5 score. */
 	yStep?: number;
+	/** Lowest and highest value of the right axis. Default: from the data. */
+	rightMin?: number;
+	rightMax?: number;
+	/** No category labels: a strip of bars too short to carry them. */
+	hideCategories?: boolean;
 	/** The tooltip's title, from its category. Default: the category. */
 	titleFormatter?: (category: string) => string;
+	/** `titleFormatter` that also gets the position in `categories`, to read the row. Wins over `titleFormatter`. */
+	rowTitle?: (category: string, index: number) => string;
 	/** A click on a bar or point, or its button from the keyboard. */
 	onselect?: (selection: ChartSelection) => void;
 	/** Labelled lines at a value or a category, also read out as text. */

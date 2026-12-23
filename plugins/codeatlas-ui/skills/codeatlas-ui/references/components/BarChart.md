@@ -7,6 +7,7 @@ The installed package outranks this file: `get_component("BarChart")` (MCP) answ
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `label?` | `string` |  | Names the picture for assistive technology, which reads its data as a table. |
 | `series` | `CartesianSeries[]` |  | One or more named series sharing one category axis. Each can also set `type`, `stack`, `axis`, `dashed`, `curve`, `area` or `[low, high]` data. |
 | `categories` | `string[]` |  | Category labels, one per data point. |
 | `valueFormatter?` | `(value: number) => string` |  | Formats value-axis ticks and tooltip values, e.g. `` (v) => `$${v}k` `` |
@@ -15,7 +16,11 @@ The installed package outranks this file: `get_component("BarChart")` (MCP) answ
 | `yMin?` | `number` |  | Lowest value of the value axis (the left one). Default: from the data. |
 | `yMax?` | `number` |  | Highest value of the value axis (the left one). Default: from the data. |
 | `yStep?` | `number` |  | Distance between two ticks of the value axis, e.g. `1` for a 1 to 5 score. |
+| `rightMin?` | `number` |  | Lowest and highest value of the right axis. Default: from the data. |
+| `rightMax?` | `number` |  |  |
+| `hideCategories?` | `boolean` |  | No category labels: a strip of bars too short to carry them. |
 | `titleFormatter?` | `(category: string) => string` |  | The tooltip's title, from its category. Default: the category. |
+| `rowTitle?` | `(category: string, index: number) => string` |  | `titleFormatter` that also gets the position in `categories`, to read the row. Wins over `titleFormatter`. |
 | `onselect?` | `(selection: ChartSelection) => void` |  | A click on a bar or point, or its button from the keyboard. |
 | `referenceLines?` | `ReferenceLine[]` |  | Labelled lines at a value or a category, also read out as text. |
 | `height?` | `string` | `"320px"` |  |
@@ -28,6 +33,6 @@ The installed package outranks this file: `get_component("BarChart")` (MCP) answ
 
 Snippets: `emptyState`: Your own content for the empty chart, in its box: an `EmptyState` with the next step.
 
-Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "categories" \| "yMin" \| "yMax" \| "yStep" \| "titleFormatter" \| "onselect" \| "notes" \| "picks" \| "ondatum" \| "referenceLines" \| "rightValueFormatter" \| "valueFormatter" \| "axisFormatter" \| "horizontal" \| "stacked" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "gradientSeries" \| "status" \| "ghost" \| "children">`
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "categories" \| "yMin" \| "yMax" \| "yStep" \| "rightMin" \| "rightMax" \| "hideCategories" \| "titleFormatter" \| "rowTitle" \| "onselect" \| "notes" \| "picks" \| "ondatum" \| "referenceLines" \| "rightValueFormatter" \| "valueFormatter" \| "axisFormatter" \| "horizontal" \| "stacked" \| "height" \| "class" \| "empty" \| "emptyLabel" \| "loading" \| "option" \| "readable" \| "gradientSeries" \| "status" \| "ghost" \| "children">`
 
 Forwards other attributes to `<div>`.

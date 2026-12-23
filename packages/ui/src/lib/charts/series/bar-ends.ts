@@ -3,17 +3,18 @@
 // on the last piece of each column.
 
 type Value = number | null | [number, number];
-interface Bar {
+export interface Bar {
 	data: Value[];
 	stack?: string;
 	colors?: (string | undefined)[];
+	radius?: number;
 }
 
 const R = 6;
 
 /** The corners of a bar's end; `down` is the end of a negative value. */
-export const endCorners = (horizontal: boolean, down = false): number[] =>
-	horizontal ? (down ? [R, 0, 0, R] : [0, R, R, 0]) : down ? [0, 0, R, R] : [R, R, 0, 0];
+export const endCorners = (horizontal: boolean, down = false, r = R): number[] =>
+	horizontal ? (down ? [r, 0, 0, r] : [0, r, r, 0]) : down ? [0, 0, r, r] : [r, r, 0, 0];
 
 const sign = (v: Value | undefined) => (typeof v === "number" ? Math.sign(v) : 0);
 
@@ -27,7 +28,9 @@ export function barData(bars: Bar[], at: number, horizontal: boolean) {
 		const covered = above.some((b) => sign(b.data[i]) === s);
 		const color = bar.colors?.[i];
 		const corners =
-			covered || s < 0 ? { borderRadius: covered ? 0 : endCorners(horizontal, true) } : undefined;
+			covered || s < 0
+				? { borderRadius: covered ? 0 : endCorners(horizontal, true, bar.radius) }
+				: undefined;
 		return color || corners
 			? { value, itemStyle: { ...corners, ...(color ? { color } : {}) } }
 			: value;

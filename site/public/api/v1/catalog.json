@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 463,
+	"count": 464,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -41,8 +41,8 @@
 		{
 			"slug": "charts",
 			"first": "190",
-			"last": "219",
-			"count": 30
+			"last": "5084",
+			"count": 31
 		},
 		{
 			"slug": "foundation",
@@ -41503,6 +41503,88 @@
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape",
 			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
+		},
+		{
+			"id": "5084",
+			"group": "charts",
+			"page": "heatmap",
+			"variant": "Grid",
+			"slug": "matrix-of-states",
+			"title": "Matrix of states",
+			"description": "Tones with icons, a legend and selectable cells.",
+			"summary": "A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.",
+			"use": "A goal grid or daily status strip where a click opens the detail.",
+			"spec": [
+				"`<MatrixGrid`",
+				"`label=\"Daily goal\"`",
+				"`legend={[`",
+				"`onselect={(r, c) => (picked = `${people[r]}, day ${days[c]}`)}`"
+			],
+			"tags": [
+				"matrix-grid",
+				"cohort",
+				"day-strip",
+				"goal",
+				"status",
+				"selection"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "chart",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"MatrixGrid"
+				],
+				"aliases": [
+					"cohort table",
+					"day strip",
+					"goal grid"
+				],
+				"related": [
+					"198",
+					"200",
+					"205"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"MatrixGrid"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui/charts",
+					"names": [
+						"MatrixGrid"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states",
+			"needs": "@codeatlasdev/ui@5.1.0 + echarts"
 		}
 	]
 }

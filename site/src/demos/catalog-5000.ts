@@ -76,4 +76,5 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5079", path: "inputs/dictation-button/Composer" },
 	{ id: "5082", path: "display/data-table/Orders" },
 	{ id: "5083", path: "display/spreadsheet-grid/Editable" },
+	{ id: "5084", path: "charts/heatmap/Grid" },
 ];

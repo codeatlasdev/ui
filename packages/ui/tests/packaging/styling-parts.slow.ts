@@ -114,12 +114,12 @@ describe("styling contract (#381)", () => {
 	});
 });
 
-/** Every `.svelte`/`.ts` source under `src/lib` (tests and Matrix files skipped), for the applied-word index. */
+/** Every `.svelte`/`.ts` source under `src/lib` (tests skipped), for the applied-word index. */
 function* libSources(dir = LIB): Generator<string> {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
 		const path = join(dir, e.name);
 		if (e.isDirectory()) yield* libSources(path);
-		else if (/\.(svelte|ts)$/.test(e.name) && !/\.test\.|Matrix/.test(e.name))
+		else if (/\.(svelte|ts)$/.test(e.name) && !e.name.includes(".test."))
 			yield readFileSync(path, "utf8");
 	}
 }

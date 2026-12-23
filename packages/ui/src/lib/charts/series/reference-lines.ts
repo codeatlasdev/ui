@@ -17,15 +17,33 @@ export function useReferenceLines() {
 		const t = chartTokens(scope.el);
 		const horizontal = option.yAxis.type === "category";
 		const categories: string[] = (horizontal ? option.yAxis : option.xAxis).data;
-		const write = (l: ReferenceLine) =>
-			l.axis === "y" ? option.tooltip.valueFormatter(l.value) : String(l.value);
+		// A right line needs a right axis; without one it reads on the left.
+		const values = horizontal ? option.xAxis : option.yAxis;
+		const onRight = (l: ReferenceLine) =>
+			l.axis === "y" && l.side === "right" && Array.isArray(values);
+		const write = (l: ReferenceLine) => {
+			if (l.axis !== "y") return String(l.value);
+			return onRight(l)
+				? values[1].axisLabel.formatter(l.value)
+				: option.tooltip.valueFormatter(l.value);
+		};
 		// `y` is a value and `x` a category, also when the bars lie down and the axes swap.
 		const key = (l: ReferenceLine) => ((l.axis === "y") === horizontal ? "xAxis" : "yAxis");
-		const carrier = {
+		const tones = {
+			neutral: t.textSecondary,
+			subtle: t.outline,
+			brand: t.brand,
+			success: t.success,
+			warning: t.warning,
+			error: t.error,
+			info: t.info,
+		};
+		const carrier = (own: ReferenceLine[], side: object) => ({
+			...side,
 			type: "line",
 			name: "ca-reference",
 			// Unpainted points at the values: the axis reaches a target the data never does.
-			data: lines
+			data: own
 				.filter((l) => l.axis === "y")
 				.map((l) => (horizontal ? [l.value, categories[0]] : [categories[0], l.value])),
 			symbol: "none",
@@ -36,9 +54,12 @@ export function useReferenceLines() {
 				silent: true,
 				symbol: "none",
 				lineStyle: { color: t.textSecondary, width: 1 },
-				data: lines.map((l) => ({
+				data: own.map((l) => ({
 					[key(l)]: l.value,
-					lineStyle: { type: l.dashed ? "dashed" : "solid" },
+					lineStyle: {
+						type: l.dashed ? "dashed" : "solid",
+						...(l.tone ? { color: tones[l.tone] } : {}),
+					},
 					label: {
 						position: "insideEndTop",
 						formatter: () => l.label ?? write(l),
@@ -48,7 +69,13 @@ export function useReferenceLines() {
 					},
 				})),
 			},
-		};
+		});
+		const right = lines.filter(onRight);
+		const left = lines.filter((l) => !onRight(l));
+		const carriers = [
+			...(left.length ? [carrier(left, {})] : []),
+			...(right.length ? [carrier(right, { [horizontal ? "xAxisIndex" : "yAxisIndex"]: 1 })] : []),
+		];
 		// The label stands past the line: on a line at the edge of the plot it needs a line of text there.
 		const side = horizontal ? "right" : "top";
 		const room = lines.some((l) => l.axis === "y")
@@ -60,7 +87,7 @@ export function useReferenceLines() {
 				...option,
 				grid: { ...option.grid, [side]: room },
 				legend: { ...option.legend, data: [...new Set(option.series.map((s: any) => s.name))] },
-				series: [...option.series, carrier],
+				series: [...option.series, ...carriers],
 			} as EChartsOption,
 			notes: lines.map(
 				(l) => `${msg().charts.referenceLine}: ${l.label ? `${l.label}, ` : ""}${write(l)}`

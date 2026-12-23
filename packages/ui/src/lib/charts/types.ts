@@ -23,6 +23,8 @@ export interface CartesianSeries extends Omit<ChartSeries, "data"> {
 	data: (number | null | [low: number, high: number])[];
 	/** How this series is written in the tooltip. Default: the formatter of its axis. */
 	format?: (value: number) => string;
+	/** `format` that also gets the position in `categories`, to read the row. Wins over `format`. */
+	rowFormat?: (value: number, index: number) => string;
 	/** Default: the chart it is in. */
 	type?: "bar" | "line";
 	/** Series with the same `stack` share a column (or add up, for lines). */
@@ -31,10 +33,24 @@ export interface CartesianSeries extends Omit<ChartSeries, "data"> {
 	axis?: "left" | "right";
 	/** Bar series only: a colour per category, over `color`; a hole keeps the series colour. */
 	colors?: (string | undefined)[];
-	/** Line series only. */
-	dashed?: boolean;
+	/** Line series only: `true`, or the dash and gap lengths. */
+	dashed?: boolean | [dash: number, gap: number];
+	/** Line series only: points that stay drawn, all of them or one flag per category. */
+	dots?: boolean | boolean[];
+	/** Diameter of those points. Default 8. */
+	dotSize?: number;
+	/** Line series only: its width. */
+	strokeWidth?: number;
+	/** Bar series only: the widest a bar gets. */
+	barWidth?: number;
+	/** Bar series only: how round its free end is. Default 6. */
+	radius?: number;
+	/** 0 to 1: the fill of a bar or an area (a projection beside what happened). */
+	opacity?: number;
+	/** `false`: `onselect` skips this series. */
+	selectable?: boolean;
 	/** Line series and bands. Default `smooth`. */
-	curve?: "smooth" | "linear" | "step";
+	curve?: "smooth" | "linear" | "step" | "step-start" | "step-end";
 	/** Line series only: fills under the line. Default: the chart's `area`. */
 	area?: boolean;
 }
@@ -45,6 +61,10 @@ export interface ReferenceLine {
 	axis: "x" | "y";
 	/** A number for `y`, one of `categories` for `x`. */
 	value: number | string;
+	/** `right`: a `y` line measured on the right axis. */
+	side?: "left" | "right";
+	/** Colour of the line. Default `neutral`; `subtle` for a zero line. */
+	tone?: "neutral" | "subtle" | "brand" | "success" | "warning" | "error" | "info";
 	/** Written on the line. Default: the value. */
 	label?: string;
 	dashed?: boolean;
@@ -76,6 +96,7 @@ export interface RadarSeries {
 	name: string;
 	values: number[];
 	color?: string;
+	dashed?: boolean;
 }
 
 /** [date (YYYY-MM-DD), value] — calendar heatmap. */
@@ -123,4 +144,6 @@ export interface Candle {
 export interface ChartTable {
 	head: string[];
 	rows: (string | number)[][];
+	/** How many rows the data has, when `rows` holds only the first of them. */
+	total?: number;
 }

@@ -49,17 +49,19 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 |---|---|---|
 | `CalendarHeatmapPoint` | `type CalendarHeatmapPoint = [date: string, value: number];` | [date (YYYY-MM-DD), value] — calendar heatmap. |
 | `Candle` | `interface Candle { label: string; open: number; high: number; low: number; close: number; }` | One period of a candlestick chart. |
-| `CartesianSeries` | `interface CartesianSeries extends Omit<ChartSeries, "data"> { data: (number \| null \| [low: number, high: number])[]; format?: (value: number) => string; type?: "bar" \| "line"; stack?: string; axis?: "left" \| "right"; colors?: (string \| undefined)[]; dashed?: boolean; curve?: "smooth" \| "linear" \| "step"; area?: boolean; }` | A series of `BarChart` or `LineChart`, which can mix both, stack in groups and use a second value axis. |
+| `CartesianSeries` | `interface CartesianSeries extends Omit<ChartSeries, "data"> { data: (number \| null \| [low: number, high: number])[]; format?: (value: number) => string; rowFormat?: (value: number, index: number) => string; type?: "bar" \| "line"; stack?: string; axis?: "left" \| "right"; colors?: (string \| undefined)[]; dashed?: boolean \| [dash: number, gap: number]; dots?: boolean \| boolean[]; dotSize?: number; strokeWidth?: number; barWidth?: number; radius?: number; opacity?: number; selectable?: boolean; curve?: "smooth" \| "linear" \| "step" \| "step-start" \| "step-end"; area?: boolean; }` | A series of `BarChart` or `LineChart`, which can mix both, stack in groups and use a second value axis. |
 | `ChartSelection` | `interface ChartSelection { index: number; series?: string; }` | What was picked: the datum's index, and the series' name on `BarChart` and `LineChart`. |
 | `ChartSeries` | `interface ChartSeries { name: string; data: number[]; color?: string; }` | One named series of numeric values, aligned to a shared `categories` axis. |
 | `ChartSlice` | `interface ChartSlice { name: string; value: number; color?: string; }` | name/value pair — pie, donut, and rose charts. |
 | `GaugeZone` | `interface GaugeZone { until: number; color: GaugeZoneColor; }` |  |
 | `GaugeZoneColor` | `type GaugeZoneColor = "success" \| "warning" \| "error" \| "info" \| "brand" \| (string & {});` |  |
+| `MatrixCell` | `interface MatrixCell { text?: string; tone?: MatrixTone; level?: number; tip?: string; }` |  |
 | `MatrixHeatmapPoint` | `type MatrixHeatmapPoint = [x: number, y: number, value: number];` | [xIndex, yIndex, value] — matrix heatmap. |
+| `MatrixTone` | `type MatrixTone = "neutral" \| "success" \| "warning" \| "error" \| "info" \| "brand";` |  |
 | `RadarIndicator` | `interface RadarIndicator { name: string; max: number; }` |  |
-| `RadarSeries` | `interface RadarSeries { name: string; values: number[]; color?: string; }` |  |
+| `RadarSeries` | `interface RadarSeries { name: string; values: number[]; color?: string; dashed?: boolean; }` |  |
 | `RankedBarItem` | `interface RankedBarItem { label: string; value: number; color?: string; }` |  |
-| `ReferenceLine` | `interface ReferenceLine { axis: "x" \| "y"; value: number \| string; label?: string; dashed?: boolean; }` | A line across a `BarChart` or `LineChart`: a target, zero, "today". |
+| `ReferenceLine` | `interface ReferenceLine { axis: "x" \| "y"; value: number \| string; side?: "left" \| "right"; tone?: "neutral" \| "subtle" \| "brand" \| "success" \| "warning" \| "error" \| "info"; label?: string; dashed?: boolean; }` | A line across a `BarChart` or `LineChart`: a target, zero, "today". |
 | `SankeyLink` | `interface SankeyLink { source: string; target: string; value: number; }` | A flow from one named node to another; nodes are created from the names. |
 | `ScatterPoint` | `type ScatterPoint = [x: number, y: number] \| [x: number, y: number, size: number];` | x/y point, optionally with a third dimension for bubble sizing. |
 | `ScatterSeries` | `interface ScatterSeries { name: string; data: ScatterPoint[]; color?: string; }` |  |
@@ -83,12 +85,20 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 |---|---|---|
 | `data` | `(number \| null \| [low: number, high: number])[]` | `null` leaves a gap. `[low, high]` points draw a band instead of a bar or a line. |
 | `format?` | `(value: number) => string` | How this series is written in the tooltip. Default: the formatter of its axis. |
+| `rowFormat?` | `(value: number, index: number) => string` | `format` that also gets the position in `categories`, to read the row. Wins over `format`. |
 | `type?` | `"bar" \| "line"` | Default: the chart it is in. |
 | `stack?` | `string` | Series with the same `stack` share a column (or add up, for lines). |
 | `axis?` | `"left" \| "right"` | `right` uses a second value axis (on top when the chart is `horizontal`), with `rightValueFormatter`. |
 | `colors?` | `(string \| undefined)[]` | Bar series only: a colour per category, over `color`; a hole keeps the series colour. |
-| `dashed?` | `boolean` | Line series only. |
-| `curve?` | `"smooth" \| "linear" \| "step"` | Line series and bands. Default `smooth`. |
+| `dashed?` | `boolean \| [dash: number, gap: number]` | Line series only: `true`, or the dash and gap lengths. |
+| `dots?` | `boolean \| boolean[]` | Line series only: points that stay drawn, all of them or one flag per category. |
+| `dotSize?` | `number` | Diameter of those points. Default 8. |
+| `strokeWidth?` | `number` | Line series only: its width. |
+| `barWidth?` | `number` | Bar series only: the widest a bar gets. |
+| `radius?` | `number` | Bar series only: how round its free end is. Default 6. |
+| `opacity?` | `number` | 0 to 1: the fill of a bar or an area (a projection beside what happened). |
+| `selectable?` | `boolean` | `false`: `onselect` skips this series. |
+| `curve?` | `"smooth" \| "linear" \| "step" \| "step-start" \| "step-end"` | Line series and bands. Default `smooth`. |
 | `area?` | `boolean` | Line series only: fills under the line. Default: the chart's `area`. |
 
 ### ChartSelection
@@ -121,6 +131,15 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `until` | `number` | Upper bound of this zone, 0–1 as a fraction of min–max. |
 | `color` | `GaugeZoneColor` |  |
 
+### MatrixCell
+
+| Field | Type | Notes |
+|---|---|---|
+| `text?` | `string` | Written in the cell. Without it the cell shows the icon of its tone. |
+| `tone?` | `MatrixTone` |  |
+| `level?` | `number` | 0 to 1: how strong the tone is (a retention heat map). Default: full. |
+| `tip?` | `string` | The detail: shown under the grid on hover or focus, and said after the value. |
+
 ### RadarIndicator
 
 | Field | Type | Notes |
@@ -135,6 +154,7 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `name` | `string` |  |
 | `values` | `number[]` |  |
 | `color?` | `string` |  |
+| `dashed?` | `boolean` |  |
 
 ### RankedBarItem
 
@@ -150,6 +170,8 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 |---|---|---|
 | `axis` | `"x" \| "y"` | `y` marks a value, `x` a category (in a horizontal `BarChart` the line turns with the bars). |
 | `value` | `number \| string` | A number for `y`, one of `categories` for `x`. |
+| `side?` | `"left" \| "right"` | `right`: a `y` line measured on the right axis. |
+| `tone?` | `"neutral" \| "subtle" \| "brand" \| "success" \| "warning" \| "error" \| "info"` | Colour of the line. Default `neutral`; `subtle` for a zero line. |
 | `label?` | `string` | Written on the line. Default: the value. |
 | `dashed?` | `boolean` |  |
 

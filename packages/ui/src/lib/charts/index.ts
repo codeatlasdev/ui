@@ -7,6 +7,7 @@ export { default as FunnelChart } from "./FunnelChart.svelte";
 export { default as GaugeChart } from "./GaugeChart.svelte";
 export { default as HeatmapChart } from "./HeatmapChart.svelte";
 export { default as LineChart } from "./LineChart.svelte";
+export { default as MatrixGrid, type MatrixCell, type MatrixTone } from "./MatrixGrid.svelte";
 export { moneyAxis } from "./money-axis.js";
 export { default as PieChart } from "./PieChart.svelte";
 export { assignChartColors, chartPalette, chartScale } from "./palette.js";

@@ -7,11 +7,12 @@ The installed package outranks this file: `get_component("RadarChart")` (MCP) an
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `label?` | `string` |  | Names the picture for assistive technology, which reads its data as a table. |
 | `indicators` | `RadarIndicator[]` |  |  |
 | `series` | `RadarSeries[]` |  |  |
 | `height?` | `string` | `"340px"` |  |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "indicators" \| "series" \| "height" \| "class" \| "option" \| "children">`
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "indicators" \| "series" \| "height" \| "class" \| "option" \| "readable" \| "children">`
 
 Forwards other attributes to `<div>`.

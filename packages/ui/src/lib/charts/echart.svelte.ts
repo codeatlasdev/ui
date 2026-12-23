@@ -4,23 +4,13 @@ import { onDestroy } from "svelte";
 import { reducedMotion } from "../stores/reduced-motion.svelte.js";
 import { useCardLegend } from "./card-legend.js";
 import { applyGradients } from "./gradient.js";
+import type { MountedChart } from "./mounted-chart.js";
 import { chartPalette } from "./palette.js";
 import { resolveColors } from "./resolve-colors.js";
 import { useChartScope } from "./tokens.js";
 
-interface Chart {
-	container: () => HTMLDivElement | null;
-	option: () => EChartsOption;
-	/** Nothing to draw yet: ECharts is not asked for. */
-	empty: () => boolean;
-	gradientSeries: () => readonly number[];
-	animate: () => boolean;
-	onhover: () => ((index: number | null) => void) | undefined;
-	ondatum: () => ((index: number, series?: string) => void) | undefined;
-}
-
 /** Call during init. */
-export function useEChart(c: Chart): void {
+export function useEChart(c: MountedChart): void {
 	const scope = useChartScope();
 	const withoutCardLegend = useCardLegend();
 	let chart = $state<ECharts | null>(null);
@@ -47,9 +37,11 @@ export function useEChart(c: Chart): void {
 	// ECharts is loaded by the first chart that has data on its way: an empty one never asks for it (#2235).
 	let started = false;
 	$effect(() => {
-		if (c.empty() || started) return;
+		// ECharts copies its layout handlers at `init`, so a series type has to be registered before it.
+		if (started || c.empty() || ![c.option().series].flat().length) return;
 		started = true;
-		void import("./echarts.js").then(({ default: echarts }) => {
+		void import("./echarts.js").then(async ({ default: echarts, register }) => {
+			await register(c.option());
 			const container = c.container();
 			if (!container) return;
 			ec = echarts;
@@ -70,7 +62,8 @@ export function useEChart(c: Chart): void {
 	// Re-apply whenever the built option changes: new data, or a theme change (chart options
 	// read tokens through `trackTheme`, so they re-derive when the scheme/preset/style flips).
 	$effect(() => {
-		if (chart) chart.setOption(painted(), { replaceMerge: ["series"], lazyUpdate: false });
+		if (!chart) return;
+		chart.setOption(painted(), { replaceMerge: ["series"], lazyUpdate: false });
 	});
 
 	onDestroy(() => {

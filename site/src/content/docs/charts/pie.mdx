@@ -31,6 +31,7 @@ Every slice is listed under the chart with its share, so the numbers are there w
 <Demo title="Animated proportions" description="Swap the data and the slices animate to the new proportions." src={AnimatedSrc}><Animated client:visible /></Demo>
 
 <Props for="PieChart" rows={[
+  { name: "label", type: "string", description: "Names the picture; its data follows as a table for screen readers." },
   { name: "data", type: "ChartSlice[]", description: "Slices as { name, value, color? }." },
   { name: "donut", type: "boolean", default: "false", description: "Renders a ring instead of a solid pie." },
   { name: "rose", type: "boolean", default: "false", description: "Nightingale rose, where the slice radius scales with the value." },

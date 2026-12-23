@@ -86,6 +86,7 @@ export { localeSwitcher } from "./localeSwitcher.js";
 export { map } from "./map.js";
 export { mapDraw } from "./mapDraw.js";
 export { masterDetail } from "./masterDetail.js";
+export { matrixGrid } from "./matrixGrid.js";
 export { mediaGrid } from "./mediaGrid.js";
 export { mobilePane } from "./mobilePane.js";
 export { monthPicker } from "./monthPicker.js";

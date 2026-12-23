@@ -16,6 +16,10 @@ export const charts = defineGroup("charts", {
 		legend: "Legend",
 		referenceLine: "Reference line",
 		select: "Select a value",
+		chart: "Chart",
+		/** Caption of a data table that holds only the first rows. */
+		firstRows: (name: string, shown: number, total: number) =>
+			`${name}: first ${shown} of ${total.toLocaleString("en-US")} rows`,
 		error: "Could not load the chart",
 		retry: "Try again",
 		/** Default names of the four kinds that carry a data table (#776). */
@@ -47,6 +51,9 @@ export const charts = defineGroup("charts", {
 		legend: "Legenda",
 		referenceLine: "Linha de referência",
 		select: "Selecionar um valor",
+		chart: "Gráfico",
+		firstRows: (name, shown, total) =>
+			`${name}: primeiras ${shown} de ${total.toLocaleString("pt-BR")} linhas`,
 		error: "Não foi possível carregar o gráfico",
 		retry: "Tentar de novo",
 		funnel: "Gráfico de funil",

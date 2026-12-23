@@ -1,7 +1,7 @@
 // Records what the charts hand to ECharts: happy-dom has no canvas, so `init` is replaced by a stand-in.
 import { afterAll, afterEach, spyOn } from "bun:test";
 import echarts from "../../../src/lib/charts/echarts.ts";
-import { until } from "./render.svelte.ts";
+import { render, until } from "./render.svelte.ts";
 
 type Any = any;
 
@@ -34,4 +34,16 @@ export function recordCharts() {
 				return o && ready(o) ? o : null;
 			}),
 	};
+}
+
+/** Renders a chart over `categories` and returns the view with the option it handed to ECharts. */
+export async function drawChart(
+	charts: ReturnType<typeof recordCharts>,
+	component: Any,
+	props: Record<string, unknown>,
+	categories = ["a", "b"]
+) {
+	charts.reset();
+	const view = render(component, { categories, ...props } as Any);
+	return { ...view, option: await charts.last() };
 }

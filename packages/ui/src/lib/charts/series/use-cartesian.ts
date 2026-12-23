@@ -23,10 +23,15 @@ export function useCartesian() {
 		const { option, gradient, notes } = reference(build(c, locale, scope.el), c.referenceLines);
 		const props = { option, gradientSeries: gradient, notes };
 		if (!c.onselect) return props;
-		const write = (s: Cartesian["series"][number]) =>
-			s.format ??
-			(s.axis === "right" ? c.rightValueFormatter : c.valueFormatter) ??
-			numberWriter(locale);
+		const write = (s: Cartesian["series"][number]): ((v: number, i: number) => string) => {
+			if (s.rowFormat) return s.rowFormat;
+			const format =
+				s.format ??
+				(s.axis === "right" ? c.rightValueFormatter : c.valueFormatter) ??
+				numberWriter(locale);
+			// One argument: `formatCurrency` would read an index as its currency.
+			return (v) => format(v);
+		};
 		return { ...props, ...selection(option, c.series, c.categories, write, c.onselect) };
 	};
 }
