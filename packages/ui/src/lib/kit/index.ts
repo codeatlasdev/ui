@@ -23,6 +23,7 @@ export { default as RouteAnnouncer } from "./route-announcer.svelte";
 export { caThemeHandle } from "./theme-handle.js";
 export type { IslandTheme, RouteThemes, ThemeHandleOptions } from "./theme-route.js";
 export { setRouteTheme } from "./theme-route.js";
+export { useUrlPanel } from "./url-panel.svelte.js";
 export { kitUrl } from "./url-state.js";
 export { useBreadcrumbs } from "./use-breadcrumbs.svelte.js";
 export { usePageTitle } from "./use-page-title.svelte.js";

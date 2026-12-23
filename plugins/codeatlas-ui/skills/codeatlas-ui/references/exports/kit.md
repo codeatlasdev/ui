@@ -250,6 +250,16 @@ Example:
 <title>{$title}</title>
 ```
 
+## useUrlPanel
+
+`import { useUrlPanel } from "@codeatlasdev/ui/kit"`
+
+A Drawer or Dialog whose open state is a URL param, so the record can be shared and reloaded. One history entry per open: Back closes it, and closing never scrolls the page under it. Call it during component initialisation.
+
+```ts
+function useUrlPanel(param: string): { readonly value: string | null; show: (value: string) => Promise<void>; close: () => void; link(value: string): { href: string; onclick: (e: MouseEvent) => void; }; props: { readonly open: boolean; history: boolean; onclose: () => void; }; }
+```
+
 ## warmOnIdle
 
 `import { warmOnIdle } from "@codeatlasdev/ui/kit"`

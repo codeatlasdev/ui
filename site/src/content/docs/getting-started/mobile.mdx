@@ -152,6 +152,18 @@ Opt in once, at app level:
 <OverlayHistory />
 ```
 
+A panel whose open state lives in the URL (a record beside a list, shareable) is `useUrlPanel`: one history entry per open, Back closes it, closing keeps the list's scroll, and a directly opened link closes without leaving the app. Open it with `link(id)` or `show(id)`, not with a `goto` of your own.
+
+```svelte
+<script>
+  import { useUrlPanel } from "@codeatlasdev/ui/kit";
+  const order = useUrlPanel("order");
+</script>
+
+<a {...order.link("42")}>Order 42</a>
+<Drawer {...order.props} title="Order">{#if order.value}<Order id={order.value} />{/if}</Drawer>
+```
+
 To change the URL while a Dialog or Drawer is open (select the saved record, replace the entry), use `closeThenGoto`: it gives the overlay's history entry back and then calls `goto` with your options. A plain `goto` is replayed without them.
 
 ```ts
