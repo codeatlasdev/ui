@@ -152,6 +152,15 @@ Opt in once, at app level:
 <OverlayHistory />
 ```
 
+To change the URL while a Dialog or Drawer is open (select the saved record, replace the entry), use `closeThenGoto`: it gives the overlay's history entry back and then calls `goto` with your options. A plain `goto` is replayed without them.
+
+```ts
+import { closeThenGoto } from "@codeatlasdev/ui/kit";
+
+await closeThenGoto(`?id=${id}`, { replace: true, reset: false }); // SvelteKit 2: replaceState, noScroll
+open = false;
+```
+
 ```ts
 // Astro or a plain Vite app: once, in the client entry
 import { bridgeOverlaysToHistory } from "@codeatlasdev/ui";

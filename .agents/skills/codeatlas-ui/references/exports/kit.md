@@ -23,6 +23,16 @@ SvelteKit `Handle` that puts the theme head (brand presets + init script) right 
 function caThemeHandle(options?: ThemeOptions, options?: ThemeHandleOptions): Handle
 ```
 
+## closeThenGoto
+
+`import { closeThenGoto } from "@codeatlasdev/ui/kit"`
+
+`goto` for a URL change made while a Dialog, Sheet or Drawer is open: the overlay's history entry is given back first, so `replace`, scroll, focus and `state` are honoured. Same arguments as `goto` from `$app/navigation`.
+
+```ts
+function closeThenGoto(...args: Parameters<typeof goto>): Promise<void>
+```
+
 ## createErrorHandler
 
 `import { createErrorHandler } from "@codeatlasdev/ui/kit"`

@@ -17,6 +17,7 @@ export { type NativeFeelOptions, nativeFeel } from "./native-feel.js";
 export { back } from "./navigation-depth.js";
 export { default as NavigationProgress } from "./navigation-progress.svelte";
 export { default as OverlayHistory } from "./overlay-history.svelte";
+export { closeThenGoto } from "./overlay-navigation.js";
 export { pendingLink } from "./pending-link.svelte.js";
 export { default as RouteAnnouncer } from "./route-announcer.svelte";
 export { caThemeHandle } from "./theme-handle.js";
