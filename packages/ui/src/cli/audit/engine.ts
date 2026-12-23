@@ -49,7 +49,7 @@ export interface AuditOptions {
 	out: string;
 	/** `dist/parts.json`, for `part-override`. Without it that detector does not run. */
 	parts?: PartsData;
-	/** Activate a few buttons to check that focus stays on them (`focus-after-tap`). Default true. */
+	/** Activate a few buttons to check that focus stays on them (`focus-after-tap`), with every write to the server stopped. Default false: it acts on the app (#2658). */
 	tap?: boolean;
 	/** One navigation, in ms. Default 30000. */
 	timeoutMs?: number;
@@ -186,8 +186,8 @@ async function visit(
 				: [
 						...(await judgePage(page, o, notes)),
 						...(await collapsedCheck(page)),
+						...(runtime?.findings() ?? []), // before the tap check: a request it stops is not the app's failure
 						...(o.tap ? await tapCheck(page, notes) : []),
-						...(runtime?.findings() ?? []),
 					];
 			const findings = detected.map((d): AuditFinding => {
 				const f = explain(d);
@@ -278,7 +278,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 			out,
 			timeoutMs,
 			settleMs,
-			tap: options.tap ?? true,
+			tap: options.tap ?? false,
 			parts: options.parts,
 			reflow,
 			runtimeAllow: options.runtimeAllow,

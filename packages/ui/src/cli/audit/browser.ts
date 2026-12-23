@@ -11,8 +11,9 @@ import type { Scheme } from "./types.ts";
 
 /** The slice of a Playwright `Route` the tap check uses. */
 interface AuditRoute {
-	request(): { isNavigationRequest(): boolean; frame(): unknown };
+	request(): { method(): string; url(): string; isNavigationRequest(): boolean; frame(): unknown };
 	fulfill(options: { status: number }): Promise<void>;
+	abort(): Promise<void>;
 	continue(): Promise<void>;
 }
 

@@ -64,7 +64,9 @@ The same defect seen at several widths and schemes is one entry. `--format json`
 
 A route that answers an HTTP error, crashes, does not load before `--timeout` seconds (default 30) or renders nothing is reported as **could not render** and nothing on it is judged: a 500 page is not critiqued as a design. It wins over findings, because the audit is incomplete. A run where any route did not render never writes a baseline.
 
-The tap check (`focus-after-tap`) presses a few buttons, and a button may navigate. While it runs, the audit answers a navigation of the page with nothing, so the page stays where it was and the buttons after it are judged on it; a button that still takes the page away (a script that reloads it) ends the tap check with a note, and the findings already made stand. A route that rendered and that the audit could not judge (a detector or a screenshot failed) is reported as **could not be audited**, with the error, not as a page that did not render.
+The audit presses nothing on your app unless you ask. With `--tap` (`tap: true` in `audit_screen`) it presses up to 6 buttons of the first screen to check that focus stays on them (`focus-after-tap`). It never presses a link, anything in a form, or a button that looks or reads as one that deletes, discards or signs out. No request that writes (`POST`, `PUT`, `PATCH`, `DELETE`) reaches the server, and the report lists what was pressed and what was stopped. It cannot stop a write that does not go through the network, such as a native bridge, or one sent on an open WebSocket.
+
+A button may navigate. While the check runs, the audit answers a navigation of the page with nothing, so the page stays where it was and the buttons after it are judged on it; a button that still takes the page away (a script that reloads it) ends the tap check with a note, and the findings already made stand. A route that rendered and that the audit could not judge (a detector or a screenshot failed) is reported as **could not be audited**, with the error, not as a page that did not render.
 
 ## Baseline
 
@@ -161,7 +163,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--runtime-allow <text>` | none | do not report a runtime error, console message or failed request whose message contains this text; repeat it for more |
 | `--baseline <file>` | none | write when missing, else mark new findings |
 | `--out <dir>` | `.cache/codeatlas-ui-audit` | screenshots and `report.json` |
-| `--no-tap` | off | do not activate a few buttons to check that focus stays on them (`focus-after-tap`) |
+| `--tap` | off | press a few buttons to check that focus stays on them (`focus-after-tap`); no write reaches the server |
 | `--timeout <s>` | `30` | one page load |
 
 The engine is also a function, `auditScreens`, for a script that needs to put a page in a state (open a dialog, fill a form) before it is judged: pass `states`, each with a name and a `setup(page)`. A state that cannot be reached is reported as a route that did not render.

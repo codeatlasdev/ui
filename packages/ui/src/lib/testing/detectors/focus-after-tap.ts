@@ -28,10 +28,8 @@ function markInPage(max: number): Tap[] {
 		"button,a[href],summary,[tabindex]:not([tabindex='-1']):not(input):not(select):not(textarea),[role=button],[role=tab],[role=menuitem]"
 	);
 	const able = [...all].filter((el) => {
-		// A link would leave the page and a submit button would send the form.
-		if (el.matches("a[href]:not([href^='#'],[href^='javascript:']),[type=submit]")) return false;
 		if (
-			el.matches(":disabled,[aria-disabled=true]") ||
+			el.matches(":disabled,[aria-disabled=true],[data-ca-tap]") ||
 			el.closest("[aria-hidden=true],[inert]") ||
 			!w.__caSeen(el)
 		)
@@ -56,37 +54,44 @@ function markInPage(max: number): Tap[] {
 	});
 }
 
+/** Focuses control `i`: the page's address, or nothing when it did not take the focus. */
+function focusInPage(i: number): string {
+	const el = document.querySelector<HTMLElement>(`[data-ca-tap="${i}"]`);
+	el?.focus();
+	return el && el === document.activeElement ? location.href : "";
+}
+
+/** Where the focus is after the press of control `i`. */
+async function afterInPage([i, before]: readonly [number, string]) {
+	// Two frames: a router starts to navigate right after the press.
+	const frame = () => new Promise((r) => requestAnimationFrame(r));
+	await frame();
+	await frame();
+	const a = document.activeElement;
+	return {
+		body: !a || a === document.body || a === document.documentElement,
+		gone: !document.querySelector(`[data-ca-tap="${i}"]`),
+		routed: !!(window as unknown as TapWindow).__caRouted || location.href !== before,
+	};
+}
+
+/** `pressed` is told each control before it is activated. */
 export async function focusAfterTap(
 	page: PlaywrightPageLike | null,
 	run: ReturnType<typeof runnerFor>,
-	max: number
+	max: number,
+	pressed?: (label: string) => void
 ): Promise<Finding[]> {
 	const out: Finding[] = [];
+	await run((await import("./tap-guard.js")).guardInPage);
 	for (const t of await run(markInPage, max)) {
-		const href = await run((i: number) => {
-			const el = document.querySelector<HTMLElement>(`[data-ca-tap="${i}"]`);
-			el?.focus();
-			return el && el === document.activeElement ? location.href : "";
-		}, t.i);
+		const href = await run(focusInPage, t.i);
 		// An activation before this one hid or removed it (a sidebar that folds): there is nothing to press.
 		if (!href) continue;
+		pressed?.(t.label);
 		if (page) await page.keyboard.press("Enter");
 		else await run(() => (document.activeElement as HTMLElement | null)?.click());
-		const after = await run(
-			async ([i, before]: readonly [number, string]) => {
-				// Two frames: a router starts to navigate right after the press.
-				const frame = () => new Promise((r) => requestAnimationFrame(r));
-				await frame();
-				await frame();
-				const a = document.activeElement;
-				return {
-					body: !a || a === document.body || a === document.documentElement,
-					gone: !document.querySelector(`[data-ca-tap="${i}"]`),
-					routed: !!(window as unknown as TapWindow).__caRouted || location.href !== before,
-				};
-			},
-			[t.i, href] as const
-		);
+		const after = await run(afterInPage, [t.i, href] as const);
 		if (after.routed) break;
 		if (after.body && !after.gone)
 			out.push({

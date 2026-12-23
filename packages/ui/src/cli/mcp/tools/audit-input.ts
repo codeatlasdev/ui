@@ -53,4 +53,10 @@ export const AUDIT_INPUT = {
 		.describe(
 			"Opt-in detectors to run as well: content no scroll reaches, a fixed bar painted over, focus after Escape, scroll jank."
 		),
+	tap: z
+		.boolean()
+		.optional()
+		.describe(
+			"Press a few buttons to check that focus stays on them (`focus-after-tap`). Off by default: it acts on the running app. Never presses one in a form or that deletes, and stops every request that writes; a native bridge or a WebSocket it cannot stop."
+		),
 };

@@ -63,7 +63,7 @@ const audit: Command = async (a, { dist }) => {
 			timeout: a.flag("timeout"),
 			json: a.has("json"),
 			sarif: a.has("sarif"),
-			noTap: a.has("no-tap"),
+			tap: a.has("tap"),
 			storageState: a.flag("storage-state"),
 			headers: a.all("header"),
 			login: a.flag("login"),
