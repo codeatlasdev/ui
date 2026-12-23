@@ -194,12 +194,11 @@
       color: var(--ca-text-disabled);
       cursor: default;
     }
-    /* Narrow slot: the search field takes the full row, actions wrap below it. */
+    /* Narrow slot: the search field takes what the actions leave; they wrap below it only when they do not fit. */
     @container (max-width: 599.98px) {
       .ca-dt-toolbar__left,
       .ca-dt-toolbar__search,
       .ca-dt-toolbar__input { width: 100%; }
-      .ca-dt-toolbar__left { flex-basis: 100%; }
     }
 
     .ca-dt-toolbar__density[aria-pressed='true'] {
