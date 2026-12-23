@@ -110,9 +110,8 @@ describe("CommandPalette screens", () => {
 			["sales", "Orders"],
 		]) {
 			await fill(input(), query);
-			await until(
-				() => (options().length === 1 && options()[0].textContent?.includes(label)) || null
-			);
+			await until(() => options()[0]?.textContent?.includes(label) || null);
+			expect(options()).toHaveLength(1);
 		}
 	});
 });
