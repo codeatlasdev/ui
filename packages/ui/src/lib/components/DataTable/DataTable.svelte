@@ -82,7 +82,7 @@
     rowLabel?:             (row: TData) => string;
     /** Keeps the header row in view while the body scrolls inside the table's region (default true). */
     stickyHeader?:         boolean;
-    /** What an empty value (null, undefined, "") shows in a column without its own `cell` (default "—"; "" is blank). */
+    /** What an empty value (null, undefined, "") shows in a column without its own `cell` (default "": blank). */
     emptyCell?:            string;
     /** The sort select above phone cards (default true). */
     mobileSort?:           boolean;
@@ -174,7 +174,7 @@
     onRowIntent,
     rowLabel,
     stickyHeader = true,
-    emptyCell = '—',
+    emptyCell = '',
     mobileSort = true,
     sortableHeaders = false,
     pinFirstColumn = false,

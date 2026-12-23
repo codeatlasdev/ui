@@ -115,7 +115,7 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "onSortingChange", type: "(v: Updater<SortingState>) => void", default: "undefined", description: "Called when the user clicks a column header." },
   { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch?, noRecords?, noRecordsSub?, clearFilters?, actions? }", default: "undefined", description: "Overrides the strings of the empty states and of the actions column header." },
   { name: "sortableHeaders", type: "boolean", default: "false", description: "Every string header of a sortable column is its sort button." },
-  { name: "emptyCell", type: "string", default: "'—'", description: "What an empty value shows in a column without its own `cell`." },
+  { name: "emptyCell", type: "string", default: "''", description: "What an empty value shows in a column without its own `cell`." },
   { name: "mobileSort", type: "boolean", default: "true", description: "The sort select above phone cards." },
   { name: "stickyHeader", type: "boolean", default: "true", description: "Keeps the header row at the top of the scroll region while the body scrolls." },
   { name: "pinFirstColumn", type: "boolean", default: "false", description: "Pins the first column, after the drag grip, to the left while the table scrolls sideways." },
@@ -204,7 +204,7 @@ Links saved before the screen used it keep working with `legacy`: name the old p
 
 ## List details
 
-An empty value (null, undefined or `""`) in a column without its own `cell` shows a muted dash, read as "No value"; `emptyCell=""` leaves it blank. `labels.total` writes the count beside the page number, `labels.error` the title of a failed load, and `mobileSort={false}` leaves the sort select off phone cards. The search box is outlined while it filters (`--ca-datatable-search-active-border`).
+An empty value (null, undefined or `""`) in a column without its own `cell` is blank; `emptyCell="—"` shows it as a muted dash, read as "No value". `labels.total` writes the count beside the page number, `labels.error` the title of a failed load, and `mobileSort={false}` leaves the sort select off phone cards. The search box is outlined while it filters (`--ca-datatable-search-active-border`).
 
 ```svelte
 <script lang="ts">

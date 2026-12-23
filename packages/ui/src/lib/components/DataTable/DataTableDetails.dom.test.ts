@@ -10,13 +10,13 @@ const data = [{ name: "Ana", note: null }];
 const second = (c: Element) => c.querySelector("tbody td:nth-child(2)")!;
 
 describe("DataTable list details (#2726)", () => {
-	it("shows a dash for an empty value, said as no value, unless told not to", async () => {
-		const view = render(DataTable, { columns, data });
+	it("leaves an empty value blank, or shows `emptyCell` said as no value", async () => {
+		const blank = render(DataTable, { columns, data });
+		expect(second(blank.container).textContent?.trim()).toBe("");
+		const view = render(DataTable, { columns, data, emptyCell: "—" });
 		expect(second(view.container).querySelector("[aria-hidden]")?.textContent).toBe("—");
 		expect(second(view.container).querySelector(".ca-sr-only")?.textContent).toBe("No value");
 		expect(await checkA11y(view.container)).toHaveNoViolations();
-		const blank = render(DataTable, { columns, data, emptyCell: "" });
-		expect(second(blank.container).textContent?.trim()).toBe("");
 	});
 
 	it("writes the total and the failed load in the app's words", () => {
