@@ -14,6 +14,8 @@ export interface AuditFinding extends Omit<RuleFinding, "viewport"> {
 	state?: string;
 	scheme: Scheme;
 	viewport: { width: number; height: number };
+	/** What the finding is on, in words that stay when the page around it changes: `button "Save"`. */
+	element?: string;
 	/** Against a baseline: true for a finding that is not in it. Absent without one. */
 	new?: boolean;
 }
@@ -63,6 +65,8 @@ export interface BaselineInfo {
 	existing: number;
 	/** Findings that are not (always 0 when written). */
 	new: number;
+	/** The file was written before 5.2 and knows where each finding was, not what it was on: anything added above makes old ones new. */
+	outdated?: boolean;
 }
 
 export interface AuditReport {

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Ajv from "ajv-draft-04";
 import addFormats from "ajv-formats";
-import { baselineKey, markNew } from "../../src/cli/audit/baseline.ts";
+import { fingerprint } from "../../src/cli/audit/baseline.ts";
 import { exitCodeOf, formatAction, formatJson, formatText } from "../../src/cli/audit/format.ts";
 import { formatSarif } from "../../src/cli/audit/sarif.ts";
 import type { AuditFinding, AuditReport, RouteReport } from "../../src/cli/audit/types.ts";
@@ -48,32 +48,6 @@ const report = (routes: RouteReport[], over: Partial<AuditReport> = {}): AuditRe
 
 const clean = report([route()]);
 const dirty = report([route({ findings: [finding()] })]);
-
-describe("baseline key", () => {
-	it("is rule, route, selector, viewport width and scheme, and nothing that moves", () => {
-		const key = baselineKey(finding());
-		for (const part of ["target-size", "/orders", "main > button.small", "390", "light"])
-			expect(key).toContain(part);
-		expect(baselineKey(finding({ measured: "button is 15x15 px", rect: { x: 1, y: 2 } }))).toBe(
-			key
-		);
-		expect(baselineKey(finding({ scheme: "dark" }))).not.toBe(key);
-		expect(baselineKey(finding({ viewport: { width: 360, height: 800 } }))).not.toBe(key);
-		expect(baselineKey(finding({ route: "/cart" }))).not.toBe(key);
-		expect(baselineKey(finding({ selector: "main > button.big" }))).not.toBe(key);
-		expect(baselineKey(finding({ rule: "reflow" }))).not.toBe(key);
-	});
-
-	it("marks only the findings that are not in the baseline, counting repeats", () => {
-		const a = finding();
-		const b = finding({ selector: "footer a" });
-		const keys = [baselineKey(a)];
-		const run = [finding(), b, finding()];
-		markNew(run, keys);
-		// The first copy of `a` is the one the baseline knows; the second copy and `b` are new.
-		expect(run.map((f) => f.new)).toEqual([false, true, true]);
-	});
-});
 
 describe("exit code", () => {
 	it("is 0 when clean, 2 with findings, 1 when a route did not render", () => {
@@ -199,7 +173,7 @@ describe("SARIF 2.1.0", () => {
 		);
 		expect(a.locations[0].physicalLocation.region).toEqual({ startLine: 12, startColumn: 3 });
 		expect(a.baselineState).toBe("unchanged");
-		expect(a.partialFingerprints["codeatlasAuditKey/v1"]).toBe(baselineKey(full.findings[0]));
+		expect(a.partialFingerprints["codeatlasAuditKey/v2"]).toBe(fingerprint(full.findings[0]));
 		expect(b.level).toBe("warning");
 		expect(b.baselineState).toBe("new");
 		expect(run.invocations[0].executionSuccessful).toBe(false);

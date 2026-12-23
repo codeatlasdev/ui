@@ -41,6 +41,30 @@ describe("focus-after-tap", () => {
 		expect(found).toEqual(['after activating "Archive" the focus is on the page body']);
 	});
 
+	it("never presses what sends a form or destroys something (#2658)", async () => {
+		const { pressed } = await tap(
+			`<form><button id="save">Save</button></form>
+			<button id="solid" class="ca-btn ca-btn--destructive">Go</button>
+			<button id="quiet" class="ca-btn ca-btn--danger">Go</button>
+			<button id="variant" data-variant="destructive">Go</button>
+			<button id="word">Delete project</button>
+			<button id="icon" aria-label="Excluir pedido"><svg></svg></button>
+			<button id="out">Sign out</button>
+			<button id="star">Star</button>`,
+			{
+				save: stay,
+				solid: stay,
+				quiet: stay,
+				variant: stay,
+				word: stay,
+				icon: stay,
+				out: stay,
+				star: stay,
+			}
+		);
+		expect(pressed).toEqual(["star"]);
+	});
+
 	it("a control its activation removed lost nothing", async () => {
 		const { found } = await tap(`<button id="x">Dismiss</button>`, { x: (el) => el.remove() });
 		expect(found).toEqual([]);

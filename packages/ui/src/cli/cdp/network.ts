@@ -4,8 +4,9 @@ import { errorOf, text } from "./remote.ts";
 
 type Handler = (event: never) => void;
 type RouteHandler = (route: {
-	request(): { isNavigationRequest(): boolean; frame(): unknown };
+	request(): { method(): string; url(): string; isNavigationRequest(): boolean; frame(): unknown };
 	fulfill(options: { status: number }): Promise<void>;
+	abort(): Promise<void>;
 	continue(): Promise<void>;
 }) => unknown;
 const LEVEL: Record<string, string> = { warning: "warning", error: "error", assert: "assert" };
@@ -88,11 +89,15 @@ export class NetworkEvents {
 			if (!this.#route) return void go();
 			void this.#route({
 				request: () => ({
+					method: () => e.request.method,
+					url: () => e.request.url,
 					isNavigationRequest: () => e.resourceType === "Document",
 					frame: () => e.frameId,
 				}),
 				fulfill: ({ status }) =>
 					s.send("Fetch.fulfillRequest", { requestId, responseCode: status }).catch(() => {}),
+				abort: () =>
+					s.send("Fetch.failRequest", { requestId, errorReason: "Aborted" }).catch(() => {}),
 				continue: go,
 			});
 		});

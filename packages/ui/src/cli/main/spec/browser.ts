@@ -15,7 +15,9 @@ export const BROWSER_SPECS = {
 			sarif: "short for --format sarif",
 			"baseline <file>":
 				"write the findings to this file when it does not exist; later runs mark the findings it lacks NEW and exit 2 only for those",
-			"no-tap": "do not activate buttons to check that focus stays on them",
+			tap: "press a few buttons to check that focus stays on them (`focus-after-tap`): never one in a form or that deletes, and no write reaches the server",
+			"no-tap":
+				"what the audit does without --tap; accepted so a script written for 5.1 still runs",
 			"storage-state <file>":
 				"a Playwright storage state every page starts with (a signed-in session)",
 			"header <line>": "'Name: value', an extra header on every request; repeat it for more",

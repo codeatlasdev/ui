@@ -64,7 +64,9 @@ The same defect seen at several widths and schemes is one entry. `--format json`
 
 A route that answers an HTTP error, crashes, does not load before `--timeout` seconds (default 30) or renders nothing is reported as **could not render** and nothing on it is judged: a 500 page is not critiqued as a design. It wins over findings, because the audit is incomplete. A run where any route did not render never writes a baseline.
 
-The tap check (`focus-after-tap`) presses a few buttons, and a button may navigate. While it runs, the audit answers a navigation of the page with nothing, so the page stays where it was and the buttons after it are judged on it; a button that still takes the page away (a script that reloads it) ends the tap check with a note, and the findings already made stand. A route that rendered and that the audit could not judge (a detector or a screenshot failed) is reported as **could not be audited**, with the error, not as a page that did not render.
+The audit presses nothing on your app unless you ask. With `--tap` (`tap: true` in `audit_screen`) it presses up to 6 buttons of the first screen to check that focus stays on them (`focus-after-tap`). It never presses a link, anything in a form, or a button that looks or reads as one that deletes, discards or signs out. No request that writes (`POST`, `PUT`, `PATCH`, `DELETE`) reaches the server, and the report lists what was pressed and what was stopped. It cannot stop a write that does not go through the network, such as a native bridge, or one sent on an open WebSocket.
+
+A button may navigate. While the check runs, the audit answers a navigation of the page with nothing, so the page stays where it was and the buttons after it are judged on it; a button that still takes the page away (a script that reloads it) ends the tap check with a note, and the findings already made stand. A route that rendered and that the audit could not judge (a detector or a screenshot failed) is reported as **could not be audited**, with the error, not as a page that did not render.
 
 ## Baseline
 
@@ -72,11 +74,13 @@ The tap check (`focus-after-tap`) presses a few buttons, and a button may naviga
 bunx @codeatlasdev/ui audit http://localhost:5173 /orders --baseline audit-baseline.json
 ```
 
-When the file does not exist the current findings are written to it and the run is accepted. Later runs read it: a finding that is in it is *existing*, one that is not is **NEW**, and only new findings fail the run (exit 2). The key of a finding is its rule, route, selector, width and scheme, so a measured value that moves by a pixel is still the same finding. Commit the file and let it shrink.
+When the file does not exist the current findings are written to it and the run is accepted. Later runs read it: a finding that is in it is *existing*, one that is not is **NEW**, and only new findings fail the run (exit 2). A finding is the same when its rule and route are, and it is on the same element: the same role, name and text wherever it moved to, or the same place when its text changed. So a list added above old debt does not make it new, a second copy of an old defect is new, and a width you add to `--viewports` later is compared with what the others showed. Commit the file and let it shrink.
+
+A file written before 5.2 is still read, by position only, and the report says how to write it anew.
 
 ## Compare two runs
 
-A baseline matches findings element by element, so any markup change makes old findings look new. After an upgrade, audit the old build and the new one with the same version of the package and compare the two runs per rule and per scene (route, width and scheme). The rules that fire more come first:
+A baseline matches findings element by element, so a redesign, which changes both the words and the places, makes old findings look new. After an upgrade, audit the old build and the new one with the same version of the package and compare the two runs per rule and per scene (route, width and scheme). The rules that fire more come first:
 
 ```sh
 bunx @codeatlasdev/ui audit http://localhost:4173 --out .cache/audit-before   # the old build
@@ -161,7 +165,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--runtime-allow <text>` | none | do not report a runtime error, console message or failed request whose message contains this text; repeat it for more |
 | `--baseline <file>` | none | write when missing, else mark new findings |
 | `--out <dir>` | `.cache/codeatlas-ui-audit` | screenshots and `report.json` |
-| `--no-tap` | off | do not activate a few buttons to check that focus stays on them (`focus-after-tap`) |
+| `--tap` | off | press a few buttons to check that focus stays on them (`focus-after-tap`); no write reaches the server |
 | `--timeout <s>` | `30` | one page load |
 
 The engine is also a function, `auditScreens`, for a script that needs to put a page in a state (open a dialog, fill a form) before it is judged: pass `states`, each with a name and a `setup(page)`. A state that cannot be reached is reported as a route that did not render.

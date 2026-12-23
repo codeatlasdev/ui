@@ -18,7 +18,7 @@ import { parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--no-tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;
@@ -31,7 +31,8 @@ export interface AuditArgs {
 	timeout?: string;
 	json?: boolean;
 	sarif?: boolean;
-	noTap?: boolean;
+	/** Press a few buttons to check that focus stays on them. */
+	tap?: boolean;
 	/** A Playwright storage state file to start every page with. */
 	storageState?: string;
 	/** `Name: value` lines, one per `--header`. */
@@ -118,7 +119,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			baseline: a.baseline,
 			out: a.out ?? join(cwd, ".cache", "codeatlas-ui-audit"),
 			parts: io.parts,
-			tap: !a.noTap,
+			tap: a.tap,
 			timeoutMs: seconds ? seconds * 1000 : undefined,
 			runtimeAllow: a.runtimeAllow,
 			detectors,

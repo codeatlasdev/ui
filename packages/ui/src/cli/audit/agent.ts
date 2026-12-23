@@ -31,6 +31,8 @@ export interface AuditScreenInput {
 	runtimeAllow?: string[];
 	/** Opt-in detectors to run as well (#2122). */
 	detectors?: OptInDetectorName[];
+	/** Press a few buttons to check that focus stays on them (#2658). */
+	tap?: boolean;
 }
 
 export interface AuditScreenResult {
@@ -64,6 +66,7 @@ export async function auditScreen(
 			session,
 			runtimeAllow: input.runtimeAllow,
 			detectors: input.detectors,
+			tap: input.tap,
 			cdp: input.cdp,
 			chrome: input.chrome,
 			cwd: io.cwd,

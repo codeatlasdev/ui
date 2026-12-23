@@ -33,6 +33,10 @@ function summary(report: AuditReport): string {
 	if (unaudited) parts.push(`${unaudited} could not be audited`);
 	if (report.baseline?.mode === "compared")
 		parts.push(`${report.baseline.new} new, ${report.baseline.existing} in the baseline`);
+	if (report.baseline?.outdated)
+		parts.push(
+			`the baseline is from before 5.2 and matches by position only: delete ${report.baseline.file} and run again to write it anew`
+		);
 	if (report.baseline?.mode === "written")
 		parts.push(`baseline written to ${report.baseline.file}`);
 	if (report.baseline?.mode === "skipped")

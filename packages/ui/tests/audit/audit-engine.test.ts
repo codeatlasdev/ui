@@ -26,6 +26,9 @@ function browserWith(answer: (name: string) => unknown): AuditBrowser {
 		keyboard: { press: async () => {} },
 		setViewportSize: async () => {},
 		emulateMedia: async () => {},
+		mainFrame: () => page,
+		route: async () => {},
+		unroute: async () => {},
 		evaluate: async (fn: { name: string }) => {
 			if (fn.name === "scrollThrough") return { steps: 0, capped: false };
 			if (fn.name === "settle") return [];
@@ -108,5 +111,32 @@ describe("opt-in detectors (#2122)", () => {
 			"paintedOverInPage",
 			"focusReturnInPage",
 		]);
+	});
+});
+
+describe("the tap check is asked for (#2658)", () => {
+	const pressed = async (tap?: boolean) => {
+		const seen: string[] = [];
+		await auditScreens({
+			url: "http://x.test/",
+			viewports: [390],
+			schemes: ["light"],
+			reflow: false,
+			out,
+			...(tap === undefined ? {} : { tap }),
+			launch: async () =>
+				browserWith((name) => {
+					seen.push(name);
+					return /InPage$|auditLayout/.test(name)
+						? []
+						: { findings: [], more: false, total: 0, native: true };
+				}),
+		});
+		return seen.includes("markInPage");
+	};
+
+	it("presses nothing by default, and does with tap: true", async () => {
+		expect(await pressed()).toBe(false);
+		expect(await pressed(true)).toBe(true);
 	});
 });
