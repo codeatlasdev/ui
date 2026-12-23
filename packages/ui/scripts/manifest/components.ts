@@ -82,35 +82,27 @@ function interfaceMembers(sf: ts.SourceFile, inner: ts.InterfaceDeclaration): Pr
 	const external: string[] = [];
 	for (const h of inner.heritageClauses ?? [])
 		for (const t of h.types) {
-			const base =
-				ts.isIdentifier(t.expression) && !t.typeArguments
-					? findDecl(sf, t.expression.text)
-					: undefined;
 			const picked = layoutPick(t);
-			const up =
-				base && ts.isInterfaceDeclaration(base.decl)
-					? interfaceMembers(base.sf, base.decl)
-					: omitted(sf, t);
-			if (picked) inherited.push(...picked);
-			else if (up) {
-				inherited.push(...up.members);
-				if (up.ext) external.push(up.ext);
-			} else external.push(t.getText(sf));
+			const up: PropsMembers | undefined = picked
+				? { members: picked, ext: undefined }
+				: baseMembers(sf, t);
+			inherited.push(...(up?.members ?? []));
+			const ext = up ? up.ext : t.getText(sf);
+			if (ext) external.push(ext);
 		}
 	const members = [...inherited, ...inner.members];
 	return { members, ext: external.join(", ") || undefined };
 }
 
-/** `extends Omit<Base, 'a' | 'b'>` of an interface of the package: what it has, less the omitted members. */
-function omitted(sf: ts.SourceFile, t: ts.ExpressionWithTypeArguments): PropsMembers | undefined {
+/** What `extends Base` or `extends Omit<Base, 'a' | 'b'>` brings when `Base` is an interface of the package. */
+function baseMembers(sf: ts.SourceFile, t: ts.ExpressionWithTypeArguments) {
 	const omit = omitOf(t);
-	const base = omit && findDecl(sf, omit.base);
+	const name = omit?.base ?? (t.typeArguments ? undefined : t.expression.getText(sf));
+	const base = name && findDecl(sf, name);
 	if (!base || !ts.isInterfaceDeclaration(base.decl)) return undefined;
 	const all = interfaceMembers(base.sf, base.decl);
-	return {
-		...all,
-		members: all.members.filter((m) => !omit.keys.has(m.name ? propName(m.name) : "")),
-	};
+	const kept = all.members.filter((m) => !omit?.keys.has(m.name ? propName(m.name) : ""));
+	return { ...all, members: kept };
 }
 
 /** Members of the `Props` interface/type alias, or of an inline type literal. */
