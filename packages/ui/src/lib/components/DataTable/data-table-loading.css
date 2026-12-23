@@ -1,0 +1,43 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  /* ── Loading: a thin bar over the rows on screen, placeholder rows when there are none ── */
+  .ca-datatable__busy {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 4;
+    height: var(--ca-space-0-5);
+    overflow: hidden;
+    background: var(--ca-action-hover);
+    pointer-events: none;
+    /* A fetch that answers at once draws nothing. */
+    animation: ca-x-datatable-late var(--ca-datatable-busy-delay, 400ms) step-end;
+  }
+  @keyframes ca-x-datatable-late {
+    from { visibility: hidden; }
+  }
+  .ca-datatable__busy::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ca-brand-main);
+    transform: translateX(-100%);
+    animation: ca-shimmer var(--ca-duration-loop) var(--ca-ease-standard) infinite;
+  }
+  .ca-datatable__skeleton {
+    display: block;
+    width: 60%;
+    border-radius: var(--ca-radius-sm);
+    background: var(--ca-action-hover);
+    color: transparent;
+    user-select: none;
+    animation: ca-skeleton-pulse var(--ca-duration-loop) var(--ca-ease-standard) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ca-datatable__busy::after { animation: none; transform: none; opacity: 0.5; }
+    .ca-datatable__skeleton { animation: none; }
+  }
+  @media (forced-colors: active) {
+    .ca-datatable__busy { background: CanvasText; }
+    .ca-datatable__skeleton { background: GrayText; }
+  }
+}

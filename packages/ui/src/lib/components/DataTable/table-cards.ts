@@ -38,6 +38,10 @@ export function layoutCard<C extends CardCell>(
 	};
 }
 
+/** The class of a column aligned to the end. */
+export const endClass = (meta?: CaColumnMeta) =>
+	meta?.align === "end" ? "ca-datatable__end" : undefined;
+
 /** A column's label: its `meta.label`, else a plain-text header, else its id. */
 export function columnLabel(column: {
 	id: string;

@@ -5,7 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import DataTableRowActions from './DataTableRowActions.svelte';
-  import { columnLabel, layoutCard } from './table-cards.js';
+  import { columnLabel, endClass, layoutCard } from './table-cards.js';
   import type { CaTableFeatures, DataTableRowAction } from './table-hook.svelte.js';
   const t = useMessages(dataTable);
 
@@ -72,7 +72,7 @@
 </script>
 
 {#snippet field(c: (typeof cells)[number])}
-  <div class={['ca-datatable__card-field', c.cell.column.columnDef.meta?.class]}>
+  <div class={['ca-datatable__card-field', c.cell.column.columnDef.meta?.class, endClass(c.cell.column.columnDef.meta)]}>
     <dt>{columnLabel(c.cell.column)}</dt>
     <dd><FlexRender cell={c.cell} /></dd>
   </div>
