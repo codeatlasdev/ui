@@ -79,9 +79,11 @@
   );
 
   function commit(v: DateValue | undefined) {
-    value = text.out(v) as V;
+    // Sent from here, not read back: a function binding may update later.
+    const out = text.out(v);
+    value = out as V;
     if (v) placeholder = v;
-    onchange?.(value as DateOutput<V> | undefined);
+    onchange?.(out as DateOutput<V> | undefined);
   }
 
   const field = new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {

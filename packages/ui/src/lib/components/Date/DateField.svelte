@@ -61,9 +61,11 @@
   const maxValue = $derived(toDateValue(max));
 
   function commit(next: DateValue | undefined) {
-    value = text.out(next) as V;
+    // Sent from here, not read back: a function binding may update later.
+    const out = text.out(next);
+    value = out as V;
     if (next) placeholder = next;
-    onchange?.(value as DateOutput<V> | undefined);
+    onchange?.(out as DateOutput<V> | undefined);
   }
 
   /** `YYYY-MM-DD`, the only format `<input type="date">` reads and writes. */
