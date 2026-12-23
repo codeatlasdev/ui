@@ -656,7 +656,6 @@
     .ca-shell--stage :global(.ca-stage-panel) {
       pointer-events: auto;
     }
-    .ca-shell:not([data-ca-scroll='document']) .ca-shell__content:has(> :global(.ca-page-shell)) { overflow-y: auto; }
     .ca-shell__content > :global(.ca-page-shell) { flex: 1 0 auto; overflow: visible; }
 }
 </style>

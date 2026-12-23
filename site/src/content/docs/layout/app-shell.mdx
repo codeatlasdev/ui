@@ -381,6 +381,18 @@ The same `brand` is drawn in the open sidebar, in the 52px rail and in the mobil
 
 <Demo title="Sidebar" description="navigation={SidebarNav} with the three surfaces. Press [ inside the frame to fold it to the rail." src={SidebarModesSrc} stage><SidebarModes client:visible /></Demo>
 
+## Page scroll and gutter
+
+A page needs no wrapper: the content region scrolls and keeps the page gutter (`--ca-page-pt`, `--ca-page-px`, `--ca-page-px-sm` under 600px).
+
+```svelte
+<AppShellLayout {modules} {pathname}>
+  <Feed />
+</AppShellLayout>
+```
+
+`PageShell` keeps its own column and gutter. `AppList`, `AppForm` and `AppSettings` keep their header and footer and scroll their own panes. A screen that owns the whole region (a map, a board) says so on its root: `<div data-ca-page="bleed">`.
+
 ## Top navigation
 
 A CRM with nine sections and a cluster of tools wants a bar, not a rail. `navigation="top"` drops the rail and the panel; the exported `TopNav` goes in `header` and shares the modules, the active matching (`basePath` and `pathPrefixes`) and the bottom-navigation handoff with the rest of the shell. Below 900px the bar is hidden and the mobile header and the bottom navigation show, so the same `modules` serve both.

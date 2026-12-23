@@ -145,10 +145,44 @@
       /* Contains absolutely positioned descendants (a visually hidden label, a native checkbox), which
          would otherwise use the initial containing block and add a second, document-level scrollbar. */
       position: relative;
-      /* AppList/AppForm use flex:1 here: overflow:hidden to contain their scroll */
+      /* AppList/AppForm/AppSettings scroll their own panes: clipped here, see the rule below. */
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    /*
+     * A page scrolls and keeps the page gutter unless something inside owns that: a PageShell has its own gutter,
+     * AppList, AppForm and AppSettings (not `embedded`) scroll their own panes, and `data-ca-page` on an app's
+     * element takes the whole region (a map, a board). The layer over a `stage` is left alone.
+     */
+    .ca-shell:not(.ca-shell--stage, [data-ca-scroll='document'])
+      .ca-shell__content:is(:has(> .ca-page-shell), :not(:has(.ca-app-list:not(.ca-app-list--embedded))):not(:has(.ca-app-form:not(.ca-app-form--embedded))):not(:has(.ca-app-settings:not(.ca-app-settings--embedded))):not(:has([data-ca-page]))) {
+      overflow-y: auto;
+    }
+    .ca-shell:not(.ca-shell--stage)
+      .ca-shell__content:not(:has(.ca-page-shell)):not(:has(.ca-app-list:not(.ca-app-list--embedded))):not(:has(.ca-app-form:not(.ca-app-form--embedded))):not(:has(.ca-app-settings:not(.ca-app-settings--embedded))):not(:has([data-ca-page])) {
+      padding: var(--ca-page-pt) var(--ca-page-px);
+    }
+    /* A flex item with `overflow: hidden` (a card) would be squeezed instead of scrolled. */
+    .ca-shell:not(.ca-shell--stage)
+      .ca-shell__content:not(:has(.ca-page-shell)):not(:has(.ca-app-list:not(.ca-app-list--embedded))):not(:has(.ca-app-form:not(.ca-app-form--embedded))):not(:has(.ca-app-settings:not(.ca-app-settings--embedded))):not(:has([data-ca-page]))
+      > * {
+      flex-shrink: 0;
+    }
+    /* The banner is already inside the gutter. */
+    .ca-shell:not(.ca-shell--stage)
+      .ca-shell__content:not(:has(.ca-page-shell)):not(:has(.ca-app-list:not(.ca-app-list--embedded))):not(:has(.ca-app-form:not(.ca-app-form--embedded))):not(:has(.ca-app-settings:not(.ca-app-settings--embedded))):not(:has([data-ca-page]))
+      > .ca-shell__banner {
+      max-width: none;
+      padding: 0;
+      margin-bottom: var(--ca-space-4);
+    }
+    @media (max-width: 599.98px) {
+      .ca-shell:not(.ca-shell--stage)
+        .ca-shell__content:not(:has(.ca-page-shell)):not(:has(.ca-app-list:not(.ca-app-list--embedded))):not(:has(.ca-app-form:not(.ca-app-form--embedded))):not(:has(.ca-app-settings:not(.ca-app-settings--embedded))):not(:has([data-ca-page])) {
+        padding-inline: var(--ca-page-px-sm);
+      }
     }
     /* A PageShell is the centred column; the full-width region scrolls, so the scrollbar sits at the
        window edge instead of beside the content (#673). Pages that fill the region themselves (AppList,

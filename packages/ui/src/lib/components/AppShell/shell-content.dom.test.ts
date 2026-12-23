@@ -1,0 +1,58 @@
+import { afterEach, describe, expect, it } from "bun:test";
+import { applySheet } from "../../../../tests/_helpers/dom-layer/sheet.ts";
+
+let undo = () => {};
+afterEach(() => {
+	undo();
+	document.body.innerHTML = "";
+});
+
+/** The content region's computed style when the page is `page`. */
+function content(page: string, shell = "ca-shell") {
+	const tokens = document.head.appendChild(document.createElement("style"));
+	// happy-dom drops `ca.tokens`: the two gutter tokens are declared here.
+	tokens.textContent = ":root { --ca-page-pt: 20px; --ca-page-px: 24px; --ca-page-px-sm: 16px }";
+	const sheets = [() => tokens.remove(), applySheet(new URL("./app-shell.css", import.meta.url))];
+	undo = () => sheets.forEach((remove) => remove());
+	document.body.innerHTML = `<div class="${shell}"><main class="ca-shell__content">${page}</main></div>`;
+	const style = getComputedStyle(document.querySelector("main") as HTMLElement);
+	return {
+		overflowY: style.overflowY,
+		padded: style.paddingLeft !== "" && style.paddingLeft !== "0px",
+	};
+}
+
+describe("shell content region", () => {
+	it("scrolls a plain page and gives it the page gutter", () => {
+		expect(content("<div>feed</div>")).toEqual({ overflowY: "auto", padded: true });
+	});
+
+	it("never squeezes a child of a plain page", () => {
+		content('<div style="overflow: hidden">card</div>');
+		expect(getComputedStyle(document.querySelector("main > div") as HTMLElement).flexShrink).toBe(
+			"0"
+		);
+	});
+
+	it("leaves a PageShell its own gutter", () => {
+		const page = content('<div class="ca-page-shell"></div>');
+		expect(page).toEqual({ overflowY: "auto", padded: false });
+	});
+
+	for (const own of ["ca-app-list", "ca-app-form", "ca-app-settings"])
+		it(`leaves the scroll to .${own}`, () => {
+			expect(content(`<div class="${own}"></div>`).overflowY).not.toBe("auto");
+		});
+
+	it("lets a page take the whole region with data-ca-page", () => {
+		const page = content('<div data-ca-page="bleed"></div>');
+		expect(page.overflowY).not.toBe("auto");
+		expect(page.padded).toBe(false);
+	});
+
+	it("never pads or scrolls the layer over a stage", () => {
+		const page = content("<div>panel</div>", "ca-shell ca-shell--stage");
+		expect(page.overflowY).not.toBe("auto");
+		expect(page.padded).toBe(false);
+	});
+});
