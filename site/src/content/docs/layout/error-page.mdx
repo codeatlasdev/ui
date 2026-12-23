@@ -54,7 +54,7 @@ Give `QueryError` and `AccessDenied` the `minHeight` of the content they replace
 
 <RequirePermission allowed={user.can("billing.read")} minHeight="20rem">
   {#if query.error}
-    <QueryError onretry={() => query.refetch()} minHeight="20rem" />
+    <QueryError error={query.error} onretry={() => query.refetch()} minHeight="20rem" />
   {:else}
     <Invoices rows={query.data} />
   {/if}
@@ -62,6 +62,7 @@ Give `QueryError` and `AccessDenied` the `minHeight` of the content they replace
 ```
 
 <Props for="QueryError" rows={[
+  { name: "error", type: "unknown", description: "The failure: words and retry follow `error.status` (401, 403, 404, 4xx, 5xx), offline or network. A string `error.userMessage` is the text; `error.message` is never shown." },
   { name: "onretry", type: "() => void", description: "Called by the retry button. Without it there is no button." },
   { name: "actions", type: "Snippet", description: "Extra buttons beside retry, shown with or without `onretry`." },
   { name: "message", type: "string", description: "Replaces the default hint." },

@@ -24,6 +24,18 @@ export const errorPage = defineGroup("errorPage", {
 		queryHint: "Check your connection and try again.",
 		noAccessTitle: "No access",
 		noAccessHint: "You don't have permission to view this. Ask an owner for access.",
+		kinds: {
+			unauthorized: { title: "Your session ended", hint: "Sign in again to continue." },
+			missing: { title: "Not found", hint: "It may have been removed, or the address is wrong." },
+			rejected: "Check the address or the data and try again.",
+			server: {
+				title: "The server couldn't answer",
+				hint: "The error is on our side. Try again shortly.",
+			},
+			offline: { title: "You're offline", hint: "Reconnect to the internet and try again." },
+			network: { title: "Couldn't reach the server", hint: "Check your connection and try again." },
+			unknown: "Try again shortly.",
+		},
 	},
 	"pt-BR": {
 		defaultMessage: "Ocorreu um erro inesperado.",
@@ -48,5 +60,23 @@ export const errorPage = defineGroup("errorPage", {
 		queryHint: "Verifique sua conexão e tente de novo.",
 		noAccessTitle: "Sem acesso",
 		noAccessHint: "Você não tem permissão para ver isto. Peça acesso a um responsável.",
+		kinds: {
+			unauthorized: { title: "Sua sessão terminou", hint: "Entre de novo para continuar." },
+			missing: {
+				title: "Não encontrado",
+				hint: "Pode ter sido removido, ou o endereço está errado.",
+			},
+			rejected: "Confira o endereço ou os dados e tente de novo.",
+			server: {
+				title: "O servidor não respondeu",
+				hint: "O erro foi do nosso lado. Tente de novo em instantes.",
+			},
+			offline: { title: "Você está sem internet", hint: "Volte a se conectar e tente de novo." },
+			network: {
+				title: "Não conseguimos falar com o servidor",
+				hint: "Verifique sua conexão e tente de novo.",
+			},
+			unknown: "Tente de novo em instantes.",
+		},
 	},
 });

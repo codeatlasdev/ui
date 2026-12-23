@@ -13,7 +13,7 @@
   import { errorPage } from '../../i18n/groups/errorPage.js';
   import { announce } from '../../utils/announce.js';
   import { devWarn } from '../../utils/dev-warn.js';
-  import type { Resource } from '../../resource/resource.svelte.js';
+  import type { Resource, ResourceState } from '../../resource/resource.svelte.js';
   import EmptyState from '../EmptyState/EmptyState.svelte';
   import QueryError from '../ErrorPage/QueryError.svelte';
   import Skeleton from '../Skeleton/Skeleton.svelte';
@@ -22,7 +22,7 @@
   const te = useMessages(errorPage);
 
   /**
-   * Boundary: draws every state of a `createResource` (loading, ready, empty, error) in one region, so a screen
+   * Boundary: draws every state of a load (`createResource` or a query result: loading, ready, empty, error) in one region, so a screen
    * cannot ship without its empty and error states.
    *
    * - While the first load runs the region is `aria-busy` and holds the FINAL geometry: a skeleton built from the
@@ -43,8 +43,17 @@
    * For content that suspends on `await` use `LoadingBoundary`; Boundary follows a resource you own.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'resource' | 'aria-busy' | 'aria-label' | 'role'> {
-    /** What to draw: a `createResource(...)`. */
-    resource: Resource<T>;
+    /** What to draw: a `createResource(...)`. Pass this or `query`. */
+    resource?: Resource<T>;
+    /**
+     * What to draw, from any loader with `data`, `error`, `isPending` and `refetch()` (a TanStack Query
+     * result as it is). Data on screen stays while it refetches and when a refetch fails.
+     */
+    query?: { data: T | undefined; error: unknown; isPending: boolean; refetch: () => unknown };
+    /** With `query`: true when the data has nothing to show. @default an empty array, `Set` or `Map` */
+    emptyWhen?: (data: T) => boolean;
+    /** Title of the default error state: what could not be loaded. */
+    errorTitle?: string;
     /** The content, given the data. */
     children: Snippet<[T]>;
     /** Final shape of the content, so the skeleton has its geometry. @default "list:3" */
@@ -53,7 +62,7 @@
     loading?: Snippet;
     /** The resource is a collection (or `isEmpty` says so) and holds nothing. Without it a collection warns in dev. */
     empty?: Snippet;
-    /** A failed load. Gets the error and `retry`. Default: `QueryError` with a retry button. */
+    /** A failed load. Gets the error and `retry`. Default: `QueryError` for that error. */
     error?: Snippet<[unknown, () => void]>;
     /** Wait this long (ms) before the skeleton shows. @default 1000 */
     delay?: number;
@@ -66,6 +75,9 @@
 
   let {
     resource,
+    query,
+    emptyWhen,
+    errorTitle,
     children,
     shape = 'list:3',
     loading,
@@ -78,12 +90,32 @@
     ...rest
   }: Props = $props();
 
-  const phase = $derived(resource.state);
+  const isEmpty = (data: T) =>
+    emptyWhen ? emptyWhen(data)
+    : Array.isArray(data) ? data.length === 0
+    : (data instanceof Set || data instanceof Map) && data.size === 0;
+  // Both sources as one shape; a query keeps its data through a failed refetch.
+  const source = $derived.by(() => {
+    if (query) {
+      const { data, error: failure, isPending } = query;
+      const state: ResourceState =
+        data !== undefined ? (isEmpty(data) ? 'empty' : 'ready')
+        : failure !== null && failure !== undefined ? 'error'
+        : isPending ? 'loading' : 'idle';
+      return { state, data, error: failure, empty: state === 'empty', collection: Array.isArray(data) };
+    }
+    if (!resource) throw new Error('Boundary: pass `resource={createResource(...)}` or `query={yourQueryResult}`.');
+    const { state, data, error: failure, empty: none, collection } = resource;
+    return { state, data, error: failure, empty: none, collection };
+  });
+  const retry = () => void (query ? query.refetch() : resource?.reload());
+
+  const phase = $derived(source.state);
   // A reload with data in hand keeps the data on screen.
-  const kept = $derived(phase === 'loading' && resource.data !== undefined);
+  const kept = $derived(phase === 'loading' && source.data !== undefined);
   const view = $derived(
     phase === 'error' ? 'error'
-    : kept ? (resource.empty ? 'empty' : 'ready')
+    : kept ? (source.empty ? 'empty' : 'ready')
     : phase === 'loading' ? 'loading'
     : phase === 'empty' ? 'empty'
     : phase === 'ready' ? 'ready'
@@ -123,7 +155,7 @@
   });
 
   $effect(() => {
-    if ((view === 'ready' || view === 'empty') && resource.collection && !empty) {
+    if ((view === 'ready' || view === 'empty') && source.collection && !empty) {
       devWarn(
         'boundary-empty',
         'Boundary: a collection has no `empty` snippet. Give it one (an EmptyState with the next step), or pass `isEmpty: false` to createResource if it can never be empty.'
@@ -166,9 +198,9 @@
     </div>
   {:else if view === 'error'}
     {#if error}
-      {@render error(resource.error, () => void resource.reload())}
+      {@render error(source.error, retry)}
     {:else}
-      <QueryError onretry={() => void resource.reload()} />
+      <QueryError error={query ? source.error : undefined} title={errorTitle} onretry={retry} />
     {/if}
   {:else if view === 'empty'}
     {#if empty}
@@ -177,7 +209,7 @@
       <EmptyState role="group" title={emptyLabel ?? t().boundary.emptyTitle} />
     {/if}
   {:else if view === 'ready'}
-    {@render children(resource.data as T)}
+    {@render children(source.data as T)}
   {/if}
 </div>
 
