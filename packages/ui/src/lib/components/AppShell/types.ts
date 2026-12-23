@@ -73,6 +73,8 @@ export interface NavItem {
 	isNew?: boolean;
 	shortcut?: string;
 	description?: string;
+	/** Other words the command palette finds it by. */
+	keywords?: string[];
 }
 
 /** A drop in a reorderable list: `id` of the item that moved, from and to indexes inside `items`. */

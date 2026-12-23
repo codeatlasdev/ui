@@ -92,3 +92,27 @@ describe("CommandPalette rows", () => {
 		expect(paths).toEqual(["/i/1"]);
 	});
 });
+
+describe("CommandPalette screens", () => {
+	it("finds a screen by its description and keywords (#2590)", async () => {
+		const items = [
+			{ id: "o", label: "Orders", icon: Icon as never, path: "/o", keywords: ["sales"] },
+			{ id: "c", label: "Cash", icon: Icon as never, path: "/c", description: "Money in and out" },
+		];
+		render(CommandPalette, {
+			open: true,
+			onNavigate: () => {},
+			modules: [{ id: "m", label: "Main", icon: Icon as never, basePath: "/o", items }],
+		});
+		await until(() => options().length === 2 || null);
+		for (const [query, label] of [
+			["money", "Cash"],
+			["sales", "Orders"],
+		]) {
+			await fill(input(), query);
+			await until(
+				() => (options().length === 1 && options()[0].textContent?.includes(label)) || null
+			);
+		}
+	});
+});

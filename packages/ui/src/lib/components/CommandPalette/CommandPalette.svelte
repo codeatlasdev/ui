@@ -138,7 +138,9 @@
     filtering
       ? allItems.filter(
           (item) =>
-            item.label.toLowerCase().includes(term) || item.moduleLabel.toLowerCase().includes(term)
+            [item.label, item.moduleLabel, item.description, ...(item.keywords ?? [])].some((w) =>
+              w?.toLowerCase().includes(term)
+            )
         )
       : allItems
   );
