@@ -193,8 +193,8 @@ html:not([data-ca-focus="pointer"]) :is([role="option"], [role="menuitem"], [rol
   --ca-brand-text: var(--ca-highlight-fg, color-mix(in oklab, var(--ca-text-primary) var(--ca-calm, 0%), var(--ca-focus-ring-contrast)));
   background: var(--ca-highlight-bg, color-mix(in oklab, var(--ca-action-selected) var(--ca-calm, 0%), var(--ca-focus-ring))) !important;
   color: var(--ca-highlight-fg, color-mix(in oklab, var(--ca-text-primary) var(--ca-calm, 0%), var(--ca-focus-ring-contrast))) !important;
-  outline: var(--ca-border-width-thin) solid color-mix(in oklab, var(--ca-outline-control) var(--ca-calm, 0%), transparent);
-  outline-offset: calc(var(--ca-border-width-thin) * -1);
+  outline: var(--ca-border-width) solid color-mix(in oklab, var(--ca-outline-control) var(--ca-calm, 0%), transparent) !important;
+  outline-offset: calc(var(--ca-border-width) * -1) !important;
 }
 html:not([data-ca-focus="pointer"]) .ca-dropdown-item--destructive:is([data-highlighted], :focus-visible) {
   color: var(--ca-highlight-danger, color-mix(in oklab, var(--ca-semantic-error) var(--ca-calm, 0%), var(--ca-focus-ring-contrast))) !important;
