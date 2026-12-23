@@ -1,7 +1,7 @@
 <script lang="ts">
   // The cafes: who they are, what they take, and whether they are keeping their rhythm.
   import { AppList, Button, FilterGroup } from '@codeatlasdev/ui';
-  import type { ListCtx } from '@codeatlasdev/ui';
+  import type { UseListStateReturn } from '@codeatlasdev/ui';
   import { Plus } from '@lucide/svelte';
   import { cafes } from '../torra/data/cafes';
   import { cafeState, daysLate } from '../torra/data/rhythm';
@@ -34,11 +34,11 @@
     </Button>
   {/snippet}
 
-  {#snippet filters(list: ListCtx<Row>)}
+  {#snippet filters(list: UseListStateReturn<Row>)}
     <FilterGroup options={stateOpts} value={list.filters['state'] ?? 'all'} onchange={(v) => list.setFilter('state', v)} />
   {/snippet}
 
-  {#snippet children(list: ListCtx<Row>)}
+  {#snippet children(list: UseListStateReturn<Row>)}
     <p class="legend" aria-hidden="true"><i></i> an order <i class="missed"></i> expected, did not come <span>Last 8 weeks</span></p>
     <ul>
       {#each list.rows as c (c.id)}<CafeRow cafe={c} state={c.state} />{/each}

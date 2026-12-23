@@ -14,7 +14,7 @@
 <section aria-label="Owed by age">
   <p class="big">{usd(owed)} <span>owed to Torra</span></p>
   <div class="bar" aria-hidden="true">
-    {#each parts as p (p.id)}<i class={p.id} style:flex-grow={p.amount}></i>{/each}
+    {#each parts as p (p.id)}<i class={p.id} style:--_age-amount={p.amount}></i>{/each}
   </div>
   <dl>
     {#each parts as p (p.id)}
@@ -28,7 +28,7 @@
   .big { margin: 0; font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-display-2); line-height: 1.1; color: var(--ca-text-primary); font-variant-numeric: tabular-nums; }
   .big span { font-family: var(--ca-font-sans); font-size: var(--ca-font-size-lg); color: var(--ca-text-secondary); }
   .bar { display: flex; gap: var(--ca-space-0-5); height: var(--torra-age-h); }
-  .bar i { flex-basis: 0; }
+  .bar i { flex: var(--_age-amount) 1 0; }
   dl { display: flex; flex-wrap: wrap; gap: var(--ca-space-2) var(--ca-space-8); margin: 0; }
   dl div { display: flex; flex-direction: column; }
   dt { display: flex; align-items: center; gap: var(--ca-space-2); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }

@@ -1,7 +1,7 @@
 <script lang="ts">
   // The shelf: every coffee as its bag, with how much is left and a batch one tap away.
   import { AppList, FilterGroup, toast } from '@codeatlasdev/ui';
-  import type { ListCtx } from '@codeatlasdev/ui';
+  import type { UseListStateReturn } from '@codeatlasdev/ui';
   import { BATCH_KG, type Coffee, coffees } from '../torra/data/coffees';
   import { orderedKg } from '../torra/data/orders';
   import CoffeeCard from './CoffeeCard.svelte';
@@ -28,11 +28,11 @@
   searchKeys={['name', 'origin', 'notes']}
   searchPlaceholder="Search by name, origin or taste"
 >
-  {#snippet filters(list: ListCtx<Coffee>)}
+  {#snippet filters(list: UseListStateReturn<Coffee>)}
     <FilterGroup options={roastOpts} value={list.filters['roast'] ?? 'all'} onchange={(v) => list.setFilter('roast', v)} />
   {/snippet}
 
-  {#snippet children(list: ListCtx<Coffee>)}
+  {#snippet children(list: UseListStateReturn<Coffee>)}
     <ul>
       {#each list.rows as c (c.id)}
         <CoffeeCard coffee={c} stock={stock(c)} onroast={() => roast(c)} />
