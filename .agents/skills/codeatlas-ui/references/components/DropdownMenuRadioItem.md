@@ -20,4 +20,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-dropdown-item` `ca-dropdown-item__indicator`
 
+Variables: `--ca-highlight-danger`
+
 Data attributes: `data-brand`, `data-disabled`, `data-highlighted`

@@ -79,12 +79,12 @@
         color      var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-top-nav__link:hover {
-      background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
       color: var(--ca-text-primary);
     }
     .ca-top-nav__link--active {
-      background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
-      color: var(--ca-brand-text);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
     .ca-top-nav__link { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
@@ -95,7 +95,7 @@
       width: var(--ca-space-2);
       height: var(--ca-space-2);
       border-radius: var(--ca-radius-round);
-      background: var(--ca-brand-fill);
+      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     .ca-top-nav__actions {

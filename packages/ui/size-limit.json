@@ -1,6 +1,6 @@
 {
 	"svelte runtime (Divider)": 28629,
-	"root: Button only": 3353,
+	"root: Button only": 3330,
 	"root: AppShellLayout only": 20033,
 	"./shell/sidebar": 13788,
 	"./calendar": 26186,
@@ -14,7 +14,7 @@
 	"./offline": 15828,
 	"./qr": 5394,
 	"./resource": 615,
-	"./room": 9755,
+	"./room": 9753,
 	"./scene": 2740,
 	"./seo": 14012,
 	"./social": 20696,

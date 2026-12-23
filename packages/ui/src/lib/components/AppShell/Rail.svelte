@@ -7,6 +7,7 @@
   import type { ShellSlot } from './shell-slot.js';
   import { Ellipsis } from '@lucide/svelte';
   import { roving } from './rail-keys.js';
+  import { dockScale } from './rail-magnify.js';
   import type { NavModule, RailMoreProps, RailTooltipProps } from './types.js';
   import { hasModuleBadge, moduleName, startsGroup } from './types.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
@@ -100,14 +101,6 @@
   let stop = $state<number | null>(null);
   $effect(() => { void activeIndex; stop = null; });
   let tabStop = $derived(Math.min(stop ?? Math.max(0, activeIndex), moreMode ? shown : shown - 1));
-
-  function scaleFor(i: number): number {
-    const el = iconEls[i];
-    if (!el || mouseY === Infinity) return 1;
-    const { top, height } = el.getBoundingClientRect();
-    // 1.35 under the pointer, 1 from 72px away.
-    return 1 + 0.35 * Math.max(0, 1 - Math.abs(mouseY - top - height / 2) / 72);
-  }
 </script>
 
 <nav {...rest}
@@ -161,7 +154,7 @@
             data-ca-i={i}
             tabindex={i === tabStop ? 0 : -1}
             bind:this={iconEls[i]}
-            style="--rail-scale:{scaleFor(i)}"
+            style="--rail-scale:{dockScale(iconEls[i], mouseY)}"
             onclick={() => onSelect(i)}
           >
             {#if active}
@@ -367,13 +360,14 @@
     }
 
     .ca-rail__icon:hover {
-      background: color-mix(in oklab, var(--ca-brand-main) 8%, transparent);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
       color: var(--ca-text-primary);
     }
 
     .ca-rail__icon--active {
-      background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent);
-      color: var(--ca-brand-text);
+      /* The current place is neutral; `--ca-nav-brand: 100%` (theme `components.shell.tone: "brand"`) mixes to brand. */
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     .ca-rail__icon { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
@@ -416,8 +410,8 @@
       width: var(--ca-rail-pip-w, var(--ca-space-1));
       height: var(--ca-rail-pip-h, var(--ca-space-4));
       border-radius: var(--ca-radius-round);
-      background: var(--ca-brand-main);
-      box-shadow: 0 0 var(--ca-space-2) var(--ca-glow-primary-strong);
+      background: color-mix(in oklab, var(--ca-brand-main) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      box-shadow: 0 0 var(--ca-space-2) color-mix(in oklab, var(--ca-glow-primary-strong) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), transparent);
     }
 
     /* ── Bottom slot ─────────────────────────────────────────────── */

@@ -40,6 +40,8 @@ Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-acc
 
 `.ca-alert` `.ca-alert--banner` `.ca-alert--error` `.ca-alert--info` `.ca-alert--success` `.ca-alert--warning` `.ca-alert__bar` `.ca-alert__body` `.ca-alert__close` `.ca-alert__content` `.ca-alert__icon` `.ca-alert__title`
 
+`.ca-alert--quiet` `.ca-alert--tinted`: the `tone` prop. `--ca-alert-tint` (`0%` quiet to `100%` tinted, theme `components.alert.tone`).
+
 ## AlertDialog
 
 `.ca-alert-dialog` `.ca-alert-dialog__actions` `.ca-dialog` `.ca-dialog--sm` `.ca-dialog__actions` `.ca-dialog__body` `.ca-dialog__description` `.ca-dialog__header` `.ca-dialog__title` `.ca-overlay`
@@ -82,6 +84,14 @@ Top navigation, action bar, rail tooltip, context and large title (opt-in compon
 
 `--ca-shell-gutter` (`0` or `1`, theme `components.page.gutter`): a page with no `PageShell` takes the page gutter.
 
+`.ca-nav-item__shortcut` (the row's keycap) and `.ca-nav-item__description` (the second line where there is no hover).
+
+`data-ca-page` on an app's element inside `.ca-shell__content` takes the whole region: no page gutter and no shell scroll (a map, a board).
+
+`--ca-shell-gutter` (`0` or `1`, theme `components.page.gutter`): a page with no `PageShell` takes the page gutter.
+
+`--ca-nav-brand` (`0%` to `100%`, theme `components.shell.tone`) mixes the current-place marks from neutral to brand.
+
 ## AudioPlayer
 
 `.ca-audio` `.ca-audio--inherit` `.ca-audio--voice` `.ca-audio__bar` `.ca-audio__bar--played` `.ca-audio__error` `.ca-audio__meta` `.ca-audio__rate` `.ca-audio__scrub` `.ca-audio__wave`
@@ -112,6 +122,8 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `.ca-avatar` `.ca-avatar__fallback` `.ca-avatar__fallback--covered` `.ca-avatar__img` `.ca-avatar__ring` `.ca-avatar__status` `.ca-avatar__status--away` `.ca-avatar__status--busy` `.ca-avatar__status--offline` `.ca-avatar__status--online`. `data-speaking` on the root while `speaking`: the ring is an `.ca-avatar__ring` border whose `opacity` animates (forced colors: `Highlight`).
 
+`--ca-avatar-palette` (`0%` neutral to `100%` name hue, theme `components.avatar.tone`).
+
 ## AvatarGroup
 
 `.ca-avatar-group` `.ca-avatar-group__item` `.ca-avatar-group__more`
@@ -123,6 +135,8 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 `.ca-badge` `.ca-badge--brand` `.ca-badge--custom` `.ca-badge--danger` `.ca-badge--dot` `.ca-badge--error` `.ca-badge--info` `.ca-badge--inline` `.ca-badge--md` `.ca-badge--neutral` `.ca-badge--sm` `.ca-badge--subtle` `.ca-badge--success` `.ca-badge--warning` `.ca-badge__dot` `.ca-badge__label` `.ca-badge-wrapper`
 
 `tone="custom"` sets `--ca-badge-custom` (the `color` prop) on `.ca-badge--custom`; fill, label and subtle tint derive from it. Inline pill tokens (set on the pill or an ancestor): `--ca-badge-h` (height; default 20px `sm`, 24px `md`), `--ca-badge-font-size`, `--ca-badge-weight` (default medium), `--ca-badge-border` (a `border` shorthand; default none). The anchored count (`count`, on a `.ca-badge-wrapper`) carries `data-ca-indicator` (it marks the control, it is not its label: the `optical-center` check skips it) and its digits sit in `.ca-badge__label`, trimmed to the cap height like every control label (#1841).
+
+`.ca-badge--count`: the anchored count with no `color` (it also keeps `.ca-badge--brand`). `--ca-badge-count-brand` (`0%` to `100%`, theme `components.badge.countTone`), `--ca-badge-indicator-size`, `--ca-badge-indicator-offset`, `--ca-badge-indicator-font-size`, `--ca-badge-indicator-weight`.
 
 ## Box
 
@@ -156,6 +170,8 @@ Each bar carries `[data-role="bar"]` and `[data-order]`. Tokens: `--ca-print-mar
 `.ca-btn` `.ca-btn--destructive` `.ca-btn--filled` `.ca-btn--full-width` `.ca-btn--ghost` `.ca-btn--glass` `.ca-btn--lg` `.ca-btn--between` `.ca-btn--start` `.ca-btn--danger` `.ca-btn--loading` `.ca-btn--md` `.ca-btn--neutral` `.ca-btn--outlined` `.ca-btn--sm` `.ca-btn__leading` `.ca-btn__label` `.ca-btn__trailing` `.ca-btn__trailing--hint` `.ca-icon-btn` `.ca-icon-btn--danger` `.ca-icon-btn--filled` `.ca-icon-btn--glass` `.ca-icon-btn--lg` `.ca-icon-btn--loading` `.ca-icon-btn--md` `.ca-icon-btn--neutral` `.ca-icon-btn--outlined` `.ca-icon-btn--round` `.ca-icon-btn--sm` `.ca-icon-btn--text` `.ca-spinner__arc` `.ca-spinner__track`
 
 Tokens: `--ca-btn-shade` (the dark the destructive hover and the pressed inset shadow mix with, default black).
+
+`.ca-btn--brand` `.ca-icon-btn--brand`: `tone="brand"` on outlined and ghost. `--ca-btn-secondary-brand` (`0%` to `100%`, theme `components.button.tone`) mixes outlined and ghost from neutral to brand.
 
 ## ButtonGroup
 
@@ -1227,6 +1243,8 @@ On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `da
 `.ca-tabs-trigger__marker` is the active tab's marker, drawn only while `slideMarkers()` (`@codeatlasdev/ui/motion`) is on (`data-ca-markers` on `<html>`): it then paints the pill fill or the line underline and slides to the next tab, and the trigger itself stops painting them.
 
 `data-fade="start|end|both"` on `.ca-tabs-list` (with `fade`) marks the edges that still hide tabs. Scoped variable: `--ca-tabs-scroll-gutter` (default `--ca-space-8`, the fade width), the room kept beside a revealed or focused tab while an edge is faded.
+
+`--ca-tabs-brand` (`0%` to `100%`, theme `components.tabs.tone`), `--ca-tabs-active-bg`, `--ca-tabs-active-fg`, `--ca-tabs-active-shadow`, `--ca-tabs-list-bg`, `--ca-tabs-list-border-color`. `--ca-seg-brand` does the same for `.ca-seg` (theme `components.segmented.tone`).
 
 ## templates
 

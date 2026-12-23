@@ -21,7 +21,7 @@ Forwards other attributes to `<button>`.
 
 Parts: `ca-tabs-trigger` `ca-tabs-trigger__count` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
 
-Variables: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
+Variables: `--ca-calm` `--ca-tabs-active-bg` `--ca-tabs-active-fg` `--ca-tabs-active-shadow` `--ca-tabs-brand` `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
 
 Data attributes: `data-brand`, `data-ca-markers`, `data-state` (`active`), `data-variant` (`line`)
 

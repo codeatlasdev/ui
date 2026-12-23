@@ -39,7 +39,7 @@
     top: 0;
     height: var(--ca-border-width-focus);
     border-inline: var(--ca-space-4) solid transparent;
-    background: var(--ca-brand-fill);
+    background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     background-clip: padding-box;
   }
 

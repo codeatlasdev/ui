@@ -156,8 +156,8 @@
 
     .ca-rail-icon__tile:hover { color: var(--ca-text-primary); }
     .ca-rail-icon[data-selected] .ca-rail-icon__tile {
-      background: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
+      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
     }
     .ca-rail-icon[data-muted] .ca-rail-icon__tile { opacity: 0.6; }
 

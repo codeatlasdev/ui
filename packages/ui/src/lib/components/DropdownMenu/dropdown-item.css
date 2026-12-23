@@ -70,6 +70,13 @@
   }
   .ca-dropdown-item--destructive {
     color: var(--ca-semantic-error);
+    /* Under the keyboard (base.css): the error text on the calm fill, else the row's label color. */
+    --ca-highlight-fg: var(--ca-highlight-danger);
+  }
+  @media (forced-colors: active) {
+    .ca-dropdown-item--destructive {
+      --ca-highlight-danger: HighlightText;
+    }
   }
   /* The solid destructive pair (the one Button destructive and Badge danger use): its label is solved
      per preset and scheme to >= 4.5:1, where a mix toward black fell to ~2:1 on a dark surface. */

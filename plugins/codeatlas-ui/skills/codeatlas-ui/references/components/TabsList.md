@@ -18,6 +18,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-tabs-list`
 
-Variables: `--ca-tabs-scroll-gutter`
+Variables: `--ca-tabs-list-bg` `--ca-tabs-list-border-color` `--ca-tabs-scroll-gutter`
 
 Data attributes: `data-fade` (`both` `end` `start`), `data-fill`, `data-variant` (`line`)
+
+Tokens: `--ca-tabs-list-bg` `--ca-tabs-list-border-color`

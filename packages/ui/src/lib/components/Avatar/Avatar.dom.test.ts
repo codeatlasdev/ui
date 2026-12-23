@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { q } from "../../../../tests/_helpers/dom";
 import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { componentTokens } from "../../theme/components.ts";
 import Avatar from "./Avatar.svelte";
 import AvatarIcon from "./AvatarIcon.test.svelte";
 import AvatarWithName from "./AvatarWithName.test.svelte";
@@ -124,9 +125,9 @@ describe("Avatar", () => {
 	it("derives the same colour for the same name", () => {
 		const a = render(Avatar, { alt: "Ana Lima" });
 		const b = render(Avatar, { alt: "Ana Lima" });
-		expect(root(a.container).style.getPropertyValue("--av-bg")).toBe(
-			root(b.container).style.getPropertyValue("--av-bg")
-		);
+		const hue = root(a.container).style.getPropertyValue("--av-pal-bg");
+		expect(hue).toContain("oklch");
+		expect(root(b.container).style.getPropertyValue("--av-pal-bg")).toBe(hue);
 	});
 
 	it.each([
@@ -144,6 +145,23 @@ describe("Avatar", () => {
 		expect(
 			render(Avatar, { alt: "Ana Lima" }).container.querySelector(".ca-avatar__status")
 		).toBeNull();
+	});
+});
+
+describe("Avatar tone", () => {
+	const style = (tone?: "neutral" | "palette") =>
+		root(render(Avatar, { alt: "Ana Lima", tone }).container).getAttribute("style") ?? "";
+
+	it("leaves the hue to the theme unless the call names one", () => {
+		expect(style()).not.toContain("--av-bg:");
+		expect(style()).toContain("--av-pal-bg:");
+		expect(style("palette")).toContain("--av-bg:");
+	});
+
+	it("has one theme key for the palette", () => {
+		expect(componentTokens({ avatar: { tone: "palette" } })).toEqual({
+			"--ca-avatar-palette": "100%",
+		});
 	});
 });
 

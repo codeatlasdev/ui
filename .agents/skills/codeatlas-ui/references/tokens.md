@@ -388,6 +388,13 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-glass-separator` | `inset -1px 0 0 rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255…` | `inset -1px 0 0 rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,2…` |  |
 | `--ca-scrim-blur` | `blur(4px) saturate(180%)` |  |  |
 
+## Other
+
+| Token | Value | For |
+|---|---|---|
+| `--ca-highlight-bg` | `Highlight` |  |
+| `--ca-highlight-fg` | `HighlightText` |  |
+
 ## Preset swatches
 
 | Token | Value | For |

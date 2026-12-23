@@ -6,6 +6,7 @@
   import type { ToggleGroupItem } from './ToggleGroup.svelte';
   import { cutValues, onLayoutChange, revealSegment, roomOf, thumbBox, wheelScroll } from './segmented.js';
   import ItemContent from './ItemContent.svelte';
+  import './segmented-layout.css';
 
   /** Other attributes go to the root `<div>`. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'aria-label' | 'onchange' | 'role'> {
@@ -198,29 +199,6 @@
       width: 100%;
     }
 
-    /* Measured sizing (auto, content): segments are never shrunk below their label, so nothing is cut. A
-       track wider than its container scrolls sideways with a hidden scrollbar; the vertical
-       gesture still scrolls the page. content: each segment as wide as its label. */
-    :global(.ca-seg[data-sizing]) {
-      grid-auto-columns: max-content;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-    }
-
-    /* auto: equal shares of the track while every label fits in one; a longer label widens only its own column. */
-    :global(.ca-seg[data-sizing='auto']) {
-      grid-auto-columns: minmax(max-content, 1fr);
-    }
-
-    :global(.ca-seg[data-sizing]::-webkit-scrollbar) {
-      display: none;
-    }
-
-    :global(.ca-seg[data-sizing] .ca-seg__item) {
-      overflow: visible;
-    }
-
     /* Thumb: one column wide, moved by whole-column steps (100% of its own width per index).
        With a gap the step is one column plus one gap. */
     :global(.ca-seg__thumb) {
@@ -234,7 +212,7 @@
       background: var(--ca-surface-overlay);
       box-shadow:
         var(--ca-shadow-sm),
-        0 0 0 var(--ca-border-width) var(--ca-state-indicator);
+        0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-state-indicator) var(--ca-seg-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
       transform: translateX(calc(var(--seg-index) * (100% + var(--ca-seg-gap, 0px))));
       transition: transform var(--ca-duration-base) var(--ca-ease-spring);
       pointer-events: none;
@@ -260,20 +238,6 @@
       :global(.ca-seg[data-sizing] .ca-seg__thumb) {
         transition: none;
       }
-    }
-
-    /* Stacked (overflow="stack"): one option per row, each as wide as the track; the selected row is filled in place
-       of the sliding thumb, whose measured box is a row's. */
-    :global(.ca-seg[data-stacked]) {
-      grid-auto-flow: row;
-      grid-auto-columns: auto;
-      overflow-x: visible;
-    }
-    :global(.ca-seg[data-stacked] .ca-seg__item) { justify-content: flex-start; white-space: normal; text-align: start; }
-    :global(.ca-seg[data-stacked] .ca-seg__thumb) { display: none; }
-    :global(.ca-seg[data-stacked] .ca-seg__item[data-state='on']) {
-      background: var(--ca-surface-overlay);
-      box-shadow: var(--ca-shadow-sm), 0 0 0 var(--ca-border-width) var(--ca-state-indicator);
     }
 
     :global(.ca-seg__item) {
@@ -316,8 +280,9 @@
       color: var(--ca-text-primary);
     }
 
+    /* Neutral by default; `--ca-seg-brand: 100%` (theme `components.segmented.tone: "brand"`) mixes to brand. */
     :global(.ca-seg__item[data-state='on']) {
-      color: var(--ca-brand-text);
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-seg-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     /* Measured sizing scrolls sideways, and the scroller clips the outer ring (#1229): draw it inside. */

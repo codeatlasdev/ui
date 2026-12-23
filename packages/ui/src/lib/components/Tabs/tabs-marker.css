@@ -1,0 +1,42 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* The sliding marker (`slideMarkers()` from @codeatlasdev/ui/motion): one element per trigger, drawn only once
+       the app opted in. It then takes over the fill (pill) or the underline (line) from the active trigger, so
+       the motion helper can carry it to the next tab. A disabled tab keeps painting itself. */
+    .ca-tabs-trigger__marker {
+      display: none;
+    }
+    :root[data-ca-markers] .ca-tabs-trigger {
+      position: relative;
+      isolation: isolate;
+    }
+    :root[data-ca-markers] .ca-tabs-trigger:not([disabled]) .ca-tabs-trigger__marker {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--ca-tabs-active-bg, color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-overlay)));
+      box-shadow: var(--ca-tabs-active-shadow, inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control)));
+      pointer-events: none;
+    }
+    :root[data-ca-markers] .ca-tabs-trigger[data-state='active']:not([disabled], [data-variant='line']) {
+      background: transparent;
+      box-shadow: none;
+    }
+    :root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled]) .ca-tabs-trigger__marker {
+      inset: auto var(--ca-space-2) 0;
+      height: var(--ca-border-width-focus);
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-brand-fill);
+      box-shadow: none;
+    }
+    :root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled])::after {
+      background: transparent;
+    }
+    @media (forced-colors: active) {
+      :root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled]) .ca-tabs-trigger__marker {
+        background: Highlight;
+      }
+    }
+}

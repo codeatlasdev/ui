@@ -185,18 +185,27 @@ html:not([data-ca-focus="pointer"]) :is([data-ca-edge]:focus-visible, [data-ca-e
 }
 
 /* An item of a list or a menu under the keyboard (the option a listbox or a combobox marks `data-highlighted`, a menu
-   item roving focus lands on)
-   is a solid fill in the ring colour, its text in the contrast colour: a highlight, as a desktop menu shows it, not a
-   ring inside a panel. The text tokens switch on the row, so a hint or a check mark in it follows. With a pointer the
-   row keeps the component's soft hover fill. !important: the component paints its highlighted row in `ca.components`. */
+   item roving focus lands on) is a solid fill in the ring colour, its text in the contrast colour, not a ring inside a
+   panel. The text tokens switch on the row, so a hint or a check mark in it follows. With a pointer the row keeps the
+   component's soft hover fill. `--ca-highlight-*` change it: theme colors, or `look: "calm"` (theme/look-css.ts).
+   !important: the component paints its highlighted row in `ca.components`. */
 html:not([data-ca-focus="pointer"]) :is([role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):is([data-highlighted], :focus-visible) {
-  --ca-text-primary: var(--ca-focus-ring-contrast);
-  --ca-text-secondary: var(--ca-focus-ring-contrast);
-  --ca-text-hint: var(--ca-focus-ring-contrast);
-  --ca-brand-text: var(--ca-focus-ring-contrast);
-  background: var(--ca-focus-ring) !important;
-  color: var(--ca-focus-ring-contrast) !important;
-  outline: none;
+  --ca-text-primary: var(--ca-highlight-fg, var(--ca-focus-ring-contrast));
+  --ca-text-secondary: var(--ca-highlight-fg, var(--ca-focus-ring-contrast));
+  --ca-text-hint: var(--ca-highlight-fg, var(--ca-focus-ring-contrast));
+  --ca-brand-text: var(--ca-highlight-fg, var(--ca-focus-ring-contrast));
+  background: var(--ca-highlight-bg, var(--ca-focus-ring)) !important;
+  color: var(--ca-highlight-fg, var(--ca-focus-ring-contrast)) !important;
+  outline: var(--ca-highlight-edge) !important;
+  outline-offset: -1px !important;
+}
+/* The row rules above read these; set on the row itself, they win over a theme's. */
+@media (forced-colors: active) {
+  [role],
+  [data-highlighted] {
+    --ca-highlight-bg: Highlight;
+    --ca-highlight-fg: HighlightText;
+  }
 }
 
 /* A scroll region that is a Tab stop (`scrollFocusable`, `data-ca-scroller`) draws its ring inside: outside, its own

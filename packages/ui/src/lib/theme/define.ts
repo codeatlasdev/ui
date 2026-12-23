@@ -16,6 +16,8 @@ import type { PerfPreference } from "../utils/perf.js";
 import { BUILTIN_PRESETS, type BuiltinPresetSource } from "./builtins.js";
 import { type ComponentTokens, componentTokens } from "./components.js";
 import { SHARED_NEUTRALS, styledFills } from "./glass-fills.js";
+import { CSS_LENGTH, checkGlass, glassCSS } from "./glass-options-css.js";
+import { CALM_HIGHLIGHT_CSS } from "./look-css.js";
 import {
 	type ColorValue,
 	domainTokens,
@@ -115,8 +117,12 @@ export interface SchemeColors extends SeriesColors {
 	borderControl?: ColorValue;
 	/** Brand-coloured text: outlined and ghost labels, links, active nav (--ca-brand-text). Measured at 4.5:1 on every surface. Defaults to a value solved from the brand. */
 	brandText?: ColorValue;
-	/** Keyboard focus ring (--ca-focus-ring). Measured at 3:1 on every surface (WCAG 1.4.11). Defaults to a value solved from the brand. */
+	/** Keyboard focus ring (--ca-focus-ring) of buttons and fields; menu and listbox rows use `highlight`. Measured at 3:1 on every surface (WCAG 1.4.11). Defaults to a value solved from the brand. */
 	focusRing?: ColorValue;
+	/** Fill of the list or menu row under the keyboard (--ca-highlight-bg). Unset: a solid fill in the ring colour, or the selected fill with `look: "calm"`. */
+	highlight?: ColorValue;
+	/** Text on `highlight` (--ca-highlight-fg). Unset with a `highlight`: white or ink, whichever reads better on it. */
+	highlightContrast?: ColorValue;
 	/** Hover fill of rows, items and ghost controls (--ca-action-hover); may be translucent. Text is measured over it. */
 	hover?: ColorValue;
 	/** Selected fill (--ca-action-selected); may be translucent. Text is measured over it. */
@@ -171,6 +177,8 @@ export const ROLE_TOKENS: Record<Exclude<keyof SchemeColors, "brand" | "series">
 	borderControl: "--ca-outline-control",
 	brandText: "--ca-brand-text",
 	focusRing: "--ca-focus-ring",
+	highlight: "--ca-highlight-bg",
+	highlightContrast: "--ca-highlight-fg",
 	hover: "--ca-action-hover",
 	selected: "--ca-action-selected",
 	floating: "--ca-surface-floating",
@@ -352,6 +360,12 @@ export interface ThemeDefinition {
 	defaultScheme: ColorScheme;
 	/** Surface material applied until the user picks one. @default "solid" */
 	defaultStyle: SurfaceStyle;
+	/**
+	 * `'calm'`: no brand colour on position. Outlined and ghost buttons, tabs, segments, the current place in the shell,
+	 * counts, avatars, alerts and the menu highlight are neutral; the brand stays on the main action and on states.
+	 * Sets `--ca-calm`. `components.<name>.tone` pins one component either way. @default unset
+	 */
+	look?: "calm";
 	/** Fonts for --ca-font-sans (body), --ca-font-mono and --ca-font-display. A string is a plain stack. */
 	fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec };
 	/** Radius multiplier (0 = square corners, 2 = very round). 0.8 makes `--ca-radius-md` 8px. Also scales `--ca-radius-round` (swatches, pips, dots, chips), so 0 squares those too. @default 0.8 */
@@ -451,65 +465,6 @@ export function missingAliases(aliases: Record<string, string>): string[] {
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
-/** A plain length (`14px`, `0.875rem`): it lands inside `max(16px, …)`, so no function or declaration syntax. */
-const CSS_LENGTH = /^\d*\.?\d+(px|rem|em)$/;
-
-/** A percentage with no function or declaration syntax: `180%`, `150.5%`. */
-const CSS_PERCENT = /^\d*\.?\d+%$/;
-const GLASS_EDGES: readonly NonNullable<GlassOptions["edge"]>[] = ["specular", "outline", "none"];
-
-/** Reject a `glass` option that could leave its declaration or is outside its range. */
-function checkGlass(g: GlassOptions): void {
-	const bad = (key: string, want: string, got: unknown) => {
-		throw new Error(`[codeatlasdev/ui] glass.${key} must be ${want}, got ${JSON.stringify(got)}`);
-	};
-	if (g.blur !== undefined && !CSS_LENGTH.test(g.blur)) bad("blur", 'a length like "24px"', g.blur);
-	if (g.saturate !== undefined && !CSS_PERCENT.test(g.saturate))
-		bad("saturate", 'a percentage like "180%"', g.saturate);
-	for (const k of ["fill", "overlayFill"] as const) {
-		const v = g[k];
-		if (v !== undefined && !(typeof v === "number" && v >= 0 && v <= 1))
-			bad(k, "a number from 0 to 1", v);
-	}
-	if (g.edge !== undefined && !GLASS_EDGES.includes(g.edge))
-		bad("edge", GLASS_EDGES.map((e) => `"${e}"`).join(", "), g.edge);
-}
-
-/** Alpha as the percentage `color-mix` takes: `0.94` → `94`. */
-const pct = (alpha: number) => +(alpha * 100).toFixed(2);
-
-const GLASS_EDGE_VALUE: Record<NonNullable<GlassOptions["edge"]>, string> = {
-	specular: "inset 0 1px 0 var(--ca-glass-rim)",
-	outline: "inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle)",
-	none: "0 0 #0000",
-};
-
-/**
- * Selectors the glass values apply on: the `glass` style, and the scheme/preset islands inside it (they re-resolve
- * the surface tokens the fills mix with). Never the opaque styles: unlayered, the block would out-rank their `none`.
- */
-const GLASS_SELECTOR =
-	'[data-style="glass"],\n[data-style="glass"] :is([data-theme-scope], [data-ca-tokens]):not([data-style])';
-
-/** `glass` option → one block of custom properties, only for the parts that were set. */
-function glassCSS(g: GlassOptions): string {
-	const root: Record<string, string> = {};
-	if (g.blur !== undefined || g.saturate !== undefined)
-		root["--ca-blur-regular"] = `blur(${g.blur ?? "22px"}) saturate(${g.saturate ?? "180%"})`;
-	if (g.fill !== undefined)
-		root["--ca-glass-tint"] =
-			`color-mix(in oklab, var(--ca-surface-raised) ${pct(g.fill)}%, transparent)`;
-	if (g.overlayFill !== undefined)
-		root["--ca-overlay-bg"] =
-			`color-mix(in oklab, var(--ca-surface-floating, var(--ca-surface-overlay)) ${pct(g.overlayFill)}%, transparent)`;
-	if (g.edge !== undefined) {
-		root["--ca-surface-glass-edge"] = GLASS_EDGE_VALUE[g.edge];
-		root["--ca-mat-edge"] = "var(--ca-surface-glass-edge)";
-	}
-	return Object.keys(root).length ? cssBlock(GLASS_SELECTOR, root) : "";
-}
-
-/** Stylesheet defaults of the knobs below (tokens.css): a theme that keeps them emits no CSS for them. */
 const DEFAULT_RADIUS = 0.8;
 const DEFAULT_ICON_STROKE = 1.75;
 const DEFAULT_HEADING_WEIGHT = 600;
@@ -726,6 +681,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 		defaultPreset,
 		defaultScheme: def.defaultScheme ?? "dark",
 		defaultStyle: def.defaultStyle ?? "solid",
+		look: def.look,
 		fonts: def.fonts ?? {},
 		radius: def.radius ?? DEFAULT_RADIUS,
 		controlRadius: def.controlRadius ?? "md",
@@ -917,6 +873,7 @@ export function designTokens(
 		| "noise"
 		| "paper"
 		| "defaultStyle"
+		| "look"
 	>
 ): Record<string, string> {
 	const root: Record<string, string> = {};
@@ -955,6 +912,7 @@ export function designTokens(
 	if (t.motion.easing && t.motion.easing !== "standard")
 		root["--ca-ease-standard"] = EASING[t.motion.easing];
 	if (t.iconStroke !== DEFAULT_ICON_STROKE) root["--ca-icon-stroke"] = String(t.iconStroke);
+	if (t.look === "calm") root["--ca-calm"] = "100%";
 	if (t.noise) root["--ca-noise-opacity"] = String(Math.min(0.12, Math.max(0, t.noise)));
 	// `mesh` leaves the page to the material (base.css); `plain` only needs saying where the material draws one.
 	if (t.paper !== "mesh" && (t.paper !== "plain" || MESH_STYLES.includes(t.defaultStyle)))
@@ -1017,6 +975,7 @@ export function themeCSS(t: ResolvedTheme): string {
 	if (t.fonts.display) root["--ca-font-display"] = fontStack(t.fonts.display);
 	Object.assign(root, designTokens(t), componentTokens(t.components));
 	if (Object.keys(t.aliases).length) out.push(cssBlock(ALIAS_SELECTOR, t.aliases));
+	if (t.look === "calm") out.push(CALM_HIGHLIGHT_CSS);
 	const glass = t.glass && glassCSS(t.glass);
 	if (glass) out.push(glass);
 	Object.assign(root, withSemanticContrast(t.overrides.light));

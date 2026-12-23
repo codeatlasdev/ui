@@ -36,6 +36,9 @@ export const THEME_BODY = `/**
 export const theme: ThemeOptions = {
 	defaultPreset: "amber",
 	defaultScheme: "system",
+	look: "calm",
+	// A new app has no padding of its own: a page with no PageShell gets the gutter.
+	components: { page: { gutter: true } },
 };
 `;
 export const THEME_TS = `import type { ThemeOptions } from "@codeatlasdev/ui/vite";\n\n${THEME_BODY}`;

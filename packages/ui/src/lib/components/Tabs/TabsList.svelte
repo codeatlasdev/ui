@@ -110,8 +110,8 @@
          the focused tab back under the edge (#1076). */
       scroll-padding-inline: var(--ca-space-1);
       border-radius: var(--ca-radius-pill);
-      background: var(--ca-glass-tint-ultra-thin);
-      border: var(--ca-border-width) solid var(--ca-glass-border);
+      background: var(--ca-tabs-list-bg, var(--ca-glass-tint-ultra-thin));
+      border: var(--ca-border-width) solid var(--ca-tabs-list-border-color, var(--ca-glass-border));
     }
 
     /* line: a bare strip with one hairline under it; each tab draws its own underline on top of it. */
