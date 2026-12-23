@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements';
   import TextField from '../components/TextField/TextField.svelte';
+  import type { OnSave } from '../components/Autosave/autosave.svelte.js';
   import { mask as maskAction } from './mask.js';
   import type { FormFieldAdornProps } from './types.js';
 
@@ -16,6 +17,8 @@
     autocomplete?: HTMLInputAttributes['autocomplete'];
     oninput?:      (value: string) => void;
     onchange?:     (value: string) => void;
+    /** Saves the masked value on blur and Enter, as `TextField` does; Escape restores the saved one. */
+    onsave?:       OnSave<string>;
   }
 
   let {

@@ -39,6 +39,7 @@ Documents try these values: CPF `123.456.789-09` is valid and `111.111.111-11` i
 <Demo title="mask on a plain input" description="Apply any pure mask to a plain input. The caret stays on the same digit." src={MaskActionSrc}><MaskAction client:visible /></Demo>
 
 <Props for="MaskedField" title="MaskedField props" rows={[
+  { name: "onsave", type: "OnSave<string>", description: "Saves on blur and Enter with Saving / Saved / Try again; Escape restores; resolve false to refuse." },
   { name: "mask", type: "(raw: string) => string", description: "Required. Pure formatter applied while typing, for example maskCPF." },
   { name: "validate", type: "(value: string) => string | undefined", description: "Returns an error message on blur for non-empty values, or undefined when valid." },
   { name: "inputmode", type: "HTMLInputAttributes['inputmode']", default: "auto", description: "Defaults to 'numeric' for digit-only masks and 'text' otherwise." },

@@ -10,6 +10,7 @@
   import { selectOnFocus } from './focus-select.js';
   import { erasedZero, fieldText, readField } from './money-field.js';
   import { clamp } from '../utils/math.js';
+  import type { OnSave } from '../components/Autosave/autosave.svelte.js';
   import type { FormFieldAdornProps } from './types.js';
 
   interface Props extends FormFieldAdornProps {
@@ -44,6 +45,11 @@
      */
     entry?:         'fill' | 'typed';
     onchange?:      (cents: T) => void;
+    /**
+     * Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape
+     * restores the saved amount. Resolve `false` (or throw) to refuse it: the typed text stays.
+     */
+    onsave?:        OnSave<T>;
   }
 
   let {
@@ -58,6 +64,7 @@
     locale,
     placeholder,
     onchange,
+    onsave,
     ...rest
   }: Props = $props();
 
@@ -160,6 +167,21 @@
 
   const caret = selectOnFocus();
 
+  // Autosave writes the text back (Escape, a declined save): the amount follows it.
+  $effect(() => {
+    const raw = text;
+    untrack(() => {
+      if (!onsave) return;
+      const cents = read(raw);
+      if (cents !== value) emit(cents);
+    });
+  });
+
+  /** `TextField` compares and saves text: it is formatted first, so one amount is one text. */
+  function onKeydown(e: KeyboardEvent) {
+    if (onsave && e.key === 'Enter') text = fieldText(value, opts);
+  }
+
   function onBlur(e: FocusEvent) {
     caret.blur(e);
     text = fieldText(value, opts);
@@ -190,4 +212,6 @@
   onpointerdown={caret.press}
   onfocus={(e) => { caret.focus(e); rest.onfocus?.(e); }}
   onblur={onBlur}
+  onkeydown={onKeydown}
+  onsave={onsave && ((raw, signal) => onsave(read(raw) as T, signal))}
 />

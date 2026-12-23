@@ -31,6 +31,7 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
 | `locale?` | `string` |  | Locale the user types in (BCP 47). With it the field reads and shows that locale's decimal mark (`2,5` in `pt-BR`; a `.` is accepted too) and is a text input with `inputmode="decimal"` and `role="spinbutton"`, stepped by ArrowUp/ArrowDown and Home/End. Without it the field is a native `type="number"`, whose decimal mark follows the browser. |
 | `onchange?` | `(value: number \| null) => void` |  | Called with the new value, `null` when the field was cleared. |
+| `onsave?` | `OnSave<number \| null>` |  | Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape restores the saved number. Resolve `false` (or throw) to refuse it: the typed number stays. |
 
 Snippets: `suffix`: A companion control after the number, usually its unit (a `Select` of units). Rendered in the same row; the field becomes a `role="group"` named by `label`, so the pair reads as one control. Give the companion its own accessible name (`hideLabel` + `label`).
 

@@ -30,6 +30,7 @@ The installed package outranks this file: `get_component("MaskedField")` (MCP) a
 | `autocomplete?` | `HTMLInputAttributes['autocomplete']` |  |  |
 | `oninput?` | `(value: string) => void` |  |  |
 | `onchange?` | `(value: string) => void` |  |  |
+| `onsave?` | `OnSave<string>` |  | Saves the masked value on blur and Enter, as `TextField` does; Escape restores the saved one. |
 
 Snippets: `leading`; `trailing`
 

@@ -5,7 +5,7 @@
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5084",
+			"last": "5085",
 			"count": 107
 		},
 		{
@@ -8578,13 +8578,13 @@
 			"variant": "Sizes",
 			"slug": "sizes",
 			"title": "Sizes",
-			"description": "sm, md and lg are 16, 24 and 40 pixels. A number of pixels or a CSS length works too.",
+			"description": "The size prop takes a number of pixels or any CSS length.",
 			"summary": "Three spinners side by side at 16, 24 and 40 pixels.",
 			"use": "Choosing a spinner size: small for inline text and buttons, large for page or section loaders.",
 			"spec": [
-				"`<Spinner size=\"sm\" />`",
-				"`<Spinner size=\"md\" />`",
-				"`<Spinner size=\"lg\" />`",
+				"`<Spinner size={16} />`",
+				"`<Spinner size={24} />`",
+				"`<Spinner size={40} />`",
 				"Wrapped in `<Flex gap=\"6\" align=\"center\">`"
 			],
 			"tags": [
@@ -39245,7 +39245,6 @@
 					"Button",
 					"Card",
 					"EmptyState",
-					"Flex",
 					"IconTile",
 					"PropertyList",
 					"PropertyRow",
@@ -39275,7 +39274,6 @@
 				"Button",
 				"Card",
 				"EmptyState",
-				"Flex",
 				"IconTile",
 				"PropertyList",
 				"PropertyRow",
@@ -39291,7 +39289,6 @@
 						"Button",
 						"Card",
 						"EmptyState",
-						"Flex",
 						"IconTile",
 						"PropertyList",
 						"PropertyRow",
@@ -39665,7 +39662,6 @@
 				"components": [
 					"Card",
 					"EmptyState",
-					"Flex",
 					"IconTile",
 					"Screen",
 					"SettingGroup",
@@ -39692,7 +39688,6 @@
 			"components": [
 				"Card",
 				"EmptyState",
-				"Flex",
 				"IconTile",
 				"Screen",
 				"SettingGroup",
@@ -39705,14 +39700,11 @@
 					"names": [
 						"Card",
 						"EmptyState",
-						"Flex",
 						"IconTile",
 						"Screen",
 						"SettingGroup",
 						"SettingItem",
-						"Switch",
-						"CatTone",
-						"IconComponent"
+						"Switch"
 					]
 				},
 				{
@@ -40094,7 +40086,6 @@
 				"components": [
 					"Card",
 					"EmptyState",
-					"Flex",
 					"IconTile",
 					"Screen",
 					"UserCell"
@@ -40119,7 +40110,6 @@
 			"components": [
 				"Card",
 				"EmptyState",
-				"Flex",
 				"IconTile",
 				"Screen",
 				"UserCell"
@@ -40130,7 +40120,6 @@
 					"names": [
 						"Card",
 						"EmptyState",
-						"Flex",
 						"IconTile",
 						"Screen",
 						"UserCell",
@@ -41318,25 +41307,25 @@
 			"needs": "@codeatlasdev/ui@5.1.0"
 		},
 		{
-			"id": "5084",
+			"id": "5085",
 			"group": "inputs",
-			"page": "text-field",
-			"variant": "Large",
-			"slug": "large-for-public-forms",
-			"title": "Large, for public forms",
+			"page": "money-input",
+			"variant": "Autosave",
+			"slug": "saving-in-place",
+			"title": "Saving in place",
 			"description": "",
-			"summary": "Large fields at the height of a large button.",
-			"use": "Public signup and checkout forms.",
+			"summary": "An amount and a number that save on blur and Enter.",
+			"use": "Editing one value in place without a form.",
 			"spec": [
 				"`lang=\"ts\"`",
 				"`class=\"stack\"`",
-				"`size=\"lg\"`"
+				"`label=\"Balance\"`"
 			],
 			"tags": [
-				"text-field",
-				"large fields",
-				"public form",
-				"size lg"
+				"money-input",
+				"autosave",
+				"inline edit",
+				"onsave"
 			],
 			"shape": "wide",
 			"index": {
@@ -41361,13 +41350,12 @@
 				],
 				"cost": "css",
 				"components": [
-					"TextField",
-					"Select",
-					"Button"
+					"MoneyInput",
+					"NumberField"
 				],
 				"aliases": [
-					"large fields",
-					"public form"
+					"autosave",
+					"inline edit"
 				],
 				"related": [
 					"020"
@@ -41382,22 +41370,25 @@
 				}
 			},
 			"components": [
-				"Button",
-				"Select",
-				"TextField"
+				"NumberField",
+				"MoneyInput"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Button",
-						"Select",
-						"TextField"
+						"NumberField"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/forms",
+					"names": [
+						"MoneyInput"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms",
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#saving-in-place",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]
