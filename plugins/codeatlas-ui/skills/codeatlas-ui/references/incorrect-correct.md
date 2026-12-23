@@ -195,7 +195,7 @@ const fullName = $derived(`${first} ${last}`);
 | `focus-indicator` | A tab stop on screen has an outline or a ring | Keep the core's focus system (`--ca-focus-ring`, `--ca-focus-offset`) and never write `outline: none` on a control; a custom control uses `:focus-visible` with the ring token. |
 | `focus-offscreen` | Tab never lands outside the viewport | Remove `tabindex` or `visibility` tricks on hidden content: use `inert` or `hidden` on what is off screen, and `Drawer` or `Sheet` for panels that slide in. |
 | `focus-after-tap` | Activating a control keeps focus in place | Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back. |
-| `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) so the page scrolls focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
+| `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) to scroll focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
 | `focus-return` | Escape gives focus back to the trigger | Use the kit's overlays, which restore the focus, and `OverlayHistory` for the Back button. Your own overlay calls `trigger.focus()` once it closes. |
 | `focus-indicator-appearance` | The focus indicator is at least 2 px and 3:1 | Draw focus with `--ca-focus-ring` and `--ca-focus-offset` only; do not thin it or recolor it in the app. |
 
@@ -218,6 +218,8 @@ const fullName = $derived(`${first} ${last}`);
 | `zero-wall` | Nothing yet is said once | Until the first event, show one `EmptyState` with the next step in place of both, or in the chart's `emptyState`. |
 | `colorless-screen` | A screen has more colour than its buttons | Give each kind a colour (`catTones`) with `IconTile` or `Badge`, a person a `UserCell`, a product an `Image`, the page an `icon` and `tone`. |
 | `mixed-language` | One screen, one language | Translate it, or set `lang` on `<html>` and `locale` on `I18nProvider`. A quote gets its own `lang`. |
+| `accessible-name` | Controls and images have a name | `aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`. |
+| `lone-action` | A phone's first row is not one button | `icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar. |
 
 ### Layout and navigation
 
@@ -231,11 +233,11 @@ const fullName = $derived(`${first} ${last}`);
 | `window-margins` | Page margins are 16 px at compact and 24 px from medium | Let `PageShell` own the page gutter (`--ca-space-4` then `--ca-space-6`) and never add padding to a page inside it. |
 | `top-leading-importance` | The most important item is top and leading | Put the title and the one primary action in the `PageShell` header, first in the source order and aligned to the leading edge. |
 | `reflow-320` | No two-dimensional scrolling at 320 px | Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container. |
-| `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText` or `.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once: it is not in `global.css`) instead of a fixed height. |
+| `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText`/`.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once) instead of a fixed height. |
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
-| `dead-area` | The first desktop screen has no large empty rectangle | A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Do not centre or stretch what is there. |
+| `dead-area` | The first desktop screen has no large empty rectangle | A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Never centre or stretch. |
 | `long-page` | An app screen is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
 | `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
@@ -265,8 +267,8 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `unreachable-content` | Clipped content can be scrolled to | Let the box grow (`flex-shrink: 0` or `min-block-size: auto` on a flex child of a scroll column) or let it scroll (`overflow-y: auto`). Keep rounded corners with `overflow: clip` on a box that is not shrunk. |
-| `painted-over` | Nothing paints over a fixed bar | Move the bar out of the ancestor that gives it a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or put the decorative box under it (a lower `z-index`, or inside the bar). |
+| `unreachable-content` | Clipped content can be scrolled to | Let the box grow (`flex-shrink: 0` or `min-block-size: auto` on a flex child of a scroll column) or let it scroll (`overflow-y: auto`). For rounded corners, `overflow: clip` on a box that does not shrink. |
+| `painted-over` | Nothing paints over a fixed bar | Move the bar out of the ancestor making a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or put the decorative box under it (a lower `z-index`, or inside the bar). |
 
 ### Text and reading
 
@@ -373,7 +375,7 @@ const fullName = $derived(`${first} ${last}`);
 | `long-connector` | A connector does not outgrow what it connects | Cap it with `flex: 0 1 var(--ca-space-8)`. |
 | `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
-| `optical-center` | A control's label sits on its optical center | Leave it to the library, which trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does. |
+| `optical-center` | A control's label sits on its optical center | The library trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does. |
 | `glued-panel` | A tab panel starts apart from its tabs | Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin. |
 | `tight-stack` | Stacked fields are at least 8 px apart | Leave the spacing to `FormSection`, or give each pair 12 to 16 px (`--ca-space-3` to `--ca-space-4`). |
 
@@ -383,8 +385,8 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `reimplemented-component` | Markup that copies a component is replaced by the component | `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list, `AlertDialog` for a native confirm, `ExternalLink` for a link out. |
 | `contract` | A component is used within its contract | Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`. |
-| `native-control` | A form control is the kit's, not the browser's | `Select` (or `Combobox` for a searchable list), `TimeField` or `TimePicker`, `DateField` or `DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; a clickable tile of your own is a `<button>` with a class; excuse a control the kit cannot replace with `ca-ui-workaround(#n)` after opening the issue. |
-| `part-override` | App CSS restyles a part only through the public API | Use the component's variables and data attributes (`get_component`, `list_parts`), a prop such as `variant` or `size`, or a `--ca-*` token; mark a missing hook with `ca-ui-workaround(#n)` after opening the issue. |
+| `native-control` | A form control is the kit's, not the browser's | `Select` or `Combobox`, `TimeField`/`TimePicker`, `DateField`/`DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; your own clickable tile is a classed `<button>`; excuse what the kit cannot replace with `ca-ui-workaround(#n)` after opening an issue. |
+| `part-override` | App CSS restyles a part only through the public API | Use the component's variables and data attributes (`get_component`, `list_parts`), a `variant` or `size` prop, or a `--ca-*` token; mark a missing hook with `ca-ui-workaround(#n)` after opening the issue. |
 
 ### Code and tokens
 
