@@ -66,7 +66,8 @@ function useTableState<const F extends string = never>(options?: TableStateOptio
 | `DataTableRowAction` | `interface DataTableRowAction { label: string; icon?: IconComponent; primary?: boolean; destructive?: boolean; hidden?: boolean; confirm?: { title: string; description: string; confirmLabel?: string }; onSelect: () => void \| Promise<void>; }` | One action of a row, from `DataTable`'s `rowActions`. |
 | `SpreadsheetBounds` | `interface Bounds { r0: number; r1: number; c0: number; c1: number; }` |  |
 | `SpreadsheetOverflowCell` | `interface SpreadsheetOverflowCell { row: number; column: number; value: string; }` | A pasted cell that fell past the last row or column. `row` and `column` are indexes into the grown table. |
-| `TableStateOptions` | `interface TableStateOptions<F extends string> { sort?: string; desc?: boolean; pageSize?: number; filters?: readonly F[]; adapter?: UrlAdapter; }` |  |
+| `TableStateOptions` | `interface TableStateOptions<F extends string> { sort?: string; desc?: boolean; pageSize?: number; filters?: readonly F[]; adapter?: UrlAdapter; legacy?: { params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> }; }` |  |
+| `TableUrlValues` | `interface TableUrlValues<F extends string> { page?: number; pageSize?: number; sortBy?: string; sortDesc?: boolean; search?: string; filters?: Partial<Record<F, string[]>>; }` | What an older URL said, in the table's terms. |
 
 ### CaColumnMeta
 
@@ -135,3 +136,15 @@ function useTableState<const F extends string = never>(options?: TableStateOptio
 | `pageSize?` | `number` |  |
 | `filters?` | `readonly F[]` | Keys of the facet filters; each is a URL param of its own. |
 | `adapter?` | `UrlAdapter` | `kitUrl` in SvelteKit, so `load` sees the params. |
+| `legacy?` | `{ params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> }` | Links saved before this screen used `useTableState`: when the URL has one of `params`, `read` says what they meant. They are dropped on the next change. |
+
+### TableUrlValues
+
+| Field | Type | Notes |
+|---|---|---|
+| `page?` | `number` |  |
+| `pageSize?` | `number` |  |
+| `sortBy?` | `string` |  |
+| `sortDesc?` | `boolean` |  |
+| `search?` | `string` |  |
+| `filters?` | `Partial<Record<F, string[]>>` |  |

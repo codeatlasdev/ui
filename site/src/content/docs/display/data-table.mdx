@@ -175,6 +175,20 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
 
 `useTableState` keeps page, page size, sort, search and filters of a server-paged table in the URL. Spread `table.props` on `DataTable` and send `table.input` to the query; a new sort, search or filter returns to the first page, and `search` follows the field 300 ms after typing stops. In SvelteKit pass `adapter: kitUrl`.
 
+Links saved before the screen used it keep working with `legacy`: name the old params and say what they meant. The next change writes the new ones and drops them.
+
+```svelte
+<script lang="ts">
+  import { useTableState } from "@codeatlasdev/ui/table";
+
+  // Old links carried every filter in one JSON param: `?filters={"status":["paid"]}`.
+  const table = useTableState({
+    filters: ["status"],
+    legacy: { params: ["filters"], read: (p) => ({ filters: JSON.parse(p.get("filters") ?? "{}") }) },
+  });
+</script>
+```
+
 <Demo title="Orders list" description="URL state, filters, selection, side panel, background refetch and totals." src={OrdersSrc}><Orders client:visible /></Demo>
 
 ## Matching a design
