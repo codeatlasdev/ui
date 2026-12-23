@@ -31,10 +31,12 @@ export async function launchChrome(path: string): Promise<CdpBrowser> {
 	);
 	const kill = () => void child.kill();
 	process.once("exit", kill);
-	const exited = new Promise<void>((resolve) => child.once("close", () => resolve()));
+	const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
 	const stop = async () => {
 		child.kill();
+		// Not `close`: Chrome's crash handler inherits its stderr and outlives it (#2758).
 		await exited;
+		child.stderr.destroy();
 		process.off("exit", kill);
 		rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 	};
