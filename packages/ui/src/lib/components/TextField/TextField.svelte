@@ -13,11 +13,13 @@
   import '../field-optional.css';
   import '../field-button.css';
   import '../field-ring.css';
+  import { KEYBOARD } from './input-type.js';
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
   import FieldFoot from '../FieldFoot.svelte';
   import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
+  import './text-field.css';
   const t = useMessages(textField, common);
 
   interface Props
@@ -181,12 +183,6 @@
   function focusInput(e: MouseEvent) {
     if (e.target === e.currentTarget) ref?.focus();
   }
-  /** A type's usual keyboard and autofill by default (#1213); an explicit `inputmode` / `autocomplete` wins. */
-  const KEYBOARD: Record<string, Pick<HTMLInputAttributes, 'inputmode' | 'autocomplete'>> = {
-    email: { inputmode: 'email', autocomplete: 'email' },
-    tel: { inputmode: 'tel', autocomplete: 'tel' },
-    url: { inputmode: 'url', autocomplete: 'url' },
-  };
   const keyboard = $derived(KEYBOARD[type]);
 
   const canReveal = $derived(revealable && type === 'password');
@@ -411,19 +407,6 @@
     .ca-tf__below { font-size: var(--ca-font-size-caption); }
     /* A `below` snippet that renders nothing (a link hidden while there is an error) takes no gap. */
     .ca-tf__below:empty { display: none; }
-
-    /* ── Helper / error text ───────────────────────────────────── */
-    :global(.ca-tf__hint) {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-field-hint-color, var(--ca-text-secondary));
-      margin: 0;
-      line-height: var(--ca-tf-hint-leading, var(--ca-field-hint-leading, var(--ca-line-height-snug)));
-      letter-spacing: var(--ca-tf-hint-tracking, var(--ca-field-hint-tracking, inherit));
-    }
-
-    :global(.ca-tf__hint--error) {
-      color: var(--ca-semantic-error);
-    }
 
     /* ── Size: sm ──────────────────────────────────────────────── */
     .ca-tf--sm .ca-tf__wrap {

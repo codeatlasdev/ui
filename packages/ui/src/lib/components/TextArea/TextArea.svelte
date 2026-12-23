@@ -9,6 +9,7 @@
   import { useFieldCounter } from '../field-counter.svelte.js';
   import '../field-counter.css';
   import FieldFoot from '../FieldFoot.svelte';
+  import './text-area.css';
   const t = useMessages(common);
 
   interface Props
@@ -202,20 +203,7 @@
       -webkit-text-fill-color: var(--ca-text-disabled);
     }
 
-    /* ── Helper / error text ───────────────────────────────────── */
-    :global(.ca-ta__hint) {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-      margin: 0;
-      line-height: var(--ca-line-height-snug);
-    }
-
-    :global(.ca-ta__hint--error) {
-      color: var(--ca-semantic-error);
-    }
-
     /* ── Size: lg ──────────────────────────────────────────────── */
     .ca-ta--lg .ca-ta__input { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }
-
 }
 </style>
