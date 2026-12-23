@@ -20,6 +20,7 @@ The installed package outranks this file: `get_component("DataTable")` (MCP) ans
 | `onRowIntent?` | `(row: TData) => void` |  | Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. |
 | `rowLabel?` | `(row: TData) => string` |  | Name of a row, such as `row.name`: of the clickable row, its actions menu and sheet, drag grip and selection checkbox. Without it the menu, grip and checkbox use the `mobile: 'title'` column, else the first cell with text. |
 | `stickyHeader?` | `boolean` | `true` | Keeps the header row in view while the body scrolls inside the table's region (default true). |
+| `sortableHeaders?` | `boolean` | `false` | Every string `header` of a sortable column is its sort button (default false). |
 | `pinFirstColumn?` | `boolean` | `false` | Pins the first column (after the drag grip) to the left while the table scrolls sideways. |
 | `rowActions?` | `(row: TData) => DataTableRowAction[]` |  | The actions of a row. `primary` ones are shortcuts (on row hover and keyboard focus; always on a card); every visible one is in a menu button that is always there. Adds an actions column pinned to the right whose cells never reach `onRowClick`. `confirm` asks in one dialog shared by the table. |
 | `maxHeight?` | `string` |  | CSS length that bounds the table's scroll region, e.g. `max(24rem, 100dvh - 17rem)`. Without it the region grows with its rows, or fills a flex parent of fixed height. |
@@ -33,6 +34,9 @@ The installed package outranks this file: `get_component("DataTable")` (MCP) ans
 | `pageSize?` | `number` | `10` | Rows per page in simple mode (default 10). |
 | `pageSizes?` | `number[]` |  | Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. |
 | `searchPlaceholder?` | `string` |  |  |
+| `query?` | `DataTableQuery` |  | The query behind `data` (a TanStack Query result, or the same flags): the table takes `loading` and `refreshing` from it, and shows a failed first load with a retry (`refetch`). |
+| `loading?` | `boolean` |  | The rows asked for are not here yet: skeleton rows, or with old rows still on screen (another page or sort) a progress line and `aria-busy`. |
+| `refreshing?` | `boolean` |  | The rows on screen are being fetched again (focus, interval, invalidation): a thin line after 400 ms, nothing else changes. |
 | `isLoading?` | `boolean` |  |  |
 | `isExporting?` | `boolean` |  |  |
 | `onExport?` | `() => void` |  |  |
@@ -52,10 +56,12 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-checkbox-wrapper` `ca-datatable` `ca-datatable__bulk-count` `ca-datatable__busy` `ca-datatable__card` `ca-datatable__card--selectable` `ca-datatable__card-list` `ca-datatable__card-select` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__cards--busy` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__scroll--busy` `ca-datatable__select-cell` `ca-datatable__select-page` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__spacer` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--select` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__thead`
+Parts: `ca-checkbox-wrapper` `ca-col-header` `ca-datatable` `ca-datatable__bulk-count` `ca-datatable__busy` `ca-datatable__card` `ca-datatable__card--selectable` `ca-datatable__card-list` `ca-datatable__card-select` `ca-datatable__card-skeleton` `ca-datatable__cards` `ca-datatable__clear` `ca-datatable__empty-panel` `ca-datatable__end` `ca-datatable__glass` `ca-datatable__grip` `ca-datatable__grip-cell` `ca-datatable__grip-col` `ca-datatable__group` `ca-datatable__group-bar` `ca-datatable__group-count` `ca-datatable__group-row` `ca-datatable__group-toggle` `ca-datatable__no-results` `ca-datatable__no-results-icon` `ca-datatable__no-results-inner` `ca-datatable__no-results-sub` `ca-datatable__no-results-title` `ca-datatable__pin-end` `ca-datatable__pin-start` `ca-datatable__row--clickable` `ca-datatable__scroll` `ca-datatable__select-cell` `ca-datatable__select-page` `ca-datatable__skeleton` `ca-datatable__sort` `ca-datatable__spacer` `ca-datatable__table` `ca-datatable__table--compact` `ca-datatable__table--fixed` `ca-datatable__table--grip` `ca-datatable__table--pinned` `ca-datatable__table--select` `ca-datatable__table--sticky` `ca-datatable__tbody` `ca-datatable__tfoot` `ca-datatable__thead` `ca-datatable__totals`
 
-Variables: `--ca-col-w` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-select-w` `--ca-datatable-spacer` `--ca-datatable-w` `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Internal (may change in any release): `ca-x-datatable-late`
+
+Variables: `--ca-col-w` `--ca-datatable-busy-delay` `--ca-datatable-grip-w` `--ca-datatable-max-h` `--ca-datatable-select-w` `--ca-datatable-spacer` `--ca-datatable-w` `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
 Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-selected`, `data-state` (`open`)
 
-Tokens: `--ca-datatable-grip-w` `--ca-datatable-max-h`
+Tokens: `--ca-datatable-busy-delay` `--ca-datatable-grip-w` `--ca-datatable-max-h`
