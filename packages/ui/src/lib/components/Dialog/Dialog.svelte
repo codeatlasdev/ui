@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dialog } from '../../i18n/groups/dialog.js';
   import type { Snippet } from 'svelte';
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { X } from '@lucide/svelte';
+  import Sheet from '../Sheet/Sheet.svelte';
+  import { mediaBelow } from '../Layout/breakpoints.js';
   import './dialog.css';
   import './actions.css';
   import { devWarn } from '../../utils/dev-warn.js';
@@ -61,6 +64,12 @@
      * viewport (`--ca-vh`), square corners, safe-area padding kept. Focus trap and Escape are unchanged.
      */
     fullscreenBelow?: 'sm' | 'md';
+    /**
+     * `'sheet'`: below 900px it is a bottom `Sheet` (drag to close, keyboard aware), with `actions` as its footer;
+     * wider, a dialog. Decided when it opens, so a rotation never remounts the form. `size`, `placement`,
+     * `chromeless` and `split*` do not apply to the sheet. @default 'dialog'
+     */
+    mobile?: 'dialog' | 'sheet';
     /** `'top'` anchors the panel `--ca-dialog-top-offset` (default `--ca-space-24`) below the top edge, for a palette or quick switcher whose results change height. @default 'center' */
     placement?: 'center' | 'top';
     /**
@@ -89,6 +98,7 @@
     splitColumns,
     splitSize,
     fullscreenBelow,
+    mobile = 'dialog',
     placement = 'center',
     inline      = false,
     history     = true,
@@ -125,6 +135,12 @@
   const ids = createIds(uid);
   const presence = createPresence(() => open);
 
+  // Read when it opens, never while open (switching would remount the form), and kept through the exit animation.
+  let asSheet = $state(false);
+  $effect.pre(() => {
+    if (open) asSheet = untrack(() => mobile === 'sheet' && matchMedia(mediaBelow('md')).matches);
+  });
+
   function change(next: boolean) {
     if (next === open) return;
     open = next;
@@ -132,7 +148,11 @@
   }
 </script>
 
-{#if presence.present}
+{#if asSheet}
+  <Sheet {...rest} bind:open={() => open, change} {title} {description} {history} {inline} class={className} footer={actions}>
+    {@render children?.()}
+  </Sheet>
+{:else if presence.present}
   <!-- An explicit role keeps `[role="dialog"]` selectors (and every engine) seeing the dialog. -->
   <!-- svelte-ignore a11y_no_redundant_roles -->
   <dialog
