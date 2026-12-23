@@ -180,7 +180,7 @@
   /** Why the last pick or new tag was refused; an alert until the text or the value changes, or the list closes. */
   let refusal     = $state('');
   let searchInput = $state<HTMLInputElement | null>(null);
-  let open        = $state(untrack(() => inline));
+  let open        = $derived(inline);
   let trigger     = $state<HTMLElement | null>(null);
   let popup       = $state<HTMLElement | null>(null);
 
@@ -354,6 +354,15 @@
     scrollTop = viewport.scrollTop;
   }
 
+  /** Scrolls the list, and only the list, to an option. */
+  function revealInline(id: string) {
+    const el = document.getElementById(id);
+    if (!el || !viewport) return;
+    const box = viewport.getBoundingClientRect();
+    const row = el.getBoundingClientRect();
+    viewport.scrollTop += Math.min(0, row.top - box.top) + Math.max(0, row.bottom - box.bottom);
+  }
+
   function onViewportScroll(e: Event) {
     const el = e.currentTarget as HTMLElement;
     scrollTop = el.scrollTop;
@@ -382,7 +391,8 @@
     items: () =>
       rows.map((row, i) => ({
         id: `${triggerId}-opt-${i}`,
-        el: () => document.getElementById(`${triggerId}-opt-${i}`),
+        // Inline the list is part of the page: `scrollIntoView` would move the page to it.
+        el: () => (inline ? null : document.getElementById(`${triggerId}-opt-${i}`)),
         text: row.label,
         disabled: (row as ComboboxOption).disabled,
       })),
@@ -390,6 +400,7 @@
     onHighlight: (_item, i) => {
       if (i < 0) return;
       if (virtualize) reveal(i);
+      else if (inline) revealInline(`${triggerId}-opt-${i}`);
       if (loadOptions && i >= remote.length - 1) loadMore();
     },
   });
@@ -635,7 +646,7 @@
           class="ca-combobox__input"
           autocomplete="off"
           placeholder={searchPlaceholder ?? t().combobox.searchPlaceholder}
-          aria-label={inline && label ? undefined : (searchPlaceholder ?? t().combobox.searchPlaceholder)}
+          aria-label={inline && label ? undefined : ((inline && ariaLabel) || (searchPlaceholder ?? t().combobox.searchPlaceholder))}
           aria-controls="{triggerId}-list"
           aria-expanded="true"
           aria-autocomplete="list"
