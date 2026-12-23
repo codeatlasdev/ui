@@ -8,14 +8,19 @@ The installed package outranks this file: `get_component("PieChart")` (MCP) answ
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `data` | `ChartSlice[]` |  |  |
-| `donut?` | `boolean` | `false` | Renders as a donut (ring) instead of a solid pie. |
+| `donut?` | `boolean` | `false` | Renders as a donut (ring) instead of a solid pie. Its centre reads the slice under the pointer. |
 | `rose?` | `boolean` | `false` | Nightingale rose — slice radius scales with value. |
 | `centerLabel?` | `{ value: string; label: string }` |  | Overlay text centered in a donut (e.g. a KPI total). Requires `donut`. |
+| `valueFormatter?` | `(value: number) => string` |  | How a slice's value is written on hover, beside its share. Default: the locale's number format. |
+| `legend?` | `boolean` | `true` | The list of slices with their shares under the chart. A `ChartCard` that draws its own legend replaces it. |
+| `onselect?` | `(selection: ChartSelection) => void` |  | A click on a slice, or its button from the keyboard. |
 | `height?` | `string` | `"300px"` |  |
 | `class?` | `string` | `""` |  |
 
-Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "option" \| "height" \| "class" \| "children" \| "overlay" \| "gradientSeries">`
+Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "option" \| "height" \| "class" \| "children" \| "overlay" \| "footer" \| "onhover" \| "onselect" \| "picks" \| "ondatum" \| "gradientSeries">`
 
 Forwards other attributes to `<div>`.
 
 Parts: `ca-pie-center` `ca-pie-center__label` `ca-pie-center__value`
+
+Internal (may change in any release): `ca-x-pie-hole`

@@ -24,6 +24,7 @@ import {
 	roleColor,
 } from "./preset-tokens.js";
 import { PUBLIC_TOKEN_LIST } from "./public-tokens.js";
+import { type SeriesColors, seriesTokens } from "./series-tokens.js";
 
 export type {
 	AvatarTokens,
@@ -86,7 +87,7 @@ export const BUILTIN_IDS: readonly string[] = BUILTIN_PRESETS.map((p) => p.id);
  * `rgb()`, `color-mix()`) or `{ color, alpha }`; a translucent role follows the surface behind it,
  * and the build measures text roles after compositing it (see `presetContrastIssues`).
  */
-export interface SchemeColors {
+export interface SchemeColors extends SeriesColors {
 	/** Brand for this scheme as `#rrggbb`; brand fills, text and glows are regenerated from it for this scheme (the dark ramp is solved against the dark surfaces, not copied from the light one). */
 	brand?: `#${string}`;
 	/** Background of `Button variant="filled"` and other brand-filled controls (--ca-brand-fill). Defaults to a fill darkened until white text reaches AA. */
@@ -152,7 +153,7 @@ export interface SchemeColors {
 	neutralFg?: ColorValue;
 }
 
-export const ROLE_TOKENS: Record<Exclude<keyof SchemeColors, "brand">, string> = {
+export const ROLE_TOKENS: Record<Exclude<keyof SchemeColors, "brand" | "series">, string> = {
 	brandFill: "--ca-brand-fill",
 	brandFillHover: "--ca-brand-fill-hover",
 	brandContrast: "--ca-brand-contrast",
@@ -574,23 +575,22 @@ export function presetTokens(src: BuiltinPresetSource | PresetDefinition) {
 /** Tokens for a preset's hand-picked role colors in one scheme (see SchemeColors). */
 function roleTokens(src: PresetDefinition, scheme: "light" | "dark"): TokenMap {
 	const colors = src.colors?.[scheme];
-	if (!colors) return {};
-	const out: TokenMap = {};
+	const out: TokenMap = seriesTokens(src.id, scheme, src.colors ?? {});
+	if (!colors) return out;
 	if (colors.brand) {
 		if (!HEX.test(colors.brand))
 			throw new Error(
 				`[codeatlasdev/ui] preset "${src.id}": colors.${scheme}.brand must be #rrggbb`
 			);
 		const { l, c, h } = hexToOklch(colors.brand);
-		// The pinned brand anchors the ramp of ITS scheme: the light side takes it as `brand-main`; the
-		// generator's dark main is the light anchor + DARK_BRAND_LIFT, so the dark side is generated from
-		// the anchor minus that lift and lands on the pinned colour, with text and fill solved against
-		// the dark surfaces (a light-scheme ramp in dark leaves the text at ~2:1 on a near-black page).
+		// The pinned brand anchors ITS scheme's ramp: light takes it as `brand-main`; the generator's dark main is the
+		// light anchor + DARK_BRAND_LIFT, so dark is generated from the anchor minus that lift and lands on the pinned
+		// colour, with text and fill solved on dark surfaces (a light ramp there leaves text at ~2:1).
 		const anchor = scheme === "dark" ? Math.max(0, l - DARK_BRAND_LIFT) : l;
 		const g = presetVars(generatePreset(h, c, anchor))[scheme];
 		for (const [k, v] of Object.entries(g) as [keyof TokenMap, string][])
 			if (k.startsWith("--ca-brand-") || k.startsWith("--ca-glow-")) out[k] = v;
-		if (scheme === "light") out["--ca-chart-brand"] = colors.brand;
+		out["--ca-chart-brand"] = colors.brand;
 	}
 	for (const [role, token] of Object.entries(ROLE_TOKENS) as [
 		keyof typeof ROLE_TOKENS,

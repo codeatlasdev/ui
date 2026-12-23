@@ -14,6 +14,8 @@ export const charts = defineGroup("charts", {
 			`${label}: from ${low} to ${high}, last ${last}`,
 		/** ChartCard: accessible name of the series legend, the message of a chart that failed to load, and its retry button. */
 		legend: "Legend",
+		referenceLine: "Reference line",
+		select: "Select a value",
 		error: "Could not load the chart",
 		retry: "Try again",
 		/** Default names of the four kinds that carry a data table (#776). */
@@ -26,6 +28,7 @@ export const charts = defineGroup("charts", {
 		item: "Item",
 		value: "Value",
 		share: "Share",
+		size: "Size",
 		source: "From",
 		target: "To",
 		flow: "Flow",
@@ -42,6 +45,8 @@ export const charts = defineGroup("charts", {
 		trend: "Tendência",
 		trendSummary: (label, low, high, last) => `${label}: de ${low} a ${high}, último ${last}`,
 		legend: "Legenda",
+		referenceLine: "Linha de referência",
+		select: "Selecionar um valor",
 		error: "Não foi possível carregar o gráfico",
 		retry: "Tentar de novo",
 		funnel: "Gráfico de funil",
@@ -52,6 +57,7 @@ export const charts = defineGroup("charts", {
 		item: "Item",
 		value: "Valor",
 		share: "Participação",
+		size: "Tamanho",
 		source: "De",
 		target: "Para",
 		flow: "Fluxo",

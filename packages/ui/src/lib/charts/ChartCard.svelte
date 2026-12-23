@@ -9,14 +9,16 @@
 	import { useMessages } from "../i18n/state.svelte.js";
 	import type { HeadingLevel } from "../types.js";
 	import { devWarn } from "../utils/dev-warn.js";
-	import { chartPalette } from "./palette.js";
-	import { useChartScope } from "./tokens.js";
+	import { setCardLegend } from "./card-legend.js";
+	import { useLegendDots } from "./legend-dots.svelte.js";
 	import type { ChartSeries } from "./types.js";
 
 	/** Other attributes go to the root `<Card>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof Card>, "title" | "headingLevel" | "series" | "legend" | "status" | "height" | "emptyLabel" | "errorLabel" | "onretry" | "actions" | "class" | "children" | "headerActions" | "style"> {
+	interface Props extends Omit<ComponentProps<typeof Card>, "title" | "description" | "headingLevel" | "series" | "legend" | "status" | "height" | "emptyLabel" | "errorLabel" | "onretry" | "actions" | "class" | "children" | "headerActions" | "style"> {
 		/** Card title. */
 		title: string;
+		/** A line under the title: the period, the unit, what is counted. */
+		description?: string;
 		/** Renders the title as `<h2>`–`<h6>`. Omit for a plain paragraph. */
 		headingLevel?: HeadingLevel;
 		/** The series the chart draws: the same array you hand to the chart (`name`, optional `color`). Two or more need a legend. */
@@ -42,6 +44,7 @@
 
 	let {
 		title,
+		description,
 		headingLevel,
 		series = [],
 		legend,
@@ -57,15 +60,11 @@
 	}: Props = $props();
 
 	const msg = useMessages(charts);
-	const scope = useChartScope();
 	const showLegend = $derived(legend ?? series.length >= 2);
 
-	// The palette needs the real theme: read on the client after mount, so the server and the first client
-	// render agree (the dots use their CSS fallback) and a theme change re-colours them.
-	let palette = $state.raw<string[]>([]);
-	$effect(() => {
-		palette = chartPalette(scope.el);
-	});
+	setCardLegend(() => showLegend);
+
+	const dots = useLegendDots(() => series);
 
 	$effect(() => {
 		if (series.length >= 2 && legend === false)
@@ -77,10 +76,13 @@
 </script>
 
 <Card {...rest} {title} {headingLevel} headerActions={actions} class="ca-chart-card {className}" style="--ca-chart-card-h:{height}">
+	{#if description}
+		<p class="ca-chart-card__description">{description}</p>
+	{/if}
 	{#if showLegend}
 		<ul class="ca-chart-card__legend" aria-label={msg().charts.legend}>
 			{#each series as s, i}
-				{@const color = s.color ?? palette[i % (palette.length || 1)]}
+				{@const color = dots()[i]}
 				<li class="ca-chart-card__legend-item">
 					<span class="ca-chart-card__dot" style={color ? `--ca-chart-card-dot:${color}` : undefined} aria-hidden="true"></span>
 					{s.name}
@@ -109,6 +111,12 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+	/* Sits under the title: it takes back part of the header's bottom space. */
+	.ca-chart-card__description {
+		margin: calc(-1 * var(--ca-space-2)) 0 var(--ca-space-3);
+		font-size: var(--ca-font-size-caption);
+		color: var(--ca-text-secondary);
+	}
 	.ca-chart-card__legend {
 		display: flex;
 		flex-wrap: wrap;

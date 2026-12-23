@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { ComponentProps } from 'svelte';
   import { charts } from '../i18n/groups/charts.js';
-  import { useMessages } from '../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../i18n/state.svelte.js';
+  import { numberWriter } from '../utils/format.js';
 	// ─── HeatmapChart — calendar or matrix heatmap ───────────────────────────────
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
@@ -9,6 +10,7 @@
 	import { useChartScope } from "./tokens.js";
 	import { canvasColor, chartPalette, withAlpha } from "./palette.js";
 	import { chartTokens } from "./tokens.js";
+	import { tooltipText } from "./tooltip.js";
 	import type { CalendarHeatmapPoint, MatrixHeatmapPoint } from "./types.js";
   const msg = useMessages(charts);
 
@@ -27,7 +29,7 @@
 		bands?: boolean;
 		/** matrix: the `visualMap` scale under the chart (static, not draggable). `false` hides it; colours still map. */
 		legend?: boolean;
-		/** matrix: fill of a cell at 0, the start of the ramp. Default: the theme's `--ca-surface-sunken`. */
+		/** Fill of a cell at 0, the start of the ramp. Default: the theme's `--ca-surface-sunken`. */
 		emptyColor?: string;
 		// shared
 		color?: string;
@@ -56,6 +58,8 @@
 	}: Props = $props();
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
+	const locale = useLocale();
+	const write = $derived(tooltipFormatter ?? numberWriter(locale));
 
 	function buildCalendarOption(
 		t: ReturnType<typeof chartTokens>,
@@ -67,15 +71,16 @@
 			tooltip: {
 				trigger: "item",
 				formatter: (p: any) => {
-					const v = p.value[1];
-					return `${p.value[0]}: <b>${tooltipFormatter ? tooltipFormatter(v) : v}</b>`;
+					const [day, v] = p.value;
+					return tooltipText(day, [write(v)]);
 				},
 			},
 			visualMap: {
 				show: false,
 				min: 0,
 				max: dataMax,
-				inRange: { color: ["rgba(255,255,255,0.04)", rampColor] },
+				inRange: { color: [canvasColor(emptyColor ?? t.surfaceSunken), rampColor] },
+				hoverLink: false,
 			},
 			calendar: {
 				top: 24,
@@ -110,8 +115,8 @@
 		const empty = canvasColor(emptyColor ?? t.surfaceSunken);
 		const dataMax = max ?? Math.max(0, ...matrixData.map((d) => d[2]));
 		return withChartTheme({
-			// Without the legend its ~64 px band goes back to the cells.
-			grid: { top: 32, right: 20, bottom: legend ? 64 : 24, left: 56 },
+			// The labels are measured (theme.ts): the cells get the rest, and the band of the scale when there is none.
+			grid: { top: 4, right: 4, bottom: legend ? 40 : 4, left: 4 },
 			xAxis: {
 				type: "category",
 				data: xCategories,
@@ -132,8 +137,7 @@
 				trigger: "item",
 				formatter: (p: any) => {
 					const [x, y, v] = p.value;
-					const label = tooltipFormatter ? tooltipFormatter(v) : String(v);
-					return `${yCategories[y] ?? y} ${xCategories[x] ?? x}: <b>${label}</b>`;
+					return tooltipText(`${yCategories[y] ?? y} · ${xCategories[x] ?? x}`, [write(v)]);
 				},
 			},
 			visualMap: {
@@ -142,9 +146,11 @@
 				max: dataMax,
 				// A scale to read, not a range filter: the drag handles invited a control nobody needs.
 				calculable: false,
+				hoverLink: false,
 				orient: "horizontal",
 				left: "center",
 				bottom: 4,
+				itemWidth: 10,
 				itemHeight: 120,
 				text: [msg().charts.high, msg().charts.low],
 				textStyle: { color: t.textSecondary, fontSize: 11, fontFamily: t.fontSans },

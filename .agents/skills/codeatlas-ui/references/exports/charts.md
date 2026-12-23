@@ -49,13 +49,16 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 |---|---|---|
 | `CalendarHeatmapPoint` | `type CalendarHeatmapPoint = [date: string, value: number];` | [date (YYYY-MM-DD), value] — calendar heatmap. |
 | `Candle` | `interface Candle { label: string; open: number; high: number; low: number; close: number; }` | One period of a candlestick chart. |
+| `CartesianSeries` | `interface CartesianSeries extends Omit<ChartSeries, "data"> { data: (number \| null \| [low: number, high: number])[]; format?: (value: number) => string; type?: "bar" \| "line"; stack?: string; axis?: "left" \| "right"; colors?: (string \| undefined)[]; dashed?: boolean; curve?: "smooth" \| "linear" \| "step"; area?: boolean; }` | A series of `BarChart` or `LineChart`, which can mix both, stack in groups and use a second value axis. |
+| `ChartSelection` | `interface ChartSelection { index: number; series?: string; }` | What was picked: the datum's index, and the series' name on `BarChart` and `LineChart`. |
 | `ChartSeries` | `interface ChartSeries { name: string; data: number[]; color?: string; }` | One named series of numeric values, aligned to a shared `categories` axis. |
-| `ChartSlice` | `interface ChartSlice { name: string; value: number; }` | name/value pair — pie, donut, and rose charts. |
+| `ChartSlice` | `interface ChartSlice { name: string; value: number; color?: string; }` | name/value pair — pie, donut, and rose charts. |
 | `GaugeZone` | `interface GaugeZone { until: number; color: GaugeZoneColor; }` |  |
 | `GaugeZoneColor` | `type GaugeZoneColor = "success" \| "warning" \| "error" \| "info" \| "brand" \| (string & {});` |  |
 | `MatrixHeatmapPoint` | `type MatrixHeatmapPoint = [x: number, y: number, value: number];` | [xIndex, yIndex, value] — matrix heatmap. |
 | `RadarIndicator` | `interface RadarIndicator { name: string; max: number; }` |  |
 | `RadarSeries` | `interface RadarSeries { name: string; values: number[]; color?: string; }` |  |
+| `ReferenceLine` | `interface ReferenceLine { axis: "x" \| "y"; value: number \| string; label?: string; dashed?: boolean; }` | A line across a `BarChart` or `LineChart`: a target, zero, "today". |
 | `SankeyLink` | `interface SankeyLink { source: string; target: string; value: number; }` | A flow from one named node to another; nodes are created from the names. |
 | `ScatterPoint` | `type ScatterPoint = [x: number, y: number] \| [x: number, y: number, size: number];` | x/y point, optionally with a third dimension for bubble sizing. |
 | `ScatterSeries` | `interface ScatterSeries { name: string; data: ScatterPoint[]; color?: string; }` |  |
@@ -72,13 +75,34 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `low` | `number` |  |
 | `close` | `number` |  |
 
+### CartesianSeries
+
+| Field | Type | Notes |
+|---|---|---|
+| `data` | `(number \| null \| [low: number, high: number])[]` | `null` leaves a gap. `[low, high]` points draw a band instead of a bar or a line. |
+| `format?` | `(value: number) => string` | How this series is written in the tooltip. Default: the formatter of its axis. |
+| `type?` | `"bar" \| "line"` | Default: the chart it is in. |
+| `stack?` | `string` | Series with the same `stack` share a column (or add up, for lines). |
+| `axis?` | `"left" \| "right"` | `right` uses a second value axis (on top when the chart is `horizontal`), with `rightValueFormatter`. |
+| `colors?` | `(string \| undefined)[]` | Bar series only: a colour per category, over `color`; a hole keeps the series colour. |
+| `dashed?` | `boolean` | Line series only. |
+| `curve?` | `"smooth" \| "linear" \| "step"` | Line series and bands. Default `smooth`. |
+| `area?` | `boolean` | Line series only: fills under the line. Default: the chart's `area`. |
+
+### ChartSelection
+
+| Field | Type | Notes |
+|---|---|---|
+| `index` | `number` |  |
+| `series?` | `string` |  |
+
 ### ChartSeries
 
 | Field | Type | Notes |
 |---|---|---|
 | `name` | `string` |  |
 | `data` | `number[]` |  |
-| `color?` | `string` | Override the auto-assigned palette color for this series (CSS color or token). |
+| `color?` | `string` | Override the auto-assigned palette color for this series: a CSS colour or `var(--x)`, read on the chart. |
 
 ### ChartSlice
 
@@ -86,6 +110,7 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 |---|---|---|
 | `name` | `string` |  |
 | `value` | `number` |  |
+| `color?` | `string` | This slice's own colour: a CSS colour or `var(--x)`. |
 
 ### GaugeZone
 
@@ -108,6 +133,15 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `name` | `string` |  |
 | `values` | `number[]` |  |
 | `color?` | `string` |  |
+
+### ReferenceLine
+
+| Field | Type | Notes |
+|---|---|---|
+| `axis` | `"x" \| "y"` | `y` marks a value, `x` a category (in a horizontal `BarChart` the line turns with the bars). |
+| `value` | `number \| string` | A number for `y`, one of `categories` for `x`. |
+| `label?` | `string` | Written on the line. Default: the value. |
+| `dashed?` | `boolean` |  |
 
 ### SankeyLink
 
@@ -132,4 +166,4 @@ function moneyAxis(options?: CompactMoneyOptions): (cents: number) => string
 | `name` | `string` |  |
 | `value?` | `number` |  |
 | `children?` | `TreemapNode[]` |  |
-| `color?` | `string` | A hex or rgb colour for this node (canvas cannot paint `oklch()`). |
+| `color?` | `string` | A colour for this node: hex, rgb or `var(--x)`. |

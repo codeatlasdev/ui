@@ -3,14 +3,13 @@
 	// Public chart components (LineChart, BarChart, ...) build a themed
 	// EChartsOption and hand it here. Not exported from the package root;
 	// consumers never touch ECharts directly.
-	import { onDestroy } from "svelte";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
-	import type { ECharts, EChartsOption } from "echarts";
+	import type { EChartsOption } from "echarts";
+	import { useEChart } from "./echart.svelte.js";
 	import ChartEmpty from "./ChartEmpty.svelte";
-	import { chartGradient } from "./gradient.js";
-	import { chartPalette } from "./palette.js";
-	import { useChartScope } from "./tokens.js";
+	import ChartPicks from "./ChartPicks.svelte";
+	import type { ChartPick } from "./series/selection.js";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 
@@ -19,14 +18,26 @@
 		option: EChartsOption;
 		height?: string;
 		class?: string;
+		/** `false` draws without entry or update animation; `prefers-reduced-motion: reduce` does the same on its own. */
+		animate?: boolean;
 		/**
 		 * Series indices that should get a canvas gradient area fill.
 		 * Resolved against the series' own lineStyle.color → itemStyle.color →
 		 * palette. Public chart components pass this; consumers never see it.
 		 */
 		gradientSeries?: number[];
+		/** What the picture shows beyond its data, one line each, for assistive technology. */
+		notes?: string[];
+		/** One button per datum: the keyboard path of `ondatum`. */
+		picks?: ChartPick[];
+		/** A datum was clicked. */
+		ondatum?: (index: number, series?: string) => void;
 		/** pointer-events:none overlay slot (e.g. center KPI label in a donut). */
 		overlay?: Snippet;
+		/** Drawn under the plot, inside `height`: the plot gives up the room it takes. */
+		footer?: Snippet;
+		/** The data index under the pointer, `null` once it leaves. */
+		onhover?: (index: number | null) => void;
 		/**
 		 * Not ready yet (#1079): `loading` draws a skeleton, `empty` a baseline and a line of text. Both fill the
 		 * chart's own box, so nothing moves when the data arrives; the canvas stays mounted underneath.
@@ -44,8 +55,14 @@
 		option,
 		height = "320px",
 		class: className = "",
+		animate = true,
 		gradientSeries = [],
+		notes,
+		picks,
+		ondatum,
 		overlay,
+		footer,
+		onhover,
 		status = "ready",
 		ghost = "line",
 		emptyLabel,
@@ -55,63 +72,21 @@
 	}: Props = $props();
 	const msg = useMessages(charts);
 	const own = $derived(status === "empty" ? emptyState : undefined);
+	const under = $derived(status === "ready" ? footer : undefined);
 
-	const scope = useChartScope();
 	let container = $state<HTMLDivElement | null>(null);
-	let chart = $state<ECharts | null>(null);
-	// At this level so onDestroy can release them, whenever the import resolves.
-	let ec: typeof import("echarts/core") | null = null;
-	let ro: ResizeObserver | null = null;
-
-	function applyGradients(opt: EChartsOption): EChartsOption {
-		if (!ec || !gradientSeries.length) return opt;
-		const series = Array.isArray(opt.series) ? [...opt.series] : [];
-		if (!series.length) return opt;
-		const palette = chartPalette(scope.el);
-		const patched = series.map((s, i) => {
-			if (!gradientSeries.includes(i) || !s || typeof s !== "object") return s;
-			const row = s as Record<string, unknown>;
-			const lineColor = (row.lineStyle as Record<string, unknown> | undefined)?.color as string | undefined;
-			const itemColor = (row.itemStyle as Record<string, unknown> | undefined)?.color as string | undefined;
-			const color =
-				(typeof lineColor === "string" ? lineColor : null) ??
-				(typeof itemColor === "string" ? itemColor : null) ??
-				palette[i % palette.length];
-			return { ...s, areaStyle: { ...(row.areaStyle as object | undefined), color: chartGradient(ec as any, color) } };
-		});
-		return { ...opt, series: patched as EChartsOption["series"] };
-	}
-
-	// ECharts is loaded by the first chart that has data on its way: an empty one never asks for it (#2235).
-	let started = false;
-	$effect(() => {
-		if (status === "empty" || started) return;
-		started = true;
-		import("./echarts.js").then(({ default: echarts }) => {
-			if (!container) return;
-			ec = echarts;
-			chart = echarts.init(container, null, { renderer: "canvas", locale: "EN" });
-			chart.setOption(applyGradients(option));
-			// rAF ensures flex/grid layout has settled before reading dimensions
-			requestAnimationFrame(() => chart?.resize());
-			ro = new ResizeObserver(() => chart?.resize());
-			ro.observe(container);
-		});
-	});
-
-	// Re-apply whenever the built option changes: new data, or a theme change (chart options
-	// read tokens through `trackTheme`, so they re-derive when the scheme/preset/style flips).
-	$effect(() => {
-		if (chart) chart.setOption(applyGradients(option), { notMerge: false, lazyUpdate: false });
-	});
-
-	onDestroy(() => {
-		ro?.disconnect();
-		chart?.dispose();
+	useEChart({
+		container: () => container,
+		option: () => option,
+		empty: () => status === "empty",
+		gradientSeries: () => gradientSeries,
+		animate: () => animate,
+		onhover: () => onhover,
+		ondatum: () => ondatum,
 	});
 </script>
 
-<div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
+<div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} data-footer={under ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
 	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]}></div>
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
@@ -126,6 +101,15 @@
 		<div class="ca-chart-overlay">
 			{@render overlay()}
 		</div>
+	{/if}
+	{@render under?.()}
+	{#if picks && status === "ready"}
+		<ChartPicks items={picks} />
+	{/if}
+	{#if notes && status === "ready"}
+		<ul class="ca-sr-only">
+			{#each notes as note, i (i)}<li>{note}</li>{/each}
+		</ul>
 	{/if}
 </div>
 
@@ -179,6 +163,13 @@
   		inset: 0;
   	}
   	[data-own-empty] > .ca-chart-state { position: static; }
+  	.ca-chart-wrap[data-footer] {
+  		display: grid;
+  		grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  		row-gap: var(--ca-space-3);
+  	}
+  	/* Out of flow, and still measured by the plot's row. */
+  	[data-footer] > .ca-chart-overlay { grid-row: 1 / 2; }
   	.ca-chart-overlay {
   		position: absolute;
   		inset: 0;

@@ -10,6 +10,7 @@
 	import { sankeyNodes } from "./shapes.js";
 	import { withChartTheme } from "./theme.js";
 	import { chartTokens, useChartScope } from "./tokens.js";
+	import { tooltipText } from "./tooltip.js";
 	import type { SankeyLink } from "./types.js";
 	import { numberWriter } from "../utils/format.js";
 
@@ -45,19 +46,25 @@
 		const colors = assignChartColors(names, { scope: scope.el });
 		const t = chartTokens(scope.el);
 		return withChartTheme({
-			tooltip: { trigger: "item", valueFormatter: (v) => write(v as number) },
+			tooltip: {
+				trigger: "item",
+				formatter: (p: any) =>
+					tooltipText(p.dataType === "edge" ? `${p.data.source} → ${p.data.target}` : p.name, [write(p.value)]),
+			},
 			legend: { show: false },
 			series: [
 				{
 					type: "sankey",
 					left: 12,
-					right: 110,
+					// Room for the names after the last column, about 7px a letter.
+					right: Math.min(140, Math.max(0, ...names.map((n) => n.length)) * 7 + 12),
 					top: 12,
 					bottom: 12,
 					nodeGap: 10,
 					nodeWidth: 14,
 					draggable: false,
 					emphasis: { focus: "adjacency" },
+					blur: { itemStyle: { opacity: 0.4 }, lineStyle: { opacity: 0.12 }, label: { opacity: 0.6 } },
 					lineStyle: { color: "gradient", curveness: 0.5, opacity: 0.35 },
 					label: { color: t.textPrimary, fontFamily: t.fontSans, fontSize: 12 },
 					data: names.map((n) => ({ name: n, itemStyle: { color: colors[n] } })),

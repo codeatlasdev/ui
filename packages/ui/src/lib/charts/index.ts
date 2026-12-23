@@ -20,6 +20,8 @@ export { default as TreemapChart } from "./TreemapChart.svelte";
 export type {
 	CalendarHeatmapPoint,
 	Candle,
+	CartesianSeries,
+	ChartSelection,
 	ChartSeries,
 	ChartSlice,
 	GaugeZone,
@@ -27,6 +29,7 @@ export type {
 	MatrixHeatmapPoint,
 	RadarIndicator,
 	RadarSeries,
+	ReferenceLine,
 	SankeyLink,
 	ScatterPoint,
 	ScatterSeries,

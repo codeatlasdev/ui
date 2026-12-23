@@ -10,75 +10,7 @@
 import type { EChartsOption } from "echarts";
 import { chartPalette } from "./palette.js";
 import { type ChartTokens, chartTokens } from "./tokens.js";
-
-// ── Tooltip ────────────────────────────────────────────────────────────────────
-
-export function chartTooltip(t: ChartTokens = chartTokens()): EChartsOption["tooltip"] {
-	return {
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		padding: 0,
-		confine: true,
-		transitionDuration: 0,
-		textStyle: { color: t.textPrimary, fontFamily: t.fontSans, fontSize: 12 },
-		extraCssText: [
-			`background:${t.glassBg}`,
-			`backdrop-filter:${t.blur}`,
-			`-webkit-backdrop-filter:${t.blur}`,
-			`border:1px solid ${t.glassBorder}`,
-			`border-radius:${t.radiusMd}`,
-			`box-shadow:${t.glassShadow}`,
-			"padding:10px 14px",
-			`color:${t.textPrimary}`,
-			`font-family:${t.fontSans}`,
-			"font-size:12px",
-			"line-height:1.7",
-			"min-width:128px",
-			"pointer-events:none",
-		].join(";"),
-	};
-}
-
-// ── Axis pointer — chart-type aware crosshair ─────────────────────────────────
-
-export type AxisPointerType = "line" | "shadow" | "none";
-
-export function chartAxisPointer(
-	type: AxisPointerType,
-	t: ChartTokens = chartTokens(),
-	scope: Element | null = null
-): object {
-	if (type === "none") return {};
-	if (type === "shadow") {
-		return { type: "shadow", shadowStyle: { color: "rgba(150,150,150,0.06)" } };
-	}
-	return {
-		type: "line",
-		lineStyle: { color: withAlphaFirst(t, scope), type: "dashed", width: 1 },
-		label: {
-			backgroundColor: t.glassBg,
-			borderColor: t.glassBorder,
-			borderWidth: 1,
-			color: t.textPrimary,
-			fontFamily: t.fontSans,
-			fontSize: 11,
-			padding: [4, 8],
-		},
-	};
-}
-
-function withAlphaFirst(_t: ChartTokens, scope: Element | null = null): string {
-	const [first] = chartPalette(scope);
-	return hexToRgba(first, 0.45);
-}
-
-function hexToRgba(hex: string, alpha: number): string {
-	if (!hex.startsWith("#")) return hex;
-	const r = Number.parseInt(hex.slice(1, 3), 16);
-	const g = Number.parseInt(hex.slice(3, 5), 16);
-	const b = Number.parseInt(hex.slice(5, 7), 16);
-	return `rgba(${r},${g},${b},${alpha})`;
-}
+import { type AxisPointerType, besidePointer, chartAxisPointer, chartTooltip } from "./tooltip.js";
 
 // ── Axis ───────────────────────────────────────────────────────────────────────
 
@@ -103,6 +35,8 @@ export function chartAxis(t: ChartTokens = chartTokens()): { xAxis: object; yAxi
 
 export function chartLegend(t: ChartTokens = chartTokens()): EChartsOption["legend"] {
 	return {
+		// On the edge of the box: at ECharts' own 15px it sat on the axis labels (#2406).
+		bottom: 0,
 		textStyle: { color: t.textSecondary, fontFamily: t.fontSans, fontSize: 12, fontWeight: 500 },
 		icon: "roundRect",
 		itemWidth: 8,
@@ -130,6 +64,9 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 
 	const callerTrigger = (option.tooltip as Record<string, unknown> | undefined)?.trigger;
 	const isItemTrigger = callerTrigger === "item";
+	// A scatter names its points one by one and still has two axes: they decide the look, not the trigger (#2406).
+	const hasAxes = !isItemTrigger || !!option.xAxis || !!option.yAxis;
+	const vertical = (option.yAxis as { type?: string } | undefined)?.type !== "category";
 
 	const callerAP = (
 		(option.tooltip as Record<string, unknown> | undefined)?.axisPointer as
@@ -148,8 +85,8 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 				? "shadow"
 				: "line";
 
-	const hasLegend = isItemTrigger || !Array.isArray(option.series) || option.series.length !== 1;
-	const cartesianDefaults = isItemTrigger
+	const hasLegend = !hasAxes || !Array.isArray(option.series) || option.series.length !== 1;
+	const cartesianDefaults = !hasAxes
 		? {}
 		: {
 				grid: { top: 12, right: 16, bottom: hasLegend ? 36 : 8, left: 4, containLabel: true },
@@ -163,7 +100,12 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 		textStyle: { fontFamily: t.fontSans, fontSize: 12, color: t.textPrimary },
 		tooltip: isItemTrigger
 			? { ...chartTooltip(t), trigger: "item" }
-			: { ...chartTooltip(t), trigger: "axis", axisPointer: chartAxisPointer(apType, t, scope) },
+			: {
+					...chartTooltip(t),
+					trigger: "axis",
+					axisPointer: chartAxisPointer(apType, t, scope),
+					...(vertical ? { position: besidePointer } : {}),
+				},
 		// One series is named by the chart's title: a legend for it repeats the title (#2237). A pie names its slices.
 		legend: { ...chartLegend(t), show: hasLegend },
 		...cartesianDefaults,
@@ -174,13 +116,15 @@ export function withChartTheme(option: EChartsOption, scope: Element | null = nu
 
 // ── Utilities ──────────────────────────────────────────────────────────────────
 
-/** Naive deep merge — plain objects only; arrays from b win outright, an `undefined` in b keeps what a says. */
+/** Naive deep merge of plain objects: an `undefined` in b keeps a; arrays from b win, each of two axes over a. */
 function deepMerge(a: object, b: object): object {
 	const out: Record<string, unknown> = { ...a };
 	for (const [k, bv] of Object.entries(b)) {
 		if (bv === undefined) continue;
 		const av = (a as Record<string, unknown>)[k];
-		out[k] = isPlain(av) && isPlain(bv) ? deepMerge(av as object, bv as object) : bv;
+		const merge = (v: object) => deepMerge(av as object, v);
+		const axes = Array.isArray(bv) && k.endsWith("Axis");
+		out[k] = isPlain(av) && axes ? bv.map(merge) : isPlain(av) && isPlain(bv) ? merge(bv) : bv;
 	}
 	return out;
 }

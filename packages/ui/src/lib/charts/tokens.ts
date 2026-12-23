@@ -64,7 +64,10 @@ export interface ChartTokens {
 	glassBg: string;
 	glassBorder: string;
 	glassShadow: string;
-	blur: string;
+	/** Fill of what floats over the data. */
+	surfaceOverlay: string;
+	/** The edge of what floats over the data. */
+	outline: string;
 	outlineSubtle: string;
 	actionHover: string;
 	/** Recessed fill: the empty cell of a heatmap matrix (#1061). */
@@ -89,7 +92,8 @@ export function chartTokens(scope: Element | null = null): ChartTokens {
 		glassBg: v("--ca-glass-bg", "rgba(255,255,255,0.55)", scope),
 		glassBorder: v("--ca-glass-border", "rgba(255,255,255,0.25)", scope),
 		glassShadow: v("--ca-glass-shadow", "0 8px 32px rgba(0,0,0,0.12)", scope),
-		blur: v("--ca-blur-regular", "blur(16px)", scope),
+		surfaceOverlay: v("--ca-surface-overlay", "#ffffff", scope),
+		outline: v("--ca-outline-default", "rgba(0,0,0,0.12)", scope),
 		outlineSubtle: v("--ca-outline-subtle", "rgba(0,0,0,0.07)", scope),
 		actionHover: v("--ca-action-hover", "rgba(0,0,0,0.04)", scope),
 		surfaceSunken: v("--ca-surface-sunken", "rgba(0,0,0,0.04)", scope),

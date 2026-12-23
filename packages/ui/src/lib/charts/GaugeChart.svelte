@@ -3,6 +3,7 @@
 	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
+	import { chartPalette } from "./palette.js";
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
 	import { chartTokens, resolveZoneColor } from "./tokens.js";
@@ -15,7 +16,7 @@
 	];
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
-	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "value" | "min" | "max" | "variant" | "zones" | "label" | "formatter" | "animated" | "height" | "class" | "option" | "children"> {
+	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "value" | "min" | "max" | "variant" | "zones" | "label" | "formatter" | "animated" | "animate" | "height" | "class" | "option" | "children"> {
 		value: number;
 		min?: number;
 		max?: number;
@@ -23,6 +24,8 @@
 		zones?: GaugeZone[];
 		label?: string;
 		formatter?: (value: number) => string;
+		/** `false` draws the needle and the value in place; `animated={false}` does the same. */
+		animate?: boolean;
 		animated?: boolean;
 		height?: string;
 		class?: string;
@@ -36,6 +39,7 @@
 		zones = DEFAULT_ZONES,
 		label,
 		formatter,
+		animate = true,
 		animated = true,
 		height = "280px",
 		class: className = "",
@@ -67,9 +71,13 @@
 			color: t.textPrimary,
 		};
 
+		// Under the value, never over the needle or its hub.
+		const title = { show: !!label, fontFamily: t.fontSans, color: t.textSecondary, fontSize: 12 };
+
 		if (variant === "ring") {
+			const share = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
 			return withChartTheme({
-				tooltip: { trigger: "item" },
+				tooltip: { trigger: "item", show: false },
 				series: [
 					{
 						...seriesBase,
@@ -81,25 +89,27 @@
 							lineStyle: {
 								width: 8,
 								color: [
-									[value / max, t.brand],
+									[share, chartPalette(scope.el)[0]],
 									[1, t.outlineSubtle],
 								],
 							},
 						},
-						detail: { ...detail, fontSize: 36, fontWeight: "bold", offsetCenter: [0, 0] },
+						detail: { ...detail, fontSize: 36, fontWeight: "bold", offsetCenter: [0, label ? "-8%" : 0] },
+						title: { ...title, offsetCenter: [0, "26%"] },
 					},
 				],
 			}, scope.el);
 		}
 
 		return withChartTheme({
-			tooltip: { trigger: "item" },
+			tooltip: { trigger: "item", show: false },
 			series: [
 				{
 					...seriesBase,
 					startAngle: 200,
 					endAngle: -20,
-					pointer: { width: 4, itemStyle: { color: "auto" } },
+					pointer: { width: 5, length: "58%", itemStyle: { color: t.textPrimary } },
+					anchor: { show: true, size: 12, itemStyle: { color: t.textPrimary, borderWidth: 0 } },
 					axisLine: {
 						lineStyle: {
 							width: 18,
@@ -107,20 +117,11 @@
 						},
 					},
 					detail: { ...detail, fontSize: 28, fontWeight: "bold", offsetCenter: [0, "60%"] },
-					...(label
-						? {
-								title: {
-									offsetCenter: [0, "-20%"],
-									fontFamily: t.fontSans,
-									color: t.textSecondary,
-									fontSize: 12,
-								},
-							}
-						: {}),
+					title: { ...title, offsetCenter: [0, "92%"] },
 				},
 			],
 		}, scope.el);
 	});
 </script>
 
-<ChartCanvas {...rest} {option} {height} class={className} />
+<ChartCanvas {...rest} animate={animate && animated} {option} {height} class={className} />

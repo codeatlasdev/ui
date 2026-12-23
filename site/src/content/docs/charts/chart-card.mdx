@@ -17,7 +17,7 @@ import Props from "~/components/docs/Props.astro";
   ];
 </script>
 
-<ChartCard title="Revenue" headingLevel={2} {series} status={loading ? "loading" : "ready"} height="280px">
+<ChartCard title="Revenue" description="Last 3 months, in BRL" headingLevel={2} {series} status={loading ? "loading" : "ready"} height="280px">
   <LineChart
     {series}
     categories={["Jan", "Feb", "Mar"]}
@@ -28,7 +28,7 @@ import Props from "~/components/docs/Props.astro";
 </ChartCard>
 ```
 
-**Legend.** With two or more `series` the card shows a legend: one dot in the series colour (the colour the chart draws, `color` when set, else the palette of the active preset) and the name. Two series told apart by colour alone fail for many people, so `legend={false}` with two or more series warns in development.
+**Legend.** With two or more `series` the card shows a legend: one dot in the series colour (the colour the chart draws, `color` when set, else the palette of the active preset) and the name. The chart inside draws no legend of its own while the card shows one. Two series told apart by colour alone fail for many people, so `legend={false}` with two or more series warns in development.
 
 **One box.** The body of the card is `height` tall (default 320px) in every `status`: `ready` shows the chart, `loading` a skeleton, `empty` a dashed note (`emptyLabel`), `error` a message (`errorLabel`) with a retry button when you pass `onretry`. The card never changes height between them, so nothing below moves.
 
@@ -36,6 +36,7 @@ import Props from "~/components/docs/Props.astro";
 
 <Props for="ChartCard" title="ChartCard props" rows={[
   { name: "title", type: "string", description: "Card title. Required." },
+  { name: "description", type: "string", description: "A line under the title. The body keeps its height." },
   { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", description: "Renders the title as a heading." },
   { name: "series", type: "{ name: string; color?: string }[]", default: "[]", description: "The series the chart draws, for the legend." },
   { name: "legend", type: "boolean", description: "Show the dot legend. On from two series." },

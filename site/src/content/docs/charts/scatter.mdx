@@ -29,8 +29,8 @@ Points are `[x, y]` or `[x, y, size]`. When any point has a third value the char
 
 <Props for="ScatterChart" rows={[
   { name: "series", type: "ScatterSeries[]", description: "Named series as { name, data: [x, y] | [x, y, size][], color? }." },
-  { name: "xName", type: "string", description: "Label of the x axis." },
-  { name: "yName", type: "string", description: "Label of the y axis." },
+  { name: "xName", type: "string", description: "Name of the x axis, under it and in the tooltip." },
+  { name: "yName", type: "string", description: "Name of the y axis, above it and in the tooltip." },
   { name: "xFormatter", type: "(v: number) => string", description: "Formats x ticks and tooltip. Overrides valueFormatter for x." },
   { name: "yFormatter", type: "(v: number) => string", description: "Formats y ticks and tooltip. Overrides valueFormatter for y." },
   { name: "valueFormatter", type: "(v: number) => string", description: "Fallback formatter used for both axes." },

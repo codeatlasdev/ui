@@ -8,6 +8,7 @@ The installed package outranks this file: `get_component("ChartCard")` (MCP) ans
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` |  | Card title. |
+| `description?` | `string` |  | A line under the title: the period, the unit, what is counted. |
 | `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Renders the title as `<h2>`–`<h6>`. Omit for a plain paragraph. |
 | `series?` | `Pick<ChartSeries, "name" \| "color">[]` | `[]` | The series the chart draws: the same array you hand to the chart (`name`, optional `color`). Two or more need a legend. |
 | `legend?` | `boolean` |  | Show the dot legend. On by default from two series; `legend={false}` with two or more warns in dev. |
@@ -20,11 +21,11 @@ The installed package outranks this file: `get_component("ChartCard")` (MCP) ans
 
 Snippets: `actions`: Actions aligned to the end of the header.; `children`: The chart.
 
-Also accepts: `Omit<ComponentProps<typeof Card>, "title" \| "headingLevel" \| "series" \| "legend" \| "status" \| "height" \| "emptyLabel" \| "errorLabel" \| "onretry" \| "actions" \| "class" \| "children" \| "headerActions" \| "style">`
+Also accepts: `Omit<ComponentProps<typeof Card>, "title" \| "description" \| "headingLevel" \| "series" \| "legend" \| "status" \| "height" \| "emptyLabel" \| "errorLabel" \| "onretry" \| "actions" \| "class" \| "children" \| "headerActions" \| "style">`
 
 Forwards other attributes to its root element.
 
-Parts: `ca-chart-card__body` `ca-chart-card__dot` `ca-chart-card__empty` `ca-chart-card__legend` `ca-chart-card__legend-item` `ca-chart-card__skeleton` `ca-chart-card__state`
+Parts: `ca-chart-card__body` `ca-chart-card__description` `ca-chart-card__dot` `ca-chart-card__empty` `ca-chart-card__legend` `ca-chart-card__legend-item` `ca-chart-card__skeleton` `ca-chart-card__state`
 
 Variables: `--ca-chart-accent` `--ca-chart-card-dot` `--ca-chart-card-h` `--ca-skeleton-bg`
 

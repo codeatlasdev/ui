@@ -7,14 +7,55 @@
 export interface ChartSeries {
 	name: string;
 	data: number[];
-	/** Override the auto-assigned palette color for this series (CSS color or token). */
+	/** Override the auto-assigned palette color for this series: a CSS colour or `var(--x)`, read on the chart. */
 	color?: string;
+}
+
+/** What was picked: the datum's index, and the series' name on `BarChart` and `LineChart`. */
+export interface ChartSelection {
+	index: number;
+	series?: string;
+}
+
+/** A series of `BarChart` or `LineChart`, which can mix both, stack in groups and use a second value axis. */
+export interface CartesianSeries extends Omit<ChartSeries, "data"> {
+	/** `null` leaves a gap. `[low, high]` points draw a band instead of a bar or a line. */
+	data: (number | null | [low: number, high: number])[];
+	/** How this series is written in the tooltip. Default: the formatter of its axis. */
+	format?: (value: number) => string;
+	/** Default: the chart it is in. */
+	type?: "bar" | "line";
+	/** Series with the same `stack` share a column (or add up, for lines). */
+	stack?: string;
+	/** `right` uses a second value axis (on top when the chart is `horizontal`), with `rightValueFormatter`. */
+	axis?: "left" | "right";
+	/** Bar series only: a colour per category, over `color`; a hole keeps the series colour. */
+	colors?: (string | undefined)[];
+	/** Line series only. */
+	dashed?: boolean;
+	/** Line series and bands. Default `smooth`. */
+	curve?: "smooth" | "linear" | "step";
+	/** Line series only: fills under the line. Default: the chart's `area`. */
+	area?: boolean;
+}
+
+/** A line across a `BarChart` or `LineChart`: a target, zero, "today". */
+export interface ReferenceLine {
+	/** `y` marks a value, `x` a category (in a horizontal `BarChart` the line turns with the bars). */
+	axis: "x" | "y";
+	/** A number for `y`, one of `categories` for `x`. */
+	value: number | string;
+	/** Written on the line. Default: the value. */
+	label?: string;
+	dashed?: boolean;
 }
 
 /** name/value pair — pie, donut, and rose charts. */
 export interface ChartSlice {
 	name: string;
 	value: number;
+	/** This slice's own colour: a CSS colour or `var(--x)`. */
+	color?: string;
 }
 
 /** x/y point, optionally with a third dimension for bubble sizing. */
@@ -58,7 +99,7 @@ export interface TreemapNode {
 	name: string;
 	value?: number;
 	children?: TreemapNode[];
-	/** A hex or rgb colour for this node (canvas cannot paint `oklch()`). */
+	/** A colour for this node: hex, rgb or `var(--x)`. */
 	color?: string;
 }
 

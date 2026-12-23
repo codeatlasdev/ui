@@ -30,6 +30,7 @@
 				indicator: indicators,
 				splitArea: { areaStyle: { opacity: 0.03 } },
 				splitLine: { lineStyle: { color: t.outlineSubtle } },
+				axisLine: { lineStyle: { color: t.outlineSubtle } },
 				axisName: { color: t.textSecondary, fontFamily: t.fontSans, fontSize: 12 },
 			},
 			series: [
