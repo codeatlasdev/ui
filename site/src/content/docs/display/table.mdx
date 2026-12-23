@@ -38,6 +38,26 @@ A card has three kinds of field. A short scalar sits beside its caption. Mark a 
 
 <Demo title="Dense, pinned and grouped" description={"`density=\"compact\"`, `frame={false}`, `scroll=\"none\"` and `stickyColumns={2}` inside a panel that owns the scrolling, with collapsible group rows, a sortable header and interactive rows. Scroll the panel sideways: the checkbox and name columns stay put."} src={DenseSrc}><Dense /></Demo>
 
+## Totals and an empty table
+
+A `tfoot` is the totals row: strong text under a firmer rule, kept as the last card with `responsive="cards"`, and pinned to the bottom of a scroller with `stickyFooter`. `empty` is shown across all columns while the body has no rows. `class="num"` on a `th` and its cells aligns numbers to the end.
+
+```svelte
+<script lang="ts">
+  import { SimpleTable } from "@codeatlasdev/ui";
+  let { months, total }: { months: { name: string; target: number }[]; total: number } = $props();
+</script>
+
+<SimpleTable responsive="cards">
+  <thead><tr><th>Month</th><th class="num">Target</th></tr></thead>
+  <tbody>
+    {#each months as m (m.name)}<tr><td>{m.name}</td><td class="num">{m.target}</td></tr>{/each}
+  </tbody>
+  <tfoot><tr><td>Total</td><td class="num">{total}</td></tr></tfoot>
+  {#snippet empty()}No months yet{/snippet}
+</SimpleTable>
+```
+
 ## Dense records screens
 
 For a CRM-style list (thousands of rows, ~10 columns) set `density="compact"` (rows up to 40px), `frame={false}` when the table sits in a framed panel, and `scroll="none"` when the page or panel is the scroller so the sticky header keeps working. `stickyColumns={n}` pins the first `n` columns (checkbox, primary column); their background follows hover, selected and focus states and is never transparent. `headerCase="sentence"` drops the uppercase micro labels.
