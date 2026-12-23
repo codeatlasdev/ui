@@ -106,6 +106,14 @@
     virtualize?:        boolean;
     /** `'coarse'`: on a touch screen (`pointer: coarse`) the list opens in a full-width `Sheet` with the field focused and 44px rows, instead of a popover. @default false */
     sheet?:             false | 'coarse';
+    /**
+     * The list stays on the page, under its search field: no trigger and no popover (a long catalogue beside its
+     * result, a full step on a phone). Same keys, groups, `option` and `virtualize`. Size the list with
+     * `--ca-combobox-max-height`. @default false
+     */
+    inline?:            boolean;
+    /** Submits the value (or each value) in a `<form>` under this name. */
+    name?:              string;
   }
 
   let {
@@ -140,6 +148,8 @@
     minChars          = 0,
     virtualize        = false,
     sheet             = false,
+    inline            = false,
+    name,
     ...rest
   }: Props = $props();
 
@@ -170,14 +180,15 @@
   /** Why the last pick or new tag was refused; an alert until the text or the value changes, or the list closes. */
   let refusal     = $state('');
   let searchInput = $state<HTMLInputElement | null>(null);
-  let open        = $state(false);
+  let open        = $state(untrack(() => inline));
   let trigger     = $state<HTMLElement | null>(null);
   let popup       = $state<HTMLElement | null>(null);
 
   const triggerId = uid('cbx');
   const named = $derived(valueTriggerName(triggerId, { label, ariaLabel }));
 
-  $effect(() => { focusTextField(searchInput); });
+  // An inline list is part of the page: it never takes the focus by itself.
+  $effect(() => { if (!inline) focusTextField(searchInput); });
 
   // ── Label for the trigger (single mode) ──────────────────────────────────
   /** Labels of every option `loadOptions` has returned, so a chosen value keeps its label once the list has moved on. */
@@ -394,7 +405,7 @@
 
   // ── Choose ────────────────────────────────────────────────────────────────
   function choose(row: Row) {
-    if (!row) return;
+    if (!row || disabled) return;
     if ((row as ComboboxOption).disabled) return;
 
     if ('_create' in row && row._create) {
@@ -469,6 +480,8 @@
   }
 
   function close(restoreFocus = true) {
+    // Inline there is nothing to close: the text and the highlight stay.
+    if (inline) return void (refusal = '');
     open = false;
     asSheet = false;
     refusal = '';
@@ -485,6 +498,10 @@
   function onInputKeydown(e: KeyboardEvent) {
     // An IME composition owns its keys: Enter accepts the candidate, it does not choose a row.
     if (e.isComposing) return;
+    if (e.key === 'Escape' && inline) {
+      if (query !== '') { e.preventDefault(); query = refusal = ''; }
+      return;
+    }
     if (e.key === 'Tab') {
       keepFreeText();
       return close(false);
@@ -516,42 +533,44 @@
     </div>
   {/if}
 
-  <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
-  <button
-    type="button"
-    bind:this={trigger}
-    id={triggerId}
-    class="ca-combobox__trigger"
-    data-ca-field-ring={fieldBox({ error, disabled })}
-    {disabled}
-    aria-haspopup="listbox"
-    aria-expanded={open}
-    aria-controls={open ? `${triggerId}-popup` : undefined}
-    aria-labelledby={named.labelledby}
-    aria-describedby={error ? `${triggerId}-err` : description ? `${triggerId}-hint` : undefined}
-    aria-invalid={error ? 'true' : undefined}
-    data-state={open ? 'open' : 'closed'}
-    onclick={() => {
-      if (open) return close();
-      openList();
-    }}
-    onkeydown={(e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (!open) openList();
-      }
-    }}
-  >
-    {#if named.nameText}<span id="{triggerId}-name" hidden>{named.nameText}</span>{/if}
-    <span id="{triggerId}-value" class="ca-combobox__trigger-label" data-placeholder={chosen === undefined ? '' : undefined}>
-      {#if multiple && showCount && selectedValues.length > 0}
-        <span class="ca-combobox__trigger-count" aria-hidden="true">{t().combobox.selectedCount(selectedValues.length)}</span>
-      {:else}
-        {selectedLabel}
-      {/if}
-    </span>
-    <ChevronDown size={16} class="ca-combobox__chevron" />
-  </button>
+  {#if !inline}
+    <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
+    <button
+      type="button"
+      bind:this={trigger}
+      id={triggerId}
+      class="ca-combobox__trigger"
+      data-ca-field-ring={fieldBox({ error, disabled })}
+      {disabled}
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      aria-controls={open ? `${triggerId}-popup` : undefined}
+      aria-labelledby={named.labelledby}
+      aria-describedby={error ? `${triggerId}-err` : description ? `${triggerId}-hint` : undefined}
+      aria-invalid={error ? 'true' : undefined}
+      data-state={open ? 'open' : 'closed'}
+      onclick={() => {
+        if (open) return close();
+        openList();
+      }}
+      onkeydown={(e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!open) openList();
+        }
+      }}
+    >
+      {#if named.nameText}<span id="{triggerId}-name" hidden>{named.nameText}</span>{/if}
+      <span id="{triggerId}-value" class="ca-combobox__trigger-label" data-placeholder={chosen === undefined ? '' : undefined}>
+        {#if multiple && showCount && selectedValues.length > 0}
+          <span class="ca-combobox__trigger-count" aria-hidden="true">{t().combobox.selectedCount(selectedValues.length)}</span>
+        {:else}
+          {selectedLabel}
+        {/if}
+      </span>
+      <ChevronDown size={16} class="ca-combobox__chevron" />
+    </button>
+  {/if}
   {#if required}
     <input
       class="ca-validity-proxy"
@@ -559,7 +578,7 @@
       aria-hidden="true"
       required
       value={selectedValues[0] ?? ''}
-      oninvalid={(e) => { e.preventDefault(); trigger?.focus(); }}
+      oninvalid={(e) => { e.preventDefault(); (inline ? searchInput : trigger)?.focus(); }}
     />
   {/if}
 
@@ -604,6 +623,10 @@
         <!-- In the sheet the dialog's own `showModal()` focus is what keeps the field focused (it was opened by a tap, so the keyboard may rise). -->
         <!-- svelte-ignore a11y_autofocus -->
         <input
+          id={inline ? triggerId : undefined}
+          {disabled}
+          aria-describedby={inline ? (error ? `${triggerId}-err` : description ? `${triggerId}-hint` : undefined) : undefined}
+          aria-invalid={inline && error ? 'true' : undefined}
           autofocus={asSheet}
           bind:this={searchInput}
           bind:value={query}
@@ -612,7 +635,7 @@
           class="ca-combobox__input"
           autocomplete="off"
           placeholder={searchPlaceholder ?? t().combobox.searchPlaceholder}
-          aria-label={searchPlaceholder ?? t().combobox.searchPlaceholder}
+          aria-label={inline && label ? undefined : (searchPlaceholder ?? t().combobox.searchPlaceholder)}
           aria-controls="{triggerId}-list"
           aria-expanded="true"
           aria-autocomplete="list"
@@ -675,7 +698,13 @@
     </div>
   {/snippet}
 
-  {#if asSheet}
+  {#if name}
+    {#each selectedValues as val (val)}<input type="hidden" {name} value={val} {disabled} />{/each}
+  {/if}
+
+  {#if inline}
+    <div class="ca-combobox__inline">{@render panel()}</div>
+  {:else if asSheet}
     <Sheet
       open={open && asSheet}
       title={label ?? ariaLabel ?? placeholder ?? t().combobox.placeholder}
@@ -832,9 +861,16 @@
       box-sizing: border-box;
     }
 
+    .ca-combobox__inline {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border: var(--ca-border-width) solid var(--ca-outline-subtle);
+      border-radius: var(--ca-radius-md);
+      overflow: hidden;
+    }
     :global(.ca-combobox__viewport) {
-      --ca-combobox-max-height: 240px;
-      max-height: var(--ca-combobox-max-height);
+      max-height: var(--ca-combobox-max-height, 240px);
       overflow-y: auto;
       padding: var(--ca-space-1);
     }
