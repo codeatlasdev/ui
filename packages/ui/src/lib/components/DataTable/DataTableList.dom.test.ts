@@ -50,3 +50,24 @@ describe("DataTable list screen (#2696)", () => {
 		mq.mockRestore();
 	});
 });
+
+describe("DataTable totals on phone cards (#2697)", () => {
+	it('does not caption the row label: "Total", not "Name: Total"', async () => {
+		const mq = spyOn(window, "matchMedia").mockReturnValue({
+			matches: true,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} as unknown as MediaQueryList);
+		const { container } = render(DataTable, {
+			columns: [
+				{ accessorKey: "name", header: "Name", footer: "Total" },
+				{ accessorKey: "amount", header: "Amount", footer: "12" },
+			],
+			data: [{ name: "Ana", amount: 12 }],
+		});
+		const captions = [...container.querySelectorAll(".ca-datatable__totals dt")];
+		expect(captions.map((dt) => dt.classList.contains("ca-sr-only"))).toEqual([true, false]);
+		expect(await checkA11y(container)).toHaveNoViolations();
+		mq.mockRestore();
+	});
+});

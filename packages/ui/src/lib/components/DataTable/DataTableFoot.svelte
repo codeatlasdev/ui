@@ -16,18 +16,20 @@
   let { table, cards = false, reorder = false, selectable = false, actions = false }: Props = $props();
   // One row: the deepest footers, the ones of the columns that hold cells.
   const footers = $derived(table.getFooterGroups()[0]?.headers ?? []);
-  const any = $derived(footers.some((f) => f.column.columnDef.footer !== undefined));
+  const filled = $derived(footers.filter((f) => f.column.columnDef.footer !== undefined));
+  // A text in the first of several footers names the row ("Total"): no column name is shown before it.
+  const title = $derived(filled.length > 1 && typeof filled[0]!.column.columnDef.footer === 'string' ? filled[0]!.id : undefined);
 </script>
 
-{#if any && cards}
+{#if filled.length && cards}
   <dl class="ca-datatable__totals">
     {#each footers as footer (footer.id)}
       {#if footer.column.columnDef.footer !== undefined}
-        <div><dt>{columnLabel(footer.column)}</dt><dd><FlexRender {footer} /></dd></div>
+        <div><dt class={{ 'ca-sr-only': footer.id === title }}>{columnLabel(footer.column)}</dt><dd><FlexRender {footer} /></dd></div>
       {/if}
     {/each}
   </dl>
-{:else if any}
+{:else if filled.length}
   <tfoot class="ca-datatable__tfoot">
     <tr>
       {#if reorder}<td></td>{/if}
