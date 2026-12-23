@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("PhoneField")` (MCP) an
 | `disabled?` | `boolean` |  |  |
 | `required?` | `boolean` |  |  |
 | `readonly?` | `boolean` |  |  |
-| `size?` | `'sm' \| 'md'` |  |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` |  |  |
 | `class?` | `string` |  |  |
 | `name?` | `string` |  |  |
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |

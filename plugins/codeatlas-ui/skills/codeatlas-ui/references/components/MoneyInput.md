@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 | `disabled?` | `boolean` |  |  |
 | `required?` | `boolean` |  |  |
 | `readonly?` | `boolean` |  |  |
-| `size?` | `'sm' \| 'md'` |  |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` |  |  |
 | `class?` | `string` |  |  |
 | `name?` | `string` |  |  |
 | `id?` | `string` |  | The input's `id` (passed to `TextField`): the label, hint and error ids follow it. Generated when absent. |
@@ -38,9 +38,3 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 Snippets: `leading`; `trailing`
 
 Forwards other attributes to `<input>`.
-
-Parts: `ca-money__sign`
-
-Internal (may change in any release): `ca-x-field-button`
-
-Variables: `--ca-tf-reveal-radius` `--ca-tf-reveal-size`

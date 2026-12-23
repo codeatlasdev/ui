@@ -23,4 +23,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'ro
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-checkbox-group__reason`
+Parts: `ca-checkbox-group__reason` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native`
+
+Variables: `--ca-radio-card-min`
+
+Data attributes: `data-columns` (`2` `3` `fill`), `data-disabled`, `data-state` (`checked` `unchecked`)

@@ -1,5 +1,5 @@
-<!-- @codeatlasdev/ui demo #5090 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/date-picker#iso-strings -->
-Element: #5090 ISO strings (inputs/date-picker)
+<!-- @codeatlasdev/ui demo #5090 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/date-picker#bound-to-text -->
+Element: #5090 Bound to text (inputs/date-picker)
 What it shows: Date fields that take and answer ISO strings.
 When to use: Forms of an app whose API sends dates as text.
 Spec:
@@ -9,7 +9,7 @@ Spec:
 Tags: date-picker, iso string, date range, json api
 Needs: @codeatlasdev/ui@5.1.0
 Components: DatePicker, DateRangePicker
-Live demo: https://ui.codeatlas.com.br/docs/inputs/date-picker#iso-strings
+Live demo: https://ui.codeatlas.com.br/docs/inputs/date-picker#bound-to-text
 
 <script lang="ts">
   import { DatePicker, DateRangePicker } from "@codeatlasdev/ui";

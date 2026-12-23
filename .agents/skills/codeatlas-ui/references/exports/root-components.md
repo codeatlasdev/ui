@@ -488,7 +488,7 @@ function writeDraft(key: string, text: string): void
 | `PresencePerson` | `interface PresencePerson { id: string; name: string; state: "online" \| "idle" \| "offline"; src?: string; detail?: string; }` |  |
 | `PromptSuggestion` | `interface PromptSuggestion { label: string; prompt: string; icon?: IconComponent; }` |  |
 | `PropertyVisible` | `type PropertyVisible = (key: string) => boolean;` | `visible(key)` for a card snippet. Without `properties` every key is visible. |
-| `RadioItem` | `interface RadioItem { value: string; label: string; description?: string; disabled?: boolean; }` |  |
+| `RadioItem` | `interface RadioItem { value: string; label: string; description?: string; meta?: string; disabledReason?: string; disabled?: boolean; }` |  |
 | `RailMoreProps` | `interface RailMoreProps { id: string; modules: NavModule[]; dock: HTMLElement \| null; anchor: HTMLElement \| null; fitting?: number; open?: boolean; activeIndex: number; labels: boolean; onSelect: (index: number) => void; }` | Props of the opt-in `RailMore` (see `AppShellLayout.railOverflow`). |
 | `RailTooltipProps` | `interface RailTooltipProps { modules: NavModule[]; dock: HTMLElement \| null; delay?: number; }` | Props of the opt-in `RailTooltip` (see `AppShellLayout.railTooltip`). |
 | `Reaction` | `interface Reaction { emoji: string; count?: number; mine?: boolean; icon?: Snippet; label?: string; }` | One chip of a `ReactionBar`. |
@@ -511,7 +511,7 @@ function writeDraft(key: string, text: string): void
 | `SwatchItem` | `interface SwatchItem { value: string; label?: string; color?: string; disabled?: boolean; }` |  |
 | `TimelineItem` | `interface TimelineItem { label: string; description?: string; date?: string; variant?: 'default' \| 'success' \| 'error' \| 'warning' \| 'info'; icon?: IconComponent; meta?: string; children?: Snippet; open?: boolean; collapsible?: boolean; }` |  |
 | `TimeValue` | `type TimeValue = Time \| CalendarDateTime \| ZonedDateTime;` | Accepted by TimeField `placeholder` / `minValue` / `maxValue`. |
-| `ToggleGroupItem` | `interface ToggleGroupItem<T extends string = string> { value: T; label?: string; icon?: IconComponent; disabled?: boolean; 'aria-label'?: string; }` | `T`: the option values, e.g. a literal union (`'list' \| 'grid'`); `string` when omitted (#1235). |
+| `ToggleGroupItem` | `interface ToggleGroupItem<T extends string = string> { value: T; label?: string; icon?: IconComponent; color?: string; disabled?: boolean; 'aria-label'?: string; }` | `T`: the option values, e.g. a literal union (`'list' \| 'grid'`); `string` when omitted (#1235). |
 | `ToolApproved` | `interface ToolApproved { approved: true; }` | What an approved call resolves with. |
 | `ToolDenied` | `interface ToolDenied { denied: true; }` | The result a denied tool call hands back to the model. |
 | `ToolPart` | `interface ToolPart { name: string; state: ToolPartState; input?: unknown; output?: unknown; errorText?: string; durationMs?: number; }` |  |
@@ -1249,6 +1249,8 @@ function writeDraft(key: string, text: string): void
 | `value` | `string` |  |
 | `label` | `string` |  |
 | `description?` | `string` | Secondary line, shown in `variant="cards"`. |
+| `meta?` | `string` | A price or a count, on the card's title line ("R$ 40 / week"). `variant="cards"`. |
+| `disabledReason?` | `string` | Why it cannot be chosen: disables the option and says so under it, read with it. |
 | `disabled?` | `boolean` |  |
 
 ### RailMoreProps
@@ -1399,6 +1401,7 @@ function writeDraft(key: string, text: string): void
 | `value` | `T` |  |
 | `label?` | `string` |  |
 | `icon?` | `IconComponent` |  |
+| `color?` | `string` | A CSS colour: a decorative swatch before the label. |
 | `disabled?` | `boolean` |  |
 | `aria-label?` | `string` | Required for icon-only items (no `label`). |
 
