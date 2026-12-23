@@ -23,9 +23,30 @@ describe("test-run PATH", () => {
 			.filter((p) => !p.includes("node_modules"))
 			.join(delimiter);
 		// `sg` is a small native binary: `oxlint` starts Node and a 50 MB library, up to 4 s of the 5 on CI (#2757).
+		const time = (label: string, cmd: string[], e = env) => {
+			const t = performance.now();
+			const out = Bun.spawnSync(cmd, { cwd: ROOT, env: e });
+			console.log(`DIAG ${label} ${Math.round(performance.now() - t)} ms rc ${out.exitCode}`);
+		};
+		const bin = join(ROOT, "node_modules/.bin");
+		for (const n of [1, 2]) {
+			time(`true ${n}`, ["/bin/true"]);
+			time(`bun --version ${n}`, [process.execPath, "--version"]);
+			time(`bun -e 0 ${n}`, [process.execPath, "-e", "0"]);
+			time(`import caches ${n}`, [
+				process.execPath,
+				"-e",
+				"await import('./scripts/lib/caches.ts')",
+			]);
+			time(`sg direct ${n}`, [join(bin, "sg"), "--version"]);
+			time(`oxlint direct ${n}`, [join(bin, "oxlint"), "--version"], process.env as never);
+			time(`test-run true ${n}`, [process.execPath, SCRIPT, "/bin/true"]);
+			time(`test-run sg ${n}`, [process.execPath, SCRIPT, "sg", "--version"]);
+		}
+		console.log("DIAG load", require("node:os").loadavg().join(" "));
 		const r = Bun.spawnSync([process.execPath, SCRIPT, "sg", "--version"], { cwd: ROOT, env });
 		expect(r.stderr.toString()).not.toContain("could not start");
 		expect(r.stdout.toString()).toContain("ast-grep");
 		expect(r.exitCode).toBe(0);
-	});
+	}, 60_000);
 });
