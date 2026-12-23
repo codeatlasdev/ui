@@ -253,11 +253,11 @@ export const theme = { look: "soft" } satisfies ThemeOptions;
 
 | `look` | What it does |
 |---|---|
-| unset | The brand colour marks position too: the active tab, outlined buttons, the current place in the shell. |
-| `"calm"` | No brand colour on position. The brand stays on the main action and on real states. |
-| `"soft"` | Calm, and told apart by tone instead of lines: no border on secondary buttons, tabs, segments, toggles, chips, alerts and cards. Ink marks what is selected, buttons are pills, a number label is in sentence case, and a field has one even edge at 3:1. |
+| unset | The brand marks position too: active tab, outlined buttons, current place in the shell. |
+| `"calm"` | No brand on position, only on the main action and real states. |
+| `"soft"` | Calm, and tone instead of lines: no border on secondary buttons, tabs, segments, toggles, chips, alerts and cards. Ink marks what is selected, buttons are pills, a field has one even edge at 3:1. |
 
-`init` writes `soft` for a new app; an existing app keeps its look until it adds the line. To pin one component to the brand, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius` and `components.field.variant` win over what `soft` picks, and so does any `--ca-*` token you set. In forced colors the components keep the edges of the default look. A part of the page that shows another theme, a preview for example, turns `soft` off with `data-ca-look="off"`.
+`init` writes `soft`; an existing app keeps its look until it adds the line. To pin one component, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius`, `components.field.variant` and any `--ca-*` token you set win over `soft`. A preview of another theme turns it off with `data-ca-look="off"`.
 
 ## Component tokens
 
@@ -265,21 +265,7 @@ A component reads `--ca-<component>-<property>` before its own default, from `:r
 
 ## Dialogs, drawers and the scrim
 
-`.ca-overlay` is the modal `<dialog>` itself, so a rule on it paints the panel; the scrim is `dialog.ca-overlay::backdrop`. Style the scrim with `--ca-scrim-color` (set per preset and scheme) and `--ca-scrim-blur` (`none` drops the blur on every modal). Moving 1.x `.ca-overlay` rules: see [Upgrading](/docs/getting-started/upgrading/#the-modal-dom-of-200).
-
-### Sheet role: Dialog, AlertDialog, Drawer, Sheet, DocsSearch
-
-Like the `overlay`, `panel` and `chrome` roles, they read `--ca-sheet-bg` (`--ca-surface-floating`), `--ca-sheet-blur` (`none`), `--ca-sheet-border` (`--ca-outline-subtle`) and `--ca-sheet-shadow` (`--ca-shadow-xl`). On `:root` they turn every modal panel glass, no selector:
-
-```css
-:root {
-  --ca-sheet-bg: color-mix(in oklab, var(--ca-surface-overlay) 70%, transparent);
-  --ca-sheet-blur: blur(24px) saturate(180%);
-  --ca-sheet-border: transparent;
-}
-```
-
-`prefers-reduced-transparency` drops the blur and fills with `--ca-glass-tint-solid`.
+The scrim and the sheet tokens (`--ca-scrim-color`, `--ca-sheet-bg`): [Component tokens](/docs/getting-started/component-tokens/#dialogs-drawers-and-the-scrim).
 
 ## Glass and frosted styles: blur rules
 
