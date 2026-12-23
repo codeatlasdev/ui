@@ -150,3 +150,39 @@ describe("codeatlas-ui <command> --json (#2180)", () => {
 		SLOW
 	);
 });
+
+// #2755: a pipe takes 64 KB at a time, and an agent reads the binary through one. The shipped file, not the sources.
+describe("a report longer than a pipe holds", () => {
+	const big = mkdtempSync(join(tmpdir(), "ca-cli-pipe-"));
+	afterAll(() => rmSync(big, { recursive: true, force: true }));
+	mkdirSync(join(big, "src"));
+	writeFileSync(join(big, "package.json"), '{"dependencies":{"@codeatlasdev/ui":"5.0.0"}}');
+	// Far more than a pipe and a reader's buffer hold together, so the one that stops early always leaves a write waiting.
+	const rules = Array.from({ length: 3000 }, (_, i) => `	.a${i} { color: #ff0000; }`).join("\n");
+	writeFileSync(join(big, "src/Big.svelte"), `<p>1</p>\n<style>\n${rules}\n</style>\n`);
+	const BIN = join(PKG, "dist/bin/codeatlas-ui.js");
+	const sh = async (runtime: string, pipe: string) => {
+		const command = `"$0" "$1" check --json | ${pipe}; echo "\n${"$"}{PIPESTATUS[0]}"`;
+		const p = Bun.spawn(["bash", "-c", command, runtime, BIN], { cwd: big, stderr: "pipe" });
+		const [out, err] = await Promise.all([
+			new Response(p.stdout).text(),
+			new Response(p.stderr).text(),
+		]);
+		const at = out.trimEnd().lastIndexOf("\n");
+		return { report: out.slice(0, at), code: Number(out.slice(at)), err };
+	};
+
+	for (const runtime of ["node", "bun"])
+		it(
+			`${runtime}: comes out whole, and a reader that stops early is no crash`,
+			async () => {
+				const [all, head] = await Promise.all([sh(runtime, "cat"), sh(runtime, "head -c 10")]);
+				expect(all.report.length).toBeGreaterThan(300_000);
+				expect(JSON.parse(all.report).findings).toHaveLength(3000);
+				// The code of `check` with findings: a crash on the closed pipe is 1.
+				expect([all.code, head.code]).toEqual([2, 2]);
+				expect(head.err).not.toContain("EPIPE");
+			},
+			SLOW
+		);
+});
