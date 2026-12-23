@@ -5,6 +5,7 @@
     display: inline-block;
     background: var(--_swatch-color);
     flex: none;
+    align-self: center;
     width: var(--ca-option-swatch-size, 0.875rem);
     height: var(--ca-option-swatch-size, 0.875rem);
     margin-inline-end: var(--ca-space-1-5);
