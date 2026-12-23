@@ -32,6 +32,12 @@ Renders `role="progressbar"` with `aria-valuenow`, `aria-valuemin` (always 0) an
 <Progress value={62} marker={75} meter label="Monthly goal" />
 ```
 
+**Status.** `tone` colours the bar `success`, `warning`, `error` or `info`. Over `max` the bar stops at 100% and the value text says the real number. Keep the number or a word beside it: colour is not the only signal.
+
+```svelte
+<Progress value={112} max={100} marker={80} meter tone="error" label="Budget used" />
+```
+
 <Demo title="Determinate" description="An explicit value from 0 to max (100 by default)." src={DeterminateSrc}><Determinate /></Demo>
 <Demo title="Indeterminate" description="Use when progress cannot be determined." src={IndeterminateSrc}><Indeterminate /></Demo>
 <Demo title="Sizes" description={"`size` sets the bar height: `sm` 4px, `md` 6px, `lg` 8px (default). Both determinate and indeterminate bars honour it."} src={SizesSrc}><Sizes /></Demo>
@@ -46,6 +52,7 @@ Use `size="sm"` or `"md"` for compact bars in cards and headers. For a height ou
   { name: "size", type: "'sm' | 'md' | 'lg'", default: "'lg'", description: "Bar height: 4px, 6px or 8px. `--ca-progress-height` overrides it." },
   { name: "marker", type: "number", description: "Target on the scale of `value`: a tick, also said in the value text." },
   { name: "meter", type: "boolean", default: "false", description: "Renders `role=\"meter\"`. Ignored while `indeterminate`." },
+  { name: "tone", type: "'brand' | 'success' | 'warning' | 'error' | 'info'", default: "'brand'", description: "Status colour of the bar." },
   { name: "label", type: "string", default: "undefined", description: "Accessible name, set as `aria-label`." },
   { name: "class", type: "string", default: "''", description: "Extra CSS classes." },
 ]} />

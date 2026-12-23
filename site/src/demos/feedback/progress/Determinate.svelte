@@ -9,6 +9,10 @@
       <Progress value={v} label="{v} percent" />
     </div>
   {/each}
+  <div class="row">
+    <span class="label">112%</span>
+    <Progress value={112} marker={80} meter tone="error" label="Budget used" />
+  </div>
 </div>
 
 <style>

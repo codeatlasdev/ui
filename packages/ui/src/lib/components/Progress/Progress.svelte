@@ -20,6 +20,8 @@
     marker?: number;
     /** A measurement against a range (`role="meter"`), not the progress of a task. Ignored while `indeterminate`. */
     meter?: boolean;
+    /** A status colour for the bar (over budget, behind, done). Colour is not the only signal: keep the number beside it. */
+    tone?: 'brand' | 'success' | 'warning' | 'error' | 'info';
   }
 
   let {
@@ -31,6 +33,7 @@
     size = 'lg',
     marker,
     meter = false,
+    tone = 'brand',
     ...rest
   }: Props = $props();
 
@@ -47,10 +50,15 @@
 
 <div
   aria-label={label}
-  aria-valuetext={target === undefined ? undefined : msg().progress.target(write(value), write(max), write(target))}
+  aria-valuetext={target !== undefined
+    ? msg().progress.target(write(value), write(max), write(target))
+    : !indeterminate && value > max
+      ? msg().progress.over(write(value), write(max))
+      : undefined}
   {...rest}
   class="ca-progress {className}"
   data-size={size}
+  data-tone={tone === 'brand' ? undefined : tone}
   role={meter && !indeterminate ? 'meter' : 'progressbar'}
   aria-valuenow={indeterminate ? undefined : value}
   aria-valuemin={0}
@@ -76,6 +84,12 @@
     .ca-progress[data-size='md'] { --_h: var(--ca-space-1-5); }
     .ca-progress[data-size='lg'] { --_h: var(--ca-space-2); }
 
+    /* #2508: the status fills; `--ca-progress-bar` set by the app still wins. */
+    .ca-progress[data-tone='success'] { --_tone: var(--ca-semantic-success); }
+    .ca-progress[data-tone='warning'] { --_tone: var(--ca-semantic-warning); }
+    .ca-progress[data-tone='error'] { --_tone: var(--ca-semantic-error-fill); }
+    .ca-progress[data-tone='info'] { --_tone: var(--ca-semantic-info); }
+
     .ca-progress__track {
       width: 100%;
       height: var(--ca-progress-height, var(--_h, var(--ca-space-2)));
@@ -87,7 +101,7 @@
 
     .ca-progress__indicator {
       height: 100%;
-      background: var(--ca-progress-bar, var(--ca-brand-main));
+      background: var(--ca-progress-bar, var(--_tone, var(--ca-brand-main)));
       border-radius: var(--ca-radius-pill);
       transition: width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
     }

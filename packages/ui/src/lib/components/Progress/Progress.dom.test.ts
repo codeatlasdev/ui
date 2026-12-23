@@ -84,3 +84,27 @@ describe("Progress marker and meter", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 });
+
+// #2508: the bar colour says over budget, behind or done.
+describe("Progress tone", () => {
+	it("marks the bar with its tone; the default has none", async () => {
+		const plain = render(Progress, { value: 1, label: "x" });
+		expect(plain.getByRole("progressbar").hasAttribute("data-tone")).toBe(false);
+		const over = render(Progress, {
+			value: 112,
+			max: 100,
+			tone: "error",
+			meter: true,
+			label: "Budget",
+		});
+		const meter = over.getByRole("meter", { name: "Budget" });
+		expect(meter.getAttribute("data-tone")).toBe("error");
+		expect(await checkA11y(over.container)).toHaveNoViolations();
+	});
+
+	it("clamps the bar over max while the value text says the real number", () => {
+		const screen = render(Progress, { value: 112, max: 100, label: "Budget" });
+		expect(indicator(screen.container).style.width).toBe("100%");
+		expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("112 of 100");
+	});
+});
