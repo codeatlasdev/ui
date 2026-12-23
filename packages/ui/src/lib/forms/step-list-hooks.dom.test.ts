@@ -29,6 +29,19 @@ function setup(step: Partial<StepDef>) {
 }
 
 describe("StepList hooks (#2438)", () => {
+	it("the wizard follows the visual viewport, so the keyboard never covers its footer", async () => {
+		// happy-dom has no visual viewport.
+		Object.defineProperty(window, "visualViewport", {
+			value: Object.assign(new EventTarget(), { height: 500, offsetTop: 0, scale: 1 }),
+			configurable: true,
+		});
+		setup({});
+		flushSync();
+		expect(await until(() => document.documentElement.style.getPropertyValue("--ca-app-h"))).toBe(
+			"500px"
+		);
+	});
+
 	it("a pending add locks the form and a rejection keeps the draft", async () => {
 		let reject!: (e: Error) => void;
 		const { form, screen, button, input } = setup({

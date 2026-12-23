@@ -4,6 +4,7 @@
   import { useMessages } from '../i18n/state.svelte.js';
   import { stepWizard } from '../i18n/groups/stepWizard.js';
   import { focusTextField } from '../actions/autofocus.js';
+  import { viewport } from '../stores/viewport.svelte.js';
   import Button from '../components/Button/Button.svelte';
   import ChoiceList from './ChoiceList.svelte';
   import StepSearch, { type StepSearchEntry } from './StepSearch.svelte';
@@ -118,6 +119,10 @@
   $effect(() => {
     if (problem && control) control.focus({ preventScroll: true });
   });
+
+  // The footer stays above the keyboard: the height follows the visual viewport without the app wiring anything.
+  // Never torn down, like the other users: the tracker is one and shared with modal layers.
+  $effect(() => void viewport.init());
 
   const show = (s: StepDef, value: unknown) => showAnswer(s, value, t().stepWizard);
 
