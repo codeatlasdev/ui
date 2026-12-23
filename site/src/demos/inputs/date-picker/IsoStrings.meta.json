@@ -1,0 +1,31 @@
+{
+	"summary": "Date fields that take and answer ISO strings.",
+	"use": "Forms of an app whose API sends dates as text.",
+	"spec": ["`lang=\"ts\"`", "`label=\"Day\"`", "`value={day}`"],
+	"tags": ["date-picker", "iso string", "date range", "json api"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["DatePicker", "DateRangePicker"],
+		"aliases": ["iso string", "date range"],
+		"related": ["020"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

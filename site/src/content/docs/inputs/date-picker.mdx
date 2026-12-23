@@ -3,6 +3,8 @@ title: Date and time
 description: DatePicker, DateRangePicker, DateField, TimeField, Calendar and RangeCalendar, fully keyboard operable.
 group: Inputs
 ---
+import IsoStringsDemo from "~/demos/inputs/date-picker/IsoStrings.svelte";
+import IsoStringsDemoSrc from "~/demos/inputs/date-picker/IsoStrings.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Pickers from "~/demos/inputs/date-picker/Pickers.svelte";
@@ -53,6 +55,23 @@ Spacing, label and hint typography and the typed text come from the shared field
 <Demo title="Calendar and RangeCalendar" description="Inline calendars. Click a start date, then an end date for the range." src={CalendarsSrc}><Calendars client:visible /></Demo>
 <Demo title="Calendar that fills its container" description="With fill the calendar is as wide as its column: the seven columns share the width and each day keeps its square size, centred. The two months of the range sit side by side when they fit and stack on a phone." src={FillSrc}><Fill client:visible /></Demo>
 <Demo title="Min, max, error and disabled" description="Only the next 30 days are selectable. Out-of-range days are disabled and typed values become invalid." src={ConstraintsSrc}><Constraints client:visible /></Demo>
+
+## ISO strings
+
+An app with a JSON API keeps `"2026-03-10"`. Give the field that and it answers strings: `""` is empty, `minValue` / `maxValue` take strings too, and a range is `{ start, end }` of strings. There is no adapter to write. With `CalendarDate` values nothing changes.
+
+```svelte
+<script>
+  let day = $state("2026-03-10");
+  let period = $state({ start: "", end: "" });
+</script>
+
+<DatePicker label="Day" bind:value={day} clearable />
+<DateRangePicker label="Period" bind:value={period} presets />
+<DatePicker label="Send at" granularity="minute" value="2026-03-10T09:00" />
+```
+
+<Demo title="ISO strings" src={IsoStringsDemoSrc}><IsoStringsDemo client:visible /></Demo>
 
 <Props for="DatePicker, DateRangePicker, DateField, TimeField, Calendar, RangeCalendar" title="Shared props" rows={[
   { name: "label", type: "string", description: "Field label. On Calendar and RangeCalendar it is the screen-reader label." },

@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="V extends DateInput = DateValue">
   import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { dateRangePicker } from '../../i18n/groups/dateRangePicker.js';
@@ -14,6 +14,7 @@
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
   import { calendarOptions } from './calendar-options.js';
+  import { dateText, toDateValue, type DateInput, type DateOutput } from './date-text.svelte.js';
   import DateSegments from './DateSegments.svelte';
   import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
@@ -34,9 +35,11 @@
   import './date.css';
   const t = useMessages(calendar, dateRangePicker);
 
-  interface Props extends CalendarPickerBaseProps {
-    /** Selected range. Bindable. */
-    value?:        DateRange;
+  interface Props extends Omit<CalendarPickerBaseProps, 'minValue' | 'maxValue'> {
+    /** Selected range. Bindable. String ends are ISO text in and out (`""` is empty). */
+    value?:        { start: V | undefined; end: V | undefined };
+    minValue?:     DateInput;
+    maxValue?:     DateInput;
     closeOnRangeSelect?: boolean;
     /** A "Clear dates" button while either end is set: both ends go back to empty (#1210). */
     clearable?:    boolean;
@@ -52,7 +55,7 @@
     today?:        DateValue;
     /** IANA time zone of "today" for presets (`'America/Sao_Paulo'`). Default: the browser's. */
     timeZone?:     string;
-    onchange?:     (value: DateRange) => void;
+    onchange?:     (value: { start: DateOutput<V> | undefined; end: DateOutput<V> | undefined }) => void;
   }
 
   let {
@@ -67,8 +70,8 @@
     value        = $bindable({ start: undefined, end: undefined }),
     placeholder  = $bindable(),
     open         = $bindable(false),
-    minValue,
-    maxValue,
+    minValue: min,
+    maxValue: max,
     locale       = 'pt-BR',
     weekStartsOn = 1,
     numberOfMonths = 2,
@@ -92,31 +95,41 @@
   let wrap = $state<HTMLElement | null>(null);
   let triggerEl = $state<HTMLElement | null>(null);
 
+  const text = dateText(() => [value?.start, value?.end]);
+  const range = $derived<DateRange>({ start: toDateValue(value?.start), end: toDateValue(value?.end) });
+  const minValue = $derived(toDateValue(min));
+  const maxValue = $derived(toDateValue(max));
+
+  type Ends = { start: V | undefined; end: V | undefined };
+  type Sent = Parameters<NonNullable<Props['onchange']>>[0];
+  const store = (next: DateRange) => (value = { start: text.out(next.start), end: text.out(next.end) } as Ends);
+  const report = () => onchange?.(value as unknown as Sent);
+
   const basePlaceholder = $derived(
-    placeholder ?? defaultDate({ value: value.start, minValue, maxValue }),
+    placeholder ?? defaultDate({ value: range.start, minValue, maxValue }),
   );
 
   /** Both ends are reported together, once complete (or cleared). */
   function commit(next: DateRange) {
-    value = next;
+    store(next);
     if (next.start) placeholder = next.start;
-    if (next.start && next.end) onchange?.(next);
+    if (next.start && next.end) report();
   }
 
   function endField(which: 'start' | 'end') {
     return new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {
       mode: 'date',
-      getValue: () => value[which],
+      getValue: () => range[which],
       setValue: (v) => {
         const d = v as DateValue | undefined;
-        const next = { ...value, [which]: d };
+        const next = { ...range, [which]: d };
         // typing an end before the start swaps them, like picking in the calendar does
         if (next.start && next.end && next.end.compare(next.start) < 0) {
           commit({ start: next.end, end: next.start });
         } else {
           commit(next);
         }
-        if (!d) onchange?.(next);
+        if (!d) report();
       },
       getPlaceholder: () => basePlaceholder,
       getRoot: () => wrap,
@@ -125,15 +138,15 @@
 
   const startField = endField('start');
   const endFieldState = endField('end');
-  $effect(() => startField.sync(value.start));
-  $effect(() => endFieldState.sync(value.end));
+  $effect(() => startField.sync(range.start));
+  $effect(() => endFieldState.sync(range.end));
 
   const cal = new CalendarState(calendarOptions(
     () => ({ minValue, maxValue, disabled, readonly, locale, weekStartsOn, numberOfMonths, isDateDisabled, isDateUnavailable }),
     {
       mode: 'range',
-      getRange: () => value,
-      getPlaceholder: () => placeholder ?? value.start,
+      getRange: () => range,
+      getPlaceholder: () => placeholder ?? range.start,
       setPlaceholder: (d) => (placeholder = d),
       commitRange: commit,
       onSelect: () => {
@@ -146,8 +159,8 @@
   /** Both ends at once, reported like a cleared end is; focus moves to the calendar trigger. */
   function clear() {
     const empty: DateRange = { start: undefined, end: undefined };
-    value = empty;
-    onchange?.(empty);
+    store(empty);
+    report();
     triggerEl?.focus();
   }
 
@@ -174,7 +187,7 @@
   });
 
   const isCurrent = (r: FullRange | undefined) =>
-    !!(r && value.start && value.end && sameDay(r.start, value.start) && sameDay(r.end, value.end));
+    !!(r && range.start && range.end && sameDay(r.start, range.start) && sameDay(r.end, range.end));
 
   /** A preset completes the range at once: one onchange, then closes like a picked end does. */
   function pickPreset(label: string, r: FullRange) {
@@ -207,7 +220,7 @@
   onToggle={() => (open = !open)}
   onClear={clearable ? clear : undefined}
   clearLabel={t().calendar.clearDates}
-  hasValue={!!(value.start || value.end)}
+  hasValue={!!(range.start || range.end)}
   bind:wrap
 >
   {#snippet segments()}

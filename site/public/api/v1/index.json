@@ -128,7 +128,7 @@
 			"Collapsible": 3,
 			"CollectionGroup": 1,
 			"ColorField": 2,
-			"Combobox": 5,
+			"Combobox": 4,
 			"CommandPalette": 2,
 			"CommandPaletteTrigger": 1,
 			"ComposerReply": 2,
@@ -143,8 +143,8 @@
 			"DataTable": 4,
 			"DataTableColumnHeader": 1,
 			"DateField": 2,
-			"DatePicker": 2,
-			"DateRangePicker": 1,
+			"DatePicker": 3,
+			"DateRangePicker": 2,
 			"Dialog": 7,
 			"DictationButton": 1,
 			"DirtyGuardDialog": 1,
@@ -777,6 +777,6 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["ToolTrace"],"aliases":["tool steps","agent activity","collapsed tool calls"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5077","path":"display/ai-chat/Trace","title":"Tool trace","summary":"The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.","use":"An assistant reply that ran several tools and should not push the answer off screen.","tags":["assistant","tool call","trace","steps","chat"],"names":[]},
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FindBar","VirtualList"],"aliases":["find in page","search in chat","match highlight"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5078","path":"display/find-bar/Messages","title":"Find in messages","summary":"A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.","use":"A long chat, log or document where the browser's own find only sees the rows on screen.","tags":["find","search","highlight","chat","virtual list"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]},
-		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Combobox"],"aliases":["listbox","inline list"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5082","path":"inputs/combobox/Inline","title":"On the page","summary":"A searchable list kept on the page, with 200 virtualised options.","use":"A long catalogue beside its result, or a full step on a phone.","tags":["combobox","listbox","inline list","searchable list"],"names":[]}
+		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["press","keyboard"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DatePicker","DateRangePicker"],"aliases":["iso string","date range"],"related":["020"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5090","path":"inputs/date-picker/IsoStrings","title":"ISO strings","summary":"Date fields that take and answer ISO strings.","use":"Forms of an app whose API sends dates as text.","tags":["date-picker","iso string","date range","json api"],"names":[]}
 	]
 }
