@@ -1143,6 +1143,8 @@ State attribute on a row: `data-dragging`. Each row carries `data-dnd-item="<id>
 
 Custom property `--ca-sticky-clear` (on the bar, written by the component; read as the sticky `bottom`, default `0px`): the part of its scroller that fixed bars cover, so it rests above a `BottomNav` instead of under or over it; `0px` inside a dialog, a popover or a scroller that already ends above the bar. It registers on the bottom edge as a sticky bar (see Bar insets).
 
+Custom property `--ca-sticky-room` (on the bar, written by the component): the gutter between the bar's parent and its scroller, in px. The bar bleeds over it by `--ca-page-px-sm` at most, so a page with a smaller gutter does not scroll sideways.
+
 ## Bar insets
 
 One registry for every bar on the top or bottom edge (#1591, check `fixed-bar-cover`). `BottomNav`, `MobileHeader`, `GlassAppBar`, `SiteHeader`, `StickyActions` and `ConsentBanner` register their size per edge; the registry keeps it with a `ResizeObserver` and writes the sums on `<html>`; a bar leaves it when destroyed. `{@attach fixedBar("bottom")}` registers a bar of your own (`fixedBar(edge, { reserve: false })` for a sticky or dismissible one); `barInsets.top|bottom|floatTop|floatBottom` are the reactive numbers.

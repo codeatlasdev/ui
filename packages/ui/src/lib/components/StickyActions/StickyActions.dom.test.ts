@@ -67,3 +67,30 @@ describe("StickyActions: the edge it rests on (#2293)", () => {
 		}
 	});
 });
+
+describe("StickyActions: how far it bleeds (#2728)", () => {
+	/** A page whose content sits `gutter` px from both edges of a 390 px window; how far the bar may reach past it. */
+	const room = (gutter: number) => {
+		Object.defineProperty(document.documentElement, "clientWidth", {
+			value: 390,
+			configurable: true,
+		});
+		try {
+			const { container } = render(Harness, {
+				size: (el: HTMLElement) => {
+					set(el, { clientWidth: 390 });
+					el.style.paddingLeft = el.style.paddingRight = `${gutter}px`;
+					el.getBoundingClientRect = () => new DOMRect(0, 0, 390, WINDOW);
+				},
+			});
+			const bar = container.querySelector(".ca-sticky-actions") as HTMLElement;
+			return bar.style.getPropertyValue("--ca-sticky-room").trim();
+		} finally {
+			Reflect.deleteProperty(document.documentElement, "clientWidth");
+		}
+	};
+
+	it("is never more than the gutter the page has", () => {
+		expect([0, 8, 24].map(room)).toEqual(["0px", "8px", "24px"]);
+	});
+});

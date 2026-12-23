@@ -35,6 +35,18 @@
 
   const shell = getContext<{ layout?: string } | undefined>('appshell');
 
+  const px = (length: string) => Number.parseFloat(length) || 0;
+
+  /** What the bar can bleed over: the narrower side between its parent's content and the scroller, or the page scrolls sideways (#2728). */
+  function gutter(parent: HTMLElement, scroller: HTMLElement | null) {
+    const cs = getComputedStyle(parent);
+    const box = parent.getBoundingClientRect();
+    const from = scroller ? scroller.getBoundingClientRect().left + scroller.clientLeft : 0;
+    const left = box.left + px(cs.borderLeftWidth) + px(cs.paddingLeft) - from;
+    const right = from + (scroller ?? document.documentElement).clientWidth - box.right + px(cs.borderRightWidth) + px(cs.paddingRight);
+    return Math.max(0, Math.floor(Math.min(left, right)));
+  }
+
   /** The part of the scroller that fixed bars cover: the bar sticks above it, not at the scroller's own edge. A modal layer covers the bars instead. */
   function clear(el: HTMLElement) {
     const reserved = barInsets.bottom;
@@ -50,8 +62,9 @@
       scroller = grown ? null : box;
       const covered = el.closest('dialog, [popover]') ? 0 : Math.max(0, (scroller ? scroller.getBoundingClientRect().bottom : vh) - (vh - reserved));
       // A sticky box stops at its scroller's padding: a page's bottom padding left the list showing under the bar (#2419).
-      const pad = scroller ? Number.parseFloat(getComputedStyle(scroller).paddingBottom) || 0 : 0;
+      const pad = scroller ? px(getComputedStyle(scroller).paddingBottom) : 0;
       el.style.setProperty('--ca-sticky-clear', `${Math.ceil(covered - pad)}px`);
+      el.style.setProperty('--ca-sticky-room', `${gutter(el.parentElement!, scroller)}px`);
       // What the keyboard reaches scrolls clear of the bar (WCAG 2.4.11); the window has it from base.css.
       if (scroller) scroller.style.scrollPaddingBottom = getComputedStyle(el).position === 'static' ? '' : `${el.offsetHeight}px`;
       // Moving the bar changes whether it rests on the edge, which the registry counts for floating layers.
@@ -85,8 +98,8 @@
       /* Above a fixed bar the scroller runs under (a BottomNav): written from the bar insets. */
       bottom: var(--ca-sticky-clear, 0px);
       z-index: var(--ca-z-sticky);
-      /* Bleeds to the panel edges so the blur covers the content scrolling underneath. */
-      margin: var(--ca-space-2) calc(var(--ca-page-px-sm) * -1) 0;
+      /* Bleeds to the panel edges so the blur covers the content scrolling underneath, never past the gutter there is. */
+      margin: var(--ca-space-2) calc(min(var(--ca-page-px-sm), var(--ca-sticky-room, var(--ca-page-px-sm))) * -1) 0;
       padding: var(--ca-space-3) max(var(--ca-page-px-sm), var(--ca-safe-right)) calc(var(--ca-space-3) + var(--ca-safe-bottom)) max(var(--ca-page-px-sm), var(--ca-safe-left));
       background: var(--ca-glass-bg);
       box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
