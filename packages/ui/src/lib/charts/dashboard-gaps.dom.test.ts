@@ -42,6 +42,15 @@ describe("what a dashboard chart needs (#2645)", () => {
 		expect([0, 1].map((dataIndex) => s.symbolSize(0, { dataIndex }) > 0)).toEqual([false, true]);
 	});
 
+	it("keeps the marked size when `onselect` draws the other points", async () => {
+		const { option } = await draw(LineChart, {
+			onselect: () => {},
+			series: [{ name: "F", data: [1, 2], dots: [false, true], dotSize: 10 }],
+		});
+		const [s] = option.series;
+		expect([0, 1].map((dataIndex) => s.symbolSize(0, { dataIndex }))).toEqual([5, 10]);
+	});
+
 	it("draws a dashed radar series", async () => {
 		const { option } = await draw(RadarChart, {
 			indicators: [{ name: "x", max: 10 }],

@@ -31,10 +31,16 @@ export function selection(
 				};
 			});
 		});
+	const dotted = new Set(series.filter((s) => s.dots).map((s) => s.name));
 	const rows = (option.series as Record<string, unknown>[]).map((s) => {
 		if (skipped.has(s.name as string)) return { ...s, cursor: "default" };
 		// A line has nothing under the pointer until its points are drawn.
-		return s.type === "line" && (s.showSymbol === false || typeof s.symbolSize === "function")
+		if (s.type !== "line") return s;
+		const size = s.symbolSize;
+		// `dots` keeps its size; the other points get the small one.
+		if (dotted.has(s.name as string) && typeof size === "function")
+			return { ...s, symbolSize: (v: unknown, p: unknown) => size(v, p) || 5 };
+		return s.showSymbol === false || typeof size === "function"
 			? { ...s, showSymbol: true, symbolSize: 5 }
 			: s;
 	});
