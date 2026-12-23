@@ -2,9 +2,9 @@
   import { Avatar } from '@codeatlasdev/ui';
 
   const people = [
-    { src: 'https://i.pravatar.cc/150?img=1', alt: 'Alice' },
-    { src: 'https://i.pravatar.cc/150?img=12', alt: 'Bob' },
-    { src: 'https://i.pravatar.cc/150?img=32', alt: 'Clara' },
+    { src: '/demo/people/alice.svg', alt: 'Alice' },
+    { src: '/demo/people/bob.svg', alt: 'Bob' },
+    { src: '/demo/people/clara.svg', alt: 'Clara' },
     { alt: '+4' },
   ];
 </script>

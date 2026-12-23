@@ -28,4 +28,22 @@ describe("site code and the CSP", () => {
 		);
 		expect(offenders).toEqual([]);
 	});
+
+	it("lets in what the demos and the templates load (#2789)", () => {
+		const allowed = (kind: string) => (csp ?? "").match(new RegExp(`${kind} ([^;]+)`))?.[1] ?? "";
+		const blocked = [...new Bun.Glob("{demos,templates}/**/*.{svelte,ts}").scanSync(SITE)].flatMap(
+			(f) =>
+				[
+					...readFileSync(join(SITE, f), "utf8").matchAll(
+						/\b(?:src|poster)(?:=|: )["'`](https:\/\/[^/"'`]+)/g
+					),
+				]
+					.filter(([, host]) => !`${allowed("img-src")} ${allowed("media-src")}`.includes(host))
+					.map(([, host]) => `${f}: ${host}`)
+		);
+		expect(blocked).toEqual([]);
+		// The Turnstile demo: Cloudflare serves the script and the frame of the widget.
+		for (const kind of ["script-src", "frame-src"])
+			expect(allowed(kind), kind).toContain("https://challenges.cloudflare.com");
+	});
 });

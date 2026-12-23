@@ -16,9 +16,9 @@
     },
     {
       type: 'video',
-      src: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      src: '/demo/clip.mp4',
       poster: svg('#0f766e', '<polygon points="280,140 280,260 380,200" fill="#99f6e4"/>'),
-      alt: 'Flower blooming',
+      alt: 'Teal light turning slowly',
       caption: 'Short clip',
       meta: 'Bruno, 10:44',
     },
