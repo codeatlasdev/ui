@@ -51,7 +51,7 @@
   .name small { font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-regular); color: var(--ca-text-secondary); }
   .change { text-align: right; font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-lg); font-variant-numeric: tabular-nums; color: var(--ca-text-primary); white-space: nowrap; }
   .down { color: var(--ca-brand-text); }
-  @media (max-width: 599px) {
+  @media (max-width: 599.98px) {
     li { --torra-bars: 4.5rem; --torra-change: 4rem; gap: var(--ca-space-2); }
   }
   li:last-child { border-bottom: none; }

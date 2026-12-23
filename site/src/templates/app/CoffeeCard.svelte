@@ -53,7 +53,7 @@
   .price { white-space: nowrap; }
 
   /* On a phone the bag stands beside its facts, so the shelf stays scannable. */
-  @media (max-width: 599px) {
+  @media (max-width: 599.98px) {
     li { flex-direction: row; }
     .shelf { align-items: center; padding: var(--ca-space-3); }
     .shelf :global(.bag) { --torra-bag-lg: 4.5rem; }
