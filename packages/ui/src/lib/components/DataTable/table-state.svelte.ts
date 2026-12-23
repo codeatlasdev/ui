@@ -3,7 +3,7 @@ import type { PaginationState, SortingState, Updater } from "@tanstack/svelte-ta
 import { untrack } from "svelte";
 import { Debounced } from "../../state/timed.svelte.js";
 import { useUrlState } from "../../utils/url-state.svelte.js";
-import { next, type TableStateOptions, tableSchema } from "./table-state-schema.js";
+import { next, tableAdapter, type TableStateOptions, tableSchema } from "./table-state-schema.js";
 /**
  * Page, page size, sort, search and filters of a server-paged `DataTable`, kept in the URL (`page`,
  * `pageSize`, `sortBy`, `sortDesc`, `search` and one param per filter). Spread `props` on the table and
@@ -15,8 +15,8 @@ import { next, type TableStateOptions, tableSchema } from "./table-state-schema.
  * ```
  */
 export function useTableState<const F extends string = never>(options: TableStateOptions<F> = {}) {
-	const { sort = "", filters = [], adapter } = options;
-	const url = useUrlState(tableSchema(options), { adapter });
+	const { sort = "", filters = [] } = options;
+	const url = useUrlState(tableSchema(options), { adapter: tableAdapter(options) });
 	const search = url.field("search");
 	const settled = new Debounced(() => search.value, 300);
 	const pagination = $derived<PaginationState>({

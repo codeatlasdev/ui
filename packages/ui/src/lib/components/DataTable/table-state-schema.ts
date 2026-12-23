@@ -1,8 +1,18 @@
 // What `useTableState` keeps in the URL.
 
 import type { Updater } from "@tanstack/svelte-table";
-import type { UrlAdapter } from "../../utils/url-adapter.svelte.js";
+import { historyUrl, type UrlAdapter } from "../../utils/url-adapter.svelte.js";
 import { type UrlParam, urlParam } from "../../utils/url-state-codec.js";
+
+/** What an older URL said, in the table's terms. */
+export interface TableUrlValues<F extends string> {
+	page?: number;
+	pageSize?: number;
+	sortBy?: string;
+	sortDesc?: boolean;
+	search?: string;
+	filters?: Partial<Record<F, string[]>>;
+}
 
 export interface TableStateOptions<F extends string> {
 	/** Column the list is sorted by when the URL names none. */
@@ -14,6 +24,40 @@ export interface TableStateOptions<F extends string> {
 	filters?: readonly F[];
 	/** `kitUrl` in SvelteKit, so `load` sees the params. */
 	adapter?: UrlAdapter;
+	/**
+	 * Links saved before this screen used `useTableState`: when the URL has one of `params`, `read` says
+	 * what they meant. They are dropped on the next change.
+	 */
+	legacy?: { params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> };
+}
+
+/** The adapter the state reads through: an old URL reads as today's. */
+export function tableAdapter<F extends string>({
+	adapter = historyUrl,
+	legacy,
+}: TableStateOptions<F>): UrlAdapter {
+	if (!legacy) return adapter;
+	return {
+		navigate: (url, options) => adapter.navigate(url, options),
+		url() {
+			const url = adapter.url();
+			if (!legacy.params.some((name) => url.searchParams.has(name))) return url;
+			let old: TableUrlValues<F> = {};
+			try {
+				old = legacy.read(url.searchParams);
+			} catch {
+				// A hand-edited or cut link: the screen opens without it.
+			}
+			const next = new URL(url);
+			for (const name of legacy.params) next.searchParams.delete(name);
+			const { filters, ...rest } = old;
+			for (const [key, value] of Object.entries({ ...rest, ...filters })) {
+				if (value !== undefined && !next.searchParams.has(key))
+					next.searchParams.set(key, String(value));
+			}
+			return next;
+		},
+	};
 }
 
 /** A TanStack updater applied to what it updates. */
