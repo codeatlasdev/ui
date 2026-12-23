@@ -127,10 +127,13 @@
     /* #2537: 5, 7 and 11 tiles have no even split until very wide: fill columns instead of stacking. A later tier that
        divides the count still wins. */
     @container (min-width: 40rem) {
-      .ca-kpi-grid__grid[data-auto]:has(> :global(:nth-child(5):last-child)),
+      .ca-kpi-grid__grid[data-auto]:has(> :global(:nth-child(5):last-child)) {
+        grid-template-columns: repeat(auto-fill, minmax(max(var(--ca-kpi-grid-auto-min), calc((100% - 2 * var(--kpi-gap)) / 3)), 1fr));
+      }
+      /* 4 + 3 and 4 + 4 + 3, never one tile alone. */
       .ca-kpi-grid__grid[data-auto]:has(> :global(:nth-child(7):last-child)),
       .ca-kpi-grid__grid[data-auto]:has(> :global(:nth-child(11):last-child)) {
-        grid-template-columns: repeat(auto-fill, minmax(max(var(--ca-kpi-grid-auto-min), calc((100% - 5 * var(--kpi-gap)) / 6)), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(var(--ca-kpi-grid-auto-min), calc((100% - 3 * var(--kpi-gap)) / 4)), 1fr));
       }
     }
 
