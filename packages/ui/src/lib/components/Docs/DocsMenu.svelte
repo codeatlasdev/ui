@@ -24,6 +24,14 @@
 
   const tree = $derived(groups.some((g) => g.items.length));
   const close = () => (open = false);
+
+  /** The menu opens at the current page, like the sidebar of a wide screen. A frame later: the sheet is not shown yet. */
+  function atCurrentPage(nav: HTMLElement) {
+    const frame = requestAnimationFrame(() =>
+      nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'center' })
+    );
+    return () => cancelAnimationFrame(frame);
+  }
 </script>
 
 <Sheet bind:open title={t().docs.navigation}>
@@ -43,7 +51,7 @@
     </nav>
   {/if}
   {#if tree}
-    <DocsNav {groups} {pathname} label={sections.find((s) => s.id === active)?.label ?? t().docs.nav} onNavigate={close} />
+    <DocsNav {groups} {pathname} label={sections.find((s) => s.id === active)?.label ?? t().docs.nav} onNavigate={close} {@attach atCurrentPage} />
   {/if}
   {@render footer?.()}
 </Sheet>

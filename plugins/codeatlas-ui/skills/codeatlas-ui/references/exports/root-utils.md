@@ -17,7 +17,7 @@ function announce(message: string, politeness?: Politeness): void
 
 `import { bridgeOverlaysToHistory } from "@codeatlasdev/ui"`
 
-Keeps one history entry per open modal layer. Returns the function that stops it. Pass an `adapter` to push through a router (SvelteKit's shallow routing) instead of `pushState`.
+Keeps one history entry per open modal layer, so the browser's Back (Android hardware Back, the iOS edge swipe, an installed PWA's Back) closes the topmost one instead of leaving the page. Returns the function that stops it. Pass an `adapter` to push through a router (SvelteKit's shallow routing) instead of `pushState`.
 
 ```ts
 function bridgeOverlaysToHistory(adapter?: OverlayHistoryAdapter): OverlayBridge

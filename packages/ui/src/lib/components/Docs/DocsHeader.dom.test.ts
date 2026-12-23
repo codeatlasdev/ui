@@ -1,15 +1,20 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "bun:test";
 import { House } from "@lucide/svelte";
 import { createRawSnippet } from "svelte";
-import { checkA11y, click, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import {
+	checkA11y,
+	click,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import DocsHeader from "./DocsHeader.svelte";
 
 const sections = [
 	{ id: "docs", label: "Docs", href: "/docs/", icon: House, description: "Guides and every prop" },
 	{ id: "gallery", label: "Gallery", href: "/gallery/" },
 ];
-const open = async (groups?: { label: string; items: { href: string; title: string }[] }[]) => {
-	const view = render(DocsHeader, {
+const header = (groups?: { label: string; items: { href: string; title: string }[] }[]) =>
+	render(DocsHeader, {
 		sections,
 		active: "docs",
 		groups,
@@ -18,6 +23,8 @@ const open = async (groups?: { label: string; items: { href: string; title: stri
 		onnavigate: () => {},
 		brand: createRawSnippet(() => ({ render: () => "<span>Acme</span>" })),
 	});
+const open = async (groups?: Parameters<typeof header>[0]) => {
+	const view = header(groups);
 	await click(view.getByRole("button", { name: "Open navigation" }));
 	const menu = document.querySelector<HTMLElement>("dialog[open]");
 	if (!menu) throw new Error("the menu did not open");
@@ -40,5 +47,44 @@ describe("the phone menu of DocsHeader (#2305)", () => {
 		expect(menu.textContent).toContain("Intro");
 		expect(menu.textContent).not.toContain("Guides and every prop");
 		expect(await checkA11y(menu)).toHaveNoViolations();
+	});
+});
+
+describe("DocsHeader on a phone (#2779)", () => {
+	const realMatchMedia = window.matchMedia;
+	const realScroll = Element.prototype.scrollIntoView;
+	afterEach(() => {
+		window.matchMedia = realMatchMedia;
+		Element.prototype.scrollIntoView = realScroll;
+	});
+
+	it("puts the cursor in the field when the search opens", async () => {
+		window.matchMedia = (q: string) =>
+			q === "(pointer: coarse)" ? ({ matches: true } as MediaQueryList) : realMatchMedia(q);
+		const { getAllByRole } = header();
+		await click(getAllByRole("button", { name: /search/i })[0] as HTMLElement);
+		await until(() => document.querySelector("dialog[open]") !== null);
+		expect(document.activeElement?.getAttribute("type")).toBe("search");
+	});
+
+	it("opens the menu at the current page, once there is a menu to scroll", async () => {
+		const shown: { href: string | null; open: boolean }[] = [];
+		Element.prototype.scrollIntoView = function (this: Element) {
+			shown.push({
+				href: this.getAttribute("href"),
+				open: this.closest("dialog")?.open === true,
+			});
+		};
+		await open([
+			{
+				label: "Start",
+				items: [
+					{ href: "/docs/first/", title: "First" },
+					{ href: "/docs/", title: "Intro" },
+				],
+			},
+		]);
+		await until(() => shown.length > 0);
+		expect(shown).toEqual([{ href: "/docs/", open: true }]);
 	});
 });

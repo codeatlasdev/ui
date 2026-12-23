@@ -8,6 +8,8 @@ import { attachable } from "./attachable.js";
 // iOS keeps the keyboard up when focus moves between text fields.
 
 let proxy: HTMLInputElement | null = null;
+/** Runs from the priming tap until a field takes the keyboard. Not "is the proxy focused": a dialog takes focus as it opens. */
+let primed: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * Call synchronously in the click/tap handler that opens a view with an autofocused
@@ -29,7 +31,9 @@ export function primeKeyboard(): void {
 	if (!proxy.isConnected) document.body.appendChild(proxy);
 	proxy.focus({ preventScroll: true });
 	// Nothing claimed the keyboard (view failed to open): do not leave it up over nothing.
-	setTimeout(() => {
+	clearTimeout(primed);
+	primed = setTimeout(() => {
+		primed = undefined;
 		if (document.activeElement === proxy) proxy?.blur();
 	}, 1000);
 }
@@ -40,8 +44,9 @@ export function primeKeyboard(): void {
  */
 export function focusTextField(el: HTMLElement | null | undefined, force = false): boolean {
 	if (!el) return false;
-	const primed = proxy !== null && document.activeElement === proxy;
-	if (matchMedia("(pointer: coarse)").matches && !primed && !force) return false;
+	if (matchMedia("(pointer: coarse)").matches && primed === undefined && !force) return false;
+	clearTimeout(primed);
+	primed = undefined;
 	el.focus({ preventScroll: true });
 	return true;
 }

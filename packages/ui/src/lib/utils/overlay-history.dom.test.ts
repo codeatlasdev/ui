@@ -14,7 +14,7 @@ function fakeNavigation() {
 		index = to;
 		window.dispatchEvent(new PopStateEvent("popstate"));
 	};
-	const navigation = {
+	const api = {
 		get currentEntry() {
 			return { key: keys[index] };
 		},
@@ -26,9 +26,13 @@ function fakeNavigation() {
 					setImmediate(() => window.dispatchEvent(new PopStateEvent("popstate")));
 				})
 			);
-			return { finished };
+			return { committed: finished, finished };
 		},
 	};
+	const navigation = Object.defineProperties(
+		new EventTarget(),
+		Object.getOwnPropertyDescriptors(api)
+	);
 	Object.defineProperty(window, "navigation", { value: navigation, configurable: true });
 	return {
 		push() {
@@ -38,6 +42,17 @@ function fakeNavigation() {
 		back: () => move(index - 1),
 		go: (delta: number) => setTimeout(() => move(index + delta)),
 		index: () => index,
+		/** A link to another page was followed; returns what cancels it. */
+		leave() {
+			const cancel = new AbortController();
+			const followed = Object.assign(new Event("navigate"), {
+				destination: { sameDocument: false },
+				downloadRequest: null,
+				signal: cancel.signal,
+			});
+			navigation.dispatchEvent(followed);
+			return () => cancel.abort();
+		},
 	};
 }
 
@@ -145,5 +160,24 @@ describe("bridgeOverlaysToHistory with the Navigation API", () => {
 		nav.back();
 		await settle();
 		expect(dismissed).toEqual(["below"]);
+	});
+
+	it("a link in the layer that closes it leaves the page alone (#2779)", async () => {
+		// The browser runs the click handlers, their microtasks, and only then follows the link. A traversal started
+		// in between made WebKit drop the page the link was on.
+		const nav = fakeNavigation();
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
+		const menu = modal("menu", []);
+		await settle();
+		menu.close();
+		await Promise.resolve();
+		const cancel = nav.leave();
+		await settle();
+		expect(nav.index()).toBe(1);
+		// The visitor stays after all: the entry of the closed menu is given back.
+		cancel();
+		await settle();
+		expect(nav.index()).toBe(0);
+		expect(bridge.entries()).toBe(0);
 	});
 });

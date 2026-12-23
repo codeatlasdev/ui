@@ -1,5 +1,10 @@
 <script lang="ts">
+  // In the header of every page, so it is also where Back starts closing an open menu or search instead of leaving the page.
+  import { bridgeOverlaysToHistory } from "@codeatlasdev/ui";
+  import { onMount } from "svelte";
   import { REPO_URL } from "../../../../packages/ui/src/cli/agent-guide.ts";
+
+  onMount(() => bridgeOverlaysToHistory());
 </script>
 
 <a href={REPO_URL} aria-label="GitHub repository">
