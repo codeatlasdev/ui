@@ -8,8 +8,6 @@ export interface ViewTransitionOptions {
 	skip?: boolean;
 }
 
-const RESERVED = new Set(["none", "auto", "match-element"]);
-
 /**
  * The `style` declaration that names an element for a view transition, checked: the same name on the
  * old and the new page is what morphs it (a cover in a list into the cover of its detail). A name
@@ -19,14 +17,16 @@ const RESERVED = new Set(["none", "auto", "match-element"]);
  *   <img style={vtName(`plan-${id}`)} />
  */
 export function vtName(name: string): string {
-	if (!/^[A-Za-z_][\w-]*$/.test(name) || RESERVED.has(name))
+	if (!/^(?!(none|auto|match-element)$)[A-Za-z_][\w-]*$/.test(name))
 		throw new Error(`[codeatlasdev/ui] view-transition-name: "${name}" is not a valid name`);
 	return `view-transition-name: ${name}`;
 }
 
-type Starter = (arg: { update: () => Promise<void>; types?: string[] }) => {
-	finished: Promise<void>;
-};
+type Update = () => Promise<void>;
+type Starter = (arg: Update | { update: Update; types?: string[] }) => { finished: Promise<void> };
+
+/** The transition that owns `data-ca-vt`: one that ends under a newer one leaves it alone (#2653). */
+let latest = 0;
 
 /**
  * Runs `update` (the change that swaps the page) inside `document.startViewTransition`, and resolves
@@ -49,10 +49,23 @@ export async function viewTransition(
 		typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 	if (!start || skip || reduced) return void (await update());
 	const root = document.documentElement;
-	if (types.length) root.setAttribute("data-ca-vt", types.join(" "));
+	const run = async () => void (await update());
+	const begin = () => {
+		try {
+			return start({ update: run, types });
+		} catch {
+			return start(run); // Safari 18.0 and 18.1, Chrome 111 to 124: a function only (#2654)
+		}
+	};
+	const mine = ++latest;
+	const mark = (kinds: string[]) =>
+		kinds.length
+			? root.setAttribute("data-ca-vt", kinds.join(" "))
+			: root.removeAttribute("data-ca-vt");
+	mark(types);
 	try {
-		await start({ update: async () => void (await update()), types }).finished;
+		await begin().finished;
 	} finally {
-		root.removeAttribute("data-ca-vt");
+		if (mine === latest) mark([]);
 	}
 }

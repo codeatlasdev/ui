@@ -7,7 +7,7 @@
      * that were just prepended, and resolves `true` once it sits there (its measured height included).
      * Resolves `false` for a key that is not in the list and when the reader takes over (wheel, touch,
      * key, scrollbar) before it lands. `highlight` sets `data-ca-flash` on the row for a moment.
-     * `smooth` eases over ~18 frames; it is ignored under `prefers-reduced-motion`.
+     * `smooth` eases over `--ca-duration-slow`; it is ignored under `prefers-reduced-motion`.
      */
     scrollToKey(
       key: string | number,
@@ -33,6 +33,7 @@
   import { useMeasureAhead } from './measure-ahead.svelte.js';
   import { useTailSpace } from './tail-space.svelte.js';
   import { easeScroll, frames } from './scroll-ease.js';
+  import { ms } from '../../motion/time.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
 
@@ -468,8 +469,7 @@
     atBottom = nearBottom();
   }
   /** Eases from here to `target()` until the reader takes over (a newer jump token). */
-  const ease = (target: () => number, token: number) =>
-    easeScroll(scroller?.scrollTop ?? 0, target, setTop, () => token === jumpToken && !!scroller);
+  const ease = (target: () => number, token: number) => easeScroll(scroller?.scrollTop ?? 0, target, setTop, () => token === jumpToken && !!scroller, scroller ? ms(scroller, 'var(--ca-duration-slow)') : 0);
   /** A row inside a group is not under its own separator: leave room for the pinned copy above it. */
   const pinRoom = (i: number) => (stickySeparators && heads.length > 0 && !heads.includes(i) ? sepH : 0);
   function wantTop(i: number, align: VirtualListAlign) {

@@ -130,3 +130,62 @@ describe("vtName (#1015)", () => {
 			expect(() => vtName(bad), bad).toThrow(/view-transition-name/);
 	});
 });
+
+describe("two transitions at once (#2653)", () => {
+	it("the first one to end does not take the direction of the second", async () => {
+		install(true);
+		const first = viewTransition(() => {}, { types: ["push"] });
+		const endFirst = finish;
+		const second = viewTransition(() => {}, { types: ["pop"] });
+		const endSecond = finish;
+		endFirst();
+		await first;
+		expect(attr).toBe("pop");
+		endSecond();
+		await second;
+		expect(attr).toBeNull();
+	});
+
+	it("one with no type does not run under the type of the one before", async () => {
+		install(true);
+		const first = viewTransition(() => {}, { types: ["push"] });
+		const endFirst = finish;
+		const second = viewTransition(() => {});
+		expect(attr).toBeNull();
+		endFirst();
+		finish();
+		await Promise.all([first, second]);
+	});
+});
+
+// Safari 18.0 and 18.1, Chrome 111 to 124: `startViewTransition` takes a function and throws on an object.
+describe("a browser with only the callback form (#2654)", () => {
+	it("still runs the update, once, with the type on the root", async () => {
+		install(true);
+		let ran = 0;
+		doc.startViewTransition = (update: unknown) => {
+			if (typeof update !== "function") throw new TypeError("not of type 'Function'");
+			return { finished: Promise.resolve(update()) };
+		};
+		const p = viewTransition(() => void ran++, { types: ["push"] });
+		expect(attr).toBe("push");
+		await p;
+		expect(ran).toBe(1);
+		expect(attr).toBeNull();
+	});
+
+	it("an update that fails rejects, and is not run again", async () => {
+		install(true);
+		let ran = 0;
+		doc.startViewTransition = (update: unknown) => {
+			if (typeof update !== "function") throw new TypeError("not of type 'Function'");
+			return { finished: update() };
+		};
+		const p = viewTransition(() => {
+			ran++;
+			throw new Error("no page");
+		});
+		await expect(p).rejects.toThrow("no page");
+		expect(ran).toBe(1);
+	});
+});
