@@ -47,7 +47,7 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 |---|---|---|
 | `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column<CaTableFeatures, TData, TValue>;` | Use in column-header components. |
 | `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef<CaTableFeatures, TData, TValue>;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
-| `CaColumnMeta` | `interface CaColumnMeta { label?: string; class?: string; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
+| `CaColumnMeta` | `interface CaColumnMeta { label?: string; class?: string; align?: "end"; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
 | `CaTable` | `type CaTable<TData extends RowData> = SvelteTable<CaTableFeatures, TData>;` | Use when a component receives a table instance. |
 | `CaTableFeatures` | `type CaTableFeatures = typeof caTableFeatures;` |  |
 | `DataTableCellEdit` | `interface DataTableCellEdit<TData> { row: TData; rowId: string; column: string; value: string \| number \| null; previous: unknown; }` | A cell edit reported by `DataTable`'s `onCellEdit`: apply it to `data` yourself. |
@@ -63,6 +63,7 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 |---|---|---|
 | `label?` | `string` | Human-readable label shown in the column-visibility toggle. |
 | `class?` | `string` | Class added to the column's header cell, body cells and card field. |
+| `align?` | `"end"` | `end` puts the column's header, cells, footer and card value at the end (numbers, amounts). |
 | `resizable?` | `boolean` | Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. |
 | `mobile?` | `"title" \| "subtitle" \| "meta" \| "hidden"` | What the column is in the card a row becomes below `md`: `title` (the card's heading; default for the first column), `subtitle` (a line under it), `meta` (a labelled value; default for every other column) or `hidden` (left out). Metas beyond the first three move into a "more" disclosure on the card: no column is ever dropped but `hidden`. |
 | `editable?` | `"text" \| "number"` | With `onCellEdit` on the table, the cell is edited in place: a button (Enter, Space or click) swaps its text for an input of this type. The column's `cell` should render plain text. Phone cards are read-only. |

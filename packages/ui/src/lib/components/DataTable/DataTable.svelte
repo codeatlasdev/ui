@@ -31,7 +31,11 @@
   import type { DndDropEvent } from '../../primitives/dnd.js';
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
   import { caTableFeatures, createCaTable, type DataTableCellEdit, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
+  import DataTableColumnHeader from './DataTableColumnHeader.svelte';
   import DataTableColumnResize from './DataTableColumnResize.svelte';
+  import { createRowActions } from './table-actions.svelte.js';
+  import DataTableFoot from './DataTableFoot.svelte';
+  import './data-table-list.css';
   import DataTableToolbar from './DataTableToolbar.svelte';
   import DataTablePagination from './DataTablePagination.svelte';
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
@@ -42,7 +46,7 @@
   import DataTableCard from './DataTableCard.svelte';
   import DataTableRowActions from './DataTableRowActions.svelte';
   import CellEditor from './DataTableCellEdit.svelte';
-  import { columnLabel, rowName } from './table-cards.js';
+  import { columnLabel, endClass, rowName } from './table-cards.js';
   import { readPersisted, writePersisted, type DataTableDensity } from './table-persist.js';
   import { windowRange } from './table-window.js';
   const t = useMessages(dataTable, tableGroup);
@@ -75,6 +79,8 @@
     rowLabel?:             (row: TData) => string;
     /** Keeps the header row in view while the body scrolls inside the table's region (default true). */
     stickyHeader?:         boolean;
+    /** Every string `header` of a sortable column is its sort button (default false). */
+    sortableHeaders?:      boolean;
     /** Pins the first column (after the drag grip) to the left while the table scrolls sideways. */
     pinFirstColumn?:       boolean;
     /** The actions of a row. `primary` ones are shortcuts (on row hover and keyboard focus; always on a card); every visible one is in a menu button that is always there. Adds an actions column pinned to the right whose cells never reach `onRowClick`. `confirm` asks in one dialog shared by the table. */
@@ -157,6 +163,7 @@
     onRowIntent,
     rowLabel,
     stickyHeader = true,
+    sortableHeaders = false,
     pinFirstColumn = false,
     rowActions,
     rowActionsCell,
@@ -389,28 +396,8 @@
     });
   }
 
-  // ── Row actions: one confirmation dialog and one action sheet per table ───
-  let confirming = $state<DataTableRowAction | null>(null);
-  let confirmOpen = $state(false);
-  function runAction(action: DataTableRowAction) {
-    if (!action.confirm) {
-      action.onSelect();
-      return;
-    }
-    confirming = action;
-    confirmOpen = true;
-  }
+  const acts = createRowActions<TData>(actionsOf);
   const actionsLabelOf = (row: { id: string }) => t().dataTable.actionsFor(labelOf(row.id));
-
-  // The sheet a long press on a card opens: the same actions, as full-width buttons.
-  let sheet = $state<{ id: string; actions: DataTableRowAction[] } | null>(null);
-  let sheetOpen = $state(false);
-  function openSheet(row: { id: string; original: TData }) {
-    const actions = actionsOf(row.original);
-    if (!actions.length || sheetOpen) return;
-    sheet = { id: row.id, actions };
-    sheetOpen = true;
-  }
 
   // Cards have no header row to sort by: a select takes its place.
   const sortable = $derived(table.getVisibleLeafColumns().filter((c) => c.getCanSort()));
@@ -575,8 +562,8 @@
                       rowProps={rowProps(row)}
                       actions={actionsOf(row.original)}
                       actionsLabel={actionsLabelOf(row)}
-                      onrun={runAction}
-                      onsheet={() => openSheet(row)}
+                      onrun={acts.run}
+                      onsheet={() => acts.openSheet(row)}
                       select={selectable ? selectRow : undefined}
                     />
                   {/each}
@@ -584,6 +571,7 @@
               {/if}
             {/each}
           {/if}
+          {#if !isEmpty}<DataTableFoot {table} cards />{/if}
         </div>
       {:else}
       <!-- Focusable only while it overflows (scrollFocusable); the server HTML has the tab stop. -->
@@ -629,7 +617,7 @@
                 {#each hg.headers as header, hi (header.id)}
                   <th
                     scope="col"
-                    class={[header.column.columnDef.meta?.class, {
+                    class={[header.column.columnDef.meta?.class, endClass(header.column.columnDef.meta), {
                       'ca-datatable__th--resizable': header.column.columnDef.meta?.resizable,
                       'ca-datatable__pin-start': pinFirstColumn && hi === 0,
                     }]}
@@ -640,7 +628,11 @@
                         : undefined}
                   >
                     {#if !header.isPlaceholder}
-                      <FlexRender {header} />
+                      {#if sortableHeaders && typeof header.column.columnDef.header === 'string' && header.column.getCanSort()}
+                        <DataTableColumnHeader column={header.column} title={header.column.columnDef.header} />
+                      {:else}
+                        <FlexRender {header} />
+                      {/if}
                     {/if}
                     {#if header.column.columnDef.meta?.resizable}
                       <DataTableColumnResize
@@ -720,7 +712,7 @@
                       {/if}
                       {#each row.getVisibleCells() as cell, ci (cell.id)}
                         {@const editType = onCellEdit ? cell.column.columnDef.meta?.editable : undefined}
-                        <td class={[cell.column.columnDef.meta?.class, { 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }]}>
+                        <td class={[cell.column.columnDef.meta?.class, endClass(cell.column.columnDef.meta), { 'ca-datatable__pin-start': pinFirstColumn && ci === 0 }]}>
                           {#if editType}
                             <CellEditor
                               label={columnLabel(cell.column)}
@@ -734,10 +726,10 @@
                         </td>
                       {/each}
                       {#if hasActionsCol}
-                        {@const acts = actionsOf(row.original)}
+                        {@const listed = actionsOf(row.original)}
                         <td class="ca-datatable__pin-end" data-no-row-click>
                           {@render rowActionsCell?.(row.original)}
-                          {#if acts.length}<DataTableRowActions actions={acts} label={actionsLabelOf(row)} onrun={runAction} />{/if}
+                          {#if listed.length}<DataTableRowActions actions={listed} label={actionsLabelOf(row)} onrun={acts.run} />{/if}
                         </td>
                       {/if}
                     </tr>
@@ -747,6 +739,7 @@
               </tbody>
             {/each}
           {/if}
+          {#if !isEmpty}<DataTableFoot {table} reorder={!!onReorder} {selectable} actions={hasActionsCol} />{/if}
         </table>
       </div>
       {/if}
@@ -758,7 +751,7 @@
       label={t().dataTable.selected(selection.ids.length, number(selection.ids.length))}
       clearLabel={t().dataTable.clearSelection}
       actions={(bulkActions?.(selection.ids) ?? []).filter((a) => !a.hidden)}
-      onrun={runAction}
+      onrun={acts.run}
       onclear={selection.clear}
     />
   {/if}
@@ -767,18 +760,19 @@
     <DataTablePagination {table} total={resolvedTotal} {pageSizes} />
   {/if}
 
-  {#if confirming}
+  {#if acts.confirming}
+    {@const action = acts.confirming}
     <AlertDialog
-      bind:open={confirmOpen}
-      title={confirming.confirm?.title ?? confirming.label}
-      description={confirming.confirm?.description}
-      confirmLabel={confirming.confirm?.confirmLabel}
-      destructive={confirming.destructive}
-      onconfirm={() => confirming?.onSelect()}
+      bind:open={acts.confirmOpen}
+      title={action.confirm?.title ?? action.label}
+      description={action.confirm?.description}
+      confirmLabel={action.confirm?.confirmLabel}
+      destructive={action.destructive}
+      onconfirm={() => action.onSelect()}
     />
   {/if}
-  {#if cards && sheet}
-    <DataTableActionSheet bind:open={sheetOpen} title={labelOf(sheet.id)} actions={sheet.actions} onrun={runAction} />
+  {#if cards && acts.sheet}
+    <DataTableActionSheet bind:open={acts.sheetOpen} title={labelOf(acts.sheet.id)} actions={acts.sheet.actions} onrun={acts.run} />
   {/if}
 </div>
 

@@ -112,6 +112,7 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "sorting", type: "SortingState", default: "undefined", description: "Controlled sorting, `[{ id, desc }]`." },
   { name: "onSortingChange", type: "(v: Updater<SortingState>) => void", default: "undefined", description: "Called when the user clicks a column header." },
   { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch?, noRecords?, noRecordsSub?, clearFilters?, actions? }", default: "undefined", description: "Overrides the strings of the empty states and of the actions column header." },
+  { name: "sortableHeaders", type: "boolean", default: "false", description: "Every string header of a sortable column is its sort button." },
   { name: "stickyHeader", type: "boolean", default: "true", description: "Keeps the header row at the top of the scroll region while the body scrolls." },
   { name: "pinFirstColumn", type: "boolean", default: "false", description: "Pins the first column, after the drag grip, to the left while the table scrolls sideways." },
   { name: "rowActions", type: "(row: TData) => DataTableRowAction[]", default: "undefined", description: "Actions of a row: `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }`. Adds a pinned last column with a menu button, hover and focus shortcuts for `primary` ones, and one shared confirmation dialog. Clicks inside it never reach `onRowClick`." },
@@ -148,6 +149,25 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "children", type: "Snippet", default: "undefined", description: "Filter chips such as `DataTableFacetedFilter`, rendered in the toolbar." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
 ]} />
+
+## A list screen: sort headers, numbers and totals
+
+`sortableHeaders` makes every string `header` of a sortable column its sort button. `meta: { align: "end" }` puts a column's header, cells, footer and card value at the end. A column with a `footer` draws a totals row, listed under the cards on a phone; with server paging, pass the totals your server computed.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { customer: string; total: number };
+  let { orders, sum }: { orders: Order[]; sum: string } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = $derived(col.columns([
+    col.accessor("customer", { header: "Customer", footer: "Total" }),
+    col.accessor("total", { header: "Value", meta: { align: "end" }, footer: sum }),
+  ]));
+</script>
+
+<DataTable {columns} data={orders} sortableHeaders />
+```
 
 ## Selecting rows
 
