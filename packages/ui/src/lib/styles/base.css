@@ -182,22 +182,22 @@ html:not([data-ca-focus="pointer"]) :is([data-ca-edge]:focus-visible, [data-ca-e
 }
 
 /* An item of a list or a menu under the keyboard (the option a listbox or a combobox marks `data-highlighted`, a menu
-   item roving focus lands on) takes a neutral fill and a 3:1 edge inside it: position is not a state, so it takes no
-   strong colour. A theme with `highlight` gets a solid fill instead; the text tokens switch with it, so a hint or a
-   check mark follows. With a pointer the row keeps the component's soft hover fill. !important: the component paints
-   its highlighted row in `ca.components`. */
+   item roving focus lands on) is a solid fill in the ring colour. With `look: "calm"` it is the selected fill and a 3:1
+   edge instead: position is not a state. `highlight` sets the fill in either look; the text tokens switch with it.
+   With a pointer the row keeps the component's soft hover fill. !important: the component paints its highlighted
+   row in `ca.components`. */
 html:not([data-ca-focus="pointer"]) :is([role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):is([data-highlighted], :focus-visible) {
-  --ca-text-primary: var(--ca-highlight-fg);
-  --ca-text-secondary: var(--ca-highlight-fg);
-  --ca-text-hint: var(--ca-highlight-fg);
-  --ca-brand-text: var(--ca-highlight-fg);
-  background: var(--ca-highlight-bg) !important;
-  color: var(--ca-highlight-fg) !important;
-  outline: var(--ca-border-width-thin) solid var(--ca-outline-control);
+  --ca-text-primary: var(--ca-highlight-fg, color-mix(in oklab, var(--ca-text-primary) var(--ca-calm, 0%), var(--ca-focus-ring-contrast)));
+  --ca-text-secondary: var(--ca-highlight-fg, color-mix(in oklab, var(--ca-text-primary) var(--ca-calm, 0%), var(--ca-focus-ring-contrast)));
+  --ca-text-hint: var(--ca-highlight-fg, color-mix(in oklab, var(--ca-text-primary) var(--ca-calm, 0%), var(--ca-focus-ring-contrast)));
+  --ca-brand-text: var(--ca-highlight-fg, color-mix(in oklab, var(--ca-text-primary) var(--ca-calm, 0%), var(--ca-focus-ring-contrast)));
+  background: var(--ca-highlight-bg, color-mix(in oklab, var(--ca-action-selected) var(--ca-calm, 0%), var(--ca-focus-ring))) !important;
+  color: var(--ca-highlight-fg, color-mix(in oklab, var(--ca-text-primary) var(--ca-calm, 0%), var(--ca-focus-ring-contrast))) !important;
+  outline: var(--ca-border-width-thin) solid color-mix(in oklab, var(--ca-outline-control) var(--ca-calm, 0%), transparent);
   outline-offset: calc(var(--ca-border-width-thin) * -1);
 }
 html:not([data-ca-focus="pointer"]) .ca-dropdown-item--destructive:is([data-highlighted], :focus-visible) {
-  color: var(--ca-highlight-danger) !important;
+  color: var(--ca-highlight-danger, color-mix(in oklab, var(--ca-semantic-error) var(--ca-calm, 0%), var(--ca-focus-ring-contrast))) !important;
 }
 @media (forced-colors: active) {
   html:not([data-ca-focus="pointer"]) :is([role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):is([data-highlighted], :focus-visible) {

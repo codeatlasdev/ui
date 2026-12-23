@@ -22,6 +22,6 @@ describe("theme highlight", () => {
 
 	it("keeps the page's text on a translucent highlight", () => {
 		const t = tokens({ highlight: "oklch(0.5 0.1 200 / 0.1)" });
-		expect(t["--ca-highlight-fg"]).toBeUndefined();
+		expect(t["--ca-highlight-fg"]).toBe("var(--ca-text-primary)");
 	});
 });

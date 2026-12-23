@@ -112,9 +112,8 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
 		fg: "--ca-focus-ring-contrast",
 		on: "--ca-focus-ring",
 		min: 4.5,
-		use: "Label of a filled control focused by keyboard",
+		use: "Label of a list or menu item under the keyboard",
 	},
-	{ fg: "--ca-highlight-fg", on: "--ca-highlight-bg", min: 4.5, use: "Row under the keyboard" },
 	{
 		fg: "--ca-focus-ring",
 		on: "--ca-action-selected",
@@ -201,6 +200,9 @@ export function pairedTokens(): Set<string> {
  * `CONTRAST_PAIRS` or here, or the matrix test fails.
  */
 export const DECORATIVE_TOKENS: Readonly<Record<string, string>> = {
+	"--ca-highlight-bg":
+		"A theme role, unset in the stylesheet: the build measures a hand-set pair (contrast.ts).",
+	"--ca-highlight-fg": "The text of `--ca-highlight-bg`, measured with it.",
 	"--ca-action-disabled":
 		"Disabled-state tint kept for existing themes; the label is --ca-text-disabled.",
 	"--ca-brand-main":

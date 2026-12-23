@@ -117,7 +117,7 @@ export interface SchemeColors extends SeriesColors {
 	brandText?: ColorValue;
 	/** Keyboard focus ring (--ca-focus-ring) of buttons and fields; menu and listbox rows use `highlight`. Measured at 3:1 on every surface (WCAG 1.4.11). Defaults to a value solved from the brand. */
 	focusRing?: ColorValue;
-	/** Fill of the list or menu row under the keyboard (--ca-highlight-bg). Unset: the selected fill, neutral. Set it to the ring colour for a solid desktop-menu highlight. */
+	/** Fill of the list or menu row under the keyboard (--ca-highlight-bg). Unset: a solid fill in the ring colour, or the selected fill with `look: "calm"`. */
 	highlight?: ColorValue;
 	/** Text on `highlight` (--ca-highlight-fg). Unset with a `highlight`: white or ink, whichever reads better on it. */
 	highlightContrast?: ColorValue;

@@ -29,6 +29,7 @@ const AA = WCAG.AA;
 const FILL_PAIRS = [
 	{ fill: "brandFill", label: "brandContrast", use: "button", fallback: "" },
 	{ fill: "errorFill", label: "errorContrast", use: "button", fallback: oklchCss(ERROR_FILL) },
+	{ fill: "highlight", label: "highlightContrast", use: "menu row", fallback: "" },
 ] as const;
 
 /**

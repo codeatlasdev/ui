@@ -409,8 +409,8 @@ function themeCSS(t: ResolvedTheme): string
 | `borderStrong?` | `ColorValue` |  |
 | `borderControl?` | `ColorValue` | Edge of a field or control (--ca-outline-control: neutral outlined Button, TextField, Select, Checkbox box). Measured at 3:1 on every surface after compositing alpha (WCAG 1.4.11). Defaults to a value generated from the brand hue. |
 | `brandText?` | `ColorValue` | Brand-coloured text: outlined and ghost labels, links, active nav (--ca-brand-text). Measured at 4.5:1 on every surface. Defaults to a value solved from the brand. |
-| `focusRing?` | `ColorValue` | Keyboard focus ring (--ca-focus-ring). Measured at 3:1 on every surface (WCAG 1.4.11). Defaults to a value solved from the brand. |
-| `highlight?` | `ColorValue` | Fill of the list or menu row under the keyboard (--ca-highlight-bg). Unset: the selected fill, neutral. Set it to the ring colour for a solid desktop-menu highlight. |
+| `focusRing?` | `ColorValue` | Keyboard focus ring (--ca-focus-ring) of buttons and fields; menu and listbox rows use `highlight`. Measured at 3:1 on every surface (WCAG 1.4.11). Defaults to a value solved from the brand. |
+| `highlight?` | `ColorValue` | Fill of the list or menu row under the keyboard (--ca-highlight-bg). Unset: a solid fill in the ring colour, or the selected fill with `look: "calm"`. |
 | `highlightContrast?` | `ColorValue` | Text on `highlight` (--ca-highlight-fg). Unset with a `highlight`: white or ink, whichever reads better on it. |
 | `hover?` | `ColorValue` | Hover fill of rows, items and ghost controls (--ca-action-hover); may be translucent. Text is measured over it. |
 | `selected?` | `ColorValue` | Selected fill (--ca-action-selected); may be translucent. Text is measured over it. |

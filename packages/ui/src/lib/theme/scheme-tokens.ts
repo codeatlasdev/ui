@@ -22,11 +22,12 @@ export function withSemanticContrast<T extends Record<string, string>>(vars?: T)
 			out[`${k}-contrast`] ??= onFill(lch[0], lch[1], lch[2]);
 		}
 	}
-	// A solid `highlight` with no `highlightContrast` gets white or ink; a translucent one keeps the page's text.
+	// A solid `highlight` with no `highlightContrast` gets white or ink; any other keeps the page's text.
 	const fill = out["--ca-highlight-bg"] ?? "";
 	const m = fill.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
 	const lch = m ? [+m[1], +m[2], +m[3]] : HEX.test(fill) ? Object.values(hexToOklch(fill)) : null;
 	if (lch) out["--ca-highlight-fg"] ??= onFill(lch[0], lch[1], lch[2]);
+	else if (fill) out["--ca-highlight-fg"] ??= "var(--ca-text-primary)";
 	// A destructive row keeps its error text on the neutral fill; on a fill of the theme's own it takes that fill's text.
 	if (out["--ca-highlight-fg"]) out["--ca-highlight-danger"] = out["--ca-highlight-fg"];
 	return out as T;
@@ -34,7 +35,7 @@ export function withSemanticContrast<T extends Record<string, string>>(vars?: T)
 
 /** The colour roles tokens.css declares in both schemes: they have a default to go back to. */
 const STYLESHEET =
-	/^--ca-(action-(hover|selected)|highlight-(bg|fg|danger)|semantic-(success|warning|info|error)(-contrast)?|semantic-error-fill)$/;
+	/^--ca-(action-(hover|selected)|semantic-(success|warning|info|error)(-contrast)?|semantic-error-fill)$/;
 
 /**
  * The token maps of a brand preset with every name in both (#2531). A colour set for one scheme alone would reach the
