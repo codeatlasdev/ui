@@ -216,7 +216,7 @@ export interface SwitchTokens extends SwitchSizeTokens {
 /** `ThemeOptions.components`: component tokens, emitted on `:root`. */
 export interface ComponentTokens {
 	shell?: {
-		/** `'brand'` marks the current place (rail, panel, bottom and top bar) in the brand (`--ca-nav-brand`). @default 'neutral' */
+		/** `'brand'` marks the current place (rail, panel, bottom and top bar) in the brand (`--ca-nav-brand`). @default follows `look` */
 		tone?: "neutral" | "brand";
 	};
 	button?: ButtonTokens;
@@ -291,7 +291,7 @@ export function componentTokens(c: ComponentTokens | undefined): Record<string, 
 			put(out, `--ca-avatar-${size}-fallback-weight`, t.fallbackWeight);
 		}
 	}
-	if (c.shell?.tone === "brand") out["--ca-nav-brand"] = "100%";
+	if (c.shell?.tone) out["--ca-nav-brand"] = c.shell?.tone === "brand" ? "100%" : "0%";
 	fieldThemeTokens(out, c);
 	put(out, "--ca-progress-track", c.progress?.track);
 	put(out, "--ca-progress-bar", c.progress?.bar);

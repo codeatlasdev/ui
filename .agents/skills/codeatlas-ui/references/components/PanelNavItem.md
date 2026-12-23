@@ -20,6 +20,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-nav-item` `ca-nav-item--active` `ca-nav-item--grip` `ca-nav-item__actions` `ca-nav-item__badge` `ca-nav-item__color` `ca-nav-item__count` `ca-nav-item__dot` `ca-nav-item__grip` `ca-nav-item__icon` `ca-nav-item__label` `ca-nav-item__leading` `ca-nav-item__link` `ca-nav-item__pip`
 
-Variables: `--ca-nav-brand` `--ca-nav-color` `--ca-semantic-warning-fill`
+Variables: `--ca-calm` `--ca-nav-brand` `--ca-nav-color` `--ca-semantic-warning-fill`
 
 Data attributes: `data-tone` (`error` `neutral` `warning`)

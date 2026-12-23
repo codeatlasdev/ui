@@ -213,7 +213,7 @@
       color: var(--ca-text-primary);
     }
     .ca-sidenav__group[data-current] .ca-sidenav__group-icon {
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, 0%), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
     .ca-sidenav__group-icon {
       display: inline-flex;

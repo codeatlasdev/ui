@@ -369,14 +369,14 @@
     }
 
     .ca-rail__icon:hover {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-nav-brand, 0%), var(--ca-action-hover));
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
       color: var(--ca-text-primary);
     }
 
     .ca-rail__icon--active {
       /* The current place is neutral; `--ca-nav-brand: 100%` (theme `components.shell.tone: "brand"`) mixes to brand. */
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, 0%), var(--ca-action-selected));
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, 0%), var(--ca-text-primary));
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     .ca-rail__icon { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
@@ -419,8 +419,8 @@
       width: var(--ca-rail-pip-w, var(--ca-space-1));
       height: var(--ca-rail-pip-h, var(--ca-space-4));
       border-radius: var(--ca-radius-round);
-      background: color-mix(in oklab, var(--ca-brand-main) var(--ca-nav-brand, 0%), var(--ca-text-primary));
-      box-shadow: 0 0 var(--ca-space-2) color-mix(in oklab, var(--ca-glow-primary-strong) var(--ca-nav-brand, 0%), transparent);
+      background: color-mix(in oklab, var(--ca-brand-main) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      box-shadow: 0 0 var(--ca-space-2) color-mix(in oklab, var(--ca-glow-primary-strong) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), transparent);
     }
 
     /* ── Bottom slot ─────────────────────────────────────────────── */

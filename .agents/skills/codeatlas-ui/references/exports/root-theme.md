@@ -236,7 +236,7 @@ function themeCSS(t: ResolvedTheme): string
 
 | Field | Type | Notes |
 |---|---|---|
-| `shell?` | `{ /** `'brand'` marks the current place (rail, panel, bottom and top bar) in the brand (`--ca-nav-brand`). @default 'neutral' */ tone?: "neutral" \| "brand"; }` |  |
+| `shell?` | `{ /** `'brand'` marks the current place (rail, panel, bottom and top bar) in the brand (`--ca-nav-brand`). @default follows `look` */ tone?: "neutral" \| "brand"; }` |  |
 | `button?` | `ButtonTokens` |  |
 | `iconButton?` | `IconButtonTokens` |  |
 | `kbd?` | `KbdTokens` |  |

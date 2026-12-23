@@ -2,5 +2,5 @@
 "@codeatlasdev/ui": minor
 ---
 
-AppShell: the current place is neutral in the rail, panel, sidebar, bottom and top bar.
-`components: { shell: { tone: "brand" } }` brings the brand marks back.
+AppShell: with `look: "calm"` (or `components.shell.tone: "neutral"`) the current place is neutral in the rail, panel,
+sidebar, bottom and top bar. No change without them.

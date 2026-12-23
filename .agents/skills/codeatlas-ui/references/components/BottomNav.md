@@ -25,7 +25,7 @@ Snippets: `overflow`: Extra content in the "More" sheet under the modules (searc
 
 Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
 
-Variables: `--ca-bottom-nav-indicator-bg` `--ca-bottom-nav-label-min` `--ca-nav-brand` `--ca-nav-dir` `--ca-nav-i` `--ca-nav-n`
+Variables: `--ca-bottom-nav-indicator-bg` `--ca-bottom-nav-label-min` `--ca-calm` `--ca-nav-brand` `--ca-nav-dir` `--ca-nav-i` `--ca-nav-n`
 
 Data attributes: `data-ca-keyboard`, `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`), `data-indicator` (`line` `pill`)
 

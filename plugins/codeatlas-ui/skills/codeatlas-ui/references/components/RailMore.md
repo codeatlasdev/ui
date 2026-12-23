@@ -7,7 +7,7 @@ The installed package outranks this file: `get_component("RailMore")` (MCP) answ
 
 Parts: `ca-rail__menu` `ca-rail__menu-item` `ca-rail__menu-item--active` `ca-rail__menu-label`
 
-Variables: `--ca-nav-brand` `--ca-rail-menu-b` `--ca-rail-menu-x`
+Variables: `--ca-calm` `--ca-nav-brand` `--ca-rail-menu-b` `--ca-rail-menu-x`
 
 Data attributes: `data-shortcut`
 
