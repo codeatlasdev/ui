@@ -105,8 +105,8 @@ A branded login with a live globe or shader in the panel is the one place a deco
 - **Not on a work screen.** When the scene only decorates content the person came for, pass `hold` until that content answers (`hold={!loaded}`); the request then waits `holdDelay` (400 ms) more, so it never competes with the first paint. See [Performance](/docs/getting-started/performance/#decorative-webgl-scenes).
 
 <Props for="AuthLayout" title="AuthLayout props" rows={[
-  { name: "logoMark", type: "string", default: "'CA'", description: "Text inside the logo square." },
-  { name: "logoName", type: "string", default: "'CodeAtlas UI' (none when brand is set)", description: "Product name next to the mark. With a `brand` snippet it renders only when you pass it." },
+  { name: "logoMark", type: "string", default: "initials of logoName", description: "Text inside the logo square." },
+  { name: "logoName", type: "string", description: "Product name next to the mark. With no name, mark or `brand` there is no logo." },
   { name: "logoHref", type: "string", default: "'/'", description: "Where the logo links to." },
   { name: "mobileBrand", type: "boolean", default: "true", description: "Shows the compact brand strip below 768px, where the side panel is hidden." },
   { name: "brand", type: "Snippet", description: "Replaces the whole logo, mark and name (an SVG wordmark). Pass `logoName` too if you want a name beside it." },

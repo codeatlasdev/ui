@@ -23,7 +23,7 @@
   provideSectionHeadingLevel();
 </script>
 
-<AuthLayout panelHidden="expanded" logoName={brand?.name} logoMark={brand ? (brand.mark ?? brand.name.slice(0, 2).toUpperCase()) : undefined} logoHref={brand?.href} {panel}>
+<AuthLayout panelHidden="expanded" logoName={brand?.name} logoMark={brand?.mark} logoHref={brand?.href} {panel}>
   <AuthCard title={entity?.title} subtitle={entity?.type}>
     {@render body()}
     {#if actions}<div class="ca-screen__auth-actions">{@render actions()}</div>{/if}

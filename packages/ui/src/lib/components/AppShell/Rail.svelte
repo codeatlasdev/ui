@@ -19,7 +19,7 @@
     modules:     NavModule[];
     activeIndex: number;
     onSelect:    (index: number) => void;
-    /** Brand mark at the top of the rail. Defaults to the "CA" wordmark. */
+    /** Brand mark at the top of the rail, with a hairline under it. Without one the modules start at the top. */
     brand?:      Snippet<[ShellSlot]>;
     /** Control between the brand and the modules, e.g. a search / ⌘K trigger. */
     top?:        Snippet<[ShellSlot]>;
@@ -113,13 +113,8 @@
   <!-- Logo -->
   {#if brand}
     <div class="ca-rail__logo">{@render brand({ collapsed: true })}</div>
-  {:else}
-    <div class="ca-rail__logo" aria-hidden="true">
-      <span class="ca-rail__logo-mark">CA</span>
-    </div>
+    {#if separators}<div class="ca-rail__sep" aria-hidden="true"></div>{/if}
   {/if}
-
-  {#if separators}<div class="ca-rail__sep" aria-hidden="true"></div>{/if}
 
   <!-- Top slot: search / ⌘K trigger -->
   {#if top}
@@ -237,7 +232,10 @@
       flex-shrink: 0;
     }
 
-    .ca-rail__logo-mark {
+    .ca-rail > :first-child:not(.ca-rail__logo) { margin-block-start: var(--ca-space-2); }
+
+    /* For a text mark inside `brand`. */
+    :global(.ca-rail__logo-mark) {
       font-size: var(--ca-font-size-body2);
       font-weight: var(--ca-font-weight-bold);
       letter-spacing: var(--ca-heading-tracking);
