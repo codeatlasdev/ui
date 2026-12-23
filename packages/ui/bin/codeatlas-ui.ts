@@ -20,6 +20,7 @@ const streams = [process.stdout, process.stderr];
 // A reader that stops early (`| head`) closes the pipe: the command still ends its work, with its own exit code.
 for (const s of streams) s.on("error", () => {});
 const code = await run(process.argv.slice(2), { dist });
-// A pipe takes 64 KB at a time and `exit` drops what is still waiting: the output ends first (#2755).
-await Promise.all(streams.map((s) => new Promise((done) => s.write("", done))));
+// A pipe takes 64 KB at a time and `exit` drops what is still waiting: the output ends first (#2755). `end`, not an
+// empty `write`: Bun answers that one at once.
+await Promise.all(streams.map((s) => new Promise<void>((done) => s.end(done))));
 process.exit(code);

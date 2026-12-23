@@ -162,7 +162,7 @@ describe("a report longer than a pipe holds", () => {
 	writeFileSync(join(big, "src/Big.svelte"), `<p>1</p>\n<style>\n${rules}\n</style>\n`);
 	const BIN = join(PKG, "dist/bin/codeatlas-ui.js");
 	const sh = async (runtime: string, pipe: string) => {
-		const command = `"$0" "$1" lint --json | ${pipe}; echo "\n${"$"}{PIPESTATUS[0]}"`;
+		const command = `"$0" "$1" check --json | ${pipe}; echo "\n${"$"}{PIPESTATUS[0]}"`;
 		const p = Bun.spawn(["bash", "-c", command, runtime, BIN], { cwd: big, stderr: "pipe" });
 		const [out, err] = await Promise.all([
 			new Response(p.stdout).text(),
@@ -179,8 +179,8 @@ describe("a report longer than a pipe holds", () => {
 				const [all, head] = await Promise.all([sh(runtime, "cat"), sh(runtime, "head -c 10")]);
 				expect(all.report.length).toBeGreaterThan(300_000);
 				expect(JSON.parse(all.report).findings).toHaveLength(3000);
-				expect(all.code).toBe(1);
-				expect(head.code).toBe(1);
+				// The code of `check` with findings: a crash on the closed pipe is 1.
+				expect([all.code, head.code]).toEqual([2, 2]);
 				expect(head.err).not.toContain("EPIPE");
 			},
 			SLOW
