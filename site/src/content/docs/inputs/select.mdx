@@ -49,7 +49,7 @@ Spacing, label and hint typography and the typed text come from the shared field
   { name: "required", type: "boolean", default: "false", description: "Marks the field as required." },
   { name: "optional", type: "boolean", default: "false", description: "Shows \"(optional)\" (localized) after the label, as text that is part of the accessible name. Ignored with required." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the entire select." },
-  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Trigger height." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Trigger height." },
   { name: "class", type: "string", description: "Extra classes on the root." },
   { name: "onchange", type: "(value: string) => void", description: "Called when the selection changes." },
   { name: "onsave", type: "(value: string, signal: AbortSignal) => Promise<boolean | \"cancel\" | void>", description: "Autosave: saves each choice, shows Saving, Saved or an error with Try again, keeps the choice when refused; `\"cancel\"` (a declined confirmation) restores the saved choice with no status. See Autosave on TextField." },
