@@ -148,7 +148,7 @@ export function modalBlocks(el?: Element | null): boolean {
 
 const isClosing = (e: Entry) => e.opts.closing?.() === true;
 
-function topModal(): HTMLElement | undefined {
+export function topModal(): HTMLElement | undefined {
 	for (let i = stack.length - 1; i >= 0; i--)
 		if (stack[i].kind === "modal" && !isClosing(stack[i])) return stack[i].node;
 }

@@ -3,6 +3,7 @@
   import { toast as toastMessages } from '../../i18n/groups/toast.js';
   import { TOAST_MAX, toast, type ToastPosition } from '../../stores/toast.svelte.js';
   import { pageVisibility } from '../../stores/visibility.svelte.js';
+  import { overModal } from '../../primitives/over-modal.js';
   import ToastItem from './ToastItem.svelte';
   const t = useMessages(toastMessages);
 
@@ -37,6 +38,7 @@
     class={['ca-toaster', `ca-toaster--${stack.pos}`, {
       'ca-toaster--top': stack.pos.startsWith('top'), 'ca-toaster--inline': inline,
     }]}
+    {@attach inline ? undefined : overModal}
     role="region"
     aria-live="polite"
     aria-label={stack.pos === position ? t().toast.region : t().toast.regionAt(stack.pos)}
@@ -61,6 +63,15 @@
          bottom edge (BottomNav, StickyActions, a consent banner): --ca-float-bottom, written by the bar registry (#1591). */
       bottom: var(--ca-toaster-bottom, max(var(--ca-space-6), calc(var(--ca-float-bottom, 0px) + var(--ca-space-3))));
       right: var(--ca-space-6);
+      /* Over a modal it is a `[popover]` (over-modal.ts): not the browser's centred, bordered box. */
+      top: auto;
+      left: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      overflow: visible;
       z-index: var(--ca-z-snackbar);
       display: flex;
       flex-direction: column;
