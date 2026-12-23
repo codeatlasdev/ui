@@ -245,13 +245,19 @@ For per-scheme overrides prefer `overrides` in the theme object, which is emitte
   The `ca-*` BEM classes (`.ca-btn`, `.ca-dialog__body`, ...) are public API. Targeting them from app CSS is supported, and renaming one is a breaking change. Which ones, per component, along with its scoped variables and `data-*` hooks, is generated: `list_parts("Button")` in the MCP server, the `Parts` / `Variables` / `Data attributes` lines of the skill's `references/components/<Name>.md`, or `dist/parts.json`. A `ca-x-*` class and every `@keyframes` name is internal. `bunx @codeatlasdev/ui workarounds --strict` exits 1 when your CSS selects a `.ca-*` name that is not a stable part.
 </Callout>
 
-## The calm look
+## The look: calm or soft
 
 ```ts
-export const theme = { look: "calm" } satisfies ThemeOptions;
+export const theme = { look: "soft" } satisfies ThemeOptions;
 ```
 
-One switch: no brand colour on position. The brand stays on the main action and on real states. `init` writes it for a new app; an existing app keeps its look until it adds the line. To pin one component either way, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component).
+| `look` | What it does |
+|---|---|
+| unset | The brand colour marks position too: the active tab, outlined buttons, the current place in the shell. |
+| `"calm"` | No brand colour on position. The brand stays on the main action and on real states. |
+| `"soft"` | Calm, and told apart by tone instead of lines: no border on secondary buttons, tabs, segments, toggles, chips, alerts and cards. Ink marks what is selected, buttons are pills, a number label is in sentence case, and a field has one even edge at 3:1. |
+
+`init` writes `soft` for a new app; an existing app keeps its look until it adds the line. To pin one component to the brand, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius` and `components.field.variant` win over what `soft` picks, and so does any `--ca-*` token you set. In forced colors the components keep the edges of the default look.
 
 ## Component tokens
 
