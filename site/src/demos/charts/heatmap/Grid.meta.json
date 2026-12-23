@@ -1,0 +1,36 @@
+{
+	"summary": "A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.",
+	"use": "A goal grid or daily status strip where a click opens the detail.",
+	"spec": [
+		"`<MatrixGrid label=\"Daily goal\" rows={people} columns={days} />`",
+		"`cell={(r, c) => ({ tone, tip })}` returns the state of each cell",
+		"`legend` names the success, warning and error tones",
+		"`onselect={(r, c) => ...}` makes the cells buttons with arrow-key movement"
+	],
+	"tags": ["matrix-grid", "cohort", "day-strip", "goal", "status", "selection"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "chart",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["click"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["MatrixGrid"],
+		"aliases": ["cohort table", "day strip", "goal grid"],
+		"related": ["198", "200", "205"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}
