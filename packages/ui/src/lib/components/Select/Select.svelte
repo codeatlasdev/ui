@@ -426,13 +426,6 @@
       font-weight: var(--ca-font-weight-medium);
     }
 
-    .ca-sel__item-label {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     .ca-sel__check {
       color: var(--ca-brand-text);
       display: flex;
