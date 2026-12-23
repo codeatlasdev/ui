@@ -30,7 +30,7 @@ describe("test-run PATH", () => {
 		};
 		const bin = join(ROOT, "node_modules/.bin");
 		for (const n of [1, 2]) {
-			time(`true ${n}`, ["/bin/true"]);
+			time(`true ${n}`, ["/usr/bin/true"]);
 			time(`bun --version ${n}`, [process.execPath, "--version"]);
 			time(`bun -e 0 ${n}`, [process.execPath, "-e", "0"]);
 			time(`import caches ${n}`, [
@@ -40,7 +40,7 @@ describe("test-run PATH", () => {
 			]);
 			time(`sg direct ${n}`, [join(bin, "sg"), "--version"]);
 			time(`oxlint direct ${n}`, [join(bin, "oxlint"), "--version"], process.env as never);
-			time(`test-run true ${n}`, [process.execPath, SCRIPT, "/bin/true"]);
+			time(`test-run true ${n}`, [process.execPath, SCRIPT, "/usr/bin/true"]);
 			time(`test-run sg ${n}`, [process.execPath, SCRIPT, "sg", "--version"]);
 		}
 		console.log("DIAG load", require("node:os").loadavg().join(" "));
