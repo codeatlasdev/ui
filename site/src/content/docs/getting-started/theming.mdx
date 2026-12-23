@@ -257,7 +257,7 @@ export const theme = { look: "soft" } satisfies ThemeOptions;
 | `"calm"` | No brand colour on position. The brand stays on the main action and on real states. |
 | `"soft"` | Calm, and told apart by tone instead of lines: no border on secondary buttons, tabs, segments, toggles, chips, alerts and cards. Ink marks what is selected, buttons are pills, a number label is in sentence case, and a field has one even edge at 3:1. |
 
-`init` writes `soft` for a new app; an existing app keeps its look until it adds the line. To pin one component to the brand, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius` and `components.field.variant` win over what `soft` picks, and so does any `--ca-*` token you set. In forced colors the components keep the edges of the default look.
+`init` writes `soft` for a new app; an existing app keeps its look until it adds the line. To pin one component to the brand, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius` and `components.field.variant` win over what `soft` picks, and so does any `--ca-*` token you set. In forced colors the components keep the edges of the default look. A part of the page that shows another theme, a preview for example, turns `soft` off with `data-ca-look="off"`.
 
 ## Component tokens
 

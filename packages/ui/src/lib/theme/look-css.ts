@@ -47,11 +47,13 @@ const QUIET = ":is(.ca-btn, .ca-icon-btn)";
 
 /**
  * What no token reaches. The layer comes after the components and before the unlayered CSS of an app. Not in forced
- * colors: the components draw their own edges there.
+ * colors: the components draw their own edges there. It stops at `data-ca-look="off"`, for a part of a page that shows
+ * another theme (a preview); a browser without `@scope` keeps the calm look.
  */
 const SOFT_LAYER = `@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components, ca.look;
 @media not (forced-colors: active) {
 @layer ca.look {
+@scope (:root) to ([data-ca-look="off"]) {
 :is(.ca-btn--outlined, .ca-icon-btn--outlined):not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 12%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-tone)); border-color: transparent; }
 :is(.ca-btn--outlined, .ca-icon-btn--outlined):hover:not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 20%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-tone-hover)); }
 :is([data-style="solid"], [data-style="flat"]) ${QUIET}:is(.ca-btn--glass, .ca-icon-btn--glass):not(:disabled) { background: var(--ca-surface-raised); border-color: transparent; box-shadow: none; }
@@ -66,6 +68,7 @@ const SOFT_LAYER = `@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials
 .ca-alert:not(.ca-alert--banner) { padding: var(--ca-space-4); border-radius: var(--ca-radius-lg); }
 .ca-alert__bar { display: none; }
 .ca-stat__label { text-transform: none; letter-spacing: normal; }
+}
 }
 }`;
 

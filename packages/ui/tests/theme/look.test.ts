@@ -46,6 +46,10 @@ describe("look: soft (#2777)", () => {
 		expect(soft).toMatch(/@media not \(forced-colors: active\) \{\s*@layer ca\.look/);
 	});
 
+	it("stops at a part of the page that shows another theme", () => {
+		expect(soft).toContain('@scope (:root) to ([data-ca-look="off"])');
+	});
+
 	it("keeps a choice the theme makes", () => {
 		const own = themeCSS(
 			defineTheme({
