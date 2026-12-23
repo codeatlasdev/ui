@@ -34,6 +34,26 @@ A record with thirty fields is a wall of boxes when every field is always open. 
 
 `createDirtyGuard(() => dirty, { onstay })` is for a tab switch, an in-app navigation or a closing panel. `guard.leave(go)` runs `go` at once when nothing is unsaved; otherwise it opens "Discard unsaved changes?" (render `<DirtyGuardDialog {guard} />` once) and runs `go` only on Discard. Keep editing closes it and calls `onstay`, for example `section.focus()`. While dirty the browser's own `beforeunload` prompt is on too.
 
+## A whole page in SvelteKit
+
+For a page or a dialog with unsaved edits, one tag does it: it holds navigations while `when` is true, asks "Discard unsaved changes?", replays the navigation (Back included) on Discard, and turns on the browser's prompt for close and reload. There is no `beforeNavigate` to write.
+
+```svelte
+<script>
+  import { UnsavedGuard } from "@codeatlasdev/ui/kit";
+  let dirty = $state(false);
+</script>
+
+<UnsavedGuard when={dirty} />
+<!-- Tabs and filters in the query of the same page pass: -->
+<UnsavedGuard when={dirty} stayOnPath="/products/42" />
+```
+
+<Props for="UnsavedGuard" rows={[
+  { name: "when", type: "boolean", description: "There are unsaved edits." },
+  { name: "stayOnPath", type: "string", description: "A pathname whose own navigations pass." },
+]} />
+
 <Props for="EditableSection" rows={[
   { name: "title", type: "string", description: "Heading and the name of the Edit button." },
   { name: "values", type: "Record<string, unknown>", description: "The saved data." },

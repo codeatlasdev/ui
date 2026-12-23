@@ -1,53 +1,10 @@
 // ─── Release watcher: a new version is out, reload safely, recover from a missing chunk ──────────
 
 import { claimChunkReload, isChunkLoadError } from "./chunk-error.js";
+import { clearFormDirty, isFormDirty, trackEdits } from "./form-dirty.js";
 import { SKIP_WAITING } from "./worker.js";
 
-export { claimChunkReload, isChunkLoadError };
-
-const DIRTY_ATTR = "data-ca-dirty";
-const edited = new Set<Element>();
-let tracking = false;
-
-const isControl = (el: EventTarget | null): el is HTMLElement =>
-	el instanceof HTMLElement &&
-	(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
-
-/** Starts the one document listener that remembers which forms the user has edited. */
-function trackEdits() {
-	if (tracking || typeof document === "undefined") return;
-	tracking = true;
-	const mark = (e: Event) => {
-		if (isControl(e.target)) edited.add(e.target.closest("form") ?? e.target);
-	};
-	document.addEventListener("input", mark, true);
-	document.addEventListener("change", mark, true);
-	// A submitted or reset form holds nothing the user would lose.
-	const clear = (e: Event) => void edited.delete(e.target as Element);
-	document.addEventListener("submit", clear, true);
-	document.addEventListener("reset", clear, true);
-}
-
-/**
- * Whether the user has typed into a form (or other field) on this page and not submitted it, or an element
- * carries `data-ca-dirty` (set it from your own state for a form the browser cannot see, such as a rich text
- * editor). A reload while this is true loses their work.
- */
-export function isFormDirty(): boolean {
-	if (typeof document === "undefined") return false;
-	// Edits are only seen from the first call on: call it (or start `releaseWatch`) before the user types.
-	trackEdits();
-	for (const el of edited) if (!el.isConnected) edited.delete(el);
-	return (
-		edited.size > 0 ||
-		document.querySelector(`[${DIRTY_ATTR}]:not([${DIRTY_ATTR}="false"])`) !== null
-	);
-}
-
-/** Forgets every edit tracked so far (tests, or after your own save that bypasses `submit`). */
-export function clearFormDirty(): void {
-	edited.clear();
-}
+export { claimChunkReload, clearFormDirty, isChunkLoadError, isFormDirty };
 
 export interface ChunkRecoveryOptions {
 	/** Reloads the page. @default `location.reload()` */
@@ -69,38 +26,41 @@ export interface ChunkRecoveryOptions {
 export function recoverFromChunkErrors(options: ChunkRecoveryOptions = {}): () => void {
 	if (typeof window === "undefined") return () => {};
 	trackEdits();
-	const reload = options.reload ?? (() => location.reload());
+	const { reload = () => location.reload() } = options;
 	/** `true` when the error was ours to handle and the page is being reloaded or the user warned. */
 	const handle = (error: unknown): boolean => {
 		if (!isChunkLoadError(error)) return false;
-		if (isFormDirty()) {
-			options.onBlocked?.();
-			return true;
-		}
-		if (!claimChunkReload(options.storage, options.claimWindowMs)) return false;
-		reload();
+		if (isFormDirty()) options.onBlocked?.();
+		else if (claimChunkReload(options.storage, options.claimWindowMs)) reload();
+		else return false;
 		return true;
 	};
-	const onPreload = (e: Event) => {
-		if (handle((e as Event & { payload?: unknown }).payload)) e.preventDefault();
-	};
-	const onRejection = (e: PromiseRejectionEvent) => void handle(e.reason);
-	const onError = (e: ErrorEvent) => void handle(e.error ?? e.message);
-	addEventListener("vite:preloadError", onPreload);
-	addEventListener("unhandledrejection", onRejection);
-	addEventListener("error", onError);
-	return () => {
-		removeEventListener("vite:preloadError", onPreload);
-		removeEventListener("unhandledrejection", onRejection);
-		removeEventListener("error", onError);
-	};
+	const listening = new AbortController();
+	const on = (type: string, caught: (e: any) => unknown) =>
+		addEventListener(
+			type,
+			(e) => {
+				// Vite throws a preload error nobody prevented; the other two are only read.
+				if (handle(caught(e)) && type[0] === "v") e.preventDefault();
+			},
+			listening
+		);
+	on("vite:preloadError", (e) => e.payload);
+	on("unhandledrejection", (e) => e.reason);
+	on("error", (e) => e.error ?? e.message);
+	return () => listening.abort();
 }
 
 export interface ReleaseWatchOptions {
 	/** Minutes between checks while the tab stays open; it also checks on start, when the tab becomes visible and when the network returns. @default 30 */
 	intervalMinutes?: number;
-	/** For an app with no service worker: resolves `true` when a newer build is out (a version file, or SvelteKit's `updated.check()`). */
-	poll?: () => boolean | Promise<boolean>;
+	/**
+	 * Asks your server, with or without a service worker: resolves `true` when a newer build is out (a version
+	 * file, or SvelteKit's `updated.check()`), `"required"` when the running build is too old to keep using.
+	 */
+	poll?: () => boolean | "required" | Promise<boolean | "required">;
+	/** How long a required update is only offered before `required` turns on and `UpdateNotice` blocks. @default 30_000 */
+	graceMs?: number;
 	/** Reload the page once on a chunk error (see `recoverFromChunkErrors`). @default true */
 	recoverChunks?: boolean;
 	/** See `ChunkRecoveryOptions.claimWindowMs`. */
@@ -114,6 +74,8 @@ export interface ReleaseWatchOptions {
 export interface ReleaseWatch {
 	/** A newer version is waiting: show `UpdateNotice`. */
 	readonly ready: boolean;
+	/** The running build is too old and the grace period is over: `UpdateNotice` shows a dialog that cannot be dismissed. */
+	readonly required: boolean;
 	/** The user has unsaved edits: reloading would lose them. */
 	readonly dirty: boolean;
 	/** Asks the browser for a newer worker now. */
@@ -135,17 +97,20 @@ export interface ReleaseWatch {
  */
 export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 	let ready = $state(false);
+	let required = $state(false);
+	let grace: ReturnType<typeof setTimeout> | undefined;
 	const inert = typeof window === "undefined" || typeof navigator === "undefined";
 	if (inert) {
 		return {
 			ready: false,
+			required: false,
 			dirty: false,
 			check: async () => {},
 			apply: async () => "blocked",
 			stop() {},
 		};
 	}
-	const reload = options.reload ?? (() => location.reload());
+	const { reload = () => location.reload() } = options;
 	const sw = navigator.serviceWorker as ServiceWorkerContainer | undefined;
 	let watching: ServiceWorkerRegistration | undefined;
 	trackEdits();
@@ -173,7 +138,10 @@ export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 				await reg.update();
 				if (reg.waiting && sw?.controller) ready = true;
 			}
-			if (options.poll && (await options.poll())) ready = true;
+			const answer = await options.poll?.();
+			if (answer) ready = true;
+			if (answer === "required")
+				grace ??= setTimeout(() => (required = true), options.graceMs ?? 30_000);
 		} catch {
 			// Offline or the worker script is unreachable: the next wake asks again.
 		}
@@ -192,23 +160,25 @@ export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 	const onWake = () => {
 		if (document.visibilityState === "visible") void check();
 	};
-	const onOnline = () => void check();
-	document.addEventListener("visibilitychange", onWake);
-	addEventListener("online", onOnline);
+	const listening = new AbortController();
+	document.addEventListener("visibilitychange", onWake, listening);
+	addEventListener("online", () => void check(), listening);
 	const timer = setInterval(() => void check(), (options.intervalMinutes ?? 30) * 60_000);
 	const stopChunks =
-		options.recoverChunks === false
-			? () => {}
-			: recoverFromChunkErrors({
-					reload,
-					onBlocked: () => (ready = true),
-					claimWindowMs: options.claimWindowMs,
-				});
+		options.recoverChunks !== false &&
+		recoverFromChunkErrors({
+			reload,
+			onBlocked: () => (ready = true),
+			claimWindowMs: options.claimWindowMs,
+		});
 	void check();
 
 	return {
 		get ready() {
 			return ready;
+		},
+		get required() {
+			return required;
 		},
 		get dirty() {
 			return isFormDirty();
@@ -217,9 +187,9 @@ export function releaseWatch(options: ReleaseWatchOptions = {}): ReleaseWatch {
 		apply,
 		stop() {
 			clearInterval(timer);
-			document.removeEventListener("visibilitychange", onWake);
-			removeEventListener("online", onOnline);
-			stopChunks();
+			clearTimeout(grace);
+			listening.abort();
+			if (stopChunks) stopChunks();
 		},
 	};
 }

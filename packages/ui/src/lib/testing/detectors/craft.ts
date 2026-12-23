@@ -16,6 +16,7 @@
  * | `contrast-text` | text under 4.5:1 (3:1 when large) against what is painted behind it (#2416) |
  * | `accessible-name` | a button, a link, a field or an image with no name for a screen reader (#2416) |
  * | `lone-action` | a phone's first row under the bar that is one small button (#2416) |
+ * | `stacked-fields` | filters stacked at full width on a wide screen (#2609) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -51,6 +52,7 @@ const IN_PAGE: (() => Promise<{ craftInPage: () => Finding[]; setup?: () => void
 	() => import("./contrast-text.js"),
 	() => import("./accessible-name.js"),
 	() => import("./lone-action.js"),
+	() => import("./stacked-fields.js"),
 ];
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
@@ -58,13 +60,13 @@ export async function detectCraft(
 	target: Window | PlaywrightPageLike,
 	options: CraftOptions = {}
 ): Promise<Finding[]> {
-	const only = askedDetectors(options.only, CRAFT_DETECTORS);
+	const known: readonly string[] = CRAFT_DETECTORS;
+	const only = askedDetectors(options.only, known) ?? known;
 	const run = runnerFor(pageOf(target));
 	await run(installSelector);
 	const out: Finding[] = [];
-	for (const [i, name] of CRAFT_DETECTORS.entries()) {
-		if (only && !only.includes(name)) continue;
-		const m = await IN_PAGE[i]();
+	for (const name of only) {
+		const m = await IN_PAGE[known.indexOf(name)]();
 		if (m.setup) await run(m.setup);
 		out.push(...(await run(m.craftInPage)));
 	}

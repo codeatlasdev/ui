@@ -128,20 +128,13 @@ colorScheme.setStyle("glass");
 
 ### The liquid recipe
 
-`liquid` is one of the design recipes: glass surfaces over a three-hue mesh, glow on selected states, round corners (10px controls), 2px icons, bold headings and hue-tinted shadows. It is what earlier versions looked like and is opt-in:
+The glass look of earlier versions, opt-in; what it sets: [The liquid recipe](/docs/foundation/materials/#the-liquid-recipe).
 
 ```ts
-import { designStyle } from "@codeatlasdev/ui/vite";
-import type { ThemeOptions } from "@codeatlasdev/ui/vite";
+import { designStyle } from "@codeatlasdev/ui/vite"; // not the root or /kit: they pull in Svelte files Node cannot load
 
-export const theme: ThemeOptions = designStyle("liquid", {
-  presets: [{ id: "acme", color: "#2563eb" }],
-  defaultPreset: "acme",
-  defaultScheme: "dark",
-});
+export const theme = designStyle("liquid", { defaultScheme: "dark" });
 ```
-
-`designStyle("default")` is the default recipe (solid). `designStyle`, `DESIGN_STYLES` and `mergeTheme` are plain data, so a `theme.ts` shared with `vite.config` imports them in Node from `@codeatlasdev/ui/vite` (`@codeatlasdev/ui/astro` exports them too). The root and `@codeatlasdev/ui/kit` also export them, but they pull in Svelte files that `vite.config` cannot load. To migrate an app that relied on the old defaults, use `designStyle("liquid", { ... })`, or set `defaultStyle: "glass"` yourself.
 
 ### Other design styles
 

@@ -682,7 +682,7 @@ Tokens, set on `.ca-annot`: `--ca-annot-ink` (the cursor ring and the text box b
 
 ## Offline (UpdateNotice, ConnectionStatus, SendState) (`@codeatlasdev/ui/offline`)
 
-`.ca-connection-status` `.ca-connection-status__line` `.ca-send-state` `.ca-send-state__text` `.ca-update-notice` `.ca-update-notice__actions` `.ca-update-notice__text`
+`.ca-connection-status__line` `.ca-connection-status` `.ca-send-state__text` `.ca-send-state` `.ca-update-notice__actions` `.ca-update-notice__required` `.ca-update-notice__text` `.ca-update-notice`
 
 `UpdateNotice` and `ConnectionStatus` are an `Alert`: the root also carries `.ca-alert` and its severity class. `SendState` carries `.ca-send-state--sending` or `.ca-send-state--failed`.
 

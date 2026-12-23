@@ -40,4 +40,6 @@ export {
 	releaseWatch,
 } from "./release.svelte.js";
 export { default as SendState } from "./SendState.svelte";
+export type { UseEventStreamOptions } from "./use-event-stream.svelte.js";
+export { useEventStream } from "./use-event-stream.svelte.js";
 export { default as UpdateNotice } from "./UpdateNotice.svelte";

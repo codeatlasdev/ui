@@ -1,3 +1,4 @@
+import { craftScreen } from "./craft-screen.js";
 import type { RuleTopic } from "./types.js";
 
 /** The slips a person sees at once and no standard names: the detectors of `detectCraft`. */
@@ -12,8 +13,8 @@ export const craft: RuleTopic = {
 			title: "A word or a number is never cut in two",
 			check:
 				"No plain word or number is painted on two lines without a hyphen. An address, a token and a word past 24 letters may break.",
-			why: '"Ativ / o" and "0,017 / 9" stop the eye, and a number cut between its digits can be read as another.',
-			fix: "Use `overflow-wrap: break-word`, not `anywhere`: that one lets a table or a grid shrink the box to one letter. Then widen the column, shorten the label, or stack the row.",
+			why: '"Ativ / o" and "0,017 / 9" stop the eye, and a cut number reads as another.',
+			fix: "Use `overflow-wrap: break-word`: `anywhere` lets a table or a grid shrink the box to one letter. Then widen the column, shorten the label, or stack the row.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -25,7 +26,7 @@ export const craft: RuleTopic = {
 			title: "No control wears the browser's own look",
 			check:
 				"No visible button or field has the browser's `outset` or `inset` border, and no button its gray fill.",
-			why: "The gray bevel is a page before anyone styled it: it reads as broken, and changes with every browser.",
+			why: "It reads as a page nobody styled, and changes with every browser.",
 			fix: "Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count).",
 			strength: "heuristic",
 			sources: [],
@@ -76,7 +77,7 @@ export const craft: RuleTopic = {
 			title: "A bar keeps its text inside it",
 			check:
 				"No text of a `nav` or an `aside` is painted past its side. The audit folds a `SidebarNav` too.",
-			why: "A wordmark over the page means nobody looked at the sidebar folded.",
+			why: "Nobody saw the sidebar folded.",
 			fix: "Draw the mark only while `collapsed`, which `brand`, `context`, `railTop` and `railBottom` receive.",
 			strength: "heuristic",
 			sources: [],
@@ -88,7 +89,7 @@ export const craft: RuleTopic = {
 			id: "zero-wall",
 			title: "Nothing yet is said once",
 			check: "Two or more numbers do not all read zero beside an empty chart.",
-			why: "It is the first thing a person sees after creating something, and looks like a failure.",
+			why: "After creating something, it looks like a failure.",
 			fix: "Until the first event, show one `EmptyState` with the next step in place of both, or in the chart's `emptyState`.",
 			strength: "heuristic",
 			sources: [],
@@ -109,41 +110,6 @@ export const craft: RuleTopic = {
 			checkable: "dom",
 			detector: "colorless-screen",
 		},
-		{
-			id: "mixed-language",
-			title: "One screen, one language",
-			check: "Buttons, labels, tabs and titles are in one language, the one `<html lang>` names.",
-			why: "A leftover word looks unfinished, and a screen reader mispronounces the page under a wrong `lang`.",
-			fix: "Translate it, or set `lang` on `<html>` and `locale` on `I18nProvider`. A quote gets its own `lang`.",
-			strength: "heuristic",
-			sources: [],
-			severity: "warn",
-			checkable: "dom",
-			detector: "mixed-language",
-		},
-		{
-			id: "accessible-name",
-			title: "Controls and images have a name",
-			check: "Buttons, links, fields and images have an accessible name.",
-			why: "A screen reader says only “button”.",
-			fix: "`aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`.",
-			strength: "heuristic",
-			sources: [],
-			severity: "error",
-			checkable: "dom",
-			detector: "accessible-name",
-		},
-		{
-			id: "lone-action",
-			title: "A phone's first row is not one button",
-			check: "Under 600px, no lone button in the row below the bar.",
-			why: "It spends a row on one button.",
-			fix: "`icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar.",
-			strength: "heuristic",
-			sources: [],
-			severity: "warn",
-			checkable: "dom",
-			detector: "lone-action",
-		},
+		...craftScreen,
 	],
 };

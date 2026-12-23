@@ -68,6 +68,7 @@
 	"detectors: contrast-text": 2908,
 	"detectors: accessible-name": 1214,
 	"detectors: lone-action": 1278,
+	"detectors: stacked-fields": 636,
 	"detectors: focus-after-tap": 1048,
 	"detectors: tap-guard": 404,
 	"./testing/detectors/opt-in": 3965,

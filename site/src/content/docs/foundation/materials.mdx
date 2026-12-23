@@ -47,6 +47,23 @@ export const theme: ThemeOptions = {
 
 Overlays carry text, so `overlayFill` is measured: the build (`caThemePlugin`, `caUI`, `codeatlas-ui theme check`) composites the text colours over the fill on a white and a black page and reports a ratio under 4.5:1 with the scheme, the preset and the measured value. `0.94` holds in every built-in preset; `0.8` does not in dark.
 
+## The liquid recipe
+
+`liquid` is one of the design recipes: glass surfaces over a three-hue mesh, glow on selected states, round corners (10px controls), 2px icons, bold headings and hue-tinted shadows. It is what earlier versions looked like and is opt-in:
+
+```ts
+import { designStyle } from "@codeatlasdev/ui/vite";
+import type { ThemeOptions } from "@codeatlasdev/ui/vite";
+
+export const theme: ThemeOptions = designStyle("liquid", {
+  presets: [{ id: "acme", color: "#2563eb" }],
+  defaultPreset: "acme",
+  defaultScheme: "dark",
+});
+```
+
+`designStyle("default")` is the default recipe (solid). `designStyle`, `DESIGN_STYLES` and `mergeTheme` are plain data, so a `theme.ts` shared with `vite.config` imports them in Node from `@codeatlasdev/ui/vite` (or `/astro`). To migrate an app that relied on the old defaults, use `designStyle("liquid", { ... })`, or set `defaultStyle: "glass"` yourself.
+
 ## A neutral flat theme
 
 `defaultStyle: "flat"` has no blur, no glass fill and no material shadow: surfaces are separated by hairlines, dividers darken on hover and take the brand colour only while dragged or focused. `paper: "mesh"` draws only under `glass` and `frosted`, so keep `paper: "plain"` here. For a neutral look, an off-white light scheme and a graphite (not navy) dark one, set the surfaces and keep the brand for actions and focus:

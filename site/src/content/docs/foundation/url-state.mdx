@@ -62,3 +62,26 @@ What it guarantees:
 ]} />
 
 `readUrlState(schema, params)` and `writeUrlState(schema, params, patch)` are the same rules as pure functions, for a server `load` or a test: `writeUrlState` returns the next params, whether anything `changed`, and whether the change should `replace` the history entry.
+
+## A panel in the URL
+
+A panel whose open state lives in the URL (a record beside a list, shareable) is `useUrlPanel`: one history entry per open, Back closes it, closing keeps the list's scroll, and a directly opened link closes without leaving the app. Open it with `link(id)` or `show(id)`, not with a `goto` of your own.
+
+```svelte
+<script>
+  import { useUrlPanel } from "@codeatlasdev/ui/kit";
+  const order = useUrlPanel("order");
+</script>
+
+<a {...order.link("42")}>Order 42</a>
+<Drawer {...order.props} title="Order">{#if order.value}<Order id={order.value} />{/if}</Drawer>
+```
+
+To change the URL while a Dialog or Drawer is open (select the saved record, replace the entry), use `closeThenGoto`: it gives the overlay's history entry back and then calls `goto` with your options. A plain `goto` is replayed without them.
+
+```ts
+import { closeThenGoto } from "@codeatlasdev/ui/kit";
+
+await closeThenGoto(`?id=${id}`, { replace: true, reset: false }); // SvelteKit 2: replaceState, noScroll
+open = false;
+```

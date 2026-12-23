@@ -113,6 +113,16 @@ Watches for a new release. It asks the service worker for an update on start, ea
 function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 ```
 
+## useEventStream
+
+`import { useEventStream } from "@codeatlasdev/ui/offline"`
+
+Server-sent events for a component: reconnects like `createEventStream`, closes on destroy and reopens when `url`, `enabled`, `credentials` or `cursor` change. Handlers may change freely. Call during component init.
+
+```ts
+function useEventStream(options: () => UseEventStreamOptions): { readonly state: EventStreamState; readonly connected: boolean; }
+```
+
 ## Types
 
 | Type | Declaration | Notes |
@@ -125,7 +135,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `EventStream` | `interface EventStream { readonly state: EventStreamState; readonly cursor: string \| undefined; close(): void; }` |  |
 | `EventStreamError` | `interface EventStreamError { status?: number; fatal: boolean; }` |  |
 | `EventStreamMessage` | `interface EventStreamMessage { event: string; data: string; id?: string; }` |  |
-| `EventStreamOptions` | `interface EventStreamOptions { url: string \| URL; cursor?: string; cursorParam?: string; headers?: HeadersInit \| (() => HeadersInit \| Promise<HeadersInit>); onEvent: (message: EventStreamMessage) => void; onState?: (state: EventStreamState) => void; onError?: (error: EventStreamError) => void; poll?: () => unknown \| Promise<unknown>; pollMs?: number; baseDelayMs?: number; maxDelayMs?: number; jitterMs?: number; idleMs?: number; stopOn?: readonly number[]; fetch?: (input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>; random?: () => number; }` |  |
+| `EventStreamOptions` | `interface EventStreamOptions { url: string \| URL; cursor?: string; cursorParam?: string; headers?: HeadersInit \| (() => HeadersInit \| Promise<HeadersInit>); onEvent: (message: EventStreamMessage) => void; onState?: (state: EventStreamState) => void; onError?: (error: EventStreamError) => void; poll?: () => unknown \| Promise<unknown>; pollMs?: number; baseDelayMs?: number; maxDelayMs?: number; jitterMs?: number; idleMs?: number; stopOn?: readonly number[]; credentials?: RequestCredentials; fetch?: (input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>; random?: () => number; }` |  |
 | `EventStreamState` | `type EventStreamState = \| "connecting" \| "live" \| "reconnecting" \| "polling" \| "offline" \| "closed";` |  |
 | `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; destroy(): void; }` |  |
 | `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; }` |  |
@@ -135,8 +145,9 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `PushFlowOptions` | `interface PushFlowOptions { api: PushApi; registration?: () => Promise<PushRegistration \| undefined>; permission?: { get(): NotificationPermission; request(): Promise<NotificationPermission> }; }` |  |
 | `PushRegistration` | `interface PushRegistration { pushManager: { getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }; }` | The part of `ServiceWorkerRegistration` the flow uses. |
 | `PushState` | `type PushState = "unsupported" \| "idle" \| "subscribing" \| "subscribed" \| "denied" \| "error";` | Where the flow is: - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app). - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button. - `subscribing`: the browser prompt or the server call is open. - `subscribed`: the browser has a subscription. The server is asked only by `enable()`: see it to save again. - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`. - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again. |
-| `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
-| `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| Promise<boolean>; recoverChunks?: boolean; claimWindowMs?: number; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
+| `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly required: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
+| `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| "required" \| Promise<boolean \| "required">; graceMs?: number; recoverChunks?: boolean; claimWindowMs?: number; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
+| `UseEventStreamOptions` | `interface UseEventStreamOptions extends Omit<EventStreamOptions, "onEvent"> { events?: Record<string, (data: string, message: EventStreamMessage) => void>; onEvent?: EventStreamOptions["onEvent"]; enabled?: boolean; }` |  |
 
 ### ChatStream
 
@@ -220,6 +231,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | `jitterMs?` | `number` | Random delay (0 to this) added to each reconnect, so a thousand clients do not return together. @default 1500 |
 | `idleMs?` | `number` | No bytes (events or `:` heartbeats) for this long means the connection is dead: reconnect. @default 45_000 |
 | `stopOn?` | `readonly number[]` | Statuses that end the stream for good. @default [401, 403] |
+| `credentials?` | `RequestCredentials` | Cookies: `"include"` sends them to another origin. @default the fetch default, `"same-origin"` |
 | `fetch?` | `(input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>` |  |
 | `random?` | `() => number` |  |
 
@@ -294,6 +306,7 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | Field | Type | Notes |
 |---|---|---|
 | `ready` | `boolean` | A newer version is waiting: show `UpdateNotice`. |
+| `required` | `boolean` | The running build is too old and the grace period is over: `UpdateNotice` shows a dialog that cannot be dismissed. |
 | `dirty` | `boolean` | The user has unsaved edits: reloading would lose them. |
 | `check` | `() => Promise<void>` | Asks the browser for a newer worker now. |
 | `apply` | `(options?: { force?: boolean }) => Promise<"reloading" \| "blocked">` | Takes the new version: tells the waiting worker to activate and reloads once it controls the page. With unsaved edits it does nothing and resolves `"blocked"` until `force` is true. |
@@ -304,8 +317,17 @@ function releaseWatch(options?: ReleaseWatchOptions): ReleaseWatch
 | Field | Type | Notes |
 |---|---|---|
 | `intervalMinutes?` | `number` | Minutes between checks while the tab stays open; it also checks on start, when the tab becomes visible and when the network returns. @default 30 |
-| `poll?` | `() => boolean \| Promise<boolean>` | For an app with no service worker: resolves `true` when a newer build is out (a version file, or SvelteKit's `updated.check()`). |
+| `poll?` | `() => boolean \| "required" \| Promise<boolean \| "required">` | Asks your server, with or without a service worker: resolves `true` when a newer build is out (a version file, or SvelteKit's `updated.check()`), `"required"` when the running build is too old to keep using. |
+| `graceMs?` | `number` | How long a required update is only offered before `required` turns on and `UpdateNotice` blocks. @default 30_000 |
 | `recoverChunks?` | `boolean` | Reload the page once on a chunk error (see `recoverFromChunkErrors`). @default true |
 | `claimWindowMs?` | `number` | See `ChunkRecoveryOptions.claimWindowMs`. |
 | `registration?` | `ServiceWorkerRegistration` | The registration to watch. @default the one `navigator.serviceWorker.getRegistration()` returns |
 | `reload?` | `() => void` | Reloads the page. @default `location.reload()` |
+
+### UseEventStreamOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `events?` | `Record<string, (data: string, message: EventStreamMessage) => void>` | Handlers by `event:` name (`"message"` when the server sent none). Each gets the `data` text. |
+| `onEvent?` | `EventStreamOptions["onEvent"]` | Every event, whatever its name. |
+| `enabled?` | `boolean` | `false` keeps the connection closed. @default true |

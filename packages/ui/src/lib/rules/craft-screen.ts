@@ -1,0 +1,53 @@
+import type { Rule } from "./types.js";
+
+/** The craft rules that judge what a screen says and offers, more than how one box is painted. */
+export const craftScreen: Rule[] = [
+	{
+		id: "mixed-language",
+		title: "One screen, one language",
+		check: "Buttons, labels, tabs and titles are in one language, the one `<html lang>` names.",
+		why: "A leftover word looks unfinished and is misread aloud.",
+		fix: "Translate it, or set `lang` on `<html>` and `locale` on `I18nProvider`. A quote gets its own `lang`.",
+		strength: "heuristic",
+		sources: [],
+		severity: "warn",
+		checkable: "dom",
+		detector: "mixed-language",
+	},
+	{
+		id: "accessible-name",
+		title: "Controls and images have a name",
+		check: "Buttons, links, fields and images have an accessible name.",
+		why: "A screen reader says only “button”.",
+		fix: "`aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`.",
+		strength: "heuristic",
+		sources: [],
+		severity: "error",
+		checkable: "dom",
+		detector: "accessible-name",
+	},
+	{
+		id: "lone-action",
+		title: "A phone's first row is not one button",
+		check: "Under 600px, no lone button in the row below the bar.",
+		why: "It spends a row on one button.",
+		fix: "`icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar.",
+		strength: "heuristic",
+		sources: [],
+		severity: "warn",
+		checkable: "dom",
+		detector: "lone-action",
+	},
+	{
+		id: "stacked-fields",
+		title: "Filters sit in a row",
+		check: "At 900px or more, loose fields do not stack at full width.",
+		why: "The list falls below the fold.",
+		fix: "`Toolbar`, `FilterBar` or `filters` of `PageShell`.",
+		strength: "heuristic",
+		sources: [],
+		severity: "warn",
+		checkable: "dom",
+		detector: "stacked-fields",
+	},
+];

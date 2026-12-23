@@ -15,6 +15,8 @@
   import { onMount } from 'svelte';
   import { type OverlayBridge, bridgeOverlaysToHistory } from '../utils/overlay-history.js';
   import { trackNavigation } from './navigation-depth.js';
+  import { onOverlayUnwind } from './overlay-navigation.js';
+  import { devWarn } from '../utils/dev-warn.js';
 
   interface OverlayPageState {
     caOverlays?: number;
@@ -38,11 +40,25 @@
     bridge = bridgeOverlaysToHistory({
       push: (n) => pushState('', { caOverlays: n } as App.PageState),
     });
+    const offUnwind = onOverlayUnwind(unwind);
     return () => {
+      offUnwind();
       bridge?.();
       bridge = undefined;
     };
   });
+
+  /** Gives the overlay entries back and waits until Kit is on the page's own entry. */
+  async function unwind() {
+    if (!bridge || bridge.entries() === 0) return;
+    // Back to the page's entry is a state change for Kit, not a navigation: wait until Kit has applied
+    // it (a second at most) before anything navigates from that entry.
+    const { promise: settled, resolve } = Promise.withResolvers<void>();
+    onPageEntry = resolve;
+    setTimeout(resolve, 1000);
+    await bridge.unwind();
+    await settled;
+  }
 
   // A navigation started while layers are open (a link inside a dialog, `goto`) would leave the
   // overlay entries under the new page. Cancel it, unwind them in one traversal, then re-issue it.
@@ -51,13 +67,11 @@
     // A same-URL state update is not a page change.
     if (to.url.href === location.href) return;
     cancel();
+    // Kit hands this hook the target and never the options of the `goto`, so the replay cannot keep them (#2518).
+    if (type === 'goto')
+      devWarn('overlay-goto', 'goto() while an overlay is open is replayed without its options (replace, scroll, focus, state): use closeThenGoto(url, options) from @codeatlasdev/ui/kit');
     const target = to.url.href;
-    // Back to the page's entry is a state change for Kit, not a navigation: wait until Kit has applied
-    // it (a second at most), then navigate from that entry.
-    const { promise: settled, resolve } = Promise.withResolvers<void>();
-    onPageEntry = resolve;
-    setTimeout(resolve, 1000);
-    void bridge.unwind().then(() => settled).then(() => goto(target));
+    void unwind().then(() => goto(target));
   });
 
   afterNavigate((nav) => {
