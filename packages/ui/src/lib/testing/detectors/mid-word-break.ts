@@ -4,7 +4,7 @@
  * then counts every letter as a place to break, and gives the column's width away.
  *
  * Only a plain word (letters of an alphabet that writes words apart) or a number counts. An address, a token, a hash
- * or a word past 24 letters has to break somewhere. `hyphens: auto` is skipped: the page cannot read whether the
+ * or a word past 24 letters has to break somewhere, and so does code (#2608). `hyphens: auto` is skipped: the page cannot read whether the
  * browser painted the hyphen.
  *
  * It runs in the page (`page.evaluate` sends only this function's source), so it uses nothing from outside.
@@ -31,14 +31,19 @@ export function craftInPage(): Finding[] {
 	for (let n = walk.nextNode(); n; n = walk.nextNode()) {
 		const el = n.parentElement;
 		const text = n.nodeValue ?? "";
-		if (!el || named.has(el) || !text.trim() || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.tagName))
+		if (
+			!el ||
+			named.has(el) ||
+			!text.trim() ||
+			el.closest("script,style,textarea,code,pre,kbd,samp")
+		)
 			continue;
 		range.selectNodeContents(n);
 		if (lines() < 2) continue;
 		const cs = getComputedStyle(el);
 		if (cs.hyphens === "auto" || /^(vertical|sideways)/.test(cs.writingMode) || !w.__caSeen(el))
 			continue;
-		for (const m of text.matchAll(/[^\s\u200b\u00ad/\-–—]+/g)) {
+		for (const m of text.matchAll(/\S+:\/\/\S+|[^\s\u200b\u00ad/\-–—]+/g)) {
 			const word = m[0].replace(/^[("'“‘¿¡[]+|[)"'”’\].,;:!?…]+$/g, "");
 			if (!WORD.test(word)) continue;
 			const from = m.index + m[0].indexOf(word);

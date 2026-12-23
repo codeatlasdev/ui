@@ -17,21 +17,23 @@ Object.defineProperty(window, "innerWidth", { value: 1280, configurable: true })
 Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
 afterEach(() => document.body.replaceChildren());
 
-const shell = (surface: string) =>
-	(document.body.innerHTML = `<main data-r="0 0 1280 800" style="opacity:1"><p data-r="0 0 1280 24" style="opacity:1">Tabs</p><div data-r="0 24 1280 752" style="opacity:1"${surface}></div><p data-r="0 776 1280 24" style="opacity:1">Status</p></main>`);
+/** One screen (800 px), or a page of `height`: tabs at the top, a status line at the bottom, the region between them. */
+const shell = (surface: string, height = 800) =>
+	(document.body.innerHTML = `<main data-r="0 0 1280 ${height}" style="opacity:1"><p data-r="0 0 1280 24" style="opacity:1">Tabs</p><div data-r="0 24 1280 ${height - 48}" style="opacity:1"${surface}></div><p data-r="0 ${height - 24} 1280 24" style="opacity:1">Status</p></main>`);
 
 describe("a declared blank surface (#1797)", () => {
-	it("is a hole for empty-band and dead-area when undeclared", async () => {
+	it("is a hole when undeclared: dead-area says so on one screen, empty-band on a page (#2668)", async () => {
+		shell("", 1600);
+		expect(await detect(window, { only: ["empty-band"] })).toHaveLength(1);
 		shell("");
-		expect((await detect(window, { only: ["empty-band"] })).map((f) => f.detector)).toEqual([
-			"empty-band",
-		]);
+		expect(await detect(window, { only: ["empty-band"] })).toEqual([]);
 		expect((await auditAlive(window)).map((f) => f.detector)).toContain("dead-area");
 	});
 
 	it("is content once it declares data-ca-surface", async () => {
-		shell(' data-ca-surface="terminal"');
+		shell(' data-ca-surface="terminal"', 1600);
 		expect(await detect(window, { only: ["empty-band"] })).toEqual([]);
+		shell(' data-ca-surface="terminal"');
 		expect((await auditAlive(window)).map((f) => f.detector)).not.toContain("dead-area");
 	});
 });

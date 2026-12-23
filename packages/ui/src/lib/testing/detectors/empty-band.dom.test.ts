@@ -33,3 +33,19 @@ describe("empty-band and a picture made of components (#2416)", () => {
 		).toBe(1);
 	});
 });
+
+describe("empty-band and a field pinned to the bottom (#2668)", () => {
+	/** A screen as tall as the window (768 px): a heading at the top, and what ends at `bottom`. */
+	const screen = async (bottom: number) => {
+		document.body.innerHTML = `<main data-r="0 0 1024 768"><h1 data-r="16 16 400 32">New conversation</h1><div data-r="16 ${bottom - 40} 992 40"><input aria-label="Message" data-r="16 ${bottom - 40} 900 40"></div></main>`;
+		return (await detect(window, { only: ["empty-band"] })).length;
+	};
+
+	it("is not a hole: the screen does not scroll and the field sits on its edge", async () => {
+		expect(await screen(752)).toBe(0);
+	});
+
+	it("still reports content that floats above the bottom", async () => {
+		expect(await screen(640)).toBe(1);
+	});
+});

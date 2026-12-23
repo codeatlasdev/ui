@@ -1,6 +1,7 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
 import { DEFAULTS, DETECTORS } from "./detectors/defaults.js";
 import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
+import { rawTextInPage } from "./detectors/raw-text.js";
 import { askedDetectors, finish, pageOf, runnerAtTop, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
 import type { ShiftLog } from "./detectors/shifts.js";
@@ -65,11 +66,7 @@ export type { PlaywrightPageLike };
 /**
  * Every static detector. Runs in the page and only reads. Self-contained: Playwright serialises it, so it may not use anything from outside.
  */
-function staticInPage([only, o, rawText]: [
-	readonly string[] | null,
-	DetectorThresholds,
-	readonly RegExp[],
-]): Finding[] {
+function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds]): Finding[] {
 	const want = (name: DetectorName) => !only || only.includes(name);
 	const out: Finding[] = [];
 	const vw = window.innerWidth;
@@ -226,7 +223,9 @@ function staticInPage([only, o, rawText]: [
 		// The trailing stretch is only a band when content follows nothing at all: a short page that
 		// simply ends is not "an empty band", the page's height is what the viewport gives it.
 		const trailing = best.to === pageH && best.from === cursor && cursor <= vh;
-		if (len >= limit && !trailing)
+		// One screen that ends on its bottom edge (a new chat, #2668): how empty it is, `dead-area` judges.
+		const pinned = pageH - vh < 2 && Math.abs(vh - cursor) < 49;
+		if (len >= limit && !trailing && !pinned)
 			add(
 				"empty-band",
 				"error",
@@ -352,23 +351,6 @@ function staticInPage([only, o, rawText]: [
 							{ x: at.x + sx, y: at.y + sy, width: w, height: h }
 						);
 				}
-		}
-	}
-
-	// ── raw-text ──────────────────────────────────────────────────────────────────────────────────
-	// Heuristic: in the places a person reads (headings, buttons, labels, tabs, menu items, table
-	// headers, legends, summaries), a text that is a bare identifier: snake_case (`user_profile`),
-	// kebab-case with 2+ lowercase words (`user-profile-card`), a UUID, or a hex id (`utils/raw-text.ts`). Real
-	// prose, single words and anything with a space are left alone.
-	if (want("raw-text")) {
-		const PLACES =
-			"h1,h2,h3,h4,h5,h6,button,[role=button],[role=tab],[role=menuitem],label,th,legend,summary,[role=heading]";
-		// The patterns arrive as an argument: this function is serialised into the page and cannot import.
-		for (const el of document.body.querySelectorAll(PLACES)) {
-			if (!visible(el)) continue;
-			const t = text(el);
-			if (t && t.length <= 80 && rawText.some((r) => r.test(t)))
-				add("raw-text", "error", `"${t}" looks like an internal identifier`, el);
 		}
 	}
 
@@ -540,27 +522,37 @@ function staticInPage([only, o, rawText]: [
 	// other children is the same finding: they are one line, "Nothing pending in A, B and C". The label of a
 	// control ("No literal 100vh" on a button) names an action or an item, never an empty state. The parts of
 	// one empty state (a BEM element `empty__title`, the children of a marked block) are that one state, never
-	// several (#1905).
+	// several (#1905). A text on one line with a label before it or a control is a row's value ("Phones: None yet", #2669).
 	if (want("repeated-empty")) {
 		const EMPTY_TEXT = /^(no |none\b|nobody|nothing|empty\b|nenhum|ningu[eé]m|nada\b|sem )/i;
 		// `empty` as the block or a modifier, not followed by `__` (then the class names a part of it).
 		const EMPTY_CLASS = /(^|[-_])empty($|-|_(?!_))/i;
-		const marker = (el: El) =>
+		const CONTROL =
+			"button,a[href],[role=button],[role=tab],[role=option],[role=menuitem],input,select,textarea";
+		const marked = (el: El) =>
 			[...el.classList].some((c) => EMPTY_CLASS.test(c)) ||
-			el.hasAttribute("data-empty") ||
-			el.getAttribute("data-state") === "empty" ||
-			(ownText(el).length <= 60 &&
-				EMPTY_TEXT.test(ownText(el)) &&
-				!el.closest("button,a[href],[role=button],[role=tab],[role=option],[role=menuitem]"));
+			el.matches("[data-empty],[data-state=empty]");
+		const says = (el: El) =>
+			ownText(el).length <= 60 && EMPTY_TEXT.test(ownText(el)) && !el.closest(CONTROL);
 		const isEmptyTile = (k: El) => {
-			if (leavesIn(k).length > 4) return false;
-			return marker(k) || [...k.querySelectorAll("*")].some((d) => vis.includes(d) && marker(d));
+			const parts = [k, ...k.querySelectorAll("*")].filter((d) => vis.includes(d));
+			const isValue = (d: El, at: number) => {
+				const { top, bottom } = d.getBoundingClientRect();
+				return parts.some((e, i) => {
+					const b = e.getBoundingClientRect();
+					const beside = e.matches(CONTROL) || (i < at && ownText(e));
+					return beside && b.top < bottom && b.bottom > top;
+				});
+			};
+			return (
+				leavesIn(k).length < 5 && parts.some((d, i) => marked(d) || (says(d) && !isValue(d, i)))
+			);
 		};
 		const parents = new Set(vis.map((e) => e.parentElement).filter((p): p is HTMLElement => !!p));
 		for (const p of parents) {
 			const cs = getComputedStyle(p);
 			if (!(/grid|flex/.test(cs.display) || /^(UL|OL)$/.test(p.tagName))) continue;
-			if (marker(p)) continue;
+			if (marked(p) || says(p)) continue;
 			const kids = [...p.children].filter((k) => vis.includes(k));
 			if (kids.length < 2) continue;
 			const empties = kids.filter(isEmptyTile);
@@ -738,7 +730,8 @@ function staticInPage([only, o, rawText]: [
 	// sets, within `opticalMaxPx` of the box's middle. The baseline comes from the text's own line box and
 	// the font's ascent (the canvas measures the same face, overrides included), so the check holds for any
 	// font: a face with a tall ascent rides high unless the line box is trimmed to the caps. Text inside
-	// `[data-ca-indicator]` (a Badge count on the control's corner) marks the control, it is not its label.
+	// `[data-ca-indicator]` (a Badge count on the control's corner), or positioned over a control that has an icon
+	// (#2670), marks the control: it is not its label.
 	if (want("optical-center")) {
 		const ctx = document.createElement("canvas").getContext("2d");
 		const CTRL =
@@ -747,7 +740,12 @@ function staticInPage([only, o, rawText]: [
 			if (!ctx || !visible(c)) continue;
 			const r = c.getBoundingClientRect();
 			if (r.height < 16 || r.height > 64) continue;
-			const leaves = leavesIn(c).filter((el) => !el.closest(".ca-sr-only,[data-ca-indicator]"));
+			const over = (el: El): boolean =>
+				el !== c && (getComputedStyle(el).position === "absolute" || over(el.parentElement as El));
+			const icons = [...c.querySelectorAll("svg,img,canvas,picture")];
+			const leaves = leavesIn(c).filter(
+				(el) => !el.closest(".ca-sr-only,[data-ca-indicator]") && !(icons.length && over(el))
+			);
 			if (leaves.length !== 1) continue;
 			const node = [...leaves[0].childNodes].find((n) => n.nodeType === 3 && n.nodeValue?.trim());
 			if (!node) continue;
@@ -756,7 +754,7 @@ function staticInPage([only, o, rawText]: [
 			// An icon or image above or below the label (a bottom-bar tab, a tile) makes the pair the unit to centre:
 			// the box from the top of the upper part to the bottom of the lower one, within `opticalMaxPx` of the middle.
 			const line = lines[0];
-			const stack = [...c.querySelectorAll("svg,img,canvas,picture")]
+			const stack = icons
 				.map((m) => m.getBoundingClientRect())
 				.filter((b) => b.height > 0 && (b.bottom <= line.top + 0.5 || b.top >= line.bottom - 0.5));
 			let mid: number;
@@ -1130,10 +1128,11 @@ export async function detect(
 
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);
-	type InPageArgs = [readonly string[] | null, DetectorThresholds, readonly RegExp[]];
-	const findings = await run(staticInPage, [only, o, RAW_TEXT] as InPageArgs);
+	const findings = await run(staticInPage, [only, o] as [typeof only, typeof o]);
 	const late = want("label-overflow") ? await run(labelOverflowInPage) : [];
-	const out = [...(want("sideways-scroll") ? await run(sidewaysInPage) : []), ...findings, ...late];
+	const raw = want("raw-text") ? await run(rawTextInPage, RAW_TEXT) : [];
+	const side = want("sideways-scroll") ? await run(sidewaysInPage) : [];
+	const out = [...side, ...findings, ...raw, ...late];
 
 	if (want("cls")) {
 		const s = await run(() => {
