@@ -21,11 +21,12 @@
     /** Anchored: a plain status dot on the corner. With `tone`: a leading dot inside the pill. */
     dot?: boolean;
     /**
-     * Anchored badge colour (`error` is the same hue as `tone="danger"`). Ignored when `tone` is set,
+     * Anchored badge colour. Unset: neutral (text colour under surface text), because a count is information, not
+     * an alarm; the theme's `components.badge.countTone` decides. (`error` is the same hue as `tone="danger"`). Ignored when `tone` is set,
      * except with `tone="custom"`, where it is any CSS colour (`'#7c3aed'`, `'var(--ca-token-status-won)'`)
      * the pill derives its fill, label and subtle tint from.
      */
-    color?: 'brand' | 'success' | 'error' | 'warning' | (string & {});
+    color?: 'neutral' | 'brand' | 'success' | 'error' | 'warning' | (string & {});
     /**
      * Renders an inline pill (in text flow, children are its label) instead of a corner indicator:
      * `<Badge tone="danger" subtle dot>Overdue</Badge>`. `'custom'` colours the pill from `color`.
@@ -46,7 +47,7 @@
     count,
     max = 99,
     dot = false,
-    color = 'brand',
+    color,
     tone,
     subtle = false,
     size = 'sm',
@@ -81,7 +82,7 @@
   {@render children?.()}
   {#if showBadge}
     <span
-      class={['ca-badge', `ca-badge--${color}`, { 'ca-badge--dot': dot }]}
+      class={['ca-badge', `ca-badge--${color ?? 'count'}`, { 'ca-badge--dot': dot }]}
       aria-label={dot ? t().badge.new : t().badge.notifications(count ?? 0)}
       role="status"
       data-ca-indicator
