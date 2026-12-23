@@ -10,6 +10,8 @@ The installed package outranks this file: `get_component("Stepper")` (MCP) answe
 | `steps` | `StepItem[]` |  |  |
 | `current?` | `number \| null` | `0` | `bind:` Bindable. The step the user is on, 0-indexed: earlier steps are done (✓). `null`: no step reached, for an explainer ("4 steps from zero to live") with `readonly`: every step numbered, none done or current. The `compact` orientation reads `null` as the first step. |
 | `orientation?` | `'horizontal' \| 'vertical' \| 'auto' \| 'compact'` | `'auto'` | `horizontal`: steps in a row, text under each number. `vertical`: a list, number then text. `auto` (default): vertical when the stepper is narrower than 40rem (container query), horizontal above. `compact`: one line, "Step 2 of 6" and the current label, over a thin progress bar (`role="progressbar"`): for many steps on a phone, where the vertical list would push the form down (#1050). |
+| `variant?` | `'numbers' \| 'dots' \| 'bar'` | `'numbers'` | `numbers` (default): numbered circles with ✓ on done steps. `dots`: small dots with the labels, for the stages of a record. `bar`: one thin segment per step and no visible text, for a list card; display only, each step is still read out. In `dots` and `bar` the step reached is filled too. |
+| `status?` | `'error'` |  | `error`: the current step failed or was refused. It is drawn in the error colour and said in its name. |
 | `showDescriptions?` | `boolean` | `true` | `false` keeps only the labels (the descriptions take a line each under them). |
 | `readonly?` | `boolean` | `false` | Display only (where a journey stands, an explainer): a list with no buttons, the same look. A screen reader reads each step with its number and whether it is done. |
 | `onselect?` | `(index: number) => void` |  | A step was chosen (`current` is already set): a number in the list, or a step of the `compact` menu, which offers the done steps and the current one and disables the later ones. |
@@ -17,12 +19,12 @@ The installed package outranks this file: `get_component("Stepper")` (MCP) answe
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label' \| 'onselect'>`
 
-Forwards other attributes to its root element.
+Forwards other attributes to `<div>` or its root element.
 
-Parts: `ca-stepper` `ca-stepper--compact` `ca-stepper__bar` `ca-stepper__bar-fill` `ca-stepper__bubble` `ca-stepper__count` `ca-stepper__desc` `ca-stepper__jump` `ca-stepper__label` `ca-stepper__line` `ca-stepper__line--done` `ca-stepper__list` `ca-stepper__step` `ca-stepper__step--active` `ca-stepper__step--done` `ca-stepper__summary` `ca-stepper__text`
+Parts: `ca-stepper` `ca-stepper--compact` `ca-stepper--dots` `ca-stepper__bar` `ca-stepper__bar-fill` `ca-stepper__bubble` `ca-stepper__count` `ca-stepper__desc` `ca-stepper__jump` `ca-stepper__label` `ca-stepper__line` `ca-stepper__line--done` `ca-stepper__list` `ca-stepper__segment` `ca-stepper__segment--done` `ca-stepper__segment--error` `ca-stepper__segments` `ca-stepper__step` `ca-stepper__step--active` `ca-stepper__step--done` `ca-stepper__step--error` `ca-stepper__summary` `ca-stepper__text`
 
-Variables: `--ca-stepper-progress` `--ca-stepper-text-max`
+Variables: `--ca-stepper-active-bg` `--ca-stepper-active-border` `--ca-stepper-active-color` `--ca-stepper-active-shadow` `--ca-stepper-bar-height` `--ca-stepper-progress` `--ca-stepper-text-max`
 
 Data attributes: `data-orientation` (`auto` `vertical`)
 
-Tokens: `--ca-stepper-progress` `--ca-stepper-text-max`
+Tokens: `--ca-stepper-active-bg` `--ca-stepper-active-border` `--ca-stepper-active-color` `--ca-stepper-active-shadow` `--ca-stepper-bar-height` `--ca-stepper-progress` `--ca-stepper-text-max`

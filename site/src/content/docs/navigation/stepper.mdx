@@ -4,6 +4,8 @@ description: Multi-step wizard navigation with completed, active and pending sta
 group: Navigation
 order: 6
 ---
+import StagesDemo from "~/demos/navigation/stepper/Stages.svelte";
+import StagesDemoSrc from "~/demos/navigation/stepper/Stages.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Horizontal from "~/demos/navigation/stepper/Horizontal.svelte";
@@ -40,6 +42,8 @@ For a display that is not a control (where a journey stands, a "4 steps to go li
 ```
 
 A solid current dot with a halo needs no CSS on internal classes: set `--ca-stepper-active-bg`, `--ca-stepper-active-color` and `--ca-stepper-active-shadow`.
+
+<Demo title="Record stages" src={StagesDemoSrc}><StagesDemo client:visible /></Demo>
 
 <Props for="Stepper" rows={[
   { name: "variant", type: "'numbers' | 'dots' | 'bar'", default: "'numbers'", description: "The look: numbered circles, small dots, or segments." },
