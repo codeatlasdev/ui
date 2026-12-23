@@ -161,6 +161,10 @@
     const v = value;
     untrack(() => { if (!focused && auto.state !== 'saving') auto.saved = v; });
   });
+  /** For a wrapper that changes the text with no blur or Enter after it (`MoneyInput`'s sign button). */
+  export function save() {
+    void auto.save(value);
+  }
   function keydown(e: KeyboardEvent) {
     rest.onkeydown?.(e as KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement });
     if (!onsave || e.defaultPrevented) return;

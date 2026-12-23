@@ -29,6 +29,7 @@
     error,
     oninput,
     onblur,
+    onsave,
     ...rest
   }: Props = $props();
 
@@ -40,6 +41,8 @@
   const resolvedInputmode = $derived(
     inputmode ?? (/[a-z]/i.test(mask('a1b2c3d4e5f6g7h8i9j0k1')) ? 'text' : 'numeric'),
   );
+
+  const check = (v: string) => (v && validate ? validate(v) : undefined);
 
   // TextField owns the <input>; attach the mask action + inputmode to it from outside.
   $effect(() => {
@@ -56,12 +59,16 @@
     {...rest}
     bind:value
     error={shownError}
+    onsave={onsave && ((v, signal) => {
+      validationError = check(v);
+      return validationError ? false : onsave(v, signal);
+    })}
     oninput={(v) => {
       validationError = undefined;
       oninput?.(v);
     }}
     onblur={(e) => {
-      validationError = value && validate ? validate(value) : undefined;
+      validationError = check(value);
       onblur?.(e);
     }}
   />

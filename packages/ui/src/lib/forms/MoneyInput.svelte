@@ -163,9 +163,12 @@
     // Zero has no sign to show: keep a leading "-" so the digits typed next come in negative.
     text = toFieldText(cents === 0 && !negativeShown ? -0 : cents, opts);
     emit(cents);
+    // The button took no focus from the field, or took it after the blur saved the old sign.
+    if (cents !== 0) field?.save();
   }
 
   const caret = selectOnFocus();
+  let field = $state<ReturnType<typeof TextField>>();
 
   // Autosave writes the text back (Escape, a declined save): the amount follows it.
   $effect(() => {
@@ -202,6 +205,7 @@
 {/snippet}
 
 <TextField
+  bind:this={field}
   {...rest}
   trailing={showSign ? signTrailing : rest.trailing}
   inputmode={entry === 'typed' ? 'decimal' : 'numeric'}
