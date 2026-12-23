@@ -27,7 +27,7 @@ function dismissTopLayer(): boolean
 
 `import { onLayerChange } from "@codeatlasdev/ui"`
 
-Subscribes to `layerchange`: fired on `document` whenever a layer opens or closes, with the open layers and their rects. Hosts that draw outside the DOM (native views over a webview) park or snapshot them from here. Returns the unsubscribe function.
+Subscribes to the open layers: `listener` runs when one opens or closes, and in the next frame when one moved: a menu opened again elsewhere, a scroll or a resize that took it along or flipped it (#2685). It gets the open layers and their rects. Hosts that draw outside the DOM (native views over a webview) park or snapshot them from here. Returns the unsubscribe function.
 
 ```ts
 function onLayerChange(listener: (change: LayerChange) => void): () => void

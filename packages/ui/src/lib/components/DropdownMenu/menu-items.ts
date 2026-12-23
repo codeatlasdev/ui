@@ -1,3 +1,17 @@
+import { LAYER_MOVED } from "../../primitives/layer-change.js";
+
+/**
+ * Puts the point a menu opens at in `<body>` (#2657): `position: fixed` inside a transformed pane counts from the pane,
+ * and a pane that clips takes the menu with it. The menu itself is in the top layer.
+ */
+export function inBody(marker: HTMLElement): () => void {
+	document.body.append(marker);
+	return () => marker.remove();
+}
+
+/** Tells `onLayerChange` that the open menu went to another point (#2685). */
+export const menuMoved = () => document.dispatchEvent(new Event(LAYER_MOVED));
+
 /** Every role a menu item can have. */
 export const MENU_ITEM_SELECTOR =
 	'[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';

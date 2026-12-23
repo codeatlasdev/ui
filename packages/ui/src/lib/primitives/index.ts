@@ -28,7 +28,6 @@ export {
 	type LayerOptions,
 	type LayerPositioning,
 	modalBlocks,
-	onLayerChange,
 	openLayer,
 } from "./layer.js";
 export { createListbox, Listbox, type ListboxItem, type ListboxOptions } from "./listbox.svelte.js";
@@ -36,3 +35,4 @@ export { createPresence, type Presence } from "./presence.svelte.js";
 export { type RovingOptions, rovingFocus } from "./roving.js";
 export { lockScroll } from "./scroll-lock.js";
 export { createTypeahead, type TypeaheadItem } from "./typeahead.js";
+export { onLayerChange } from "./layer-change.js";

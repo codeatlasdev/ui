@@ -485,7 +485,7 @@ export type {
 } from "./primitives/index.js";
 export { applyMove, useDnd } from "./primitives/index.js";
 export type { LayerChange, LayerInfo, LayerKind } from "./primitives/layer.js";
-export { dismissTopLayer, onLayerChange } from "./primitives/layer.js";
+export { dismissTopLayer, onLayerChange } from "./primitives/index.js";
 export type { BarEdge, BarOptions } from "./stores/bar-insets.svelte.js";
 export { barInsets, fixedBar } from "./stores/bar-insets.svelte.js";
 export type { ColorScheme, SurfaceStyle } from "./stores/color-scheme.svelte.js";

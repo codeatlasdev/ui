@@ -1,4 +1,4 @@
-import { onLayerChange, topModal } from "./layer.js";
+import { topModal } from "./layer.js";
 
 /**
  * Keeps an element of the page usable while a modal is open (#2680). `showModal()` paints over everything outside the
@@ -30,9 +30,9 @@ export function overModal(node: HTMLElement): () => void {
 		if (node.isConnected && !node.matches(":popover-open")) node.showPopover();
 	};
 	sync();
-	const stop = onLayerChange(sync);
+	document.addEventListener("layerchange", sync);
 	return () => {
-		stop();
+		document.removeEventListener("layerchange", sync);
 		// The owner is removing it: out of the dialog, with its marker.
 		if (!home) return;
 		home.remove();

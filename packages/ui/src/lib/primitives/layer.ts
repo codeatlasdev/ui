@@ -242,31 +242,19 @@ function listen(on: boolean) {
 	document[method]("focusin", onFocusin as EventListener, true);
 }
 
-function announce() {
+/** The open layers and where they are now. */
+export function openLayers(): LayerChange {
 	const layers = stack.map((l) => ({
 		kind: l.kind,
 		rect: l.node.getBoundingClientRect(),
 		history: l.kind === "modal" && l.opts.history !== false,
 	}));
-	const detail: LayerChange = {
-		layers,
-		count: layers.length,
-		modal: stack.some((l) => l.kind === "modal"),
-	};
-	document.dispatchEvent(new CustomEvent<LayerChange>("layerchange", { detail }));
-	onStack?.();
+	return { layers, count: layers.length, modal: layers.some((l) => l.kind === "modal") };
 }
 
-/**
- * Subscribes to `layerchange`: fired on `document` whenever a layer opens or closes, with the open
- * layers and their rects. Hosts that draw outside the DOM (native views over a webview) park or
- * snapshot them from here. Returns the unsubscribe function.
- */
-export function onLayerChange(listener: (change: LayerChange) => void): () => void {
-	if (typeof document === "undefined") return () => {};
-	const handler = (e: Event) => listener((e as CustomEvent<LayerChange>).detail);
-	document.addEventListener("layerchange", handler);
-	return () => document.removeEventListener("layerchange", handler);
+function announce() {
+	document.dispatchEvent(new CustomEvent("layerchange", { detail: openLayers() }));
+	onStack?.();
 }
 
 /** Where an anchored layer sits: in its container (`inline`), with CSS anchor positioning, or with floating-ui. */
