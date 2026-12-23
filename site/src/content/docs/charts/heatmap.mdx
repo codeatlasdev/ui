@@ -12,6 +12,8 @@ import Matrix from "~/demos/charts/heatmap/Matrix.svelte";
 import MatrixSrc from "~/demos/charts/heatmap/Matrix.svelte?raw";
 import YearToggle from "~/demos/charts/heatmap/YearToggle.svelte";
 import YearToggleSrc from "~/demos/charts/heatmap/YearToggle.svelte?raw";
+import Grid from "~/demos/charts/heatmap/Grid.svelte";
+import GridSrc from "~/demos/charts/heatmap/Grid.svelte?raw";
 
 ```svelte
 <script>
@@ -45,4 +47,28 @@ In the matrix, a cell at 0 is painted on the theme's sunken surface (`--ca-surfa
   { name: "tooltipFormatter", type: "(value: number) => string", description: "Formats the value in the tooltip." },
   { name: "height", type: "string", default: "'240px'", description: "CSS height of the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />
+
+## MatrixGrid: states and values in cells
+
+For a goal per person per day, a retention cohort or a day strip (one row), use `MatrixGrid`: a real table, with no ECharts in the bundle. `cell(row, column)` returns `{ text?, tone?, level?, tip? }` or `null`. A cell without `text` shows its tone's icon, so colour is never the only signal; `legend` names the tones. With `onselect`, cells are buttons and arrow keys move between them; `onrowselect` makes row headers buttons; `footer` adds a last row. The row headers stay put while the grid scrolls on a phone.
+
+```svelte
+<MatrixGrid label="Daily goal" rows={sellers} columns={days}
+  cell={(r, c) => ({ tone: status(r, c), tip: detail(r, c) })}
+  legend={[{ tone: "success", label: "Goal met" }, { tone: "error", label: "Below half" }]}
+  onselect={(r, c) => open(r, c)} />
+```
+
+<Demo title="Matrix of states" description="Tones with icons, a legend and selectable cells." src={GridSrc}><Grid client:visible /></Demo>
+
+<Props for="MatrixGrid" title="MatrixGrid props" rows={[
+  { name: "label", type: "string", description: "Accessible name of the table." },
+  { name: "rows", type: "string[]", description: "Row headers." },
+  { name: "columns", type: "string[]", description: "Column headers." },
+  { name: "cell", type: "(row, column) => MatrixCell | null", description: "`{ text?, tone?, level?, tip? }`; `level` (0 to 1) sets how strong the tone is." },
+  { name: "onselect", type: "(row, column) => void", description: "Cells become buttons." },
+  { name: "onrowselect", type: "(row) => void", description: "Row headers become buttons." },
+  { name: "footer", type: "{ label: string; values: string[] }", description: "A last row, such as averages." },
+  { name: "legend", type: "{ tone, label }[]", description: "What each tone means." },
 ]} />
