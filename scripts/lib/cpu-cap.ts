@@ -15,3 +15,15 @@ export function cpuCap(
 	if (raw !== undefined && /^[1-9]\d*$/.test(raw)) return Math.min(Number(raw), cores);
 	return Math.max(2, Math.floor(cores / 4));
 }
+
+/**
+ * Steps `validate` runs at once: all of them on a GitHub runner, which does nothing else, 4 on a machine somebody works
+ * on. It asks for GitHub and not for `CI`: the shell of a coding agent sets `CI` too, and each land started there ran
+ * the 12 steps together, until tests that take a second ran out of their 5 s (#2532).
+ */
+export function gateSteps(
+	total: number,
+	env: Record<string, string | undefined> = process.env
+): number {
+	return env.GITHUB_ACTIONS ? total : Math.min(4, total);
+}
