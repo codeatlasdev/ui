@@ -3,26 +3,45 @@
   import './step-control.css';
   import './step-list.css';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { tick, untrack } from 'svelte';
+  import { tick, untrack, type Snippet } from 'svelte';
   import { useMessages } from '../i18n/state.svelte.js';
   import { stepWizard } from '../i18n/groups/stepWizard.js';
   import { announce } from '../utils/announce.js';
   import { focusTextField } from '../actions/autofocus.js';
   import { isEmptyAnswer } from './step-logic.js';
-  import { blankItem, openItem, summarizeItem, verifyItem, type StepListPending } from './step-list-item.js';
-  import type { StepListField } from './step-form.svelte.js';
+  import '../components/field-optional.css';
+  import { common } from '../i18n/groups/common.js';
+  import { blankItem, fieldsFor, openItem, settleDraft, summarizeItem, verifyItem, type StepListFields, type StepListPending } from './step-list-item.js';
+  import type { StepListField, StepListHooks, StepListItem } from './step-form.svelte.js';
   const t = useMessages(stepWizard);
+  const c = useMessages(common);
 
-  /** One item of the list: a value per field id. */
-  export type StepListItem = Record<string, string>;
+  /** What a `fieldInput` snippet gets to build its own control for a `custom` field. */
+  export interface StepFieldContext {
+    value: string;
+    set: (value: string) => void;
+    /** The item being typed. */
+    draft: StepListItem;
+    /** Put on the control: it names the field, links the hint and marks it invalid. */
+    attrs: { id: string; 'aria-labelledby': string; 'aria-describedby': string | undefined; 'aria-invalid': 'true' | undefined };
+  }
 
   /**
    * StepList: a step that collects items. A form for one item, then a summary with Change / Remove and "+ Add another
    * item". Enter goes to the next empty field and, with the item complete, adds it. The fields can start with a default
    * value and read their own way in the summary. `settle()` adds or saves the open item before the person leaves.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class' | 'aria-labelledby' | 'role'> {
-    fields: readonly StepListField[];
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange' | 'autofocus' | 'class' | 'aria-labelledby' | 'role'>, StepListHooks {
+    /** The fields of one item, or a function of the item being typed. */
+    fields: StepListFields;
+    /** The control of a `custom` field. */
+    fieldInput?: Snippet<[StepListField, StepFieldContext]>;
+    /** Under the fields: a price, a hint computed from the item being typed; `set` writes one of its values. */
+    draftExtra?: Snippet<[StepListItem, (id: string, value: string) => void]>;
+    /** Under each added item. */
+    rowExtra?: Snippet<[StepListItem, number]>;
+    /** True while `onadd`, `onupdate` or `onremove` runs (bind to lock what is around the list). */
+    busy?: boolean;
     /** The items added so far (bindable). */
     items?: StepListItem[];
     onchange?: (items: StepListItem[]) => void;
@@ -35,7 +54,14 @@
   }
 
   let {
-    fields,
+    fields: defs,
+    onadd,
+    onupdate,
+    onremove,
+    fieldInput,
+    draftExtra,
+    rowExtra,
+    busy = $bindable(false),
     items = $bindable([]),
     onchange,
     pending = $bindable(null),
@@ -49,11 +75,12 @@
   const uid = $props.id();
   const fieldId = (f: StepListField) => `${uid}-f-${f.id}`;
 
-  const blank = () => blankItem(fields);
+  const blank = () => settleDraft(defs, blankItem(fieldsFor(defs, {})));
   const start = untrack(() => pending);
   let draft = $state<StepListItem>(untrack(() => (start ? { ...start.item } : blank())));
   let editing = $state<number | null>(untrack(() => (start?.index != null && start.index < items.length ? start.index : null)));
   let mode = $state<'form' | 'summary'>(untrack(() => (!start && items.length > 0 ? 'summary' : 'form')));
+  const fields = $derived(fieldsFor(defs, draft));
   const open = $derived(mode === 'form' ? openItem(draft, editing, items, fields) : null);
   $effect(() => {
     pending = open;
@@ -77,15 +104,53 @@
     else el?.focus({ preventScroll: true });
   }
 
-  /** Adds or saves the item in the form; `false` when a field is not right (its message shows). */
-  function commit(): boolean {
+  // Items that arrive after mount (loaded from a server) show, unless something is being typed.
+  let count = untrack(() => items.length);
+  $effect(() => {
+    const arrived = count === 0 && items.length > 0;
+    count = items.length;
+    if (arrived && untrack(() => mode === 'form' && !open && !busy)) mode = 'summary';
+  });
+
+  function set(id: string, value: string) {
+    draft = settleDraft(defs, { ...draft, [id]: value });
+    problem = null;
+  }
+
+  /** Runs the app's hook with the list locked: its result, or `false` when it refused (a rejection shows its message). */
+  async function run(hook: () => unknown): Promise<unknown> {
+    busy = true;
+    problem = null;
+    try {
+      return await hook();
+    } catch (e) {
+      problem = { id: '', message: e instanceof Error && e.message ? e.message : t().stepWizard.sendFailed };
+      return false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  /** Adds or saves the item in the form; `false` when a field is not right or the app refused it. */
+  function commit(): boolean | Promise<boolean> {
+    if (busy) return false;
     problem = verifyItem(draft, fields, t().stepWizard);
     if (problem) {
       const { id } = problem;
       void tick().then(() => focusField(id));
       return false;
     }
-    const next = editing === null ? [...items, { ...draft }] : items.map((it, i) => (i === editing ? { ...draft } : it));
+    const item = { ...draft };
+    const hook = editing === null ? onadd && (() => onadd(item)) : onupdate && (() => onupdate(item, items[editing!]!));
+    if (!hook) return store(item);
+    return run(hook).then((result) => {
+      if (result === false) return false;
+      return store(result && typeof result === 'object' ? (result as StepListItem) : item);
+    });
+  }
+
+  function store(item: StepListItem): true {
+    const next = editing === null ? [...items, item] : items.map((it, i) => (i === editing ? item : it));
     items = next;
     onchange?.(next);
     draft = blank();
@@ -101,7 +166,7 @@
    * Call before leaving the list: adds or saves a touched item. `false` when it is incomplete, with the field's
    * message on screen; `true` otherwise, also for an untouched form.
    */
-  export function settle(): boolean {
+  export function settle(): boolean | Promise<boolean> {
     return !open || commit();
   }
 
@@ -127,7 +192,7 @@
   }
 
   async function change(i: number) {
-    draft = { ...items[i] };
+    draft = settleDraft(defs, { ...items[i] });
     editing = i;
     problem = null;
     mode = 'form';
@@ -136,6 +201,9 @@
   }
 
   async function remove(i: number) {
+    if (busy) return;
+    const item = items[i]!;
+    if (onremove && (await run(() => onremove(item))) === false) return;
     const next = items.filter((_, k) => k !== i);
     items = next;
     onchange?.(next);
@@ -144,29 +212,48 @@
   }
 
   function onfieldkeydown(e: KeyboardEvent, f: StepListField) {
-    if (e.key !== 'Enter' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    // A custom control keeps Enter for its own buttons and text areas.
+    if (f.type === 'custom' && (e.target as HTMLElement).closest('button, textarea')) return;
     e.preventDefault();
     e.stopPropagation();
     // The next field after this one that still needs an answer, wrapping to the first.
-    const at = fields.indexOf(f);
+    const at = fields.findIndex((x) => x.id === f.id);
     const order = [...fields.slice(at + 1), ...fields.slice(0, at)];
-    const open = order.find((x) => x.required !== false && isEmptyAnswer(draft[x.id] ?? ''));
-    if (open) focusField(open.id);
-    else commit();
+    const next = order.find((x) => x.required !== false && !x.optional && isEmptyAnswer(draft[x.id] ?? ''));
+    if (next) focusField(next.id);
+    else void commit();
   }
 </script>
 
 <div {...rest} bind:this={root} class="ca-step-list {className}" aria-labelledby={labelledby} aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined} role="group">
   {#if mode === 'form'}
-    <div class="ca-step-list__form">
+    <fieldset class="ca-step-list__form" disabled={busy}>
       {#each fields as f (f.id)}
-        <div class="ca-step-list__field">
-          <label for={fieldId(f)} class="ca-step-list__label">{f.label}</label>
-          {#if f.type === 'choice'}
+        {@const hintId = f.hint ? `${fieldId(f)}-hint` : undefined}
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="ca-step-list__field" onkeydown={f.type === 'custom' ? (e) => onfieldkeydown(e, f) : undefined}>
+          <label id="{fieldId(f)}-label" for={fieldId(f)} class="ca-step-list__label">
+            {f.label}{#if f.optional}{' '}<span class="ca-field-optional">({c().common.optional})</span>{/if}
+          </label>
+          {#if f.type === 'custom'}
+            {@render fieldInput?.(f, {
+              value: draft[f.id] ?? '',
+              set: (v) => set(f.id, v),
+              draft,
+              attrs: {
+                id: fieldId(f),
+                'aria-labelledby': `${fieldId(f)}-label`,
+                'aria-describedby': hintId,
+                'aria-invalid': problem?.id === f.id ? 'true' : undefined,
+              },
+            })}
+          {:else if f.type === 'choice'}
             <select
               id={fieldId(f)}
               class="ca-step-list__control ca-x-step-control" data-ca-field-ring={problem?.id === f.id ? 'error' : ''}
-              bind:value={draft[f.id]}
+              bind:value={() => draft[f.id], (v) => set(f.id, v ?? '')}
+              aria-describedby={hintId}
               aria-invalid={problem?.id === f.id ? 'true' : undefined}
               onkeydown={(e) => onfieldkeydown(e, f)}
             >
@@ -183,31 +270,36 @@
               inputmode={f.type === 'number' ? 'decimal' : undefined}
               autocomplete="off"
               placeholder={f.placeholder}
-              bind:value={draft[f.id]}
+              bind:value={() => draft[f.id], (v) => set(f.id, v ?? '')}
+              aria-describedby={hintId}
               aria-invalid={problem?.id === f.id ? 'true' : undefined}
               onkeydown={(e) => onfieldkeydown(e, f)}
             />
           {/if}
+          {#if f.hint}<p id={hintId} class="ca-step-list__hint">{f.hint}</p>{/if}
         </div>
       {/each}
+      {@render draftExtra?.(draft, set)}
       {#if problem}
         <p bind:this={alertEl} class="ca-step-list__error" role="alert">{problem.message}</p>
       {/if}
-      <button type="button" class="ca-step-list__btn ca-step-list__btn--primary" onclick={commit}>
+      <button type="button" class="ca-step-list__btn ca-step-list__btn--primary" onclick={() => void commit()} aria-busy={busy}>
         {editing === null ? t().stepWizard.addItem : t().stepWizard.saveItem}
       </button>
       {#if open || items.length > 0}
         <button type="button" class="ca-step-list__btn" onclick={discard}>{t().stepWizard.discardItem}</button>
       {/if}
-    </div>
+    </fieldset>
   {:else}
     <p bind:this={summaryHead} class="ca-step-list__count" tabindex="-1">{t().stepWizard.items(items.length)}</p>
+    {#if problem}<p class="ca-step-list__error" role="alert">{problem.message}</p>{/if}
     <ul class="ca-step-list__items">
       {#each items as it, i}
         <li class="ca-step-list__item">
-          <span class="ca-step-list__item-text">{summarizeItem(it, fields)}</span>
-          <button type="button" class="ca-step-list__btn" aria-label={t().stepWizard.changeItem(i + 1)} onclick={() => change(i)}>{t().stepWizard.change}</button>
-          <button type="button" class="ca-step-list__btn ca-step-list__btn--danger" aria-label={t().stepWizard.removeItem(i + 1)} onclick={() => remove(i)}>×</button>
+          <span class="ca-step-list__item-text">{summarizeItem(it, fieldsFor(defs, it))}</span>
+          <button type="button" class="ca-step-list__btn" aria-label={t().stepWizard.changeItem(i + 1)} disabled={busy} onclick={() => change(i)}>{t().stepWizard.change}</button>
+          <button type="button" class="ca-step-list__btn ca-step-list__btn--danger" aria-label={t().stepWizard.removeItem(i + 1)} disabled={busy} onclick={() => remove(i)}>×</button>
+          {#if rowExtra}<div class="ca-step-list__item-extra">{@render rowExtra(it, i)}</div>{/if}
         </li>
       {/each}
     </ul>

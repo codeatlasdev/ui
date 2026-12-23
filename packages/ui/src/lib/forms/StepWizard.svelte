@@ -7,12 +7,15 @@
   import Button from '../components/Button/Button.svelte';
   import ChoiceList from './ChoiceList.svelte';
   import StepSearch, { type StepSearchEntry } from './StepSearch.svelte';
-  import StepList, { type StepListItem } from './StepList.svelte';
+  import StepList, { type StepFieldContext } from './StepList.svelte';
   import { heldItems } from './step-list-item.js';
   import '../components/field-ring.css';
+  import '../components/field-optional.css';
+  import { common } from '../i18n/groups/common.js';
   import { maskAnswer, showAnswer } from './step-answer.js';
-  import type { StepDef, StepForm } from './step-form.svelte.js';
+  import type { StepDef, StepForm, StepListField, StepListItem } from './step-form.svelte.js';
   const t = useMessages(stepWizard);
+  const c = useMessages(common);
 
   /** What a `customInput` snippet gets to build its own field for a `custom` step. */
   export interface StepInputContext {
@@ -40,6 +43,12 @@
     submitLabel?: string;
     /** The field of a `custom` step. */
     customInput?: Snippet<[StepDef, StepInputContext]>;
+    /** The control of a `custom` field of a `list` step. */
+    fieldInput?: Snippet<[StepListField, StepFieldContext]>;
+    /** Under the fields of a `list` step's item form. */
+    draftExtra?: Snippet<[StepListItem, (id: string, value: string) => void]>;
+    /** Under each item of a `list` step. */
+    rowExtra?: Snippet<[StepListItem, number]>;
     /** On the review, below the answers: totals, a warning. It gets `form.answers`. */
     reviewExtra?: Snippet<[Record<string, unknown>]>;
     /** Above the chips: a title, a progress note, a close button. */
@@ -57,6 +66,9 @@
     form,
     submitLabel,
     customInput,
+    fieldInput,
+    draftExtra,
+    rowExtra,
     headerExtra,
     reviewExtra,
     autofocus = false,
@@ -82,6 +94,8 @@
   let control = $state<HTMLInputElement | HTMLTextAreaElement | null>(null);
   let reviewEl = $state<HTMLElement | null>(null);
   let list = $state<ReturnType<typeof StepList> | null>(null);
+  /** A list hook is running: nothing leaves the step. */
+  let busy = $state(false);
   let seen = false;
   /** True once a new step may take focus: after the first move, or from the start with `autofocus`. */
   let moved = $state(untrack(() => autofocus));
@@ -109,7 +123,9 @@
 
   /** Continue: an open list item goes in first, and an incomplete one keeps the step. */
   function onwards() {
-    if (list?.settle() !== false) void form.advance();
+    const settled = list?.settle();
+    if (settled instanceof Promise) void settled.then((ok) => ok && form.advance());
+    else if (settled !== false) void form.advance();
   }
 
   function oninput(e: Event) {
@@ -166,9 +182,12 @@
     }
   });
 
-  const listFields = $derived(
-    step?.kind === 'list' ? (typeof step.fields === 'function' ? step.fields(form.answers) : (step.fields ?? [])) : []
-  );
+  const listFields = $derived.by(() => {
+    const fields = step?.kind === 'list' ? (step.fields ?? []) : [];
+    if (typeof fields !== 'function') return fields;
+    const answers = form.answers;
+    return (draft: StepListItem) => fields(answers, draft);
+  });
   const inputMode = $derived(step?.kind === 'number' ? 'decimal' : step?.kind === 'date' || step?.kind === 'time' ? 'numeric' : undefined);
   const placeholder = $derived(
     step?.placeholder ?? (step?.kind === 'date' ? t().stepWizard.datePlaceholder : step?.kind === 'time' ? t().stepWizard.timePlaceholder : undefined)
@@ -205,7 +224,7 @@
             <nav class="ca-step-wizard__chips" aria-label={t().stepWizard.answers}>
               {#each answered as s, i (s.id)}
                 {@const v = show(s, form.values[s.id])}
-                <button type="button" class="ca-step-wizard__chip" aria-label={t().stepWizard.goToStep(s.label, v)} onclick={() => form.goTo(i)}>
+                <button type="button" class="ca-step-wizard__chip" aria-label={t().stepWizard.goToStep(s.label, v)} disabled={busy} onclick={() => form.goTo(i)}>
                   <span class="ca-step-wizard__chip-label">{s.label}</span>
                   <span class="ca-step-wizard__chip-value">{v}</span>
                 </button>
@@ -219,6 +238,7 @@
             {:else}
               {step.label}
             {/if}
+            {#if step.optional}{' '}<span class="ca-field-optional">({c().common.optional})</span>{/if}
           </h2>
           {#if step.hint}<p id={hintId} class="ca-step-wizard__hint">{step.hint}</p>{/if}
 
@@ -275,6 +295,13 @@
             {:else if step.kind === 'list'}
               <StepList
                 bind:this={list}
+                bind:busy
+                onadd={step.onadd}
+                onupdate={step.onupdate}
+                onremove={step.onremove}
+                {fieldInput}
+                {draftExtra}
+                {rowExtra}
                 bind:pending={() => heldItems(form.values).get(step.id) ?? null, (p) => heldItems(form.values).set(step.id, p)}
                 fields={listFields}
                 items={(form.values[step.id] as StepListItem[]) ?? []}
@@ -304,11 +331,11 @@
     {/if}
     <div class="ca-step-wizard__actions">
       {#if reviewing || form.index > 0}
-        <Button variant="outlined" size="lg" onclick={() => form.back()}>{t().stepWizard.back}</Button>
+        <Button variant="outlined" size="lg" disabled={busy} onclick={() => form.back()}>{t().stepWizard.back}</Button>
       {:else}
         <span></span>
       {/if}
-      <Button size="lg" loading={form.submitting} onclick={onwards}>
+      <Button size="lg" loading={form.submitting || busy} onclick={onwards}>
         {reviewing ? (submitLabel ?? t().stepWizard.submit) : t().stepWizard.continue}
       </Button>
     </div>

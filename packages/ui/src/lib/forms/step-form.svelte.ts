@@ -36,19 +36,38 @@ export interface StepChoice {
 export interface StepListField {
 	id: string;
 	label: string;
-	/** `text` (default), `number` (decimal, pt-BR) or `choice` (needs `options`). */
-	type?: "text" | "number" | "choice";
+	/** `text` (default), `number` (decimal, pt-BR), `choice` (needs `options`) or `custom` (the `fieldInput` snippet). */
+	type?: "text" | "number" | "choice" | "custom";
+	/** A line under the field: how to fill it. */
+	hint?: string;
 	options?: StepChoice[];
 	placeholder?: string;
 	/** The value the field starts with in a new item. */
 	default?: string;
 	/** An optional field may stay empty. Default `true`: required. */
 	required?: boolean;
-	/** How this field reads in the summary. Default: the value, or the label of the chosen option. */
-	summary?: (value: string) => string;
+	/** May stay empty, and says "(optional)" after the label. */
+	optional?: boolean;
+	/** How this field reads in the summary (`""` leaves it out). Default: the value, or the label of the chosen option. */
+	summary?: (value: string, item: StepListItem) => string;
 }
 
-export interface StepDef {
+/** One item of a `list` step: a value per field id, plus whatever `onadd` returned (a server id). */
+export type StepListItem = Record<string, string>;
+
+/**
+ * What the app does with an item, before the list changes. May return a promise: the fields lock until it settles.
+ * A rejection shows the error's message and keeps what was typed; `false` refuses without a message.
+ */
+export interface StepListHooks {
+	/** Return an item to store it instead (with the id the server gave it). */
+	onadd?: (item: StepListItem) => unknown;
+	/** As `onadd`, for a changed item. */
+	onupdate?: (item: StepListItem, previous: StepListItem) => unknown;
+	onremove?: (item: StepListItem) => unknown;
+}
+
+export interface StepDef extends StepListHooks {
 	/** Key of the answer in `values`. */
 	id: string;
 	/** The question, shown large. */
@@ -58,6 +77,8 @@ export interface StepDef {
 	kind: StepKind;
 	/** Default `true`. An optional step may be left empty. */
 	required?: boolean;
+	/** May be left empty, and the question says "(optional)". */
+	optional?: boolean;
 	/**
 	 * The step exists only while this is true. Hidden, it is skipped, not counted, not reviewed, not checked and
 	 * sent empty; its answer is kept in `values` and comes back with the step.
@@ -68,10 +89,10 @@ export interface StepDef {
 	options?: readonly StepChoice[];
 	/** `search`: the suggestions for a text. Receives an abort signal: a replaced query is aborted. */
 	search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>;
-	/** `list`: the fields of one item, or a function of the answers so far. */
+	/** `list`: the fields of one item, or a function of the answers so far and of the item being typed. */
 	fields?:
 		| readonly StepListField[]
-		| ((values: Record<string, unknown>) => readonly StepListField[]);
+		| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]);
 	/** `list`: the fewest items. Default 1. */
 	min?: number;
 	/** The message to show for a bad answer, or `undefined`. Runs after the built-in checks, only for a non-empty answer. */
@@ -205,12 +226,12 @@ export class StepForm {
 		const m = this.#t().stepWizard;
 		const value = this.answers[step.id];
 		if (step.kind === "list") {
-			const min = step.min ?? (step.required === false ? 0 : 1);
+			const min = step.min ?? (step.required === false || step.optional ? 0 : 1);
 			const count = Array.isArray(value) ? value.length : 0;
 			return count < min ? m.addItems(min) : step.validate?.(value, this.answers);
 		}
 		if (isEmptyAnswer(value)) {
-			if (step.required === false) return undefined;
+			if (step.required === false || step.optional) return undefined;
 			return step.kind === "choice" || step.kind === "search" ? m.chooseOne : m.required;
 		}
 		if (step.kind === "date" && !isValidDateBR(String(value))) return m.invalidDate;

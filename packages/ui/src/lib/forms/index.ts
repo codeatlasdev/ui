@@ -38,7 +38,7 @@ export {
 	parseInputToCents,
 } from "./money.js";
 export { default as PhoneField } from "./PhoneField.svelte";
-export type { StepListItem } from "./StepList.svelte";
+export type { StepFieldContext } from "./StepList.svelte";
 export { default as StepList } from "./StepList.svelte";
 export type { StepListPending } from "./step-list-item.js";
 export type { StepSearchEntry } from "./StepSearch.svelte";
@@ -52,6 +52,8 @@ export type {
 	StepFormOptions,
 	StepKind,
 	StepListField,
+	StepListHooks,
+	StepListItem,
 	StepPersist,
 } from "./step-form.svelte.js";
 export { clearDrafts } from "./step-draft.js";

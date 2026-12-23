@@ -7,6 +7,10 @@
       min-width: 0;
     }
     .ca-step-list__form {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-3);
@@ -25,6 +29,11 @@
       font-size: var(--ca-input-font-size);
     }
     .ca-step-list__control[aria-invalid="true"] { border-color: var(--ca-semantic-error); }
+    .ca-step-list__hint {
+      margin: 0;
+      color: var(--ca-text-secondary);
+      font-size: var(--ca-font-size-caption);
+    }
     .ca-step-list__error {
       margin: 0;
       color: var(--ca-semantic-error);
@@ -43,7 +52,9 @@
       flex-direction: column;
       gap: var(--ca-space-2);
     }
+    .ca-step-list__item-extra { flex-basis: 100%; }
     .ca-step-list__item {
+      flex-wrap: wrap;
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
