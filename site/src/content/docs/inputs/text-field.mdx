@@ -3,6 +3,8 @@ title: TextField
 description: Styled text input with label, helper text, error state and leading and trailing slots.
 group: Inputs
 ---
+import LargeDemo from "~/demos/inputs/text-field/Large.svelte";
+import LargeDemoSrc from "~/demos/inputs/text-field/Large.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Default from "~/demos/inputs/text-field/Default.svelte";
@@ -84,6 +86,8 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
 ## Tokens
 
 `--ca-field-gap` (label to box to hint, default `--ca-space-1`) and the rest of the field family (label and hint tracking and leading, `--ca-input-letter-spacing`, `--ca-input-line-height`) are shared with every field; `--ca-tf-gap`, `--ca-tf-label-line-height` and the other `--ca-tf-*` set this component only and win. The password reveal button reads `--ca-tf-reveal-size`, `--ca-tf-reveal-radius` and `--ca-tf-reveal-icon-size`; `--ca-tf-error-ring: none` keeps the error state to the border colour. See [Field tokens](/docs/getting-started/component-tokens/#field-tokens).
+
+<Demo title="Large, for public forms" src={LargeDemoSrc}><LargeDemo client:visible /></Demo>
 
 <Props rows={[
   { name: "label", type: "string", description: "Label text." },

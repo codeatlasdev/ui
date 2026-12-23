@@ -25,7 +25,7 @@ The installed package outranks this file: `get_component("TextField")` (MCP) ans
 | `suffix?` | `string \| Snippet` |  | Addon after the input, same rules as `prefix`. |
 | `revealable?` | `boolean` | `false` | `type="password"` only: adds an eye button inside the field that shows or hides the value (`aria-pressed`, localized name). |
 | `counter?` | `boolean \| { max?: number; from?: number; warnAt?: number }` |  | Character counter `n/max` beside the hint, counting against `maxlength`. `{ max }` sets a soft limit instead (typing goes past it, error tone), `{ from }` hides it below that many characters and `{ warnAt }` (default `0.9`) is where the warning tone starts and a screen reader hears the count, once. |
-| `size?` | `'sm' \| 'md'` | `'md'` |  |
+| `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |
 | `width?` | `FieldWidth` |  | `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded field, disabled, announced as busy. |
@@ -47,11 +47,11 @@ Also accepts: `Omit<HTMLInputAttributes, 'value' \| 'class' \| 'children' \| 'si
 
 Forwards other attributes to `<input>`.
 
-Parts: `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-tf` `ca-tf--disabled` `ca-tf--sm` `ca-tf__addon` `ca-tf__addon--prefix` `ca-tf__addon--suffix` `ca-tf__addon--text` `ca-tf__adorn` `ca-tf__adorn--trail` `ca-tf__below` `ca-tf__hint` `ca-tf__hint--error` `ca-tf__input` `ca-tf__label` `ca-tf__req` `ca-tf__reveal` `ca-tf__wrap` `ca-tf__wrap--addons` `ca-tf__wrap--error`
+Parts: `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-tf` `ca-tf--disabled` `ca-tf--lg` `ca-tf--sm` `ca-tf__addon` `ca-tf__addon--prefix` `ca-tf__addon--suffix` `ca-tf__addon--text` `ca-tf__adorn` `ca-tf__adorn--trail` `ca-tf__below` `ca-tf__hint` `ca-tf__hint--error` `ca-tf__input` `ca-tf__label` `ca-tf__req` `ca-tf__reveal` `ca-tf__wrap` `ca-tf__wrap--addons` `ca-tf__wrap--error`
 
 Internal (may change in any release): `ca-x-field-button`
 
-Variables: `--ca-field-border-width` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-tf-addon-bg` `--ca-tf-autofill-flood` `--ca-tf-error-ring` `--ca-tf-gap` `--ca-tf-hint-leading` `--ca-tf-hint-tracking` `--ca-tf-label-line-height` `--ca-tf-label-tracking` `--ca-tf-letter-spacing` `--ca-tf-line-height` `--ca-tf-reveal-icon-size` `--ca-tf-reveal-radius` `--ca-tf-reveal-size` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables: `--ca-field-border-width` `--ca-field-height-lg` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-tf-addon-bg` `--ca-tf-autofill-flood` `--ca-tf-error-ring` `--ca-tf-gap` `--ca-tf-hint-leading` `--ca-tf-hint-tracking` `--ca-tf-label-line-height` `--ca-tf-label-tracking` `--ca-tf-letter-spacing` `--ca-tf-line-height` `--ca-tf-reveal-icon-size` `--ca-tf-reveal-radius` `--ca-tf-reveal-size` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
 
 Data attributes: `data-active`, `data-ca-field` (`underline`), `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)
 
