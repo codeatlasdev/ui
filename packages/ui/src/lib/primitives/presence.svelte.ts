@@ -1,3 +1,5 @@
+import { playing } from "./playing.js";
+
 /**
  * Keeps content mounted while it plays its exit animation.
  * `present` is true while `getOpen()` is true, and after it turns false for as long as the animations
@@ -24,14 +26,6 @@ export function createPresence(getOpen: () => boolean): Presence {
 	// of `open`: a layer must not be torn down and reopened (a hosted menu is moved out of its dialog
 	// and back) just because its exit started.
 	const present = $derived(getOpen() || exiting || (armed && node !== null));
-
-	/** What an element and its content play: the animation, its effect (one found this way has it) and how its target looks. */
-	const playing = (el: HTMLElement) =>
-		(el.getAnimations({ subtree: true }) as CSSAnimation[]).map((a) => {
-			const effect = a.effect as KeyframeEffect;
-			const { opacity, transform, height } = getComputedStyle(effect.target as Element);
-			return [a, effect, { opacity, transform, height }] as const;
-		});
 
 	$effect.pre(() => {
 		const open = getOpen();
