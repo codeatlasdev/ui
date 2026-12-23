@@ -39,6 +39,13 @@ export { default as TopNav } from "./components/AppShell/TopNav.svelte";
 export * from "./components/AppShell/index.js";
 export { default as AspectRatio } from "./components/AspectRatio/AspectRatio.svelte";
 export { default as AudioPlayer } from "./components/AudioPlayer/AudioPlayer.svelte";
+export {
+	type AuthFormMode,
+	type AuthFormResult,
+	type AuthFormValues,
+	type AuthProvider,
+	default as AuthForm,
+} from "./components/AuthForm/AuthForm.svelte";
 export { default as AuthCard } from "./components/AuthLayout/AuthCard.svelte";
 export { default as AuthLayout } from "./components/AuthLayout/AuthLayout.svelte";
 export { default as AvailabilityBar } from "./components/AvailabilityBar/AvailabilityBar.svelte";

@@ -12,6 +12,7 @@ export { appSettings } from "./appSettings.js";
 export { appShell } from "./appShell.js";
 export { asideSplit } from "./asideSplit.js";
 export { audioPlayer } from "./audioPlayer.js";
+export { authForm } from "./authForm.js";
 export { autosave } from "./autosave.js";
 export { availabilityBar } from "./availabilityBar.js";
 export { avatar } from "./avatar.js";

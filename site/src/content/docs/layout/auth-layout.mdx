@@ -126,3 +126,31 @@ A branded login with a live globe or shader in the panel is the one place a deco
   { name: "footer", type: "Snippet", description: "Links under the form, such as sign up." },
   { name: "children", type: "Snippet", description: "The form." },
 ]} />
+
+## AuthForm
+
+The form inside the card: sign in, sign up, forgot and reset. You write the auth call; it handles labels, `autocomplete`, the pending button, the refusal under its field (with focus) or in an alert, the repeated password of a reset and the "link is on its way" state.
+
+```svelte
+<AuthLayout logoName="Acme">
+  <AuthCard title="Sign in">
+    <AuthForm
+      providers={[{ id: "google", label: "Continue with Google", onclick: google }]}
+      onsubmit={async ({ email, password }) => {
+        const { error } = await auth.signIn(email, password);
+        if (error) return { error: error.message, field: "password" };
+        goto("/");
+      }}
+      forgotHref="/forgot"
+      signUpHref="/register"
+    />
+  </AuthCard>
+</AuthLayout>
+```
+
+<Props for="AuthForm" rows={[
+  { name: "mode", type: "'sign-in' | 'sign-up' | 'forgot' | 'reset'", default: "'sign-in'", description: "Which fields and texts." },
+  { name: "onsubmit", type: "({ email, password, name }) => void | { error, field? } | Promise", description: "Your auth call. Return an error to refuse." },
+  { name: "providers", type: "{ id, label, icon?, onclick }[]", description: "Buttons above the form." },
+  { name: "forgotHref / signUpHref / signInHref", type: "string", description: "Links between modes." },
+]} />
