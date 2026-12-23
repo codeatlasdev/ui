@@ -56,6 +56,32 @@ describe("repeated-empty", () => {
 		expect(found).toHaveLength(1);
 		expect(found[0]).toStartWith("2 of the 2 items in");
 	});
+
+	// #2669: "None yet" beside its label is the value of a row, not a block that says there is nothing.
+	it("ignores the values of label and value rows", async () => {
+		const row = (y: number, label: string, value: string) =>
+			`<li style="display:flex" data-r="0 ${y} 400 40"><b data-r="0 ${y} 120 40">${label}</b><span data-r="280 ${y} 120 40">${value}</span></li>`;
+		page(
+			`<ul data-r="0 0 400 120">${row(0, "Phones", "None yet")}${row(40, "Automations", "No automations yet")}${row(80, "Telegram", "Connected")}</ul>`
+		);
+		expect(await run("repeated-empty")).toEqual([]);
+	});
+
+	it("ignores rows that say there is nothing beside the control that adds it", async () => {
+		const row = (y: number, what: string) =>
+			`<li style="display:flex" data-r="0 ${y} 400 40"><span data-r="0 ${y} 200 40">No ${what} yet</span><button data-r="320 ${y} 80 40">Add</button></li>`;
+		page(`<ul data-r="0 0 400 80">${row(0, "phones")}${row(40, "automations")}</ul>`);
+		expect(await run("repeated-empty")).toEqual([]);
+	});
+
+	it("still reports cards whose message stands under a title and over a button", async () => {
+		const card = (x: number, what: string) =>
+			`<section style="background-color:rgb(255, 255, 255)" data-r="${x} 0 290 160"><p data-r="${x} 0 290 30">${what}</p><p data-r="${x} 40 290 30">No ${what} yet</p><button data-r="${x} 90 100 40">Create</button></section>`;
+		page(
+			`<div style="display:grid" data-r="0 0 600 160">${card(0, "orders")}${card(310, "invoices")}</div>`
+		);
+		expect(await run("repeated-empty")).toHaveLength(1);
+	});
 });
 
 describe("status-as-action", () => {

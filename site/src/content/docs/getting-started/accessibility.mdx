@@ -371,10 +371,10 @@ test("the home page has no detector findings on a phone", async ({ page }) => {
 
 | Detector | Finds | Default threshold (option) | From |
 |---|---|---|---|
-| `empty-band` | A stretch of the page with no text, media or control | 490px on a phone, 60% of the screen above 500px (`emptyBandPx`, `emptyBandScreens`) | #1290, #1084 |
+| `empty-band` | A stretch of the page with no text, media or control; not a screen without scroll that ends on its bottom edge (a new chat), which `dead-area` judges | 490px on a phone, 60% of the screen above 500px (`emptyBandPx`, `emptyBandScreens`) | #1290, #1084 |
 | `gutter` | Text, a control or media closer to the screen side than the gutter, on a phone; inside a horizontal scroll strip (`overflow-x: auto` or `scroll`) the strip is measured, not the items past it | 12px, phones up to 500px (`gutterPx`, `mobileMaxWidth`) | #1290, #1154, #1642 |
 | `sibling-overlap` | Two in-flow siblings that cover each other (not an overlay or a positioned box; an inline element that wraps is measured by its lines) | 16px² and 15% of the smaller (`overlapMinPx2`, `overlapMinShare`) | #1290 |
-| `raw-text` | A heading, button, label, tab or table head that reads `snake_case`, `kebab-case`, a UUID or a hex id | none | #1290, #1085 |
+| `raw-text` | A heading, button, label, tab or table head that reads `snake_case`, a UUID or a hex id; `kebab-case` is a `warn`. A name the user gave (a project, a branch) is not judged when it is marked: `<h1 translate="no">docs-site</h1>`, `<code>`, `<bdi>` or an editable title | none | #1290, #1085 |
 | `action-hierarchy` | More than one primary action (`data-variant="primary"`, a `primary` or `cta` class, or a submit button) in one form, toolbar, dialog, footer or section | none | #1290, #1085 |
 | `cls` | Layout shift without input, with the element that moved; `error` from the limit, `warn` from the other | 0.1 and 0.02 (`clsError`, `clsWarn`) | #1290, #1068, #974 |
 | `focus-after-tap` | Focus on the `body` after activating a control with Enter | 6 controls (`tapMax`) | #1290, #1229 |
