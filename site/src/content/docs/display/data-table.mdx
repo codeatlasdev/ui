@@ -7,6 +7,8 @@ order: 7
 import Demo from "~/components/docs/Demo.astro";
 import CodeGroup from "~/components/docs/CodeGroup.astro";
 import Props from "~/components/docs/Props.astro";
+import Orders from "~/demos/display/data-table/Orders.svelte";
+import OrdersSrc from "~/demos/display/data-table/Orders.svelte?raw";
 import Simple from "~/demos/display/data-table/Simple.svelte";
 import SimpleSrc from "~/demos/display/data-table/Simple.svelte?raw";
 import Controlled from "~/demos/display/data-table/Controlled.svelte";
@@ -168,6 +170,12 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
 
 <DataTable {columns} data={orders} sortableHeaders />
 ```
+
+## A server list in the URL
+
+`useTableState` keeps page, page size, sort, search and filters of a server-paged table in the URL. Spread `table.props` on `DataTable` and send `table.input` to the query; a new sort, search or filter returns to the first page, and `search` follows the field 300 ms after typing stops. In SvelteKit pass `adapter: kitUrl`.
+
+<Demo title="Orders list" description="URL state, filters, selection, side panel, background refetch and totals." src={OrdersSrc}><Orders client:visible /></Demo>
 
 ## Selecting rows
 
