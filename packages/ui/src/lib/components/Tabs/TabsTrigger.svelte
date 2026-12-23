@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { useLocale } from '../../i18n/state.svelte.js';
+  import { formatNumber } from '../../utils/format.js';
   import type { Snippet } from 'svelte';
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { getTabsContext, idKey } from './tabs-context.js';
@@ -6,6 +8,8 @@
   interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'value' | 'type' | 'role'> {
     value: string;
     disabled?: boolean;
+    /** How many records the tab holds, after the label: grouped digits, part of the tab's name. `0` shows. */
+    count?: number;
     /** Leading icon in a fixed box (`aria-hidden`, so the label stays the accessible name). */
     icon?: Snippet;
     /**
@@ -20,6 +24,7 @@
   let {
     value,
     disabled = false,
+    count,
     icon,
     brandIcon = false,
     class: className = '',
@@ -30,6 +35,7 @@
   }: Props = $props();
 
   const tabs = getTabsContext();
+  const locale = useLocale();
   const active = $derived(tabs.value === value);
 </script>
 
@@ -61,6 +67,7 @@
     <span class="ca-tabs-trigger__icon" data-brand={brandIcon ? '' : undefined} aria-hidden="true">{@render icon()}</span>
   {/if}
   {#if children}<span class="ca-tabs-trigger__label">{@render children()}</span>{/if}
+  {#if count !== undefined}<span class="ca-tabs-trigger__count">{formatNumber(count, locale())}</span>{/if}
 </button>
 
 <style>
@@ -195,6 +202,18 @@
       :global(:root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled]) .ca-tabs-trigger__marker) {
         background: Highlight;
       }
+    }
+
+    /* Follows the tab's own text colour, so it stays readable on every state. */
+    :global(.ca-tabs-trigger__count) {
+      min-width: var(--ca-space-5);
+      padding: 0 var(--ca-space-1-5);
+      border-radius: var(--ca-radius-pill);
+      background: color-mix(in oklab, currentColor 12%, transparent);
+      font-size: var(--ca-font-size-caption);
+      font-weight: var(--ca-font-weight-regular);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
     }
 
     :global(.ca-tabs-trigger) { --ca-focus-offset: var(--ca-border-width-focus); }

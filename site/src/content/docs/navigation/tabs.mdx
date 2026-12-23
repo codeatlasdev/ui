@@ -67,6 +67,7 @@ A panel unmounts when its tab is left, so a draft in it is lost. `onbeforechange
 ]} />
 
 <Props for="TabsTrigger" title="TabsTrigger" rows={[
+  { name: "count", type: "number", description: "Records in the tab, after the label." },
   { name: "value", type: "string", description: "Required. Links the trigger to its TabsContent." },
   { name: "disabled", type: "boolean", default: "false", description: "Prevents selecting the tab." },
   { name: "icon", type: "Snippet", description: "Leading icon in a fixed 14px box, `aria-hidden`: the label stays the accessible name. Any `svg` or `img` inside the box fills it, including one wrapped in `SchemeAsset`. A plain icon follows the tab's text color." },
