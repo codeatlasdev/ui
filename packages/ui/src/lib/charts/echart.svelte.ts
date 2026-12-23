@@ -4,30 +4,20 @@ import { onDestroy } from "svelte";
 import { reducedMotion } from "../stores/reduced-motion.svelte.js";
 import { useCardLegend } from "./card-legend.js";
 import { applyGradients } from "./gradient.js";
+import type { MountedChart } from "./mounted-chart.js";
 import { chartPalette } from "./palette.js";
 import { resolveColors } from "./resolve-colors.js";
 import { useChartScope } from "./tokens.js";
 
-interface Chart {
-	container: () => HTMLDivElement | null;
-	option: () => EChartsOption;
-	/** Nothing to draw yet: ECharts is not asked for. */
-	empty: () => boolean;
-	gradientSeries: () => readonly number[];
-	animate: () => boolean;
-	onhover: () => ((index: number | null) => void) | undefined;
-	ondatum: () => ((index: number, series?: string) => void) | undefined;
-}
-
 /** Call during init. */
-export function useEChart(c: Chart): void {
+export function useEChart(c: MountedChart): void {
 	const scope = useChartScope();
 	const withoutCardLegend = useCardLegend();
 	let chart = $state<ECharts | null>(null);
 	// At this level so onDestroy can release them, whenever the import resolves.
 	let ec: typeof import("echarts/core") | null = null;
 	let ro: ResizeObserver | null = null;
-	let add: typeof import("./echarts.js").register | null = null;
+	let add: typeof import("./echarts.js").withTypes | null = null;
 
 	/** The option as ECharts gets it: `var()` resolved on this element (or the scope that does not hold it), then the area fills. */
 	function painted(): EChartsOption {
@@ -50,9 +40,9 @@ export function useEChart(c: Chart): void {
 	$effect(() => {
 		if (c.empty() || started) return;
 		started = true;
-		void import("./echarts.js").then(async ({ default: echarts, register }) => {
+		void import("./echarts.js").then(async ({ default: echarts, register, withTypes }) => {
 			await register(c.option());
-			add = register;
+			add = withTypes;
 			const container = c.container();
 			if (!container) return;
 			ec = echarts;
@@ -75,11 +65,8 @@ export function useEChart(c: Chart): void {
 	$effect(() => {
 		if (!chart) return;
 		const next = painted();
-		const draw = () => chart?.setOption(next, { replaceMerge: ["series"], lazyUpdate: false });
 		// A type this chart did not have yet is registered first.
-		const pending = add?.(next);
-		if (pending) void pending.then(draw);
-		else draw();
+		add?.(next, () => chart?.setOption(next, { replaceMerge: ["series"], lazyUpdate: false }));
 	});
 
 	onDestroy(() => {

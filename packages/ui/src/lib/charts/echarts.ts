@@ -34,7 +34,14 @@ const loaders: Record<string, () => Promise<{ default: Parameters<typeof echarts
 };
 const loaded = new Set<string>();
 
-/** Registers the series types of `option`: `undefined` when they all are, else when they will be. */
+/** Registers the series types of `option`, then calls `draw`: at once when they all are. */
+export function withTypes(option: { series?: unknown }, draw: () => void): void {
+	const pending = register(option);
+	if (pending) void pending.then(draw);
+	else draw();
+}
+
+/** `undefined` when every type is registered, else when they will be. */
 export function register(option: { series?: unknown }): Promise<unknown> | undefined {
 	const types = [option.series]
 		.flat()
