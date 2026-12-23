@@ -165,7 +165,7 @@ What a person notices in the first second: a word cut in two, a crooked column, 
 ### `stacked-fields`: Filters sit in a row
 
 - Check: At 900px or more, loose fields do not stack at full width.
-- Why: The list falls off.
+- Why: The list falls below the fold.
 - Fix: `Toolbar`, `FilterBar` or `filters` of `PageShell`.
 - Strength: heuristic · warn · check by dom · detector `stacked-fields`
 
