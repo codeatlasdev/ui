@@ -1,0 +1,31 @@
+{
+	"summary": "Multiple choice cards with price, description and a reason on the one that is sold out.",
+	"use": "Buying extras or formats where each option has a price.",
+	"spec": ["`lang=\"ts\"`", "`label=\"Formats\"`", "`variant=\"cards\"`"],
+	"tags": ["checkbox-group", "option cards", "multiple choice", "price cards"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["CheckboxGroup"],
+		"aliases": ["option cards", "multiple choice"],
+		"related": ["020"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

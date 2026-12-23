@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends RadioItem">
-	/** One option of `RadioGroup variant="cards"` (internal): the native radio under a card that is its hit area. */
+	/** One option of `RadioGroup` / `CheckboxGroup` `variant="cards"` (internal): the native control under a card that is its hit area. */
 	import type { Snippet } from "svelte";
+	import { Check } from "@lucide/svelte";
 	import type { RadioItem } from "./RadioGroup.svelte";
 
 	interface Props {
@@ -10,10 +11,19 @@
 		checked: boolean;
 		disabled: boolean;
 		item?: Snippet<[{ item: T; selected: boolean }]>;
+		/** A checkbox, for a group that takes several. */
+		multiple?: boolean;
 		onselect: (value: string) => void;
 	}
 
-	let { option, name, descId, checked, disabled, item, onselect }: Props = $props();
+	let { option, name, descId, checked, disabled, item, multiple = false, onselect }: Props = $props();
+
+	// The title names the control; the price, the description and the reason describe it.
+	const describedBy = $derived(
+		[option.meta && `${descId}-meta`, option.description && descId, option.disabledReason && `${descId}-why`]
+			.filter(Boolean)
+			.join(' ') || undefined
+	);
 </script>
 
 <label
@@ -25,7 +35,7 @@
 	data-drawn={item ? '' : undefined}
 >
 	<input
-		type="radio"
+		type={multiple ? 'checkbox' : 'radio'}
 		{name}
 		value={option.value}
 		class="ca-radio-card__input"
@@ -33,19 +43,28 @@
 		aria-checked={checked}
 		{disabled}
 		aria-label={item ? option.label : undefined}
-		aria-describedby={option.description ? descId : undefined}
+		aria-labelledby={item ? undefined : `${descId}-name`}
+		aria-describedby={describedBy}
 		onchange={() => onselect(option.value)}
 	/>
 	{#if item}
 		{@render item({ item: option, selected: checked })}
 	{:else}
 		<span class="ca-radio-card__head">
-			<span class="ca-radio-input" aria-hidden="true"><span class="ca-radio-indicator"></span></span>
-			<span class="ca-radio-card__label">{option.label}</span>
+			{#if multiple}
+				<span class="ca-radio-card__box" aria-hidden="true">{#if checked}<Check size={12} strokeWidth={3} />{/if}</span>
+			{:else}
+				<span class="ca-radio-input" aria-hidden="true"><span class="ca-radio-indicator"></span></span>
+			{/if}
+			<span id="{descId}-name" class="ca-radio-card__label">{option.label}</span>
+			{#if option.meta}<span id="{descId}-meta" class="ca-radio-card__meta">{option.meta}</span>{/if}
 		</span>
 	{/if}
 	{#if option.description}
 		<span id={descId} class={item ? 'ca-sr-only' : 'ca-radio-card__desc'}>{option.description}</span>
+	{/if}
+	{#if option.disabledReason}
+		<span id="{descId}-why" class={item ? 'ca-sr-only' : 'ca-radio-card__reason'}>{option.disabledReason}</span>
 	{/if}
 </label>
 
@@ -102,6 +121,31 @@
   		font-weight: var(--ca-font-weight-semibold);
   		font-size: var(--ca-font-size-body2);
   		overflow-wrap: anywhere;
+  	}
+  	.ca-radio-card__meta {
+  		margin-inline-start: auto;
+  		padding-inline-start: var(--ca-space-2);
+  		font-size: var(--ca-font-size-body2);
+  		font-variant-numeric: tabular-nums;
+  	}
+  	.ca-radio-card__reason {
+  		font-size: var(--ca-font-size-caption);
+  		color: var(--ca-text-secondary);
+  	}
+  	.ca-radio-card__box {
+  		display: inline-flex;
+  		flex: none;
+  		align-items: center;
+  		justify-content: center;
+  		width: calc(var(--ca-space-4) + var(--ca-space-0-5));
+  		height: calc(var(--ca-space-4) + var(--ca-space-0-5));
+  		border: var(--ca-border-width-strong) solid var(--ca-outline-control);
+  		border-radius: var(--ca-radius-xs);
+  	}
+  	:global(.ca-radio-card[data-state='checked'] .ca-radio-card__box) {
+  		border-color: var(--ca-state-indicator);
+  		background: var(--ca-state-indicator);
+  		color: var(--ca-surface-raised);
   	}
   	.ca-radio-card__desc {
   		font-size: var(--ca-font-size-caption);

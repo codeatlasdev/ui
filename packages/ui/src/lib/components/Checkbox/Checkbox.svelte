@@ -6,7 +6,7 @@
 	interface Props
 		extends Omit<
 			HTMLInputAttributes,
-			"checked" | "class" | "children" | "onchange" | "type" | "value" | "group" | "aria-label" | "aria-labelledby"
+			"checked" | "class" | "children" | "onchange" | "type" | "group" | "aria-label" | "aria-labelledby"
 		> {
 		checked?: boolean;
 		indeterminate?: boolean;
