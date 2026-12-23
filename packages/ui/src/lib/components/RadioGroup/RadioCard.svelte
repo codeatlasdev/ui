@@ -6,7 +6,7 @@
 
 	interface Props {
 		option: T;
-		name: string;
+		name?: string;
 		descId: string;
 		checked: boolean;
 		disabled: boolean;
@@ -49,6 +49,7 @@
 	/>
 	{#if item}
 		{@render item({ item: option, selected: checked })}
+		{#if option.meta}<span id="{descId}-meta" class="ca-sr-only">{option.meta}</span>{/if}
 	{:else}
 		<span class="ca-radio-card__head">
 			{#if multiple}

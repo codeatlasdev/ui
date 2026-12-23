@@ -3,7 +3,8 @@
 	import type { Snippet } from 'svelte';
 	import Checkbox from '../Checkbox/Checkbox.svelte';
 	import RadioCard from '../RadioGroup/RadioCard.svelte';
-	import RadioGroup, { type RadioItem } from '../RadioGroup/RadioGroup.svelte';
+	import type { RadioItem } from '../RadioGroup/RadioGroup.svelte';
+	import '../RadioGroup/radio-group.css';
 
 	/**
 	 * Several choices out of a few, with the items of `RadioGroup`: title, `description`, `meta` (a price),
@@ -51,9 +52,6 @@
 		value = items.map((i) => i.value).filter((v) => on.has(v));
 		onchange?.(value);
 	}
-
-	// The card styles live with `RadioGroup`: naming it keeps them loaded without a radio group on the page.
-	void RadioGroup;
 </script>
 
 <div
@@ -63,11 +61,11 @@
 	data-columns={variant === 'cards' && columns !== 'auto' ? columns : undefined}
 	class={['ca-radio-group', 'ca-radio-group--vertical', `ca-radio-group--${variant}`, 'ca-checkbox-group', className]}
 >
-	{#each items as option (option.value)}
+	{#each items as option, i (option.value)}
 		{@const checked = value.includes(option.value)}
 		{@const off = disabled || !!option.disabled || !!option.disabledReason}
 		{#if variant === 'cards'}
-			<RadioCard multiple {option} {checked} disabled={off} name={name ?? uid} descId="{uid}-{option.value}" {item} onselect={toggle} />
+			<RadioCard multiple {option} {checked} disabled={off} {name} descId="{uid}-{i}" {item} onselect={toggle} />
 		{:else}
 			<div>
 				<Checkbox
@@ -76,10 +74,10 @@
 					value={option.value}
 					{checked}
 					disabled={off}
-					aria-describedby={option.disabledReason ? `${uid}-${option.value}-why` : undefined}
+					aria-describedby={option.disabledReason ? `${uid}-${i}-why` : undefined}
 					onchange={() => toggle(option.value)}
 				/>
-				{#if option.disabledReason}<span id="{uid}-{option.value}-why" class="ca-checkbox-group__reason">{option.disabledReason}</span>{/if}
+				{#if option.disabledReason}<span id="{uid}-{i}-why" class="ca-checkbox-group__reason">{option.disabledReason}</span>{/if}
 			</div>
 		{/if}
 	{/each}

@@ -1,0 +1,91 @@
+/* `RadioGroup` and `CheckboxGroup` share the group, the painted radio and the card grid: a file both import,
+   so a bundle with only one of them keeps the rules. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  	.ca-radio-group {
+  		display: flex;
+  		gap: var(--ca-space-2);
+  	}
+
+  	.ca-radio-group--vertical {
+  		flex-direction: column;
+  	}
+
+  	.ca-radio-group--horizontal {
+  		flex-direction: row;
+  		flex-wrap: wrap;
+  	}
+
+  	.ca-radio-input {
+  		position: relative;
+  		width: calc(var(--ca-space-4) + var(--ca-space-0-5));
+  		height: calc(var(--ca-space-4) + var(--ca-space-0-5));
+  		border-radius: 50%;
+  		border: var(--ca-border-width-strong) solid var(--ca-outline-control);
+  		background: transparent;
+  		cursor: pointer;
+  		display: flex;
+  		align-items: center;
+  		justify-content: center;
+  		flex-shrink: 0;
+  		transition: border-color var(--ca-paint-fast) var(--ca-ease-standard);
+  	}
+
+  	.ca-radio-input[data-state="checked"] {
+  		border-color: var(--ca-state-indicator);
+  	}
+
+  	.ca-radio-indicator {
+  		width: var(--ca-space-2);
+  		height: var(--ca-space-2);
+  		border-radius: 50%;
+  		background: var(--ca-state-indicator);
+  		display: block;
+  	}
+
+  	/* The dot only exists while checked (the control used to render it only then). */
+  	.ca-radio-input[data-state="unchecked"] .ca-radio-indicator {
+  		visibility: hidden;
+  	}
+
+  	.ca-radio-input[data-disabled] {
+  		border-color: var(--ca-outline-default);
+  		color: var(--ca-text-disabled);
+  		cursor: not-allowed;
+  	}
+
+  	/* The native radio is the control; it covers its painted circle and stays invisible. */
+  	.ca-radio-input__native {
+  		cursor: inherit;
+  	}
+
+  	/* ── Cards ─────────────────────────────────────────────────────────── */
+  	/* `auto-fit`, not `auto-fill`: empty tracks collapse, so two cards in a wide dialog share the row instead
+  	   of leaving it dead (#1062). `data-columns` caps the count: a track is never narrower than 1/N of the
+  	   row, and below the cards' minimum width (`--ca-radio-card-min`) the grid still drops to fewer columns. */
+  	.ca-radio-group--cards {
+  		--ca-radio-card-min: min(100%, calc(var(--ca-space-24) * 1.75));
+  		--rg-cols: 1;
+  		display: grid;
+  		grid-template-columns: repeat(auto-fit, minmax(var(--ca-radio-card-min), 1fr));
+  		gap: var(--ca-space-2);
+  	}
+  	.ca-radio-group--cards[data-columns] {
+  		grid-template-columns: repeat(
+  			auto-fit,
+  			minmax(
+  				max(
+  					var(--ca-radio-card-min),
+  					calc((100% - (var(--rg-cols) - 1) * var(--ca-space-2)) / var(--rg-cols))
+  				),
+  				1fr
+  			)
+  		);
+  	}
+  	/* A minimum width: `auto-fill` keeps two thumbnails at their size instead of stretching them over the row. */
+  	.ca-radio-group--cards[data-columns='fill'] {
+  		grid-template-columns: repeat(auto-fill, minmax(var(--ca-radio-card-min), 1fr));
+  	}
+  	.ca-radio-group--cards[data-columns='2'] { --rg-cols: 2; }
+  	.ca-radio-group--cards[data-columns='3'] { --rg-cols: 3; }
+}

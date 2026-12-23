@@ -14,6 +14,7 @@
 
 <script lang="ts" generics="T extends RadioItem = RadioItem">
 	import '../native-control.css';
+	import './radio-group.css';
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import RadioCard from "./RadioCard.svelte";
@@ -91,11 +92,11 @@
 	style={[minWidth, style].filter(Boolean).join('; ') || undefined}
 	class="ca-radio-group ca-radio-group--{orientation} ca-radio-group--{variant} {className}"
 >
-	{#each items as option (option.value)}
+	{#each items as option, i (option.value)}
 		{@const checked = value === option.value}
 		{@const off = disabled || !!option.disabled || !!option.disabledReason}
 		{#if variant === 'cards'}
-			<RadioCard {option} {checked} disabled={off} name={groupName} descId="{uid}-{option.value}-d" {item} onselect={select} />
+			<RadioCard {option} {checked} disabled={off} name={groupName} descId="{uid}-{i}-d" {item} onselect={select} />
 		{:else}
 			<div class="ca-radio-item">
 				<span
@@ -128,68 +129,11 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-  	:global(.ca-radio-group) {
-  		display: flex;
-  		gap: var(--ca-space-2);
-  	}
-
-  	:global(.ca-radio-group--vertical) {
-  		flex-direction: column;
-  	}
-
-  	:global(.ca-radio-group--horizontal) {
-  		flex-direction: row;
-  		flex-wrap: wrap;
-  	}
-
   	.ca-radio-item {
   		display: flex;
   		align-items: center;
   		gap: var(--ca-space-2-5);
   		cursor: pointer;
-  	}
-
-  	:global(.ca-radio-input) {
-  		position: relative;
-  		width: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		height: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		border-radius: 50%;
-  		border: var(--ca-border-width-strong) solid var(--ca-outline-control);
-  		background: transparent;
-  		cursor: pointer;
-  		display: flex;
-  		align-items: center;
-  		justify-content: center;
-  		flex-shrink: 0;
-  		transition: border-color var(--ca-paint-fast) var(--ca-ease-standard);
-  	}
-
-  	:global(.ca-radio-input[data-state="checked"]) {
-  		border-color: var(--ca-state-indicator);
-  	}
-
-  	:global(.ca-radio-indicator) {
-  		width: var(--ca-space-2);
-  		height: var(--ca-space-2);
-  		border-radius: 50%;
-  		background: var(--ca-state-indicator);
-  		display: block;
-  	}
-
-  	/* The dot only exists while checked (the control used to render it only then). */
-  	:global(.ca-radio-input[data-state="unchecked"] .ca-radio-indicator) {
-  		visibility: hidden;
-  	}
-
-  	:global(.ca-radio-input[data-disabled]) {
-  		border-color: var(--ca-outline-default);
-  		color: var(--ca-text-disabled);
-  		cursor: not-allowed;
-  	}
-
-  	/* The native radio is the control; it covers its painted circle and stays invisible. */
-  	:global(.ca-radio-input__native) {
-  		cursor: inherit;
   	}
 
   	.ca-radio-label {
@@ -209,35 +153,5 @@
   		color: var(--ca-text-disabled);
   		cursor: not-allowed;
   	}
-
-  	/* ── Cards ─────────────────────────────────────────────────────────── */
-  	/* `auto-fit`, not `auto-fill`: empty tracks collapse, so two cards in a wide dialog share the row instead
-  	   of leaving it dead (#1062). `data-columns` caps the count: a track is never narrower than 1/N of the
-  	   row, and below the cards' minimum width (`--ca-radio-card-min`) the grid still drops to fewer columns. */
-  	:global(.ca-radio-group--cards) {
-  		--ca-radio-card-min: min(100%, calc(var(--ca-space-24) * 1.75));
-  		--rg-cols: 1;
-  		display: grid;
-  		grid-template-columns: repeat(auto-fit, minmax(var(--ca-radio-card-min), 1fr));
-  		gap: var(--ca-space-2);
-  	}
-  	:global(.ca-radio-group--cards[data-columns]) {
-  		grid-template-columns: repeat(
-  			auto-fit,
-  			minmax(
-  				max(
-  					var(--ca-radio-card-min),
-  					calc((100% - (var(--rg-cols) - 1) * var(--ca-space-2)) / var(--rg-cols))
-  				),
-  				1fr
-  			)
-  		);
-  	}
-  	/* A minimum width: `auto-fill` keeps two thumbnails at their size instead of stretching them over the row. */
-  	:global(.ca-radio-group--cards[data-columns='fill']) {
-  		grid-template-columns: repeat(auto-fill, minmax(var(--ca-radio-card-min), 1fr));
-  	}
-  	:global(.ca-radio-group--cards[data-columns='2']) { --rg-cols: 2; }
-  	:global(.ca-radio-group--cards[data-columns='3']) { --rg-cols: 3; }
 }
 </style>
