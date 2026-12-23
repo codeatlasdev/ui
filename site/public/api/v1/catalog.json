@@ -1,12 +1,12 @@
 {
 	"version": "5.1.0",
-	"count": 461,
+	"count": 462,
 	"groups": [
 		{
 			"slug": "inputs",
 			"first": "001",
-			"last": "5079",
-			"count": 106
+			"last": "5086",
+			"count": 107
 		},
 		{
 			"slug": "surfaces",
@@ -41304,6 +41304,83 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
+			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5086",
+			"group": "inputs",
+			"page": "date-picker",
+			"variant": "RangeButton",
+			"slug": "range-as-a-button",
+			"title": "Range as a button",
+			"description": "",
+			"summary": "A small button that shows the period and opens presets and the calendar.",
+			"use": "A date filter in a toolbar or report header.",
+			"spec": [
+				"`lang=\"ts\"`",
+				"`trigger=\"button\"`",
+				"`size=\"sm\"`"
+			],
+			"tags": [
+				"date-picker",
+				"date filter button",
+				"date range",
+				"toolbar"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "input",
+				"industry": [
+					"general"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"press",
+					"keyboard"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"DateRangePicker"
+				],
+				"aliases": [
+					"date filter button",
+					"date range"
+				],
+				"related": [
+					"020"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"DateRangePicker"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"DateRangePicker"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button",
 			"needs": "@codeatlasdev/ui@5.1.0"
 		}
 	]

@@ -34,6 +34,7 @@ The installed package outranks this file: `get_component("DateRangePicker")` (MC
 | `presets?` | `boolean \| readonly (DateRangePresetId \| DateRangePreset)[]` | `false` | Shortcut ranges listed beside the calendar (#1139). `true`: today, last 7 days, last 30 days, this month and last month, labelled from the catalog. An array mixes built-in ids (`'yesterday'`, `'last90Days'`, `'thisYear'`, …) with `{ label, range }`, `range` being a `{ start, end }` or a function of today. Ranges are clamped to `minValue` / `maxValue` (one wholly outside is disabled). Picking one sets both ends, calls `onchange` once and closes like a completed range; the one equal to the value is `aria-pressed`. |
 | `today?` | `DateValue` |  | The day presets count from. Default: today in `timeZone`. |
 | `timeZone?` | `string` |  | IANA time zone of "today" for presets (`'America/Sao_Paulo'`). Default: the browser's. |
+| `trigger?` | `'field' \| 'button'` | `'field'` | `field` (default): the segmented form field. `button`: one small button that shows the range and opens the same presets and calendar, for a toolbar or a report header. The button's name is the label and the range. |
 | `onchange?` | `(value: DateRange) => void` |  |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
