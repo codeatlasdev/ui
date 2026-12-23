@@ -1,98 +1,55 @@
 <script lang="ts">
-  // Users list shared by the admin and app templates; each passes its rows (dates differ) and its "new user" route.
-  import {
-    AppList, SimpleTable, UserCell, StatusChip, Checkbox,
-    Button, Flex, FilterGroup, Chip,
-  } from '@codeatlasdev/ui';
-  import { Plus, Trash2, Edit2, Download } from '@lucide/svelte';
+  // The cafes: who they are, what they take, and whether they are keeping their rhythm.
+  import { AppList, Button, FilterGroup } from '@codeatlasdev/ui';
+  import type { ListCtx } from '@codeatlasdev/ui';
+  import { Plus } from '@lucide/svelte';
+  import { cafes } from '../torra/data/cafes';
+  import { cafeState, daysLate } from '../torra/data/rhythm';
+  import { plural } from '../torra/format';
+  import CafeRow from './users/CafeRow.svelte';
 
-  interface UserRow {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    status: string;
-    plan: string;
-    joined: string;
-  }
-  interface Props {
-    users: UserRow[];
-    newUserHref: string;
-    /** Wording of the bulk-selection chip: "3 {selectedLabel}". */
-    selectedLabel: string;
-  }
-  let { users, newUserHref, selectedLabel }: Props = $props();
+  let { base }: { base: string } = $props();
 
-  const roleOpts   = [{ value: 'Admin', label: 'Admin' }, { value: 'Editor', label: 'Editor' }, { value: 'Viewer', label: 'Viewer' }];
-  const statusOpts = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }];
-  const planOpts   = [{ value: 'Pro', label: 'Pro' }, { value: 'Team', label: 'Team' }, { value: 'Free', label: 'Free' }];
+  // The ones that need a call come first.
+  const rows = cafes
+    .map((c) => ({ ...c, state: cafeState(c) }))
+    .sort((a, b) => daysLate(b) - daysLate(a) || a.name.localeCompare(b.name));
+  type Row = (typeof rows)[number];
+
+  const late = rows.filter((c) => c.state === 'late').length;
+  const stateOpts = [{ value: 'late', label: 'Late' }, { value: 'steady', label: 'On rhythm' }, { value: 'new', label: 'New' }];
 </script>
 
 <AppList
-  title="Users"
-  data={users}
-  searchKeys={['name', 'email']}
-  perPage={8}
+  title="Cafes"
+  description="{rows.length} buy from us. {plural(late, 'order is', 'orders are')} late."
+  data={rows}
+  searchKeys={['name', 'contact', 'area']}
+  searchPlaceholder="Search cafe, person or area"
 >
   {#snippet actions()}
-    <Button variant="ghost" size="sm" aria-label="Export">
-      {#snippet leading()}<Download size={14} />{/snippet}
-    </Button>
-    <Button variant="filled" size="sm" href={newUserHref}>
-      {#snippet leading()}<Plus size={14} />{/snippet}
-      New user
+    <Button variant="filled" href="{base}/users/new/">
+      {#snippet leading()}<Plus size={16} />{/snippet}
+      Add a cafe
     </Button>
   {/snippet}
 
-  {#snippet filters(list)}
-    <FilterGroup options={roleOpts}   value={list.filters['role']   ?? 'all'} onchange={v => list.setFilter('role',   v)} />
-    <FilterGroup options={statusOpts} value={list.filters['status'] ?? 'all'} onchange={v => list.setFilter('status', v)} />
-    <FilterGroup options={planOpts}   value={list.filters['plan']   ?? 'all'} onchange={v => list.setFilter('plan',   v)} />
-    {#if list.selected.size > 0}
-      <Chip label="{list.selected.size} {selectedLabel}" variant="brand" size="sm" />
-      <Button variant="ghost" size="sm" class="ca-btn-danger-ghost">
-        {#snippet leading()}<Trash2 size={13} />{/snippet}
-        Delete
-      </Button>
-    {/if}
+  {#snippet filters(list: ListCtx<Row>)}
+    <FilterGroup options={stateOpts} value={list.filters['state'] ?? 'all'} onchange={(v) => list.setFilter('state', v)} />
   {/snippet}
 
-  {#snippet children(list)}
-    <SimpleTable responsive="cards">
-      <thead>
-        <tr>
-          <th class="ca-col-check">
-            <Checkbox checked={list.allPageSelected} onchange={() => list.toggleAll()} aria-label="Select all" />
-          </th>
-          <th>User</th><th>Role</th><th>Plan</th><th>Status</th><th>Joined</th>
-          <th class="ca-col-actions"></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each list.rows as u (u.id)}
-          <tr class={{ 'ca-row--selected': list.selected.has(u.id) }}>
-            <td class="ca-col-check">
-              <Checkbox checked={list.selected.has(u.id)} onchange={() => list.toggleRow(u.id)} aria-label="Select {u.name}" />
-            </td>
-            <td class="primary" data-label="User"><UserCell name={u.name} email={u.email} /></td>
-            <td data-label="Role">{u.role}</td>
-            <td data-label="Plan">{u.plan}</td>
-            <td data-label="Status">
-              <StatusChip
-                status={u.status === 'active' ? 'success' : 'neutral'}
-                label={u.status === 'active' ? 'Active' : 'Inactive'}
-              />
-            </td>
-            <td data-label="Joined">{u.joined}</td>
-            <td class="ca-col-actions" data-cell="actions">
-              <Flex gap="1" class="ca-row-actions">
-                <Button variant="ghost" size="sm" aria-label="Edit"><Edit2 size={13} /></Button>
-                <Button variant="ghost" size="sm" aria-label="Delete"><Trash2 size={13} /></Button>
-              </Flex>
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </SimpleTable>
+  {#snippet children(list: ListCtx<Row>)}
+    <p class="legend" aria-hidden="true"><i></i> an order <i class="missed"></i> expected, did not come <span>Last 8 weeks</span></p>
+    <ul>
+      {#each list.rows as c (c.id)}<CafeRow cafe={c} state={c.state} />{/each}
+    </ul>
   {/snippet}
 </AppList>
+
+<style>
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2); margin: 0 0 var(--ca-space-2); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .legend span { margin-left: auto; }
+  i { --torra-dot: 0.625rem; display: inline-block; width: var(--torra-dot); height: var(--torra-dot); border-radius: var(--ca-radius-pill); background: var(--ca-text-primary); }
+  i.missed { background: transparent; border: var(--ca-border-width-strong) solid var(--ca-semantic-error); }
+  ul { list-style: none; margin: 0; padding: 0; }
+</style>

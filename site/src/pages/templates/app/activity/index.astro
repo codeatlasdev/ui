@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AppDemo from "~/templates/app/AppDemo.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="App activity template" description="Activity feed timeline with category filter and login audit table.">
+<TemplateLayout {theme} title="Roastery activity template" description="The week of a coffee roastery on a timeline: batches, shipments, payments and cafe orders, grouped by day.">
 	<AppDemo client:load page="activity" {pathname} />
 </TemplateLayout>

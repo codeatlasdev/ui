@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AdminApp from "~/templates/admin/AdminApp.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="Admin profile template" description="Profile form with notification and security preferences." noindex>
+<TemplateLayout {theme} title="Admin roaster profile template" description="A profile page with name, email and the three moments the roastery may send you a message." noindex>
 	<AdminApp client:load page="profile" {pathname} />
 </TemplateLayout>

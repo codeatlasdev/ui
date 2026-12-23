@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AdminApp from "~/templates/admin/AdminApp.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="Admin settings template" description="Tabbed workspace settings: general, notifications, members and security." noindex>
+<TemplateLayout {theme} title="Admin roastery settings template" description="Drum size, roast days, courier cutoff and team, with what each choice changes written under it." noindex>
 	<AdminApp client:load page="settings" {pathname} />
 </TemplateLayout>

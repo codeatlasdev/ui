@@ -7,63 +7,35 @@ const SRC = `${REPO_URL}/tree/main/site/src/templates`;
 export const starters = [
 	{
 		id: "app",
-		title: "App starter",
-		lead: "A product app with a navigation rail on desktop and a bottom tab bar with large titles on a phone. No sign-in, so you land straight in it.",
+		title: "Torra, a coffee roaster's back office",
+		lead: "What needs roasting, shipping and a phone call today. A navigation rail on a desktop, a tab bar with large titles on a phone.",
 		open: "/templates/app/dashboard/",
 		source: `${SRC}/app`,
-		uses: [
-			"AppShellLayout",
-			"PageShell",
-			"AppList",
-			"AppForm",
-			"AppSettings",
-			"KpiGrid",
-			"LineChart",
-		],
+		uses: ["AppShellLayout", "PageShell", "AppList", "AppForm", "AppSettings", "LineChart"],
 		pages: [
 			{
-				title: "Dashboard",
+				title: "Today",
 				href: "/templates/app/dashboard/",
-				what: "KPIs, revenue, traffic, recent signups",
+				what: "Three jobs, the roast curve, the month",
 			},
-			{
-				title: "Users",
-				href: "/templates/app/users/",
-				what: "Search, filters, selection, row actions",
-			},
-			{ title: "New user", href: "/templates/app/users/new/", what: "Create form in sections" },
-			{
-				title: "Products",
-				href: "/templates/app/products/",
-				what: "Catalog with filters and pages",
-			},
-			{
-				title: "Reports",
-				href: "/templates/app/reports/",
-				what: "Revenue, profit and conversion charts",
-			},
-			{
-				title: "Activity",
-				href: "/templates/app/activity/",
-				what: "Event timeline and sign-in audit",
-			},
+			{ title: "Coffees", href: "/templates/app/products/", what: "Drawn bags, stock and price" },
+			{ title: "Cafes", href: "/templates/app/users/", what: "Order rhythm, filters, row actions" },
+			{ title: "Add a cafe", href: "/templates/app/users/new/", what: "A form with a live label" },
+			{ title: "Reports", href: "/templates/app/reports/", what: "Sentences beside the charts" },
+			{ title: "Activity", href: "/templates/app/activity/", what: "The week, day by day" },
 			{
 				title: "Settings",
 				href: "/templates/app/settings/",
-				what: "General, notifications, members, security",
+				what: "Drum, roast days, courier, team",
 			},
-			{
-				title: "Billing",
-				href: "/templates/app/billing/",
-				what: "Plan, usage, pricing and invoices",
-			},
-			{ title: "Profile", href: "/templates/app/profile/", what: "Profile and preferences" },
+			{ title: "Money in", href: "/templates/app/billing/", what: "What is owed, by age" },
+			{ title: "Profile", href: "/templates/app/profile/", what: "Details and alerts" },
 		],
 	},
 	{
 		id: "admin",
-		title: "Admin with sign-in",
-		lead: "The same screens behind a demo sign-in guard, for back offices. The sign-in page shows the public demo account.",
+		title: "The same office behind a sign-in",
+		lead: "A demo guard in front of Torra's screens. The sign-in page shows the public demo account.",
 		open: "/templates/admin/sign-in/",
 		source: `${SRC}/admin`,
 		uses: ["AuthLayout", "AppShellLayout", "the same pages"],
@@ -71,10 +43,10 @@ export const starters = [
 			{
 				title: "Sign in",
 				href: "/templates/admin/sign-in/",
-				what: "Entry point with the demo account",
+				what: "One button uses the demo account",
 			},
-			{ title: "Dashboard", href: "/templates/admin/dashboard/", what: "After sign-in" },
-			{ title: "Users", href: "/templates/admin/users/", what: "Guarded list" },
+			{ title: "Today", href: "/templates/admin/dashboard/", what: "After the sign-in" },
+			{ title: "Cafes", href: "/templates/admin/users/", what: "A guarded list" },
 		],
 	},
 ];
@@ -82,8 +54,17 @@ export const starters = [
 /** Single screens: a flow or a state, not an app. */
 export const screens = [
 	{
+		title: "Products",
+		lead: "Three apps from three different companies, each with its own theme file.",
+		pages: [
+			{ title: "Stride, a running coach", href: "/templates/stride/" },
+			{ title: "Relay, a support inbox", href: "/templates/relay/" },
+			{ title: "Mesa, a restaurant floor", href: "/templates/mesa/" },
+		],
+	},
+	{
 		title: "Sign-in and sign-up",
-		lead: "Split-screen authentication on AuthLayout.",
+		lead: "A bank, a site builder and an e-bike waitlist: the same AuthLayout, four different first minutes.",
 		pages: [
 			{ title: "Sign in", href: "/templates/auth/sign-in/" },
 			{ title: "Sign up", href: "/templates/auth/sign-up/" },

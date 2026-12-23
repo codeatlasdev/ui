@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AdminApp from "~/templates/admin/AdminApp.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="Admin reports template" description="Revenue, profit and conversion charts with tabs and breakdown tables." noindex>
+<TemplateLayout {theme} title="Admin roastery reports template" description="Which coffees grow and which cafes slow down, said in sentences next to the monthly kilo charts." noindex>
 	<AdminApp client:load page="reports" {pathname} />
 </TemplateLayout>

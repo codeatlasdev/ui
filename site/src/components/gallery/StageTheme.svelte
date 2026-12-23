@@ -9,6 +9,12 @@
 	const staged = typeof location !== "undefined" && new URLSearchParams(location.search).has("scheme");
 	let theme = $state<StageTheme>(readStageTheme(typeof location === "undefined" ? "" : location.search, "dark"));
 
+	// A template with a brand of its own (TemplateLayout `theme`) gives it up for the preset the viewer picks.
+	$effect(() => {
+		const root = document.documentElement;
+		if (staged && root.dataset.look) root.toggleAttribute("data-brand", !theme.preset);
+	});
+
 	$effect(() => {
 		if (!staged) return;
 		const onMessage = (e: MessageEvent) => {

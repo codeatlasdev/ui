@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AdminApp from "~/templates/admin/AdminApp.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="Admin users template" description="Searchable, filterable users table with selection, pagination and row actions." noindex>
+<TemplateLayout {theme} title="Admin cafes template" description="The cafes a coffee roaster sells to, with their usual order and eight weeks of rhythm drawn on each row." noindex>
 	<AdminApp client:load page="users" {pathname} />
 </TemplateLayout>

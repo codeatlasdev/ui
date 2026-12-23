@@ -1,0 +1,8 @@
+---
+import TemplateLayout from "~/layouts/TemplateLayout.astro";
+import StrideApp from "~/templates/stride/StrideApp.svelte";
+import { theme } from "~/templates/stride/theme";
+---
+<TemplateLayout {theme} title="Running coach template" description="A phone-first running coach: today's route and pace zones with a live timer, the week as bars and the plan to race day.">
+	<StrideApp client:load />
+</TemplateLayout>

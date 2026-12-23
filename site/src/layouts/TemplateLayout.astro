@@ -1,16 +1,29 @@
 ---
 // Full-screen template pages: Base head/SEO, no docs chrome, one island fills the viewport.
+import type { ThemeOptions } from "@codeatlasdev/ui/astro";
 import StageTheme from "~/components/gallery/StageTheme.svelte";
+import { productCSS, productId } from "~/lib/style-island";
 import Base from "~/layouts/Base.astro";
+import { theme as site } from "~/theme";
 
 interface Props {
 	title: string;
 	description: string;
 	noindex?: boolean;
+	/** The product's own theme (`templates/<product>/theme.ts`): the page wears it instead of the site's. */
+	theme?: ThemeOptions;
 }
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, theme } = Astro.props;
+const style = theme?.defaultStyle ?? "solid";
+const look = theme && {
+	css: productCSS(theme, site),
+	// `data-ca-style` is the default the colour scheme store starts from: without it, hydration put the site's material back.
+	boot: `Object.assign(document.documentElement.dataset,${JSON.stringify({ look: productId(theme), brand: "", style, caStyle: style })})`,
+};
 ---
 <Base title={title} description={description} noindex={noindex} skipLink={false}>
+	{look && <style is:inline slot="head" set:html={look.css}></style>}
+	{look && <script is:inline slot="head" set:html={look.boot}></script>}
 	<!-- Inside the gallery viewer (?scheme=...) the page shows the stage's scheme and preset; on its own it renders nothing. -->
 	<StageTheme client:load />
 	<slot />

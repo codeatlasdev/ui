@@ -1,24 +1,12 @@
-<script lang="ts" module>
-  export type AdminPage =
-    | 'dashboard' | 'users' | 'users-new' | 'reports' | 'activity' | 'settings' | 'billing' | 'profile';
-</script>
-
 <script lang="ts">
   // Admin template island: demo auth guard + AppShellLayout + the selected page.
   import { onMount } from 'svelte';
   import { getUser, logout, type AuthUser } from '../_shared/auth';
+  import BackOffice, { type Page } from '../_shared/BackOffice.svelte';
   import TemplateShell from '../_shared/TemplateShell.svelte';
-  import Activity from './Activity.svelte';
-  import Billing from '../_shared/BillingScreen.svelte';
-  import Dashboard from './Dashboard.svelte';
-  import NewUser from './NewUser.svelte';
-  import Profile from './Profile.svelte';
-  import Reports from '../_shared/ReportsScreen.svelte';
-  import Settings from '../_shared/SettingsScreen.svelte';
-  import Users from './Users.svelte';
 
   interface Props {
-    page: AdminPage;
+    page: Page;
     pathname: string;
   }
   let { page, pathname }: Props = $props();
@@ -46,15 +34,5 @@
 </script>
 
 <TemplateShell base="/templates/admin" {pathname} user={user ?? PENDING} onSignOut={user ? signOut : undefined}>
-  {#if user}
-    {#if page === 'dashboard'}<Dashboard {user} />
-    {:else if page === 'users'}<Users />
-    {:else if page === 'users-new'}<NewUser />
-    {:else if page === 'reports'}<Reports />
-    {:else if page === 'activity'}<Activity />
-    {:else if page === 'settings'}<Settings />
-    {:else if page === 'billing'}<Billing />
-    {:else if page === 'profile'}<Profile {user} />
-    {/if}
-  {/if}
+  {#if user}<BackOffice {page} base="/templates/admin" {user} />{/if}
 </TemplateShell>

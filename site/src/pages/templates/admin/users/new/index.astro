@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AdminApp from "~/templates/admin/AdminApp.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="Admin new user template" description="Create-user form built from AppForm and FormSection." noindex>
+<TemplateLayout {theme} title="Admin add a cafe template" description="Add a cafe and its standing coffee order, with the delivery label and monthly value updating as you type." noindex>
 	<AdminApp client:load page="users-new" {pathname} />
 </TemplateLayout>

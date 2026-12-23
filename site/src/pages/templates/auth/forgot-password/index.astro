@@ -1,7 +1,8 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
-import ForgotPassword from "~/templates/auth/ForgotPassword.svelte";
+import ForgotPassword from "~/templates/auth/tide/ForgotPassword.svelte";
+import { theme } from "~/templates/auth/tide/theme";
 ---
-<TemplateLayout title="Forgot password template" description="Password recovery flow with a confirmation state.">
+<TemplateLayout {theme} title="Forgot password template" description="Tide's password reset in three steps: email, six-digit code and a new password whose rules answer as you type.">
 	<ForgotPassword client:load />
 </TemplateLayout>

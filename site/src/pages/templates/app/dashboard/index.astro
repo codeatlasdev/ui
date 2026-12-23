@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AppDemo from "~/templates/app/AppDemo.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="App dashboard template" description="Compact app dashboard: KPIs, revenue line chart, traffic donut and recent signups.">
+<TemplateLayout {theme} title="Roastery today template" description="What a coffee roaster has to do today: the batch to roast, the order that ships and the cafe that did not reorder.">
 	<AppDemo client:load page="dashboard" {pathname} />
 </TemplateLayout>

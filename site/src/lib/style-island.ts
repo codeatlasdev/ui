@@ -86,15 +86,38 @@ const rootTokens = (theme: ThemeOptions) =>
  * What `page` sets and the package has no default knob for (its shadows) goes back to the package's own stylesheet:
  * the theme is unlayered and the stylesheet is layered. The doubled attribute outweighs the page's `:root.dark` block.
  */
-export function rootLookCSS(id: DesignStyleId, page: ThemeOptions): string {
+export const rootLookCSS = (id: DesignStyleId, page: ThemeOptions): string =>
+	documentCSS(id, designStyle(id), page);
+
+function documentCSS(id: string, theme: ThemeOptions, page: ThemeOptions): string {
 	const root = `html[data-look="${id}"][data-look]`;
 	const both = `${root}, ${root} [data-theme-scope]`;
 	const back = [...rootTokens(page)].map((name) => `${name}:revert-layer;`).join("");
-	const recipe = themeCSS(defineTheme(designStyle(id)))
+	const recipe = themeCSS(defineTheme(theme))
 		.replace(':root,\n[data-theme-scope="light"] {', `${both} {`)
 		.replace(
 			':root.dark,\n:root [data-theme-scope="dark"] {',
 			`${root}.dark,\n${root} [data-theme-scope="dark"] {`
 		);
 	return `${both}{${back}}\n${reset(both)}\n${recipe}`;
+}
+
+/**
+ * The theme of a template that is a product of its own, for a whole document of this site. Its id is the name of its brand
+ * preset. The brand is keyed on `data-look` too, not on `data-preset`: the visitor may have chosen a preset for this site,
+ * and it must neither recolour the product nor be lost. `data-brand` is what the gallery viewer removes to try a preset.
+ */
+export function productCSS(theme: ThemeOptions, page: ThemeOptions): string {
+	const id = productId(theme);
+	return documentCSS(id, theme, page).replaceAll(
+		`[data-preset="${id}"]`,
+		`[data-look="${id}"][data-brand]`
+	);
+}
+
+export function productId(theme: ThemeOptions): string {
+	const id = theme.defaultPreset;
+	if (!id || !theme.presets?.some((p) => p.id === id))
+		throw new Error("A product theme names its own preset in defaultPreset");
+	return id;
 }

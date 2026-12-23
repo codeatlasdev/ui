@@ -7,6 +7,7 @@
   import type { NotificationItem } from '@codeatlasdev/ui';
   import { ArrowLeft, LogOut, Search } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
+  import Mark from '../torra/Mark.svelte';
   import { appModules } from './modules';
 
   interface Props {
@@ -25,7 +26,7 @@
   // Item paths keep their trailing slash: Astro's pathname always has one and static hosting needs it.
   const modules = $derived(appModules(base, { products }));
   // A tab root is each module's first page: another tab returns to where it was left, the current one to its root.
-  const tabs = $derived(createTabMemory({ roots: modules.map((m) => m.basePath + '/') }));
+  const tabs = $derived(createTabMemory({ roots: modules.map((m) => `${m.basePath}/`) }));
   const go = (path: string) => location.assign(path);
   const navigate = (path: string) => tabs.navigate(go, () => location.pathname)(path);
   // The bar's title once the page's large title has scrolled away: the page whose path is the longest prefix.
@@ -38,10 +39,10 @@
 
   let cmdOpen = $state(false);
   let notifications = $state<NotificationItem[]>([
-    { id: '1', title: 'New user signed up',   body: 'Hana Park joined the Pro plan.',  time: '2 min ago', read: false, variant: 'success' },
-    { id: '2', title: 'Monthly report ready', body: 'September revenue is available.', time: '1 hr ago',  read: false, variant: 'info'    },
-    { id: '3', title: 'Disk at 82%',          body: 'Consider upgrading your plan.',   time: '3 hr ago',  read: false, variant: 'warning' },
-    { id: '4', title: 'Deployment succeeded', body: 'v2.4.1 is live on production.',   time: 'Yesterday', read: true,  variant: 'default' },
+    { id: '1', title: 'Fern Street has not ordered', body: 'Their usual 10 kg was due on Sep 15.',      time: '09:05',     read: false, variant: 'warning' },
+    { id: '2', title: 'Juniper & Co paid $468',      body: 'Invoice 2031 is settled.',                  time: '08:45',     read: false, variant: 'success' },
+    { id: '3', title: 'Huila Supremo is running low', body: '6 kg on the shelf, 18 kg ordered.',        time: '07:00',     read: false, variant: 'warning' },
+    { id: '4', title: 'Kiln Studio paid $232',       body: 'Their first invoice.',                      time: 'Yesterday', read: true,  variant: 'default' },
   ]);
 
   const handleRead    = (id: string) => (notifications = notifications.map((n) => (n.id === id ? { ...n, read: true } : n)));
@@ -51,6 +52,9 @@
 
 {#snippet header()}
   <LargeTitleHeader title={barTitle}>
+    {#snippet leading()}
+      <a href="{base}/dashboard/" class="tpl-avatar" aria-label="Torra, today"><Mark size={26} /></a>
+    {/snippet}
     {#snippet trailing()}
       <IconButton variant="ghost" aria-label="Search" onclick={() => (cmdOpen = true)}><Search size={18} /></IconButton>
       <a href="{base}/profile/" class="tpl-avatar" aria-label="My profile: {user.name}"><Avatar alt={user.name} size="sm" /></a>
@@ -58,7 +62,9 @@
   </LargeTitleHeader>
 {/snippet}
 
-<AppShellLayout {modules} {pathname} onNavigate={navigate} mainId={null} mobileHeader={header}>
+<AppShellLayout {modules} {pathname} onNavigate={navigate} mainId={null} mobileHeader={header} brandHref="{base}/dashboard/" brandLabel="Torra, today">
+  {#snippet brand()}<Mark size={30} />{/snippet}
+
   {#snippet railBottom()}
     <a href="/templates/" class="ca-rail-btn" aria-label="Back to templates" title="Back to templates">
       <ArrowLeft size={16} stroke-width={1.6} />

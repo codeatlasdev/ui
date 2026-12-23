@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AppDemo from "~/templates/app/AppDemo.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="App users template" description="CRUD list with filter groups, search, selection and inline actions built on AppList.">
+<TemplateLayout {theme} title="Cafes template" description="The cafes a coffee roaster sells to, with their usual order and eight weeks of rhythm drawn on each row.">
 	<AppDemo client:load page="users" {pathname} />
 </TemplateLayout>
