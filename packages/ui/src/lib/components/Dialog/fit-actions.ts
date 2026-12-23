@@ -7,11 +7,9 @@
  */
 export function fitActions(bar: HTMLElement): () => void {
 	const measure = () => {
+		// In a dialog that is not open yet nothing has a width, so nothing can be judged (#2732).
+		if (!bar.clientWidth) return;
 		const items = [...bar.children] as HTMLElement[];
-		if (items.length < 2) {
-			bar.removeAttribute("data-stacked");
-			return;
-		}
 		const cs = getComputedStyle(bar);
 		const room =
 			bar.clientWidth - Number.parseFloat(cs.paddingLeft) - Number.parseFloat(cs.paddingRight);
@@ -24,10 +22,12 @@ export function fitActions(bar: HTMLElement): () => void {
 			need += el.getBoundingClientRect().width;
 			el.style.width = width;
 		}
-		bar.toggleAttribute("data-stacked", need > room + 0.5);
+		bar.toggleAttribute("data-stacked", items.length > 1 && need > room + 0.5);
 	};
-	// At attach, in the task that mounts the footer: the first paint already has the final layout.
+	// In the task that mounts the footer, and again once the dialog around it has opened: the first paint already has
+	// the final layout, and the observer has nothing to change (WebKit reports a loop when it does).
 	measure();
+	queueMicrotask(measure);
 	const ro = new ResizeObserver(measure);
 	ro.observe(bar);
 	const mo = new MutationObserver(measure);
