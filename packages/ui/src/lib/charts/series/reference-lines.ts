@@ -36,6 +36,7 @@ export function useReferenceLines() {
 			success: t.success,
 			warning: t.warning,
 			error: t.error,
+			info: t.info,
 		};
 		const carrier = (own: ReferenceLine[], side: object) => ({
 			...side,

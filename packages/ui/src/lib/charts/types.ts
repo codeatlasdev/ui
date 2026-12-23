@@ -64,7 +64,7 @@ export interface ReferenceLine {
 	/** `right`: a `y` line measured on the right axis. */
 	side?: "left" | "right";
 	/** Colour of the line. Default `neutral`; `subtle` for a zero line. */
-	tone?: "neutral" | "subtle" | "brand" | "success" | "warning" | "error";
+	tone?: "neutral" | "subtle" | "brand" | "success" | "warning" | "error" | "info";
 	/** Written on the line. Default: the value. */
 	label?: string;
 	dashed?: boolean;
