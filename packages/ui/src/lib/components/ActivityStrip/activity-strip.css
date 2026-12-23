@@ -126,7 +126,7 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-    .ca-activity-strip__tick:dir(rtl) { translate: calc(-1 * var(--_shift)) 0; }
+    [dir="rtl"] .ca-activity-strip__tick { translate: calc(-1 * var(--_shift)) 0; }
     .ca-activity-strip__empty {
       flex: 1;
       display: flex;
