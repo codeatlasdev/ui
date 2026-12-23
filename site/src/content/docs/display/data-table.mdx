@@ -181,10 +181,19 @@ Links saved before the screen used it keep working with `legacy`: name the old p
 <script lang="ts">
   import { useTableState } from "@codeatlasdev/ui/table";
 
-  // Old links carried every filter in one JSON param: `?filters={"status":["paid"]}`.
+  // Old links carried every filter in one JSON param, and quoted a search like "1234".
   const table = useTableState({
     filters: ["status"],
-    legacy: { params: ["filters"], read: (p) => ({ filters: JSON.parse(p.get("filters") ?? "{}") }) },
+    legacy: {
+      params: ["filters", "search"],
+      read: (p) => {
+        const text = p.get("search") ?? "";
+        return {
+          filters: JSON.parse(p.get("filters") ?? "{}"),
+          search: text.startsWith('"') ? JSON.parse(text) : text || undefined,
+        };
+      },
+    },
   });
 </script>
 ```
