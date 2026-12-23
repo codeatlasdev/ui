@@ -20,13 +20,13 @@ export function chartAxis(t: ChartTokens = chartTokens()): { xAxis: object; yAxi
 		axisTick: { show: false },
 		splitLine: { lineStyle: { color: t.outlineSubtle, type: "dashed" as const } },
 		axisLabel: {
-			color: t.textDisabled,
+			color: t.textSecondary,
 			fontFamily: t.fontSans,
 			fontSize: 11,
 			fontWeight: "400",
 			margin: 8,
 		},
-		nameTextStyle: { color: t.textDisabled, fontFamily: t.fontSans, fontSize: 11 },
+		nameTextStyle: { color: t.textSecondary, fontFamily: t.fontSans, fontSize: 11 },
 	};
 	return { xAxis: shared, yAxis: shared };
 }
@@ -35,6 +35,11 @@ export function chartAxis(t: ChartTokens = chartTokens()): { xAxis: object; yAxi
 
 export function chartLegend(t: ChartTokens = chartTokens()): EChartsOption["legend"] {
 	return {
+		// More names than fit one line page sideways: a wrapped second line covered the axis labels.
+		type: "scroll",
+		pageTextStyle: { color: t.textSecondary },
+		pageIconColor: t.textSecondary,
+		pageIconInactiveColor: t.textDisabled,
 		// On the edge of the box: at ECharts' own 15px it sat on the axis labels (#2406).
 		bottom: 0,
 		textStyle: { color: t.textSecondary, fontFamily: t.fontSans, fontSize: 12, fontWeight: 500 },

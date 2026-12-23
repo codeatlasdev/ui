@@ -6,6 +6,7 @@
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import ChartCanvas from "./ChartCanvas.svelte";
+	import ChartDataTable from "./ChartDataTable.svelte";
 	import type { ChartTable } from "./types.js";
 
 	/** Other attributes go to the root `<div>`. */
@@ -33,21 +34,7 @@
 		<ChartCanvas {option} {animate} {height} {status} {ghost} {emptyLabel} {emptyState} />
 	</div>
 	{#if status === "ready"}
-		<table class="ca-sr-only">
-			<caption>{name}</caption>
-			<thead>
-				<tr>{#each table.head as h (h)}<th scope="col">{h}</th>{/each}</tr>
-			</thead>
-			<tbody>
-				{#each table.rows as row, r (r)}
-					<tr>
-						{#each row as cell, c (c)}
-							{#if c === 0}<th scope="row">{cell}</th>{:else}<td>{cell}</td>{/if}
-						{/each}
-					</tr>
-				{/each}
-			</tbody>
-		</table>
+		<ChartDataTable {name} {table} />
 	{/if}
 </div>
 

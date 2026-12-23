@@ -32,6 +32,7 @@ import InteractiveSrc from "~/demos/charts/radar/Interactive.svelte?raw";
 
 <Props for="RadarChart" rows={[
   { name: "indicators", type: "RadarIndicator[]", description: "Axes as { name, max }." },
+  { name: "label", type: "string", description: "Names the picture; its data follows as a table for screen readers." },
   { name: "series", type: "RadarSeries[]", description: "Named series as { name, values: number[], color? }, aligned to indicators." },
   { name: "height", type: "string", default: "'340px'", description: "CSS height of the chart." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },

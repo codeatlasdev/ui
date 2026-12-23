@@ -55,14 +55,17 @@ A `null` point leaves a gap, and `[low, high]` points draw a band.
 <Demo title="Real-time stream" description="Replace the data array and the chart updates in place." src={StreamSrc}><Stream client:visible /></Demo>
 
 <Props for="LineChart" rows={[
-  { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area?, format?, colors? }. format writes that series in the tooltip. In data, null is a gap and [low, high] points draw a band." },
+  { name: "label", type: "string", description: "Names the picture; its data follows as a table for screen readers." },
+  { name: "series", type: "CartesianSeries[]", description: "Named series sharing one category axis: { name, data, color?, type?, stack?, axis?, dashed?, curve?, area?, format?, colors?, dots? }. dots keeps points drawn (all, or one flag per category). format writes that series in the tooltip. In data, null is a gap and [low, high] points draw a band." },
   { name: "categories", type: "string[]", description: "X-axis labels, one per data point." },
   { name: "valueFormatter", type: "(value: number) => string", description: "Formats y-axis ticks and tooltip values." },
   { name: "area", type: "boolean", default: "false", description: "Fills the area under each line with a gradient." },
   { name: "rightValueFormatter", type: "(value: number) => string", description: "Formats the ticks and tooltip values of the right axis. Default: the locale's number format." },
-  { name: "referenceLines", type: "ReferenceLine[]", description: "Lines at a value (axis \"y\") or a category (axis \"x\"): { axis, value, label?, dashed? }. Also read out as text. In a horizontal BarChart they turn with the bars." },
+  { name: "referenceLines", type: "ReferenceLine[]", description: "Lines at a value (axis \"y\") or a category (axis \"x\"): { axis, value, label?, dashed?, side? }; side \"right\" measures a y line on the right axis. Also read out as text. In a horizontal BarChart they turn with the bars." },
   { name: "yMin, yMax", type: "number", description: "Ends of the value axis (the left one; the horizontal one when a BarChart lies down). Default: from the data." },
   { name: "yStep", type: "number", description: "Distance between two ticks: yMin={1} yMax={5} yStep={1} shows 1, 2, 3, 4, 5." },
+  { name: "rightMin, rightMax", type: "number", description: "Bounds of the right axis." },
+  { name: "hideCategories", type: "boolean", default: "false", description: "No category labels, for a short strip of bars." },
   { name: "titleFormatter", type: "(category: string) => string", description: "The tooltip's title, from its category." },
   { name: "onselect", type: "(selection: { index: number; series?: string }) => void", description: "A click on a datum. The keyboard gets one button per datum (one tab stop, arrows move)." },
   { name: "height", type: "string", default: "'320px'", description: "CSS height of the chart." },

@@ -7,12 +7,13 @@
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { EChartsOption } from "echarts";
 	import { useEChart } from "./echart.svelte.js";
+	import { chartTable } from "./chart-table.js";
+	import ChartDataTable from "./ChartDataTable.svelte";
 	import ChartEmpty from "./ChartEmpty.svelte";
 	import ChartPicks from "./ChartPicks.svelte";
 	import type { ChartPick } from "./series/selection.js";
 	import { charts } from "../i18n/groups/charts.js";
 	import { useMessages } from "../i18n/state.svelte.js";
-
 	/** Other attributes go to the root `<div>`. */
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children" | "aria-busy"> {
 		option: EChartsOption;
@@ -26,6 +27,10 @@
 		 * palette. Public chart components pass this; consumers never see it.
 		 */
 		gradientSeries?: number[];
+		/** Accessible name of the picture and caption of its table. */
+		label?: string;
+		/** The data follows the canvas as a table read by assistive technology. */
+		readable?: boolean;
 		/** What the picture shows beyond its data, one line each, for assistive technology. */
 		notes?: string[];
 		/** One button per datum: the keyboard path of `ondatum`. */
@@ -57,6 +62,8 @@
 		class: className = "",
 		animate = true,
 		gradientSeries = [],
+		label,
+		readable = false,
 		notes,
 		picks,
 		ondatum,
@@ -74,6 +81,9 @@
 	const own = $derived(status === "empty" ? emptyState : undefined);
 	const under = $derived(status === "ready" ? footer : undefined);
 
+	const name = $derived(label ?? msg().charts.chart);
+	const table = $derived(readable && status === "ready" ? chartTable(option, name) : undefined);
+
 	let container = $state<HTMLDivElement | null>(null);
 	useEChart({
 		container: () => container,
@@ -87,7 +97,8 @@
 </script>
 
 <div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} data-footer={under ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
-	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]}></div>
+	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]} role={table || label ? "img" : undefined} aria-label={table || label ? name : undefined}></div>
+	{#if table}<ChartDataTable {name} {table} />{/if}
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
 	{:else if own}
@@ -139,6 +150,13 @@
   	}
   	.ca-x-chart-hidden {
   		visibility: hidden;
+  	}
+  	/* The canvas keeps its theme colours under forced colors, so it keeps the theme surface behind it. */
+  	@media (forced-colors: active) {
+  		.ca-chart-container {
+  			forced-color-adjust: none;
+  			background: var(--ca-surface-fill, var(--ca-bg-body));
+  		}
   	}
   	.ca-chart-state {
   		position: absolute;
