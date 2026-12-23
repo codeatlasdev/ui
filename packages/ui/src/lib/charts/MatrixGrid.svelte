@@ -167,7 +167,7 @@
 		position: sticky;
 		inset-inline-start: 0;
 		z-index: 1;
-		background: var(--ca-bg-body);
+		background: var(--ca-surface-fill, var(--ca-bg-body));
 		text-align: start;
 		padding-inline-end: var(--ca-space-2);
 	}
