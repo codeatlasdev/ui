@@ -99,6 +99,13 @@
      */
     panelOverride?: PanelOverride | null;
     /**
+     * Open state of the panel (of the sidebar with `SidebarNav`), for a button or shortcut of the app's own:
+     * `bind:panelOpen`. A value you pass wins over the stored one; unset, the shell keeps it (`persistPanel`).
+     */
+    panelOpen?: boolean;
+    /** The shell opened or closed the panel (rail click, `SiteHeader`, `[`). */
+    onPanelOpenChange?: (open: boolean) => void;
+    /**
      * What a rail too short for every module does. Unset it scrolls: an edge fade, a chevron button and the
      * active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go
      * to a trailing "More" menu (label, badge, shortcut). Opt-in so the measuring and the menu are only
@@ -308,6 +315,8 @@
     panelHeader,
     panelFooter,
     panelOverride = $bindable(null),
+    panelOpen = $bindable(),
+    onPanelOpenChange,
     railOverflow,
     railTooltip,
     navigation = 'rail',
@@ -367,7 +376,7 @@
 
   // `autoCollapseBelow` decides the session's first state only; the stored preference is left alone.
   // svelte-ignore state_referenced_locally
-  let panelOpen = $state(autoCollapseBelow && typeof innerWidth === 'number' && innerWidth < autoCollapseBelow ? false : (stored?.panel ?? true));
+  panelOpen ??= autoCollapseBelow && typeof innerWidth === 'number' && innerWidth < autoCollapseBelow ? false : (stored?.panel ?? true);
 
   // The width the user dragged to wins over the `panelWidth` default, and only for a resizable
   // panel: on a fixed one the prop is the contract, whatever an earlier version stored.
@@ -401,8 +410,10 @@
   });
 
   function setPanelOpen(v: boolean) {
+    if (v === panelOpen) return;
     panelOpen = v;
     if (persistPanel) writeShellState({ panel: v });
+    onPanelOpenChange?.(v);
   }
 
   // A panel listing a single destination only repeats the rail icon and the

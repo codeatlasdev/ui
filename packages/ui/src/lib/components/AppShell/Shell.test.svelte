@@ -12,8 +12,11 @@
   import StickyActions from '../StickyActions/StickyActions.svelte';
   import type { NavModule } from './types.js';
 
-  let { onNavigate, navigation, context = false, collapsed = false, pathname = '/crm/deals', scroll, tallHeader = false, slots = false, ownSidebar = false, mobileBreakpoint, title, bars = false, indicator }: {
+  let { onNavigate, navigation, context = false, collapsed = false, pathname = '/crm/deals', scroll, tallHeader = false, slots = false, ownSidebar = false, mobileBreakpoint, title, bars = false, indicator, panelOpen, onPanelOpenChange, persistPanel = false }: {
     indicator?: 'line' | 'pill';
+    panelOpen?: boolean;
+    persistPanel?: boolean;
+    onPanelOpenChange?: (open: boolean) => void;
     /** Render a `Screen` with a primary action and a `StickyActions` as the page. */
     bars?: boolean;
     mobileBreakpoint?: number;
@@ -58,6 +61,8 @@
 {#snippet contextView()}<ShellContext label="Acme Corp" caption="Owner" />{/snippet}
 
 <AppShellLayout
+  {panelOpen}
+  {onPanelOpenChange}
   {modules}
   {pathname}
   {scroll}
@@ -66,7 +71,7 @@
   mobileHeader={tallHeader ? ownHeader : true}
   {onNavigate}
   navigation={ownSidebar ? OwnSidebar : navigation === 'sidebar' ? SidebarNav : navigation}
-  persistPanel={false}
+  {persistPanel}
   brandHref="/"
   brandLabel="Acme"
   context={slots ? slotContext : context ? contextView : undefined}
