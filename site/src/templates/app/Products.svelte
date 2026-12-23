@@ -1,124 +1,54 @@
 <script lang="ts">
-  import {
-    AppList, SimpleTable, StatusChip, Chip,
-    TextField, Button, Select, Pagination, Flex,
-  } from '@codeatlasdev/ui';
-  import { Search, Plus, Trash2, Edit2, Download } from '@lucide/svelte';
+  // The shelf: every coffee as its bag, with how much is left and a batch one tap away.
+  import { AppList, FilterGroup, toast } from '@codeatlasdev/ui';
+  import type { UseListStateReturn } from '@codeatlasdev/ui';
+  import { BATCH_KG, type Coffee, coffees } from '../torra/data/coffees';
+  import { orderedKg } from '../torra/data/orders';
+  import CoffeeCard from './CoffeeCard.svelte';
 
-  const ALL = [
-    { id:  1, name: 'Pro Plan',      category: 'Subscription', price: '$79/mo',  status: 'active',   stock: '∞'  },
-    { id:  2, name: 'Team Plan',     category: 'Subscription', price: '$199/mo', status: 'active',   stock: '∞'  },
-    { id:  3, name: 'Free Plan',     category: 'Subscription', price: '$0/mo',   status: 'active',   stock: '∞'  },
-    { id:  4, name: 'Extra Storage', category: 'Add-on',       price: '$9/mo',   status: 'active',   stock: '500' },
-    { id:  5, name: 'API Access',    category: 'Add-on',       price: '$29/mo',  status: 'active',   stock: '200' },
-    { id:  6, name: 'Legacy Basic',  category: 'Subscription', price: '$39/mo',  status: 'inactive', stock: '∞'  },
-    { id:  7, name: 'Onboarding',    category: 'Service',      price: '$499',    status: 'active',   stock: '50'  },
-    { id:  8, name: 'SSO Add-on',    category: 'Add-on',       price: '$49/mo',  status: 'active',   stock: '100' },
-    { id:  9, name: 'Priority Sup.', category: 'Service',      price: '$99/mo',  status: 'active',   stock: '∞'  },
-    { id: 10, name: 'Data Export',   category: 'Add-on',       price: '$19/mo',  status: 'inactive', stock: '∞'  },
-  ];
+  const roastOpts = [{ value: 'light', label: 'Light' }, { value: 'medium', label: 'Medium' }, { value: 'dark', label: 'Dark' }];
 
-  const PER_PAGE = 6;
+  let extra = $state<Record<string, number>>({});
+  const stock = (c: Coffee) => c.stock + (extra[c.id] ?? 0);
+  const onShelf = $derived(coffees.reduce((sum, c) => sum + stock(c), 0));
+  const short = $derived(coffees.filter((c) => stock(c) < Math.max(c.par, orderedKg(c.id))));
 
-  let search   = $state('');
-  let categoryF = $state('');
-  let statusF  = $state('');
-  let page     = $state(1);
-
-  const categoryOpts = [
-    { value: '',             label: 'All categories' },
-    { value: 'Subscription', label: 'Subscription'   },
-    { value: 'Add-on',       label: 'Add-on'         },
-    { value: 'Service',      label: 'Service'        },
-  ];
-  const statusOpts = [
-    { value: '',         label: 'All statuses' },
-    { value: 'active',   label: 'Active'       },
-    { value: 'inactive', label: 'Inactive'     },
-  ];
-
-  const filtered = $derived(ALL.filter(p =>
-    (categoryF === '' || p.category === categoryF) &&
-    (statusF   === '' || p.status   === statusF)   &&
-    p.name.toLowerCase().includes(search.toLowerCase())
-  ));
-
-  $effect(() => { filtered; page = 1; });
-
-  const rows = $derived(filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE));
+  function roast(c: Coffee) {
+    extra[c.id] = (extra[c.id] ?? 0) + BATCH_KG;
+    toast.success(`${BATCH_KG} kg of ${c.name} on the shelf`, {
+      action: { label: 'Undo', onClick: () => (extra[c.id] -= BATCH_KG) },
+    });
+  }
 </script>
 
-<AppList title="Products" description="{filtered.length} of {ALL.length} products">
-  {#snippet actions()}
-    <Button variant="outlined" size="sm">
-      {#snippet leading()}<Download size={14} />{/snippet}
-      Export
-    </Button>
-    <Button variant="filled" size="sm">
-      {#snippet leading()}<Plus size={14} />{/snippet}
-      New product
-    </Button>
+<AppList
+  title="Coffees"
+  description="{onShelf} kg on the shelf. {short.length ? `${short.map((c) => c.name).join(', ')} needs a batch.` : 'Nothing needs a batch.'}"
+  data={coffees}
+  searchKeys={['name', 'origin', 'notes']}
+  searchPlaceholder="Search by name, origin or taste"
+>
+  {#snippet filters(list: UseListStateReturn<Coffee>)}
+    <FilterGroup options={roastOpts} value={list.filters['roast'] ?? 'all'} onchange={(v) => list.setFilter('roast', v)} />
   {/snippet}
 
-  {#snippet toolbar()}
-    <TextField placeholder="Search products…" bind:value={search} class="ca-search-field">
-      {#snippet leading()}<Search size={14} />{/snippet}
-    </TextField>
-    <Select bind:value={categoryF} options={categoryOpts} />
-    <Select bind:value={statusF}   options={statusOpts}   />
-    {#if categoryF !== '' || statusF !== ''}
-      <Button variant="ghost" size="sm" onclick={() => { categoryF = ''; statusF = ''; }}>
-        Clear
-      </Button>
-    {/if}
-  {/snippet}
-
-  <SimpleTable>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Category</th>
-        <th>Price</th>
-        <th>Stock</th>
-        <th>Status</th>
-        <th class="ca-col-actions"></th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each rows as p (p.id)}
-        <tr>
-          <td class="primary">{p.name}</td>
-          <td><Chip label={p.category} size="sm" /></td>
-          <td>{p.price}</td>
-          <td>{p.stock}</td>
-          <td>
-            <StatusChip
-              status={p.status === 'active' ? 'success' : 'neutral'}
-              label={p.status === 'active' ? 'Active' : 'Inactive'}
-            />
-          </td>
-          <td class="ca-col-actions">
-            <Flex gap="1" class="ca-row-actions">
-              <Button variant="ghost" size="sm" aria-label="Edit"><Edit2 size={13} /></Button>
-              <Button variant="ghost" size="sm" aria-label="Delete"><Trash2 size={13} /></Button>
-            </Flex>
-          </td>
-        </tr>
+  {#snippet children(list: UseListStateReturn<Coffee>)}
+    <ul>
+      {#each list.rows as c (c.id)}
+        <CoffeeCard coffee={c} stock={stock(c)} onroast={() => roast(c)} />
       {/each}
-      {#if !rows.length}
-        <tr><td colspan="6" class="ca-table-empty">No products match your filters.</td></tr>
-      {/if}
-    </tbody>
-  </SimpleTable>
-
-  {#snippet footer()}
-    <span class="ca-page-info">
-      {Math.min((page - 1) * PER_PAGE + 1, filtered.length)}–{Math.min(page * PER_PAGE, filtered.length)} of {filtered.length}
-    </span>
-    <Pagination count={filtered.length} perPage={PER_PAGE} bind:page siblingCount={1} />
+    </ul>
   {/snippet}
 </AppList>
 
 <style>
-  .ca-col-actions { --col-actions-width: 80px; width: var(--col-actions-width); }
+  ul {
+    --torra-card-min: 17rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--torra-card-min), 100%), 1fr));
+    gap: var(--ca-space-4);
+  }
 </style>

@@ -1,0 +1,8 @@
+---
+import TemplateLayout from "~/layouts/TemplateLayout.astro";
+import RelayInbox from "~/templates/relay/RelayInbox.svelte";
+import { theme } from "~/templates/relay/theme";
+---
+<TemplateLayout {theme} title="Support inbox template" description="A support inbox for a small team: the queue by waiting time, the thread with internal notes, and the customer's order beside it.">
+	<RelayInbox client:load />
+</TemplateLayout>

@@ -1,0 +1,8 @@
+---
+import TemplateLayout from "~/layouts/TemplateLayout.astro";
+import MesaFloor from "~/templates/mesa/MesaFloor.svelte";
+import { theme } from "~/templates/mesa/theme";
+---
+<TemplateLayout {theme} title="Restaurant floor template" description="Tonight's restaurant floor: a drawn table plan by state, the arrivals list, one-tap seating and the best table for a walk-in.">
+	<MesaFloor client:load />
+</TemplateLayout>

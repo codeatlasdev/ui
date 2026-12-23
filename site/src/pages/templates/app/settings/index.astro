@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AppDemo from "~/templates/app/AppDemo.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="App settings template" description="Workspace settings with general, notification, member and security tabs.">
+<TemplateLayout {theme} title="Roastery settings template" description="Drum size, roast days, courier cutoff and team, with what each choice changes written under it.">
 	<AppDemo client:load page="settings" {pathname} />
 </TemplateLayout>

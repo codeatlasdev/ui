@@ -1,7 +1,8 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
-import SignIn from "~/templates/auth/SignIn.svelte";
+import SignIn from "~/templates/auth/tide/SignIn.svelte";
+import { theme } from "~/templates/auth/tide/theme";
 ---
-<TemplateLayout title="Sign in template" description="Split-screen sign-in page with email and password fields, social buttons and AuthLayout.">
+<TemplateLayout {theme} title="Sign in template" description="Tide, a personal bank: passkey or emailed code first, password second, beside this month's balance and the next bill.">
 	<SignIn client:load />
 </TemplateLayout>

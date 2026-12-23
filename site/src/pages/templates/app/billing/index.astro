@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AppDemo from "~/templates/app/AppDemo.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="App billing template" description="Plan overview, usage, pricing cards and invoices.">
+<TemplateLayout {theme} title="Money in template" description="What cafes owe a coffee roaster, cut by age, with reminders for late invoices and what was already paid.">
 	<AppDemo client:load page="billing" {pathname} />
 </TemplateLayout>

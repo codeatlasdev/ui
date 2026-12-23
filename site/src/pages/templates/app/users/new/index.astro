@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AppDemo from "~/templates/app/AppDemo.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="App new user template" description="New user form with AppForm, FormSection, Select and Switch.">
+<TemplateLayout {theme} title="Add a cafe template" description="Add a cafe and its standing coffee order, with the delivery label and monthly value updating as you type.">
 	<AppDemo client:load page="users-new" {pathname} />
 </TemplateLayout>

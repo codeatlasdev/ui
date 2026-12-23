@@ -1,47 +1,56 @@
 <script lang="ts">
-  // "New user" form shared by the admin and app templates; each passes its routes and the few copy/style differences.
-  import { AppForm, FormSection, TextField, Select, Switch, Button } from '@codeatlasdev/ui';
+  // A new cafe and its standing order, with the delivery label writing itself beside the form.
+  import { AppForm, Button, ChipGroup, FormSection, NumberField, Select, TextField, toast } from '@codeatlasdev/ui';
+  import { type CoffeeId, coffee, coffees } from '../torra/data/coffees';
+  import OrderPreview from './users/OrderPreview.svelte';
 
-  interface Props {
-    /** Where Back and Cancel lead, and where the form goes after saving. */
-    usersHref: string;
-    /** Delay before the demo "creates" the user and navigates. */
-    saveDelay: number;
-    notificationsDescription: string;
-    notificationsLayout?: 'list';
-    cancelVariant: 'outlined' | 'ghost';
+  let { base }: { base: string } = $props();
+
+  let name = $state('');
+  let area = $state('');
+  let contact = $state('');
+  let email = $state('');
+  let coffeeId = $state('serra');
+  let kg = $state<number | null>(8);
+  let every = $state('14');
+  let tried = $state(false);
+  let saved = $state(false);
+
+  const coffeeOpts = coffees.map((c) => ({ value: c.id, label: `${c.name}, $${c.price} a kilo` }));
+  const rhythm = [{ value: '7', label: 'Weekly' }, { value: '14', label: 'Every 2 weeks' }, { value: '28', label: 'Every 4 weeks' }];
+  const nameError = $derived(tried && !name.trim() ? 'Write the cafe name, it goes on the bags.' : '');
+  const emailError = $derived(tried && !/^\S+@\S+\.\S+$/.test(email) ? 'We send invoices here, like name@cafe.com.' : '');
+  const kgError = $derived(tried && !kg ? 'At least 1 kg.' : '');
+
+  function save() {
+    tried = true;
+    if (nameError || emailError || kgError) return;
+    saved = true;
+    toast.success(`${name} added`, { description: 'Their first order is on the plan for Thursday.' });
+    setTimeout(() => location.assign(`${base}/users/`), 1800);
   }
-  let { usersHref, saveDelay, notificationsDescription, notificationsLayout, cancelVariant }: Props = $props();
-
-  let name   = $state('');
-  let email  = $state('');
-  let role   = $state('viewer');
-  let plan   = $state('free');
-  let notify = $state(true);
-  let saving = $state(false);
-
-  const roleOpts = [{ value: 'admin', label: 'Admin' }, { value: 'editor', label: 'Editor' }, { value: 'viewer', label: 'Viewer' }];
-  const planOpts = [{ value: 'free',  label: 'Free'  }, { value: 'pro',    label: 'Pro'    }, { value: 'team',   label: 'Team'   }];
-
-  function save() { saving = true; setTimeout(() => location.assign(usersHref), saveDelay); }
 </script>
 
-<AppForm title="New User" description="Fill in the details to create a new user." backHref={usersHref}>
-  <FormSection title="Account details" description="Basic information for the new user.">
-    <TextField label="Full name"  bind:value={name}  placeholder="Ada Lovelace" />
-    <TextField label="Work email" bind:value={email} placeholder="ada@company.com" type="email" />
-    <Select    label="Role"       bind:value={role}  options={roleOpts} />
-    <Select    label="Plan"       bind:value={plan}  options={planOpts} />
+<AppForm title="Add a cafe" description="Set the standing order now; you can change it any week." backHref="{base}/users/" asideKind="preview" asideWidth="24rem">
+  <FormSection title="The cafe">
+    <TextField label="Cafe name" bind:value={name} error={nameError} autocomplete="organization" />
+    <TextField label="Neighbourhood" bind:value={area} />
+    <TextField label="Who orders" bind:value={contact} autocomplete="name" />
+    <TextField label="Email" type="email" bind:value={email} error={emailError} autocomplete="email" />
   </FormSection>
 
-  <FormSection title="Notifications" description={notificationsDescription} layout={notificationsLayout}>
-    <Switch label="Send welcome email" bind:checked={notify} />
+  <FormSection title="Standing order" layout="stack">
+    <Select label="Coffee" bind:value={coffeeId} options={coffeeOpts} />
+    <NumberField label="Kilos per delivery" bind:value={kg} min={1} max={60} error={kgError} />
+    <ChipGroup label="How often" items={rhythm} bind:value={every} />
   </FormSection>
+
+  {#snippet aside()}
+    <OrderPreview {name} {area} {contact} coffee={coffee(coffeeId as CoffeeId)} kg={kg ?? 0} every={Number(every)} />
+  {/snippet}
 
   {#snippet footer()}
-    <Button variant={cancelVariant} href={usersHref}>Cancel</Button>
-    <Button variant="filled" onclick={save} disabled={saving || !name || !email}>
-      {saving ? 'Creating…' : 'Create user'}
-    </Button>
+    <Button variant="ghost" href="{base}/users/">Cancel</Button>
+    <Button variant="filled" onclick={save} disabled={saved}>{saved ? 'Added' : 'Add cafe'}</Button>
   {/snippet}
 </AppForm>

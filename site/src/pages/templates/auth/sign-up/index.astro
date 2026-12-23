@@ -1,7 +1,8 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
-import SignUp from "~/templates/auth/SignUp.svelte";
+import SignUp from "~/templates/auth/folio/SignUp.svelte";
+import { theme } from "~/templates/auth/folio/theme";
 ---
-<TemplateLayout title="Sign up template" description="Registration page with inline validation, onboarding steps and AuthLayout.">
+<TemplateLayout {theme} title="Sign up template" description="Folio, one-page sites for freelancers: the sign-up form beside your public page, drawn live from what you type.">
 	<SignUp client:load />
 </TemplateLayout>

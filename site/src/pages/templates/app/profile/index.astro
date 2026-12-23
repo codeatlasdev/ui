@@ -1,8 +1,9 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import AppDemo from "~/templates/app/AppDemo.svelte";
+import { theme } from "~/templates/torra/theme";
 const pathname = Astro.url.pathname;
 ---
-<TemplateLayout title="App profile template" description="Profile, notification and security preferences form.">
+<TemplateLayout {theme} title="Roaster profile template" description="A profile page with name, email and the three moments the roastery may send you a message.">
 	<AppDemo client:load page="profile" {pathname} />
 </TemplateLayout>
