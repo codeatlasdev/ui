@@ -4,14 +4,9 @@
   import { dateRangePicker } from '../../i18n/groups/dateRangePicker.js';
   import { CalendarRange } from '@lucide/svelte';
   import Button from '../Button/Button.svelte';
-  import {
-    getLocalTimeZone,
-    toCalendarDate,
-    today as todayIn,
-    type DateValue,
-  } from '@internationalized/date';
-  import { announce } from '../../utils/announce.js';
-  import { dateFormatter } from '../../utils/intl.js';
+  import DateRangeButton from './DateRangeButton.svelte';
+  import RangePresets from './RangePresets.svelte';
+  import type { DateValue } from '@internationalized/date';
   import { uid } from '../../utils/index.js';
   import CalendarFrame from './CalendarFrame.svelte';
   import { CalendarState } from './calendar-state.svelte.js';
@@ -20,19 +15,8 @@
   import DateSegments from './DateSegments.svelte';
   import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
-  import {
-    clampRange,
-    DEFAULT_PRESETS,
-    defaultDate,
-    focusOwnDay,
-    type FullRange,
-    longDate,
-    PRESET_RANGES,
-    sameDay,
-    toJsDate,
-  } from './date-utils.js';
-  import { fieldOptions } from './field-options.js';
-  import { FieldState } from './field-state.svelte.js';
+  import { defaultDate, focusOwnDay, type FullRange } from './date-utils.js';
+  import { rangeFields } from './range-fields.svelte.js';
   import PickerPopover from './PickerPopover.svelte';
   import type { CalendarPickerBaseProps, DateRange, DateRangePreset, DateRangePresetId } from './types.js';
   import './date.css';
@@ -131,27 +115,14 @@
     return ends;
   }
 
-  function endField(which: 'start' | 'end') {
-    return new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {
-      mode: 'date',
-      getValue: () => range[which],
-      setValue: (v) => {
-        const d = v as DateValue | undefined;
-        const next = { ...range, [which]: d };
-        // typing an end before the start swaps them, like picking in the calendar does
-        const swap = next.start && next.end && next.end.compare(next.start) < 0;
-        const ends = commit(swap ? { start: next.end, end: next.start } : next);
-        if (!d) report(ends);
-      },
-      getPlaceholder: () => basePlaceholder,
-      getRoot: () => wrap,
-    }));
-  }
-
-  const startField = endField('start');
-  const endFieldState = endField('end');
-  $effect(() => startField.sync(range.start));
-  $effect(() => endFieldState.sync(range.end));
+  const [startField, endFieldState] = rangeFields({
+    shared: () => ({ locale, disabled, readonly, minValue, maxValue }),
+    getRange: () => range,
+    commit,
+    report,
+    getPlaceholder: () => basePlaceholder,
+    getRoot: () => wrap,
+  });
 
   const cal = new CalendarState(calendarOptions(
     () => ({ minValue, maxValue, disabled, readonly, locale, weekStartsOn, numberOfMonths, isDateDisabled, isDateUnavailable }),
@@ -168,14 +139,6 @@
     },
   ));
 
-  /** What the button reads: the range in the locale, or the label while there is none. */
-  const summary = $derived.by(() => {
-    const { start, end } = range;
-    if (!start || !end) return label ?? t().calendar.rangeLabel;
-    return dateFormatter(locale, { dateStyle: 'medium' }).formatRange(toJsDate(start), toJsDate(end));
-  });
-  const buttonName = $derived(range.start && range.end && label ? `${label}: ${summary}` : summary);
-
   /** Both ends at once, reported like a cleared end is; focus moves to the calendar trigger. */
   function clear() {
     const empty: DateRange = { start: undefined, end: undefined };
@@ -188,58 +151,29 @@
     if (restoreFocus) triggerEl?.focus();
   }
 
-  /** Presets with their label and clamped range, counted from today; recomputed on every open. */
-  const presetItems = $derived.by(() => {
-    if (!presets) return [];
-    open; // read so "today" is fresh each time the popover opens
-    const ref = toCalendarDate(today ?? todayIn(timeZone ?? getLocalTimeZone()));
-    const list: readonly (DateRangePresetId | DateRangePreset)[] =
-      presets === true ? DEFAULT_PRESETS : presets;
-    return list.map((p) =>
-      typeof p === 'string'
-        ? { label: t().dateRangePicker[p], range: clampRange(PRESET_RANGES[p](ref), minValue, maxValue) }
-        : {
-            label: p.label,
-            range: clampRange(typeof p.range === 'function' ? p.range(ref) : p.range, minValue, maxValue),
-          },
-    );
-  });
-
-  const isCurrent = (r: FullRange | undefined) =>
-    !!(r && range.start && range.end && sameDay(r.start, range.start) && sameDay(r.end, range.end));
-
   /** A preset completes the range at once: one onchange, then closes like a picked end does. */
-  function pickPreset(label: string, r: FullRange) {
+  function pickPreset(r: FullRange) {
     commit({ start: r.start, end: r.end });
-    announce(`${label}: ${longDate(r.start, locale)} – ${longDate(r.end, locale)}`);
     if (closeOnRangeSelect) close(true);
   }
 </script>
 
 {#if trigger === 'button'}
-  <div {...rest} class={['ca-date-button', className]}>
-    <Button
-      {@attach (el: HTMLElement) => void (triggerEl = el)}
-      variant="outlined"
-      tone="neutral"
-      {size}
-      {disabled}
-      aria-label={buttonName}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      aria-controls={open ? `${id}-content` : undefined}
-      aria-describedby={error ? `${id}-err` : description ? `${id}-hint` : undefined}
-      onclick={() => (open = !open)}
-    >
-      {#snippet leading()}<CalendarRange size={16} />{/snippet}
-      {summary}
-    </Button>
-    {#if error}
-      <p id="{id}-err" class="ca-date__hint ca-date__hint--error" role="alert">{error}</p>
-    {:else if description}
-      <p id="{id}-hint" class="ca-date__hint">{description}</p>
-    {/if}
-  </div>
+  <DateRangeButton
+    {...rest}
+    class={className}
+    {id}
+    {range}
+    {label}
+    {locale}
+    {size}
+    {disabled}
+    {error}
+    {description}
+    {open}
+    bind:el={triggerEl}
+    onToggle={() => (open = !open)}
+  />
 {:else}
   <DateFieldShell
     {...rest}
@@ -302,19 +236,18 @@
   onclose={() => close()}
   onopen={focusOwnDay}
 >
-  {#if presetItems.length}
-    <div class="ca-date__presets" role="group" aria-label={t().dateRangePicker.presets}>
-      {#each presetItems as p, i (i)}
-        <button
-          type="button"
-          class="ca-date__preset"
-          aria-pressed={isCurrent(p.range)}
-          disabled={disabled || readonly || !p.range}
-          onclick={() => p.range && pickPreset(p.label, p.range)}
-        >{p.label}</button>
-      {/each}
-    </div>
-  {/if}
+  <RangePresets
+    {presets}
+    {today}
+    {timeZone}
+    {open}
+    {range}
+    {minValue}
+    {maxValue}
+    {locale}
+    locked={disabled || readonly}
+    onpick={pickPreset}
+  />
   <CalendarFrame state={cal} {disabled} {readonly} range />
   {#if trigger === 'button' && clearable && !disabled && !readonly && (range.start || range.end)}
     <Button variant="ghost" tone="neutral" size="sm" onclick={clear}>{t().calendar.clearDates}</Button>
