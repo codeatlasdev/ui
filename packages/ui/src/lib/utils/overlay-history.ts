@@ -1,4 +1,4 @@
-import { dismissTopLayer, onLayerChange } from "../primitives/index.js";
+import { dismissTopLayer, onLayerChange, withPageInPlace } from "../primitives/index.js";
 import {
 	atMostASecond,
 	historyAdapter,
@@ -93,7 +93,7 @@ export function bridgeOverlaysToHistory(
 				if (action === "push") {
 					if (nav && entries === 0) keys[0] = currentKey();
 					entries++;
-					await adapter.push(entries);
+					await withPageInPlace(() => adapter.push(entries));
 					markEntry(entries);
 					if (nav) keys[entries] = currentKey();
 				} else if (nav && keys[open] !== undefined) {

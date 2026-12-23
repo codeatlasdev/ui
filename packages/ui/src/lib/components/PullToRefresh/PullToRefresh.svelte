@@ -7,6 +7,7 @@
 	import { gestures } from "../../i18n/groups/gestures.js";
 	import { useMessages } from "../../i18n/state.svelte.js";
 	import { commits, trackDrag } from "../../primitives/gesture.js";
+	import { pageScrollY } from "../../primitives/scroll-lock.js";
 	import { reducedMotion } from "../../stores/reduced-motion.svelte.js";
 	import { viewport } from "../../stores/viewport.svelte.js";
 	import { announce } from "../../utils/announce.js";
@@ -81,7 +82,7 @@
 	/** At the top: neither the list nor any scrolled ancestor (or the page) has moved away from it. */
 	function atTop(from: EventTarget | null): boolean {
 		for (let el = from as Element | null; el; el = el.parentElement) if (el.scrollTop > 0) return false;
-		return window.scrollY <= 0;
+		return pageScrollY() <= 0;
 	}
 
 	onMount(() => {

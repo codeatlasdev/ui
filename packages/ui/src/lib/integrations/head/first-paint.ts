@@ -20,7 +20,8 @@ export interface ScrollRestoreOptions {
  *
  * - `history.scrollRestoration = "manual"`: the browser's own restore happens after first paint and
  *   fights this one.
- * - The position is saved on `pagehide`, per `pathname + search`, in `sessionStorage`.
+ * - The position is saved on `pagehide`, per `pathname + search`, in `sessionStorage`. With a layer open on iOS the
+ *   window reads 0: it is then the offset the scroll lock gave the body (#2791).
  * - It is restored when parsing ends (`DOMContentLoaded`) and once more on `load` when the page was
  *   still shorter than the saved position (late content).
  * - Chromium: `<link rel=expect blocking=render>` holds the first paint until then, so no frame
@@ -32,7 +33,7 @@ export function scrollRestoreHead({ end = "ca-scroll-end" }: ScrollRestoreOption
 n=performance.getEntriesByType("navigation")[0];
 history.scrollRestoration="manual";
 k="ca-scroll:"+location.pathname+location.search;
-addEventListener("pagehide",function(){try{sessionStorage.setItem(k,scrollY)}catch(e){}});
+addEventListener("pagehide",function(){try{sessionStorage.setItem(k,scrollY||-parseFloat(document.body.style.top)||0)}catch(e){}},true);
 try{y=+sessionStorage.getItem(k)}catch(e){}
 if(!y||!n||!/^(reload|back_forward)$/.test(n.type))return;
 if(!document.createElement("link").relList?.supports?.("expect"))h.setAttribute("data-ca-restoring","");
