@@ -1,0 +1,31 @@
+{
+	"summary": "Colour swatches beside the names in a Select and a ToggleGroup.",
+	"use": "Choosing the colour of a stage or a tag.",
+	"spec": ["`lang=\"ts\"`", "`label=\"Stage colour\"`", "`options={colours}`"],
+	"tags": ["select", "colour swatch", "color picker", "toggle group"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "input",
+		"industry": ["general"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["press", "keyboard"],
+		"layout": "single-column",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": ["Select", "ToggleGroup"],
+		"aliases": ["colour swatch", "color picker"],
+		"related": ["020"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

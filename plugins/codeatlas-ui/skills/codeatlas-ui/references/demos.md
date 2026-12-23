@@ -466,3 +466,4 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5077 | Tool trace | display/ai-chat | ToolTrace |
 | 5078 | Find in messages | display/find-bar | Button, FindBar, VirtualList |
 | 5079 | Dictate a message | inputs/dictation-button | DictationButton, MessageComposer |
+| 5088 | Colour swatches | inputs/select | Select, ToggleGroup |

@@ -3,6 +3,8 @@ title: Select
 description: Dropdown selector with keyboard navigation, a label, hint and error state.
 group: Inputs
 ---
+import SwatchDemo from "~/demos/inputs/select/Swatch.svelte";
+import SwatchDemoSrc from "~/demos/inputs/select/Swatch.svelte?raw";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/select/Basic.svelte";
@@ -32,7 +34,10 @@ Spacing, label and hint typography and the typed text come from the shared field
 <Demo title="Empty-value option" description="An option with value '' (such as 'All projects') is a real selection: the trigger shows its label, not the placeholder. Use it for filters instead of a sentinel value." src={EmptyOptionSrc}><EmptyOption client:visible /></Demo>
 <Demo title="States" description="Disabled options, description, error and a disabled select." src={StatesSrc}><States client:visible /></Demo>
 
+<Demo title="Colour swatches" src={SwatchDemoSrc}><SwatchDemo client:visible /></Demo>
+
 <Props rows={[
+  { name: "options[].color", type: "string", description: "A CSS colour: a swatch before the label, in the list and the trigger." },
   { name: "value", type: "string", description: "Bindable selected value. `undefined` means no selection and shows the placeholder; `\"\"` is a valid value when an option declares it." },
   { name: "options", type: "Array<{ value: string; label: string; disabled?: boolean; triggerLabel?: string; group?: string; description?: string }>", description: "Option items. `description` is a second line, read with the option. `group` puts consecutive options under one section header." },
   { name: "option", type: "Snippet<[{ option, selected }]>", description: "Draws the inside of each option row instead of the label and `description`. The trigger and typeahead still use `label`; the row's accessible name is the text you draw." },
