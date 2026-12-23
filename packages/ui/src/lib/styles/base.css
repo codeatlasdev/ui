@@ -11,6 +11,9 @@
   margin: auto;
 }
 
+/* An address is not a quote: browsers set it in italics (#2743). */
+address { font-style: normal; }
+
 /* ── Touch: no grey tap flash, no double-tap zoom delay on controls ─────── */
 a, button, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"] {
   -webkit-tap-highlight-color: transparent;

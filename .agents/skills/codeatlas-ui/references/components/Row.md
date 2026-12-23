@@ -10,8 +10,8 @@ The installed package outranks this file: `get_component("Row")` (MCP) answers f
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `gap?` | `number \| Space` |  | Pixels (a multiple of 2px on the spacing scale: 8 → step 2) or a spacing step string. |
-| `align?` | `string` |  |  |
-| `justify?` | `string` |  |  |
+| `align?` | `Align \| (string & {})` |  | The names of `Flex` or the CSS ones (`flex-start`). Another value is ignored, with a warning in development. |
+| `justify?` | `Justify \| (string & {})` |  | The names of `Flex` or the CSS ones (`space-between`). Another value is ignored, with a warning in development. |
 | `wrap?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
 
