@@ -21,7 +21,9 @@
 	 */
 	import type { HTMLAttributes } from "svelte/elements";
 	import { scrollFocusable } from "../actions/scroll-focusable.js";
-  import './matrix-grid.css';
+	import { matrixGrid } from "../i18n/groups/matrixGrid.js";
+	import { useMessages } from "../i18n/state.svelte.js";
+	import "./matrix-grid.css";
 
 	/** Other attributes go to the root `<div>`. */
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children" | "onselect"> {
@@ -45,8 +47,9 @@
 	let { label, rows, columns, cell, onselect, onrowselect, footer, legend, class: className = "", ...rest }: Props = $props();
 
 	const ICONS: Record<MatrixTone, string> = { neutral: "–", success: "✓", warning: "◐", error: "✕", info: "•", brand: "•" };
+	const t = useMessages(matrixGrid);
 	const meaning = (tone?: MatrixTone) => legend?.find((l) => l.tone === tone)?.label;
-	const said = (c: MatrixCell) => [c.text ?? meaning(c.tone) ?? c.tone, c.tip].filter(Boolean).join(", ");
+	const said = (c: MatrixCell) => [c.text ?? meaning(c.tone) ?? (c.tone && t().matrixGrid[c.tone]), c.tip].filter(Boolean).join(", ");
 
 	let active = $state<[number, number]>([0, 0]);
 	let shown = $state("");

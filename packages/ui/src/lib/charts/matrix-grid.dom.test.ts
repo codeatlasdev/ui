@@ -1,5 +1,7 @@
 import { describe, expect, it, mock } from "bun:test";
+import { flushSync } from "svelte";
 import { checkA11y, press, render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { setLocale } from "../i18n/state.svelte.js";
 import MatrixGrid from "./MatrixGrid.svelte";
 
 const base = {
@@ -23,6 +25,16 @@ describe("MatrixGrid", () => {
 			[...container.querySelectorAll("th[scope=row]")].map((e) => e.textContent?.trim())
 		).toEqual(["Ana", "Bo", "Average"]);
 		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("says the name of a tone with no text and no legend, in the locale", () => {
+		setLocale("pt-BR");
+		const { container } = render(MatrixGrid, {
+			...base,
+			cell: () => ({ tone: "success" as const }),
+		});
+		expect(container.querySelector("tbody .ca-sr-only")?.textContent).toBe("Sucesso");
+		setLocale("en");
 	});
 
 	it("selects a cell, and arrows move by row and column", async () => {
