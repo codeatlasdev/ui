@@ -4,9 +4,10 @@
 // The live site says what it has: `/deploy-files.json` maps each file to the day a build last had it.
 import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { SITE } from "../../packages/ui/src/cli/agent-guide.ts";
 
-const DIST = join(import.meta.dir, "../dist");
+const DIST = fileURLToPath(new URL("../dist", import.meta.url));
 const LIST = "deploy-files.json";
 const DAYS = 14;
 /** Cloudflare Pages takes 20,000 files a deploy. */
