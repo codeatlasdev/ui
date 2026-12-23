@@ -36,7 +36,7 @@ export const THEME_BODY = `/**
 export const theme: ThemeOptions = {
 	defaultPreset: "amber",
 	defaultScheme: "system",
-	look: "calm",
+	look: "soft",
 	// A new app has no padding of its own: a page with no PageShell gets the gutter.
 	components: { page: { gutter: true } },
 };

@@ -17,7 +17,7 @@ import { BUILTIN_PRESETS, type BuiltinPresetSource } from "./builtins.js";
 import { type ComponentTokens, componentTokens } from "./components.js";
 import { SHARED_NEUTRALS, styledFills } from "./glass-fills.js";
 import { CSS_LENGTH, checkGlass, glassCSS } from "./glass-options-css.js";
-import { CALM_HIGHLIGHT_CSS } from "./look-css.js";
+import { lookCSS } from "./look-css.js";
 import {
 	type ColorValue,
 	domainTokens,
@@ -361,11 +361,11 @@ export interface ThemeDefinition {
 	/** Surface material applied until the user picks one. @default "solid" */
 	defaultStyle: SurfaceStyle;
 	/**
-	 * `'calm'`: no brand colour on position. Outlined and ghost buttons, tabs, segments, the current place in the shell,
-	 * counts, avatars, alerts and the menu highlight are neutral; the brand stays on the main action and on states.
-	 * Sets `--ca-calm`. `components.<name>.tone` pins one component either way. @default unset
+	 * `'calm'`: no brand colour on position: secondary buttons, tabs, segments, the current place in the shell, counts, avatars,
+	 * alerts and the menu highlight are neutral (`--ca-calm`). `'soft'`: calm, and told apart by tone instead of lines, with ink on
+	 * what is selected. `components.<name>.tone` pins one component either way. @default unset
 	 */
-	look?: "calm";
+	look?: "calm" | "soft";
 	/** Fonts for --ca-font-sans (body), --ca-font-mono and --ca-font-display. A string is a plain stack. */
 	fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec };
 	/** Radius multiplier (0 = square corners, 2 = very round). 0.8 makes `--ca-radius-md` 8px. Also scales `--ca-radius-round` (swatches, pips, dots, chips), so 0 squares those too. @default 0.8 */
@@ -912,7 +912,7 @@ export function designTokens(
 	if (t.motion.easing && t.motion.easing !== "standard")
 		root["--ca-ease-standard"] = EASING[t.motion.easing];
 	if (t.iconStroke !== DEFAULT_ICON_STROKE) root["--ca-icon-stroke"] = String(t.iconStroke);
-	if (t.look === "calm") root["--ca-calm"] = "100%";
+	if (t.look) root["--ca-calm"] = "100%";
 	if (t.noise) root["--ca-noise-opacity"] = String(Math.min(0.12, Math.max(0, t.noise)));
 	// `mesh` leaves the page to the material (base.css); `plain` only needs saying where the material draws one.
 	if (t.paper !== "mesh" && (t.paper !== "plain" || MESH_STYLES.includes(t.defaultStyle)))
@@ -975,7 +975,7 @@ export function themeCSS(t: ResolvedTheme): string {
 	if (t.fonts.display) root["--ca-font-display"] = fontStack(t.fonts.display);
 	Object.assign(root, designTokens(t), componentTokens(t.components));
 	if (Object.keys(t.aliases).length) out.push(cssBlock(ALIAS_SELECTOR, t.aliases));
-	if (t.look === "calm") out.push(CALM_HIGHLIGHT_CSS);
+	out.push(...lookCSS(t));
 	const glass = t.glass && glassCSS(t.glass);
 	if (glass) out.push(glass);
 	Object.assign(root, withSemanticContrast(t.overrides.light));
