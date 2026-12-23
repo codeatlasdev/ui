@@ -2,8 +2,7 @@
 // CSS — import ONCE in your root layout: '@codeatlasdev/ui/styles/global.css' (materials, themes, utilities).
 // WHICH LAYOUT TO USE:
 //   AppList → list/CRUD fullscreen (table + pagination footer); AppForm → create/edit form (sticky footer)
-//   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll)
-//   PageFrame → map-first apps: a panel over a live stage (map, canvas), reports the covered area
+//   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll); PageFrame → map-first apps (a panel over a map)
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
 export { default as AccordionItem } from "./components/Accordion/AccordionItem.svelte";
 export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelte";
