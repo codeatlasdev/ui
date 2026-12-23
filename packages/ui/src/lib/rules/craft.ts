@@ -145,5 +145,17 @@ export const craft: RuleTopic = {
 			checkable: "dom",
 			detector: "lone-action",
 		},
+		{
+			id: "stacked-fields",
+			title: "Filters sit in a row",
+			check: "At 900px or more, loose fields are not stacked at full width.",
+			why: "Four filters take four lines and push the list off the screen.",
+			fix: "`<Toolbar>` or `<FilterBar>`, or the `filters` of `PageShell`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "warn",
+			checkable: "dom",
+			detector: "stacked-fields",
+		},
 	],
 };

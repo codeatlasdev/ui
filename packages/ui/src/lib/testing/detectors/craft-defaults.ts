@@ -14,6 +14,7 @@ export const CRAFT_DETECTORS = [
 	"contrast-text",
 	"accessible-name",
 	"lone-action",
+	"stacked-fields",
 ] as const;
 
 /** The name of a detector of {@link CRAFT_DETECTORS}. */
