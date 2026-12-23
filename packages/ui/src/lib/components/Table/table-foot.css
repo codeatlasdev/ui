@@ -1,0 +1,52 @@
+/* SimpleTable totals (`<tfoot>`) and the `empty` row. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-table.ca-table tfoot :is(td, th) {
+    border-block-start: var(--ca-border-width) solid var(--ca-outline-default);
+    border-block-end: none;
+    color: var(--ca-text-primary);
+    font-weight: var(--ca-font-weight-semibold);
+  }
+  /* A `<th scope="row">` totals label reads as its row, not as a column head. */
+  .ca-table.ca-table tfoot th {
+    padding: var(--ca-table-cell-py, calc(var(--ca-space-3) + var(--ca-border-width))) var(--ca-table-cell-px, var(--ca-space-5));
+    background: none;
+    font-size: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .ca-table.ca-table.ca-table--compact tfoot th { padding: var(--ca-table-cell-py, var(--ca-space-2)) var(--ca-table-cell-px, var(--ca-space-3)); }
+  .ca-table.ca-table.ca-table--sticky-foot tfoot :is(td, th) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    background: var(--ca-table-head-bg, var(--ca-table-bg, var(--ca-surface-base)));
+  }
+  .ca-table.ca-table:has(> tbody:not(.ca-table-empty-body) > tr) > .ca-table-empty-body { display: none; }
+
+  @container (max-width: 599.98px) {
+    table.ca-table.ca-table--cards tfoot { display: block; }
+    table.ca-table.ca-table--cards tfoot tr {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--ca-space-1) var(--ca-space-6);
+      padding: var(--ca-space-3) var(--ca-space-4);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
+      border-radius: var(--ca-radius-md);
+    }
+    table.ca-table.ca-table--cards tfoot :is(td, th) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      padding: var(--ca-space-1) 0;
+      border: none;
+    }
+    table.ca-table.ca-table--cards tfoot [data-label]::before {
+      content: attr(data-label);
+      font-size: var(--ca-font-size-micro);
+      color: var(--ca-text-hint);
+      text-transform: uppercase;
+    }
+    table.ca-table.ca-table--cards tfoot :is(td, th).num { text-align: start; }
+  }
+}

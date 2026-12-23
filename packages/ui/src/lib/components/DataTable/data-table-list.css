@@ -1,0 +1,17 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-datatable .ca-datatable__table .ca-datatable__end { text-align: end; font-variant-numeric: tabular-nums; }
+  .ca-datatable .ca-datatable__thead .ca-datatable__end .ca-col-header { margin-inline: 0 calc(-1 * var(--ca-space-1-5)); }
+  .ca-datatable .ca-datatable__card .ca-datatable__end { text-align: end; }
+  .ca-datatable__tfoot td {
+    padding: var(--ca-datatable-cell-p, var(--ca-space-2-5) var(--ca-space-3));
+    border-block-start: var(--ca-border-width) solid var(--ca-outline-default);
+    font-weight: var(--ca-font-weight-semibold);
+    white-space: nowrap;
+  }
+  .ca-datatable__totals { margin: 0; padding: var(--ca-space-3); border-block-start: var(--ca-border-width) solid var(--ca-outline-default); }
+  .ca-datatable__totals > div { display: flex; justify-content: space-between; gap: var(--ca-space-3); }
+  .ca-datatable__totals dt { color: var(--ca-text-secondary); }
+  .ca-datatable__totals dd { margin: 0; font-weight: var(--ca-font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .ca-datatable__empty-value { color: var(--ca-text-hint); }
+}

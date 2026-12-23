@@ -1,5 +1,4 @@
 // The feature set, types and factory every DataTable and column file share.
-
 import {
 	type Column,
 	type ColumnDef,
@@ -22,6 +21,8 @@ export interface CaColumnMeta {
 	label?: string;
 	/** Class added to the column's header cell, body cells and card field. */
 	class?: string;
+	/** `end` puts the column's header, cells, footer and card value at the end (numbers, amounts). */
+	align?: "end";
 	/** Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. */
 	resizable?: boolean;
 	/**
@@ -35,7 +36,6 @@ export interface CaColumnMeta {
 }
 
 // ── Shared feature set ─────────────────────────────────────────────────────────
-// Declared once, stable reference, never recreate inside a component.
 /** The table feature set shared by every `createCaTable`: column filtering, column sizing, column visibility, global filtering, row pagination and row sorting. Declared once; never recreate it inside a component. */
 export const caTableFeatures = tableFeatures({
 	columnFilteringFeature,

@@ -41,13 +41,23 @@ TanStack table factory (`createCaTable`) and typed column-definition helper (`cr
 const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ columnFilteringFeature: TableFeature; columnMeta: CaColumnMeta; columnSizingFeature: TableFeature; columnVisibilityFeature: TableFeature; globalFilteringFeature: TableFeature; rowPaginationFeature: TableFeature; rowSortingFeature: TableFeature; }, TData>, "features">) => AppSvelteTable<{ columnFilteringFeature: TableFeature; columnMeta: CaColumnMeta; columnSizingFeature: TableFeature; columnVisibilityFeature: TableFeature; globalFilteringFeature: TableFeature; rowPaginationFeature: TableFeature; rowSortingFeature: TableFeature; }, TData, Record<string, ComponentType<any>>, Record<string, ComponentType<any>>, Record<string, ComponentType<any>>>
 ```
 
+## useTableState
+
+`import { useTableState } from "@codeatlasdev/ui/table"`
+
+Page, page size, sort, search and filters of a server-paged `DataTable`, kept in the URL (`page`, `pageSize`, `sortBy`, `sortDesc`, `search` and one param per filter). Spread `props` on the table and send `input` to the query. A new sort, search or filter returns to the first page. Call it during component init. ```svelte const table = useTableState({ sort: "createdAt", desc: true, filters: ["status"] }); <DataTable {...table.props} {columns} data={rows} {total} /> ```
+
+```ts
+function useTableState<const F extends string = never>(options?: TableStateOptions<F>): { readonly props: { globalFilter: string; onGlobalFilterChange: (value: string) => void; pagination: PaginationState; onPaginationChange: (updater: Updater<PaginationState>) => void; sorting: SortingState; onSortingChange: (updater: Updater<SortingState>) => void; hasActiveFilters: boolean; onClearFilters: (() => void) | undefined; }; readonly input: { page: number; pageSize: number; sortBy: string; sortOrder: "asc" | "desc"; search: string | undefined; filters: Partial<Record<F, string[]>>; }; filter: (key: F) => string[]; setFilter: (key: F, values: string[]) => void; clearFilters: () => void; }
+```
+
 ## Types
 
 | Type | Declaration | Notes |
 |---|---|---|
 | `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column<CaTableFeatures, TData, TValue>;` | Use in column-header components. |
 | `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef<CaTableFeatures, TData, TValue>;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
-| `CaColumnMeta` | `interface CaColumnMeta { label?: string; class?: string; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
+| `CaColumnMeta` | `interface CaColumnMeta { label?: string; class?: string; align?: "end"; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
 | `CaTable` | `type CaTable<TData extends RowData> = SvelteTable<CaTableFeatures, TData>;` | Use when a component receives a table instance. |
 | `CaTableFeatures` | `type CaTableFeatures = typeof caTableFeatures;` |  |
 | `DataTableCellEdit` | `interface DataTableCellEdit<TData> { row: TData; rowId: string; column: string; value: string \| number \| null; previous: unknown; }` | A cell edit reported by `DataTable`'s `onCellEdit`: apply it to `data` yourself. |
@@ -59,6 +69,10 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `SpreadsheetColumn` | `interface SpreadsheetColumn { id: string; header: string; type?: CellType; readonly?: boolean; format?: (value: CellValue) => string; }` |  |
 | `SpreadsheetOverflowCell` | `interface SpreadsheetOverflowCell { row: number; column: number; value: string; }` | A pasted cell that fell past the last row or column. `row` and `column` are indexes into the grown table. |
 | `SpreadsheetRow` | `type SpreadsheetRow = Record<string, CellValue \| undefined>;` | A row: values by column id. |
+| `SpreadsheetRowMarker` | `interface SpreadsheetRowMarker { label: string; key: string; }` | A flag per row (highlight, favorite): `row[key]` is 1 or null. |
+| `SpreadsheetStructureChange` | `interface SpreadsheetStructureChange { kind: \| "header" \| "add-row" \| "add-column" \| "remove-row" \| "remove-column" \| "move-row" \| "mark" \| "paste"; columns: SpreadsheetColumn[]; rows: SpreadsheetRow[]; }` | A change of the table's shape. `columns` and `rows` are the whole next table: assign both. |
+| `TableStateOptions` | `interface TableStateOptions<F extends string> { sort?: string; desc?: boolean; pageSize?: number; filters?: readonly F[]; adapter?: UrlAdapter; legacy?: { params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> }; }` |  |
+| `TableUrlValues` | `interface TableUrlValues<F extends string> { page?: number; pageSize?: number; sortBy?: string; sortDesc?: boolean; search?: string; filters?: Partial<Record<F, string[]>>; }` | What an older URL said, in the table's terms. |
 
 ### CaColumnMeta
 
@@ -66,6 +80,7 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 |---|---|---|
 | `label?` | `string` | Human-readable label shown in the column-visibility toggle. |
 | `class?` | `string` | Class added to the column's header cell, body cells and card field. |
+| `align?` | `"end"` | `end` puts the column's header, cells, footer and card value at the end (numbers, amounts). |
 | `resizable?` | `boolean` | Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. |
 | `mobile?` | `"title" \| "subtitle" \| "meta" \| "hidden"` | What the column is in the card a row becomes below `md`: `title` (the card's heading; default for the first column), `subtitle` (a line under it), `meta` (a labelled value; default for every other column) or `hidden` (left out). Metas beyond the first three move into a "more" disclosure on the card: no column is ever dropped but `hidden`. |
 | `editable?` | `"text" \| "number"` | With `onCellEdit` on the table, the cell is edited in place: a button (Enter, Space or click) swaps its text for an input of this type. The column's `cell` should render plain text. Phone cards are read-only. |
@@ -135,3 +150,40 @@ const createCaTable: <TData extends RowData>(tableOptions: Omit<TableOptions<{ c
 | `row` | `number` |  |
 | `column` | `number` |  |
 | `value` | `string` | The clipboard text: a column that does not exist yet has no type to parse it with. |
+
+### SpreadsheetRowMarker
+
+| Field | Type | Notes |
+|---|---|---|
+| `label` | `string` |  |
+| `key` | `string` |  |
+
+### SpreadsheetStructureChange
+
+| Field | Type | Notes |
+|---|---|---|
+| `kind` | `\| "header" \| "add-row" \| "add-column" \| "remove-row" \| "remove-column" \| "move-row" \| "mark" \| "paste"` |  |
+| `columns` | `SpreadsheetColumn[]` |  |
+| `rows` | `SpreadsheetRow[]` |  |
+
+### TableStateOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `sort?` | `string` | Column the list is sorted by when the URL names none. |
+| `desc?` | `boolean` | Direction of that default (false: ascending). |
+| `pageSize?` | `number` |  |
+| `filters?` | `readonly F[]` | Keys of the facet filters; each is a URL param of its own. |
+| `adapter?` | `UrlAdapter` | `kitUrl` in SvelteKit, so `load` sees the params. |
+| `legacy?` | `{ params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> }` | Links saved before this screen used `useTableState`: when the URL has one of `params`, `read` says what they meant. They are dropped on the next change; a URL the table wrote is never read this way. |
+
+### TableUrlValues
+
+| Field | Type | Notes |
+|---|---|---|
+| `page?` | `number` |  |
+| `pageSize?` | `number` |  |
+| `sortBy?` | `string` |  |
+| `sortDesc?` | `boolean` |  |
+| `search?` | `string` |  |
+| `filters?` | `Partial<Record<F, string[]>>` |  |

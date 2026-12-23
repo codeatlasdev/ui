@@ -10,3 +10,5 @@ The installed package outranks this file: `get_component("DataTableColumnToggle"
 | `table` | `CaTable<TData>` |  |  |
 
 Parts: `ca-col-toggle__check` `ca-col-toggle__content` `ca-col-toggle__item` `ca-col-toggle__trigger`
+
+Variables: `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius`

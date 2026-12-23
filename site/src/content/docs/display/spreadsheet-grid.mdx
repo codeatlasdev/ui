@@ -8,6 +8,8 @@ import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import PriceTable from "~/demos/display/spreadsheet-grid/PriceTable.svelte";
 import PriceTableSrc from "~/demos/display/spreadsheet-grid/PriceTable.svelte?raw";
+import Editable from "~/demos/display/spreadsheet-grid/Editable.svelte";
+import EditableSrc from "~/demos/display/spreadsheet-grid/Editable.svelte?raw";
 
 SpreadsheetGrid is for data people fill by hand, such as price lists and rate cards, where `DataTable` (read and sort) and `EditableRow` (one record) are the wrong shape. It lives in the `@codeatlasdev/ui/table` entry point but does not need TanStack Table.
 
@@ -71,6 +73,29 @@ The grid does not grow by itself: cells pasted past the last row or column are h
 
 Selected cells carry `aria-selected="true"`, the active cell is outlined, read-only columns are `aria-readonly`, and the editor is named `Column, row n`. Pass `readonly` for a grid that only moves and copies.
 
+## Rows and columns the user can change
+
+`editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in. Each gesture calls `onStructureChange` with the whole next `columns` and `rows`: assign both. Enter on the last row adds one, and a paste past the edge grows the grid where adding is allowed. New columns get the ids `col-N`; a marked row has 1 in `row[rowMarker.key]`.
+
+<Demo title="Editable shape" description="Rename headers, add, remove, move and highlight rows." src={EditableSrc}><Editable client:visible /></Demo>
+
+```svelte
+<script lang="ts">
+  import { SpreadsheetGrid, type SpreadsheetChange, type SpreadsheetColumn, type SpreadsheetRow } from "@codeatlasdev/ui/table";
+
+  let columns = $state<SpreadsheetColumn[]>([{ id: "size", header: "Size" }]);
+  let rows = $state<SpreadsheetRow[]>([{ size: "S" }]);
+  function apply(changes: SpreadsheetChange[]) {
+    for (const c of changes) rows[c.row][c.column] = c.value;
+  }
+</script>
+
+<SpreadsheetGrid label="Price table" {columns} {rows} onChange={apply}
+  editableHeaders addRows addColumns removable reorderable
+  rowMarker={{ label: "Highlight", key: "highlight" }}
+  onStructureChange={(next) => ({ columns, rows } = next)} />
+```
+
 <Props for="SpreadsheetGrid" rows={[
   { name: "label", type: "string", description: "Accessible name of the grid. Required." },
   { name: "columns", type: "SpreadsheetColumn[]", description: "`{ id, header, type?, readonly?, format? }`: `id` is the key in each row, `type` is `text` (default) or `number`, `format` turns a value into its displayed text (the editor and the clipboard keep the raw value). Required." },
@@ -79,7 +104,14 @@ Selected cells carry `aria-selected="true"`, the active cell is outlined, read-o
   { name: "onpasteoverflow", type: "(cells: SpreadsheetOverflowCell[]) => void", description: "Pasted cells that did not fit." },
   { name: "onselectionchange", type: "(bounds: SpreadsheetBounds) => void", description: "The selected range changed." },
   { name: "headerCell", type: "Snippet<[SpreadsheetColumn, number]>", description: "Replaces a column header's text." },
-  { name: "readonly", type: "boolean", default: "false", description: "No cell can be edited, cleared or pasted into." },
+  { name: "readonly", type: "boolean", default: "false", description: "No cell can be edited, cleared or pasted into, and the rows and columns cannot be changed." },
   { name: "rowNumbers", type: "boolean", default: "true", description: "Shows a first column with row numbers." },
   { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
+  { name: "editableHeaders", type: "boolean", default: "false", description: "Header names are fields." },
+  { name: "addRows", type: "boolean", default: "false", description: "An Add row button; Enter on the last row and pasting past it add rows." },
+  { name: "addColumns", type: "boolean", default: "false", description: "An Add column button; pasting past the last column adds columns." },
+  { name: "removable", type: "boolean", default: "false", description: "Remove buttons on rows and columns." },
+  { name: "reorderable", type: "boolean", default: "false", description: "Move up and down buttons on rows." },
+  { name: "rowMarker", type: "{ label: string; key: string }", default: "undefined", description: "A toggle per row, stored in `row[key]`." },
+  { name: "onStructureChange", type: "(change: SpreadsheetStructureChange) => void", default: "undefined", description: "Headers, rows or columns changed: assign `change.columns` and `change.rows`." },
 ]} />

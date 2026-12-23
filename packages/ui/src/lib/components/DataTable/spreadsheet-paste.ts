@@ -41,3 +41,20 @@ export function planPaste(
 	}
 	return { edits, skipped, overflow };
 }
+
+/** The edits that empty the selected cells that can be edited. */
+export function planClear(cols: { type: CellType; readonly?: boolean }[], sel: Bounds): Edit[] {
+	const edits: Edit[] = [];
+	for (let r = sel.r0; r <= sel.r1; r++)
+		for (let c = sel.c0; c <= sel.c1; c++)
+			if (!cols[c]!.readonly)
+				edits.push({ row: r, col: c, value: cols[c]!.type === "number" ? null : "" });
+	return edits;
+}
+
+/** The selected cells as rows of clipboard text. */
+export function selected(sel: Bounds, raw: (row: number, col: number) => string): string[][] {
+	const span = (from: number, to: number) =>
+		Array.from({ length: to - from + 1 }, (_, i) => from + i);
+	return span(sel.r0, sel.r1).map((r) => span(sel.c0, sel.c1).map((c) => raw(r, c)));
+}

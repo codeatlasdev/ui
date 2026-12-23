@@ -6,9 +6,15 @@
   import type { Snippet } from 'svelte';
   import './table-cards.css';
   import './table-pinned.css';
-  import { headerLabels, headHeight, pinOffsets } from './table-dom.js';
+  import './table-foot.css';
+  import './table-sort.css';
+  import { headerLabels, headHeight, pinOffsets, spanHead } from './table-dom.js';
   const t = useMessages(table);
-  /** Other attributes go to the root `<div>`. */
+  /**
+   * A plain `<table>` with the library's look: pass `thead`, `tbody` and a `tfoot` for totals. `class="num"` on a
+   * `th` and its cells aligns numbers to the end. For sorting, paging or selection use `DataTable`.
+   * Other attributes go to the root `<div>`.
+   */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'role' | 'aria-label' | 'tabindex'> {
     children?:   Snippet;
     class?:      string;
@@ -41,6 +47,10 @@
     headerCase?: 'upper' | 'sentence';
     /** `true` (default): body rows tint on hover and show a pointer. `false`: no tint and no pointer on a plain row (an interactive `TableRow onactivate` keeps its pointer and focus ring). */
     hover?: boolean;
+    /** Shown across all columns when there is no body row. */
+    empty?: Snippet;
+    /** Keeps the `tfoot` in view while the body scrolls under it. */
+    stickyFooter?: boolean;
   }
   let {
     children,
@@ -53,6 +63,8 @@
     stickyColumns = 0,
     headerCase = 'upper',
     hover = true,
+    empty,
+    stickyFooter = false,
     ...rest
   }: Props = $props();
 
@@ -94,7 +106,7 @@
     class={['ca-table', {
       'ca-table--cards': responsive === 'cards', 'ca-table--compact': density === 'compact',
       'ca-table--bare': !frame, 'ca-table--pinned': stickyColumns > 0 && responsive !== 'cards',
-      'ca-table--sentence': headerCase === 'sentence', 'ca-table--no-hover': !hover,
+      'ca-table--sentence': headerCase === 'sentence', 'ca-table--no-hover': !hover, 'ca-table--sticky-foot': stickyFooter,
     }]}
     data-pin={stickyColumns > 0 ? Math.floor(stickyColumns) : undefined}
     data-skeleton={skeleton ? '' : undefined}
@@ -102,6 +114,9 @@
     {@attach (el) => (responsive === 'cards' ? headerLabels(el) : pinOffsets(el, stickyColumns))}
   >
     {@render children?.()}
+    {#if empty}
+      <tbody class="ca-table-empty-body"><tr><td class="ca-table-empty" {@attach spanHead}>{@render empty()}</td></tr></tbody>
+    {/if}
   </table>
 {/snippet}
 
@@ -222,31 +237,6 @@
       text-transform: none;
       letter-spacing: normal;
     }
-
-    /* ── Sortable header button (TableSortHeader) ── */
-    .ca-table :global(.ca-table-sort) {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--ca-space-1);
-      min-height: var(--ca-space-6);
-      padding: 0 var(--ca-space-1-5);
-      margin-inline-start: calc(-1 * var(--ca-space-1-5));
-      border: none;
-      border-radius: var(--ca-radius-sm);
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      text-transform: inherit;
-      letter-spacing: inherit;
-      cursor: pointer;
-    }
-    .ca-table :global(.ca-table-sort:hover) { background: var(--ca-action-hover); color: var(--ca-text-primary); }
-    .ca-table :global(th[aria-sort] .ca-table-sort) { color: var(--ca-text-primary); }
-    .ca-table :global(.ca-table-sort__icon) { flex: none; opacity: 0.4; }
-    .ca-table :global(th[aria-sort] .ca-table-sort__icon) { opacity: 1; }
-    /* Numeric columns (#683): the label and its arrow at the end, aligned with the values. */
-    .ca-table :global(th.ca-table-sort-th--end) { text-align: end; }
-    .ca-table :global(th.ca-table-sort-th--end .ca-table-sort) { flex-direction: row-reverse; margin-inline: 0 calc(-1 * var(--ca-space-1-5)); }
 
     /* ── Group (section) rows: spans every column, sticky to the left ── */
     .ca-table :global(tr.ca-table-group > th) {

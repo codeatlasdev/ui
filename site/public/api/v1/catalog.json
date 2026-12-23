@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 461,
+	"count": 463,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5078",
-			"count": 80
+			"last": "5083",
+			"count": 82
 		},
 		{
 			"slug": "navigation",
@@ -41316,6 +41316,193 @@
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
 			"needs": "@codeatlasdev/ui@5.1.0"
+		},
+		{
+			"id": "5082",
+			"group": "display",
+			"page": "data-table",
+			"variant": "Orders",
+			"slug": "orders-list",
+			"title": "Orders list",
+			"description": "URL state, filters, selection, side panel, background refetch and totals.",
+			"summary": "An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.",
+			"use": "A server-paged list screen such as orders, invoices or tickets.",
+			"spec": [
+				"`useTableState({ sort: \"id\", desc: true, pageSize: 10, filters: [\"status\"] })` keeps page, sort, search and filters in the URL",
+				"`{...table.props}` wires `DataTable`, `table.input` is the query input",
+				"`sortableHeaders`, `meta: { align: \"end\" }` and `footer` need no header components or CSS",
+				"`refreshing={refetching}` never dims rows"
+			],
+			"tags": [
+				"orders-list",
+				"server-table",
+				"url-state",
+				"bulk-actions",
+				"totals"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press",
+					"hover"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"Badge",
+					"Button",
+					"DataTable",
+					"DataTableFacetedFilter",
+					"Drawer",
+					"PropertyList",
+					"PropertyRow"
+				],
+				"aliases": [
+					"orders list",
+					"admin list",
+					"server side table"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"Badge",
+				"Button",
+				"Drawer",
+				"PropertyList",
+				"PropertyRow",
+				"DataTable",
+				"DataTableFacetedFilter"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Badge",
+						"Button",
+						"Drawer",
+						"PropertyList",
+						"PropertyRow"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/table",
+					"names": [
+						"createCaColumnHelper",
+						"DataTable",
+						"DataTableFacetedFilter",
+						"useTableState"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#orders-list",
+			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
+		},
+		{
+			"id": "5083",
+			"group": "display",
+			"page": "spreadsheet-grid",
+			"variant": "Editable",
+			"slug": "editable-shape",
+			"title": "Editable shape",
+			"description": "Rename headers, add, remove, move and highlight rows.",
+			"summary": "A price table whose rows and columns the user adds, removes, renames, moves and highlights.",
+			"use": "A reference table people maintain by hand: price lists, size tables, rate cards.",
+			"spec": [
+				"`editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in",
+				"`onStructureChange={(next) => ({ columns, rows } = next)}` applies every change of shape"
+			],
+			"tags": [
+				"spreadsheet",
+				"editable-table",
+				"add-column",
+				"add-row",
+				"price-table"
+			],
+			"names": [
+				"Spreadsheet grid",
+				"Price table",
+				"Grade de planilha",
+				"Tabela de preços"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"e-commerce"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "single-column",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"SpreadsheetGrid"
+				],
+				"aliases": [
+					"editable table add column"
+				],
+				"related": [],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"SpreadsheetGrid"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui/table",
+					"names": [
+						"SpreadsheetGrid",
+						"SpreadsheetChange",
+						"SpreadsheetColumn",
+						"SpreadsheetRow"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape",
+			"needs": "@codeatlasdev/ui@5.1.0 + @tanstack/svelte-table"
 		}
 	]
 }

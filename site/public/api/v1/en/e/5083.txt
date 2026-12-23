@@ -1,0 +1,47 @@
+<!-- @codeatlasdev/ui demo #5083 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape -->
+Element: #5083 Editable shape (display/spreadsheet-grid)
+What it shows: A price table whose rows and columns the user adds, removes, renames, moves and highlights.
+When to use: A reference table people maintain by hand: price lists, size tables, rate cards.
+Spec:
+- `editableHeaders`, `addRows`, `addColumns`, `removable`, `reorderable` and `rowMarker` are opt-in
+- `onStructureChange={(next) => ({ columns, rows } = next)}` applies every change of shape
+Names: Spreadsheet grid | Price table | Grade de planilha | Tabela de preços
+Tags: spreadsheet, editable-table, add-column, add-row, price-table
+Needs: @codeatlasdev/ui@5.1.0 + @tanstack/svelte-table
+Components: SpreadsheetGrid
+Live demo: https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape
+
+<script lang="ts">
+  import {
+    SpreadsheetGrid,
+    type SpreadsheetChange,
+    type SpreadsheetColumn,
+    type SpreadsheetRow,
+  } from "@codeatlasdev/ui/table";
+
+  let columns = $state<SpreadsheetColumn[]>([
+    { id: "size", header: "Size" },
+    { id: "price", header: "Price", type: "number" },
+  ]);
+  let rows = $state<SpreadsheetRow[]>([
+    { size: "40 x 30", price: 0.42 },
+    { size: "60 x 40", price: 0.58 },
+  ]);
+  function apply(changes: SpreadsheetChange[]) {
+    for (const c of changes) rows[c.row][c.column] = c.value;
+  }
+</script>
+
+<SpreadsheetGrid
+  label="Price table"
+  {columns}
+  {rows}
+  onChange={apply}
+  editableHeaders
+  addRows
+  addColumns
+  removable
+  reorderable
+  rowMarker={{ label: "Highlight", key: "highlight" }}
+  onStructureChange={(next) => ({ columns, rows } = next)}
+/>
