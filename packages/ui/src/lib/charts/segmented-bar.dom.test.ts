@@ -94,6 +94,8 @@ describe("SegmentedBar max and marks", () => {
 
 	it("without the list the name says every mark", () => {
 		const screen = render(SegmentedBar, { items: parts, marks, legend: false, max: 100 });
-		screen.getByRole("img", { name: "Received 60 (75%), Short 20 (25%), Minimum 70, Goal 200" });
+		expect(
+			screen.getByRole("img", { name: "Received 60 (75%), Short 20 (25%), Minimum 70, Goal 200" })
+		).not.toBeNull();
 	});
 });
