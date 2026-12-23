@@ -1,9 +1,7 @@
 ---
-import { CardGrid, LinkCard } from "@codeatlasdev/ui";
-import Journey from "~/components/site/Journey.astro";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import SiteHeader from "~/components/site/SiteHeader.svelte";
-import { STYLE_LIST, styleHref } from "~/data/styles/styles";
+import StyleCards from "~/components/styles/StyleCards.astro";
 import Base from "~/layouts/Base.astro";
 import { SECTIONS } from "~/lib/nav";
 ---
@@ -19,19 +17,14 @@ import { SECTIONS } from "~/lib/nav";
 				Every page below is rendered in the style it describes: open it and the type, corners, depth and motion you see are{" "}
 				<code>designStyle("&hellip;")</code> applied to that page. Each one shows the same components before and after, the recipe to copy, what goes wrong for accessibility and a prompt for your coding agent.
 			</p>
-			<Journey current="styles" />
 		</header>
-		<CardGrid>
-			{STYLE_LIST.map((s) => (
-				<LinkCard title={s.name} href={styleHref(s.id) as string}>{s.tagline}</LinkCard>
-			))}
-		</CardGrid>
+		<StyleCards level="h2" />
 		<section class="styles-index__more" aria-labelledby="how">
 			<h2 id="how">How to read these pages</h2>
 			<ul>
 				<li>The recipes are proposals built from the library's design knobs, not measurements of any named visual language.</li>
 				<li>Claims about accessibility cite the standard or source they rest on, with a strength label. None of them says a style performs better than another. <a href="/docs/concepts/evidence/">How we use evidence</a>.</li>
-				<li>Want the broader map? The <a href="/atlas/">design atlas</a> lists the terms these recipes implement.</li>
+				<li>Want the broader map? The <a href="/atlas/">design glossary</a> lists the terms these recipes implement.</li>
 				<li>Agents: <a href="/llms/styles.txt">/llms/styles.txt</a> is the digest, and the MCP server has <code>get_style</code>.</li>
 			</ul>
 		</section>
@@ -48,6 +41,8 @@ import { SECTIONS } from "~/lib/nav";
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--ca-space-8);
 	}
+	.styles-index__head { display: grid; gap: var(--ca-space-4); }
+	.styles-index__head > * { margin: 0; }
 	.styles-index__lead { max-inline-size: 62ch; color: var(--ca-text-body); }
 	.styles-index__more ul { padding-inline-start: var(--ca-space-5); display: grid; gap: var(--ca-space-2); max-inline-size: 68ch; }
 </style>

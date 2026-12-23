@@ -72,7 +72,7 @@ export function createSiteApply(theme: () => StudioState, sitePreset: () => stri
 				resetSite();
 				applied = null;
 			}
-			announce(next ? "Theme applied to the site" : "Site theme reset to sketchbook", "polite");
+			announce(next ? "Theme applied to the site" : "Site theme reset", "polite");
 		},
 	};
 }

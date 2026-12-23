@@ -48,6 +48,6 @@ export const theme: ThemeOptions = designStyle("sketchbook", {
 		},
 	],
 	defaultPreset: "tokyo",
-	defaultScheme: "dark",
+	defaultScheme: "system",
 	overrides: { light: { "--ca-page-mesh": CALM_GRID }, dark: { "--ca-page-mesh": CALM_GRID } },
 });

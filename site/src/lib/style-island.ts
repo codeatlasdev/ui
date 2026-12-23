@@ -10,6 +10,7 @@
 // `materials.css` re-resolve them on the island itself. The one exception is the paper pattern, which
 // this site overrides in `src/theme.ts` and the package default leaves empty.
 
+import type { ThemeOptions } from "../../../packages/ui/src/lib/integrations/head/theme-script.ts";
 // Relative imports of the package's pure theme modules (no Svelte): this file is also loaded by the
 // unit tests, where the package root (which imports .svelte components) cannot be evaluated.
 import {
@@ -63,7 +64,37 @@ export const meshCSS = (scope: string) =>
 /** CSS for the "before" island: the package default, with nothing of the page's own theme left. */
 export const beforeCSS = () => reset(`.${AFTER} .${BEFORE}[data-theme-scope]`);
 
-/** CSS for the "after" island: the package default, then the recipe, scoped. */
-export function afterCSS(id: DesignStyleId): string {
-	return `${reset(`.${AFTER}`)}\n${scopeCSS(themeCSS(defineTheme(designStyle(id))), AFTER)}\n${meshCSS(AFTER)}`;
+/** A recipe scoped to `.scope`: the package default, then the recipe on top. */
+export function lookCSS(id: DesignStyleId, scope: string): string {
+	return `${reset(`.${scope}`)}\n${scopeCSS(themeCSS(defineTheme(designStyle(id))), scope)}\n${meshCSS(scope)}`;
+}
+
+/** CSS for the "after" island. */
+export const afterCSS = (id: DesignStyleId): string => lookCSS(id, AFTER);
+
+/** The tokens a theme writes on the root, presets left out. */
+const rootTokens = (theme: ThemeOptions) =>
+	new Set(
+		[...themeCSS(defineTheme(theme)).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+			.filter(([, on]) => on.includes(":root") && !on.includes("data-preset"))
+			.flatMap(([, , body]) => [...body.matchAll(/(--ca-[\w-]+):/g)].map((m) => m[1]))
+	);
+
+/**
+ * A recipe for a whole document that already carries the theme `page`, chosen at run time by `<html data-look="<id>">`.
+ * `page` is on the root and again on every `[data-theme-scope]` in it (a `ThemeIsland`), so the look is written on both.
+ * What `page` sets and the package has no default knob for (its shadows) goes back to the package's own stylesheet:
+ * the theme is unlayered and the stylesheet is layered. The doubled attribute outweighs the page's `:root.dark` block.
+ */
+export function rootLookCSS(id: DesignStyleId, page: ThemeOptions): string {
+	const root = `html[data-look="${id}"][data-look]`;
+	const both = `${root}, ${root} [data-theme-scope]`;
+	const back = [...rootTokens(page)].map((name) => `${name}:revert-layer;`).join("");
+	const recipe = themeCSS(defineTheme(designStyle(id)))
+		.replace(':root,\n[data-theme-scope="light"] {', `${both} {`)
+		.replace(
+			':root.dark,\n:root [data-theme-scope="dark"] {',
+			`${root}.dark,\n${root} [data-theme-scope="dark"] {`
+		);
+	return `${both}{${back}}\n${reset(both)}\n${recipe}`;
 }

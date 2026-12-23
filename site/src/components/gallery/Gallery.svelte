@@ -36,10 +36,8 @@
 		groups: string[];
 		/** `api/v1/index.json` entries: published facets only. Full pages have no entry. */
 		entries: IndexEntry[];
-		/** Under the lead: the site's journey (Astro passes the `intro` slot as this snippet). */
-		intro?: import("svelte").Snippet;
 	}
-	let { elements, groups, entries, intro }: Props = $props();
+	let { elements, groups, entries }: Props = $props();
 
 	const FACET_TITLES: Record<FilterFacet, string> = {
 		kind: "Kind",
@@ -254,12 +252,11 @@
 
 <div class="gx" data-density={density}>
 	<header class="gx__head">
-		<h1 class="gx__h1">Gallery</h1>
+		<h1 class="gx__h1">Components</h1>
 		<p class="gx__lead">
-			{elements.length - pageCount} demos and {pageCount} full pages, every one live. Tick what you like, copy the list, and
-			your agent calls <code>get_demo</code> for each number.
+			{elements.length - pageCount} demos and {pageCount} full pages, all running. Open one to resize it and copy its code, or
+			tick several and hand the list to your AI.
 		</p>
-		{@render intro?.()}
 	</header>
 
 	<div class="gx__bar">

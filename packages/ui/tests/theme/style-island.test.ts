@@ -5,6 +5,7 @@ import {
 	afterCSS,
 	BEFORE,
 	beforeCSS,
+	rootLookCSS,
 	scopeCSS,
 } from "../../../../site/src/lib/style-island.ts";
 import { defineTheme, designDefaults, themeCSS } from "../../src/lib/theme/define.ts";
@@ -59,5 +60,37 @@ describe("style island CSS (#583)", () => {
 		expect(scoped).toContain(
 			'.x[data-theme-scope="dark"],\n:root.dark .x:not([data-theme-scope]) {'
 		);
+	});
+});
+
+// The demo app of the home page is a document of the site, so it carries the site's theme on its root and again on the
+// app's `ThemeIsland` (`[data-theme-scope]`): every look showed the site's serif and hard shadows (#2311).
+describe("a look for a whole document (#2311)", () => {
+	const page = designStyle("sketchbook");
+	const blocks = (css: string) =>
+		[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, on, body]) => ({
+			on: on.trim(),
+			names: [...body.matchAll(/(--ca-[\w-]+):/g)].map((m) => m[1]),
+		}));
+
+	for (const id of ["default", "swiss", "terminal"] as const)
+		it(`${id}: takes back every token of the page's theme, on the root and on the island in it`, () => {
+			const look = blocks(rootLookCSS(id, page));
+			const root = `html[data-look="${id}"][data-look]`;
+			for (const target of [root, `${root} [data-theme-scope]`]) {
+				const set = new Set(
+					look.filter((b) => b.on.split(/,\s*/).includes(target)).flatMap((b) => b.names)
+				);
+				const left = blocks(themeCSS(defineTheme(page)))
+					.flatMap((b) => b.names)
+					.filter((n) => !set.has(n));
+				expect(left, target).toEqual([]);
+			}
+		});
+
+	it("keeps the recipe's dark block for the root and for a dark island", () => {
+		const css = rootLookCSS("glassmorphism", page);
+		const root = 'html[data-look="glassmorphism"][data-look]';
+		expect(css).toContain(`${root}.dark,\n${root} [data-theme-scope="dark"] {`);
 	});
 });

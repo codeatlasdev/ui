@@ -12,8 +12,8 @@ import { BUILTIN_PRESETS } from "../../src/lib/theme/builtins.ts";
  */
 const ROOT = join(import.meta.dir, "../../../..");
 const OWNER = "packages/ui/src/lib/theme/builtins.ts";
-// A curated selection of six for the hero, typed `satisfies readonly BuiltinPresetId[]`: it is not a copy of the set.
-const CURATED = new Set(["site/src/components/landing/HeroStage.svelte"]);
+// A curated selection of six for the home page's frame, typed `satisfies readonly BuiltinPresetId[]`: it is not a copy of the set.
+const CURATED = new Set(["site/src/components/landing/showcase/ShowcaseFrame.svelte"]);
 
 function* sources(dir: string): Generator<string> {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {

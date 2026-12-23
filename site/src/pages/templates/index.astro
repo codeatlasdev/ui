@@ -1,77 +1,11 @@
 ---
 import { Button } from "@codeatlasdev/ui";
-import Journey from "~/components/site/Journey.astro";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import SiteHeader from "~/components/site/SiteHeader.svelte";
+import TemplateShot from "~/components/templates/TemplateShot.svelte";
+import { screens, starters } from "~/data/templates";
 import Base from "~/layouts/Base.astro";
 import { SECTIONS } from "~/lib/nav";
-import { REPO_URL } from "../../../../packages/ui/src/cli/agent-guide.ts";
-
-const SRC = `${REPO_URL}/tree/main/site/src/templates`;
-
-/** A starter is a whole app: open its first screen, or any of its pages. */
-const starters = [
-	{
-		id: "app",
-		title: "App starter",
-		lead: "A product app with a navigation rail on desktop and a bottom tab bar with large titles on a phone. No sign-in, so you land straight in it.",
-		open: "/templates/app/dashboard/",
-		source: `${SRC}/app`,
-		uses: ["AppShellLayout", "PageShell", "AppList", "AppForm", "AppSettings", "KpiGrid", "LineChart"],
-		pages: [
-			{ title: "Dashboard", href: "/templates/app/dashboard/", what: "KPIs, revenue, traffic, recent signups" },
-			{ title: "Users", href: "/templates/app/users/", what: "Search, filters, selection, row actions" },
-			{ title: "New user", href: "/templates/app/users/new/", what: "Create form in sections" },
-			{ title: "Products", href: "/templates/app/products/", what: "Catalog with filters and pages" },
-			{ title: "Reports", href: "/templates/app/reports/", what: "Revenue, profit and conversion charts" },
-			{ title: "Activity", href: "/templates/app/activity/", what: "Event timeline and sign-in audit" },
-			{ title: "Settings", href: "/templates/app/settings/", what: "General, notifications, members, security" },
-			{ title: "Billing", href: "/templates/app/billing/", what: "Plan, usage, pricing and invoices" },
-			{ title: "Profile", href: "/templates/app/profile/", what: "Profile and preferences" },
-		],
-	},
-	{
-		id: "admin",
-		title: "Admin with sign-in",
-		lead: "The same screens behind a demo sign-in guard, for back offices. The sign-in page shows the public demo account.",
-		open: "/templates/admin/sign-in/",
-		source: `${SRC}/admin`,
-		uses: ["AuthLayout", "AppShellLayout", "the same pages"],
-		pages: [
-			{ title: "Sign in", href: "/templates/admin/sign-in/", what: "Entry point with the demo account" },
-			{ title: "Dashboard", href: "/templates/admin/dashboard/", what: "After sign-in" },
-			{ title: "Users", href: "/templates/admin/users/", what: "Guarded list" },
-		],
-	},
-];
-
-/** Single screens: a flow or a state, not an app. */
-const screens = [
-	{
-		title: "Sign-in and sign-up",
-		lead: "Split-screen authentication on AuthLayout.",
-		pages: [
-			{ title: "Sign in", href: "/templates/auth/sign-in/" },
-			{ title: "Sign up", href: "/templates/auth/sign-up/" },
-			{ title: "Forgot password", href: "/templates/auth/forgot-password/" },
-			{ title: "Waitlist with a map", href: "/templates/auth/sign-in-map/" },
-		],
-	},
-	{
-		title: "Errors and downtime",
-		lead: "Full-page states for a missing page, a failure and planned maintenance.",
-		pages: [
-			{ title: "404 not found", href: "/templates/error/404/" },
-			{ title: "500 server error", href: "/templates/error/500/" },
-			{ title: "Maintenance", href: "/templates/error/maintenance/" },
-		],
-	},
-	{
-		title: "Documentation site",
-		lead: "An API reference on the docs kit: sidebar, contents, code tabs and steps.",
-		pages: [{ title: "API docs", href: "/templates/docs/" }],
-	},
-];
 ---
 <Base
 	title="Templates"
@@ -85,7 +19,6 @@ const screens = [
 				Start from a whole screen instead of a blank page. Each template is a real app you can click through, built only from
 				library components, and its source is one Svelte file per page.
 			</p>
-			<Journey current="templates" />
 		</header>
 
 		<section aria-labelledby="starters" class="tpl__section">
@@ -96,6 +29,7 @@ const screens = [
 			<div class="tpl__starters">
 				{starters.map((s) => (
 					<article class="tpl__starter" aria-labelledby={`s-${s.id}`}>
+						<a class="tpl__shot" href={s.open} aria-label={`Open ${s.title}`}><TemplateShot client:load route={s.open} title={s.title} /></a>
 						<div class="tpl__starter-head">
 							<h3 id={`s-${s.id}`}>{s.title}</h3>
 							<p>{s.lead}</p>
@@ -131,7 +65,14 @@ const screens = [
 						<h3>{g.title}</h3>
 						<p>{g.lead}</p>
 						<ul>
-							{g.pages.map((p) => <li><a href={p.href}>{p.title}</a></li>)}
+							{g.pages.map((p) => (
+								<li>
+									<a href={p.href}>
+										<span class="tpl__shot"><TemplateShot client:load route={p.href} title={p.title} /></span>
+										<span>{p.title}</span>
+									</a>
+								</li>
+							))}
 						</ul>
 					</section>
 				))}
@@ -139,7 +80,7 @@ const screens = [
 		</section>
 
 		<aside class="tpl__next" aria-label="Next">
-			<p>Need one part rather than a screen? <a href="/gallery/">The gallery</a> has every component, section and effect live. Want these screens in another look? <a href="/styles/">Styles</a> re-dress them with one theme object.</p>
+			<p>Need one part rather than a screen? <a href="/gallery/">Components</a> has every one of them live. Want these screens in another look? <a href="/styles/">Styles</a> re-dress them with one theme object.</p>
 		</aside>
 	</main>
 	<SiteFooter />
@@ -179,9 +120,21 @@ const screens = [
 		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);
 	}
 	@media (min-width: 900px) {
-		.tpl__starter { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--ca-space-8); }
+		.tpl__starter { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--ca-space-8); }
+		.tpl__pages { grid-column: 1 / -1; }
 	}
-	.tpl__starter-head { display: grid; align-content: start; gap: var(--ca-space-3); }
+	/* A window on the real page: the width of the card, the proportions of a laptop. */
+	.tpl__shot {
+		display: block;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border: var(--ca-border-width) solid var(--ca-outline-default);
+		border-radius: var(--ca-radius-lg);
+		transition: border-color var(--ca-paint-fast) var(--ca-ease-standard);
+	}
+	a.tpl__shot:hover,
+	a:hover > .tpl__shot { border-color: var(--ca-brand-main); }
+	.tpl__starter-head { display: grid; align-content: center; gap: var(--ca-space-3); }
 	.tpl__starter-head h3 { margin: 0; font-size: var(--ca-font-size-h5); color: var(--ca-text-primary); }
 	.tpl__starter-head p { margin: 0; color: var(--ca-text-secondary); max-inline-size: 48ch; }
 	.tpl__actions { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
@@ -208,23 +161,13 @@ const screens = [
 	.tpl__page-title { font-weight: var(--ca-font-weight-medium); color: var(--ca-text-primary); }
 	.tpl__page-what { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
 
-	.tpl__screens {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-		gap: var(--ca-space-4);
-	}
-	.tpl__screen {
-		padding: var(--ca-space-5);
-		border-radius: var(--ca-radius-lg);
-		background: var(--ca-surface-sunken);
-	}
+	.tpl__screens { display: grid; gap: var(--ca-space-10); }
 	.tpl__screen h3 { margin: 0 0 var(--ca-space-1); font-size: var(--ca-font-size-h6); color: var(--ca-text-primary); }
 	.tpl__screen p { margin: 0 0 var(--ca-space-3); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
-	.tpl__screen ul { list-style: none; margin: 0; padding: 0; display: grid; }
+	.tpl__screen ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--ca-space-5); }
 	.tpl__screen a {
-		display: flex;
-		align-items: center;
-		min-block-size: var(--ca-touch-target);
+		display: grid;
+		gap: var(--ca-space-2);
 		color: var(--ca-brand-text);
 		text-decoration: none;
 	}

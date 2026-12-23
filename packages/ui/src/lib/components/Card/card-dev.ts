@@ -14,7 +14,8 @@ export function checkNested(el: HTMLElement): void {
 export function checkDoublePadding(el: HTMLElement, unpadded: boolean): void {
 	if (unpadded) return;
 	const child = el.querySelector(":scope > :not(.ca-card__header):not(.ca-liquid-glass)");
-	if (!child) return;
+	// The padding of a list is the room of its numbers or bullets, not a wrapper's.
+	if (!child || child.matches("ol, ul")) return;
 	const cs = getComputedStyle(child);
 	if (parseFloat(cs.paddingInlineStart) > 0 || parseFloat(cs.paddingBlockStart) > 0)
 		devWarn(

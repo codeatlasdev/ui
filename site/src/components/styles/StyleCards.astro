@@ -1,0 +1,66 @@
+---
+// The six design styles, each shown in itself: the home page and /styles/ use the same cards.
+import { DESIGN_STYLES } from "@codeatlasdev/ui";
+import { STYLE_LIST, styleHref, type StylePageId } from "~/data/styles/styles";
+import { lookCSS } from "~/lib/style-island";
+import StyleSample from "./StyleSample.svelte";
+
+const PRESET: Record<StylePageId, string> = {
+	swiss: "crimson",
+	editorial: "slate",
+	brutalism: "amber",
+	sketchbook: "ocean",
+	glassmorphism: "violet",
+	terminal: "emerald",
+};
+const scope = (id: string) => `look-${id}`;
+const css = STYLE_LIST.map((s) => lookCSS(s.id, scope(s.id))).join("\n");
+interface Props {
+	/** Level of the card titles. */
+	level?: "h2" | "h3";
+}
+const { level: Title = "h3" } = Astro.props;
+---
+<style is:inline set:html={css}></style>
+<ul class="looks">
+	{STYLE_LIST.map((s) => (
+		<li class="looks__card">
+			<StyleSample scope={scope(s.id)} material={DESIGN_STYLES[s.id].theme.defaultStyle ?? "solid"} preset={PRESET[s.id]} />
+			<div class="looks__text">
+				<Title><a href={styleHref(s.id) as string}>{s.name}</a></Title>
+				<p>{s.tagline}</p>
+			</div>
+		</li>
+	))}
+</ul>
+
+<style>
+	.looks {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+		gap: var(--ca-space-6);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.looks__card {
+		position: relative;
+		display: grid;
+		/* Samples and taglines differ in height: a row of cards shares its two tracks, so the names line up. */
+		grid-row: span 2;
+		grid-template-rows: subgrid;
+		row-gap: 0;
+		overflow: hidden;
+		border-radius: var(--ca-radius-lg);
+		background: var(--ca-surface-raised);
+		border: var(--ca-border-width) solid var(--ca-outline-default);
+		transition: border-color var(--ca-duration-fast) var(--ca-ease-standard);
+	}
+	.looks__card:hover { border-color: var(--ca-brand-main); }
+	.looks__text { display: grid; align-content: start; gap: var(--ca-space-1); padding: var(--ca-space-4) var(--ca-space-5) var(--ca-space-5); border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle); }
+	.looks__text :is(h2, h3) { margin: 0; font-size: var(--ca-font-size-h6); }
+	.looks__text a { color: inherit; text-decoration: none; }
+	/* The whole card is the link. */
+	.looks__text a::after { content: ""; position: absolute; inset: 0; }
+	.looks__text p { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+</style>
