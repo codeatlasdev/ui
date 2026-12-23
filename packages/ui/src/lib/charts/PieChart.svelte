@@ -15,6 +15,8 @@
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
 	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "option" | "readable" | "height" | "class" | "children" | "overlay" | "footer" | "onhover" | "onselect" | "picks" | "ondatum" | "gradientSeries"> {
+		/** Names the picture for assistive technology, which reads its data as a table. */
+		label?: string;
 		data: ChartSlice[];
 		/** Renders as a donut (ring) instead of a solid pie. Its centre reads the slice under the pointer. */
 		donut?: boolean;

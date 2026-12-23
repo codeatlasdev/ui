@@ -60,7 +60,7 @@ function libFiles(dir = LIB, out: string[] = []): string[] {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
 		const path = join(dir, e.name);
 		if (e.isDirectory()) libFiles(path, out);
-		else if (/\.(svelte|ts|js|css)$/.test(e.name) && !/\.test\.|Matrix|\.d\.ts$/.test(e.name))
+		else if (/\.(svelte|ts|js|css)$/.test(e.name) && !/\.test\.|\.d\.ts$/.test(e.name))
 			out.push(path);
 	}
 	return out;

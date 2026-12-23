@@ -1,6 +1,6 @@
 {
 	"version": "5.1.0",
-	"count": 462,
+	"count": 464,
 	"urls": {
 		"page": "https://ui.codeatlas.com.br/gallery/{id}/",
 		"markdown": "https://ui.codeatlas.com.br/gallery/{id}.md",
@@ -8,12 +8,12 @@
 	},
 	"facets": {
 		"kind": {
-			"component": 423,
+			"component": 425,
 			"motion": 39
 		},
 		"subtype": {
 			"component/chart": 31,
-			"component/display": 84,
+			"component/display": 86,
 			"component/feedback": 44,
 			"component/foundation": 19,
 			"component/input": 106,
@@ -31,7 +31,7 @@
 		"style": {
 			"aurora": 5,
 			"bento": 10,
-			"default": 445,
+			"default": 447,
 			"editorial": 5,
 			"glassmorphism": 14,
 			"liquid": 1,
@@ -42,15 +42,15 @@
 			"expressive": 51,
 			"immersive": 9,
 			"none": 121,
-			"subtle": 281
+			"subtle": 283
 		},
 		"interaction": {
 			"cursor": 13,
 			"drag": 41,
-			"hover": 85,
-			"keyboard": 333,
+			"hover": 86,
+			"keyboard": 335,
 			"none": 85,
-			"press": 289,
+			"press": 291,
 			"scroll": 25
 		},
 		"layout": {
@@ -58,28 +58,28 @@
 			"full-bleed": 6,
 			"grid": 43,
 			"overlay": 54,
-			"single-column": 145,
+			"single-column": 147,
 			"split": 21,
 			"stack": 182,
 			"sticky": 7
 		},
 		"colorMode": {
-			"both": 460,
+			"both": 462,
 			"light": 2
 		},
 		"density": {
 			"airy": 13,
 			"compact": 62,
-			"regular": 387
+			"regular": 389
 		},
 		"tech": {
 			"canvas2d": 1,
-			"css": 462,
+			"css": 464,
 			"svelte-motion": 39,
 			"view-transitions": 1
 		},
 		"cost": {
-			"css": 422,
+			"css": 424,
 			"js-light": 40
 		},
 		"component": {
@@ -100,12 +100,12 @@
 			"Avatar": 26,
 			"AvatarGroup": 2,
 			"Background": 1,
-			"Badge": 10,
+			"Badge": 11,
 			"BarChart": 5,
 			"Boundary": 1,
 			"Box": 2,
 			"Breadcrumb": 2,
-			"Button": 129,
+			"Button": 130,
 			"ButtonGroup": 2,
 			"Calendar": 3,
 			"Callout": 1,
@@ -140,8 +140,9 @@
 			"CopyButton": 3,
 			"CopyField": 3,
 			"CopyText": 1,
-			"DataTable": 4,
+			"DataTable": 5,
 			"DataTableColumnHeader": 1,
+			"DataTableFacetedFilter": 1,
 			"DateField": 2,
 			"DatePicker": 2,
 			"DateRangePicker": 1,
@@ -152,7 +153,7 @@
 			"DndLayer": 3,
 			"DocsNav": 1,
 			"DocsSearch": 1,
-			"Drawer": 7,
+			"Drawer": 8,
 			"DropdownMenu": 10,
 			"DropdownMenuCheckboxItem": 3,
 			"DropdownMenuItem": 14,
@@ -239,8 +240,8 @@
 			"PreviewStage": 2,
 			"PrintViewer": 1,
 			"Progress": 4,
-			"PropertyList": 4,
-			"PropertyRow": 4,
+			"PropertyList": 5,
+			"PropertyRow": 5,
 			"PulseDot": 1,
 			"RadarChart": 4,
 			"RadioGroup": 6,
@@ -275,7 +276,7 @@
 			"Sparkline": 6,
 			"Spinner": 2,
 			"SplashScreen": 1,
-			"SpreadsheetGrid": 1,
+			"SpreadsheetGrid": 2,
 			"Stack": 42,
 			"Stat": 2,
 			"StatusChip": 3,
@@ -778,6 +779,8 @@
 		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["ToolTrace"],"aliases":["tool steps","agent activity","collapsed tool calls"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5077","path":"display/ai-chat/Trace","title":"Tool trace","summary":"The tool calls of one assistant turn as one collapsed row with the current step, its place among the calls and the total time, opening into a card per call.","use":"An assistant reply that ran several tools and should not push the answer off screen.","tags":["assistant","tool call","trace","steps","chat"],"names":[]},
 		{"kind":"component","subtype":"navigation","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Button","FindBar","VirtualList"],"aliases":["find in page","search in chat","match highlight"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5078","path":"display/find-bar/Messages","title":"Find in messages","summary":"A find bar over two hundred windowed messages, with a match count, next and previous, and highlighting that ignores case and accents.","use":"A long chat, log or document where the browser's own find only sees the rows on screen.","tags":["find","search","highlight","chat","virtual list"],"names":[]},
 		{"kind":"component","subtype":"input","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"stack","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["DictationButton","MessageComposer"],"aliases":["voice input","speech recognition","mic button"],"related":["5047"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-22","review":{"industry":"pending"},"id":"5079","path":"inputs/dictation-button/Composer","title":"Dictate a message","summary":"A mic button beside a message field that appends recognised speech to what is typed and stops on send or Escape.","use":"A chat or note field where people may speak instead of type, in browsers with speech recognition.","tags":["dictation","speech to text","microphone","composer","voice"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press","hover"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["Badge","Button","DataTable","DataTableFacetedFilter","Drawer","PropertyList","PropertyRow"],"aliases":["orders list","admin list","server side table"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5082","path":"display/data-table/Orders","title":"Orders list","summary":"An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.","use":"A server-paged list screen such as orders, invoices or tickets.","tags":["orders-list","server-table","url-state","bulk-actions","totals"],"names":[]},
+		{"kind":"component","subtype":"display","style":["default"],"motion":"subtle","interaction":["keyboard","press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["SpreadsheetGrid"],"aliases":["editable table add column"],"related":[],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5083","path":"display/spreadsheet-grid/Editable","title":"Editable shape","summary":"A price table whose rows and columns the user adds, removes, renames, moves and highlights.","use":"A reference table people maintain by hand: price lists, size tables, rate cards.","tags":["spreadsheet","editable-table","add-column","add-row","price-table"],"names":["Spreadsheet grid","Price table","Grade de planilha","Tabela de preços"]},
 		{"kind":"component","subtype":"chart","style":["default"],"motion":"subtle","interaction":["press"],"layout":"single-column","colorMode":"both","density":"regular","tech":["css"],"cost":"css","components":["MatrixGrid"],"aliases":["cohort table","day strip","goal grid"],"related":["198","200","205"],"a11y":{"reducedMotion":true,"keyboard":true},"added":"2026-12-23","review":{"industry":"pending"},"id":"5084","path":"charts/heatmap/Grid","title":"Matrix of states","summary":"A MatrixGrid of three people by fourteen days, each cell a tone with an icon, with a legend and selectable cells.","use":"A goal grid or daily status strip where a click opens the detail.","tags":["matrix-grid","cohort","day-strip","goal","status","selection"],"names":[]}
 	]
 }

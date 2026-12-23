@@ -10,6 +10,8 @@
 
 	/** Other attributes go to the root `<ChartCanvas>`, which forwards them to its element. */
 	interface Props extends Omit<ComponentProps<typeof ChartCanvas>, "indicators" | "series" | "height" | "class" | "option" | "readable" | "children"> {
+		/** Names the picture for assistive technology, which reads its data as a table. */
+		label?: string;
 		indicators: RadarIndicator[];
 		series: RadarSeries[];
 		height?: string;

@@ -3,6 +3,8 @@ import type { Snippet } from "svelte";
 import type { CartesianSeries, ChartSelection, ReferenceLine } from "./types.js";
 
 export interface CartesianChartProps {
+	/** Names the picture for assistive technology, which reads its data as a table. */
+	label?: string;
 	/** One or more named series sharing one category axis. Each can also set `type`, `stack`, `axis`, `dashed`, `curve`, `area` or `[low, high]` data. */
 	series: CartesianSeries[];
 	/** Category labels, one per data point. */
