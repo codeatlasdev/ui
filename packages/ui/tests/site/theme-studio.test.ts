@@ -4,9 +4,9 @@ import { toOklch } from "../../src/lib/utils/color.js";
 
 const { randomLook, themeFromPrompt } =
 	await import("../../../../site/src/components/theme/generate.js");
+const { LOOKS } = await import("../../../../site/src/components/theme/looks.js");
 
 import { FONTS, familyOf, stackOf } from "../../../../site/src/components/theme/fonts.js";
-import { LOOKS } from "../../../../site/src/components/theme/looks.js";
 import { extractCode } from "../../../../site/src/components/theme/panels/output-model.js";
 import {
 	COALESCE_MS,
