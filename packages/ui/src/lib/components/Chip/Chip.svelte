@@ -108,7 +108,7 @@
     .ca-chip--interactive {
       cursor: pointer;
     }
-    .ca-chip--interactive:active { scale: 0.96; }
+    .ca-chip--interactive:active { scale: var(--ca-press-scale, 0.96); }
 
     /* The chip and its X take `.ca-hit` (utilities.css): an invisible 24px hit area on a fine pointer (a sm
        chip is drawn 20px, #1056; the X 16px, #1086) and the touch target under a coarse one (#1842, #1817). */

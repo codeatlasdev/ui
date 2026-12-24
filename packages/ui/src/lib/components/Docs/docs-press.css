@@ -1,0 +1,12 @@
+/* The docs chrome answers a press like every other row: a tone at once, and `--ca-press-scale` on the header's controls. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-docs-header.ca-docs-header :is(a, button):active,
+    .ca-docs-toc-inline :is(summary, a):active,
+    .ca-docs-pager.ca-docs-pager .ca-docs-pager__link:active {
+      background: var(--ca-action-selected);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ca-docs-header :is(a, button):active { scale: var(--ca-press-scale, 0.96); }
+    }
+}

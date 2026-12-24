@@ -128,7 +128,7 @@
       --ca-focus-offset: 1px;
       transition: scale var(--ca-duration-press) var(--ca-ease-standard);
     }
-    .ca-rating:not([data-disabled]) .ca-rating__option:not(.ca-rating__option--half):active { scale: 0.9; }
+    .ca-rating:not([data-disabled]) .ca-rating__option:not(.ca-rating__option--half):active { scale: var(--ca-press-scale, 0.9); }
     .ca-rating[data-disabled] .ca-rating__option { cursor: not-allowed; }
     /* Half steps: two half-width options per star, the second draws the star clipped to its right half. */
     .ca-rating__stars:has(.ca-rating__option--half) .ca-rating__option { inline-size: calc(var(--x-star) / 2); overflow: hidden; }

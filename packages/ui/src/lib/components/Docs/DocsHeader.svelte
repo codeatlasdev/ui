@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './docs-press.css';
   import { primeKeyboard } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
@@ -15,7 +16,6 @@
   import { isTypingTarget } from '../../primitives/typing.js';
   import type { DocsNavGroup, DocsSearchEntry, DocsSection } from './types.js';
   const t = useMessages(docs);
-
   /**
    * DocsHeader: the sticky top bar of a docs-style site, on its own.
    *

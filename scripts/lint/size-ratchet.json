@@ -101,7 +101,7 @@
 	"packages/ui/src/lib/components/InstallPrompt/InstallPrompt.svelte": 273,
 	"packages/ui/src/lib/components/Kanban/Kanban.svelte": 1262,
 	"packages/ui/src/lib/components/Lightbox/Lightbox.svelte": 412,
-	"packages/ui/src/lib/components/LiveList/LiveList.svelte": 269,
+	"packages/ui/src/lib/components/LiveList/LiveList.svelte": 262,
 	"packages/ui/src/lib/components/MasterDetail/MasterDetail.svelte": 309,
 	"packages/ui/src/lib/components/MediaGrid/MediaGrid.svelte": 366,
 	"packages/ui/src/lib/components/MessageBubble/MessageBubble.svelte": 372,

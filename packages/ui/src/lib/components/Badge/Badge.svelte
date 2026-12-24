@@ -58,8 +58,13 @@
     ...rest
   }: Props = $props();
 
-  let showBadge = $derived(dot || (count !== undefined && count > 0));
-  let label = $derived(count !== undefined && count > max ? `${max}+` : String(count ?? ''));
+  // A badge there at load stays still: only a count drawn after mount pops.
+  let showBadge = $derived(dot || count! > 0);
+  let label = $derived(count! > max ? `${max}+` : String(count));
+  // The count there at load stays still; every one drawn after it pops.
+  // svelte-ignore state_referenced_locally
+  let still = showBadge;
+  const pop = (node: HTMLElement) => void (still ? (still = false) : (node.dataset.new = ''));
 </script>
 
 {#if tone}
@@ -83,11 +88,12 @@
   {#if showBadge}
     <span
       class={['ca-badge', `ca-badge--${color ?? 'brand'}`, { 'ca-badge--count': !color, 'ca-badge--dot': dot }]}
-      aria-label={dot ? t().badge.new : t().badge.notifications(count ?? 0)}
+      aria-label={dot ? t().badge.new : t().badge.notifications(count!)}
       role="status"
       data-ca-indicator
     >
-      {#if !dot}<span class="ca-badge__label">{label}</span>{/if}
+      <!-- A new count is a new element, so it pops again and the change is seen. -->
+      {#if !dot}{#key label}<span class="ca-badge__label" {@attach pop}>{label}</span>{/key}{/if}
     </span>
   {/if}
 </span>

@@ -95,3 +95,24 @@ describe("Badge", () => {
 		});
 	});
 });
+
+describe("Badge count change", () => {
+	it("pops a badge that appears after mount", async () => {
+		const screen = render(Badge, { count: 0, children: child });
+		await screen.rerender({ count: 1 });
+		expect(screen.container.querySelector(".ca-badge__label")?.hasAttribute("data-new")).toBe(true);
+	});
+
+	it("pops on a new count, never on the first render", async () => {
+		const screen = render(Badge, { count: 2, children: child });
+		const label = () => screen.container.querySelector(".ca-badge__label");
+		const before = label();
+		expect(before?.hasAttribute("data-new")).toBe(false);
+		await screen.rerender({ count: 3 });
+		expect(label()?.textContent).toBe("3");
+		expect(label()).not.toBe(before);
+		expect(label()?.hasAttribute("data-new")).toBe(true);
+		await screen.rerender({ count: 2 });
+		expect(label()?.hasAttribute("data-new")).toBe(true);
+	});
+});

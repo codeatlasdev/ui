@@ -59,6 +59,10 @@
     opacity: 1;
   }
 
+  /* A press: only the icon gives, so the label and the tabs beside it stay put. */
+  .ca-bottom-nav__icon { transition: scale var(--ca-duration-press) var(--ca-ease-standard); }
+  .ca-bottom-nav__btn:active .ca-bottom-nav__icon { scale: var(--ca-press-scale, 0.9); }
+
   @media (forced-colors: active) {
     :root[data-ca-markers] .ca-bottom-nav[data-indicator="line"]::before {
       background-color: Highlight;

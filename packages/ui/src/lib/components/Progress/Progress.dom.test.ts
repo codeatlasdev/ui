@@ -23,19 +23,19 @@ describe("Progress", () => {
 		expect(bar.getAttribute("aria-valuemax")).toBe("100");
 	});
 
-	it("indicator width follows value/max", () => {
+	it("the fill follows value/max", () => {
 		const screen = render(Progress, { value: 25, max: 50, label: "x" });
 		const bar = screen.getByRole("progressbar");
 		expect(bar.getAttribute("aria-valuemax")).toBe("50");
 		expect(bar.getAttribute("aria-valuenow")).toBe("25");
-		expect(indicator(screen.container).style.width).toBe("50%");
+		expect(indicator(screen.container).style.getPropertyValue("--ca-x-progress")).toBe("50%");
 	});
 
-	it("clamps the visual width to 0-100% for out-of-range values", () => {
+	it("clamps the fill to 0-100% for out-of-range values", () => {
 		const over = render(Progress, { value: 250, label: "x" });
-		expect(indicator(over.container).style.width).toBe("100%");
+		expect(indicator(over.container).style.getPropertyValue("--ca-x-progress")).toBe("100%");
 		const under = render(Progress, { value: -10, label: "x" });
-		expect(indicator(under.container).style.width).toBe("0%");
+		expect(indicator(under.container).style.getPropertyValue("--ca-x-progress")).toBe("0%");
 	});
 
 	it("indeterminate omits aria-valuenow and sets no explicit width", async () => {
@@ -44,7 +44,7 @@ describe("Progress", () => {
 		expect(bar.hasAttribute("aria-valuenow")).toBe(false);
 		const ind = indicator(screen.container);
 		expect(ind.classList.contains("ca-progress__indicator--indeterminate")).toBe(true);
-		expect(ind.style.width).toBe("");
+		expect(ind.getAttribute("style")).toBeNull();
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
@@ -104,7 +104,7 @@ describe("Progress tone", () => {
 
 	it("clamps the bar over max while the value text says the real number", () => {
 		const screen = render(Progress, { value: 112, max: 100, label: "Budget" });
-		expect(indicator(screen.container).style.width).toBe("100%");
+		expect(indicator(screen.container).style.getPropertyValue("--ca-x-progress")).toBe("100%");
 		expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("112 of 100");
 	});
 });

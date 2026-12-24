@@ -39,7 +39,7 @@
 
   :where(.ca-checkbox-wrapper, .ca-radio-item, .ca-radio-card):active .ca-x-choice,
   .ca-x-choice:active {
-    scale: 0.88;
+    scale: var(--ca-press-scale, 0.88);
   }
 
   .ca-x-choice[data-state='checked'],

@@ -1,0 +1,7 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* The shadow above outranks the surface's press wash: a link or button card adds it back. */
+    .ca-card[data-interactive]:active {
+      box-shadow: var(--ca-card-shadow, var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow)), inset 0 0 0 var(--ca-surface-flood) var(--ca-action-selected);
+    }
+}

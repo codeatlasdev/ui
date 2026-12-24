@@ -38,7 +38,7 @@
         scale var(--ca-duration-press) var(--ca-ease-standard);
     }
 
-    .ca-toggle-group__item:active:not([disabled]) { scale: 0.96; }
+    .ca-toggle-group__item:active:not([disabled]) { scale: var(--ca-press-scale, 0.96); }
 
     .ca-toggle-group--sm .ca-toggle-group__item {
       height: calc(var(--ca-space-6) + var(--ca-space-0-5));

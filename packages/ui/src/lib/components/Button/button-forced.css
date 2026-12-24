@@ -1,0 +1,10 @@
+/* Forced colours remove the fill. A transparent border is painted there, so the filled buttons keep an edge. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    @media (forced-colors: active) {
+      .ca-btn.ca-btn--filled,
+      .ca-btn.ca-btn--destructive {
+        border: var(--ca-border-width) solid transparent;
+      }
+    }
+}

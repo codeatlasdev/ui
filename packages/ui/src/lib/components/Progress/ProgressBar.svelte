@@ -44,7 +44,7 @@
   <div class="ca-progress__track">
     <div
       class="ca-progress__indicator{indeterminate ? ' ca-progress__indicator--indeterminate' : ''}"
-      style={!indeterminate && pct !== null ? `width:${pct}%` : undefined}
+      style={indeterminate ? undefined : `--ca-x-progress:${pct}%`}
     ></div>
     {@render mark?.()}
   </div>
@@ -75,11 +75,21 @@
       height: 100%;
       background: var(--ca-progress-bar, var(--_tone, var(--ca-brand-main)));
       border-radius: var(--ca-radius-pill);
-      transition: width calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
+      /* A full-width fill slid in from the start: the track clips it and its end stays round. */
+      translate: calc(max(var(--ca-x-progress, 0%), var(--ca-x-progress-min, 0%)) - 100%) 0;
+      transition: translate var(--ca-duration-base) var(--ca-ease-standard);
+    }
+    .ca-progress__indicator:dir(rtl) {
+      translate: calc(100% - max(var(--ca-x-progress, 0%), var(--ca-x-progress-min, 0%))) 0;
+    }
+    @media (forced-colors: active) {
+      .ca-progress__track { outline: var(--ca-border-width) solid CanvasText; }
+      .ca-progress__indicator { forced-color-adjust: none; background: Highlight; }
     }
 
     .ca-progress__indicator--indeterminate {
       width: 40% !important;
+      translate: none !important;
       animation: ca-progress-shimmer var(--ca-duration-loop) var(--ca-ease-standard) infinite;
     }
 

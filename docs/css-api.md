@@ -30,6 +30,10 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trigger__label`), `SegmentedControl`, `ToggleGroup`, `CodeTabs` (`.ca-codetabs__label`) and `Badge` (`.ca-badge__label`) trims its line box to the cap height and the baseline (`text-box: trim-both cap alphabetic`), then gives the same leading back on both sides: the label keeps one line of height and its capitals sit in the middle, in every font.
 
+## Press answer
+
+`--ca-press-scale` is how far a pressed control shrinks (`Button`, `Chip`, `ToggleGroup`, `TabsTrigger`, `BottomNav` icons, `IconButton`, the `DocsHeader` controls, `Checkbox`, `RadioGroup`, `Rating`). Unset, each keeps its own amount; `--ca-press-scale: 1` on `:root` turns the movement off.
+
 ## Accordion
 
 `.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__title` `.ca-accordion-item__trigger` `.ca-accordion-up`
@@ -136,7 +140,7 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `tone="custom"` sets `--ca-badge-custom` (the `color` prop) on `.ca-badge--custom`; fill, label and subtle tint derive from it. Inline pill tokens (set on the pill or an ancestor): `--ca-badge-h` (height; default 20px `sm`, 24px `md`), `--ca-badge-font-size`, `--ca-badge-weight` (default medium), `--ca-badge-border` (a `border` shorthand; default none). The anchored count (`count`, on a `.ca-badge-wrapper`) carries `data-ca-indicator` (it marks the control, it is not its label: the `optical-center` check skips it) and its digits sit in `.ca-badge__label`, trimmed to the cap height like every control label (#1841).
 
-`.ca-badge--count`: the anchored count with no `color` (it also keeps `.ca-badge--brand`). `--ca-badge-count-brand` (`0%` to `100%`, theme `components.badge.countTone`), `--ca-badge-indicator-size`, `--ca-badge-indicator-offset`, `--ca-badge-indicator-font-size`, `--ca-badge-indicator-weight`.
+`.ca-badge--count`: the anchored count with no `color` (it also keeps `.ca-badge--brand`). `--ca-badge-count-brand` (`0%` to `100%`, theme `components.badge.countTone`), `--ca-badge-indicator-size`, `--ca-badge-indicator-offset`, `--ca-badge-indicator-font-size`, `--ca-badge-indicator-weight`. A new count pops in from `--ca-badge-count-from` (a scale, default `0.6`; `1` turns it off).
 
 ## Box
 
@@ -857,6 +861,8 @@ Tokens: `--ca-bubble-shade` (the dark a solid outgoing bubble draws its quote an
 ## MobilePane
 
 `.ca-mobile-pane` `.ca-mobile-pane__body` `.ca-mobile-pane__body--fixed` `.ca-mobile-pane__header`
+
+The pane slides in from the end side and back out on `--ca-enter-slow` / `--ca-enter-base` (`--ca-enter-scale: 0` turns it off). `--ca-mobile-pane-offset` is where it comes from (default `100%`, `-100%` in right-to-left).
 
 ## MoneyInput
 

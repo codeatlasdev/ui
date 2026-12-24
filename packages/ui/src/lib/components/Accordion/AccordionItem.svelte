@@ -131,6 +131,10 @@
       background: var(--ca-action-hover);
     }
 
+    :global(.ca-accordion-item__trigger:active:not([disabled])) {
+      background: var(--ca-action-selected);
+    }
+
     :global(.ca-accordion-item__trigger) { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
     :global(.ca-accordion-item__trigger[data-state='open'] .ca-accordion-item__chevron) {

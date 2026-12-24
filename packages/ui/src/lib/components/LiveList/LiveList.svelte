@@ -1,4 +1,6 @@
 <script lang="ts" generics="T">
+  import './live-list-item.css';
+  import { arrivals } from './arrivals.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { onDestroy, untrack } from 'svelte';
@@ -141,6 +143,7 @@
 
 
   onDestroy(() => clearTimeout(timer));
+  const arriving = arrivals();
 </script>
 
 <div {...rest} class="ca-live-list {className}" data-status={status}>
@@ -173,7 +176,7 @@
       {:else}
         <ul class="ca-live-list__list">
           {#each items as row, i (getKey(row, i))}
-            <li class="ca-live-list__item">{@render item(row, i)}</li>
+            <li class="ca-live-list__item" {@attach arriving}>{@render item(row, i)}</li>
           {/each}
         </ul>
       {/if}
@@ -222,16 +225,6 @@
     }
 
     .ca-live-list__list { list-style: none; margin: 0; padding: 0; }
-
-    .ca-live-list__item {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-3);
-      padding: var(--ca-space-2) var(--ca-space-4);
-      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-primary);
-    }
     .ca-live-list__item:last-child { border-bottom: none; }
 
     .ca-live-list__empty {
