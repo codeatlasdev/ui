@@ -26,7 +26,10 @@ export function keepPane(node: HTMLElement, signal: AbortSignal): void {
 			requestAnimationFrame(() => {
 				if (!keyboardOpen() || takesKeys()) return;
 				const html = document.documentElement;
-				html.removeAttribute("data-ca-keyboard");
+				// The page, and the bottom bar that hides under a keyboard (`bottom-nav-keyboard.ts`).
+				for (const el of document.querySelectorAll("[data-ca-keyboard]"))
+					el.removeAttribute("data-ca-keyboard");
+				html.removeAttribute("data-ca-nav-away");
 				html.style.setProperty("--ca-app-h", `${html.clientHeight}px`);
 				for (const gone of ["app-top", "viewport-gap", "kb-inset"])
 					html.style.setProperty(`--ca-${gone}`, "0px");
@@ -34,7 +37,7 @@ export function keepPane(node: HTMLElement, signal: AbortSignal): void {
 				document.addEventListener(
 					"focusin",
 					() => window.visualViewport?.dispatchEvent(new Event("resize")),
-					{ once: true, signal }
+					{ once: true }
 				);
 			}),
 		{ signal }

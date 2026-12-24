@@ -183,7 +183,8 @@ describe("keyboardAware (#2224)", () => {
 		// iOS tells the new height when the keyboard has left: the pane stood short over a blank band until then (#2868).
 		it("gives the screen back as soon as no field has the focus, not when focus moves to another one", async () => {
 			system(true);
-			document.body.innerHTML = '<div id="pane"><input id="a" /><input id="b" /></div>';
+			document.body.innerHTML =
+				'<div id="pane"><input id="a" /><input id="b" /></div><nav data-ca-keyboard></nav>';
 			attach("pane");
 			await arrives();
 			const frame = () => new Promise(requestAnimationFrame);
@@ -200,6 +201,7 @@ describe("keyboardAware (#2224)", () => {
 			await frame();
 			expect(height()).toBe("800px");
 			expect(document.documentElement.style.getPropertyValue("--ca-kb-inset")).toBe("0px");
+			expect(document.querySelector("[data-ca-keyboard]")).toBeNull();
 			// Tapped before the keyboard has left: it stays open, and the browser tells nothing new.
 			a?.focus();
 			expect(height()).toBe("500px");
