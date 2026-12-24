@@ -211,6 +211,7 @@ code, kbd, samp, pre { font-family: var(--ca-font-mono); }
 .refs__list { padding-inline-start: 0; list-style: none; display: grid; gap: var(--ca-space-4); }
 .refs__item { padding-bottom: var(--ca-space-4); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
 .refs__item p { margin: 0 0 var(--ca-space-1); max-inline-size: var(--ca-measure); }
+.ov, .refs__line { overflow-wrap: anywhere; }
 .refs__line { font-size: var(--ca-font-size-body2); color: var(--ca-text-body); }
 .refs__verified { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
 .limits {

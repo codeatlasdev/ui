@@ -18,6 +18,8 @@ describe("wrapLongCode", () => {
 describe("chipMark", () => {
 	it("marks only a token short enough to stay whole", () => {
 		expect(chipMark("useForm()")).toBe(" data-short");
+		// 200% text on a phone: this one is wider than a list item.
+		expect(chipMark("migrate --from --to")).toBe("");
 		expect(chipMark("bunx @codeatlasdev/ui migrate --from 4 --to 5")).toBe("");
 	});
 });
