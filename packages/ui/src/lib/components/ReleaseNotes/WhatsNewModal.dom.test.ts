@@ -31,7 +31,7 @@ describe("WhatsNewModal seen (#2570)", () => {
 		await click(ok as HTMLButtonElement);
 		await until(() => onseen.mock.calls.length > 0);
 		expect(onseen).toHaveBeenCalledWith("2.0");
-		expect({ ...localStorage }).toEqual({ "ca-whats-new": "2.0" });
+		expect([localStorage.length, localStorage.getItem("ca-whats-new")]).toEqual([1, "2.0"]);
 		localStorage.clear();
 	});
 });
