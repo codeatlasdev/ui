@@ -3,7 +3,7 @@ What it shows: A bubble chart where each of 50 accounts carries a third value th
 Spec:
 - `data` is 50 `[number, number, number]` triples from `Array.from({ length: 50 }`
 - The third value of each point is the bubble size
-- `<ScatterChart series={[{ name: 'Accounts', data }]}`
+- `<ScatterChart label="Deals by size" series={[{ name: 'Accounts', data }]}`
 - `yName="Conversion %"` and `yFormatter={(v) => `${v.toFixed(1)}%`}`
 - `height="340px"` inside `<Card full>`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

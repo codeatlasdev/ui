@@ -21,12 +21,14 @@
 
   /**
    * StepSearch: a search that never guesses. The text typed is always offered as a new entry; Enter uses a suggestion
-   * only when it was highlighted or its exact name was typed (accent, case and spaces ignored; a document by its
-   * digits). While a request is pending Enter waits for the answer, and an answer to an older text is never used.
+   * only when highlighted or typed exactly (accent, case and spaces ignored; a document by its digits). While a request
+   * is pending Enter waits, and an answer to an older text is never used.
    */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onselect' | 'placeholder' | 'autofocus' | 'class'> {
-    /** The suggestions for a text. Receives an abort signal: a replaced query is aborted. */
+    /** The results for a text. Receives an abort signal: a replaced query is aborted. */
     search: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>;
+    /** The usual answers, offered while nothing is typed. None is preselected. */
+    suggestions?: SearchSuggestion[];
     /** The entry chosen before (shown again when the step is revisited). */
     value?: StepSearchEntry | null;
     /** Called with the suggestion chosen or the text typed. */
@@ -44,6 +46,7 @@
 
   let {
     search,
+    suggestions: offered = [],
     value = null,
     onselect,
     label,
@@ -62,7 +65,7 @@
   const optId = (i: number) => `${uid}-opt-${i}`;
 
   let query = $state(untrack(() => value?.label ?? ''));
-  let suggestions = $state<SearchSuggestion[]>([]);
+  let found = $state<SearchSuggestion[]>([]);
   let answeredFor = $state(untrack(() => value?.label ?? ''));
   let loading = $state(false);
   let failed = $state(false);
@@ -75,16 +78,12 @@
   let pendingEnter = false;
 
   const typed = $derived(query.trim());
-  /** Rows: the suggestions, then the typed text as a new entry. */
-  const rowCount = $derived(suggestions.length + (typed ? 1 : 0));
+  const shown = $derived(typed ? found : offered);
+  /** Rows: what is shown, then the typed text as a new entry. */
+  const rowCount = $derived(shown.length + (typed ? 1 : 0));
 
-  $effect(() => {
-    if (autofocus) focusTextField(input);
-  });
-  onDestroy(() => {
-    clearTimeout(timer);
-    controller?.abort();
-  });
+  $effect(() => void (autofocus && focusTextField(input)));
+  onDestroy(() => (clearTimeout(timer), controller?.abort()));
 
   function ask(q: string) {
     controller?.abort();
@@ -95,7 +94,7 @@
     search(q, { signal: ctl.signal }).then(
       (list) => {
         if (mine !== request) return;
-        suggestions = list;
+        found = list;
         answeredFor = q;
         highlighted = -1;
         loading = false;
@@ -121,7 +120,7 @@
     if (query.trim() === '') {
       controller?.abort();
       request++;
-      suggestions = [];
+      found = [];
       answeredFor = query;
       loading = false;
       failed = false;
@@ -138,10 +137,11 @@
 
   function enter() {
     if (value && query === value.label && highlighted < 0) return onselect(value);
-    if (highlighted === suggestions.length && typed) return onselect({ value: typed, label: typed, isNew: true });
-    const action = searchEnterAction({ query, highlighted, suggestions, answeredFor, loading });
+    if (!typed && highlighted >= 0) return onselect(entry(shown[highlighted]));
+    if (highlighted === shown.length && typed) return onselect({ value: typed, label: typed, isNew: true });
+    const action = searchEnterAction({ query, highlighted, suggestions: found, answeredFor, loading });
     if (action.kind === 'wait') pendingEnter = true;
-    else if (action.kind === 'use') onselect(entry(suggestions[action.index]));
+    else if (action.kind === 'use') onselect(entry(found[action.index]));
     else if (action.kind === 'create') onselect({ value: action.text, label: action.text, isNew: true });
   }
 
@@ -193,7 +193,7 @@
     <p class="ca-step-search__status ca-step-search__status--error" role="alert">{t().stepWizard.searchFailed}</p>
   {/if}
   <div id={listId} role="listbox" class="ca-step-search__list" aria-label={t().stepWizard.searchLabel}>
-    {#each suggestions as s, i (s.value)}
+    {#each shown as s, i (s.value)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
       <div
         id={optId(i)}
@@ -210,13 +210,13 @@
     {#if typed}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
       <div
-        id={optId(suggestions.length)}
+        id={optId(shown.length)}
         role="option"
         class="ca-step-search__option ca-step-search__option--new ca-x-step-option"
-        aria-selected={highlighted === suggestions.length}
-        data-highlighted={highlighted === suggestions.length ? '' : undefined}
+        aria-selected={highlighted === shown.length}
+        data-highlighted={highlighted === shown.length ? '' : undefined}
         onclick={() => onselect({ value: typed, label: typed, isNew: true })}
-        onpointermove={() => { highlighted = suggestions.length; }}
+        onpointermove={() => { highlighted = shown.length; }}
       >{t().stepWizard.newEntry(typed)}</div>
     {/if}
   </div>

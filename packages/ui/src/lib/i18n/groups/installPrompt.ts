@@ -32,6 +32,15 @@ export const installPrompt = defineGroup("installPrompt", {
 		notNow: "Not now",
 		never: "Don't show again",
 		installFailed: "Could not start the installation.",
+		entry: {
+			label: "Install app",
+			native: "Full screen and on your home screen",
+			steps: "See how to add it to this device",
+			"in-app": "Open in your browser to install",
+			none: "This browser can't install apps.",
+			copied: "Link copied. Paste it in your browser.",
+			copyFailed: "Open this page in your browser.",
+		},
 		guide: "How to install",
 		where: (browser: string, system: string) => `${browser} on ${system}`,
 		steps: {
@@ -63,6 +72,15 @@ export const installPrompt = defineGroup("installPrompt", {
 		notNow: "Agora não",
 		never: "Não mostrar mais",
 		installFailed: "Não foi possível iniciar a instalação.",
+		entry: {
+			label: "Instalar app",
+			native: "Tela cheia e na sua tela inicial",
+			steps: "Veja como adicionar a este aparelho",
+			"in-app": "Abra no navegador para instalar",
+			none: "Este navegador não instala apps.",
+			copied: "Link copiado. Cole no navegador.",
+			copyFailed: "Abra esta página no navegador.",
+		},
 		guide: "Como instalar",
 		where: (browser, system) => `${browser} no ${system}`,
 		steps: {

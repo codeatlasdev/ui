@@ -35,17 +35,18 @@ export interface StepDef extends StepListHooks {
 	required?: boolean;
 	/** May be left empty, and the question says "(optional)". */
 	optional?: boolean;
-	/**
-	 * The step exists only while this is true. Hidden, it is skipped, not counted, not reviewed, not checked and
-	 * sent empty; its answer is kept in `values` and comes back with the step.
-	 */
+	/** Shown only while true: a hidden step is skipped, uncounted and sent empty; its answer comes back with it. */
 	when?: (values: Record<string, unknown>) => boolean;
 	placeholder?: string;
 	/** `choice`: the options. */
 	options?: readonly StepChoice[];
 	/** `search`: the suggestions for a text. Receives an abort signal: a replaced query is aborted. */
 	search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>;
-	/** `list`: the fields of one item, or a function of the answers so far and of the item being typed. */
+	/** `search`: the usual answers, offered before anything is typed. */
+	suggestions?: SearchSuggestion[];
+	/** `search`: an answer was chosen. `set` fills another one; the wizard then moves on by itself. */
+	onpick?: (entry: SearchSuggestion, form: { set: (id: string, value: unknown) => void }) => void;
+	/** `list`: one item's fields, or a function of the answers so far and of the item being typed. */
 	fields?:
 		| readonly StepListField[]
 		| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]);
@@ -55,10 +56,7 @@ export interface StepDef extends StepListHooks {
 	validate?: (value: unknown, values: Record<string, unknown>) => string | undefined;
 	/** How the answer reads in the chips and in the review. */
 	display?: (value: unknown) => string;
-	/**
-	 * Runs when Continue leaves this step with a good answer: a server check, creating the record the next steps
-	 * write to. May return a promise: Continue waits. A rejection shows its message on the step; `false` stays.
-	 */
+	/** Runs as Continue leaves with a good answer. A promise is waited for; a rejection shows its message, `false` stays. */
 	onleave?: (values: Record<string, unknown>) => unknown;
 }
 

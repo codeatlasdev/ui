@@ -325,3 +325,7 @@ export const m = {
   { name: "summary", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Aggregate shown after the count (a money total); rail, title and count stay. A row above the cards on mobile. Ignored when `header` is set." },
   { name: "compactHeader", type: "Snippet<[KanbanColumn<T>]>", default: "undefined", description: "Compact layout only: the row above each stage's cards, in place of the `summary` row (the full stage name, its count, a total)." },
 ]} />
+
+## Height
+
+In a sized parent the board fills it. Without one it stops at a viewport under the app shell, each column scrolls and the headers stay; `--ca-kanban-max-height` changes the bound. `height="content"` lets it grow with its cards.

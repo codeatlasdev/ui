@@ -15,6 +15,19 @@ export function useCardDrawsLegend(): () => boolean {
 	return () => !!shown?.();
 }
 
+const CARD_TITLE = Symbol("ca-chart-card-title");
+
+/** A chart with no `label` is named by the card around it. */
+export function setCardTitle(title: () => string): void {
+	setContext(CARD_TITLE, title);
+}
+
+/** Call during init. */
+export function useCardTitle(): () => string | undefined {
+	const title = getContext<(() => string) | undefined>(CARD_TITLE);
+	return () => title?.();
+}
+
 /** Call during init. The returned function takes the chart's legend, and the room it kept for it, out of an option. */
 export function useCardLegend(): (option: EChartsOption) => EChartsOption {
 	const shown = useCardDrawsLegend();

@@ -57,7 +57,7 @@
         <SegmentedControl aria-label="Months shown" size="sm" items={ranges} bind:value={range} />
       {/snippet}
       {#key paint}
-        <BarChart
+        <BarChart label="Orders by month"
           series={[{ name: 'Revenue', data: revenue.slice(-range) }, { name: 'Expenses', data: expenses.slice(-range) }]}
           categories={months.slice(-range)}
           valueFormatter={fmt}
@@ -79,7 +79,7 @@
   <div class="ts-dash__pie">
     <Card title="Traffic sources" headingLevel={3} full>
       {#key paint}
-        <PieChart data={sources} donut centerLabel={{ value: '100%', label: 'All channels' }} height="15rem" />
+        <PieChart label="Sales by channel" data={sources} donut centerLabel={{ value: '100%', label: 'All channels' }} height="15rem" />
       {/key}
     </Card>
   </div>

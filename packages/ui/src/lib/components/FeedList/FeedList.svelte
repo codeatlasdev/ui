@@ -13,16 +13,15 @@
   import { feedSelect } from './feed-select.svelte.js';
   import { provideFeedOption } from './feed-option.js';
   import { feedArrivals } from './feed-arrivals.svelte.js';
-  import { away, followPage, toStart, watchEnd } from './feed-scroll.js';
+  import { away, feedKeys, followPage, toStart } from './feed-scroll.js';
+  import { feedAnchor, feedEnd } from './feed-effects.svelte.js';
   const t = useMessages(feedList);
 
   /**
    * FeedList: a newest-first feed (`role="feed"`) that never moves under the reader.
-   *
-   * - Items that arrive while the reader is away from the top wait behind a `NewItemsPill` (`buffer`).
-   * - Each item is an `<article>` with `aria-posinset` / `aria-setsize`; arrivals are announced once per batch.
-   * - `onloadmore` runs when the end comes into view, once per page: a call that brings nothing new is not repeated
-   *   until the reader comes back to the end or presses "Load more"; `loadError` (or a rejected promise) stops it
+   * - Arrivals wait behind a `NewItemsPill` while the reader is away from the top (`buffer`, `holds`).
+   * - Each item is an `<article>` (Page Down/Up move between them, Ctrl+End and Ctrl+Home leave the feed).
+   * - `onloadmore` runs when the end comes into view, once per page; `loadError` or a rejected promise stops it
    *   until "Retry".
    * - `selectable`: a `listbox` to pick one item from. `scroll="page"`: the feed grows with the page.
    *
@@ -51,10 +50,9 @@
     loadError?: unknown;
     /** Hold arrivals while the reader is away from the top. `false` inserts them at once. @default true */
     buffer?: boolean;
-    /**
-     * What scrolls. `list`: the feed scrolls inside its `height`. `page`: it grows with the page, with no scroller
-     * or frame of its own (`height` and `frame` do nothing). @default 'list'
-     */
+    /** Which arrivals wait: `(p) => p.author.id !== me.id` shows the reader's own at once. Default: all. */
+    holds?: (item: T) => boolean;
+    /** What scrolls: `list` inside `height`, or `page` (no scroller or frame of its own). @default 'list' */
     scroll?: 'list' | 'page';
     /** How far ahead of the end `onloadmore` fires, as `IntersectionObserver` takes it (`'400px'`). @default '0px' */
     rootMargin?: string;
@@ -86,6 +84,7 @@
     onloadmore,
     loadError,
     buffer = true,
+    holds,
     scroll = 'list',
     rootMargin = '0px',
     height = '32rem',
@@ -110,6 +109,7 @@
     getKey: (row) => getKey(row),
     // Live geometry, not `atTop`: that follows the scroll event, which lands a frame after the scroll itself.
     hold: () => buffer && !!scroller && away(scroller, page),
+    holds: (row) => holds?.(row) ?? true,
     announce: (n) => announce(t().feedList.newItems(String(n), n)),
     delay: () => announceDelay,
   });
@@ -146,12 +146,11 @@
     if (atTop || !buffer) untrack(arrivals.release);
   });
 
-  // The end in view asks for the next page (`pageGate`); watched again whenever the answer could change.
-  $effect(() => {
-    void [shown.length, hasMore, loadingMore, next.pending];
-    if (!hasMore) next.auto();
-    if (!scroller || !sentinel || !hasMore) return;
-    return watchEnd(scroller, sentinel, page, rootMargin, next.auto, next.rearm);
+  feedAnchor({ rows: () => shown, list: () => (selectable ? null : scroller), page: () => page });
+  feedEnd({
+    changed: () => [shown.length, hasMore, loadingMore, next.pending],
+    box: () => ({ list: scroller, sentinel }),
+    page: () => page, rootMargin: () => rootMargin, hasMore: () => hasMore, auto: next.auto, rearm: next.rearm,
   });
 </script>
 
@@ -167,6 +166,7 @@
       aria-label={label}
       aria-busy={loadingMore || next.pending}
       {onscroll}
+      onkeydown={(e) => !selectable && scroller && feedKeys(e, scroller)}
       {...selectable ? select.box() : {}}
       {@attach (node) => (selectable ? undefined : scrollFocusable()(node))}
       {@attach (node) => (page ? followPage(() => (atTop = !away(node, true))) : undefined)}
@@ -185,7 +185,7 @@
             onclick={() => select.pick(i)}
           >{@render item(row, i)}</div>
         {:else}
-          <article class="ca-feed-list__item" aria-posinset={i + 1} aria-setsize={setSize}>
+          <article class="ca-feed-list__item" tabindex="-1" aria-posinset={i + 1} aria-setsize={setSize}>
             {@render item(row, i)}
           </article>
         {/if}

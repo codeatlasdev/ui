@@ -3,7 +3,7 @@ What it shows: Three gauges (CPU 67, Memory 82, Disk 45) that share colour zones
 Spec:
 - `const zones: GaugeZone[]` with 3 entries: `{ until: 0.5, color: 'success' }`, `{ until: 0.8, color: 'warning' }`, `{ until: 1, color: 'error' }`
 - `const metrics` with 3 items: CPU `67`, Memory `82`, Disk `45`, fields `label` and `value`
-- `{#each metrics as m}` renders `<GaugeChart value={m.value} {zones} height="96px" />`
+- `{#each metrics as m}` renders `<GaugeChart label="Health score" value={m.value} {zones} height="200px" />`
 - Each gauge sits in its own `<Card>` inside a `<Grid class="gauges" gap="4">` whose columns follow its own width
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

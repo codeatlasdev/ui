@@ -3,6 +3,9 @@ title: TreeView
 description: A hierarchical list (files, categories, org charts) with the tree keyboard model, single selection and children loaded on first expand.
 group: Navigation
 ---
+import Demo from "~/components/docs/Demo.astro";
+import TreeBreakdownExampleSrc from "~/components/examples/TreeBreakdownExample.svelte?raw";
+import TreeBreakdownExample from "~/components/examples/TreeBreakdownExample.svelte";
 import Props from "~/components/docs/Props.astro";
 
 `TreeView` follows the tree pattern: one Tab stop, arrow keys to move, Right to expand or enter, Left to collapse or go to the parent, Home and End for the ends, Enter or Space to select. A node with `hasChildren` and no `children` loads them through `loadChildren` the first time it opens, with a spinner and `aria-busy` while it waits.
@@ -13,11 +16,16 @@ import Props from "~/components/docs/Props.astro";
 
 Tokens: `--ca-tree-row-h`, `--ca-tree-indent`. Under a coarse pointer a row is `--ca-touch-target` tall.
 
+<Demo title="Your own rows" description="A value and a bar per node; the label stays the name." src={TreeBreakdownExampleSrc}><TreeBreakdownExample client:visible /></Demo>
+
+Typing jumps to the next visible row that starts with what you typed. With `item`, `label` is still the accessible name, and a press on a button or link in a row neither selects nor toggles it.
+
 <Props for="TreeView" rows={[
   { name: "nodes", type: "TreeNode[]", description: "{ id, label, children?, hasChildren?, disabled? }." },
   { name: "aria-label", type: "string", description: "Accessible name of the tree." },
   { name: "selected", type: "string", description: "Bindable selected node id." },
   { name: "expanded", type: "string[]", default: "[]", description: "Bindable expanded node ids." },
   { name: "loadChildren", type: "(node: TreeNode) => Promise<TreeNode[]>", description: "Loads a node's children on first expand." },
+  { name: "item", type: "Snippet<[TreeNode]>", description: "Draws the inside of a row; typed with your node type." },
   { name: "onselect", type: "(node: TreeNode) => void", description: "Called when a node is selected." },
 ]} />

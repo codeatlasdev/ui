@@ -17,7 +17,7 @@
 
 <Card full>
   <Stack gap="3">
-    <GaugeChart {value} variant="ring" formatter={(v) => String(Math.round(v))} height="200px" />
+    <GaugeChart label="Goal progress" {value} variant="ring" formatter={(v) => String(Math.round(v))} height="200px" />
     <p class="label">{label}</p>
   </Stack>
 </Card>

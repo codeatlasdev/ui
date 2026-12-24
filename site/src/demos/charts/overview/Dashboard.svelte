@@ -28,12 +28,12 @@
   </KpiGrid>
 
   <Card full>
-    <LineChart series={[{ name: 'Revenue', data: revenue }, { name: 'Expenses', data: expenses }]} categories={months} valueFormatter={fmt} area height="280px" />
+    <LineChart label="Revenue trend" series={[{ name: 'Revenue', data: revenue }, { name: 'Expenses', data: expenses }]} categories={months} valueFormatter={fmt} area height="280px" />
   </Card>
 
   <Grid columns={{ base: 1, md: 2 }} gap="4">
     <Card>
-      <BarChart
+      <BarChart label="Orders by month"
         series={[
           { name: 'Organic', data: [12400, 18200, 22600, 28800] },
           { name: 'Paid', data: [8200, 11600, 14800, 19200] },
@@ -47,7 +47,7 @@
       />
     </Card>
     <Card>
-      <PieChart
+      <PieChart label="Sales by channel"
         data={[
           { value: 38, name: 'Product A' },
           { value: 27, name: 'Product B' },
@@ -62,12 +62,12 @@
   </Grid>
 
   <Card full>
-    <ScatterChart series={[{ name: 'Accounts', data: scatter }]} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="260px" />
+    <ScatterChart label="Deals by value" series={[{ name: 'Accounts', data: scatter }]} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="260px" />
   </Card>
 
   <Grid columns={{ base: 1, md: 2 }} gap="4">
     <Card>
-      <HeatmapChart variant="calendar" data={calDays} range={['2026-03-01', '2026-09-18']} height="140px" />
+      <HeatmapChart label="Activity by hour" variant="calendar" data={calDays} range={['2026-03-01', '2026-09-18']} height="140px" />
     </Card>
     <Card>
       <GaugeChart value={84} label="Score" height="220px" />
@@ -75,7 +75,7 @@
   </Grid>
 
   <Card full>
-    <RadarChart
+    <RadarChart label="Team scores"
       indicators={['Speed', 'Quality', 'Reliability', 'Innovation', 'Support'].map((name) => ({ name, max: 100 }))}
       series={[
         { name: 'Team A', values: [88, 92, 76, 85, 94] },

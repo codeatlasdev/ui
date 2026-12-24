@@ -16,6 +16,8 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/map`]: "map/index.ts",
 	[`${PKG}/map/interact`]: "map/interact/index.ts",
 	[`${PKG}/map/layers`]: "map/layers/index.ts",
+	[`${PKG}/map/points`]: "map/points/index.ts",
+	[`${PKG}/media/extras`]: "media/extras/index.ts",
 	[`${PKG}/sound`]: "sound/index.ts",
 	[`${PKG}/motion`]: "motion/index.ts",
 	[`${PKG}/table`]: "components/DataTable/index.ts",

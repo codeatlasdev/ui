@@ -14,7 +14,7 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 ## CheckboxGroup
 
-`.ca-checkbox-group` `.ca-checkbox-group__reason` `.ca-radio-group--list`
+`.ca-checkbox-group` `.ca-checkbox-group__reason` `.ca-radio-group--list` `.ca-checkbox-group-box` `.ca-checkbox-group__label` `.ca-checkbox-group__row` `.ca-checkbox-group__desc` `.ca-checkbox-group__facts` `.ca-checkbox-group__facts--cards` `.ca-checkbox-group__fact` `.ca-checkbox-group__name` `.ca-checkbox-group__about`
 
 ## AuthForm
 
@@ -640,7 +640,7 @@ Tokens: `--ca-crop-shade` (the dark the dimmed picture around the frame mixes wi
 
 ## VideoPlayer
 
-`.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track` `.ca-video__volume`
+`.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track` `.ca-video__volume` (`data-controls` on `.ca-video`, `data-seen` after the first play)
 
 Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the picture grows, default 80 of the viewport height), `--ca-video-cue-bg`, `--ca-video-cue-fg` and `--ca-video-cue-size` (the caption box). `--ca-video-aspect` is set from the `aspect` prop. `data-immersive` is on `.ca-video` while a vertical video fills the phone screen; `.ca-video__frame` is then `position: fixed`. `.ca-video__play` is the big button over the picture; the small controls are `.ca-video__btn` and carry `ca-video__rate`, `ca-video__cc`, `ca-video__mute`, `ca-video__pip` and `ca-video__full`.
 
@@ -728,7 +728,7 @@ Tokens, set on `.ca-annot`: `--ca-annot-ink` (the cursor ring and the text box b
 
 ## InstallPrompt
 
-`.ca-install` `.ca-install-dismissed` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
+`.ca-install` `.ca-install-dismissed` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title` `.ca-install-entry` (`InstallEntry`, a `SettingItem`).
 
 `InstallDialog` (#1829): a `Dialog` (its classes) with `.ca-install-dialog__media` above the guide.
 
@@ -800,7 +800,7 @@ Tokens: `--ca-notif-center-max-height` (tallest the panel grows, default `520px`
 
 `.ca-kanban` `.ca-kanban--bare` `.ca-kanban--fade` `.ca-kanban--flat` `.ca-kanban--mobile` `.ca-kanban--move-hover` `.ca-kanban--quiet` `.ca-kanban--rows` `.ca-kanban--tight` `.ca-kanban--snap` `.ca-kanban--swipe` `.ca-kanban__board` `.ca-kanban__body` `.ca-kanban__overview` `.ca-kanban__card` `.ca-kanban__col` `.ca-kanban__cell` `.ca-kanban__cells` `.ca-kanban__chev` `.ca-kanban__colhead` `.ca-kanban__colheads` `.ca-kanban__count` `.ca-kanban__count--toggle` `.ca-kanban__dot` `.ca-kanban__empty` `.ca-kanban__fold` `.ca-kanban__fold-name` `.ca-kanban__fold-drop` `.ca-kanban__grid` `.ca-kanban__grip` `.ca-kanban__group` `.ca-kanban__grouphead` `.ca-kanban__hbtn` `.ca-kanban__head` `.ca-kanban__hidden` `.ca-kanban__hidden-btn` `.ca-kanban__hidden-name` `.ca-kanban__hidden-row` `.ca-kanban__hidden-title` `.ca-kanban__list` `.ca-kanban__minibar` `.ca-kanban__minicount` `.ca-kanban__more` `.ca-kanban__move` `.ca-kanban__nav` `.ca-kanban__nav--next` `.ca-kanban__nav--prev` `.ca-kanban__pick` `.ca-kanban__picker` `.ca-kanban__peek` `.ca-kanban__rail` `.ca-kanban__row` `.ca-kanban__rowbtn` `.ca-kanban__rowhead` `.ca-kanban__rowhead-in` `.ca-kanban__rowname` `.ca-kanban__select` `.ca-kanban__check` `.ca-kanban__selbar` `.ca-kanban__selcount` `.ca-kanban__selclear` `.ca-kanban__skeleton` `.ca-kanban__status` `.ca-kanban__stages-more` `.ca-kanban__strip` `.ca-kanban__summary` `.ca-kanban__summary--row` `.ca-kanban__tab` `.ca-kanban__tab-label` `.ca-kanban__tabs` `.ca-kanban__title`
 
-Tokens: `--ca-kanban-col-width` (column width, default `clamp(15rem, 22vw, 20rem)`), `--ca-kanban-gap` (gap between columns, default `var(--ca-space-3)`), `--ca-kanban-peek` (compact swipe track: how much of the next stage shows at the right edge, default `var(--ca-space-4)`). Desktop board: `.ca-kanban__nav` (`--prev` / `--next`) wraps the previous/next stage `IconButton` over the fade of an edge with hidden columns. Compact layout: `.ca-kanban__strip` wraps the tablist and the `.ca-kanban__stages-more` "+N" button when stages are `hidden`; the "Move to…" and "+N" sheet lists `.ca-kanban__pick` buttons in a `.ca-kanban__picker`. Stable hooks: `data-kanban-column="<column id>"` on each column, `data-card-id="<card id>"` on each card (`li`). With `cardHref` the `.ca-kanban__body` is an `<a>`. Collapsed columns (#1039): a column that is collapsed or empty (`emptyColumns="collapse"`, the default) is `[data-kanban-column][data-collapsed]`, a strip of `--ca-kanban-strip-width` (default `var(--ca-space-8)`, `--ca-touch-target` under a coarse pointer) that opens to `--ca-kanban-strip-open` (default `10rem`) while a card is dragged (`.ca-kanban__board[data-dragging]`); its `.ca-kanban__fold` button is the column's name, count and `aria-expanded`, its list (`aria-hidden`) only takes the drop. `emptyColumns="hide"` renders `.ca-kanban__hidden` (`--ca-kanban-hidden-width`, default `14rem`) with one `.ca-kanban__hidden-row[data-kanban-hidden="<column id>"]` per empty column, each a drop target. Header extras: `.ca-kanban__status`, `.ca-kanban__hbtn` (the "+" and "…" buttons, 24px, 44px under a coarse pointer), `.ca-kanban__count--toggle` (count button with `onsummarychange`) and `data-over-limit` on the count of a column over its `limit`. Selection and peek (#1043): `.ca-kanban--fade` is `edgeFade`; a selected card is `[data-card-id][data-selected]`; `.ca-kanban__select` is the touch checkbox (`aria-pressed`, 44px) with its `.ca-kanban__check`; `.ca-kanban__selbar` is the action bar with `.ca-kanban__selcount` and `.ca-kanban__selclear`; `.ca-kanban__peek` is the fixed, non-modal preview dialog. While a card is dragged its clone is `.ca-kanban__card.ca-dnd-overlay` (fixed, full opacity, a 1px ring). Quiet look (#1042): `.ca-kanban--quiet` (also `--flat`), `.ca-kanban--tight` (`density="compact"`) and `.ca-kanban--move-hover` (`moveVisibility="hover"`, not in the phone layout). Tokens `--ca-kanban-card-bg`, `--ca-kanban-card-bg-hover`, `--ca-kanban-card-ring` (default `--ca-ring-hairline`), `--ca-kanban-head-h`, `--ca-kanban-col-pad`, `--ca-kanban-text-weight`, `--ca-kanban-strip-width`, `--ca-kanban-strip-open`, `--ca-kanban-hidden-width`; `--ca-kanban-chip-h` (24px, 18px compact) is published by the board for `CardChip`, and `--ca-kanban-move-size` and `--ca-kanban-move-gutter` on every card. Also `## CardChip` and `## CardMeta` below. Rows (#1040): with `rows` the desktop board is `.ca-kanban__grid` (`role="table"`, tracks in `--ca-kanban-tracks`, a folded column's track is `--ca-kanban-fold-track`): `.ca-kanban__colheads` (sticky top, one `.ca-kanban__colhead` per column, `data-kanban-column`) and one `.ca-kanban__row[data-kanban-row]` (`role="rowgroup"`, `data-folded` while collapsed) per row with a sticky `.ca-kanban__rowhead` (`.ca-kanban__rowhead-in` sticks to the left, `.ca-kanban__rowbtn[aria-expanded]`, `.ca-kanban__minibar` when folded) and `.ca-kanban__cells` of `.ca-kanban__cell`. Each cell's list is `.ca-kanban__list[data-kanban-list-col][data-kanban-list-row]`. On a phone a row is `.ca-kanban__group` with a `.ca-kanban__grouphead` button. `--ca-kanban-sticky-bg` (default `var(--ca-surface-base)`) paints the sticky heads.
+Tokens: `--ca-kanban-col-width` (column width, default `clamp(15rem, 22vw, 20rem)`), `--ca-kanban-gap` (gap between columns, default `var(--ca-space-3)`), `--ca-kanban-peek` (compact swipe track: how much of the next stage shows at the right edge, default `var(--ca-space-4)`). Desktop board: `.ca-kanban__nav` (`--prev` / `--next`) wraps the previous/next stage `IconButton` over the fade of an edge with hidden columns. Compact layout: `.ca-kanban__strip` wraps the tablist and the `.ca-kanban__stages-more` "+N" button when stages are `hidden`; the "Move to…" and "+N" sheet lists `.ca-kanban__pick` buttons in a `.ca-kanban__picker`. Stable hooks: `data-kanban-column="<column id>"` on each column, `data-card-id="<card id>"` on each card (`li`). With `cardHref` the `.ca-kanban__body` is an `<a>`. Collapsed columns (#1039): a column that is collapsed or empty (`emptyColumns="collapse"`, the default) is `[data-kanban-column][data-collapsed]`, a strip of `--ca-kanban-strip-width` (default `var(--ca-space-8)`, `--ca-touch-target` under a coarse pointer) that opens to `--ca-kanban-strip-open` (default `10rem`) while a card is dragged (`.ca-kanban__board[data-dragging]`); its `.ca-kanban__fold` button is the column's name, count and `aria-expanded`, its list (`aria-hidden`) only takes the drop. `emptyColumns="hide"` renders `.ca-kanban__hidden` (`--ca-kanban-hidden-width`, default `14rem`) with one `.ca-kanban__hidden-row[data-kanban-hidden="<column id>"]` per empty column, each a drop target. Header extras: `.ca-kanban__status`, `.ca-kanban__hbtn` (the "+" and "…" buttons, 24px, 44px under a coarse pointer), `.ca-kanban__count--toggle` (count button with `onsummarychange`) and `data-over-limit` on the count of a column over its `limit`. Selection and peek (#1043): `.ca-kanban--fade` is `edgeFade`; a selected card is `[data-card-id][data-selected]`; `.ca-kanban__select` is the touch checkbox (`aria-pressed`, 44px) with its `.ca-kanban__check`; `.ca-kanban__selbar` is the action bar with `.ca-kanban__selcount` and `.ca-kanban__selclear`; `.ca-kanban__peek` is the fixed, non-modal preview dialog. While a card is dragged its clone is `.ca-kanban__card.ca-dnd-overlay` (fixed, full opacity, a 1px ring). Quiet look (#1042): `.ca-kanban--quiet` (also `--flat`), `.ca-kanban--tight` (`density="compact"`) and `.ca-kanban--move-hover` (`moveVisibility="hover"`, not in the phone layout). Tokens `--ca-kanban-card-bg`, `--ca-kanban-card-bg-hover`, `--ca-kanban-card-ring` (default `--ca-ring-hairline`), `--ca-kanban-head-h`, `--ca-kanban-col-pad`, `--ca-kanban-text-weight`, `--ca-kanban-strip-width`, `--ca-kanban-strip-open`, `--ca-kanban-hidden-width`; `--ca-kanban-chip-h` (24px, 18px compact) is published by the board for `CardChip`, and `--ca-kanban-move-size` and `--ca-kanban-move-gutter` on every card. Also `## CardChip` and `## CardMeta` below. Rows (#1040): with `rows` the desktop board is `.ca-kanban__grid` (`role="table"`, tracks in `--ca-kanban-tracks`, a folded column's track is `--ca-kanban-fold-track`): `.ca-kanban__colheads` (sticky top, one `.ca-kanban__colhead` per column, `data-kanban-column`) and one `.ca-kanban__row[data-kanban-row]` (`role="rowgroup"`, `data-folded` while collapsed) per row with a sticky `.ca-kanban__rowhead` (`.ca-kanban__rowhead-in` sticks to the left, `.ca-kanban__rowbtn[aria-expanded]`, `.ca-kanban__minibar` when folded) and `.ca-kanban__cells` of `.ca-kanban__cell`. Each cell's list is `.ca-kanban__list[data-kanban-list-col][data-kanban-list-row]`. On a phone a row is `.ca-kanban__group` with a `.ca-kanban__grouphead` button. `--ca-kanban-sticky-bg` (default `var(--ca-surface-base)`) paints the sticky heads. `--ca-kanban-max-height` bounds a board with no sized parent (`data-height="content"` lifts it).
 
 ## CardChip
 
@@ -874,7 +874,7 @@ Tokens: `--ca-md-gap` (with `layout="stack"`, the space between the list, the de
 
 ## MediaGrid
 
-`.ca-media-grid` `.ca-media-grid__doc` `.ca-media-grid__doc-title` `.ca-media-grid__duration` `.ca-media-grid__failed` `.ca-media-grid__grid` `.ca-media-grid__grid--single` `.ca-media-grid__grid--wide` `.ca-media-grid__img` `.ca-media-grid__img--hidden` `.ca-media-grid__more` `.ca-media-grid__play` `.ca-media-grid__skeleton` `.ca-media-grid__tile`
+`.ca-media-grid` `.ca-media-grid__doc` `.ca-media-grid__doc-title` `.ca-media-grid__duration` `.ca-media-grid__failed` `.ca-media-grid__grid` `.ca-media-grid__grid--single` `.ca-media-grid__grid--wide` `.ca-media-grid__img` `.ca-media-grid__img--hidden` `.ca-media-grid__more` `.ca-media-grid__play` `.ca-media-grid__skeleton` `.ca-media-grid__tile` `.ca-media-grid__cell` `.ca-media-grid__foot` `.ca-media-grid__text` `.ca-media-grid__caption` `.ca-media-grid__meta` `.ca-media-grid__actions`
 
 ## Menubar
 
@@ -1139,7 +1139,7 @@ Tokens: `--ca-skeleton-text-gap` (block margin of a text line, default `0.25em`)
 
 ## Slider
 
-`.ca-slider` `.ca-slider--sm` `.ca-slider__range` `.ca-slider__thumb` `.ca-slider__track`
+`.ca-slider` `.ca-slider--sm` `.ca-slider__range` `.ca-slider__thumb` `.ca-slider__track` `.ca-slider-box` `.ca-slider-box__head` `.ca-slider-box__label` `.ca-slider-box__value` `.ca-slider-box__desc`
 
 ## SliderField
 
@@ -1529,7 +1529,7 @@ A component token is a custom property a component reads before its default: `--
 
 ## TreeView
 
-`.ca-tree` `.ca-tree__group` `.ca-tree__item` `.ca-tree__row` `.ca-tree__toggle` `.ca-tree__label`; tokens `--ca-tree-row-h` `--ca-tree-indent`; state from `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-busy` on `.ca-tree__item`.
+`.ca-tree` `.ca-tree__group` `.ca-tree__item` `.ca-tree__row` `.ca-tree__toggle` `.ca-tree__label`; tokens `--ca-tree-row-h` `--ca-tree-indent`; state from `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-busy` on `.ca-tree__item`. `.ca-tree__content` (with `item`)
 
 ## Tour
 
@@ -1595,3 +1595,27 @@ Classes the sheets add, listed with their sheet in `parts.json` (`stylesheets`) 
 - `utilities.css`: `.ca-sr-only--shell` (the page `<h1>` of `PageShell`, `AppForm`, `AppList` and `AppSettings` inside the app shell, visually hidden below 900px where the mobile header shows the title).
 
 Variables the global sheets read, each declared once on its rule and overridable from an app rule: `--ca-glow-blur` (`.glass-glow` halo blur, `16px`), `--ca-surface-flood` (how far the hover and press tint of an interactive surface paints, `999px`), `--ca-grain-jitter` (the step of the animated grain, `5px`), `--ca-mark-underline-gap` (gap above a hand-drawn underline, `0.06em`), `--ca-search-field-min` and `--ca-search-field-max` (width range of `.ca-search-field`, `180px` to `320px`), `--ca-zoom-floor` (`16px`, the font size below which iOS Safari zooms into a focused field; set on text inputs, `DocsSearch`, `PinInput`, the flow select, the pagination select and the static form control).
+
+## TimePlayer
+
+`.ca-time-player` `.ca-time-player__head` `.ca-time-player__label` `.ca-time-player__now` `.ca-time-player__controls` `.ca-time-player__speed`
+
+## MoodCheckin
+
+`.ca-mood` `.ca-mood__question` `.ca-mood__scale` `.ca-mood__step` (`data-tone`) `.ca-mood__word` `.ca-mood__status` `.ca-mood__status--error`; `.ca-pulse` `.ca-pulse__head` `.ca-pulse__title` `.ca-pulse__answered` `.ca-pulse__note` `.ca-pulse__steps` `.ca-pulse__step` `.ca-pulse__word` `.ca-pulse__bar` `.ca-pulse__fill` `.ca-pulse__count`
+
+## OrgChart
+
+`.ca-org` (`data-layout`) `.ca-org__tools` `.ca-org__percent` `.ca-org__view` `.ca-org__tree` `.ca-org__group` `.ca-org__item` `.ca-org__card` `.ca-org__body` `.ca-org__toggle` `.ca-org__empty` `.ca-org__skeleton`; tokens `--ca-org-card-width` `--ca-org-height`
+
+## MapStage points (`@codeatlasdev/ui/map/points`)
+
+`.ca-map-points` `.ca-map-points__name`
+
+## VideoCover (`@codeatlasdev/ui/media/extras`)
+
+`.ca-video__cover` `.ca-video__cover--default` `.ca-video__cover-title`
+
+## VideoShortcuts
+
+`.ca-video__keys` `.ca-video__keys-head` `.ca-video__keys-title` `.ca-video__keys-list`

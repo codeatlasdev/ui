@@ -1,18 +1,20 @@
 <script lang="ts">
-	// ─── Low-level ECharts mount wrapper — internal ──────────────────────────────
-	// Public chart components (LineChart, BarChart, ...) build a themed
-	// EChartsOption and hand it here. Not exported from the package root;
-	// consumers never touch ECharts directly.
+	// ─── The host of one ECharts option ───────────────────────────────────────────
+	// Every chart of `./charts` builds a themed option and hands it here, and an app does the same for what the
+	// built-in charts cannot say: mounting, resize, theme, `var()` colours, loading and empty come with it.
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { EChartsOption } from "echarts";
 	import { useEChart } from "./echart.svelte.js";
 	import { chartTable } from "./chart-table.js";
+	import { useCardTitle } from "./card-legend.js";
+	import "./chart-canvas.css";
 	import ChartDataTable from "./ChartDataTable.svelte";
 	import ChartEmpty from "./ChartEmpty.svelte";
 	import ChartPicks from "./ChartPicks.svelte";
 	import type { ChartPick } from "./series/selection.js";
 	import { charts } from "../i18n/groups/charts.js";
+	import { devWarn } from "../utils/dev-warn.js";
 	import { useMessages } from "../i18n/state.svelte.js";
 	/** Other attributes go to the root `<div>`. */
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "class" | "children" | "aria-busy"> {
@@ -27,7 +29,7 @@
 		 * palette. Public chart components pass this; consumers never see it.
 		 */
 		gradientSeries?: number[];
-		/** Accessible name of the picture and caption of its table. */
+		/** Accessible name of the picture and caption of its table. Always pass one. */
 		label?: string;
 		/** The data follows the canvas as a table read by assistive technology. */
 		readable?: boolean;
@@ -78,11 +80,18 @@
 		...rest
 	}: Props = $props();
 	const msg = useMessages(charts);
+	const cardTitle = useCardTitle();
 	const own = $derived(status === "empty" ? emptyState : undefined);
 	const under = $derived(status === "ready" ? footer : undefined);
 
-	const name = $derived(label ?? msg().charts.chart);
-	const table = $derived(readable && status === "ready" ? chartTable(option, name) : undefined);
+	const given = $derived(label ?? (rest["aria-label"] as string | undefined) ?? (readable ? cardTitle() : undefined));
+	const name = $derived(given ?? msg().charts.chart);
+	const table = $derived(readable && status === "ready" ? chartTable(option, name, msg().charts) : undefined);
+	$effect(() => {
+		// Once per chart, told apart by what it draws.
+		if (readable && status === "ready" && !given)
+			devWarn(`chart-name:${table?.head.join()}`, `A chart with no \`label\` is announced as "${name}". Pass label="Revenue by month".`);
+	});
 
 	let container = $state<HTMLDivElement | null>(null);
 	useEChart({
@@ -97,7 +106,7 @@
 </script>
 
 <div {...rest} class="ca-chart-wrap {className}" data-own-empty={own ? "" : undefined} data-footer={under ? "" : undefined} style="--chart-h:{height};{style ?? ''}" aria-busy={status === "loading" || undefined}>
-	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]} role={table || label ? "img" : undefined} aria-label={table || label ? name : undefined}></div>
+	<div bind:this={container} class={['ca-chart-container', { 'ca-x-chart-hidden': status !== "ready" }]} role={table || given ? "img" : undefined} aria-label={table || given ? name : undefined}></div>
 	{#if table}<ChartDataTable {name} {table} />{/if}
 	{#if status === "loading"}
 		<div class="ca-chart-state ca-chart-skeleton" data-ca-chart-state="loading" role="img" aria-label={msg().charts.loading}></div>
@@ -123,78 +132,3 @@
 		</ul>
 	{/if}
 </div>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-  	/* Chart roles (#1129), declared where charts live so the core stylesheet does not carry them. On
-  	 * every element that re-resolves theme tokens, so a dark island gets its own values. "Other" is the
-  	 * one gray of a chart; the rest name meanings. All >= 3:1 on the card. */
-  	:global(:root, [data-ca-tokens], [data-theme-scope], [data-preset]) {
-  		--ca-chart-other: var(--ca-text-secondary);
-  		--ca-chart-positive: var(--ca-semantic-success);
-  		--ca-chart-negative: var(--ca-semantic-error);
-  		--ca-chart-neutral: var(--ca-text-hint);
-  		--ca-chart-accent: var(--ca-brand-text);
-  	}
-  	.ca-chart-wrap {
-  		position: relative;
-  		height: var(--chart-h, 300px);
-  		border-radius: var(--ca-radius-lg);
-  		overflow: hidden;
-  	}
-
-  	.ca-chart-container {
-  		width: 100%;
-  		height: 100%;
-  	}
-  	.ca-x-chart-hidden {
-  		visibility: hidden;
-  	}
-  	/* The canvas keeps its theme colours under forced colors, so it keeps the theme surface behind it. */
-  	@media (forced-colors: active) {
-  		.ca-chart-container {
-  			forced-color-adjust: none;
-  			background: var(--ca-surface-fill, var(--ca-bg-body));
-  		}
-  	}
-  	.ca-chart-state {
-  		position: absolute;
-  		inset: 0;
-  		display: flex;
-  		flex-direction: column;
-  		align-items: center;
-  		justify-content: center;
-  		gap: var(--ca-space-1);
-  	}
-  	.ca-chart-skeleton {
-  		background: var(--ca-skeleton-bg, var(--ca-action-hover));
-  		border-radius: inherit;
-  	}
-  	.ca-chart-wrap[data-own-empty] {
-  		display: grid;
-  		height: auto;
-  		min-height: var(--chart-h, 300px);
-  	}
-  	[data-own-empty] > .ca-chart-container {
-  		position: absolute;
-  		inset: 0;
-  	}
-  	[data-own-empty] > .ca-chart-state { position: static; }
-  	.ca-chart-wrap[data-footer] {
-  		display: grid;
-  		grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
-  		row-gap: var(--ca-space-3);
-  	}
-  	/* Out of flow, and still measured by the plot's row. */
-  	[data-footer] > .ca-chart-overlay { grid-row: 1 / 2; }
-  	.ca-chart-overlay {
-  		position: absolute;
-  		inset: 0;
-  		pointer-events: none;
-  		display: flex;
-  		align-items: center;
-  		justify-content: center;
-  	}
-}
-</style>

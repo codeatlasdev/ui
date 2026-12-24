@@ -6,7 +6,7 @@ Spec:
 - `const series: ScatterSeries[]` with 3 entries: `'Premium'`, `'Standard'`, `'Free'`
 - Each series uses `cluster(30,` to generate 30 `[number, number]` points
 - `color` is optional on a series, omitted here so the palette assigns one per series
-- `<ScatterChart {series} yName="Conversion %"` with `yFormatter={(v) => `${v.toFixed(1)}%`}`
+- `<ScatterChart label="Customer clusters" {series} yName="Conversion %"` with `yFormatter={(v) => `${v.toFixed(1)}%`}`
 - `height="340px"` inside `<Card full>`
 Tags: scatter-chart, clusters, segments, multi-series, palette, card
 Needs: @codeatlasdev/ui@5.2.0 + echarts
@@ -32,5 +32,5 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/scatter#clustered-by-tier
 </script>
 
 <Card full>
-  <ScatterChart {series} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="340px" />
+  <ScatterChart label="Customer clusters" {series} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="340px" />
 </Card>

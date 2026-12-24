@@ -75,3 +75,15 @@ For a goal per person per day, a retention cohort or a day strip (one row), use 
   { name: "footer", type: "{ label: string; values: string[] }", description: "A last row, such as averages." },
   { name: "legend", type: "{ tone, label }[]", description: "What each tone means." },
 ]} />
+
+## Names and data as text
+
+Pass `label` to every chart: it names the picture, and line, bar, pie, radar, heatmap, scatter, gauge and sparkline give their data as a table to assistive technology (first 200 rows). A chart without one takes the title of the `ChartCard` around it, else it warns in development.
+
+## Your own option
+
+`ChartCanvas` from `@codeatlasdev/ui/charts` draws an ECharts `option` the built-in charts cannot express, with the same theme, resize, `var()` colours, loading and empty states. Register an extra ECharts component once with `use` from `echarts/core`.
+
+```svelte
+<ChartCanvas {option} label="Forecast" />
+```

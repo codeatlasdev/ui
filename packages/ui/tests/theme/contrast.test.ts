@@ -516,7 +516,7 @@ describe("--ca-state-indicator: selected markers (#24)", () => {
 	it("every control that is on draws its marker with the token", () => {
 		for (const [file, sel] of [
 			["Switch/switch.css", /\.ca-switch\[data-state='checked'\]\s*\{[^}]*\}/],
-			["Slider/Slider.svelte", /:global\(\.ca-slider__range\)\s*\{[^}]*\}/],
+			["Slider/slider.css", /^\s*\.ca-slider__range\s*\{[^}]*\}/m],
 			// One colour for every control that is on: in dark the action fill is another orange (#2414).
 			["choice-mark.css", /\.ca-x-choice\[data-state='indeterminate'\]\s*\{[^}]*\}/],
 			["ToggleGroup/SegmentedControl.svelte", /\.ca-seg__thumb\)\s*\{[^}]*\}/],

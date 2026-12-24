@@ -46,6 +46,7 @@ export const ENTRIES: Entry[] = [
 	peers("./feedback", "feedback/index.js", ["*/annotate-paint.js"]),
 	subpath("feedback: annotated picture", "feedback/annotate-paint.js"),
 	subpath("./media", "media/index.js"),
+	subpath("./media/extras", "media/extras/index.js"),
 	// Its confetti engine is a dynamic import: a separate chunk in a consumer's build, counted here.
 	subpath("./motion", "motion/index.js"),
 	peers("./offline", "offline/index.js", ["./auto-apply.svelte.js", "./RequiredUpdate.svelte"]),
@@ -79,6 +80,7 @@ export const ENTRIES: Entry[] = [
 		"@deck.gl/layers",
 		"@deck.gl/aggregation-layers",
 	]),
+	peers("./map/points", "map/points/index.js", ["@deck.gl/layers"]),
 	subpath("./canvas", "canvas/index.js"),
 	subpath("./canvas/board", "canvas/board/index.js"),
 	kit("./canvas/board", "canvas/board"),

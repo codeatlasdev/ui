@@ -9,7 +9,7 @@
 	import { useMessages } from "../i18n/state.svelte.js";
 	import type { HeadingLevel } from "../types.js";
 	import { devWarn } from "../utils/dev-warn.js";
-	import { setCardLegend } from "./card-legend.js";
+	import { setCardLegend, setCardTitle } from "./card-legend.js";
 	import { useLegendDots } from "./legend-dots.svelte.js";
 	import type { ChartSeries } from "./types.js";
 
@@ -63,6 +63,7 @@
 	const showLegend = $derived(legend ?? series.length >= 2);
 
 	setCardLegend(() => showLegend);
+	setCardTitle(() => title);
 
 	const dots = useLegendDots(() => series);
 

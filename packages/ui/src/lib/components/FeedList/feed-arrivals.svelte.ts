@@ -1,5 +1,6 @@
-// FeedList's buffer: the keys at the head of `items` that were never shown are arrivals. They are held while the
-// reader is away from the top, and each batch is announced once.
+// FeedList's buffer: keys never shown that sit above one already shown (a pinned item does not stop the count) are
+// arrivals; older pages come after all of them. Arrivals are held while the reader is away from the top, and each
+// batch is announced once.
 import { onDestroy, untrack } from "svelte";
 
 type Key = string | number;
@@ -9,6 +10,8 @@ export function feedArrivals<T>(opts: {
 	getKey: (row: T) => Key;
 	/** Read when items land: keep them back. */
 	hold: () => boolean;
+	/** Which arrivals may be kept back. */
+	holds: (row: T) => boolean;
 	announce: (count: number) => void;
 	delay: () => number;
 }) {
@@ -22,12 +25,11 @@ export function feedArrivals<T>(opts: {
 		const rows = opts.items();
 		untrack(() => {
 			const hold = opts.hold();
-			const arrived: Key[] = [];
-			for (const row of rows) {
-				const key = opts.getKey(row);
-				if (seen.has(key)) break;
-				arrived.push(key);
-			}
+			let end = rows.length;
+			while (end > 0 && !seen.has(opts.getKey(rows[end - 1]))) end--;
+			// Nothing shown before: the whole list is new (a first page, or a replaced one).
+			const head = end ? rows.slice(0, end) : rows;
+			const arrived = head.filter((row) => !seen.has(opts.getKey(row)));
 			for (const row of rows) seen.add(opts.getKey(row));
 			if (arrived.length) {
 				pending += arrived.length;
@@ -39,7 +41,7 @@ export function feedArrivals<T>(opts: {
 			}
 			const gone = new Set(rows.map(opts.getKey));
 			const next = new Set([...held].filter((k) => gone.has(k)));
-			if (hold) for (const key of arrived) next.add(key);
+			if (hold) for (const row of arrived) if (opts.holds(row)) next.add(opts.getKey(row));
 			held = next;
 		});
 	});

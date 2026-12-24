@@ -3,7 +3,7 @@ Element: #198 Calendar heatmap (charts/heatmap)
 What it shows: A calendar heatmap of daily commit counts from 2026-01-01 to 2026-09-15.
 When to use: Showing activity over a year, like contributions, logins or deploys per day.
 Spec:
-- `<HeatmapChart variant="calendar"`
+- `<HeatmapChart label="Activity by day" variant="calendar"`
 - `data` is `CalendarHeatmapPoint[]` built with `Array.from({ length: 258 }` as `[ 'YYYY-MM-DD', value ]` pairs
 - `range={['2026-01-01', '2026-09-15']}`
 - `tooltipFormatter={(v) => `${v} commits`}`
@@ -29,5 +29,5 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/heatmap#calendar-heatmap
 </script>
 
 <Card full>
-  <HeatmapChart variant="calendar" {data} range={['2026-01-01', '2026-09-15']} tooltipFormatter={(v) => `${v} commits`} height="160px" />
+  <HeatmapChart label="Activity by day" variant="calendar" {data} range={['2026-01-01', '2026-09-15']} tooltipFormatter={(v) => `${v} commits`} height="160px" />
 </Card>

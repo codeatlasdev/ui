@@ -7,7 +7,7 @@
 </script>
 
 <Card full>
-  <BarChart
+  <BarChart label="Revenue by product"
     series={[
       { name: 'Organic', data: [12400, 14800, 18200, 16600, 21200, 24800] },
       { name: 'Paid', data: [8200, 9600, 11800, 10400, 13600, 15200] },

@@ -270,10 +270,10 @@ export { default as IconTile } from "./components/IconTile/IconTile.svelte";
 export { default as Image } from "./components/Image/Image.svelte";
 export { default as InfoTip } from "./components/InfoTip/InfoTip.svelte";
 export { default as InputGroup } from "./components/InputGroup/InputGroup.svelte";
-export { default as InstalledWelcome } from "./components/InstallPrompt/InstalledWelcome.svelte";
-export { default as InstallDialog } from "./components/InstallPrompt/InstallDialog.svelte";
-export { default as InstallGuide } from "./components/InstallPrompt/InstallGuide.svelte";
-export { default as InstallPrompt } from "./components/InstallPrompt/InstallPrompt.svelte";
+// oxfmt-ignore
+export { InstalledWelcome, InstallEntry, InstallDialog, InstallGuide, InstallPrompt } from "./components/InstallPrompt/index.js";
+// oxfmt-ignore
+export { TimePlayer, MoodCheckin, TeamPulse, OrgChart, type MoodItem, type MoodTone } from "./components/people/index.js";
 export { default as CardChip } from "./components/Kanban/CardChip.svelte";
 export { default as CardMeta } from "./components/Kanban/CardMeta.svelte";
 export type {

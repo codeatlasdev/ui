@@ -12,6 +12,9 @@
     width: 100%;
     max-width: 100%;
     height: 100%;
+    /* Under a parent with no height of its own, 100% is the tallest column: one full column made the empty ones
+       thousands of pixels tall (#2616). The board never passes the viewport under the shell; lists scroll. */
+    max-height: var(--ca-kanban-max-height, calc(var(--ca-vh) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px) - var(--ca-space-24)));
     /* The columns scroll inside the board: they must never feed their width into a flex/grid parent's
        intrinsic size (an auto-width wrapper would otherwise widen the page). The board fills the width
        its parent gives it. In a shrink-to-fit parent (a flex item with no width) containment makes the
@@ -19,6 +22,8 @@
     contain: inline-size;
     contain-intrinsic-inline-size: var(--ca-kanban-placeholder-width, 15rem);
   }
+
+  .ca-kanban[data-height='content'] { height: auto; max-height: none; }
 
   /* ── Board: horizontal scroller with an edge fade only where content is hidden ── */
   .ca-kanban__board {
@@ -665,6 +670,12 @@
   .ca-kanban--snap .ca-kanban__col { scroll-snap-align: start; }
 
   .ca-kanban--mobile .ca-kanban__board {
+    /* A grid row, not a flex line: the board's height is indefinite under `max-height`, and a column's
+       `max-height: 100%` then meant nothing (#2616). */
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-columns: 100%;
     overflow-x: hidden;
     cursor: auto;
     -webkit-mask-image: none;
@@ -672,12 +683,15 @@
   }
   /* An empty stage is as tall as its content, a full one scrolls inside the board (#1064). While a card
      is dragged every stage stretches again, so a drop low on a short empty stage still lands in it. */
-  .ca-kanban--mobile .ca-kanban__col { flex: 1; width: auto; min-width: 0; align-self: flex-start; max-height: 100%; }
+  .ca-kanban--mobile .ca-kanban__col { width: auto; min-width: 0; min-height: 0; align-self: flex-start; max-height: 100%; }
   .ca-kanban--mobile .ca-kanban__board[data-dragging] .ca-kanban__col { align-self: stretch; }
+  /* With rows the column holds a group per row and no list of its own to scroll: the column scrolls. */
+  .ca-kanban--mobile .ca-kanban__col:has(> .ca-kanban__group) { overflow-y: auto; }
 
   /* Swipe track (after the rules above, same specificity): one column per screen, scroll-snapped, and
      the tab strip follows the swipe. */
   .ca-kanban--swipe .ca-kanban__board {
+    grid-auto-columns: calc(100% - var(--ca-kanban-peek, var(--ca-space-4)) - var(--ca-space-2));
     overflow-x: auto;
     gap: var(--ca-space-2);
     padding: 0;
@@ -689,7 +703,6 @@
   .ca-kanban--swipe .ca-kanban__board::-webkit-scrollbar { display: none; }
   /* The next stage peeks in by --ca-kanban-peek (16px), the sign that the track goes on (#1064). */
   .ca-kanban--swipe .ca-kanban__col {
-    flex: 0 0 calc(100% - var(--ca-kanban-peek, var(--ca-space-4)) - var(--ca-space-2));
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }

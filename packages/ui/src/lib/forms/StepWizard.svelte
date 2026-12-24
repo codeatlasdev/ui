@@ -121,8 +121,7 @@
     if (problem && control) control.focus({ preventScroll: true });
   });
 
-  // The footer stays above the keyboard: the height follows the visual viewport without the app wiring anything.
-  // Never torn down, like the other users: the tracker is one and shared with modal layers.
+  // The footer stays above the keyboard. Never torn down: the viewport tracker is one, shared with modal layers.
   $effect(() => void viewport.init());
 
   const show = (s: StepDef, value: unknown) => showAnswer(s, value, t().stepWizard);
@@ -159,6 +158,7 @@
   function pick(value: unknown) {
     if (!step) return;
     answer(step.id, value);
+    step.onpick?.(value as StepSearchEntry, { set: answer });
     void form.advance();
   }
 
@@ -296,7 +296,7 @@
               />
             {:else if step.kind === 'search' && step.search}
               <StepSearch
-                search={step.search}
+                search={step.search} suggestions={step.suggestions}
                 value={(form.values[step.id] as StepSearchEntry | null) ?? null}
                 labelledby={labelId}
                 {describedby}

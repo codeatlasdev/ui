@@ -11,7 +11,7 @@
 
 <Card full>
   <div class="builder">
-    <RadarChart {indicators} {series} height="220px" />
+    <RadarChart label="Skills compared" {indicators} {series} height="220px" />
     <Stack gap="3">
       {#each DIMS as dim, i}
         <Stack gap="1">

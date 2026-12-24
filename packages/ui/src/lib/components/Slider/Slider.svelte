@@ -1,8 +1,12 @@
 <script lang="ts">
   import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
   import { slider } from '../../i18n/groups/slider.js';
+  import './slider.css';
+  import { sliderKey } from './slider-keys.js';
+  import SliderBox from './SliderBox.svelte';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
   const t = useMessages(slider);
 
@@ -31,8 +35,16 @@
     step?:     number;
     disabled?: boolean;
     class?:    string;
-    /** Accessible name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". */
+    /** Visible label above the track and the name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". */
     label?:    string;
+    /** Keeps `label` for assistive technology only, where the screen already names the slider. */
+    hideLabel?: boolean;
+    /** Writes the current value at the end of the label line (a range: "10 – 40"). */
+    showValue?: boolean;
+    /** How a value is written, on screen and as `aria-valuetext`. Default: the locale's number. */
+    format?:   (value: number) => string;
+    /** Help text under the track, read with the thumb(s). */
+    description?: string;
     /** Range mode, a thumb dragged onto the other: `'swap'` (default) hands the drag to the other thumb, `'stop'` holds it against the other, so the range never flips. */
     crossing?: 'swap' | 'stop';
     /** Called on change. Always receives array regardless of single/range mode. */
@@ -51,6 +63,10 @@
     disabled = false,
     class: className = '',
     label,
+    hideLabel = false,
+    showValue = false,
+    format,
+    description,
     onchange,
     sound,
     crossing = 'swap',
@@ -103,6 +119,13 @@
     commit(next);
     return idx;
   }
+
+  const uid = $props.id();
+  const locale = useLocale();
+  const write = $derived(format ?? numberWriter(locale));
+  const named = $derived(!!label && !hideLabel);
+  // Without a label, value or description the root is the slider itself, as before.
+  const framed = $derived(named || showValue || !!description);
 
   let root = $state<HTMLElement>();
   let thumbEls = $state<HTMLElement[]>([]);
@@ -175,31 +198,19 @@
 
   function onkeydown(e: KeyboardEvent, i: number) {
     if (disabled || e.altKey || e.ctrlKey) return;
-    const rtl = root ? getComputedStyle(root).direction === 'rtl' : false;
-    const s = step > 0 ? step : 1;
-    const cur = internal[i];
-    let next: number;
-    switch (e.key) {
-      case 'ArrowRight': next = cur + (rtl ? -s : s); break;
-      case 'ArrowUp': next = cur + s; break;
-      case 'ArrowLeft': next = cur + (rtl ? s : -s); break;
-      case 'ArrowDown': next = cur - s; break;
-      case 'PageUp': next = cur + s * 10; break;
-      case 'PageDown': next = cur - s * 10; break;
-      case 'Home': next = min; break;
-      case 'End': next = max; break;
-      default: return;
-    }
+    const next = sliderKey(e.key, internal[i], { min, max, step, rtl: !!root && getComputedStyle(root).direction === 'rtl' });
+    if (next === undefined) return;
     e.preventDefault();
     const idx = setThumb(i, next);
     if (idx !== i) thumbEls[idx]?.focus();
   }
 </script>
 
+{#snippet track(boxClass: string)}
 <div {...rest}
   bind:this={root}
   role="group"
-  class={['ca-slider', className, { 'ca-slider--sm': size === 'sm' }]}
+  class={['ca-slider', boxClass, { 'ca-slider--sm': size === 'sm' }]}
   data-orientation="horizontal"
   data-disabled={disabled ? '' : undefined}
   onpointerdown={chain(rest.onpointerdown, onpointerdown)}
@@ -222,6 +233,8 @@
       tabindex={disabled ? -1 : 0}
       class="ca-slider__thumb"
       aria-label={label ? (internal.length > 1 ? `${label} ${i === 0 ? t().slider.minimum : t().slider.maximum}` : label) : t().slider.value(v)}
+      aria-valuetext={format?.(v)}
+      aria-describedby={description ? `${uid}-desc` : undefined}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={v}
@@ -236,92 +249,18 @@
     ></span>
   {/each}
 </div>
+{/snippet}
 
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    :global(.ca-slider) {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-      height: var(--ca-slider-height, var(--ca-space-5));
-      cursor: pointer;
-      touch-action: none;
-      user-select: none;
-    }
-
-    /* Disabled from tokens, not opacity: track, range and thumb keep a defined contrast. */
-    :global(.ca-slider[data-disabled]) {
-      cursor: not-allowed;
-    }
-    :global(.ca-slider[data-disabled] .ca-slider__range) {
-      background: var(--ca-text-disabled);
-    }
-    :global(.ca-slider[data-disabled] .ca-slider__thumb) {
-      border-color: var(--ca-text-disabled);
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .ca-slider__track {
-      position: relative;
-      flex: 1;
-      height: var(--ca-slider-track-height, var(--ca-space-1));
-      background: var(--ca-outline-default);
-      border-radius: var(--ca-radius-pill);
-    }
-
-    :global(.ca-slider__range) {
-      position: absolute;
-      inset: 0 var(--_slider-end) 0 var(--_slider-start);
-      background: var(--ca-state-indicator);
-      border-radius: var(--ca-radius-pill);
-    }
-
-    :global(.ca-slider__thumb) {
-      position: absolute;
-      left: var(--_slider-pos);
-      translate: -50% 0;
-      width: var(--ca-slider-thumb-size, var(--ca-space-5));
-      height: var(--ca-slider-thumb-size, var(--ca-space-5));
-      border-radius: 50%;
-      background: var(--ca-surface-overlay);
-      border: var(--ca-border-width) solid var(--ca-state-indicator);
-      box-shadow: var(--ca-shadow-sm);
-      cursor: grab;
-      --ca-focus-offset: var(--ca-space-0-5);
-      transition:
-        box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
-        transform  var(--ca-duration-fast) var(--ca-ease-standard);
-    }
-
-    /* Compact (#704): a 6px control and track, a 16px thumb. */
-    :global(.ca-slider--sm) {
-      --ca-slider-height: calc(var(--ca-space-1) + var(--ca-space-0-5));
-      --ca-slider-track-height: calc(var(--ca-space-1) + var(--ca-space-0-5));
-      --ca-slider-thumb-size: var(--ca-space-4);
-    }
-    /* A touch target never shrinks with the visual: the thumb's hit area is at least --ca-touch-target. */
-    @media (pointer: coarse) {
-      :global(.ca-slider__thumb::after) {
-        content: "";
-        position: absolute;
-        inset: 50% auto auto 50%;
-        width: max(100%, var(--ca-touch-target));
-        height: max(100%, var(--ca-touch-target));
-        translate: -50% -50%;
-      }
-    }
-
-    :global(.ca-slider__thumb:hover) {
-      box-shadow: var(--ca-shadow-md), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-brand-main) 16%, transparent);
-      transform: scale(1.1);
-    }
-
-    :global(.ca-slider__thumb:active) {
-      cursor: grabbing;
-      transform: scale(1.15);
-    }
-}
-</style>
+{#if framed}
+  <SliderBox
+    label={named ? label : undefined}
+    value={showValue ? internal.map((v) => write(v)).join(' – ') : undefined}
+    {description}
+    descriptionId="{uid}-desc"
+    {disabled}
+    class={className}
+    onlabel={() => thumbEls[0]?.focus()}
+  >{@render track('')}</SliderBox>
+{:else}
+  {@render track(className)}
+{/if}

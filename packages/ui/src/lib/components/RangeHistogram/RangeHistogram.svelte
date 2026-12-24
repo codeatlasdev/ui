@@ -30,6 +30,8 @@
     label?: string;
     /** How a total is written in the summary. Default: the locale's number format. */
     format?: (value: number) => string;
+    /** What a handle says for bar `index` (a date and its count), in place of the number. */
+    valueText?: (index: number) => string;
     /** Height of the bars. Default `var(--ca-space-16)`. */
     height?: string;
     disabled?: boolean;
@@ -47,6 +49,7 @@
     label,
     format,
     height,
+    valueText,
     disabled = false,
     onchange,
     class: className = '',
@@ -101,6 +104,8 @@
     crossing="stop"
     {disabled}
     label={label ?? msg().rangeHistogram.name}
+    hideLabel
+    format={valueText}
     onchange={change}
   />
   <p class="ca-sr-only">{msg().rangeHistogram.summary(from + 1, to + 1, n, write(total))}</p>

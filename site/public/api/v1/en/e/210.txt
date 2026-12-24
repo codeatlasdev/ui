@@ -21,7 +21,7 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/radar#comparison
 </script>
 
 <Card full>
-  <RadarChart
+  <RadarChart label="Plan comparison"
     {indicators}
     series={[
       { name: 'Team A', values: [88, 92, 76, 85, 94, 79] },

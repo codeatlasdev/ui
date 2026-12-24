@@ -1,6 +1,7 @@
 // @codeatlasdev/ui/charts: needs the optional peer `echarts`.
 export { default as BarChart } from "./BarChart.svelte";
 export { default as CandlestickChart } from "./CandlestickChart.svelte";
+export { default as ChartCanvas } from "./ChartHost.svelte";
 export { default as ChartCard } from "./ChartCard.svelte";
 export { default as ChartScope } from "./ChartScope.svelte";
 export { default as FunnelChart } from "./FunnelChart.svelte";

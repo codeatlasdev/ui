@@ -11,5 +11,5 @@
 </script>
 
 <Card full>
-  <ScatterChart series={[{ name: 'Accounts', data }]} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="340px" />
+  <ScatterChart label="Deals by size" series={[{ name: 'Accounts', data }]} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="340px" />
 </Card>

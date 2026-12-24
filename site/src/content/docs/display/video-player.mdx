@@ -4,6 +4,9 @@ description: A video player with its own controls, chapters, drawn .vtt captions
 group: Display
 order: 21
 ---
+import Demo from "~/components/docs/Demo.astro";
+import VideoOptionsExampleSrc from "~/components/examples/VideoOptionsExample.svelte?raw";
+import VideoOptionsExample from "~/components/examples/VideoOptionsExample.svelte";
 import Props from "~/components/docs/Props.astro";
 
 ```svelte
@@ -63,6 +66,10 @@ A vertical video on a phone (a coarse pointer under 600 px wide) opens immersive
 ```svelte
 <VideoCard src="/help/invoice.mp4" poster="/help/invoice.jpg" title="Create an invoice" duration={90} aspect="9/16" />
 ```
+
+<Demo title="Cover and off screen" description="A cover with the title until the first play; pauses when scrolled away." src={VideoOptionsExampleSrc}><VideoOptionsExample client:visible /></Demo>
+
+`controls="on-play"` keeps the bar away until the first play and `"none"` draws nothing (the keyboard still plays). A `VideoCover` child (from `@codeatlasdev/ui/media/extras`) covers the picture until the first play; its content, given `play`, replaces the ready one. Starting one player pauses the others; a `VideoAutoPause` child pauses one that leaves the viewport, except in picture-in-picture. With `VideoShortcuts` as a child, `?` lists the keys.
 
 <Props for="VideoPlayer" rows={[
   { name: "src", type: "string", description: "Video URL, not requested before the first interaction." },

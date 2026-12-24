@@ -21,7 +21,7 @@
 </script>
 
 <Card full>
-  <LineChart
+  <LineChart label="Live traffic"
     series={[{ name: 'Live revenue', data: streamData }]}
     categories={streamData.map((_, i) => String(i))}
     valueFormatter={fmt}

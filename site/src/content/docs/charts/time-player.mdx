@@ -1,0 +1,22 @@
+---
+title: TimePlayer
+description: "Plays through a date range over a volume scrubber. Use it to replay a map or dashboard day by day."
+group: Charts
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import TimePlayerExample from "~/components/examples/TimePlayerExample.svelte";
+import TimePlayerExampleSrc from "~/components/examples/TimePlayerExample.svelte?raw";
+
+<Demo title="Replay a month" description="Drag a handle to pick a day or a window, then play it forward." src={TimePlayerExampleSrc}><TimePlayerExample client:visible /></Demo>
+
+It starts on the whole span and never plays by itself. Play from there goes day by day; from a narrower window the window slides, and it stops at the end. Space plays and pauses, Left and Right move the window, and each handle reads its date and count. Use it for maps and dashboards that replay activity; `range` is the filter you apply to them.
+
+<Props for="TimePlayer" rows={[
+  { name: "days", type: "Date[]", description: "The days, oldest first." },
+  { name: "values", type: "number[]", description: "Volume per day, same length as days." },
+  { name: "range", type: "{ start: Date; end: Date }", description: "Bindable selection. Default: all days." },
+  { name: "speeds", type: "number[]", default: "[1, 2, 4]", description: "Days per second." },
+  { name: "label", type: "string", description: "Title and accessible name." },
+  { name: "format", type: "(value: number) => string", description: "How a count is written." },
+]} />

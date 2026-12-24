@@ -5,8 +5,7 @@
 //
 // Optional peers: `@deck.gl/layers` (all but heatLayer), `h3-js` (hexLayer), `@deck.gl/aggregation-layers` (heatLayer).
 import { reducedMotion } from "../../stores/reduced-motion.svelte.js";
-import { deckColor, type Rgba } from "../color.js";
-import { useMapTheme } from "../theme.svelte.js";
+import type { Rgba } from "../color.js";
 import {
 	aggregateCells,
 	boundsRing,
@@ -16,44 +15,13 @@ import {
 	valueRange,
 	voronoiCells,
 } from "./geometry.js";
+import { type Base, peers, tone } from "./shared.js";
 
 export type { HexCell, LngLat, Ring } from "./geometry.js";
 export { aggregateCells, pathProgress, voronoiCells } from "./geometry.js";
 
-const theme = useMapTheme();
-
-/** `token` at `alpha`, read through the theme so a `$derived` that calls a layer follows scheme and preset. */
-const tone = (token: string, alpha: number): Rgba => deckColor(theme.color(token, alpha));
-
 /** `base` as a function of `t` (0-1): faint at 0, solid at 1. `base` is read once, so the accessors stay pure. */
 const ramp = ([r, g, b, a]: Rgba, t: number): Rgba => [r, g, b, Math.round(a * (0.15 + 0.85 * t))];
-
-/** Loads optional peers; a missing one is reported once per call and yields `null`. */
-async function peers<T extends unknown[]>(
-	layer: string,
-	loads: { [K in keyof T]: [name: string, load: () => Promise<T[K]>] }
-): Promise<T | null> {
-	try {
-		return (await Promise.all(loads.map(([, load]) => load()))) as T;
-	} catch (cause) {
-		const names = loads.map(([name]) => `"${name}"`).join(", ");
-		console.error(
-			`[ca-ui] ${layer} needs the optional peers ${names}: install them. The map is drawn without this layer.`,
-			cause
-		);
-		return null;
-	}
-}
-
-interface Base<T> {
-	data: readonly T[];
-	/** Layer id. Keep it stable: deck.gl updates the layer in place instead of recreating it. */
-	id?: string;
-	/** A design token (`--ca-brand-main`) or any CSS color. */
-	token?: string;
-	/** Lets `onlayerhover`/`onlayerclick` and `tooltip` of MapStage see the layer. */
-	pickable?: boolean;
-}
 
 export interface HexLayerOptions<T> extends Base<T> {
 	/** Position of a point as `[lng, lat]`. */

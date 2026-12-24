@@ -36,3 +36,7 @@ Pulling follows the finger and is not a decorative animation, so it still works 
   { name: "class", type: "string", default: "''", description: "Extra class names; use it to give the list its height." },
   { name: "children", type: "Snippet", description: "The scrolling content." },
 ]} />
+
+## No visible button on a computer
+
+`button="focus"` keeps the Refresh button for a keyboard or screen reader on every pointer, so a feed refreshes by pull on touch and shows nothing extra elsewhere. The default draws it except on a touch screen.

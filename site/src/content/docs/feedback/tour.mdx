@@ -3,6 +3,9 @@ title: Tour
 description: "A short guided tour: steps anchored to the controls they explain, each a named dialog with Back, Next and a progress count."
 group: Feedback
 ---
+import Demo from "~/components/docs/Demo.astro";
+import TourWelcomeExampleSrc from "~/components/examples/TourWelcomeExample.svelte?raw";
+import TourWelcomeExample from "~/components/examples/TourWelcomeExample.svelte";
 import Props from "~/components/docs/Props.astro";
 
 Each step points at one element (a CSS selector or a function returning it), scrolls it into view and rings it, and shows a small dialog named by the step's title, with Back, Next or Done, a skip button and "2 of 5". Focus moves to the next action on every step and Escape skips the tour. While a modal is open over the page the tour hides, and it comes back when the modal closes.
@@ -16,9 +19,14 @@ Each step points at one element (a CSS selector or a function returning it), scr
 
 Keep tours short (three to five steps) and let people leave at any step.
 
+<Demo title="Welcome and a late target" description="A step with no target is centred; before runs first and the target is waited for." src={TourWelcomeExampleSrc}><TourWelcomeExample client:visible /></Demo>
+
+A step with no `target` is a centred dialog. `before` may navigate or open a panel: the tour shows nothing until the target appears, and after `timeout` (5000 ms) shows the step centred and warns in development. Escape always closes.
+
 <Props for="Tour" rows={[
-  { name: "steps", type: "TourStep[]", description: "{ target, title, body, side? }; target is a selector or () => HTMLElement." },
+  { name: "steps", type: "TourStep[]", description: "{ title, body, target?, side?, before? }; target is a selector or () => HTMLElement." },
   { name: "open", type: "boolean", default: "false", description: "Bindable: the tour is showing." },
   { name: "step", type: "number", default: "0", description: "Bindable index of the current step." },
+  { name: "timeout", type: "number", default: "5000", description: "How long a step waits for its target, in ms." },
   { name: "onclose", type: "(reason: 'done' | 'skip') => void", description: "Called on Done, skip or Escape." },
 ]} />

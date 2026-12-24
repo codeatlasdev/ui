@@ -2981,8 +2981,7 @@
 				],
 				"cost": "css",
 				"components": [
-					"RadioGroup",
-					"Stack"
+					"RadioGroup"
 				],
 				"aliases": [
 					"inactive options"
@@ -3002,15 +3001,13 @@
 				}
 			},
 			"components": [
-				"RadioGroup",
-				"Stack"
+				"RadioGroup"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"RadioGroup",
-						"Stack"
+						"RadioGroup"
 					]
 				}
 			],
@@ -3850,9 +3847,8 @@
 			"summary": "Two single-value sliders, Volume and Brightness, each with a live readout.",
 			"use": "Adjusting a continuous setting such as volume or brightness.",
 			"spec": [
-				"Volume: `<Slider bind:value={volume} min={0} max={100} />` with initial `$state(60)`",
-				"Brightness: `<Slider bind:value={brightness} min={0} max={100} />` with initial `$state(40)`",
-				"Readouts are `{volume}` and `{brightness}%`",
+				"Volume: `<Slider label=\"Volume\" showValue bind:value={volume} />` with initial `$state(60)`",
+				"Sleep: a `format` that writes it out of ten, a description and `max={10}`",
 				"Wrapper `.col` uses `max-width: 480px`"
 			],
 			"tags": [
@@ -10359,7 +10355,7 @@
 			"spec": [
 				"`createCaColumnHelper<Invoice>()` and `col.columns([` define 4 columns: Customer, Status, Due, Amount",
 				"`renderComponent(UserCell` draws the avatar, name and job; `renderComponent(StatusChip` draws Paid, Due or Overdue",
-				"`meta: { align: 'end' }` aligns the Due date and the Amount; `formatDate` and `formatCurrency` format them",
+				"`meta: { align: 'end' }` aligns the Due date and the Amount; `Intl` formats both",
 				"`<DataTable {columns} {data} />` has no other props",
 				"`--ca-datatable-font-size` on `.wrap` sets the body text size"
 			],
@@ -10428,9 +10424,7 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"StatusChip",
-						"UserCell",
-						"formatCurrency",
-						"formatDate"
+						"UserCell"
 					]
 				},
 				{
@@ -16316,7 +16310,7 @@
 				"4 series in `series`: Organic, Paid, Referral, Direct, each with 6 values",
 				"`categories={months}` with `'Jan'` to `'Jun'`",
 				"`stacked` prop",
-				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
+				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
 				"`height=\"300px\"`"
 			],
 			"tags": [
@@ -16379,8 +16373,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card",
-						"formatCurrency"
+						"Card"
 					]
 				},
 				{
@@ -16481,8 +16474,7 @@
 					"names": [
 						"Card",
 						"Flex",
-						"Button",
-						"formatCurrency"
+						"Button"
 					]
 				},
 				{
@@ -16510,7 +16502,7 @@
 				"`<BarChart` inside `<Card full>`",
 				"One series `{ name: 'Revenue', data: [38400, 54200, 71600, 89800] }`",
 				"`categories={['Q1', 'Q2', 'Q3', 'Q4']}`",
-				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
+				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
 				"`height=\"300px\"`"
 			],
 			"tags": [
@@ -16573,8 +16565,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card",
-						"formatCurrency"
+						"Card"
 					]
 				},
 				{
@@ -16600,7 +16591,7 @@
 			"use": "Animating a score or health metric on load and pairing it with a verdict label.",
 			"spec": [
 				"`let value = $state(0)` incremented in `onMount` by `Math.min(value + 2, 94)` every 40 ms via `setInterval`",
-				"`<GaugeChart {value} variant=\"ring\"` with `height=\"200px\"`",
+				"`<GaugeChart label=\"Goal progress\" {value} variant=\"ring\"` with `height=\"260px\"`",
 				"`formatter={(v) => String(Math.round(v))}` rounds the displayed number",
 				"`const label = $derived(value < 40 ? 'Needs work' : value <= 70 ? 'Good' : 'Excellent')`",
 				"`<Stack gap=\"3\">` stacks the gauge above `<p class=\"label\">{label}</p>`",
@@ -16696,7 +16687,7 @@
 			"use": "Letting users tune a percentage or score and see the gauge respond live.",
 			"spec": [
 				"`let value = $state(65)` shared by gauge and slider",
-				"`<GaugeChart {value} variant=\"ring\" height=\"260px\" />`",
+				"`<GaugeChart label=\"Storage used\" {value} variant=\"ring\" height=\"260px\" />`",
 				"`<Slider bind:value min={0} max={100} step={1} />`",
 				"`<Stack gap=\"5\">` stacks gauge and slider inside `<Card full>`"
 			],
@@ -16881,7 +16872,7 @@
 			"spec": [
 				"`const zones: GaugeZone[]` with 3 entries: `{ until: 0.5, color: 'success' }`, `{ until: 0.8, color: 'warning' }`, `{ until: 1, color: 'error' }`",
 				"`const metrics` with 3 items: CPU `67`, Memory `82`, Disk `45`, fields `label` and `value`",
-				"`{#each metrics as m}` renders `<GaugeChart value={m.value} {zones} height=\"96px\" />`",
+				"`{#each metrics as m}` renders `<GaugeChart label=\"Health score\" value={m.value} {zones} height=\"200px\" />`",
 				"Each gauge sits in its own `<Card>` inside a `<Grid class=\"gauges\" gap=\"4\">` whose columns follow its own width"
 			],
 			"tags": [
@@ -16974,7 +16965,7 @@
 			"summary": "A calendar heatmap of daily commit counts from 2026-01-01 to 2026-09-15.",
 			"use": "Showing activity over a year, like contributions, logins or deploys per day.",
 			"spec": [
-				"`<HeatmapChart variant=\"calendar\"`",
+				"`<HeatmapChart label=\"Activity by day\" variant=\"calendar\"`",
 				"`data` is `CalendarHeatmapPoint[]` built with `Array.from({ length: 258 }` as `[ 'YYYY-MM-DD', value ]` pairs",
 				"`range={['2026-01-01', '2026-09-15']}`",
 				"`tooltipFormatter={(v) => `${v} commits`}`",
@@ -17066,7 +17057,7 @@
 			"summary": "A matrix heatmap of task counts by hour of day (24 columns) and weekday (7 rows).",
 			"use": "Spotting busy periods in a day-by-hour grid, like support load or traffic.",
 			"spec": [
-				"`<HeatmapChart variant=\"matrix\"`",
+				"`<HeatmapChart label=\"Traffic by day and hour\" variant=\"matrix\"`",
 				"`matrixData` is `MatrixHeatmapPoint[]` of `[h, d, Math.max(0, Math.min(10, v))]` triples, 24 hours by 7 days",
 				"`xCategories={hours}` built from `String(i).padStart(2, '0') + ':00'` (24 labels)",
 				"`yCategories={days}` with `'Mon'` to `'Sun'`",
@@ -17163,7 +17154,7 @@
 				"Two `<Button` elements with `size=\"sm\"` labelled 2026 and 2025, `variant={year === 2026 ? 'filled' : 'glass'}` and `variant={year === 2025 ? 'filled' : 'glass'}`",
 				"`onclick={() => (year = 2026)}` and `onclick={() => (year = 2025)}`",
 				"`data` holds `gen(2026, 258, 1.4)` and `gen(2025, 365, 2.1)`",
-				"`<HeatmapChart variant=\"calendar\" data={data[year]} range={ranges[year]}`",
+				"`<HeatmapChart label=\"Activity by day\" variant=\"calendar\" data={data[year]} range={ranges[year]}`",
 				"`tooltipFormatter={(v) => `${v} commits`}` and `height=\"160px\"`"
 			],
 			"tags": [
@@ -17264,7 +17255,7 @@
 				"`revenue` has 9 values from `42000` to `112000`",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
 				"`area` prop",
-				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
+				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
 				"`height=\"360px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17327,8 +17318,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card",
-						"formatCurrency"
+						"Card"
 					]
 				},
 				{
@@ -17356,7 +17346,7 @@
 				"`<LineChart` with 3 series: `{ name: 'Revenue', data: revenue }`, `{ name: 'Expenses', data: expenses }`, `{ name: 'Profit', data: profit }`",
 				"`const profit = revenue.map((r, i) => r - expenses[i])` derives the third series",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
-				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
+				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
 				"`height=\"300px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17419,8 +17409,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card",
-						"formatCurrency"
+						"Card"
 					]
 				},
 				{
@@ -17448,7 +17437,7 @@
 				"`<LineChart` with one series `{ name: 'Revenue', data: revenue }`",
 				"`revenue` has 9 values from `42000` to `112000`",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
-				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
+				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
 				"`height=\"300px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17511,8 +17500,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card",
-						"formatCurrency"
+						"Card"
 					]
 				},
 				{
@@ -17605,8 +17593,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card",
-						"formatCurrency"
+						"Card"
 					]
 				},
 				{
@@ -17634,8 +17621,8 @@
 				"`<KpiGrid>` with 4 `<KpiCard`: Revenue `$118k`, Users `94.2k`, Growth `34%`, Uptime `99.9%`, each with a `trend` and an `icon`",
 				"`<LineChart` with 2 series Revenue and Expenses, `area`, `height=\"280px\"`",
 				"Two-column `<Grid columns={{ base: 1, md: 2 }} gap=\"4\">`: `<BarChart` with 4 series and `stacked`, and `<PieChart` with 5 items and `donut`",
-				"`<ScatterChart series={[{ name: 'Accounts', data: scatter }]}` with 60 points, `yName=\"Conversion %\"` and `yFormatter`",
-				"Second `<Grid columns={{ base: 1, md: 2 }} gap=\"4\">`: `<HeatmapChart variant=\"calendar\"` with `range={['2026-03-01', '2026-09-18']}` and `<GaugeChart value={84} label=\"Score\"`",
+				"`<ScatterChart label=\"Deals by value\" series={[{ name: 'Accounts', data: scatter }]}` with 60 points, `yName=\"Conversion %\"` and `yFormatter`",
+				"Second `<Grid columns={{ base: 1, md: 2 }} gap=\"4\">`: `<HeatmapChart label=\"Activity by hour\" variant=\"calendar\"` with `range={['2026-03-01', '2026-09-18']}` and `<GaugeChart value={84} label=\"Score\"`",
 				"`<RadarChart` with 5 `indicators` (Speed, Quality, Reliability, Innovation, Support, `max: 100`) and series Team A and Team B"
 			],
 			"tags": [
@@ -17727,8 +17714,7 @@
 						"Grid",
 						"KpiCard",
 						"KpiGrid",
-						"Stack",
-						"formatCurrency"
+						"Stack"
 					]
 				},
 				{
@@ -17764,7 +17750,7 @@
 				"`{#each quarters as q}` renders `<Chip label={q} selected={selected === q}` with `variant=\"brand\"` and `size=\"sm\"`",
 				"`onclick={() => (selected = q)}` changes the quarter",
 				"`qData` has 4 items per quarter: Cloud, Enterprise, SaaS, Other",
-				"`<PieChart {data} donut height=\"300px\" />` inside `<Card full>`"
+				"`<PieChart label=\"Share by channel\" {data} donut height=\"300px\" />` inside `<Card full>`"
 			],
 			"tags": [
 				"pie-chart",
@@ -17859,7 +17845,7 @@
 			"summary": "A donut chart with a total value and caption shown in the centre.",
 			"use": "Summarising a total inside the donut, like total revenue split by category.",
 			"spec": [
-				"`<PieChart data={marketData} donut`",
+				"`<PieChart label=\"Share by category\" data={marketData} donut`",
 				"`centerLabel={{ value: '$2.4M', label: 'Total Revenue' }}`",
 				"`marketData` has 5 items: Cloud Services `38`, Enterprise SW `24`, SaaS Tools `18`, Infrastructure `12`, Other `8`",
 				"`height=\"300px\"` inside `<Card full>`"
@@ -17949,7 +17935,7 @@
 			"summary": "A donut chart of market share split across five categories.",
 			"use": "Showing the proportional split of a total, such as revenue by product line.",
 			"spec": [
-				"`<PieChart data={marketData} donut height=\"300px\" />`",
+				"`<PieChart label=\"Share by category\" data={marketData} donut height=\"300px\" />`",
 				"`marketData` has 5 items with `value` and `name`: Cloud Services `38`, Enterprise SW `24`, SaaS Tools `18`, Infrastructure `12`, Other `8`",
 				"Wrapped in `<Card full>`"
 			],
@@ -18037,7 +18023,7 @@
 			"summary": "A Nightingale rose chart of six product areas, using the rose prop on PieChart.",
 			"use": "Comparing category sizes in a rose layout instead of a plain pie.",
 			"spec": [
-				"`<PieChart data={roseData} rose height=\"340px\" />`",
+				"`<PieChart label=\"Sales by region\" data={roseData} rose height=\"340px\" />`",
 				"`roseData` has 6 items with `value` and `name`: Analytics `72`, Automation `58`, Security `45`, Integrations `38`, Storage `30`, Support `22`",
 				"Wrapped in `<Card full>`"
 			],
@@ -18218,7 +18204,7 @@
 			"spec": [
 				"`let dims = $state([88, 92, 76, 85, 94, 79])` holds the six scores",
 				"`const series = $derived([{ name: 'My team', values: [...dims] }])`",
-				"`<RadarChart {indicators} {series} height=\"220px\" />`",
+				"`<RadarChart label=\"Skills compared\" {indicators} {series} height=\"220px\" />`",
 				"`{#each DIMS as dim, i}` renders one `<Slider value={dims[i]} min={0} max={100} step={1}`",
 				"`onchange={(v) => { dims[i] = v[0]; }}` writes back the first slider value",
 				"Each row shows the dimension name and `{dims[i]}` in a `<Flex justify=\"between\">`"
@@ -18321,7 +18307,7 @@
 			"use": "Showing a single score profile across several attributes.",
 			"spec": [
 				"`const indicators` maps 6 names (Speed, Quality, Reliability, Innovation, Support, Coverage) to `{ name, max: 100 }`",
-				"`<RadarChart {indicators} series={[{ name: 'Team Alpha', values: [88, 92, 76, 85, 94, 79] }]}`",
+				"`<RadarChart label=\"Product scores\" {indicators} series={[{ name: 'Team Alpha', values: [88, 92, 76, 85, 94, 79] }]}`",
 				"`height=\"340px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -18409,7 +18395,7 @@
 			"summary": "A scatter plot of 80 generated points in a single Data points series.",
 			"use": "Exploring the relationship between two numeric variables, such as traffic and conversion.",
 			"spec": [
-				"`<ScatterChart series={[{ name: 'Data points', data }]}`",
+				"`<ScatterChart label=\"Price against demand\" series={[{ name: 'Data points', data }]}`",
 				"`data` is 80 `[number, number]` pairs from `Array.from({ length: 80 }`",
 				"`yName=\"Conversion %\"`",
 				"`yFormatter={(v) => `${v.toFixed(1)}%`}`",
@@ -18502,7 +18488,7 @@
 			"spec": [
 				"`data` is 50 `[number, number, number]` triples from `Array.from({ length: 50 }`",
 				"The third value of each point is the bubble size",
-				"`<ScatterChart series={[{ name: 'Accounts', data }]}`",
+				"`<ScatterChart label=\"Deals by size\" series={[{ name: 'Accounts', data }]}`",
 				"`yName=\"Conversion %\"` and `yFormatter={(v) => `${v.toFixed(1)}%`}`",
 				"`height=\"340px\"` inside `<Card full>`"
 			],
@@ -18594,7 +18580,7 @@
 				"`const series: ScatterSeries[]` with 3 entries: `'Premium'`, `'Standard'`, `'Free'`",
 				"Each series uses `cluster(30,` to generate 30 `[number, number]` points",
 				"`color` is optional on a series, omitted here so the palette assigns one per series",
-				"`<ScatterChart {series} yName=\"Conversion %\"` with `yFormatter={(v) => `${v.toFixed(1)}%`}`",
+				"`<ScatterChart label=\"Customer clusters\" {series} yName=\"Conversion %\"` with `yFormatter={(v) => `${v.toFixed(1)}%`}`",
 				"`height=\"340px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -18779,7 +18765,7 @@
 				"`kpis` has 4 items: Monthly Revenue `$112k`, Active Users `24.8k`, Churn Rate `2.3%`, Avg Session `4m 12s`",
 				"Each item has `label`, `value`, `change`, `trend` and 9 `data` values",
 				"`<Sparkline data={k.data} trend={k.trend} height=\"32px\" />`",
-				"`<Grid class=\"kpis\" gap=\"4\">` with each KPI in `<Card>`",
+				"`<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap=\"4\">` with each KPI in `<Card>`",
 				"`up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text"
 			],
 			"tags": [
@@ -18882,7 +18868,7 @@
 				"`const metrics = $derived([` maps to labels CPU, Memory, Network",
 				"`{m.data[m.data.length - 1].toFixed(0)}%` shows the latest value",
 				"`<Sparkline data={m.data} height=\"40px\" />` in a `<Card>`",
-				"`<Grid class=\"micro\" gap=\"4\">` holds the 3 cards"
+				"`<Grid columns={{ base: 1, sm: 3 }} gap=\"4\">` holds the 3 cards"
 			],
 			"tags": [
 				"sparkline",
@@ -20388,7 +20374,7 @@
 			"spec": [
 				"`<TabsList fade>` over `{#each sections as s (s)}` producing `TabsTrigger` items",
 				"`const sections` has 7 labels: General, Billing, Members, Webhooks, Security, Integrations, Danger zone",
-				"`<Tabs value=\"general\">` starts on the first tab",
+				"`<Tabs value=\"integrations\">` starts on the sixth tab",
 				"Values come from `const key = (s: string) => s.toLowerCase().replace(' ', '-')`",
 				"Wrapper is `.wrap` with `max-width: 360px`"
 			],
@@ -22477,8 +22463,7 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"MotionStage",
-						"MotionCtx",
-						"formatNumber"
+						"MotionCtx"
 					]
 				}
 			],
@@ -22824,7 +22809,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Count up: a number counts from zero and eases into its total\"` and `loop={3200}`",
 				"`const DURATION = 1400` with `1 - 2 ** (-10 * t)` as the easeOutExpo curve",
-				"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `formatNumber(n)` formats the digits",
+				"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `toLocaleString('en-US')` formats the digits",
 				"`role=\"img\"` with `aria-label` states the final total once; the counting `<span aria-hidden=\"true\">` is decoration",
 				"The `Button` `onclick` calls `run()`: pressing Count again is the takeover and re-runs the count on demand",
 				"Under reduced motion the attachment sets `n = target` and no frame loop starts"
@@ -22909,8 +22894,7 @@
 					"names": [
 						"Button",
 						"MotionStage",
-						"MotionCtx",
-						"formatNumber"
+						"MotionCtx"
 					]
 				}
 			],
@@ -23676,7 +23660,7 @@
 			"use": "KPI headers, report sections and pricing pages where a number and its trend should build as the reader reaches them.",
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={5000}`: autoplay scrolls the container, a wheel or touch scroll takes over",
-				"The counter text is `Math.round(TOTAL * v)` formatted with `formatNumber`; `v` is `el.scrollTop / max` (text cannot be scroll-driven in CSS)",
+				"The counter text is `Math.round(TOTAL * v)` formatted with `Intl.NumberFormat('en-US')`; `v` is `el.scrollTop / max` (text cannot be scroll-driven in CSS)",
 				"The line has `pathLength=\"1\"` and `stroke-dasharray: 1`; `stroke-dashoffset` goes from `1` to `0` (`calc(1 - var(--p))`)",
 				"Native: `animation-timeline: scroll(nearest block)` with `@keyframes draw`, inside `@supports (animation-timeline: scroll())`; otherwise a `scroll` listener writes `--p`",
 				"Autoplay scrolls in `2800` ms with an ease-out cubic",
@@ -23764,8 +23748,7 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"MotionStage",
-						"MotionCtx",
-						"formatNumber"
+						"MotionCtx"
 					]
 				}
 			],
@@ -24921,8 +24904,7 @@
 					"names": [
 						"Button",
 						"MotionStage",
-						"MotionCtx",
-						"formatCurrency"
+						"MotionCtx"
 					]
 				}
 			],
@@ -25477,8 +25459,7 @@
 					"names": [
 						"Chip",
 						"MotionStage",
-						"MotionCtx",
-						"formatCurrency"
+						"MotionCtx"
 					]
 				}
 			],
@@ -28224,8 +28205,7 @@
 						"TableRow",
 						"TableGroupRow",
 						"TableSortHeader",
-						"Checkbox",
-						"formatCurrency"
+						"Checkbox"
 					]
 				}
 			],
@@ -30013,7 +29993,7 @@
 				"`<Kanban`",
 				"`label=\"Deals pipeline\"`",
 				"`{#snippet summary(column)}`",
-				"`money(`",
+				"`money.format(`",
 				"`c.items.reduce(`"
 			],
 			"tags": [
@@ -30086,8 +30066,7 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Kanban",
-						"KanbanColumn",
-						"formatCurrency"
+						"KanbanColumn"
 					]
 				}
 			],
@@ -36194,8 +36173,7 @@
 						"Kanban",
 						"PageShell",
 						"KanbanColumn",
-						"KanbanMove",
-						"formatCurrency"
+						"KanbanMove"
 					]
 				}
 			],
@@ -37427,8 +37405,7 @@
 						"PropertyRow",
 						"Select",
 						"TextField",
-						"toast",
-						"formatCurrency"
+						"toast"
 					]
 				}
 			],
@@ -38181,8 +38158,7 @@
 						"MessageRow",
 						"TypingIndicator",
 						"VirtualList",
-						"VirtualListHandle",
-						"formatDate"
+						"VirtualListHandle"
 					]
 				}
 			],
@@ -38457,8 +38433,7 @@
 						"EmojiButton",
 						"groupMessages",
 						"IconButton",
-						"MessageRow",
-						"formatDate"
+						"MessageRow"
 					]
 				}
 			],
@@ -39555,8 +39530,7 @@
 						"EmptyState",
 						"Kanban",
 						"Screen",
-						"KanbanColumn",
-						"formatCurrency"
+						"KanbanColumn"
 					]
 				},
 				{
@@ -40679,8 +40653,7 @@
 					"names": [
 						"Badge",
 						"CopyText",
-						"SimpleTable",
-						"formatNumber"
+						"SimpleTable"
 					]
 				}
 			],
@@ -41636,8 +41609,7 @@
 						"Button",
 						"Drawer",
 						"PropertyList",
-						"PropertyRow",
-						"formatCurrency"
+						"PropertyRow"
 					]
 				},
 				{
@@ -42945,7 +42917,7 @@
 			"title": "A conversation",
 			"description": "Approve the refund, then ask one of the suggestions.",
 			"summary": "A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word.",
-			"use": "The parts by hand. A whole AI chat: AgentChat of @codeatlasdev/ui/chat, recipe ai-assistant-chat.",
+			"use": "A chat with a model that acts for the person and has to show what it did and ask first.",
 			"spec": [
 				"`ApprovalCard` holds the refund: Approve runs it, Deny leaves everything as it was",
 				"`Reasoning`, `ToolTrace` and `Sources` fold what the person does not need to read",

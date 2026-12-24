@@ -3,7 +3,7 @@ Element: #209 Rose chart (charts/pie)
 What it shows: A Nightingale rose chart of six product areas, using the rose prop on PieChart.
 When to use: Comparing category sizes in a rose layout instead of a plain pie.
 Spec:
-- `<PieChart data={roseData} rose height="340px" />`
+- `<PieChart label="Sales by region" data={roseData} rose height="340px" />`
 - `roseData` has 6 items with `value` and `name`: Analytics `72`, Automation `58`, Security `45`, Integrations `38`, Storage `30`, Support `22`
 - Wrapped in `<Card full>`
 Tags: pie-chart, rose, nightingale, categories, card
@@ -25,4 +25,4 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/pie#rose-chart
   ];
 </script>
 
-<Card full><PieChart data={roseData} rose height="340px" /></Card>
+<Card full><PieChart label="Sales by region" data={roseData} rose height="340px" /></Card>

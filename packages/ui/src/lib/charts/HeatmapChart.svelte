@@ -36,6 +36,8 @@
 		max?: number;
 		tooltipFormatter?: (value: number) => string;
 		height?: string;
+		/** Accessible name of the picture and caption of its table. */
+		label?: string;
 		class?: string;
 	}
 
@@ -70,6 +72,7 @@
 		return withChartTheme({
 			tooltip: {
 				trigger: "item",
+				valueFormatter: (v) => write(v as number),
 				formatter: (p: any) => {
 					const [day, v] = p.value;
 					return tooltipText(day, [write(v)]);
@@ -135,6 +138,7 @@
 			},
 			tooltip: {
 				trigger: "item",
+				valueFormatter: (v) => write(v as number),
 				formatter: (p: any) => {
 					const [x, y, v] = p.value;
 					return tooltipText(`${yCategories[y] ?? y} · ${xCategories[x] ?? x}`, [write(v)]);
@@ -184,4 +188,4 @@
 	});
 </script>
 
-<ChartCanvas {...rest} {option} {height} class={className} />
+<ChartCanvas readable {...rest} {option} {height} class={className} />

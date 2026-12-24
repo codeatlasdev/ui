@@ -1,0 +1,28 @@
+---
+title: OrgChart
+description: "People hierarchy from a flat list. Use it for who reports to whom."
+group: Display
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import OrgChartExample from "~/components/examples/OrgChartExample.svelte";
+import OrgChartExampleSrc from "~/components/examples/OrgChartExample.svelte?raw";
+
+<Demo title="From a flat list" description="Cards with lines when wide, an indented list when narrow." src={OrgChartExampleSrc}><OrgChartExample client:visible /></Demo>
+
+Pass rows with an id and the id of the one above. Unknown parents become roots and a cycle is cut, so bad data never hangs the page. The chart scrolls, drags with a mouse, and has zoom and Fit. It is a `tree`: arrows move (in the chart: up to the manager, down to a report, sideways between peers), Enter chooses. For a text hierarchy such as files, use [TreeView](/docs/navigation/tree-view/).
+
+Tokens: `--ca-org-card-width`, `--ca-org-height`.
+
+<Props for="OrgChart" rows={[
+  { name: "nodes", type: "T[]", description: "The flat list." },
+  { name: "getId", type: "(item: T) => string", description: "Id of a row." },
+  { name: "parentId", type: "(item: T) => string | null | undefined", description: "Id of the one above." },
+  { name: "node", type: "Snippet<[T]>", description: "Inside of a card." },
+  { name: "label", type: "string", description: "Accessible name." },
+  { name: "expanded", type: "string[]", description: "Bindable ids with reports shown. Default: all." },
+  { name: "onselect", type: "(item: T) => void", description: "A card was chosen." },
+  { name: "layout", type: "'auto' | 'chart' | 'list'", default: "'auto'", description: "auto picks by width." },
+  { name: "loading", type: "boolean", default: "false", description: "Placeholder cards." },
+  { name: "empty", type: "Snippet", description: "Shown with no rows." },
+]} />
