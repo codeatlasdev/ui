@@ -3,6 +3,7 @@
    * `Kanban overview`: a chip per column above the desktop board (colour, name, count). A chip scrolls the board
    * to its column; the current one follows the scroll. One Tab stop, walked with the arrows. Styled by `kanban.css`.
    */
+  import { safeColor } from '../../utils/safe-color.js';
   import { rovingFocus } from '../../primitives/index.js';
   import { revealInStrip } from '../../utils/reveal-in-strip.js';
 
@@ -78,7 +79,7 @@
       data-active={current === c.id ? '' : undefined}
       onclick={() => go(c.id)}
     >
-      <span class="ca-kanban__dot" style:--ca-kanban-color={c.color} aria-hidden="true"></span>
+      <span class="ca-kanban__dot" style:--ca-kanban-color={safeColor(c.color, 'Kanban')} aria-hidden="true"></span>
       <span class="ca-kanban__tab-label">{c.label}</span>
       <span class="ca-kanban__count">{count(c)}</span>
     </button>

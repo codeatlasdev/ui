@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { Monitor, Moon, Sun } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
@@ -100,12 +101,11 @@
     { value: 'dark' as const, label: t().accountMenu.dark, icon: Moon },
     { value: 'system' as const, label: t().accountMenu.system, icon: Monitor },
   ]);
-
   function pick(item: AccountMenuItem) {
     if (item.onclick) item.onclick();
     else if (item.href) {
-      if (onNavigate) onNavigate(item.href);
-      else location.assign(item.href);
+      const href = linkUrl(item.href, 'AccountMenu');
+      if (href) (onNavigate ?? ((to: string) => location.assign(to)))(href);
     }
   }
   /** A plain click on a sheet link goes to the router; a modified one opens the browser's tab. */
@@ -150,7 +150,7 @@
           {#each items as item}
             <li>
               {#if item.href && !item.onclick}
-                <a class="ca-account-menu__row" href={item.href} onclick={(e) => link(e, item)}>
+                <a class="ca-account-menu__row" href={linkUrl(item.href, 'AccountMenu')} onclick={(e) => link(e, item)}>
                   {#if item.icon}<item.icon size={22} />{/if}
                   <span>{item.label}</span>
                 </a>

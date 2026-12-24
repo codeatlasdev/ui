@@ -57,7 +57,7 @@
 					type: "sankey",
 					left: 12,
 					// Room for the names after the last column, about 7px a letter.
-					right: Math.min(140, Math.max(0, ...names.map((n) => n.length)) * 7 + 12),
+					right: Math.min(140, names.reduce((w, n) => Math.max(w, n.length), 0) * 7 + 12),
 					top: 12,
 					bottom: 12,
 					nodeGap: 10,

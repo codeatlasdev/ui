@@ -22,8 +22,8 @@ export function stripGeometry(
 	{ scale, axis }: { scale: StripScale; axis: StripAxis }
 ): StripGeometry {
 	// A target above every value still fits: it shares the scale of the side above the axis.
-	const maxA = Math.max(0, ...data.map((d) => Math.max(d.a, d.target ?? 0)));
-	const maxB = Math.max(0, ...data.map((d) => d.b ?? 0));
+	const maxA = data.reduce((n, d) => Math.max(n, d.a, d.target ?? 0), 0);
+	const maxB = data.reduce((n, d) => Math.max(n, d.b ?? 0), 0);
 	const shared = Math.max(maxA, maxB);
 	const of = (max: number) => (v: number | undefined) =>
 		v && v > 0 && max > 0 ? (Math.min(v, max) / max) * 100 : 0;

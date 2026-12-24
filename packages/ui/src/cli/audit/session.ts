@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { AuditBrowserPage } from "./browser.ts";
+import { onlyForOrigin } from "./scoped-headers.ts";
 import { AuditSetupError } from "./types.ts";
 
 /** A Playwright storage state: a file path, or the object `context.storageState()` returns. */
@@ -27,7 +28,6 @@ export interface AuditSession {
 /** What every context of a run is opened with, on top of its viewport and scheme. */
 export interface SessionContext {
 	storageState?: StorageState;
-	extraHTTPHeaders?: Record<string, string>;
 }
 
 interface LoginContext {
@@ -93,14 +93,13 @@ export async function sessionContext(
 	open: (extra: SessionContext) => Promise<LoginContext>
 ): Promise<SessionContext> {
 	if (!session) return {};
-	const base: SessionContext = {
-		...(session.storageState ? { storageState: session.storageState } : {}),
-		...(session.headers ? { extraHTTPHeaders: session.headers } : {}),
-	};
+	const base: SessionContext = session.storageState ? { storageState: session.storageState } : {};
 	if (!session.login) return base;
 	const ctx = await open(base);
 	try {
-		await session.login(await ctx.newPage(), { url });
+		const page = await ctx.newPage();
+		await onlyForOrigin(page, session.headers, new URL(url).origin);
+		await session.login(page, { url });
 		return { ...base, storageState: await ctx.storageState() };
 	} catch (e) {
 		throw new AuditSetupError(

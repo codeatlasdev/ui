@@ -215,7 +215,7 @@ export function defineBlocks<const S extends Readonly<Record<string, BlockDef>>>
 		validate(blocks) {
 			const issues: BlockIssue[] = [];
 			blocks.forEach((b, index) => {
-				const def = schema[b.type];
+				const def = Object.hasOwn(schema, b.type) ? schema[b.type] : undefined;
 				const at = (
 					path: string,
 					code: BlockIssue["code"],

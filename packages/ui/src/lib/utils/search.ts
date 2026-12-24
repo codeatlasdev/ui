@@ -1,3 +1,5 @@
+import { devWarn } from "./dev-warn.js";
+
 /** Lowercases and strips diacritics so "São", "SAO" and "sao" compare equal: `foldText("Açúcar")` is `"acucar"`. */
 export const foldText = (text: string): string =>
 	text
@@ -17,6 +19,8 @@ export interface SearchItemsOptions<T> {
 }
 
 const BREAK = /[\s\p{P}\p{S}]/u;
+/** Words of a query that are matched: far past a typed one, and each costs a pass over every item. */
+const MAX_WORDS = 64;
 /** Folded, with every run of whitespace a single space. */
 const squash = (s: string) => foldText(s).replace(/\s+/g, " ").trim();
 
@@ -32,8 +36,16 @@ function tier(field: string, term: string): number {
 	return best;
 }
 
-/** `fields` and `query` are squashed, `query` is not empty. */
-function score(fields: readonly string[], query: string): number {
+/** The words of a squashed query, the first `MAX_WORDS` of them. */
+function words(query: string): string[] {
+	const all = query.split(" ");
+	if (all.length <= MAX_WORDS) return all;
+	devWarn("search-words", `searchItems: only the first ${MAX_WORDS} words of a query are matched.`);
+	return all.slice(0, MAX_WORDS);
+}
+
+/** `fields` and `query` are squashed, `query` is not empty; `terms` are its words. */
+function score(fields: readonly string[], query: string, terms: readonly string[]): number {
 	// The whole query as a phrase: 4 when a field equals it, else its tier. `first` is the field that scored.
 	let phrase = 0;
 	let first = -1;
@@ -45,7 +57,6 @@ function score(fields: readonly string[], query: string): number {
 		}
 	});
 	// Every word must match some field. Without a phrase, `first` is the earliest field any word matched.
-	const terms = query.split(" ");
 	let sum = 0;
 	for (const term of terms) {
 		let best = 0;
@@ -67,6 +78,7 @@ const fieldText = (value: unknown) => (value == null ? "" : squash(String(value)
  * Relevance of `query` in `text` (one field, or several, most important first), ignoring accents and case;
  * 0 when it does not match. Every word of the query must appear in some field. A higher score is a better
  * match: compare scores, never rely on their values. `searchScore("Pão de açúcar", "acucar") > 0`.
+ * Only the first 64 words of a query are matched.
  */
 export function searchScore(
 	text: string | readonly (string | null | undefined)[],
@@ -75,7 +87,7 @@ export function searchScore(
 	const q = squash(query);
 	if (q === "") return 0;
 	const fields: readonly unknown[] = typeof text === "string" ? [text] : text;
-	return score(fields.map(fieldText), q);
+	return score(fields.map(fieldText), q, words(q));
 }
 
 /**
@@ -94,10 +106,11 @@ export function searchItems<T>(
 	if (q === "") return items.slice(0, limit);
 	const read = (item: T, key: SearchKey<T>): unknown =>
 		typeof key === "function" ? key(item) : item[key];
+	const terms = words(q);
 	const hits: { item: T; score: number }[] = [];
 	for (const item of items) {
 		const values = keys ? keys.map((key) => read(item, key)) : [item];
-		const s = score(values.map(fieldText), q);
+		const s = score(values.map(fieldText), q, terms);
 		if (s > 0) hits.push({ item, score: s });
 	}
 	return hits

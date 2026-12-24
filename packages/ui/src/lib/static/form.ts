@@ -7,7 +7,7 @@
 
 import { escapeHtml } from "../utils/html.js";
 import { words } from "./common.js";
-import { attrs, el, type Rich, rich } from "./html.js";
+import { attrs, el, type Rich, rich, safeUrl } from "./html.js";
 
 type FieldKind = "text" | "email" | "tel" | "number" | "url" | "date" | "textarea" | "select";
 
@@ -54,6 +54,7 @@ export interface FormFieldOptions {
 export function formField(o: FormFieldOptions): string {
 	const kind = o.kind ?? "text";
 	const id = `f-${o.name}`;
+	const attrId = escapeHtml(id);
 	const descId = o.description ? `${id}-desc` : undefined;
 	const m = words(o.locale);
 	const common = {
@@ -76,11 +77,11 @@ export function formField(o: FormFieldOptions): string {
 						)
 						.join("")}</select>`
 				: `<input class="ca-sform__control"${attrs({ ...common, value: o.value, placeholder: o.placeholder })}>`;
-	return `<div class="ca-sform__field${o.class ? ` ${escapeHtml(o.class)}` : ""}"><label class="ca-sform__label" for="${id}">${escapeHtml(o.label)}${
+	return `<div class="ca-sform__field${o.class ? ` ${escapeHtml(o.class)}` : ""}"><label class="ca-sform__label" for="${attrId}">${escapeHtml(o.label)}${
 		o.optional && !o.required
 			? ` <span class="ca-sform__optional">(${escapeHtml(m.optional)})</span>`
 			: ""
-	}</label>${control}${descId ? `<p class="ca-sform__hint" id="${descId}">${escapeHtml(o.description as string)}</p>` : ""}</div>`;
+	}</label>${control}${descId ? `<p class="ca-sform__hint" id="${attrId}-desc">${escapeHtml(o.description as string)}</p>` : ""}</div>`;
 }
 
 /** A checkbox with its label: a 24px box in a 44px row. */
@@ -91,7 +92,7 @@ export function formCheckbox(o: {
 	required?: boolean;
 }): string {
 	const id = `f-${o.name}`;
-	return `<div class="ca-sform__field ca-sform__field--check"><input class="ca-sform__check" type="checkbox"${attrs({ id, name: o.name, value: o.value, required: o.required })}><label for="${id}">${rich(o.label)}</label></div>`;
+	return `<div class="ca-sform__field ca-sform__field--check"><input class="ca-sform__check" type="checkbox"${attrs({ id, name: o.name, value: o.value, required: o.required })}><label for="${escapeHtml(id)}">${rich(o.label)}</label></div>`;
 }
 
 export interface StaticFormOptions {
@@ -112,7 +113,7 @@ export function staticForm(o: StaticFormOptions): string {
 	return `${el(
 		"form",
 		`ca-sform${o.class ? ` ${o.class}` : ""}`,
-		{ action: o.action, method: o.method ?? "post", "aria-label": o.label },
+		{ action: safeUrl(o.action), method: o.method ?? "post", "aria-label": o.label },
 		`${o.hidden ?? ""}${o.fields.join("")}<button class="ca-mk-btn ca-mk-btn--primary ca-sform__submit" type="submit">${escapeHtml(o.submit)}</button><p class="ca-sform__status" data-ca-form-status tabindex="-1"></p>`
 	)}`;
 }

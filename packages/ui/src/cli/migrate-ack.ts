@@ -3,8 +3,9 @@
  * `.codeatlas/migrations-ack.json`, and later runs (and `--strict`) leave them out. Commit the file: it is the
  * team's record of what was checked. Ids carry their major (`v5-…`), so one list serves every upgrade.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { writeInside } from "./paths.ts";
 
 export const ACK_FILE = ".codeatlas/migrations-ack.json";
 
@@ -42,8 +43,8 @@ export function writeAck(
 		return `--ack: no migration entry ${unknown.join(", ")} (the ids are in MIGRATION.md and the report, e.g. v5-segmented-sizing-auto)`;
 	const all = [...new Set([...readAck(cwd), ...ids])].sort();
 	const file = join(cwd, ACK_FILE);
-	mkdirSync(dirname(file), { recursive: true });
-	writeFileSync(
+	writeInside(
+		cwd,
 		file,
 		`${JSON.stringify({ version: 1, acknowledged: all } satisfies AckFile, null, "\t")}\n`
 	);

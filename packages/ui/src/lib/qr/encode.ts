@@ -4,6 +4,8 @@
 // alphanumeric and UTF-8 byte mode (picked from the text), error correction L/M/Q/H with
 // Reed-Solomon over GF(256), the eight masks scored by the standard's four penalty rules.
 
+import { pickMode, segmentBits, segmentLength } from "./segment.js";
+
 export type QrEcc = "L" | "M" | "Q" | "H";
 
 export interface QrOptions {
@@ -28,6 +30,9 @@ export interface QrMatrix {
 	/** Is the module at column `x`, row `y` dark? Outside the square is light (the quiet zone). */
 	get(x: number, y: number): boolean;
 }
+
+/** Digits, in version 40 at level L: the most any text can hold. */
+const MAX_CHARS = 7089;
 
 export class QrError extends Error {
 	constructor(message: string) {
@@ -81,8 +86,6 @@ const BLOCKS = [
 	],
 ];
 
-const ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
-
 /** Modules left for data and error correction once every function pattern is drawn. */
 function rawModules(version: number): number {
 	let n = (16 * version + 128) * version + 64;
@@ -134,50 +137,6 @@ export function rsRemainder(data: ArrayLike<number>, degree: number): number[] {
 	return rem;
 }
 
-// ── Data: segment, pad ───────────────────────────────────────────────────────
-
-type Mode = "numeric" | "alphanumeric" | "byte";
-
-const MODE_BITS: Record<Mode, number> = { numeric: 0b0001, alphanumeric: 0b0010, byte: 0b0100 };
-
-function countBits(mode: Mode, version: number): number {
-	const tier = version < 10 ? 0 : version < 27 ? 1 : 2;
-	return { numeric: [10, 12, 14], alphanumeric: [9, 11, 13], byte: [8, 16, 16] }[mode][tier];
-}
-
-function pickMode(text: string): Mode {
-	if (/^[0-9]*$/.test(text)) return "numeric";
-	for (const ch of text) if (!ALNUM.includes(ch)) return "byte";
-	return "alphanumeric";
-}
-
-class Bits {
-	readonly bits: number[] = [];
-	push(value: number, length: number): void {
-		for (let i = length - 1; i >= 0; i--) this.bits.push((value >>> i) & 1);
-	}
-}
-
-function segmentBits(text: string, mode: Mode, bytes: Uint8Array, version: number): Bits {
-	const out = new Bits();
-	out.push(MODE_BITS[mode], 4);
-	const length = mode === "byte" ? bytes.length : text.length;
-	out.push(length, countBits(mode, version));
-	if (mode === "numeric") {
-		for (let i = 0; i < text.length; i += 3) {
-			const group = text.slice(i, i + 3);
-			out.push(Number(group), group.length * 3 + 1);
-		}
-	} else if (mode === "alphanumeric") {
-		for (let i = 0; i < text.length; i += 2) {
-			if (i + 1 < text.length)
-				out.push(ALNUM.indexOf(text[i]) * 45 + ALNUM.indexOf(text[i + 1]), 11);
-			else out.push(ALNUM.indexOf(text[i]), 6);
-		}
-	} else for (const b of bytes) out.push(b, 8);
-	return out;
-}
-
 /**
  * The data codewords of `text` (mode bits, count, payload, terminator and the 0xEC 0x11 padding) in the
  * smallest version that holds them. Exposed so the encoding can be checked against published examples.
@@ -189,13 +148,14 @@ export function qrData(
 	if (!(ECC_INDEX[ecc] >= 0)) throw new QrError(`ecc must be L, M, Q or H, got ${ecc}`);
 	if (!(minVersion >= 1 && maxVersion <= 40 && minVersion <= maxVersion))
 		throw new QrError(`versions must satisfy 1 <= minVersion <= maxVersion <= 40`);
+	// No mode holds more characters than this, so a longer text is refused without being read.
+	if (text.length > MAX_CHARS) throw tooLong(`${text.length} characters`, ecc, maxVersion);
 	const bytes = new TextEncoder().encode(text);
 	const mode = pickMode(text);
 	for (let version = minVersion; version <= maxVersion; version++) {
 		const capacity = dataCodewords(version, ecc) * 8;
-		const bits = segmentBits(text, mode, bytes, version);
-		if (bits.bits.length > capacity) continue;
-		const out = bits.bits;
+		if (segmentLength(text, mode, bytes, version) > capacity) continue;
+		const out = segmentBits(text, mode, bytes, version).bits;
 		for (let i = 0; i < 4 && out.length < capacity; i++) out.push(0);
 		while (out.length % 8) out.push(0);
 		const data: number[] = [];
@@ -207,10 +167,13 @@ export function qrData(
 		for (let pad = 0xec; data.length < capacity / 8; pad ^= 0xec ^ 0x11) data.push(pad);
 		return { version, data };
 	}
-	throw new QrError(
-		`the text (${bytes.length} bytes) does not fit in a QR code of error correction ${ecc} up to version ${maxVersion}`
-	);
+	throw tooLong(`${bytes.length} bytes`, ecc, maxVersion);
 }
+
+const tooLong = (length: string, ecc: QrEcc, maxVersion: number) =>
+	new QrError(
+		`the text (${length}) does not fit in a QR code of error correction ${ecc} up to version ${maxVersion}`
+	);
 
 /** Splits into blocks, adds the check codewords to each and interleaves them as the standard orders them. */
 export function interleave(data: number[], version: number, ecc: QrEcc): number[] {

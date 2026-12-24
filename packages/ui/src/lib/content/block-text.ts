@@ -56,11 +56,12 @@ export function blockText(
 	set: Pick<BlockSet<Readonly<Record<string, BlockDef>>>, "schema">,
 	labels?: BlockLabels
 ): string[] {
-	const def = set.schema[block.type];
+	const def = Object.hasOwn(set.schema, block.type) ? set.schema[block.type] : undefined;
 	if (!def) return [];
 	const out: string[] = [];
 	if (block.type === "callout" && labels) {
-		const label = labels.callout[str(block.tone)];
+		const tone = str(block.tone);
+		const label = Object.hasOwn(labels.callout, tone) ? labels.callout[tone] : "";
 		if (label) out.push(label);
 	}
 	for (const [name, f] of Object.entries(def.fields)) fieldText(f, block[name], out);

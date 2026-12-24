@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import SkipLink from '../SkipLink/SkipLink.svelte';
   import { routed } from '../../utils/route-link.js';
@@ -96,7 +97,6 @@
 
   const PANEL_FROM = { expanded: 840, md: 900, lg: 1200 } as const;
   const name = $derived(logoName ?? (brand ? undefined : 'CodeAtlas UI'));
-
   // The panel is hidden with CSS from the first paint, then unmounted while hidden once measured on the client, so a
   // map, video or image in it is never fetched on mobile. Server and first render keep it mounted: no mismatch.
   let panelShown = $state(true);
@@ -120,7 +120,7 @@
       {#if panelShown}{@render panel?.()}{/if}
     {:else}
       <div class="ca-auth__panel-inner">
-        <a href={logoHref} class="ca-auth__logo" onclick={routed()}>
+        <a href={linkUrl(logoHref, 'AuthLayout')} class="ca-auth__logo" onclick={routed()}>
           {#if brand}
             {@render brand()}
           {:else}
@@ -154,7 +154,7 @@
   {:else}
     <main class={['ca-auth__col', { 'ca-auth__col--start': align === 'start' }]} id="main" tabindex="-1">
       {#if mobileBrand}
-        <a href={logoHref} class="ca-auth__mobile-brand" onclick={routed()}>
+        <a href={linkUrl(logoHref, 'AuthLayout')} class="ca-auth__mobile-brand" onclick={routed()}>
           {#if brand}
             {@render brand()}
           {:else}

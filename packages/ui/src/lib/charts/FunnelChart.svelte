@@ -42,7 +42,7 @@
 
 	const palette = $derived(chartPalette(scope.el));
 	const ink = $derived(chartTokens(scope.el).textPrimary);
-	const widest = $derived(Math.max(0, ...data.map((d) => d.value)));
+	const widest = $derived(data.reduce((n, d) => Math.max(n, d.value), 0));
 	const option = $derived<EChartsOption>(
 		withChartTheme({
 			tooltip: { trigger: "item", valueFormatter: (v) => write(v as number) },

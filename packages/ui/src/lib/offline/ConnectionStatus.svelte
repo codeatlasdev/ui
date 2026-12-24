@@ -4,7 +4,7 @@
   import { offline } from '../i18n/groups/offline.js';
   import Alert from '../components/Alert/Alert.svelte';
   import Spinner from '../components/Spinner/Spinner.svelte';
-  import type { Outbox } from './outbox.svelte.js';
+  import type { Outbox } from './outbox-types.js';
 
   /** Other attributes go to the banner's root `<Alert>`, which forwards them to its element. */
   interface Props extends Omit<ComponentProps<typeof Alert>, 'severity' | 'variant' | 'role' | 'class' | 'children'> {

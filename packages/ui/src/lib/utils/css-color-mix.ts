@@ -18,10 +18,12 @@ function colorMix(t: string): ParsedColor | null {
 	const model = /^in\s+(oklab|srgb)$/i.exec(space ?? "")?.[1]?.toLowerCase();
 	if (!model || stops.length !== 2) return null;
 	const [a, b] = stops.map((s) => {
-		const pm = /^(.*?)(?:\s+(\d*\.?\d+)%)?$/s.exec(s);
+		// The last word, found without a pattern that walks every inner run of spaces or digits again.
+		const at = s.search(/\s\S*$/);
+		const pct = at < 0 ? null : /^(\d+(?:\.\d+)?|\.\d+)%$/.exec(s.slice(at + 1));
 		return {
-			color: pm ? evalColor(pm[1].trim()) : null,
-			pct: pm?.[2] === undefined ? undefined : Number.parseFloat(pm[2]),
+			color: evalColor(pct ? s.slice(0, at).trim() : s),
+			pct: pct ? Number.parseFloat(pct[1]) : undefined,
 		};
 	});
 	if (!a?.color || !b?.color) return null;

@@ -8,7 +8,7 @@
  *    the props it cannot rewrite safely (`onChange`, `onCheckedChange`, `asChild`, spreads).
  * Dry run unless `write`; running it twice changes nothing the second time.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import type * as TS from "typescript";
@@ -21,7 +21,7 @@ import {
 	type ReactImport,
 	type ReactReport,
 } from "./migrate-react-report.ts";
-import { lineOf, relPosix } from "./paths.ts";
+import { lineOf, relPosix, writeInside } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT } from "./typescript.ts";
 
 /** shadcn keeps components in `@/components/ui/<name>`; Radix and Base UI are npm packages; MUI is `@mui/material`. */
@@ -165,7 +165,7 @@ export function migrateReact(
 		const next = rewriteSvelte(src, rel, report.left);
 		if (next === src) continue;
 		report.changed.push(rel);
-		if (write) writeFileSync(file, next);
+		if (write) writeInside(cwd, file, next);
 		say(write ? `  migrate ${rel}` : `${unifiedDiff(rel, src, next)}\n`);
 	}
 	if (json) log(JSON.stringify(report, null, 2));

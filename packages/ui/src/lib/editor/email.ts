@@ -231,7 +231,7 @@ export function renderEmailHtml(
 		text: color(s.textColor, DEFAULTS.textColor),
 		accent: color(s.accentColor, DEFAULTS.accentColor),
 		canvas: color(s.canvasColor, DEFAULTS.canvasColor),
-		font: FONTS[s.font] ?? FONTS.sans,
+		font: Object.hasOwn(FONTS, s.font) ? FONTS[s.font] : FONTS.sans,
 	};
 	const bg = color(s.backgroundColor, DEFAULTS.backgroundColor);
 	const body = design.blocks

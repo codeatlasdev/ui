@@ -128,11 +128,9 @@ function createPerf() {
 		get measured(): PerfMode | undefined {
 			return measured;
 		},
-		/**
-		 * Sets and persists the preference, and reflects it to `<html data-ca-perf>` at once. Choosing
-		 * again forgets the probe's verdict: `auto` measures anew (when `init()` runs).
-		 */
+		/** Sets, persists and reflects the preference on `<html>`; forgets the probe's verdict, so `auto` measures anew. */
 		set(p: PerfPreference) {
+			if (typeof document === "undefined") return; // one store per server process
 			preference = p;
 			measured = undefined;
 			try {

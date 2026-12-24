@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { onMount, type Snippet, untrack } from 'svelte';
   import { Archive, Bell } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -92,7 +93,6 @@
     });
   });
   onMount(() => { if (sound) unlockOnGesture(); });
-
   const emptyText = $derived(
     filter === 'archived' ? t().notificationCenter.nothingArchived
       : filter === 'unread' ? t().notificationCenter.allCaughtUp
@@ -116,7 +116,7 @@
             </span>
           {/snippet}
           {#if n.href}
-            <a class="ca-notif-center__row" href={n.href} onclick={() => { if (!n.read) onread?.(n.id); close(); }}>{@render content()}</a>
+            <a class="ca-notif-center__row" href={linkUrl(n.href, 'NotificationCenter')} onclick={() => { if (!n.read) onread?.(n.id); close(); }}>{@render content()}</a>
           {:else}
             <button type="button" class="ca-notif-center__row" onclick={() => { if (!n.read) onread?.(n.id); }}>{@render content()}</button>
           {/if}

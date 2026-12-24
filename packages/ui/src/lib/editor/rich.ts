@@ -117,5 +117,7 @@ export function variablesIn(source: string): string[] {
 
 /** A saved text with each variable replaced by its value; one without a value stays as written. */
 export function renderRich(source: string, values: Readonly<Record<string, string>>): string {
-	return source.replace(VAR, (whole, key: string) => (key in values ? values[key] : whole));
+	return source.replace(VAR, (whole, key: string) =>
+		Object.hasOwn(values, key) ? values[key] : whole
+	);
 }

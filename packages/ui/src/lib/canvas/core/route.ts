@@ -1,3 +1,4 @@
+import { devWarn } from "../../utils/dev-warn.js";
 import type { Point } from "./types.js";
 
 export interface LaneEdge {
@@ -16,6 +17,8 @@ const STEPS = 13;
 const NEAR = 6;
 const CROSSING_COST = 10;
 const OVERLAP_COST_PER_100PX = 6;
+/** The search compares each edge with all before it; past this many edges none is searched. */
+const MAX_EDGES = 1000;
 
 /** The x of the vertical leg when nothing places it: the middle, or a stub past the source for a target that is behind. */
 export function defaultLeg(from: Point, to: Point, offset = OFFSET): number {
@@ -61,9 +64,15 @@ function cost(c: Placed, placed: readonly Placed[]): number {
  * cross when a free x exists. Greedy, in source-column order: each edge takes the cheapest of 13 positions
  * between its ends (10 per crossing, 6 per 100 px of shared leg), the middle winning ties; edges into the
  * same target share one lane. Nested spans cannot all be solved by lanes: that takes reordering nodes.
+ * Past 1,000 edges every edge takes `defaultLeg`, with a development warning.
  */
 export function assignLanes(edges: readonly LaneEdge[]): Map<string, number> {
 	const lanes = new Map<string, number>();
+	if (edges.length > MAX_EDGES) {
+		devWarn("canvas-lanes", `assignLanes: past ${MAX_EDGES} edges no lane is searched.`);
+		for (const e of edges) lanes.set(e.id, defaultLeg(e.from, e.to));
+		return lanes;
+	}
 	const placed: Placed[] = [];
 	const byTarget = new Map<string, number>();
 	const ordered = [...edges].sort((a, b) => a.from.x - b.from.x || a.from.y - b.from.y);

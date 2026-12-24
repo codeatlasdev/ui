@@ -4,7 +4,6 @@
 // themeHead before any stylesheet. No runtime style insertion per render.
 
 import {
-	cssBlock,
 	DARK_BRAND_LIFT,
 	generatePreset,
 	hexToOklch,
@@ -15,6 +14,7 @@ import {
 import type { PerfPreference } from "../utils/perf.js";
 import { BUILTIN_PRESETS, type BuiltinPresetSource } from "./builtins.js";
 import { type ComponentTokens, componentTokens } from "./components.js";
+import { assertPreset, cssBlock } from "./css-safe.js";
 import { SHARED_NEUTRALS, styledFills } from "./glass-fills.js";
 import { CSS_LENGTH, checkGlass, glassCSS } from "./glass-options-css.js";
 import { CALM_HIGHLIGHT_CSS } from "./look-css.js";
@@ -481,8 +481,7 @@ export function presetTokens(src: BuiltinPresetSource | PresetDefinition) {
 			dark: { ...g.dark, ...withSemanticContrast(src.overrides.dark) },
 		};
 	} else {
-		if (!HEX.test(src.color))
-			throw new Error(`[codeatlasdev/ui] preset "${src.id}": color must be #rrggbb`);
+		assertPreset(src);
 		const { l, c, h } = hexToOklch(src.color);
 		const g = presetVars(generatePreset(h, c, l));
 		vars = {

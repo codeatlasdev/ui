@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { primeKeyboard } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
@@ -80,7 +81,6 @@
       searchOpen = true;
     }
   }
-
   // The sections are one line each, never wrapped: when they do not fit beside the brand and the search,
   // the header takes its menu (the same layout as below 1200 px), whatever the labels and the locale. The
   // width it collapsed at is kept, so it opens again only once the header is wider than that.
@@ -124,11 +124,11 @@
       <Menu size={20} />
     </button>
 
-    <a href={brandHref} class="ca-docs-brand" aria-label={brandLabel}>{@render brand()}</a>
+    <a href={linkUrl(brandHref, 'DocsHeader')} class="ca-docs-brand" aria-label={brandLabel}>{@render brand()}</a>
 
     <nav class="ca-docs-sections" aria-label={t().docs.sections} bind:this={navEl}>
       {#each sections as s (s.id)}
-        <a href={s.href} class="ca-docs-section" aria-current={s.id === active ? 'page' : undefined}>{s.label}</a>
+        <a href={linkUrl(s.href, 'DocsHeader')} class="ca-docs-section" aria-current={s.id === active ? 'page' : undefined}>{s.label}</a>
       {/each}
     </nav>
 

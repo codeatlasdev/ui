@@ -6,3 +6,7 @@ export const SEEDED_ATTRIBUTE = "data-ca-seeded";
 export const SESSION_KEY = "ca:session";
 /** How long a remembered session and a cached value count as fresh: 24 hours. */
 export const SEED_MAX_AGE = 24 * 60 * 60 * 1000;
+/** Prefix of the `MessageComposer` drafts: `endSession()` removes them. */
+export const CHAT_DRAFT_PREFIX = "ca-ui.draft.";
+/** Prefix of the step-form drafts (`<prefix>:<scope>:<key>`): `endSession()` removes them. */
+export const STEP_DRAFT_PREFIX = "ca-step-form";

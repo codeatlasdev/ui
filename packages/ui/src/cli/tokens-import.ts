@@ -8,10 +8,10 @@
  * `tokens.json` of `{ theme: { token: color } }`. A Tailwind config is JavaScript: export its colors
  * to one of these two first.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { contrastRatio, oklchToHex } from "../lib/utils/palette-generator.ts";
-import { relPosix } from "./paths.ts";
+import { relPosix, writeInside } from "./paths.ts";
 
 export interface ParsedColor {
 	hex: string;
@@ -320,7 +320,7 @@ export function runTokensImport(
 			log(`${relPosix(cwd, dest)} exists: pass --force to overwrite it`);
 			return 1;
 		}
-		writeFileSync(dest, result.source);
+		writeInside(cwd, dest, result.source);
 		log(`wrote ${relPosix(cwd, dest)}`);
 	}
 	return strict && low.length ? 1 : 0;

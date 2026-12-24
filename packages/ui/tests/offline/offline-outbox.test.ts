@@ -253,3 +253,105 @@ describe("createOutbox (#1117)", () => {
 		expect(sent).toEqual([]);
 	});
 });
+
+const { endSession, startSession } = await import("../../src/lib/state/seed.svelte.js");
+const { userKey } = await import("../../src/lib/state/storage.js");
+
+describe("createOutbox and the next person", () => {
+	const make = (sent: string[], extra: { scope?: string } = {}) =>
+		track(
+			createOutbox<string>({
+				storageKey: "out",
+				online: () => online,
+				send: async (p) => void sent.push(p),
+				...extra,
+			})
+		);
+
+	it("drops what Ana queued when Bia signs in, with no code change", async () => {
+		const sent: string[] = [];
+		online = false;
+		startSession("ana");
+		make(sent).add("ana's order");
+		for (const box of boxes) box.destroy();
+		endSession();
+		startSession("bia");
+		online = true;
+		make(sent);
+		await settle();
+		expect(sent).toEqual([]);
+		expect(localStorage.getItem("out")).toBe("[]");
+	});
+
+	it("drops them when Ana's session expired and Bia signs in", async () => {
+		const sent: string[] = [];
+		online = false;
+		startSession("ana");
+		const box = make(sent);
+		box.add("ana's order");
+		startSession("bia");
+		goOnline();
+		await settle();
+		expect([sent, box.items]).toEqual([[], []]);
+	});
+
+	it("endSession empties a live queue, even without startSession", async () => {
+		const sent: string[] = [];
+		online = false;
+		const box = make(sent);
+		box.add("x");
+		endSession();
+		goOnline();
+		await settle();
+		expect([sent, box.items]).toEqual([[], []]);
+	});
+
+	it("keeps each scope under its own user key", async () => {
+		online = false;
+		make([], { scope: "ana" }).add("a");
+		expect(localStorage.getItem(userKey("out", "ana"))).toContain('"a"');
+		expect(make([], { scope: "bia" }).items).toEqual([]);
+	});
+
+	it("clear() forgets the queue", async () => {
+		online = false;
+		const box = make([]);
+		box.add("a");
+		box.clear();
+		expect([box.items, localStorage.getItem("out")]).toEqual([[], null]);
+	});
+
+	it("a send ending after destroy() does not write a dropped queue back", async () => {
+		const gate = deferred();
+		const box = track(
+			createOutbox<string>({ storageKey: "out", online: () => true, send: () => gate.promise })
+		);
+		box.add("a");
+		box.add("b");
+		box.destroy();
+		localStorage.removeItem("out");
+		gate.resolve();
+		await settle();
+		expect(localStorage.getItem("out")).toBe("[]");
+	});
+
+	it("sends nothing after destroy()", async () => {
+		const sent: string[] = [];
+		const gate = deferred();
+		const box = track(
+			createOutbox<string>({
+				online: () => true,
+				send: (p) => {
+					sent.push(p);
+					return gate.promise;
+				},
+			})
+		);
+		box.add("a");
+		box.add("b");
+		box.destroy();
+		gate.resolve();
+		await settle();
+		expect(sent).toEqual(["a"]);
+	});
+});

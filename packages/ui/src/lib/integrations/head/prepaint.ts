@@ -18,7 +18,7 @@ const ATTRIBUTE = /^[a-z][\w:.-]*$/i;
 const CLASS = /^[^\s"'<>]+$/;
 
 /** A value inside the inline `<script>`: JSON, with `<` escaped so no value can close the tag. */
-const lit = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c");
+export const lit = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c");
 
 /** The statements of `p` over `h` (the init script's `<html>`); `""` when there is nothing to add. Throws on a bad name. */
 export function prepaintScript(p: Prepaint | undefined): string {

@@ -14,7 +14,8 @@ export interface ParsedColor {
 	alpha: number;
 }
 
-const NUM = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)";
+// The digits after the dot need the dot: `\d+\.?\d*` splits a run of digits in every possible way.
+const NUM = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)";
 const ALPHA = `(?:\\s*/\\s*(${NUM})(%)?)?`;
 
 function alphaOf(value: string | undefined, percent: string | undefined): number {
@@ -77,11 +78,11 @@ export function splitTop(s: string): string[] {
 	return out;
 }
 
-const KEYWORDS: Record<string, ParsedColor> = {
-	transparent: { rgb: [0, 0, 0], alpha: 0 },
-	white: { rgb: [1, 1, 1], alpha: 1 },
-	black: { rgb: [0, 0, 0], alpha: 1 },
-};
+const KEYWORDS = new Map<string, ParsedColor>([
+	["transparent", { rgb: [0, 0, 0], alpha: 0 }],
+	["white", { rgb: [1, 1, 1], alpha: 1 }],
+	["black", { rgb: [0, 0, 0], alpha: 1 }],
+]);
 
 /**
  * Evaluate a CSS color to encoded sRGB + alpha: `#rgb[a]`, `#rrggbb[aa]`, `rgb()/rgba()`, `oklch()`
@@ -96,7 +97,12 @@ export function parseCssColor(
 	const t = color.trim();
 	if (!t || /[;{}]/.test(t)) return null;
 	return (
-		KEYWORDS[t.toLowerCase()] ?? hexColor(t) ?? rgbColor(t) ?? oklchColor(t) ?? extra?.(t) ?? null
+		KEYWORDS.get(t.toLowerCase()) ??
+		hexColor(t) ??
+		rgbColor(t) ??
+		oklchColor(t) ??
+		extra?.(t) ??
+		null
 	);
 }
 

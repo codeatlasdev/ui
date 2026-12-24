@@ -1,3 +1,4 @@
+import { safeColor } from "../utils/safe-color.js";
 import { chartPalette } from "./palette.js";
 import { useChartScope } from "./tokens.js";
 
@@ -19,7 +20,10 @@ export function useLegendDots(items: () => { name: string; color?: string }[]) {
 					.map((i) => i.name)
 			),
 		];
-		return items().map((i) => i.color ?? palette[auto.indexOf(i.name) % (palette.length || 1)]);
+		return items().map(
+			(i) =>
+				safeColor(i.color, "chart legend") ?? palette[auto.indexOf(i.name) % (palette.length || 1)]
+		);
 	});
 	return () => dots;
 }

@@ -10,7 +10,7 @@ const loaded = new Map<string, Promise<EmojiDataset>>();
 
 /** The built-in locale closest to `locale`: `pt-BR` and `pt-PT` both give `pt-BR`, anything unknown `en`. */
 export function emojiLocale(locale: string): string {
-	if (loaders[locale]) return locale;
+	if (Object.hasOwn(loaders, locale)) return locale;
 	const base = locale.toLowerCase().split("-")[0];
 	return Object.keys(loaders).find((l) => l.toLowerCase().split("-")[0] === base) ?? "en";
 }

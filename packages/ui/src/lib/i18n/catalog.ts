@@ -111,7 +111,7 @@ function resolveBase<M>(g: Group<string, M>, id: Locale): M {
 	for (const candidate of [id, id.split("-")[0]]) {
 		const reg = registry.get(candidate);
 		if (reg) return merge(g.en, reg[g.id]);
-		const own = g.builtin[candidate];
+		const own = Object.hasOwn(g.builtin, candidate) && g.builtin[candidate];
 		if (own) return own;
 	}
 	return g.en;

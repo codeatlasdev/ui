@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
@@ -31,7 +32,7 @@
           {#each group.items as item (item.href)}
             <li>
               <a
-                href={item.href}
+                href={linkUrl(item.href, 'DocsNav')}
                 class="ca-docs-nav__link"
                 aria-current={pathname === item.href ? 'page' : undefined}
                 onclick={onNavigate}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { safeColor } from '../../utils/safe-color.js';
+
   import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
   import { GripVertical } from '@lucide/svelte';
@@ -27,9 +29,7 @@
   }
 
   let { item, isActive, href, grip = false, describedby, class: className = '', ...rest }: Props = $props();
-
   const uid = $props.id();
-
   // A toned badge needs its meaning as text (#1176). DEV comes from esm-env, like Image's checks.
   if (DEV) $effect(() => { if (item.badge && item.badge > 0) warnToneLabel('NavItem', item); });
 </script>
@@ -72,7 +72,7 @@
       />
     {/if}
     {#if item.color}
-      <span class="ca-nav-item__color" style="--ca-nav-color:{item.color}" aria-hidden="true"></span>
+      <span class="ca-nav-item__color" style="--ca-nav-color:{safeColor(item.color, 'PanelNavItem')}" aria-hidden="true"></span>
     {/if}
     <span class="ca-nav-item__label">{item.label}</span>
     {#if item.count !== undefined && item.count >= 0}

@@ -16,6 +16,7 @@
    *
    *   <SegmentedBar label="Revenue by channel" items={[{ label: 'Pix', value: 50 }, { label: 'Card', value: 30 }]} />
    */
+  import { safeColor } from '../utils/safe-color.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useLocale } from '../i18n/state.svelte.js';
   import { chartColors } from './chart-colors.svelte.js';
@@ -51,11 +52,11 @@
   const locale = useLocale();
   const write = $derived(format ?? numberWriter(locale));
   const palette = chartColors(() => items.map((i) => i.label), () => true);
-  const paint = (item: SegmentedBarItem) => item.color ?? palette.of(item.label);
+  const paint = (item: SegmentedBarItem) => safeColor(item.color, 'SegmentedBar') ?? palette.of(item.label);
 
   const values = $derived(items.map((i) => Math.max(0, i.value)));
   const total = $derived(values.reduce((a, b) => a + b, 0));
-  const scale = $derived(Math.max(max ?? 0, total, ...marks.map((m) => m.value)));
+  const scale = $derived(marks.reduce((n, m) => Math.max(n, m.value), Math.max(max ?? 0, total)));
   const rest_ = $derived(Math.max(0, scale - total));
   const at = (v: number) => (scale > 0 ? Math.min(1, Math.max(0, v / scale)) : 0);
   const chosen = $derived(labelAt === undefined ? undefined : marks[labelAt]);

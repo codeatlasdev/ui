@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import { safeColor } from '../../utils/safe-color.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { Check } from '@lucide/svelte';
   import { rovingFocus } from '../../primitives/index.js';
@@ -70,7 +71,7 @@
       data-disabled={off ? '' : undefined}
       data-preset={item.color ? undefined : item.value}
       class="ca-swatch"
-      style={item.color ? `--ca-swatch-color:${item.color}` : undefined}
+      style={item.color ? `--ca-swatch-color:${safeColor(item.color, 'SwatchGroup')}` : undefined}
       onclick={() => select(item)}
     >
       {#if on}<Check size={size === 'sm' ? 12 : 14} stroke-width={3} aria-hidden="true" />{/if}

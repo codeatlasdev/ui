@@ -287,3 +287,21 @@ describe("consentBootstrap", () => {
 		expect(run(consentBootstrap({ version: 2 }), store)).toHaveLength(1);
 	});
 });
+
+describe("findPii: credentials and encoded forms", () => {
+	it.each(["/users/ana%40x.com", "bearer abc", "/reset?token=abc", "4111 1111 1111 1111 12/28"])(
+		"flags %s",
+		(v) => {
+			expect(findPii({ v })).toBe("v");
+		}
+	);
+	it("flags a password by its key", () => {
+		expect(findPii({ password: "x" })).toBe("password");
+	});
+	it("takes time in proportion to the text", () => {
+		const started = performance.now();
+		for (const v of ["a".repeat(60_000), "a@".repeat(30_000), `x@${"a.".repeat(30_000)} `])
+			findPii(v);
+		expect(performance.now() - started).toBeLessThan(1000);
+	});
+});

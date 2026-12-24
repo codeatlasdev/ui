@@ -1,3 +1,4 @@
+import { addNeighbor, depthFirst } from "./adjacency.js";
 export interface LayoutNode {
 	id: string;
 	width: number;
@@ -16,16 +17,15 @@ export interface LayoutOptions {
 	crossings?: boolean;
 }
 
-/** Past this many edges the crossing search is skipped: it is pairwise. */
 const CROSSING_LIMIT = 400;
 const SWEEPS = 12;
 
 /**
  * A left-to-right layered layout without a dependency: a node sits one column after its furthest
  * source, and the nodes of a column keep the order their edges reach them (a block's outputs stay
- * in the order of its handles), then reordered to cross fewer edges (`crossings`: nested spans cannot be
- * solved by the lanes of `assignLanes`, only by moving the nodes). Columns are centred on y = 0. Cycles are
- * cut where the walk meets them. For ports or a layout engine of your own use the `layout` hook with dagre or elk.
+ * in the order of its handles), then reordered to cross fewer edges (`crossings`: only moving nodes solves
+ * nested spans). Columns are centred on y = 0, cycles are cut where met. For ports, or an engine of your own,
+ * use the `layout` hook with dagre or elk.
  */
 export function layeredLayout(
 	nodes: readonly LayoutNode[],
@@ -37,26 +37,15 @@ export function layeredLayout(
 	const out = new Map<string, string[]>();
 	for (const e of edges) {
 		if (!byId.has(e.from) || !byId.has(e.to) || e.from === e.to) continue;
-		out.set(e.from, [...(out.get(e.from) ?? []), e.to]);
+		addNeighbor(out, e.from, e.to);
 	}
 
-	// Depth-first walk: finish order gives a topological order once back edges are skipped.
-	const state = new Map<string, 1 | 2>();
-	const finished: string[] = [];
-	const forward = new Map<string, string[]>();
-	const walk = (id: string) => {
-		state.set(id, 1);
-		for (const to of out.get(id) ?? []) {
-			if (state.get(to) === 1) continue;
-			forward.set(id, [...(forward.get(id) ?? []), to]);
-			if (!state.has(to)) walk(to);
-		}
-		state.set(id, 2);
-		finished.push(id);
-	};
 	const hasIncoming = new Set([...out.values()].flat());
-	for (const n of nodes) if (!hasIncoming.has(n.id) && !state.has(n.id)) walk(n.id);
-	for (const n of nodes) if (!state.has(n.id)) walk(n.id);
+	const sources = nodes.filter((n) => !hasIncoming.has(n.id));
+	const { finished, forward } = depthFirst(
+		[...sources, ...nodes].map((n) => n.id),
+		out
+	);
 
 	const layer = new Map<string, number>(nodes.map((n) => [n.id, 0]));
 	for (const id of finished.reverse())
@@ -103,7 +92,7 @@ function place(columns: readonly (LayoutNode[] | undefined)[], gapX: number, gap
 			positions.set(n.id, { x, y });
 			y += n.height + gapY;
 		}
-		x += Math.max(...col.map((n) => n.width)) + gapX;
+		x += col.reduce((wide, n) => Math.max(wide, n.width), 0) + gapX;
 	}
 	return positions;
 }

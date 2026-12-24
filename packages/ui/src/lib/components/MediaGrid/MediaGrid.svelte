@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { FileText, ImageOff, Play } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { mediaGrid } from '../../i18n/groups/mediaGrid.js';
@@ -136,7 +137,6 @@
     ].filter(Boolean);
     return [t().mediaGrid.open(nameOf(item), i + 1, items.length), ...visibleText].join('. ');
   }
-
   function activate(i: number, item: MediaGridItem) {
     onopen?.(i, item);
     if (kind(item) === 'document') return;
@@ -206,7 +206,7 @@
       {#if type === 'document'}
         <a
           class="ca-media-grid__tile ca-media-grid__tile--document"
-          href={item.download ?? item.src}
+          href={linkUrl(item.download ?? item.src, 'MediaGrid')}
           download
           aria-label={t().mediaGrid.open(nameOf(item), i + 1, items.length)}
           onclick={() => onopen?.(i, item)}

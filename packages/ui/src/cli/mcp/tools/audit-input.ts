@@ -26,21 +26,26 @@ export const AUDIT_INPUT = {
 		.record(z.string(), z.string())
 		.optional()
 		.describe(
-			'Extra headers on every request, e.g. { "X-Forwarded-For": "10.0.0.1" } for a proxy.'
+			'Extra headers on every request to the audited origin, e.g. { "X-Forwarded-For": "10.0.0.1" } for a proxy.'
 		),
 	login: z
 		.string()
 		.optional()
 		.describe(
-			"A module (path in the project) whose default export async (page, { url }) signs in once before the routes."
+			"Not accepted here (it imports a module): `codeatlas-ui audit --login <file>`, or pass `storageState`."
 		),
 	cdp: z
 		.string()
 		.optional()
 		.describe(
-			"Attach to a running browser started with --remote-debugging-port, e.g. http://127.0.0.1:9222. The audit opens pages of its own."
+			"Attach to a browser on this machine started with --remote-debugging-port, e.g. http://127.0.0.1:9222. The audit opens pages of its own."
 		),
-	chrome: z.string().optional().describe("The browser executable to start."),
+	chrome: z
+		.string()
+		.optional()
+		.describe(
+			"Not accepted here (it starts a program): `codeatlas-ui audit --chrome`, or CHROME_PATH."
+		),
 	runtimeAllow: z
 		.array(z.string())
 		.optional()

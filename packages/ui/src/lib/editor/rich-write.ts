@@ -5,7 +5,7 @@ const escapeText = (s: string) => s.replace(/[\\*_`[~]/g, "\\$&");
 
 /** Inline code: a fence longer than any backtick run inside, padded when the code starts or ends with one. */
 function fenced(inner: string): string {
-	const longest = Math.max(0, ...[...inner.matchAll(/`+/g)].map((m) => m[0].length));
+	const longest = [...inner.matchAll(/`+/g)].reduce((n, m) => Math.max(n, m[0].length), 0);
 	const fence = "`".repeat(longest + 1);
 	return inner.startsWith("`") || inner.endsWith("`")
 		? `${fence} ${inner} ${fence}`
@@ -14,8 +14,11 @@ function fenced(inner: string): string {
 
 /** Applies `mark` to `inner`, keeping the space at its edges outside (a mark cannot open or close on a space). */
 function wrap(inner: string, mark: (s: string) => string): string {
-	const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(inner) as RegExpExecArray;
-	return m[2] ? `${m[1]}${mark(m[2])}${m[3]}` : inner;
+	// `trim` and not a pattern: a lazy middle before `\s*$` walks every inner run of spaces again.
+	const core = inner.trim();
+	if (!core) return inner;
+	const lead = inner.length - inner.trimStart().length;
+	return inner.slice(0, lead) + mark(core) + inner.slice(lead + core.length);
 }
 
 const around = (fence: string) => (s: string) => `${fence}${s}${fence}`;

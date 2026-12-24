@@ -112,6 +112,11 @@ describe("caThemeHandle", () => {
 		warn.mockRestore();
 	});
 
+	it("still injects on a page that only mentions the marker", async () => {
+		const out = await run("<html><head></head><body><!-- ca-theme-init --></body></html>");
+		expect(out).toContain(`<script id="${CA_THEME_MARKER}">`);
+	});
+
 	it("is idempotent when the marker is already present", async () => {
 		const html = `<head><script id="${CA_THEME_MARKER}"></script></head>`;
 		expect(await run(html)).toBe(html);

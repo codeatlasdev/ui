@@ -7,7 +7,7 @@
   import IconButton from '../../components/Button/IconButton.svelte';
   import { topologicalOrder } from '../core/ports.js';
   import type { CanvasDoc, CanvasNode } from '../core/types.js';
-  import { type Blocks, type Endpoint, type IsValidConnection, portsOf, validTargets } from './blocks.js';
+  import { type Blocks, type Endpoint, type IsValidConnection, blockOf, portsOf, validTargets } from './blocks.js';
   import '../../components/field-ring.css';
   import './flow.css';
 
@@ -95,13 +95,13 @@
     <ol class="ca-flow__rows">
       {#each ordered as n (n.id)}
         {@const outs = portsOf(blocks, n).filter((p) => p.kind === 'source')}
-        {@const Icon = blocks[n.type ?? '']?.icon}
+        {@const Icon = blockOf(blocks, n.type)?.icon}
         <li class="ca-flow__row" data-row={n.id} data-selected={selected === n.id ? '' : undefined} data-error={errors[n.id] ? '' : undefined}>
           <div class="ca-flow__row-head">
             <button type="button" class="ca-flow__row-main" data-row-main aria-pressed={selected === n.id} onclick={() => (selected = selected === n.id ? null : n.id)}>
               {#if Icon}<Icon size={18} />{/if}
               <span class="ca-flow__row-title">{nodeLabel(n)}</span>
-              <span class="ca-flow__row-type">{blocks[n.type ?? '']?.label ?? n.type}</span>
+              <span class="ca-flow__row-type">{blockOf(blocks, n.type)?.label ?? n.type}</span>
             </button>
             {#if !readonly}
               <IconButton variant="ghost" size="sm" tone="danger" aria-label={t().flowEditor.remove(nodeLabel(n))} onclick={() => remove(n.id)}><Trash2 size={16} /></IconButton>

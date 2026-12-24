@@ -9,21 +9,7 @@
 import { resetAllStores } from "./define-store.svelte.js";
 import { clearScope, persisted, setPersistedUser } from "./persisted.svelte.js";
 import { SEED_MAX_AGE, SEEDED_ATTRIBUTE, SESSION_KEY } from "./seed-keys.js";
-import { area } from "./storage.js";
-
-interface Pointer {
-	u: string;
-	at: number;
-}
-
-function readPointer(): Pointer | null {
-	try {
-		const p = JSON.parse(area("local")?.getItem(SESSION_KEY) ?? "null") as Pointer | null;
-		return p && typeof p.u === "string" && typeof p.at === "number" ? p : null;
-	} catch {
-		return null;
-	}
-}
+import { area, dropDrafts, readPointer, tellSession, type SessionPointer } from "./storage.js";
 
 function writePointer(user: string | null): void {
 	try {
@@ -31,7 +17,7 @@ function writePointer(user: string | null): void {
 		else
 			area("local")?.setItem(
 				SESSION_KEY,
-				JSON.stringify({ u: user, at: Date.now() } satisfies Pointer)
+				JSON.stringify({ u: user, at: Date.now() } satisfies SessionPointer)
 			);
 	} catch {}
 }
@@ -63,22 +49,29 @@ export function restoreUser(options: { maxAge?: number } = {}): string | null {
  */
 export function startSession(userId: string): void {
 	const p = readPointer();
-	if (p && p.u !== userId) clearScope("user", p.u);
+	if (p && p.u !== userId) {
+		clearScope("user", p.u);
+		dropDrafts(p.u);
+	}
 	setPersistedUser(userId);
 	writePointer(userId);
 	mark(true);
+	tellSession(userId);
 }
 
 /**
- * Logout: removes this person's cache and drafts, forgets the device's session, puts every `defineStore` store
- * back to its initial state. Device-scoped preferences stay.
+ * Logout: removes this person's cache and drafts (chat and step-form ones too) and queued `createOutbox` actions,
+ * forgets the device's session, puts every `defineStore` store back to its initial state. Device-scoped
+ * preferences stay. The service worker's caches are separate: post `CLEAR_USER_CACHES` to it.
  */
 export function endSession(): void {
 	const p = readPointer();
 	clearScope("user", p?.u);
+	dropDrafts(p?.u);
 	setPersistedUser(null);
 	writePointer(null);
 	mark(false);
+	tellSession(null);
 	resetAllStores();
 }
 

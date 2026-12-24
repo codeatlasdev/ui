@@ -6,6 +6,7 @@
   import { fileUpload } from '../../i18n/groups/fileUpload.js';
   import { formatBytes } from '../../utils/format.js';
   import { filePreviews } from '../../utils/file-previews.svelte.js';
+  import { safeHref } from '../Chat/chat.js';
   import type { UploadedItem } from './files.js';
   import type { UploadItem, UploadQueue } from './upload-queue.svelte.js';
 
@@ -50,6 +51,9 @@
   const isImage = (it: UploadedItem) =>
     !!it.url && (it.type ? it.type.startsWith('image/') : /\.(avif|gif|jpe?g|png|svg|webp)([?#]|$)/i.test(it.url));
 
+  /** A url from an API is data: only http(s), relative and `blob:` ones are linked. */
+  const linkOf = (url: string | undefined) => (url?.startsWith('blob:') ? url : safeHref(url));
+
   const remove = (index: number) => onchange(value.filter((_, i) => i !== index));
 
   function move({ from, to }: SortableListReorder) {
@@ -61,6 +65,7 @@
 
 {#snippet done(result: R, index: number)}
   {@const it = itemLabel(result)}
+  {@const href = linkOf(it.url)}
   <div class="ca-file-upload__uploaded">
     <div class={['ca-file-upload__thumb', { 'ca-file-upload__thumb--large': large }]}>
       {#if isImage(it)}
@@ -70,8 +75,8 @@
       {/if}
     </div>
     <span class="ca-file-upload__attachment-body">
-      {#if it.url}
-        <a class="ca-file-upload__file-name" href={it.url} target="_blank" rel="noreferrer">{it.name}</a>
+      {#if href}
+        <a class="ca-file-upload__file-name" {href} target="_blank" rel="noreferrer">{it.name}</a>
       {:else}
         <span class="ca-file-upload__file-name">{it.name}</span>
       {/if}

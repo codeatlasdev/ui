@@ -31,8 +31,9 @@ const EDIT_TOOLS = new Set(["edit", "write", "ast_edit"]);
 /** Runs the CLI of the project (or the pinned package through npx) and resolves to its stdout; a failed run says nothing. */
 function check(cwd: string, args: string[]): Promise<string> {
 	const local = join(cwd, "node_modules", ".bin", "codeatlas-ui");
+	// Windows needs a shell for the .cmd shim, and the shell splits an unquoted path at spaces and \`&\`.
 	const [command, argv] = existsSync(local)
-		? [local, args]
+		? [process.platform === "win32" ? \`"\${local}"\` : local, args]
 		: ["npx", ["-y", "-p", "${PACKAGE}@${version}", "codeatlas-ui", ...args]];
 	return new Promise((resolve) =>
 		execFile(

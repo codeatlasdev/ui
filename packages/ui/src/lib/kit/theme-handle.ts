@@ -53,6 +53,8 @@ const HEAD_CHECKS = [
 	},
 ];
 const warned = new Set<number>();
+/** The init script already in the page: the tag, not the text (a comment or an article can mention its id). */
+const INJECTED = new RegExp(`<script\\b[^>]*\\sid=["']${CA_THEME_MARKER}["']`);
 const SCRIPT_NONCE = /<script\b[^>]*?\snonce="([A-Za-z0-9+/_=-]+)"/;
 
 /**
@@ -88,7 +90,7 @@ export function caThemeHandle(
 				// Full-page theme island: the preset and scheme go on <html> in the response itself.
 				const route = resolveRouteTheme(event, routes);
 				const page = route ? applyRouteTheme(html, route, known) : html;
-				if (page.includes(CA_THEME_MARKER)) return page;
+				if (INJECTED.test(page)) return page;
 				// Under a nonce CSP SvelteKit stamps its own scripts; ours takes the same nonce or the policy blocks it (#2665).
 				const nonce = SCRIPT_NONCE.exec(page)?.[1];
 				return headFirst(

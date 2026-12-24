@@ -20,5 +20,6 @@ const BY_LANGUAGE: Record<string, DndMessages> = { en: DEFAULT_MESSAGES, pt: ptB
 
 /** Strings for a BCP 47 tag (`pt-BR`, `pt`, `en-GB`); English when the language is unknown. */
 export function dndMessages(locale: string): DndMessages {
-	return BY_LANGUAGE[locale.toLowerCase().split("-")[0]] ?? DEFAULT_MESSAGES;
+	const language = locale.toLowerCase().split("-")[0];
+	return Object.hasOwn(BY_LANGUAGE, language) ? BY_LANGUAGE[language] : DEFAULT_MESSAGES;
 }

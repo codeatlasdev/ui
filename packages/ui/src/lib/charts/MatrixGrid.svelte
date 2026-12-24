@@ -49,7 +49,7 @@
 	const ICONS: Record<MatrixTone, string> = { neutral: "–", success: "✓", warning: "◐", error: "✕", info: "•", brand: "◆" };
 	const t = useMessages(matrixGrid);
 	const meaning = (tone?: MatrixTone) => legend?.find((l) => l.tone === tone)?.label;
-	const said = (c: MatrixCell) => [c.text ?? meaning(c.tone) ?? (c.tone && t().matrixGrid[c.tone]), c.tip].filter(Boolean).join(", ");
+	const said = (c: MatrixCell) => [c.text ?? meaning(c.tone) ?? (c.tone && Object.hasOwn(ICONS, c.tone) ? t().matrixGrid[c.tone] : undefined), c.tip].filter(Boolean).join(", ");
 
 	const tipped = $derived(rows.some((_, r) => columns.some((_, c) => cell(r, c)?.tip)));
 
@@ -80,7 +80,7 @@
 </script>
 
 {#snippet content(c: MatrixCell)}
-	{#if c.text !== undefined}{c.text}{:else}<span aria-hidden="true">{ICONS[c.tone ?? "neutral"]}</span>{/if}
+	{#if c.text !== undefined}{c.text}{:else}<span aria-hidden="true">{Object.hasOwn(ICONS, c.tone ?? "neutral") ? ICONS[c.tone ?? "neutral"] : ""}</span>{/if}
 {/snippet}
 
 <div {...rest} class="ca-matrix {className}">

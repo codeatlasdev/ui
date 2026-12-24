@@ -7,8 +7,9 @@
  * A finding is identified by file, rule and what was measured, not by line: an edit above it moves the line and
  * must not make it look new. The same finding twice in a file counts twice, so a copy of an old defect is new.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { writeInside } from "../paths.ts";
 import type { CheckResult } from "./types.ts";
 
 /** Where the baseline lives, relative to the project; `init --agents` ignores the directory in git. */
@@ -44,9 +45,7 @@ export function makeBaseline(result: CheckResult, now = new Date()): Baseline {
 }
 
 export function writeBaseline(cwd: string, baseline: Baseline): void {
-	const file = join(cwd, BASELINE_FILE);
-	mkdirSync(dirname(file), { recursive: true });
-	writeFileSync(file, `${JSON.stringify(baseline, null, 2)}\n`);
+	writeInside(cwd, BASELINE_FILE, `${JSON.stringify(baseline, null, 2)}\n`);
 }
 
 /** The baseline of `cwd`, or null when there is none or the file is not one (it is rewritten at the next session start). */

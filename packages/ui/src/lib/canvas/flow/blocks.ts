@@ -34,6 +34,10 @@ export interface BlockSpec {
 }
 
 export type Blocks = Record<string, BlockSpec>;
+
+/** The spec of a node's type; a type the set does not have (`constructor` too) has none. */
+export const blockOf = (blocks: Blocks, type = ""): BlockSpec | undefined =>
+	Object.hasOwn(blocks, type) ? blocks[type] : undefined;
 export type { Endpoint, Rejection };
 export type IsValidConnection = (from: Endpoint, to: Endpoint, flow: CanvasDoc) => boolean;
 
@@ -44,7 +48,7 @@ export function defineBlocks<const B extends Blocks>(blocks: B): B {
 
 /** The ports of a node as the canvas draws them. A node of an unknown type has none. */
 export function portsOf(blocks: Blocks, node: CanvasNode): PortDef[] {
-	const spec = node.type === undefined ? undefined : blocks[node.type];
+	const spec = blockOf(blocks, node.type);
 	if (!spec) return [];
 	return Object.entries(spec.ports).map(([id, p]) => ({
 		id,
@@ -57,7 +61,7 @@ export function portsOf(blocks: Blocks, node: CanvasNode): PortDef[] {
 
 function portOf(blocks: Blocks, flow: CanvasDoc, e: Endpoint): PortSpec | undefined {
 	const node = flow.nodes.find((n) => n.id === e.node);
-	return node?.type === undefined ? undefined : blocks[node.type]?.ports[e.port];
+	return blockOf(blocks, node?.type)?.ports[e.port];
 }
 
 /** `undefined` when `from` may connect to `to`, else the reason, in the order the checks run. */

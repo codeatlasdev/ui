@@ -61,7 +61,7 @@
         <span class="ca-facet__badge">{t().dataTable.selected(selected.length, number(selected.length))}</span>
       {:else}
         {#each selected as v}
-          <span class="ca-facet__badge">{labelMap[v] ?? v}</span>
+          <span class="ca-facet__badge">{Object.hasOwn(labelMap, v) ? labelMap[v] : v}</span>
         {/each}
       {/if}
     {/if}
@@ -84,7 +84,7 @@
 >
       <div class="ca-facet__list" role="listbox" aria-label={title} aria-multiselectable="true">
         {#each options as [value, count]}
-          {@const label     = labelMap[value] ?? value}
+          {@const label     = Object.hasOwn(labelMap, value) ? labelMap[value] : value}
           {@const isSelected = selected.includes(value)}
           <button
             class={['ca-facet__item', { 'ca-facet__item--active': isSelected }]}

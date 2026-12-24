@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { VIEWPORT_SETS, VIEWPORTS } from "../lib/testing/viewports.ts";
 import { initAgents } from "./agents/index.ts";
 import { unifiedDiff } from "./diff.ts";
@@ -21,7 +21,7 @@ import {
 import { viteConfigPatch } from "./init-vite-config.ts";
 import { isViteSpa, VITE_SPA_NOTES, viteSpaSteps } from "./init-vite-spa.ts";
 import { noProjectMessage } from "./init-workspace.ts";
-import { relPosix } from "./paths.ts";
+import { relPosix, writeInside } from "./paths.ts";
 
 export type Framework = "sveltekit" | "astro" | "vite-spa";
 
@@ -772,8 +772,7 @@ export function init(
 			}
 			if (step.changeNote) changeNotes.push(step.changeNote);
 			if (write) {
-				mkdirSync(dirname(abs), { recursive: true });
-				writeFileSync(abs, step.create);
+				writeInside(root, abs, step.create);
 				createdManifest ||= step.path.endsWith("manifest.webmanifest/+server.ts");
 				log(`  create  ${step.path}`);
 			} else {
@@ -795,7 +794,7 @@ export function init(
 		}
 		if (step.changeNote) changeNotes.push(step.changeNote);
 		if (write) {
-			writeFileSync(abs, next);
+			writeInside(root, abs, next);
 			log(`  patch   ${step.path}`);
 		} else {
 			pending++;

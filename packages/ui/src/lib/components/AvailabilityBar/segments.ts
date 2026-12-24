@@ -41,8 +41,10 @@ export function availabilitySegments(
 		.sort((a, b) => a.from - b.from);
 	const start = Number.isFinite(ms(range.from))
 		? ms(range.from)
-		: Math.min(...valid.map((i) => i.from));
-	const end = Number.isFinite(ms(range.to)) ? ms(range.to) : Math.max(...valid.map((i) => i.to));
+		: valid.reduce((n, i) => Math.min(n, i.from), Infinity);
+	const end = Number.isFinite(ms(range.to))
+		? ms(range.to)
+		: valid.reduce((n, i) => Math.max(n, i.to), -Infinity);
 	if (!(end > start)) return [];
 
 	const cuts = [

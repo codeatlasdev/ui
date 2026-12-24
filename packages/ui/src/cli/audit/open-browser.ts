@@ -6,7 +6,7 @@ import type { AuditOptions } from "./engine.ts";
 import { AuditSetupError } from "./types.ts";
 
 export async function openAuditBrowser(
-	o: Pick<AuditOptions, "launch" | "cwd" | "cdp" | "chrome" | "session">,
+	o: Pick<AuditOptions, "launch" | "cwd" | "cdp" | "cdpLocalOnly" | "chrome" | "session">,
 	log: (line: string) => void
 ): Promise<AuditBrowser> {
 	try {
@@ -14,6 +14,7 @@ export async function openAuditBrowser(
 		const pw = loadPlaywright(o.cwd ?? process.cwd());
 		const { browser, using } = await openBrowser({
 			cdp: o.cdp,
+			cdpLocalOnly: o.cdpLocalOnly,
 			chrome: o.chrome,
 			playwright: pw && (() => pw.chromium.launch()),
 			needsPlaywright: o.session?.login ? "--login" : undefined,

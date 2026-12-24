@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { safeColor } from '../../utils/safe-color.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
 
@@ -18,7 +19,7 @@
 <!-- A quiet chip for a card: 24px (20px in `density="compact"`), no fill of its own on the card. -->
 <span {...rest} class="ca-card-chip {className}">
   {#if dot}
-    <span class="ca-card-chip__dot" style:--ca-card-chip-color={dot} aria-hidden="true"></span>
+    <span class="ca-card-chip__dot" style:--ca-card-chip-color={safeColor(dot, 'CardChip')} aria-hidden="true"></span>
   {/if}
   {#if icon}
     <span class="ca-card-chip__icon" aria-hidden="true">{@render icon()}</span>

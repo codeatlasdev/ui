@@ -66,3 +66,11 @@ describe("useUrlPanel", () => {
 		expect([panel.value, entries]).toEqual([null, ["/orders"]]);
 	});
 });
+
+describe("useUrlPanel on a path that starts with two slashes", () => {
+	it("links to this site", () => {
+		page.url = new URL("http://app.test//evil.test/x");
+		const { href } = useUrlPanel("order").link("1");
+		expect(new URL(href, page.url).origin).toBe("http://app.test");
+	});
+});

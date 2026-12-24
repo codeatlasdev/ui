@@ -8,7 +8,7 @@ import { modalBlocks } from "../primitives/layer.js";
 import { isTypingTarget } from "../primitives/typing.js";
 import { devWarn } from "../utils/dev-warn.js";
 import { isApplePlatform } from "../utils/shortcut.js";
-import { command } from "./command.js";
+import { clientCommand, command } from "./command.js";
 
 export interface HotkeyOptions {
 	/**
@@ -196,8 +196,8 @@ function createHotkeys() {
 	}
 
 	return {
-		register: command(add),
-		pushScope: command(pushScope),
+		register: clientCommand(add, () => () => {}),
+		pushScope: clientCommand(pushScope, () => () => {}),
 		/** What is registered, in registration order. Reactive. */
 		get list(): readonly HotkeyInfo[] {
 			return entries.map(({ keys, scope, description }) => ({ keys, scope, description }));

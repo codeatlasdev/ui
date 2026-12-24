@@ -38,7 +38,7 @@
   const rec = (v: unknown) => (v ?? {}) as Record<string, unknown>;
   const level = (b: Block) => Math.min(6, headingStart + (s(b.level) === '3' ? 1 : 0));
   const tone = (b: Block) => (['info', 'tip', 'warning', 'safety'].includes(s(b.tone)) ? s(b.tone) : 'info');
-  const label = (b: Block) => (t().content.callout as Record<string, string>)[tone(b)];
+  const label = (b: Block) => Object.hasOwn(t().content.callout, tone(b)) ? (t().content.callout as Record<string, string>)[tone(b)] : '';
 </script>
 
 <div {...rest} class="ca-prose ca-blocks {className}">

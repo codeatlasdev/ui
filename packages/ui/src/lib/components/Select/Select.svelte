@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { safeColor } from '../../utils/safe-color.js';
   import { onDestroy, untrack, type Snippet } from 'svelte';
   import { Autosave, type OnSave } from '../Autosave/autosave.svelte.js';
   import AutosaveStatus from '../Autosave/AutosaveStatus.svelte';
@@ -179,7 +180,6 @@
       if (!open) openList();
     }
   }
-
   function onListKeydown(e: KeyboardEvent) {
     if (e.key === 'Tab') return close(false);
     listbox.onkeydown(e);
@@ -217,7 +217,7 @@
     onkeydown={onTriggerKeydown}
   >
     <span id="{id}-value" class={['ca-sel__value', { 'ca-sel__value--placeholder': !selected }]} title={selected ? (selected.triggerLabel ?? selected.label) : undefined}>
-      {#if selected?.color}<i class="ca-option-swatch" style:--_swatch-color={selected.color} aria-hidden="true"></i>{/if}
+      {#if selected?.color}<i class="ca-option-swatch" style:--_swatch-color={safeColor(selected.color, 'Select')} aria-hidden="true"></i>{/if}
       {selected ? (selected.triggerLabel ?? selected.label) : (placeholder ?? t().select.placeholder)}
     </span>
     <span class="ca-sel__icon" aria-hidden="true">

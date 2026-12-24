@@ -45,7 +45,7 @@
   const items = $derived(Array.isArray(value) ? (value as unknown[]) : []);
   const set = <T,>(list: T[], at: number, next: T) => list.map((x, i) => (i === at ? next : x));
   const drop = <T,>(list: T[], at: number) => list.filter((_, i) => i !== at);
-  const cols = $derived(columns ?? Math.max(1, ...items.map((r) => (Array.isArray(r) ? r.length : 0))));
+  const cols = $derived(columns ?? items.reduce<number>((n, r) => Math.max(n, Array.isArray(r) ? r.length : 0), 1));
   const row = (r: unknown): string[] => Array.from({ length: cols }, (_, c) => (Array.isArray(r) && typeof r[c] === 'string' ? (r[c] as string) : ''));
 </script>
 

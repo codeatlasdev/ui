@@ -123,6 +123,8 @@ startSession(session.userId);          // another person than the cached one: th
 endSession();                          // cache, drafts, session and every defineStore store
 ```
 
+**At sign-out** `endSession()` also removes `MessageComposer` drafts, the signed-in person's and the unscoped step-form drafts, and the queued `createOutbox` actions. The service worker's caches are separate: see [what to do at sign-out](/docs/foundation/offline/#what-to-do-at-sign-out). `startSession(userId)` does the same cleanup when it finds another person's session.
+
 ```ts
 // hooks.server.ts (SvelteKit)
 import { seededHead } from "@codeatlasdev/ui/kit";
@@ -134,7 +136,7 @@ import { seededHead } from "@codeatlasdev/ui/kit";
 <Props for="none" title="Instant reopen" rows={[
   { name: "restoreUser({ maxAge? })", type: "string | null", description: "At boot: the person who used the device within `maxAge`, or null. Their user-scoped values become readable." },
   { name: "startSession(userId)", type: "void", description: "The real session is known; drops another person's cache and drafts first." },
-  { name: "endSession()", type: "void", description: "Logout: removes the person's cache and drafts, forgets the session, runs `resetAllStores()`. Device preferences stay." },
+  { name: "endSession()", type: "void", description: "Logout: removes the person's cache, drafts and queued actions, forgets the session, runs `resetAllStores()`. Device preferences stay." },
   { name: "createSeed(key, { maxAge?, throttle?, version? })", type: "Seed<T>", description: "`value` (fresh cache or undefined), `seeded`, `save(data)`, `clear()`." },
   { name: "seededHead({ maxAge? })", type: "string", description: "From `/kit`: the head snippet that sets `data-ca-seeded` before the first paint." },
 ]} />

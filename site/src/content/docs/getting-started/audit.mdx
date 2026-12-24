@@ -142,10 +142,12 @@ Every tool honours it (the audit, `audit_screen`, the dev overlay, `detect`, `de
 ## For an agent: audit_screen
 
 ```
-audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, login?, runtimeAllow?, detectors?, chrome?, cdp? })
+audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, runtimeAllow?, detectors?, tap?, cdp? })
 ```
 
 `url` may be left out in an Atlas project, as on the command line.
+
+The tool will not import a login module, start a program you name (`login`, `chrome`), attach to a browser on another machine, read a session file outside the project or open anything but http(s): an agent that has read a hostile page can be talked into asking for any of these. Run `codeatlas-ui audit` yourself for them. What the answer quotes from the page is marked as data, not instructions.
 
 Returns each defect as a block (`[error] rule on route at width scheme`, then `Where`, `Found`, `Fix`), the routes that passed, the paths of the screenshots and of `report.json`. Output over 6,000 characters is cut between findings, with the count that is left; the rest is in the file. A route that did not render is the first line of the answer and the call is flagged as an error. The loop is the one in the skill: `check_svelte`, `audit_screen`, fix only what a finding names, again, at most 3 rounds, keeping a revision only when it has fewer findings and none new.
 
@@ -157,7 +159,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--schemes light,dark` | both | |
 | `--format text\|json\|sarif` | `text` | |
 | `--storage-state <file>` | none | a Playwright storage state every page starts with |
-| `--header 'Name: value'` | none | an extra header on every request; repeat it for more |
+| `--header 'Name: value'` | none | an extra header on every request to the audited origin, never to another; repeat it for more |
 | `--login <script>` | none | a module whose default export `async (page, { url })` signs in once before the routes |
 | `--chrome <path>` | `CHROME_PATH`, else the installed one | the Chrome, Edge or Chromium to start |
 | `--cdp <address>` | none | attach to a running browser |

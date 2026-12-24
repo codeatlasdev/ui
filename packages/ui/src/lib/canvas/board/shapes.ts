@@ -162,15 +162,15 @@ export function penNode(
 	const xs = points.map((p) => p.x);
 	const ys = points.map((p) => p.y);
 	// Whole units: the box of a stroke is not worth a fraction, and a document with `x: 97.0625` is noise in a diff.
-	const x = Math.floor(Math.min(...xs) - width);
-	const y = Math.floor(Math.min(...ys) - width);
+	const x = Math.floor(xs.reduce((a, b) => Math.min(a, b), Infinity) - width);
+	const y = Math.floor(ys.reduce((a, b) => Math.min(a, b), Infinity) - width);
 	return {
 		id,
 		type: "pen",
 		x,
 		y,
-		width: Math.ceil(Math.max(...xs) + width) - x,
-		height: Math.ceil(Math.max(...ys) + width) - y,
+		width: Math.ceil(xs.reduce((a, b) => Math.max(a, b), -Infinity) + width) - x,
+		height: Math.ceil(ys.reduce((a, b) => Math.max(a, b), -Infinity) + width) - y,
 		...(o.color ? { color: o.color } : {}),
 		data: { points: points.flatMap((p) => [f(p.x - x), f(p.y - y)]), width },
 	};

@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { isInProject } from "../paths.ts";
 import { loadGuardConfig } from "../ui-guard-config.ts";
 import type { Catalog } from "./catalog.ts";
 import { agentReport } from "./format.ts";
@@ -26,6 +27,11 @@ export function checkSvelte(input: CheckInput, catalog: Catalog, cwd = process.c
 	let result: CheckResult;
 	if ("path" in input) {
 		const path = resolve(cwd, input.path);
+		if (!isInProject(cwd, path))
+			return {
+				ok: false,
+				text: `${input.path}: outside the project. Pass its text as \`source\`.`,
+			};
 		if (!CHECKED.test(path) || !existsSync(path))
 			return { ok: false, text: `${input.path}: not a .svelte, .astro or .css file that exists` };
 		result = runCheck([input.path], catalog, { cwd, ...config });

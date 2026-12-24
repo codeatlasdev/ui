@@ -13,7 +13,6 @@ export interface CdpContextOptions {
 	hasTouch?: boolean;
 	/** A Playwright storage state (a file or its content): cookies and local storage. */
 	storageState?: string | { cookies: unknown[]; origins: unknown[] };
-	extraHTTPHeaders?: Record<string, string>;
 }
 
 /** A browser of the protocol: every page is in a context of its own, so a running browser's tabs are never touched. */
@@ -48,8 +47,6 @@ export class CdpBrowser {
 					colorScheme: options.colorScheme,
 				});
 				await page.start(options.viewport ?? { width: 1280, height: 720 });
-				if (options.extraHTTPHeaders)
-					await session.send("Network.setExtraHTTPHeaders", { headers: options.extraHTTPHeaders });
 				if (state?.origins.length)
 					await page.addInitScript((origins: Origin[]) => {
 						for (const o of origins)
@@ -57,7 +54,13 @@ export class CdpBrowser {
 								for (const { name, value } of o.localStorage)
 									if (localStorage.getItem(name) === null) localStorage.setItem(name, value);
 					}, state.origins);
-				return page;
+				// A session apart from the page's own, whose request interception comes and goes (`scoped-headers.ts`).
+				return Object.assign(page, {
+					newSession: async () => {
+						const own = await c.send("Target.attachToTarget", { targetId, flatten: true });
+						return c.session(own.sessionId);
+					},
+				});
 			},
 			storageState: async () => ({
 				cookies: (await c.send("Storage.getCookies", { browserContextId })).cookies as unknown[],
@@ -80,15 +83,35 @@ export class CdpBrowser {
 	}
 }
 
+const LOOPBACK = /^(localhost|127(\.\d+){3}|\[::1\])$/;
+
+/** True for an `http(s)` or `ws(s)` address of this machine. */
+export function isLocalAddress(address: string): boolean {
+	const url = URL.parse(address);
+	return !!url && /^(https?|wss?):$/.test(url.protocol) && LOOPBACK.test(url.hostname);
+}
+
 /** `http://127.0.0.1:9222` or a `ws://` address of a browser started with `--remote-debugging-port`. */
-export async function connectChrome(address: string): Promise<CdpBrowser> {
+export async function connectChrome(
+	address: string,
+	{ localOnly = false }: { localOnly?: boolean } = {}
+): Promise<CdpBrowser> {
+	const check = (url: string) => {
+		if (localOnly && !isLocalAddress(url))
+			throw new Error(`the browser at ${url} is not on this machine`);
+	};
+	check(address);
 	if (/^wss?:/.test(address)) return new CdpBrowser(await CdpConnection.open(address));
 	const info = new URL("/json/version", address);
-	const r = await fetch(info, { signal: AbortSignal.timeout(5000) }).catch(() => null);
+	const r = await fetch(info, {
+		signal: AbortSignal.timeout(5000),
+		redirect: localOnly ? "error" : "follow",
+	}).catch(() => null);
 	if (!r?.ok)
 		throw new Error(
 			`no browser answers at ${info.href}: start it with --remote-debugging-port=${info.port || 9222} --user-data-dir=<a folder>`
 		);
 	const { webSocketDebuggerUrl } = (await r.json()) as { webSocketDebuggerUrl: string };
+	check(webSocketDebuggerUrl);
 	return new CdpBrowser(await CdpConnection.open(webSocketDebuggerUrl));
 }

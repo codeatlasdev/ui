@@ -15,7 +15,12 @@ afterAll(cleanTmp);
 /** A browser that loads a blank page and records the options of every context it opens. */
 function recordingBrowser() {
 	const contexts: Record<string, unknown>[] = [];
+	const sent: unknown[] = [];
 	const page = {
+		newSession: async () => ({
+			on: () => {},
+			send: async (method: string) => void sent.push(method),
+		}),
 		goto: async () => ({ status: () => 200 }),
 		waitForLoadState: async () => {},
 		addInitScript: async () => {},
@@ -36,7 +41,7 @@ function recordingBrowser() {
 		},
 		close: async () => {},
 	} as unknown as AuditBrowser;
-	return { browser, contexts, page };
+	return { browser, contexts, page, sent };
 }
 
 const base = (launch: () => Promise<AuditBrowser>) => ({
@@ -49,8 +54,8 @@ const base = (launch: () => Promise<AuditBrowser>) => ({
 });
 
 describe("audit behind a login (#1852)", () => {
-	it("opens every context with the storage state and the extra headers", async () => {
-		const { browser, contexts } = recordingBrowser();
+	it("opens every context with the storage state and intercepts for the headers", async () => {
+		const { browser, contexts, sent } = recordingBrowser();
 		await auditScreens({
 			...base(async () => browser),
 			session: { storageState: "auth.json", headers: { "X-Forwarded-For": "10.0.0.1" } },
@@ -58,8 +63,9 @@ describe("audit behind a login (#1852)", () => {
 		expect(contexts.length).toBeGreaterThan(0);
 		for (const c of contexts) {
 			expect(c.storageState).toBe("auth.json");
-			expect(c.extraHTTPHeaders).toEqual({ "X-Forwarded-For": "10.0.0.1" });
+			expect(c.extraHTTPHeaders).toBeUndefined();
 		}
+		expect(sent).toEqual(contexts.map(() => "Fetch.enable"));
 	});
 
 	it("runs a login once, with the headers, and every visit reuses the session it left", async () => {
@@ -76,7 +82,7 @@ describe("audit behind a login (#1852)", () => {
 		});
 		expect(calls).toEqual([[true, "http://x.test/"]]);
 		const [login, ...visits] = contexts;
-		expect(login?.extraHTTPHeaders).toEqual({ "X-Forwarded-For": "10.0.0.1" });
+		expect(login?.extraHTTPHeaders).toBeUndefined();
 		expect(visits.length).toBeGreaterThan(0);
 		for (const c of visits)
 			expect(c.storageState).toEqual({ cookies: [{ name: "sid", value: "s3cret" }], origins: [] });

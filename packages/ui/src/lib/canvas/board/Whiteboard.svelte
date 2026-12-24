@@ -69,7 +69,7 @@
   };
 
   const layered = (n: CanvasNode) => BOARD_TYPES.has(n.type ?? '');
-  const kindName = (type: string | undefined) => (type && type in t().whiteboard ? (t().whiteboard as Record<string, unknown>)[type] as string : type ?? '');
+  const kindName = (type: string | undefined) => (type && Object.hasOwn(t().whiteboard, type) ? (t().whiteboard as Record<string, unknown>)[type] as string : type ?? '');
   const textOf = (n: CanvasNode) => (typeof n.data?.text === 'string' ? n.data.text : '');
   const nodeLabel = (n: CanvasNode) => t().whiteboard.item(kindName(n.type), textOf(n).slice(0, 80));
   const api = () => canvasRef?.api();

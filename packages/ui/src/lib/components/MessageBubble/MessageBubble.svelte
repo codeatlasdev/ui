@@ -146,7 +146,7 @@
               <CheckCheck size={14} aria-hidden="true" />
             {/if}
           </span>
-          <span class="ca-sr-only">{t().chat.status[shownStatus]}</span>
+          <span class="ca-sr-only">{Object.hasOwn(t().chat.status, shownStatus) ? t().chat.status[shownStatus] : ''}</span>
           {#if shownStatus === 'failed' && onretry}
             <button type="button" class="ca-bubble__retry" onclick={onretry}>
               {#if retry}{@render retry()}{:else}{t().chat.retry}{/if}

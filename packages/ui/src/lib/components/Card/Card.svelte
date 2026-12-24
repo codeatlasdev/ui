@@ -10,6 +10,7 @@
    * The content is already padded (`--ca-card-padding`, 20px). Do not wrap it in a padded `<div>`:
    * the two add up to 40px. Use `padding` for another density, `flush` when you bring your own.
    */
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import type { HeadingLevel } from '../../types.js';
   import Surface from '../Surface/Surface.svelte';
@@ -85,7 +86,6 @@
       .filter(Boolean)
       .join(';') || undefined
   );
-
   const cls = $derived(
     ['ca-card', flush ? 'ca-card--flush' : '', full ? 'ca-card--full' : '', className]
       .filter(Boolean)
@@ -93,7 +93,7 @@
   );
   // A plain click on an internal card link goes to the app's router (`setRouter`), after the caller's own onclick.
   const link = $derived(
-    href ? { href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(rest.onclick) } : {}
+    href ? { href: linkUrl(href, 'Card'), target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(rest.onclick) } : {}
   );
 </script>
 

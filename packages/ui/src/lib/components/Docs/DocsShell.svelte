@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
   import type { Snippet } from 'svelte';
@@ -121,7 +122,6 @@
       root.style.removeProperty('--ca-page-mesh');
     };
   });
-
   $effect(() => {
     void pathname;
     if (sidebar) restoreSidebar(sidebar, sidebarKey);
@@ -167,7 +167,7 @@
         aria-label={t().docs.pager}
       >
         {#if pager.prev}
-          <a class="ca-docs-pager__link" href={pager.prev.href} rel="prev">
+          <a class="ca-docs-pager__link" href={linkUrl(pager.prev.href, 'DocsShell')} rel="prev">
             <ChevronLeft size={18} aria-hidden="true" />
             <span class="ca-docs-pager__text">
               <small>{t().docs.previous}</small>
@@ -176,7 +176,7 @@
           </a>
         {/if}
         {#if pager.next}
-          <a class="ca-docs-pager__link ca-docs-pager__link--next" href={pager.next.href} rel="next">
+          <a class="ca-docs-pager__link ca-docs-pager__link--next" href={linkUrl(pager.next.href, 'DocsShell')} rel="next">
             <span class="ca-docs-pager__text">
               <small>{t().docs.next}</small>
               <span class="ca-docs-pager__title">{pager.next.title}</span>

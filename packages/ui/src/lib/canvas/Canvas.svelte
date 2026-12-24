@@ -95,8 +95,8 @@
   export function api(): CanvasState {
     return canvas;
   }
-
   let viewport = $state<HTMLElement>();
+  const errorOf = (id: string) => (Object.hasOwn(errors, id) ? errors[id] : undefined);
   const highlighted = $derived(new Set(highlight));
   const nodeCount = $derived(doc.nodes.length);
 
@@ -235,7 +235,7 @@
           data-edge-id={g.id}
           data-selected={canvas.selectedSet.has(g.id) ? '' : undefined}
           data-highlight={highlighted.has(g.edge.fromNode) && highlighted.has(g.edge.toNode) ? '' : undefined}
-          style={g.edge.color ? `--ca-edge-color:${canvasColor(g.edge.color)}` : undefined}
+          style={canvasColor(g.edge.color) ? `--ca-edge-color:${canvasColor(g.edge.color)}` : undefined}
         >
           <path class="ca-canvas__edge-hit" d={g.d} />
           <path class="ca-canvas__edge-line" d={g.d} marker-end="url(#{uid}-arrow)" />
@@ -262,21 +262,21 @@
         class="ca-canvas__node"
         role="group"
         aria-roledescription={t().canvas.nodeRole}
-        aria-label="{canvas.label(n)}{isSelected ? `, ${t().canvas.selectedSuffix}` : ''}{errors[n.id] ? `, ${errors[n.id]}` : ''}"
+        aria-label="{canvas.label(n)}{isSelected ? `, ${t().canvas.selectedSuffix}` : ''}{errorOf(n.id) ? `, ${errorOf(n.id)}` : ''}"
         aria-describedby="{uid}-d-{n.id}"
         tabindex={canvas.tabStop === n.id ? 0 : -1}
         data-ca-canvas-node={n.id}
         data-type={n.type}
         data-selected={isSelected ? '' : undefined}
         data-highlight={highlighted.has(n.id) ? '' : undefined}
-        data-error={errors[n.id] ? '' : undefined}
+        data-error={errorOf(n.id) ? '' : undefined}
         data-connect-from={canvas.connect?.from.node === n.id ? '' : undefined}
         data-connect-target={targeted?.node === n.id ? '' : undefined}
-        style="--ca-node-x:{n.x}px;--ca-node-y:{n.y}px;--ca-node-w:{n.width}px;--ca-node-h:{n.height}px{n.color ? `;--ca-node-color:${canvasColor(n.color)}` : ''}"
+        style="--ca-node-x:{n.x}px;--ca-node-y:{n.y}px;--ca-node-w:{n.width}px;--ca-node-h:{n.height}px{canvasColor(n.color) ? `;--ca-node-color:${canvasColor(n.color)}` : ''}"
         ondblclick={() => onopen?.(n)}
       >
         <span id="{uid}-d-{n.id}" class="ca-sr-only">{describe(n)}</span>
-        {@render node(n, { selected: isSelected, focused: canvas.focusId === n.id, highlighted: highlighted.has(n.id), error: errors[n.id] })}
+        {@render node(n, { selected: isSelected, focused: canvas.focusId === n.id, highlighted: highlighted.has(n.id), error: errorOf(n.id) })}
         {#each ports(n) as p (p.id)}
           <span
             class="ca-canvas__port"

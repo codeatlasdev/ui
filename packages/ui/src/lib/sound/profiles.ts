@@ -86,5 +86,7 @@ const FOR: Record<string, string> = {
 };
 
 export function profileFor(id: string | null | undefined): SoundProfile {
-	return profiles[id ?? ""] ?? profiles[FOR[id ?? ""] ?? "system"];
+	const name = id ?? "";
+	if (Object.hasOwn(profiles, name)) return profiles[name];
+	return profiles[Object.hasOwn(FOR, name) ? FOR[name] : "system"];
 }

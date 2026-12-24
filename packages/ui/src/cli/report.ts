@@ -6,7 +6,8 @@
  * a false negative leaks a project, a person or a secret into a public issue tracker.
  */
 
-import { REPO, REPO_URL } from "./agent-guide.ts";
+import { REPO_URL } from "./agent-guide.ts";
+import { type GhCommands, ghCommands } from "./report-command.ts";
 
 export type ReportKind = "bug" | "missing" | "migration-gap" | "docs";
 
@@ -27,12 +28,11 @@ export interface Redacted {
 	redactions: string[];
 }
 
-export interface Report {
+export interface Report extends GhCommands {
 	title: string;
 	body: string;
 	redactions: string[];
 	url: string;
-	command: string;
 }
 
 const FOOTER = "Reported by an AI agent via ca-ui-mcp; reviewed for private details";
@@ -109,10 +109,7 @@ export function redact(input: string): Redacted {
 	return { text, redactions: [...seen] };
 }
 
-/** POSIX single-quote escaping. */
-const sh = (s: string) => `'${s.replaceAll("'", `'\\''`)}'`;
-
-export function buildReport(input: ReportInput, manifestVersion: string): Report {
+export function buildReport(input: ReportInput, manifestVersion: string, on?: string): Report {
 	const seen = new Set<string>();
 	const clean = (s: string | undefined) => {
 		if (!s) return undefined;
@@ -154,6 +151,6 @@ export function buildReport(input: ReportInput, manifestVersion: string): Report
 		body,
 		redactions: [...seen],
 		url: `${REPO_URL}/issues/new?${params}`,
-		command: `gh issue create --repo ${REPO} --title ${sh(title)} --label ${sh(`${LABELS[input.kind]},ai-report`)} --body ${sh(body)}`,
+		...ghCommands(title, `${LABELS[input.kind]},ai-report`, body, on),
 	};
 }

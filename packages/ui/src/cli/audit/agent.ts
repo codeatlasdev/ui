@@ -2,7 +2,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
+import { isLocalAddress } from "../cdp/browser.ts";
 import { findDevUrl } from "../dev-url.ts";
+import { isInProject } from "../paths.ts";
 import { AuditSetupError, auditScreens } from "./engine.ts";
 import { exitCodeOf, formatAction } from "./format.ts";
 import type { OptInDetectorName } from "./judge.ts";
@@ -41,6 +43,27 @@ export interface AuditScreenResult {
 	isError: boolean;
 }
 
+const isWeb = (route: string, base: string) =>
+	/^https?:$/.test(URL.parse(route, base)?.protocol ?? "");
+
+/**
+ * What a model that read a hostile page could be told to ask for, and what to do instead. The CLI takes all of it:
+ * there a person writes the command.
+ */
+function refused(input: AuditScreenInput, url: string, cwd: string): string | null {
+	if (input.login !== undefined)
+		return "`login`, which imports a module: run `codeatlas-ui audit --login <file>` in a terminal, or save the signed-in session once and pass `storageState`";
+	if (input.chrome !== undefined)
+		return "`chrome`, which starts a program: run `codeatlas-ui audit --chrome <path>` in a terminal, set CHROME_PATH where the MCP server starts, or pass a local `cdp`";
+	if (input.cdp !== undefined && !isLocalAddress(input.cdp))
+		return "a `cdp` that is not on this machine (127.0.0.1, localhost, ::1): for a remote browser run `codeatlas-ui audit --cdp <address>` in a terminal";
+	if (input.storageState !== undefined && !isInProject(cwd, input.storageState))
+		return "a `storageState` outside the project: save it inside the project (and ignore it in git)";
+	if (![url, ...(input.routes ?? [])].every((r) => isWeb(r, url)))
+		return "a target that is not http or https: pass the URL of the running app";
+	return null;
+}
+
 /** The MCP tool `audit_screen`: the engine of `codeatlas-ui audit` with the findings in action language and the screenshot paths. */
 export async function auditScreen(
 	input: AuditScreenInput,
@@ -54,6 +77,8 @@ export async function auditScreen(
 			text: `audit_screen: no url given, and no dev server found: ${dev.reason}`,
 			isError: true,
 		};
+	const no = refused(input, dev.url, cwd);
+	if (no) return { text: `audit_screen refuses ${no}.`, isError: true };
 	try {
 		const session = await resolveSession(input, cwd);
 		const report = await auditScreens({
@@ -68,7 +93,7 @@ export async function auditScreen(
 			detectors: input.detectors,
 			tap: input.tap,
 			cdp: input.cdp,
-			chrome: input.chrome,
+			cdpLocalOnly: true,
 			cwd: io.cwd,
 		});
 		const paths = report.routes.flatMap((r) => r.captures.flatMap((c) => [c.top, c.end]));

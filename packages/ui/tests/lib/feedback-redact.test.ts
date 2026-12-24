@@ -69,3 +69,36 @@ describe("createRing", () => {
 		expect(r.items()).toEqual([]);
 	});
 });
+
+describe("redactPii: what a console line carries", () => {
+	it.each([
+		['{password:"hunter2"}', "hunter2"],
+		[JSON.stringify({ password: "hunter2" }), "hunter2"],
+		[JSON.stringify(JSON.stringify({ access_token: "hunter2" })), "hunter2"],
+		["bearer abc", "abc"],
+		["Authorization: Basic aHVudGVyMg==", "aHVudGVyMg"],
+		["GET /reset?token=abc123 failed", "abc123"],
+		["/cb#access_token=abc123&x=1", "abc123"],
+		["GET /users/ana%40x.com", "ana%40x.com"],
+		["4111 1111 1111 1111 12/28", "4111 1111 1111 1111"],
+		["exp 12 4111 1111 1111 1111", "4111 1111"],
+	])("hides the secret in %s", (text, secret) => {
+		expect(redactPii(text)).not.toContain(secret);
+	});
+
+	it("hides it in a path too", () => {
+		expect(redactUrl("https://x.com/users/ana%40x.com")).toBe("https://x.com/users/[email]");
+	});
+
+	it("takes time in proportion to the text", () => {
+		const hard = [
+			"a".repeat(60_000),
+			"1 ".repeat(30_000),
+			"eyJ-".repeat(15_000),
+			"?".repeat(60_000),
+		];
+		const started = performance.now();
+		for (const text of [...hard, "a@".repeat(30_000), "a@a.".repeat(15_000)]) redactPii(text);
+		expect(performance.now() - started).toBeLessThan(1000);
+	});
+});

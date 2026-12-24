@@ -36,14 +36,15 @@
 
 <ul {...rest} class="ca-perms {className}">
   {#each items as item (item.id)}
-    {@const Icon = ICON[item.risk]}
+    {@const risk = Object.hasOwn(ICON, item.risk) ? item.risk : 'high'}
+    {@const Icon = ICON[risk]}
     <li class="ca-perms__item" data-risk={item.risk}>
       <span class="ca-perms__icon" aria-hidden="true"><Icon size={20} stroke-width={2} /></span>
       <span class="ca-perms__body">
         <span class="ca-perms__label">{item.label}</span>
         {#if item.description}<span class="ca-perms__desc">{item.description}</span>{/if}
       </span>
-      <Badge tone={TONE[item.risk]} subtle class="ca-perms__risk">{t().consentScreen.risk[item.risk]}</Badge>
+      <Badge tone={TONE[risk]} subtle class="ca-perms__risk">{t().consentScreen.risk[risk]}</Badge>
     </li>
   {/each}
 </ul>

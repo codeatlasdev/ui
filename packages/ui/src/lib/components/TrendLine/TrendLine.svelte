@@ -7,6 +7,7 @@
    *
    *   <KpiCard title="Revenue" value={112000} trend={18.4}>{#snippet chart()}<TrendLine data={days} trend="up" label="Revenue, 30 days" />{/snippet}</KpiCard>
    */
+  import { safeColor } from '../../utils/safe-color.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { charts } from '../../i18n/groups/charts.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
@@ -68,12 +69,12 @@
   const status = $derived(sparkStatus(gaps, minPoints, loading));
   const shape = $derived(trendShape(data, variant, { min, max }));
   const tone = $derived(
-    color ?? (trend === 'up' ? 'var(--ca-semantic-success)' : trend === 'down' ? 'var(--ca-semantic-error)' : undefined)
+    safeColor(color, 'TrendLine') ?? (trend === 'up' ? 'var(--ca-semantic-success)' : trend === 'down' ? 'var(--ca-semantic-error)' : undefined)
   );
   const name = $derived.by(() => {
     const present = gaps.values.filter((v): v is number => v !== null);
     if (!present.length) return label ?? t().charts.trend;
-    const [low, high] = [Math.min(...present), Math.max(...present)].map((v) => write(v));
+    const [low, high] = [Math.min, Math.max].map((pick) => write(present.reduce((a, b) => pick(a, b))));
     return t().charts.trendSummary(label ?? t().charts.trend, low, high, write(present[present.length - 1]));
   });
 </script>

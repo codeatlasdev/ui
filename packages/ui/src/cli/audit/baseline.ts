@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { writeInside } from "../paths.ts";
 import { type AuditFinding, type AuditReport, AuditSetupError } from "./types.ts";
 
 /**
@@ -114,7 +115,12 @@ export function readBaseline(file: string): Baseline | null {
 }
 
 /** Compares a finished run with the baseline of `file`, or writes the file when there was none and every route was judged. */
-export function applyBaseline(report: AuditReport, file: string, base: Baseline | null): void {
+export function applyBaseline(
+	report: AuditReport,
+	file: string,
+	base: Baseline | null,
+	cwd = process.cwd()
+): void {
 	const { findings } = report;
 	if (base) {
 		markNew(findings, base);
@@ -125,7 +131,7 @@ export function applyBaseline(report: AuditReport, file: string, base: Baseline 
 	} else if (report.routes.every((r) => r.rendered && !r.incomplete)) {
 		const visits = report.viewports.flatMap((w) => report.schemes.map((s) => `${w} ${s}`));
 		if (report.reflow) visits.push(...report.schemes.map((s) => `${report.reflow} ${s}`));
-		writeFileSync(file, `${JSON.stringify(baselineOf(findings, visits), null, "\t")}\n`);
+		writeInside(cwd, file, `${JSON.stringify(baselineOf(findings, visits), null, "\t")}\n`);
 		report.baseline = { file, mode: "written", existing: findings.length, new: 0 };
 	} else report.baseline = { file, mode: "skipped", existing: 0, new: 0 };
 }

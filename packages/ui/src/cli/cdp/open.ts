@@ -6,6 +6,8 @@ import { launchChrome } from "./launch.ts";
 export interface BrowserChoice {
 	/** The address of a running browser: `http://127.0.0.1:9222`. */
 	cdp?: string;
+	/** Refuse a `cdp` that is not on this machine, and a socket it answers that is not either. */
+	cdpLocalOnly?: boolean;
 	/** The executable to start: Chrome, Edge, Chromium. */
 	chrome?: string;
 	/** The project's Playwright, when it is installed. */
@@ -27,7 +29,8 @@ export async function openBrowser(
 		throw new Error(
 			`${o.needsPlaywright} needs Playwright in the project (bun add -d playwright && bunx playwright install chromium); a saved session does not: --storage-state auth.json`
 		);
-	if (o.cdp) return { browser: await connectChrome(o.cdp), using: o.cdp };
+	if (o.cdp)
+		return { browser: await connectChrome(o.cdp, { localOnly: o.cdpLocalOnly }), using: o.cdp };
 	if (o.chrome) return { browser: await launchChrome(o.chrome), using: o.chrome };
 	let why = "";
 	if (o.playwright)

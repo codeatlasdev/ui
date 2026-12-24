@@ -2,13 +2,13 @@
 // Plain string builders for prerendered routes or a build script. Kept out of `./seo` (its size
 // budget) and out of the root: a catalog site imports `@codeatlasdev/ui/seo/feeds` on its own.
 import { escapeHtml } from "../utils/html.js";
+import { trimEndRun } from "../utils/trim.js";
 import { type SitemapEntry, sitemapXml } from "./sitemap.js";
 
 /** Sitemaps protocol: at most 50,000 `<url>` per file and 50,000 `<sitemap>` per index. */
 const LIMIT = 50_000;
 
 // ── sitemap, split ───────────────────────────────────────────────────────────
-
 export interface SitemapOptions {
 	/** File name without `.xml`, e.g. `"sitemap-products"`. Numbered (`-1`, `-2`) when the entries are split. */
 	name: string;
@@ -40,7 +40,7 @@ export function sitemap(entries: SitemapEntry[], o: SitemapOptions): SitemapFile
 		throw new Error(
 			`[ca-ui] sitemap: limit must be between 1 and ${LIMIT.toLocaleString("en-US")}`
 		);
-	const site = o.site.replace(/\/+$/, "");
+	const site = trimEndRun(o.site, /\//);
 	const parts: SitemapEntry[][] = [];
 	for (let i = 0; i < entries.length; i += limit) parts.push(entries.slice(i, i + limit));
 	if (!parts.length) parts.push([]);

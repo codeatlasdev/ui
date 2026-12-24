@@ -2,10 +2,12 @@
 // A small PDF writer for a block document: A4, the standard fonts (no file to embed), word wrap, page breaks,
 // links. Text is laid out in reading order, the same order `blockText` gives, so the page and the PDF say the
 // same words. Bullets, numbers, boxes and rules are marked as artifacts (decoration, not content). An image or a
-// video is told by its alt text or title and its caption: the PDF holds no pictures.
+// video is told by its alt text or title and its caption: the PDF holds no pictures. A table shows its first 25
+// columns, and a line under it says how many it has when it has more.
 
 import { content } from "../i18n/groups/content.js";
 import { type Block, contentBlocks, inlineText } from "./blocks.js";
+import { encode, type Font, wrap } from "./pdf-text.js";
 
 export interface PdfOptions {
 	/** Language of the labels the PDF adds (a callout's name). `en` and `pt-BR` are built in. Default `en`. */
@@ -14,80 +16,16 @@ export interface PdfOptions {
 	title?: string;
 }
 
-type Font = "F1" | "F2" | "F3";
 const W = 595;
 const H = 842;
 const M = 56;
 const COL = W - 2 * M;
-
-// Helvetica advance widths of 32..126, per 1000 em.
-const HELV = [
-	278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556,
-	556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667,
-	611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667,
-	667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500,
-	222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
-];
-const widthOf = (s: string, font: Font, size: number): number => {
-	if (font === "F3") return s.length * 0.6 * size;
-	let w = 0;
-	for (const ch of s) {
-		const c = ch.codePointAt(0) as number;
-		w += c >= 32 && c <= 126 ? HELV[c - 32] : 556;
-	}
-	return (w * size * (font === "F2" ? 1.06 : 1)) / 1000;
+/** A column narrower than this no longer holds the widest glyph at the table's size. */
+const MAX_COLUMNS = 25;
+const CUT: Record<string, (shown: number, of: number) => string> = {
+	en: (shown, of) => `Only the first ${shown} of ${of} columns are shown.`,
+	"pt-BR": (shown, of) => `Só as primeiras ${shown} de ${of} colunas aparecem.`,
 };
-
-// The few characters outside Latin-1 that WinAnsi has.
-const WIN: Record<number, number> = {
-	8364: 128,
-	8230: 133,
-	8216: 145,
-	8217: 146,
-	8220: 147,
-	8221: 148,
-	8226: 149,
-	8211: 150,
-	8212: 151,
-};
-function encode(s: string): string {
-	let out = "";
-	for (const ch of s) {
-		const c = ch.codePointAt(0) as number;
-		const b = WIN[c] ?? (c < 256 ? c : 63);
-		if (b === 40 || b === 41 || b === 92) out += `\\${String.fromCharCode(b)}`;
-		else if (b < 32) out += " ";
-		else if (b < 127) out += String.fromCharCode(b);
-		else out += `\\${b.toString(8).padStart(3, "0")}`;
-	}
-	return out;
-}
-
-/** Wraps `text` (it may hold `\n`) to `width` points; a word longer than a line is cut. */
-function wrap(text: string, font: Font, size: number, width: number): string[] {
-	const lines: string[] = [];
-	for (const raw of text.split("\n")) {
-		let line = "";
-		for (const word of raw.split(/ +/).filter(Boolean)) {
-			let w = word;
-			while (widthOf(w, font, size) > width) {
-				let cut = w.length - 1;
-				while (cut > 1 && widthOf(w.slice(0, cut), font, size) > width) cut--;
-				if (line) lines.push(line);
-				lines.push(w.slice(0, cut));
-				line = "";
-				w = w.slice(cut);
-			}
-			const next = line ? `${line} ${w}` : w;
-			if (line && widthOf(next, font, size) > width) {
-				lines.push(line);
-				line = w;
-			} else line = next;
-		}
-		lines.push(line);
-	}
-	return lines;
-}
 
 interface Page {
 	ops: string[];
@@ -102,7 +40,8 @@ export function renderBlocksToPdf(
 	blocks: readonly Block[],
 	{ locale = "en", title = "" }: PdfOptions = {}
 ): Uint8Array {
-	const calloutLabels = (content.builtin[locale] ?? content.en).callout as Record<string, string>;
+	const lang = Object.hasOwn(content.builtin, locale) ? locale : "en";
+	const calloutLabels = (content.builtin[lang] ?? content.en).callout as Record<string, string>;
 	const pages: Page[] = [{ ops: [], annots: [] }];
 	let y = H - M;
 	const page = () => pages[pages.length - 1];
@@ -164,7 +103,7 @@ export function renderBlocksToPdf(
 	const inline = (v: unknown) => inlineText(str(v)).trim();
 
 	for (const b of blocks) {
-		if (!(b.type in contentBlocks.schema)) continue;
+		if (!Object.hasOwn(contentBlocks.schema, b.type)) continue;
 		switch (b.type) {
 			case "heading": {
 				const big = str(b.level) !== "3";
@@ -213,7 +152,8 @@ export function renderBlocksToPdf(
 				break;
 			case "callout": {
 				const top = y;
-				const label = calloutLabels[str(b.tone)] ?? "";
+				const tone = str(b.tone);
+				const label = Object.hasOwn(calloutLabels, tone) ? calloutLabels[tone] : "";
 				if (label) para(label, "F2", 11, M + 12);
 				para(inline(b.text), "F1", 11, M + 12);
 				artifact("0.6 G", "2 w", `${num(M + 3)} ${num(y + 2)} m ${num(M + 3)} ${num(top + 2)} l S`);
@@ -243,15 +183,19 @@ export function renderBlocksToPdf(
 				break;
 			}
 			case "table": {
-				const header = arr(b.header).map(inline);
-				const rows = arr(b.rows).map((r) => arr(r).map(inline));
-				const cols = Math.max(header.length, ...rows.map((r) => r.length), 1);
+				const first = (v: unknown) => arr(v).slice(0, MAX_COLUMNS).map(inline);
+				const header = first(b.header);
+				const rows = arr(b.rows).map(first);
+				const total = arr(b.rows).reduce<number>(
+					(n, r) => Math.max(n, arr(r).length),
+					Math.max(arr(b.header).length, 1)
+				);
+				const cols = Math.min(total, MAX_COLUMNS);
 				const cw = COL / cols;
 				const row = (cells: string[], font: Font) => {
-					const lines = Array.from({ length: cols }, (_, c) =>
-						wrap(cells[c] ?? "", font, 10, cw - 8)
-					);
-					const h = Math.max(...lines.map((l) => l.length)) * 14 + 6;
+					// Only the cells the row has: a short row is not padded to the header's length.
+					const lines = cells.map((cell) => wrap(cell, font, 10, cw - 8));
+					const h = lines.reduce((n, l) => Math.max(n, l.length), 1) * 14 + 6;
 					need(h);
 					const top = y;
 					artifact("0.7 G", `${num(M)} ${num(top - h)} ${num(COL)} ${num(h)} re S`);
@@ -263,6 +207,7 @@ export function renderBlocksToPdf(
 				};
 				row(header, "F2");
 				for (const r of rows) row(r, "F1");
+				if (total > cols) para((CUT[lang] ?? CUT.en)(cols, total), "F1", 9, M, COL, "0.35 g");
 				gap(10);
 				break;
 			}

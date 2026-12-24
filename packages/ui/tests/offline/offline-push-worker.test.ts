@@ -125,6 +125,12 @@ describe("resolveClickUrl (#1111)", () => {
 		for (const bad of [
 			"https://evil.test/avisos",
 			"//evil.test/avisos",
+			"/.//evil.test",
+			"/.\\\\evil.test",
+			"/%2e//evil.test",
+			"/..//evil.test",
+			"/.\t//evil.test",
+			"/.\n\\\\evil.test",
 			"javascript:alert(1)",
 			"",
 			undefined,
@@ -420,5 +426,23 @@ describe("createPushWorker pushsubscriptionchange (#1111)", () => {
 		const { scope, handlers } = fakeScope();
 		createPushWorker({ title: "App", worker: scope });
 		expect(handlers.has("pushsubscriptionchange")).toBe(false);
+	});
+});
+
+describe("followPushClicks", () => {
+	it("never hands the router a path it would read as another site", () => {
+		let listener = (_: unknown) => {};
+		globals.stub("location", { origin: ORIGIN });
+		globals.stub("navigator", {
+			serviceWorker: {
+				addEventListener: (_: string, fn: typeof listener) => (listener = fn),
+				removeEventListener() {},
+				startMessages() {},
+			},
+		});
+		const went: string[] = [];
+		followPushClicks((url) => went.push(url));
+		listener({ data: { type: "navigate", url: `${ORIGIN}//evil.test/x` }, ports: [] });
+		expect(new URL(went[0] as string, ORIGIN).origin).toBe(ORIGIN);
 	});
 });

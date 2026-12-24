@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { explain } from "../../lib/rules/index.ts";
 import { observeRuntime } from "../../lib/testing/audit-runtime.ts";
@@ -6,16 +6,19 @@ import { type Finding, observeShifts } from "../../lib/testing/detectors.ts";
 import { detectPage } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { holdScheme } from "../../lib/testing/scheme.ts";
-import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
+import { REFLOW_WIDTH, widthsOf } from "../../lib/testing/viewports.ts";
+import { assertWritable, writeInside } from "../paths.ts";
 import { applyBaseline, readBaseline } from "./baseline.ts";
 import { type AuditBrowser, type AuditState, firstLine } from "./browser.ts";
+import { heightFor, shootEnds, slug } from "./captures.ts";
 import { collapsedCheck } from "./collapsed.ts";
 import { describeInPage } from "./describe.ts";
 import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
-import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
+import { isBlank, scrollThrough, settle } from "./in-page.ts";
 import { judgePage, type OptInDetectorName } from "./judge.ts";
 import { oneUnmeasured, sameLook } from "./notes.ts";
 import { openAuditBrowser } from "./open-browser.ts";
+import { onlyForOrigin } from "./scoped-headers.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
 import { tapCheck } from "./tap.ts";
 import {
@@ -66,22 +69,12 @@ export interface AuditOptions {
 	log?: (line: string) => void;
 	/** The address of a running browser to attach to (`http://127.0.0.1:9222`), in a context of its own (#2216). */
 	cdp?: string;
+	cdpLocalOnly?: boolean;
 	/** The Chrome, Edge or Chromium to start. Without either: the project's Playwright, else an installed one. */
 	chrome?: string;
 	/** Replaces the browser lookup and launch (tests). */
 	launch?: () => Promise<AuditBrowser>;
 }
-
-/** The height of the named viewport of that width, else a phone, tablet or laptop height. */
-const heightFor = (width: number) =>
-	Object.values(VIEWPORTS).find((v) => v.width === width)?.height ??
-	(width < 600 ? 844 : width < 1000 ? 1024 : 800);
-const slug = (s: string) =>
-	s
-		.replace(/^https?:\/\/[^/]+/, "")
-		.replace(/[^a-z0-9]+/gi, "-")
-		.replace(/^-+|-+$/g, "")
-		.toLowerCase() || "index";
 
 // ---- one visit -------------------------------------------------------------------------------------------
 
@@ -103,7 +96,12 @@ async function visit(
 	browser: AuditBrowser,
 	v: Visit,
 	o: Required<Pick<AuditOptions, "out" | "timeoutMs" | "settleMs" | "tap">> &
-		Judged & { session: SessionContext }
+		Judged & {
+			session: SessionContext;
+			/** Extra headers, for the requests to `audited` only. */
+			to: { headers?: Record<string, string>; audited: string };
+			cwd: string;
+		}
 ): Promise<VisitResult> {
 	const viewport = { width: v.width, height: heightFor(v.width) };
 	// Up to a tablet width the page is a touch screen: `hasTouch` makes `(pointer: coarse)` and `(hover: none)` match
@@ -117,6 +115,7 @@ async function visit(
 	});
 	try {
 		const page = await ctx.newPage();
+		await onlyForOrigin(page, o.to.headers, o.to.audited);
 		let crashed = false;
 		page.on("crash", () => {
 			crashed = true;
@@ -170,10 +169,7 @@ async function visit(
 		const top = join(o.out, `${base}-top.png`);
 		const end = join(o.out, `${base}-end.png`);
 		try {
-			await page.evaluate(scrollTo, "end");
-			await page.screenshot({ path: end, animations: "disabled", caret: "hide" });
-			await page.evaluate(scrollTo, "top");
-			await page.screenshot({ path: top, animations: "disabled", caret: "hide" });
+			await shootEnds(page, o.cwd, top, end);
 		} catch (e) {
 			return crashed
 				? { ok: false, reason: "the page crashed", kind: "render" }
@@ -266,6 +262,8 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		}
 	);
 
+	const cwd = options.cwd ?? process.cwd();
+	assertWritable(cwd, out);
 	const browser = await openAuditBrowser(options, log);
 	mkdirSync(out, { recursive: true });
 	const routes: RouteReport[] = [];
@@ -290,6 +288,8 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 			runtimeAllow: options.runtimeAllow,
 			detectors: options.detectors,
 			session,
+			to: { headers: options.session?.headers, audited: base.origin },
+			cwd,
 		};
 		let index = 0;
 		for (const t of targets) {
@@ -354,7 +354,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		routes,
 		findings,
 	};
-	if (baselineFile) applyBaseline(report, baselineFile, baseline);
-	writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
+	if (baselineFile) applyBaseline(report, baselineFile, baseline, cwd);
+	writeInside(cwd, join(out, "report.json"), JSON.stringify(report, null, 2));
 	return report;
 }
