@@ -159,7 +159,7 @@
   const autoplayOn = $derived(autoplay && muted && !reducedMotion.value);
 
   // Seeded once: these are initial choices; later plays attach the source anyway.
-  let started = $state(untrack(() => preload === 'metadata' || (autoplay && muted && !reducedMotion.value)));
+  let started = $state(untrack(() => preload === 'metadata' || autoplayOn));
   let playing = $state(false);
   let busy = $state(false);
   let failed = $state(false);
@@ -212,15 +212,14 @@
     pendingStart = true;
   });
 
+  function tellPercent(pct: number) {
+    if (pct !== lastPercent) onprogress?.((lastPercent = pct));
+  }
   function sync() {
     if (!video) return;
     time = video.currentTime;
     if (total > 0) {
-      const pct = Math.min(100, Math.floor((time / total) * 100));
-      if (pct !== lastPercent) {
-        lastPercent = pct;
-        onprogress?.(pct);
-      }
+      tellPercent(Math.min(100, Math.floor((time / total) * 100)));
     }
   }
   function tick() {
@@ -230,7 +229,7 @@
 
   function readDuration() {
     const d = video?.duration;
-    if (d !== undefined && Number.isFinite(d)) realDuration = d;
+    if (Number.isFinite(d)) realDuration = d;
   }
 
   /** The first play starts at `startAt`, once the video knows its length. */
@@ -259,10 +258,7 @@
     playing = false;
     busy = false;
     sync();
-    if (lastPercent !== 100) {
-      lastPercent = 100;
-      onprogress?.(100);
-    }
+    tellPercent(100);
     onended?.(e);
   }
   function onError(e: Event) {
@@ -281,12 +277,10 @@
       busy = true;
       await Promise.resolve(); // let the src attribute land before play()
     }
-    try {
-      await video.play();
-    } catch (err) {
-      // An aborted play (paused or src swapped meanwhile) is not an error; the `error` event reports real ones.
-      if (!(err instanceof DOMException && err.name === 'AbortError')) busy = false;
-    }
+    // An aborted play (paused or src swapped meanwhile) is not an error; the `error` event reports real ones.
+    await video.play().catch((err: Error) => {
+      if (err.name !== 'AbortError') busy = false;
+    });
   }
   /** Pauses. */ function pause() {
     video?.pause();
@@ -353,11 +347,6 @@
     if (frame.requestFullscreen) await frame.requestFullscreen().catch(() => {});
     else ios.webkitEnterFullscreen?.();
   }
-  $effect(() => {
-    const on = () => (isFullscreen = !!frame && document.fullscreenElement === frame);
-    document.addEventListener('fullscreenchange', on);
-    return () => document.removeEventListener('fullscreenchange', on);
-  });
 
   function leaveImmersive() {
     inImmersive = false;
@@ -370,34 +359,18 @@
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const el = e.target as HTMLElement;
     if (el.closest('select, input, textarea')) return;
-    const onButton = el.closest('button') !== null;
-    switch (e.key) {
-      case ' ':
-        if (onButton) return; // the button's own activation
-        e.preventDefault();
-        void toggle();
-        return;
-      case 'ArrowRight':
-      case 'ArrowLeft':
-        e.preventDefault();
-        void seekTo(time + (e.key === 'ArrowRight' ? 5 : -5));
-        return;
-      case 'c':
-      case 'C':
-        e.preventDefault();
-        toggleCaptions();
-        return;
-      case 'f':
-      case 'F':
-        if (inImmersive || !fullscreenOk) return;
-        e.preventDefault();
-        void toggleFullscreen();
-        return;
-      case 'm':
-      case 'M':
-        e.preventDefault();
-        toggleMute();
-    }
+    const key = e.key.toLowerCase();
+    // Space on a button is the button's own activation.
+    const act =
+      key === ' ' ? !el.closest('button') && toggle
+      : key === 'arrowright' ? () => seekTo(time + 5)
+      : key === 'arrowleft' ? () => seekTo(time - 5)
+      : key === 'c' ? toggleCaptions
+      : key === 'm' ? toggleMute
+      : key === 'f' && !inImmersive && fullscreenOk && toggleFullscreen;
+    if (!act) return;
+    e.preventDefault();
+    void act();
   }
 
   // The progress bar owns the arrows, Home, End and the Page keys.
@@ -454,6 +427,8 @@
   export { play, pause };
   const ids = $props.id();
 </script>
+
+<svelte:document onfullscreenchange={() => (isFullscreen = !!frame && document.fullscreenElement === frame)} />
 
 <!-- The group takes the keys of everything inside it: a focused control inside the player is the keyboard context. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->

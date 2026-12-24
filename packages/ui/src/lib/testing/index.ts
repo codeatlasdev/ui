@@ -43,9 +43,8 @@ export const A11Y_EXCEPTIONS: NonNullable<RunOptions["rules"]> = {
  * Resolves once no CSS animation or transition is running, so axe reads final colours (overlays
  * fade in; contrast measured mid-fade is a false positive). Infinite animations (spinners,
  * shimmers) have no final state and are ignored. Each running animation is jumped to its end
- * state rather than waited out: the end state is what is checked, and sitting through a 150 ms
- * entrance transition in real time tells axe nothing more (it was ~150 ms per check, on the
- * ~430 checks of the component suite).
+ * state rather than waited out: the end state is what is checked, and 150 ms of an entrance in
+ * real time tell axe nothing more.
  */
 export async function settled(timeout = 3_000): Promise<void> {
 	const frame = () => {

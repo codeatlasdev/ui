@@ -4,6 +4,7 @@
  * yjs) is external too: the app installs it.
  */
 import { CRAFT_DETECTORS } from "../src/lib/testing/detectors/craft-defaults.ts";
+import { DEV_AUDIT, IGNORE } from "./size-audit.ts";
 import { CHAT_ENTRIES, peers } from "./size-chat.ts";
 import { LAZY_CHUNKS, withLazy } from "./size-lazy.ts";
 import { type Entry, subpath } from "./size-lib.js";
@@ -19,8 +20,6 @@ const kit = (name: string, dir: string): Entry => ({
 	own: dir,
 });
 
-/** The chunk of `data-ca-audit-ignore`. */
-const IGNORE = ["*/ignore.js"];
 /** `installSelector`: the page code that names elements, loaded by a run of the craft or opt-in detectors. */
 const SELECTOR = ["*/selector.js"];
 
@@ -138,14 +137,7 @@ const EAGER: Entry[] = [
 	subpath("detectors: data-ca-audit-ignore", "testing/detectors/ignore.js"),
 	subpath("./utils/format", "utils/format.js"),
 	subpath("./utils/money", "utils/money.js"),
-	// Never built into an app: measured so what it pulls in (detectors, rules) is seen (#1584).
-	// Its lazy chunks are counted by their own entries: the craft detectors above, emptiness in `./testing`.
-	peers("dev audit client (dev server only)", "dev/audit-client.js", [
-		"*/detectors/craft.js",
-		"*/detectors/emptiness.js",
-		"*/focus-after-tap.js",
-		...IGNORE,
-	]),
+	DEV_AUDIT,
 	{ name: "styles/core.css", css: "styles/core.css" },
 	{ name: "styles/global.css", css: "styles/global.css" },
 	{ name: "styles/tv.css", css: "styles/tv.css" },

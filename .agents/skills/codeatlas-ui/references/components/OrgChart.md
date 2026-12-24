@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("OrgChart")` (MCP) answers for the version the project compiles against.
 
-OrgChart: a hierarchy from a flat list. Cards joined by lines where there is room, a nested list on a phone (`layout="auto"` picks by the width of its box). `role="tree"`: arrows move, Enter chooses. The wide chart scrolls, drags with a mouse, zooms and fits in one press. Cycles and unknown parents never break it.
+OrgChart: a hierarchy from a flat list. Cards joined by lines where there is room, a nested list on a phone. `role="tree"`: arrows move, Enter chooses. The chart scrolls, drags, zooms and fits without going under a readable size. `getLabel` adds a search; `onmove` adds moving by drag, by the card's button or the `M` key.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -15,6 +15,9 @@ OrgChart: a hierarchy from a flat list. Cards joined by lines where there is roo
 | `label` | `string` |  | Accessible name of the tree. |
 | `expanded?` | `string[]` |  | `bind:` Bindable ids of the cards whose reports show. Default: all of them. |
 | `onselect?` | `(item: T) => void` |  | A card was chosen (press or Enter). |
+| `getLabel?` | `(item: T) => string` |  | A card's name: adds the search, and names the card in the move list. |
+| `onmove?` | `(move: OrgMove<T>) => void` |  | Turns moving on. Change `nodes` (and offer undo) in answer: the chart moves nothing by itself. |
+| `canDrop?` | `(item: T, parent: T \| null) => true \| string` |  | `true`, or why `item` cannot go under `parent` (`null`: top level). Its own reports are refused already. |
 | `layout?` | `'auto' \| 'chart' \| 'list'` | `'auto'` | `auto` (default): `chart` when the box is at least 40rem wide, else `list`. |
 | `loading?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
@@ -25,17 +28,20 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'on
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-org` `ca-org__body` `ca-org__card` `ca-org__empty` `ca-org__group` `ca-org__item` `ca-org__percent` `ca-org__skeleton` `ca-org__toggle` `ca-org__tools` `ca-org__tree` `ca-org__view`
+Parts: `ca-org` `ca-org__body` `ca-org__card` `ca-org__empty` `ca-org__ghost` `ca-org__grip` `ca-org__group` `ca-org__item` `ca-org__percent` `ca-org__result` `ca-org__search` `ca-org__skeleton` `ca-org__target` `ca-org__targets` `ca-org__toggle` `ca-org__tools` `ca-org__top` `ca-org__tree` `ca-org__view` `ca-org__why`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-org-card-inline`: `var(--ca-org-card-width, calc(var(--ca-space-24) * 2.25))`, set on `.ca-org`
-- `--ca-org-card-width`: `calc(var(--ca-space-24) * 2.25)`, --ca-org-card-inline of `.ca-org`
+- `--ca-org-card-inline`: `var(--ca-org-card-width, calc(var(--ca-space-24) * 2.75))`, set on `.ca-org`
+- `--ca-org-card-width`: `calc(var(--ca-space-24) * 2.75)`, --ca-org-card-inline of `.ca-org`
+- `--ca-org-dragging-opacity`: `0.5`, opacity of `.ca-org__card[data-dragging]`
 - `--ca-org-gap`: `var(--ca-space-3)`, set on `.ca-org`
 - `--ca-org-height`: `70vh`, --ca-org-view-block of `.ca-org`
 - `--ca-org-line`: `var(--ca-border-width) solid var(--ca-outline-strong)`, set on `.ca-org`
+- `--ca-org-search-inline`: `calc(var(--ca-space-24) * 3)`, flex of `.ca-org__search > :first-child`
 - `--ca-org-view-block`: `var(--ca-org-height, 70vh)`, set on `.ca-org`
+- `--ca-shell-inset-bottom`: `0px`, inset-block-end of `.ca-org__top`
 
-Data attributes: `data-layout` (`chart` `list`)
+Data attributes: `data-dragging`, `data-drop` (`no` `yes`), `data-layout` (`chart` `list`)
 
-Tokens: `--ca-org-card-width` `--ca-org-height`
+Tokens: `--ca-org-card-width` `--ca-org-dragging-opacity` `--ca-org-height` `--ca-org-search-inline`

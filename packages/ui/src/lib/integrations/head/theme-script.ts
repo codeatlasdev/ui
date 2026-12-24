@@ -1,4 +1,4 @@
-import { DENSITY_KEY, DENSITY_VALUES } from "../../stores/density-values.js";
+import { DENSITY_KEY } from "../../stores/density-values.js";
 import {
 	defineTheme,
 	fontPreloads,
@@ -56,7 +56,7 @@ function oneLine(parts: TemplateStringsArray, ...values: unknown[]): string {
  * focus ring after a pointer, #1229) and replays runtime tokens. Those are written as
  * `:root:root:root{…}` (specificity 0,3,0): a brand preset's dark block is `.dark[data-preset]`
  * (0,2,0), so a plain `:root{…}` lost to it whatever the source order, and the tokens silently did
- * nothing in dark mode. Keep this in step with `RUNTIME_TOKENS_SELECTOR` in stores/runtime-tokens.ts.
+ * nothing in dark mode. The density a person picked is replayed with them. Keep this in step with `RUNTIME_TOKENS_SELECTOR` in stores/runtime-tokens.ts.
  *
  * Storage keys must stay in sync with color-scheme.svelte.ts and transparency.svelte.ts.
  */
@@ -64,12 +64,9 @@ export function themeScript(
 	options: ThemeOptions | (ResolvedTheme & Pick<ThemeOptions, "prepaint">) = {}
 ): string {
 	const t = "known" in options ? options : defineTheme(options);
-	const rt: ThemeRuntime = {
-		known: t.known,
-		colors: Object.fromEntries(
-			Object.entries(t.themeColor).map(([id, c]) => [id, [c.light, c.dark]])
-		),
-	};
+	const colors: ThemeRuntime["colors"] = Object.fromEntries(
+		t.known.map((id) => [id, [t.themeColor[id].light, t.themeColor[id].dark]])
+	);
 	// Only a non-default theme variant costs bytes: the default theme's script is unchanged.
 	const fv = t.components.field?.variant;
 	const fieldAttr = fv ? `h.setAttribute('data-ca-field',${JSON.stringify(fv)});\n` : "";
@@ -83,12 +80,12 @@ h.setAttribute('data-ca-perf',pf);
 `
 		: "";
 	return oneLine`(function(){try{
-var w=window,h=document.documentElement,ls=null,R=${JSON.stringify(rt)};
+var w=window,h=document.documentElement,ls,C=${JSON.stringify(colors)},R={known:Object.keys(C),colors:C};
 try{ls=w.localStorage}catch(e){}
 w.__caTheme=R;
-function rd(k){try{return ls.getItem(k)}catch(e){return null}}
+function rd(k){try{return ls.getItem(k)}catch(e){}}
 function g(k,ok,d){var r=rd(k),v;try{v=JSON.parse(r)}catch(e){}
-  if(ok.indexOf(v)<0){if(r!==null)try{ls.removeItem(k)}catch(e){}return d}return v}
+  if(ok.indexOf(v)<0){if(r)try{ls.removeItem(k)}catch(e){}return d}return v}
 var scheme=g('ca-scheme',${JSON.stringify(["light", "dark", "system"])},${JSON.stringify(t.defaultScheme)});
 var preset=g('ca-preset',R.known,${JSON.stringify(t.defaultPreset)});
 var style=g('ca-style',${JSON.stringify(STYLES)},${JSON.stringify(t.defaultStyle)});
@@ -110,11 +107,9 @@ function a(){var d=scheme==='system'?m.matches:scheme==='dark';
 a();
 w.addEventListener('beforeinstallprompt',function(e){w.__caInstall=e});
 if(scheme==='system')m.addEventListener('change',function(){if(!h.hasAttribute('data-ca-live'))a()});
-try{var x=JSON.parse(rd('ca-runtime-tokens')),c='';
-  for(var k in x)if(/^--ca-[\\w-]+$/.test(k)&&!/[{}<;]/.test(x[k]))c+=k+':'+x[k]+';';
-  if(c){var s=document.createElement('style');s.id='ca-runtime-tokens';s.textContent=':root:root:root{'+c+'}';document.head.appendChild(s)}
-}catch(e){}
-var dn=rd('${DENSITY_KEY}');if(dn==='${DENSITY_VALUES.compact}'||dn==='${DENSITY_VALUES.comfortable}')h.style.setProperty('--ca-density',dn);
+var c='';for(var n of['${DENSITY_KEY}','ca-runtime-tokens'])try{var x=JSON.parse(rd(n));
+  for(var k in x)if(/^--ca-[\\w-]+$/.test(k)&&!/[{}<;]/.test(x[k]))c+=k+':'+x[k]+';'}catch(e){}
+if(c){var s=document.createElement('style');s.id='ca-runtime-tokens';s.textContent=':root:root:root{'+c+'}';document.head.appendChild(s)}
 function fm(v){h.setAttribute('data-ca-focus',v)}
 w.addEventListener('pointerdown',function(){fm('pointer')},!0);
 w.addEventListener('keydown',function(e){e.metaKey||e.ctrlKey||e.altKey||fm('keyboard')},!0);

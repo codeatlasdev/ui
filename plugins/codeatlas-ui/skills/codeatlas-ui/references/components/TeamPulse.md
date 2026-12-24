@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("TeamPulse")` (MCP) answers for the version the project compiles against.
 
-TeamPulse: the anonymous team view of a mood check-in. Under `minAnswers` it says only how many answered: no per-step number reaches the DOM, and the floor is 3 whatever is passed, so a lone answer is never readable. The server has to hold the same line: do not send `counts` for a team that is too small.
+TeamPulse: the anonymous team view of a mood check-in. It says only how many answered, with no per-step number in the DOM, under `minAnswers` (never under 3) and when one step holds every answer or every one except one: whoever is apart would learn what each of the others said. The server must withhold `counts` in the same cases.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

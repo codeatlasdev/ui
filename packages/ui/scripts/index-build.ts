@@ -2,7 +2,6 @@
  * The gallery index files, built from the demo records:
  *   api/v1/index.json         every entry with its facets, plus per-facet counts (the file a search UI loads once)
  *   gallery/<id>.md           one markdown twin per id: facets, what it shows, spec, components, full source
- *
  * Pure: takes the demo records, returns `{ path: body }`. The caller decides where the files go.
  */
 import { API_DIR, API_PATHS, apiUrl, SITE } from "../src/cli/agent-guide.ts";
@@ -87,11 +86,11 @@ export function facetCounts(
 	return out;
 }
 
+const listed = (v: string[]) => (v.length ? v.join(", ") : "none");
 /** Markdown twin of one entry: what a person or an agent reads without loading the page. */
 export function entryMarkdown(d: IndexDemo): string {
 	const f = d.index;
 	const shown = (facet: string) => !(PENDING_FACETS as readonly string[]).includes(facet);
-	const list = (v: string[]) => (v.length ? v.join(", ") : "none");
 	return `${[
 		`<!-- @codeatlasdev/ui demo #${d.id} · MIT License (c) CodeAtlas · ${SITE}/gallery/${d.id}/ -->`,
 		`# #${d.id} ${d.title}`,
@@ -103,16 +102,16 @@ export function entryMarkdown(d: IndexDemo): string {
 		"## Facets",
 		"",
 		`- Kind: ${f.kind} / ${f.subtype}`,
-		...(shown("industry") ? [`- Industry: ${list(f.industry)}`] : []),
-		...(shown("style") ? [`- Style: ${list(f.style)}`] : []),
+		...(shown("industry") ? [`- Industry: ${listed(f.industry)}`] : []),
+		...(shown("style") ? [`- Style: ${listed(f.style)}`] : []),
 		...(shown("motion") ? [`- Motion: ${f.motion}`] : []),
-		...(shown("interaction") ? [`- Interaction: ${list(f.interaction)}`] : []),
+		...(shown("interaction") ? [`- Interaction: ${listed(f.interaction)}`] : []),
 		...(shown("layout") ? [`- Layout: ${f.layout}`] : []),
 		...(shown("colorMode") ? [`- Color mode: ${f.colorMode}`] : []),
 		...(shown("density") ? [`- Density: ${f.density}`] : []),
-		`- Tech: ${list(f.tech)} (cost: ${f.cost})`,
+		`- Tech: ${listed(f.tech)} (cost: ${f.cost})`,
 		`- Reduced motion: ${f.a11y.reducedMotion ? "handled" : "not handled"}; keyboard: ${f.a11y.keyboard ? "operable" : "not interactive"}`,
-		`- Components: ${list(d.components)}`,
+		`- Components: ${listed(d.components)}`,
 		...(shown("aliases") && f.aliases.length
 			? [`- Also searched as: ${f.aliases.join(", ")}`]
 			: []),
@@ -133,7 +132,7 @@ export function entryMarkdown(d: IndexDemo): string {
 	].join("\n")}\n`;
 }
 
-/** Header and facet counts indented for reading, one entry per line so the file stays small and diffs per demo. */
+/** One entry per line: small, and a diff per demo. */
 function indexJson(entries: readonly IndexEntry[], version: string): string {
 	const head = JSON.stringify(
 		{

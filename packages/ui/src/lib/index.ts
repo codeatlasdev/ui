@@ -239,14 +239,8 @@ export { default as EmptyScene, EMPTY_SCENES } from "./components/EmptyState/Emp
 export { default as EmptyState } from "./components/EmptyState/EmptyState.svelte";
 export { default as EnvBanner } from "./components/EnvBanner/EnvBanner.svelte";
 export { default as TestAccountBanner } from "./components/EnvBanner/TestAccountBanner.svelte";
-export { default as AccessDenied } from "./components/ErrorPage/AccessDenied.svelte";
-export { default as ErrorActions } from "./components/ErrorPage/ErrorActions.svelte";
-export type { ErrorActionsContext } from "./components/ErrorPage/error-actions.js";
-export { default as ErrorPage } from "./components/ErrorPage/ErrorPage.svelte";
-export { default as OfflinePage } from "./components/ErrorPage/OfflinePage.svelte";
-export { default as QueryError } from "./components/ErrorPage/QueryError.svelte";
-export { default as RequirePermission } from "./components/ErrorPage/RequirePermission.svelte";
-export { default as RouteError } from "./components/ErrorPage/RouteError.svelte";
+// oxfmt-ignore
+export { AccessDenied, ErrorActions, type ErrorActionsContext, ErrorPage, OfflinePage, QueryError, RequirePermission, RouteError } from "./components/ErrorPage/index.js";
 export { default as ExportMenu } from "./components/ExportMenu/ExportMenu.svelte";
 export { default as ExternalLink } from "./components/ExternalLink/ExternalLink.svelte";
 export { default as FloatingWindow } from "./components/FloatingWindow/FloatingWindow.svelte";

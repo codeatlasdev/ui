@@ -1,21 +1,11 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { layoutFromDataRect } from "../../../../tests/_helpers/data-rect.ts";
-import {
-	holdWindowSize,
-	releaseWindowSize,
-} from "../../../../tests/_helpers/dom-layer/window-size.ts";
-import { detectCraft } from "./craft.ts";
+import { describe, expect, it } from "bun:test";
+import { detectorScreen } from "../../../../tests/_helpers/dom-layer/detector-screen.ts";
 
-afterAll(layoutFromDataRect());
-beforeEach(() => holdWindowSize(390, 800));
-afterEach(() => {
-	releaseWindowSize();
-	document.body.replaceChildren();
-});
+const frame = detectorScreen("frame");
 
 const run = async (body: string) => {
 	document.body.innerHTML = body;
-	return (await detectCraft(window, { only: ["frame"] })).map((f) => f.message);
+	return (await frame()).map((f) => f.message);
 };
 const item = (y: number, h = 54) => `<li data-r="0 ${y} 240 ${h}">a</li>`;
 const column = (inner: string, x = 0, width = 240, tag = "ul") =>

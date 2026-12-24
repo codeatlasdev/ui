@@ -1,18 +1,9 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { layoutFromDataRect } from "../../../../tests/_helpers/data-rect.ts";
-import {
-	holdWindowSize,
-	releaseWindowSize,
-} from "../../../../tests/_helpers/dom-layer/window-size.ts";
-import { detectCraft } from "./craft.ts";
+import { describe, expect, it } from "bun:test";
+import { detectorScreen } from "../../../../tests/_helpers/dom-layer/detector-screen.ts";
 
-afterAll(layoutFromDataRect());
-beforeEach(() => holdWindowSize(390, 800));
-afterEach(() => {
-	releaseWindowSize();
+const frame = detectorScreen("frame", () => {
 	for (const n of ["scrollHeight", "clientHeight"])
 		Reflect.deleteProperty(document.documentElement, n);
-	document.body.replaceChildren();
 });
 
 const heights = (el: Element, scroll: number, client: number) => {
@@ -25,7 +16,7 @@ const run = async (body: string, page?: [number, number]) => {
 	if (page) heights(document.documentElement, ...page);
 	for (const el of document.querySelectorAll<HTMLElement>("[data-s]"))
 		heights(el, ...(el.dataset.s?.split(" ").map(Number) as [number, number]));
-	return (await detectCraft(window, { only: ["frame"] })).map((f) => f.rule);
+	return (await frame()).map((f) => f.rule);
 };
 
 const words = (top: number) => `<p data-r="16 ${top} 300 20">Not found</p>`;
