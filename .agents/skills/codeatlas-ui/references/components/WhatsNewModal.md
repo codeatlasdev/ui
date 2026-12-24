@@ -9,12 +9,13 @@ The installed package outranks this file: `get_component("WhatsNewModal")` (MCP)
 |---|---|---|---|
 | `releases` | `ReleaseNote[]` |  | All the releases, in any order. The modal lists those newer than the version the person last closed. |
 | `storageKey?` | `string` | `'ca-whats-new'` | Where the last seen version is kept (`localStorage`). Default `ca-whats-new`. |
+| `seen?` | `string \| null` |  | The last seen version from your server, `null` when never seen: it replaces `localStorage`. Render it once the saved value is loaded. |
 | `open?` | `boolean` | `false` | `bind:` Open it by hand (a "What's new" link). Bindable. It shows the unseen releases, or the latest ones when none is. |
-| `auto?` | `boolean` | `true` | Open by itself on mount when a release is unseen. Default true. |
+| `auto?` | `boolean` | `true` | Open by itself on mount, or when `seen` changes, if a release is unseen. Default true. |
 | `max?` | `number` | `3` | Most releases listed at once. Default 3. |
 | `title?` | `string` |  |  |
 | `onseen?` | `(version: string) => void` |  | Called with the newest version listed, when the modal closes and it is marked as seen. |
 
-Also accepts: `Omit<ComponentProps<typeof Dialog>, 'releases' \| 'storageKey' \| 'open' \| 'auto' \| 'max' \| 'title' \| 'onseen' \| 'size' \| 'children' \| 'class'>`
+Also accepts: `Omit<ComponentProps<typeof Dialog>, 'releases' \| 'storageKey' \| 'seen' \| 'open' \| 'auto' \| 'max' \| 'title' \| 'onseen' \| 'size' \| 'children' \| 'class'>`
 
 Forwards other attributes to `<dialog>`.
