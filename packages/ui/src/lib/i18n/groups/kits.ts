@@ -4,3 +4,5 @@ export { timePlayer } from "./timePlayer.js";
 export { orgChart } from "./orgChart.js";
 export { videoKeys } from "./videoKeys.js";
 export { mapPoints } from "./mapPoints.js";
+export { periodStepper } from "./periodStepper.js";
+export { timeline } from "./timeline.js";
