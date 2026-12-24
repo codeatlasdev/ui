@@ -13,6 +13,8 @@ The installed package outranks this file: `get_component("Tabs")` (MCP) answers 
 | `activation?` | `'automatic' \| 'manual'` | `'automatic'` | `automatic` (default): focusing a tab selects it. `manual`: arrows move focus and Enter, Space or a click selects, so a focus a dialog gives back to a tab does not select it again (#1075). |
 | `variant?` | `"pill" \| "line"` | `'pill'` | `pill` fills the active tab on a glass list; `line` underlines it on a bare list (page headers). |
 | `fill?` | `boolean` | `false` | The list stretches across its container and its hairline spans it (default: it hugs its tabs). |
+| `orientation?` | `Responsive<TabsOrientation>` | `'horizontal'` | `vertical`: the tabs are a column beside the panel (sections of a record), arrows go up and down. On a phone it stays a scrolling row. A value per breakpoint says when: `{ base: 'horizontal', lg: 'vertical' }`. The server renders the `base` value. |
+| `sizing?` | `'content' \| 'equal'` | `'content'` | `equal`: tabs share the width of the list, which fills its container; long labels make it scroll. |
 | `class?` | `string` | `''` |  |
 | `sound?` | `SoundProp` |  | Plays `tab` when the user selects another tab (a cue name replaces it) when `@codeatlasdev/ui/sound` is on. |
 
@@ -22,10 +24,12 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'class' \| 'ch
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-tabs`
+Parts: `ca-tabs` `ca-tabs-content`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-tabs-gap`: `var(--ca-space-3)`, gap of `.ca-tabs`
+
+Data attributes: `data-orientation` (`vertical`)
 
 Tokens: `--ca-tabs-gap`

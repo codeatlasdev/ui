@@ -10,6 +10,7 @@ The installed package outranks this file: `get_component("PullToRefresh")` (MCP)
 | `onrefresh` | `() => void \| Promise<void>` |  | Runs on a pull past `threshold`, and on the Refresh button. Return a promise to keep the indicator until it settles. |
 | `threshold?` | `number` | `80` | Pull distance that refreshes, in px. Default 80. |
 | `disabled?` | `boolean` | `false` | Turns the gesture and the button off. Default false. |
+| `button?` | `"auto" \| "focus"` | `"auto"` | `auto` (default) draws the Refresh button except on touch; `focus`: keyboard and screen reader only. |
 | `label?` | `string` |  | Name of the Refresh button. Default from the active locale. |
 | `class?` | `string` | `""` |  |
 

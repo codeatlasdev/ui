@@ -685,6 +685,16 @@ The tab `path` lives under: the longest root that is the path or a parent of it.
 function tabOf(roots: readonly string[], path: string): string | undefined
 ```
 
+## targetStanding
+
+`import { targetStanding } from "@codeatlasdev/ui"`
+
+Where `value` stands against a goal (#2734): `ahead` once the target is reached, `behind` under `expected * paceFloor` (what it should be by now), `on-pace` otherwise: also with no `expected`, or no target.
+
+```ts
+function targetStanding(value: number, target: number, expected?: number, paceFloor?: number): TargetStanding
+```
+
 ## throttle
 
 `import { throttle } from "@codeatlasdev/ui"`
@@ -871,6 +881,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `TabMemoryOptions` | `interface TabMemoryOptions { roots: readonly string[] \| Routes; storage?: Pick<Storage, "getItem" \| "setItem"> \| null; key?: string; scroll?: { get(): number; set(y: number): void }; after?: (fn: () => void) => void; }` |  |
 | `TabMove` | `type TabMove = { to: string; scroll: number } \| { top: true };` | What a tap on a tab does: go to `to` (and put the scroll back to `scroll`), or scroll the page to the top. |
 | `TabStacks` | `type TabStacks = Record<string, { path: string; scroll: number }>;` | Where each tab was left: its last route and the scroll there. Keyed by tab root. |
+| `TargetStanding` | `type TargetStanding = "ahead" \| "on-pace" \| "behind";` |  |
 | `UrlAdapter` | `interface UrlAdapter { url(): URL; navigate(url: URL, opts: { replace: boolean }): void \| Promise<unknown>; }` | Where the URL lives and how it changes. `historyUrl` (default) or `kitUrl` from `@codeatlasdev/ui/kit`. |
 | `UrlParam` | `interface UrlParam<T> { key: string; fallback: T; replace: boolean; parse(raw: string \| null): T; serialize(value: T): string \| null; }` | Typed URL search params for screen state (#1020): filter, search, sort, tab, page, open item. Pure functions, no router: the URL is the source of truth, a value equal to its default is left out of the URL (short links), an invalid one reads as the default, and params of other owners are never touched. |
 | `UrlSchema` | `type UrlSchema = Record<string, UrlParam<unknown>>;` |  |

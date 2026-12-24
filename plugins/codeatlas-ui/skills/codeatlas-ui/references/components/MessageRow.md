@@ -33,5 +33,9 @@ Parts: `ca-msg-row` `ca-msg-row--compact` `ca-msg-row__actions` `ca-msg-row__aut
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-msg-gutter`: `2.5rem`, set on `.ca-msg-row`
+- `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
 
 Data attributes: `data-actions-open`, `data-highlighted`, `data-state` (`failed` `pending`)

@@ -5,7 +5,7 @@ When to use: Icon-only toolbar actions that need a visible text label on hover o
 Spec:
 - Each `Tooltip` uses `{#snippet triggerChild(props)}` with `<IconButton aria-label="Info" {...props}>`
 - Icons from `@lucide/svelte`: `<Info size={20} />`, `<Heart size={20} />`, `<Zap size={20} />`, `<Star size={20} />`
-- Tooltip content: Info, Add to favourites, Boost performance, Rate this component
+- Tooltip content: a `{#snippet content()}` with a title and a second line, then Add to favourites, Boost performance, Rate this component
 - Other `aria-label` values: `aria-label="Favourite"`, `aria-label="Boost"`, `aria-label="Rate"`
 Tags: tooltip, icon-button, icons, aria-label, toolbar, lucide
 Needs: @codeatlasdev/ui@5.2.0
@@ -17,7 +17,8 @@ Live demo: https://ui.codeatlas.com.br/docs/display/tooltip#on-icon-buttons
   import { Info, Star, Heart, Zap } from '@lucide/svelte';
 </script>
 
-<Tooltip content="Info">
+<Tooltip>
+  {#snippet content()}<strong>Sync now</strong><br />Last run 2 min ago{/snippet}
   {#snippet triggerChild(props)}<IconButton aria-label="Info" {...props}><Info size={20} /></IconButton>{/snippet}
 </Tooltip>
 <Tooltip content="Add to favourites">

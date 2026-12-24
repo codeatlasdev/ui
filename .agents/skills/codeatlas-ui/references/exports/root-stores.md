@@ -196,6 +196,9 @@ const toast: {
   show: (message: string, o?: ToastOptions | undefined) => string;
   promise: <T>(p: Promise<T>, o: ToastPromiseOptions<T>) => Promise<T>;
   setMax: (n: number) => void;
+  register: (host: ToastHost) => () => void;
+  hostOf: (item: { toaster?: string; }) => ToastHost | undefined;
+  loading: (message: string, o?: Omit<ToastOptions, "duration"> | undefined) => string;
   success: (message: string, o?: number | ToastOptions | undefined) => string;
   error: (message: string, o?: number | ToastOptions | undefined) => string;
   warning: (message: string, o?: number | ToastOptions | undefined) => string;
@@ -211,6 +214,21 @@ Most toasts on screen at once by default; the oldest is dropped past this.
 
 ```ts
 const TOAST_MAX: 3
+```
+
+## transparency
+
+`import { transparency } from "@codeatlasdev/ui"`
+
+Reduced transparency as a setting of the app (#2588): `transparency.set(true)` turns blur off and fills opaque, saved per device and applied before first paint. `system` (the default) follows `prefers-reduced-transparency` and `prefers-contrast: more`.
+
+```ts
+const transparency: {
+  readonly preference: TransparencyPreference;
+  readonly reduced: boolean;
+  set: (choice: boolean | TransparencyPreference) => void;
+  init: () => () => void;
+}
 ```
 
 ## useFabSlot
@@ -253,11 +271,12 @@ const viewport: {
 | `StageInsets` | `interface StageInsets { top: number; right: number; bottom: number; left: number; }` |  |
 | `ToastAction` | `interface ToastAction { label: string; onClick: () => void; }` |  |
 | `ToastIcon` | `type ToastIcon = Component<{ size?: number; class?: string; "aria-hidden"?: "true" }>;` | A lucide-style icon component. |
-| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; loading?: boolean; }` |  |
-| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; }` |  |
+| `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; loading?: boolean; toaster?: string; }` |  |
+| `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; toaster?: string; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; }` |  |
 | `ToastPosition` | `type ToastPosition = \| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right";` | Where a stack sits on the screen. |
 | `ToastPromiseOptions` | `interface ToastPromiseOptions<T> extends Omit<ToastOptions, "variant" \| "duration" \| "sticky"> { loading: string; success: string \| ((value: T) => string); error?: string \| ((reason: unknown) => string); duration?: number; }` | What `toast.promise` shows: text or a function of the result. Without `error`, `errorMessage(reason)`; both branches leave `p` to its caller. |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
+| `TransparencyPreference` | `type TransparencyPreference = "system" \| "reduced" \| "full";` |  |
 
 ### BarOptions
 
@@ -320,7 +339,8 @@ const viewport: {
 | `onclick?` | `() => void` | Makes the message a button: runs it and dismisses the toast. |
 | `dismissible?` | `boolean` | `false` removes the close button and the Escape key: the toast goes when you remove it. |
 | `sticky?` | `boolean` | Never auto-dismisses and is the last to be dropped when the stack is full. |
-| `loading?` | `boolean` | A `toast.promise` is pending: shows a spinner. |
+| `loading?` | `boolean` | A `toast.promise` or `toast.loading` is pending: shows a spinner. |
+| `toaster?` | `string` | `id` of the `<Toaster>` that shows it; absent, the default one. |
 
 ### ToastOptions
 
@@ -328,6 +348,7 @@ const viewport: {
 |---|---|---|
 | `variant?` | `ToastVariant` |  |
 | `duration?` | `number` | Auto-dismiss delay in ms. 0 keeps the toast until dismissed. @default 4000 |
+| `toaster?` | `string` | The `<Toaster id>` that shows this toast. Absent, or naming one that is not mounted: the default Toaster. |
 | `id?` | `string` | Replaces the toast with this id in place (new text, variant and timer) instead of stacking a new one. |
 | `description?` | `string` | Secondary, smaller line under the message. |
 | `action?` | `ToastAction` | One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. |

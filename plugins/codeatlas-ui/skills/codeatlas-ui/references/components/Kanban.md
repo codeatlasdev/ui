@@ -34,6 +34,7 @@ The installed package outranks this file: `get_component("Kanban")` (MCP) answer
 | `getRow?` | `(card: T) => string \| undefined` |  | Row id of a card, with `rows`. |
 | `emptyRows?` | `'show' \| 'collapse' \| 'hide'` | `'hide'` | Rows with no cards: `hide` (default) takes no height, `collapse` keeps the head, `show` draws the cells. |
 | `onrowcollapse?` | `(rowId: string, collapsed: boolean) => void` |  | A row was collapsed or expanded (its head, the `T` key, a "Collapse all rows" menu entry). |
+| `height?` | `'fill' \| 'content'` |  | `fill` (default): the parent's height, at most a viewport under the shell; `content` grows with the cards. |
 | `cardChrome?` | `'box' \| 'none'` | `'box'` | `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. |
 | `cardHref?` | `(card: T) => string \| undefined` |  | Link target of a card. With it the card body is an `<a href>` (Enter follows the link, Space lifts the card) instead of `div[role=button]`, so a card that is a link has no nested interactive control. |
 | `onopen?` | `(card: T) => void` |  | Opens a card: a click or Enter on its body calls it, Space still lifts the card (and opens it too with `canMove={false}`); a drag never calls it. A card with a `cardHref` follows its link instead. |
@@ -72,9 +73,10 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-kanban-gap`: `var(--ca-space-3)`, --kanban-gap of `.ca-kanban`
 - `--ca-kanban-head-h`: `var(--ca-space-10)`, scroll-padding-top of `.ca-kanban--rows .ca-kanban__board`
 - `--ca-kanban-hidden-width`: `14rem`, width of `.ca-kanban__hidden`
+- `--ca-kanban-max-height`: `calc(var(--ca-vh) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px) - var(--ca-space-24))`, max-height of `.ca-kanban`
 - `--ca-kanban-move-gutter`: `0px`, set on `.ca-kanban__card`
 - `--ca-kanban-move-size`: `var(--ca-touch-target)`, set on `.ca-kanban__card`
-- `--ca-kanban-peek`: `var(--ca-space-4)`, flex of `.ca-kanban--swipe .ca-kanban__col`
+- `--ca-kanban-peek`: `var(--ca-space-4)`, grid-auto-columns of `.ca-kanban--swipe .ca-kanban__board`
 - `--ca-kanban-peek-max-height`: `50vh`, max-height of `.ca-kanban__peek`
 - `--ca-kanban-peek-width`: `20rem`, width of `.ca-kanban__peek`
 - `--ca-kanban-placeholder-width`: `15rem`, contain-intrinsic-inline-size of `.ca-kanban`
@@ -87,7 +89,9 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-kanban-text-weight`: `450`, font-weight of `.ca-kanban--quiet .ca-kanban__count`
 - `--ca-kanban-tight-padding-block`: `calc(var(--ca-space-unit) * 1.5)`, padding of `.ca-kanban--tight .ca-kanban__body`
 - `--ca-kanban-tight-padding-inline`: `calc(var(--ca-space-unit) * 2.5)`, padding of `.ca-kanban--tight .ca-kanban__body`
+- `--ca-shell-inset-bottom`: `0px`, max-height of `.ca-kanban`
+- `--ca-shell-inset-top`: `0px`, max-height of `.ca-kanban`
 
-Data attributes: `data-collapsed`, `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-over-limit`, `data-panning`, `data-refused`, `data-selected`
+Data attributes: `data-collapsed`, `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-height` (`content`), `data-over-limit`, `data-panning`, `data-refused`, `data-selected`
 
-Tokens: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-peek-max-height` `--ca-kanban-peek-width` `--ca-kanban-placeholder-width` `--ca-kanban-refused-opacity` `--ca-kanban-status-size` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-tab-label-max-width` `--ca-kanban-text-weight` `--ca-kanban-tight-padding-block` `--ca-kanban-tight-padding-inline`
+Tokens: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-max-height` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-peek-max-height` `--ca-kanban-peek-width` `--ca-kanban-placeholder-width` `--ca-kanban-refused-opacity` `--ca-kanban-status-size` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-tab-label-max-width` `--ca-kanban-text-weight` `--ca-kanban-tight-padding-block` `--ca-kanban-tight-padding-inline`

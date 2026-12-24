@@ -346,7 +346,7 @@ class StepForm
 | `SearchEnterInput` | `interface SearchEnterInput { query: string; highlighted: number; suggestions: readonly SearchSuggestion[]; answeredFor: string; loading: boolean; }` |  |
 | `SearchSuggestion` | `interface SearchSuggestion { value: string; label: string; sublabel?: string; digits?: string; }` | A suggestion a search step can offer. |
 | `StepChoice` | `interface StepChoice { value: string; label: string; hint?: string; badge?: string; unavailable?: boolean; }` | An option of a `choice` step. |
-| `StepDef` | `interface StepDef extends StepListHooks { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; optional?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; onleave?: (values: Record<string, unknown>) => unknown; }` |  |
+| `StepDef` | `interface StepDef extends StepListHooks { id: string; label: string; hint?: string; kind: StepKind; required?: boolean; optional?: boolean; when?: (values: Record<string, unknown>) => boolean; placeholder?: string; options?: readonly StepChoice[]; search?: (query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>; suggestions?: SearchSuggestion[]; onpick?: (entry: SearchSuggestion, form: { set: (id: string, value: unknown) => void }) => void; fields?: \| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[]); min?: number; validate?: (value: unknown, values: Record<string, unknown>) => string \| undefined; display?: (value: unknown) => string; onleave?: (values: Record<string, unknown>) => unknown; }` |  |
 | `StepError` | `interface StepError { stepId: string; message: string; }` |  |
 | `StepFieldContext` | `interface StepFieldContext { value: string; set: (value: string) => void; draft: StepListItem; attrs: { id: string; "aria-labelledby": string; "aria-describedby": string \| undefined; "aria-invalid": "true" \| undefined; }; }` | What a `fieldInput` snippet gets to build its own control for a `custom` field. |
 | `StepFormOptions` | `interface StepFormOptions { steps: readonly StepDef[]; initialValues?: Record<string, unknown>; persist?: StepPersist; onsubmit?: (values: Record<string, unknown>) => void \| Promise<void>; }` |  |
@@ -494,15 +494,17 @@ class StepForm
 | `kind` | `StepKind` |  |
 | `required?` | `boolean` | Default `true`. An optional step may be left empty. |
 | `optional?` | `boolean` | May be left empty, and the question says "(optional)". |
-| `when?` | `(values: Record<string, unknown>) => boolean` | The step exists only while this is true. Hidden, it is skipped, not counted, not reviewed, not checked and sent empty; its answer is kept in `values` and comes back with the step. |
+| `when?` | `(values: Record<string, unknown>) => boolean` | Shown only while true: a hidden step is skipped, uncounted and sent empty; its answer comes back with it. |
 | `placeholder?` | `string` |  |
 | `options?` | `readonly StepChoice[]` | `choice`: the options. |
 | `search?` | `(query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>` | `search`: the suggestions for a text. Receives an abort signal: a replaced query is aborted. |
-| `fields?` | `\| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[])` | `list`: the fields of one item, or a function of the answers so far and of the item being typed. |
+| `suggestions?` | `SearchSuggestion[]` | `search`: the usual answers, offered before anything is typed. |
+| `onpick?` | `(entry: SearchSuggestion, form: { set: (id: string, value: unknown) => void }) => void` | `search`: an answer was chosen. `set` fills another one; the wizard then moves on by itself. |
+| `fields?` | `\| readonly StepListField[] \| ((values: Record<string, unknown>, draft: StepListItem) => readonly StepListField[])` | `list`: one item's fields, or a function of the answers so far and of the item being typed. |
 | `min?` | `number` | `list`: the fewest items. Default 1. |
 | `validate?` | `(value: unknown, values: Record<string, unknown>) => string \| undefined` | The message to show for a bad answer, or `undefined`. Runs after the built-in checks, only for a non-empty answer. |
 | `display?` | `(value: unknown) => string` | How the answer reads in the chips and in the review. |
-| `onleave?` | `(values: Record<string, unknown>) => unknown` | Runs when Continue leaves this step with a good answer: a server check, creating the record the next steps write to. May return a promise: Continue waits. A rejection shows its message on the step; `false` stays. |
+| `onleave?` | `(values: Record<string, unknown>) => unknown` | Runs as Continue leaves with a good answer. A promise is waited for; a rejection shows its message, `false` stays. |
 
 ### StepError
 

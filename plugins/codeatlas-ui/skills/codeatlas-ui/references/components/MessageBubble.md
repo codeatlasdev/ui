@@ -37,6 +37,10 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-bubble-shade`: `oklch(0 0 0)`, set on `.ca-bubble--out[data-variant='solid']`
 - `--ca-bubble-status-failed-size`: `1.25rem`, inline-size of `.ca-bubble__status--failed`
 - `--ca-bubble-tail`: `var(--ca-radius-xs)`, set on `.ca-bubble-row`
+- `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
 
 Data attributes: `data-actions-open`, `data-grouped` (`last` `middle` `single`), `data-variant` (`solid`)
 

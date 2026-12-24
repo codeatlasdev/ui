@@ -14,6 +14,7 @@ The installed package outranks this file: `get_component("ScatterChart")` (MCP) 
 | `yFormatter?` | `(v: number) => string` |  |  |
 | `valueFormatter?` | `(v: number) => string` |  |  |
 | `height?` | `string` | `"320px"` |  |
+| `label?` | `string` |  | Accessible name of the picture and caption of its table. |
 | `class?` | `string` | `""` |  |
 
 Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, "series" \| "xName" \| "yName" \| "xFormatter" \| "yFormatter" \| "valueFormatter" \| "height" \| "class" \| "option" \| "children">`

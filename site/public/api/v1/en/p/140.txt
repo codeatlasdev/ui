@@ -1,7 +1,7 @@
 Use @codeatlasdev/ui demo #140 "Simple" (display/timeline).
 What it shows: A basic Timeline of four project milestones, each with a label and a date. When to use: Roadmaps, changelogs or release histories that need a short vertical sequence of dated events.
 Spec:
-- `<Timeline {items} />`
+- `<Timeline {items} limit={3} />` shows three entries and a 'Show 1 more' button
 - 4 items with `label` and `date` only: Project started Jan 2025, Alpha released Mar 2025, Public beta Jun 2025, v1.0 stable Sep 2025
 - Wrapped in `.wrap` with `max-width: 440px`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

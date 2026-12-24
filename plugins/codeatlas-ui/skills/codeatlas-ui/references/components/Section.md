@@ -13,12 +13,18 @@ Section — a page band with the fluid vertical rhythm (`--ca-section-gap`). A r
 | `py?` | `Responsive<Space>` |  | Vertical padding. |
 | `size?` | `'1' \| '2' \| '3'` | `'2'` | Vertical padding: 1 compact, 2 default (the section rhythm), 3 airy. A `py` token overrides it. |
 | `lazy?` | `boolean \| 'sm' \| 'md' \| 'lg'` | `false` | Skip the work of a section that is off screen. Never on the first screen. |
+| `title?` | `string` |  | Header title; it names the section. |
+| `description?` | `string \| Snippet` |  | A muted line under the title. |
+| `count?` | `number` |  | How many the section holds, after the title, in the app's locale. `0` shows. |
+| `icon?` | `IconSource` |  | Leading icon of the title (decorative). |
+| `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Level of the title, 2-6. Only the tag changes. Defaults to 2 inside a `PageShell`, 5 elsewhere. |
+| `skeleton?` | `boolean` | `false` | Loading placeholder: the same box, hidden and busy. |
 | `as?` | `string` | `'section'` | Element to render. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `children`
+Snippets: `actions`: Actions at the end of the header; they drop under the text in a narrow block.; `children`
 
-Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'title'>`
 
 Forwards other attributes to its root element.
 

@@ -2981,7 +2981,8 @@
 				],
 				"cost": "css",
 				"components": [
-					"RadioGroup"
+					"RadioGroup",
+					"Stack"
 				],
 				"aliases": [
 					"inactive options"
@@ -3001,13 +3002,15 @@
 				}
 			},
 			"components": [
-				"RadioGroup"
+				"RadioGroup",
+				"Stack"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"RadioGroup"
+						"RadioGroup",
+						"Stack"
 					]
 				}
 			],
@@ -5599,6 +5602,7 @@
 			"use": "FAQ sections where only one answer should be visible at a time.",
 			"spec": [
 				"`<Accordion type=\"single\">`",
+				"The first header ends with a `trailing` snippet",
 				"3 items: `<AccordionItem value=\"a1\" title=\"What is a surface style?\">`, `value=\"a2\"` and `value=\"a3\"`",
 				"Item titles: What is a surface style?, Do I need to change components to restyle the app?, Can I nest a Surface inside a Card?",
 				"The accordion is uncontrolled, nothing is bound",
@@ -8687,7 +8691,8 @@
 				"Variants: `toast.show(`, `toast.success(`, `toast.error(`, `toast.warning(` and `toast.info(` with a message string",
 				"Persistent: `{ variant: 'info', duration: 0 }` passed as second argument of `toast.show(`",
 				"Timed: `toast.success('Gone in 1 second.', 1000)` and `toast.info('Stays for 8 seconds.', 8000)`",
-				"All triggers are `<Button variant=\"outlined\"` in two labelled groups, Variants and Duration"
+				"All triggers are `<Button variant=\"outlined\"` in three labelled groups, Variants, Loading and Duration",
+				"Loading: `toast.loading('Sending 1 of 2')`, then `toast.success` with the same `id`"
 			],
 			"tags": [
 				"toast",
@@ -10102,7 +10107,8 @@
 			"spec": [
 				"`<Chip label=\"Default\" />` has no variant",
 				"`variant=\"brand\"`, `variant=\"success\"`, `variant=\"warning\"`, `variant=\"error\"` and `variant=\"info\"` each with a matching label",
-				"`<Chip label=\"Small\" size=\"sm\" />` shows the small size"
+				"`<Chip label=\"Small\" size=\"sm\" />` shows the small size",
+				"`count={12}`, `hint=\"2 days\"` and `variant=\"custom\"` with a `color` on three more chips"
 			],
 			"tags": [
 				"chip",
@@ -10182,9 +10188,9 @@
 			"use": "Documentation or settings pages that display code samples with syntax highlighting.",
 			"spec": [
 				"`import { CodeSnippet } from '@codeatlasdev/ui/code'` is the entry point",
-				"`<CodeSnippet code={svelte} language=\"svelte\" />` shows an `AppList` markup sample",
-				"`<CodeSnippet code={ts} language=\"typescript\" />` shows a `useListState` call",
-				"`<CodeSnippet code={css} language=\"css\" />` shows rules using design tokens",
+				"`<CodeSnippet title=\"Users screen\" code={svelte} language=\"svelte\" />` shows an `AppList` markup sample",
+				"`<CodeSnippet title=\"List state\" code={ts} language=\"typescript\" />` shows a `useListState` call",
+				"`<CodeSnippet title=\"Stylesheet\" code={css} language=\"css\" />` shows rules using design tokens",
 				"Wrapper `.col` has `width: 100%`"
 			],
 			"tags": [
@@ -10355,7 +10361,7 @@
 			"spec": [
 				"`createCaColumnHelper<Invoice>()` and `col.columns([` define 4 columns: Customer, Status, Due, Amount",
 				"`renderComponent(UserCell` draws the avatar, name and job; `renderComponent(StatusChip` draws Paid, Due or Overdue",
-				"`meta: { align: 'end' }` aligns the Due date and the Amount; `Intl` formats both",
+				"`meta: { align: 'end' }` aligns the Due date and the Amount; `formatDate` and `formatCurrency` format them",
 				"`<DataTable {columns} {data} />` has no other props",
 				"`--ca-datatable-font-size` on `.wrap` sets the body text size"
 			],
@@ -10424,7 +10430,9 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"StatusChip",
-						"UserCell"
+						"UserCell",
+						"formatCurrency",
+						"formatDate"
 					]
 				},
 				{
@@ -11808,7 +11816,7 @@
 			"summary": "A basic Timeline of four project milestones, each with a label and a date.",
 			"use": "Roadmaps, changelogs or release histories that need a short vertical sequence of dated events.",
 			"spec": [
-				"`<Timeline {items} />`",
+				"`<Timeline {items} limit={3} />` shows three entries and a 'Show 1 more' button",
 				"4 items with `label` and `date` only: Project started Jan 2025, Alpha released Mar 2025, Public beta Jun 2025, v1.0 stable Sep 2025",
 				"Wrapped in `.wrap` with `max-width: 440px`"
 			],
@@ -12140,7 +12148,7 @@
 			"spec": [
 				"Each `Tooltip` uses `{#snippet triggerChild(props)}` with `<IconButton aria-label=\"Info\" {...props}>`",
 				"Icons from `@lucide/svelte`: `<Info size={20} />`, `<Heart size={20} />`, `<Zap size={20} />`, `<Star size={20} />`",
-				"Tooltip content: Info, Add to favourites, Boost performance, Rate this component",
+				"Tooltip content: a `{#snippet content()}` with a title and a second line, then Add to favourites, Boost performance, Rate this component",
 				"Other `aria-label` values: `aria-label=\"Favourite\"`, `aria-label=\"Boost\"`, `aria-label=\"Rate\"`"
 			],
 			"tags": [
@@ -16310,7 +16318,7 @@
 				"4 series in `series`: Organic, Paid, Referral, Direct, each with 6 values",
 				"`categories={months}` with `'Jan'` to `'Jun'`",
 				"`stacked` prop",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"`"
 			],
 			"tags": [
@@ -16373,7 +16381,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -16474,7 +16483,8 @@
 					"names": [
 						"Card",
 						"Flex",
-						"Button"
+						"Button",
+						"formatCurrency"
 					]
 				},
 				{
@@ -16502,7 +16512,7 @@
 				"`<BarChart` inside `<Card full>`",
 				"One series `{ name: 'Revenue', data: [38400, 54200, 71600, 89800] }`",
 				"`categories={['Q1', 'Q2', 'Q3', 'Q4']}`",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"`"
 			],
 			"tags": [
@@ -16565,7 +16575,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -16591,7 +16602,7 @@
 			"use": "Animating a score or health metric on load and pairing it with a verdict label.",
 			"spec": [
 				"`let value = $state(0)` incremented in `onMount` by `Math.min(value + 2, 94)` every 40 ms via `setInterval`",
-				"`<GaugeChart label=\"Goal progress\" {value} variant=\"ring\"` with `height=\"260px\"`",
+				"`<GaugeChart label=\"Goal progress\" {value} variant=\"ring\"` with `height=\"200px\"`",
 				"`formatter={(v) => String(Math.round(v))}` rounds the displayed number",
 				"`const label = $derived(value < 40 ? 'Needs work' : value <= 70 ? 'Good' : 'Excellent')`",
 				"`<Stack gap=\"3\">` stacks the gauge above `<p class=\"label\">{label}</p>`",
@@ -16872,7 +16883,7 @@
 			"spec": [
 				"`const zones: GaugeZone[]` with 3 entries: `{ until: 0.5, color: 'success' }`, `{ until: 0.8, color: 'warning' }`, `{ until: 1, color: 'error' }`",
 				"`const metrics` with 3 items: CPU `67`, Memory `82`, Disk `45`, fields `label` and `value`",
-				"`{#each metrics as m}` renders `<GaugeChart label=\"Health score\" value={m.value} {zones} height=\"200px\" />`",
+				"`{#each metrics as m}` renders `<GaugeChart label={m.label} value={m.value} {zones} height=\"96px\" />`",
 				"Each gauge sits in its own `<Card>` inside a `<Grid class=\"gauges\" gap=\"4\">` whose columns follow its own width"
 			],
 			"tags": [
@@ -17255,7 +17266,7 @@
 				"`revenue` has 9 values from `42000` to `112000`",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
 				"`area` prop",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"360px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17318,7 +17329,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17346,7 +17358,7 @@
 				"`<LineChart` with 3 series: `{ name: 'Revenue', data: revenue }`, `{ name: 'Expenses', data: expenses }`, `{ name: 'Profit', data: profit }`",
 				"`const profit = revenue.map((r, i) => r - expenses[i])` derives the third series",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17409,7 +17421,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17437,7 +17450,7 @@
 				"`<LineChart` with one series `{ name: 'Revenue', data: revenue }`",
 				"`revenue` has 9 values from `42000` to `112000`",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17500,7 +17513,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17593,7 +17607,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17714,7 +17729,8 @@
 						"Grid",
 						"KpiCard",
 						"KpiGrid",
-						"Stack"
+						"Stack",
+						"formatCurrency"
 					]
 				},
 				{
@@ -18765,7 +18781,7 @@
 				"`kpis` has 4 items: Monthly Revenue `$112k`, Active Users `24.8k`, Churn Rate `2.3%`, Avg Session `4m 12s`",
 				"Each item has `label`, `value`, `change`, `trend` and 9 `data` values",
 				"`<Sparkline data={k.data} trend={k.trend} height=\"32px\" />`",
-				"`<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap=\"4\">` with each KPI in `<Card>`",
+				"`<Grid class=\"kpis\" gap=\"4\">` with each KPI in `<Card>`",
 				"`up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text"
 			],
 			"tags": [
@@ -18868,7 +18884,7 @@
 				"`const metrics = $derived([` maps to labels CPU, Memory, Network",
 				"`{m.data[m.data.length - 1].toFixed(0)}%` shows the latest value",
 				"`<Sparkline data={m.data} height=\"40px\" />` in a `<Card>`",
-				"`<Grid columns={{ base: 1, sm: 3 }} gap=\"4\">` holds the 3 cards"
+				"`<Grid class=\"micro\" gap=\"4\">` holds the 3 cards"
 			],
 			"tags": [
 				"sparkline",
@@ -20374,7 +20390,7 @@
 			"spec": [
 				"`<TabsList fade>` over `{#each sections as s (s)}` producing `TabsTrigger` items",
 				"`const sections` has 7 labels: General, Billing, Members, Webhooks, Security, Integrations, Danger zone",
-				"`<Tabs value=\"integrations\">` starts on the sixth tab",
+				"`<Tabs value=\"general\">` starts on the first tab",
 				"Values come from `const key = (s: string) => s.toLowerCase().replace(' ', '-')`",
 				"Wrapper is `.wrap` with `max-width: 360px`"
 			],
@@ -22463,7 +22479,8 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatNumber"
 					]
 				}
 			],
@@ -22809,7 +22826,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Count up: a number counts from zero and eases into its total\"` and `loop={3200}`",
 				"`const DURATION = 1400` with `1 - 2 ** (-10 * t)` as the easeOutExpo curve",
-				"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `toLocaleString('en-US')` formats the digits",
+				"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `formatNumber(n)` formats the digits",
 				"`role=\"img\"` with `aria-label` states the final total once; the counting `<span aria-hidden=\"true\">` is decoration",
 				"The `Button` `onclick` calls `run()`: pressing Count again is the takeover and re-runs the count on demand",
 				"Under reduced motion the attachment sets `n = target` and no frame loop starts"
@@ -22894,7 +22911,8 @@
 					"names": [
 						"Button",
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatNumber"
 					]
 				}
 			],
@@ -23660,7 +23678,7 @@
 			"use": "KPI headers, report sections and pricing pages where a number and its trend should build as the reader reaches them.",
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={5000}`: autoplay scrolls the container, a wheel or touch scroll takes over",
-				"The counter text is `Math.round(TOTAL * v)` formatted with `Intl.NumberFormat('en-US')`; `v` is `el.scrollTop / max` (text cannot be scroll-driven in CSS)",
+				"The counter text is `Math.round(TOTAL * v)` formatted with `formatNumber`; `v` is `el.scrollTop / max` (text cannot be scroll-driven in CSS)",
 				"The line has `pathLength=\"1\"` and `stroke-dasharray: 1`; `stroke-dashoffset` goes from `1` to `0` (`calc(1 - var(--p))`)",
 				"Native: `animation-timeline: scroll(nearest block)` with `@keyframes draw`, inside `@supports (animation-timeline: scroll())`; otherwise a `scroll` listener writes `--p`",
 				"Autoplay scrolls in `2800` ms with an ease-out cubic",
@@ -23748,7 +23766,8 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatNumber"
 					]
 				}
 			],
@@ -24904,7 +24923,8 @@
 					"names": [
 						"Button",
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatCurrency"
 					]
 				}
 			],
@@ -25459,7 +25479,8 @@
 					"names": [
 						"Chip",
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatCurrency"
 					]
 				}
 			],
@@ -28205,7 +28226,8 @@
 						"TableRow",
 						"TableGroupRow",
 						"TableSortHeader",
-						"Checkbox"
+						"Checkbox",
+						"formatCurrency"
 					]
 				}
 			],
@@ -29993,7 +30015,7 @@
 				"`<Kanban`",
 				"`label=\"Deals pipeline\"`",
 				"`{#snippet summary(column)}`",
-				"`money.format(`",
+				"`money(`",
 				"`c.items.reduce(`"
 			],
 			"tags": [
@@ -30066,7 +30088,8 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Kanban",
-						"KanbanColumn"
+						"KanbanColumn",
+						"formatCurrency"
 					]
 				}
 			],
@@ -36173,7 +36196,8 @@
 						"Kanban",
 						"PageShell",
 						"KanbanColumn",
-						"KanbanMove"
+						"KanbanMove",
+						"formatCurrency"
 					]
 				}
 			],
@@ -36647,7 +36671,8 @@
 				],
 				"cost": "css",
 				"components": [
-					"MonthPicker"
+					"MonthPicker",
+					"PeriodStepper"
 				],
 				"aliases": [
 					"month year picker",
@@ -36669,14 +36694,16 @@
 				}
 			},
 			"components": [
-				"MonthPicker"
+				"MonthPicker",
+				"PeriodStepper"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"CalendarDate",
-						"MonthPicker"
+						"MonthPicker",
+						"PeriodStepper"
 					]
 				}
 			],
@@ -37405,7 +37432,8 @@
 						"PropertyRow",
 						"Select",
 						"TextField",
-						"toast"
+						"toast",
+						"formatCurrency"
 					]
 				}
 			],
@@ -38158,7 +38186,8 @@
 						"MessageRow",
 						"TypingIndicator",
 						"VirtualList",
-						"VirtualListHandle"
+						"VirtualListHandle",
+						"formatDate"
 					]
 				}
 			],
@@ -38433,7 +38462,8 @@
 						"EmojiButton",
 						"groupMessages",
 						"IconButton",
-						"MessageRow"
+						"MessageRow",
+						"formatDate"
 					]
 				}
 			],
@@ -39530,7 +39560,8 @@
 						"EmptyState",
 						"Kanban",
 						"Screen",
-						"KanbanColumn"
+						"KanbanColumn",
+						"formatCurrency"
 					]
 				},
 				{
@@ -40653,7 +40684,8 @@
 					"names": [
 						"Badge",
 						"CopyText",
-						"SimpleTable"
+						"SimpleTable",
+						"formatNumber"
 					]
 				}
 			],
@@ -41609,7 +41641,8 @@
 						"Button",
 						"Drawer",
 						"PropertyList",
-						"PropertyRow"
+						"PropertyRow",
+						"formatCurrency"
 					]
 				},
 				{
@@ -42917,7 +42950,7 @@
 			"title": "A conversation",
 			"description": "Approve the refund, then ask one of the suggestions.",
 			"summary": "A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word.",
-			"use": "A chat with a model that acts for the person and has to show what it did and ask first.",
+			"use": "The parts by hand. A whole AI chat: AgentChat of @codeatlasdev/ui/chat, recipe ai-assistant-chat.",
 			"spec": [
 				"`ApprovalCard` holds the refund: Approve runs it, Deny leaves everything as it was",
 				"`Reasoning`, `ToolTrace` and `Sources` fold what the person does not need to read",

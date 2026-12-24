@@ -7,7 +7,8 @@ The installed package outranks this file: `get_component("StepSearch")` (MCP) an
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `search` | `(query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>` |  | The suggestions for a text. Receives an abort signal: a replaced query is aborted. |
+| `search` | `(query: string, context: { signal: AbortSignal }) => Promise<SearchSuggestion[]>` |  | The results for a text. Receives an abort signal: a replaced query is aborted. |
+| `suggestions?` | `SearchSuggestion[]` | `[]` | The usual answers, offered while nothing is typed. None is preselected. |
 | `value?` | `StepSearchEntry \| null` | `null` | The entry chosen before (shown again when the step is revisited). |
 | `onselect` | `(entry: StepSearchEntry) => void` |  | Called with the suggestion chosen or the text typed. |
 | `label?` | `string` |  |  |

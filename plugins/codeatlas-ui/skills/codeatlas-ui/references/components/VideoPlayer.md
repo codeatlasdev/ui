@@ -23,6 +23,7 @@ The installed package outranks this file: `get_component("VideoPlayer")` (MCP) a
 | `pip?` | `boolean` | `false` | A picture-in-picture button, where the browser supports it. |
 | `startAt?` | `number` |  | Seconds where the first play starts. |
 | `onpreferencechange?` | `(preferences: { rate: number; captions: boolean; muted: boolean; volume: number \| undefined }) => void` |  | The person changed the speed, captions, mute or volume. |
+| `controls?` | `'auto' \| 'on-play' \| 'none'` |  | `auto` (default); `on-play`: no bar until the first play; `none`: nothing drawn, the keyboard still plays. |
 | `loop?` | `boolean` | `false` | Starts over at the end. |
 | `immersive?` | `boolean` | `true` | Vertical video on a phone opens immersive on play. |
 | `label?` | `string` |  | Name of the player when there is no `title`. Defaults to the localized "Video". |
@@ -33,6 +34,8 @@ The installed package outranks this file: `get_component("VideoPlayer")` (MCP) a
 | `onended?` | `(e: Event) => void` |  |  |
 | `onerror?` | `(e: Event) => void` |  | The video cannot be loaded or played. |
 | `class?` | `string` | `''` | Extra class on the root. |
+
+Snippets: `children`: Layers over the picture, on top of the rest: `VideoCover`, `VideoShortcuts`, `VideoAutoPause` of `media/extras`.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onplay' \| 'onpause' \| 'onprogress' \| 'onended' \| 'onerror' \| 'class' \| 'role' \| 'aria-label' \| 'aria-busy'>`
 
@@ -55,6 +58,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-video-play-opacity`: `0.5`, opacity of `.ca-video__play:disabled`
 - `--ca-video-volume-width`: `5rem`, set on `.ca-video__volume`
 
-Data attributes: `data-dragging`, `data-immersive`
+Data attributes: `data-controls` (`none` `on-play`), `data-dragging`, `data-immersive`, `data-seen`
 
 Tokens: `--ca-video-btn-opacity` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-lang-max-width` `--ca-video-max-h` `--ca-video-play-opacity`

@@ -16,7 +16,7 @@ Snippets: `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
-Forwards other attributes to `<div>`.
+Forwards other attributes to its root element.
 
 Parts: `ca-dropdown-item` `ca-dropdown-item__indicator`
 

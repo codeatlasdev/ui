@@ -13,8 +13,10 @@ The installed package outranks this file: `get_component("CheckboxGroup")` (MCP)
 | `variant?` | `'list' \| 'cards'` | `'list'` | `list` (default): checkbox + label rows. `cards`: each option is a selectable card in a grid. |
 | `columns?` | `1 \| 2 \| 3 \| 'auto'` | `'auto'` | `variant="cards"`: at most this many cards per row. `auto` (default): as many as fit. |
 | `disabled?` | `boolean` | `false` |  |
+| `readonly?` | `boolean` | `false` | Shows what is on and off with no checkbox to press; the chosen values still submit under `name`. |
+| `label?` | `string` |  | Visible name of the group, above the rows. |
 | `class?` | `string` | `''` |  |
-| `aria-label?` | `string` |  | Names the group. |
+| `aria-label?` | `string` |  | Names a group with no visible `label`. |
 | `onchange?` | `(value: string[]) => void` |  |  |
 
 Snippets: `item` (`Snippet<[{ item: T; selected: boolean }]>`): `variant="cards"`: draws the inside of the card; `label` and `description` stay its name and description.
@@ -23,7 +25,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'ro
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-checkbox-group` `ca-checkbox-group__reason` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--list` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item`
+Parts: `ca-checkbox-group` `ca-checkbox-group-box` `ca-checkbox-group__about` `ca-checkbox-group__desc` `ca-checkbox-group__fact` `ca-checkbox-group__facts` `ca-checkbox-group__facts--cards` `ca-checkbox-group__label` `ca-checkbox-group__name` `ca-checkbox-group__reason` `ca-checkbox-group__row` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--list` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item`
 
 Internal (may change in any release): `ca-x-choice`
 
@@ -31,4 +33,4 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 
 - `--ca-radio-card-min`: `min(100%, calc(var(--ca-space-24) * 1.75))`, set on `.ca-radio-group--cards`
 
-Data attributes: `data-columns` (`2` `3` `fill`), `data-disabled`, `data-state` (`unchecked`)
+Data attributes: `data-columns` (`2` `3` `fill`), `data-disabled`, `data-on`, `data-state` (`unchecked`)

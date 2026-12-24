@@ -9,6 +9,9 @@ Card — a Surface with a header (`title`, `headerActions`), padding and an opti
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `description?` | `string \| Snippet` |  | A muted line under the title. |
+| `onclick?` | `(event: MouseEvent) => void` |  | With `onclick` and no `href` the card is a button: named by `title`, so keep controls out of it. |
+| `disabled?` | `boolean` | `false` | With `onclick`: the button cannot be pressed. |
 | `href?` | `string` |  | Renders the card as a link (an `<a>`, interactive). |
 | `target?` | `string` |  | Link target. `_blank` also sets `rel="noopener noreferrer"`. |
 | `title?` | `string` |  | Header title. |
@@ -26,16 +29,19 @@ Also accepts: `Omit<ComponentProps<typeof Surface>, 'as' \| 'children'>`
 
 Forwards other attributes to its root element.
 
-Parts: `ca-card` `ca-card--flush` `ca-card--full` `ca-card__header` `ca-card__header-actions` `ca-card__title`
+Parts: `ca-card` `ca-card--flush` `ca-card--full` `ca-card__header` `ca-card__header-actions` `ca-card__heading` `ca-card__title`
+
+Internal (may change in any release): `ca-x-card-body`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-card-bg`: `var(--ca-surface-fill)`, background of `.ca-card`
 - `--ca-card-border`: `0 solid transparent`, border of `.ca-card`
+- `--ca-card-disabled-opacity`: `0.6`, opacity of `button.ca-card:disabled`
 - `--ca-card-gap`: `var(--ca-space-4)`, gap of `.ca-card[data-gap]`
 - `--ca-card-radius`: `var(--ca-surface-radius)`, border-radius of `.ca-card`
 - `--ca-card-shadow`: `var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow)`, box-shadow of `.ca-card`
 
 Data attributes: `data-gap` (`lg` `md` `sm`), `data-interactive`, `data-padding` (`lg` `md` `none` `sm`)
 
-Tokens: `--ca-card-bg` `--ca-card-border` `--ca-card-gap` `--ca-card-radius` `--ca-card-shadow`
+Tokens: `--ca-card-bg` `--ca-card-border` `--ca-card-disabled-opacity` `--ca-card-gap` `--ca-card-radius` `--ca-card-shadow`

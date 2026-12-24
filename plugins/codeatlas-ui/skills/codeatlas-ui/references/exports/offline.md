@@ -127,6 +127,7 @@ function useEventStream(options: () => UseEventStreamOptions): { readonly state:
 
 | Type | Declaration | Notes |
 |---|---|---|
+| `AutoApply` | `type AutoApply = "hidden" \| "navigation" \| "idle";` | When a waiting version may be applied by itself. |
 | `ChatStream` | `interface ChatStream { stop(): Promise<void>; }` |  |
 | `ChatStreamEnd` | `interface ChatStreamEnd { reason: "done" \| "idle" \| "stopped"; }` |  |
 | `ChatStreamError` | `interface ChatStreamError { code: "run_in_progress" \| "http" \| "network" \| "frame"; status?: number; }` |  |
@@ -146,7 +147,7 @@ function useEventStream(options: () => UseEventStreamOptions): { readonly state:
 | `PushRegistration` | `interface PushRegistration { pushManager: { getSubscription(): Promise<Subscription \| null>; subscribe(options: { userVisibleOnly: boolean; applicationServerKey: BufferSource; }): Promise<Subscription>; }; }` | The part of `ServiceWorkerRegistration` the flow uses. |
 | `PushState` | `type PushState = "unsupported" \| "idle" \| "subscribing" \| "subscribed" \| "denied" \| "error";` | Where the flow is: - `unsupported`: no service worker, Push API or Notification API here (an iPhone outside the Home Screen app). - `idle`: nothing asked yet, or the subscription is gone: show the pre-prompt, `enable()` on its button. - `subscribing`: the browser prompt or the server call is open. - `subscribed`: the browser has a subscription. The server is asked only by `enable()`: see it to save again. - `denied`: the user blocked notifications. A page cannot ask again: show how to allow them, then `refresh()`. - `error`: the subscription or `api.save` failed; `error` holds the reason and `enable()` tries again. |
 | `ReleaseWatch` | `interface ReleaseWatch { readonly ready: boolean; readonly required: boolean; readonly dirty: boolean; check(): Promise<void>; apply(options?: { force?: boolean }): Promise<"reloading" \| "blocked">; stop(): void; }` |  |
-| `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| "required" \| Promise<boolean \| "required">; graceMs?: number; recoverChunks?: boolean; claimWindowMs?: number; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
+| `ReleaseWatchOptions` | `interface ReleaseWatchOptions { intervalMinutes?: number; poll?: () => boolean \| "required" \| Promise<boolean \| "required">; graceMs?: number; recoverChunks?: boolean; autoApply?: AutoApply[]; claimWindowMs?: number; registration?: ServiceWorkerRegistration; reload?: () => void; }` |  |
 | `UseEventStreamOptions` | `interface UseEventStreamOptions extends Omit<EventStreamOptions, "onEvent"> { events?: Record<string, (data: string, message: EventStreamMessage) => void>; onEvent?: EventStreamOptions["onEvent"]; enabled?: boolean; }` |  |
 
 ### ChatStream
@@ -320,6 +321,7 @@ function useEventStream(options: () => UseEventStreamOptions): { readonly state:
 | `poll?` | `() => boolean \| "required" \| Promise<boolean \| "required">` | Asks your server, with or without a service worker: resolves `true` when a newer build is out (a version file, or SvelteKit's `updated.check()`), `"required"` when the running build is too old to keep using. |
 | `graceMs?` | `number` | How long a required update is only offered before `required` turns on and `UpdateNotice` blocks. @default 30_000 |
 | `recoverChunks?` | `boolean` | Reload the page once on a chunk error (see `recoverFromChunkErrors`). @default true |
+| `autoApply?` | `AutoApply[]` | Takes a waiting version by itself, once per version: while the tab is `hidden`, on a `navigation` to another path, or after five `idle` minutes. Never over typed input, `data-ca-dirty`, an open dialog, playing media or a required update (its dialog asks). Unset: only `apply()` reloads. |
 | `claimWindowMs?` | `number` | See `ChunkRecoveryOptions.claimWindowMs`. |
 | `registration?` | `ServiceWorkerRegistration` | The registration to watch. @default the one `navigator.serviceWorker.getRegistration()` returns |
 | `reload?` | `() => void` | Reloads the page. @default `location.reload()` |

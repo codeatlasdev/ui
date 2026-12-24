@@ -10,6 +10,9 @@ The installed package outranks this file: `get_component("DropdownMenuItem")` (M
 | `class?` | `string` | `''` |  |
 | `onclick?` | `() => void` |  |  |
 | `disabled?` | `boolean` | `false` |  |
+| `href?` | `string` |  | Makes the entry a real link (`<a role="menuitem">`): Cmd and middle click open a tab, the address can be copied. |
+| `target?` | `string` |  | Link target. `_blank` also sets `rel="noopener noreferrer"`. |
+| `rel?` | `string` |  |  |
 | `variant?` | `'default' \| 'destructive'` | `'default'` |  |
 | `brandIcon?` | `boolean` | `false` | The icon is a brand mark (fixed colors, not a `currentColor` glyph): it is never recolored by the highlighted, disabled or destructive state. Pair with `SchemeAsset` for light/dark variants. |
 | `shortcut?` | `string` |  | Shortcut hint at the row's end, as a platform-neutral spec: `Mod+K`, `Mod+Shift+P`, `Alt+Enter`, `Delete`. `Mod` shows ⌘ on Apple platforms and Ctrl elsewhere. It is a hint only: the app binds the key. |
@@ -18,7 +21,7 @@ Snippets: `icon`: Leading icon in a fixed box (`aria-hidden`, so the label stays
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'onclick' \| 'role' \| 'tabindex'>`
 
-Forwards other attributes to `<div>`.
+Forwards other attributes to its root element.
 
 Parts: `ca-dropdown-item` `ca-dropdown-item--destructive` `ca-dropdown-item__icon` `ca-dropdown-item__shortcut`
 

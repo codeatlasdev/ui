@@ -7,8 +7,14 @@ The installed package outranks this file: `get_component("Text")` (MCP) answers 
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `tone?` | `\| "default" \| "muted" \| "hint" \| "brand" \| "success" \| "warning" \| "danger" \| "info"` |  | Colour by meaning, AA in light and dark. Pair a status with a word, a sign or an icon. Unset: inherited. |
+| `lines?` | `number` |  | `1` cuts with an ellipsis; `2` or more clamps to that many lines. The whole text stays in the accessible name. |
+| `numeric?` | `boolean` |  | Digits of one width, so amounts line up and do not move. |
+| `align?` | `"start" \| "center" \| "end"` |  |  |
 | `role?` | `'title' \| 'heading' \| 'body' \| 'label' \| 'caption' \| 'num'` | `'body'` | Type role. Defaults to `body`. |
 | `as?` | `'span' \| 'p' \| 'div' \| 'strong' \| 'em' \| 'small' \| 'label' \| 'dt' \| 'dd' \| 'li'` | `'span'` | Element to render. Only the tag changes, never the look. Defaults to `span`. |
+| `truncate?` | `'start' \| 'middle' \| 'end'` |  | Where one line is cut when it does not fit: `end` (as `lines={1}`), `start` for paths that share a prefix, `middle` to keep the end of a file name. The whole text stays in the accessible name and in a copy. |
+| `preserveLines?` | `boolean` | `false` | Keeps the line breaks of text a person typed; long words still wrap. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`
@@ -19,8 +25,16 @@ Forwards other attributes to its root element.
 
 Parts: `ca-text` `ca-text-body` `ca-text-caption` `ca-text-heading` `ca-text-label` `ca-text-num` `ca-text-title`
 
+Internal (may change in any release): `ca-x-text-head`
+
+Variables: `--ca-x-lines`
+
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
+- `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="danger"]`
+- `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="info"]`
+- `--ca-semantic-success-fg`: `color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="success"]`
+- `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="warning"]`
 - `--ca-text-body-leading`: `var(--ca-line-height-body)`, --_l of `.ca-text-body`
 - `--ca-text-body-tracking`: `normal`, --_t of `.ca-text-body`
 - `--ca-text-body-weight`: `var(--ca-font-weight-regular)`, --_w of `.ca-text-body`
@@ -41,5 +55,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-text-title-size`: `var(--ca-font-size-h3)`, --_s of `.ca-text-title`
 - `--ca-text-title-tracking`: `var(--ca-heading-tracking)`, --_t of `.ca-text-title`
 - `--ca-text-title-weight`: `var(--ca-font-weight-heading)`, --_w of `.ca-text-title`
+
+Data attributes: `data-align` (`center` `end` `start`), `data-lines` (`many` `one`), `data-numeric`, `data-pre`, `data-tail`, `data-tone` (`brand` `danger` `default` `hint` `info` `muted` `success` `warning`), `data-truncate` (`middle` `start`)
 
 Tokens: `--ca-text-body-leading` `--ca-text-body-tracking` `--ca-text-body-weight` `--ca-text-caption-leading` `--ca-text-caption-tracking` `--ca-text-caption-weight` `--ca-text-heading-leading` `--ca-text-heading-size` `--ca-text-heading-tracking` `--ca-text-heading-weight` `--ca-text-label-leading` `--ca-text-label-weight` `--ca-text-num-leading` `--ca-text-num-size` `--ca-text-num-tracking` `--ca-text-num-weight` `--ca-text-title-leading` `--ca-text-title-size` `--ca-text-title-tracking` `--ca-text-title-weight`

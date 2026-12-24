@@ -502,6 +502,8 @@ function writeDraft(key: string, text: string): void
 | `MenuTarget` | `type MenuTarget = MouseEvent \| HTMLElement \| { x: number; y: number };` | Where a menu opens: from an event, anchored to an element, or at a viewport point (a long press `detail`). |
 | `MessageGroupOptions` | `interface MessageGroupOptions<T> { author: (item: T) => string \| number; time: (item: T) => Date \| number \| string; gap?: number; sameDay?: (a: Date, b: Date) => boolean; }` |  |
 | `MessageRun` | `type MessageRun = "single" \| "first" \| "middle" \| "last";` | Where a message sits in a run from one author (the bubble layout reads it as `grouped`). |
+| `MoodItem` | `interface MoodItem { value: string; label: string; icon: Component<{ size?: number }>; tone: MoodTone; }` |  |
+| `MoodTone` | `type MoodTone = "danger" \| "warning" \| "neutral" \| "info" \| "success";` |  |
 | `MotionCtx` | `interface MotionCtx { playing: boolean; reduced: boolean; takeover(): void; play(): void; pause(): void; cycle: number; }` | What a motion demo receives from `MotionStage`. Demos render from this and never run their own timers. |
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
 | `NavDestination` | `interface NavDestination { label: string; href: string; icon: IconComponent; shortLabel?: string; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | A destination of the bottom bar that is a route: a real link, active by route prefix (`BottomNav.destinations`). |
@@ -567,7 +569,7 @@ function writeDraft(key: string, text: string): void
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
 | `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
 | `ToolState` | `type ToolState = \| "pending" \| "running" \| "awaiting_approval" \| "done" \| "error" \| "cancelled";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
-| `TourStep` | `interface TourStep { target: string \| (() => HTMLElement \| null); title: string; body: string; side?: Side; }` |  |
+| `TourStep` | `interface TourStep { target?: string \| (() => HTMLElement \| null); title: string; body: string; side?: Side; before?: () => void \| Promise<void>; }` |  |
 | `TreeNode` | `interface TreeNode { id: string; label: string; children?: TreeNode[]; hasChildren?: boolean; disabled?: boolean; }` |  |
 | `UploadContext` | `interface UploadContext { onprogress: (ratio: number) => void; signal: AbortSignal; }` |  |
 | `UploadedItem` | `interface UploadedItem { name: string; url?: string; type?: string; }` | How an uploaded result shows: its name, and a `url` to open it (and to preview an image). |
@@ -1111,6 +1113,15 @@ function writeDraft(key: string, text: string): void
 | `gap?` | `number` | Longest silence inside a run, in milliseconds. Default 7 minutes. |
 | `sameDay?` | `(a: Date, b: Date) => boolean` | Whether two instants are the same day. Default: the same local calendar date. |
 
+### MoodItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `icon` | `Component<{ size?: number }>` |  |
+| `tone` | `MoodTone` |  |
+
 ### MotionCtx
 
 | Field | Type | Notes |
@@ -1554,10 +1565,11 @@ function writeDraft(key: string, text: string): void
 
 | Field | Type | Notes |
 |---|---|---|
-| `target` | `string \| (() => HTMLElement \| null)` | The element the step points at: a CSS selector or a function returning it. |
+| `target?` | `string \| (() => HTMLElement \| null)` | The element the step points at: a CSS selector or a function returning it. Without one the step is a centred dialog. |
 | `title` | `string` |  |
 | `body` | `string` |  |
 | `side?` | `Side` |  |
+| `before?` | `() => void \| Promise<void>` | Runs before the step shows (go to another route, open a panel). The target is then waited for. |
 
 ### TreeNode
 

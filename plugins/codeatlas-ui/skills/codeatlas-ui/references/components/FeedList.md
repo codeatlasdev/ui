@@ -16,7 +16,8 @@ The installed package outranks this file: `get_component("FeedList")` (MCP) answ
 | `onloadmore?` | `() => void \| Promise<unknown>` |  | The end of the feed is in view and `hasMore`: fetch the next page. A returned promise that rejects counts as `loadError`. |
 | `loadError?` | `unknown` |  | The last page failed: while set the list does not call `onloadmore` by itself and offers "Retry". |
 | `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
-| `scroll?` | `'list' \| 'page'` | `'list'` | What scrolls. `list`: the feed scrolls inside its `height`. `page`: it grows with the page, with no scroller or frame of its own (`height` and `frame` do nothing). |
+| `holds?` | `(item: T) => boolean` |  | Which arrivals wait: `(p) => p.author.id !== me.id` shows the reader's own at once. Default: all. |
+| `scroll?` | `'list' \| 'page'` | `'list'` | What scrolls: `list` inside `height`, or `page` (no scroller or frame of its own). |
 | `rootMargin?` | `string` | `'0px'` | How far ahead of the end `onloadmore` fires, as `IntersectionObserver` takes it (`'400px'`). |
 | `height?` | `string` | `'32rem'` | Height of the list (any CSS length); `100%` fills a pane that has a height. |
 | `announceDelay?` | `number` | `600` | Quiet period before a batch of arrivals is announced, in ms. |
