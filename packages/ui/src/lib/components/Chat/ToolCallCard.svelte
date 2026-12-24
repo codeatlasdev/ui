@@ -155,7 +155,7 @@
       border: 0;
       border-radius: var(--ca-radius-sm);
       background: transparent;
-      color: var(--ca-brand-text);
+      color: var(--ca-text-secondary);
       font: inherit;
     }
     .ca-toolcall__toggle:hover { background: var(--ca-action-hover); }

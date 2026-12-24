@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { registerAgentTools } from "../agent/tools.js";
 import { createAgentChat } from "./chat.svelte.js";
+import { until } from "./helpers.test.svelte.js";
 import { localChatHistory } from "./history.js";
 import { screenSummary } from "./screen.js";
 import { citeSources } from "./sources.js";
@@ -8,12 +9,6 @@ import { emit, hold, interrupt, mockAgent, say } from "./testing/index.js";
 import { defineChatTool } from "./tools.js";
 import type { AgentChatController, ChatHistory, ChatSnapshot } from "./types.js";
 import { nextShown } from "./view/pace.js";
-
-async function until(check: () => boolean) {
-	// Zero-delay timer turns, so the runtime's own 0 ms timers run too.
-	for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setTimeout(r, 0));
-	expect(check()).toBe(true);
-}
 const ready = (chat: AgentChatController) => until(() => chat.status === "ready");
 const sse = (events: object[]) =>
 	new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""));

@@ -135,7 +135,7 @@
     </p>
     {#if partial}
       <ul class="ca-approval__failed">
-        {#each failed as item (item)}<li>{item}</li>{/each}
+        {#each failed as item, i (i)}<li>{item}</li>{/each}
       </ul>
     {/if}
   {/if}

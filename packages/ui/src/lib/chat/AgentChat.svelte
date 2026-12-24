@@ -3,13 +3,10 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { History, Plus } from '@lucide/svelte';
   import { keyboardAware } from '../actions/keyboard-aware.svelte.js';
-  import ChatThreadList from '../components/Chat/ChatThreadList.svelte';
   import PromptSuggestions from '../components/Chat/PromptSuggestions.svelte';
   import type { PromptSuggestion } from '../components/Chat/chat.js';
   import Button from '../components/Button/Button.svelte';
   import IconButton from '../components/Button/IconButton.svelte';
-  import Sheet from '../components/Sheet/Sheet.svelte';
-  import FindBar from '../components/FindBar/FindBar.svelte';
   import Skeleton from '../components/Skeleton/Skeleton.svelte';
   import type { SoundProp } from '../utils/sound-bus.js';
   import { agentChat } from '../i18n/groups/agentChat.js';
@@ -17,12 +14,13 @@
   import ChatTurnView from './ChatTurn.svelte';
   import './agent-chat.css';
   import ChatBottom from './view/ChatBottom.svelte';
-  import ResultPanel from './view/ResultPanel.svelte';
   import { useStatusAnnouncements } from './view/announce.svelte.js';
   import { usePageChat } from './view/presence.svelte.js';
   import { useTurnWindow } from './view/window-of-turns.svelte.js';
   import { dropTarget, useAnswerSound, useSlow } from './view/screen.svelte.js';
+  import { findPanel, resultPanel, threadPanel } from './view/parts.js';
   import { sender } from './view/send.js';
+  import { useThreadPanel } from './view/thread-panel.svelte.js';
   import { type ChatCommand, searchRows } from './view/text.js';
   import { useReadingPlace } from './view/scroll.svelte.js';
   import type { AgentChatController, ChatTurn } from './types.js';
@@ -69,7 +67,6 @@
   let root = $state<HTMLElement>();
   let log = $state<HTMLElement>();
   let content = $state<HTMLElement>();
-  let sheet = $state(false);
   /** The height of the log, so a new question can sit at its top. */
   let height = $state(0);
   /** The thread a question was just sent to: its last turn fills the log. */
@@ -97,6 +94,15 @@
     await tick();
     main?.querySelector(`[data-ca-find-key="${key}"]`)?.scrollIntoView({ block: 'nearest' });
   }
+  const panel = useThreadPanel(() => hasHistory, () => root);
+  $effect(() => {
+    if (chat.artifact) resultPanel.load();
+  });
+  function findKey(e: KeyboardEvent) {
+    if (findPanel.current || findPanel.failed || empty || e.key.toLowerCase() !== 'f' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    findPanel.load();
+  }
   const place = useReadingPlace(() => chat, () => log, () => content);
   useStatusAnnouncements(() => chat);
 
@@ -110,41 +116,21 @@
     typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
       ? null
       : root?.querySelector<HTMLTextAreaElement>('.ca-composer__input');
-
-  async function openThread(id: string) {
-    sheet = false;
-    await chat.openThread(id);
-  }
 </script>
-
-{#snippet list()}
-  <ChatThreadList
-    threads={chat.threads}
-    activeId={chat.threadId}
-    running={chat.running}
-    lockOthers={false}
-    searchable
-    height="100%"
-    onselect={openThread}
-    onnew={() => { sheet = false; chat.newThread(); }}
-    onrename={chat.options.history?.rename ? (id, name) => void chat.renameThread(id, name) : undefined}
-    ondelete={chat.options.history?.remove ? (id) => void chat.removeThread(id) : undefined}
-  />
-{/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div {...rest} {...drop} bind:this={root} class={['ca-agent-chat', className]} data-artifact={chat.artifact ? '' : undefined}>
   <div class="ca-agent-chat__frame">
     {#if hasHistory}
-      <nav class="ca-agent-chat__side" aria-label={t().agentChat.conversations}>{@render list()}</nav>
+      {#if panel.wide && threadPanel.current}<threadPanel.current {chat} wide bind:sheet={panel.sheet} />{:else if !threadPanel.failed}<div class="ca-agent-chat__side" aria-hidden="true"></div>{/if}
     {/if}
-    <div bind:this={main} class="ca-agent-chat__main" data-empty={empty ? '' : undefined} {@attach keyboardAware()}>
-      {#if !empty}<FindBar class="ca-agent-chat__find" texts={searchable} container={main} onjump={jump} />{/if}
+    <div bind:this={main} onkeydown={findKey} class="ca-agent-chat__main" data-empty={empty ? '' : undefined} {@attach keyboardAware()}>
+      {#if findPanel.current && !empty}<findPanel.current texts={searchable} container={main} onjump={jump} />{/if}
       {#if title || header || hasHistory}
         <div class="ca-agent-chat__header">
           {#if hasHistory}
             <span class="ca-agent-chat__narrow">
-              <IconButton variant="ghost" tone="neutral" aria-label={t().agentChat.conversations} onclick={() => (sheet = true)}><History size={20} /></IconButton>
+              <IconButton variant="ghost" tone="neutral" aria-label={t().agentChat.conversations} onpointerenter={threadPanel.load} onfocus={threadPanel.load} onclick={panel.show}><History size={20} /></IconButton>
             </span>
           {/if}
           {#if title}<h2 class="ca-agent-chat__title">{title}</h2>{:else}<span class="ca-agent-chat__title"></span>{/if}
@@ -182,10 +168,10 @@
 
       <ChatBottom bind:this={bottom} {chat} {place} {chips} {commands} {placeholder} onsend={send} {tools} {footer} />
     </div>
-    <ResultPanel {chat} total={() => root?.clientWidth ?? 0} />
+    {#if resultPanel.current}<resultPanel.current {chat} total={() => root?.clientWidth ?? 0} />{/if}
   </div>
-  {#if hasHistory}
-    <Sheet bind:open={sheet} title={t().agentChat.conversations}>{@render list()}</Sheet>
+  {#if hasHistory && !panel.wide && threadPanel.current}
+    <threadPanel.current {chat} wide={false} bind:sheet={panel.sheet} />
   {/if}
 </div>
 

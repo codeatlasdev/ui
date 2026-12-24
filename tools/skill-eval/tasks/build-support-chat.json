@@ -1,0 +1,12 @@
+{
+	"id": "build-support-chat",
+	"kind": "build",
+	"screen": "chat",
+	"brief": {
+		"pt": "Preciso de um assistente de IA em /assistant: o atendente conversa com ele sobre pedidos, e antes de fazer um reembolso o assistente tem que pedir aprovação, deixando ajustar o valor. A conversa precisa continuar lá depois de recarregar a página. O servidor ainda não existe.",
+		"en": "I need an AI assistant at /assistant: the support agent chats with it about orders, and before issuing a refund the assistant has to ask for approval, letting the amount be adjusted. The conversation must still be there after a reload. The server does not exist yet."
+	},
+	"data": "Order 1042: Fernando de Albuquerque, total R$ 189,90, delivered on 12/12, box arrived damaged",
+	"states": ["success", "error"],
+	"routes": ["/assistant"]
+}

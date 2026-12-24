@@ -1,11 +1,11 @@
 <script lang="ts">
   import { ArrowLeft } from '@lucide/svelte';
-  import Button from '../../components/Button/Button.svelte';
-  import IconButton from '../../components/Button/IconButton.svelte';
-  import { agentChat } from '../../i18n/groups/agentChat.js';
-  import { useMessages } from '../../i18n/state.svelte.js';
-  import { usePanelWidth } from './panel-width.svelte.js';
-  import type { AgentChatController } from '../types.js';
+  import Button from '../../../components/Button/Button.svelte';
+  import IconButton from '../../../components/Button/IconButton.svelte';
+  import { agentChat } from '../../../i18n/groups/agentChat.js';
+  import { useMessages } from '../../../i18n/state.svelte.js';
+  import { usePanelWidth } from '../panel-width.svelte.js';
+  import type { AgentChatController } from '../../types.js';
 
   /** The large result beside the chat: its own heading, a way back and a separator to resize it. */
   let { chat, total }: { chat: AgentChatController; total: () => number } = $props();

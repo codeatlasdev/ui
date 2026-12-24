@@ -10,7 +10,7 @@
   import { useLauncherBadge } from './view/badge.svelte.js';
   import { windowKey } from './view/keys.js';
   import { pageChats } from './view/presence.svelte.js';
-  import type WindowBody from './view/WindowBody.svelte';
+  import type WindowBody from './view/lazy/WindowBody.svelte';
 
   /**
    * AgentWindow: a corner button that opens `AgentChat` in a `FloatingWindow` over any screen (a full screen
@@ -59,7 +59,7 @@
   function load() {
     if (Body) return;
     failed = false;
-    import('./view/WindowBody.svelte').then((m) => (Body = m.default), () => (failed = true));
+    import('./view/lazy/WindowBody.svelte').then((m) => (Body = m.default), () => (failed = true));
   }
   $effect(() => {
     if (open) load();

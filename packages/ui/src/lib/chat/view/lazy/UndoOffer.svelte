@@ -1,11 +1,11 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import Button from '../../components/Button/Button.svelte';
-  import { agentChat } from '../../i18n/groups/agentChat.js';
-  import { agentExtra } from '../../i18n/groups/agentExtra.js';
-  import { useMessages } from '../../i18n/state.svelte.js';
-  import { toolLabel } from '../tools.js';
-  import type { AgentChatController, ToolTurnPart } from '../types.js';
+  import Button from '../../../components/Button/Button.svelte';
+  import { agentChat } from '../../../i18n/groups/agentChat.js';
+  import { agentExtra } from '../../../i18n/groups/agentExtra.js';
+  import { useMessages } from '../../../i18n/state.svelte.js';
+  import { toolLabel } from '../../tools.js';
+  import type { AgentChatController, ToolTurnPart } from '../../types.js';
 
   /** Undo of the actions of a turn, while their time lasts. It says what it reverts, then asks. */
   let { chat, calls }: { chat: AgentChatController; calls: ToolTurnPart[] } = $props();

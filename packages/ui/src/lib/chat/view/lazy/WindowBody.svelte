@@ -1,10 +1,10 @@
 <script lang="ts">
   import { type ComponentProps, untrack } from 'svelte';
-  import FloatingWindow from '../../components/FloatingWindow/FloatingWindow.svelte';
-  import type { AgentChatController } from '../types.js';
-  import AgentChat from '../AgentChat.svelte';
-  import { markWindow } from './presence.svelte.js';
-  import { useWindowPlace } from './window.svelte.js';
+  import FloatingWindow from '../../../components/FloatingWindow/FloatingWindow.svelte';
+  import type { AgentChatController } from '../../types.js';
+  import AgentChat from '../../AgentChat.svelte';
+  import { markWindow } from '../presence.svelte.js';
+  import { useWindowPlace } from '../window.svelte.js';
 
   /** The open part of `AgentWindow`, loaded on first open. It stays mounted while closed. */
   interface Props extends Omit<ComponentProps<typeof AgentChat>, 'chat' | 'class' | 'title'> {

@@ -90,7 +90,7 @@
     {#if step}
       {@render step(part)}
     {:else if part.kind === 'reasoning'}
-      <Reasoning streaming={live && part === parts.at(-1)} durationMs={(part.durationMs ?? 0) > 1000 ? part.durationMs : undefined}><p class="ca-trace__reasoning">{part.text}</p></Reasoning>
+      <Reasoning streaming={open && live && part === parts.at(-1)} durationMs={(part.durationMs ?? 0) > 1000 ? part.durationMs : undefined}><p class="ca-trace__reasoning">{part.text}</p></Reasoning>
     {:else if part.kind === 'tool'}
       <ToolCallCard variant="line" part={cardPart(part)} label={toolLabel(find(part.name), part.name, part.state === 'done')} timeoutMs={0} />
     {:else if part.kind === 'subagent'}
@@ -128,18 +128,18 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-    .ca-trace { display: flex; flex-direction: column; gap: var(--ca-space-2); min-inline-size: 0; font-size: var(--ca-font-size-body2); }
+    .ca-trace { --ca-trace-row: var(--ca-space-8); display: flex; flex-direction: column; min-inline-size: 0; font-size: var(--ca-font-size-body2); }
     .ca-trace__summary {
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
-      min-block-size: var(--ca-space-8);
+      min-block-size: var(--ca-trace-row);
       color: var(--ca-text-secondary);
       font: inherit;
       text-align: start;
     }
     .ca-trace__summary:hover { color: var(--ca-text-primary); }
-    @media (pointer: coarse) { .ca-trace__summary { min-block-size: var(--ca-touch-target); } }
+    @media (pointer: coarse) { .ca-trace { --ca-trace-row: var(--ca-touch-target); } }
     .ca-trace__icon { display: inline-flex; flex: none; }
     .ca-trace[data-state='error'] .ca-trace__icon { color: var(--ca-semantic-error); }
     .ca-trace__text { min-inline-size: 0; overflow-wrap: anywhere; }
@@ -150,12 +150,21 @@
       .ca-trace__spin { animation: ca-trace-spin calc(var(--ca-duration-slow) * 3) linear infinite; }
     }
     @keyframes ca-trace-spin { to { transform: rotate(360deg); } }
-    .ca-trace__steps { display: flex; flex-direction: column; gap: var(--ca-space-2); margin: 0; padding: 0; list-style: none; }
+    .ca-trace__steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
     .ca-trace__steps[hidden] { display: none; }
     .ca-trace__agent { display: flex; flex-direction: column; gap: var(--ca-space-2); padding-inline-start: var(--ca-space-3); border-inline-start: var(--ca-border-width) solid var(--ca-outline-default); }
     .ca-trace__agent-name { margin: 0; font-weight: var(--ca-font-weight-semibold); }
-    /* The thought reads like the steps around it. */
-    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__trigger) { font-size: inherit; font-weight: var(--ca-font-weight-regular); }
+    /* Every step is one row of the same height, the thought included. */
+    .ca-trace .ca-trace__steps :global(.ca-toolcall__head),
+    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__trigger) { min-block-size: var(--ca-trace-row); }
+    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__trigger) { padding-block: 0; font-size: inherit; font-weight: var(--ca-font-weight-regular); }
+    /* The thought is read like the other rows: indented past the icon column, its chevron beside the word. */
+    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__trigger) { gap: var(--ca-space-2); justify-content: flex-start; padding-inline-start: calc(var(--ca-space-4) + var(--ca-space-2)); }
+    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__chevron) { margin-inline-start: 0; }
+    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__title) { flex: 0 1 auto; }
+    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__body) { padding-inline-start: calc(var(--ca-space-4) + var(--ca-space-2)); }
+    /* A short name keeps the state and the result toggle on its line, at 320 px too. */
+    .ca-trace__steps { --ca-toolcall-names-basis: 6rem; }
     .ca-trace__reasoning { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ca-text-secondary); }
 }
 </style>

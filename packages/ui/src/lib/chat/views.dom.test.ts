@@ -11,16 +11,9 @@ import AgentWindow from "./AgentWindow.svelte";
 import AskAgent from "./AskAgent.svelte";
 import ReportView from "./ReportView.test.svelte";
 import { createAgentChat } from "./chat.svelte.js";
+import { until } from "./helpers.test.svelte.js";
 import { callTool, fail, mockAgent, reason, say } from "./testing/index.js";
 import { defineChatTool } from "./tools.js";
-
-async function until(check: () => unknown) {
-	// Zero-delay turns until it holds: a lazy chunk takes longer on a loaded machine than any count of them.
-	const deadline = Date.now() + 4000;
-	while (!check() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 0));
-	await tick();
-	expect(check()).toBeTruthy();
-}
 
 // happy-dom has no popover API.
 const proto = HTMLElement.prototype as unknown as Record<string, unknown>;

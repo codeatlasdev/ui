@@ -1,14 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { createAgentChat } from "./chat.svelte.js";
+import { until } from "./helpers.test.svelte.js";
 import { activity, emit, fail, hold, interrupt, mockAgent, say, state } from "./testing/index.js";
 import { toTurns } from "./turns.js";
 import type { AgentChatController, ChatHistory, ChatSnapshot, ContentPart } from "./types.js";
-
-async function until(check: () => boolean) {
-	// Macrotask turns, not wall-clock time: the mock agent has no timers.
-	for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setImmediate(r));
-	expect(check()).toBe(true);
-}
 const ready = (chat: AgentChatController) => until(() => chat.status === "ready");
 
 function memory(rows = new Map<string, string>()) {

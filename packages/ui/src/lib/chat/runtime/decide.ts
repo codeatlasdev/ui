@@ -7,6 +7,7 @@ import { activeThread, callIn, lastRun, plain, type Runtime, type Thread } from 
 import { drive } from "./drive.js";
 import { pendingOf } from "./pending.js";
 import { save } from "./persist.js";
+import { acceptsInput } from "./schema.js";
 
 function resumeEntries(rt: Runtime, t: Thread): ResumeEntry[] {
 	return pendingOf(rt, t).map((p) => {
@@ -23,7 +24,9 @@ function resumeEntries(rt: Runtime, t: Thread): ResumeEntry[] {
 function refused(rt: Runtime, t: Thread, target: PendingDecision, decision: Decision) {
 	if (!decision.approved) return false;
 	if (target.expired) return true;
-	if (decision.input === undefined || target.source !== "tool") return false;
+	if (decision.input === undefined) return false;
+	if (target.source === "interrupt")
+		return !acceptsInput(target.interrupt.responseSchema, decision.input);
 	const name = callIn(t, target.id)?.function.name ?? "";
 	const checked = validate(rt.tools.get(name)?.inputSchema, decision.input);
 	return !("then" in checked) && "error" in checked;

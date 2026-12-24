@@ -13,17 +13,10 @@ import AgentChat from "./AgentChat.svelte";
 import AgentWindow from "./AgentWindow.svelte";
 import { askContext, openAgent, subject } from "./ask.js";
 import { createAgentChat } from "./chat.svelte.js";
+import { until } from "./helpers.test.svelte.js";
 import { callTool, mockAgent, say } from "./testing/index.js";
 import { defineChatTool } from "./tools.js";
 import type { ChatSnapshot } from "./types.js";
-
-async function until(check: () => unknown) {
-	// Zero-delay turns until it holds: a lazy chunk takes longer on a loaded machine than any count of them.
-	const deadline = Date.now() + 4000;
-	while (!check() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 0));
-	await tick();
-	expect(check()).toBeTruthy();
-}
 const field = () => document.querySelector(".ca-composer__input") as HTMLTextAreaElement;
 async function type(text: string) {
 	field().value = text;
@@ -101,7 +94,7 @@ describe("the chat screen", () => {
 		const { container } = render(AgentChat, { chat });
 		const component = (await import("./ReportBody.test.svelte")).default;
 		chat.openArtifact({ title: "Report", component });
-		await tick();
+		await until(() => container.querySelector('[role="separator"]'));
 		const bar = container.querySelector('[role="separator"]') as HTMLElement;
 		await press(bar, "ArrowLeft");
 		expect(bar.getAttribute("aria-valuenow")).toBe("504");
@@ -187,7 +180,7 @@ describe("the chat screen", () => {
 		const { container } = render(AgentChat, { chat });
 		chat.send("q");
 		await until(() => container.querySelector(".ca-approval"));
-		expect(container.querySelector(".ca-approval")?.textContent).toContain("Amount to refund");
+		await until(() => container.textContent?.includes("Amount to refund"));
 		await until(() => container.querySelector(".ca-approval ins")?.textContent === "$40");
 		await click(byRole(container, "button", { name: "Approve", exact: true }));
 		await until(() => allByRole(container, "button", { name: "Undo: Refund" }).length);
@@ -245,27 +238,6 @@ describe("the window", () => {
 		await until(() => chat.contextItems.length === 1);
 		(stop as (() => void) | undefined)?.();
 		row.remove();
-	});
-});
-
-describe("a long thread", () => {
-	it("mounts the newest turns, more on demand, without rebuilding the unchanged", async () => {
-		const chat = createAgentChat({ agent: echo() });
-		const messages = Array.from({ length: 100 }, (_, i) => ({
-			id: `u${i}`,
-			role: "user" as const,
-			content: `q${i}`,
-		}));
-		chat.restore({ threadId: "big", messages, state: {}, runs: [], interrupts: [] });
-		const first = chat.turns[0];
-		const { container } = render(AgentChat, { chat });
-		await tick();
-		expect(container.querySelectorAll(".ca-turn")).toHaveLength(40);
-		await click(byRole(container, "button", { name: "Load earlier messages" }));
-		expect(container.querySelectorAll(".ca-turn")).toHaveLength(80);
-		chat.send("new");
-		await until(() => chat.status === "ready" && chat.turns.length === 101);
-		expect(chat.turns[0]).toBe(first);
 	});
 });
 

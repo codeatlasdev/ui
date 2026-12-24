@@ -1,12 +1,11 @@
 <script lang="ts">
   import ApprovalCard from '../components/Chat/ApprovalCard.svelte';
   import Button from '../components/Button/Button.svelte';
-  import NumberField from '../components/NumberField/NumberField.svelte';
-  import TextField from '../components/TextField/TextField.svelte';
   import { toolDuration } from '../components/Chat/tool-phase.svelte.js';
   import { agentChat } from '../i18n/groups/agentChat.js';
   import { agentExtra } from '../i18n/groups/agentExtra.js';
   import { fieldsOf } from './view/fields.js';
+  import { approvalFields } from './view/parts.js';
   import { usePreview } from './view/preview.svelte.js';
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
   import type { AgentChatController, PendingDecision } from './types.js';
@@ -50,6 +49,9 @@
       next[key] = typeof values[key] === 'boolean' ? value === 'true' : value;
     return next;
   }
+  $effect(() => {
+    if (fields.length) approvalFields.load();
+  });
   const preview = usePreview(() => chat, () => request, () => ({ ...values, ...input() }));
   const changes = $derived(preview.changes ?? ask.changes);
 
@@ -92,27 +94,14 @@
       </dl>
     {/if}
     {#if fields.length && answered === 'pending' && !expired}
-      <div class="ca-chat-approval__edit">
-        {#each fields as field (field.key)}
-          {#if typeof values[field.key] === 'number'}
-            <NumberField
-              label={field.label}
-              value={Number(edited[field.key] ?? values[field.key])}
-              format={field.currency ? { style: 'currency', currency: field.currency } : undefined}
-              locale={locale()}
-              nullable={false}
-              steppers={false}
-              onchange={(value) => value !== null && (edited[field.key] = value)}
-            />
-          {:else}
-            <TextField
-              label={field.label}
-              value={String(edited[field.key] ?? values[field.key] ?? '')}
-              oninput={(value) => (edited[field.key] = value)}
-            />
-          {/if}
-        {/each}
-      </div>
+      {#if approvalFields.current}
+        <approvalFields.current {fields} {values} {edited} />
+      {:else if approvalFields.failed}
+        <p class="ca-chat-approval__note">{x().agentExtra.partFailed}</p>
+      {:else}
+        <!-- The room of the fields while they load, so the buttons stay under the finger. -->
+        <div class="ca-chat-approval__holding" style="--fields:{fields.length}"></div>
+      {/if}
     {/if}
     {#if refused}<p class="ca-chat-approval__note" role="alert">{t().agentChat.invalid}</p>{/if}
     {#if expired && answered === 'pending'}
@@ -133,7 +122,7 @@
     .ca-chat-approval__changes dd { font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: var(--ca-space-1-5); margin: 0; overflow-wrap: anywhere; }
     .ca-chat-approval__changes del { color: var(--ca-text-secondary); }
     .ca-chat-approval__changes ins { font-variant-numeric: tabular-nums; text-decoration: none; font-weight: var(--ca-font-weight-semibold); }
-    .ca-chat-approval__edit { display: grid; gap: var(--ca-space-2); }
+    .ca-chat-approval__holding { block-size: calc(var(--fields) * (var(--ca-space-5) + var(--ca-touch-target))); }
     .ca-chat-approval__note { margin: 0; color: var(--ca-text-secondary); }
 }
 </style>

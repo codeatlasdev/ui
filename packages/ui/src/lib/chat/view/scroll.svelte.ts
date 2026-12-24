@@ -12,7 +12,7 @@ export function useReadingPlace(
 	let unseen = $state(0);
 	let start = $state.raw<HTMLElement>();
 	const places = placeMemory();
-	let own = -1; // Where `toEnd` left the log: that scroll is not the reader's.
+	let own = -1; // Where the log was last: only a move up from there is the reader leaving the end.
 	let shown: string | undefined;
 	let count = 0;
 
@@ -61,7 +61,10 @@ export function useReadingPlace(
 			const el = log();
 			if (!el) return;
 			start = answerStart(el);
-			if (Math.abs(el.scrollTop - own) < 1) return;
+			// Down but short of the end: content grew and a focused button pulled itself into view.
+			const down = el.scrollTop > own - 1;
+			own = el.scrollTop;
+			if (following && down) return;
 			if ((following = atEnd(el))) {
 				unseen = 0;
 				places.forget(chat().threadId);

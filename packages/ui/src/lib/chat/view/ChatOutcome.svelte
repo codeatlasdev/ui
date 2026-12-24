@@ -9,7 +9,7 @@
   import { agentChat } from '../../i18n/groups/agentChat.js';
   import { agentExtra } from '../../i18n/groups/agentExtra.js';
   import { citeSources } from '../sources.js';
-  import UndoOffer from './UndoOffer.svelte';
+  import { undoOffer } from './parts.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { toolLabel } from '../tools.js';
   import type { AgentChatController, ChatTurn, ToolTurnPart } from '../types.js';
@@ -29,10 +29,13 @@
   const find = (name: string) => chat.options.tools?.find((tool) => tool.name === name);
   const text = $derived(citeSources(turn.parts.flatMap((p) => (p.kind === 'text' ? [p.text] : [])).join('\n\n'), turn.sources, { link: false }));
   const editable = $derived(!!turn.question && chat.canRegenerate(turn.id));
+  $effect(() => {
+    if (calls.some((c) => (chat.canUndo(c.id) ?? 0) > 0)) undoOffer.load();
+  });
   const retryAfter = $derived(turn.error?.retryAt ? Math.max(0, (turn.error.retryAt - Date.now()) / 1000) : undefined);
 </script>
 
-      <UndoOffer {chat} {calls} />
+      {#if undoOffer.current}<undoOffer.current {chat} {calls} />{/if}
 
       {#if turn.status === 'stopped'}
         <p class="ca-turn__note">{t().agentChat.stopped}</p>

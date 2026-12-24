@@ -1,6 +1,5 @@
 // One run: the input it sends and the events it reads.
 import { applyEvent, type Chunks } from "../apply.js";
-import { contentParts } from "../attachments.js";
 import { textOf } from "../reducer.js";
 import { screenContext } from "../screen.js";
 import { toolSpecs, validate } from "../tools.js";
@@ -14,6 +13,8 @@ export async function attach(rt: Runtime, t: Thread, questionId: string, signal:
 	const text = textOf(question);
 	const files = t.files[questionId] ?? [];
 	t.uploading = 0;
+	// Loaded with the first file. If it cannot load, the run fails with Retry and the files stay.
+	const { contentParts } = await import("../attachments.js");
 	const parts = await contentParts(files, rt.options.attachments, signal, (fraction) => {
 		t.uploading = fraction;
 	});

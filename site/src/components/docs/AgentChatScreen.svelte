@@ -29,5 +29,5 @@
 </div>
 
 <style>
-  .screen { block-size: min(70vh, 36rem); inline-size: 100%; border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-lg); overflow: hidden; }
+  .screen { block-size: min(70vh, 36rem); inline-size: 100%; border: var(--ca-border-width) solid var(--ca-edge-surface); border-radius: var(--ca-radius-lg); overflow: hidden; }
 </style>

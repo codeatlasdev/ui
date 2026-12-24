@@ -244,8 +244,8 @@
       onfilesrejected?.(rejected);
     }
   }
-  const removeFile = (f: File) => {
-    files = files.filter((x) => x !== f);
+  const removeFile = (at: number) => {
+    files = files.filter((_, i) => i !== at);
     field?.focus();
   };
 
@@ -359,8 +359,8 @@
     <div class="ca-composer__grow">
       <div class="ca-composer__grow-in">
         <div class="ca-composer__strip" role="group" aria-label={t().composer.attachments}>
-          {#each files as f (f)}
-            <ComposerAttachment name={f.name} size={f.size} preview={previewOf(f)} onremove={() => removeFile(f)} />
+          {#each files as f, i (i)}
+            <ComposerAttachment name={f.name} size={f.size} preview={previewOf(f)} onremove={() => removeFile(i)} />
           {/each}
           {#if attachments}{@render attachments()}{/if}
         </div>

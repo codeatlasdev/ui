@@ -7,10 +7,14 @@ order: 20
 import Demo from "~/components/docs/Demo.astro";
 import Screen from "~/components/docs/AgentChatScreen.svelte";
 import ScreenSrc from "~/components/docs/AgentChatScreen.svelte?raw";
+import States from "~/components/docs/AgentChatStates.svelte";
+import StatesSrc from "~/components/docs/AgentChatStates.svelte?raw";
 
 <Demo title="A chat screen" description="Ask for the latest order, then for a refund." src={ScreenSrc}><Screen client:visible /></Demo>
 
 For the whole screen to paste, see the [AI assistant recipe](/docs/getting-started/agent-chat-recipe/).
+
+<Demo title="States of an answer" description="Also: hover a question to edit it; an edit keeps the earlier answer as a version." src={StatesSrc}><States client:visible /></Demo>
 
 ## A full page chat
 
@@ -76,7 +80,7 @@ Server interrupts need no code: the screen shows them and resumes the run once a
 ## Context, state and files
 
 - `chat.useContext(() => ({ id: "page", label: "Order 42", value: "order://42" }))` in a component sends what is on screen, as a removable chip.
-- `chat.state` is the shared AG-UI state; `chat.setState` sends it with the next run; `stateSchema` rejects values the app does not accept.
+- `chat.state` is the shared AG-UI state; `chat.setState` sends it with the next run; `stateSchema` rejects values the app does not accept. `<textarea {@attach stateField(chat, "draft")}></textarea>` edits one key and keeps the caret when the agent changes it.
 - `attachments: { accept: "image/*,.pdf", maxSize: 10_000_000 }` turns on attach, paste and drop. Photos over 1 MB are shrunk to 1600 px.
 - `AskAgent` puts "Explain" beside a number and answers in a popover.
 

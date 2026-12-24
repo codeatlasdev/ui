@@ -122,8 +122,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-agent-chat__bottom { position: relative; display: flex; flex-direction: column; gap: var(--ca-space-2); box-sizing: border-box; inline-size: 100%; max-inline-size: var(--ca-chat-width, 46rem); margin-inline: auto; padding-block-end: max(var(--ca-space-1), var(--ca-safe-bottom, env(safe-area-inset-bottom))); }
-    .ca-agent-chat__jump { position: absolute; inset-block-end: calc(100% + var(--ca-space-2)); inset-inline: 0; display: flex; justify-content: center; pointer-events: none; }
-    .ca-agent-chat__jump > :global(*) { pointer-events: auto; background: var(--ca-surface-raised); }
+    .ca-agent-chat__jump { display: flex; justify-content: center; }
     .ca-agent-chat__bottom > :global(.ca-suggestions) { padding-inline: var(--ca-space-3); }
     .ca-agent-chat__note { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); text-align: center; }
     .ca-agent-chat__context { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); margin: 0; padding: 0 var(--ca-space-3); list-style: none; }

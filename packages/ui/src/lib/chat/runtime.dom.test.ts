@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { createAgentChat } from "./chat.svelte.js";
+import { until } from "./helpers.test.svelte.js";
 import { parsePartial } from "./json.js";
 import {
 	callTool,
@@ -14,12 +15,6 @@ import {
 } from "./testing/index.js";
 import { defineChatTool } from "./tools.js";
 import type { AgentChatController, ChatSnapshot, ToolTurnPart } from "./types.js";
-
-async function until(check: () => boolean) {
-	// Macrotask turns, not wall-clock time: the mock agent has no timers.
-	for (let i = 0; i < 200 && !check(); i++) await new Promise((r) => setImmediate(r));
-	expect(check()).toBe(true);
-}
 const settled = (chat: AgentChatController) =>
 	until(() => chat.status !== "submitted" && chat.status !== "streaming");
 const last = (chat: AgentChatController) => chat.turns[chat.turns.length - 1]!;
@@ -184,7 +179,8 @@ describe("createAgentChat", () => {
 	it("refuses to approve an expired request", async () => {
 		const { chat, ran } = refunds({ expiresAt: Date.now() - 1 });
 		chat.send("refund");
-		await until(() => chat.status === "waiting");
+		// Before the runtime's own expiry timer, which would answer it.
+		while (chat.status !== "waiting") await new Promise((r) => setImmediate(r));
 		expect(chat.pending[0]?.expired).toBe(true);
 		expect(chat.decide(chat.pending[0]!.id, { approved: true })).toBe(false);
 		expect(ran).toEqual([]);

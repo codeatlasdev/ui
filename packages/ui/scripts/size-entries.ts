@@ -4,16 +4,13 @@
  * yjs) is external too: the app installs it.
  */
 import { CRAFT_DETECTORS } from "../src/lib/testing/detectors/craft-defaults.ts";
+import { CHAT_ENTRIES, peers } from "./size-chat.ts";
 import { type Entry, subpath } from "./size-lib.js";
 import { STATIC_ENTRIES } from "./size-static.ts";
 
 const root = (name: string): Entry => ({
 	name: `root: ${name} only`,
 	js: `export { ${name} } from "./index.js";`,
-});
-const peers = (name: string, file: string, external: string[]): Entry => ({
-	...subpath(name, file),
-	external,
 });
 /** The code of one kit alone, without the canvas and the components under it: the budgets of ADR 0002, section 11. */
 const kit = (name: string, dir: string): Entry => ({
@@ -41,20 +38,7 @@ export const ENTRIES: Entry[] = [
 	subpath("./shell/sidebar", "shell/sidebar.js"),
 	// Svelte features, each a subpath of its own: a page that uses none pays nothing.
 	subpath("./calendar", "calendar/index.js"),
-	peers("./chat", "chat/index.js", ["shiki"]),
-	subpath("./chat/testing", "chat/testing/index.js"),
-	// What a page pays before a view is on screen: the runtime alone, and the closed window's button.
-	{
-		name: "./chat: createAgentChat only",
-		js: 'export { createAgentChat } from "./chat/index.js";',
-		requires: "chat/index.js",
-	},
-	{
-		name: "./chat: closed AgentWindow",
-		js: 'export { default } from "./chat/AgentWindow.svelte";',
-		requires: "chat/AgentWindow.svelte",
-		external: ["*/view/WindowBody.svelte"],
-	},
+	...CHAT_ENTRIES,
 	subpath("./commerce", "commerce/index.js"),
 	subpath("./consent", "consent/index.js"),
 	subpath("./content", "content/index.js"),

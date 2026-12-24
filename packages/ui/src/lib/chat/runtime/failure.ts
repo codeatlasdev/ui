@@ -1,6 +1,5 @@
 // Why a run failed, and whether to try again by itself.
 import { closeCalls, failureFrom } from "../reducer.js";
-import { HttpError } from "../transport.js";
 import type { ChatFailure, RunRecord } from "../types.js";
 import { plain, type Runtime, type Thread } from "./context.js";
 
@@ -10,11 +9,13 @@ export function fail(run: RunRecord, failure: ChatFailure) {
 }
 
 export function failureOf(error: unknown): ChatFailure {
-	if (error instanceof HttpError) {
-		const { status } = error;
-		const after = error.retryAfter && Date.now() + Math.min(error.retryAfter, 120) * 1000;
+	// Our own transport and `HttpAgent` both put the HTTP status on the error.
+	const http = error as { status?: unknown; retryAfter?: number; message: string } | undefined;
+	if (typeof http?.status === "number") {
+		const { status } = http;
+		const after = http.retryAfter && Date.now() + Math.min(http.retryAfter, 120) * 1000;
 		if (status === 409) return { code: "run_in_progress", status, retryAt: after };
-		if (status !== 429) return { ...failureFrom("unknown", error.message), status };
+		if (status !== 429) return { ...failureFrom("unknown", http.message), status };
 		return { code: "rate_limited", status, retryAt: after ?? Date.now() + 20_000 };
 	}
 	if (error instanceof TypeError) return { code: "network" };
