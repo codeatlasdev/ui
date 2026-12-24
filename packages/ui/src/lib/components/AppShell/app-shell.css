@@ -327,8 +327,8 @@
       z-index: var(--ca-z-sticky);
     }
     /* Landscape with the keyboard open: the few lines left belong to what is being typed (#2870). */
-    @media (pointer: coarse) and (max-height: 239.98px) {
-      .ca-shell[data-ca-scroll='document'] .ca-shell__mobile-header { position: static; }
+    @media (max-height: 239.98px) {
+      :root:is([data-ca-keyboard], [data-ca-nav-away]) .ca-shell[data-ca-scroll='document'] .ca-shell__mobile-header { position: static; }
     }
     /* The stage stays behind the visible content area instead of scrolling away with the page. */
     .ca-shell[data-ca-scroll='document'] .ca-shell__stage {
