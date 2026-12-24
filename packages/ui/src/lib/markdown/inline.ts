@@ -1,11 +1,5 @@
 import { addressAt, destination } from "./addresses.js";
-import {
-	bracketPairs,
-	type CodeSpans,
-	codeSpans,
-	emphasisClosers,
-	type FindCloser,
-} from "./pairs.js";
+import { bracketPairs, codeSpans, emphasisClosers, type FindCloser } from "./pairs.js";
 import { isExternalHref, markdownHref } from "./safe.js";
 import { type Inline, MAX_DEPTH } from "./tree.js";
 
@@ -32,11 +26,7 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 	let runEnd = 0;
 	let pairs: Int32Array | undefined;
 	let findCloser: FindCloser | undefined;
-	let spans: CodeSpans | undefined;
-	const codeAt: CodeSpans = (at) => {
-		spans ??= codeSpans(src);
-		return spans(at);
-	};
+	const codeAt = codeSpans(src);
 	let i = 0;
 
 	const say = (v: string) => {

@@ -9,15 +9,15 @@ const ALNUM = /[\p{L}\p{N}]/u;
 export type CodeSpans = (at: number) => { n: number; end: number };
 
 /** Every run of backticks is found once: a text of runs that close nothing would be searched to its end for each. */
-export function codeSpans(src: string): CodeSpans {
+function backtickRuns(src: string) {
 	const starts: number[] = [];
 	const ends: number[] = [];
 	/** By the end of a run, its place in the lists. An escape can open a span in the middle of a run. */
-	const runs = new Map<number, number>();
+	const byEnd = new Map<number, number>();
 	for (let at = src.indexOf("`"); at >= 0; at = src.indexOf("`", ends[ends.length - 1])) {
 		let end = at + 1;
 		while (src[end] === "`") end++;
-		runs.set(end, starts.length);
+		byEnd.set(end, starts.length);
 		starts.push(at);
 		ends.push(end);
 	}
@@ -29,11 +29,18 @@ export function codeSpans(src: string): CodeSpans {
 		while (next < starts.length && length(next) <= length(run)) next = longer[next];
 		longer[run] = next;
 	}
+	return { starts, byEnd, length, longer };
+}
+
+export function codeSpans(src: string): CodeSpans {
+	let runs: ReturnType<typeof backtickRuns> | undefined;
 	return (at) => {
+		runs ??= backtickRuns(src);
+		const { starts, byEnd, length, longer } = runs;
 		let end = at + 1;
 		while (src[end] === "`") end++;
 		const n = end - at;
-		let run = (runs.get(end) ?? starts.length) + 1;
+		let run = (byEnd.get(end) ?? starts.length) + 1;
 		while (run < starts.length && length(run) < n) run = longer[run];
 		return { n, end: starts[run] ?? -1 };
 	};
