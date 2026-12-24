@@ -1,42 +1,37 @@
 <!-- @codeatlasdev/ui demo #094 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/progress#indeterminate -->
 Element: #094 Indeterminate (feedback/progress)
-What it shows: Two indeterminate progress bars labelled Loading and Syncing for work of unknown length.
+What it shows: Three indeterminate bars for the jobs of a shop sync, each with a line saying what it does.
 When to use: Background loading or syncing where no percentage is available.
 Spec:
-- `<Progress indeterminate label="Loading content" />`
-- `<Progress indeterminate label="Syncing data" />`
-- Each bar sits in a row next to a text label, Loading and Syncing
-- Column has `max-width: 480px`
+- `<Progress indeterminate label={job.detail} />` once per job in `jobs`
+- Name and detail sit above each bar, inside one `Card`
 Tags: progress, indeterminate, loading, sync, label
 Needs: @codeatlasdev/ui@5.2.0
-Components: Progress
+Components: Card, Progress, Stack
 Live demo: https://ui.codeatlas.com.br/docs/feedback/progress#indeterminate
 
 <script lang="ts">
-  import { Progress } from '@codeatlasdev/ui';
+  import { Card, Progress, Stack } from '@codeatlasdev/ui';
+
+  const jobs = [
+    { name: 'Products', detail: 'Reading your catalog' },
+    { name: 'Orders', detail: 'Waiting for the payment provider' },
+    { name: 'Customers', detail: 'Matching 214 contacts' },
+  ];
 </script>
 
-<div class="col">
-  <div class="row">
-    <span class="label">Loading</span>
-    <Progress indeterminate label="Loading content" />
-  </div>
-  <div class="row">
-    <span class="label">Syncing</span>
-    <Progress indeterminate label="Syncing data" />
-  </div>
-</div>
+<Card title="Syncing your shop" headingLevel={3} full>
+  <Stack gap="4">
+    {#each jobs as job (job.name)}
+      <div>
+        <p><strong>{job.name}</strong> <span>{job.detail}</span></p>
+        <Progress indeterminate label={job.detail} />
+      </div>
+    {/each}
+  </Stack>
+</Card>
 
 <style>
-  .col { --col-max-width: 480px; display: flex; flex-direction: column; gap: var(--ca-space-4); width: 100%; max-width: var(--col-max-width); }
-  .row { display: flex; align-items: center; gap: var(--ca-space-3-5); }
-  .label {
-    --label-min-width: 64px;
-    font-size: var(--ca-font-size-caption);
-    font-family: var(--ca-font-mono);
-    color: var(--ca-text-secondary);
-    min-width: var(--label-min-width);
-    flex-shrink: 0;
-    text-align: right;
-  }
+  p { margin: 0 0 var(--ca-space-1-5); font-size: var(--ca-font-size-body2); }
+  span { color: var(--ca-text-secondary); }
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { ChartScope } from '@codeatlasdev/ui/charts';
+  import { directionOf } from '../directions';
   import { ISLAND, islandCSS } from '../studio-output';
   import { familyOf, loadFont } from '../fonts';
   import { toThemeOptions, type StudioState } from '../studio-state';
@@ -24,6 +25,7 @@
     landing: Landing,
   } as const;
   const Current = $derived(screen === 'dashboard' ? null : SCREEN[screen]);
+  const composed = $derived(directionOf(theme));
 
   // Side by side: one island per scheme. Otherwise one island with no scope of its own, which follows
   // the page's scheme (the header toggle) from the first paint: the site has one scheme, everywhere.
@@ -79,7 +81,7 @@
           >
             <!-- Charts are canvas: they read tokens from this island, not from <html>. -->
             <ChartScope>
-              {#if screen === 'dashboard'}<Dashboard {paint} />{:else if Current}<Current />{/if}
+              {#if screen === 'dashboard'}<Dashboard {paint} hero={composed?.hero} chart={composed?.chart} />{:else if Current}<Current />{/if}
             </ChartScope>
           </div>
         </div>

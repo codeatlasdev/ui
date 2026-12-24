@@ -1,10 +1,11 @@
 {
-	"summary": "A dashed button area that opens a Rename, Duplicate, Delete menu at the pointer on right-click, or from the keyboard with Shift+F10 or the ContextMenu key.",
+	"summary": "A dashed button area that opens a Rename, Duplicate, Delete menu at the pointer on right-click or press and hold, or from the keyboard with Shift+F10 or the ContextMenu key.",
 	"use": "Context menus on rows, files or canvases: the menu opens where the user pointed and moves when they right-click again.",
 	"spec": [
 		"`let open = $state(false)` and `let point = $state<{ x: number; y: number } | null>(null)`",
-		"The area is a native `<button type=\"button\" class=\"area\" {oncontextmenu} {onkeydown}>` so it is focusable and named by its visible text",
+		"The area is a native `<button` with `type=\"button\"` and `class=\"area\"`, so it is focusable and named by its visible text",
 		"`oncontextmenu` calls `e.preventDefault()`, sets `point = { x: e.clientX, y: e.clientY }` and `open = true`",
+		"A `longpress` attachment from `@codeatlasdev/ui/actions` opens it under a finger",
 		"`onkeydown` handles `ContextMenu` and Shift+F10 and anchors the menu to the area's top-left",
 		"`<DropdownMenu bind:open anchor={point}>` has no trigger; items Rename, Duplicate and a destructive Delete after `<DropdownMenuSeparator />`",
 		"Each item calls `function pick(action: string)`, which sets `last = action` and calls `announce`; `Last action: {last}` is shown below"

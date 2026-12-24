@@ -52,7 +52,7 @@
 
 <style>
 	.iv-frame {
-		--iv-stage-min-h: 15rem;
+		--iv-stage-min-h: 12rem;
 		/* A demo's own bottom bar is measured against the screen, not against its box: a shell in here would pad its
 		   content by the distance to the bottom of the screen. Unset, the shell pads by the size of its bar. */
 		--ca-inset-bottom: initial;
@@ -96,7 +96,7 @@
 	}
 	@media (min-width: 900px) {
 		.iv-frame {
-			--iv-stage-min-h: 20rem;
+			--iv-stage-min-h: 14rem;
 		}
 		.iv-frame > :global(.iv-stage) {
 			padding: var(--ca-space-8);

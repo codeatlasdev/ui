@@ -21,7 +21,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["NavigationMenu", "NavigationMenuItem", "NavigationMenuLink"],
+		"components": ["Card", "NavigationMenu", "NavigationMenuItem", "NavigationMenuLink"],
 		"aliases": ["mega menu", "site header", "top nav"],
 		"related": ["947", "944", "151"],
 		"a11y": {

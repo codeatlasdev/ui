@@ -1,5 +1,6 @@
 <script lang="ts">
   import { announce, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from '@codeatlasdev/ui';
+  import { longpress } from '@codeatlasdev/ui/actions';
 
   let open = $state(false);
   let point = $state<{ x: number; y: number } | null>(null);
@@ -25,8 +26,14 @@
   }
 </script>
 
-<button type="button" class="area" {oncontextmenu} {onkeydown}>
-  Right-click here, or focus it and press Shift+F10.
+<button
+  type="button"
+  class="area"
+  {oncontextmenu}
+  {onkeydown}
+  {@attach longpress({ onlongpress: (e) => ((point = e.detail), (open = true)) })}
+>
+  Right-click or press and hold here. From a keyboard: Shift+F10.
 </button>
 
 <DropdownMenu bind:open anchor={point}>
@@ -47,6 +54,8 @@
     background: none;
     font: inherit;
     cursor: context-menu;
+    user-select: none;
+    -webkit-touch-callout: none;
     padding: var(--ca-space-4);
     border: var(--ca-border-width) dashed var(--ca-outline-subtle);
     border-radius: var(--ca-radius-md);

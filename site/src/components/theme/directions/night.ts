@@ -21,6 +21,8 @@ export const NIGHT: Direction[] = [
 			nightInk: "0.045 75",
 			accents: ["0.55 0.12 150", "0.78 0.15 75", "0.45 0.12 20"],
 		},
+		hero: "block",
+		chart: "line",
 		shapes: [
 			[1.4, "pill"],
 			[1, "lg"],
@@ -55,6 +57,8 @@ export const NIGHT: Direction[] = [
 			nightInk: "0.04 80",
 			accents: ["0.58 0.1 195", "0.6 0.15 35", "0.7 0.09 120"],
 		},
+		hero: "block",
+		chart: "bar",
 		shapes: [
 			[0.9, "lg"],
 			[1.2, "pill"],
@@ -86,6 +90,8 @@ export const NIGHT: Direction[] = [
 			nightCard: "0.185 0.008 120",
 			accents: ["0.7 0.13 235", "0.72 0.16 55", "0.65 0.19 330"],
 		},
+		hero: "chart",
+		chart: "line",
 		shapes: [
 			[0.5, "sm"],
 			[0.7, "md"],

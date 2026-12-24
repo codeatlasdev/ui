@@ -1,12 +1,12 @@
 Use @codeatlasdev/ui demo #097 "Card layout" (feedback/skeleton).
-What it shows: A card skeleton with a circular avatar placeholder beside three text lines of different widths. When to use: Loading placeholder for a profile or list card so layout does not jump when data arrives.
+What it shows: Three card skeletons, each a circular avatar placeholder beside three text lines. When to use: Loading placeholder for a profile or list card so layout does not jump when data arrives.
 Spec:
-- `<Card p="5" full>`
-- `<Skeleton variant="circular" width="48px" height="48px" />` inside `<Flex gap="4" align="start">`
-- Three lines in `<Stack gap="2">`: `height="16px" width="40%"`, `height="13px" width="70%"`, `height="13px" width="55%"`
+- Each row is a `<Card p="4" full>` with `<Flex gap="4" align="start">`
+- `<Skeleton variant="circular" width="48px" height="48px" />`
+- Three lines of `height` 16px and 13px and `width` 40%, 90% and 65%
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #097 Card layout → file, what changed, https://ui.codeatlas.com.br/docs/feedback/skeleton#card-layout; what you could not check (light/dark, 375px, keyboard, reduced motion).
-Reference: https://ui.codeatlas.com.br/api/v1/en/e/097.txt   Components API: ca-ui-mcp get_component(Skeleton)
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/097.txt   Components API: ca-ui-mcp get_component(Card)

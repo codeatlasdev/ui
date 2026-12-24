@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+/// <reference types="bun" />
 /**
  * Writes `site/src/data/stage-heights.json`: how tall each demo is on its gallery page, on a phone and on a desktop.
  * The page reserves that room while the demo loads, so nothing under it moves. Only demos taller than the stage's own
@@ -17,8 +18,8 @@ const { flags } = cli({
 const SITE = fileURLToPath(new URL("..", import.meta.url));
 /** `--iv-stage-min-h` of ItemStage.svelte at each width. */
 const VIEWS = [
-	{ width: 390, min: 240 },
-	{ width: 1470, min: 320 },
+	{ width: 390, min: 192 },
+	{ width: 1470, min: 224 },
 ];
 const index = JSON.parse(readFileSync(join(SITE, "public/api/v1/index.json"), "utf8"));
 const ids: string[] = index.entries.map((e: { id: string }) => e.id);

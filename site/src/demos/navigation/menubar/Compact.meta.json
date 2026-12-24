@@ -18,13 +18,13 @@
 		"layout": "stack",
 		"colorMode": "both",
 		"density": "compact",
-		"tech": ["css"],
-		"cost": "css",
-		"components": ["DropdownMenuItem", "Menubar", "MenubarMenu"],
+		"tech": ["css", "svelte-motion"],
+		"cost": "js-light",
+		"components": ["Card", "DropdownMenuItem", "Menubar", "MenubarMenu"],
 		"aliases": ["menu bar", "toolbar menu"],
 		"related": ["944", "946"],
 		"a11y": {
-			"reducedMotion": true,
+			"reducedMotion": false,
 			"keyboard": true
 		},
 		"added": "2026-10-23",

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Dialog, Button, Card } from '@codeatlasdev/ui';
+  import { Dialog, Button, Card, Stack } from '@codeatlasdev/ui';
   import { Trash2 } from '@lucide/svelte';
 
   let open = $state(false);
@@ -8,11 +8,13 @@
 
 <div class="record">
   <Card title="Spring tune-up offer" headingLevel={3}>
+    <Stack gap="4" align="start">
     <p>Draft email to 214 customers, edited yesterday.</p>
     <Button variant="destructive" onclick={() => ((confirmed = false), (open = true))}>
       {#snippet leading()}<Trash2 size={14} />{/snippet}
       Delete draft
     </Button>
+    </Stack>
   </Card>
 </div>
 
@@ -32,5 +34,6 @@
 
 <style>
   .record { max-inline-size: 28rem; margin-inline: auto; }
+  .record p { margin: 0; }
   .feedback { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-semantic-error); font-style: italic; }
 </style>

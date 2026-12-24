@@ -3,9 +3,9 @@
 	"use": "Three-pane layouts (mail, issue trackers) where the layout survives a reload.",
 	"spec": [
 		"`<ResizablePanels label=\"Mail\" persist=\"ca-demo-mail-layout\">`",
-		"`<ResizablePanel id=\"folders\" defaultSize={20} minSize={12}>` and `<ResizablePanel id=\"main\" defaultSize={80}>`",
-		"`<ResizablePanels direction=\"vertical\" label=\"Message list and reader\">` inside `main` with `list` (40) and `reader` (60)",
-		"`<ResizableHandle label=\"Resize folders\" />` and `<ResizableHandle label=\"Resize message list\" />`"
+		"`folders` (`defaultSize={28}`, `minSize={20}`) beside `main` (72)",
+		"`main` holds a vertical group, \"Message list and reader\", with `list` (45) and `reader` (55)",
+		"Each panel shows mail content, so the split reads without outlines"
 	],
 	"tags": ["resizable-panels", "nested", "vertical", "persist", "three-pane"],
 	"shape": "wide",

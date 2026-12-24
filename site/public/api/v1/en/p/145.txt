@@ -1,14 +1,14 @@
 Use @codeatlasdev/ui demo #145 "All sides" (display/tooltip).
 What it shows: Four outlined buttons whose tooltips open on the top, right, bottom and left side. When to use: Choosing the tooltip side so it does not cover neighbouring controls or run off the screen.
 Spec:
-- `side="top"` with `content="Tooltip on top"`
-- `side="right"` with `content="Tooltip on right"`
-- `side="bottom"` with `content="Tooltip on bottom"`
-- `side="left"` with `content="Tooltip on left"`
+- `side="top"` with `content="Send a link to the team"`
+- `side="right"` with `content="Download as PDF"`
+- `side="bottom"` with `content="Print 4 pages"`
+- `side="left"` with `content="Hide it from the list"`
 - Each trigger uses `{#snippet triggerChild(props)}` with `<Button variant="outlined" {...props}>`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #145 All sides → file, what changed, https://ui.codeatlas.com.br/docs/display/tooltip#all-sides; what you could not check (light/dark, 375px, keyboard, reduced motion).
-Reference: https://ui.codeatlas.com.br/api/v1/en/e/145.txt   Components API: ca-ui-mcp get_component(Tooltip)
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/145.txt   Components API: ca-ui-mcp get_component(Button)

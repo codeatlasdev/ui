@@ -5,7 +5,7 @@ Spec:
 - Rail label `Rail<br />52px` over 4 icon blocks, the second marked `'rail-icon--active': i === 1`
 - Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `'panel-item--active': i === 0`
 - Main area labelled Main content with a top bar and 3 content blocks, one `content-block--short`
-- Diagram size is `height: 280px` and `width: 100%`
+- Diagram size is `height: 22rem` and `width: 100%`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

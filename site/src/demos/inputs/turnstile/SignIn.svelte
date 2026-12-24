@@ -27,6 +27,7 @@
   <Stack gap="3">
     <TextField label="Email" type="email" bind:value={email} />
     <Turnstile siteKey={SITE_KEY} action="sign-in" bind:handle />
+    <p class="status">This demo uses Cloudflare's test key, so the box says it is for testing only.</p>
     <Button type="submit" fullWidth>Sign in</Button>
     <p class="status" role="status">{status}</p>
   </Stack>

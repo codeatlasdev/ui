@@ -5,7 +5,7 @@
 </script>
 
 <div class="wrap">
-  <Pagination count={100} perPage={10} bind:page />
+  <Pagination count={48} perPage={12} bind:page />
   <p>Current page: {page}</p>
 </div>
 

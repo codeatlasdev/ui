@@ -1,11 +1,10 @@
 {
-	"summary": "Two money helper functions evaluated inline: centsToDisplay and parseInputToCents.",
+	"summary": "A pasted bank amount turned into cents and back to text with parseInputToCents and centsToDisplay.",
 	"use": "Formatting stored cents for display or parsing user-typed currency strings outside a MoneyInput.",
 	"spec": [
-		"`centsToDisplay(123456)` is printed with its result",
-		"`parseInputToCents('R$ 1.234,56')` is printed with its result",
-		"Both helpers are imported from `@codeatlasdev/ui/forms`",
-		"No input component is rendered"
+		"A `TextField` holds the pasted text, `R$ 1.234,56` at first",
+		"`parseInputToCents(pasted)` and `centsToDisplay(cents)` are listed under it and follow the field",
+		"Both helpers are imported from `@codeatlasdev/ui/forms`"
 	],
 	"tags": ["money-input", "helpers", "cents", "parse", "format", "currency"],
 	"shape": "wide",
@@ -21,7 +20,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": [],
+		"components": ["Card", "Stack", "TextField"],
 		"aliases": ["format", "parse", "utility"],
 		"related": ["028", "027", "026"],
 		"a11y": {

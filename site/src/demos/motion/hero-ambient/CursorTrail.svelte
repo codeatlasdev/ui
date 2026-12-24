@@ -81,7 +81,7 @@
     <div class="trail" role="presentation" bind:this={box} onpointermove={move} {@attach watch} {@attach () => { stage = m; }}>
       <div class="trail__copy">
         <p class="trail__title">Design review</p>
-        <p class="trail__sub">Move the pointer to drag a trail</p>
+        <p class="trail__sub">Drag or hover to pull a trail</p>
       </div>
       {#if !m.reduced}
         {#each ids as i}

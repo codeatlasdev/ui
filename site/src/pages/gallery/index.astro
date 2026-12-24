@@ -36,16 +36,13 @@ const start = {
 		<div class="gx-page">
 			<header class="gx-page__head">
 				<h1 id="page-title">Components</h1>
-				<p>
-					The library has {facts.components} components. Find one by the name of its docs page; one page can cover
-					several, as Accordion covers AccordionItem.
-				</p>
+				<p>Every component, live, with its code: {facts.demos} demos and {facts.pages} whole screens to copy.</p>
 				<p class="gx-page__jump">
-					<a href="#demos">See {facts.demos} live demos and {facts.pages} whole screens</a>
+					<a href="#components">Find one of the {facts.components} components by name</a>
 				</p>
 			</header>
-			<ComponentList />
 			<div id="demos" class="gx-page__demos"><Gallery client:load {groups} {start} /></div>
+			<div id="components" class="gx-page__demos"><ComponentList /></div>
 		</div>
 	</SiteDocsShell>
 	<SiteFooter />

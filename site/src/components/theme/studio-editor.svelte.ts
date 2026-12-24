@@ -1,6 +1,6 @@
 // The theme being edited, with its undo history, the Cmd/Ctrl+Z shortcuts and saving.
 import { onMount, untrack } from "svelte";
-import { randomLook } from "./generate";
+import { directionOf, randomLook } from "./generate";
 import { commit, createHistory, frameBatch, type History, redo, undo } from "./studio-history";
 import { saveState, startState } from "./studio-persist";
 import { bindHistoryKeys } from "./studio-shortcuts";
@@ -15,6 +15,9 @@ export function createEditor() {
 	const batch = frameBatch((p, key) => {
 		hist = commit(hist, sanitizeState({ ...hist.present, ...p }), key);
 	});
+
+	/** The directions Surprise me has drawn, oldest first. */
+	const drawn: string[] = [];
 
 	/** Replace the whole theme as one undoable step (a look, a generated theme, a restored code). */
 	function replace(next: StudioState) {
@@ -65,7 +68,11 @@ export function createEditor() {
 		redo: doRedo,
 		reset: () => replace(clone(FRESH_STATE)),
 		// The theme on screen goes along, so the next one can differ from it.
-		surprise: () => replace(randomLook(Date.now(), hist.present)),
+		surprise: () => {
+			const next = randomLook(Date.now(), hist.present, drawn);
+			drawn.push((directionOf(next) as { id: string }).id);
+			replace(next);
+		},
 	};
 }
 

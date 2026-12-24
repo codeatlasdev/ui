@@ -1,29 +1,26 @@
 <!-- @codeatlasdev/ui demo #092 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/progress#animated -->
 Element: #092 Animated (feedback/progress)
-What it shows: A progress bar that fills from 0 to 100 percent in steps of 5 every 100 ms when Start upload is clicked.
+What it shows: A list of three uploads; Upload again runs the first bar from 0 to 100 percent.
 When to use: Showing upload or export progress that the app updates as work completes.
 Spec:
-- `<Progress {value} label="Upload progress" />` with `let value = $state(0)`
-- `setInterval` runs every `100` ms with `value = Math.min(100, value + 5)` and clears at 100
-- Percent text `{value}%` shown beside the bar
-- Button `<Button variant="outlined" size="sm" disabled={running} onclick={start}>` switches label with `{running ? 'Uploading…' : 'Start upload'}`
-- `onDestroy(() => clearInterval(timer))` cleans the timer
-- Column wrapper has `max-width: 480px`
+- `<Progress {value} label="spring-brochure.pdf" />` with `let value = $state(40)`
+- `setInterval` adds 5 every `100` ms and clears at 100; `onDestroy` clears it too
+- The other two files show `value={100}`
+- The button is disabled while it runs
 Tags: progress, animated, upload, determinate, button
 Needs: @codeatlasdev/ui@5.2.0
-Components: Progress, Button
+Components: Button, Card, Progress, Stack
 Live demo: https://ui.codeatlas.com.br/docs/feedback/progress#animated
 
 <script lang="ts">
-  import { Progress, Button } from '@codeatlasdev/ui';
+  import { Button, Card, Progress, Stack } from '@codeatlasdev/ui';
   import { onDestroy } from 'svelte';
 
-  let value = $state(0);
+  let value = $state(40);
   let running = $state(false);
   let timer: ReturnType<typeof setInterval> | undefined;
 
   function start() {
-    if (running) return;
     value = 0;
     running = true;
     timer = setInterval(() => {
@@ -36,28 +33,29 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/progress#animated
   }
 
   onDestroy(() => clearInterval(timer));
+  const files = [
+    { name: 'price-list.pdf', size: '240 KB' },
+    { name: 'shop-front.jpg', size: '1.8 MB' },
+  ];
 </script>
 
-<div class="col">
-  <div class="row">
-    <span class="label">{value}%</span>
-    <Progress {value} label="Upload progress" />
-  </div>
-  <Button variant="outlined" size="sm" disabled={running} onclick={start}>
-    {running ? 'Uploading…' : 'Start upload'}
-  </Button>
-</div>
+<Card title="Uploading 3 files" headingLevel={3} full>
+  <Stack gap="4">
+    <div>
+      <p><span>spring-brochure.pdf</span><span>{value}%</span></p>
+      <Progress {value} label="spring-brochure.pdf" />
+    </div>
+    {#each files as file (file.name)}
+      <div>
+        <p><span>{file.name}</span><span>{file.size}, done</span></p>
+        <Progress value={100} label={file.name} />
+      </div>
+    {/each}
+    <Button variant="outlined" disabled={running} onclick={start}>{running ? 'Uploading…' : 'Upload again'}</Button>
+  </Stack>
+</Card>
 
 <style>
-  .col { --col-max-width: 480px; display: flex; flex-direction: column; gap: var(--ca-space-4); width: 100%; max-width: var(--col-max-width); }
-  .row { display: flex; align-items: center; gap: var(--ca-space-3-5); }
-  .label {
-    --label-min-width: 64px;
-    font-size: var(--ca-font-size-caption);
-    font-family: var(--ca-font-mono);
-    color: var(--ca-text-secondary);
-    min-width: var(--label-min-width);
-    flex-shrink: 0;
-    text-align: right;
-  }
+  p { display: flex; justify-content: space-between; gap: var(--ca-space-3); margin: 0 0 var(--ca-space-1); font-size: var(--ca-font-size-body2); font-variant-numeric: tabular-nums; }
+  p span:last-child { color: var(--ca-text-secondary); }
 </style>

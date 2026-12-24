@@ -9,8 +9,12 @@
     editor: Editor;
     /** The name was pressed: show all themes. */
     onthemes: () => void;
+    /** Surprise me was pressed. */
+    onsurprise?: () => void;
+    /** One row: the name and the main button, without undo and redo. */
+    folded?: boolean;
   }
-  let { editor, onthemes }: Props = $props();
+  let { editor, onthemes, onsurprise, folded = false }: Props = $props();
 
   const name = $derived(themeName(editor.theme));
   const SWIPE = 32;
@@ -32,11 +36,13 @@
 </script>
 
 <div class="ts-surprise">
-  <div class="ts-surprise__row">
+  <div class={['ts-surprise__row', { 'ts-surprise__row--folded': folded }]}>
     <div class="ts-name">
-      <IconButton aria-label="Previous look" variant="ghost" size="sm" tone="neutral" onclick={() => step(-1)}>
-        <ChevronLeft size={16} />
-      </IconButton>
+      {#if !folded}
+        <IconButton aria-label="Previous look" variant="ghost" size="sm" tone="neutral" onclick={() => step(-1)}>
+          <ChevronLeft size={16} />
+        </IconButton>
+      {/if}
       <button
         type="button"
         class="ts-name__button"
@@ -48,19 +54,23 @@
       >
         {#key name}<span class="ts-name__text">{name}</span>{/key}
       </button>
-      <IconButton aria-label="Next look" variant="ghost" size="sm" tone="neutral" onclick={() => step(1)}>
-        <ChevronRight size={16} />
-      </IconButton>
+      {#if !folded}
+        <IconButton aria-label="Next look" variant="ghost" size="sm" tone="neutral" onclick={() => step(1)}>
+          <ChevronRight size={16} />
+        </IconButton>
+      {/if}
     </div>
     <div class="ts-actions">
-      <IconButton aria-label="Undo" variant="ghost" disabled={!editor.canUndo} onclick={editor.undo}>
-        <Undo2 size={18} />
-      </IconButton>
-      <IconButton aria-label="Redo" variant="ghost" disabled={!editor.canRedo} onclick={editor.redo}>
-        <Redo2 size={18} />
-      </IconButton>
+      {#if !folded}
+        <IconButton aria-label="Undo" variant="ghost" disabled={!editor.canUndo} onclick={editor.undo}>
+          <Undo2 size={18} />
+        </IconButton>
+        <IconButton aria-label="Redo" variant="ghost" disabled={!editor.canRedo} onclick={editor.redo}>
+          <Redo2 size={18} />
+        </IconButton>
+      {/if}
       <span class="ts-actions__main">
-        <Button fullWidth onclick={() => go(editor.surprise)}>
+        <Button fullWidth onclick={() => { go(editor.surprise); onsurprise?.(); }}>
           {#snippet leading()}<Dices size={18} />{/snippet}
           Surprise me
         </Button>
@@ -87,6 +97,8 @@
     .ts-actions__main :global(.ca-btn) { padding-inline: var(--ca-space-2); }
     .ts-actions__main :global(svg) { display: none; }
   }
+  .ts-surprise__row--folded { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .ts-surprise__row--folded .ts-actions__main { flex: none; }
   .ts-name__button {
     flex: 1;
     min-width: 0;

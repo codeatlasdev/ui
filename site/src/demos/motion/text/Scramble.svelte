@@ -56,7 +56,7 @@
       >
         <span aria-hidden="true" class="scramble__text">{text}</span>
       </button>
-      <p class="scramble__hint">Hover or focus the line to decode it again.</p>
+      <p class="scramble__hint">Tap, hover or focus the line to decode it again.</p>
     </div>
   {/snippet}
 </MotionStage>

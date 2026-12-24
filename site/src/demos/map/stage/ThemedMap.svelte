@@ -7,14 +7,30 @@
   // maplibre-gl 6 loads its worker from a separate file a bundler cannot locate: wire it once.
   setWorkerUrl(workerUrl);
 
-  // Offline basemap: one background layer painted with the surface token, so no tiles, no token and
-  // no hex. `mapColors()` reads the theme, so the style is rebuilt when the scheme or preset changes.
+  // Offline basemap: a rough coast and the highways between the stores, painted with theme tokens, so no
+  // tiles, no token and no hex. `mapColors()` reads the theme: the style is rebuilt when the scheme changes.
+  const land = [
+    [-58, -12], [-37, -12], [-39, -17.9], [-40.3, -20.3], [-41, -22], [-42, -22.9], [-43.2, -23],
+    [-45.4, -23.8], [-46.4, -24], [-48.5, -25.6], [-48.6, -28], [-50.5, -31], [-58, -31], [-58, -12],
+  ];
+  const roads = [
+    [[-49.27, -25.43], [-47.9, -24.5], [-46.63, -23.55], [-44.9, -22.8], [-43.17, -22.91]],
+    [[-46.63, -23.55], [-45.9, -21.8], [-43.94, -19.92]],
+    [[-43.17, -22.91], [-43.4, -21.7], [-43.94, -19.92]],
+  ];
   const styles = $derived.by(() => {
-    const background = rgbaCss(mapColors().surface);
+    const c = mapColors();
     const style = {
       version: 8 as const,
-      sources: {},
-      layers: [{ id: 'bg', type: 'background' as const, paint: { 'background-color': background } }],
+      sources: {
+        land: { type: 'geojson' as const, data: { type: 'Polygon' as const, coordinates: [land] } },
+        roads: { type: 'geojson' as const, data: { type: 'MultiLineString' as const, coordinates: roads } },
+      },
+      layers: [
+        { id: 'sea', type: 'background' as const, paint: { 'background-color': rgbaCss(c.info), 'background-opacity': 0.25 } },
+        { id: 'land', type: 'fill' as const, source: 'land', paint: { 'fill-color': rgbaCss(c.surface) } },
+        { id: 'roads', type: 'line' as const, source: 'roads', paint: { 'line-color': rgbaCss(c.brand), 'line-width': 1.5 } },
+      ],
     };
     return { light: style, dark: style };
   });

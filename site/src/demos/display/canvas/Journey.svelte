@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { addEdge, Background, Canvas, CanvasPanel, Controls, Minimap, type CanvasDoc } from '@codeatlasdev/ui/canvas';
+  import { addEdge, Background, Canvas, CanvasPanel, Controls, type CanvasDoc } from '@codeatlasdev/ui/canvas';
 
   let doc = $state.raw<CanvasDoc>({
     nodes: [
-      { id: 'start', x: 0, y: 40, width: 200, height: 64, data: { title: 'Start' } },
-      { id: 'reply', x: 320, y: 0, width: 200, height: 64, data: { title: 'Send reply' } },
-      { id: 'wait', x: 320, y: 120, width: 200, height: 64, data: { title: 'Wait a day' } },
+      { id: 'start', x: 90, y: 0, width: 160, height: 56, data: { title: 'Start' } },
+      { id: 'reply', x: 0, y: 140, width: 160, height: 56, data: { title: 'Send reply' } },
+      { id: 'wait', x: 180, y: 140, width: 160, height: 56, data: { title: 'Wait a day' } },
     ],
     edges: [{ id: 'e1', fromNode: 'start', fromPort: 'out', toNode: 'reply', toPort: 'in' }],
   });
@@ -23,7 +23,7 @@
   >
     {#snippet node(n)}<strong class="cv-demo__title">{n.data?.title}</strong>{/snippet}
     <Background variant="dots" />
-    <CanvasPanel position="bottom-end"><Minimap /><Controls /></CanvasPanel>
+    <CanvasPanel position="bottom-end"><Controls /></CanvasPanel>
   </Canvas>
 </div>
 

@@ -26,7 +26,7 @@
 
 <style>
   .shell-diagram {
-    --shell-diagram-height: 280px;
+    --shell-diagram-height: 22rem;
     display: flex;
     width: 100%;
     height: var(--shell-diagram-height);
@@ -89,6 +89,6 @@
   .content-block--short { --content-block-short-height: 32px; height: var(--content-block-short-height); width: 60%; }
 
   @media (max-width: 599.98px) {
-    .shell-panel { display: none; }
+    .shell-panel { --shell-panel-width: 7.5rem; }
   }
 </style>

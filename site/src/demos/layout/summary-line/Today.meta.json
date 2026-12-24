@@ -10,7 +10,7 @@
 	"shape": "wide",
 	"index": {
 		"kind": "component",
-		"subtype": "display",
+		"subtype": "layout",
 		"industry": ["saas"],
 		"style": ["default"],
 		"motion": "subtle",
@@ -20,7 +20,7 @@
 		"density": "compact",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["SummaryLine"],
+		"components": ["Card", "Stack", "SummaryLine"],
 		"aliases": ["summary line", "since your last visit", "attention strip"],
 		"related": [],
 		"a11y": {

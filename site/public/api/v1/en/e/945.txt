@@ -8,27 +8,31 @@ Spec:
 - A line reads "A menu is" followed by open or closed
 Tags: menubar, on-open-change, menu, compact, state, hover
 Needs: @codeatlasdev/ui@5.2.0
-Components: DropdownMenuItem, Menubar, MenubarMenu
+Components: Card, DropdownMenuItem, Menubar, MenubarMenu
 Live demo: https://ui.codeatlas.com.br/docs/navigation/menubar#bar-open-state
 
 <script lang="ts">
-  import { DropdownMenuItem, Menubar, MenubarMenu } from '@codeatlasdev/ui';
+  import { Card, DropdownMenuItem, Menubar, MenubarMenu } from '@codeatlasdev/ui';
 
   let open = $state(false);
 </script>
 
-<Menubar aria-label="Document" onOpenChange={(o) => (open = o)}>
-  <MenubarMenu label="Share">
-    <DropdownMenuItem>Copy link</DropdownMenuItem>
-    <DropdownMenuItem>Invite people</DropdownMenuItem>
-  </MenubarMenu>
-  <MenubarMenu label="Insert">
-    <DropdownMenuItem>Table</DropdownMenuItem>
-    <DropdownMenuItem>Image</DropdownMenuItem>
-  </MenubarMenu>
-</Menubar>
-<span class="note">A menu is {open ? 'open' : 'closed'}.</span>
+<Card title="Spring launch plan" headingLevel={3} full>
+  <Menubar aria-label="Document" onOpenChange={(o) => (open = o)}>
+    <MenubarMenu label="Share">
+      <DropdownMenuItem>Copy link</DropdownMenuItem>
+      <DropdownMenuItem>Invite people</DropdownMenuItem>
+    </MenubarMenu>
+    <MenubarMenu label="Insert">
+      <DropdownMenuItem>Table</DropdownMenuItem>
+      <DropdownMenuItem>Image</DropdownMenuItem>
+    </MenubarMenu>
+  </Menubar>
+  <p>Week one: email the 214 customers who bought a tune-up last spring. Week two: open Saturday mornings.</p>
+  <p class="note">A menu is {open ? 'open' : 'closed'}.</p>
+</Card>
 
 <style>
-  .note { display: block; margin-block-start: var(--ca-space-3); font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
+  p { margin: var(--ca-space-4) 0 0; }
+  .note { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

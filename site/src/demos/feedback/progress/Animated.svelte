@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { Progress, Button } from '@codeatlasdev/ui';
+  import { Button, Card, Progress, Stack } from '@codeatlasdev/ui';
   import { onDestroy } from 'svelte';
 
-  let value = $state(0);
+  let value = $state(40);
   let running = $state(false);
   let timer: ReturnType<typeof setInterval> | undefined;
 
   function start() {
-    if (running) return;
     value = 0;
     running = true;
     timer = setInterval(() => {
@@ -20,28 +19,29 @@
   }
 
   onDestroy(() => clearInterval(timer));
+  const files = [
+    { name: 'price-list.pdf', size: '240 KB' },
+    { name: 'shop-front.jpg', size: '1.8 MB' },
+  ];
 </script>
 
-<div class="col">
-  <div class="row">
-    <span class="label">{value}%</span>
-    <Progress {value} label="Upload progress" />
-  </div>
-  <Button variant="outlined" size="sm" disabled={running} onclick={start}>
-    {running ? 'Uploading…' : 'Start upload'}
-  </Button>
-</div>
+<Card title="Uploading 3 files" headingLevel={3} full>
+  <Stack gap="4">
+    <div>
+      <p><span>spring-brochure.pdf</span><span>{value}%</span></p>
+      <Progress {value} label="spring-brochure.pdf" />
+    </div>
+    {#each files as file (file.name)}
+      <div>
+        <p><span>{file.name}</span><span>{file.size}, done</span></p>
+        <Progress value={100} label={file.name} />
+      </div>
+    {/each}
+    <Button variant="outlined" disabled={running} onclick={start}>{running ? 'Uploading…' : 'Upload again'}</Button>
+  </Stack>
+</Card>
 
 <style>
-  .col { --col-max-width: 480px; display: flex; flex-direction: column; gap: var(--ca-space-4); width: 100%; max-width: var(--col-max-width); }
-  .row { display: flex; align-items: center; gap: var(--ca-space-3-5); }
-  .label {
-    --label-min-width: 64px;
-    font-size: var(--ca-font-size-caption);
-    font-family: var(--ca-font-mono);
-    color: var(--ca-text-secondary);
-    min-width: var(--label-min-width);
-    flex-shrink: 0;
-    text-align: right;
-  }
+  p { display: flex; justify-content: space-between; gap: var(--ca-space-3); margin: 0 0 var(--ca-space-1); font-size: var(--ca-font-size-body2); font-variant-numeric: tabular-nums; }
+  p span:last-child { color: var(--ca-text-secondary); }
 </style>

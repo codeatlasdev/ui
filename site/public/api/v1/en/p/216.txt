@@ -1,13 +1,12 @@
 Use @codeatlasdev/ui demo #216 "Bar sparklines" (charts/sparklines).
-What it shows: Three labelled bar sparklines with up, down and neutral trends in a wrapping row. When to use: Showing compact weekly metrics inline where a full chart would be too heavy.
+What it shows: Three metric cards, each with its value and a bar sparkline with an up, down or neutral trend. When to use: Showing compact weekly metrics inline where a full chart would be too heavy.
 Spec:
-- `items` has 3 entries: Weekly sessions, Bounce rate, Avg pages, each with 7 `data` values
-- `<Sparkline data={s.data} variant="bar" trend={s.trend} height="40px" />`
-- `trend` values are `'up' as const`, `'down' as const` and `'neutral' as const`
-- `<Flex gap="6" wrap align="center">` lays out the items, each in a `<Stack gap="1.5">` with a label
+- `items` has 3 entries with `label`, `value`, 7 `data` values and a `trend`
+- `<Sparkline data={s.data} variant="bar" trend={s.trend} label={s.label} height="48px" />`
+- The cards are stacked full width
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #216 Bar sparklines → file, what changed, https://ui.codeatlas.com.br/docs/charts/sparklines#bar-sparklines; what you could not check (light/dark, 375px, keyboard, reduced motion).
-Reference: https://ui.codeatlas.com.br/api/v1/en/e/216.txt   Components API: ca-ui-mcp get_component(Flex)
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/216.txt   Components API: ca-ui-mcp get_component(Card)

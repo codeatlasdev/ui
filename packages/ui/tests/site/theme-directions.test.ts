@@ -85,6 +85,27 @@ describe("directions", () => {
 });
 
 describe("surprise me", () => {
+	it("draws every direction once before any returns, none within ten", () => {
+		let previous = randomLook(0);
+		const drawn: string[] = [];
+		for (let seed = 1; seed <= 600; seed++) {
+			previous = randomLook(seed, previous, drawn);
+			const id = directionOf(previous)?.id as string;
+			expect(drawn.slice(-10)).not.toContain(id);
+			drawn.push(id);
+		}
+		for (let at = 0; at < 600; at += DIRECTIONS.length)
+			expect(new Set(drawn.slice(at, at + DIRECTIONS.length)).size).toBe(DIRECTIONS.length);
+	});
+
+	it("no direction draws a frame", () => {
+		for (const d of DIRECTIONS) {
+			const { borderWidth, borderStrong, colors } = compose(d);
+			expect([borderWidth, borderStrong <= 2], d.id).toEqual([1, true]);
+			expect(colors?.light.border, d.id).not.toBe(colors?.light.borderStrong);
+		}
+	});
+
 	it("never follows a theme with one of its family, and changes at a glance", () => {
 		let previous = randomLook(0);
 		const seen = new Set<string>();

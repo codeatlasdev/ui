@@ -21,6 +21,8 @@ export const SOFT: Direction[] = [
 			nightInk: "0.05 80",
 			accents: ["0.62 0.13 200", "0.72 0.17 60", "0.65 0.17 350"],
 		},
+		hero: "chart",
+		chart: "bar",
 		shapes: [
 			[2.4, "pill"],
 			[2, "pill"],
@@ -55,6 +57,8 @@ export const SOFT: Direction[] = [
 			ink: "0.08 258",
 			accents: ["0.55 0.13 255", "0.7 0.13 180", "0.8 0.14 85"],
 		},
+		hero: "type",
+		chart: "line",
 		shapes: [
 			[2.4, "pill"],
 			[2, "xl"],
@@ -89,6 +93,8 @@ export const SOFT: Direction[] = [
 			ink: "0.035 145",
 			accents: ["0.55 0.11 45", "0.55 0.07 235", "0.7 0.09 95"],
 		},
+		hero: "type",
+		chart: "bar",
 		shapes: [
 			[1.3, "lg"],
 			[1, "md"],
@@ -125,6 +131,8 @@ export const SOFT: Direction[] = [
 			nightInk: "0.04 190",
 			accents: ["0.68 0.18 32", "0.58 0.12 250", "0.82 0.15 90"],
 		},
+		hero: "chart",
+		chart: "area",
 		shapes: [
 			[1.4, "pill"],
 			[1.7, "pill"],

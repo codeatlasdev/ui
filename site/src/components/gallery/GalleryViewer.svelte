@@ -11,6 +11,7 @@
 	import ItemHead from "./ItemHead.svelte";
 	import ItemOptions from "./ItemOptions.svelte";
 	import ItemStage from "./ItemStage.svelte";
+	import ShareButton from "./ShareButton.svelte";
 	import { Trail } from "./item-trail.svelte";
 	import { copyText, parsePicks } from "./picks";
 	import type { StageScheme } from "./stage-protocol";
@@ -119,6 +120,7 @@
 			<span data-testid="viewer-prompt" data-value={prompt}>
 				<CopyButton value={prompt} label="Copy AI prompt" variant="outlined" toast="Prompt copied" />
 			</span>
+			<ShareButton title={item.title} />
 		{/snippet}
 	</ItemHead>
 
@@ -132,6 +134,7 @@
 	<ItemAbout parts={anatomy} spec={record.spec} docs={item.docs} {related} />
 
 	<StickyActions align="stretch" class="iv__bar">
+		<ShareButton title={item.title} />
 		<CopyButton value={source} label="Copy code" variant="filled" />
 		<CopyButton value={prompt} label="Copy AI prompt" variant="outlined" toast="Prompt copied" />
 	</StickyActions>

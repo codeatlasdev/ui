@@ -2,7 +2,7 @@
 /* An app's shell or a whole screen gets the card as its window, so its bars stay in sight. */
 .preview__fit > :is(.ca-shell, .demo-window, div:has(> .ca-shell)) {
 	/* The shell and its bars measure the screen by --ca-vh: here the screen is the card. */
-	--ca-vh: calc(var(--gx-stage-h) - var(--ca-space-8));
+	--ca-vh: calc((var(--gx-stage-h) - var(--ca-space-8)) / var(--gx-zoom, 1));
 	block-size: var(--ca-vh);
 }
 @media (min-width: 900px) {
@@ -49,21 +49,18 @@
 	min-width: 0;
 	height: var(--ca-space-10);
 }
-/* Each side is its own mask layer, so a corner cut on two sides fades on both. */
-.preview__fit [class*="preview__fade-"] {
-	mask-image: var(--gx-fade-left, linear-gradient(currentColor, currentColor)), var(--gx-fade-right, linear-gradient(currentColor, currentColor)),
-		var(--gx-fade-top, linear-gradient(currentColor, currentColor)), var(--gx-fade-bottom, linear-gradient(currentColor, currentColor));
-	mask-composite: intersect;
+/* A pinned bar lifts itself clear of the window's edge; a card further down the window is not that edge, and the
+   bar climbed over the title. */
+.preview__fit .ca-sticky-actions {
+	--ca-sticky-clear: 0px !important;
 }
-.preview__fit .preview__fade-left {
-	--gx-fade-left: linear-gradient(to right, transparent, currentColor var(--ca-space-10));
+/* Left out whole, never cut half way (preview-cut.ts). */
+.preview__fit .preview__cut {
+	visibility: hidden;
 }
-.preview__fit .preview__fade-right {
-	--gx-fade-right: linear-gradient(to left, transparent, currentColor var(--ca-space-10));
-}
-.preview__fit .preview__fade-top {
-	--gx-fade-top: linear-gradient(to bottom, transparent, currentColor var(--ca-space-10));
-}
-.preview__fit .preview__fade-bottom {
-	--gx-fade-bottom: linear-gradient(to top, transparent, currentColor var(--ca-space-10));
+/* Code wraps: a line cut at the edge is half a word. */
+.preview__fit pre,
+.preview__fit pre code {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }

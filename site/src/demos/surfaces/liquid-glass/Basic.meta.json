@@ -1,11 +1,10 @@
 {
-	"summary": "A LiquidGlass refraction layer using the regular optics preset behind a line of text in a padded frame.",
+	"summary": "A glass panel with the regular LiquidGlass optics lying over a chart, which bends through it.",
 	"use": "Adding a real refraction effect to a hero or overlay frame, using a preset from GLASS_OPTICS.",
 	"spec": [
-		"`<LiquidGlass optics={GLASS_OPTICS.regular} />`",
-		"Imports `LiquidGlass` and `GLASS_OPTICS` from `@codeatlasdev/ui`",
-		"Sits in `<div class=\"frame\">` with `position: relative` and `overflow: hidden`",
-		"Foreground text: Refraction layer behind this text."
+		"`<LiquidGlass optics={GLASS_OPTICS.regular} />` inside `<div class=\"pane\">`, which has `position: relative` and `overflow: hidden`",
+		"Behind it, a gradient scene with a headline and a `Sparkline` with `variant=\"bar\"`",
+		"The pane overlaps the chart so there is something to refract"
 	],
 	"tags": ["liquid-glass", "glass-optics", "refraction", "glass", "material", "preset"],
 	"shape": "square",
@@ -19,13 +18,13 @@
 		"layout": "overlay",
 		"colorMode": "both",
 		"density": "airy",
-		"tech": ["css"],
-		"cost": "css",
-		"components": ["LiquidGlass"],
+		"tech": ["css", "svelte-motion"],
+		"cost": "js-light",
+		"components": ["LiquidGlass", "Sparkline"],
 		"aliases": ["refraction", "lens", "frosted lens"],
 		"related": ["078", "543", "076"],
 		"a11y": {
-			"reducedMotion": true,
+			"reducedMotion": false,
 			"keyboard": false
 		},
 		"added": "2026-10-16",

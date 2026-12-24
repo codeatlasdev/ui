@@ -16,7 +16,8 @@
 </div>
 
 <style>
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--ca-space-3); width: 100%; max-width: 32rem; }
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ca-space-3); width: 100%; max-width: 20rem; }
   figure { margin: 0; }
+  figure:first-child { grid-column: 1 / -1; }
   figcaption { margin-top: var(--ca-space-1); color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
 </style>

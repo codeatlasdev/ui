@@ -30,7 +30,7 @@
         </ul>
       </div>
       <div class="mq__bar">
-        <p class="mq__hint">Hover or focus a name to pause.</p>
+        <p class="mq__hint">Press, hover or focus a name to pause.</p>
         <Button size="sm" variant="ghost" onclick={() => (nudge += 56)}>Back</Button>
         <Button size="sm" variant="ghost" onclick={() => (nudge -= 56)}>Forward</Button>
       </div>
