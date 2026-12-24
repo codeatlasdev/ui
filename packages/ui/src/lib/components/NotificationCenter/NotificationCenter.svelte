@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { onMount, type Snippet, untrack } from 'svelte';
+  import '../NotificationBell/notification-status.css';
+  import type { Snippet } from 'svelte';
   import { Archive, Bell } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { notificationBell } from '../../i18n/groups/notificationBell.js';
   import { notificationCenter } from '../../i18n/groups/notificationCenter.js';
-  import { announce } from '../../utils/announce.js';
-  import { cueFor, type SoundProp } from '../../utils/sound-bus.js';
-  import { emitAfterGesture, unlockOnGesture } from '../../utils/sound-gesture.js';
+  import type { SoundProp } from '../../utils/sound-bus.js';
+  import { announceArrivals } from './arrivals.svelte.js';
+  import NotificationStatus from '../NotificationBell/NotificationStatus.svelte';
   import Badge from '../Badge/Badge.svelte';
   import Button from '../Button/Button.svelte';
   import type { NotificationItem } from '../NotificationBell/NotificationBell.svelte';
@@ -34,6 +35,10 @@
    */
   interface Props {
     notifications?: NotificationCenterItem[];
+    /** Shows loading text while keeping loaded rows visible. */
+    loading?: boolean;
+    /** Load failure: shows the message and a retry button (when `onRetry` is set) above any loaded rows. `loading` wins while it is true. */
+    error?: { onRetry?: () => void; message?: string };
     /** Bindable. The tab: `all` and `unread` hide archived rows, `archived` shows only them. @default 'all' */
     filter?: NotificationFilter;
     /** Bindable. Whether the panel is open. */
@@ -55,6 +60,8 @@
 
   let {
     notifications = [],
+    loading = false,
+    error,
     filter = $bindable('all'),
     open = $bindable(false),
     onread,
@@ -77,21 +84,7 @@
         : live
   );
 
-  // Announce the counter like the bell does, and play the cue for an unread arrival (never for the first list).
-  let lastUnread = untrack(() => unread);
-  const seen = new Set(untrack(() => notifications.map((n) => n.id)));
-  $effect(() => {
-    const next = unread;
-    const fresh = notifications.filter((n) => !seen.has(n.id) && !n.read && !n.archived);
-    for (const n of notifications) seen.add(n.id);
-    untrack(() => {
-      if (next !== lastUnread) announce(bell().notificationBell.label(next));
-      lastUnread = next;
-      const cue = fresh.length ? cueFor(sound, 'notify') : undefined;
-      if (cue) emitAfterGesture(cue);
-    });
-  });
-  onMount(() => { if (sound) unlockOnGesture(); });
+  announceArrivals(() => notifications, () => unread, () => sound);
 
   const emptyText = $derived(
     filter === 'archived' ? t().notificationCenter.nothingArchived
@@ -101,8 +94,9 @@
 </script>
 
 {#snippet list(close: () => void)}
+  <NotificationStatus {loading} {error} />
   {#if rows.length === 0}
-    <p class="ca-notif-center__empty">{emptyText}</p>
+    {#if !loading && !error}<p class="ca-notif-center__empty">{emptyText}</p>{/if}
   {:else}
     <ul class="ca-notif-center__list">
       {#each rows as n (n.id)}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import './notification-status.css';
+  import NotificationStatus from './NotificationStatus.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { notificationBell } from '../../i18n/groups/notificationBell.js';
   import { Bell, Check } from '@lucide/svelte';
@@ -186,18 +188,7 @@
         </div>
       </div>
 
-      {#if loading}
-        <div class="ca-notif-empty">{labels.loading ?? t().notificationBell.loading}</div>
-      {:else if error}
-        <div class="ca-notif-error" role="alert">
-          <span>{error.message ?? labels.error ?? t().notificationBell.error}</span>
-          {#if error.onRetry}
-            <Button variant="outlined" size="sm" onclick={() => error.onRetry?.()}>
-              {labels.retry ?? t().notificationBell.retry}
-            </Button>
-          {/if}
-        </div>
-      {/if}
+      <NotificationStatus {loading} {error} {labels} />
       {#if notifications.length === 0}
         {#if !loading && !error}
           {#if emptyContent}
@@ -328,24 +319,6 @@
     .ca-notif-actions {
       flex-wrap: wrap;
       justify-content: flex-end;
-    }
-
-    .ca-notif-error {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ca-space-3);
-      padding: var(--ca-space-3) var(--ca-space-4);
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-semantic-error-text, var(--ca-semantic-error));
-      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-    }
-
-    .ca-notif-empty {
-      padding: var(--ca-space-8) var(--ca-space-4);
-      text-align: center;
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-hint);
     }
 
     .ca-notif-list {

@@ -8,6 +8,8 @@ The installed package outranks this file: `get_component("NotificationCenter")` 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `notifications?` | `NotificationCenterItem[]` | `[]` |  |
+| `loading?` | `boolean` | `false` | Shows loading text while keeping loaded rows visible. |
+| `error?` | `{ onRetry?: () => void; message?: string }` |  | Load failure: shows the message and a retry button (when `onRetry` is set) above any loaded rows. `loading` wins while it is true. |
 | `filter?` | `'all' \| 'unread' \| 'archived'` | `'all'` | `bind:` Bindable. The tab: `all` and `unread` hide archived rows, `archived` shows only them. |
 | `open?` | `boolean` | `false` | `bind:` Bindable. Whether the panel is open. |
 | `onread?` | `(id: string) => void` |  | The user pressed an unread row (or its link). |
@@ -19,7 +21,7 @@ The installed package outranks this file: `get_component("NotificationCenter")` 
 
 Snippets: `settings`: Your own controls under the list (a sound switch, desktop alerts).
 
-Parts: `ca-notif-center` `ca-notif-center__archive` `ca-notif-center__body` `ca-notif-center__dot` `ca-notif-center__dot--on` `ca-notif-center__empty` `ca-notif-center__header` `ca-notif-center__item` `ca-notif-center__item--unread` `ca-notif-center__list` `ca-notif-center__row` `ca-notif-center__settings` `ca-notif-center__text` `ca-notif-center__time` `ca-notif-center__title` `ca-notif-center__trigger` `ca-popover-content`
+Parts: `ca-notif-center` `ca-notif-center__archive` `ca-notif-center__body` `ca-notif-center__dot` `ca-notif-center__dot--on` `ca-notif-center__empty` `ca-notif-center__header` `ca-notif-center__item` `ca-notif-center__item--unread` `ca-notif-center__list` `ca-notif-center__row` `ca-notif-center__settings` `ca-notif-center__text` `ca-notif-center__time` `ca-notif-center__title` `ca-notif-center__trigger` `ca-notif-empty` `ca-notif-error` `ca-popover-content`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
@@ -28,5 +30,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-notif-center-width`: `380px`, --ca-popover-max-width of `.ca-popover-content.ca-notif-center`
 - `--ca-popover-max-width`: `var(--ca-notif-center-width, 380px)`, set on `.ca-popover-content.ca-notif-center`
 - `--ca-popover-padding`: `0`, set on `.ca-popover-content.ca-notif-center`
+- `--ca-semantic-error-text`: `var(--ca-semantic-error)`, color of `.ca-notif-error`
 
 Tokens: `--ca-notif-center-width`
