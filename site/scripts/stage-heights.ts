@@ -4,7 +4,9 @@
  * The page reserves that room while the demo loads, so nothing under it moves. Only demos taller than the stage's own
  * minimum are listed; one that changed since is only a small move at load, never a wrong page.
  */
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { cli } from "../../scripts/lib/cli.ts";
 
@@ -12,13 +14,13 @@ const { flags } = cli({
 	usage: "usage: bun site/scripts/stage-heights.ts --base <url of the built site>",
 	options: { base: { type: "string", default: "http://127.0.0.1:4321" } },
 });
-const SITE = join(import.meta.dir, "..");
+const SITE = fileURLToPath(new URL("..", import.meta.url));
 /** `--iv-stage-min-h` of ItemStage.svelte at each width. */
 const VIEWS = [
 	{ width: 390, min: 240 },
 	{ width: 1470, min: 320 },
 ];
-const index = await Bun.file(join(SITE, "public/api/v1/index.json")).json();
+const index = JSON.parse(readFileSync(join(SITE, "public/api/v1/index.json"), "utf8"));
 const ids: string[] = index.entries.map((e: { id: string }) => e.id);
 const heights: Record<string, number[]> = {};
 const browser = await chromium.launch();
@@ -51,7 +53,7 @@ for (const [i, { width, min }] of VIEWS.entries()) {
 }
 await browser.close();
 const sorted = Object.fromEntries(Object.entries(heights).sort(([a], [b]) => a.localeCompare(b)));
-await Bun.write(join(SITE, "src/data/stage-heights.json"), `${JSON.stringify(sorted)}\n`);
+writeFileSync(join(SITE, "src/data/stage-heights.json"), `${JSON.stringify(sorted)}\n`);
 console.log(
 	`stage-heights: ${Object.keys(sorted).length} of ${ids.length} demos are taller than the stage`
 );
