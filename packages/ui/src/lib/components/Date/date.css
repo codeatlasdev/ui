@@ -91,7 +91,9 @@
     color: var(--ca-brand-contrast);
   }
 
+  /* A separator is only as wide as its mark: at a segment's width, a date and a time do not fit one line of a phone. */
   .ca-date__segment[data-segment='literal'] {
+    min-width: 0;
     padding: 0;
     color: var(--ca-text-hint);
   }

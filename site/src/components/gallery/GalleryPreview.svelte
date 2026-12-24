@@ -3,6 +3,8 @@
 	import { onMount } from "svelte";
 	import { loadDemo } from "./demo-loader";
 	import DemoMount from "./DemoMount.svelte";
+	import { fadeCuts } from "./preview-fade";
+	import "./preview-screens.css";
 
 	interface Props {
 		/** `<group>/<page>/<Variant>`, relative to `src/demos`. */
@@ -51,7 +53,8 @@
 		// Set on the element, not through state: the measures below must see it at once.
 		fit.style.zoom = "1";
 		fit.classList.remove("preview__fit--narrow");
-		const room = host.clientHeight - 2 * parseFloat(getComputedStyle(host).paddingBlockStart);
+		const pad = parseFloat(getComputedStyle(host).paddingBlockStart);
+		const room = host.clientHeight - 2 * pad;
 		let left = Infinity;
 		let right = -Infinity;
 		for (const el of fit.querySelectorAll("*")) {
@@ -71,7 +74,14 @@
 		const closer = share < LONE && fit.scrollHeight * CLOSER <= room;
 		const scale = closer ? CLOSER : Math.min(1, fit.clientWidth / fit.scrollWidth);
 		fit.style.zoom = String(scale);
-		cut = fit.scrollHeight * scale > room + 1;
+		// A pinned action bar that shows whole is the end of such a screen: it is not faded away.
+		const bar = fit.querySelector(".ca-sticky-actions");
+		const end = host.getBoundingClientRect().bottom;
+		const at = bar?.getBoundingClientRect();
+		const whole = !!at?.height && at.bottom <= end + 1 && at.bottom >= end - pad - 1;
+		// Too tall, or a fixed-height screen whose parts spill past the picture.
+		cut = !whole && (fit.scrollHeight * scale > room + 1 || host.scrollHeight > host.clientHeight + 1);
+		fadeCuts(fit);
 	}
 	// A demo settles after it mounts: fonts, pictures and charts that measure their box arrive later.
 	$effect(() => {
@@ -99,8 +109,13 @@
 
 <style>
 	.preview {
+		container-type: inline-size;
 		--ca-vh: var(--gx-stage-h);
 		--ca-vh-min: var(--gx-stage-h);
+		/* The bars of one picture are measured against the window and published on the page: no picture reads them,
+		   so a shell pads by the height of its own bar. */
+		--ca-inset-top: initial;
+		--ca-inset-bottom: initial;
 		display: flex;
 		flex-direction: column;
 		justify-content: safe center;
@@ -119,8 +134,7 @@
 		border-radius: var(--ca-radius-md);
 		background: var(--ca-outline-subtle);
 	}
-	/* A pinned action bar is the end of such a screen: it is not faded away. */
-	.preview--cut:not(:has(:global(.ca-sticky-actions))) {
+	.preview--cut {
 		mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ca-space-12)), transparent);
 	}
 	.preview__fit {
@@ -139,52 +153,6 @@
 	}
 	.preview__fit:global(.preview__fit--narrow) > :global(div:not(.ca-seg, .ca-btn-group)) {
 		flex: 0 1 auto;
-	}
-	/* An app's shell or a whole screen gets the card as its window, so its bars stay in sight. */
-	.preview__fit > :global(:is(.ca-shell, .demo-window, div:has(> .ca-shell))) {
-		block-size: calc(var(--gx-stage-h) - var(--ca-space-8));
-	}
-	@media (min-width: 900px) {
-		/* A page header stacks by the window's width, and a card is a narrow box in a wide window: its actions take the
-		   next line, not zero width. */
-		.preview__fit :global(.ca-page-shell__header) {
-			flex-wrap: wrap;
-		}
-		.preview__fit :global(.ca-page-shell__actions) {
-			min-width: min-content;
-			margin-inline-start: auto;
-		}
-		/* Actions that fold into More measure the room they have, so theirs is a whole line. */
-		.preview__fit :global(.ca-page-shell__actions:is([data-collapse], :has(> .ca-screen__actions))) {
-			flex-basis: 100%;
-			min-width: 0;
-		}
-	}
-	/* A list's search and a settings page's sections also follow the window: here they take their narrow form. */
-	.preview__fit :global(.ca-app-list__toolbar > .ca-search-field) {
-		flex: 1 1 100%;
-		max-width: none;
-	}
-	.preview__fit :global(.ca-app-settings__body) {
-		flex-direction: column;
-	}
-	.preview__fit :global(.ca-app-settings__nav) {
-		flex-direction: row;
-		width: 100%;
-		border-inline-end: none;
-	}
-	.preview__fit :global(.ca-app-settings__nav-item) {
-		width: auto;
-	}
-	/* A chart is drawn short enough to show whole, axis and legend with it. */
-	.preview__fit :global(.ca-chart-wrap) {
-		min-height: 0;
-		max-height: var(--gx-chart-h);
-	}
-	/* The picture is not tapped: days drop the touch size, so a month shows all seven. */
-	.preview__fit :global(:is(.ca-cal__day, .ca-cal__head-cell)) {
-		width: var(--ca-space-10);
-		height: var(--ca-space-10);
 	}
 	.preview__note {
 		align-self: center;

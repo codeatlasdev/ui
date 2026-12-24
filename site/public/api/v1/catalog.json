@@ -2981,7 +2981,8 @@
 				],
 				"cost": "css",
 				"components": [
-					"RadioGroup"
+					"RadioGroup",
+					"Stack"
 				],
 				"aliases": [
 					"inactive options"
@@ -3001,13 +3002,15 @@
 				}
 			},
 			"components": [
-				"RadioGroup"
+				"RadioGroup",
+				"Stack"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"RadioGroup"
+						"RadioGroup",
+						"Stack"
 					]
 				}
 			],
@@ -16597,7 +16600,7 @@
 			"use": "Animating a score or health metric on load and pairing it with a verdict label.",
 			"spec": [
 				"`let value = $state(0)` incremented in `onMount` by `Math.min(value + 2, 94)` every 40 ms via `setInterval`",
-				"`<GaugeChart {value} variant=\"ring\"` with `height=\"260px\"`",
+				"`<GaugeChart {value} variant=\"ring\"` with `height=\"200px\"`",
 				"`formatter={(v) => String(Math.round(v))}` rounds the displayed number",
 				"`const label = $derived(value < 40 ? 'Needs work' : value <= 70 ? 'Good' : 'Excellent')`",
 				"`<Stack gap=\"3\">` stacks the gauge above `<p class=\"label\">{label}</p>`",
@@ -16878,7 +16881,7 @@
 			"spec": [
 				"`const zones: GaugeZone[]` with 3 entries: `{ until: 0.5, color: 'success' }`, `{ until: 0.8, color: 'warning' }`, `{ until: 1, color: 'error' }`",
 				"`const metrics` with 3 items: CPU `67`, Memory `82`, Disk `45`, fields `label` and `value`",
-				"`{#each metrics as m}` renders `<GaugeChart value={m.value} {zones} height=\"200px\" />`",
+				"`{#each metrics as m}` renders `<GaugeChart value={m.value} {zones} height=\"96px\" />`",
 				"Each gauge sits in its own `<Card>` inside a `<Grid class=\"gauges\" gap=\"4\">` whose columns follow its own width"
 			],
 			"tags": [
@@ -18776,7 +18779,7 @@
 				"`kpis` has 4 items: Monthly Revenue `$112k`, Active Users `24.8k`, Churn Rate `2.3%`, Avg Session `4m 12s`",
 				"Each item has `label`, `value`, `change`, `trend` and 9 `data` values",
 				"`<Sparkline data={k.data} trend={k.trend} height=\"32px\" />`",
-				"`<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap=\"4\">` with each KPI in `<Card>`",
+				"`<Grid class=\"kpis\" gap=\"4\">` with each KPI in `<Card>`",
 				"`up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text"
 			],
 			"tags": [
@@ -18879,7 +18882,7 @@
 				"`const metrics = $derived([` maps to labels CPU, Memory, Network",
 				"`{m.data[m.data.length - 1].toFixed(0)}%` shows the latest value",
 				"`<Sparkline data={m.data} height=\"40px\" />` in a `<Card>`",
-				"`<Grid columns={{ base: 1, sm: 3 }} gap=\"4\">` holds the 3 cards"
+				"`<Grid class=\"micro\" gap=\"4\">` holds the 3 cards"
 			],
 			"tags": [
 				"sparkline",
@@ -20385,7 +20388,7 @@
 			"spec": [
 				"`<TabsList fade>` over `{#each sections as s (s)}` producing `TabsTrigger` items",
 				"`const sections` has 7 labels: General, Billing, Members, Webhooks, Security, Integrations, Danger zone",
-				"`<Tabs value=\"integrations\">` starts on the sixth tab",
+				"`<Tabs value=\"general\">` starts on the first tab",
 				"Values come from `const key = (s: string) => s.toLowerCase().replace(' ', '-')`",
 				"Wrapper is `.wrap` with `max-width: 360px`"
 			],

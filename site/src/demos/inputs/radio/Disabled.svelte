@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RadioGroup } from '@codeatlasdev/ui';
+  import { RadioGroup, Stack } from '@codeatlasdev/ui';
 
   let answer = $state('yes');
 
@@ -16,5 +16,7 @@
   ];
 </script>
 
-<RadioGroup items={yesNo} bind:value={answer} orientation="horizontal" />
-<RadioGroup items={fruits} value="banana" disabled />
+<Stack gap="4">
+  <RadioGroup items={yesNo} bind:value={answer} orientation="horizontal" />
+  <RadioGroup items={fruits} value="banana" disabled />
+</Stack>

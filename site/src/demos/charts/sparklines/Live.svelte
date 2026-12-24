@@ -26,7 +26,8 @@
   ]);
 </script>
 
-<Grid columns={{ base: 1, sm: 3 }} gap="4">
+<!-- Columns follow the room the grid has, not the window. -->
+<Grid class="micro" gap="4">
   {#each metrics as m}
     <Card>
       <Stack gap="1">
@@ -41,6 +42,7 @@
 </Grid>
 
 <style>
+  :global(.micro) { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ca-space-unit) * 40)), 1fr)); }
   .label { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .value { color: var(--ca-brand-text); font-weight: var(--ca-font-weight-semibold); }
 </style>

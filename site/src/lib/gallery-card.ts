@@ -12,7 +12,7 @@ import type { GalleryItem } from "./gallery-items.ts";
 /** A card. `route` is there for a full page (`/templates/...`), `path` for a demo. */
 export type GalleryCard = Pick<
 	GalleryItem,
-	"id" | "group" | "page" | "title" | "summary" | "path" | "route" | "docs" | "beta"
+	"id" | "group" | "page" | "title" | "summary" | "path" | "route" | "beta"
 >;
 
 /** A card with what the search reads: the facets of a demo, and the words of both. */
@@ -38,8 +38,8 @@ export const AUTO = PAGE * 4;
 export const viewerHref = (id: string) => `/gallery/${id}/`;
 
 export function toCard(item: GalleryItem): GalleryCard {
-	const { id, group, page, title, summary, path, route, docs, beta } = item;
-	return { id, group, page, title, summary, path, route, docs, beta };
+	const { id, group, page, title, summary, path, route, beta } = item;
+	return { id, group, page, title, summary, path, route, beta };
 }
 
 export function toRecord(item: GalleryItem, entry?: IndexEntry): GalleryRecord {

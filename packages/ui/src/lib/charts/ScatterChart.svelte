@@ -50,7 +50,8 @@
 				nameLocation: "middle",
 				nameGap: 28,
 				scale: true,
-				axisLabel: { formatter: (v: number) => fmtX(v) },
+				// The last label ends at the end of the axis: centred on it, half of "15,000" is outside the chart.
+				axisLabel: { formatter: (v: number) => fmtX(v), alignMaxLabel: "right" },
 			},
 			yAxis: {
 				type: "value",
