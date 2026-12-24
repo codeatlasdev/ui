@@ -3,6 +3,8 @@ import { bracketPairs, codeSpan, emphasisClosers, type FindCloser } from "./pair
 import { isExternalHref, markdownHref } from "./safe.js";
 import { type Inline, MAX_DEPTH } from "./tree.js";
 
+export type { Inline };
+
 const ESCAPABLE = /[\\`*_{}[\]()#+\-.!~|<>]/;
 const WS = /\s/;
 const ALNUM = /[\p{L}\p{N}]/u;
