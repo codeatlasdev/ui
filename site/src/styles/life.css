@@ -33,16 +33,6 @@
 	}
 }
 
-/* The bar, the page index, the pager and one copy button of the home page: the library gives them no press. */
-:is(.ca-docs-header, .ca-docs-pager, .ca-docs-toc-inline, .start__cmd) :is(a, button, summary):active {
-	opacity: var(--site-press-tone);
-}
-@media (prefers-reduced-motion: no-preference) {
-	:is(.ca-docs-header, .start__cmd) :is(a, button):active {
-		scale: var(--site-press);
-	}
-}
-
 /* ── Light ────────────────────────────────────────────────────────────── */
 /* A band as wide as the screen that fades out above and below. Drawn outside the box: it takes no room and adds no scroll. */
 .lit {

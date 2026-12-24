@@ -16033,14 +16033,14 @@
 			"group": "layout",
 			"page": "sticky-actions",
 			"variant": "Dirty",
-			"slug": "end-aligned",
-			"title": "End aligned",
-			"description": "Buttons sit on the right. The bar only renders while the form is dirty (show).",
-			"summary": "A scrolling shop form whose Cancel and Save bar only appears once a field differs from what is saved.",
-			"use": "Edit forms that reveal a save bar only after the user changes something.",
+			"slug": "unsaved-changes",
+			"title": "Unsaved changes",
+			"description": "A SaveBar, built on StickyActions: the bar renders only while the form is dirty.",
+			"summary": "A shop form whose save bar appears once a field changes.",
+			"use": "Forms saved as a whole.",
 			"spec": [
-				"`const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(SAVED))`",
-				"`<StickyActions show={dirty}>` holds a ghost Cancel that restores `SAVED` and `<Button variant=\"filled\">Save</Button>`",
+				"`const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(saved))`",
+				"`<SaveBar {dirty}` with `onsave` and `ondiscard`",
 				"Three `TextField`s: Shop name, Contact email, Street",
 				"Scroller uses `max-height: var(--scroller-max-height)` (240px) and `overflow-y: auto`"
 			],
@@ -16076,8 +16076,7 @@
 				],
 				"cost": "css",
 				"components": [
-					"StickyActions",
-					"Button",
+					"SaveBar",
 					"TextField",
 					"Stack"
 				],
@@ -16101,8 +16100,7 @@
 				}
 			},
 			"components": [
-				"StickyActions",
-				"Button",
+				"SaveBar",
 				"TextField",
 				"Stack"
 			],
@@ -16110,15 +16108,14 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"StickyActions",
-						"Button",
+						"SaveBar",
 						"TextField",
 						"Stack"
 					]
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/layout/sticky-actions#end-aligned",
+			"demo": "https://ui.codeatlas.com.br/docs/layout/sticky-actions#unsaved-changes",
 			"needs": "@codeatlasdev/ui@5.2.0"
 		},
 		{
