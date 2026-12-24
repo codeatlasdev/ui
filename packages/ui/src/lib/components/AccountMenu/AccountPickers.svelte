@@ -41,8 +41,8 @@
   </div>
 {/if}
 {#if theme}
-  <div class="ca-account-menu__picker">
-    <span class="ca-account-menu__picker-title" aria-hidden="true">{t().accountMenu.theme}</span>
+  <div class="ca-account-menu__picker ca-account-menu__theme">
+    <span class="ca-account-menu__picker-title ca-account-menu__theme-title" aria-hidden="true">{t().accountMenu.theme}</span>
     <SegmentedControl fullWidth size="sm" items={schemes} value={colorScheme.preference} aria-label={t().accountMenu.theme} onchange={paint} />
   </div>
 {/if}

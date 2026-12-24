@@ -1324,7 +1324,7 @@ Tokens: `--ca-tf-autofill-flood` (how far the autofill overrides paint the field
 
 ## AccountMenu
 
-`.ca-account-menu__trigger` (the avatar button) `.ca-account-menu__initials` `.ca-account-menu__identity` `.ca-account-menu__head` `.ca-account-menu__who` `.ca-account-menu__name` `.ca-account-menu__email` `.ca-account-menu__sheet` `.ca-account-menu__list` `.ca-account-menu__row` `.ca-account-menu__theme` `.ca-account-menu__theme-title`. A row of the grouped "More" sheet (`.ca-nav-more__row`) carries `[data-tone]` (icon tint) and `[aria-current="page"]`; its badge carries `[data-tone]`.
+`.ca-account-menu__trigger` (the avatar button) `.ca-account-menu__initials` `.ca-account-menu__identity` `.ca-account-menu__head` `.ca-account-menu__who` `.ca-account-menu__name` `.ca-account-menu__email` `.ca-account-menu__sheet` `.ca-account-menu__list` `.ca-account-menu__row` `.ca-account-menu__theme` `.ca-account-menu__theme-title` (`__head` sits on the identity, `__sheet` on the panel when it is a sheet, `__theme` on the theme picker). A row of the grouped "More" sheet (`.ca-nav-more__row`) carries `[data-tone]` (icon tint) and `[aria-current="page"]`; its badge carries `[data-tone]`.
 
 ## ThemeToggle
 

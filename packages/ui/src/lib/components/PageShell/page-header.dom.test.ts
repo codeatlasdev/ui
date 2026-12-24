@@ -66,6 +66,15 @@ describe("PageShell compact actions (#1830)", () => {
 	});
 });
 
+describe("PageShell folded actions (#2824)", () => {
+	it("never folds a button that opens a popup: its menu would have nothing to anchor to", async () => {
+		const { container } = render(CompactActions, { menus: true });
+		await until(() => container.querySelector(".ca-page-shell__actions [data-overflowed]"));
+		const columns = container.querySelector('[aria-haspopup="menu"]')!;
+		expect(columns.hasAttribute("data-overflowed")).toBe(false);
+	});
+});
+
 describe("PageShell titleMenu (#1830)", () => {
 	it("a chevron beside the title opens the app's menu and its choice applies", async () => {
 		const { container } = render(TitleMenu);

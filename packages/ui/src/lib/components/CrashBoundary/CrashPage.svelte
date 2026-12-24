@@ -9,4 +9,4 @@
   let { error, reset }: { error: unknown; reset: () => void } = $props();
 </script>
 
-<ErrorPage {error} alert inline status={null} title={t().crash.message} message={DEV ? (error as Error)?.message : t().crash.message} onretry={reset} retryLabel={t().crash.retry} hideActions />
+<ErrorPage {error} alert inline status={null} title={t().crash.message} message={DEV ? (error as Error)?.message : undefined} onretry={reset} retryLabel={t().crash.retry} hideActions />

@@ -7,6 +7,7 @@ import {
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import AccountChildren from "./AccountChildren.test.svelte";
 import AccountMenu from "./AccountMenu.svelte";
 
 const items = [
@@ -80,5 +81,30 @@ describe("AccountMenu panel (#2585)", () => {
 		const { panel } = await open({ onNavigate });
 		await press(panel.querySelector<HTMLElement>("[data-row]")!, "?");
 		expect(onNavigate).toHaveBeenCalledWith("/help");
+	});
+});
+
+describe("AccountMenu children written for 5.2.0", () => {
+	it("are drawn, reached by the arrows, picked by Enter and close the panel", async () => {
+		const onpick = mock();
+		const { container } = render(AccountChildren, { onpick });
+		await click(container.querySelector<HTMLButtonElement>(".ca-account-menu__trigger")!);
+		const rows = await until(() => {
+			const found = [
+				...document.querySelectorAll<HTMLElement>(".ca-account-menu__extra [role=menuitem]"),
+			];
+			return found.length === 2 && found[0].tabIndex === 0 ? found : undefined;
+		});
+		expect(await checkA11y(document.body)).toHaveNoViolations();
+		const settings = [...document.querySelectorAll<HTMLElement>("[data-row]")].find((r) =>
+			r.textContent?.includes("Settings")
+		)!;
+		settings.focus();
+		await press(settings, "ArrowDown");
+		expect(document.activeElement).toBe(rows[0]);
+		await press(rows[0], "ArrowDown");
+		await press(rows[1], "Enter");
+		expect(onpick).toHaveBeenCalledWith("Switch team");
+		await until(() => document.querySelector("dialog")?.dataset.state !== "open");
 	});
 });

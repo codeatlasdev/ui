@@ -1,7 +1,9 @@
 <script lang="ts">
   import './account-menu.css';
   import { LogOut } from '@lucide/svelte';
-  import { tick } from 'svelte';
+  import { setContext, tick } from 'svelte';
+  import { MENU_CONTEXT } from '../DropdownMenu/menu-context.js';
+  import { menuRows } from './menu-rows.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { accountMenu } from '../../i18n/groups/accountMenu.js';
   import { announce } from '../../utils/announce.js';
@@ -24,6 +26,9 @@
     /** Opened by the keyboard: the header takes the focus. */
     focusHeader?: boolean;
   } = $props();
+
+  // 5.2.0 apps pass `DropdownMenuItem`s as `children`: picking one closes the panel as it closed the menu.
+  setContext(MENU_CONTEXT, { close: () => close(), closeAll: () => close() });
 
   let panel = $state<HTMLElement>();
   let asking = $state(false);
@@ -88,6 +93,10 @@
       void stay();
       return;
     }
+    if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).matches('[role^=menuitem]')) {
+      e.preventDefault();
+      return void (e.target as HTMLElement).click();
+    }
     if (moveRow(e, panel) || e.metaKey || e.ctrlKey || e.altKey || (e.target as Element).matches('input, textarea')) return;
     const item = items.find((i) => i.shortcut?.toLowerCase() === e.key.toLowerCase());
     if (!item) return;
@@ -121,17 +130,21 @@
   bind:this={panel}
   class="ca-account-menu__panel"
   role="presentation"
+  {@attach (node) => void node.classList.toggle('ca-account-menu__sheet', !!node.closest('.ca-sheet'))}
   onpointerover={follow}
   onfocusin={follow}
   onpointerleave={() => (mark = null)}
 >
-  {#if mark}
-    <div class="ca-account-menu__highlight" aria-hidden="true" style="--ca-account-menu-mark-y:{mark.top}px;--ca-account-menu-mark-h:{mark.height}px"></div>
-  {/if}
+  <div
+    class="ca-account-menu__highlight"
+    aria-hidden="true"
+    data-shown={mark ? '' : undefined}
+    style="--ca-account-menu-mark-y:{mark?.top ?? 0}px;--ca-account-menu-mark-h:{mark?.height ?? 0}px"
+  ></div>
   {#if headerHref}
-    <a class="ca-account-menu__identity" href={headerHref} data-row="" onclick={link} {@attach header}>{@render identity()}</a>
+    <a class="ca-account-menu__identity ca-account-menu__head" href={headerHref} data-row="" onclick={link} {@attach header}>{@render identity()}</a>
   {:else}
-    <div class="ca-account-menu__identity" tabindex="-1" {@attach header}>{@render identity()}</div>
+    <div class="ca-account-menu__identity ca-account-menu__head" tabindex="-1" {@attach header}>{@render identity()}</div>
   {/if}
 
   <AccountPickers bind:presence />
@@ -162,7 +175,9 @@
       {/each}
     </ul>
   {/if}
-  {@render children?.()}
+  {#if children}
+    <div class="ca-account-menu__extra" {@attach menuRows(t().accountMenu.title)}>{@render children()}</div>
+  {/if}
 
   <AccountPickers {theme} {density} />
 

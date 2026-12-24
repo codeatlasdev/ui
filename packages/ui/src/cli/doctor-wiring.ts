@@ -1,7 +1,8 @@
-// The `doctor` checks of how the kit is wired into a Vite app: the theme plugin, the CSS import, the SvelteKit hook,
-// the viewport meta and the root font size.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+// The `doctor` checks of how the kit is wired into a Vite app: the theme plugin, the CSS import, the SvelteKit hook,
+// the viewport meta and the root font size.
+import { workerFindings } from "./doctor-worker.ts";
 import type { Finding } from "./doctor.ts";
 import { workspaceApps } from "./init-workspace.ts";
 import { lineOf, relPosix } from "./paths.ts";
@@ -64,7 +65,7 @@ export function hookFindings(root: string): Finding[] {
 				file: "src/hooks.server.ts",
 			});
 	}
-	return out;
+	return out.concat(workerFindings(root));
 }
 
 export function viewportFinding(root: string): Finding[] {

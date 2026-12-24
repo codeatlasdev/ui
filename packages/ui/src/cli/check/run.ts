@@ -5,6 +5,7 @@ import { isKitPackage } from "../native-control.ts";
 import { isHiddenOrVendor, relPosix, walkFiles } from "../paths.ts";
 import type { Catalog } from "./catalog.ts";
 import { setsLanguage } from "./formatter-locale.ts";
+import { navRouteFindings } from "./nav-routes.ts";
 import { sheetImports } from "./sheets.ts";
 import { type CheckOptions, checkSource, ParseError } from "./source.ts";
 import { declaredTokens } from "./styling.ts";
@@ -125,6 +126,11 @@ export function runCheck(
 				});
 			else result.errors.push({ file, message: (e as Error).message });
 		}
+	}
+	// The menu against the pages: the whole app's question, asked when a route is among what is checked.
+	if (result.files.some((f) => f.startsWith("src/routes/"))) {
+		const all = projectFiles(cwd, git, IMPORTING).map((f) => resolve(cwd, f));
+		result.findings.push(...navRouteFindings(cwd, all.length ? all : collect(cwd, IMPORTING)));
 	}
 	return result;
 }

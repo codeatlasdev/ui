@@ -31,7 +31,7 @@
   .ca-sheet__body .ca-account-menu__panel {
     width: auto;
   }
-  /* One highlight follows the pointer and the keyboard. */
+  /* One highlight follows the pointer and the keyboard: it slides and fades, nothing else moves. */
   .ca-account-menu__highlight {
     position: absolute;
     inset-inline: 0;
@@ -41,17 +41,67 @@
     border-radius: var(--ca-radius-md);
     background: var(--ca-action-hover);
     pointer-events: none;
+    opacity: 0;
     transition:
       translate var(--ca-duration-fast) var(--ca-ease-standard),
-      height var(--ca-paint-fast) var(--ca-ease-standard);
+      opacity var(--ca-duration-fast) var(--ca-ease-standard);
   }
+  .ca-account-menu__highlight[data-shown] {
+    opacity: 1;
+  }
+
+  /* The desktop panel grows from the avatar (`transform-origin` set on open) and leaves faster than it came. */
+  .ca-popover-content.ca-account-menu__popover {
+    --ca-account-menu-exit: 110ms;
+  }
+  .ca-popover-content.ca-account-menu__popover[data-state="open"] {
+    animation: ca-account-menu-grow var(--ca-enter-base) var(--ca-ease-decelerate);
+  }
+  .ca-popover-content.ca-account-menu__popover[data-state="closed"] {
+    animation: ca-account-menu-leave var(--ca-account-menu-exit) var(--ca-ease-standard) both;
+  }
+  @keyframes ca-account-menu-grow {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes ca-account-menu-leave {
+    to {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  @keyframes ca-account-menu-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ca-account-menu-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* Reduced motion and performance mode: nothing moves, opacity only. */
   @media (prefers-reduced-motion: reduce) {
     .ca-account-menu__highlight {
       transition: none;
     }
+    .ca-popover-content.ca-account-menu__popover[data-state="open"] {
+      animation: ca-account-menu-fade var(--ca-account-menu-exit) linear;
+    }
+    .ca-popover-content.ca-account-menu__popover[data-state="closed"] {
+      animation: ca-account-menu-fade-out var(--ca-account-menu-exit) linear both;
+    }
   }
   [data-ca-perf="low"] .ca-account-menu__highlight {
     transition: none;
+  }
+  [data-ca-perf="low"] .ca-popover-content.ca-account-menu__popover[data-state="open"] {
+    animation: ca-account-menu-fade var(--ca-account-menu-exit) linear;
+  }
+  [data-ca-perf="low"] .ca-popover-content.ca-account-menu__popover[data-state="closed"] {
+    animation: ca-account-menu-fade-out var(--ca-account-menu-exit) linear both;
   }
 
   .ca-account-menu__identity {

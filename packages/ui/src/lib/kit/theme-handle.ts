@@ -25,6 +25,8 @@ import {
 } from "../integrations/head/theme-script.js";
 import { setThemeDefaults } from "../stores/theme-defaults.js";
 import { defineTheme } from "../theme/define.js";
+import { allowHash, allowInMeta, inlineHash } from "./csp-hash.js";
+import { DEV_STYLES_SCRIPT } from "./dev-styles.js";
 import { applyRouteTheme, resolveRouteTheme, type ThemeHandleOptions } from "./theme-route.js";
 
 // `Handle` lives in "@sveltejs/kit" on Kit 2 and in "@sveltejs/kit/hooks" on Kit 3;
@@ -72,12 +74,13 @@ export function caThemeHandle(
 	options: ThemeOptions = {},
 	{ routes }: ThemeHandleOptions = {}
 ): Handle {
-	const head = themeHead(options);
+	const head = themeHead(options) + (DEV ? DEV_STYLES_SCRIPT : "");
 	// The server-side `colorScheme` starts from this theme (#729).
 	setThemeDefaults(options);
 	const known = defineTheme(options).known;
-	return ({ event, resolve }) =>
-		resolve(event, {
+	return async ({ event, resolve }) => {
+		let hash: string | undefined;
+		const response = await resolve(event, {
 			transformPageChunk: ({ html, done }) => {
 				if (done && DEV)
 					HEAD_CHECKS.forEach((check, i) => {
@@ -94,11 +97,24 @@ export function caThemeHandle(
 				const nonce = SCRIPT_NONCE.exec(page)?.[1];
 				if (nonce)
 					page = page.replace(SHELL_SCRIPT_TAG, `<script nonce="${nonce}" data-ca-shell-script`);
-				if (page.includes(CA_THEME_MARKER)) return page;
-				return headFirst(
-					page,
-					nonce ? head.replace(/<(script|style)\b/g, `<$1 nonce="${nonce}"`) : head
-				);
+
+				const finish = (page: string) =>
+					page.includes(CA_THEME_MARKER)
+						? page
+						: headFirst(
+								page,
+								nonce ? head.replace(/<(script|style)\b/g, `<$1 nonce="${nonce}"`) : head
+							);
+				if (nonce || !page.includes(SHELL_SCRIPT_TAG)) return finish(page);
+				// Only a page with the shell's script and no nonce waits for its hash (a promise Kit accepts).
+				return inlineHash(page, SHELL_SCRIPT_TAG).then((found) => {
+					hash = found;
+					return finish(found ? allowInMeta(page, found) : page);
+				});
 			},
 		});
+		const policy = hash && response.headers.get("content-security-policy");
+		if (policy) response.headers.set("content-security-policy", allowHash(policy, hash as string));
+		return response;
+	};
 }

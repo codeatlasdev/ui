@@ -39,6 +39,20 @@
   let confirmOpen = $state(false);
   let byKey = $state(false);
   const close = () => (open = false);
+
+  /** The panel grows from the avatar: its transform origin is the trigger's centre, in the panel's own box. */
+  function fromTrigger(node: HTMLElement) {
+    const surface = node.closest<HTMLElement>('.ca-popover-content');
+    const trigger = avatar;
+    if (!surface || !trigger) return;
+    const frame = requestAnimationFrame(() => {
+      const at = trigger.getBoundingClientRect();
+      // `offset*`, not the rect: the entrance is already scaling the box.
+      surface.style.transformOrigin = `${at.x + at.width / 2 - surface.offsetLeft}px ${at.y + at.height / 2 - surface.offsetTop}px`;
+    });
+    return () => cancelAnimationFrame(frame);
+  }
+  let avatar: HTMLElement | undefined;
 </script>
 
 <!-- The initials are drawn by CSS, not text: text inside the button joins its visible label, which the name ("Account of Ana Lima") cannot contain (axe label-content-name-mismatch). -->
@@ -51,12 +65,14 @@
     aria-label={label}
     {...props}
     onclick={(e) => {
+      avatar = e.currentTarget;
       byKey = e.detail === 0;
       (props.onclick as (e: MouseEvent) => void)(e);
     }}
     onkeydown={(e) => {
       if (e.key !== 'ArrowDown') return;
       e.preventDefault();
+      avatar = e.currentTarget;
       byKey = true;
       if (!open) (props.onclick as (e: MouseEvent) => void)(new MouseEvent('click'));
     }}
@@ -66,7 +82,9 @@
 {/snippet}
 
 {#snippet panel()}
-  <AccountPanel {...rest} bind:presence {close} onconfirm={() => (confirmOpen = true)} focusHeader={byKey} />
+  <div {@attach fromTrigger}>
+    <AccountPanel {...rest} bind:presence {close} onconfirm={() => (confirmOpen = true)} focusHeader={byKey} />
+  </div>
 {/snippet}
 
 {#if layout === 'sheet'}

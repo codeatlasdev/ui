@@ -66,7 +66,8 @@
       const primary = primaryOf(overflowItems(el));
       const next = layoutOverflow(el, {
         trigger: el.querySelector<HTMLElement>(':scope > .ca-page-shell__more'),
-        pinned: (i) => i === primary,
+        // What opens a popup of its own stays: folded, it would open anchored to a hidden button.
+        pinned: (i) => i === primary || has(i, '[aria-haspopup]'),
         max: others(),
         previous: untrack(() => moved),
       });

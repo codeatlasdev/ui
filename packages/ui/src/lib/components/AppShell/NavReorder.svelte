@@ -19,7 +19,7 @@
   }
 </script>
 
-{#snippet grip()}<GripVertical size={14} aria-hidden="true" />{/snippet}
+{#snippet icon()}<GripVertical size={14} aria-hidden="true" />{/snippet}
 
 <DndLayer {dnd} />
 <div
@@ -34,6 +34,6 @@
   }))}
 >
   {#each items as item (item.id)}
-    <PanelNavItem {item} isActive={isActive(item)} href={item.path} {grip} describedby={dnd.instructionsId} />
+    <PanelNavItem {item} isActive={isActive(item)} href={item.path} grip gripIcon={icon} describedby={dnd.instructionsId} />
   {/each}
 </div>

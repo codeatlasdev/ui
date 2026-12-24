@@ -14,8 +14,11 @@ export function thumbBox(
 	const el = segments(track)[index];
 	if (!el) return null;
 	const box = el.getBoundingClientRect();
-	const left = box.left - track.getBoundingClientRect().left - track.clientLeft + track.scrollLeft;
-	return { left, width: box.width };
+	const outer = track.getBoundingClientRect();
+	// A panel still scaling in (a popover growing from its trigger) scales the rects: back to layout pixels.
+	const scale = (track.offsetWidth && outer.width / track.offsetWidth) || 1;
+	const left = (box.left - outer.left) / scale - track.clientLeft + track.scrollLeft;
+	return { left, width: box.width / scale };
 }
 
 /** Scrolls a track wider than its box so segment `index` is inside it, without moving the page (#1051). */

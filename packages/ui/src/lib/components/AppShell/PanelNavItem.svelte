@@ -19,14 +19,15 @@
     item:     NavItem;
     isActive: boolean;
     href:     string;
-    /** The icon of the drag grip (the list this row sits in is reorderable): `NavReorder` passes it. */
-    grip?:    Snippet;
+    /** Adds the drag grip (a reorderable list); `gripIcon` draws it, else dots. */
+    grip?:    boolean;
+    gripIcon?: Snippet;
     /** `id` of the node that describes the keyboard drag (`dnd.instructionsId`). */
     describedby?: string;
     class?:   string;
   }
 
-  let { item, isActive, href, grip, describedby, class: className = '', ...rest }: Props = $props();
+  let { item, isActive, href, grip, gripIcon, describedby, class: className = '', ...rest }: Props = $props();
 
   const uid = $props.id();
 
@@ -39,7 +40,7 @@
   so those are siblings of the <a>. The <a> fills the row and carries the name and aria-current.
 -->
 <div {...rest}
-  class={['ca-nav-item', className, { 'ca-nav-item--active': isActive, 'ca-nav-item--grip': !!grip }]}
+  class={['ca-nav-item', className, { 'ca-nav-item--active': isActive, 'ca-nav-item--grip': grip }]}
   data-dnd-item={grip ? item.id : undefined}
 >
   {#if isActive}
@@ -52,7 +53,7 @@
       aria-label={t().appShell.moveItem(item.label)}
       aria-describedby={describedby}
     >
-      {@render grip()}
+      {@render gripIcon?.()}
     </button>
   {/if}
   <a
@@ -152,8 +153,8 @@
       padding-inline-start: var(--ca-space-1);
     }
     .ca-nav-item__link, .ca-nav-item__grip { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
-
     /* Grip (reorderable list) and the "…" actions button: revealed on hover/focus, always on touch */
+    .ca-nav-item__grip:empty::before { content: '⠿'; }
     .ca-nav-item__grip {
       flex-shrink: 0;
       display: inline-flex;
@@ -188,7 +189,6 @@
       .ca-nav-item__grip,
       .ca-nav-item__actions { opacity: 1; }
     }
-
     /* Left pip, only on active */
     .ca-nav-item__pip {
       position: absolute;

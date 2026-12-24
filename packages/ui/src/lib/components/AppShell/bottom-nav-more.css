@@ -56,7 +56,7 @@
     color: var(--ca-text-secondary);
   }
 
-  .ca-bottom-nav__more {
+  .ca-bottom-nav__dialog .ca-bottom-nav__more {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--ca-bottom-nav-more-min), 1fr));
     gap: var(--ca-space-2);
@@ -65,12 +65,12 @@
     list-style: none;
   }
   /* A group of the "More" list starts on its own row, under a hairline. */
-  .ca-bottom-nav__more-li--group-start {
+  .ca-bottom-nav__dialog .ca-bottom-nav__more-li--group-start {
     grid-column-start: 1;
     padding-top: var(--ca-space-2);
     box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
   }
-  .ca-bottom-nav__more-btn {
+  .ca-bottom-nav__dialog .ca-bottom-nav__more-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -88,14 +88,14 @@
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  .ca-bottom-nav__more-btn--active {
+  .ca-bottom-nav__dialog .ca-bottom-nav__more-btn--active {
     background: var(--ca-action-selected);
   }
-  .ca-bottom-nav__more-icon {
+  .ca-bottom-nav__dialog .ca-bottom-nav__more-icon {
     position: relative;
     display: flex;
   }
-  .ca-bottom-nav__more-extra {
+  .ca-bottom-nav__dialog .ca-bottom-nav__more-extra {
     margin-top: var(--ca-space-3);
     padding-top: var(--ca-space-3);
     border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
