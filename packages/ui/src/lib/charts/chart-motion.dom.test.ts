@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, spyOn } from "bun:test";
 import { recordCharts } from "../../../tests/_helpers/dom-layer/charts.ts";
 import { render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { colorScheme } from "../stores/color-scheme.svelte.ts";
 import { reducedMotion } from "../stores/reduced-motion.svelte.ts";
 import BarChart from "./BarChart.svelte";
 import FunnelChart from "./FunnelChart.svelte";
@@ -33,6 +34,17 @@ describe("chart motion (#2381)", () => {
 		expect((await draw(BarChart, bars)).animation).toBe(true);
 		m.query.dispatchEvent(Object.assign(new Event("change"), { matches: true }));
 		await charts.last((o) => o.animation === false);
+	});
+
+	it("repaints still when only the theme turned, and moves again with new data", async () => {
+		const view = render(BarChart, bars);
+		expect((await charts.last()).animation).toBe(true);
+		charts.reset();
+		colorScheme.setPreference(colorScheme.isDark ? "light" : "dark");
+		expect((await charts.last()).animation).toBe(false);
+		charts.reset();
+		await view.rerender({ ...bars, series: [{ name: "S", data: [2] }] });
+		expect((await charts.last()).animation).toBe(true);
 	});
 
 	it("draws still with animate={false}, in every family", async () => {

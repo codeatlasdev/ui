@@ -33,6 +33,12 @@
 	}
 }
 
+/* ── A press that waits for its script (lib/early-press.ts) ───────────── */
+:where(astro-island[ssr]) button[aria-busy="true"] {
+	opacity: var(--site-press-tone);
+	cursor: progress;
+}
+
 /* ── Light ────────────────────────────────────────────────────────────── */
 /* A band as wide as the screen that fades out above and below. Drawn outside the box: it takes no room and adds no scroll. */
 .lit {

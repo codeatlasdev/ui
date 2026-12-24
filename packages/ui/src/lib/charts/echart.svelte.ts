@@ -1,6 +1,7 @@
 // ─── The ECharts instance of one chart: load, paint, keep painted, dispose ────────────────────────────
 import type { ECharts, EChartsOption } from "echarts";
 import { onDestroy } from "svelte";
+import { colorScheme } from "../stores/color-scheme.svelte.js";
 import { reducedMotion } from "../stores/reduced-motion.svelte.js";
 import { useCardLegend } from "./card-legend.js";
 import { applyGradients } from "./gradient.js";
@@ -18,12 +19,18 @@ export function useEChart(c: MountedChart): void {
 	let ec: typeof import("echarts/core") | null = null;
 	let ro: ResizeObserver | null = null;
 
+	/** The theme of the last paint. A new theme repaints the same data, so nothing grows again. */
+	let theme = "";
+
 	/** The option as ECharts gets it: `var()` resolved on this element (or the scope that does not hold it), then the area fills. */
 	function painted(): EChartsOption {
 		const container = c.container();
 		const el = scope.el && !scope.el.contains(container) ? scope.el : container;
 		const resolved = resolveColors(withoutCardLegend(c.option()), el);
-		const still = !c.animate() || reducedMotion.value;
+		const now = `${colorScheme.resolved} ${colorScheme.preset} ${colorScheme.style}`;
+		const turned = theme !== "" && theme !== now;
+		theme = now;
+		const still = turned || !c.animate() || reducedMotion.value;
 		const moved = { ...resolved, animation: !still };
 		const gradient = c.gradientSeries();
 		return gradient.length
