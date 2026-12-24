@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { tick } from "svelte";
+import { stubPopoverApi } from "../../../tests/_helpers/dom-layer/popover.ts";
 import {
 	allByRole,
 	byRole,
@@ -180,11 +181,9 @@ describe("sources (#2479)", () => {
 });
 
 describe("ask about (#2481)", () => {
-	const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+	stubPopoverApi();
 
 	it("queues behind a running answer instead of interrupting it", async () => {
-		proto.showPopover ??= () => {};
-		proto.hidePopover ??= () => {};
 		const chat = createAgentChat({ agent: mockAgent({ long: [hold()], "*": [say("a")] }) });
 		chat.send("long");
 		await until(() => chat.status !== "ready");

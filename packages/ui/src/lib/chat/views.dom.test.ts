@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { tick } from "svelte";
+import { stubPopoverApi } from "../../../tests/_helpers/dom-layer/popover.ts";
 import {
 	byRole,
 	checkA11y,
@@ -16,19 +17,7 @@ import { until } from "./helpers.test.svelte.js";
 import { callTool, fail, mockAgent, reason, say } from "./testing/index.js";
 import { defineChatTool } from "./tools.js";
 
-// happy-dom has no popover API.
-const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-const had = proto.showPopover;
-beforeAll(() => {
-	proto.showPopover ??= () => {};
-	proto.hidePopover ??= () => {};
-});
-afterAll(() => {
-	if (!had) {
-		delete proto.showPopover;
-		delete proto.hidePopover;
-	}
-});
+stubPopoverApi();
 
 const refund = defineChatTool({
 	name: "refund",

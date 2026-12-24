@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import type { Component } from "svelte";
+import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
 import { render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Combobox from "../Combobox/Combobox.svelte";
 import DateField from "../Date/DateField.svelte";
@@ -18,11 +19,9 @@ let sheet: HTMLStyleElement;
 beforeAll(() => {
 	sheet = document.head.appendChild(document.createElement("style"));
 	sheet.textContent = base;
-	const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-	proto.showPopover ??= () => {};
-	proto.hidePopover ??= () => {};
 });
 afterAll(() => sheet.remove());
+stubPopoverApi();
 
 const options = [{ value: "a", label: "Alpha" }];
 const fields: [string, Component<any>, Record<string, unknown>][] = [
