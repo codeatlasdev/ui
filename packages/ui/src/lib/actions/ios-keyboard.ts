@@ -4,19 +4,13 @@ import { takesKeys } from "../stores/keyboard-detector.js";
 /** A finger that moved this far was scrolling. */
 const TAP = 10;
 
+/** A screen at least this tall keeps a header, a field and some content over the keyboard. */
+const ROOMY = 480;
+
 /** The field being focused now, by a tap or hidden from iOS: shared, since a pane and a layer around it both listen. */
 let own: HTMLElement | undefined;
 
 const keyboardOpen = () => document.documentElement.hasAttribute("data-ca-keyboard");
-
-/** The text field an event is about, unless it has the focus already. */
-function fieldOf(target: EventTarget | null): HTMLElement | null {
-	const field =
-		target instanceof Element
-			? target.closest<HTMLElement>("input,textarea,[contenteditable]")
-			: null;
-	return takesKeys(field) ? field : null;
-}
 
 /**
  * iOS pans the page to a field it focuses itself, so the header of a full-screen pane left the screen and slid back.
@@ -26,6 +20,12 @@ function fieldOf(target: EventTarget | null): HTMLElement | null {
  */
 export function keepPageStill(node: HTMLElement, signal: AbortSignal): void {
 	let from: Touch | undefined;
+	/** The text field an event is about. A phone on its side has room for the field alone: in a pane that shares the screen
+	 *  with bars, iOS brings it up (#2872). */
+	const held = ({ target }: Event) => {
+		const field = (target as Element).closest<HTMLElement>("input,textarea,[contenteditable]");
+		return takesKeys(field) && (innerHeight >= ROOMY || node.matches(":modal")) ? field : null;
+	};
 
 	node.addEventListener("touchstart", (e) => (from = e.changedTouches[0]), {
 		passive: true,
@@ -34,9 +34,9 @@ export function keepPageStill(node: HTMLElement, signal: AbortSignal): void {
 	node.addEventListener(
 		"touchend",
 		(e) => {
-			const to = e.changedTouches[0];
-			const field = fieldOf(e.target);
-			if (!from || !to || !field || field === document.activeElement) return;
+			const to = e.changedTouches[0] as Touch;
+			const field = held(e);
+			if (!from || !field || field === document.activeElement) return;
 			if (Math.hypot(to.clientX - from.clientX, to.clientY - from.clientY) >= TAP) return;
 			own = field;
 			field.focus({ preventScroll: true });
@@ -48,7 +48,7 @@ export function keepPageStill(node: HTMLElement, signal: AbortSignal): void {
 	node.addEventListener(
 		"focusin",
 		(e) => {
-			const field = fieldOf(e.target);
+			const field = held(e);
 			if (!field || field === own || keyboardOpen()) return;
 			own = field;
 			const { opacity } = field.style;

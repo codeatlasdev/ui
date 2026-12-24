@@ -7,7 +7,9 @@
     .ca-agent-chat__side { display: none; }
     .ca-agent-chat__main { display: flex; flex: 1; flex-direction: column; min-block-size: 0; min-inline-size: 0; }
     .ca-agent-chat__header { display: flex; align-items: center; gap: var(--ca-space-2); padding: var(--ca-space-2) var(--ca-space-3); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
-    .ca-agent-chat__header[data-top] { padding-block-start: calc(var(--ca-space-2) + var(--ca-safe-top)); }
+    /* An installed app on an iPhone pans the page to the field: the chat follows the part that is seen (#2872). */
+    :root[data-ca-keyboard] .ca-agent-chat__main[data-top] { padding-block-start: var(--ca-app-top, 0px); }
+    .ca-agent-chat__main[data-top] > .ca-agent-chat__header { padding-block-start: calc(var(--ca-space-2) + var(--ca-safe-top)); }
     /* Landscape with the keyboard open: the few lines left belong to what is being typed (#2870). */
     @media (max-height: 239.98px) { :root[data-ca-keyboard] .ca-agent-chat__header { display: none; } }
     .ca-agent-chat__title { flex: 1; min-inline-size: 0; margin: 0; overflow: hidden; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }

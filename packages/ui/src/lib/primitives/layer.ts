@@ -264,6 +264,8 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 	let acquireModal: (() => void) | undefined;
 	let releaseModal: (() => void) | undefined;
 
+	/** A press that dismisses starts on the scrim too: a drag from the panel onto it does not. */
+	let downOnScrim = false;
 	const entry: Entry = {
 		node: el,
 		kind,
@@ -275,7 +277,10 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 				options.onDismiss?.("escape");
 				return;
 			}
-			if (options.outside === false || kind === "modal") return;
+			// Only the layer on top is asked: a press that closes a list does not close the sheet under it too (#2872).
+			if (kind === "modal")
+				return void (downOnScrim = type === "pointerdown" && onScrim(el, e as MouseEvent));
+			if (options.outside === false) return;
 			if (type === "focusin" && !options.focusOutside) return;
 			if (isInside(el, options, e.target)) return;
 			options.onDismiss?.(type === "pointerdown" ? "outside" : "focus-outside");
@@ -345,22 +350,15 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 		// nested popover). The native `cancel` that follows must only be stopped: letting it through would
 		// close() the element and skip the exit animation, and reporting it too would dismiss twice.
 		const onCancel = (e: Event) => e.preventDefault();
-		// Require the press to start on the scrim too: a drag from the panel onto it must not dismiss.
-		let downOnScrim = false;
-		const onDown = (e: PointerEvent) => {
-			downOnScrim = onScrim(dialog, e);
-		};
 		const onClick = (e: MouseEvent) => {
 			const hit = downOnScrim && onScrim(dialog, e);
 			downOnScrim = false;
 			if (hit && options.outside !== false) options.onDismiss?.("outside");
 		};
 		dialog.addEventListener("cancel", onCancel);
-		dialog.addEventListener("pointerdown", onDown);
 		dialog.addEventListener("click", onClick);
 		cleanups.push(() => {
 			dialog.removeEventListener("cancel", onCancel);
-			dialog.removeEventListener("pointerdown", onDown);
 			dialog.removeEventListener("click", onClick);
 			if (dialog.open) dialog.close();
 		});
