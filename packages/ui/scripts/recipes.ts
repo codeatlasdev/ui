@@ -22,6 +22,8 @@ export const RECIPE_PAGES: readonly string[] = [
 	"getting-started/admin-list-recipe",
 	"getting-started/map-page-recipe",
 	"getting-started/sign-up-recipe",
+	"getting-started/record-edit-recipe",
+	"getting-started/wizard-settings-recipe",
 	"getting-started/landing-page-recipe",
 	"getting-started/invite-page-recipe",
 	"getting-started/spa-recipe",

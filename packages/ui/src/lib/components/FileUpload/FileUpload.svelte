@@ -86,7 +86,7 @@
     /** The native `<input type="file">`, to read it or click it from your own button (or call `open()`). */
     ref?: HTMLInputElement | null;
     onchange?: (files: File[]) => void;
-    children?: Snippet;
+    /** Your own content of the drop zone, in place of the icon and the hint. */ children?: Snippet;
   }
 
   let {

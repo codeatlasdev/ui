@@ -166,7 +166,7 @@ export const states: RuleTopic = {
 			check:
 				"A message that appears without focus moving (saved, error, loaded) is exposed through a status or alert role.",
 			why: "A screen reader user hears nothing when the page changes silently.",
-			fix: "Call `announce(message, politeness)` (one shared live region) or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once.",
+			fix: "Call `announce()` or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once.",
 			strength: "standard",
 			sources: ["W10"],
 			severity: "warn",

@@ -4,6 +4,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
+  import { routed } from '../../utils/route-link.js';
   import DataTableRowActions from './DataTableRowActions.svelte';
   import { columnLabel, endClass, layoutCard } from './table-cards.js';
   import type { CaTableFeatures, DataTableRowAction } from './table-hook.svelte.js';
@@ -26,9 +27,11 @@
     /** The selection checkbox of the card. */
     select?: Snippet<[Row<CaTableFeatures, TData>]>;
     metaLimit?: number;
+    /** `rowHref`: the card's title is its link. */
+    href?: string;
   }
 
-  let { row, rowProps, actions, actionsLabel, onrun, onsheet, select, metaLimit }: Props = $props();
+  let { row, rowProps, actions, actionsLabel, onrun, onsheet, select, metaLimit, href }: Props = $props();
 
   const cells = $derived(
     row.getVisibleCells().map((cell) => ({ cell, id: cell.column.id, mobile: cell.column.columnDef.meta?.mobile }))
@@ -84,7 +87,7 @@
     <div class="ca-datatable__card-select" data-no-row-click>{@render select(row)}</div>
   {/if}
   {#if layout.title}
-    <div class={['ca-datatable__card-title', layout.title.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span><FlexRender cell={layout.title.cell} /></div>
+    <div class={['ca-datatable__card-title', layout.title.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span>{#if href}<a class="ca-datatable__row-link" {href} onclick={routed()}><FlexRender cell={layout.title.cell} /></a>{:else}<FlexRender cell={layout.title.cell} />{/if}</div>
   {/if}
   {#if layout.subtitle}
     <div class={['ca-datatable__card-subtitle', layout.subtitle.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.subtitle.cell.column)}: </span><FlexRender cell={layout.subtitle.cell} /></div>
@@ -119,6 +122,7 @@
       padding: var(--ca-datatable-card-p, var(--ca-space-3));
       border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
     }
+    .ca-datatable__card :global(.ca-datatable__row-link) { color: inherit; }
     .ca-datatable__card--pressable { -webkit-touch-callout: none; user-select: none; }
     .ca-datatable__card.ca-datatable__row--clickable { cursor: pointer; }
     .ca-datatable__card.ca-datatable__row--clickable:hover { background: var(--ca-action-hover); }

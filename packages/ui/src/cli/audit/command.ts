@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { OPT_IN_DETECTORS as OPT_IN } from "../../lib/testing/detectors/opt-in.ts";
-import type { PartsData } from "../../lib/testing/parts.ts";
 import { findDevUrl, toUrl } from "../dev-url.ts";
 import { auditHint } from "../unreachable.ts";
+import type { AuditArgs, AuditCommandIO } from "./command-types.ts";
 import {
 	type AuditOptions,
 	AuditSetupError,
@@ -10,7 +10,8 @@ import {
 	DEFAULT_SCHEMES,
 	DEFAULT_VIEWPORTS,
 } from "./engine.ts";
-import { exitCodeOf, formatJson, formatText } from "./format.ts";
+import { exitCodeOf, formatText } from "./format.ts";
+import { formatJson } from "./json.ts";
 import type { AuditDetectorName } from "./judge.ts";
 import { formatSarif } from "./sarif.ts";
 import { AUDIT_OPT_IN } from "./scheme-flash.ts";
@@ -18,46 +19,7 @@ import { loadSetup, parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--setup <file>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
-
-export interface AuditArgs {
-	url?: string;
-	routes?: string[];
-	viewports?: string;
-	schemes?: string;
-	format?: string;
-	baseline?: string;
-	out?: string;
-	timeout?: string;
-	json?: boolean;
-	sarif?: boolean;
-	/** Press a few buttons to check that focus stays on them. */
-	tap?: boolean;
-	/** A Playwright storage state file to start every page with. */
-	storageState?: string;
-	/** `Name: value` lines, one per `--header`. */
-	headers?: string[];
-	/** A module whose default export signs in once: `async (page, { url }) => {}`. */
-	login?: string;
-	setup?: string;
-	/** `--cdp`: a running browser; `--chrome`: the executable to start (#2216). */
-	cdp?: string;
-	chrome?: string;
-	/** Runtime findings whose message contains one of these are not reported, one per `--runtime-allow`. */
-	runtimeAllow?: string[];
-	/** `--detectors a,b`: opt-in detectors to run as well (#2122). */
-	detectors?: string;
-}
-
-export interface AuditCommandIO {
-	version: string;
-	parts?: PartsData;
-	cwd?: string;
-	/** Replaces the Playwright launch (tests). */
-	launch?: AuditOptions["launch"];
-	stdout?: (text: string) => void;
-	stderr?: (text: string) => void;
-}
+	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--browser chromium|webkit|both] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--setup <file>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 /** `codeatlas-ui audit`: prints the report and returns the exit code: 0 clean, 2 findings, 1 a route did not render or the audit could not run. */
 export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise<number> {
@@ -92,6 +54,9 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 	const schemes = list(a.schemes);
 	if (schemes && (schemes.length === 0 || schemes.some((s) => s !== "light" && s !== "dark")))
 		return fail(`--schemes must be light, dark or both (default ${DEFAULT_SCHEMES.join(",")})`);
+	const browser = a.browser;
+	if (browser && browser !== "chromium" && browser !== "webkit" && browser !== "both")
+		return fail(`--browser must be chromium, webkit or both, got "${browser}"`);
 	const named = list(a.detectors);
 	const names: readonly string[] = [...OPT_IN, ...AUDIT_OPT_IN];
 	const optIn = (d: string): d is AuditDetectorName => names.includes(d);
@@ -119,6 +84,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			routes: a.routes ?? [],
 			viewports,
 			schemes: schemes as Scheme[] | undefined,
+			browser: browser as AuditOptions["browser"],
 			baseline: a.baseline,
 			out: a.out ?? join(cwd, ".cache", "codeatlas-ui-audit"),
 			parts: io.parts,

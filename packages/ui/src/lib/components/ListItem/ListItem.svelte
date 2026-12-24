@@ -35,7 +35,7 @@
     skeleton?: boolean;
     /** Icon, avatar or status dot. */
     leading?: Snippet;
-    badge?: Snippet;
+    /** A badge after the title. */ badge?: Snippet;
     /** Buttons of this row; on a narrow row they take their own line. */
     actions?: Snippet;
     /** Anything else under the meta line. */

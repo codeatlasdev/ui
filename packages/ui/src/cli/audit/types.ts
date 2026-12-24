@@ -6,6 +6,9 @@ export class AuditSetupError extends Error {}
 
 export type Scheme = "light" | "dark";
 
+/** A browser engine the audit drives. */
+export type Engine = "chromium" | "webkit";
+
 /** A finding of the registry (check, why, fix, measured value) plus where it was seen. */
 export interface AuditFinding extends Omit<RuleFinding, "viewport"> {
 	/** The route as given (`/orders`), or the path of the URL when no route was given. */
@@ -16,6 +19,8 @@ export interface AuditFinding extends Omit<RuleFinding, "viewport"> {
 	viewport: { width: number; height: number };
 	/** What the finding is on, in words that stay when the page around it changes: `button "Save"`. */
 	element?: string;
+	/** The engines it was found in, when the run was not Chromium alone (`--browser`). */
+	browsers?: Engine[];
 	/** Against a baseline: true for a finding that is not in it. Absent without one. */
 	new?: boolean;
 }
@@ -85,6 +90,8 @@ export interface AuditReport {
 	/** Every finding of every rendered route, errors first. */
 	findings: AuditFinding[];
 	baseline?: BaselineInfo;
+	/** The engines of the run, when it was not Chromium alone. */
+	browsers?: Engine[];
 }
 
 /** `render`: the route itself failed (HTTP error, timeout, crash, blank, a state out of reach). `audit`: the route rendered and the audit could not judge it. */

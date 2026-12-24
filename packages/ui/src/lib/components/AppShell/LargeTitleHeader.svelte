@@ -18,12 +18,12 @@
     class?: string;
     /** The bar's title: the page's name, shown in the bar once the `<h1>` has left the screen. */
     title: string;
-    titleSlot?: Snippet;
+    /** Your own title markup, in place of `title`. */ titleSlot?: Snippet;
     /** The bar's `titleAlign` (`MobileHeader`). */
     titleAlign?: 'start' | 'center';
     /** Brand mark before the title. */
     leading?: Snippet;
-    trailing?: Snippet;
+    /** Actions at the end of the bar. */ trailing?: Snippet;
     /** Current path, to look for the new page's `<h1>`; defaults to the one of the enclosing `AppShellLayout`. */
     pathname?: string;
   }

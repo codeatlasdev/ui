@@ -86,7 +86,7 @@ export const actions: RuleTopic = {
 			title: "No alert at start or for an undoable action",
 			check:
 				"No `alertdialog` is open at first paint, and none confirms a common action that can be undone.",
-			why: "An alert on launch interrupts before the person has done anything, and one for an undoable action teaches them to dismiss alerts unread.",
+			why: "An alert on launch or for an undoable action teaches people to dismiss alerts unread.",
 			fix: "Offer undo with a `Toaster` toast; keep `AlertDialog` for an action that cannot be undone.",
 			strength: "guideline",
 			sources: ["H05"],

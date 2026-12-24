@@ -80,7 +80,7 @@
     history?:      boolean;
     class?:        string;
     children?:     Snippet;
-    actions?:      Snippet;
+    /** The footer buttons. */ actions?:      Snippet;
     onOpenChange?: (open: boolean) => void;
     /** Plays `open` and `close` as the dialog opens and closes (a cue name replaces both) when `@codeatlasdev/ui/sound` is on. */
     sound?:        SoundProp;

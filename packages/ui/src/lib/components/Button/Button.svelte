@@ -44,8 +44,8 @@
     target?: string;
     class?: string;
     children?: Snippet;
-    leading?: Snippet;
-    trailing?: Snippet;
+    /** Before the label: an icon. */ leading?: Snippet;
+    /** After the label: an icon or a count. */ trailing?: Snippet;
     /**
      * Marks `trailing` as a keyboard hint (`<Kbd>`): it is hidden below `md` and on touch screens
      * (`pointer: coarse`) and takes no space there, so the button is as wide as its label alone.

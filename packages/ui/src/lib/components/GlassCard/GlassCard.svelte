@@ -36,7 +36,7 @@
      * Omit for a plain paragraph. Only the tag changes, never the look.
      */
     headingLevel?:  HeadingLevel;
-    headerActions?: Snippet;
+    /** Buttons at the end of the header. */ headerActions?: Snippet;
     class?:         string;
     children?:      Snippet;
   }

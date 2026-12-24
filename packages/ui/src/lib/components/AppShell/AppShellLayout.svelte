@@ -178,7 +178,7 @@
      * `data-ca-stage="hidden"` on `<html>` (what `PageFrame mode="page"` does).
      */
     stageVisible?:  boolean;
-    header?:        Snippet;
+    /** The bar above the page content. */ header?:        Snippet;
     /** Logo at the top of the rail or the sidebar and in the mobile header. It gets `{ collapsed }`, true in the 52px rail and beside the page title on a phone: draw the mark only there. */
     brand?:         Snippet<[ShellSlot]>;
     /**

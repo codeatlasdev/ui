@@ -27,7 +27,18 @@ Part of [DataTable](/docs/display/data-table/).
 </script>
 ```
 
-`createCaColumnHelper`, `createCaTable`, `caTableFeatures` and the `CaColumn`, `CaColumnDef`, `CaColumnMeta`, `CaTable`, `CaTableFeatures`, `DataTableCellEdit`, `DataTableReorderEvent`, `DataTableRowAction` and `DataTableDensity` types are exported from the same entry point. `meta.label` is the name shown in the column visibility menu and the label of a value on a phone card (without it the plain-text header, then the column id).
+`createCaColumnHelper`, `createCaTable`, `caTableFeatures` and the `CaColumn`, `CaColumnDef`, `CaColumnMeta`, `CaTable`, `CaTableFeatures`, `DataTableCellEdit`, `DataTableReorderEvent`, `DataTableRowAction`, `DataTableQuery` and `DataTableDensity` types are exported from the same entry point. `meta.label` is the name shown in the column visibility menu and the label of a value on a phone card (without it the plain-text header, then the column id).
+
+A wrapper of your own takes the row type from the same entry; the constraint keeps a wrong `columns` error short:
+
+```svelte
+<script lang="ts" generics="Row extends RowData">
+  import { DataTable, type CaColumnDef, type RowData } from "@codeatlasdev/ui/table";
+  let { columns, rows }: { columns: CaColumnDef<Row>[]; rows: Row[] } = $props();
+</script>
+
+<DataTable {columns} data={rows} persistKey="list" />
+```
 
 <Props for="DataTableToolbar" title="DataTableToolbar props" rows={[
   { name: "table", type: "CaTable<TData>", description: "Table instance from `createCaTable`. Required." },

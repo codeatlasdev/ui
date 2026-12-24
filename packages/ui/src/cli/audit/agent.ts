@@ -29,6 +29,8 @@ export interface AuditScreenInput {
 	/** Attach to a running browser, or the executable to start (#2216). */
 	cdp?: string;
 	chrome?: string;
+	/** The engine to run in; `webkit` and `both` need Playwright's WebKit (#2662). */
+	browser?: "chromium" | "webkit" | "both";
 	/** Runtime findings whose message contains one of these are not reported. */
 	runtimeAllow?: string[];
 	/** Opt-in detectors to run as well (#2122). */
@@ -72,6 +74,7 @@ export async function auditScreen(
 			routes: input.routes,
 			viewports: input.viewports,
 			schemes: input.schemes,
+			browser: input.browser,
 			out,
 			parts: io.parts,
 			session,

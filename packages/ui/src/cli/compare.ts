@@ -142,7 +142,7 @@ export interface CompareOptions {
 	lookup?: ChromeLookup;
 }
 
-export interface PlaywrightLike {
+export interface PlaywrightLike extends Partial<Record<"webkit", { launch(): Promise<unknown> }>> {
 	chromium: { launch(): Promise<CompareBrowser> };
 }
 

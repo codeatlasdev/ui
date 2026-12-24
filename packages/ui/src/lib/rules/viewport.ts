@@ -10,7 +10,7 @@ export const viewport: RuleTopic = {
 			id: "viewport-unit",
 			title: "No literal 100vh in app CSS",
 			check: "No height is written as `100vh`, `100dvh`, `100svh` or `100lvh`.",
-			why: "`vh` is the large viewport: on a phone it is taller than what is visible while the browser bar is out, so content hides under it.",
+			why: "On a phone `vh` is taller than what shows while the browser bar is out, so content hides.",
 			fix: "Use `var(--ca-vh)`, which is the dynamic viewport with a `100vh` fallback.",
 			strength: "guideline",
 			sources: ["M01"],

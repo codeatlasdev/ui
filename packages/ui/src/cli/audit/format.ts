@@ -1,4 +1,4 @@
-import { groupFindings, where } from "./group.ts";
+import { engines, groupFindings, many, where } from "./group.ts";
 import { ignoredLines } from "./ignored.ts";
 import { notesOf } from "./notes.ts";
 import type { AuditReport, RouteReport } from "./types.ts";
@@ -31,6 +31,10 @@ function summary(report: AuditReport): string {
 		`${problems.length} finding${problems.length === 1 ? "" : "s"} (${errors} error${errors === 1 ? "" : "s"}, ${warns} warning${warns === 1 ? "" : "s"})`,
 		`${report.routes.length} route${report.routes.length === 1 ? "" : "s"}`,
 	];
+	if (report.browsers)
+		parts.push(
+			`in ${report.browsers.map((b) => (b === "webkit" ? "WebKit" : "Chromium")).join(" and ")}`
+		);
 	if (unrendered) parts.push(`${unrendered} could not render`);
 	if (unaudited) parts.push(`${unaudited} could not be audited`);
 	if (report.baseline?.mode === "compared") {
@@ -65,8 +69,10 @@ export function formatText(report: AuditReport): string {
 		for (const g of groupFindings(r.findings)) {
 			const f = g.first;
 			lines.push(
-				`  ${where(f)}  ${f.severity}  ${f.rule}  at ${g.seen.join(", ")}${g.new ? "  NEW" : ""}`
+				`  ${where(f)}  ${f.severity}  ${f.rule}  at ${g.seen.join(", ")}${engines(g)}${g.new ? "  NEW" : ""}`
 			);
+			const on = many(g);
+			if (on) lines.push(`    ${on}`);
 			lines.push(`    ${f.measured}${f.source && f.selector ? ` (${f.selector})` : ""}`);
 			lines.push(`    Fix: ${f.fix}`);
 		}
@@ -77,31 +83,36 @@ export function formatText(report: AuditReport): string {
 	return lines.join("\n");
 }
 
-export const formatJson = (report: AuditReport): string => JSON.stringify(report, null, 2);
-
 /**
  * The findings in action language for an agent: one block per defect (rule, where, measured, fix), errors first,
- * cut between blocks at `cap` characters with the count of what is left (it is in `report.json`).
+ * every rule of every route before a second block of one, cut between blocks at `cap` characters with the count of
+ * what is left (it is in `report.json`).
  */
 export function formatAction(report: AuditReport, cap: number): string {
 	const head: string[] = [];
 	for (const r of report.routes)
 		if (stopped(r)) head.push(`${label(r)} ${stopped(r)}. Nothing on it was judged.`);
 	const blocks: string[] = [];
+	const more: string[] = [];
 	for (const r of report.routes) {
 		if (stopped(r)) continue;
+		const rules = new Set<string>();
 		for (const g of groupFindings(r.findings)) {
 			const f = g.first;
-			blocks.push(
+			const on = many(g);
+			(rules.has(f.rule) ? more : blocks).push(
 				[
-					`[${f.severity}] ${f.rule}${g.new ? " (NEW)" : ""} on ${label(r)} at ${g.seen.join(", ")}`,
+					`[${f.severity}] ${f.rule}${g.new ? " (NEW)" : ""} on ${label(r)} at ${g.seen.join(", ")}${engines(g)}`,
 					`  Where: ${where(f)}${f.source && f.selector ? ` (${f.selector})` : ""}`,
+					...(on ? [`  On: ${on}`] : []),
 					`  Found: ${f.measured}`,
 					`  Fix: ${f.fix}`,
 				].join("\n")
 			);
+			rules.add(f.rule);
 		}
 	}
+	blocks.push(...more);
 	const clean = report.routes.filter((r) => !stopped(r) && r.findings.length === 0).map(label);
 	const out = [...head, summary(report)];
 	const excused = ignoredLines(report);

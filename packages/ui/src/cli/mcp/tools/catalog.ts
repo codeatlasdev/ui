@@ -68,7 +68,7 @@ export function registerCatalogTools(server: McpServer): void {
 		"get_component",
 		{
 			description:
-				"Full API of one component: import path, props (type, default, bindable, docs), snippets and `styling` (stable ca-* parts, scoped variables, data attributes; see list_parts). A deprecated component carries a `deprecated` field with its replacement. Name is case-insensitive.",
+				"Full API of one component: import path, props (type, default, bindable, docs), `snippets` (listed apart from `props`: what goes between the tags), `methods` (called through `bind:this`), `requires` (tokens a host without the library's stylesheet sets) and `styling` (stable ca-* parts, scoped variables, data attributes; see list_parts). A deprecated component carries a `deprecated` field with its replacement. Name is case-insensitive.",
 			inputSchema: args({ name: z.string() }),
 		},
 		({ name }) => {

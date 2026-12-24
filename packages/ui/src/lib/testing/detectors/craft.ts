@@ -18,6 +18,7 @@
  * | `lone-action` | a phone's first row under the bar that is one small button (#2416) |
  * | `stacked-fields` | filters stacked at full width on a wide screen (#2609) |
  * | `pane-gutter` | content glued to an edge of its pane, or past the window, on a wide screen (#2607) |
+ * | `frame` | needless, phantom and double scroll, a crowded header, an empty runaway column (#2823) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -54,6 +55,7 @@ const IN_PAGE: (() => Promise<{ craftInPage: () => Finding[]; setup?: () => void
 	() => import("./lone-action.js"),
 	() => import("./stacked-fields.js"),
 	() => import("./pane-gutter.js"),
+	() => import("./frame.js"),
 ];
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
@@ -68,9 +70,9 @@ export async function detectCraft(
 	await run((await import("./selector.js")).installSelector);
 	const out: Finding[] = [];
 	for (const name of only) {
-		const m = await IN_PAGE[known.indexOf(name)]();
-		if (m.setup) await run(m.setup);
-		out.push(...(await run(m.craftInPage)));
+		const { setup, craftInPage } = await IN_PAGE[known.indexOf(name)]();
+		if (setup) await run(setup);
+		out.push(...(await run(craftInPage)));
 	}
 	return finish(run, out);
 }

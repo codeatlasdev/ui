@@ -1,0 +1,47 @@
+[
+	{
+		"id": "GHSA-4x64-245j-54h4",
+		"reason": "Build time only (astro > svgo > css-select): it parses selectors of our own SVGs. The fix is css-what 8, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-2xp8-p559-r942",
+		"reason": "Build time only (astro > svgo > css-select): it parses selectors of our own SVGs. The fix is css-what 8, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-9j36-46c5-8qff",
+		"reason": "Build time only (astro > svgo > css-select): it parses selectors of our own SVGs. The fix is css-what 8, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-42h4-gpjh-8xhf",
+		"reason": "Build time only (astro > svgo > css-select): it walks our own SVGs, not input from outside. The fix is domutils 4, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-qx47-vpjg-465w",
+		"reason": "Build time only (astro > svgo > css-select): it walks our own SVGs, not input from outside. The fix is domutils 4, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-f3vc-4w2g-4762",
+		"reason": "Build time only (astro > svgo > css-select): it walks our own SVGs, not input from outside. The fix is domutils 4, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-5pwf-qwq7-cwxj",
+		"reason": "Build time only (astro > svgo > css-select): it walks our own SVGs, not input from outside. The fix is domutils 4, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-pvqx-4ghw-x6gp",
+		"reason": "Build time only (astro > svgo > css-select): it walks our own SVGs, not input from outside. The fix is domutils 4, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	},
+	{
+		"id": "GHSA-67qx-9g9r-35qr",
+		"reason": "Build time only (astro > svgo > css-select): it walks our own SVGs, not input from outside. The fix is domutils 4, which css-select 6 does not allow.",
+		"expires": "2027-03-31"
+	}
+]

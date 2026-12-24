@@ -31,8 +31,8 @@
     turn: ChatTurn;
     /** The newest turn: its actions always show, and its text is still growing while it runs. */
     last?: boolean;
-    question?: Snippet<[ChatTurn, Snippet]>;
-    answer?: Snippet<[ChatTurn, Snippet]>;
+    /** What the person asked. */ question?: Snippet<[ChatTurn, Snippet]>;
+    /** What the agent answered. */ answer?: Snippet<[ChatTurn, Snippet]>;
     /** Extra buttons beside copy and rating. */
     actions?: Snippet<[ChatTurn]>;
     /** Where focus goes after a decision: the composer. */

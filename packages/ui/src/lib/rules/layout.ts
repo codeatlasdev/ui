@@ -98,7 +98,7 @@ export const layout: RuleTopic = {
 			check:
 				"At a viewport 320 CSS px wide the document does not scroll sideways and loses no content or function.",
 			why: "At 400% zoom people read in one column; scrolling sideways loses the place on every line.",
-			fix: "Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container.",
+			fix: "Let rows wrap with `Stack` and `Grid`; scroll wide tables in `.ca-table-wrap`; no px widths on containers.",
 			strength: "standard",
 			sources: ["W01", "E07"],
 			severity: "error",
@@ -164,7 +164,7 @@ export const layout: RuleTopic = {
 			check:
 				"From 900 px wide, the largest empty rectangle of the first screen is at most a third (a form: half); `data-ca-surface` marks a blank region.",
 			why: "A large void can look unfinished.",
-			fix: "A preview or help in `aside`, one tab for two thin ones, a next step, an `EmptyState` with a `scene`, or `MasterDetail`. Never centre or stretch.",
+			fix: "A preview or help in `aside`, a next step, an `EmptyState` or `MasterDetail`. Never stretch.",
 			strength: "heuristic",
 			sources: [],
 			severity: "warn",
@@ -175,7 +175,7 @@ export const layout: RuleTopic = {
 			id: "long-page",
 			title: "An app screen is at most 2.5 screens tall",
 			check:
-				"The page is no taller than 2.5 screens. A page made to be read (an `article`, `.ca-prose`, a page with a site footer) may be longer.",
+				"The page is at most 2.5 screens tall, unless made to be read (`article`, `.ca-prose`, a site footer).",
 			why: "People give up scrolling before they find what matters.",
 			fix: "Put secondary sections in `Tabs` or `Collapsible`, and cap long lists.",
 			strength: "heuristic",

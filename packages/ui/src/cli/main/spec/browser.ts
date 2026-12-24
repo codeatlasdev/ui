@@ -10,6 +10,8 @@ export const BROWSER_SPECS = {
 			"viewports <list>":
 				"widths, comma separated (default: 360,390,768,1280,1920; 320 always runs the reflow check)",
 			"schemes <list>": "light, dark or both (default: both)",
+			"browser <name>":
+				"chromium (default), webkit or both: the engine of WKWebView and Safari needs Playwright's WebKit; layout shift is estimated there",
 			"format <name>": "text (default), json or sarif (2.1.0)",
 			json: "short for --format json",
 			sarif: "short for --format sarif",

@@ -56,7 +56,7 @@
     history?:      boolean;
     class?:        string;
     children?:     Snippet;
-    actions?:      Snippet;
+    /** The footer buttons. */ actions?:      Snippet;
     onOpenChange?: (open: boolean) => void;
   }
 

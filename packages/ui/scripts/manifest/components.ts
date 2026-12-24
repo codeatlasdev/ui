@@ -8,6 +8,7 @@ import { collectExports, type Found } from "./entries.ts";
 import type { ManifestExport } from "./exports.ts";
 import { extractExports } from "./exports.ts";
 import { layoutPick, omitOf, polymorphicOwn } from "./layout-props.ts";
+import { componentExtras, type ComponentExtras } from "./methods.ts";
 import { API_ENTRIES, LIB, ROOT } from "./paths.ts";
 import { findPropsDecl, readDefaults } from "./props-decl.ts";
 import { restTargets } from "./rest.ts";
@@ -32,7 +33,7 @@ export interface ManifestProp {
 	description?: string;
 }
 
-export interface ManifestComponent {
+export interface ManifestComponent extends ComponentExtras {
 	name: string;
 	/** Import specifier, e.g. `@codeatlasdev/ui` or `@codeatlasdev/ui/charts`. */
 	import: string;
@@ -322,10 +323,9 @@ export function extractComponent(name: string, file: string, entry: string): Man
 	out.styling = styling;
 	out.classes = out.styling.parts.filter((p) => p.stable).map((p) => p.name);
 	out.tokens = extractComponentTokens(css, out.classes);
-
+	Object.assign(out, componentExtras(src, css));
 	const rest = restTargets(abs);
 	if (rest) out.rest = rest;
-
 	const generics = src.match(/<script[^>]*\bgenerics="([^"]+)"/)?.[1];
 	if (generics) out.generics = generics;
 

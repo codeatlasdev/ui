@@ -6,6 +6,7 @@ import { chain } from "../../utils/chain.js";
 
 export interface RowEventProps<TData> {
 	onRowClick?: (row: TData) => void;
+	rowHref?: (row: TData) => string;
 	onRowIntent?: (row: TData) => void;
 	rowLabel?: (row: TData) => string;
 	selected: (id: string) => boolean;
@@ -44,6 +45,11 @@ export function rowPropsFor<TData>(get: () => RowEventProps<TData>) {
 		const control = (e.target as Element | null)?.closest(ROW_CONTROL);
 		if (control && e.currentTarget instanceof Element && e.currentTarget.contains(control)) return;
 		get().onRowClick?.(row);
+		if (!get().rowHref || !(e.currentTarget instanceof Element)) return;
+		// The row's link is the navigation: a click beside it follows it, a modified one opens a tab.
+		const link = e.currentTarget.querySelector<HTMLAnchorElement>("a.ca-datatable__row-link");
+		if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(link?.href, "_blank", "noopener");
+		else link?.click();
 	}
 
 	/** Enter and Space on the row itself (not on a control inside it) act like a click. */
@@ -57,14 +63,16 @@ export function rowPropsFor<TData>(get: () => RowEventProps<TData>) {
 		id: string;
 		original: TData;
 	}): HTMLAttributes<HTMLElement> & { "data-selected"?: "" } => {
-		const { onRowClick, onRowIntent, rowLabel, selected, rowAttributes } = get();
+		const { onRowClick, rowHref, onRowIntent, rowLabel, selected, rowAttributes } = get();
+		// With a link the row is no tab stop of its own: Enter on the link does it.
+		const button = onRowClick && !rowHref;
 		const own = {
-			class: onRowClick ? "ca-datatable__row--clickable" : undefined,
+			class: onRowClick || rowHref ? "ca-datatable__row--clickable" : undefined,
 			"data-selected": selected(row.id) ? "" : undefined,
-			tabindex: onRowClick ? 0 : undefined,
-			"aria-label": onRowClick && rowLabel ? rowLabel(row.original) : undefined,
-			onclick: onRowClick ? (e) => click(e, row.original) : undefined,
-			onkeydown: onRowClick ? (e) => key(e, row.original) : undefined,
+			tabindex: button ? 0 : undefined,
+			"aria-label": button && rowLabel ? rowLabel(row.original) : undefined,
+			onclick: onRowClick || rowHref ? (e) => click(e, row.original) : undefined,
+			onkeydown: button ? (e) => key(e, row.original) : undefined,
 			onpointerenter: onRowIntent ? (e) => intend(e, row.original) : undefined,
 			onpointerdown: onRowIntent ? (e) => intend(e, row.original) : undefined,
 			onpointerleave: onRowIntent ? leave : undefined,

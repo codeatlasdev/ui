@@ -102,3 +102,9 @@ A vertical video on a phone (a coarse pointer under 600 px wide) opens immersive
   { name: "tracks / chapters", type: "arrays", description: "Passed to the player." },
   { name: "onOpenChange", type: "(open: boolean) => void", description: "The dialog opened or closed." },
 ]} />
+
+## In an app with another design system
+
+The player reads the library's tokens (radius, space, colour, motion, type). `import "@codeatlasdev/ui/styles/core.css"` declares them all; it also carries the reset and base styles, so where that is too much, set on a wrapper the ones `requires` lists in `get_component("VideoPlayer")` (and in `components.json`).
+
+`play()` and `pause()` are methods of the instance: `bind:this={player}`, then `player.play()`.

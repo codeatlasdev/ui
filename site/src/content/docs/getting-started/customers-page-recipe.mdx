@@ -39,6 +39,7 @@ Files: the route and the API below, plus the [shared files](/docs/getting-starte
     },
     deleted: (n: number) => `${n === 1 ? "1 customer" : `${n} customers`} deleted`,
     deleteFailed: "Not deleted. Try again.",
+    deletedSome: (done: number, left: number) => `${done} deleted, ${left} not. The rest stay selected.`,
   },
 ```
 
@@ -158,8 +159,11 @@ export const DELETE: RequestHandler = async ({ request }) => {
       body: JSON.stringify({ ids }),
     }).catch(() => undefined);
     if (!response?.ok) return void toast.error(t.deleteFailed);
-    selected = [];
-    toast.success(t.deleted(ids.length));
+    // The server says which ids it could not delete: they stay selected, to try again.
+    const { failed: kept = [] } = (await response.json().catch(() => ({}))) as { failed?: string[] };
+    selected = kept;
+    if (kept.length) toast.error(t.deletedSome(ids.length - kept.length, kept.length));
+    else toast.success(t.deleted(ids.length));
     await customers.reload();
   }
 </script>

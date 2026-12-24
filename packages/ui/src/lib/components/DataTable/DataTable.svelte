@@ -11,6 +11,7 @@
   import '../field-ring.css';
   import './data-table-selection.css';
   import './data-table-loading.css';
+  import { routed } from '../../utils/route-link.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { numberWriter } from '../../utils/format.js';
@@ -76,6 +77,8 @@
     children?:             Snippet;
     /** Clicks on a link, button, input or other control inside a cell never reach this. */
     onRowClick?:           (row: TData) => void;
+    /** The page a row opens: a real link on the first cell (the card's title), which a click on the row follows. */
+    rowHref?:              (row: TData) => string;
     /** Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. */
     onRowIntent?:          (row: TData) => void;
     /** Name of a row, such as `row.name`: of the clickable row, its actions menu and sheet, drag grip and selection checkbox. Without it the menu, grip and checkbox use the `mobile: 'title'` column, else the first cell with text. */
@@ -170,7 +173,7 @@
     onSortingChange,
     emptyState,
     children,
-    onRowClick,
+    onRowClick, rowHref,
     onRowIntent,
     rowLabel,
     stickyHeader = true,
@@ -393,7 +396,7 @@
   });
 
   // ── Row reorder ───────────────────────────────────────────────────────────
-  const dnd = useDnd();
+  const dnd = useDnd(), acts = createRowActions<TData>(actionsOf);
   const nameOf = (row: Row_) => rowLabel?.(row.original) || rowName(row.getVisibleCells()) || row.id;
   const labelOf = (id: string) => {
     const row = rows.find((r) => r.id === id);
@@ -407,7 +410,6 @@
     });
   }
 
-  const acts = createRowActions<TData>(actionsOf);
   const actionsLabelOf = (row: { id: string }) => t().dataTable.actionsFor(labelOf(row.id));
 
   // Cards have no header row to sort by: a select takes its place.
@@ -420,7 +422,7 @@
     handleSortingChange(at < 0 ? [] : [{ id: value.slice(0, at), desc: value.slice(at + 1) === 'desc' }]);
   }
 
-  const rowProps = rowPropsFor<TData>(() => ({ onRowClick, onRowIntent, rowLabel, selected: selection.has, rowAttributes }));
+  const rowProps = rowPropsFor<TData>(() => ({ onRowClick, rowHref, onRowIntent, rowLabel, selected: selection.has, rowAttributes }));
 
   // No rows yet: placeholder rows as tall as real ones (one page of them) instead of a flash of "no results".
   const skeletonRows  = $derived(Array.from({ length: resolvedPagination.pageSize }, (_, i) => i));
@@ -429,15 +431,8 @@
 
 
 {#snippet selectPage(label?: string)}
-  <Checkbox
-    class="ca-x-select-all"
-    checked={selection.full}
-    indeterminate={selection.partial}
-    disabled={isEmpty}
-    onchange={selection.togglePage}
-    {label}
-    aria-label={t().dataTable.selectPage}
-  />
+  <Checkbox class="ca-x-select-all" checked={selection.full} indeterminate={selection.partial}
+    disabled={isEmpty} onchange={selection.togglePage} {label} aria-label={t().dataTable.selectPage} />
 {/snippet}
 
 {#snippet selectRow(row: Row_)}
@@ -537,7 +532,7 @@
                       actionsLabel={actionsLabelOf(row)}
                       onrun={acts.run}
                       onsheet={() => acts.openSheet(row)}
-                      select={selectable ? selectRow : undefined}
+                      select={selectable ? selectRow : undefined} href={rowHref?.(row.original)}
                     />
                   {/each}
                 </ul>
@@ -594,6 +589,7 @@
                       'ca-datatable__th--resizable': header.column.columnDef.meta?.resizable,
                       'ca-datatable__pin-start': pinFirstColumn && hi === 0,
                     }]}
+                    aria-label={header.column.columnDef.meta?.tip ? columnLabel(header.column) : undefined}
                     aria-sort={header.column.getIsSorted() === 'asc'
                       ? 'ascending'
                       : header.column.getIsSorted() === 'desc'
@@ -601,7 +597,7 @@
                         : undefined}
                   >
                     {#if !header.isPlaceholder}
-                      {#if sortableHeaders && typeof header.column.columnDef.header === 'string' && header.column.getCanSort()}
+                      {#if typeof header.column.columnDef.header === 'string' && (header.column.columnDef.meta?.tip || (sortableHeaders && header.column.getCanSort()))}
                         <DataTableColumnHeader column={header.column} title={header.column.columnDef.header} />
                       {:else}
                         <FlexRender {header} />
@@ -693,6 +689,8 @@
                               value={String(cell.getValue() ?? '')}
                               onsave={(value) => onCellEdit?.({ row: row.original, rowId: row.id, column: cell.column.id, value, previous: cell.getValue() })}
                             ><FlexRender {cell} /></CellEditor>
+                          {:else if rowHref && ci === 0}
+                            <a class="ca-datatable__row-link" href={rowHref(row.original)} onclick={routed()}><FlexRender {cell} /></a>
                           {:else}
                             <FlexRender {cell} />
                           {/if}
@@ -833,6 +831,7 @@
     .ca-datatable__tbody .ca-datatable__spacer td { padding: 0; height: inherit; }
 
     .ca-datatable__row--clickable { cursor: pointer; }
+    .ca-datatable__row-link { color: inherit; }
 
     /* ── Sticky header, pinned columns ────────────────────────────────────── */
     /* Every sticky cell is opaque and keeps its hairline as an inset shadow: collapsed borders

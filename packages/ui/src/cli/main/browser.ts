@@ -60,6 +60,7 @@ const audit: Command = async (a, { dist }) => {
 			routes: a.args.slice(hasUrl ? 1 : 0),
 			viewports: a.flag("viewports"),
 			schemes: a.flag("schemes"),
+			browser: a.flag("browser"),
 			format: a.flag("format"),
 			baseline: a.flag("baseline"),
 			out: a.flag("out"),

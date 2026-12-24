@@ -52,7 +52,7 @@
     bare?:        boolean;
     /** Stacks `actions` full-width at every width (one wide button, an invite form). `variant="hero"` already does it in a narrow slot. */
     actionsFill?: boolean;
-    actions?:     Snippet;
+    /** The buttons under the message. */ actions?:     Snippet;
     /**
      * A help link under the actions, for a feature that is not set up yet ("How to install a
      * crew server"). It opens in a new tab, so the action stays the one thing to do on the screen.

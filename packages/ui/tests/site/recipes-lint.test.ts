@@ -13,6 +13,9 @@ import { guardSource } from "../../src/cli/ui-guard.ts";
  * fails the test, so the list only ever shrinks. A new recipe section must be in one of the two.
  */
 const CLEAN = [
+	"Editable sections",
+	"Multi-step form with a saved draft",
+	"Settings with permissions",
 	"App shell",
 	"Customers page",
 	"List page",
@@ -43,6 +46,8 @@ const RECIPE_FILES = [
 	join(DOCS, "admin-list-recipe.mdx"),
 	join(DOCS, "map-page-recipe.mdx"),
 	join(DOCS, "sign-up-recipe.mdx"),
+	join(DOCS, "record-edit-recipe.mdx"),
+	join(DOCS, "wizard-settings-recipe.mdx"),
 	LANDING,
 ];
 

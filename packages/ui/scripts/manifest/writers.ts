@@ -1,6 +1,7 @@
-/** Writers: the parts file and the demo catalog table (the skill's references/demos.md). */
 import type { Manifest } from "./components.ts";
 import type { ManifestDemo } from "./demos.ts";
+/** Writers: the parts file and the demo catalog table (the skill's references/demos.md). */
+import type { ManifestMethod } from "./methods.ts";
 import { API_PATHS, apiUrl } from "./paths.ts";
 import { type ManifestStylesheet, stylesheetParts } from "./stylesheets.ts";
 import type { ManifestDataAttribute, ManifestPart, ManifestStyling } from "./styling.ts";
@@ -99,4 +100,13 @@ export function partsMarkdown(m: Manifest): string {
 export const exampleBlock = (example?: string): string[] =>
 	example
 		? ["Example:", "", `\`\`\`${example.startsWith("<") ? "svelte" : "ts"}`, example, "```", ""]
+		: [];
+
+/** The line of the functions an instance exports; none, nothing. */
+export const methodLines = (methods: readonly ManifestMethod[] | undefined) =>
+	methods
+		? [
+				`Methods (\`bind:this\`): ${methods.map((m) => `\`${m.signature}\`${m.description ? `: ${cell(m.description)}` : ""}`).join("; ")}`,
+				"",
+			]
 		: [];

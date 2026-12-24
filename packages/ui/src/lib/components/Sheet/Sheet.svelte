@@ -46,7 +46,7 @@
 		class?: string;
 		onclose?: () => void;
 		children: Snippet;
-		footer?: Snippet;
+		/** The bar under the content. */ footer?: Snippet;
 		/** Drag the handle, header or unscrolled body down to dismiss (bottom-sheet layout only). Default: true. */
 		swipeToDismiss?: boolean;
 		/** Render inside its container (absolute, no top layer, scroll lock or focus trap) so it follows a `data-preset` island. Default false. */

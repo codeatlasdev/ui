@@ -16,7 +16,7 @@
     titleAlign?: 'start' | 'center';
     /** The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title. */
     context?:  Snippet<[ShellSlot]>;
-    trailing?: Snippet;
+    /** Actions at the end of the bar. */ trailing?: Snippet;
     class?:    string;
   }
 

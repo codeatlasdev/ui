@@ -1,11 +1,14 @@
 <script lang="ts">
-  import { Badge, Button, Card, EmptyState, Screen, UserCell, type CatTone } from '@codeatlasdev/ui';
+  import { Badge, Button, Card, EmptyState, Screen, toast, Toaster, UserCell, type CatTone } from '@codeatlasdev/ui';
+  import { createCaColumnHelper, DataTable } from '@codeatlasdev/ui/table';
+  import { renderSnippet } from '@tanstack/svelte-table';
   import { createResource } from '@codeatlasdev/ui/resource';
-  import { Download, Handshake } from '@lucide/svelte';
+  import { Archive, Download, Handshake } from '@lucide/svelte';
 
   type Stage = 'New' | 'Talking' | 'Proposal';
   const tone: Record<Stage, CatTone> = { New: 'cat-1', Talking: 'cat-3', Proposal: 'cat-5' };
-  const deals = createResource<{ company: string; contact: string; next: string; stage: Stage; value: string }[]>(async () => [
+  type Deal = { company: string; contact: string; next: string; stage: Stage; value: string };
+  const deals = createResource<Deal[]>(async () => [
     { company: 'Riverside School', contact: 'Marta Lopes', next: 'Contract with legal', stage: 'Proposal', value: '$27,000' },
     { company: 'Cedar Architects', contact: 'Jonas Weber', next: 'Demo on Thursday', stage: 'Talking', value: '$18,500' },
     { company: 'Atlas Couriers', contact: 'Priya Nair', next: 'Waiting for a signature', stage: 'Proposal', value: '$15,900' },
@@ -16,6 +19,20 @@
     { company: 'Bluebird Travel', contact: 'Omar Haddad', next: 'Ask for the budget', stage: 'New', value: '$2,800' },
     { company: 'Moss Garden', contact: 'Ines Duarte', next: 'Send two references', stage: 'New', value: '$1,900' },
   ]);
+  const col = createCaColumnHelper<Deal>();
+  const columns = col.columns([
+    col.accessor('company', { header: 'Company', cell: (c) => renderSnippet(who, c.row.original), meta: { mobile: 'title' } }),
+    col.accessor('next', { header: 'Next step', meta: { mobile: 'subtitle' } }),
+    col.accessor('stage', { header: 'Stage', cell: (c) => renderSnippet(stage, c.getValue()) }),
+    col.accessor('value', { header: 'Value', meta: { align: 'end' } }),
+  ]);
+  let selected = $state<string[]>([]);
+  let archived = $state<string[]>([]);
+  function archive(ids: string[]) {
+    archived = [...archived, ...ids];
+    selected = [];
+    toast.success(`${ids.length} archived`);
+  }
   const today = [
     { name: 'Northwind Bakery', note: 'Asked for a call before 17:00', href: '#deal' },
     { name: 'Harbor Clinic', note: 'Price list promised for today', href: '#deal' },
@@ -32,17 +49,14 @@
     </EmptyState>
   {/snippet}
   {#snippet children(rows)}
-    <ul class="rows">
-      {#each rows as row (row.company)}
-        <!-- On a phone, two lines: who and how much, then what is next and the stage. -->
-        <li>
-          <UserCell size="md" name={row.company} note={row.contact} href="#deal" />
-          <span class="next">{row.next}</span>
-          <span class="stage"><Badge tone={tone[row.stage]} subtle size="md">{row.stage}</Badge></span>
-          <span class="value">{row.value}</span>
-        </li>
-      {/each}
-    </ul>
+    <DataTable
+      {columns}
+      data={rows.filter((d) => !archived.includes(d.company))}
+      rowId={(d) => d.company}
+      sortableHeaders
+      bind:selected
+      bulkActions={(ids) => [{ label: 'Archive', icon: Archive, confirm: { title: `Archive ${ids.length} deals?`, description: 'They leave this list.' }, onSelect: () => archive(ids) }]}
+    />
   {/snippet}
   {#snippet aside()}
     <Card title={m.today} gap="md">
@@ -51,10 +65,6 @@
   {/snippet}
 </Screen>
 
-<style>
-  .rows { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
-  .rows li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--ca-space-2) var(--ca-space-4); padding-block: var(--ca-space-3); border-block-end: var(--ca-border-width) solid var(--ca-edge-separator); }
-  .next { color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
-  .value { justify-self: end; font-variant-numeric: tabular-nums; font-weight: var(--ca-font-weight-semibold); }
-  @container (max-width: 39.99rem) { .rows li { grid-template-columns: minmax(0, 1fr) auto; } .next, .stage { order: 1; } .stage { justify-self: end; } }
-</style>
+{#snippet who(d: Deal)}<UserCell size="md" name={d.company} note={d.contact} href="#deal" />{/snippet}
+{#snippet stage(value: Stage)}<Badge tone={tone[value]} subtle size="md">{value}</Badge>{/snippet}
+<Toaster />

@@ -22,6 +22,8 @@ export interface TableStateOptions<F extends string> {
 	pageSize?: number;
 	/** Keys of the facet filters; each is a URL param of its own. */
 	filters?: readonly F[];
+	/** Your own URL names: `{ search: "q" }`. A filter's param is its key. */
+	params?: Partial<Record<"page" | "pageSize" | "sortBy" | "sortDesc" | "search", string>>;
 	/** `kitUrl` in SvelteKit, so `load` sees the params. */
 	adapter?: UrlAdapter;
 	/**
@@ -76,13 +78,14 @@ export function tableSchema<F extends string>({
 	desc = false,
 	pageSize = 20,
 	filters = [],
+	params: p = {},
 }: TableStateOptions<F>) {
 	return {
-		page: urlParam.int("page", 0, { min: 0 }),
-		pageSize: urlParam.int("pageSize", pageSize, { min: 1 }),
-		sortBy: urlParam.text("sortBy", sort, { replace: false }),
-		sortDesc: urlParam.choice("sortDesc", ["true", "false"], desc ? "true" : "false"),
-		search: urlParam.text("search"),
+		page: urlParam.int(p.page ?? "page", 0, { min: 0 }),
+		pageSize: urlParam.int(p.pageSize ?? "pageSize", pageSize, { min: 1 }),
+		sortBy: urlParam.text(p.sortBy ?? "sortBy", sort, { replace: false }),
+		sortDesc: urlParam.choice(p.sortDesc ?? "sortDesc", ["true", "false"], desc ? "true" : "false"),
+		search: urlParam.text(p.search ?? "search"),
 		...(Object.fromEntries(filters.map((key) => [`f:${key}`, urlParam.list(key)])) as Record<
 			`f:${string}`,
 			UrlParam<string[]>

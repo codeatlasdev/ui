@@ -7,8 +7,8 @@
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'children'> {
     class?: string;
     children?: Snippet;
-    leading?: Snippet;
-    trailing?: Snippet;
+    /** At the start of the bar: back or menu. */ leading?: Snippet;
+    /** At the end of the bar: actions. */ trailing?: Snippet;
   }
 
   let { class: className = '', children, leading, trailing, ...rest }: Props = $props();

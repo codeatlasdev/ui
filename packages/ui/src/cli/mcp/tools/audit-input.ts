@@ -16,6 +16,12 @@ export const AUDIT_INPUT = {
 		.array(z.enum(["light", "dark"]))
 		.min(1)
 		.optional(),
+	browser: z
+		.enum(["chromium", "webkit", "both"])
+		.optional()
+		.describe(
+			"The engine (default chromium). `webkit` for an app that ships in WKWebView or Safari."
+		),
 	storageState: z
 		.string()
 		.optional()

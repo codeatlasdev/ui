@@ -274,7 +274,7 @@
     onerror?.(e);
   }
 
-  async function play() {
+  /** Starts or resumes; an unmuted start needs a gesture. */ async function play() {
     if (!video || failed) return;
     if (!started) {
       started = true;
@@ -288,7 +288,7 @@
       if (!(err instanceof DOMException && err.name === 'AbortError')) busy = false;
     }
   }
-  function pause() {
+  /** Pauses. */ function pause() {
     video?.pause();
   }
 

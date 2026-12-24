@@ -94,8 +94,8 @@
     mode?: 'three' | 'two' | 'one';
     /** Called when `mode` changes (and once on mount with the measured mode). */
     onmodechange?: (mode: 'three' | 'two' | 'one') => void;
-    master: Snippet;
-    detail: Snippet;
+    /** The list pane. */ master: Snippet;
+    /** The pane of the selected record. */ detail: Snippet;
     /** Wide only: shown in the detail column while nothing is selected. */
     empty?: Snippet;
     class?: string;

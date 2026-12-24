@@ -62,7 +62,7 @@
     onReadAll?: () => void;
     onClear?: () => void;
     class?: string;
-    children?: Snippet;
+    /** The content of the panel the bell opens. */ children?: Snippet;
     /** Label overrides for i18n. Defaults to English strings. */
     labels?: {
       title?:   string;
