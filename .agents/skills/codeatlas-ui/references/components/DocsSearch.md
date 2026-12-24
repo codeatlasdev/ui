@@ -12,6 +12,7 @@ The installed package outranks this file: `get_component("DocsSearch")` (MCP) an
 | `onselect` | `(href: string) => void` |  |  |
 | `placeholder?` | `string` |  |  |
 | `hint?` | `string` |  |  |
+| `suggestions?` | `{ label: string; href: string }[]` | `[]` | Links shown when nothing matches: a few likely places and the list of everything. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onselect' \| 'placeholder' \| 'class' \| 'role' \| 'aria-labelledby'>`
