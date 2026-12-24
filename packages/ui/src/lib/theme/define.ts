@@ -412,11 +412,10 @@ export interface ThemeDefinition {
 	aliases: Record<string, string>;
 	/** Raw token overrides per scheme. Applied last. */
 	overrides: { light?: TokenMap; dark?: TokenMap };
-	/**
-	 * What the build does with a hand-set colour role under WCAG AA (`presetContrastIssues`): `warn` prints each
-	 * finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn"
-	 */
+	/** A hand-set colour under WCAG AA: `warn` says it in one line, `error` fails the build listing every pair. @default "warn" */
 	contrast: "warn" | "error";
+	/** Pairs under WCAG AA kept on purpose (`<preset>/<scheme>/<role>`): silent in a build, listed by `theme check`. */
+	acceptedContrast: string[];
 	/**
 	 * Page background of the brand in each scheme (`defineBrand(...).canvas`), `#rrggbb`: it is the browser chrome
 	 * (`<meta name="theme-color">`) for every preset and the background of `SplashScreen` (`--ca-canvas`). Unset,
@@ -703,6 +702,7 @@ export function defineTheme(def: Partial<ThemeDefinition> = {}): ResolvedTheme {
 		aliases: def.aliases ?? {},
 		overrides: def.overrides ?? {},
 		contrast,
+		acceptedContrast: def.acceptedContrast ?? [],
 		...(def.canvas && { canvas: def.canvas }),
 		known,
 		themeColor,

@@ -13,12 +13,14 @@ describe.skipIf(!built)("ca-ui-mcp index tools", () => {
 	});
 
 	it("search_ui applies words and filters and states the match count", async () => {
-		const { error, text } = await call("search_ui", {
+		const { error, text: answer } = await call("search_ui", {
 			query: "fade",
 			filters: { kind: ["motion"] },
 			limit: 3,
 		});
 		expect(error).toBe(false);
+		// The components that cover the words come first (#2439), then the demos.
+		const text = answer.slice(answer.search(/^\d+ match/m));
 		const [head, ...lines] = text.split("\n");
 		expect(head).toMatch(/^\d+ matche?s?$/);
 		expect(lines.length).toBeLessThanOrEqual(3);
@@ -28,7 +30,8 @@ describe.skipIf(!built)("ca-ui-mcp index tools", () => {
 	it("search_ui answers no match with an error", async () => {
 		const { error, text } = await call("search_ui", { query: "zzzqqq" });
 		expect(error).toBe(true);
-		expect(text).toBe("No entry matches.");
+		expect(text).toStartWith("No entry matches.");
+		expect(text).toContain("list_components");
 	});
 
 	it("list_facets lists values with counts, never industry", async () => {
@@ -47,7 +50,7 @@ describe.skipIf(!built)("ca-ui-mcp index tools", () => {
 
 	it("get_related returns other entries and rejects an unknown id", async () => {
 		const found = await call("search_ui", { query: "fade", limit: 1 });
-		const id = found.text.split("\n")[1].match(/^#(\d+)/)?.[1] as string;
+		const id = found.text.match(/^#(\d+)/m)?.[1] as string;
 		const rel = await call("get_related", { id: `#${id}` });
 		expect(rel.error).toBe(false);
 		expect(rel.text).not.toContain(`#${id} `);

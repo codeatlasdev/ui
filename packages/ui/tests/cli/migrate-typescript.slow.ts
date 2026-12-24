@@ -73,7 +73,7 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 
 describe("migrate without typescript", () => {
 	it("prints the install hint instead of a module-resolution crash", () => {
-		const r = runCli(["migrate", "."]);
+		const r = runCli(["migrate", "--from", "4", "."]);
 		expect(r.out).toContain("migrate needs typescript 5 or 6");
 		expect(r.out).not.toContain("Cannot find package");
 		expect(r.code).toBe(1);

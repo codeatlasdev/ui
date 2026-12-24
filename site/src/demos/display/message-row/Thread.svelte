@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EmojiButton, groupMessages, IconButton, MessageRow } from '@codeatlasdev/ui';
+  import { EmojiButton, groupMessages, IconButton, MessageRow, formatDate } from '@codeatlasdev/ui';
   import { CornerUpLeft } from '@lucide/svelte';
 
   const base = Date.UTC(2026, 10, 30, 13, 0);
@@ -12,14 +12,13 @@
     { id: 5, by: 'Caio', at: min(31), text: 'The changelog link is broken.', state: 'failed' as const },
   ];
   const rows = groupMessages(messages, { author: (m) => m.by, time: (m) => m.at });
-  const clock = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit' });
 </script>
 
 <div class="thread">
   {#each rows as { item: m, compact } (m.id)}
     <MessageRow
       author={m.by}
-      time={clock.format(m.at)}
+      time={formatDate(m.at, 'en', { hour: '2-digit', minute: '2-digit' })}
       {compact}
       reactions={m.reactions}
       state={m.state}

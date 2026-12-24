@@ -113,7 +113,7 @@ export const RULES: Rule[] = [
 	},
 ];
 
-/** Ids `migrations/*.json` may name. `layout-primitives` is the markup rewrite below (not a script `Rule`). */
+/** Ids `migrations/*.json` may name; `layout-primitives` is the markup rewrite below. */
 export const CODEMOD_IDS: readonly string[] = [
 	...RULES.map((r) => r.id),
 	"layout-primitives",
@@ -675,10 +675,9 @@ export interface MigrateOptions {
 	from?: number;
 	/** Major the project is moving to (default: the newest the registry knows). */
 	to?: number;
-	/** Print the run as one document instead of lines: `json` or `md`. */
-	report?: "json" | "md";
-	/** Registry to use (default: the shipped `migrations/`). */
-	migrations?: MigrationFile[];
+	report?: "json" | "md"; // one document instead of lines
+	behaviour?: string; // `behaviourText` of the minors in range, printed with the report
+	migrations?: MigrationFile[]; // default: the shipped `migrations/`
 }
 
 /** The registry entry a left component usage belongs to. */
@@ -690,7 +689,6 @@ const COMPONENT_MIGRATION: Record<string, string> = {
 	GlassSurface: "v3-glasssurface-to-surface",
 };
 
-/** The codemods of the majors in range; without a range, all of them (the historical behavior). */
 function activeIds(range: MigrationFile[] | undefined): Set<string> {
 	if (!range) return new Set(CODEMOD_IDS);
 	return new Set(
@@ -714,6 +712,7 @@ export function migrate(
 		report,
 		migrations,
 		ack,
+		behaviour,
 	}: MigrateOptions = {}
 ): boolean {
 	// A report is the whole of stdout: anything else goes to stderr.
@@ -814,6 +813,7 @@ export function migrate(
 		from,
 		to: to ?? newest,
 		ranged,
+		behaviour,
 		write,
 		changed: touched,
 		checked: [...active],

@@ -17,6 +17,7 @@
  * | `accessible-name` | a button, a link, a field or an image with no name for a screen reader (#2416) |
  * | `lone-action` | a phone's first row under the bar that is one small button (#2416) |
  * | `stacked-fields` | filters stacked at full width on a wide screen (#2609) |
+ * | `pane-gutter` | content glued to an edge of its pane, or past the window, on a wide screen (#2607) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -28,7 +29,6 @@
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
 import { CRAFT_DETECTORS, type CraftDetectorName } from "./craft-defaults.js";
 import { askedDetectors, finish, pageOf, runnerFor } from "./runner.js";
-import { installSelector } from "./selector.js";
 
 export { CRAFT_DETECTORS, type CraftDetectorName };
 
@@ -53,6 +53,7 @@ const IN_PAGE: (() => Promise<{ craftInPage: () => Finding[]; setup?: () => void
 	() => import("./accessible-name.js"),
 	() => import("./lone-action.js"),
 	() => import("./stacked-fields.js"),
+	() => import("./pane-gutter.js"),
 ];
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
@@ -63,7 +64,8 @@ export async function detectCraft(
 	const known: readonly string[] = CRAFT_DETECTORS;
 	const only = askedDetectors(options.only, known) ?? known;
 	const run = runnerFor(pageOf(target));
-	await run(installSelector);
+	// Loaded with the first run, a chunk of its own as `ignore.js` is.
+	await run((await import("./selector.js")).installSelector);
 	const out: Finding[] = [];
 	for (const name of only) {
 		const m = await IN_PAGE[known.indexOf(name)]();

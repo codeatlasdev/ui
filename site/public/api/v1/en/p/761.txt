@@ -5,7 +5,7 @@ Spec:
 - `<Kanban`
 - `label="Deals pipeline"`
 - `{#snippet summary(column)}`
-- `money.format(`
+- `money(`
 - `c.items.reduce(`
 Names: Kanban column total | Pipeline totals | Total por coluna | Total por columna
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

@@ -35,8 +35,7 @@ export const finish: RuleTopic = {
 		{
 			id: "row-alignment",
 			title: "Rows of a list share one grammar",
-			check:
-				"In a list of three or more rows the description sits in the same place in every row: below the title in all or beside it in all, at the same left edge.",
+			check: "With 3 or more rows, every description sits in the same place and left edge.",
 			why: "Rows that lay out differently make the eye re-learn each one and the list look unfinished.",
 			fix: "Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each.",
 			strength: "heuristic",
@@ -60,10 +59,9 @@ export const finish: RuleTopic = {
 		{
 			id: "optical-center",
 			title: "A control's label sits on its optical center",
-			check:
-				"The capitals of a one-line control label (button, tab, option, menu item) are centered in the control within 1 px, in every font the theme can pick.",
+			check: "A one-line control label's capitals are centred within 1 px in every theme font.",
 			why: "A label off center reads as misaligned: a centered line box is not centered caps.",
-			fix: "The library trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does.",
+			fix: "`base.css` trims labels to their caps (`text-box`): never nudge one with one-sided padding or `translateY`. Mark a corner count `data-ca-indicator`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

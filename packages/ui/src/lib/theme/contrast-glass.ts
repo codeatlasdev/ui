@@ -49,6 +49,7 @@ export function glassOverlayIssues(
 				preset: p.id,
 				scheme,
 				role: weakest,
+				pair: `${p.id}/${scheme}/${weakest}`,
 				ratio: worst,
 				message: `preset "${p.id}" (${scheme}): ${weakest} on glass.overlayFill ${alpha} is ${worst.toFixed(2)}:1 over a white or black page, under the 4.5:1 WCAG AA minimum for overlay text (${ROLE_TOKENS[weakest]} on the overlay fill). Raise overlayFill; 0.94 holds.`,
 			});

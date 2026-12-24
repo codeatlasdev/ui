@@ -17,7 +17,6 @@
  * registry id of its rule. Every finding carries `source` and a `fix` that names the real API.
  */
 import type { AST } from "svelte/compiler";
-import { findingFrom, getRule } from "../../lib/rules/index.ts";
 import { missingPeerMessage, type PeerProblem, peerOf } from "../optional-peers.ts";
 import { svelteParser } from "../svelte-parse.ts";
 import type { GuardOptions } from "../ui-guard.ts";
@@ -26,10 +25,13 @@ import { checkFormatters } from "./formatter-locale.ts";
 import { guardFindings } from "./guard.ts";
 import { internalFix, unknownNameFix } from "./import-fix.ts";
 import { checkProps } from "./props.ts";
+import { reporter } from "./reporter.ts";
 import { checkSheets } from "./sheets.ts";
 import { checkStyling, type Report } from "./styling.ts";
 import { checkTouching } from "./touching.ts";
 import type { CheckFinding } from "./types.ts";
+import { checkWritten } from "./written/index.ts";
+import type { Node as Authored } from "./written/tree.ts";
 
 /** A Svelte AST node, read loosely: only the fields the check needs are typed. */
 interface Node {
@@ -92,22 +94,7 @@ export function checkSource(
 	catalog: Catalog,
 	{ guard = true, peerProblem, declared, sheets, translated, ...guardOptions }: CheckOptions = {}
 ): CheckFinding[] {
-	const out: CheckFinding[] = [];
-	const starts = lineStarts(src);
-	const where = (offset: number) => {
-		let lo = 0;
-		let hi = starts.length - 1;
-		while (lo < hi) {
-			const mid = (lo + hi + 1) >> 1;
-			if (starts[mid] <= offset) lo = mid;
-			else hi = mid - 1;
-		}
-		return { file, line: lo + 1, column: offset - starts[lo] + 1 };
-	};
-	const report: Report = (rule, offset, measured, fix) => {
-		const r = getRule(rule);
-		if (r) out.push({ ...findingFrom(r, measured, { fix }), source: where(offset) });
-	};
+	const { out, report, starts } = reporter(file, src, guardOptions.off);
 
 	if (file.endsWith(".svelte")) checkMarkup(file, src, catalog, report, peerProblem);
 	if (translated && file.endsWith(".svelte")) checkFormatters(src, translated, report);
@@ -115,12 +102,6 @@ export function checkSource(
 	if (sheets && !file.endsWith(".css")) checkSheets(src, catalog.sheetOf, sheets, report);
 	if (guard) out.push(...guardFindings(file, src, guardOptions, out));
 	return out.sort((a, b) => a.source.line - b.source.line || a.source.column - b.source.column);
-}
-
-function lineStarts(src: string): number[] {
-	const starts = [0];
-	for (let i = src.indexOf("\n"); i >= 0; i = src.indexOf("\n", i + 1)) starts.push(i + 1);
-	return starts;
 }
 
 function checkMarkup(
@@ -144,8 +125,14 @@ function checkMarkup(
 			if (node.type !== "ImportDeclaration") continue;
 			checkImport(node, catalog, report, named, spaces, peerProblem);
 		}
+	const componentOf = componentsOf(catalog, named, spaces);
 	if (named.size || spaces.size)
-		walk(root.fragment as unknown as Node, (n) => checkUse(n, catalog, report, named, spaces));
+		walk(root.fragment as unknown as Node, (n) => checkUse(n, catalog, report, componentOf));
+	const scripts = [root.module, root.instance].flatMap((s) =>
+		s ? [s.content as unknown as Authored] : []
+	);
+	const tree = { fragment: root.fragment as unknown as Authored, scripts };
+	checkWritten(tree, src, componentOf, named.size, report);
 }
 
 /** The text of an export name: an identifier or a string literal (`import { "a-b" as c }`). */
@@ -215,18 +202,25 @@ function walk(node: Node, visit: (n: Node) => void) {
 	}
 }
 
-function checkUse(
-	node: Node,
-	catalog: Catalog,
-	report: Report,
-	named: Map<string, { spec: string; imported: string }>,
-	spaces: Map<string, string>
-) {
-	const componentOf = ({ type, name }: Pick<Node, "type" | "name">) => {
+/** The library component a tag renders, through its import. */
+const componentsOf =
+	(
+		catalog: Catalog,
+		named: Map<string, { spec: string; imported: string }>,
+		spaces: Map<string, string>
+	) =>
+	({ type, name }: Pick<Node, "type" | "name">) => {
 		const [head, member] = type === "Component" && name ? name.split(".") : [""];
 		const at = member ? { spec: spaces.get(head) ?? "", imported: member } : named.get(head);
 		return at && componentAt(catalog, at.spec, at.imported);
 	};
+
+function checkUse(
+	node: Node,
+	catalog: Catalog,
+	report: Report,
+	componentOf: ReturnType<typeof componentsOf>
+) {
 	const component = componentOf(node);
 	if (!component) return;
 	checkTouching(node, componentOf, report);

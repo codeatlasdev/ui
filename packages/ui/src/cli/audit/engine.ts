@@ -6,15 +6,18 @@ import type { PartsData } from "../../lib/testing/parts.ts";
 import { holdScheme } from "../../lib/testing/scheme.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { applyBaseline, readBaseline } from "./baseline.ts";
-import { type AuditBrowser, type AuditState, firstLine } from "./browser.ts";
+import { type AuditBrowser, type AuditBrowserPage, type AuditState, firstLine } from "./browser.ts";
 import { closedInPage, unopenedNote } from "./closed.ts";
 import { describeInPage } from "./describe.ts";
 import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
-import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
-import { explained, judgeVisit, type OptInDetectorName } from "./judge.ts";
+import { isBlank, scrollThrough, settle } from "./in-page.ts";
+import { type AuditDetectorName, explained, judgeVisit } from "./judge.ts";
+import { observeRepeats, unfinished } from "./loading.ts";
 import { oneUnmeasured, sameLook } from "./notes.ts";
 import { openAuditBrowser } from "./open-browser.ts";
+import { observeScheme, schemeFlash } from "./scheme-flash.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
+import { heightFor, takeShots } from "./shots.ts";
 import { resolveTargets } from "./targets.ts";
 import {
 	type AuditFinding,
@@ -43,6 +46,7 @@ export interface AuditOptions {
 	reflow?: number | false;
 	schemes?: Scheme[];
 	states?: AuditState[];
+	init?: (page: AuditBrowserPage) => Promise<unknown>;
 	/** The baseline file: written from this run when it does not exist, else read and the findings it lacks are `new`. */
 	baseline?: string;
 	/** Where the screenshots and `report.json` go. */
@@ -58,7 +62,7 @@ export interface AuditOptions {
 	/** Runtime findings (an error, a console message, a failed request) whose message contains or matches one of these are not reported. */
 	runtimeAllow?: (string | RegExp)[];
 	/** Opt-in detectors to run as well (`OPT_IN_DETECTORS`: `focus-return`, `painted-over`, …; #2122). */
-	detectors?: readonly OptInDetectorName[];
+	detectors?: readonly AuditDetectorName[];
 	/** Routes behind a login: a storage state, extra headers, a login run once (`session.ts`). */
 	session?: AuditSession;
 	cwd?: string;
@@ -70,17 +74,6 @@ export interface AuditOptions {
 	/** Replaces the browser lookup and launch (tests). */
 	launch?: () => Promise<AuditBrowser>;
 }
-
-/** The height of the named viewport of that width, else a phone, tablet or laptop height. */
-const heightFor = (width: number) =>
-	Object.values(VIEWPORTS).find((v) => v.width === width)?.height ??
-	(width < 600 ? 844 : width < 1000 ? 1024 : 800);
-const slug = (s: string) =>
-	s
-		.replace(/^https?:\/\/[^/]+/, "")
-		.replace(/[^a-z0-9]+/gi, "-")
-		.replace(/^-+|-+$/g, "")
-		.toLowerCase() || "index";
 
 // ---- one visit -------------------------------------------------------------------------------------------
 
@@ -102,7 +95,7 @@ async function visit(
 	browser: AuditBrowser,
 	v: Visit,
 	o: Required<Pick<AuditOptions, "out" | "timeoutMs" | "settleMs" | "tap">> &
-		Judged & { session: SessionContext }
+		Judged & { session: SessionContext; init?: AuditOptions["init"] }
 ): Promise<VisitResult> {
 	const viewport = { width: v.width, height: heightFor(v.width) };
 	// Up to a tablet width the page is a touch screen: `hasTouch` makes `(pointer: coarse)` and `(hover: none)` match
@@ -123,8 +116,14 @@ async function visit(
 		// Before the load: an error thrown while the page hydrates is the one this exists for (#1851).
 		const origin = new URL(v.url).origin;
 		const runtime = v.reflowOnly ? null : observeRuntime(page, { origin, allow: o.runtimeAllow });
+		const repeats = runtime && observeRepeats(page, { origin, allow: o.runtimeAllow });
 		await page.addInitScript(observeShifts);
+		const flashes = v.scheme === "dark" && o.detectors?.includes("scheme-flash");
+		if (flashes) await page.addInitScript(observeScheme);
 		await page.addInitScript(holdScheme[v.scheme]);
+		const failed = await o.init?.(page).then(() => undefined, firstLine);
+		if (failed)
+			return { ok: false, reason: `the setup file's init failed: ${failed}`, kind: "audit" };
 		const notes: string[] = [];
 
 		// 1. render: a failure here is "could not render", never a critique
@@ -164,24 +163,18 @@ async function visit(
 			return { ok: false, reason: crashed ? "the page crashed" : firstLine(e), kind: "render" };
 		}
 
-		// 2. screenshots: the end, then the top, before the detectors touch focus or scroll
-		const base = `${String(v.index).padStart(2, "0")}-${slug(v.route)}${v.state ? `-${slug(v.state.name)}` : ""}-${v.width}-${v.scheme}`;
-		const top = join(o.out, `${base}-top.png`);
-		const end = join(o.out, `${base}-end.png`);
-		try {
-			await page.evaluate(scrollTo, "end");
-			await page.screenshot({ path: end, animations: "disabled", caret: "hide" });
-			await page.evaluate(scrollTo, "top");
-			await page.screenshot({ path: top, animations: "disabled", caret: "hide" });
-		} catch (e) {
+		// 2. screenshots, before the detectors touch focus or scroll
+		const shot = await takeShots(page, o.out, v);
+		if (typeof shot === "string")
 			return crashed
 				? { ok: false, reason: "the page crashed", kind: "render" }
-				: { ok: false, reason: `the screenshots failed: ${firstLine(e)}`, kind: "audit" };
-		}
-
+				: { ok: false, reason: `the screenshots failed: ${shot}`, kind: "audit" };
+		const { top, end } = shot;
 		// 3. judge
 		try {
 			const detected = await judgeVisit(page, { ...o, reflowOnly: v.reflowOnly }, notes, runtime);
+			if (repeats) detected.push(...(await unfinished(page, repeats)));
+			if (flashes) detected.push(...(await schemeFlash(page)));
 			const on = await page.evaluate(
 				describeInPage,
 				detected.map((d) => d.selector ?? "")
@@ -269,6 +262,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 			runtimeAllow: options.runtimeAllow,
 			detectors: options.detectors,
 			session,
+			init: options.init,
 		};
 		let index = 0;
 		for (const t of targets) {

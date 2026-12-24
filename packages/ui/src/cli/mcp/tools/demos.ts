@@ -4,8 +4,9 @@ import { join } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { API_DIR, API_PATHS } from "../../agent-guide.ts";
+import { didYouMean, squash } from "../../names.ts";
 import { DIST, demos, noDemos, text, fail } from "../data.ts";
-import { args, demoId, didYouMean, squash } from "../input.ts";
+import { args, demoId } from "../input.ts";
 
 export function registerDemosTools(server: McpServer): void {
 	server.registerTool(

@@ -4,7 +4,7 @@
  */
 import { distance, nearest } from "./nearest.ts";
 
-type Literal = string | number;
+export type Literal = string | number;
 
 /** The library's type aliases by name, to read the values a prop takes. */
 export const typeAliases = (exports: readonly { name: string; signature?: string }[]) =>

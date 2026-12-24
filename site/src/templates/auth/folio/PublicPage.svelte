@@ -30,7 +30,7 @@
       {/each}
     </ul>
     <dl>
-      {#each trade.services as service (service.name)}
+      {#each trade.services as service, i (i)}
         <div><dt>{service.name}</dt><dd>from {service.price}</dd></div>
       {/each}
     </dl>

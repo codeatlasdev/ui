@@ -50,4 +50,16 @@ export const craftScreen: Rule[] = [
 		checkable: "dom",
 		detector: "stacked-fields",
 	},
+	{
+		id: "pane-gutter",
+		title: "Content keeps a gutter from its pane on a wide screen",
+		check: "Above 768 px, content of `<main>` is 12 px in from the window, a sidebar or a panel.",
+		why: "Glued or cut content reads as a broken screen.",
+		fix: "Use `PageShell` content or `--ca-page-px`; `data-ca-bleed` marks a full bleed.",
+		strength: "heuristic",
+		sources: [],
+		severity: "error",
+		checkable: "dom",
+		detector: "pane-gutter",
+	},
 ];

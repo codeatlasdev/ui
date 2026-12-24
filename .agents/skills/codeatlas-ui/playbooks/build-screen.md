@@ -111,7 +111,7 @@ Format with the library (`formatCurrency`, `formatDate` and the rest of `@codeat
 
 ## 8. check_svelte and the type check
 
-Run `check_svelte` on the files you wrote (CLI: `codeatlas-ui check`). It answers in milliseconds and names the nearest real component, prop or snippet for every unknown. It does not compile: a wrong prop value or type passes it. So run the app's own type check too (`svelte-check`, `bun run check` in a SvelteKit app). Fix every finding of both and run again until clean; do not go on with a screen that fails either.
+Run `check_svelte` on the files you wrote (CLI: `codeatlas-ui check`). It answers in milliseconds and names the nearest real component, prop or snippet for every unknown. It does not compile: a call to a method that does not exist passes it. So run the type check too: `codeatlas-ui check --types <files>` (MCP `check_svelte` with `path` and `types: true`) lists the app's `svelte-check` errors of those files. Fix every finding of both and run again until clean; do not go on with a screen that fails either.
 
 ## 9. audit_screen
 

@@ -137,6 +137,8 @@ describe('contrast: "error" fails the build below AA (#829)', () => {
 	it("defaults to warn: no throw, the finding is printed", () => {
 		expect(defineTheme(bad).contrast).toBe("warn");
 		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		// Printed once per process (#2424): another file may have built this theme already.
+		((globalThis as Record<symbol, unknown>)[Symbol.for("ca-ui.contrast")] as Set<string>)?.clear();
 		try {
 			expect(() => caThemePlugin(bad)).not.toThrow();
 			expect(warn).toHaveBeenCalledTimes(1);

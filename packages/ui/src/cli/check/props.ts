@@ -6,7 +6,8 @@ import { isAttributeOf } from "./attributes.ts";
 import type { Catalog, CatalogComponent } from "./catalog.ts";
 import { nearest } from "./nearest.ts";
 import type { Report } from "./styling.ts";
-import { allowedValues, literalOf, valueFix } from "./values.ts";
+import { judgeValue } from "./value-kinds.ts";
+import { allowedValues, literalOf } from "./values.ts";
 
 /** A Svelte AST node, read loosely: only the fields this check needs. */
 interface Tag {
@@ -21,7 +22,6 @@ interface Tag {
 }
 
 const REACT_NAMES: Record<string, string> = { className: "class", htmlFor: "for", cols: "columns" };
-
 /** The tag a literal `as="form"` names; `null` for an `as` only the app knows. */
 function asOf(node: Tag): string | null | undefined {
 	const as = node.attributes?.find((a) => a.name === "as");
@@ -119,14 +119,16 @@ export function checkProps(
 		if (a.type !== "Attribute" || i < lastSpread) continue;
 		const type = component.props.find((p) => p.name === a.name);
 		const allowed = type?.type ? allowedValues(type.type, catalog.types) : null;
-		const value = allowed ? literalOf(a.value) : undefined;
-		if (!allowed || value === undefined || allowed.includes(value)) continue;
-		report(
-			"unknown-prop",
-			a.start,
-			`\`${component.name}\` \`${a.name}\` does not take ${typeof value === "number" ? value : `'${value}'`}`,
-			valueFix(a.name as string, value, allowed, type?.default)
-		);
+		const value = type?.type ? literalOf(a.value) : undefined;
+		if (value === undefined || allowed?.includes(value)) continue;
+		const bad = judgeValue(value, allowed, type!, catalog.types);
+		if (bad)
+			report(
+				"unknown-prop",
+				a.start,
+				`\`${component.name}\` \`${a.name}\` does not take ${bad.what}`,
+				bad.fix
+			);
 	}
 	for (const child of node.fragment?.nodes ?? []) {
 		if (child.type === "SnippetBlock")

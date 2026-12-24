@@ -31,7 +31,7 @@
 <Accordion type="single">
   <AccordionItem value="numbers" title="Contrast numbers">
     <ul class="ts-numbers">
-      {#each shown as f (f.label)}
+      {#each shown as f, i (i)}
         <li><span>{f.label}</span><span class="ts-ratio">{f.ratio.toFixed(1)}:1 {f.pass ? 'passes' : 'fails'}</span></li>
       {/each}
     </ul>

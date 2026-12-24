@@ -23,6 +23,8 @@ const kit = (name: string, dir: string): Entry => ({
 
 /** The chunk of `data-ca-audit-ignore`. */
 const IGNORE = ["*/ignore.js"];
+/** `installSelector`: the page code that names elements, loaded by a run of the craft or opt-in detectors. */
+const SELECTOR = ["*/selector.js"];
 
 /** Divider is ~350 B of ours: with Svelte bundled it is the floor any component costs. A Svelte bump moves only this. */
 export const RUNTIME: Entry = {
@@ -92,6 +94,7 @@ export const ENTRIES: Entry[] = [
 	subpath("./print", "print/index.js"),
 	subpath("./pwa", "pwa/index.js"),
 	subpath("./rules", "rules/index.js"),
+	subpath("./rules/source", "rules/source.js"),
 	subpath("./seo/aeo", "seo/aeo.js"),
 	subpath("./seo/feeds", "seo/feeds.js"),
 	subpath("./seo/og", "seo/og-satori.js"),
@@ -104,15 +107,24 @@ export const ENTRIES: Entry[] = [
 	peers("./testing/detectors/craft", "testing/detectors/craft.js", [
 		...CRAFT_DETECTORS.map((name) => `*/${name}.js`),
 		...IGNORE,
+		...SELECTOR,
 	]),
 	...CRAFT_DETECTORS.map((name) => subpath(`detectors: ${name}`, `testing/detectors/${name}.js`)),
 	peers("detectors: focus-after-tap", "testing/detectors/focus-after-tap.js", ["*/tap-guard.js"]),
 	subpath("detectors: tap-guard", "testing/detectors/tap-guard.js"),
 	peers("./testing/detectors/opt-in", "testing/detectors/opt-in.js", [
 		"*/overlapping.js",
+		"*/calm-colour.js",
+		"*/interaction-shift.js",
+		"*/motion.js",
 		...IGNORE,
+		...SELECTOR,
 	]),
+	subpath("detectors: selector", "testing/detectors/selector.js"),
 	subpath("detectors: overlapping", "testing/detectors/overlapping.js"),
+	subpath("detectors: calm-colour", "testing/detectors/calm-colour.js"),
+	subpath("detectors: motion", "testing/detectors/motion.js"),
+	subpath("detectors: interaction-shift", "testing/detectors/interaction-shift.js"),
 	peers("./testing/detectors/page", "testing/detectors/page.js", IGNORE),
 	subpath("detectors: data-ca-audit-ignore", "testing/detectors/ignore.js"),
 	subpath("./utils/format", "utils/format.js"),

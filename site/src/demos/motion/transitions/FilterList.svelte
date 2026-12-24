@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chip, MotionStage, type MotionCtx } from '@codeatlasdev/ui';
+  import { Chip, MotionStage, type MotionCtx, formatCurrency } from '@codeatlasdev/ui';
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
@@ -53,13 +53,13 @@
           <Chip label={f} selected={filter === f} onclick={() => (filter = f)} />
         {/each}
       </div>
-      <p class="fi__total" aria-live="polite">{shown.length} projects, R$ {Math.round(total.current).toLocaleString('pt-BR')}</p>
+      <p class="fi__total" aria-live="polite">{shown.length} projects, {formatCurrency(Math.round(total.current), 'BRL', 'pt-BR', { maximumFractionDigits: 0 })}</p>
       <ul class="fi__list">
         {#each shown as it (it.id)}
           <li class="fi__row" animate:flip={{ duration: m.reduced ? 0 : 320, easing: cubicOut }} in:pop={{ reduced: m.reduced }} out:pop={{ reduced: m.reduced }}>
             <span class="fi__name">{it.name}</span>
             <span class="fi__kind">{it.kind}</span>
-            <span class="fi__price">R$ {it.price.toLocaleString('pt-BR')}</span>
+            <span class="fi__price">{formatCurrency(it.price, 'BRL', 'pt-BR', { maximumFractionDigits: 0 })}</span>
           </li>
         {/each}
       </ul>

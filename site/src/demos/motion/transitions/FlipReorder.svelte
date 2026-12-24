@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, MotionStage, type MotionCtx } from '@codeatlasdev/ui';
+  import { Button, MotionStage, type MotionCtx, formatCurrency } from '@codeatlasdev/ui';
   import { tick } from 'svelte';
 
   type Row = { id: string; name: string; mrr: number; churn: number };
@@ -67,7 +67,7 @@
         {#each ordered as r (r.id)}
           <li class="fl__row" data-id={r.id}>
             <span class="fl__name">{r.name}</span>
-            <span class="fl__num">{sort === 'mrr' ? `R$ ${r.mrr.toLocaleString('pt-BR')}` : `${r.churn.toFixed(1)}% churn`}</span>
+            <span class="fl__num">{sort === 'mrr' ? formatCurrency(r.mrr, 'BRL', 'pt-BR', { maximumFractionDigits: 0 }) : `${r.churn.toFixed(1)}% churn`}</span>
           </li>
         {/each}
       </ul>

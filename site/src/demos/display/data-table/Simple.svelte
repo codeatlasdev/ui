@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { StatusChip, UserCell } from '@codeatlasdev/ui';
+  import { StatusChip, UserCell, formatCurrency, formatDate } from '@codeatlasdev/ui';
   import { DataTable, createCaColumnHelper } from '@codeatlasdev/ui/table';
   import { renderComponent } from '@tanstack/svelte-table';
 
@@ -20,8 +20,6 @@
     { customer: 'Daniel Moreau', job: 'Chain and cassette', due: '2026-02-18', amount: 118.4, status: 'late' },
   ];
 
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
   const col = createCaColumnHelper<Invoice>();
   const columns = col.columns([
@@ -35,8 +33,8 @@
       meta: { mobile: 'subtitle' },
       cell: ({ row }) => renderComponent(StatusChip, { ...STATUS[row.original.status], role: 'none' }),
     }),
-    col.accessor('due', { header: 'Due', meta: { align: 'end' }, cell: (c) => day.format(new Date(c.getValue())) }),
-    col.accessor('amount', { header: 'Amount', meta: { align: 'end' }, cell: (c) => money.format(c.getValue()) }),
+    col.accessor('due', { header: 'Due', meta: { align: 'end' }, cell: (c) => formatDate(c.getValue(), 'en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) }),
+    col.accessor('amount', { header: 'Amount', meta: { align: 'end' }, cell: (c) => formatCurrency(c.getValue()) }),
   ]);
 </script>
 

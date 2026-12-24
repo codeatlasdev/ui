@@ -20,7 +20,7 @@ An agent asked to build a screen starts at [`/llms.txt`](/llms.txt) or at the `g
 | `get_component` | One component's import path, props (type, default, `bind:` or not, docs), snippets and `styling` (stable `ca-*` parts, scoped variables, `data-*` attributes; see `list_parts`), plus `deprecated` (the replacement) when it is deprecated. The name is case-insensitive and forgives spaces, `-` and `_`: `get_component("app list")` finds `AppList`. |
 | `get_export` | Signature and summary of any non-component export: functions, stores, constants and types of every entry point (`setLocale`, `toast`, `caErrorPlugin` from `/vite`, `createErrorHandler` and `nativeFeel` from `/kit`, `primeKeyboard` from `/actions`). Without a name it lists them all with their import path. |
 | `list_parts` | The official override surface of a component: the stable `ca-*` parts you may target in app CSS, its component-scoped `--ca-*` variables and `data-*` attributes, and the internal parts (`ca-x-*`, `@keyframes`) that can change in any release. Without a component it lists every component with its counts. Call it before writing a `.ca-*` selector. |
-| `get_migration` | The breaking changes between two majors (`from`, `to`): before, after, why, and whether `codeatlas-ui migrate --from --to` rewrites each one (`yes`, `partial`, `no`). Call it before upgrading a project that is not on the latest major. See [Upgrade between majors](/docs/getting-started/upgrading/). |
+| `get_migration` | What an upgrade changes (`from`, `to`: a major or a full version): the breaking changes of the majors and whether `migrate` rewrites each (`yes`, `partial`, `no`), then what each minor changes. Call it before upgrading. See [Upgrade between majors](/docs/getting-started/upgrading/). |
 | `get_equivalent` | What replaces a React UI component (shadcn/ui, Radix, Base UI or MUI): the target components with their import path, the prop renames, and for the nine the library lacks, the gap issue and a workaround. The name is a shadcn component (`Dialog`), a Radix or Base UI package (`@radix-ui/react-dialog`) or an MUI name (`Autocomplete`). Without a name it lists every shadcn component. |
 | `search_tokens` | `--ca-*` design tokens matching a name, value or section, with light and dark values (the first 60 matches). |
 | `list_surfaces` | The surface styles (`<html data-style>`: `glass`, `frosted`, `solid`, `flat`, `outlined`, `neumorphic`, `clay`, `tonal`, `chrome`) with the blur each draws (`full`, `reduced`, `none`), the tokens it rewrites and the design recipes that default to it, generated from the `[data-style]` selectors in `materials.css`. Optional `query` filter. The answer also carries the per-platform `defaultStyle` note: backdrop blur on Tauri for Linux (WebKitGTK) is `[INFERENCE: validate with feature detection]`. |
@@ -51,6 +51,8 @@ To connect it, see [Set up your AI agent](/docs/getting-started/agents/).
 If the package is already a dependency of your app, point the command at the local binary instead (`node_modules/.bin/ca-ui-mcp`) to skip the download and pin the version your code compiles against.
 
 The same data is available as files: `@codeatlasdev/ui/components.json` (components under `components`, every other export under `exports`) and `@codeatlasdev/ui/tokens.json` (tokens).
+
+With only a shell, `codeatlas-ui component <Name>` answers like `get_component` and `get_export`.
 
 ## Machine-readable docs
 

@@ -304,7 +304,7 @@ Units: `PageShell` `gap` is a number of pixels, and `KpiGrid` `gap` is a number 
 | `Card` | Surface with default padding, optional title, `flush`, `full` |
 | `LiquidGlass` | The SVG refraction layer `Surface` paints for `material="liquid"`; rarely used directly |
 
-`GlassCard`, `GlassSurface` and `Row` are deprecated and not for new code: use `Card`, `Surface` and `Flex` (`bunx @codeatlasdev/ui migrate --write`).
+`GlassCard`, `GlassSurface` and `Row` are deprecated and not for new code: use `Card`, `Surface` and `Flex` (`bunx @codeatlasdev/ui migrate --from 2 --write`).
 
 ### DataTable (TanStack Table v9)
 ```ts

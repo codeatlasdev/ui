@@ -14,12 +14,17 @@ import { REFLOW_WIDTH } from "../../lib/testing/viewports.ts";
 import type { AuditBrowserPage } from "./browser.ts";
 import { collapsedCheck } from "./collapsed.ts";
 import { unmeasuredNote } from "./notes.ts";
+import type { AUDIT_OPT_IN } from "./scheme-flash.ts";
 import { tapCheck } from "./tap.ts";
 
 export type { OptInDetectorName };
+/** What `--detectors` takes: the opt-in detectors of the page, and those the audit runs itself. */
+export type AuditDetectorName = OptInDetectorName | (typeof AUDIT_OPT_IN)[number];
 
 /** What `contrast-text` counted and did not judge (#2416). */
 const unmeasuredInPage = () => (window as unknown as { __caUnmeasured?: number }).__caUnmeasured;
+
+const isPageDetector = (d: AuditDetectorName): d is OptInDetectorName => d !== "scheme-flash";
 
 const NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
 
@@ -37,7 +42,7 @@ const unstyled = async (page: PageLike) =>
  */
 async function judgePage(
 	page: PageLike,
-	o: { parts?: PartsData; detectors?: readonly OptInDetectorName[] },
+	o: { parts?: PartsData; detectors?: readonly AuditDetectorName[] },
 	notes: string[]
 ): Promise<Finding[]> {
 	const found = [
@@ -46,7 +51,9 @@ async function judgePage(
 		...(await measureEmptiness(page)),
 		...(await detectPage(page, { only: visitPageDetectors(o), parts: o.parts })),
 		// `painted-over` runs on every visit: text drawn over text or a button is broken on any page (#2803).
-		...(await detectOptIn(page, { only: ["painted-over", ...(o.detectors ?? [])] })),
+		...(await detectOptIn(page, {
+			only: ["painted-over", ...(o.detectors ?? []).filter(isPageDetector)],
+		})),
 	];
 	const unmeasured = Number(await page.evaluate(unmeasuredInPage));
 	if (unmeasured > 0) notes.push(unmeasuredNote(unmeasured));

@@ -211,3 +211,7 @@ For marketing and editorial pages the kit ships the pieces a cover needs, so non
 | `--ca-highlight-color`, `--ca-strike-color` | brand tint, error | Colors of `Highlight` and `StrikeThrough`. |
 
 `<Highlight animated>` and `<StrikeThrough animated>` render their final state under `prefers-reduced-motion: reduce`. `--ca-font-mono` starts with the system monospace (`ui-monospace`, SF Mono, Menlo, Consolas) because the kit does not load JetBrains Mono; set `fonts.mono` to use another.
+
+## A pair you keep on purpose
+
+The build names each pair under WCAG AA as `<preset>/<scheme>/<role>`, in one line per process. To keep one, list it: `acceptedContrast: ["acme/light/brandContrast"]` in the theme. The build is then silent about it, and `codeatlas-ui theme check` still lists it as accepted.

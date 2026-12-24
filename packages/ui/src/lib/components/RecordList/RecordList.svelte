@@ -66,7 +66,7 @@
 <div bind:this={root} class="ca-record-list {className}" style:--ca-record-columns={template}>
   {#if labels?.length}
     <div class="ca-record-list__head" aria-hidden="true">
-      {#each labels as label (label)}
+      {#each labels as label, i (i)}
         <span data-column>{label}</span>
       {/each}
     </div>

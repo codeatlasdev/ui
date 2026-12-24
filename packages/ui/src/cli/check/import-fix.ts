@@ -1,9 +1,7 @@
 // What to write instead of an import the package does not have: the entry point that exports the name, or the nearest name.
+import { aliasFix, aliasOf } from "../aliases.ts";
 import type { Catalog } from "./catalog.ts";
 import { nearest } from "./nearest.ts";
-
-/** Names that agents reach for first, and what answers them (#2487). */
-export const ALSO_CALLED: Record<string, string> = { Table: "SimpleTable" };
 
 export function unknownNameFix(
 	name: string,
@@ -11,9 +9,9 @@ export function unknownNameFix(
 	exported: Set<string>,
 	catalog: Catalog
 ) {
-	const known = ALSO_CALLED[name];
-	if (known && exported.has(known))
-		return `It is \`${known}\`: \`import { ${known} } from "${spec}"\`.`;
+	const alias = aliasOf(name);
+	const home = alias && (exported.has(alias[0]) ? spec : catalog.homes.get(alias[0])?.[0]);
+	if (alias && home) return `${aliasFix(alias)} \`import { ${alias[0]} } from "${home}"\`.`;
 	const elsewhere = catalog.homes.get(name);
 	if (elsewhere)
 		return `\`${name}\` is exported by ${elsewhere.map((h) => `\`${h}\``).join(", ")}: import it from there.`;

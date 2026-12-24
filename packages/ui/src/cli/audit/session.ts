@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { AuditBrowserPage } from "./browser.ts";
+import type { AuditOptions } from "./engine.ts";
 import { AuditSetupError } from "./types.ts";
 
 /** A Playwright storage state: a file path, or the object `context.storageState()` returns. */
@@ -56,6 +57,28 @@ export async function loadLogin(file: string, cwd: string): Promise<AuditLogin> 
 			`--login ${file} must export a default async function (page, { url }) that signs in`
 		);
 	return mod.default as AuditLogin;
+}
+
+/** A `--setup` module: `init(page)` before every load, `states` to audit besides each route (`AuditSetup`). */
+export async function loadSetup(
+	file: string,
+	cwd: string
+): Promise<Pick<AuditOptions, "init" | "states">> {
+	const mod = (await import(pathToFileURL(resolve(cwd, file)).href)) as Record<string, unknown>;
+	const { init, states } = mod as { init?: unknown; states?: unknown };
+	const wrong = (what: string) => new AuditSetupError(`--setup ${file}: ${what}`);
+	if (init !== undefined && typeof init !== "function")
+		throw wrong("`init` is an async function (page)");
+	if (
+		states !== undefined &&
+		!(
+			Array.isArray(states) &&
+			states.every((s) => typeof s?.name === "string" && typeof s.setup === "function")
+		)
+	)
+		throw wrong("`states` is a list of { name, setup(page) }");
+	if (init === undefined && states === undefined) throw wrong("export `init`, `states` or both");
+	return { init, states } as Pick<AuditOptions, "init" | "states">;
 }
 
 /** What the CLI flags and the `audit_screen` inputs give: file paths resolved against `cwd`, headers as a map. */

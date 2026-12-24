@@ -19,12 +19,9 @@ import {
 	releaseUrl,
 } from "../../../site/src/lib/changelog/model.ts";
 import { SITE } from "../src/cli/agent-guide.ts";
+import { behaviourOf, withUncited } from "./changelog-issues.ts";
 
-/**
- * The repo root. From source this file sits at packages/ui/scripts; inside the Astro prerender bundle (site/dist/.prerender)
- * `import.meta.url` points into the build output, so the root is found by walking up from the working directory (the
- * site build runs in `site/`, the manifest build in `packages/ui/`) to the folder that holds `packages/ui/CHANGELOG.md`.
- */
+/** The repo root: walked up to from the working directory, since the Astro prerender runs a bundle of this file. */
 function findRoot(): string {
 	const here = dirname(fileURLToPath(import.meta.url));
 	const fromSource = resolve(here, "../../..");
@@ -131,9 +128,9 @@ const fmtCounts = (p: ReleasePage) =>
 		? `${p.counts.changes} changes in ${p.counts.prs} pull requests (${p.counts.features} features, ${p.counts.fixes} fixes), ${p.counts.changesets} changesets`
 		: `${p.counts.changesets} changesets`;
 
-/** One release: header, TL;DR, the post, behaviour changes, upgrade, and the full generated list with PR and issue links. */
+/** One release: header, TL;DR, post, behaviour changes, upgrade, and the generated list with PR and issue links. */
 export function buildReleaseMarkdown(p: ReleasePage, prose = ""): string {
-	return [
+	const body = [
 		`# @codeatlasdev/ui ${p.version}: ${p.headline}`,
 		"",
 		`${p.date ? `Released ${p.date}. ` : ""}Page: ${releaseUrl(p.version)}. Index: ${SITE}${CHANGELOG_INDEX_PATH}. ${fmtCounts(p)}.`,
@@ -189,6 +186,7 @@ export function buildReleaseMarkdown(p: ReleasePage, prose = ""): string {
 				? ["## Changesets", "", p.changelogMd, ""]
 				: []),
 	].join("\n");
+	return withUncited(body, p.data ? p.changelogMd : undefined);
 }
 
 /** The digest: every release, newest first, linking its own file. */
@@ -214,6 +212,7 @@ export interface ReleaseFile {
 	index: string;
 	versions: string[];
 	releases: Record<string, string>;
+	behaviour: ReturnType<typeof behaviourOf>;
 }
 
 /** The file from releases already merged (the site's own loader) and the prose of each post: no filesystem, no YAML. */
@@ -224,6 +223,7 @@ export function releaseFileOf(
 	return {
 		index: buildChangelogIndex(pages),
 		versions: pages.map((p) => p.version),
+		behaviour: behaviourOf(pages),
 		releases: Object.fromEntries(
 			pages.map((p) => [p.version, buildReleaseMarkdown(p, prose[p.version])])
 		),

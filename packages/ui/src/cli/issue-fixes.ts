@@ -30,7 +30,7 @@ export interface Fixes {
  * The changes of a release: each "- " entry cut into its paragraphs, without the commit hash. A nested item stands alone,
  * except under a sentence that ends in ":": the list is what that sentence says.
  */
-function paragraphs(release: string): string[] {
+export function paragraphs(release: string): string[] {
 	const changes = release.slice(Math.max(0, release.search(/^## (?:Changesets|All changes)/m)));
 	const out: string[] = [];
 	let opensList = false;

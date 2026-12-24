@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { buildCatalog } from "../../src/cli/check/catalog.ts";
 import { checkSource } from "../../src/cli/check/source.ts";
+import { kindFix, wrongKind } from "../../src/cli/check/value-kinds.ts";
 
 // #2292: the dashboard recipe passed `label` to a `KpiCard` whose prop is `title`. The card forwards the rest to
 // `<svelte:element>`, which took any name, and nobody said that `title` was missing: four numbers with no name.
@@ -209,5 +210,26 @@ describe("unknown-prop: an invented event handler", () => {
 
 	it("lists the events first when none is close", () => {
 		expect(fixOf("onPick")).toContain("takes `onopen`, `onchange`, `a`");
+	});
+});
+
+// #2426: `counter={4000}` holds no value of `boolean | { max?: number }` and passed.
+describe("a literal of a kind the type cannot hold", () => {
+	const types = new Map([["Counter", "type Counter = boolean | { max?: number; from?: number };"]]);
+
+	it("is refused, with the object form for a max", () => {
+		expect(wrongKind("boolean | { max?: number; from?: number }", types, 4000)).toBe("a number");
+		expect(wrongKind("Counter", types, "4000")).toBe("a string");
+		expect(wrongKind("boolean", types, "false")).toBe("a string");
+		expect(kindFix("counter", 4000, "boolean | { max?: number; from?: number }", types)).toContain(
+			"counter={{ max: 4000 }}"
+		);
+	});
+
+	it("leaves a type it cannot decide, and a kind it holds", () => {
+		for (const type of ["number | { max: number }", "Unknown", "Snippet<[number]> | boolean", "T"])
+			expect(wrongKind(type, types, 4000), type).toBeNull();
+		expect(wrongKind("'a' | (string & {})", types, "b")).toBeNull();
+		expect(wrongKind("number", types, 3)).toBeNull();
 	});
 });

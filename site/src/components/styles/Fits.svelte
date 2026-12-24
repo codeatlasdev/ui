@@ -34,7 +34,7 @@
 </script>
 
 <div class="fits">
-  {#each names as name (name)}
+  {#each names as name, i (i)}
     <section class="fits__item" aria-labelledby="fit-{name}">
       <h3 id="fit-{name}" class="fits__name">{name}</h3>
       <div class="fits__stage">

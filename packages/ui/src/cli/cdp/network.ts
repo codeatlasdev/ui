@@ -10,7 +10,6 @@ type RouteHandler = (route: {
 	continue(): Promise<void>;
 }) => unknown;
 const LEVEL: Record<string, string> = { warning: "warning", error: "error", assert: "assert" };
-
 export class NetworkEvents {
 	protected session: CdpSession;
 	#frame: string;
@@ -54,7 +53,10 @@ export class NetworkEvents {
 			if (e.frameId === this.#frame) this.#url = e.url;
 		});
 		s.on("Inspector.targetCrashed", () => this.#emit("crash", undefined));
-		s.on("Network.requestWillBeSent", (e) => this.#requests.set(e.requestId, e.request.url));
+		s.on("Network.requestWillBeSent", (e) => {
+			this.#requests.set(e.requestId, e.request.url);
+			this.#emit("request", { url: () => e.request.url, method: () => e.request.method });
+		});
 		s.on("Network.responseReceived", ({ type, frameId, loaderId, response }) => {
 			if (type === "Document" && frameId === this.#frame)
 				this.#status.set(loaderId, response.status);

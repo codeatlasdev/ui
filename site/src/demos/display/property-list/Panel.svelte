@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Copy } from '@lucide/svelte';
-  import { Chip, IconButton, NumberField, PropertyList, PropertyRow, Select, TextField, toast } from '@codeatlasdev/ui';
+  import { Chip, IconButton, NumberField, PropertyList, PropertyRow, Select, TextField, toast, formatCurrency } from '@codeatlasdev/ui';
 
   const stages = [
     { value: 'new', label: 'New' },
@@ -20,7 +20,7 @@
     await new Promise((r) => setTimeout(r, 400));
     apply();
   };
-  const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+  const money = (n: number) => formatCurrency(n);
   const fail = () => toast.error('Could not save');
 </script>
 

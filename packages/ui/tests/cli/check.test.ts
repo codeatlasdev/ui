@@ -9,6 +9,7 @@ import { distance, nearest } from "../../src/cli/check/nearest.ts";
 import { changedFiles, runCheck } from "../../src/cli/check/run.ts";
 import { checkSource, ParseError } from "../../src/cli/check/source.ts";
 import { checkSvelte } from "../../src/cli/check/tool.ts";
+import { AUTHORING_RULES } from "../../src/cli/rules-off.ts";
 import { svelteParser } from "../../src/cli/svelte-parse.ts";
 import { built as distBuilt, DIST } from "../_helpers/dist.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
@@ -545,9 +546,12 @@ describe.skipIf(!built)("check: the real manifest and the docs demos", () => {
 		expect(demos.length).toBeGreaterThan(300);
 	});
 
+	// What a screen is written like (`check-authoring.test.ts`) is another question than what it names.
+	const names = { guard: false, off: AUTHORING_RULES as never };
+
 	it("finds no unknown component, prop, deep import or part override in any demo", () => {
 		const found = demos.flatMap((file) =>
-			checkSource(file, readFileSync(join(ROOT, file), "utf8"), real, { guard: false }).map(
+			checkSource(file, readFileSync(join(ROOT, file), "utf8"), real, names).map(
 				(f) => `${at(f)} ${file}: ${f.measured}`
 			)
 		);
@@ -560,7 +564,7 @@ describe.skipIf(!built)("check: the real manifest and the docs demos", () => {
 		) as string;
 		const src = readFileSync(join(ROOT, file), "utf8");
 		const typo = src.replace(/(<Button[^>]*?) variant=/, "$1 varient=");
-		const found = checkSource(file, typo, real, { guard: false });
+		const found = checkSource(file, typo, real, names);
 		expect(found.map((f) => `${f.rule} ${f.measured} | ${f.fix}`)).toEqual([
 			"unknown-prop `Button` has no prop `varient` | Use `variant`.",
 		]);

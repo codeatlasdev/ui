@@ -4,7 +4,7 @@
  * `site/src/data/evidence/references.json`, so this file exists only in the monorepo build.
  */
 import { REFERENCES, type Reference } from "../../../../site/src/data/evidence/references.ts";
-import { rules, TOPICS } from "../../src/lib/rules/index.ts";
+import { rules, TOPICS } from "../../src/lib/rules/all.ts";
 import type { Rule, RuleStrength } from "../../src/lib/rules/types.ts";
 
 /** The strengths a source of this kind can back: a standard is `standard`, a platform guide `guideline`, a study `empirical`, anything else `practice`. */

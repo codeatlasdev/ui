@@ -26,6 +26,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10
     TypingIndicator,
     VirtualList,
     type VirtualListHandle,
+    formatDate,
   } from '@codeatlasdev/ui';
   import { ArrowDown, CornerUpLeft } from '@lucide/svelte';
 
@@ -72,8 +73,6 @@ Live demo: https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10
 
   const rows = $derived(groupMessages(messages, { author: (m) => m.author, time: (m) => m.at }));
   const byId = $derived(new Map(messages.map((m) => [m.id, m])));
-  const day = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'short', day: 'numeric' });
-  const clock = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit' });
 
   const showSeparator = (prev: (typeof rows)[number] | undefined, row: (typeof rows)[number]) => row.dayStart || row.item.id === firstUnread;
 
@@ -133,7 +132,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10
         {#if row.item.id === firstUnread && !row.dayStart}
           <div class="divider unread"><span>New messages</span></div>
         {:else}
-          <div class="divider"><span>{day.format(row.item.at)}</span></div>
+          <div class="divider"><span>{formatDate(row.item.at, 'en', { weekday: 'long', month: 'short', day: 'numeric' })}</span></div>
         {/if}
       {/snippet}
       {#snippet item(row)}
@@ -141,7 +140,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10
         {@const original = m.replyTo ? byId.get(m.replyTo) : undefined}
         <MessageRow
           author={m.author}
-          time={clock.format(m.at)}
+          time={formatDate(m.at, 'en', { hour: '2-digit', minute: '2-digit' })}
           datetime={new Date(m.at).toISOString()}
           compact={row.compact}
           highlighted={false}

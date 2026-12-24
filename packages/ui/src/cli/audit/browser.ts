@@ -25,8 +25,13 @@ export interface AuditBrowserPage extends PageLike {
 	): Promise<{ status(): number } | null>;
 	waitForLoadState(state: "networkidle", options?: { timeout?: number }): Promise<void>;
 	addInitScript(script: () => void): Promise<unknown>;
+	emulateMedia(options: {
+		colorScheme?: Scheme;
+		reducedMotion?: "reduce" | "no-preference" | null;
+	}): Promise<void>;
 	screenshot(options: { path: string; animations?: "disabled"; caret?: "hide" }): Promise<unknown>;
 	on(event: "crash", handler: () => void): unknown;
+	on(event: "request", handler: (request: { method(): string; url(): string }) => void): unknown;
 	// What `observeRuntime` listens on.
 	on(event: "console", handler: (message: RuntimeConsoleMessage) => void): unknown;
 	on(event: "pageerror", handler: (error: Error) => void): unknown;

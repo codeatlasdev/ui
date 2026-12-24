@@ -29,7 +29,7 @@
       autocomplete="new-password" error={tried && !ok ? 'Meet all four rules below.' : undefined} />
     <PasswordStrength value={password} layout="inline" />
     <ul class="tide-rules" aria-live="polite">
-      {#each rules as rule (rule.label)}
+      {#each rules as rule (rule.id)}
         <li class={{ 'is-met': rule.met }}>
           {#if rule.met}<Check size={16} aria-hidden="true" />{:else}<Circle size={16} aria-hidden="true" />{/if}
           <span>{rule.label}<span class="ca-sr-only">{rule.met ? ', done' : ', not yet'}</span></span>

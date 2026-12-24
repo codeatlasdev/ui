@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, MotionStage, type MotionCtx } from '@codeatlasdev/ui';
+  import { Button, MotionStage, type MotionCtx, formatNumber } from '@codeatlasdev/ui';
 
   const target = 12480;
   const DURATION = 1400; // 1400ms count, eased out
@@ -38,8 +38,8 @@
     <div class="cu" {@attach autoplay(m)}>
       <p class="cu__label">Active customers</p>
       <!-- The final number is the accessible value; the counting digits are decoration. -->
-      <p class="cu__value" role="img" aria-label={`${target.toLocaleString('en-US')} active customers`}>
-        <span aria-hidden="true">{n.toLocaleString('en-US')}</span>
+      <p class="cu__value" role="img" aria-label={`${formatNumber(target)} active customers`}>
+        <span aria-hidden="true">{formatNumber(n)}</span>
       </p>
       <p class="cu__delta">+18.4% since last quarter</p>
       <Button size="sm" variant="outlined" onclick={() => !m.reduced && run()}>Count again</Button>

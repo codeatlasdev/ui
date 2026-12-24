@@ -12,7 +12,7 @@ export const layout: RuleTopic = {
 			check:
 				"No user-agent, platform or `isTablet`-style test selects a layout; breakpoints or container queries do.",
 			why: "Split screens and resized windows show the wrong layout when the test is the device.",
-			fix: "Read the width with the `responsive` store, a container query or the `Layout` breakpoints (600 / 900 / 1200 / 1536); `AppShellLayout` already does it for navigation.",
+			fix: "Use the `responsive` store, a container query or `Layout` breakpoints (600 / 900 / 1200 / 1536).",
 			strength: "guideline",
 			sources: ["G03", "H11"],
 			severity: "warn",
@@ -24,7 +24,7 @@ export const layout: RuleTopic = {
 			check:
 				"Every action reachable at 1280 px (an overflow menu included) is still reachable at 360 px.",
 			why: "Dropping an action strands the person who only has a phone.",
-			fix: "Move secondary actions into `DropdownMenu` or `Sheet` at narrow widths instead of removing them; a `StickyActions` bar keeps the primary in reach.",
+			fix: "Move secondary actions into `DropdownMenu` or `Sheet` when narrow; do not remove them.",
 			strength: "guideline",
 			sources: ["B07", "H11"],
 			severity: "warn",
@@ -36,7 +36,7 @@ export const layout: RuleTopic = {
 			check:
 				"A screen shows one pane at compact and medium widths, two at expanded, and three only at extra-large.",
 			why: "Two panes in a window narrower than 840 px squeeze both until neither is readable.",
-			fix: "Use `MasterDetail` (list and detail collapse to one pane on a phone, with `MobilePane` for the full-screen view) instead of fixed side-by-side columns.",
+			fix: "Use `MasterDetail` with `MobilePane`, not fixed columns.",
 			strength: "guideline",
 			sources: ["G03", "G04"],
 			severity: "warn",
@@ -113,7 +113,7 @@ export const layout: RuleTopic = {
 			check:
 				"With the root font size doubled, nothing is clipped or overlaps and every function still works.",
 			why: "Many people enlarge text; a layout that truncates or overlaps at that size hides content from them.",
-			fix: "Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText`/`.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once) instead of a fixed height.",
+			fix: "Size with `rem` and `--ca-space-*`, wrap rows, and use `ClampedText` or `.ca-clamp` (`styles/text.css`), not a fixed height.",
 			strength: "standard",
 			sources: ["W02", "H07"],
 			severity: "error",
@@ -149,9 +149,9 @@ export const layout: RuleTopic = {
 			id: "empty-band",
 			title: "No empty stretch of page",
 			check:
-				"No stretch of page height of 490 px on a phone (60% of a screen on a wider viewport) holds no content; a pane-scrolled `Screen` owns its room.",
+				"No 490 px on a phone (60% of a wider screen) is empty; a `Screen` pane owns its room.",
 			why: "A hole reads as broken or unfinished and pushes the real content below the fold.",
-			fix: "Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show.",
+			fix: "Remove the spacer or `min-height`; let `PageShell` size to content and show an `EmptyState`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -162,9 +162,9 @@ export const layout: RuleTopic = {
 			id: "dead-area",
 			title: "The first desktop screen has no large empty rectangle",
 			check:
-				"From 900 px of width, the largest empty rectangle of the first screen covers at most a third of it (a form: half). A short centred message passes; a region blank by nature declares `data-ca-surface`.",
+				"From 900 px wide, the largest empty rectangle of the first screen is at most a third (a form: half); `data-ca-surface` marks a blank region.",
 			why: "A large void can look unfinished.",
-			fix: "A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Never centre or stretch.",
+			fix: "A preview or help in `aside`, one tab for two thin ones, a next step, an `EmptyState` with a `scene`, or `MasterDetail`. Never centre or stretch.",
 			strength: "heuristic",
 			sources: [],
 			severity: "warn",
@@ -188,7 +188,7 @@ export const layout: RuleTopic = {
 			id: "gutter",
 			title: "Content is 12 px from the phone's edge",
 			check:
-				"On a viewport up to 500 px wide, text, controls and media are at least 12 px from the viewport edge (full-bleed media may). A sideways strip is measured by its own edge, not its items.",
+				"Up to 500 px wide, text, controls and media are 12 px or more from the edge (full-bleed media may touch).",
 			why: "Text against the glass edge is hard to read and easy to clip under a curved screen.",
 			fix: "Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge.",
 			strength: "heuristic",
@@ -217,7 +217,7 @@ export const layout: RuleTopic = {
 			check:
 				"No two in-flow siblings share more than 16 px² and 15% of the smaller box (an inline element that wraps is measured by its lines).",
 			why: "Overlapping content hides text and controls; it usually means a fixed width or an absolute position.",
-			fix: "Let the layout flow with `Stack` or `Grid` and a `gap`, allow `flex-wrap`, set `min-width: 0` on a shrinking child and remove the absolute position.",
+			fix: "Use `Stack` or `Grid` with `gap`, `flex-wrap` and `min-width: 0`; drop the absolute position.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -314,7 +314,7 @@ export const layout: RuleTopic = {
 			id: "breakpoint-scale-css",
 			title: "Width media queries in the package use the breakpoint scale",
 			check:
-				"A width `@media` or `matchMedia` in the package or site CSS uses 600, 900, 1200 or 1536 px (max-width minus 0.02); a container query is exempt.",
+				"A width query uses 600, 900, 1200 or 1536 px (max minus 0.02); container queries are exempt.",
 			why: "One scale of breakpoints keeps every component changing at the same widths.",
 			fix: "Use a width of `BREAKPOINTS`, or a container query.",
 			strength: "heuristic",
@@ -327,7 +327,7 @@ export const layout: RuleTopic = {
 			id: "breakpoint-from-scale",
 			title: "A script reads its breakpoint from the scale",
 			check:
-				"A `matchMedia` width query in the package or site script is `mediaUp(step)` or `mediaBelow(step)`, not a typed width (an Astro inline script, which cannot import, is exempt).",
+				"A width `matchMedia` in package or site script uses `mediaUp` or `mediaBelow` (Astro inline scripts are exempt).",
 			why: "A typed width is a second copy of the scale: it drifts when the scale changes and an agent copies it.",
 			fix: "`matchMedia(mediaBelow('md'))` with `mediaBelow` / `mediaUp` from `@codeatlasdev/ui`.",
 			strength: "heuristic",

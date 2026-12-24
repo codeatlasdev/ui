@@ -13,11 +13,11 @@
   ];
 
   const people = [
-    { name: 'Ana Lima', role: 'Design lead', status: 'success', label: 'Active', tag: 'Design' },
-    { name: 'Carlos Melo', role: 'Backend engineer', status: 'success', label: 'Active', tag: 'Engineering' },
-    { name: 'Diana Kwan', role: 'Product manager', status: 'warning', label: 'Invited', tag: 'Product' },
-    { name: 'Eduardo Silva', role: 'Support', status: 'neutral', label: 'Paused', tag: 'Ops' },
-    { name: 'Fiona Clarke', role: 'Frontend engineer', status: 'success', label: 'Active', tag: 'Engineering' },
+    { id: 'ana', name: 'Ana Lima', role: 'Design lead', status: 'success', label: 'Active', tag: 'Design' },
+    { id: 'carlos', name: 'Carlos Melo', role: 'Backend engineer', status: 'success', label: 'Active', tag: 'Engineering' },
+    { id: 'diana', name: 'Diana Kwan', role: 'Product manager', status: 'warning', label: 'Invited', tag: 'Product' },
+    { id: 'eduardo', name: 'Eduardo Silva', role: 'Support', status: 'neutral', label: 'Paused', tag: 'Ops' },
+    { id: 'fiona', name: 'Fiona Clarke', role: 'Frontend engineer', status: 'success', label: 'Active', tag: 'Engineering' },
   ] as const;
 
   const shown = $derived(
@@ -58,7 +58,7 @@
     </header>
 
     <ul class="ts-list__rows" aria-label="People">
-      {#each shown as p (p.name)}
+      {#each shown as p (p.id)}
         <li class="ts-list__row">
           <Avatar alt={p.name} size="md" />
           <div class="ts-list__who">

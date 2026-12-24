@@ -1,4 +1,5 @@
-import { findingFrom, rules as registry } from "../../lib/rules/index.ts";
+import { rules as registry } from "../../lib/rules/all.ts";
+import { findingFrom } from "../../lib/rules/index.ts";
 import { type GuardOptions, guardSource } from "../ui-guard.ts";
 import type { CheckFinding } from "./types.ts";
 

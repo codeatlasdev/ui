@@ -1,7 +1,7 @@
 import type { ManifestDemo } from "../../../scripts/build-manifest.ts";
 /** Which recipe answers a request written in plain words, in English or Portuguese (#2467). Pure: the tests feed it. */
 import type { Recipe } from "../../../scripts/recipes.ts";
-import { squash } from "./input.ts";
+import { squash } from "../names.ts";
 
 export interface RecipePage {
 	id: string;

@@ -9,7 +9,7 @@ export const imports: RuleTopic = {
 			id: "internal-import",
 			title: "The package is imported through its entry points",
 			check:
-				"No import reaches into the package's files (`dist/`, `src/`, a component path): only `@codeatlasdev/ui` and the entry points its `exports` lists.",
+				"Imports use `@codeatlasdev/ui` and its `exports` entry points, never a file inside the package.",
 			why: "A deep path is not part of the public API: it moves or disappears in any release, and it can load a second copy of a component.",
 			fix: 'Import the name from its entry point (`get_export` gives it), e.g. `import { Button } from "@codeatlasdev/ui"`.',
 			strength: "heuristic",
@@ -21,7 +21,7 @@ export const imports: RuleTopic = {
 			id: "optional-peer",
 			title: "An entry point's optional peer is installed",
 			check:
-				"An app that imports `@codeatlasdev/ui/charts`, `/table`, `/code`, `/markdown` or `/testing` has the peer of that entry (`echarts`, `@tanstack/svelte-table`, `shiki`, `axe-core`) installed, not only listed in `package.json`.",
+				"An app importing `/charts`, `/table`, `/code`, `/markdown` or `/testing` has that peer (`echarts`, `@tanstack/svelte-table`, `shiki`, `axe-core`) installed.",
 			why: "The package does not install the peer, and the build then fails on a placeholder module that does not name it.",
 			fix: "Install the peer the finding names (`bun add echarts`); when it is already listed, run the project's install (`bun install`).",
 			strength: "heuristic",

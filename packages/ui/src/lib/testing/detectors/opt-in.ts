@@ -1,5 +1,5 @@
 /**
- * Opt-in detectors (#2122, #2126): `@codeatlasdev/ui/testing/detectors/opt-in`. Four checks that do more than read the
+ * Opt-in detectors (#2122, #2126): `@codeatlasdev/ui/testing/detectors/opt-in`. Checks that do more than read the
  * page, so they run only when named and live apart from `detectPage`, whose bundle stays as it was:
  *
  * | Detector | What it does to the page |
@@ -8,6 +8,9 @@
  * | `painted-over` | adds a probe stylesheet and removes it: the labels of a fixed bar under an opaque `pointer-events: none` box (#1846), and text or controls in the flow drawn over each other (#2803); `codeatlas-ui audit` runs it by default |
  * | `focus-return` | presses Enter and Escape on each popup trigger and closes what Escape left open (#1850) |
  * | `scroll-jank` | scrolls each tall box and puts it back; it times frames, so it depends on the machine (#1849) |
+ * | `calm-colour` | reads only: colour that carries no meaning (#2584) |
+ * | `motion` | opens popups: endless loops, exits, origins, movement under reduced motion (#2593) |
+ * | `interaction-shift` | presses safe links, tabs and popups and puts the page back: what moved (#2827) |
  *
  * ```ts
  * import { detectOptIn } from "@codeatlasdev/ui/testing/detectors/opt-in";
@@ -22,7 +25,6 @@ import { focusReturn } from "./focus-return.js";
 import { paintedOverInPage } from "./painted-over.js";
 import { askedDetectors, finish, pageOf, runnerFor } from "./runner.js";
 import { scrollJankInPage } from "./scroll-jank.js";
-import { installSelector } from "./selector.js";
 import { unreachableInPage } from "./unreachable.js";
 
 /** Every opt-in detector, in the order {@link detectOptIn} runs them. */
@@ -31,6 +33,9 @@ export const OPT_IN_DETECTORS = [
 	"painted-over",
 	"focus-return",
 	"scroll-jank",
+	"calm-colour",
+	"interaction-shift",
+	"motion",
 ] as const;
 
 /** The name of a detector of {@link OPT_IN_DETECTORS}. */
@@ -71,7 +76,8 @@ export async function detectOptIn(
 	const named = (name: OptInDetectorName) => only.includes(name);
 	const out: Finding[] = [];
 	if (!only.length) return out;
-	await run(installSelector);
+	// Loaded with the first run, a chunk of its own as `ignore.js` is.
+	await run((await import("./selector.js")).installSelector);
 	if (named("unreachable-content")) out.push(...(await run(unreachableInPage, o.unreachableMinPx)));
 	if (named("painted-over")) {
 		const { overlappingInPage } = await import("./overlapping.js"); // not in the bundle of the others
@@ -82,5 +88,10 @@ export async function detectOptIn(
 		const jank = { frameMs: o.jankFrameMs, driftPx: o.jankDriftPx, max: o.jankMaxBoxes };
 		out.push(...(await run(scrollJankInPage, jank)));
 	}
+	// Loaded by the run that asks for them: not in the bundle of the others. The last one presses things.
+	if (named("calm-colour")) out.push(...(await run((await import("./calm-colour.js")).inPage)));
+	if (named("motion")) out.push(...(await (await import("./motion.js")).act(run, page)));
+	if (named("interaction-shift"))
+		out.push(...(await (await import("./interaction-shift.js")).act(run)));
 	return finish(run, out);
 }

@@ -5,7 +5,7 @@
 		"`<BarChart` inside `<Card full>`",
 		"One series `{ name: 'Revenue', data: [38400, 54200, 71600, 89800] }`",
 		"`categories={['Q1', 'Q2', 'Q3', 'Q4']}`",
-		"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+		"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 		"`height=\"300px\"`"
 	],
 	"tags": ["bar-chart", "vertical", "revenue", "categories", "value-formatter", "card"],

@@ -4,7 +4,7 @@ Spec:
 - `<LineChart` with one series `{ name: 'Revenue', data: revenue }`
 - `revenue` has 9 values from `42000` to `112000`
 - `categories={months}` with `'Jan'` to `'Sep'`
-- `valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`
+- `valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`
 - `height="300px"` inside `<Card full>`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

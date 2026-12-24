@@ -82,5 +82,11 @@
 	"styles/core.css": 15996,
 	"styles/global.css": 19049,
 	"styles/tv.css": 280,
-	"inline: theme init script (default theme)": 1098
+	"inline: theme init script (default theme)": 1098,
+	"./rules/source": 1361,
+	"detectors: pane-gutter": 1116,
+	"detectors: calm-colour": 1773,
+	"detectors: interaction-shift": 1773,
+	"detectors: selector": 560,
+	"detectors: motion": 2190
 }

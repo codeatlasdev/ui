@@ -78,8 +78,10 @@ describe.skipIf(!built)("codeatlas-ui migrate --from --to (#382, built bin)", ()
 			// One start per case: the same result answers the exit code and the message.
 			const from = run(dir, "--from", "two");
 			expect(from.code).toBe(1);
-			expect(from.err).toContain("--from must be a major version number");
-			expect(run(dir, "--report", "xml").err).toContain("--report must be json or md");
+			expect(from.err).toContain("--from must be a version such as");
+			expect(run(dir, "--from", "4", "--report", "xml").err).toContain(
+				"--report must be json or md"
+			);
 		},
 		SPAWN
 	);

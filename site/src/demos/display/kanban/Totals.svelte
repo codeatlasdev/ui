@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Kanban, type KanbanColumn } from '@codeatlasdev/ui';
+  import { Kanban, type KanbanColumn, formatCurrency } from '@codeatlasdev/ui';
 
   type Deal = { id: string; name: string; value: number };
   const deals = (prefix: string, values: number[]): Deal[] =>
@@ -11,8 +11,8 @@
     { id: 'won', label: 'Won', color: 'var(--ca-semantic-success)', items: deals('w', [22000]) },
   ]);
 
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  const sum = (c: KanbanColumn<Deal>) => money.format(c.items.reduce((acc, d) => acc + d.value, 0));
+  const money = (value: number) => formatCurrency(value, 'USD', 'en-US', { maximumFractionDigits: 0 });
+  const sum = (c: KanbanColumn<Deal>) => money(c.items.reduce((acc, d) => acc + d.value, 0));
 </script>
 
 <div class="kb-totals">
@@ -30,7 +30,7 @@
   >
     {#snippet card(deal)}
       <strong class="kb-totals__name">{deal.name}</strong>
-      <span class="kb-totals__value">{money.format(deal.value)}</span>
+      <span class="kb-totals__value">{money(deal.value)}</span>
     {/snippet}
     {#snippet summary(column)}
       {sum(column)}

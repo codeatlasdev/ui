@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { getRule } from "../../lib/rules/all.ts";
 import { findDevUrl } from "../dev-url.ts";
 import { I18N_QUIET_NOTE, quietI18n } from "../i18n-quiet.ts";
 import { peerChecker } from "../optional-peers.ts";
@@ -12,6 +13,7 @@ import { CatalogError } from "./load-catalog.ts";
 import { changedFiles, type Git, projectFiles, runCheck } from "./run.ts";
 import type { StopAuditResult } from "./stop-audit.ts";
 import { clearStop } from "./stop.ts";
+import { addTypeErrors, type SvelteCheck, typesTimeout } from "./type-check.ts";
 import type { CheckResult } from "./types.ts";
 
 /** What the `check` subcommand reads from the command line. */
@@ -25,6 +27,8 @@ export interface CheckArgs {
 	baseline?: boolean;
 	/** `--profile web|native`: wins over the config file's (#1797). */
 	profile?: string;
+	/** `--types`: the project's `svelte-check` too, for the checked files (on for a `-stop` hook). */
+	types?: boolean;
 }
 
 /** Everything the command touches outside its arguments, so a test runs it in process. */
@@ -42,6 +46,8 @@ export interface CheckEnv {
 	now?: () => number;
 	/** The audit a clean `-stop` runs on the changed routes (`stop-audit.ts`); replaced in tests. */
 	stopAudit?: (cwd: string) => Promise<StopAuditResult>;
+	/** Runs `svelte-check` (`--types`); replaced in tests. */
+	svelteCheck?: SvelteCheck;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -101,6 +107,9 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 			? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
 			: { files: [], findings: [], errors: [] };
 		quieted = quietI18n(result, cwd, config.i18nOn);
+		// Before a stop, a changed screen that does not compile is the finding that matters (#2473).
+		const ms = typesTimeout(args);
+		if (ms) for (const note of addTypeErrors(cwd, result, env.svelteCheck, ms).notes) err(note);
 	} catch (e) {
 		err(e instanceof CatalogError ? e.message : `could not check: ${(e as Error).message}`);
 		return 1;
@@ -130,5 +139,6 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 				? agentReport(result) || "✓ pass"
 				: textReport(result)
 	);
-	return result.errors.length ? 1 : result.findings.length ? 2 : 0;
+	// An advisory finding is listed and never fails the run.
+	return result.errors.length ? 1 : result.findings.some((f) => !getRule(f.rule)?.advisory) ? 2 : 0;
 }
