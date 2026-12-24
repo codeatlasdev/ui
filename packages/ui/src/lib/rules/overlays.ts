@@ -74,7 +74,7 @@ export const actions: RuleTopic = {
 			check:
 				"In a dialog footer the default button is on the trailing side (top of a stack) and Cancel on the leading side; Cancel is never the default.",
 			why: "People expect the way forward at the trailing edge and the way out at the leading one; swapping them causes slips.",
-			fix: "Put the default action last in the `actions` snippet of `Dialog` and `AlertDialog`: the footer keeps it trailing, and on top when it stacks; do not reverse it with CSS.",
+			fix: "Put the default action last in `actions` of `Dialog` and `AlertDialog`; never reverse the footer with CSS.",
 			strength: "guideline",
 			sources: ["H05"],
 			severity: "warn",
@@ -98,7 +98,7 @@ export const actions: RuleTopic = {
 			title: "One modal at a time",
 			check: "At most one dialog or sheet is open, plus one alert above it.",
 			why: "A modal on a modal hides where the person is and what Escape will close.",
-			fix: "Close the first before opening the next, or replace the second with a step inside the first; the `layers` store tells you whether a modal is open.",
+			fix: "Close the first modal before the next, or make it a step inside; `layers` says if one is open.",
 			strength: "guideline",
 			sources: ["H06", "H10"],
 			severity: "error",
@@ -178,10 +178,9 @@ export const surfaces: RuleTopic = {
 		{
 			id: "resting-elevation",
 			title: "Resting elevation stays at levels 0 to 3",
-			check:
-				"At rest no surface is above elevation level 3; levels 4 and 5 appear only on hover, drag or another interaction. Tone separates first, shadow second.",
+			check: "At rest nothing is above elevation 3; 4 and 5 are for hover and drag.",
 			why: "A high shadow on a resting card makes the page heavy and takes away the cue a raised element gives for being moved.",
-			fix: "Use `--ca-elevation-0` to `--ca-elevation-3` at rest and `--ca-elevation-4` or `-5` on `:hover` and while dragging; separate surfaces with `--ca-surface-*` tones first.",
+			fix: "`--ca-elevation-0` to `-3` at rest, `-4` and `-5` on hover or drag; separate with `--ca-surface-*` tones first.",
 			strength: "guideline",
 			sources: ["G10"],
 			severity: "warn",

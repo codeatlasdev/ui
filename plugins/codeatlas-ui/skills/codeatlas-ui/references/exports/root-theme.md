@@ -161,7 +161,7 @@ function themeCSS(t: ResolvedTheme): string
 | `KbdTokens` | `interface KbdTokens { size?: CssValue; fontSize?: CssValue; leading?: CssValue; }` |  |
 | `MotionOptions` | `interface MotionOptions { scale?: number; easing?: "standard" \| "emphasized" \| "spring" \| "linear" \| "steps"; enter?: "default" \| "none"; }` |  |
 | `Paper` | `type Paper = "mesh" \| "plain" \| "grid" \| "dots" \| "lines";` | Page background pattern. mesh = brand glow gradients (drawn by the glass and frosted materials); the rest are flat paper. |
-| `PresetContrastIssue` | `interface PresetContrastIssue { preset: string; scheme: "light" \| "dark"; ratio: number; message: string; role?: TextRole; }` |  |
+| `PresetContrastIssue` | `interface PresetContrastIssue { preset: string; scheme: "light" \| "dark"; ratio: number; message: string; role?: TextRole; pair: string; }` |  |
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
 | `PresetSizes` | `interface PresetSizes { inputFontSize?: string; }` |  |
 | `PresetTokenGroups` | `type PresetTokenGroups = Record<string, Record<string, TokenValue>>;` | `group → name → value`. Group and name are CSS identifier fragments (`[a-z][a-z0-9-]*`). |
@@ -172,7 +172,7 @@ function themeCSS(t: ResolvedTheme): string
 | `SwitchSizeTokens` | `interface SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; thumbSize?: CssValue; }` |  |
 | `SwitchTokens` | `interface SwitchTokens extends SwitchSizeTokens { trackWidth?: CssValue; trackHeight?: CssValue; padding?: CssValue; borderWidth?: CssValue; thumbSize?: CssValue; thumbBackground?: CssValue; thumbShadow?: CssValue; onBackground?: CssValue; sm?: SwitchSizeTokens; }` |  |
 | `TextAreaTokens` | `interface TextAreaTokens extends FieldTokens { minHeight?: CssValue; }` |  |
-| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; look?: "calm" \| "soft"; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
+| `ThemeDefinition` | `interface ThemeDefinition { presets: PresetDefinition[]; defaultPreset: string; defaultScheme: ColorScheme; defaultStyle: SurfaceStyle; look?: "calm" \| "soft"; fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec }; radius: number; controlRadius: "xs" \| "sm" \| "md" \| "lg" \| "xl" \| "pill"; density: Density; border: { width?: number; strong?: number }; typography: TypographyOptions; type: TypeScale; elevation: ElevationModel; motion: MotionOptions; iconStroke: number; noise: number; paper: Paper; glass?: GlassOptions; performance?: PerfPreference; components: ComponentTokens; aliases: Record<string, string>; overrides: { light?: TokenMap; dark?: TokenMap }; contrast: "warn" \| "error"; acceptedContrast: string[]; canvas?: { light: `#${string}`; dark: `#${string}` }; }` |  |
 | `TokenValue` | `type TokenValue = string \| { light?: string; dark?: string };` | One domain token: a single color for both schemes, or one per scheme (a missing side uses the other). |
 | `TypeRole` | `type TypeRole = (typeof TYPE_ROLES)[number];` |  |
 | `TypeRoleSpec` | `interface TypeRoleSpec { size?: string; leading?: number \| string; tracking?: string; weight?: number; }` | One type role. Every part is optional: unset parts keep the default of the role. |
@@ -364,6 +364,7 @@ function themeCSS(t: ResolvedTheme): string
 | `ratio` | `number` |  |
 | `message` | `string` |  |
 | `role?` | `TextRole` | The role that fell short, when it is a hand-set text role (`brandContrast` issues leave it out). |
+| `pair` | `string` | `<preset>/<scheme>/<role>`: what `acceptedContrast` of the theme names to silence it at build time. |
 
 ### PresetDefinition
 
@@ -495,7 +496,8 @@ function themeCSS(t: ResolvedTheme): string
 | `components` | `ComponentTokens` | Component tokens (`--ca-btn-*`, `--ca-icon-btn-*`, `--ca-kbd-*`): weight, tracking, line-height, gap, padding and size per component, without a selector against a `.ca-*` class. Unset, a component keeps its default look. Applied before `overrides`. |
 | `aliases` | `Record<string, string>` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. One block is emitted on `:root, [data-preset], [data-theme-scope], [data-ca-tokens]`, so it wins over the built-in presets in every scope. Keys must be public `--ca-*` tokens (`tokens.json` marks them): an unknown key throws at build, naming it. Values are written as is, so `var()` of the foreign token follows its own light and dark. Applied before `overrides`. |
 | `overrides` | `{ light?: TokenMap; dark?: TokenMap }` | Raw token overrides per scheme. Applied last. |
-| `contrast` | `"warn" \| "error"` | What the build does with a hand-set colour role under WCAG AA (`presetContrastIssues`): `warn` prints each finding, `error` fails the build (`caThemePlugin`, `caUI`) with every pair, scheme and measured ratio. @default "warn" |
+| `contrast` | `"warn" \| "error"` | A hand-set colour under WCAG AA: `warn` says it in one line, `error` fails the build listing every pair. @default "warn" |
+| `acceptedContrast` | `string[]` | Pairs under WCAG AA kept on purpose (`<preset>/<scheme>/<role>`): silent in a build, listed by `theme check`. |
 | `canvas?` | `{ light: `#${string}`; dark: `#${string}` }` | Page background of the brand in each scheme (`defineBrand(...).canvas`), `#rrggbb`: it is the browser chrome (`<meta name="theme-color">`) for every preset and the background of `SplashScreen` (`--ca-canvas`). Unset, each preset's own surface is used for both. |
 
 ### TypeRoleSpec

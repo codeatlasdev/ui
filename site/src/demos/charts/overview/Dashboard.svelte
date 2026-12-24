@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { Card, Grid, KpiCard, KpiGrid, Stack } from '@codeatlasdev/ui';
+  import { Card, Grid, KpiCard, KpiGrid, Stack, formatCurrency } from '@codeatlasdev/ui';
   import { LineChart, BarChart, PieChart, ScatterChart, HeatmapChart, GaugeChart, RadarChart, type CalendarHeatmapPoint } from '@codeatlasdev/ui/charts';
   import { TrendingUp, Users, DollarSign, Activity } from '@lucide/svelte';
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
   const revenue = [42000, 58000, 51000, 74000, 68000, 89000, 95000, 102000, 118000];
   const expenses = [31000, 39000, 36000, 48000, 52000, 58000, 61000, 66000, 72000];
-  const fmt = (v: number) => `$${(v / 1000).toFixed(0)}k`;
+  const fmt = (v: number) => formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 });
 
   const calDays: CalendarHeatmapPoint[] = Array.from({ length: 200 }, (_, i) => {
     const d = new Date(Date.UTC(2026, 2, 1 + i));

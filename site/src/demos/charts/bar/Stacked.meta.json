@@ -6,7 +6,7 @@
 		"4 series in `series`: Organic, Paid, Referral, Direct, each with 6 values",
 		"`categories={months}` with `'Jan'` to `'Jun'`",
 		"`stacked` prop",
-		"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+		"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 		"`height=\"300px\"`"
 	],
 	"tags": ["bar-chart", "stacked", "series", "categories", "revenue", "card"],

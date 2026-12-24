@@ -6,7 +6,7 @@
 		"`revenue` has 9 values from `42000` to `112000`",
 		"`categories={months}` with `'Jan'` to `'Sep'`",
 		"`area` prop",
-		"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+		"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 		"`height=\"360px\"` inside `<Card full>`"
 	],
 	"tags": ["line-chart", "area", "revenue", "time-series", "value-formatter", "card"],

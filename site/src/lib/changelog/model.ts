@@ -81,8 +81,8 @@ export interface BehaviourChange {
 	title: string;
 	/** What changes for an app that did nothing about it. */
 	body: string;
-	/** What to do, or "nothing". */
-	fix: string;
+	fix: string; // what to do, or "nothing"
+	detect?: string;
 }
 
 export interface PostMeta {

@@ -23,7 +23,7 @@
 			<ParcelRoute step={order.step} />
 			<p>{order.stepNote}</p>
 			<ul>
-				{#each order.lines as l (l.name)}
+				{#each order.lines as l, i (i)}
 					<li>
 						<ProductArt kind={l.kind} />
 						<span class="name">{l.name}<small>Qty {l.qty}</small></span>

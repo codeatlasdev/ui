@@ -3,11 +3,11 @@
   import { createResource } from '@codeatlasdev/ui/resource';
   import { CalendarClock, Download, FileText, Handshake, MessageSquare, Phone } from '@lucide/svelte';
 
-  type Deal = { next: string; owner: string; value: string; term: string; closes: string; lines: { name: string; price: string }[] };
+  type Deal = { next: string; owner: string; value: string; term: string; closes: string; lines: { id: string; name: string; price: string }[] };
   const deal = createResource<Deal | null>(async () => ({
     next: 'Finance call on Thursday at 14:00, about the longer term.',
     owner: 'Ana Souza', value: '$48,000', term: '12 months', closes: 'January 21',
-    lines: [{ name: 'Team plan, 40 seats', price: '$38,400' }, { name: 'Onboarding', price: '$6,000' }, { name: 'Priority support', price: '$3,600' }],
+    lines: [{ id: 'plan', name: 'Team plan, 40 seats', price: '$38,400' }, { id: 'onboarding', name: 'Onboarding', price: '$6,000' }, { id: 'support', name: 'Priority support', price: '$3,600' }],
   }), { isEmpty: (d) => d === null });
   const people = [
     { name: 'Carla Mendes', note: 'Finance, signs the contract', href: '#carla' },
@@ -39,7 +39,7 @@
     </Card>
     <Card title={m.proposal}>
       <ul class="lines">
-        {#each d?.lines ?? [] as line (line.name)}<li><span>{line.name}</span><strong>{line.price}</strong></li>{/each}
+        {#each d?.lines ?? [] as line (line.id)}<li><span>{line.name}</span><strong>{line.price}</strong></li>{/each}
         <li class="total"><span>{m.total}</span><strong>{d?.value}</strong></li>
       </ul>
     </Card>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, Button, Drawer, PropertyList, PropertyRow } from "@codeatlasdev/ui";
+  import { Badge, Button, Drawer, PropertyList, PropertyRow, formatCurrency } from "@codeatlasdev/ui";
   import {
     createCaColumnHelper,
     DataTable,
@@ -18,7 +18,7 @@
       total: ((i * 37) % 900) + 50,
     })),
   );
-  const money = (value: number) => `$${value.toLocaleString("en-US")}.00`;
+  const money = (value: number) => formatCurrency(value);
 
   // Page, sort, search and filters live in the URL. In SvelteKit pass `adapter: kitUrl`.
   const table = useTableState({ sort: "id", desc: true, pageSize: 10, filters: ["status"] });

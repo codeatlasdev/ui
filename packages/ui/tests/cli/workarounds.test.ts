@@ -302,3 +302,32 @@ describe("runWorkarounds selector scan (#381)", () => {
 		expect(text).not.toContain("not a stable part");
 	});
 });
+
+describe("two issues in one marker (#2835)", () => {
+	it("tracks each issue of (#a, #b)", () => {
+		const src = "// ca-ui-workaround(#2326, #2380): one series kind per chart";
+		expect(findMarkers(src)).toEqual([
+			{ line: 1, issue: 2326, reason: "one series kind per chart" },
+			{ line: 1, issue: 2380, reason: "one series kind per chart" },
+		]);
+		expect(malformedMarkers(src)).toEqual([]);
+	});
+
+	it("suggests only rewrites that parse as a marker", () => {
+		for (const src of [
+			"// ca-ui-workaround(friction): text",
+			"// ca-ui-workaround(#2326 and #2380): text",
+			"// ca-ui-workaround(2326, 2380: text)",
+			"/* ca-ui-workaround(label is not a part) */",
+			"// ca-ui-workaround(#123, Select closes on scroll)",
+		]) {
+			const [{ fix }] = malformedMarkers(src);
+			expect(findMarkers(`// ${fix}`).length, fix).toBeGreaterThan(0);
+			expect(malformedMarkers(`// ${fix}`), fix).toEqual([]);
+			expect(fix.split("(").length, fix).toBe(fix.split(")").length);
+		}
+		expect(malformedMarkers("// ca-ui-workaround(friction): text")[0].fix).toBe(
+			"ca-ui-workaround(pending: friction: text)"
+		);
+	});
+});

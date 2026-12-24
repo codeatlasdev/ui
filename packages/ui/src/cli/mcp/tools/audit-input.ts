@@ -1,6 +1,7 @@
 // What `audit_screen` takes: the inputs of `codeatlas-ui audit`.
 import { z } from "zod";
 import { OPT_IN_DETECTORS } from "../../../lib/testing/detectors/opt-in.ts";
+import { AUDIT_OPT_IN } from "../../audit/scheme-flash.ts";
 
 export const AUDIT_INPUT = {
 	url: z
@@ -33,6 +34,12 @@ export const AUDIT_INPUT = {
 		.describe(
 			"A module (path in the project) whose default export async (page, { url }) signs in once before the routes."
 		),
+	setup: z
+		.string()
+		.optional()
+		.describe(
+			"A module (path in the project) exporting `init(page)`, run before every load (mock a native bridge), and `states`, a list of { name, setup(page) } audited besides each route."
+		),
 	cdp: z
 		.string()
 		.optional()
@@ -47,7 +54,7 @@ export const AUDIT_INPUT = {
 			"Runtime findings (uncaught error, console error or warning, failed request to the app) whose message contains one of these are not reported."
 		),
 	detectors: z
-		.array(z.enum(OPT_IN_DETECTORS))
+		.array(z.enum([...OPT_IN_DETECTORS, ...AUDIT_OPT_IN]))
 		.optional()
 		.describe(
 			"Opt-in detectors to run as well: content no scroll reaches, a fixed bar painted over, focus after Escape, scroll jank."

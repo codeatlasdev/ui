@@ -21,6 +21,8 @@ Never mount React inside Svelte (or the reverse) to save time: two reconcilers o
 
 Port in this order, whatever you picked: theme and shell, then one list page, one form page, one settings page, then the rest. Keep the React app's API calls as they are; only the UI layer moves.
 
+A repeated `{#each}` key throws and removes the screen, where React only warns: key by an id, or by the index (`check` reports a key that is a display text, `unsafe-key`).
+
 ## Project setup
 
 <Steps>

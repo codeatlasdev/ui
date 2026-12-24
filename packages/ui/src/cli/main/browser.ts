@@ -70,6 +70,7 @@ const audit: Command = async (a, { dist }) => {
 			storageState: a.flag("storage-state"),
 			headers: a.all("header"),
 			login: a.flag("login"),
+			setup: a.flag("setup"),
 			cdp: a.flag("cdp"),
 			chrome: a.flag("chrome"),
 			runtimeAllow: a.all("runtime-allow"),

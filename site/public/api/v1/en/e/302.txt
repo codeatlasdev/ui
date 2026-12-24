@@ -19,7 +19,7 @@ Components: MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/text#odometer-roll
 
 <script lang="ts">
-  import { MotionStage, type MotionCtx } from '@codeatlasdev/ui';
+  import { MotionStage, type MotionCtx, formatNumber } from '@codeatlasdev/ui';
 
   const values = [48210, 51904, 49377, 56012];
   const digits = '0123456789'.split('');
@@ -50,7 +50,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#odometer-roll
     <div class="odo" {@attach autoplay(m)}>
       <p class="odo__label">Monthly revenue (USD)</p>
       <!-- One stable value for assistive tech; the rolling columns are decoration. -->
-      <p class="odo__value" role="img" aria-label={`${value.toLocaleString('en-US')} dollars`}>
+      <p class="odo__value" role="img" aria-label={`${formatNumber(value)} dollars`}>
         <span aria-hidden="true">$</span>
         {#each cols as d, i (cols.length - i)}
           <span class="odo__col" aria-hidden="true">

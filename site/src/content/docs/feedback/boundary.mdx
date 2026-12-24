@@ -52,6 +52,20 @@ const charge = createResource((signal) => getCharge(token, signal), {
 
 A refresh sets no `loading` and never clears `data`. It pauses while the page is hidden and loads on return, skips a turn while one is in flight and waits longer after each failure (up to 5 minutes). It stops with the component, so create the resource during component setup.
 
+## Loading data: not by hand in `$effect`
+
+`createResource` owns the load, its abort, its error and the end of its loading state. A hand-written effect that fetches into `$state` it reads runs again on its own write, and a failure leaves the skeleton up or asks for ever. To reload when a parameter changes, read it and call `reload()`:
+
+```ts
+const orders = createResource((signal) => fetch(`/api/orders?page=${page}`, { signal }).then((r) => r.json()));
+$effect(() => {
+	page;
+	orders.reload();
+});
+```
+
+`codeatlas-ui check` reports the hand-written form (`fetch-in-effect`, `mutate-in-effect`), and the audit reports a skeleton that stays (`stuck-loading`) and a request asked in a loop (`request-loop`).
+
 ## A query library
 
 `query` takes any result with `data`, `error`, `isPending` and `refetch()`, a TanStack Query result as it is. Data on screen stays while it refetches and when a refetch fails. `emptyWhen` says what empty means for data that is not an array, and the default error state is a [`QueryError`](/docs/layout/error-page/) for that error, titled by `errorTitle`.

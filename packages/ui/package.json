@@ -398,6 +398,10 @@
 			"types": "./dist/rules/index.d.ts",
 			"default": "./dist/rules/index.js"
 		},
+		"./rules/source": {
+			"types": "./dist/rules/source.d.ts",
+			"default": "./dist/rules/source.js"
+		},
 		"./components.json": "./dist/components.json",
 		"./rules.json": "./dist/rules.json",
 		"./tokens.json": "./dist/tokens.json",

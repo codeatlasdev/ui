@@ -7,7 +7,7 @@ Spec:
 - `revenue` has 9 values from `42000` to `112000`
 - `categories={months}` with `'Jan'` to `'Sep'`
 - `area` prop
-- `valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`
+- `valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`
 - `height="360px"` inside `<Card full>`
 Tags: line-chart, area, revenue, time-series, value-formatter, card
 Needs: @codeatlasdev/ui@5.2.0 + echarts
@@ -15,12 +15,12 @@ Components: Card, LineChart
 Live demo: https://ui.codeatlas.com.br/docs/charts/line#area-with-gradient-fill
 
 <script lang="ts">
-  import { Card } from '@codeatlasdev/ui';
+  import { Card, formatCurrency } from '@codeatlasdev/ui';
   import { LineChart } from '@codeatlasdev/ui/charts';
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
   const revenue = [42000, 51000, 58000, 63000, 72000, 80000, 88000, 95000, 112000];
-  const fmt = (v: number) => `$${(v / 1000).toFixed(0)}k`;
+  const fmt = (v: number) => formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 });
 </script>
 
 <Card full>

@@ -24,7 +24,7 @@ export const code: RuleTopic = {
 			title: "App CSS targets documented parts only",
 			check: "No `:global(.ca-*)` selector sits outside the allow-list.",
 			why: "A class that is not a documented part may change in any release and break the app.",
-			fix: "Use a documented part (`list_parts`), a scoped `--ca-*` variable or a `data-*` hook; one override sheet may be allow-listed in `ui-guard.config.json`.",
+			fix: "Use a part (`list_parts`), a `--ca-*` variable or `data-*` hook, or allow-list one sheet in `ui-guard.config.json`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

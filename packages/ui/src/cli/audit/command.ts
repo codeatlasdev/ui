@@ -1,8 +1,5 @@
 import { join } from "node:path";
-import {
-	OPT_IN_DETECTORS as OPT_IN,
-	type OptInDetectorName,
-} from "../../lib/testing/detectors/opt-in.ts";
+import { OPT_IN_DETECTORS as OPT_IN } from "../../lib/testing/detectors/opt-in.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { findDevUrl, toUrl } from "../dev-url.ts";
 import { auditHint } from "../unreachable.ts";
@@ -14,12 +11,14 @@ import {
 	DEFAULT_VIEWPORTS,
 } from "./engine.ts";
 import { exitCodeOf, formatJson, formatText } from "./format.ts";
+import type { AuditDetectorName } from "./judge.ts";
 import { formatSarif } from "./sarif.ts";
-import { parseHeaders, resolveSession } from "./session.ts";
+import { AUDIT_OPT_IN } from "./scheme-flash.ts";
+import { loadSetup, parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--setup <file>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 export interface AuditArgs {
 	url?: string;
@@ -40,6 +39,7 @@ export interface AuditArgs {
 	headers?: string[];
 	/** A module whose default export signs in once: `async (page, { url }) => {}`. */
 	login?: string;
+	setup?: string;
 	/** `--cdp`: a running browser; `--chrome`: the executable to start (#2216). */
 	cdp?: string;
 	chrome?: string;
@@ -93,12 +93,13 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 	if (schemes && (schemes.length === 0 || schemes.some((s) => s !== "light" && s !== "dark")))
 		return fail(`--schemes must be light, dark or both (default ${DEFAULT_SCHEMES.join(",")})`);
 	const named = list(a.detectors);
-	const optIn = (d: string): d is OptInDetectorName => (OPT_IN as readonly string[]).includes(d);
+	const names: readonly string[] = [...OPT_IN, ...AUDIT_OPT_IN];
+	const optIn = (d: string): d is AuditDetectorName => names.includes(d);
 	const unknown = named?.filter((d) => !optIn(d));
 	const detectors = named?.filter(optIn);
 	if (unknown?.length)
 		return fail(
-			`--detectors takes the opt-in detectors (${OPT_IN.join(", ")}), got "${unknown.join(", ")}"`
+			`--detectors takes the opt-in detectors (${names.join(", ")}), got "${unknown.join(", ")}"`
 		);
 	const seconds = a.timeout ? Number(a.timeout) : undefined;
 	if (seconds !== undefined && !(seconds > 0))
@@ -113,6 +114,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 			cwd
 		);
 		const report = await auditScreens({
+			...(a.setup ? await loadSetup(a.setup, cwd) : {}),
 			url,
 			routes: a.routes ?? [],
 			viewports,

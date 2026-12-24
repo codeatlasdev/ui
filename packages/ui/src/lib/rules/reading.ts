@@ -99,7 +99,7 @@ export const text: RuleTopic = {
 			check:
 				"A text cut with an ellipsis (or a field value that does not fit) has less than 24 px free beside it.",
 			why: "Cutting a name while the space next to it is empty hides information for no reason.",
-			fix: "Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` (`@codeatlasdev/ui/styles/text.css`, imported once) for a box that really is tight.",
+			fix: "Give it `flex: 1` and `min-width: 0`; keep `.ca-truncate` (`styles/text.css`) for a tight box.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -110,7 +110,7 @@ export const text: RuleTopic = {
 			id: "label-measure",
 			title: "A wrapping label has room",
 			check:
-				"A label that wraps has a column at least 20 ch wide and takes at most 3 lines, and no edge cuts it (a label past the box of a horizontal scroll strip is reached by scrolling, not cut).",
+				"A wrapping label has 20 ch or more, at most 3 lines, and no edge cuts it (a scroll strip is not a cut).",
 			why: "A label squeezed into a narrow column breaks into one word per line and is hard to scan.",
 			fix: "Stack the label above its field (`Field`) or give its column `min-width: 20ch`.",
 			strength: "heuristic",
@@ -123,7 +123,7 @@ export const text: RuleTopic = {
 			id: "control-wrap",
 			title: "A control in a row keeps its label on one line",
 			check:
-				"In a row of three or more links or buttons (a nav, tabs, a toolbar, a segmented group), no label breaks into two lines while the others fit on one.",
+				"In a row of 3 or more links or buttons, no label wraps while the others fit one line.",
 			why: "A wrapped item breaks the row's one baseline, changes its height and reads as two items; it is the row running out of room.",
 			fix: "Give the labels `white-space: nowrap` and the row a way out: `Tabs` scroll, a `Toolbar` sends the rest to an overflow menu.",
 			strength: "heuristic",
@@ -184,7 +184,7 @@ export const color: RuleTopic = {
 			check:
 				"Text has a WCAG 2 contrast ratio of at least 4.5:1 against its background (3:1 for large text), in both color schemes.",
 			why: "Low vision and daylight make low contrast unreadable, and one scheme may pass where the other fails.",
-			fix: "Use the `--ca-text-*` tokens on a surface, `--ca-brand-contrast` on `--ca-brand-fill`, and the pairs of `CONTRAST_PAIRS`; never put brand text on the raw seed color.",
+			fix: "`--ca-text-*` on surfaces, `--ca-brand-contrast` on `--ca-brand-fill`, the `CONTRAST_PAIRS`; no brand text on the seed.",
 			strength: "standard",
 			sources: ["W12", "H07"],
 			severity: "error",
@@ -245,7 +245,7 @@ export const color: RuleTopic = {
 			check:
 				"`color` and `background` read in one rule are `--ca-*` tokens that the contrast registry guarantees as a pair.",
 			why: "Two tokens that were never checked together can fall under the contrast floor in some theme or scheme.",
-			fix: "On a surface use `--ca-text-*`; on `--ca-brand-fill` use `--ca-brand-contrast`; on a semantic fill use `--ca-semantic-<tone>-contrast` (the pairs of `CONTRAST_PAIRS`).",
+			fix: "`--ca-text-*` on a surface, `--ca-brand-contrast` on brand fill, `--ca-semantic-<tone>-contrast` on semantic fill.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -256,7 +256,7 @@ export const color: RuleTopic = {
 			id: "literal-color",
 			title: "Colors are tokens, not literals",
 			check:
-				"No color is written out in a template or stylesheet: no `#rrggbb`, no `rgb()` / `hsl()` / `oklch()` / `oklab()` literal, no named color (`white`, `red`) in a color property.",
+				"No template or stylesheet writes a hex, `rgb()`, `hsl()`, `oklch()`, `oklab()` or named color.",
 			why: "A literal color ignores the theme, so it fails in dark mode and in high contrast.",
 			fix: "Use a `--ca-*` color token.",
 			strength: "heuristic",

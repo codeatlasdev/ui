@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Card } from '@codeatlasdev/ui';
+  import { Card, formatCurrency } from '@codeatlasdev/ui';
   import { LineChart } from '@codeatlasdev/ui/charts';
   import { onMount } from 'svelte';
 
-  const fmt = (v: number) => `$${(v / 1000).toFixed(0)}k`;
+  const fmt = (v: number) => formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 });
 
   let streamData = $state<number[]>([
     68000, 71000, 65000, 73000, 79000, 76000, 82000, 85000, 78000, 88000,

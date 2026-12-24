@@ -3,7 +3,7 @@ What it shows: A DataTable of six invoices with a customer avatar, a status chip
 Spec:
 - `createCaColumnHelper<Invoice>()` and `col.columns([` define 4 columns: Customer, Status, Due, Amount
 - `renderComponent(UserCell` draws the avatar, name and job; `renderComponent(StatusChip` draws Paid, Due or Overdue
-- `meta: { align: 'end' }` aligns the Due date and the Amount; `Intl` formats both
+- `meta: { align: 'end' }` aligns the Due date and the Amount; `formatDate` and `formatCurrency` format them
 - `<DataTable {columns} {data} />` has no other props
 - `--ca-datatable-font-size` on `.wrap` sets the body text size
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

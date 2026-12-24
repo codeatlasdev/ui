@@ -46,6 +46,8 @@ interface Rule {
 }
 ```
 
+The rules of what `check` alone reads in a screen's source ship as `@codeatlasdev/ui/rules/source`, so a bundle that explains a rendered page does not carry them; `src/lib/rules/all.ts` joins the two, and it is what `check`, the MCP server, the generated docs and `rules.json` read. It is still one registry.
+
 Lint messages, detector findings, the design-language docs page, the skills' `rules.md` and `rules.json` are generated from it. A source's kind caps the strength (`checkReferences`): a standard is `standard`, a platform guide is `guideline`, a study is `empirical` with its scope. No rule cites a secondary source as evidence (Laws of UX is a pointer to primaries, never the source).
 
 ### 2. Detectors decide; the model fixes (#1580, #1581)

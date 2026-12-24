@@ -5,7 +5,8 @@ import type { Rule, RuleFinding, RuleSeverity } from "./types.js";
 
 export type { RuleFinding };
 
-const MEASURED = new Map(MEASURED_TOPICS.flatMap((t) => t.rules).map((r) => [r.id, r]));
+/** The rules `explain` knows: the measured topics, plus the ones `index.ts` adds for the whole registry. */
+export const MEASURED = new Map(MEASURED_TOPICS.flatMap((t) => t.rules).map((r) => [r.id, r]));
 
 /**
  * A finding of `rule`: its check, why and fix from the registry, with what was `measured` on the page.

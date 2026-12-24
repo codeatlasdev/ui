@@ -7,7 +7,6 @@ import { layout } from "./layout.js";
 import { motion, states } from "./motion.js";
 import { actions, surfaces } from "./overlays.js";
 import { color, text } from "./reading.js";
-import { runtime } from "./runtime.js";
 import { targets } from "./targets.js";
 import type { RuleTopic } from "./types.js";
 import { viewport } from "./viewport.js";
@@ -29,7 +28,6 @@ export const MEASURED_TOPICS: readonly RuleTopic[] = [
 	color,
 	motion,
 	states,
-	runtime,
 	actions,
 	surfaces,
 	finish,

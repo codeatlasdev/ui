@@ -23,6 +23,8 @@ const behaviour = z.object({
 	body: z.string(),
 	/** What to do, or "nothing". */
 	fix: z.string(),
+	/** A regular expression (per line) that finds the code the change is about: `migrate` lists its file:line. */
+	detect: z.string().optional(),
 });
 
 export const collections = {

@@ -41,7 +41,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { auditHooks } from "../dev/audit-plugin.js";
 import { type ErrorHtmlOptions, errorHtml } from "../kit/error-html.js";
-import { warnPresetContrast } from "../theme/contrast.js";
+import { warnPresetContrast } from "../theme/contrast-warn.js";
 import { defineTheme } from "../theme/define.js";
 import {
 	CA_THEME_MARKER,

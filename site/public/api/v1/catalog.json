@@ -10356,7 +10356,7 @@
 			"spec": [
 				"`createCaColumnHelper<Invoice>()` and `col.columns([` define 4 columns: Customer, Status, Due, Amount",
 				"`renderComponent(UserCell` draws the avatar, name and job; `renderComponent(StatusChip` draws Paid, Due or Overdue",
-				"`meta: { align: 'end' }` aligns the Due date and the Amount; `Intl` formats both",
+				"`meta: { align: 'end' }` aligns the Due date and the Amount; `formatDate` and `formatCurrency` format them",
 				"`<DataTable {columns} {data} />` has no other props",
 				"`--ca-datatable-font-size` on `.wrap` sets the body text size"
 			],
@@ -10425,7 +10425,9 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"StatusChip",
-						"UserCell"
+						"UserCell",
+						"formatCurrency",
+						"formatDate"
 					]
 				},
 				{
@@ -16311,7 +16313,7 @@
 				"4 series in `series`: Organic, Paid, Referral, Direct, each with 6 values",
 				"`categories={months}` with `'Jan'` to `'Jun'`",
 				"`stacked` prop",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"`"
 			],
 			"tags": [
@@ -16374,7 +16376,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -16475,7 +16478,8 @@
 					"names": [
 						"Card",
 						"Flex",
-						"Button"
+						"Button",
+						"formatCurrency"
 					]
 				},
 				{
@@ -16503,7 +16507,7 @@
 				"`<BarChart` inside `<Card full>`",
 				"One series `{ name: 'Revenue', data: [38400, 54200, 71600, 89800] }`",
 				"`categories={['Q1', 'Q2', 'Q3', 'Q4']}`",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"`"
 			],
 			"tags": [
@@ -16566,7 +16570,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17256,7 +17261,7 @@
 				"`revenue` has 9 values from `42000` to `112000`",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
 				"`area` prop",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"360px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17319,7 +17324,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17347,7 +17353,7 @@
 				"`<LineChart` with 3 series: `{ name: 'Revenue', data: revenue }`, `{ name: 'Expenses', data: expenses }`, `{ name: 'Profit', data: profit }`",
 				"`const profit = revenue.map((r, i) => r - expenses[i])` derives the third series",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17410,7 +17416,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17438,7 +17445,7 @@
 				"`<LineChart` with one series `{ name: 'Revenue', data: revenue }`",
 				"`revenue` has 9 values from `42000` to `112000`",
 				"`categories={months}` with `'Jan'` to `'Sep'`",
-				"`valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`",
+				"`valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`",
 				"`height=\"300px\"` inside `<Card full>`"
 			],
 			"tags": [
@@ -17501,7 +17508,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17594,7 +17602,8 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Card"
+						"Card",
+						"formatCurrency"
 					]
 				},
 				{
@@ -17715,7 +17724,8 @@
 						"Grid",
 						"KpiCard",
 						"KpiGrid",
-						"Stack"
+						"Stack",
+						"formatCurrency"
 					]
 				},
 				{
@@ -22464,7 +22474,8 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatNumber"
 					]
 				}
 			],
@@ -22810,7 +22821,7 @@
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `label=\"Count up: a number counts from zero and eases into its total\"` and `loop={3200}`",
 				"`const DURATION = 1400` with `1 - 2 ** (-10 * t)` as the easeOutExpo curve",
-				"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `toLocaleString('en-US')` formats the digits",
+				"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `formatNumber(n)` formats the digits",
 				"`role=\"img\"` with `aria-label` states the final total once; the counting `<span aria-hidden=\"true\">` is decoration",
 				"The `Button` `onclick` calls `run()`: pressing Count again is the takeover and re-runs the count on demand",
 				"Under reduced motion the attachment sets `n = target` and no frame loop starts"
@@ -22895,7 +22906,8 @@
 					"names": [
 						"Button",
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatNumber"
 					]
 				}
 			],
@@ -23661,7 +23673,7 @@
 			"use": "KPI headers, report sections and pricing pages where a number and its trend should build as the reader reaches them.",
 			"spec": [
 				"`MotionStage` from `@codeatlasdev/ui` with `loop={5000}`: autoplay scrolls the container, a wheel or touch scroll takes over",
-				"The counter text is `Math.round(TOTAL * v)` formatted with `Intl.NumberFormat('en-US')`; `v` is `el.scrollTop / max` (text cannot be scroll-driven in CSS)",
+				"The counter text is `Math.round(TOTAL * v)` formatted with `formatNumber`; `v` is `el.scrollTop / max` (text cannot be scroll-driven in CSS)",
 				"The line has `pathLength=\"1\"` and `stroke-dasharray: 1`; `stroke-dashoffset` goes from `1` to `0` (`calc(1 - var(--p))`)",
 				"Native: `animation-timeline: scroll(nearest block)` with `@keyframes draw`, inside `@supports (animation-timeline: scroll())`; otherwise a `scroll` listener writes `--p`",
 				"Autoplay scrolls in `2800` ms with an ease-out cubic",
@@ -23749,7 +23761,8 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatNumber"
 					]
 				}
 			],
@@ -24905,7 +24918,8 @@
 					"names": [
 						"Button",
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatCurrency"
 					]
 				}
 			],
@@ -25460,7 +25474,8 @@
 					"names": [
 						"Chip",
 						"MotionStage",
-						"MotionCtx"
+						"MotionCtx",
+						"formatCurrency"
 					]
 				}
 			],
@@ -28206,7 +28221,8 @@
 						"TableRow",
 						"TableGroupRow",
 						"TableSortHeader",
-						"Checkbox"
+						"Checkbox",
+						"formatCurrency"
 					]
 				}
 			],
@@ -29994,7 +30010,7 @@
 				"`<Kanban`",
 				"`label=\"Deals pipeline\"`",
 				"`{#snippet summary(column)}`",
-				"`money.format(`",
+				"`money(`",
 				"`c.items.reduce(`"
 			],
 			"tags": [
@@ -30067,7 +30083,8 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Kanban",
-						"KanbanColumn"
+						"KanbanColumn",
+						"formatCurrency"
 					]
 				}
 			],
@@ -36174,7 +36191,8 @@
 						"Kanban",
 						"PageShell",
 						"KanbanColumn",
-						"KanbanMove"
+						"KanbanMove",
+						"formatCurrency"
 					]
 				}
 			],
@@ -37406,7 +37424,8 @@
 						"PropertyRow",
 						"Select",
 						"TextField",
-						"toast"
+						"toast",
+						"formatCurrency"
 					]
 				}
 			],
@@ -38159,7 +38178,8 @@
 						"MessageRow",
 						"TypingIndicator",
 						"VirtualList",
-						"VirtualListHandle"
+						"VirtualListHandle",
+						"formatDate"
 					]
 				}
 			],
@@ -38434,7 +38454,8 @@
 						"EmojiButton",
 						"groupMessages",
 						"IconButton",
-						"MessageRow"
+						"MessageRow",
+						"formatDate"
 					]
 				}
 			],
@@ -39531,7 +39552,8 @@
 						"EmptyState",
 						"Kanban",
 						"Screen",
-						"KanbanColumn"
+						"KanbanColumn",
+						"formatCurrency"
 					]
 				},
 				{
@@ -40654,7 +40676,8 @@
 					"names": [
 						"Badge",
 						"CopyText",
-						"SimpleTable"
+						"SimpleTable",
+						"formatNumber"
 					]
 				}
 			],
@@ -41610,7 +41633,8 @@
 						"Button",
 						"Drawer",
 						"PropertyList",
-						"PropertyRow"
+						"PropertyRow",
+						"formatCurrency"
 					]
 				},
 				{

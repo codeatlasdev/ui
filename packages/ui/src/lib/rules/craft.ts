@@ -14,7 +14,7 @@ export const craft: RuleTopic = {
 			check:
 				"No plain word or number is painted on two lines without a hyphen. An address, a token and a word past 24 letters may break.",
 			why: '"Ativ / o" and "0,017 / 9" stop the eye, and a cut number reads as another.',
-			fix: "Use `overflow-wrap: break-word`: `anywhere` lets a table or a grid shrink the box to one letter. Then widen the column, shorten the label, or stack the row.",
+			fix: "Use `overflow-wrap: break-word` (`anywhere` shrinks columns to a letter); widen, shorten or stack.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -27,7 +27,7 @@ export const craft: RuleTopic = {
 			check:
 				"No visible button or field has the browser's `outset` or `inset` border, and no button its gray fill.",
 			why: "It reads as a page nobody styled, and changes with every browser.",
-			fix: "Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count).",
+			fix: "Use a kit control, or set `border` and `background` on your own.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -38,9 +38,9 @@ export const craft: RuleTopic = {
 			id: "see-through-bar",
 			title: "What stays in place hides what scrolls under it",
 			check:
-				"A sticky or fixed box with text, over content that scrolls, has a fill of at least 90% or a blur behind it. A box with no fill at all is not judged.",
+				"A sticky or fixed box with text over scrolling content is at least 90% filled or blurred.",
 			why: "Text scrolling behind text: neither can be read.",
-			fix: "Fill it with `var(--ca-surface-raised)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: set no background on them.",
+			fix: "Fill with `var(--ca-surface-raised)` or blur it (`data-ca-blur`); the kit's bars follow `data-style`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -101,9 +101,9 @@ export const craft: RuleTopic = {
 			id: "colorless-screen",
 			title: "A screen has more colour than its buttons",
 			check:
-				"From 900px up, an app screen has a picture, a chart, or a coloured icon or box that names something. Controls, navigation and statuses do not count.",
+				"From 900px up, an app screen has a picture, chart or meaningful coloured icon; controls and statuses do not count.",
 			why: "When only the button has a colour, every screen looks the same.",
-			fix: "Give each kind a colour (`catTones`) with `IconTile` or `Badge`, a person a `UserCell`, a product an `Image`, the page an `icon` and `tone`.",
+			fix: "Give each kind a colour (`catTones`) on `IconTile` or `Badge`; use `UserCell`, `Image`, a page `icon` and `tone`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "warn",

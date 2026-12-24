@@ -1,6 +1,6 @@
 <script lang="ts">
   // A planned window: what is down, what keeps working and when it ends, on the reader's own clock.
-  import { Card, CountdownRing, StatusChip } from '@codeatlasdev/ui';
+  import { Card, CountdownRing, StatusChip, formatDate } from '@codeatlasdev/ui';
   import { onMount } from 'svelte';
   import Frame from './Frame.svelte';
 
@@ -17,7 +17,7 @@
   // The clock time is only known in the browser.
   let back = $state('');
   onMount(() => {
-    back = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(Date.now() + MINUTES * 60_000);
+    back = formatDate(Date.now() + MINUTES * 60_000, navigator.language, { hour: '2-digit', minute: '2-digit' });
   });
 </script>
 

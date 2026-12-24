@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MotionStage, type MotionCtx } from '@codeatlasdev/ui';
+  import { MotionStage, type MotionCtx, formatNumber } from '@codeatlasdev/ui';
   import type { Attachment } from 'svelte/attachments';
 
   const TOTAL = 48210;
@@ -48,7 +48,6 @@
     };
   };
 
-  const fmt = new Intl.NumberFormat('en-US');
 </script>
 
 <MotionStage label="Scroll-linked counter and chart: the revenue number and the line grow as you scroll" loop={5000}>
@@ -66,8 +65,8 @@
       <div class="rev__pin">
         <p class="rev__label">Revenue, last 30 days</p>
         <p class="rev__value">
-          <span class="ca-sr-only">${fmt.format(TOTAL)}</span>
-          <span aria-hidden="true">${fmt.format(Math.round(TOTAL * v))}</span>
+          <span class="ca-sr-only">${formatNumber(TOTAL)}</span>
+          <span aria-hidden="true">${formatNumber(Math.round(TOTAL * v))}</span>
         </p>
         <svg class="rev__chart" viewBox="0 0 232 80" aria-hidden="true">
           <path class="rev__base" d="M4 76 H228" />

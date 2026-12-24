@@ -13,6 +13,8 @@ export interface RunSummary {
 	checked: string[];
 	left: Leftover[];
 	review: { id: string; note: string }[];
+	/** The behaviour changes of the minors in range, as text. */
+	behaviour?: string;
 	/** The ids in range the project acknowledged, left out of `left` and `review`. */
 	acknowledged: string[];
 }
@@ -72,6 +74,7 @@ export function reportText(s: RunSummary): string[] {
 	}
 	if (s.acknowledged.length)
 		out.push(`\n${s.acknowledged.length} acknowledged in ${ACK_FILE}, not shown.`);
+	if (s.behaviour) out.push(`\n${s.behaviour}`);
 	return out;
 }
 
@@ -103,13 +106,14 @@ export function reportMarkdown(s: RunSummary): string {
 					...s.acknowledged.map((id) => `- ${id}`),
 				]
 			: []),
+		...(s.behaviour ? ["", "## Behaviour changes", "", s.behaviour] : []),
 	].join("\n");
 }
 
 export function reportJson(s: RunSummary): string {
-	const { from, to, write, changed, left, review, acknowledged } = s;
+	const { from, to, write, changed, left, review, acknowledged, behaviour } = s;
 	return JSON.stringify(
-		{ from: from ?? null, to, write, changed, left, review, acknowledged },
+		{ from: from ?? null, to, write, changed, left, review, acknowledged, behaviour },
 		null,
 		"\t"
 	);

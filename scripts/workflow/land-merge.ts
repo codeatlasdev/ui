@@ -51,7 +51,9 @@ function cleanUp(root: string, pr: LandPr, sha: string): void {
 		if (!r.ok)
 			console.error(`#${pr.issue}: run by hand: ${cmd} ${args.join(" ")}\n${r.err.trim()}`);
 	};
-	soft("gh", ["api", "-X", "DELETE", `repos/{owner}/{repo}/git/refs/heads/${pr.branch}`]);
+	// GitHub deletes the branch of a merged PR itself when the repository is set so: then there is nothing left to do.
+	if (net("git", ["ls-remote", "--heads", "origin", pr.branch], root).out)
+		soft("gh", ["api", "-X", "DELETE", `repos/{owner}/{repo}/git/refs/heads/${pr.branch}`]);
 	soft("git", ["fetch", "-q", "origin", "main"]);
 	const note = `Landed in #${pr.pr} (${sha.slice(0, 9)}).`;
 	for (const other of pr.includes)

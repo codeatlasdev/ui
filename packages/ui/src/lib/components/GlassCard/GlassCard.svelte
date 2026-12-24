@@ -2,7 +2,7 @@
   /**
    * @deprecated Use `<Card>`. `thickness` is `elevation` (ultra-thin 1, thin 2, regular 3, thick 4,
    * chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`. Removed in the next major;
-   * `bunx @codeatlasdev/ui migrate --write` rewrites usages.
+   * `bunx @codeatlasdev/ui migrate --from 2 --write` rewrites usages.
    */
   import type { ComponentProps, Snippet } from 'svelte';
   import type { Thickness } from '../../tokens/materials.js';

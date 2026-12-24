@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { rules, TOPICS } from "../../src/lib/rules/index.ts";
+import { rules, TOPICS } from "../../src/lib/rules/all.ts";
 import type { Manifest, ManifestComponent } from "./components.ts";
 import type { ManifestExport } from "./exports.ts";
 import { restLine } from "./rest.ts";

@@ -59,11 +59,14 @@ export class CdpPage extends NetworkEvents {
 
 	async emulateMedia({
 		reducedMotion,
+		colorScheme,
 	}: {
 		reducedMotion?: "reduce" | "no-preference" | null;
+		colorScheme?: "light" | "dark";
 	}): Promise<void> {
 		if (reducedMotion !== undefined)
 			this.#features["prefers-reduced-motion"] = reducedMotion ?? "no-preference";
+		if (colorScheme) this.#features["prefers-color-scheme"] = colorScheme;
 		const features = Object.entries(this.#features).map(([name, value]) => ({ name, value }));
 		await this.session.send("Emulation.setEmulatedMedia", { media: "", features });
 	}

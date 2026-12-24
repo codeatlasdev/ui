@@ -27,7 +27,7 @@ What not to write and what to write instead. The code pairs come from `packages/
 <Flex justify="between">
 
 <!-- `Row`, `GlassCard` and `GlassSurface` are deprecated: use `Flex`, `Card` and `Surface`.
-     bunx @codeatlasdev/ui migrate --write converts them. -->
+     bunx @codeatlasdev/ui migrate --from 2 --write converts them. -->
 ```
 
 ```svelte
@@ -189,60 +189,71 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `target-size` | A pointer target is at least 24 by 24 CSS px | Never shrink `Button` or `IconButton` with app CSS; put `.ca-hit` on your own small links and buttons; keep `--ca-space-2` between controls in a dense row. |
-| `target-size-coarse` | A target is at least 44 px on a coarse pointer | Leave the global 44 px target of `(pointer: coarse)` alone, grow the hit area with padding rather than the glyph, and never write an override in the app. |
+| `target-size` | A pointer target is at least 24 by 24 CSS px | Never shrink `Button` or `IconButton`; `.ca-hit` on your own small ones; `--ca-space-2` between controls. |
+| `target-size-coarse` | A target is at least 44 px on a coarse pointer | Keep the global 44 px coarse target; grow with padding, never override it. |
 | `target-spacing` | Targets are separated by at least 8 px | Put `gap: var(--ca-space-2)` or more between adjacent controls, or use `ButtonGroup` and `Stack` which already space them. |
-| `focus-indicator` | A tab stop on screen has an outline or a ring | Keep the core's focus system (`--ca-focus-ring`, `--ca-focus-offset`) and never write `outline: none` on a control; a custom control uses `:focus-visible` with the ring token. |
-| `focus-offscreen` | Tab never lands outside the viewport | Remove `tabindex` or `visibility` tricks on hidden content: use `inert` or `hidden` on what is off screen, and `Drawer` or `Sheet` for panels that slide in. |
-| `focus-after-tap` | Activating a control keeps focus in place | Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back. |
-| `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) to scroll focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`. |
-| `focus-return` | Escape gives focus back to the trigger | Use the kit's overlays, which restore the focus, and `OverlayHistory` for the Back button. Your own overlay calls `trigger.focus()` once it closes. |
+| `focus-indicator` | A tab stop on screen has an outline or a ring | Keep `--ca-focus-ring` and `--ca-focus-offset`; never `outline: none`. A custom control styles `:focus-visible` with the ring. |
+| `focus-offscreen` | Tab never lands outside the viewport | Hide off-screen content with `inert` or `hidden`; slide panels in with `Drawer` or `Sheet`. |
+| `focus-after-tap` | Activating a control keeps focus in place | Keep the node on activation or move focus on purpose, as `Dialog`, `Popover` and `Sheet` do. |
+| `focus-obscured` | A focused control is never fully covered | Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) and set `scroll-padding` from `--ca-shell-inset-*`. |
+| `focus-return` | Escape gives focus back to the trigger | Use the kit's overlays and `OverlayHistory`; your own calls `trigger.focus()` on close. |
 | `focus-indicator-appearance` | The focus indicator is at least 2 px and 3:1 | Draw focus with `--ca-focus-ring` and `--ca-focus-offset` only; do not thin it or recolor it in the app. |
 
 ### Controls
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `label-overflow` | A control's label fits inside it | Let the control take its content's width (`min-inline-size: max-content`, not equal columns), shorten the label, or move the action into a menu. Never squeeze actions into a fixed grid on a phone. |
+| `label-overflow` | A control's label fits inside it | Size by content (`min-inline-size: max-content`), shorten the label or use a menu; no fixed grid of actions on a phone. |
 
 ### Craft
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word`: `anywhere` lets a table or a grid shrink the box to one letter. Then widen the column, shorten the label, or stack the row. |
-| `ua-appearance` | No control wears the browser's own look | Use `Button`, `IconButton`, `CopyButton` or a field of the kit. A control you draw yourself sets `border` and `background` (`0` and `none` count). |
-| `see-through-bar` | What stays in place hides what scrolls under it | Fill it with `var(--ca-surface-raised)`, or give it a blur role (`data-ca-blur`) under a style that blurs. The kit's own bars follow `data-style`: set no background on them. |
+| `mid-word-break` | A word or a number is never cut in two | Use `overflow-wrap: break-word` (`anywhere` shrinks columns to a letter); widen, shorten or stack. |
+| `ua-appearance` | No control wears the browser's own look | Use a kit control, or set `border` and `background` on your own. |
+| `see-through-bar` | What stays in place hides what scrolls under it | Fill with `var(--ca-surface-raised)` or blur it (`data-ca-blur`); the kit's bars follow `data-style`. |
 | `cell-offset` | Values start where their header starts | Open a record with `TableRow href` and `UserCell href` or an `<a>`, not a `Button` in the cell. |
 | `touching-blocks` | Stacked fields and cards have air between them | Put the fields in a `FormSection`, or set `gap` on the `Card` or a `Stack` around them. |
 | `outside-nav` | A bar keeps its text inside it | Draw the mark only while `collapsed`, which `brand`, `context`, `railTop` and `railBottom` receive. |
 | `zero-wall` | Nothing yet is said once | Until the first event, show one `EmptyState` with the next step in place of both, or in the chart's `emptyState`. |
-| `colorless-screen` | A screen has more colour than its buttons | Give each kind a colour (`catTones`) with `IconTile` or `Badge`, a person a `UserCell`, a product an `Image`, the page an `icon` and `tone`. |
+| `colorless-screen` | A screen has more colour than its buttons | Give each kind a colour (`catTones`) on `IconTile` or `Badge`; use `UserCell`, `Image`, a page `icon` and `tone`. |
 | `mixed-language` | One screen, one language | Translate it, or set `lang` on `<html>` and `locale` on `I18nProvider`. A quote gets its own `lang`. |
 | `accessible-name` | Controls and images have a name | `aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`. |
 | `lone-action` | A phone's first row is not one button | `icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar. |
 | `stacked-fields` | Filters sit in a row | `Toolbar`, `FilterBar` or `filters` of `PageShell`. |
+| `pane-gutter` | Content keeps a gutter from its pane on a wide screen | Use `PageShell` content or `--ca-page-px`; `data-ca-bleed` marks a full bleed. |
+| `interaction-shift` | Nothing moves when you navigate or open something | Reserve the space (`scrollbar-gutter: stable`). |
+| `calm-colour-tinted-surfaces` | At most two large tinted blocks | Use a `Card` with a `PropertyList`. |
+| `calm-colour-triple-signal` | One state is said once in colour | Colour with an icon and words. |
+| `calm-colour-alert-as-layout` | An alert is a message, not a layout | A `Card` with a `PropertyList`. |
+| `calm-colour-hue-count` | A screen uses at most three hues | Neutral surfaces; status colours on states. |
+| `calm-colour-decorative-tile` | A tinted icon square names a kind | A plain icon, or one tone per kind (`catTones`). |
+| `motion-endless` | Loaders loop | Stop it, or use `Spinner`. |
+| `motion-exit` | Quick exits | Give the exit a shorter `--ca-duration-*`. |
+| `motion-origin` | Grow from the trigger | Set `transform-origin` at the anchor, as `Popover` does. |
+| `scheme-flash` | No light flash | Use `caThemeHandle` or `caThemePlugin`. |
 
 ### Layout and navigation
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `layout-by-width` | Layout follows the available width, not the device | Read the width with the `responsive` store, a container query or the `Layout` breakpoints (600 / 900 / 1200 / 1536); `AppShellLayout` already does it for navigation. |
-| `same-actions-all-widths` | The set of actions is the same at every width | Move secondary actions into `DropdownMenu` or `Sheet` at narrow widths instead of removing them; a `StickyActions` bar keeps the primary in reach. |
-| `pane-count` | Panes follow the breakpoint | Use `MasterDetail` (list and detail collapse to one pane on a phone, with `MobilePane` for the full-screen view) instead of fixed side-by-side columns. |
+| `layout-by-width` | Layout follows the available width, not the device | Use the `responsive` store, a container query or `Layout` breakpoints (600 / 900 / 1200 / 1536). |
+| `same-actions-all-widths` | The set of actions is the same at every width | Move secondary actions into `DropdownMenu` or `Sheet` when narrow; do not remove them. |
+| `pane-count` | Panes follow the breakpoint | Use `MasterDetail` with `MobilePane`, not fixed columns. |
 | `canonical-layouts` | A collection screen is a list-detail, supporting-pane or feed layout | `MasterDetail` for list-detail (its `aside` is the supporting pane), `FeedList` for a feed. |
 | `navigation-by-width` | Navigation switches with width | `AppShellLayout` switches `BottomNav` and `Rail` for you; do not draw your own navigation or hide it with CSS. |
 | `window-margins` | Page margins are 16 px at compact and 24 px from medium | Let `PageShell` own the page gutter (`--ca-space-4` then `--ca-space-6`) and never add padding to a page inside it. |
 | `top-leading-importance` | The most important item is top and leading | Put the title and the one primary action in the `PageShell` header, first in the source order and aligned to the leading edge. |
 | `reflow-320` | No two-dimensional scrolling at 320 px | Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container. |
-| `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*` tokens, let rows stack with `flex-wrap`, and use `ClampedText`/`.ca-clamp` (import `@codeatlasdev/ui/styles/text.css` once) instead of a fixed height. |
+| `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*`, wrap rows, and use `ClampedText` or `.ca-clamp` (`styles/text.css`), not a fixed height. |
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
-| `empty-band` | No empty stretch of page | Remove the spacer or the `min-height` that reserves it; size the page to its content in `PageShell` and show an `EmptyState` when there is nothing to show. |
-| `dead-area` | The first desktop screen has no large empty rectangle | A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Never centre or stretch. |
+| `empty-band` | No empty stretch of page | Remove the spacer or `min-height`; let `PageShell` size to content and show an `EmptyState`. |
+| `dead-area` | The first desktop screen has no large empty rectangle | A preview or help in `aside`, one tab for two thin ones, a next step, an `EmptyState` with a `scene`, or `MasterDetail`. Never centre or stretch. |
 | `long-page` | An app screen is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
 | `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
-| `sibling-overlap` | In-flow siblings do not overlap | Let the layout flow with `Stack` or `Grid` and a `gap`, allow `flex-wrap`, set `min-width: 0` on a shrinking child and remove the absolute position. |
+| `sibling-overlap` | In-flow siblings do not overlap | Use `Stack` or `Grid` with `gap`, `flex-wrap` and `min-width: 0`; drop the absolute position. |
 | `double-gutter` | The page gutter is applied once | Pass `embedded` to the `App*` layout that sits inside a `PageShell`. |
 | `screen-floor` | A screen does not reserve height it may not fill | Use `min-height: var(--ca-vh)` for a full-frame screen only; otherwise let the content set the height. |
 | `clip-to-screen` | A box of a screen's height does not hide its overflow | Give a composed screen a `min-height` and let it grow, or make the region scroll. |
@@ -268,8 +279,8 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `unreachable-content` | Clipped content can be scrolled to | Let the box grow (`flex-shrink: 0` or `min-block-size: auto` on a flex child of a scroll column) or let it scroll (`overflow-y: auto`). For rounded corners, `overflow: clip` on a box that does not shrink. |
-| `painted-over` | Nothing covers text | Move the bar out of the ancestor making a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or lower the decorative box. In the flow, let text wrap (`min-width: 0`). |
+| `unreachable-content` | Clipped content can be scrolled to | Let the box grow (`flex-shrink: 0`, `min-block-size: auto`) or scroll (`overflow-y: auto`); rounded corners take `overflow: clip`. |
+| `painted-over` | Nothing covers text | Move the bar out of the stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`) or lower the box; in flow, wrap text (`min-width: 0`). |
 
 ### Text and reading
 
@@ -282,7 +293,7 @@ const fullName = $derived(`${first} ${last}`);
 | `no-light-small-text` | Small text is not set in a light weight | Use the regular, medium or semibold weights of the type roles; never `font-weight: 300` on body or caption text. |
 | `break-walls-of-text` | A long run of text has headings, lists or emphasis | Break it with headings, short lists and `Callout`; in prose use `.ca-prose` so headings and lists are styled. |
 | `proportional-digits` | Changing numbers use tabular digits | Set `font-variant-numeric: tabular-nums`, or use `Stat`, `KpiCard` or `AnimatedNumber`, which already do. |
-| `truncated-with-room` | Text is not cut when there is room beside it | Give the text the room: `flex: 1` and `min-width: 0` on it, and keep `.ca-truncate` (`@codeatlasdev/ui/styles/text.css`, imported once) for a box that really is tight. |
+| `truncated-with-room` | Text is not cut when there is room beside it | Give it `flex: 1` and `min-width: 0`; keep `.ca-truncate` (`styles/text.css`) for a tight box. |
 | `label-measure` | A wrapping label has room | Stack the label above its field (`Field`) or give its column `min-width: 20ch`. |
 | `control-wrap` | A control in a row keeps its label on one line | Give the labels `white-space: nowrap` and the row a way out: `Tabs` scroll, a `Toolbar` sends the rest to an overflow menu. |
 | `raw-text` | Visible text is words, not an identifier | Map the value to a label from your messages (`useMessages`, i18n groups) and show it with `StatusChip` or `Badge`. |
@@ -293,12 +304,12 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `contrast-text` | Text has 4.5:1 (3:1 when large), in light and dark | Use the `--ca-text-*` tokens on a surface, `--ca-brand-contrast` on `--ca-brand-fill`, and the pairs of `CONTRAST_PAIRS`; never put brand text on the raw seed color. |
+| `contrast-text` | Text has 4.5:1 (3:1 when large), in light and dark | `--ca-text-*` on surfaces, `--ca-brand-contrast` on `--ca-brand-fill`, the `CONTRAST_PAIRS`; no brand text on the seed. |
 | `contrast-ui` | Controls and their states have 3:1 against their surroundings | Draw edges with `--ca-edge-boundary` (controls) and `--ca-edge-separator` (dividers); do not use `--ca-edge-surface` on a control. |
 | `contrast-apca-advisory` | APCA is reported and never gates | Gate on the WCAG 2 ratio (axe `color-contrast`, the contrast tests of the theme) and read APCA as a second opinion. |
 | `theme-flash` | The theme does not change after the first paint | Register `caThemePlugin` and `caThemeHandle` (SvelteKit) or `caUI` (Astro): they inject the theme before the first paint. |
 | `text-disabled` | The disabled text color is for disabled controls | Use `--ca-text-hint` for de-emphasised information. |
-| `mixed-pair` | Text and background colors are a guaranteed pair | On a surface use `--ca-text-*`; on `--ca-brand-fill` use `--ca-brand-contrast`; on a semantic fill use `--ca-semantic-<tone>-contrast` (the pairs of `CONTRAST_PAIRS`). |
+| `mixed-pair` | Text and background colors are a guaranteed pair | `--ca-text-*` on a surface, `--ca-brand-contrast` on brand fill, `--ca-semantic-<tone>-contrast` on semantic fill. |
 | `literal-color` | Colors are tokens, not literals | Use a `--ca-*` color token. |
 | `literal-size` | Sizes are tokens, not literal pixels | Use `--ca-space-*`, a radius token or a type role. |
 
@@ -306,21 +317,21 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `motion-tokens` | Durations and easings come from tokens | Write `transition: opacity var(--ca-duration-base) var(--ca-ease-standard)`; use `--ca-ease-decelerate` to enter and `--ca-ease-accelerate` to exit. |
+| `motion-tokens` | Durations and easings come from tokens | `transition: opacity var(--ca-duration-base) var(--ca-ease-standard)`; `decelerate` to enter, `accelerate` to exit. |
 | `off-scale-duration` | Animation durations come from the duration scale | Write `transition-duration: var(--ca-duration-base)`; use `--ca-duration-fast` to exit and `--ca-duration-press` for a press. |
 | `exit-shorter-than-enter` | An exit is shorter than its entrance | Exit with `--ca-duration-fast` and `--ca-ease-accelerate`. |
 | `reduced-motion-opacity-only` | Under reduced motion only opacity animates | Wrap movement in `@media (prefers-reduced-motion: no-preference)` and fade instead. |
 | `motion-never-blocks` | Motion can be cancelled and is rare on frequent actions | Do not lock the control during a transition; give a frequent action no entrance, or `--ca-duration-press` at most. |
 | `motion-budget` | A transition names what moves and stays short | Name the properties (`opacity`, `transform`) and use `--ca-duration-fast` or `--ca-duration-base`. |
 | `response-instant` | A response shows within 100 ms | Use the components' pressed states and `loading` prop (`Button loading`) so the control reacts before the work finishes. |
-| `no-early-spinner` | No spinner for a wait under about a second | Delay the indicator (`LoadingBoundary` takes a `delay` and a `minDuration`) and show a `Skeleton` of the final shape instead of a bare `Spinner`. |
+| `no-early-spinner` | No spinner for a wait under about a second | Use `LoadingBoundary` (`delay`, `minDuration`) with a `Skeleton`, not a bare `Spinner`. |
 | `progress-for-long-waits` | A wait over 10 seconds shows progress and an estimate | Use `Progress` with a value, and `NavigationProgress` for a route; say what is happening in the label. |
 
 ### States and stability
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `cls` | The layout does not shift while loading | Reserve the space before content arrives: a `Skeleton` of the final shape, `AspectRatio` or width and height on images, and `LoadingBoundary` around async regions. |
+| `cls` | The layout does not shift while loading | Reserve space: a `Skeleton` of the final shape, `AspectRatio` or image sizes, `LoadingBoundary` around async. |
 | `skeleton-final-shape` | A skeleton has the shape of what replaces it | Use `ListSkeleton`, `CardListSkeleton` or `KpiSkeleton`, or pass `skeleton` to `Stat` and `KpiCard`, which keep their own size. |
 | `empty-state-present` | A collection with no items shows an empty state | Use `EmptyState` (or `EmptyResults` for a search with no hits) with a title and the one action that adds the first item. |
 | `status-announced` | A status change is announced | Call `announce(message, politeness)` (one shared live region) or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once. |
@@ -332,7 +343,9 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `runtime-error` | The page runs without errors | Fix the error at the frame named; allow an expected message with `--runtime-allow`. |
 | `failed-request` | The app's own requests succeed | Fix the URL named; a request that may fail shows its error state (`Alert`). |
-| `scroll-jank` | A scroll does not stutter | Read no layout per row while scrolling (`getBoundingClientRect`), give a virtual list a row height close to the real one, and move heavy work out of the scroll. |
+| `scroll-jank` | A scroll does not stutter | Read no layout per row while scrolling, estimate virtual rows closely, move heavy work out. |
+| `stuck-loading` | A screen finishes loading | Use `createResource` with `<Boundary>`. |
+| `request-loop` | A request is not asked in a loop | Use `createResource`; `--runtime-allow <url>` for polling. |
 
 ### Actions and overlays
 
@@ -343,9 +356,9 @@ const fullName = $derived(`${first} ${last}`);
 | `button-hierarchy-destructive` | The primary action is never destructive | Use `Button variant="destructive"` for the destructive action, keep the filled brand button for the safe one, and confirm in `AlertDialog`. |
 | `preferred-by-style-not-size` | The preferred choice differs by style, not size | Choose `variant` (filled, outlined, ghost) and keep one `size` across the group. |
 | `status-as-action` | A status is quieter than the action beside it | Show state with `StatusChip` or `Badge`, smaller and quieter than the actions. |
-| `button-hierarchy-order` | The default button is trailing, Cancel is leading | Put the default action last in the `actions` snippet of `Dialog` and `AlertDialog`: the footer keeps it trailing, and on top when it stacks; do not reverse it with CSS. |
+| `button-hierarchy-order` | The default button is trailing, Cancel is leading | Put the default action last in `actions` of `Dialog` and `AlertDialog`; never reverse the footer with CSS. |
 | `no-alert-at-start` | No alert at start or for an undoable action | Offer undo with a `Toaster` toast; keep `AlertDialog` for an action that cannot be undone. |
-| `modal-stack` | One modal at a time | Close the first before opening the next, or replace the second with a step inside the first; the `layers` store tells you whether a modal is open. |
+| `modal-stack` | One modal at a time | Close the first modal before the next, or make it a step inside; `layers` says if one is open. |
 | `done-with-cancel` | A Done button comes with Cancel | Put a Cancel (or Back) button beside the primary action in the `actions` of `Dialog` and `Sheet`. |
 | `modal-stack-popover` | One popover at a time, never over its anchor | Use one `Popover` per trigger and put nested choices inside it as a list instead of opening another. |
 | `hard-navigation` | In-app links do not reload the page | Call `goto()` (SvelteKit) or use an `<a href>`; list the routes that must reload in `reloadRoutes` of `ui-guard.config.json`. |
@@ -356,7 +369,7 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `off-scale-radius` | Corner radii come from the shape scale | Use `--ca-radius-xs` to `--ca-radius-xl`, `--ca-radius-control` or `--ca-radius-pill`; do not write `border-radius: 7px`. |
 | `off-scale-shadow` | Shadows come from the elevation scale | Use `--ca-shadow-xs` to `--ca-shadow-xl` (or `--ca-elevation-*`) and never write the shadow in the app. |
-| `resting-elevation` | Resting elevation stays at levels 0 to 3 | Use `--ca-elevation-0` to `--ca-elevation-3` at rest and `--ca-elevation-4` or `-5` on `:hover` and while dragging; separate surfaces with `--ca-surface-*` tones first. |
+| `resting-elevation` | Resting elevation stays at levels 0 to 3 | `--ca-elevation-0` to `-3` at rest, `-4` and `-5` on hover or drag; separate with `--ca-surface-*` tones first. |
 | `glass-control-layer-only` | Blur belongs to the control layer, sparingly | Set `data-ca-blur="<role>"` on chrome only (`SiteHeader`, `GlassAppBar`, overlays); keep content on the default `solid` style. |
 | `nested-surface` | One frame per group | Keep one `Card` per group and separate what is inside it with `Divider` or spacing. |
 | `stretched-card` | A short card is not stretched to its neighbour's height | Set `align-items: start` on the row, or give the short card more content. |
@@ -376,7 +389,7 @@ const fullName = $derived(`${first} ${last}`);
 | `long-connector` | A connector does not outgrow what it connects | Cap it with `flex: 0 1 var(--ca-space-8)`. |
 | `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
-| `optical-center` | A control's label sits on its optical center | The library trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does. |
+| `optical-center` | A control's label sits on its optical center | `base.css` trims labels to their caps (`text-box`): never nudge one with one-sided padding or `translateY`. Mark a corner count `data-ca-indicator`. |
 | `glued-panel` | A tab panel starts apart from its tabs | Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin. |
 | `tight-stack` | Stacked fields are at least 8 px apart | Leave the spacing to `FormSection`, or give each pair 12 to 16 px (`--ca-space-3` to `--ca-space-4`). |
 
@@ -384,17 +397,17 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `reimplemented-component` | Markup that copies a component is replaced by the component | `Button` or `Card` for a clickable box, `Dialog`, `Sheet` or `Drawer` for a backdrop, `Tabs` or `SegmentedControl` for a tab list, `AlertDialog` for a native confirm, `ExternalLink` for a link out. |
-| `contract` | A component is used within its contract | Pass `title` to `Dialog`, `aria-label` to an icon-only `Button` or `IconButton`, an `EmptyState` to the collection, and use `--ca-z-*` instead of a literal `z-index`. |
-| `native-control` | A form control is the kit's, not the browser's | `Select` or `Combobox`, `TimeField`/`TimePicker`, `DateField`/`DatePicker`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox` or `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; your own clickable tile is a classed `<button>`; excuse what the kit cannot replace with `ca-ui-workaround(#n)` after opening an issue. |
-| `part-override` | App CSS restyles a part only through the public API | Use the component's variables and data attributes (`get_component`, `list_parts`), a `variant` or `size` prop, or a `--ca-*` token; mark a missing hook with `ca-ui-workaround(#n)` after opening the issue. |
+| `reimplemented-component` | Markup that copies a component is replaced by the component | `Button`, `Card`, `Dialog`, `Sheet`, `Drawer`, `Tabs`, `SegmentedControl`, `AlertDialog` or `ExternalLink`. |
+| `contract` | A component is used within its contract | `title` on `Dialog`, `aria-label` on icon buttons, an `EmptyState` for the collection, `--ca-z-*` for layers. |
+| `native-control` | A form control is the kit's, not the browser's | `Select`, `Combobox`, `TimeField`, `DateField`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox`, `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; your own tile is a classed `<button>`; excuse the rest with `ca-ui-workaround(#n)`. |
+| `part-override` | App CSS restyles a part only through the public API | Use its variables, data attributes (`list_parts`), `variant`, `size` or a `--ca-*` token; mark a missing hook `ca-ui-workaround(#n)`. |
 
 ### Code and tokens
 
 | Rule | Correct | Fix |
 |---|---|---|
 | `inline-style` | No inline style except a custom property | Write a class with tokens (`var(--ca-space-5)`); keep `style="--bar-w:{pct}%"` for a dynamic value. |
-| `global-ca` | App CSS targets documented parts only | Use a documented part (`list_parts`), a scoped `--ca-*` variable or a `data-*` hook; one override sheet may be allow-listed in `ui-guard.config.json`. |
+| `global-ca` | App CSS targets documented parts only | Use a part (`list_parts`), a `--ca-*` variable or `data-*` hook, or allow-list one sheet in `ui-guard.config.json`. |
 | `outline-none` | The focus ring is moved, not removed | Move the ring with `--ca-focus-offset`; the core draws it with `--ca-focus-ring`. |
 | `all-reset` | No `all:` reset on a control | Reset margin, padding, border and background only. |
 | `focus-ring-token` | A focus rule reads the ring token | Use `outline: ... var(--ca-focus-ring)`. |
@@ -406,6 +419,13 @@ const fullName = $derived(`${first} ${last}`);
 | `token-kind` | A token goes in a property that takes its kind | Use a token of the kind the finding names. |
 | `formatter-locale` | Values are written in the app's language | Write it with `useFormat()`. |
 | `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |
+| `unnamed-control` | A form control says what it is | Pass `label` (with `hideLabel` when it must not show), or bind a `Label` to its `id`. |
+| `icon-child` | An icon of a button is a snippet, not a child | Move the icon to `{#snippet leading()}` (or `trailing`). |
+| `unsafe-key` | A list is not keyed by a text that can repeat | Key by the id of the row, or by the index: `{#each rows as row, i (i)}`. |
+| `hand-format` | Money, numbers and dates go through the library formatters | Use `formatCurrency`, `formatNumber`, `formatDate` or `formatDateInZone` from `@codeatlasdev/ui` (or `useFormat()`). |
+| `fetch-in-effect` | Data is not loaded by hand in an effect | Use `createResource` from `@codeatlasdev/ui/resource` and render it with `<Boundary resource={r}>`. |
+| `mutate-in-effect` | A mutation is not started by an effect | Call it from the event that asks for it, or wrap the call in `untrack(() => ...)`. |
+| `type-error` | The checked files type-check | Change what the message names, then run `check --types` again. |
 
 ### Imports
 

@@ -1,4 +1,4 @@
-import { getRule } from "../../lib/rules/index.ts";
+import { getRule } from "../../lib/rules/all.ts";
 import { fingerprint } from "./baseline.ts";
 import { label, stopped } from "./format.ts";
 import type { AuditFinding, AuditReport } from "./types.ts";

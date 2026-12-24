@@ -9,7 +9,8 @@ import {
 	relatedEntries,
 	searchIndex,
 } from "../../../../scripts/index-search.ts";
-import { entries, noDemos, text, fail } from "../data.ts";
+import { hitLine, searchCapability } from "../../capability-search.ts";
+import { entries, manifest, noDemos, text, fail } from "../data.ts";
 import { args, demoId } from "../input.ts";
 
 export function registerSearchTools(server: McpServer): void {
@@ -29,9 +30,19 @@ export function registerSearchTools(server: McpServer): void {
 		},
 		({ query, filters, limit }) => {
 			const hits = searchIndex(entries, { query, filters: filters as Filters });
-			if (!hits.length) return fail(entries.length ? "No entry matches." : noDemos);
+			// The components that cover the words come first: a demo shows one, the prop is what was asked for (#2439).
+			const covering = query ? searchCapability(manifest, query, 3) : [];
+			const components = covering.length ? `Components:\n${covering.map(hitLine).join("\n")}` : "";
+			if (!hits.length) {
+				if (components) return text(components);
+				const none = entries.length
+					? "No entry matches. list_components lists every component."
+					: noDemos;
+				return fail(none);
+			}
 			const shown = hits.slice(0, limit).map(entryLine);
-			return text(`${hits.length} match${hits.length === 1 ? "" : "es"}\n${shown.join("\n")}`);
+			const found = `${hits.length} match${hits.length === 1 ? "" : "es"}\n${shown.join("\n")}`;
+			return text(components ? `${components}\n\n${found}` : found);
 		}
 	);
 

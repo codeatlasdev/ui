@@ -5,15 +5,15 @@ import type { PartsData } from "../../lib/testing/parts.ts";
 import { check as runCheck } from "../check/command.ts";
 import { loadCatalog } from "../check/load-catalog.ts";
 import { spillTo } from "../check/spill.ts";
+import { componentCommand } from "../component-command.ts";
 import { migrateReact } from "../migrate-react.ts";
-import { migrateSources } from "../migrate-scan.ts";
-import { migrate as runMigrate } from "../migrate.ts";
 import { isHiddenOrVendor, walkFiles } from "../paths.ts";
 import { type GuardConfig, loadGuardConfig, offNote } from "../ui-guard-config.ts";
 import { runGuard } from "../ui-guard-run.ts";
 import { GUARD_RULES, type GuardRule } from "../ui-guard.ts";
 import { runWorkarounds } from "../workarounds.ts";
 import type { Command } from "./argv.ts";
+import { migrate } from "./migrate.ts";
 import { pathsOf } from "./paths-arg.ts";
 import { readStdin } from "./stdin.ts";
 
@@ -66,6 +66,7 @@ const check: Command = (a, { dist }) => {
 		{
 			targets: a.args,
 			changed: a.has("changed"),
+			types: a.has("types"),
 			format: a.has("json") ? "json" : a.flag("format"),
 			emit: a.flag("emit"),
 			baseline: a.has("baseline"),
@@ -82,36 +83,16 @@ const check: Command = (a, { dist }) => {
 	);
 };
 
-const migrate: Command = (a) => {
-	const paths = pathsOf(a);
-	if (!paths) return 1;
-	const files = paths.flatMap((t) => migrateSources(resolve(t)));
-	const majors: Record<"from" | "to", number | undefined> = { from: undefined, to: undefined };
-	for (const name of ["from", "to"] as const) {
-		const v = a.flag(name);
-		if (v === undefined) continue;
-		if (!/^\d+$/.test(v))
-			return fail(`migrate: --${name} must be a major version number, got "${v}"`);
-		majors[name] = Number(v);
-	}
-	const report = a.has("json") ? "json" : a.flag("report");
-	if (report !== undefined && report !== "json" && report !== "md")
-		return fail(`migrate: --report must be json or md, got "${report}"`);
-	const ack = a
-		.flag("ack")
-		?.split(",")
-		.map((s) => s.trim())
-		.filter(Boolean);
-	const ok = runMigrate(files, {
-		write: a.has("write"),
-		strict: a.has("strict"),
-		ack,
-		cwd: process.cwd(),
-		report,
-		...majors,
-	});
-	return ok ? 0 : 1;
-};
+const component: Command = (a, { dist }) =>
+	componentCommand(
+		{ names: a.args, list: a.has("list"), json: a.has("json") },
+		{
+			cwd: resolve(a.flag("dir") ?? process.cwd()),
+			own: join(dist, "components.json"),
+			out: (t) => process.stdout.write(`${t}\n`),
+			err: (t) => process.stderr.write(`${t}\n`),
+		}
+	);
 
 const migrateReactCmd: Command = (a) => {
 	const paths = pathsOf(a);
@@ -139,6 +120,7 @@ const workarounds: Command = (a, { dist }) => {
 };
 
 export const CODE_COMMANDS = {
+	component,
 	lint,
 	check,
 	migrate,

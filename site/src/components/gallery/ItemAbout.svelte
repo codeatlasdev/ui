@@ -17,7 +17,7 @@
 <section class="iv-about" id="built-with" aria-labelledby="built-title">
 	<h2 id="built-title">Made with</h2>
 	<ul class="iv-about__parts">
-		{#each parts as p (p.name)}
+		{#each parts as p, i (i)}
 			<li>
 				{#if p.href}
 					<a href={p.href}>{p.name}<ArrowUpRight size={14} aria-hidden="true" /></a>

@@ -23,12 +23,14 @@ export const BROWSER_SPECS = {
 			"header <line>": "'Name: value', an extra header on every request; repeat it for more",
 			"login <file>":
 				"a module whose default export async (page, { url }) signs in once before the routes",
+			"setup <file>":
+				"a module exporting `init(page)`, run before every load (mock a native bridge), and `states`, [{ name, setup(page) }] audited besides each route",
 			"chrome <path>":
 				"the Chrome, Edge or Chromium to start (default: CHROME_PATH, else the installed one)",
 			"cdp <address>":
 				"attach to a running browser (http://127.0.0.1:9222); the audit opens pages of its own and leaves your tabs alone",
 			"detectors <list>":
-				"the opt-in detectors to run as well (unreachable-content, focus-return, scroll-jank); painted-over always runs",
+				"the opt-in detectors to run as well (unreachable-content, focus-return, scroll-jank, calm-colour, motion, interaction-shift, scheme-flash); painted-over always runs",
 			"runtime-allow <text>":
 				"do not report a runtime error, console message or failed request that contains this text; repeat it for more",
 			"timeout <s>": "one page load (default: 30)",

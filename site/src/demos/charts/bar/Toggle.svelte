@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Card, Flex, Button } from '@codeatlasdev/ui';
+  import { Card, Flex, Button, formatCurrency } from '@codeatlasdev/ui';
   import { BarChart } from '@codeatlasdev/ui/charts';
 
-  const fmt = (v: number) => `$${(v / 1000).toFixed(0)}k`;
+  const fmt = (v: number) => formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 });
   let mode = $state<'grouped' | 'stacked'>('grouped');
 </script>
 

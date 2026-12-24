@@ -35,7 +35,11 @@ export type RuleDetector =
 	| OptInDetectorName
 	| (typeof ALIVE_MEASURES)[number]
 	| (typeof AUDIT_DETECTORS)[number]
-	| (typeof RUNTIME_DETECTORS)[number];
+	| (typeof RUNTIME_DETECTORS)[number]
+	// Measured by `codeatlas-ui audit` alone, which waits and counts requests (#2818).
+	| "stuck-loading"
+	| "request-loop"
+	| "scheme-flash";
 
 export interface Rule {
 	/** Kebab-case and stable. The id of the detector when a detector checks it. */
@@ -51,6 +55,8 @@ export interface Rule {
 	/** Ids in `site/src/data/evidence/references.json`, read at `claim-read`. Empty only for `heuristic`. */
 	sources: string[];
 	severity: RuleSeverity;
+	/** A finding of it is listed and never fails `check` (exit 0). */
+	advisory?: true;
 	checkable: RuleCheckable;
 	detector?: RuleDetector;
 	/** The lint rule that checks it: `tokens/<rule>` (lint-tokens), `ast/<id>` (an ast-grep rule in scripts/lint/ast-grep/rules) or `guard/<rule>` (`codeatlas-ui lint`). */

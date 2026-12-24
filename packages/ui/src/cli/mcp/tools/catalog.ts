@@ -1,9 +1,11 @@
 /** ca-ui-mcp tools: get_recipe, list_components, get_component, get_export. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { ALSO_CALLED } from "../../check/import-fix.ts";
+import { searchCapability, hitLine } from "../../capability-search.ts";
+import { lookupComponent, lookupExport } from "../../lookup.ts";
+import { didYouMean, squash } from "../../names.ts";
 import { demos, fail, manifest, recipes, text } from "../data.ts";
-import { args, didYouMean, squash } from "../input.ts";
+import { args } from "../input.ts";
 import { findRecipes, recipePages } from "../recipe-match.ts";
 
 const componentNames = manifest.components.map((c) => c.name);
@@ -41,7 +43,7 @@ export function registerCatalogTools(server: McpServer): void {
 		"list_components",
 		{
 			description:
-				"List every @codeatlasdev/ui component with its import path and a one-line description. Optional `query` filters by name or description.",
+				"List every @codeatlasdev/ui component with its import path and a one-line description. Optional `query` filters by name or description, else by what it does (prop and snippet names, names from other kits), exports included.",
 			inputSchema: args({ query: z.string().optional() }),
 		},
 		({ query }) => {
@@ -52,9 +54,11 @@ export function registerCatalogTools(server: McpServer): void {
 					(c) =>
 						`- ${c.name} (${c.import})${c.deprecated ? ` DEPRECATED: ${c.deprecated}` : c.description ? `: ${c.description}` : ""}`
 				);
+			if (rows.length) return text(rows.join("\n"));
+			const hits = searchCapability(manifest, query ?? "");
 			return text(
-				rows.length
-					? rows.join("\n")
+				hits.length
+					? hits.map(hitLine).join("\n")
 					: `No component matches "${query}".${didYouMean(query ?? "", componentNames)}`
 			);
 		}
@@ -68,16 +72,8 @@ export function registerCatalogTools(server: McpServer): void {
 			inputSchema: args({ name: z.string() }),
 		},
 		({ name }) => {
-			const wanted =
-				Object.entries(ALSO_CALLED).find(([also]) => squash(also) === squash(name))?.[1] ?? name;
-			const hits = manifest.components.filter((c) => squash(c.name) === squash(wanted));
-			if (!hits.length) {
-				const other = manifest.exports.some((e) => squash(e.name) === squash(name));
-				return fail(
-					`No component "${name}".${other ? " It is not a component: use get_export." : didYouMean(name, componentNames)}`
-				);
-			}
-			return text(JSON.stringify(hits.length === 1 ? hits[0] : hits, null, 2));
+			const answer = lookupComponent(manifest, name);
+			return answer.ok ? text(answer.text) : fail(answer.text);
 		}
 	);
 
@@ -91,18 +87,8 @@ export function registerCatalogTools(server: McpServer): void {
 		({ name }) => {
 			if (!name)
 				return text(manifest.exports.map((e) => `- ${e.name} (${e.import}, ${e.kind})`).join("\n"));
-			const hits = manifest.exports.filter((e) => squash(e.name) === squash(name));
-			if (!hits.length) {
-				const names = manifest.exports.map((e) => e.name);
-				const withImport = (real: string) =>
-					`${real} (${manifest.exports.find((e) => e.name === real)?.import})`;
-				return fail(
-					componentNames.some((c) => squash(c) === squash(name))
-						? `No export "${name}". It is a component: use get_component.`
-						: `No export "${name}".${didYouMean(name, names, withImport)} For components use get_component.`
-				);
-			}
-			return text(JSON.stringify(hits.length === 1 ? hits[0] : hits, null, 2));
+			const answer = lookupExport(manifest, name);
+			return answer.ok ? text(answer.text) : fail(answer.text);
 		}
 	);
 }

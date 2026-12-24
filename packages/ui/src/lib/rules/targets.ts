@@ -12,7 +12,7 @@ export const targets: RuleTopic = {
 			check:
 				"Every pointer target measures at least 24 by 24 CSS px, or a 24 px circle centred on it meets no other target or circle.",
 			why: "A target under 24 px is missed by people with a tremor, large fingers or a moving hand, and a miss presses the neighbour.",
-			fix: "Never shrink `Button` or `IconButton` with app CSS; put `.ca-hit` on your own small links and buttons; keep `--ca-space-2` between controls in a dense row.",
+			fix: "Never shrink `Button` or `IconButton`; `.ca-hit` on your own small ones; `--ca-space-2` between controls.",
 			strength: "standard",
 			sources: ["W06", "E07"],
 			severity: "error",
@@ -27,7 +27,7 @@ export const targets: RuleTopic = {
 			check:
 				"Under `(pointer: coarse)` every control has a hit region of at least 44 by 44 CSS px.",
 			why: "A fingertip is wider than a cursor: 44 pt (Apple) and 48 dp (Material) are the sizes the platform guides ask for, above the 24 px floor.",
-			fix: "Leave the global 44 px target of `(pointer: coarse)` alone, grow the hit area with padding rather than the glyph, and never write an override in the app.",
+			fix: "Keep the global 44 px coarse target; grow with padding, never override it.",
 			strength: "guideline",
 			sources: ["H04", "G13"],
 			severity: "warn",
@@ -52,7 +52,7 @@ export const targets: RuleTopic = {
 			check:
 				"Each on-screen stop of the Tab order has an outline or a box-shadow ring while focused.",
 			why: "A person using the keyboard cannot tell where they are on a stop that shows nothing.",
-			fix: "Keep the core's focus system (`--ca-focus-ring`, `--ca-focus-offset`) and never write `outline: none` on a control; a custom control uses `:focus-visible` with the ring token.",
+			fix: "Keep `--ca-focus-ring` and `--ca-focus-offset`; never `outline: none`. A custom control styles `:focus-visible` with the ring.",
 			strength: "standard",
 			sources: ["W16"],
 			severity: "error",
@@ -65,7 +65,7 @@ export const targets: RuleTopic = {
 			check:
 				"No stop of the Tab order lies outside the viewport (a skip link parked off screen until focus is exempt).",
 			why: "Focus on something you cannot see leaves the person with no place to read or act, and the page does not scroll to it.",
-			fix: "Remove `tabindex` or `visibility` tricks on hidden content: use `inert` or `hidden` on what is off screen, and `Drawer` or `Sheet` for panels that slide in.",
+			fix: "Hide off-screen content with `inert` or `hidden`; slide panels in with `Drawer` or `Sheet`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -76,9 +76,9 @@ export const targets: RuleTopic = {
 			id: "focus-after-tap",
 			title: "Activating a control keeps focus in place",
 			check:
-				"After a control is activated, focus stays on it, moves into what it opened, or the control is gone; it never falls to the page body. A control that navigates is not judged.",
+				"After activation focus stays, moves into what opened, or the control is gone; never to `<body>`. Navigation is not judged.",
 			why: "Keyboard and screen reader users lose their place when focus drops to the top of the page after they press something.",
-			fix: "Do not re-render the control's parent on activation: keep the node, or move focus on purpose; `Dialog`, `Popover` and `Sheet` already move focus in and give it back.",
+			fix: "Keep the node on activation or move focus on purpose, as `Dialog`, `Popover` and `Sheet` do.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",
@@ -91,7 +91,7 @@ export const targets: RuleTopic = {
 			check:
 				"A control that receives keyboard focus is not entirely hidden by a sticky header, a fixed bar or a banner.",
 			why: "Focus that moves under a fixed bar is invisible, so a keyboard user cannot see what they are on.",
-			fix: "Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) to scroll focus clear of them, and add `scroll-padding` from `--ca-shell-inset-top` and `--ca-shell-inset-bottom`.",
+			fix: "Register fixed bars with the shell (`AppShellLayout` insets, `StickyActions`) and set `scroll-padding` from `--ca-shell-inset-*`.",
 			strength: "standard",
 			sources: ["W05", "E07"],
 			severity: "error",
@@ -104,7 +104,7 @@ export const targets: RuleTopic = {
 			check:
 				"A popover, menu, sheet or dialog opened from a button and closed with Escape leaves keyboard focus on that button, not on the page body.",
 			why: "Focus dropped on the body sends a keyboard or screen reader user back to the top of the page, and they have to find their place again.",
-			fix: "Use the kit's overlays, which restore the focus, and `OverlayHistory` for the Back button. Your own overlay calls `trigger.focus()` once it closes.",
+			fix: "Use the kit's overlays and `OverlayHistory`; your own calls `trigger.focus()` on close.",
 			strength: "guideline",
 			sources: ["W08"],
 			severity: "error",

@@ -1,3 +1,4 @@
+import { offHint } from "../rules-off.ts";
 import type { CheckFinding, CheckResult } from "./types.ts";
 
 export type CheckFormat = "text" | "json" | "agent";
@@ -18,11 +19,14 @@ export function textReport({ findings, errors }: CheckResult): string {
 	const blocks = [...groups.values()].map((lines) => lines.join("\n"));
 	if (errors.length)
 		blocks.push(errors.map((e) => `${e.file}: could not check: ${e.message}`).join("\n"));
+	const hint = offHint(findings.map((f) => f.rule));
+	if (hint) blocks.push(hint);
 	return blocks.join("\n\n");
 }
 
 /** The whole result as JSON: `{ files, findings, errors }`, each finding in the ADR 0004 `Finding` shape. */
-export const jsonReport = (result: CheckResult) => JSON.stringify(result, null, 2);
+export const jsonReport = (result: CheckResult) =>
+	JSON.stringify({ ...result, hint: offHint(result.findings.map((f) => f.rule)) }, null, 2);
 
 /**
  * What a model reads after it edited: the findings with the fix of each, and the rule of the loop (ADR 0004
@@ -39,12 +43,14 @@ export function agentReport(
 		? `codeatlas-ui check: ${findings.length} finding${findings.length === 1 ? "" : "s"} in ${files} file${files === 1 ? "" : "s"}.`
 		: "codeatlas-ui check: a file could not be checked.";
 	const lines = findings.map((f) => `- ${findingLine(f)}`);
+	const hint = offHint(findings.map((f) => f.rule));
 	const broken = errors.map((e) => `- ${e.file}: could not check: ${e.message}`);
 	return [
 		head,
 		...(note ? [note] : []),
 		...lines,
 		...broken,
+		...(hint ? [hint] : []),
 		`Fix only what is named, using the real API in each fix, then run \`${command}\` again. Stop after 3 rounds and report what is left.`,
 	].join("\n");
 }

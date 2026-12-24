@@ -1,6 +1,6 @@
 import type { RuleTopic } from "./types.js";
 
-/** Read from the page's own events, not its layout (#1851). */
+/** Read from the page's own events, not its layout (#1851). The dev overlay reads none, so it is not measured there. */
 export const runtime: RuleTopic = {
 	id: "runtime",
 	title: "Runtime",
@@ -35,14 +35,38 @@ export const runtime: RuleTopic = {
 			id: "scroll-jank",
 			title: "A scroll does not stutter",
 			check:
-				"A fling and a few PageDown jumps over the page and each tall scroll box keep every frame under 34 ms, run no long task, and leave the content height where it was.",
+				"A fling and PageDown jumps keep every frame under 34 ms, with no long task and a steady content height.",
 			why: "A frame that takes two frames' time reads as a stutter under the finger, and content that grows while it scrolls makes the page jump.",
-			fix: "Read no layout per row while scrolling (`getBoundingClientRect`), give a virtual list a row height close to the real one, and move heavy work out of the scroll.",
+			fix: "Read no layout per row while scrolling, estimate virtual rows closely, move heavy work out.",
 			strength: "heuristic",
 			sources: [],
 			severity: "warn",
 			checkable: "dom",
 			detector: "scroll-jank",
+		},
+		{
+			id: "stuck-loading",
+			title: "A screen finishes loading",
+			check: "No skeleton, spinner or busy region stays 5 s after the load.",
+			why: "The data never seems to come.",
+			fix: "Use `createResource` with `<Boundary>`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "stuck-loading",
+		},
+		{
+			id: "request-loop",
+			title: "A request is not asked in a loop",
+			check: "No request is made more than 5 times in 5 s.",
+			why: "A loop loads the server until the tab closes.",
+			fix: "Use `createResource`; `--runtime-allow <url>` for polling.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "request-loop",
 		},
 	],
 };

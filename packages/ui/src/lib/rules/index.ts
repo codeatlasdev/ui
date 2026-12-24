@@ -10,7 +10,10 @@
  * f.message; // "... Check: ... Why: ... Fix: ..."
  * ```
  */
+import { MEASURED } from "./explain.js";
+import { OFF_PAGE } from "./off-page.js";
 import { TOPICS } from "./registry.js";
+import { runtime } from "./runtime.js";
 import type { Rule } from "./types.js";
 
 export type {
@@ -31,5 +34,7 @@ const BY_ID = new Map(rules.map((r) => [r.id, r]));
 
 /** The rule with this id, or `undefined`. */
 export const getRule = (id: string): Rule | undefined => BY_ID.get(id);
+
+for (const r of [...runtime.rules, ...Object.values(OFF_PAGE).flat()]) MEASURED.set(r.id, r);
 
 export { type DetectedFinding, explain, findingFrom } from "./explain.js";

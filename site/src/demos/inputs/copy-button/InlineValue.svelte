@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, CopyText, SimpleTable } from "@codeatlasdev/ui";
+  import { Badge, CopyText, SimpleTable, formatNumber } from "@codeatlasdev/ui";
 
   const links = [
     { url: "https://atla.bio/promo", visits: 1284, live: true },
@@ -18,7 +18,7 @@
       <tr>
         <td class="primary"><CopyText value={link.url} display={link.url.replace("https://", "")} /></td>
         <td><Badge tone={link.live ? "success" : "neutral"} subtle dot>{link.live ? "Live" : "Paused"}</Badge></td>
-        <td class="num">{link.visits.toLocaleString("en-US")}</td>
+        <td class="num">{formatNumber(link.visits)}</td>
       </tr>
     {/each}
   </tbody>

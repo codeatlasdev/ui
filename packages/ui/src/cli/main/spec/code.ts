@@ -8,6 +8,8 @@ export const CODE_SPECS = {
 		args: "[files...]",
 		options: {
 			changed: "the files changed against git HEAD plus the untracked ones",
+			types:
+				"also run the project's svelte-check and list its errors in the checked files (on in a -stop hook)",
 			"format <name>": "text (default), json or agent",
 			"emit <agent>":
 				"print the hook envelope of an agent (claude, codex, cursor, gemini, copilot, omp; add -stop for its before-it-stops hook, -start for its session-start hook) and exit 0",
@@ -16,6 +18,16 @@ export const CODE_SPECS = {
 			"profile <name>": PROFILE,
 			"dir <path>": DIR,
 			json: "short for --format json",
+		},
+	},
+	component: {
+		about:
+			"The API of a component or an export (import path, props, snippets, what it extends), from the installed package; the MCP get_component and get_export in a shell. After writing, run `codeatlas-ui check <file>`.",
+		args: "[names...]",
+		options: {
+			list: "every component, or with words after it those that do that",
+			json: "one JSON document",
+			"dir <path>": DIR,
 		},
 	},
 	lint: {
@@ -34,8 +46,9 @@ export const CODE_SPECS = {
 			"Rewrite code for renamed APIs and report what is left, per major (see MIGRATION.md). Without --write it only reports.",
 		args: "[paths...]",
 		options: {
-			"from <major>": "the major the code was written for",
-			"to <major>": "the major to bring it to",
+			"from <version>": "required: what the code was written for (4, or 5.0.0)",
+			"to <version>":
+				"what to bring it to (default: the newest), with the behaviour changes on the way",
 			write: "apply the rewrites",
 			strict: "exit 1 when a usage not acknowledged was left for you to finish",
 			"ack <ids>":

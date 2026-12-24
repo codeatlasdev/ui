@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Card } from '@codeatlasdev/ui';
+  import { Card, formatCurrency } from '@codeatlasdev/ui';
   import { BarChart } from '@codeatlasdev/ui/charts';
 
-  const fmt = (v: number) => `$${(v / 1000).toFixed(0)}k`;
+  const fmt = (v: number) => formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 });
 </script>
 
 <Card full>

@@ -1,8 +1,9 @@
 /** ca-ui-mcp tools: search_tokens, list_surfaces, get_guide. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { didYouMean, squash } from "../../names.ts";
 import { tokens, guides, surfaces, text, fail } from "../data.ts";
-import { args, didYouMean, squash } from "../input.ts";
+import { args } from "../input.ts";
 
 export function registerReferenceTools(server: McpServer): void {
 	server.registerTool(

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { rules as registry } from "../lib/rules/index.ts";
 import { RULE_PROFILES } from "../lib/rules/profiles.ts";
 import type { RuleProfile } from "../lib/rules/types.ts";
+import { AUTHORING_RULES } from "./rules-off.ts";
 import {
 	breakpointsOf,
 	type MotionBudget,
@@ -36,7 +37,11 @@ export interface GuardConfig {
 export const PROFILES: readonly RuleProfile[] = ["web", "native"];
 
 // Widening to string[] is safe: it only lets `includes` take any string.
-const RULE_NAMES: readonly string[] = GUARD_RULES;
+const RULE_NAMES: readonly string[] = [
+	...GUARD_RULES,
+	// The rules of `check` alone, which an app turns off the same way (`rules-off.ts` names the line).
+	...AUTHORING_RULES,
+];
 /** The id `check` prints for a guard rule (`literal-color` is `hex`), so either name turns it off (#2013). */
 const BY_CHECK_ID = new Map(
 	registry.flatMap((r) => (r.lint?.startsWith("guard/") ? [[r.id, r.lint.slice(6)] as const] : []))

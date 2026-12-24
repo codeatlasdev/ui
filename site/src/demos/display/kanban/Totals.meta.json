@@ -6,7 +6,7 @@
 		"`<Kanban`",
 		"`label=\"Deals pipeline\"`",
 		"`{#snippet summary(column)}`",
-		"`money.format(`",
+		"`money(`",
 		"`c.items.reduce(`"
 	],
 	"tags": ["kanban", "board", "pipeline", "summary", "total", "money", "crm", "columns"],

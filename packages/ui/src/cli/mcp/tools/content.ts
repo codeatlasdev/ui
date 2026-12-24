@@ -1,12 +1,13 @@
 /** ca-ui-mcp tools: get_style, get_release, get_issue_fix, get_rules. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { rules, TOPICS } from "../../../lib/rules/index.ts";
+import { rules, TOPICS } from "../../../lib/rules/all.ts";
 import type { Rule } from "../../../lib/rules/types.ts";
 import { REPO_URL } from "../../agent-guide.ts";
 import { fixesOf, installedVersion } from "../../issue-fixes.ts";
+import { squash } from "../../names.ts";
 import { styles, noStyles, releases, noReleases, text, fail } from "../data.ts";
-import { args, squash } from "../input.ts";
+import { args } from "../input.ts";
 
 export function registerContentTools(server: McpServer): void {
 	server.registerTool(

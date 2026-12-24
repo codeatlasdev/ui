@@ -10,8 +10,11 @@ import {
 	strengthsBackedBy,
 } from "../../scripts/manifest/rules.ts";
 import { mdxToMarkdown } from "../../scripts/mdx-to-markdown.ts";
+import { CLI_DETECTORS } from "../../src/cli/audit/loading.ts";
 import { GUARD_RULES } from "../../src/cli/ui-guard.ts";
-import { explain, findingFrom, getRule, rules, TOPICS } from "../../src/lib/rules/index.ts";
+import { getRule, rules, TOPICS } from "../../src/lib/rules/all.ts";
+import { explain, findingFrom, rules as measured } from "../../src/lib/rules/index.ts";
+import { sourceRules } from "../../src/lib/rules/source.ts";
 import type { Rule } from "../../src/lib/rules/types.ts";
 import { ALIVE_MEASURES } from "../../src/lib/testing/alive.ts";
 import { AUDIT_DETECTORS } from "../../src/lib/testing/audit-detectors.ts";
@@ -35,6 +38,7 @@ const detectors = [
 		...ALIVE_MEASURES,
 		...AUDIT_DETECTORS,
 		...RUNTIME_DETECTORS,
+		...CLI_DETECTORS,
 	]),
 ];
 // ast-grep rules that encode a design rule carry `metadata: { registry: true }`; the repo's own test conventions do not.
@@ -143,6 +147,12 @@ describe("rules registry", () => {
 		expect(strengthsBackedBy("peer-reviewed")).toContain("empirical");
 		expect(strengthsBackedBy("preprint")).toEqual(["practice"]);
 		expect(strengthsBackedBy("applied-research")).toEqual(["practice"]);
+	});
+
+	it("joins ./rules and ./rules/source with every id once", () => {
+		const ids = [...measured, ...sourceRules].map((r) => r.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(rules.map((r) => r.id).sort()).toEqual(ids.sort());
 	});
 
 	it("keeps every rule in exactly one topic, and getRule finds it", () => {

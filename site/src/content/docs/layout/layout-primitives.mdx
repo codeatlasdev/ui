@@ -77,7 +77,7 @@ Pass an object instead of a value. `base` applies everywhere, and each breakpoin
 `Stack`'s `gap` used to be pixels (`gap={16}`) and `Grid` took `cols`. They now take spacing steps (`gap="4"`) and `columns`, and `Row` is deprecated in favor of `Flex`. Run the codemod, which converts every static usage and leaves the rest for you:
 
 ```sh
-bunx @codeatlasdev/ui migrate --write src
+bunx @codeatlasdev/ui migrate --from 2 --write src
 ```
 
 | Before | After |

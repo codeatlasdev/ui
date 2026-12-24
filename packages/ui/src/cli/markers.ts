@@ -7,7 +7,8 @@
  */
 
 /** A marker that excuses the line it is on or the line below. */
-export const WORKAROUND_MARKER = /ca-ui-workaround\((?:#\d+\)|(?:pending|pendente)[:)])/;
+export const WORKAROUND_MARKER =
+	/ca-ui-workaround\((?:#\d+(?:[ \t]*,[ \t]*#\d+)*\)|(?:pending|pendente)[:)])/;
 
 export interface Marker {
 	line: number;
@@ -22,14 +23,16 @@ export interface MalformedMarker {
 	fix: string;
 }
 
-const NUMBERED = /ca-ui-workaround\(#(\d+)\)[ \t]*(?:[:—–-][ \t]*)?(.*)$/;
+/** One issue or several (`(#1, #2)`, #2835): each is tracked. */
+const NUMBERED = /ca-ui-workaround\((#\d+(?:[ \t]*,[ \t]*#\d+)*)\)[ \t]*(?:[:—–-][ \t]*)?(.*)$/;
 /** `ca-ui-workaround(pending): reason`, the shape of the numbered marker. */
 const PENDING_AFTER = /ca-ui-workaround\((?:pending|pendente)\)[ \t]*:?[ \t]*(.*)$/;
 /** `ca-ui-workaround(pending: reason)`: the reason runs to the `)` that closes the marker (#2233). */
 const PENDING_IN = /ca-ui-workaround\((?:pending|pendente):[ \t]*(.*\).*)$/;
 const ANY = /ca-ui-workaround\((.*)$/;
-/** What a near miss holds: an optional `#n` (or bare `n`), a separator, the reason, then the closers. */
-const NEAR = /^[ \t]*#?(\d+)?[ \t]*[,;:)—–-]?[ \t]*(.*?)[ \t]*\)?[ \t]*$/;
+/** What a near miss holds: the issue numbers (`#n` or bare), a separator, the reason, then the closers. */
+const NEAR =
+	/^[ \t]*((?:#?\d+(?:[ \t]*(?:,|&|\+|and)[ \t]*(?=#?\d))?)+)?[ \t]*[,;:)—–-]?[ \t]*(.*?)[ \t]*\)?[ \t]*$/;
 
 /** A reason without the comment closer (`*\/`, `-->`) of the line it ends. */
 const reason = (s: string) => s.replace(/[ \t]*(?:\*\/|-->)[ \t]*$/, "").trim();
@@ -43,26 +46,26 @@ function pendingReason(rest: string): string {
 	return after ? `${rest.slice(0, end)}: ${after}` : rest.slice(0, end);
 }
 
-function parse(text: string, line: number): Marker | MalformedMarker | undefined {
+function parse(text: string, line: number): (Marker | MalformedMarker)[] {
 	const n = text.match(NUMBERED);
-	if (n) return { line, issue: Number(n[1]), reason: reason(n[2]) };
+	if (n) return n[1].match(/\d+/g)!.map((i) => ({ line, issue: Number(i), reason: reason(n[2]) }));
 	const p = text.match(PENDING_AFTER);
-	if (p) return { line, issue: null, reason: reason(p[1]) };
+	if (p) return [{ line, issue: null, reason: reason(p[1]) }];
 	const inside = text.match(PENDING_IN);
-	if (inside) return { line, issue: null, reason: reason(pendingReason(inside[1])) };
+	if (inside) return [{ line, issue: null, reason: reason(pendingReason(inside[1])) }];
 	const any = text.match(ANY);
-	if (!any) return undefined;
-	const [, issue, why] = reason(any[1]).match(NEAR) ?? [];
-	const fix = issue ? `ca-ui-workaround(#${issue}): ${why}` : `ca-ui-workaround(pending: ${why})`;
-	return { line, fix };
+	if (!any) return [];
+	const rest = reason(any[1]);
+	const [, numbers, why = ""] = rest.match(NEAR) ?? [];
+	const issues = numbers?.match(/\d+/g);
+	// `(slug): why` closes the marker early: join both sides, or the rewrite has a stray `)`.
+	const fix = issues
+		? `ca-ui-workaround(${issues.map((i) => `#${i}`).join(", ")}): ${why}`
+		: `ca-ui-workaround(pending: ${why.includes(")") ? pendingReason(rest) : why})`;
+	return [{ line, fix }];
 }
 
-function scan(src: string) {
-	return src.split("\n").flatMap((text, i) => {
-		const m = parse(text, i + 1);
-		return m ? [m] : [];
-	});
-}
+const scan = (src: string) => src.split("\n").flatMap((text, i) => parse(text, i + 1));
 
 /** The numbered and pending markers of a source, in line order. */
 export const findMarkers = (src: string): Marker[] =>

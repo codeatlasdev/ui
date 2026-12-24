@@ -34,22 +34,35 @@ function failedModule(e: unknown, root: string): string | undefined {
 function report(
 	issues: PresetContrastIssue[],
 	missingAliases: string[],
-	{ json, log = console.log }: ThemeCheckOptions
+	{ json, log = console.log }: ThemeCheckOptions,
+	accepted: readonly string[] = []
 ): 0 | 1 {
-	if (json) log(JSON.stringify({ issues, missingAliases }, null, 2));
+	const kept = (i: PresetContrastIssue) => accepted.includes(i.pair);
+	const open = issues.filter((i) => !kept(i)).length;
+	if (json)
+		log(
+			JSON.stringify(
+				{ issues: issues.map((i) => ({ ...i, accepted: kept(i) })), missingAliases },
+				null,
+				2
+			)
+		);
 	else {
-		for (const i of issues) log(`theme check: ${i.message}`);
+		for (const i of issues)
+			log(`theme check: [${i.pair}${kept(i) ? ", accepted" : ""}] ${i.message}`);
 		if (missingAliases.length)
 			log(
 				`theme check: note: ${missingAliases.length} colour role(s) left to the preset by aliases: ${missingAliases.join(", ")}`
 			);
 		log(
-			issues.length
-				? `theme check: ${issues.length} pair(s) under WCAG AA.`
-				: "theme check: no contrast issue."
+			open
+				? `theme check: ${open} pair(s) under WCAG AA.`
+				: issues.length
+					? `theme check: ${issues.length} accepted pair(s) under WCAG AA, none other.`
+					: "theme check: no contrast issue."
 		);
 	}
-	return issues.length ? 1 : 0;
+	return open ? 1 : 0;
 }
 
 function runTokensCheck(
@@ -103,5 +116,10 @@ export async function runThemeCheck(root: string, o: ThemeCheckOptions = {}): Pr
 		log(`theme check: ${e instanceof Error ? e.message : String(e)}`);
 		return 1;
 	}
-	return report(presetContrastIssues(resolved), missingAliases(resolved.aliases), o);
+	return report(
+		presetContrastIssues(resolved),
+		missingAliases(resolved.aliases),
+		o,
+		resolved.acceptedContrast
+	);
 }

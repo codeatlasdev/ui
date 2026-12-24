@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Kanban, PageShell, type KanbanColumn, type KanbanMove } from '@codeatlasdev/ui';
+  import { Button, Kanban, PageShell, type KanbanColumn, type KanbanMove, formatCurrency } from '@codeatlasdev/ui';
   import { Plus } from '@lucide/svelte';
 
   const m = {
@@ -30,8 +30,8 @@
     },
   ]);
 
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  const sum = (c: KanbanColumn<Deal>) => money.format(c.items.reduce((acc, d) => acc + d.value, 0));
+  const money = (value: number) => formatCurrency(value, 'USD', 'en-US', { maximumFractionDigits: 0 });
+  const sum = (c: KanbanColumn<Deal>) => money(c.items.reduce((acc, d) => acc + d.value, 0));
   const count = $derived(columns.reduce((n, c) => n + c.items.length, 0));
 
   // The server orders each column newest first: a drop never picks a position (`drop="container"`).
@@ -58,7 +58,7 @@
         {#snippet card(deal)}
           <strong class="deals-name">{deal.name}</strong>
           <span class="deals-meta">{deal.company}</span>
-          <span class="deals-meta">{money.format(deal.value)}</span>
+          <span class="deals-meta">{money(deal.value)}</span>
         {/snippet}
         {#snippet summary(column)}
           {sum(column)}

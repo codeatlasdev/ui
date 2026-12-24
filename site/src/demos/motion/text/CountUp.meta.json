@@ -4,7 +4,7 @@
 	"spec": [
 		"`MotionStage` from `@codeatlasdev/ui` with `label=\"Count up: a number counts from zero and eases into its total\"` and `loop={3200}`",
 		"`const DURATION = 1400` with `1 - 2 ** (-10 * t)` as the easeOutExpo curve",
-		"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `toLocaleString('en-US')` formats the digits",
+		"`n = Math.round(target * ease(t))` on every `requestAnimationFrame`, `formatNumber(n)` formats the digits",
 		"`role=\"img\"` with `aria-label` states the final total once; the counting `<span aria-hidden=\"true\">` is decoration",
 		"The `Button` `onclick` calls `run()`: pressing Count again is the takeover and re-runs the count on demand",
 		"Under reduced motion the attachment sets `n = target` and no frame loop starts"

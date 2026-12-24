@@ -38,6 +38,10 @@ Every breaking change since 1.0.0 is recorded once, in `migrations/<major>.json`
 
 `--from` is the major your project is on, `--to` the one it moves to (default: the newest). Only the changes of the majors in `(from, to]` run and are reported, so a project already on 3 never gets the 3.0 rewrites. Without both flags every codemod runs, as before.
 
+## Minor releases
+
+A minor breaks no API and can change what an app sees. `migrate --from 5.0.0 --to 5.2.0 src` and the MCP `get_migration` with full versions list each change with what to do.
+
 ## 4.x to 5.0
 
 5.0 renames almost nothing: its entries are behaviour changes (a default, a measure, a focus rule, a new lint rule), so most are yours to review, and `migrate` lists them under `Review by hand` (the last column says which ones it rewrites). Read them by where they show up in your app: the new `codeatlas-ui lint` rules can fail a project that passed on 4.x, and the visual defaults (text wraps instead of clipping, the 52ch measure, tonal bubbles, the dark success and error colours) change screenshots.

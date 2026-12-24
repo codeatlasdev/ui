@@ -1,10 +1,13 @@
 /** ca-ui-mcp tools: list_parts, get_migration, get_equivalent. */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { aliasOf } from "../../aliases.ts";
+import { behaviourBetween, behaviourText, parseVersion } from "../../behaviour-changes.ts";
 import { findEquivalent } from "../../equivalents.ts";
 import { migrationMarkdown } from "../../migrations.ts";
-import { partsFile, migrations, equivalents, text, fail } from "../data.ts";
-import { args, didYouMean, squash } from "../input.ts";
+import { didYouMean, squash } from "../../names.ts";
+import { partsFile, migrations, releases, equivalents, text, fail } from "../data.ts";
+import { args } from "../input.ts";
 
 export function registerPartsTools(server: McpServer): void {
 	server.registerTool(
@@ -63,18 +66,35 @@ export function registerPartsTools(server: McpServer): void {
 		"get_migration",
 		{
 			description:
-				"Breaking changes between two majors of @codeatlasdev/ui, as before -> after with why and whether `bunx @codeatlasdev/ui migrate --from <from> --to <to> --write` rewrites it (`yes`), rewrites part of it and reports the rest (`partial`) or leaves it to you (`no`). `from` is the major the project is on, `to` the one it moves to (default: the newest). Call it before upgrading a project that is not on the latest major.",
-			inputSchema: args({ from: z.number().int().min(0), to: z.number().int().min(1).optional() }),
+				'What an upgrade of @codeatlasdev/ui changes. `from` is the version the project is on and `to` the one it moves to (default: the newest), each a major (`4`) or a full version (`"5.0.0"`). Lists the breaking changes of the majors between them, as before -> after with why and whether `bunx @codeatlasdev/ui migrate --from <from> --to <to> --write` rewrites each (`yes`, `partial`, `no`), then the behaviour changes of the minors, each with what to do. Call it before upgrading, a minor included.',
+			inputSchema: args({
+				from: z.union([z.number().int().min(0), z.string()]),
+				to: z.union([z.number().int().min(1), z.string()]).optional(),
+			}),
 		},
 		({ from, to }) => {
+			const low = parseVersion(String(from));
+			const high = to === undefined ? undefined : parseVersion(String(to));
+			if (!low || (to !== undefined && !high))
+				return fail("`from` and `to` are versions such as 4, 5.0 or 5.2.0.");
 			const newest = Math.max(...migrations.map((m) => m.major));
-			const target = to ?? newest;
-			if (from >= target)
-				return fail(
-					`Nothing between ${from} and ${target}: \`from\` must be lower than \`to\` (newest major: ${newest}).`
-				);
-			const range = migrations.filter((m) => m.major > from && m.major <= target);
-			return text(migrationMarkdown(range));
+			const target = high?.[0] ?? newest;
+			// Equal majors are fine: `5 -> 5` has the minors in between.
+			if (low[0] > target)
+				return fail(`Nothing between ${from} and ${to}: \`from\` must be lower than \`to\`.`);
+			const range = migrations.filter((m) => m.major > low[0] && m.major <= target);
+			const range2 = { from: String(from), to: String(to ?? releases?.versions[0] ?? newest) };
+			const changes = releases
+				? behaviourBetween(releases.behaviour ?? {}, {
+						from: range2.from,
+						to: to === undefined ? undefined : range2.to,
+					})
+				: [];
+			const parts = [
+				...(range.length ? [migrationMarkdown(range)] : []),
+				...(changes.length || !range.length ? [behaviourText(changes, range2)] : []),
+			];
+			return text(parts.join("\n"));
 		}
 	);
 
@@ -97,6 +117,11 @@ export function registerPartsTools(server: McpServer): void {
 						.join("\n")
 				);
 			const row = findEquivalent(equivalents, name);
+			const alias = !row && aliasOf(name);
+			if (alias)
+				return text(
+					`${name}\n-> ${alias[0]}: ${alias[1]}. get_component or get_export has its API.`
+				);
 			if (!row)
 				return fail(
 					`No row for "${name}". Call get_equivalent without a name to list the shadcn components, or search_demos / get_component with a description.`

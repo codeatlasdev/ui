@@ -13,6 +13,8 @@ const VH = 844;
 const BAR = 80;
 const PAGE = 1680;
 let scrollY = 0;
+// `mock.restore` does not undo `defineProperty`: a `scrollY` left at 0 failed a later file's scroll assertion.
+const realScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
 
 function layout(boxes: Map<Element, { top: number; h: number }>, bar: Element) {
 	holdWindowSize(390, VH);
@@ -38,6 +40,9 @@ function layout(boxes: Map<Element, { top: number; h: number }>, bar: Element) {
 
 afterEach(() => {
 	mock.restore();
+	Reflect.deleteProperty(document.documentElement, "scrollHeight");
+	Reflect.deleteProperty(window, "scrollY");
+	if (realScrollY) Object.defineProperty(window, "scrollY", realScrollY);
 	releaseWindowSize();
 	scrollY = 0;
 	document.body.replaceChildren();

@@ -2,7 +2,7 @@
   /**
    * @deprecated Use `<Flex>`: `<Row gap={8} align="center">` is `<Flex gap="2" align="center">` (the
    * gap is a spacing step, 8px = step 2). Removed in the next major; `bunx @codeatlasdev/ui migrate
-   * --write` rewrites usages.
+   * --from 2 --write` rewrites usages.
    *
    *   <Row gap={8} align="center">…</Row>
    */

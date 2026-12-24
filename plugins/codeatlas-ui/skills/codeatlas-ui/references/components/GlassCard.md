@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("GlassCard")` (MCP) answers for the version the project compiles against.
 
-**Deprecated. Use `<Card>`. `thickness` is `elevation` (ultra-thin 1, thin 2, regular 3, thick 4, chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`. Removed in the next major; `bunx @codeatlasdev/ui migrate --write` rewrites usages.**
+**Deprecated. Use `<Card>`. `thickness` is `elevation` (ultra-thin 1, thin 2, regular 3, thick 4, chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`. Removed in the next major; `bunx @codeatlasdev/ui migrate --from 2 --write` rewrites usages.**
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

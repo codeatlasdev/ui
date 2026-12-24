@@ -1,0 +1,203 @@
+---
+title: Sign up and waitlist recipe
+description: "Sign up with a picture beside the form, and a waitlist with a live map: the complete route files, form first on a phone."
+group: Recipes
+order: 78
+---
+
+## Registration page
+
+Use it when the page sells while it asks: the form comes first and a picture, a video or a map fills the other half of a wide screen. For sign in, start from the [Auth pages](/docs/getting-started/recipes/#auth-pages) recipe, whose rules hold here too.
+
+Files: the routes below, outside `(app)`, `src/lib/messages.ts` ([shared files](/docs/getting-started/recipes/#shared-files)) and these keys.
+
+```ts
+// src/lib/messages.ts: add inside m
+  signUp: {
+    email: "Email",
+    password: "Password",
+    failed: "That did not work. Check your connection and try again.",
+    home: "Home",
+    title: "Create your account",
+    subtitle: "Start free, no card needed",
+    submit: "Create account",
+    invalid: "Enter a valid email and a password of 8 characters or more.",
+  },
+```
+
+The panel is on the right, edge to edge, with a bar above the form (a link home and a language switcher), and the form flush to the start with `AuthCard variant="plain"`. The panel is a gradient until you put your picture there. The route posts to `/api/sign-up`; the file below is a stand-in.
+
+```ts
+// src/routes/api/sign-up/+server.ts: a stand-in. Create the account here.
+import type { RequestHandler } from "./$types";
+
+export const POST: RequestHandler = () => new Response(null, { status: 201 });
+```
+
+```svelte
+<!-- src/routes/(auth)/sign-up/+page.svelte -->
+<script lang="ts">
+  import { Alert, AuthCard, AuthLayout, Button, LocaleSwitcher, Stack, TextField } from "@codeatlasdev/ui";
+  import { goto } from "$app/navigation";
+  import { m } from "#lib/messages.ts";
+
+  const a = m.signUp;
+  const locales = [
+    { value: "en", label: "English" },
+    { value: "pt-BR", label: "Português", short: "PT" },
+  ];
+  let locale = $state("en");
+  let email = $state("");
+  let password = $state("");
+  let error = $state<string | undefined>();
+  let failed = $state(false);
+  let loading = $state(false);
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    failed = false;
+    error = email.includes("@") && password.length >= 8 ? undefined : a.invalid;
+    if (error) return;
+    loading = true;
+    const response = await fetch("/api/sign-up", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).catch(() => undefined);
+    if (!response?.ok) failed = true;
+    else await goto("/dashboard");
+    loading = false;
+  }
+</script>
+
+<AuthLayout panelSide="right" panelBleed panelHidden="lg" align="start">
+  {#snippet header()}
+    <Button variant="ghost" tone="neutral" size="sm" href="/">{a.home}</Button>
+    <LocaleSwitcher options={locales} bind:value={locale} compact />
+  {/snippet}
+
+  {#snippet panel()}
+    <!-- Your picture goes here: <img class="cover" src="/cover.jpg" alt="" /> -->
+    <div class="cover"></div>
+  {/snippet}
+
+  <AuthCard variant="plain" title={a.title} subtitle={a.subtitle}>
+    <form onsubmit={submit} novalidate>
+      <Stack gap="4">
+        {#if failed}<Alert severity="error">{a.failed}</Alert>{/if}
+        <TextField label={a.email} type="email" autocomplete="email" required bind:value={email} />
+        <TextField
+          label={a.password}
+          type="password"
+          revealable
+          autocomplete="new-password"
+          required
+          bind:value={password}
+          {error}
+        />
+        <Button type="submit" variant="filled" fullWidth {loading}>{a.submit}</Button>
+      </Stack>
+    </form>
+  </AuthCard>
+</AuthLayout>
+
+<style>
+  .cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--ca-brand-fill), var(--ca-surface-raised));
+  }
+</style>
+```
+
+
+## Waitlist with a map
+
+Use it before you open a region or a product: one field beside a live map. Files: the two below, `src/lib/messages.ts` and these keys.
+
+```ts
+// src/lib/messages.ts: add inside m
+  waitlist: {
+    email: "Email",
+    failed: "That did not work. Check your connection and try again.",
+    mapLabel: "Where our customers are",
+    title: "Join the waitlist",
+    subtitle: "We open new regions every month",
+    submit: "Join",
+    invalid: "Enter a valid email.",
+    done: "You are on the list. We will write to you.",
+  },
+```
+
+A map in the `panelBleed` panel needs no wrapper: the panel slot is the full viewport height, and `MapStage` fills its parent. Install the map engine with `bun add maplibre-gl` (6.4.1 or later). The route posts to `/api/waitlist`; the file below is a stand-in.
+
+```ts
+// src/routes/api/waitlist/+server.ts: a stand-in. Keep the address here.
+import type { RequestHandler } from "./$types";
+
+export const POST: RequestHandler = () => new Response(null, { status: 201 });
+```
+
+```svelte
+<!-- src/routes/(auth)/waitlist/+page.svelte -->
+<script lang="ts">
+  import { Alert, AuthCard, AuthLayout, Button, Stack, TextField } from "@codeatlasdev/ui";
+  import { MapStage } from "@codeatlasdev/ui/map";
+  import { setWorkerUrl } from "maplibre-gl";
+  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+  import { m } from "#lib/messages.ts";
+
+  // maplibre-gl 6 cannot find its own worker in a bundled app: without this line the map stays blank.
+  setWorkerUrl(workerUrl);
+
+  const a = m.waitlist;
+  let email = $state("");
+  let error = $state<string | undefined>();
+  let failed = $state(false);
+  let loading = $state(false);
+  let done = $state(false);
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    failed = false;
+    error = email.includes("@") ? undefined : a.invalid;
+    if (error) return;
+    loading = true;
+    const response = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).catch(() => undefined);
+    done = response?.ok === true;
+    failed = !done;
+    loading = false;
+  }
+</script>
+
+<AuthLayout panelSide="right" panelBleed panelHidden="lg" align="start">
+  {#snippet panel()}
+    <MapStage
+      styles={{ light: "https://demotiles.maplibre.org/style.json", dark: "https://demotiles.maplibre.org/style.json" }}
+      label={a.mapLabel}
+      fit={[[-74, -34], [-34, 5]]}
+    />
+  {/snippet}
+
+  <AuthCard variant="plain" title={a.title} subtitle={a.subtitle}>
+    {#if done}
+      <Alert severity="success">{a.done}</Alert>
+    {:else}
+      <form onsubmit={submit} novalidate>
+        <Stack gap="4">
+          {#if failed}<Alert severity="error">{a.failed}</Alert>{/if}
+          <TextField label={a.email} type="email" autocomplete="email" required bind:value={email} {error} />
+          <Button type="submit" variant="filled" fullWidth {loading}>{a.submit}</Button>
+        </Stack>
+      </form>
+    {/if}
+  </AuthCard>
+</AuthLayout>
+```
+
+The panel is hidden below the `panelHidden` width, so the map is decoration there: keep the form usable without it.

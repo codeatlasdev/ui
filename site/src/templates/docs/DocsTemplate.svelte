@@ -81,7 +81,7 @@
         <table>
           <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
-            {#each page.fields as f (f.name)}
+            {#each page.fields as f, i (i)}
               <tr><td><code>{f.name}</code></td><td>{f.type}</td><td>{f.required ? 'Yes' : 'No'}</td><td>{f.note}</td></tr>
             {/each}
           </tbody>

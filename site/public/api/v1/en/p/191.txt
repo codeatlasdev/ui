@@ -5,7 +5,7 @@ Spec:
 - 4 series in `series`: Organic, Paid, Referral, Direct, each with 6 values
 - `categories={months}` with `'Jan'` to `'Jun'`
 - `stacked` prop
-- `valueFormatter={fmt}` renders `$${(v / 1000).toFixed(0)}k`
+- `valueFormatter={fmt}` renders `formatCurrency(v, 'USD', 'en-US', { notation: 'compact', maximumFractionDigits: 0 })`
 - `height="300px"`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SimpleTable, TableRow, TableGroupRow, TableSortHeader, Checkbox } from '@codeatlasdev/ui';
+  import { SimpleTable, TableRow, TableGroupRow, TableSortHeader, Checkbox, formatCurrency } from '@codeatlasdev/ui';
 
   type Lead = { id: string; name: string; company: string; owner: string; value: number; stage: string };
   const leads: Lead[] = [
@@ -47,7 +47,7 @@
                 <td>{l.company}</td>
                 <td>{l.owner}</td>
                 <td>{l.stage}</td>
-                <td>{l.value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</td>
+                <td>{formatCurrency(l.value)}</td>
               </TableRow>
             {/each}
           {/if}

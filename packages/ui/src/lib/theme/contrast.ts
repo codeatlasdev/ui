@@ -15,7 +15,7 @@ import {
 	STATUS_PAIRS,
 	SURFACES,
 } from "./contrast-pairs.js";
-import { missingAliases, presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
+import { presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
 import { ERROR_FILL, oklchCss, SEMANTIC_TONES } from "./semantic-tones.js";
 
 export interface PresetContrastIssue {
@@ -25,6 +25,8 @@ export interface PresetContrastIssue {
 	message: string;
 	/** The role that fell short, when it is a hand-set text role (`brandContrast` issues leave it out). */
 	role?: TextRole;
+	/** `<preset>/<scheme>/<role>`: what `acceptedContrast` of the theme names to silence it at build time. */
+	pair: string;
 }
 
 /** WCAG AA for normal text: the floor for a label on a brand fill. */
@@ -145,6 +147,7 @@ function schemeIssues(
 			issues.push({
 				preset: id,
 				scheme,
+				pair: `${id}/${scheme}/${pair.label}`,
 				ratio,
 				message: `${name} (${scheme}): ${pair.label} ${text} on ${pair.fill} ${fill} is ${ratio.toFixed(2)}:1, under the 4.5:1 WCAG AA minimum for ${pair.use} text. Pick a darker/lighter pair.`,
 			});
@@ -175,6 +178,7 @@ function schemeIssues(
 		issues.push({
 			preset: id,
 			scheme,
+			pair: `${id}/${scheme}/${role}`,
 			ratio: worst,
 			message: `${name} (${scheme}): ${role} text ${vars[ROLE_TOKENS[pair.fg]] ?? "(derived)"} on ${pair.muted} ${vars[ROLE_TOKENS[pair.muted]] ?? "(derived)"} is ${worst.toFixed(2)}:1 after compositing alpha, under the 4.5:1 WCAG AA minimum for status text. Pick a darker/lighter pair.`,
 		});
@@ -189,6 +193,7 @@ function schemeIssues(
 			preset: id,
 			scheme,
 			...(role === "text" || role === "textSecondary" || role === "textHint" ? { role } : {}),
+			pair: `${id}/${scheme}/${role}`,
 			ratio: worst,
 			message: `${name} (${scheme}): ${role} ${vars[ROLE_TOKENS[role]]} is ${worst.toFixed(2)}:1 on its surface after compositing alpha, under the ${min}:1 WCAG minimum for ${use}. Raise its opacity or lighten/darken it.`,
 		});
@@ -209,32 +214,10 @@ function schemeIssues(
 		issues.push({
 			preset: id,
 			scheme,
+			pair: `${id}/${scheme}/${role}`,
 			ratio: worst,
 			message: `${name} (${scheme}): text on the ${role} fill ${vars[ROLE_TOKENS[role]]} is ${worst.toFixed(2)}:1 after compositing alpha, under the 4.5:1 WCAG AA minimum. Lower its opacity or pick a quieter color.`,
 		});
 	}
 	return issues;
-}
-
-/**
- * Report `presetContrastIssues`, and the colour roles a partial `aliases` map leaves to the preset. Build tooling
- * (`caThemePlugin`, `caUI`) calls it with the app's theme: `contrast: "warn"` (default) prints once per finding,
- * `contrast: "error"` throws one error listing them all, so a build below AA fails.
- */
-export function warnPresetContrast(
-	t: Pick<ResolvedTheme, "presets" | "aliases" | "contrast"> &
-		Partial<Pick<ResolvedTheme, "glass" | "defaultPreset">>,
-	tool: string
-): void {
-	const issues = presetContrastIssues(t);
-	if (t.contrast === "error" && issues.length)
-		throw new Error(
-			`[codeatlasdev/ui] ${tool}: ${issues.length} contrast pair${issues.length === 1 ? "" : "s"} under WCAG AA (theme option contrast: "error"):\n${issues.map((i) => `- ${i.message}`).join("\n")}`
-		);
-	for (const issue of issues) console.warn(`\n[codeatlasdev/ui] ${tool}: ${issue.message}\n`);
-	const missing = missingAliases(t.aliases);
-	if (missing.length)
-		console.warn(
-			`\n[codeatlasdev/ui] ${tool}: aliases maps some colour roles but leaves ${missing.length} to the preset (${missing.join(", ")}). Map them too, or the preset's colours show next to yours.\n`
-		);
 }

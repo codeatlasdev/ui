@@ -1,7 +1,7 @@
 import type { ManifestDemo } from "../../../scripts/build-manifest.ts";
 /** Which recipe answers a request written in plain words, in English or Portuguese (#2467). Pure: the tests feed it. */
 import type { Recipe } from "../../../scripts/recipes.ts";
-import { squash } from "./input.ts";
+import { squash } from "../names.ts";
 
 export interface RecipePage {
 	id: string;
@@ -45,13 +45,14 @@ export function recipePages(
 /** What a screen holds, by recipe id: it outweighs the name of a part of it ("members table with invite dialog"). */
 const SUBJECTS: Record<string, string> = {
 	"customers-page": "customer client member clientes membros",
+	"registration-page": "up",
 	"screen-master-detail": "conversation conversa",
 };
 
 /** Other words people ask with, by recipe id. A word belongs to one id, or it stops telling them apart. */
 const ALIASES: Record<string, string> = {
 	"app-shell": "layout sidebar navigation menu navegacao",
-	"auth-pages": "login log signin signup sign password entrar senha acesso",
+	"auth-pages": "login log signin sign password entrar senha acesso",
 	"community-app-shell": "discord server servidor canais",
 	"customers-page": "crud add delete select dialog excluir",
 	dashboard: "overview metrics kpi chart painel resumo indicadores metricas",
@@ -61,6 +62,7 @@ const ALIASES: Record<string, string> = {
 	"list-page":
 		"table rows collection orders users filter filterable bulk search lista tabela pedidos filtros busca",
 	"map-page": "location mapa",
+	"registration-page": "signup register registrar",
 	"screen-board": "kanban pipeline lanes quadro funil",
 	"screen-focus": "review approve confirm decision aprovar revisar decisao",
 	"screen-master-detail": "inbox messages chat tickets caixa mensagens",

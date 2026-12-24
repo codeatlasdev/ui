@@ -18,6 +18,7 @@ describe.skipIf(!mcpBuilt())("ca-ui-mcp audit_screen, schema", () => {
 			"routes",
 			"runtimeAllow",
 			"schemes",
+			"setup",
 			"storageState",
 			"tap",
 			"url",

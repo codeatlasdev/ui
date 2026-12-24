@@ -20,7 +20,7 @@
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { AUDIT_MODULE, auditHooks } from "../../dev/audit-plugin.js";
-import { warnPresetContrast } from "../../theme/contrast.js";
+import { warnPresetContrast } from "../../theme/contrast-warn.js";
 import { defineTheme, SSR_NO_EXTERNAL } from "../../theme/define.js";
 import {
 	OTHER_META,

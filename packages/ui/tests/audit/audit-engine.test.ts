@@ -2,11 +2,11 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AuditBrowser, AuditBrowserPage } from "../../src/cli/audit/browser.ts";
 import { auditScreens } from "../../src/cli/audit/engine.ts";
 import { exitCodeOf, formatAction, formatText } from "../../src/cli/audit/format.ts";
 import { formatSarif } from "../../src/cli/audit/sarif.ts";
 import type { OptInDetectorName } from "../../src/lib/testing/detectors/opt-in.ts";
+import { fakeAuditBrowser } from "../_helpers/audit-browser.ts";
 
 // #1620: "could not render" is the route's failure (HTTP, crash, blank, a state out of reach). A route that
 // rendered and that the audit could not judge says so in other words: it is not a page that did not render.
@@ -14,42 +14,9 @@ import type { OptInDetectorName } from "../../src/lib/testing/detectors/opt-in.t
 const out = mkdtempSync(join(tmpdir(), "ca-audit-engine-"));
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
-/** A browser whose one page renders and answers `evaluate` with `answer` (by the function's name). */
-function browserWith(answer: (name: string) => unknown): AuditBrowser {
-	const page = {
-		goto: async () => ({ status: () => 200 }),
-		waitForLoadState: async () => {},
-		addInitScript: async () => {},
-		screenshot: async () => {},
-		on: () => {},
-		url: () => "http://x.test/",
-		keyboard: { press: async () => {} },
-		setViewportSize: async () => {},
-		emulateMedia: async () => {},
-		mainFrame: () => page,
-		route: async () => {},
-		unroute: async () => {},
-		evaluate: async (fn: { name: string }) => {
-			if (fn.name === "scrollThrough") return { steps: 0, capped: false };
-			if (fn.name === "settle") return [];
-			if (fn.name === "isBlank") return false;
-			if (fn.name === "scrollTo") return undefined;
-			return answer(fn.name);
-		},
-	} as unknown as AuditBrowserPage;
-	return {
-		newContext: async () => ({
-			newPage: async () => page,
-			storageState: async () => ({ cookies: [], origins: [] }),
-			close: async () => {},
-		}),
-		close: async () => {},
-	};
-}
-
 /** A page that loads, settles and has content, then fails the first time a detector reads it. */
 const browserWhere = (judge: Error) =>
-	browserWith(() => {
+	fakeAuditBrowser(() => {
 		throw judge;
 	});
 
@@ -62,7 +29,7 @@ describe("a page without the global stylesheet", () => {
 			schemes: ["light"],
 			out,
 			launch: async () =>
-				browserWith((name) => {
+				fakeAuditBrowser((name) => {
 					ran.push(name);
 					if (name !== "stylesheetInPage") return [];
 					return [{ detector: "global-stylesheet", severity: "error", message: "no style" }];
@@ -102,7 +69,7 @@ describe("a route the audit could not judge", () => {
 describe("opt-in detectors (#2122)", () => {
 	/** Every detector answers nothing; records which in-page functions ran. */
 	const quietBrowser = (seen: string[]) =>
-		browserWith((name) => {
+		fakeAuditBrowser((name) => {
 			seen.push(name);
 			if (name === "focusReturnInPage") return 0;
 			if (/InPage$|auditLayout/.test(name)) return [];
@@ -146,7 +113,7 @@ describe("the tap check is asked for (#2658)", () => {
 			out,
 			...(tap === undefined ? {} : { tap }),
 			launch: async () =>
-				browserWith((name) => {
+				fakeAuditBrowser((name) => {
 					seen.push(name);
 					return /InPage$|auditLayout/.test(name)
 						? []
@@ -171,7 +138,7 @@ describe("what the audit did not open (#2797)", () => {
 			reflow: false,
 			out,
 			launch: async () =>
-				browserWith((name) => {
+				fakeAuditBrowser((name) => {
 					if (name === "closedInPage") return closed;
 					return /InPage$|auditLayout/.test(name)
 						? []

@@ -2,7 +2,7 @@
   /**
    * @deprecated Use `<Surface>`. `thickness` is `elevation` (ultra-thin 1, thin 2, regular 3, thick 4,
    * chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`, `refraction` is `material="liquid"`.
-   * Removed in the next major; `bunx @codeatlasdev/ui migrate --write` rewrites usages.
+   * Removed in the next major; `bunx @codeatlasdev/ui migrate --from 2 --write` rewrites usages.
    */
   import type { Snippet } from 'svelte';
   import type { Thickness } from '../../tokens/materials.js';

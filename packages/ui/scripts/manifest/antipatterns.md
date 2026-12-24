@@ -26,7 +26,7 @@ Explicit don'ts. Each one has a correct alternative.
 <Flex justify="between">
 
 <!-- `Row`, `GlassCard` and `GlassSurface` are deprecated: use `Flex`, `Card` and `Surface`.
-     bunx @codeatlasdev/ui migrate --write converts them. -->
+     bunx @codeatlasdev/ui migrate --from 2 --write converts them. -->
 ```
 
 ```svelte

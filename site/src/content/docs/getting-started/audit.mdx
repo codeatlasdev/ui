@@ -136,6 +136,16 @@ The same message seen several times is one finding with its count. A message you
 bunx @codeatlasdev/ui audit http://localhost:5173 --runtime-allow "[vite]" --runtime-allow "/api/telemetry"
 ```
 
+## Loading, gutters and movement
+
+- `stuck-loading`: a skeleton, spinner or `aria-busy` region still there 5 s after the load. One meant to run for ever takes `data-ca-audit-ignore="stuck-loading: reason"`.
+- `request-loop`: one method and URL asked more than 5 times in 5 s. Allow intended polling with `--runtime-allow <url>`.
+- `pane-gutter`: above 768 px, text, a control or a card of `<main>` under 12 px from the window, a sidebar or a panel, or past the window. Mark a deliberate full bleed `data-ca-bleed`.
+
+`--detectors motion` reads the running animations: one that never ends outside a loader, a popup that leaves no faster than it came or scales from away from its trigger, and, under reduced motion, one that still moves. `--detectors scheme-flash` watches, in the dark scheme, the page's background and `color-scheme` on every frame from the first paint, through one client navigation and the switch from light, and reports the first light frame. Neither judges frame rates, response times, pictures or panels.
+
+Two more are asked for by name. `--detectors calm-colour` reports colour that carries no meaning, with thresholds: more than 2 large tinted blocks, a stripe with a tint and coloured text, an alert used as a layout, more than 3 hues, the same tinted icon square 3 times. `--detectors interaction-shift` presses links of the navigation, tabs, disclosures and popup buttons, never a submit or a destructive one, and reports a header, navigation or `<main>` that moved over 4 px.
+
 ## An exception, written where it is
 
 A finding you accept on purpose is excused in the markup, with the rule and the reason:
@@ -149,7 +159,7 @@ Every tool honours it (the audit, `audit_screen`, the dev overlay, `detect`, `de
 ## For an agent: audit_screen
 
 ```
-audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, login?, runtimeAllow?, detectors?, chrome?, cdp? })
+audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, login?, setup?, runtimeAllow?, detectors?, chrome?, cdp? })
 ```
 
 `url` may be left out in an Atlas project, as on the command line.
@@ -166,6 +176,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--storage-state <file>` | none | a Playwright storage state every page starts with |
 | `--header 'Name: value'` | none | an extra header on every request; repeat it for more |
 | `--login <script>` | none | a module whose default export `async (page, { url })` signs in once before the routes |
+| `--setup <file>` | none | `init(page)` before every load and `states` to audit besides each route |
 | `--chrome <path>` | `CHROME_PATH`, else the installed one | the Chrome, Edge or Chromium to start |
 | `--cdp <address>` | none | attach to a running browser |
 | `--detectors <list>` | none | the opt-in detectors to run as well, comma separated: `unreachable-content`, `focus-return` (presses Enter and Escape on the page's popups), `scroll-jank` (times frames); `audit_screen` takes the same as `detectors` |
@@ -175,4 +186,20 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--tap` | off | press a few buttons to check that focus stays on them (`focus-after-tap`); no write reaches the server |
 | `--timeout <s>` | `30` | one page load |
 
-The engine is also a function, `auditScreens`, for a script that needs to put a page in a state (open a dialog, fill a form) before it is judged: pass `states`, each with a name and a `setup(page)`. A state that cannot be reached is reported as a route that did not render.
+To put a page in a state before it is judged (open a dialog, fill a form), or to mock the native bridge of a desktop app, pass a setup module. `init` runs on every page before it loads; each state is audited besides the route itself and reported as `route [state]`. A state that cannot be reached is a route that did not render. It needs the project's Playwright for locators such as `getByRole`; `audit_screen` takes the same file as `setup`.
+
+```sh
+bunx @codeatlasdev/ui audit http://localhost:1420 --setup audit.setup.ts
+```
+
+```ts
+import type { AuditSetup } from "@codeatlasdev/ui/testing";
+import type { Page } from "playwright";
+
+export const init: AuditSetup<Page>["init"] = (page) =>
+	page.addInitScript(() => Object.assign(window, { __TAURI_INTERNALS__: { invoke: async () => null } }));
+
+export const states: AuditSetup<Page>["states"] = [
+	{ name: "settings", setup: (page) => page.getByRole("button", { name: "Settings" }).click() },
+];
+```

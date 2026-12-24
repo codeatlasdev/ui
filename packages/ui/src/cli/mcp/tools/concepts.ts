@@ -2,8 +2,9 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ManifestGuide } from "../../../../scripts/build-manifest.ts";
+import { didYouMean, squash } from "../../names.ts";
 import { guides, atlas, noAtlas, text, fail } from "../data.ts";
-import { args, didYouMean, squash } from "../input.ts";
+import { args } from "../input.ts";
 
 export function registerConceptsTools(server: McpServer): void {
 	/** The Concepts docs group: pages whose claims about users carry a strength label, a scope and a review date. */
