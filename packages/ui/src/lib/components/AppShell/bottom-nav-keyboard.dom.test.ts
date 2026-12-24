@@ -5,6 +5,12 @@ import { render, until } from "../../../../tests/_helpers/dom-layer/render.svelt
 import { viewport } from "../../stores/viewport.svelte.ts";
 import BottomNav from "./BottomNav.svelte";
 
+// Downloaded as the keyboard opens: here before the first test, or one that is late takes up the next test's keyboard.
+await Promise.all([
+	import("../../actions/page-return.js"),
+	import("../../actions/keyboard-page.js"),
+]);
+
 const sheet = new URL("./bottom-nav-keyboard.css", import.meta.url);
 const realMatchMedia = window.matchMedia;
 let coarse = true;
@@ -30,6 +36,9 @@ beforeEach(() => {
 		q === "(pointer: coarse)" ? ({ matches: coarse } as MediaQueryList) : realMatchMedia(q);
 });
 afterEach(() => {
+	// The keyboard closes: those modules remember an open one.
+	size = { width: 400, layout: 800, visual: 800 };
+	visual.dispatchEvent(new Event("resize"));
 	viewport.init()();
 	window.matchMedia = realMatchMedia;
 	Reflect.deleteProperty(window, "visualViewport");

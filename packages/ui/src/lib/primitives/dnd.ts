@@ -13,6 +13,7 @@
 
 import { announce } from "../utils/announce.js";
 import { swallowDropClick } from "./dnd-click.js";
+import { beside } from "./dnd-edge.js";
 import { createOverlay, makeIndicator } from "./dnd-ghost.js";
 
 /** Where an item sits: a container id and an index inside it (zones use index 0). */
@@ -675,12 +676,10 @@ export function createDnd(options: DndOptions = {}): DndController {
 	}
 
 	function retarget(s: Session, x: number, y: number) {
-		const c = containerAt(s, x, y);
-		if (!c) {
-			setTarget(s, null);
-			return;
-		}
-		setTarget(s, { container: c, index: isWhole(c) ? 0 : indexIn(c, s, x, y) });
+		let c = containerAt(s, x, y);
+		const board = beside(scrollers, x, y, edge);
+		if (board && (!c || board.node.contains(c.node))) c = containerAt(s, board.x, y);
+		setTarget(s, c && { container: c, index: isWhole(c) ? 0 : indexIn(c, s, board?.x ?? x, y) });
 	}
 
 	function startPointerDrag(s: Session, x: number, y: number) {
