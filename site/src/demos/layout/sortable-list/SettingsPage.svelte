@@ -89,6 +89,8 @@
     width: 100%;
     height: 32rem;
     contain: layout paint;
+    /* WebKit stops painting what a fixed box holds under containment alone, once the page scrolls; a transform cures it. */
+    translate: 0;
     overflow: hidden;
     border-radius: var(--ca-radius-lg);
     box-shadow: inset 0 0 0 1px var(--ca-outline-subtle);

@@ -6,7 +6,7 @@ Spec:
 - `{#each tiers as tier (tier.elevation)}` renders 5 `<Surface material="glass" elevation={tier.elevation} class="tier">`
 - Tiers: Ultra thin (`elevation: 1`), Thin (`elevation: 2`), Regular (`elevation: 3`), Thick (`elevation: 4`), Chrome (`elevation: 5`)
 - Each tier shows a `label` and a `desc`, for example Subtle background hint and Heaviest blur and fill
-- Backdrop gradient uses `var(--ca-brand-main) 0%`, `var(--ca-semantic-info) 50%` and `var(--ca-semantic-success) 100%`
+- Backdrop gradient mixes `var(--ca-brand-main) 30%`, `var(--ca-semantic-info) 30%` and `var(--ca-semantic-success) 30%` with `var(--ca-surface-base)`
 Tags: materials, glass, surface, elevation, blur, tiers
 Needs: @codeatlasdev/ui@5.2.0
 Components: Surface
@@ -41,7 +41,7 @@ Live demo: https://ui.codeatlas.com.br/docs/foundation/materials#material-tiers
 		width: 100%;
 		padding: var(--ca-space-6);
 		border-radius: var(--ca-radius-lg);
-		background: linear-gradient(135deg, var(--ca-brand-main) 0%, var(--ca-semantic-info) 50%, var(--ca-semantic-success) 100%);
+		background: linear-gradient(135deg, color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-surface-base)) 0%, color-mix(in oklab, var(--ca-semantic-info) 30%, var(--ca-surface-base)) 50%, color-mix(in oklab, var(--ca-semantic-success) 30%, var(--ca-surface-base)) 100%);
 	}
 	.backdrop :global(.tier) {
 		flex: 1;

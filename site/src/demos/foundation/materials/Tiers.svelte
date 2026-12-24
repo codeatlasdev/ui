@@ -27,7 +27,7 @@
 		width: 100%;
 		padding: var(--ca-space-6);
 		border-radius: var(--ca-radius-lg);
-		background: linear-gradient(135deg, var(--ca-brand-main) 0%, var(--ca-semantic-info) 50%, var(--ca-semantic-success) 100%);
+		background: linear-gradient(135deg, color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-surface-base)) 0%, color-mix(in oklab, var(--ca-semantic-info) 30%, var(--ca-surface-base)) 50%, color-mix(in oklab, var(--ca-semantic-success) 30%, var(--ca-surface-base)) 100%);
 	}
 	.backdrop :global(.tier) {
 		flex: 1;

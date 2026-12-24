@@ -19494,7 +19494,7 @@
 				"`<button type=\"button\" class=\"glass-btn\">` labelled glass-btn",
 				"`<button type=\"button\" class=\"glass-btn-prominent\">` labelled glass-btn-prominent",
 				"`<button type=\"button\" class=\"glass-btn-clear\">` labelled glass-btn-clear",
-				"Backdrop is `linear-gradient(135deg, var(--ca-brand-main), var(--ca-semantic-info))`"
+				"Backdrop is a 135deg `linear-gradient` of `var(--ca-brand-main) 30%` and `var(--ca-semantic-info) 30%`, each mixed with `var(--ca-surface-base)`"
 			],
 			"tags": [
 				"materials",
@@ -19566,7 +19566,7 @@
 				"`{#each tiers as tier (tier.elevation)}` renders 5 `<Surface material=\"glass\" elevation={tier.elevation} class=\"tier\">`",
 				"Tiers: Ultra thin (`elevation: 1`), Thin (`elevation: 2`), Regular (`elevation: 3`), Thick (`elevation: 4`), Chrome (`elevation: 5`)",
 				"Each tier shows a `label` and a `desc`, for example Subtle background hint and Heaviest blur and fill",
-				"Backdrop gradient uses `var(--ca-brand-main) 0%`, `var(--ca-semantic-info) 50%` and `var(--ca-semantic-success) 100%`"
+				"Backdrop gradient mixes `var(--ca-brand-main) 30%`, `var(--ca-semantic-info) 30%` and `var(--ca-semantic-success) 30%` with `var(--ca-surface-base)`"
 			],
 			"tags": [
 				"materials",
