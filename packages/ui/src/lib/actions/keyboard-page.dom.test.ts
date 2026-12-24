@@ -138,3 +138,33 @@ it("looks again after the keyboard has left: iOS moves the page once more", () =
 	Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
 	expect(to).toHaveBeenCalledWith({ top: 510, behavior: "instant" });
 });
+
+// The bottom bar leaves with the keyboard open and the page gets shorter: the reader at its end was left 90 px short (#2874).
+for (const [where, from, to] of [
+	["at the end", 420, 510],
+	["higher up", 200, undefined],
+] as const)
+	it(`a reader ${where} of the page is there again when the keyboard closes`, () => {
+		focusAt(200);
+		const html = document.documentElement;
+		const set = (on: object, name: string, value: number) =>
+			Object.defineProperty(on, name, { value, configurable: true });
+		set(html, "scrollHeight", 1220);
+		set(window, "scrollY", from);
+		visual.pageTop = from;
+		raise();
+		looks();
+		let frame: FrameRequestCallback = () => {};
+		spyOn(globalThis, "requestAnimationFrame").mockImplementation((run) => ((frame = run), 0));
+		const scroll = spyOn(window, "scrollTo").mockImplementation(() => {});
+		(document.activeElement as HTMLElement).blur();
+		frame(0);
+		set(html, "scrollHeight", 1310);
+		visual.dispatchEvent(new Event("resize"));
+		looks();
+		Reflect.deleteProperty(html, "scrollHeight");
+		set(window, "scrollY", 0);
+		expect(scroll.mock.calls.map(([o]) => (o as ScrollToOptions).top)).toEqual(
+			to === undefined ? [] : [to]
+		);
+	});

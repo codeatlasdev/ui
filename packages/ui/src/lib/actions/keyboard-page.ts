@@ -8,7 +8,10 @@ const LOOKS = [0, 300, 700];
 
 const html = () => document.documentElement;
 const open = () => html().matches("[data-ca-nav-away],[data-ca-keyboard]");
+const end = () => html().scrollHeight - html().clientHeight;
 let raised = false;
+/** The reader was at the end of the page as the keyboard left: the bottom bar returns and makes it longer (#2874). */
+let atEnd = false;
 
 /**
  * iOS tells the new height when the keyboard has left: until then a pane stood short, over a blank band. Once no field has
@@ -17,6 +20,7 @@ let raised = false;
 const giveBack = () =>
 	requestAnimationFrame(() => {
 		if (!open() || takesKeys()) return;
+		atEnd = window.scrollY >= end() - 1;
 		// The page, and the bottom bar that hides under a keyboard (`bottom-nav-keyboard.ts`).
 		for (const el of document.querySelectorAll("[data-ca-keyboard]"))
 			el.removeAttribute("data-ca-keyboard");
@@ -34,8 +38,9 @@ const giveBack = () =>
 
 /** iOS leaves the page scrolled past its end when the room goes, and sometimes moves it there a moment later. */
 const inside = () => {
-	const end = html().scrollHeight - html().clientHeight;
-	if (!open() && window.scrollY > end) window.scrollTo({ top: end, behavior: "instant" });
+	if (open()) return;
+	if (atEnd || window.scrollY > end()) window.scrollTo({ top: end(), behavior: "instant" });
+	atEnd = false;
 };
 
 /**
