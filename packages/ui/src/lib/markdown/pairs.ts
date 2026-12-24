@@ -5,11 +5,38 @@
 const WS = /\s/;
 const ALNUM = /[\p{L}\p{N}]/u;
 
-/** The code span that opens at `at`: how many backticks, and where the same number closes it (-1 for never). */
-export function codeSpan(src: string, at: number): { n: number; end: number } {
-	let n = 1;
-	while (src[at + n] === "`") n++;
-	return { n, end: src.indexOf("`".repeat(n), at + n) };
+/** The code span that opens at `at`: how many backticks, and where as many of them close it (-1 for never). */
+export type CodeSpans = (at: number) => { n: number; end: number };
+
+/** Every run of backticks is found once: a text of runs that close nothing would be searched to its end for each. */
+export function codeSpans(src: string): CodeSpans {
+	const starts: number[] = [];
+	const ends: number[] = [];
+	/** By the end of a run, its place in the lists. An escape can open a span in the middle of a run. */
+	const runs = new Map<number, number>();
+	for (let at = src.indexOf("`"); at >= 0; at = src.indexOf("`", ends[ends.length - 1])) {
+		let end = at + 1;
+		while (src[end] === "`") end++;
+		runs.set(end, starts.length);
+		starts.push(at);
+		ends.push(end);
+	}
+	const length = (run: number) => ends[run] - starts[run];
+	/** For each run, the next one that is longer. */
+	const longer = new Int32Array(starts.length);
+	for (let run = starts.length - 1; run >= 0; run--) {
+		let next = run + 1;
+		while (next < starts.length && length(next) <= length(run)) next = longer[next];
+		longer[run] = next;
+	}
+	return (at) => {
+		let end = at + 1;
+		while (src[end] === "`") end++;
+		const n = end - at;
+		let run = (runs.get(end) ?? starts.length) + 1;
+		while (run < starts.length && length(run) < n) run = longer[run];
+		return { n, end: starts[run] ?? -1 };
+	};
 }
 
 /** For each `[` and `(` of `src`, the index of what closes it; 0 for none. A `(` closes on its own line. */
@@ -34,7 +61,7 @@ export function bracketPairs(src: string): Int32Array {
 /** `(from, ch, len)`: the index that closes an emphasis run opened just before `from`, or -1. */
 export type FindCloser = (from: number, ch: string, len: number) => number;
 
-export function emphasisClosers(src: string): FindCloser {
+export function emphasisClosers(src: string, codeAt: CodeSpans): FindCloser {
 	/** By marker, then by position: the closer from there on, plus 2; 0 is "not asked yet". */
 	const known = new Map<string, Int32Array>();
 
@@ -42,7 +69,7 @@ export function emphasisClosers(src: string): FindCloser {
 	const after = (j: number): number => {
 		if (src[j] === "\\") return j + 2;
 		if (src[j] !== "`") return j + 1;
-		const { n, end } = codeSpan(src, j);
+		const { n, end } = codeAt(j);
 		return end > 0 ? end + n : j + n;
 	};
 

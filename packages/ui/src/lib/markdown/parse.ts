@@ -9,9 +9,6 @@
 import { parseInline } from "./inline.js";
 import { type Align, type Block, MAX_DEPTH } from "./tree.js";
 
-/** Empty cells a table may add to its short rows; without a limit a few kilobytes draw millions of cells. */
-const MAX_EMPTY_CELLS = 10_000;
-
 const FENCE = /^( {0,3})(`{3,}(?!`)|~{3,}(?!~))([^`]*)$/;
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t](.*))?$/;
 const HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
@@ -210,7 +207,9 @@ export function parseBlocks(src: string, heal = false, depth = 0): Block[] {
 				return l && r ? "center" : r ? "right" : l ? "left" : null;
 			});
 			const width = align.length;
-			let empty = MAX_EMPTY_CELLS;
+			// One for each character of the table: without a limit a few kilobytes draw millions of cells.
+			let empty = 0;
+			for (let k = i; k < i + rows; k++) empty += lines[k].length;
 			const row = (l: string) => {
 				const cs = cells(l).slice(0, width);
 				while (cs.length < width && empty-- > 0) cs.push("");

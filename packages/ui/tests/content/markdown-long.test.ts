@@ -21,6 +21,15 @@ const LONG: [string, string][] = [
 		"code marks of every length",
 		Array.from({ length: 400 }, (_, n) => "`".repeat(400 - n)).join(" "),
 	],
+	[
+		"code marks of every length, each after a mark",
+		Array.from({ length: 630 }, (_, n) => `*a${"`".repeat(n + 1)} `).join(""),
+	],
+	[
+		"code marks of every length, the longest first",
+		Array.from({ length: 630 }, (_, n) => `*a${"`".repeat(630 - n)} `).join(""),
+	],
+	["a label of many lines", `[${"a\\\n".repeat(65_000)}](x:)`],
 	["a run of stars", "*".repeat(60_000)],
 	["line breaks", "a  \n".repeat(30_000)],
 	["links inside links", "[".repeat(15_000) + "a" + "](u)".repeat(15_000)],
@@ -38,6 +47,26 @@ describe("nesting has an end", () => {
 		expect(depth(`${">".repeat(30)} a`)).toBe(30);
 		expect(depth(`${">".repeat(4_000)} a`)).toBe(33);
 		expect(JSON.stringify(parseBlocks(`${">".repeat(40)} deep`))).toContain('>>>>>>> deep"');
+	});
+});
+
+describe("a small text draws a small page", () => {
+	const cells = (source: string) =>
+		splitBlocks(source)
+			.flatMap((piece) => parseBlocks(piece))
+			.reduce(
+				(n, b) => n + (b.t === "table" ? b.rows.reduce((m, row) => m + row.length, 0) : 0),
+				0
+			);
+
+	it("short rows of many wide tables are not filled without end", () => {
+		const table = `|${"a|".repeat(70)}\n|${"-|".repeat(70)}\n${"|\n".repeat(400)}\n`;
+		const source = table.repeat(40);
+		expect(cells(source)).toBeLessThan(source.length);
+	});
+
+	it("a row of an ordinary table is still filled", () => {
+		expect(cells("|a|b|c|\n|-|-|-|\n|1|\n|2|3|")).toBe(6);
 	});
 });
 

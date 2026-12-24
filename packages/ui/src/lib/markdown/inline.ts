@@ -1,5 +1,11 @@
 import { addressAt, destination } from "./addresses.js";
-import { bracketPairs, codeSpan, emphasisClosers, type FindCloser } from "./pairs.js";
+import {
+	bracketPairs,
+	type CodeSpans,
+	codeSpans,
+	emphasisClosers,
+	type FindCloser,
+} from "./pairs.js";
 import { isExternalHref, markdownHref } from "./safe.js";
 import { type Inline, MAX_DEPTH } from "./tree.js";
 
@@ -26,13 +32,18 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 	let runEnd = 0;
 	let pairs: Int32Array | undefined;
 	let findCloser: FindCloser | undefined;
+	let spans: CodeSpans | undefined;
+	const codeAt: CodeSpans = (at) => {
+		spans ??= codeSpans(src);
+		return spans(at);
+	};
 	let i = 0;
 
 	const say = (v: string) => {
 		text += v;
 		spaces = 0;
 	};
-	const push = (...nodes: Inline[]) => {
+	const push = (nodes: Inline[] = []) => {
 		if (text) out.push({ t: "text", v: text });
 		text = "";
 		spaces = 0;
@@ -41,7 +52,7 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 
 	/** Each reads what starts at `i` and moves past it, or answers false: then the character is text. */
 	const code = (): boolean => {
-		const { n, end } = codeSpan(src, i);
+		const { n, end } = codeAt(i);
 		if (end > 0 || (heal && i + n < src.length)) {
 			let v = src.slice(i + n, end > 0 ? end : src.length).replace(/\n/g, " ");
 			if (v.length > 2 && v.startsWith(" ") && v.endsWith(" ")) v = v.slice(1, -1);
@@ -62,12 +73,12 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 		const after = src[i + len];
 		const intraword = ch === "_" && i > 0 && ALNUM.test(src[i - 1]);
 		if (len && !intraword && !(after !== undefined && WS.test(after))) {
-			findCloser ??= emphasisClosers(src);
+			findCloser ??= emphasisClosers(src, codeAt);
 			const end = findCloser(i + len, ch, len);
 			if (end > 0 || heal) {
 				const inner = src.slice(i + len, end > 0 ? end : src.length);
 				if (end > 0 || inner.trim())
-					push(emphasis(ch, len, parseInline(inner, heal && end < 0, depth + 1)));
+					push([emphasis(ch, len, parseInline(inner, heal && end < 0, depth + 1))]);
 				i = end > 0 ? end + len : src.length;
 				return true;
 			}
@@ -92,8 +103,7 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 			const href =
 				end && open === i ? markdownHref(destination(src.slice(close + 2, end))) : undefined;
 			const c = parseInline(src.slice(open + 1, close), false, depth + 1);
-			if (href) push({ t: "link", href, external: isExternalHref(href), c });
-			else push(...c);
+			push(href ? [{ t: "link", href, external: isExternalHref(href), c }] : c);
 			i = end ? end + 1 : src.length;
 			return true;
 		}
@@ -106,7 +116,7 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 		const found = addressAt(src, i);
 		if (!found) return false;
 		const { href, external, label, length } = found;
-		push({ t: "link", href, external, c: [{ t: "text", v: label }] });
+		push([{ t: "link", href, external, c: [{ t: "text", v: label }] }]);
 		i += length;
 		return true;
 	};
@@ -114,7 +124,7 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 	const starts = (ch: string): boolean => {
 		const next = src[i + 1];
 		if (ch === "\\" && next !== undefined && (next === "\n" || ESCAPABLE.test(next))) {
-			if (next === "\n") push({ t: "br" });
+			if (next === "\n") push([{ t: "br" }]);
 			else say(next);
 			i += 2;
 			return true;
@@ -128,7 +138,7 @@ export function parseInline(src: string, heal = false, depth = 0): Inline[] {
 		if (ch !== "\n") return false;
 		if (spaces >= 2) {
 			text = text.slice(0, -spaces);
-			push({ t: "br" });
+			push([{ t: "br" }]);
 		} else say("\n");
 		i++;
 		return true;
