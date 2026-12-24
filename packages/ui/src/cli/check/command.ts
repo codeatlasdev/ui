@@ -2,7 +2,6 @@ import { resolve } from "node:path";
 import { getRule } from "../../lib/rules/all.ts";
 import { findDevUrl } from "../dev-url.ts";
 import { I18N_QUIET_NOTE, quietI18n } from "../i18n-quiet.ts";
-import { LATER_RULES, laterNote } from "../later-rules.ts";
 import { peerChecker } from "../optional-peers.ts";
 import { loadGuardConfig, offNote } from "../ui-guard-config.ts";
 import { BASELINE_FILE, makeBaseline, writeBaseline } from "./baseline.ts";
@@ -16,6 +15,7 @@ import type { StopAuditResult } from "./stop-audit.ts";
 import { clearStop } from "./stop.ts";
 import { addTypeErrors, type SvelteCheck, typesTimeout } from "./type-check.ts";
 import type { CheckResult } from "./types.ts";
+import { verdict } from "./verdict.ts";
 
 /** What the `check` subcommand reads from the command line. */
 export interface CheckArgs {
@@ -142,12 +142,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 				? agentReport(result) || "✓ pass"
 				: textReport(result)
 	);
-	// A pass says what it did not look at: a type error is `svelte-check`'s, and an agent stopped at the pass.
-	if (format === "text" && !args.types && !result.findings.length && !result.errors.length)
-		err("types not checked: add --types");
-	// An advisory finding, and a rule newer than the last minor without `--strict`, is listed and never fails the run.
-	const counted = result.findings.filter((f) => !getRule(f.rule)?.advisory);
-	const spared = args.strict ? 0 : counted.filter((f) => f.later || LATER_RULES.has(f.rule)).length;
-	if (spared) err(laterNote(spared));
-	return result.errors.length ? 1 : counted.length > spared ? 2 : 0;
+	const { code, notes } = verdict(result, args);
+	for (const note of notes) err(note);
+	return code;
 }
