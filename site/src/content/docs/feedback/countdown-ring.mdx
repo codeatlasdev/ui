@@ -23,7 +23,7 @@ The ring is a `role="timer"` named "Time left" with no live region of its own, s
 
 The clock reads the real time every 250 ms, so a throttled background tab catches up instead of running late. `onexpire` runs exactly once per run. A new `seconds` value starts a new run; use `{#key}` to restart with the same value. At zero the ring shows its expired state (`data-state="expired"`, an empty ring and "Expired"); pass an `expired` snippet to show something else there.
 
-`format={(s) => `${s}s`}` writes the time in the middle another way; what is announced does not change.
+``format={(s) => `${s}s`}`` writes the time in the middle another way; what is announced does not change.
 
 <Props for="CountdownRing" rows={[
   { name: "seconds", type: "number", description: "Seconds left now. Changing it starts a new run." },
