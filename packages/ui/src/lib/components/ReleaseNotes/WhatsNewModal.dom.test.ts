@@ -18,8 +18,10 @@ describe("WhatsNewModal seen (#2570)", () => {
 
 	it("lists what is newer than seen, and closing only calls onseen", async () => {
 		localStorage.clear();
-		const read = spyOn(localStorage, "getItem");
-		const write = spyOn(localStorage, "setItem");
+		// On the prototype: happy-dom's `localStorage` is a proxy, and a spy put on it leaves it broken for the next file.
+		const storage = Object.getPrototypeOf(localStorage);
+		const read = spyOn(storage, "getItem");
+		const write = spyOn(storage, "setItem");
 		const onseen = mock((_: string) => {});
 		render(WhatsNewModal, { releases, seen: "1.0", onseen });
 		await until(() => dialog() !== null);
