@@ -6,6 +6,7 @@ import { controller } from "./runtime/controller.js";
 import { listenOnline } from "./runtime/online.js";
 import { pendingOf, turnsFor } from "./runtime/pending.js";
 import { load, refreshList } from "./runtime/persist.js";
+import { followPerson } from "./runtime/person.js";
 import { lastThread } from "./runtime/remember.js";
 import { keepUnchanged } from "./runtime/stable.js";
 import { createRuntime } from "./runtime/state.svelte.js";
@@ -27,7 +28,7 @@ export function createAgentChat(options: AgentChatOptions): AgentChatController 
 		pending: () => pending,
 		repeatable: () => again,
 	});
-	chat.destroy = listenOnline(rt, chat.destroy);
+	chat.destroy = followPerson(rt, chat.destroy, listenOnline(rt, chat.destroy));
 	try {
 		onDestroy(chat.destroy);
 	} catch {

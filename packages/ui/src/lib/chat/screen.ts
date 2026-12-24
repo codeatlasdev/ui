@@ -8,7 +8,7 @@ const MAX = 1500;
 /** E-mails and long numbers (cards, documents, phones) never leave the page. */
 export const mask = (text: string) =>
 	text
-		.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[email]")
+		.replace(/(?<![^\s@])[^\s@]+@[^\s@]+\.[^\s@]+/g, "[email]")
 		.replace(/\d(?:[ .\-/()]{0,2}\d){5,}/g, "[number]");
 
 const textsOf = (selector: string, root: ParentNode) =>

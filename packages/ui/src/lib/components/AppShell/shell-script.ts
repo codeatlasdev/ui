@@ -55,8 +55,30 @@ export function restoreShell(
 	} catch {}
 }
 
-/** The script's opening tag: `caThemeHandle` finds it to give it the response's CSP nonce (#2852). */
-export const SHELL_SCRIPT_TAG = "<script data-ca-shell-script";
+const TAG = "<script data-ca-shell-script";
+
+/** Everything before the arguments that differ from app to app. */
+const start = () => {
+	const nav = `document.currentScript.previousElementSibling.querySelector(".ca-panel__nav")`;
+	return `(${restoreShell})(${readStored},${parseShellState},${JSON.stringify([SHELL_KEY, SHELL_SCROLL_KEY])},${nav},`;
+};
+/** Those arguments: numbers, `true`, `false` and `null`. */
+const REST = /^(?:null|\[[\d.]+,[\d.]+\]),(?:null|[\d.]+),(?:null|true|false)\)$/;
+
+/**
+ * The shell's script in `page`, for `caThemeHandle` to give it the CSP's nonce or hash (#2852). Its whole text is
+ * compared: a tag with the same attribute can come from somewhere else, and the policy is there to stop that one.
+ */
+export function findShellScript(page: string): { at: number; body: string } | undefined {
+	const head = start();
+	for (let at = page.indexOf(TAG); at >= 0; at = page.indexOf(TAG, at + 1)) {
+		const from = at + TAG.length + 1;
+		const body = page.slice(from, page.indexOf("</script>", from));
+		if (page[from - 1] === ">" && body.startsWith(head) && REST.test(body.slice(head.length)))
+			return { at, body };
+	}
+	return undefined;
+}
 
 /**
  * Inline `<script>` placed right after the sidebar in the server markup. Built here, not in the
@@ -64,8 +86,6 @@ export const SHELL_SCRIPT_TAG = "<script data-ca-shell-script";
  * (tests/svelte-script-tags.test.ts).
  */
 export function shellScript(resizable = false, collapseBelow?: number, open?: boolean): string {
-	const keys = [SHELL_KEY, SHELL_SCROLL_KEY];
 	const resize = resizable ? [PANEL_MIN_WIDTH, PANEL_MAX_WIDTH] : null;
-	const nav = `document.currentScript.previousElementSibling.querySelector(".ca-panel__nav")`;
-	return `${SHELL_SCRIPT_TAG}>(${restoreShell})(${readStored},${parseShellState},${JSON.stringify(keys)},${nav},${JSON.stringify(resize)},${JSON.stringify(collapseBelow ?? null)},${JSON.stringify(open ?? null)})</script>`;
+	return `${TAG}>${start()}${JSON.stringify(resize)},${JSON.stringify(collapseBelow ?? null)},${JSON.stringify(open ?? null)})</script>`;
 }

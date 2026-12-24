@@ -7,6 +7,7 @@
   import DropdownMenuShortcut from './DropdownMenuShortcut.svelte';
   import { MENU_CONTEXT, type MenuContext } from './menu-context.js';
   import { routed } from '../../utils/route-link.js';
+  import { linkUrl } from '../../utils/safe-url.js';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onclick' | 'role' | 'tabindex'> {
     class?: string;
@@ -63,7 +64,7 @@
   role="menuitem"
   class="ca-dropdown-item ca-dropdown-item--{variant} {className}"
   {disabled}
-  link={href === undefined ? undefined : { href, target, rel: rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined) }}
+  link={href === undefined ? undefined : { href: linkUrl(href), target, rel: rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined) }}
   onselect={select}
 >
   {#if icon}

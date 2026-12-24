@@ -1,5 +1,6 @@
 // Opening the assistant from anywhere in the page, and "ask about this" on an element.
 import { attachable } from "../actions/attachable.js";
+import { signedIn } from "../state/storage.js";
 import type { ContextItem } from "./types.js";
 
 export interface AgentRequest {
@@ -9,21 +10,21 @@ export interface AgentRequest {
 }
 
 const windows = new Set<(request: AgentRequest) => void>();
-let waiting: AgentRequest | undefined;
+let waiting: { request: AgentRequest; user: string | undefined } | undefined;
 
 /** Opens the mounted `AgentWindow`, or does so as soon as one mounts. */
 export function openAgent(request: AgentRequest = {}) {
 	const open = [...windows].at(-1);
 	if (open) open(request);
-	else waiting = request;
+	else waiting = { request, user: signedIn() };
 }
 
 export function onAgentRequest(open: (request: AgentRequest) => void): () => void {
 	windows.add(open);
 	if (waiting) {
-		const request = waiting;
+		const { request, user } = waiting;
 		waiting = undefined;
-		open(request);
+		if (user === signedIn()) open(request);
 	}
 	return () => void windows.delete(open);
 }

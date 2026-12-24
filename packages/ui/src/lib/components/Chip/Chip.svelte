@@ -8,6 +8,7 @@
   import { X } from '@lucide/svelte';
   import { useLocale } from '../../i18n/state.svelte.js';
   import { formatNumber } from '../../utils/format.js';
+  import { safeColor } from '../../utils/safe-color.js';
   import type { HTMLAttributes } from 'svelte/elements';
   const t = useMessages(chip);
 
@@ -57,7 +58,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <span
   {...rest}
-  style={variant === 'custom' ? `--ca-chip-custom: ${color};${style ?? ''}` : style}
+  style={variant === 'custom' ? `--ca-chip-custom: ${safeColor(color, 'Chip') ?? 'currentColor'};${style ?? ''}` : style}
   class={['ca-chip', className, {
     'ca-chip--selected': selected, 'ca-chip--interactive': !!onclick, 'ca-hit': !!onclick,
     'ca-chip--success': variant === 'success', 'ca-chip--error': variant === 'error',

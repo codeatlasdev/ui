@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { getRule } from "../../lib/rules/all.ts";
 import { findingFrom } from "../../lib/rules/index.ts";
-import { relPosix } from "../paths.ts";
+import { projectOf, realOf, relPosix } from "../paths.ts";
 import type { CheckResult } from "./types.ts";
 
 /** Long enough for a large app; past it the answer says so instead of waiting. */
@@ -22,10 +22,12 @@ export type SvelteCheck = (cwd: string, ms: number) => string | undefined;
 
 /** The entry script of the `svelte-check` `cwd` installs, in its own `node_modules` or a workspace root's. */
 function installed(cwd: string): string | undefined {
-	for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+	const top = projectOf(cwd);
+	for (let dir = realOf(resolve(cwd)); ; dir = dirname(dir)) {
 		const bin = join(dir, "node_modules/svelte-check/bin/svelte-check");
 		if (existsSync(bin)) return bin;
-		if (dirname(dir) === dir) return undefined;
+		// Past the repository it would be a program somebody else left there (`/tmp/node_modules`).
+		if (dir === top || dirname(dir) === dir) return undefined;
 	}
 }
 

@@ -33,7 +33,7 @@ export function sourcesOf(
 
 /** Code is left as written: markers are only markers in prose. */
 const CODE = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/;
-const MARKER = /( ?)\[(#[^\]\n]{1,80}|\d{1,3})\](?:\(([^)\n]*)\))?/g;
+const MARKER = /( ?)\[(#[^\]\n]{1,80}|\d{1,3})\](?:\(([^)\n]{0,2048})\))?/g;
 /** A marker cut by the stream. */
 const HALF = / ?\[#?[^\]\n]{0,80}$/;
 

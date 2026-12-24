@@ -5,6 +5,7 @@ import { render } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
 import RankedBar from "../charts/RankedBar.svelte";
 import SegmentedBar from "../charts/SegmentedBar.svelte";
 import Badge from "../components/Badge/Badge.svelte";
+import Chip from "../components/Chip/Chip.svelte";
 import CardChip from "../components/Kanban/CardChip.svelte";
 import Kanban from "../components/Kanban/Kanban.svelte";
 import Select from "../components/Select/Select.svelte";
@@ -38,6 +39,7 @@ const text = createRawSnippet(() => ({ render: () => "<span>x</span>" }));
 type Case = [name: string, component: unknown, props: (color: string) => object];
 const CASES: Case[] = [
 	["Badge", Badge, (color) => ({ tone: "custom", color, children: text })],
+	["Chip", Chip, (color) => ({ variant: "custom", color, label: "A" })],
 	["SwatchGroup", SwatchGroup, (color) => ({ items: [{ value: "a", color }] })],
 	[
 		"Select",

@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends RowData">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { dataTable } from '../../i18n/groups/dataTable.js';
   import { table as tableGroup } from '../../i18n/groups/table.js';
   import { createLoading, type DataTableQuery } from './table-loading.svelte.js';
@@ -24,8 +25,7 @@
     type SortingState,
     type PaginationState,
     type Updater,
-    type RowData,
-    type ColumnVisibilityState,
+    type RowData, type ColumnVisibilityState,
   } from '@tanstack/svelte-table';
   import { ChevronDown, GripVertical } from '@lucide/svelte';
   import { useDnd } from '../../primitives/dnd.svelte.js';
@@ -680,7 +680,7 @@
                               onsave={(value) => onCellEdit?.({ row: row.original, rowId: row.id, column: cell.column.id, value, previous: cell.getValue() })}
                             ><FlexRender {cell} /></CellEditor>
                           {:else if rowHref && ci === 0}
-                            <a class="ca-datatable__row-link" href={rowHref(row.original)} onclick={routed()}><FlexRender {cell} /></a>
+                            <a class="ca-datatable__row-link" href={linkUrl(rowHref(row.original))} onclick={routed()}><FlexRender {cell} /></a>
                           {:else}
                             <FlexRender {cell} />
                           {/if}

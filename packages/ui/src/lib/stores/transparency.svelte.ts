@@ -1,7 +1,7 @@
 // The person's transparency choice (#2588). `system` leaves the decision to the stylesheet's media queries;
 // `reduced` and `full` go on `<html data-ca-transparency>`, which the init script writes before first paint.
 import { devWarn } from "../utils/dev-warn.js";
-import { command } from "./command.js";
+import { clientCommand, command } from "./command.js";
 import { createMediaStore } from "./reduced-motion.svelte.js";
 import { readStorage, writeStorage } from "./theme-storage.js";
 
@@ -34,14 +34,11 @@ function createTransparency() {
 			return preference === "system" ? os.value : preference === "reduced";
 		},
 		/** Saves the choice on this device and applies it at once. A boolean is what a `Switch` gives. */
-		set: command((choice: boolean | TransparencyPreference) => {
+		set: clientCommand((choice: boolean | TransparencyPreference) => {
 			preference = typeof choice === "boolean" ? (choice ? "reduced" : "full") : choice;
 			writeStorage(KEY, preference);
 			apply();
-			if (
-				typeof document !== "undefined" &&
-				!getComputedStyle(document.documentElement).getPropertyValue("--ca-x-transparency-sheet")
-			)
+			if (!getComputedStyle(document.documentElement).getPropertyValue("--ca-x-transparency-sheet"))
 				devWarn(
 					"transparency-sheet",
 					'transparency.set() changes nothing without import "@codeatlasdev/ui/styles/transparency.css"'

@@ -10,7 +10,10 @@ import AccountMenu from "../components/AccountMenu/AccountMenu.svelte";
 import Breadcrumb from "../components/Breadcrumb/Breadcrumb.svelte";
 import Card from "../components/Card/Card.svelte";
 import ConversationItem from "../components/ConversationItem/ConversationItem.svelte";
+import DataTable from "../components/DataTable/DataTable.svelte";
+import DocsSearchSuggestions from "../components/Docs/DocsSearchSuggestions.svelte";
 import LinkCard from "../components/Docs/LinkCard.svelte";
+import DropdownMenuItem from "../components/DropdownMenu/DropdownMenuItem.svelte";
 import ExternalLink from "../components/ExternalLink/ExternalLink.svelte";
 import Kanban from "../components/Kanban/Kanban.svelte";
 import KpiCard from "../components/KpiCard/KpiCard.svelte";
@@ -113,6 +116,16 @@ const CASES: Case[] = [
 		(href) => ({ name: "Ana", layout: "sheet", items: [{ label: "Billing", href }] }),
 		".ca-account-menu__trigger",
 	],
+	["DropdownMenuItem", DropdownMenuItem, (href) => ({ href, children: text })],
+	[
+		"DataTable",
+		DataTable,
+		(href) => ({
+			columns: [{ accessorKey: "name", header: "Name" }],
+			data: [{ name: "Ana" }],
+			rowHref: () => href,
+		}),
+	],
 	["Lightbox", Lightbox, (url) => ({ open: true, items: [{ src: "/a.png", download: url }] })],
 	[
 		"MediaGrid",
@@ -158,4 +171,20 @@ describe("URLs from data", () => {
 			}
 		});
 	}
+
+	it("a click never hands the app's router a URL that runs script", async () => {
+		for (const [url, picked] of [
+			["javascript:alert(1)", []],
+			["/docs", ["/docs"]],
+		] as const) {
+			const got: string[] = [];
+			const { container, unmount } = render(DocsSearchSuggestions, {
+				suggestions: [{ label: "Docs", href: url }],
+				onpick: (to: string) => got.push(to),
+			});
+			await click(container.querySelector("a") as HTMLElement);
+			expect(got).toEqual([...picked]);
+			unmount();
+		}
+	});
 });

@@ -24,7 +24,7 @@ interface Sets {
 
 /** The measured message without what differs from row to row: quoted words, selectors and numbers. */
 const shape = (measured: string) =>
-	measured.replace(/"[^"]*"|`[^`]*`|\S+:nth-\S+( > \S+)*|\d+([.,]\d+)*/g, "#");
+	measured.replace(/"[^"]*"|`[^`]*`|(?<!\S)\S+:nth-\S+( > \S+)*|\d+([.,]\d+)*/g, "#");
 
 /**
  * Groups the findings of one route by rule, state, source line and the shape of the message, so one defect on every

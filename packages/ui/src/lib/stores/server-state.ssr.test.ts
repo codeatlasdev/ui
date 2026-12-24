@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import { colorScheme } from "./color-scheme.svelte.js";
+import { density } from "./density.svelte.js";
 import { hotkeys } from "./hotkeys.svelte.js";
 import { perf } from "./perf.svelte.js";
 import { toast } from "./toast.svelte.js";
+import { transparency } from "./transparency.svelte.js";
 
 // One server process renders every visitor: what one request puts in a module store, the next one reads.
 describe("module stores on the server", () => {
@@ -30,5 +32,11 @@ describe("module stores on the server", () => {
 			colorScheme.style,
 			perf.preference,
 		]).toEqual(before);
+	});
+
+	it("keeps no visitor's density or transparency", () => {
+		density.setPreference("compact");
+		transparency.set(true);
+		expect([density.preference, transparency.preference]).toEqual(["comfortable", "system"]);
 	});
 });

@@ -27,7 +27,7 @@ export const isHiddenOrVendor = (name: string): boolean =>
 	name === "node_modules" || name.startsWith(".");
 
 /** The real path of `path`, also when it, or what a link on the way names, does not exist yet. */
-function realOf(path: string, hops = 0): string {
+export function realOf(path: string, hops = 0): string {
 	try {
 		return realpathSync(path);
 	} catch {
@@ -39,7 +39,7 @@ function realOf(path: string, hops = 0): string {
 }
 
 /** The repository `dir` is in (the nearest folder up with `.git`), else `dir` itself. */
-function projectOf(dir: string): string {
+export function projectOf(dir: string): string {
 	const start = realOf(resolve(dir));
 	for (let at = start; ; at = dirname(at)) {
 		if (existsSync(join(at, ".git"))) return at;

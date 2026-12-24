@@ -10,7 +10,8 @@
   function pick(e: MouseEvent, href: string) {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    onpick(href);
+    const to = linkUrl(href);
+    if (to) onpick(to);
   }
 </script>
 

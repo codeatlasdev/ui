@@ -1,4 +1,6 @@
-// Conversations kept in IndexedDB. `key` separates apps and users: put the user id in it and `clear()` on sign out.
+// Conversations kept in IndexedDB, one database per `key` and signed-in person (`startSession`). Without sessions, put
+// the user id in `key` and `clear()` on sign out.
+import { personKey } from "../state/storage.js";
 import { foldText } from "../utils/search.js";
 import { textOf } from "./reducer.js";
 import type { ChatHistory, ChatSnapshot } from "./types.js";
@@ -28,9 +30,12 @@ const done = <T>(request: IDBRequest<T>) =>
 
 export function localChatHistory(key: string, { max = 100 } = {}): LocalChatHistory {
 	let database: Promise<IDBDatabase> | undefined;
+	let opened: string | undefined;
 	const store = async (mode: IDBTransactionMode) => {
-		if (!database) {
-			const request = indexedDB.open(`ca-chat:${key}`, 1);
+		const name = personKey(`ca-chat:${key}`);
+		if (!database || opened !== name) {
+			opened = name;
+			const request = indexedDB.open(name, 1);
 			request.onupgradeneeded = () =>
 				request.result.createObjectStore("threads", { keyPath: "id" });
 			database = done(request);

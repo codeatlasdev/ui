@@ -1,7 +1,12 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it } from "bun:test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { HOOKS } from "../../src/cli/agents/hooks.ts";
 import { addTypeErrors, HOOK_TYPES_TIMEOUT_MS } from "../../src/cli/check/type-check.ts";
 import type { CheckResult } from "../../src/cli/check/types.ts";
+import { cleanTmp, tmpDir } from "../_helpers/tmp";
+
+afterAll(cleanTmp);
 
 // #2473: the name check passed `resource.refresh()`, and the agent reported done.
 const diagnostic = (filename: string, message: string, type = "ERROR") =>
@@ -49,5 +54,19 @@ describe("check --types (#2473)", () => {
 		expect(addTypeErrors("/nowhere", result()).notes[0]).toContain("svelte-check is not installed");
 		expect(addTypeErrors("/app", result(), () => undefined).notes[0]).toContain("took over");
 		expect(addTypeErrors("/app", result(), () => "crash").notes[0]).toContain("did not finish");
+	});
+
+	// `/tmp/node_modules/svelte-check` ran for a project in `/tmp/app`: anybody can write there.
+	it("runs no svelte-check from outside the repository", () => {
+		const outer = tmpDir("ca-types-");
+		const bin = join(outer, "node_modules/svelte-check/bin");
+		mkdirSync(bin, { recursive: true });
+		writeFileSync(
+			join(bin, "svelte-check"),
+			"require('fs').writeFileSync(process.env.CA_RAN, '1')"
+		);
+		const app = join(outer, "app");
+		mkdirSync(join(app, ".git"), { recursive: true });
+		expect(addTypeErrors(app, result()).notes[0]).toContain("svelte-check is not installed");
 	});
 });

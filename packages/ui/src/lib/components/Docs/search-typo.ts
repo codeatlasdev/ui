@@ -26,7 +26,8 @@ function near(term: string) {
 export function withoutTypos(asked: string[], texts: () => string[]) {
 	let changed = false;
 	const read = asked.map((term) => {
-		if (term.length < 4) return term;
+		// A pasted text is not a typo, and its pattern grows with the square of its length.
+		if (term.length < 4 || term.length > 32) return term;
 		const all = texts();
 		const start = ` ${term}`;
 		if (all.some((t) => t.includes(start))) return term;

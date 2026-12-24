@@ -15,7 +15,7 @@
     /** `menuitemcheckbox` / `menuitemradio`: sets `aria-checked` and `data-state`. */
     checked?: boolean;
     /** The row is an `<a>`; a disabled one has no `href`. */
-    link?: { href: string; target?: string; rel?: string };
+    link?: { href: string | undefined; target?: string; rel?: string };
     /** The row was clicked while enabled (Enter and Space click it, see below). */
     onselect: (event: MouseEvent) => void;
     children: Snippet;

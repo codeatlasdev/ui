@@ -17,7 +17,8 @@ export async function refreshList(rt: Runtime) {
 }
 
 export async function save(rt: Runtime, t: Thread) {
-	if (!rt.options.history?.save || !t.messages.length) return;
+	// A thread that left with the person who wrote it is not saved for the next one.
+	if (!rt.options.history?.save || !t.messages.length || !rt.threads.has(t.id)) return;
 	try {
 		remember(rt, t);
 		await rt.options.history.save(snapshotOf(t));

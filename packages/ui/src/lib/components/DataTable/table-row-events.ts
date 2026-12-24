@@ -48,8 +48,9 @@ export function rowPropsFor<TData>(get: () => RowEventProps<TData>) {
 		if (!get().rowHref || !(e.currentTarget instanceof Element)) return;
 		// The row's link is the navigation: a click beside it follows it, a modified one opens a tab.
 		const link = e.currentTarget.querySelector<HTMLAnchorElement>("a.ca-datatable__row-link");
-		if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(link?.href, "_blank", "noopener");
-		else link?.click();
+		if (!link?.href) return;
+		if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(link.href, "_blank", "noopener");
+		else link.click();
 	}
 
 	/** Enter and Space on the row itself (not on a control inside it) act like a click. */

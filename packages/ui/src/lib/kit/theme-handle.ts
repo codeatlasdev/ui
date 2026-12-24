@@ -16,7 +16,7 @@
 
 import type { sequence } from "@sveltejs/kit/hooks";
 import { DEV } from "esm-env";
-import { SHELL_SCRIPT_TAG } from "../components/AppShell/shell-script.js";
+import { findShellScript } from "../components/AppShell/shell-script.js";
 import { headFirst } from "../integrations/head/head-first.js";
 import {
 	CA_THEME_MARKER,
@@ -97,8 +97,9 @@ export function caThemeHandle(
 				// Under a nonce CSP SvelteKit stamps its own scripts; ours take the same nonce or the policy blocks them
 				// (#2665, and the shell's stored-layout script, #2852).
 				const nonce = SCRIPT_NONCE.exec(page)?.[1];
-				if (nonce)
-					page = page.replace(SHELL_SCRIPT_TAG, `<script nonce="${nonce}" data-ca-shell-script`);
+				const shell = findShellScript(page);
+				if (nonce && shell)
+					page = `${page.slice(0, shell.at)}<script nonce="${nonce}"${page.slice(shell.at + 7)}`;
 
 				const finish = (page: string) =>
 					INJECTED.test(page)
@@ -107,11 +108,11 @@ export function caThemeHandle(
 								page,
 								nonce ? head.replace(/<(script|style)\b/g, `<$1 nonce="${nonce}"`) : head
 							);
-				if (nonce || !page.includes(SHELL_SCRIPT_TAG)) return finish(page);
+				if (nonce || !shell) return finish(page);
 				// Only a page with the shell's script and no nonce waits for its hash (a promise Kit accepts).
-				return inlineHash(page, SHELL_SCRIPT_TAG).then((found) => {
+				return inlineHash(shell.body).then((found) => {
 					hash = found;
-					return finish(found ? allowInMeta(page, found) : page);
+					return finish(allowInMeta(page, found));
 				});
 			},
 		});

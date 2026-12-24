@@ -36,7 +36,8 @@ const NAMED: Record<string, string> = {
 };
 const decode = (s: string) =>
 	s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);?/gi, (m, e: string) => {
-		if (e[0] !== "#") return NAMED[e.toLowerCase()] ?? m;
+		if (e[0] !== "#")
+			return Object.hasOwn(NAMED, e.toLowerCase()) ? (NAMED[e.toLowerCase()] as string) : m;
 		const code = Number.parseInt(
 			e.slice(e[1] === "x" || e[1] === "X" ? 2 : 1),
 			/x/i.test(e[1]) ? 16 : 10

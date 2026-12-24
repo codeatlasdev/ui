@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends RowData">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { FlexRender, type Row, type RowData } from '@tanstack/svelte-table';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -97,7 +98,7 @@
     <div class="ca-datatable__card-select" data-no-row-click>{@render select(row)}</div>
   {/if}
   {#if layout.title}
-    <div class={['ca-datatable__card-title', layout.title.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span>{#if href}<a class="ca-datatable__row-link" {href} onclick={routed()}><FlexRender cell={layout.title.cell} /></a>{:else}<FlexRender cell={layout.title.cell} />{/if}</div>
+    <div class={['ca-datatable__card-title', layout.title.cell.column.columnDef.meta?.class]}><span class="ca-sr-only">{columnLabel(layout.title.cell.column)}: </span>{#if href}<a class="ca-datatable__row-link" href={linkUrl(href)} onclick={routed()}><FlexRender cell={layout.title.cell} /></a>{:else}<FlexRender cell={layout.title.cell} />{/if}</div>
   {/if}
   {#if !below}{@render buttons()}{/if}
   {#if layout.subtitle}

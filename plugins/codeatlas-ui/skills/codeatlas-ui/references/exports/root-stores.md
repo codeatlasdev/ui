@@ -48,7 +48,10 @@ const colorScheme: {
 The spacing density the person chose; set it from your own settings screen too.
 
 ```ts
-const density: { readonly preference: DensityPreference; setPreference(next: DensityPreference): void; }
+const density: {
+  readonly preference: "comfortable" | "compact";
+  setPreference: (next: "comfortable" | "compact") => void;
+}
 ```
 
 ## fabSlots

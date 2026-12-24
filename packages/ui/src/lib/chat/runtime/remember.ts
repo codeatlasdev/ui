@@ -1,11 +1,12 @@
 // The open thread of a named history, so a reload comes back to it.
+import { personKey } from "../../state/storage.js";
 import type { Runtime, Thread } from "./context.js";
 
 function store(rt: Runtime, write: (key: string) => void) {
 	const key = rt.options.history?.key;
 	if (!key || typeof localStorage === "undefined") return;
 	try {
-		write(`ca-chat-last:${key}`);
+		write(personKey(`ca-chat-last:${key}`));
 	} catch {
 		// Storage refused: a reload opens a new conversation.
 	}

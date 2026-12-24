@@ -1,3 +1,22 @@
+/** `text` without its last token (a closed string, a literal) and the `,` or `:` before it. One pass, from the end. */
+function withoutTail(text: string): string {
+	let end = text.trimEnd().length;
+	if (text[end - 1] === '"') {
+		for (let i = end - 2; i >= 0; i--) {
+			if (text[i] !== '"') continue;
+			let slashes = 0;
+			while (text[i - 1 - slashes] === "\\") slashes++;
+			if (slashes % 2 === 0) {
+				end = i;
+				break;
+			}
+			i -= slashes;
+		}
+	} else while (end > 0 && /[\w.+-]/.test(text[end - 1] as string)) end--;
+	const kept = text.slice(0, end).trimEnd();
+	return /[,:]$/.test(kept) ? kept.slice(0, -1) : kept;
+}
+
 // The two parsers events need: half-written JSON arguments and JSON Patch deltas.
 
 /** A value from JSON that may still be arriving: open strings, arrays and objects are closed. */
@@ -25,7 +44,7 @@ export function parsePartial(source: string | undefined): unknown {
 			try {
 				return JSON.parse(text + close);
 			} catch {
-				const cut = text.replace(/[,:]?\s*("(\\.|[^"\\])*"|[\w.+-]+)?\s*$/, "");
+				const cut = withoutTail(text);
 				if (cut === text) break;
 				text = cut;
 			}

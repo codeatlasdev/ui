@@ -79,6 +79,15 @@ export function readPointer(): SessionPointer | null {
 	}
 }
 
+/** Who is signed in, `undefined` without sessions. */
+export const signedIn = (): string | undefined => readPointer()?.u;
+
+/** `key` for the person signed in; `key` itself without sessions. */
+export const personKey = (key: string): string => {
+	const user = signedIn();
+	return user === undefined ? key : userKey(key, user);
+};
+
 /** Told who is signed in after `startSession` and `endSession` (`null`): for queues that live in memory. */
 export const sessionListeners = new Set<(user: string | null) => void>();
 

@@ -1,5 +1,6 @@
 // ─── Density picked by the person (#2585): `--ca-density` on <html>, kept across visits ──
 // The theme's `density` is the app's default; the init script puts a stored choice back before the first paint.
+import { clientCommand } from "./command.js";
 import { DENSITY_KEY, DENSITY_VALUES } from "./density-values.js";
 import { writeStorage } from "./theme-storage.js";
 
@@ -29,11 +30,11 @@ function createDensity() {
 		get preference(): DensityPreference {
 			return picked ?? "comfortable";
 		},
-		setPreference(next: DensityPreference) {
+		setPreference: clientCommand((next: DensityPreference) => {
 			picked = next;
 			apply(next);
 			writeStorage(DENSITY_KEY, { "--ca-density": DENSITY_VALUES[next] });
-		},
+		}),
 	};
 }
 
