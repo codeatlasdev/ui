@@ -15,6 +15,7 @@ export const moodCheckin = defineGroup("moodCheckin", {
 		hidden: (min: number) =>
 			`The team view appears from ${min} answers, so nobody can be picked out.`,
 		none: "No answers yet",
+		alike: "The team answered. No breakdown this time: it would show what each person said.",
 		loading: "Loading the team view",
 		error: "Could not load the team view",
 		retry: "Try again",
@@ -33,6 +34,7 @@ export const moodCheckin = defineGroup("moodCheckin", {
 		hidden: (min) =>
 			`A visão do time aparece a partir de ${min} respostas, para ninguém ser identificado.`,
 		none: "Ninguém respondeu ainda",
+		alike: "O time respondeu. Sem detalhes desta vez: eles mostrariam o que cada pessoa disse.",
 		loading: "Carregando a visão do time",
 		error: "Não foi possível carregar a visão do time",
 		retry: "Tentar de novo",

@@ -11,7 +11,7 @@
   import Button from '../Button/Button.svelte';
   import InstallGuide from './InstallGuide.svelte';
   import '../dismiss-button.css';
-  import { type BeforeInstallPromptEvent, keepInstall, takeInstall } from '../../pwa/install-event.js';
+  import { type BeforeInstallPromptEvent, installState, keepInstall, takeInstall } from '../../pwa/install-event.js';
 
   /** Other attributes go to the root `<section>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-labelledby'> {
@@ -131,6 +131,7 @@
     };
     addEventListener('beforeinstallprompt', onPrompt);
     addEventListener('appinstalled', onInstalled);
+    if (installState().deferred) onPrompt(installState().deferred!);
     schedule();
     const unsubscribe = rules?.subscribe(schedule);
     return () => {
@@ -262,7 +263,6 @@
       gap: var(--ca-space-2);
       margin-top: var(--ca-space-2);
     }
-
 
 
     .ca-install__close { color: inherit; }

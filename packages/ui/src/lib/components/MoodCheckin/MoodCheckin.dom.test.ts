@@ -66,11 +66,43 @@ describe("TeamPulse (#2569)", () => {
 		expect(container.querySelector("ul")).toBeNull();
 	});
 
+	// One step with every answer, or all but one, tells whoever is apart what each of the others said.
+	for (const [people, shown, hidden] of [
+		[3, { good: 1, okay: 1, bad: 1 }, [{ good: 3 }, { good: 2, bad: 1 }]],
+		[5, { good: 3, bad: 2 }, [{ good: 5 }, { good: 4, bad: 1 }]],
+		[6, { good: 4, bad: 2 }, [{ good: 6 }, { good: 5, bad: 1 }]],
+	] as const) {
+		it(`${people} people: alike answers give no distribution`, async () => {
+			for (const counts of hidden) {
+				const { container } = render(TeamPulse, {
+					minAnswers: 3,
+					data: { answered: people, total: 9, counts },
+				});
+				expect(container.querySelector("ul")).toBeNull();
+				expect(container.textContent).not.toMatch(/Good|Bad|%/);
+				expect(container.textContent).toContain("No breakdown");
+				expect(await checkA11y(container)).toHaveNoViolations();
+			}
+			const open = render(TeamPulse, {
+				minAnswers: 3,
+				data: { answered: people, total: 9, counts: shown },
+			});
+			expect(open.container.querySelector("ul")).not.toBeNull();
+		});
+	}
+
+	it("few shared answers are not shown, however many answered", () => {
+		const { container } = render(TeamPulse, {
+			data: { answered: 8, total: 9, counts: { good: 1, bad: 1 } },
+		});
+		expect(container.querySelector("ul")).toBeNull();
+	});
+
 	it("shows the distribution from the threshold", async () => {
 		const { container } = render(TeamPulse, {
-			data: { answered: 5, total: 9, counts: { good: 4, bad: 1 } },
+			data: { answered: 5, total: 9, counts: { good: 3, bad: 2 } },
 		});
-		expect(container.textContent).toContain("Good: 4 (80%)");
+		expect(container.textContent).toContain("Good: 3 (60%)");
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 

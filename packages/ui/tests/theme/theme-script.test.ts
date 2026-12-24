@@ -338,3 +338,17 @@ describe("theme init script: transparency", () => {
 		}
 	});
 });
+
+describe("themeScript keeps an early install event (#2571)", () => {
+	it("hands it to code that loads after the event fired", async () => {
+		run();
+		const event = new Event("beforeinstallprompt");
+		window.dispatchEvent(event);
+		const late = await import(
+			"../../src/lib/pwa/install-event.ts?fresh=early" as "../../src/lib/pwa/install-event.ts"
+		);
+		expect(late.installState().deferred).toBe(event as never);
+		late.takeInstall();
+		expect(late.installState().deferred).toBeNull();
+	});
+});

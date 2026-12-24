@@ -38,6 +38,8 @@ export const collections = {
 			keywords: z.array(z.string()).optional(),
 			/** Position inside the group; pages without it sort by title after ordered ones. */
 			order: z.number().optional(),
+			/** The page takes the width of the window, for a demo that needs it (a chart of cards). */
+			wide: z.boolean().optional(),
 		}),
 	}),
 	/** One long-form post per release: `<version>.mdx` (the id is the version, so the URL is `/changelog/<version>/`). */

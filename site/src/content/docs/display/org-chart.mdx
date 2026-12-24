@@ -2,6 +2,7 @@
 title: OrgChart
 description: "People hierarchy from a flat list. Use it for who reports to whom."
 group: Display
+wide: true
 ---
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
@@ -12,6 +13,10 @@ import OrgChartExampleSrc from "~/components/examples/OrgChartExample.svelte?raw
 
 Pass rows with an id and the id of the one above. Unknown parents become roots and a cycle is cut, so bad data never hangs the page. The chart scrolls, drags with a mouse, and has zoom and Fit. It is a `tree`: arrows move (in the chart: up to the manager, down to a report, sideways between peers), Enter chooses. For a text hierarchy such as files, use [TreeView](/docs/navigation/tree-view/).
 
+`getLabel` adds a search that opens the way to a match. Fit folds the deepest levels before it shrinks past a readable size (75%); search or expand reaches the rest.
+
+`onmove` is opt-in: drag a card by its grip onto its new manager, or press the grip (or `M` on a card) for the same move as a list. A person's own team is refused, `canDrop` adds your own reasons, and the chart changes nothing until you change `nodes`; offer undo there. Units with leaders and members, an external lane and a unit sheet are your model, not the chart's: draw them in `node` and open your own `Sheet` from `onselect`.
+
 Tokens: `--ca-org-card-width`, `--ca-org-height`.
 
 <Props for="OrgChart" rows={[
@@ -21,6 +26,9 @@ Tokens: `--ca-org-card-width`, `--ca-org-height`.
   { name: "node", type: "Snippet<[T]>", description: "Inside of a card." },
   { name: "label", type: "string", description: "Accessible name." },
   { name: "expanded", type: "string[]", description: "Bindable ids with reports shown. Default: all." },
+  { name: "getLabel", type: "(item: T) => string", description: "Adds the search and names a card." },
+  { name: "onmove", type: "(move: { item: T; parent: T | null }) => void", description: "Turns moving on." },
+  { name: "canDrop", type: "(item: T, parent: T | null) => true | string", description: "Refuses a move, with the reason." },
   { name: "onselect", type: "(item: T) => void", description: "A card was chosen." },
   { name: "layout", type: "'auto' | 'chart' | 'list'", default: "'auto'", description: "auto picks by width." },
   { name: "loading", type: "boolean", default: "false", description: "Placeholder cards." },

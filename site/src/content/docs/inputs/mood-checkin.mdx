@@ -8,11 +8,13 @@ import Props from "~/components/docs/Props.astro";
 import MoodExample from "~/components/examples/MoodExample.svelte";
 import MoodExampleSrc from "~/components/examples/MoodExample.svelte?raw";
 
+**Your server must withhold the counts too**: send `{ "answered": 6, "total": 9 }` with no `counts` when fewer than 5 answered, or when one step holds every shared answer or every one except one. Otherwise send `{ "answered": 6, "total": 9, "counts": { "good": 4, "bad": 2 } }`.
+
 <Demo title="Check in and team view" description="One tap saves; a small team shows only how many answered." src={MoodExampleSrc}><MoodExample client:visible /></Demo>
 
 Five tiles form a radio group: arrows move and select, and a second tap clears. Sharing is off until the person turns it on. Return a promise from `onchange` to show the save; a rejection puts the saved answer back.
 
-`TeamPulse` shows the distribution only from `minAnswers` answers (5, never under 3). Below it no per-step number is in the page. Hold the same line on the server: do not send `counts` for a team that is too small, and never send who answered.
+`TeamPulse` shows the distribution only from `minAnswers` shared answers (5, never under 3), and never when one step holds all of them or every one except one. Never send who answered.
 
 <Props for="MoodCheckin" rows={[
   { name: "value", type: "string", description: "The saved step." },

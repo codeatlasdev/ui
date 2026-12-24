@@ -108,6 +108,7 @@ function a(){var d=scheme==='system'?m.matches:scheme==='dark';
   if(!e){e=document.createElement('meta');e.name='theme-color';document.head.appendChild(e)}
   e.content=e.getAttribute(d?'${PAGE_DARK_ATTR}':'${PAGE_LIGHT_ATTR}')||R.colors[preset][d?1:0]}
 a();
+w.addEventListener('beforeinstallprompt',function(e){w.__caInstall=e});
 if(scheme==='system')m.addEventListener('change',function(){if(!h.hasAttribute('data-ca-live'))a()});
 try{var x=JSON.parse(rd('ca-runtime-tokens')),c='';
   for(var k in x)if(/^--ca-[\\w-]+$/.test(k)&&!/[{}<;]/.test(x[k]))c+=k+':'+x[k]+';';

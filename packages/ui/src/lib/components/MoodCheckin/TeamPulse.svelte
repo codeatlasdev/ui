@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * TeamPulse: the anonymous team view of a mood check-in. Under `minAnswers` it says only how many answered: no
-   * per-step number reaches the DOM, and the floor is 3 whatever is passed, so a lone answer is never readable. The
-   * server has to hold the same line: do not send `counts` for a team that is too small.
+   * TeamPulse: the anonymous team view of a mood check-in. It says only how many answered, with no per-step number
+   * in the DOM, under `minAnswers` (never under 3) and when one step holds every answer or every one except one: whoever is
+   * apart would learn what each of the others said. The server must withhold `counts` in the same cases.
    *
    *   <TeamPulse data={{ answered: 7, total: 9, counts: { good: 4, okay: 3 } }} />
    */
@@ -34,8 +34,10 @@
   const uid = $props.id();
   const steps = $derived(items ?? moodSteps(t().moodCheckin.steps));
   const min = $derived(Math.max(3, minAnswers));
-  const counts = $derived(data && data.answered >= min ? data.counts : undefined);
-  const sum = $derived(steps.reduce((n, s) => n + (counts?.[s.value] ?? 0), 0));
+  const given = $derived(steps.map((s) => data?.counts?.[s.value] ?? 0));
+  const sum = $derived(given.reduce((n, v) => n + v, 0));
+  // The answers counted are those shared, which can be fewer than `answered`: both have to reach the floor.
+  const counts = $derived(data && data.answered >= min && sum >= min && Math.max(...given) < sum - 1 ? data.counts : undefined);
   const percent = (value: string) => (sum ? Math.round(((counts?.[value] ?? 0) / sum) * 100) : 0);
 </script>
 
@@ -51,7 +53,8 @@
     <span class="ca-sr-only" role="status">{t().moodCheckin.loading}</span>
     <Skeleton variant="rectangular" class="ca-pulse__skeleton" />
   {:else if !counts}
-    <p class="ca-pulse__note">{data.answered ? t().moodCheckin.hidden(min) : t().moodCheckin.none}</p>
+    <!-- Enough people and still no breakdown: the counts were withheld, here or by the server. -->
+    <p class="ca-pulse__note">{data.answered >= min ? t().moodCheckin.alike : data.answered ? t().moodCheckin.hidden(min) : t().moodCheckin.none}</p>
   {:else}
     <ul class="ca-pulse__steps">
       {#each steps as step (step.value)}

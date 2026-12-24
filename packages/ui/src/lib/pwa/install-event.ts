@@ -1,5 +1,5 @@
-// The browser fires `beforeinstallprompt` once, often before the row that needs it is on screen: importing
-// this keeps it until someone asks.
+// The browser fires `beforeinstallprompt` once, often before the code that needs it has loaded: the head script
+// keeps it in `window.__caInstall`, and this module takes it from there or catches it itself.
 
 /** The Chromium event: not in `lib.dom`. */
 export interface BeforeInstallPromptEvent extends Event {
@@ -25,7 +25,13 @@ if (typeof window !== "undefined") {
 	});
 }
 
-export const installState = () => ({ deferred, installed });
+type Early = Window & { __caInstall?: BeforeInstallPromptEvent };
+
+export function installState() {
+	if (typeof window !== "undefined" && !installed)
+		deferred ??= (window as Early).__caInstall ?? null;
+	return { deferred, installed };
+}
 /** Keeps an event another listener caught, so it survives for a row mounted later. */
 export function keepInstall(event: BeforeInstallPromptEvent): void {
 	if (deferred === event) return;
@@ -35,6 +41,7 @@ export function keepInstall(event: BeforeInstallPromptEvent): void {
 /** The event was used (it works once). */
 export function takeInstall(): void {
 	deferred = null;
+	if (typeof window !== "undefined") delete (window as Early).__caInstall;
 	notify();
 }
 export function watchInstall(fn: () => void): () => void {

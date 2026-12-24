@@ -1610,7 +1610,7 @@ Variables the global sheets read, each declared once on its rule and overridable
 
 ## OrgChart
 
-`.ca-org` (`data-layout`) `.ca-org__tools` `.ca-org__percent` `.ca-org__view` `.ca-org__tree` `.ca-org__group` `.ca-org__item` `.ca-org__card` `.ca-org__body` `.ca-org__toggle` `.ca-org__empty` `.ca-org__skeleton`; tokens `--ca-org-card-width` `--ca-org-height`
+`.ca-org` (`data-layout`) `.ca-org__tools` `.ca-org__percent` `.ca-org__view` `.ca-org__tree` `.ca-org__group` `.ca-org__item` `.ca-org__card` `.ca-org__body` `.ca-org__toggle` `.ca-org__empty` `.ca-org__skeleton` `.ca-org__search` `.ca-org__result` `.ca-org__grip` `.ca-org__top` `.ca-org__ghost` `.ca-org__why` `.ca-org__targets` `.ca-org__target`; tokens `--ca-org-card-width` `--ca-org-height`
 
 ## MapStage points (`@codeatlasdev/ui/map/points`)
 
