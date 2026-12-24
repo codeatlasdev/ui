@@ -222,7 +222,7 @@
   .ca-canvas__panel[data-position^='bottom'] { bottom: 0; padding-bottom: calc(var(--ca-space-3) + var(--ca-safe-bottom, 0px)); justify-content: flex-end; }
   .ca-canvas__panel[data-position$='start'] { inset-inline-start: 0; align-items: flex-start; }
   .ca-canvas__panel[data-position$='end'] { inset-inline-end: 0; align-items: flex-end; }
-  .ca-canvas__panel[data-position$='center'] { left: 50%; translate: -50% 0; align-items: center; }
+  .ca-canvas__panel[data-position$='center'] { inset-inline: 0; align-items: center; }
 
   .ca-canvas__controls,
   .ca-canvas__minimap {

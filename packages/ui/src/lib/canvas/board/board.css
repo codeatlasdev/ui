@@ -47,6 +47,10 @@
 
   .ca-board__bar {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    box-sizing: border-box;
     align-items: center;
     gap: var(--ca-space-1);
     padding: var(--ca-space-1);
