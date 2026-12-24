@@ -4,12 +4,12 @@
   import CafeSlowdown from './reports/CafeSlowdown.svelte';
   import CoffeeGrowth from './reports/CoffeeGrowth.svelte';
 
-  const SINCE = [{ value: '0', label: 'April' }, { value: '2', label: 'June' }];
+  const SINCE = [{ value: '0', label: 'July' }, { value: '2', label: 'September' }];
   let since = $state('0');
 </script>
 
-<PageShell title="Reports" description="Kilos sold per month, full months to August." layout="dashboard">
-  <ChipGroup items={SINCE} bind:value={since} label="Compare August with" size="sm" />
+<PageShell title="Reports" description="Kilos sold per month, full months to November." layout="dashboard">
+  <ChipGroup items={SINCE} bind:value={since} label="Compare November with" size="sm" />
   <CoffeeGrowth from={Number(since)} />
   <CafeSlowdown from={Number(since)} />
 </PageShell>

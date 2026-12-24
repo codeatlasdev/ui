@@ -72,7 +72,7 @@
       .ca-record-row__cells {
         grid-area: cells;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(var(--ca-record-row-cells-column-min, 7rem), 1fr));
         gap: var(--ca-space-2) var(--ca-space-4);
         min-width: 0;
       }

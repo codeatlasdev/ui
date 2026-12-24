@@ -15,6 +15,10 @@ import RoseSrc from "~/demos/charts/pie/Rose.svelte?raw";
 import Animated from "~/demos/charts/pie/Animated.svelte";
 import AnimatedSrc from "~/demos/charts/pie/Animated.svelte?raw";
 
+<Demo title="Basic donut" src={DonutSrc}><Donut client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { PieChart } from "@codeatlasdev/ui/charts";
@@ -25,7 +29,6 @@ import AnimatedSrc from "~/demos/charts/pie/Animated.svelte?raw";
 
 Every slice is listed under the chart with its share, so the numbers are there without a pointer. Pointing at a slice of a donut writes it in the centre; a pie and a rose show it beside the pointer.
 
-<Demo title="Basic donut" src={DonutSrc}><Donut client:visible /></Demo>
 <Demo title="Donut with center KPI" description="centerLabel overlays a value and caption in the hole of a donut." src={CenterLabelSrc}><CenterLabel client:visible /></Demo>
 <Demo title="Rose chart" description="Nightingale rose: the radius of each slice scales with its value." src={RoseSrc}><Rose client:visible /></Demo>
 <Demo title="Animated proportions" description="Swap the data and the slices animate to the new proportions." src={AnimatedSrc}><Animated client:visible /></Demo>

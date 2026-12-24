@@ -243,11 +243,9 @@ function solveOutlineControl(scheme: "light" | "dark", h: number, n: Neighbours)
 }
 
 /**
- * Focus ring: brand hue, >= 3:1 on every surface and on the hover/selected fills it is drawn
- * next to. Starts at brand-main and moves toward the surface-contrast direction until it clears.
- * On a filled control the ring floats `--ca-focus-ring-offset` (2px) off the fill, so the page
- * shows between them and the fill is not an adjacent colour (WCAG 2.4.11 measures the ring
- * against the pixels next to it).
+ * Focus ring: brand hue, >= 3:1 on every surface and hover/selected fill, moved from brand-main until it clears. It
+ * floats `--ca-focus-ring-offset` off a filled control (WCAG 2.4.11). It is also the fill of the menu row under the
+ * keyboard, so white or ink has to read on it.
  */
 function solveFocusRing(
 	scheme: "light" | "dark",
@@ -257,8 +255,10 @@ function solveFocusRing(
 	n: Neighbours
 ): string {
 	const bgs = [...n.surfaces, ...n.fills];
-	const ok = (l: number) => bgs.every((b) => ratioOf(encoded(l, c, h), b) >= 3 + MARGIN);
-	const L = lift(brandL, scheme === "light" ? -1 : 1, ok);
+	const label = (ring: RGB) => Math.max(ratioOf(ring, WHITE_RGB), ratioOf(ring, inkRgb()));
+	const ok = (l: number, ring = encoded(l, c, h)) =>
+		bgs.every((b) => ratioOf(ring, b) >= 3 + MARGIN) && label(ring) >= AA + MARGIN;
+	const L = lift(brandL, scheme === "light" ? -1 : 1, (l) => ok(l));
 	return `oklch(${L.toFixed(3)} ${c} ${h})`;
 }
 

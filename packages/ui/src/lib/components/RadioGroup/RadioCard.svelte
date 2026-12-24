@@ -1,7 +1,8 @@
 <script lang="ts" generics="T extends RadioItem">
 	/** One option of `RadioGroup` / `CheckboxGroup` `variant="cards"` (internal): the native control under a card that is its hit area. */
 	import type { Snippet } from "svelte";
-	import { Check } from "@lucide/svelte";
+	import "../choice-mark.css";
+	import ChoiceMark from "../ChoiceMark.svelte";
 	import type { RadioItem } from "./RadioGroup.svelte";
 
 	interface Props {
@@ -53,9 +54,9 @@
 	{:else}
 		<span class="ca-radio-card__head">
 			{#if multiple}
-				<span class="ca-radio-card__box" aria-hidden="true">{#if checked}<Check size={12} strokeWidth={3} />{/if}</span>
+				<span class="ca-radio-card__box ca-x-choice" data-state={checked ? 'checked' : 'unchecked'} data-disabled={disabled ? '' : undefined} aria-hidden="true"><ChoiceMark /></span>
 			{:else}
-				<span class="ca-radio-input" aria-hidden="true"><span class="ca-radio-indicator"></span></span>
+				<span class="ca-radio-input ca-x-choice" data-state={checked ? 'checked' : 'unchecked'} data-disabled={disabled ? '' : undefined} aria-hidden="true"><span class="ca-radio-indicator"></span></span>
 			{/if}
 			<span id="{descId}-name" class="ca-radio-card__label">{option.label}</span>
 			{#if option.meta}<span id="{descId}-meta" class="ca-radio-card__meta">{option.meta}</span>{/if}
@@ -88,13 +89,14 @@
   		cursor: pointer;
   		transition:
   			border-color var(--ca-paint-fast) var(--ca-ease-standard),
-  			background var(--ca-paint-fast) var(--ca-ease-standard);
+  			background var(--ca-paint-fast) var(--ca-ease-standard),
+  			scale var(--ca-duration-press) var(--ca-ease-standard);
   	}
+  	:global(.ca-radio-card:active:not([data-disabled])) { scale: 0.98; }
   	:global(.ca-radio-card:hover:not([data-disabled])) { border-color: var(--ca-outline-default); }
   	:global(.ca-radio-card[data-state='checked']) {
   		border-color: var(--ca-state-indicator);
   		background: color-mix(in oklab, var(--ca-state-indicator) 8%, var(--ca-field-bg));
-  		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-state-indicator);
   	}
   	:global(.ca-radio-card[data-disabled]) {
   		background: var(--ca-action-disabled-bg);
@@ -115,9 +117,6 @@
   	}
 
   	.ca-radio-card__head { display: flex; align-items: center; gap: var(--ca-space-2); min-width: 0; }
-  	:global(.ca-radio-card .ca-radio-input) { display: inline-flex; }
-  	:global(.ca-radio-card[data-state='checked'] .ca-radio-input) { border-color: var(--ca-state-indicator); }
-  	:global(.ca-radio-card:not([data-state='checked']) .ca-radio-indicator) { visibility: hidden; }
   	.ca-radio-card__label {
   		font-weight: var(--ca-font-weight-semibold);
   		font-size: var(--ca-font-size-body2);
@@ -133,21 +132,6 @@
   		font-size: var(--ca-font-size-caption);
   		color: var(--ca-text-secondary);
   	}
-  	.ca-radio-card__box {
-  		display: inline-flex;
-  		flex: none;
-  		align-items: center;
-  		justify-content: center;
-  		width: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		height: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		border: var(--ca-border-width-strong) solid var(--ca-outline-control);
-  		border-radius: var(--ca-radius-xs);
-  	}
-  	:global(.ca-radio-card[data-state='checked'] .ca-radio-card__box) {
-  		border-color: var(--ca-state-indicator);
-  		background: var(--ca-state-indicator);
-  		color: var(--ca-surface-raised);
-  	}
   	.ca-radio-card__desc {
   		font-size: var(--ca-font-size-caption);
   		line-height: var(--ca-line-height-snug);
@@ -157,7 +141,6 @@
   	/* Drawn by the `item` snippet: the picture fills the card, and the ring is painted over it, inside the card,
   	   so a pick never changes a size. The inner line in the surface colour keeps the ring readable on any picture. */
   	:global(.ca-radio-card[data-drawn]) { padding: var(--ca-space-1); }
-  	:global(.ca-radio-card[data-drawn][data-state='checked']) { box-shadow: none; }
   	:global(.ca-radio-card[data-drawn][data-state='checked'])::after {
   		content: '';
   		position: absolute;

@@ -134,7 +134,7 @@
 	}
 	:global(.ca-corner__bubble) {
 		box-sizing: border-box;
-		max-inline-size: min(18rem, 100%);
+		max-inline-size: min(var(--ca-corner-bubble-max-width, 18rem), 100%);
 		padding: var(--ca-space-2) var(--ca-space-6) var(--ca-space-2) var(--ca-space-3);
 		border-radius: var(--ca-radius-lg);
 		background: var(--ca-surface-floating, var(--ca-surface-overlay));
@@ -164,15 +164,15 @@
 	}
 	:global(.ca-corner__close:hover) { background: var(--ca-action-hover); color: var(--ca-text-primary); }
 	@media (pointer: coarse) {
-		:global(.ca-corner__close) { inline-size: 2.75rem; block-size: 2.75rem; }
+		:global(.ca-corner__close) { inline-size: var(--ca-corner-close-size, 2.75rem); block-size: var(--ca-corner-close-size, 2.75rem); }
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		:global(.ca-corner__character[data-walking]) {
-			animation: ca-corner-walk calc(4s / max(var(--ca-motion-scale, 1), 0.01)) ease-in-out infinite;
+			animation: ca-corner-walk calc(var(--ca-corner-character-duration, 4s) / max(var(--ca-motion-scale, 1), 0.01)) var(--ca-corner-character-ease, ease-in-out) infinite;
 		}
 		/* The target of a click stands still under the pointer or the keyboard focus. */
 		:global(button.ca-corner__character:hover), :global(button.ca-corner__character:focus-visible) { animation-play-state: paused; }
-		:global(.ca-corner__bubble) { animation: ca-corner-pop calc(180ms * var(--ca-motion-scale, 1)) ease-out; }
+		:global(.ca-corner__bubble) { animation: ca-corner-pop calc(var(--ca-corner-bubble-duration, 180ms) * var(--ca-motion-scale, 1)) var(--ca-corner-bubble-ease, ease-out); }
 	}
 	@keyframes -global-ca-corner-walk {
 		0%, 100% { transform: translate(0, 0); }

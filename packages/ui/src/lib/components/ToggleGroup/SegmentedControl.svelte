@@ -258,9 +258,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
-      transition: color var(--ca-paint-fast) var(--ca-ease-standard);
+      transition: color var(--ca-paint-fast) var(--ca-ease-standard), scale var(--ca-duration-press) var(--ca-ease-standard);
     }
-
+    :global(.ca-seg__item:active:not([disabled])) { scale: 0.96; }
     /* Item tokens: --ca-seg-<sm|md>-item-* (one size) beat --ca-seg-item-* (both); unset, the sizes below. */
     :global(.ca-seg--sm .ca-seg__item) {
       min-height: calc(var(--ca-space-6) + var(--ca-space-0-5));

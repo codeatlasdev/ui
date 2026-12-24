@@ -13,6 +13,10 @@ import AsideReadingSrc from "~/demos/layout/page-shell/AsideReading.svelte?raw";
 import IconCount from "~/demos/layout/page-shell/IconCount.svelte";
 import IconCountSrc from "~/demos/layout/page-shell/IconCount.svelte?raw";
 
+<Demo title="Dashboard page" description="KPI cards and a content card inside a PageShell." src={DashboardSrc}><Dashboard /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { PageShell, Button } from "@codeatlasdev/ui";
@@ -44,8 +48,6 @@ A one-page app does not need `AppShellLayout` for this. See the [Standalone page
 Below 900px the header stacks: the description leads and `actions` wrap onto their own row. `Button`s share that row full-width (large tap targets); everything else (`IconButton`, `ThemeToggle`, `StatusChip`, `Chip`, `Badge`, plain text) keeps its natural size and stays at the end of the row.
 
 The shell renders `title` as the page `<h1>`. On a phone inside an `AppShellLayout` it is hidden visually while the mobile header shows the same words; a title of its own (a record's name, "Edit deal") stays on the page, beside the back link. Inside a `PageShell`, `AppSettings` or `AppForm`, `EmptyState` and `FormSection` titles default to `<h2>` (under the page `<h1>`). Pass `headingLevel` to `EmptyState`, `FormSection` or `Card` to pick the level explicitly.
-
-<Demo title="Dashboard page" description="KPI cards and a content card inside a PageShell." src={DashboardSrc}><Dashboard /></Demo>
 
 ## Action priority
 
@@ -98,7 +100,7 @@ A live preview is no use at the end of a long form. `asideStacked="sheet"` takes
 
 `fit` makes the page a composed screen, one that is seen whole without scrolling: the body stretches to the visible height, so a region with `flex: 1` (a queue, a chart, a map) takes what is left and the page ends at the bottom of the screen at 1280×720 as at 360×640. It sets a minimum, never a height: with 200% zoom, large text or a phone turned sideways the content grows and the page scrolls. Inside it, `--ca-screen-h` is the usable height of a screen (the small viewport minus the shell's bars); a `fit` page in window scroll (`scroll={false}`) takes it as its floor. See [Screen composition](/docs/getting-started/layout-principles/#screen-composition).
 
-`layout` picks the page width by what the page is instead of by a size (#1080):
+`layout` picks the page width by what the page is instead of by a size:
 
 | `layout` | Width | Alignment |
 |---|---|---|
@@ -123,19 +125,19 @@ Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and cen
   { name: "titleMenuLabel", type: "string", description: "Accessible name of the `titleMenu` chevron. Default: \"{title} options\" (localized)." },
   { name: "description", type: "string", description: "Supporting text under the title." },
   { name: "subtitle", type: "string", description: "A short line under the title (a period, a count, a pipeline) on one line that ends in an ellipsis. Visible in `compact` too, where `description` becomes the tooltip; there the status chips sit beside the title and the line." },
-  { name: "status", type: "Snippet", description: "A row of status chips under the title and description. It keeps one chip's height (`--ca-page-status-h`, 24px) even while it renders nothing, and never wraps: on a narrow column it scrolls sideways. Chips that arrive with slow data fill it without moving the page (#1068)." },
+  { name: "status", type: "Snippet", description: "A row of status chips under the title and description. It keeps one chip's height (`--ca-page-status-h`, 24px) even while it renders nothing, and never wraps: on a narrow column it scrolls sideways. Chips that arrive with slow data fill it without moving the page." },
   { name: "statusSkeleton", type: "number", default: "0", description: "While loading: this many skeleton chips in the status row instead of `status`. Pass the typical count (`statusSkeleton={loading ? 4 : 0}`)." },
   { name: "gap", type: "number", default: "undefined", description: "Vertical gap between the header and the content, in px. Omit for `--ca-space-7` (28px at the default density)." },
   { name: "maxWidth", type: "string", default: "undefined", description: "Maximum width of the whole column, title included, centred; any CSS length. Omit for `--ca-page-max` (default 80rem, 1280px at the default 4px spacing unit): set the token once in the theme. To narrow one page, prefer `contentMaxWidth`." },
-  { name: "contentMaxWidth", type: "string", default: "undefined", description: "Caps the body only, at the start of the column under the title, so every page's title stays on the shell's axis (#1337)." },
+  { name: "contentMaxWidth", type: "string", default: "undefined", description: "Caps the body only, at the start of the column under the title, so every page's title stays on the shell's axis." },
   { name: "scroll", type: "boolean", default: "true", description: "`false` when the window or your own shell scrolls: no nested scroller and no tab stop, and the bottom clears `--ca-shell-inset-bottom` (a fixed bottom bar). Inside AppShellLayout keep the default." },
-  { name: "density", type: "'comfortable' | 'compact'", default: "'comfortable'", description: "`compact`: one header line of at most 48px; a 16px inline icon instead of the tile, a smaller title, the count as text, and `description` as the title's tooltip and accessible description (#1044). Keep one filled action." },
+  { name: "density", type: "'comfortable' | 'compact'", default: "'comfortable'", description: "`compact`: one header line of at most 48px; a 16px inline icon instead of the tile, a smaller title, the count as text, and `description` as the title's tooltip and accessible description. Keep one filled action." },
   { name: "filters", type: "Snippet", default: "undefined", description: "Filter controls behind a Filters button on the header line (a popover; a bottom sheet below 900px) with a Done button; the button counts `activeFilters`." },
   { name: "onclearfilters", type: "() => void", default: "undefined", description: "Clears every filter: the Clear filters button of the filters panel, shown while `activeFilters` has one." },
   { name: "activeFilters", type: "{ id: string; label: string; onremove: () => void }[]", default: "[]", description: "The filters in force: one removable chip each, in a row under the header that exists only while one is set." },
   { name: "view", type: "Snippet", default: "undefined", description: "View controls (a `SegmentedControl` Board/List, display options) at the end of the header line." },
-  { name: "fit", type: "boolean", default: "false", description: "A composed screen (home, wizard step, consent): the body fills the visible height, a child with `flex: 1` takes the rest, and taller content grows and scrolls, never clipped. With `scroll={false}` the floor is `--ca-screen-h` (#1347)." },
-  { name: "layout", type: "'record' | 'dashboard' | 'settings' | 'form' | 'table' | 'fluid'", default: "undefined", description: "Page width by layout recipe: `record`/`dashboard`/`settings` centred at 90rem, `form` with a 56rem content column, `table` at 120rem anchored to the start, `fluid` with no cap (#1080). Unset: `--ca-page-max`." },
+  { name: "fit", type: "boolean", default: "false", description: "A composed screen (home, wizard step, consent): the body fills the visible height, a child with `flex: 1` takes the rest, and taller content grows and scrolls, never clipped. With `scroll={false}` the floor is `--ca-screen-h`." },
+  { name: "layout", type: "'record' | 'dashboard' | 'settings' | 'form' | 'table' | 'fluid'", default: "undefined", description: "Page width by layout recipe: `record`/`dashboard`/`settings` centred at 90rem, `form` with a 56rem content column, `table` at 120rem anchored to the start, `fluid` with no cap. Unset: `--ca-page-max`." },
   { name: "width", type: "'reading' | 'wide'", default: "'wide'", description: "`reading` caps the body at 46rem (forms, settings), under the title. `wide` fills the shell up to `maxWidth`." },
   { name: "actions", type: "Snippet", description: "Right side of the page header. Mark the ones that must stay visible with `data-priority=\"primary\"`: the rest collapse into a More menu when the row is too narrow (see Action priority)." },
   { name: "barActions", type: "Snippet", description: "What `actions` become on a phone inside `AppShellLayout`: icon buttons in the shell's bar, beside the title. Two things at most." },
@@ -145,11 +147,11 @@ Use `contentMaxWidth`, not `maxWidth`, to narrow a page: `maxWidth` caps and cen
   { name: "aside", type: "Snippet", description: "Companion column rendered as `<aside>`: beside the content (sticky, ~17rem) when the shell is at least 60rem wide, after the content below that." },
   { name: "asideLabel", type: "string", default: "'Page sidebar'", description: "Accessible name of the `<aside>` landmark (localized default)." },
   { name: "asideWidth", type: "string", default: "'17rem'", description: "Width of the aside column, any CSS length." },
-  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem (#1055). `asideWidth` wins." },
+  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem. `asideWidth` wins." },
   { name: "asideStacked", type: "'below' | 'sheet'", default: "'below'", description: "Where the aside goes while there is no room beside the content: under it, or behind a header button, named by `asideLabel`, that opens it in a Sheet." },
   { name: "stickyOffset", type: "string", default: "undefined", description: "Sticks the aside this far from the top (under a fixed bar; `0` inside the page's own scroller) and bounds it to the screen: a taller aside scrolls inside." },
-  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once (#1831)." },
-  { name: "header", type: "Snippet", default: "undefined", description: "The page's own header row (a one-line work-screen header, tabs, a toolbar), after the built-in one. It spans the page, so the aside starts under it, beside the first row of content (#1831)." },
+  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once." },
+  { name: "header", type: "Snippet", default: "undefined", description: "The page's own header row (a one-line work-screen header, tabs, a toolbar), after the built-in one. It spans the page, so the aside starts under it, beside the first row of content." },
   { name: "children", type: "Snippet", description: "Page content." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

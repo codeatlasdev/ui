@@ -30,4 +30,16 @@ Parts: `ca-col-toggle__check` `ca-col-toggle__item` `ca-col-toggle__trigger` `ca
 
 Internal (may change in any release): `ca-spin`
 
-Variables: `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius` `--ca-datatable-count-display` `--ca-datatable-search-active-border` `--ca-datatable-search-bg` `--ca-datatable-search-font-size` `--ca-datatable-search-h` `--ca-datatable-search-w` `--ca-datatable-tools-display` `--ca-datatable-tools-gap`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-datatable-control-bg`: `transparent`, background of `.ca-col-toggle__trigger`
+- `--ca-datatable-control-h`: `var(--ca-control-height-sm)`, height of `.ca-col-toggle__trigger`
+- `--ca-datatable-control-radius`: `var(--ca-radius-control)`, border-radius of `.ca-dt-toolbar__input`
+- `--ca-datatable-count-display`: `inline`, display of `.ca-dt-toolbar__count`
+- `--ca-datatable-search-active-border`: `var(--ca-brand-main)`, border-color of `.ca-dt-toolbar__input:not(:placeholder-shown)`
+- `--ca-datatable-search-bg`: `var(--ca-surface-raised)`, background of `.ca-dt-toolbar__input`
+- `--ca-datatable-search-font-size`: `var(--ca-input-font-size)`, font-size of `.ca-dt-toolbar__input`
+- `--ca-datatable-search-h`: `var(--ca-control-height-sm)`, height of `.ca-dt-toolbar__input`
+- `--ca-datatable-search-w`: `calc(var(--ca-space-24) * 2 + var(--ca-space-2))`, width of `.ca-dt-toolbar__input`
+- `--ca-datatable-tools-display`: `flex`, display of `.ca-dt-toolbar__right`
+- `--ca-datatable-tools-gap`: `var(--ca-space-1-5)`, gap of `.ca-dt-toolbar__right`

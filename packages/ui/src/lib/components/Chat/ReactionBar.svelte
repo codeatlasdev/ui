@@ -85,7 +85,7 @@
       box-shadow: inset 0 0 0 1px var(--ca-outline-default);
       font: inherit;
       font-size: var(--ca-font-size-caption);
-      line-height: 1.5rem;
+      line-height: var(--ca-reactions-chip-leading, 1.5rem);
     }
     button.ca-reactions__chip { cursor: pointer; }
     button.ca-reactions__chip:hover { background: var(--ca-action-hover); }

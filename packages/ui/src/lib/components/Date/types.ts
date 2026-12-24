@@ -61,6 +61,7 @@ export interface DateFieldBaseProps extends Omit<HTMLAttributes<HTMLElement>, 'c
 	disabled?: boolean;
 	required?: boolean;
 	readonly?: boolean;
+	/** Default: the active locale (`I18nProvider`, else `setLocale`), English until one is chosen. */
 	locale?: string;
 	size?: 'sm' | 'md';
 	/** How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. */
@@ -78,7 +79,7 @@ export interface DateFieldNamedProps extends DateFieldBaseProps {
 export interface CalendarOptionProps {
 	minValue?: DateValue;
 	maxValue?: DateValue;
-	/** 0 = Sunday … 6 = Saturday. Default 1 (Monday). */
+	/** 0 = Sunday … 6 = Saturday. Default: the locale's (Sunday for `en-US`, Monday for `en-GB`). */
 	weekStartsOn?: WeekStart;
 	numberOfMonths?: number;
 	isDateDisabled?: (date: DateValue) => boolean;
@@ -101,6 +102,7 @@ export interface CalendarPickerBaseProps extends DateFieldBaseProps, CalendarOpt
 export interface CalendarBaseProps extends Omit<ComponentProps<typeof CalendarFrame>, 'value' | 'placeholder' | 'minValue' | 'maxValue' | 'disabled' | 'readonly' | 'locale' | 'weekStartsOn' | 'numberOfMonths' | 'fixedWeeks' | 'fill' | 'isDateDisabled' | 'isDateUnavailable' | 'label' | 'onchange' | 'class' | 'state' | 'range' | 'standalone' | 'children'>, CalendarOptionProps {
 	disabled?: boolean;
 	readonly?: boolean;
+	/** Default: the active locale (`I18nProvider`, else `setLocale`), English until one is chosen. */
 	locale?: string;
 	fixedWeeks?: boolean;
 	/**

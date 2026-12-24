@@ -24,6 +24,8 @@ Forwards other attributes to its root element.
 
 Parts: `ca-layout-section`
 
-Variables: `--ca-section-intrinsic-size`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-section-intrinsic-size`: `calc(var(--ca-space-unit) * 150)`, contain-intrinsic-block-size of `.ca-layout-section[data-lazy]`
 
 Data attributes: `data-lazy` (`lg` `sm`), `data-lg-py`, `data-md-py`, `data-py`, `data-size` (`1` `3`), `data-sm-py`, `data-xl-py`

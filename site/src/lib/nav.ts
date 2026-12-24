@@ -99,13 +99,30 @@ export interface DocMeta {
 
 export const docHref = (slug: string) => (slug === "index" ? "/docs/" : `/docs/${slug}/`);
 
+/** Groups a reader looks a name up in: alphabetical. The others are read in their `order`. */
+const BY_NAME: ReadonlySet<Group> = new Set([
+	"Surfaces",
+	"Inputs",
+	"Display",
+	"Feedback",
+	"Navigation",
+	"Layout",
+	"Motion",
+	"Charts",
+	"Map",
+]);
+
+const inOrder = (a: DocMeta, b: DocMeta) =>
+	(a.order ?? 1e9) - (b.order ?? 1e9) || a.title.localeCompare(b.title);
+/** An overview (`order: 0`) stays first. */
+const byName = (a: DocMeta, b: DocMeta) =>
+	Number(b.order === 0) - Number(a.order === 0) || a.title.localeCompare(b.title);
+
 /** Sidebar tree and flat reading order, derived from the collection (no hand-kept list to drift). */
 export function buildNav(docs: DocMeta[]): { groups: DocsNavGroup[]; flat: DocMeta[] } {
 	const byGroup = GROUPS.map((label) => ({
 		label,
-		docs: docs
-			.filter((d) => d.group === label)
-			.sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.title.localeCompare(b.title)),
+		docs: docs.filter((d) => d.group === label).sort(BY_NAME.has(label) ? byName : inOrder),
 	}));
 	return {
 		groups: byGroup.map((g) => ({

@@ -10,7 +10,7 @@
     background: none;
     color: inherit;
     font: inherit;
-    font-weight: 600;
+    font-weight: var(--ca-font-weight-semibold);
     text-decoration: underline;
     cursor: pointer;
     border-radius: var(--ca-radius-xs);

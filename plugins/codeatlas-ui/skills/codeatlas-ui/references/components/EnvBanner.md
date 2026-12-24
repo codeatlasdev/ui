@@ -17,7 +17,13 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-env-banner`
 
-Variables: `--ca-env-banner-fill` `--ca-env-banner-on` `--ca-semantic-info-fill` `--ca-semantic-success-fill` `--ca-semantic-warning-fill`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-env-banner-fill`: `var(--ca-semantic-warning-fill, var(--ca-semantic-warning))`, border of `.ca-env-banner`
+- `--ca-env-banner-on`: `var(--ca-semantic-warning-contrast)`, color of `.ca-env-banner`
+- `--ca-semantic-info-fill`: `var(--ca-semantic-info)`, --ca-env-banner-fill of `.ca-env-banner[data-tone="info"]`
+- `--ca-semantic-success-fill`: `var(--ca-semantic-success)`, --ca-env-banner-fill of `.ca-env-banner[data-tone="success"]`
+- `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, border of `.ca-env-banner`
 
 Data attributes: `data-tone` (`danger` `info` `success`)
 

@@ -67,7 +67,43 @@ describe("searchDocs", () => {
 			title: "Environment variables",
 			context: "Configuração",
 			kind: "heading",
+			nested: true,
 		});
+	});
+
+	const theming: DocsSearchEntry[] = [
+		{
+			href: "/theming",
+			title: "Theming",
+			section: "Guides",
+			description: "Colors and schemes",
+			keywords: ["dark mode"],
+			headings: [
+				{ text: "Options", id: "options" },
+				{ text: "Schemes", id: "schemes", keywords: ["dark mode"], summary: "Light or dark." },
+			],
+			text: "",
+		},
+	];
+
+	it("opens the section whose keyword was typed, not the top of its page", () => {
+		expect(searchDocs(theming, "dark mode")).toEqual([
+			{
+				href: "/theming#schemes",
+				title: "Schemes",
+				context: "Theming",
+				kind: "heading",
+				line: "Light or dark.",
+			},
+		]);
+	});
+
+	it("lists a section under its page, with the page's line first", () => {
+		const hits = searchDocs(theming, "theming schemes");
+		expect(hits.map((r) => [r.href, r.nested ?? false, r.line])).toEqual([
+			["/theming", false, "Colors and schemes"],
+			["/theming#schemes", true, "Light or dark."],
+		]);
 	});
 
 	it("matches body text and description", () => {
@@ -92,5 +128,19 @@ describe("searchDocs", () => {
 			{ href: "/a", title: "Button", section: "S", description: "", headings: [], text: "" },
 		];
 		expect(searchDocs(idx, "button").map((r) => r.href)).toEqual(["/a", "/b"]);
+	});
+});
+
+describe("searchDocs with a typo", () => {
+	it.each(["instalation", "installatoin", "instollation"])("reads %s as installation", (typo) => {
+		expect(searchDocs(index, typo)[0]?.href).toStartWith("/guide/installation");
+	});
+
+	it("leaves a query that has results as it is", () => {
+		expect(searchDocs(index, "order").every((r) => r.href.startsWith("/api/orders"))).toBe(true);
+	});
+
+	it("still finds nothing for a word nothing is close to", () => {
+		expect(searchDocs(index, "zzzzzz")).toEqual([]);
 	});
 });

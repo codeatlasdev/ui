@@ -15,6 +15,10 @@ import NoMenuSrc from "~/demos/layout/record-list/NoMenu.svelte?raw";
 import RecordPage from "~/demos/layout/record-list/RecordPage.svelte";
 import RecordPageSrc from "~/demos/layout/record-list/RecordPage.svelte?raw";
 
+<Demo title="Apps" description="Identity with avatar, status chip and a row menu. Narrow the window or the container to see it stack." src={AppsSrc}><Apps client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { RecordList, RecordRow, RecordCell } from "@codeatlasdev/ui";
@@ -42,7 +46,6 @@ Wide, the header is an `aria-hidden` row and every `RecordCell` keeps its `label
 
 With no rows, render your own [empty state](/docs/layout/empty-state/) instead of the list.
 
-<Demo title="Apps" description="Identity with avatar, status chip and a row menu. Narrow the window or the container to see it stack." src={AppsSrc}><Apps client:visible /></Demo>
 <Demo title="Phone width" description="A 344px slot: the same list stacked, because the list reads its own width." src={PhoneSrc}><Phone client:visible /></Demo>
 <Demo title="Without a menu" description="No actions slot and no actions track: three columns that stack the same way." src={NoMenuSrc}><NoMenu client:visible /></Demo>
 

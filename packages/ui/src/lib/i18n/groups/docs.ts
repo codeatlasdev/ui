@@ -15,8 +15,8 @@ export const docs = defineGroup("docs", {
 		search: {
 			label: "Search the documentation",
 			short: "Search",
-			placeholder: "e.g. send image, webhook, QR code",
-			hint: "Search by endpoint, concept or provider.",
+			placeholder: "Search pages and sections",
+			hint: "Type a word from a title or a section.",
 			close: "Close",
 			results: "Results",
 			empty: (query: string) => `Nothing found for “${query}”.`,
@@ -49,8 +49,8 @@ export const docs = defineGroup("docs", {
 		search: {
 			label: "Buscar na documentação",
 			short: "Buscar",
-			placeholder: "Ex.: enviar imagem, webhook, QR code",
-			hint: "Busque por endpoint, conceito ou provider.",
+			placeholder: "Buscar páginas e seções",
+			hint: "Digite uma palavra de um título ou de uma seção.",
 			close: "Fechar",
 			results: "Resultados",
 			empty: (query) => `Nada encontrado para “${query}”.`,

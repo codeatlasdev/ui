@@ -13,6 +13,10 @@ import InButtonSrc from "~/demos/feedback/spinner/InButton.svelte?raw";
 import SectionLoader from "~/demos/feedback/spinner/SectionLoader.svelte";
 import SectionLoaderSrc from "~/demos/feedback/spinner/SectionLoader.svelte?raw";
 
+<Demo title="Sizes" description="sm, md and lg are 16, 24 and 40 pixels. A number of pixels or a CSS length works too." src={SizesSrc}><Sizes /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Spinner } from "@codeatlasdev/ui";
@@ -23,7 +27,6 @@ import SectionLoaderSrc from "~/demos/feedback/spinner/SectionLoader.svelte?raw"
 
 The spinner has `role="status"` and a localized `aria-label`. Under `prefers-reduced-motion` it slows down instead of stopping. For buttons, prefer `Button`'s `loading` prop, which swaps the leading icon for a spinner and sets `aria-busy`.
 
-<Demo title="Sizes" description="sm, md and lg are 16, 24 and 40 pixels. A number of pixels or a CSS length works too." src={SizesSrc}><Sizes /></Demo>
 <Demo title="In a button" description="Use the loading prop of Button instead of placing a Spinner by hand." src={InButtonSrc}><InButton client:visible /></Demo>
 <Demo title="Section loader" src={SectionLoaderSrc}><SectionLoader /></Demo>
 

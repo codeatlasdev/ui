@@ -132,7 +132,7 @@
   .ca-field-editor__grid { display: flex; flex-direction: column; gap: var(--ca-space-1); overflow-x: auto; }
   .ca-field-editor__gridrow {
     display: grid;
-    grid-template-columns: repeat(var(--ca-grid-cols), minmax(8rem, 1fr)) auto;
+    grid-template-columns: repeat(var(--ca-grid-cols), minmax(var(--ca-field-editor-gridrow-column-min, 8rem), 1fr)) auto;
     gap: var(--ca-space-1);
     align-items: center;
   }

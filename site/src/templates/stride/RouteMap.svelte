@@ -78,7 +78,7 @@
 	}
 	text {
 		fill: var(--ca-text-secondary);
-		font-size: var(--ca-font-size-caption);
+		font-size: calc(var(--ca-font-size-caption) * 1.15);
 		font-weight: var(--ca-font-weight-semibold);
 	}
 </style>

@@ -72,9 +72,9 @@
       50% { transform: scale(1); opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .ca-content-loader__pulse { animation: none; transform: scale(0.75); opacity: 0.7; }
+      .ca-content-loader__pulse { animation: none; transform: scale(0.75); opacity: var(--ca-content-loader-pulse-opacity, 0.7); }
     }
-    :global(:root[data-ca-perf="low"]) .ca-content-loader__pulse { animation: none; transform: scale(0.75); opacity: 0.7; }
+    :global(:root[data-ca-perf="low"]) .ca-content-loader__pulse { animation: none; transform: scale(0.75); opacity: var(--ca-content-loader-pulse-opacity, 0.7); }
     @media (forced-colors: active) {
       .ca-content-loader__pulse { background: Highlight; }
     }

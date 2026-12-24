@@ -17,7 +17,7 @@
        its parent gives it. In a shrink-to-fit parent (a flex item with no width) containment makes the
        intrinsic width 0, so it gets one column of floor; a narrower parent still shrinks it. */
     contain: inline-size;
-    contain-intrinsic-inline-size: 15rem;
+    contain-intrinsic-inline-size: var(--ca-kanban-placeholder-width, 15rem);
   }
 
   /* ── Board: horizontal scroller with an edge fade only where content is hidden ── */
@@ -147,7 +147,7 @@
   .ca-kanban--quiet .ca-kanban__col[data-collapsed] { padding-inline: 0; }
 
   /* ── Column header extras: status, count over limit, "+" and "…" ── */
-  .ca-kanban__status { display: inline-flex; flex: none; width: calc(var(--ca-space-unit) * 3.5); height: calc(var(--ca-space-unit) * 3.5); color: var(--ca-kanban-color); }
+  .ca-kanban__status { display: inline-flex; flex: none; width: var(--ca-kanban-status-size, calc(var(--ca-space-unit) * 3.5)); height: var(--ca-kanban-status-size, calc(var(--ca-space-unit) * 3.5)); color: var(--ca-kanban-color); }
   .ca-kanban__count[data-over-limit] { color: var(--ca-semantic-error); }
   .ca-kanban__count--toggle { box-sizing: border-box; border-radius: var(--ca-radius-sm); --ca-focus-offset: 2px; }
   .ca-kanban__count--toggle:hover { color: var(--ca-text-primary); }
@@ -188,11 +188,12 @@
     justify-content: center;
     width: var(--ca-space-5);
     height: var(--ca-space-5);
-    border: var(--ca-border-width-focus) solid var(--ca-outline-strong);
+    border: var(--ca-border-width) solid var(--ca-edge-boundary);
+    background: var(--ca-field-bg);
     border-radius: var(--ca-radius-sm);
-    color: var(--ca-brand-contrast);
+    color: var(--ca-focus-ring-contrast);
   }
-  .ca-kanban__select[aria-pressed='true'] .ca-kanban__check { border-color: var(--ca-brand-fill); background: var(--ca-brand-fill); }
+  .ca-kanban__select[aria-pressed='true'] .ca-kanban__check { border-color: var(--ca-state-indicator); background: var(--ca-state-indicator); }
   .ca-kanban__selbar {
     position: absolute;
     inset-inline: 0;
@@ -228,8 +229,8 @@
     left: var(--_kanban-peek-left);
     top: var(--_kanban-peek-top);
     z-index: var(--ca-z-dropdown);
-    width: min(20rem, calc(100vw - var(--ca-space-4)));
-    max-height: 50vh;
+    width: min(var(--ca-kanban-peek-width, 20rem), calc(100vw - var(--ca-space-4)));
+    max-height: var(--ca-kanban-peek-max-height, 50vh);
     overflow: auto;
     padding: var(--ca-space-3);
     border-radius: var(--ca-radius-lg);
@@ -394,7 +395,7 @@
   .ca-kanban { --ca-kanban-chip-h: var(--ca-space-6); }
   .ca-kanban--tight { --ca-kanban-chip-h: calc(var(--ca-space-unit) * 4.5); }
   .ca-kanban--tight .ca-kanban__list { gap: var(--ca-space-1); }
-  .ca-kanban--tight .ca-kanban__body { min-height: 0; padding: calc(var(--ca-space-unit) * 1.5) calc(var(--ca-space-unit) * 2.5); }
+  .ca-kanban--tight .ca-kanban__body { min-height: 0; padding: var(--ca-kanban-tight-padding-block, calc(var(--ca-space-unit) * 1.5)) var(--ca-kanban-tight-padding-inline, calc(var(--ca-space-unit) * 2.5)); }
 
   @media (pointer: coarse) {
     .ca-kanban--tight .ca-kanban__body { min-height: var(--ca-touch-target); }
@@ -502,7 +503,7 @@
   }
   /* A column that refuses the held card (`canDrop`) is dimmed for the drag. */
   .ca-kanban__col:has(> .ca-kanban__list[data-refused]), .ca-kanban__cell:has(> .ca-kanban__list[data-refused]),
-  .ca-kanban__group > .ca-kanban__list[data-refused], .ca-kanban__hidden-row[data-refused] { opacity: 0.5; }
+  .ca-kanban__group > .ca-kanban__list[data-refused], .ca-kanban__hidden-row[data-refused] { opacity: var(--ca-kanban-refused-opacity, 0.5); }
   .ca-kanban__list[data-refused][data-dnd-over] { outline-color: var(--ca-outline-strong); }
   /* A refused destination says why, in the menu and in the sheet. */
   .ca-dropdown-item.ca-x-refused { flex-direction: column; align-items: flex-start; justify-content: center; height: auto; min-height: var(--ca-control-height); }
@@ -618,7 +619,7 @@
   }
   .ca-kanban__tab[aria-selected='true'], .ca-kanban__tab[aria-current] { background: var(--ca-action-selected); color: var(--ca-text-primary); }
   /* A long stage name ends in an ellipsis instead of pushing the strip; the selected tab shows it whole (#1820). */
-  .ca-kanban__tab-label { max-inline-size: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ca-kanban__tab-label { max-inline-size: var(--ca-kanban-tab-label-max-width, 16ch); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ca-kanban__tab[aria-selected='true'] .ca-kanban__tab-label, .ca-kanban__tab[aria-current] .ca-kanban__tab-label { max-inline-size: none; }
   .ca-kanban__dot {
     width: var(--ca-space-2);

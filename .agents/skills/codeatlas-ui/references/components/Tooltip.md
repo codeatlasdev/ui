@@ -18,6 +18,8 @@ Parts: `ca-tooltip-content` `ca-tooltip__trigger`
 
 Internal (may change in any release): `ca-tooltip-in` `ca-tooltip-out`
 
-Variables: `--ca-tooltip-max-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-tooltip-max-width`: `240px`, set on `.ca-tooltip-content`
 
 Data attributes: `data-state` (`closed`)

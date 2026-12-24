@@ -11,6 +11,10 @@ import VerticalSrc from "~/demos/display/scroll-area/Vertical.svelte?raw";
 import Horizontal from "~/demos/display/scroll-area/Horizontal.svelte";
 import HorizontalSrc from "~/demos/display/scroll-area/Horizontal.svelte?raw";
 
+<Demo title="Vertical scroll" description={"Capped with `maxHeight`."} src={VerticalSrc}><Vertical client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ScrollArea } from "@codeatlasdev/ui";
@@ -21,7 +25,6 @@ import HorizontalSrc from "~/demos/display/scroll-area/Horizontal.svelte?raw";
 
 The area scrolls once its content exceeds `maxHeight` or `maxWidth`, so set one of them (or a height through `class`). Native scrolling and touch momentum are preserved. The viewport is focusable (`tabindex="0"`), so keyboard users can scroll it with the arrow keys.
 
-<Demo title="Vertical scroll" description={"Capped with `maxHeight`."} src={VerticalSrc}><Vertical client:visible /></Demo>
 <Demo title="Horizontal scroll" description={"`orientation=\"horizontal\"` with always-visible scrollbars."} src={HorizontalSrc}><Horizontal client:visible /></Demo>
 
 <Props rows={[

@@ -11,6 +11,10 @@ import VariantsSrc from "~/demos/display/timeline/Variants.svelte?raw";
 import Simple from "~/demos/display/timeline/Simple.svelte";
 import SimpleSrc from "~/demos/display/timeline/Simple.svelte?raw";
 
+<Demo title="With variants" description={"Markers take the color of the item `variant`."} src={VariantsSrc}><Variants /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Timeline } from "@codeatlasdev/ui";
@@ -19,7 +23,6 @@ import SimpleSrc from "~/demos/display/timeline/Simple.svelte?raw";
 <Timeline items={[{ label: "Order created", date: "Today", variant: "success" }]} />
 ```
 
-<Demo title="With variants" description={"Markers take the color of the item `variant`."} src={VariantsSrc}><Variants /></Demo>
 <Demo title="Simple" description={"Only a label and a date."} src={SimpleSrc}><Simple /></Demo>
 
 ## Icon, meta and collapsible detail

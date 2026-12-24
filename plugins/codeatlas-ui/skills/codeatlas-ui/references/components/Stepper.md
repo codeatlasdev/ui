@@ -23,7 +23,15 @@ Forwards other attributes to `<div>` or its root element.
 
 Parts: `ca-stepper` `ca-stepper--compact` `ca-stepper--dots` `ca-stepper--error` `ca-stepper__bar` `ca-stepper__bar-fill` `ca-stepper__bubble` `ca-stepper__count` `ca-stepper__desc` `ca-stepper__jump` `ca-stepper__label` `ca-stepper__line` `ca-stepper__line--done` `ca-stepper__list` `ca-stepper__segment` `ca-stepper__segment--done` `ca-stepper__segment--error` `ca-stepper__segments` `ca-stepper__step` `ca-stepper__step--active` `ca-stepper__step--done` `ca-stepper__step--error` `ca-stepper__summary` `ca-stepper__text`
 
-Variables: `--ca-stepper-active-bg` `--ca-stepper-active-border` `--ca-stepper-active-color` `--ca-stepper-active-shadow` `--ca-stepper-bar-height` `--ca-stepper-progress` `--ca-stepper-text-max`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-stepper-active-bg`: `color-mix(in oklab, var(--ca-brand-main) 12%, transparent)`, background of `.ca-stepper__step--active .ca-stepper__bubble`
+- `--ca-stepper-active-border`: `var(--ca-brand-main)`, border-color of `.ca-stepper__step--active .ca-stepper__bubble`
+- `--ca-stepper-active-color`: `var(--ca-brand-text)`, color of `.ca-stepper__step--active .ca-stepper__bubble`
+- `--ca-stepper-active-shadow`: `none`, box-shadow of `.ca-stepper__step--active .ca-stepper__bubble`
+- `--ca-stepper-bar-height`: `var(--ca-space-1)`, height of `.ca-stepper__segment`
+- `--ca-stepper-progress`: `0`, width of `.ca-stepper__bar-fill`
+- `--ca-stepper-text-max`: `40ch`, max-width of `.ca-stepper__text`
 
 Data attributes: `data-orientation` (`auto` `vertical`)
 

@@ -1,6 +1,7 @@
 ---
 title: useForm
 description: Reactive form state with optional schema validation. Works with Zod, Valibot or a plain validator function.
+keywords: ["server errors in a form", "form validation", "form state"]
 group: Inputs
 ---
 import Demo from "~/components/docs/Demo.astro";
@@ -11,6 +12,10 @@ import WithSchema from "~/demos/inputs/use-form/WithSchema.svelte";
 import WithSchemaSrc from "~/demos/inputs/use-form/WithSchema.svelte?raw";
 import Submit from "~/demos/inputs/use-form/Submit.svelte";
 import SubmitSrc from "~/demos/inputs/use-form/Submit.svelte?raw";
+
+<Demo title="No schema" description="Manual validation on submit. touch() and set() drive the per-field state." src={NoSchemaSrc}><NoSchema client:visible /></Demo>
+
+## Usage
 
 ```svelte
 <script>
@@ -35,7 +40,6 @@ import SubmitSrc from "~/demos/inputs/use-form/Submit.svelte?raw";
 
 Pass `arrays` for repeatable row groups, for example `useForm({ name: "" }, { arrays: { phones: [{ number: "" }] } })`, and use `form.arrays.phones.add`, `remove` and `move`.
 
-<Demo title="No schema" description="Manual validation on submit. touch() and set() drive the per-field state." src={NoSchemaSrc}><NoSchema client:visible /></Demo>
 <Demo title="With schema" description="A plain-function schema runs on every keystroke once a field is touched." src={WithSchemaSrc}><WithSchema client:visible /></Demo>
 <Demo title="Submit state" description="validate() gates submission, submitting drives the button loading state, and reset() clears everything after success." src={SubmitSrc}><Submit client:visible /></Demo>
 
@@ -54,8 +58,24 @@ Pass `arrays` for repeatable row groups, for example `useForm({ name: "" }, { ar
   { name: "touch", type: "(field: K) => void", description: "Marks a field as touched and validates it." },
   { name: "set", type: "(field: K, value: string) => void", description: "Sets a value, and re-validates the field if it was touched." },
   { name: "validate", type: "() => boolean", description: "Validates all fields, marks them touched and returns true when all pass." },
+  { name: "setErrors", type: "(errors: Partial<Record<K, string>>, root?: ParentNode) => void", description: "Shows the errors an API answered with and focuses the first invalid control." },
   { name: "reset", type: "() => void", description: "Restores initial values and clears errors, touched state and submitting." },
 ]} />
+
+## Errors from your API
+
+When the server refuses a value, say so on its field:
+
+```ts
+const response = await save(data);
+form.submitting = false;
+if (response.status === 422) {
+  const { errors } = await response.json(); // { email: "This email is already in use." }
+  form.setErrors(errors);
+}
+```
+
+The field shows the message and the first one takes the focus. Editing the field clears it, and the next submit asks the server again. Enable the fields before the call: a disabled field cannot take the focus.
 
 ## When a submit fails
 

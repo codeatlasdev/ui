@@ -30,8 +30,23 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-rte` `ca-rte__box` `ca-rte__field` `ca-rte__hint` `ca-rte__hint--error` `ca-rte__input` `ca-rte__insert` `ca-rte__label` `ca-rte__list` `ca-rte__loading` `ca-rte__missing` `ca-rte__none` `ca-rte__opt-key` `ca-rte__placeholder`
 
-Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-rte-rows` `--ca-rte-x` `--ca-rte-y` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables: `--ca-rte-x` `--ca-rte-y`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-ring`: `var(--ca-edge-error)`, set on `[data-ca-field-ring='error']`
+- `--ca-rte-list-max-height`: `14rem`, max-height of `.ca-rte__list`
+- `--ca-rte-list-min-width`: `14rem`, min-width of `.ca-rte__list`
+- `--ca-rte-rows`: `4`, min-height of `.ca-rte__input`
+- `--ca-rte-variable-font-size`: `0.92em`, font-size of `.ca-rte__input .ca-rte__variable`
+- `--ca-rte-variable-opacity`: `0.6`, opacity of ``
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-error)`, box-shadow of `[data-ca-field-ring='error']`
+- `--ca-x-field-focus-shadow`: `var(--ca-x-field-halo)`, box-shadow of `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `var(--ca-edge-error)`, border-color of `[data-ca-field-ring='error']`
 
 Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)
 
-Tokens: `--ca-rte-rows`
+Tokens: `--ca-rte-list-max-height` `--ca-rte-list-min-width` `--ca-rte-rows` `--ca-rte-variable-font-size` `--ca-rte-variable-opacity`

@@ -1,0 +1,239 @@
+---
+title: Customers page recipe
+description: "The commonest screen, complete: a table with search, sort, selection and bulk delete with confirmation, a dialog with a validated form, server errors, a toast, and the empty and error states."
+group: Recipes
+order: 70
+---
+
+## Customers page
+
+Use it for the list you also change: customers, products, members. It goes inside the [app shell](/docs/getting-started/recipes/#app-shell), which holds the `<Toaster />`.
+
+Files: the route and the API below, plus the [shared files](/docs/getting-started/recipes/#shared-files) (`src/lib/messages.ts` and `src/lib/tones.ts`). Install the icons and the table: `bun add @lucide/svelte @tanstack/svelte-table`. To open it from the menu, add it to the shell's `modules`:
+
+```ts
+{ id: "customers", label: "Customers", icon: Users, basePath: "/customers", items: [] }
+```
+
+```ts
+// src/lib/messages.ts: add inside m
+  customerDesk: {
+    title: "Customers",
+    description: "Everyone who buys from you.",
+    add: "New customer",
+    search: "Search by name or email",
+    columns: { name: "Name", email: "Email", status: "Status" },
+    status: { active: "Active", paused: "Paused" },
+    empty: { title: "No customers yet", description: "Add the first one to see it here." },
+    name: "Name",
+    email: "Email",
+    cancel: "Cancel",
+    save: "Add customer",
+    errors: { name: "Enter a name.", email: "Enter a valid email.", taken: "A customer has this email already." },
+    failed: "Not saved. Check the connection and try again.",
+    created: "Customer added",
+    delete: "Delete",
+    confirm: {
+      title: (n: number) => `Delete ${n === 1 ? "1 customer" : `${n} customers`}?`,
+      description: "This cannot be undone.",
+    },
+    deleted: (n: number) => `${n === 1 ? "1 customer" : `${n} customers`} deleted`,
+    deleteFailed: "Not deleted. Try again.",
+  },
+```
+
+```ts
+// src/routes/api/customers/+server.ts: a stand-in kept in memory. Replace it with your data.
+import { json } from "@sveltejs/kit";
+import type { RequestHandler } from "./$types";
+
+let customers = [
+  { id: "c1", name: "Ana Lima", email: "ana@acme.com", status: "active" },
+  { id: "c2", name: "Carlos Melo", email: "carlos@apex.io", status: "paused" },
+  { id: "c3", name: "Hana Park", email: "hana@northwind.co", status: "active" },
+  { id: "c4", name: "Bruno Alves", email: "bruno@lumen.dev", status: "active" },
+  { id: "c5", name: "Marta Ruiz", email: "marta@cobalt.es", status: "paused" },
+  { id: "c6", name: "Kofi Mensah", email: "kofi@harbor.io", status: "active" },
+  { id: "c7", name: "Lena Vogel", email: "lena@quill.de", status: "active" },
+  { id: "c8", name: "Diego Santos", email: "diego@orchard.br", status: "paused" },
+];
+
+export const GET: RequestHandler = () => json(customers);
+
+export const POST: RequestHandler = async ({ request }) => {
+  const { name, email } = (await request.json()) as { name: string; email: string };
+  // The server answers with a code per field; the page owns the words.
+  if (customers.some((c) => c.email === email)) return json({ errors: { email: "taken" } }, { status: 422 });
+  customers = [...customers, { id: crypto.randomUUID(), name, email, status: "active" }];
+  return new Response(null, { status: 201 });
+};
+
+export const DELETE: RequestHandler = async ({ request }) => {
+  const { ids } = (await request.json()) as { ids: string[] };
+  customers = customers.filter((c) => !ids.includes(c.id));
+  return new Response(null, { status: 204 });
+};
+```
+
+```svelte
+<!-- src/routes/(app)/customers/+page.svelte -->
+<script lang="ts">
+  import { Alert, Boundary, Button, Dialog, EmptyState, PageShell, TextField, toast, useForm } from "@codeatlasdev/ui";
+  import { createResource } from "@codeatlasdev/ui/resource";
+  import { createCaColumnHelper, DataTable } from "@codeatlasdev/ui/table";
+  import { Plus, Trash2, Users } from "@lucide/svelte";
+  import { m } from "#lib/messages.ts";
+  import { tone } from "#lib/tones.ts";
+
+  type Customer = { id: string; name: string; email: string; status: "active" | "paused" };
+  const t = m.customerDesk;
+
+  // Loading, empty and a failed load with Retry are drawn by `Boundary`.
+  const customers = createResource<Customer[]>(async (signal) => {
+    const response = await fetch("/api/customers", { signal });
+    if (!response.ok) throw new Error(response.statusText);
+    return response.json();
+  });
+
+  const col = createCaColumnHelper<Customer>();
+  const columns = col.columns([
+    col.accessor("name", { header: t.columns.name, meta: { mobile: "title" } }),
+    col.accessor("email", { header: t.columns.email, meta: { mobile: "subtitle" } }),
+    col.accessor("status", { header: t.columns.status, cell: (c) => t.status[c.getValue()] }),
+  ]);
+
+  let selected = $state<string[]>([]);
+  let adding = $state(false);
+  let saving = $state(false);
+  let failed = $state(false);
+
+  const form = useForm(
+    { name: "", email: "" },
+    {
+      schema: (data) => ({
+        ...(data.name.trim() ? {} : { name: t.errors.name }),
+        ...(data.email.includes("@") ? {} : { email: t.errors.email }),
+      }),
+    },
+  );
+
+  function openDialog() {
+    form.reset();
+    failed = false;
+    adding = true;
+  }
+
+  async function save(event: SubmitEvent) {
+    event.preventDefault();
+    if (!form.validate()) return;
+    saving = true;
+    failed = false;
+    try {
+      const response = await fetch("/api/customers", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: form.fields.name.value, email: form.fields.email.value }),
+      });
+      if (response.status === 422) {
+        const { errors } = (await response.json()) as { errors: { email?: "taken" } };
+        // The server's answer shows under its field, which takes the focus, and goes away with the next edit.
+        if (errors.email) form.setErrors({ email: t.errors[errors.email] });
+        return;
+      }
+      if (!response.ok) throw new Error(response.statusText);
+      adding = false;
+      toast.success(t.created);
+      await customers.reload();
+    } catch {
+      failed = true;
+    } finally {
+      saving = false;
+    }
+  }
+
+  async function remove(ids: string[]) {
+    const response = await fetch("/api/customers", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ids }),
+    }).catch(() => undefined);
+    if (!response?.ok) return void toast.error(t.deleteFailed);
+    selected = [];
+    toast.success(t.deleted(ids.length));
+    await customers.reload();
+  }
+</script>
+
+{#snippet add()}
+  <Button variant="filled" onclick={openDialog}>
+    {#snippet leading()}<Plus size={16} />{/snippet}
+    {t.add}
+  </Button>
+{/snippet}
+
+<PageShell title={t.title} description={t.description} icon={Users} tone={tone.users} actions={add}>
+  <Boundary resource={customers} shape="list:5">
+    {#snippet empty()}
+      <EmptyState scene="inbox" title={t.empty.title} description={t.empty.description} actions={add} />
+    {/snippet}
+    {#snippet children(rows)}
+      <DataTable
+        {columns}
+        data={rows}
+        rowId={(c) => c.id}
+        rowLabel={(c) => c.name}
+        sortableHeaders
+        searchPlaceholder={t.search}
+        bind:selected
+        bulkActions={(ids) => [
+          {
+            label: t.delete,
+            icon: Trash2,
+            destructive: true,
+            confirm: { title: t.confirm.title(ids.length), description: t.confirm.description, confirmLabel: t.delete },
+            onSelect: () => remove(ids),
+          },
+        ]}
+      />
+    {/snippet}
+  </Boundary>
+</PageShell>
+
+<Dialog bind:open={adding} title={t.add}>
+  <form id="new-customer" onsubmit={save} novalidate>
+    {#if failed}<Alert severity="error">{t.failed}</Alert>{/if}
+    <TextField
+      label={t.name}
+      required
+      value={form.fields.name.value}
+      error={form.fields.name.error}
+      oninput={(value) => form.set("name", value)}
+      onblur={() => form.touch("name")}
+    />
+    <TextField
+      label={t.email}
+      type="email"
+      required
+      value={form.fields.email.value}
+      error={form.fields.email.error}
+      oninput={(value) => form.set("email", value)}
+      onblur={() => form.touch("email")}
+    />
+  </form>
+  {#snippet actions()}
+    <Button variant="ghost" onclick={() => (adding = false)}>{t.cancel}</Button>
+    <Button type="submit" form="new-customer" variant="filled" loading={saving}>{t.save}</Button>
+  {/snippet}
+</Dialog>
+
+<style>
+  form { display: flex; flex-direction: column; gap: var(--ca-space-4); }
+</style>
+```
+
+Rules:
+
+- The server is the truth: after a create or a delete, `customers.reload()`. The rows stay on screen while it loads, so search and sort are kept.
+- `rowId` plus `bulkActions` turns on selection; `confirm` on an action asks before it runs. Never `window.confirm`.
+- A field error from the server goes under its field; anything else is an `Alert` in the dialog, and the input is kept.
+- A form on its own page, not in a dialog, adds `<UnsavedGuard when={dirty} />` from `@codeatlasdev/ui/kit` ([Form page](/docs/getting-started/recipes/#form-page)).

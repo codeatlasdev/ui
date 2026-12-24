@@ -10,6 +10,10 @@ import DefaultSrc from "~/demos/inputs/segmented-control/Default.svelte?raw";
 import Sizes from "~/demos/inputs/segmented-control/Sizes.svelte";
 import SizesSrc from "~/demos/inputs/segmented-control/Sizes.svelte?raw";
 
+<Demo title="Default" description="Text items, and text items with icons." src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { SegmentedControl } from "@codeatlasdev/ui";
@@ -25,7 +29,6 @@ import SizesSrc from "~/demos/inputs/segmented-control/Sizes.svelte?raw";
 
 Unlike [ToggleGroup](/docs/inputs/toggle-group/), exactly one item is always selected: when `value` is unset it starts on the first enabled item. Give the control an `aria-label` since it has no visible heading, and an `aria-label` on every icon-only item. Every arrow key moves between items (Right and Down to the next, Left and Up to the previous), as in a native radio group.
 
-<Demo title="Default" description="Text items, and text items with icons." src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Small, full width, disabled item" src={SizesSrc}><Sizes client:visible /></Demo>
 
 ## Tokens

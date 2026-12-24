@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { atlasServices, findDevUrl, resolveDevUrl } from "../../src/cli/dev-url.ts";
+import { atlasServices, findDevUrl, resolveDevUrl, toUrl } from "../../src/cli/dev-url.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp.ts";
 
 afterAll(cleanTmp);
@@ -94,5 +94,21 @@ describe("findDevUrl (#1810)", () => {
 			url: null,
 			reason: expect.stringContaining("not an Atlas project"),
 		});
+	});
+});
+
+describe("toUrl (#2797)", () => {
+	it("reads an address typed without a scheme: http for a local host, https otherwise", () => {
+		expect(toUrl("localhost:5173/orders")).toBe("http://localhost:5173/orders");
+		expect(toUrl("127.0.0.1:5173")).toBe("http://127.0.0.1:5173");
+		expect(toUrl(":5173/x")).toBe("http://localhost:5173/x");
+		expect(toUrl("192.168.0.4:3000")).toBe("http://192.168.0.4:3000");
+		expect(toUrl("example.com/x")).toBe("https://example.com/x");
+		expect(toUrl("HTTP://a.test/b")).toBe("HTTP://a.test/b");
+	});
+
+	it("leaves a route alone", () => {
+		for (const route of ["/orders", "orders", "orders/1", "/a.b/c", "sitemap.xml", "index.html"])
+			expect([route, toUrl(route)]).toEqual([route, null]);
 	});
 });

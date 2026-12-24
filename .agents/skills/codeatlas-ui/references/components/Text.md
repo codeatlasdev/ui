@@ -19,6 +19,27 @@ Forwards other attributes to its root element.
 
 Parts: `ca-text` `ca-text-body` `ca-text-caption` `ca-text-heading` `ca-text-label` `ca-text-num` `ca-text-title`
 
-Variables: `--ca-text-body-leading` `--ca-text-body-tracking` `--ca-text-body-weight` `--ca-text-caption-leading` `--ca-text-caption-tracking` `--ca-text-caption-weight` `--ca-text-heading-leading` `--ca-text-heading-size` `--ca-text-heading-tracking` `--ca-text-heading-weight` `--ca-text-label-leading` `--ca-text-label-weight` `--ca-text-num-leading` `--ca-text-num-size` `--ca-text-num-tracking` `--ca-text-num-weight` `--ca-text-title-leading` `--ca-text-title-size` `--ca-text-title-tracking` `--ca-text-title-weight`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-text-body-leading`: `var(--ca-line-height-body)`, --_l of `.ca-text-body`
+- `--ca-text-body-tracking`: `normal`, --_t of `.ca-text-body`
+- `--ca-text-body-weight`: `var(--ca-font-weight-regular)`, --_w of `.ca-text-body`
+- `--ca-text-caption-leading`: `var(--ca-line-height-snug)`, --_l of `.ca-text-caption`
+- `--ca-text-caption-tracking`: `normal`, --_t of `.ca-text-caption`
+- `--ca-text-caption-weight`: `var(--ca-font-weight-regular)`, --_w of `.ca-text-caption`
+- `--ca-text-heading-leading`: `var(--ca-line-height-tight)`, --_l of `.ca-text-heading`
+- `--ca-text-heading-size`: `var(--ca-font-size-h5)`, --_s of `.ca-text-heading`
+- `--ca-text-heading-tracking`: `var(--ca-heading-tracking)`, --_t of `.ca-text-heading`
+- `--ca-text-heading-weight`: `var(--ca-font-weight-heading)`, --_w of `.ca-text-heading`
+- `--ca-text-label-leading`: `var(--ca-line-height-snug)`, --_l of `.ca-text-label`
+- `--ca-text-label-weight`: `var(--ca-font-weight-medium)`, --_w of `.ca-text-label`
+- `--ca-text-num-leading`: `var(--ca-line-height-tight)`, --_l of `.ca-text-num`
+- `--ca-text-num-size`: `var(--ca-font-size-body2)`, --_s of `.ca-text-num`
+- `--ca-text-num-tracking`: `normal`, --_t of `.ca-text-num`
+- `--ca-text-num-weight`: `var(--ca-font-weight-medium)`, --_w of `.ca-text-num`
+- `--ca-text-title-leading`: `var(--ca-line-height-tight)`, --_l of `.ca-text-title`
+- `--ca-text-title-size`: `var(--ca-font-size-h3)`, --_s of `.ca-text-title`
+- `--ca-text-title-tracking`: `var(--ca-heading-tracking)`, --_t of `.ca-text-title`
+- `--ca-text-title-weight`: `var(--ca-font-weight-heading)`, --_w of `.ca-text-title`
 
 Tokens: `--ca-text-body-leading` `--ca-text-body-tracking` `--ca-text-body-weight` `--ca-text-caption-leading` `--ca-text-caption-tracking` `--ca-text-caption-weight` `--ca-text-heading-leading` `--ca-text-heading-size` `--ca-text-heading-tracking` `--ca-text-heading-weight` `--ca-text-label-leading` `--ca-text-label-weight` `--ca-text-num-leading` `--ca-text-num-size` `--ca-text-num-tracking` `--ca-text-num-weight` `--ca-text-title-leading` `--ca-text-title-size` `--ca-text-title-tracking` `--ca-text-title-weight`

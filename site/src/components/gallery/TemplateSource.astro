@@ -1,0 +1,196 @@
+---
+// The files of a template, all in the HTML: a search engine and an agent read them without running the page.
+import { Button } from "@codeatlasdev/ui";
+import { REPO_URL } from "../../../../packages/ui/src/cli/agent-guide.ts";
+import { byFolder, type SourceFile } from "~/lib/template-source";
+
+const { files, skipped } = Astro.props as { files: SourceFile[]; skipped: string[] };
+const idOf = (path: string) => `file-${path.replace(/^templates\//, "")}`;
+const first = files[0].path.split("/").pop();
+---
+<section aria-labelledby="code" class="src">
+	<h2 id="code">Code</h2>
+	<p>
+		These are the files the live screen runs, {files.length} in all. By hand, copy them into <code>src/</code> and keep their
+		folders, so the imports between them work. Then render <code>{first}</code> from your page{
+			skipped.length ? ", inside TemplateShell.svelte" : ""
+		}.
+	</p>
+	{skipped.length > 0 && (
+		<p>
+			Left out, because your router picks the screen there: {skipped.map((path, i) => (
+				<Fragment>{i > 0 && ", "}<a href={`${REPO_URL}/blob/main/site/src/${path}`}>{path.split("/").pop()}</a></Fragment>
+			))}. They also show which props each screen takes.
+		</p>
+	)}
+	<div class="src__browser">
+		<details class="src__files" open>
+			<summary>File: <span>{first}</span></summary>
+			<nav aria-label="Files">
+				{byFolder(files).map(({ folder, files: list }) => (
+					<p>{folder}/</p>
+					<ul aria-label={folder}>
+						{list.map(({ name, index }) => <li><a href={`#${idOf(files[index].path)}`}>{name}</a></li>)}
+					</ul>
+				))}
+			</nav>
+		</details>
+		<div class="src__view">
+			<div class="src__copy"><Button size="sm" variant="outlined" tone="neutral" data-copy-from="src-0">Copy file</Button></div>
+			{files.map((file, i) => (
+				<section id={idOf(file.path)} aria-label={file.path}>
+					<h3 set:html={file.path.replaceAll("/", "/<wbr>")} />
+					<pre tabindex="0"><code id={`src-${i}`}>{file.code}</code></pre>
+				</section>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	import "~/lib/template-viewer.ts";
+</script>
+
+<style>
+	.src {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ca-space-2);
+		min-width: 0;
+	}
+	p { max-inline-size: var(--ca-measure); }
+	.src__browser {
+		--src-list: 17rem;
+		--src-height: min(42rem, calc(var(--ca-vh) - var(--ca-space-16) * 2));
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ca-space-3);
+		scroll-margin-block-start: var(--ca-space-16);
+	}
+	.src__files,
+	.src__view section {
+		min-width: 0;
+		border: var(--ca-border-width) solid var(--ca-outline-default);
+		border-radius: var(--ca-radius-md);
+	}
+	summary,
+	nav a {
+		min-height: var(--ca-touch-target);
+		align-content: center;
+		overflow-wrap: anywhere;
+	}
+	summary {
+		display: list-item;
+		padding-inline: var(--ca-space-3);
+		color: var(--ca-text-primary);
+	}
+	summary span,
+	nav,
+	h3 {
+		font-family: var(--ca-font-mono);
+		font-size: var(--ca-font-size-body2);
+	}
+	nav {
+		max-block-size: calc(var(--src-height) / 2);
+		overflow: auto;
+		padding: var(--ca-space-2);
+	}
+	nav p {
+		margin: var(--ca-space-2) var(--ca-space-2) 0;
+		color: var(--ca-text-secondary);
+		overflow-wrap: anywhere;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	nav a {
+		display: block;
+		padding-inline: var(--ca-space-4) var(--ca-space-2);
+		border-radius: var(--ca-radius-sm);
+		color: var(--ca-text-primary);
+		text-decoration: none;
+	}
+	nav a:hover,
+	nav a[aria-current] {
+		background: var(--ca-action-hover);
+	}
+	nav a[aria-current] {
+		font-weight: var(--ca-font-weight-bold);
+	}
+	nav a:focus-visible,
+	pre:focus-visible {
+		outline-offset: calc(var(--ca-space-1) * -1);
+	}
+	.src__view {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: var(--ca-space-3);
+		min-width: 0;
+	}
+	/* Copy needs the script, and copies the one file shown. */
+	.src__copy {
+		display: none;
+		position: absolute;
+		inset: var(--ca-space-2) var(--ca-space-2) auto auto;
+	}
+	.src__view section {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		background: var(--ca-surface-sunken, var(--ca-action-hover));
+	}
+	.src__view section[hidden] {
+		display: none;
+	}
+	h3 {
+		margin: 0;
+		padding: var(--ca-space-3);
+		border-block-end: var(--ca-border-width) solid var(--ca-outline-default);
+		color: var(--ca-text-primary);
+		overflow-wrap: anywhere;
+	}
+	pre {
+		flex: 1;
+		min-height: 0;
+		max-height: var(--src-height);
+		overflow: auto;
+		margin: 0;
+		padding: var(--ca-space-4);
+		color: var(--ca-text-primary);
+		font-family: var(--ca-font-mono);
+		font-size: var(--ca-font-size-caption);
+		line-height: var(--ca-code-line-height);
+		tab-size: 2;
+	}
+	code {
+		font-family: var(--ca-font-mono);
+	}
+	/* One file in a box of one height: choosing another never moves the page. */
+	.src__browser[data-ready] .src__copy {
+		display: block;
+	}
+	.src__browser[data-ready] .src__view section {
+		block-size: var(--src-height);
+		/* The address of a file jumps to it: on a phone the picker above it stays in view. */
+		scroll-margin-block-start: calc(var(--ca-space-16) + var(--ca-touch-target) + var(--ca-space-3));
+	}
+	.src__browser[data-ready] h3 {
+		min-height: calc(var(--ca-touch-target) + var(--ca-space-4));
+		padding-inline-end: calc(var(--ca-space-16) * 2);
+		align-content: center;
+	}
+	@media (min-width: 900px) {
+		.src__browser {
+			grid-template-columns: var(--src-list) minmax(0, 1fr);
+			align-items: start;
+		}
+		summary { display: none; }
+		.src__browser[data-ready] .src__view section { scroll-margin-block-start: var(--ca-space-16); }
+		nav { max-block-size: var(--src-height); }
+		.src__browser[data-ready] .src__files { block-size: var(--src-height); }
+	}
+</style>

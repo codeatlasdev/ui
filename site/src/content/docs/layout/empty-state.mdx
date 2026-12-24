@@ -23,6 +23,10 @@ import ScenesSrc from "~/demos/layout/empty-state/Scenes.svelte?raw";
 import SceneSizes from "~/demos/layout/empty-state/SceneSizes.svelte";
 import SceneSizesSrc from "~/demos/layout/empty-state/SceneSizes.svelte?raw";
 
+<Demo title="Basic" description="Icon, title, description and a primary action." src={BasicSrc}><Basic /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { EmptyState, Button } from "@codeatlasdev/ui";
@@ -34,7 +38,6 @@ import SceneSizesSrc from "~/demos/layout/empty-state/SceneSizes.svelte?raw";
 </EmptyState>
 ```
 
-<Demo title="Basic" description="Icon, title, description and a primary action." src={BasicSrc}><Basic /></Demo>
 <Demo title="No results" description="For searches and filters that match nothing." src={NoResultsSrc}><NoResults /></Demo>
 <Demo title="Error or offline" description="Failed network requests and loading errors." src={OfflineSrc}><Offline /></Demo>
 <Demo title="Hero" description="A larger, brand-tinted tile with a glow. On mobile the actions stack full width, so put the primary one first." src={HeroSrc}><Hero /></Demo>

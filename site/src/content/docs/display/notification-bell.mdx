@@ -11,6 +11,10 @@ import DefaultSrc from "~/demos/display/notification-bell/Default.svelte?raw";
 import Controlled from "~/demos/display/notification-bell/Controlled.svelte";
 import ControlledSrc from "~/demos/display/notification-bell/Controlled.svelte?raw";
 
+<Demo title="Default" description={"With notifications and with an empty list."} src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { NotificationBell } from "@codeatlasdev/ui";
@@ -57,7 +61,6 @@ A notification can carry `href` and `icon`. With `href` the row is a link and a 
 
 `loading` shows the loading text; `error={{ onRetry, message? }}` shows an alert with a retry button above any loaded rows (`loading` wins while true); `emptyContent` replaces the empty string. "Clear" shows only when `onClear` is passed. Header actions are small `Button`s. `max` (default 99) caps the badge text as `max+`; the accessible name keeps the real count.
 
-<Demo title="Default" description={"With notifications and with an empty list."} src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Controlled" description={"Mark items as read, mark all as read and clear the list."} src={ControlledSrc}><Controlled client:visible /></Demo>
 
 <Props rows={[

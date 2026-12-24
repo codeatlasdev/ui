@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/setting-item/Basic.svelte";
 import BasicSrc from "~/demos/inputs/setting-item/Basic.svelte?raw";
 
+<Demo title="Switch rows" src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { SettingItem, Switch } from "@codeatlasdev/ui";
@@ -41,8 +45,6 @@ A row with `href` is a link and one with `onclick` is a button. The whole row is
   </SettingItem>
 </SettingGroup>
 ```
-
-<Demo title="Switch rows" src={BasicSrc}><Basic client:visible /></Demo>
 
 `label` and `description` also take a snippet, for a badge or bold text. Its text names the row; put no control in it.
 

@@ -16,21 +16,17 @@
       </KpiGrid>
 
       <Card full>
-        <p class="placeholder">Chart or data table goes here</p>
+        <ul class="orders">
+          <li><span>Priya Raman · Canvas pannier</span><span>$89.00</span></li>
+          <li><span>Marcus Bell · Full service</span><span>$145.00</span></li>
+          <li><span>Inês Duarte · Wheel rebuild</span><span>$212.50</span></li>
+        </ul>
       </Card>
     </Stack>
   </PageShell>
 </Card>
 
 <style>
-  .placeholder {
-    --placeholder-height: 120px;
-    margin: 0;
-    height: var(--placeholder-height);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ca-text-hint);
-    font-size: var(--ca-font-size-body2);
-  }
+  .orders { margin: 0; padding: 0; list-style: none; font-size: var(--ca-font-size-body2); }
+  .orders li { display: flex; justify-content: space-between; gap: var(--ca-space-4); padding-block: var(--ca-space-2); }
 </style>

@@ -23,3 +23,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'children
 Forwards other attributes to `<section>`.
 
 Parts: `ca-form-section` `ca-form-section--grid` `ca-form-section--list` `ca-form-section--nested` `ca-form-section--stack` `ca-form-section__desc` `ca-form-section__fields` `ca-form-section__header` `ca-form-section__title`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-form-section-fields-column-min`: `calc(var(--ca-space-unit) * 65)`, grid-template-columns of `.ca-form-section--grid > .ca-form-section__fields`
+- `--ca-form-section-title-leading`: `1.3`, line-height of `.ca-form-section__title`
+
+Tokens: `--ca-form-section-fields-column-min` `--ca-form-section-title-leading`

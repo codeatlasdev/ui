@@ -1,11 +1,11 @@
 {
-	"summary": "A sheet titled Switch session with a description and a list of eight accounts that close it on click.",
+	"summary": "A card with the current account and a Switch account button that opens a sheet of eight accounts.",
 	"use": "Mobile account or option pickers that slide up and can be dragged down to dismiss.",
 	"spec": [
 		"`<Sheet bind:open title=\"Switch session\" description=\"Choose the active account\">`",
-		"`const accounts` has 8 entries, Account A to Account H, rendered by `{#each accounts as acc}`",
-		"Each item is `<button class=\"item\" onclick={() => (open = false)}>` inside `<Stack gap=\"1\">`",
-		"Trigger is `<Button variant=\"outlined\"` labelled Open sheet"
+		"`const accounts` has 8 business names, rendered by `{#each accounts as acc}`; `active` holds the chosen one",
+		"Each item is `<button class=\"item\"` inside `<Stack gap=\"1\">`; a click sets `active` and closes",
+		"Trigger is `<Button variant=\"outlined\"` labelled Switch account, in a `Card` titled `{active}`"
 	],
 	"tags": ["sheet", "swipe", "bottom-sheet", "account-switcher", "list", "mobile"],
 	"shape": "wide",
@@ -21,7 +21,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Sheet", "Button", "Stack"],
+		"components": ["Sheet", "Button", "Stack", "Card"],
 		"aliases": ["bottom sheet", "swipe to dismiss", "account switcher"],
 		"related": ["095", "090"],
 		"a11y": {

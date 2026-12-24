@@ -4,6 +4,7 @@
   import type { Snippet } from 'svelte';
   import { ChevronDown } from '@lucide/svelte';
   import { createIds, createPresence } from '../../primitives/index.js';
+  import { createMoved } from '../../primitives/moved.js';
   import { ACCORDION_KEY, type AccordionContext } from './Accordion.svelte';
 
   /** Other attributes go to the root `<div>`. */
@@ -23,6 +24,7 @@
   const ids = createIds(uid);
   const open = $derived(accordion.isOpen(value));
   const presence = createPresence(() => open);
+  const moved = createMoved(() => open);
   const dataState = $derived(open ? 'open' : 'closed');
 
   let content = $state<HTMLElement>();
@@ -61,6 +63,7 @@
       role="region"
       aria-labelledby={ids.part('trigger')}
       data-state={dataState}
+      data-moved={moved() ? '' : undefined}
       data-orientation="vertical"
       hidden={!presence.present}
     >
@@ -156,7 +159,7 @@
       animation: ca-accordion-up calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard) both;
     }
 
-    :global(.ca-accordion-item__content[data-state='open']) {
+    :global(.ca-accordion-item__content:where([data-moved])[data-state='open']) {
       animation: ca-accordion-down calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-standard);
     }
 

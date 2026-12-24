@@ -2,13 +2,15 @@
 	import { announce, Button, Chip, CopyButton, ScrollRow, SearchField, SegmentedControl, Sheet, StickyActions } from "@codeatlasdev/ui";
 	import { LayoutGrid, Rows3, SlidersHorizontal, X } from "@lucide/svelte";
 	import { onMount, untrack } from "svelte";
-	import { FILTER_FACETS, type FilterFacet, parseFilters, writeFilters } from "../../../../packages/ui/scripts/index-search";
-	import { AUTO } from "~/lib/gallery-card";
-	import { GalleryState, type GalleryStart } from "./gallery-state.svelte";
+	import { FILTER_FACETS, type FilterFacet, writeFilters } from "../../../../packages/ui/scripts/index-search";
+	import { AUTO, type GalleryStart } from "~/lib/gallery-card";
+	import { keepPlace } from "~/lib/gallery-place";
+	import { openAt } from "./gallery-arrive";
+	import { GalleryState } from "./gallery-state.svelte";
 	import GalleryCard from "./GalleryCard.svelte";
 	import GalleryFilters from "./GalleryFilters.svelte";
 	import { FACET_TITLES, groupLabel, valueLabel } from "./labels";
-	import { copyText, parsePicks, safeCallback } from "./picks";
+	import { copyText, safeCallback } from "./picks";
 
 	let { groups, start }: { groups: string[]; start: GalleryStart } = $props();
 	const g = new GalleryState(untrack(() => start));
@@ -67,25 +69,11 @@
 
 	onMount(async () => {
 		const params = new URLSearchParams(location.search);
-		const d = localStorage.getItem("ca-gallery-density");
-		if (d === "compact" || d === "comfortable") density = d;
+		if (localStorage.getItem("ca-gallery-density") === "compact") density = "compact";
 		callback = safeCallback(params.get("cb"));
 		query = params.get("q") ?? "";
-		const group = params.get("group") ?? "";
-		const asked = parseFilters(params);
-		if (query || groups.includes(group) || Object.keys(asked).length)
-			g.search({ query, filters: asked, group: groups.includes(group) ? group : "all" });
-		const pick = params.get("pick");
-		if (pick) {
-			await g.load();
-			picks = parsePicks(pick, { has: (id) => !!g.card(id) });
-		}
-		const hash = location.hash.match(/^#(\d{3,4}|page-[a-z0-9-]+)$/)?.[1];
-		if (!hash) return;
-		if (!document.getElementById(hash)) await g.reveal(hash);
-		requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ block: "center" }));
+		await openAt(g, params, groups, (ids) => (picks = ids));
 	});
-
 	// Scrolling brings the next cards up to `AUTO`; from there a button does, so the footer can be reached.
 	const byItself = $derived(g.left > 0 && g.cards.length < AUTO && !g.failed);
 	$effect(() => {
@@ -95,18 +83,19 @@
 		io.observe(end);
 		return () => io.disconnect();
 	});
-
 	const densityItems = [
 		{ value: "comfortable" as const, icon: LayoutGrid, "aria-label": "Large cards" },
 		{ value: "compact" as const, icon: Rows3, "aria-label": "Small cards" },
 	];
 </script>
 
+<!-- Closing the filter sheet goes back one history entry, and that entry has the address from before the filter. -->
+<svelte:window onpopstate={syncUrl} />
 <div class="gx" data-density={density}>
 	<header class="gx__head">
-		<h1 class="gx__h1">Components</h1>
+		<h2 class="gx__h1">Demos and whole screens</h2>
 		<p class="gx__lead">
-			{start.total - start.pages} demos and {start.pages} full pages. Open one to resize it and copy its code, or
+			{start.total - start.pages} demos and {start.pages} whole screens. Open one to resize it and copy its code, or
 			tick several and hand the list to your AI.
 		</p>
 	</header>
@@ -139,7 +128,7 @@
 
 		<section class="gx__main" aria-label="Results" aria-busy={g.waiting}>
 			<div class="gx__status">
-				<p class="gx__count"><strong>{g.total}</strong> of {start.total}</p>
+				<p class="gx__count"><strong>{g.total}</strong> of {start.total} demos and screens</p>
 				{#each FILTER_FACETS as facet (facet)}
 					{#each filters[facet] ?? [] as value (value)}
 						<Chip size="sm" deletable label={`${FACET_TITLES[facet]}: ${valueLabel(facet, value)}`} ondelete={() => toggleValue(facet, value)} />
@@ -156,7 +145,12 @@
 			{#if g.total}
 				<ul class="gx__grid">
 					{#each g.cards as card (card.id)}
-						<GalleryCard {card} picked={picks.includes(card.id)} onpick={toggle} />
+						<GalleryCard
+							{card}
+							picked={picks.includes(card.id)}
+							onpick={toggle}
+							onopen={(el) => keepPlace(el, g.from, g.cards.length)}
+						/>
 					{/each}
 				</ul>
 				<div class="gx__more" bind:this={end}>
@@ -220,11 +214,10 @@
 		display: grid;
 		gap: var(--ca-space-2);
 	}
-	.gx__head > :global(:not(nav)) { max-width: 52rem; }
-	.gx__head > :global(nav) { margin-block-start: var(--ca-space-3); }
+	.gx__head > * { max-width: 52rem; }
 	.gx__h1 {
 		margin: 0;
-		font-size: var(--ca-font-size-h1);
+		font-size: var(--ca-font-size-h4);
 		line-height: var(--ca-line-height-tight);
 		text-wrap: balance;
 	}

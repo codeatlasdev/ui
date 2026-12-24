@@ -1,21 +1,28 @@
 <script lang="ts">
-  import { Sheet, Button, Stack } from '@codeatlasdev/ui';
+  import { Sheet, Button, Stack, Card } from '@codeatlasdev/ui';
 
   let open = $state(false);
-  const accounts = ['Account A', 'Account B', 'Account C', 'Account D', 'Account E', 'Account F', 'Account G', 'Account H'];
+  const accounts = ['Harbour Cycles', 'North Bakery', 'Fern Florist', 'Quay Couriers', 'Mill Street Café', 'Oak Dental', 'Pier Books', 'Tide Surf School'];
+  let active = $state(accounts[0]);
 </script>
 
-<Button variant="outlined" onclick={() => (open = true)}>Open sheet</Button>
+<div class="current">
+  <Card title={active} headingLevel={3}>
+    <p>You see this shop's orders and customers.</p>
+    <Button variant="outlined" onclick={() => (open = true)}>Switch account</Button>
+  </Card>
+</div>
 
 <Sheet bind:open title="Switch session" description="Choose the active account">
   <Stack gap="1">
     {#each accounts as acc}
-      <button class="item" onclick={() => (open = false)}>{acc}</button>
+      <button class="item" onclick={() => ((active = acc), (open = false))}>{acc}</button>
     {/each}
   </Stack>
 </Sheet>
 
 <style>
+  .current { max-inline-size: 24rem; margin-inline: auto; }
   .item {
     display: flex;
     align-items: center;

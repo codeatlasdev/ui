@@ -1,0 +1,22 @@
+---
+title: Component tests
+description: Render a component in bun test with one preload line.
+keywords: ["testing", "component tests", "bun test"]
+group: Getting started
+order: 8
+---
+
+One preload line gives a DOM (happy-dom, `bun add -d @happy-dom/global-registrator`), compiles `.svelte` and `.svelte.ts` for the client and empties the page after each test. Bun's own `fetch` and `Request` stay in place.
+
+```toml
+# bunfig.toml
+[test]
+preload = ["@codeatlasdev/ui/testing/bun"]
+```
+
+```ts
+import { render } from "@codeatlasdev/ui/testing/render";
+import OrderRow from "./OrderRow.svelte";
+
+const { container } = render(OrderRow, { id: 1 });
+```

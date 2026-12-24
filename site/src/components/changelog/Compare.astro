@@ -33,7 +33,7 @@ const { id, beforeLabel = "Before", afterLabel = "After", caption } = Astro.prop
 			<div class="cmp__body"><slot name="after" /></div>
 		</section>
 	</div>
-	{caption && <figcaption class="cmp__cap sk-caption">{caption}</figcaption>}
+	{caption && <figcaption class="cmp__cap caption">{caption}</figcaption>}
 </figure>
 
 <style is:global>

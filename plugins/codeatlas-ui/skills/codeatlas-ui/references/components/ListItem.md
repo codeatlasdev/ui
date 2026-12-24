@@ -30,7 +30,15 @@ Parts: `ca-list-item` `ca-list-item--press` `ca-list-item__actions` `ca-list-ite
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-list-item-min-height` `--ca-list-item-px` `--ca-list-item-py` `--ca-semantic-error-fg` `--ca-semantic-info-fg` `--ca-semantic-success-fg` `--ca-semantic-warning-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-list-item-min-height`: `var(--ca-space-12)`, min-height of `.ca-list-item`
+- `--ca-list-item-px`: `var(--ca-space-3)`, padding of `.ca-list-item`
+- `--ca-list-item-py`: `var(--ca-space-2-5)`, padding of `.ca-list-item`
+- `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, color of `[data-tone='error'] .ca-list-item__value`
+- `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))`, color of `[data-tone='info'] .ca-list-item__value`
+- `--ca-semantic-success-fg`: `color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))`, color of `[data-tone='success'] .ca-list-item__value`
+- `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))`, color of `[data-tone='warning'] .ca-list-item__value`
 
 Data attributes: `data-current`, `data-tone` (`error` `info` `success` `warning`)
 

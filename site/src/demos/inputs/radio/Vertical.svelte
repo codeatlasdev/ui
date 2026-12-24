@@ -1,17 +1,17 @@
 <script lang="ts">
   import { RadioGroup } from '@codeatlasdev/ui';
 
-  let fruit = $state('apple');
+  let delivery = $state('pickup');
 
-  const fruits = [
-    { value: 'apple', label: 'Apple' },
-    { value: 'banana', label: 'Banana' },
-    { value: 'cherry', label: 'Cherry' },
+  const options = [
+    { value: 'pickup', label: 'Pick up at the shop' },
+    { value: 'courier', label: 'Bike courier, same day' },
+    { value: 'post', label: 'Post, 3 to 5 days' },
   ];
 </script>
 
-<RadioGroup items={fruits} bind:value={fruit} />
-<p class="out">Selected: <code>{fruit}</code></p>
+<RadioGroup items={options} bind:value={delivery} />
+<p class="out">Selected: <code>{delivery}</code></p>
 
 <style>
   .out {

@@ -1,8 +1,8 @@
 Use @codeatlasdev/ui demo #059 "Basic" (inputs/theme-toggle).
-What it shows: Theme toggle button rendered inside a rail container. When to use: Letting users switch between light and dark appearance from a sidebar or header.
+What it shows: A theme toggle at the end of an Appearance settings row. When to use: Letting users switch between light and dark appearance from a sidebar or header.
 Spec:
 - `<ThemeToggle />` with no props
-- Wrapped in `<div class="rail">`
+- A `.row` with a label and a short hint before the toggle
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

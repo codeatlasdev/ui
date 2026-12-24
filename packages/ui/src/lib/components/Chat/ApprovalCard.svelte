@@ -159,7 +159,7 @@
     .ca-approval__summary { margin: 0; font-weight: var(--ca-font-weight-semibold); overflow-wrap: anywhere; }
     .ca-approval__details { display: grid; gap: var(--ca-space-1); margin: 0; }
     .ca-approval__details > div { display: flex; flex-wrap: wrap; gap: var(--ca-space-0-5) var(--ca-space-2); }
-    .ca-approval__details dt { color: var(--ca-text-secondary); min-inline-size: 5rem; }
+    .ca-approval__details dt { color: var(--ca-text-secondary); min-inline-size: var(--ca-approval-details-min-width, 5rem); }
     .ca-approval__details dd { margin: 0; overflow-wrap: anywhere; }
     .ca-approval__actions { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
     .ca-approval__reason { margin: 0; color: var(--ca-text-secondary); }

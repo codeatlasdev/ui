@@ -19,6 +19,10 @@ import SparklineSrc from "~/demos/layout/kpi-card/Sparkline.svelte?raw";
 import IconTile from "~/demos/layout/kpi-card/IconTile.svelte";
 import IconTileSrc from "~/demos/layout/kpi-card/IconTile.svelte?raw";
 
+<Demo title="Basic metrics" src={MetricsSrc}><Metrics /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { KpiCard } from "@codeatlasdev/ui";
@@ -32,7 +36,6 @@ A `KpiCard` is a [Stat](/docs/layout/stat/) inside a Card. For a plain number in
 
 Put several cards in a [KpiGrid](/docs/layout/kpi-grid/) so a row never ends on an empty cell.
 
-<Demo title="Basic metrics" src={MetricsSrc}><Metrics /></Demo>
 <Demo title="Without trend" description="Omit trend and the indicator disappears." src={NoTrendSrc}><NoTrend /></Demo>
 <Demo title="Negative trend" description={"A falling number that is good news: trendTone=\"positive-down\"."} src={NegativeTrendSrc}><NegativeTrend /></Demo>
 <Demo title="Sparkline" description="An icon and a recent-history chart in the same tile: the chart snippet takes a Sparkline." src={SparklineSrc}><SparklineDemo /></Demo>

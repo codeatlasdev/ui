@@ -10,9 +10,9 @@ export const coffeeMonths = (id: CoffeeId) =>
 /** Kilos one cafe took per month. */
 export const cafeMonths = (c: Cafe) => Object.values(c.sold).reduce(add, zero());
 
-const SEP = 5;
-export const septemberKg = coffees.reduce((sum, c) => sum + coffeeMonths(c.id)[SEP], 0);
-export const septemberSales = coffees.reduce(
-	(sum, c) => sum + coffeeMonths(c.id)[SEP] * coffee(c.id).price,
+const THIS_MONTH = 5;
+export const monthKg = coffees.reduce((sum, c) => sum + coffeeMonths(c.id)[THIS_MONTH], 0);
+export const monthSales = coffees.reduce(
+	(sum, c) => sum + coffeeMonths(c.id)[THIS_MONTH] * coffee(c.id).price,
 	0
 );

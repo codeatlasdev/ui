@@ -8,6 +8,10 @@ import Props from "~/components/docs/Props.astro";
 import Boot from "~/demos/feedback/splash-screen/Boot.svelte";
 import BootSrc from "~/demos/feedback/splash-screen/Boot.svelte?raw";
 
+<Demo title="Boot" description="At least 800 ms, then waits for the 1.2 s fake load." src={BootSrc}><Boot client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { SplashScreen } from "@codeatlasdev/ui";
@@ -31,8 +35,6 @@ A `role="status"` region named "Loading…". It leaves once `ready` is true **an
 With `target` (a selector; put `data-ca-mark-target` on the logo of the shell), the logo flies to the **first visible** match over `flightMs` (420 ms, `cubic-bezier(.22,.9,.2,1)`, centre on centre) while the background fades. A match hidden by CSS is skipped, and the chosen one is invisible until the logo lands, so only one mark shows. No visible target, or `prefers-reduced-motion: reduce`, and the splash fades in 180 ms with no transform; under reduced motion without a `target` it is skipped as before. It waits for `ready`, `routeReady` and `minDuration`, and once it is gone it stays gone: a route change or `ready` flipping back never brings it back, and the node is never remounted.
 
 `seeded`, or `<html data-ca-seeded>` (written before the first paint by `seededHead()` from `/kit` or `restoreUser()` from `/state`), means the session is remembered: nothing renders and `ondone` fires at once. With the prop the server renders no node either; with the attribute the server node stays and is removed after hydration (`seededHead()` also hides it from the first paint). The background is `--ca-canvas` when the theme sets `canvas`.
-
-<Demo title="Boot" description="At least 800 ms, then waits for the 1.2 s fake load." src={BootSrc}><Boot client:visible /></Demo>
 
 <Props for="SplashScreen" rows={[
   { name: "logo", type: "Snippet", default: "undefined", description: "Brand mark in the middle." },

@@ -14,6 +14,7 @@ import { guardSource } from "../../src/cli/ui-guard.ts";
  */
 const CLEAN = [
 	"App shell",
+	"Customers page",
 	"List page",
 	"Form page",
 	"Settings page",
@@ -36,6 +37,7 @@ const LANDING = join(DOCS, "landing-page-recipe.mdx");
 // The niche recipes live on their own pages (#1502) and stay under the same lint.
 const RECIPE_FILES = [
 	RECIPES,
+	join(DOCS, "customers-page-recipe.mdx"),
 	join(DOCS, "admin-list-recipe.mdx"),
 	join(DOCS, "map-page-recipe.mdx"),
 	LANDING,
@@ -119,6 +121,15 @@ describe("the Screen recipes pass the UI guard as they are (#2474)", () => {
 			return css.split("\n").filter((l) => l.trim()).length > 5;
 		});
 		expect(long.map((r) => r.name)).toEqual([]);
+	});
+});
+
+// Pasted first, then kept: once the recipes are in the app, `check` reports any literal text left in it.
+describe("the installation Verify page passes the UI guard", () => {
+	it("has no literal text in its template", () => {
+		const doc = readFileSync(join(DOCS, "installation.mdx"), "utf8");
+		const [verify] = svelteBlocks(doc.slice(doc.indexOf("## Verify")));
+		expect(findings(verify)).toEqual([]);
 	});
 });
 

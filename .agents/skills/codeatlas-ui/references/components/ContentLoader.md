@@ -23,7 +23,9 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-content-loader` `ca-content-loader__content`
 
-Variables: `--ca-content-loader-min`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-content-loader-min`: `0`, min-block-size of `.ca-content-loader`
 
 Data attributes: `data-state` (`visible`)
 

@@ -36,7 +36,8 @@ describe("dead-area (#2239)", () => {
 	it("reports a two-row list with nothing under it, with the hole's rectangle", async () => {
 		show(list);
 		const [f] = await measureEmptiness(window);
-		expect(f).toMatchObject({ detector: "dead-area", severity: "error" });
+		// A three-row list and an unfinished screen leave the same hole: it says where to look, it does not call it broken.
+		expect(f).toMatchObject({ detector: "dead-area", severity: "warn" });
 		expect(f.rect).toMatchObject({ x: 260, width: 1312 });
 		expect(f.rect?.y).toBeGreaterThanOrEqual(230);
 	});

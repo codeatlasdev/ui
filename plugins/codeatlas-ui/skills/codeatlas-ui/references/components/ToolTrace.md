@@ -24,6 +24,11 @@ Parts: `ca-tooltrace` `ca-tooltrace__chevron` `ca-tooltrace__current` `ca-tooltr
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-tooltrace-accent`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-tooltrace-accent`: `var(--ca-text-secondary)`, set on `.ca-tooltrace`
+- `--ca-tooltrace-current-basis`: `10rem`, flex of `.ca-tooltrace__current`
 
 Data attributes: `data-state` (`awaiting_approval` `done` `error` `running`)
+
+Tokens: `--ca-tooltrace-current-basis`

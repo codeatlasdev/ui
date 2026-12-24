@@ -6,9 +6,9 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { RECIPE_PAGES } from "../../scripts/ai-entry.ts";
 import { buildManifest } from "../../scripts/build-manifest.ts";
 import { extractSamples } from "../../scripts/check-docs-samples.ts";
+import { RECIPE_PAGES } from "../../scripts/recipes.ts";
 
 const DOCS = join(import.meta.dir, "../../../../site/src/content/docs/getting-started");
 const page = (name: string) => readFileSync(join(DOCS, `${name}.mdx`), "utf8");

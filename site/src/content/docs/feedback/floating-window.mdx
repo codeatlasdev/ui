@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Assistant from "~/demos/feedback/floating-window/Assistant.svelte";
 import AssistantSrc from "~/demos/feedback/floating-window/Assistant.svelte?raw";
 
+<Demo title="Assistant window" description="Drag, dock, resize, expand and minimize." src={AssistantSrc}><Assistant client:visible /></Demo>
+
+## Usage
+
 A window the user keeps beside their work: the page behind it stays usable. For a panel that takes over, use [Drawer](/docs/feedback/drawer/) or [Dialog](/docs/feedback/dialog/).
 
 ```svelte
@@ -19,8 +23,6 @@ A window the user keeps beside their work: the page behind it stays usable. For 
 
 <FloatingWindow bind:rect title="Assistant" onrectchange={(r, final) => final && save(r)}>…</FloatingWindow>
 ```
-
-<Demo title="Assistant window" description="Drag, dock, resize, expand and minimize." src={AssistantSrc}><Assistant client:visible /></Demo>
 
 Drag the header to move it. Within 24px of a side or a corner a preview shows where it docks (half or a quarter of the viewport); release to dock. Edges and corners resize it. From the keyboard, with focus on one of its controls, Alt and the arrows move it by 16px and Alt, Shift and the arrows resize it; a text field keeps those keys. The rect always stays inside the viewport, also after the viewport shrinks.
 

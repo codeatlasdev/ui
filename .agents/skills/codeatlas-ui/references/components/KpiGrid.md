@@ -24,6 +24,16 @@ Forwards other attributes to its root element or `<div>`.
 
 Parts: `ca-card` `ca-kpi` `ca-kpi-grid` `ca-kpi-grid--dense` `ca-kpi-grid--strip` `ca-kpi-grid__grid`
 
-Variables: `--ca-card-radius` `--ca-card-shadow` `--ca-kpi-grid-min` `--ca-stat-gap` `--ca-stat-value-size`
+Variables: `--ca-kpi-grid-min`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-card-radius`: `0`, set on `.ca-kpi-grid--strip .ca-kpi-grid__grid > .ca-card`
+- `--ca-card-shadow`: `none`, set on `.ca-kpi-grid--strip .ca-kpi-grid__grid > .ca-card`
+- `--ca-kpi-grid-grid-column-min`: `10rem`, grid-template-columns of `.ca-kpi-grid__grid[data-auto]:has(> :nth-child(13))`
+- `--ca-stat-gap`: `var(--ca-space-1)`, set on `.ca-kpi-grid--strip .ca-kpi-grid__grid > .ca-kpi .ca-stat`
+- `--ca-stat-value-size`: `var(--ca-font-size-h4)`, set on `.ca-kpi-grid__grid > .ca-kpi .ca-stat`
 
 Data attributes: `data-auto`, `data-min`
+
+Tokens: `--ca-kpi-grid-grid-column-min`

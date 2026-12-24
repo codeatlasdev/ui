@@ -26,7 +26,20 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-seg` `ca-seg--md` `ca-seg--sm` `ca-seg__item` `ca-seg__thumb`
 
-Variables: `--ca-calm` `--ca-seg-brand` `--ca-seg-gap` `--ca-seg-item-font-size` `--ca-seg-item-line-height` `--ca-seg-item-padding-x` `--ca-seg-md-item-font-size` `--ca-seg-md-item-line-height` `--ca-seg-md-item-padding-x` `--ca-seg-sm-item-font-size` `--ca-seg-sm-item-line-height` `--ca-seg-sm-item-padding-x`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, box-shadow of `.ca-seg__thumb`
+- `--ca-seg-brand`: `calc(100% - var(--ca-calm, 0%))`, box-shadow of `.ca-seg__thumb`
+- `--ca-seg-gap`: `0px`, column-gap of `.ca-seg`
+- `--ca-seg-item-font-size`: `var(--ca-font-size-caption)`, font-size of `.ca-seg--sm .ca-seg__item`
+- `--ca-seg-item-line-height`: `inherit`, line-height of `.ca-seg--sm .ca-seg__item`
+- `--ca-seg-item-padding-x`: `var(--ca-space-3)`, padding of `.ca-seg--sm .ca-seg__item`
+- `--ca-seg-md-item-font-size`: `var(--ca-seg-item-font-size, var(--ca-font-size-body2))`, font-size of `.ca-seg--md .ca-seg__item`
+- `--ca-seg-md-item-line-height`: `var(--ca-seg-item-line-height, inherit)`, line-height of `.ca-seg--md .ca-seg__item`
+- `--ca-seg-md-item-padding-x`: `var(--ca-seg-item-padding-x, var(--ca-space-4))`, padding of `.ca-seg--md .ca-seg__item`
+- `--ca-seg-sm-item-font-size`: `var(--ca-seg-item-font-size, var(--ca-font-size-caption))`, font-size of `.ca-seg--sm .ca-seg__item`
+- `--ca-seg-sm-item-line-height`: `var(--ca-seg-item-line-height, inherit)`, line-height of `.ca-seg--sm .ca-seg__item`
+- `--ca-seg-sm-item-padding-x`: `var(--ca-seg-item-padding-x, var(--ca-space-3))`, padding of `.ca-seg--sm .ca-seg__item`
 
 Data attributes: `data-fullwidth`, `data-no-motion`, `data-sizing` (`auto`), `data-stacked`, `data-state` (`on`)
 

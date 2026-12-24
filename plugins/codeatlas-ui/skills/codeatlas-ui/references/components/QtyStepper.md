@@ -24,6 +24,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-qty` `ca-qty__btn` `ca-qty__input`
 
-Variables: `--ca-qty-height`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-qty-height`: `var(--ca-control-height)`, set on `.ca-qty`
+- `--ca-qty-input-width`: `3.5rem`, inline-size of `.ca-qty__input`
+- `--ca-qty-opacity`: `0.6`, opacity of `.ca-qty[data-disabled]`
 
 Data attributes: `data-disabled`, `data-limit`, `data-size` (`sm`)
+
+Tokens: `--ca-qty-input-width` `--ca-qty-opacity`

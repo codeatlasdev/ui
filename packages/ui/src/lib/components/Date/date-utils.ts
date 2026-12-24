@@ -175,20 +175,19 @@ export function weekdayLabels(month: Month, locale: string): string[] {
 	return (month.weeks[0] ?? []).map((d) => f.format(toJsDate(d)));
 }
 
-/** "março de 2026" / "março - abril 2026" — same shape the previous heading used. */
+/** "Março de 2026" / "Março - abril 2026": only the first letter is raised, never each word. */
 export function headingFor(months: Month[], locale: string): string {
 	if (!months.length) return "";
 	const first = toJsDate(months[0].value);
-	if (months.length === 1) {
-		return new DateFormatter(locale, { month: "long", year: "numeric" }).format(first);
-	}
 	const last = toJsDate(months[months.length - 1].value);
 	const mf = new DateFormatter(locale, { month: "long" });
 	const yf = new DateFormatter(locale, { year: "numeric" });
 	const [fy, ly] = [yf.format(first), yf.format(last)];
-	return fy === ly
-		? `${mf.format(first)} - ${mf.format(last)} ${ly}`
-		: `${mf.format(first)} ${fy} - ${mf.format(last)} ${ly}`;
+	const text =
+		months.length === 1
+			? new DateFormatter(locale, { month: "long", year: "numeric" }).format(first)
+			: `${mf.format(first)}${fy === ly ? "" : ` ${fy}`} - ${mf.format(last)} ${ly}`;
+	return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
 /** Accessible name of a day button: "segunda-feira, 23 de fevereiro de 2026". */

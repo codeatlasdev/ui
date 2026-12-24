@@ -1,0 +1,82 @@
+/* The layout of the Theme Studio (ThemeStudio.svelte): the preview, with a rail beside it on a wide
+   screen and a dock over it on a phone. It is exactly the viewport below the site header. */
+.ts-studio {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  block-size: calc(
+    var(--ca-vh) - var(--ts-top, calc(var(--ca-docs-header-h) + var(--ca-safe-top) + var(--ca-border-width)))
+  );
+  --ca-studio-dock-height: 11.5rem;
+}
+/* The studio starts right under the header. `:has` so the rule leaves with the page. */
+:root:has(.ts-studio) { --ca-docs-main-pt: 0px; }
+.ts-rail { display: none; }
+.ts-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ts-main__screen {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  /* The dock floats over the end of the preview: the last row scrolls clear of it. */
+  padding-block-end: calc(var(--ca-studio-dock-height) + var(--ca-safe-bottom));
+}
+@media (min-width: 900px) {
+  .ts-studio { grid-template-columns: 24rem minmax(0, 1fr); }
+  .ts-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-3);
+    min-height: 0;
+    overflow: hidden auto;
+    padding: var(--ca-space-3);
+    border-inline-end: var(--ca-border-width) solid var(--ca-outline-subtle);
+  }
+  .ts-main__screen { padding: 0 var(--ca-space-3) var(--ca-space-3); }
+}
+
+/* The sheets keep the preview in sight: short, and with no scrim over it. */
+@media (max-width: 899.98px) {
+  dialog.ca-sheet.ts-sheet--tool { --ca-sheet-max-height: calc(var(--ca-vh) * 0.5); }
+}
+dialog.ca-sheet.ts-sheet--tool { --ca-scrim-blur: 0px; }
+dialog.ca-sheet.ts-sheet--tool::backdrop { background: transparent; }
+
+/* What the panels share: a stack of fields, each a label over its control. */
+.ts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-space-4);
+  min-width: 0;
+}
+.ts-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-space-2);
+  min-width: 0;
+}
+.ts-label {
+  margin: 0;
+  font-size: var(--ca-font-size-label);
+  font-weight: var(--ca-font-weight-medium);
+  color: var(--ca-text-primary);
+}
+/* A titled section of a panel: a heading (or an overline) over a column of rows. */
+.ts-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-space-3);
+  min-width: 0;
+}
+.ts-heading {
+  margin: 0;
+  font-size: var(--ca-font-size-body2);
+  font-weight: var(--ca-font-weight-semibold);
+  color: var(--ca-text-primary);
+}
+.ts-sub {
+  margin: 0;
+  font-size: var(--ca-font-size-caption);
+  font-weight: var(--ca-font-weight-semibold);
+  color: var(--ca-text-secondary);
+}

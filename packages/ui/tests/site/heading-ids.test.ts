@@ -5,7 +5,14 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { demoTitles, headingId, slugOf, startPage } from "../../../../site/src/lib/heading-ids.ts";
+import {
+	demoTitles,
+	headingId,
+	propsTitle,
+	slugOf,
+	startPage,
+	tocOf,
+} from "../../../../site/src/lib/heading-ids.ts";
 
 describe("heading ids", () => {
 	it("numbers the repeated <Props> titles of one page", () => {
@@ -60,5 +67,56 @@ describe("docs sources", () => {
 					clashes.push(`${f.slice(root.length)}: ${m[1]}`);
 		}
 		expect(clashes).toEqual([]);
+	});
+});
+
+describe("the index of a page (#2775)", () => {
+	const body = [
+		'<Demo title="A bar `chart`" src={A}><A /></Demo>',
+		"## Usage",
+		'```svelte\n<Demo title="Not on the page" />\n```',
+		"### Colours",
+		"#### Too deep",
+		'<Demo\n\ttitle="Usage"\n\tstage\n>',
+		'<Props for="BarChart" rows={[]} />',
+		'<Props for="Legend" title="Legend props" rows={[]} />',
+		"<Props rows={[]} />",
+	].join("\n\n");
+	const headings = [
+		{ slug: "usage-1", text: "Usage", depth: 2 },
+		{ slug: "colours", text: "Colours", depth: 3 },
+		{ slug: "too-deep", text: "Too deep", depth: 4 },
+	];
+
+	it("lists demos and props tables with the headings, in the order of the page", () => {
+		expect(tocOf(headings, body).map((h) => `${h.depth} ${h.text} #${h.id}`)).toEqual([
+			"2 A bar chart #a-bar-chart",
+			"2 Usage #usage-1",
+			"3 Colours #colours",
+			"2 Usage #usage",
+			"2 BarChart props #props",
+			"2 Legend props #legend-props",
+			"2 Props #props-1",
+		]);
+	});
+
+	it("names a props table after its component, and never by a list of them", () => {
+		expect(propsTitle(undefined, "MapStage")).toBe("MapStage props");
+		expect(propsTitle(undefined, "Tabs, TabsList")).toBe("Tabs and TabsList props");
+		expect(propsTitle(undefined, "Tabs, TabsList, TabsTrigger")).toBe("Props");
+		expect(propsTitle("Options", "useUrlState")).toBe("Options");
+	});
+
+	it("gives the ids the page will have", () => {
+		const toc = tocOf(headings, body);
+		startPage(
+			"/p/",
+			headings.map((h) => h.slug),
+			body
+		);
+		const demos = ["A bar `chart`", "Usage"].map((title) => headingId("/p/", title, true));
+		const props = ["Props", "Legend props", "Props"].map((title) => headingId("/p/", title));
+		const own = new Set(headings.map((h) => h.slug));
+		expect(toc.map((h) => h.id).filter((id) => !own.has(id))).toEqual([...demos, ...props]);
 	});
 });

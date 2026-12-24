@@ -245,7 +245,7 @@
 
     .ca-bubble__sender {
       font-size: var(--ca-font-size-caption);
-      font-weight: 600;
+      font-weight: var(--ca-font-weight-semibold);
       color: var(--ca-brand-text);
     }
     .ca-bubble__body {
@@ -294,8 +294,8 @@
     .ca-bubble__status--read { color: var(--ca-semantic-info); }
     .ca-bubble__status--failed {
       justify-content: center;
-      inline-size: 1.25rem;
-      block-size: 1.25rem;
+      inline-size: var(--ca-bubble-status-failed-size, 1.25rem);
+      block-size: var(--ca-bubble-status-failed-size, 1.25rem);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-semantic-error-fill);
       color: var(--ca-semantic-error-contrast);
@@ -319,7 +319,7 @@
       color: var(--ca-text-primary);
       box-shadow: inset 0 0 0 1px var(--ca-outline-default);
       font-size: var(--ca-font-size-caption);
-      line-height: 1.5rem;
+      line-height: var(--ca-bubble-reaction-leading, 1.5rem);
     }
     .ca-bubble__reaction--mine {
       box-shadow: inset 0 0 0 1px var(--ca-brand-main);

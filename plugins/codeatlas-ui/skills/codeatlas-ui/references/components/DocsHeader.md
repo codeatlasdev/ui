@@ -10,18 +10,28 @@ The installed package outranks this file: `get_component("DocsHeader")` (MCP) an
 | `sections` | `DocsSection[]` |  | The tabs. In the phone menu of a page with no `groups` each shows its `icon` and `description` too. |
 | `active?` | `string` |  | `id` of the current section. |
 | `groups?` | `DocsNavGroup[]` | `[]` | Sidebar tree of the current section, shown in the phone menu. |
+| `collapsibleNav?` | `boolean` | `false` | Folds the groups of the phone menu, all but the one of the current page (see `DocsShell`). |
 | `pathname` | `string` |  | Current pathname, to mark the current page in the phone menu tree. |
 | `searchIndex` | `DocsSearchEntry[] \| (() => Promise<DocsSearchEntry[]>)` |  |  |
 | `onnavigate` | `(href: string) => void` |  |  |
 | `brandHref?` | `string` | `'/'` | Link target of the brand (default "/"). |
 | `brandLabel?` | `string` |  |  |
+| `searchText?` | `{ placeholder?: string; hint?: string }` |  | Words of the search box and of its empty state, about what your pages hold. |
 
 Snippets: `brand`: Brand mark + name inside the header link.; `actions`: Extra header actions on the right (e.g. a GitHub link). Keep to 1–2 icon buttons.; `menuFooter`: Content below the sidebar tree inside the mobile Sheet (e.g. external links).
 
 Parts: `ca-docs-actions` `ca-docs-brand` `ca-docs-header` `ca-docs-header__inner` `ca-docs-icon` `ca-docs-menu` `ca-docs-search-btn` `ca-docs-search-btn__label` `ca-docs-section` `ca-docs-sections` `ca-docs-spacer` `ca-docs-theme` `ca-rail-btn`
 
-Variables: `--ca-docs-gutter` `--ca-docs-header-h` `--ca-docs-max-w` `--ca-docs-section-px`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, background of `.ca-docs-section::after`
+- `--ca-docs-gutter`: `var(--ca-space-5)`, set on `:root`
+- `--ca-docs-header-h`: `max(56px, 3.5rem)`, set on `:root`
+- `--ca-docs-max-w`: `1440px`, set on `:root`
+- `--ca-docs-search-btn-min-width`: `18rem`, min-width of `.ca-docs-search-btn`
+- `--ca-docs-section-px`: `var(--ca-space-2)`, padding of `.ca-docs-section`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-docs-section::after`
 
 Data attributes: `data-compact`
 
-Tokens: `--ca-docs-section-px`
+Tokens: `--ca-docs-search-btn-min-width` `--ca-docs-section-px`

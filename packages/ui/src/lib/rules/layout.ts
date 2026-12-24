@@ -163,11 +163,11 @@ export const layout: RuleTopic = {
 			title: "The first desktop screen has no large empty rectangle",
 			check:
 				"From 900 px of width, the largest empty rectangle of the first screen covers at most a third of it (a form: half). A short centred message passes; a region blank by nature declares `data-ca-surface`.",
-			why: "A large void makes the page look unfinished.",
+			why: "A large void can look unfinished.",
 			fix: "A preview or help in the `aside`; two thin tabs made one; the next step under a short list; an `EmptyState` with a `scene`; the detail beside the list (`MasterDetail`). Never centre or stretch.",
 			strength: "heuristic",
 			sources: [],
-			severity: "error",
+			severity: "warn",
 			checkable: "dom",
 			detector: "dead-area",
 		},
@@ -176,7 +176,7 @@ export const layout: RuleTopic = {
 			title: "An app screen is at most 2.5 screens tall",
 			check:
 				"The page is no taller than 2.5 screens. A page made to be read (an `article`, `.ca-prose`, a page with a site footer) may be longer.",
-			why: "A very long page hides what matters: people give up scrolling before they find it.",
+			why: "People give up scrolling before they find what matters.",
 			fix: "Put secondary sections in `Tabs` or `Collapsible`, and cap long lists.",
 			strength: "heuristic",
 			sources: [],

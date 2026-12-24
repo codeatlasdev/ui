@@ -47,7 +47,7 @@
       inset-inline: 0;
       /* --ca-strip-h is a percent of the bar's side; a value above zero is never thinner than a hairline. */
       min-height: var(--ca-space-0-5);
-      animation: ca-strip-grow calc(400ms * var(--ca-motion-scale, 1)) var(--ca-ease-decelerate) both;
+      animation: ca-strip-grow calc(var(--ca-activity-strip-bar-duration, 400ms) * var(--ca-motion-scale, 1)) var(--ca-ease-decelerate) both;
     }
     .ca-activity-strip__bar--a {
       bottom: calc((100 - var(--ca-strip-axis, 50)) * 1%);

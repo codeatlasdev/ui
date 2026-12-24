@@ -124,13 +124,13 @@
       gap: var(--ca-space-2);
       inline-size: 100%;
       /* Fixed height: a card around the stage must not jump when the buttons appear. */
-      min-block-size: 14rem;
+      min-block-size: var(--ca-motion-stage-min-height, 14rem);
     }
     .ca-motion-stage__canvas {
       display: grid;
       flex: 1;
       place-items: center;
-      min-block-size: 10rem;
+      min-block-size: var(--ca-motion-stage-canvas-min-height, 10rem);
     }
     .ca-motion-stage__bar {
       display: flex;

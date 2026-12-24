@@ -42,7 +42,33 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-field-optional` `ca-nf` `ca-nf--disabled` `ca-nf--lg` `ca-nf--sm` `ca-nf__btn` `ca-nf__hint` `ca-nf__hint--error` `ca-nf__input` `ca-nf__label` `ca-nf__req` `ca-nf__row` `ca-nf__suffix` `ca-nf__wrap`
 
-Variables: `--ca-field-border-width` `--ca-field-height-lg` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-nf-gap` `--ca-nf-hint-leading` `--ca-nf-hint-tracking` `--ca-nf-label-line-height` `--ca-nf-label-tracking` `--ca-nf-letter-spacing` `--ca-nf-line-height` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-height-lg`: `var(--ca-control-height-lg)`, height of `.ca-nf--lg .ca-nf__wrap`
+- `--ca-field-hint-color`: `var(--ca-text-secondary)`, color of `.ca-nf__hint`
+- `--ca-field-hint-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-nf__hint`
+- `--ca-field-hint-tracking`: `inherit`, letter-spacing of `.ca-nf__hint`
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-nf__label`
+- `--ca-field-label-tracking`: `inherit`, letter-spacing of `.ca-nf__label`
+- `--ca-field-min-width`: `0`, min-width of `.ca-nf`
+- `--ca-field-required-color`: `var(--ca-semantic-error)`, color of `.ca-nf__req`
+- `--ca-field-ring`: `var(--ca-edge-focus)`, --ca-x-field-focus-shadow of `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-field-width`: `auto`, width of `.ca-nf`
+- `--ca-input-letter-spacing`: `inherit`, letter-spacing of `.ca-nf__input`
+- `--ca-input-line-height`: `inherit`, line-height of `.ca-nf__input`
+- `--ca-nf-gap`: `var(--ca-field-gap, var(--ca-space-1))`, gap of `.ca-nf`
+- `--ca-nf-hint-leading`: `var(--ca-field-hint-leading, var(--ca-line-height-snug))`, line-height of `.ca-nf__hint`
+- `--ca-nf-hint-tracking`: `var(--ca-field-hint-tracking, inherit)`, letter-spacing of `.ca-nf__hint`
+- `--ca-nf-label-line-height`: `var(--ca-field-label-leading, var(--ca-line-height-snug))`, line-height of `.ca-nf__label`
+- `--ca-nf-label-tracking`: `var(--ca-field-label-tracking, inherit)`, letter-spacing of `.ca-nf__label`
+- `--ca-nf-letter-spacing`: `var(--ca-input-letter-spacing, inherit)`, letter-spacing of `.ca-nf__input`
+- `--ca-nf-line-height`: `var(--ca-input-line-height, inherit)`, line-height of `.ca-nf__input`
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-edge-error)`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-x-field-focus-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-field-ring, var(--ca-edge-focus))`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `transparent`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
 
 Data attributes: `data-active`, `data-ca-field` (`underline`), `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)
 

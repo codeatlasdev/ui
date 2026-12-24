@@ -1,6 +1,6 @@
+import { buckle, type Row } from "./buckle";
 import type { Conversation, Message } from "./types";
 
-type Row = [Message["kind"], string, string, string];
 const thread = (id: string, rows: Row[]): Message[] =>
 	rows.map(([kind, by, time, text], i) => ({ id: `${id}-${i}`, kind, by, time, text }));
 
@@ -12,21 +12,8 @@ export const conversations = (): Conversation[] => [
 		queue: "us",
 		waited: 220,
 		time: "10:40",
-		assignee: null,
-		messages: thread("c1", [
-			[
-				"in",
-				"Priya Raman",
-				"10:38",
-				"Hi, the top buckle on one of my Harbour panniers cracked this morning. I've only used it for eight days.",
-			],
-			[
-				"in",
-				"Priya Raman",
-				"10:40",
-				"I ride to work with it, so is there a quick fix? Happy to fit a part myself.",
-			],
-		]),
+		assignee: "theo",
+		messages: thread("c1", buckle),
 	},
 	{
 		id: "c2",

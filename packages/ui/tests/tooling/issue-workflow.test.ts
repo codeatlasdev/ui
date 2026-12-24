@@ -22,6 +22,7 @@ import {
 	removeWorktree,
 	worktrees,
 } from "../../../../scripts/workflow/issue-lib.ts";
+import { pushTarget } from "../../../../scripts/workflow/issue-start.ts";
 import {
 	ciBlocker,
 	landBlocker,
@@ -374,5 +375,49 @@ describe("ciBlocker", () => {
 	});
 	it("judges the newest run of the commit, the first that gh lists", () => {
 		expect(ciBlocker([at("success", "https://ci/2"), at("failure")])).toBeUndefined();
+	});
+});
+
+describe("issue:start from a fork", () => {
+	const UP = "https://github.com/codeatlasdev/ui.git";
+	const MINE = "git@github.com:ada/ui.git";
+
+	it("pushes to origin when the user can write to the library's repository", () => {
+		expect(pushTarget({ origin: UP }, "ada", "WRITE")).toEqual({
+			remote: "origin",
+			owner: "codeatlasdev",
+		});
+	});
+
+	it("pushes to the fork: origin itself, or a second remote beside the upstream", () => {
+		expect(pushTarget({ origin: MINE, upstream: UP }, "ada", "READ")).toEqual({
+			remote: "origin",
+			owner: "ada",
+		});
+		expect(pushTarget({ origin: UP, fork: "https://github.com/Ada/ui" }, "ada", "READ")).toEqual({
+			remote: "fork",
+			owner: "Ada",
+		});
+		// A maintainer who cloned a fork still works from it.
+		expect(pushTarget({ origin: MINE }, "ada", "ADMIN")?.owner).toBe("ada");
+	});
+
+	it("has no target without write access and without a fork", () => {
+		const other = "https://github.com/bob/ui.git";
+		expect(pushTarget({ origin: UP, bob: other }, "ada", "READ")).toBeUndefined();
+		expect(pushTarget({ origin: UP }, "ada", "TRIAGE")).toBeUndefined();
+	});
+
+	it("knows its own pull request by the fork's owner", () => {
+		const pr = {
+			number: 1,
+			url: "u",
+			state: "OPEN",
+			headRefName: "fix/1-a",
+			headRepositoryOwner: { login: "ada" },
+		};
+		expect(ownPr([pr], "fix/1-a", "ada")).toEqual(pr);
+		expect(blockingPrs([pr], "fix/1-a", "ada")).toEqual([]);
+		expect(blockingPrs([pr], "fix/1-a")).toEqual([pr]);
 	});
 });

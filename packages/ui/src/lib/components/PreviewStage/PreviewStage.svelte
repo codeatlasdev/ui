@@ -227,7 +227,7 @@
       min-width: 0;
       /* Height is fixed up front: a lazily loaded page or demo never shifts what is below. */
       height: calc(var(--pstage-h) * var(--pstage-scale));
-      min-height: 12rem;
+      min-height: var(--ca-pstage-canvas-min-height, 12rem);
       border-radius: var(--ca-radius-md);
       background: var(--ca-surface-sunken, var(--ca-surface-raised));
       box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-subtle);

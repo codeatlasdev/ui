@@ -102,6 +102,23 @@ describe("doctor", () => {
 		expect(peers[0].line).toBe(1);
 	});
 
+	it("says so when the icons package is imported and not installed (#2797)", () => {
+		const r = run({
+			...HEALTHY,
+			"bun.lock": "",
+			"src/a.svelte": `<script>import { Plus } from "@lucide/svelte";</script>\n`,
+		});
+		const found = r.findings.find((f) => f.id === "optional-peer");
+		expect(found?.fix).toBe("bun add @lucide/svelte");
+		expect(found?.file).toBe("src/a.svelte");
+		const installed = run({
+			...HEALTHY,
+			"node_modules/@lucide/svelte/package.json": "{}",
+			"src/a.svelte": `<script>import Plus from "@lucide/svelte/icons/plus";</script>\n`,
+		});
+		expect(installed.ids).not.toContain("optional-peer");
+	});
+
 	it("names the peer and the install command of every entry that needs one (#1621)", () => {
 		const r = run({
 			...HEALTHY,
@@ -343,9 +360,9 @@ describe("doctor", () => {
 		});
 	});
 
-	it("the installation page documents exactly the finding ids doctor can emit", () => {
+	it("the command line page documents exactly the finding ids doctor can emit", () => {
 		const page = readFileSync(
-			join(import.meta.dir, "../../../../site/src/content/docs/getting-started/installation.mdx"),
+			join(import.meta.dir, "../../../../site/src/content/docs/getting-started/command-line.mdx"),
 			"utf8"
 		);
 		const documented = new Set(
@@ -372,6 +389,41 @@ describe("doctor", () => {
 				(id) =>
 					!emitted.has(id) && /^(peer|wiring|optional|marker|ca-|root|viewport|sheet)/.test(id)
 			)
+		).toEqual([]);
+	});
+});
+
+describe("doctor: an Astro page with components and no stylesheet", () => {
+	const global = 'import "@codeatlasdev/ui/styles/global.css";';
+	const button = 'import { Button } from "@codeatlasdev/ui";';
+	const astro = (files: Record<string, string>) =>
+		run({
+			"package.json": pkg({ "@codeatlasdev/ui": "^5.0.0", svelte: "^5.40.0", astro: "^5.0.0" }),
+			...files,
+		})
+			.findings.filter((f) => f.id === "astro-global-css")
+			.map((f) => f.file);
+	const layout = `---\n${global}\n---\n<html><body><slot /></body></html>\n`;
+
+	it("names the page, with the fix", () => {
+		const found = astro({
+			"src/layouts/Base.astro": layout,
+			"src/pages/styled.astro": `---\nimport Base from "../layouts/Base.astro";\n${button}\n---\n<Base><Button>x</Button></Base>\n`,
+			"src/pages/bare.astro": `---\n${button}\n---\n<Button>x</Button>\n`,
+			"src/components/Cta.svelte": `<script>${button}</script>\n<Button>x</Button>\n`,
+			"src/pages/island.astro": '---\nimport Cta from "@/components/Cta.svelte";\n---\n<Cta />\n',
+			"src/pages/plain.astro": "<h1>No components</h1>\n",
+		});
+		expect(found.sort()).toEqual(["src/pages/bare.astro", "src/pages/island.astro"]);
+	});
+
+	it("follows the app's own CSS, and keeps quiet about a layout it cannot read", () => {
+		expect(
+			astro({
+				"src/styles/app.css": '@import "@codeatlasdev/ui/styles/global.css";\n',
+				"src/pages/index.astro": `---\nimport "../styles/app.css";\n${button}\n---\n<Button>x</Button>\n`,
+				"src/pages/theirs.astro": `---\nimport Layout from "@acme/site/Layout.astro";\n${button}\n---\n<Layout><Button>x</Button></Layout>\n`,
+			})
 		).toEqual([]);
 	});
 });

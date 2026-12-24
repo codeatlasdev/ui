@@ -22,21 +22,19 @@ export interface PrRef {
 	author?: { login: string };
 }
 
-/** Our PR for a branch: same head name AND opened from this repository (a fork can reuse the slug). */
-export function ownPr(prs: PrRef[], branch: string): PrRef | undefined {
+/** Our PR for a branch: same head name AND from the repository we push to (another fork can reuse the slug). */
+export function ownPr(prs: PrRef[], branch: string, owner = REPO_OWNER): PrRef | undefined {
 	// Only an open PR is current: a closed one (#839) would leave the branch unpushed and PR-less (#938).
 	return prs.find(
-		(p) =>
-			p.state === "OPEN" && p.headRefName === branch && p.headRepositoryOwner.login === REPO_OWNER
+		(p) => p.state === "OPEN" && p.headRefName === branch && p.headRepositoryOwner.login === owner
 	);
 }
 
 /** Open PRs already linked to the issue (`Closes #n`) that are not ours: the issue is taken. */
-export function blockingPrs(linked: PrRef[], branch: string): PrRef[] {
+export function blockingPrs(linked: PrRef[], branch: string, owner = REPO_OWNER): PrRef[] {
 	return linked.filter(
 		(p) =>
-			p.state === "OPEN" &&
-			!(p.headRefName === branch && p.headRepositoryOwner.login === REPO_OWNER)
+			p.state === "OPEN" && !(p.headRefName === branch && p.headRepositoryOwner.login === owner)
 	);
 }
 

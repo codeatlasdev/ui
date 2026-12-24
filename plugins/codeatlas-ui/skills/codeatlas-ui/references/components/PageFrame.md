@@ -32,6 +32,21 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-page-frame` `ca-page-frame__body` `ca-page-frame__footer` `ca-page-frame__grip` `ca-page-frame__handle` `ca-page-frame__header` `ca-page-frame__panel` `ca-page-frame__toolbar`
 
-Variables: `--ca-aside-air` `--ca-bg-default` `--ca-focus-ring-color` `--ca-focus-ring-width` `--ca-frame-border-width` `--ca-frame-drag-h` `--ca-frame-gap` `--ca-frame-pad-x` `--ca-frame-pad-y` `--ca-frame-w` `--ca-sticky-top`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-aside-air`: `0px`, set on `.ca-page-frame__body[data-aside]`
+- `--ca-bg-default`: `Canvas`, background of `.ca-page-frame[data-mode='page'] .ca-page-frame__panel`
+- `--ca-focus-ring-color`: `currentColor`, --ca-edge-focus of `.ca-page-frame__handle`
+- `--ca-focus-ring-width`: `2px`, --ca-border-width-focus of `.ca-page-frame__handle`
+- `--ca-frame-border-width`: `var(--ca-border-width)`, box-shadow of `.ca-page-frame__header[data-bordered]`
+- `--ca-frame-drag-h`: `45%`, height of `.ca-page-frame[data-sheet] .ca-page-frame__panel`
+- `--ca-frame-gap`: `var(--ca-space-3)`, set on `.ca-page-frame`
+- `--ca-frame-pad-x`: `var(--ca-space-5)`, padding of `.ca-page-frame__header`
+- `--ca-frame-pad-y`: `var(--ca-space-4)`, padding of `.ca-page-frame__header`
+- `--ca-frame-w`: `26rem`, width of `.ca-page-frame__panel`
+- `--ca-page-frame-grip-size`: `calc(var(--ca-space-unit) * 9)`, width of `.ca-page-frame__grip`
+- `--ca-sticky-top`: `0px`, set on `.ca-page-frame__body[data-aside]`
 
 Data attributes: `data-aside`, `data-bordered`, `data-detent` (`full` `peek`), `data-dragging`, `data-mode` (`page` `split`), `data-padded`, `data-sheet`, `data-side` (`left` `right`), `data-width` (`lg` `md` `sm` `xl`)
+
+Tokens: `--ca-page-frame-grip-size`

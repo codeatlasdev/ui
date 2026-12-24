@@ -26,8 +26,21 @@ Parts: `ca-corner` `ca-corner__bubble` `ca-corner__character` `ca-corner__close`
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-corner-dir` `--ca-corner-size` `--ca-corner-walk` `--ca-float-bottom` `--ca-shell-inset-bottom` `--ca-surface-floating`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-corner-bubble-duration`: `180ms`, animation of `.ca-corner__bubble`
+- `--ca-corner-bubble-ease`: `ease-out`, animation of `.ca-corner__bubble`
+- `--ca-corner-bubble-max-width`: `18rem`, max-inline-size of `.ca-corner__bubble`
+- `--ca-corner-character-duration`: `4s`, animation of `.ca-corner__character[data-walking]`
+- `--ca-corner-character-ease`: `ease-in-out`, animation of `.ca-corner__character[data-walking]`
+- `--ca-corner-close-size`: `2.75rem`, inline-size of `.ca-corner__close`
+- `--ca-corner-dir`: `-1`, set on `.ca-corner`
+- `--ca-corner-size`: `4rem`, inline-size of `.ca-corner__character`
+- `--ca-corner-walk`: `1.5rem`, transform of `25%`
+- `--ca-float-bottom`: `var(--ca-shell-inset-bottom, 0px)`, inset-block-end of `.ca-corner`
+- `--ca-shell-inset-bottom`: `0px`, inset-block-end of `.ca-corner`
+- `--ca-surface-floating`: `var(--ca-surface-overlay)`, background of `.ca-corner__bubble`
 
 Data attributes: `data-ca-keyboard`, `data-side` (`left` `right`), `data-walking`
 
-Tokens: `--ca-corner-size` `--ca-corner-walk`
+Tokens: `--ca-corner-bubble-duration` `--ca-corner-bubble-ease` `--ca-corner-bubble-max-width` `--ca-corner-character-duration` `--ca-corner-character-ease` `--ca-corner-close-size` `--ca-corner-size` `--ca-corner-walk`

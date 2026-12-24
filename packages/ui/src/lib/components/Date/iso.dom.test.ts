@@ -20,7 +20,7 @@ describe("ISO strings in the date fields (#2717)", () => {
 			clearable: true,
 			onchange,
 		} as never);
-		expect(segments(screen.container)).toBe("10/03/2026");
+		expect(segments(screen.container)).toBe("03/10/2026");
 		await click(screen.getByRole("button", { name: "Open calendar" }));
 		await click(await day("12"));
 		expect(onchange.mock.calls.at(-1)?.[0]).toBe("2026-03-12");
@@ -36,7 +36,7 @@ describe("ISO strings in the date fields (#2717)", () => {
 			clearable: true,
 			onchange,
 		} as never);
-		expect(segments(screen.container)).toContain("01/03/2026");
+		expect(segments(screen.container)).toContain("03/01/2026");
 		await click(screen.getByRole("button", { name: "Clear dates" }));
 		flushSync();
 		expect(onchange.mock.calls.at(-1)?.[0]).toEqual({ start: "", end: "" });

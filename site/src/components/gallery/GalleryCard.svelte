@@ -10,15 +10,16 @@
 		card: GalleryCard;
 		picked: boolean;
 		onpick: (id: string, on: boolean) => void;
+		/** The viewer is about to open from this card. */
+		onopen: (card: HTMLElement) => void;
 	}
-	let { card, picked, onpick }: Props = $props();
+	let { card, picked, onpick, onopen }: Props = $props();
 
-	/** Leaves the address of this card behind, so Back returns to it even where the browser kept no copy of the page. */
-	const mark = () => history.replaceState(history.state, "", `#${card.id}`);
+	let article = $state<HTMLElement>();
 </script>
 
 <li class="gx-cell">
-	<article class={['gx-card', { 'gx-card--picked': picked }]} id={card.id}>
+	<article class={['gx-card', { 'gx-card--picked': picked }]} id={card.id} bind:this={article}>
 		<div class="gx-card__stage">
 			{#if card.route}
 				<PageThumb route={card.route} />
@@ -26,13 +27,13 @@
 				<div class="gx-card__live"><GalleryPreview path={card.path} title={card.title} /></div>
 			{/if}
 			<!-- The stretched link: the whole stage opens the viewer; one real link per card for the keyboard. -->
-			<a class="gx-card__open" href={viewerHref(card.id)} aria-label={`Open ${card.title}`} onclick={mark}>
+			<a class="gx-card__open" href={viewerHref(card.id)} aria-label={`Open ${card.title}`} onclick={() => article && onopen(article)}>
 				<span class="gx-card__open-label" aria-hidden="true">Open <ArrowUpRight size={14} /></span>
 			</a>
 			<span class="gx-card__pick">
 				<Checkbox
-					hideLabel
-					label={`Pick ${card.route ? card.title : `#${card.id}`}`}
+					label="Pick for AI"
+					aria-label={`Pick for AI: ${card.title}`}
 					checked={picked}
 					onchange={(on) => onpick(card.id, on)}
 				/>

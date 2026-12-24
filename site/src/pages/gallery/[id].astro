@@ -1,12 +1,17 @@
 ---
 import GalleryViewer from "~/components/gallery/GalleryViewer.svelte";
 import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
+import TemplateLanding from "~/components/gallery/TemplateLanding.astro";
 import SiteFooter from "~/components/site/SiteFooter.astro";
+import SiteHeader from "~/components/site/SiteHeader.svelte";
+import { templatePage } from "~/data/template-pages";
 import Base from "~/layouts/Base.astro";
 import { ITEMS } from "~/lib/gallery-items";
 import { SECTIONS } from "~/lib/nav";
 import { demoTitle } from "~/lib/page-title";
+import { templateCode } from "~/lib/template-code";
 import { THEME_PRESETS } from "@codeatlasdev/ui";
+import { Code } from "astro:components";
 import { getCollection } from "astro:content";
 import type { IndexEntry } from "../../../../packages/ui/scripts/index-build";
 import { relatedEntries } from "../../../../packages/ui/scripts/index-search";
@@ -14,13 +19,16 @@ import { buildAnatomy, type ItemRecord } from "~/lib/item-tabs";
 import catalog from "../../../public/api/v1/catalog.json";
 import index from "../../../public/api/v1/index.json";
 
+const sources = import.meta.glob<string>("/src/demos/**/*.svelte", { query: "?raw", import: "default", eager: true });
+
 export function getStaticPaths() {
 	return ITEMS.map((item) => ({ params: { id: item.id }, props: { item } }));
 }
 
 const { item } = Astro.props;
-const order = ITEMS.map((i) => i.id);
-const known = order;
+/** Previous and next walk the demos: a template page is not in the viewer. */
+const order = ITEMS.filter((i) => i.kind === "demo").map((i) => i.id);
+const known = ITEMS.map((i) => i.id);
 const presets = THEME_PRESETS.map((p) => ({ value: p.id, label: p.label }));
 // A demo carries its catalog record and index entry; a page has neither.
 const record = catalog.elements.find((e) => e.id === item.id) as ItemRecord | undefined;
@@ -30,22 +38,37 @@ const docs = await getCollection("docs");
 const docSlugs = new Map(docs.map((d) => [d.id.split("/").pop() as string, d.id]));
 const anatomy = record ? buildAnatomy(record, docSlugs) : [];
 const related = record
-	? relatedEntries(entries, item.id, 6).map((e) => ({ id: e.id, title: e.title, subtype: `${e.kind}/${e.subtype}` }))
+	? relatedEntries(entries, item.id, 6).flatMap((e) => {
+			const other = ITEMS.find((i) => i.id === e.id);
+			return other?.path ? [{ id: other.id, title: other.title, path: other.path }] : [];
+		})
 	: [];
+const docsHref = (name: string) => {
+	const slug = docSlugs.get(name.replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase());
+	return slug && `/docs/${slug}/`;
+};
+const source = sources[`/src/demos/${item.path}.svelte`]?.trim() ?? "";
+const code = item.route ? templateCode(item.route) : undefined;
+const words = code && templatePage(item.id.replace(/^page-/, ""));
 const shownOn = docs.find((d) => item.docs.startsWith(`/docs/${d.id}/#`))?.data.title ?? item.components[0] ?? "Demo";
-const title = item.kind === "page" ? `${item.title}: Svelte 5 page template` : demoTitle(shownOn, item.title);
-const description =
-	item.kind === "page"
-		? `${item.summary} ${item.auth ? "Inside the signed-in admin app: a" : "A"} Svelte 5 page template to open, use and copy.`
-		: `${item.summary} ${shownOn} for Svelte 5, live, with the code to copy.`;
+const title = words ? words.title : demoTitle(shownOn, record?.title ?? item.title);
+const description = words ? words.intro : `${item.summary} ${shownOn} for Svelte 5, live, with the code to copy.`;
 ---
 <Base
 	title={title}
 	description={description}
-	skipLink={false}
+	skipLink={!!code}
 >
-	<SiteDocsShell client:load sections={SECTIONS} active="gallery" pathname={Astro.url.pathname}>
-		<GalleryViewer client:load {item} {order} {known} {presets} {record} {entry} {anatomy} {related} />
-	</SiteDocsShell>
+	{code && (
+		<SiteHeader client:load sections={SECTIONS} active="templates" pathname={Astro.url.pathname} />
+		<TemplateLanding code={code} docs={docsHref} />
+	)}
+	{record && (
+		<SiteDocsShell client:load sections={SECTIONS} active="gallery" pathname={Astro.url.pathname}>
+			<GalleryViewer client:load {item} {order} {known} {presets} record={record} {entry} {anatomy} {related} {source}>
+				<Code slot="listing" code={source} lang="svelte" themes={{ light: "github-light-high-contrast", dark: "github-dark-high-contrast" }} defaultColor={false} />
+			</GalleryViewer>
+		</SiteDocsShell>
+	)}
 	<SiteFooter />
 </Base>

@@ -6,7 +6,7 @@ order: 21
 ---
 import Props from "~/components/docs/Props.astro";
 
-A free-text search for a toolbar, a map or a picker (#1212). It is a `TextField type="search"` in a `role="search"` landmark.
+A free-text search for a toolbar, a map or a picker. It is a `TextField type="search"` in a `role="search"` landmark.
 
 ```svelte
 <script>
@@ -49,7 +49,7 @@ A free-text search for a toolbar, a map or a picker (#1212). It is a `TextField 
   { name: "label", type: "string", default: "'Search' (localized)", description: "Name of the box." },
   { name: "showLabel", type: "boolean", default: "false", description: "Shows the label instead of keeping it for assistive tech." },
   { name: "placeholder", type: "string", description: "Placeholder text. Defaults to the localized word for Search." },
-  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Field height." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Field height." },
   { name: "ref", type: "HTMLInputElement | null", description: "Bindable native input." },
 ]} />
 

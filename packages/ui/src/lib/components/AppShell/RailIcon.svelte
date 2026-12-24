@@ -159,7 +159,7 @@
       background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
       color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
     }
-    .ca-rail-icon[data-muted] .ca-rail-icon__tile { opacity: 0.6; }
+    .ca-rail-icon[data-muted] .ca-rail-icon__tile { opacity: var(--ca-rail-icon-tile-opacity, 0.6); }
 
     .ca-rail-icon__badge {
       position: absolute;

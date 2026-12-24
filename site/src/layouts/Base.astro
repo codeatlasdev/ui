@@ -1,27 +1,35 @@
 ---
-import "@fontsource-variable/inter";
+import "@fontsource-variable/host-grotesk";
+import sans from "@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url";
 import "@fontsource-variable/jetbrains-mono";
 import { SkipLink } from "@codeatlasdev/ui";
 import { iconLinks, serializeJsonLd } from "@codeatlasdev/ui/seo";
 import "@codeatlasdev/ui/styles/global.css";
 import "@codeatlasdev/ui/styles/marks.css";
 import { brand } from "~/generated/brand";
-import { breadcrumbs, metaDescription } from "~/lib/page-meta";
+import { breadcrumbs, metaDescription, robots } from "~/lib/page-meta";
 import { fullTitle } from "~/lib/page-title";
+import "~/styles/font.css";
 import "~/styles/site.css";
-import "~/styles/sketch.css";
+import "~/styles/frame.css";
 
 interface Props {
 	title: string;
 	description: string;
 	noindex?: boolean;
+	/** False keeps the page out of search results and the sitemap; its links are still followed. */
+	listed?: boolean;
 	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 	/** Off when the page hosts a package shell (DocsShell, AppShellLayout, AuthLayout): it renders its own skip link and `#main`. */
 	skipLink?: boolean;
+	/** A screen without `#page-title`, a template or an error: it is shown once all of it is there. */
+	whole?: boolean;
+	/** The page wears a font of its own, so the site's is not fetched ahead. */
+	ownFont?: boolean;
 	/** The page as plain text for an agent. Without one the page names `/llms.txt`, the index of them all. */
 	twin?: string;
 }
-const { title, noindex = false, skipLink = true, twin } = Astro.props;
+const { title, noindex = false, listed = true, skipLink = true, whole = false, ownFont = false, twin } = Astro.props;
 const description = metaDescription(Astro.props.description);
 const jsonLd = Astro.props.jsonLd ?? (noindex ? undefined : breadcrumbs(Astro.url.pathname, title));
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -40,7 +48,7 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 		<title>{fullTitle(title)}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
-		<meta name="robots" content={noindex ? "noindex,nofollow" : "index,follow,max-image-preview:large"} />
+		<meta name="robots" content={robots(Astro.url.pathname, noindex, listed)} />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="CodeAtlas UI" />
 		<meta property="og:title" content={title} />
@@ -55,6 +63,14 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />
+		{!ownFont && <link rel="preload" as="font" type="font/woff2" href={sans} crossorigin />}
+		<!-- Until the title is parsed the browser keeps the page before: it painted an empty frame between two pages, and the
+		     header, the menu and the logo blinked on every click. At an #anchor, and on Back or a reload, the place
+		     to show is further down: it waits for the end of the page (Safari showed the top first). -->
+		<link rel="expect" href={whole ? "#page-end" : "#page-title"} blocking="render" />
+		<script is:inline>
+			if (/^#[\w-]+$/.test(location.hash) || performance.getEntriesByType("navigation")[0]?.type !== "navigate") document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: "#page-end", blocking: "render" }));
+		</script>
 		<Fragment set:html={iconLinks(brand)} />
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="alternate" type="text/plain" href={twin ?? "/llms.txt"} title={twin ? "This page as text" : "Every page as text"} />
@@ -65,12 +81,26 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 		{skipLink && <SkipLink />}
 		<slot />
 		<script>
+			import { openTarget } from "~/components/docs/open-target";
+			openTarget(document, location.hash);
+			addEventListener("hashchange", () => openTarget(document, location.hash));
+		</script>
+		<script>
 			// One store instance for every island on the page: theme switches, OS scheme changes
 			// and browser chrome color (theme-color / Safari 26 edge sampling) stay in sync.
 			import { colorScheme } from "@codeatlasdev/ui";
 			import { holdDemoLinks } from "~/lib/demo-links";
 			colorScheme.init();
-			holdDemoLinks(".demo__preview, .preview, .ca-pstage");
+			holdDemoLinks();
+		</script>
+		<!-- The browser goes to an #anchor when every module has run, long after the page is there: this goes before the first paint,
+		     into a folded block too. -->
+		<script is:inline id="page-end">
+			if (/^#[\w-]+$/.test(location.hash)) {
+				const target = document.getElementById(location.hash.slice(1));
+				for (let fold = target?.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+				if (performance.getEntriesByType("navigation")[0]?.type === "navigate") target?.scrollIntoView();
+			}
 		</script>
 	</body>
 </html>

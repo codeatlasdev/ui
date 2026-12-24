@@ -20,4 +20,8 @@ Forwards other attributes to `<label>`.
 
 Parts: `ca-field-optional` `ca-label` `ca-label__req`
 
-Variables: `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-required-color`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-label`
+- `--ca-field-label-tracking`: `inherit`, letter-spacing of `.ca-label`
+- `--ca-field-required-color`: `var(--ca-semantic-error)`, color of `.ca-label__req`

@@ -17,3 +17,7 @@ Also accepts: `Omit<ComponentProps<typeof Dialog>, 'open' \| 'capture' \| 'trans
 Forwards other attributes to `<dialog>`.
 
 Parts: `ca-feedback` `ca-feedback__note` `ca-feedback__sent` `ca-feedback__shot`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-shot-height`: `16rem`, max-block-size of `.ca-feedback__shot > img`

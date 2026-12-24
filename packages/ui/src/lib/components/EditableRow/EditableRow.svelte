@@ -86,7 +86,7 @@
   /* Wide: summary, fields (auto-fit, min 10rem) and actions in one row; no toggle. */
   @container ca-editable-row (min-width: 36rem) {
     .ca-editable-row {
-      grid-template-columns: minmax(8rem, 12rem) 1fr auto;
+      grid-template-columns: minmax(var(--ca-editable-row-label-min-width, 8rem), var(--ca-editable-row-label-max-width, 12rem)) 1fr auto;
     }
     .ca-editable-row__toggle { display: none; }
     .ca-editable-row__fields,

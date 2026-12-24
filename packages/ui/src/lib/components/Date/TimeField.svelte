@@ -7,6 +7,7 @@
   import { FieldState } from './field-state.svelte.js';
   import type { DateFieldNamedProps, TimeValue } from './types.js';
   import './date.css';
+  import { useLocale } from '../../i18n/state.svelte.js';
 
   interface Props extends DateFieldNamedProps {
     /** Selected time. Bindable. Use `new Time(h, m)` from `@internationalized/date`. */
@@ -17,7 +18,7 @@
     maxValue?:     TimeValue;
     /** Default 'minute'. */
     granularity?:  'hour' | 'minute' | 'second';
-    /** Default follows the locale (pt-BR → 24h). */
+    /** Default follows the locale (`en` → 12h, `pt-BR` → 24h). */
     hourCycle?:    12 | 24;
     onchange?:     (value: Time | undefined) => void;
   }
@@ -35,7 +36,7 @@
     placeholder = $bindable(),
     minValue,
     maxValue,
-    locale      = 'pt-BR',
+    locale: localeProp,
     granularity = 'minute',
     hourCycle,
     size        = 'md',
@@ -45,6 +46,9 @@
     class: className = '',
     ...rest
   }: Props = $props();
+
+  const activeLocale = useLocale();
+  const locale = $derived(localeProp ?? activeLocale());
 
   const id = uid('tmf');
 

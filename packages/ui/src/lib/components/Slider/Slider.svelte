@@ -287,7 +287,7 @@
       height: var(--ca-slider-thumb-size, var(--ca-space-5));
       border-radius: 50%;
       background: var(--ca-surface-overlay);
-      border: var(--ca-border-width-strong) solid var(--ca-state-indicator);
+      border: var(--ca-border-width) solid var(--ca-state-indicator);
       box-shadow: var(--ca-shadow-sm);
       cursor: grab;
       --ca-focus-offset: var(--ca-space-0-5);

@@ -20,6 +20,13 @@ The installed package outranks this file: `get_component("LocaleSwitcher")` (MCP
 
 Parts: `ca-locale` `ca-locale--compact` `ca-locale--sm` `ca-locale__code` `ca-locale__name`
 
-Variables: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `--ca-locale-height` `--ca-locale-icon-size` `--ca-locale-padding-x`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-locale-chevron-size`: `14px`, width of `.ca-locale .ca-locale__chevron`
+- `--ca-locale-font-weight`: `var(--ca-font-weight-medium)`, font-weight of `.ca-locale`
+- `--ca-locale-gap`: `var(--ca-space-1-5)`, gap of `.ca-locale`
+- `--ca-locale-height`: `var(--ca-control-height)`, min-height of `.ca-locale`
+- `--ca-locale-icon-size`: `16px`, width of `.ca-locale .ca-locale__icon`
+- `--ca-locale-padding-x`: `var(--ca-space-2)`, padding of `.ca-locale`
 
 Tokens: `--ca-locale-chevron-size` `--ca-locale-font-weight` `--ca-locale-gap` `--ca-locale-height` `--ca-locale-icon-size` `--ca-locale-padding-x`

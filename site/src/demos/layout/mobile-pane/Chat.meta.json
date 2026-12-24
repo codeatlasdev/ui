@@ -6,7 +6,8 @@
 		"`<Button variant=\"filled\" onclick={() => (open = true)}>Open conversation</Button>` opens it",
 		"`{#snippet actions()}` holds `<IconButton variant=\"ghost\" aria-label=\"More options\">` with `<MoreVertical size={20} aria-hidden=\"true\" />`",
 		"`const messages` has 5 strings rendered with `{#each messages as m}<li>{m}</li>{/each}`",
-		"Composer is `<TextField label=\"Message\" placeholder=\"Write something…\" />`"
+		"Composer is `<TextField label=\"Message\" placeholder=\"Write something…\" />`",
+		"The trigger sits in a `Card` with the last message"
 	],
 	"tags": ["mobile-pane", "chat", "mobile", "icon-button", "text-field", "conversation"],
 	"shape": "wide",
@@ -22,7 +23,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["MobilePane", "Button", "IconButton", "TextField"],
+		"components": ["MobilePane", "Button", "Card", "IconButton", "TextField"],
 		"aliases": ["full screen sheet", "conversation view", "slide in pane"],
 		"related": ["166", "188"],
 		"a11y": {

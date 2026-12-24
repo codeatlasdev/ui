@@ -15,6 +15,10 @@ import ControlledSrc from "~/demos/surfaces/accordion/Controlled.svelte?raw";
 import Flush from "~/demos/surfaces/accordion/Flush.svelte";
 import FlushSrc from "~/demos/surfaces/accordion/Flush.svelte?raw";
 
+<Demo title="Single" description={"Only one item is open at a time. Clicking the open item collapses it."} src={SingleSrc}><Single client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Accordion, AccordionItem } from "@codeatlasdev/ui";
@@ -27,7 +31,6 @@ import FlushSrc from "~/demos/surfaces/accordion/Flush.svelte?raw";
 
 Triggers are buttons with `aria-expanded`. Arrow Up, Arrow Down, Home and End move focus between the enabled triggers, and every trigger stays in the tab order. With `type="single"` the bound `value` is a string, with `type="multiple"` it is a string array.
 
-<Demo title="Single" description={"Only one item is open at a time. Clicking the open item collapses it."} src={SingleSrc}><Single client:visible /></Demo>
 <Demo title="Multiple" description={"Several items can be open at once."} src={MultipleSrc}><Multiple client:visible /></Demo>
 <Demo title="Controlled" description={"Bind `value` to read or set the open item."} src={ControlledSrc}><Controlled client:visible /></Demo>
 

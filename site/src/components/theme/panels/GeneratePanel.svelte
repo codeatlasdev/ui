@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Alert, Button, Chip, FileUpload, SwatchGroup, TextArea } from '@codeatlasdev/ui';
   import type { PaletteColor, SwatchItem } from '@codeatlasdev/ui';
-  import { randomLook, themeFromPrompt } from '../generate';
+  import { themeFromPrompt } from '../generate';
   import { brandFromImage } from '../image-brand';
   import type { StudioState } from '../studio-state';
 
@@ -81,10 +81,6 @@
     if (!item) return;
     e.preventDefault();
     void read(item);
-  }
-
-  function shuffleBrand() {
-    onapply({ brand: randomLook(Date.now()).brand }, 'New brand color');
   }
 </script>
 
@@ -168,13 +164,6 @@
     {/if}
   </section>
 
-  <section class="ts-section" aria-labelledby="{uid}-random">
-    <h4 id="{uid}-random" class="ts-heading">Randomize</h4>
-    <div class="ts-row">
-      <Button size="sm" onclick={() => onapply(randomLook(Date.now()), 'Random theme')}>Surprise me</Button>
-      <Button size="sm" variant="outlined" onclick={shuffleBrand}>Shuffle brand only</Button>
-    </div>
-  </section>
 </div>
 
 <style>

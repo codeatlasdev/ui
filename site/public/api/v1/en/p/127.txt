@@ -1,8 +1,8 @@
 Use @codeatlasdev/ui demo #127 "Fixed ratio" (display/image).
-What it shows: An Image with an inline 4:3 gradient SVG, constrained to a 360px wrapper. When to use: Content images where width and height are declared so the layout does not shift.
+What it shows: An Image with an inline 4:3 picture, constrained to a 360px wrapper. When to use: Content images where width and height are declared so the layout does not shift.
 Spec:
-- `<Image {src} alt="Gradient placeholder, 4 by 3" width={800} height={600} />`
-- `src` is an inlined `data:image/svg+xml;utf8,` gradient, so the demo needs no asset
+- `<Image {src} alt="Hills at sunset" width={800} height={600} />`
+- `src` is an inlined `data:image/svg+xml;utf8,` picture, so the demo needs no asset
 - Wrapper is `<div class="frame">`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

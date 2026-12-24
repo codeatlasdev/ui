@@ -21,4 +21,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-resizable__panel`
 
-Variables: `--ca-panel-size`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-panel-size`: `1`, flex of `.ca-resizable__panel`

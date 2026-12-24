@@ -21,6 +21,11 @@ Forwards other attributes to `<ul>`.
 
 Parts: `ca-tree` `ca-tree__group` `ca-tree__item` `ca-tree__label` `ca-tree__row` `ca-tree__toggle`
 
-Variables: `--ca-tree-depth` `--ca-tree-indent` `--ca-tree-row-h`
+Variables: `--ca-tree-depth`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-tree-indent`: `var(--ca-space-4)`, padding-inline of `.ca-tree__row`
+- `--ca-tree-row-h`: `var(--ca-control-height-sm)`, min-height of `.ca-tree__row`
 
 Tokens: `--ca-tree-indent` `--ca-tree-row-h`

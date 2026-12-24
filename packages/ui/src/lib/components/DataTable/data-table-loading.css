@@ -33,7 +33,7 @@
     animation: ca-skeleton-pulse var(--ca-duration-loop) var(--ca-ease-standard) infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .ca-datatable__busy::after { animation: none; transform: none; opacity: 0.5; }
+    .ca-datatable__busy::after { animation: none; transform: none; opacity: var(--ca-datatable-busy-opacity, 0.5); }
     .ca-datatable__skeleton { animation: none; }
   }
   @media (forced-colors: active) {

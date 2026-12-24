@@ -1,0 +1,7 @@
+id: site-no-svelte-head
+valid:
+  - "<PageHead {pages} />"
+  - "<div>{@html style}</div>"
+invalid:
+  - "<svelte:head><title>x</title></svelte:head>"
+  - "<svelte:head>{@html `<style>${css}</style>`}</svelte:head>"

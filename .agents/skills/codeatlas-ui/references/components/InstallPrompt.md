@@ -23,3 +23,7 @@ Forwards other attributes to `<section>`.
 Parts: `ca-install` `ca-install__actions` `ca-install__body` `ca-install__close` `ca-install__error` `ca-install__icon` `ca-install__text` `ca-install__title`
 
 Variables: `--ca-error-main`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-dismiss-opacity`: `0.6`, opacity of `.ca-alert__close`

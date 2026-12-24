@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "bun:test";
 import { tick } from "svelte";
 import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { applySheet } from "../../../../tests/_helpers/dom-layer/sheet.ts";
 import TableOfContents from "./TableOfContents.svelte";
 
 // #2285. happy-dom lays nothing out: each heading gets its place in a 3200 px page, and the observer below reports
@@ -112,5 +113,22 @@ describe("TableOfContents: the current section (#2285)", () => {
 		await scrollTo(2100);
 		await scrollTo(0);
 		expect(container.querySelector("summary")?.textContent).toContain("intro");
+	});
+});
+
+describe("the inline index at 200% text", () => {
+	let remove: () => void;
+	beforeAll(() => {
+		remove = applySheet(new URL("./TableOfContents.svelte", import.meta.url));
+	});
+	afterAll(() => remove());
+
+	it("gives the current section a line of its own instead of cutting it", () => {
+		const { container } = render(TableOfContents, { headings, variant: "inline" });
+		const summary = container.querySelector("summary")!;
+		const current = container.querySelector(".ca-toc__current")!;
+		expect(getComputedStyle(summary).flexWrap).toBe("wrap");
+		// A basis in `em` grows with the text: when the label leaves less than that, the section wraps.
+		expect(getComputedStyle(current).flexBasis).toBe("8em");
 	});
 });

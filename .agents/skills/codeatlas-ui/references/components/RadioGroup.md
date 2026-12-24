@@ -25,10 +25,16 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "style" \| "aria-
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item` `ca-radio-label` `ca-radio-label--disabled` `ca-radio-label__reason`
+Parts: `ca-radio-card` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--list` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item` `ca-radio-label` `ca-radio-label--disabled` `ca-radio-label__reason`
 
-Internal (may change in any release): `ca-x-native-control`
+Internal (may change in any release): `ca-x-choice` `ca-x-choice__check` `ca-x-choice__dash` `ca-x-choice__mark` `ca-x-native-control`
 
-Variables: `--ca-radio-card-min`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-Data attributes: `data-columns` (`2` `3` `fill`), `data-disabled`, `data-state` (`checked` `unchecked`)
+- `--ca-choice-bg`: `var(--ca-field-bg)`, background of `.ca-x-choice`
+- `--ca-choice-border-color`: `var(--ca-edge-boundary)`, border of `.ca-x-choice`
+- `--ca-choice-radius`: `min(var(--ca-radius-md), var(--_size) * 0.3)`, border-radius of `.ca-x-choice`
+- `--ca-choice-size`: `var(--ca-space-5)`, --_size of `.ca-x-choice`
+- `--ca-radio-card-min`: `min(100%, calc(var(--ca-space-24) * 1.75))`, set on `.ca-radio-group--cards`
+
+Data attributes: `data-columns` (`2` `3` `fill`), `data-disabled`, `data-state` (`checked` `indeterminate` `unchecked`)

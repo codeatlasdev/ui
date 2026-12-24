@@ -17,6 +17,10 @@ import ChromelessSrc from "~/demos/feedback/drawer/Chromeless.svelte?raw";
 import Notifications from "~/demos/feedback/drawer/Notifications.svelte";
 import NotificationsSrc from "~/demos/feedback/drawer/Notifications.svelte?raw";
 
+<Demo title="Right (default)" description="Slides in from the right, with a footer actions area." src={RightSrc}><Right client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Drawer, Button } from "@codeatlasdev/ui";
@@ -31,7 +35,6 @@ import NotificationsSrc from "~/demos/feedback/drawer/Notifications.svelte?raw";
 
 Same architecture as [Dialog](/docs/feedback/dialog/): the overlay blurs the page and the panel is a solid surface that slides in from an edge. For a mobile bottom panel with swipe to dismiss, use [Sheet](/docs/feedback/sheet/).
 
-<Demo title="Right (default)" description="Slides in from the right, with a footer actions area." src={RightSrc}><Right client:visible /></Demo>
 <Demo title="Left and bottom" description="Left suits mobile navigation. Bottom is a simple bottom panel without gestures." src={SidesSrc}><Sides client:visible /></Demo>
 <Demo title="Notification panel" description="A real-world use: a 400px wide panel on the right." src={NotificationsSrc}><Notifications client:visible /></Demo>
 

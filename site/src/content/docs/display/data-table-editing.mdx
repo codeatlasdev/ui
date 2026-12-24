@@ -1,0 +1,33 @@
+---
+title: "DataTable: editing cells"
+description: "Edit a DataTable cell in place, as text or a number, and refuse a value with a message."
+group: Display
+order: 10
+---
+import Props from "~/components/docs/Props.astro";
+
+Part of [DataTable](/docs/display/data-table/).
+
+Give a column `meta: { editable: 'text' }` (or `'number'`) and the table an `onCellEdit`. The cell becomes a button named by column and value (`Edit Name: Part 1`); Enter, Space or a click swaps its text for an input. Enter or leaving the field saves, Escape cancels and puts focus back on the cell. A `number` column takes a dot or a decimal comma and refuses text with a message; an empty number reports `null`. `onCellEdit` gets `{ row, rowId, column, value, previous }` and, like `onReorder`, `DataTable` never changes `data`: apply the edit yourself. Return a string (or resolve one) to refuse a value, for example from the server: the field stays open, marked `aria-invalid`, with that text announced. The cell's `cell` renderer should output plain text (it is shown inside the button). Phone cards are read-only. For a whole grid edited cell by cell, with arrows and paste, see [SpreadsheetGrid](/docs/display/spreadsheet-grid/).
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Part = { id: string; name: string };
+  let parts = $state<Part[]>([{ id: "1", name: "Bracket" }]);
+  const col = createCaColumnHelper<Part>();
+  const columns = col.columns([col.accessor("name", { header: "Name", meta: { editable: "text" } })]);
+</script>
+
+<DataTable {columns} data={parts} rowId={(p) => p.id}
+  onCellEdit={({ rowId, value }) => {
+    if (!value) return "A part needs a name.";
+    parts = parts.map((p) => (p.id === rowId ? { ...p, name: String(value) } : p));
+  }} />
+```
+
+Try it in the demo of [thousands of rows](/docs/display/data-table-large/#5-000-rows-editable).
+
+<Props for="DataTable" title="Editing props" rows={[
+  { name: "onCellEdit", type: "(e: DataTableCellEdit<TData>) => void | string | Promise<void | string>", default: "undefined", description: "Makes the columns with `meta.editable` editable in place and reports `{ row, rowId, column, value, previous }`. Apply it to `data` yourself. A returned string refuses the value and keeps the field open." },
+]} />

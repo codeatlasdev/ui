@@ -1,12 +1,12 @@
 {
-	"summary": "A DataTable with five columns and 12 user rows, passing only `columns` and `data`.",
-	"use": "The minimal setup for a table of records defined with a column helper.",
+	"summary": "A DataTable of six invoices with a customer avatar, a status chip and amounts aligned to the end.",
+	"use": "A first table of records defined with a column helper, with components in the cells.",
 	"spec": [
-		"`createCaColumnHelper<User>()` and `col.columns([` define 5 columns: ID, Name, Email, Role, Status",
-		"`col.accessor('id', { header: 'ID', meta: { label: 'ID' } })` shows the accessor shape",
-		"`const data: User[]` has 12 rows with `id`, `name`, `email`, `role` and `status`",
+		"`createCaColumnHelper<Invoice>()` and `col.columns([` define 4 columns: Customer, Status, Due, Amount",
+		"`renderComponent(UserCell` draws the avatar, name and job; `renderComponent(StatusChip` draws Paid, Due or Overdue",
+		"`meta: { align: 'end' }` aligns the Due date and the Amount; `Intl` formats both",
 		"`<DataTable {columns} {data} />` has no other props",
-		"Wrapper `.wrap` has `width: 100%`"
+		"`--ca-datatable-font-size` on `.wrap` sets the body text size"
 	],
 	"tags": ["data-table", "columns", "column-helper", "tanstack", "table", "basic"],
 	"shape": "wide",
@@ -22,8 +22,8 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["DataTable"],
-		"aliases": ["data grid", "sortable table", "user list"],
+		"components": ["DataTable", "StatusChip", "UserCell"],
+		"aliases": ["data grid", "sortable table", "invoice list"],
 		"related": ["122", "433", "139"],
 		"a11y": {
 			"reducedMotion": true,

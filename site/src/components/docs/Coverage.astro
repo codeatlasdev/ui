@@ -1,6 +1,7 @@
 ---
 import { SimpleTable } from "@codeatlasdev/ui";
 import { TOPICS } from "@codeatlasdev/ui/rules";
+import { inlineMd } from "~/lib/inline-md";
 
 // How much of the rules registry a machine checks today, generated from the registry itself: a rule with a `detector`
 // is checked on the rendered page (`audit`, `audit_screen`, `detectPage`), one with a `lint` rule in the code
@@ -30,7 +31,7 @@ const STATES = Object.keys(LABEL) as State[];
 	<tbody>
 		{rows.map(({ topic, count }) => (
 			<tr>
-				<td data-label="Topic"><a href={`/docs/concepts/design-language/#rules-${topic.id}`}>{topic.title}</a></td>
+				<td data-label="Topic"><a href={`/docs/concepts/design-language/#rules-${topic.id}`}><Fragment set:html={inlineMd(topic.title)} /></a></td>
 				{STATES.map((s) => <td data-label={LABEL[s]}>{count[s]}</td>)}
 			</tr>
 		))}
@@ -49,7 +50,7 @@ const STATES = Object.keys(LABEL) as State[];
 <ul>
 	{open.map((r) => (
 		<li>
-			<a href={`/docs/concepts/design-language/#rule-${r.id}`}>{r.title}</a> (<code>{r.id}</code>,{" "}
+			<a href={`/docs/concepts/design-language/#rule-${r.id}`}><Fragment set:html={inlineMd(r.title)} /></a> (<code>{r.id}</code>,{" "}
 			{stateOf(r) === "person" ? "needs a person" : "checkable, not automated yet"})
 		</li>
 	))}

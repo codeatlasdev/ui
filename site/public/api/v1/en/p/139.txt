@@ -1,11 +1,12 @@
 Use @codeatlasdev/ui demo #139 "Default (scroll)" (display/table).
-What it shows: A default SimpleTable listing three users with name, email, role and status in a flush card. When to use: Compact read-only tables that keep their columns and scroll horizontally when space runs out.
+What it shows: A default SimpleTable of three invoices with a status chip and the total aligned to the end, in a flush card. When to use: Compact read-only tables that keep their columns and scroll horizontally when space runs out.
 Spec:
 - `<Card flush full>` wraps the table
 - `<SimpleTable>` with no props, plain `thead` and `tbody`
-- Header columns: Name, Email, Role, Status
-- 3 rows from `rows` with `name`, `email`, `role`, `status`
+- Header columns: Customer, Status, Total
+- 3 rows from `rows` with `name`, `total`, `status`, `label`
 - The first cell uses `class="primary"`
+- `<StatusChip status={r.status} label={r.label} role="none" />` draws the status
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

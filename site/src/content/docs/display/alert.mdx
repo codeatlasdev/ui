@@ -13,6 +13,10 @@ import WithTitleSrc from "~/demos/display/alert/WithTitle.svelte?raw";
 import Closable from "~/demos/display/alert/Closable.svelte";
 import ClosableSrc from "~/demos/display/alert/Closable.svelte?raw";
 
+<Demo title="Severities" description={"All four semantic variants."} src={SeveritiesSrc}><Severities /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Alert } from "@codeatlasdev/ui";
@@ -23,7 +27,6 @@ import ClosableSrc from "~/demos/display/alert/Closable.svelte?raw";
 
 The parent owns visibility: render the alert conditionally and hide it from `onclose`. The root has `role="alert"` with `aria-live="polite"`, so assistive technology announces it.
 
-<Demo title="Severities" description={"All four semantic variants."} src={SeveritiesSrc}><Severities /></Demo>
 <Demo title="With title" description={"An optional title adds a bold heading above the message."} src={WithTitleSrc}><WithTitle /></Demo>
 <Demo title="Closable" description={"Shows a dismiss button. The parent hides the alert in `onclose`."} src={ClosableSrc}><Closable client:visible /></Demo>
 

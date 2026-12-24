@@ -1,0 +1,27 @@
+---
+title: "DataTable: thousands of rows"
+description: "Show thousands of rows in a DataTable: only the rows in view are drawn, and the server can sort and filter."
+keywords: ["virtualize", "virtual scroll", "large table"]
+group: Display
+order: 11
+---
+import Demo from "~/components/docs/Demo.astro";
+import Large from "~/demos/display/data-table/Large.svelte";
+import LargeSrc from "~/demos/display/data-table/Large.svelte?raw";
+import Props from "~/components/docs/Props.astro";
+
+Part of [DataTable](/docs/display/data-table/).
+
+<Demo title="5,000 rows, editable" description={"Search and scroll every part; rename a part or change its stock in place. An empty name is refused."} src={LargeSrc}><Large client:visible /></Demo>
+
+## Pages or scrolling
+
+Only the current page is in the DOM, so a table of thousands of rows stays fast with pages: raise `pageSize` (simple mode) or page on the server (controlled mode). To scroll them instead of paging, use `virtualize`.
+
+`virtualize` renders only the rows in view plus a few beyond them. Two spacer rows stand in for the rest, so the scroll bar, the sticky header, `aria-rowcount` and each row's `aria-rowindex` describe the whole table. In simple mode the pages go away and search, sort and the scroll region cover every row; in controlled mode your pages stay, and each page is windowed. Rows must keep one height (cells do not wrap, as in every `DataTable`); the height is measured from the rows themselves, so `density` just works. The region is bounded, `maxHeight` or `min(32rem, 70dvh)` by default, because a region as tall as its rows has nothing to window. It is ignored with `groupBy` and `onReorder` (they need every row in the DOM) and on phone cards, which page as usual. A row scrolled out of the window is not in the DOM, so a keyboard user reaches the next rows by Tab or Arrow and the table scrolls to them.
+
+<Props for="DataTable" title="Large data props" rows={[
+  { name: "virtualize", type: "boolean", default: "false", description: "Renders only the rows in view, with spacer rows for the rest. Simple mode drops the pages and scrolls every row; controlled mode windows each page. The region is bounded by `maxHeight` (default `min(32rem, 70dvh)`). Ignored with `groupBy`, `onReorder` and on phone cards." },
+  { name: "pageSizes", type: "number[]", default: "[10, 20, 50, 100]", description: "Choices of the rows-per-page select. The current size is added when missing." },
+  { name: "maxHeight", type: "string", default: "undefined", description: "CSS length that bounds the scroll region, such as `max(24rem, 100dvh - 17rem)`. Without it the table grows with its rows." },
+]} />

@@ -18,3 +18,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-codetabs` `ca-codetabs__bar` `ca-codetabs__copy` `ca-codetabs__panels` `ca-codetabs__tab` `ca-codetabs__tabs`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, border-bottom-color of `.ca-codetabs__tab[aria-selected='true']`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, border-bottom-color of `.ca-codetabs__tab[aria-selected='true']`

@@ -27,6 +27,12 @@ Parts: `ca-splash` `ca-splash__logo`
 
 Internal (may change in any release): `ca-splash-in` `ca-splash-pulse`
 
-Variables: `--ca-canvas`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-canvas`: `var(--ca-surface-base)`, background of `.ca-splash`
+- `--ca-splash-logo-duration`: `1600ms`, animation of `.ca-splash__logo`
+- `--ca-splash-logo-ease`: `ease-in-out`, animation of `.ca-splash__logo`
 
 Data attributes: `data-leaving`
+
+Tokens: `--ca-splash-logo-duration` `--ca-splash-logo-ease`

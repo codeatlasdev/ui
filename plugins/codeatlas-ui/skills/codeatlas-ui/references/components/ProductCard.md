@@ -32,4 +32,10 @@ Forwards other attributes to `<article>`.
 
 Parts: `ca-product-card` `ca-product-card__actions` `ca-product-card__add` `ca-product-card__badge` `ca-product-card__body` `ca-product-card__from` `ca-product-card__link` `ca-product-card__media` `ca-product-card__meta` `ca-product-card__now` `ca-product-card__price` `ca-product-card__title` `ca-product-card__was`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-product-card-media-opacity`: `0.55`, opacity of `.ca-product-card[data-unavailable] .ca-product-card__media`
+
 Data attributes: `data-unavailable`
+
+Tokens: `--ca-product-card-media-opacity`

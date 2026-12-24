@@ -45,7 +45,7 @@
       background: transparent;
       color: var(--ca-brand-text);
       font: inherit;
-      font-size: 0.85em;
+      font-size: var(--ca-citation-font-size, 0.85em);
       vertical-align: super;
       line-height: 1;
     }

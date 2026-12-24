@@ -37,6 +37,12 @@ export interface Capture {
 }
 
 /** What happened to one route. A route that did not render has a `reason` and is never critiqued. */
+/** Parts of a page that open on a press: the audit judges the default state only. */
+export interface Closed {
+	tabs: number;
+	dialogs: number;
+}
+
 export interface RouteReport {
 	route: string;
 	state?: string;
@@ -86,6 +92,7 @@ export type VisitResult =
 	| {
 			ok: true;
 			findings: AuditFinding[];
+			closed?: Closed;
 			ignored: IgnoredFinding[];
 			capture: Capture;
 			notes: string[];

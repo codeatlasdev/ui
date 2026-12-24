@@ -383,10 +383,10 @@
   <div
     bind:this={grid}
     class="ca-emoji__grid"
-    role="grid"
-    aria-label={t().emoji.grid}
-    aria-rowcount={rowCount}
-    aria-colcount={COLS}
+    role={data && flat.length ? 'grid' : undefined}
+    aria-label={data && flat.length ? t().emoji.grid : undefined}
+    aria-rowcount={data && flat.length ? rowCount : undefined}
+    aria-colcount={data && flat.length ? COLS : undefined}
     tabindex="-1"
     {onscroll}
     {onkeydown}

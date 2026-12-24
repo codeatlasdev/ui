@@ -107,9 +107,9 @@
       to { inset-inline-start: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .ca-nav-progress__bar { inline-size: 100%; inset-inline-start: 0; animation: none; opacity: 0.6; }
+      .ca-nav-progress__bar { inline-size: 100%; inset-inline-start: 0; animation: none; opacity: var(--ca-nav-progress-bar-opacity, 0.6); }
     }
-    :global(:root[data-ca-perf="low"]) .ca-nav-progress__bar { inline-size: 100%; inset-inline-start: 0; animation: none; opacity: 0.6; }
+    :global(:root[data-ca-perf="low"]) .ca-nav-progress__bar { inline-size: 100%; inset-inline-start: 0; animation: none; opacity: var(--ca-nav-progress-bar-opacity, 0.6); }
     .ca-nav-progress[data-mode='determinate'] .ca-nav-progress__bar {
       inline-size: calc(var(--ca-nav-progress-value, 0) * 100%);
       inset-inline-start: 0;

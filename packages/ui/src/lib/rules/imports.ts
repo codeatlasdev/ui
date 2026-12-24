@@ -41,5 +41,16 @@ export const imports: RuleTopic = {
 			severity: "error",
 			checkable: "static",
 		},
+		{
+			id: "global-stylesheet",
+			title: "The global stylesheet is on the page",
+			check: "`@codeatlasdev/ui/styles/global.css` is loaded.",
+			why: "Without it no component has its style.",
+			fix: 'Add `import "@codeatlasdev/ui/styles/global.css"` to `+layout.svelte` (SvelteKit), or to the Astro layout or page.',
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+		},
 	],
 };

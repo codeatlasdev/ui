@@ -2,7 +2,7 @@ Use @codeatlasdev/ui demo #124 "Horizontal" (display/divider).
 What it shows: Three stacked text sections inside a card separated by horizontal dividers. When to use: Separating sections of content inside a card or panel.
 Spec:
 - `<Card p="6" full>` wraps the content
-- `<Stack gap="4">` stacks Section A, B and C paragraphs
+- `<Stack gap="4">` stacks Pickup, Payment and Receipt paragraphs
 - `<Divider />` is placed between them with no props
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

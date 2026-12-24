@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Default from "~/demos/inputs/export-menu/Default.svelte";
 import DefaultSrc from "~/demos/inputs/export-menu/Default.svelte?raw";
 
+<Demo title="Default" description="Custom column order and headers. onexport receives the generated text, handy for tests or uploads." src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ExportMenu } from "@codeatlasdev/ui";
@@ -20,8 +24,6 @@ import DefaultSrc from "~/demos/inputs/export-menu/Default.svelte?raw";
 `ExportMenu` is a `DropdownMenu` with CSV and JSON items. Choosing one builds the file from `data`, downloads it and announces "Exported 3 rows as CSV" politely. It is disabled while `data` is empty. Pass all rows, not only the visible page.
 
 CSV is RFC 4180 (CRLF, quoted fields) with a UTF-8 BOM in the downloaded file so Excel reads accents correctly. Text cells that start with `=`, `+`, `-` or `@` get a leading `'` so a spreadsheet never runs them as a formula (CSV injection). Numbers are left as they are.
-
-<Demo title="Default" description="Custom column order and headers. onexport receives the generated text, handy for tests or uploads." src={DefaultSrc}><Default client:visible /></Demo>
 
 ## Helpers
 

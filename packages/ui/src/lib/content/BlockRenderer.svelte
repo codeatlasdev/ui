@@ -177,7 +177,7 @@
     background: var(--ca-surface-sunken);
     font-family: var(--ca-font-mono);
     font-size: var(--ca-font-size-body2);
-    line-height: 1.6;
+    line-height: var(--ca-line-height-prose);
   }
   .ca-blocks__figure { margin-inline: 0; }
   .ca-blocks__figure img,

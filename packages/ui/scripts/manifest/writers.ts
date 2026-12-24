@@ -30,7 +30,16 @@ export function stylingLines(s: ManifestStyling): string[] {
 	const internal = s.parts.filter((p) => !p.stable).map((p) => p.name);
 	if (stable.length) lines.push(`Parts: ${code(stable)}`, "");
 	if (internal.length) lines.push(`Internal (may change in any release): ${code(internal)}`, "");
-	if (s.variables.length) lines.push(`Variables: ${code(s.variables)}`, "");
+	const bare = s.variables.filter((v) => !s.about?.[v]);
+	if (bare.length) lines.push(`Variables: ${code(bare)}`, "");
+	const described = s.variables.filter((v) => s.about?.[v]);
+	if (described.length)
+		lines.push(
+			"Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):",
+			"",
+			...described.map((v) => `- \`${v}\`: ${s.about?.[v]}`),
+			""
+		);
 	if (s.data.length)
 		lines.push(
 			`Data attributes: ${s.data.map((d) => `\`${d.name}\`${d.values.length ? ` (${d.values.map((v) => `\`${v}\``).join(" ")})` : ""}`).join(", ")}`,
@@ -49,6 +58,7 @@ export interface PartsFile {
 		import: string;
 		parts: ManifestPart[];
 		variables: string[];
+		about?: Record<string, string>;
 		data: ManifestDataAttribute[];
 	}[];
 	/** Classes a shipped style sheet adds (`.ca-prose`, `.ca-sr-only`, `.ca-selectable`): stable like a component's. */

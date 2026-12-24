@@ -55,19 +55,21 @@
 </section>
 
 <style>
+  .tide-glance { container-type: inline-size; }
   h2 { margin: 0; font-family: var(--ca-font-display); font-size: var(--ca-font-size-h3); letter-spacing: var(--ca-heading-tracking); color: var(--ca-text-primary); }
   p, dl, dd { margin: 0; }
   .tide-glance__note, .tide-glance__label, dt { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .tide-glance__balance {
     font-family: var(--ca-font-display);
-    font-size: var(--ca-font-size-display-3);
+    /* The figure never outgrows its card: one number cannot wrap. */
+    font-size: min(var(--ca-font-size-display-3), 16cqi);
     font-weight: var(--ca-font-weight-heading);
     letter-spacing: var(--ca-heading-tracking);
     line-height: var(--ca-line-height-tight);
     color: var(--ca-text-primary);
     font-variant-numeric: tabular-nums;
   }
-  .tide-glance__flow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ca-space-3); }
+  .tide-glance__flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: var(--ca-space-3); }
   dd, .tide-glance__amount { font-size: var(--ca-font-size-lg); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); font-variant-numeric: tabular-nums; }
   dd.is-in { color: var(--ca-semantic-success-fg); }
   .tide-glance__bill { flex: 1; min-width: 0; color: var(--ca-text-primary); }

@@ -25,4 +25,10 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-pstage` `ca-pstage__bar` `ca-pstage__canvas` `ca-pstage__content` `ca-pstage__frame` `ca-pstage__handle` `ca-pstage__iframe` `ca-pstage__loading` `ca-pstage__readout` `ca-pstage__viewport`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-pstage-canvas-min-height`: `12rem`, min-height of `.ca-pstage__canvas`
+
 Data attributes: `data-active`, `data-dragging`, `data-loaded`
+
+Tokens: `--ca-pstage-canvas-min-height`

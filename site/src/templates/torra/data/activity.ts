@@ -16,15 +16,15 @@ export interface RoasteryEvent {
 
 export const events: RoasteryEvent[] = [
 	{
-		day: "2026-09-22",
+		day: "2026-12-23",
 		at: "09:05",
 		kind: "cafe",
 		title: "Fern Street has not ordered",
-		detail: "Their usual 10 kg of Cinder House was due on Sep 15.",
+		detail: "Their usual 10 kg of Cinder House was due on Dec 16.",
 		cafe: "fern",
 	},
 	{
-		day: "2026-09-22",
+		day: "2026-12-23",
 		at: "08:45",
 		kind: "money",
 		title: "Juniper & Co paid $468",
@@ -32,7 +32,7 @@ export const events: RoasteryEvent[] = [
 		cafe: "juniper",
 	},
 	{
-		day: "2026-09-22",
+		day: "2026-12-23",
 		at: "08:10",
 		kind: "shipping",
 		title: "Priya started packing order 1048",
@@ -40,7 +40,7 @@ export const events: RoasteryEvent[] = [
 		cafe: "juniper",
 	},
 	{
-		day: "2026-09-22",
+		day: "2026-12-23",
 		at: "07:30",
 		kind: "roast",
 		title: "Carlos roasted 12 kg of Cinder House",
@@ -48,23 +48,23 @@ export const events: RoasteryEvent[] = [
 		coffee: "espresso",
 	},
 	{
-		day: "2026-09-21",
+		day: "2026-12-22",
 		at: "16:05",
 		kind: "money",
 		title: "Kiln Studio paid $232",
-		detail: "Their first invoice, four days late.",
+		detail: "Their first invoice, five days late.",
 		cafe: "kiln",
 	},
 	{
-		day: "2026-09-21",
+		day: "2026-12-22",
 		at: "11:20",
 		kind: "money",
 		title: "Jonah reminded Tidal Yard",
-		detail: "Invoice 2039 for $366 was due on Sep 18.",
+		detail: "Invoice 2039 for $366 was due on Dec 18.",
 		cafe: "tidal",
 	},
 	{
-		day: "2026-09-21",
+		day: "2026-12-22",
 		at: "09:00",
 		kind: "roast",
 		title: "Ana roasted 12 kg of Serra Alta",
@@ -72,7 +72,7 @@ export const events: RoasteryEvent[] = [
 		coffee: "serra",
 	},
 	{
-		day: "2026-09-18",
+		day: "2026-12-21",
 		at: "15:40",
 		kind: "shipping",
 		title: "Priya shipped 26 kg to two cafes",
@@ -80,7 +80,7 @@ export const events: RoasteryEvent[] = [
 		cafe: "millrace",
 	},
 	{
-		day: "2026-09-18",
+		day: "2026-12-21",
 		at: "11:12",
 		kind: "cafe",
 		title: "Northbound ordered 14 kg",
@@ -88,7 +88,7 @@ export const events: RoasteryEvent[] = [
 		cafe: "northbound",
 	},
 	{
-		day: "2026-09-18",
+		day: "2026-12-21",
 		at: "10:30",
 		kind: "cafe",
 		title: "Tidal Yard ordered 14 kg",
@@ -96,7 +96,7 @@ export const events: RoasteryEvent[] = [
 		cafe: "tidal",
 	},
 	{
-		day: "2026-09-17",
+		day: "2026-12-18",
 		at: "14:02",
 		kind: "cafe",
 		title: "Kiln Studio ordered a second time",
@@ -104,7 +104,7 @@ export const events: RoasteryEvent[] = [
 		cafe: "kiln",
 	},
 	{
-		day: "2026-09-17",
+		day: "2026-12-18",
 		at: "09:20",
 		kind: "cafe",
 		title: "Press House ordered 12 kg",

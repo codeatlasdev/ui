@@ -11,6 +11,10 @@ import ScopedSrc from "~/demos/layout/theme-island/Scoped.svelte?raw";
 import FullPage from "~/demos/layout/theme-island/FullPage.svelte";
 import FullPageSrc from "~/demos/layout/theme-island/FullPage.svelte?raw";
 
+<Demo title="Scoped block" description="A light ocean island inside the current page." src={ScopedSrc}><Scoped client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ThemeIsland } from "@codeatlasdev/ui";
@@ -22,8 +26,6 @@ import FullPageSrc from "~/demos/layout/theme-island/FullPage.svelte?raw";
 ```
 
 `ThemeIsland` renders a wrapper with `data-preset` and `data-theme-scope`, so everything inside re-resolves its tokens (`--ca-surface-base`, text, brand, surface fills) and `color-scheme`. Without `document` that is all it does: a card or a section in another preset or scheme.
-
-<Demo title="Scoped block" description="A light ocean island inside the current page." src={ScopedSrc}><Scoped client:visible /></Demo>
 
 ## Full-page islands
 

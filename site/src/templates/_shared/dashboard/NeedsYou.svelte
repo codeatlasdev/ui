@@ -69,7 +69,7 @@
   a { display: flex; gap: var(--ca-space-4); padding: var(--ca-space-4) var(--ca-space-2); color: inherit; text-decoration: none; }
   a:hover { background: var(--ca-action-hover); }
   .art { display: flex; justify-content: center; width: var(--torra-art); flex-shrink: 0; }
-  .num { display: flex; flex-direction: column; align-items: center; font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-h2); line-height: 1; font-variant-numeric: tabular-nums; color: var(--ca-brand-text); }
+  .num { display: flex; flex-direction: column; align-items: center; font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-h2); line-height: var(--ca-line-height-tight); font-variant-numeric: tabular-nums; color: var(--ca-brand-text); }
   .num[data-kind='call'] { color: var(--ca-semantic-warning-text, var(--ca-text-primary)); }
   .num small { font-family: var(--ca-font-sans); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .body { display: flex; flex-direction: column; gap: var(--ca-space-1); min-width: 0; }

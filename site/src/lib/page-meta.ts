@@ -23,7 +23,29 @@ export function metaDescription(text: string): string {
 	return end >= 50 ? text.slice(0, end + 1) : clip(text, DESCRIPTION_MAX);
 }
 
-/** Home, the section and the page, by name: the trail a result shows in place of the address. */
+/**
+ * Pages a search engine reads for their links and does not list: a numbered demo repeats its component's docs page, and
+ * an admin template repeats the app's screen behind a sign-in (its sign-in page is its own).
+ */
+export const followOnly = (pathname: string): boolean =>
+	/^\/gallery\/(\d+|page-admin-(?!sign-in)[\w-]+)\/$/.test(pathname);
+
+/** `listed`: false for a page that says little a search could want, so the pages that do are found. */
+export const robots = (pathname: string, noindex: boolean, listed = true): string => {
+	if (noindex) return "noindex,nofollow";
+	return !listed || followOnly(pathname)
+		? "noindex, follow"
+		: "index,follow,max-image-preview:large";
+};
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** A page's name from its title: "Svelte data table (DataTable)" is DataTable, "Svelte button component" Button. */
+const crumbName = (title: string) =>
+	/^Svelte .*\((\w+)\)$/.exec(title)?.[1] ??
+	capital(title.replace(/: Svelte 5 .*$|^Svelte | components?$/g, ""));
+
+/** Home, the section, the docs group and the page, by name: the trail a result shows in place of the address. */
 export function breadcrumbs(pathname: string, title: string) {
 	const [section, ...rest] = pathname.split("/").filter(Boolean);
 	const name = SECTIONS.get(`/${section}/`);
@@ -31,9 +53,10 @@ export function breadcrumbs(pathname: string, title: string) {
 		breadcrumbList([
 			{ name: "CodeAtlas UI", href: `${SITE}/` },
 			...(name ? [{ name, href: `${SITE}/${section}/` }] : []),
-			...(rest.length || !name
-				? [{ name: title.replace(/: Svelte 5 .*$/, ""), href: `${SITE}${pathname}` }]
+			...(section === "docs" && rest.length > 1
+				? [{ name: capital(rest[0].replaceAll("-", " ")), href: `${SITE}/docs/${rest[0]}/` }]
 				: []),
+			...(rest.length || !name ? [{ name: crumbName(title), href: `${SITE}${pathname}` }] : []),
 		])
 	);
 }

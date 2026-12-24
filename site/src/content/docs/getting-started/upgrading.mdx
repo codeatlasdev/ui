@@ -2,7 +2,7 @@
 title: Upgrade between majors
 description: Move a project from one major of @codeatlasdev/ui to another. The migration guide per major, the `migrate --from --to` codemods and report, deprecation warnings and the release policy behind them.
 group: Getting started
-order: 8
+order: 16
 ---
 import { Callout } from "@codeatlasdev/ui";
 import Migration from "~/components/docs/Migration.astro";
@@ -94,7 +94,7 @@ A renamed or replaced API keeps working for one major and logs a `[ca-ui]` warni
 
 ## For maintainers: the release policy
 
-- A `major` changeset must contain a `Migration: <id>` line naming an entry of `migrations/<major>.json`. `tests/migrations.test.ts` reads `.changeset/` and fails `bun run validate` otherwise.
+- A `major` changeset must contain a `Migration: <id>` line naming an entry of `migrations/<major>.json`. A test checks this before release.
 - Every bullet under a `### Major Changes` heading of `CHANGELOG.md` must be covered by an entry that lists its changeset hash, or carry a `Migration:` line.
 - An entry that claims `codemod: yes` or `partial` must name a `codemodId` that `migrate` implements. A test fails when the codemod does not exist.
 - `bun run --cwd packages/ui manifest -- --skill` regenerates `MIGRATION.md`.

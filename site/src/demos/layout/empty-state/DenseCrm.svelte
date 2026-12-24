@@ -24,7 +24,7 @@
     </div>
     <TextField label="Contact" placeholder="Search contacts" />
     <TextArea label="Note" rows={1} placeholder="Add a note" bind:value={note} />
-    <EmptyState bare icon={Inbox} title="No activity yet" description="Calls and visits show up here.">
+    <EmptyState bare icon={Inbox} title="No activity yet" headingLevel={4} description="Calls and visits show up here.">
       {#snippet actions()}<Button variant="outlined" tone="neutral" size="sm">Log a call</Button>{/snippet}
     </EmptyState>
   </Card>

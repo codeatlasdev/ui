@@ -33,7 +33,16 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-evcal` `ca-evcal__agenda` `ca-evcal__agenda-day` `ca-evcal__agenda-desc` `ca-evcal__agenda-head` `ca-evcal__agenda-list` `ca-evcal__allday` `ca-evcal__allday-cell` `ca-evcal__body` `ca-evcal__cell` `ca-evcal__col` `ca-evcal__day` `ca-evcal__dayhead` `ca-evcal__daynum` `ca-evcal__empty` `ca-evcal__event` `ca-evcal__events` `ca-evcal__grid` `ca-evcal__gutter` `ca-evcal__head` `ca-evcal__hour` `ca-evcal__month` `ca-evcal__more` `ca-evcal__nav` `ca-evcal__now` `ca-evcal__placed` `ca-evcal__resize` `ca-evcal__slot` `ca-evcal__time` `ca-evcal__title` `ca-evcal__title-text` `ca-evcal__toolbar` `ca-evcal__week` `ca-evcal__weekdays`
 
-Variables: `--ca-evcal-body-h` `--ca-evcal-cell-min-h` `--ca-evcal-color` `--ca-evcal-cols` `--ca-evcal-end` `--ca-evcal-gutter` `--ca-evcal-hour-h` `--ca-evcal-lane` `--ca-evcal-lanes` `--ca-evcal-line` `--ca-evcal-slot-min` `--ca-evcal-start`
+Variables: `--ca-evcal-cols` `--ca-evcal-end` `--ca-evcal-lane` `--ca-evcal-lanes` `--ca-evcal-slot-min` `--ca-evcal-start`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-evcal-body-h`: `calc(var(--ca-space-24) * 4)`, max-height of `.ca-evcal__body`
+- `--ca-evcal-cell-min-h`: `var(--ca-space-24)`, min-height of `.ca-evcal__cell`
+- `--ca-evcal-color`: `var(--ca-brand-main)`, set on `.ca-evcal__event`
+- `--ca-evcal-gutter`: `var(--ca-space-16)`, set on `.ca-evcal`
+- `--ca-evcal-hour-h`: `var(--ca-space-12)`, set on `.ca-evcal`
+- `--ca-evcal-line`: `var(--ca-border-width) solid var(--ca-outline-subtle)`, set on `.ca-evcal__grid`
 
 Data attributes: `data-all-day`, `data-color` (`error` `info` `neutral` `success` `warning`), `data-continues-after`, `data-continues-before`, `data-hour`, `data-outside`, `data-today`
 

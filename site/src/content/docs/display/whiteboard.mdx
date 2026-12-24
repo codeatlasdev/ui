@@ -9,6 +9,10 @@ import Demo from "~/components/docs/Demo.astro";
 import Board from "~/demos/display/whiteboard/Board.svelte";
 import BoardSrc from "~/demos/display/whiteboard/Board.svelte?raw";
 
+<Demo title="Launch board" description="Pick a tool, click the board to place it, double click an item to type. S, R, E, T and P pick a tool from the keyboard." src={BoardSrc}><Board client:visible /></Demo>
+
+## Usage
+
 `Whiteboard` (`@codeatlasdev/ui/canvas/board`) is a board you draw on, built on [Canvas](/docs/display/canvas/). Items are canvas nodes of type `sticky`, `rect`, `ellipse`, `text` and `pen`, so the document is the same `{ nodes, edges }` that round-trips through JSON Canvas.
 
 ```svelte
@@ -22,8 +26,6 @@ import BoardSrc from "~/demos/display/whiteboard/Board.svelte?raw";
   <Whiteboard bind:doc label="Planning board" />
 </div>
 ```
-
-<Demo title="Launch board" description="Pick a tool, click the board to place it, double click an item to type. S, R, E, T and P pick a tool from the keyboard." src={BoardSrc}><Board client:visible /></Demo>
 
 ## Canvas2D layer
 

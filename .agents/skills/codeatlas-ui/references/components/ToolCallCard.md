@@ -24,4 +24,9 @@ Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-to
 
 Internal (may change in any release): `ca-toolcall-spin`
 
-Variables: `--ca-toolcall-accent`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-toolcall-accent`: `var(--ca-text-secondary)`, set on `.ca-toolcall`
+- `--ca-toolcall-names-basis`: `10rem`, flex of `.ca-toolcall__names`
+
+Tokens: `--ca-toolcall-names-basis`

@@ -35,7 +35,13 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-md` `ca-md--expanded` `ca-md--lg` `ca-md--md` `ca-md--resizable` `ca-md--sm` `ca-md--stack` `ca-md__aside` `ca-md__body` `ca-md__detail` `ca-md__grid` `ca-md__head` `ca-md__header` `ca-md__master` `ca-md__probe` `ca-md__split` `ca-md__title`
 
-Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-gap` `--ca-md-list` `--ca-shell-inset-bottom` `--ca-sticky-top`
+Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-md-gap`: `var(--ca-space-4)`, --x-md-gap of `.ca-md--stack > .ca-md__grid`
+- `--ca-shell-inset-bottom`: `0px`, --x-md-wide of `.ca-md--stack > .ca-md__grid`
+- `--ca-sticky-top`: `0px`, --x-md-wide of `.ca-md--stack > .ca-md__grid`
 
 Data attributes: `data-aside` (`column`), `data-empty`, `data-state` (`drawer` `inline` `modal`)
 

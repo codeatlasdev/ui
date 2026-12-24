@@ -27,9 +27,10 @@
 					return;
 				}
 				if (Demo) return;
-				loadDemo(path)
-					?.then((m) => (Demo = m.default))
-					.catch(() => (failed = true)) ?? (failed = true);
+				loadDemo(path).then(
+					(demo) => (Demo = demo),
+					() => (failed = true)
+				);
 			},
 			{ rootMargin: "300px" }
 		);

@@ -24,6 +24,19 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-chip` `ca-chip--brand` `ca-chip--error` `ca-chip--info` `ca-chip--interactive` `ca-chip--lg` `ca-chip--selected` `ca-chip--sm` `ca-chip--success` `ca-chip--warning` `ca-chip__delete` `ca-chip__icon` `ca-chip__label`
 
-Variables: `--ca-chip-shade` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-chip-delete-opacity`: `0.7`, opacity of `.ca-chip__delete`
+- `--ca-chip-shade`: `oklch(0 0 0)`, set on `.ca-chip`
+- `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-chip-shade))`, color of `.ca-chip--error`
+- `--ca-semantic-error-muted`: `color-mix(in oklab, var(--ca-semantic-error) 14%, transparent)`, background of `.ca-chip--error`
+- `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-chip-shade))`, color of `.ca-chip--info`
+- `--ca-semantic-info-muted`: `color-mix(in oklab, var(--ca-semantic-info) 14%, transparent)`, background of `.ca-chip--info`
+- `--ca-semantic-success-fg`: `color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-chip-shade))`, color of `.ca-chip--success`
+- `--ca-semantic-success-muted`: `color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)`, background of `.ca-chip--success`
+- `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-chip-shade))`, color of `.ca-chip--warning`
+- `--ca-semantic-warning-muted`: `color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)`, background of `.ca-chip--warning`
 
 Data attributes: `data-theme-scope` (`dark` `light`)
+
+Tokens: `--ca-chip-delete-opacity`

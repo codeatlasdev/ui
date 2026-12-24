@@ -456,9 +456,9 @@ function themeCSS(t: ResolvedTheme): string
 | `trackWidth?` | `CssValue` | `--ca-switch-track-width`. @default 44px (`--ca-space-10` + `--ca-space-1`) |
 | `trackHeight?` | `CssValue` | `--ca-switch-track-height`. @default 24px (`--ca-space-6`) |
 | `padding?` | `CssValue` | `--ca-switch-padding`. @default `--ca-space-0-5` |
-| `borderWidth?` | `CssValue` | `--ca-switch-border-width`: border of the track; the thumb travel and size keep it inside. @default 0px |
+| `borderWidth?` | `CssValue` | `--ca-switch-border-width`: border of the track; the thumb travel and size keep it inside. @default `--ca-border-width` |
 | `thumbSize?` | `CssValue` | `--ca-switch-thumb-size`. @default track height minus twice the padding and the border |
-| `thumbBackground?` | `CssValue` | `--ca-switch-thumb-bg`. @default white |
+| `thumbBackground?` | `CssValue` | `--ca-switch-thumb-bg`, in every state. @default grey off, `--ca-focus-ring-contrast` on |
 | `thumbShadow?` | `CssValue` | `--ca-switch-thumb-shadow`: a `box-shadow`, `none` for flat. @default `--ca-shadow-sm` |
 | `onBackground?` | `CssValue` | `--ca-switch-on-bg`: the checked track. @default `--ca-state-indicator` |
 | `sm?` | `SwitchSizeTokens` | The compact step (`size="sm"`): its own geometry, same colours. Defaults 32x20, 2px padding, 14px thumb, 1px border. |

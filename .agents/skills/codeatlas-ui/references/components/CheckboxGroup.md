@@ -23,8 +23,12 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onchange' \| 'ro
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-checkbox-group__reason` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native`
+Parts: `ca-checkbox-group` `ca-checkbox-group__reason` `ca-radio-group` `ca-radio-group--cards` `ca-radio-group--horizontal` `ca-radio-group--list` `ca-radio-group--vertical` `ca-radio-indicator` `ca-radio-input` `ca-radio-input__native` `ca-radio-item`
 
-Variables: `--ca-radio-card-min`
+Internal (may change in any release): `ca-x-choice`
 
-Data attributes: `data-columns` (`2` `3` `fill`), `data-disabled`, `data-state` (`checked` `unchecked`)
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-radio-card-min`: `min(100%, calc(var(--ca-space-24) * 1.75))`, set on `.ca-radio-group--cards`
+
+Data attributes: `data-columns` (`2` `3` `fill`), `data-disabled`, `data-state` (`unchecked`)

@@ -21,7 +21,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-toolbar` `ca-toolbar__more`
 
-Variables: `--ca-field-width` `--ca-toolbar-gap` `--ca-toolbar-ring`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-width`: `auto`, set on `.ca-toolbar`
+- `--ca-toolbar-gap`: `var(--ca-space-2)`, gap of `.ca-toolbar`
+- `--ca-toolbar-ring`: `calc(var(--ca-border-width-focus) + var(--ca-focus-ring-offset))`, set on `.ca-toolbar[data-overflow='scroll']`
 
 Data attributes: `data-measuring`, `data-overflow` (`menu` `scroll`), `data-overflowed`, `data-shown`
 

@@ -96,7 +96,7 @@
     min-width: 0;
     margin: 0;
     font-size: var(--ca-font-size-caption);
-    font-weight: 600;
+    font-weight: var(--ca-font-weight-semibold);
     color: var(--ca-text-primary);
   }
   .ca-property-list__text { overflow-wrap: anywhere; }

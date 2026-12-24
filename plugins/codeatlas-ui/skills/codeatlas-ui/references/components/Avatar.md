@@ -33,7 +33,26 @@ Parts: `ca-avatar` `ca-avatar__fallback` `ca-avatar__fallback--covered` `ca-avat
 
 Internal (may change in any release): `ca-avatar-ring`
 
-Variables: `--ca-avatar-fallback-bg` `--ca-avatar-fallback-color` `--ca-avatar-fallback-size` `--ca-avatar-fallback-weight` `--ca-avatar-lg-fallback-size` `--ca-avatar-lg-fallback-weight` `--ca-avatar-md-fallback-size` `--ca-avatar-md-fallback-weight` `--ca-avatar-palette` `--ca-avatar-sm-fallback-size` `--ca-avatar-sm-fallback-weight` `--ca-avatar-xl-fallback-size` `--ca-avatar-xl-fallback-weight` `--ca-avatar-xs-fallback-size` `--ca-avatar-xs-fallback-weight` `--ca-bg-body` `--ca-calm`
+Variables: `--ca-bg-body`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-avatar-fallback-bg`: `var(--av-bg, color-mix(in oklab, var(--av-pal-bg, transparent) var(--ca-avatar-palette, calc(100% - var(--ca-calm, 0%))), color-mix(in oklab, var(--ca-text-primary) 10%, transparent)))`, background of `.ca-avatar__fallback`
+- `--ca-avatar-fallback-color`: `var(--av-fg, color-mix(in oklab, var(--av-pal-fg, var(--ca-text-primary)) var(--ca-avatar-palette, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary)))`, color of `.ca-avatar__fallback`
+- `--ca-avatar-fallback-size`: `var(--av-fs)`, font-size of `.ca-avatar__fallback`
+- `--ca-avatar-fallback-weight`: `var(--ca-font-weight-semibold)`, font-weight of `.ca-avatar__fallback`
+- `--ca-avatar-lg-fallback-size`: `var(--ca-avatar-fallback-size, var(--av-fs))`, font-size of `.ca-avatar[data-size='lg'] .ca-avatar__fallback`
+- `--ca-avatar-lg-fallback-weight`: `var(--ca-avatar-fallback-weight, var(--ca-font-weight-semibold))`, font-weight of `.ca-avatar[data-size='lg'] .ca-avatar__fallback`
+- `--ca-avatar-md-fallback-size`: `var(--ca-avatar-fallback-size, var(--av-fs))`, font-size of `.ca-avatar[data-size='md'] .ca-avatar__fallback`
+- `--ca-avatar-md-fallback-weight`: `var(--ca-avatar-fallback-weight, var(--ca-font-weight-semibold))`, font-weight of `.ca-avatar[data-size='md'] .ca-avatar__fallback`
+- `--ca-avatar-palette`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-avatar__fallback`
+- `--ca-avatar-sm-fallback-size`: `var(--ca-avatar-fallback-size, var(--av-fs))`, font-size of `.ca-avatar[data-size='sm'] .ca-avatar__fallback`
+- `--ca-avatar-sm-fallback-weight`: `var(--ca-avatar-fallback-weight, var(--ca-font-weight-semibold))`, font-weight of `.ca-avatar[data-size='sm'] .ca-avatar__fallback`
+- `--ca-avatar-xl-fallback-size`: `var(--ca-avatar-fallback-size, var(--av-fs))`, font-size of `.ca-avatar[data-size='xl'] .ca-avatar__fallback`
+- `--ca-avatar-xl-fallback-weight`: `var(--ca-avatar-fallback-weight, var(--ca-font-weight-semibold))`, font-weight of `.ca-avatar[data-size='xl'] .ca-avatar__fallback`
+- `--ca-avatar-xs-fallback-size`: `var(--ca-avatar-fallback-size, var(--av-fs))`, font-size of `.ca-avatar[data-size='xs'] .ca-avatar__fallback`
+- `--ca-avatar-xs-fallback-weight`: `var(--ca-avatar-fallback-weight, var(--ca-font-weight-semibold))`, font-weight of `.ca-avatar[data-size='xs'] .ca-avatar__fallback`
+- `--ca-calm`: `0%`, background of `.ca-avatar__fallback`
 
 Data attributes: `data-size` (`lg` `md` `sm` `xl` `xs`), `data-tone` (`neutral`)
 

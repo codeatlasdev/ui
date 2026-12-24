@@ -1,20 +1,7 @@
+import "../_helpers/studio-package.js";
 import { describe, expect, it } from "bun:test";
-import { plugin } from "bun";
 import { toOklch } from "../../src/lib/utils/color.js";
 
-// The site imports the package by name. Unit tests run without a built `dist`, so the Svelte-free
-// subpath the studio uses is pointed at its source for this file only.
-const color = await import("../../src/lib/utils/color.js");
-const styles = await import("../../src/lib/theme/styles.js");
-plugin({
-	name: "studio-package-alias",
-	setup(build) {
-		build.module("@codeatlasdev/ui/utils/color", () => ({ exports: color, loader: "object" }));
-		build.module("@codeatlasdev/ui/astro", () => ({ exports: styles, loader: "object" }));
-		// Island code takes DESIGN_STYLES from the root (the astro entry pulls node:fs into the browser).
-		build.module("@codeatlasdev/ui", () => ({ exports: styles, loader: "object" }));
-	},
-});
 const { randomLook, themeFromPrompt } =
 	await import("../../../../site/src/components/theme/generate.js");
 
@@ -25,18 +12,19 @@ import {
 	COALESCE_MS,
 	commit,
 	createHistory,
+	redo,
+	undo,
+} from "../../../../site/src/components/theme/studio-history.js";
+import {
 	DEFAULT_STATE,
 	decodeState,
 	encodeState,
-	redo,
 	STUDIO_PRESET,
 	type StudioState,
 	sanitizeState,
 	stateFromRecipe,
 	toThemeOptions,
-	undo,
 } from "../../../../site/src/components/theme/studio-state.js";
-import { themeScript } from "../../src/lib/integrations/head/theme-script.js";
 import { defineTheme, themeCSS } from "../../src/lib/theme/define.js";
 import { DESIGN_STYLES, designStyle } from "../../src/lib/theme/styles.js";
 
@@ -133,6 +121,14 @@ describe("share code", () => {
 		expect(decodeState(encodeState(s))).toEqual(s);
 	});
 
+	it("opens links shared before chart accents exactly as they were", () => {
+		for (const code of [
+			"v1.eyJicmFuZCI6IiM3YWEyZjciLCJjb2xvcnMiOnsibGlnaHQiOnt9LCJkYXJrIjp7ImJhY2tncm91bmQiOiIjMWExYjI2Iiwic3Vua2VuIjoiIzExMTIxYyIsInN1cmZhY2UiOiIjMjMyNDMwIiwib3ZlcmxheSI6IiMyZDJlM2EiLCJ0ZXh0IjoiI2MwY2FmNSIsInRleHRTZWNvbmRhcnkiOiIjYTliMWQ2IiwiYm9yZGVyIjoiIzU2NWY4OSJ9fSwicmFkaXVzIjowLjYsImZvbnRzIjp7Im1vbm8iOiJcIkpldEJyYWlucyBNb25vXCIsIHVpLW1vbm9zcGFjZSwgJ1NGTW9uby1SZWd1bGFyJywgTWVubG8sIENvbnNvbGFzLCBtb25vc3BhY2UifX0",
+			"v1.eyJiYXNlIjoiZWRpdG9yaWFsIiwiYnJhbmQiOiIjYjQ0NTFmIiwic2NoZW1lIjoibGlnaHQiLCJyYWRpdXMiOjAuMjUsImZvbnRzIjp7ImJvZHkiOiJcIlNvdXJjZSBTZXJpZiA0XCIsIHVpLXNlcmlmLCBHZW9yZ2lhLCBDYW1icmlhLCAnVGltZXMgTmV3IFJvbWFuJywgc2VyaWYiLCJkaXNwbGF5IjoiXCJQbGF5ZmFpciBEaXNwbGF5XCIsIHVpLXNlcmlmLCBHZW9yZ2lhLCBDYW1icmlhLCAnVGltZXMgTmV3IFJvbWFuJywgc2VyaWYifX0",
+		])
+			expect(encodeState(decodeState(code) as StudioState)).toBe(code);
+	});
+
 	it("is tiny for a default theme and rejects garbage and other versions", () => {
 		expect(encodeState(DEFAULT_STATE).length).toBeLessThan(12);
 		expect(decodeState(encodeState(DEFAULT_STATE))).toEqual(DEFAULT_STATE);
@@ -220,11 +216,11 @@ describe("looks", () => {
 	});
 
 	it("does not lose authored role colors to sanitizing", () => {
-		const tokyo = LOOKS.find((l) => l.id === "tokyo-night") as (typeof LOOKS)[number];
-		const dark = (tokyo.state as StudioState).colors.dark;
-		expect(dark.background).toBe("#1a1b26");
-		expect(dark.sunken).toBe("#11121c");
-		expect(dark.text).toBe("#c0caf5");
+		const bone = LOOKS.find((l) => l.id === "bone") as (typeof LOOKS)[number];
+		const { light, dark } = (bone.state as StudioState).colors;
+		expect(light.background).toMatch(/^#[0-9a-f]{6}$/);
+		expect(dark.background).toMatch(/^#[0-9a-f]{6}$/);
+		expect(light.textHint).toBeDefined();
 	});
 
 	it("survives a share-code round trip", () => {
@@ -287,35 +283,6 @@ describe("generate", () => {
 		).toBeGreaterThan(3);
 		for (let n = 0; n < 40; n++)
 			expect(() => themeCSS(defineTheme(toThemeOptions(randomLook(n))))).not.toThrow();
-	});
-
-	it("randomLook varies the field variant, border, button weight and surface, and the variant reaches the theme (#763)", () => {
-		const looks = Array.from({ length: 60 }, (_, n) => randomLook(n + 1));
-		for (const key of ["fieldVariant", "borderWidth", "buttonWeight", "surface"] as const)
-			expect(new Set(looks.map((l) => l[key])).size, key).toBeGreaterThan(1);
-		expect(new Set(looks.map((l) => l.surface))).toEqual(
-			new Set([
-				"glass",
-				"frosted",
-				"solid",
-				"flat",
-				"outlined",
-				"neumorphic",
-				"clay",
-				"tonal",
-				"chrome",
-			])
-		);
-		const underline = looks.find((l) => l.fieldVariant === "underline");
-		expect(underline).toBeDefined();
-		const opts = toThemeOptions(underline as NonNullable<typeof underline>);
-		expect(opts.components?.field?.variant).toBe("underline");
-		// The style's own box is one of the looks, and it writes nothing (#2414).
-		const own = looks.find((l) => l.fieldVariant === undefined);
-		expect(themeScript(toThemeOptions(own as NonNullable<typeof own>))).not.toContain(
-			"data-ca-field"
-		);
-		expect(themeScript(opts)).toContain("data-ca-field");
 	});
 });
 

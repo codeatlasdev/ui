@@ -77,7 +77,7 @@ In a modal dialog focus moves in on open, Tab and Shift+Tab stay inside, and Esc
 | Focus never under sticky UI | `scroll-padding-block` on `:root` reserves `--ca-sticky-top` (default the header height) plus the safe area at the top and `--ca-sticky-bottom` plus the safe area at the bottom, and never less at the top than the sticky bars that registered themselves there (`AppShellLayout` with `scroll="document"`, `SiteHeader`, `fixedBar`), measured. An app with chrome of its own sets those two variables. |
 | Modal dialogs | Native dialog overlays portaled to the body, with the page behind made inert; focus moves in, Tab stays inside and Escape closes. See [Dialog](/docs/feedback/dialog/). |
 | Keyboard with a pinned bar | [StickyActions](/docs/layout/sticky-actions/) and [MobilePane](/docs/layout/mobile-pane/) add safe-area padding and keyboard awareness. |
-| Contrast of outlines | `tests/contrast.test.ts` measures 3:1 for outlines in every preset. |
+| Contrast of outlines | The contrast test measures 3:1 for outlines in every preset. |
 
 ```css
 /* An app whose sticky header is taller than the default tells the page so. */

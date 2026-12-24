@@ -116,7 +116,7 @@
 		gap: var(--ca-space-4);
 	}
 	.ca-quiet-hours__field {
-		flex: 1 1 10rem;
+		flex: 1 1 var(--ca-quiet-hours-field-basis, 10rem);
 		min-inline-size: 0;
 	}
 }

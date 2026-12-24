@@ -6,6 +6,6 @@
     .ca-boundary__loading[data-shown='false'] { visibility: hidden; }
     .ca-boundary__list,
     .ca-boundary__cards { display: grid; gap: var(--ca-boundary-gap, var(--ca-space-2)); }
-    .ca-boundary__cards { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+    .ca-boundary__cards { grid-template-columns: repeat(auto-fill, minmax(var(--ca-boundary-cards-column-min, 14rem), 1fr)); }
     .ca-boundary__record-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--ca-boundary-gap, var(--ca-space-2)); }
 }

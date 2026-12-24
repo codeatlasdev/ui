@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 export const PKG = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const ROOT = join(PKG, "../..");
 
-/** Everything the six build steps read, relative to the repo root. */
+/** Everything the build steps read, relative to the repo root. */
 export const INPUTS = [
 	"packages/ui/src",
 	"packages/ui/scripts",
@@ -22,6 +22,11 @@ export const INPUTS = [
 	"packages/ui/scripts/content-hash.ts",
 	"scripts/lib/cli.ts",
 	"site/src/demos",
+	"site/src/templates",
+	"site/src/pages/templates",
+	"site/src/lib/page-specs.ts",
+	"site/src/lib/page-specs-torra.ts",
+	"site/src/lib/template-source.ts",
 	"site/src/data",
 	"site/src/lib/changelog",
 	"site/src/lib/heading-ids.ts",

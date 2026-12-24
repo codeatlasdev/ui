@@ -22,6 +22,9 @@ Forwards other attributes to `<tr>`.
 
 Parts: `ca-table--cards` `ca-table-group` `ca-table-group__count`
 
-Variables: `--ca-sticky-top` `--ca-table-head-block`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-sticky-top`: `0px`, top of `.ca-table--cards .ca-table-group`
+- `--ca-table-head-block`: `0px`, top of `tr.ca-table-group > th[scope='rowgroup']`
 
 Tokens: `--ca-table-head-block`

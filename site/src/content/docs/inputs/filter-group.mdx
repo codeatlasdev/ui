@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/filter-group/Basic.svelte";
 import BasicSrc from "~/demos/inputs/filter-group/Basic.svelte?raw";
 
+<Demo title="Role filter" src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { FilterGroup } from "@codeatlasdev/ui";
@@ -24,8 +28,6 @@ import BasicSrc from "~/demos/inputs/filter-group/Basic.svelte?raw";
 ```
 
 An "All" option is added in front of `options` and the value is `'all'` when nothing is filtered. Clicking the active option clears the filter and goes back to `'all'`. Inside [AppList](/docs/layout/list-page/), render it in the `filters` snippet and connect it to `list.setFilter`.
-
-<Demo title="Role filter" src={BasicSrc}><Basic client:visible /></Demo>
 
 <Props rows={[
   { name: "options", type: "{ value: string; label: string }[]", description: "Filter choices. Required." },

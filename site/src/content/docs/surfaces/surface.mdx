@@ -17,6 +17,10 @@ import GrainSrc from "~/demos/surfaces/surface/Grain.svelte?raw";
 import Interactive from "~/demos/surfaces/surface/Interactive.svelte";
 import InteractiveSrc from "~/demos/surfaces/surface/Interactive.svelte?raw";
 
+<Demo title="Materials" description={"`auto` follows the theme; the others look the same under every style."} src={MaterialsSrc}><Materials /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Surface } from "@codeatlasdev/ui";
@@ -32,7 +36,6 @@ A Surface is one element painted by one CSS rule (`.ca-surface`). Each prop is a
 
 When a Surface blurs (`glass`, `frosted`, `liquid`, or `auto` under a blurred style), the CSS rules apply to you as well when you wrap it: never `will-change: transform` on it or an ancestor, and never `isolation: isolate` on a parent of it. Both silently remove the backdrop blur. Under `prefers-reduced-transparency` translucent fills become opaque, and under `forced-colors` every surface gets a real `CanvasText` border, except `variant="ghost"`.
 
-<Demo title="Materials" description={"`auto` follows the theme; the others look the same under every style."} src={MaterialsSrc}><Materials /></Demo>
 <Demo title="Elevation" description={"Steps 0 to 5: shadow and, for every material but `solid`, the blur and fill tier (0 flat, 3 regular, 5 chrome)."} src={ElevationSrc}><Elevation /></Demo>
 <Demo title="Tone and variant" description={"Tone tints the fill, or colors the outline of `variant=\"outlined\"`."} src={ToneVariantSrc}><ToneVariant /></Demo>
 <Demo title="Interactive" description={"`interactive` adds hover, press and a focus-visible ring. Render a real `button` or `a` (`as`), so it is focusable and named."} src={InteractiveSrc}><Interactive client:visible /></Demo>

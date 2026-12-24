@@ -28,7 +28,25 @@ Parts: `ca-layer-close` `ca-overlay` `ca-overlay--inline` `ca-sheet` `ca-sheet__
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-overlay-in` `ca-overlay-out` `ca-sheet-fade-in` `ca-sheet-fade-out` `ca-sheet-in` `ca-sheet-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-sheet-h` `--ca-sheet-handle-width` `--ca-sheet-max-height` `--ca-sheet-scrim` `--ca-sheet-title-line` `--ca-sheet-width` `--ca-viewport-gap`
+Variables: `--ca-sheet-h`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog[data-fullscreen-below='sm']`
+- `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
+- `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
+- `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
+- `--ca-dialog-split-width`: `min(1100px, calc(100vw - 2 * var(--ca-space-4)))`, width of `dialog.ca-dialog--split`
+- `--ca-dialog-top-offset`: `var(--ca-space-24, 6rem)`, margin-block of `dialog.ca-dialog[data-placement='top']`
+- `--ca-dialog-width`: `var(--dialog-max-w, 480px)`, max-width of `dialog.ca-dialog`
+- `--ca-inset-top`: `0px`, max-height of `dialog.ca-dialog[data-mobile='sheet']`
+- `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
+- `--ca-sheet-handle-width`: `36px`, set on `.ca-sheet__handle`
+- `--ca-sheet-max-height`: `720px`, set on `dialog.ca-sheet`
+- `--ca-sheet-scrim`: `1`, background of `dialog.ca-sheet[data-moving]::backdrop`
+- `--ca-sheet-title-line`: `calc(var(--ca-font-size-h6) * var(--ca-line-height-tight))`, set on `.ca-sheet__header`
+- `--ca-sheet-width`: `480px`, set on `dialog.ca-sheet`
+- `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-state` (`closed` `open`)
 

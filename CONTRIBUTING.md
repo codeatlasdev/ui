@@ -1,6 +1,6 @@
 # Contributing to @codeatlasdev/ui
 
-Thanks for taking the time to contribute. This is a Svelte 5 glass-first design system. Every improvement is welcome: bug fixes, new components, docs, and ideas.
+Thanks for taking the time to contribute. This is a Svelte 5 UI library. Every improvement is welcome: bug fixes, new components, docs, and ideas.
 
 ## Start here
 
@@ -89,7 +89,7 @@ bun run issue:start 47      # claim #47 and set everything up
 cd ../ui-worktrees/47-...   # work there; your main checkout stays untouched
 ```
 
-`issue:start` creates the worktree in `../ui-worktrees/<n>-<slug>` on `fix/<n>-<slug>` (or `feat/` for enhancements) from `origin/main`, installs dependencies, opens a **draft PR** with `Closes #<n>`, labels the issue `in progress`, assigns you and comments the PR link on the issue. If someone else is assigned, or the issue already has an open PR, it stops and names it: talk on the issue or the PR first.
+`issue:start` creates the worktree in `../ui-worktrees/<n>-<slug>` on `fix/<n>-<slug>` (or `feat/` for enhancements) from `origin/main`, installs dependencies, opens a **draft PR** with `Closes #<n>`, labels the issue `in progress`, assigns you and comments the PR link on the issue. If someone else is assigned, or the issue already has an open PR, it stops and names it: talk on the issue or the PR first. No write access? See [From a fork](#from-a-fork).
 
 Then, in the worktree (use paths inside it; your editor or agent must not edit the main checkout):
 
@@ -97,6 +97,20 @@ Then, in the worktree (use paths inside it; your editor or agent must not edit t
 2. **Fix** the root cause until the test passes. No workarounds for a symptom. Run every test you added or changed.
 3. **Before review:** `bun run test` (every unit, DOM and SSR test, ~6 s), a changeset if the package changes, docs if behavior changed. A component test (props, state, roles, names, keyboard handlers, axe) goes in `<Name>.dom.test.ts` and runs with `bun run test:dom` (~1 s). There are no browser tests in 5.x (#1769): a layout, overlay, pointer or visual change is checked by hand in a real browser on the running site, with a screenshot in the PR. You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
 4. **Landing (maintainers):** `bun run issue:land 47` waits until the machine is free (load under 3/4 of the cores, at most 15 minutes: timing tests fail under load), rebases on `main`, rebuilds generated files (lockfile, the skill's references, components.json), runs `bun run validate` (a failure ends with the command that reruns each failed step), pushes and squash-merges. GitHub closes the issue through `Closes #47`; the script then runs `issue:done` (worktree, branch and `in progress` label cleanup). Every workflow command runs on Bun: the same on Windows, macOS and Linux (the release smoke test alone runs under Node, as a consumer would).
+
+### From a fork
+
+You do not need write access. Fork once, then use the same commands:
+
+```bash
+gh repo clone codeatlasdev/ui && cd ui
+gh repo fork --remote --remote-name fork
+bun install
+bun run issue:start 47 --dry-run   # shows where it will push; changes nothing
+bun run issue:start 47
+```
+
+`issue:start` pushes your branch to the fork and opens the draft PR against `codeatlasdev/ui`. A clone of your fork (`origin` is the fork) works too. Labels and assignees need write access, so a maintainer sets them; your comment on the issue still says you are working on it. A maintainer lands the PR.
 
 ### Why the workflow is shaped this way
 
@@ -189,6 +203,8 @@ Prereleases: `bunx changeset pre enter beta`, commit `.changeset/pre.json`, then
 A failed or half-finished release is re-run for the same tag with `bun run release --publish @codeatlasdev/ui@X.Y.Z`; steps already done (npm version, GitHub Release) are skipped.
 
 `bun run release:check` runs the local gate: lint, type check, build, tarball smoke test (packs the library into a fresh SvelteKit app and builds it) and `changeset status`.
+
+**Audit the site before you publish it.** `bun run --cwd site build`, then `bun run audit:site`. It runs the library's own audit on the home page, every template and a few docs pages at 320, 390 and 1280 px, light and dark, and exits 1 on a page with an error. It opens a browser (the Chrome you have installed), so it is for your machine, not for CI or a gate.
 
 ## Thank you
 

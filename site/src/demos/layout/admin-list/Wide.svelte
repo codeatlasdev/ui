@@ -40,7 +40,6 @@
       label: 'Status',
       defaultValue: 'all',
       options: [
-        { value: 'all', label: 'All' },
         { value: 'active', label: 'Active' },
         { value: 'paused', label: 'Paused' },
       ],

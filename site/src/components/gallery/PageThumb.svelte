@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { PAGE_SHOT, pageShot } from "~/lib/page-shot";
+	import { pageShot, SHOTS, type ShotSize } from "~/lib/page-shot";
 	import { stageUrl } from "./stage-protocol";
 
-	/** A full page drawn small: `/templates/app/dashboard/`. A picture only, so the link around it carries the name. */
-	let { route }: { route: string } = $props();
+	/** A full page drawn small: `/templates/app/dashboard/`. Without `alt`, a picture only: the link around it names it. */
+	let { route, size = "desk", alt = "" }: { route: string; size?: ShotSize; alt?: string } = $props();
+	const box = $derived(SHOTS[size]);
 
 	const SCHEMES = ["light", "dark"] as const;
 	// The build takes the pictures (scripts/page-shots.ts). They were live pages in iframes: each one loaded and ran a
@@ -11,12 +12,12 @@
 	const live = import.meta.env.DEV;
 </script>
 
-<div class="thumb" aria-hidden="true">
+<div class="thumb" aria-hidden={alt ? undefined : "true"} style="--thumb-page-width:{box.width}px;--thumb-page-height:{box.height}px">
 	{#each SCHEMES as scheme (scheme)}
 		{#if live}
-			<iframe class="thumb__page thumb__page--{scheme}" src={stageUrl(route, { scheme })} title="" loading="lazy" tabindex="-1" inert></iframe>
+			<iframe class="thumb__page thumb__page--{scheme}" src={stageUrl(route, { scheme })} title={alt} loading="lazy" tabindex="-1" inert></iframe>
 		{:else}
-			<img class="thumb__shot thumb__shot--{scheme}" src={pageShot(route, scheme)} alt="" loading="lazy" decoding="async" width={PAGE_SHOT.width} height={PAGE_SHOT.height} />
+			<img class="thumb__shot thumb__shot--{scheme}" src={pageShot(route, scheme, size)} {alt} loading="lazy" decoding="async" width={box.width} height={box.height} />
 		{/if}
 	{/each}
 </div>
@@ -45,8 +46,6 @@
 		display: none;
 	}
 	.thumb__page {
-		--thumb-page-width: 1280px;
-		--thumb-page-height: 800px;
 		position: absolute;
 		inset-block-start: 0;
 		inset-inline-start: 0;

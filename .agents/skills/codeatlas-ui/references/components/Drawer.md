@@ -35,6 +35,17 @@ Parts: `ca-drawer` `ca-drawer--bottom` `ca-drawer--left` `ca-drawer--right` `ca-
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-drawer-bottom-in` `ca-drawer-bottom-out` `ca-drawer-left-in` `ca-drawer-left-out` `ca-drawer-right-in` `ca-drawer-right-out` `ca-overlay-in` `ca-overlay-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-viewport-gap`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-top`: `0px`, top of `dialog.ca-drawer[data-full-bleed='sm']:is(.ca-drawer--left, .ca-drawer--right)`
+- `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
+- `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
+- `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
+- `--ca-dialog-split-width`: `min(1100px, calc(100vw - 2 * var(--ca-space-4)))`, width of `dialog.ca-dialog--split`
+- `--ca-dialog-top-offset`: `var(--ca-space-24, 6rem)`, margin-block of `dialog.ca-dialog[data-placement='top']`
+- `--ca-dialog-width`: `var(--dialog-max-w, 480px)`, max-width of `dialog.ca-dialog`
+- `--ca-inset-top`: `0px`, max-height of `dialog.ca-dialog[data-mobile='sheet']`
+- `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
+- `--ca-viewport-gap`: `0px`, bottom of `dialog.ca-drawer--bottom`
 
 Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-chromeless`, `data-full-bleed` (`lg` `md` `sm`), `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)

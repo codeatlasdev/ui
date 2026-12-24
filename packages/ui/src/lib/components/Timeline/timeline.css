@@ -27,7 +27,7 @@
       height: var(--ca-space-3);
       border-radius: 50%;
       flex-shrink: 0;
-      border: var(--ca-border-width-strong) solid var(--ca-outline-default);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
       background: var(--ca-surface-base);
       margin-top: var(--ca-space-1);
     }
@@ -48,7 +48,7 @@
       border-radius: 50%;
       color: var(--ca-text-secondary);
       background: var(--ca-surface-base);
-      border: var(--ca-border-width-strong) solid var(--ca-outline-default);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
     }
 
     .ca-timeline__icon--success { color: var(--ca-semantic-success); border-color: var(--ca-semantic-success); }

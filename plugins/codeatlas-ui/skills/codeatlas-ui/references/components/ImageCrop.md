@@ -29,4 +29,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-crop` `ca-crop__actions` `ca-crop__error` `ca-crop__frame` `ca-crop__hint` `ca-crop__img` `ca-crop__loading` `ca-crop__stage`
 
-Variables: `--ca-crop-ratio` `--ca-crop-shade`
+Variables: `--ca-crop-ratio`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-crop-shade`: `oklch(0 0 0)`, set on `.ca-crop`

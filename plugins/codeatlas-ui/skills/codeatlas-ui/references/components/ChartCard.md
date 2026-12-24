@@ -27,6 +27,11 @@ Forwards other attributes to its root element.
 
 Parts: `ca-chart-card__body` `ca-chart-card__description` `ca-chart-card__dot` `ca-chart-card__empty` `ca-chart-card__legend` `ca-chart-card__legend-item` `ca-chart-card__skeleton` `ca-chart-card__state`
 
-Variables: `--ca-chart-accent` `--ca-chart-card-dot` `--ca-chart-card-h` `--ca-skeleton-bg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-chart-accent`: `var(--ca-brand-text)`, background of `.ca-chart-card__dot`
+- `--ca-chart-card-dot`: `var(--ca-chart-accent, var(--ca-brand-text))`, background of `.ca-chart-card__dot`
+- `--ca-chart-card-h`: `320px`, height of `.ca-chart-card__body`
+- `--ca-skeleton-bg`: `var(--ca-action-hover)`, background of `.ca-chart-card__skeleton`
 
 Tokens: `--ca-chart-card-dot` `--ca-chart-card-h`

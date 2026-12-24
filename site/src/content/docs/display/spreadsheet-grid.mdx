@@ -11,6 +11,10 @@ import PriceTableSrc from "~/demos/display/spreadsheet-grid/PriceTable.svelte?ra
 import Editable from "~/demos/display/spreadsheet-grid/Editable.svelte";
 import EditableSrc from "~/demos/display/spreadsheet-grid/Editable.svelte?raw";
 
+<Demo title="Price table" description={"Move with the arrows, type to replace a cell, paste a block copied from another sheet."} src={PriceTableSrc}><PriceTable client:visible /></Demo>
+
+## Usage
+
 SpreadsheetGrid is for data people fill by hand, such as price lists and rate cards, where `DataTable` (read and sort) and `EditableRow` (one record) are the wrong shape. It lives in the `@codeatlasdev/ui/table` entry point but does not need TanStack Table.
 
 ```svelte
@@ -32,8 +36,6 @@ SpreadsheetGrid is for data people fill by hand, such as price lists and rate ca
 ```
 
 The grid never changes `rows`. Each gesture calls `onChange` once with every cell it changed (`{ row, column, value, previous }`), so one paste is one undo step in your state.
-
-<Demo title="Price table" description={"Move with the arrows, type to replace a cell, paste a block copied from another sheet."} src={PriceTableSrc}><PriceTable client:visible /></Demo>
 
 ## Headers and selection
 

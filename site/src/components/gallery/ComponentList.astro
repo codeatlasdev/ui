@@ -1,0 +1,36 @@
+---
+// Plain links, so the list works without JavaScript and costs a few kilobytes.
+import { getCollection } from "astro:content";
+import { componentList } from "./component-list";
+
+const docs = await getCollection("docs");
+const groups = componentList(docs.map((d) => ({ id: d.id, title: d.data.title, group: d.data.group })));
+---
+<section class="cl" aria-labelledby="component-list">
+	<h2 id="component-list" class="cl__h2">By group, A to Z</h2>
+	<nav class="cl__jump" aria-label="Component groups">
+		{groups.map((g) => <a href={`#list-${g.slug}`}>{g.label}</a>)}
+	</nav>
+	{groups.map((g) => (
+		<div class="cl__group">
+			<h3 id={`list-${g.slug}`}>{g.label}</h3>
+			<ul>{g.items.map((i) => <li><a href={i.href}>{i.title}</a></li>)}</ul>
+		</div>
+	))}
+</section>
+
+<style>
+	.cl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-8); }
+	.cl__h2 { margin: 0 0 calc(var(--ca-space-5) * -1); font-size: var(--ca-font-size-h4); scroll-margin-block-start: var(--ca-space-16); }
+	.cl__jump { display: flex; flex-wrap: wrap; column-gap: var(--ca-space-5); }
+	.cl__jump a, .cl__group a { display: flex; align-items: center; min-block-size: var(--ca-space-8); text-decoration: none; }
+	.cl__jump a { color: var(--ca-brand-text); }
+	.cl__group h3 { margin: 0 0 var(--ca-space-2); font-size: var(--ca-font-size-h6); scroll-margin-block-start: var(--ca-space-16); }
+	.cl__group ul { list-style: none; margin: 0; padding: 0; columns: 9.5rem; column-gap: var(--ca-space-4); }
+	.cl__group li { break-inside: avoid; }
+	.cl__group a { color: var(--ca-text-secondary); overflow-wrap: anywhere; }
+	.cl__jump a:hover, .cl__group a:hover { color: var(--ca-brand-text); text-decoration: underline; }
+	@media (pointer: coarse) {
+		.cl__jump a, .cl__group a { min-block-size: var(--ca-touch-target); }
+	}
+</style>

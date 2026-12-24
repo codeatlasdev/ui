@@ -203,3 +203,29 @@ describe("action text (MCP)", () => {
 		expect(text).not.toContain("li:nth-child(199)");
 	});
 });
+
+describe("the summary counts problems, not the visits that saw them (#2797)", () => {
+	const seen = (width: number, scheme: "light" | "dark", over: Partial<AuditFinding> = {}) =>
+		finding({ viewport: { width, height: 800 }, scheme, ...over });
+	const findings = [
+		seen(360, "light"),
+		seen(390, "light"),
+		seen(390, "dark"),
+		seen(1280, "light"),
+		seen(390, "light", { rule: "reflow", severity: "warn", selector: undefined }),
+	];
+
+	it("says 2 findings for two problems seen five times", () => {
+		const r = report([route({ findings })]);
+		expect(formatText(r)).toContain("2 findings (1 error, 1 warning)");
+		expect(formatAction(r, 6000)).toContain("2 findings (1 error, 1 warning)");
+	});
+
+	it("counts new and existing the same way", () => {
+		const r = report(
+			[route({ findings: findings.map((f) => ({ ...f, new: f.rule === "reflow" })) })],
+			{ baseline: { file: "b.json", mode: "compared", existing: 4, new: 1 } }
+		);
+		expect(formatText(r)).toContain("1 new, 1 in the baseline");
+	});
+});

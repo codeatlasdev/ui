@@ -51,7 +51,7 @@
     background: color-mix(in oklab, var(--ca-chip-tone, var(--ca-text-secondary)) 14%, var(--ca-surface-base));
     color: var(--ca-text-primary);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--ca-font-size-body2);
     text-decoration: none;
     white-space: nowrap;
   }

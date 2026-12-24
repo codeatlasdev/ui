@@ -1,0 +1,45 @@
+{
+	"summary": "A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word.",
+	"use": "A chat with a model that acts for the person and has to show what it did and ask first.",
+	"spec": [
+		"`ApprovalCard` holds the refund: Approve runs it, Deny leaves everything as it was",
+		"`Reasoning`, `ToolTrace` and `Sources` fold what the person does not need to read",
+		"`PromptSuggestions` and `MessageComposer` ask; `streaming` turns Send into Stop"
+	],
+	"tags": ["assistant", "chat", "approval", "streaming", "ai"],
+	"shape": "wide",
+	"index": {
+		"kind": "component",
+		"subtype": "display",
+		"industry": ["saas"],
+		"style": ["default"],
+		"motion": "subtle",
+		"interaction": ["keyboard", "press"],
+		"layout": "stack",
+		"colorMode": "both",
+		"density": "regular",
+		"tech": ["css"],
+		"cost": "css",
+		"components": [
+			"ApprovalCard",
+			"InlineCitation",
+			"MessageBubble",
+			"MessageComposer",
+			"MessageFeedback",
+			"PromptSuggestions",
+			"Reasoning",
+			"Sources",
+			"ToolTrace"
+		],
+		"aliases": ["ai assistant", "chatbot", "agent chat", "copilot"],
+		"related": ["5047"],
+		"a11y": {
+			"reducedMotion": true,
+			"keyboard": true
+		},
+		"added": "2026-12-23",
+		"review": {
+			"industry": "pending"
+		}
+	}
+}

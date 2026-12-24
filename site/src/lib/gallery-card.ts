@@ -2,6 +2,7 @@
 // behind `gallery-items.ts` is 700 KB, and one value import from there put it in the page (#2769).
 import type { IndexEntry } from "../../../packages/ui/scripts/index-build.ts";
 import {
+	type FilterFacet,
 	type Filters,
 	type SearchEntry,
 	searchIndex,
@@ -16,6 +17,15 @@ export type GalleryCard = Pick<
 
 /** A card with what the search reads: the facets of a demo, and the words of both. */
 export type GalleryRecord = GalleryCard & SearchEntry;
+
+/** What the page is built with: the first cards, and the numbers of all of them. */
+export interface GalleryStart {
+	cards: GalleryCard[];
+	total: number;
+	pages: number;
+	groups: Record<string, number>;
+	counts: Record<FilterFacet, Record<string, number>>;
+}
 
 /** Every record, as one file the page fetches the first time it needs more than its first cards. */
 export const GALLERY_DATA = "/gallery/cards.json";

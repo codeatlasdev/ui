@@ -48,15 +48,15 @@
   .beans { display: inline-flex; gap: var(--ca-space-0-5); }
   i { --torra-bean: 0.5rem; width: var(--torra-bean); height: var(--torra-bean); border-radius: var(--ca-radius-pill); background: var(--ca-outline-subtle); }
   i.on { background: var(--ca-text-primary); }
-  .stock { display: flex; justify-content: space-between; align-items: baseline; gap: var(--ca-space-2); margin-top: auto; padding-top: var(--ca-space-2); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+  .stock { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--ca-space-2); margin-top: auto; padding-top: var(--ca-space-2); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .stock strong { font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-h3); color: var(--ca-text-primary); font-variant-numeric: tabular-nums; }
   .price { white-space: nowrap; }
 
   /* On a phone the bag stands beside its facts, so the shelf stays scannable. */
   @media (max-width: 599.98px) {
-    li { flex-direction: row; }
-    .shelf { align-items: center; padding: var(--ca-space-3); }
+    li { flex-direction: row; flex-wrap: wrap; }
+    .shelf { flex: 1 0 auto; align-items: center; padding: var(--ca-space-3); }
     .shelf :global(.bag) { --torra-bag-lg: 4.5rem; }
-    .info { min-width: 0; padding: var(--ca-space-3); }
+    .info { flex: 999 1 10em; min-width: 0; padding: var(--ca-space-3); }
   }
 </style>

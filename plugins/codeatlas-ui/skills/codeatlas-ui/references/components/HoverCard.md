@@ -22,4 +22,10 @@ Parts: `ca-hovercard-content` `ca-hovercard__trigger`
 
 Internal (may change in any release): `ca-hovercard-in` `ca-hovercard-out`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-hovercard-content-max-width`: `20rem`, max-inline-size of `.ca-hovercard-content`
+
 Data attributes: `data-state` (`closed`)
+
+Tokens: `--ca-hovercard-content-max-width`

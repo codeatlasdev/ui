@@ -10,7 +10,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 		email: "theo@fernstreet.cafe",
 		every: 7,
 		usual: [["espresso", 10]],
-		lastOrder: "2026-09-08",
+		lastOrder: "2026-12-09",
 		since: "2023",
 	},
 	{
@@ -25,7 +25,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 			["serra", 10],
 			["yirga", 8],
 		],
-		lastOrder: "2026-09-15",
+		lastOrder: "2026-12-16",
 		since: "2021",
 	},
 	{
@@ -40,7 +40,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 			["serra", 8],
 			["huila", 6],
 		],
-		lastOrder: "2026-09-17",
+		lastOrder: "2026-12-18",
 		since: "2022",
 	},
 	{
@@ -52,7 +52,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 		email: "sam@gablebakery.com",
 		every: 7,
 		usual: [["espresso", 8]],
-		lastOrder: "2026-09-16",
+		lastOrder: "2026-12-17",
 		since: "2022",
 	},
 	{
@@ -67,7 +67,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 			["yirga", 8],
 			["kirinyaga", 6],
 		],
-		lastOrder: "2026-09-18",
+		lastOrder: "2026-12-21",
 		since: "2024",
 	},
 	{
@@ -82,7 +82,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 			["espresso", 10],
 			["decaf", 5],
 		],
-		lastOrder: "2026-09-14",
+		lastOrder: "2026-12-15",
 		since: "2023",
 	},
 	{
@@ -94,7 +94,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 		email: "diego@presshouse.pdx",
 		every: 7,
 		usual: [["huila", 12]],
-		lastOrder: "2026-09-17",
+		lastOrder: "2026-12-18",
 		since: "2024",
 	},
 	{
@@ -109,7 +109,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 			["antigua", 8],
 			["sumatra", 6],
 		],
-		lastOrder: "2026-09-18",
+		lastOrder: "2026-12-21",
 		since: "2023",
 	},
 	{
@@ -121,7 +121,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 		email: "june@millracedeli.com",
 		every: 7,
 		usual: [["espresso", 12]],
-		lastOrder: "2026-09-18",
+		lastOrder: "2026-12-21",
 		since: "2021",
 	},
 	{
@@ -136,7 +136,7 @@ export const accounts: Omit<Cafe, "sold">[] = [
 			["yirga", 4],
 			["antigua", 4],
 		],
-		lastOrder: "2026-09-17",
-		since: "Sep 2026",
+		lastOrder: "2026-12-18",
+		since: "Dec 2026",
 	},
 ];

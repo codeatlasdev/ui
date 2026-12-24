@@ -12,7 +12,10 @@ export interface PanelSpec {
 export interface SplitterContext {
 	direction: "horizontal" | "vertical";
 	register(spec: PanelSpec, initial: number): () => void;
-	size(id: string): number;
+	/** Where a panel starts before it registers: the only size the server renders. `undefined`: a share of the rest. */
+	start(defaultSize: number | undefined): number | undefined;
+	/** `undefined` until the panel is registered and the group has laid them all out. */
+	size(id: string): number | undefined;
 	/** The panel before handle `index` is `panels[index]`, the one after is `panels[index + 1]`. */
 	panelId(index: number): string | undefined;
 	/** DOM id of the panel before a handle, for `aria-controls`. */

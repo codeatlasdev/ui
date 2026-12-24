@@ -16,4 +16,10 @@ Forwards other attributes to `<p>`.
 
 Parts: `ca-dnd-indicator` `ca-dnd-overlay`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-dnd-overlay-opacity`: `0.95`, opacity of `.ca-dnd-overlay`
+
 Data attributes: `data-axis` (`x` `y`), `data-dnd-active`, `data-dnd-dragging`, `data-dnd-item`, `data-dnd-over`, `data-dnd-pressing`, `data-dnd-zone`
+
+Tokens: `--ca-dnd-overlay-opacity`

@@ -48,8 +48,27 @@ Parts: `ca-mobile-header__trailing` `ca-page-shell` `ca-page-shell--fit` `ca-pag
 
 Internal (may change in any release): `ca-x-aside-sheet`
 
-Variables: `--ca-aside-top` `--ca-aside-width` `--ca-page-header-gap` `--ca-page-icon-bg` `--ca-page-icon-size` `--ca-page-max` `--ca-page-max-form` `--ca-page-max-record` `--ca-page-max-table` `--ca-page-status-h` `--ca-page-title-size` `--ca-reading-width` `--ca-screen-h` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-sticky-top`
+Variables: `--ca-aside-top`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-aside-width`: `17rem`, grid-template-columns of `.ca-page-shell__layout--aside`
+- `--ca-page-header-gap`: `var(--ps-gap, var(--ca-space-7))`, margin-bottom of `.ca-page-shell__header`
+- `--ca-page-icon-bg`: `color-mix(in oklab, var(--ca-brand-main) 14%, transparent)`, background of `.ca-page-shell__icon`
+- `--ca-page-icon-size`: `var(--ca-space-10)`, width of `.ca-page-shell__icon`
+- `--ca-page-max`: `calc(var(--ca-space-unit) * 320)`, max-width of `.ca-page-shell`
+- `--ca-page-max-form`: `56rem`, --ca-reading-width of `.ca-page-shell[data-layout='form']`
+- `--ca-page-max-record`: `90rem`, max-width of `.ca-page-shell:is([data-layout='record'], [data-layout='dashboard'], [data-layout='settings'], [data-layout='form'])`
+- `--ca-page-max-table`: `120rem`, max-width of `.ca-page-shell[data-layout='table']`
+- `--ca-page-shell-meta-min-width`: `12rem`, min-width of `.ca-page-shell__meta`
+- `--ca-page-status-h`: `var(--ca-space-6)`, min-block-size of `.ca-page-shell__status`
+- `--ca-page-title-size`: `var(--ca-font-size-h6)`, font-size of `[data-density='compact'] .ca-page-shell__title`
+- `--ca-reading-width`: `var(--ca-page-max-form, 56rem)`, set on `.ca-page-shell[data-layout='form']`
+- `--ca-screen-h`: `calc(var(--ca-vh-min) - var(--ca-shell-inset-top, 0px) - var(--ca-shell-inset-bottom, 0px))`, set on `.ca-page-shell`
+- `--ca-shell-inset-bottom`: `0px`, --ca-screen-h of `.ca-page-shell`
+- `--ca-shell-inset-top`: `0px`, --ca-screen-h of `.ca-page-shell`
+- `--ca-sticky-top`: `0px`, top of `:is(.ca-page-shell--flow`
 
 Data attributes: `data-aside-bounded`, `data-aside-wait`, `data-ca-scroll` (`document`), `data-ca-shell` (`mobile`), `data-collapse`, `data-density` (`compact`), `data-layout` (`dashboard` `fluid` `form` `record` `settings` `table`), `data-measuring`, `data-overflowed`, `data-shown`, `data-stacked` (`sheet`), `data-to-bar`, `data-tone`
 
-Tokens: `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-shell-title-size`
+Tokens: `--ca-page-shell-meta-min-width` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-shell-title-size`

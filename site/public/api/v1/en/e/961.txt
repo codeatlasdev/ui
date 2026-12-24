@@ -1,11 +1,11 @@
 <!-- @codeatlasdev/ui demo #961 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/aspect-ratio#embed -->
 Element: #961 Embed (display/aspect-ratio)
-What it shows: An AspectRatio of 16/9 inside a 28rem frame holding a centred caption, standing in for a video or iframe.
+What it shows: An AspectRatio of 16/9 inside a 28rem frame holding a picture, standing in for a video or iframe.
 When to use: Embeds, maps and video players that have no intrinsic size but must hold a ratio while loading.
 Spec:
-- `<AspectRatio ratio={16 / 9}>` with one `<div class="slot">16 / 9: any child, one box</div>` child
+- `<AspectRatio ratio={16 / 9}>` with one `<svg class="slot"` child
 - Wrapper `.frame` is `max-width: 28rem` with `--ca-radius-md` and `overflow: hidden`
-- `.slot` is `height: 100%` on `--ca-surface-sunken` and centres its text
+- `.slot` fills the box with `block-size: 100%`
 Tags: aspect-ratio, embed, video, iframe, ratio
 Needs: @codeatlasdev/ui@5.2.0
 Components: AspectRatio
@@ -17,18 +17,16 @@ Live demo: https://ui.codeatlas.com.br/docs/display/aspect-ratio#embed
 
 <div class="frame">
   <AspectRatio ratio={16 / 9}>
-    <div class="slot">16 / 9: any child, one box</div>
+    <svg class="slot" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hills at sunset">
+      <rect width="160" height="90" fill="#f6c99f" />
+      <circle cx="112" cy="36" r="14" fill="#fff3d6" />
+      <path d="M0 62 Q40 34 82 62 T160 56 V90 H0Z" fill="#7a9e86" />
+      <path d="M0 78 Q52 56 104 76 T160 74 V90 H0Z" fill="#3f6355" />
+    </svg>
   </AspectRatio>
 </div>
 
 <style>
   .frame { max-width: 28rem; border-radius: var(--ca-radius-md); overflow: hidden; }
-  .slot {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    background: var(--ca-surface-sunken);
-    color: var(--ca-text-secondary);
-    font-size: var(--ca-font-size-caption);
-  }
+  .slot { display: block; inline-size: 100%; block-size: 100%; }
 </style>

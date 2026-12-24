@@ -26,4 +26,12 @@ Parts: `ca-display-options` `ca-display-options__body` `ca-display-options__chip
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-display-options-width` `--ca-popover-max-width` `--ca-popover-padding`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-display-options-dot-inset-inline-end`: `calc(var(--ca-space-unit) * 1)`, inset-inline-end of `.ca-display-options__dot`
+- `--ca-display-options-dot-top`: `calc(var(--ca-space-unit) * 1)`, inset-block-start of `.ca-display-options__dot`
+- `--ca-display-options-width`: `300px`, set on `.ca-display-options__body`
+- `--ca-popover-max-width`: `300px`, set on `.ca-display-options`
+- `--ca-popover-padding`: `var(--ca-space-3)`, set on `.ca-display-options`
+
+Tokens: `--ca-display-options-dot-inset-inline-end` `--ca-display-options-dot-top`

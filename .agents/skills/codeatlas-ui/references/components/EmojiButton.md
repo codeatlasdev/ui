@@ -22,4 +22,7 @@ The installed package outranks this file: `get_component("EmojiButton")` (MCP) a
 
 Parts: `ca-emoji-pop`
 
-Variables: `--ca-popover-max-width` `--ca-popover-padding`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-popover-max-width`: `none`, set on `.ca-emoji-pop`
+- `--ca-popover-padding`: `0`, set on `.ca-emoji-pop`

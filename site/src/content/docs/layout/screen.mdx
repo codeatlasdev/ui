@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Deal from "~/demos/layout/screen/Deal.svelte";
 import DealSrc from "~/demos/layout/screen/Deal.svelte?raw";
 
+<Demo title="A deal" description="Resize the frame: Share goes to the menu when the header cannot hold it. Delete asks first." src={DealSrc}><Deal /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Screen } from "@codeatlasdev/ui";
@@ -28,8 +32,6 @@ import DealSrc from "~/demos/layout/screen/Deal.svelte?raw";
 ```
 
 **`Screen` is the screen you declare; `AppList`, `AppForm`, `AppSettings` and `PageShell` stay public as its building blocks.** It renders a [PageShell](/docs/layout/page-shell/) for the header and the page width and puts the actions of the contract in it. Put the content in the body; a list, form or settings layout goes there with `embedded`, so the page has one header and one gutter.
-
-<Demo title="A deal" description="Resize the frame: Share goes to the menu when the header cannot hold it. Delete asks first." src={DealSrc}><Deal /></Demo>
 
 ## The rules
 

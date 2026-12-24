@@ -22,7 +22,20 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-color-picker` `ca-color-picker__alpha` `ca-color-picker__area` `ca-color-picker__hue` `ca-color-picker__slice` `ca-color-picker__thumb` `ca-color-picker__track`
 
-Variables: `--ca-color-picker-color` `--ca-color-picker-gap` `--ca-color-picker-hue-ramp` `--ca-color-picker-pos` `--ca-color-picker-radius` `--ca-color-picker-ratio` `--ca-color-picker-thumb-ring` `--ca-color-picker-thumb-size` `--ca-color-picker-top` `--ca-color-picker-track-height` `--ca-color-picker-width` `--ca-color-picker-x` `--ca-color-picker-y`
+Variables: `--ca-color-picker-color` `--ca-color-picker-x` `--ca-color-picker-y`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-color-picker-gap`: `var(--ca-space-3)`, gap of `.ca-color-picker`
+- `--ca-color-picker-hue-ramp`: `linear-gradient( to right, oklch(0.7 0.15 0), oklch(0.7 0.15 60), oklch(0.7 0.15 120), oklch(0.7 0.15 180), oklch(0.7 0.15 240), oklch(0.7 0.15 300), oklch(0.7 0.15 360) )`, set on `.ca-color-picker`
+- `--ca-color-picker-pos`: `var(--ca-color-picker-x)`, inset-inline-start of `.ca-color-picker__thumb`
+- `--ca-color-picker-radius`: `var(--ca-radius-md)`, border-radius of `.ca-color-picker__area`
+- `--ca-color-picker-ratio`: `4 / 3`, aspect-ratio of `.ca-color-picker__area`
+- `--ca-color-picker-thumb-ring`: `rgb(255 255 255)`, set on `.ca-color-picker`
+- `--ca-color-picker-thumb-size`: `var(--ca-space-5)`, inline-size of `.ca-color-picker__thumb`
+- `--ca-color-picker-top`: `var(--ca-color-picker-y)`, inset-block-start of `.ca-color-picker__thumb`
+- `--ca-color-picker-track-height`: `var(--ca-space-4)`, block-size of `.ca-color-picker__track`
+- `--ca-color-picker-width`: `100%`, inline-size of `.ca-color-picker`
 
 Data attributes: `data-disabled`, `data-dragging`
 

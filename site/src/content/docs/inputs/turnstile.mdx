@@ -8,6 +8,10 @@ import Props from "~/components/docs/Props.astro";
 import SignIn from "~/demos/inputs/turnstile/SignIn.svelte";
 import SignInSrc from "~/demos/inputs/turnstile/SignIn.svelte?raw";
 
+<Demo title="Sign-in form" description="Cloudflare's always-pass test key." src={SignInSrc}><SignIn client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Turnstile } from "@codeatlasdev/ui/forms";
@@ -19,8 +23,6 @@ import SignInSrc from "~/demos/inputs/turnstile/SignIn.svelte?raw";
 ```
 
 It lives in `@codeatlasdev/ui/forms`, adds no dependency and loads Cloudflare's script on demand, once per page (never on the server). It follows the colour scheme and UI language, re-renders when either changes and removes the widget on unmount. Without a `siteKey` it renders and loads nothing and `getToken()` is `undefined`. A token is single-use and only counts once your server verifies it: call `reset()` after a failed submit. Strict CSP: pass `nonce`, allow `challenges.cloudflare.com`.
-
-<Demo title="Sign-in form" description="Cloudflare's always-pass test key." src={SignInSrc}><SignIn client:visible /></Demo>
 
 <Props for="Turnstile" rows={[
   { name: "siteKey", type: "string", default: "undefined", description: "Public site key. Unset: nothing renders or loads." },

@@ -13,6 +13,10 @@ import SiblingsSrc from "~/demos/display/pagination/Siblings.svelte?raw";
 import FewItems from "~/demos/display/pagination/FewItems.svelte";
 import FewItemsSrc from "~/demos/display/pagination/FewItems.svelte?raw";
 
+<Demo title="Basic" src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Pagination } from "@codeatlasdev/ui";
@@ -23,7 +27,6 @@ import FewItemsSrc from "~/demos/display/pagination/FewItems.svelte?raw";
 
 `count` is the total number of items, not the number of pages. Pages are numbered from 1, and the first and last page always show. The nav buttons and page buttons form one keyboard group: arrow keys move between them (wrapping at the ends, mirrored in right-to-left layouts), Home and End jump to the first and last enabled control. The current page has `aria-current="page"`.
 
-<Demo title="Basic" src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="More siblings" description={"`siblingCount` controls how many pages show around the current one."} src={SiblingsSrc}><Siblings client:visible /></Demo>
 <Demo title="Few items" src={FewItemsSrc}><FewItems client:visible /></Demo>
 

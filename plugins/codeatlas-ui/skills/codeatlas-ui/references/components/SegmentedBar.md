@@ -29,6 +29,13 @@ Parts: `ca-segmented-bar` `ca-segmented-bar__bar` `ca-segmented-bar__item` `ca-s
 
 Internal (may change in any release): `ca-x-seg-label` `ca-x-seg-mark` `ca-x-seg-rest` `ca-x-seg-row` `ca-x-seg-scale` `ca-x-seg-tick` `ca-x-seg-value`
 
-Variables: `--ca-bg-body` `--ca-seg-color` `--ca-seg-grow` `--ca-x-at`
+Variables: `--ca-bg-body` `--ca-seg-grow` `--ca-x-at`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-seg-color`: `var(--ca-brand-main)`, background of `.ca-segmented-bar__seg`
+- `--ca-segmented-bar-pct-min-width`: `4ch`, min-width of `.ca-segmented-bar__pct`
 
 Data attributes: `data-chosen`, `data-end`, `data-scaled`, `data-values`
+
+Tokens: `--ca-segmented-bar-pct-min-width`

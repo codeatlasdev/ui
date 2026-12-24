@@ -77,6 +77,7 @@ const REPORTS: Record<string, string[]> = {
 	"migrate-react": ["migrate-react"],
 	workarounds: ["workarounds", "--strict", "--pending"],
 	routes: ["routes"],
+	template: ["template"],
 };
 /** They drive a browser: `compare.test.ts` and the audit tests hold their document. */
 const BROWSER = ["compare", "audit"];

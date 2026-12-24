@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Today from "~/demos/layout/summary-line/Today.svelte";
 import TodaySrc from "~/demos/layout/summary-line/Today.svelte?raw";
 
+<Demo title="Today" description="Linked parts, the empty sentence and the loading line." src={TodaySrc}><Today client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { SummaryLine } from "@codeatlasdev/ui";
@@ -18,8 +22,6 @@ import TodaySrc from "~/demos/layout/summary-line/Today.svelte?raw";
 ```
 
 A short sentence of the facts that need attention. A part with `href` or `onclick` is a link or button, a `tone` adds an icon and color, and each part wraps whole on a phone. With no parts and no `empty` nothing is rendered. For one severity in a box use [`Alert`](/docs/display/alert/).
-
-<Demo title="Today" description="Linked parts, the empty sentence and the loading line." src={TodaySrc}><Today client:visible /></Demo>
 
 <Props for="SummaryLine" rows={[
   { name: "parts", type: "{ text, tone?, href?, onclick? }[]", description: "The facts. Required." },

@@ -1,0 +1,89 @@
+/* The frame every page of the site shares: its width, its gutter, the small text roles and the footer. Tokens only. */
+
+:root {
+	/* The site's one frame (#1781): the library's DocsHeader and DocsShell read these two tokens, and every marketing
+	   band reads them through --lp-*, so the brand, the headline and each section start on one vertical line. The
+	   gutter grows with the screen (20px on a phone, 48px wide) and stays narrow enough at 1200px for the header's
+	   section links to fit on one line. */
+	--ca-docs-gutter: clamp(var(--ca-space-5), 3vw, var(--ca-space-12));
+	--lp-max: var(--ca-docs-max-w);
+	--lp-gutter: var(--ca-docs-gutter);
+}
+
+/* The ground a product stands on: a wash of its own colour (`--product`). */
+.product-tint {
+	background: color-mix(in oklab, var(--product) 20%, var(--ca-surface-raised));
+}
+:root.dark .product-tint {
+	background: color-mix(in oklab, var(--product) 26%, var(--ca-surface-base));
+}
+
+.eyebrow {
+	margin: 0;
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+	font-weight: var(--ca-font-weight-medium);
+}
+.caption {
+	margin: 0;
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+}
+
+.foot a:focus-visible {
+	outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
+	outline-offset: var(--ca-space-1);
+	border-radius: var(--ca-radius-sm);
+}
+
+/* ── Site footer ─────────────────────────────────────────────────────── */
+.foot {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ca-space-8);
+	max-inline-size: var(--lp-max);
+	margin-inline: auto;
+	padding: var(--ca-space-10) var(--lp-gutter) calc(var(--ca-space-10) + var(--ca-safe-bottom));
+	border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+	font-size: var(--ca-font-size-body2);
+	color: var(--ca-text-secondary);
+}
+.foot__what {
+	margin: 0;
+	max-inline-size: 36ch;
+}
+.foot__nav {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: var(--ca-space-6);
+}
+.foot h2 {
+	margin: 0 0 var(--ca-space-1);
+	color: var(--ca-text-primary);
+	font-family: var(--ca-font-sans);
+	font-size: var(--ca-font-size-body2);
+	letter-spacing: normal;
+}
+.foot ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.foot a {
+	min-inline-size: var(--ca-touch-target);
+	text-decoration: none;
+}
+@media (min-width: 900px) {
+	.foot {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+	}
+}
+.foot a {
+	color: var(--ca-text-secondary);
+	min-block-size: var(--ca-touch-target);
+	display: inline-flex;
+	align-items: center;
+}
+.foot a:hover {
+	color: var(--ca-text-primary);
+}

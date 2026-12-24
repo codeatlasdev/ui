@@ -216,7 +216,7 @@
       opacity: 1;
       font: inherit;
       /* Glyphs are transparent; 16px+ keeps iOS from zooming the page on focus. */
-      letter-spacing: -0.5em;
+      letter-spacing: var(--ca-pin-input-tracking, -0.5em);
       --ca-zoom-floor: 16px;
       font-size: max(var(--ca-zoom-floor), 1em);
     }
@@ -247,7 +247,7 @@
       width: var(--ca-border-width);
       height: var(--ca-space-5);
       background: var(--ca-text-primary);
-      animation: ca-pin-blink 1s steps(1) infinite;
+      animation: ca-pin-blink var(--ca-pin-caret-duration, 1s) steps(1) infinite;
     }
 
     @keyframes ca-pin-blink {

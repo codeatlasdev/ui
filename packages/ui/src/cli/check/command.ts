@@ -1,12 +1,14 @@
 import { resolve } from "node:path";
 import { findDevUrl } from "../dev-url.ts";
+import { I18N_QUIET_NOTE, quietI18n } from "../i18n-quiet.ts";
 import { peerChecker } from "../optional-peers.ts";
 import { loadGuardConfig, offNote } from "../ui-guard-config.ts";
 import { BASELINE_FILE, makeBaseline, writeBaseline } from "./baseline.ts";
-import { type Catalog, CatalogError } from "./catalog.ts";
+import { type Catalog } from "./catalog.ts";
 import { emitChecked } from "./emit-run.ts";
 import { EMIT_TARGETS, emit } from "./emit.ts";
 import { agentReport, CHECK_FORMATS, type CheckFormat, jsonReport, textReport } from "./format.ts";
+import { CatalogError } from "./load-catalog.ts";
 import { changedFiles, type Git, projectFiles, runCheck } from "./run.ts";
 import type { StopAuditResult } from "./stop-audit.ts";
 import { clearStop } from "./stop.ts";
@@ -90,6 +92,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 	}
 	let result: CheckResult;
 	let audits = true;
+	let quieted = false;
 	try {
 		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"), args.profile);
 		audits = config.stopAudit;
@@ -97,10 +100,12 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 		result = targets.length
 			? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
 			: { files: [], findings: [], errors: [] };
+		quieted = quietI18n(result, cwd, config.i18nOn);
 	} catch (e) {
 		err(e instanceof CatalogError ? e.message : `could not check: ${(e as Error).message}`);
 		return 1;
 	}
+	if (quieted && !args.emit) err(I18N_QUIET_NOTE);
 	const now = env.now?.() ?? Date.now();
 	if (start) {
 		writeBaseline(cwd, makeBaseline(result, new Date(now)));

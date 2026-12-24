@@ -21,7 +21,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-swatch` `ca-swatch-group` `ca-swatch-group--sm`
 
-Variables: `--ca-swatch-check-fg` `--ca-swatch-check-halo` `--ca-swatch-color` `--ca-swatch-size`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-swatch-check-fg`: `rgb(255 255 255)`, set on `.ca-swatch[style*='--ca-swatch-color']`
+- `--ca-swatch-check-halo`: `rgb(0 0 0)`, set on `.ca-swatch[style*='--ca-swatch-color']`
+- `--ca-swatch-color`: `var(--ca-brand-main)`, background of `.ca-swatch`
+- `--ca-swatch-size`: `var(--ca-space-6)`, set on `.ca-swatch-group`
 
 Data attributes: `data-state` (`on`)
 

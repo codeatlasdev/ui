@@ -18,6 +18,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-card-grid`
 
-Variables: `--ca-card-grid-min`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-card-grid-min`: `16rem`, grid-template-columns of `.ca-card-grid`
 
 Tokens: `--ca-card-grid-min`

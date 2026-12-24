@@ -68,7 +68,7 @@
     translate: 0 -50%;
     border-radius: var(--ca-radius-pill);
     background: var(--ca-brand-main);
-    animation: ca-applink-run 1.6s var(--ca-ease-standard) infinite;
+    animation: ca-applink-run var(--ca-applink-dot-duration, 1.6s) var(--ca-ease-standard) infinite;
   }
   /* A decision was made: the dot rests in the middle of the line. */
   :global(.ca-applink[data-settled] .ca-applink__dot) {

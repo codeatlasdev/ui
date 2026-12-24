@@ -38,9 +38,8 @@ export function resolveOptions(s: StudioState): ThemeOptions {
  * on `[data-preset]`; the `:root` selectors are rewritten to the island so the page never changes.
  *
  * The engine leaves a knob out when it equals the package default, so on its own a "default" island
- * would inherit whatever the page's theme set (this site's sketchbook: square corners, serif display,
- * 2px borders). The island therefore starts from `designDefaults()` and the theme is layered on top:
- * what the preview shows is exactly what a fresh app with this `theme.ts` gets.
+ * would inherit whatever the page's theme set (this site's corners and fonts). The island therefore starts
+ * from `designDefaults()` with the theme on top: exactly a fresh app. `data-ca-look` does it for `look`.
  */
 export function islandCSS(s: StudioState): string {
 	const reset = Object.entries(designDefaults())
@@ -69,6 +68,7 @@ export function siteTheme(s: StudioState, sitePreset: string): SiteThemeInput {
 		css: siteCSS(s).replaceAll(`[data-preset="${STUDIO_PRESET}"]`, `[data-preset="${sitePreset}"]`),
 		preset: s.preset === STUDIO_PRESET ? sitePreset : s.preset,
 		style: s.surface,
+		look: s.look,
 		share: encodeState(s),
 	};
 }

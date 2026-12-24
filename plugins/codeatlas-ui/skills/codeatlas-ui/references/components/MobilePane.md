@@ -22,4 +22,6 @@ Forwards other attributes to `<dialog>`.
 
 Parts: `ca-mobile-pane` `ca-mobile-pane__body` `ca-mobile-pane__body--fixed`
 
-Variables: `--ca-app-top`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-top`: `0px`, inset of `.ca-mobile-pane`

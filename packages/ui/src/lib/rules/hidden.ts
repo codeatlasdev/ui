@@ -12,7 +12,7 @@ export const hidden: RuleTopic = {
 			title: "Clipped content can be scrolled to",
 			check:
 				"No box with `overflow-y: hidden` or `clip` hides text or a control past its bottom, unless the crop is on purpose (a line clamp, a carousel, a canvas, a box the app scrolls itself).",
-			why: "A gesture never scrolls a box that hides its overflow, so what lies past its edge is out of reach. A script can, so a scripted check passes.",
+			why: "No gesture scrolls a box that hides its overflow, though a script can, so a scripted check passes.",
 			fix: "Let the box grow (`flex-shrink: 0` or `min-block-size: auto` on a flex child of a scroll column) or let it scroll (`overflow-y: auto`). For rounded corners, `overflow: clip` on a box that does not shrink.",
 			strength: "heuristic",
 			sources: [],
@@ -22,11 +22,11 @@ export const hidden: RuleTopic = {
 		},
 		{
 			id: "painted-over",
-			title: "Nothing paints over a fixed bar",
+			title: "Nothing covers text",
 			check:
-				"No opaque box paints over the text of a fixed or sticky bar while letting pointer events through (`pointer-events: none`), with no modal open.",
-			why: "The labels are gone for the eye while every hit test still finds the bar, so the bug passes the checks that look for covered controls.",
-			fix: "Move the bar out of the ancestor making a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or put the decorative box under it (a lower `z-index`, or inside the bar).",
+				"No opaque box paints over the text of a fixed or sticky bar while letting pointer events through (`pointer-events: none`), and no text or controls in the flow overlap, with no modal open.",
+			why: "Covered text cannot be read, and hit tests miss it.",
+			fix: "Move the bar out of the ancestor making a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or lower the decorative box. In the flow, let text wrap (`min-width: 0`).",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

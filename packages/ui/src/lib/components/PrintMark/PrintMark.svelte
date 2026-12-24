@@ -74,8 +74,8 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .ca-print-mark__bar {
-        animation: ca-print-bar 1600ms linear infinite backwards;
-        animation-delay: calc(var(--ca-glyph-rank) * 120ms);
+        animation: ca-print-bar var(--ca-print-mark-bar-duration, 1600ms) linear infinite backwards;
+        animation-delay: calc(var(--ca-glyph-rank) * var(--ca-print-mark-bar-delay, 120ms));
       }
     }
     @keyframes ca-print-bar {

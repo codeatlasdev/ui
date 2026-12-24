@@ -59,13 +59,16 @@ export function installBackdrop(): void {
 		}
 		return c;
 	};
-	// Boxes that are not ancestors and can sit behind a text: a positioned fill (a sliding thumb), a picture.
+	// Boxes that are not ancestors and can sit behind a text: a positioned fill (a sliding thumb), a picture, a shape of
+	// a drawing. A filled `rect` is its box, so its colour counts; any other shape is a picture.
 	const MEDIA = "img,video,canvas,picture";
 	const behind = [...document.body.querySelectorAll("*")].flatMap((el) => {
 		const s = style(el);
-		const media = el.matches(MEDIA);
-		if (!media && s.position !== "absolute" && s.position !== "fixed") return [];
+		const shape = el.matches("rect,circle,ellipse,path,polygon") && !/^(none)?$/.test(s.fill);
+		const media = el.matches(MEDIA) || (shape && !el.matches("rect"));
+		if (!media && !shape && s.position !== "absolute" && s.position !== "fixed") return [];
 		const l = layer(el);
+		if (shape) l.fill = paint(s.fill).map((v) => v * Number(s.fillOpacity || 1));
 		if (!media && !l.picture && !(l.fill[3] > 0)) return [];
 		if (s.visibility === "hidden" || l.opacity === 0) return [];
 		const r = el.getBoundingClientRect();

@@ -1,22 +1,24 @@
 // Astro integration: after the static build, renders one 1200x630 social card per emitted page.
 // Pages only reference a stable placeholder (`/brand/og/<slug>.png`, see Base.astro); this step
-// names each card after a hash of what it shows (template, mark, colors, title, description),
+// names each card after a hash of what it shows (its whole HTML, pictures included),
 // writes it to dist/brand/og/ and rewrites the placeholder in that page's HTML. One code path owns
 // the naming, so a page can never point at a card that was not rendered.
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { brandHash, ogCard, renderMark, renderOgImage, resolveBrand } from "@codeatlasdev/ui/vite";
+import { brandHash, renderMark, renderOgImage, resolveBrand } from "@codeatlasdev/ui/vite";
 import { chromium } from "@playwright/test";
 import type { AstroIntegration } from "astro";
 import { evict, STORES, type Store } from "../../scripts/lib/caches.ts";
 import { cpuCap } from "../../scripts/lib/cpu-cap.ts";
 import { theme } from "../src/theme.ts";
 import { placeCard, renderCard } from "./og-cache.ts";
+import { shotsOf, shownRoute, siteCard } from "./og-card.ts";
 
 /** Bump when the card template or its CSS changes: every card is renamed. */
-const TEMPLATE_VERSION = "2";
+const TEMPLATE_VERSION = "3";
+const HEADLINE = "The Svelte&nbsp;5 UI library for <em>apps</em> people want to use.";
 const SITE_NAME = "CodeAtlas UI";
 const markFile = new URL("../src/brand/mark.svg", import.meta.url);
 /** Cards rendered at once (a Chromium page each). */
@@ -56,7 +58,7 @@ export function ogCards(): AstroIntegration {
 			"astro:build:done": async ({ dir, logger }) => {
 				const dist = fileURLToPath(dir);
 				const mark = readFileSync(markFile, "utf8");
-				const colors = resolveBrand(theme).dark;
+				const colors = resolveBrand(theme).light;
 				const filled = renderMark(mark, colors);
 				const outDir = join(dist, "brand", "og");
 				mkdirSync(outDir, { recursive: true });
@@ -78,20 +80,19 @@ export function ogCards(): AstroIntegration {
 							const slug = html.match(PLACEHOLDER)?.[1] as string;
 							const title = decodeEntities(content(html, "property", "og:title") ?? SITE_NAME);
 							const description = decodeEntities(content(html, "property", "og:description") ?? "");
-							const eyebrow = slug.startsWith("docs")
-								? "Documentation"
-								: slug.startsWith("templates")
-									? "Template"
-									: undefined;
-							const name = `${slug}.${brandHash(TEMPLATE_VERSION, mark, JSON.stringify(colors), title, description, eyebrow ?? "")}.png`;
-							const card = ogCard({
+							const path = `/${relative(dist, file)
+								.replaceAll("\\", "/")
+								.replace(/index\.html$/, "")}`;
+							const route = shownRoute(path);
+							const card = siteCard({
 								title: title.replace(` · ${SITE_NAME}`, ""),
+								headline: path === "/" ? HEADLINE : undefined,
 								description,
-								eyebrow,
-								siteName: SITE_NAME,
 								mark: filled,
-								colors,
+								siteName: SITE_NAME,
+								shots: route ? shotsOf(dist, route) : undefined,
 							});
+							const name = `${slug}.${brandHash(TEMPLATE_VERSION, card)}.png`;
 							const hit = await placeCard(cacheDir, version, card, join(outDir, name), (h) =>
 								renderCard(
 									() => renderOgImage(browser, h, { format: "png" }),

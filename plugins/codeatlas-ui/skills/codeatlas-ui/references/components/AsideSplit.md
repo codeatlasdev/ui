@@ -25,6 +25,14 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-aside-split` `ca-aside-split__aside` `ca-aside-split__grid` `ca-aside-split__main`
 
-Variables: `--ca-aside-air` `--ca-aside-top` `--ca-aside-width` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-sticky-top`
+Variables: `--ca-aside-top`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-aside-air`: `var(--ca-space-4)`, top of `.ca-aside-split__aside`
+- `--ca-aside-width`: `20rem`, grid-template-columns of `.ca-aside-split__grid`
+- `--ca-shell-inset-bottom`: `0px`, max-block-size of `[data-aside-bounded] > .ca-aside-split__aside`
+- `--ca-shell-inset-top`: `0px`, max-block-size of `[data-aside-bounded] > .ca-aside-split__aside`
+- `--ca-sticky-top`: `0px`, top of `.ca-aside-split__aside`
 
 Data attributes: `data-aside-bounded`, `data-aside-wait`

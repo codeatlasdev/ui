@@ -5,7 +5,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { errorPage } from '../../i18n/groups/errorPage.js';
   import Button from '../Button/Button.svelte';
-  import { Home, RefreshCw, AlertTriangle, Search, ServerCrash } from '@lucide/svelte';
+  import { ArrowLeft, Home, RefreshCw, AlertTriangle, Search, ServerCrash } from '@lucide/svelte';
   const t = useMessages(errorPage);
 
   /** Other attributes go to the root `<div>`. */
@@ -13,6 +13,8 @@
     /** HTTP status shown as the large number. `null` hides it (an error with no status, like a failed query). */
     status?: number | null;
     message?: string;
+    /** The id your logs have for this error, shown small and selectable so a person can send it to support. */
+    errorId?: string;
     /** Override the title shown above the message */
     title?: string;
     /** Hide the back/home action buttons */
@@ -35,6 +37,7 @@
   let {
     status = 500,
     message,
+    errorId,
     title,
     hideActions = false,
     onretry,
@@ -83,6 +86,7 @@
     {#if status !== null}<p class="ca-error-page__status">{status}</p>{/if}
     <svelte:element this={inline ? 'h2' : 'h1'} class="ca-error-page__title">{displayTitle}</svelte:element>
     <p class="ca-error-page__hint">{preset.hint}</p>
+    {#if errorId}<p class="ca-error-page__id">{t().errorPage.errorId}: <code>{errorId}</code></p>{/if}
 
     {#if onretry || actions || !hideActions}
       <div class="ca-error-page__actions">
@@ -95,7 +99,7 @@
         {@render actions?.()}
         {#if !hideActions}
         <Button variant="outlined" onclick={goBack}>
-          {#snippet leading()}<RefreshCw size={16} />{/snippet}
+          {#snippet leading()}<ArrowLeft size={16} class="ca-x-back" />{/snippet}
           {t().errorPage.goBack}
         </Button>
         <Button onclick={goHome}>
@@ -125,12 +129,12 @@
       align-items: center;
       text-align: center;
       gap: var(--ca-space-4);
-      max-width: calc(var(--ca-space-unit) * 120);
+      max-width: var(--ca-error-page-inner-max-width, calc(var(--ca-space-unit) * 120));
     }
 
     .ca-error-page__bubble {
-      width: calc(var(--ca-space-unit) * 18);
-      height: calc(var(--ca-space-unit) * 18);
+      width: var(--ca-error-page-bubble-size, calc(var(--ca-space-unit) * 18));
+      height: var(--ca-error-page-bubble-size, calc(var(--ca-space-unit) * 18));
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -146,17 +150,18 @@
       font-weight: var(--ca-font-weight-bold);
       letter-spacing: var(--ca-overline-tracking);
       text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
       color: var(--ca-brand-text);
       margin: 0;
     }
 
     .ca-error-page__title {
       font-family: var(--ca-font-display);
-      font-size: clamp(var(--ca-font-size-h3), 4vw, var(--ca-font-size-h1));
+      font-size: var(--ca-error-page-title-font-size, clamp(var(--ca-font-size-h3), 4vw, var(--ca-font-size-h1)));
       font-weight: var(--ca-font-weight-heading);
       letter-spacing: var(--ca-heading-tracking);
       text-transform: var(--ca-heading-case);
-      line-height: 1.15;
+      line-height: var(--ca-error-page-title-leading, 1.15);
       color: var(--ca-text-primary);
       margin: 0;
     }
@@ -166,8 +171,18 @@
       color: var(--ca-text-secondary);
       line-height: var(--ca-line-height-prose);
       margin: 0;
-      max-width: calc(var(--ca-space-unit) * 90);
+      max-width: var(--ca-error-page-hint-max-width, calc(var(--ca-space-unit) * 90));
     }
+
+    .ca-error-page__id {
+      margin: 0;
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    /* One click or tap takes the whole id. */
+    .ca-error-page__id code { user-select: all; }
 
     .ca-error-page__actions {
       display: flex;
@@ -176,5 +191,7 @@
       justify-content: center;
       margin-top: var(--ca-space-2);
     }
+
+    :global(:dir(rtl)) .ca-error-page__actions :global(.ca-x-back) { scale: -1 1; }
 }
 </style>

@@ -1,46 +1,43 @@
 ---
 import { codeToHtml } from "shiki";
 import { graph, website } from "@codeatlasdev/ui/seo";
-import { NPM_URL as NPM, REPO_URL as REPO, SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
-import AuditProof from "~/components/landing/AuditProof.astro";
-import Chapter from "~/components/landing/Chapter.astro";
-import DataShowcase from "~/components/landing/DataShowcase.svelte";
-import GetStarted from "~/components/landing/GetStarted.svelte";
-import HeroActions from "~/components/landing/HeroActions.svelte";
-import { showcaseUrl, SHOWCASE_START } from "~/components/landing/showcase/protocol";
-import ShowcaseFrame from "~/components/landing/showcase/ShowcaseFrame.svelte";
-import StatesDemo from "~/components/landing/StatesDemo.svelte";
+import { NPM_URL, REPO_URL, SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
+import Check from "~/components/home/Check.astro";
+import Examples from "~/components/home/Examples.astro";
+import Hero from "~/components/home/Hero.svelte";
+import Range from "~/components/home/Range.astro";
+import Start from "~/components/home/Start.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import SiteHeader from "~/components/site/SiteHeader.svelte";
-import StyleCards from "~/components/styles/StyleCards.astro";
+import { homeExamples, homeProducts } from "~/data/home";
 import { libraryFacts } from "~/data/library-facts";
 import Base from "~/layouts/Base.astro";
 import { SECTIONS } from "~/lib/nav";
-import "~/styles/landing.css";
+import { theme as mesa } from "~/templates/mesa/theme";
+import mesaFile from "~/templates/mesa/theme.ts?raw";
+import { theme as relay } from "~/templates/relay/theme";
+import relayFile from "~/templates/relay/theme.ts?raw";
+import { theme as stride } from "~/templates/stride/theme";
+import strideFile from "~/templates/stride/theme.ts?raw";
+import { theme as folio } from "~/templates/auth/folio/theme";
+import { theme as rove } from "~/templates/auth/rove/theme";
+import { theme as tide } from "~/templates/auth/tide/theme";
+import tideFile from "~/templates/auth/tide/theme.ts?raw";
+import { theme as torra } from "~/templates/torra/theme";
+import torraFile from "~/templates/torra/theme.ts?raw";
 
-const facts = libraryFacts("..");
-const { components } = facts;
-
-const code = await codeToHtml(
-	`<script lang="ts">
-  const customers = createResource((signal) =>
-    fetch("/api/customers", { signal }).then((r) => r.json()));
-</script>
-
-<Boundary resource={customers} shape="list:3">
-  {#snippet empty()}
-    <EmptyState title="No customers yet" />
-  {/snippet}
-  {#snippet children(rows)}
-    <CustomerList {rows} />
-  {/snippet}
-</Boundary>`,
-	{ lang: "svelte", themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" }, defaultColor: false },
+const products = homeProducts({ stride, tide, relay, torra, mesa });
+const themes = { light: "github-light-high-contrast", dark: "github-dark-high-contrast" };
+const files = Object.fromEntries(
+	await Promise.all(
+		Object.entries({ stride: strideFile, tide: tideFile, relay: relayFile, torra: torraFile, mesa: mesaFile }).map(
+			async ([id, code]) => [id, await codeToHtml(code.trim(), { lang: "ts", themes, defaultColor: false })],
+		),
+	),
 );
 
-const title = "Svelte 5 UI library that checks what your AI builds";
-const description = `Free, MIT-licensed UI library for SvelteKit and Astro: ${components} accessible Svelte 5 components, ${facts.pages} full pages, one theme object and an audit that finds what is broken on the finished screen.`;
-
+const { components, pages } = libraryFacts("..");
+const description = `Free Svelte 5 UI library for SvelteKit and Astro: ${components} components, ${pages} whole screens, one theme file for your own look, and a command that finds what is broken on the page.`;
 const jsonLd = graph(
 	website({ id: `${SITE}/#website`, name: "CodeAtlas UI", url: `${SITE}/`, description, inLanguage: "en" }),
 	{
@@ -48,77 +45,41 @@ const jsonLd = graph(
 		"@id": `${SITE}/#code`,
 		name: "@codeatlasdev/ui",
 		description,
-		codeRepository: REPO,
+		codeRepository: REPO_URL,
 		programmingLanguage: ["Svelte", "TypeScript", "CSS"],
 		runtimePlatform: "Svelte 5",
 		license: "https://opensource.org/licenses/MIT",
-		url: NPM,
+		url: NPM_URL,
 		isPartOf: { "@id": `${SITE}/#website` },
 	},
 );
 ---
-<Base title={title} description={description} jsonLd={jsonLd}>
+<Base title="Svelte 5 UI component library for SvelteKit and Astro" description={description} jsonLd={jsonLd}>
 	<SiteHeader client:load sections={SECTIONS} pathname={Astro.url.pathname} />
-
-	<main id="main" tabindex="-1" class="landing">
-		<section class="hero" aria-labelledby="hero-h">
-			<div class="hero__copy">
-				<h1 id="hero-h" class="hero__title">The Svelte 5 UI library that checks what your AI builds.</h1>
-				<p class="hero__lead">
-					{components} components and {facts.pages} full pages for SvelteKit and Astro, dressed by one theme object. When a screen is done, an audit opens it and names what is broken, whoever wrote it.
-				</p>
-				<p class="hero__free">Free and open source, MIT.</p>
-			</div>
-			<HeroActions client:load />
-			<div class="hero__app">
-				<ShowcaseFrame client:load />
-				<noscript><p><a href={showcaseUrl(SHOWCASE_START)}>Open the demo app</a></p></noscript>
-				<p class="hero__caption">
-					A running app, not a picture: click around in it. Its six screens are <a href="/docs/layout/screen-recipes/">in the docs</a> to copy, and the controls above it change one object, the theme.
-				</p>
-			</div>
-		</section>
-
-		<Chapter id="states" layout="beside" title="Loading, empty and error come with the screen." lead="Most screens are designed once, full of perfect data. Here a list already knows what to show while it waits, when there is nothing and when the server says no.">
-			<div slot="beside" class="chapter__code" set:html={code} />
-			<StatesDemo client:visible />
-		</Chapter>
-
-		<Chapter id="styles" layout="wide" title="One theme object, any personality." lead={`Colour, type, corners, depth and density live in one typed file. Start from one of six design styles or from your brand colour, on any of ${facts.surfaces} surface materials, in light and dark.`}>
-			<StyleCards />
-			<p class="chapter__more"><a class="ca-hit" href="/theme/">Build your theme in the browser</a></p>
-		</Chapter>
-
-		<Chapter id="audit" layout="wide" title="It looks at the result, not at the promise." lead="A coding agent says it is done; the audit renders the screen on phones and desktops, in light and dark, and lists what a person would trip over. It runs in your terminal, in CI and inside the agent's own loop.">
-			<AuditProof />
-		</Chapter>
-
-		<Chapter id="phone" flip title="The same app, on a phone." lead="This is the app from the top of the page, at 390 pixels. Nothing was rebuilt for it: the rail became a tab bar, the main action moved to the thumb and the side panel went under the content.">
-			<div class="phone">
-				<div class="phone__frame">
-					<iframe class="phone__screen" data-showcase data-src={showcaseUrl({ ...SHOWCASE_START, screen: "list" })} title="The same app at phone width" width="390" height="760"></iframe>
-				</div>
-			</div>
-			<ul slot="copy" class="chapter__facts">
-				<li>Notches, the on-screen keyboard and 44-pixel touch targets are handled.</li>
-				<li>Sheets drag, panes slide, the back swipe works.</li>
-				<li>Fields never trigger the iPhone zoom.</li>
-			</ul>
-		</Chapter>
-
-		<Chapter id="data" layout="wide" title="Hand over the data, get the chart." lead="Charts, data tables, maps, rich text, calendars and a canvas are separate imports: an app that does not use them does not ship them.">
-			<DataShowcase client:visible />
-		</Chapter>
-
-		<Chapter id="start" layout="wide" title="Start by hand or with your agent." lead="Both do the same setup: the theme, the first paint without a flash, the error pages.">
-			<GetStarted client:visible />
-		</Chapter>
+	<main id="main" tabindex="-1" class="home-page">
+		<Hero client:load {products} {files} />
+		<Examples examples={homeExamples({ folio, rove, torra })} {pages} />
+		<Range {components} />
+		<Check />
+		<Start client:visible />
 	</main>
-
 	<SiteFooter />
-
-	<script>
-		import { lazyFrames } from "~/lib/landing";
-		lazyFrames();
-	</script>
 </Base>
+
+<style>
+	.home-page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ca-space-24);
+		max-inline-size: var(--lp-max);
+		margin-inline: auto;
+		padding: var(--ca-space-12) max(var(--lp-gutter), var(--ca-safe-right)) var(--ca-space-24) max(var(--lp-gutter), var(--ca-safe-left));
+		outline: none;
+	}
+	@media (max-width: 599.98px) {
+		.home-page {
+			gap: var(--ca-space-16);
+			padding-block: var(--ca-space-8) var(--ca-space-16);
+		}
+	}
+</style>

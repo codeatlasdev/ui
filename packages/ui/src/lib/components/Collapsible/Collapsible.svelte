@@ -3,6 +3,7 @@
   import { ChevronDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { createIds, createPresence } from '../../primitives/index.js';
+  import { createMoved } from '../../primitives/moved.js';
   import type { HeadingLevel } from '../../types.js';
   import './collapsible.css';
 
@@ -47,6 +48,7 @@
   const uid = $props.id();
   const ids = createIds(uid);
   const presence = createPresence(() => open);
+  const moved = createMoved(() => open);
   const dataState = $derived(open ? 'open' : 'closed');
 
   let content = $state<HTMLElement>();
@@ -101,6 +103,7 @@
       id={ids.part('content')}
       class="ca-collapsible__content"
       data-state={dataState}
+      data-moved={moved() ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       hidden={!presence.present}
     >

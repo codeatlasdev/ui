@@ -3,6 +3,7 @@
 // Generated from `data/changelog/<version>.json` (site/scripts/changelog-data.ts), never typed by hand. Collapsed per
 // area so the page stays short; every group is a real <details>, so it works with no JavaScript.
 import { groupByArea, issueUrl, prUrl, type Change } from "~/lib/changelog/model";
+import { inlineMd } from "~/lib/inline-md";
 
 interface Props {
 	changes: Change[];
@@ -33,7 +34,7 @@ const KIND: Record<Change["kind"], string> = {
 				{g.changes.map((c) => (
 					<li class="chg__item">
 						<span class="chg__kind" data-kind={c.kind}>{KIND[c.kind]}</span>
-						<span class="chg__title">{c.title}</span>
+						<span class="chg__title" set:html={inlineMd(c.title)} />
 						<span class="chg__refs">
 							<a href={prUrl(c.pr)} rel="noopener noreferrer">#{c.pr}</a>
 							{c.issue && c.issue !== c.pr && (<><span aria-hidden="true"> · </span><a href={issueUrl(c.issue)} rel="noopener noreferrer" aria-label={`Issue ${c.issue}`}>issue #{c.issue}</a></>)}

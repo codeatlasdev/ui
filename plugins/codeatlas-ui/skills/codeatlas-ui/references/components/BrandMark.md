@@ -25,4 +25,16 @@ Internal (may change in any release): `ca-brand-blink` `ca-brand-breathe` `ca-br
 
 Variables: `--ca-brand-mark-size` `--ca-glyph-rank`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-brand-mark-breathe-duration`: `700ms`, animation of `.ca-brand-mark[data-mood="breathing"]`
+- `--ca-brand-mark-ease`: `ease-in-out`, animation of `.ca-brand-mark[data-mood="breathing"]`
+- `--ca-brand-mark-glyph-delay`: `150ms`, animation-delay of `.ca-brand-mark[data-mood="printing"] .ca-brand-mark__glyph[data-role="bar"]`
+- `--ca-brand-mark-glyph-duration`: `1s`, animation of `.ca-brand-mark[data-mood="printing"] .ca-brand-mark__glyph[data-role="bar"]`
+- `--ca-brand-mark-glyph-ease`: `ease-in-out`, animation of `.ca-brand-mark[data-mood="printing"] .ca-brand-mark__glyph[data-role="bar"]`
+- `--ca-brand-mark-idle-opacity`: `0.4`, opacity of `.ca-brand-mark[data-mood="scanning"] .ca-brand-mark__glyph[data-role="letter"][data-last]`
+- `--ca-brand-mark-scan-duration`: `1s`, animation of `.ca-brand-mark[data-mood="scanning"] .ca-brand-mark__scan`
+
 Data attributes: `data-last`, `data-mood` (`breathing` `printing` `pulse` `scanning`), `data-role` (`bar` `letter`), `data-size` (`lg` `sm`), `data-tone` (`ink` `spark`)
+
+Tokens: `--ca-brand-mark-breathe-duration` `--ca-brand-mark-ease` `--ca-brand-mark-glyph-delay` `--ca-brand-mark-glyph-duration` `--ca-brand-mark-glyph-ease` `--ca-brand-mark-idle-opacity` `--ca-brand-mark-scan-duration`

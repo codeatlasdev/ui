@@ -48,8 +48,42 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-combobox` `ca-combobox--lg` `ca-combobox--sm` `ca-combobox__chevron` `ca-combobox__chip` `ca-combobox__chips` `ca-combobox__content` `ca-combobox__empty` `ca-combobox__group-label` `ca-combobox__hint` `ca-combobox__hint--error` `ca-combobox__inline` `ca-combobox__input` `ca-combobox__item` `ca-combobox__item--create` `ca-combobox__item--virtual` `ca-combobox__item-check` `ca-combobox__label` `ca-combobox__panel--sheet` `ca-combobox__refusal` `ca-combobox__req` `ca-combobox__retry` `ca-combobox__search-wrap` `ca-combobox__spacer` `ca-combobox__status` `ca-combobox__status--error` `ca-combobox__trigger` `ca-combobox__trigger-count` `ca-combobox__trigger-label` `ca-combobox__viewport` `ca-combobox__viewport--virtual` `ca-field-optional` `ca-sel` `ca-validity-proxy`
 
-Variables: `--ca-anchor-width` `--ca-cb-count` `--ca-cb-gap` `--ca-cb-hint-leading` `--ca-cb-hint-tracking` `--ca-cb-label-line-height` `--ca-cb-label-tracking` `--ca-cb-letter-spacing` `--ca-cb-line-height` `--ca-cb-row` `--ca-cb-top` `--ca-combobox-max-height` `--ca-field-border-width` `--ca-field-height-lg` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-surface-floating` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables: `--ca-cb-count` `--ca-cb-top`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-anchor-width`: `200px`, min-width of `.ca-combobox__content`
+- `--ca-cb-gap`: `var(--ca-field-gap, var(--ca-space-1))`, gap of `.ca-combobox`
+- `--ca-cb-hint-leading`: `var(--ca-field-hint-leading, var(--ca-line-height-snug))`, line-height of `.ca-combobox__hint`
+- `--ca-cb-hint-tracking`: `var(--ca-field-hint-tracking, inherit)`, letter-spacing of `.ca-combobox__hint`
+- `--ca-cb-label-line-height`: `var(--ca-field-label-leading, var(--ca-line-height-snug))`, line-height of `.ca-combobox__label`
+- `--ca-cb-label-tracking`: `var(--ca-field-label-tracking, inherit)`, letter-spacing of `.ca-combobox__label`
+- `--ca-cb-letter-spacing`: `var(--ca-input-letter-spacing, inherit)`, letter-spacing of `.ca-combobox__trigger`
+- `--ca-cb-line-height`: `var(--ca-input-line-height, inherit)`, line-height of `.ca-combobox__trigger`
+- `--ca-cb-row`: `2.25rem`, set on `.ca-combobox__viewport--virtual`
+- `--ca-combobox-list-max-height`: `28rem`, max-height of `.ca-combobox__panel--sheet .ca-combobox__viewport`
+- `--ca-combobox-list-screen-height`: `60dvh`, max-height of `.ca-combobox__panel--sheet .ca-combobox__viewport`
+- `--ca-combobox-max-height`: `240px`, max-height of `.ca-combobox__viewport`
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-height-lg`: `var(--ca-control-height-lg)`, min-height of `.ca-combobox--lg .ca-combobox__trigger`
+- `--ca-field-hint-color`: `var(--ca-text-secondary)`, color of `.ca-combobox__hint`
+- `--ca-field-hint-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-combobox__hint`
+- `--ca-field-hint-tracking`: `inherit`, letter-spacing of `.ca-combobox__hint`
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-combobox__label`
+- `--ca-field-label-tracking`: `inherit`, letter-spacing of `.ca-combobox__label`
+- `--ca-field-min-width`: `0`, min-width of `.ca-combobox`
+- `--ca-field-required-color`: `var(--ca-semantic-error)`, color of `.ca-combobox__req`
+- `--ca-field-ring`: `var(--ca-edge-focus)`, --ca-x-field-focus-shadow of `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-field-width`: `100%`, width of `.ca-combobox`
+- `--ca-input-letter-spacing`: `inherit`, letter-spacing of `.ca-combobox__trigger`
+- `--ca-input-line-height`: `inherit`, line-height of `.ca-combobox__trigger`
+- `--ca-surface-floating`: `var(--ca-surface-overlay)`, background of `.ca-combobox__content`
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-edge-error)`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-x-field-focus-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-field-ring, var(--ca-edge-focus))`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `transparent`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
 
 Data attributes: `data-active`, `data-ca-field` (`underline`), `data-ca-field-ring` (`disabled` `error` `readonly`), `data-described`, `data-disabled`, `data-highlighted`, `data-placeholder`, `data-state` (`open`)
 
-Tokens: `--ca-combobox-max-height`
+Tokens: `--ca-combobox-list-max-height` `--ca-combobox-list-screen-height` `--ca-combobox-max-height`

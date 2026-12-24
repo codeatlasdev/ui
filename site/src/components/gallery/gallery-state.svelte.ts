@@ -1,14 +1,6 @@
 import * as cards from "~/lib/gallery-card";
+import type { GalleryStart } from "~/lib/gallery-card";
 import * as index from "../../../../packages/ui/scripts/index-search";
-
-/** What the page is built with: the first cards, and the numbers of all of them. */
-export interface GalleryStart {
-	cards: cards.GalleryCard[];
-	total: number;
-	pages: number;
-	groups: Record<string, number>;
-	counts: Record<index.FilterFacet, Record<string, number>>;
-}
 
 /** The cards on screen. The rest of them is fetched the first time a search, a filter or a scroll needs it. */
 export class GalleryState {
@@ -70,6 +62,13 @@ export class GalleryState {
 		this.#limit += Math.min(cards.PAGE, this.from);
 		this.from = Math.max(0, this.from - cards.PAGE);
 	};
+	/** Puts back the cards that were on screen when the visitor left. */
+	async show(from: number, count: number) {
+		if (from || count > cards.PAGE) await this.load();
+		if (this.failed) return;
+		this.from = from;
+		this.#limit = Math.max(cards.PAGE, count);
+	}
 	/** Starts the list at the group of cards that holds `id`, so a link far down opens as light as the top. */
 	async reveal(id: string) {
 		await this.load();

@@ -22,3 +22,9 @@ Forwards other attributes to `<div>`.
 Parts: `ca-reactions` `ca-reactions__chip` `ca-reactions__chip--mine` `ca-reactions__count`
 
 Internal (may change in any release): `ca-x-reaction-glyph`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-reactions-chip-leading`: `1.5rem`, line-height of `.ca-reactions__chip`
+
+Tokens: `--ca-reactions-chip-leading`

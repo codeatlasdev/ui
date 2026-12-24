@@ -9,11 +9,11 @@ import {
 	ENTRY_PAGES,
 	llmsPagePath,
 	llmsRecipePath,
-	parseRecipes,
 	SITE,
 } from "../../scripts/ai-entry.ts";
 import { buildGuides, buildRecipes } from "../../scripts/build-manifest.ts";
 import { CHANGELOG_INDEX_PATH } from "../../scripts/changelog-markdown.ts";
+import { parseRecipes } from "../../scripts/recipes.ts";
 import { STYLES_INDEX_PATH } from "../../scripts/styles-markdown.ts";
 import { relPosix } from "../../src/cli/paths.ts";
 
@@ -322,7 +322,7 @@ describe("llms.txt lists what the library does not provide yet (#941)", () => {
 
 	it("links each open request to its issue, so an agent comments instead of rebuilding", () => {
 		const out = buildLlmsIndex({ docs: [], recipes: [], groups: [], notProvided });
-		expect(out).toContain("## Not provided yet");
+		expect(out).toContain("## Not provided yet (open requests: comment there with your use case)");
 		expect(out).toContain("[TreeView component](https://github.com/codeatlasdev/ui/issues/770)");
 		expect(out).toContain(
 			"[EventCalendar (@codeatlasdev/ui/calendar)](https://github.com/codeatlasdev/ui/issues/774)"

@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Rewrite from "~/demos/display/strike-through/Rewrite.svelte";
 import RewriteSrc from "~/demos/display/strike-through/Rewrite.svelte?raw";
 
+<Demo title="Strike and rewrite" src={RewriteSrc}><Rewrite /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { StrikeThrough, Highlight } from "@codeatlasdev/ui";
@@ -18,8 +22,6 @@ import RewriteSrc from "~/demos/display/strike-through/Rewrite.svelte?raw";
 ```
 
 `StrikeThrough` renders a native `<del>`, so assistive technology announces the text as deleted. The line is a slightly tilted pen stroke; with `animated` it draws left to right once on mount with `--ca-ease-out-quart`. Under `prefers-reduced-motion: reduce`, or `--ca-motion-scale: 0`, it is drawn complete with no animation. The color is `--ca-strike-color` (the error color by default). Under forced colors it falls back to the native `line-through`. Pair it with [Highlight](/docs/display/highlight/) for a rewrite effect.
-
-<Demo title="Strike and rewrite" src={RewriteSrc}><Rewrite /></Demo>
 
 <Props rows={[
   { name: "animated", type: "boolean", default: "false", description: "Draw the line in on mount. Fully drawn under reduced motion." },

@@ -23,6 +23,18 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-alert` `ca-alert--banner` `ca-alert--error` `ca-alert--info` `ca-alert--quiet` `ca-alert--success` `ca-alert--tinted` `ca-alert--warning` `ca-alert__bar` `ca-alert__body` `ca-alert__close` `ca-alert__content` `ca-alert__icon` `ca-alert__title`
 
-Variables: `--ca-alert-tint` `--ca-calm` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-alert-tint`: `0%`, set on `.ca-alert--quiet`
+- `--ca-calm`: `0%`, background of `.ca-alert`
+- `--ca-dismiss-opacity`: `0.6`, opacity of `.ca-alert__close`
+- `--ca-semantic-error-fg`: `var(--ca-text-primary)`, --al-fg of `.ca-alert--error`
+- `--ca-semantic-error-muted`: `color-mix(in oklab, var(--ca-semantic-error) 8%, var(--ca-alert-surface))`, --al-muted of `.ca-alert--error`
+- `--ca-semantic-info-fg`: `var(--ca-text-primary)`, --al-fg of `.ca-alert--info`
+- `--ca-semantic-info-muted`: `color-mix(in oklab, var(--ca-semantic-info) 8%, var(--ca-alert-surface))`, --al-muted of `.ca-alert--info`
+- `--ca-semantic-success-fg`: `var(--ca-text-primary)`, --al-fg of `.ca-alert--success`
+- `--ca-semantic-success-muted`: `color-mix(in oklab, var(--ca-semantic-success) 8%, var(--ca-alert-surface))`, --al-muted of `.ca-alert--success`
+- `--ca-semantic-warning-fg`: `var(--ca-text-primary)`, --al-fg of `.ca-alert--warning`
+- `--ca-semantic-warning-muted`: `color-mix(in oklab, var(--ca-semantic-warning) 8%, var(--ca-alert-surface))`, --al-muted of `.ca-alert--warning`
 
 Tokens: `--ca-alert-tint`

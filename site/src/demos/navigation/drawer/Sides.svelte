@@ -1,16 +1,23 @@
 <script lang="ts">
-  import { Drawer, Button } from '@codeatlasdev/ui';
+  import { Drawer, Button, Card, Flex } from '@codeatlasdev/ui';
   import { Settings } from '@lucide/svelte';
 
   let leftOpen = $state(false);
   let rightOpen = $state(false);
 </script>
 
-<Button variant="outlined" onclick={() => (leftOpen = true)}>Open left drawer</Button>
-<Button variant="outlined" onclick={() => (rightOpen = true)}>
-  {#snippet leading()}<Settings size={16} stroke-width={2} />{/snippet}
-  Open settings
-</Button>
+<div class="page">
+  <Card title="Harbour Cycles" headingLevel={3}>
+    <p>6 open orders, 2 overdue invoices.</p>
+    <Flex gap="2" wrap>
+      <Button variant="outlined" onclick={() => (leftOpen = true)}>Open left drawer</Button>
+      <Button variant="outlined" onclick={() => (rightOpen = true)}>
+        {#snippet leading()}<Settings size={16} stroke-width={2} />{/snippet}
+        Open settings
+      </Button>
+    </Flex>
+  </Card>
+</div>
 
 <Drawer bind:open={leftOpen} side="left" title="Navigation">
   <nav class="nav" aria-label="Demo navigation">
@@ -32,6 +39,7 @@
 </Drawer>
 
 <style>
+  .page { max-inline-size: 28rem; margin-inline: auto; }
   .nav { display: flex; flex-direction: column; gap: var(--ca-space-0-5); }
   .nav__item {
     padding: var(--ca-space-2-5) var(--ca-space-4);

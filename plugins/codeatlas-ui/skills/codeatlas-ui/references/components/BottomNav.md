@@ -25,7 +25,16 @@ Snippets: `overflow`: Extra content in the "More" sheet under the modules (searc
 
 Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
 
-Variables: `--ca-bottom-nav-indicator-bg` `--ca-bottom-nav-label-min` `--ca-calm` `--ca-nav-brand` `--ca-nav-dir` `--ca-nav-i` `--ca-nav-n`
+Variables: `--ca-nav-n`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-bottom-nav-indicator-bg`: `var(--ca-action-selected)`, background of `.ca-bottom-nav[data-indicator="pill"]::before`
+- `--ca-bottom-nav-label-min`: `11px`, set on `.ca-bottom-nav`
+- `--ca-calm`: `0%`, color of `.ca-bottom-nav__btn--active`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, color of `.ca-bottom-nav__btn--active`
+- `--ca-nav-dir`: `1`, set on `.ca-bottom-nav`
+- `--ca-nav-i`: `0`, set on `.ca-bottom-nav`
 
 Data attributes: `data-ca-keyboard`, `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`), `data-indicator` (`line` `pill`)
 

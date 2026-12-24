@@ -21,6 +21,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-blocks__callout` `ca-blocks__callout-label` `ca-blocks__checklist` `ca-blocks__code` `ca-blocks__faq` `ca-blocks__figure` `ca-blocks__link` `ca-blocks__missing` `ca-blocks__step-title` `ca-blocks__steps` `ca-blocks__sub`
 
-Variables: `--ca-callout-accent`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-callout-accent`: `var(--ca-semantic-info)`, set on `.ca-blocks__callout[data-tone='info']`
 
 Data attributes: `data-tone` (`info` `safety` `tip` `warning`)

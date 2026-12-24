@@ -1,25 +1,27 @@
 ---
+import ComponentList from "~/components/gallery/ComponentList.astro";
 import Gallery from "~/components/gallery/Gallery.svelte";
-import { groupLabel } from "~/components/gallery/labels";
 import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
+import { libraryFacts } from "~/data/library-facts";
 import Base from "~/layouts/Base.astro";
-import { PAGE, toCard, viewerHref } from "~/lib/gallery-card";
-import { ITEMS } from "~/lib/gallery-items";
+import { PAGE, toCard } from "~/lib/gallery-card";
+import { LISTED } from "~/lib/gallery-items";
+import { waitScript } from "~/lib/gallery-place";
 import { SECTIONS } from "~/lib/nav";
 import catalog from "../../../public/api/v1/catalog.json";
 import type { IndexEntry } from "../../../../packages/ui/scripts/index-build";
-import { chipCounts } from "../../../../packages/ui/scripts/index-search";
+import { chipCounts, FILTER_FACETS } from "../../../../packages/ui/scripts/index-search";
 import index from "../../../public/api/v1/index.json";
 
 const groups = [...catalog.groups.map((g) => g.slug), "pages"];
-const byGroup = groups.map((slug) => ({ slug, items: ITEMS.filter((i) => i.group === slug) }));
+const facts = libraryFacts("..");
 // The first cards and the numbers. The rest is /gallery/cards.json, fetched when a search or a scroll needs it.
 const start = {
-	cards: ITEMS.slice(0, PAGE).map(toCard),
-	total: ITEMS.length,
-	pages: ITEMS.filter((i) => i.route).length,
-	groups: Object.fromEntries(byGroup.map((g) => [g.slug, g.items.length])),
+	cards: LISTED.slice(0, PAGE).map(toCard),
+	total: LISTED.length,
+	pages: facts.pages,
+	groups: Object.fromEntries(groups.map((g) => [g, LISTED.filter((i) => i.group === g).length])),
 	// The list of the ~200 components is not shown, only searched.
 	counts: { ...chipCounts(index.entries as IndexEntry[]), component: {} },
 };
@@ -29,26 +31,34 @@ const start = {
 	description="Every component, effect and full page of CodeAtlas UI, live: open one, resize it, copy the code or hand it to your AI."
 	skipLink={false}
 >
+	<script is:inline slot="head" set:html={waitScript(FILTER_FACETS)}></script>
 	<SiteDocsShell client:load sections={SECTIONS} active="gallery" pathname={Astro.url.pathname}>
-		<Gallery client:load {groups} {start} />
-		<details class="gx-names">
-			<summary>All {ITEMS.length} by name</summary>
-			{byGroup.map((g) => (
-				<section aria-labelledby={`names-${g.slug}`}>
-					<h2 id={`names-${g.slug}`}>{groupLabel(g.slug)}</h2>
-					<ul>{g.items.map((i) => <li><a href={viewerHref(i.id)}>{i.title}</a></li>)}</ul>
-				</section>
-			))}
-		</details>
+		<div class="gx-page">
+			<header class="gx-page__head">
+				<h1 id="page-title">Components</h1>
+				<p>
+					The library has {facts.components} components. Find one by the name of its docs page; one page can cover
+					several, as Accordion covers AccordionItem.
+				</p>
+				<p class="gx-page__jump">
+					<a href="#demos">See {facts.demos} live demos and {facts.pages} whole screens</a>
+				</p>
+			</header>
+			<ComponentList />
+			<div id="demos" class="gx-page__demos"><Gallery client:load {groups} {start} /></div>
+		</div>
 	</SiteDocsShell>
 	<SiteFooter />
 </Base>
 
 <style>
-	.gx-names { margin-block-start: var(--ca-space-10); }
-	.gx-names summary { min-block-size: var(--ca-touch-target); align-content: center; font-weight: var(--ca-font-weight-semibold); }
-	.gx-names h2 { margin: var(--ca-space-6) 0 var(--ca-space-2); font-size: var(--ca-font-size-h6); }
-	.gx-names ul { list-style: none; margin: 0; padding: 0; columns: 14rem; column-gap: var(--ca-space-6); }
-	.gx-names a { display: block; padding-block: var(--ca-space-1-5); color: var(--ca-text-secondary); text-decoration: none; }
-	.gx-names a:hover { color: var(--ca-brand-text); text-decoration: underline; }
+	.gx-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-10); }
+	.gx-page__head { display: grid; gap: var(--ca-space-3); max-inline-size: 52rem; }
+	.gx-page__head h1 { margin: 0; font-size: var(--ca-font-size-h1); line-height: var(--ca-line-height-tight); }
+	.gx-page__head p { margin: 0; color: var(--ca-text-secondary); text-wrap: pretty; }
+	.gx-page__jump a { display: inline-block; align-content: center; min-block-size: var(--ca-touch-target); color: var(--ca-brand-text); font-weight: var(--ca-font-weight-medium); }
+	/* A link to an example or a way back waits for its place (lib/gallery-place.ts). Shown anyway if no script arrives. */
+	:global(html[data-gx-wait]) .gx-page { visibility: hidden; animation: gx-late 0s 10s forwards; }
+	@keyframes gx-late { to { visibility: visible; } }
+	.gx-page__demos { scroll-margin-block-start: var(--ca-space-16); }
 </style>

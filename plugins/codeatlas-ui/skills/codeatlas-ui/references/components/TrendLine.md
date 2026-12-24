@@ -29,6 +29,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-trend-line` `ca-trend-line__area` `ca-trend-line__bar` `ca-trend-line__dot` `ca-trend-line__empty-label` `ca-trend-line__ghost` `ca-trend-line__line` `ca-trend-line__state` `ca-trend-line__svg`
 
-Variables: `--ca-trend-line-color` `--ca-trend-line-h` `--ca-trend-x` `--ca-trend-y`
+Variables: `--ca-trend-line-h` `--ca-trend-x` `--ca-trend-y`
 
-Tokens: `--ca-trend-line-color`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-trend-line-area-opacity`: `0.12`, opacity of `.ca-trend-line__area`
+- `--ca-trend-line-color`: `var(--ca-text-secondary)`, --_color of `.ca-trend-line`
+
+Tokens: `--ca-trend-line-area-opacity` `--ca-trend-line-color`

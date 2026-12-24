@@ -23,7 +23,10 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-caption` `ca-caption__glyph` `ca-captions`
 
-Variables: `--ca-caption-hit` `--ca-caption-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-caption-hit`: `24px`, set on `.ca-captions[data-glyphs='symbolic'] .ca-caption::before`
+- `--ca-caption-width`: `46px`, width of `.ca-caption`
 
 Data attributes: `data-glyphs` (`symbolic`), `data-kind` (`close`), `data-state` (`hover` `press`)
 

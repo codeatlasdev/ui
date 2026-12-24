@@ -65,7 +65,8 @@
          without its caption, above a divider; the remaining columns are label/value pairs. */
       table.ca-table.ca-table--cards tbody td:first-child {
         grid-row: 1;
-        grid-template-columns: 1fr;
+        /* minmax(0, …): a long name never widens the cell under the actions beside it (#2803). */
+        grid-template-columns: minmax(0, 1fr);
         padding-bottom: var(--ca-space-3);
         margin-bottom: var(--ca-space-2);
         color: var(--ca-text-primary);
@@ -83,6 +84,12 @@
       }
       table.ca-table.ca-table--cards tbody td:first-child::before { display: none; }
 
+      /* In a card there is room to grow down, not sideways: the identity wraps instead of being cut. */
+      table.ca-table.ca-table--cards td :is(.ca-user-cell__name, .ca-user-cell__email) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
       /* A leading selection cell (`.ca-col-check`) is the header's first item: checkbox, identity, actions on one
          line. The identity starts in the value column, so the name lines up with the values under it. */
       table.ca-table.ca-table--cards tbody tr:has(> td.ca-col-check:first-child) > td:first-child {
@@ -94,7 +101,7 @@
       table.ca-table.ca-table--cards tbody tr:has(> td.ca-col-check:first-child) > td:nth-child(2) {
         grid-column: 2 / -1;
         grid-row: 1;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         padding-bottom: var(--ca-space-3);
         margin-bottom: var(--ca-space-2);
         color: var(--ca-text-primary);
@@ -106,7 +113,7 @@
       }
 
       table.ca-table.ca-table--cards tbody td:not([data-label]) {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-column: 1 / -1;
       }
 
@@ -166,5 +173,12 @@
         display: block;
         padding: var(--ca-space-12) var(--ca-space-4);
       }
+    }
+
+    /* A phone: two or more actions would leave the identity a sliver, so they close the card instead (#2803). */
+    @container (max-width: 479.98px) {
+      table.ca-table.ca-table--cards tr:has(> [data-cell='actions'] :is(a, button) ~ :is(a, button)) > td:not(.ca-col-check):first-child { grid-column: 1 / -1; }
+      table.ca-table.ca-table--cards tr:has(> [data-cell='actions'] :is(a, button) ~ :is(a, button)) > .ca-col-check:first-child ~ td:nth-child(2) { grid-column: 2 / -1; }
+      table.ca-table.ca-table--cards tr:has(> [data-cell='actions'] :is(a, button) ~ :is(a, button)) > [data-cell='actions'] { grid-column: 1 / -1; grid-row: auto; order: 1; flex-wrap: wrap; margin: 0; padding: 0; }
     }
 }

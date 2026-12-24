@@ -260,7 +260,7 @@
     border-radius: var(--ca-radius-md);
     background: var(--ca-surface-raised);
   }
-  .ca-sortable__row[data-dragging] { opacity: 0.5; }
+  .ca-sortable__row[data-dragging] { opacity: var(--ca-sortable-row-opacity, 0.5); }
   .ca-sortable__content { flex: 1; min-width: 0; }
 
   .ca-sortable__grip,

@@ -41,7 +41,7 @@
 			{@const all = expanded[facet] || values.length <= SHORT + 2}
 			<section class="gx-facet" aria-labelledby="{uid}-{facet}">
 				<h3 class="gx-facet__title" id="{uid}-{facet}">{FACET_TITLES[facet]}</h3>
-				<ul class="gx-facet__list" role="group" aria-label={FACET_TITLES[facet]}>
+				<ul class="gx-facet__list">
 					{#each all ? values : values.slice(0, SHORT) as value (value)}
 						<li class="gx-opt">
 							<Checkbox

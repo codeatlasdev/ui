@@ -1,7 +1,8 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import Maintenance from "~/templates/error/Maintenance.svelte";
+import { theme } from "~/templates/error/theme";
 ---
-<TemplateLayout title="Maintenance page template" description="A maintenance page that says what is down and until when, with a live countdown to the return.">
+<TemplateLayout {theme} title="Maintenance page template" description="A maintenance page that says what is down and until when, with a live countdown to the return.">
 	<Maintenance client:load />
 </TemplateLayout>

@@ -11,6 +11,10 @@ import GroupSrc from "~/demos/display/avatar/Group.svelte?raw";
 import GroupSizes from "~/demos/display/avatar/GroupSizes.svelte";
 import GroupSizesSrc from "~/demos/display/avatar/GroupSizes.svelte?raw";
 
+<Demo title="Avatar group" description={"Six people, `max={4}`: four avatars and a chip for the other two."} src={GroupSrc}><Group client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { AvatarGroup } from "@codeatlasdev/ui";
@@ -25,7 +29,6 @@ import GroupSizesSrc from "~/demos/display/avatar/GroupSizes.svelte?raw";
 
 Overlapping avatars from `items`, or your own [`Avatar`](/docs/display/avatar/) children (give them the same `size`; `max` counts `items` only). `max` draws that many and turns the rest into one `+N` chip. The group is `role="group"` named by `label` (default "Avatars" / "Avatares"); each avatar is an image named after the person, and the chip is an image named "2 more" / "mais 2", so a screen reader hears who is shown and how many are not. `moreLabel={(n) => ...}` replaces that name.
 
-<Demo title="Avatar group" description={"Six people, `max={4}`: four avatars and a chip for the other two."} src={GroupSrc}><Group client:visible /></Demo>
 <Demo title="Group sizes" description={"`size` takes the same values as Avatar, the chip included; the overlap scales with it. `shape=\"rounded\"` rounds the avatars and the chip."} src={GroupSizesSrc}><GroupSizes client:visible /></Demo>
 
 ## Tokens

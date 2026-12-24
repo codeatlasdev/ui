@@ -374,7 +374,7 @@
       align-items: center;
       justify-content: center;
       height: 100%;
-      min-height: calc(var(--ca-space-unit) * 70);
+      min-height: var(--ca-app-list-empty-min-height, calc(var(--ca-space-unit) * 70));
     }
 
     .ca-app-list__empty-msg {
@@ -408,7 +408,7 @@
       /* Cards align with the header and toolbar edges instead of touching the screen. */
       .ca-app-list__body { padding: var(--ca-space-3) var(--ca-page-px-sm); }
       /* The search field takes the free width of its row; it wraps to its own row before it gets narrower than this. */
-      .ca-app-list__toolbar :global(.ca-search-field) { flex: 1 1 calc(var(--ca-space-unit) * 45); min-width: 0; max-width: none; }
+      .ca-app-list__toolbar :global(.ca-search-field) { flex: 1 1 var(--ca-search-field-basis, calc(var(--ca-space-unit) * 45)); min-width: 0; max-width: none; }
       /* The separator only divides controls that share a row; the spacer would take half of the row the search could fill. */
       .ca-app-list__toolbar-sep,
       .ca-app-list__spacer { display: none; }

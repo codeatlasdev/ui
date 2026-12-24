@@ -16,41 +16,44 @@
   		flex-wrap: wrap;
   	}
 
+  	/* 44px rows that do not overlap under a finger, no hole between rows under a mouse. */
+  	.ca-radio-group--list.ca-radio-group--vertical { gap: var(--ca-space-0-5); }
+  	.ca-radio-group--list.ca-radio-group--horizontal { column-gap: var(--ca-space-5); }
+  	.ca-radio-item { min-height: var(--ca-space-7); }
+  	@media (pointer: coarse) {
+  		.ca-radio-item { min-height: var(--ca-touch-target); }
+  		.ca-radio-group--list.ca-radio-group--vertical { gap: 0; }
+  	}
+
+  	/* A checkbox of a list, with the reason it is off under its name. */
+  	.ca-checkbox-group.ca-radio-group--list > div {
+  		display: flex;
+  		flex-direction: column;
+  		align-items: flex-start;
+  	}
+
   	.ca-radio-input {
   		position: relative;
-  		width: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		height: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		border-radius: 50%;
-  		border: var(--ca-border-width-strong) solid var(--ca-outline-control);
-  		background: transparent;
   		cursor: pointer;
-  		display: flex;
-  		align-items: center;
-  		justify-content: center;
-  		flex-shrink: 0;
-  		transition: border-color var(--ca-paint-fast) var(--ca-ease-standard);
   	}
-
-  	.ca-radio-input[data-state="checked"] {
-  		border-color: var(--ca-state-indicator);
-  	}
+  	.ca-radio-input.ca-x-choice { border-radius: 50%; }
 
   	.ca-radio-indicator {
-  		width: var(--ca-space-2);
-  		height: var(--ca-space-2);
+  		width: 40%;
+  		height: 40%;
   		border-radius: 50%;
-  		background: var(--ca-state-indicator);
+  		background: currentColor;
   		display: block;
+  		transition: scale var(--ca-duration-fast) var(--ca-ease-emphasized);
   	}
 
   	/* The dot only exists while checked (the control used to render it only then). */
   	.ca-radio-input[data-state="unchecked"] .ca-radio-indicator {
   		visibility: hidden;
+  		scale: 0;
   	}
 
   	.ca-radio-input[data-disabled] {
-  		border-color: var(--ca-outline-default);
-  		color: var(--ca-text-disabled);
   		cursor: not-allowed;
   	}
 

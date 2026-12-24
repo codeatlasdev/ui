@@ -1,11 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-	readShowcase,
-	SHOWCASE_START,
-	showcaseUrl,
-} from "../../../../site/src/components/landing/showcase/protocol.ts";
+import { homeExamples, homeProducts } from "../../../../site/src/data/home.ts";
 import { libraryFacts } from "../../../../site/src/data/library-facts.ts";
 import { FOOTER } from "../../../../site/src/lib/nav-footer.ts";
 import { DESTINATIONS, SECTIONS } from "../../../../site/src/lib/nav.ts";
@@ -44,6 +40,25 @@ describe("site navigation (#2311)", () => {
 			expect(pageOf(href), href).toBeDefined();
 	});
 
+	it("every product of the home page opens, and an address that went away leads to a page", () => {
+		const theme = { presets: [{ id: "x", label: "X", color: "#000000" as const }] };
+		const themes = new Proxy({}, { get: () => theme });
+		for (const { route } of [...homeProducts(themes), ...homeExamples(themes)])
+			expect(pageOf(route), route).toBeDefined();
+		const rules = readFileSync(join(SRC, "../public/_redirects"), "utf8")
+			.split("\n")
+			.filter((line) => line && !line.startsWith("#"));
+		expect(rules.length).toBeGreaterThan(0);
+		for (const [from, to] of rules.map((line) => line.split(" "))) {
+			expect(pageOf(from), from).toBeUndefined();
+			expect(pageOf((to ?? "").split("#")[0] ?? ""), to).toBeDefined();
+		}
+		// What a person types after reading the menu, and the path the docs would have.
+		const from = new Set(rules.map((line) => line.split(" ")[0]));
+		for (const path of ["/components/", "/themes/", "/docs/installation/"])
+			expect(from, path).toContain(path);
+	});
+
 	it("the private word for the site is not in the header, the footer or the home page", () => {
 		for (const f of [
 			"components/site/SiteBrand.svelte",
@@ -62,15 +77,5 @@ describe("the numbers on the home page (#2311)", () => {
 		expect(f.pages).toBeGreaterThan(10);
 		expect(f.pages).toBeLessThan(f.demos / 5);
 		expect(f.components).toBeGreaterThan(300);
-	});
-});
-
-describe("the app in the frame (#2311)", () => {
-	it("starts from its address and ignores a value it does not know", () => {
-		const s = { ...SHOWCASE_START, screen: "board", look: "terminal", scheme: "light" } as const;
-		expect(readShowcase(new URL(showcaseUrl(s), "https://x.y").search)).toEqual(s);
-		expect(readShowcase("?screen=../x&look=nope&preset=%3Cb%3E&scheme=dim")).toEqual(
-			SHOWCASE_START
-		);
 	});
 });

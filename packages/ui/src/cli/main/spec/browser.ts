@@ -28,7 +28,7 @@ export const BROWSER_SPECS = {
 			"cdp <address>":
 				"attach to a running browser (http://127.0.0.1:9222); the audit opens pages of its own and leaves your tabs alone",
 			"detectors <list>":
-				"the opt-in detectors to run as well (unreachable-content, painted-over, focus-return, scroll-jank)",
+				"the opt-in detectors to run as well (unreachable-content, focus-return, scroll-jank); painted-over always runs",
 			"runtime-allow <text>":
 				"do not report a runtime error, console message or failed request that contains this text; repeat it for more",
 			"timeout <s>": "one page load (default: 30)",

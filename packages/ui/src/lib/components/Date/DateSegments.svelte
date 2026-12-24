@@ -37,6 +37,7 @@
     base,
   }: Props = $props();
 
+  const names = $derived(new Intl.DisplayNames(field.locale, { type: 'dateTimeField' }));
   const flag = (v: boolean) => (v ? '' : undefined);
   const firstEditable = $derived(field.segments.findIndex((s) => s.editable));
 </script>
@@ -56,7 +57,7 @@
         inputmode={part === 'dayPeriod' ? 'text' : 'numeric'}
         {...{ autocorrect: "off" }}
         enterkeyhint="next"
-        aria-label={part === 'dayPeriod' ? 'AM/PM' : `${part}, `}
+        aria-label={part === 'dayPeriod' ? 'AM/PM' : `${names.of(part)}, `}
         aria-labelledby={labelId ? `${sid} ${labelId}` : undefined}
         aria-describedby={i === firstEditable ? describedBy : undefined}
         aria-valuemin={field.min(part)}

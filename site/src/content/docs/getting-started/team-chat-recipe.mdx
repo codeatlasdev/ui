@@ -19,6 +19,7 @@ Use it for a channel, a community feed or a support thread where the history is 
 `groupMessages` turns the chronological list into rows that know whether they continue the run above and whether they start a day. The list takes the rows, not the messages, so the same object feeds `getKey`, `separated` and the row.
 
 ```svelte
+<!-- src/lib/Timeline.svelte: the parent gives it `messages`, `lastRead` and `channel` -->
 <script lang="ts">
   import { groupMessages, MessageRow, VirtualList, type VirtualListHandle } from "@codeatlasdev/ui";
 
@@ -58,7 +59,7 @@ Use it for a channel, a community feed or a support thread where the history is 
 
 ### 2. Jump to a message, jump to latest, unread
 
-```svelte
+```html
 <MessageRow ... onreplyclick={() => list?.scrollToKey(original.id, { align: "center", highlight: true })} />
 
 {#if !atBottom}
@@ -66,7 +67,16 @@ Use it for a channel, a community feed or a support thread where the history is 
 {/if}
 ```
 
-`scrollToKey` resolves `true` once the row sits where you asked, even when it is thousands of rows away or above a page that was just prepended; it resolves `false` when the key is not loaded. Page the history until it is, then call it again (a permalink or a search result): `while (!(await list.scrollToKey(id))) { if (!hasMore) break; await loadOlder(); }`. `onatbottomchange` drives the pill; count `unseen` yourself for rows that arrive while the reader is away, and reset it, together with your read marker, when it reports `true`. The unread divider is a separator on the first unread row; set `lastRead` when the reader reaches the bottom.
+`scrollToKey` resolves `true` once the row sits where you asked, even when it is thousands of rows away or above a page that was just prepended; it resolves `false` when the key is not loaded. Page the history until it is, then call it again (a permalink or a search result):
+
+```ts
+while (!(await list.scrollToKey(id))) {
+	if (!hasMore) break;
+	await loadOlder();
+}
+```
+
+`onatbottomchange` drives the pill; count `unseen` yourself for rows that arrive while the reader is away, and reset it, together with your read marker, when it reports `true`. The unread divider is a separator on the first unread row; set `lastRead` when the reader reaches the bottom.
 
 ### 3. Actions, reactions, composer
 

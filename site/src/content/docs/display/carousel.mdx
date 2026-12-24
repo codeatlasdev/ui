@@ -13,6 +13,10 @@ import CardsSrc from "~/demos/display/carousel/Cards.svelte?raw";
 import Autoplay from "~/demos/display/carousel/Autoplay.svelte";
 import AutoplaySrc from "~/demos/display/carousel/Autoplay.svelte?raw";
 
+<Demo title="Highlights" description="Arrows, dots and a bound index." src={HighlightsSrc}><Highlights client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Carousel, CarouselItem } from "@codeatlasdev/ui";
@@ -27,7 +31,6 @@ import AutoplaySrc from "~/demos/display/carousel/Autoplay.svelte?raw";
 
 The replacement for shadcn `Carousel` (Embla). The strip is native `scroll-snap`, so touch, trackpad and the browser's own scrolling work with no pointer code; the buttons and dots only move it, and a scroll by touch updates the dots. No JavaScript carousel engine, nothing to install.
 
-<Demo title="Highlights" description="Arrows, dots and a bound index." src={HighlightsSrc}><Highlights client:visible /></Demo>
 <Demo title="Several per view" description="`perView` shows three cards; `loop` wraps at the ends." src={CardsSrc}><Cards client:visible /></Demo>
 <Demo title="Autoplay" description="Every 4 seconds, with Pause." src={AutoplaySrc}><Autoplay client:visible /></Demo>
 

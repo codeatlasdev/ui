@@ -43,7 +43,7 @@
       width: var(--ca-space-8);
       height: var(--ca-space-8);
       border-radius: 50%;
-      border: var(--ca-border-width-strong) solid var(--ca-outline-default);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
       background: var(--ca-glass-bg);
       display: flex;
       align-items: center;

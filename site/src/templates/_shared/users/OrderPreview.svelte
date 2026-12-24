@@ -8,7 +8,7 @@
   interface Props { name: string; area: string; contact: string; coffee: Coffee; kg: number; every: number }
   let { name, area, contact, coffee, kg, every }: Props = $props();
 
-  const FIRST = '2026-09-24';
+  const FIRST = '2026-12-24';
   const perMonth = $derived(Math.round((kg * 28) / every));
 </script>
 
@@ -34,7 +34,7 @@
   figure { margin: 0; display: flex; flex-direction: column; gap: var(--ca-space-3); padding: var(--ca-space-5); background: var(--ca-surface-raised); border-radius: var(--ca-radius-lg); }
   header { display: flex; align-items: center; gap: var(--ca-space-2); padding-bottom: var(--ca-space-3); border-bottom: var(--ca-border-width) dashed var(--ca-outline-strong); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   p { margin: 0; }
-  .to { font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-h2); line-height: 1.15; color: var(--ca-text-primary); overflow-wrap: anywhere; }
+  .to { font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-h2); line-height: var(--ca-line-height-tight); color: var(--ca-text-primary); overflow-wrap: anywhere; }
   .sub, .warn { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .warn { color: var(--ca-text-primary); font-weight: var(--ca-font-weight-semibold); }
   .bag { display: flex; align-items: center; gap: var(--ca-space-4); }

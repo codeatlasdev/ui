@@ -1,6 +1,7 @@
 ---
 title: Command Palette
 description: A spotlight-style navigation overlay opened with Cmd+K or Ctrl+K from anywhere.
+keywords: ["cmd k", "spotlight"]
 group: Navigation
 order: 1
 ---
@@ -12,6 +13,10 @@ import Keys from "~/demos/navigation/command-palette/Keys.svelte";
 import KeysSrc from "~/demos/navigation/command-palette/Keys.svelte?raw";
 import Async from "~/demos/navigation/command-palette/Async.svelte";
 import AsyncSrc from "~/demos/navigation/command-palette/Async.svelte?raw";
+
+<Demo title="Open the palette" description="Click the button or press Cmd+K / Ctrl+K while this page is focused. Picking an item shows its path instead of navigating." src={PaletteSrc}><Palette client:visible /></Demo>
+
+## Usage
 
 ```svelte
 <script>
@@ -25,7 +30,6 @@ import AsyncSrc from "~/demos/navigation/command-palette/Async.svelte?raw";
 
 The palette searches the same `NavModule[]` you pass to [AppShellLayout](/docs/layout/app-shell/), matching on item label and module label. It registers `Cmd+K` and `Ctrl+K` itself on `window`, so mount it once near the root. It opens as a modal dialog layer. Arrow keys move the selection, Enter navigates and Escape closes.
 
-<Demo title="Open the palette" description="Click the button or press Cmd+K / Ctrl+K while this page is focused. Picking an item shows its path instead of navigating." src={PaletteSrc}><Palette client:visible /></Demo>
 <Demo title="Keyboard" description="Type to filter across every module. Queries shorter than minQueryLength keep the full grouped list." src={KeysSrc}><Keys /></Demo>
 
 ## Trigger and commands

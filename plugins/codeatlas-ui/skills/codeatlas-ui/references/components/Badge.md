@@ -25,7 +25,40 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-badge` `ca-badge--brand` `ca-badge--count` `ca-badge--custom` `ca-badge--danger` `ca-badge--dot` `ca-badge--error` `ca-badge--info` `ca-badge--inline` `ca-badge--md` `ca-badge--neutral` `ca-badge--subtle` `ca-badge--success` `ca-badge--warning` `ca-badge-wrapper` `ca-badge__dot`
 
-Variables: `--ca-badge-border` `--ca-badge-count-brand` `--ca-badge-custom` `--ca-badge-fg` `--ca-badge-fill` `--ca-badge-font-size` `--ca-badge-gap` `--ca-badge-h` `--ca-badge-indicator-font-size` `--ca-badge-indicator-offset` `--ca-badge-indicator-size` `--ca-badge-indicator-weight` `--ca-badge-muted` `--ca-badge-on` `--ca-badge-padding-x` `--ca-badge-tone` `--ca-badge-weight` `--ca-calm` `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-fill` `--ca-semantic-info-muted` `--ca-semantic-neutral-fg` `--ca-semantic-neutral-muted` `--ca-semantic-success-fg` `--ca-semantic-success-fill` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-fill` `--ca-semantic-warning-muted`
+Variables: `--ca-badge-custom`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-badge-border`: `none`, border of `.ca-badge--inline`
+- `--ca-badge-count-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-badge--count`
+- `--ca-badge-fg`: `color-mix(in oklab, var(--ca-badge-tone) 65%, var(--ca-text-primary))`, set on `.ca-badge--inline.ca-badge--brand`
+- `--ca-badge-fill`: `var(--ca-brand-fill)`, set on `.ca-badge--inline.ca-badge--brand`
+- `--ca-badge-font-size`: `var(--ca-font-size-caption)`, font-size of `.ca-badge--inline`
+- `--ca-badge-gap`: `var(--ca-space-1-5)`, gap of `.ca-badge--inline`
+- `--ca-badge-h`: `calc(var(--ca-space-5) + var(--ca-space-0-5))`, min-height of `.ca-badge--inline`
+- `--ca-badge-indicator-font-size`: `var(--ca-font-size-caption)`, font-size of `.ca-badge`
+- `--ca-badge-indicator-offset`: `25%`, transform of `.ca-badge`
+- `--ca-badge-indicator-size`: `calc(var(--ca-space-4) + var(--ca-space-0-5))`, min-width of `.ca-badge`
+- `--ca-badge-indicator-weight`: `var(--ca-font-weight-bold)`, font-weight of `.ca-badge`
+- `--ca-badge-muted`: `color-mix(in oklab, var(--ca-badge-tone) 14%, transparent)`, set on `.ca-badge--inline.ca-badge--brand`
+- `--ca-badge-on`: `var(--ca-brand-contrast)`, set on `.ca-badge--inline.ca-badge--brand`
+- `--ca-badge-padding-x`: `var(--ca-space-2-5)`, padding of `.ca-badge--inline`
+- `--ca-badge-tone`: `var(--ca-brand-text)`, set on `.ca-badge--inline.ca-badge--brand`
+- `--ca-badge-weight`: `var(--ca-font-weight-medium)`, font-weight of `.ca-badge--inline`
+- `--ca-calm`: `0%`, background of `.ca-badge--count`
+- `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, --ca-badge-fg of `.ca-badge--inline.ca-badge--danger`
+- `--ca-semantic-error-muted`: `color-mix(in oklab, var(--ca-semantic-error) 14%, transparent)`, --ca-badge-muted of `.ca-badge--inline.ca-badge--danger`
+- `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))`, --ca-badge-fg of `.ca-badge--inline.ca-badge--info`
+- `--ca-semantic-info-fill`: `var(--ca-semantic-info)`, --ca-badge-fill of `.ca-badge--inline.ca-badge--info`
+- `--ca-semantic-info-muted`: `color-mix(in oklab, var(--ca-semantic-info) 14%, transparent)`, --ca-badge-muted of `.ca-badge--inline.ca-badge--info`
+- `--ca-semantic-neutral-fg`: `color-mix(in oklab, var(--ca-text-secondary) 65%, var(--ca-text-primary))`, --ca-badge-fg of `.ca-badge--inline.ca-badge--neutral`
+- `--ca-semantic-neutral-muted`: `var(--ca-action-hover)`, --ca-badge-muted of `.ca-badge--inline.ca-badge--neutral`
+- `--ca-semantic-success-fg`: `color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))`, --ca-badge-fg of `.ca-badge--inline.ca-badge--success`
+- `--ca-semantic-success-fill`: `var(--ca-semantic-success)`, background of `.ca-badge--success`
+- `--ca-semantic-success-muted`: `color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)`, --ca-badge-muted of `.ca-badge--inline.ca-badge--success`
+- `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))`, --ca-badge-fg of `.ca-badge--inline.ca-badge--warning`
+- `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, background of `.ca-badge--warning`
+- `--ca-semantic-warning-muted`: `color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)`, --ca-badge-muted of `.ca-badge--inline.ca-badge--warning`
 
 Data attributes: `data-skeleton`, `data-tone` (`cat-`)
 

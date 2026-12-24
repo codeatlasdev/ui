@@ -16,6 +16,37 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-canvas` `ca-canvas__cursor` `ca-canvas__cursor-name` `ca-canvas__cursors`
 
-Variables: `--ca-bg-default` `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-bg` `--ca-canvas-cursor-fg` `--ca-canvas-edge` `--ca-canvas-edge-active` `--ca-canvas-edge-hit` `--ca-canvas-edge-width` `--ca-canvas-edge-width-active` `--ca-canvas-error` `--ca-canvas-grid` `--ca-canvas-guide` `--ca-canvas-minimap-h` `--ca-canvas-minimap-w` `--ca-canvas-node-bg` `--ca-canvas-node-border` `--ca-canvas-node-radius` `--ca-canvas-node-shadow` `--ca-canvas-port` `--ca-canvas-selection` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-edge-color` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-color` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+Variables: `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-bg-default`: `Canvas`, --ca-canvas-bg of `.ca-canvas`
+- `--ca-canvas-bg`: `var(--ca-bg-default, Canvas)`, set on `.ca-canvas`
+- `--ca-canvas-cursor-fg`: `oklch(1 0 0)`, set on `.ca-canvas`
+- `--ca-canvas-edge`: `var(--ca-outline-strong)`, set on `.ca-canvas`
+- `--ca-canvas-edge-active`: `var(--ca-brand-main)`, set on `.ca-canvas`
+- `--ca-canvas-edge-hit`: `16px`, set on `.ca-canvas`
+- `--ca-canvas-edge-width`: `var(--ca-border-width-strong)`, set on `.ca-canvas`
+- `--ca-canvas-edge-width-active`: `calc(var(--ca-border-width-strong) * 1.5)`, set on `.ca-canvas`
+- `--ca-canvas-error`: `var(--ca-semantic-error)`, set on `.ca-canvas`
+- `--ca-canvas-grid`: `color-mix(in oklab, var(--ca-outline-default) 70%, transparent)`, set on `.ca-canvas`
+- `--ca-canvas-guide`: `var(--ca-semantic-secondary)`, set on `.ca-canvas`
+- `--ca-canvas-minimap-h`: `calc(var(--ca-space-unit) * 28)`, set on `.ca-canvas`
+- `--ca-canvas-minimap-node-opacity`: `0.55`, opacity of `.ca-canvas__minimap-node`
+- `--ca-canvas-minimap-w`: `calc(var(--ca-space-unit) * 40)`, set on `.ca-canvas`
+- `--ca-canvas-node-bg`: `var(--ca-surface-base)`, set on `.ca-canvas`
+- `--ca-canvas-node-border`: `var(--ca-outline-default)`, set on `.ca-canvas`
+- `--ca-canvas-node-radius`: `var(--ca-radius-md)`, set on `.ca-canvas`
+- `--ca-canvas-node-shadow`: `var(--ca-shadow-sm)`, set on `.ca-canvas`
+- `--ca-canvas-port`: `var(--ca-outline-strong)`, set on `.ca-canvas`
+- `--ca-canvas-port-hit-inset`: `calc(var(--ca-space-unit) * -2.5)`, inset of `.ca-canvas__port::after`
+- `--ca-canvas-port-label-offset`: `calc(var(--ca-space-unit) * 2.5)`, right of `.ca-canvas__port[data-side='right'] .ca-canvas__port-label`
+- `--ca-canvas-port-size`: `calc(var(--ca-space-unit) * 3)`, width of `.ca-canvas__port`
+- `--ca-canvas-selection`: `var(--ca-brand-main)`, set on `.ca-canvas`
+- `--ca-canvas-zoom-label-min-width`: `calc(var(--ca-space-unit) * 11)`, min-width of `.ca-canvas__zoom`
+- `--ca-edge-color`: `var(--ca-canvas-edge)`, set on `.ca-canvas__edge`
+- `--ca-node-color`: `var(--ca-canvas-node-border)`, border-inline-start-color of `.ca-canvas__node`
 
 Data attributes: `data-connect-from`, `data-connect-target`, `data-dense`, `data-dragging`, `data-error`, `data-highlight`, `data-panning`, `data-position` (`bottom` `center` `end` `start` `top`), `data-preview`, `data-readonly`, `data-selected`, `data-side` (`bottom` `left` `right` `top`), `data-target`, `data-tone` (`error` `success` `warning`), `data-variant` (`cross` `dots` `lines`)
+
+Tokens: `--ca-canvas-minimap-node-opacity` `--ca-canvas-port-hit-inset` `--ca-canvas-port-label-offset` `--ca-canvas-port-size` `--ca-canvas-zoom-label-min-width`

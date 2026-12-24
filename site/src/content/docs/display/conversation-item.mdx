@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Inbox from "~/demos/display/conversation-item/Inbox.svelte";
 import InboxSrc from "~/demos/display/conversation-item/Inbox.svelte?raw";
 
+<Demo title="Inbox" description="Pinned, muted, unread, typing and the active row." src={InboxSrc}><Inbox client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Avatar, ConversationItem } from "@codeatlasdev/ui";
@@ -22,8 +26,6 @@ import InboxSrc from "~/demos/display/conversation-item/Inbox.svelte?raw";
 The whole row is the hit area (at least 44px tall). With `href` it renders a link, otherwise a button. `active` sets `aria-current`; unread rows make the title and time bold; the count is capped at 99+ and announced as "3 unread messages". `typing` replaces the preview.
 
 For a list to pick from, put the rows in a [`FeedList selectable`](/docs/display/feed-list/#a-list-to-pick-from): the list brings the arrow keys, typeahead, the selected row and the next page, and the row becomes a plain element without `href` or `onclick`.
-
-<Demo title="Inbox" description="Pinned, muted, unread, typing and the active row." src={InboxSrc}><Inbox client:visible /></Demo>
 
 <Props for="ConversationItem" rows={[
   { name: "title", type: "string", description: "Contact or group name." },

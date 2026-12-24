@@ -16,6 +16,14 @@ Snippets: `children`: Your own navigation in place of the module links and their
 
 Parts: `ca-top-nav` `ca-top-nav__actions` `ca-top-nav__brand` `ca-top-nav__dot` `ca-top-nav__link` `ca-top-nav__link--active` `ca-top-nav__list` `ca-top-nav__menu` `ca-top-nav__menu-item` `ca-top-nav__menu-label` `ca-top-nav__nav` `ca-top-nav__ruler` `ca-top-nav__slot`
 
-Variables: `--ca-calm` `--ca-nav-brand` `--ca-top-menu-x` `--ca-top-menu-y`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, background of `.ca-top-nav__link:hover`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-top-nav__link:hover`
+- `--ca-top-menu-x`: `100vw`, inset-inline-end of `.ca-top-nav__menu`
+- `--ca-top-menu-y`: `var(--ca-header-height)`, inset-block-start of `.ca-top-nav__menu`
+- `--ca-top-nav-menu-min-width`: `calc(var(--ca-space-unit) * 40)`, min-width of `.ca-top-nav__menu`
 
 Data attributes: `data-shortcut`
+
+Tokens: `--ca-top-nav-menu-min-width`

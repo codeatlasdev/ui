@@ -4,7 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { runCompare } from "../compare.ts";
+import { toUrl } from "../dev-url.ts";
 import { parseIds, runPick } from "../pick.ts";
+import { compareFailure } from "../unreachable.ts";
 import type { Command } from "./argv.ts";
 
 const fail = (text: string, code = 1) => {
@@ -26,13 +28,14 @@ const compare: Command = (a) => {
 			"usage: codeatlas-ui compare <urlA> <urlB> [--selector <css,...>] [--viewport 390,1280] [--props <list>] [--tolerance <px>]",
 			2
 		);
-	return runCompare(urlA, urlB, {
+	const from = toUrl(urlA) ?? urlA;
+	return runCompare(from, toUrl(urlB) ?? urlB, {
 		selectors: a.list("selector"),
 		viewports,
 		props: a.list("props"),
 		tolerancePx: tolerance ? Number(tolerance) : undefined,
 		json: a.has("json"),
-	});
+	}).catch((e) => fail(compareFailure(e, from, process.cwd()), 2));
 };
 
 const audit: Command = async (a, { dist }) => {
@@ -50,7 +53,7 @@ const audit: Command = async (a, { dist }) => {
 	// Lazy: only `audit` needs the engine and a browser.
 	const { runAuditCommand } = await import("../audit/command.ts");
 	// No URL first (`audit /orders`): the dev server Atlas runs for this app (#1810).
-	const hasUrl = /^https?:\/\//.test(a.args[0] ?? "");
+	const hasUrl = toUrl(a.args[0] ?? "") !== null;
 	return runAuditCommand(
 		{
 			url: hasUrl ? a.args[0] : undefined,
@@ -85,7 +88,13 @@ const pick: Command = async (a) => {
 	const abort = new AbortController();
 	process.once("SIGINT", () => abort.abort());
 	try {
-		await runPick({ gallery: a.flag("url"), ids, timeoutMs: seconds * 1000, signal: abort.signal });
+		const gallery = a.flag("url");
+		await runPick({
+			gallery: gallery && (toUrl(gallery) ?? gallery),
+			ids,
+			timeoutMs: seconds * 1000,
+			signal: abort.signal,
+		});
 		return 0;
 	} catch (e) {
 		return fail(e instanceof Error ? e.message : String(e));

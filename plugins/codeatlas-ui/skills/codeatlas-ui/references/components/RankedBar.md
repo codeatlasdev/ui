@@ -23,6 +23,8 @@ Forwards other attributes to `<ol>`.
 
 Parts: `ca-ranked-bar` `ca-ranked-bar__label` `ca-ranked-bar__row` `ca-ranked-bar__value`
 
-Variables: `--ca-progress-bar`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-progress-bar`: `var(--ca-brand-text)`, set on `.ca-ranked-bar__row`
 
 Data attributes: `data-empty`

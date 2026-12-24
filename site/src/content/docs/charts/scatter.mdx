@@ -13,6 +13,10 @@ import BubbleSrc from "~/demos/charts/scatter/Bubble.svelte?raw";
 import Clusters from "~/demos/charts/scatter/Clusters.svelte";
 import ClustersSrc from "~/demos/charts/scatter/Clusters.svelte?raw";
 
+<Demo title="Basic scatter" description="Visits against conversion rate." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ScatterChart } from "@codeatlasdev/ui/charts";
@@ -23,7 +27,6 @@ import ClustersSrc from "~/demos/charts/scatter/Clusters.svelte?raw";
 
 Points are `[x, y]` or `[x, y, size]`. When any point has a third value the chart switches to bubble mode automatically and scales the symbols by size.
 
-<Demo title="Basic scatter" description="Visits against conversion rate." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="Bubble chart" description="The third value of each point sets the bubble size." src={BubbleSrc}><Bubble client:visible /></Demo>
 <Demo title="Clustered by tier" description="One series per group, each with its own palette color." src={ClustersSrc}><Clusters client:visible /></Demo>
 

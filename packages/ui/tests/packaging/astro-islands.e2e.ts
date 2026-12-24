@@ -1,58 +1,36 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import mdx from "../../../../site/node_modules/@astrojs/mdx/dist/index.js";
-import svelte from "../../../../site/node_modules/@astrojs/svelte/dist/index.js";
-import { build } from "../../../../site/node_modules/astro/dist/core/index.js";
 import { caUI } from "../../src/lib/integrations/astro/index.ts";
+import { UI, buildAstro, page } from "../_helpers/astro-fixture.ts";
 
 // #2771: Astro makes the module a component is imported from the entry of its island, and an entry keeps every export:
 // one `<CopyButton client:load>` from the package root sent 1.2 MB of JavaScript to every page of the app.
 
-const ROOT = join(import.meta.dir, "../../../..");
-const UI = JSON.stringify(join(ROOT, "packages/ui/src/lib/index.ts"));
-const page = (imports: string, body: string) =>
-	`---\n${imports}\n---\n<html lang="en"><head><title>x</title></head><body>${body}</body></html>\n`;
-
-let root = "";
-
+let app: Awaited<ReturnType<typeof buildAstro>> | undefined;
 beforeAll(async () => {
-	root = mkdtempSync(join(ROOT, "site/.astro-fixture-"));
-	mkdirSync(join(root, "src/pages"), { recursive: true });
-	const write = (file: string, text: string) => writeFileSync(join(root, "src", file), text);
-	write("Local.svelte", `<script>import { Button } from ${UI};</script><Button>Oi</Button>`);
-	write("pages/local.astro", page(`import Local from "../Local.svelte";`, "<Local client:load />"));
-	write(
-		"pages/root.astro",
-		page(
-			`import { CopyButton, Kbd as Key } from ${UI};\nconst sample = 'import { Button } from "@codeatlasdev/ui";';`,
-			`<pre>{sample}</pre><CopyButton client:load value="a" label="Copy" /><Key client:visible keys={["K"]} />`
-		)
+	app = await buildAstro(
+		{
+			"Local.svelte": `<script>import { Button } from ${UI};</script><Button>Oi</Button>`,
+			"pages/local.astro": page(`import Local from "../Local.svelte";`, "<Local client:load />"),
+			"pages/root.astro": page(
+				`import { CopyButton, Kbd as Key } from ${UI};\nconst sample = 'import { Button } from "@codeatlasdev/ui";';`,
+				`<pre>{sample}</pre><CopyButton client:load value="a" label="Copy" /><Key client:visible keys={["K"]} />`
+			),
+			"pages/only.astro": page(
+				`import { CopyButton } from ${UI};`,
+				`<CopyButton client:only="svelte" value="a" label="b" />`
+			),
+			"pages/doc.mdx": `import { CopyButton } from ${UI};\n\n<CopyButton client:load value="a" label="b" />\n`,
+		},
+		[mdx(), caUI({})]
 	);
-	write(
-		"pages/only.astro",
-		page(
-			`import { CopyButton } from ${UI};`,
-			`<CopyButton client:only="svelte" value="a" label="b" />`
-		)
-	);
-	write(
-		"pages/doc.mdx",
-		`import { CopyButton } from ${UI};\n\n<CopyButton client:load value="a" label="b" />\n`
-	);
-	await build({
-		root,
-		logLevel: "silent",
-		devToolbar: { enabled: false },
-		integrations: [svelte(), mdx(), caUI({})],
-	});
 }, 120_000);
+afterAll(() => app?.remove());
 
-afterAll(() => {
-	if (root) rmSync(root, { recursive: true, force: true });
-});
-
-const html = (name: string) => readFileSync(join(root, "dist", name, "index.html"), "utf8");
+const dist = () => app?.dist ?? "";
+const html = (name: string) => readFileSync(join(dist(), name, "index.html"), "utf8");
 const islands = (name: string) =>
 	[...html(name).matchAll(/component-url="([^"]+)"[^>]*component-export="([^"]+)"/g)].map((m) => ({
 		url: m[1],
@@ -61,9 +39,8 @@ const islands = (name: string) =>
 
 /** Bytes of JavaScript the islands of a page load: their files and everything those import. */
 function weight(name: string): number {
-	const dist = join(root, "dist");
 	const seen = new Set<string>();
-	const queue = islands(name).map((i) => join(dist, i.url));
+	const queue = islands(name).map((i) => join(dist(), i.url));
 	for (let file = queue.pop(); file; file = queue.pop()) {
 		if (seen.has(file) || !existsSync(file)) continue;
 		seen.add(file);

@@ -98,7 +98,7 @@
       color: var(--ca-text-primary);
       font: inherit;
       font-size: var(--ca-font-size-body2);
-      font-weight: 500;
+      font-weight: var(--ca-font-weight-medium);
       cursor: pointer;
     }
     :global(.ca-menubar__item:hover),

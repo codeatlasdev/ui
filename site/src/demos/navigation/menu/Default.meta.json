@@ -6,7 +6,8 @@
 		"`<DropdownMenuLabel>File actions</DropdownMenuLabel>` then items Edit, Duplicate, Download",
 		"Each item has `{#snippet icon()}` with `<Edit2 />`, `<Copy />`, `<Download />` or `<Trash2 />`",
 		"`<DropdownMenuSeparator />` precedes `<DropdownMenuItem variant=\"destructive\"` for Delete",
-		"`let last = $state('')` is set per item and shown as `Last action: {last}` with `aria-live=\"polite\"`"
+		"`let last = $state('')` is set per item and shown as `Last action: {last}` with `aria-live=\"polite\"`",
+		"The trigger sits in a `.file` row that names the file"
 	],
 	"tags": ["dropdown-menu", "menu", "actions", "destructive", "separator", "icon", "trigger"],
 	"shape": "wide",

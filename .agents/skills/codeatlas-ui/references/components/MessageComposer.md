@@ -46,8 +46,24 @@ Parts: `ca-composer` `ca-composer__btn` `ca-composer__btn--send` `ca-composer__c
 
 Internal (may change in any release): `ca-composer-open`
 
-Variables: `--ca-caret-h` `--ca-caret-x` `--ca-caret-y` `--ca-composer-h` `--ca-composer-line` `--ca-composer-max-h` `--ca-composer-note-bg` `--ca-composer-rows` `--ca-semantic-warning-muted`
+Variables: `--ca-composer-rows`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-caret-h`: `1lh`, block-size of `.ca-composer__caret`
+- `--ca-caret-x`: `0`, inset-inline-start of `.ca-composer__caret`
+- `--ca-caret-y`: `0`, inset-block-start of `.ca-composer__caret`
+- `--ca-composer-h`: `auto`, block-size of `.ca-composer__input`
+- `--ca-composer-line`: `1.4`, set on `.ca-composer__input`
+- `--ca-composer-list-max-height`: `14rem`, max-block-size of `.ca-composer__list`
+- `--ca-composer-list-max-screen-width`: `90vw`, max-inline-size of `.ca-composer__list`
+- `--ca-composer-list-max-width`: `22rem`, max-inline-size of `.ca-composer__list`
+- `--ca-composer-list-min-width`: `12rem`, min-inline-size of `.ca-composer__list`
+- `--ca-composer-max-h`: `calc(var(--ca-composer-rows) * 1lh + (var(--ca-touch-target) - 1lh))`, set on `.ca-composer__input`
+- `--ca-composer-note-bg`: `var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 10%, transparent))`, set on `.ca-composer[data-tone='note']`
+- `--ca-composer-opt-min-height`: `2.25rem`, min-block-size of `.ca-composer__opt`
+- `--ca-semantic-warning-muted`: `color-mix(in oklab, var(--ca-semantic-warning) 10%, transparent)`, --ca-composer-note-bg of `.ca-composer[data-tone='note']`
 
 Data attributes: `data-dragging`, `data-highlighted`, `data-tone` (`note`)
 
-Tokens: `--ca-composer-h`
+Tokens: `--ca-composer-h` `--ca-composer-list-max-height` `--ca-composer-list-max-screen-width` `--ca-composer-list-max-width` `--ca-composer-list-min-width` `--ca-composer-opt-min-height`

@@ -1,6 +1,7 @@
 ---
 title: Internationalization
 description: Every string the components render comes from a catalog. English is the default, Brazilian Portuguese ships built in, and any phrase can be overridden.
+keywords: ["translate", "translation", "language", "locale"]
 group: Guides
 order: 56
 ---
@@ -122,7 +123,9 @@ The catalog is grouped by component, for example `docs.search.placeholder`, `dia
 
 ## Server errors
 
-`createErrorHandler` never reads global locale state. Give it the language of the fallback message, fixed or per request:
+`createErrorHandler` never reads global locale state. Give it the language of the fallback message, fixed or per request.
+
+It always logs an unexpected error with `console.error`: the `id` the user sees, the method and path, and the original error. 4xx errors are not logged. For a tracker, add `report: (sent, event, original) => …`; the log still happens.
 
 ```ts
 // src/hooks.server.ts
@@ -145,7 +148,9 @@ export const handleError = createErrorHandler({ locale: (event) => event.locals.
 <td>{format.currency(1240, "BRL")}</td>
 ```
 
-It also has `number`, `percent` and `relative`. The plain `formatDate`, `formatCurrency`, `formatNumber` and `formatRelativeTime` write English unless you pass a locale; `codeatlas-ui check` reports that in an app with another language. An input that formats takes `locale`: `DatePicker` defaults to `pt-BR`.
+It also has `number`, `percent` and `relative`. The plain `formatDate`, `formatCurrency`, `formatNumber` and `formatRelativeTime` write English unless you pass a locale; `codeatlas-ui check` reports that in an app with another language. Date and time fields and calendars write in the active locale too, unless you pass `locale`.
+
+Amounts default to BRL (`MoneyInput` and the money helpers). For another currency pass it with its locale: `currency="USD" locale="en-US"`.
 
 `@codeatlasdev/ui/utils/format` has the pt-BR helpers (money, percent, dates in a fixed zone, relative time, bytes, names, copy templates, plurals, phones, company names, month labels): see [Formatting helpers](/docs/getting-started/formatting/).
 

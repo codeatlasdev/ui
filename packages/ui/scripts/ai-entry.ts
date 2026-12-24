@@ -1,9 +1,9 @@
 // The one canonical AI entry point (#384): builds the `llms.txt` of the docs site and the stub that
 // sits at the repo root, plus the recipe list the MCP `get_recipe` tool serves. Pure functions: the
 // site endpoint, the manifest build and the tests all feed them data, so the three can never drift.
-import { slugOf } from "../../../site/src/lib/heading-ids.ts";
 import { llmsTxt } from "../src/lib/seo/llms.ts";
 import { mdxToMarkdown } from "./mdx-to-markdown.ts";
+import type { Recipe } from "./recipes.ts";
 
 export {
 	CONSUMER_GUIDE,
@@ -20,72 +20,6 @@ export interface DocLink {
 	title: string;
 	description: string;
 	group: string;
-}
-
-export interface Recipe {
-	/** Anchor on the recipes page: `app-shell`. */
-	id: string;
-	title: string;
-	/** Complete example (first fenced block of the section), `undefined` for a section without one. */
-	example?: string;
-	/** Markdown of the whole section, heading excluded. */
-	markdown: string;
-	/** Docs slug of the page the recipe lives on. */
-	page: string;
-}
-
-/** The pages that hold recipes (one `## ` section each): the main one, which llms-full.txt has in full, and the niche ones. */
-export const RECIPE_PAGES: readonly string[] = [
-	ENTRY_PAGES.recipes,
-	"getting-started/admin-list-recipe",
-	"getting-started/map-page-recipe",
-	"getting-started/landing-page-recipe",
-	"getting-started/invite-page-recipe",
-	"getting-started/spa-recipe",
-];
-
-/** Every recipe of `RECIPE_PAGES`, given the markdown of a page by its slug. */
-export const collectRecipes = (markdownOf: (slug: string) => string | undefined): Recipe[] =>
-	RECIPE_PAGES.flatMap((slug) => {
-		const markdown = markdownOf(slug);
-		return markdown ? parseRecipes(markdown, slug) : [];
-	});
-
-/**
- * Splits the markdown of the recipes page into one recipe per `## ` section that carries a fenced example.
- * The intro and the closing "does not fit" section have no example and are not recipes.
- */
-export function parseRecipes(markdown: string, page: string = ENTRY_PAGES.recipes): Recipe[] {
-	const out: Recipe[] = [];
-	let inFence = false;
-	let cur: { title: string; lines: string[] } | undefined;
-	const flush = () => {
-		if (!cur) return;
-		const body = cur.lines.join("\n").trim();
-		// The example is the route file: the first svelte fence. A recipe may lead with a `ts` fence
-		// (its `src/lib/messages.ts`), which is not the screen.
-		const fence =
-			body.match(/```svelte[^\n]*\n([\s\S]*?)\n```/) ?? body.match(/```[a-z]*\n([\s\S]*?)\n```/);
-		if (fence)
-			out.push({
-				id: slugOf(cur.title),
-				title: cur.title,
-				example: fence[1],
-				markdown: body,
-				page,
-			});
-		cur = undefined;
-	};
-	for (const line of markdown.split("\n")) {
-		if (/^\s*```/.test(line)) inFence = !inFence;
-		const h = !inFence && line.match(/^## (.+)$/);
-		if (h) {
-			flush();
-			cur = { title: h[1].trim(), lines: [] };
-		} else cur?.lines.push(line);
-	}
-	flush();
-	return out;
 }
 
 /** Docs `group` order used for the page index at the bottom of llms.txt; deprecated pages go last. */
@@ -153,7 +87,7 @@ export function buildLlmsIndex(i: {
 			heading: "Concepts",
 			links: [
 				{
-					title: "Viewport-complete UX",
+					title: "Screens that fit the window",
 					href: `${SITE}${llmsPagePath("concepts/viewport")}`,
 					description:
 						"the first screen, viewport units, safe areas, the keyboard, reflow and the cue that there is more below; every claim carries a strength label, scope and sources, or ask the MCP server (`list_concepts`, `get_concept`)",
@@ -259,11 +193,11 @@ export function buildLlmsIndex(i: {
 		...(i.notProvided?.length
 			? [
 					{
-						heading: "Not provided yet",
+						// The request is said once, in the heading: 140 times it was 7,000 characters of every read.
+						heading: "Not provided yet (open requests: comment there with your use case)",
 						links: i.notProvided.map((r) => ({
 							title: r.title,
 							href: `${REPO_URL}/issues/${r.number}`,
-							description: "open request: comment there with your use case",
 						})),
 					},
 				]

@@ -1,4 +1,5 @@
 ---
+import Fold from "~/components/docs/Fold.astro";
 import { getReference, parseRefIds, STRENGTH_LABEL } from "~/data/evidence/references";
 
 interface Props {
@@ -12,9 +13,12 @@ const refs = parseRefIds(ids).map((id) => {
 	if (!ref) throw new Error(`<Refs>: unknown reference id "${id}"`);
 	return ref;
 });
+// A long list is looked up from a citation, not read through; a citation's link opens it.
+const summary = refs.length > 6 && `${refs.length} sources: what each one supports, what it does not, and when it was checked`;
 ---
 <section class="refs" aria-labelledby="references">
 	<h2 id="references">{title}</h2>
+	<Fold summary={summary}>
 	<ol class="refs__list">
 		{refs.map((r) => (
 			<li id={`ref-${r.id}`} class="refs__item">
@@ -30,4 +34,5 @@ const refs = parseRefIds(ids).map((id) => {
 			</li>
 		))}
 	</ol>
+	</Fold>
 </section>

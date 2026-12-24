@@ -22,6 +22,15 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-board` `ca-board__bar` `ca-board__edit` `ca-board__ink` `ca-board__item` `ca-board__resize` `ca-board__sep` `ca-board__swatch` `ca-canvas` `ca-canvas__node` `ca-canvas__shapes`
 
-Variables: `--ca-canvas-selection` `--ca-swatch`
+Variables: `--ca-canvas-selection`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-board-edit-leading`: `1.35`, line-height of `.ca-board__edit`
+- `--ca-board-resize-hit-inset`: `calc(var(--ca-space-unit) * -2.5)`, inset of `.ca-board__resize::after`
+- `--ca-board-resize-size`: `calc(var(--ca-space-unit) * 3)`, width of `.ca-board__resize`
+- `--ca-swatch`: `var(--ca-surface-base)`, background of `.ca-board__swatch`
 
 Data attributes: `data-none`, `data-tool` (`ellipse` `hand` `pen` `rect` `sticky` `text`)
+
+Tokens: `--ca-board-edit-leading` `--ca-board-resize-hit-inset` `--ca-board-resize-size`

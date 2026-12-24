@@ -27,8 +27,17 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-bubble` `ca-bubble--in` `ca-bubble--out` `ca-bubble-row` `ca-bubble-row--in` `ca-bubble-row--out` `ca-bubble-row--reacted` `ca-bubble-row__avatar` `ca-bubble__actions` `ca-bubble__body` `ca-bubble__meta` `ca-bubble__quote` `ca-bubble__quote--button` `ca-bubble__reaction` `ca-bubble__reaction--mine` `ca-bubble__reactions` `ca-bubble__retry` `ca-bubble__sender` `ca-bubble__status` `ca-bubble__status--failed` `ca-bubble__status--read`
 
-Variables: `--ca-audio-surface` `--ca-bubble-avatar` `--ca-bubble-max` `--ca-bubble-radius` `--ca-bubble-shade` `--ca-bubble-tail`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-audio-surface`: `var(--ca-surface-raised)`, set on `.ca-bubble--in`
+- `--ca-bubble-avatar`: `2rem`, set on `.ca-bubble-row`
+- `--ca-bubble-max`: `min(78%, 36rem)`, max-inline-size of `.ca-bubble`
+- `--ca-bubble-radius`: `var(--ca-radius-lg)`, set on `.ca-bubble-row`
+- `--ca-bubble-reaction-leading`: `1.5rem`, line-height of `.ca-bubble__reaction`
+- `--ca-bubble-shade`: `oklch(0 0 0)`, set on `.ca-bubble--out[data-variant='solid']`
+- `--ca-bubble-status-failed-size`: `1.25rem`, inline-size of `.ca-bubble__status--failed`
+- `--ca-bubble-tail`: `var(--ca-radius-xs)`, set on `.ca-bubble-row`
 
 Data attributes: `data-actions-open`, `data-grouped` (`last` `middle` `single`), `data-variant` (`solid`)
 
-Tokens: `--ca-bubble-max`
+Tokens: `--ca-bubble-max` `--ca-bubble-reaction-leading` `--ca-bubble-status-failed-size`

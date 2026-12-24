@@ -24,8 +24,11 @@ Parts: `ca-qr` `ca-qr__expired` `ca-qr__note` `ca-qr__placeholder` `ca-qr__refre
 
 Internal (may change in any release): `ca-qr-pulse`
 
-Variables: `--ca-qr-size`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-qr-size`: `188px`, inline-size of `.ca-qr`
+- `--ca-qr-svg-opacity`: `0.15`, opacity of `.ca-qr[data-state="expired"] .ca-qr__svg`
 
 Data attributes: `data-state` (`error` `expired`)
 
-Tokens: `--ca-qr-size`
+Tokens: `--ca-qr-size` `--ca-qr-svg-opacity`

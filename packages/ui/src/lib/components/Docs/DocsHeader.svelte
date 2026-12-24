@@ -9,6 +9,9 @@
   import ThemeToggle from '../ThemeToggle/ThemeToggle.svelte';
   import DocsMenu from './DocsMenu.svelte';
   import DocsSearch from './DocsSearch.svelte';
+  import { focusResult, goToResult } from './search-focus.js';
+  import { watchOneLine } from './one-line.js';
+  import { searchShortcut, shortcutScript } from './search-shortcut.js';
   import { isTypingTarget } from '../../primitives/typing.js';
   import type { DocsNavGroup, DocsSearchEntry, DocsSection } from './types.js';
   const t = useMessages(docs);
@@ -21,13 +24,11 @@
    * height, container width, brand position, section tabs with an underline for the current one,
    * search (⌘K / Ctrl+K / "/"), theme toggle and phone menu. The bar is opaque: content never shows
    * through it.
-   *
    *   <DocsHeader {sections} active="gallery" {pathname} {searchIndex} onnavigate={goto}>
    *     {#snippet brand()}<Logo /> Acme{/snippet}
    *   </DocsHeader>
    *
-   * It renders no `<main>` and no skip link: the page keeps its own `<main id="main">` (and its
-   * `SkipLink`, or `DocsShell`'s).
+   * It renders no `<main>` and no skip link: the page keeps its own `<main id="main">` (and its `SkipLink`).
    */
   interface Props {
     /** The tabs. In the phone menu of a page with no `groups` each shows its `icon` and `description` too. */
@@ -36,6 +37,8 @@
     active?: string;
     /** Sidebar tree of the current section, shown in the phone menu. */
     groups?: DocsNavGroup[];
+    /** Folds the groups of the phone menu, all but the one of the current page (see `DocsShell`). */
+    collapsibleNav?: boolean;
     /** Current pathname, to mark the current page in the phone menu tree. */
     pathname: string;
     searchIndex: DocsSearchEntry[] | (() => Promise<DocsSearchEntry[]>);
@@ -49,15 +52,18 @@
     actions?: Snippet;
     /** Content below the sidebar tree inside the mobile Sheet (e.g. external links). */
     menuFooter?: Snippet;
+    /** Words of the search box and of its empty state, about what your pages hold. */
+    searchText?: { placeholder?: string; hint?: string };
   }
 
   let {
     sections,
     active,
     groups = [],
+    collapsibleNav = false,
     pathname,
     searchIndex,
-    onnavigate,
+    onnavigate, searchText,
     brandHref = '/',
     brandLabel,
     brand,
@@ -67,12 +73,8 @@
 
   let searchOpen = $state(false);
   let menuOpen = $state(false);
-  // "⌘K" on Apple platforms, "Ctrl K" elsewhere; resolved after mount so SSR and hydration agree.
-  let shortcut = $state('Ctrl K');
-
-  onMount(() => {
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) shortcut = '⌘K';
-  });
+  const shortcut = searchShortcut();
+  onMount(focusResult);
 
   function onkeydown(e: KeyboardEvent) {
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isTypingTarget(e.target))) {
@@ -81,38 +83,13 @@
     }
   }
 
-  // The sections are one line each, never wrapped: when they do not fit beside the brand and the search,
-  // the header takes its menu (the same layout as below 1200 px), whatever the labels and the locale. The
-  // width it collapsed at is kept, so it opens again only once the header is wider than that.
+  // Sections are never wrapped: when they do not fit, the header takes its menu, whatever the labels and the locale.
   let headerEl = $state<HTMLElement>();
   let navEl = $state<HTMLElement>();
   let compact = $state(false);
-  let collapsedAt = 0;
   $effect(() => {
     void sections.map((s) => s.label);
-    if (!headerEl || !navEl) return;
-    const header = headerEl;
-    const nav = navEl;
-    compact = false;
-    collapsedAt = 0;
-    const fit = () => {
-      const width = header.clientWidth;
-      if (compact) {
-        if (width > collapsedAt) compact = false;
-        return;
-      }
-      // Hidden by the narrow layout: nothing to measure.
-      if (nav.offsetParent === null) return;
-      if (nav.scrollWidth > nav.clientWidth + 1) {
-        collapsedAt = width;
-        compact = true;
-      }
-    };
-    // The nav is observed too: it reappears after `compact` ends and is measured then.
-    const ro = new ResizeObserver(fit);
-    ro.observe(header);
-    ro.observe(nav);
-    return () => ro.disconnect();
+    if (headerEl && navEl) return watchOneLine(headerEl, navEl, (next) => (compact = next));
   });
 </script>
 
@@ -137,8 +114,9 @@
     <button type="button" class="ca-docs-search-btn" onclick={() => { primeKeyboard(); searchOpen = true; }}>
       <Search size={16} aria-hidden="true" />
       <span class="ca-docs-search-btn__label">{t().docs.search.label}</span>
-      <Kbd>{shortcut}</Kbd>
+      <Kbd><span data-ca-shortcut>{shortcut}</span></Kbd>
     </button>
+    <!-- svelte-ignore hydration_html_changed -->{@html shortcutScript()}
     <button type="button" class="ca-docs-icon ca-docs-search-icon" aria-label={t().docs.search.short} onclick={() => { primeKeyboard(); searchOpen = true; }}>
       <Search size={20} />
     </button>
@@ -148,9 +126,9 @@
   </div>
 </header>
 
-<DocsMenu bind:open={menuOpen} {sections} {active} {groups} {pathname} footer={menuFooter} />
+<DocsMenu bind:open={menuOpen} {sections} {active} {groups} {collapsibleNav} {pathname} footer={menuFooter} />
 
-<DocsSearch bind:open={searchOpen} index={searchIndex} onselect={onnavigate} />
+<DocsSearch bind:open={searchOpen} index={searchIndex} onselect={(href) => goToResult(href, onnavigate)} {...searchText} />
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
@@ -229,7 +207,7 @@
       bottom: 0;
       height: var(--ca-border-width-strong);
       border-radius: var(--ca-radius-pill);
-      background: var(--ca-brand-main);
+      background: color-mix(in oklab, var(--ca-brand-main) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
       opacity: 0;
       transition: opacity var(--ca-paint-fast) var(--ca-ease-standard);
     }
@@ -250,7 +228,7 @@
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
-      min-width: 18rem;
+      min-width: var(--ca-docs-search-btn-min-width, 18rem);
       height: var(--ca-control-height);
       white-space: nowrap;
       padding: 0 var(--ca-space-2) 0 var(--ca-space-3);

@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #5082 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/data-table#orders-list -->
+<!-- @codeatlasdev/ui demo #5082 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/data-table-url#orders-list -->
 Element: #5082 Orders list (display/data-table)
 What it shows: An orders list: URL state, server paging and sorting, a status filter, selection with a bulk action, a side panel on row click, a refetch that dims nothing and a totals row.
 When to use: A server-paged list screen such as orders, invoices or tickets.
@@ -10,7 +10,7 @@ Spec:
 Tags: orders-list, server-table, url-state, bulk-actions, totals
 Needs: @codeatlasdev/ui@5.2.0 + @tanstack/svelte-table
 Components: Badge, Button, Drawer, PropertyList, PropertyRow, DataTable, DataTableFacetedFilter
-Live demo: https://ui.codeatlas.com.br/docs/display/data-table#orders-list
+Live demo: https://ui.codeatlas.com.br/docs/display/data-table-url#orders-list
 
 <script lang="ts">
   import { Badge, Button, Drawer, PropertyList, PropertyRow } from "@codeatlasdev/ui";

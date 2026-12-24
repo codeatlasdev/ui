@@ -25,8 +25,13 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-boundary` `ca-boundary__cards` `ca-boundary__list` `ca-boundary__loading` `ca-boundary__record-row`
 
-Variables: `--ca-boundary-card` `--ca-boundary-gap` `--ca-boundary-row`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-boundary-card`: `10rem`, --_card of `.ca-boundary__loading`
+- `--ca-boundary-cards-column-min`: `14rem`, grid-template-columns of `.ca-boundary__cards`
+- `--ca-boundary-gap`: `var(--ca-space-2)`, gap of `.ca-boundary__list`
+- `--ca-boundary-row`: `3rem`, --_row of `.ca-boundary__loading`
 
 Data attributes: `data-shown` (`false`)
 
-Tokens: `--ca-boundary-card` `--ca-boundary-gap` `--ca-boundary-row`
+Tokens: `--ca-boundary-card` `--ca-boundary-cards-column-min` `--ca-boundary-gap` `--ca-boundary-row`

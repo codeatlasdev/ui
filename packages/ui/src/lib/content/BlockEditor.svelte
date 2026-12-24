@@ -325,7 +325,7 @@
   .ca-block-editor { container-type: inline-size; display: grid; gap: var(--ca-space-6); min-width: 0; }
   .ca-block-editor__main { display: flex; flex-direction: column; gap: var(--ca-space-4); min-width: 0; }
   .ca-block-editor__block { display: flex; flex-direction: column; gap: var(--ca-space-3); }
-  .ca-block-editor__type { margin: 0; font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+  .ca-block-editor__type { margin: 0; font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); text-transform: uppercase; letter-spacing: var(--ca-block-editor-type-tracking, 0.04em); }
   .ca-block-editor__hint, .ca-block-editor__empty, .ca-block-editor__note { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .ca-block-editor__actions { display: flex; gap: var(--ca-space-2); flex-wrap: wrap; margin-top: var(--ca-space-2); }
   .ca-block-editor__issues { padding: var(--ca-space-3) var(--ca-space-4); border-radius: var(--ca-radius-md); background: color-mix(in oklab, var(--ca-semantic-warning) 10%, var(--ca-surface-raised)); }

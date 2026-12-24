@@ -1,10 +1,10 @@
 {
-	"summary": "A four-slide carousel (Plan, Build, Ship, Learn) with arrows and dots, bound to an index shown in a caption.",
+	"summary": "A four-slide carousel about a repair shop's booking flow, with arrows and dots, bound to an index shown in a caption.",
 	"use": "Feature highlights, onboarding steps or testimonials where one item shows at a time.",
 	"spec": [
-		"`<Carousel label=\"Product highlights\" bind:index>` over `{#each slides as title (title)}`",
-		"Each slide is `<CarouselItem><div class=\"slide\">{title}</div></CarouselItem>`",
-		"`slides` is `['Plan', 'Build', 'Ship', 'Learn']`",
+		"`<Carousel label=\"Product highlights\" bind:index>` over `{#each slides as [title, text] (title)}`",
+		"Each `<CarouselItem>` holds a title and a sentence",
+		"`slides` has four pairs, from Book online to Come back",
 		"Caption `Slide {index + 1} of {slides.length}`"
 	],
 	"tags": ["carousel", "scroll-snap", "slides", "dots", "arrows", "bind-index"],

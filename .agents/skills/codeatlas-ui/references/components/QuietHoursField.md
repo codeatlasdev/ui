@@ -17,3 +17,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "class">`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-quiet-hours` `ca-quiet-hours__field` `ca-quiet-hours__fields` `ca-quiet-hours__hint` `ca-quiet-hours__next`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-quiet-hours-field-basis`: `10rem`, flex of `.ca-quiet-hours__field`
+
+Tokens: `--ca-quiet-hours-field-basis`

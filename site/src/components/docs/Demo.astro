@@ -1,7 +1,9 @@
 ---
-import { CodeSnippet } from "@codeatlasdev/ui/code";
+import { Code } from "astro:components";
 import catalog from "../../../public/api/v1/catalog.json";
 import { headingId, slugOf } from "../../lib/heading-ids";
+import { frameDemo } from "../../lib/demo-links";
+import { inlineMd } from "../../lib/inline-md";
 
 interface Props {
 	title: string;
@@ -21,23 +23,31 @@ const id = headingId(Astro.url.pathname, title, true);
 // `/docs/<group>/<page>/` identifies the page; with the slug it identifies the numbered demo.
 const [, , group, page] = Astro.url.pathname.split("/");
 const num = catalog.elements.find((e) => e.group === group && e.page === page && e.slug === slug)?.id;
+// A short source is read where it stands; a long one would push the next demo screens away, so it starts closed.
+const OPEN_UP_TO_LINES = 20;
+const code = src?.trim();
+const open = code !== undefined && code.split("\n").length <= OPEN_UP_TO_LINES;
+const live = frameDemo(await Astro.slots.render("default"), Astro.url.href);
 ---
-<section class="demo sk-page" aria-labelledby={id}>
-	{num && <span class="sk-page__num">#{num}</span>}
-	<h2 id={id}>{title}</h2>
-	{description && <p class="demo__desc">{description}</p>}
+<section class="demo" aria-labelledby={id}>
+	<h2 id={id} set:html={inlineMd(title)} />
+	{description && <p class="demo__desc" set:html={inlineMd(description)} />}
 	<div class:list={["demo__preview", { "demo__preview--stage": stage }]}>
-		{screen ? <div class="demo-window"><slot /></div> : <slot />}
+		{screen ? <div class="demo-window" set:html={live} /> : <Fragment set:html={live} />}
 	</div>
-	{num && (
-		<p class="demo__ref sk-caption">
-			<a href={`/api/v1/en/e/${num}.txt`}>Reference #{num}</a> · <a href={`/gallery/?pick=${num}`}>Pick in the gallery</a>
-		</p>
-	)}
-	{src && (
-		<details class="demo__code">
+	{code && (
+		<details class="demo__code" open={open}>
 			<summary>Code</summary>
-			<CodeSnippet client:visible code={src.trim()} language="svelte" />
+			<div class="code-block__bar">
+				<span class="code-block__lang">svelte</span>
+				<button type="button" class="code-block__copy" aria-label="Copy code">Copy</button>
+			</div>
+			<Code code={code} lang="svelte" themes={{ light: "github-light-high-contrast", dark: "github-dark-high-contrast" }} defaultColor={false} />
+			{num && (
+				<p class="demo__ref caption">
+					<a href={`/gallery/?pick=${num}`}>Select this example in the gallery</a> · <a href={`/api/v1/en/e/${num}.txt`}>Plain text for AI agents (example {num})</a>
+				</p>
+			)}
 		</details>
 	)}
 </section>

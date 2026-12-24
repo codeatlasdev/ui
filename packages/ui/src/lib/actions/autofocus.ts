@@ -1,3 +1,4 @@
+import { opener } from "../primitives/focus.js";
 import { attachable } from "./attachable.js";
 
 // iOS only opens the on-screen keyboard for focus() called synchronously inside a
@@ -29,6 +30,8 @@ export function primeKeyboard(): void {
 	}
 	// Re-attach if the app re-rendered <body> since the last call.
 	if (!proxy.isConnected) document.body.appendChild(proxy);
+	// Read before the proxy takes focus: a layer opened now hands focus back to this, not to the proxy.
+	Object.assign(proxy, { caFrom: opener() ?? document.body });
 	proxy.focus({ preventScroll: true });
 	// Nothing claimed the keyboard (view failed to open): do not leave it up over nothing.
 	clearTimeout(primed);

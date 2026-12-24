@@ -51,7 +51,7 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 		use: ["MobilePane", "StickyActions"],
 	},
 	{ need: "Sign in, sign up, reset", use: ["AuthLayout", "AuthCard"] },
-	{ need: "Leave with unsaved changes", use: ["DirtyGuardDialog"] },
+	{ need: "Leave with unsaved changes", use: ["UnsavedGuard", "DirtyGuardDialog"] },
 	{ need: "A command palette, a search field", use: ["CommandPalette", "SearchField"] },
 	{ need: "Light and dark, one brand", use: ["ThemeToggle", "ThemeIsland"] },
 	{ need: "Public page metadata", use: ["Seo"] },

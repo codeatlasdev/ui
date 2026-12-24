@@ -5,11 +5,11 @@
 
 The installed package outranks this file: `get_component("RouteError")` (MCP) answers for the version the project compiles against.
 
-RouteError: the error page of a route (`+error.svelte`, an `errorComponent`). The page heading is the announcement (the route announcer reads it), so there is no live region. `error` takes the shape SvelteKit's `page.error` has: `{ status?, message? }`. `onretry` is usually `invalidateAll` or a router reload.
+RouteError: the error page of a route (`+error.svelte`, an `errorComponent`). The page heading is the announcement (the route announcer reads it), so there is no live region. `error` takes the shape SvelteKit's `page.error` has: `{ status?, message?, id? }`. The `id` of a server error is shown. `onretry` is usually `invalidateAll` or a router reload.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `error?` | `{ status?: number; message?: string } \| null` |  |  |
+| `error?` | `{ status?: number; message?: string; id?: string } \| null` |  |  |
 | `onretry?` | `() => void` |  | Shows the retry button. |
 | `status?` | `number` |  | Overrides `error.status`. |
 | `retryLabel?` | `string` |  |  |

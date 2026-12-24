@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Choice from "~/demos/feedback/consent-banner/Choice.svelte";
 import ChoiceSrc from "~/demos/feedback/consent-banner/Choice.svelte?raw";
 
+<Demo title="Choose" description="Nothing is sent until you choose; the log shows what the analytics gate did. Reset withdraws the choice." src={ChoiceSrc}><Choice client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ConsentBanner } from "@codeatlasdev/ui";
@@ -34,8 +38,6 @@ Render it once, in the root layout. Until the visitor chooses, every category is
 - A "cookie preferences" link binds `view`: it opens the checkboxes on the saved choice, moves focus into the banner and keeps the consent as it is until the visitor saves. A visitor who already chose also gets **Close** (and Escape), and focus returns to the link.
 - The choice persists in `localStorage`. The banner renders nothing on the server and until it is mounted, so a returning visitor never sees it flash. Bump `version` in `createConsent({ version })` when the purposes change and everyone is asked again; `consent.reset()` withdraws a choice and the banner returns (link it from the footer).
 - English and Portuguese (pt-BR) built in; override the strings through the `consentBanner` i18n group.
-
-<Demo title="Choose" description="Nothing is sent until you choose; the log shows what the analytics gate did. Reset withdraws the choice." src={ChoiceSrc}><Choice client:visible /></Demo>
 
 <Props for="ConsentBanner" rows={[
   { name: "consent", type: "Consent", description: "Required. `createConsent()` from `@codeatlasdev/ui/analytics`. The banner shows while it is undecided." },

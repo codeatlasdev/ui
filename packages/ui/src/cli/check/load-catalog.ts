@@ -1,8 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildCatalog, type Catalog, CatalogError } from "./catalog.ts";
+import { buildCatalog, type Catalog } from "./catalog.ts";
 import { optInSheets } from "./sheets.ts";
 import { readSheets } from "./styling.ts";
+
+/** Thrown when the generated files the check reads are not there (the package was not built). */
+export class CatalogError extends Error {}
 
 /**
  * Reads `components.json`, `parts.json` and `tokens.json` from `dist`, its style sheets, and the `exports` of the

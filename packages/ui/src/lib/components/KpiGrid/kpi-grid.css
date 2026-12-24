@@ -30,7 +30,7 @@
 
     /* More than 12: no useful even split */
     .ca-kpi-grid__grid[data-auto]:has(> :nth-child(13)) {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ca-kpi-grid-grid-column-min, 10rem)), 1fr));
     }
 
     @container (min-width: 21.5rem) {

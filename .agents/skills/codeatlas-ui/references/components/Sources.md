@@ -16,3 +16,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-labelledby'>`
 Forwards other attributes to `<section>`.
 
 Parts: `ca-sources` `ca-sources__body` `ca-sources__host` `ca-sources__item` `ca-sources__list` `ca-sources__n` `ca-sources__text` `ca-sources__title`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-sources-n-size`: `1.25rem`, min-inline-size of `.ca-sources__n`
+
+Tokens: `--ca-sources-n-size`

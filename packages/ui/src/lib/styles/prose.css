@@ -114,6 +114,9 @@
   border-radius: var(--ca-radius-xs);
   background: var(--ca-surface-raised);
   font-size: 0.8125em;
+  /* The chip with its padding and border fits the line of its text: it makes no line taller than the others, and
+     chips on two lines do not touch, in small text either. */
+  line-height: 1.15;
   color: var(--ca-text-primary);
   /* A token (#1343): an atomic box that moves whole to the next line when it does not fit the rest of this one.
      Only a token wider than its column breaks, inside its own chip, so the page never scrolls sideways.
@@ -123,8 +126,6 @@
   max-width: 100%;
   overflow-wrap: break-word;
   hyphens: none;
-  /* The chip's padding and border paint over the line gap instead of making its line taller than the others. */
-  margin-block: calc(-1 * (var(--ca-space-0-5) + var(--ca-border-width)));
 }
 
 .ca-prose :where(blockquote) {
@@ -147,7 +148,7 @@
 .ca-prose :where(kbd) {
   padding: var(--ca-border-width) var(--ca-space-1-5);
   border: var(--ca-border-width-thin) solid var(--ca-outline-subtle);
-  border-bottom-width: var(--ca-border-width-medium);
+  border-bottom-width: var(--ca-border-width);
   border-radius: var(--ca-radius-xs);
   background: color-mix(in oklab, var(--ca-text-primary) 6%, transparent);
   font: 0.8125em var(--ca-font-mono);

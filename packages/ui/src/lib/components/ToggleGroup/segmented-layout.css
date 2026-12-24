@@ -36,4 +36,8 @@
       background: var(--ca-surface-overlay);
       box-shadow: var(--ca-shadow-sm), 0 0 0 var(--ca-border-width) color-mix(in oklab, var(--ca-state-indicator) var(--ca-seg-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
     }
+    /* Forced colors drop the thumb's fill, which is all that says which segment is on. */
+    @media (forced-colors: active) {
+      .ca-seg .ca-seg__item[data-state='on'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    }
 }

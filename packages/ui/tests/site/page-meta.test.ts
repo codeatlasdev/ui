@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
-import { pageProblems } from "../../../../site/scripts/page-check.ts";
+import { deadLinks, pageProblems } from "../../../../site/scripts/page-check.ts";
 import { leadsNowhere } from "../../../../site/src/lib/demo-links.ts";
-import { breadcrumbs, clip, metaDescription } from "../../../../site/src/lib/page-meta.ts";
+import { breadcrumbs, clip, metaDescription, robots } from "../../../../site/src/lib/page-meta.ts";
 
 describe("what a search result shows of a page (#2783)", () => {
 	it("keeps whole sentences, and cuts a long first one at a word", () => {
@@ -21,12 +21,22 @@ describe("what a search result shows of a page (#2783)", () => {
 			(
 				breadcrumbs(path, title)["@graph"][0].itemListElement as { name: string; item: string }[]
 			).map((i) => `${i.name} ${new URL(i.item).pathname}`);
-		expect(trail("/docs/inputs/select/", "Select: Svelte 5 component")).toEqual([
+		expect(trail("/docs/inputs/select/", "Svelte select component")).toEqual([
 			"CodeAtlas UI /",
 			"Docs /docs/",
+			"Inputs /docs/inputs/",
 			"Select /docs/inputs/select/",
 		]);
 		expect(trail("/gallery/", "Components")).toEqual(["CodeAtlas UI /", "Components /gallery/"]);
+	});
+
+	it("reports a first paint that waits for something the page does not have", () => {
+		const page = (body: string) => ({
+			path: "/a/",
+			html: `<head><title>A page</title><meta name="description" content="A description that says enough to choose this page over another."><script type="application/ld+json">{}</script><link rel="expect" href="#page-title" blocking="render"></head>${body}`,
+		});
+		expect(pageProblems([page('<h1 id="page-title">A page</h1>')])).toEqual([]);
+		expect(pageProblems([page("<h1>A page</h1>")])).toHaveLength(1);
 	});
 
 	it("reports each thing a result would cut, repeat or miss", () => {
@@ -65,5 +75,39 @@ describe("what a search result shows of a page (#2783)", () => {
 			expect(leadsNowhere(href, from), href).toBe(true);
 		for (const href of ["/docs/inputs/select/", "/", "#top", "https://svelte.dev/", from])
 			expect(leadsNowhere(href, from), href).toBe(false);
+	});
+
+	it("keeps numbered demos and the admin's copies out of the index, and follows their links (#2800)", () => {
+		for (const path of ["/gallery/001/", "/gallery/page-admin-dashboard/"])
+			expect(robots(path, false), path).toBe("noindex, follow");
+		for (const path of [
+			"/gallery/",
+			"/gallery/page-admin-sign-in/",
+			"/gallery/page-app-dashboard/",
+		])
+			expect(robots(path, false), path).toStartWith("index,follow");
+		expect(robots("/gallery/001/", true)).toBe("noindex,nofollow");
+	});
+
+	it("reports a link that leads to no page, and not one a demo holds (#2800)", () => {
+		const exists = (path: string) => ["/docs/", "/a.svg"].includes(path);
+		const html = `<head><script>"<a href='/in-a-script/'>"</script></head>
+			<a href="/docs/">docs</a><a href="/gone/">gone</a><a href="https://svelte.dev/x">out</a>
+			<div class="demo__preview"><div><img src="/a.svg"></div><br/>
+				<a href="/app/dashboard">held</a><a href="/docs/surfaces/">under the docs</a></div>
+			<div class="preview-bar"><a href="/forgot-password">not a demo</a></div>`;
+		expect(deadLinks([{ path: "/docs/", html }], exists).map((l) => l.split(" ")[4])).toEqual([
+			"/gone/,",
+			"/docs/surfaces/,",
+			"/forgot-password,",
+		]);
+	});
+
+	it("reports a link to a place the page does not have", () => {
+		const html =
+			'<a href="#props">Props</a><a href="#">Top</a><a href="#gone">Gone</a><h2 id="props">Props</h2>';
+		expect(deadLinks([{ path: "/docs/", html }], () => true)).toEqual([
+			"/docs/: a link to #gone, which nothing on the page has as its id",
+		]);
 	});
 });

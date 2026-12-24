@@ -34,8 +34,11 @@
       cursor: pointer;
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
-        color var(--ca-paint-fast) var(--ca-ease-standard);
+        color var(--ca-paint-fast) var(--ca-ease-standard),
+        scale var(--ca-duration-press) var(--ca-ease-standard);
     }
+
+    .ca-toggle-group__item:active:not([disabled]) { scale: 0.96; }
 
     .ca-toggle-group--sm .ca-toggle-group__item {
       height: calc(var(--ca-space-6) + var(--ca-space-0-5));
@@ -75,5 +78,9 @@
         min-height: var(--ca-touch-target);
         min-width: var(--ca-touch-target);
       }
+    }
+
+    @media (forced-colors: active) {
+      .ca-toggle-group__item[data-state='on'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
     }
 }

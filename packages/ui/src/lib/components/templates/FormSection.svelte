@@ -101,7 +101,7 @@
       text-transform: var(--ca-heading-case);
       color: var(--ca-text-primary);
       margin: 0;
-      line-height: 1.3;
+      line-height: var(--ca-form-section-title-leading, 1.3);
     }
 
     .ca-form-section__desc {
@@ -116,7 +116,7 @@
        section narrower than 65 units the one track shrinks with it. */
     .ca-form-section--grid > .ca-form-section__fields {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ca-space-unit) * 65, 40%)), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ca-form-section-fields-column-min, calc(var(--ca-space-unit) * 65)), 40%)), 1fr));
       gap: var(--ca-space-3);
     }
 

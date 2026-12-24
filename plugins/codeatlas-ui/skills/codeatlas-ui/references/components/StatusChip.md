@@ -18,4 +18,13 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-status-chip` `ca-status-chip--error` `ca-status-chip--info` `ca-status-chip--neutral` `ca-status-chip--success` `ca-status-chip--warning` `ca-status-chip__label`
 
-Variables: `--ca-semantic-error-fg` `--ca-semantic-error-muted` `--ca-semantic-info-fg` `--ca-semantic-info-muted` `--ca-semantic-success-fg` `--ca-semantic-success-muted` `--ca-semantic-warning-fg` `--ca-semantic-warning-muted`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-semantic-error-fg`: `var(--ca-semantic-error)`, color of `.ca-status-chip--error`
+- `--ca-semantic-error-muted`: `color-mix(in oklab, var(--ca-semantic-error) 8%, transparent)`, background of `.ca-status-chip--error`
+- `--ca-semantic-info-fg`: `var(--ca-semantic-info)`, color of `.ca-status-chip--info`
+- `--ca-semantic-info-muted`: `color-mix(in oklab, var(--ca-semantic-info) 8%, transparent)`, background of `.ca-status-chip--info`
+- `--ca-semantic-success-fg`: `var(--ca-semantic-success)`, color of `.ca-status-chip--success`
+- `--ca-semantic-success-muted`: `color-mix(in oklab, var(--ca-semantic-success) 8%, transparent)`, background of `.ca-status-chip--success`
+- `--ca-semantic-warning-fg`: `var(--ca-semantic-warning)`, color of `.ca-status-chip--warning`
+- `--ca-semantic-warning-muted`: `color-mix(in oklab, var(--ca-semantic-warning) 8%, transparent)`, background of `.ca-status-chip--warning`

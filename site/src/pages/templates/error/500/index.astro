@@ -1,7 +1,8 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import ServerError from "~/templates/error/ServerError.svelte";
+import { theme } from "~/templates/error/theme";
 ---
-<TemplateLayout title="500 error page template" description="Internal server error layout with retry and home actions.">
+<TemplateLayout {theme} title="500 error page template" description="A server error screen for Halyard, a sample hosting company, with retry and a status link.">
 	<ServerError client:load />
 </TemplateLayout>

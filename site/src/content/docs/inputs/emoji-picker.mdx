@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Reactions from "~/demos/inputs/emoji-picker/Reactions.svelte";
 import ReactionsSrc from "~/demos/inputs/emoji-picker/Reactions.svelte?raw";
 
+<Demo title="Reaction picker" description="Toggle a chip, add from the picker, and a standalone EmojiButton in Portuguese." src={ReactionsSrc}><Reactions client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { EmojiButton } from "@codeatlasdev/ui";
@@ -40,8 +44,6 @@ import ReactionsSrc from "~/demos/inputs/emoji-picker/Reactions.svelte?raw";
 ```
 
 `MessageRow` and `MessageBubble` take the same pieces (`reactions`, `onreact`, `onaddreaction`). Put an `EmojiButton` in the `trailing` slot of `MessageComposer` to insert an emoji into the field.
-
-<Demo title="Reaction picker" description="Toggle a chip, add from the picker, and a standalone EmojiButton in Portuguese." src={ReactionsSrc}><Reactions client:visible /></Demo>
 
 <Props for="EmojiPicker" rows={[
   { name: "onpick", type: "(pick: { emoji: string; name: string; custom?: CustomEmoji }) => void", description: "An emoji was chosen; custom emoji arrive as :id:." },

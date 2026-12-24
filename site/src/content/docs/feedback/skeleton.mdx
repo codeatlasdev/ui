@@ -15,6 +15,10 @@ import SkeletonPropSrc from "~/demos/feedback/skeleton/SkeletonProp.svelte?raw";
 import Image from "~/demos/feedback/skeleton/Image.svelte";
 import ImageSrc from "~/demos/feedback/skeleton/Image.svelte?raw";
 
+<Demo title="Text lines" description="With rows, the last line is shortened to 60% for a natural paragraph." src={TextLinesSrc}><TextLines /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Skeleton } from "@codeatlasdev/ui";
@@ -33,7 +37,6 @@ Skeletons are `aria-hidden`. Announce the loading state on the container, for ex
 
 The sweep is a gradient band. Under the plain surface styles (`defaultStyle: "flat"`, `"solid"` or `"outlined"`, or `data-style` on `<html>`) no gradient is drawn: `<Skeleton>` and the `skeleton` prop pulse their opacity on a flat block instead. Glass, frosted, neumorphic, clay, chrome and tonal keep the sweep.
 
-<Demo title="Text lines" description="With rows, the last line is shortened to 60% for a natural paragraph." src={TextLinesSrc}><TextLines /></Demo>
 <Demo title="Card layout" src={CardLayoutSrc}><CardLayout /></Demo>
 <Demo title="The skeleton prop" description="One flag on the real component keeps its size while data loads." src={SkeletonPropSrc}><SkeletonProp client:visible /></Demo>
 <Demo title="Image placeholder" src={ImageSrc}><Image /></Demo>

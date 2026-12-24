@@ -33,6 +33,10 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__pill` `ca-feed-list__scroller`
 
-Variables: `--ca-feed-list-h` `--ca-sticky-top`
+Variables: `--ca-feed-list-h`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-sticky-top`: `0px`, scroll-margin-block-start of `.ca-feed-list[data-scroll='page'] .ca-feed-list__scroller`
 
 Data attributes: `data-at-top`, `data-frame` (`none`), `data-highlighted`, `data-scroll` (`page`)

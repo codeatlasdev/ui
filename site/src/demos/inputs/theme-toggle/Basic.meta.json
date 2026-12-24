@@ -1,7 +1,10 @@
 {
-	"summary": "Theme toggle button rendered inside a rail container.",
+	"summary": "A theme toggle at the end of an Appearance settings row.",
 	"use": "Letting users switch between light and dark appearance from a sidebar or header.",
-	"spec": ["`<ThemeToggle />` with no props", "Wrapped in `<div class=\"rail\">`"],
+	"spec": [
+		"`<ThemeToggle />` with no props",
+		"A `.row` with a label and a short hint before the toggle"
+	],
 	"tags": ["theme-toggle", "dark-mode", "theme", "appearance", "rail"],
 	"shape": "square",
 	"index": {

@@ -24,7 +24,7 @@
 		"@deck.gl/layers": "catalog:",
 		"@deck.gl/mapbox": "catalog:",
 		"@deck.gl/maplibre": "catalog:",
-		"@fontsource-variable/inter": "catalog:",
+		"@fontsource-variable/host-grotesk": "catalog:",
 		"@fontsource-variable/jetbrains-mono": "catalog:",
 		"@lucide/svelte": "catalog:",
 		"@luma.gl/core": "catalog:",

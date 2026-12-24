@@ -9,11 +9,11 @@ order: 76
 
 Use it for a transactional page outside the app shell: an organisation invite, an OAuth consent screen, a magic-link landing, a notice. One narrow card centred in the viewport; `CenteredPage` owns the skip link, `<main id="main" tabindex="-1">`, the `--ca-vh` height and the safe-area padding.
 
+Files: the route below, `static/logo.svg` (your logo), `src/lib/messages.ts` and these keys, added inside the `m` that `init` wrote.
+
 ```ts
-// src/lib/messages.ts
-export const m = {
+// src/lib/messages.ts: add inside m
   invite: { title: "Join Acme", subtitle: "Ana invited you to the Design workspace.", accept: "Accept invite", decline: "Decline", home: "Acme home" },
-} as const;
 ```
 
 ```svelte

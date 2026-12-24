@@ -1,0 +1,35 @@
+---
+title: Feedback overview
+description: "Dialogs, drawers, toasts, progress and loading states for Svelte 5: what tells a person what happened."
+group: Feedback
+order: 0
+---
+
+- [AlertDialog](/docs/feedback/alert-dialog/): A confirmation dialog that demands an explicit answer, with role alertdialog and async confirm handling.
+- [Boundary](/docs/feedback/boundary/): Draw every state of a data load: a skeleton of the final shape that shows only after a second, then the data, an empty state or an error with a retry, announced to screen readers.
+- [BrandMark](/docs/feedback/brand-mark/): The brand as data: defineBrand, an animated BrandMark, a PrintMark loader and the icons, splash and startup images drawn from the same glyphs.
+- [ConsentBanner](/docs/feedback/consent-banner/): A privacy banner that records the visitor's consent, with Reject all as easy as Accept all, and the analytics gate behind it.
+- [ConsentScreen](/docs/feedback/consent-screen/): The "allow this app to connect" screen as presentation only, with both sides of the link, the host the person returns to, an unverified-app warning, permissions with a risk level and fixed actions on a phone.
+- [CornerAssistant](/docs/feedback/corner-assistant/): A help character you draw, in a bottom corner, with a speech bubble that Esc dismisses; it yields the right corner to a FAB and holds still under reduced motion.
+- [CountdownRing](/docs/feedback/countdown-ring/): A ring that empties over a deadline, with the time left as m:ss, announced once at the thresholds you choose and an expired state.
+- [Dialog](/docs/feedback/dialog/): A modal window for one question or one short task. The keyboard stays inside it until it closes.
+- [Drawer](/docs/feedback/drawer/): A side or bottom panel for the second layer, with a blurred overlay and a solid panel.
+- [EnvBanner](/docs/feedback/env-banner/): A small fixed label for the environment (Staging, Sandbox) and for sessions signed in with a test account, drawn only in the browser and never in the way of a tap.
+- [FeedbackPanel](/docs/feedback/feedback-panel/): A problem report with a screenshot that is redacted before it leaves the page, a console and request buffer, an annotation editor for pointer, touch and keyboard, and your own transport.
+- [FloatingWindow](/docs/feedback/floating-window/): A non-modal window that moves, resizes, docks to the sides and corners, expands to a modal view and minimizes.
+- [FreeShippingBar](/docs/feedback/free-shipping-bar/): How far the cart is from free shipping, in reais and as a bar, announced once when the threshold is reached.
+- [HelpOffer](/docs/feedback/help-offer/): createStruggleDetector senses repeated clicks and repeated refused submits, a session gate keeps it from nagging, and HelpOffer offers help in words from the catalog.
+- [InstallPrompt](/docs/feedback/install-prompt/): A dismissible banner that offers to install the app, with the native dialog on Chromium and Share-sheet steps on iOS.
+- [Lightbox](/docs/feedback/lightbox/): A full-screen viewer for images and videos, single or as a gallery, on a native modal dialog.
+- [OnboardingChecklist and Tip](/docs/feedback/onboarding-checklist/): A first-steps checklist with the steps of the user's role and a count, and a hint that stays dismissed per user.
+- [PolicyGate](/docs/feedback/policy-gate/): Pauses an action the server refuses until a usage policy is accepted, then runs it again once, without losing the draft behind it.
+- [PrintViewer](/docs/feedback/print-viewer/): A full-screen preview of a document with an options panel and a Print button that prints only the document.
+- [Progress](/docs/feedback/progress/): A linear progress bar with determinate values, an indeterminate animation and an accessible label.
+- [PulseDot](/docs/feedback/pulse-dot/): A status dot whose ring pulses to say live, only while it is on screen and never under reduced motion.
+- [Sheet](/docs/feedback/sheet/): A mobile-first bottom sheet with swipe to dismiss that becomes a centered dialog from 900px.
+- [Skeleton](/docs/feedback/skeleton/): Loading placeholders that match the shape of the real content.
+- [Sound](/docs/feedback/sound/): Opt-in interface sound, synthesized in the browser. Off until the user turns it on, silent before their first gesture, and always a second signal.
+- [Spinner](/docs/feedback/spinner/): An inline loading indicator for buttons, sections and overlays.
+- [SplashScreen](/docs/feedback/splash-screen/): A brand screen for the app boot: a minimum duration, a flight of the logo to the shell, a latch and a skip for a remembered session.
+- [Toast](/docs/feedback/toast/): A global notification system. Mount Toaster once, then call toast.success(), toast.error() and friends from anywhere.
+- [Tour](/docs/feedback/tour/): A short guided tour: steps anchored to the controls they explain, each a named dialog with Back, Next and a progress count.

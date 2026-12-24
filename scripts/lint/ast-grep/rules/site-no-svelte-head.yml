@@ -1,0 +1,11 @@
+id: site-no-svelte-head
+language: Html
+severity: error
+message: "<svelte:head> in an Astro island: the server render drops it, so the page is painted without it until the island hydrates. Put it in the page: <Fragment slot=\"head\"> of Base.astro"
+note: "AGENTS.md critical rule 12 says it for <Seo>; the same goes for a <style>. The style pages were painted in the site's theme and moved when the island came up (#2793)."
+url: https://github.com/codeatlasdev/ui/blob/main/AGENTS.md#critical-rules
+files: ["site/src/**/*.svelte"]
+rule:
+  kind: tag_name
+  regex: "^svelte:head$"
+  inside: { kind: start_tag }

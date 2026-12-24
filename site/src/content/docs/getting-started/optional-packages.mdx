@@ -1,0 +1,26 @@
+---
+title: Optional packages
+description: Which package to install for charts, tables, code blocks, icons and test helpers.
+keywords: ["peer dependencies", "also install"]
+group: Getting started
+order: 9
+---
+
+The core bundle stays small. Heavy features are separate entry points with optional peer dependencies, so install only what you use:
+
+| Feature | Import from | Also install |
+|---|---|---|
+| Charts | `@codeatlasdev/ui/charts` | `echarts` |
+| DataTable | `@codeatlasdev/ui/table` | `@tanstack/svelte-table` |
+| CodeSnippet | `@codeatlasdev/ui/code` | `shiki` |
+| Masked and money fields | `@codeatlasdev/ui/forms` | nothing |
+| Money arithmetic in `bigint` (sums, rates, splits), no Svelte | `@codeatlasdev/ui/utils/money` | nothing |
+| Formatters with a locale and a time zone (compact money, percent, dates, bytes, names), no Svelte | `@codeatlasdev/ui/utils/format` | nothing |
+| Accessibility test helpers | `@codeatlasdev/ui/testing` | `axe-core` |
+| Icons in your own code (`KpiCard`, `Chip`, `Button` and nav items take icon components) | `@lucide/svelte` | `@lucide/svelte` |
+| Brand icons (`caBrandPlugin`) | `@codeatlasdev/ui/vite` | `@resvg/resvg-js` and `png-to-ico` |
+| `migrate` command | `bunx @codeatlasdev/ui migrate --from <major> --to <major>` | `typescript` (resolved from the project; without it the command prints the install hint and exits 1) |
+
+An import of one of these entries without its peer stops the build at the import, with the peer's name and `bun add <peer>` (`caThemePlugin`, and `caUI` in Astro, check it when Vite resolves the import), instead of `MISSING_EXPORT ... __vite-optional-peer-dep`. `codeatlas-ui doctor` and `codeatlas-ui check` report the same import, with `file:line`, before you build.
+
+`@sveltejs/kit` and `astro` are optional peers too: install the one your app uses. Icons are `@lucide/svelte` components. The package depends on it for its own icons, but Bun's isolated linker (and pnpm) do not expose a dependency's dependency to your app, so `import { ArrowRight } from "@lucide/svelte"` fails until you run `bun add @lucide/svelte` yourself.

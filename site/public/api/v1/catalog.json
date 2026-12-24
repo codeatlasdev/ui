@@ -1,6 +1,6 @@
 {
 	"version": "5.2.0",
-	"count": 480,
+	"count": 481,
 	"groups": [
 		{
 			"slug": "inputs",
@@ -23,8 +23,8 @@
 		{
 			"slug": "display",
 			"first": "104",
-			"last": "5093",
-			"count": 84
+			"last": "5099",
+			"count": 85
 		},
 		{
 			"slug": "navigation",
@@ -984,11 +984,12 @@
 			"slug": "default",
 			"title": "Default",
 			"description": "",
-			"summary": "A default CopyButton that copies an npm install command.",
+			"summary": "A default CopyButton beside the npm install command it copies.",
 			"use": "Next to install commands, tokens or IDs so users can copy them in one click.",
 			"spec": [
 				"`<CopyButton value=\"npm i @codeatlasdev/ui\" />`",
-				"Only the `value` prop is set, no other props"
+				"Only the `value` prop is set, no other props",
+				"The command is shown in a `<code>` before the button"
 			],
 			"tags": [
 				"copy-button",
@@ -3102,13 +3103,13 @@
 			"slug": "vertical",
 			"title": "Vertical",
 			"description": "The default layout.",
-			"summary": "Default vertical radio group of three fruits with the selected value printed below.",
+			"summary": "Default vertical radio group of three delivery options with the selected value printed below.",
 			"use": "Single choice from a short list in a form or settings panel.",
 			"spec": [
-				"`<RadioGroup items={fruits}` with `bind:value={fruit}` and no orientation prop",
-				"`fruits` has 3 items: Apple, Banana, Cherry",
-				"Initial value is `$state('apple')`",
-				"Selected value is shown in `<code>{fruit}</code>` under the group"
+				"`<RadioGroup items={options}` with `bind:value={delivery}` and no orientation prop",
+				"`options` has 3 items: pickup, courier and post",
+				"Initial value is `$state('pickup')`",
+				"Selected value is shown in `<code>{delivery}</code>` under the group"
 			],
 			"tags": [
 				"radio-group",
@@ -4903,11 +4904,11 @@
 			"slug": "basic",
 			"title": "Basic",
 			"description": "Click it: the whole site flips between light and dark.",
-			"summary": "Theme toggle button rendered inside a rail container.",
+			"summary": "A theme toggle at the end of an Appearance settings row.",
 			"use": "Letting users switch between light and dark appearance from a sidebar or header.",
 			"spec": [
 				"`<ThemeToggle />` with no props",
-				"Wrapped in `<div class=\"rail\">`"
+				"A `.row` with a label and a short hint before the toggle"
 			],
 			"tags": [
 				"theme-toggle",
@@ -6764,7 +6765,7 @@
 			"slug": "basic-and-destructive",
 			"title": "Basic and destructive",
 			"description": "Confirm and cancel, with the destructive variant for irreversible actions.",
-			"summary": "Two alert dialogs, a plain sign out confirmation and a destructive project delete, with an event log below.",
+			"summary": "An account card with Sign out and Delete project, each confirmed in an alert dialog, and an event log below.",
 			"use": "Asking the user to confirm an interrupting action such as signing out or deleting a project.",
 			"spec": [
 				"Sign out dialog: `bind:open={signOutOpen}`, `confirmLabel=\"Sign out\"`, `onconfirm` and `oncancel` handlers",
@@ -6805,7 +6806,9 @@
 				"cost": "css",
 				"components": [
 					"AlertDialog",
-					"Button"
+					"Button",
+					"Card",
+					"Flex"
 				],
 				"aliases": [
 					"confirm dialog",
@@ -6827,14 +6830,18 @@
 			},
 			"components": [
 				"AlertDialog",
-				"Button"
+				"Button",
+				"Card",
+				"Flex"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"AlertDialog",
-						"Button"
+						"Button",
+						"Card",
+						"Flex"
 					]
 				}
 			],
@@ -7018,14 +7025,15 @@
 			"slug": "confirmation",
 			"title": "Confirmation",
 			"description": "The destructive confirm and cancel pattern.",
-			"summary": "A small dialog asking to delete an item, with Cancel and Delete buttons in the actions snippet.",
+			"summary": "A card for a draft email whose Delete draft button asks for confirmation in a small dialog.",
 			"use": "Confirming a destructive action when you need custom footer buttons instead of the AlertDialog defaults.",
 			"spec": [
-				"`<Dialog` with `bind:open`, `title=\"Delete this item?\"` and `size=\"sm\"`",
+				"`<Dialog` with `bind:open`, `title=\"Delete this draft?\"` and `size=\"sm\"`",
 				"`description=` text says the action cannot be undone",
 				"`{#snippet actions()}` holds `<Button variant=\"ghost\"` Cancel and `<Button variant=\"destructive\"` Delete",
-				"Delete runs `confirmed = true; open = false;` and shows `Item deleted.` with `aria-live=\"polite\"`",
-				"Trigger is `<Button variant=\"destructive\"` with a `<Trash2 size={14} />` icon in `{#snippet leading()}`"
+				"Delete runs `confirmed = true; open = false;` and shows `Draft deleted.` with `aria-live=\"polite\"`",
+				"Trigger is `<Button variant=\"destructive\"` with a `<Trash2 size={14} />` icon in `{#snippet leading()}`",
+				"The trigger sits in a `Card` that names the draft"
 			],
 			"tags": [
 				"dialog",
@@ -7058,7 +7066,8 @@
 				"cost": "css",
 				"components": [
 					"Dialog",
-					"Button"
+					"Button",
+					"Card"
 				],
 				"aliases": [
 					"delete confirm",
@@ -7080,14 +7089,16 @@
 			},
 			"components": [
 				"Dialog",
-				"Button"
+				"Button",
+				"Card"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Dialog",
-						"Button"
+						"Button",
+						"Card"
 					]
 				}
 			],
@@ -7462,14 +7473,15 @@
 			"slug": "right-default",
 			"title": "Right (default)",
 			"description": "Slides in from the right, with a footer actions area.",
-			"summary": "A default drawer titled Filters with status and role filter groups, two switches and Reset and Apply actions.",
+			"summary": "A team card whose Filters button opens a drawer with status and role filter groups, two switches and Reset and Apply actions.",
 			"use": "Filter panels for tables and lists that would crowd the page if shown inline.",
 			"spec": [
 				"`<Drawer bind:open title=\"Filters\">` with no side or width prop",
 				"Two `<FilterGroup` blocks: status with 2 options (Active, Inactive) and role with 3 options (Admin, Editor, Viewer)",
 				"Filter state: `onchange={(v) => (statusF = v)}` and `onchange={(v) => (roleF = v)}`, both starting at `'all'`",
 				"Two `<Switch label=\"Show inactive only\" />` and `<Switch label=\"Include archived\" />` inside `<Stack gap=\"4\">`",
-				"`{#snippet actions()}` holds ghost Reset and filled Apply buttons"
+				"`{#snippet actions()}` holds ghost Reset and filled Apply buttons",
+				"The trigger sits in a `Card` with two `UserCell` rows"
 			],
 			"tags": [
 				"drawer",
@@ -7505,7 +7517,9 @@
 					"Button",
 					"Switch",
 					"Stack",
-					"FilterGroup"
+					"FilterGroup",
+					"Card",
+					"UserCell"
 				],
 				"aliases": [
 					"filter panel",
@@ -7530,7 +7544,9 @@
 				"Button",
 				"Switch",
 				"Stack",
-				"FilterGroup"
+				"FilterGroup",
+				"Card",
+				"UserCell"
 			],
 			"imports": [
 				{
@@ -7540,7 +7556,9 @@
 						"Button",
 						"Switch",
 						"Stack",
-						"FilterGroup"
+						"FilterGroup",
+						"Card",
+						"UserCell"
 					]
 				}
 			],
@@ -7646,12 +7664,12 @@
 			"slug": "open-from-a-button",
 			"title": "Open from a button",
 			"description": "",
-			"summary": "A lightbox opened from a button to show a single generated SVG image.",
+			"summary": "A thumbnail that opens its picture in a lightbox.",
 			"use": "Enlarging one thumbnail or photo to full view on click.",
 			"spec": [
-				"`<Lightbox bind:open src={photo} alt=\"Gray circle on a dark background\" />`",
-				"`photo` is a `data:image/svg+xml;utf8,` URL built with `encodeURIComponent`, 640 by 400 with a circle `r=\"90\"`",
-				"Trigger is `<Button variant=\"outlined\" onclick={() => (open = true)}>` labelled View photo"
+				"`<Lightbox bind:open src={photo} alt=\"Hills at sunset\" />`",
+				"`photo` is a `data:image/svg+xml;utf8,` URL built with `encodeURIComponent`, 640 by 400",
+				"Trigger is a `<button type=\"button\" class=\"thumb\"` with the picture and the words View photo"
 			],
 			"tags": [
 				"lightbox",
@@ -7683,7 +7701,6 @@
 				],
 				"cost": "css",
 				"components": [
-					"Button",
 					"Lightbox"
 				],
 				"aliases": [
@@ -7704,14 +7721,12 @@
 				}
 			},
 			"components": [
-				"Button",
 				"Lightbox"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Button",
 						"Lightbox"
 					]
 				}
@@ -8062,13 +8077,13 @@
 			"slug": "swipe-to-dismiss",
 			"title": "Swipe to dismiss",
 			"description": "Drag the handle or header down on a viewport below 900px. Above that, it is a centered dialog.",
-			"summary": "A sheet titled Switch session with a description and a list of eight accounts that close it on click.",
+			"summary": "A card with the current account and a Switch account button that opens a sheet of eight accounts.",
 			"use": "Mobile account or option pickers that slide up and can be dragged down to dismiss.",
 			"spec": [
 				"`<Sheet bind:open title=\"Switch session\" description=\"Choose the active account\">`",
-				"`const accounts` has 8 entries, Account A to Account H, rendered by `{#each accounts as acc}`",
-				"Each item is `<button class=\"item\" onclick={() => (open = false)}>` inside `<Stack gap=\"1\">`",
-				"Trigger is `<Button variant=\"outlined\"` labelled Open sheet"
+				"`const accounts` has 8 business names, rendered by `{#each accounts as acc}`; `active` holds the chosen one",
+				"Each item is `<button class=\"item\"` inside `<Stack gap=\"1\">`; a click sets `active` and closes",
+				"Trigger is `<Button variant=\"outlined\"` labelled Switch account, in a `Card` titled `{active}`"
 			],
 			"tags": [
 				"sheet",
@@ -8104,7 +8119,8 @@
 				"components": [
 					"Sheet",
 					"Button",
-					"Stack"
+					"Stack",
+					"Card"
 				],
 				"aliases": [
 					"bottom sheet",
@@ -8127,7 +8143,8 @@
 			"components": [
 				"Sheet",
 				"Button",
-				"Stack"
+				"Stack",
+				"Card"
 			],
 			"imports": [
 				{
@@ -8135,7 +8152,8 @@
 					"names": [
 						"Sheet",
 						"Button",
-						"Stack"
+						"Stack",
+						"Card"
 					]
 				}
 			],
@@ -10333,14 +10351,14 @@
 			"slug": "simple-mode",
 			"title": "Simple mode",
 			"description": "",
-			"summary": "A DataTable with five columns and 12 user rows, passing only `columns` and `data`.",
-			"use": "The minimal setup for a table of records defined with a column helper.",
+			"summary": "A DataTable of six invoices with a customer avatar, a status chip and amounts aligned to the end.",
+			"use": "A first table of records defined with a column helper, with components in the cells.",
 			"spec": [
-				"`createCaColumnHelper<User>()` and `col.columns([` define 5 columns: ID, Name, Email, Role, Status",
-				"`col.accessor('id', { header: 'ID', meta: { label: 'ID' } })` shows the accessor shape",
-				"`const data: User[]` has 12 rows with `id`, `name`, `email`, `role` and `status`",
+				"`createCaColumnHelper<Invoice>()` and `col.columns([` define 4 columns: Customer, Status, Due, Amount",
+				"`renderComponent(UserCell` draws the avatar, name and job; `renderComponent(StatusChip` draws Paid, Due or Overdue",
+				"`meta: { align: 'end' }` aligns the Due date and the Amount; `Intl` formats both",
 				"`<DataTable {columns} {data} />` has no other props",
-				"Wrapper `.wrap` has `width: 100%`"
+				"`--ca-datatable-font-size` on `.wrap` sets the body text size"
 			],
 			"tags": [
 				"data-table",
@@ -10374,12 +10392,14 @@
 				],
 				"cost": "css",
 				"components": [
-					"DataTable"
+					"DataTable",
+					"StatusChip",
+					"UserCell"
 				],
 				"aliases": [
 					"data grid",
 					"sortable table",
-					"user list"
+					"invoice list"
 				],
 				"related": [
 					"122",
@@ -10396,9 +10416,18 @@
 				}
 			},
 			"components": [
+				"StatusChip",
+				"UserCell",
 				"DataTable"
 			],
 			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"StatusChip",
+						"UserCell"
+					]
+				},
 				{
 					"from": "@codeatlasdev/ui/table",
 					"names": [
@@ -10423,7 +10452,7 @@
 			"use": "Separating sections of content inside a card or panel.",
 			"spec": [
 				"`<Card p=\"6\" full>` wraps the content",
-				"`<Stack gap=\"4\">` stacks Section A, B and C paragraphs",
+				"`<Stack gap=\"4\">` stacks Pickup, Payment and Receipt paragraphs",
 				"`<Divider />` is placed between them with no props"
 			],
 			"tags": [
@@ -10677,11 +10706,11 @@
 			"slug": "fixed-ratio",
 			"title": "Fixed ratio",
 			"description": "",
-			"summary": "An Image with an inline 4:3 gradient SVG, constrained to a 360px wrapper.",
+			"summary": "An Image with an inline 4:3 picture, constrained to a 360px wrapper.",
 			"use": "Content images where width and height are declared so the layout does not shift.",
 			"spec": [
-				"`<Image {src} alt=\"Gradient placeholder, 4 by 3\" width={800} height={600} />`",
-				"`src` is an inlined `data:image/svg+xml;utf8,` gradient, so the demo needs no asset",
+				"`<Image {src} alt=\"Hills at sunset\" width={800} height={600} />`",
+				"`src` is an inlined `data:image/svg+xml;utf8,` picture, so the demo needs no asset",
 				"Wrapper is `<div class=\"frame\">`"
 			],
 			"tags": [
@@ -11512,12 +11541,12 @@
 			"slug": "vertical-scroll",
 			"title": "Vertical scroll",
 			"description": "",
-			"summary": "A vertical ScrollArea capped at 220px tall containing 20 Lorem ipsum rows inside a card.",
+			"summary": "A vertical ScrollArea capped at 220px tall with 20 repair orders inside a card.",
 			"use": "Bounded panels such as activity logs or long option lists that scroll inside a fixed height.",
 			"spec": [
 				"`<Card full>` wraps the area",
 				"`<ScrollArea maxHeight=\"220px\">`",
-				"`Array.from({ length: 20 }, (_, i) =>` builds items labelled Item 1 to Item 20: Lorem ipsum dolor sit amet",
+				"`Array.from({ length: 20 }, (_, i) =>` builds rows such as an order number and its job",
 				"Each row is a `<div class=\"item\">` rendered with `{#each items as item}`"
 			],
 			"tags": [
@@ -11687,14 +11716,15 @@
 			"slug": "default-scroll",
 			"title": "Default (scroll)",
 			"description": "",
-			"summary": "A default SimpleTable listing three users with name, email, role and status in a flush card.",
+			"summary": "A default SimpleTable of three invoices with a status chip and the total aligned to the end, in a flush card.",
 			"use": "Compact read-only tables that keep their columns and scroll horizontally when space runs out.",
 			"spec": [
 				"`<Card flush full>` wraps the table",
 				"`<SimpleTable>` with no props, plain `thead` and `tbody`",
-				"Header columns: Name, Email, Role, Status",
-				"3 rows from `rows` with `name`, `email`, `role`, `status`",
-				"The first cell uses `class=\"primary\"`"
+				"Header columns: Customer, Status, Total",
+				"3 rows from `rows` with `name`, `total`, `status`, `label`",
+				"The first cell uses `class=\"primary\"`",
+				"`<StatusChip status={r.status} label={r.label} role=\"none\" />` draws the status"
 			],
 			"tags": [
 				"table",
@@ -11727,7 +11757,8 @@
 				"cost": "css",
 				"components": [
 					"SimpleTable",
-					"Card"
+					"Card",
+					"StatusChip"
 				],
 				"aliases": [
 					"overflow table",
@@ -11750,14 +11781,16 @@
 			},
 			"components": [
 				"SimpleTable",
-				"Card"
+				"Card",
+				"StatusChip"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"SimpleTable",
-						"Card"
+						"Card",
+						"StatusChip"
 					]
 				}
 			],
@@ -13116,8 +13149,8 @@
 				"`<CommandPalette {modules} onNavigate={(path) => (picked = path)} bind:open />`",
 				"`const modules: NavModule[]` has two modules, `id: 'app'` with 3 items and `id: 'account'` with 3 items",
 				"Items carry `id`, `label`, `icon` and `path`, for example `path: '/app/dashboard'`",
-				"`<Button variant=\"filled\" onclick={() => (open = true)}>` with `{#snippet leading()}<Keyboard size={16} />{/snippet}` opens it",
-				"A `<Kbd>` hint is shown beside the button",
+				"A search-shaped `<button type=\"button\" class=\"search\"` labelled Open command palette opens it",
+				"A `<Kbd>` hint sits inside the button",
 				"Result shown in `aria-live=\"polite\"` as `Selected: <code>{picked}</code>`"
 			],
 			"tags": [
@@ -13154,7 +13187,6 @@
 				"cost": "css",
 				"components": [
 					"CommandPalette",
-					"Button",
 					"Kbd"
 				],
 				"aliases": [
@@ -13177,7 +13209,6 @@
 			},
 			"components": [
 				"CommandPalette",
-				"Button",
 				"Kbd"
 			],
 			"imports": [
@@ -13185,7 +13216,6 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"CommandPalette",
-						"Button",
 						"Kbd",
 						"NavModule"
 					]
@@ -13209,7 +13239,8 @@
 				"`<Drawer bind:open={leftOpen} side=\"left\" title=\"Navigation\">` holds a `<nav class=\"nav\" aria-label=\"Demo navigation\">` with 4 links: Home, Components, Foundation, About",
 				"Left links close it with `onclick={() => (leftOpen = false)}`",
 				"`<Drawer bind:open={rightOpen} side=\"right\" title=\"Settings\">` lists 3 label and value rows: Theme Amber, Language English, Notifications Enabled",
-				"Triggers are `Button` with `variant=\"outlined\"`, the second with `{#snippet leading()}<Settings size={16} stroke-width={2} />{/snippet}`"
+				"Triggers are `Button` with `variant=\"outlined\"`, the second with `{#snippet leading()}<Settings size={16} stroke-width={2} />{/snippet}`",
+				"The two triggers sit in a `Card`"
 			],
 			"tags": [
 				"drawer",
@@ -13244,7 +13275,9 @@
 				"cost": "css",
 				"components": [
 					"Drawer",
-					"Button"
+					"Button",
+					"Card",
+					"Flex"
 				],
 				"aliases": [
 					"off canvas menu",
@@ -13267,14 +13300,18 @@
 			},
 			"components": [
 				"Drawer",
-				"Button"
+				"Button",
+				"Card",
+				"Flex"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Drawer",
-						"Button"
+						"Button",
+						"Card",
+						"Flex"
 					]
 				}
 			],
@@ -13297,7 +13334,8 @@
 				"`<DropdownMenuLabel>File actions</DropdownMenuLabel>` then items Edit, Duplicate, Download",
 				"Each item has `{#snippet icon()}` with `<Edit2 />`, `<Copy />`, `<Download />` or `<Trash2 />`",
 				"`<DropdownMenuSeparator />` precedes `<DropdownMenuItem variant=\"destructive\"` for Delete",
-				"`let last = $state('')` is set per item and shown as `Last action: {last}` with `aria-live=\"polite\"`"
+				"`let last = $state('')` is set per item and shown as `Last action: {last}` with `aria-live=\"polite\"`",
+				"The trigger sits in a `.file` row that names the file"
 			],
 			"tags": [
 				"dropdown-menu",
@@ -13479,12 +13517,12 @@
 			"slug": "basic",
 			"title": "Basic",
 			"description": "Text and an action inside the popover.",
-			"summary": "A popover opened from a button, containing a sentence of text and a Confirm button.",
+			"summary": "A popover opened from a button in an order row, asking to send a pickup message.",
 			"use": "Short contextual help or a quick confirmation anchored to the element that triggered it.",
 			"spec": [
 				"`<Popover>` with `{#snippet triggerChild(props)}<Button {...props}>Open popover</Button>{/snippet}`",
-				"Content is `<Stack gap=\"3\">` with a paragraph and `<Button size=\"sm\" variant=\"filled\">Confirm</Button>`",
-				"Paragraph text: This is a basic popover with some content inside."
+				"Content is `<Stack gap=\"3\">` with a paragraph and `<Button size=\"sm\" variant=\"filled\">Send message</Button>`",
+				"The trigger sits in an `.order` row"
 			],
 			"tags": [
 				"popover",
@@ -15420,13 +15458,12 @@
 			"slug": "flex-stack-and-box",
 			"title": "Flex, Stack and Box",
 			"description": "",
-			"summary": "A Stack with a wrapping Flex row of three chips above a single padded Box.",
+			"summary": "An order summary: a Stack with a wrapping Flex row (order number and status) above a padded Box.",
 			"use": "Composing small layouts with spacing props instead of custom CSS.",
 			"spec": [
-				"`<Stack gap=\"4\" p=\"4\">` is the root",
-				"`<Flex gap=\"3\" align=\"center\" justify=\"between\" wrap>` holds 3 `<Box class=\"chip\" px=\"3\" py=\"1\">` items",
-				"Chip labels: Flex, space between; gap 3; wraps",
-				"A last `<Box class=\"chip\" p=\"4\">` reads Stack gap 4, Box padding 4"
+				"`<Stack gap=\"3\" p=\"4\" class=\"order-card\">` is the root",
+				"`<Flex gap=\"3\" align=\"center\" justify=\"between\" wrap>` holds the order number and a `<Box class=\"chip\" px=\"3\" py=\"1\">`",
+				"A last `<Box class=\"chip\" p=\"4\">` holds the item and what each primitive does"
 			],
 			"tags": [
 				"stack",
@@ -15809,7 +15846,8 @@
 				"`<Button variant=\"filled\" onclick={() => (open = true)}>Open conversation</Button>` opens it",
 				"`{#snippet actions()}` holds `<IconButton variant=\"ghost\" aria-label=\"More options\">` with `<MoreVertical size={20} aria-hidden=\"true\" />`",
 				"`const messages` has 5 strings rendered with `{#each messages as m}<li>{m}</li>{/each}`",
-				"Composer is `<TextField label=\"Message\" placeholder=\"Write something…\" />`"
+				"Composer is `<TextField label=\"Message\" placeholder=\"Write something…\" />`",
+				"The trigger sits in a `Card` with the last message"
 			],
 			"tags": [
 				"mobile-pane",
@@ -15844,6 +15882,7 @@
 				"components": [
 					"MobilePane",
 					"Button",
+					"Card",
 					"IconButton",
 					"TextField"
 				],
@@ -15868,6 +15907,7 @@
 			"components": [
 				"MobilePane",
 				"Button",
+				"Card",
 				"IconButton",
 				"TextField"
 			],
@@ -15877,6 +15917,7 @@
 					"names": [
 						"MobilePane",
 						"Button",
+						"Card",
 						"IconButton",
 						"TextField"
 					]
@@ -15894,14 +15935,14 @@
 			"slug": "dashboard-page",
 			"title": "Dashboard page",
 			"description": "KPI cards and a content card inside a PageShell.",
-			"summary": "A page shell inside a flush card with a title, description, New report action, four KPI cards and a placeholder card.",
+			"summary": "A page shell inside a flush card with a title, description, New report action, four KPI cards and a card of recent orders.",
 			"use": "Dashboard pages with a header, a primary action, headline metrics and a content area.",
 			"spec": [
 				"`<Card flush full>` wraps `<PageShell title=\"Dashboard\" description=\"Overview of this month\">`",
 				"`{#snippet actions()}<Button variant=\"filled\" size=\"sm\">New report</Button>{/snippet}`",
 				"`<Stack gap=\"6\">` holds a `KpiGrid` and a `<Card full>`",
 				"`KpiGrid` has 4 `KpiCard` items: Revenue `$118k`, Users `24.8k`, Growth `34%`, Uptime `99.9%`",
-				"Placeholder card text is Chart or data table goes here"
+				"The last card lists three orders with their totals"
 			],
 			"tags": [
 				"page-shell",
@@ -15995,13 +16036,13 @@
 			"slug": "end-aligned",
 			"title": "End aligned",
 			"description": "Buttons sit on the right. The bar only renders while the form is dirty (show).",
-			"summary": "A scrolling form whose sticky Cancel and Save bar only appears once the Name field has text.",
+			"summary": "A scrolling shop form whose Cancel and Save bar only appears once a field differs from what is saved.",
 			"use": "Edit forms that reveal a save bar only after the user changes something.",
 			"spec": [
-				"`let name = $state('')` and `const dirty = $derived(name.length > 0)`",
-				"`<StickyActions show={dirty}>` holds `<Button variant=\"ghost\" onclick={() => (name = '')}>Cancel</Button>` and `<Button variant=\"filled\">Save</Button>`",
-				"`<TextField label=\"Name\" bind:value={name} placeholder=\"Type to reveal the bar\" />` above a `Long content…` filler",
-				"Scroller uses `max-height: 280px` and `overflow-y: auto`"
+				"`const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(SAVED))`",
+				"`<StickyActions show={dirty}>` holds a ghost Cancel that restores `SAVED` and `<Button variant=\"filled\">Save</Button>`",
+				"Three `TextField`s: Shop name, Contact email, Street",
+				"Scroller uses `max-height: var(--scroller-max-height)` (240px) and `overflow-y: auto`"
 			],
 			"tags": [
 				"sticky-actions",
@@ -21769,9 +21810,9 @@
 			"use": "Chat messages with several attachments: thumbnails that open a lightbox, with documents as download links.",
 			"spec": [
 				"`<MediaGrid {items} maxVisible={4} />`",
-				"`{ type: 'video', src: '', thumb: art(130, '▶'), alt: 'Clip', duration: '0:12' }`",
+				"`{ type: 'video', src: '', thumb: art(140, 110), alt: 'Clip', duration: '0:12' }`",
 				"`{ type: 'document', src: '#', title: 'invoice-0412.pdf', size: '84 KB' }`",
-				"`const art = (hue: number, label: string)` builds inline SVG images"
+				"`const art = (hue: number, sun: number)` draws inline SVG landscapes"
 			],
 			"tags": [
 				"media-grid",
@@ -27346,7 +27387,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#groups",
+			"demo": "https://ui.codeatlas.com.br/docs/display/data-table-groups#groups",
 			"needs": "@codeatlasdev/ui@5.2.0 + @tanstack/svelte-table"
 		},
 		{
@@ -30307,8 +30348,8 @@
 			"spec": [
 				"`<AuthLayout logoName=\"Acme\" panelTone={tone}>` with `let tone = $state<'brand' | 'flat'>('flat')`",
 				"`panel` snippet holds `<p class=\"auth-quote__text\">Ship the boring parts in a day.</p>`",
-				"`<AuthCard title=\"Welcome back\" subtitle=\"Panel tone: {tone}\">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Close button",
-				"Opened by an outlined small Button inside an overlay with `position: fixed;` and `inset: 0;`"
+				"`<AuthCard title=\"Welcome back\" subtitle=\"Panel tone: {tone}\">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Button that opens or closes the full screen",
+				"`{#snippet page()}` is drawn in a `.window` box and, when opened, in an overlay with `position: fixed;` and `inset: 0;`"
 			],
 			"tags": [
 				"auth-layout",
@@ -30669,7 +30710,8 @@
 				"`<SplashScreen {ready} minDuration={800} ondone={() => seen++}>` with a `logo` snippet holding `<strong class=\"mark\">Acme</strong>`",
 				"`start()` sets `ready = false`, bumps `boot` and sets `ready = true` after `1200` ms",
 				"Wrapped in `{#key boot}` and rendered only once `boot > 0`",
-				"A caption shows `Splash screens shown: {seen}`"
+				"A caption shows `Splash screens shown: {seen}`",
+				"The trigger sits in a `Card`"
 			],
 			"tags": [
 				"splash-screen",
@@ -30702,6 +30744,7 @@
 				"cost": "css",
 				"components": [
 					"Button",
+					"Card",
 					"SplashScreen"
 				],
 				"aliases": [
@@ -30725,6 +30768,7 @@
 			},
 			"components": [
 				"Button",
+				"Card",
 				"SplashScreen"
 			],
 			"imports": [
@@ -30732,6 +30776,7 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Button",
+						"Card",
 						"SplashScreen"
 					]
 				}
@@ -32361,12 +32406,12 @@
 			"slug": "embed",
 			"title": "Embed",
 			"description": "The box holds 16:9 at any width.",
-			"summary": "An AspectRatio of 16/9 inside a 28rem frame holding a centred caption, standing in for a video or iframe.",
+			"summary": "An AspectRatio of 16/9 inside a 28rem frame holding a picture, standing in for a video or iframe.",
 			"use": "Embeds, maps and video players that have no intrinsic size but must hold a ratio while loading.",
 			"spec": [
-				"`<AspectRatio ratio={16 / 9}>` with one `<div class=\"slot\">16 / 9: any child, one box</div>` child",
+				"`<AspectRatio ratio={16 / 9}>` with one `<svg class=\"slot\"` child",
 				"Wrapper `.frame` is `max-width: 28rem` with `--ca-radius-md` and `overflow: hidden`",
-				"`.slot` is `height: 100%` on `--ca-surface-sunken` and centres its text"
+				"`.slot` fills the box with `block-size: 100%`"
 			],
 			"tags": [
 				"aspect-ratio",
@@ -32441,11 +32486,11 @@
 			"slug": "two-panels",
 			"title": "Two panels",
 			"description": "Drag the line or focus it and press the arrow keys.",
-			"summary": "A two-panel horizontal group (Files 25%, Editor 75%) in a bordered frame with a caption showing the live percentages.",
+			"summary": "A two-panel horizontal group (files 30%, editor 70%) in a bordered frame with a caption showing the live percentages.",
 			"use": "Split views where the user sizes a side panel: file trees, inspectors, mail readers.",
 			"spec": [
 				"`<ResizablePanels label=\"Workspace\" onlayout={(s) => (sizes = s)}>`",
-				"`<ResizablePanel id=\"files\" defaultSize={25} minSize={15} maxSize={50}>` and `<ResizablePanel id=\"editor\" defaultSize={75}>`",
+				"`<ResizablePanel id=\"files\" defaultSize={30} minSize={15} maxSize={50}>` and `<ResizablePanel id=\"editor\" defaultSize={70}>`",
 				"`<ResizableHandle label=\"Resize files\" />` between them",
 				"Caption `Files {Math.round(sizes[0])}% · Editor {Math.round(sizes[1])}%`"
 			],
@@ -32622,12 +32667,12 @@
 			"slug": "highlights",
 			"title": "Highlights",
 			"description": "Arrows, dots and a bound index.",
-			"summary": "A four-slide carousel (Plan, Build, Ship, Learn) with arrows and dots, bound to an index shown in a caption.",
+			"summary": "A four-slide carousel about a repair shop's booking flow, with arrows and dots, bound to an index shown in a caption.",
 			"use": "Feature highlights, onboarding steps or testimonials where one item shows at a time.",
 			"spec": [
-				"`<Carousel label=\"Product highlights\" bind:index>` over `{#each slides as title (title)}`",
-				"Each slide is `<CarouselItem><div class=\"slide\">{title}</div></CarouselItem>`",
-				"`slides` is `['Plan', 'Build', 'Ship', 'Learn']`",
+				"`<Carousel label=\"Product highlights\" bind:index>` over `{#each slides as [title, text] (title)}`",
+				"Each `<CarouselItem>` holds a title and a sentence",
+				"`slides` has four pairs, from Book online to Come back",
 				"Caption `Slide {index + 1} of {slides.length}`"
 			],
 			"tags": [
@@ -34939,9 +34984,9 @@
 			"use": "Transactional pages outside the app shell: accepting an invite, granting consent, a magic-link landing or a notice.",
 			"spec": [
 				"`<CenteredPage maxWidth=\"sm\" mainId={null}>` with a `brand` snippet holding `<strong>Acme</strong>`",
-				"`AuthCard` titled `Join Acme` (subtitle `Ana invited you to the Design workspace.`) or `Allow Notes to sign in?` with an Accept/Allow filled full-width Button and an outlined Close/Deny Button, chosen by `kind`",
+				"`AuthCard` titled `Join Acme` (subtitle `Ana invited you to the Design workspace.`) or `Allow Notes to sign in?` with a filled Accept/Allow button and an outlined one that opens or closes the full screen",
 				"A `SegmentedControl` (Invite, Consent) bound to `kind` under the card",
-				"Opened by an outlined small Button inside an overlay with `position: fixed;` and `inset: 0;`"
+				"`{#snippet page()}` is drawn in a `.window` box and, when opened, in an overlay with `position: fixed;` and `inset: 0;`"
 			],
 			"tags": [
 				"centered-page",
@@ -37923,7 +37968,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#5-000-rows-editable",
+			"demo": "https://ui.codeatlas.com.br/docs/display/data-table-large#5-000-rows-editable",
 			"needs": "@codeatlasdev/ui@5.2.0 + @tanstack/svelte-table"
 		},
 		{
@@ -40904,7 +40949,8 @@
 			"spec": [
 				"`<FloatingWindow bind:open bind:rect bind:mode title=\"Assistant\">`",
 				"Trigger is `<Button variant=\"outlined\"` that toggles between Open assistant and Hide assistant",
-				"Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys"
+				"Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys",
+				"The trigger sits in a `Card` that lists three questions"
 			],
 			"tags": [
 				"floating-window",
@@ -40939,6 +40985,7 @@
 				"cost": "css",
 				"components": [
 					"Button",
+					"Card",
 					"FloatingWindow",
 					"Text"
 				],
@@ -40963,6 +41010,7 @@
 			},
 			"components": [
 				"Button",
+				"Card",
 				"FloatingWindow",
 				"Text"
 			],
@@ -40971,6 +41019,7 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Button",
+						"Card",
 						"FloatingWindow",
 						"FloatingRect",
 						"Text"
@@ -40992,10 +41041,11 @@
 			"summary": "A full-screen print preview of a short order, with a switch that shows or hides the prices.",
 			"use": "Checking a document and choosing its options before printing it.",
 			"spec": [
-				"`<PrintViewer bind:open title=\"Order 1\">` with a `panel` and a `document` snippet",
+				"`<PrintViewer bind:open title=\"Order 4821\">` with a `panel` and a `document` snippet",
 				"The panel holds `<Switch label=\"Show prices\" bind:checked={prices} />`",
-				"The document is a heading and two lines, `Item A` and `Item B`, each with a price",
-				"Trigger is `<Button variant=\"outlined\" onclick={() => (open = true)}>` labelled Preview order"
+				"The document is a heading and two lines, `Canvas pannier` and `Full service`, each with a price",
+				"Trigger is `<Button variant=\"outlined\" onclick={() => (open = true)}>` labelled Preview order",
+				"The trigger sits in a `Card` with the order"
 			],
 			"tags": [
 				"print",
@@ -41014,8 +41064,9 @@
 				"cost": "css",
 				"components": [
 					"Button",
-					"PrintViewer",
-					"Switch"
+					"Card",
+					"Switch",
+					"PrintViewer"
 				],
 				"aliases": [
 					"print preview",
@@ -41049,6 +41100,7 @@
 			},
 			"components": [
 				"Button",
+				"Card",
 				"Switch",
 				"PrintViewer"
 			],
@@ -41057,6 +41109,7 @@
 					"from": "@codeatlasdev/ui",
 					"names": [
 						"Button",
+						"Card",
 						"Switch"
 					]
 				},
@@ -41574,7 +41627,7 @@
 				}
 			],
 			"interactive": true,
-			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#orders-list",
+			"demo": "https://ui.codeatlas.com.br/docs/display/data-table-url#orders-list",
 			"needs": "@codeatlasdev/ui@5.2.0 + @tanstack/svelte-table"
 		},
 		{
@@ -42857,6 +42910,110 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms",
+			"needs": "@codeatlasdev/ui@5.2.0"
+		},
+		{
+			"id": "5099",
+			"group": "display",
+			"page": "ai-chat",
+			"variant": "Conversation",
+			"slug": "a-conversation",
+			"title": "A conversation",
+			"description": "Approve the refund, then ask one of the suggestions.",
+			"summary": "A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word.",
+			"use": "A chat with a model that acts for the person and has to show what it did and ask first.",
+			"spec": [
+				"`ApprovalCard` holds the refund: Approve runs it, Deny leaves everything as it was",
+				"`Reasoning`, `ToolTrace` and `Sources` fold what the person does not need to read",
+				"`PromptSuggestions` and `MessageComposer` ask; `streaming` turns Send into Stop"
+			],
+			"tags": [
+				"assistant",
+				"chat",
+				"approval",
+				"streaming",
+				"ai"
+			],
+			"shape": "wide",
+			"index": {
+				"kind": "component",
+				"subtype": "display",
+				"industry": [
+					"saas"
+				],
+				"style": [
+					"default"
+				],
+				"motion": "subtle",
+				"interaction": [
+					"keyboard",
+					"press"
+				],
+				"layout": "stack",
+				"colorMode": "both",
+				"density": "regular",
+				"tech": [
+					"css"
+				],
+				"cost": "css",
+				"components": [
+					"ApprovalCard",
+					"InlineCitation",
+					"MessageBubble",
+					"MessageComposer",
+					"MessageFeedback",
+					"PromptSuggestions",
+					"Reasoning",
+					"Sources",
+					"ToolTrace"
+				],
+				"aliases": [
+					"ai assistant",
+					"chatbot",
+					"agent chat",
+					"copilot"
+				],
+				"related": [
+					"5047"
+				],
+				"a11y": {
+					"reducedMotion": true,
+					"keyboard": true
+				},
+				"added": "2026-12-23",
+				"review": {
+					"industry": "pending"
+				}
+			},
+			"components": [
+				"ApprovalCard",
+				"InlineCitation",
+				"MessageBubble",
+				"MessageComposer",
+				"MessageFeedback",
+				"PromptSuggestions",
+				"Reasoning",
+				"Sources",
+				"ToolTrace"
+			],
+			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"ApprovalCard",
+						"InlineCitation",
+						"MessageBubble",
+						"MessageComposer",
+						"MessageFeedback",
+						"PromptSuggestions",
+						"Reasoning",
+						"Sources",
+						"ToolTrace"
+					]
+				}
+			],
+			"interactive": true,
+			"demo": "https://ui.codeatlas.com.br/docs/display/ai-chat#a-conversation",
 			"needs": "@codeatlasdev/ui@5.2.0"
 		}
 	]

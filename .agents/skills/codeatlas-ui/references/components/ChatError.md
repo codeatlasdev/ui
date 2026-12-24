@@ -19,3 +19,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'id' \| 'class' \| 'role'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-chat-error` `ca-chat-error__text`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-chat-error-text-min-width`: `12rem`, min-inline-size of `.ca-chat-error__text`
+
+Tokens: `--ca-chat-error-text-min-width`

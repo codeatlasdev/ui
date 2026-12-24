@@ -355,7 +355,7 @@
     padding: var(--ca-space-2) var(--ca-space-3);
     color: var(--ca-text-primary);
     font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1));
-    line-height: 1.6;
+    line-height: var(--ca-line-height-prose);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -370,18 +370,18 @@
     border-radius: var(--ca-radius-pill);
     background: color-mix(in oklab, var(--ca-brand-main) 10%, transparent);
     color: var(--ca-brand-text);
-    font-size: 0.92em;
+    font-size: var(--ca-rte-variable-font-size, 0.92em);
   }
-  .ca-rte__input :global(.ca-rte__variable)::before { content: '{{'; opacity: 0.6; }
-  .ca-rte__input :global(.ca-rte__variable)::after { content: '}}'; opacity: 0.6; }
+  .ca-rte__input :global(.ca-rte__variable)::before { content: '{{'; opacity: var(--ca-rte-variable-opacity, 0.6); }
+  .ca-rte__input :global(.ca-rte__variable)::after { content: '}}'; opacity: var(--ca-rte-variable-opacity, 0.6); }
   .ca-rte__list {
     position: absolute;
     z-index: var(--ca-z-dropdown);
     inset-inline-start: var(--ca-rte-x);
     top: var(--ca-rte-y);
-    min-width: 14rem;
+    min-width: var(--ca-rte-list-min-width, 14rem);
     max-width: 100%;
-    max-height: 14rem;
+    max-height: var(--ca-rte-list-max-height, 14rem);
     margin: var(--ca-space-1) 0 0;
     padding: var(--ca-space-1);
     overflow-y: auto;

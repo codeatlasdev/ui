@@ -25,8 +25,13 @@ Parts: `ca-nav-progress__bar`
 
 Internal (may change in any release): `ca-nav-progress`
 
-Variables: `--ca-nav-progress-fade` `--ca-nav-progress-value`
+Variables: `--ca-nav-progress-fade`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-nav-progress-bar-opacity`: `0.6`, opacity of `.ca-nav-progress__bar`
+- `--ca-nav-progress-value`: `0`, inline-size of `.ca-nav-progress[data-mode='determinate'] .ca-nav-progress__bar`
 
 Data attributes: `data-ca-perf` (`low`), `data-mode` (`determinate`), `data-phase` (`fade`)
 
-Tokens: `--ca-nav-progress-value`
+Tokens: `--ca-nav-progress-bar-opacity` `--ca-nav-progress-value`

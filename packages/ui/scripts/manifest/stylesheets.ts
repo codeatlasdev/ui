@@ -5,6 +5,7 @@ import { extractClasses, INTERNAL_CLASS } from "./classes.ts";
 import { LIB, PKG, ROOT } from "./paths.ts";
 import { extractDataAttributes, type ManifestDataAttribute, type ManifestPart } from "./styling.ts";
 import { buildTokens } from "./tokens.ts";
+import { describeVariables } from "./variable-docs.ts";
 
 export interface ManifestStylesheet {
 	/** `styles/prose.css`. */
@@ -17,6 +18,7 @@ export interface ManifestStylesheet {
 	 * Public theme tokens are left out: `tokens.json` documents them.
 	 */
 	variables: string[];
+	about: Record<string, string>;
 	/** The `data-*` hooks it selects on, with the values it styles. */
 	data: ManifestDataAttribute[];
 }
@@ -64,15 +66,17 @@ export function stylesheetParts(owned: ReadonlySet<string>): ManifestStylesheet[
 		const bundled = core.includes(`'./${file}'`);
 		if (!bundled && !exported.has(`./${sheet}`))
 			throw new Error(`${sheet} defines classes but no export or core.css import ships it`);
+		const variables = sheetVariables(
+			css,
+			parts.map((p) => p.name),
+			tokens
+		);
 		out.push({
 			name: sheet,
 			import: `${PKG}/${bundled ? "styles/global.css" : sheet}`,
 			parts,
-			variables: sheetVariables(
-				css,
-				parts.map((p) => p.name),
-				tokens
-			),
+			variables,
+			about: describeVariables(css, "", variables),
 			data: extractDataAttributes(css),
 		});
 	}

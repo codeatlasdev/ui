@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import PerKind from "~/demos/display/icon-tile/PerKind.svelte";
 import PerKindSrc from "~/demos/display/icon-tile/PerKind.svelte?raw";
 
+<Demo title="One colour per kind" description={"`catTones` gives each kind a tone, and the badge repeats it."} src={PerKindSrc}><PerKind client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { IconTile, catTones } from "@codeatlasdev/ui";
@@ -20,8 +24,6 @@ import PerKindSrc from "~/demos/display/icon-tile/PerKind.svelte?raw";
 ```
 
 It heads a row, a card or a title where there is no picture. A person is an [Avatar](/docs/display/avatar/), a product or a place is an [Image](/docs/display/image/).
-
-<Demo title="One colour per kind" description={"`catTones` gives each kind a tone, and the badge repeats it."} src={PerKindSrc}><PerKind client:visible /></Demo>
 
 ## A colour per kind
 

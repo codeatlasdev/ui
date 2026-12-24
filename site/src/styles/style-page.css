@@ -1,0 +1,39 @@
+/* A design style page (/styles/<id>/). */
+.sx {
+	--sx-measure: 53ch;
+	max-inline-size: var(--lp-max);
+	margin-inline: auto;
+	padding: var(--ca-space-6) var(--lp-gutter) var(--ca-space-16);
+	display: grid;
+	gap: var(--ca-space-8);
+	outline: none;
+}
+.sx__head h1 { margin: 0; }
+.sx__crumb { margin: 0 0 var(--ca-space-2); }
+.sx__lead { max-inline-size: var(--ca-measure); font-size: var(--ca-font-size-lg); color: var(--ca-text-body); }
+.sx__meta, .sx__note { color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+.sx__sec, .sx__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-3); }
+.sx__sec > h2 { margin: 0; }
+.sx__body p { max-inline-size: var(--sx-measure); margin: 0; }
+.sx__body > p, .sx__cols p { font-size: 1.0625rem; }
+/* The title beside its section, and text in two columns: together they fill the page. */
+@media (min-width: 900px) {
+	.sx { gap: var(--ca-space-16); }
+	.sx__sec { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--ca-space-10); }
+	.sx__cols, .sx__traits, .sx .refs__list, .sx .limits__body ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sx__cols { display: grid; gap: var(--ca-space-6) var(--ca-space-10); }
+.sx__traits, .sx .refs__list, .sx .limits__body ul { display: grid; gap: var(--ca-space-4) var(--ca-space-10); margin: 0; }
+.sx .limits__body :is(p, li) { max-inline-size: var(--sx-measure); }
+.sx__trait { display: grid; align-content: start; gap: var(--ca-space-1); padding-block-end: var(--ca-space-4); border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
+.sx__trait dt { font-weight: var(--ca-font-weight-semibold); text-transform: var(--ca-label-case); letter-spacing: var(--ca-label-tracking); font-size: var(--ca-font-size-label); }
+.sx__trait dd { margin: 0; max-inline-size: var(--ca-measure); }
+.sx__trait p { margin: 0 0 var(--ca-space-2); }
+.sx__tokens { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); display: flex; flex-wrap: wrap; gap: var(--ca-space-1) var(--ca-space-2); }
+.sx__dd { display: grid; gap: var(--ca-space-5); }
+@media (min-width: 900px) { .sx__dd { grid-template-columns: 1fr 1fr; } }
+.sx__dd h3 { margin: 0 0 var(--ca-space-2); }
+.sx__dd ul, .sx__fitlist { margin: 0; padding-inline-start: var(--ca-space-5); display: grid; gap: var(--ca-space-2); }
+.sx__knobs summary { inline-size: fit-content; padding-block: var(--ca-space-3); }
+.sx__more ul { display: flex; flex-wrap: wrap; gap: var(--ca-space-2) var(--ca-space-5); padding: 0; list-style: none; }
+.sx__more a { display: inline-flex; align-items: center; min-block-size: var(--ca-touch-target); }

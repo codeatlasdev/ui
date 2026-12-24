@@ -13,6 +13,10 @@ import TotalsSrc from "~/demos/display/kanban/Totals.svelte?raw";
 import DealsPage from "~/demos/display/kanban/DealsPage.svelte";
 import DealsPageSrc from "~/demos/display/kanban/DealsPage.svelte?raw";
 
+<Demo title="Leads pipeline" description="Drag a card to another column, lift it with Space and move it with the arrows, or use the menu on the card. Scroll the New column to load more. Narrow the window below 600px for the tab strip." src={PipelineSrc}><Pipeline client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Kanban } from "@codeatlasdev/ui";
@@ -39,8 +43,6 @@ A plain wrapper with a scoped class is enough, no `:global` needed:
   .board { display: flex; height: 28rem; }
 </style>
 ```
-
-<Demo title="Leads pipeline" description="Drag a card to another column, lift it with Space and move it with the arrows, or use the menu on the card. Scroll the New column to load more. Narrow the window below 600px for the tab strip." src={PipelineSrc}><Pipeline client:visible /></Demo>
 
 ## Column summary
 

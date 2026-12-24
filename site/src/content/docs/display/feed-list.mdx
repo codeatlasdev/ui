@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Conversations from "~/demos/display/feed-list/Conversations.svelte";
 import ConversationsSrc from "~/demos/display/feed-list/Conversations.svelte?raw";
 
+<Demo title="Conversation list" description="Fills its pane, one row selected, older chats at the end. Arrows move, Enter opens, typing a name jumps to it." src={ConversationsSrc}><Conversations client:visible /></Demo>
+
+## Usage
+
 `LiveList` follows a stream down. `FeedList` is the other shape: a social or team feed with the newest item at the top, where an arrival must never push what the reader is looking at.
 
 ```svelte
@@ -72,8 +76,6 @@ A conversation list is newest-first and pages like a feed, but it is a selection
   {/snippet}
 </FeedList>
 ```
-
-<Demo title="Conversation list" description="Fills its pane, one row selected, older chats at the end. Arrows move, Enter opens, typing a name jumps to it." src={ConversationsSrc}><Conversations client:visible /></Demo>
 
 [`ConversationItem`](/docs/display/conversation-item/) draws only the row here: inside an option it is no button and no link, so leave out its `href`, `onclick` and `active`. In a row of your own, `data-ca-typeahead` on the name makes typeahead read that text instead of the whole row.
 

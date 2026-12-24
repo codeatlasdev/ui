@@ -1,6 +1,7 @@
 ---
 title: Dialog
-description: A second-layer modal. The overlay blurs the page while the panel uses a solid surface.
+description: A modal window for one question or one short task. The keyboard stays inside it until it closes.
+keywords: ["modal", "popup"]
 group: Feedback
 order: 1
 ---
@@ -19,6 +20,14 @@ import SplitSrc from "~/demos/feedback/dialog/Split.svelte?raw";
 import SplitConfigured from "~/demos/feedback/dialog/SplitConfigured.svelte";
 import SplitConfiguredSrc from "~/demos/feedback/dialog/SplitConfigured.svelte?raw";
 
+<Demo title="Confirmation" description="The destructive confirm and cancel pattern." src={ConfirmationSrc}><Confirmation client:visible /></Demo>
+
+## Usage
+
+A dialog is a window over the page that holds focus until it closes.
+
+Use it for a short task that interrupts the page. For a yes or no the user must answer use [AlertDialog](/docs/feedback/alert-dialog/). On phones prefer [Sheet](/docs/feedback/sheet/). For a side panel use [Drawer](/docs/feedback/drawer/).
+
 ```svelte
 <script>
   import { Dialog, Button } from "@codeatlasdev/ui";
@@ -33,7 +42,26 @@ import SplitConfiguredSrc from "~/demos/feedback/dialog/SplitConfigured.svelte?r
 </Dialog>
 ```
 
-**Submitting a form from the footer.** The `actions` footer sits outside the dialog body, so a submit button there is not inside your `<form>`. Give the form an `id` and name it on the button with `form`: Enter in a field and the button then both submit it, with no `onclick` that repeats the handler.
+## Rules
+
+- Give it a `title`. It is the name screen readers hear.
+- Put the buttons in `actions`, the main one last.
+- For a form, give it an `id` and name it on the submit button with `form`.
+- Do not set a `z-index`. A layer opened later is on top.
+- After saving, set `open = false`. No need to wait for the animation.
+
+<Demo title="Info" description="Informational content with a single action." src={InfoSrc}><Info client:visible /></Demo>
+<Demo title="Form" description="A dialog holding a form, at the md size." src={FormSrc}><Form client:visible /></Demo>
+<Demo title="Chromeless" description="No header, description or actions, and the body has no padding. The title becomes the visually hidden accessible name." src={ChromelessSrc}><Chromeless client:visible /></Demo>
+<Demo title="Split" description='size="split" is 1100 by 720 with two columns from the md breakpoint (900px) and a single column below it. Combine it with chromeless.' src={SplitSrc}><Split client:visible /></Demo>
+
+**Size and columns.** `splitSize={{ width, height }}` takes any CSS length (`min(66vw, 80rem)`), `splitColumns="2fr 3fr"` sets the column ratio and `fullscreenBelow="sm"` (600px) or `"md"` (900px) makes the dialog exactly the viewport (`--ca-vh`) with square corners and the safe-area inset as padding. The props set the tokens `--ca-dialog-split-width`, `--ca-dialog-split-height` and `--ca-dialog-split-columns`, so a `style` or class on an ancestor works too. Defaults are unchanged. Do not write selectors against `.ca-dialog--split` or `.ca-dialog__body`.
+
+<Demo title="Configured split" description='splitSize, splitColumns and fullscreenBelow="sm": 66vw by 88svh, 2fr/3fr, full screen on phones.' src={SplitConfiguredSrc}><SplitConfigured client:visible /></Demo>
+
+## Submit a form from the footer
+
+The `actions` footer sits outside the dialog body, so a submit button there is not inside your `<form>`. Give the form an `id` and name it on the button with `form`: Enter in a field and the button then both submit it, with no `onclick` that repeats the handler.
 
 ```svelte
 <script>
@@ -53,17 +81,9 @@ import SplitConfiguredSrc from "~/demos/feedback/dialog/SplitConfigured.svelte?r
 </Dialog>
 ```
 
-The dialog renders a native modal `<dialog>` opened with `showModal()`: the page behind is inert, focus is trapped, scrolling is locked and Escape closes it. It opens with focus on the panel, as `Sheet` and `Drawer` do: Tab reaches the close button first, a tap leaves no focus ring on it, and a field marked `{@attach autofocus()}` (or `autofocus`) takes focus instead. Clicking the overlay closes it too. For decisions that need an explicit answer use [AlertDialog](/docs/feedback/alert-dialog/). On phones, prefer [Sheet](/docs/feedback/sheet/) for bottom-anchored content.
+## Focus, Escape and the page behind
 
-<Demo title="Confirmation" description="The destructive confirm and cancel pattern." src={ConfirmationSrc}><Confirmation client:visible /></Demo>
-<Demo title="Info" description="Informational content with a single action." src={InfoSrc}><Info client:visible /></Demo>
-<Demo title="Form" description="A dialog holding a form, at the md size." src={FormSrc}><Form client:visible /></Demo>
-<Demo title="Chromeless" description="No header, description or actions, and the body has no padding. The title becomes the visually hidden accessible name." src={ChromelessSrc}><Chromeless client:visible /></Demo>
-<Demo title="Split" description='size="split" is 1100 by 720 with two columns from the md breakpoint (900px) and a single column below it. Combine it with chromeless.' src={SplitSrc}><Split client:visible /></Demo>
-
-**Configure the split: `splitSize`, `splitColumns`, `fullscreenBelow`.** `splitSize={{ width, height }}` takes any CSS length (`min(66vw, 80rem)`), `splitColumns="2fr 3fr"` sets the column ratio and `fullscreenBelow="sm"` (600px) or `"md"` (900px) makes the dialog exactly the viewport (`--ca-vh`) with square corners and the safe-area inset as padding. The props set the tokens `--ca-dialog-split-width`, `--ca-dialog-split-height` and `--ca-dialog-split-columns`, so a `style` or class on an ancestor works too. Defaults are unchanged. Do not write selectors against `.ca-dialog--split` or `.ca-dialog__body`.
-
-<Demo title="Configured split" description='splitSize, splitColumns and fullscreenBelow="sm": 66vw by 88svh, 2fr/3fr, full screen on phones.' src={SplitConfiguredSrc}><SplitConfigured client:visible /></Demo>
+The dialog renders a native modal `<dialog>` opened with `showModal()`: the page behind is inert, focus is trapped, scrolling is locked and Escape closes it. It opens with focus on the panel, as `Sheet` and `Drawer` do: Tab reaches the close button first, a tap leaves no focus ring on it, and a field marked `{@attach autofocus()}` (or `autofocus`) takes focus instead. Clicking the overlay closes it too.
 
 ## A sheet on phones
 
@@ -164,4 +184,3 @@ const stop = onLayerChange((change: LayerChange) => {
 ```
 
 The same signal is a `layerchange` `CustomEvent` on `document`, with the detail as `event.detail`. `LayerChange` is `{ layers: LayerInfo[]; count: number; modal: boolean }`, where `modal` is true while at least one modal layer is open. `LayerKind` is `"modal"` for Dialog, AlertDialog, Drawer and Sheet, `"popover"` for menus and popovers, and `"hint"` for tooltips. All three types are exported from `@codeatlasdev/ui`.
-

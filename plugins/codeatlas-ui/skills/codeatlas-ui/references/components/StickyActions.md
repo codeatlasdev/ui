@@ -19,6 +19,9 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-sticky-actions` `ca-sticky-actions--end` `ca-sticky-actions--stretch` `ca-sticky-actions__inner`
 
-Variables: `--ca-sticky-clear` `--ca-sticky-room`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-sticky-clear`: `0px`, bottom of `.ca-sticky-actions`
+- `--ca-sticky-room`: `var(--ca-page-px-sm)`, margin of `.ca-sticky-actions`
 
 Data attributes: `data-layout` (`desktop` `mobile`)

@@ -1,22 +1,25 @@
 ---
 title: DataTable
 description: "Table with search, sorting, pagination, column visibility, row groups, resizable columns, drag-to-reorder rows, windowed rows, in-place cell editing and interactive cells, built on TanStack Table."
+keywords: ["table", "data table", "data grid"]
 group: Display
 order: 7
 ---
 import Demo from "~/components/docs/Demo.astro";
-import CodeGroup from "~/components/docs/CodeGroup.astro";
-import Props from "~/components/docs/Props.astro";
-import Orders from "~/demos/display/data-table/Orders.svelte";
-import OrdersSrc from "~/demos/display/data-table/Orders.svelte?raw";
 import Simple from "~/demos/display/data-table/Simple.svelte";
 import SimpleSrc from "~/demos/display/data-table/Simple.svelte?raw";
 import Controlled from "~/demos/display/data-table/Controlled.svelte";
 import ControlledSrc from "~/demos/display/data-table/Controlled.svelte?raw";
-import Groups from "~/demos/display/data-table/Groups.svelte";
-import GroupsSrc from "~/demos/display/data-table/Groups.svelte?raw";
-import Large from "~/demos/display/data-table/Large.svelte";
-import LargeSrc from "~/demos/display/data-table/Large.svelte?raw";
+import CodeGroup from "~/components/docs/CodeGroup.astro";
+import Props from "~/components/docs/Props.astro";
+
+<Demo title="Simple mode" description={"Pass `columns` and `data`. Search, sort and pagination are managed automatically."} src={SimpleSrc}><Simple client:visible /></Demo>
+
+## Usage
+
+A data table shows records with search, sorting, pages and row actions.
+
+Use it when people search, sort or act on rows. For a few fixed rows use [Table](/docs/display/table/). For cells edited like a spreadsheet use [SpreadsheetGrid](/docs/display/spreadsheet-grid/). For a simple list of records use [RecordList](/docs/layout/record-list/).
 
 DataTable lives in its own entry point so that TanStack Table stays out of bundles that do not need it. Install the optional peer first.
 
@@ -37,71 +40,21 @@ DataTable lives in its own entry point so that TanStack Table stays out of bundl
 <DataTable {columns} data={users} />
 ```
 
+## Rules
+
+- Set `rowId` when rows can be selected, moved or edited.
+- For server data, pass search, page and sort with their handlers, plus `total`.
+- The table never changes `data`. Apply moves and edits yourself.
+- Set `meta.label` on a column whose header is not plain text.
+- Restyle with `--ca-datatable-*` variables, not `ca-*` selectors.
+
+## Local or server data
+
 There are two modes. In simple mode you pass `columns` and `data` and the table searches, sorts and paginates locally. In controlled mode you pass `globalFilter`, `pagination` and `sorting` together with their change handlers, and feed it one page of data plus `total`, which is what you want for server-side data.
 
-<Demo title="Simple mode" description={"Pass `columns` and `data`. Search, sort and pagination are managed automatically."} src={SimpleSrc}><Simple client:visible /></Demo>
 <Demo title="Controlled mode" description={"Own the state to drive server-side filtering, sorting and pagination."} src={ControlledSrc}><Controlled client:visible /></Demo>
 
-## Groups, resize, reorder and interactive cells
-
-Four options turn the table into a backlog or board in table form. They are independent: use any of them alone.
-
-- **Row groups.** `groupBy={(row) => row.sprint}` renders one `<tbody>` per key, in first-appearance order, each with a header row. The header is a button with `aria-expanded` that collapses its rows; `groupLabel` replaces its content.
-- **Column resize.** Set `meta: { resizable: true }` on a column, with `size`, `minSize` and `maxSize` on the definition. The header gets a handle that follows the window splitter pattern: drag it with a mouse, pen or finger, or focus it and press the arrow keys (10px, 40px with Shift), Home (minimum), End (maximum) and Enter (reset). Double click resets too. Once a column is resizable the table uses a fixed layout and scrolls sideways when its columns are wider than the container.
-- **Row reorder.** `onReorder` adds a drag grip to every row, built on the [drag and drop primitive](/docs/foundation/drag-and-drop/): mouse, touch (press and hold) and keyboard (Space lifts, arrows move, Enter drops, Escape cancels), announced to screen readers. Groups exchange rows. `DataTable` never changes `data`: the handler gets `{ id, from, to }` with `{ group, index }` positions inside a group and you apply them. Give rows stable ids with `rowId`.
-- **Interactive cells.** A cell can render any component (`renderComponent(Button, …)`, menus, inline editors). A click on a link, button, input or other control inside a cell does not reach `onRowClick`; mark any other element with `data-no-row-click` to opt it out too.
-
-## Scrolling, keyboard, loading and empty states
-
-- **Sticky header and pinned columns.** The header row sticks to the top of the table's own scroll region (`stickyHeader`, on by default; `false` lets it scroll away). `pinFirstColumn` keeps the first column (after the drag grip) at the left edge while the table scrolls sideways, and `rowActions` (below) adds a last column, pinned to the right, whose cells never reach `onRowClick`. Pinned cells are opaque, so scrolled content passes under them. The region scrolls on its own only when something bounds its height: `maxHeight="max(24rem, 100dvh - 17rem)"` (any CSS length), or a parent of fixed height. Without either the table grows with its rows and adds no inner scroll.
-- **Keyboard and pointer.** With `onRowClick`, every row is a tab stop and Enter or Space opens it (Space does not scroll the page); a key pressed on a control inside the row stays with the control. `rowLabel` names the row for screen readers (`(row) => row.name`), also in its actions menu, sheet, drag grip and checkbox. `onRowIntent` fires once each time the pointer enters a row, and on touch before the tap: use it to prefetch what the row opens. The scroll region is a named region that joins the tab order only while it overflows, so a keyboard user can scroll a wide table.
-- **Row actions.** `rowActions={(row) => actions}` returns `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }` per row. Every visible action is in a menu button that is always shown (the menu scrolls inside its panel when it is long); `primary` ones are also shortcuts that appear on row hover and keyboard focus, and are always visible on touch screens and cards. `hidden` leaves an action out of both, so you can decide per row. An action with `confirm: { title, description, confirmLabel? }` opens one confirmation dialog shared by the whole table; cancelling runs nothing. `rowActionsCell` renders your own content in the same column, before the menu.
-- **Phones.** Below `md` (900px) each row is a card instead of a table row, and every column is on it: no cell is clipped and the page never scrolls sideways. A column's `meta.mobile` is its role: `title` (the heading; the first column by default), `subtitle` (a line under it), `meta` (a value labelled with its column header; the default) or `hidden`. Up to three metas show on the card (`cardMetaLimit` changes that); the rest are in a "more" disclosure on the same card, never dropped. A switch, button or link inside a cell works without opening the row, a tap elsewhere calls `onRowClick`, and a long press opens a sheet with the row's actions. A select replaces the header row for sorting. `mobileLayout="table"` keeps the scrolling table. The first render, on the server too, is the table; the cards replace it after mount.
-- **Density and remembered columns.** `density="compact"` (bindable) tightens the rows and adds a toggle to the toolbar. `persistKey="clients"` stores the density and the hidden columns of that table in `localStorage` (`ca.datatable.clients`, restored after mount so the server markup never differs); the key must be unique per table. Without `persistKey` nothing is written. When storage is blocked the change lasts until the page reloads and nothing throws.
-- **Loading and refreshing.** Pass the query behind the rows (`query={orders}`, a TanStack Query result) or the two flags yourself. `loading` means the rows asked for are not here: with none on screen, one page of placeholder rows with the same box as loaded rows; with the previous page still shown (`isPlaceholderData`), `aria-busy` and a thin bar. `refreshing` means the rows on screen are being fetched again: the bar appears after 400 ms (`--ca-datatable-busy-delay`) and nothing else changes. Rows are never dimmed. A query that failed with no rows shows `QueryError` with a retry that calls `refetch`; with rows on screen they stay. In development the table warns when a refetch of the same sort, page and search returns the same ids in a new order: add a unique last key to the `ORDER BY`.
-- **Empty states.** A table with no records and no filter says "No records" (`labels.noRecords`, `labels.noRecordsSub`), not "no results". `onClearFilters` turns the empty state's button into "Clear filters": it clears the search and then calls your handler, where you reset your facets and `hasActiveFilters`. Without it the button clears only the search.
-
-```svelte
-<script lang="ts">
-  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  type Client = { id: string; name: string };
-  let { clients, loading, open, remove, preload }: {
-    clients: Client[];
-    loading: boolean;
-    open: (c: Client) => void;
-    remove: (c: Client) => void;
-    preload: (c: Client) => void;
-  } = $props();
-
-  const col = createCaColumnHelper<Client>();
-  const columns = col.columns([col.accessor("name", { header: "Name", meta: { label: "Name" } })]);
-</script>
-
-<DataTable
-  {columns}
-  data={clients}
-  {loading}
-  pinFirstColumn
-  rowActions={(c) => [
-    { label: "Edit", primary: true, onSelect: () => open(c) },
-    {
-      label: "Delete",
-      destructive: true,
-      confirm: { title: `Delete ${c.name}?`, description: "This cannot be undone." },
-      onSelect: () => remove(c),
-    },
-  ]}
-  persistKey="clients"
-  maxHeight="max(24rem, 100dvh - 17rem)"
-  onRowClick={open}
-  onRowIntent={preload}
-  rowLabel={(c) => c.name}
-/>
-```
-
-Only the current page is in the DOM, so a table of thousands of rows stays fast with pages: raise `pageSize` (simple mode) or page on the server (controlled mode). To scroll them instead of paging, use `virtualize` (next section).
-
-<Demo title="Groups" description={"Collapsible sprints, a resizable Task column, rows that move between sprints by drag or keyboard, and a Button inside a cell."} src={GroupsSrc}><Groups client:visible /></Demo>
+Pass the query behind the rows as `query` to get placeholder rows, a busy bar and a retry: see [loading and empty states](/docs/display/data-table-states/#loading-and-refreshing). To keep page, sort and filters in the URL, see [list screens](/docs/display/data-table-url/#a-server-list-in-the-url).
 
 <Props for="DataTable" rows={[
   { name: "columns", type: "ColumnDef[]", description: "Column definitions created with `createCaColumnHelper`. Required." },
@@ -113,290 +66,22 @@ Only the current page is in the DOM, so a table of thousands of rows stays fast 
   { name: "onPaginationChange", type: "(v: Updater<PaginationState>) => void", default: "undefined", description: "Called when the page or page size changes." },
   { name: "sorting", type: "SortingState", default: "undefined", description: "Controlled sorting, `[{ id, desc }]`." },
   { name: "onSortingChange", type: "(v: Updater<SortingState>) => void", default: "undefined", description: "Called when the user clicks a column header." },
-  { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch?, noRecords?, noRecordsSub?, clearFilters?, actions? }", default: "undefined", description: "Overrides the strings of the empty states and of the actions column header." },
-  { name: "sortableHeaders", type: "boolean", default: "false", description: "Every string header of a sortable column is its sort button." },
-  { name: "emptyCell", type: "string", default: "''", description: "What an empty value shows in a column without its own `cell`." },
-  { name: "mobileSort", type: "boolean", default: "true", description: "The sort select above phone cards." },
-  { name: "stickyHeader", type: "boolean", default: "true", description: "Keeps the header row at the top of the scroll region while the body scrolls." },
-  { name: "pinFirstColumn", type: "boolean", default: "false", description: "Pins the first column, after the drag grip, to the left while the table scrolls sideways." },
-  { name: "rowActions", type: "(row: TData) => DataTableRowAction[]", default: "undefined", description: "Actions of a row: `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }`. Adds a pinned last column with a menu button, hover and focus shortcuts for `primary` ones, and one shared confirmation dialog. Clicks inside it never reach `onRowClick`." },
-  { name: "rowActionsCell", type: "Snippet<[row: TData]>", default: "undefined", description: "Your own content in the actions column, before the menu." },
-  { name: "density", type: "'default' | 'compact'", default: "undefined", description: "Row height, bindable. Setting it (or `persistKey`) adds a density toggle to the toolbar." },
-  { name: "persistKey", type: "string", default: "undefined", description: "Remembers the density and the hidden columns of this table in `localStorage`. Unique per table; without it nothing is stored; blocked storage is ignored." },
-  { name: "mobileLayout", type: "'cards' | 'table'", default: "'cards'", description: "Below `md` a row is a card with every column (see `meta.mobile`); `'table'` keeps the scrolling table." },
-  { name: "cardMetaLimit", type: "number", default: "3", description: "Metas shown on a phone card before the rest go into its \"more\" disclosure." },
-  { name: "maxHeight", type: "string", default: "undefined", description: "CSS length that bounds the scroll region, such as `max(24rem, 100dvh - 17rem)`. Without it the table grows with its rows." },
-  { name: "onRowIntent", type: "(row: TData) => void", default: "undefined", description: "Called once each time the pointer enters a row, and before a tap on touch. Use it to prefetch." },
-  { name: "rowLabel", type: "(row: TData) => string", default: "undefined", description: "Name of a row, such as `Ana`: of the clickable row, its actions menu and sheet, drag grip and checkbox. Without it those use the `mobile: 'title'` column, else the first cell with text." },
-  { name: "onClearFilters", type: "() => void", default: "undefined", description: "Makes the empty state's button a Clear filters button that clears the search and runs this handler." },
   { name: "searchPlaceholder", type: "string", default: "undefined", description: "Placeholder of the search input." },
   { name: "query", type: "{ isPending, isFetching, isPlaceholderData?, isError?, refetch? }", default: "undefined", description: "The query behind `data`: sets `loading` and `refreshing`." },
   { name: "loading", type: "boolean", default: "query.isPending", description: "The rows asked for are not here: placeholder rows, or `aria-busy` and a bar over the previous ones." },
-  { name: "refreshing", type: "boolean", default: "query.isFetching", description: "A background fetch of the rows on screen: a thin bar after 400 ms, no dimming." },
-  { name: "isLoading", type: "boolean", default: "undefined", description: "Deprecated. Without rows it is `loading`, with rows `refreshing`." },
-  { name: "isExporting", type: "boolean", default: "undefined", description: "Shows the export button as busy." },
-  { name: "onExport", type: "() => void", default: "undefined", description: "Enables the export button in the toolbar." },
   { name: "onRowClick", type: "(row: TData) => void", default: "undefined", description: "Called when a row is clicked, or when Enter or Space is pressed on it; rows become tab stops. Clicks on a control inside a cell (link, button, input, `data-no-row-click`) are ignored." },
-  { name: "rowAttributes", type: "(row: TData) => HTMLAttributes<HTMLElement>", default: "undefined", description: "Attributes of each row and phone card, such as `data-*`, `draggable` or handlers. The table's own attributes win; `class` joins and both handlers run." },
   { name: "rowId", type: "(row: TData) => string", default: "undefined", description: "Stable id of a row. Defaults to its index; set it when you use `onReorder` or selection." },
-  { name: "selected", type: "string[]", default: "undefined", description: "Ids of the selected rows, bindable. An array adds the checkboxes. Needs `rowId`." },
-  { name: "bulkActions", type: "(ids: string[]) => DataTableRowAction[]", default: "undefined", description: "Actions on the selected rows, shown in the selection bar. Same shape as `rowActions`; adds the checkboxes. Needs `rowId`." },
-  { name: "groupBy", type: "(row: TData) => string", default: "undefined", description: "Rows with the same key share a collapsible `<tbody>`, in first-appearance order." },
-  { name: "groupLabel", type: "Snippet<[{ group: string; count: number }]>", default: "undefined", description: "Custom content of a group header button." },
-  { name: "onReorder", type: "(e: DataTableReorderEvent) => void", default: "undefined", description: "Shows a drag grip on every row and reports `{ id, from, to }` with `{ group, index }` positions. You apply the move to `data`." },
-  { name: "virtualize", type: "boolean", default: "false", description: "Renders only the rows in view, with spacer rows for the rest. Simple mode drops the pages and scrolls every row; controlled mode windows each page. The region is bounded by `maxHeight` (default `min(32rem, 70dvh)`). Ignored with `groupBy`, `onReorder` and on phone cards." },
-  { name: "onCellEdit", type: "(e: DataTableCellEdit<TData>) => void | string | Promise<void | string>", default: "undefined", description: "Makes the columns with `meta.editable` editable in place and reports `{ row, rowId, column, value, previous }`. Apply it to `data` yourself. A returned string refuses the value and keeps the field open." },
   { name: "pageSize", type: "number", default: "10", description: "Rows per page in simple mode." },
-  { name: "pageSizes", type: "number[]", default: "[10, 20, 50, 100]", description: "Choices of the rows-per-page select. The current size is added when missing." },
-  { name: "hasActiveFilters", type: "boolean", default: "undefined", description: "Treats the table as filtered: the empty state reports no results instead of showing `emptyState`." },
-  { name: "emptyState", type: "Snippet", default: "undefined", description: "Custom content shown when there is no data and no active filter." },
   { name: "children", type: "Snippet", default: "undefined", description: "Filter chips such as `DataTableFacetedFilter`, rendered in the toolbar." },
-  { name: "class", type: "string", default: "''", description: "Extra class names on the wrapper." },
 ]} />
 
-## A list screen: sort headers, numbers and totals
+## More on DataTable
 
-`sortableHeaders` makes every string `header` of a sortable column its sort button. `meta: { align: "end" }` puts a column's header, cells, footer and card value at the end. A column with a `footer` draws a totals row, listed under the cards on a phone; with server paging, pass the totals your server computed.
-
-```svelte
-<script lang="ts">
-  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  type Order = { customer: string; total: number };
-  let { orders, sum }: { orders: Order[]; sum: string } = $props();
-  const col = createCaColumnHelper<Order>();
-  const columns = $derived(col.columns([
-    col.accessor("customer", { header: "Customer", footer: "Total" }),
-    col.accessor("total", { header: "Value", meta: { align: "end" }, footer: sum }),
-  ]));
-</script>
-
-<DataTable {columns} data={orders} sortableHeaders />
-```
-
-## A server list in the URL
-
-`useTableState` keeps page, page size, sort, search and filters of a server-paged table in the URL. Spread `table.props` on `DataTable` and send `table.input` to the query; a new sort, search or filter returns to the first page, and `search` follows the field 300 ms after typing stops. In SvelteKit pass `adapter: kitUrl`.
-
-Links saved before the screen used it keep working with `legacy`: name the old params and say what they meant. The next change writes the new ones and drops them.
-
-```svelte
-<script lang="ts">
-  import { useTableState } from "@codeatlasdev/ui/table";
-
-  // Old links carried every filter in one JSON param, and quoted a search like "1234".
-  const table = useTableState({
-    filters: ["status"],
-    legacy: {
-      params: ["filters", "search"],
-      read: (p) => {
-        const text = p.get("search") ?? "";
-        return {
-          filters: JSON.parse(p.get("filters") ?? "{}"),
-          search: text.startsWith('"') ? JSON.parse(text) : text || undefined,
-        };
-      },
-    },
-  });
-</script>
-```
-
-<Demo title="Orders list" description="URL state, filters, selection, side panel, background refetch and totals." src={OrdersSrc}><Orders client:visible /></Demo>
-
-## List details
-
-An empty value (null, undefined or `""`) in a column without its own `cell` is blank; `emptyCell="—"` shows it as a muted dash, read as "No value". `labels.total` writes the count beside the page number, `labels.error` the title of a failed load, and `mobileSort={false}` leaves the sort select off phone cards. The search box is outlined while it filters (`--ca-datatable-search-active-border`).
-
-```svelte
-<script lang="ts">
-  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  type Order = { note: string | null };
-  let { orders }: { orders: Order[] } = $props();
-  const col = createCaColumnHelper<Order>();
-  const columns = col.columns([col.accessor("note", { header: "Note" })]);
-</script>
-
-<DataTable {columns} data={orders} mobileSort={false}
-  labels={{ total: (n) => `${n} records`, error: "Orders did not load" }} />
-```
-
-## Matching a design
-
-The look is set with variables, on `:root` or on a class you pass to the table, never by overriding `ca-*` parts:
-
-```css
-.ledger {
-  --ca-datatable-head-h: 2.25rem;
-  --ca-datatable-head-font-size: var(--ca-font-size-caption);
-  --ca-datatable-head-case: none;
-  --ca-datatable-cell-p: var(--ca-space-2) var(--ca-space-3);
-}
-```
-
-All of them: `--ca-datatable-card-gap` `--ca-datatable-card-label-size` `--ca-datatable-card-p` `--ca-datatable-card-title-size` `--ca-datatable-card-title-weight` `--ca-datatable-card-value-size` `--ca-datatable-cell-p` `--ca-datatable-compact-cell-py` `--ca-datatable-compact-head-h` `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius` `--ca-datatable-count-display` `--ca-datatable-empty-bg` `--ca-datatable-empty-min-h` `--ca-datatable-font-size` `--ca-datatable-gap` `--ca-datatable-head-bg` `--ca-datatable-head-case` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-font-weight` `--ca-datatable-head-h` `--ca-datatable-head-p` `--ca-datatable-head-tracking` `--ca-datatable-no-results-gap` `--ca-datatable-no-results-icon` `--ca-datatable-no-results-icon-bg` `--ca-datatable-no-results-icon-radius` `--ca-datatable-no-results-p` `--ca-datatable-no-results-sub-size` `--ca-datatable-no-results-title-size` `--ca-datatable-page-btn-bg` `--ca-datatable-page-btn-size` `--ca-datatable-page-radius` `--ca-datatable-page-size-bg` `--ca-datatable-page-size-h` `--ca-datatable-page-size-w` `--ca-datatable-search-bg` `--ca-datatable-search-font-size` `--ca-datatable-search-h` `--ca-datatable-search-w` `--ca-datatable-sort-gap` `--ca-datatable-sort-h` `--ca-datatable-sort-idle-opacity` `--ca-datatable-sort-p` `--ca-datatable-sort-radius` `--ca-datatable-tools-display` `--ca-datatable-tools-gap`.
-
-## Selecting rows
-
-Give the table a `rowId` and either `bind:selected` (an array of ids) or `bulkActions`. Every row and phone card gets a checkbox; the header one (on cards, "Select all rows on this page") selects the current page and shows the mixed state when only part of it is selected. While something is selected, a bar below the table shows the count (also announced to screen readers), your actions and "Clear selection". On phones the bar stays at the bottom of the screen.
-
-The selection is a list of ids, so it survives paging, sorting and searching. A row that is removed from `data` leaves the selection in simple mode. In controlled mode `data` is only one page, so the ids are kept: remove them yourself after you delete rows.
-
-```svelte
-<script lang="ts">
-  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  type Client = { id: string; name: string };
-  let { clients, archive, remove }: {
-    clients: Client[];
-    archive: (ids: string[]) => void;
-    remove: (ids: string[]) => void;
-  } = $props();
-  let selected = $state<string[]>([]);
-  const col = createCaColumnHelper<Client>();
-  const columns = col.columns([col.accessor("name", { header: "Name" })]);
-</script>
-
-<DataTable
-  {columns}
-  data={clients}
-  rowId={(c) => c.id}
-  bind:selected
-  bulkActions={(ids) => [
-    { label: "Archive", onSelect: () => archive(ids) },
-    {
-      label: "Delete",
-      destructive: true,
-      confirm: { title: "Delete the selected clients?", description: "This cannot be undone." },
-      onSelect: () => remove(ids),
-    },
-  ]}
-/>
-```
-
-## Styling columns and rows
-
-`meta: { class: "num" }` puts a class on a column's header cell, body cells and phone card field. `rowAttributes` adds attributes to each row and card.
-
-```svelte
-<script lang="ts">
-  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  type Order = { total: number; state: string };
-  let { orders }: { orders: Order[] } = $props();
-  const col = createCaColumnHelper<Order>();
-  const columns = col.columns([col.accessor("total", { header: "Total", meta: { class: "num" } })]);
-</script>
-
-<DataTable {columns} data={orders} rowAttributes={(o) => ({ "data-state": o.state })} />
-```
-
-To drag a row out of the table (onto a chat, a board, a folder), give it `draggable` and put the data on the event. No markup queries are needed:
-
-```svelte
-<script lang="ts">
-  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  type Order = { total: number };
-  let { orders }: { orders: Order[] } = $props();
-  const col = createCaColumnHelper<Order>();
-  const columns = col.columns([col.accessor("total", { header: "Total" })]);
-</script>
-
-<DataTable {columns} data={orders} rowAttributes={(o) => ({
-  draggable: true,
-  ondragstart: (e) => e.dataTransfer?.setData("application/x-record+json", JSON.stringify(o)),
-})} />
-```
-
-## Thousands of rows and editing in place
-
-- **Virtualize.** `virtualize` renders only the rows in view plus a few beyond them. Two spacer rows stand in for the rest, so the scroll bar, the sticky header, `aria-rowcount` and each row's `aria-rowindex` describe the whole table. In simple mode the pages go away and search, sort and the scroll region cover every row; in controlled mode your pages stay, and each page is windowed. Rows must keep one height (cells do not wrap, as in every `DataTable`); the height is measured from the rows themselves, so `density` just works. The region is bounded, `maxHeight` or `min(32rem, 70dvh)` by default, because a region as tall as its rows has nothing to window. It is ignored with `groupBy` and `onReorder` (they need every row in the DOM) and on phone cards, which page as usual. A row scrolled out of the window is not in the DOM, so a keyboard user reaches the next rows by Tab or Arrow and the table scrolls to them.
-- **Edit in place.** Give a column `meta: { editable: 'text' }` (or `'number'`) and the table an `onCellEdit`. The cell becomes a button named by column and value (`Edit Name: Part 1`); Enter, Space or a click swaps its text for an input. Enter or leaving the field saves, Escape cancels and puts focus back on the cell. A `number` column takes a dot or a decimal comma and refuses text with a message; an empty number reports `null`. `onCellEdit` gets `{ row, rowId, column, value, previous }` and, like `onReorder`, `DataTable` never changes `data`: apply the edit yourself. Return a string (or resolve one) to refuse a value, for example from the server: the field stays open, marked `aria-invalid`, with that text announced. The cell's `cell` renderer should output plain text (it is shown inside the button). Phone cards are read-only. For a whole grid edited cell by cell, with arrows and paste, see [SpreadsheetGrid](/docs/display/spreadsheet-grid/).
-
-<Demo title="5,000 rows, editable" description={"Search and scroll every part; rename a part or change its stock in place. An empty name is refused."} src={LargeSrc}><Large client:visible /></Demo>
-
-## Building blocks
-
-`DataTable` is assembled from the parts below, all exported from `@codeatlasdev/ui/table`. You rarely need them: use them standalone when you render your own `<table>` markup around a table instance made with `createCaTable`, for example a layout `DataTable` does not offer. Inside `DataTable` the toolbar, pagination and column toggle are already wired. Use `DataTableColumnHeader` as a column `header` to get a sortable header, and pass `DataTableFacetedFilter` as `children` of `DataTable`.
-
-```svelte
-<script lang="ts">
-  import { renderComponent } from "@tanstack/svelte-table";
-  import { createCaColumnHelper, DataTableColumnHeader } from "@codeatlasdev/ui/table";
-  type User = { name: string };
-
-  const col = createCaColumnHelper<User>();
-  const columns = col.columns([
-    col.accessor("name", {
-      header: ({ column }) =>
-        renderComponent(DataTableColumnHeader<User, string>, { column, title: "Name" }),
-      meta: { label: "Name" },
-    }),
-  ]);
-</script>
-```
-
-`createCaColumnHelper`, `createCaTable`, `caTableFeatures` and the `CaColumn`, `CaColumnDef`, `CaColumnMeta`, `CaTable`, `CaTableFeatures`, `DataTableCellEdit`, `DataTableReorderEvent`, `DataTableRowAction` and `DataTableDensity` types are exported from the same entry point. `meta.label` is the name shown in the column visibility menu and the label of a value on a phone card (without it the plain-text header, then the column id).
-
-<Props for="DataTableToolbar" title="DataTableToolbar props" rows={[
-  { name: "table", type: "CaTable<TData>", description: "Table instance from `createCaTable`. Required." },
-  { name: "total", type: "number", description: "Result count shown in the toolbar. Required." },
-  { name: "globalFilter", type: "string", description: "Current search value. Required." },
-  { name: "onGlobalFilterChange", type: "(v: string) => void", description: "Called when the user types in the search box. Required." },
-  { name: "searchPlaceholder", type: "string", default: "undefined", description: "Placeholder and accessible name of the search input." },
-  { name: "isLoading", type: "boolean", default: "undefined", description: "Shows a spinner." },
-  { name: "isExporting", type: "boolean", default: "undefined", description: "Disables the export button and shows a spinner in it." },
-  { name: "onExport", type: "() => void", default: "undefined", description: "Renders the export button. It is disabled while `total` is 0." },
-  { name: "showDensity", type: "boolean", default: "false", description: "Shows the compact-rows toggle." },
-  { name: "density", type: "'default' | 'compact'", default: "'default'", description: "Current density, for the toggle's pressed state." },
-  { name: "onDensityChange", type: "(v: 'default' | 'compact') => void", default: "undefined", description: "Called when the toggle is pressed." },
-  { name: "children", type: "Snippet", default: "undefined", description: "Filter controls rendered next to the search box." },
-]} />
-
-The toolbar always includes `DataTableColumnToggle` on its right side.
-
-<Props for="DataTablePagination" title="DataTablePagination props" rows={[
-  { name: "table", type: "CaTable<TData>", description: "Table instance from `createCaTable`. Required." },
-  { name: "total", type: "number", description: "Total row count shown next to the page indicator. Required." },
-  { name: "pageSizes", type: "number[]", default: "[10, 20, 50, 100]", description: "Choices of the page size select. The current size is added when missing." },
-]} />
-
-It renders a page size select, a `page / pages` indicator and previous and next buttons. Every string and number of the table follows the app's locale (`setLocale` or `I18nProvider`).
-
-```svelte
-<script lang="ts">
-  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
-  type User = { name: string };
-  let { users }: { users: User[] } = $props();
-  const col = createCaColumnHelper<User>();
-  const columns = col.columns([col.accessor("name", { header: "Name" })]);
-</script>
-
-<DataTable {columns} data={users} pageSize={25} pageSizes={[25, 50]} />
-```
-
-<Props for="DataTableColumnHeader" title="DataTableColumnHeader props" rows={[
-  { name: "column", type: "CaColumn<TData, TValue>", description: "Column the header belongs to. Required." },
-  { name: "title", type: "string", description: "Header text. Required." },
-  { name: "class", type: "string", default: "''", description: "Extra class names." },
-]} />
-
-A sortable column renders a button that toggles sorting and shows the direction icon, and its `<th>` carries `aria-sort`. A column that cannot sort renders the plain title.
-
-<Props for="DataTableColumnResize" title="DataTableColumnResize props" rows={[
-  { name: "column", type: "CaColumn<TData, TValue>", description: "Column to resize. Required." },
-  { name: "label", type: "string", description: "Accessible name of the handle, such as `Resize Task`. Required." },
-  { name: "step", type: "number", default: "10", description: "Keyboard step in px; Shift uses four times as much." },
-]} />
-
-`DataTable` renders it for every column with `meta.resizable`. Use it in your own header markup when you build the table yourself.
-
-<Props for="DataTableColumnToggle" title="DataTableColumnToggle props" rows={[
-  { name: "table", type: "CaTable<TData>", description: "Table instance from `createCaTable`. Required." },
-]} />
-
-A menu of checkboxes, one per column that can be hidden. It follows the menu keyboard pattern: arrow keys move, Space and Enter toggle, Escape closes.
-
-<Props for="DataTableFacetedFilter" title="DataTableFacetedFilter props" rows={[
-  { name: "title", type: "string", description: "Label of the filter button. Required." },
-  { name: "facets", type: "Record<string, number>", default: "{}", description: "Option key to result count. Options are sorted by count, highest first." },
-  { name: "labelMap", type: "Record<string, string>", default: "{}", description: "Maps option keys to display labels." },
-  { name: "selected", type: "string[]", default: "[]", description: "Selected option keys." },
-  { name: "onSelectionChange", type: "(values: string[]) => void", description: "Called with the new selection. Required." },
-]} />
+- <span id="orders-list" /><span id="a-list-screen-sort-headers-numbers-and-totals" /><span id="a-server-list-in-the-url" /><span id="list-details" />[Filters, totals and the URL](/docs/display/data-table-url/): sort headers, totals, `useTableState`.
+- <span id="row-actions" /><span id="selecting-rows" />[Row actions and selection](/docs/display/data-table-rows/): menus, checkboxes, bulk actions, keyboard.
+- <span id="groups" /><span id="groups-resize-reorder-and-interactive-cells" />[Groups, reorder and resize](/docs/display/data-table-groups/): a backlog or board as a table.
+- <span id="edit-in-place" />[Editing cells](/docs/display/data-table-editing/).
+- <span id="5-000-rows-editable" /><span id="thousands-of-rows-and-editing-in-place" />[Thousands of rows](/docs/display/data-table-large/): `virtualize`.
+- <span id="scrolling-keyboard-loading-and-empty-states" />[Phones, loading and empty](/docs/display/data-table-states/): cards, pinned columns, density.
+- <span id="matching-a-design" /><span id="styling-columns-and-rows" />[Styling](/docs/display/data-table-styling/): variables and classes.
+- <span id="building-blocks" /><span id="datatabletoolbar-props" /><span id="datatablepagination-props" /><span id="datatablecolumnheader-props" /><span id="datatablecolumnresize-props" /><span id="datatablecolumntoggle-props" /><span id="datatablefacetedfilter-props" />[Your own table](/docs/display/data-table-parts/): toolbar, pagination and filters as parts.

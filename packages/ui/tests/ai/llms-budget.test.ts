@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { buildLlmsPage, llmsPagePath } from "../../scripts/ai-entry.ts";
-import { buildLlmsFull, CORE_PAGES, propsSummary } from "../../scripts/llms-full.ts";
+import { buildLlmsFull, CORE_PAGES, isListing, propsSummary } from "../../scripts/llms-full.ts";
 import { demoSources, mdxToMarkdown } from "../../scripts/mdx-to-markdown.ts";
 
 // llms-full.txt is the file an agent pastes whole into its context window, so its size is a hard limit of
@@ -78,7 +78,7 @@ describe("llms-full.txt has a fixed shape (#436)", () => {
 	});
 
 	it("gives every other page a summary, its prop names and the link to its file", () => {
-		const others = pages.filter((p) => !core.has(p.slug));
+		const others = pages.filter((p) => !core.has(p.slug) && !isListing(p.body));
 		expect(others.length).toBeGreaterThan(100);
 		for (const p of others) {
 			const s = section(p);

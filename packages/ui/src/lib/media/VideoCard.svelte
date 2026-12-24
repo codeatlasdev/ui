@@ -160,7 +160,7 @@
     }
     .ca-video-card__title {
       order: 2;
-      font-weight: 600;
+      font-weight: var(--ca-font-weight-semibold);
     }
 
     @media (prefers-reduced-motion: reduce) {

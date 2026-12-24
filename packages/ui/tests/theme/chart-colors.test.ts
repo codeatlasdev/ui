@@ -1,9 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import {
 	assignColors as assignChartColors,
+	calmRamp,
 	scaleColors,
 	withContrast,
 } from "../../src/lib/charts/colors.js";
+import { simulateCvd } from "../../src/lib/testing/cvd.js";
 import { contrastRatio, hexToOklch } from "../../src/lib/utils/palette-generator.js";
 
 // #1129: chart colours an app can rely on. A category keeps its colour across charts, "Other" is one
@@ -101,4 +103,28 @@ describe("readableOn (#776)", () => {
 		expect(readableOn("#1e3a8a")).toBe("#ffffff");
 		expect(readableOn("#8b5cf6")).toBe("#000000");
 	});
+});
+
+// The soft look's series: derived from the brand, told apart with and without a colour deficiency.
+describe("calmRamp", () => {
+	const lab = (hex: string) => {
+		const { l, c, h } = hexToOklch(hex);
+		return [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
+	};
+	for (const card of ["#ffffff", "#1d1d21"])
+		for (const brand of ["#d8430b", "#2563eb", "#8b5cf6", "#10b981", "#f59e0b", "#64748b"])
+			it(`${brand} on ${card}: six series stay apart and read 3:1`, () => {
+				const six = calmRamp(brand, card).slice(0, 6);
+				for (const c of six) expect(contrastRatio(c, card), c).toBeGreaterThanOrEqual(3);
+				for (const type of [null, "protan", "deutan", "tritan"] as const) {
+					const seen = six.map((c) => lab(type ? simulateCvd(c, type) : c));
+					for (let i = 0; i < 6; i++)
+						for (let j = i + 1; j < 6; j++) {
+							const gap = Math.hypot(...seen[i].map((v, k) => v - seen[j][k]));
+							expect(gap, `${six[i]} ${six[j]} ${type}`).toBeGreaterThanOrEqual(
+								type === "tritan" ? 0.07 : 0.08
+							);
+						}
+				}
+			});
 });

@@ -16,10 +16,10 @@ describe.skipIf(!built)("ca-ui-mcp concepts", () => {
 	});
 
 	it("returns a concept with its claims scoped and its limits dated", async () => {
-		for (const id of ["viewport", "concepts/viewport", "Viewport-complete UX"]) {
+		for (const id of ["viewport", "concepts/viewport", "Screens that fit the window"]) {
 			const { error, text } = await call("get_concept", { id });
 			expect(error).toBe(false);
-			expect(text).toContain("# Viewport-complete UX");
+			expect(text).toContain("# Screens that fit the window");
 			expect(text).toContain("Scope:");
 			expect(text).toContain("## Limits");
 			expect(text).toContain("Last reviewed ");

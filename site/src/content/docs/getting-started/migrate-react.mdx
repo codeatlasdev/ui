@@ -1,8 +1,9 @@
 ---
 title: Migrate from React
 description: Move a React app (MUI, shadcn/Radix or Chakra) to Svelte 5 and CodeAtlas UI. Decision flow, hook-to-rune map, component maps, layout, theme and data table recipes, and how to report gaps.
+keywords: ["tailwind", "react", "MUI", "shadcn"]
 group: Getting started
-order: 7
+order: 15
 ---
 import { Callout, Steps } from "@codeatlasdev/ui";
 
@@ -35,11 +36,11 @@ Port in this order, whatever you picked: theme and shell, then one list page, on
 
    `init` writes the theme file, the Vite plugins, the server hook, the `global.css` import and a mobile-ready viewport meta. Details: [Installation](/docs/getting-started/installation/).
 
-3. **Check the setup.** `bunx @codeatlasdev/ui doctor` lists missing peers and wiring with a one-line fix each, see [Installation](/docs/getting-started/installation/#check-an-existing-setup-with-doctor).
+3. **Check the setup.** `bunx @codeatlasdev/ui doctor` lists missing peers and wiring with a one-line fix each, see [Installation](/docs/getting-started/command-line/#check-an-existing-setup-with-doctor).
 
 4. **Install optional peers only for what you port.** `@tanstack/svelte-table` for `DataTable`, `echarts` for charts, `shiki` for code blocks.
 
-5. **Give your agent the manifest.** `claude mcp add codeatlas-ui -- npx -y -p @codeatlasdev/ui ca-ui-mcp`, see [MCP tools](/docs/getting-started/ai-agents/). Tell it to call `get_component` before it writes any prop.
+5. **Give your agent the manifest.** [MCP tools](/docs/getting-started/ai-agents/) has the one command that connects it. Tell it to call `get_component` before it writes any prop.
 
 </Steps>
 

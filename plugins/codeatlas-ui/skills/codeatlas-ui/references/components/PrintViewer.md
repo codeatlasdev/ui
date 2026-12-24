@@ -24,4 +24,10 @@ Forwards other attributes to `<dialog>`.
 
 Parts: `ca-dialog` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__header` `ca-print-viewer` `ca-print-viewer__layout` `ca-print-viewer__layout--panel` `ca-print-viewer__page` `ca-print-viewer__panel` `ca-print-viewer__stage`
 
-Variables: `--ca-app-top` `--ca-print-page-width` `--ca-print-panel-width` `--ca-print-paper`
+Variables: `--ca-print-page-width`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog.ca-print-viewer`
+- `--ca-print-panel-width`: `18rem`, set on `.ca-print-viewer__layout--panel`
+- `--ca-print-paper`: `oklch(1 0 0)`, set on `dialog.ca-dialog.ca-print-viewer`

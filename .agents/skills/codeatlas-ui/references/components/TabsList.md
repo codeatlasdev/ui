@@ -18,7 +18,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-tabs-list`
 
-Variables: `--ca-tabs-list-bg` `--ca-tabs-list-border-color` `--ca-tabs-scroll-gutter`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-tabs-list-bg`: `var(--ca-glass-tint-ultra-thin)`, background of `.ca-tabs-list`
+- `--ca-tabs-list-border-color`: `var(--ca-glass-border)`, border of `.ca-tabs-list`
+- `--ca-tabs-scroll-gutter`: `var(--ca-space-8)`, scroll-padding-inline of `.ca-tabs-list[data-fade]`
 
 Data attributes: `data-fade` (`both` `end` `start`), `data-fill`, `data-variant` (`line`)
 

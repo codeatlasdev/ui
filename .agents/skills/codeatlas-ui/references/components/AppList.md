@@ -33,4 +33,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-app-list` `ca-app-list--embedded` `ca-app-list__actions` `ca-app-list__body` `ca-app-list__clear` `ca-app-list__desc` `ca-app-list__empty` `ca-app-list__empty-msg` `ca-app-list__footer` `ca-app-list__header` `ca-app-list__meta` `ca-app-list__sel-label` `ca-app-list__spacer` `ca-app-list__title` `ca-app-list__toolbar` `ca-app-list__toolbar-sep`
 
-Variables: `--ca-page-title-size` `--ca-table-bg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-list-empty-min-height`: `calc(var(--ca-space-unit) * 70)`, min-height of `.ca-app-list__empty`
+- `--ca-page-title-size`: `var(--ca-shell-title-size, var(--ca-font-size-h5))`, font-size of `.ca-page-shell__title`
+- `--ca-search-field-basis`: `calc(var(--ca-space-unit) * 45)`, flex of `.ca-app-list__toolbar .ca-search-field`
+- `--ca-table-bg`: `var(--ca-surface-raised)`, set on `.ca-app-list__body`
+
+Tokens: `--ca-app-list-empty-min-height`

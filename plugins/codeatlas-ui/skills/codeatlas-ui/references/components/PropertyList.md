@@ -25,6 +25,8 @@ Parts: `ca-property-list` `ca-property-list__actions` `ca-property-list__count` 
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-property-row-height`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-property-row-height`: `var(--ca-space-8)`, set on `.ca-property-list[data-density='compact']`
 
 Data attributes: `data-density` (`compact`)

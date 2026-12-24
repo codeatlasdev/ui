@@ -1,6 +1,6 @@
-/** Which recipe answers a request written in plain words, in English or Portuguese (#2467). Pure: the tests feed it. */
-import type { Recipe } from "../../../scripts/ai-entry.ts";
 import type { ManifestDemo } from "../../../scripts/build-manifest.ts";
+/** Which recipe answers a request written in plain words, in English or Portuguese (#2467). Pure: the tests feed it. */
+import type { Recipe } from "../../../scripts/recipes.ts";
 import { squash } from "./input.ts";
 
 export interface RecipePage {
@@ -32,32 +32,48 @@ export function recipePages(
 				markdown: `${use}\n\n${LEAD}\n\n\`\`\`svelte\n${source.trim()}\n\`\`\``,
 			};
 		});
-	return [...recipes.map(({ id, title, markdown }) => ({ id, title, markdown })), ...screens];
+	const guides = recipes.map(({ id, title, markdown }) => ({
+		id,
+		title,
+		// Its first sentence says when to pick it.
+		use: markdown.split(/\.\s|\n/, 1)[0],
+		markdown,
+	}));
+	return [...guides, ...screens];
 }
+
+/** What a screen holds, by recipe id: it outweighs the name of a part of it ("members table with invite dialog"). */
+const SUBJECTS: Record<string, string> = {
+	"customers-page": "customer client member clientes membros",
+	"screen-master-detail": "conversation conversa",
+};
 
 /** Other words people ask with, by recipe id. A word belongs to one id, or it stops telling them apart. */
 const ALIASES: Record<string, string> = {
 	"app-shell": "layout sidebar navigation menu navegacao",
-	"auth-pages": "login signin signup password entrar senha acesso",
-	dashboard: "overview metrics kpi painel resumo indicadores metricas",
+	"auth-pages": "login log signin signup sign password entrar senha acesso",
+	"community-app-shell": "discord server servidor canais",
+	"customers-page": "crud add delete select dialog excluir",
+	dashboard: "overview metrics kpi chart painel resumo indicadores metricas",
 	"form-page": "create fields formulario cadastro criar",
-	"invite-or-consent-page": "convite consentimento aceite",
+	"invite-or-consent-page": "invitation accept oauth convite consentimento aceite",
 	"landing-page": "marketing hero pricing vendas",
 	"list-page":
-		"table rows collection orders filter filters filterable bulk search lista tabela pedidos filtros busca",
+		"table rows collection orders users filter filterable bulk search lista tabela pedidos filtros busca",
 	"map-page": "location mapa",
 	"screen-board": "kanban pipeline lanes quadro funil",
 	"screen-focus": "review approve confirm decision aprovar revisar decisao",
-	"screen-master-detail": "inbox messages tickets caixa mensagens",
+	"screen-master-detail": "inbox messages chat tickets caixa mensagens",
 	"screen-record":
 		"detail details profile order edit history registro detalhe detalhes ficha perfil editar",
-	"screen-wizard": "multi step steps onboarding import draft assistente etapas passos rascunho",
+	"screen-wizard": "multi step onboarding import draft assistente etapas passos rascunho",
 	"settings-page": "preferences account configuracoes preferencias conta",
+	"team-chat-timeline": "slack equipe",
 };
 
-/** Words that say "a screen" and nothing about which one. */
+/** Words that say "a screen" or "make me" and nothing about which one. */
 const FILLER = new Set(
-	"a an and com da das de do dos e for in of or para page pages pagina screen screens tela the to with".split(
+	"a an and app build com como da das de do dos e for i in like make me my need of on or para page pages pagina screen screens tela the to want with".split(
 		" "
 	)
 );
@@ -69,21 +85,42 @@ const words = (s: string): string[] =>
 		.replace(/([a-z])([A-Z])/g, "$1 $2")
 		.toLowerCase()
 		.split(/[^a-z0-9]+/)
-		.filter((w) => w && !FILLER.has(w));
+		.filter((w) => w && !FILLER.has(w))
+		// One form for "member" and "members".
+		.map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w));
 
-/** The pages that match `name`, best first: its id or title, else the most whole words in common. */
-export function findRecipes(name: string, pages: readonly RecipePage[]): RecipePage[] {
-	const exact = pages.find((p) => [p.id, p.title].some((s) => squash(s) === squash(name)));
-	const asked = words(name);
-	const scored = pages.map((page) => {
-		const own = new Set(words(`${page.id} ${page.title}`));
-		const also = new Set(ALIASES[page.id]?.split(" "));
-		// Its own name says more than a synonym.
-		const score = asked.reduce((sum, w) => sum + (own.has(w) ? 2 : also.has(w) ? 1 : 0), 0);
-		return { page, score: page === exact ? Number.POSITIVE_INFINITY : score };
-	});
-	return scored
+/**
+ * The pages that match `name`, best first: its id or title, else the most whole words in common. `clear` is false
+ * when the best is tied, so the caller offers a choice instead of a guess.
+ */
+export function findRecipes(
+	name: string,
+	pages: readonly RecipePage[]
+): { hits: RecipePage[]; clear: boolean } {
+	const asked = [...new Set(words(name))];
+	const whole = asked.join(" ");
+	const scored = pages
+		.map((page) => {
+			const own = new Set(words(`${page.id} ${page.title}`));
+			const subjects = new Set(words(SUBJECTS[page.id] ?? ""));
+			const also = new Set(words(ALIASES[page.id] ?? ""));
+			// "list" is the list page, though other titles hold the word too.
+			const named =
+				[page.id, page.title].some((s) => squash(s) === squash(name)) ||
+				(whole !== "" && words(page.title).join(" ") === whole);
+			// Its own name says more than a synonym.
+			const score = named
+				? Number.POSITIVE_INFINITY
+				: asked.reduce(
+						(sum, w) => sum + (subjects.has(w) ? 3 : own.has(w) ? 2 : also.has(w) ? 1 : 0),
+						0
+					);
+			return { page, score };
+		})
 		.filter((s) => s.score > 0)
-		.sort((a, b) => b.score - a.score)
-		.map((s) => s.page);
+		.sort((a, b) => b.score - a.score);
+	return {
+		hits: scored.map((s) => s.page),
+		clear: scored.length > 0 && scored[0].score !== scored[1]?.score,
+	};
 }

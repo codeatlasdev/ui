@@ -20,3 +20,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onclose' \| 'chi
 Forwards other attributes to `<div>`.
 
 Parts: `ca-reply` `ca-reply__body` `ca-reply__close` `ca-reply__preview` `ca-reply__title`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-reply-close-size`: `1.75rem`, inline-size of `.ca-reply__close`
+
+Tokens: `--ca-reply-close-size`

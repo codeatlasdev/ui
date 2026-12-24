@@ -1,112 +1,97 @@
 <script lang="ts">
+  // A reference on the docs kit. One route holds every page: the hash says which, so links, search and Back work.
   import {
     Callout,
     CodeTabs,
     DocsShell,
     MethodBadge,
-    Steps,
-    type DocsHeading,
     type DocsNavGroup,
     type DocsSearchEntry,
-    type DocsSection,
   } from '@codeatlasdev/ui';
-  import { BookOpen, ExternalLink } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import Mark from './Mark.svelte';
+  import { curl, hrefOf, node, PAGES } from './pages';
 
   let { pathname }: { pathname: string } = $props();
 
-  const sections: DocsSection[] = [
-    { id: 'guia', label: 'Guide', href: '/templates/docs/' },
-    { id: 'api', label: 'API', href: '/templates/docs/' },
-    { id: 'compat', label: 'Migration', href: '/templates/docs/' },
-  ];
+  const entries = Object.entries(PAGES);
+  let id = $state('');
+  const page = $derived(PAGES[id]);
+  const path = $derived(id ? `${pathname}#${id}` : pathname);
 
-  const groups: DocsNavGroup[] = [
-    {
-      label: 'Messages',
-      items: [
-        { href: '/templates/docs/', title: 'Send text', badge: 'POST' },
-        { href: '/templates/docs/#a', title: 'List messages', badge: 'GET' },
-        { href: '/templates/docs/#b', title: 'Edit message', badge: 'PUT' },
-        { href: '/templates/docs/#c', title: 'Delete message', badge: 'DELETE' },
-      ],
-    },
-  ];
+  // A hash that names a heading of the page is a jump inside it, not another page.
+  function follow() {
+    const next = location.hash.slice(1);
+    if (next !== id && Object.hasOwn(PAGES, next)) {
+      id = next;
+      scrollTo(0, 0);
+    }
+  }
+  onMount(follow);
 
-  const headings: DocsHeading[] = [
-    { id: 'endpoint', text: 'Endpoint', depth: 2 },
-    { id: 'parameters', text: 'Parameters', depth: 2 },
-    { id: 'examples', text: 'Examples', depth: 2 },
-    { id: 'errors', text: 'Errors', depth: 2 },
-  ];
+  const groups: DocsNavGroup[] = (['Start here', 'Messages'] as const).map((label) => ({
+    label,
+    items: entries
+      .filter(([, p]) => p.group === label)
+      .map(([key, p]) => ({ href: hrefOf(key), title: p.title, ...(p.method ? { badge: p.method } : {}) })),
+  }));
 
-  const index: DocsSearchEntry[] = [
-    {
-      href: '/templates/docs/',
-      title: 'Send text',
-      section: 'API',
-      description: 'Sends a text message.',
-      headings: [{ text: 'Parameters', id: 'parameters' }],
-      text: 'POST /chat/send/text with x-api-key and x-instance.',
-    },
-  ];
+  const index: DocsSearchEntry[] = entries.map(([key, p]) => ({
+    href: hrefOf(key),
+    title: p.title,
+    section: p.group,
+    description: p.intro,
+    headings: [],
+    text: `${p.method ?? ''} ${p.path ?? ''} ${p.fields.map((f) => f.name).join(' ')} ${p.tip}`,
+  }));
 
-  const node = 'await acme.sessions.get("my-session").sendText(to, "Hello");';
-
-  const curl = `curl -X POST https://api.example.com/chat/send/text \\
-  -H "x-api-key: YOUR_API_KEY" \\
-  -H "x-instance: my-session" \\
-  -d '{"to":"5511999990000@s.whatsapp.net","text":"Hello"}'`;
-
-  const codeTabs = [
-    { label: 'cURL', code: curl },
-    { label: 'Node.js', code: node },
-  ];
+  const headings = $derived([
+    ...(page.path ? [{ id: 'endpoint', text: 'Endpoint', depth: 2 as const }] : []),
+    { id: 'fields', text: 'Fields', depth: 2 as const },
+    ...(page.method ? [{ id: 'example', text: 'Example', depth: 2 as const }] : []),
+  ]);
 </script>
 
+<svelte:window onhashchange={follow} />
+
 <DocsShell
-  {sections}
+  sections={[{ id: 'api', label: 'API reference', href: '/templates/docs/' }]}
   active="api"
   {groups}
-  {pathname}
+  pathname={path}
   {headings}
   searchIndex={index}
+  brandHref="/templates/"
   onnavigate={(href) => location.assign(href)}
 >
-  {#snippet brand()}
-    <BookOpen size={22} aria-hidden="true" /> Acme API Docs
-  {/snippet}
-  {#snippet actions()}
-    <a class="gh" href="https://example.com" aria-label="Repository"><ExternalLink size={20} /></a>
-  {/snippet}
+  {#snippet brand()}<Mark /> Wren{/snippet}
 
   <article class="doc">
-    <MethodBadge method="POST" />
-    <h1>Send text</h1>
+    {#if page.method}<MethodBadge method={page.method} />{/if}
+    <h1>{page.title}</h1>
     <div class="ca-prose">
-      <p>Sends a plain text message. Supports mentions and replies to earlier messages.</p>
-      <h2 id="endpoint">Endpoint</h2>
-      <p><code>POST /chat/send/text</code></p>
-      <h2 id="parameters">Parameters</h2>
+      <p>{page.intro}</p>
+      {#if page.path}
+        <h2 id="endpoint">Endpoint</h2>
+        <p><code>{page.method} {page.path}</code></p>
+      {/if}
+      <h2 id="fields">Fields</h2>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="ca-table-wrap" tabindex="0" role="region" aria-label="Parameters">
+      <div class="ca-table-wrap" tabindex="0" role="region" aria-label="Fields">
         <table>
           <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>to</code></td><td>string</td><td>Yes</td><td>Recipient JID</td></tr>
-            <tr><td><code>text</code></td><td>string</td><td>Yes</td><td>Message content</td></tr>
+            {#each page.fields as f (f.name)}
+              <tr><td><code>{f.name}</code></td><td>{f.type}</td><td>{f.required ? 'Yes' : 'No'}</td><td>{f.note}</td></tr>
+            {/each}
           </tbody>
         </table>
       </div>
-      <h2 id="examples">Examples</h2>
-      <CodeTabs tabs={codeTabs} />
-      <Callout type="tip">Use one API key per environment.</Callout>
-      <h2 id="errors">Errors</h2>
-      <Steps>
-        <ol>
-          <li><p><strong>Check the status</strong></p><p>The session must be connected.</p></li>
-          <li><p><strong>Try again</strong></p><p>Wait a few seconds.</p></li>
-        </ol>
-      </Steps>
+      {#if page.method}
+        <h2 id="example">Example</h2>
+        {#key id}<CodeTabs tabs={[{ label: 'cURL', code: curl(page) }, { label: 'Node.js', code: node(page) }]} />{/key}
+      {/if}
+      <Callout type="tip">{page.tip}</Callout>
     </div>
   </article>
 </DocsShell>
@@ -120,17 +105,13 @@
 
   .doc h1 {
     margin: var(--ca-space-3) 0 var(--ca-space-4);
-    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.125rem);
-    letter-spacing: -0.025em;
+    font-size: var(--ca-font-size-h1);
+    letter-spacing: var(--ca-heading-tracking);
     color: var(--ca-text-primary);
   }
 
-  .gh {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--ca-control-height-lg);
-    height: var(--ca-control-height-lg);
-    color: var(--ca-text-secondary);
+  /* A reference is read, code and all: the prose size for inline code is below the floor in a table. */
+  .doc :global(code) {
+    font-size: var(--ca-font-size-body2);
   }
 </style>

@@ -27,7 +27,13 @@ Parts: `ca-property-row` `ca-property-row__actions` `ca-property-row__button` `c
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-property-row-height` `--ca-semantic-error-fg` `--ca-semantic-info-fg` `--ca-semantic-success-fg` `--ca-semantic-warning-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-property-row-height`: `calc(var(--ca-space-8) + var(--ca-space-1))`, min-height of `.ca-property-row`
+- `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, color of `.ca-property-row[data-tone='error'] .ca-property-row__value`
+- `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))`, color of `.ca-property-row[data-tone='info'] .ca-property-row__value`
+- `--ca-semantic-success-fg`: `color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))`, color of `.ca-property-row[data-tone='success'] .ca-property-row__value`
+- `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))`, color of `.ca-property-row[data-tone='warning'] .ca-property-row__value`
 
 Data attributes: `data-pending`, `data-tone` (`error` `info` `success` `warning`)
 

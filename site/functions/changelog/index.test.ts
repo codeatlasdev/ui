@@ -43,6 +43,11 @@ describe("GET /changelog/", () => {
 		expect(res.headers.get("x-changelog-latest")).toBe("9.9.9");
 		expect(res.headers.get("x-changelog-source")).toBe("github-releases");
 	});
+	test("writes out only the notes of a release the build has no page for (#2795)", async () => {
+		const built = SHELL.replace("BUILD COPY", '<a href="/changelog/9.9.9/">9.9.9</a>');
+		expect(await (await run(undefined, built)).text()).not.toContain("shiny");
+		expect(await (await run()).text()).toContain("shiny");
+	});
 	test("GitHub down and nothing cached: the build copy is served untouched", async () => {
 		down = true;
 		const res = await run();

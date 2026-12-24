@@ -29,7 +29,7 @@ That is a whole users page: header, search, pagination and empty state, with no 
 - Theme-driven: one `ThemeOptions` object decides how every component looks. Surfaces are solid paper by default; `defaultStyle` switches the whole app to `flat`, `outlined`, `tonal`, `clay`, `neumorphic`, `frosted`, `glass` or `chrome`, and blurred styles fall back to opaque for reduced transparency.
 - A theme engine with eight OKLCH presets, brand presets from one hex color, nine surface styles (`style` is one knob among radius, density, fonts, paper and motion), fifteen design-style recipes and no flash on load.
 - Native feel on mobile: safe areas, keyboard handling, 44px touch targets, bottom sheets with swipe to dismiss and a browser chrome color that follows the page.
-- Accessibility: WAI-ARIA keyboard and focus behavior, axe-tested components, reduced motion and reduced transparency support.
+- Accessibility: WAI-ARIA keyboard and focus behavior, axe on every live example (not contrast or screen readers), reduced motion and reduced transparency support.
 - Small bundles: Charts, DataTable and CodeSnippet are separate entry points with optional peers, so they stay out of your bundle unless imported.
 - Agent-ready: closed prop vocabularies, typed props, an MCP server, `llms.txt` and installable skills.
 
@@ -46,6 +46,7 @@ That is a whole users page: header, search, pagination and empty state, with no 
 <CardGrid>
   <LinkCard title="Gallery" href="/gallery/" description="Every component, live. Pick the ones you want and hand the list to your AI." />
   <LinkCard title="Installation" href="/docs/getting-started/installation/" description="SvelteKit, Astro and plain Vite setup." />
+  <LinkCard title="Before you choose" href="/docs/getting-started/before-you-choose/" description="Tailwind, size, browsers, licence." />
   <LinkCard title="Theming" href="/docs/getting-started/theming/" description="Theme options, presets, schemes, surface styles and token overrides." />
   <LinkCard title="Mobile" href="/docs/getting-started/mobile/" description="Safe areas, keyboard, browser chrome and layout components." />
   <LinkCard title="Accessibility" href="/docs/getting-started/accessibility/" description="What is handled for you and what is not." />

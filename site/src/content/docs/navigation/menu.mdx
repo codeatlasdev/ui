@@ -19,6 +19,10 @@ import ContextMenuSrc from "~/demos/navigation/menu/ContextMenu.svelte?raw";
 import Selection from "~/demos/navigation/menu/Selection.svelte";
 import SelectionSrc from "~/demos/navigation/menu/Selection.svelte?raw";
 
+<Demo title="Default" description="A button trigger with a label, items, a separator and a destructive item." src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import {
@@ -75,7 +79,6 @@ A brand logo (a multi-color or fixed-color SVG) must not be recolored: set `bran
 
 `shortcut` on `DropdownMenuItem` and `DropdownMenuCheckboxItem` puts a hint at the end of the row. Write it once, platform-neutral: `Mod+K`, `Mod+Shift+P`, `Alt+Enter`, `Delete`. `Mod` is Command on Apple platforms and Control elsewhere, so the hint reads `⌘⇧P` on a Mac and `Ctrl+Shift+P` on a PC (resolved after mount, so server render and hydration agree). The hint is a `kbd`: the keycap is hidden from assistive technology and a visually hidden text carries the keys in words ("Command Shift P"), translated through the `shortcut` message group. It is only a hint: bind the key in your app.
 
-<Demo title="Default" description="A button trigger with a label, items, a separator and a destructive item." src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Leading icons and brand logos" description="The icon slot gives every item the same box and gap. brandIcon keeps a logo's own colors, and SchemeAsset swaps a monochrome mark between light and dark." src={BrandIconsSrc}><BrandIcons client:visible /></Demo>
 <Demo title="Checkbox and radio items" description="Two toggles and a sort order. The menu stays open while options change; each item reports its state with aria-checked." src={SelectionSrc}><Selection client:visible /></Demo>
 <Demo title="Context menu" description="Right-click opens the menu at the pointer and a second right-click moves it. Shift+F10 or the ContextMenu key opens it from the keyboard." src={ContextMenuSrc}><ContextMenu client:visible /></Demo>

@@ -27,13 +27,47 @@ The installed package outranks this file: `get_component("Button")` (MCP) answer
 
 Snippets: `children`; `leading`; `trailing`
 
-Also accepts: `AnchorAttributes \| ButtonAttributes`
+Also accepts: `Shared & Pick<HTMLAnchorAttributes, AnchorOnly> & Partial<Record<ButtonOnly, never>> \| Pick<HTMLButtonAttributes, ButtonOnly> & Partial<Record<AnchorOnly, never>>`
 
 Forwards other attributes to `<a>` or `<button>`.
 
 Parts: `ca-btn` `ca-btn--between` `ca-btn--brand` `ca-btn--danger` `ca-btn--destructive` `ca-btn--filled` `ca-btn--full-width` `ca-btn--ghost` `ca-btn--glass` `ca-btn--lg` `ca-btn--loading` `ca-btn--md` `ca-btn--neutral` `ca-btn--outlined` `ca-btn--sm` `ca-btn--start` `ca-btn__leading` `ca-btn__trailing` `ca-btn__trailing--hint`
 
-Variables: `--ca-btn-disabled-bg` `--ca-btn-disabled-border-color` `--ca-btn-disabled-border-width` `--ca-btn-disabled-color` `--ca-btn-disabled-opacity` `--ca-btn-font-weight` `--ca-btn-gap` `--ca-btn-ghost-border-width` `--ca-btn-letter-spacing` `--ca-btn-lg-font-size` `--ca-btn-lg-font-weight` `--ca-btn-lg-gap` `--ca-btn-lg-height` `--ca-btn-lg-letter-spacing` `--ca-btn-lg-padding-x` `--ca-btn-line-height` `--ca-btn-md-font-size` `--ca-btn-md-font-weight` `--ca-btn-md-gap` `--ca-btn-md-height` `--ca-btn-md-letter-spacing` `--ca-btn-md-padding-x` `--ca-btn-secondary-brand` `--ca-btn-shade` `--ca-btn-sm-font-size` `--ca-btn-sm-font-weight` `--ca-btn-sm-gap` `--ca-btn-sm-height` `--ca-btn-sm-letter-spacing` `--ca-btn-sm-padding-x` `--ca-btn-touch-height` `--ca-calm` `--ca-field-height-lg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-btn-disabled-bg`: `var(--ca-action-disabled-bg)`, background of `.ca-btn:disabled:not(.ca-btn--loading)`
+- `--ca-btn-disabled-border-color`: `var(--ca-outline-default)`, border-color of `.ca-btn:disabled:not(.ca-btn--loading)`
+- `--ca-btn-disabled-border-width`: `var(--ca-border-width)`, border of `.ca-btn--filled:disabled:not(.ca-btn--loading)`
+- `--ca-btn-disabled-color`: `var(--ca-text-disabled)`, color of `.ca-btn:disabled:not(.ca-btn--loading)`
+- `--ca-btn-disabled-opacity`: `1`, opacity of `.ca-btn:disabled:not(.ca-btn--loading)`
+- `--ca-btn-font-weight`: `var(--ca-font-weight-medium)`, font-weight of `.ca-btn`
+- `--ca-btn-gap`: `var(--ca-space-1-5)`, gap of `.ca-btn`
+- `--ca-btn-ghost-border-width`: `var(--ca-border-width)`, border of `.ca-btn--ghost`
+- `--ca-btn-letter-spacing`: `var(--ca-label-tracking)`, letter-spacing of `.ca-btn`
+- `--ca-btn-lg-font-size`: `var(--ca-font-size-dialog)`, font-size of `.ca-btn--lg`
+- `--ca-btn-lg-font-weight`: `var(--ca-btn-font-weight, var(--ca-font-weight-medium))`, font-weight of `.ca-btn--lg`
+- `--ca-btn-lg-gap`: `var(--ca-btn-gap, var(--ca-space-1-5))`, gap of `.ca-btn--lg`
+- `--ca-btn-lg-height`: `var(--ca-field-height-lg, var(--ca-control-height-lg))`, min-height of `.ca-btn--lg`
+- `--ca-btn-lg-letter-spacing`: `var(--ca-btn-letter-spacing, var(--ca-label-tracking))`, letter-spacing of `.ca-btn--lg`
+- `--ca-btn-lg-padding-x`: `var(--ca-space-5)`, padding of `.ca-btn--lg`
+- `--ca-btn-line-height`: `inherit`, line-height of `.ca-btn`
+- `--ca-btn-md-font-size`: `var(--ca-font-size-button)`, font-size of `.ca-btn--md`
+- `--ca-btn-md-font-weight`: `var(--ca-btn-font-weight, var(--ca-font-weight-medium))`, font-weight of `.ca-btn--md`
+- `--ca-btn-md-gap`: `var(--ca-btn-gap, var(--ca-space-1-5))`, gap of `.ca-btn--md`
+- `--ca-btn-md-height`: `var(--ca-control-height)`, min-height of `.ca-btn--md`
+- `--ca-btn-md-letter-spacing`: `var(--ca-btn-letter-spacing, var(--ca-label-tracking))`, letter-spacing of `.ca-btn--md`
+- `--ca-btn-md-padding-x`: `var(--ca-control-px)`, padding of `.ca-btn--md`
+- `--ca-btn-secondary-brand`: `calc(100% - var(--ca-calm, 0%))`, border of `.ca-btn--outlined`
+- `--ca-btn-shade`: `oklch(0 0 0)`, set on `.ca-btn`
+- `--ca-btn-sm-font-size`: `var(--ca-font-size-body2)`, font-size of `.ca-btn--sm`
+- `--ca-btn-sm-font-weight`: `var(--ca-btn-font-weight, var(--ca-font-weight-medium))`, font-weight of `.ca-btn--sm`
+- `--ca-btn-sm-gap`: `var(--ca-btn-gap, var(--ca-space-1-5))`, gap of `.ca-btn--sm`
+- `--ca-btn-sm-height`: `var(--ca-control-height-sm)`, min-height of `.ca-btn--sm`
+- `--ca-btn-sm-letter-spacing`: `var(--ca-btn-letter-spacing, var(--ca-label-tracking))`, letter-spacing of `.ca-btn--sm`
+- `--ca-btn-sm-padding-x`: `var(--ca-space-2-5)`, padding of `.ca-btn--sm`
+- `--ca-btn-touch-height`: `var(--ca-touch-target)`, min-height of `.ca-btn--sm`
+- `--ca-calm`: `0%`, border of `.ca-btn--outlined`
+- `--ca-field-height-lg`: `var(--ca-control-height-lg)`, min-height of `.ca-btn--lg`
 
 Data attributes: `data-ca-reason`
 

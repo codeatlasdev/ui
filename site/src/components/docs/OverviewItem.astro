@@ -1,0 +1,6 @@
+---
+// A page in the index of a section: its name, then its line. The source keeps "[name](link): line", which agents read.
+const html = await Astro.slots.render("default");
+const [, link, line] = /^\s*(<a [\s\S]*?<\/a>): ([\s\S]*)$/.exec(html) ?? [];
+---
+{link ? <li class="ov"><Fragment set:html={link} /><span set:html={line} /></li> : <li set:html={html} />}

@@ -231,11 +231,11 @@
     gap: var(--ca-space-2);
     min-height: var(--ca-space-8);
   }
-  .ca-editable-section__title { margin: 0; font-size: var(--ca-font-size-body1); font-weight: 600; color: var(--ca-text-primary); }
+  .ca-editable-section__title { margin: 0; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }
   .ca-editable-section__mode { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .ca-editable-section__read {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--ca-editable-section-read-column-min, 12rem), 1fr));
     gap: var(--ca-space-3) var(--ca-space-4);
     margin: var(--ca-space-2) 0 0;
   }
@@ -244,7 +244,7 @@
   .ca-editable-section__item dd { margin: 0; overflow-wrap: anywhere; font-size: var(--ca-font-size-body2); color: var(--ca-text-primary); }
   .ca-editable-section__empty { margin: var(--ca-space-2) 0 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .ca-editable-section__form { display: grid; gap: var(--ca-space-3); margin-top: var(--ca-space-2); }
-  .ca-editable-section__fields { display: grid; gap: var(--ca-space-3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .ca-editable-section__fields { display: grid; gap: var(--ca-space-3); grid-template-columns: repeat(auto-fit, minmax(var(--ca-editable-section-fields-column-min, 14rem), 1fr)); }
   .ca-editable-section__error { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-semantic-error); }
   .ca-editable-section__actions { display: flex; gap: var(--ca-space-2); justify-content: flex-end; }
 }

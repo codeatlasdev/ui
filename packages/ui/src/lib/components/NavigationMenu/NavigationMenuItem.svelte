@@ -218,7 +218,7 @@
       color: var(--ca-text-primary);
       font: inherit;
       font-size: var(--ca-font-size-body2);
-      font-weight: 500;
+      font-weight: var(--ca-font-weight-medium);
       cursor: pointer;
     }
     :global(.ca-navmenu__trigger:hover),
@@ -264,7 +264,7 @@
     :global(.ca-navmenu-panel) {
       display: flex;
       flex-direction: column;
-      min-inline-size: 14rem;
+      min-inline-size: var(--ca-navmenu-panel-min-width, 14rem);
       padding: var(--ca-space-2);
       border-radius: var(--ca-radius-lg);
       animation: ca-navmenu-in var(--ca-enter-fast) var(--ca-ease-decelerate);
@@ -276,14 +276,14 @@
     :global(.ca-navmenu-panel:where(:has(> .ca-navmenu__section + .ca-navmenu__section))),
     :global(.ca-navmenu-panel[data-columns='2']) {
       display: grid;
-      grid-template-columns: repeat(2, minmax(14rem, 1fr));
+      grid-template-columns: repeat(2, minmax(var(--ca-navmenu-section-column-min, 14rem), 1fr));
       gap: var(--ca-space-2) var(--ca-space-4);
-      min-inline-size: 30rem;
+      min-inline-size: var(--ca-navmenu-sections-min-width, 30rem);
     }
     :global(.ca-navmenu-panel[data-columns='1']) {
       display: flex;
       flex-direction: column;
-      min-inline-size: 14rem;
+      min-inline-size: var(--ca-navmenu-panel-min-width, 14rem);
     }
     /* A group handing over to another: same place, no entrance or exit, only the content changes. */
     :global(.ca-navmenu-panel[data-switch]) {

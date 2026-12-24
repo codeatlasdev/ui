@@ -21,18 +21,22 @@ export const label = (r: { route: string; state?: string }) =>
 	r.state ? `${r.route} [${r.state}]` : r.route;
 
 function summary(report: AuditReport): string {
-	const errors = report.findings.filter((f) => f.severity === "error").length;
-	const warns = report.findings.length - errors;
+	// Problems, not visits: one defect seen at four widths is one (#2797).
+	const problems = report.routes.flatMap((r) => groupFindings(r.findings));
+	const errors = problems.filter((g) => g.first.severity === "error").length;
+	const warns = problems.length - errors;
 	const unrendered = report.routes.filter((r) => !r.rendered).length;
 	const unaudited = report.routes.filter((r) => r.rendered && r.incomplete !== undefined).length;
 	const parts = [
-		`${report.findings.length} finding${report.findings.length === 1 ? "" : "s"} (${errors} error${errors === 1 ? "" : "s"}, ${warns} warning${warns === 1 ? "" : "s"})`,
+		`${problems.length} finding${problems.length === 1 ? "" : "s"} (${errors} error${errors === 1 ? "" : "s"}, ${warns} warning${warns === 1 ? "" : "s"})`,
 		`${report.routes.length} route${report.routes.length === 1 ? "" : "s"}`,
 	];
 	if (unrendered) parts.push(`${unrendered} could not render`);
 	if (unaudited) parts.push(`${unaudited} could not be audited`);
-	if (report.baseline?.mode === "compared")
-		parts.push(`${report.baseline.new} new, ${report.baseline.existing} in the baseline`);
+	if (report.baseline?.mode === "compared") {
+		const fresh = problems.filter((g) => g.new).length;
+		parts.push(`${fresh} new, ${problems.length - fresh} in the baseline`);
+	}
 	if (report.baseline?.outdated)
 		parts.push(
 			`the baseline is from before 5.2 and matches by position only: delete ${report.baseline.file} and run again to write it anew`

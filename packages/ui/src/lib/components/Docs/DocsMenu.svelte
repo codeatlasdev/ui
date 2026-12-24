@@ -17,10 +17,11 @@
     sections: DocsSection[];
     active?: string;
     groups: DocsNavGroup[];
+    collapsibleNav: boolean;
     pathname: string;
     footer?: Snippet;
   }
-  let { open = $bindable(), sections, active, groups, pathname, footer }: Props = $props();
+  let { open = $bindable(), sections, active, groups, collapsibleNav, pathname, footer }: Props = $props();
 
   const tree = $derived(groups.some((g) => g.items.length));
   const close = () => (open = false);
@@ -51,7 +52,7 @@
     </nav>
   {/if}
   {#if tree}
-    <DocsNav {groups} {pathname} label={sections.find((s) => s.id === active)?.label ?? t().docs.nav} onNavigate={close} {@attach atCurrentPage} />
+    <DocsNav {groups} {pathname} collapsible={collapsibleNav} label={sections.find((s) => s.id === active)?.label ?? t().docs.nav} onNavigate={close} {@attach atCurrentPage} />
   {/if}
   {@render footer?.()}
 </Sheet>
@@ -84,8 +85,8 @@
 
     a[aria-current='page'] {
       border-color: transparent;
-      background: var(--ca-brand-fill);
-      color: var(--ca-brand-contrast);
+      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
+      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
     }
 
     /* No tree: the sections are the menu. The row's fill runs past the text, which stays on the title's edge. */
@@ -107,8 +108,8 @@
     }
     [data-rows] > a:hover { background: var(--ca-action-hover); }
     [data-rows] > a[aria-current='page'] {
-      background: color-mix(in oklab, var(--ca-brand-main) 10%, transparent);
-      color: var(--ca-brand-text);
+      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 10%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
+      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     .ca-x-docs-row { display: grid; min-width: 0; line-height: var(--ca-line-height-snug); }

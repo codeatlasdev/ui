@@ -1,0 +1,119 @@
+/*
+ * The painted mark of a checkbox and a radio, alone or in a card (`ca-x-choice`): one line, one fill, one way to be
+ * on. At rest a well filled like a field with a 1px edge at 3:1 (WCAG 1.4.11); on, it is filled and the mark draws
+ * itself; a press on the control, its label or its card pushes it in.
+ */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-x-choice {
+    --_size: var(--ca-choice-size, var(--ca-space-5));
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    /* Follows the size, so a small box never turns into a circle and a square theme stays square. */
+    border-radius: var(--ca-choice-radius, min(var(--ca-radius-md), var(--_size) * 0.3));
+    border: var(--ca-border-width) solid var(--ca-choice-border-color, var(--ca-edge-boundary));
+    background: var(--ca-choice-bg, var(--ca-field-bg));
+    color: var(--ca-focus-ring-contrast);
+    transition:
+      background-color var(--ca-paint-fast) var(--ca-ease-standard),
+      border-color var(--ca-paint-fast) var(--ca-ease-standard),
+      scale var(--ca-duration-press) var(--ca-ease-standard);
+  }
+
+  @media (pointer: coarse) {
+    .ca-x-choice { --_size: var(--ca-choice-size, calc(var(--ca-space-5) + var(--ca-space-0-5))); }
+  }
+
+  @media (hover: hover) {
+    :where(.ca-checkbox-wrapper, .ca-radio-item, .ca-radio-card, .ca-x-choice):hover
+      .ca-x-choice[data-state='unchecked'],
+    .ca-x-choice[data-state='unchecked']:hover {
+      border-color: var(--ca-text-secondary);
+    }
+  }
+
+  :where(.ca-checkbox-wrapper, .ca-radio-item, .ca-radio-card):active .ca-x-choice,
+  .ca-x-choice:active {
+    scale: 0.88;
+  }
+
+  .ca-x-choice[data-state='checked'],
+  .ca-x-choice[data-state='indeterminate'] {
+    border-color: var(--ca-state-indicator);
+    background: var(--ca-state-indicator);
+  }
+
+  .ca-x-choice:has(input[aria-invalid='true']) {
+    border-color: var(--ca-edge-error);
+  }
+
+  /* Disabled from tokens, not opacity: the box edge and mark keep a defined contrast. */
+  .ca-x-choice[data-disabled] {
+    scale: none;
+    cursor: not-allowed;
+    border-color: var(--ca-outline-default);
+    background: var(--ca-action-disabled-bg);
+  }
+  .ca-x-choice[data-disabled]:is([data-state='checked'], [data-state='indeterminate']) {
+    border-color: var(--ca-text-disabled);
+    background: var(--ca-text-disabled);
+    color: var(--ca-surface-raised);
+  }
+
+  /* The check and the dash draw themselves; off, they are gone at once the stroke has left. */
+  .ca-x-choice__mark {
+    inline-size: 72%;
+    block-size: 72%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .ca-x-choice__mark path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    visibility: hidden;
+    transition:
+      stroke-dashoffset var(--ca-paint-fast) var(--ca-ease-decelerate),
+      visibility 0s linear var(--ca-paint-fast);
+  }
+  .ca-x-choice[data-state='checked'] .ca-x-choice__check,
+  .ca-x-choice[data-state='indeterminate'] .ca-x-choice__dash {
+    stroke-dashoffset: 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  @media (forced-colors: active) {
+    .ca-x-choice {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .ca-x-choice[data-state='checked'],
+    .ca-x-choice[data-state='indeterminate'] {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .ca-x-choice[data-disabled] {
+      border-color: GrayText;
+      color: Canvas;
+    }
+    .ca-x-choice[data-disabled]:is([data-state='checked'], [data-state='indeterminate']) {
+      background: GrayText;
+    }
+    .ca-x-choice:has(input[aria-invalid='true']) {
+      border-style: dashed;
+      border-color: CanvasText;
+    }
+  }
+}

@@ -5,7 +5,7 @@
 import type { BuiltinPresetId } from "../tokens/presets.js";
 import { parseCssColor } from "../utils/css-color.js";
 import { hexToOklch } from "../utils/palette-generator.js";
-import { type AssignOptions, assignColors, scaleColors, withContrast } from "./colors.js";
+import { type AssignOptions, assignColors, calmRamp, scaleColors, withContrast } from "./colors.js";
 import { trackTheme } from "./tokens.js";
 
 const PRESET_PALETTES: Record<BuiltinPresetId, string[]> = {
@@ -53,11 +53,13 @@ export function chartPalette(scope: Element | null = null): string[] {
 	const builtin = PRESET_PALETTES[preset as BuiltinPresetId];
 	// Brand presets (ThemeOptions.presets) publish their hex as --ca-chart-brand.
 	const brand = builtin ? "" : getComputedStyle(el).getPropertyValue("--ca-chart-brand").trim();
-	// A theme sets any slot of the ramp with --ca-chart-1 to --ca-chart-8.
-	const ramp = (builtin ?? (brand ? [brand, ...BRAND_REST] : PRESET_PALETTES.amber)).map(
-		(c, i) => tokenHex(el, `--ca-chart-${i + 1}`) ?? c
-	);
 	const card = tokenHex(el, "--ca-surface-raised");
+	let base = builtin ?? (brand ? [brand, ...BRAND_REST] : PRESET_PALETTES.amber);
+	// `look: "soft"` derives the series from the brand colour instead of the built-in hues.
+	if (card && getComputedStyle(el).getPropertyValue("--ca-chart-ramp").trim() === "brand")
+		base = calmRamp(base[0], card);
+	// A theme sets any slot of the ramp with --ca-chart-1 to --ca-chart-8.
+	const ramp = base.map((c, i) => tokenHex(el, `--ca-chart-${i + 1}`) ?? c);
 	if (!card) return ramp;
 	const key = `${ramp.join()}|${card}`;
 	let out = contrastCache.get(key);

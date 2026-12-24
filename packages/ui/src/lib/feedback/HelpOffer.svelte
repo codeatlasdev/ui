@@ -64,7 +64,7 @@
     display: grid;
     grid-template-columns: auto 1fr;
     gap: var(--ca-space-2) var(--ca-space-3);
-    max-inline-size: min(22rem, calc(100vw - var(--ca-space-8)));
+    max-inline-size: min(var(--ca-help-width, 22rem), calc(100vw - var(--ca-space-8)));
     padding: var(--ca-space-3) var(--ca-space-4);
     border: var(--ca-border-width) solid var(--ca-outline-default);
     border-radius: var(--ca-radius-lg);

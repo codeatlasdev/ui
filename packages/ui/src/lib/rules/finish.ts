@@ -62,7 +62,7 @@ export const finish: RuleTopic = {
 			title: "A control's label sits on its optical center",
 			check:
 				"The capitals of a one-line control label (button, tab, option, menu item) are centered in the control within 1 px, in every font the theme can pick.",
-			why: "A label that rides high or low reads as a misaligned control, and it shifts with the font: a centered line box is not centered caps.",
+			why: "A label off center reads as misaligned: a centered line box is not centered caps.",
 			fix: "The library trims the label to its caps (`text-box`, in `base.css`). Never nudge it with padding on one side or a `translateY`. A count on the control's corner is not its label: mark it `data-ca-indicator`, as `Badge` does.",
 			strength: "heuristic",
 			sources: [],
@@ -75,7 +75,7 @@ export const finish: RuleTopic = {
 			title: "A tab panel starts apart from its tabs",
 			check:
 				"The first thing a tab panel paints (a filled or bordered box, or text) starts at least 8 px below its horizontal tab list.",
-			why: "Elements close together are read as one group; a panel glued to its tabs reads as one block with them, and the selected tab loses its edge.",
+			why: "Close elements read as one group: glued tabs and panel lose the selected tab's edge.",
 			fix: "Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin.",
 			strength: "heuristic",
 			sources: [],

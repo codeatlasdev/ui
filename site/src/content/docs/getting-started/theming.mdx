@@ -1,6 +1,7 @@
 ---
 title: Theming
 description: Define a theme with defineTheme, derive a brand preset from one hex color, switch schemes and surface styles, and override tokens through the cascade.
+keywords: ["change colors", "colour", "primary color", "brand color", "dark mode", "theme"]
 group: Guides
 order: 50
 ---
@@ -233,7 +234,11 @@ Give a clickable tile `role="button"` (or make it a `<button>`) rather than a ba
 }
 ```
 
-If your own CSS lives in a layer (for example Tailwind's `@layer components`), declare it after the kit's order statement so it ranks higher: `@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components, app;`.
+If your own CSS lives in a layer (for example Tailwind's `@layer components`), declare it after the kit's order statement so it ranks higher:
+
+```css
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components, app;
+```
 
 <Callout type="caution" title="Important beats layers, in reverse">
   A declaration marked `!important` inside a layer outranks an unlayered normal one. The kit therefore avoids `!important` in component CSS; the few left only beat inline styles the component sets itself (the indeterminate Progress width, the AppShell content margin while the sidebar animates), `prefers-reduced-motion`, and the focus ring in `base.css`. To override one of those, use `!important` in your own unlayered rule.
@@ -257,7 +262,7 @@ export const theme = { look: "soft" } satisfies ThemeOptions;
 | `"calm"` | No brand on position, only on the main action and real states. |
 | `"soft"` | Calm, and tone instead of lines: no border on secondary buttons, tabs, segments, toggles, chips, alerts and cards. Ink marks what is selected, buttons are pills, a field has one even edge at 3:1. |
 
-`init` writes `soft`; an existing app keeps its look until it adds the line. To pin one component, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius`, `components.field.variant` and any `--ca-*` token you set win over `soft`. A preview of another theme turns it off with `data-ca-look="off"`.
+`init` writes `soft`; an existing app keeps its look until it adds the line. To pin one component, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius`, `components.field.variant` and any `--ca-*` token you set win over `soft`. A preview of another theme turns the look off with `data-ca-look="off"` next to `data-ca-tokens`, and `"on"` starts it again inside.
 
 ## Component tokens
 

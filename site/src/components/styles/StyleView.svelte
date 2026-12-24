@@ -3,25 +3,18 @@
   // the live fitting components, apply-to-site. It has no scheme of its own: the island follows the
   // page's (the header toggle), from the first paint, through `:root.dark` in its scoped CSS. The static prose (origin,
   // traits, claims) is Astro HTML passed in as slots so the evidence blocks stay the shared ones.
-  import type { DesignStyleId } from '@codeatlasdev/ui';
   import type { Snippet } from 'svelte';
-  import { afterCSS } from '~/lib/style-island';
 
   interface Props {
-    id: DesignStyleId;
     /** `data-style` (surface material) of the recipe. */
     material: string;
     children: Snippet;
   }
-  let { id, material, children }: Props = $props();
+  let { material, children }: Props = $props();
 </script>
 
-<svelte:head>
-  {@html `<style data-style-frame>${afterCSS(id)}</style>`}
-</svelte:head>
-
 <div class="sx-after sx-frame">
-  <div class="sx-surface" data-ca-tokens data-style={material}>
+  <div class="sx-surface" data-ca-tokens data-ca-look="off" data-style={material}>
     {@render children()}
   </div>
 </div>

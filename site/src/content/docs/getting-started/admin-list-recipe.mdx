@@ -24,9 +24,10 @@ Use it for the screen an operator lives in: customers, orders, invoices, account
 
 Changing the search or a filter always goes back to page 1; changing the page keeps both. Opening a record adds a history entry (Back closes the drawer); typing in the search replaces it, so it never fills the history.
 
+Files: the route and its load below, `src/lib/messages.ts` and these keys, added inside the `m` that `init` wrote. Install the icons: `bun add @lucide/svelte`.
+
 ```ts
-// src/lib/messages.ts (the keys the admin list reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   customers: {
     title: "Customers",
     count: (n: number) => `${n} customers`,
@@ -57,11 +58,20 @@ export const m = {
       noActivity: { title: "No activity", description: "Sign-ins and exports show here." },
     },
   },
-} as const;
+```
+
+```ts
+// src/routes/(app)/accounts/+page.ts: a stand-in. Return the page your server filtered and sliced.
+export const load = () => ({
+  rows: [{ id: "c1", name: "Ana Lima", plan: "Pro", status: "Active", since: "2026-01-04" }],
+  total: 1,
+  perPage: 20,
+  detail: null,
+});
 ```
 
 ```svelte
-<!-- src/routes/(app)/customers/+page.svelte -->
+<!-- src/routes/(app)/accounts/+page.svelte -->
 <script lang="ts">
   import {
     Button, Card, Drawer, EmptyState, FilterBar, PageShell, Pagination, RecordCell, RecordList, RecordRow,
@@ -109,7 +119,7 @@ export const m = {
 
 <PageShell title={t.title} description={t.count(data.total)}>
   {#snippet actions()}
-    <Button size="sm" href="/customers/new">{t.create}</Button>
+    <Button size="sm" href="/accounts/new">{t.create}</Button>
   {/snippet}
 
   <div class="bar">
@@ -122,7 +132,7 @@ export const m = {
       count={data.total}
       onchange={(next) => url.set({ status: next.status as "all" | "active" | "paused", page: 1 })}
     />
-    <Button variant="outlined" size="sm" href={`/customers/export${page.url.search}`}>{t.export}</Button>
+    <Button variant="outlined" size="sm" href={`/accounts/export${page.url.search}`}>{t.export}</Button>
   </div>
 
   {#if data.rows.length === 0}
@@ -200,21 +210,32 @@ export const m = {
 </style>
 ```
 
+```ts
+// src/routes/(app)/accounts/export/+server.ts: a stand-in. Write the rows your server filtered by the same query.
+import type { RequestHandler } from "./$types";
+
+export const GET: RequestHandler = () =>
+  new Response("name,plan\nAna Lima,Pro\n", {
+    headers: { "content-type": "text/csv", "content-disposition": 'attachment; filename="accounts.csv"' },
+  });
+```
+
 The row opens the drawer from the identity button, a real `button` with the customer's name, so the row has one obvious target on a phone and the actions cell stays a 44px target of its own. The export link carries the current query string, so the file matches what the screen shows.
 
 ## Dense grid
 
 Hundreds of rows to compare: `SimpleTable` with `density="compact"`, the checkbox and the name pinned. You own the sort and the selection; the table only draws them.
 
+Files: the route below, `src/lib/messages.ts` and these keys.
+
 ```ts
-// src/lib/messages.ts (the keys the dense grid reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   leads: {
+    title: "Leads",
     selectAll: "Select all leads",
     select: (name: string) => `Select ${name}`,
     columns: { name: "Name", company: "Company", value: "Value" },
   },
-} as const;
 ```
 
 ```svelte
@@ -222,6 +243,7 @@ export const m = {
 <script lang="ts">
   import {
     Checkbox,
+    PageShell,
     SimpleTable,
     TableGroupRow,
     TableRow,
@@ -257,6 +279,7 @@ export const m = {
   const open = (lead: Lead) => (selectedId = lead.id);
 </script>
 
+<PageShell title={m.leads.title}>
 <SimpleTable density="compact" stickyColumns={2} headerCase="sentence">
   <thead>
     <tr>
@@ -284,6 +307,7 @@ export const m = {
     </tbody>
   {/each}
 </SimpleTable>
+</PageShell>
 ```
 
 A sortable header is `TableSortHeader` (`sort`, `onsort`: you own the state and the next direction), a clickable or selectable row is `TableRow` (`selected`, `onactivate`: Tab, Enter and Space work, and controls inside the row do not trigger it) and a group label is `TableGroupRow` (`colspan`, `collapsible`, `bind:open`, with your own `{#if open}` for the rows). Do not make a `<tr onclick>`.
@@ -292,9 +316,10 @@ A sortable header is `TableSortHeader` (`sort`, `onsort`: you own the state and 
 
 A settings tab that edits an ordered list (pipeline stages, tags, loss reasons) is `SortableList` around `EditableRow`s. Do not build the grip, the up and down buttons or the collapsing grid by hand.
 
+Files: the route and its load below, `src/lib/messages.ts` and these keys. Needs `@lucide/svelte`; mount a `<Toaster />` once.
+
 ```ts
-// src/lib/messages.ts (the keys the stages editor reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   stages: {
     title: "Pipeline stages",
     name: "Name",
@@ -306,17 +331,25 @@ export const m = {
     ],
     staleDays: "Stale after (days)",
     delete: (name: string) => `Delete ${name}`,
+    deleteFailed: "Not deleted. Try again.",
     reorderFailed: "The new order was not saved.",
+    busy: "Still saving the last change. Try again in a moment.",
   },
-};
+```
+
+```ts
+// src/routes/(app)/settings/stages/+page.ts: a stand-in for your data
+export const load = () => ({ stages: [{ id: "s1", name: "New", kind: "open", staleDays: 7 }] });
 ```
 
 ```svelte
+<!-- src/routes/(app)/settings/stages/+page.svelte -->
 <script lang="ts">
   import {
     EditableRow,
     IconButton,
     NumberField,
+    PageShell,
     Select,
     SortableList,
     type SortableListReorder,
@@ -324,31 +357,41 @@ export const m = {
     toast,
   } from "@codeatlasdev/ui";
   import { Trash2 } from "@lucide/svelte";
+  import { untrack } from "svelte";
   import { m } from "#lib/messages.ts";
 
   type Stage = { id: string; name: string; kind: string; staleDays: number };
   let { data }: { data: { stages: Stage[] } } = $props();
-  let stages = $state(data.stages);
+  // A copy of the first answer: this page edits it.
+  let stages = $state(untrack(() => data.stages));
+  let saving = $state(false);
 
-  async function remove(id: string) {
-    stages = stages.filter((s) => s.id !== id);
-    await fetch(`/api/stages/${id}`, { method: "DELETE" });
+  // Optimistic: show the change, save it, put the list back when the save fails (an error status or no network).
+  // One save at a time, so putting it back never undoes another change.
+  async function change(next: Stage[], url: string, init: RequestInit, failed: string) {
+    if (saving) return void toast.info(m.stages.busy);
+    const before = stages;
+    stages = next;
+    saving = true;
+    const response = await fetch(url, init).catch(() => undefined);
+    saving = false;
+    if (response?.ok) return;
+    stages = before;
+    toast.error(failed);
   }
 
-  // Optimistic: show the new order, save it, put the old one back when the save fails.
-  async function reorder({ from, to }: SortableListReorder) {
-    const before = stages;
+  const remove = (id: string) =>
+    change(stages.filter((s) => s.id !== id), `/api/stages/${id}`, { method: "DELETE" }, m.stages.deleteFailed);
+
+  function reorder({ from, to }: SortableListReorder) {
     const next = [...stages];
     next.splice(to, 0, ...next.splice(from, 1));
-    stages = next;
-    const res = await fetch("/api/stages/order", { method: "PUT", body: JSON.stringify(next.map((s) => s.id)) });
-    if (!res.ok) {
-      stages = before;
-      toast.error(m.stages.reorderFailed);
-    }
+    const init = { method: "PUT", body: JSON.stringify(next.map((s) => s.id)) };
+    return change(next, "/api/stages/order", init, m.stages.reorderFailed);
   }
 </script>
 
+<PageShell title={m.stages.title}>
 <SortableList items={stages} getId={(s) => s.id} getLabel={(s) => s.name} onreorder={reorder} label={m.stages.title}>
   {#snippet item(stage)}
     <EditableRow label={stage.name}>
@@ -362,6 +405,7 @@ export const m = {
     </EditableRow>
   {/snippet}
 </SortableList>
+</PageShell>
 ```
 
 - `onreorder` reports `{ id, from, to }` and the list does not move `items` itself: that is what makes the rollback above possible.
@@ -374,9 +418,10 @@ See also: [SortableList and EditableRow](/docs/layout/sortable-list/).
 
 For a long page inside the app shell, `width="reading"` caps the column at about 46rem, and an `aside` snippet puts a section index next to it.
 
+Files: the route below, `src/lib/messages.ts` and these keys.
+
 ```ts
-// src/lib/messages.ts (the keys the reading page reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   sections: "Sections",
   onThisPage: "On this page",
   workspaceSettings: {
@@ -387,7 +432,6 @@ export const m = {
     name: "Name",
     slug: "Slug",
   },
-} as const;
 ```
 
 ```svelte

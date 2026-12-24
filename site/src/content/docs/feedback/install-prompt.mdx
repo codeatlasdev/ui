@@ -13,6 +13,10 @@ import IosInstructionsSrc from "~/demos/feedback/install-prompt/IosInstructions.
 import Guide from "~/demos/feedback/install-prompt/Guide.svelte";
 import GuideSrc from "~/demos/feedback/install-prompt/Guide.svelte?raw";
 
+<Demo title="Steps by browser and system" description="Switch between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS: each shows its own steps and its own screen." src={GuideSrc}><Guide client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { InstallPrompt } from "@codeatlasdev/ui";
@@ -107,7 +111,6 @@ If the browser rejects the install call (the `beforeinstallprompt` event can be 
 
 `InstalledWelcome` is a one-time card for the first launch of the installed app (a standalone window, the iOS Home Screen, an Android app): it says the install worked and closes for good (`localStorage`, `storageKey`, default `ca-install-welcomed`). In a browser tab it renders nothing. Mount it once in the root layout next to `InstallPrompt`, and report the close with `onclose`.
 
-<Demo title="Steps by browser and system" description="Switch between Safari on iPhone, Chrome on Android, Edge on Windows and Safari on macOS: each shows its own steps and its own screen." src={GuideSrc}><Guide client:visible /></Demo>
 <Demo title="Native prompt" description="The Chromium flow: Install opens the browser's install dialog. This demo fires a stand-in event so the banner shows in any browser." src={NativePromptSrc}><NativePrompt client:visible /></Demo>
 <Demo title="iOS instructions" description="What Safari on iPhone and iPad gets: the steps as a carousel, no button." src={IosInstructionsSrc}><IosInstructions client:visible /></Demo>
 

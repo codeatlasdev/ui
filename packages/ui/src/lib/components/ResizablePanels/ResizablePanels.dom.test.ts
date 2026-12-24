@@ -36,3 +36,31 @@ describe("ResizablePanels controlled sizes (#1803)", () => {
 		expect(onlayout).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe("ResizablePanels start and panel changes", () => {
+	it("keeps the sizes the app passes at the start", () => {
+		const { container, exports } = render(Harness, { sizes: [20, 50, 30] });
+		flushSync();
+		expect(panelSizes(container)).toEqual([20, 50, 30]);
+		expect((exports.get as () => number[])()).toEqual([20, 50, 30]);
+	});
+
+	it("restores a stored layout", () => {
+		localStorage.setItem("ws-layout", JSON.stringify({ files: 40, editor: 40, terminal: 20 }));
+		const { container } = render(Harness, { persist: "ws-layout" });
+		flushSync();
+		expect(panelSizes(container)).toEqual([40, 40, 20]);
+		localStorage.removeItem("ws-layout");
+	});
+
+	it("shares the group again when a panel leaves and comes back", () => {
+		const { container, exports } = render(Harness, {});
+		flushSync();
+		(exports.showTerminal as (show: boolean) => void)(false);
+		flushSync();
+		expect(panelSizes(container).map(Math.round)).toEqual([33, 67]);
+		(exports.showTerminal as (show: boolean) => void)(true);
+		flushSync();
+		expect(panelSizes(container)).toEqual([25, 50, 25]);
+	});
+});

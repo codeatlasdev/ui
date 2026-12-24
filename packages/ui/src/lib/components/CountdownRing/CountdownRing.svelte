@@ -145,7 +145,7 @@
 		stroke-dashoffset: calc(1 - var(--ca-cd-fraction, 1));
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		:global(.ca-countdown__arc) { transition: stroke-dashoffset calc(250ms * var(--ca-paint-scale, 1)) linear, stroke calc(150ms * var(--ca-paint-scale, 1)) linear; }
+		:global(.ca-countdown__arc) { transition: stroke-dashoffset calc(var(--ca-countdown-arc-duration, 250ms) * var(--ca-paint-scale, 1)) linear, stroke calc(var(--ca-countdown-arc-color-duration, 150ms) * var(--ca-paint-scale, 1)) linear; }
 	}
 	:global(.ca-countdown__text) {
 		position: relative;
@@ -155,7 +155,7 @@
 		font-size: calc(var(--ca-cd-size, 56px) * 0.26);
 		font-variant-numeric: tabular-nums;
 		font-weight: var(--ca-font-weight-semibold);
-		line-height: 1.1;
+		line-height: var(--ca-countdown-text-leading, 1.1);
 		overflow-wrap: anywhere;
 	}
 	:global(.ca-countdown[data-state="expired"] .ca-countdown__text) {

@@ -1,0 +1,45 @@
+---
+title: "DataTable: phones, loading and empty"
+description: How does a DataTable look on a phone, while it loads and with no rows?
+group: Display
+order: 13
+---
+import Props from "~/components/docs/Props.astro";
+
+Part of [DataTable](/docs/display/data-table/).
+
+## Sticky header and pinned columns
+
+The header row sticks to the top of the table's own scroll region (`stickyHeader`, on by default; `false` lets it scroll away). `pinFirstColumn` keeps the first column (after the drag grip) at the left edge while the table scrolls sideways, and [`rowActions`](/docs/display/data-table-rows/#row-actions) adds a last column, pinned to the right, whose cells never reach `onRowClick`. Pinned cells are opaque, so scrolled content passes under them. The region scrolls on its own only when something bounds its height: `maxHeight="max(24rem, 100dvh - 17rem)"` (any CSS length), or a parent of fixed height. Without either the table grows with its rows and adds no inner scroll.
+
+## Phones
+
+Below `md` (900px) each row is a card instead of a table row, and every column is on it: no cell is clipped and the page never scrolls sideways. A column's `meta.mobile` is its role: `title` (the heading; the first column by default), `subtitle` (a line under it), `meta` (a value labelled with its column header; the default) or `hidden`. Up to three metas show on the card (`cardMetaLimit` changes that); the rest are in a "more" disclosure on the same card, never dropped. A switch, button or link inside a cell works without opening the row, a tap elsewhere calls `onRowClick`, and a long press opens a sheet with the row's actions. A select replaces the header row for sorting. `mobileLayout="table"` keeps the scrolling table. The first render, on the server too, is the table; the cards replace it after mount.
+
+## Density and remembered columns
+
+`density="compact"` (bindable) tightens the rows and adds a toggle to the toolbar. `persistKey="clients"` stores the density and the hidden columns of that table in `localStorage` (`ca.datatable.clients`, restored after mount so the server markup never differs); the key must be unique per table. Without `persistKey` nothing is written. When storage is blocked the change lasts until the page reloads and nothing throws.
+
+## Loading and refreshing
+
+Pass the query behind the rows (`query={orders}`, a TanStack Query result) or the two flags yourself. `loading` means the rows asked for are not here: with none on screen, one page of placeholder rows with the same box as loaded rows; with the previous page still shown (`isPlaceholderData`), `aria-busy` and a thin bar. `refreshing` means the rows on screen are being fetched again: the bar appears after 400 ms (`--ca-datatable-busy-delay`) and nothing else changes. Rows are never dimmed. A query that failed with no rows shows `QueryError` with a retry that calls `refetch`; with rows on screen they stay. In development the table warns when a refetch of the same sort, page and search returns the same ids in a new order: add a unique last key to the `ORDER BY`.
+
+## Empty states
+
+A table with no records and no filter says "No records" (`labels.noRecords`, `labels.noRecordsSub`), not "no results". `onClearFilters` turns the empty state's button into "Clear filters": it clears the search and then calls your handler, where you reset your facets and `hasActiveFilters`. Without it the button clears only the search.
+
+<Props for="DataTable" title="Layout and state props" rows={[
+  { name: "stickyHeader", type: "boolean", default: "true", description: "Keeps the header row at the top of the scroll region while the body scrolls." },
+  { name: "pinFirstColumn", type: "boolean", default: "false", description: "Pins the first column, after the drag grip, to the left while the table scrolls sideways." },
+  { name: "mobileSort", type: "boolean", default: "true", description: "The sort select above phone cards." },
+  { name: "mobileLayout", type: "'cards' | 'table'", default: "'cards'", description: "Below `md` a row is a card with every column (see `meta.mobile`); `'table'` keeps the scrolling table." },
+  { name: "cardMetaLimit", type: "number", default: "3", description: "Metas shown on a phone card before the rest go into its \"more\" disclosure." },
+  { name: "density", type: "'default' | 'compact'", default: "undefined", description: "Row height, bindable. Setting it (or `persistKey`) adds a density toggle to the toolbar." },
+  { name: "persistKey", type: "string", default: "undefined", description: "Remembers the density and the hidden columns of this table in `localStorage`. Unique per table; without it nothing is stored; blocked storage is ignored." },
+  { name: "refreshing", type: "boolean", default: "query.isFetching", description: "A background fetch of the rows on screen: a thin bar after 400 ms, no dimming." },
+  { name: "isLoading", type: "boolean", default: "undefined", description: "Deprecated. Without rows it is `loading`, with rows `refreshing`." },
+  { name: "emptyState", type: "Snippet", default: "undefined", description: "Custom content shown when there is no data and no active filter." },
+  { name: "hasActiveFilters", type: "boolean", default: "undefined", description: "Treats the table as filtered: the empty state reports no results instead of showing `emptyState`." },
+  { name: "onClearFilters", type: "() => void", default: "undefined", description: "Makes the empty state's button a Clear filters button that clears the search and runs this handler." },
+  { name: "labels", type: "{ noResults?, noResultsSub?, clearSearch?, noRecords?, noRecordsSub?, clearFilters?, actions? }", default: "undefined", description: "Overrides the strings of the empty states and of the actions column header." },
+]} />

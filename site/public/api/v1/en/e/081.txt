@@ -1,6 +1,6 @@
 <!-- @codeatlasdev/ui demo #081 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/alert-dialog#basic-and-destructive -->
 Element: #081 Basic and destructive (feedback/alert-dialog)
-What it shows: Two alert dialogs, a plain sign out confirmation and a destructive project delete, with an event log below.
+What it shows: An account card with Sign out and Delete project, each confirmed in an alert dialog, and an event log below.
 When to use: Asking the user to confirm an interrupting action such as signing out or deleting a project.
 Spec:
 - Sign out dialog: `bind:open={signOutOpen}`, `confirmLabel="Sign out"`, `onconfirm` and `oncancel` handlers
@@ -10,11 +10,11 @@ Spec:
 - Log keeps the latest four entries with `slice(0, 4)` in a `<ul class="log" aria-live="polite">`
 Tags: alert-dialog, confirm, destructive, sign-out, delete, dialog
 Needs: @codeatlasdev/ui@5.2.0
-Components: AlertDialog, Button
+Components: AlertDialog, Button, Card, Flex
 Live demo: https://ui.codeatlas.com.br/docs/feedback/alert-dialog#basic-and-destructive
 
 <script lang="ts">
-  import { AlertDialog, Button } from '@codeatlasdev/ui';
+  import { AlertDialog, Button, Card, Flex } from '@codeatlasdev/ui';
   import { Trash2, LogOut } from '@lucide/svelte';
 
   let signOutOpen = $state(false);
@@ -23,14 +23,21 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/alert-dialog#basic-and-dest
   const push = (m: string) => (log = [m, ...log].slice(0, 4));
 </script>
 
-<Button variant="outlined" onclick={() => (signOutOpen = true)}>
-  {#snippet leading()}<LogOut size={14} />{/snippet}
-  Sign out
-</Button>
-<Button variant="destructive" onclick={() => (deleteOpen = true)}>
-  {#snippet leading()}<Trash2 size={14} />{/snippet}
-  Delete project
-</Button>
+<div class="account">
+  <Card title="Harbour Cycles" headingLevel={3}>
+    <p>Signed in as priya@harbourcycles.shop. 3 projects, 214 customers.</p>
+    <Flex gap="2" wrap>
+      <Button variant="outlined" onclick={() => (signOutOpen = true)}>
+        {#snippet leading()}<LogOut size={14} />{/snippet}
+        Sign out
+      </Button>
+      <Button variant="destructive" onclick={() => (deleteOpen = true)}>
+        {#snippet leading()}<Trash2 size={14} />{/snippet}
+        Delete project
+      </Button>
+    </Flex>
+  </Card>
+</div>
 
 <AlertDialog
   bind:open={signOutOpen}
@@ -57,6 +64,7 @@ Live demo: https://ui.codeatlas.com.br/docs/feedback/alert-dialog#basic-and-dest
 {/if}
 
 <style>
+  .account { max-inline-size: 28rem; margin-inline: auto; }
   .log {
     flex-basis: 100%;
     list-style: none;

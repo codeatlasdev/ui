@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Chat from "~/demos/layout/mobile-pane/Chat.svelte";
 import ChatSrc from "~/demos/layout/mobile-pane/Chat.svelte?raw";
 
+<Demo title="Chat" description="Open the pane. On a phone the text field rises with the virtual keyboard." src={ChatSrc}><Chat client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { MobilePane } from "@codeatlasdev/ui";
@@ -21,8 +25,6 @@ import ChatSrc from "~/demos/layout/mobile-pane/Chat.svelte?raw";
 ```
 
 The pane is a modal `<dialog>` in the top layer that covers the viewport, with a header that has a back button. Escape and the back button close it, focus moves into the pane on open and returns to the opener on close, and the body respects safe-area insets and the virtual keyboard. It replaces hand-rolled fixed panels. With the overlay-history bridge mounted, the browser's Back (the Android back button, the iOS edge swipe) closes it too: see [Back button on mobile](/docs/getting-started/mobile/#back-button-on-mobile).
-
-<Demo title="Chat" description="Open the pane. On a phone the text field rises with the virtual keyboard." src={ChatSrc}><Chat client:visible /></Demo>
 
 <Props rows={[
   { name: "open", type: "boolean", default: "false", description: "Visibility (bindable). The back button and Escape set it to false." },

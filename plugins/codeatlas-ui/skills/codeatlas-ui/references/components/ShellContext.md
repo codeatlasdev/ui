@@ -21,6 +21,8 @@ Forwards other attributes to `<button>`.
 
 Parts: `ca-mobile-header__title` `ca-mobile-header__trailing` `ca-rail__top` `ca-shell-context` `ca-shell-context__band` `ca-shell-context__button` `ca-shell-context__caption` `ca-shell-context__chevron` `ca-shell-context__label` `ca-shell-context__mark` `ca-shell-context__text`
 
-Variables: `--ca-semantic-warning-fill`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, background of `.ca-shell-context__band`
 
 Data attributes: `data-elevated`

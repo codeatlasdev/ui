@@ -45,12 +45,12 @@
   }
   .ca-card-chip__dot {
     flex: none;
-    width: calc(var(--ca-space-unit) * 2.25);
-    height: calc(var(--ca-space-unit) * 2.25);
+    width: var(--ca-card-chip-dot-size, calc(var(--ca-space-unit) * 2.25));
+    height: var(--ca-card-chip-dot-size, calc(var(--ca-space-unit) * 2.25));
     border-radius: var(--ca-radius-pill);
     background: var(--ca-card-chip-color);
   }
-  .ca-card-chip__icon { display: inline-flex; flex: none; width: calc(var(--ca-space-unit) * 3.5); height: calc(var(--ca-space-unit) * 3.5); }
+  .ca-card-chip__icon { display: inline-flex; flex: none; width: var(--ca-card-chip-icon-size, calc(var(--ca-space-unit) * 3.5)); height: var(--ca-card-chip-icon-size, calc(var(--ca-space-unit) * 3.5)); }
   .ca-card-chip__icon :global(svg) { width: 100%; height: 100%; }
   @media (forced-colors: active) {
     .ca-card-chip__dot { background: Highlight; forced-color-adjust: none; }

@@ -220,7 +220,7 @@ All six render any element with `as` and take spacing as tokens, never inline st
 | If your app is | Do this | Why / the rule |
 |---|---|---|
 | SvelteKit 2 (`^2.12`) | [SvelteKit](/docs/getting-started/installation/#sveltekit), then `bunx @codeatlasdev/ui init --write` | `init` reads the Kit major and writes the right theme import. |
-| SvelteKit 3 | [SvelteKit 3](/docs/getting-started/installation/#sveltekit-3) | Config goes into `sveltekit({ ... })`, `$lib` becomes `#lib/*`. `init` prints a `note` for what it will not rewrite. |
+| SvelteKit 3 | [SvelteKit 3](/docs/getting-started/sveltekit-setup/#sveltekit-3) | Config goes into `sveltekit({ ... })`, `$lib` becomes `#lib/*`. `init` prints a `note` for what it will not rewrite. |
 | Astro | [Astro](/docs/getting-started/installation/#astro) | Svelte components are islands: add a `client:*` directive. |
 | Plain Vite and Svelte | [Plain Vite](/docs/getting-started/installation/#plain-vite) | `init` does not support it: wire the CSS and the theme by hand. |
 | Not sure what is wired | `bunx @codeatlasdev/ui init` | A dry run. It prints `would create` lines and diffs and writes nothing until `--write`. |

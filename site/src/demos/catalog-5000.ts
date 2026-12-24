@@ -93,4 +93,5 @@ export const CATALOG_5000: readonly DemoEntry[] = [
 	{ id: "5096", path: "inputs/combobox/Inline" },
 	{ id: "5097", path: "navigation/stepper/Stages" },
 	{ id: "5098", path: "inputs/text-field/Large" },
+	{ id: "5099", path: "display/ai-chat/Conversation" },
 ];

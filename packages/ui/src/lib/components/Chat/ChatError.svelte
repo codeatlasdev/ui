@@ -72,6 +72,6 @@
       font-size: var(--ca-font-size-body2);
     }
     .ca-chat-error > :global(svg) { flex: none; color: var(--ca-semantic-error); }
-    .ca-chat-error__text { flex: 1; margin: 0; min-inline-size: 12rem; overflow-wrap: anywhere; }
+    .ca-chat-error__text { flex: 1; margin: 0; min-inline-size: var(--ca-chat-error-text-min-width, 12rem); overflow-wrap: anywhere; }
 }
 </style>

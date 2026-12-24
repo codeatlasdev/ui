@@ -39,7 +39,21 @@ Forwards other attributes to `<textarea>`.
 
 Parts: `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-ta` `ca-ta--lg` `ca-ta__hint` `ca-ta__hint--error` `ca-ta__input` `ca-ta__label` `ca-ta__req` `ca-ta__wrap`
 
-Variables: `--ca-field-border-width` `--ca-field-hint-leading` `--ca-field-label-leading` `--ca-field-ring` `--ca-radius-control-multiline` `--ca-ta-gap` `--ca-ta-label-line-height` `--ca-ta-min-height` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-hint-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-field-counter`
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-ta__label`
+- `--ca-field-ring`: `var(--ca-edge-error)`, set on `[data-ca-field-ring='error']`
+- `--ca-radius-control-multiline`: `min(var(--ca-radius-control), var(--ca-radius-lg))`, border-radius of `.ca-ta__wrap`
+- `--ca-ta-gap`: `var(--ca-field-gap, var(--ca-space-1))`, gap of `.ca-ta`
+- `--ca-ta-label-line-height`: `var(--ca-field-label-leading, var(--ca-line-height-snug))`, line-height of `.ca-ta__label`
+- `--ca-ta-min-height`: `0`, min-height of `.ca-ta__wrap`
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-error)`, box-shadow of `[data-ca-field-ring='error']`
+- `--ca-x-field-focus-shadow`: `var(--ca-x-field-halo)`, box-shadow of `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `var(--ca-edge-error)`, border-color of `[data-ca-field-ring='error']`
 
 Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)
 

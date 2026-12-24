@@ -20,11 +20,13 @@ export interface LlmsFullDoc {
 /**
  * The pages an agent reads before it writes a screen, in full: the introduction, setup, the recipes, the decision
  * tables, the workarounds, theming, mobile, i18n, the agent guide and the layout primitives. The long single-task
- * guides (SEO, PWA, performance, accessibility, migrating from React) and every component page are summaries.
+ * guides (SEO, PWA, performance, accessibility, migrating from React, reporting a problem) and every component page are summaries.
  */
 export const CORE_PAGES: readonly string[] = [
 	"index",
 	ENTRY_PAGES.install,
+	"getting-started/sveltekit-setup",
+	"getting-started/command-line",
 	ENTRY_PAGES.recipes,
 	ENTRY_PAGES.choosing,
 	ENTRY_PAGES.workarounds,
@@ -32,7 +34,6 @@ export const CORE_PAGES: readonly string[] = [
 	"getting-started/mobile",
 	"getting-started/i18n",
 	ENTRY_PAGES.aiAgents,
-	ENTRY_PAGES.reporting,
 	"layout/layout-primitives",
 ];
 
@@ -73,6 +74,12 @@ export function conceptDigest(markdown: string): string {
 	return [lead, ...keep].join("\n\n").trim();
 }
 
+/** A group's page that is only its list of pages: this file holds every one of them already (#2800). */
+export const isListing = (body: string): boolean =>
+	body
+		.split("\n")
+		.every((line) => !line.trim() || line.startsWith("## ") || line.startsWith("- ["));
+
 export function buildLlmsFull(opts: { site: string; docs: LlmsFullDoc[] }): string {
 	const parts = [
 		"# CodeAtlas UI: full documentation",
@@ -83,6 +90,7 @@ export function buildLlmsFull(opts: { site: string; docs: LlmsFullDoc[] }): stri
 		"",
 	];
 	for (const d of opts.docs) {
+		if (isListing(d.body)) continue;
 		const markdown = mdxToMarkdown(d.body);
 		const props =
 			CORE_PAGES.includes(d.slug) || d.group === "Concepts" ? "" : propsSummary(markdown);

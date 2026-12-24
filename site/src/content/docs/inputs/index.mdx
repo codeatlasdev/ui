@@ -1,0 +1,62 @@
+---
+title: Inputs overview
+description: "Buttons, text fields, selects, date pickers and forms for Svelte 5: every input component, one line each."
+group: Inputs
+order: 0
+---
+
+- [BlockEditor](/docs/inputs/block-editor/): Edit a document of content blocks: add, drag or press Alt and an arrow key to reorder, duplicate, remove, a live preview, a draft kept on the device and publishing that waits for the problems.
+- [Button](/docs/inputs/button/): Trigger actions with five visual variants, three sizes, leading and trailing icons, and a loading state.
+- [ButtonGroup](/docs/inputs/button-group/): Attach related buttons into one control, horizontal or vertical, with a shared outer radius and a single-line seam.
+- [Checkbox](/docs/inputs/checkbox/): Binary or indeterminate selection control with full keyboard support.
+- [CheckboxGroup](/docs/inputs/checkbox-group/): Multiple choice as a list or as option cards with title, description, price and a reason when one cannot be chosen.
+- [CheckoutSteps](/docs/inputs/checkout-steps/): An accordion of checkout steps with one open at a time, a summary and an Edit button on finished steps, and focus on the first field of the step that opens.
+- [ChipGroup](/docs/inputs/chip-group/): One choice (radios) or several (`multiple`, checkboxes) among a few short options as chips that wrap, with a check icon, a compact `sm` size and a field error.
+- [ColorField](/docs/inputs/color-field/): Color input with a swatch, a native picker, hex, rgb() and oklch() text entry, and a live WCAG contrast readout.
+- [ColorPicker](/docs/inputs/color-picker/): An OKLCH color area, a hue slider, an optional opacity slider and swatches, bound to a CSS color string. Every part works with the keyboard.
+- [Combobox](/docs/inputs/combobox/): An autocomplete field. People type to filter a long list and pick one option.
+- [CopyButton](/docs/inputs/copy-button/): Copies a string to the clipboard, swaps the icon to a check for 2 seconds and announces the result to screen readers. CopyText does it for a value read in a row.
+- [CopyField](/docs/inputs/copy-field/): A read-only value with a copy button for API keys, webhook URLs, recovery codes and commands. Optional mask with a reveal toggle.
+- [Date picker](/docs/inputs/date-picker/): DatePicker, DateRangePicker, DateField, TimeField, Calendar and RangeCalendar, fully keyboard operable.
+- [DictationButton](/docs/inputs/dictation-button/): A mic button that appends recognised speech to a field.
+- [EditableSection](/docs/inputs/editable-section/): A section that reads as text, edits as a form, guards leaving.
+- [EmailBuilder](/docs/inputs/email-builder/): Build an email from blocks, preview it at 600px and get HTML that has every style inline: no external CSS, no markup a field can add.
+- [Emoji Picker](/docs/inputs/emoji-picker/): Search, categories, recents, skin tones and custom emoji in a virtualized grid with 2D keyboard navigation; EmojiButton, ReactionBar and a reaction picker recipe.
+- [Export Menu](/docs/inputs/export-menu/): An Export button with a CSV and JSON menu that builds and downloads the file in the browser.
+- [Field, Fieldset, Label](/docs/inputs/field/): Label, description and error wiring for a custom control, a named group of controls, and the bare field label.
+- [FileUpload](/docs/inputs/file-upload/): Drag and drop zone for selecting files, with type and size validation.
+- [FilterBar](/docs/inputs/filter-bar/): List filters that apply at once or with a button, removable chips of the filters in force, Clear all and a useful empty result.
+- [FilterGroup](/docs/inputs/filter-group/): Inline filter chips for list toolbars, with an automatic "All" option.
+- [ImageCrop](/docs/inputs/image-crop/): A frame of a fixed ratio over a picture, moved by dragging or by the arrow keys, that writes the cropped file at 2x or keeps a focal point.
+- [InputGroup](/docs/inputs/input-group/): A field and its buttons joined into one control, with one seam, squared inner corners and equal height.
+- [MaskedField](/docs/inputs/masked-field/): Text input with live formatting for Brazilian documents, phone numbers, CEP and dates.
+- [Message Composer](/docs/inputs/message-composer/): The field that writes a chat message: auto-grow, send keys that respect touch and IME, drafts per conversation, reply banner, attachments, @ and : suggestions at the caret, plus a typing indicator.
+- [MoneyInput](/docs/inputs/money-input/): Currency field. The bound value is an integer in the currency's minor unit and the display is formatted as you type. BRL by default.
+- [MonthPicker](/docs/inputs/month-picker/): A month and year field with a popover grid of twelve months, year navigation, min and max, and a form value.
+- [Notification preferences](/docs/inputs/notification-preferences/): A quiet-hours range that crosses midnight, one level per channel and the list of devices that receive notifications.
+- [NumberField](/docs/inputs/number-field/): Stepper input for numeric values with optional min, max and step.
+- [PasswordStrength](/docs/inputs/password-strength/): A 3-step strength meter with a polite text label for password fields.
+- [PinInput](/docs/inputs/pin-input/): One-time code and PIN entry. Paste, backspace and arrow keys work across cells, and SMS codes autofill.
+- [QtyStepper](/docs/inputs/qty-stepper/): A quantity with minus and plus buttons and a typed field that enforces a minimum, a maximum and a multiple, announces the result and says why a press did nothing.
+- [RadioGroup](/docs/inputs/radio/): Single-selection radio group as a list of rows or a grid of selectable cards.
+- [Rating](/docs/inputs/rating/): Star rating as a labelled radiogroup of native radios, with half steps, a read-only display and a form value.
+- [RichTextEditor](/docs/inputs/rich-text-editor/): A message template editor: bold, italic, strikethrough, code, and variables inserted from a list that move and delete as one token and stay in the saved text.
+- [SearchField](/docs/inputs/search-field/): A search box with debounce, a clear button, Esc to clear, a search landmark and a spoken result count.
+- [SegmentedControl](/docs/inputs/segmented-control/): Single-choice control with a sliding thumb that always has a selection.
+- [Select](/docs/inputs/select/): Dropdown selector with keyboard navigation, a label, hint and error state.
+- [SettingItem](/docs/inputs/setting-item/): A settings row with a label, a description and one control, or a pressable link or button row with a chevron, grouped with an inset separator.
+- [Slider](/docs/inputs/slider/): Range input with a single thumb or two thumbs, plus min, max and step.
+- [Static forms](/docs/inputs/static-form/): A form that is server-rendered HTML and submits with no script, plus enhanceForm(form, options): one message per field, focus on the first invalid field, a status line spoken through announce, a request that keeps the page. No framework.
+- [StepWizard](/docs/inputs/step-wizard/): One question per screen with a keyboard-first choice list, a search that never guesses, an item list step, a review and a saved draft.
+- [SwatchGroup](/docs/inputs/swatch-group/): Single-choice color picker made of round swatches. Preset swatches follow the theme; custom ones take any CSS color.
+- [Switch](/docs/inputs/switch/): Toggle control for binary on/off settings, with `role="switch"`.
+- [TextArea](/docs/inputs/text-area/): Multi-line text input with label, helper text, error state and configurable resize behavior.
+- [TextField](/docs/inputs/text-field/): Styled text input with label, helper text, error state and leading and trailing slots.
+- [ThemeToggle](/docs/inputs/theme-toggle/): Switches between light and dark through the colorScheme store. Built for the AppShell railBottom slot.
+- [TimePicker](/docs/inputs/time-picker/): A time field with typed segments and a popover list of times, with a step, min and max, and a form value.
+- [Toggle](/docs/inputs/toggle/): A single button that is pressed or not. The standalone form of a ToggleGroup item, with the same look.
+- [ToggleGroup](/docs/inputs/toggle-group/): A set of toggle buttons with single or multiple selection.
+- [Toolbar](/docs/inputs/toolbar/): A wrapping row for fields and buttons. Fields inside size to their content, so a filter bar needs no wrapper div per control.
+- [Turnstile](/docs/inputs/turnstile/): Cloudflare's captcha widget that follows the theme and language, with getToken() and reset().
+- [useForm](/docs/inputs/use-form/): Reactive form state with optional schema validation. Works with Zod, Valibot or a plain validator function.
+- [VirtualKeyboard](/docs/inputs/virtual-keyboard/): An on-screen keyboard for kiosks without a physical one, QWERTY pt-BR with ç and accents or a numeric pad, and PinPad, a PIN entry that works with touch or a remote alone.

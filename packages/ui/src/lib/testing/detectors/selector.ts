@@ -10,7 +10,10 @@ export type CaSelector = (el: Element) => string;
 
 /** Defines `window.__caSel` and `window.__caSeen` once. Self-contained: it runs in the page. */
 export function installSelector(): void {
-	const w = window as unknown as { __caSel?: CaSelector; __caSeen?: (el: Element) => boolean };
+	const w = window as unknown as {
+		__caSel?: CaSelector;
+		__caSeen?: (el: Element) => boolean;
+	};
 	if (w.__caSel) return;
 	// Text a person can see: not hidden, and not in a visually hidden box, on it or on an ancestor (`ca-sr-only` and
 	// its relatives: clipped to a pixel, where every letter wraps and runs past the control that holds it).

@@ -117,7 +117,7 @@
       margin: 0;
       padding: var(--ca-space-1);
       list-style: none;
-      min-width: calc(var(--ca-space-unit) * 40);
+      min-width: var(--ca-rail-menu-min-width, calc(var(--ca-space-unit) * 40));
       max-block-size: calc(var(--ca-vh) - var(--ca-space-4));
       overflow-y: auto;
       border-radius: var(--ca-radius-lg);

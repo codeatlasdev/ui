@@ -12,11 +12,39 @@ export function leadsNowhere(href: string, from: string): boolean {
 	return !HERE.has(to.pathname.split("/")[1]);
 }
 
-/** After the demo's own handlers: a router the demo has keeps working. */
-export function holdDemoLinks(root: string) {
-	document.addEventListener("click", (event) => {
+/** The classes of the boxes a live demo is drawn in. `scripts/page-check.ts` reads the built pages by them too. */
+export const DEMO_AREAS = ["demo__preview", "preview", "ca-pstage", "fits__stage", "live__stage"];
+
+/** After the demo's own handlers: a router the demo has keeps working. A middle click opens a tab too. */
+export function holdDemoLinks() {
+	const areas = DEMO_AREAS.map((c) => `.${c}`).join(", ");
+	const hold = (event: MouseEvent) => {
 		if (event.defaultPrevented || !(event.target instanceof Element)) return;
 		const link = event.target.closest<HTMLAnchorElement>("a[href]");
-		if (link?.closest(root) && leadsNowhere(link.href, location.href)) event.preventDefault();
-	});
+		if (link?.closest(areas) && leadsNowhere(link.href, location.href)) event.preventDefault();
+	};
+	document.addEventListener("click", hold);
+	document.addEventListener("auxclick", hold);
+}
+
+/**
+ * The served HTML of a demo, as part of a docs page. A demo of a whole screen brings its own `h1` and `main`, and a page
+ * has one of each; links only the demo knows are not for a crawler. The code the reader copies does not change, and
+ * hydration keeps the served nodes.
+ */
+export function frameDemo(html: string, from: string): string {
+	return html
+		.replace(/<h1(?=[\s>])/g, '<div role="heading" aria-level="3"')
+		.replace(
+			/<main(\s[^>]*)?>/g,
+			(_, attributes = "") => `<div${attributes.replace(/\sid="main"/, "")}>`
+		)
+		.replace(/<\/(h1|main)>/g, "</div>")
+		.replace(/<a\s[^>]*>/g, (tag) => {
+			const href = /\shref="([^"]*)"/.exec(tag)?.[1];
+			if (href === undefined || !leadsNowhere(href.replaceAll("&amp;", "&"), from)) return tag;
+			return /\srel="/.test(tag)
+				? tag.replace(/\srel="([^"]*)"/, ' rel="$1 nofollow"')
+				: tag.replace(/^<a/, '<a rel="nofollow"');
+		});
 }

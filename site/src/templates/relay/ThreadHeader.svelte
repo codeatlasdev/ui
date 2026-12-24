@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Avatar, DropdownMenu, DropdownMenuItem, IconButton } from "@codeatlasdev/ui";
+	import { Avatar, Button, DropdownMenu, DropdownMenuItem, IconButton } from "@codeatlasdev/ui";
 	import { Check, PanelRight, RotateCcw, UserRoundPlus } from "@lucide/svelte";
 	import { agents, me, type Inbox } from "./store.svelte";
 	import type { Agent, Conversation } from "./types";
@@ -21,9 +21,14 @@
 	</div>
 	<DropdownMenu align="end">
 		{#snippet triggerChild(props)}
-			<IconButton {...props} variant="ghost" aria-label={owner ? `Assigned to ${owner}. Change` : "Assign"}>
-				{#if owner}<Avatar alt={owner} size="sm" decorative />{:else}<UserRoundPlus />{/if}
-			</IconButton>
+			{#if owner}
+				<!-- Named by hidden text, not a label: the initials on it are a picture of the name. -->
+				<Button {...props} variant="ghost">
+					<Avatar alt={owner} size="sm" decorative /><span class="ca-sr-only">Assigned to {owner}. Change</span>
+				</Button>
+			{:else}
+				<IconButton {...props} variant="ghost" aria-label="Assign"><UserRoundPlus /></IconButton>
+			{/if}
 		{/snippet}
 		{#each Object.entries(agents) as [id, name] (id)}
 			<DropdownMenuItem onclick={() => inbox.assign(c, id as Agent)}>

@@ -46,7 +46,13 @@ export interface DocsSearchEntry {
 	/** Section label shown as context for page hits. */
 	section: string;
 	description: string;
-	headings: { text: string; id: string }[];
+	/** Words a reader types that the page does not use (`login` for a sign-in page). They rank like the title. */
+	keywords?: string[];
+	/**
+	 * The sections of the page, each a result of its own that opens at `id`. `keywords` are the words a
+	 * reader types for that section; `summary` is the line shown under its name.
+	 */
+	headings: { text: string; id: string; keywords?: string[]; summary?: string }[];
 	/** Plain body text, searched but never rendered. */
 	text: string;
 }

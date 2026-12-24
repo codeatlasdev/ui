@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import { join } from "node:path";
 import { demoTitle, docTitle, fullTitle } from "../../../../site/src/lib/page-title.ts";
+import { DIST } from "../_helpers/dist.ts";
 
 const names = new Set(["Button", "HoverCard", "Field", "Fieldset", "Label", "LineChart"]);
 
@@ -26,14 +28,31 @@ describe("page titles for a stranger (#2312)", () => {
 		);
 	});
 
-	it("calls a docs page a component only when the library exports it", () => {
-		expect(docTitle("Button", names)).toBe("Button: Svelte 5 component");
-		expect(docTitle("Hover Card", names)).toBe("Hover Card: Svelte 5 component");
+	it("titles a component's page with the words of a search, and leaves a guide alone (#2800)", () => {
+		expect(docTitle("Button", names)).toBe("Svelte button component");
+		expect(docTitle("Hover Card", names)).toBe("Svelte hover card (HoverCard)");
 		expect(docTitle("Field, Fieldset, Label", names)).toBe(
-			"Field, Fieldset, Label: Svelte 5 components"
+			"Svelte field, fieldset, label components"
 		);
-		expect(docTitle("Charts overview", names)).toBe("Charts overview");
+		expect(docTitle("Date picker", new Set(["DatePicker"]))).toBe(
+			"Svelte date picker, range and time"
+		);
 		expect(docTitle("Button and other things", names)).toBe("Button and other things");
+		expect(fullTitle("Svelte button component")).toBe("Svelte button component · CodeAtlas UI");
+	});
+
+	it("gives every docs page its own title, a component's under 60 characters", async () => {
+		const docs = new URL("../../../../site/src/content/docs/", import.meta.url).pathname;
+		const manifest = await Bun.file(join(DIST, "components.json")).json();
+		const all = new Set<string>(manifest.components.map((c: { name: string }) => c.name));
+		const titles = new Map<string, string>();
+		for (const file of new Bun.Glob("**/*.mdx").scanSync(docs)) {
+			const front = (await Bun.file(docs + file).text()).split(/^---$/m)[1] ?? "";
+			const title = fullTitle(docTitle((Bun.YAML.parse(front) as { title: string }).title, all));
+			expect(titles.get(title), `${file} has the title of another page`).toBeUndefined();
+			titles.set(title, file);
+			if (title.startsWith("Svelte ")) expect(title.length, title).toBeLessThan(60);
+		}
 	});
 
 	it("a demo names its component, not its number", () => {

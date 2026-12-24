@@ -22,6 +22,8 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-icon-tile`
 
-Variables: `--ca-icon-tile-size`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-icon-tile-size`: `var(--ca-space-10)`, set on `.ca-icon-tile`
 
 Data attributes: `data-size` (`lg` `sm`), `data-solid`, `data-tone` (`cat-` `neutral`)

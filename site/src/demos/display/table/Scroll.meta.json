@@ -1,12 +1,13 @@
 {
-	"summary": "A default SimpleTable listing three users with name, email, role and status in a flush card.",
+	"summary": "A default SimpleTable of three invoices with a status chip and the total aligned to the end, in a flush card.",
 	"use": "Compact read-only tables that keep their columns and scroll horizontally when space runs out.",
 	"spec": [
 		"`<Card flush full>` wraps the table",
 		"`<SimpleTable>` with no props, plain `thead` and `tbody`",
-		"Header columns: Name, Email, Role, Status",
-		"3 rows from `rows` with `name`, `email`, `role`, `status`",
-		"The first cell uses `class=\"primary\"`"
+		"Header columns: Customer, Status, Total",
+		"3 rows from `rows` with `name`, `total`, `status`, `label`",
+		"The first cell uses `class=\"primary\"`",
+		"`<StatusChip status={r.status} label={r.label} role=\"none\" />` draws the status"
 	],
 	"tags": ["table", "simple-table", "scroll", "overflow", "card", "users"],
 	"shape": "wide",
@@ -22,7 +23,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["SimpleTable", "Card"],
+		"components": ["SimpleTable", "Card", "StatusChip"],
 		"aliases": ["overflow table", "horizontal scroll table", "member list"],
 		"related": ["138", "491", "123"],
 		"a11y": {

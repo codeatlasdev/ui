@@ -1,0 +1,80 @@
+/* A release page (/changelog/<version>/). */
+/* Versions and refs in the meta and captions read as numbers: digits of one width. */
+.post__meta code,
+.post .caption code {
+	font-variant-numeric: tabular-nums;
+}
+.post__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ca-space-2) var(--ca-space-3);
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+}
+.post__meta a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--ca-touch-target);
+}
+.post__hero {
+	margin: var(--ca-space-6) 0;
+	/* Reserve the scene's box before it paints: 640 x 360 */
+	aspect-ratio: 16 / 9;
+	border: var(--ca-border-width) solid var(--ca-outline-strong);
+	border-radius: var(--ca-radius-md);
+	background: var(--ca-surface-raised);
+	padding: var(--ca-space-3);
+}
+.post__hero > svg {
+	block-size: 100%;
+}
+.post__tl {
+	display: grid;
+	gap: var(--ca-space-3);
+	padding-inline-start: var(--ca-space-6);
+}
+/* Behaviour changes read as a ruled list: the change and its effect on the left, what to do on the right.
+ * One hairline between items instead of a box around each: a dozen boxed cards read as one grey wall. */
+.post__bh {
+	margin: 0;
+}
+.post__bh-item {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	grid-template-areas: "title fix" "body fix";
+	gap: var(--ca-space-1) var(--ca-space-8);
+	padding-block: var(--ca-space-4);
+	border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+}
+.post__bh-item dt {
+	grid-area: title;
+	font-weight: var(--ca-font-weight-semibold);
+}
+.post__bh-item dd {
+	margin: 0;
+	text-wrap: pretty;
+}
+.post__bh-item dd:not(.post__bh-fix) {
+	grid-area: body;
+}
+.post__bh-fix {
+	grid-area: fix;
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body2);
+}
+.post__bh-fix strong {
+	display: block;
+	margin-block-end: var(--ca-space-1);
+	color: var(--ca-text-primary);
+}
+@media (max-width: 599.98px) {
+	.post__bh-item {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "title" "body" "fix";
+	}
+}
+.post__md {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

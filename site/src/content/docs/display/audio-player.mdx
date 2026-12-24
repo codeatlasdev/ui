@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Voice from "~/demos/display/audio-player/Voice.svelte";
 import VoiceSrc from "~/demos/display/audio-player/Voice.svelte?raw";
 
+<Demo title="Voice messages" description="With peaks, and without waveform data." src={VoiceSrc}><Voice client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { AudioPlayer } from "@codeatlasdev/ui";
@@ -18,8 +22,6 @@ import VoiceSrc from "~/demos/display/audio-player/Voice.svelte?raw";
 ```
 
 The native `<audio controls>` is unstyled and differs in dark mode and on iOS. This player keeps the `<audio>` element but draws its own controls. The `src` is attached on the first play (`preload="none"`), so a thread with fifty voice notes makes no request until you press play; pass `duration` so the UI is complete before that. The waveform is a `role="slider"`: drag or click to seek, Arrow keys move 5 seconds, Page Up and Page Down 10, Home and End jump. Starting one player pauses any other.
-
-<Demo title="Voice messages" description="With peaks, and without waveform data." src={VoiceSrc}><Voice client:visible /></Demo>
 
 <Props for="AudioPlayer" rows={[
   { name: "src", type: "string", description: "Audio URL, loaded on first play." },

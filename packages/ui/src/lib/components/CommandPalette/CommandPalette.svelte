@@ -458,7 +458,7 @@
     :global(.ca-cmd-search__spinner) {
       color: var(--ca-text-hint);
       flex-shrink: 0;
-      animation: ca-cmd-spin 1s linear infinite;
+      animation: ca-cmd-spin var(--ca-cmd-search-spinner-duration, 1s) linear infinite;
     }
 
     @keyframes ca-cmd-spin {

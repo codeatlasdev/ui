@@ -30,7 +30,7 @@ function caAeo(options?: AeoOptions): AstroIntegration
 Astro integration: puts the theme (preset CSS, fonts, init script) FIRST in every page `<head>`, ahead of every stylesheet, so the first paint wears the right theme, and bundles the ESM-only dependencies for SSR. Pass the same `ThemeOptions` as `defineTheme`.
 
 ```ts
-function caUI(options?: ThemeOptions, options?: CaUIAstroOptions): AstroIntegration
+function caUI(options?: ThemeOptions, own?: CaUIAstroOptions): AstroIntegration
 ```
 
 ## DESIGN_STYLES
@@ -87,7 +87,7 @@ function scrollRestoreHead(options?: ScrollRestoreOptions): string
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `CaUIAstroOptions` | `interface CaUIAstroOptions { head?: string; audit?: boolean; }` | `caUI(theme, { head })`: extra markup (a site's own boot script) placed right after the theme markup, still ahead of every stylesheet. One middleware, one order, no second integration to race. |
+| `CaUIAstroOptions` | `interface CaUIAstroOptions { head?: string; audit?: boolean; styles?: "all" \| "used"; }` | `caUI(theme, { head })`: extra markup (a site's own boot script) placed right after the theme markup, still ahead of every stylesheet. One middleware, one order, no second integration to race. |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `Paper` | `type Paper = "mesh" \| "plain" \| "grid" \| "dots" \| "lines";` | Page background pattern. mesh = brand glow gradients (drawn by the glass and frosted materials); the rest are flat paper. |
 | `PresetDefinition` | `interface PresetDefinition { id: string; color: `#${string}`; label?: string; colors?: { light?: SchemeColors; dark?: SchemeColors }; tokens?: PresetTokenGroups; sizes?: PresetSizes; }` | A preset generated from one sRGB hex color (e.g. the logo color). |
@@ -102,6 +102,7 @@ function scrollRestoreHead(options?: ScrollRestoreOptions): string
 |---|---|---|
 | `head?` | `string` |  |
 | `audit?` | `boolean` | `astro dev` only: the audit overlay (`window.__caAudit`, the panel, `GET /__ca/audit`), as `caThemePlugin` gives a Vite app. `false` injects and serves nothing. A build never carries it. |
+| `styles?` | `"all" \| "used"` | `"used"`: a page links the style sheets of the components it imports. `"all"`: those of every component any page of the site uses. Stay on `"all"` while your own markup has the class of a component that no file of the page imports (`<a class="ca-btn">` with no `Button`). |
 
 ### PresetDefinition
 

@@ -912,7 +912,6 @@ export function designTokens(
 	if (t.motion.easing && t.motion.easing !== "standard")
 		root["--ca-ease-standard"] = EASING[t.motion.easing];
 	if (t.iconStroke !== DEFAULT_ICON_STROKE) root["--ca-icon-stroke"] = String(t.iconStroke);
-	if (t.look) root["--ca-calm"] = "100%";
 	if (t.noise) root["--ca-noise-opacity"] = String(Math.min(0.12, Math.max(0, t.noise)));
 	// `mesh` leaves the page to the material (base.css); `plain` only needs saying where the material draws one.
 	if (t.paper !== "mesh" && (t.paper !== "plain" || MESH_STYLES.includes(t.defaultStyle)))

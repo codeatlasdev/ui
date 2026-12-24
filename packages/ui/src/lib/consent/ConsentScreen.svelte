@@ -109,7 +109,7 @@
     display: grid;
     gap: var(--ca-space-4);
     inline-size: 100%;
-    max-inline-size: 32rem;
+    max-inline-size: var(--ca-consent-max-width, 32rem);
     margin-inline: auto;
     color: var(--ca-text-primary);
   }

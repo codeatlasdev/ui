@@ -2,6 +2,7 @@ import { stablePartNames } from "../../lib/testing/parts.ts";
 import { optInSheets, type Stylesheet } from "./sheets.ts";
 import { libraryTokens } from "./styling.ts";
 import type { TokenKind } from "./token-kinds.ts";
+import { typeAliases } from "./values.ts";
 
 /** The package name every check looks for in an import. */
 export const PACKAGE = "@codeatlasdev/ui";
@@ -13,7 +14,7 @@ export const PACKAGE = "@codeatlasdev/ui";
 export interface CatalogComponent {
 	name: string;
 	import: string;
-	props: { name: string; optional?: boolean }[];
+	props: { name: string; optional?: boolean; type?: string; default?: string }[];
 	snippets: { name: string; optional?: boolean }[];
 	rest?: string[]; // the tags the remaining attributes go to (#1066); absent: none
 	extends?: string; // the type the props extend, as written
@@ -25,6 +26,7 @@ export interface Catalog {
 	components: Map<string, CatalogComponent>;
 	/** Every name an entry point exports (components, functions, stores, types), by import specifier. */
 	exportsAt: Map<string, Set<string>>;
+	types: Map<string, string>;
 	/** The entry points that export a name. */
 	homes: Map<string, string[]>;
 	/** Entry points of `package.json` `exports` as import specifiers, with `*` patterns as regular expressions. */
@@ -44,7 +46,7 @@ export interface Catalog {
 export interface CatalogInput {
 	manifest: {
 		components: CatalogComponent[];
-		exports: { name: string; import: string }[];
+		exports: { name: string; import: string; signature?: string }[];
 		/** Import specifier to every name that entry point exports (`entryNames` of `components.json`). */
 		entryNames?: Record<string, string[]>;
 	};
@@ -125,6 +127,7 @@ export function buildCatalog({
 	return {
 		components,
 		exportsAt,
+		types: typeAliases(manifest.exports),
 		homes,
 		entries,
 		sheetOf: optInSheets(parts.stylesheets),
@@ -145,6 +148,3 @@ export const componentAt = (
 /** Whether `spec` is `@codeatlasdev/ui` or an entry point its `exports` lists. */
 export const isEntryPoint = ({ entries }: Catalog, spec: string) =>
 	entries.exact.has(spec) || entries.patterns.some((p) => p.test(spec));
-
-/** Thrown when the generated files the check reads are not there (the package was not built). */
-export class CatalogError extends Error {}

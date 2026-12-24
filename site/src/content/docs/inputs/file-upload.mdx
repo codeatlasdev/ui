@@ -14,6 +14,10 @@ import VariantsSrc from "~/demos/inputs/file-upload/Variants.svelte?raw";
 import ExternalTrigger from "~/demos/inputs/file-upload/ExternalTrigger.svelte";
 import ExternalTriggerSrc from "~/demos/inputs/file-upload/ExternalTrigger.svelte?raw";
 
+<Demo title="Basic" description="Multiple files with a size limit and the selected count." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { FileUpload } from "@codeatlasdev/ui";
@@ -34,7 +38,6 @@ When your own button is the only way in (a "Change photo" beside an avatar), add
 <FileUpload bind:this={photo} variant="trigger" list={false} accept="image/*" maxSize={5 * 1024 * 1024} onchange={upload} />
 ```
 
-<Demo title="Basic" description="Multiple files with a size limit and the selected count." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="Images only and disabled" src={VariantsSrc}><Variants client:visible /></Demo>
 
 <Demo title="External trigger, no list" description="variant=&quot;trigger&quot; and list={false}: no drop zone, an Add files button calls open()." src={ExternalTriggerSrc}><ExternalTrigger client:visible /></Demo>

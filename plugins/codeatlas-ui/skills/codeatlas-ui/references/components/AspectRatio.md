@@ -18,6 +18,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-aspect`
 
-Variables: `--ca-aspect`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-aspect`: `1`, aspect-ratio of `.ca-aspect`
 
 Tokens: `--ca-aspect`

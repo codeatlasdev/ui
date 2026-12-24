@@ -5,8 +5,8 @@ When to use: Sign-in pages in themes with a flat or outlined surface style, or d
 Spec:
 - `<AuthLayout logoName="Acme" panelTone={tone}>` with `let tone = $state<'brand' | 'flat'>('flat')`
 - `panel` snippet holds `<p class="auth-quote__text">Ship the boring parts in a day.</p>`
-- `<AuthCard title="Welcome back" subtitle="Panel tone: {tone}">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Close button
-- Opened by an outlined small Button inside an overlay with `position: fixed;` and `inset: 0;`
+- `<AuthCard title="Welcome back" subtitle="Panel tone: {tone}">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Button that opens or closes the full screen
+- `{#snippet page()}` is drawn in a `.window` box and, when opened, in an overlay with `position: fixed;` and `inset: 0;`
 Tags: auth-layout, panel-tone, flat, gradient, blobs, sign-in
 Needs: @codeatlasdev/ui@5.2.0
 Components: AuthLayout, AuthCard, Button, SegmentedControl, Stack
@@ -19,33 +19,37 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/auth-layout#flat-panel
   let tone = $state<'brand' | 'flat'>('flat');
 </script>
 
-<Button variant="outlined" size="sm" onclick={() => (open = true)}>Open sign-in page</Button>
+{#snippet page()}
+  <AuthLayout logoName="Acme" panelTone={tone}>
+    {#snippet panel()}
+      <p class="auth-quote__text">Ship the boring parts in a day.</p>
+    {/snippet}
+
+    <AuthCard title="Welcome back" subtitle="Panel tone: {tone}">
+      <Stack gap="3">
+        <SegmentedControl
+          aria-label="Panel tone"
+          bind:value={tone}
+          items={[
+            { value: 'flat', label: 'Flat' },
+            { value: 'brand', label: 'Brand' },
+          ]}
+        />
+        <Button variant="outlined" onclick={() => (open = !open)}>{open ? 'Close' : 'Open sign-in page'}</Button>
+      </Stack>
+    </AuthCard>
+  </AuthLayout>
+{/snippet}
+
+<div class="window">{@render page()}</div>
 
 {#if open}
-  <div class="overlay">
-    <AuthLayout logoName="Acme" panelTone={tone}>
-      {#snippet panel()}
-        <p class="auth-quote__text">Ship the boring parts in a day.</p>
-      {/snippet}
-
-      <AuthCard title="Welcome back" subtitle="Panel tone: {tone}">
-        <Stack gap="3">
-          <SegmentedControl
-            aria-label="Panel tone"
-            bind:value={tone}
-            items={[
-              { value: 'flat', label: 'Flat' },
-              { value: 'brand', label: 'Brand' },
-            ]}
-          />
-          <Button variant="outlined" onclick={() => (open = false)}>Close</Button>
-        </Stack>
-      </AuthCard>
-    </AuthLayout>
-  </div>
+  <div class="overlay">{@render page()}</div>
 {/if}
 
 <style>
+  /* The page in a box: what fills the viewport in an app fills this. */
+  .window { --ca-vh: 34rem; --ca-vh-min: 34rem; inline-size: 100%; block-size: 34rem; overflow: auto; }
   .overlay {
     position: fixed;
     inset: 0;

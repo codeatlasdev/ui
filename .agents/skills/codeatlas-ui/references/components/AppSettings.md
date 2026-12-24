@@ -36,4 +36,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-app-settings` `ca-app-settings--embedded` `ca-app-settings__actions` `ca-app-settings__body` `ca-app-settings__content` `ca-app-settings__desc` `ca-app-settings__header` `ca-app-settings__leading` `ca-app-settings__meta` `ca-app-settings__nav` `ca-app-settings__nav-badge` `ca-app-settings__nav-icon` `ca-app-settings__nav-item` `ca-app-settings__nav-label` `ca-app-settings__title`
 
-Variables: `--ca-aside-air` `--ca-page-title-size` `--ca-sticky-top`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-settings-nav-icon-opacity`: `0.75`, opacity of `.ca-app-settings__nav-icon`
+- `--ca-app-settings-nav-size`: `calc(var(--ca-space-unit) * 55)`, width of `.ca-app-settings__nav`
+- `--ca-aside-air`: `0px`, set on `.ca-app-settings__content`
+- `--ca-page-title-size`: `var(--ca-shell-title-size, var(--ca-font-size-h5))`, font-size of `.ca-page-shell__title`
+- `--ca-sticky-top`: `0px`, set on `.ca-app-settings__content`
+
+Tokens: `--ca-app-settings-nav-icon-opacity` `--ca-app-settings-nav-size`

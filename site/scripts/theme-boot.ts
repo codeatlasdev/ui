@@ -1,15 +1,15 @@
 // Head boot script: the visitor's own theme, replayed before the first paint.
 //
 // Why it goes through `caUI(theme, { head })` and not a `<script>` in the layout or `injectScript`:
-// Astro places every bundled `<style>` of a page (here 709 KB of inlined CSS) BEFORE the layout's own
-// head markup AND before head-inline scripts. A script after that stylesheet runs only once the browser
+// Astro places every stylesheet of a page BEFORE the layout's own
+// head markup AND before head-inline scripts. A script after them runs only once the browser
 // has parsed all of it; on a slow link the browser paints in between, and the visitor sees the
 // published theme first (measured: first paint 14.7 s, theme applied 20 s, Slow 3G + 6x CPU). `caUI`
 // rewrites the rendered page so this script is a first child of `<head>`, after the package's own.
 //
 // Two jobs, both synchronous and both reading only storage or the URL:
 //  1. "Apply to site": the compiled CSS the studio stored under `ca-site-studio` goes into
-//     `<style id="ca-site-studio">`, with `data-preset` and `data-style`. It is unlayered, so it wins
+//     `<style id="ca-site-studio">`, with `data-preset`, `data-style` and `data-ca-look`. It is unlayered, so it wins
 //     over the package's `@layer ca.*` CSS wherever it sits in the head: no re-append, no repaint.
 //  2. Share URL: on the studio page, `#t=<code>` marks `<html data-ts-code>` and replays the preview
 //     CSS the studio compiled for that very code on this browser (`ca-studio-island:<code>`). A code
@@ -28,7 +28,8 @@ try{var t=JSON.parse(ls.getItem(${JSON.stringify(SITE_KEY)})||'null');
 if(t&&t.v===1&&typeof t.css==='string'&&t.css){
   css(${JSON.stringify(SITE_KEY)},t.css);
   if(/^[\\w-]+$/.test(t.preset))h.setAttribute('data-preset',t.preset);
-  if(/^[\\w-]+$/.test(t.style))h.setAttribute('data-style',t.style)}}catch(e){}
+  if(/^[\\w-]+$/.test(t.style))h.setAttribute('data-style',t.style);
+  if(!t.look)h.setAttribute('data-ca-look','off')}}catch(e){}
 var m=/[#&]t=(v\\d+\\.[\\w-]+)/.exec(location.hash);
 if(m&&location.pathname.indexOf('/theme/')===0){
   h.setAttribute('data-ts-code',m[1]);
@@ -38,7 +39,7 @@ d.addEventListener('astro:before-swap',function(e){
   var n=e.newDocument,o=n.getElementById(${JSON.stringify(SITE_KEY)}),c=d.getElementById(${JSON.stringify(SITE_KEY)});
   if(o)o.remove();
   if(c)n.head.appendChild(c.cloneNode(true));
-  ['data-preset','data-style'].forEach(function(a){var v=h.getAttribute(a);if(v!==null)n.documentElement.setAttribute(a,v)})})}
+  ['data-preset','data-style','data-ca-look'].forEach(function(a){var v=h.getAttribute(a);if(v!==null)n.documentElement.setAttribute(a,v)})})}
 }catch(e){}})();`;
 
 /** The markup `caUI(theme, { head })` places right after the theme, ahead of every stylesheet. */

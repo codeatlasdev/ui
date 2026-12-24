@@ -1,10 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import {
-	checkDocsSamples,
-	libModules,
-	normalize,
-	rewriteLib,
-} from "../../scripts/check-docs-samples.ts";
+import { checkDocsSamples, normalize } from "../../scripts/check-docs-samples.ts";
+import { libModules, rewriteLib } from "../../scripts/docs-lib-modules.ts";
 
 describe("docs code samples compile", () => {
 	it("type-checks every svelte fence that imports the package", async () => {

@@ -55,7 +55,7 @@
       opacity: 1;
     }
     .ca-video__play:disabled {
-      opacity: 0.5;
+      opacity: var(--ca-video-play-opacity, 0.5);
     }
 
     .ca-video__overlay {
@@ -175,7 +175,7 @@
       background: color-mix(in oklab, var(--ca-video-fg) 28%, transparent);
     }
     .ca-video__btn:disabled {
-      opacity: 0.5;
+      opacity: var(--ca-video-btn-opacity, 0.5);
     }
     .ca-video__volume {
       --ca-video-volume-width: 5rem;
@@ -186,7 +186,7 @@
     }
     .ca-video__lang {
       min-block-size: var(--ca-touch-target);
-      max-inline-size: 9rem;
+      max-inline-size: var(--ca-video-lang-max-width, 9rem);
       border: 0;
       border-radius: var(--ca-radius-sm);
       background: color-mix(in oklab, var(--ca-video-bg) 50%, transparent);

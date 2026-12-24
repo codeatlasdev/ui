@@ -150,7 +150,7 @@
       }
     }
 
-    .ca-info-tip__rich { display: grid; gap: var(--ca-space-2); max-width: 16rem; font-size: var(--ca-font-size-body2); line-height: var(--ca-line-height-body); }
+    .ca-info-tip__rich { display: grid; gap: var(--ca-space-2); max-width: var(--ca-info-tip-rich-max-width, 16rem); font-size: var(--ca-font-size-body2); line-height: var(--ca-line-height-body); }
     .ca-info-tip__rich p { margin: 0; }
 
     /* Same surface as a Tooltip. */

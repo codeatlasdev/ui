@@ -237,8 +237,8 @@
   .ca-display-options__trigger[aria-expanded='true'] { color: var(--ca-text-primary); }
   .ca-display-options__dot {
     position: absolute;
-    inset-block-start: calc(var(--ca-space-unit) * 1);
-    inset-inline-end: calc(var(--ca-space-unit) * 1);
+    inset-block-start: var(--ca-display-options-dot-top, calc(var(--ca-space-unit) * 1));
+    inset-inline-end: var(--ca-display-options-dot-inset-inline-end, calc(var(--ca-space-unit) * 1));
     width: var(--ca-space-2);
     height: var(--ca-space-2);
     border-radius: var(--ca-radius-pill);

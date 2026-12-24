@@ -24,6 +24,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-auth-card` `ca-auth-card--plain` `ca-auth-card__body` `ca-auth-card__footer` `ca-auth-card__header` `ca-auth-card__subtitle` `ca-auth-card__title` `ca-auth-card__title--display`
 
-Variables: `--ca-auth-glow`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-auth-card-max-width`: `calc(var(--ca-space-unit) * 100)`, max-width of `.ca-auth-card`
+- `--ca-auth-card-plain-width`: `calc(var(--ca-space-unit) * 105)`, max-width of `.ca-auth-card--plain`
+- `--ca-auth-glow`: `color-mix(in oklab, var(--ca-brand-main) 20%, transparent)`, box-shadow of `.ca-auth-card[data-surface='frosted']`
 
 Data attributes: `data-ca-perf` (`low`), `data-surface` (`frosted`)
+
+Tokens: `--ca-auth-card-max-width` `--ca-auth-card-plain-width`

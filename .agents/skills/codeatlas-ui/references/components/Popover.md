@@ -25,7 +25,12 @@ Parts: `ca-popover-content` `ca-popover-content--compact` `ca-popover__trigger`
 
 Internal (may change in any release): `ca-popover-in` `ca-popover-out`
 
-Variables: `--ca-popover-bg` `--ca-popover-max-width` `--ca-popover-padding` `--ca-popover-radius`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-popover-bg`: `var(--ca-overlay-bg)`, background-color of `.ca-popover-content`
+- `--ca-popover-max-width`: `320px`, max-width of `.ca-popover-content`
+- `--ca-popover-padding`: `var(--ca-space-4)`, padding of `.ca-popover-content`
+- `--ca-popover-radius`: `var(--ca-radius-lg)`, border-radius of `.ca-popover-content`
 
 Data attributes: `data-state` (`closed`)
 

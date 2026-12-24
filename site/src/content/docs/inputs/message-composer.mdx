@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Chat from "~/demos/inputs/message-composer/Chat.svelte";
 import ChatSrc from "~/demos/inputs/message-composer/Chat.svelte?raw";
 
+<Demo title="Chat composer" description="Reply banner, attach with rules, @ mentions and / templates, an emoji button, a counter and a typing indicator." src={ChatSrc}><Chat client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { MessageComposer } from "@codeatlasdev/ui";
@@ -33,8 +37,6 @@ One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `max
 **Reply or internal note.** A team inbox writes both. `tone="note"` tints the composer and its banner (`--ca-composer-note-bg`, the warning tint by default) and names the send button "Save note", so a note does not look like a reply to the customer; `sendLabel` names it for any other case. Give the field its own `label` and `placeholder` per mode.
 
 `TypingIndicator` is three dots and a polite live sentence: `names=["Ana", "Bruno"]` reads "Ana and Bruno are typing…" (one, two, three, or two names and a count); with `active` and no names it shows `label` ("Typing…", "Thinking…"). The live region is in the page before it has text. Under `prefers-reduced-motion` the dots disappear and the sentence carries the state. It keeps one line of height while empty so the list above does not jump.
-
-<Demo title="Chat composer" description="Reply banner, attach with rules, @ mentions and / templates, an emoji button, a counter and a typing indicator." src={ChatSrc}><Chat client:visible /></Demo>
 
 ## A send that can fail
 

@@ -20,3 +20,9 @@ Forwards other attributes to `<li>`.
 Parts: `ca-record-row` `ca-record-row__actions` `ca-record-row__cells` `ca-record-row__identity`
 
 Variables: `--ca-record-columns`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-record-row-cells-column-min`: `7rem`, grid-template-columns of `.ca-record-row__cells`
+
+Tokens: `--ca-record-row-cells-column-min`

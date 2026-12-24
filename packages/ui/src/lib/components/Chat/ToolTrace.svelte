@@ -120,7 +120,7 @@
     .ca-tooltrace__summary:hover { background: var(--ca-action-hover); }
     @media (pointer: coarse) { .ca-tooltrace__summary { min-block-size: var(--ca-touch-target); } }
     .ca-tooltrace__icon { display: inline-flex; flex: none; color: var(--ca-tooltrace-accent); }
-    .ca-tooltrace__current { flex: 1 1 10rem; min-inline-size: 0; font-weight: var(--ca-font-weight-semibold); overflow-wrap: anywhere; }
+    .ca-tooltrace__current { flex: 1 1 var(--ca-tooltrace-current-basis, 10rem); min-inline-size: 0; font-weight: var(--ca-font-weight-semibold); overflow-wrap: anywhere; }
     .ca-tooltrace__meta { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; }
     .ca-tooltrace__chevron { display: inline-flex; flex: none; }
     .ca-tooltrace__summary[aria-expanded='true'] .ca-tooltrace__chevron { transform: rotate(180deg); }

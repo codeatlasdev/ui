@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Chip, Select, SliderField, Switch, TextField } from '@codeatlasdev/ui';
+  import { Accordion, AccordionItem, Select, SliderField, Switch, TextField } from '@codeatlasdev/ui';
   import { byRole, familyOf, FONTS, loadFont, PAIRS, stackOf, type FontRole } from '../fonts';
   import type { StudioState } from '../studio-state';
+  import Tiles from '../shell/Tiles.svelte';
   import TypeRoles from './TypeRoles.svelte';
   import { TRACKING_ERROR, validTracking } from './controls-model';
 
@@ -52,15 +53,25 @@
       },
     });
   }
-  const pairActive = (id: string) => {
-    const p = PAIRS.find((x) => x.id === id);
-    const f = theme.fonts;
-    const stack = (fid?: string) => {
-      const fam = FONTS.find((x) => x.id === fid);
-      return fam ? stackOf(fam) : undefined;
-    };
-    return !!p && f.body === stack(p.body) && f.display === stack(p.display) && f.mono === stack(p.mono);
+  const stackFor = (id?: string) => {
+    const family = FONTS.find((x) => x.id === id);
+    return family ? stackOf(family) : undefined;
   };
+  const pairs = PAIRS.map((p) => ({ value: p.id, label: p.label }));
+  const activePair = $derived(
+    PAIRS.find((p) =>
+      theme.fonts.body === stackFor(p.body) && theme.fonts.display === stackFor(p.display) && theme.fonts.mono === stackFor(p.mono),
+    )?.id ?? '',
+  );
+  const pairStacks = (id: string) => {
+    const p = PAIRS.find((x) => x.id === id);
+    return { body: stackFor(p?.body), display: stackFor(p?.display ?? p?.body) };
+  };
+  // The samples are drawn in their own faces, so the panel loads them.
+  $effect(() => {
+    for (const p of PAIRS)
+      for (const id of [p.body, p.display]) void loadFont(FONTS.find((f) => f.id === id) ?? null);
+  });
 
   let tracking = $state('');
   let trackingError = $state('');
@@ -76,77 +87,47 @@
 </script>
 
 <div class="ts-stack">
-  {#each ROLES as r (r.role)}
-    <Select
-      label={r.label}
-      options={optionsFor(r.role)}
-      value={current(r.role)}
-      onchange={(id) => pick(r.role, id)}
-    />
-  {/each}
+  <Tiles label="Font pairs" items={pairs} value={activePair} onchange={applyPair} min="5.5rem">
+    {#snippet sample(p)}
+      {@const stacks = pairStacks(p.value)}
+      <span class="ts-ag"><span style="--ts-font:{stacks.display}">Ag</span><span class="ts-ag__body" style="--ts-font:{stacks.body}">abc 123</span></span>
+    {/snippet}
+  </Tiles>
+  <SliderField label="Text size" unit="x" min={0.8} max={1.3} step={0.01} value={theme.fontScale} onchange={(v) => patch({ fontScale: v }, 'fontScale')} />
 
-  <div class="ts-field">
-    <span class="ts-label">Font pairs</span>
-    <div class="ts-chips">
-      {#each PAIRS as p (p.id)}
-        <Chip label={p.label} size="sm" selected={pairActive(p.id)} onclick={() => applyPair(p.id)} />
-      {/each}
-    </div>
-  </div>
-
-  <SliderField
-    label="Font scale"
-    unit="x"
-    min={0.8}
-    max={1.3}
-    step={0.01}
-    value={theme.fontScale}
-    onchange={(v) => patch({ fontScale: v }, 'fontScale')}
-  />
-  <SliderField
-    label="Line height"
-    min={1.2}
-    max={2}
-    step={0.05}
-    value={theme.lineHeight}
-    onchange={(v) => patch({ lineHeight: v }, 'lineHeight')}
-  />
-  <SliderField
-    label="Heading weight"
-    min={300}
-    max={900}
-    step={100}
-    value={theme.headingWeight}
-    onchange={(v) => patch({ headingWeight: v }, 'headingWeight')}
-  />
-  <TextField
-    label="Heading tracking"
-    size="sm"
-    placeholder="-0.02em"
-    value={tracking}
-    error={trackingError}
-    spellcheck={false}
-    oninput={(v) => (tracking = v)}
-    onchange={commitTracking}
-  />
-  <Switch
-    label="Uppercase headings"
-    checked={theme.headingCase === 'uppercase'}
-    onchange={(on) => patch({ headingCase: on ? 'uppercase' : 'none' })}
-  />
-  <Switch
-    label="Uppercase labels"
-    checked={theme.labelCase === 'uppercase'}
-    onchange={(on) => patch({ labelCase: on ? 'uppercase' : 'none' })}
-  />
-
-  <TypeRoles {theme} {patch} />
+  <Accordion type="single">
+    <AccordionItem value="fonts" title="Choose each font">
+      <div class="ts-stack">
+        {#each ROLES as r (r.role)}
+          <Select label={r.label} options={optionsFor(r.role)} value={current(r.role)} onchange={(id) => pick(r.role, id)} />
+        {/each}
+      </div>
+    </AccordionItem>
+    <AccordionItem value="fine" title="Headings and lines">
+      <div class="ts-stack">
+        <SliderField label="Line height" min={1.2} max={2} step={0.05} value={theme.lineHeight} onchange={(v) => patch({ lineHeight: v }, 'lineHeight')} />
+        <SliderField label="Heading weight" min={300} max={900} step={100} value={theme.headingWeight} onchange={(v) => patch({ headingWeight: v }, 'headingWeight')} />
+        <TextField
+          label="Heading tracking"
+          placeholder="-0.02em"
+          value={tracking}
+          error={trackingError}
+          spellcheck={false}
+          oninput={(v) => (tracking = v)}
+          onchange={commitTracking}
+        />
+        <Switch label="Uppercase headings" checked={theme.headingCase === 'uppercase'} onchange={(on) => patch({ headingCase: on ? 'uppercase' : 'none' })} />
+        <Switch label="Uppercase labels" checked={theme.labelCase === 'uppercase'} onchange={(on) => patch({ labelCase: on ? 'uppercase' : 'none' })} />
+      </div>
+    </AccordionItem>
+    <AccordionItem value="roles" title="Every text size">
+      <TypeRoles {theme} {patch} />
+    </AccordionItem>
+  </Accordion>
 </div>
 
 <style>
-  .ts-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ca-space-2);
-  }
+  .ts-ag { display: grid; justify-items: center; line-height: 1.1; }
+  .ts-ag span { font-family: var(--ts-font, var(--ca-font-sans)); font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-semibold); }
+  .ts-ag .ts-ag__body { font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-regular); color: var(--ca-text-secondary); }
 </style>

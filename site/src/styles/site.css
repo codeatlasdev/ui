@@ -2,14 +2,57 @@
 
 /* ── Docs article ─────────────────────────────────────────────────────── */
 .doc { outline: none; }
+/* One column for text, demos, tables and code, centred between the menu and the index. The text has no width of its
+   own: its size is what makes a line of at most 80 characters fill the column, so everything ends at the same edge. */
+:root {
+	--doc-column: 42rem;
+	/* As wide as the menu when there is room: the column sits in the middle of the page. */
+	--ca-docs-toc-w: clamp(232px, 18.5vw, var(--ca-docs-sidebar-w));
+}
+.doc { --doc-text: 1.0625rem; max-inline-size: var(--doc-column); margin-inline: auto; }
+@media (min-width: 900px) {
+	.doc { --doc-text: 1.1875rem; }
+	.doc > h3, .doc > section > h3 { font-size: 1.3125rem; }
+	.doc > h2, .doc > section > h2 { font-size: 1.6875rem; }
+}
+/* The index above the text and the links below it keep the column of the text. */
+.ca-docs-main:has(.doc:not([data-wide])) > :is(.ca-docs-toc-inline, .ca-docs-pager) { inline-size: 100%; max-inline-size: var(--doc-column); margin-inline: auto; }
+.doc > :is(p, ul, ol, blockquote):not([class]),
+.doc section > :is(p, ul, ol):not([class]),
+.ca-callout :is(p, ul, ol),
+.demo__desc { font-size: var(--doc-text); }
+.doc[data-wide] > :is(p, ul:not(:has(> .ov)), ol) { max-inline-size: var(--doc-column); }
+/* An index (a section's pages, the releases) is a grid: it takes the width a page of text leaves beside it. */
+.doc[data-wide] { max-inline-size: none; }
+/* No index beside the page: no empty column in its place either. */
+.ca-docs:not(:has(.ca-docs-toc), .ca-docs--bare) { grid-template-columns: var(--ca-docs-sidebar-w) minmax(0, 1fr); }
+.doc > ul:has(> .ov) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	gap: var(--ca-space-2) var(--ca-space-4);
+	max-inline-size: none;
+	margin-inline: calc(-1 * var(--ca-space-3));
+	padding: 0;
+	list-style: none;
+}
+.ov {
+	position: relative;
+	display: grid;
+	align-content: start;
+	gap: var(--ca-space-1);
+	margin: 0;
+	padding: var(--ca-space-3);
+	border-radius: var(--ca-radius-md);
+	color: var(--ca-text-secondary);
+	font-size: var(--ca-font-size-body1);
+	line-height: var(--ca-line-height-body);
+}
+.ov > a { color: var(--ca-text-primary); font-weight: var(--ca-font-weight-semibold); text-decoration: none; }
+.ov > a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.ov:hover { background: var(--ca-action-hover); }
 .doc__eyebrow { margin: 0 0 var(--ca-space-2); }
-.doc__lead { font-size: var(--ca-font-size-lg); color: var(--ca-text-body); }
-/* A release page is wide for its figures and tables; its prose keeps a readable line. */
-.post > .doc__lead,
-.post-sec > :is(p, ul, ol),
-.post__tl > li,
-.post__bh-item dd,
-.post__upgrade > p { max-inline-size: var(--ca-measure); }
+.doc__lead { font-size: 1.25rem; line-height: var(--ca-line-height-normal); color: var(--ca-text-body); text-wrap: pretty; }
+.post__tl > li { font-size: var(--doc-text); }
 .doc__footer {
 	display: grid;
 	gap: var(--ca-space-6);
@@ -19,11 +62,37 @@
 	font-size: var(--ca-font-size-body2);
 }
 
+/* ── Tables of a page ─────────────────────────────────────────────────── */
+/* A column of text is narrow: cells sit closer, headers wrap and long code breaks, so a table scrolls sideways
+   only when its columns cannot fit. Not the tables a demo shows: those look like the library's. */
+.doc :is(.ca-table-root, .ca-table-wrap):not(.demo__preview *) { --ca-table-cell-px: var(--ca-space-3); }
+.doc :is(.ca-table, .ca-table-wrap table):not(.demo__preview *) :is(th, td) { padding-inline: var(--ca-space-3); }
+.doc :is(.ca-table, .ca-table-wrap table):not(.demo__preview *) th { white-space: normal; }
+.doc :is(.ca-table, .ca-table-wrap table):not(.demo__preview *) td code[data-wrap] { overflow-wrap: anywhere; word-break: normal; white-space: normal; }
+.rules-table td p { margin: var(--ca-space-2) 0 0; }
+@media (min-width: 600px) {
+	.rules-table :is(th, td) { inline-size: 33%; }
+	/* A long token breaks, but not down to a few letters a line. */
+	.doc td:has(code[data-wrap]) { min-inline-size: 7.5rem; }
+}
+
+/* ── Folded reference (rules, sources, props, long listings) ──────────── */
+.fold { margin-block: var(--ca-space-4); }
+.fold > summary {
+	padding: var(--ca-space-3);
+	border: var(--ca-border-width) solid var(--ca-outline-subtle);
+	border-radius: var(--ca-radius-md);
+	font-size: var(--ca-font-size-body2);
+	color: var(--ca-text-secondary);
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+.fold > summary:hover { color: var(--ca-text-primary); background: var(--ca-action-hover); }
+.fold[open] > summary { margin-block-end: var(--ca-space-3); }
+
 /* ── Demo block ───────────────────────────────────────────────────────── */
-/* Top room is for the number tab, so a wrapping title never slides under it. */
 .demo {
-	margin-top: var(--ca-space-10);
-	padding: var(--ca-space-8) var(--ca-space-5) var(--ca-space-5) calc(var(--sk-spiral) + var(--ca-space-4));
+	margin-top: var(--ca-space-12);
 }
 .demo > h2 { margin-top: 0; }
 .demo__ref { margin-top: var(--ca-space-2); }
@@ -33,23 +102,68 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--ca-space-3);
-	margin-top: var(--ca-space-3);
-	padding: var(--ca-space-6) 0;
+	margin-top: var(--ca-space-4);
+	padding: var(--ca-space-8) var(--ca-space-6);
+	border: var(--ca-border-width) solid var(--ca-outline-subtle);
+	border-radius: var(--ca-radius-xl);
+	background: var(--ca-surface-raised);
 }
 .demo__preview--stage { --demo-preview-stage-min-height: 220px; justify-content: center; min-height: var(--demo-preview-stage-min-height); }
 /* The window of a whole-screen demo: what fills the viewport in an app fills this box. A layer over the page keeps the real one. */
 .demo-window { --demo-window-h: 34rem; --ca-vh: var(--demo-window-h); --ca-vh-min: var(--demo-window-h); inline-size: 100%; block-size: var(--demo-window-h); overflow: auto; }
 .demo-window dialog { --ca-vh: var(--ca-app-h); }
 .demo__code { margin-top: var(--ca-space-2); }
+.demo__code pre {
+	margin: 0;
+	padding: var(--ca-space-4);
+	overflow-x: auto;
+	border: var(--ca-border-width) solid var(--ca-outline-subtle);
+	border-radius: 0 0 var(--ca-radius-lg) var(--ca-radius-lg);
+	background: var(--ca-surface-raised) !important;
+	font: 0.8125rem / var(--ca-code-line-height) var(--ca-font-mono);
+	tab-size: 2;
+}
 .demo__code summary {
-	cursor: pointer;
 	padding: var(--ca-space-1) 0;
 	font-size: var(--ca-font-size-body2);
 	color: var(--ca-text-secondary);
 }
 
+/* The toolbar of a code block (lib/rehype-code-copy.ts and <Demo>), joined to the `pre` under it. */
+.code-block__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ca-space-2);
+	margin-top: var(--ca-space-4);
+	padding: var(--ca-space-1) var(--ca-space-2) var(--ca-space-1) var(--ca-space-4);
+	border: var(--ca-border-width) solid var(--ca-outline-subtle);
+	border-bottom: none;
+	border-radius: var(--ca-radius-lg) var(--ca-radius-lg) 0 0;
+}
+.code-block__bar + pre { margin-top: 0; border-start-start-radius: 0; border-start-end-radius: 0; }
+.code-block__lang { font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
+.code-block__copy {
+	min-inline-size: 6rem;
+	min-block-size: var(--ca-space-8);
+	padding: var(--ca-space-1) var(--ca-space-2);
+	border: none;
+	border-radius: var(--ca-radius-xs);
+	background: none;
+	color: var(--ca-text-secondary);
+	font: inherit;
+	font-size: var(--ca-font-size-caption);
+}
+.code-block__copy:hover { color: var(--ca-text-primary); background: var(--ca-action-hover); }
+@media (pointer: coarse) { .code-block__copy { min-block-size: var(--ca-touch-target); } }
+@media (scripting: none) { .code-block__copy { visibility: hidden; } }
+
+.contract__rules summary { padding: var(--ca-space-2) 0; font-weight: var(--ca-font-weight-semibold); }
+
 /* Build-time shiki output (dual themes): pick the palette from the context's color-scheme. */
-.shiki span { color: light-dark(var(--shiki-light), var(--shiki-dark)); }
+:is(.shiki, .astro-code) span { color: light-dark(var(--shiki-light), var(--shiki-dark)); }
+/* The theme's monospace, not Courier. On `code` too, which does not inherit it from `pre`. */
+code, kbd, samp, pre { font-family: var(--ca-font-mono); }
 .shiki { background: transparent !important; padding: var(--ca-space-4); overflow-x: auto; font-family: var(--ca-font-mono); font-size: var(--ca-font-size-body2); }
 
 /* ── Evidence blocks (Claim, Refs, Limits) ────────────────────────────── */
@@ -77,7 +191,7 @@
 .claim__scope { margin: var(--ca-space-2) 0 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 .refs__list { padding-inline-start: 0; list-style: none; display: grid; gap: var(--ca-space-4); }
 .refs__item { padding-bottom: var(--ca-space-4); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
-.refs__item p { margin: 0 0 var(--ca-space-1); }
+.refs__item p { margin: 0 0 var(--ca-space-1); max-inline-size: var(--ca-measure); }
 .refs__line { font-size: var(--ca-font-size-body2); color: var(--ca-text-body); }
 .refs__verified { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
 .limits {
@@ -91,8 +205,9 @@
 
 /* ── Atlas ────────────────────────────────────────────────────────────── */
 .atlas { display: grid; gap: var(--ca-space-6); }
-.atlas__head h1 { margin: var(--ca-space-1) 0; }
-.atlas__how { margin: 0; color: var(--ca-text-body); max-width: 70ch; }
+.atlas__head { display: grid; gap: var(--ca-space-3); }
+.atlas__head > * { margin: 0; max-inline-size: var(--ca-measure); }
+.atlas__how { color: var(--ca-text-body); max-inline-size: var(--ca-measure); }
 .atlas-term__facts { display: grid; gap: var(--ca-space-1); padding-inline-start: var(--ca-space-5); font-size: var(--ca-font-size-body2); }
 .atlas-term__scales { display: grid; grid-template-columns: max-content 1fr; gap: var(--ca-space-2) var(--ca-space-4); }
 .atlas-term__scales dd { margin: 0; }
@@ -120,3 +235,8 @@
 @media (max-width: 599.98px) {
 	.atlas-term__scales { grid-template-columns: 1fr; }
 }
+/* The preview is a flex row for buttons and chips. A box (a demo's own wrapper, a layout or a panel) takes the row, or it
+   shrinks to its narrowest word, and to nothing when its children size themselves by their container. A lone control of
+   the library keeps its own width. */
+.demo__preview > div:is(:not([class^="ca-"]), .ca-aside-split, .ca-composer, .ca-error-page, .ca-pstage, .ca-stack, .ca-surface, .ca-theme-island),
+.demo__preview > astro-island > div:is(:not([class^="ca-"]), .ca-aside-split, .ca-composer, .ca-error-page, .ca-pstage, .ca-stack, .ca-surface, .ca-theme-island) { flex-grow: 1; min-inline-size: 0; }

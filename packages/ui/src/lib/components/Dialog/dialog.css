@@ -45,6 +45,10 @@
   dialog.ca-overlay::backdrop {
     /* The blur lives in surface.css (dialog.ca-overlay::backdrop, --ca-scrim-blur); this darkens it */
     background: var(--ca-scrim-color);
+    /* The exit carries the panel's half-way look over (presence, #2651), its height and transform too: they
+       squashed the scrim to a strip at the top. `!important` beats an animation. */
+    height: 100% !important;
+    transform: none !important;
     touch-action: none;
     overscroll-behavior: contain;
   }

@@ -16,4 +16,6 @@ Snippets: `children` (`Snippet<[guard: <T>(action: () => T \| Promise<T>) => Pro
 
 Parts: `ca-policy__error` `ca-policy__heading` `ca-policy__list` `ca-policy__paragraph` `ca-policy__text`
 
-Variables: `--ca-semantic-error-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-semantic-error-fg`: `var(--ca-semantic-error)`, color of `.ca-policy__error`

@@ -13,6 +13,10 @@ import NoHeaderSrc from "~/demos/layout/form-page/NoHeader.svelte?raw";
 import WithAside from "~/demos/layout/form-page/WithAside.svelte";
 import WithAsideSrc from "~/demos/layout/form-page/WithAside.svelte?raw";
 
+<Demo title="Basic form" description="Header with a back button, a grid of fields, a list of switches and a sticky footer." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { AppForm, FormSection, TextField, Button } from "@codeatlasdev/ui";
@@ -33,7 +37,6 @@ import WithAsideSrc from "~/demos/layout/form-page/WithAside.svelte?raw";
 
 AppForm fills its parent, so give the parent a height. It replaces the removed FormPage. For a floating action bar inside your own scroll container, use [StickyActions](/docs/layout/sticky-actions/).
 
-<Demo title="Basic form" description="Header with a back button, a grid of fields, a list of switches and a sticky footer." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="Without header" description="Omit title, description, leading, trailing and backHref to drop the header." src={NoHeaderSrc}><NoHeader client:visible /></Demo>
 
 ## Using the width: the aside slot
@@ -57,9 +60,9 @@ There are no ready-made aside cards: compose them from `Card`, `Stat` and `Stepp
   { name: "aside", type: "Snippet", description: "Companion column rendered as `<aside>`: beside the content (sticky at the top, `asideWidth` wide) on a 1280px page, after the content below that." },
   { name: "asideLabel", type: "string", default: "'Page sidebar'", description: "Accessible name of the `<aside>` landmark (localized default)." },
   { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside column, any CSS length." },
-  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem (#1055). `asideWidth` wins." },
+  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem. `asideWidth` wins." },
   { name: "stickyOffset", type: "string", default: "undefined", description: "Sticks the aside this far from the top (under a fixed bar; `0` inside the page's own scroller) and bounds it to the screen: a taller aside scrolls inside." },
-  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once (#1831)." },
+  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once." },
   { name: "children", type: "Snippet", description: "Form body. Usually FormSection components." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

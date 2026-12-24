@@ -4,7 +4,8 @@ import {
 	type OptInDetectorName,
 } from "../../lib/testing/detectors/opt-in.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
-import { findDevUrl } from "../dev-url.ts";
+import { findDevUrl, toUrl } from "../dev-url.ts";
+import { auditHint } from "../unreachable.ts";
 import {
 	type AuditOptions,
 	AuditSetupError,
@@ -67,7 +68,7 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		return 1;
 	};
 	const cwd = io.cwd ?? process.cwd();
-	let url = a.url;
+	let url = a.url && (toUrl(a.url) ?? a.url);
 	if (!url) {
 		const dev = findDevUrl(cwd);
 		if (dev.url === null)
@@ -137,6 +138,8 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 					? formatSarif(report, io.version)
 					: formatText(report)
 		);
+		const hint = auditHint(report.routes, cwd);
+		if (hint) stderr(hint);
 		return exitCodeOf(report);
 	} catch (e) {
 		if (e instanceof AuditSetupError) return fail(e.message);

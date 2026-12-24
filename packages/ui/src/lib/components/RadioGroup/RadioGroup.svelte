@@ -14,6 +14,7 @@
 
 <script lang="ts" generics="T extends RadioItem = RadioItem">
 	import '../native-control.css';
+	import '../choice-mark.css';
 	import './radio-group.css';
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
@@ -100,7 +101,7 @@
 		{:else}
 			<div class="ca-radio-item">
 				<span
-					class="ca-radio-input"
+					class="ca-radio-input ca-x-choice"
 					data-ca-ring
 					data-ca-edge={!checked || undefined}
 					data-state={checked ? 'checked' : 'unchecked'}
@@ -137,6 +138,10 @@
   	}
 
   	.ca-radio-label {
+  		display: flex;
+  		flex-direction: column;
+  		justify-content: center;
+  		align-self: stretch;
   		font-size: var(--ca-font-size-body1);
   		color: var(--ca-text-primary);
   		cursor: pointer;

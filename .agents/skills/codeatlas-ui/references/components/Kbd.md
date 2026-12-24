@@ -17,6 +17,10 @@ Forwards other attributes to `<kbd>`.
 
 Parts: `ca-kbd`
 
-Variables: `--ca-kbd-font-size` `--ca-kbd-line-height` `--ca-kbd-size`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-kbd-font-size`: `var(--ca-font-size-micro)`, font-size of `.ca-kbd`
+- `--ca-kbd-line-height`: `var(--ca-line-height-snug)`, line-height of `.ca-kbd`
+- `--ca-kbd-size`: `0`, min-width of `.ca-kbd`
 
 Tokens: `--ca-kbd-font-size` `--ca-kbd-line-height` `--ca-kbd-size`

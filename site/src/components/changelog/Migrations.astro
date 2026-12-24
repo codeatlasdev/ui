@@ -53,6 +53,8 @@ const sentence = (s: string) => {
 	{ordered.map((a) => (
 		<section class="mig__group" aria-labelledby={`mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
 			<h3 id={`mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{a}</h3>
+			<details class="fold">
+			<summary>{groups.get(a)?.length} {groups.get(a)?.length === 1 ? "change" : "changes"}: {groups.get(a)?.map((e) => e.id.replace(/^v\d+-/, "")).join(", ")}</summary>
 			<ul class="mig__rows">
 				{groups.get(a)?.map((e) => (
 					<li class="mig__row" id={e.id}>
@@ -64,6 +66,7 @@ const sentence = (s: string) => {
 					</li>
 				))}
 			</ul>
+			</details>
 		</section>
 	))}
 </div>

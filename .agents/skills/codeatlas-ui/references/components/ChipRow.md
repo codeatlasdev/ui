@@ -21,4 +21,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-chip-row` `ca-chip-row--fade` `ca-chip-row--lg` `ca-chip-row--sm` `ca-chip-row--wrap`
 
-Variables: `--ca-chip-row-h`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-chip-row-h`: `var(--ca-space-7)`, set on `.ca-chip-row`

@@ -8,6 +8,10 @@ import ListSaveDemo from "~/demos/inputs/step-wizard/ListSave.svelte";
 import ListSaveDemoSrc from "~/demos/inputs/step-wizard/ListSave.svelte?raw";
 import Props from "~/components/docs/Props.astro";
 
+<Demo title="Saving each item" src={ListSaveDemoSrc}><ListSaveDemo client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { StepWizard, createStepForm } from "@codeatlasdev/ui/forms";
@@ -146,8 +150,6 @@ The decisions are plain functions in `@codeatlasdev/ui/forms`, tested without a 
 | `error`, `stepError`, `submitError`, `submitting` | Why the person cannot go on, the message for this step, a failed send, a send in progress. |
 | `setValue(id, value \| (prev) => next)` | A function never loses an update when called twice in a row. |
 | `advance()`, `back()`, `goTo(i)`, `jumpTo(i \| "review")`, `reset()`, `check(step)`, `clearDraft()` | `advance` is Continue (ignored while `submitting`). `goTo` from the review returns to the review; from a chip, to the step left. |
-
-<Demo title="Saving each item" src={ListSaveDemoSrc}><ListSaveDemo client:visible /></Demo>
 
 <Props title="StepList" for="StepList" rows={[
   { name: "onadd, onupdate, onremove", type: "(item) => unknown", description: "Run before the list changes, also as fields of a list step of the wizard; a rejection keeps what was typed." },

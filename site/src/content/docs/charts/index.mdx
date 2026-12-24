@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Dashboard from "~/demos/charts/overview/Dashboard.svelte";
 import DashboardSrc from "~/demos/charts/overview/Dashboard.svelte?raw";
 
+Charts draw your data with Apache ECharts, in the colours of your theme.
+
+Use them to show a trend or a comparison. For one number use [KpiCard](/docs/layout/kpi-card/). For exact values use a [DataTable](/docs/display/data-table/).
+
 ```svelte
 <script>
   import { LineChart } from "@codeatlasdev/ui/charts";
@@ -17,7 +21,17 @@ import DashboardSrc from "~/demos/charts/overview/Dashboard.svelte?raw";
 <LineChart series={[{ name: "Revenue", data: [42, 58, 51, 74] }]} categories={["Jan", "Feb", "Mar", "Apr"]} />
 ```
 
-Charts live in the `@codeatlasdev/ui/charts` subpath and need the optional peer dependency `echarts` (`bun add echarts`, version 6). Every chart takes data and a few semantic props. There is no style or font prop on purpose: the palette follows the active preset, axes, legend and tooltips read the `--ca-*` tokens, and charts re-theme when the color scheme, preset or surface style changes. Series can take an explicit `color`: hex, rgb, or `var(--x)`, which is read on the chart and again when the theme changes. Charts render on the client, so hydrate them with `client:visible` in Astro.
+<Demo title="Dashboard" description="Every chart type together inside cards." src={DashboardSrc}><Dashboard client:visible /></Demo>
+
+## Rules
+
+- Add the peer dependency: `bun add echarts` (version 6).
+- In Astro, hydrate a chart with `client:visible`.
+- Pass data. There is no style or font prop: the theme decides.
+- Use `loading` and `empty`. The box keeps its height.
+- Give a category one colour everywhere with `assignChartColors`.
+
+## Which chart
 
 |Component|Use for|
 |---|---|
@@ -34,10 +48,6 @@ Charts live in the `@codeatlasdev/ui/charts` subpath and need the optional peer 
 |[Funnel, Treemap, Sankey and Candlestick](/docs/charts/more-kinds/)|Conversion stages, nested shares, flows and prices, each with a data table|
 |[ActivityStrip and DiffBars](/docs/charts/activity-strip/)|Mirrored columns without echarts: 24 hours, gains and losses|
 |[RangeHistogram](/docs/charts/range-histogram/)|A two-handle range over a histogram|
-
-All chart components also accept `height` (CSS length, each chart has its own default) and `class`. Charts stand still under `prefers-reduced-motion: reduce`, and `animate={false}` does the same.
-
-<Demo title="Dashboard" description="Every chart type together inside cards." src={DashboardSrc}><Dashboard client:visible /></Demo>
 
 <Props for="LineChart, BarChart, PieChart, ScatterChart, RadarChart, GaugeChart, HeatmapChart, Sparkline" title="Shared props" rows={[
   { name: "height", type: "string", description: "CSS height of the chart. Defaults differ per chart (320px for line, bar and scatter; 300px for pie; 340px for radar; 280px for gauge; 240px for heatmap; 48px for sparkline)." },
@@ -82,3 +92,8 @@ const series = methods.map((m) => ({ name: m, data: totals[m], color: colors[m] 
 const heat = chartScale("sequential", 5);
 ```
 
+## Theming and rendering
+
+Charts live in the `@codeatlasdev/ui/charts` subpath and need the optional peer dependency `echarts` (`bun add echarts`, version 6). Every chart takes data and a few semantic props. There is no style or font prop on purpose: the palette follows the active preset, axes, legend and tooltips read the `--ca-*` tokens, and charts re-theme when the color scheme, preset or surface style changes. Series can take an explicit `color`: hex, rgb, or `var(--x)`, which is read on the chart and again when the theme changes. Charts render on the client, so hydrate them with `client:visible` in Astro.
+
+All chart components also accept `height` (CSS length, each chart has its own default) and `class`. Charts stand still under `prefers-reduced-motion: reduce`, and `animate={false}` does the same.

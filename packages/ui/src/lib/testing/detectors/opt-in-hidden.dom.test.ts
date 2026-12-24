@@ -37,15 +37,21 @@ function page(html: string) {
 			},
 		});
 	});
-	const rect = (e: Element | null) => {
-		const [x, y, w, h] = (e?.getAttribute("data-r") ?? "0 0 0 0").split(" ").map(Number);
+	const toRect = (spec: string) => {
+		const [x, y, w, h] = spec.split(" ").map(Number);
 		return new DOMRect(x, y, w, h);
 	};
+	const rect = (e: Element | null) => toRect(e?.getAttribute("data-r") ?? "0 0 0 0");
+	// `data-l="rect|rect"`: the line boxes of an inline element that wraps; `data-r` is its bounding box.
+	const lines = (e: Element) => e.getAttribute("data-l")?.split("|").map(toRect) ?? [rect(e)];
+	spyOn(Element.prototype, "getClientRects").mockImplementation(function (this: Element) {
+		return lines(this) as unknown as DOMRectList;
+	});
 	spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
 		return rect(this);
 	});
 	spyOn(Range.prototype, "getClientRects").mockImplementation(function (this: Range) {
-		return [rect(this.startContainer.parentElement)] as unknown as DOMRectList;
+		return lines(this.startContainer.parentElement as Element) as unknown as DOMRectList;
 	});
 	for (const e of document.querySelectorAll("[data-h]")) {
 		const [client, scroll] = (e.getAttribute("data-h") as string).split(" ").map(Number);
@@ -132,6 +138,48 @@ describe("painted-over (#1846)", () => {
 	it("leaves a band a hit test sees to focus-obscured", async () => {
 		page(nav(BAND("")));
 		expect(await found("painted-over")).toEqual([]);
+	});
+});
+
+// #2803: a long name ran under the actions beside it in a phone card.
+const card = (name: string, actions = "") =>
+	`<main><div data-r="0 0 300 60"><span id="who" data-r="10 10 ${name} 20">Maximiliana Vasconcelos</span></div><div data-r="200 0 90 60" data-s="${actions}"><button data-r="200 8 90 32">Remove</button></div></main>`;
+
+describe("painted-over: boxes of the flow drawn over each other (#2803)", () => {
+	it("reports a name running under the button beside it", async () => {
+		page(card("240"));
+		const out = await found("painted-over");
+		expect(out).toHaveLength(1);
+		expect(out[0]).toContain("drawn over each other by 50x20px");
+	});
+
+	it("passes boxes that touch, a positioned badge and a clipped name", async () => {
+		page(card("192"));
+		expect(await found("painted-over")).toEqual([]);
+		page(card("240", "position:absolute"));
+		expect(await found("painted-over")).toEqual([]);
+		page(
+			card("240").replace('data-r="0 0 300 60"', 'data-r="0 0 190 60" data-s="overflowX:hidden"')
+		);
+		expect(await found("painted-over")).toEqual([]);
+	});
+});
+
+// A link that wraps has a bounding box over both lines, where the next link starts.
+const wrapped = (next: string) =>
+	`<main><h2 data-r="0 0 300 80"><a href="/a" data-r="0 0 300 80" data-l="200 0 100 36|0 40 80 36">AI chat</a> <a href="/t" data-r="${next}">Tables</a></h2></main>`;
+
+describe("painted-over: a link that wraps over two lines", () => {
+	it("passes the link that follows it on its second line", async () => {
+		page(wrapped("90 40 90 36"));
+		expect(await found("painted-over")).toEqual([]);
+	});
+
+	it("reports a link drawn over one of its lines", async () => {
+		page(wrapped("40 40 90 36"));
+		const out = await found("painted-over");
+		expect(out).toHaveLength(1);
+		expect(out[0]).toContain("drawn over each other by 40x36px");
 	});
 });
 

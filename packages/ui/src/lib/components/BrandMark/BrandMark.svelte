@@ -131,20 +131,20 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .ca-brand-mark[data-mood="printing"] .ca-brand-mark__glyph[data-role="bar"] {
-        animation: ca-brand-blink 1s ease-in-out infinite alternate;
-        animation-delay: calc(var(--ca-glyph-rank) * 150ms);
+        animation: ca-brand-blink var(--ca-brand-mark-glyph-duration, 1s) var(--ca-brand-mark-glyph-ease, ease-in-out) infinite alternate;
+        animation-delay: calc(var(--ca-glyph-rank) * var(--ca-brand-mark-glyph-delay, 150ms));
       }
       .ca-brand-mark[data-mood="scanning"] .ca-brand-mark__glyph[data-role="letter"][data-last] {
-        opacity: 0.4;
+        opacity: var(--ca-brand-mark-idle-opacity, 0.4);
       }
       .ca-brand-mark[data-mood="scanning"] .ca-brand-mark__scan {
-        animation: ca-brand-scan 1s linear infinite;
+        animation: ca-brand-scan var(--ca-brand-mark-scan-duration, 1s) linear infinite;
       }
       .ca-brand-mark[data-mood="breathing"] {
-        animation: ca-brand-breathe 700ms ease-in-out infinite alternate;
+        animation: ca-brand-breathe var(--ca-brand-mark-breathe-duration, 700ms) var(--ca-brand-mark-ease, ease-in-out) infinite alternate;
       }
       .ca-brand-mark[data-mood="pulse"] {
-        animation: ca-brand-pulse 700ms ease-in-out infinite alternate;
+        animation: ca-brand-pulse var(--ca-brand-mark-breathe-duration, 700ms) var(--ca-brand-mark-ease, ease-in-out) infinite alternate;
       }
     }
     @media (prefers-reduced-motion: reduce) {

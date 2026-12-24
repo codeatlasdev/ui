@@ -1,0 +1,67 @@
+---
+title: Getting started overview
+description: "Install the library, set up your AI agent and read the guides and recipes: every page of this section, one line each."
+group: Getting started
+order: 18
+---
+
+## Getting started
+
+- [Installation](/docs/getting-started/installation/): Install @codeatlasdev/ui and wire the theme into SvelteKit, Astro or plain Vite without a flash of the wrong theme.
+- [Recipes](/docs/getting-started/recipes/): Complete route files for the screens an app is made of, from the app shell to a landing page, to copy whole and adapt.
+- [Choosing a component](/docs/getting-started/choosing/): Decision tables for the pairs and groups of components that look alike, so you pick the right one before writing code.
+- [Common workarounds](/docs/getting-started/workarounds/): What agents rebuild by hand, and the component or rule that already replaces it.
+- [SvelteKit setup](/docs/getting-started/sveltekit-setup/): What init writes in a SvelteKit app, the same setup by hand, SvelteKit 3 and static deploys.
+- [Astro setup](/docs/getting-started/astro-setup/): What init writes in an Astro app, the stylesheet, islands and View Transitions.
+- [Command line](/docs/getting-started/command-line/): The codeatlas-ui commands: init, template for a whole screen, lint and e2e templates, and doctor to check a setup.
+- [Component tests](/docs/getting-started/component-tests/): Render a component in bun test with one preload line.
+- [Optional packages](/docs/getting-started/optional-packages/): Which package to install for charts, tables, code blocks, icons and test helpers.
+- [Release channels](/docs/getting-started/release-channels/): Which version of CodeAtlas UI to install: latest for apps, beta to test a release, next for main.
+- [Before you choose](/docs/getting-started/before-you-choose/): Tailwind, size, browsers, frameworks, licence and upgrades.
+- [Compare](/docs/getting-started/compare/): CodeAtlas UI beside shadcn-svelte, Bits UI, Skeleton and Flowbite Svelte.
+- [Pitfalls and recipes](/docs/getting-started/pitfalls/): Traps a production app hit on top of the library (focus, layout shift, popovers on a phone, route transitions, audits, menus, tabs, scroll, empty states, workaround markers) and what to do today.
+- [Astro](/docs/getting-started/astro/): What works in an .astro file, what needs a Svelte island, and the rules for SEO, images, icons, fonts, prose and testing on a static Astro site.
+- [Migrate from React](/docs/getting-started/migrate-react/): Move a React app (MUI, shadcn/Radix or Chakra) to Svelte 5 and CodeAtlas UI. Decision flow, hook-to-rune map, component maps, layout, theme and data table recipes, and how to report gaps.
+- [Upgrade between majors](/docs/getting-started/upgrading/): Move a project from one major of @codeatlasdev/ui to another. The migration guide per major, the `migrate --from --to` codemods and report, deprecation warnings and the release policy behind them.
+- [Reporting problems](/docs/getting-started/reporting/): How an AI agent that hits a library problem writes a documented workaround and opens a sanitized issue, and what it must never include.
+
+## Agents
+
+- [Set up your AI agent](/docs/getting-started/agents/): Two commands connect Claude Code, Codex, Cursor and other coding agents to CodeAtlas UI: the skills, the MCP server, and a check that runs after every edit.
+- [MCP tools and text files](/docs/getting-started/ai-agents/): Reference of what an agent can ask: the tools of the ca-ui-mcp server, the plain-text docs, and how to pick a demo by its number.
+- [Agent skills](/docs/getting-started/agent-skills/): What the codeatlas-ui skill makes an agent do: a short router, five playbooks, the definition of done and the generated references.
+- [Static check](/docs/getting-started/check/): codeatlas-ui check and the MCP tool check_svelte: unknown components and props with the nearest real name, deep imports, parts that are not stable and the lint rules, with no browser, in milliseconds.
+- [Audit a screen](/docs/getting-started/audit/): codeatlas-ui audit and the audit_screen MCP tool: render a running page at 320 to 1280 px in light and dark, run every detector and get findings with their fix, exit codes, a baseline and SARIF.
+- [WebMCP tools](/docs/getting-started/webmcp/): registerAgentTools offers your page's tools to the browser's agent on document.modelContext or navigator.modelContext, and unregisters them when a signal aborts.
+- [What the checks cover](/docs/getting-started/coverage/): How much of the rules registry `check` and `audit` verify today, and the rules no machine checks yet: what a clean run proves and what it does not.
+
+## Guides
+
+- [Theming](/docs/getting-started/theming/): Define a theme with defineTheme, derive a brand preset from one hex color, switch schemes and surface styles, and override tokens through the cascade.
+- [Theme preset roles and tokens](/docs/getting-started/preset-roles/): Set role colors per scheme on a preset, import an existing design system, fill buttons with the brand, add status and domain tokens, and use the sketchbook marks and editorial tokens.
+- [Component tokens](/docs/getting-started/component-tokens/): The naming convention of component tokens, setting them from CSS or the theme, the shared field tokens, and the field variant and shape.
+- [Layout principles](/docs/getting-started/layout-principles/): The layout rules every screen built with the library follows, the checklist before shipping a screen, and the codeatlas-ui lint rules that enforce them.
+- [Mobile](/docs/getting-started/mobile/): Safe areas, dynamic viewport height, the on-screen keyboard, the iOS keyboard pattern, browser chrome color and the mobile layout components.
+- [Accessibility](/docs/getting-started/accessibility/): What the components handle for you (focus, keyboard, labels, motion, transparency, contrast) and what stays your responsibility.
+- [Internationalization](/docs/getting-started/i18n/): Every string the components render comes from a catalog. English is the default, Brazilian Portuguese ships built in, and any phrase can be overridden.
+- [App copy](/docs/getting-started/app-copy/): How an app keeps its own visible text, why codeatlas-ui lint reports i18n-literal on literal copy in a template, and how forbidden-term bans words from it.
+- [Formatting helpers](/docs/getting-started/formatting/): The pt-BR helpers of @codeatlasdev/ui/utils/format - money, percent, dates in a fixed time zone, relative time, bytes, names, copy templates, plurals, phones, company names and month labels.
+- [Loading, empty and error screens](/docs/getting-started/product-screens/): Recipes for the finish a product screen needs and a component library does not draw for you - the four states, grouped lists, errors for people, status panels, devices and pairing.
+- [Rules against empty screens](/docs/getting-started/alive-ui/): The working rules that keep a screen built only with the library from looking empty or mechanical, and the checks that measure them (auditAlive, detectors, lint).
+- [Polish: spacing and alignment](/docs/getting-started/finish/): The care that makes a screen look finished and not rushed - a filter sheet and a record header, before and after, the spacing and alignment rules, and the detectors that check them.
+- [Sound principles](/docs/getting-started/sound-principles/): The rules the sound entry enforces in code, and why: off by default, no sound before a gesture, subtle, never the only signal.
+- [Performance](/docs/getting-started/performance/): Ship less CSS with per-preset imports, avoid layout shift with Image and metric-matched fonts, generate AVIF and WebP with enhanced-img, animate without GSAP, and drop blur on weak devices with the performance mode.
+- [SEO](/docs/getting-started/seo/): Head tags, structured data, sitemap, robots.txt, llms.txt, Markdown for AI crawlers and social images with the @codeatlasdev/ui/seo entry point.
+- [PWA](/docs/getting-started/pwa/): Make a SvelteKit app installable with a themed web app manifest, iOS home screen tags and a service worker that keeps navigations on the network and falls back to an offline page.
+- [Desktop apps and gradual adoption](/docs/getting-started/desktop-and-adoption/): Run the kit in a Vite SPA inside Tauri or Electron, and adopt it one component at a time in an app that already has its own design tokens.
+
+## Recipes
+
+- [Customers page recipe](/docs/getting-started/customers-page-recipe/): The commonest screen, complete: a table with search, sort, selection and bulk delete with confirmation, a dialog with a validated form, server errors, a toast, and the empty and error states.
+- [Map page recipe](/docs/getting-started/map-page-recipe/): A live map as the page, with the forms, lists and details floating over it: the complete route files, with and without the app shell.
+- [Landing page recipe](/docs/getting-started/landing-page-recipe/): A public marketing page outside the app shell: sticky header with navigation, hero, feature cards, pricing, FAQ, footer and the metadata crawlers read.
+- [Admin list recipe](/docs/getting-started/admin-list-recipe/): A back-office list page: header, search and filter bar, a RecordList, a detail drawer with sections that each have their own empty state, and server paging with the filter and the page in the URL.
+- [Team chat timeline recipe](/docs/getting-started/team-chat-recipe/): A Slack-style channel on VirtualList: sticky day headers, an unread divider, flat message rows with hover actions and reactions, jump to a quoted message, a jump-to-latest pill and a composer. Ten thousand messages.
+- [Community app shell recipe](/docs/getting-started/community-app-shell-recipe/): A Discord-style desktop shell: a squircle rail of communities with unread pills and mentions, a channel panel, the stage, a notification inbox, actionable toasts, a hotkeys registry with its help dialog, and a feed that never jumps.
+- [Invite page recipe](/docs/getting-started/invite-page-recipe/): One narrow card centred in the viewport, outside the app shell: an organisation invite, an OAuth consent screen, a magic-link landing, a notice.
+- [SPA recipe](/docs/getting-started/spa-recipe/): A plain Vite app with SvelteKit's navigation: no reloads, scroll, focus, announcements and progress, from one router.

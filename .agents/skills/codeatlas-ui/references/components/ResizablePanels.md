@@ -24,4 +24,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-resizable`
 
-Data attributes: `data-direction` (`vertical`), `data-dragging`
+Variables: `--ca-panel-size`
+
+Data attributes: `data-direction` (`vertical`), `data-dragging`, `data-start` (`share` `size`)

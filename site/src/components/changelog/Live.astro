@@ -28,7 +28,7 @@ const mobile = minHeightMobile ?? minHeight;
 		<span class="live__tag">Live, real components</span>
 	</figcaption>
 	<div class="live__stage"><slot /></div>
-	{hint && <p class="live__hint sk-caption">{hint}</p>}
+	{hint && <p class="live__hint caption">{hint}</p>}
 	{src && (
 		<details class="live__code">
 			<summary>Code</summary>
@@ -82,6 +82,7 @@ const mobile = minHeightMobile ?? minHeight;
 		overflow-x: auto;
 	}
 	.live__hint {
+		max-inline-size: var(--ca-measure);
 		margin: 0;
 		padding: 0 var(--ca-space-4) var(--ca-space-3);
 	}

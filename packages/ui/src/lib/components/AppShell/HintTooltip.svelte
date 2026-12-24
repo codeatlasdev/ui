@@ -134,7 +134,7 @@
       flex-wrap: wrap;
       align-items: baseline;
       gap: var(--ca-space-1) var(--ca-space-2);
-      max-width: calc(var(--ca-space-unit) * 48);
+      max-width: var(--ca-rail-tip-max-width, calc(var(--ca-space-unit) * 48));
       padding: var(--ca-space-1-5) var(--ca-space-2-5);
       background: var(--ca-tooltip-bg);
       border: var(--ca-border-width) solid var(--ca-glass-border);

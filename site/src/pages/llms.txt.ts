@@ -4,8 +4,9 @@ import { demoSource } from "~/lib/demo-source";
 import { loadDocs } from "~/lib/docs";
 import { docHref, GROUPS } from "~/lib/nav";
 import pkg from "../../../packages/ui/package.json";
-import { buildLlmsIndex, collectRecipes } from "../../../packages/ui/scripts/ai-entry";
+import { buildLlmsIndex } from "../../../packages/ui/scripts/ai-entry";
 import { demoSources, mdxToMarkdown } from "../../../packages/ui/scripts/mdx-to-markdown";
+import { collectRecipes } from "../../../packages/ui/scripts/recipes";
 import { SITE } from "../../../packages/ui/src/cli/agent-guide.ts";
 
 export async function GET() {

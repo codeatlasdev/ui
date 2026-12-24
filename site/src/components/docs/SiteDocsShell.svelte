@@ -31,6 +31,7 @@
   {active}
   {groups}
   {pathname}
+  collapsibleNav
   {headings}
   {pager}
   {...siteHeader}

@@ -77,7 +77,7 @@
 		overflow: hidden;
 	}
 	.ca-qr__svg { display: block; inline-size: 100%; block-size: 100%; }
-	.ca-qr[data-state="expired"] .ca-qr__svg { opacity: 0.15; }
+	.ca-qr[data-state="expired"] .ca-qr__svg { opacity: var(--ca-qr-svg-opacity, 0.15); }
 	.ca-qr__placeholder {
 		display: block;
 		inline-size: 100%;

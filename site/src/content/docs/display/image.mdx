@@ -13,6 +13,10 @@ import ResponsiveSrc from "~/demos/display/image/Responsive.svelte?raw";
 import Ratio from "~/demos/display/image/Ratio.svelte";
 import RatioSrc from "~/demos/display/image/Ratio.svelte?raw";
 
+<Demo title="Fixed ratio" description={"The 800 by 600 file renders at 360px wide and keeps its 4:3 box."} src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Image } from "@codeatlasdev/ui";
@@ -25,7 +29,6 @@ import RatioSrc from "~/demos/display/image/Ratio.svelte?raw";
 
 Use `priority` on the one image that is the largest thing visible on first paint (the LCP element). It loads eagerly, sets `fetchpriority="high"` and adds a `<link rel="preload" as="image">` to `<head>`. Never put it on more than one image per page.
 
-<Demo title="Fixed ratio" description={"The 800 by 600 file renders at 360px wide and keeps its 4:3 box."} src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="srcset and sizes" description={"The browser picks the smallest rendition that covers the rendered width."} src={ResponsiveSrc}><Responsive client:visible /></Demo>
 
 <Demo title="ratio and fit" description={"One 4:3 file in a 16:9 box, a square box and a contained square."} src={RatioSrc}><Ratio client:visible /></Demo>

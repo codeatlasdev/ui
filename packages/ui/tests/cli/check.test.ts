@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { buildCatalog, CatalogError } from "../../src/cli/check/catalog.ts";
+import { buildCatalog } from "../../src/cli/check/catalog.ts";
 import { check } from "../../src/cli/check/command.ts";
 import { agentReport, jsonReport, textReport } from "../../src/cli/check/format.ts";
-import { loadCatalog, loadSheetOf } from "../../src/cli/check/load-catalog.ts";
+import { CatalogError, loadCatalog, loadSheetOf } from "../../src/cli/check/load-catalog.ts";
 import { distance, nearest } from "../../src/cli/check/nearest.ts";
 import { changedFiles, runCheck } from "../../src/cli/check/run.ts";
 import { checkSource, ParseError } from "../../src/cli/check/source.ts";
@@ -872,6 +872,7 @@ describe("check: a rule turned off in ui-guard.config.json (#1888)", () => {
 		const src = "<h1>Clientes</h1>\n<style>\n  h1 { color: #ff0000; }\n</style>\n";
 		const rulesOf = (config?: object) => {
 			const root = project({
+				"messages/pt.json": "{}",
 				"src/a.svelte": src,
 				...(config ? { "ui-guard.config.json": JSON.stringify(config) } : {}),
 			});

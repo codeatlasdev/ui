@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Stream from "~/demos/display/live-list/Stream.svelte";
 import StreamSrc from "~/demos/display/live-list/Stream.svelte?raw";
 
+<Demo title="Streaming rows" description="Start the check, then scroll up while it runs: following pauses and a New button appears." src={StreamSrc}><Stream client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { LiveList } from "@codeatlasdev/ui";
@@ -40,8 +44,6 @@ import StreamSrc from "~/demos/display/live-list/Stream.svelte?raw";
 |Focus|Nothing in `LiveList` calls `focus()`. A row action or a field outside the list keeps focus while rows stream in.|
 |Progress|Determinate ("3 of 12" and a bar) when you pass `total`; a plain count and an indeterminate bar while `status="running"` otherwise.|
 |Keyboard|The scrolling area becomes focusable only while it overflows, so it can be scrolled with the arrow keys.|
-
-<Demo title="Streaming rows" description="Start the check, then scroll up while it runs: following pauses and a New button appears." src={StreamSrc}><Stream client:visible /></Demo>
 
 ## Rules for the row snippet
 

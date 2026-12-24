@@ -15,6 +15,10 @@ import AreaSrc from "~/demos/charts/line/Area.svelte?raw";
 import Stream from "~/demos/charts/line/Stream.svelte";
 import StreamSrc from "~/demos/charts/line/Stream.svelte?raw";
 
+<Demo title="Simple line" src={SimpleSrc}><Simple client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { LineChart } from "@codeatlasdev/ui/charts";
@@ -49,7 +53,6 @@ A `null` point leaves a gap, and `[low, high]` points draw a band.
 />
 ```
 
-<Demo title="Simple line" src={SimpleSrc}><Simple client:visible /></Demo>
 <Demo title="Multi-line comparison" description="Each series gets its own palette color." src={MultiSrc}><Multi client:visible /></Demo>
 <Demo title="Area with gradient fill" description="area fills under each line with a gradient that fades to transparent." src={AreaSrc}><Area client:visible /></Demo>
 <Demo title="Real-time stream" description="Replace the data array and the chart updates in place." src={StreamSrc}><Stream client:visible /></Demo>

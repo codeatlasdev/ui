@@ -11,7 +11,6 @@
    * logo and a `panel` slot for decorative content (quote, steps, etc.).
    *
    * Right column: light background, centers `children` (the form).
-   *
    * Panel tone: `panelTone="flat"` (or a `flat`/`outlined` surface style, with the default
    * `auto`) paints a solid `--ca-auth-panel-bg` and drops the blobs. `--ca-auth-panel-bg`
    * overrides the background in any tone. `--ca-auth-panel-width` (44%) sizes the panel.
@@ -192,12 +191,16 @@
         color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-auth-panel-shade-bottom)) 100%
       ));
       --ca-auth-panel-fg: oklch(1 0 0);
+      color: var(--ca-auth-panel-fg); /* what the app writes here inherits it (#2803) */
       display: flex;
       /* Beside a form taller than the screen the content stays at the top and follows the scroll
          (.ca-auth__panel-inner is sticky, one screen tall), never centred against the whole form (#1351). */
       align-items: flex-start;
       justify-content: center;
     }
+
+    /* Over the page colour `base.css` gives headings; no specificity, so an app class wins. */
+    :global(:where(.ca-auth__panel) :where(h1, h2, h3, h4, h5, h6, [role='heading'])) { color: inherit; }
 
     /* Flat tone: a solid surface with a hairline, no gradient, no blobs. `auto` follows the
        surface style; `flat` and `brand` are explicit. */
@@ -222,9 +225,8 @@
       display: none;
     }
 
-    /* A flat panel is an ordinary surface, so the secondary and tertiary levels are the theme's own
-       AA-checked text tokens: an alpha mix of the foreground is only legible over the dark brand
-       gradient (#440: 4.39:1 and 2.4:1 over the raised surface in dark, 2.21:1 in light). */
+    /* A flat panel is an ordinary surface: secondary and tertiary are the theme's AA-checked text tokens. An alpha
+       mix of the foreground is only legible over the dark brand gradient (#440: 2.21:1 in light). */
     .ca-auth[data-panel-tone='flat'] .ca-auth__slot,
     :global([data-style='flat']) .ca-auth[data-panel-tone='auto'] .ca-auth__slot,
     :global([data-style='outlined']) .ca-auth[data-panel-tone='auto'] .ca-auth__slot {
@@ -232,15 +234,13 @@
       --panel-text-tertiary:  var(--ca-text-hint);
     }
 
-    /* Same selector as the rule above: a :global() override loses to the scoped class. The `.ca-auth`
-       prefix keeps the hide rule above `.ca-auth__panel--bleed { display: block }` below (#730). A hidden panel
-       takes the hairline on its neighbour with it (#1815). */
+    /* Same selector as the rule above: a :global() override loses to the scoped class. The `.ca-auth` prefix keeps
+       this above `.ca-auth__panel--bleed` below (#730). A hidden panel takes its neighbour's hairline (#1815). */
     @media (max-width: 899.98px) {
       .ca-auth:not([data-panel-hidden='expanded']) .ca-auth__panel { display: none; }
       .ca-auth:not([data-panel-hidden='expanded']) .ca-auth__panel + .ca-auth__col { box-shadow: none; }
     }
-    /* `expanded` (840px) answers the width of the page's own box: a container query, so the scale of the viewport
-       (600/900/1200/1536) is not extended. */
+    /* `expanded` (840px) is a container query, so the viewport scale (600/900/1200/1536) is not extended. */
     .ca-auth[data-panel-hidden='expanded'] { container: ca-auth / inline-size; }
     @container ca-auth (max-width: 839.98px) {
       .ca-auth[data-panel-hidden='expanded'] .ca-auth__panel { display: none; }
@@ -279,7 +279,7 @@
       justify-content: center;
       gap: var(--ca-space-10);
       width: 100%;
-      max-width: calc(var(--ca-space-unit) * 105);
+      max-width: var(--ca-auth-panel-inner-max-width, calc(var(--ca-space-unit) * 105));
     }
 
     /* ── Logo ─────────────────────────────────────────────────── */
@@ -335,29 +335,29 @@
       position: absolute;
       border-radius: 50%;
       filter: blur(var(--ca-space-16));
-      opacity: 0.18;
+      opacity: var(--ca-auth-blob-opacity, 0.18);
     }
 
     .ca-auth__blob--a {
       --ca-auth-blob-tint: oklch(0.90 0 0);
-      width: calc(var(--ca-space-unit) * 80); height: calc(var(--ca-space-unit) * 80);
+      width: var(--ca-auth-blob-a-size, calc(var(--ca-space-unit) * 80)); height: var(--ca-auth-blob-a-size, calc(var(--ca-space-unit) * 80));
       background: color-mix(in oklab, var(--ca-brand-main) 70%, var(--ca-auth-blob-tint));
       top: calc(var(--ca-space-20) * -1); right: calc(var(--ca-space-20) * -1);
-      animation: ca-auth-float calc(9s * var(--ca-motion-scale)) ease-in-out infinite;
+      animation: ca-auth-float calc(var(--ca-auth-blob-a-duration, 9s) * var(--ca-motion-scale)) var(--ca-auth-blob-a-ease, ease-in-out) infinite;
     }
     .ca-auth__blob--b {
       --ca-auth-blob-tint: oklch(0.60 0.18 235);
-      width: calc(var(--ca-space-unit) * 60); height: calc(var(--ca-space-unit) * 60);
+      width: var(--ca-auth-blob-b-size, calc(var(--ca-space-unit) * 60)); height: var(--ca-auth-blob-b-size, calc(var(--ca-space-unit) * 60));
       background: color-mix(in oklch, var(--ca-brand-main) 50%, var(--ca-auth-blob-tint));
-      bottom: calc(var(--ca-space-unit) * 15); left: calc(var(--ca-space-unit) * -15);
-      animation: ca-auth-float calc(12s * var(--ca-motion-scale)) ease-in-out infinite reverse;
+      bottom: var(--ca-auth-blob-b-bottom, calc(var(--ca-space-unit) * 15)); left: var(--ca-auth-blob-b-left, calc(var(--ca-space-unit) * -15));
+      animation: ca-auth-float calc(var(--ca-auth-blob-b-duration, 12s) * var(--ca-motion-scale)) var(--ca-auth-blob-b-ease, ease-in-out) infinite reverse;
     }
     .ca-auth__blob--c {
       --ca-auth-blob-tint: oklch(0.85 0.12 150);
-      width: calc(var(--ca-space-unit) * 45); height: calc(var(--ca-space-unit) * 45);
+      width: var(--ca-auth-blob-c-size, calc(var(--ca-space-unit) * 45)); height: var(--ca-auth-blob-c-size, calc(var(--ca-space-unit) * 45));
       background: color-mix(in oklch, var(--ca-brand-main) 40%, var(--ca-auth-blob-tint));
-      bottom: calc(var(--ca-space-10) * -1); right: calc(var(--ca-space-unit) * 15);
-      animation: ca-auth-float calc(15s * var(--ca-motion-scale)) ease-in-out infinite 3s;
+      bottom: calc(var(--ca-space-10) * -1); right: var(--ca-auth-blob-c-right, calc(var(--ca-space-unit) * 15));
+      animation: ca-auth-float calc(var(--ca-auth-blob-c-duration, 15s) * var(--ca-motion-scale)) var(--ca-auth-blob-c-ease, ease-in-out) infinite var(--ca-auth-blob-c-delay, 3s);
     }
 
     @keyframes ca-auth-float {
@@ -473,7 +473,7 @@
     }
 
     /* ── Shared auth utility classes, available inside any AuthLayout slot ── */
-    :global(.auth-quote) { margin: 0; max-width: calc(var(--ca-space-unit) * 95); }
+    :global(.auth-quote) { margin: 0; max-width: var(--ca-auth-quote-max-width, calc(var(--ca-space-unit) * 95)); }
     :global(.auth-quote__text) {
       font-size: var(--ca-font-size-xl); line-height: var(--ca-line-height-snug); font-weight: var(--ca-font-weight-medium);
       letter-spacing: var(--ca-heading-tracking); margin: 0;

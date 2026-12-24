@@ -1,13 +1,13 @@
 ---
 title: Installation
 description: Install @codeatlasdev/ui and wire the theme into SvelteKit, Astro or plain Vite without a flash of the wrong theme.
+keywords: ["install", "setup"]
 group: Getting started
 order: 1
 ---
-import { Callout, Steps } from "@codeatlasdev/ui";
 import CodeGroup from "~/components/docs/CodeGroup.astro";
 
-CodeAtlas UI needs Svelte 5 (runes mode). Install the package, then let `init` do the whole setup below ([what it writes](#the-init-command)): `bunx @codeatlasdev/ui init --write`, or `npx @codeatlasdev/ui init --write`. By hand, setup is three things: import the stylesheet once, inject the theme script before first paint, and start the `colorScheme` store in your root layout.
+CodeAtlas UI needs Svelte 5 (runes mode). Install the package, then follow one path: [SvelteKit](#sveltekit), [Astro](#astro) or [Plain Vite](#plain-vite). Each ends at [Verify](#verify). Every option is in [More setup](#more-setup).
 
 <CodeGroup sync="pm" tabs={[
   { label: "bun", code: "bun add @codeatlasdev/ui" },
@@ -15,255 +15,25 @@ CodeAtlas UI needs Svelte 5 (runes mode). Install the package, then let `init` d
   { label: "pnpm", code: "pnpm add @codeatlasdev/ui" },
 ]} />
 
-The core bundle stays small. Heavy features are separate entry points with optional peer dependencies, so install only what you use:
-
-| Feature | Import from | Also install |
-|---|---|---|
-| Charts | `@codeatlasdev/ui/charts` | `echarts` |
-| DataTable | `@codeatlasdev/ui/table` | `@tanstack/svelte-table` |
-| CodeSnippet | `@codeatlasdev/ui/code` | `shiki` |
-| Masked and money fields | `@codeatlasdev/ui/forms` | nothing |
-| Money arithmetic in `bigint` (sums, rates, splits), no Svelte | `@codeatlasdev/ui/utils/money` | nothing |
-| Formatters with a locale and a time zone (compact money, percent, dates, bytes, names), no Svelte | `@codeatlasdev/ui/utils/format` | nothing |
-| Accessibility test helpers | `@codeatlasdev/ui/testing` | `axe-core` |
-| Icons in your own code (`KpiCard`, `Chip`, `Button` and nav items take icon components) | `@lucide/svelte` | `@lucide/svelte` |
-| Brand icons (`caBrandPlugin`) | `@codeatlasdev/ui/vite` | `@resvg/resvg-js` and `png-to-ico` |
-| `migrate` command | `bunx @codeatlasdev/ui migrate --from <major> --to <major>` | `typescript` (resolved from the project; without it the command prints the install hint and exits 1) |
-
-An import of one of these entries without its peer stops the build at the import, with the peer's name and `bun add <peer>` (`caThemePlugin`, and `caUI` in Astro, check it when Vite resolves the import), instead of `MISSING_EXPORT ... __vite-optional-peer-dep`. `codeatlas-ui doctor` and `codeatlas-ui check` report the same import, with `file:line`, before you build.
-
-`@sveltejs/kit` and `astro` are optional peers too: install the one your app uses. Icons are `@lucide/svelte` components. The package depends on it for its own icons, but Bun's isolated linker (and pnpm) do not expose a dependency's dependency to your app, so `import { ArrowRight } from "@lucide/svelte"` fails until you run `bun add @lucide/svelte` yourself.
-
-### Release channels
-
-Releases are published by version tag (`@codeatlasdev/ui@X.Y.Z`), not from branches. The prerelease id in the version is the npm dist-tag.
-
-| Version | Install | When to use it |
-|---|---|---|
-| `X.Y.Z` | `bun add @codeatlasdev/ui` (dist-tag `latest`) | Production. Semver: breaking changes only in a major. |
-| `X.Y.Z-beta.N` | `bun add @codeatlasdev/ui@beta` | A prerelease of the next version. It never moves `latest`. Try it before it ships. |
-| `X.Y.Z-next.<time>` | `bun add @codeatlasdev/ui@next` | `main` as it was at that time, published on request between releases. Use it to drop a workaround, or test a fix, as soon as it merges. |
-
-A prerelease with another id (`X.Y.Z-alpha.N`, for example) is published under a dist-tag with that id. Pin an exact version (`bun add @codeatlasdev/ui@3.1.0-beta.2`) to keep a prerelease stable.
-
-Every version is published from CI with an npm provenance statement, so you can check which commit and workflow built it (`npm audit signatures`).
-
-## The command line
-
-`bunx @codeatlasdev/ui <command> --help` prints a command's options and exit codes and runs nothing. An unknown command or option, or a missing path, fails before the project is touched. A command that reports takes `--json`: one document on stdout, the same exit code.
-
-## The `init` command
-
-```sh
-bunx @codeatlasdev/ui init [--write] [--dir <path>] [--with lint,e2e,pwa]
-```
-
-`init` detects the framework from `package.json` (`@sveltejs/kit` means SvelteKit, otherwise `astro` means Astro) and prints `Detected SvelteKit.` or `Detected Astro.`. With neither it prints an error and exits with code 1. Then it goes through the files of that framework, `package.json` first (it adds the library when the app does not list it), one line each:
-
-| Line | Meaning |
-|---|---|
-| `create  <file>` | The file was missing and is now written (`--write`). |
-| `would create  <file>` | The file is missing. Nothing is written until you re-run with `--write`. |
-| `ok      <file> (already set up)` | Nothing to change. Running `init` again on a finished setup prints only `ok` lines. |
-| `diff    <file> (exists, not modified)` | The file exists and needs a change. A unified diff follows; nothing is written until you re-run with `--write`. |
-| `patch   <file>` | The change was applied (`--write`). |
-| `manual  <file>: could not patch safely.` | `init` could not edit the file safely (no `plugins: [...]` array, an existing `handle` of your own, no `</body>`). It says what to add by hand and exits with code 1. |
-| `create  AGENTS.md` / `patch   AGENTS.md` | The rules an agent needs to work in this app, between `<!-- codeatlas-ui:start -->` and `<!-- codeatlas-ui:end -->`. An existing `AGENTS.md` keeps everything outside the markers; running `init` again replaces only the block. |
-| `skip    <file> (not found)` | The file does not exist and `init` does not create it. On Astro this is the Astro config; SvelteKit creates every file it needs. |
-| `skip    <file>: the app already imports its theme from "<module>"` | `vite.config.ts`, `hooks.server.ts` (or the Astro config) already import `theme` from somewhere else, for example a shared workspace package. `init` does not create `src/lib/theme.ts` (`src/theme.ts` on Astro) and wires the files it adds to that import. |
-
-| Flag | Effect |
-|---|---|
-| `--write` | Create the missing files and apply the proposed changes. Without it `init` is a dry run: nothing touches the disk. |
-| `--dir <path>` | Project directory. Defaults to the current directory. |
-| `--with <list>` | Opt-in extras, comma separated: `lint` (UI guard scripts), `e2e` (Playwright matrix and axe spec), `pwa` (SvelteKit: manifest, service worker, offline page, `robots.txt`, `sitemap.xml`; see [`--with pwa`](#pwa-and-seo---with-pwa)). Without `--with` none of them is written. |
-
-When anything is pending it ends with `N change(s) not applied. Re-run with --write to create the files and apply the diffs above.` A clean run ends with `Done. Run your dev server: the theme paints on the first frame.`
-
 ## SvelteKit
 
-`@codeatlasdev/ui` supports SvelteKit 2 (`^2.12`) and SvelteKit 3. The steps below are the same on both; the differences are in [SvelteKit 3](#sveltekit-3). `init` reads the installed Kit major (`node_modules/@sveltejs/kit`, or the range in `package.json` before `install` ran; anything it cannot parse counts as 2) and writes the right theme import.
+```sh
+bun add @codeatlasdev/ui
+bunx @codeatlasdev/ui init --write
+bun install
+```
 
-### What `init` writes
-
-For each file below, `init` creates it when it is missing, or patches it when it exists. A project with nothing but `package.json` and `@sveltejs/kit` works: [`init` creates the config files it needs](#a-bare-app-files-init-creates).
-
-| File | What `init` puts there | If the file exists |
-|---|---|---|
-| `package.json` | `"scripts": { "prepare": "svelte-kit sync" }` and `"imports": { "#lib/*": "./src/lib/*" }` (Kit 2 and 3), so the files below can import `#lib/theme.ts` and `#lib/messages.ts` (`$lib` was removed in Kit 3; Kit 2 resolves `#lib` too) | adds only what is missing: a `prepare` script you already have is kept as it is, and so is the rest of `imports` |
-| `src/lib/theme.ts` | the shared `theme` object (`defaultPreset: "amber"`, `defaultScheme: "system"`) | left alone |
-| `src/lib/messages.ts` | the app copy the scaffold shows (`export const m = { appTitle }`): templates read `{m.appTitle}`, so `codeatlas-ui lint` stays clean. `--with pwa` adds the `offline` keys the offline page reads. See [app copy](/docs/getting-started/app-copy/) | left alone; `--with pwa` adds `offline` only to the file `init` wrote itself |
-| `vite.config.ts` | `caThemePlugin(theme)` and `caErrorPlugin({ scaffold: true, theme })`, appended to `plugins`, in one `@codeatlasdev/ui/vite` import (plus `import { theme } from "./src/lib/theme.ts"`) | adds only the plugin that is missing |
-| `src/hooks.server.ts` | `handle = sequence(caThemeHandle(theme))` and `handleError = createErrorHandler()` | adds only what is missing; reports `manual` if you already define a `handle` of your own; never touches your `handleError` |
-| `src/routes/+layout.svelte` | the stylesheet import, `colorScheme.init()` in `onMount`, a default `<Seo>` (title from `m.appTitle`, canonical from `page.url`), and `<OverlayHistory />` only when the app already imports a `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `MobilePane`, `CommandPalette`, `Lightbox` or `MasterDetail` (otherwise a note says how to add it later) | adds only what is missing; an existing `<Seo>` is kept |
-
-That layout `<Seo>` is a placeholder, not a default a page overrides. Each `<Seo>` writes its own tags into `<head>`; only the `<title>` is replaced by the page's (the last one rendered wins). The `description`, `canonical`, `og:*` and `twitter:*` tags of the layout and of a page that has its own `<Seo>` would both be in the document. Delete the layout `<Seo>` as soon as the pages carry theirs, or keep it and give the pages no `<Seo>` of their own (see [SEO](/docs/getting-started/seo/#the-seo-component)).
-| `src/app.html` | the viewport meta with `viewport-fit=cover, interactive-widget=resizes-content` | rewrites only the viewport meta; reports `manual` when there is none |
-| `tsconfig.json` | see [a bare app](#a-bare-app-files-init-creates); with `@sveltejs/adapter-static`, the adapter output folder in `exclude` | adds only what is missing |
-| `src/routes/+layout.ts` | only with `@sveltejs/adapter-static`: `export const prerender = true;` | adds the line when missing |
-
-The service worker, manifest, `robots.txt`, `sitemap.xml` and offline page are [opt-in (`--with pwa`)](#pwa-and-seo---with-pwa). With `@sveltejs/adapter-static`, see [static deploys](#static-deploys-with-sveltejsadapter-static).
-
-`caErrorPlugin({ scaffold: true, theme })` then creates `src/routes/+error.svelte` and `src/error.html` the first time Vite runs (dev or build), and never overwrites them. `src/error.html` takes its colors, default scheme and preset from the `theme` you pass (the same object as `caThemePlugin`), carries the theme init script in `<head>`, and has no inline handler or `javascript:` URL, so it works under a strict CSP. Its copy and `lang` follow `locale` (`caErrorPlugin({ scaffold: true, theme, locale: "pt-BR" })`; default `en`, with a build warning until you set it). The result is the setup below, which you can also write by hand.
-
-### Full setup
-
-<Steps>
-
-1. **Register both Vite plugins.** `caThemePlugin` bundles the ESM-only dependencies for SSR (`@tanstack/svelte-table`, `shiki`) and warns at build time if the theme script is not injected. `caErrorPlugin` creates the error pages when they are missing (`scaffold: true`), or only warns without it. Import the theme **with its `.ts` extension**: Vite loads the config with Node's native loader, which does not resolve extensionless imports (Vite 8 warns about it). That needs `"allowImportingTsExtensions": true` in `tsconfig.json`. Kit 3's `$app/tsconfig` sets it, as long as your `tsconfig.json` keeps `"extends": "$app/tsconfig"` and does not override `compilerOptions`; Kit 2's generated `.svelte-kit/tsconfig.json` does not, so set it (with `noEmit` and `skipLibCheck`) yourself. `init` writes them into the `tsconfig.json` it creates and adds the missing ones to a Kit 2 file you have.
-
-   ```ts
-   // vite.config.ts
-   import { sveltekit } from "@sveltejs/kit/vite";
-   import { caErrorPlugin, caThemePlugin } from "@codeatlasdev/ui/vite";
-   import { defineConfig } from "vite";
-   import { theme } from "./src/lib/theme.ts";
-
-   export default defineConfig({
-     plugins: [sveltekit(), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
-   });
-   ```
-
-2. **Inject the theme script and sanitize server errors in the server hook.** `caThemeHandle` puts the brand presets and the init script right after `<head>` of every SSR and prerendered page, so the first paint already has the right scheme and preset. `createErrorHandler` turns every unexpected server error into `{ message, code, id }` without leaking its message; [pass a `locale` or a `report` callback](/docs/getting-started/i18n/#server-errors) when you need them. It reads both hook contracts: SvelteKit 2's `status`, and SvelteKit 3's `kind`, where an error thrown with `error(404, …)` keeps its own body and only an `unknown` error is replaced and reported.
-
-   ```ts
-   // src/hooks.server.ts
-   import { sequence } from "@sveltejs/kit/hooks";
-   import { caThemeHandle, createErrorHandler } from "@codeatlasdev/ui/kit";
-   import { theme } from "#lib/theme.ts";
-
-   export const handle = sequence(caThemeHandle(theme));
-   export const handleError = createErrorHandler();
-   ```
-
-3. **Define the theme once.** Both the hook and the plugin take the same object. An empty object is valid and gives you the built-in amber preset in dark mode.
-
-   ```ts
-   // src/lib/theme.ts
-   import type { ThemeOptions } from "@codeatlasdev/ui/vite";
-
-   export const theme: ThemeOptions = {
-     defaultScheme: "system",
-   };
-   ```
-
-4. **Import the stylesheet and start the store in the root layout.**
-
-   ```svelte
-   <!-- src/routes/+layout.svelte -->
-   <script>
-     import "@codeatlasdev/ui/styles/global.css";
-     import { colorScheme } from "@codeatlasdev/ui";
-     import { onMount } from "svelte";
-
-     let { children } = $props();
-     onMount(() => colorScheme.init());
-   </script>
-
-   {@render children()}
-   ```
-
-5. **Set the viewport meta in `src/app.html`.** See [Mobile](/docs/getting-started/mobile/) for what each part does.
-
-   ```html
-   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-   ```
-
-</Steps>
-
-<Callout type="note" title="Plugin order does not matter">
-  Neither plugin depends on where it sits in `plugins`. `caThemePlugin` is `enforce: "pre"`, so Vite runs it first wherever you put it, and it looks for SvelteKit in the resolved plugin list, not in the array you wrote. `caErrorPlugin` only reacts to `configResolved`, `buildStart` and the dev server start. Checked with SvelteKit 3.0.1 and Vite 8.3: building with `caThemePlugin` and `caErrorPlugin` before, after and around `sveltekit()` gives the same result (theme script injected, error pages scaffolded, `ssr.noExternal` set), and in plain Vite `caThemePlugin()` before or after `svelte()` injects the script once, in build and in dev. The examples differ (after `sveltekit()`, before `svelte()`) only by convention; `init` follows the SvelteKit one.
-</Callout>
-
-<Callout type="tip" title="Prefer app.html?">
-  If you cannot use a hook, paste the script into `src/app.html` instead. `CA_THEME_SCRIPT_TAG` from `@codeatlasdev/ui/vite` is a ready-to-paste tag for the default theme; for a custom theme, use the hook.
-</Callout>
-
-### SvelteKit 3
-
-On a fresh Kit 3 app run `svelte-kit sync` (`bunx svelte-kit sync`) before `svelte-check`: `.svelte-kit/tsconfig.json` is no longer generated, and until the sync wrote `.svelte-kit/` `svelte-check` stops with `File '$app/tsconfig' not found`. `init` adds `"prepare": "svelte-kit sync"` to `package.json`, so the install step runs it for you; `vite dev` and `vite build` sync as well.
-
-Kit 3 changed three things this setup touches. `init` handles the third (`$lib` is gone): it adds the `#lib/*` map to `package.json` (on Kit 2 too) and imports through it. For the other two it prints a `note` line instead of rewriting `svelte.config.js` or an existing `tsconfig.json`: it reports `svelte.config.js`/`.ts`/`.mjs` when one exists, and a `tsconfig.json` that does not mention `$app/tsconfig`. On a clean Kit 3 run you get no `Done.` line while a note is pending.
-
-1. **Configuration moves into the Vite plugin.** `svelte.config.js` is ignored (`config_file_unsupported`) and the `kit` namespace is gone (`config_kit_namespace`). Pass the options directly to `sveltekit()`, next to the two plugins:
-
-   ```ts
-   // vite.config.ts
-   import adapter from "@sveltejs/adapter-auto";
-   import { sveltekit } from "@sveltejs/kit/vite";
-   import { caErrorPlugin, caThemePlugin } from "@codeatlasdev/ui/vite";
-   import { defineConfig } from "vite";
-   import { theme } from "./src/lib/theme.ts";
-
-   export default defineConfig({
-     plugins: [sveltekit({ adapter: adapter() }), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
-   });
-   ```
-
-2. **`tsconfig.json` extends `$app/tsconfig`.** `.svelte-kit/tsconfig.json` is no longer generated (`tsconfig_extends_missing`). The base config already allows `.ts` import extensions and skips library checks:
-
-   ```json
-   { "extends": "$app/tsconfig" }
-   ```
-
-3. **`$lib` is removed** (`module_removed_lib`). Use the `#lib/*` import that `sv create` adds to `package.json`, written with the extension. `init --write` adds it when it is missing and never replaces an `imports` map you have:
-
-   ```json
-   { "imports": { "#lib/*": "./src/lib/*" } }
-   ```
-
-   ```ts
-   // src/hooks.server.ts
-   import { theme } from "#lib/theme.ts";
-   ```
-
-   Everything else (the layout, the stylesheet import, `colorScheme.init()` and the viewport meta) is identical to Kit 2. Kit 2 resolves the same `#lib/*` map, so `init` writes `#lib/...ts` imports there as well; an existing `$lib` import on Kit 2 is left as it is.
-
-### A bare app: files `init` creates
-
-`init` does the whole setup, including a project with nothing but `package.json` and `@sveltejs/kit` in it. When `vite.config.ts`, `src/app.html` or `tsconfig.json` are missing it creates a minimal one instead of skipping:
-
-| File | What `init` creates |
-|---|---|
-| `vite.config.ts` | `sveltekit()`, `caThemePlugin(theme)` and `caErrorPlugin({ scaffold: true, theme })`. On Kit 3 with `@sveltejs/adapter-static` in `package.json` it also imports the adapter and passes `sveltekit({ adapter: adapter() })`. On Kit 2 the adapter belongs in `svelte.config.js`: with `@sveltejs/adapter-static` in `package.json` init creates it (adapter plus `vitePreprocess`), or adds `adapter: adapter()` and the import to one that names no adapter. A config that already sets `adapter` is left alone. |
-| `src/app.html` | the document skeleton with the viewport meta and `%sveltekit.head%` / `%sveltekit.body%`, without the `style="display: contents"` wrapper that `sv create` adds (the UI guard forbids inline styles) |
-| `tsconfig.json` | Kit 3: `{ "extends": "$app/tsconfig" }`. Kit 2: `extends` `./.svelte-kit/tsconfig.json` plus `allowImportingTsExtensions`, `noEmit` and `skipLibCheck` (Kit 2's generated config sets none of them, and `vite.config.ts` imports the theme with its `.ts` extension) |
-
-If the files exist, `init` patches them as before (a diff without `--write`). For an existing Kit 2 `tsconfig.json` it adds only the compiler options you have not set yourself.
-
-### Static deploys with `@sveltejs/adapter-static`
-
-`init` detects `@sveltejs/adapter-static` in `package.json` and adds what a static build needs, so `vite build` and `svelte-check` both pass:
-
-- **`tsconfig.json` `exclude`.** The adapter writes its output (`build/` by default, or the `pages` option of `adapter({ pages })` in `vite.config.ts`) into the project, and `svelte-check` would type-check that minified JS (thousands of errors). `init` adds the folder to `exclude`.
-- **`src/routes/+layout.ts` with `export const prerender = true;`.** Without it adapter-static emits only the SPA fallback (`200.html`), not one HTML file per page. An existing `+layout.ts` keeps its content and gains the line.
-- **The adapter major must match the Kit major, and Kit 3 needs TypeScript 6.** `@sveltejs/adapter-static@4` peers on SvelteKit 3 only and `@sveltejs/adapter-static@3` on SvelteKit 2; the other pairing fails `npm install` with `ERESOLVE`. SvelteKit 3 also peers on `typescript@^6` (SvelteKit 2 accepts `^5.3.3 || ^6`), so a hand-written `package.json` with `typescript@^5` fails the same way on Kit 3. `init` prints a `note` when the declared adapter major is the wrong one.
-
-| SvelteKit | `@sveltejs/adapter-static` | `typescript` |
-|---|---|---|
-| 3 | `4` | `^6` |
-| 2 (`^2.12`) | `3` | `^5.3.3 \|\| ^6` |
-
-Links to routes that do not exist yet (a landing page's `/sign-in`) make the prerender fail with a 404 `linked from /`. Create the routes, or set `prerender: { handleHttpError: "warn" }` (in `sveltekit({ ... })` on Kit 3, under `kit` in `svelte.config.js` on Kit 2).
-
-### PWA and SEO: `--with pwa`
-
-`bunx @codeatlasdev/ui init --write --with pwa` adds the manifest, the service worker, the offline page, `robots.txt` and the sitemap, on a new app or one `init` already set up. What it writes and what the app still provides (icons, a public origin): [PWA](/docs/getting-started/pwa/#set-up-with-init).
+With npm, use `npm install` and `npx`. The last line installs what `init` added to `package.json` (`@lucide/svelte`, for the icons). `init` wires the theme, the stylesheet, the server hook and the viewport meta ([what it writes](/docs/getting-started/sveltekit-setup/#what-init-writes), or [by hand](/docs/getting-started/sveltekit-setup/#full-setup)). Then [verify](#verify). On Kit 3, read [SvelteKit 3](/docs/getting-started/sveltekit-setup/#sveltekit-3) if you edit the config yourself.
 
 ## Astro
 
-Use the integration together with `@astrojs/svelte`. `caUI` puts the theme (font preloads, `<style id="ca-theme">`, the init script) as the first children of the `<head>` of every page, ahead of every bundled stylesheet, and handles the SSR bundling. Astro renders its own `<style>` tags before any script an integration injects, so the integration rewrites the rendered page instead; pass extra first-paint markup of your own (a boot script) as `caUI(theme, { head })` so it sits in the same place. `bunx @codeatlasdev/ui init` sets this up for an Astro project:
-
-| File | What `init` puts there | If the file exists |
-|---|---|---|
-| `src/theme.ts` | the shared `theme` object (`defaultPreset: "amber"`, `defaultScheme: "system"`) | left alone |
-| `astro.config.mjs` (or `.ts`, `.js`, `.mts`) | `caUI(theme)` and `svelte()` first in `integrations`, with their imports | adds each one unless `caUI(` / `svelte(` is already there; reports `manual` when there is no `integrations: [` array. `init` cannot install `@astrojs/svelte`: when it is not in `package.json` it prints a `note` to run `npx astro add svelte` |
-| the first `.astro` file in `src/layouts` that renders `<html>` | the stylesheet import and the viewport meta. No client `<script>`: a static page ships no JavaScript of its own, and the note at the end prints the script to add when a page needs it (below) | adds only what is missing |
-| `src/layouts/Base.astro` | created only when `src/layouts` has no layout that renders `<html>` | not applicable |
-
 ```sh
 bun add @codeatlasdev/ui @astrojs/svelte svelte
+bunx @codeatlasdev/ui init --write
+bun install
 ```
+
+The last line installs what `init` added to `package.json` (`@lucide/svelte`, for the icons). `init` writes the two files below and a layout that loads the stylesheet ([what it writes](/docs/getting-started/astro-setup/)). Then [verify](#verify).
 
 ```js
 // astro.config.mjs
@@ -281,39 +51,6 @@ import type { ThemeOptions } from "@codeatlasdev/ui/astro";
 
 export const theme: ThemeOptions = { defaultPreset: "amber", defaultScheme: "system" };
 ```
-
-Import the stylesheet once in your base layout and add the viewport meta. The theme paints right with no JavaScript (`caUI` puts its script in the head). When a page switches the theme, should follow the OS scheme while it is open, or opens a `Dialog` or `Sheet` that Back should close, start the store and the overlay-history bridge from a client script:
-
-```astro
----
-// src/layouts/Base.astro
-import "@codeatlasdev/ui/styles/global.css";
----
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>My app</title>
-  </head>
-  <body>
-    <slot />
-    <script>
-      import { bridgeOverlaysToHistory, colorScheme } from "@codeatlasdev/ui";
-      colorScheme.init();
-      bridgeOverlaysToHistory();
-    </script>
-  </body>
-</html>
-```
-
-Components are Svelte islands. Add a client directive to anything interactive (`client:visible` or `client:load`); purely visual components render on the server with no JavaScript. Call `colorScheme.init()` once per page, from that layout script or from one island that is always present.
-
-With `<ClientRouter />` (View Transitions) the theme survives navigation: `caUI` copies the injected `<style id="ca-theme">`, the runtime tokens, the `theme-color` meta and the `data-preset`, `data-style`, `data-ca-scheme`, `data-ca-style` attributes and the `dark` class onto each incoming page before Astro swaps it in. Nothing to configure.
-
-<Callout type="note">
-  Astro needs `astro` 5, 6 or 7 as a peer. Components that read `colorScheme` render correctly on the server because the init script sets `class="dark"` and `data-preset` before the stylesheet applies.
-</Callout>
 
 ## Plain Vite
 
@@ -343,58 +80,57 @@ mount(App, { target: document.getElementById("app")! });
 
 ## Verify
 
+Put this in `src/routes/+page.svelte` (SvelteKit) or `src/App.svelte` (plain Vite). In Astro, save it as `src/components/Hello.svelte`.
+
 ```svelte
 <script>
-  import { Button, ThemeToggle } from "@codeatlasdev/ui";
+  import { Button, CenteredPage, Stack, ThemeToggle } from "@codeatlasdev/ui";
+
+  const copy = { title: "It works", action: "Continue" };
 </script>
 
-<Button variant="filled">It works</Button>
-<ThemeToggle />
+<CenteredPage>
+  <Stack gap="4" align="center">
+    <h1>{copy.title}</h1>
+    <Button variant="filled">{copy.action}</Button>
+    <ThemeToggle />
+  </Stack>
+</CenteredPage>
+```
+
+The text sits in an object because `codeatlas-ui check` reports literal text in a template (`i18n-literal`) once the app has translations. In your own screens it comes from [`src/lib/messages.ts`](/docs/getting-started/app-copy/).
+
+In Astro, also add this page. `<Base>` is the layout that loads the stylesheet, so a page without it has no styles. If `init` patched a layout of yours instead of creating `Base.astro`, use that one.
+
+```astro
+---
+// src/pages/index.astro
+import Hello from "../components/Hello.svelte";
+import Base from "../layouts/Base.astro";
+---
+<Base>
+  <Hello client:load />
+</Base>
 ```
 
 Reload with the toggle on dark and check that there is no white flash. Continue with [Theming](/docs/getting-started/theming/).
 
-## Component tests with `bun test`
-
-One preload line gives a DOM (happy-dom, `bun add -d @happy-dom/global-registrator`), compiles `.svelte` and `.svelte.ts` for the client and empties the page after each test. Bun's own `fetch` and `Request` stay in place.
-
-```toml
-# bunfig.toml
-[test]
-preload = ["@codeatlasdev/ui/testing/bun"]
-```
-
-```ts
-import { render } from "@codeatlasdev/ui/testing/render";
-import OrderRow from "./OrderRow.svelte";
-
-const { container } = render(OrderRow, { id: 1 });
-```
-
-## Lint and e2e templates
-
-`init --with lint,e2e --write` adds the `check:ui` and `check:ca` scripts and `ui-guard.config.json` (`lint`), and a Playwright config with 390, 768 and 1280 px projects plus an axe spec per route in light and dark (`e2e`). `codeatlas-ui lint src` reads `.svelte`, `.astro` and `.css`, which Biome and ESLint do not see inside templates, and reports hex colors, raw `px`, inline `style`, `:global(.ca-*)`, literal text and the words you ban in `forbiddenTerms` ([app copy](/docs/getting-started/app-copy/)), a hard navigation to the app's own pages (`location.href = "/x"`, also read in `.ts` and `.js` modules; routes that must reload go in `reloadRoutes`, see [app navigation](/docs/navigation/app-navigation/#no-hard-navigation-hard-navigation)), plus the layout rules (`layout-css`, `breakpoint`, `vh-offset`, `fixed-width-row`, `nested-surface`, `gutter`) and the mobile ones (`viewport-unit`, `fixed-bottom-offset`, `screen-floor`, `safe-area-bottom`, `safe-area-top`; see [layout principles](/docs/getting-started/layout-principles/#lint-rules)), each with file and line; `--rules hex,breakpoint` runs only those, a bare `--rules` lists them; a `.ca-*` override that must stay goes in `allow` with a `ca-ui-workaround(#n)` marker. Existing files and scripts are never overwritten. Biome cannot see template usage, so it may flag Svelte imports as unused: keep it on `.ts` and let `svelte-check` own `.svelte`. What `init` itself writes passes this lint: its copy lives in `src/lib/messages.ts`.
-
-## Check an existing setup with `doctor`
-
-`bunx @codeatlasdev/ui doctor` reads the project offline and prints one line per problem with file:line and the fix. It exits 1 on an error. `--fix` only renames markers; the rest are hints.
-
-| Finding | What it checks |
-|---|---|
-| `peer-svelte`, `peer-kit` | Svelte is at least 5.33 and SvelteKit is 2.12 or 3. |
-| `optional-peer` | An app importing `/table`, `/charts`, `/code`, `/markdown` or `/testing` (the entry itself, not `/testing/detectors`) has that entry's optional peer (`@tanstack/svelte-table`, `echarts`, `shiki`, `axe-core`) in `node_modules`, not only in `package.json`. |
-| `wiring-vite`, `wiring-hook`, `wiring-handle-error`, `wiring-css` | `caThemePlugin` in the Vite config, `caThemeHandle` and `handleError` in `hooks.server`, and the `global.css` import. `init --write` adds all four. |
-| `spa-color-scheme`, `spa-router`, `spa-toaster`, `spa-error-scaffold` | Plain Vite: `colorScheme.init()` runs, a router gets `setRouter`, `toast` a `<Toaster />`, no `caErrorPlugin({ scaffold })`. |
-| `viewport-fit` | The viewport meta carries `viewport-fit=cover`, so the safe-area tokens are not zero. |
-| `root-font-size` | App CSS does not set `font-size` on `html` or `:root`, which resizes every component. |
-| `sheet-import` | A class of an opt-in sheet (`styles/text.css`, `styles/marks.css`) needs that sheet's import. `codeatlas-ui check` reports it too. |
-| `marker-todo` | `TODO(lib#n)` markers; `workarounds` only reads `ca-ui-workaround(#n)`. `--fix` renames them. |
-| `ca-selectors` | App CSS that targets `.ca-*` classes has a script running `codeatlas-ui check` or `workarounds --strict`. |
-| `locale-key` | A `registerLocale` group or key the catalog lacks: never read, so it stays English. |
-| `lint-guard` | A script runs `codeatlas-ui check` (`init --with lint` adds it as `check:ui`) or `lint`. In a workspace, a script of the root that names this app counts, also through the file it runs (`bun scripts/check.ts`). |
-
 ## Next
 
+- **Start from a finished screen**: `bunx @codeatlasdev/ui template` lists the [templates](/templates/) and brings one into your project. See [the command](/docs/getting-started/command-line/#whole-screens-template).
 - **Build the first screen** from a [recipe](/docs/getting-started/recipes/), or [choose a component](/docs/getting-started/choosing/) for one part of it.
 - **Let your coding agent build with it**: `bunx @codeatlasdev/ui init --agents auto --write` sets up the skills, the MCP server and a check after every edit. See [Set up your AI agent](/docs/getting-started/agents/).
 - **Coming from 4.x**: [Upgrade between majors](/docs/getting-started/upgrading/#4x-to-50) has every 5.0 change and what to do about it.
+
+## More setup
+
+- <span id="sveltekit-3" />[SvelteKit 3](/docs/getting-started/sveltekit-setup/#sveltekit-3): config in the Vite plugin, `#lib` imports.
+- <span id="sveltekit-reference" /><span id="what-init-writes" /><span id="full-setup" /><span id="a-bare-app-files-init-creates" /><span id="static-deploys-with-sveltejsadapter-static" />[SvelteKit setup](/docs/getting-started/sveltekit-setup/): what `init` writes, by hand, static deploys.
+- <span id="pwa-and-seo---with-pwa" />[PWA and SEO](/docs/getting-started/sveltekit-setup/#pwa-and-seo---with-pwa): `init --with pwa`.
+- <span id="astro-reference" />[Astro setup](/docs/getting-started/astro-setup/): layout, islands, View Transitions.
+- <span id="optional-features" />[Optional packages](/docs/getting-started/optional-packages/): charts, tables, code, icons.
+- <span id="the-command-line" /><span id="the-init-command" />[Command line](/docs/getting-started/command-line/): every `init` flag.
+- <span id="lint-and-e2e-templates" />[Lint and e2e templates](/docs/getting-started/command-line/#lint-and-e2e-templates).
+- <span id="check-an-existing-setup-with-doctor" />[Check a setup with `doctor`](/docs/getting-started/command-line/#check-an-existing-setup-with-doctor).
+- <span id="component-tests-with-bun-test" />[Component tests](/docs/getting-started/component-tests/) with `bun test`.
+- <span id="release-channels" />[Release channels](/docs/getting-started/release-channels/): `latest`, `beta`, `next`.

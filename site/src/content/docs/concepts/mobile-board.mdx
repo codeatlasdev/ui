@@ -12,7 +12,7 @@ import Refs from "~/components/docs/Refs.astro";
 A board shows work as cards in columns, one column per stage. On a desktop several columns fit side by side. On a phone one column fills the screen, and everything the desktop gave for free (where the cards are, how many are in each stage, how to move one) has to be rebuilt. This page records what a real CRM got wrong, what the sources say, the pattern we chose, and how to check it.
 
 <Callout type="note" title="Where the numbers come from">
-  The budgets here (44px segments, an 8.5rem name cap, a 16px peek, 15% empty area) are **our own targets**, measured on one application and tracked in [#1054](https://github.com/codeatlasdev/ui/issues/1054) and [#1064](https://github.com/codeatlasdev/ui/issues/1064). No study backs the exact numbers. Where a source supports the *direction* of a rule, the claim says so. Products are shown as **practice examples**, never as evidence that a pattern works better.
+  The budgets here (44px segments, an 8.5rem name cap, a 16px peek, 15% empty area) are **our own targets**, measured on one application and tracked in [issue](https://github.com/codeatlasdev/ui/issues/1054) and [issue](https://github.com/codeatlasdev/ui/issues/1064). No study backs the exact numbers. Where a source supports the *direction* of a rule, the claim says so. Products are shown as **practice examples**, never as evidence that a pattern works better.
 </Callout>
 
 ## What went wrong: a measured case
@@ -26,7 +26,7 @@ A deals board in production, opened on an iPhone (390×844) with a seven-stage p
 
 The real pipeline behind this case has 22 open stages, 18 of them empty at the time. Any pattern that lists every stage, or opens on the first one, fails on it.
 
-Causes in the library's `Kanban` (4.6.0) are listed in [#1064](https://github.com/codeatlasdev/ui/issues/1064) with file and line.
+Causes in the library's `Kanban` (4.6.0) are listed in [issue](https://github.com/codeatlasdev/ui/issues/1064) with file and line.
 
 ## Definition and vocabulary
 
@@ -109,9 +109,9 @@ Practice examples: three products let you hide or collapse empty columns, and li
 
 ## How the library implements it
 
-The library's compact `Kanban` covers swipe, snap and a "Move to…" menu, but not the points above: it opens on the first column, does not scroll the selected tab into view, shows full labels in the tabs, does not peek, cannot hide empty columns without losing them as destinations, and stretches an empty column to full height. The gaps, with file and line, are in [#1064](https://github.com/codeatlasdev/ui/issues/1064); until they are closed an application builds the pattern itself from `Sheet`, buttons and tokens.
+The library's compact `Kanban` covers swipe, snap and a "Move to…" menu, but not the points above: it opens on the first column, does not scroll the selected tab into view, shows full labels in the tabs, does not peek, cannot hide empty columns without losing them as destinations, and stretches an empty column to full height. The gaps, with file and line, are in [issue](https://github.com/codeatlasdev/ui/issues/1064); until they are closed an application builds the pattern itself from `Sheet`, buttons and tokens.
 
-Library: [Kanban](/docs/display/kanban/), [Sheet](/docs/feedback/sheet/), [Carousel](/docs/display/carousel/). Related proposals: collapsed columns [#1039](https://github.com/codeatlasdev/ui/issues/1039), scroll and peek [#1043](https://github.com/codeatlasdev/ui/issues/1043), the umbrella [#1045](https://github.com/codeatlasdev/ui/issues/1045).
+Library: [Kanban](/docs/display/kanban/), [Sheet](/docs/feedback/sheet/), [Carousel](/docs/display/carousel/). Related proposals: collapsed columns [issue](https://github.com/codeatlasdev/ui/issues/1039), scroll and peek [issue](https://github.com/codeatlasdev/ui/issues/1043), the umbrella [issue](https://github.com/codeatlasdev/ui/issues/1045).
 
 ## Checks that decide
 

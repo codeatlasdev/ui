@@ -409,7 +409,7 @@ html[data-ca-native] .ca-selectable * {
  * reads high in one font and low in another (measured 0.6 to 3 px). The line box is trimmed to the cap
  * height and the baseline, then the same leading is given back on both sides: the label keeps exactly one
  * line of height (a control still grows with 200% text, WCAG 1.4.4) and the caps sit in its middle.
- * One-line labels only: a chip or a select value wraps a long label over several lines. */
+ * A wrapped select value stays centered too: only its first and last lines are trimmed. Not a chip. */
 @supports (text-box: trim-both cap alphabetic) {
   :where(
       .ca-btn__label,
@@ -417,7 +417,8 @@ html[data-ca-native] .ca-selectable * {
       .ca-codetabs__label,
       .ca-seg__item > span,
       .ca-toggle-group__item > span,
-      .ca-badge__label
+      .ca-badge__label,
+      .ca-sel__value
     ) {
     text-box: trim-both cap alphabetic;
     padding-block: calc((1lh - 1cap) / 2);

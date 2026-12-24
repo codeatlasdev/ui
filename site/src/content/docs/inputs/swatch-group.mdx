@@ -10,6 +10,10 @@ import PresetsSrc from "~/demos/inputs/swatch-group/Presets.svelte?raw";
 import Custom from "~/demos/inputs/swatch-group/Custom.svelte";
 import CustomSrc from "~/demos/inputs/swatch-group/Custom.svelte?raw";
 
+<Demo title="Theme presets" description="Swatches without a color paint from the preset named by their value." src={PresetsSrc}><Presets client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { SwatchGroup } from "@codeatlasdev/ui";
@@ -29,7 +33,6 @@ On touch screens (`pointer: coarse`) each swatch grows to the 44px touch target,
 
 **Accessibility.** The group is a `radiogroup` and every swatch a `radio` with `aria-checked`. The group has no visible heading, so pass `aria-label`; each swatch is named by its `label`, falling back to `value`, so give custom colors a readable `label` ("Blue", not "#2563eb"). Arrow keys move focus between enabled swatches and Tab leaves the group. The selected state does not rely on color alone: it adds a check mark and a ring, and both survive forced-colors mode.
 
-<Demo title="Theme presets" description="Swatches without a color paint from the preset named by their value." src={PresetsSrc}><Presets client:visible /></Demo>
 <Demo title="Custom colors" description="Any CSS color, a small size and a disabled swatch." src={CustomSrc}><Custom client:visible /></Demo>
 
 <Props for="SwatchGroup" rows={[

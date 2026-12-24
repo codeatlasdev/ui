@@ -11,7 +11,9 @@ The installed package outranks this file: `get_component("DocsShell")` (MCP) ans
 | `active?` | `string` |  | `id` of the current section. |
 | `groups?` | `DocsNavGroup[]` | `[]` | Sidebar tree of the current section. |
 | `pathname` | `string` |  | Current pathname, to mark the current page in the sidebar. |
+| `collapsibleNav?` | `boolean` | `false` | Folds the sidebar groups, all but the current page's, in the sidebar and in the phone menu. |
 | `headings?` | `DocsHeading[]` | `[]` | Headings of the current page for the "On this page" index. |
+| `searchText?` | `{ placeholder?: string; hint?: string }` |  | Words of the search box and of its empty state, about what your pages hold. |
 | `searchIndex` | `DocsSearchEntry[] \| (() => Promise<DocsSearchEntry[]>)` |  |  |
 | `onnavigate` | `(href: string) => void` |  |  |
 | `brandHref?` | `string` | `'/'` | Link target of the brand (default "/"). |
@@ -25,7 +27,15 @@ Snippets: `brand`: Brand mark + name inside the header link.; `actions`: Extra h
 
 Parts: `ca-docs` `ca-docs--bare` `ca-docs-main` `ca-docs-main--flush` `ca-docs-main--flush-x` `ca-docs-main--flush-y` `ca-docs-pager` `ca-docs-pager--bar` `ca-docs-pager__link` `ca-docs-pager__link--next` `ca-docs-pager__text` `ca-docs-pager__title` `ca-docs-sidebar` `ca-docs-toc` `ca-docs-toc-inline`
 
-Variables: `--ca-docs-header-h` `--ca-docs-main-pb` `--ca-docs-main-pt` `--ca-docs-main-px` `--ca-docs-max-w` `--ca-docs-sidebar-w` `--ca-docs-toc-w`
+Variables: `--ca-docs-header-h` `--ca-docs-max-w`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-docs-main-pb`: `var(--ca-space-16)`, --x-docs-pb of `.ca-docs-main`
+- `--ca-docs-main-pt`: `var(--ca-space-8)`, padding of `.ca-docs-sidebar`
+- `--ca-docs-main-px`: `var(--ca-gutter)`, --x-docs-px of `.ca-docs-main`
+- `--ca-docs-sidebar-w`: `272px`, set on `:root`
+- `--ca-docs-toc-w`: `232px`, set on `:root`
 
 Data attributes: `data-ca-bleed`
 

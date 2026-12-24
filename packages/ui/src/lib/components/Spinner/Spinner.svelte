@@ -69,7 +69,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .ca-spinner {
-        animation-duration: 2s;
+        animation-duration: var(--ca-spinner-duration, 2s);
       }
     }
 }

@@ -15,7 +15,7 @@
       align-items: center;
       gap: var(--ca-space-3);
       inline-size: 100%;
-      min-block-size: 3.5rem;
+      min-block-size: var(--ca-conversation-min-height, 3.5rem);
       padding: var(--ca-space-2) var(--ca-space-3);
       border: 0;
       border-radius: var(--ca-radius-md);
@@ -74,14 +74,14 @@
       .ca-conversation__line { flex-wrap: wrap; justify-content: flex-start; row-gap: 0; }
       .ca-conversation__line > :is(.ca-conversation__title, .ca-conversation__previewrow) { flex-basis: 100%; }
     }
-    .ca-conversation__title { flex: 1; font-size: var(--ca-font-size-body1); font-weight: 500; }
+    .ca-conversation__title { flex: 1; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-medium); }
     .ca-conversation__time {
       flex: none;
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-secondary);
     }
     /* The name stays in the text colour: in a red or orange brand a coloured name reads as an error. */
-    .ca-conversation--unread :is(.ca-conversation__title, .ca-conversation__time) { font-weight: 700; }
+    .ca-conversation--unread :is(.ca-conversation__title, .ca-conversation__time) { font-weight: var(--ca-font-weight-bold); }
     .ca-conversation--unread .ca-conversation__time { color: var(--ca-brand-text); }
 
     .ca-conversation__previewrow {
@@ -104,14 +104,14 @@
       color: var(--ca-text-secondary);
     }
     .ca-conversation__unread {
-      min-inline-size: 1.25rem;
+      min-inline-size: var(--ca-conversation-unread-min-width, 1.25rem);
       padding: 0 var(--ca-space-1);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-brand-fill);
       color: var(--ca-brand-contrast);
       font-size: var(--ca-font-size-caption);
-      font-weight: 600;
-      line-height: 1.25rem;
+      font-weight: var(--ca-font-weight-semibold);
+      line-height: var(--ca-conversation-unread-leading, 1.25rem);
       text-align: center;
     }
     .ca-conversation__unread--muted {

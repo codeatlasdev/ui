@@ -106,7 +106,7 @@
     }
     :global(.ca-navmenu__link[data-current]) {
       color: var(--ca-brand-text);
-      font-weight: 600;
+      font-weight: var(--ca-font-weight-semibold);
     }
     :global(.ca-navmenu__text) {
       display: flex;
@@ -132,7 +132,7 @@
       color: var(--ca-brand-contrast);
     }
     :global(.ca-navmenu__title) {
-      font-weight: 500;
+      font-weight: var(--ca-font-weight-medium);
     }
     :global(.ca-navmenu__desc) {
       color: var(--ca-text-secondary);

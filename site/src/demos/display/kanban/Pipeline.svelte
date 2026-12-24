@@ -2,8 +2,10 @@
   import { Kanban, type KanbanColumn, type KanbanMove } from '@codeatlasdev/ui';
 
   type Lead = { id: string; name: string; company: string };
+  const PEOPLE = ['Priya Raman', 'Marcus Bell', 'Inês Duarte', 'Tom Okafor', 'Sofia Lindqvist', 'Daniel Moreau', 'Amara Diallo', 'Kenji Sato'];
+  const SHOPS = ['Harbour Cycles', 'North Bakery', 'Fern Florist', 'Quay Couriers', 'Mill Street Café'];
   const mk = (prefix: string, n: number): Lead[] =>
-    Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}`, name: `${prefix.toUpperCase()} lead ${i + 1}`, company: 'Atlas Co' }));
+    Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}`, name: PEOPLE[i % PEOPLE.length], company: SHOPS[(i + prefix.length) % SHOPS.length] }));
 
   let columns = $state<KanbanColumn<Lead>[]>([
     { id: 'new', label: 'New', color: 'var(--ca-semantic-info)', total: 24, hasMore: true, items: mk('n', 8) },

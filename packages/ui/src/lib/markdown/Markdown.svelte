@@ -56,7 +56,7 @@
     .ca-markdown :global(th[data-align='right']), .ca-markdown :global(td[data-align='right']) { text-align: end; }
     .ca-markdown :global(th[data-align='left']), .ca-markdown :global(td[data-align='left']) { text-align: start; }
 
-    .ca-markdown[data-size='compact'] { font-size: var(--ca-font-size-body2); line-height: 1.6; }
+    .ca-markdown[data-size='compact'] { font-size: var(--ca-font-size-body2); line-height: var(--ca-line-height-prose); }
     .ca-markdown[data-size='compact'] :global(:where(h1, h2, h3, h4, h5, h6)) {
       margin: var(--ca-space-4) 0 var(--ca-space-2);
       padding-top: 0;

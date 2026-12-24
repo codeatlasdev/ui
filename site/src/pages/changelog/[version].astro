@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import "~/styles/release-page.css";
 import { article, breadcrumbList, graph } from "@codeatlasdev/ui/seo";
 import { existsSync } from "node:fs";
 import ChangeList from "~/components/changelog/ChangeList.astro";
@@ -14,25 +15,27 @@ import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
 import { loadChangelog } from "~/lib/changelog/load";
 import { llmsPath, releaseUrl } from "~/lib/changelog/model";
+import { releaseNav } from "~/lib/changelog/nav";
 import { NPM_URL, REPO_URL, SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
+import { inlineMd } from "~/lib/inline-md";
 import { SECTIONS } from "~/lib/nav";
 
 export async function getStaticPaths() {
 	const { pages, posts } = await loadChangelog();
+	const groups = releaseNav(pages);
 	return pages.map((page, i) => ({
 		params: { version: page.version },
-		props: { page, entry: posts.get(page.version), newer: pages[i - 1], older: pages[i + 1] },
+		props: { page, groups, entry: posts.get(page.version), newer: pages[i - 1], older: pages[i + 1] },
 	}));
 }
 
-const { page, entry, newer, older } = Astro.props;
+const { page, groups, entry, newer, older } = Astro.props;
 const Hero = SCENES[isScene(page.hero) ? page.hero : "generic"];
-const rendered = entry ? await render(entry) : undefined;
-const Body = rendered?.Content;
+const Body = entry && (await render(entry)).Content;
 
 // A major carries its migration list (`packages/ui/migrations/<major>.json`), the data `codeatlas-ui migrate` reads.
-const majorOf = /^(\d+)\.0\.0$/.exec(page.version);
-const major = majorOf && existsSync(`../packages/ui/migrations/${majorOf[1]}.json`) ? Number(majorOf[1]) : null;
+const [, x] = /^(\d+)\.0\.0$/.exec(page.version) ?? [];
+const major = x && existsSync(`../packages/ui/migrations/${x}.json`) ? Number(x) : null;
 
 // The issues the release closed (site/scripts/changelog-issues.ts), when that file exists for this version.
 const issueFiles = import.meta.glob<ReleaseIssues>("../../data/changelog-issues/*.json", { eager: true, import: "default" });
@@ -73,10 +76,10 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 <Base title={title} description={page.lede} noindex={!page.hasPost} skipLink={false} {jsonLd}>
 	<link slot="head" rel="alternate" type="application/atom+xml" title="CodeAtlas UI changelog" href="/changelog/feed.xml" />
 	<link slot="head" rel="alternate" type="text/plain" href={llmsPath(page.version)} title={`Release ${page.version} for agents`} />
-	<SiteDocsShell client:load sections={SECTIONS} active="changelog" pathname={Astro.url.pathname} headings={toc} pager={{ prev: older && { href: `/changelog/${older.version}/`, title: older.version }, next: newer && { href: `/changelog/${newer.version}/`, title: newer.version } }}>
+	<SiteDocsShell client:load sections={SECTIONS} active="changelog" {groups} pathname={Astro.url.pathname} headings={toc} pager={{ prev: older && { href: `/changelog/${older.version}/`, title: older.version }, next: newer && { href: `/changelog/${newer.version}/`, title: newer.version } }}>
 		<article class="ca-prose doc post" data-version={page.version} data-has-post={page.hasPost ? "" : undefined}>
-			<p class="doc__eyebrow sk-eyebrow"><a href="/changelog/">Changelog</a>{(!newer || page.channel !== "latest") && ` · ${page.channel}`}</p>
-			<h1>{page.headline}</h1>
+			<p class="doc__eyebrow eyebrow"><a href="/changelog/">Changelog</a>{(!newer || page.channel !== "latest") && ` · ${page.channel}`}</p>
+			<h1 id="page-title">{page.headline}</h1>
 			<p class="post__meta">
 				{page.date && <time datetime={page.date}>{fmt(page.date)}</time>}
 				<span aria-hidden="true">·</span>
@@ -97,7 +100,7 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 					<ol class="post__tl">
 						{page.highlights.map((h) => (
 							<li>
-								{page.hasPost ? <a href={`#${h.id}`}><strong>{h.title}.</strong></a> : <strong>{h.title}</strong>} {h.summary}
+								{page.hasPost && <a href={`#${h.id}`}><strong>{h.title}.</strong></a>} <Fragment set:html={inlineMd(h.summary)} />
 							</li>
 						))}
 					</ol>
@@ -153,7 +156,7 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 			{issues && (
 				<section aria-labelledby="issues" class="post__issues">
 					<h2 id="issues">{issues.issues.length} issues closed</h2>
-					<p class="sk-caption">
+					<p class="caption">
 						Every issue closed as done since <code>{issues.from.replace("@codeatlasdev/ui@", "")}</code>, by the week it closed and by area.
 						Open a group for the titles, kept as they were filed (some in Portuguese); each number links to the issue. Generated from GitHub: <code>bun site/scripts/changelog-issues.ts {page.version}</code>.
 					</p>
@@ -164,7 +167,7 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 			{page.data && (
 				<section aria-labelledby="all-changes" class="post__all">
 					<h2 id="all-changes">All changes</h2>
-					<p class="sk-caption">
+					<p class="caption">
 						{page.counts.changes} merged pull requests between <code>{page.data.from.replace("@codeatlasdev/ui@", "")}</code> and <code>{page.data.to}</code>,
 						grouped by area. Generated from git: <code>bun site/scripts/changelog-data.ts {page.version}</code>.
 					</p>
@@ -175,85 +178,3 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 	</SiteDocsShell>
 	<SiteFooter />
 </Base>
-
-<style is:global>
-	/* Versions and refs in the meta and captions read as numbers: digits of one width. */
-	.post__meta code,
-	.post .sk-caption code {
-		font-variant-numeric: tabular-nums;
-	}
-	.post__meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--ca-space-2) var(--ca-space-3);
-		color: var(--ca-text-secondary);
-		font-size: var(--ca-font-size-body2);
-	}
-	.post__meta a {
-		display: inline-flex;
-		align-items: center;
-		min-block-size: 44px;
-	}
-	.post__hero {
-		margin: var(--ca-space-6) 0;
-		/* Reserve the scene's box before it paints: 640 x 360 */
-		aspect-ratio: 16 / 9;
-		border: var(--ca-border-width) solid var(--ca-outline-strong);
-		border-radius: var(--ca-radius-md);
-		background: var(--ca-surface-raised);
-		padding: var(--ca-space-3);
-	}
-	.post__hero > svg {
-		block-size: 100%;
-	}
-	.post__tl {
-		display: grid;
-		gap: var(--ca-space-3);
-		padding-inline-start: var(--ca-space-6);
-	}
-	/* Behaviour changes read as a ruled list: the change and its effect on the left, what to do on the right.
-	 * One hairline between items instead of a box around each: a dozen boxed cards read as one grey wall. */
-	.post__bh {
-		margin: 0;
-	}
-	.post__bh-item {
-		display: grid;
-		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-		grid-template-areas: "title fix" "body fix";
-		gap: var(--ca-space-1) var(--ca-space-8);
-		padding-block: var(--ca-space-4);
-		border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
-	}
-	.post__bh-item dt {
-		grid-area: title;
-		font-weight: var(--ca-font-weight-semibold);
-	}
-	.post__bh-item dd {
-		margin: 0;
-		text-wrap: pretty;
-	}
-	.post__bh-item dd:not(.post__bh-fix) {
-		grid-area: body;
-	}
-	.post__bh-fix {
-		grid-area: fix;
-		color: var(--ca-text-secondary);
-		font-size: var(--ca-font-size-body2);
-	}
-	.post__bh-fix strong {
-		display: block;
-		margin-block-end: var(--ca-space-1);
-		color: var(--ca-text-primary);
-	}
-	@media (max-width: 767.98px) {
-		.post__bh-item {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas: "title" "body" "fix";
-		}
-	}
-	.post__md {
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-	}
-</style>

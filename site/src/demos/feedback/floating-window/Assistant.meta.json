@@ -4,7 +4,8 @@
 	"spec": [
 		"`<FloatingWindow bind:open bind:rect bind:mode title=\"Assistant\">`",
 		"Trigger is `<Button variant=\"outlined\"` that toggles between Open assistant and Hide assistant",
-		"Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys"
+		"Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys",
+		"The trigger sits in a `Card` that lists three questions"
 	],
 	"tags": ["floating-window", "assistant", "drag", "resize", "dock", "non-modal"],
 	"shape": "wide",
@@ -20,7 +21,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Button", "FloatingWindow", "Text"],
+		"components": ["Button", "Card", "FloatingWindow", "Text"],
 		"aliases": [
 			"floating panel",
 			"draggable window",

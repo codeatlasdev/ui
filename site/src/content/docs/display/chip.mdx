@@ -21,6 +21,10 @@ import RowSrc from "~/demos/display/chip/Row.svelte?raw";
 import Status from "~/demos/display/chip/Status.svelte";
 import StatusSrc from "~/demos/display/chip/Status.svelte?raw";
 
+<Demo title="Basic" src={BasicSrc}><Basic /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Chip, StatusChip } from "@codeatlasdev/ui";
@@ -32,7 +36,6 @@ import StatusSrc from "~/demos/display/chip/Status.svelte?raw";
 
 A chip becomes a keyboard-focusable toggle button when `onclick` is set: Enter and Space activate it and `aria-pressed` follows `selected`. `StatusChip` is a separate, non-interactive component for dot + label statuses.
 
-<Demo title="Basic" src={BasicSrc}><Basic /></Demo>
 <Demo title="Variants and size" description={"Semantic variants and the compact `sm` size."} src={VariantsSrc}><Variants /></Demo>
 <Demo title="With icons" description={"Pass any Lucide icon component to `icon`."} src={IconsSrc}><Icons /></Demo>
 <Demo title="Selectable" description={"Set `onclick` to make the chip a toggle."} src={SelectableSrc}><Selectable client:visible /></Demo>

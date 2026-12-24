@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
+  import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
   import Spinner from '../Spinner/Spinner.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { button } from '../../i18n/groups/button.js';
@@ -71,21 +71,20 @@
   // `<Button download>` (no href) would compile and then be spread on a <button>.
   type AnchorOnly = Exclude<keyof HTMLAnchorAttributes, keyof HTMLButtonAttributes | Overridden>;
   type ButtonOnly = Exclude<keyof HTMLButtonAttributes, keyof HTMLAnchorAttributes | Overridden>;
-  /** The anchor's attributes (`download`, `rel`, `hreflang`, `ping`, `referrerpolicy`...) without the ones Button owns. */
-  type AnchorAttributes = Omit<HTMLAnchorAttributes, Overridden> & Partial<Record<ButtonOnly, never>>;
-  /** The button's attributes (`form`, `formaction`, `name`, `value`...) without the ones Button owns. */
-  type ButtonAttributes = Omit<HTMLButtonAttributes, Overridden> & Partial<Record<AnchorOnly, never>>;
+  // One flat list, each branch adding its element's own: two full attribute types in a union gave Astro ts(2590)
+  // (#2803). Both elements in `currentTarget`, so a handler typed for either one is accepted.
+  type Shared = Omit<HTMLAttributes<HTMLButtonElement & HTMLAnchorElement>, Overridden>;
 
-  /** With `href` it renders an `<a>` and takes the anchor's attributes. */
-  type LinkProps = Own & AnchorAttributes & {
+  /** With `href` it renders an `<a>` and takes the anchor's attributes (`download`, `rel`, `hreflang`...). */
+  type LinkProps = Pick<HTMLAnchorAttributes, AnchorOnly> & Partial<Record<ButtonOnly, never>> & {
     href: string;
     /** MIME type hint of the linked resource. */
     type?: string;
     form?: never;
   };
 
-  /** Without `href` it renders a `<button>` and takes the button's attributes. */
-  type ButtonProps = Own & ButtonAttributes & {
+  /** Without `href` it renders a `<button>` and takes the button's attributes (`name`, `value`, `formaction`...). */
+  type ButtonProps = Pick<HTMLButtonAttributes, ButtonOnly> & Partial<Record<AnchorOnly, never>> & {
     href?: undefined;
     target?: undefined;
     /**
@@ -99,7 +98,7 @@
     form?: string;
   };
 
-  type Props = LinkProps | ButtonProps;
+  type Props = Own & Shared & (LinkProps | ButtonProps);
 
   let {
     variant = 'filled',
@@ -125,7 +124,7 @@
   }: Props = $props();
 
   // `rest` is a union (anchor | button attributes); each element receives only its own half.
-  const rest = $derived(restProps as AnchorAttributes & ButtonAttributes);
+  const rest = $derived(restProps as HTMLAnchorAttributes & HTMLButtonAttributes);
 
   // `text` is IconButton's old name for `ghost`, accepted here as a deprecated alias (#1233). No dev warning:
   // Button stays free of `devWarn` (the "Button only" tree-shaking budget); IconButton warns.

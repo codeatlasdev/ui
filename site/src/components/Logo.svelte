@@ -6,8 +6,7 @@
 	const svg = mark
 		.replace(/<!--[\s\S]*?-->\s*/g, "")
 		.replace("<svg ", '<svg class="logo" width="24" height="24" aria-hidden="true" ')
-		.replaceAll("{{ink}}", "var(--ca-text-primary)")
-		.replaceAll("{{spark}}", "var(--ca-brand-main)");
+		.replaceAll("{{ink}}", "currentColor");
 </script>
 
 {@html svg}

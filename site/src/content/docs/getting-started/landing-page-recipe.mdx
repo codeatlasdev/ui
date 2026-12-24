@@ -9,6 +9,8 @@ order: 72
 
 Use it for a public page: a sticky header with navigation, a hero, a grid of feature cards, pricing cards, an FAQ, a footer and the metadata crawlers read. It lives outside the app shell. `init` writes a default `<Seo>` in the root layout: delete it when you add the page's own (see the rules below).
 
+Files: the two below. The route is `/`, so delete `src/routes/+page.svelte`. Install the icons: `bun add @lucide/svelte`.
+
 ```ts
 // src/lib/landing.ts (the landing copy: one table per language, kept apart from the app's messages.ts)
 export const messages = {

@@ -17,3 +17,11 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 Forwards other attributes to `<details>` or `<nav>`.
 
 Parts: `ca-toc` `ca-toc--inline` `ca-toc--rail` `ca-toc__current` `ca-toc__label` `ca-toc__list` `ca-toc__sub` `ca-toc__summary-label`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, color of `.ca-toc a[aria-current='location']`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, color of `.ca-toc a[aria-current='location']`
+- `--ca-toc-inline-max-height`: `22rem`, max-height of `.ca-toc--inline nav`
+
+Tokens: `--ca-toc-inline-max-height`

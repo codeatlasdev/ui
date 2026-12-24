@@ -4,6 +4,7 @@ Spec:
 - `<FloatingWindow bind:open bind:rect bind:mode title="Assistant">`
 - Trigger is `<Button variant="outlined"` that toggles between Open assistant and Hide assistant
 - Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys
+- The trigger sits in a `Card` that lists three questions
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

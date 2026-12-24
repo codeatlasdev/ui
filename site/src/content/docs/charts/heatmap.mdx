@@ -15,6 +15,10 @@ import YearToggleSrc from "~/demos/charts/heatmap/YearToggle.svelte?raw";
 import Grid from "~/demos/charts/heatmap/Grid.svelte";
 import GridSrc from "~/demos/charts/heatmap/Grid.svelte?raw";
 
+<Demo title="Calendar heatmap" description="Daily commit activity from January to September." src={CalendarSrc}><Calendar client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { HeatmapChart } from "@codeatlasdev/ui/charts";
@@ -28,7 +32,6 @@ import GridSrc from "~/demos/charts/heatmap/Grid.svelte?raw";
 
 In the matrix, a cell at 0 is painted on the theme's sunken surface (`--ca-surface-sunken`, or `emptyColor`) and the ramp runs from there to the series colour in both schemes, so an empty row reads as empty, not as data. The alternating axis bands are off (`bands` turns them back on: in dark mode they showed through the empty cells as a checkerboard). The scale under the chart is a static legend, not a draggable range; `legend={false}` hides it and gives its ~64 px back to the cells, which is the better choice for a small range such as "day × hour" counts up to 3.
 
-<Demo title="Calendar heatmap" description="Daily commit activity from January to September." src={CalendarSrc}><Calendar client:visible /></Demo>
 <Demo title="Hour by day matrix" description="Points are [xIndex, yIndex, value] into xCategories and yCategories." src={MatrixSrc}><Matrix client:visible /></Demo>
 <Demo title="Year toggle" description="Swap data and range to move between years." src={YearToggleSrc}><YearToggle client:visible /></Demo>
 

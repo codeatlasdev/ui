@@ -16,6 +16,10 @@ import CurrencySrc from "~/demos/inputs/money-input/Currency.svelte?raw";
 import Helpers from "~/demos/inputs/money-input/Helpers.svelte";
 import HelpersSrc from "~/demos/inputs/money-input/Helpers.svelte?raw";
 
+<Demo title="Default" description="Type 123456 to get R$ 1.234,56." src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { MoneyInput } from "@codeatlasdev/ui/forms";
@@ -47,7 +51,6 @@ With `allowNegative`, a sign button follows the input (`aria-pressed` while the 
 
 `centsToDisplay` returns the text exactly as `Intl` formats it, including the no-break space (U+00A0) between the symbol and the number, so a price in a narrow slot never wraps between `R$` and the amount. The input's own text uses a plain space instead, which is what `parseInputToCents` and the user type, so compare with `centsToDisplay(v).replace(/\u00a0/g, " ")` when you need that form.
 
-<Demo title="Default" description="Type 123456 to get R$ 1.234,56." src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Min, max, negative, error and disabled" description="Deposit is clamped between R$ 10,00 and R$ 100,00. Include a minus sign to toggle the sign when allowNegative is set." src={ConstraintsSrc}><Constraints client:visible /></Demo>
 <Demo title="Currency and locale" description="currency picks the minor unit (USD 2 decimals, JPY none); locale picks separators and symbol placement." src={CurrencySrc}><Currency client:visible /></Demo>
 <Demo title="Helpers" description="Pure functions exported from @codeatlasdev/ui/forms." src={HelpersSrc}><Helpers /></Demo>
@@ -72,7 +75,7 @@ With `allowNegative`, a sign button follows the input (`aria-pressed` while the 
   { name: "disabled", type: "boolean", default: "false", description: "Disables the input." },
   { name: "required", type: "boolean", default: "false", description: "Marks the field as required." },
   { name: "readonly", type: "boolean", default: "false", description: "Makes the input read-only." },
-  { name: "size", type: "'sm' | 'md'", default: "'md'", description: "Field height." },
+  { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Field height." },
   { name: "name", type: "string", description: "Native name, for form submission." },
   { name: "id", type: "string", description: "Id of the input, generated when absent. The label, hint and error ids follow it, as in TextField." },
   { name: "aria-describedby", type: "string", description: "Ids of other elements that describe the input, read before its hint or error, as in TextField." },

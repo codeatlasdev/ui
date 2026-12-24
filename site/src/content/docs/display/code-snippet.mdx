@@ -10,6 +10,10 @@ import Props from "~/components/docs/Props.astro";
 import Languages from "~/demos/display/code-snippet/Languages.svelte";
 import LanguagesSrc from "~/demos/display/code-snippet/Languages.svelte?raw";
 
+<Demo title="Languages" description={"Svelte, TypeScript and CSS."} src={LanguagesSrc}><Languages client:visible /></Demo>
+
+## Usage
+
 CodeSnippet lives in its own entry point so that Shiki stays out of bundles that do not need it. Install the optional peer first.
 
 <CodeGroup sync="pm" tabs={[{ label: "bun", code: "bun add shiki" }, { label: "npm", code: "npm i shiki" }, { label: "pnpm", code: "pnpm add shiki" }]} />
@@ -23,8 +27,6 @@ CodeSnippet lives in its own entry point so that Shiki stays out of bundles that
 ```
 
 The theme switches between a light and a dark high-contrast Shiki theme when the color scheme changes.
-
-<Demo title="Languages" description={"Svelte, TypeScript and CSS."} src={LanguagesSrc}><Languages client:visible /></Demo>
 
 ## Code surfaces: integer line-height, one font stack
 

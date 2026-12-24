@@ -27,6 +27,14 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-audio` `ca-audio--inherit` `ca-audio--voice` `ca-audio__bar` `ca-audio__bar--played` `ca-audio__error` `ca-audio__meta` `ca-audio__rate` `ca-audio__scrub` `ca-audio__wave`
 
-Variables: `--ca-audio-bar-gap` `--ca-audio-bar-w` `--ca-audio-max-w` `--ca-audio-min-w` `--ca-audio-shade` `--ca-audio-surface` `--ca-audio-wave-h`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-audio-bar-gap`: `2px`, gap of `.ca-audio__scrub`
+- `--ca-audio-bar-w`: `3px`, flex of `.ca-audio__bar`
+- `--ca-audio-max-w`: `calc(var(--ca-space-24) * 3)`, max-inline-size of `.ca-audio`
+- `--ca-audio-min-w`: `0px`, min-inline-size of `.ca-audio`
+- `--ca-audio-shade`: `oklch(0 0 0)`, set on `.ca-audio--inherit`
+- `--ca-audio-surface`: `var(--ca-surface-base)`, color of `.ca-audio--voice .ca-audio__play svg`
+- `--ca-audio-wave-h`: `var(--ca-space-8)`, block-size of `.ca-audio__scrub`
 
 Tokens: `--ca-audio-bar-gap` `--ca-audio-bar-w` `--ca-audio-max-w` `--ca-audio-min-w` `--ca-audio-surface` `--ca-audio-wave-h`

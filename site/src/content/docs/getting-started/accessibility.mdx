@@ -1,12 +1,21 @@
 ---
 title: Accessibility
 description: What the components handle for you (focus, keyboard, labels, motion, transparency, contrast) and what stays your responsibility.
+keywords: ["is it accessible", "accessible", "a11y", "screen reader", "WCAG"]
 group: Guides
 order: 55
 ---
 import { Callout } from "@codeatlasdev/ui";
 
-Interactive components run on a headless layer of our own that implements the WAI-ARIA Authoring Practices patterns: roles, keyboard handling, focus management and dismissal, using native elements (`<dialog>`, `<input>`, `<details>`) wherever the platform provides the behavior. The package adds tokens, motion and touch rules on top, and every component is tested with axe. Third-party attributions are in `NOTICE`.
+Interactive components run on a headless layer of our own that implements the WAI-ARIA Authoring Practices patterns: roles, keyboard, focus and dismissal. It uses native elements (`<dialog>`, `<input>`, `<details>`) wherever the platform provides the behavior. The package adds tokens, motion and touch rules on top. Third-party attributions are in `NOTICE`.
+
+## What is tested with axe
+
+A test runs axe over every live example on this site. It runs in a simulated DOM (happy-dom), so it does not cover:
+
+- colour contrast or anything else that needs layout (contrast has [its own test](#guaranteed-pairs));
+- screen readers: no test here uses one;
+- your pages, your content or your own styles.
 
 ## What you get
 
@@ -16,7 +25,7 @@ Interactive components run on a headless layer of our own that implements the WA
 | Overlays | Modal layers (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `CommandPalette`, `Lightbox`) are native `<dialog>` elements: the page behind is inert, focus is trapped and restored on close, Escape closes and page scroll is locked. Popovers and menus (`Popover`, `DropdownMenu`, `Select`, `Combobox`, date pickers) sit in the top layer without making the page inert: Escape or a press outside closes them and focus returns to the trigger. |
 | Keyboard | Tabs, menus, selects, comboboxes, the command palette, date pickers, toggle groups and segmented controls follow their WAI-ARIA keyboard patterns. |
 | Names | `IconButton` requires `aria-label` at the type level. Built-in strings (close, dismiss, copy, loading) come from the [i18n catalog](/docs/getting-started/i18n/), so they are announced in the active language. |
-| Status | `Alert` uses `role="alert"`. `Toast` items use `role="status"` (success, info) or `role="alert"` (error, warning) inside a polite live region, pause their timer on hover and focus, and close on Escape. `Spinner` has `role="status"` with a label, `Progress` has `role="progressbar"` with `aria-valuenow`. `CopyButton` announces "Copied" through the shared [live region](#announcements). |
+| Status | `Alert` uses `role="alert"`. `Toast` items use `role="status"` (success, info) or `role="alert"` (error, warning) in a polite live region. A toast pauses on hover and focus, and closes on Escape. `Spinner` has `role="status"` with a label. `Progress` has `role="progressbar"` with `aria-valuenow`. `CopyButton` announces "Copied" through the shared [live region](#announcements). |
 | Loading buttons | `Button` and `IconButton` with `loading` set `aria-busy`, keep their label and ignore clicks. When loading ends they announce "Finished loading". |
 | Forms | `TextField` and the other fields link hint and error text with `aria-describedby` and set `aria-invalid` on error. Errors render with `role="alert"`. |
 | Touch targets | Controls grow to 44px (`--ca-touch-target`) under `(pointer: coarse)`. |
@@ -27,7 +36,7 @@ Interactive components run on a headless layer of our own that implements the WA
 
 ## Motion
 
-When the user prefers reduced motion, `--ca-motion-scale` becomes `0`. Every duration token (`--ca-duration-fast`, `--ca-duration-base`, `--ca-duration-slow`, `--ca-duration-press`, and the [named springs](/docs/motion/transitions/#named-springs) `--ca-spring-*-duration`) is multiplied by it, so every token-driven transition is instant; `springCurve` and `springTween` return `duration: 0` under the same preference. Components with JavaScript-driven motion check the `reducedMotion` store: `Sheet` disables its swipe, `AppShellLayout` skips the panel spring and `SegmentedControl` turns off its indicator animation.
+When the user prefers reduced motion, `--ca-motion-scale` becomes `0`. Every duration token (`--ca-duration-fast`, `--ca-duration-base`, `--ca-duration-slow`, `--ca-duration-press`, and the [named springs](/docs/motion/transitions/#named-springs) `--ca-spring-*-duration`) is multiplied by it. So every token-driven transition is instant. `springCurve` and `springTween` return `duration: 0` under the same preference. Components with JavaScript-driven motion check the `reducedMotion` store: `Sheet` disables its swipe, `AppShellLayout` skips the panel spring and `SegmentedControl` turns off its indicator animation.
 
 ```ts
 import { reducedMotion, reducedTransparency } from "@codeatlasdev/ui";
@@ -58,7 +67,7 @@ Use the duration tokens in your own CSS and your animations respect the setting 
 
 Do not use `display: none`, `visibility: hidden`, `hidden` or `aria-hidden` for this: they remove the element from the accessibility tree.
 
-`.ca-sr-only--focusable` is for elements that must appear when they receive focus (skip links, a "jump to results" shortcut). It stays hidden until the element, or something inside it, is focused, then it returns to normal flow and your own styles decide how it looks.
+`.ca-sr-only--focusable` is for elements that must appear on focus: skip links, or a "jump to results" shortcut. It stays hidden until it, or something inside it, is focused. Then it returns to normal flow and your own styles decide how it looks.
 
 ```svelte
 <a class="ca-sr-only ca-sr-only--focusable" href="#results">Skip to results</a>
@@ -68,7 +77,14 @@ Both live in the `ca.utilities` layer, so they are available wherever `global.cs
 
 ## Hit area for your own links and buttons
 
-The kit's controls already meet the target sizes. For a small link or button of your own (an inline "Edit", a count that opens a list, a link in a table cell), add `.ca-hit`: an invisible hit area centred on the element, at least 24 by 24 px on a mouse (`--ca-target-min`, WCAG 2.5.8) and 44 by 44 px on touch (`--ca-touch-target`). The element keeps its size and the layout does not move, and the `target-size` audit counts the larger area.
+The kit's controls already meet the target sizes. For a small link or button of your own, add `.ca-hit`. Examples are an inline "Edit", a count that opens a list, or a link in a table cell.
+
+`.ca-hit` adds an invisible hit area centred on the element:
+
+- at least 24 by 24 px with a mouse (`--ca-target-min`, WCAG 2.5.8);
+- 44 by 44 px on touch (`--ca-touch-target`).
+
+The element keeps its size and the layout does not move. The `target-size` audit counts the larger area.
 
 ```svelte
 <a class="ca-hit" href="/orders/42">Edit</a>
@@ -86,7 +102,7 @@ The class draws on `::after` and sets `position: relative`, so do not use it on 
 | `AppShellLayout` | `<main id="main" tabindex="-1" class="ca-shell__content">`, the page landmark, so there is nothing to add. Pass `mainId={null}` when your page renders `<main id="main" tabindex="-1">` yourself: the content region becomes a plain `div`, never a second landmark. |
 | `PageShell`, `PageFrame` | Nobody: they never render `<main>`, so on their own axe reports `landmark-one-main`. Inside `AppShellLayout` the shell supplies it; on a standalone page wrap them in your own `<main id="main" tabindex="-1">` with a `SkipLink` before it. |
 
-In development, `PageShell` and `PageFrame` warn once in the console (`[ca-ui] <PageShell> is not inside a <main> landmark…`) when they mount with no `<main>` or `[role=main]` ancestor and none anywhere in the document. It stays silent inside `AppShellLayout`, `AuthLayout`, `DocsShell` or your own `<main>`, and in production builds.
+In development, `PageShell` and `PageFrame` warn once in the console when they mount with no `<main>` or `[role=main]` around them or in the document. The warning starts `[ca-ui] <PageShell> is not inside a <main> landmark…`. It stays silent inside `AppShellLayout`, `AuthLayout`, `DocsShell` or your own `<main>`, and in production builds.
 
 Never put a second `id="main"` or a second `<main>` on a page. When a shell is embedded in a page that already has a skip link (a framed demo, a preview), pass `skipLink={false}` to `AppShellLayout`.
 
@@ -131,13 +147,17 @@ In SvelteKit, mount `RouteAnnouncer` once in the root layout to announce client-
 
 ## Forced colors and increased contrast
 
-Windows High Contrast and other forced-color modes replace author colors with system colors. The package removes `backdrop-filter`, translucent tints and shadows there, draws surfaces with a 1px `CanvasText` border and uses `Highlight` for the focus ring, so nothing depends on a blur to be visible.
+Windows High Contrast and other forced-color modes replace author colors with system colors. Nothing there depends on a blur to be visible. The package:
 
-`prefers-contrast: more` raises the neutral tokens instead: text-secondary and text-hint to at least 7:1 and outlines to at least 3:1 on every surface, with a thicker focus ring. The values are generated per preset (built-in and brand presets from `defineTheme`), tinted with the preset hue.
+- removes `backdrop-filter`, translucent tints and shadows;
+- draws surfaces with a 1px `CanvasText` border;
+- uses `Highlight` for the focus ring.
+
+`prefers-contrast: more` raises the neutral tokens instead. Text-secondary and text-hint reach at least 7:1, outlines at least 3:1 on every surface, and the focus ring is thicker. The values are generated per preset (built-in and brand presets from `defineTheme`), tinted with the preset hue.
 
 ## Reduced transparency
 
-With `prefers-reduced-transparency: reduce`, every blurred material (the `glass-*` material classes, overlays, panels, sheets (Dialog, AlertDialog, Drawer), upload zones and glass buttons) drops `backdrop-filter` and renders on an opaque tint. Browsers without `backdrop-filter` support get the same near-opaque fallback, so text never sits on raw page content.
+With `prefers-reduced-transparency: reduce`, every blurred material drops `backdrop-filter` and renders on an opaque tint. That covers the `glass-*` classes, overlays, panels, sheets (Dialog, AlertDialog, Drawer), upload zones and glass buttons. Browsers without `backdrop-filter` get the same near-opaque fallback, so text never sits on raw page content.
 
 ## Color contrast
 
@@ -146,19 +166,19 @@ Text tokens are tuned per preset and scheme:
 - `--ca-text-primary` and `--ca-text-secondary` for body text.
 - `--ca-text-hint` is the lowest readable tier and keeps 4.5:1. Use it for captions and helper text.
 - `--ca-text-disabled` is for the label of disabled controls only, never for information (use `--ca-text-hint` to de-emphasise). It keeps 3:1 on every surface and on the disabled fill, so a disabled label stays legible. Disabled controls are drawn from tokens (`--ca-text-disabled`, `--ca-action-disabled-bg`, `--ca-outline-default`), never from `opacity`.
-- `--ca-outline-control` is the edge of fields and controls (text field, select, checkbox box) and keeps 3:1 on every surface and on the 5% field tint (WCAG 1.4.11). `--ca-outline-subtle` is for dividers only.
+- `--ca-outline-control` is the edge of text fields, selects and checkbox boxes. It keeps 3:1 on every surface and on the 5% field tint (WCAG 1.4.11). `--ca-outline-subtle` is for dividers only.
 - `--ca-focus-ring` and `--ca-state-indicator` (switch track, slider range, segmented thumb edge) keep 3:1 against every surface and the hover/selected fills.
 - Edges are named by intent: `--ca-edge-boundary` (what marks a control, 3:1), `--ca-edge-separator` (a divider), `--ca-edge-surface` (a card or layer outline), `--ca-edge-focus`, `--ca-edge-selected` and `--ca-edge-error`. They default to the tokens above, each has its pair in the table below, and `codeatlas-ui lint` reports an edge that reads `--ca-outline-*` directly (`own-edge`).
-- `--ca-semantic-<tone>-contrast` is the text colour for `--ca-semantic-<tone>-fill` (`error`, `success`, `warning`, `info`), like `--ca-brand-contrast` for `--ca-brand-fill`. Solid `Badge` and the counter read these pairs, which hold 4.5:1 in every preset and scheme (the dark tones are light colours, so their labels are ink). `defineTheme` derives the fill and its contrast from a custom `colors.*.success|warning|info|error`; if you set a fill yourself, set the contrast beside it. `--ca-on-semantic` stays as an alias of the error contrast.
+- `--ca-semantic-<tone>-contrast` is the text colour for `--ca-semantic-<tone>-fill`, for `error`, `success`, `warning` and `info`. Solid `Badge` and the counter use these pairs. They hold 4.5:1 in every preset and scheme. The dark tones are light colours, so their labels are ink. `defineTheme` derives the fill and its contrast from a custom `colors.*.success|warning|info|error`. If you set a fill yourself, set the contrast beside it. `--ca-on-semantic` stays as an alias of the error contrast.
 - Menus, popovers and pickers (`--ca-overlay-bg`) and panels (`--ca-panel-bg`) are near-opaque (94% of `--ca-surface-overlay`) so their text contrast never depends on the page behind. The old see-through tint stays available as `--ca-overlay-bg-glass` / `--ca-panel-bg-glass` for decoration only.
 - `--ca-brand-text` is brand-colored text that keeps contrast on the surface. Use `--ca-brand-fill` with `--ca-brand-contrast` for filled brand elements.
-- The text on a generated brand fill is solved, not picked (ADR 0003): it holds WCAG AA **and** APCA |Lc| 60, the comfort target for labels. White is preferred in light and ink in dark; when neither reads on your colour (a mid-tone such as a cyan, an orange or a teal), the fill moves in lightness until the preferred one does, so a dark scheme gets a light fill with dark text, as Material 3 does. Your colour stays `--ca-brand-main` for accents, dots and glows. APCA is a WCAG 3 draft: it is a comfort target, AA stays the floor.
+- The text on a generated brand fill is solved, not picked (ADR 0003). It holds WCAG AA and also APCA |Lc| 60, a comfort target for labels. White is preferred in light and ink in dark. Some mid-tones, such as a cyan or an orange, read with neither. The fill then moves in lightness until the preferred one does, so a dark scheme gets a light fill with dark text. Your colour stays `--ca-brand-main` for accents, dots and glows. APCA is a WCAG 3 draft: AA stays the floor.
 
-Brand presets generated from a hex color use the same generator, so they keep these relationships. Semantic colors (success, warning, error, info) are separated from the brand by luminance, not only hue, and should always be paired with an icon or text: color alone is never the only signal. `Alert` and `Toast` already include an icon.
+Brand presets generated from a hex color use the same generator, so they keep these relationships. Success, warning, error and info differ from the brand in luminance, not only hue. Always pair them with an icon or text: color is never the only signal. `Alert` and `Toast` already include an icon.
 
 ### Guaranteed pairs
 
-Every row below is measured by the test suite (`tests/contrast.test.ts`) against the shipped CSS of every built-in preset and a brand preset, in light and dark, over every surface step (`--ca-surface-sunken`, `-base`, `-raised`, `-overlay`, and `-floating` where a theme sets it). A translucent colour (a hover fill, a muted status) is composited over each surface before it is measured. The last column is the ratio held under `prefers-contrast: more`. A public colour token that is in no row fails the suite unless it is listed as decorative with a reason, so a new token cannot be added without its pair.
+The test suite measures every row below against the shipped CSS. It covers every built-in preset and a brand preset, in light and dark. It covers every surface step: `--ca-surface-sunken`, `-base`, `-raised`, `-overlay` and, where a theme sets it, `-floating`. A translucent colour, such as a hover fill, is composited over each surface first. The last column is the ratio held under `prefers-contrast: more`. A public colour token in no row fails the suite, unless it is listed as decorative with a reason.
 
 {/* contrast-pairs:start (generated by packages/ui/scripts/contrast-table.ts) */}
 
@@ -210,7 +230,7 @@ Every row below is measured by the test suite (`tests/contrast.test.ts`) against
 
 {/* contrast-pairs:end */}
 
-Ratios are WCAG 2.x: 4.5:1 for text, 3:1 for the edge of a control or a state indicator (1.4.11). APCA (WCAG 3 draft) is not a gate: its Lc targets depend on font size and weight, which a token pair does not know, and the draft is not a conformance level yet. WCAG 2.x is what the accessibility laws that apply to your product measure. A pair that passes 4.5:1 can still read poorly on a mid-tone fill (black on `#00afea` is 8.3:1 and Lc 55), so for a brand fill that sits near mid-lightness set `brandFill`/`brandContrast` yourself and check the pair in your own palette.
+Ratios are WCAG 2.x: 4.5:1 for text, 3:1 for the edge of a control or a state indicator (1.4.11). APCA (WCAG 3 draft) is not a gate. Its targets depend on font size and weight, which a token pair does not know. It is also not a conformance level yet. Accessibility laws measure WCAG 2.x. A pair that passes 4.5:1 can still read poorly on a mid-tone fill: black on `#00afea` is 8.3:1 and Lc 55. For a brand fill near mid-lightness, set `brandFill` and `brandContrast` yourself and check the pair.
 
 ### Failing the build below AA
 
@@ -226,11 +246,11 @@ export const theme: ThemeOptions = {
 };
 ```
 
-The same check runs without a build: `bunx @codeatlasdev/ui theme check` loads `src/lib/theme.ts` (`--theme <file>` for another path), prints each pair under AA with its preset, scheme and ratio, and exits 1, so a CI step fails before a build does. The module has to load in plain Bun or Node, so keep it a plain object with `import type` only; when it imports a rune or an alias, the message names the import that failed.
+The same check runs without a build: `bunx @codeatlasdev/ui theme check`. It loads `src/lib/theme.ts` (`--theme <file>` for another path), prints each pair under AA and exits 1. Each line names the preset, scheme and ratio. The module has to load in plain Bun or Node, so keep it a plain object with `import type` only. If it imports a rune or an alias, the message names the import that failed.
 
 ### Tokens set at runtime
 
-A theme the app derives while it runs (a user-imported editor theme applied with `colorScheme.setTokens`) is checked the same way. `checkTokens(vars)` lays the token map over the default preset in light and dark and reports the pairs under AA, judging the roles the map sets (and every role, when it sets a surface). Assert it in a unit test with your imported themes as fixtures, or run it on a JSON file:
+A theme the app derives while it runs is checked the same way. An example is a user's editor theme applied with `colorScheme.setTokens`. `checkTokens(vars)` lays the token map over the default preset in light and dark and reports the pairs under AA. It judges the roles the map sets, and every role when it sets a surface. Assert it in a unit test with your themes as fixtures, or run it on a JSON file:
 
 ```ts
 import { checkTokens } from "@codeatlasdev/ui";
@@ -244,13 +264,17 @@ bunx @codeatlasdev/ui theme check --tokens tokens.json
 
 ### Pairs in your CSS and in dev
 
-`codeatlas-ui lint` reports a rule whose `color` and `background` read `--ca-*` tokens that are not a guaranteed pair (`mixed-pair`): brand text on the brand fill, body text on the raw seed `--ca-brand-main`, the brand label on a surface. The message names the token to use on that background.
+`codeatlas-ui lint` reports a rule whose `color` and `background` read `--ca-*` tokens that are not a guaranteed pair (`mixed-pair`). Examples: brand text on the brand fill, body text on the raw seed `--ca-brand-main`, the brand label on a surface. The message names the token to use on that background.
 
-In development, `Badge`, `Chip`, `Alert` and `MessageBubble` measure their text against what is painted behind them (translucent layers composited) once they render, and warn `[ca-ui]` once per pair under 4.5:1, with both colours and the ratio. It catches what a build cannot see: a `var()` from your own palette, a `setTokens` value, a surface you painted. Nothing runs in a production build.
+In development, `Badge`, `Chip`, `Alert` and `MessageBubble` measure their text against what is painted behind them. A pair under 4.5:1 warns once, with both colours and the ratio, prefixed `[ca-ui]`. This catches what a build cannot see: a `var()` from your own palette, a `setTokens` value or a surface you painted. Nothing runs in a production build.
 
 ### Colour vision
 
-Success and error are the pair a red-green colour vision deficiency (about 8% of men and 0.5% of women of Northern European descent) confuses. In the dark scheme the two tones keep a lightness gap of at least 0.1 (OKLab L) under the Machado 2009 protanopia and deuteranopia simulations, so they stay apart even when their hues merge. In the light scheme they cannot: WCAG AA on a near-white surface keeps both text tones darker than about L 0.53, and the gap would need an error red near L 0.33, close to brown. There the meaning rides on shape and words, as WCAG 1.4.1 asks of every status: each `Alert` severity draws its own icon, and `StatusChip` and `Badge` carry a label. Do the same in your own UI: never a coloured dot alone.
+Success and error are the pair that red-green colour blindness confuses. It affects about 8% of men and 0.5% of women of Northern European descent.
+
+In the dark scheme the two tones keep a lightness gap of at least 0.1 (OKLab L) under the Machado 2009 simulations. They stay apart even when their hues merge. In the light scheme they cannot. WCAG AA on a near-white surface keeps both text tones darker than about L 0.53, and the gap would need a red close to brown.
+
+There, shape and words carry the meaning, as WCAG 1.4.1 asks. Each `Alert` severity draws its own icon, and `StatusChip` and `Badge` carry a label. Do the same in your own UI: never a coloured dot alone.
 
 `simulateCvd(hex, "protan" | "deutan" | "tritan")` from `@codeatlasdev/ui/testing` returns the colour as it is seen with the deficiency, to check your own pairs:
 
@@ -275,7 +299,12 @@ const seen = simulateCvd("#16a34a", "deutan"); // the green, as a deuteranope se
 
 ## Testing
 
-`@codeatlasdev/ui/testing` is the helper the library uses on its own components: axe-core run after animations settle, with the library's known exceptions, plus `withTheme`, `coarsePointer` and `measure` for the theme matrix, touch devices and fidelity checks, and `expectOpaqueSurface` for the opaque-overlay contract. It takes any `Element` or `Document`, so it works in Vitest browser mode, Playwright component tests or any DOM test environment. `axe-core` is an optional peer dependency: install it where you import the helper.
+`@codeatlasdev/ui/testing` is the helper the library uses on its own components. It runs axe-core after animations settle, with the library's known exceptions. It also has:
+
+- `withTheme`, `coarsePointer` and `measure` for the theme matrix, touch devices and fidelity checks;
+- `expectOpaqueSurface` for the opaque-overlay contract.
+
+It takes any `Element` or `Document`, so it works in Vitest browser mode, Playwright component tests or any DOM test environment. `axe-core` is an optional peer dependency: install it where you import the helper.
 
 ```bash
 bun add -d axe-core@4.14.0
@@ -295,7 +324,7 @@ it("has no axe violations", async () => {
 
 A violation rejects with the rule id, impact, help URL and every offending node. Run it in each state worth testing: open, error, empty, light and dark.
 
-A theme and viewport matrix is a loop around the same assertion: `withTheme({ scheme, preset })` per scheme, and the runner's own `page.viewport(390, 844)` or `setViewportSize` for the width, because a page cannot resize itself.
+A theme and viewport matrix is a loop around the same assertion: `withTheme({ scheme, preset })` per scheme. Set the width with the runner's own `page.viewport(390, 844)` or `setViewportSize`, because a page cannot resize itself.
 
 | Export | Returns | Description |
 |---|---|---|
@@ -316,7 +345,7 @@ A theme and viewport matrix is a loop around the same assertion: `withTheme({ sc
 
 ### Opaque overlays
 
-A panel that carries text (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`) keeps a fill of alpha 0.9 or more in both schemes and under every style, `glass` and `frosted` included, so the page behind cannot pull its text below its contrast. The library tests this on its own panels; run the same check after you override `--ca-sheet-bg`, `--ca-overlay-bg` or `--ca-popover-bg`:
+A panel that carries text keeps a fill of alpha 0.9 or more, so the page behind cannot lower its contrast. This holds for `Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover` and `DropdownMenu`, in both schemes and every style, `glass` and `frosted` included. The library tests this on its own panels. Run the same check after you override `--ca-sheet-bg`, `--ca-overlay-bg` or `--ca-popover-bg`:
 
 ```ts
 import { render } from "vitest-browser-svelte";
@@ -353,7 +382,7 @@ To test whole pages (landmarks, heading order, `region`), run axe on your routes
 
 ### UI detectors
 
-`@codeatlasdev/ui/testing/detectors` runs eighteen layout and behaviour checks on any page, kit or not, in Chromium and WebKit (the engine of Safari and of the iPhone). It is self-contained: nothing in it reads the kit's DOM, so it also runs on a customer's app. Every detector is a heuristic that favours a missed finding over a false one, written down in the source next to it; each has a failing and a fixed fixture in the library's tests, and an ordinary page of kit components and a marketing page that must stay clean.
+`@codeatlasdev/ui/testing/detectors` runs eighteen layout and behaviour checks on any page, in Chromium and WebKit (the engine of Safari and the iPhone). Nothing in it reads the kit's DOM, so it also runs on a customer's app. Every detector is a heuristic that prefers a missed finding to a false one. The source says so next to each. Each has a failing and a fixed fixture in the library's tests. A page of kit components and a marketing page must stay clean.
 
 ```ts
 import { expect, test } from "@playwright/test";
@@ -369,32 +398,34 @@ test("the home page has no detector findings on a phone", async ({ page }) => {
 
 `detect(target, { only?, ...thresholds })` returns `Finding[]` (`{ detector, severity: "error" | "warn", message, rect?, selector? }`, errors first, `rect` in document coordinates). `target` is a Playwright `Page` (anything with `evaluate` and a `keyboard`) or a `Window`, for Vitest browser mode. `only` takes names from the table and an unknown name throws. Run it after the screenshot: it scrolls to the top and `focus-after-tap` focuses and activates up to `tapMax` controls. Register `observeShifts` before `goto`, with `page.addInitScript`; `page.setContent` replaces the document and loses it.
 
-| Detector | Finds | Default threshold (option) | From |
-|---|---|---|---|
-| `empty-band` | A stretch of the page with no text, media or control; not a screen without scroll that ends on its bottom edge (a new chat), which `dead-area` judges | 490px on a phone, 60% of the screen above 500px (`emptyBandPx`, `emptyBandScreens`) | #1290, #1084 |
-| `gutter` | Text, a control or media closer to the screen side than the gutter, on a phone; inside a horizontal scroll strip (`overflow-x: auto` or `scroll`) the strip is measured, not the items past it | 12px, phones up to 500px (`gutterPx`, `mobileMaxWidth`) | #1290, #1154, #1642 |
-| `sibling-overlap` | Two in-flow siblings that cover each other (not an overlay or a positioned box; an inline element that wraps is measured by its lines) | 16px² and 15% of the smaller (`overlapMinPx2`, `overlapMinShare`) | #1290 |
-| `raw-text` | A heading, button, label, tab or table head that reads `snake_case`, a UUID or a hex id; `kebab-case` is a `warn`. A name the user gave (a project, a branch) is not judged when it is marked: `<h1 translate="no">docs-site</h1>`, `<code>`, `<bdi>` or an editable title | none | #1290, #1085 |
-| `action-hierarchy` | More than one primary action (`data-variant="primary"`, a `primary` or `cta` class, or a submit button) in one form, toolbar, dialog, footer or section | none | #1290, #1085 |
-| `cls` | Layout shift without input, with the element that moved; `error` from the limit, `warn` from the other | 0.1 and 0.02 (`clsError`, `clsWarn`) | #1290, #1068, #974 |
-| `focus-after-tap` | Focus on the `body` after activating a control with Enter | 6 controls (`tapMax`) | #1290, #1229 |
-| `stretched-card` | A painted card in a grid or flex row whose content fills under 40% of its box, beside a full one | 40%, 160px (`stretchFill`, `stretchMinPx`) | #1003 R1 |
-| `lonely-kpi` (`warn`) | A big number and its label with no delta, period, target or trend | 20px number (`kpiMinFontPx`) | #1003 R4 |
-| `repeated-empty` (`warn`) | Two or more empty states in one grid or list, or one filling a whole card (the label of a button, link or tab is never one) | none | #1003 R5 |
-| `label-measure` | A step or field label in a column under 20 characters, over three lines, or cut by an edge (not one past the box of a horizontal scroll strip, reached by scrolling; a paragraph inside a step is running text, not a label) | 20ch, 3 lines (`labelMinCh`, `labelMaxLines`) | #1003 R7, #1642 |
-| `long-connector` | A line between steps longer than four labels or a quarter of its row | 4x, 25% (`connectorMaxRatio`, `connectorMaxShare`) | #1003 R8 |
-| `row-alignment` | In a list, a description beside its title in some rows and below in others, or at another left | 2px (`alignTolerancePx`), 3 rows (`rowMinRows`) | #1003 R9 |
-| `proportional-digits` (`warn`) | A number of two digits or more without `font-variant-numeric: tabular-nums` | none | #1003 R14 |
-| `truncated-with-room` | A text cut with an ellipsis, or a field value cut, with room free beside it | 24px (`truncRoomPx`) | #1085 |
-| `edge-mismatch` | The stacked fields of one form that do not share a left and right edge | 2px (`alignTolerancePx`), 3 fields (`edgeMinFields`) | #1085 |
-| `tight-stack` | Stacked fields of one form (each with its label) less than the gap apart | 8px (`stackMinPx`) | #1085 |
-| `status-as-action` | A painted status (`role=status`, or a `badge`, `chip`, `pill`, `tag` or `status` class) at least 90% as tall as a painted button within 64px of it | 90%, 64px (`statusActionShare`, `statusActionNearPx`) | #1085 |
+| Detector | Finds | Default threshold (option) |
+|---|---|---|
+| `empty-band` | A stretch of the page with no text, media or control; not a screen without scroll that ends on its bottom edge (a new chat), which `dead-area` judges | 490px on a phone, 60% of the screen above 500px (`emptyBandPx`, `emptyBandScreens`) |
+| `gutter` | Text, a control or media closer to the screen side than the gutter, on a phone; inside a horizontal scroll strip (`overflow-x: auto` or `scroll`) the strip is measured, not the items past it | 12px, phones up to 500px (`gutterPx`, `mobileMaxWidth`) |
+| `sibling-overlap` | Two in-flow siblings that cover each other (not an overlay or a positioned box; an inline element that wraps is measured by its lines) | 16px² and 15% of the smaller (`overlapMinPx2`, `overlapMinShare`) |
+| `raw-text` | A heading, button, label, tab or table head that reads `snake_case`, a UUID or a hex id; `kebab-case` is a `warn`. A name the user gave (a project, a branch) is not judged when it is marked: `<h1 translate="no">docs-site</h1>`, `<code>`, `<bdi>` or an editable title | none |
+| `action-hierarchy` | More than one primary action (`data-variant="primary"`, a `primary` or `cta` class, or a submit button) in one form, toolbar, dialog, footer or section | none |
+| `cls` | Layout shift without input, with the element that moved; `error` from the limit, `warn` from the other | 0.1 and 0.02 (`clsError`, `clsWarn`) |
+| `focus-after-tap` | Focus on the `body` after activating a control with Enter | 6 controls (`tapMax`) |
+| `stretched-card` | A painted card in a grid or flex row whose content fills under 40% of its box, beside a full one | 40%, 160px (`stretchFill`, `stretchMinPx`) |
+| `lonely-kpi` (`warn`) | A big number and its label with no delta, period, target or trend | 20px number (`kpiMinFontPx`) |
+| `repeated-empty` (`warn`) | Two or more empty states in one grid or list, or one filling a whole card (the label of a button, link or tab is never one) | none |
+| `label-measure` | A step or field label in a column under 20 characters, over three lines, or cut by an edge (not one past the box of a horizontal scroll strip, reached by scrolling; a paragraph inside a step is running text, not a label) | 20ch, 3 lines (`labelMinCh`, `labelMaxLines`) |
+| `long-connector` | A line between steps longer than four labels or a quarter of its row | 4x, 25% (`connectorMaxRatio`, `connectorMaxShare`) |
+| `row-alignment` | In a list, a description beside its title in some rows and below in others, or at another left | 2px (`alignTolerancePx`), 3 rows (`rowMinRows`) |
+| `proportional-digits` (`warn`) | A number of two digits or more without `font-variant-numeric: tabular-nums` | none |
+| `truncated-with-room` | A text cut with an ellipsis, or a field value cut, with room free beside it | 24px (`truncRoomPx`) |
+| `edge-mismatch` | The stacked fields of one form that do not share a left and right edge | 2px (`alignTolerancePx`), 3 fields (`edgeMinFields`) |
+| `tight-stack` | Stacked fields of one form (each with its label) less than the gap apart | 8px (`stackMinPx`) |
+| `status-as-action` | A painted status (`role=status`, or a `badge`, `chip`, `pill`, `tag` or `status` class) at least 90% as tall as a painted button within 64px of it | 90%, 64px (`statusActionShare`, `statusActionNearPx`) |
 
-`cls` works in both engines: Chromium reports `layout-shift` entries, and WebKit has none, so `observeShifts` measures the moved boxes by hand once per frame, in document coordinates (scrolling shifts nothing), scored like the spec. A clean page does not move; a late image without `width` and `height` pushes the block below it and scores about 0.28 on both. `focus-after-tap` activates with the keyboard and not a pointer press, because Safari and WebKit blur the active element on a press and never focus a `button`: what is judged is what the page does on activation. Inside Vitest browser mode (Chromium), call `detect(window)` after `render`.
+`cls` works in both engines. Chromium reports `layout-shift` entries. WebKit has none, so `observeShifts` measures the moved boxes itself once per frame, in document coordinates, scored like the spec. Scrolling shifts nothing. A clean page does not move. A late image without `width` and `height` pushes the block below it and scores about 0.28 on both.
+
+`focus-after-tap` activates with the keyboard, not a pointer press. Safari and WebKit blur the active element on a press and never focus a `button`. So it judges what the page does on activation. In Vitest browser mode (Chromium), call `detect(window)` after `render`.
 
 ### Detectors of standards and of components
 
-`@codeatlasdev/ui/testing/detectors/page` adds checks that need a rendered page, next to the ones above: for standards (#1580), and three that only the library can make because it owns the markup (#1581). It is a separate subpath so the light one stays small. Same contract: `detectPage(target, { only?, parts?, coarse?, ...thresholds })` returns the findings, errors first, and `explain()` of `@codeatlasdev/ui/rules` adds the check, the reason and the fix of the rule a finding names.
+`@codeatlasdev/ui/testing/detectors/page` adds checks that need a rendered page. Most come from standards. Three are ones only the library can make, because it owns the markup. It is a separate subpath so the light one stays small. Same contract: `detectPage(target, { only?, parts?, coarse?, ...thresholds })` returns the findings, errors first. `explain()` of `@codeatlasdev/ui/rules` adds the check, the reason and the fix of the rule a finding names.
 
 ```ts
 import { detectPage, observeNativeDialogs } from "@codeatlasdev/ui/testing/detectors/page";
@@ -423,15 +454,22 @@ test("the settings screen meets the standards and uses the components", async ({
 | `contract` | `contract` | A `Dialog` with no title, a control with only an icon and no name, a collection with neither item nor empty state, an app `z-index` among the `--ca-z-*` layers | A page or a Window |
 | `part-override` | `part-override` | App CSS that sets styles on a `ca-*` class that `dist/parts.json` does not list as stable, with the variables and data attributes the component documents | A page or a Window, and `parts` (the library's `dist/parts.json`) |
 
-Without `only`, `detectPage` runs every detector the target can drive: a `Window` skips `reflow` and `reduced-motion`, and naming one throws. `part-override` runs only with `parts`. The page is put back as it was (viewport, media emulation, root font size, probe stylesheet, focus, scroll), but run it after the screenshot all the same.
+Without `only`, `detectPage` runs every detector the target can drive. A `Window` skips `reflow` and `reduced-motion`, and naming one throws. `part-override` runs only with `parts`. The page is put back as it was: viewport, media emulation, root font size, probe stylesheet, focus and scroll. Still, run it after the screenshot.
 
 #### Craft detectors
 
-`detectCraft(target, { only? })` of `@codeatlasdev/ui/testing/detectors/craft` finds what a person sees at once and no standard names, such as a word cut in two in a status pill (`mid-word-break`), a control in the browser's gray bevel (`ua-appearance`) or a bar the page shows through as it scrolls (`see-through-bar`), text under its contrast ratio (`contrast-text`) a control with no name (`accessible-name`) or a phone row that holds one button (`lone-action`). The dev overlay and the audit run it.
+`detectCraft(target, { only? })` of `@codeatlasdev/ui/testing/detectors/craft` finds what a person sees at once and no standard names. The dev overlay and the audit run it. Examples:
+
+- a word cut in two in a status pill (`mid-word-break`);
+- a control in the browser's gray bevel (`ua-appearance`);
+- a bar the page shows through as it scrolls (`see-through-bar`);
+- text under its contrast ratio (`contrast-text`);
+- a control with no name (`accessible-name`);
+- a phone row that holds one button (`lone-action`).
 
 #### Opt-in detectors
 
-`@codeatlasdev/ui/testing/detectors/opt-in` holds four checks that press keys, time frames or probe hit tests, so they run only when named and a test that never imports them does not ship them. `detectOptIn(target, { only, ...thresholds })` takes at least one name (`OPT_IN_DETECTORS`), throws on any other, and returns findings in the same shape; `codeatlas-ui audit --detectors` and `audit_screen`'s `detectors` run them through this entry.
+`@codeatlasdev/ui/testing/detectors/opt-in` holds four checks that press keys, time frames or probe hit tests. They run only when named, so a test that never imports them does not ship them. `detectOptIn(target, { only, ...thresholds })` takes at least one name (`OPT_IN_DETECTORS`) and throws on any other. It returns findings in the same shape. `codeatlas-ui audit --detectors` and `audit_screen`'s `detectors` run them through this entry.
 
 ```ts
 import { detectOptIn } from "@codeatlasdev/ui/testing/detectors/opt-in";
@@ -446,13 +484,19 @@ expect(await detectOptIn(page, { only: ["focus-return", "painted-over"] })).toEq
 | `scroll-jank` | `scroll-jank` | A scroll that stutters: for the page and each scroll box much taller than its window (`jankMaxBoxes`), a 30-frame fling and four PageDown jumps, reporting the longest frame over `jankFrameMs`, the long tasks (Chromium only) and a content height that moved more than `jankDriftPx` while it scrolled. Warnings only, and the timing depends on the machine | A page or a Window; each scroll box gets its position back |
 | `painted-over` | `painted-over` | The labels of a fixed or sticky bar under an opaque box with `pointer-events: none`, which every hit test misses (a stacking context keeps the bar's `z-index` low), found with `elementsFromPoint` while a probe stylesheet gives every box pointer events; skipped while a modal is open | A page or a Window; it adds a probe stylesheet and removes it |
 
-Each finding adds where the defect lives. `owner` is `library` for a `ca-*` element that no rule of the app (outside the library's `ca.*` layers) and no style attribute touches, `app` for the app's own markup or a `ca-*` element the app restyled, and `unknown` when there is no element. `source` is `{ file, line, column }` read from `__svelte_meta`, which Svelte 5 sets on every element of a development build (`compilerOptions.dev`): for a library element it is where the app wrote the component, not the library's template. A production build has no `__svelte_meta`, so there is no `source` and the `selector` is the locator.
+Each finding adds where the defect lives. `owner` is:
+
+- `library` for a `ca-*` element that no app rule (outside the `ca.*` layers) or style attribute touches;
+- `app` for your own markup, or a `ca-*` element you restyled;
+- `unknown` when there is no element.
+
+`source` is `{ file, line, column }`, read from `__svelte_meta`. Svelte 5 sets it on every element of a development build (`compilerOptions.dev`). For a library element it is where your app wrote the component, not the library's template. A production build has no `__svelte_meta`, so there is no `source` and the `selector` locates it.
 
 ### The dev overlay
 
-In `vite dev` the audit runs by itself, with no Playwright and no test. `caThemePlugin` (and `caUI` for Astro) adds a small pill at the bottom right of the page with the count of findings of the light detectors (`@codeatlasdev/ui/testing/detectors`, the ones that read the page and do not act on it: `focus-after-tap` and `cls` stay out). It runs after load and again when the DOM has settled (about 0.8 s after the last change, in an idle callback). The pill opens a panel: each finding with the rule's check, why and fix, `file:line` from `__svelte_meta`, and the element outlined while the finding is hovered or focused. "Copy for the agent" puts a compact block (route, rule, where, what was measured, fix) on the clipboard. The panel lives in a shadow root of a `ca-x-audit` element under `<html>`, so the detectors never see it, its styles never reach the app, it is keyboard operable (Escape closes it) and it animates only without `prefers-reduced-motion: reduce`.
+In `vite dev` the audit runs by itself, with no Playwright and no test. `caThemePlugin` (and `caUI` for Astro) adds a small pill at the bottom right with a count of findings. It runs the detectors of `@codeatlasdev/ui/testing/detectors` that only read the page, so not `focus-after-tap` or `cls`. It runs after load and again about 0.8 s after the last DOM change. The pill opens a panel. It shows each finding with the rule's check, why and fix, `file:line` from `__svelte_meta`, and the element outlined while the finding is hovered or focused. "Copy for the agent" puts a compact block (route, rule, where, what was measured, fix) on the clipboard. The panel lives in a shadow root of a `ca-x-audit` element under `<html>`. So the detectors never see it and its styles never reach the app. It works by keyboard (Escape closes it). It animates only without `prefers-reduced-motion: reduce`.
 
-An agent reads the same findings without a browser: the page POSTs them to the dev server, and `GET /__ca/audit` gives the latest of every route, `GET /__ca/audit?route=/settings` one of them (404 until a tab has loaded that route).
+An agent reads the same findings without a browser: the page POSTs them to the dev server. `GET /__ca/audit` gives the latest of every route and `GET /__ca/audit?route=/settings` one of them (404 until a tab has loaded that route).
 
 ```ts
 // In the page (console, or `page.evaluate`)
@@ -462,4 +506,4 @@ const stop = window.__caAudit.subscribe((findings) => {});
 await window.__caAudit.copy(); // the text block, also on the clipboard
 ```
 
-Nothing of it exists outside `vite dev` and `astro dev`: a build, `vite preview` and SSR have neither the script nor the endpoint (a fixture test builds an app and searches the output for the overlay). Turn it off with `caThemePlugin(theme, { audit: false })` or `caUI(theme, { audit: false })`.
+Nothing of it exists outside `vite dev` and `astro dev`: a build, `vite preview` and SSR have neither the script nor the endpoint. A test builds an app and searches the output for the overlay. Turn it off with `caThemePlugin(theme, { audit: false })` or `caUI(theme, { audit: false })`.

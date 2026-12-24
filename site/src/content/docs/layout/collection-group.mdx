@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Queues from "~/demos/layout/collection-group/Queues.svelte";
 import QueuesSrc from "~/demos/layout/collection-group/Queues.svelte?raw";
 
+<Demo title="One full queue, four empty" description="One card and one line; each name in the line is a button." src={QueuesSrc}><Queues /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { CollectionGroup } from "@codeatlasdev/ui";
@@ -22,8 +26,6 @@ import QueuesSrc from "~/demos/layout/collection-group/Queues.svelte?raw";
 ```
 
 **Repeated empties are grouped; an empty never takes a whole card in a grid of siblings.** Five queue cards, four of them saying "nobody here", fill the screen to say that one queue has two people. `CollectionGroup` draws a card (your `card` snippet) only for a collection with items and merges the rest into ONE line built on [`EmptyState size="row"`](/docs/layout/empty-state/#in-a-list-or-a-grid-of-cards): "Nothing pending in: A, B, and C". With one full and four empty collections the group is one card and one line, at most 56 px taller than the card. All empty: only the line. None empty: no line.
-
-<Demo title="One full queue, four empty" description="One card and one line; each name in the line is a button." src={QueuesSrc}><Queues /></Demo>
 
 ## Layout
 

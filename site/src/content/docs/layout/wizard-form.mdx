@@ -9,9 +9,11 @@ import Steps from "~/demos/layout/wizard-form/Steps.svelte";
 import StepsSrc from "~/demos/layout/wizard-form/Steps.svelte?raw";
 import { Callout } from "@codeatlasdev/ui";
 
-There is no `WizardForm` component: the parts are `Stepper` for progress, your own `<form>` with one `<section>` per step, and `Button`. The recipe below is the part that goes wrong when it is written by hand, so copy it whole and change the fields. Open the demo at full size and press Next: the card does not move.
-
 <Demo title="Three-step form" description="Progress, one step at a time, focus on the step title. Tab to Next with the keyboard to see where focus lands." src={StepsSrc}><Steps client:visible /></Demo>
+
+## Usage
+
+There is no `WizardForm` component: the parts are `Stepper` for progress, your own `<form>` with one `<section>` per step, and `Button`. The recipe below is the part that goes wrong when it is written by hand, so copy it whole and change the fields. Open the demo at full size and press Next: the card does not move.
 
 ## What the recipe guarantees
 

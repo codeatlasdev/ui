@@ -3,8 +3,8 @@ What it shows: Full-page AuthLayout whose side panel is flat (solid surface, no 
 Spec:
 - `<AuthLayout logoName="Acme" panelTone={tone}>` with `let tone = $state<'brand' | 'flat'>('flat')`
 - `panel` snippet holds `<p class="auth-quote__text">Ship the boring parts in a day.</p>`
-- `<AuthCard title="Welcome back" subtitle="Panel tone: {tone}">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Close button
-- Opened by an outlined small Button inside an overlay with `position: fixed;` and `inset: 0;`
+- `<AuthCard title="Welcome back" subtitle="Panel tone: {tone}">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Button that opens or closes the full screen
+- `{#snippet page()}` is drawn in a `.window` box and, when opened, in an overlay with `position: fixed;` and `inset: 0;`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

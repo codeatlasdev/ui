@@ -135,7 +135,7 @@
       margin-inline: 12.5%;
       border-radius: var(--ca-radius-xs) var(--ca-radius-xs) 0 0;
       background: var(--ca-text-secondary);
-      opacity: 0.35;
+      opacity: var(--ca-range-histogram-bar-opacity, 0.35);
       transition: background-color var(--ca-paint-fast) var(--ca-ease-standard);
     }
     .ca-range-histogram__bar[data-selected] {

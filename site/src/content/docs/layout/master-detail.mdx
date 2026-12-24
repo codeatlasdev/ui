@@ -11,6 +11,10 @@ import InboxSrc from "~/demos/layout/master-detail/Inbox.svelte?raw";
 import InboxPage from "~/demos/layout/master-detail/InboxPage.svelte";
 import InboxPageSrc from "~/demos/layout/master-detail/InboxPage.svelte?raw";
 
+<Demo title="Inbox" description="Narrow the window below 900px to see the detail become a full-screen pane." src={InboxSrc}><Inbox client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { MasterDetail, EmptyState } from "@codeatlasdev/ui";
@@ -58,8 +62,6 @@ A detail with a header of its own (avatar, name, status line, actions) passes it
 ```
 
 With `resizable`, `persist="key"` saves the list width in px (not a percentage) to `localStorage` when a drag or key press settles, and restores it on mount; `onresize` reports the same px. The mode is measured in the browser, so the server HTML and the first paint show the two-column layout with the aside closed, and the aside column appears once the width is known.
-
-<Demo title="Inbox" description="Narrow the window below 900px to see the detail become a full-screen pane." src={InboxSrc}><Inbox client:visible /></Demo>
 
 ## In the page's scroll: `layout="stack"`
 
@@ -151,7 +153,7 @@ Put this page in a layout whose `<main>` has no padding of its own, or inside th
 
 <Props rows={[
   { name: "selected", type: "string | null", default: "null", description: "Selected row id (bindable). Back and Escape set it to null." },
-  { name: "breakpoint", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Container width for two columns: 600, 900 or 1200px." },
+  { name: "breakpoint", type: "'sm' | 'expanded' | 'md' | 'lg'", default: "'md'", description: "Container width for two columns: 600, 840, 900 or 1200px." },
   { name: "listWidth", type: "string", default: "'22rem'", description: "Master column width when wide." },
   { name: "detailTitle", type: "string", description: "Header title and name of the narrow pane." },
   { name: "detailHeader", type: "Snippet", description: "The detail's own header row in every layout; in the narrow pane it replaces the title after the back button." },

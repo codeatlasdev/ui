@@ -1,7 +1,8 @@
 ---
 import TemplateLayout from "~/layouts/TemplateLayout.astro";
 import NotFound from "~/templates/error/NotFound.svelte";
+import { theme } from "~/templates/error/theme";
 ---
-<TemplateLayout title="404 error page template" description="Page not found layout with gradient code, illustration and recovery actions.">
+<TemplateLayout {theme} title="404 error page template" description="A page not found screen for Halyard, a sample hosting company, with a clear way back.">
 	<NotFound client:load />
 </TemplateLayout>

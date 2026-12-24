@@ -27,9 +27,15 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'role' \| 'class' \| 'onchan
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-color-field` `ca-color-field__contrast` `ca-color-field__eyedropper` `ca-color-field__level` `ca-color-field__native` `ca-color-field__pick` `ca-color-field__popover` `ca-color-field__ratio` `ca-color-field__swatch` `ca-tf__addon--prefix` `ca-tf__input` `ca-tf__wrap`
+Parts: `ca-color-field` `ca-color-field__contrast` `ca-color-field__eyedropper` `ca-color-field__level` `ca-color-field__native` `ca-color-field__pick` `ca-color-field__popover` `ca-color-field__ratio` `ca-color-field__swatch` `ca-tf` `ca-tf__addon` `ca-tf__addon--prefix` `ca-tf__input` `ca-tf__wrap`
 
-Variables: `--ca-color-field-fill` `--ca-color-field-popover-width` `--ca-color-field-swatch-size` `--ca-field-width`
+Variables: `--ca-color-field-fill`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-color-field-popover-width`: `calc(var(--ca-space-16) * 4)`, inline-size of `.ca-color-field__popover`
+- `--ca-color-field-swatch-size`: `var(--ca-space-6)`, inline-size of `.ca-color-field__pick`
+- `--ca-field-width`: `auto`, width of `.ca-color-field`
 
 Data attributes: `data-disabled`, `data-pass`
 

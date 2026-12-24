@@ -25,7 +25,7 @@
 
 <style>
   section { --torra-age-h: 1.5rem; --torra-key: 0.75rem; display: flex; flex-direction: column; gap: var(--ca-space-3); }
-  .big { margin: 0; font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-display-2); line-height: 1.1; color: var(--ca-text-primary); font-variant-numeric: tabular-nums; }
+  .big { margin: 0; font-weight: var(--ca-font-weight-bold); font-size: var(--ca-font-size-display-2); line-height: var(--ca-line-height-tight); color: var(--ca-text-primary); font-variant-numeric: tabular-nums; }
   .big span { font-family: var(--ca-font-sans); font-size: var(--ca-font-size-lg); color: var(--ca-text-secondary); }
   .bar { display: flex; gap: var(--ca-space-0-5); height: var(--torra-age-h); }
   .bar i { flex: var(--_age-amount) 1 0; }
