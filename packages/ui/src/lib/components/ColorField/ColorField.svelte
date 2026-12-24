@@ -202,7 +202,7 @@
             type="color"
             class="ca-color-field__native"
             {disabled}
-            value={pickerHex}
+            {@attach (el: HTMLInputElement) => void (el.value = pickerHex) /* hydration empties a `value` attribute, and Chrome reports it */}
             oninput={pick}
           />
         </label>

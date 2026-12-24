@@ -2,9 +2,9 @@
   import { AvatarGroup } from '@codeatlasdev/ui';
 
   const reviewers = [
-    { name: 'Alice Moreira', src: 'https://i.pravatar.cc/150?img=1' },
-    { name: 'Bob Tavares', src: 'https://i.pravatar.cc/150?img=12' },
-    { name: 'Clara Nunes', src: 'https://i.pravatar.cc/150?img=32' },
+    { name: 'Alice Moreira', src: '/demo/people/alice.svg' },
+    { name: 'Bob Tavares', src: '/demo/people/bob.svg' },
+    { name: 'Clara Nunes', src: '/demo/people/clara.svg' },
     { name: 'Davi Prado' },
     { name: 'Eva Ramos' },
     { name: 'Fabio Lins' },
