@@ -333,6 +333,12 @@
       .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header.ca-page-shell__header:has(> .ca-page-shell__leading) { flex-flow: row wrap; align-items: flex-start; }
       .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header > .ca-page-shell__leading { flex-basis: auto; margin-inline-start: calc(var(--ca-space-3) * -1); }
       .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header:has(> .ca-page-shell__leading) > .ca-page-shell__icon { display: none; }
+      /* A title with nothing under it shares its line with the actions when both fit (a short one with "Export" does
+         not spend a line on it); they wrap under it when not. A subtitle, description or status keeps them below. */
+      .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header.ca-page-shell__header:not(:has(> .ca-page-shell__meta > :not(.ca-page-shell__heading))) { flex-flow: row wrap; align-items: center; }
+      .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header:not(:has(> .ca-page-shell__meta > :not(.ca-page-shell__heading))) > .ca-page-shell__meta { flex: 1 1 auto; min-width: 0; max-width: calc(100% - var(--ca-space-12) - var(--ca-space-3)); }
+      .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header:not(:has(> .ca-page-shell__meta > :not(.ca-page-shell__heading))) > .ca-page-shell__actions { width: auto; max-width: 100%; margin-inline-start: auto; }
+      .ca-page-shell:not([data-density='compact']) > .ca-page-shell__header:not(:has(> .ca-page-shell__meta > :not(.ca-page-shell__heading))) > .ca-page-shell__tools { flex-basis: 100%; }
       /* Compact stays one line on a phone: the title shrinks, the actions keep their size. */
       [data-density='compact'] > .ca-page-shell__header {
         flex-direction: row;

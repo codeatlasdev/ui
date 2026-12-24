@@ -33,6 +33,7 @@
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
   import { caTableFeatures, createCaTable, type DataTableCellEdit, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
   import DataTableColumnHeader from './DataTableColumnHeader.svelte';
+  import DataTableSortSelect from './DataTableSortSelect.svelte';
   import DataTableColumnResize from './DataTableColumnResize.svelte';
   import { createRowActions } from './table-actions.svelte.js';
   import DataTableFoot from './DataTableFoot.svelte';
@@ -491,18 +492,7 @@
       {#if load.working}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
       {#if cards}
         <div class={['ca-datatable__cards', { 'ca-datatable__cards--busy': load.working }]} aria-busy={load.busy}>
-          {#if mobileSort && sortable.length}
-            <label class="ca-datatable__sort">
-              <span>{t().dataTable.sortBy}</span>
-              <select data-ca-field-ring aria-label={t().dataTable.sortBy} value={sortValue} onchange={(e) => sortBy(e.currentTarget.value)}>
-                <option value="">{t().dataTable.sortDefault}</option>
-                {#each sortable as c (c.id)}
-                  <option value="{c.id}:asc">{t().dataTable.sortAscending(columnLabel(c))}</option>
-                  <option value="{c.id}:desc">{t().dataTable.sortDescending(columnLabel(c))}</option>
-                {/each}
-              </select>
-            </label>
-          {/if}
+          {#if mobileSort && sortable.length}<DataTableSortSelect columns={sortable} value={sortValue} onsort={sortBy} />{/if}
           {#if selectable && !isEmpty}
             <div class="ca-datatable__select-page">{@render selectPage(t().dataTable.selectPage)}</div>
           {/if}
@@ -952,26 +942,8 @@
 
     /* ── Cards (below md) ─────────────────────────────────────────────────── */
     .ca-datatable__cards { display: flex; flex-direction: column; min-width: 0; }
-    .ca-datatable__card-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+    .ca-datatable__card-list { container-type: inline-size; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
     .ca-datatable__card-skeleton { padding: var(--ca-space-4) var(--ca-space-3); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
-    .ca-datatable__sort {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-    }
-    /* The floor is 16px under a touch pointer: iOS zooms the page into a smaller field. */
-    .ca-datatable__sort select {
-      flex: 1;
-      min-width: 0; min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-2);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      color: var(--ca-text-primary);
-      font: inherit; font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body2));
-    }
     .ca-datatable__group-bar { background: var(--ca-surface-sunken, var(--ca-action-hover)); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); font-weight: var(--ca-font-weight-semibold); font-size: var(--ca-font-size-label); color: var(--ca-text-secondary); }
 }
 </style>
