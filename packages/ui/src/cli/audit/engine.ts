@@ -29,7 +29,7 @@ export const DEFAULT_VIEWPORTS = widthsOf("audit");
 export const DEFAULT_SCHEMES: Scheme[] = ["light", "dark"];
 export const DEFAULT_REFLOW = REFLOW_WIDTH;
 
-export interface AuditOptions {
+export interface AuditOptions extends Pick<AuditReport, "skipped"> {
 	/** The app: `http://localhost:5173`. With no `routes` this very URL is the one audited. */
 	url: string;
 	/** Paths (`/orders`) resolved against `url`, or absolute URLs. */
@@ -70,8 +70,6 @@ export interface AuditOptions {
 	/** Replaces the browser lookup and launch (tests). */
 	launch?: (engine: Engine) => Promise<AuditBrowser>;
 }
-
-// ---- the audit -------------------------------------------------------------------------------------------
 
 /**
  * Renders every route at every width, in every scheme, scrolls to the end, runs the detectors of
@@ -196,6 +194,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		schemes,
 		out,
 		routes,
+		skipped: options.skipped,
 		findings,
 		browsers: named,
 	};

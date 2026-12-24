@@ -4,6 +4,8 @@ import type { AuditOptions } from "./engine.ts";
 export interface AuditArgs {
 	url?: string;
 	routes?: string[];
+	/** `--all`: every static route of the app in `cwd` (#2611). */
+	all?: boolean;
 	viewports?: string;
 	schemes?: string;
 	browser?: string;

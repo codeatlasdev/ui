@@ -58,6 +58,7 @@ const audit: Command = async (a, { dist }) => {
 		{
 			url: hasUrl ? a.args[0] : undefined,
 			routes: a.args.slice(hasUrl ? 1 : 0),
+			all: a.has("all"),
 			viewports: a.flag("viewports"),
 			schemes: a.flag("schemes"),
 			browser: a.flag("browser"),

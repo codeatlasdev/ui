@@ -18,15 +18,14 @@ const ASTRO = /^src\/pages\/(.+)\.(?:astro|md|mdx)$/;
 export const SOURCE = /^src\/.*\.(?:svelte|ts|js|astro|mdx?)$/;
 const EXT = ["", ".svelte", ".ts", ".js", ".astro", "/index.ts", "/index.js", "/index.svelte"];
 
-/** The page file's route, `null` for a parameter, `undefined` for a file that is not a page. */
-function routeOf(file: string): string | null | undefined {
+/** The page file's route (a parameter kept, `/orders/[id]`), `undefined` for a file that is not a page. */
+function routeOf(file: string): string | undefined {
 	const kit = KIT.exec(file);
 	const astro = ASTRO.exec(file);
 	const path = kit?.[2] === "page" ? (kit[1] ?? "") : astro?.[1]?.replace(/(^|\/)index$/, "");
 	if (path === undefined) return undefined;
 	const segs = path.split("/").filter((s) => s && !/^\(.*\)$/.test(s));
 	if (segs.some((s) => s.startsWith("_"))) return undefined; // an Astro partial
-	if (segs.some((s) => s.includes("["))) return null;
 	return `/${segs.join("/")}`;
 }
 
@@ -59,7 +58,9 @@ export function routesForChanged(
 	files: readonly string[],
 	read: (file: string) => string,
 	/** Astro's `trailingSlash: "always"`: a route other than `/` ends in `/`. */
-	slash = false
+	slash = false,
+	/** `audit --all` (#2611): no cap, and the pages with no address of their own go here. */
+	every?: { skipped: string[] }
 ): ChangedRoutes {
 	const all = new Set(files.filter((f) => SOURCE.test(f)));
 	const importers = new Map<string, string[]>();
@@ -85,10 +86,15 @@ export function routesForChanged(
 	const routes = new Set<string>();
 	for (const p of [...hit].sort()) {
 		const r = routeOf(p);
-		if (r === null) notes.push(`${p} has a parameter in its path: audit it with a real URL`);
-		else if (r !== undefined) routes.add(slash && r !== "/" ? `${r}/` : r);
+		if (r === undefined) continue;
+		if (r.includes("[")) {
+			notes.push(`${p} has a parameter in its path: audit it with a real URL`);
+			every?.skipped.push(r);
+		} else if (every && /^\/(404|500)$/.test(r)) every.skipped.push(r); // an error page answers with its status
+		else routes.add(slash && r !== "/" ? `${r}/` : r);
 	}
 	const sorted = [...routes].sort();
+	if (every) return { routes: sorted, notes };
 	if (sorted.length > ROUTES_CAP) notes.push(`${sorted.length - ROUTES_CAP} more routes left out`);
 	return { routes: sorted.slice(0, ROUTES_CAP), notes };
 }

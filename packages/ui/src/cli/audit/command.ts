@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { OPT_IN_DETECTORS as OPT_IN } from "../../lib/testing/detectors/opt-in.ts";
 import { findDevUrl, toUrl } from "../dev-url.ts";
 import { LATER_RULES, laterNote } from "../later-rules.ts";
+import { appRoutes } from "../routes-command.ts";
 import { auditHint } from "../unreachable.ts";
 import type { AuditArgs, AuditCommandIO } from "./command-types.ts";
 import {
@@ -20,7 +21,7 @@ import { loadSetup, parseHeaders, resolveSession } from "./session.ts";
 import type { Scheme } from "./types.ts";
 
 export const AUDIT_USAGE =
-	"usage: codeatlas-ui audit [url] [routes...] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--browser chromium|webkit|both] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--setup <file>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
+	"usage: codeatlas-ui audit [url] [routes... | --all] [--viewports 360,390,768,1280,1920] [--schemes light,dark] [--browser chromium|webkit|both] [--detectors focus-return,painted-over,unreachable-content,scroll-jank] [--format text|json|sarif] [--baseline <file>] [--out <dir>] [--tap] [--timeout <seconds>] [--storage-state <file>] [--header 'Name: value']... [--login <script>] [--setup <file>] [--runtime-allow <text>]... [--chrome <path> | --cdp <address>]\n       codeatlas-ui audit compare <a/report.json> <b/report.json> [--json]";
 
 /** `codeatlas-ui audit`: prints the report and returns the exit code: 0 clean, 2 findings, 1 a route did not render or the audit could not run. */
 export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise<number> {
@@ -31,6 +32,26 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		return 1;
 	};
 	const cwd = io.cwd ?? process.cwd();
+	let routes = a.routes ?? [];
+	let skipped: string[] | undefined;
+	if (a.all) {
+		if (routes.length)
+			return fail(
+				`--all takes no routes. Run \`codeatlas-ui audit [url] --all\` for every static route, or \`codeatlas-ui audit [url] ${routes.join(" ")}\` for those`
+			);
+		const every = { skipped: [] as string[] };
+		routes = appRoutes(cwd, false, undefined, every).routes;
+		if (!routes.length)
+			return fail(
+				"--all found no static route: run it in the app's folder, a git repository with src/routes or src/pages"
+			);
+		skipped = [...new Set(every.skipped)].sort();
+		stderr(`audit: ${routes.length} routes (--all)`);
+		if (skipped.length)
+			stderr(
+				`audit: not audited, ${skipped.length} with no address of their own: ${skipped.join(", ")}\n  audit them by real addresses: codeatlas-ui audit [url] /orders/1 (not with --all)`
+			);
+	}
 	let url = a.url && (toUrl(a.url) ?? a.url);
 	if (!url) {
 		const dev = findDevUrl(cwd);
@@ -82,7 +103,8 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		const report = await auditScreens({
 			...(a.setup ? await loadSetup(a.setup, cwd) : {}),
 			url,
-			routes: a.routes ?? [],
+			routes,
+			skipped,
 			viewports,
 			schemes: schemes as Scheme[] | undefined,
 			browser: browser as AuditOptions["browser"],

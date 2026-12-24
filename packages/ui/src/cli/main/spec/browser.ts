@@ -7,6 +7,7 @@ export const BROWSER_SPECS = {
 			"Render each route at 320 (reflow), 360, 390, 768, 1280 and 1920 px in light and dark, run every detector and print the findings with their rule's Check, Why and Fix. No url in an Atlas project: the dev server Atlas runs. Exit 0 clean, 2 findings, 1 a route did not render. Drives the project's Playwright, else an installed Chrome, Edge or Chromium. `audit compare <a> <b>`: two runs' report.json, the rules that fire more first (exit 2 when one does).",
 		args: "[url] [routes...] | compare <a> <b>",
 		options: {
+			all: "every static route of the app in this folder (see `routes`), and no routes typed; pages with a parameter are listed as skipped",
 			"viewports <list>":
 				"widths, comma separated (default: 360,390,768,1280,1920; 320 always runs the reflow check)",
 			"schemes <list>": "light, dark or both (default: both)",
