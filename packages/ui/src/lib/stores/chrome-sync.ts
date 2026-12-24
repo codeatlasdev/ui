@@ -27,13 +27,18 @@ function toHex(color: string): string {
 	return hex;
 }
 
-/** Fully opaque background of `el` or its nearest ancestor; html's color otherwise. */
+/** What only passes under the top edge: a control scrolling by, a menu or a list open over the page. */
+const PASSING = "a,button,input,[role=button],[popover]";
+
+/** Fully opaque background of the bar, the island or the page under `el`; html's color otherwise. */
 function opaqueBackground(el: Element | null): string {
+	let found = "";
 	for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
 		const bg = getComputedStyle(n).backgroundColor;
-		if (bg && bg !== "transparent" && !isTranslucent(bg)) return bg;
+		if (n.matches(PASSING)) found = "";
+		else if (!found && bg && bg !== "transparent" && !isTranslucent(bg)) found = bg;
 	}
-	return getComputedStyle(document.documentElement).backgroundColor;
+	return found || getComputedStyle(document.documentElement).backgroundColor;
 }
 
 function isTranslucent(color: string): boolean {

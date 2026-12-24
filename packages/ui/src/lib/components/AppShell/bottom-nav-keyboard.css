@@ -6,7 +6,8 @@
   nav.ca-bottom-nav.ca-bottom-nav[data-ca-keyboard] {
     display: none;
   }
-  :root:has(nav.ca-bottom-nav[data-ca-keyboard]) {
+  /* An attribute, not `:root:has(nav…)`: that one restyles the page for every node a list adds (#2866). */
+  :root[data-ca-nav-away] {
     --ca-bottom-nav-h: 0px;
   }
 }

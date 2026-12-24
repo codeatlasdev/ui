@@ -100,6 +100,12 @@
       overflow: hidden;
       min-width: var(--ca-anchor-width, 200px);
     }
+    /* The list gives way, never the search field: with the keyboard open there is little room (#2866). */
+    .ca-combobox__content .ca-combobox__panel {
+      display: flex;
+      flex-direction: column;
+      max-height: var(--ca-available-height);
+    }
 
     .ca-combobox__input {
       width: 100%;
@@ -114,6 +120,7 @@
     }
     .ca-combobox__viewport {
       max-height: var(--ca-combobox-max-height, 240px);
+      min-height: 0;
       overflow-y: auto;
       padding: var(--ca-space-1);
     }

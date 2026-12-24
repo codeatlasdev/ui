@@ -94,7 +94,7 @@ Safari ignores most manifest fields. `appleMeta()` returns the tags it does read
 | Tag | Effect |
 |---|---|
 | `mobile-web-app-capable` and `apple-mobile-web-app-capable` | Opens without browser chrome. |
-| `apple-mobile-web-app-status-bar-style` | `black-translucent` (default), `default` or `black`. The default draws the page under the status bar: it needs `viewport-fit=cover`; pad with `var(--ca-safe-top)`. |
+| `apple-mobile-web-app-status-bar-style` | `default` (default), `black` or `black-translucent`. The default takes the colour of the page. `black-translucent` draws the page behind the status bar: it needs `viewport-fit=cover` and `var(--ca-safe-top)`, and iOS then leaves the height of the bar empty at the bottom of the screen. |
 | `apple-mobile-web-app-title` | The label under the icon, emitted when you pass `title`. |
 | `apple-touch-icon` | 180x180 PNG, from `touchIcon`. Use an opaque image: iOS fills transparency with black. |
 

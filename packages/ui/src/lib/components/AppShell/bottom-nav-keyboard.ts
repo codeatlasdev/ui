@@ -11,10 +11,15 @@ export function hideUnderKeyboard(bar: HTMLElement): (() => void) | undefined {
 	const open = keyboardDetector(html);
 	const measure = () => {
 		// Pinch-zoom shrinks the visual viewport too: that is not a keyboard.
-		if (vv.scale <= 1.01)
-			bar.toggleAttribute("data-ca-keyboard", open(html.clientHeight, vv.height));
+		if (vv.scale > 1.01) return;
+		const away = open(html.clientHeight, vv.height);
+		bar.toggleAttribute("data-ca-keyboard", away);
+		html.toggleAttribute("data-ca-nav-away", away);
 	};
 	vv.addEventListener("resize", measure);
 	measure();
-	return () => vv.removeEventListener("resize", measure);
+	return () => {
+		vv.removeEventListener("resize", measure);
+		html.removeAttribute("data-ca-nav-away");
+	};
 }

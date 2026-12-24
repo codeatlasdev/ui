@@ -272,7 +272,7 @@ function website(i: WebsiteInput): JsonLdNode
 |---|---|---|
 | `touchIcon` | `string` | Absolute path to a 180x180 PNG without transparency (iOS fills it with black). |
 | `title?` | `string` | Title under the icon. |
-| `statusBarStyle?` | `"default" \| "black" \| "black-translucent"` | `black-translucent` draws the page under the status bar (needs `viewport-fit=cover` and `--ca-safe-top` padding). @default "black-translucent" |
+| `statusBarStyle?` | `"default" \| "black" \| "black-translucent"` | `default` keeps the page under the status bar, which takes the page's colour. `black-translucent` draws the page behind it (needs `viewport-fit=cover` and `--ca-safe-top` padding), and iOS then ends every `fixed` or `dvh`-tall element short of the bottom of the screen by the height of the bar. @default "default" |
 | `standalone?` | `boolean` | `false` for a site that is not an installable app: no `*-web-app-capable` and no status bar style, so a link saved to the home screen opens in the browser; the icon and title stay. @default true |
 
 ### ArticleInput

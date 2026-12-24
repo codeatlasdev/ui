@@ -305,46 +305,38 @@
 
     /* Filled */
     .ca-btn--filled {
+      --_over: var(--ca-brand-fill-hover);
       background: var(--ca-brand-fill);
       color: var(--ca-brand-contrast);
     }
-    .ca-btn--filled:hover:not(:disabled) {
-      background: var(--ca-brand-fill-hover);
-    }
     .ca-btn--filled:active:not(:disabled) {
-      background: var(--ca-brand-fill-hover);
       box-shadow: inset 0 var(--ca-border-width) var(--ca-space-0-5) color-mix(in oklab, var(--ca-btn-shade) 15%, transparent);
     }
 
     /* Glass */
     .ca-btn--glass {
+      --_over: var(--ca-glass-tint-thick);
       background: var(--ca-glass-tint);
       border: var(--ca-border-width) solid var(--ca-glass-border);
       color: var(--ca-text-primary);
       box-shadow: var(--ca-glass-shadow);
     }
-    .ca-btn--glass:hover:not(:disabled) {
-      background: var(--ca-glass-tint-thick);
-    }
 
     /* Outlined */
-    .ca-btn--outlined {
+    .ca-btn--outlined,
+    .ca-btn--ghost {
+      --_over: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
       background: transparent;
+    }
+    .ca-btn--outlined {
       border: var(--ca-border-width) solid color-mix(in oklab, var(--ca-brand-main) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
       color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
-    }
-    .ca-btn--outlined:hover:not(:disabled) {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
     }
 
     /* Ghost */
     .ca-btn--ghost {
-      background: transparent;
       border: var(--ca-btn-ghost-border-width, var(--ca-border-width)) solid transparent;
       color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-secondary));
-    }
-    .ca-btn--ghost:hover:not(:disabled) {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
     }
     /* `tone="brand"` (outlined, ghost) pins the mix above. */
     .ca-btn--brand { --ca-btn-secondary-brand: 100%; }
@@ -358,14 +350,11 @@
     .ca-btn--neutral.ca-btn--ghost {
       color: var(--ca-text-secondary);
     }
-    .ca-btn--neutral:hover:not(:disabled) {
-      background: var(--ca-action-hover);
-    }
-    .ca-btn--neutral.ca-btn--ghost:hover:not(:disabled) {
-      color: var(--ca-text-primary);
+    .ca-btn--neutral {
+      --_over: var(--ca-action-hover);
     }
     .ca-btn--neutral:active:not(:disabled) {
-      background: var(--ca-action-selected);
+      --_over: var(--ca-action-selected);
       color: var(--ca-text-primary);
     }
 
@@ -375,25 +364,28 @@
       border-color: var(--ca-semantic-error);
       color: var(--ca-semantic-error);
     }
-    .ca-btn--danger.ca-btn--ghost,
-    .ca-btn--danger.ca-btn--ghost:hover:not(:disabled) {
+    .ca-btn--danger.ca-btn--ghost {
       color: var(--ca-semantic-error);
     }
-    .ca-btn--danger:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-semantic-error) 6%, transparent);
-    }
-    .ca-btn--danger:active:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-semantic-error) 10%, transparent);
+    .ca-btn--danger:active { --_over: color-mix(in oklab, var(--ca-semantic-error) 10%, transparent); }
+    .ca-btn--danger:not(:active) {
+      --_over: color-mix(in oklab, var(--ca-semantic-error) 6%, transparent);
     }
 
     /* Destructive */
     .ca-btn--destructive {
+      --_over: color-mix(in oklab, var(--ca-semantic-error-fill) 85%, var(--ca-btn-shade));
       background: var(--ca-semantic-error-fill);
       color: var(--ca-semantic-error-contrast);
     }
-    .ca-btn--destructive:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-semantic-error-fill) 85%, var(--ca-btn-shade));
+
+    /* The fill under a pointer and under a press. A phone keeps `:hover` on what was tapped last, so a finger only
+       gets the pressed one. */
+    @media (hover: hover) {
+      .ca-btn:hover:not(:disabled) { background: var(--_over); }
+      .ca-btn--neutral.ca-btn--ghost:hover:not(:disabled) { color: var(--ca-text-primary); }
     }
+    .ca-btn:active:not(:disabled) { background: var(--_over); }
 
     /* A wrapping label never squeezes the icon or the shortcut hint. */
     .ca-btn__leading,

@@ -39,6 +39,7 @@ Variables: `--ca-anchor-width`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
+- `--ca-available-height`: `var(--ca-vh)`, max-height of `.ca-sel__content`
 - `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
 - `--ca-field-height-lg`: `var(--ca-control-height-lg)`, min-height of `.ca-sel--lg .ca-sel__trigger`
 - `--ca-field-hint-color`: `var(--ca-text-secondary)`, color of `.ca-sel__hint`

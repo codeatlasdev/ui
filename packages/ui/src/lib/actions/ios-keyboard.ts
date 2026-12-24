@@ -4,6 +4,9 @@ import { takesKeys } from "../stores/keyboard-detector.js";
 /** A finger that moved this far was scrolling. */
 const TAP = 10;
 
+/** The field being focused now, by a tap or hidden from iOS: shared, since a pane and a layer around it both listen. */
+let own: HTMLElement | undefined;
+
 const keyboardOpen = () => document.documentElement.hasAttribute("data-ca-keyboard");
 
 /** The text field an event is about, unless it has the focus already. */
@@ -35,8 +38,6 @@ function scrolls(from: Element, pane: Element): boolean {
  */
 export function keepPageStill(node: HTMLElement, signal: AbortSignal): void {
 	let from: Touch | undefined;
-	/** The field a tap is focusing now: the only focus that is known not to move the page. */
-	let own: HTMLElement | undefined;
 
 	node.addEventListener("touchstart", (e) => (from = e.changedTouches[0]), {
 		passive: true,
@@ -61,16 +62,27 @@ export function keepPageStill(node: HTMLElement, signal: AbortSignal): void {
 		(e) => {
 			const field = fieldOf(e.target);
 			if (!field || field === own || keyboardOpen()) return;
+			own = field;
 			const { opacity } = field.style;
 			field.style.opacity = "0";
-			requestAnimationFrame(() => requestAnimationFrame(() => (field.style.opacity = opacity)));
+			requestAnimationFrame(() =>
+				requestAnimationFrame(() => {
+					field.style.opacity = opacity;
+					own = undefined;
+				})
+			);
 		},
 		{ signal }
 	);
 
 	// Listening only while the keyboard is open: a listener that is not passive makes every scroll wait for it.
 	const hold = (e: TouchEvent) => {
-		if (e.touches.length === 1 && e.target instanceof Element && !scrolls(e.target, node))
+		if (
+			e.touches.length === 1 &&
+			e.target instanceof Element &&
+			!e.target.matches("[type=range]") &&
+			!scrolls(e.target, node)
+		)
 			e.preventDefault();
 	};
 	const sync = () =>

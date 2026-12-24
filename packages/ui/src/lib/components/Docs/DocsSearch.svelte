@@ -169,9 +169,9 @@
 @layer ca.components {
     /* Phones: full-height sheet, input pinned on top. */
     :global(dialog.ca-docs-search) {
-      inset: 0;
+      inset: var(--ca-app-top, 0px) 0 auto;
       width: 100%;
-      height: 100%;
+      height: var(--ca-app-h);
       flex-direction: column;
       /* The `sheet` role (#1299): without it the dialog showed the UA Canvas, not the theme. */
       background: var(--ca-sheet-bg);

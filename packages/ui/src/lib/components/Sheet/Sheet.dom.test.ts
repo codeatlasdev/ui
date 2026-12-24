@@ -44,6 +44,25 @@ async function swipe(el: HTMLElement, by = 400) {
 	return taken;
 }
 
+// #2866: Chrome read the end of the drag as a fling and ate the next tap on the page.
+it("a drag on the handle takes the touch from the browser, a tap there does not", async () => {
+	const { find } = await open();
+	const grab = find(".ca-sheet__grab");
+	Object.assign(grab, { setPointerCapture() {} });
+	Object.defineProperty(grab, "offsetParent", { value: document.body });
+	const move = () => {
+		const e = new Event("touchmove", { bubbles: true, cancelable: true });
+		grab.dispatchEvent(e);
+		return e.defaultPrevented;
+	};
+	expect(move()).toBe(false);
+	grab.dispatchEvent(
+		new PointerEvent("pointerdown", { isPrimary: true, pointerType: "touch", bubbles: true })
+	);
+	expect(move()).toBe(true);
+	grab.dispatchEvent(new PointerEvent("pointerup", { isPrimary: true, pointerType: "touch" }));
+});
+
 describe("Sheet swipe from the body", () => {
 	const frames = async () => {
 		for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);

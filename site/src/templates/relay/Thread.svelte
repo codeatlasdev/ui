@@ -8,13 +8,33 @@
 
 	let { inbox, conversation: c }: { inbox: Inbox; conversation: Conversation } = $props();
 
+	/** Opens on the last message, and stays there while the keyboard or a new message changes the room. */
+	const latest = (el: HTMLElement) => {
+		const pane = el.parentElement as HTMLElement;
+		let atEnd = true;
+		const settle = () => {
+			if (atEnd) pane.scrollTop = pane.scrollHeight;
+		};
+		const onscroll = () => {
+			atEnd = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 48;
+		};
+		const room = new ResizeObserver(settle);
+		room.observe(pane);
+		room.observe(el);
+		pane.addEventListener("scroll", onscroll, { passive: true });
+		return () => {
+			room.disconnect();
+			pane.removeEventListener("scroll", onscroll);
+		};
+	};
+
 	/** Keeps what was just written in view, above the composer. */
 	const reveal = (el: HTMLElement) => {
 		if (el.dataset.new === "true") el.scrollIntoView({ block: "nearest" });
 	};
 </script>
 
-<div class="thread">
+<div class="thread" {@attach latest}>
 	<div class="before">
 		<Before id={c.id} />
 		<p class="day">{c.messages[0]?.time.includes("Dec") ? c.messages[0].time : "Today, 23 December"}</p>

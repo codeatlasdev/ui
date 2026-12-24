@@ -37,6 +37,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-nav-i`: `0`, set on `.ca-bottom-nav`
 - `--ca-press-scale`: `0.9`, scale of `.ca-bottom-nav__btn:active .ca-bottom-nav__icon`
 
-Data attributes: `data-ca-keyboard`, `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`), `data-indicator` (`line` `pill`)
+Data attributes: `data-ca-keyboard`, `data-ca-markers`, `data-ca-nav-away`, `data-ca-shell` (`desktop` `mobile`), `data-indicator` (`line` `pill`)
 
 Tokens: `--ca-bottom-nav-indicator-bg`

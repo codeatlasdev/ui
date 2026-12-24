@@ -105,7 +105,6 @@ export function anchorWithCss(node: HTMLElement, anchor: HTMLElement, o: LayerOp
 				"position-area",
 				"inset",
 				"margin",
-				`margin-${OPPOSITE[side]}`,
 				"position-try-fallbacks",
 				"width",
 			])

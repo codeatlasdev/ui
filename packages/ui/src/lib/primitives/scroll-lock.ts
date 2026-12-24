@@ -44,11 +44,6 @@ export function inPlaceOnLeave(): () => void {
 	return () => events.abort();
 }
 
-function isIOS() {
-	const ua = navigator.userAgent;
-	return /iP[aho]/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
-}
-
 function apply(): () => void {
 	const html = document.documentElement;
 	const body = document.body;
@@ -56,7 +51,8 @@ function apply(): () => void {
 	const { overflow, paddingRight, position, top, width } = body.style;
 	const scrollY = window.scrollY;
 	const scrollX = window.scrollX;
-	const ios = isIOS();
+	// Only an iPhone or iPad knows this property.
+	const ios = CSS.supports("-webkit-touch-callout:none");
 
 	if (scrollbar > 0) {
 		const current = parseFloat(getComputedStyle(body).paddingRight) || 0;
@@ -87,16 +83,11 @@ function apply(): () => void {
  */
 export function lockScroll(): () => void {
 	if (typeof document === "undefined") return () => {};
-	if (count === 0) restore = apply();
-	count++;
+	if (!count++) restore = apply();
 	let released = false;
 	return () => {
 		if (released) return;
 		released = true;
-		count--;
-		if (count === 0) {
-			restore?.();
-			restore = null;
-		}
+		if (!--count) letGo();
 	};
 }

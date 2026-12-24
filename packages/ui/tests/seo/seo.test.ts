@@ -334,9 +334,8 @@ describe("manifest", () => {
 describe("appleMeta", () => {
 	it("emits the standalone tags and escapes attributes", () => {
 		const out = appleMeta({ touchIcon: '/a.png?x=1&y="2"', title: "A <b>" });
-		expect(out).toContain(
-			'name="apple-mobile-web-app-status-bar-style" content="black-translucent"'
-		);
+		// `black-translucent` left 62 pt empty at the bottom of the screen (iPhone 17, iOS 27, #2866).
+		expect(out).toContain('name="apple-mobile-web-app-status-bar-style" content="default"');
 		expect(out).toContain('rel="apple-touch-icon" href="/a.png?x=1&amp;y=&quot;2&quot;"');
 		expect(out).toContain('content="A &lt;b&gt;"');
 	});

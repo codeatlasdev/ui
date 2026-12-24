@@ -15,12 +15,12 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
 
 Forwards other attributes to `<header>`.
 
-Parts: `ca-app-bar` `ca-app-bar__content` `ca-app-bar__leading` `ca-app-bar__trailing` `ca-bottom-nav`
+Parts: `ca-app-bar` `ca-app-bar__content` `ca-app-bar__leading` `ca-app-bar__trailing`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-app-bar-size`: `calc(var(--ca-space-unit) * 14)`, height of `:root:has(.ca-bottom-nav[data-ca-keyboard]) .ca-app-bar`
+- `--ca-app-bar-size`: `calc(var(--ca-space-unit) * 14)`, height of `:root[data-ca-nav-away] .ca-app-bar`
 
-Data attributes: `data-ca-keyboard`
+Data attributes: `data-ca-nav-away`
 
 Tokens: `--ca-app-bar-size`

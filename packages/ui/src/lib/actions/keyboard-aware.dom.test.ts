@@ -107,7 +107,7 @@ describe("keyboardAware (#2224)", () => {
 		/** The part of the action only iOS downloads. */
 		const arrives = async () => {
 			await import("./ios-keyboard.ts");
-			await Promise.resolve();
+			await new Promise(requestAnimationFrame);
 		};
 		const tap = async (to = 10) => {
 			document.body.innerHTML = '<div id="pane"><textarea></textarea><button>Send</button></div>';

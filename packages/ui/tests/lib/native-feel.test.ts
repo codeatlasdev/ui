@@ -34,7 +34,7 @@ describe("nativeFeel opt-out class", () => {
 	it("is the same class the selection CSS opts back in", () => {
 		const css = readFileSync(new URL("../../src/lib/styles/base.css", import.meta.url), "utf8");
 		const js = readFileSync(new URL("../../src/lib/kit/native-feel.ts", import.meta.url), "utf8");
-		expect(css).toContain("html[data-ca-native] .ca-selectable");
+		expect(css).toContain("html[data-ca-native] :is(.ca-selectable, .ca-selectable *)");
 		expect(js).not.toMatch(/(?<!ca-)\.selectable\b/);
 	});
 });

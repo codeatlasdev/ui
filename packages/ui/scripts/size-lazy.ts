@@ -18,6 +18,8 @@ const LAZY: [name: string, file: string, pattern: string][] = [
 		"components/SortableList/MoveToPosition.svelte",
 		"*/MoveToPosition.svelte",
 	],
+	["lazy: side drag", "components/Sheet/side-drag.js", "*/side-drag.js"],
+	["lazy: touch layer", "primitives/touch-layer.js", "*/touch-layer.js"],
 	["lazy: iOS keyboard", "actions/ios-keyboard.js", "*/ios-keyboard.js"],
 	["lazy: crash page", "components/CrashBoundary/CrashPage.svelte", "*/CrashPage.svelte"],
 ];
@@ -30,9 +32,11 @@ export const withLazy = (eager: Entry[]): Entry[] => [
 		e.svelte === "bundled" ? e : { ...e, external: [...(e.external ?? []), ...LAZY_CHUNKS] }
 	),
 	// `export *` leaves the default (the component) out: named for a `.svelte` file.
-	...LAZY.map(([name, file]) => ({
+	// A chunk that loads another one does not carry it either.
+	...LAZY.map(([name, file, own]) => ({
 		name,
 		js: `export ${file.endsWith(".js") ? "*" : "{ default }"} from "./${file}";`,
 		requires: file,
+		external: LAZY_CHUNKS.filter((p) => p !== own),
 	})),
 ];

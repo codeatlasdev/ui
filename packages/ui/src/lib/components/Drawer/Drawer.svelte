@@ -5,7 +5,7 @@
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { createIds, createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
-  import { swipeSheet } from '../Sheet/drag-load.js';
+  import { sheetDrag, swipeSheet } from '../Sheet/drag-load.js';
   import { fitActions } from '../Dialog/fit-actions.js';
   import '../Dialog/actions.css';
   import './drawer-motion.css';
@@ -46,7 +46,7 @@
      * rotation never remounts the content. @default 'drawer'
      */
     mobile?: 'drawer' | 'sheet';
-    /** `mobile="sheet"` only: a downward drag closes it, as on `Sheet`. @default true */
+    /** A finger drags the panel to its own edge (down for a bottom one or `mobile="sheet"`) to close it. @default true */
     swipeToDismiss?: boolean;
     /** Width (left/right). Default: 360px */
     width?:        string;
@@ -130,7 +130,7 @@
     style="--drawer-w:{resizable && resized !== null ? `${resized}px` : width};{style ?? ''}"
     {@attach presence.ref}
     {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history}))}
-    {@attach swipeSheet(() => mobile === 'sheet' && swipeToDismiss, () => change(false))}
+    {@attach swipeSheet(() => swipeToDismiss && !inline, () => change(false), () => (mobile === 'sheet' || side === 'bottom' ? sheetDrag.load() : import('../Sheet/side-drag.js')))}
   >
     {#if chromeless}
       {#if title}
@@ -186,7 +186,7 @@
 
     /* ── Side variants ──────────────────────────────────────────── */
     :global(dialog.ca-drawer--right) {
-      top: 0; bottom: 0; right: 0;
+      top: var(--ca-app-top, 0px); bottom: var(--ca-kb-inset, 0px); right: 0;
       height: auto;
       width: var(--drawer-w, 360px);
       max-width: calc(100vw - var(--ca-space-12));
@@ -194,7 +194,7 @@
       border-right: none;
     }
     :global(dialog.ca-drawer--left) {
-      top: 0; bottom: 0; left: 0;
+      top: var(--ca-app-top, 0px); bottom: var(--ca-kb-inset, 0px); left: 0;
       height: auto;
       width: var(--drawer-w, 360px);
       max-width: calc(100vw - var(--ca-space-12));

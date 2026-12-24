@@ -1,4 +1,5 @@
 import { attachable } from "./attachable.js";
+import { holdPage } from "./hold-field.js";
 import { padForKeyboard } from "./pad-for-keyboard.svelte.js";
 
 /**
@@ -11,9 +12,7 @@ import { padForKeyboard } from "./pad-for-keyboard.svelte.js";
 export const keyboardAware = /* @__PURE__ */ attachable<HTMLElement>((node) => {
 	const stop = padForKeyboard()(node);
 	const events = new AbortController();
-	// Only an iPhone or iPad knows this property, and downloads what it needs.
-	if (CSS.supports("-webkit-touch-callout:none"))
-		void import("./ios-keyboard.js").then((m) => m.keepPageStill(node, events.signal));
+	holdPage(node, events.signal);
 	return {
 		destroy() {
 			stop?.();

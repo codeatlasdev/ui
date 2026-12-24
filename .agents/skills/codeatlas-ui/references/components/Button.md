@@ -57,7 +57,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-btn-md-height`: `var(--ca-control-height)`, min-height of `.ca-btn--md`
 - `--ca-btn-md-letter-spacing`: `var(--ca-btn-letter-spacing, var(--ca-label-tracking))`, letter-spacing of `.ca-btn--md`
 - `--ca-btn-md-padding-x`: `var(--ca-control-px)`, padding of `.ca-btn--md`
-- `--ca-btn-secondary-brand`: `calc(100% - var(--ca-calm, 0%))`, border of `.ca-btn--outlined`
+- `--ca-btn-secondary-brand`: `calc(100% - var(--ca-calm, 0%))`, --_over of `.ca-btn--outlined`
 - `--ca-btn-shade`: `oklch(0 0 0)`, set on `.ca-btn`
 - `--ca-btn-sm-font-size`: `var(--ca-font-size-body2)`, font-size of `.ca-btn--sm`
 - `--ca-btn-sm-font-weight`: `var(--ca-btn-font-weight, var(--ca-font-weight-medium))`, font-weight of `.ca-btn--sm`
@@ -66,7 +66,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-btn-sm-letter-spacing`: `var(--ca-btn-letter-spacing, var(--ca-label-tracking))`, letter-spacing of `.ca-btn--sm`
 - `--ca-btn-sm-padding-x`: `var(--ca-space-2-5)`, padding of `.ca-btn--sm`
 - `--ca-btn-touch-height`: `var(--ca-touch-target)`, min-height of `.ca-btn--sm`
-- `--ca-calm`: `0%`, border of `.ca-btn--outlined`
+- `--ca-calm`: `0%`, --_over of `.ca-btn--outlined`
 - `--ca-field-height-lg`: `var(--ca-control-height-lg)`, min-height of `.ca-btn--lg`
 - `--ca-press-scale`: `0.97`, scale of `.ca-btn:active:not(:disabled, [aria-disabled='true'])`
 
