@@ -68,6 +68,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-btn-touch-height`: `var(--ca-touch-target)`, min-height of `.ca-btn--sm`
 - `--ca-calm`: `0%`, border of `.ca-btn--outlined`
 - `--ca-field-height-lg`: `var(--ca-control-height-lg)`, min-height of `.ca-btn--lg`
+- `--ca-press-scale`: `0.97`, scale of `.ca-btn:active:not(:disabled, [aria-disabled='true'])`
 
 Data attributes: `data-ca-reason`
 

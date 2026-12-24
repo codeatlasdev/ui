@@ -31,6 +31,7 @@ The installed package outranks this file: `get_component("DatePicker")` (MCP) an
 | `maxValue?` | `DateInput` |  |  |
 | `name?` | `string` |  | Name for the hidden input (ISO string) in native forms. |
 | `granularity?` | `'day' \| 'hour' \| 'minute' \| 'second'` | `'day'` | Adds hour/minute segments to the field. Default 'day'. |
+| `defaultTime?` | `string` |  | With a `granularity` finer than a day: the time (`"09:00"`) of a day picked in the calendar. |
 | `closeOnDateSelect?` | `boolean` | `true` |  |
 | `clearable?` | `boolean` | `false` | A "Clear date" button while there is a value: back to no date, `onchange(undefined)` (#1210). |
 | `onchange?` | `(value: DateOutput<V> \| undefined) => void` |  |  |

@@ -28,6 +28,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 
 - `--ca-chip-delete-opacity`: `0.7`, opacity of `.ca-chip__delete`
 - `--ca-chip-shade`: `oklch(0 0 0)`, set on `.ca-chip`
+- `--ca-press-scale`: `0.96`, scale of `.ca-chip--interactive:active`
 - `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-chip-shade))`, color of `.ca-chip--error`
 - `--ca-semantic-error-muted`: `color-mix(in oklab, var(--ca-semantic-error) 14%, transparent)`, background of `.ca-chip--error`
 - `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-chip-shade))`, color of `.ca-chip--info`

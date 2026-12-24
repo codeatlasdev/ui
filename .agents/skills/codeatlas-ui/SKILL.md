@@ -70,7 +70,8 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | An external link, a download, a copy button, an id or a link to copy in a row | [`ExternalLink`](./references/components/ExternalLink.md) [`ExportMenu`](./references/components/ExportMenu.md) [`CopyButton`](./references/components/CopyButton.md) [`CopyText`](./references/components/CopyText.md) | `@codeatlasdev/ui` |
 | Rows that arrive over time | [`LiveList`](./references/components/LiveList.md) [`VirtualList`](./references/components/VirtualList.md) | `@codeatlasdev/ui` |
 | A file upload | [`FileUpload`](./references/components/FileUpload.md) | `@codeatlasdev/ui` |
-| A full-screen view on a phone, a sticky save bar | [`MobilePane`](./references/components/MobilePane.md) [`StickyActions`](./references/components/StickyActions.md) | `@codeatlasdev/ui` |
+| A full-screen view on a phone, a sticky action bar | [`MobilePane`](./references/components/MobilePane.md) [`StickyActions`](./references/components/StickyActions.md) | `@codeatlasdev/ui` |
+| An unsaved changes bar with save and discard | [`SaveBar`](./references/components/SaveBar.md) | `@codeatlasdev/ui` |
 | Sign in, sign up, reset | [`AuthLayout`](./references/components/AuthLayout.md) [`AuthCard`](./references/components/AuthCard.md) | `@codeatlasdev/ui` |
 | Leave with unsaved changes | [`UnsavedGuard`](./references/components/UnsavedGuard.md) [`DirtyGuardDialog`](./references/components/DirtyGuardDialog.md) | `@codeatlasdev/ui/kit` `@codeatlasdev/ui` |
 | A command palette, a search field | [`CommandPalette`](./references/components/CommandPalette.md) [`SearchField`](./references/components/SearchField.md) | `@codeatlasdev/ui` |

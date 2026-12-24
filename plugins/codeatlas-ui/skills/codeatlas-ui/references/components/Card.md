@@ -36,6 +36,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-card-radius`: `var(--ca-surface-radius)`, border-radius of `.ca-card`
 - `--ca-card-shadow`: `var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow)`, box-shadow of `.ca-card`
 
-Data attributes: `data-gap` (`lg` `md` `sm`), `data-padding` (`lg` `md` `none` `sm`)
+Data attributes: `data-gap` (`lg` `md` `sm`), `data-interactive`, `data-padding` (`lg` `md` `none` `sm`)
 
 Tokens: `--ca-card-bg` `--ca-card-border` `--ca-card-gap` `--ca-card-radius` `--ca-card-shadow`

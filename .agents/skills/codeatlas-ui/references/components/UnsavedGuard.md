@@ -11,3 +11,4 @@ The installed package outranks this file: `get_component("UnsavedGuard")` (MCP) 
 |---|---|---|---|
 | `when` | `boolean` |  | There are unsaved edits. |
 | `stayOnPath?` | `string` |  | A pathname whose own navigations pass: tabs and filters in the query of the page being edited. |
+| `guard?` | `DirtyGuard` |  | `bind:` The guard behind the component, for exits inside the page. Bindable, read-only. |

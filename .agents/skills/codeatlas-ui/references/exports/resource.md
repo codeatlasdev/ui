@@ -25,7 +25,8 @@ class Resource<T>
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `ResourceOptions` | `interface ResourceOptions<T> { isEmpty?: boolean \| ((data: T) => boolean); immediate?: boolean; }` |  |
+| `Refresh` | `type Refresh<T> = (resource: { readonly state: string; readonly data: T \| undefined; readonly error: unknown; reload(quiet: boolean): Promise<void>; }) => void;` | What `every()` returns: the resource hands it what it needs to reload quietly. |
+| `ResourceOptions` | `interface ResourceOptions<T> { isEmpty?: boolean \| ((data: T) => boolean); immediate?: boolean; refresh?: Refresh<T>; }` |  |
 | `ResourceState` | `type ResourceState = "idle" \| "loading" \| "ready" \| "empty" \| "error";` |  |
 
 ### ResourceOptions
@@ -34,3 +35,4 @@ class Resource<T>
 |---|---|---|
 | `isEmpty?` | `boolean \| ((data: T) => boolean)` | What counts as empty. Default: an empty array, `Set` or `Map`. A function decides for any shape (`(page) => page.items.length === 0`); `false` never reports `empty`. |
 | `immediate?` | `boolean` | Start loading when the resource is created (in the browser only). `false` waits for `reload()`. @default true |
+| `refresh?` | `Refresh<T>` | Loads again on a timer: `every(5000)` from `@codeatlasdev/ui/resource/refresh`. |

@@ -35,6 +35,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, color of `.ca-bottom-nav__btn--active`
 - `--ca-nav-dir`: `1`, set on `.ca-bottom-nav`
 - `--ca-nav-i`: `0`, set on `.ca-bottom-nav`
+- `--ca-press-scale`: `0.9`, scale of `.ca-bottom-nav__btn:active .ca-bottom-nav__icon`
 
 Data attributes: `data-ca-keyboard`, `data-ca-markers`, `data-ca-shell` (`desktop` `mobile`), `data-indicator` (`line` `pill`)
 

@@ -23,7 +23,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'c
 
 Forwards other attributes to `<span>`.
 
-Parts: `ca-badge` `ca-badge--brand` `ca-badge--count` `ca-badge--custom` `ca-badge--danger` `ca-badge--dot` `ca-badge--error` `ca-badge--info` `ca-badge--inline` `ca-badge--md` `ca-badge--neutral` `ca-badge--subtle` `ca-badge--success` `ca-badge--warning` `ca-badge-wrapper` `ca-badge__dot`
+Parts: `ca-badge` `ca-badge--brand` `ca-badge--count` `ca-badge--custom` `ca-badge--danger` `ca-badge--dot` `ca-badge--error` `ca-badge--info` `ca-badge--inline` `ca-badge--md` `ca-badge--neutral` `ca-badge--subtle` `ca-badge--success` `ca-badge--warning` `ca-badge-wrapper` `ca-badge__dot` `ca-badge__label`
+
+Internal (may change in any release): `ca-badge-count`
 
 Variables: `--ca-badge-custom`
 
@@ -31,6 +33,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 
 - `--ca-badge-border`: `none`, border of `.ca-badge--inline`
 - `--ca-badge-count-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-badge--count`
+- `--ca-badge-count-from`: `0.6`, transform of `from`
 - `--ca-badge-fg`: `color-mix(in oklab, var(--ca-badge-tone) 65%, var(--ca-text-primary))`, set on `.ca-badge--inline.ca-badge--brand`
 - `--ca-badge-fill`: `var(--ca-brand-fill)`, set on `.ca-badge--inline.ca-badge--brand`
 - `--ca-badge-font-size`: `var(--ca-font-size-caption)`, font-size of `.ca-badge--inline`
@@ -60,6 +63,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, background of `.ca-badge--warning`
 - `--ca-semantic-warning-muted`: `color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)`, --ca-badge-muted of `.ca-badge--inline.ca-badge--warning`
 
-Data attributes: `data-skeleton`, `data-tone` (`cat-`)
+Data attributes: `data-new`, `data-skeleton`, `data-tone` (`cat-`)
 
-Tokens: `--ca-badge-border` `--ca-badge-count-brand` `--ca-badge-font-size` `--ca-badge-gap` `--ca-badge-h` `--ca-badge-indicator-font-size` `--ca-badge-indicator-offset` `--ca-badge-indicator-size` `--ca-badge-indicator-weight` `--ca-badge-padding-x` `--ca-badge-weight`
+Tokens: `--ca-badge-border` `--ca-badge-count-brand` `--ca-badge-count-from` `--ca-badge-font-size` `--ca-badge-gap` `--ca-badge-h` `--ca-badge-indicator-font-size` `--ca-badge-indicator-offset` `--ca-badge-indicator-size` `--ca-badge-indicator-weight` `--ca-badge-padding-x` `--ca-badge-weight`

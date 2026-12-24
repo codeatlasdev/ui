@@ -113,6 +113,16 @@ Emits `cue` on the sound bus when a gesture has been seen; before that it does n
 function emitAfterGesture(cue: CueName): boolean
 ```
 
+## errorMessage
+
+`import { errorMessage } from "@codeatlasdev/ui"`
+
+The text to show for anything thrown (#2735): the schema messages of a validation failure (`data.issues`, as RPC libraries send it, or `issues`, as `ZodError` has it), else `message`, else `String(error)`. An issue list with an entry that has no string message is ignored as a whole.
+
+```ts
+function errorMessage(error: unknown): string
+```
+
 ## extractPalette
 
 `import { extractPalette } from "@codeatlasdev/ui"`
@@ -767,7 +777,7 @@ const urlParam: {
 
 `import { useForm } from "@codeatlasdev/ui"`
 
-Reactive form state: per-field value, error and touched flag, optional field arrays, and validation through a Zod- or Valibot-style `schema`. Returns `FormState`.
+Reactive form state: per-field value, error and touched flag, optional field arrays, and validation through a `schema`: a function, or a Zod or Valibot (any Standard Schema) object. Returns `FormState`.
 
 ```ts
 function useForm<K extends string, A extends Record<string, unknown> = Record<never, never>>(initialValues: Record<K, string>, options?: { schema?: ValidationSchema<K>; /** Initial rows per field array, e.g. `{ phones: [{ number: "" }] }`. */ arrays?: { [N in keyof A]: A[N][] }; }): FormState<K, A>
@@ -830,7 +840,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FormatOptions` | `interface FormatOptions { locale?: string; empty?: string; }` | Options every formatter below takes. |
 | `FormattedShortcut` | `interface FormattedShortcut { text: string; spoken: string; aria: string; }` |  |
-| `FormState` | `interface FormState<K extends string, A extends Record<string, unknown> = Record<never, never>> { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; setErrors(errors: Partial<Record<K, string>>, root?: ParentNode): void; reset(): void; }` |  |
+| `FormState` | `interface FormState<K extends string, A extends Record<string, unknown> = Record<never, never>> { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; error: string \| undefined; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; setErrors(errors: Partial<Record<K, string>>, root?: ParentNode): void; reset(): void; }` |  |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
 | `ImageFormat` | `type ImageFormat = "avif" \| "webp";` | Formats `Image` can offer as `<source>`s, most efficient first. |
 | `ImageVariantUrl` | `type ImageVariantUrl = (src: string, width: number, format?: ImageFormat) => string;` | Builds the URL of one resized file: `(source, width, format?)`. Without a format the source's own format stays. |
@@ -864,11 +874,11 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `UrlAdapter` | `interface UrlAdapter { url(): URL; navigate(url: URL, opts: { replace: boolean }): void \| Promise<unknown>; }` | Where the URL lives and how it changes. `historyUrl` (default) or `kitUrl` from `@codeatlasdev/ui/kit`. |
 | `UrlParam` | `interface UrlParam<T> { key: string; fallback: T; replace: boolean; parse(raw: string \| null): T; serialize(value: T): string \| null; }` | Typed URL search params for screen state (#1020): filter, search, sort, tab, page, open item. Pure functions, no router: the URL is the source of truth, a value equal to its default is left out of the URL (short links), an invalid one reads as the default, and params of other owners are never touched. |
 | `UrlSchema` | `type UrlSchema = Record<string, UrlParam<unknown>>;` |  |
-| `UrlState` | `interface UrlState<S extends UrlSchema> { readonly values: UrlValues<S>; set(patch: Partial<UrlValues<S>>): void; field<K extends keyof S & string>(key: K): { value: UrlValues<S>[K] }; }` |  |
+| `UrlState` | `interface UrlState<S extends UrlSchema> { readonly values: UrlValues<S>; set(patch: Partial<UrlValues<S>>, options?: { replace?: boolean }): void; field<K extends keyof S & string>(key: K): { value: UrlValues<S>[K] }; }` |  |
 | `UrlValues` | `type UrlValues<S extends UrlSchema> = { [K in keyof S]: S[K] extends UrlParam<infer T> ? T : never; };` |  |
 | `UseListStateOptions` | `interface UseListStateOptions<T extends object> { data: T[]; perPage?: number; searchKeys?: (keyof T)[]; idKey?: keyof T; ofLabel?: string; }` | useListState — eliminates boilerplate state management in list/CRUD pages. |
 | `UseListStateReturn` | `interface UseListStateReturn<T> { get search(): string; set search(v: string); readonly filters: Record<string, string>; setFilter(key: string, value: string \| undefined): void; clearFilters(): void; readonly hasFilters: boolean; readonly filtered: T[]; readonly count: string; readonly rows: T[]; get page(): number; set page(v: number); readonly pageCount: number; readonly pageInfo: string; readonly selected: Set<T[keyof T]>; readonly allPageSelected: boolean; toggleAll(): void; toggleRow(id: T[keyof T]): void; clearSelection(): void; }` |  |
-| `ValidationSchema` | `type ValidationSchema<K extends string> = \| { parse?: (data: Record<K, string>) => unknown; safeParse?: (data: Record<K, string>) => { success: boolean; error?: { flatten?: () => { fieldErrors: Partial<Record<K, string[]>> } }; }; _run?: ( data: Record<K, string>, config: unknown ) => { output: unknown; issues?: Array<{ path: (string \| number)[]; message: string }>; }; } \| ((data: Record<K, string>) => Partial<Record<K, string>>);` |  |
+| `ValidationSchema` | `type ValidationSchema<K extends string> = \| StandardSchema \| SafeParseSchema \| ((data: Record<K, string>) => Partial<Record<K, string>>);` |  |
 | `WcagLevel` | `type WcagLevel = "AAA" \| "AA" \| "AA-large" \| "fail";` |  |
 
 ### BackState
@@ -951,9 +961,10 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `arrays` | `{ [N in keyof A]: FieldArrayState<A[N]> }` | Repeatable row groups declared via `options.arrays`. |
 | `dirty` | `boolean` |  |
 | `valid` | `boolean` |  |
+| `error` | `string \| undefined` | The message of an issue that belongs to no field (a refinement without a `path`, or a key the form has no field for). Set by `validate()`, then kept current as fields change. Show it above the submit button. |
 | `submitting` | `boolean` |  |
 | `touch` | `(field: K) => void` | Mark a field as touched and run validation. |
-| `set` | `(field: K, value: string) => void` | Set field value and re-validate if touched. |
+| `set` | `(field: K, value: string) => void` | Set field value and re-validate every touched field. |
 | `validate` | `() => boolean` | Run full validation; returns true if all fields pass. |
 | `setErrors` | `(errors: Partial<Record<K, string>>, root?: ParentNode) => void` | Show the errors an API answered with, then focus the first invalid control inside `root` (default: the document). Keys that are no field are ignored. Editing a field clears its error; `validate()` forgets them all, so the next submit asks the server again. Enable the fields first: a disabled one takes no focus. |
 | `reset` | `() => void` | Reset to initial values and clear all errors/touched state. |
@@ -1131,7 +1142,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | Field | Type | Notes |
 |---|---|---|
 | `values` | `UrlValues<S>` | The values as the URL says, reactive. Back, forward, a reload and a shared link restore them. The object changes only when one of the schema's params does, so an effect reading it skips other navigations. |
-| `set` | `(patch: Partial<UrlValues<S>>) => void` | Change some values. Calls in the same tick become one navigation; a default leaves the URL. |
+| `set` | `(patch: Partial<UrlValues<S>>, options?: { replace?: boolean }) => void` | Change some values. Calls in the same tick become one navigation; a default leaves the URL. `replace` replaces the history entry whatever the params say (a correction, not a step to go back to). |
 | `field` | `(key: K) => { value: UrlValues<S>[K] }` | A text field's value (`<TextField bind:value={state.field("q").value}>`): kept locally, so no keystroke is lost while the URL follows; it takes the URL's value again on back or forward. |
 
 ### UseListStateOptions
