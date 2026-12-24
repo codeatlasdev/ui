@@ -12,7 +12,7 @@ import { theme } from "~/theme";
 	skipLink={false}
 >
 	<SiteDocsShell client:load sections={SECTIONS} active="theme" pathname={Astro.url.pathname}>
-		<h1 class="ca-sr-only">Theme Studio</h1>
+		<h1 id="page-title" class="ca-sr-only">Theme Studio</h1>
 		<ThemeStudio client:load sitePreset={theme.defaultPreset ?? "amber"} />
 	</SiteDocsShell>
 	<SiteFooter />

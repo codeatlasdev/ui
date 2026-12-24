@@ -4,11 +4,10 @@
   // Faces that ship with the operating system, each with its baseline at a different height in its line box.
   const FACES = [
     { value: 'sans', label: 'Sans', stack: 'system-ui, sans-serif' },
-    { value: 'serif', label: 'Serif', stack: 'Georgia, "Times New Roman", serif' },
     { value: 'mono', label: 'Mono', stack: 'ui-monospace, Menlo, monospace' },
     { value: 'round', label: 'Rounded', stack: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif' },
   ];
-  let face = $state('serif');
+  let face = $state('sans');
   let tab = $state('a');
   const stack = $derived(FACES.find((f) => f.value === face)?.stack ?? '');
 </script>

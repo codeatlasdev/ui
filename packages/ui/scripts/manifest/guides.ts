@@ -2,8 +2,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { walkFiles } from "../../src/cli/paths.ts";
-import { collectRecipes, type Recipe } from "../ai-entry.ts";
 import { demoSources, mdxToMarkdown } from "../mdx-to-markdown.ts";
+import { collectRecipes, type Recipe } from "../recipes.ts";
 import { DEMOS_DIR, DOCS_DIR } from "./paths.ts";
 
 export interface ManifestGuide {

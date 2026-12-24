@@ -10,6 +10,10 @@ import SelectionSrc from "~/demos/inputs/toggle-group/Selection.svelte?raw";
 import Variants from "~/demos/inputs/toggle-group/Variants.svelte";
 import VariantsSrc from "~/demos/inputs/toggle-group/Variants.svelte?raw";
 
+<Demo title="Single and multiple" description="type=&quot;single&quot; binds a string and can be cleared. type=&quot;multiple&quot; binds a string array. required keeps one item pressed." src={SelectionSrc}><Selection client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ToggleGroup } from "@codeatlasdev/ui";
@@ -25,7 +29,6 @@ import VariantsSrc from "~/demos/inputs/toggle-group/Variants.svelte?raw";
 
 In `single` mode the user can press the active item again to clear the selection, so `value` can be an empty string. Set `required` to keep a selection: pressing the active item does nothing and `onchange` stays silent, like a radio group (`multiple` keeps its last pressed item). Use [SegmentedControl](/docs/inputs/segmented-control/) when a required choice should look like a track with a sliding thumb. In `single` mode the group is one tab stop and arrow keys move focus (Home and End jump to the ends); in `multiple` mode each item stays in the tab order. Icon-only items need an `aria-label`.
 
-<Demo title="Single and multiple" description="type=&quot;single&quot; binds a string and can be cleared. type=&quot;multiple&quot; binds a string array. required keeps one item pressed." src={SelectionSrc}><Selection client:visible /></Demo>
 <Demo title="Variants and orientation" description="outlined and ghost variants, sizes, a disabled item and a vertical layout." src={VariantsSrc}><Variants client:visible /></Demo>
 
 ```svelte

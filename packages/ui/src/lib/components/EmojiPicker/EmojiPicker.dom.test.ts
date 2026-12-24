@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { q } from "../../../../tests/_helpers/dom";
-import { render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import {
+	checkA11y,
+	fill,
+	render,
+	until,
+} from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import EmojiPicker from "./EmojiPicker.svelte";
 
 // #1931: inside EmojiButton's popover the picker mounts while the panel scales in, so the box of a probe read through
@@ -79,5 +84,18 @@ describe("EmojiPicker row geometry", () => {
 		expect(header.style.getPropertyValue("--_emoji-h")).toBe("26px");
 		// the first cell row starts right under the 26px header
 		expect(row.style.getPropertyValue("--_emoji-y")).toBe("26px");
+	});
+});
+
+describe("EmojiPicker a11y", () => {
+	// A grid must own rows: while the data loads, and on a search with no match, there is none.
+	it("has no empty grid while loading or with no match", async () => {
+		const screen = render(EmojiPicker, { onpick: () => {}, recents: 0, locale: "en" });
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
+
+		await until(() => screen.container.querySelector(".ca-emoji__row"));
+		await fill(q<HTMLInputElement>(screen.container, "input"), "zzzzqqq");
+		await until(() => (screen.container.querySelector(".ca-emoji__row") ? undefined : true));
+		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 });

@@ -4,8 +4,8 @@
 	"spec": [
 		"`<AuthLayout logoName=\"Acme\" panelTone={tone}>` with `let tone = $state<'brand' | 'flat'>('flat')`",
 		"`panel` snippet holds `<p class=\"auth-quote__text\">Ship the boring parts in a day.</p>`",
-		"`<AuthCard title=\"Welcome back\" subtitle=\"Panel tone: {tone}\">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Close button",
-		"Opened by an outlined small Button inside an overlay with `position: fixed;` and `inset: 0;`"
+		"`<AuthCard title=\"Welcome back\" subtitle=\"Panel tone: {tone}\">` holds a `SegmentedControl` (Flat, Brand) bound to `tone` and a Button that opens or closes the full screen",
+		"`{#snippet page()}` is drawn in a `.window` box and, when opened, in an overlay with `position: fixed;` and `inset: 0;`"
 	],
 	"tags": ["auth-layout", "panel-tone", "flat", "gradient", "blobs", "sign-in"],
 	"shape": "wide",

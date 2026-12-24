@@ -22,3 +22,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'children
 Forwards other attributes to `<header>`.
 
 Parts: `ca-record-header` `ca-record-header__actions` `ca-record-header__heading` `ca-record-header__id` `ca-record-header__main` `ca-record-header__meta` `ca-record-header__title`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-record-header-main-basis`: `16rem`, flex of `.ca-record-header__main`
+
+Tokens: `--ca-record-header-main-basis`

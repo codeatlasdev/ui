@@ -22,7 +22,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-availability` `ca-availability__seg`
 
-Variables: `--ca-availability-height` `--ca-availability-share`
+Variables: `--ca-availability-share`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-availability-height`: `var(--ca-space-3)`, block-size of `.ca-availability`
 
 Data attributes: `data-status` (`degraded` `down` `gap` `up`)
 

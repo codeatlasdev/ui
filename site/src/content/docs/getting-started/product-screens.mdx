@@ -1,12 +1,12 @@
 ---
-title: Screen states and finish
+title: Loading, empty and error screens
 description: Recipes for the finish a product screen needs and a component library does not draw for you - the four states, grouped lists, errors for people, status panels, devices and pairing.
 group: Guides
 order: 59
 ---
 import { Callout } from "@codeatlasdev/ui";
 
-These recipes come from two product reviews of real apps (a phone app and a desktop settings screen). What the owner flagged was never a framework bug: a button floating loose, a banner over the content, an empty state that only informs, a number that scrolls sideways. Each section names the defect, the rule that fixed it and the components that already carry it. Nothing here is a new component: copy the snippet and keep the rule.
+These recipes come from two product reviews of real apps (a phone app and a desktop settings screen). None of the defects found was a framework bug. They were a button floating loose, a banner over the content, an empty state that only informs, a number that scrolls sideways. Each section names the defect, the rule that fixed it and the components that already carry it. Nothing here is a new component: copy the snippet and keep the rule.
 
 | I am building | Recipe | Main components |
 |---|---|---|
@@ -237,7 +237,7 @@ Rules:
 
 - Classify once (`offline`, `outdated`, `forbidden`, `timeout`, then a generic one) and keep the titles stable: a title is a promise the support page and the tests can name.
 - Keep the actions in one `wrap` row. Test the screen at 320 px with the text at 200 %: an action that leaves the screen is a defect.
-- The detector for raw server text in the UI is tracked in [#1290](https://github.com/codeatlasdev/ui/issues/1290).
+- The detector for raw server text in the UI is tracked in [issue](https://github.com/codeatlasdev/ui/issues/1290).
 
 ## Status panel
 
@@ -339,7 +339,7 @@ Rules:
 
 - Keep the placeholder and the content in one grid cell (`grid-area: 1 / 1`): the cell is as tall as the taller of the two at any text size.
 - `Skeleton` takes the shape of the content (`rows`, `variant`); a skeleton of another height is the defect to test for.
-- Tracked: [#1197](https://github.com/codeatlasdev/ui/issues/1197) for the `DataTable` skeleton.
+- Tracked: [issue](https://github.com/codeatlasdev/ui/issues/1197) for the `DataTable` skeleton.
 
 ## Ground
 
@@ -512,7 +512,7 @@ A `Collapsible` inside a card is `variant="flush"` (no box inside a box).
 
 The pairing card explains the whole flow: three numbered steps with the text the app really shows (download, open, scan), the code grouped as `012 345`, "Expires in m:ss" with a bar, "Waiting for your phone…", an expired state with "New code", an error with its cause, and, when the phone pairs, "Phone X is paired" while the new item appears in the live list. A collapsed "Didn't work?" holds the relay, keep-awake and VPN advice. The store links are one constant (`STORES`).
 
-The QR image and the countdown ring are tracked as [QrCode (#1136)](https://github.com/codeatlasdev/ui/issues/1136) and [CountdownRing (#1125)](https://github.com/codeatlasdev/ui/issues/1125); until they ship, show the QR your backend renders and the `Progress` bar below.
+The QR image and the countdown ring are tracked as [QrCode](https://github.com/codeatlasdev/ui/issues/1136) and [CountdownRing](https://github.com/codeatlasdev/ui/issues/1125); until they ship, show the QR your backend renders and the `Progress` bar below.
 
 ```svelte
 <script lang="ts">
@@ -598,6 +598,6 @@ The QR image and the countdown ring are tracked as [QrCode (#1136)](https://gith
 
 ## Testing the finish
 
-What caught these defects was a harness, not a look at each screen: every screen at 320 × 568, 360 × 640 and 393 × 852 with the text at 1× and 2×, failing on overflow; a frame probe that fails when a named part jumps; and a new test is accepted only after you have seen it fail with the bug put back. The detector package (empty strips, gutters, overlap, raw text, action hierarchy, layout shift with its source, focus after touch) is tracked in [#1290](https://github.com/codeatlasdev/ui/issues/1290). A consumer's test double of the kit is part of the same issue: until it ships, mock the components your screen renders, not the module.
+What caught these defects was a harness, not a look at each screen: every screen at 320 × 568, 360 × 640 and 393 × 852 with the text at 1× and 2×, failing on overflow; a frame probe that fails when a named part jumps; and a new test is accepted only after you have seen it fail with the bug put back. The detector package (empty strips, gutters, overlap, raw text, action hierarchy, layout shift with its source, focus after touch) is tracked in [issue](https://github.com/codeatlasdev/ui/issues/1290). A consumer's test double of the kit is part of the same issue: until it ships, mock the components your screen renders, not the module.
 
 See also: [App copy](/docs/getting-started/app-copy/), [Mobile](/docs/getting-started/mobile/), [Recipes](/docs/getting-started/recipes/), [EmptyState](/docs/layout/empty-state/), [AppShellLayout](/docs/layout/app-shell/).

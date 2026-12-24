@@ -63,6 +63,7 @@
   }: Props = $props();
 
   const t = useMessages(installPrompt);
+  const uid = $props.id();
 
   let deferred = $state<BeforeInstallPromptEvent | null>(null);
   let ios = $state(false);
@@ -75,11 +76,9 @@
   let offered = false;
   let allowed = false;
   let closed = false;
-  let shown = false;
 
   function reveal() {
-    if (!offered || !allowed || closed || shown) return;
-    shown = true;
+    if (!offered || !allowed || closed || !hidden) return;
     hidden = false;
     onevent?.({ type: 'shown' });
   }
@@ -183,10 +182,10 @@
 </script>
 
 {#if !hidden}
-  <section {...rest} class="ca-install {className}" aria-labelledby="ca-install-title">
+  <section {...rest} class="ca-install {className}" aria-labelledby="{uid}-title">
     <span class="ca-install__icon" aria-hidden="true"><Download size={20} stroke-width={2} /></span>
     <div class="ca-install__body">
-      <p class="ca-install__title" id="ca-install-title">{t().installPrompt.title}</p>
+      <p class="ca-install__title" id="{uid}-title">{t().installPrompt.title}</p>
       {#if ios}
         <InstallGuide env={iosEnv} />
       {:else}

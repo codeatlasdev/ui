@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { CommandPalette, Button, Kbd, type NavModule } from '@codeatlasdev/ui';
-  import { Keyboard, Home, Users, Settings, BarChart3, FileText, CreditCard } from '@lucide/svelte';
+  import { CommandPalette, Kbd, type NavModule } from '@codeatlasdev/ui';
+  import { Search, Home, Users, Settings, BarChart3, FileText, CreditCard } from '@lucide/svelte';
 
   let open = $state(false);
   let picked = $state('');
@@ -33,14 +33,16 @@
 
 <CommandPalette {modules} onNavigate={(path) => (picked = path)} bind:open />
 
-<Button variant="filled" onclick={() => (open = true)}>
-  {#snippet leading()}<Keyboard size={16} />{/snippet}
-  Open command palette
-</Button>
-<Kbd>⌘K</Kbd>
+<button type="button" class="search" onclick={() => (open = true)}>
+  <Search size={16} aria-hidden="true" />
+  <span>Open command palette</span>
+  <Kbd>⌘K</Kbd>
+</button>
 {#if picked}<span class="picked" aria-live="polite">Selected: <code>{picked}</code></span>{/if}
 
 <style>
+  .search { display: flex; align-items: center; gap: var(--ca-space-2); inline-size: 100%; max-inline-size: 24rem; margin-inline: auto; min-block-size: var(--ca-touch-target); padding-inline: var(--ca-space-4); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-pill); background: var(--ca-surface-base); color: var(--ca-text-secondary); font: inherit; cursor: pointer; }
+  .search span { flex: 1; text-align: start; }
   .picked { font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .picked code { font-family: var(--ca-font-mono); color: var(--ca-brand-text); }
 </style>

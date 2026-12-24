@@ -184,7 +184,7 @@
       border-radius: var(--ca-radius-lg);
       padding: var(--ca-space-4);
       inline-size: max-content;
-      max-inline-size: min(20rem, calc(100vw - var(--ca-space-8)));
+      max-inline-size: min(var(--ca-hovercard-content-max-width, 20rem), calc(100vw - var(--ca-space-8)));
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
       animation: ca-hovercard-in var(--ca-enter-fast) var(--ca-ease-decelerate);

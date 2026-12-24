@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { setContext, untrack } from 'svelte';
+  import { onMount, setContext, untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { controlled, fromDefaults, rounded, save, stored } from './layout-store.js';
@@ -62,10 +62,9 @@
   let specs = $state<PanelSpec[]>([]);
   /** The layout in use; `sizes` (the prop) mirrors it both ways. */
   let layout = $state<number[]>([]);
-  // Where each panel starts; stored layouts override it on first registration pass.
+  // Each panel's `defaultSize`.
   const initial = new Map<string, number>();
   let dragging = $state(false);
-
   // The px the panels share on the main axis (the group minus its handles): px limits are resolved against it.
   let extent = $state(0);
   function measure() {
@@ -118,6 +117,14 @@
     setLayout(controlled(untrack(() => sizes), next) ?? stored(persist, next) ?? fromDefaults(next.map((s) => initial.get(s.id) ?? NaN)));
   }
 
+  // Panels mount before the group: lay them out once all are in (one by one, the app's `sizes` were lost).
+  let mounted = false;
+  onMount(() => {
+    mounted = true;
+    seed(specs);
+  });
+  let rendered = 0; // Render order of the panels: the order of `sizes`.
+
   function emit() {
     const out = rounded(layout);
     onlayout?.(out);
@@ -131,14 +138,15 @@
     register(spec, start) {
       initial.set(spec.id, start);
       specs = [...specs, spec];
-      seed(specs);
+      if (mounted) seed(specs);
       return () => {
         specs = specs.filter((s) => s.id !== spec.id);
         initial.delete(spec.id);
         seed(specs);
       };
     },
-    size: (id) => layout[specs.findIndex((s) => s.id === id)] ?? 0,
+    start: (defaultSize) => untrack(() => sizes)?.[rendered++] ?? defaultSize,
+    size: (id) => layout[specs.findIndex((s) => s.id === id)],
     panelId: (i) => specs[i]?.id,
     panelDomId: (i) => {
       const id = specs[i]?.id;
@@ -171,7 +179,7 @@
   };
   setContext<SplitterContext>(SPLITTER_KEY, ctx);
 
-  // `dragging` is only a styling hook: no text selection while a handle holds the pointer.
+  // Only a styling hook: no text selection while a handle holds the pointer.
   export function setDragging(v: boolean) {
     dragging = v;
   }

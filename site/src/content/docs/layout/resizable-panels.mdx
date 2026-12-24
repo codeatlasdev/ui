@@ -11,6 +11,10 @@ import WorkspaceSrc from "~/demos/layout/resizable-panels/Workspace.svelte?raw";
 import Nested from "~/demos/layout/resizable-panels/Nested.svelte";
 import NestedSrc from "~/demos/layout/resizable-panels/Nested.svelte?raw";
 
+<Demo title="Two panels" description="Drag the line or focus it and press the arrow keys." src={WorkspaceSrc}><Workspace client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ResizableHandle, ResizablePanel, ResizablePanels } from "@codeatlasdev/ui";
@@ -25,7 +29,6 @@ import NestedSrc from "~/demos/layout/resizable-panels/Nested.svelte?raw";
 
 The replacement for `react-resizable-panels` / shadcn `Resizable`. Sizes are percentages of the group and always add up to 100; the group fills its container, so give the parent a height. Each `ResizableHandle` moves the boundary between its two neighbours only, and never past either panel's `minSize` / `maxSize`.
 
-<Demo title="Two panels" description="Drag the line or focus it and press the arrow keys." src={WorkspaceSrc}><Workspace client:visible /></Demo>
 <Demo title="Nested and saved" description="A vertical group inside a horizontal one; the layout is kept in localStorage." src={NestedSrc}><Nested client:visible /></Demo>
 
 ## Keyboard

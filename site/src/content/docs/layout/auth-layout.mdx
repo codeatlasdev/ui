@@ -1,6 +1,7 @@
 ---
 title: AuthLayout
 description: A two-column page for sign in, sign up and password reset, with AuthCard for the form.
+keywords: ["login layout", "sign in layout"]
 group: Layout
 order: 100
 ---
@@ -10,6 +11,10 @@ import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import FlatPanel from "~/demos/layout/auth-layout/FlatPanel.svelte";
 import FlatPanelSrc from "~/demos/layout/auth-layout/FlatPanel.svelte?raw";
+
+<Demo title="Flat panel" description="Opens a sign-in page with a flat panel; toggle Brand to see the gradient and blobs." src={FlatPanelSrc}><FlatPanel client:visible /></Demo>
+
+## Usage
 
 ```svelte
 <script>
@@ -75,8 +80,6 @@ The panel takes 44% of the row. `--ca-auth-panel-width`, on any ancestor, change
 :root { --ca-auth-panel-width: 50%; }
 ```
 
-<Demo title="Flat panel" description="Opens a sign-in page with a flat panel; toggle Brand to see the gradient and blobs." src={FlatPanelSrc}><FlatPanel client:visible /></Demo>
-
 ## Hero panel with a WebGL scene
 
 A branded login with a live globe or shader in the panel is the one place a decorative scene is the content, so it is worth a few rules. `panelBleed` gives the slot; `panelTone="none"` stops the kit from painting the brand gradient and the blobs under it (they would be rasterized and then covered); `SceneHost` from `@codeatlasdev/ui/scene` does the lazy part.
@@ -114,7 +117,7 @@ A branded login with a live globe or shader in the panel is the one place a deco
   { name: "panelSide", type: "'left' | 'right'", default: "'left'", description: "Which side the panel sits on." },
   { name: "panelTone", type: "'auto' | 'brand' | 'flat' | 'none'", default: "'auto'", description: "`brand` is the brand gradient with blobs; `flat` is a solid `--ca-auth-panel-bg` (default `--ca-surface-raised`) with no blobs; `none` paints nothing (transparent, no blobs, no hairline); `auto` is `flat` under the `flat` and `outlined` surface styles, `brand` otherwise." },
   { name: "panelBleed", type: "boolean", default: "false", description: "Fills the panel edge to edge with the `panel` snippet: no padding, no logo, no blobs. Sticky to the viewport height." },
-  { name: "panelHidden", type: "'md' | 'lg'", default: "'md'", description: "Width from which the panel shows: `md` 900px, `lg` 1200px. Below it only the form shows." },
+  { name: "panelHidden", type: "'expanded' | 'md' | 'lg'", default: "'md'", description: "Width from which the panel shows: `expanded` 840px, `md` 900px, `lg` 1200px. Below it only the form shows." },
   { name: "header", type: "Snippet", description: "Bar across the top of the form column (logo, language switcher, CTA). Sticky, honors the safe-area inset, and replaces the mobile brand strip." },
   { name: "align", type: "'center' | 'start'", default: "'center'", description: "Horizontal alignment of the form in its column." },
   { name: "children", type: "Snippet", description: "The form column, usually an AuthCard." },

@@ -20,4 +20,12 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-email-builder` `ca-email-builder__bar` `ca-email-builder__colors` `ca-email-builder__edit` `ca-email-builder__frame` `ca-email-builder__scroll` `ca-email-builder__title` `ca-email-builder__view`
 
-Variables: `--ca-email-h` `--ca-email-paper` `--ca-email-width`
+Variables: `--ca-email-h`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-email-builder-colors-column-min`: `10rem`, grid-template-columns of `.ca-email-builder__colors`
+- `--ca-email-paper`: `rgb(255 255 255)`, set on `.ca-email-builder__frame`
+- `--ca-email-width`: `600px`, set on `.ca-email-builder__frame`
+
+Tokens: `--ca-email-builder-colors-column-min`

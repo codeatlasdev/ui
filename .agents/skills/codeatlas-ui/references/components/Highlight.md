@@ -20,6 +20,9 @@ Parts: `ca-highlight` `ca-highlight--animated`
 
 Internal (may change in any release): `ca-highlight-sweep`
 
-Variables: `--ca-highlight-color` `--ca-highlight-pad`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-highlight-color`: `color-mix(in oklab, var(--ca-brand-main) 38%, transparent)`, background-image of `.ca-highlight`
+- `--ca-highlight-pad`: `0.12em`, set on `.ca-highlight`
 
 Tokens: `--ca-highlight-color`

@@ -15,7 +15,7 @@
     TextField,
     type DesignStyleId,
   } from '@codeatlasdev/ui';
-  import { AFTER, BEFORE, beforeCSS } from '~/lib/style-island';
+  import { AFTER, BEFORE } from '~/lib/style-scope';
   import type { ShowcaseId } from '~/data/styles/styles';
   import { onMount } from 'svelte';
 
@@ -68,10 +68,6 @@
     { name: 'Carla Dias', role: 'Viewer', status: 'Active' },
   ];
 </script>
-
-<svelte:head>
-  {@html `<style data-style-before>${beforeCSS()}</style>`}
-</svelte:head>
 
 <div class="sc" bind:this={root}>
   <div class="sc__bar">

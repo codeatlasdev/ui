@@ -58,3 +58,62 @@ export function headingId(path: string, title: string, demo = false): string {
 	}
 	return unique(page, base, false);
 }
+
+/**
+ * What a props table is called: four tables called "Props" on one page tell a reader nothing. Its id stays the one of
+ * "Props", which links on other pages point at.
+ */
+export function propsTitle(title: string | undefined, forNames: string | undefined): string {
+	if (title) return title;
+	const names = forNames?.split(/,\s*/) ?? [];
+	return names.length === 1 || names.length === 2 ? `${names.join(" and ")} props` : "Props";
+}
+
+/** A line of "On this page". */
+export interface TocEntry {
+	id: string;
+	text: string;
+	depth: 2 | 3;
+}
+
+/** A Markdown heading, a demo or a props table; a fence is matched whole, so what it shows is skipped. */
+const PLACES =
+	/^(`{3,}|~{3,})[\s\S]*?^\1|^#{1,6} .+$|<Demo\s[^>]*?\btitle="([^"]+)"|<Props\b((?:(?!rows=)[\s\S])*)rows=/gm;
+
+/**
+ * Everything the page shows under a title, in its order. The ids are drawn the way the page draws them: `startPage`,
+ * then `headingId` for each demo and table.
+ * @param headings the headings Astro found in the Markdown
+ */
+export function tocOf(
+	headings: readonly { slug: string; text: string; depth: number }[],
+	body: string
+): TocEntry[] {
+	const page = "toc";
+	startPage(
+		page,
+		headings.map((h) => h.slug),
+		body
+	);
+	const own = headings.values();
+	const out: TocEntry[] = [];
+	for (const [match, fence, demo, props] of body.matchAll(PLACES)) {
+		if (fence) continue;
+		if (demo !== undefined) {
+			out.push({ id: headingId(page, demo, true), text: demo.replaceAll("`", ""), depth: 2 });
+		} else if (props !== undefined) {
+			const attribute = (name: string) => new RegExp(`\\b${name}="([^"]+)"`).exec(props)?.[1];
+			const title = attribute("title");
+			out.push({
+				id: headingId(page, title ?? "Props"),
+				text: propsTitle(title, attribute("for")),
+				depth: 2,
+			});
+		} else if (match) {
+			const { value: h } = own.next();
+			if (h?.depth === 2 || h?.depth === 3) out.push({ id: h.slug, text: h.text, depth: h.depth });
+		}
+	}
+	pages.delete(page);
+	return out;
+}

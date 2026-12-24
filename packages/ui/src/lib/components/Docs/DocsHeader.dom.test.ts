@@ -4,6 +4,8 @@ import { createRawSnippet } from "svelte";
 import {
 	checkA11y,
 	click,
+	fill,
+	press,
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
@@ -86,5 +88,82 @@ describe("DocsHeader on a phone (#2779)", () => {
 		]);
 		await until(() => shown.length > 0);
 		expect(shown).toEqual([{ href: "/docs/", open: true }]);
+	});
+});
+
+const coarse = (real: typeof window.matchMedia) => (q: string) =>
+	q === "(pointer: coarse)" ? ({ matches: true } as MediaQueryList) : real(q);
+
+describe("DocsHeader search, after it closes or picks", () => {
+	const realMatchMedia = window.matchMedia;
+	afterEach(() => {
+		window.matchMedia = realMatchMedia;
+		sessionStorage.clear();
+		history.replaceState(null, "", "/");
+	});
+
+	for (const [how, press] of [
+		["a tap", true],
+		["a key", false],
+	] as const) {
+		it(`gives focus back to the button on touch, opened by ${how}`, async () => {
+			window.matchMedia = coarse(realMatchMedia);
+			header();
+			const button = document.querySelector<HTMLElement>(".ca-docs-search-icon");
+			if (!button) throw new Error("no search button");
+			if (press) button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+			else button.focus();
+			await click(button);
+			await until(() => document.querySelector("dialog[open]") !== null);
+			await click(document.querySelector(".ca-docs-search__cancel") as HTMLElement);
+			await until(() => document.querySelector("dialog[open]") === null);
+			expect(document.activeElement).toBe(button);
+		});
+	}
+
+	const target = () => {
+		const main = document.createElement("main");
+		main.id = "main";
+		main.innerHTML = '<h2 id="dark">Dark</h2>';
+		document.body.append(main);
+		return main;
+	};
+
+	it("focuses the section picked, once the app has navigated to it", async () => {
+		const main = target();
+		const { getAllByRole } = render(DocsHeader, {
+			sections,
+			pathname: "/",
+			searchIndex: [
+				{
+					href: "/docs/",
+					title: "Colors",
+					section: "Guide",
+					description: "",
+					headings: [{ id: "dark", text: "Dark" }],
+					text: "",
+				},
+			],
+			onnavigate: (href: string) => setTimeout(() => history.pushState(null, "", href), 30),
+			brand: createRawSnippet(() => ({ render: () => "<span>Acme</span>" })),
+		});
+		await click(getAllByRole("button", { name: /search/i })[0] as HTMLElement);
+		const input = await until(() => document.querySelector<HTMLInputElement>('[role="combobox"]'));
+		await fill(input, "dark");
+		await press(input, "ArrowDown");
+		await press(input, "Enter");
+		await until(() => document.activeElement?.id === "dark");
+		expect(location.hash).toBe("#dark");
+		main.remove();
+	});
+
+	it("focuses the main content of the page a pick loaded", async () => {
+		const main = target();
+		history.replaceState(null, "", "/docs/");
+		sessionStorage.setItem("ca-docs-search", "/docs/");
+		header();
+		await until(() => document.activeElement === main);
+		expect(document.activeElement).toBe(main);
+		main.remove();
 	});
 });

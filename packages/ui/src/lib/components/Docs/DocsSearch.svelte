@@ -6,8 +6,9 @@
   import { docs } from '../../i18n/groups/docs.js';
   import { createIds, createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
-  import { CornerDownLeft, FileText, Hash, Search } from '@lucide/svelte';
+  import { Search } from '@lucide/svelte';
   import Kbd from '../Kbd/Kbd.svelte';
+  import DocsSearchRow from './DocsSearchRow.svelte';
   import '../Dialog/dialog.css';
   import { searchDocs, type DocsSearchResult } from './search.js';
   import type { DocsSearchEntry } from './types.js';
@@ -146,37 +147,7 @@
           {#if results.length}
             <ul id="ca-docs-search-results" class="ca-docs-search__results" role="listbox" aria-label={t().docs.search.results}>
               {#each results as r, i (r.href)}
-                <!-- The combobox input drives the list (aria-activedescendant). The option is a real link,
-                     so middle-click / Ctrl-click / copy link work; plain clicks route through `onselect`.
-                     Hover follows the pointer on `mousemove`, not `mouseenter`: a row that merely appears or
-                     slides under a stationary pointer (results render, dialog animates in) fires mouseenter
-                     and would steal the keyboard selection. -->
-                <li role="none">
-                  <a
-                    href={r.href}
-                    role="option"
-                    tabindex="-1"
-                    id="ca-docs-search-opt-{i}"
-                    aria-selected={i === selected}
-                    class={['ca-docs-search__result', { 'ca-docs-search__result--on': i === selected }]}
-                    data-highlighted={i === selected ? '' : undefined}
-                    onmousemove={() => (selected = i)}
-                    onclick={(e) => {
-                      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                      e.preventDefault();
-                      go(r);
-                    }}
-                  >
-                    <span class="ca-docs-search__icon">
-                      {#if r.kind === 'page'}<FileText size={16} />{:else}<Hash size={16} />{/if}
-                    </span>
-                    <span class="ca-docs-search__text">
-                      <span class="ca-docs-search__title">{r.title}</span>
-                      <span class="ca-docs-search__context">{r.context}</span>
-                    </span>
-                    {#if i === selected}<span class="ca-docs-search__enter"><CornerDownLeft size={14} /></span>{/if}
-                  </a>
-                </li>
+                <DocsSearchRow result={r} id="ca-docs-search-opt-{i}" active={i === selected} onpoint={() => (selected = i)} onpick={() => go(r)} />
               {/each}
             </ul>
           {:else}
@@ -283,45 +254,6 @@
       list-style: none;
     }
 
-    .ca-docs-search__result {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-3);
-      min-height: var(--ca-space-12);
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      color: var(--ca-text-primary);
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .ca-docs-search__result--on {
-      background: color-mix(in oklab, var(--ca-brand-main) 12%, transparent);
-    }
-
-    .ca-docs-search__icon { display: flex; color: var(--ca-text-hint); }
-    .ca-docs-search__result--on .ca-docs-search__icon,
-    .ca-docs-search__enter { color: var(--ca-brand-text); }
-    .ca-docs-search__enter { display: none; }
-
-    .ca-docs-search__text {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .ca-docs-search__title {
-      font-size: var(--ca-font-size-body2);
-      font-weight: var(--ca-font-weight-medium);
-      overflow-wrap: anywhere;
-    }
-
-    .ca-docs-search__context {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-
     .ca-docs-search__empty {
       margin: 0;
       padding: var(--ca-space-8) var(--ca-space-4);
@@ -334,11 +266,11 @@
     @media (min-width: 900px) {
       :global(dialog.ca-docs-search) {
         inset: auto;
-        top: 14vh;
+        top: var(--ca-docs-search-top, 14vh);
         left: 50%;
         height: auto;
-        width: min(40rem, calc(100vw - var(--ca-space-8)));
-        max-height: min(calc(var(--ca-vh) * 0.7), 32rem);
+        width: min(var(--ca-docs-search-width, 40rem), calc(100vw - var(--ca-space-8)));
+        max-height: min(calc(var(--ca-vh) * 0.7), var(--ca-docs-search-max-height, 32rem));
         border: var(--ca-border-width) solid var(--ca-outline-subtle);
         border-radius: var(--ca-radius-xl);
         box-shadow: var(--ca-shadow-xl);
@@ -357,8 +289,6 @@
       .ca-docs-search__bar { padding: var(--ca-space-1-5) var(--ca-space-3) var(--ca-space-1-5) var(--ca-space-4); }
       :global(.ca-docs-search__cancel) { display: none; }
       .ca-docs-search__esc { display: block; }
-      .ca-docs-search__result { min-height: var(--ca-touch-target); }
-      .ca-docs-search__enter { display: flex; }
       .ca-docs-search__body { padding-bottom: var(--ca-space-2); }
     }
 

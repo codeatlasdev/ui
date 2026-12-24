@@ -19,3 +19,7 @@ Forwards other attributes to `<section>`.
 Parts: `ca-help-offer` `ca-help-offer__actions` `ca-help-offer__text`
 
 Internal (may change in any release): `ca-help-in`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-help-width`: `22rem`, max-inline-size of `.ca-help-offer`

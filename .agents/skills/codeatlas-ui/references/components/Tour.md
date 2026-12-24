@@ -14,7 +14,9 @@ The installed package outranks this file: `get_component("Tour")` (MCP) answers 
 
 Parts: `ca-tour` `ca-tour__actions` `ca-tour__body` `ca-tour__foot` `ca-tour__head` `ca-tour__progress` `ca-tour__title`
 
-Variables: `--ca-tour-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-tour-width`: `20rem`, inline-size of `.ca-tour`
 
 Data attributes: `data-ca-tour-target`
 

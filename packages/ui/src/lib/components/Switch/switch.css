@@ -8,7 +8,7 @@
       --_track-w: var(--ca-switch-track-width, calc(var(--ca-space-10) + var(--ca-space-1)));
       --_track-h: var(--ca-switch-track-height, var(--ca-space-6));
       --_pad: var(--ca-switch-padding, var(--ca-space-0-5));
-      --_bw: var(--ca-switch-border-width, 0px);
+      --_bw: var(--ca-switch-border-width, var(--ca-border-width));
       --_thumb: var(--ca-switch-thumb-size, calc(var(--_track-h) - 2 * (var(--_pad) + var(--_bw))));
       box-sizing: border-box;
       display: inline-flex;
@@ -16,12 +16,15 @@
       width: var(--_track-w);
       height: var(--_track-h);
       border-radius: var(--ca-radius-pill);
-      background: var(--ca-outline-default);
-      border: var(--_bw) solid var(--ca-switch-border-color, transparent);
+      /* Off: the well and the 3:1 line of the choice controls, with a grey thumb. On: filled, a light thumb. */
+      background: var(--ca-field-bg);
+      border: var(--_bw) solid var(--ca-switch-border-color, var(--ca-edge-boundary));
       cursor: pointer;
       padding: var(--_pad);
       flex-shrink: 0;
-      transition: background var(--ca-paint-fast) var(--ca-ease-standard);
+      transition:
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        border-color var(--ca-paint-fast) var(--ca-ease-standard);
       position: relative;
     }
 
@@ -30,23 +33,23 @@
       --_track-w: var(--ca-switch-sm-track-width, var(--ca-space-8));
       --_track-h: var(--ca-switch-sm-track-height, var(--ca-space-5));
       --_pad: var(--ca-switch-sm-padding, var(--ca-space-0-5));
-      --_bw: var(--ca-switch-border-width, 1px);
       --_thumb: var(--ca-switch-sm-thumb-size, calc(var(--_track-h) - 2 * (var(--_pad) + var(--_bw))));
     }
 
     .ca-switch[data-state='checked'] {
       background: var(--ca-switch-on-bg, var(--ca-state-indicator));
+      border-color: var(--ca-switch-border-color, transparent);
     }
 
     /* Disabled from tokens, not opacity: track and thumb keep a defined contrast. */
     .ca-switch[data-disabled] {
       cursor: not-allowed;
       background: var(--ca-action-disabled-bg);
-      box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-default);
+      border-color: var(--ca-outline-default);
     }
     .ca-switch[data-disabled][data-state='checked'] {
       background: var(--ca-text-disabled);
-      box-shadow: none;
+      border-color: transparent;
     }
 
     .ca-switch__input {
@@ -58,15 +61,38 @@
       width: var(--_thumb);
       height: var(--_thumb);
       border-radius: 50%;
-      background: var(--ca-switch-thumb-bg, oklch(1 0 0));
+      background: var(--ca-switch-thumb-bg, var(--ca-outline-control));
       box-shadow: var(--ca-switch-thumb-shadow, var(--ca-shadow-sm));
-      transition: transform var(--ca-duration-fast) var(--ca-ease-spring);
+      transition:
+        transform var(--ca-duration-fast) var(--ca-ease-spring),
+        scale var(--ca-duration-press) var(--ca-ease-standard),
+        background var(--ca-paint-fast) var(--ca-ease-standard);
       transform: translateX(0);
       flex-shrink: 0;
       pointer-events: none;
     }
 
     .ca-switch[data-state='checked'] .ca-switch__thumb {
+      background: var(--ca-switch-thumb-bg, var(--ca-focus-ring-contrast));
       transform: translateX(calc(var(--_track-w) - var(--_thumb) - 2 * (var(--_pad) + var(--_bw))));
+    }
+
+    .ca-switch[data-disabled] .ca-switch__thumb { background: var(--ca-switch-thumb-bg, var(--ca-text-disabled)); }
+    .ca-switch[data-disabled][data-state='checked'] .ca-switch__thumb { background: var(--ca-switch-thumb-bg, var(--ca-surface-raised)); }
+
+    :where(.ca-switch-wrapper, .ca-switch):active .ca-switch:not([data-disabled]) .ca-switch__thumb,
+    .ca-switch:not([data-disabled]):active .ca-switch__thumb { scale: 1.12; }
+
+    @media (pointer: coarse) {
+      .ca-switch-wrapper { min-height: var(--ca-touch-target); }
+    }
+
+    @media (forced-colors: active) {
+      .ca-switch { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+      .ca-switch .ca-switch__thumb { background: CanvasText; }
+      .ca-switch[data-state='checked'] { border-color: Highlight; background: Highlight; }
+      .ca-switch[data-state='checked'] .ca-switch__thumb { background: HighlightText; }
+      .ca-switch[data-disabled] { border-color: GrayText; }
+      .ca-switch[data-disabled] .ca-switch__thumb { background: GrayText; }
     }
 }

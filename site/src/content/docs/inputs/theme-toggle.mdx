@@ -8,6 +8,10 @@ import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/inputs/theme-toggle/Basic.svelte";
 import BasicSrc from "~/demos/inputs/theme-toggle/Basic.svelte?raw";
 
+<Demo title="Basic" description="Click it: the whole site flips between light and dark." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ThemeToggle } from "@codeatlasdev/ui";
@@ -17,8 +21,6 @@ import BasicSrc from "~/demos/inputs/theme-toggle/Basic.svelte?raw";
 ```
 
 The toggle reads and writes the `colorScheme` store, so call `colorScheme.init()` once in your root layout. The choice is saved to localStorage and applied before first paint by the theme script. The default name is localized.
-
-<Demo title="Basic" description="Click it: the whole site flips between light and dark." src={BasicSrc}><Basic client:visible /></Demo>
 
 <Props rows={[
   { name: "label", type: "string", default: "'Toggle color scheme' (localized)", description: "Accessible name and tooltip." },

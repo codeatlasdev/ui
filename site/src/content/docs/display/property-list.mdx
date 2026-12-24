@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Panel from "~/demos/display/property-list/Panel.svelte";
 import PanelSrc from "~/demos/display/property-list/Panel.svelte?raw";
 
+<Demo title="Deal panel" description="Click a value to edit it: Stage opens a popover, Amount and Owner edit in the row (Enter saves, Esc cancels), Email is empty and invites. Hover Owner for the copy action." src={PanelSrc}><Panel client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { PropertyList, PropertyRow, Select } from "@codeatlasdev/ui";
@@ -24,8 +28,6 @@ import PanelSrc from "~/demos/display/property-list/Panel.svelte?raw";
 ```
 
 A side panel or drawer that shows a record is a list of properties, not a form. `PropertyList` is the section (title, count, optional collapse) and `PropertyRow` one property: the label on the left (about 35%, one line), the value on the right, no form box at rest. A 340px panel with seven properties fits without scrolling.
-
-<Demo title="Deal panel" description="Click a value to edit it: Stage opens a popover, Amount and Owner edit in the row (Enter saves, Esc cancels), Email is empty and invites. Hover Owner for the copy action." src={PanelSrc}><Panel client:visible /></Demo>
 
 ## Facts
 

@@ -44,7 +44,7 @@ A screen is every state it can be in, not the one in the mock. Walk this list it
 | Saved | A message that says what happened, then goes away | `toast.success` with one `Toaster` |
 | Save failed | The error stays, the input is kept, the next step is named | `Alert`, `FormErrorSummary` |
 | Validation | A message under the field, and a summary above a long form | `TextField error`, `FormErrorSummary` |
-| Leaving with unsaved changes | Ask, with Save, Discard and Stay | `DirtyGuardDialog` |
+| Leaving with unsaved changes | Ask before the edits are lost, with Keep editing and Discard | `<UnsavedGuard when={dirty}>` from `@codeatlasdev/ui/kit` (SvelteKit); by hand, `createDirtyGuard` and `DirtyGuardDialog` |
 | A destructive action | Ask in words that name the thing; offer undo when it can be undone | `AlertDialog`, `undoable` |
 | Work that runs after you leave | Where to see it, and when it is done | `toast`, `Progress` |
 

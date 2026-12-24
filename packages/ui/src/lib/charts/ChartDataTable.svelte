@@ -9,18 +9,21 @@
 	const all = $derived(table.total ?? 0);
 </script>
 
-<table class="ca-sr-only">
-	<caption>{all > table.rows.length ? msg().charts.firstRows(name, table.rows.length, all) : name}</caption>
-	<thead>
-		<tr>{#each table.head as h, i (i)}<th scope="col">{h}</th>{/each}</tr>
-	</thead>
-	<tbody>
-		{#each table.rows as row, r (r)}
-			<tr>
-				{#each row as cell, c (c)}
-					{#if c === 0}<th scope="row">{cell}</th>{:else}<td>{cell}</td>{/if}
-				{/each}
-			</tr>
-		{/each}
-	</tbody>
-</table>
+<!-- A table grows to its content whatever width it is given, so the hidden 1px box is around it. -->
+<div class="ca-sr-only">
+	<table>
+		<caption>{all > table.rows.length ? msg().charts.firstRows(name, table.rows.length, all) : name}</caption>
+		<thead>
+			<tr>{#each table.head as h, i (i)}<th scope="col">{h}</th>{/each}</tr>
+		</thead>
+		<tbody>
+			{#each table.rows as row, r (r)}
+				<tr>
+					{#each row as cell, c (c)}
+						{#if c === 0}<th scope="row">{cell}</th>{:else}<td>{cell}</td>{/if}
+					{/each}
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>

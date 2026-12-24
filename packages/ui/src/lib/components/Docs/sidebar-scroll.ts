@@ -1,12 +1,23 @@
 /**
- * Docs sidebar position across page loads. On a static docs site every link loads a new document,
- * so DocsShell saves the sidebar scroll before leaving and restores it on the next page.
+ * Docs sidebar position and open groups across page loads. On a static docs site every link loads a
+ * new document, so DocsShell saves the sidebar scroll before leaving, DocsNav saves its open groups,
+ * and both are restored on the next page.
  *
  * `restoreSidebar` is also inlined right after the sidebar markup (see `sidebarScript`), so the
  * position is back before the first paint instead of jumping on hydration. Keep it self-contained:
  * no imports, no references outside its body.
  */
 export function restoreSidebar(aside: HTMLElement, key: string): void {
+	// Folds first: they change the height the saved position is measured in.
+	try {
+		const nav = aside.querySelector("[data-ca-folds]");
+		const kept = nav && sessionStorage.getItem(nav.getAttribute("data-ca-folds") as string);
+		if (kept) {
+			const open: string[] = JSON.parse(kept);
+			for (const fold of (nav as Element).querySelectorAll("details"))
+				if (open.includes(fold.getAttribute("data-ca-group") as string)) fold.open = true;
+		}
+	} catch {}
 	try {
 		const saved = sessionStorage.getItem(key);
 		// Not on a sidebar the inline script (or the reader) already moved.
@@ -26,6 +37,28 @@ export function saveSidebar(aside: HTMLElement, key: string): void {
 	try {
 		sessionStorage.setItem(key, String(Math.round(aside.scrollTop)));
 	} catch {}
+}
+
+/** The groups left open under `key`, else `fallback`: the server (Node has its own `sessionStorage`), private mode. */
+export function readFolds(key: string, fallback: string[]): string[] {
+	if (typeof window === "undefined") return fallback;
+	try {
+		const kept = sessionStorage.getItem(key);
+		return kept ? JSON.parse(kept) : fallback;
+	} catch {
+		return fallback;
+	}
+}
+
+/** Saves the groups `nav` shows open, and returns them. */
+export function saveFolds(nav: Element, key: string): string[] {
+	const open = [...nav.querySelectorAll("details[open]")].map(
+		(fold) => fold.getAttribute("data-ca-group") as string
+	);
+	try {
+		sessionStorage.setItem(key, JSON.stringify(open));
+	} catch {}
+	return open;
 }
 
 /**

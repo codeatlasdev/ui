@@ -20,6 +20,15 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-nav-item` `ca-nav-item--active` `ca-nav-item--grip` `ca-nav-item__actions` `ca-nav-item__badge` `ca-nav-item__color` `ca-nav-item__count` `ca-nav-item__dot` `ca-nav-item__grip` `ca-nav-item__icon` `ca-nav-item__label` `ca-nav-item__leading` `ca-nav-item__link` `ca-nav-item__pip`
 
-Variables: `--ca-calm` `--ca-nav-brand` `--ca-nav-color` `--ca-semantic-warning-fill`
+Variables: `--ca-nav-color`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, box-shadow of `.ca-nav-item--active`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, box-shadow of `.ca-nav-item--active`
+- `--ca-nav-item-icon-opacity`: `0.65`, opacity of `.ca-nav-item__icon`
+- `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, background of `.ca-nav-item__badge[data-tone='warning']`
 
 Data attributes: `data-tone` (`error` `neutral` `warning`)
+
+Tokens: `--ca-nav-item-icon-opacity`

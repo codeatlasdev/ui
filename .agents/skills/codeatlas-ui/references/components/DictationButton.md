@@ -19,4 +19,11 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-dictation` `ca-dictation__error`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-dictation-error-max-screen-width`: `70vw`, max-inline-size of `.ca-dictation__error`
+- `--ca-dictation-error-max-width`: `16rem`, max-inline-size of `.ca-dictation__error`
+
 Data attributes: `data-listening`
+
+Tokens: `--ca-dictation-error-max-screen-width` `--ca-dictation-error-max-width`

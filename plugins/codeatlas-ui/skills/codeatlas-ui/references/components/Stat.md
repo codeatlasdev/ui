@@ -37,7 +37,15 @@ Parts: `ca-stat` `ca-stat__hint` `ca-stat__label` `ca-stat__trend` `ca-stat__uni
 
 Internal (may change in any release): `ca-x-stat-compact` `ca-x-stat-full` `ca-x-stat-label-end` `ca-x-stat-link` `ca-x-stat-retry`
 
-Variables: `--ca-stat-gap` `--ca-stat-label-size` `--ca-stat-label-weight` `--ca-stat-value-font` `--ca-stat-value-line-height` `--ca-stat-value-size` `--ca-stat-value-weight`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-stat-gap`: `var(--ca-space-1-5)`, gap of `.ca-stat`
+- `--ca-stat-label-size`: `var(--ca-font-size-micro)`, font-size of `.ca-stat__label`
+- `--ca-stat-label-weight`: `var(--ca-font-weight-semibold)`, font-weight of `.ca-stat__label`
+- `--ca-stat-value-font`: `var(--ca-font-display)`, font-family of `.ca-stat__value`
+- `--ca-stat-value-line-height`: `1`, line-height of `.ca-stat__value`
+- `--ca-stat-value-size`: `var(--ca-font-size-h5)`, set on `.ca-stat[data-size='sm']`
+- `--ca-stat-value-weight`: `var(--ca-font-weight-heading)`, font-weight of `.ca-stat__value`
 
 Data attributes: `data-align` (`center`), `data-compact`, `data-empty`, `data-error`, `data-label-case` (`sentence`), `data-label-placement` (`below`), `data-size` (`lg` `md` `sm`), `data-tone` (`bad` `good` `neutral`), `data-value-font` (`sans`)
 

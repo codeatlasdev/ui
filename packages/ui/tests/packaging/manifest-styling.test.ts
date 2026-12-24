@@ -73,3 +73,17 @@ describe("component variables (#1891)", () => {
 		]);
 	});
 });
+
+describe("what a component variable is", () => {
+	it("gives its default and where it applies, fallback or declared", () => {
+		const src = `<script>const w = { sm: "var(--ca-g-sm-width, 24rem)" };</script><style>
+			.ca-g { --ca-g-gap: var(--ca-space-2); }
+			@media (pointer: coarse) { .ca-g__row:hover, .x { max-width: var(--ca-g-max-width, min(20rem, 90vw)); } }
+		</style>`;
+		expect(extractStyling(componentCss(src, dir), src).about).toEqual({
+			"--ca-g-gap": "`var(--ca-space-2)`, set on `.ca-g`",
+			"--ca-g-max-width": "`min(20rem, 90vw)`, max-width of `.ca-g__row:hover`",
+			"--ca-g-sm-width": "`24rem`, set from a prop",
+		});
+	});
+});

@@ -109,7 +109,7 @@
       animation: none;
     }
     @media (prefers-reduced-motion: reduce) {
-      .ca-skeleton { opacity: 0.5; }
+      .ca-skeleton { opacity: var(--ca-skeleton-opacity, 0.5); }
       .ca-skeleton::after { animation: none; }
       :global(:is([data-style='flat'], [data-style='solid'], [data-style='outlined'], :root:not([data-style]))) .ca-skeleton { animation: none; }
     }

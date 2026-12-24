@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { SegmentedControl, Select, SliderField } from '@codeatlasdev/ui';
+  import { Accordion, AccordionItem, Select, SliderField } from '@codeatlasdev/ui';
   import { DESIGN_STYLES, type DesignStyleId, type SurfaceStyle } from '../engine';
+  import Tiles from '../shell/Tiles.svelte';
   import type { StudioState } from '../studio-state';
   import { ELEVATIONS, opts, PAPERS, SURFACE_STYLES } from './controls-model';
 
@@ -11,134 +12,50 @@
   let { theme, patch }: Props = $props();
 
   const baseOptions = Object.values(DESIGN_STYLES).map((d) => ({ value: d.id, label: d.label }));
-
-  // Roving tabindex radiogroup: one tab stop, arrows move and select.
-  let group = $state<HTMLElement>();
-  function onkeydown(e: KeyboardEvent) {
-    const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    const i = SURFACE_STYLES.findIndex((s) => s.id === theme.surface);
-    let next = i;
-    if (e.key in keys) next = (i + keys[e.key] + SURFACE_STYLES.length) % SURFACE_STYLES.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = SURFACE_STYLES.length - 1;
-    else return;
-    e.preventDefault();
-    patch({ surface: SURFACE_STYLES[next].id as SurfaceStyle });
-    group?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
-  }
+  const materials = SURFACE_STYLES.map((s) => ({ value: s.id, label: s.label }));
+  const LOOK = [{ value: 'soft', label: 'Soft' }, { value: 'outlined', label: 'Outlined' }];
+  const DEPTH = ELEVATIONS.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 </script>
 
 <div class="ts-stack">
-  <div class="ts-field">
-    <span class="ts-label" id="ts-material-label">Surface material</span>
-    <!-- svelte-ignore a11y_interactive_supports_focus -->
-    <div
-      bind:this={group}
-      class="ts-tiles"
-      role="radiogroup"
-      aria-labelledby="ts-material-label"
-      tabindex="-1"
-      {onkeydown}
-    >
-      {#each SURFACE_STYLES as s (s.id)}
-        {@const on = theme.surface === s.id}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={on}
-          tabindex={on ? 0 : -1}
-          class="ts-tile"
-          onclick={() => patch({ surface: s.id as SurfaceStyle })}
-        >
-          <span class="ts-thumb" data-style={s.id} data-preset={theme.preset} aria-hidden="true">
-            <span class="ts-thumb__card" data-ca-blur="regular"></span>
-          </span>
-          <span class="ts-tile__name">{s.label}</span>
-        </button>
-      {/each}
-    </div>
-  </div>
+  <Tiles label="Material" items={materials} value={theme.surface} onchange={(v) => patch({ surface: v as SurfaceStyle })} min="5rem">
+    {#snippet sample(m)}
+      <!-- Its own scope: [data-style] redefines the --ca-mat-* tokens, so the library paints the mini card. -->
+      <span class="ts-thumb" data-style={m.value} data-preset={theme.preset}><span class="ts-thumb__card" data-ca-blur="regular"></span></span>
+    {/snippet}
+  </Tiles>
+  <Tiles label="Edges" items={LOOK} value={theme.look ?? 'outlined'} onchange={(v) => patch({ look: v === 'soft' ? 'soft' : undefined })} min="6rem">
+    {#snippet sample(l)}<span class="ts-edge" data-edge={l.value}></span>{/snippet}
+  </Tiles>
+  <Tiles label="Depth" items={DEPTH} value={theme.elevation} onchange={(v) => patch({ elevation: v as StudioState['elevation'] })}>
+    {#snippet sample(d)}<span class="ts-depth" data-depth={d.value}></span>{/snippet}
+  </Tiles>
 
-  <Select
-    label="Design style"
-    description="The recipe your edits sit on."
-    options={baseOptions}
-    value={theme.base}
-    onchange={(v) => patch({ base: v as DesignStyleId })}
-  />
-
-  <div class="ts-field">
-    <span class="ts-label">Elevation</span>
-    <SegmentedControl
-      aria-label="Elevation"
-      fullWidth
-      size="sm"
-      items={ELEVATIONS.map((value) => ({ value, label: value }))}
-      value={theme.elevation}
-      onchange={(v) => patch({ elevation: v as StudioState['elevation'] })}
-    />
-  </div>
-
-  <Select
-    label="Paper"
-    options={opts(PAPERS)}
-    value={theme.paper}
-    onchange={(v) => patch({ paper: v as StudioState['paper'] })}
-  />
-
-  <SliderField
-    label="Noise"
-    min={0}
-    max={0.12}
-    step={0.01}
-    value={theme.noise}
-    onchange={(v) => patch({ noise: v }, 'noise')}
-  />
+  <Accordion type="single">
+    <AccordionItem value="fine" title="Design style and paper">
+      <div class="ts-stack">
+        <!-- A recipe draws its own edges, so choosing one starts without the soft look. -->
+        <Select
+          label="Design style"
+          description="The recipe your edits sit on."
+          options={baseOptions}
+          value={theme.base}
+          onchange={(v) => patch({ base: v as DesignStyleId, look: v === 'default' ? 'soft' : undefined })}
+        />
+        <Select label="Paper" options={opts(PAPERS)} value={theme.paper} onchange={(v) => patch({ paper: v as StudioState['paper'] })} />
+        <SliderField label="Noise" min={0} max={0.12} step={0.01} value={theme.noise} onchange={(v) => patch({ noise: v }, 'noise')} />
+      </div>
+    </AccordionItem>
+  </Accordion>
 </div>
 
 <style>
-  .ts-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-    gap: var(--ca-space-2);
-  }
-  .ts-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--ca-space-1);
-    min-width: 0;
-    min-height: var(--ca-touch-target);
-    padding: var(--ca-space-1);
-    background: transparent;
-    border: 0;
-    border-radius: var(--ca-radius-md);
-    box-shadow: inset 0 0 0 1px var(--ca-outline-subtle);
-    color: var(--ca-text-secondary);
-    font: inherit;
-    font-size: var(--ca-font-size-caption);
-    cursor: pointer;
-  }
-  .ts-tile[aria-checked='true'] {
-    box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-main);
-    color: var(--ca-text-primary);
-  }
-  .ts-tile:focus-visible {
-    outline: var(--ca-border-width-focus) solid var(--ca-focus-ring);
-    outline-offset: var(--ca-focus-ring-offset);
-  }
-  .ts-tile__name {
-    text-align: center;
-  }
-  /* The thumbnail is its own scope: [data-style] there redefines the --ca-mat-* tokens, so the
-     mini card is painted by the library's material CSS, not by this file. */
   .ts-thumb {
     display: grid;
     place-items: center;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--ca-radius-sm);
+    inline-size: 100%;
+    block-size: 100%;
     background: linear-gradient(135deg, var(--ca-brand-main), var(--ca-surface-sunken));
-    overflow: hidden;
   }
   .ts-thumb__card {
     inline-size: 60%;
@@ -147,4 +64,15 @@
     background: var(--ca-mat-regular-fill, var(--ca-surface-raised));
     box-shadow: var(--ca-mat-edge, none), var(--ca-mat-regular-shadow, none);
   }
+  .ts-edge,
+  .ts-depth {
+    inline-size: 60%;
+    block-size: 55%;
+    border-radius: var(--ca-radius-sm);
+    background: var(--ca-surface-raised);
+  }
+  .ts-edge[data-edge='outlined'] { border: var(--ca-border-width) solid var(--ca-outline-strong); }
+  .ts-depth[data-depth='soft'] { box-shadow: var(--ca-shadow-md); }
+  .ts-depth[data-depth='hard'] { box-shadow: var(--ca-space-1) var(--ca-space-1) 0 var(--ca-text-primary); }
+  .ts-depth[data-depth='glow'] { box-shadow: 0 0 var(--ca-space-3) var(--ca-brand-main); }
 </style>

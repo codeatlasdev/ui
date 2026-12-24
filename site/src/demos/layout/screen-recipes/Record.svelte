@@ -50,7 +50,7 @@
     </Card>
   {/snippet}
   {#snippet aside()}
-    <PropertyList label={m.properties}>
+    <PropertyList label={m.properties} level={2}>
       <PropertyRow label={m.owner}>{#snippet value()}<Flex as="span" align="center" gap="2"><Avatar alt={deal.data?.owner ?? ''} size="xs" decorative />{deal.data?.owner}</Flex>{/snippet}</PropertyRow>
       <PropertyRow label={m.value}>{#snippet value()}{deal.data?.value}{/snippet}</PropertyRow>
       <PropertyRow label={m.term}>{#snippet value()}{deal.data?.term}{/snippet}</PropertyRow>

@@ -1,6 +1,7 @@
 ---
 title: Toast
 description: A global notification system. Mount Toaster once, then call toast.success(), toast.error() and friends from anywhere.
+keywords: ["notification", "snackbar"]
 group: Feedback
 order: 8
 ---
@@ -12,6 +13,14 @@ import Actions from "~/demos/feedback/toast/Actions.svelte";
 import ActionsSrc from "~/demos/feedback/toast/Actions.svelte?raw";
 import Dedupe from "~/demos/feedback/toast/Dedupe.svelte";
 import DedupeSrc from "~/demos/feedback/toast/Dedupe.svelte?raw";
+
+<Demo title="Variants and duration" description="Five variants, plus persistent (duration 0) and custom durations. The default auto-dismiss is 4 seconds." src={ToastsSrc}><Toasts client:visible /></Demo>
+
+## Usage
+
+A toast is a short message that appears over the page and goes away.
+
+Use it to confirm something that just happened. For a message that stays on the page use [Alert](/docs/display/alert/). For a decision use [AlertDialog](/docs/feedback/alert-dialog/).
 
 Mount `Toaster` once in the root layout:
 
@@ -36,17 +45,25 @@ Then call `toast` from anywhere:
 <button onclick={() => toast.success("Changes saved.")}>Save</button>
 ```
 
-`toast` is a global store, so the calls need no component context. The Toaster is a polite live region (`role="region"`, `aria-live="polite"`) and each toast is a `role="status"` (success, info, default) or `role="alert"` (error, warning) with a dismiss button. Toasts stack in the bottom right corner, up to 380px wide, in a fixed container layered with `--ca-z-snackbar` (they are not in the browser top layer, unlike dialogs and popovers). `toast.show` accepts `variant`, `duration`, `id`, `description`, `action` and the richer options below in its options; the shortcut methods take the duration or the same options object (without `variant`) as a second argument.
+## Rules
 
-Calling `toast` with the same variant and message again does not stack a copy: the existing toast restarts its timer and shows a `×N` count, so `toast.error("x")` ten times in a row leaves one toast. At most three toasts show at once by default (`<Toaster max>` changes it) and the oldest plain toast is dropped past that. Pass `id` to replace one specific toast in place (new text, variant and timer, count back to 1), for example an "Uploading…" toast that becomes "Uploaded". The demo below mounts its own `Toaster` because every demo is an independent island.
-
-<Demo title="Variants and duration" description="Five variants, plus persistent (duration 0) and custom durations. The default auto-dismiss is 4 seconds." src={ToastsSrc}><Toasts client:visible /></Demo>
+- Mount one `Toaster`, in the root layout.
+- Write one short sentence. Put detail in `description`.
+- Never put something the user needs only in a toast that disappears.
+- To update a toast, call it again with the same `id`.
+- Show a form error on the field, not in a toast.
 
 Add a secondary line with `description` and one inline button with `action: { label, onClick }`. Clicking the action runs `onClick` and dismisses the toast, and an actionable toast stays 8 seconds unless you pass `duration`. The description is part of the same live-region announcement as the message. The auto-dismiss timer pauses while the toast is hovered or holds focus (WCAG 2.2.1) and restarts with the time that was left; Escape dismisses the toast that has focus. Toasts with an action never merge as repeats, since each carries its own handler.
 
 <Demo title="Description and action" description="A description under the title, a single inline action, and both. The action is a real button reachable with Tab." src={ActionsSrc}><Actions client:visible /></Demo>
 
 <Demo title="Dedupe and replace by id" description="Ten identical errors collapse into one toast with a count; the upload toast is replaced in place by its id." src={DedupeSrc}><Dedupe client:visible /></Demo>
+
+## Stacking, repeats and screen readers
+
+`toast` is a global store, so the calls need no component context. The Toaster is a polite live region (`role="region"`, `aria-live="polite"`) and each toast is a `role="status"` (success, info, default) or `role="alert"` (error, warning) with a dismiss button. Toasts stack in the bottom right corner, up to 380px wide, in a fixed container layered with `--ca-z-snackbar` (they are not in the browser top layer, unlike dialogs and popovers). `toast.show` accepts `variant`, `duration`, `id`, `description`, `action` and the richer options below in its options; the shortcut methods take the duration or the same options object (without `variant`) as a second argument.
+
+Calling `toast` with the same variant and message again does not stack a copy: the existing toast restarts its timer and shows a `×N` count, so `toast.error("x")` ten times in a row leaves one toast. At most three toasts show at once by default (`<Toaster max>` changes it) and the oldest plain toast is dropped past that. Pass `id` to replace one specific toast in place (new text, variant and timer, count back to 1), for example an "Uploading…" toast that becomes "Uploaded". The demo below mounts its own `Toaster` because every demo is an independent island.
 
 ## Avatar, icon, actions and click
 

@@ -25,4 +25,11 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-editable-section` `ca-editable-section__actions` `ca-editable-section__empty` `ca-editable-section__error` `ca-editable-section__fields` `ca-editable-section__form` `ca-editable-section__header` `ca-editable-section__item` `ca-editable-section__mode` `ca-editable-section__read` `ca-editable-section__title`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-editable-section-fields-column-min`: `14rem`, grid-template-columns of `.ca-editable-section__fields`
+- `--ca-editable-section-read-column-min`: `12rem`, grid-template-columns of `.ca-editable-section__read`
+
 Data attributes: `data-editing`
+
+Tokens: `--ca-editable-section-fields-column-min` `--ca-editable-section-read-column-min`

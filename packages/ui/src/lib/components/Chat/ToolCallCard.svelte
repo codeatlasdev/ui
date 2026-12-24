@@ -134,7 +134,7 @@
        instead of squeezing the name into a column of a few letters. */
     .ca-toolcall__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-1) var(--ca-space-2); min-inline-size: 0; }
     .ca-toolcall__icon { display: inline-flex; flex: none; color: var(--ca-toolcall-accent); }
-    .ca-toolcall__names { display: flex; flex: 1 1 10rem; flex-wrap: wrap; align-items: baseline; gap: var(--ca-space-0-5) var(--ca-space-2); min-inline-size: 0; }
+    .ca-toolcall__names { display: flex; flex: 1 1 var(--ca-toolcall-names-basis, 10rem); flex-wrap: wrap; align-items: baseline; gap: var(--ca-space-0-5) var(--ca-space-2); min-inline-size: 0; }
     .ca-toolcall__label { font-weight: var(--ca-font-weight-semibold); overflow-wrap: anywhere; }
     .ca-toolcall__tech { color: var(--ca-text-secondary); font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); overflow-wrap: anywhere; }
     .ca-toolcall__state, .ca-toolcall__time { flex: none; color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }

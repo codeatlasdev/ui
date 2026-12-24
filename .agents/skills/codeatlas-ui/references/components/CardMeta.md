@@ -17,4 +17,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-card-meta`
 
-Variables: `--ca-kanban-text-weight`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-kanban-text-weight`: `450`, font-weight of `.ca-card-meta`

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { monthPicker } from '../../i18n/groups/monthPicker.js';
   import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { CalendarDate, DateFormatter, endOfMonth, startOfMonth, type DateValue } from '@internationalized/date';
@@ -47,7 +47,7 @@
     open         = $bindable(false),
     minValue,
     maxValue,
-    locale       = 'pt-BR',
+    locale: localeProp,
     size         = 'md',
     variant,
     name,
@@ -56,9 +56,10 @@
     class: className = '',
     ...rest
   }: Props = $props();
+  const activeLocale = useLocale();
+  const locale = $derived(localeProp ?? activeLocale());
 
   const id = uid('mp');
-
   let wrap = $state<HTMLElement | null>(null);
   let triggerEl = $state<HTMLElement | null>(null);
   let root = $state<HTMLElement | null>(null);
@@ -78,7 +79,6 @@
   /** Year shown by the grid; moves with the year buttons without touching the value. */
   let shownYear = $state(0);
   const year = $derived(shownYear || (value ?? placeholder ?? todayDate()).year);
-
   const longFmt = $derived(new DateFormatter(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }));
   const shortFmt = $derived(new DateFormatter(locale, { month: 'short', timeZone: 'UTC' }));
   /** "março de 2026" -> "Março de 2026": only the first letter, so "de" stays lowercase. */

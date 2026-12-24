@@ -20,3 +20,11 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'role' \| 'aria-l
 Forwards other attributes to `<div>`.
 
 Parts: `ca-attach` `ca-attach--error` `ca-attach__bar` `ca-attach__meta` `ca-attach__name` `ca-attach__remove` `ca-attach__sub` `ca-attach__sub--error` `ca-attach__thumb`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-attach-max-width`: `14rem`, max-inline-size of `.ca-attach`
+- `--ca-attach-remove-size`: `1.5rem`, inline-size of `.ca-attach__remove`
+- `--ca-attach-thumb-size`: `2rem`, inline-size of `.ca-attach__thumb`
+
+Tokens: `--ca-attach-max-width` `--ca-attach-remove-size` `--ca-attach-thumb-size`

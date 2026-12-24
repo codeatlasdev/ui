@@ -57,7 +57,7 @@
       font-size: var(--ca-font-size-caption);
     }
     .ca-reply__body { flex: 1; display: flex; flex-direction: column; min-inline-size: 0; }
-    .ca-reply__title { color: var(--ca-brand-text); font-weight: 600; }
+    .ca-reply__title { color: var(--ca-brand-text); font-weight: var(--ca-font-weight-semibold); }
     .ca-reply__preview {
       color: var(--ca-text-secondary);
       overflow: hidden;
@@ -69,8 +69,8 @@
       flex: none;
       display: grid;
       place-items: center;
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
+      inline-size: var(--ca-reply-close-size, 1.75rem);
+      block-size: var(--ca-reply-close-size, 1.75rem);
       margin: 0;
       padding: 0;
       border: 0;

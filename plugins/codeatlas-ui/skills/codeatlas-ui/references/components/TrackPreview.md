@@ -19,4 +19,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-trackpreview` `ca-trackpreview__region` `ca-trackpreview__stage` `ca-trackpreview__video` `ca-trackpreview__wait`
 
-Variables: `--ca-trackpreview-ratio` `--ca-trackpreview-shade`
+Variables: `--ca-trackpreview-ratio`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-trackpreview-shade`: `oklch(0 0 0)`, set on `.ca-trackpreview`

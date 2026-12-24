@@ -11,6 +11,10 @@ import OddSrc from "~/demos/layout/kpi-grid/Odd.svelte?raw";
 import Four from "~/demos/layout/kpi-grid/Four.svelte";
 import FourSrc from "~/demos/layout/kpi-grid/Four.svelte?raw";
 
+<Demo title="Three cards" description="One row when it fits, one column on a phone, never 2 + 1." src={OddSrc}><Odd /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { KpiCard, KpiGrid } from "@codeatlasdev/ui";
@@ -62,7 +66,6 @@ Tiles are at least 10rem wide. Above 12 children there is no useful even split, 
 
 **Loading: `KpiSkeleton`.** `<KpiSkeleton count={4} variant="strip" />` renders real `KpiCard`s in `skeleton`, so each placeholder is as tall as the loaded card and nothing moves when the numbers arrive. Props: `count` (default 4), `variant` (`cards` | `strip`), `hint` (reserve the context line, default true) and `gridClassName`.
 
-<Demo title="Three cards" description="One row when it fits, one column on a phone, never 2 + 1." src={OddSrc}><Odd /></Demo>
 <Demo title="Four cards" description="Four across, then 2 x 2, then one column." src={FourSrc}><Four /></Demo>
 
 <Props rows={[

@@ -411,6 +411,8 @@
     .ca-audio__wave {
       flex: 1 1 var(--ca-space-24);
       min-inline-size: 0;
+      contain: inline-size; /* The bars are counted from this width: widening it back looped ResizeObserver in WebKit. */
+      contain-intrinsic-inline-size: calc(var(--ca-space-24) * 2);
     }
     .ca-audio__scrub {
       display: flex;
@@ -423,9 +425,7 @@
       user-select: none;
       border-radius: var(--ca-radius-sm);
     }
-    .ca-audio__scrub[aria-disabled='true'] {
-      cursor: not-allowed;
-    }
+    .ca-audio__scrub[aria-disabled='true'] { cursor: not-allowed; }
 
     .ca-audio__bar {
       flex: 0 0 var(--ca-audio-bar-w, 3px);

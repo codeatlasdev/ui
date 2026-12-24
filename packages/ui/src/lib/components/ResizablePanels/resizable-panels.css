@@ -9,4 +9,6 @@
     }
     .ca-resizable[data-direction='vertical'] { flex-direction: column; }
     .ca-resizable[data-dragging] { user-select: none; }
+    /* Before hydration, beside a panel with no default: the others take their percent and it takes the rest. */
+    .ca-resizable:has(> [data-start='share']) > [data-start='size'] { flex: 0 1 calc(var(--ca-panel-size) * 1%); }
 }

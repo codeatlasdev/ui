@@ -10,8 +10,19 @@ import { lineOf, relPosix } from "./paths.ts";
 export function optionalPeerFindings(files: string[], root: string): Finding[] {
 	const out: Finding[] = [];
 	const has = peerChecker(root);
+	const icons = has("@lucide/svelte");
 	for (const file of files.filter((f) => /\.(svelte|ts|js|astro)$/.test(f))) {
 		const src = readFileSync(file, "utf8");
+		const icon = icons && /from\s+["']@lucide\/svelte[/"']/.exec(src);
+		if (icons && icon)
+			out.push({
+				id: "optional-peer",
+				level: "error",
+				message: "the app imports @lucide/svelte and it is not installed",
+				fix: icons.fix,
+				file: relPosix(root, file),
+				line: lineOf(src, icon.index),
+			});
 		for (const need of OPTIONAL_PEERS) {
 			const lacks = has(need.peer);
 			if (!lacks) continue;

@@ -43,6 +43,7 @@ import {
 import { atRest, settle } from "./rest.js";
 import { askedDetectors, finish, pageOf, runnerFor } from "./runner.js";
 import { installSelector } from "./selector.js";
+import { installVisible, type PageHelpers } from "./visible.js";
 
 export { observeNativeDialogs } from "./native-dialogs.js";
 
@@ -79,27 +80,11 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 	const sy = window.scrollY;
 	type El = Element;
 
-	// One selector for every finding, installed by `detectPage` first (detectors/selector.ts, #1757).
-	const sel = (el: El): string => (window as unknown as { __caSel: (e: El) => string }).__caSel(el);
+	// One selector and one `visible` for every detector, installed by `detectPage` first (detectors/selector.ts, #1757, and visible.ts).
+	const { __caSel: sel, __caVisible: visible } = window as unknown as PageHelpers;
 	const box = (el: El): DOMRectInit => {
 		const r = el.getBoundingClientRect();
 		return { x: r.left + sx, y: r.top + sy, width: r.width, height: r.height };
-	};
-	const visible = (el: El): boolean => {
-		const cs = getComputedStyle(el);
-		if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse")
-			return false;
-		if (parseFloat(cs.opacity) === 0) return false;
-		if (el.closest("[hidden],[aria-hidden='true'],[inert]")) return false;
-		const r = el.getBoundingClientRect();
-		// A 1x1 box that is clipped is visually hidden on purpose (`ca-sr-only`, the live region of `announce()`).
-		if (
-			r.width <= 1 &&
-			r.height <= 1 &&
-			(cs.clipPath !== "none" || cs.clip !== "auto" || cs.overflow !== "visible")
-		)
-			return false;
-		return r.width > 0 && r.height > 0;
 	};
 	const ownText = (el: El): string => {
 		let t = "";
@@ -828,7 +813,8 @@ function inPage([phase, { only, o, coarse, parts }]: [Phase, Args]): {
 				);
 			else if (
 				typical > o.lineMax ||
-				(typical < o.lineMin && lines.length >= 3 && boxes.size < 2 && bw < vw * 0.9)
+				// A phone cannot give a line 45 characters: there is no wider column to set.
+				(typical < o.lineMin && vw >= 600 && lines.length >= 3 && boxes.size < 2 && bw < vw * 0.9)
 			)
 				add(
 					"line-length",
@@ -1295,15 +1281,14 @@ export async function detectPage(
 	if (named("reflow") && !page?.setViewportSize)
 		throw new Error("reflow needs a Playwright page: it resizes the viewport (setViewportSize)");
 	if (named("reduced-motion") && !page?.emulateMedia)
-		throw new Error(
-			"reduced-motion needs a Playwright page: it emulates a media feature (emulateMedia)"
-		);
+		throw new Error("reduced-motion needs a Playwright page: it emulates media (emulateMedia)");
 
 	const args: Args = { only, o, coarse: coarse ?? null, parts: parts ? indexParts(parts) : null };
 	const phase = async (p: Phase) => (await run(inPage, [p, args] as [Phase, Args])).findings;
 	const out: Finding[] = [];
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);
+	await run(installVisible);
 	out.push(...(await phase("static")));
 
 	// text-spacing and text-zoom: mark what is cut now, change the page, report what is cut that was not (and

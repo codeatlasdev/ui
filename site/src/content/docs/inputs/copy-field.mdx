@@ -12,6 +12,10 @@ import MaskedSrc from "~/demos/inputs/copy-field/Masked.svelte?raw";
 import ShowOnce from "~/demos/inputs/copy-field/ShowOnce.svelte";
 import ShowOnceSrc from "~/demos/inputs/copy-field/ShowOnce.svelte?raw";
 
+<Demo title="Single line, icon only and multiline" src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { CopyField } from "@codeatlasdev/ui";
@@ -22,7 +26,6 @@ import ShowOnceSrc from "~/demos/inputs/copy-field/ShowOnce.svelte?raw";
 
 The value sits in a read-only box (`role="textbox"`, `aria-readonly`) named by `label`. One click selects all of it (`user-select: all`), a long token wraps instead of scrolling the page sideways, and the copy button is a [CopyButton](/docs/inputs/copy-button/): it announces `Copied` and reports a failed write as an error, never as a success.
 
-<Demo title="Single line, icon only and multiline" src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Masked" description="`mask` shows dots and a reveal toggle. Copy always copies the real value." src={MaskedSrc}><Masked client:visible /></Demo>
 
 ## Show a secret once

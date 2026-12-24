@@ -35,7 +35,38 @@ Forwards other attributes to `<button>`.
 
 Parts: `ca-combobox` `ca-field-optional` `ca-option-swatch` `ca-sel` `ca-sel--lg` `ca-sel--sm` `ca-sel__check` `ca-sel__content` `ca-sel__group-label` `ca-sel__hint` `ca-sel__hint--error` `ca-sel__icon` `ca-sel__item` `ca-sel__label` `ca-sel__req` `ca-sel__trigger` `ca-sel__value` `ca-sel__value--placeholder` `ca-validity-proxy`
 
-Variables: `--ca-anchor-width` `--ca-field-border-width` `--ca-field-height-lg` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-ring` `--ca-field-width` `--ca-input-letter-spacing` `--ca-input-line-height` `--ca-option-swatch-size` `--ca-sel-gap` `--ca-sel-hint-leading` `--ca-sel-hint-tracking` `--ca-sel-label-line-height` `--ca-sel-label-tracking` `--ca-sel-letter-spacing` `--ca-sel-line-height` `--ca-sel-max-height` `--ca-surface-floating` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables: `--ca-anchor-width`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-height-lg`: `var(--ca-control-height-lg)`, min-height of `.ca-sel--lg .ca-sel__trigger`
+- `--ca-field-hint-color`: `var(--ca-text-secondary)`, color of `.ca-sel__hint`
+- `--ca-field-hint-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-sel__hint`
+- `--ca-field-hint-tracking`: `inherit`, letter-spacing of `.ca-sel__hint`
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-sel__label`
+- `--ca-field-label-tracking`: `inherit`, letter-spacing of `.ca-sel__label`
+- `--ca-field-min-width`: `0`, min-width of `.ca-sel`
+- `--ca-field-required-color`: `var(--ca-semantic-error)`, color of `.ca-sel__req`
+- `--ca-field-ring`: `var(--ca-edge-focus)`, --ca-x-field-focus-shadow of `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-field-width`: `100%`, width of `.ca-sel`
+- `--ca-input-letter-spacing`: `inherit`, letter-spacing of `.ca-sel__trigger`
+- `--ca-input-line-height`: `inherit`, line-height of `.ca-sel__trigger`
+- `--ca-option-swatch-size`: `0.875rem`, width of `.ca-option-swatch`
+- `--ca-sel-gap`: `var(--ca-field-gap, var(--ca-space-1))`, gap of `.ca-sel`
+- `--ca-sel-hint-leading`: `var(--ca-field-hint-leading, var(--ca-line-height-snug))`, line-height of `.ca-sel__hint`
+- `--ca-sel-hint-tracking`: `var(--ca-field-hint-tracking, inherit)`, letter-spacing of `.ca-sel__hint`
+- `--ca-sel-label-line-height`: `var(--ca-field-label-leading, var(--ca-line-height-snug))`, line-height of `.ca-sel__label`
+- `--ca-sel-label-tracking`: `var(--ca-field-label-tracking, inherit)`, letter-spacing of `.ca-sel__label`
+- `--ca-sel-letter-spacing`: `var(--ca-input-letter-spacing, inherit)`, letter-spacing of `.ca-sel__trigger`
+- `--ca-sel-line-height`: `var(--ca-input-line-height, inherit)`, line-height of `.ca-sel__trigger`
+- `--ca-sel-max-height`: `280px`, set on `.ca-sel__content`
+- `--ca-surface-floating`: `var(--ca-surface-overlay)`, background of `.ca-sel__content`
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-edge-error)`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-x-field-focus-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-field-ring, var(--ca-edge-focus))`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `transparent`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
 
 Data attributes: `data-active`, `data-ca-field` (`underline`), `data-ca-field-ring` (`disabled` `error` `readonly`), `data-disabled`, `data-highlighted`, `data-selected`, `data-state` (`open`)
 

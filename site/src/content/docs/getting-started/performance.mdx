@@ -1,6 +1,7 @@
 ---
 title: Performance
 description: Ship less CSS with per-preset imports, avoid layout shift with Image and metric-matched fonts, generate AVIF and WebP with enhanced-img, animate without GSAP, and drop blur on weak devices with the performance mode.
+keywords: ["tree shaking", "bundle size", "kilobytes"]
 group: Guides
 order: 63
 ---
@@ -31,7 +32,11 @@ import "@codeatlasdev/ui/styles/presets/ocean.css"; // only if the app can pick 
   A preset id that has no stylesheet loaded (for example `defaultPreset: "ocean"` with only `core.css`) falls back to the amber tokens. Import every built-in preset your `defaultPreset` and your preset picker can reach.
 </Callout>
 
-Cascade order is the same in every entry (`@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components`), so splitting does not change which rule wins.
+Cascade order is the same in every entry, so splitting does not change which rule wins:
+
+```css
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+```
 
 ## JavaScript budget
 
@@ -178,6 +183,17 @@ export default defineConfig({
   integrations: [svelte(), caUI(theme, { head: scrollRestoreHead() + firstPaintGuardHead() })],
 });
 ```
+
+## Astro: only the CSS a page uses
+
+A style sheet is a side effect, so nothing tree-shakes it: once a file imports from `@codeatlasdev/ui`, its page links the CSS of every component any page of the site uses. `styles: "used"` links those of the components the page imports. On this site it took the median page from 757 KB of CSS to 242 KB.
+
+```js
+// astro.config.mjs
+export default defineConfig({ integrations: [svelte(), caUI(theme, { styles: "used" })] });
+```
+
+The default is `"all"`. Before you switch, look for markup of your own that has the class of a component (`<a class="ca-btn">`): a file of that page has to import the component.
 
 ## Long pages: skip what is off screen
 

@@ -4,9 +4,9 @@ What it shows: A media grid of six items (images, a video, a document) showing f
 When to use: Chat messages with several attachments: thumbnails that open a lightbox, with documents as download links.
 Spec:
 - `<MediaGrid {items} maxVisible={4} />`
-- `{ type: 'video', src: '', thumb: art(130, '▶'), alt: 'Clip', duration: '0:12' }`
+- `{ type: 'video', src: '', thumb: art(140, 110), alt: 'Clip', duration: '0:12' }`
 - `{ type: 'document', src: '#', title: 'invoice-0412.pdf', size: '84 KB' }`
-- `const art = (hue: number, label: string)` builds inline SVG images
+- `const art = (hue: number, sun: number)` draws inline SVG landscapes
 Tags: media-grid, gallery, chat, lightbox, attachments
 Needs: @codeatlasdev/ui@5.2.0
 Components: MediaGrid
@@ -16,23 +16,23 @@ Live demo: https://ui.codeatlas.com.br/docs/display/media-grid#mixed-media
   import { MediaGrid, type MediaGridItem } from '@codeatlasdev/ui';
 
   // Inline SVG data URLs keep the demo offline and deterministic.
-  const art = (hue: number, label: string) =>
+  const art = (hue: number, sun: number) =>
     `data:image/svg+xml,${encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480"><rect width="480" height="480" fill="hsl(${hue} 55% 60%)"/><text x="240" y="260" font-size="64" text-anchor="middle" fill="white" font-family="sans-serif">${label}</text></svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480"><rect width="480" height="480" fill="hsl(${hue} 60% 78%)"/><circle cx="330" cy="${sun}" r="52" fill="white" opacity=".85"/><path d="M0 310Q130 190 260 310T480 290V480H0Z" fill="hsl(${hue} 32% 50%)"/><path d="M0 400Q160 300 320 390T480 380V480H0Z" fill="hsl(${hue} 36% 32%)"/></svg>`
     )}`;
 
   const items: MediaGridItem[] = [
-    { src: art(210, 'A'), alt: 'Beach' },
-    { src: art(20, 'B'), alt: 'Market', caption: 'Saturday market' },
-    { type: 'video', src: '', thumb: art(130, '▶'), alt: 'Clip', duration: '0:12' },
+    { src: art(205, 130), alt: 'Beach' },
+    { type: 'video', src: '', thumb: art(140, 110), alt: 'Clip', duration: '0:12' },
     { type: 'document', src: '#', title: 'invoice-0412.pdf', size: '84 KB' },
-    { src: art(300, 'E'), alt: 'Dinner' },
-    { src: art(60, 'F'), alt: 'Sunset' },
+    { src: art(300, 190), alt: 'Dinner' },
+    { src: art(25, 170), alt: 'Market', caption: 'Saturday market' },
+    { src: art(45, 150), alt: 'Sunset' },
   ];
 </script>
 
 <div class="box"><MediaGrid {items} maxVisible={4} /></div>
 
 <style>
-  .box { max-inline-size: 22rem; }
+  .box { max-inline-size: 24rem; margin-inline: auto; }
 </style>

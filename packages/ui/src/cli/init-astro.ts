@@ -13,17 +13,38 @@ import {
 	VIEWPORT,
 } from "./init-shared.ts";
 
+/** `src` with its comments blanked, every other character where it was. */
+const withoutComments = (src: string) =>
+	src.replace(/\/\*[\s\S]*?\*\/|(?<![:\\])\/\/.*/g, (c) => c.replace(/[^\n]/g, " "));
+
+/**
+ * Where `items` go: inside `integrations: [`, else as a new option of `defineConfig({` when nothing there could
+ * already hold integrations (the key in another form, a spread). `null`: not safe to patch.
+ */
+function addIntegrations(src: string, items: string[]): string | null {
+	const code = withoutComments(src);
+	const list = /integrations:\s*\[/.exec(code);
+	if (list) {
+		const at = list.index + list[0].length;
+		const comma = /^\s*\]/.test(src.slice(at)) ? "" : ", ";
+		return `${src.slice(0, at)}${items.join(", ")}${comma}${src.slice(at)}`;
+	}
+	const object = /export\s+default\s+defineConfig\(\s*\{/.exec(code);
+	if (!object || /\bintegrations\b|\.\.\./.test(code)) return null;
+	const at = object.index + object[0].length;
+	const rest = src.slice(at);
+	const close = rest.startsWith("}") ? "\n" : "";
+	return `${src.slice(0, at)}\n\tintegrations: [${items.join(", ")}],${close}${rest}`;
+}
+
 function astroConfigPatch(src: string, themeSpec: string): string | null {
 	const hasCaUI = src.includes("caUI(");
 	// The components are Svelte: without the Svelte integration they do not render (#273).
 	const hasSvelte = /\bsvelte\s*\(/.test(src);
 	if (hasCaUI && hasSvelte) return src;
-	const m = src.match(/integrations:\s*\[/);
-	if (!m || m.index === undefined) return null;
-	const at = m.index + m[0].length;
-	const rest = src.slice(at);
 	const items = [hasCaUI ? "" : "caUI(theme)", hasSvelte ? "" : "svelte()"].filter(Boolean);
-	let next = `${src.slice(0, at)}${items.join(", ")}${/^\s*\]/.test(rest) ? "" : ", "}${rest}`;
+	let next = addIntegrations(src, items);
+	if (next === null) return null;
 	if (!hasSvelte) next = addImport(next, 'import svelte from "@astrojs/svelte";');
 	if (!hasCaUI) {
 		next = addImport(next, 'import { caUI } from "@codeatlasdev/ui/astro";');
@@ -104,7 +125,11 @@ export function astroSteps(root: string): Step[] {
 					manual: `Import "@codeatlasdev/ui/styles/global.css" and set the viewport to "${VIEWPORT}".`,
 					changeNote: ASTRO_RUNTIME_NOTE,
 				}
-			: { path: "src/layouts/Base.astro", create: ASTRO_LAYOUT, changeNote: ASTRO_RUNTIME_NOTE },
+			: {
+					path: "src/layouts/Base.astro",
+					create: ASTRO_LAYOUT,
+					changeNote: `src/layouts/Base.astro loads the library's CSS, and no page uses it yet. Wrap each page in it: \`import Base from "../layouts/Base.astro";\` then \`<Base>...</Base>\`.\n          ${ASTRO_RUNTIME_NOTE}`,
+				},
 		agentsStep(),
 	];
 }

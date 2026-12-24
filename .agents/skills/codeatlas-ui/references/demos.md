@@ -85,22 +85,22 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 078 | Materials | surfaces/surface | Surface |
 | 079 | Tone and variant | surfaces/surface | Surface |
 | 080 | Async onconfirm | feedback/alert-dialog | AlertDialog, Button |
-| 081 | Basic and destructive | feedback/alert-dialog | AlertDialog, Button |
+| 081 | Basic and destructive | feedback/alert-dialog | AlertDialog, Button, Card, Flex |
 | 082 | Controlled pending | feedback/alert-dialog | AlertDialog, Button |
 | 083 | Chromeless | feedback/dialog | Dialog, Button |
-| 084 | Confirmation | feedback/dialog | Dialog, Button |
+| 084 | Confirmation | feedback/dialog | Dialog, Button, Card |
 | 085 | Form | feedback/dialog | Dialog, Button, TextField, Select, Stack |
 | 086 | Info | feedback/dialog | Dialog, Button |
 | 087 | Split | feedback/dialog | Dialog, Button, TextField, Stack |
 | 088 | Notification panel | feedback/drawer | Drawer, Button, Stack |
-| 089 | Right (default) | feedback/drawer | Drawer, Button, Switch, Stack, FilterGroup |
+| 089 | Right (default) | feedback/drawer | Drawer, Button, Switch, Stack, FilterGroup, Card, UserCell |
 | 090 | Left and bottom | feedback/drawer | Drawer, Button, Stack |
-| 091 | Open from a button | feedback/lightbox | Button, Lightbox |
+| 091 | Open from a button | feedback/lightbox | Lightbox |
 | 092 | Animated | feedback/progress | Progress, Button |
 | 093 | Determinate | feedback/progress | Progress |
 | 094 | Indeterminate | feedback/progress | Progress |
 | 095 | Footer and swipeToDismiss | feedback/sheet | Sheet, Button, Stack |
-| 096 | Swipe to dismiss | feedback/sheet | Sheet, Button, Stack |
+| 096 | Swipe to dismiss | feedback/sheet | Sheet, Button, Stack, Card |
 | 097 | Card layout | feedback/skeleton | Skeleton, Card, Stack, Flex |
 | 098 | Image placeholder | feedback/skeleton | Skeleton, Card, Stack |
 | 099 | Text lines | feedback/skeleton | Skeleton, Card, Stack |
@@ -127,7 +127,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 120 | Variants and size | display/chip | Chip |
 | 121 | Languages | display/code-snippet | CodeSnippet |
 | 122 | Controlled mode | display/data-table | DataTable |
-| 123 | Simple mode | display/data-table | DataTable |
+| 123 | Simple mode | display/data-table | StatusChip, UserCell, DataTable |
 | 124 | Horizontal | display/divider | Divider, Card, Stack |
 | 125 | Vertical | display/divider | Divider, Card, Flex |
 | 126 | In a results table | display/external-link | ExternalLink, SimpleTable, Card |
@@ -143,7 +143,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 136 | Horizontal scroll | display/scroll-area | ScrollArea, Card, Chip |
 | 137 | Vertical scroll | display/scroll-area | ScrollArea, Card |
 | 138 | Cards on narrow containers | display/table | SimpleTable, Card |
-| 139 | Default (scroll) | display/table | SimpleTable, Card |
+| 139 | Default (scroll) | display/table | SimpleTable, Card, StatusChip |
 | 140 | Simple | display/timeline | Timeline |
 | 141 | With variants | display/timeline | Timeline |
 | 142 | Text trigger | display/tooltip | Tooltip |
@@ -160,8 +160,8 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 153 | Levels | navigation/breadcrumb | Breadcrumb |
 | 154 | Custom separator | navigation/breadcrumb | Breadcrumb |
 | 155 | Keyboard | navigation/command-palette | Kbd |
-| 156 | Open the palette | navigation/command-palette | CommandPalette, Button, Kbd |
-| 157 | Left and right | navigation/drawer | Drawer, Button |
+| 156 | Open the palette | navigation/command-palette | CommandPalette, Kbd |
+| 157 | Left and right | navigation/drawer | Drawer, Button, Card, Flex |
 | 158 | Default | navigation/menu | DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, Button |
 | 159 | Icon trigger | navigation/menu | DropdownMenu, DropdownMenuItem, DropdownMenuLabel, IconButton |
 | 160 | Basic | navigation/popover | Popover, Button, Stack |
@@ -190,7 +190,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 183 | AppList | layout/list-page | AppList, Button, FilterGroup, SimpleTable, StatusChip, UserCell |
 | 184 | AppSettings | layout/list-page | AppSettings, Button, FormSection, Switch, TextField |
 | 185 | PageShell | layout/list-page | PageShell, KpiCard, KpiGrid, Card |
-| 186 | Chat | layout/mobile-pane | MobilePane, Button, IconButton, TextField |
+| 186 | Chat | layout/mobile-pane | MobilePane, Button, Card, IconButton, TextField |
 | 187 | Dashboard page | layout/page-shell | PageShell, KpiCard, KpiGrid, Card, Stack, Button |
 | 188 | End aligned | layout/sticky-actions | StickyActions, Button, TextField, Stack |
 | 189 | Stretch | layout/sticky-actions | StickyActions, Button |
@@ -349,7 +349,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 841 | Sign-up field | inputs/password-strength | PasswordStrength, TextField |
 | 842 | Your own rule | inputs/password-strength | PasswordStrength, TextField |
 | 843 | Sign-in form | inputs/turnstile | Button, Stack, TextField, Turnstile |
-| 844 | Boot | feedback/splash-screen | Button, SplashScreen |
+| 844 | Boot | feedback/splash-screen | Button, Card, SplashScreen |
 | 845 | Decorative | display/avatar | Avatar |
 | 860 | Status tokens | layout/domain-tokens |  |
 | 861 | Type roles | foundation/typography | Text |
@@ -461,8 +461,8 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5072 | Theme tiles | inputs/radio | RadioGroup |
 | 5073 | A record's tab | layout/aside-split | AsideSplit, Badge, Card, FormSection, PropertyList, PropertyRow, TextField |
 | 5074 | Conversation list | display/feed-list | Avatar, ConversationItem, FeedList |
-| 5075 | Assistant window | feedback/floating-window | Button, FloatingWindow, Text |
-| 5076 | Order preview | feedback/print-viewer | Button, Switch, PrintViewer |
+| 5075 | Assistant window | feedback/floating-window | Button, Card, FloatingWindow, Text |
+| 5076 | Order preview | feedback/print-viewer | Button, Card, Switch, PrintViewer |
 | 5077 | Tool trace | display/ai-chat | ToolTrace |
 | 5078 | Find in messages | display/find-bar | Button, FindBar, VirtualList |
 | 5079 | Dictate a message | inputs/dictation-button | DictationButton, MessageComposer |
@@ -485,3 +485,4 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5096 | On the page | inputs/combobox | Combobox |
 | 5097 | Stages of a record, dots and bar | navigation/stepper | Stepper |
 | 5098 | Large, for public forms | inputs/text-field | Button, Select, TextField |
+| 5099 | A conversation | display/ai-chat | ApprovalCard, InlineCitation, MessageBubble, MessageComposer, MessageFeedback, PromptSuggestions, Reasoning, Sources, ToolTrace |

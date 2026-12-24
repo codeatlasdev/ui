@@ -107,7 +107,11 @@ export const ENTRIES: Entry[] = [
 	...CRAFT_DETECTORS.map((name) => subpath(`detectors: ${name}`, `testing/detectors/${name}.js`)),
 	peers("detectors: focus-after-tap", "testing/detectors/focus-after-tap.js", ["*/tap-guard.js"]),
 	subpath("detectors: tap-guard", "testing/detectors/tap-guard.js"),
-	peers("./testing/detectors/opt-in", "testing/detectors/opt-in.js", IGNORE),
+	peers("./testing/detectors/opt-in", "testing/detectors/opt-in.js", [
+		"*/overlapping.js",
+		...IGNORE,
+	]),
+	subpath("detectors: overlapping", "testing/detectors/overlapping.js"),
 	peers("./testing/detectors/page", "testing/detectors/page.js", IGNORE),
 	subpath("detectors: data-ca-audit-ignore", "testing/detectors/ignore.js"),
 	subpath("./utils/format", "utils/format.js"),

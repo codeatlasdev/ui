@@ -52,7 +52,9 @@ if (typeof document !== "undefined") {
 
 /** Element to hand focus back to: the control pressed in the last second when the browser did not focus it, else the focused element. */
 export function opener(): HTMLElement | null {
-	const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+	const held = document.activeElement as (HTMLElement & { caFrom?: HTMLElement }) | null;
+	// `primeKeyboard`'s helper field holds focus for a moment: it stands for the control it took it from.
+	const active = held?.caFrom ?? held;
 	const pressed =
 		lastPressed && performance.now() - lastPressed.at < 1000 && lastPressed.el.isConnected
 			? lastPressed.el

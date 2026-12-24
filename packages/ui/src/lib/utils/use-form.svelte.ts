@@ -1,3 +1,9 @@
+import { tick } from "svelte";
+import { focusInvalid } from "./focus-invalid.js";
+import { runSchema, type ValidationSchema } from "./form-schema.js";
+
+export type { ValidationSchema };
+
 export interface FieldState {
 	value: string;
 	error: string | undefined;
@@ -28,61 +34,20 @@ export interface FormState<
 	set(field: K, value: string): void;
 	/** Run full validation; returns true if all fields pass. */
 	validate(): boolean;
+	/**
+	 * Show the errors an API answered with, then focus the first invalid control inside `root` (default: the
+	 * document). Keys that are no field are ignored. Editing a field clears its error; `validate()` forgets
+	 * them all, so the next submit asks the server again. Enable the fields first: a disabled one takes no focus.
+	 *
+	 * ```ts
+	 * const res = await save(data);
+	 * form.submitting = false;
+	 * if (!res.ok) form.setErrors({ email: "This email is already in use." }, formElement);
+	 * ```
+	 */
+	setErrors(errors: Partial<Record<K, string>>, root?: ParentNode): void;
 	/** Reset to initial values and clear all errors/touched state. */
 	reset(): void;
-}
-
-// Generic schema duck-type — works with Zod, Valibot, or a plain object.
-export type ValidationSchema<K extends string> =
-	| {
-			parse?: (data: Record<K, string>) => unknown;
-			safeParse?: (data: Record<K, string>) => {
-				success: boolean;
-				error?: { flatten?: () => { fieldErrors: Partial<Record<K, string[]>> } };
-			};
-			_run?: (
-				data: Record<K, string>,
-				config: unknown
-			) => {
-				output: unknown;
-				issues?: Array<{ path: (string | number)[]; message: string }>;
-			};
-	  }
-	| ((data: Record<K, string>) => Partial<Record<K, string>>);
-
-function runSchema<K extends string>(
-	schema: ValidationSchema<K>,
-	data: Record<K, string>
-): Partial<Record<K, string>> {
-	if (typeof schema === "function") return schema(data);
-
-	// Zod safeParse
-	if ("safeParse" in schema && schema.safeParse) {
-		const result = schema.safeParse(data);
-		if (result.success) return {};
-		const flat = result.error?.flatten?.();
-		const errs: Partial<Record<K, string>> = {};
-		if (flat) {
-			for (const [k, v] of Object.entries(flat.fieldErrors)) {
-				errs[k as K] = (v as string[])[0];
-			}
-		}
-		return errs;
-	}
-
-	// Valibot _run
-	if ("_run" in schema && schema._run) {
-		const result = schema._run(data, {});
-		if (!result.issues?.length) return {};
-		const errs: Partial<Record<K, string>> = {};
-		for (const issue of result.issues) {
-			const key = String(issue.path?.[0]) as K;
-			if (key && !errs[key]) errs[key] = issue.message;
-		}
-		return errs;
-	}
-
-	return {};
 }
 
 /** Reactive form state: per-field value, error and touched flag, optional field arrays, and validation through a Zod- or Valibot-style `schema`. Returns `FormState`. */
@@ -136,6 +101,8 @@ export function useForm<K extends string, A extends Record<string, unknown> = Re
 	let fields = $state<Fields>(makeFields());
 	let arrays = makeArrays();
 	let submitting = $state(false);
+	// What the server said, kept apart so that leaving the field (`touch`) does not wipe it.
+	let answered: Partial<Record<K, string>> = {};
 
 	function getErrors(): Partial<Record<K, string>> {
 		if (!options?.schema) return {};
@@ -169,10 +136,11 @@ export function useForm<K extends string, A extends Record<string, unknown> = Re
 		touch(field: K) {
 			const errs = getErrors();
 			fields[field].touched = true;
-			fields[field].error = errs[field];
+			fields[field].error = answered[field] ?? errs[field];
 		},
 		set(field: K, value: string) {
 			fields[field].value = value;
+			delete answered[field];
 			if (fields[field].touched) {
 				const errs = getErrors();
 				fields[field].error = errs[field];
@@ -180,13 +148,24 @@ export function useForm<K extends string, A extends Record<string, unknown> = Re
 		},
 		validate(): boolean {
 			const errs = getErrors();
+			answered = {};
 			for (const k of Object.keys(fields) as K[]) {
 				fields[k].touched = true;
 				fields[k].error = errs[k];
 			}
 			return (Object.values(errs) as (string | undefined)[]).every((e) => !e);
 		},
+		setErrors(errors, root) {
+			const named = (Object.keys(errors) as K[]).filter((k) => fields[k] && errors[k]);
+			for (const k of named) {
+				answered[k] = errors[k];
+				fields[k].touched = true;
+				fields[k].error = errors[k];
+			}
+			if (named.length) void tick().then(() => focusInvalid(root));
+		},
 		reset() {
+			answered = {};
 			fields = makeFields();
 			arrays = makeArrays();
 			submitting = false;

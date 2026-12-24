@@ -25,7 +25,13 @@ Forwards other attributes to `<span>` or `<div>`.
 
 Parts: `ca-rating` `ca-rating--md` `ca-rating--readonly` `ca-rating--sm` `ca-rating__glyph` `ca-rating__input` `ca-rating__label` `ca-rating__option` `ca-rating__option--half` `ca-rating__star` `ca-rating__stars`
 
-Variables: `--ca-rating-color` `--ca-rating-empty` `--ca-rating-fill` `--ca-rating-size`
+Variables: `--ca-rating-fill`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-rating-color`: `var(--ca-semantic-warning)`, color of `.ca-rating__option[data-on]`
+- `--ca-rating-empty`: `var(--ca-outline-control)`, color of `.ca-rating__option`
+- `--ca-rating-size`: `var(--ca-space-6)`, --x-star of `.ca-rating--md`
 
 Data attributes: `data-disabled`, `data-on`
 

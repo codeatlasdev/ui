@@ -107,4 +107,8 @@
 		color: var(--ca-text-primary);
 		font-weight: var(--ca-font-weight-bold);
 	}
+
+	.name small {
+		font-size: var(--ca-font-size-caption);
+	}
 </style>

@@ -204,7 +204,7 @@
     :global(.ca-nav-item__icon) {
       flex-shrink: 0;
       color: inherit;
-      opacity: 0.65;
+      opacity: var(--ca-nav-item-icon-opacity, 0.65);
     }
     .ca-nav-item--active :global(.ca-nav-item__icon) { opacity: 1; color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary)); }
     .ca-nav-item__link[data-tone] > :global(.ca-nav-item__icon) { opacity: 1; color: var(--ca-cat-text); }

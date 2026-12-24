@@ -137,7 +137,7 @@
     /* The plot is stretched to the box; the stroke keeps 2 CSS px, and a lone value's round cap stays a dot. */
     vector-effect: non-scaling-stroke;
   }
-  .ca-trend-line__area { fill: var(--_color); opacity: 0.12; }
+  .ca-trend-line__area { fill: var(--_color); opacity: var(--ca-trend-line-area-opacity, 0.12); }
   .ca-trend-line__bar { fill: var(--_color); }
   .ca-trend-line__state {
     height: 100%;

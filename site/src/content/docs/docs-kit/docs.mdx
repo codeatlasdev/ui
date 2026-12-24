@@ -42,7 +42,19 @@ This site is built with these primitives. The kit covers `DocsShell` (header, si
 </DocsHeader>
 ```
 
-On a page with no sidebar the phone menu holds the sections and nothing else, so tell a visitor what is in each: `{ id: "gallery", label: "Gallery", href: "/gallery/", icon: Blocks, description: "Every component, live" }`. Each becomes a full-width row. Over a sidebar tree they stay short pills.
+On a page with no sidebar the phone menu holds the sections and nothing else, so tell a visitor what is in each:
+
+```ts
+{
+	id: "gallery",
+	label: "Gallery",
+	href: "/gallery/",
+	icon: Blocks,
+	description: "Every component, live",
+}
+```
+
+Each becomes a full-width row. Over a sidebar tree they stay short pills.
 
 `DocsShell` is a full-page frame, so it is not embedded here. The page you are reading is the reference integration: see `SiteDocsShell.svelte` in the `site/` workspace. On desktop (1024px and up) it is a sticky header over a three-column grid: sidebar, content and a "On this page" rail from 1280px. Below 1024px it becomes one compact header, the menu opens a bottom Sheet and the page index turns into an inline disclosure. `Cmd+K`, `Ctrl+K` and `/` open the search.
 

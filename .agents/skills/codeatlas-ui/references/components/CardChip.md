@@ -18,4 +18,13 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-card-chip` `ca-card-chip__dot` `ca-card-chip__icon`
 
-Variables: `--ca-card-chip-color` `--ca-kanban-chip-h` `--ca-kanban-text-weight`
+Variables: `--ca-card-chip-color`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-card-chip-dot-size`: `calc(var(--ca-space-unit) * 2.25)`, width of `.ca-card-chip__dot`
+- `--ca-card-chip-icon-size`: `calc(var(--ca-space-unit) * 3.5)`, width of `.ca-card-chip__icon`
+- `--ca-kanban-chip-h`: `var(--ca-space-6)`, height of `.ca-card-chip`
+- `--ca-kanban-text-weight`: `450`, font-weight of `.ca-card-chip`
+
+Tokens: `--ca-card-chip-dot-size` `--ca-card-chip-icon-size`

@@ -34,9 +34,9 @@ const uid = nextId(Astro.url.pathname, "cs");
 </svg>
 
 <style is:global>
-	/* ── The sketchbook drawing language ───────────────────────────────────────────────────────────────────
-	 * Line: --ca-outline-strong, round caps. Fill: paper (raised surface) or sunken. Accent: the brand. Hatch: the
-	 * pencil shading the site uses on its pages. Text: the display italic for captions, mono for code. */
+	/* ── The drawing language ──────────────────────────────────────────────────────────────────────────────
+	 * Line: --ca-outline-default, round caps. Fill: paper (raised surface) or sunken. Accent: the brand. Hatch: the
+	 * pencil shading. Text: the display face for captions, mono for code. */
 	.cs {
 		display: block;
 		inline-size: 100%;
@@ -52,7 +52,6 @@ const uid = nextId(Astro.url.pathname, "cs");
 	}
 	.cs .cs-cap {
 		font-family: var(--ca-font-display, inherit);
-		font-style: italic;
 		font-size: var(--ca-font-size-body2);
 		fill: var(--ca-text-secondary);
 	}
@@ -92,8 +91,8 @@ const uid = nextId(Astro.url.pathname, "cs");
 	.cs-soft,
 	.cs-dash,
 	.cs-arrow {
-		stroke: var(--ca-outline-strong);
-		stroke-width: 1.75;
+		stroke: var(--ca-outline-default);
+		stroke-width: 1.5;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		fill: none;
@@ -101,6 +100,13 @@ const uid = nextId(Astro.url.pathname, "cs");
 	.cs-box,
 	.cs-paper {
 		fill: var(--ca-surface-raised);
+	}
+	.cs-box,
+	.cs-paper,
+	.cs-sunk,
+	.cs-soft,
+	.cs-brand {
+		rx: var(--ca-radius-xs);
 	}
 	.cs-sunk {
 		fill: var(--ca-surface-sunken);

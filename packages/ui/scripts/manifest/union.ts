@@ -98,3 +98,13 @@ export function mergeUnion(branches: readonly PropsMembers[]): PropsMembers {
 	const ext = [...new Set(branches.map((b) => b.ext).filter(Boolean))].join(" | ");
 	return { members, ext: ext || undefined, merged };
 }
+
+/** The union of `Common & (A | B)` without what `common` declares: Button's `href` is documented there, a shape only narrows it. */
+export function besideCommon(common: readonly ts.TypeElement[], union: PropsMembers): PropsMembers {
+	const names = new Set(common.map(nameOf));
+	return {
+		...union,
+		members: union.members.filter((m) => !names.has(nameOf(m))),
+		merged: new Map([...(union.merged ?? [])].filter(([name]) => !names.has(name))),
+	};
+}

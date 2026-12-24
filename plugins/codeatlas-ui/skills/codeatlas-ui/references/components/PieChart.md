@@ -25,3 +25,10 @@ Forwards other attributes to `<div>`.
 Parts: `ca-pie-center` `ca-pie-center__label` `ca-pie-center__value`
 
 Internal (may change in any release): `ca-x-pie-hole`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-pie-center-label-leading`: `1.3`, line-height of `.ca-pie-center__label`
+- `--ca-pie-center-value-leading`: `1.1`, line-height of `.ca-pie-center__value`
+
+Tokens: `--ca-pie-center-label-leading` `--ca-pie-center-value-leading`

@@ -75,6 +75,8 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		/* A short chat sits on the reply box, as chats do; the room above it is the past. */
+		justify-content: flex-end;
 		gap: var(--ca-space-3);
 		margin: 0;
 		padding: var(--ca-space-4);

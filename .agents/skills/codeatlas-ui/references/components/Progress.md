@@ -28,7 +28,12 @@ Parts: `ca-progress`
 
 Internal (may change in any release): `ca-progress-spin` `ca-x-progress-arc` `ca-x-progress-marker` `ca-x-progress-middle` `ca-x-progress-rail` `ca-x-progress-ring` `ca-x-progress-tick`
 
-Variables: `--ca-bg-body` `--ca-progress-bar` `--ca-progress-track` `--ca-x-at`
+Variables: `--ca-bg-body` `--ca-x-at`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-progress-bar`: `var(--_tone, var(--ca-brand-main))`, stroke of `.ca-x-progress-arc`
+- `--ca-progress-track`: `var(--ca-outline-default)`, stroke of `.ca-x-progress-rail`
 
 Data attributes: `data-indeterminate`, `data-shape` (`ring`), `data-size` (`lg` `md` `sm`), `data-tone` (`error` `info` `success` `warning`)
 

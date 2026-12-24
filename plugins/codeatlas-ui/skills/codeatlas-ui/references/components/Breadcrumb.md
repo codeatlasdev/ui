@@ -19,6 +19,11 @@ Forwards other attributes to `<nav>`.
 
 Parts: `ca-breadcrumb__current` `ca-breadcrumb__item` `ca-breadcrumb__link` `ca-breadcrumb__list` `ca-breadcrumb__sep`
 
-Variables: `--ca-breadcrumb-line-height` `--ca-breadcrumb-link-radius` `--ca-breadcrumb-size` `--ca-breadcrumb-tracking`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-breadcrumb-line-height`: `inherit`, line-height of `.ca-breadcrumb__list`
+- `--ca-breadcrumb-link-radius`: `0`, border-radius of `.ca-breadcrumb__link`
+- `--ca-breadcrumb-size`: `var(--ca-font-size-caption)`, font-size of `.ca-breadcrumb__list`
+- `--ca-breadcrumb-tracking`: `inherit`, letter-spacing of `.ca-breadcrumb__list`
 
 Tokens: `--ca-breadcrumb-line-height` `--ca-breadcrumb-link-radius` `--ca-breadcrumb-size` `--ca-breadcrumb-tracking`

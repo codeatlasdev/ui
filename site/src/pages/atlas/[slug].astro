@@ -39,6 +39,7 @@ const { term: t, prev, next } = Astro.props;
 const { groups } = await loadDocs();
 const g = guidance(t);
 const refs = termReferences(t);
+// Search results list the terms the library implements; the others share most of their words with each other.
 const styles = stylesFor(t.id);
 const prompt = termPrompt(t);
 const toc = [
@@ -53,11 +54,11 @@ const toc = [
 	{ id: "references", text: "References", depth: 2 as const },
 ];
 ---
-<Base title={`${t.term}: meaning, use and risk`} description={`${t.definition}. ${t.category}, ${t.subcategory}. Traits, UX risk, sources and the limits of what is known.`} skipLink={false} twin={`/llms/atlas/${termSlug(t)}.txt`}>
+<Base title={`${t.term}: meaning, use and risk`} description={`${t.definition}. ${t.category}, ${t.subcategory}. Traits, UX risk, sources and the limits of what is known.`} skipLink={false} listed={styles.length > 0} twin={`/llms/atlas/${termSlug(t)}.txt`}>
 	<SiteDocsShell client:load sections={SECTIONS} active="docs" {groups} pathname={Astro.url.pathname} headings={toc} pager={{ prev: prev && { href: termHref(prev), title: prev.term }, next: next && { href: termHref(next), title: next.term } }}>
 		<article class="ca-prose doc atlas-term">
-			<p class="doc__eyebrow sk-eyebrow"><a href="/atlas/">Atlas</a> · {t.id} · {t.category}: {t.subcategory}</p>
-			<h1>{t.term}</h1>
+			<p class="doc__eyebrow eyebrow"><a href="/atlas/">Atlas</a> · {t.id} · {t.category}: {t.subcategory}</p>
+			<h1 id="page-title">{t.term}</h1>
 			<p class="doc__lead">{t.definition}.</p>
 			<ul class="atlas-term__facts" aria-label="Facts">
 				<li><strong>Status in 2026:</strong> {STATUS_LABEL[t.status]}. {STATUS_MEANING[t.status]}</li>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import { ErrorPage } from "@codeatlasdev/ui";
+	import { RouteError } from "@codeatlasdev/ui";
 </script>
 
-<ErrorPage status={page.status} message={page.error?.message} />
+<RouteError status={page.status} error={page.error} />

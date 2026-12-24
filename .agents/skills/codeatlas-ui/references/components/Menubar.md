@@ -18,4 +18,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-menubar`
 
-Variables: `--ca-surface-1`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-surface-1`: `transparent`, background of `.ca-menubar`

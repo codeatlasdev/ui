@@ -182,7 +182,7 @@
   :global(.ca-feedback__shot) { display: grid; gap: var(--ca-space-2); justify-items: start; }
   :global(.ca-feedback__shot > img) {
     max-inline-size: 100%;
-    max-block-size: 16rem;
+    max-block-size: var(--ca-shot-height, 16rem);
     border: var(--ca-border-width) solid var(--ca-outline-default);
     border-radius: var(--ca-radius-md);
   }

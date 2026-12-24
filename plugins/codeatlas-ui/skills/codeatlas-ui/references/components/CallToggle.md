@@ -20,4 +20,10 @@ Forwards other attributes to `<button>`.
 
 Parts: `ca-call-toggle`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-call-toggle-opacity`: `0.5`, opacity of `.ca-call-toggle:disabled`
+
 Data attributes: `data-compact`, `data-danger`
+
+Tokens: `--ca-call-toggle-opacity`

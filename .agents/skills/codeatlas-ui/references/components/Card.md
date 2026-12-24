@@ -28,7 +28,13 @@ Forwards other attributes to its root element.
 
 Parts: `ca-card` `ca-card--flush` `ca-card--full` `ca-card__header` `ca-card__header-actions` `ca-card__title`
 
-Variables: `--ca-card-bg` `--ca-card-border` `--ca-card-gap` `--ca-card-radius` `--ca-card-shadow`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-card-bg`: `var(--ca-surface-fill)`, background of `.ca-card`
+- `--ca-card-border`: `0 solid transparent`, border of `.ca-card`
+- `--ca-card-gap`: `var(--ca-space-4)`, gap of `.ca-card[data-gap]`
+- `--ca-card-radius`: `var(--ca-surface-radius)`, border-radius of `.ca-card`
+- `--ca-card-shadow`: `var(--ca-surface-shadow), var(--ca-surface-edge), var(--ca-surface-glow)`, box-shadow of `.ca-card`
 
 Data attributes: `data-gap` (`lg` `md` `sm`), `data-padding` (`lg` `md` `none` `sm`)
 

@@ -9,6 +9,10 @@ import Demo from "~/components/docs/Demo.astro";
 import InviteConsent from "~/demos/layout/centered-page/InviteConsent.svelte";
 import InviteConsentSrc from "~/demos/layout/centered-page/InviteConsent.svelte?raw";
 
+<Demo title="Invite and consent" description="Opens a full-page invite; switch to Consent for an OAuth screen." src={InviteConsentSrc}><InviteConsent client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { AuthCard, Button, CenteredPage } from "@codeatlasdev/ui";
@@ -25,8 +29,6 @@ import InviteConsentSrc from "~/demos/layout/centered-page/InviteConsent.svelte?
 It renders the skip link and `<main id="main" tabindex="-1">`, so the page has exactly one landmark. The column is `min(100%, maxWidth)` wide and centred both ways inside a `--ca-vh` tall page (the mobile browser chrome does not clip it), with at least `--ca-space-5` of padding on every side and the device's safe area where it is larger (the notch and the home indicator). Content taller than the viewport scrolls the page, not the column. The background is `--ca-surface-base`; `surface="mesh"` lets the style's page paint through.
 
 The library draws no logo: pass the `brand` snippet (linked to `brandHref`, default `/`; give it `brandLabel` when the logo has no text). `mainId={null}` renders neither the `id` nor the skip link, for a page inside another landmark.
-
-<Demo title="Invite and consent" description="Opens a full-page invite; switch to Consent for an OAuth screen." src={InviteConsentSrc}><InviteConsent client:visible /></Demo>
 
 For a sign in with a brand panel use [AuthLayout](/docs/layout/auth-layout/); for an error use [ErrorPage](/docs/layout/error-page/); for a page with a header and actions use [PageShell](/docs/layout/page-shell/).
 

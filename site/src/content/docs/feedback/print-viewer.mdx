@@ -9,6 +9,12 @@ import Props from "~/components/docs/Props.astro";
 import Basic from "~/demos/feedback/print-viewer/Basic.svelte";
 import BasicSrc from "~/demos/feedback/print-viewer/Basic.svelte?raw";
 
+<Demo title="Order preview" description="A short order on paper, with a switch that shows or hides the prices." src={BasicSrc}>
+  <Basic client:load />
+</Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { PrintViewer } from "@codeatlasdev/ui/print";
@@ -21,10 +27,6 @@ import BasicSrc from "~/demos/feedback/print-viewer/Basic.svelte?raw";
   {#snippet document()}…{/snippet}
 </PrintViewer>
 ```
-
-<Demo title="Order preview" description="A short order on paper, with a switch that shows or hides the prices." src={BasicSrc}>
-  <Basic client:load />
-</Demo>
 
 The button, **Ctrl** or **Cmd** + **Enter** and the browser's own print command all write only the document: the app behind it, the header and the panel stay off the paper. Keep `ready` false while the document loads its data. On a phone the panel sits above the preview.
 

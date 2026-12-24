@@ -1,7 +1,15 @@
+import { CalendarDate, getDayOfWeek } from "@internationalized/date";
 import type { DateValue } from "@internationalized/date";
 import { announce } from "../../utils/announce.js";
 import type { CalendarStateOptions } from "./calendar-state.svelte.js";
 import type { WeekStart } from "./date-utils.js";
+
+/**
+ * The locale's first day of the week: how far into it a Sunday is. From the date library's table, not
+ * `Intl.Locale.getWeekInfo`, so the server and every browser agree.
+ */
+const weekStartOf = (locale: string) =>
+	((7 - getDayOfWeek(new CalendarDate(2024, 1, 7), locale)) % 7) as WeekStart;
 
 /** The props a calendar reads the same way in Calendar, RangeCalendar, DatePicker and DateRangePicker. */
 export interface CalendarProps {
@@ -10,7 +18,8 @@ export interface CalendarProps {
 	disabled: boolean;
 	readonly: boolean;
 	locale: string;
-	weekStartsOn: WeekStart;
+	/** Unset: the locale's. */
+	weekStartsOn: WeekStart | undefined;
 	numberOfMonths: number;
 	/** A popover calendar never fixes the weeks. */
 	fixedWeeks?: boolean;
@@ -43,7 +52,7 @@ export function calendarOptions(props: () => CalendarProps, own: OwnOptions): Ca
 		getDisabled: () => props().disabled,
 		getReadonly: () => props().readonly,
 		getLocale: () => props().locale,
-		getWeekStartsOn: () => props().weekStartsOn,
+		getWeekStartsOn: () => props().weekStartsOn ?? weekStartOf(props().locale),
 		getNumberOfMonths: () => props().numberOfMonths,
 		getFixedWeeks: () => props().fixedWeeks ?? false,
 		getIsDateDisabled: () => props().isDateDisabled,

@@ -17,6 +17,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-carousel__item`
 
-Variables: `--ca-carousel-per-view`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-carousel-per-view`: `1`, flex of `.ca-carousel__item`
 
 Tokens: `--ca-carousel-per-view`

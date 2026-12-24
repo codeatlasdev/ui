@@ -40,8 +40,21 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video__chapter` `ca-video__chapter-title` `ca-video__close` `ca-video__cue` `ca-video__error` `ca-video__fill` `ca-video__frame` `ca-video__lang` `ca-video__media` `ca-video__overlay` `ca-video__play` `ca-video__play-icon` `ca-video__row` `ca-video__scrub` `ca-video__spacer` `ca-video__track` `ca-video__volume`
 
-Variables: `--ca-video-aspect` `--ca-video-bg` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-fg` `--ca-video-max-h` `--ca-video-volume-width`
+Variables: `--ca-video-aspect`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-video-bg`: `oklch(0 0 0)`, set on `.ca-video`
+- `--ca-video-btn-opacity`: `0.5`, opacity of `.ca-video__btn:disabled`
+- `--ca-video-cue-bg`: `color-mix(in oklab, var(--ca-video-bg) 75%, transparent)`, background of `.ca-video__cue`
+- `--ca-video-cue-fg`: `var(--ca-video-fg)`, color of `.ca-video__cue`
+- `--ca-video-cue-size`: `var(--ca-font-size-body2)`, font-size of `.ca-video__cue`
+- `--ca-video-fg`: `oklch(1 0 0)`, set on `.ca-video`
+- `--ca-video-lang-max-width`: `9rem`, max-inline-size of `.ca-video__lang`
+- `--ca-video-max-h`: `calc(var(--ca-vh) * 0.8)`, inline-size of `.ca-video`
+- `--ca-video-play-opacity`: `0.5`, opacity of `.ca-video__play:disabled`
+- `--ca-video-volume-width`: `5rem`, set on `.ca-video__volume`
 
 Data attributes: `data-dragging`, `data-immersive`
 
-Tokens: `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-max-h`
+Tokens: `--ca-video-btn-opacity` `--ca-video-cue-bg` `--ca-video-cue-fg` `--ca-video-cue-size` `--ca-video-lang-max-width` `--ca-video-max-h` `--ca-video-play-opacity`

@@ -1,12 +1,12 @@
 <!-- @codeatlasdev/ui demo #188 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/sticky-actions#end-aligned -->
 Element: #188 End aligned (layout/sticky-actions)
-What it shows: A scrolling form whose sticky Cancel and Save bar only appears once the Name field has text.
+What it shows: A scrolling shop form whose Cancel and Save bar only appears once a field differs from what is saved.
 When to use: Edit forms that reveal a save bar only after the user changes something.
 Spec:
-- `let name = $state('')` and `const dirty = $derived(name.length > 0)`
-- `<StickyActions show={dirty}>` holds `<Button variant="ghost" onclick={() => (name = '')}>Cancel</Button>` and `<Button variant="filled">Save</Button>`
-- `<TextField label="Name" bind:value={name} placeholder="Type to reveal the bar" />` above a `Long content…` filler
-- Scroller uses `max-height: 280px` and `overflow-y: auto`
+- `const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(SAVED))`
+- `<StickyActions show={dirty}>` holds a ghost Cancel that restores `SAVED` and `<Button variant="filled">Save</Button>`
+- Three `TextField`s: Shop name, Contact email, Street
+- Scroller uses `max-height: var(--scroller-max-height)` (240px) and `overflow-y: auto`
 Tags: sticky-actions, dirty, form, save-bar, scroll, text-field
 Needs: @codeatlasdev/ui@5.2.0
 Components: StickyActions, Button, TextField, Stack
@@ -15,22 +15,23 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/sticky-actions#end-aligned
 <script lang="ts">
   import { StickyActions, Button, TextField, Stack } from '@codeatlasdev/ui';
 
-  let name = $state('');
-  const dirty = $derived(name.length > 0);
+  const SAVED = { name: 'Harbour Cycles', email: 'hello@harbourcycles.shop', street: '14 Quay Street' };
+  let shop = $state({ ...SAVED });
+  const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(SAVED));
 </script>
 
 <div class="scroller">
   <Stack gap="4">
-    <TextField label="Name" bind:value={name} placeholder="Type to reveal the bar" />
-    <div class="filler">Long content…</div>
+    <TextField label="Shop name" bind:value={shop.name} />
+    <TextField label="Contact email" bind:value={shop.email} />
+    <TextField label="Street" bind:value={shop.street} />
   </Stack>
   <StickyActions show={dirty}>
-    <Button variant="ghost" onclick={() => (name = '')}>Cancel</Button>
+    <Button variant="ghost" onclick={() => (shop = { ...SAVED })}>Cancel</Button>
     <Button variant="filled">Save</Button>
   </StickyActions>
 </div>
 
 <style>
-  .scroller { --scroller-max-height: 280px; width: 100%; max-height: var(--scroller-max-height); overflow-y: auto; padding: 0 var(--ca-space-4); }
-  .filler { --filler-height: 320px; height: var(--filler-height); color: var(--ca-text-secondary); }
+  .scroller { --scroller-max-height: 240px; width: 100%; max-height: var(--scroller-max-height); overflow-y: auto; padding: var(--ca-space-1) var(--ca-space-4) 0; }
 </style>

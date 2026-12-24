@@ -68,7 +68,7 @@
 @layer ca.components {
     .ca-auth-card {
       width: 100%;
-      max-width: calc(var(--ca-space-unit) * 100);
+      max-width: var(--ca-auth-card-max-width, calc(var(--ca-space-unit) * 100));
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-6);
@@ -93,7 +93,7 @@
     }
 
     /* Plain: no width cap beyond a form column, display-size title, start-aligned footer. */
-    .ca-auth-card--plain { max-width: calc(var(--ca-space-unit) * 105); }
+    .ca-auth-card--plain { max-width: var(--ca-auth-card-plain-width, calc(var(--ca-space-unit) * 105)); }
     .ca-auth-card--plain .ca-auth-card__title {
       font-size: var(--ca-font-size-display-3);
       line-height: var(--ca-line-height-tight);

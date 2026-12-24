@@ -23,6 +23,9 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-field` `ca-field__description` `ca-field__error`
 
-Variables: `--ca-field-hint-color` `--ca-field-hint-leading`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-hint-color`: `var(--ca-text-secondary)`, color of `.ca-field__description`
+- `--ca-field-hint-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-field__description`
 
 Tokens: `--ca-field-gap` `--ca-field-hint-color` `--ca-field-hint-leading`

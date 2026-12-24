@@ -14,6 +14,10 @@ import WithoutLabelSrc from "~/demos/inputs/checkbox/WithoutLabel.svelte?raw";
 import RangeSelect from "~/demos/inputs/checkbox/RangeSelect.svelte";
 import RangeSelectSrc from "~/demos/inputs/checkbox/RangeSelect.svelte?raw";
 
+<Demo title="States" description="Unchecked, checked and indeterminate." src={StatesSrc}><States client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Checkbox } from "@codeatlasdev/ui";
@@ -25,7 +29,6 @@ import RangeSelectSrc from "~/demos/inputs/checkbox/RangeSelect.svelte?raw";
 
 A checkbox rendered without `label` (for example in a table row) needs an `aria-label`. Space toggles it. Any other native attribute or handler (`data-*`, `id`, `onclick`, `onkeydown`, `aria-describedby`, `value`...) is forwarded to the native `<input>`, and `ref` gives you that input. An `id` replaces the generated one and the label follows it.
 
-<Demo title="States" description="Unchecked, checked and indeterminate." src={StatesSrc}><States client:visible /></Demo>
 <Demo title="Disabled" src={DisabledSrc}><Disabled client:visible /></Demo>
 <Demo title="Without label" description="Bare checkbox for table rows or custom layouts." src={WithoutLabelSrc}><WithoutLabel client:visible /></Demo>
 

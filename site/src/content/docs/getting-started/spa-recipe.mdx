@@ -12,15 +12,19 @@ Use it when the app is not SvelteKit: plain Vite, a desktop shell, a widget. Sve
 - `setRouter({ navigate })` sends every internal link the kit draws (`Button href`, `Card href`, `Breadcrumb`, `PageShell backHref`, the shell's links) to your router on a plain click.
 - `interceptLinks()` does the same for the `<a>` of your own markup.
 - `RouteProgress` shows the bar while `pending` is true.
+
+A page loads its own data: `createResource` holds the request and `Boundary` draws the wait, a failure with Retry and the empty list.
 - `RouteChange` scrolls (top, `#hash`, or back where the page was on Back), focuses `#main` and announces the title after each `pathname` change.
 
-A modified click, a `target`, a `download` or another origin stays the browser's. Set up the app with `bunx @codeatlasdev/ui init --write` first ([Plain Vite](/docs/getting-started/installation/#plain-vite)); `doctor` warns (`spa-router`) when an app routes on the client without `setRouter`.
+A modified click, a `target`, a `download` or another origin stays the browser's. Set up the app with `bunx @codeatlasdev/ui init --write` first ([Plain Vite](/docs/getting-started/installation/#plain-vite)), install the icons (`bun add @lucide/svelte`) and replace the two files below; `doctor` warns (`spa-router`) when an app routes on the client without `setRouter`.
 
 ```svelte
 <!-- src/App.svelte -->
 <script lang="ts">
   import {
     AppShellLayout,
+    Boundary,
+    EmptyState,
     PageShell,
     RouteChange,
     RouteProgress,
@@ -29,6 +33,7 @@ A modified click, a `target`, a `download` or another origin stays the browser's
     setRouter,
     type NavModule,
   } from "@codeatlasdev/ui";
+  import { createResource } from "@codeatlasdev/ui/resource";
   import { LayoutDashboard, Users } from "@lucide/svelte";
 
   const modules: NavModule[] = [
@@ -44,19 +49,25 @@ A modified click, a `target`, a `download` or another origin stays the browser's
     },
   ];
 
-  let pathname = $state(location.pathname);
-  let pending = $state(false);
-  let users = $state<{ id: string; name: string; email: string }[]>([]);
+  type User = { id: string; name: string; email: string };
 
-  // The whole router: load what the next page needs, then change the URL and the page.
-  async function go(href: string) {
+  let pathname = $state(location.pathname);
+  const users = createResource<User[]>(
+    async (signal) => {
+      const response = await fetch("/api/users", { signal });
+      if (!response.ok) throw new Error(response.statusText);
+      return response.json();
+    },
+    { immediate: false },
+  );
+  // A click, Back and a reload on /users all load here.
+  $effect(() => {
+    if (pathname === "/users") users.reload();
+  });
+
+  // The whole router: change the URL and the page.
+  function go(href: string) {
     const url = new URL(href, location.href);
-    pending = true;
-    try {
-      if (url.pathname === "/users") users = await fetch("/api/users").then((r) => r.json());
-    } finally {
-      pending = false;
-    }
     history.pushState({}, "", url);
     pathname = url.pathname;
   }
@@ -73,20 +84,27 @@ A modified click, a `target`, a `download` or another origin stays the browser's
   });
 </script>
 
-<RouteProgress {pending} />
+<RouteProgress pending={users.state === "loading"} />
 <RouteChange {pathname} />
 
 <AppShellLayout {modules} {pathname}>
   {#if pathname === "/users"}
     <PageShell title="Users" backHref="/">
-      <SimpleTable>
-        <thead><tr><th>Name</th><th>Email</th></tr></thead>
-        <tbody>
-          {#each users as u (u.id)}
-            <tr><td>{u.name}</td><td>{u.email}</td></tr>
-          {/each}
-        </tbody>
-      </SimpleTable>
+      <Boundary resource={users} shape="list:5">
+        {#snippet empty()}
+          <EmptyState title="No users yet" />
+        {/snippet}
+        {#snippet children(rows)}
+          <SimpleTable>
+            <thead><tr><th>Name</th><th>Email</th></tr></thead>
+            <tbody>
+              {#each rows as u (u.id)}
+                <tr><td>{u.name}</td><td>{u.email}</td></tr>
+              {/each}
+            </tbody>
+          </SimpleTable>
+        {/snippet}
+      </Boundary>
     </PageShell>
   {:else}
     <PageShell title="Dashboard">

@@ -126,7 +126,7 @@
     }
 
     .ca-cf__value {
-      flex: 1 1 14rem;
+      flex: 1 1 var(--ca-cf-value-basis, 14rem);
       min-width: 0;
       display: flex;
       align-items: center;

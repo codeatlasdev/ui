@@ -39,7 +39,7 @@
 
   let cmdOpen = $state(false);
   let notifications = $state<NotificationItem[]>([
-    { id: '1', title: 'Fern Street has not ordered', body: 'Their usual 10 kg was due on Sep 15.',      time: '09:05',     read: false, variant: 'warning' },
+    { id: '1', title: 'Fern Street has not ordered', body: 'Their usual 10 kg was due on Dec 16.',      time: '09:05',     read: false, variant: 'warning' },
     { id: '2', title: 'Juniper & Co paid $468',      body: 'Invoice 2031 is settled.',                  time: '08:45',     read: false, variant: 'success' },
     { id: '3', title: 'Huila Supremo is running low', body: '6 kg on the shelf, 18 kg ordered.',        time: '07:00',     read: false, variant: 'warning' },
     { id: '4', title: 'Kiln Studio paid $232',       body: 'Their first invoice.',                      time: 'Yesterday', read: true,  variant: 'default' },
@@ -57,7 +57,7 @@
     {/snippet}
     {#snippet trailing()}
       <IconButton variant="ghost" aria-label="Search" onclick={() => (cmdOpen = true)}><Search size={18} /></IconButton>
-      <a href="{base}/profile/" class="tpl-avatar" aria-label="My profile: {user.name}"><Avatar alt={user.name} size="sm" /></a>
+      <a href="{base}/profile/" class="tpl-avatar"><span class="ca-sr-only">My profile: {user.name}</span><Avatar alt={user.name} size="sm" decorative /></a>
     {/snippet}
   </LargeTitleHeader>
 {/snippet}
@@ -78,8 +78,9 @@
         <LogOut size={16} stroke-width={1.6} />
       </button>
     {/if}
-    <a href="{base}/profile/" class="ca-rail-avatar" aria-label="My profile: {user.name}" title="{user.name} · {user.role}">
-      <Avatar alt={user.name} size="sm" />
+    <a href="{base}/profile/" class="ca-rail-avatar" title="{user.name} · {user.role}">
+      <span class="ca-sr-only">My profile: {user.name}</span>
+      <Avatar alt={user.name} size="sm" decorative />
     </a>
   {/snippet}
 

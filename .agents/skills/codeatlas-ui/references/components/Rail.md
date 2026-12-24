@@ -24,7 +24,14 @@ Forwards other attributes to `<nav>`.
 
 Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rail__dock--down` `ca-rail__dock--up` `ca-rail__dock-wrap` `ca-rail__icon` `ca-rail__icon--active` `ca-rail__icon--labeled` `ca-rail__label` `ca-rail__li--group-start` `ca-rail__logo` `ca-rail__logo-mark` `ca-rail__pip` `ca-rail__scroll` `ca-rail__scroll--down` `ca-rail__scroll--up` `ca-rail__sep` `ca-rail__top`
 
-Variables: `--ca-calm` `--ca-nav-brand` `--ca-rail-icon` `--ca-rail-item-h` `--ca-rail-pip-h` `--ca-rail-pip-w`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, background of `.ca-rail__icon:hover`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-rail__icon:hover`
+- `--ca-rail-icon`: `18px`, width of `.ca-rail__icon > svg`
+- `--ca-rail-item-h`: `var(--ca-space-10)`, height of `.ca-rail__icon`
+- `--ca-rail-pip-h`: `var(--ca-space-4)`, height of `.ca-rail__pip`
+- `--ca-rail-pip-w`: `var(--ca-space-1)`, width of `.ca-rail__pip`
 
 Data attributes: `data-ca-overflow` (`scroll`)
 

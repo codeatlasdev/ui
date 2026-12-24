@@ -28,8 +28,12 @@ Parts: `ca-collapsible` `ca-collapsible__actions` `ca-collapsible__body` `ca-col
 
 Internal (may change in any release): `ca-slide-down` `ca-slide-up`
 
-Variables: `--ca-collapsible-body-padding` `--ca-collapsible-height`
+Variables: `--ca-collapsible-height`
 
-Data attributes: `data-density` (`compact`), `data-divided`, `data-state` (`closed` `open`), `data-style` (`frosted` `glass`), `data-variant` (`flush`)
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-collapsible-body-padding`: `var(--ca-space-3-5) var(--ca-space-4)`, padding of `.ca-collapsible__body`
+
+Data attributes: `data-density` (`compact`), `data-divided`, `data-moved`, `data-state` (`closed` `open`), `data-style` (`frosted` `glass`), `data-variant` (`flush`)
 
 Tokens: `--ca-collapsible-body-padding`

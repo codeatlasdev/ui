@@ -24,4 +24,10 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-slider-field` `ca-slider-field__head` `ca-slider-field__hint` `ca-slider-field__label` `ca-slider-field__value`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-slider-field-value-width`: `6.5rem`, inline-size of `.ca-slider-field__value`
+
 Data attributes: `data-disabled`
+
+Tokens: `--ca-slider-field-value-width`

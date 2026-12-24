@@ -1,0 +1,121 @@
+---
+title: "DataTable: row actions and selection"
+description: How do I open, act on and select rows of a DataTable?
+group: Display
+order: 8
+---
+import Props from "~/components/docs/Props.astro";
+
+Part of [DataTable](/docs/display/data-table/).
+
+## Row actions
+
+`rowActions={(row) => actions}` returns `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }` per row. Every visible action is in a menu button that is always shown (the menu scrolls inside its panel when it is long); `primary` ones are also shortcuts that appear on row hover and keyboard focus, and are always visible on touch screens and cards. `hidden` leaves an action out of both, so you can decide per row. An action with `confirm: { title, description, confirmLabel? }` opens one confirmation dialog shared by the whole table; cancelling runs nothing. `rowActionsCell` renders your own content in the same column, before the menu.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Client = { id: string; name: string };
+  let { clients, loading, open, remove, preload }: {
+    clients: Client[];
+    loading: boolean;
+    open: (c: Client) => void;
+    remove: (c: Client) => void;
+    preload: (c: Client) => void;
+  } = $props();
+
+  const col = createCaColumnHelper<Client>();
+  const columns = col.columns([col.accessor("name", { header: "Name", meta: { label: "Name" } })]);
+</script>
+
+<DataTable
+  {columns}
+  data={clients}
+  {loading}
+  pinFirstColumn
+  rowActions={(c) => [
+    { label: "Edit", primary: true, onSelect: () => open(c) },
+    {
+      label: "Delete",
+      destructive: true,
+      confirm: { title: `Delete ${c.name}?`, description: "This cannot be undone." },
+      onSelect: () => remove(c),
+    },
+  ]}
+  persistKey="clients"
+  maxHeight="max(24rem, 100dvh - 17rem)"
+  onRowClick={open}
+  onRowIntent={preload}
+  rowLabel={(c) => c.name}
+/>
+```
+
+## Click and keyboard
+
+With `onRowClick`, every row is a tab stop and Enter or Space opens it (Space does not scroll the page); a key pressed on a control inside the row stays with the control. `rowLabel` names the row for screen readers (`(row) => row.name`), also in its actions menu, sheet, drag grip and checkbox. `onRowIntent` fires once each time the pointer enters a row, and on touch before the tap: use it to prefetch what the row opens. The scroll region is a named region that joins the tab order only while it overflows, so a keyboard user can scroll a wide table.
+
+## Selecting rows
+
+Give the table a `rowId` and either `bind:selected` (an array of ids) or `bulkActions`. Every row and phone card gets a checkbox; the header one (on cards, "Select all rows on this page") selects the current page and shows the mixed state when only part of it is selected. While something is selected, a bar below the table shows the count (also announced to screen readers), your actions and "Clear selection". On phones the bar stays at the bottom of the screen.
+
+The selection is a list of ids, so it survives paging, sorting and searching. A row that is removed from `data` leaves the selection in simple mode. In controlled mode `data` is only one page, so the ids are kept: remove them yourself after you delete rows.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Client = { id: string; name: string };
+  let { clients, archive, remove }: {
+    clients: Client[];
+    archive: (ids: string[]) => void;
+    remove: (ids: string[]) => void;
+  } = $props();
+  let selected = $state<string[]>([]);
+  const col = createCaColumnHelper<Client>();
+  const columns = col.columns([col.accessor("name", { header: "Name" })]);
+</script>
+
+<DataTable
+  {columns}
+  data={clients}
+  rowId={(c) => c.id}
+  bind:selected
+  bulkActions={(ids) => [
+    { label: "Archive", onSelect: () => archive(ids) },
+    {
+      label: "Delete",
+      destructive: true,
+      confirm: { title: "Delete the selected clients?", description: "This cannot be undone." },
+      onSelect: () => remove(ids),
+    },
+  ]}
+/>
+```
+
+## Drag a row out of the table
+
+To drag a row out of the table (onto a chat, a board, a folder), give it `draggable` and put the data on the event. No markup queries are needed:
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { total: number };
+  let { orders }: { orders: Order[] } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = col.columns([col.accessor("total", { header: "Total" })]);
+</script>
+
+<DataTable {columns} data={orders} rowAttributes={(o) => ({
+  draggable: true,
+  ondragstart: (e) => e.dataTransfer?.setData("application/x-record+json", JSON.stringify(o)),
+})} />
+```
+
+<Props for="DataTable" title="Row props" rows={[
+  { name: "rowActions", type: "(row: TData) => DataTableRowAction[]", default: "undefined", description: "Actions of a row: `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }`. Adds a pinned last column with a menu button, hover and focus shortcuts for `primary` ones, and one shared confirmation dialog. Clicks inside it never reach `onRowClick`." },
+  { name: "rowActionsCell", type: "Snippet<[row: TData]>", default: "undefined", description: "Your own content in the actions column, before the menu." },
+  { name: "onRowIntent", type: "(row: TData) => void", default: "undefined", description: "Called once each time the pointer enters a row, and before a tap on touch. Use it to prefetch." },
+  { name: "rowLabel", type: "(row: TData) => string", default: "undefined", description: "Name of a row, such as `Ana`: of the clickable row, its actions menu and sheet, drag grip and checkbox. Without it those use the `mobile: 'title'` column, else the first cell with text." },
+  { name: "rowAttributes", type: "(row: TData) => HTMLAttributes<HTMLElement>", default: "undefined", description: "Attributes of each row and phone card, such as `data-*`, `draggable` or handlers. The table's own attributes win; `class` joins and both handlers run." },
+  { name: "selected", type: "string[]", default: "undefined", description: "Ids of the selected rows, bindable. An array adds the checkboxes. Needs `rowId`." },
+  { name: "bulkActions", type: "(ids: string[]) => DataTableRowAction[]", default: "undefined", description: "Actions on the selected rows, shown in the selection bar. Same shape as `rowActions`; adds the checkboxes. Needs `rowId`." },
+]} />

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertDialog, Button } from '@codeatlasdev/ui';
+  import { AlertDialog, Button, Card, Flex } from '@codeatlasdev/ui';
   import { Trash2, LogOut } from '@lucide/svelte';
 
   let signOutOpen = $state(false);
@@ -8,14 +8,21 @@
   const push = (m: string) => (log = [m, ...log].slice(0, 4));
 </script>
 
-<Button variant="outlined" onclick={() => (signOutOpen = true)}>
-  {#snippet leading()}<LogOut size={14} />{/snippet}
-  Sign out
-</Button>
-<Button variant="destructive" onclick={() => (deleteOpen = true)}>
-  {#snippet leading()}<Trash2 size={14} />{/snippet}
-  Delete project
-</Button>
+<div class="account">
+  <Card title="Harbour Cycles" headingLevel={3}>
+    <p>Signed in as priya@harbourcycles.shop. 3 projects, 214 customers.</p>
+    <Flex gap="2" wrap>
+      <Button variant="outlined" onclick={() => (signOutOpen = true)}>
+        {#snippet leading()}<LogOut size={14} />{/snippet}
+        Sign out
+      </Button>
+      <Button variant="destructive" onclick={() => (deleteOpen = true)}>
+        {#snippet leading()}<Trash2 size={14} />{/snippet}
+        Delete project
+      </Button>
+    </Flex>
+  </Card>
+</div>
 
 <AlertDialog
   bind:open={signOutOpen}
@@ -42,6 +49,7 @@
 {/if}
 
 <style>
+  .account { max-inline-size: 28rem; margin-inline: auto; }
   .log {
     flex-basis: 100%;
     list-style: none;

@@ -24,6 +24,13 @@ Parts: `ca-navmenu` `ca-navmenu-panel` `ca-navmenu__badge` `ca-navmenu__chevron`
 
 Internal (may change in any release): `ca-navmenu-in` `ca-navmenu-out`
 
-Variables: `--ca-semantic-warning-fill`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-navmenu-panel-min-width`: `14rem`, min-inline-size of `.ca-navmenu-panel`
+- `--ca-navmenu-section-column-min`: `14rem`, grid-template-columns of `:global(.ca-navmenu-panel:where(:has(> .ca-navmenu__section + .ca-navmenu__section)))`
+- `--ca-navmenu-sections-min-width`: `30rem`, min-inline-size of `:global(.ca-navmenu-panel:where(:has(> .ca-navmenu__section + .ca-navmenu__section)))`
+- `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, background of `.ca-navmenu__badge[data-tone='warning']`
 
 Data attributes: `data-columns` (`1` `2`), `data-current`, `data-state` (`closed` `open`), `data-switch`, `data-tone` (`error` `neutral` `warning`), `data-variant` (`pill`)
+
+Tokens: `--ca-navmenu-panel-min-width` `--ca-navmenu-section-column-min` `--ca-navmenu-sections-min-width`

@@ -8,9 +8,11 @@ import Props from "~/components/docs/Props.astro";
 import Cards from "~/demos/inputs/checkbox-group/Cards.svelte";
 import CardsSrc from "~/demos/inputs/checkbox-group/Cards.svelte?raw";
 
-Option cards for several choices: a plan's extras, the formats to buy on a screen, the days to deliver. For one choice use `RadioGroup variant="cards"` with the same items. Do not put a price or a reason inside `label`: they have `meta` and `disabledReason`.
-
 <Demo title="Cards" src={CardsSrc}><Cards client:visible /></Demo>
+
+## Usage
+
+Option cards for several choices: a plan's extras, the formats to buy on a screen, the days to deliver. For one choice use `RadioGroup variant="cards"` with the same items. Do not put a price or a reason inside `label`: they have `meta` and `disabledReason`.
 
 <Props rows={[
   { name: "items", type: "{ value, label, description?, meta?, disabled?, disabledReason? }[]", description: "The options." },

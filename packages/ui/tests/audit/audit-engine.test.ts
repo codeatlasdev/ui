@@ -53,6 +53,27 @@ const browserWhere = (judge: Error) =>
 		throw judge;
 	});
 
+describe("a page without the global stylesheet", () => {
+	it("says that alone, and runs no measure that would only follow from it", async () => {
+		const ran: string[] = [];
+		const report = await auditScreens({
+			url: "http://x.test/",
+			viewports: [390],
+			schemes: ["light"],
+			out,
+			launch: async () =>
+				browserWith((name) => {
+					ran.push(name);
+					if (name !== "stylesheetInPage") return [];
+					return [{ detector: "global-stylesheet", severity: "error", message: "no style" }];
+				}),
+		});
+		expect(report.findings.map((f) => f.rule)).toEqual(["global-stylesheet", "global-stylesheet"]);
+		expect(ran).not.toContain("emptinessInPage");
+		expect(exitCodeOf(report)).toBe(2);
+	});
+});
+
 describe("a route the audit could not judge", () => {
 	it("is not reported as a page that did not render", async () => {
 		const report = await auditScreens({
@@ -105,8 +126,8 @@ describe("opt-in detectors (#2122)", () => {
 		);
 	};
 
-	it("runs none of them by default, and the ones --detectors names", async () => {
-		expect(await ran()).toEqual([]);
+	it("runs painted-over by default, and the others --detectors names", async () => {
+		expect(await ran()).toEqual(["paintedOverInPage"]);
 		expect(await ran(["focus-return", "painted-over"])).toEqual([
 			"paintedOverInPage",
 			"focusReturnInPage",
@@ -138,5 +159,33 @@ describe("the tap check is asked for (#2658)", () => {
 	it("presses nothing by default, and does with tap: true", async () => {
 		expect(await pressed()).toBe(false);
 		expect(await pressed(true)).toBe(true);
+	});
+});
+
+describe("what the audit did not open (#2797)", () => {
+	const audit = (closed: { tabs: number; dialogs: number }) =>
+		auditScreens({
+			url: "x.test.local:1",
+			viewports: [390, 1280],
+			schemes: ["light"],
+			reflow: false,
+			out,
+			launch: async () =>
+				browserWith((name) => {
+					if (name === "closedInPage") return closed;
+					return /InPage$|auditLayout/.test(name)
+						? []
+						: { findings: [], more: false, total: 0, native: true };
+				}),
+		});
+
+	it("says it in one line, and nothing when there is nothing closed", async () => {
+		const [r] = (await audit({ tabs: 2, dialogs: 1 })).routes;
+		expect(r?.url).toBe("http://x.test.local:1/");
+		expect(r?.notes.filter((n) => n.startsWith("not opened"))).toEqual([
+			"not opened: 2 tabs, 1 dialog. Only the default state was judged",
+		]);
+		const [none] = (await audit({ tabs: 0, dialogs: 0 })).routes;
+		expect(none?.notes).toEqual([]);
 	});
 });

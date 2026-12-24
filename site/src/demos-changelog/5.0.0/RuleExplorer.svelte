@@ -3,6 +3,7 @@
   // `get_rules`, what `explain()` attaches to a finding. Nothing here is copied out of it.
   import { SearchField, SegmentedControl } from '@codeatlasdev/ui';
   import { rules, TOPICS, type Rule } from '@codeatlasdev/ui/rules';
+  import { inlineMd } from '~/lib/inline-md';
 
   type Filter = 'all' | 'measured' | 'sourced' | 'heuristic';
   let query = $state('');
@@ -28,8 +29,7 @@
       if (filter === 'measured' && !r.detector) return false;
       if (filter === 'sourced' && r.sources.length === 0) return false;
       if (filter === 'heuristic' && r.strength !== 'heuristic') return false;
-      if (!q) return true;
-      return norm(`${r.id} ${r.title} ${r.check} ${r.fix}`).includes(q);
+      return !q || norm(`${r.id} ${r.title} ${r.check} ${r.fix}`).includes(q);
     });
   });
 </script>
@@ -74,9 +74,9 @@
         </button>
         {#if open === r.id}
           <dl class="rx__body">
-            <div><dt>Check</dt><dd>{r.check}</dd></div>
-            <div><dt>Why</dt><dd>{r.why}</dd></div>
-            <div><dt>Fix</dt><dd>{r.fix}</dd></div>
+            <div><dt>Check</dt><dd>{@html inlineMd(r.check)}</dd></div>
+            <div><dt>Why</dt><dd>{@html inlineMd(r.why)}</dd></div>
+            <div><dt>Fix</dt><dd>{@html inlineMd(r.fix)}</dd></div>
             <div>
               <dt>Decided by</dt>
               <dd>

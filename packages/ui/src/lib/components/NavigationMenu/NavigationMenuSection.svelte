@@ -35,7 +35,7 @@
       color: var(--ca-text-secondary);
       font-size: var(--ca-font-size-caption);
       font-weight: var(--ca-font-weight-semibold);
-      letter-spacing: 0.04em;
+      letter-spacing: var(--ca-navmenu-section-title-tracking, 0.04em);
       text-transform: uppercase;
     }
 }

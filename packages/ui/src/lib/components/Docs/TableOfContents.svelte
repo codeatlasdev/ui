@@ -109,7 +109,7 @@
     }
 
     .ca-toc a:hover { color: var(--ca-text-primary); }
-    .ca-toc a[aria-current='location'] { color: var(--ca-brand-text); }
+    .ca-toc a[aria-current='location'] { color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary)); }
 
     .ca-toc__sub a { padding-left: var(--ca-space-7); }
 
@@ -123,7 +123,7 @@
       border-left: var(--ca-border-width) solid transparent;
     }
 
-    .ca-toc--rail a[aria-current='location'] { border-left-color: var(--ca-brand-main); }
+    .ca-toc--rail a[aria-current='location'] { border-left-color: color-mix(in oklab, var(--ca-brand-main) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary)); }
 
     /* Inline: disclosure card. 44px summary target, current section visible while collapsed. */
     .ca-toc--inline {
@@ -135,8 +135,9 @@
 
     .ca-toc--inline summary {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--ca-space-2-5);
+      column-gap: var(--ca-space-2-5);
       min-height: var(--ca-touch-target);
       padding: 0 var(--ca-space-3-5);
       border-radius: var(--ca-radius-lg);
@@ -154,8 +155,9 @@
       color: var(--ca-text-primary);
     }
 
+    /* A basis in `em`: at large text sizes, where the label leaves too little, the section takes a line of its own. */
     .ca-toc__current {
-      flex: 1;
+      flex: 1 1 8em;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -174,7 +176,7 @@
     .ca-toc--inline[open] summary { border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
 
     .ca-toc--inline nav {
-      max-height: min(calc(var(--ca-vh) * 0.5), 22rem);
+      max-height: min(calc(var(--ca-vh) * 0.5), var(--ca-toc-inline-max-height, 22rem));
       overflow-y: auto;
       overscroll-behavior: contain;
       padding: var(--ca-space-2) var(--ca-space-1);

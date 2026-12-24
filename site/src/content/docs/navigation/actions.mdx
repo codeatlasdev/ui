@@ -17,6 +17,10 @@ import ClipboardSrc from "~/demos/navigation/actions/Clipboard.svelte?raw";
 import Longpress from "~/demos/navigation/actions/Longpress.svelte";
 import LongpressSrc from "~/demos/navigation/actions/Longpress.svelte?raw";
 
+<Demo title="clickOutside" description="Calls the handler for every click that lands outside the element. It listens on the capture phase of `document`." src={ClickOutsideSrc}><ClickOutside client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { clickOutside, focusTrap, autofocus, clipboard, longpress, pressable, scrollFocusable, keyboardAware, attachable, primeKeyboard, focusTextField, swipeAction, undoable, edgeSwipeBack, heartbeat, spatialNav, scannerInput } from "@codeatlasdev/ui/actions";
@@ -34,7 +38,6 @@ Each export is a function you call inside `{@attach …}`. They come from `@code
 
 `use:name={options}` from earlier versions still works on elements, with the events as attributes (`onlongpress={…}`). Svelte 5.62 and later warn about `use:`, so write new code with `{@attach}`. To give an action of your own both spellings, wrap it: `attachable((node, options) => ({ destroy() {} }))`.
 
-<Demo title="clickOutside" description="Calls the handler for every click that lands outside the element. It listens on the capture phase of `document`." src={ClickOutsideSrc}><ClickOutside client:visible /></Demo>
 <Demo title="focusTrap" description="Keeps Tab and Shift+Tab inside the element while enabled." src={FocusTrapSrc}><FocusTrap client:visible /></Demo>
 <Demo title="autofocus" description="Focuses the element when it mounts." src={AutofocusSrc}><Autofocus client:visible /></Demo>
 <Demo title="clipboard" description="Copies the given text on click and calls `oncopy` with the copy event once the copy succeeded." src={ClipboardSrc}><Clipboard client:visible /></Demo>

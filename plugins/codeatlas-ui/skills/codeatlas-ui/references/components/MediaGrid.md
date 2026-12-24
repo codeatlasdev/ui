@@ -18,3 +18,11 @@ The installed package outranks this file: `get_component("MediaGrid")` (MCP) ans
 Parts: `ca-media-grid` `ca-media-grid__doc` `ca-media-grid__doc-title` `ca-media-grid__duration` `ca-media-grid__failed` `ca-media-grid__grid` `ca-media-grid__grid--single` `ca-media-grid__grid--wide` `ca-media-grid__img` `ca-media-grid__img--hidden` `ca-media-grid__more` `ca-media-grid__play` `ca-media-grid__tile`
 
 Variables: `--ca-media-grid-cols`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-media-grid-max-width`: `20rem`, max-inline-size of `.ca-media-grid`
+- `--ca-media-grid-more-opacity`: `0.92`, opacity of `.ca-media-grid__more`
+- `--ca-media-grid-play-size`: `2.5rem`, inline-size of `.ca-media-grid__play`
+
+Tokens: `--ca-media-grid-max-width` `--ca-media-grid-more-opacity` `--ca-media-grid-play-size`

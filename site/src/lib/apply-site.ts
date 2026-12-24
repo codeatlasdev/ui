@@ -10,6 +10,7 @@ import {
 	DESIGN_STYLES,
 	type DesignStyleId,
 	defineTheme,
+	designDefaults,
 	designStyle,
 	type SurfaceStyle,
 	themeCSS,
@@ -24,6 +25,8 @@ export interface SiteTheme {
 	preset: string;
 	/** `data-style` (surface material). */
 	style: SurfaceStyle;
+	/** The theme's `look`. Absent: the page turns off the one this site has. */
+	look?: "soft";
 	/** Set by the Theme Studio: its state as a share code, so the editor reopens on exactly what is applied. */
 	share?: string;
 	/** Set by a style page: the design style it applied. */
@@ -75,11 +78,17 @@ function writeStyle(css: string) {
 	document.head.appendChild(el);
 }
 
+/** The package's own knobs, over the ones this site sets: a theme says nothing about a value it leaves at its default. */
+const DEFAULTS = `:root{${Object.entries(designDefaults())
+	.map(([name, value]) => `${name}:${value};`)
+	.join("")}}\n`;
+
 /** Make the whole site wear `theme`, for this browser only. Returns the stored record. */
 export function applyToSite(theme: SiteThemeInput): SiteTheme {
 	const applied: SiteTheme = {
 		v: 1,
 		...theme,
+		css: DEFAULTS + theme.css,
 		prev: readApplied()?.prev ?? { preset: colorScheme.preset, style: colorScheme.style },
 	};
 	try {
@@ -87,7 +96,9 @@ export function applyToSite(theme: SiteThemeInput): SiteTheme {
 	} catch {
 		/* private mode / quota: the theme still shows for this page */
 	}
-	writeStyle(theme.css);
+	writeStyle(applied.css);
+	if (theme.look) delete document.documentElement.dataset.caLook;
+	else document.documentElement.dataset.caLook = "off";
 	colorScheme.setStyle(theme.style);
 	// A preset the page's init script does not know (a custom brand) rides on the site's own preset id instead.
 	if (colorScheme.presets.includes(theme.preset)) colorScheme.setPreset(theme.preset);
@@ -118,6 +129,7 @@ export function resetSite(): void {
 		/* nothing stored */
 	}
 	writeStyle("");
+	delete document.documentElement.dataset.caLook;
 	if (applied) {
 		colorScheme.setStyle(applied.prev.style as SurfaceStyle);
 		if (colorScheme.presets.includes(applied.prev.preset))

@@ -20,12 +20,13 @@ Svelte 5 components that are prop-driven and compose like Lego. You build a scre
    | Decide which states a screen has (empty, error, loading, long data) | [states](./playbooks/states.md) |
    | Answer "it looks generic" or "it looks lifeless" on any screen, or make a landing page not look generated | [originality](./playbooks/originality.md) |
 
-3. **Definition of done.** A screen is done when all five hold:
+3. **Definition of done.** A screen is done when all six hold:
    1. It compiles and renders. A page that does not render is fixed first, never critiqued.
-   2. `check_svelte` (MCP; CLI `codeatlas-ui check`) is clean: no unknown component, prop or snippet.
-   3. `audit_screen` (MCP; CLI `codeatlas-ui audit`) is clean, or every finding is answered: fixed, or kept with its rule id and a reason under **Left open**.
-   4. At most 3 rounds of check, fix, check again. Keep a revision only when it has fewer findings and none new; otherwise revert it. After round 3 report what is left.
-   5. The closing summary has the fixed shape **Made / Decisions / Checked / Left open** ([build-screen](./playbooks/build-screen.md)).
+   2. The app's own type check is clean: `svelte-check` (`bun run check` in a SvelteKit app).
+   3. `check_svelte` (MCP; CLI `codeatlas-ui check`) is clean: no unknown component, prop or snippet. It does not compile, so it never replaces step 2.
+   4. `audit_screen` (MCP; CLI `codeatlas-ui audit`) is clean, or every finding is answered: fixed, or kept with its rule id and a reason under **Left open**.
+   5. At most 3 rounds of check, fix, check again. Keep a revision only when it has fewer findings and none new; otherwise revert it. After round 3 report what is left.
+   6. The closing summary has the fixed shape **Made / Decisions / Checked / Left open** ([build-screen](./playbooks/build-screen.md)).
 
    A project without those tools (an older package, no MCP): run `svelte-check` and `codeatlas-ui lint`, open the screen at 360 and 1280 px in light and dark, and write under **Left open** that `audit_screen` did not run.
 4. **Search before you build.** Nothing in the table below fits? `search_ui({ query })`, then [components.md](./references/components.md), then the [workarounds table](https://ui.codeatlas.com.br/docs/getting-started/workarounds/). Still nothing: build the smallest workaround and mark it ([library-gaps.md](./references/library-gaps.md)).
@@ -71,7 +72,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | A file upload | [`FileUpload`](./references/components/FileUpload.md) | `@codeatlasdev/ui` |
 | A full-screen view on a phone, a sticky save bar | [`MobilePane`](./references/components/MobilePane.md) [`StickyActions`](./references/components/StickyActions.md) | `@codeatlasdev/ui` |
 | Sign in, sign up, reset | [`AuthLayout`](./references/components/AuthLayout.md) [`AuthCard`](./references/components/AuthCard.md) | `@codeatlasdev/ui` |
-| Leave with unsaved changes | [`DirtyGuardDialog`](./references/components/DirtyGuardDialog.md) | `@codeatlasdev/ui` |
+| Leave with unsaved changes | [`UnsavedGuard`](./references/components/UnsavedGuard.md) [`DirtyGuardDialog`](./references/components/DirtyGuardDialog.md) | `@codeatlasdev/ui/kit` `@codeatlasdev/ui` |
 | A command palette, a search field | [`CommandPalette`](./references/components/CommandPalette.md) [`SearchField`](./references/components/SearchField.md) | `@codeatlasdev/ui` |
 | Light and dark, one brand | [`ThemeToggle`](./references/components/ThemeToggle.md) [`ThemeIsland`](./references/components/ThemeIsland.md) | `@codeatlasdev/ui` |
 | Public page metadata | [`Seo`](./references/components/Seo.md) | `@codeatlasdev/ui/seo` |
@@ -102,7 +103,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 Each one has the thing to do instead.
 
 1. **Layout is `Flex`, `Stack`, `Grid` with token props**, never layout CSS: `gap="4"` is a spacing step (not pixels) and `Grid` takes `columns`, never `cols` ([layout.md](./references/layout.md)).
-2. **Every value is a token** ([tokens.md](./references/tokens.md)): a colour is a semantic `--ca-*` role (a status colour the theme lacks is a domain token on the preset); spacing is `--ca-space-N` or a layout prop step (`gap="4"`); radius, type, motion, z-index and borders are their `--ca-*` families. A geometry the scale lacks (an icon box, a track height) is a named component variable `--ca-<component>-<property>`, declared once on the component root, never a bare number. `codeatlas-ui lint` and `check_svelte` flag a literal colour (`literal-color`) and size (`literal-size`, `layout-css`).
+2. **Every value is a token** ([tokens.md](./references/tokens.md)): a colour is a semantic `--ca-*` role (a status colour the theme lacks is a domain token on the preset); spacing is `--ca-space-N` or a layout prop step (`gap="4"`); radius, type, motion, z-index and borders are their `--ca-*` families. A geometry the scale lacks (an icon box, a track height) is a named component variable `--ca-<component>-<property>`, declared once on the component root, never a bare number. The same goes for durations, easing, opacity and type. A component's own variables are listed with their defaults in its reference and `list_parts`: restyle by setting one, not by overriding its CSS. `codeatlas-ui lint` and `check_svelte` flag a literal colour (`literal-color`) and size (`literal-size`, `layout-css`).
 3. **`AppShellLayout` belongs in authenticated route layouts** (`painel/+layout.svelte`), never in a shared one ([appshell.md](./references/appshell.md)).
 4. **A live map or canvas behind every screen goes in the `stage` snippet of `AppShellLayout`**, not a hand-built `position: absolute` layer: it mounts once, is click-through (panels use `class="ca-stage-panel"`) and reads `--ca-shell-inset-*`. Hide and pause it with `stageVisible` or `data-ca-stage="hidden"` on `<html>`.
 5. **CSS imports go once, in the root layout.**

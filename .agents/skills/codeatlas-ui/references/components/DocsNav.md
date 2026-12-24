@@ -11,10 +11,16 @@ The installed package outranks this file: `get_component("DocsNav")` (MCP) answe
 | `groups` | `DocsNavGroup[]` |  |  |
 | `pathname` | `string` |  |  |
 | `label?` | `string` |  |  |
+| `collapsible?` | `boolean` | `false` | Folds the labelled groups the reader has not opened, never the current page's. Works without JavaScript. |
 | `onNavigate?` | `() => void` |  | Called after a link is followed (closes the mobile Sheet). |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<nav>`.
 
-Parts: `ca-docs-nav` `ca-docs-nav__group` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__title`
+Parts: `ca-docs-nav` `ca-docs-nav--folding` `ca-docs-nav__group` `ca-docs-nav__label` `ca-docs-nav__link` `ca-docs-nav__title`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, color of `.ca-docs-nav__link[aria-current='page']`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, color of `.ca-docs-nav__link[aria-current='page']`

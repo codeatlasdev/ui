@@ -109,9 +109,9 @@ Format with the library (`formatCurrency`, `formatDate` and the rest of `@codeat
 3. Need a look the library has? Use the piece and its props. A hand-made look-alike (a `div` that is a `Card`, a `span` that is a `Badge`) is a defect the checker names; a value you hard-code (`#1e293b`, `12px`) has a token: `--ca-*`, `var(--ca-space-N)`, or a prop step.
 4. Layout is `Flex`, `Stack` and `Grid` ([layout.md](../references/layout.md)).
 
-## 8. check_svelte
+## 8. check_svelte and the type check
 
-Run `check_svelte` on the files you wrote (CLI: `codeatlas-ui check`). It answers in milliseconds and names the nearest real component, prop or snippet for every unknown. Fix every one and run it again until it is clean. This is the compile gate; do not go on with a screen that fails it.
+Run `check_svelte` on the files you wrote (CLI: `codeatlas-ui check`). It answers in milliseconds and names the nearest real component, prop or snippet for every unknown. It does not compile: a wrong prop value or type passes it. So run the app's own type check too (`svelte-check`, `bun run check` in a SvelteKit app). Fix every finding of both and run again until clean; do not go on with a screen that fails either.
 
 ## 9. audit_screen
 
@@ -139,7 +139,7 @@ End with exactly this shape, in the user's language, short:
 ```
 **Made**       what exists now: the files, the screen, its kind and its states
 **Decisions**  what you chose and why: assumed brief fields, which states do not apply, each workaround (with its marker)
-**Checked**    each gate with its result: compiles, check_svelte, audit_screen (rounds, findings before and after), widths and schemes
+**Checked**    each gate with its result: compiles, svelte-check, check_svelte, audit_screen (rounds, findings before and after), widths and schemes
 **Left open**  every finding you kept (rule id + reason), every gate that did not run (and why), every question for the person
 ```
 

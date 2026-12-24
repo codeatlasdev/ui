@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { timePicker } from '../../i18n/groups/timePicker.js';
   import { Clock } from '@lucide/svelte';
   import { Time } from '@internationalized/date';
@@ -30,7 +30,7 @@
     step?:         number;
     /** Segments of the field (the list always steps in minutes). Default 'minute'. */
     granularity?:  'hour' | 'minute' | 'second';
-    /** Default follows the locale (pt-BR → 24h). */
+    /** Default follows the locale (`en` → 12h, `pt-BR` → 24h). */
     hourCycle?:    12 | 24;
     /** aria-label of the list button. */
     triggerLabel?: string;
@@ -52,7 +52,7 @@
     minValue,
     maxValue,
     step         = 15,
-    locale       = 'pt-BR',
+    locale: localeProp,
     granularity  = 'minute',
     hourCycle,
     size         = 'md',
@@ -63,13 +63,13 @@
     class: className = '',
     ...rest
   }: Props = $props();
+  const activeLocale = useLocale();
+  const locale = $derived(localeProp ?? activeLocale());
 
   const id = uid('tp');
-
   let wrap = $state<HTMLElement | null>(null);
   let triggerEl = $state<HTMLElement | null>(null);
   let list = $state<HTMLElement | null>(null);
-
   const basePlaceholder = $derived(placeholder ?? new Time(0, 0, 0));
 
   const field = new FieldState(fieldOptions(() => ({ locale, disabled, readonly, minValue, maxValue }), {

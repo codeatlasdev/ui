@@ -12,7 +12,8 @@
  *   by a middleware that rewrites the rendered page (`astro-middleware.js`).
  * - Keeps the theme across `<ClientRouter />` (View Transitions) navigations.
  * - Bundles the ESM-only/extensionless deps for SSR (tanstack table, shiki).
- * - Sends an island only its own component when it is imported from the package root (`islands.ts`).
+ * - Sends an island only its own component when it is imported from the package root (`islands.ts`), and with
+ *   `styles: "used"` a page only the style sheets of the components it imports (`own-files.ts`).
  *
  * Import `@codeatlasdev/ui/styles/global.css` once in your base layout.
  */
@@ -29,6 +30,7 @@ import {
 } from "../../theme/page-theme-color.js";
 import { type ThemeOptions, themeHead } from "../head/theme-script.js";
 import { optionalPeerResolver } from "../optional-peer-resolver.js";
+import { ownFiles } from "../own-files.js";
 import { islandFiles } from "./islands.js";
 import { THEME_PERSIST_SCRIPT } from "./persist-script.js";
 
@@ -56,10 +58,21 @@ export interface CaUIAstroOptions {
 	 * @default true
 	 */
 	audit?: boolean;
+	/**
+	 * `"used"`: a page links the style sheets of the components it imports. `"all"`: those of every component any page of
+	 * the site uses. Stay on `"all"` while your own markup has the class of a component that no file of the page imports
+	 * (`<a class="ca-btn">` with no `Button`).
+	 * @default "all"
+	 */
+	styles?: "all" | "used";
 }
 
 /** Registers `markup` to be inserted first in `<head>` of every page, ahead of any bundled CSS. */
-function headFirstHooks(markup: string, themeOptions: ThemeOptions, audit: boolean) {
+function headFirstHooks(
+	markup: string,
+	themeOptions: ThemeOptions,
+	{ audit = true, styles = "all" }: CaUIAstroOptions
+) {
 	return ({
 		addMiddleware,
 		updateConfig,
@@ -84,6 +97,7 @@ function headFirstHooks(markup: string, themeOptions: ThemeOptions, audit: boole
 					},
 					{ name: "@codeatlasdev/ui:peers", resolveId: optionalPeerResolver() },
 					islandFiles(),
+					...(styles === "used" ? [ownFiles()] : []),
 				],
 				ssr: { noExternal: SSR_NO_EXTERNAL },
 			},
@@ -110,15 +124,14 @@ function assertFontSources({ fonts = {} }: ThemeOptions) {
 }
 
 /** Astro integration: puts the theme (preset CSS, fonts, init script) FIRST in every page `<head>`, ahead of every stylesheet, so the first paint wears the right theme, and bundles the ESM-only dependencies for SSR. Pass the same `ThemeOptions` as `defineTheme`. */
-export function caUI(
-	options: ThemeOptions = {},
-	{ head = "", audit = true }: CaUIAstroOptions = {}
-): AstroIntegration {
+export function caUI(options: ThemeOptions = {}, own: CaUIAstroOptions = {}): AstroIntegration {
 	assertFontSources(options);
 	warnPresetContrast(defineTheme(options), "caUI");
 	return {
 		name: "@codeatlasdev/ui",
-		hooks: { "astro:config:setup": headFirstHooks(astroHead(options) + head, options, audit) },
+		hooks: {
+			"astro:config:setup": headFirstHooks(astroHead(options) + (own.head ?? ""), options, own),
+		},
 	};
 }
 

@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groups } from "../lib/i18n/all.ts";
+import { astroStyleFindings } from "./doctor-astro.ts";
 import { guardCommands, lintGuardFinding, selectorFinding } from "./doctor-guard.ts";
 import { optionalPeerFindings, sheetFindings } from "./doctor-imports.ts";
 import { spaFindings } from "./doctor-spa.ts";
@@ -44,7 +45,6 @@ export interface DoctorOptions {
 }
 
 const SOURCE = /\.(svelte|ts|js|astro|mdx|css|html)$/;
-
 const walk = (dir: string): string[] =>
 	walkFiles(dir, { skip: isHiddenOrVendor, test: (name) => SOURCE.test(name) });
 
@@ -202,7 +202,7 @@ export function runDoctor(
 	const findings = [
 		...peerFindings(deps, installed),
 		...optionalPeerFindings(files, root),
-		...(framework === "astro" ? [] : wiringFindings(root, files)),
+		...(framework === "astro" ? astroStyleFindings(root, files) : wiringFindings(root, files)),
 		...(framework === "sveltekit" ? hookFindings(root) : []),
 		...(framework === "vite-spa" ? spaFindings(root, files) : []),
 		// A window has no notch to fit and sets its own desktop type scale (#1797).

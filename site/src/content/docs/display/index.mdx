@@ -1,0 +1,72 @@
+---
+title: Display overview
+description: "Tables, lists, avatars, chips, calendars and media for Svelte 5: every component that shows data."
+group: Display
+order: 0
+---
+
+- [AI chat blocks](/docs/display/ai-chat/): The pieces of an assistant conversation beyond a message bubble: tool call and approval cards, reasoning, sources and citations, prompt suggestions, a thread list, stream controls, an error and feedback.
+- [Alert](/docs/display/alert/): Inline status messages for success, warning, error and info states, with an optional title and close action.
+- [AspectRatio](/docs/display/aspect-ratio/): A box that holds a width to height ratio for a video, an embed or any child with no size of its own.
+- [Audio Player](/docs/display/audio-player/): A voice message player with waveform scrubbing, playback rate, lazy loading and slider semantics.
+- [Avatar](/docs/display/avatar/): User avatar that shows an image and falls back to colored initials, with size, shape and presence status.
+- [AvatarGroup](/docs/display/avatar-group/): Overlapping avatars with a +N chip for the ones max hides; the group is labelled, each avatar keeps its name and the chip says how many more.
+- [Badge](/docs/display/badge/): Count and status indicators anchored to icons and avatars, plus an inline tone pill with a status dot for text rows.
+- [Canvas](/docs/display/canvas/): A surface you pan and zoom with nodes and edges on it: one camera, a keyboard model with one tab stop, touch and trackpad input, a minimap and controls. In the @codeatlasdev/ui/canvas subpath.
+- [Carousel](/docs/display/carousel/): Scroll-snap slides with previous and next, dots and an opt-in autoplay that always has a Pause button.
+- [CartSummary](/docs/display/cart-summary/): The order rows (items, shipping, discount) and the total exactly as the server computed them, with the checkout actions below.
+- [Chip](/docs/display/chip/): Compact element for tags, filters and status labels.
+- [Clamped Text](/docs/display/clamped-text/): Long text cut to a number of lines, with a Show more toggle that appears only when the text really overflows.
+- [CodeSnippet](/docs/display/code-snippet/): Syntax-highlighted code block with a copy button, highlighted by Shiki and following the current color scheme.
+- [Content blocks](/docs/display/content-blocks/): One document model for guides, tutorials and download pages: a typed schema, the same text on the page and in the PDF, a version diff and a draft kept on the device.
+- [Conversation Item](/docs/display/conversation-item/): An inbox row with avatar, title, time, preview, unread badge, pinned and muted flags and an active state.
+- [DataTable](/docs/display/data-table/): Table with search, sorting, pagination, column visibility, row groups, resizable columns, drag-to-reorder rows, windowed rows, in-place cell editing and interactive cells, built on TanStack Table.
+- [DataTable: editing cells](/docs/display/data-table-editing/): Edit a DataTable cell in place, as text or a number, and refuse a value with a message.
+- [DataTable: filters, totals and the URL](/docs/display/data-table-url/): How do I build a list screen that keeps sort, page and filters in the URL?
+- [DataTable: groups, reorder and resize](/docs/display/data-table-groups/): How do I group, reorder and resize a DataTable like a backlog?
+- [DataTable: phones, loading and empty](/docs/display/data-table-states/): How does a DataTable look on a phone, while it loads and with no rows?
+- [DataTable: row actions and selection](/docs/display/data-table-rows/): How do I open, act on and select rows of a DataTable?
+- [DataTable: styling](/docs/display/data-table-styling/): Make a DataTable match a design with CSS variables, column classes and row attributes.
+- [DataTable: thousands of rows](/docs/display/data-table-large/): Show thousands of rows in a DataTable: only the rows in view are drawn, and the server can sort and filter.
+- [DataTable: your own table](/docs/display/data-table-parts/): Which parts do I use to build my own table markup?
+- [DisplayOptions](/docs/display/display-options/): One popover for how a screen shows its data: layout, grouping, ordering, switches and card properties, saved per person with a 'modified' dot and a reset.
+- [Divider](/docs/display/divider/): Horizontal and vertical separators drawn with outline tokens.
+- [EventCalendar](/docs/display/event-calendar/): Month, week, day and agenda views over events as data, with drag to move and resize, a keyboard model, a locale and a time zone. In the @codeatlasdev/ui/calendar subpath.
+- [External Link](/docs/display/external-link/): A link that opens in a new tab with the right rel, an icon and a screen reader hint, ready for table cells.
+- [FeedList](/docs/display/feed-list/): A newest-first feed that never moves under the reader: arrivals wait in a buffer behind a new items pill while the reader is scrolled, with role feed, position and set size on every article.
+- [FindBar](/docs/display/find-bar/): Find in a long or windowed view, with a match count and highlighting.
+- [FlowEditor](/docs/display/flow-editor/): A flow editor on the canvas: a palette rail, typed ports with validation, auto-layout, error badges, a side panel, and a list view that is a full editor. In the @codeatlasdev/ui/canvas/flow subpath.
+- [Heading](/docs/display/heading/): A native heading whose look is chosen by size, including the display text role for editorial and marketing headlines.
+- [Highlight](/docs/display/highlight/): A marker-pen highlight for a phrase, with an optional animated sweep that renders its final state under reduced motion.
+- [IconTile](/docs/display/icon-tile/): An icon in a tinted square, in the colour of a kind of thing: a payment method, a channel, a module of the app.
+- [Image](/docs/display/image/): A responsive image that reserves its space (no layout shift), loads lazily, and preloads the one above-the-fold image.
+- [Kanban](/docs/display/kanban/): A stage board on top of the drag engine: columns that scroll on their own, cards that move by mouse, touch or keyboard, per-column loading and a mobile tab strip.
+- [Kbd](/docs/display/kbd/): A keycap for keyboard shortcuts in prose, menus and tooltips.
+- [ListItem](/docs/display/list-item/): List rows: leading visual, title, meta, value, badge and actions.
+- [Live List](/docs/display/live-list/): A list that fills while rows stream in over SSE, WebSocket or a bulk job, with progress, batched screen reader announcements and auto-scroll that never steals focus.
+- [Markdown and HtmlContent](/docs/display/markdown/): Render Markdown from users or a model safely, also while it streams in, and trusted HTML with the prose typography.
+- [Media Grid](/docs/display/media-grid/): Image, video and document tiles for a chat message that open a Lightbox gallery.
+- [Message Bubble](/docs/display/message-bubble/): A chat bubble with direction, grouping tails, sender and avatar, reply quote (optionally clickable), reactions, delivery ticks and a failed state with retry.
+- [Message Row](/docs/display/message-row/): A flat, Slack-style message: avatar, name and time on the first message of a run, compact continuations, reactions, a reply reference, pending and failed states and a hover toolbar. With groupMessages and ReactionBar.
+- [NotificationBell](/docs/display/notification-bell/): Bell button with an unread badge that opens a notification center, designed for app shell headers.
+- [NotificationCenter](/docs/display/notification-center/): An inbox behind a bell: all, unread and archived tabs, mark all read, archive per row, a settings slot and a notification cue that waits for the first gesture. A popover from 900px, a bottom sheet below.
+- [Pagination](/docs/display/pagination/): Navigation between pages of a data set, with a bindable current page.
+- [Presence](/docs/display/presence/): A status dot, a list of people with their state and the heartbeat action that tells the server someone is here.
+- [PriceTiers](/docs/display/price-tiers/): The price steps by quantity, with the step the current quantity falls in marked. The prices are the server's; nothing is computed.
+- [ProductCard](/docs/display/product-card/): A product in a grid with its picture, name, price, an old price and badge from the server, and an add-to-cart action, the whole card opening the product.
+- [PropertyList](/docs/display/property-list/): Label and value rows for a detail page or a side panel, each one edited in place.
+- [QrCode](/docs/display/qr-code/): A QR code drawn by a dependency-free encoder, always dark on a light tile with its quiet zone, with placeholder, expired and too-long states.
+- [ReleaseTimeline and WhatsNewModal](/docs/display/release-notes/): Release notes grouped by date, and a modal that opens once for each version a person has not seen.
+- [Screen capture](/docs/display/screen-capture/): createScreenCapture over getDisplayMedia with permission states and WebRTC, and TrackPreview, a live preview with a rectangle you move by pointer or keys.
+- [ScrollArea](/docs/display/scroll-area/): Scrollable container with overlay scrollbars styled by the theme.
+- [ScrollRow](/docs/display/scroll-row/): A horizontal strip of pills, chips or saved views that scrolls on its own, with groups, a divider, an edge fade and the active item kept in view.
+- [SpreadsheetGrid](/docs/display/spreadsheet-grid/): A grid of cells edited like a spreadsheet: arrows move, Enter edits, Tab advances, tab-separated text pastes into many cells.
+- [Stories](/docs/display/stories/): StoryRail, a row of avatars with a seen ring, and StoryViewer, a full-screen viewer with a progress segment per story, tap, hold and swipe, keys and reduced motion.
+- [StrikeThrough](/docs/display/strike-through/): A hand-drawn strike on removed text, with an optional animated draw that renders fully drawn under reduced motion.
+- [Table](/docs/display/table/): SimpleTable styles plain table markup with a sticky header, hover rows and an optional card layout in narrow containers.
+- [Timeline](/docs/display/timeline/): Chronological list of events with colored markers.
+- [Tooltip](/docs/display/tooltip/): Floating label shown on hover and focus, with four placements and a configurable delay.
+- [VideoPlayer](/docs/display/video-player/): A video player with its own controls, chapters, drawn .vtt captions with a language list, an immersive vertical mode on phones, and a VideoCard that opens it.
+- [Virtual List](/docs/display/virtual-list/): A windowed list with load-older at the top that keeps the scroll position, for long chat histories.
+- [Voice and video rooms](/docs/display/stage-grid/): StageGrid fits the tiles of a call at 16/9 or 1/1 without scrolling, StageTile draws one participant with a speaking ring, CallControls holds the mic, camera and leave buttons, and fullscreen and picture-in-picture helpers feature-detect.
+- [Whiteboard](/docs/display/whiteboard/): A whiteboard on the canvas: sticky notes, shapes, text and a pen drawn on one Canvas2D layer, keyboard access, colors, SVG and PNG export, and shared boards over Yjs. In the @codeatlasdev/ui/canvas/board, canvas/export and canvas/yjs subpaths.

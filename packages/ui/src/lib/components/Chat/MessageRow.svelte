@@ -199,7 +199,7 @@
       gap: var(--ca-space-2);
       min-inline-size: 0;
     }
-    .ca-msg-row__author { font-weight: 600; overflow-wrap: anywhere; }
+    .ca-msg-row__author { font-weight: var(--ca-font-weight-semibold); overflow-wrap: anywhere; }
     .ca-msg-row__time,
     .ca-msg-row__edited {
       color: var(--ca-text-secondary);

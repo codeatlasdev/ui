@@ -25,6 +25,9 @@ Parts: `ca-lightbox` `ca-lightbox__action` `ca-lightbox__caption` `ca-lightbox__
 
 Internal (may change in any release): `ca-lightbox-in` `ca-lightbox-out`
 
-Variables: `--ca-lightbox-bg` `--ca-lightbox-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-lightbox-bg`: `oklch(0 0 0)`, set on `dialog.ca-lightbox`
+- `--ca-lightbox-fg`: `oklch(1 0 0)`, set on `dialog.ca-lightbox`
 
 Data attributes: `data-state` (`closed` `open`)

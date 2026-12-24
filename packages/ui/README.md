@@ -2,9 +2,9 @@
 
 # CodeAtlas UI
 
-### The Svelte 5 UI library that ships whole screens, not buttons.
+### The Svelte 5 UI library for apps people want to use.
 
-380+ components · full page templates · one theme object · built for you and your coding agent
+Free components and whole screens for SvelteKit and Astro. One file sets the look, and one command finds what is broken on the page.
 
 [![npm](https://img.shields.io/npm/v/@codeatlasdev/ui?style=flat-square&label=npm&color=111)](https://www.npmjs.com/package/@codeatlasdev/ui)
 [![downloads](https://img.shields.io/npm/dm/@codeatlasdev/ui?style=flat-square&color=111)](https://www.npmjs.com/package/@codeatlasdev/ui)
@@ -13,11 +13,13 @@
 
 **[Docs](https://ui.codeatlas.com.br/docs/)** · [Gallery](https://ui.codeatlas.com.br/gallery/) · [Theme Studio](https://ui.codeatlas.com.br/theme/) · [Templates](https://ui.codeatlas.com.br/templates/) · [Changelog](https://ui.codeatlas.com.br/changelog/) · [llms.txt](https://ui.codeatlas.com.br/llms.txt)
 
+<a href="https://ui.codeatlas.com.br/templates/"><img src="https://raw.githubusercontent.com/codeatlasdev/ui/main/.github/assets/products.jpg" width="1280" alt="Four products built with the same components: a running coach, a support inbox, a bank sign-in and a table planner."></a>
+
 </div>
 
 ## What is CodeAtlas UI?
 
-`@codeatlasdev/ui` is a Svelte 5 component library and design system for SvelteKit and Astro. You get finished page layouts (list, form, settings, dashboard, auth, docs) on top of 380+ accessible components, themed from a single brand color. It runs on its own headless primitives, with no other component library underneath, and every component is written in Svelte 5 runes.
+`@codeatlasdev/ui` is a Svelte 5 component library and design system for SvelteKit and Astro. You get finished page layouts (list, form, settings, dashboard, auth, docs) on top of over 400 components, themed from a single brand color. It runs on its own headless primitives, with no other component library underneath, and every component is written in Svelte 5 runes.
 
 It is also built to be read by coding agents: the package ships an MCP server, agent skills and a generated API manifest, so Claude Code, Codex, Cursor and others use the real props instead of guessing.
 
@@ -88,7 +90,7 @@ The whole palette is derived from it in OKLCH, light and dark, with contrast che
 
 - 8 built-in color presets, radius, density and fonts in the same object.
 - 9 surface styles through `defaultStyle`: solid (the default), flat, outlined, tonal, clay, neumorphic, frosted, glass and chrome.
-- 14 design styles (`designStyle('swiss')`, `'brutalism'`, `'editorial'`, `'terminal'`, `'sketchbook'`, `'liquid'`…): same components, a different visual language.
+- 15 design styles (`designStyle('swiss')`, `'brutalism'`, `'editorial'`, `'terminal'`, `'sketchbook'`, `'liquid'`…): same components, a different visual language.
 - The [Theme Studio](https://ui.codeatlas.com.br/theme/) to tune it all live and copy the result.
 
 ## Does it work with AI coding agents?
@@ -97,11 +99,13 @@ Yes. The agent tools are generated from the same source as the components, so th
 
 | What | What it gives the agent |
 |---|---|
-| `ca-ui-mcp` (MCP server, 27 tools) | `get_component` for real props, `search_ui` across the gallery, `get_recipe` for whole pages, `check_svelte` to validate a file, `audit_screen` to inspect a rendered page |
+| `ca-ui-mcp` (MCP server) | `get_component` for real props, `search_ui` across the gallery, `get_recipe` for whole pages, `check_svelte` to validate a file, `audit_screen` to inspect a rendered page |
 | Agent skills | The rules of the library and a reference per component, generated from the source |
 | `codeatlas-ui check` | Static check of `.svelte` files: unknown components and props (with the nearest real name), deep imports, unstable selectors. No browser |
-| `codeatlas-ui audit` | Renders your routes from 320 to 1280 px in light and dark and reports layout and accessibility findings |
+| `codeatlas-ui audit` | Opens your pages from 320 to 1280 px in light and dark and lists what a person would trip over, with the fix |
 | [llms.txt](https://ui.codeatlas.com.br/llms.txt) and markdown twins | Every docs page and all 450+ numbered demos as plain markdown |
+
+<img src="https://raw.githubusercontent.com/codeatlasdev/ui/main/.github/assets/audit.png" width="1280" alt="A flawed order card on a phone, beside the findings of codeatlas-ui audit: low contrast, sideways scroll, two buttons without a name and a target that is too small.">
 
 ## Is it accessible?
 
@@ -111,7 +115,7 @@ Accessibility is checked in the build, not left to each app:
 - Touch targets grow to 44 px on coarse pointers, with no override in your app.
 - Overlays use the native `<dialog>` and popover top layer, so focus, Escape and stacking behave like the platform.
 - Forced colors (Windows high contrast) has its own rules for every blurred or borderless surface.
-- Component tests run axe on every state they render.
+- axe runs in the component tests. What it covers and what it does not is in the [accessibility guide](https://ui.codeatlas.com.br/docs/getting-started/accessibility/).
 
 ## What else is in the box?
 
@@ -128,6 +132,10 @@ Accessibility is checked in the build, not left to each app:
 | SEO | `<Seo>`, JSON-LD, sitemap, generated favicons and Open Graph images | `/seo` `/vite` |
 
 Heavy pieces are opt-in subpaths with optional peers: install `echarts`, `@tanstack/svelte-table` or `shiki` only when you import them.
+
+## Does it need Tailwind?
+
+No. It is plain CSS with custom properties, in cascade layers, so your own CSS wins without `!important`.
 
 ## Coming from React?
 

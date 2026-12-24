@@ -21,3 +21,9 @@ Forwards other attributes to `<div>`.
 Parts: `ca-reasoning` `ca-reasoning__shimmer`
 
 Internal (may change in any release): `ca-reasoning-shimmer`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-reasoning-shimmer-duration`: `1.6s`, animation of `.ca-reasoning__shimmer`
+
+Tokens: `--ca-reasoning-shimmer-duration`

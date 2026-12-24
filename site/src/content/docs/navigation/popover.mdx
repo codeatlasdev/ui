@@ -13,6 +13,10 @@ import FormSrc from "~/demos/navigation/popover/Form.svelte?raw";
 import CloseOnPick from "~/demos/navigation/popover/CloseOnPick.svelte";
 import CloseOnPickSrc from "~/demos/navigation/popover/CloseOnPick.svelte?raw";
 
+<Demo title="Basic" description="Text and an action inside the popover." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Popover, Button } from "@codeatlasdev/ui";
@@ -45,7 +49,6 @@ A popover that holds a short action menu wants less padding than one that holds 
 defineTheme({ components: { popover: { padding: "var(--ca-space-2)" } } });
 ```
 
-<Demo title="Basic" description="Text and an action inside the popover." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="Form" description="A small form anchored to its trigger, aligned to the start." src={FormSrc}><Form client:visible /></Demo>
 
 <Demo title="Close on pick" description="A calendar inside a popover that closes itself when a day is chosen." src={CloseOnPickSrc}><CloseOnPick client:visible /></Demo>

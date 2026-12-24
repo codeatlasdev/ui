@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Thread from "~/demos/display/message-row/Thread.svelte";
 import ThreadSrc from "~/demos/display/message-row/Thread.svelte?raw";
 
+<Demo title="A flat thread" description="Compact continuations, reactions, a pending and a failed message, and the hover toolbar." src={ThreadSrc}><Thread client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { groupMessages, MessageRow } from "@codeatlasdev/ui";
@@ -35,8 +39,6 @@ A fixed reaction set can draw icons: give each reaction an `icon` snippet and a 
 {#snippet thumbsUp()}<ThumbsUp size={16} />{/snippet}
 <ReactionBar reactions={[{ emoji: "agree", label: "Agree", icon: thumbsUp, count: 3, mine: true }]} {ontoggle} />
 ```
-
-<Demo title="A flat thread" description="Compact continuations, reactions, a pending and a failed message, and the hover toolbar." src={ThreadSrc}><Thread client:visible /></Demo>
 
 <Props for="MessageRow" rows={[
   { name: "author", type: "string", description: "Author name; the accessible name of every row." },

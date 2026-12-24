@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../native-control.css';
-	import { Check, Minus } from "@lucide/svelte";
+	import '../choice-mark.css';
+	import ChoiceMark from "../ChoiceMark.svelte";
 	import type { HTMLInputAttributes } from "svelte/elements";
 
 	interface Props
@@ -51,10 +52,10 @@
 	const dataState = $derived(indeterminate ? "indeterminate" : checked ? "checked" : "unchecked");
 </script>
 
-<div class="ca-checkbox-wrapper {className}">
+<div class={["ca-checkbox-wrapper", { "ca-x-labelled": label && !hideLabel }, className]}>
 	<!-- The native input is the control (role, keyboard, form, label association); the box around
 	     it only paints. The input covers the box so the whole target is clickable. -->
-	<span class="ca-checkbox" data-ca-ring data-ca-edge={dataState === "unchecked" || undefined} data-state={dataState} data-disabled={disabled ? "" : undefined}>
+	<span class="ca-checkbox ca-x-choice" data-ca-ring data-ca-edge={dataState === "unchecked" || undefined} data-state={dataState} data-disabled={disabled ? "" : undefined}>
 		<input
 			{...rest}
 			bind:this={ref}
@@ -74,11 +75,7 @@
 			}}
 		/>
 		<span class="ca-checkbox__indicator" aria-hidden="true">
-			{#if indeterminate}
-				<Minus size={12} strokeWidth={3} />
-			{:else if checked}
-				<Check size={12} strokeWidth={3} />
-			{/if}
+			<ChoiceMark />
 		</span>
 	</span>
 	{#if label}
@@ -94,44 +91,20 @@
   	.ca-checkbox-wrapper {
   		display: inline-flex;
   		align-items: center;
-  		gap: var(--ca-space-2);
+  		gap: var(--ca-space-2-5);
+  	}
+
+  	/* A row with a name is a row of a list: its own height is the air between rows. A bare box (a table cell)
+  	   adds none. */
+  	.ca-checkbox-wrapper.ca-x-labelled { min-height: var(--ca-space-7); }
+  	@media (pointer: coarse) {
+  		.ca-checkbox-wrapper.ca-x-labelled { min-height: var(--ca-touch-target); }
   	}
 
   	:global(.ca-checkbox) {
   		position: relative;
-  		width: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		height: calc(var(--ca-space-4) + var(--ca-space-0-5));
-  		border-radius: var(--ca-radius-xs);
-  		border: var(--ca-border-width-strong) solid var(--ca-outline-control);
-  		background: transparent;
-  		display: flex;
-  		align-items: center;
-  		justify-content: center;
   		cursor: pointer;
-  		flex-shrink: 0;
   		padding: 0;
-  		transition:
-  			background var(--ca-paint-fast) var(--ca-ease-standard),
-  			border-color var(--ca-paint-fast) var(--ca-ease-standard);
-  	}
-
-  	:global(.ca-checkbox[data-state="checked"]),
-  	:global(.ca-checkbox[data-state="indeterminate"]) {
-  		background: var(--ca-state-indicator);
-  		border-color: var(--ca-state-indicator);
-  	}
-
-  	/* Disabled from tokens, not opacity: the box edge and mark keep a defined contrast. */
-  	:global(.ca-checkbox[data-disabled]) {
-  		cursor: not-allowed;
-  		border-color: var(--ca-outline-default);
-  		color: var(--ca-text-disabled);
-  	}
-  	:global(.ca-checkbox[data-disabled][data-state="checked"]),
-  	:global(.ca-checkbox[data-disabled][data-state="indeterminate"]) {
-  		background: var(--ca-text-disabled);
-  		border-color: var(--ca-text-disabled);
-  		color: var(--ca-surface-raised);
   	}
 
   	:global(.ca-checkbox__input) {
@@ -142,13 +115,15 @@
   		display: flex;
   		align-items: center;
   		justify-content: center;
-  		color: var(--ca-focus-ring-contrast);
   		width: 100%;
   		height: 100%;
   		pointer-events: none;
   	}
 
   	.ca-checkbox__label {
+  		display: flex;
+  		align-items: center;
+  		align-self: stretch;
   		font-size: var(--ca-font-size-body2);
   		color: var(--ca-text-primary);
   		cursor: pointer;

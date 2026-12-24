@@ -26,7 +26,7 @@
 
   /* ── static form ──────────────────────────────────────────────── */
   :where(.ca-sform) { font-family: var(--ca-font-sans); color: var(--ca-text-primary); box-sizing: border-box; }
-  .ca-sform { display: flex; flex-direction: column; gap: var(--ca-space-4); max-inline-size: 36rem; }
+  .ca-sform { display: flex; flex-direction: column; gap: var(--ca-space-4); max-inline-size: var(--ca-sform-max-width, 36rem); }
   .ca-sform__field { display: flex; flex-direction: column; gap: var(--ca-field-gap, var(--ca-space-1)); min-inline-size: 0; }
   /* formHoneypot (#2081): out of sight and of the layout, like the phone label of .ca-mk-fab (the .ca-sr-only clip lives in utilities.css). */
   .ca-sform__trap { position: absolute; inline-size: var(--ca-border-width); block-size: var(--ca-border-width); overflow: hidden; white-space: nowrap; opacity: 0; pointer-events: none; }

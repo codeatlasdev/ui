@@ -27,6 +27,20 @@ Forwards other attributes to `<a>` or `<button>`.
 
 Parts: `ca-rail-icon` `ca-rail-icon__badge` `ca-rail-icon__pill` `ca-rail-icon__tile`
 
-Variables: `--ca-calm` `--ca-nav-brand` `--ca-rail-pill-h-dot` `--ca-rail-pill-h-hover` `--ca-rail-pill-h-selected` `--ca-rail-pill-w` `--ca-rail-radius-full` `--ca-rail-radius-soft` `--ca-rail-tile` `--ca-rail-tile-radius`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, background of `.ca-rail-icon[data-selected] .ca-rail-icon__tile`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-rail-icon[data-selected] .ca-rail-icon__tile`
+- `--ca-rail-icon-tile-opacity`: `0.6`, opacity of `.ca-rail-icon[data-muted] .ca-rail-icon__tile`
+- `--ca-rail-pill-h-dot`: `var(--ca-space-2)`, height of `.ca-rail-icon[data-unread] .ca-rail-icon__pill`
+- `--ca-rail-pill-h-hover`: `var(--ca-space-5)`, height of `.ca-rail-icon[data-indicator='pill']:hover .ca-rail-icon__pill`
+- `--ca-rail-pill-h-selected`: `var(--ca-space-10)`, height of `.ca-rail-icon[data-indicator='pill'][data-selected] .ca-rail-icon__pill`
+- `--ca-rail-pill-w`: `var(--ca-space-1)`, width of `.ca-rail-icon__pill`
+- `--ca-rail-radius-full`: `calc(var(--ca-rail-tile) / 2)`, set on `.ca-rail-icon`
+- `--ca-rail-radius-soft`: `var(--ca-rail-tile-radius, var(--ca-radius-lg))`, set on `.ca-rail-icon`
+- `--ca-rail-tile`: `var(--ca-space-10)`, set on `.ca-rail-icon`
+- `--ca-rail-tile-radius`: `var(--ca-radius-lg)`, --ca-rail-radius-soft of `.ca-rail-icon`
 
 Data attributes: `data-indicator` (`pill`), `data-muted`, `data-selected`, `data-shape` (`square` `squircle`), `data-unread`
+
+Tokens: `--ca-rail-icon-tile-opacity`

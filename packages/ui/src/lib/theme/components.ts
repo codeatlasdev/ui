@@ -161,11 +161,11 @@ export interface SwitchTokens extends SwitchSizeTokens {
 	trackHeight?: CssValue;
 	/** `--ca-switch-padding`. @default `--ca-space-0-5` */
 	padding?: CssValue;
-	/** `--ca-switch-border-width`: border of the track; the thumb travel and size keep it inside. @default 0px */
+	/** `--ca-switch-border-width`: border of the track; the thumb travel and size keep it inside. @default `--ca-border-width` */
 	borderWidth?: CssValue;
 	/** `--ca-switch-thumb-size`. @default track height minus twice the padding and the border */
 	thumbSize?: CssValue;
-	/** `--ca-switch-thumb-bg`. @default white */
+	/** `--ca-switch-thumb-bg`, in every state. @default grey off, `--ca-focus-ring-contrast` on */
 	thumbBackground?: CssValue;
 	/** `--ca-switch-thumb-shadow`: a `box-shadow`, `none` for flat. @default `--ca-shadow-sm` */
 	thumbShadow?: CssValue;

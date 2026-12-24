@@ -289,7 +289,6 @@
   .ca-cal__heading {
     font-size: var(--ca-font-size-body2);
     font-weight: var(--ca-font-weight-semibold);
-    text-transform: capitalize;
   }
 
   .ca-cal__nav {

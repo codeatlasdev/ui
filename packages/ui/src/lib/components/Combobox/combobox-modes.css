@@ -31,7 +31,7 @@
 
     /* On a touch screen with `sheet="coarse"`: the list fills the sheet and every row is a full touch target. */
     .ca-combobox__panel--sheet .ca-combobox__viewport {
-      max-height: min(60dvh, 28rem);
+      max-height: min(var(--ca-combobox-list-screen-height, 60dvh), var(--ca-combobox-list-max-height, 28rem));
     }
     .ca-combobox__panel--sheet .ca-combobox__item,
     .ca-combobox__panel--sheet .ca-combobox__input {

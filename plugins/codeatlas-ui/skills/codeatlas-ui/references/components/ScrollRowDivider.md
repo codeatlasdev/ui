@@ -15,4 +15,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-divider` `ca-scroll-row-divider`
 
-Variables: `--ca-scroll-row-h`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-scroll-row-h`: `var(--ca-space-7)`, height of `.ca-divider.ca-scroll-row-divider`

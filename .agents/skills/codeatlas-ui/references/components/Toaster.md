@@ -13,7 +13,14 @@ The installed package outranks this file: `get_component("Toaster")` (MCP) answe
 
 Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`
 
-Variables: `--ca-float-bottom` `--ca-float-top` `--ca-toaster-bottom` `--ca-toaster-max-width` `--ca-toaster-top` `--ca-viewport-gap`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-float-bottom`: `0px`, bottom of `.ca-toaster`
+- `--ca-float-top`: `0px`, top of `.ca-toaster--top`
+- `--ca-toaster-bottom`: `max(var(--ca-space-6), calc(var(--ca-float-bottom, 0px) + var(--ca-space-3)))`, bottom of `.ca-toaster`
+- `--ca-toaster-max-width`: `380px`, set on `.ca-toaster`
+- `--ca-toaster-top`: `max(calc(var(--ca-safe-top) + var(--ca-space-6)), calc(var(--ca-float-top, 0px) + var(--ca-space-3)))`, top of `.ca-toaster--top`
+- `--ca-viewport-gap`: `0px`, bottom of `:root[data-ca-keyboard] .ca-toaster:not(.ca-toaster--inline):not(.ca-toaster--top)`
 
 Data attributes: `data-ca-keyboard`, `data-ca-shell` (`mobile`)
 

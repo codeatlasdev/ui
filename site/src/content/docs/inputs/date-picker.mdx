@@ -1,6 +1,7 @@
 ---
-title: Date and time
+title: Date picker
 description: DatePicker, DateRangePicker, DateField, TimeField, Calendar and RangeCalendar, fully keyboard operable.
+keywords: ["date picker", "calendar", "date range"]
 group: Inputs
 ---
 import IsoStringsDemo from "~/demos/inputs/date-picker/IsoStrings.svelte";
@@ -20,6 +21,14 @@ import ConstraintsSrc from "~/demos/inputs/date-picker/Constraints.svelte?raw";
 import Fill from "~/demos/inputs/date-picker/Fill.svelte";
 import FillSrc from "~/demos/inputs/date-picker/Fill.svelte?raw";
 
+<Demo title="DatePicker and DateRangePicker" description="Editable segments plus a calendar popover. The range picker shows two months." src={PickersSrc}><Pickers client:visible /></Demo>
+
+## Usage
+
+These fields let a person type or pick a date, a date range or a time.
+
+Use them for one day or a range. For a month and year use [MonthPicker](/docs/inputs/month-picker/). For a time from a list use [TimePicker](/docs/inputs/time-picker/). To show events on a calendar use [EventCalendar](/docs/display/event-calendar/).
+
 ```svelte
 <script>
   import { DatePicker, CalendarDate } from "@codeatlasdev/ui";
@@ -29,11 +38,24 @@ import FillSrc from "~/demos/inputs/date-picker/Fill.svelte?raw";
 <DatePicker label="Delivery date" bind:value={date} />
 ```
 
+## Rules
+
+- Give each field a `label`.
+- Values are date objects. Pass ISO strings and you get strings back.
+- Dates and times use the active language (English unless you [set another](/docs/getting-started/i18n/)). Weeks start on Monday. Set `locale` and `weekStartsOn` to change one field.
+- Limit the choice with `minValue` and `maxValue`.
+- `DateField native` opens the phone's own date picker.
+
+<Demo title="DateField and TimeField" description="Segments only, no popover. granularity=&quot;minute&quot; adds a time, and hourCycle switches between 12h and 24h." src={FieldsSrc}><Fields client:visible /></Demo>
+<Demo title="Calendar and RangeCalendar" description="Inline calendars. Click a start date, then an end date for the range." src={CalendarsSrc}><Calendars client:visible /></Demo>
+<Demo title="Calendar that fills its container" description="With fill the calendar is as wide as its column: the seven columns share the width and each day keeps its square size, centred. The two months of the range sit side by side when they fit and stack on a phone." src={FillSrc}><Fill client:visible /></Demo>
+<Demo title="Min, max, error and disabled" description="Only the next 30 days are selectable. Out-of-range days are disabled and typed values become invalid." src={ConstraintsSrc}><Constraints client:visible /></Demo>
+
+## Values, keyboard and range presets
+
 Values are `@internationalized/date` objects. `CalendarDate`, `Time`, `today`, `getLocalTimeZone` and the `DateValue`, `DateRange` and `TimeValue` types are re-exported from `@codeatlasdev/ui`, so you do not need that package as a direct dependency.
 
-For a time chosen from a list or a month and year, see [TimePicker](/docs/inputs/time-picker/) and [MonthPicker](/docs/inputs/month-picker/).
-
-The default `locale` is `pt-BR` with Monday-first weeks. The demos below pass `locale="en-US"` and `weekStartsOn={0}` to show the English format.
+`locale` defaults to the active language, from `I18nProvider` or `setLocale`: English writes month/day/year and a 12-hour clock, `pt-BR` day/month/year and a 24-hour clock. Weeks start on Monday in every language; `weekStartsOn={0}` starts them on Sunday.
 
 **Keyboard.** In field segments, type digits or use the up and down arrows to change a value, and the left and right arrows or Tab to move between segments. In a calendar, left and right move by day, up and down by week, PageUp and PageDown by month, Shift with PageUp or PageDown by year, Home and End to the week edges, Enter or Space selects, and Escape closes the popover.
 
@@ -51,12 +73,6 @@ An `error` is rendered with `role="alert"` and sets `aria-invalid` and `aria-des
 ```
 
 Spacing, label and hint typography and the typed text come from the shared field tokens (`--ca-field-gap`, `--ca-field-label-leading`, `--ca-field-label-tracking`, `--ca-field-hint-leading`, `--ca-field-hint-tracking`, `--ca-input-letter-spacing`, `--ca-input-line-height`); `--ca-date-*` set the date fields only and win. See [Field tokens](/docs/getting-started/component-tokens/#field-tokens).
-
-<Demo title="DatePicker and DateRangePicker" description="Editable segments plus a calendar popover. The range picker shows two months." src={PickersSrc}><Pickers client:visible /></Demo>
-<Demo title="DateField and TimeField" description="Segments only, no popover. granularity=&quot;minute&quot; adds a time, and hourCycle switches between 12h and 24h." src={FieldsSrc}><Fields client:visible /></Demo>
-<Demo title="Calendar and RangeCalendar" description="Inline calendars. Click a start date, then an end date for the range." src={CalendarsSrc}><Calendars client:visible /></Demo>
-<Demo title="Calendar that fills its container" description="With fill the calendar is as wide as its column: the seven columns share the width and each day keeps its square size, centred. The two months of the range sit side by side when they fit and stack on a phone." src={FillSrc}><Fill client:visible /></Demo>
-<Demo title="Min, max, error and disabled" description="Only the next 30 days are selectable. Out-of-range days are disabled and typed values become invalid." src={ConstraintsSrc}><Constraints client:visible /></Demo>
 
 ## ISO strings
 
@@ -89,12 +105,12 @@ An app with a JSON API keeps `"2026-03-10"`. Give the field that and it answers 
   { name: "required", type: "boolean", default: "false", description: "Marks the field as required. Pickers and fields only." },
   { name: "value", type: "DateValue | DateRange | Time", description: "Bindable. DateValue for DatePicker, DateField and Calendar, DateRange for the range components, Time for TimeField." },
   { name: "placeholder", type: "DateValue | TimeValue", description: "Bindable. Controls the visible month, or the starting point of an empty field." },
-  { name: "locale", type: "string", default: "'pt-BR'", description: "Intl locale for segments, month and weekday names." },
+  { name: "locale", type: "string", default: "the active locale", description: "Intl locale for segments, month and weekday names." },
   { name: "weekStartsOn", type: "0 | 1 | 2 | 3 | 4 | 5 | 6", default: "1", description: "First day of the week (0 is Sunday). Calendars and pickers." },
   { name: "minValue", type: "DateValue", description: "Lower bound. Out-of-range days are disabled and typed values become invalid." },
   { name: "maxValue", type: "DateValue", description: "Upper bound." },
   { name: "granularity", type: "'day' | 'hour' | 'minute' | 'second'", default: "'day' (TimeField: 'minute')", description: "Which segments are shown. TimeField accepts hour, minute and second." },
-  { name: "hourCycle", type: "12 | 24", description: "DateField and TimeField. Defaults to the locale (pt-BR is 24h)." },
+  { name: "hourCycle", type: "12 | 24", description: "DateField and TimeField. Defaults to the locale (`en` is 12h, `pt-BR` 24h)." },
   { name: "open", type: "boolean", default: "false", description: "Bindable popover state. DatePicker and DateRangePicker." },
   { name: "numberOfMonths", type: "number", default: "1 (range components: 2)", description: "Months shown side by side." },
   { name: "fixedWeeks", type: "boolean", default: "false", description: "Always render six weeks. Calendar and RangeCalendar." },

@@ -11,6 +11,10 @@ import HearItSrc from "~/demos/feedback/sound/HearIt.svelte?raw";
 import Components from "~/demos/feedback/sound/Components.svelte";
 import ComponentsSrc from "~/demos/feedback/sound/Components.svelte?raw";
 
+<Demo title="Hear it" description="Pick a profile and press the cues. Turn the toggle on first: sound is off by default." src={HearItSrc}><HearIt client:visible /></Demo>
+
+## Usage
+
 Sound lives in its own entry, `@codeatlasdev/ui/sound`, so the core stays silent and weightless. Components only announce what happened through a no-op `soundBus`; importing the entry registers the one listener that turns those announcements into short synthesized cues. There are no audio files: every cue is a few oscillators, a noise burst and an envelope, built when it plays. The whole entry (engine, four profiles, the `{@attach sound()}` action and `SoundToggle`) is under 4 KB gzip.
 
 ```svelte
@@ -26,8 +30,6 @@ Sound lives in its own entry, `@codeatlasdev/ui/sound`, so the core stays silent
 ```
 
 Nothing plays until the user presses `SoundToggle`, and even then the browser's audio context is only created inside their next pointer or key event. Read the [principles](/docs/getting-started/sound-principles/) before adding sound to a screen.
-
-<Demo title="Hear it" description="Pick a profile and press the cues. Turn the toggle on first: sound is off by default." src={HearItSrc}><HearIt client:visible /></Demo>
 
 ## Profiles
 

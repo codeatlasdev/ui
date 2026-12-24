@@ -23,4 +23,8 @@ Forwards other attributes to `<p>`.
 
 Parts: `ca-map`
 
-Variables: `--ca-map-draft-fill` `--ca-map-draft-handle` `--ca-map-draft-stroke`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-map-draft-fill`: `color-mix(in oklab, var(--ca-brand-main) 22%, transparent)`, set on `.ca-map`
+- `--ca-map-draft-handle`: `var(--ca-surface-base)`, set on `.ca-map`
+- `--ca-map-draft-stroke`: `var(--ca-brand-main)`, set on `.ca-map`

@@ -22,6 +22,8 @@ Forwards other attributes to `<ol>`.
 
 Parts: `ca-checkout-steps` `ca-checkout-steps__body` `ca-checkout-steps__head` `ca-checkout-steps__marker` `ca-checkout-steps__step` `ca-checkout-steps__summary` `ca-checkout-steps__title`
 
-Variables: `--ca-checkout-marker`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-checkout-marker`: `var(--ca-space-7)`, set on `.ca-checkout-steps`
 
 Data attributes: `data-done`, `data-open`

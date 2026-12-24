@@ -111,21 +111,22 @@
   		gap: var(--ca-space-0-5);
   		max-inline-size: 46cqmin;
   		text-align: center;
-  		overflow-wrap: anywhere;
+  		overflow-wrap: break-word;
   		pointer-events: none;
   	}
   	.ca-pie-center__value {
   		font-size: min(var(--ca-font-size-h3), 14cqmin);
   		font-weight: var(--ca-font-weight-bold);
-  		line-height: 1.1;
+  		line-height: var(--ca-pie-center-value-leading, 1.1);
   		color: var(--ca-text-primary);
   		font-family: var(--ca-font-sans);
   		/* A count that changes keeps its width, like every other number (.ca-text-num) (#997). */
   		font-variant-numeric: tabular-nums;
   	}
   	.ca-pie-center__label {
-  		font-size: var(--ca-font-size-caption);
-  		line-height: 1.3;
+  		/* It follows the hole down, as the value does: large text in a small ring broke at every letter. */
+  		font-size: min(var(--ca-font-size-caption), 10cqmin);
+  		line-height: var(--ca-pie-center-label-leading, 1.3);
   		color: var(--ca-text-secondary);
   		font-family: var(--ca-font-sans);
   	}

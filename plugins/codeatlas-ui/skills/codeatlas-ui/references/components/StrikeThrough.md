@@ -20,6 +20,8 @@ Parts: `ca-strike` `ca-strike--animated`
 
 Internal (may change in any release): `ca-strike-draw`
 
-Variables: `--ca-strike-color`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-strike-color`: `var(--ca-semantic-error, currentColor)`, background of `.ca-strike::after`
 
 Tokens: `--ca-strike-color`

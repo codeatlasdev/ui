@@ -38,7 +38,16 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-boundary` `ca-page-shell` `ca-page-shell__layout--reading` `ca-screen` `ca-screen-frame` `ca-screen-frame--bleed` `ca-screen-frame--panes` `ca-screen-frame--wide` `ca-screen__fill` `ca-screen__id` `ca-screen__pane` `ca-screen__panes` `ca-screen__stack`
 
-Variables: `--ca-page-max-wide` `--ca-pane-order` `--ca-reading-width` `--ca-screen-main` `--ca-screen-side` `--ca-screen-steps` `--ca-shell-inset-bottom` `--ca-shell-inset-top`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-page-max-wide`: `120rem`, --ps-max of `.ca-screen-frame--wide > .ca-page-shell`
+- `--ca-pane-order`: `0`, order of `.ca-screen__pane`
+- `--ca-reading-width`: `56rem`, --ca-screen-main of `.ca-page-shell[data-layout='form'] .ca-screen__panes`
+- `--ca-screen-main`: `1fr`, grid-template-columns of `.ca-screen__panes`
+- `--ca-screen-side`: `22.5rem`, grid-template-columns of `.ca-screen__panes:not([data-slots='1'])`
+- `--ca-screen-steps`: `16rem`, grid-template-columns of `.ca-screen__panes[data-steps]`
+- `--ca-shell-inset-bottom`: `0px`, block-size of `.ca-screen-frame--panes`
+- `--ca-shell-inset-top`: `0px`, block-size of `.ca-screen-frame--panes`
 
 Data attributes: `data-layout` (`form`), `data-pane` (`aside` `feed` `main` `steps`), `data-slots` (`1` `3`), `data-state` (`empty` `error` `loading` `modal`), `data-steps`
 

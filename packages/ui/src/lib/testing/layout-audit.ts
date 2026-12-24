@@ -3,14 +3,11 @@ export type { LayoutAuditOptions };
 export { REFERENCE_VIEWPORTS } from "./viewports.js";
 
 /**
- * Layout integrity of the current page, as a list of problems (empty when clean): the page never scrolls
- * sideways; visible text and controls in `main` and `header` never overlap; text is never cut off by its box
- * unless it ends in an ellipsis or sits in a scroll region; with `mobile`, every control in `main` is at least
- * `--ca-touch-target` square. The same audit gates every page of the library's own site.
- *
+ * Layout integrity of the current page, as a list of problems (empty when clean): no sideways scroll; visible text
+ * and controls in `main` and `header` never overlap; text is never cut off unless it ends in an ellipsis or scrolls;
+ * with `mobile`, every control in `main` is at least `--ca-touch-target` square.
  * Self-contained on purpose (no outer references, one plain-object argument), so Playwright can ship it into
- * the page: `expect(await page.evaluate(auditLayout, { mobile: true })).toEqual([])`. In Vitest browser mode or
- * any DOM, call it directly.
+ * the page: `expect(await page.evaluate(auditLayout, { mobile: true })).toEqual([])`. Any DOM can call it directly.
  */
 export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 	const intentional = `${
@@ -62,18 +59,23 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 		[s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map((v) => parseFloat(v) || 0);
 	const ownText = (e: Element) =>
 		[...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim());
-	// #2130: a link or button that holds elements (a card) and paints no fill, border or shadow shows only its content:
-	// the padding it reserves for a control laid over it (a Kanban "Move to" gutter) is empty. Text leaves keep theirs.
+	// #2130: an unpainted link or button holding elements (a card) shows only its content, not its padding.
 	const unpainted = (s: CSSStyleDeclaration) =>
 		/^transparent$|^rgba\(.*,\s*0(\.0+)?\)$|\/\s*0(\.0+)?%?\)$/.test(s.backgroundColor) &&
 		!/\(|[1-9]/.test(s.backgroundImage + s.borderWidth + s.boxShadow);
-	// Per line box: an inline element wrapping over two lines has a bounding rect that spans its neighbours.
+	// Per line box, not the bounding rect of a wrapped inline element. Unpainted, one taller than the line shares only leading.
 	const visibleRects = (e: Element) => {
 		const s = getComputedStyle(e);
 		const bare = e.matches("a, button") && e.children.length > 0 && !ownText(e) && unpainted(s);
 		const [t, ri, b, l] = bare ? pads(s) : [0, 0, 0, 0];
-		return (s.display === "inline" ? [...e.getClientRects()] : [e.getBoundingClientRect()])
-			.map((r) => new DOMRect(r.left + l, r.top + t, r.width - l - ri, r.height - t - b))
+		const inline = s.display === "inline";
+		const rects = inline ? [...e.getClientRects()] : [e.getBoundingClientRect()];
+		const y =
+			(inline && unpainted(s) && Math.max(0, rects[0]?.height - parseFloat(s.lineHeight)) / 2) || 0;
+		return rects
+			.map(
+				(r) => new DOMRect(r.left + l, r.top + t + y, r.width - l - ri, r.height - t - b - 2 * y)
+			)
 			.map((r) => clipRect(e, r))
 			.filter((x): x is Box => x !== null);
 	};
@@ -133,8 +135,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 		}
 	const issues = out.slice(0, 10);
 
-	// #1828: cut at the window's side with no way to scroll to it: past the left edge (a page never scrolls there), or
-	// past the right one when the root cuts the x axis (`overflow-x: hidden` or `clip` on html or body).
+	// #1828: cut at a side with no way to scroll to it: the left one, or the right one when html or body clips x.
 	if (options.outsideViewport) {
 		const cut = [de, document.body].some((e) => /hidden|clip/.test(getComputedStyle(e).overflowX));
 		for (const [e, rs] of boxes) {
@@ -232,9 +233,8 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 				reach = Math.max(reach, bottom);
 			}
 
-			// 2. Covered: a control whose centre the hit test never reaches (or that stays in the unsafe area at the
-			//    bottom) at any scroll position that shows it. The scroll is walked in half-viewport steps: a control
-			//    under a fixed bar at the top of the page and above the viewport at the end is free in between (#1828).
+			// 2. Covered: a control the hit test never reaches, or left in the unsafe area, at any scroll position that shows
+			//    it, in half-viewport steps: under a fixed bar at the top and above the viewport at the end is free (#1828).
 			const controls = [
 				...main.querySelectorAll(
 					"a[href], button, input:not([type=hidden]), select, textarea, [role='button']"
@@ -268,8 +268,7 @@ export function auditLayout(options: LayoutAuditOptions = {}): string[] {
 
 			// 3. Edge gutter: text and controls keep 12px (plus the safe area) from the viewport sides.
 			const edge = 12;
-			// A side that a full-bleed horizontal scroller (a tab strip) cuts is its edge, and the items run under it: they
-			// are reached by scrolling, not cut (#1642). An inset strip is not full-bleed: its edge keeps the gutter.
+			// A full-bleed horizontal scroller (a tab strip) is reached by scrolling, not cut (#1642). An inset one keeps the gutter.
 			const stripEdges = (e: Element) => {
 				const sides: { l: number[]; r: number[] } = { l: [], r: [] };
 				for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {

@@ -56,7 +56,22 @@ Snippets: `bottomNavOverflow`: Extra content in the "More" dialog under the modu
 
 Parts: `ca-main` `ca-panel` `ca-shell` `ca-shell--fullscreen` `ca-shell--no-bottom-nav` `ca-shell--no-mobile-header` `ca-shell--stage` `ca-shell__banner` `ca-shell__body` `ca-shell__content` `ca-shell__desktop-header` `ca-shell__mobile-header` `ca-shell__stage` `ca-shell__stage--hidden` `ca-sidebar`
 
-Variables: `--ca-inset-bottom` `--ca-main-ml` `--ca-page-max` `--ca-panel-w-stored` `--ca-shell-gutter` `--ca-shell-header-h` `--ca-shell-inset-bottom` `--ca-shell-inset-left` `--ca-shell-inset-right` `--ca-shell-inset-top` `--ca-sidenav-bg` `--ca-sidenav-edge` `--ca-sticky-top`
+Variables: `--ca-panel-w-stored`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-inset-bottom`: `calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom))`, --ca-shell-inset-bottom of `.ca-shell:where(:not([data-ca-shell]))`
+- `--ca-main-ml`: `0`, margin-left of `.ca-main`
+- `--ca-page-max`: `calc(var(--ca-space-unit) * 320)`, max-width of `.ca-shell__banner`
+- `--ca-shell-gutter`: `0`, padding of `.ca-shell:not(.ca-shell--stage) .ca-shell__content:not(:has(.ca-page-shell)):not(:has(.ca-app-list:not(.ca-app-list--embedded))):not(:has(.ca-app-form:not(.ca-app-form--embedded))):not(:has(.ca-app-settings:not(.ca-app-settings--embedded))):not(:has([data-ca-page]))`
+- `--ca-shell-header-h`: `initial`, set on `.ca-shell`
+- `--ca-shell-inset-bottom`: `0px`, set on `.ca-shell`
+- `--ca-shell-inset-left`: `0px !important`, set on `.ca-shell:where([data-ca-nav='top'])`
+- `--ca-shell-inset-right`: `0px`, set on `.ca-shell`
+- `--ca-shell-inset-top`: `var(--ca-shell-header-h, 0px)`, set on `.ca-shell`
+- `--ca-sidenav-bg`: `var(--ca-chrome-surface, var(--ca-surface-raised))`, background of `.ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset']`
+- `--ca-sidenav-edge`: `transparent`, set on `.ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset']`
+- `--ca-sticky-top`: `var(--ca-shell-header-h, var(--ca-shell-inset-top))`, set on `.ca-shell[data-ca-scroll='document']`
 
 Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-page`, `data-ca-panel` (`closed`), `data-ca-scroll` (`document`), `data-ca-shell` (`mobile`), `data-ca-surface` (`floating` `inset`)
 

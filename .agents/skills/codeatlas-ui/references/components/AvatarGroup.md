@@ -25,6 +25,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-avatar-group` `ca-avatar-group__item`
 
-Variables: `--ca-avatar-group-overlap` `--ca-avatar-group-radius` `--ca-avatar-group-ring` `--ca-avatar-group-shift` `--ca-avatar-group-size` `--ca-bg-body`
+Variables: `--ca-avatar-group-radius` `--ca-avatar-group-size` `--ca-bg-body`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-avatar-group-overlap`: `calc(var(--ca-avatar-group-size) * 0.2)`, --ca-avatar-group-shift of `.ca-avatar-group`
+- `--ca-avatar-group-ring`: `var(--ca-bg-body)`, box-shadow of `.ca-avatar-group > *`
+- `--ca-avatar-group-shift`: `var(--ca-avatar-group-overlap, calc(var(--ca-avatar-group-size) * 0.2))`, set on `.ca-avatar-group`
 
 Tokens: `--ca-avatar-group-overlap` `--ca-avatar-group-ring`

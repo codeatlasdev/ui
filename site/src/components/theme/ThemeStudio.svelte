@@ -1,25 +1,18 @@
 <script lang="ts">
-  import {
-    SegmentedControl, Select, Sheet, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Toaster, mediaUp, toast,
-  } from '@codeatlasdev/ui';
-  import { onMount, untrack } from 'svelte';
-  import { ISLAND_CACHE_PREFIX as ISLAND_CACHE } from '~/lib/theme-keys';
-  import './panels.css';
-  import { randomLook } from './generate';
-  import type { Look } from './looks';
-  import Controls from './panels/Controls.svelte';
-  import GeneratePanel from './panels/GeneratePanel.svelte';
-  import LooksPanel from './panels/LooksPanel.svelte';
-  import OutputPanel from './panels/OutputPanel.svelte';
+  import { mediaUp, Sheet, Toaster } from '@codeatlasdev/ui';
+  import { onMount } from 'svelte';
+  import './studio.css';
+  import TakePanel from './panels/TakePanel.svelte';
   import PreviewStage from './preview/PreviewStage.svelte';
-  import { SCREENS, type ScreenId } from './preview/screens';
-  import {
-    clone, commit, createHistory, DEFAULT_STATE, decodeState, encodeState, redo, sanitizeState,
-    type History, type StudioState, undo,
-  } from './studio-state';
-  import { islandCSS } from './studio-output';
+  import type { ScreenId } from './preview/screens';
+  import Dock from './shell/Dock.svelte';
+  import StageBar from './shell/StageBar.svelte';
+  import SurpriseRow from './shell/SurpriseRow.svelte';
+  import ToolPanel from './shell/ToolPanel.svelte';
+  import ToolStrip from './shell/ToolStrip.svelte';
+  import { type ToolId, TOOLS } from './shell/tools';
   import { createSiteApply } from './site-apply.svelte';
-  import StudioToolbar from './StudioToolbar.svelte';
+  import { createEditor } from './studio-editor.svelte';
 
   interface Props {
     /** The site's own default preset id: a custom brand rides on it for "apply to site". */
@@ -27,104 +20,27 @@
   }
   let { sitePreset }: Props = $props();
 
-  const EDITOR_KEY = 'ca-studio-editor';
+  const editor = createEditor();
+  // Lives here, not in the Take panel: a phone mounts that panel only while its sheet is open (#1783).
+  const site = createSiteApply(() => editor.theme, () => sitePreset);
 
-  /** The state the URL or storage holds, read in the browser only; the server and a bare visit start from the default. */
-  function startState(): StudioState | null {
-    if (typeof location === 'undefined') return null;
-    const fromUrl = /[#&]t=(v\d+\.[\w-]+)/.exec(location.hash)?.[1];
-    const shared = fromUrl ? decodeState(fromUrl) : null;
-    if (shared) return shared;
-    try {
-      const raw = localStorage.getItem(EDITOR_KEY);
-      return raw ? sanitizeState(JSON.parse(raw)) : null;
-    } catch {
-      return null; // corrupt or private mode: fall back to the default
-    }
-  }
-
-  // Hydration starts from the state the page is already wearing: the first client render is the
-  // shared theme, never the default one followed by a swap in `onMount`.
-  let hist = $state<History>(createHistory(startState() ?? clone(DEFAULT_STATE)));
-  const theme = $derived(hist.present);
-  // Lives here, not in the Code panel: a phone mounts that panel only while its sheet is open (#1783).
-  const site = createSiteApply(() => theme, () => sitePreset);
-  let ready = $state(false);
-
-  // Content of the side columns, which only exists at the wide layout: false until measured (the grid itself is CSS).
+  // The rail's panels only exist at the wide layout: false until measured (the layout itself is CSS).
   let wide = $state(false);
   let studioEl = $state<HTMLElement>();
-  // Vertical space above the studio (site header, banners), so the columns fill exactly the rest of the
-  // viewport and the page itself never scrolls on desktop. `null` until measured: the stylesheet's own
-  // default (the docs header plus the content padding above the first block) is what the server and the
-  // first client frame use, so the measurement only refines it and nothing moves when it lands.
+  // Vertical space above the studio (site header, banners), so it fills exactly the rest of the viewport.
+  // `null` until measured: the stylesheet's own default is what the server and the first client frame use.
   let top = $state<number | null>(null);
-  /**
-   * The side panels live in the columns until a narrow screen is measured, then in the sheets. The
-   * condition is true on the server and on the first client render (`ready` is false), so hydration
-   * adopts the server's nodes instead of tearing them down and building new ones.
-   */
-  const showColumns = $derived(!ready || wide);
-  let controlsOpen = $state(false);
-  let codeOpen = $state(false);
+  /** True on the server and on the first client render, so hydration adopts the server's nodes. */
+  const showRail = $derived(!editor.ready || wide);
 
+  let tool = $state<ToolId>('colour');
+  let sheet = $state<ToolId | 'take' | null>(null);
   let screen = $state<ScreenId>('dashboard');
   let width = $state<'390' | '768' | '1280' | 'fit'>('fit');
   let compare = $state(false);
-  let leftTab = $state('controls');
 
-  // ── Writes, batched per animation frame ─────────────────────────────────────
-  // A slider fires at pointer rate. Edits are merged into one pending patch and committed once per
-  // frame, so a drag costs one state change, one CSS rewrite and one undo step.
-  let pending: Partial<StudioState> | null = null;
-  let pendingKey: string | undefined;
-  let frame = 0;
+  const title = $derived(sheet === 'take' ? 'Get your theme' : TOOLS.find((t) => t.id === sheet)?.title);
 
-  function flush() {
-    frame = 0;
-    if (!pending) return;
-    const next = sanitizeState({ ...hist.present, ...pending });
-    hist = commit(hist, next, pendingKey);
-    pending = null;
-  }
-
-  function patch(p: Partial<StudioState>, key?: string) {
-    pending = { ...pending, ...p };
-    pendingKey = key;
-    if (!frame) frame = requestAnimationFrame(flush);
-  }
-
-  /** Replace the whole theme as one undoable step (a look, a generated theme, a restored code). */
-  function replace(next: StudioState, key?: string) {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    pending = null;
-    hist = commit(hist, sanitizeState(next), key ?? `replace:${Math.random()}`);
-  }
-
-  function doUndo() {
-    flush();
-    hist = undo(hist);
-  }
-  function doRedo() {
-    flush();
-    hist = redo(hist);
-  }
-
-  function pickLook(look: Look) {
-    replace({ ...clone(DEFAULT_STATE), ...look.state } as StudioState);
-    toast.success(`Look: ${look.label}`, 2200);
-  }
-
-  function applyGenerated(next: Partial<StudioState>, label: string) {
-    replace({ ...hist.present, ...next });
-    toast.success(label, 2200);
-  }
-
-  const surprise = () => replace(randomLook(Date.now()));
-  const reset = () => replace(clone(DEFAULT_STATE));
-
-  // ── Restore and persist ─────────────────────────────────────────────────────
   onMount(() => {
     const mq = matchMedia(mediaUp('md'));
     const measure = () => {
@@ -132,190 +48,48 @@
     };
     const sync = () => {
       wide = mq.matches;
+      if (wide && sheet !== 'take') sheet = null;
       measure();
     };
     sync();
     mq.addEventListener('change', sync);
     addEventListener('resize', measure);
-
-    ready = true;
-    // The preview now wears the real state: lift the boot script's hold on it.
-    document.documentElement.removeAttribute('data-ts-code');
-
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      e.preventDefault();
-      if (e.shiftKey) doRedo();
-      else doUndo();
-    };
-    addEventListener('keydown', onKey);
     return () => {
       mq.removeEventListener('change', sync);
       removeEventListener('resize', measure);
-      removeEventListener('keydown', onKey);
-      cancelAnimationFrame(frame);
     };
   });
-
-  $effect(() => {
-    const snapshot = JSON.stringify($state.snapshot(theme));
-    if (!ready) return;
-    untrack(() => {
-      try {
-        localStorage.setItem(EDITOR_KEY, snapshot);
-      } catch {
-        /* quota or private mode */
-      }
-      const code = encodeState(theme);
-      const hash = code === encodeState(DEFAULT_STATE) ? '' : `#t=${code}`;
-      writeHash(hash);
-      cacheIsland(code, hash !== '');
-    });
-  });
-
-  /** Keep the compiled preview CSS of the open share code, so the next visit paints it from the first frame. Only the open one is kept. */
-  function cacheIsland(code: string, shared: boolean) {
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k?.startsWith(ISLAND_CACHE) && k !== ISLAND_CACHE + code) localStorage.removeItem(k);
-      }
-      if (shared) localStorage.setItem(ISLAND_CACHE + code, islandCSS(theme));
-    } catch {
-      /* quota or private mode */
-    }
-  }
-
-  function writeHash(hash: string) {
-    const url = location.pathname + location.search + hash;
-    if (url !== location.pathname + location.search + location.hash) window.history.replaceState(null, '', url);
-  }
-
-  const canUndo = $derived(hist.past.length > 0);
-  const canRedo = $derived(hist.future.length > 0);
-  const widthItems = [
-    { value: '390', label: '390' },
-    { value: '768', label: '768' },
-    { value: '1280', label: '1280' },
-    { value: 'fit', label: 'Fit' },
-  ];
 </script>
 
 <Toaster />
 
-{#snippet stageBar()}
-  <div class="ts-stagebar">
-    <!-- Eight labels never fit the middle column (about 390px at 1440 wide), so the screens are a
-         select at every size: one control, always readable, keyboard and screen reader friendly. -->
-    <div class="ts-screen-select">
-      <Select aria-label="Preview screen" options={SCREENS.map((s) => ({ value: s.id, label: s.label }))} bind:value={screen} />
-    </div>
-    <!-- A phone shows the preview at its own width: 390/768/1280 only make sense with room to compare. -->
-    <span class="ts-wide-only">
-      <SegmentedControl aria-label="Preview width in pixels" size="sm" items={widthItems} bind:value={width} />
-    </span>
-    <!-- Light or dark is the site's one toggle, in the header: the preview follows it. -->
-    <Switch bind:checked={compare} label="Light and dark side by side" />
-  </div>
-{/snippet}
-
-{#snippet left()}
-  <Tabs bind:value={leftTab}>
-    <TabsList>
-      <TabsTrigger value="controls">Controls</TabsTrigger>
-      <TabsTrigger value="looks">Looks</TabsTrigger>
-      <TabsTrigger value="generate">Generate</TabsTrigger>
-    </TabsList>
-    <TabsContent value="controls">
-      <Controls {theme} {patch} onsection={(id) => { if (id === 'inputs') screen = 'form'; }} />
-    </TabsContent>
-    <TabsContent value="looks"><LooksPanel {theme} onpick={pickLook} /></TabsContent>
-    <TabsContent value="generate"><GeneratePanel {theme} onapply={applyGenerated} /></TabsContent>
-  </Tabs>
-{/snippet}
-
-{#snippet code()}
-  <OutputPanel {theme} {site} onrestore={(s) => replace(s)} />
-{/snippet}
-
-{#snippet stage()}
-  <div class="ts-stage">
-    {@render stageBar()}
-    <div class="ts-preview">
-      <PreviewStage {theme} {screen} width={!wide || width === 'fit' ? 'fit' : (Number(width) as 390 | 768 | 1280)} {compare} />
-    </div>
-  </div>
-{/snippet}
-
-<!-- One grid at every width: it is the same on the server and on the first client render, and CSS (not a
-     measured flag) collapses it under 900px. The side columns are in the server HTML so a wide screen
-     paints them from the first frame; once the browser has measured a narrow screen they are removed and
-     the sheets (a modal with focus trap and swipe) hold the same panels, never both at once. -->
+<!-- One layout at every width, the same on the server and on the first client render: CSS shows the
+     rail on a wide screen and the dock on a phone. -->
 <div class="ts-studio" data-testid="theme-studio" bind:this={studioEl} style={top === null ? undefined : `--ts-top:${top}px`}>
-  <StudioToolbar
-    {site} {canUndo} {canRedo} onundo={doUndo} onredo={doRedo} onreset={reset} onsurprise={surprise}
-    oncontrols={() => (controlsOpen = true)} oncode={() => (codeOpen = true)}
-  />
-  <div class="ts-wide">
-    <section class="ts-col ts-col--left" aria-label="Controls">
-      <div class="ts-scroll">{#if showColumns}{@render left()}{/if}</div>
-    </section>
-    <section class="ts-col ts-col--stage" aria-label="Preview">
-      <div class="ts-scroll">{@render stage()}</div>
-    </section>
-    <section class="ts-col ts-col--right" aria-label="Code">
-      <div class="ts-scroll">{#if showColumns}{@render code()}{/if}</div>
-    </section>
-  </div>
-  {#if ready && !wide}
-    <Sheet bind:open={controlsOpen} title="Theme controls">{@render left()}</Sheet>
-    <Sheet bind:open={codeOpen} title="Code and apply">{@render code()}</Sheet>
+  <section class="ts-rail" aria-label="Controls">
+    {#if showRail}
+      <div class="ts-rail__head"><SurpriseRow {editor} onthemes={() => (tool = 'themes')} /></div>
+      <ToolStrip active={tool} onpick={(id) => (tool = id)} />
+      <div><ToolPanel {tool} {editor} onfields={() => (screen = 'settings')} /></div>
+    {/if}
+  </section>
+
+  <section class="ts-main" aria-label="Preview">
+    <StageBar bind:screen bind:width bind:compare ontake={() => (sheet = 'take')} />
+    <div class="ts-main__screen">
+      <PreviewStage theme={editor.theme} {screen} width={!wide || width === 'fit' ? 'fit' : (Number(width) as 390 | 768 | 1280)} compare={wide && compare} />
+    </div>
+  </section>
+
+  <Dock {editor} open={sheet === 'take' ? null : sheet} onopen={(id) => (sheet = id)} />
+
+  {#if editor.ready}
+    <Sheet bind:open={() => sheet !== null, (open) => { if (!open) sheet = null; }} {title} class="ts-sheet ts-sheet--{sheet === 'take' ? 'take' : 'tool'}">
+      {#if sheet === 'take'}
+        <TakePanel theme={editor.theme} {site} />
+      {:else if sheet}
+        <ToolPanel tool={sheet} {editor} onfields={() => (screen = 'settings')} />
+      {/if}
+    </Sheet>
   {/if}
 </div>
-
-<style>
-  .ts-studio {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  /* Desktop: the studio is exactly the viewport below the site header, toolbar on top, columns
-     filling the rest and scrolling on their own. */
-  @media (min-width: 900px) {
-    .ts-studio {
-      block-size: calc(
-        var(--ca-vh) - var(--ts-top, calc(var(--ca-docs-header-h) + var(--ca-safe-top) + var(--ca-border-width) + var(--ca-space-8)))
-      );
-    }
-  }
-  .ts-wide-only { display: none; }
-  .ts-wide {
-    display: grid;
-    flex: 1;
-    min-block-size: 0;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ts-col--left, .ts-col--right { display: none; }
-  .ts-col--stage { border-inline-end: 0; }
-  @media (min-width: 900px) {
-    .ts-wide { grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr) minmax(20rem, 26rem); }
-    .ts-col--left, .ts-col--right { display: flex; }
-    .ts-col--stage { border-inline-end: var(--ca-border-width) solid var(--ca-outline-subtle); }
-    .ts-wide-only { display: contents; }
-  }
-  .ts-col {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    border-inline-end: var(--ca-border-width) solid var(--ca-outline-subtle);
-  }
-  .ts-col--right { border-inline-end: 0; }
-  .ts-scroll { flex: 1; min-width: 0; min-height: 0; overflow: hidden auto; padding: var(--ca-space-3); }
-  .ts-stage { display: flex; flex-direction: column; gap: var(--ca-space-3); min-width: 0; padding: var(--ca-space-3); }
-  .ts-stagebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2) var(--ca-space-4); }
-  .ts-preview { min-width: 0; }
-  .ts-screen-select { flex: 1 1 10rem; min-inline-size: 10rem; max-inline-size: 14rem; }
-</style>

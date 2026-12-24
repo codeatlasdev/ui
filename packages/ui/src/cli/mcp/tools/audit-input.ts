@@ -5,7 +5,6 @@ import { OPT_IN_DETECTORS } from "../../../lib/testing/detectors/opt-in.ts";
 export const AUDIT_INPUT = {
 	url: z
 		.string()
-		.url()
 		.optional()
 		.describe(
 			"The dev server. Leave it out in an Atlas project: the URL of the running service of the app is used."

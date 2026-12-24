@@ -1,0 +1,177 @@
+---
+title: SvelteKit setup
+description: What init writes in a SvelteKit app, the same setup by hand, SvelteKit 3 and static deploys.
+group: Getting started
+order: 5
+---
+import { Callout, Steps } from "@codeatlasdev/ui";
+
+The short path is in [Installation](/docs/getting-started/installation/#sveltekit). This page has what `init` writes and how to do it by hand.
+
+`@codeatlasdev/ui` supports SvelteKit 2 (`^2.12`) and SvelteKit 3. The steps below are the same on both; the differences are in [SvelteKit 3](#sveltekit-3). `init` reads the installed Kit major (`node_modules/@sveltejs/kit`, or the range in `package.json` before `install` ran; anything it cannot parse counts as 2) and writes the right theme import.
+
+## What `init` writes
+
+For each file below, `init` creates it when it is missing, or patches it when it exists. A project with nothing but `package.json` and `@sveltejs/kit` works: [`init` creates the config files it needs](#a-bare-app-files-init-creates).
+
+| File | What `init` puts there | If the file exists |
+|---|---|---|
+| `package.json` | `"scripts": { "prepare": "svelte-kit sync" }` and `"imports": { "#lib/*": "./src/lib/*" }` (Kit 2 and 3), so the files below can import `#lib/theme.ts` and `#lib/messages.ts` (`$lib` was removed in Kit 3; Kit 2 resolves `#lib` too) | adds only what is missing: a `prepare` script you already have is kept as it is, and so is the rest of `imports` |
+| `src/lib/theme.ts` | the shared `theme` object (`defaultPreset: "amber"`, `defaultScheme: "system"`) | left alone |
+| `src/lib/messages.ts` | the app copy the scaffold shows (`export const m = { appTitle }`): templates read `{m.appTitle}`, so `codeatlas-ui lint` stays clean. `--with pwa` adds the `offline` keys the offline page reads. See [app copy](/docs/getting-started/app-copy/) | left alone; `--with pwa` adds `offline` only to the file `init` wrote itself |
+| `vite.config.ts` | `caThemePlugin(theme)` and `caErrorPlugin({ scaffold: true, theme })`, appended to `plugins`, in one `@codeatlasdev/ui/vite` import (plus `import { theme } from "./src/lib/theme.ts"`) | adds only the plugin that is missing |
+| `src/hooks.server.ts` | `handle = sequence(caThemeHandle(theme))` and `handleError = createErrorHandler()` | adds only what is missing; reports `manual` if you already define a `handle` of your own; never touches your `handleError` |
+| `src/routes/+layout.svelte` | the stylesheet import, `colorScheme.init()` in `onMount`, a default `<Seo>` (title from `m.appTitle`, canonical from `page.url`), and `<OverlayHistory />` only when the app already imports a `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `MobilePane`, `CommandPalette`, `Lightbox` or `MasterDetail` (otherwise a note says how to add it later) | adds only what is missing; an existing `<Seo>` is kept |
+
+That layout `<Seo>` is a placeholder, not a default a page overrides. Each `<Seo>` writes its own tags into `<head>`; only the `<title>` is replaced by the page's (the last one rendered wins). The `description`, `canonical`, `og:*` and `twitter:*` tags of the layout and of a page that has its own `<Seo>` would both be in the document. Delete the layout `<Seo>` as soon as the pages carry theirs, or keep it and give the pages no `<Seo>` of their own (see [SEO](/docs/getting-started/seo/#the-seo-component)).
+| `src/app.html` | the viewport meta with `viewport-fit=cover, interactive-widget=resizes-content` | rewrites only the viewport meta; reports `manual` when there is none |
+| `tsconfig.json` | see [a bare app](#a-bare-app-files-init-creates); with `@sveltejs/adapter-static`, the adapter output folder in `exclude` | adds only what is missing |
+| `src/routes/+layout.ts` | only with `@sveltejs/adapter-static`: `export const prerender = true;` | adds the line when missing |
+
+The service worker, manifest, `robots.txt`, `sitemap.xml` and offline page are [opt-in (`--with pwa`)](#pwa-and-seo---with-pwa). With `@sveltejs/adapter-static`, see [static deploys](#static-deploys-with-sveltejsadapter-static).
+
+`caErrorPlugin({ scaffold: true, theme })` then creates `src/routes/+error.svelte` and `src/error.html` the first time Vite runs (dev or build), and never overwrites them. `src/error.html` takes its colors, default scheme and preset from the `theme` you pass (the same object as `caThemePlugin`), carries the theme init script in `<head>`, and has no inline handler or `javascript:` URL, so it works under a strict CSP. Its copy and `lang` follow `locale` (`caErrorPlugin({ scaffold: true, theme, locale: "pt-BR" })`; default `en`, with a build warning until you set it). The result is the setup below, which you can also write by hand.
+
+## Full setup
+
+<Steps>
+
+1. **Register both Vite plugins.** `caThemePlugin` bundles the ESM-only dependencies for SSR (`@tanstack/svelte-table`, `shiki`) and warns at build time if the theme script is not injected. `caErrorPlugin` creates the error pages when they are missing (`scaffold: true`), or only warns without it. Import the theme **with its `.ts` extension**: Vite loads the config with Node's native loader, which does not resolve extensionless imports (Vite 8 warns about it). That needs `"allowImportingTsExtensions": true` in `tsconfig.json`. Kit 3's `$app/tsconfig` sets it, as long as your `tsconfig.json` keeps `"extends": "$app/tsconfig"` and does not override `compilerOptions`; Kit 2's generated `.svelte-kit/tsconfig.json` does not, so set it (with `noEmit` and `skipLibCheck`) yourself. `init` writes them into the `tsconfig.json` it creates and adds the missing ones to a Kit 2 file you have.
+
+   ```ts
+   // vite.config.ts
+   import { sveltekit } from "@sveltejs/kit/vite";
+   import { caErrorPlugin, caThemePlugin } from "@codeatlasdev/ui/vite";
+   import { defineConfig } from "vite";
+   import { theme } from "./src/lib/theme.ts";
+
+   export default defineConfig({
+     plugins: [sveltekit(), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
+   });
+   ```
+
+2. **Inject the theme script and sanitize server errors in the server hook.** `caThemeHandle` puts the brand presets and the init script right after `<head>` of every SSR and prerendered page, so the first paint already has the right scheme and preset. `createErrorHandler` turns every unexpected server error into `{ message, code, id }` without leaking its message, and logs the original with that `id`; [pass a `locale` or a `report` callback](/docs/getting-started/i18n/#server-errors) when you need them. It reads both hook contracts: SvelteKit 2's `status`, and SvelteKit 3's `kind`, where an error thrown with `error(404, …)` keeps its own body and only an `unknown` error is replaced and reported.
+
+   ```ts
+   // src/hooks.server.ts
+   import { sequence } from "@sveltejs/kit/hooks";
+   import { caThemeHandle, createErrorHandler } from "@codeatlasdev/ui/kit";
+   import { theme } from "#lib/theme.ts";
+
+   export const handle = sequence(caThemeHandle(theme));
+   export const handleError = createErrorHandler();
+   ```
+
+3. **Define the theme once.** Both the hook and the plugin take the same object. An empty object is valid and gives you the built-in amber preset in dark mode.
+
+   ```ts
+   // src/lib/theme.ts
+   import type { ThemeOptions } from "@codeatlasdev/ui/vite";
+
+   export const theme: ThemeOptions = {
+     defaultScheme: "system",
+   };
+   ```
+
+4. **Import the stylesheet and start the store in the root layout.**
+
+   ```svelte
+   <!-- src/routes/+layout.svelte -->
+   <script>
+     import "@codeatlasdev/ui/styles/global.css";
+     import { colorScheme } from "@codeatlasdev/ui";
+     import { onMount } from "svelte";
+
+     let { children } = $props();
+     onMount(() => colorScheme.init());
+   </script>
+
+   {@render children()}
+   ```
+
+5. **Set the viewport meta in `src/app.html`.** See [Mobile](/docs/getting-started/mobile/) for what each part does.
+
+   ```html
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+   ```
+
+</Steps>
+
+<Callout type="note" title="Plugin order does not matter">
+  Neither plugin depends on where it sits in `plugins`: `caThemePlugin` is `enforce: "pre"`, and `caErrorPlugin` only reacts to the build and dev server start. The order in the examples is a convention.
+</Callout>
+
+<Callout type="tip" title="Prefer app.html?">
+  If you cannot use a hook, paste the script into `src/app.html` instead. `CA_THEME_SCRIPT_TAG` from `@codeatlasdev/ui/vite` is a ready-to-paste tag for the default theme; for a custom theme, use the hook.
+</Callout>
+
+## SvelteKit 3
+
+On a fresh Kit 3 app run `svelte-kit sync` (`bunx svelte-kit sync`) before `svelte-check`: `.svelte-kit/tsconfig.json` is no longer generated, and until the sync wrote `.svelte-kit/` `svelte-check` stops with `File '$app/tsconfig' not found`. `init` adds `"prepare": "svelte-kit sync"` to `package.json`, so the install step runs it for you; `vite dev` and `vite build` sync as well.
+
+Kit 3 changed three things this setup touches. `init` handles the third (`$lib` is gone): it adds the `#lib/*` map to `package.json` (on Kit 2 too) and imports through it. For the other two it prints a `note` line instead of rewriting `svelte.config.js` or an existing `tsconfig.json`: it reports `svelte.config.js`/`.ts`/`.mjs` when one exists, and a `tsconfig.json` that does not mention `$app/tsconfig`. On a clean Kit 3 run you get no `Done.` line while a note is pending.
+
+1. **Configuration moves into the Vite plugin.** `svelte.config.js` is ignored (`config_file_unsupported`) and the `kit` namespace is gone (`config_kit_namespace`). Pass the options directly to `sveltekit()`, next to the two plugins:
+
+   ```ts
+   // vite.config.ts
+   import adapter from "@sveltejs/adapter-auto";
+   import { sveltekit } from "@sveltejs/kit/vite";
+   import { caErrorPlugin, caThemePlugin } from "@codeatlasdev/ui/vite";
+   import { defineConfig } from "vite";
+   import { theme } from "./src/lib/theme.ts";
+
+   export default defineConfig({
+     plugins: [sveltekit({ adapter: adapter() }), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
+   });
+   ```
+
+2. **`tsconfig.json` extends `$app/tsconfig`.** `.svelte-kit/tsconfig.json` is no longer generated (`tsconfig_extends_missing`). The base config already allows `.ts` import extensions and skips library checks:
+
+   ```json
+   { "extends": "$app/tsconfig" }
+   ```
+
+3. **`$lib` is removed** (`module_removed_lib`). Use the `#lib/*` import that `sv create` adds to `package.json`, written with the extension. `init --write` adds it when it is missing and never replaces an `imports` map you have:
+
+   ```json
+   { "imports": { "#lib/*": "./src/lib/*" } }
+   ```
+
+   ```ts
+   // src/hooks.server.ts
+   import { theme } from "#lib/theme.ts";
+   ```
+
+   Everything else (the layout, the stylesheet import, `colorScheme.init()` and the viewport meta) is identical to Kit 2. Kit 2 resolves the same `#lib/*` map, so `init` writes `#lib/...ts` imports there as well; an existing `$lib` import on Kit 2 is left as it is.
+
+## A bare app: files `init` creates
+
+`init` does the whole setup, including a project with nothing but `package.json` and `@sveltejs/kit` in it. When `vite.config.ts`, `src/app.html` or `tsconfig.json` are missing it creates a minimal one instead of skipping:
+
+| File | What `init` creates |
+|---|---|
+| `vite.config.ts` | `sveltekit()`, `caThemePlugin(theme)` and `caErrorPlugin({ scaffold: true, theme })`. On Kit 3 with `@sveltejs/adapter-static` in `package.json` it also imports the adapter and passes `sveltekit({ adapter: adapter() })`. On Kit 2 the adapter belongs in `svelte.config.js`: with `@sveltejs/adapter-static` in `package.json` init creates it (adapter plus `vitePreprocess`), or adds `adapter: adapter()` and the import to one that names no adapter. A config that already sets `adapter` is left alone. |
+| `src/app.html` | the document skeleton with the viewport meta and `%sveltekit.head%` / `%sveltekit.body%`, without the `style="display: contents"` wrapper that `sv create` adds (the UI guard forbids inline styles) |
+| `tsconfig.json` | Kit 3: `{ "extends": "$app/tsconfig" }`. Kit 2: `extends` `./.svelte-kit/tsconfig.json` plus `allowImportingTsExtensions`, `noEmit` and `skipLibCheck` (Kit 2's generated config sets none of them, and `vite.config.ts` imports the theme with its `.ts` extension) |
+
+If the files exist, `init` patches them as before (a diff without `--write`). For an existing Kit 2 `tsconfig.json` it adds only the compiler options you have not set yourself.
+
+## Static deploys with `@sveltejs/adapter-static`
+
+`init` detects `@sveltejs/adapter-static` in `package.json` and adds what a static build needs, so `vite build` and `svelte-check` both pass:
+
+- **`tsconfig.json` `exclude`.** The adapter writes its output (`build/` by default, or the `pages` option of `adapter({ pages })` in `vite.config.ts`) into the project, and `svelte-check` would type-check that minified JS (thousands of errors). `init` adds the folder to `exclude`.
+- **`src/routes/+layout.ts` with `export const prerender = true;`.** Without it adapter-static emits only the SPA fallback (`200.html`), not one HTML file per page. An existing `+layout.ts` keeps its content and gains the line.
+- **The adapter major must match the Kit major, and Kit 3 needs TypeScript 6.** `@sveltejs/adapter-static@4` peers on SvelteKit 3 only and `@sveltejs/adapter-static@3` on SvelteKit 2; the other pairing fails `npm install` with `ERESOLVE`. SvelteKit 3 also peers on `typescript@^6` (SvelteKit 2 accepts `^5.3.3 || ^6`), so a hand-written `package.json` with `typescript@^5` fails the same way on Kit 3. `init` prints a `note` when the declared adapter major is the wrong one.
+
+| SvelteKit | `@sveltejs/adapter-static` | `typescript` |
+|---|---|---|
+| 3 | `4` | `^6` |
+| 2 (`^2.12`) | `3` | `^5.3.3 \|\| ^6` |
+
+Links to routes that do not exist yet (a landing page's `/sign-in`) make the prerender fail with a 404 `linked from /`. Create the routes, or set `prerender: { handleHttpError: "warn" }` (in `sveltekit({ ... })` on Kit 3, under `kit` in `svelte.config.js` on Kit 2).
+
+## PWA and SEO: `--with pwa`
+
+`bunx @codeatlasdev/ui init --write --with pwa` adds the manifest, the service worker, the offline page, `robots.txt` and the sitemap, on a new app or one `init` already set up. What it writes and what the app still provides (icons, a public origin): [PWA](/docs/getting-started/pwa/#set-up-with-init).

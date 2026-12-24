@@ -1,0 +1,53 @@
+---
+title: Astro setup
+description: What init writes in an Astro app, the stylesheet, islands and View Transitions.
+group: Getting started
+order: 6
+---
+import { Callout } from "@codeatlasdev/ui";
+
+The short path is in [Installation](/docs/getting-started/installation/#astro). For pages built in `.astro` files, see [Astro](/docs/getting-started/astro/).
+
+## What `init` writes
+
+Use the integration together with `@astrojs/svelte`. `caUI` puts the theme (font preloads, `<style id="ca-theme">`, the init script) as the first children of the `<head>` of every page, ahead of every bundled stylesheet, and handles the SSR bundling. Astro renders its own `<style>` tags before any script an integration injects, so the integration rewrites the rendered page instead; pass extra first-paint markup of your own (a boot script) as `caUI(theme, { head })` so it sits in the same place. `bunx @codeatlasdev/ui init` sets this up for an Astro project:
+
+| File | What `init` puts there | If the file exists |
+|---|---|---|
+| `src/theme.ts` | the shared `theme` object (`defaultPreset: "amber"`, `defaultScheme: "system"`) | left alone |
+| `astro.config.mjs` (or `.ts`, `.js`, `.mts`) | `caUI(theme)` and `svelte()` first in `integrations`, with their imports | adds each one unless `caUI(` / `svelte(` is already there; reports `manual` when there is no `integrations: [` array. `init` cannot install `@astrojs/svelte`: when it is not in `package.json` it prints a `note` to run `npx astro add svelte` |
+| the first `.astro` file in `src/layouts` that renders `<html>` | the stylesheet import and the viewport meta. No client `<script>`: a static page ships no JavaScript of its own, and the note at the end prints the script to add when a page needs it (below) | adds only what is missing |
+| `src/layouts/Base.astro` | created only when `src/layouts` has no layout that renders `<html>` | not applicable |
+
+Import the stylesheet once in your base layout and add the viewport meta. The theme paints right with no JavaScript (`caUI` puts its script in the head). When a page switches the theme, should follow the OS scheme while it is open, or opens a `Dialog` or `Sheet` that Back should close, start the store and the overlay-history bridge from a client script:
+
+```astro
+---
+// src/layouts/Base.astro
+import "@codeatlasdev/ui/styles/global.css";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>My app</title>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import { bridgeOverlaysToHistory, colorScheme } from "@codeatlasdev/ui";
+      colorScheme.init();
+      bridgeOverlaysToHistory();
+    </script>
+  </body>
+</html>
+```
+
+Components are Svelte islands. Add a client directive to anything interactive (`client:visible` or `client:load`); purely visual components render on the server with no JavaScript. Call `colorScheme.init()` once per page, from that layout script or from one island that is always present.
+
+With `<ClientRouter />` (View Transitions) the theme survives navigation: `caUI` copies the injected `<style id="ca-theme">`, the runtime tokens, the `theme-color` meta and the `data-preset`, `data-style`, `data-ca-scheme`, `data-ca-style` attributes and the `dark` class onto each incoming page before Astro swaps it in. Nothing to configure.
+
+<Callout type="note">
+  Astro needs `astro` 5, 6 or 7 as a peer. Components that read `colorScheme` render correctly on the server because the init script sets `class="dark"` and `data-preset` before the stylesheet applies.
+</Callout>

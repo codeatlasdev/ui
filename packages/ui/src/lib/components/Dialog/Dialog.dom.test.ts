@@ -1,8 +1,40 @@
-import { afterEach, describe, expect, it, mock } from "bun:test";
+import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { frame, type HeldExit, holdExit } from "../../../../tests/_helpers/dom-layer/exit.ts";
+import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
 import { press, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { layers } from "../../stores/layers.svelte.ts";
 import Dialog from "./Dialog.svelte";
+
+stubPopoverApi();
+
+describe("Dialog exit", () => {
+	let exit: HeldExit | undefined;
+	afterEach(() => exit?.restore());
+
+	// Only the top layer paints `::backdrop`: a dialog that leaves it loses its scrim in one frame.
+	it("stays in the top layer while it fades, and gives the page back at once", async () => {
+		const screen = render(Dialog, { open: true, title: "Delete?" } as never);
+		await until(() => layers.modalOpen || null);
+		const dialog = document.querySelector("dialog") as HTMLDialogElement;
+		const show = spyOn(dialog, "showPopover");
+		exit = holdExit();
+		await screen.rerender({ open: false });
+		await frame();
+		expect(show).toHaveBeenCalledTimes(1);
+		expect(dialog.getAttribute("popover")).toBe("manual");
+		expect(dialog.open).toBe(true);
+		expect(dialog.inert).toBe(true);
+		expect(document.body.style.overflow).toBe("");
+
+		await screen.rerender({ open: true });
+		await until(() => layers.modalOpen || null);
+		expect(dialog.hasAttribute("popover")).toBe(false);
+		await screen.rerender({ open: false });
+		await frame();
+		exit.finish();
+		await until(() => !document.querySelector("dialog") || null);
+	});
+});
 
 describe("Dialog reopened during its exit (#1789)", () => {
 	let exit: HeldExit | undefined;

@@ -12,6 +12,10 @@ import BasicSrc from "~/demos/inputs/number-field/Basic.svelte?raw";
 import States from "~/demos/inputs/number-field/States.svelte";
 import StatesSrc from "~/demos/inputs/number-field/States.svelte?raw";
 
+<Demo title="Basic" description="Integer and decimal steps with bounds." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { NumberField } from "@codeatlasdev/ui";
@@ -35,7 +39,6 @@ A `suffix` snippet renders a companion control, typically a unit `Select`, insid
 </NumberField>
 ```
 
-<Demo title="Basic" description="Integer and decimal steps with bounds." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="States" description="Helper text, error, disabled and the small size." src={StatesSrc}><States client:visible /></Demo>
 
 ```svelte

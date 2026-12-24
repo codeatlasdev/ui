@@ -13,6 +13,10 @@ import StatusSrc from "~/demos/display/message-bubble/Status.svelte?raw";
 import QuoteReactions from "~/demos/display/message-bubble/QuoteReactions.svelte";
 import QuoteReactionsSrc from "~/demos/display/message-bubble/QuoteReactions.svelte?raw";
 
+<Demo title="A grouped conversation" description="The first bubble shows the sender, the last one the avatar and the tail." src={ConversationSrc}><Conversation client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { MessageBubble } from "@codeatlasdev/ui";
@@ -21,19 +25,18 @@ import QuoteReactionsSrc from "~/demos/display/message-bubble/QuoteReactions.sve
 <MessageBubble direction="out" time="14:32" status="delivered">Sent it by email.</MessageBubble>
 ```
 
-`direction` picks the side and colors. A sent bubble is `variant="tonal"` by default: a brand tint with the primary text colour, which reads comfortably on any brand at any length. `variant="solid"` paints the brand fill with its contrast colour; keep it for short, label-like messages, because on a mid-tone brand (a cyan, an amber) no text colour is comfortable on it for long (#829). Consecutive messages from one person use `grouped`: `first`, `middle` and `last` flatten the joined corners, and only `single` and `last` keep the tail and show the `avatar` slot (the other positions reserve its width so the column stays aligned). The delivery ticks are decorative; the state is also written as visually hidden text after the time, so a screen reader hears "14:32, Delivered" once. The bubble has no live region: the list that appends messages decides what is announced.
+`direction` picks the side and colors. A sent bubble is `variant="tonal"` by default: a brand tint with the primary text colour, which reads comfortably on any brand at any length. `variant="solid"` paints the brand fill with its contrast colour; keep it for short, label-like messages, because on a mid-tone brand (a cyan, an amber) no text colour is comfortable on it for long. Consecutive messages from one person use `grouped`: `first`, `middle` and `last` flatten the joined corners, and only `single` and `last` keep the tail and show the `avatar` slot (the other positions reserve its width so the column stays aligned). The delivery ticks are decorative; the state is also written as visually hidden text after the time, so a screen reader hears "14:32, Delivered" once. The bubble has no live region: the list that appends messages decides what is announced.
 
 `status="failed"` shows a warning chip in the error colour and the visually hidden text "Not sent" (localized in en and pt-BR). Pass `onretry` to add a "Retry" button after it (a real `<button>`, keyboard reachable); the `retry` snippet replaces its label. Pass `onquoteclick` to turn the quote into a real button for jumping to the quoted message: its accessible name is "Go to the quoted message." followed by the quote text, or `quoteLabel` when you set it. Without `onquoteclick` the quote stays a plain block.
 
 `actions` is a toolbar slot inside the bubble's top corner (react, reply, more…): it appears on hover, on keyboard focus anywhere in the bubble and, on touch, by holding the bubble (a long press that a scroll or drag cancels; a tap elsewhere or Escape closes it). It is a named group (`Message actions`) in the bubble itself, not a floating button beside it, so it stays attached to the message it acts on.
 
-The bubble's width cap is `--ca-bubble-max`, `min(78%, 36rem)` by default. The percentage is of the bubble's row, so a layout that wraps each bubble in a `fit-content` box (a short message as a short bubble, a footer under it) makes it circular: there, set a length on any ancestor, and the long message wraps at it while a short one stays short (#1834).
+The bubble's width cap is `--ca-bubble-max`, `min(78%, 36rem)` by default. The percentage is of the bubble's row, so a layout that wraps each bubble in a `fit-content` box (a short message as a short bubble, a footer under it) makes it circular: there, set a length on any ancestor, and the long message wraps at it while a short one stays short.
 
 ```css
 .thread { --ca-bubble-max: 28rem; }
 ```
 
-<Demo title="A grouped conversation" description="The first bubble shows the sender, the last one the avatar and the tail." src={ConversationSrc}><Conversation client:visible /></Demo>
 <Demo title="Delivery status" description="pending, sent, delivered and read; read ticks use the info color." src={StatusSrc}><Status /></Demo>
 <Demo title="Quote and reactions" description="The quote slot renders a reply preview; reactions overlap the bottom edge." src={QuoteReactionsSrc}><QuoteReactions /></Demo>
 

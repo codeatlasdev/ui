@@ -11,7 +11,7 @@
     label?: string;
     size?: 'sm' | 'md' | 'lg';
     variant?: 'filled' | 'glass' | 'outlined' | 'ghost';
-    /** `'neutral'` draws `outlined` and `ghost` without brand colour, like `Button`: for a copy action beside a brand primary action. */
+    /** Colour of `outlined` and `ghost`, like `Button`: `'neutral'` is for a copy action beside a brand primary action. @default follows the theme's `look` */
     tone?: 'brand' | 'neutral';
     /** Success toast message shown after copying. Omit for no toast. */
     toast?: string;
@@ -26,7 +26,7 @@
     label,
     size = 'md',
     variant = 'ghost',
-    tone = 'brand',
+    tone,
     toast: toastMessage,
     'aria-label': ariaLabel,
     class: className = '',

@@ -13,6 +13,10 @@ import RowsSrc from "~/demos/navigation/context-menu/Rows.svelte?raw";
 import Messages from "~/demos/navigation/context-menu/Messages.svelte";
 import MessagesSrc from "~/demos/navigation/context-menu/Messages.svelte?raw";
 
+<Demo title="File menu" description="Right-click, long-press or Shift+F10. Checkbox items keep the menu open, Move to opens a submenu, and Delete is destructive." src={FilesSrc}><Files client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ContextMenu, DropdownMenuItem, DropdownMenuSeparator } from "@codeatlasdev/ui";
@@ -36,7 +40,6 @@ The region is focusable by default (`tabindex="0"`) so the keyboard trigger is r
 
 Text fields (`input`, `textarea`, `select`, editable content) keep the browser's menu (copy, paste, spellcheck); `disabled` keeps it everywhere. `bind:open` and `onOpenChange` work as on `DropdownMenu`.
 
-<Demo title="File menu" description="Right-click, long-press or Shift+F10. Checkbox items keep the menu open, Move to opens a submenu, and Delete is destructive." src={FilesSrc}><Files client:visible /></Demo>
 <Demo title="One menu per row" description="Each row is its own region. Tab to a row and press Shift+F10, or long-press on touch." src={RowsSrc}><Rows client:visible /></Demo>
 
 ## Imperative, data-driven menus

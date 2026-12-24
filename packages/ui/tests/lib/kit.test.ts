@@ -134,6 +134,13 @@ describe("caThemeHandle", () => {
 
 // ── createErrorHandler ───────────────────────────────────────────────────────
 
+/** `console.error` of the running test: the handler writes there. */
+let logged: ReturnType<typeof spyOn<Console, "error">>;
+beforeEach(() => {
+	logged = spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(() => logged.mockRestore());
+
 describe("createErrorHandler", () => {
 	const event = { url: new URL("https://x.test/a"), route: { id: "/a" } };
 
@@ -160,11 +167,32 @@ describe("createErrorHandler", () => {
 		expect(h({ error: new Error("x"), event, status: 503 }).message).toBe("Something went wrong");
 	});
 
-	it("reports the sanitized error and the event", () => {
+	it("reports the sanitized error, the event and the original error", () => {
 		const report = mock();
-		const r = createErrorHandler({ report })({ error: new Error("boom"), event, status: 500 });
+		const error = new Error("boom");
+		const r = createErrorHandler({ report })({ error, event, status: 500 });
 		expect(report).toHaveBeenCalledTimes(1);
-		expect(report).toHaveBeenCalledWith(r, event);
+		expect(report).toHaveBeenCalledWith(r, event, error);
+		expect(logged).toHaveBeenCalledTimes(1);
+	});
+
+	it("logs an unexpected error with the id the user sees, the request and the error itself", () => {
+		const error = new Error("db down");
+		const request = { method: "POST" };
+		const url = new URL("https://x.test/orders/12?token=abc");
+		const r = createErrorHandler()({ error, event: { ...event, url, request }, status: 500 });
+		expect(logged.mock.calls).toEqual([[`[error ${r.id}] POST /orders/12`, error]]);
+	});
+
+	it("logs without a method in the browser, where the event has no request", () => {
+		const error = new Error("render");
+		const r = createErrorHandler()({ error, event, status: 500 });
+		expect(logged.mock.calls).toEqual([[`[error ${r.id}] /a`, error]]);
+	});
+
+	it("does not log a 404 or another 4xx", () => {
+		createErrorHandler()({ error: new Error("Not found"), event, status: 404 });
+		expect(logged).not.toHaveBeenCalled();
 	});
 });
 
@@ -173,17 +201,15 @@ describe("createErrorHandler", () => {
 describe("createErrorHandler on SvelteKit 3 (#2133)", () => {
 	const event = { url: new URL("https://x.test/a"), route: { id: "/a" } };
 
-	it("hides an unknown error's message and reports it once", () => {
+	it("hides an unknown error's message, logs it and reports it once", () => {
 		const report = mock();
-		const r = createErrorHandler({ report })({
-			kind: "unknown",
-			error: new Error("db password"),
-			event,
-		});
+		const error = new Error("db password");
+		const r = createErrorHandler({ report })({ kind: "unknown", error, event });
 		expect(r).toMatchObject({ message: "An unexpected error occurred.", code: "INTERNAL_ERROR" });
 		expect(JSON.stringify(r)).not.toContain("db password");
 		expect(report).toHaveBeenCalledTimes(1);
-		expect(report).toHaveBeenCalledWith(r, event);
+		expect(report).toHaveBeenCalledWith(r, event, error);
+		expect(logged.mock.calls).toEqual([[`[error ${r?.id}] /a`, error]]);
 	});
 
 	it("keeps an app error's body and does not report it", () => {
@@ -191,6 +217,7 @@ describe("createErrorHandler on SvelteKit 3 (#2133)", () => {
 		const h = createErrorHandler({ report });
 		expect(h({ kind: "app", error: { message: "Order not found" }, event })).toBeUndefined();
 		expect(report).not.toHaveBeenCalled();
+		expect(logged).not.toHaveBeenCalled();
 	});
 
 	it("keeps the safe message of framework and validation errors, unreported", () => {

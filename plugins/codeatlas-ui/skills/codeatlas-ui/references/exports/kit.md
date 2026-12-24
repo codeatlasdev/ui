@@ -37,7 +37,7 @@ function closeThenGoto(...args: Parameters<typeof goto>): Promise<void>
 
 `import { createErrorHandler } from "@codeatlasdev/ui/kit"`
 
-Builds the SvelteKit `handleError` hook (SvelteKit 2 and 3): returns a sanitized `CaError` (`message`, `code`, random `id`), hides the real message of an unexpected error behind a localized fallback, and calls `report` with the sanitized error. On SvelteKit 3 an `app` error (`error(404, …)`) returns nothing, so its body is kept, and only `unknown` errors are reported.
+Builds the SvelteKit `handleError` hook (SvelteKit 2 and 3): returns a sanitized `CaError` (`message`, `code`, random `id`) and hides the real message of an unexpected error behind a localized fallback. Every unexpected error (SvelteKit 2: status 500 or above; SvelteKit 3: kind `unknown`) is always written to `console.error` with that `id`, the method and path, and the original error; `report` is called as well. 4xx errors are not logged. On SvelteKit 3 an `app` error (`error(404, …)`) returns nothing, so its body is kept, and only `unknown` errors are reported.
 
 ```ts
 function createErrorHandler(options?: CreateErrorHandlerOptions): { (input: ErrorInputKit3): CaError | undefined; (input: ErrorInputKit2): CaError; }
@@ -281,7 +281,7 @@ Example:
 | Type | Declaration | Notes |
 |---|---|---|
 | `CaError` | `interface CaError { message: string; code?: string; id?: string; }` |  |
-| `CreateErrorHandlerOptions` | `interface CreateErrorHandlerOptions { report?: (error: CaError, event: ErrorEvent) => void; defaultMessage?: string; locale?: Locale \| ((event: ErrorEvent) => Locale \| undefined); }` |  |
+| `CreateErrorHandlerOptions` | `interface CreateErrorHandlerOptions { report?: (error: CaError, event: ErrorEvent, original: unknown) => void; defaultMessage?: string; locale?: Locale \| ((event: ErrorEvent) => Locale \| undefined); }` |  |
 | `DesignStyle` | `interface DesignStyle { id: DesignStyleId; label: string; description: string; taxonomy: string[]; theme: Partial<ThemeDefinition>; }` |  |
 | `DesignStyleId` | `type DesignStyleId = \| "default" \| "liquid" \| "swiss" \| "brutalism" \| "neumorphism" \| "glassmorphism" \| "material" \| "fluent" \| "apple" \| "bento" \| "claymorphism" \| "y2k" \| "editorial" \| "terminal" \| "sketchbook";` |  |
 | `IslandTheme` | `interface IslandTheme { preset?: string; scheme: IslandScheme; }` |  |
@@ -307,7 +307,7 @@ Example:
 
 | Field | Type | Notes |
 |---|---|---|
-| `report?` | `(error: CaError, event: ErrorEvent) => void` | Called for every unexpected error. Use to send to Sentry, LogRocket, etc. The error has already been sanitized — stack traces are not included. |
+| `report?` | `(error: CaError, event: ErrorEvent, original: unknown) => void` | Called for every unexpected error (and, on SvelteKit 2, its own 4xx such as an unmatched route). Use to send to Sentry, LogRocket, etc. `error` is the sanitized object the user gets; `original` is what was thrown, stack and all: keep it on the server or in your tracker. It adds to the default log, it does not replace it. |
 | `defaultMessage?` | `string` | Override the default "Internal Error" message shown to users. |
 | `locale?` | `Locale \| ((event: ErrorEvent) => Locale \| undefined)` | Language of the built-in fallback message, or a function resolving it per request (e.g. from `event.locals`). The handler never reads global locale state: on the server that state would be shared by concurrent requests. Ignored when `defaultMessage` is set. |
 

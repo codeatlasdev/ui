@@ -21,6 +21,12 @@ Parts: `ca-editable-row` `ca-editable-row__actions` `ca-editable-row__fields` `c
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-field-min`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-editable-row-label-max-width`: `12rem`, grid-template-columns of `.ca-editable-row`
+- `--ca-editable-row-label-min-width`: `8rem`, grid-template-columns of `.ca-editable-row`
+- `--ca-field-min`: `10rem`, grid-template-columns of `.ca-editable-row__fields`
 
 Data attributes: `data-open`
+
+Tokens: `--ca-editable-row-label-max-width` `--ca-editable-row-label-min-width`

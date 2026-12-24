@@ -20,6 +20,10 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-map__overlay` `ca-map__tooltip`
 
-Variables: `--ca-map-tip-max-width` `--ca-map-tip-x` `--ca-map-tip-y`
+Variables: `--ca-map-tip-x` `--ca-map-tip-y`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-map-tip-max-width`: `240px`, set on `.ca-map__tooltip`
 
 Data attributes: `data-flip-x`, `data-flip-y`

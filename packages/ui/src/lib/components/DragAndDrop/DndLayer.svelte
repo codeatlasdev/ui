@@ -28,7 +28,7 @@
     z-index: var(--ca-z-tooltip);
     margin: 0;
     pointer-events: none;
-    opacity: 0.95;
+    opacity: var(--ca-dnd-overlay-opacity, 0.95);
     box-shadow: var(--ca-shadow-lg);
     cursor: grabbing;
     will-change: transform;

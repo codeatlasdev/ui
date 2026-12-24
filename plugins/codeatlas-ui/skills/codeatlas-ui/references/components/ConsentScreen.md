@@ -29,3 +29,9 @@ Forwards other attributes to `<section>`.
 Parts: `ca-consent` `ca-consent__check` `ca-consent__heading` `ca-consent__promises` `ca-consent__success` `ca-consent__title`
 
 Internal (may change in any release): `ca-consent-pop`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-consent-max-width`: `32rem`, max-inline-size of `.ca-consent`
+
+Tokens: `--ca-consent-max-width`

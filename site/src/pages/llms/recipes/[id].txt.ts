@@ -1,12 +1,9 @@
 import type { GetStaticPaths } from "astro";
 import { demoSource } from "~/lib/demo-source";
 import { loadDocs } from "~/lib/docs";
-import {
-	buildLlmsRecipe,
-	collectRecipes,
-	type Recipe,
-} from "../../../../../packages/ui/scripts/ai-entry";
+import { buildLlmsRecipe } from "../../../../../packages/ui/scripts/ai-entry";
 import { demoSources, mdxToMarkdown } from "../../../../../packages/ui/scripts/mdx-to-markdown";
+import { collectRecipes, type Recipe } from "../../../../../packages/ui/scripts/recipes";
 import { SITE } from "../../../../../packages/ui/src/cli/agent-guide.ts";
 
 /** `/llms/recipes/<id>.txt`: one section of a recipe page, so an agent can fetch it without anchors. */

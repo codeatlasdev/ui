@@ -11,6 +11,9 @@
  * its length, and a field added to fill a wide screen is worse than the room. So may a list, under the last of five rows or more: the
  * data ends there (#2278).
  *
+ * It is a warning: a short page that is done (a list of three rows, a small settings page) and one nobody finished
+ * leave the same hole, and no share of the screen tells them apart.
+ *
  * It runs in the page (`page.evaluate` sends only this function's source), so it uses nothing from outside.
  */
 import type { Finding } from "../detectors.js";
@@ -127,7 +130,7 @@ export function emptinessInPage(o: EmptinessOptions): Finding[] {
 	if (share > limit)
 		out.push({
 			detector: "dead-area",
-			severity: "error",
+			severity: "warn",
 			message: `an empty area of ${Math.round(rect.width)}x${Math.round(rect.height)}px covers ${Math.round(share * 100)}% of the first screen (over ${Math.round(limit * 100)}%)`,
 			rect,
 		});

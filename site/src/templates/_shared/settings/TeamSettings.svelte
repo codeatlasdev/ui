@@ -13,8 +13,7 @@
 </Card>
 
 <style>
-  ul { list-style: none; margin: 0; padding: 0; }
+  ul { --person-min: 18rem; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--person-min)), 1fr)); column-gap: var(--ca-space-8); }
   li { display: flex; align-items: center; justify-content: space-between; gap: var(--ca-space-3); padding: var(--ca-space-3) 0; border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
   p { margin: var(--ca-space-3) 0 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
-  li:last-child { border-bottom: none; }
 </style>

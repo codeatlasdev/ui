@@ -122,7 +122,7 @@
       inset-inline-end: 0;
       z-index: var(--ca-z-dropdown);
       inline-size: max-content;
-      max-inline-size: min(16rem, 70vw);
+      max-inline-size: min(var(--ca-dictation-error-max-width, 16rem), var(--ca-dictation-error-max-screen-width, 70vw));
       padding: var(--ca-space-2) var(--ca-space-3);
       border: var(--ca-border-width) solid var(--ca-semantic-error);
       border-radius: var(--ca-radius-md);

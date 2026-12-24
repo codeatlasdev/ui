@@ -1,0 +1,22 @@
+id: site-no-svelte-head
+snapshots:
+  "<svelte:head><title>x</title></svelte:head>":
+    labels:
+    - source: svelte:head
+      style: primary
+      start: 1
+      end: 12
+    - source: <svelte:head>
+      style: secondary
+      start: 0
+      end: 13
+  "<svelte:head>{@html `<style>${css}</style>`}</svelte:head>":
+    labels:
+    - source: svelte:head
+      style: primary
+      start: 1
+      end: 12
+    - source: <svelte:head>
+      style: secondary
+      start: 0
+      end: 13

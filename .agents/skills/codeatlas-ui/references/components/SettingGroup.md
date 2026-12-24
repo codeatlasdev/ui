@@ -15,4 +15,6 @@ Forwards other attributes to its root element.
 
 Parts: `ca-setting-group` `ca-setting-item` `ca-setting-item__rule`
 
-Variables: `--ca-setting-item-px`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-setting-item-px`: `var(--ca-space-4)`, set on `.ca-setting-group`

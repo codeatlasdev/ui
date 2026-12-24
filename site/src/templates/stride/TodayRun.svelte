@@ -97,7 +97,7 @@
 		font-size: var(--ca-font-size-display-1);
 		font-weight: var(--ca-font-weight-heading);
 		font-variant-numeric: tabular-nums;
-		line-height: 1;
+		line-height: var(--ca-line-height-tight);
 	}
 	.now span {
 		display: block;

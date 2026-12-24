@@ -28,4 +28,10 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-block-editor` `ca-block-editor__actions` `ca-block-editor__block` `ca-block-editor__empty` `ca-block-editor__hint` `ca-block-editor__issue` `ca-block-editor__issues` `ca-block-editor__issues-title` `ca-block-editor__main` `ca-block-editor__note` `ca-block-editor__preview` `ca-block-editor__type`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-block-editor-type-tracking`: `0.04em`, letter-spacing of `.ca-block-editor__type`
+
 Data attributes: `data-preview`
+
+Tokens: `--ca-block-editor-type-tracking`

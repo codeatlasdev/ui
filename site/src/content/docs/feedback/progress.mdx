@@ -15,6 +15,10 @@ import SizesSrc from "~/demos/feedback/progress/Sizes.svelte?raw";
 import Animated from "~/demos/feedback/progress/Animated.svelte";
 import AnimatedSrc from "~/demos/feedback/progress/Animated.svelte?raw";
 
+<Demo title="Determinate" description="An explicit value from 0 to max (100 by default)." src={DeterminateSrc}><Determinate /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Progress } from "@codeatlasdev/ui";
@@ -44,7 +48,6 @@ Renders `role="progressbar"` with `aria-valuenow`, `aria-valuemin` (always 0) an
 <Progress shape="ring" value={62} marker={75} tone="warning" meter label="Monthly goal">62%</Progress>
 ```
 
-<Demo title="Determinate" description="An explicit value from 0 to max (100 by default)." src={DeterminateSrc}><Determinate /></Demo>
 <Demo title="Indeterminate" description="Use when progress cannot be determined." src={IndeterminateSrc}><Indeterminate /></Demo>
 <Demo title="Sizes" description={"`size` sets the bar height: `sm` 4px, `md` 6px, `lg` 8px (default). Both determinate and indeterminate bars honour it."} src={SizesSrc}><Sizes /></Demo>
 <Demo title="Animated" description="Start a simulated upload." src={AnimatedSrc}><Animated client:visible /></Demo>

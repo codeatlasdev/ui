@@ -1,9 +1,9 @@
 Use @codeatlasdev/ui demo #964 "Highlights" (display/carousel).
-What it shows: A four-slide carousel (Plan, Build, Ship, Learn) with arrows and dots, bound to an index shown in a caption. When to use: Feature highlights, onboarding steps or testimonials where one item shows at a time.
+What it shows: A four-slide carousel about a repair shop's booking flow, with arrows and dots, bound to an index shown in a caption. When to use: Feature highlights, onboarding steps or testimonials where one item shows at a time.
 Spec:
-- `<Carousel label="Product highlights" bind:index>` over `{#each slides as title (title)}`
-- Each slide is `<CarouselItem><div class="slide">{title}</div></CarouselItem>`
-- `slides` is `['Plan', 'Build', 'Ship', 'Learn']`
+- `<Carousel label="Product highlights" bind:index>` over `{#each slides as [title, text] (title)}`
+- Each `<CarouselItem>` holds a title and a sentence
+- `slides` has four pairs, from Book online to Come back
 - Caption `Slide {index + 1} of {slides.length}`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

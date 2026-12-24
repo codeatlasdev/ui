@@ -128,7 +128,7 @@
     .ca-empty-scene .float {
       transform-box: fill-box;
       transform-origin: center;
-      animation: ca-empty-scene-float 5s ease-in-out infinite alternate;
+      animation: ca-empty-scene-float var(--ca-empty-scene-duration, 5s) var(--ca-empty-scene-ease, ease-in-out) infinite alternate;
     }
     .ca-empty-scene[data-still] .float { animation: none; }
     @keyframes ca-empty-scene-float {

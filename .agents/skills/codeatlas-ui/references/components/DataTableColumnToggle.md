@@ -11,4 +11,8 @@ The installed package outranks this file: `get_component("DataTableColumnToggle"
 
 Parts: `ca-col-toggle__check` `ca-col-toggle__content` `ca-col-toggle__item` `ca-col-toggle__trigger`
 
-Variables: `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-datatable-control-bg`: `transparent`, background of `.ca-col-toggle__trigger`
+- `--ca-datatable-control-h`: `var(--ca-control-height-sm)`, height of `.ca-col-toggle__trigger`
+- `--ca-datatable-control-radius`: `var(--ca-radius-control)`, border-radius of `.ca-col-toggle__trigger`

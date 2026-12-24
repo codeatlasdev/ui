@@ -32,6 +32,13 @@ For every route the audit renders:
 
 Each finding carries the rule's id, the measured value, its Check, Why and Fix from the [design language](/docs/concepts/design-language/) registry, the selector, the rectangle, the width and the scheme. In a dev build it also carries `file:line`, read from the element's `__svelte_meta`; for a `ca-*` element that is where your app wrote the component. A production build has no meta and the selector is the locator.
 
+## A missing stylesheet
+
+A page with library components and without `@codeatlasdev/ui/styles/global.css` has no sizes, spaces or colors, so every other layout finding would only follow from that. The audit reports `global-stylesheet` alone for such a page, with the errors of its code. Add the line, then run it again:
+
+- SvelteKit: `import "@codeatlasdev/ui/styles/global.css"` in `src/routes/+layout.svelte`.
+- Astro: the same line in the frontmatter of the layout the page uses, or of the page.
+
 ## Contrast and names
 
 Two checks of `detectCraft`, errors in the audit, `audit_screen` and the dev overlay:
@@ -161,7 +168,7 @@ Returns each defect as a block (`[error] rule on route at width scheme`, then `W
 | `--login <script>` | none | a module whose default export `async (page, { url })` signs in once before the routes |
 | `--chrome <path>` | `CHROME_PATH`, else the installed one | the Chrome, Edge or Chromium to start |
 | `--cdp <address>` | none | attach to a running browser |
-| `--detectors <list>` | none | the opt-in detectors to run as well, comma separated: `unreachable-content`, `painted-over`, `focus-return` (presses Enter and Escape on the page's popups), `scroll-jank` (times frames); `audit_screen` takes the same as `detectors` |
+| `--detectors <list>` | none | the opt-in detectors to run as well, comma separated: `unreachable-content`, `focus-return` (presses Enter and Escape on the page's popups), `scroll-jank` (times frames); `audit_screen` takes the same as `detectors` |
 | `--runtime-allow <text>` | none | do not report a runtime error, console message or failed request whose message contains this text; repeat it for more |
 | `--baseline <file>` | none | write when missing, else mark new findings |
 | `--out <dir>` | `.cache/codeatlas-ui-audit` | screenshots and `report.json` |

@@ -16,6 +16,10 @@ import WithoutLabelSrc from "~/demos/inputs/switch/WithoutLabel.svelte?raw";
 import SettingsList from "~/demos/inputs/switch/SettingsList.svelte";
 import SettingsListSrc from "~/demos/inputs/switch/SettingsList.svelte?raw";
 
+<Demo title="Basic" description="Default off and on states." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Switch } from "@codeatlasdev/ui";
@@ -58,7 +62,6 @@ defineTheme({
 
 Keep the contrast of the thumb against both track colours at 3:1 or more when you change them.
 
-<Demo title="Basic" description="Default off and on states." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="Disabled" src={DisabledSrc}><Disabled client:visible /></Demo>
 <Demo title="Without label" description="Provide aria-label when no visible label is rendered." src={WithoutLabelSrc}><WithoutLabel client:visible /></Demo>
 <Demo title="Settings list" description="Common pattern: a row with title, helper text and a trailing switch." src={SettingsListSrc}><SettingsList client:visible /></Demo>

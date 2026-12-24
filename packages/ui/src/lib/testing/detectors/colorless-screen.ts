@@ -2,7 +2,7 @@
  * `colorless-screen` (#2237): an app screen where nothing but its controls and its statuses has a colour or a picture.
  *
  * One mark is enough to pass: an image, a chart or a video, an icon in a colour, or a coloured box that names something
- * (an avatar, a category badge, an icon tile). A button, a link, a field, a tab, the navigation and a status do not
+ * (an avatar, a category badge, an icon tile) or draws data (a bar). A button, a link, a field, a tab, the navigation and a status do not
  * count: they are coloured on every screen. Pages made to be read (an article, a page with a site footer), a page that
  * is still loading, a sign-in or sign-up page and a single short message (an error) are left alone. From 900px up: on a phone the
  * shell takes the page's icon away with its title.
@@ -54,11 +54,12 @@ export function craftInPage(): Finding[] {
 			if (inks.some((s) => hued(s.color) || hued(s.fill) || hued(s.stroke))) return [];
 			continue;
 		}
-		// A small coloured box with a word, initials or an icon: a badge, an avatar, a tile.
+		// A small coloured box with a word, initials or an icon (a badge, an avatar, a tile), or a bar that draws data.
 		const cs = getComputedStyle(el);
-		if (!hued(cs.backgroundColor) || !(el.textContent?.trim() || el.querySelector("svg"))) continue;
+		if (!hued(cs.backgroundColor) || !w.__caSeen(el)) continue;
 		const r = el.getBoundingClientRect();
-		if (r.height > 0 && r.height <= 96 && r.width <= 320 && w.__caSeen(el)) return [];
+		const named = !!(el.textContent?.trim() || el.querySelector("svg"));
+		if (r.height >= 8 && (named ? r.height <= 96 && r.width <= 320 : r.width >= 48)) return [];
 	}
 	const r = root.getBoundingClientRect();
 	return [

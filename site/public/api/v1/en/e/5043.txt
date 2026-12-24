@@ -1,4 +1,4 @@
-<!-- @codeatlasdev/ui demo #5043 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/data-table#5-000-rows-editable -->
+<!-- @codeatlasdev/ui demo #5043 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/data-table-large#5-000-rows-editable -->
 Element: #5043 5,000 rows, editable (display/data-table)
 What it shows: A DataTable of 5,000 parts that renders only the rows in view, with the Name and Stock cells edited in place.
 When to use: Long inventories and logs where every row must stay searchable and a few fields need a quick fix without a form.
@@ -10,7 +10,7 @@ Names: Large table | Editable table | Tabela grande | Tabla grande
 Tags: data-table, virtualization, inline-edit
 Needs: @codeatlasdev/ui@5.2.0 + @tanstack/svelte-table
 Components: DataTable
-Live demo: https://ui.codeatlas.com.br/docs/display/data-table#5-000-rows-editable
+Live demo: https://ui.codeatlas.com.br/docs/display/data-table-large#5-000-rows-editable
 
 <script lang="ts">
   import { DataTable, createCaColumnHelper, type DataTableCellEdit } from '@codeatlasdev/ui/table';

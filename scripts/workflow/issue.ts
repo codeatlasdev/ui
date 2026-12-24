@@ -5,7 +5,6 @@
  *
  * Needs an authenticated `gh`. Never touches other worktrees or branches.
  */
-import { existsSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { $ } from "bun";
 import { cli, refuse } from "../lib/cli.ts";
@@ -14,10 +13,12 @@ import {
 	blockingPrs,
 	issueArg,
 	mainCheckout,
+	REPO_OWNER,
 	prTitle,
 	removeWorktree,
 	worktrees,
 } from "./issue-lib.ts";
+import { addWorktree, prBody, pushTarget, remotes, slug, UPSTREAM } from "./issue-start.ts";
 import { status } from "./issue-status.ts";
 import { holdLock } from "./lock.ts";
 
@@ -25,21 +26,13 @@ import { holdLock } from "./lock.ts";
 const ROOT = mainCheckout(process.cwd());
 const WORKTREES = resolve(ROOT, "..", `${basename(ROOT)}-worktrees`);
 const LABEL = "in progress";
+// Issues and pull requests are the library's, also in a clone of a fork.
+process.env.GH_REPO = UPSTREAM;
 
 const die = (msg: string): never => {
 	console.error(`issue: ${msg}`);
 	process.exit(1);
 };
-
-const slug = (title: string) =>
-	title
-		.toLowerCase()
-		.replace(/`[^`]*`/g, (m) => m.slice(1, -1))
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-|-$/g, "")
-		.split("-")
-		.slice(0, 6)
-		.join("-");
 
 async function ensureLabel() {
 	await $`gh label create ${LABEL} --color FBCA04 --description "Someone is working on it (see the linked draft PR)"`
@@ -48,7 +41,7 @@ async function ensureLabel() {
 		.nothrow();
 }
 
-async function start(n: string) {
+async function start(n: string, dryRun: boolean) {
 	const is = await issue(ROOT, n).catch((e: Error) => die(e.message));
 	if (is.state !== "OPEN") die(`#${n} is ${is.state.toLowerCase()}`);
 	const me = (await $`gh api user -q .login`.quiet().text()).trim();
@@ -60,6 +53,23 @@ async function start(n: string) {
 	const branch = `${type}/${n}-${slug(is.title)}`;
 	const dir = join(WORKTREES, `${n}-${slug(is.title)}`);
 
+	const urls = await remotes(ROOT);
+	const permission = (
+		await $`gh repo view ${UPSTREAM} --json viewerPermission -q .viewerPermission`.quiet().text()
+	).trim();
+	const to =
+		pushTarget(urls, me, permission) ??
+		die(
+			`you cannot push to ${UPSTREAM} and this clone has no fork of yours. Run:\n  gh repo fork --remote --remote-name fork\nthen bun run issue:start ${n} again`
+		);
+	const head = to.owner === REPO_OWNER ? branch : `${to.owner}:${branch}`;
+	if (dryRun) {
+		console.log(
+			`#${n} (dry run, nothing changed)\n  worktree  ${dir}\n  push      ${to.remote} ${branch}\n  draft PR  ${head} into ${UPSTREAM} main`
+		);
+		return;
+	}
+
 	// From the linked-PR check to the PR creation: a second start of this issue stops here instead of opening another.
 	try {
 		holdLock(ROOT, `issue-start-${n}`);
@@ -67,48 +77,20 @@ async function start(n: string) {
 		die((e as Error).message);
 	}
 	// Someone already has a PR for this issue: review and land theirs instead of duplicating it.
-	const taken = blockingPrs(await linkedPrs(ROOT, n), branch);
+	const taken = blockingPrs(await linkedPrs(ROOT, n), branch, to.owner);
 	if (taken.length)
 		die(
 			`#${n} already has an open PR: ${taken.map((p) => `${p.url} (@${p.author?.login ?? p.headRepositoryOwner.login})`).join(", ")}. Review it instead of starting a new one.`
 		);
 
-	await $`git fetch -q origin main`.cwd(ROOT);
-	if (!existsSync(dir)) {
-		const exists =
-			(await $`git rev-parse --verify --quiet ${branch}`.cwd(ROOT).quiet().nothrow()).exitCode ===
-			0;
-		if (exists) await $`git worktree add ${dir} ${branch}`.cwd(ROOT);
-		// --no-track: tracking origin/main would make issue-land's plain `git push` refuse (#938); the
-		// first `push -u` below sets the branch's own upstream.
-		else await $`git worktree add --no-track -b ${branch} ${dir} origin/main`.cwd(ROOT);
-		await $`bun install --frozen-lockfile`.cwd(dir);
-	}
+	await addWorktree(ROOT, dir, branch, urls.origin);
 
-	let pr = await prFor(ROOT, branch);
+	let pr = await prFor(ROOT, branch, to.owner);
 	if (!pr) {
 		await $`git commit --allow-empty -q -m ${`chore: start #${n}`}`.cwd(dir);
-		await $`git push -q -u origin ${branch}`.cwd(dir);
-		const body = [
-			`Closes #${n}`,
-			"",
-			"## Regression test (written first)",
-			"",
-			"- [ ] Test reproduces the problem and **fails** on `main` (paste the failing output)",
-			"- [ ] Same test **passes** with the fix",
-			"",
-			"## Change",
-			"",
-			"<!-- root cause and fix -->",
-			"",
-			"## Checklist",
-			"",
-			"- [ ] `bun run validate` passes",
-			"- [ ] Changeset (`bun changeset`) if the published package changes",
-			"- [ ] Docs updated if behavior or API changed",
-		].join("\n");
+		await $`git push -q -u ${to.remote} ${branch}`.cwd(dir);
 		pr = (
-			await $`gh pr create --draft --base main --head ${branch} --title ${prTitle(type, is.title)} --body ${body}`
+			await $`gh pr create --draft --base main --head ${head} --title ${prTitle(type, is.title)} --body ${prBody(n)}`
 				.cwd(dir)
 				.text()
 		).trim();
@@ -148,13 +130,14 @@ async function done(n: string) {
 
 const { flags, args } = cli({
 	usage: `usage: bun run issue:start <n>          claim it: worktree, branch, draft PR, label, assignee, comment
+       bun run issue:start <n> --dry-run  say where it would push and open the PR; change nothing
        bun run issue:status [--json]   open issues, who is on them and their worktree
        bun run issue:done <n>          after the PR merged or closed: remove the worktree and branch`,
-	options: { json: { type: "boolean" } },
+	options: { json: { type: "boolean" }, "dry-run": { type: "boolean" } },
 	args: [1, 2],
 });
 const [cmd, arg] = args;
 if (cmd === "status") await status(ROOT, LABEL, flags.json ?? false);
-else if (cmd === "start") await start(issueArg("issue:start", arg));
+else if (cmd === "start") await start(issueArg("issue:start", arg), flags["dry-run"] ?? false);
 else if (cmd === "done") await done(issueArg("issue:done", arg));
 else refuse(`issue: unknown command "${cmd}" (start, status, done)`);

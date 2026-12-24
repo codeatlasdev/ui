@@ -24,6 +24,14 @@ import AddonButtonsSrc from "~/demos/inputs/text-field/AddonButtons.svelte?raw";
 import Counter from "~/demos/inputs/text-field/Counter.svelte";
 import CounterSrc from "~/demos/inputs/text-field/Counter.svelte?raw";
 
+<Demo title="Default" description="Basic text inputs with a label." src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
+A text field is a one-line input with its label, hint and error.
+
+Use it for short free text. For several lines use [TextArea](/docs/inputs/text-area/). For numbers use [NumberField](/docs/inputs/number-field/) or [MoneyInput](/docs/inputs/money-input/). For a phone number or an ID use [MaskedField](/docs/inputs/masked-field/).
+
 ```svelte
 <script>
   import { TextField } from "@codeatlasdev/ui";
@@ -33,9 +41,14 @@ import CounterSrc from "~/demos/inputs/text-field/Counter.svelte?raw";
 <TextField label="Email" type="email" bind:value={email} />
 ```
 
-An `error` replaces the `description` and is announced to assistive tech. On touch devices the input text stays at 16px or more so iOS Safari does not zoom on focus. Native input attributes (`maxlength`, `inputmode`, `data-*`, `onkeydown`, `onfocus`...) are spread on the `<input>`, and `bind:ref` gives you the element. An `id` replaces the generated one and the label's `for` and the hint, error and counter ids follow it (`email-hint`, `email-err`, `email-count` for `id="email"`), so an error summary or a `#email` link reaches the input. An `aria-describedby` (a help paragraph or an error summary elsewhere on the page) is kept and read after the field's own text addons, hint or error and counter (the same order as Select and Dialog). For an inline field whose label is implied visually, set `hideLabel` (the label stays for screen readers) or pass `aria-label` without `label`. For a password, `type="password"` plus `revealable` adds the eye button inside the field: it toggles the input between `password` and `text`, has a localized name from the catalog ("Show password" / "Hide password"), `aria-pressed`, and a 44px hit area on touch without changing the field height. Do not rebuild it with `trailing`. `below` renders a snippet under the field, after the error or description: use it for a "Forgot password?" link or a strength meter. `requiredIndicator={false}` hides the asterisk of a `required` field when the form marks nothing as optional (the input stays `required`). Wrapper components such as `MaskedField`, `MoneyInput` and `PhoneField` forward these props to TextField.
+## Rules
 
-<Demo title="Default" description="Basic text inputs with a label." src={DefaultSrc}><Default client:visible /></Demo>
+- Give it a `label`. `hideLabel` hides it and keeps the name.
+- Set `type` for email, phone and web addresses. Phones then show the right keyboard.
+- In `error`, say how to fix the value.
+- For a password use `revealable`, not your own eye button.
+- Keep input text at 16px or more on touch, or iOS zooms.
+
 <Demo title="With icons" description="leading and trailing snippets. Interactive trailing content must be a real button with its own label; for a password reveal use revealable." src={IconsSrc}><Icons client:visible /></Demo>
 <Demo title="States" description="Helper text, error, required, read-only, disabled and the small size." src={StatesSrc}><States client:visible /></Demo>
 <Demo title="Text addons" description={"`prefix` and `suffix` as strings: fixed context inside the border, read with the label."} src={AddonsSrc}><Addons client:visible /></Demo>
@@ -46,7 +59,7 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
 
 ## Autosave
 
-`onsave` turns the field into one that saves itself (#1211): on blur and on Enter, and also `autosaveDelay` ms after the last keystroke when that is set. While it runs a polite status reads "Saving…", then "Saved" for two seconds; the root carries `data-autosave="idle | saving | saved | error"`.
+`onsave` turns the field into one that saves itself: on blur and on Enter, and also `autosaveDelay` ms after the last keystroke when that is set. While it runs a polite status reads "Saving…", then "Saved" for two seconds; the root carries `data-autosave="idle | saving | saved | error"`.
 
 ```svelte
 <script>
@@ -82,6 +95,10 @@ An `error` replaces the `description` and is announced to assistive tech. On tou
 - **A snippet is interactive content**: an `IconButton` (`variant="text" size="sm"`), a `Button` (`variant="ghost" size="sm"`) or a native `select`. It is not hidden from assistive tech, keeps its own accessible name and Tab stop (input first, then a suffix button, in reading order), and a button must have a visible text or an `aria-label`.
 - The focus ring wraps the whole group while the input or an addon button has focus; `error` and `disabled` reach the addons.
 - `--ca-tf-addon-bg` sets the addon fill (default `--ca-action-hover`).
+
+## Ids, ARIA and native attributes
+
+An `error` replaces the `description` and is announced to assistive tech. On touch devices the input text stays at 16px or more so iOS Safari does not zoom on focus. Native input attributes (`maxlength`, `inputmode`, `data-*`, `onkeydown`, `onfocus`...) are spread on the `<input>`, and `bind:ref` gives you the element. An `id` replaces the generated one and the label's `for` and the hint, error and counter ids follow it (`email-hint`, `email-err`, `email-count` for `id="email"`), so an error summary or a `#email` link reaches the input. An `aria-describedby` (a help paragraph or an error summary elsewhere on the page) is kept and read after the field's own text addons, hint or error and counter (the same order as Select and Dialog). For an inline field whose label is implied visually, set `hideLabel` (the label stays for screen readers) or pass `aria-label` without `label`. For a password, `type="password"` plus `revealable` adds the eye button inside the field: it toggles the input between `password` and `text`, has a localized name from the catalog ("Show password" / "Hide password"), `aria-pressed`, and a 44px hit area on touch without changing the field height. Do not rebuild it with `trailing`. `below` renders a snippet under the field, after the error or description: use it for a "Forgot password?" link or a strength meter. `requiredIndicator={false}` hides the asterisk of a `required` field when the form marks nothing as optional (the input stays `required`). Wrapper components such as `MaskedField`, `MoneyInput` and `PhoneField` forward these props to TextField.
 
 ## Tokens
 

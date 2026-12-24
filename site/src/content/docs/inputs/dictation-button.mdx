@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Composer from "~/demos/inputs/dictation-button/Composer.svelte";
 import ComposerSrc from "~/demos/inputs/dictation-button/Composer.svelte?raw";
 
+<Demo title="Dictate a message" description="Speech is appended to the composer's text." src={ComposerSrc}><Composer client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <MessageComposer bind:value {onsend}>
   {#snippet trailing()}<DictationButton bind:value lang="en-US" />{/snippet}
@@ -16,8 +20,6 @@ import ComposerSrc from "~/demos/inputs/dictation-button/Composer.svelte?raw";
 ```
 
 It uses the browser's `SpeechRecognition` and draws nothing where there is none. Each finished phrase is added after the current text, so edits made while speaking are kept. It stops on a second press, on Escape and when the field is emptied, as a send does. A blocked microphone is said beside the button. Recognition may send audio to the browser vendor's service: say so where your privacy rules ask for it.
-
-<Demo title="Dictate a message" description="Speech is appended to the composer's text." src={ComposerSrc}><Composer client:visible /></Demo>
 
 <Props for="DictationButton" rows={[
   { name: "value", type: "string", default: "''", description: "Bindable. The text speech is appended to." },

@@ -25,13 +25,13 @@ export async function issue(root: string, n: string): Promise<Issue> {
 }
 
 /** Our PR for the branch: a fork can open a PR from a branch with the same name. */
-export async function prFor(root: string, branch: string): Promise<string> {
+export async function prFor(root: string, branch: string, owner?: string): Promise<string> {
 	const raw = await $`gh pr list --head ${branch} --state all --json ${PR_FIELDS}`
 		.cwd(root)
 		.quiet()
 		.nothrow();
 	const prs: PrRef[] = raw.exitCode === 0 ? JSON.parse(raw.stdout.toString() || "[]") : [];
-	return ownPr(prs, branch)?.url ?? "";
+	return ownPr(prs, branch, owner)?.url ?? "";
 }
 
 /** PRs that close the issue (from anyone, forks included), as GitHub links them. */

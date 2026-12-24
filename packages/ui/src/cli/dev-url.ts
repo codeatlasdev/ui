@@ -21,6 +21,24 @@ export interface ServiceStatus {
 /** The dev URL, or why there is none (what was tried and how to get one). */
 export type DevUrl = { url: string; service: string } | { url: null; reason: string };
 
+/** Hosts that only answer on this machine or its network, where a dev server speaks plain http. */
+const LOCAL_HOST =
+	/^(?:(?:[\w-]+\.)?localhost|(?:[\w-]+\.)+local|0\.0\.0\.0|(?:127|10)(?:\.\d+){3}|192\.168(?:\.\d+){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d+){2}|\[::1\])$/i;
+
+/**
+ * An address as a person types it (`localhost:5173/x`, `:5173`, `example.com`) with its scheme: http for a local
+ * host or an explicit port without a domain, https otherwise. `null`: not an address, so a route (`/orders`).
+ */
+export function toUrl(arg: string): string | null {
+	if (/^https?:\/\//i.test(arg)) return arg;
+	if (/^:\d+(?=[/?#]|$)/.test(arg)) return `http://localhost${arg}`;
+	const [, host, port] = /^(\[[\da-f:]+\]|[\w-]+(?:\.[\w-]+)*)(:\d+)?(?=[/?#]|$)/i.exec(arg) ?? [];
+	if (!host) return null;
+	if (LOCAL_HOST.test(host) || (port && !host.includes("."))) return `http://${arg}`;
+	const domain = /\.[a-z]{2,}$/i.test(host) && !/\.(?:html?|xml|json|txt|webmanifest)$/i.test(host);
+	return domain || port ? `https://${arg}` : null;
+}
+
 const unquote = (v: string) => v.trim().replace(/^(['"])(.*)\1$/, "$2");
 
 /** The services of an `atlas.yaml` and their folders. Reads the `services:` block only, two-space indented. */

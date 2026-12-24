@@ -11,6 +11,10 @@ import LevelsSrc from "~/demos/navigation/breadcrumb/Levels.svelte?raw";
 import Separator from "~/demos/navigation/breadcrumb/Separator.svelte";
 import SeparatorSrc from "~/demos/navigation/breadcrumb/Separator.svelte?raw";
 
+<Demo title="Levels" description="Two, three and five levels, and a single root item." src={LevelsSrc}><Levels /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Breadcrumb } from "@codeatlasdev/ui";
@@ -21,7 +25,6 @@ import SeparatorSrc from "~/demos/navigation/breadcrumb/Separator.svelte?raw";
 
 Rendered as a `nav` landmark with an ordered list. The last item is the current page: it has `aria-current="page"` and is never a link. Items without `href` render as plain text.
 
-<Demo title="Levels" description="Two, three and five levels, and a single root item." src={LevelsSrc}><Levels /></Demo>
 <Demo title="Custom separator" description="Using › instead of /." src={SeparatorSrc}><Separator /></Demo>
 
 ## Icon separator and router links

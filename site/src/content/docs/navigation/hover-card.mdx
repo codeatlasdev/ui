@@ -11,6 +11,10 @@ import ProfileSrc from "~/demos/navigation/hover-card/Profile.svelte?raw";
 import Controlled from "~/demos/navigation/hover-card/Controlled.svelte";
 import ControlledSrc from "~/demos/navigation/hover-card/Controlled.svelte?raw";
 
+<Demo title="Profile mention" description="A link in a sentence with a profile card. Hover it for the delay, or Tab to it for an instant card; Tab again to reach View profile; Escape closes." src={ProfileSrc}><Profile client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { HoverCard } from "@codeatlasdev/ui";
@@ -31,7 +35,6 @@ It is a hint layer: it never takes Escape or outside presses from a dialog or me
 
 Pass an interactive trigger (a link, `Button`, `IconButton`) through `triggerChild` and spread the received `props` on it; `trigger` wraps non-interactive content in its own button. `bind:open` controls it from code, and `onOpenChange` fires for user-driven changes only.
 
-<Demo title="Profile mention" description="A link in a sentence with a profile card. Hover it for the delay, or Tab to it for an instant card; Tab again to reach View profile; Escape closes." src={ProfileSrc}><Profile client:visible /></Demo>
 <Demo title="Delays, side and bind:open" description="Short delays, placed above and aligned to the start. A second button shows the card from code, and onOpenChange reports only user-driven changes." src={ControlledSrc}><Controlled client:visible /></Demo>
 
 <Props for="HoverCard" rows={[

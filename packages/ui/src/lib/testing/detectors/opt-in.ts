@@ -5,7 +5,7 @@
  * | Detector | What it does to the page |
  * |---|---|
  * | `unreachable-content` | reads only: text or a control past a box that hides its overflow and that no gesture scrolls (#1872) |
- * | `painted-over` | adds a probe stylesheet and removes it: the labels of a fixed bar under an opaque `pointer-events: none` box (#1846) |
+ * | `painted-over` | adds a probe stylesheet and removes it: the labels of a fixed bar under an opaque `pointer-events: none` box (#1846), and text or controls in the flow drawn over each other (#2803); `codeatlas-ui audit` runs it by default |
  * | `focus-return` | presses Enter and Escape on each popup trigger and closes what Escape left open (#1850) |
  * | `scroll-jank` | scrolls each tall box and puts it back; it times frames, so it depends on the machine (#1849) |
  *
@@ -73,7 +73,10 @@ export async function detectOptIn(
 	if (!only.length) return out;
 	await run(installSelector);
 	if (named("unreachable-content")) out.push(...(await run(unreachableInPage, o.unreachableMinPx)));
-	if (named("painted-over")) out.push(...(await run(paintedOverInPage)));
+	if (named("painted-over")) {
+		const { overlappingInPage } = await import("./overlapping.js"); // not in the bundle of the others
+		out.push(...(await run(paintedOverInPage)), ...(await run(overlappingInPage)));
+	}
 	if (named("focus-return")) out.push(...(await focusReturn(run, page, o.focusReturnMax)));
 	if (named("scroll-jank")) {
 		const jank = { frameMs: o.jankFrameMs, driftPx: o.jankDriftPx, max: o.jankMaxBoxes };

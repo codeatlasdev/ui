@@ -18,4 +18,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-annot` `ca-annot__actions` `ca-annot__cursor` `ca-annot__hint` `ca-annot__img` `ca-annot__surface` `ca-annot__svg` `ca-annot__text` `ca-annot__tools`
 
-Variables: `--ca-annot-ink` `--ca-annot-paper` `--ca-annot-paper-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-annot-height`: `55vh`, max-block-size of `.ca-annot__surface`
+- `--ca-annot-ink`: `rgb(229 50 43)`, set on `.ca-annot`
+- `--ca-annot-paper`: `rgb(255 255 255)`, set on `.ca-annot`
+- `--ca-annot-paper-fg`: `rgb(17 17 17)`, set on `.ca-annot`
+- `--ca-annot-text-min`: `10rem`, min-inline-size of `.ca-annot__text`
+
+Tokens: `--ca-annot-height` `--ca-annot-text-min`

@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Invoices from "~/demos/feedback/boundary/Invoices.svelte";
 import InvoicesSrc from "~/demos/feedback/boundary/Invoices.svelte?raw";
 
+<Demo title="Rows, nothing, failure" description="Each button answers after 1.5 s. The skeleton appears after one second and has the size of the rows." src={InvoicesSrc}><Invoices client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Boundary, EmptyState } from "@codeatlasdev/ui";
@@ -24,8 +28,6 @@ import InvoicesSrc from "~/demos/feedback/boundary/Invoices.svelte?raw";
 ```
 
 **A load has four outcomes, and a screen that draws only one of them ships a defect.** `createResource` holds the outcome as `state`: `idle`, `loading`, `ready`, `empty` or `error`. `Boundary` draws all of them in one region, so the empty and the failed case are written when the screen is, not found by a user.
-
-<Demo title="Rows, nothing, failure" description="Each button answers after 1.5 s. The skeleton appears after one second and has the size of the rows." src={InvoicesSrc}><Invoices client:visible /></Demo>
 
 ## createResource
 

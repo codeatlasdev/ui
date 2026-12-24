@@ -15,6 +15,10 @@ import DelaySrc from "~/demos/display/tooltip/Delay.svelte?raw";
 import Children from "~/demos/display/tooltip/Children.svelte";
 import ChildrenSrc from "~/demos/display/tooltip/Children.svelte?raw";
 
+<Demo title="All sides" description={"top, right, bottom and left placement."} src={SidesSrc}><Sides client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Tooltip, Button } from "@codeatlasdev/ui";
@@ -31,7 +35,6 @@ When the trigger is an interactive control, use `triggerChild` and spread the re
 
 The blur behind the tooltip is `--ca-tooltip-blur` (default `var(--ca-blur-ultra-thin)`). Set `--ca-tooltip-blur: none` to get an opaque tooltip without touching the shared ultra-thin tier that `.glass-ultra-thin` and `.glass-btn-clear` also use.
 
-<Demo title="All sides" description={"top, right, bottom and left placement."} src={SidesSrc}><Sides client:visible /></Demo>
 <Demo title="On icon buttons" description={"Gives icon-only buttons a visible label."} src={OnIconsSrc}><OnIcons client:visible /></Demo>
 <Demo title="Custom delay" description={"`delay={0}` opens immediately. The default is 500ms."} src={DelaySrc}><Delay client:visible /></Demo>
 <Demo title="Text trigger" description={"`children` for non-interactive content."} src={ChildrenSrc}><Children client:visible /></Demo>

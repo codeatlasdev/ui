@@ -1,7 +1,6 @@
 <script lang="ts">
   import { AuthCard, AuthLayout, Button, Stack, TextField } from '@codeatlasdev/ui';
   import { onMount } from 'svelte';
-  import Logo from '~/components/Logo.svelte';
   import { DEMO_EMAIL, DEMO_PASSWORD, getUser, login } from '../_shared/auth';
   import Mark from '../torra/Mark.svelte';
   import RoasteryDay from './RoasteryDay.svelte';
@@ -67,7 +66,7 @@
         <Button variant="outlined" fullWidth disabled={loading} onclick={useDemo}>Fill it in and sign in</Button>
       </section>
       {#snippet footer()}
-        <a class="torra-auth__made" href="/templates/"><Logo />Made with CodeAtlas UI</a>
+        <a class="torra-auth__made" href="/templates/">Made with CodeAtlas UI</a>
       {/snippet}
     </AuthCard>
   </AuthLayout>

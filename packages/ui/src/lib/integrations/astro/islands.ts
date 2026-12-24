@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { posix } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { PACKAGE } from "../own-files.js";
 
 /** One component Astro hydrates, as its compiler records it in `meta.astro`. MDX writes `exportName: "*"`. */
 interface AstroComponent {
@@ -14,9 +14,6 @@ interface AstroMeta {
 	hydratedComponents: AstroComponent[];
 	clientOnlyComponents: AstroComponent[];
 }
-
-/** The folder this package runs from (`dist/`, or `src/lib/` in its own repository), with `/` on every system. */
-const PACKAGE = fileURLToPath(new URL("../../", import.meta.url)).replaceAll("\\", "/");
 
 /** What Astro's compiler writes beside each island, in `.astro` and in `.mdx`. */
 const ISLAND = /"client:component-path": "([^"]+)",(\s*)"client:component-export": "([^"]+)"/g;

@@ -4,8 +4,8 @@ Spec:
 - `<CommandPalette {modules} onNavigate={(path) => (picked = path)} bind:open />`
 - `const modules: NavModule[]` has two modules, `id: 'app'` with 3 items and `id: 'account'` with 3 items
 - Items carry `id`, `label`, `icon` and `path`, for example `path: '/app/dashboard'`
-- `<Button variant="filled" onclick={() => (open = true)}>` with `{#snippet leading()}<Keyboard size={16} />{/snippet}` opens it
-- A `<Kbd>` hint is shown beside the button
+- A search-shaped `<button type="button" class="search"` labelled Open command palette opens it
+- A `<Kbd>` hint sits inside the button
 - Result shown in `aria-live="polite"` as `Selected: <code>{picked}</code>`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

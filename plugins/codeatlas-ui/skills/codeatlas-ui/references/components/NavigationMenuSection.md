@@ -17,3 +17,9 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'ro
 Forwards other attributes to `<div>`.
 
 Parts: `ca-navmenu__section` `ca-navmenu__section-title`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-navmenu-section-title-tracking`: `0.04em`, letter-spacing of `.ca-navmenu__section-title`
+
+Tokens: `--ca-navmenu-section-title-tracking`

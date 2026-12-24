@@ -44,6 +44,12 @@ function managerOf(root: string): (typeof MANAGERS)[number] {
 /** The command that installs what `package.json` lists, by the project's lockfile. */
 export const installCommand = (root: string): string => managerOf(root).install;
 
+/** The command that adds a package, by the project's lockfile. */
+export const addCommand = (root: string): string => managerOf(root).add;
+
+/** The command that starts the app's dev server. */
+export const devCommand = (root: string): string => `${managerOf(root).add.split(" ")[0]} run dev`;
+
 /**
  * What is wrong with an optional peer for the project at `root`, or undefined when it is fine. Installed means
  * `<dir>/node_modules/<peer>/package.json` exists in `root` or a directory above it (a hoisted workspace): being

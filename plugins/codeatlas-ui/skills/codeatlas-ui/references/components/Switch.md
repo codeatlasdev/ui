@@ -29,7 +29,21 @@ Parts: `ca-switch` `ca-switch-wrapper` `ca-switch-wrapper--described` `ca-switch
 
 Internal (may change in any release): `ca-x-native-control`
 
-Variables: `--ca-switch-border-color` `--ca-switch-border-width` `--ca-switch-on-bg` `--ca-switch-padding` `--ca-switch-sm-padding` `--ca-switch-sm-thumb-size` `--ca-switch-sm-track-height` `--ca-switch-sm-track-width` `--ca-switch-thumb-bg` `--ca-switch-thumb-shadow` `--ca-switch-thumb-size` `--ca-switch-track-height` `--ca-switch-track-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-switch-border-color`: `var(--ca-edge-boundary)`, border of `.ca-switch`
+- `--ca-switch-border-width`: `var(--ca-border-width)`, --_bw of `.ca-switch`
+- `--ca-switch-on-bg`: `var(--ca-state-indicator)`, background of `.ca-switch[data-state='checked']`
+- `--ca-switch-padding`: `var(--ca-space-0-5)`, --_pad of `.ca-switch`
+- `--ca-switch-sm-padding`: `var(--ca-space-0-5)`, --_pad of `.ca-switch[data-size='sm']`
+- `--ca-switch-sm-thumb-size`: `calc(var(--_track-h) - 2 * (var(--_pad) + var(--_bw)))`, --_thumb of `.ca-switch[data-size='sm']`
+- `--ca-switch-sm-track-height`: `var(--ca-space-5)`, --_track-h of `.ca-switch[data-size='sm']`
+- `--ca-switch-sm-track-width`: `var(--ca-space-8)`, --_track-w of `.ca-switch[data-size='sm']`
+- `--ca-switch-thumb-bg`: `var(--ca-outline-control)`, background of `.ca-switch__thumb`
+- `--ca-switch-thumb-shadow`: `var(--ca-shadow-sm)`, box-shadow of `.ca-switch__thumb`
+- `--ca-switch-thumb-size`: `calc(var(--_track-h) - 2 * (var(--_pad) + var(--_bw)))`, --_thumb of `.ca-switch`
+- `--ca-switch-track-height`: `var(--ca-space-6)`, --_track-h of `.ca-switch`
+- `--ca-switch-track-width`: `calc(var(--ca-space-10) + var(--ca-space-1))`, --_track-w of `.ca-switch`
 
 Data attributes: `data-disabled`, `data-size` (`sm`), `data-state` (`checked`)
 

@@ -26,4 +26,12 @@ Forwards other attributes to `<div>` or `<a>` or `<button>`.
 
 Parts: `ca-conversation` `ca-conversation--active` `ca-conversation--unread` `ca-conversation__avatar` `ca-conversation__flags` `ca-conversation__line` `ca-conversation__main` `ca-conversation__meta` `ca-conversation__preview` `ca-conversation__preview--typing` `ca-conversation__previewicon` `ca-conversation__previewrow` `ca-conversation__time` `ca-conversation__title` `ca-conversation__unread` `ca-conversation__unread--muted`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-conversation-min-height`: `3.5rem`, min-block-size of `.ca-conversation`
+- `--ca-conversation-unread-leading`: `1.25rem`, line-height of `.ca-conversation__unread`
+- `--ca-conversation-unread-min-width`: `1.25rem`, min-inline-size of `.ca-conversation__unread`
+
 Data attributes: `data-disabled`
+
+Tokens: `--ca-conversation-min-height` `--ca-conversation-unread-leading` `--ca-conversation-unread-min-width`

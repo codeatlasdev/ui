@@ -235,7 +235,7 @@
 
     .ca-codetabs__tab[aria-selected='true'] {
       color: var(--ca-text-primary);
-      border-bottom-color: var(--ca-brand-main);
+      border-bottom-color: color-mix(in oklab, var(--ca-brand-main) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
     }
 
     .ca-codetabs__copy {

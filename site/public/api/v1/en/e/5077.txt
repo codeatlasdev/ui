@@ -27,4 +27,8 @@ Live demo: https://ui.codeatlas.com.br/docs/display/ai-chat#tool-trace
   };
 </script>
 
-<ToolTrace {parts} label={(part) => names[part.name]} />
+<div class="trace"><ToolTrace {parts} label={(part) => names[part.name]} open /></div>
+
+<style>
+  .trace { max-inline-size: 42rem; margin-inline: auto; --ca-font-size-body2: var(--ca-font-size-body1); }
+</style>

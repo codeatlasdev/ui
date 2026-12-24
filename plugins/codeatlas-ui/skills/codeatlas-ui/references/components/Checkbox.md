@@ -26,6 +26,13 @@ Forwards other attributes to `<input>`.
 
 Parts: `ca-checkbox` `ca-checkbox-wrapper` `ca-checkbox__indicator` `ca-checkbox__input` `ca-checkbox__label` `ca-checkbox__label--disabled`
 
-Internal (may change in any release): `ca-x-native-control`
+Internal (may change in any release): `ca-x-choice` `ca-x-choice__check` `ca-x-choice__dash` `ca-x-choice__mark` `ca-x-labelled` `ca-x-native-control`
 
-Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate`)
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-choice-bg`: `var(--ca-field-bg)`, background of `.ca-x-choice`
+- `--ca-choice-border-color`: `var(--ca-edge-boundary)`, border of `.ca-x-choice`
+- `--ca-choice-radius`: `min(var(--ca-radius-md), var(--_size) * 0.3)`, border-radius of `.ca-x-choice`
+- `--ca-choice-size`: `var(--ca-space-5)`, --_size of `.ca-x-choice`
+
+Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate` `unchecked`)

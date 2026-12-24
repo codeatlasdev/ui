@@ -6,9 +6,11 @@ import { CODE_COMMANDS } from "./code.ts";
 import { commandHelp, HELP } from "./help.ts";
 import { PROJECT_COMMANDS } from "./project.ts";
 import { SPECS } from "./spec/index.ts";
+import { TEMPLATE_COMMANDS } from "./template.ts";
 
 const COMMANDS: Record<string, Command> = {
 	...PROJECT_COMMANDS,
+	...TEMPLATE_COMMANDS,
 	...CODE_COMMANDS,
 	...BROWSER_COMMANDS,
 };

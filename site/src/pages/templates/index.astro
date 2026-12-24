@@ -4,8 +4,12 @@ import SiteFooter from "~/components/site/SiteFooter.astro";
 import SiteHeader from "~/components/site/SiteHeader.svelte";
 import PageThumb from "~/components/gallery/PageThumb.svelte";
 import { screens, starters } from "~/data/templates";
+import { ITEMS } from "~/lib/gallery-items";
 import Base from "~/layouts/Base.astro";
 import { SECTIONS } from "~/lib/nav";
+
+/** The landing page with the code of a screen. */
+const codeOf = (route: string) => `/gallery/${ITEMS.find((i) => i.route === route)?.id}/`;
 ---
 <Base
 	title="Svelte 5 page templates"
@@ -14,10 +18,10 @@ import { SECTIONS } from "~/lib/nav";
 	<SiteHeader client:load sections={SECTIONS} active="templates" pathname={Astro.url.pathname} />
 	<main id="main" tabindex="-1" class="tpl">
 		<header class="tpl__head">
-			<h1>Templates</h1>
+			<h1 id="page-title">Templates</h1>
 			<p class="tpl__lead">
 				Start from a whole screen instead of a blank page. Each template is a real app you can click through, built only from
-				library components, and its source is one Svelte file per page.
+				library components, and each screen has a page with its code.
 			</p>
 		</header>
 
@@ -35,7 +39,8 @@ import { SECTIONS } from "~/lib/nav";
 							<p>{s.lead}</p>
 							<div class="tpl__actions">
 								<Button variant="filled" href={s.open}>Open the app</Button>
-								<Button variant="ghost" href={s.source}>Source</Button>
+								<Button variant="ghost" href={codeOf(s.open)}>Code</Button>
+								<Button variant="ghost" href={s.source}>GitHub</Button>
 							</div>
 							<p class="tpl__uses"><span class="ca-sr-only">Built with </span>{s.uses.join(" · ")}</p>
 						</div>
@@ -61,7 +66,7 @@ import { SECTIONS } from "~/lib/nav";
 			</div>
 			<div class="tpl__screens">
 				{screens.map((g) => (
-					<section class="tpl__screen" aria-label={g.title}>
+					<section class="tpl__screen" aria-label={g.title} style={`--n:${g.pages.length};--n-tablet:${g.pages.length === 3 ? 3 : 2}`}>
 						<h3>{g.title}</h3>
 						<p>{g.lead}</p>
 						<ul>
@@ -71,6 +76,7 @@ import { SECTIONS } from "~/lib/nav";
 										<span class="tpl__shot"><PageThumb route={p.href} /></span>
 										<span>{p.title}</span>
 									</a>
+									<a class="tpl__code" href={codeOf(p.href)}>Get the code<span class="ca-sr-only"> of {p.title}</span></a>
 								</li>
 							))}
 						</ul>
@@ -80,7 +86,7 @@ import { SECTIONS } from "~/lib/nav";
 		</section>
 
 		<aside class="tpl__next" aria-label="Next">
-			<p>Need one part rather than a screen? <a href="/gallery/">Components</a> has every one of them live. Want these screens in another look? <a href="/styles/">Styles</a> re-dress them with one theme object.</p>
+			<p>Need one part rather than a screen? <a href="/gallery/">Components</a> lists them by name. Want these screens in another look? <a href="/styles/">Styles</a> re-dress them with one theme object.</p>
 		</aside>
 	</main>
 	<SiteFooter />
@@ -103,7 +109,7 @@ import { SECTIONS } from "~/lib/nav";
 		line-height: var(--ca-line-height-tight);
 		color: var(--ca-text-primary);
 	}
-	.tpl__lead { margin: 0 0 var(--ca-space-2); max-inline-size: 60ch; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body1); }
+	.tpl__lead { margin: 0 0 var(--ca-space-2); max-inline-size: var(--ca-measure); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body1); }
 
 	.tpl__section { display: grid; gap: var(--ca-space-5); }
 	.tpl__section-head h2 { margin: 0 0 var(--ca-space-1); font-size: var(--ca-font-size-h4); color: var(--ca-text-primary); }
@@ -164,7 +170,15 @@ import { SECTIONS } from "~/lib/nav";
 	.tpl__screens { display: grid; gap: var(--ca-space-10); }
 	.tpl__screen h3 { margin: 0 0 var(--ca-space-1); font-size: var(--ca-font-size-h6); color: var(--ca-text-primary); }
 	.tpl__screen p { margin: 0 0 var(--ca-space-3); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
-	.tpl__screen ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--ca-space-5); }
+	.tpl__screen ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ca-space-5); }
+	@media (min-width: 600px) { .tpl__screen ul { grid-template-columns: repeat(var(--n-tablet), minmax(0, 1fr)); } }
+	/* Four pictures fill a row: groups that add up to four share one. The products come first, larger. */
+	@media (min-width: 900px) {
+		.tpl__screens { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--ca-space-5); }
+		.tpl__screen { grid-column: span var(--n); }
+		.tpl__screen:first-child { grid-column: 1 / -1; }
+		.tpl__screen ul { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+	}
 	.tpl__screen a {
 		display: grid;
 		gap: var(--ca-space-2);
@@ -172,5 +186,6 @@ import { SECTIONS } from "~/lib/nav";
 		text-decoration: none;
 	}
 	.tpl__screen a:hover { text-decoration: underline; }
-	.tpl__next p { margin: 0; color: var(--ca-text-secondary); max-inline-size: 70ch; }
+	.tpl__screen .tpl__code { font-size: var(--ca-font-size-caption); min-block-size: var(--ca-space-6); align-content: center; }
+	.tpl__next p { margin: 0; color: var(--ca-text-secondary); max-inline-size: var(--ca-measure); }
 </style>

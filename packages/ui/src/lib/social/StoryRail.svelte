@@ -127,8 +127,8 @@
   :global(.ca-story-rail__item[data-tone] .ca-story-rail__ring) { background: var(--ca-story-rail-tone); }
   /* Same box as an avatar in its ring, with a dashed line in place of the colour. */
   :global(.ca-story-rail__item[data-ring='dashed'] .ca-story-rail__ring) {
-    border: var(--ca-border-width-strong) dashed var(--ca-outline-strong);
-    padding: calc(var(--ca-space-1) - var(--ca-border-width-strong));
+    border: var(--ca-border-width) dashed var(--ca-outline-strong);
+    padding: calc(var(--ca-space-1) - var(--ca-border-width));
     background: none;
     box-shadow: none;
   }

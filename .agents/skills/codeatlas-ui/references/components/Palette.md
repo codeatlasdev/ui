@@ -16,8 +16,21 @@ The installed package outranks this file: `get_component("Palette")` (MCP) answe
 
 Parts: `ca-flow` `ca-flow__rail` `ca-flow__rail-btn` `ca-flow__rail-label`
 
-Variables: `--ca-bg-default` `--ca-canvas-error` `--ca-flow-panel-w` `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-space-14`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-bg-default`: `Canvas`, background of `.ca-flow`
+- `--ca-canvas-error`: `var(--ca-semantic-error)`, background of `.ca-flow__badge`
+- `--ca-flow-badge-offset`: `calc(var(--ca-space-unit) * -2)`, top of `.ca-flow__badge`
+- `--ca-flow-out-label-min-width`: `calc(var(--ca-space-unit) * 14)`, min-width of `.ca-flow__out-label`
+- `--ca-flow-panel-w`: `calc(var(--ca-space-unit) * 88)`, set on `.ca-flow`
+- `--ca-flow-rail-dir`: `column`, flex-direction of `.ca-flow__rail`
+- `--ca-flow-rail-edge`: `inset calc(-1 * var(--ca-border-width)) 0 0 var(--ca-outline-subtle)`, box-shadow of `.ca-flow__rail`
+- `--ca-flow-rail-pad`: `var(--ca-space-1)`, padding of `.ca-flow__rail`
+- `--ca-flow-rail-w`: `calc(var(--ca-space-unit) * 12)`, width of `.ca-flow__rail`
+- `--ca-flow-rail-w-open`: `calc(var(--ca-space-unit) * 40)`, width of `.ca-flow__rail[data-expanded]`
+- `--ca-flow-title-font-size`: `0.9375rem`, font-size of `.ca-flow__card-title`
+- `--ca-space-14`: `calc(var(--ca-space-unit) * 14)`, padding-inline-end of `.ca-flow__card`
 
 Data attributes: `data-count` (`0`), `data-error`, `data-expanded`, `data-selected`
 
-Tokens: `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open`
+Tokens: `--ca-flow-badge-offset` `--ca-flow-out-label-min-width` `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-flow-title-font-size`

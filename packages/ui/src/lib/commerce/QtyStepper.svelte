@@ -170,7 +170,7 @@
 	.ca-qty__btn:disabled { color: var(--ca-text-disabled); background: transparent; }
 	.ca-qty__input {
 		box-sizing: border-box;
-		inline-size: 3.5rem;
+		inline-size: var(--ca-qty-input-width, 3.5rem);
 		min-inline-size: 0;
 		padding: 0;
 		border: 0;
@@ -182,7 +182,7 @@
 		font-variant-numeric: tabular-nums;
 		text-align: center;
 	}
-	.ca-qty[data-disabled] { opacity: 0.6; }
+	.ca-qty[data-disabled] { opacity: var(--ca-qty-opacity, 0.6); }
 	@media (pointer: coarse) {
 		.ca-qty { --ca-qty-height: var(--ca-touch-target); }
 	}

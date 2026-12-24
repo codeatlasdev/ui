@@ -21,6 +21,11 @@ Parts: `ca-summary-line` `ca-summary-line__bone` `ca-summary-line__lead` `ca-sum
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-semantic-error-fg` `--ca-semantic-info-fg` `--ca-semantic-success-fg` `--ca-semantic-warning-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, color of `[data-tone='error']`
+- `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))`, color of `[data-tone='info']`
+- `--ca-semantic-success-fg`: `color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))`, color of `[data-tone='success']`
+- `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))`, color of `[data-tone='warning']`
 
 Data attributes: `data-tone` (`error` `info` `success` `warning`)

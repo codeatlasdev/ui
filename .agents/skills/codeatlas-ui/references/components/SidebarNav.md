@@ -7,7 +7,13 @@ The installed package outranks this file: `get_component("SidebarNav")` (MCP) an
 
 Parts: `ca-sidenav` `ca-sidenav__brand` `ca-sidenav__chevron` `ca-sidenav__chevron--open` `ca-sidenav__direct` `ca-sidenav__foot` `ca-sidenav__group` `ca-sidenav__group-body` `ca-sidenav__group-icon` `ca-sidenav__group-label` `ca-sidenav__group-trigger` `ca-sidenav__head` `ca-sidenav__nav` `ca-sidenav__top`
 
-Variables: `--ca-calm` `--ca-nav-brand` `--ca-sidenav-bg` `--ca-sidenav-edge` `--ca-sidenav-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, color of `.ca-sidenav__group[data-current] .ca-sidenav__group-icon`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, color of `.ca-sidenav__group[data-current] .ca-sidenav__group-icon`
+- `--ca-sidenav-bg`: `var(--ca-chrome-surface, var(--ca-surface-raised))`, background of `.ca-sidenav`
+- `--ca-sidenav-edge`: `var(--ca-outline-subtle)`, box-shadow of `.ca-sidenav`
+- `--ca-sidenav-width`: `16rem`, min-width of `.ca-sidenav > *`
 
 Data attributes: `data-current`
 

@@ -11,6 +11,10 @@ import Props from "~/components/docs/Props.astro";
 import Horizontal from "~/demos/navigation/stepper/Horizontal.svelte";
 import HorizontalSrc from "~/demos/navigation/stepper/Horizontal.svelte?raw";
 
+<Demo title="Horizontal stepper" description="Four steps with Back and Next controls." src={HorizontalSrc}><Horizontal client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Stepper } from "@codeatlasdev/ui";
@@ -30,8 +34,6 @@ For a display that is not a control (where a journey stands, a "4 steps to go li
 ```svelte
 <Stepper steps={goLive} current={null} readonly orientation="horizontal" />
 ```
-
-<Demo title="Horizontal stepper" description="Four steps with Back and Next controls." src={HorizontalSrc}><Horizontal client:visible /></Demo>
 
 ## Record stages
 

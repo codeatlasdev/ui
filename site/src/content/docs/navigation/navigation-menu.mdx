@@ -13,6 +13,10 @@ import DelaysSrc from "~/demos/navigation/navigation-menu/Delays.svelte?raw";
 import Pill from "~/demos/navigation/navigation-menu/Pill.svelte";
 import PillSrc from "~/demos/navigation/navigation-menu/Pill.svelte?raw";
 
+<Demo title="Marketing header" description="Products and Resources open panels of links, Pricing is the current page. Try hover, click, Tab, Down and Escape." src={HeaderSrc}><Header client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { NavigationMenu, NavigationMenuItem, NavigationMenuLink } from "@codeatlasdev/ui";
@@ -33,7 +37,6 @@ The top level is one tab stop with arrow keys: Left and Right (and Home and End)
 
 With a pointer, resting on a button for `openDelay` (150 ms) opens its panel, moving to another button while one is open switches at once, and leaving closes after `closeDelay` (250 ms) so the pointer can cross into the panel. A panel opened by hover is provisional; a click on it, whenever it comes, **pins** it, so a habitual click after a hover never closes what just opened. A pinned panel (also one opened by a click, a tap or a key) stays open when the pointer leaves and closes on a click on its button, a press outside, Escape or a link. On the way from a button to its panel the pointer may travel diagonally, over a neighbour button: while it stays inside the triangle between where it left the button and the panel's near corners, nothing closes and the neighbour does not take over. Enter and Space open a panel with focus on its button, the disclosure pattern; `focusOnOpen="first"` moves focus to its first link instead, and Down always does. A `description` on a panel link adds a second line that is part of the link's accessible name. Mark the current page with `current` (`aria-current="page"`). Build a mobile version of the header with [Drawer](/docs/feedback/drawer/); this component is the desktop bar.
 
-<Demo title="Marketing header" description="Products and Resources open panels of links, Pricing is the current page. Try hover, click, Tab, Down and Escape." src={HeaderSrc}><Header client:visible /></Demo>
 ### Bar items and wide panels
 
 For the header of an app, a group button takes an `icon`, a `badge` count and `current` (the group of the page you are on: `aria-current="true"`, `data-current`). Inside the panel, `NavigationMenuSection title="..."` names a group of links with a small-caps heading; two or more sections lay out in two columns (`columns` on the item sets 1 or 2). A panel link takes an `icon` (shown in a block, filled with the brand color on the current link), a `badge` and a `description`.

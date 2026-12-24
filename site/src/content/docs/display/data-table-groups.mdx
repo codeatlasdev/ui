@@ -1,0 +1,29 @@
+---
+title: "DataTable: groups, reorder and resize"
+description: How do I group, reorder and resize a DataTable like a backlog?
+group: Display
+order: 9
+---
+import Demo from "~/components/docs/Demo.astro";
+import Groups from "~/demos/display/data-table/Groups.svelte";
+import GroupsSrc from "~/demos/display/data-table/Groups.svelte?raw";
+import Props from "~/components/docs/Props.astro";
+
+Part of [DataTable](/docs/display/data-table/).
+
+<Demo title="Groups" description={"Collapsible sprints, a resizable Task column, rows that move between sprints by drag or keyboard, and a Button inside a cell."} src={GroupsSrc}><Groups client:visible /></Demo>
+
+## The options
+
+Four options turn the table into a backlog or board in table form. They are independent: use any of them alone.
+
+- **Row groups.** `groupBy={(row) => row.sprint}` renders one `<tbody>` per key, in first-appearance order, each with a header row. The header is a button with `aria-expanded` that collapses its rows; `groupLabel` replaces its content.
+- **Column resize.** Set `meta: { resizable: true }` on a column, with `size`, `minSize` and `maxSize` on the definition. The header gets a handle that follows the window splitter pattern: drag it with a mouse, pen or finger, or focus it and press the arrow keys (10px, 40px with Shift), Home (minimum), End (maximum) and Enter (reset). Double click resets too. Once a column is resizable the table uses a fixed layout and scrolls sideways when its columns are wider than the container.
+- **Row reorder.** `onReorder` adds a drag grip to every row, built on the [drag and drop primitive](/docs/foundation/drag-and-drop/): mouse, touch (press and hold) and keyboard (Space lifts, arrows move, Enter drops, Escape cancels), announced to screen readers. Groups exchange rows. `DataTable` never changes `data`: the handler gets `{ id, from, to }` with `{ group, index }` positions inside a group and you apply them. Give rows stable ids with `rowId`.
+- **Interactive cells.** A cell can render any component (`renderComponent(Button, …)`, menus, inline editors). A click on a link, button, input or other control inside a cell does not reach `onRowClick`; mark any other element with `data-no-row-click` to opt it out too.
+
+<Props for="DataTable" title="Group and reorder props" rows={[
+  { name: "groupBy", type: "(row: TData) => string", default: "undefined", description: "Rows with the same key share a collapsible `<tbody>`, in first-appearance order." },
+  { name: "groupLabel", type: "Snippet<[{ group: string; count: number }]>", default: "undefined", description: "Custom content of a group header button." },
+  { name: "onReorder", type: "(e: DataTableReorderEvent) => void", default: "undefined", description: "Shows a drag grip on every row and reports `{ id, from, to }` with `{ group, index }` positions. You apply the move to `data`." },
+]} />

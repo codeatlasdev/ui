@@ -18,3 +18,9 @@ Also accepts: `Omit<HTMLButtonAttributes, 'title' \| 'onselect' \| 'class' \| 't
 Forwards other attributes to `<button>`.
 
 Parts: `ca-citation`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-citation-font-size`: `0.85em`, font-size of `.ca-citation`
+
+Tokens: `--ca-citation-font-size`

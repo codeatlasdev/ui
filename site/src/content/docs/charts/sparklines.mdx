@@ -15,6 +15,10 @@ import BarsSrc from "~/demos/charts/sparklines/Bars.svelte?raw";
 import Live from "~/demos/charts/sparklines/Live.svelte";
 import LiveSrc from "~/demos/charts/sparklines/Live.svelte?raw";
 
+<Demo title="KPI cards with trend lines" src={KpiCardsSrc}><KpiCards client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Sparkline } from "@codeatlasdev/ui/charts";
@@ -25,7 +29,6 @@ import LiveSrc from "~/demos/charts/sparklines/Live.svelte?raw";
 
 A sparkline has no axes, legend or tooltip. `trend` picks the color: success for `up`, error for `down` and a neutral tone otherwise.
 
-<Demo title="KPI cards with trend lines" src={KpiCardsSrc}><KpiCards client:visible /></Demo>
 <Demo title="Table row sparklines" src={TableRowsSrc}><TableRows client:visible /></Demo>
 <Demo title="Bar sparklines" description="variant bar draws narrow columns instead of a line." src={BarsSrc}><Bars client:visible /></Demo>
 <Demo title="Live streaming micro charts" src={LiveSrc}><Live client:visible /></Demo>

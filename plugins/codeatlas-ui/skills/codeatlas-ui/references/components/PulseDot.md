@@ -23,7 +23,11 @@ Parts: `ca-pulse-dot`
 
 Internal (may change in any release): `ca-pulse-ring`
 
-Variables: `--ca-pulse-color` `--ca-pulse-dot-size` `--ca-pulse-duration`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-pulse-color`: `var(--ca-semantic-success)`, set on `.ca-pulse-dot`
+- `--ca-pulse-dot-size`: `0.625rem`, inline-size of `.ca-pulse-dot`
+- `--ca-pulse-duration`: `2s`, animation of `.ca-pulse-dot[data-pulse]::after`
 
 Data attributes: `data-pulse`, `data-status` (`error` `info` `neutral` `warning`)
 

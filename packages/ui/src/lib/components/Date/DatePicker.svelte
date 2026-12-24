@@ -1,5 +1,5 @@
 <script lang="ts" generics="V extends DateInput = DateValue">
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { CalendarDays } from '@lucide/svelte';
   import type { DateValue } from '@internationalized/date';
@@ -47,8 +47,8 @@
     open         = $bindable(false),
     minValue: min,
     maxValue: max,
-    locale       = 'pt-BR',
-    weekStartsOn = 1,
+    locale: localeProp,
+    weekStartsOn,
     granularity  = 'day',
     numberOfMonths = 1,
     isDateDisabled,
@@ -63,6 +63,9 @@
     class: className = '',
     ...rest
   }: Props = $props();
+
+  const activeLocale = useLocale();
+  const locale = $derived(localeProp ?? activeLocale());
 
   const id = uid('dp');
 

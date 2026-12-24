@@ -23,7 +23,14 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-vkb` `ca-vkb__key` `ca-vkb__row`
 
-Variables: `--ca-vkb-col` `--ca-vkb-columns` `--ca-vkb-gap` `--ca-vkb-key` `--ca-vkb-span`
+Variables: `--ca-vkb-columns`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-vkb-col`: `calc((var(--ca-vkb-key) - var(--ca-vkb-gap)) / 2)`, set on `.ca-vkb`
+- `--ca-vkb-gap`: `var(--ca-space-2)`, set on `.ca-vkb`
+- `--ca-vkb-key`: `56px`, set on `.ca-vkb`
+- `--ca-vkb-span`: `1`, grid-column of `.ca-vkb__key`
 
 Data attributes: `data-layout` (`numeric`), `data-size` (`lg` `xl`)
 

@@ -35,8 +35,14 @@ Parts: `ca-editable-list` `ca-editable-list__count` `ca-editable-list__empty` `c
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-editable-list-header-bg` `--ca-editable-list-max-height` `--ca-sticky-top`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-editable-list-header-bg`: `var(--ca-surface-base)`, background of `.ca-editable-list[data-scroll='page'] .ca-editable-list__header`
+- `--ca-editable-list-max-height`: `min(70dvh, 40rem)`, max-height of `.ca-editable-list[data-scroll='list'] .ca-editable-list__scroll`
+- `--ca-editable-list-search-basis`: `12rem`, flex of `.ca-editable-list__search`
+- `--ca-editable-list-search-max-width`: `20rem`, max-width of `.ca-editable-list__search`
+- `--ca-sticky-top`: `0px`, top of `.ca-editable-list[data-scroll='page'] .ca-editable-list__header`
 
 Data attributes: `data-scroll` (`list` `page`)
 
-Tokens: `--ca-editable-list-header-bg` `--ca-editable-list-max-height`
+Tokens: `--ca-editable-list-header-bg` `--ca-editable-list-max-height` `--ca-editable-list-search-basis` `--ca-editable-list-search-max-width`

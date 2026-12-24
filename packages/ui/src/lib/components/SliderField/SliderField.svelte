@@ -119,7 +119,7 @@
     }
 
     :global(.ca-slider-field__value) {
-      inline-size: 6.5rem;
+      inline-size: var(--ca-slider-field-value-width, 6.5rem);
       flex: none;
     }
 

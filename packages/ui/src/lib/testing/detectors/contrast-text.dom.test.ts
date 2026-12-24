@@ -46,6 +46,17 @@ const run = async (html: string) => {
 const grey = "color: rgb(182, 188, 198)";
 
 describe("contrast-text (#2416)", () => {
+	it("measures the text of a drawing against the box drawn under it", async () => {
+		const svg = (box: string, ink: string) =>
+			`<svg>${box}<text style="fill: ${ink}">5.2.0</text></svg>`;
+		expect(await run(svg(`<rect style="fill: rgb(20, 20, 20)"/>`, "#fff"))).toEqual([]);
+		expect((await run(svg(`<rect style="fill: rgb(20, 20, 20)"/>`, "#333")))[0]).toContain(
+			"#333333 on #141414"
+		);
+		expect(await run(svg(`<circle style="fill: rgb(20, 20, 20)"/>`, "#fff"))).toEqual([]);
+		expect(await run(svg(`<path style="fill: none"/>`, "#fff"))).toHaveLength(1);
+	});
+
 	it("reports grey text, with the ratio and both colours", async () => {
 		expect(await run(`<p style="${grey}">Riverside School</p>`)).toEqual([
 			'"Riverside School" is 1.90:1, under 4.5:1 (#b6bcc6 on #ffffff)',

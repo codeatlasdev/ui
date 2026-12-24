@@ -1,27 +1,26 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { explain } from "../../lib/rules/index.ts";
 import { observeRuntime } from "../../lib/testing/audit-runtime.ts";
 import { type Finding, observeShifts } from "../../lib/testing/detectors.ts";
-import { detectPage } from "../../lib/testing/detectors/page.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { holdScheme } from "../../lib/testing/scheme.ts";
 import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
 import { applyBaseline, readBaseline } from "./baseline.ts";
 import { type AuditBrowser, type AuditState, firstLine } from "./browser.ts";
-import { collapsedCheck } from "./collapsed.ts";
+import { closedInPage, unopenedNote } from "./closed.ts";
 import { describeInPage } from "./describe.ts";
 import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
 import { isBlank, scrollThrough, scrollTo, settle } from "./in-page.ts";
-import { judgePage, type OptInDetectorName } from "./judge.ts";
+import { explained, judgeVisit, type OptInDetectorName } from "./judge.ts";
 import { oneUnmeasured, sameLook } from "./notes.ts";
 import { openAuditBrowser } from "./open-browser.ts";
 import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
-import { tapCheck } from "./tap.ts";
+import { resolveTargets } from "./targets.ts";
 import {
 	type AuditFinding,
 	type AuditReport,
 	AuditSetupError,
+	type Closed,
 	type RouteReport,
 	type Scheme,
 	type VisitResult,
@@ -182,20 +181,13 @@ async function visit(
 
 		// 3. judge
 		try {
-			const detected = v.reflowOnly
-				? await detectPage(page, { only: ["reflow"], reflowWidth: o.reflow || DEFAULT_REFLOW })
-				: [
-						...(await judgePage(page, o, notes)),
-						...(await collapsedCheck(page)),
-						...(runtime?.findings() ?? []), // before the tap check: a request it stops is not the app's failure
-						...(o.tap ? await tapCheck(page, notes) : []),
-					];
+			const detected = await judgeVisit(page, { ...o, reflowOnly: v.reflowOnly }, notes, runtime);
 			const on = await page.evaluate(
 				describeInPage,
 				detected.map((d) => d.selector ?? "")
 			);
 			const findings = detected.map((d, i): AuditFinding => {
-				const f = explain(d);
+				const f = explained(d);
 				return {
 					...f,
 					...(on[i] ? { element: on[i] } : {}),
@@ -209,6 +201,7 @@ async function visit(
 				ok: true,
 				findings,
 				ignored: (await page.evaluate(ignoredInPage)) as IgnoredFinding[],
+				...(v.reflowOnly ? {} : { closed: (await page.evaluate(closedInPage)) as Closed }),
 				capture: { viewport: v.width, scheme: v.scheme, top, end },
 				notes,
 			};
@@ -250,21 +243,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 	// Read first: a baseline that is not one stops the run before a browser starts.
 	const baseline = baselineFile ? readBaseline(baselineFile) : null;
 
-	let base: URL;
-	try {
-		base = new URL(options.url);
-	} catch {
-		throw new AuditSetupError(`not a URL: ${options.url}`);
-	}
-	const targets = (options.routes?.length ? options.routes : [base.pathname + base.search]).map(
-		(route) => {
-			try {
-				return { route, url: new URL(route, base).href };
-			} catch {
-				throw new AuditSetupError(`not a route: ${route}`);
-			}
-		}
-	);
+	const { url, base, targets } = resolveTargets(options.url, options.routes);
 
 	const browser = await openAuditBrowser(options, log);
 	mkdirSync(out, { recursive: true });
@@ -307,6 +286,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 					captures: [],
 					notes: [],
 				};
+				const closed: Closed[] = [];
 				const plan: Pick<Visit, "width" | "reflowOnly">[] = [
 					...(reflow ? [{ width: reflow, reflowOnly: true }] : []),
 					...viewports.map((width) => ({ width, reflowOnly: false })),
@@ -328,11 +308,14 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 						}
 						r.findings.push(...res.findings);
 						r.captures.push(res.capture);
+						if (res.closed) closed.push(res.closed);
 						for (const i of res.ignored) addIgnored((r.ignored ??= []), i);
 						for (const n of res.notes) if (!r.notes.includes(n)) r.notes.push(n);
 					}
 				}
 				r.notes = oneUnmeasured(r.notes, sameLook(r.captures));
+				const unopened = unopenedNote(closed);
+				if (unopened) r.notes.push(unopened);
 				routes.push(r);
 				index++;
 			}
@@ -346,7 +329,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		.flatMap((r) => r.findings)
 		.sort((a, b) => rank[a.severity] - rank[b.severity]);
 	const report: AuditReport = {
-		url: options.url,
+		url,
 		viewports,
 		reflow: reflow || 0,
 		schemes,

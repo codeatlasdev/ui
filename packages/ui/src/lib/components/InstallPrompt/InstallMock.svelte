@@ -90,7 +90,7 @@
     }
     .ca-install-mock__list { display: grid; gap: var(--ca-space-1); padding: var(--ca-space-1); border-radius: var(--ca-radius-md); background: var(--ca-surface-raised); }
     .ca-install-mock__row { display: flex; align-items: center; gap: var(--ca-space-2); block-size: var(--ca-space-7); padding-inline: var(--ca-space-2); border-radius: var(--ca-radius-sm); }
-    .ca-install-mock__row:not(.ca-install-mock__row--hit) { background: var(--ca-action-hover); opacity: 0.6; }
+    .ca-install-mock__row:not(.ca-install-mock__row--hit) { background: var(--ca-action-hover); opacity: var(--ca-install-mock-row-hit-opacity, 0.6); }
     .ca-install-mock__row--hit { background: color-mix(in oklab, var(--ca-brand-main) 12%, transparent); }
     .ca-install-mock__row--hit .ca-install-mock__icon { box-shadow: none; background: none; }
     .ca-install-mock__line { block-size: var(--ca-space-2); inline-size: 40%; border-radius: var(--ca-radius-pill); background: var(--ca-outline-control); }

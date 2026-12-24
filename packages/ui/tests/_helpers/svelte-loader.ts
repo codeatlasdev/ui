@@ -23,7 +23,9 @@ export function registerSvelteLoader(generate: "client" | "server"): void {
 			build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => {
 				const source = await Bun.file(path).text();
 				const css = generate === "client" ? "injected" : undefined;
-				const { js } = compile(source, { filename: path, generate, css, dev: true });
+				// The site compiles its examples with `await` in markup (site/svelte.config.js); the package does not use it.
+				const experimental = { async: /[\\/]site[\\/]src[\\/]demos[\\/]/.test(path) };
+				const { js } = compile(source, { filename: path, generate, css, dev: true, experimental });
 				return { contents: js.code, loader: "js" };
 			});
 			build.onLoad({ filter: /\.svelte\.[jt]s$/ }, async ({ path }) => {

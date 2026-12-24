@@ -1,41 +1,47 @@
 <script lang="ts">
+  import { StatusChip, UserCell } from '@codeatlasdev/ui';
   import { DataTable, createCaColumnHelper } from '@codeatlasdev/ui/table';
+  import { renderComponent } from '@tanstack/svelte-table';
 
-  interface User {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    status: 'active' | 'inactive' | 'pending';
-  }
+  // Invoices of a small bike repair shop.
+  const STATUS = {
+    paid: { status: 'success', label: 'Paid' },
+    due: { status: 'warning', label: 'Due' },
+    late: { status: 'error', label: 'Overdue' },
+  } as const;
+  type Invoice = { customer: string; job: string; due: string; amount: number; status: keyof typeof STATUS };
 
-  const data: User[] = [
-    { id: 1, name: 'Ana Souza', email: 'ana@example.com', role: 'Admin', status: 'active' },
-    { id: 2, name: 'Bruno Lima', email: 'bruno@example.com', role: 'Developer', status: 'active' },
-    { id: 3, name: 'Carla Mendes', email: 'carla@example.com', role: 'Designer', status: 'inactive' },
-    { id: 4, name: 'Diego Ferreira', email: 'diego@example.com', role: 'Developer', status: 'active' },
-    { id: 5, name: 'Elena Castro', email: 'elena@example.com', role: 'Manager', status: 'pending' },
-    { id: 6, name: 'Felipe Rocha', email: 'felipe@example.com', role: 'Developer', status: 'active' },
-    { id: 7, name: 'Gabriela Nunes', email: 'gabi@example.com', role: 'Designer', status: 'active' },
-    { id: 8, name: 'Henrique Lopes', email: 'henrique@example.com', role: 'Admin', status: 'inactive' },
-    { id: 9, name: 'Isabela Torres', email: 'isa@example.com', role: 'Developer', status: 'active' },
-    { id: 10, name: 'Joao Almeida', email: 'joao@example.com', role: 'Manager', status: 'pending' },
-    { id: 11, name: 'Karina Bastos', email: 'karina@example.com', role: 'Developer', status: 'active' },
-    { id: 12, name: 'Lucas Carvalho', email: 'lucas@example.com', role: 'Designer', status: 'active' },
+  const data: Invoice[] = [
+    { customer: 'Priya Raman', job: 'Canvas pannier', due: '2026-03-02', amount: 89, status: 'paid' },
+    { customer: 'Marcus Bell', job: 'Full service', due: '2026-03-04', amount: 145, status: 'due' },
+    { customer: 'Inês Duarte', job: 'Rear wheel rebuild', due: '2026-02-20', amount: 212.5, status: 'late' },
+    { customer: 'Tom Okafor', job: 'Brake pads', due: '2026-03-09', amount: 64, status: 'due' },
+    { customer: 'Sofia Lindqvist', job: 'Cargo bike tune-up', due: '2026-02-27', amount: 180, status: 'paid' },
+    { customer: 'Daniel Moreau', job: 'Chain and cassette', due: '2026-02-18', amount: 118.4, status: 'late' },
   ];
 
-  const col = createCaColumnHelper<User>();
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+  const col = createCaColumnHelper<Invoice>();
   const columns = col.columns([
-    col.accessor('id', { header: 'ID', meta: { label: 'ID' } }),
-    col.accessor('name', { header: 'Name', meta: { label: 'Name' } }),
-    col.accessor('email', { header: 'Email', meta: { label: 'Email' } }),
-    col.accessor('role', { header: 'Role', meta: { label: 'Role' } }),
-    col.accessor('status', { header: 'Status', meta: { label: 'Status' } }),
+    col.accessor('customer', {
+      header: 'Customer',
+      meta: { mobile: 'title' },
+      cell: ({ row }) => renderComponent(UserCell, { name: row.original.customer, note: row.original.job, size: 'md' }),
+    }),
+    col.accessor('status', {
+      header: 'Status',
+      meta: { mobile: 'subtitle' },
+      cell: ({ row }) => renderComponent(StatusChip, { ...STATUS[row.original.status], role: 'none' }),
+    }),
+    col.accessor('due', { header: 'Due', meta: { align: 'end' }, cell: (c) => day.format(new Date(c.getValue())) }),
+    col.accessor('amount', { header: 'Amount', meta: { align: 'end' }, cell: (c) => money.format(c.getValue()) }),
   ]);
 </script>
 
 <div class="wrap"><DataTable {columns} {data} /></div>
 
 <style>
-  .wrap { width: 100%; min-width: 0; }
+  .wrap { width: 100%; min-width: 0; --ca-datatable-font-size: var(--ca-font-size-body1); }
 </style>

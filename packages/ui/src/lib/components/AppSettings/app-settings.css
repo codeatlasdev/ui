@@ -56,7 +56,7 @@
        Padding uses the global tokens.
     ─────────────────────────────────────────────────────────────── */
     .ca-app-settings__nav {
-      width: calc(var(--ca-space-unit) * 55);
+      width: var(--ca-app-settings-nav-size, calc(var(--ca-space-unit) * 55));
       flex-shrink: 0;
       padding: var(--ca-space-4) var(--ca-space-3);
       border-right: var(--ca-border-width) solid var(--ca-outline-subtle);
@@ -125,7 +125,7 @@
     .ca-app-settings__nav-icon {
       flex-shrink: 0;
       color: currentColor;
-      opacity: 0.75;
+      opacity: var(--ca-app-settings-nav-icon-opacity, 0.75);
     }
 
     /* The vertical list wraps a long label and the item grows (#1643); the strip below 900px keeps one line
@@ -144,7 +144,7 @@
       padding: var(--ca-border-width) var(--ca-space-1-5);
       border-radius: var(--ca-radius-pill);
       flex-shrink: 0;
-      line-height: 1.6;
+      line-height: var(--ca-line-height-prose);
     }
 
     /* ── Right-hand content ───────────────────────────────────────────

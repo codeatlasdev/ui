@@ -25,4 +25,10 @@ Parts: `ca-sortable` `ca-sortable__content` `ca-sortable__grip` `ca-sortable__me
 
 Internal (may change in any release): `ca-x-bare-button`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-sortable-row-opacity`: `0.5`, opacity of `.ca-sortable__row[data-dragging]`
+
 Data attributes: `data-dragging`, `data-variant` (`rows`)
+
+Tokens: `--ca-sortable-row-opacity`

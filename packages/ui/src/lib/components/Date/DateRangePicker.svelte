@@ -1,5 +1,5 @@
 <script lang="ts" generics="V extends DateInput = DateValue">
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { dateRangePicker } from '../../i18n/groups/dateRangePicker.js';
   import { CalendarRange } from '@lucide/svelte';
@@ -64,8 +64,8 @@
     open         = $bindable(false),
     minValue: min,
     maxValue: max,
-    locale       = 'pt-BR',
-    weekStartsOn = 1,
+    locale: localeProp,
+    weekStartsOn,
     numberOfMonths = 2,
     isDateDisabled,
     isDateUnavailable,
@@ -82,12 +82,12 @@
     class: className = '',
     ...rest
   }: Props = $props();
+  const activeLocale = useLocale();
+  const locale = $derived(localeProp ?? activeLocale());
 
   const id = uid('drp');
-
   let wrap = $state<HTMLElement | null>(null);
   let triggerEl = $state<HTMLElement | null>(null);
-
   const text = dateText(() => [value?.start, value?.end]);
   const range = $derived<DateRange>({ start: toDateValue(value?.start), end: toDateValue(value?.end) });
   const minValue = $derived(toDateValue(min));

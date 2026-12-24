@@ -12,8 +12,6 @@ import { BUILTIN_PRESETS } from "../../src/lib/theme/builtins.ts";
  */
 const ROOT = join(import.meta.dir, "../../../..");
 const OWNER = "packages/ui/src/lib/theme/builtins.ts";
-// A curated selection of six for the home page's frame, typed `satisfies readonly BuiltinPresetId[]`: it is not a copy of the set.
-const CURATED = new Set(["site/src/components/landing/showcase/ShowcaseFrame.svelte"]);
 
 function* sources(dir: string): Generator<string> {
 	for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -35,11 +33,7 @@ describe("built-in preset ids are named once (#654)", () => {
 		const hits: string[] = [];
 		for (const root of ["packages/ui/src", "packages/ui/scripts", "site/src"])
 			for (const f of sources(join(ROOT, root)))
-				if (
-					relPosix(ROOT, f) !== OWNER &&
-					!CURATED.has(relPosix(ROOT, f)) &&
-					quoted.test(readFileSync(f, "utf8"))
-				)
+				if (relPosix(ROOT, f) !== OWNER && quoted.test(readFileSync(f, "utf8")))
 					hits.push(relPosix(ROOT, f));
 		expect(hits.sort()).toEqual([]);
 	});

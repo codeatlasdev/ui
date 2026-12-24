@@ -49,7 +49,7 @@
 
     /* An open keyboard releases `--ca-bottom-nav-h` under a BottomNav; the top bar keeps its height (#2316). */
     :global(:root:has(.ca-bottom-nav[data-ca-keyboard])) .ca-app-bar {
-      height: calc(var(--ca-space-unit) * 14);
+      height: var(--ca-app-bar-size, calc(var(--ca-space-unit) * 14));
     }
 
     /* No transparency asked: an opaque fill (the blur layer is already off); forced colours: the system canvas. */

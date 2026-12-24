@@ -21,6 +21,38 @@ export function withContrast(color: string, bg: string, min = WCAG.AA_LARGE): st
 	return step < 0 ? "#000000" : "#ffffff";
 }
 
+// A calm ramp after the brand, as `[hue turn, lightness, chroma]`: the brand's hue and its opposite, told apart by
+// lightness, which a colour deficiency keeps. The first six come from a search; chart-colors.test.ts holds the gaps.
+const CALM_RAMP = {
+	light: [
+		[177, 0.37, 0.11],
+		[160, 0.64, 0.115],
+		[-21, 0.33, 0.11],
+		[160, 0.52, 0.115],
+		[2, 0.45, 0.115],
+		[0, 0.6, 0.02],
+		[180, 0.45, 0.03],
+	],
+	dark: [
+		[-11, 0.87, 0.115],
+		[160, 0.68, 0.105],
+		[191, 0.56, 0.115],
+		[160, 0.92, 0.065],
+		[187, 0.79, 0.115],
+		[180, 0.72, 0.03],
+		[0, 0.74, 0.08],
+	],
+} as const;
+
+/** Eight series colours from one brand colour, the brand first, each at 3:1 or more on `card`. All `#rrggbb`. */
+export function calmRamp(brand: string, card: string): string[] {
+	const { h } = hexToOklch(brand);
+	const slots = CALM_RAMP[hexToOklch(card).l < 0.5 ? "dark" : "light"];
+	return [brand, ...slots.map(([turn, L, c]) => hex(L, c, (h + turn + 360) % 360))].map((c) =>
+		withContrast(c, card)
+	);
+}
+
 /** Keys that mean "everything else": they all get the one gray (case and spacing ignored). */
 export const OTHER_KEYS: readonly string[] = [
 	"other",

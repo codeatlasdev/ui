@@ -28,6 +28,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-stage-tile` `ca-stage-tile__actions` `ca-stage-tile__bar` `ca-stage-tile__btn` `ca-stage-tile__live` `ca-stage-tile__media` `ca-stage-tile__name` `ca-stage-tile__ring`
 
-Variables: `--ca-stage-tile-bg` `--ca-stage-tile-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-stage-tile-bg`: `oklch(0 0 0)`, set on `.ca-stage-tile`
+- `--ca-stage-tile-fg`: `oklch(1 0 0)`, set on `.ca-stage-tile`
+- `--ca-stage-tile-live-tracking`: `0.04em`, letter-spacing of `.ca-stage-tile__live`
 
 Data attributes: `data-speaking`
+
+Tokens: `--ca-stage-tile-live-tracking`

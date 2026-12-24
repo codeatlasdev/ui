@@ -22,6 +22,8 @@ Forwards other attributes to `<input>`.
 
 Parts: `ca-search` `ca-search--expandable` `ca-search__clear` `ca-tf`
 
-Variables: `--ca-search-expanded-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-search-expanded-width`: `14rem`, inline-size of `.ca-search--expandable:has(.ca-tf)`
 
 Tokens: `--ca-search-expanded-width`

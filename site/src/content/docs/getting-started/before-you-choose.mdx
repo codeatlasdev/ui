@@ -1,0 +1,73 @@
+---
+title: Before you choose
+description: Tailwind, size, browsers, frameworks, licence and upgrades.
+group: Getting started
+order: 11
+---
+
+CodeAtlas UI is a free Svelte 5 component library, installed as a package. These are the questions to settle first. Facts were checked on 23 December 2026. For other libraries see [Compare](/docs/getting-started/compare/).
+
+## Do I need Tailwind? Does it work with it?
+
+You do not need it. The package ships its own CSS and has no Tailwind dependency.
+
+To use both, order your cascade layers after the library's. [The cascade part of Theming](/docs/getting-started/theming/#cascade-and-overriding-tokens) has the line to copy. No automated test in our repository builds an app with both, so try it early.
+
+## What does it weigh?
+
+The build fails when an entry grows past its limit. These are the limits, minified and gzipped, not measurements of your app.
+
+| What you import | Limit |
+|---|---|
+| `Button` alone | 3.3 kB |
+| `AppShellLayout` alone | 20.0 kB |
+| `styles/core.css`: base styles and one colour preset | 16.0 kB |
+| `styles/global.css`: every built-in preset | 19.0 kB |
+
+JavaScript limits leave out the Svelte runtime, which every Svelte app ships anyway (about 28.6 kB for a minimal component). Charts, tables and code blocks need their own libraries (ECharts, TanStack Table, Shiki). You pay for them only when you import them. See [Performance](/docs/getting-started/performance/) to load less CSS.
+
+## Which browsers work?
+
+| Browser | Oldest version |
+|---|---|
+| Chrome and Edge | 119 |
+| Firefox | 125 |
+| Safari, also on iPhone and iPad | 17.4 |
+
+We read these from the features in the package's code, using MDN's compatibility data. Menus and tooltips need the Popover API (Chrome 114, Firefox 125, Safari 17). Some overlay code needs `Promise.withResolvers` (Chrome 119, Safari 17.4). Code blocks switch colours with `light-dark()`, which needs Chrome 123 or Safari 17.5.
+
+These versions are derived, not tested. Our automated tests run without a browser. We check pages by hand in current Chromium and WebKit, the engine of Safari.
+
+## Which frameworks and versions?
+
+- Svelte 5.33 or later. There is no React or Vue version.
+- SvelteKit 2.12 or later, or SvelteKit 3.
+- Astro 5, 6 or 7, with Svelte islands.
+- Plain Vite, for a single page app.
+- Node 22.12 or later to build.
+
+[Installation](/docs/getting-started/installation/) has the steps.
+
+## Can I use one component?
+
+Yes. Import it from the package and your bundler leaves out the rest. You still add the library's stylesheet and theme setup once.
+
+## What is the licence?
+
+MIT. You can use it in commercial and closed source apps. Keep the licence notice. Third-party credits are in the `NOTICE` file.
+
+## What is supported?
+
+Bugs and requests go to [GitHub issues](https://github.com/codeatlasdev/ui/issues). Report security problems privately, to contato@codeatlas.com.br or through a GitHub advisory.
+
+We publish no paid support plan, no response time for bugs and no support window for older major versions.
+
+## How do upgrades work?
+
+Breaking changes come only in major versions. Each one is written down with its replacement. `codeatlas-ui migrate` rewrites what it can and reports the rest. A renamed API keeps working for one major and warns in development.
+
+Major versions have been frequent: 1.0 came out on 13 October 2026 and 5.0 on 4 December 2026. Pin the version and read [Upgrade between majors](/docs/getting-started/upgrading/) before you move.
+
+## Who makes it?
+
+[CodeAtlas](https://codeatlas.com.br), a software company in Brazil. The code is public on [GitHub](https://github.com/codeatlasdev/ui), and most commits come from one person.

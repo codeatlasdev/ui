@@ -211,7 +211,7 @@
       background: color-mix(in oklab, var(--ca-stage-tile-bg) 68%, transparent);
       color: var(--ca-stage-tile-fg);
       font-size: var(--ca-font-size-caption);
-      line-height: 1.4;
+      line-height: var(--ca-line-height-snug);
     }
     .ca-stage-tile__name {
       min-width: 0;
@@ -225,7 +225,7 @@
       background: var(--ca-semantic-error);
       color: var(--ca-semantic-error-contrast);
       font-weight: var(--ca-font-weight-bold);
-      letter-spacing: 0.04em;
+      letter-spacing: var(--ca-stage-tile-live-tracking, 0.04em);
     }
     @container (max-width: 120px) {
       .ca-stage-tile__bar { max-width: calc(100% - var(--ca-space-2)); inset-inline-start: var(--ca-space-1); inset-block-end: var(--ca-space-1); }

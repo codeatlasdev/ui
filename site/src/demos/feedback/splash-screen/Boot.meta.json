@@ -5,7 +5,8 @@
 		"`<SplashScreen {ready} minDuration={800} ondone={() => seen++}>` with a `logo` snippet holding `<strong class=\"mark\">Acme</strong>`",
 		"`start()` sets `ready = false`, bumps `boot` and sets `ready = true` after `1200` ms",
 		"Wrapped in `{#key boot}` and rendered only once `boot > 0`",
-		"A caption shows `Splash screens shown: {seen}`"
+		"A caption shows `Splash screens shown: {seen}`",
+		"The trigger sits in a `Card`"
 	],
 	"tags": ["splash-screen", "boot", "loading", "min-duration", "reduced-motion", "status"],
 	"shape": "wide",
@@ -21,7 +22,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Button", "SplashScreen"],
+		"components": ["Button", "Card", "SplashScreen"],
 		"aliases": ["boot screen", "loading screen", "app launch"],
 		"related": ["094", "101", "255"],
 		"a11y": {

@@ -19,4 +19,10 @@ Parts: `ca-spinner` `ca-spinner__arc` `ca-spinner__track`
 
 Internal (may change in any release): `ca-spin`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-spinner-duration`: `2s`, animation-duration of `.ca-spinner`
+
 Data attributes: `data-size` (`lg` `sm`)
+
+Tokens: `--ca-spinner-duration`

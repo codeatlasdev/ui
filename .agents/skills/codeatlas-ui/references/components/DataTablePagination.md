@@ -21,6 +21,20 @@ Parts: `ca-dt-pagination` `ca-dt-pagination__btn` `ca-dt-pagination__count` `ca-
 
 Internal (may change in any release): `ca-x-dt-pagination-pick`
 
-Variables: `--ca-datatable-page-btn-bg` `--ca-datatable-page-btn-size` `--ca-datatable-page-radius` `--ca-datatable-page-size-bg` `--ca-datatable-page-size-h` `--ca-datatable-page-size-w` `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-datatable-page-btn-bg`: `transparent`, background of `.ca-dt-pagination__btn`
+- `--ca-datatable-page-btn-size`: `var(--ca-space-7)`, width of `.ca-dt-pagination__btn`
+- `--ca-datatable-page-radius`: `var(--ca-radius-sm)`, border-radius of `.ca-dt-pagination__select`
+- `--ca-datatable-page-size-bg`: `var(--ca-field-bg)`, background of `.ca-dt-pagination__select`
+- `--ca-datatable-page-size-h`: `var(--ca-control-height-sm)`, height of `.ca-dt-pagination__select`
+- `--ca-datatable-page-size-w`: `auto`, width of `.ca-dt-pagination__select`
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-ring`: `var(--ca-edge-error)`, set on `[data-ca-field-ring='error']`
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-error)`, box-shadow of `[data-ca-field-ring='error']`
+- `--ca-x-field-focus-shadow`: `var(--ca-x-field-halo)`, box-shadow of `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `var(--ca-edge-error)`, border-color of `[data-ca-field-ring='error']`
 
 Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`open`)

@@ -30,4 +30,10 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-approval` `ca-approval__actions` `ca-approval__details` `ca-approval__failed` `ca-approval__head` `ca-approval__outcome` `ca-approval__reason` `ca-approval__summary`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-approval-details-min-width`: `5rem`, min-inline-size of `.ca-approval__details dt`
+
 Data attributes: `data-outcome` (`partial`)
+
+Tokens: `--ca-approval-details-min-width`

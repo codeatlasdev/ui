@@ -3,9 +3,9 @@
 	"use": "Transactional pages outside the app shell: accepting an invite, granting consent, a magic-link landing or a notice.",
 	"spec": [
 		"`<CenteredPage maxWidth=\"sm\" mainId={null}>` with a `brand` snippet holding `<strong>Acme</strong>`",
-		"`AuthCard` titled `Join Acme` (subtitle `Ana invited you to the Design workspace.`) or `Allow Notes to sign in?` with an Accept/Allow filled full-width Button and an outlined Close/Deny Button, chosen by `kind`",
+		"`AuthCard` titled `Join Acme` (subtitle `Ana invited you to the Design workspace.`) or `Allow Notes to sign in?` with a filled Accept/Allow button and an outlined one that opens or closes the full screen",
 		"A `SegmentedControl` (Invite, Consent) bound to `kind` under the card",
-		"Opened by an outlined small Button inside an overlay with `position: fixed;` and `inset: 0;`"
+		"`{#snippet page()}` is drawn in a `.window` box and, when opened, in an overlay with `position: fixed;` and `inset: 0;`"
 	],
 	"tags": ["centered-page", "invite", "oauth-consent", "notice", "landmark", "safe-area"],
 	"shape": "wide",

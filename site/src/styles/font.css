@@ -1,0 +1,20 @@
+@import "./theme-fonts.css";
+/* Arial with the measures of Host Grotesk (from the tables of both): the swap moves no line. */
+@font-face {
+	font-family: "Host Grotesk Fallback";
+	src: local("Arial");
+	font-weight: 300 550;
+	size-adjust: 105.66%;
+	ascent-override: 96.06%;
+	descent-override: 29.81%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "Host Grotesk Fallback";
+	src: local("Arial Bold");
+	font-weight: 551 800;
+	size-adjust: 97.61%;
+	ascent-override: 103.99%;
+	descent-override: 32.27%;
+	line-gap-override: 0%;
+}

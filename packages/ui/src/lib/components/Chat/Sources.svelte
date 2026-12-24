@@ -60,8 +60,8 @@
       flex: none;
       align-items: center;
       justify-content: center;
-      min-inline-size: 1.25rem;
-      block-size: 1.25rem;
+      min-inline-size: var(--ca-sources-n-size, 1.25rem);
+      block-size: var(--ca-sources-n-size, 1.25rem);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-action-selected);
       color: var(--ca-text-primary);

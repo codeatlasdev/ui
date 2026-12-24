@@ -83,7 +83,7 @@ export const screens = [
 	},
 	{
 		title: "Documentation site",
-		lead: "An API reference on the docs kit: sidebar, contents, code tabs and steps.",
+		lead: "An API reference built on the docs kit.",
 		pages: [{ title: "API docs", href: "/templates/docs/" }],
 	},
 ];

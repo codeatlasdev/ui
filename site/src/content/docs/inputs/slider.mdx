@@ -14,6 +14,10 @@ import StepDisabledSrc from "~/demos/inputs/slider/StepDisabled.svelte?raw";
 import Field from "~/demos/inputs/slider/Field.svelte";
 import FieldSrc from "~/demos/inputs/slider/Field.svelte?raw";
 
+<Demo title="Single value" description="Binds a plain number. Default range is 0 to 100." src={SingleSrc}><Single client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Slider } from "@codeatlasdev/ui";
@@ -27,7 +31,6 @@ import FieldSrc from "~/demos/inputs/slider/Field.svelte?raw";
 
 `value` and `values` are independent: bind one or the other. The bare slider has no visible label or value readout: pass `label` so assistive tech hears "Radius" instead of "Value 40", and use [SliderField](/docs/inputs/slider/#sliderfield) when you want the label and an editable number built in. Arrow keys move by `step`, Home and End jump to the bounds.
 
-<Demo title="Single value" description="Binds a plain number. Default range is 0 to 100." src={SingleSrc}><Single client:visible /></Demo>
 <Demo title="Range" description="Bind a [min, max] tuple to values for two thumbs." src={RangeSrc}><Range client:visible /></Demo>
 <Demo title="Step and disabled" description="step={10} snaps to increments of 10." src={StepDisabledSrc}><StepDisabled client:visible /></Demo>
 

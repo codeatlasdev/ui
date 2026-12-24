@@ -18,4 +18,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-map-controls` `ca-map-controls--bottom-left` `ca-map-controls--bottom-right` `ca-map-controls--top-left` `ca-map-controls--top-right` `ca-map-controls__needle`
 
-Variables: `--ca-map-bearing`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-map-bearing`: `0deg`, transform of `.ca-map-controls__needle`

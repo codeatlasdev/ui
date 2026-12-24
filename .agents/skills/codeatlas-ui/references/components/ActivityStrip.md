@@ -32,6 +32,16 @@ Parts: `ca-activity-strip` `ca-activity-strip__bar` `ca-activity-strip__bar--a` 
 
 Internal (may change in any release): `ca-strip-grow` `ca-x-strip-future` `ca-x-strip-target`
 
-Variables: `--ca-strip-a` `--ca-strip-at` `--ca-strip-axis` `--ca-strip-b` `--ca-strip-b-opacity` `--ca-strip-cols` `--ca-strip-h`
+Variables: `--ca-strip-at` `--ca-strip-cols` `--ca-strip-h`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-activity-strip-bar-duration`: `400ms`, animation of `.ca-activity-strip__bar`
+- `--ca-strip-a`: `var(--ca-brand-text)`, background of `.ca-activity-strip__bar--a`
+- `--ca-strip-axis`: `50`, inset of `.ca-activity-strip__plot::before`
+- `--ca-strip-b`: `var(--ca-brand-text)`, background of `.ca-activity-strip__bar--b`
+- `--ca-strip-b-opacity`: `0.5`, opacity of `.ca-activity-strip__bar--b`
 
 Data attributes: `data-active`, `data-before`
+
+Tokens: `--ca-activity-strip-bar-duration`

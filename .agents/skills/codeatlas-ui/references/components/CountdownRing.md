@@ -23,6 +23,16 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-countdown` `ca-countdown__arc` `ca-countdown__svg` `ca-countdown__text` `ca-countdown__track`
 
-Variables: `--ca-cd-color` `--ca-cd-fraction` `--ca-cd-size` `--ca-semantic-error-fg`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-cd-color`: `var(--ca-brand-text)`, set on `.ca-countdown`
+- `--ca-cd-fraction`: `1`, stroke-dashoffset of `.ca-countdown__arc`
+- `--ca-cd-size`: `56px`, inline-size of `.ca-countdown`
+- `--ca-countdown-arc-color-duration`: `150ms`, transition of `.ca-countdown__arc`
+- `--ca-countdown-arc-duration`: `250ms`, transition of `.ca-countdown__arc`
+- `--ca-countdown-text-leading`: `1.1`, line-height of `.ca-countdown__text`
+- `--ca-semantic-error-fg`: `var(--ca-semantic-error)`, --ca-cd-color of `.ca-countdown[data-urgent]`
 
 Data attributes: `data-state` (`expired`), `data-urgent`
+
+Tokens: `--ca-countdown-arc-color-duration` `--ca-countdown-arc-duration` `--ca-countdown-text-leading`

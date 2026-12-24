@@ -12,6 +12,10 @@ import FormErrorSrc from "~/demos/inputs/chip-group/FormError.svelte?raw";
 import MultipleSmall from "~/demos/inputs/chip-group/MultipleSmall.svelte";
 import MultipleSmallSrc from "~/demos/inputs/chip-group/MultipleSmall.svelte?raw";
 
+<Demo title="Wrapping chips" description="Five short options: two rows at 390px, one row of chips on desktop." src={WrapSrc}><Wrap client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ChipGroup } from "@codeatlasdev/ui";
@@ -39,7 +43,6 @@ The group is a real `radiogroup` of native radios. Tab enters on the selected ch
 
 Keyboard: there is no roving tabindex. Tab moves between the chips, and Space or Enter toggles the focused one. The arrows, Home and End only move the selection in single mode. Pair it with `size="sm"` for a dense row of 28px pills; on a coarse pointer the hit area still grows to 44px around each chip without making the row taller.
 
-<Demo title="Wrapping chips" description="Five short options: two rows at 390px, one row of chips on desktop." src={WrapSrc}><Wrap client:visible /></Demo>
 <Demo title="Required choice with error" description="Inside a native form: submit without a selection to see the alert." src={FormErrorSrc}><FormError client:visible /></Demo>
 
 <Demo title="Multiple, small" description="Combinable shortcuts: toggle any chip on or off; compact pills that keep a 44px touch target." src={MultipleSmallSrc}><MultipleSmall client:visible /></Demo>

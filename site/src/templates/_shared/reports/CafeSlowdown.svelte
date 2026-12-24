@@ -23,7 +23,7 @@
 <Card title="{names} buy {lost} kg less a month than in {MONTH_NAMES[from]}" headingLevel={2} gap="md">
   <ul>
     {#each slowing as row (row.cafe.id)}
-      <li><strong>{row.cafe.contact}</strong> at {row.cafe.name}: {row.months[from]} kg in {MONTH_NAMES[from]}, {row.months[LAST]} kg in August.</li>
+      <li><strong>{row.cafe.contact}</strong> at {row.cafe.name}: {row.months[from]} kg in {MONTH_NAMES[from]}, {row.months[LAST]} kg in {MONTH_NAMES[LAST]}.</li>
     {/each}
   </ul>
   <BarChart

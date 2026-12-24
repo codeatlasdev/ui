@@ -16,18 +16,12 @@
 		type Status,
 		STATUS_LABEL,
 		STATUSES,
-		type Term,
+		termHref,
+		TERMS,
 		type Trend,
 		TREND_LABEL,
 		TRENDS,
 	} from "~/data/atlas/atlas";
-
-	interface Props {
-		terms: readonly Term[];
-		/** `/atlas/<slug>/` of each term id. */
-		hrefs: Record<string, string>;
-	}
-	let { terms, hrefs }: Props = $props();
 
 	// The three scales are relative editorial judgements, so the filter is a coarse band, not a number.
 	const BANDS = {
@@ -63,7 +57,7 @@
 		expressiveness: BANDS[bands.expressiveness] as [number, number] | undefined,
 		density: BANDS[bands.density] as [number, number] | undefined,
 	});
-	const visible = $derived(filterTerms(terms, filters));
+	const visible = $derived(filterTerms(TERMS, filters));
 	const active = $derived(
 		[query.trim(), category, status, trend, standardization, ...Object.values(bands)].filter(
 			(v) => v && v !== "all" && v !== "any"
@@ -76,11 +70,11 @@
 			([value, label]) => ({ value, label: `${label} (${counts.get(value) ?? 0})` })
 		),
 	];
-	const categoryOptions = $derived(options(CATEGORIES, facetCounts(terms, "category")));
-	const statusOptions = $derived(options(STATUS_LABEL, facetCounts(terms, "status")));
-	const trendOptions = $derived(options(TREND_LABEL, facetCounts(terms, "trend")));
+	const categoryOptions = $derived(options(CATEGORIES, facetCounts(TERMS, "category")));
+	const statusOptions = $derived(options(STATUS_LABEL, facetCounts(TERMS, "status")));
+	const trendOptions = $derived(options(TREND_LABEL, facetCounts(TERMS, "trend")));
 	const standardizationOptions = $derived(
-		options(STANDARDIZATION_LABEL, facetCounts(terms, "standardization"))
+		options(STANDARDIZATION_LABEL, facetCounts(TERMS, "standardization"))
 	);
 
 	function reset() {
@@ -127,7 +121,7 @@
 			announced = true;
 			return;
 		}
-		announce(`${n} of ${terms.length} terms shown`);
+		announce(`${n} of ${TERMS.length} terms shown`);
 	});
 </script>
 
@@ -154,7 +148,7 @@
 			{/each}
 		</div>
 		<p class="atlas-browser__bar">
-			<span class="atlas-browser__count" data-testid="atlas-count">{visible.length} of {terms.length} terms</span>
+			<span class="atlas-browser__count" data-testid="atlas-count">{visible.length} of {TERMS.length} terms</span>
 			{#if active}<Button variant="ghost" size="sm" type="button" onclick={reset}>Clear {active} filter{active === 1 ? "" : "s"}</Button>{/if}
 		</p>
 	</form>
@@ -169,7 +163,7 @@
 						<span class="atlas-card__id">{t.id}</span>
 						{t.category}: {t.subcategory}
 					</p>
-					<h2 class="atlas-card__title"><a href={hrefs[t.id]}>{t.term}</a></h2>
+					<h2 class="atlas-card__title"><a href={termHref(t)}>{t.term}</a></h2>
 					<p class="atlas-card__def">{t.definition}</p>
 					<p class="atlas-card__foot">
 						<span>{STATUS_LABEL[t.status]}</span>

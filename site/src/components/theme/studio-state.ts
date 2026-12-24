@@ -13,6 +13,7 @@ import type {
 	SurfaceStyle,
 	ThemeOptions,
 } from "./engine";
+import { accentList, isHex, isPlain, num, oneOf, safeText, typeRoles } from "./studio-guards";
 
 /**
  * Ids of the built-in presets, derived from the package's one list. Imported from `theme/builtins` rather than the
@@ -76,6 +77,8 @@ export interface StudioState {
 	scheme: ColorScheme;
 	/** Surface material. */
 	surface: SurfaceStyle;
+	/** Told apart by tone instead of lines. Absent = the outlined look, which every link shared before it existed has. */
+	look?: "soft";
 	radius: number;
 	controlRadius: "xs" | "sm" | "md" | "lg" | "xl" | "pill";
 	density: Density;
@@ -109,9 +112,11 @@ export interface StudioState {
 	fieldBorder?: number;
 	/** `false`: an invalid field shows only its error border, no ring (`components.textField.errorRing`). */
 	fieldErrorRing?: boolean;
+	/** Chart colours after the brand, `#rrggbb`: series 2 and on, in both schemes. */
+	accents?: string[];
 }
 
-/** What a brand-new studio shows: the package default with a neutral blue brand. */
+/** The package default with a neutral blue brand: what a share link and a look are written against. */
 export const DEFAULT_STATE: StudioState = {
 	base: "default",
 	preset: STUDIO_PRESET,
@@ -141,6 +146,9 @@ export const DEFAULT_STATE: StudioState = {
 	iconStroke: 1.75,
 };
 
+/** What a brand-new studio shows: the look `init` writes for a new app. */
+export const FRESH_STATE: StudioState = { ...DEFAULT_STATE, look: "soft" };
+
 /**
  * The state of a bare design recipe, for pages that apply a recipe to the site ("Apply to site" on
  * a style page). It compiles to exactly `designStyle(id)`: the recipe's own `defaultStyle` is kept
@@ -161,12 +169,6 @@ export function stateFromRecipe(
 }
 
 export const clone = <T>(v: T): T => structuredClone(v);
-
-const HEX = /^#[0-9a-f]{6}$/i;
-export const isHex = (v: unknown): v is `#${string}` => typeof v === "string" && HEX.test(v);
-
-const isPlain = (v: unknown): v is Record<string, unknown> =>
-	typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Drop `undefined` and empty groups so printed code and share URLs carry only meaningful keys. */
 export function prune<T>(v: T): T | undefined {
@@ -198,6 +200,11 @@ export function toThemeOptions(s: StudioState): ThemeOptions {
 		...(s.brandDark ? { brand: s.brandDark as `#${string}` } : {}),
 		...roles(s.colors.dark),
 	};
+	if (s.accents?.length) {
+		const series = (brand: string) => [brand, ...(s.accents ?? [])] as `#${string}`[];
+		Object.assign(light, { series: series(s.brand) });
+		Object.assign(dark, { series: series(s.brandDark ?? s.brand) });
+	}
 	const t = (k: keyof StudioState) => (s[k] !== d[k] ? s[k] : undefined);
 	const options: ThemeOptions = {
 		...(custom
@@ -218,6 +225,7 @@ export function toThemeOptions(s: StudioState): ThemeOptions {
 		defaultPreset: s.preset,
 		defaultScheme: s.scheme,
 		defaultStyle: s.surface,
+		look: s.look,
 		radius: t("radius") as number | undefined,
 		controlRadius: t("controlRadius") as StudioState["controlRadius"] | undefined,
 		density: t("density") as Density | undefined,
@@ -318,13 +326,6 @@ const PAPERS = ["mesh", "plain", "grid", "dots", "lines"];
 const EASINGS = ["standard", "emphasized", "spring", "linear", "steps"];
 const DENSITIES = ["compact", "comfortable", "airy"];
 
-const num = (v: unknown, lo: number, hi: number) =>
-	typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
-const oneOf = (v: unknown, list: readonly string[]) => typeof v === "string" && list.includes(v);
-/** A value safe to print inside a CSS declaration or a string literal. */
-const safeText = (v: unknown, max = 200): v is string =>
-	typeof v === "string" && v.length <= max && !/[;{}<>\\`]/.test(v);
-
 function roleColors(v: unknown): RoleColors {
 	if (!isPlain(v)) return {};
 	const out: RoleColors = {};
@@ -375,6 +376,7 @@ export function sanitizeState(raw: unknown): StudioState {
 		s.colors = { light: roleColors(r.colors.light), dark: roleColors(r.colors.dark) };
 	if (oneOf(r.scheme, SCHEMES)) s.scheme = r.scheme as ColorScheme;
 	if (oneOf(r.surface, SURFACES)) s.surface = r.surface as SurfaceStyle;
+	if (r.look === "soft") s.look = "soft";
 	if (num(r.radius, 0, 3)) s.radius = r.radius as number;
 	if (oneOf(r.controlRadius, RADII))
 		s.controlRadius = r.controlRadius as StudioState["controlRadius"];
@@ -396,18 +398,7 @@ export function sanitizeState(raw: unknown): StudioState {
 		s.headingCase = r.headingCase as "none" | "uppercase";
 	if (oneOf(r.labelCase, ["none", "uppercase"])) s.labelCase = r.labelCase as "none" | "uppercase";
 	if (num(r.lineHeight, 1, 2.4)) s.lineHeight = r.lineHeight as number;
-	if (isPlain(r.type)) {
-		for (const role of ["title", "heading", "body", "label", "caption", "num"] as const) {
-			const spec = r.type[role];
-			if (!isPlain(spec)) continue;
-			const e: TypeRoleEdit = {};
-			if (safeText(spec.size, 16)) e.size = spec.size as string;
-			if (num(spec.leading, 0.8, 3)) e.leading = spec.leading as number;
-			if (safeText(spec.tracking, 16)) e.tracking = spec.tracking as string;
-			if (num(spec.weight, 1, 1000)) e.weight = spec.weight as number;
-			if (Object.keys(e).length) s.type[role] = e;
-		}
-	}
+	s.type = typeRoles(r.type);
 	if (num(r.motionScale, 0, 3)) s.motionScale = r.motionScale as number;
 	if (oneOf(r.motionEasing, EASINGS))
 		s.motionEasing = r.motionEasing as StudioState["motionEasing"];
@@ -422,6 +413,8 @@ export function sanitizeState(raw: unknown): StudioState {
 	if (num(r.controlHeight, 28, 56)) s.controlHeight = r.controlHeight as number;
 	if (num(r.fieldBorder, 0, 4)) s.fieldBorder = r.fieldBorder as number;
 	if (r.fieldErrorRing === false) s.fieldErrorRing = false;
+	const accents = accentList(r.accents);
+	if (accents) s.accents = accents;
 	return s;
 }
 
@@ -434,50 +427,4 @@ export function decodeState(code: string): StudioState | null {
 	} catch {
 		return null;
 	}
-}
-
-// ─── History ─────────────────────────────────────────────────────────────────
-
-export interface History {
-	past: StudioState[];
-	present: StudioState;
-	future: StudioState[];
-	/** Key of the last coalesced edit (`radius`, `brand`): same key within `COALESCE_MS` extends one step. */
-	key?: string;
-	at: number;
-}
-
-export const HISTORY_LIMIT = 100;
-export const COALESCE_MS = 600;
-
-export const createHistory = (present: StudioState): History => ({
-	past: [],
-	present,
-	future: [],
-	at: 0,
-});
-
-/** Commit `next`. Consecutive edits of the same `key` inside `COALESCE_MS` become one undo step. */
-export function commit(h: History, next: StudioState, key?: string, now = Date.now()): History {
-	if (JSON.stringify(next) === JSON.stringify(h.present)) return h;
-	const merge = key !== undefined && key === h.key && now - h.at < COALESCE_MS && h.past.length > 0;
-	return {
-		past: merge ? h.past : [...h.past, h.present].slice(-HISTORY_LIMIT),
-		present: next,
-		future: [],
-		key,
-		at: now,
-	};
-}
-
-export function undo(h: History): History {
-	const prev = h.past[h.past.length - 1];
-	if (!prev) return h;
-	return { past: h.past.slice(0, -1), present: prev, future: [h.present, ...h.future], at: 0 };
-}
-
-export function redo(h: History): History {
-	const [next, ...rest] = h.future;
-	if (!next) return h;
-	return { past: [...h.past, h.present], present: next, future: rest, at: 0 };
 }

@@ -2,8 +2,10 @@
 import { SimpleTable } from "@codeatlasdev/ui";
 import { TOPICS } from "@codeatlasdev/ui/rules";
 import { STRENGTH_LABEL } from "~/data/evidence/references";
+import { inlineMd } from "~/lib/inline-md";
+import { wrapLongCode } from "~/lib/wrap-long-code";
 
-// The registry of interface rules (packages/ui/src/lib/rules) as one table per topic. The strength column
+// The registry of interface rules (packages/ui/src/lib/rules) as one folded table per topic. The strength
 // is the rule's own: a standard, a platform guide, a study, a practitioner article or our own judgement.
 const RULE_STRENGTH = {
 	standard: "Standard",
@@ -15,25 +17,32 @@ const RULE_STRENGTH = {
 ---
 {TOPICS.map((t) => (
 	<section aria-labelledby={`rules-${t.id}`}>
-		<h3 id={`rules-${t.id}`}>{t.title}</h3>
-		<p>{t.summary}</p>
-		<SimpleTable responsive="cards">
-			<thead><tr><th>Rule</th><th>Check</th><th>Why</th><th>Fix</th><th>Strength</th><th>Checked by</th></tr></thead>
-			<tbody>
-				{t.rules.map((r) => (
-					<tr id={`rule-${r.id}`}>
-						<td data-label="Rule" data-cell="flow"><strong>{r.title}</strong><br /><code>{r.id}</code></td>
-						<td data-label="Check" data-cell={r.scope ? "flow" : undefined}>{r.check}{r.scope && <> <em>Applies: {r.scope}</em></>}</td>
-						<td data-label="Why">{r.why}</td>
-						<td data-label="Fix">{r.fix}</td>
-						<td data-label="Strength" data-cell={r.sources.length ? "flow" : undefined}>
-							{RULE_STRENGTH[r.strength]}, {r.severity === "error" ? "fails" : "warns"}
-							{r.sources.length > 0 && <>{" "}({r.sources.map((id, i) => <>{i > 0 && ", "}<a href={`#ref-${id}`}>{id}</a></>)})</>}
-						</td>
-						<td data-label="Checked by" data-cell={r.detector || r.lint ? "flow" : undefined}>{r.checkable}{r.detector && <><br /><code>{r.detector}</code></>}{r.lint && <><br /><code>{r.lint}</code></>}</td>
-					</tr>
-				))}
-			</tbody>
-		</SimpleTable>
+		<h3 id={`rules-${t.id}`} set:html={inlineMd(t.title)} />
+		<p set:html={inlineMd(t.summary)} />
+		<details class="fold">
+			<summary>{t.rules.length} {t.rules.length === 1 ? "rule" : "rules"}: <Fragment set:html={t.rules.map((r) => inlineMd(r.title)).join("; ")} /></summary>
+			<SimpleTable responsive="cards" class="rules-table">
+				<thead><tr><th>Rule</th><th>Check</th><th>Why and fix</th></tr></thead>
+				<tbody>
+					{t.rules.map((r) => (
+						<tr id={`rule-${r.id}`}>
+							<td data-label="Rule" data-cell="flow">
+								<strong set:html={inlineMd(r.title)} /><br /><code>{r.id}</code>
+								<p>
+									{RULE_STRENGTH[r.strength]}, {r.severity === "error" ? "fails" : "warns"}
+									{r.sources.length > 0 && <>{" "}({r.sources.map((id, i) => <>{i > 0 && ", "}<a href={`#ref-${id}`}>{id}</a></>)})</>}
+								</p>
+								<p>Checked by: {r.checkable}{r.detector && <> <code>{r.detector}</code></>}{r.lint && <> <code>{r.lint}</code></>}</p>
+							</td>
+							<td data-label="Check" data-cell="flow"><Fragment set:html={wrapLongCode(inlineMd(r.check))} />{r.scope && <> <em>Applies: <Fragment set:html={inlineMd(r.scope)} /></em></>}</td>
+							<td data-label="Why and fix" data-cell="flow">
+								<Fragment set:html={wrapLongCode(inlineMd(r.why))} />
+								<p><strong>Fix:</strong> <Fragment set:html={wrapLongCode(inlineMd(r.fix))} /></p>
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</SimpleTable>
+		</details>
 	</section>
 ))}

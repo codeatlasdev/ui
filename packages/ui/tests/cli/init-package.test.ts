@@ -9,6 +9,7 @@ afterAll(cleanTmp);
 
 const own = JSON.parse(readFileSync(join(import.meta.dir, "../../package.json"), "utf8"));
 const RANGE = `^${own.version}`;
+const ICONS = expect.stringMatching(/^\^?\d+\.\d+\.\d+/);
 const run = (pkg: object, files: Record<string, string> = {}) => {
 	const root = makeProject({ "package.json": JSON.stringify(pkg), ...files }, "ca-pkg-");
 	const once = () => {
@@ -32,7 +33,11 @@ describe("init adds the library the files it writes import (#2310)", () => {
 		it(`${name}: in dependencies, with the command to install it, once`, () => {
 			const app = run({ devDependencies }, { "pnpm-lock.yaml": "" });
 			expect(app.once()).toContain("pnpm install");
-			expect(app.pkg().dependencies).toEqual({ "@codeatlasdev/ui": RANGE });
+			// The recipes import the icons, and an isolated install does not expose the library's own copy (#2797).
+			expect(app.pkg().dependencies).toEqual({
+				"@codeatlasdev/ui": RANGE,
+				"@lucide/svelte": ICONS,
+			});
 			expect(app.once()).not.toContain("pnpm install");
 		});
 
@@ -49,12 +54,24 @@ describe("init adds the library the files it writes import (#2310)", () => {
 		}
 	});
 
+	it("does not move the icons package an app already has", () => {
+		const app = run({
+			devDependencies: {
+				...APPS.SvelteKit,
+				"@codeatlasdev/ui": "^5.0.0",
+				"@lucide/svelte": "^1.0.0",
+			},
+		});
+		expect(app.once()).not.toContain("is new in package.json");
+		expect(app.pkg().dependencies).toBeUndefined();
+	});
+
 	it("keeps the version and the place an app already has", () => {
 		const app = run({
 			devDependencies: { ...APPS.SvelteKit, "@codeatlasdev/ui": "workspace:*" },
 		});
 		app.once();
-		expect(app.pkg().dependencies).toBeUndefined();
+		expect(app.pkg().dependencies).toEqual({ "@lucide/svelte": ICONS });
 		expect(app.pkg().devDependencies["@codeatlasdev/ui"]).toBe("workspace:*");
 	});
 });

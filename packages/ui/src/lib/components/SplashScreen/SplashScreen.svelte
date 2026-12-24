@@ -171,7 +171,7 @@
       animation: ca-splash-in calc(var(--ca-duration-base) * var(--ca-motion-scale)) var(--ca-ease-standard);
     }
     .ca-splash__logo {
-      animation: ca-splash-pulse calc(1600ms * var(--ca-motion-scale)) ease-in-out infinite;
+      animation: ca-splash-pulse calc(var(--ca-splash-logo-duration, 1600ms) * var(--ca-motion-scale)) var(--ca-splash-logo-ease, ease-in-out) infinite;
     }
     .ca-splash[data-leaving] {
       pointer-events: none;

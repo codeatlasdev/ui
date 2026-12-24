@@ -69,7 +69,7 @@
       block-size: var(--ca-border-width-strong);
       overflow: hidden;
       border-radius: var(--ca-radius-pill);
-      animation: ca-reasoning-shimmer 1.6s linear infinite;
+      animation: ca-reasoning-shimmer var(--ca-reasoning-shimmer-duration, 1.6s) linear infinite;
       background: linear-gradient(90deg, transparent, var(--ca-brand-fill), transparent);
       inline-size: 40%;
     }

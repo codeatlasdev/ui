@@ -1,6 +1,6 @@
 <script lang="ts">
   // The signed-in person: who they are here and when the roastery may interrupt them.
-  import { AppForm, Avatar, Button, FormSection, Switch, TextField, toast } from '@codeatlasdev/ui';
+  import { AppForm, Avatar, Button, FormSection, PageShell, Switch, TextField, toast } from '@codeatlasdev/ui';
   import { untrack } from 'svelte';
   import { team } from '../torra/data/team';
 
@@ -28,7 +28,8 @@
   }
 </script>
 
-<AppForm title="My profile" description="{job} at Torra, {user.role.toLowerCase()} access.">
+<PageShell title="My profile" description="{job} at Torra, {user.role.toLowerCase()} access." width="reading">
+<AppForm embedded>
   <FormSection title="You" layout="stack">
     <Avatar alt={name || '?'} size="lg" />
     <TextField label="Name" bind:value={name} autocomplete="name" description="Printed on the roast log and on reminders you send." />
@@ -49,6 +50,7 @@
     <Button variant="filled" onclick={() => toast.success('Profile saved')}>Save changes</Button>
   {/snippet}
 </AppForm>
+</PageShell>
 
 <style>
   p { margin: 0 0 var(--ca-space-3); font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }

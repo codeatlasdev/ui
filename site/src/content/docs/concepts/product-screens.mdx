@@ -14,7 +14,7 @@ A product screen is a screen people return to many times a day to get work done:
 This page holds the **structure** rules. Target size, focus, motion and viewport units already have their own pages and are linked, not repeated: [Targets and focus](/docs/concepts/targets-and-focus/), [Motion that respects people](/docs/concepts/reduced-motion/), [Viewport-complete UX](/docs/concepts/viewport/) and [Appeal is not usability](/docs/concepts/appeal-and-usability/). How to run these checks on every screen before a release is on [Release audit](/docs/concepts/release-audit/).
 
 <Callout type="note" title="Where the numbers come from">
-  The budgets on this page (44px header, 15% dead area, 88px to first content) are **our own targets**, measured on one real application and tracked in [#1054](https://github.com/codeatlasdev/ui/issues/1054). No study backs the exact numbers. Where a source supports the *direction* of a rule, the claim says so; where it does not, the claim is labelled as our judgement. Products such as Linear are shown as **practice examples**, never as evidence.
+  The budgets on this page (44px header, 15% dead area, 88px to first content) are **our own targets**, measured on one real application and tracked in [issue](https://github.com/codeatlasdev/ui/issues/1054). No study backs the exact numbers. Where a source supports the *direction* of a rule, the claim says so; where it does not, the claim is labelled as our judgement. Products such as Linear are shown as **practice examples**, never as evidence.
 </Callout>
 
 ## Definition and vocabulary
@@ -42,7 +42,7 @@ Why: every pixel the header takes is a pixel the work does not get. In the appli
 
 How to measure: for each screen, read the left edge of the title, the left edge of the first content block, and the right edge of the last button on each header row from the live DOM; read the distance from the bottom of the top bar to the top of the first content block. Run it at 1440×900 and 390×844 with no filter active, and fail on any difference above 1px. Budgets we use: at most 88px to first content on list and board screens and 44px elsewhere at 1440×900, and at most 100px on a phone.
 
-Library: [PageShell](/docs/layout/page-shell/), [AppList](/docs/layout/list-page/), [Breadcrumb](/docs/navigation/breadcrumb/) and the open proposal for a compact one-row header and a measurable height budget, [#1044](https://github.com/codeatlasdev/ui/issues/1044). Page padding and rhythm: [#922](https://github.com/codeatlasdev/ui/issues/922).
+Library: [PageShell](/docs/layout/page-shell/), [AppList](/docs/layout/list-page/), [Breadcrumb](/docs/navigation/breadcrumb/) and the open proposal for a compact one-row header and a measurable height budget, [issue](https://github.com/codeatlasdev/ui/issues/1044). Page padding and rhythm: [issue](https://github.com/codeatlasdev/ui/issues/922).
 
 ## View and display options: one popover, remembered
 
@@ -64,7 +64,7 @@ Practice example: Linear puts layout, grouping, ordering and the displayed prope
 
 How to measure: change each option, reload and compare. Anything in the first group must survive a reload and a copied link in a new tab; anything in the second must survive a reload for the same user and not leak to another. A dot must appear on the trigger exactly when the stored value differs from the default.
 
-Library: [Popover](/docs/navigation/popover/), [Sheet](/docs/feedback/sheet/), [SegmentedControl](/docs/inputs/segmented-control/), [ChipGroup](/docs/inputs/chip-group/), [FilterGroup](/docs/inputs/filter-group/). Proposed and not shipped: a standard display-options popover with persistence and a "modified" indicator ([#1041](https://github.com/codeatlasdev/ui/issues/1041)) and screen state in the URL ([#1020](https://github.com/codeatlasdev/ui/issues/1020)).
+Library: [Popover](/docs/navigation/popover/), [Sheet](/docs/feedback/sheet/), [SegmentedControl](/docs/inputs/segmented-control/), [ChipGroup](/docs/inputs/chip-group/), [FilterGroup](/docs/inputs/filter-group/). Proposed and not shipped: a standard display-options popover with persistence and a "modified" indicator ([issue](https://github.com/codeatlasdev/ui/issues/1041)) and screen state in the URL ([issue](https://github.com/codeatlasdev/ui/issues/1020)).
 
 ## Density and spacing
 
@@ -74,7 +74,7 @@ Library: [Popover](/docs/navigation/popover/), [Sheet](/docs/feedback/sheet/), [
 
 How to measure: scan computed styles for padding or margin values outside the scale, for `box-shadow: inset` used as a border, for a bordered element inside a bordered element, and for font sizes or weights outside the set. Report counts per screen.
 
-Related: [Appeal is not usability](/docs/concepts/appeal-and-usability/) for what visual polish does and does not tell you, and [#922](https://github.com/codeatlasdev/ui/issues/922) for the layout principles.
+Related: [Appeal is not usability](/docs/concepts/appeal-and-usability/) for what visual polish does and does not tell you, and [issue](https://github.com/codeatlasdev/ui/issues/922) for the layout principles.
 
 ## The dead-area budget
 
@@ -101,7 +101,7 @@ A layout designed for a narrow viewport and stretched to a wide one disperses it
 
 How to measure: rasterize the working area into 8px cells; mark a cell occupied when text, a control, an image or media, a separator, or a painted surface (a background or a border) covers it; ignore wrappers that paint nothing; then find the largest rectangle with no occupied cell using the histogram method for the largest rectangle in a binary matrix, and report it as a percentage of the area below the top bar. Run it at 1440 and 1920, light and dark, on every route, with data in it. In our run the largest empty rectangle on the screens that were short dropped from 42–67% to 3–14% at 1440. At 1920, screens with little real data (one user, four loss reasons) stayed above the budget: those need more data or more purpose, not more padding.
 
-Library: [PageShell](/docs/layout/page-shell/), [AppForm and AppSettings](/docs/layout/list-page/), [MasterDetail](/docs/layout/master-detail/), [ResizablePanels](/docs/layout/resizable-panels/). Proposed: an `aside` layout with a container breakpoint on every page frame ([#1055](https://github.com/codeatlasdev/ui/issues/1055)), a master/detail with stable columns ([#1021](https://github.com/codeatlasdev/ui/issues/1021)), a properties panel ([#1053](https://github.com/codeatlasdev/ui/issues/1053)) and resizable panels with a pixel minimum ([#996](https://github.com/codeatlasdev/ui/issues/996)).
+Library: [PageShell](/docs/layout/page-shell/), [AppForm and AppSettings](/docs/layout/list-page/), [MasterDetail](/docs/layout/master-detail/), [ResizablePanels](/docs/layout/resizable-panels/). Proposed: an `aside` layout with a container breakpoint on every page frame ([issue](https://github.com/codeatlasdev/ui/issues/1055)), a master/detail with stable columns ([issue](https://github.com/codeatlasdev/ui/issues/1021)), a properties panel ([issue](https://github.com/codeatlasdev/ui/issues/1053)) and resizable panels with a pixel minimum ([issue](https://github.com/codeatlasdev/ui/issues/996)).
 
 ## Lists that fit
 
@@ -119,7 +119,7 @@ Tooltips disappear, so directly actionable information, such as the requirement 
 
 How to measure: render the same card with 0, 2 and 5 tags and read its height and how many tags are visible; the height must be equal for 2 and 5 and the "+N" must equal the hidden count. Render a segmented control at 360px and fail if any label is clipped (its scroll width exceeds its client width without an ellipsis). Walk every element whose scroll width exceeds its client width and fail those that have no title, tooltip or expansion.
 
-Library: [Chip and ChipGroup](/docs/inputs/chip-group/), [Tooltip](/docs/display/tooltip/), [SegmentedControl](/docs/inputs/segmented-control/), [Stepper](/docs/navigation/stepper/), [RecordList](/docs/layout/record-list/). Open: a segmented control that does not fit ([#1051](https://github.com/codeatlasdev/ui/issues/1051)) and a compact stepper for six steps in 360px ([#1050](https://github.com/codeatlasdev/ui/issues/1050)).
+Library: [Chip and ChipGroup](/docs/inputs/chip-group/), [Tooltip](/docs/display/tooltip/), [SegmentedControl](/docs/inputs/segmented-control/), [Stepper](/docs/navigation/stepper/), [RecordList](/docs/layout/record-list/). Open: a segmented control that does not fit ([issue](https://github.com/codeatlasdev/ui/issues/1051)) and a compact stepper for six steps in 360px ([issue](https://github.com/codeatlasdev/ui/issues/1050)).
 
 ## Editable lists
 
@@ -133,7 +133,7 @@ Anything that works by dragging must also be achievable with a single pointer wi
 
 How to measure: render the list with 100 rows and check the row height is 44px, that no two boxes inside a row intersect, that the add action stays in view after scrolling the list to the end, that the order can be changed with the keyboard only, and that "Move to position…" exists whenever the handle does.
 
-Library: [SortableList](/docs/layout/sortable-list/), [VirtualList](/docs/display/virtual-list/), [Dialog](/docs/feedback/dialog/), [Sheet](/docs/feedback/sheet/). Proposed: an editable list at scale ([#1052](https://github.com/codeatlasdev/ui/issues/1052)). Drag target size and focus rules are on [Targets and focus](/docs/concepts/targets-and-focus/).
+Library: [SortableList](/docs/layout/sortable-list/), [VirtualList](/docs/display/virtual-list/), [Dialog](/docs/feedback/dialog/), [Sheet](/docs/feedback/sheet/). Proposed: an editable list at scale ([issue](https://github.com/codeatlasdev/ui/issues/1052)). Drag target size and focus rules are on [Targets and focus](/docs/concepts/targets-and-focus/).
 
 ## Mobile
 
@@ -178,7 +178,7 @@ Library: [BottomNav and the app shell](/docs/layout/app-shell/), [MobilePane](/d
 
 How to measure: read the canvas height divided by the viewport height at 1280×800, 1440×900 and 1920×1080. In our editor it went from 64–73% to 87–90%. Also check that every canvas action has a keyboard route (pan, zoom, fit, delete, undo and redo) and that text inside blocks is at least 13px.
 
-Library: [ResizablePanels](/docs/layout/resizable-panels/), [Tooltip](/docs/display/tooltip/), [Toolbar](/docs/inputs/toolbar/). Proposed: a focus layout for editors ([#1047](https://github.com/codeatlasdev/ui/issues/1047)) and a flow canvas with routed edges ([#1048](https://github.com/codeatlasdev/ui/issues/1048)). Drag alternatives for nodes follow the same single-pointer rule as lists.
+Library: [ResizablePanels](/docs/layout/resizable-panels/), [Tooltip](/docs/display/tooltip/), [Toolbar](/docs/inputs/toolbar/). Proposed: a focus layout for editors ([issue](https://github.com/codeatlasdev/ui/issues/1047)) and a flow canvas with routed edges ([issue](https://github.com/codeatlasdev/ui/issues/1048)). Drag alternatives for nodes follow the same single-pointer rule as lists.
 
 ## Optimistic mutations and honest empty states
 
@@ -204,7 +204,7 @@ A totally empty panel leaves people unsure whether the system is working, still 
 **An empty state is one sentence and the next action.** It says whether the list is empty because nothing exists yet, because a filter removed everything, or because loading failed, and each case has its own sentence and action. Never several "nobody here" cards in a row: group them into one line. A drop target in an empty board column shows its instruction only **during the drag**, never as permanent text. Permanent help that would fit in a tooltip is removed.
 </Claim>
 
-Library: [Skeleton](/docs/feedback/skeleton/), [LoadingBoundary](/docs/navigation/loading-boundary/), [Toast](/docs/feedback/toast/), [EmptyState](/docs/layout/empty-state/), [Kanban](/docs/display/kanban/). Open: empty states inside collections ([#992](https://github.com/codeatlasdev/ui/issues/992)). Reduced-motion handling of skeletons and entrances: [Motion that respects people](/docs/concepts/reduced-motion/).
+Library: [Skeleton](/docs/feedback/skeleton/), [LoadingBoundary](/docs/navigation/loading-boundary/), [Toast](/docs/feedback/toast/), [EmptyState](/docs/layout/empty-state/), [Kanban](/docs/display/kanban/). Open: empty states inside collections ([issue](https://github.com/codeatlasdev/ui/issues/992)). Reduced-motion handling of skeletons and entrances: [Motion that respects people](/docs/concepts/reduced-motion/).
 
 ## Anti-patterns
 
@@ -252,7 +252,7 @@ A canvas editor is a focus-mode page: one thin bar, an icon rail and at least 85
 - The measured before and after numbers come from one CRM on one version of this library, with its own data. Screens with little real data stay above the dead-area budget at 1920 wide, which is a data problem as much as a layout one.
 - Apple, Material and NN/G sources are platform guidance and practitioner articles; they support the direction of a rule (one popover at a time, sheets are dismissible, empty states need a pathway), not a size or a threshold.
 - Linear is cited as a practice example of one product. It is not evidence that its pattern performs better.
-- Several of the components named as proposals (display options, URL state, properties panel, editable list, focus layout) are open issues on [#1054](https://github.com/codeatlasdev/ui/issues/1054) and are not shipped; check the component pages before relying on a name.
+- Several of the components named as proposals (display options, URL state, properties panel, editable list, focus layout) are open issues on [issue](https://github.com/codeatlasdev/ui/issues/1054) and are not shipped; check the component pages before relying on a name.
 - The dead-area probe counts painted surfaces as occupied, so a large empty card looks full. It finds layout gaps, not poor content.
 </Limits>
 

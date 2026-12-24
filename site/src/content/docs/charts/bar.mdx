@@ -15,6 +15,10 @@ import StackedSrc from "~/demos/charts/bar/Stacked.svelte?raw";
 import Toggle from "~/demos/charts/bar/Toggle.svelte";
 import ToggleSrc from "~/demos/charts/bar/Toggle.svelte?raw";
 
+<Demo title="Vertical bars" src={VerticalSrc}><Vertical client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { BarChart } from "@codeatlasdev/ui/charts";
@@ -39,7 +43,6 @@ One chart mixes bars and lines: each series sets its own `type`, `stack`, `axis`
 />
 ```
 
-<Demo title="Vertical bars" src={VerticalSrc}><Vertical client:visible /></Demo>
 <Demo title="Horizontal bars" description="Good for long category names and rankings." src={HorizontalSrc}><Horizontal client:visible /></Demo>
 <Demo title="Stacked bars" src={StackedSrc}><Stacked client:visible /></Demo>
 <Demo title="Grouped and stacked" description="Toggling stacked animates between both layouts." src={ToggleSrc}><Toggle client:visible /></Demo>

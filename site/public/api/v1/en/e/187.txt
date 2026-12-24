@@ -1,13 +1,13 @@
 <!-- @codeatlasdev/ui demo #187 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/page-shell#dashboard-page -->
 Element: #187 Dashboard page (layout/page-shell)
-What it shows: A page shell inside a flush card with a title, description, New report action, four KPI cards and a placeholder card.
+What it shows: A page shell inside a flush card with a title, description, New report action, four KPI cards and a card of recent orders.
 When to use: Dashboard pages with a header, a primary action, headline metrics and a content area.
 Spec:
 - `<Card flush full>` wraps `<PageShell title="Dashboard" description="Overview of this month">`
 - `{#snippet actions()}<Button variant="filled" size="sm">New report</Button>{/snippet}`
 - `<Stack gap="6">` holds a `KpiGrid` and a `<Card full>`
 - `KpiGrid` has 4 `KpiCard` items: Revenue `$118k`, Users `24.8k`, Growth `34%`, Uptime `99.9%`
-- Placeholder card text is Chart or data table goes here
+- The last card lists three orders with their totals
 Tags: page-shell, dashboard, kpi-grid, card, actions, header
 Needs: @codeatlasdev/ui@5.2.0
 Components: PageShell, KpiCard, KpiGrid, Card, Stack, Button
@@ -31,21 +31,17 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/page-shell#dashboard-page
       </KpiGrid>
 
       <Card full>
-        <p class="placeholder">Chart or data table goes here</p>
+        <ul class="orders">
+          <li><span>Priya Raman · Canvas pannier</span><span>$89.00</span></li>
+          <li><span>Marcus Bell · Full service</span><span>$145.00</span></li>
+          <li><span>Inês Duarte · Wheel rebuild</span><span>$212.50</span></li>
+        </ul>
       </Card>
     </Stack>
   </PageShell>
 </Card>
 
 <style>
-  .placeholder {
-    --placeholder-height: 120px;
-    margin: 0;
-    height: var(--placeholder-height);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ca-text-hint);
-    font-size: var(--ca-font-size-body2);
-  }
+  .orders { margin: 0; padding: 0; list-style: none; font-size: var(--ca-font-size-body2); }
+  .orders li { display: flex; justify-content: space-between; gap: var(--ca-space-4); padding-block: var(--ca-space-2); }
 </style>

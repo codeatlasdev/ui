@@ -13,6 +13,10 @@ import AppSettingsDemoSrc from "~/demos/layout/list-page/AppSettingsDemo.svelte?
 import PageShellDemo from "~/demos/layout/list-page/PageShellDemo.svelte";
 import PageShellDemoSrc from "~/demos/layout/list-page/PageShellDemo.svelte?raw";
 
+<Demo title="AppList" description="Pass data and the layout handles search, filters and pagination." src={AppListDemoSrc}><AppListDemo client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { AppList, AppForm, AppSettings, PageShell } from "@codeatlasdev/ui";
@@ -21,7 +25,6 @@ import PageShellDemoSrc from "~/demos/layout/list-page/PageShellDemo.svelte?raw"
 
 These layouts fill the content area of the [app shell](/docs/layout/app-shell/) and manage their own scrolling, so give them a parent with a fixed or flexible height. AppForm has its own page, see [AppForm](/docs/layout/form-page/).
 
-<Demo title="AppList" description="Pass data and the layout handles search, filters and pagination." src={AppListDemoSrc}><AppListDemo client:visible /></Demo>
 <Demo title="AppSettings" description="Side navigation plus content. The active tab is managed internally." src={AppSettingsDemoSrc}><AppSettingsDemo client:visible /></Demo>
 <Demo title="PageShell" description="A scrollable container for dashboards and non-CRUD pages." src={PageShellDemoSrc}><PageShellDemo /></Demo>
 
@@ -30,7 +33,7 @@ These layouts fill the content area of the [app shell](/docs/layout/app-shell/) 
   { name: "description", type: "string", description: "Subtitle. Derived from the list count when omitted in data mode." },
   { name: "data", type: "T[]", description: "Full dataset. When set, AppList manages search, filters and pagination." },
   { name: "searchKeys", type: "(keyof T)[]", description: "Fields included in text search, which ignores case and accents: \"joao\" finds \"João\" and \"ação\" finds \"Acao\". Defaults to every string and number field of the row; booleans, `Date` objects and nested objects are not searched." },
-  { name: "search", type: "'field' | 'expand'", default: "'field'", description: "`expand`: the search is one icon button on the toolbar that opens into the field (also with \"/\" from anywhere outside a field) and closes on Escape while empty, so the toolbar keeps one line (#1044)." },
+  { name: "search", type: "'field' | 'expand'", default: "'field'", description: "`expand`: the search is one icon button on the toolbar that opens into the field (also with \"/\" from anywhere outside a field) and closes on Escape while empty, so the toolbar keeps one line." },
   { name: "perPage", type: "number", default: "20", description: "Rows per page." },
   { name: "idKey", type: "keyof T", default: "'id'", description: "Row identifier field." },
   { name: "searchPlaceholder", type: "string", description: "Placeholder of the search input." },
@@ -60,9 +63,9 @@ These layouts fill the content area of the [app shell](/docs/layout/app-shell/) 
   { name: "aside", type: "Snippet", description: "Companion column rendered as `<aside>`: beside the content (sticky at the top, `asideWidth` wide) on a 1280px page, after the content below that." },
   { name: "asideLabel", type: "string", default: "'Page sidebar'", description: "Accessible name of the `<aside>` landmark (localized default)." },
   { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside column, any CSS length." },
-  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem (#1055). `asideWidth` wins." },
+  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem. `asideWidth` wins." },
   { name: "stickyOffset", type: "string", default: "undefined", description: "Sticks the aside this far from the top (under a fixed bar; `0` inside the page's own scroller) and bounds it to the screen: a taller aside scrolls inside." },
-  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once (#1831)." },
+  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once." },
   { name: "children", type: "Snippet<[string]>", description: "Content. Receives the active tab value." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

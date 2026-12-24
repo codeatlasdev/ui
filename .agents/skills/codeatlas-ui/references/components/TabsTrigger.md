@@ -21,7 +21,18 @@ Forwards other attributes to `<button>`.
 
 Parts: `ca-tabs-trigger` `ca-tabs-trigger__count` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
 
-Variables: `--ca-calm` `--ca-tabs-active-bg` `--ca-tabs-active-fg` `--ca-tabs-active-shadow` `--ca-tabs-brand` `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, background of `.ca-tabs-trigger[data-state='active']`
+- `--ca-tabs-active-bg`: `color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-overlay))`, background of `.ca-tabs-trigger[data-state='active']`
+- `--ca-tabs-active-fg`: `color-mix(in oklab, var(--ca-brand-contrast) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary))`, color of `.ca-tabs-trigger[data-state='active']`
+- `--ca-tabs-active-shadow`: `inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control))`, box-shadow of `.ca-tabs-trigger[data-state='active']`
+- `--ca-tabs-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-tabs-trigger[data-state='active']`
+- `--ca-tabs-trigger-font-size`: `var(--ca-font-size-body2)`, font-size of `.ca-tabs-trigger`
+- `--ca-tabs-trigger-height`: `var(--ca-control-height-sm)`, min-height of `.ca-tabs-trigger`
+- `--ca-tabs-trigger-line-height`: `inherit`, line-height of `.ca-tabs-trigger`
+- `--ca-tabs-trigger-padding-x`: `var(--ca-space-3-5)`, padding of `.ca-tabs-trigger`
+- `--ca-tabs-trigger-radius`: `var(--ca-radius-pill)`, border-radius of `.ca-tabs-trigger`
 
 Data attributes: `data-brand`, `data-ca-markers`, `data-state` (`active`), `data-variant` (`line`)
 

@@ -1,13 +1,20 @@
 // What one audit visit runs on the page (split from engine.ts): every detector of `detect` but the tap pass (its own
 // step), the detectors of `detectPage` but reflow (a visit of its own) and `part-override` without `parts.json`, and
-// the opt-in detectors `--detectors` names (#2122, #2126). The craft detectors and the two measures of emptiness all run.
+// `painted-over` and the other opt-in detectors `--detectors` names (#2122, #2126). The craft detectors and the two measures of emptiness all run.
+import { explain, findingFrom, getRule, type Rule } from "../../lib/rules/index.ts";
 import { measureEmptiness } from "../../lib/testing/alive.ts";
+import type { RuntimeObserver } from "../../lib/testing/audit-runtime.ts";
 import { DETECTORS, detect, type Finding } from "../../lib/testing/detectors.ts";
 import { detectCraft } from "../../lib/testing/detectors/craft.ts";
 import { detectOptIn, type OptInDetectorName } from "../../lib/testing/detectors/opt-in.ts";
 import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
+import { stylesheetInPage } from "../../lib/testing/detectors/stylesheet.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
+import { REFLOW_WIDTH } from "../../lib/testing/viewports.ts";
+import type { AuditBrowserPage } from "./browser.ts";
+import { collapsedCheck } from "./collapsed.ts";
 import { unmeasuredNote } from "./notes.ts";
+import { tapCheck } from "./tap.ts";
 
 export type { OptInDetectorName };
 
@@ -20,11 +27,15 @@ const NO_TAP = DETECTORS.filter((d) => d !== "focus-after-tap");
 export const visitPageDetectors = (o: { parts?: PartsData }) =>
 	PAGE_DETECTORS.filter((d) => d !== "reflow" && (d !== "part-override" || !!o.parts));
 
+/** The one finding of a page whose components came without the global stylesheet, else nothing. */
+const unstyled = async (page: PageLike) =>
+	((await page.evaluate(stylesheetInPage)) as Finding[] | undefined) ?? [];
+
 /**
  * Every finding of `detect`, `detectCraft`, `detectPage` and the named opt-in detectors on the page as it is. What
  * could not be measured goes to `notes`.
  */
-export async function judgePage(
+async function judgePage(
 	page: PageLike,
 	o: { parts?: PartsData; detectors?: readonly OptInDetectorName[] },
 	notes: string[]
@@ -34,9 +45,40 @@ export async function judgePage(
 		...(await detectCraft(page)),
 		...(await measureEmptiness(page)),
 		...(await detectPage(page, { only: visitPageDetectors(o), parts: o.parts })),
-		...(o.detectors?.length ? await detectOptIn(page, { only: o.detectors }) : []),
+		// `painted-over` runs on every visit: text drawn over text or a button is broken on any page (#2803).
+		...(await detectOptIn(page, { only: ["painted-over", ...(o.detectors ?? [])] })),
 	];
 	const unmeasured = Number(await page.evaluate(unmeasuredInPage));
 	if (unmeasured > 0) notes.push(unmeasuredNote(unmeasured));
 	return found;
 }
+
+/** Every finding of one visit. */
+export async function judgeVisit(
+	page: AuditBrowserPage,
+	o: Parameters<typeof judgePage>[1] & {
+		reflow?: number | false;
+		reflowOnly: boolean;
+		tap?: boolean;
+	},
+	notes: string[],
+	runtime: Pick<RuntimeObserver, "findings"> | null
+): Promise<Finding[]> {
+	// Without the global stylesheet every layout finding follows from that one: it is said alone, with the errors of the code.
+	const bare = await unstyled(page);
+	if (bare.length) return [...bare, ...(runtime?.findings() ?? [])];
+	if (o.reflowOnly)
+		return detectPage(page, { only: ["reflow"], reflowWidth: o.reflow || REFLOW_WIDTH });
+	return [
+		...(await judgePage(page, o, notes)),
+		...(await collapsedCheck(page)),
+		...(runtime?.findings() ?? []), // before the tap check: a request it stops is not the app's failure
+		...(o.tap ? await tapCheck(page, notes) : []),
+	];
+}
+
+/** A finding with its rule. `global-stylesheet` is no measured rule: only the audit reports it, so no browser bundle carries its text. */
+export const explained = (d: Finding) =>
+	d.detector === "global-stylesheet"
+		? findingFrom(getRule(d.detector) as Rule, d.message, { selector: d.selector })
+		: explain(d);

@@ -27,4 +27,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-diff-bars`
 
-Variables: `--ca-strip-a` `--ca-strip-b` `--ca-strip-b-opacity`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-strip-a`: `var(--ca-semantic-success)`, set on `.ca-diff-bars`
+- `--ca-strip-b`: `var(--ca-semantic-error)`, set on `.ca-diff-bars`
+- `--ca-strip-b-opacity`: `1`, set on `.ca-diff-bars`

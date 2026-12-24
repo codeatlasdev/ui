@@ -1,10 +1,10 @@
 <!-- @codeatlasdev/ui demo #059 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/inputs/theme-toggle#basic -->
 Element: #059 Basic (inputs/theme-toggle)
-What it shows: Theme toggle button rendered inside a rail container.
+What it shows: A theme toggle at the end of an Appearance settings row.
 When to use: Letting users switch between light and dark appearance from a sidebar or header.
 Spec:
 - `<ThemeToggle />` with no props
-- Wrapped in `<div class="rail">`
+- A `.row` with a label and a short hint before the toggle
 Tags: theme-toggle, dark-mode, theme, appearance, rail
 Needs: @codeatlasdev/ui@5.2.0
 Components: ThemeToggle
@@ -14,13 +14,13 @@ Live demo: https://ui.codeatlas.com.br/docs/inputs/theme-toggle#basic
   import { ThemeToggle } from '@codeatlasdev/ui';
 </script>
 
-<div class="rail">
+<div class="row">
+  <span><strong>Appearance</strong> Switch between light and dark.</span>
   <ThemeToggle />
 </div>
 
 <style>
-  .rail {
-    --rail-width: 52px;
-    width: var(--rail-width);
-  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: var(--ca-space-4); max-inline-size: 24rem; margin-inline: auto; }
+  span { color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+  strong { display: block; color: var(--ca-text-primary); }
 </style>

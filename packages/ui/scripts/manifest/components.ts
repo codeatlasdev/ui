@@ -17,7 +17,7 @@ import {
 	globalTokens,
 	type ManifestStyling,
 } from "./styling.ts";
-import { mergeUnion, type MergedProp, type PropsMembers } from "./union.ts";
+import { besideCommon, mergeUnion, type MergedProp, type PropsMembers } from "./union.ts";
 
 // CJS require keeps svelte2tsx out of Vite's transform pipeline (its sourceMappingURL points at a file it does not ship).
 const { svelte2tsx }: typeof import("svelte2tsx") = createRequire(import.meta.url)("svelte2tsx");
@@ -138,7 +138,7 @@ function resolvePropsType(sf: ts.SourceFile, type: ts.TypeNode | undefined): Pro
 						own.push(...resolvePropsType(sf, part).members);
 					} else if (ts.isParenthesizedTypeNode(part) && ts.isUnionTypeNode(part.type)) {
 						// `Common & (A | B)`: props typed by a discriminant (ToggleGroup's `type`, #1235).
-						const u = resolveUnion(sf, part.type);
+						const u = besideCommon(own, resolveUnion(sf, part.type));
 						own.push(...u.members);
 						merged = u.merged;
 						if (u.ext) rest.push(u.ext);

@@ -31,6 +31,8 @@ describe("chart text alternative", () => {
 		});
 		await charts.last();
 		expect(getByRole("img", { name: "Sales" })).not.toBeNull();
+		// A table grows to its content whatever width it is given: the 1px box has to be around it.
+		expect(container.querySelector("table")?.matches(".ca-sr-only > table")).toBe(true);
 		expect(rows(container)).toEqual([
 			["Sales", "Sold", "Rate"],
 			["Jan", "$1", "2% – 3%"],

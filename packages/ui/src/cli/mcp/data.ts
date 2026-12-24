@@ -2,7 +2,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Recipe } from "../../../scripts/ai-entry.ts";
 import type { AtlasFile } from "../../../scripts/atlas-markdown.ts";
 import type {
 	Manifest,
@@ -14,6 +13,7 @@ import type {
 } from "../../../scripts/build-manifest.ts";
 import type { ReleaseFile } from "../../../scripts/changelog-markdown.ts";
 import { indexEntries } from "../../../scripts/index-build.ts";
+import type { Recipe } from "../../../scripts/recipes.ts";
 import type { StyleFile } from "../../../scripts/styles-markdown.ts";
 import { type Equivalent } from "../equivalents.ts";
 import { type MigrationFile } from "../migrations.ts";

@@ -31,6 +31,14 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-doctab` `ca-doctab__busy` `ca-doctab__close` `ca-doctab__dot` `ca-doctab__end` `ca-doctab__icon` `ca-doctab__label` `ca-doctab__pin` `ca-doctabs` `ca-doctabs__actions` `ca-doctabs__list` `ca-doctabs__menu` `ca-doctabs__rename` `ca-doctabs__scroll`
 
-Variables: `--ca-doctab-end` `--ca-doctab-glyph` `--ca-doctab-height` `--ca-doctab-max-width` `--ca-doctab-rename-width` `--ca-doctab-w` `--ca-doctab-x`
+Variables: `--ca-doctab-w` `--ca-doctab-x`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-doctab-end`: `var(--ca-space-5)`, set on `.ca-doctabs`
+- `--ca-doctab-glyph`: `var(--ca-space-3-5)`, set on `.ca-doctabs`
+- `--ca-doctab-height`: `var(--ca-control-height-sm)`, set on `.ca-doctabs`
+- `--ca-doctab-max-width`: `240px`, set on `.ca-doctabs`
+- `--ca-doctab-rename-width`: `160px`, set on `.ca-doctabs`
 
 Data attributes: `data-closable`, `data-renaming`, `data-state` (`active`), `data-status`

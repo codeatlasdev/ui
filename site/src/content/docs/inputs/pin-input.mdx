@@ -10,6 +10,10 @@ import DefaultSrc from "~/demos/inputs/pin-input/Default.svelte?raw";
 import States from "~/demos/inputs/pin-input/States.svelte";
 import StatesSrc from "~/demos/inputs/pin-input/States.svelte?raw";
 
+<Demo title="Default" description="Six digits by default. oncomplete fires once all cells are filled. A four-digit masked PIN is shown below it." src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { PinInput } from "@codeatlasdev/ui";
@@ -23,7 +27,6 @@ One hidden input backs all cells, with `autocomplete="one-time-code"`, so mobile
 
 For a kiosk with no physical keyboard use `PinPad`, which puts a numeric on-screen keypad under the cells (see VirtualKeyboard).
 
-<Demo title="Default" description="Six digits by default. oncomplete fires once all cells are filled. A four-digit masked PIN is shown below it." src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="States" description="Description, error, disabled and a free-text code." src={StatesSrc}><States client:visible /></Demo>
 
 <Props rows={[

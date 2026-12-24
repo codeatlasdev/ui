@@ -21,7 +21,12 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-pwstrength` `ca-pwstrength__bar` `ca-pwstrength__label` `ca-pwstrength__seg`
 
-Variables: `--ca-pwstrength-empty-bg` `--ca-pwstrength-gap` `--ca-pwstrength-label-leading` `--ca-pwstrength-label-tracking`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-pwstrength-empty-bg`: `var(--ca-outline-default)`, background of `.ca-pwstrength__seg`
+- `--ca-pwstrength-gap`: `var(--ca-space-1-5)`, gap of `.ca-pwstrength`
+- `--ca-pwstrength-label-leading`: `inherit`, line-height of `.ca-pwstrength__label`
+- `--ca-pwstrength-label-tracking`: `inherit`, letter-spacing of `.ca-pwstrength__label`
 
 Data attributes: `data-layout` (`inline`), `data-on`, `data-score` (`1` `2` `3`)
 

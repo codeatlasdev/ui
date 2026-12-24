@@ -19,6 +19,8 @@ export interface GuardConfig {
 	reloadRoutes: string[];
 	/** Rules off for every file: the app's (`"rules": { "i18n-literal": "off" }`, #1888) and those outside its profile. */
 	off: GuardRule[];
+	/** `"rules": { "i18n-literal": "on" }`: report it in an app that does not translate yet (`i18n-quiet.ts`). */
+	i18nOn: boolean;
 	/** What kind of app this is (#1797): `web` (default) or `native`, a desktop or embedded window. */
 	profile: RuleProfile;
 	/** `"stopAudit": true`: the stop hook audits the changed routes in a browser (#1810). Opt-in, default false (#2122). */
@@ -40,18 +42,21 @@ const BY_CHECK_ID = new Map(
 	registry.flatMap((r) => (r.lint?.startsWith("guard/") ? [[r.id, r.lint.slice(6)] as const] : []))
 );
 
-/** `"rules": { "<rule>": "off" }`: the rules turned off. Only `"off"` exists today, so any other value is a typo. */
-function offOf(raw: unknown): GuardRule[] {
-	if (raw === undefined) return [];
+/** `"rules": { "<rule>": "off" | "on" }`, split: any other value is a typo. */
+function levelsOf(raw: unknown): { off: GuardRule[]; on: GuardRule[] } {
+	const levels = { off: [] as GuardRule[], on: [] as GuardRule[] };
+	if (raw === undefined) return levels;
 	if (raw === null || typeof raw !== "object" || Array.isArray(raw))
 		throw new Error(`${NAME}: rules must be an object, such as { "i18n-literal": "off" }`);
-	return Object.entries(raw).map(([key, level]) => {
+	for (const [key, level] of Object.entries(raw)) {
 		const rule = RULE_NAMES.includes(key) ? key : BY_CHECK_ID.get(key);
 		if (!rule)
 			throw new Error(`${NAME}: rules["${key}"] is not a rule (rules: ${GUARD_RULES.join(", ")})`);
-		if (level !== "off") throw new Error(`${NAME}: rules["${key}"] must be "off"`);
-		return rule as GuardRule;
-	});
+		if (level !== "off" && level !== "on")
+			throw new Error(`${NAME}: rules["${key}"] must be "off" or "on"`);
+		levels[level as "off" | "on"].push(rule as GuardRule);
+	}
+	return levels;
 }
 
 /** `"profile"` (or `--profile`): one of `PROFILES`, `web` when absent. */
@@ -97,11 +102,13 @@ export function loadGuardConfig(file: string, profile?: string): GuardConfig {
 		);
 	// A declared scale keeps `px` on in the native profile: the values on it pass, the rest are reported.
 	const kept = Object.keys(scale).length ? ["px"] : [];
+	const levels = levelsOf(raw.rules);
 	return {
 		allow: (raw.allow as string[] | undefined) ?? [],
 		forbiddenTerms: termsOf(raw.forbiddenTerms),
 		reloadRoutes: routesOf(raw.reloadRoutes),
-		off: [...new Set([...offOf(raw.rules), ...outside(kind).filter((r) => !kept.includes(r))])],
+		i18nOn: levels.on.includes("i18n-literal"),
+		off: [...new Set([...levels.off, ...outside(kind).filter((r) => !kept.includes(r))])],
 		profile: kind,
 		stopAudit: raw.stopAudit === true,
 		scale: scale as Record<string, number[]>,

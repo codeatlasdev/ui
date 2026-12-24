@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import RecordTab from "~/demos/layout/aside-split/RecordTab.svelte";
 import RecordTabSrc from "~/demos/layout/aside-split/RecordTab.svelte?raw";
 
+<Demo title="A record's tab" description="The fields and a summary that follows them as you type." src={RecordTabSrc}><RecordTab client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script lang="ts">
   import { AsideSplit, Card, Text } from "@codeatlasdev/ui";
@@ -27,8 +31,6 @@ For a region of a page: the content of a tab, a step, the part under a local too
 The split answers its own width, not the window's: side by side from 64rem, one column below that, the aside after the content. It never scrolls by itself. Where the window scrolls (`AppShellLayout scroll="document"`, `PageShell scroll={false}`) the aside rests under the app's sticky header.
 
 The docs column is narrower than 64rem, so the demo shows the aside below the content.
-
-<Demo title="A record's tab" description="The fields and a summary that follows them as you type." src={RecordTabSrc}><RecordTab client:visible /></Demo>
 
 <Props for="AsideSplit" rows={[
   { name: "children", type: "Snippet", description: "The content: a column with the page's gap between its blocks." },

@@ -75,7 +75,7 @@
       border-color: var(--ca-semantic-error);
       color: var(--ca-semantic-error-contrast);
     }
-    .ca-call-toggle:disabled { opacity: 0.5; }
+    .ca-call-toggle:disabled { opacity: var(--ca-call-toggle-opacity, 0.5); }
     @media (prefers-reduced-motion: no-preference) {
       .ca-call-toggle { transition: background-color var(--ca-paint-fast) var(--ca-ease-standard); }
     }

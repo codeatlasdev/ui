@@ -11,6 +11,10 @@ import StagesSrc from "~/demos/layout/sortable-list/Stages.svelte?raw";
 import SettingsPage from "~/demos/layout/sortable-list/SettingsPage.svelte";
 import SettingsPageSrc from "~/demos/layout/sortable-list/SettingsPage.svelte?raw";
 
+<Demo title="Pipeline stages editor" description="Drag the grip, lift a row with Space and move it with the arrows, or use the menu on the row. Narrow the window below 36rem of row width and each row collapses to its name with an Edit button." src={StagesSrc}><Stages client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { EditableRow, SortableList } from "@codeatlasdev/ui";
@@ -28,8 +32,6 @@ import SettingsPageSrc from "~/demos/layout/sortable-list/SettingsPage.svelte?ra
 ```
 
 Settings screens are mostly editable lists: pipeline stages, loss reasons, tags, quick replies. Each row is a small form plus a way to reorder and a delete button. `SortableList` owns the reordering and `EditableRow` owns the row layout; the fields are the components you already use.
-
-<Demo title="Pipeline stages editor" description="Drag the grip, lift a row with Space and move it with the arrows, or use the menu on the row. Narrow the window below 36rem of row width and each row collapses to its name with an Edit button." src={StagesSrc}><Stages client:visible /></Demo>
 
 ## Reordering
 

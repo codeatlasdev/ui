@@ -8,6 +8,10 @@ import Props from "~/components/docs/Props.astro";
 import Default from "~/demos/inputs/time-picker/Default.svelte";
 import DefaultSrc from "~/demos/inputs/time-picker/Default.svelte?raw";
 
+<Demo title="TimePicker" description="12h with the default step, and 24h with a 30-minute step between 12:00 and 20:00." src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { TimePicker, Time } from "@codeatlasdev/ui";
@@ -25,8 +29,6 @@ The list runs from 00:00 to 23:59 in `step` minutes (default 15). Times before `
 
 The list is a `role="listbox"` named after the `label`; the button is named by `triggerLabel` (localized). Under a coarse pointer every row is at least `--ca-touch-target` tall. `--ca-tp-max-height` sets the height of the list (default 280px).
 
-<Demo title="TimePicker" description="12h with the default step, and 24h with a 30-minute step between 12:00 and 20:00." src={DefaultSrc}><Default client:visible /></Demo>
-
 <Props for="TimePicker" rows={[
   { name: "label", type: "string", description: "Field label and the accessible name of the list." },
   { name: "hideLabel", type: "boolean", default: "false", description: "Renders the label with `.ca-sr-only`." },
@@ -36,9 +38,9 @@ The list is a `role="listbox"` named after the `label`; the button is named by `
   { name: "step", type: "number", default: "15", description: "Minutes between two entries of the list (at least 1, or 60 with `granularity=\"hour\"`)." },
   { name: "minValue", type: "TimeValue", description: "Earlier times are disabled and typed values become invalid." },
   { name: "maxValue", type: "TimeValue", description: "Later times are disabled and typed values become invalid." },
-  { name: "hourCycle", type: "12 | 24", description: "Segments and list labels. Defaults to the locale (pt-BR is 24h)." },
+  { name: "hourCycle", type: "12 | 24", description: "Segments and list labels. Defaults to the locale (`en` is 12h, `pt-BR` 24h)." },
   { name: "granularity", type: "'hour' | 'minute' | 'second'", default: "'minute'", description: "Which segments the field shows. The list always picks hours and minutes." },
-  { name: "locale", type: "string", default: "'pt-BR'", description: "Intl locale for segments and list labels." },
+  { name: "locale", type: "string", default: "the active locale", description: "Intl locale for segments and list labels." },
   { name: "description", type: "string", description: "Hint below the field." },
   { name: "error", type: "string", description: "Error message (`role=\"alert\"`), sets the error style." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the field and the list." },

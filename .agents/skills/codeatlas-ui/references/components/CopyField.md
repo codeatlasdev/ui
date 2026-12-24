@@ -28,6 +28,10 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-cf` `ca-cf--multiline` `ca-cf--sm` `ca-cf__desc` `ca-cf__label` `ca-cf__row` `ca-cf__value`
 
-Variables: `--ca-cf-gap` `--ca-field-label-leading`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-Tokens: `--ca-cf-gap`
+- `--ca-cf-gap`: `var(--ca-field-gap, var(--ca-space-1))`, gap of `.ca-cf`
+- `--ca-cf-value-basis`: `14rem`, flex of `.ca-cf__value`
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-cf__label`
+
+Tokens: `--ca-cf-gap` `--ca-cf-value-basis`

@@ -168,7 +168,6 @@ export function mdxToMarkdown(mdx: string, sources: Record<string, string> = {})
 		}
 		if (line === "</Limits>") {
 			if (limitsReviewed) out.push("", `Last reviewed ${limitsReviewed}.`);
-			limitsReviewed = "";
 			continue;
 		}
 		// An MDX comment on its own line (`{/* … */}`) is for editors, not readers.
@@ -178,7 +177,8 @@ export function mdxToMarkdown(mdx: string, sources: Record<string, string> = {})
 			if (!line.endsWith(">")) skipping = true;
 			continue;
 		}
-		const text = raw.replace(/^ {2}(?=\S)/, "");
+		// An empty `<span id>` keeps a moved section's old anchor alive on the page; a reader of text has no use for it.
+		const text = raw.replace(/^ {2}(?=\S)|<span id="[^"]*" \/>/g, "");
 		out.push(inClaim ? (text ? `> ${text}` : ">") : text);
 	}
 	return out

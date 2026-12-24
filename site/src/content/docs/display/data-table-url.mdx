@@ -1,0 +1,76 @@
+---
+title: "DataTable: filters, totals and the URL"
+description: How do I build a list screen that keeps sort, page and filters in the URL?
+group: Display
+order: 12
+---
+import Demo from "~/components/docs/Demo.astro";
+import Orders from "~/demos/display/data-table/Orders.svelte";
+import OrdersSrc from "~/demos/display/data-table/Orders.svelte?raw";
+
+Part of [DataTable](/docs/display/data-table/).
+
+<Demo title="Orders list" description="URL state, filters, selection, side panel, background refetch and totals." src={OrdersSrc}><Orders client:visible /></Demo>
+
+## Sort headers, numbers and totals
+
+`sortableHeaders` makes every string `header` of a sortable column its sort button. `meta: { align: "end" }` puts a column's header, cells, footer and card value at the end. A column with a `footer` draws a totals row, listed under the cards on a phone; with server paging, pass the totals your server computed.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { customer: string; total: number };
+  let { orders, sum }: { orders: Order[]; sum: string } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = $derived(col.columns([
+    col.accessor("customer", { header: "Customer", footer: "Total" }),
+    col.accessor("total", { header: "Value", meta: { align: "end" }, footer: sum }),
+  ]));
+</script>
+
+<DataTable {columns} data={orders} sortableHeaders />
+```
+
+## A server list in the URL
+
+`useTableState` keeps page, page size, sort, search and filters of a server-paged table in the URL. Spread `table.props` on `DataTable` and send `table.input` to the query; a new sort, search or filter returns to the first page, and `search` follows the field 300 ms after typing stops. In SvelteKit pass `adapter: kitUrl`.
+
+Links saved before the screen used it keep working with `legacy`: name the old params and say what they meant. The next change writes the new ones and drops them.
+
+```svelte
+<script lang="ts">
+  import { useTableState } from "@codeatlasdev/ui/table";
+
+  // Old links carried every filter in one JSON param, and quoted a search like "1234".
+  const table = useTableState({
+    filters: ["status"],
+    legacy: {
+      params: ["filters", "search"],
+      read: (p) => {
+        const text = p.get("search") ?? "";
+        return {
+          filters: JSON.parse(p.get("filters") ?? "{}"),
+          search: text.startsWith('"') ? JSON.parse(text) : text || undefined,
+        };
+      },
+    },
+  });
+</script>
+```
+
+## List details
+
+An empty value (null, undefined or `""`) in a column without its own `cell` is blank; `emptyCell="—"` shows it as a muted dash, read as "No value". `labels.total` writes the count beside the page number, `labels.error` the title of a failed load, and `mobileSort={false}` leaves the sort select off phone cards. The search box is outlined while it filters (`--ca-datatable-search-active-border`).
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Order = { note: string | null };
+  let { orders }: { orders: Order[] } = $props();
+  const col = createCaColumnHelper<Order>();
+  const columns = col.columns([col.accessor("note", { header: "Note" })]);
+</script>
+
+<DataTable {columns} data={orders} mobileSort={false}
+  labels={{ total: (n) => `${n} records`, error: "Orders did not load" }} />
+```

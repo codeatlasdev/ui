@@ -1,17 +1,16 @@
 import { describe, expect, it } from "bun:test";
 import { STYLE_PAGE_IDS } from "../../../../site/src/data/styles/styles.ts";
 import {
-	AFTER,
 	afterCSS,
-	BEFORE,
 	beforeCSS,
-	rootLookCSS,
+	productCSS,
 	scopeCSS,
 } from "../../../../site/src/lib/style-island.ts";
+import { AFTER, BEFORE } from "../../../../site/src/lib/style-scope.ts";
 import { defineTheme, designDefaults, themeCSS } from "../../src/lib/theme/define.ts";
 import { designStyle } from "../../src/lib/theme/styles.ts";
 
-// A style page shows a recipe on a subtree while the site around it wears its own theme (sketchbook),
+// A style page shows a recipe on a subtree while the site around it wears its own theme,
 // so the recipe must never leak to :root and the "before" side must hold the package defaults.
 describe("style island CSS (#583)", () => {
 	it("never writes a recipe on :root or html: the page around it keeps its theme", () => {
@@ -63,10 +62,19 @@ describe("style island CSS (#583)", () => {
 	});
 });
 
-// The demo app of the home page is a document of the site, so it carries the site's theme on its root and again on the
-// app's `ThemeIsland` (`[data-theme-scope]`): every look showed the site's serif and hard shadows (#2311).
-describe("a look for a whole document (#2311)", () => {
+// An example is a document of the site, so it carries the site's theme on its root and again on every `ThemeIsland`
+// (`[data-theme-scope]`) in it: every product showed the site's fonts and shadows (#2311).
+describe("a product's theme for a whole document (#2311)", () => {
 	const page = designStyle("sketchbook");
+	const product = (id: Parameters<typeof designStyle>[0]) =>
+		productCSS(
+			designStyle(id, {
+				presets: [{ id: "acme", label: "Acme", color: "#1f6b4a" }],
+				defaultPreset: "acme",
+			}),
+			page
+		);
+	const root = 'html[data-look="acme"][data-look]';
 	const blocks = (css: string) =>
 		[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, on, body]) => ({
 			on: on.trim(),
@@ -75,8 +83,7 @@ describe("a look for a whole document (#2311)", () => {
 
 	for (const id of ["default", "swiss", "terminal"] as const)
 		it(`${id}: takes back every token of the page's theme, on the root and on the island in it`, () => {
-			const look = blocks(rootLookCSS(id, page));
-			const root = `html[data-look="${id}"][data-look]`;
+			const look = blocks(product(id));
 			for (const target of [root, `${root} [data-theme-scope]`]) {
 				const set = new Set(
 					look.filter((b) => b.on.split(/,\s*/).includes(target)).flatMap((b) => b.names)
@@ -89,8 +96,8 @@ describe("a look for a whole document (#2311)", () => {
 		});
 
 	it("keeps the recipe's dark block for the root and for a dark island", () => {
-		const css = rootLookCSS("glassmorphism", page);
-		const root = 'html[data-look="glassmorphism"][data-look]';
-		expect(css).toContain(`${root}.dark,\n${root} [data-theme-scope="dark"] {`);
+		expect(product("glassmorphism")).toContain(
+			`${root}.dark,\n${root} [data-theme-scope="dark"] {`
+		);
 	});
 });

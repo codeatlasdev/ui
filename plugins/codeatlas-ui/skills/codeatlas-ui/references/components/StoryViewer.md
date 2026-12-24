@@ -25,7 +25,11 @@ Parts: `ca-story` `ca-story__actions` `ca-story__author` `ca-story__bars` `ca-st
 
 Internal (may change in any release): `ca-story-fill` `ca-story-in` `ca-story-out`
 
-Variables: `--ca-story-bg` `--ca-story-fg` `--ca-story-ms`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-story-bg`: `oklch(0 0 0)`, set on `dialog.ca-story`
+- `--ca-story-fg`: `oklch(1 0 0)`, set on `dialog.ca-story`
+- `--ca-story-ms`: `5000ms`, animation of `.ca-story__seg[data-state="active"] .ca-story__fill`
 
 Data attributes: `data-calm`, `data-paused`, `data-scroll`, `data-state` (`active` `closed` `done` `open`)
 

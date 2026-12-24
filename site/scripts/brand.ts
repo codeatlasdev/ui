@@ -1,4 +1,4 @@
-// Prebuild: renders the favicon / app-icon set from src/brand/mark.svg and the theme, into
+// Prebuild: renders the favicon / app-icon set from src/brand/*.svg and the theme, into
 // public/brand/ (Astro copies it to dist) and writes src/generated/brand.ts with the hashed URLs.
 // Per-page social cards are rendered later, from the built pages (scripts/og-integration.ts).
 // Nothing this writes is committed (see .gitignore).
@@ -9,13 +9,19 @@ import { generateBrand } from "@codeatlasdev/ui/vite";
 import { theme } from "../src/theme.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const assets = await generateBrand({
-	mark: readFileSync(resolve(root, "src/brand/mark.svg"), "utf8"),
-	theme,
-	outDir: resolve(root, "public/brand"),
-	name: "CodeAtlas UI",
-	shortName: "CodeAtlas UI",
-});
+const draw = (file: string, dir: string) =>
+	generateBrand({
+		mark: readFileSync(resolve(root, "src/brand", file), "utf8"),
+		theme,
+		outDir: resolve(root, `public${dir}`),
+		base: dir,
+		name: "CodeAtlas UI",
+		shortName: "CodeAtlas UI",
+	});
+const full = await draw("mark.svg", "/brand");
+// A browser tab draws 16 px: the lines of the globe run together there, so it gets the mark made for that size.
+const { favicon, ico, favicon32 } = await draw("mark-small.svg", "/brand/tab");
+const assets = { ...full, favicon, ico, favicon32 };
 const out = resolve(root, "src/generated/brand.ts");
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(

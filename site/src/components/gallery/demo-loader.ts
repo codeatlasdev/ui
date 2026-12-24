@@ -1,13 +1,7 @@
-import type { Component } from "svelte";
+import { registry } from "virtual:ca-stage-demos";
 
-// One lazy chunk per demo (and per `?raw` source): nothing is fetched until a card nears the
-// viewport or the viewer opens that demo.
-const components = import.meta.glob<{ default: Component }>("/src/demos/**/*.svelte");
-const sources = import.meta.glob<string>("/src/demos/**/*.svelte", {
-	query: "?raw",
-	import: "default",
-});
-
-export const loadDemo = (path: string) => components[`/src/demos/${path}.svelte`]?.();
-export const loadSource = (path: string) => sources[`/src/demos/${path}.svelte`]?.();
-export const hasDemo = (path: string) => `/src/demos/${path}.svelte` in components;
+/** The demo at `<group>/<page>/<Variant>`. Rejects when there is none. */
+export async function loadDemo(path: string) {
+	const { components } = await registry();
+	return (await components[`/src/demos/${path}.svelte`]()).default;
+}

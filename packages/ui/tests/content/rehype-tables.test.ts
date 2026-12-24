@@ -46,4 +46,10 @@ describe("caTables (#1738)", () => {
 		const [wrap] = await render("| P | T |\n| - | - |\n| x | y |\n");
 		expect(wrap?.getAttribute("aria-label")).toBe("Table");
 	});
+
+	it("lets only a long token in a cell break mid-word", async () => {
+		const [wrap] = await render("| A | B |\n| - | - |\n| `undefined` | `onPanelOpenChange` |\n");
+		const marked = [...(wrap?.querySelectorAll("code[data-wrap]") ?? [])].map((c) => c.textContent);
+		expect(marked).toEqual(["onPanelOpenChange"]);
+	});
 });

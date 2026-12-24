@@ -19,6 +19,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-skeleton` `ca-skeleton--circular` `ca-skeleton--rectangular` `ca-skeleton--rounded` `ca-skeleton--text` `ca-skeleton-rows`
 
-Variables: `--ca-skeleton-text-gap`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-skeleton-opacity`: `0.5`, opacity of `.ca-skeleton`
+- `--ca-skeleton-text-gap`: `0.25em`, set on `.ca-skeleton--text`
 
 Data attributes: `data-style` (`flat` `outlined` `solid`)
+
+Tokens: `--ca-skeleton-opacity`

@@ -9,6 +9,10 @@ import Demo from "~/components/docs/Demo.astro";
 import Journey from "~/demos/display/canvas/Journey.svelte";
 import JourneySrc from "~/demos/display/canvas/Journey.svelte?raw";
 
+<Demo title="Journey" description="Drag a node, drag from a handle to connect, pinch or scroll to zoom, hold Space and drag to pan. Tab once, then use the arrows." src={JourneySrc}><Journey client:visible /></Demo>
+
+## Usage
+
 `Canvas` lives in its own subpath, so an app that never draws a graph pays nothing for it. The document is data, `{ nodes, edges }`, immutable: a move, a delete or a connection replaces it in the bound value, and only the nodes that changed render again. The document is JSON Canvas 1.0 compatible (`toJSONCanvas`, `fromJSONCanvas`); your own node types travel as `caType`.
 
 ```svelte
@@ -31,8 +35,6 @@ import JourneySrc from "~/demos/display/canvas/Journey.svelte?raw";
   <CanvasPanel position="bottom-end"><Minimap /><Controls /></CanvasPanel>
 </Canvas>
 ```
-
-<Demo title="Journey" description="Drag a node, drag from a handle to connect, pinch or scroll to zoom, hold Space and drag to pan. Tab once, then use the arrows." src={JourneySrc}><Journey client:visible /></Demo>
 
 Give the canvas a parent with a height: it fills it. Nodes are `{ id, x, y, width, height }` in world units; `type`, `data` and any other field are yours.
 

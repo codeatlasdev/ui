@@ -114,7 +114,7 @@
 @layer ca.components {
   .ca-email-builder { container-type: inline-size; display: grid; gap: var(--ca-space-6); min-width: 0; }
   .ca-email-builder__edit { display: flex; flex-direction: column; gap: var(--ca-space-6); min-width: 0; }
-  .ca-email-builder__colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--ca-space-3); }
+  .ca-email-builder__colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--ca-email-builder-colors-column-min, 10rem), 1fr)); gap: var(--ca-space-3); }
   .ca-email-builder__view { display: flex; flex-direction: column; gap: var(--ca-space-2); min-width: 0; }
   .ca-email-builder__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ca-space-2); }
   .ca-email-builder__title { margin: 0; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }

@@ -239,13 +239,12 @@
       box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-control);
     }
 
-    /* The field's start slot holds the picker with no addon fill or divider: one surface, the swatch
-       first. Addons clip the field to its radius; nothing here needs it, and the clip would cut the
-       swatch's focus ring. */
-    :global(.ca-color-field .ca-tf__wrap) {
+    /* The field's start slot holds the picker with no addon fill, divider or clip (it would cut the swatch's focus
+       ring). One class more than the rules of TextField: same layer, and which file loads last is up to the app. */
+    :global(.ca-color-field .ca-tf .ca-tf__wrap) {
       overflow: visible;
     }
-    :global(.ca-color-field .ca-tf__addon--prefix) {
+    :global(.ca-color-field .ca-tf .ca-tf__addon.ca-tf__addon--prefix) {
       padding-inline: var(--ca-space-1-5) var(--ca-space-0-5);
       background: transparent;
       box-shadow: none;
@@ -318,7 +317,7 @@
     }
 
     /* Color notation reads better in mono: digits line up and `0`/`O` never mix. */
-    :global(.ca-color-field .ca-tf__input) {
+    :global(.ca-color-field .ca-tf .ca-tf__input) {
       font-family: var(--ca-font-mono);
       font-variant-numeric: tabular-nums;
     }

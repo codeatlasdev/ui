@@ -240,7 +240,7 @@
   :global(.ca-annot__surface) {
     position: relative;
     inline-size: 100%; aspect-ratio: var(--_annot-ratio);
-    max-block-size: 55vh;
+    max-block-size: var(--ca-annot-height, 55vh);
     margin-inline: auto;
     border: var(--ca-border-width) solid var(--ca-outline-default);
     border-radius: var(--ca-radius-md);
@@ -268,7 +268,7 @@
   :global(.ca-annot__cursor), :global(.ca-annot__text) { left: var(--_annot-x); top: var(--_annot-y); }
   :global(.ca-annot__text) {
     position: absolute;
-    min-inline-size: 10rem;
+    min-inline-size: var(--ca-annot-text-min, 10rem);
     padding: var(--ca-space-1) var(--ca-space-2);
     border: var(--ca-border-width-strong) solid var(--ca-annot-ink);
     border-radius: var(--ca-radius-sm);

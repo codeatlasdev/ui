@@ -373,7 +373,7 @@ const screenRecipes: {
 
 `import { searchDocs } from "@codeatlasdev/ui"`
 
-Every term must match. Title hits rank above heading hits above body hits. Returns at most `limit` results (pages and their matching headings interleaved by score).
+Every term must match. A query with no results is tried again with its typos read. A query that is a section's keyword ranks first, then one that is a page's title or keyword; then the terms found in the title, the keywords, the headings, the description and the body, in that order. A page's sections follow it; a section that answers better than its page stands without it. Returns at most `limit` results.
 
 ```ts
 function searchDocs(index: DocsSearchEntry[], query: string, limit?: number): DocsSearchResult[]
@@ -467,8 +467,8 @@ function writeDraft(key: string, text: string): void
 | `DocsNavGroup` | `interface DocsNavGroup { label?: string; items: DocsNavItem[]; }` | A labelled group of page links in the sidebar. |
 | `DocsNavItem` | `interface DocsNavItem { href: string; title: string; badge?: string; }` | A page link in the sidebar. |
 | `DocsPagerLink` | `interface DocsPagerLink { href: string; title: string; }` | One side of the previous/next pager. |
-| `DocsSearchEntry` | `interface DocsSearchEntry { href: string; title: string; section: string; description: string; headings: { text: string; id: string }[]; text: string; }` | One entry of the search index consumed by DocsSearch. |
-| `DocsSearchResult` | `interface DocsSearchResult { href: string; title: string; context: string; kind: "page" \| "heading"; }` |  |
+| `DocsSearchEntry` | `interface DocsSearchEntry { href: string; title: string; section: string; description: string; keywords?: string[]; headings: { text: string; id: string; keywords?: string[]; summary?: string }[]; text: string; }` | One entry of the search index consumed by DocsSearch. |
+| `DocsSearchResult` | `interface DocsSearchResult { href: string; title: string; context: string; kind: "page" \| "heading"; line?: string; nested?: true; }` |  |
 | `DocsSection` | `interface DocsSection { id: string; label: string; href: string; description?: string; icon?: IconComponent; }` | A top-level docs section shown in the header (e.g. Guide, API, Compat). |
 | `DocumentTab` | `interface DocumentTab { id: string; label: string; title?: string; icon?: IconComponent; pinned?: boolean; status?: "dirty" \| "busy"; closable?: boolean; }` |  |
 | `DocumentTabsMove` | `interface DocumentTabsMove { id: string; from: { strip: string; index: number }; to: { strip: string; index: number }; }` | A tab dropped on this strip from another strip of the same `group`. |
@@ -860,7 +860,8 @@ function writeDraft(key: string, text: string): void
 | `title` | `string` |  |
 | `section` | `string` | Section label shown as context for page hits. |
 | `description` | `string` |  |
-| `headings` | `{ text: string; id: string }[]` |  |
+| `keywords?` | `string[]` | Words a reader types that the page does not use (`login` for a sign-in page). They rank like the title. |
+| `headings` | `{ text: string; id: string; keywords?: string[]; summary?: string }[]` | The sections of the page, each a result of its own that opens at `id`. `keywords` are the words a reader types for that section; `summary` is the line shown under its name. |
 | `text` | `string` | Plain body text, searched but never rendered. |
 
 ### DocsSearchResult
@@ -871,6 +872,8 @@ function writeDraft(key: string, text: string): void
 | `title` | `string` |  |
 | `context` | `string` |  |
 | `kind` | `"page" \| "heading"` |  |
+| `line?` | `string` | One line on why it is there: the page's description or the section's summary. |
+| `nested?` | `true` | A section listed right under its own page. |
 
 ### DocsSection
 

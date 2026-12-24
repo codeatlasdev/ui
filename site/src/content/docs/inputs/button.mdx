@@ -26,6 +26,14 @@ import TrailingHintSrc from "~/demos/inputs/button/TrailingHint.svelte?raw";
 import AlignBetween from "~/demos/inputs/button/AlignBetween.svelte";
 import AlignBetweenSrc from "~/demos/inputs/button/AlignBetween.svelte?raw";
 
+<Demo title="Variants" description="filled, glass (a tinted surface button that follows the theme: opaque under solid), outlined, ghost and destructive." src={VariantsSrc}><Variants /></Demo>
+
+## Usage
+
+A button starts an action, such as save, send or delete.
+
+Use it when a click does something. For an on or off setting use [Switch](/docs/inputs/switch/) or [Toggle](/docs/inputs/toggle/). For a choice between views use [SegmentedControl](/docs/inputs/segmented-control/).
+
 ```svelte
 <script>
   import { Button } from "@codeatlasdev/ui";
@@ -34,11 +42,14 @@ import AlignBetweenSrc from "~/demos/inputs/button/AlignBetween.svelte?raw";
 <Button variant="filled" onclick={save}>Save</Button>
 ```
 
-**Secondary actions use `tone="neutral"`.** One brand `filled` button per card; the actions beside it (Edit, Snooze, Previous, Skip) are `variant="outlined"` or `"ghost"` with `tone="neutral"`: `--ca-text-primary` label (`--ca-text-secondary` for ghost), `--ca-outline-control` border, `--ca-action-hover` / `--ca-action-selected` hover and pressed fills, and the same sizes, loading, disabled and focus ring. Never override `.ca-btn` colours from the app. `IconButton` takes the same `tone` on its `outlined` variant (its `ghost` variant is already neutral); extra attributes such as `aria-expanded` are forwarded, so both work as `Popover` triggers. Label and border contrast on the raised and overlay surfaces is measured for every preset in `tests/contrast.test.ts`.
+## Rules
 
-On touch devices every size grows to a 44px target and presses scale down slightly, like a native control.
+- One `filled` button per card. Make the actions beside it `outlined` or `ghost` with `tone="neutral"`.
+- Label it with a verb: "Save changes", not "OK".
+- For an icon alone use `IconButton` with an `aria-label`.
+- While the action runs, set `loading`. Keep the label.
+- Never override `.ca-btn` colours in your app.
 
-<Demo title="Variants" description="filled, glass (a tinted surface button that follows the theme: opaque under solid), outlined, ghost and destructive." src={VariantsSrc}><Variants /></Demo>
 <Demo title="Sizes" src={SizesSrc}><Sizes /></Demo>
 <Demo title="With icons" description="Leading and trailing snippets." src={IconsSrc}><Icons /></Demo>
 <Demo title="Loading" description="Swaps the leading icon for a spinner, sets aria-busy and blocks clicks while keeping the label." src={LoadingSrc}><Loading client:visible /></Demo>
@@ -47,26 +58,9 @@ On touch devices every size grows to a 44px target and presses scale down slight
 <Demo title="Full width" description="fullWidth stretches the button to its container." src={FullWidthSrc}><FullWidth /></Demo>
 <Demo title="Component tokens" description="Weight, gap, padding, ghost border and icon size set on one wrapper." src={ComponentTokensSrc}><ComponentTokens /></Demo>
 
-## Tokens
-
-Weight, tracking, line-height, gap, padding and size are component tokens: set them on `:root`, a wrapper or [`ThemeOptions.components`](/docs/getting-started/component-tokens/). Unset, a button draws what it always did; a size token wins over the all-sizes one (`--ca-btn-lg-font-weight` changes `lg` only).
-
-- Every size: `--ca-btn-font-weight` (500), `--ca-btn-letter-spacing` (`--ca-label-tracking`), `--ca-btn-line-height` (inherited), `--ca-btn-gap` (`--ca-space-1-5`).
-- One size, `--ca-btn-{sm,md,lg}-`: `height`, `padding-x`, `font-size`, `font-weight`, `letter-spacing`.
-- `--ca-btn-ghost-border-width`: `0px` makes a ghost button as wide as a text one. `--ca-btn-disabled-bg`: e.g. `var(--ca-brand-fill)`.
-
-**Dimmed disabled look (opt-in).** The default disabled look is drawn from colours, never from opacity, so the label keeps about 3:1 (`--ca-text-disabled`). A product that must keep the enabled colours and dim the whole control sets four tokens on the button or any ancestor, with no selector against `.ca-btn*`: `--ca-btn-disabled-color` and `--ca-btn-disabled-border-color` (the variant's enabled colours), `--ca-btn-disabled-border-width` and `--ca-btn-disabled-opacity` (default `1`, the AA look), e.g. `--ca-btn-disabled-opacity: 0.5`. **Trade-off:** dimming a control with opacity halves the contrast of its label and border, so a disabled button then falls below the 3:1 floor the default holds on every surface; use it only to match an existing design system. `IconButton` has the same four as `--ca-icon-btn-disabled-*`.
-- `--ca-btn-touch-height`, `--ca-icon-btn-touch-size`: the `pointer: coarse` minimum, 44px unless you set it.
-- `IconButton`: `--ca-icon-btn-size-{sm,md,lg}` (32/40/48px), `--ca-icon-btn-font-weight` and `--ca-icon-btn-letter-spacing` (inherited by default).
-
-**Keyboard hint: `trailingHint`.** Put a `<Kbd>` in `trailing` and add `trailingHint`: below `md` and on touch screens the slot is `display: none`, so it takes no space and the button is as wide as its label alone. Never hide `.ca-btn__trailing` with a media query in the app. **Label start, hint end: `align="between"`.** With `fullWidth` (or a fixed width) the label stays at the start and `trailing` goes to the end; the loading spinner stays in the leading slot. Do not write `justify-content: flex-start` plus `margin-left: auto` on `.ca-btn__trailing`.
-
-<Demo title="Responsive keyboard hint" description={"`trailingHint` hides the `Kbd` below md and on touch, without leaving a gap."} src={TrailingHintSrc}><TrailingHint /></Demo>
-<Demo title="Align between" description={"`align=\"between\"`: label at the start, hint at the end; the spinner keeps its place."} src={AlignBetweenSrc}><AlignBetween /></Demo>
-
 <Props rows={[
   { name: "variant", type: "'filled' | 'glass' | 'outlined' | 'ghost' | 'destructive'", default: "'filled'", description: "Visual style. `filled` is the primary action; `glass` is a tinted surface button whose blur only shows under the `glass` and `frosted` styles. `ghost` is the background-less variant on both `Button` and `IconButton` (`IconButton` takes `'glass' | 'filled' | 'outlined' | 'ghost'`); `'text'` is accepted on both as a deprecated alias of `ghost` until the next major. The shared type is `ButtonVariant`." },
-  { name: "tone", type: "'brand' | 'neutral'", default: "'brand'", description: "`'neutral'` draws `outlined` and `ghost` with neutral label, border and hover fills (adds `ca-btn--neutral`). Other variants ignore it. `IconButton` has the same prop for its `outlined` variant (new, adds `ca-icon-btn--outlined`)." },
+  { name: "tone", type: "'brand' | 'neutral' | 'danger'", default: "'brand'", description: "`'neutral'` draws `outlined` and `ghost` with neutral label, border and hover fills (adds `ca-btn--neutral`); `'danger'` draws them in the error colour, for a quiet Remove or Disconnect. Other variants ignore it. `IconButton` has the same prop for its `outlined` variant (adds `ca-icon-btn--outlined`)." },
   { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Height, padding and font size." },
   { name: "disabled", type: "boolean", default: "false", description: "Prevents interaction." },
   { name: "disabledReason", type: "string", description: "Why a `disabled` button is disabled. It stays focusable and tappable (`aria-disabled` instead of the native attribute), carries the reason as its accessible description, and refuses the action: a click, Enter, or the Enter in a field that would submit the form only speak the reason. Show the reason on screen too. Ignored while `loading`." },
@@ -153,3 +147,28 @@ A row of "Call Campo Grande (67) 3321-0000" buttons breaks badly on a phone: a f
   }
 </style>
 ```
+
+## Keyboard hint and label alignment
+
+Put a `<Kbd>` in `trailing` and add `trailingHint`: below `md` and on touch screens the slot is `display: none`, so it takes no space and the button is as wide as its label alone. Never hide `.ca-btn__trailing` with a media query in the app. **Label start, hint end: `align="between"`.** With `fullWidth` (or a fixed width) the label stays at the start and `trailing` goes to the end; the loading spinner stays in the leading slot. Do not write `justify-content: flex-start` plus `margin-left: auto` on `.ca-btn__trailing`.
+
+<Demo title="Responsive keyboard hint" description={"`trailingHint` hides the `Kbd` below md and on touch, without leaving a gap."} src={TrailingHintSrc}><TrailingHint /></Demo>
+<Demo title="Align between" description={"`align=\"between\"`: label at the start, hint at the end; the spinner keeps its place."} src={AlignBetweenSrc}><AlignBetween /></Demo>
+
+## Colour, hover and touch
+
+One brand `filled` button per card; the actions beside it (Edit, Snooze, Previous, Skip) are `variant="outlined"` or `"ghost"` with `tone="neutral"`: `--ca-text-primary` label (`--ca-text-secondary` for ghost), `--ca-outline-control` border, `--ca-action-hover` / `--ca-action-selected` hover and pressed fills, and the same sizes, loading, disabled and focus ring. Never override `.ca-btn` colours from the app. `IconButton` takes the same `tone` on its `outlined` variant (its `ghost` variant is already neutral); extra attributes such as `aria-expanded` are forwarded, so both work as `Popover` triggers. Label and border contrast on the raised and overlay surfaces is measured for every preset in the test suite.
+
+On touch devices every size grows to a 44px target and presses scale down slightly, like a native control.
+
+## Tokens
+
+Weight, tracking, line-height, gap, padding and size are component tokens: set them on `:root`, a wrapper or [`ThemeOptions.components`](/docs/getting-started/component-tokens/). Unset, a button draws what it always did; a size token wins over the all-sizes one (`--ca-btn-lg-font-weight` changes `lg` only).
+
+- Every size: `--ca-btn-font-weight` (500), `--ca-btn-letter-spacing` (`--ca-label-tracking`), `--ca-btn-line-height` (inherited), `--ca-btn-gap` (`--ca-space-1-5`).
+- One size, `--ca-btn-{sm,md,lg}-`: `height`, `padding-x`, `font-size`, `font-weight`, `letter-spacing`.
+- `--ca-btn-ghost-border-width`: `0px` makes a ghost button as wide as a text one. `--ca-btn-disabled-bg`: e.g. `var(--ca-brand-fill)`.
+
+**Dimmed disabled look (opt-in).** The default disabled look is drawn from colours, never from opacity, so the label keeps about 3:1 (`--ca-text-disabled`). A product that must keep the enabled colours and dim the whole control sets four tokens on the button or any ancestor, with no selector against `.ca-btn*`: `--ca-btn-disabled-color` and `--ca-btn-disabled-border-color` (the variant's enabled colours), `--ca-btn-disabled-border-width` and `--ca-btn-disabled-opacity` (default `1`, the AA look), e.g. `--ca-btn-disabled-opacity: 0.5`. **Trade-off:** dimming a control with opacity halves the contrast of its label and border, so a disabled button then falls below the 3:1 floor the default holds on every surface; use it only to match an existing design system. `IconButton` has the same four as `--ca-icon-btn-disabled-*`.
+- `--ca-btn-touch-height`, `--ca-icon-btn-touch-size`: the `pointer: coarse` minimum, 44px unless you set it.
+- `IconButton`: `--ca-icon-btn-size-{sm,md,lg}` (32/40/48px), `--ca-icon-btn-font-weight` and `--ca-icon-btn-letter-spacing` (inherited by default).

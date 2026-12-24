@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import MapDemo from "~/demos/layout/page-frame/Map.svelte";
 import MapSrc from "~/demos/layout/page-frame/Map.svelte?raw";
 
+<Demo title="Map, split and page" description="Switch the mode and side; the readout shows the pixels the frame reports on stageInsets." src={MapSrc} stage><MapDemo client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { PageFrame, stageInsets } from "@codeatlasdev/ui";
@@ -65,8 +69,6 @@ The separators are inset shadows and take no space. The panel's fill follows `da
 
 With `sheet`, `mode="map"` below 900px is a bottom sheet, not a `Sheet`: it is **not modal** (no backdrop, no focus trap, no scroll lock, no `inert`), so the stage above it still takes taps and pans. Its height snaps to a `detent`: `peek` (header only), `half` (45%, the default) or `full`. Drag the handle, or focus it and press Arrow Up and Arrow Down (Home and End jump to the ends). `bind:detent` follows the user.
 
-<Demo title="Map, split and page" description="Switch the mode and side; the readout shows the pixels the frame reports on stageInsets." src={MapSrc} stage><MapDemo client:visible /></Demo>
-
 <Props rows={[
   { name: "mode", type: "'map' | 'split' | 'page'", default: "'map'", description: "`map`: floating panel. `split`: work area plus stage strip. `page`: opaque full page, stage hidden." },
   { name: "side", type: "'left' | 'right'", default: "'left'", description: "Edge the panel (or the split work area) sits on." },
@@ -84,9 +86,9 @@ With `sheet`, `mode="map"` below 900px is a bottom sheet, not a `Sheet`: it is *
   { name: "aside", type: "Snippet", description: "`mode=\"page\"` only. Companion column rendered as `<aside>`: beside the content (sticky at the top, `asideWidth` wide) on a 1280px page, after the content below that." },
   { name: "asideLabel", type: "string", default: "'Page sidebar'", description: "Accessible name of the `<aside>` landmark (localized default)." },
   { name: "asideWidth", type: "string", default: "'20rem'", description: "Width of the aside column, any CSS length." },
-  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem (#1055). `asideWidth` wins." },
+  { name: "asideKind", type: "'preview' | 'properties' | 'help'", default: "undefined", description: "What the aside holds, which sets its width: `preview` 2/5 of the split (26-44rem), `properties` 20rem, `help` 18rem. `asideWidth` wins." },
   { name: "stickyOffset", type: "string", default: "undefined", description: "Sticks the aside this far from the top (under a fixed bar; `0` inside the page's own scroller) and bounds it to the screen: a taller aside scrolls inside." },
-  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once (#1831)." },
+  { name: "contentReady", type: "boolean", default: "true", description: "Whether the main column's data has arrived. While `false` and the aside is stacked under the content, the aside stays hidden, so it never shows first and is pushed down when the content lands. Side by side it shows at once." },
   { name: "children", type: "Snippet", description: "Scrolling body." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

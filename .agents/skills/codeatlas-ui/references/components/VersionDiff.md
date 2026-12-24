@@ -21,6 +21,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-version-diff__empty` `ca-version-diff__entry` `ca-version-diff__head` `ca-version-diff__list` `ca-version-diff__new` `ca-version-diff__old` `ca-version-diff__status` `ca-version-diff__text`
 
-Variables: `--ca-diff-accent`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-diff-accent`: `var(--ca-outline-subtle)`, border-inline-start of `.ca-version-diff__entry`
 
 Data attributes: `data-status` (`added` `changed` `moved` `removed`)

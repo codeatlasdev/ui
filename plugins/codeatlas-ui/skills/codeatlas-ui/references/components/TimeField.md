@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("TimeField")` (MCP) ans
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
-| `locale?` | `string` | `'pt-BR'` |  |
+| `locale?` | `string` |  | Default: the active locale (`I18nProvider`, else `setLocale`), English until one is chosen. |
 | `size?` | `'sm' \| 'md'` | `'md'` |  |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
 | `class?` | `string` | `''` |  |
@@ -25,7 +25,7 @@ The installed package outranks this file: `get_component("TimeField")` (MCP) ans
 | `minValue?` | `TimeValue` |  |  |
 | `maxValue?` | `TimeValue` |  |  |
 | `granularity?` | `'hour' \| 'minute' \| 'second'` | `'minute'` | Default 'minute'. |
-| `hourCycle?` | `12 \| 24` |  | Default follows the locale (pt-BR → 24h). |
+| `hourCycle?` | `12 \| 24` |  | Default follows the locale (`en` → 12h, `pt-BR` → 24h). |
 | `onchange?` | `(value: Time \| undefined) => void` |  |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'id' \| 'onchange' \| 'placeholder'>`
@@ -36,7 +36,26 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out` `ca-x-date-form-input`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-date-pad-y` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-anchor-width`: `0`, min-width of `.ca-date__content[role='listbox']`
+- `--ca-date-gap`: `var(--ca-field-gap, var(--ca-space-1))`, gap of `.ca-date`
+- `--ca-date-hint-leading`: `var(--ca-field-hint-leading, var(--ca-line-height-snug))`, line-height of `.ca-date__hint`
+- `--ca-date-hint-tracking`: `var(--ca-field-hint-tracking, inherit)`, letter-spacing of `.ca-date__hint`
+- `--ca-date-label-line-height`: `var(--ca-field-label-leading, var(--ca-line-height-snug))`, line-height of `.ca-date__label`
+- `--ca-date-label-tracking`: `var(--ca-field-label-tracking, inherit)`, letter-spacing of `.ca-date__label`
+- `--ca-date-letter-spacing`: `var(--ca-input-letter-spacing, inherit)`, letter-spacing of `.ca-date__wrap`
+- `--ca-date-pad-y`: `max(0px, calc((var(--ca-control-height-sm) - var(--ca-space-6)) / 2 - var(--ca-border-width)))`, set on `.ca-date__wrap`
+- `--ca-field-hint-color`: `var(--ca-text-secondary)`, color of `.ca-date__hint`
+- `--ca-field-hint-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-date__hint`
+- `--ca-field-hint-tracking`: `inherit`, letter-spacing of `.ca-date__hint`
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-date__label`
+- `--ca-field-label-tracking`: `inherit`, letter-spacing of `.ca-date__label`
+- `--ca-field-min-width`: `0`, min-width of `.ca-date`
+- `--ca-field-required-color`: `var(--ca-semantic-error)`, color of `.ca-date__req`
+- `--ca-field-width`: `100%`, width of `.ca-date`
+- `--ca-input-letter-spacing`: `inherit`, letter-spacing of `.ca-date__wrap`
+- `--ca-tp-max-height`: `280px`, max-height of `.ca-date__content[role='listbox']`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed`), `data-today`, `data-unavailable`
 

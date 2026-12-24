@@ -2,10 +2,10 @@ import { accounts } from "./accounts";
 import type { CoffeeId } from "./coffees";
 import { SOLD } from "./sold";
 
-/** Kilos per month, April to September. September runs to the 22nd. */
+/** Kilos per month, July to December. December runs to the 23rd. */
 export type Months = [number, number, number, number, number, number];
-export const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep"];
-export const MONTH_NAMES = ["April", "May", "June", "July", "August", "September"];
+export const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTH_NAMES = ["July", "August", "September", "October", "November", "December"];
 
 export interface Cafe {
 	id: string;

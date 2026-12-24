@@ -7,11 +7,14 @@
  *   `aria-label` from the heading above it, numbered when one heading has several tables);
  * - each body cell gets `data-label`, the text of its column's header;
  * - a table of 2 to 4 columns (a definition table: an identifier, then what it does) gets `data-reflow`; a wider
- *   one keeps scrolling sideways.
+ *   one keeps scrolling sideways;
+ * - a long code token is marked `data-wrap`, so it can break inside a cell.
  *
  * Tables already inside a `.ca-table-wrap` (written by hand) are left as they are. The entry is a factory, so
  * Sätteri builds the plugin once per document and the heading and the names start afresh on every page.
  */
+import { LONG_CODE } from "./wrap-long-code.ts";
+
 interface Node {
 	type: string;
 	tagName?: string;
@@ -47,8 +50,13 @@ export const caTables = () => {
 	return {
 		name: "ca-tables",
 		element: {
-			filter: [...HEADINGS, "table"],
+			filter: [...HEADINGS, "table", "code"],
 			visit(node: Node, ctx: Ctx) {
+				if (node.tagName === "code") {
+					// Fenced blocks have a `pre` around them and are not marked: the CSS only reads cells.
+					if (ctx.textContent(node).length > LONG_CODE) ctx.setProperty(node, "dataWrap", "");
+					return;
+				}
 				if (node.tagName !== "table") {
 					heading = ctx.textContent(node).trim();
 					return;

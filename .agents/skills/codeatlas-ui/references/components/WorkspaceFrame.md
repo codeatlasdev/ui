@@ -26,7 +26,22 @@ Forwards other attributes to `<section>`.
 
 Parts: `ca-wsf` `ca-wsf__bar` `ca-wsf__chip` `ca-wsf__overlay` `ca-wsf__rail` `ca-wsf__side` `ca-wsf__side-body` `ca-wsf__side-head` `ca-wsf__side-title` `ca-wsf__surface` `ca-wsf__zone` `ca-wsf__zone--center` `ca-wsf__zone--end`
 
-Variables: `--ca-bg-default` `--ca-chip-tone` `--ca-flow-rail-dir` `--ca-flow-rail-edge` `--ca-flow-rail-pad` `--ca-flow-rail-w` `--ca-flow-rail-w-open` `--ca-shell-inset-bottom` `--ca-shell-inset-top` `--ca-wsf-bar-h` `--ca-wsf-min-h` `--ca-wsf-rail-w` `--ca-wsf-side-w` `--ca-wsf-top`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-bg-default`: `Canvas`, background of `.ca-wsf`
+- `--ca-chip-tone`: `var(--ca-text-secondary)`, background of `.ca-wsf__chip`
+- `--ca-flow-rail-dir`: `row`, set on `.ca-wsf__rail`
+- `--ca-flow-rail-edge`: `0 0 transparent`, set on `.ca-wsf__rail`
+- `--ca-flow-rail-pad`: `0px`, set on `.ca-wsf__rail`
+- `--ca-flow-rail-w`: `100%`, set on `.ca-wsf__rail`
+- `--ca-flow-rail-w-open`: `auto`, set on `.ca-wsf__rail`
+- `--ca-shell-inset-bottom`: `0px`, block-size of `.ca-wsf`
+- `--ca-shell-inset-top`: `0px`, block-size of `.ca-wsf`
+- `--ca-wsf-bar-h`: `calc(var(--ca-space-unit) * 11)`, set on `.ca-wsf`
+- `--ca-wsf-min-h`: `24rem`, set on `.ca-wsf`
+- `--ca-wsf-rail-w`: `calc(var(--ca-space-unit) * 12)`, set on `.ca-wsf`
+- `--ca-wsf-side-w`: `calc(var(--ca-space-unit) * 88)`, set on `.ca-wsf`
+- `--ca-wsf-top`: `var(--ca-shell-inset-top, 0px)`, block-size of `.ca-wsf`
 
 Data attributes: `data-corner` (`bottom-center` `bottom-end` `bottom-start` `top-center` `top-end` `top-start`), `data-expanded`, `data-side` (`overlay` `push`), `data-tone` (`error` `info` `success` `warning`)
 

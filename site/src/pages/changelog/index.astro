@@ -6,6 +6,7 @@ import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
 import { loadChangelog } from "~/lib/changelog/load";
+import { releaseNav } from "~/lib/changelog/nav";
 import { SECTIONS } from "~/lib/nav";
 import { SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
 import { THANKS } from "../../../../scripts/release/release-meta.ts";
@@ -14,6 +15,7 @@ import { changelogBody } from "../../../functions/_lib/page";
 
 const { pages } = await loadChangelog();
 const [latest, ...rest] = pages;
+const posts = rest.filter((r) => r.hasPost);
 
 // The version list below the cards is the live one: the edge function (functions/changelog/index.ts) swaps everything
 // between the CHANGELOG markers for the releases GitHub lists right now, so a release cut after the last deploy shows
@@ -21,7 +23,7 @@ const [latest, ...rest] = pages;
 // deploy and never relied on. Release bodies on GitHub close with the Special thanks section; the repo CHANGELOG does
 // not, so it is added here.
 const releases = parseChangelogMd(readFileSync("../packages/ui/CHANGELOG.md", "utf8")).map((r) => ({ ...r, body: `${r.body}\n\n${THANKS}` }));
-const body = changelogBody(releases.map((r) => renderRelease(r)), { stale: false, fallback: true });
+const body = changelogBody(releases.map((r) => renderRelease(r)), { stale: false, fallback: true, pages: new Set(pages.map((p) => p.version)) });
 
 const jsonLd = graph(breadcrumbList([{ name: "CodeAtlas UI", href: `${SITE}/` }, { name: "Changelog", href: `${SITE}/changelog/` }]));
 ---
@@ -32,9 +34,9 @@ const jsonLd = graph(breadcrumbList([{ name: "CodeAtlas UI", href: `${SITE}/` },
 	{jsonLd}
 >
 	<link slot="head" rel="alternate" type="application/atom+xml" title="CodeAtlas UI changelog" href="/changelog/feed.xml" />
-	<SiteDocsShell client:load sections={SECTIONS} active="changelog" pathname={Astro.url.pathname}>
-		<article class="ca-prose doc" data-changelog>
-			<h1>Changelog</h1>
+	<SiteDocsShell client:load sections={SECTIONS} active="changelog" groups={releaseNav(pages)} pathname={Astro.url.pathname}>
+		<article class="ca-prose doc" data-wide data-changelog>
+			<h1 id="page-title">Changelog</h1>
 			<p class="doc__lead">
 				One post per release of <code>@codeatlasdev/ui</code>, newest first. Follow it as <a href="/changelog/feed.xml">an Atom feed</a>{" "}
 				(each entry carries the full post) or <a href="/changelog.json">JSON</a>.
@@ -42,15 +44,15 @@ const jsonLd = graph(breadcrumbList([{ name: "CodeAtlas UI", href: `${SITE}/` },
 			{latest && (
 				<div class="cl-cards">
 					<ReleaseCard release={latest} featured />
-					{rest.length > 0 && (
+					{posts.length > 0 && (
 						<div class="cl-grid">
-							{rest.map((r) => <ReleaseCard release={r} />)}
+							{posts.map((r) => <ReleaseCard release={r} />)}
 						</div>
 					)}
 				</div>
 			)}
-			<h2 id="all-versions">All published versions</h2>
-			<p class="sk-caption">The list GitHub Releases shows right now, with every version's notes and anchors.</p>
+			<h2 id="all-versions">All versions</h2>
+			<p class="caption">What GitHub Releases lists right now. Each version opens its full notes.</p>
 			<Fragment set:html="<!--CHANGELOG-->" /><Fragment set:html={body} /><Fragment set:html="<!--/CHANGELOG-->" />
 		</article>
 	</SiteDocsShell>
@@ -65,7 +67,33 @@ const jsonLd = graph(breadcrumbList([{ name: "CodeAtlas UI", href: `${SITE}/` },
 	}
 	.cl-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 		gap: var(--ca-space-6);
+	}
+	/* A version with a page of its own is one cell of a grid. One that has none yet shows its notes on the whole width. */
+	[data-releases] {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+		gap: 0 var(--ca-space-8);
+	}
+	[data-releases] > .ca-release {
+		grid-column: 1 / -1;
+		margin: 0;
+		padding-block: var(--ca-space-2);
+	}
+	[data-releases] > .ca-release:has(> .ca-release__meta:last-child) {
+		grid-column: auto;
+	}
+	[data-releases] > .ca-release > .ca-release__meta {
+		margin: 0;
+	}
+	[data-releases] > .ca-release > h2 {
+		margin: 0;
+		font-size: var(--ca-font-size-h5);
+	}
+	[data-releases] > .ca-release > h2 > a {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--ca-touch-target);
 	}
 </style>

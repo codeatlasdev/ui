@@ -57,8 +57,37 @@ Parts: `ca-dnd-overlay` `ca-dropdown-item` `ca-kanban` `ca-kanban--bare` `ca-kan
 
 Internal (may change in any release): `ca-x-refused` `ca-x-why`
 
-Variables: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-chip-h` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-fold-track` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-gutter` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-sticky-bg` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-text-weight` `--ca-kanban-tracks`
+Variables: `--ca-kanban-tracks`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-kanban-card-bg`: `var(--ca-surface-raised)`, background of `.ca-kanban--quiet .ca-kanban__card`
+- `--ca-kanban-card-bg-hover`: `color-mix(in oklab, var(--ca-kanban-card-bg, var(--ca-surface-raised)), var(--ca-text-primary) 5%)`, background of `.ca-kanban--quiet .ca-kanban__card:hover`
+- `--ca-kanban-card-ring`: `var(--ca-ring-hairline)`, box-shadow of `.ca-kanban--quiet .ca-kanban__card`
+- `--ca-kanban-chip-h`: `var(--ca-space-6)`, set on `.ca-kanban`
+- `--ca-kanban-col-pad`: `var(--ca-space-2)`, padding-inline of `.ca-kanban--quiet .ca-kanban__col`
+- `--ca-kanban-col-width`: `clamp(15rem, 22vw, 20rem)`, width of `.ca-kanban__col`
+- `--ca-kanban-color`: `var(--ca-outline-strong)`, set on `.ca-kanban__col`
+- `--ca-kanban-fold-track`: `var(--ca-kanban-strip-width, var(--ca-space-8))`, set on `.ca-kanban__grid`
+- `--ca-kanban-gap`: `var(--ca-space-3)`, --kanban-gap of `.ca-kanban`
+- `--ca-kanban-head-h`: `var(--ca-space-10)`, scroll-padding-top of `.ca-kanban--rows .ca-kanban__board`
+- `--ca-kanban-hidden-width`: `14rem`, width of `.ca-kanban__hidden`
+- `--ca-kanban-move-gutter`: `0px`, set on `.ca-kanban__card`
+- `--ca-kanban-move-size`: `var(--ca-touch-target)`, set on `.ca-kanban__card`
+- `--ca-kanban-peek`: `var(--ca-space-4)`, flex of `.ca-kanban--swipe .ca-kanban__col`
+- `--ca-kanban-peek-max-height`: `50vh`, max-height of `.ca-kanban__peek`
+- `--ca-kanban-peek-width`: `20rem`, width of `.ca-kanban__peek`
+- `--ca-kanban-placeholder-width`: `15rem`, contain-intrinsic-inline-size of `.ca-kanban`
+- `--ca-kanban-refused-opacity`: `0.5`, opacity of `.ca-kanban__col:has(> .ca-kanban__list[data-refused])`
+- `--ca-kanban-status-size`: `calc(var(--ca-space-unit) * 3.5)`, width of `.ca-kanban__status`
+- `--ca-kanban-sticky-bg`: `var(--ca-surface-base)`, set on `.ca-kanban__grid`
+- `--ca-kanban-strip-open`: `10rem`, width of `.ca-kanban__board[data-dragging] .ca-kanban__col[data-collapsed]`
+- `--ca-kanban-strip-width`: `var(--ca-space-8)`, width of `.ca-kanban__col[data-collapsed]`
+- `--ca-kanban-tab-label-max-width`: `16ch`, max-inline-size of `.ca-kanban__tab-label`
+- `--ca-kanban-text-weight`: `450`, font-weight of `.ca-kanban--quiet .ca-kanban__count`
+- `--ca-kanban-tight-padding-block`: `calc(var(--ca-space-unit) * 1.5)`, padding of `.ca-kanban--tight .ca-kanban__body`
+- `--ca-kanban-tight-padding-inline`: `calc(var(--ca-space-unit) * 2.5)`, padding of `.ca-kanban--tight .ca-kanban__body`
 
 Data attributes: `data-collapsed`, `data-dnd-over`, `data-dragging`, `data-fade` (`both` `end` `start`), `data-over-limit`, `data-panning`, `data-refused`, `data-selected`
 
-Tokens: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-text-weight`
+Tokens: `--ca-kanban-card-bg` `--ca-kanban-card-bg-hover` `--ca-kanban-card-ring` `--ca-kanban-col-pad` `--ca-kanban-col-width` `--ca-kanban-color` `--ca-kanban-gap` `--ca-kanban-head-h` `--ca-kanban-hidden-width` `--ca-kanban-move-size` `--ca-kanban-peek` `--ca-kanban-peek-max-height` `--ca-kanban-peek-width` `--ca-kanban-placeholder-width` `--ca-kanban-refused-opacity` `--ca-kanban-status-size` `--ca-kanban-strip-open` `--ca-kanban-strip-width` `--ca-kanban-tab-label-max-width` `--ca-kanban-text-weight` `--ca-kanban-tight-padding-block` `--ca-kanban-tight-padding-inline`

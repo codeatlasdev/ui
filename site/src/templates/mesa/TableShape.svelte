@@ -22,12 +22,12 @@
 	style:left="{(t.x / 360) * 100}%"
 	style:top="{(t.y / 470) * 100}%"
 	aria-pressed={selected}
-	aria-label="Table {t.id}, {t.seats} seats, {stateLabel[t.state]}{t.party ? `, ${t.party}` : ''}{minutes !== null ? `, ${minutes} minutes` : t.at ? ` at ${t.at}` : ''}{best ? ', best fit' : ''}"
 	onclick={onpress}
 >
 	<span class="chairs top" aria-hidden="true">{#each { length: side } as _, i (i)}<i></i>{/each}</span>
-	<strong>{t.id}</strong>
-	<span class="line">{line}</span>
+	<span class="ca-sr-only">Table {t.id}, {t.seats} seats, {stateLabel[t.state]}{t.party ? `, ${t.party}` : ''}{minutes !== null ? `, ${minutes} minutes` : t.at ? ` at ${t.at}` : ''}{best ? ', best fit' : ''}</span>
+	<strong aria-hidden="true">{t.id}</strong>
+	<span class="line" aria-hidden="true">{line}</span>
 	<span class="chairs bottom" aria-hidden="true">{#each { length: t.seats - side } as _, i (i)}<i></i>{/each}</span>
 </button>
 
@@ -43,6 +43,8 @@
 		justify-content: center;
 		width: var(--mesa-w);
 		height: var(--mesa-h);
+		min-width: var(--ca-touch-target);
+		min-height: var(--ca-touch-target);
 		padding: 0;
 		translate: -50% -50%;
 		border: var(--ca-border-width-strong) solid transparent;
@@ -66,7 +68,7 @@
 	}
 	strong {
 		font-size: 4.4cqi;
-		line-height: 1.1;
+		line-height: var(--ca-line-height-tight);
 	}
 	.line {
 		font-size: max(3cqi, var(--ca-font-size-caption));

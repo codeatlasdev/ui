@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { I18N_QUIET_NOTE, quietI18n } from "../i18n-quiet.ts";
 import { loadGuardConfig } from "../ui-guard-config.ts";
 import type { Catalog } from "./catalog.ts";
 import { agentReport } from "./format.ts";
@@ -41,11 +42,13 @@ export function checkSvelte(input: CheckInput, catalog: Catalog, cwd = process.c
 			result = { files: [file], findings: [], errors: [{ file, message: (e as Error).message }] };
 		}
 	}
+	const quieted = quietI18n(result, cwd, config.i18nOn);
 	if (result.errors.length && !result.findings.length)
 		return {
 			ok: false,
 			result,
 			text: result.errors.map((e) => `${e.file}: could not check: ${e.message}`).join("\n"),
 		};
-	return { ok: true, result, text: agentReport(result, "check_svelte") || "✓ pass" };
+	const text = agentReport(result, "check_svelte") || "✓ pass";
+	return { ok: true, result, text: quieted ? `${text}\n${I18N_QUIET_NOTE}` : text };
 }

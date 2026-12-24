@@ -96,7 +96,8 @@
       box-shadow: var(--ca-chip-shadow);
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
-        color var(--ca-paint-fast) var(--ca-ease-standard);
+        color var(--ca-paint-fast) var(--ca-ease-standard),
+        scale var(--ca-duration-press) var(--ca-ease-standard);
       user-select: none;
       /* One line when it fits. In a cell narrower than the label, or under a larger text size or the spacing of
          WCAG 1.4.12, the label wraps and the chip grows: it never cuts its text (#1232, #1340, #1619). */
@@ -107,6 +108,7 @@
     .ca-chip--interactive {
       cursor: pointer;
     }
+    .ca-chip--interactive:active { scale: 0.96; }
 
     /* The chip and its X take `.ca-hit` (utilities.css): an invisible 24px hit area on a fine pointer (a sm
        chip is drawn 20px, #1056; the X 16px, #1086) and the touch target under a coarse one (#1842, #1817). */
@@ -145,7 +147,7 @@
       background: transparent;
       cursor: pointer;
       color: inherit;
-      opacity: 0.7;
+      opacity: var(--ca-chip-delete-opacity, 0.7);
       margin-right: calc(-1 * var(--ca-space-1-5));
       padding: 0;
       transition: opacity var(--ca-duration-fast) var(--ca-ease-standard),

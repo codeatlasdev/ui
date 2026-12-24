@@ -13,6 +13,10 @@ import OpenSrc from "~/demos/surfaces/collapsible/Open.svelte?raw";
 import Flush from "~/demos/surfaces/collapsible/Flush.svelte";
 import FlushSrc from "~/demos/surfaces/collapsible/Flush.svelte?raw";
 
+<Demo title="Default (closed)" src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Collapsible } from "@codeatlasdev/ui";
@@ -23,7 +27,6 @@ import FlushSrc from "~/demos/surfaces/collapsible/Flush.svelte?raw";
 
 The trigger is a button with `aria-expanded`. Use [Accordion](/docs/surfaces/accordion/) when several related panels should coordinate.
 
-<Demo title="Default (closed)" src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Open by default" description={"Start expanded and bind `open` to follow the state."} src={OpenSrc}><Open client:visible /></Demo>
 
 ## Variants

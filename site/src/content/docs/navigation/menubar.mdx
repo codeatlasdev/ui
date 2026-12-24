@@ -11,6 +11,10 @@ import EditorSrc from "~/demos/navigation/menubar/Editor.svelte?raw";
 import Compact from "~/demos/navigation/menubar/Compact.svelte";
 import CompactSrc from "~/demos/navigation/menubar/Compact.svelte?raw";
 
+<Demo title="Editor menu bar" description="File (with an Export submenu), Edit, View (a checkbox and a radio group) and a disabled Help. Try Tab, arrows, Down, then Left and Right." src={EditorSrc}><Editor client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Menubar, MenubarMenu, DropdownMenuItem } from "@codeatlasdev/ui";
@@ -32,7 +36,6 @@ With the pointer, a click opens a menu and a second click closes it. Once one me
 
 A menubar is for actions in a desktop-style application. For a menu on one button use `DropdownMenu`; for site navigation with links use [NavigationMenu](/docs/navigation/navigation-menu/), which is not `role="menu"`.
 
-<Demo title="Editor menu bar" description="File (with an Export submenu), Edit, View (a checkbox and a radio group) and a disabled Help. Try Tab, arrows, Down, then Left and Right." src={EditorSrc}><Editor client:visible /></Demo>
 <Demo title="Bar open state" description="onOpenChange fires when the bar goes from none open to one open and back, not for a switch between menus." src={CompactSrc}><Compact client:visible /></Demo>
 
 <Props for="Menubar" rows={[

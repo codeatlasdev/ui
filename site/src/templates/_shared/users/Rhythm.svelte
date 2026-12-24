@@ -9,7 +9,7 @@
   const SPAN = 56;
   const x = (iso: string) => 6 + ((SPAN - daysBetween(iso, TODAY)) / SPAN) * 188;
   // A new cafe has no orders before its first one.
-  const count = $derived(cafe.since === 'Sep 2026' ? 2 : Math.floor((SPAN - daysBetween(cafe.lastOrder, TODAY)) / cafe.every) + 1);
+  const count = $derived(cafe.since === 'Dec 2026' ? 2 : Math.floor((SPAN - daysBetween(cafe.lastOrder, TODAY)) / cafe.every) + 1);
   const orders = $derived(Array.from({ length: count }, (_, i) => addDays(cafe.lastOrder, -i * cafe.every)));
   const missed = $derived.by(() => {
     const list: string[] = [];

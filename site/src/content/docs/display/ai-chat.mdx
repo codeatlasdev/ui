@@ -6,14 +6,36 @@ order: 19
 ---
 import Props from "~/components/docs/Props.astro";
 import Demo from "~/components/docs/Demo.astro";
+import Conversation from "~/demos/display/ai-chat/Conversation.svelte";
+import ConversationSrc from "~/demos/display/ai-chat/Conversation.svelte?raw";
 import Trace from "~/demos/display/ai-chat/Trace.svelte";
 import TraceSrc from "~/demos/display/ai-chat/Trace.svelte?raw";
+
+<Demo title="A conversation" description="Approve the refund, then ask one of the suggestions." src={ConversationSrc}><Conversation client:visible /></Demo>
+
+## Usage
+
+These blocks show what an assistant does in a conversation: tool calls, approvals, reasoning, sources and threads.
+
+Use them when a model acts or explains itself. For chat between people use [MessageRow](/docs/display/message-row/). The box to type in is [MessageComposer](/docs/inputs/message-composer/).
+
+<Demo title="Tool trace" description="Four calls of one turn, the last one stopped." src={TraceSrc}><Trace client:visible /></Demo>
 
 ```svelte
 <script>
   import { ToolCallCard, ToolTrace, ApprovalCard, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback, RiskBadge } from "@codeatlasdev/ui";
 </script>
 ```
+
+## Rules
+
+- Pass plain values. The blocks call no chat SDK.
+- Give each tool a human `label`.
+- Hold a tool back until the person approves it. `createApprovalGate()` does this.
+- Send reasoning as its own part. Tags inside the text are not read.
+- On retry, use `retryTurn` so the question is not sent twice.
+
+## Data and states
 
 The blocks do not talk to a chat SDK. They take plain values (`status`, a tool `part`, a list of `threads`) and call back (`onstop`, `onretry`, `onapprove`), so they sit on top of any stream. Part states of the AI SDK (`input-streaming`, `input-available`, `approval-requested`, `output-available`, `output-error`) are accepted as they come. Every string is localized in en and pt-BR, a state is never colour alone (icon and words too), and a change of state is spoken once through a polite status.
 
@@ -46,8 +68,6 @@ A call the person stopped is `state: "cancelled"`: it reads "Stopped", is not dr
 ## ToolTrace
 
 The calls of one turn as one collapsed row: the current step and its state, `n of m` and the total time. It opens into a `ToolCallCard` per call, and opens by itself when one waits for approval. The current step is the running one, else one waiting for approval, else the first failure, else the last stop, else the last.
-
-<Demo title="Tool trace" description="Four calls of one turn, the last one stopped." src={TraceSrc}><Trace client:visible /></Demo>
 
 <Props for="ToolTrace" rows={[
   { name: "parts", type: "ToolPart[]", description: "The calls, in order. Required." },
@@ -254,4 +274,3 @@ The actions under a message: a pair of toggle buttons to rate the response (`ari
   { name: "onreason", type: "(reason: string) => void", description: "Called with the chosen reason." },
   { name: "copy", type: "string", description: "Text the Copy button copies. Without it there is no Copy button." },
 ]} />
-

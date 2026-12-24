@@ -22,6 +22,10 @@ Forwards other attributes to `<header>`.
 
 Parts: `ca-title-row` `ca-title-row__slot` `ca-title-row__title`
 
-Variables: `--ca-title-row` `--ca-traffic-lights` `--ca-window-pad`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-title-row`: `32px`, set on `:where(.ca-title-row[data-os='windows'])`
+- `--ca-traffic-lights`: `78px`, padding-inline-start of `.ca-title-row[data-os='macos']`
+- `--ca-window-pad`: `var(--ca-space-3)`, padding-inline of `.ca-title-row`
 
 Data attributes: `data-caption-end`, `data-caption-start`, `data-opaque`, `data-os` (`linux` `macos` `windows`)

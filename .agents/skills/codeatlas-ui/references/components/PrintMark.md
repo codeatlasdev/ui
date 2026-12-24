@@ -22,4 +22,11 @@ Internal (may change in any release): `ca-print-bar`
 
 Variables: `--ca-glyph-rank` `--ca-print-mark-size`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-print-mark-bar-delay`: `120ms`, animation-delay of `.ca-print-mark__bar`
+- `--ca-print-mark-bar-duration`: `1600ms`, animation of `.ca-print-mark__bar`
+
 Data attributes: `data-size` (`lg` `sm`)
+
+Tokens: `--ca-print-mark-bar-delay` `--ca-print-mark-bar-duration`

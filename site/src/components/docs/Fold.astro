@@ -1,0 +1,16 @@
+---
+// Reference a reader looks up, folded under a line that says what is inside. Without a summary the content stays open.
+interface Props {
+	/** HTML of the summary line. */
+	summary?: string | false;
+}
+const { summary } = Astro.props;
+---
+{summary ? (
+	<details class="fold">
+		<summary set:html={summary} />
+		<slot />
+	</details>
+) : (
+	<slot />
+)}

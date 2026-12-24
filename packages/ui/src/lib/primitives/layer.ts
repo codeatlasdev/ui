@@ -347,8 +347,7 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 	let update = () => {};
 
 	if (kind === "modal") {
-		if (!(el instanceof HTMLDialogElement))
-			throw new TypeError("openLayer: a modal layer needs a <dialog>");
+		if (!(el instanceof HTMLDialogElement)) throw new TypeError("openLayer: not a <dialog>");
 		const dialog = el;
 		const { initialFocus = "first", onOpen } = options;
 		if (!options.inPlace) {
@@ -371,11 +370,10 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 			unlock = lockScroll();
 			// Capture focus before showModal() moves it; restoration is ours, not the trap's.
 			untrap = trapFocus(dialog, { initial: false, restore: false });
-			// Resumed: the plain, inert dialog `releaseModal` left becomes a modal one again.
-			if (dialog.inert) {
-				dialog.inert = false;
-				dialog.close();
-			}
+			// Resumed: the inert popover `releaseModal` left becomes a modal dialog again.
+			dialog.removeAttribute("popover");
+			if (dialog.inert) dialog.close();
+			dialog.inert = false;
 			if (!dialog.open) dialog.showModal();
 			// `showModal()` already focused an `[autofocus]` descendant: the app asked for that field, so the
 			// container does not take it back (#1229).
@@ -390,12 +388,13 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 		releaseModal = () => {
 			unlock();
 			untrap();
-			// Back to a plain, non-modal dialog: the top-layer modality (and the inert page) ends here,
-			// the panel keeps painting for its exit but takes no pointer or focus.
+			// Non-modal (the page answers) yet in the top layer, so the `::backdrop` fades too; no pointer or focus.
 			if (dialog.open) {
 				dialog.close();
 				dialog.inert = true;
-				dialog.show();
+				dialog.setAttribute("popover", "manual");
+				dialog.showPopover?.();
+				dialog.open = true;
 			}
 		};
 		cleanups.push(scriptFocusOnly(dialog), () => {

@@ -1,0 +1,69 @@
+---
+title: Command line
+description: "The codeatlas-ui commands: init, template for a whole screen, lint and e2e templates, and doctor to check a setup."
+keywords: ["cli", "init", "doctor", "terminal"]
+group: Getting started
+order: 7
+---
+
+`bunx @codeatlasdev/ui <command> --help` prints a command's options and exit codes and runs nothing. An unknown command or option, or a missing path, fails before the project is touched. A command that reports takes `--json`: one document on stdout, the same exit code.
+
+## The `init` command
+
+```sh
+bunx @codeatlasdev/ui init [--write] [--dir <path>] [--with lint,e2e,pwa]
+```
+
+`init` detects the framework from `package.json` (`@sveltejs/kit` means SvelteKit, otherwise `astro` means Astro) and prints `Detected SvelteKit.` or `Detected Astro.`. With neither it prints an error and exits with code 1. Then it goes through the files of that framework, `package.json` first (it adds the library when the app does not list it), one line each:
+
+| Line | Meaning |
+|---|---|
+| `create  <file>` | The file was missing and is now written (`--write`). |
+| `would create  <file>` | The file is missing. Nothing is written until you re-run with `--write`. |
+| `ok      <file> (already set up)` | Nothing to change. Running `init` again on a finished setup prints only `ok` lines. |
+| `diff    <file> (exists, not modified)` | The file exists and needs a change. A unified diff follows; nothing is written until you re-run with `--write`. |
+| `patch   <file>` | The change was applied (`--write`). |
+| `manual  <file>: could not patch safely.` | `init` could not edit the file safely (no `plugins: [...]` array, an existing `handle` of your own, no `</body>`). It says what to add by hand and exits with code 1. |
+| `create  AGENTS.md` / `patch   AGENTS.md` | The rules an agent needs to work in this app, between `<!-- codeatlas-ui:start -->` and `<!-- codeatlas-ui:end -->`. An existing `AGENTS.md` keeps everything outside the markers; running `init` again replaces only the block. |
+| `skip    <file> (not found)` | The file does not exist and `init` does not create it. On Astro this is the Astro config; SvelteKit creates every file it needs. |
+| `skip    <file>: the app already imports its theme from "<module>"` | `vite.config.ts`, `hooks.server.ts` (or the Astro config) already import `theme` from somewhere else, for example a shared workspace package. `init` does not create `src/lib/theme.ts` (`src/theme.ts` on Astro) and wires the files it adds to that import. |
+
+| Flag | Effect |
+|---|---|
+| `--write` | Create the missing files and apply the proposed changes. Without it `init` is a dry run: nothing touches the disk. |
+| `--dir <path>` | Project directory. Defaults to the current directory. |
+| `--with <list>` | Opt-in extras, comma separated: `lint` (UI guard scripts), `e2e` (Playwright matrix and axe spec), `pwa` (SvelteKit: manifest, service worker, offline page, `robots.txt`, `sitemap.xml`; see [`--with pwa`](/docs/getting-started/sveltekit-setup/#pwa-and-seo---with-pwa)). Without `--with` none of them is written. |
+
+When anything is pending it ends with `N change(s) not applied` and the command that applies them. A clean run ends with `Done`.
+
+## Whole screens: `template`
+
+```sh
+bunx @codeatlasdev/ui template                # list the templates
+bunx @codeatlasdev/ui template mesa           # what it would write
+bunx @codeatlasdev/ui template mesa --write   # write it
+```
+
+It works in a SvelteKit or an Astro app: the files go to `src/lib/templates/<name>/`, with a page that shows the screen, and it lists the packages to add. A file of yours that differs is skipped unless you pass `--force`. The templates come with the installed package, so update it to get newer ones.
+
+## Lint and e2e templates
+
+`init --with lint,e2e --write` adds the `check:ui` and `check:ca` scripts and `ui-guard.config.json` (`lint`), and a Playwright config with 390, 768 and 1280 px projects plus an axe spec per route in light and dark (`e2e`). `codeatlas-ui lint src` reads `.svelte`, `.astro` and `.css`, which Biome and ESLint do not see inside templates, and reports hex colors, raw `px`, inline `style`, `:global(.ca-*)`, literal text and the words you ban in `forbiddenTerms` ([app copy](/docs/getting-started/app-copy/)), a hard navigation to the app's own pages (`location.href = "/x"`, also read in `.ts` and `.js` modules; routes that must reload go in `reloadRoutes`, see [app navigation](/docs/navigation/app-navigation/#no-hard-navigation-hard-navigation)), plus the layout rules (`layout-css`, `breakpoint`, `vh-offset`, `fixed-width-row`, `nested-surface`, `gutter`) and the mobile ones (`viewport-unit`, `fixed-bottom-offset`, `screen-floor`, `safe-area-bottom`, `safe-area-top`; see [layout principles](/docs/getting-started/layout-principles/#lint-rules)), each with file and line; `--rules hex,breakpoint` runs only those, a bare `--rules` lists them; a `.ca-*` override that must stay goes in `allow` with a `ca-ui-workaround(#n)` marker. Existing files and scripts are never overwritten. Biome cannot see template usage, so it may flag Svelte imports as unused: keep it on `.ts` and let `svelte-check` own `.svelte`. What `init` itself writes passes this lint: its copy lives in `src/lib/messages.ts`.
+
+## Check an existing setup with `doctor`
+
+`bunx @codeatlasdev/ui doctor` reads the project offline and prints one line per problem with file:line and the fix. It exits 1 on an error. `--fix` only renames markers; the rest are hints.
+
+| Finding | What it checks |
+|---|---|
+| `peer-svelte`, `peer-kit` | Svelte is at least 5.33 and SvelteKit is 2.12 or 3. |
+| `optional-peer` | An app importing `/table`, `/charts`, `/code`, `/markdown` or `/testing` (the entry itself, not `/testing/detectors`) has that entry's optional peer (`@tanstack/svelte-table`, `echarts`, `shiki`, `axe-core`) in `node_modules`, not only in `package.json`. |
+| `wiring-vite`, `wiring-hook`, `wiring-handle-error`, `wiring-css` | `caThemePlugin` in the Vite config, `caThemeHandle` and `handleError` in `hooks.server`, and the `global.css` import. `init --write` adds all four. |
+| `spa-color-scheme`, `spa-router`, `spa-toaster`, `spa-error-scaffold` | Plain Vite: `colorScheme.init()` runs, a router gets `setRouter`, `toast` a `<Toaster />`, no `caErrorPlugin({ scaffold })`. |
+| `viewport-fit` | The viewport meta carries `viewport-fit=cover`, so the safe-area tokens are not zero. |
+| `root-font-size` | App CSS does not set `font-size` on `html` or `:root`, which resizes every component. |
+| `sheet-import` | A class of an opt-in sheet (`styles/text.css`, `styles/marks.css`) needs that sheet's import. `codeatlas-ui check` reports it too. |
+| `marker-todo` | `TODO(lib#n)` markers; `workarounds` only reads `ca-ui-workaround(#n)`. `--fix` renames them. |
+| `ca-selectors` | App CSS that targets `.ca-*` classes has a script running `codeatlas-ui check` or `workarounds --strict`. |
+| `locale-key` | A `registerLocale` group or key the catalog lacks: never read, so it stays English. |
+| `lint-guard` | A script runs `codeatlas-ui check` (`init --with lint` adds it as `check:ui`) or `lint`. In a workspace, a script of the root that names this app counts, also through the file it runs (`bun scripts/check.ts`). |

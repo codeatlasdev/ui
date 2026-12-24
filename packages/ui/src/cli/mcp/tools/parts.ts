@@ -49,7 +49,8 @@ export function registerPartsTools(server: McpServer): void {
 							...(internal.length
 								? [`Internal (may change in any release): ${code(internal)}`]
 								: []),
-							`Variables: ${code(c.variables) || "none"}`,
+							`Variables: ${code(c.variables.filter((v) => !c.about?.[v])) || (c.variables.length ? "" : "none")}`,
+							...c.variables.filter((v) => c.about?.[v]).map((v) => `- \`${v}\`: ${c.about?.[v]}`),
 							`Data attributes: ${c.data.map((d) => `\`${d.name}\`${d.values.length ? ` (${d.values.join(" | ")})` : ""}`).join(", ") || "none"}`,
 						];
 					}),

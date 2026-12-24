@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
+import { createRawSnippet } from "svelte";
 import { render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import AuthLayout from "./AuthLayout.svelte";
 
@@ -56,5 +57,31 @@ describe("AuthLayout brand (#2787)", () => {
 	it("gives a link that is only a mark a name", () => {
 		const { getAllByRole } = render(AuthLayout, { logoMark: "AC" });
 		expect(getAllByRole("link", { name: "AC" }).length).toBeGreaterThan(0);
+	});
+});
+
+describe("AuthLayout panel writing (#2803)", () => {
+	it("takes the panel's own colour, not the page's", () => {
+		const sheet = document.createElement("style");
+		// happy-dom resolves neither `color: var(…)` nor `inherit` over another rule, so the panel's colour is written
+		// out and headings are checked in a browser.
+		const own = (panelRule.match(/\n\s+color: ([^;]+);/)?.[1] ?? "inherit").replace(
+			"var(--ca-auth-panel-fg)",
+			"rgb(255, 255, 255)"
+		);
+		sheet.textContent = `body { color: rgb(20, 20, 20); } .ca-auth__panel { color: ${own}; }`;
+		document.head.append(sheet);
+		const panel = createRawSnippet(() => ({
+			render: () =>
+				`<div><blockquote><p>Quote</p><footer>Who</footer></blockquote><a href="/">Link</a></div>`,
+		}));
+		const { container, unmount } = render(AuthLayout, { panel });
+		const colors = ["p", "footer", "a"].map(
+			(tag) =>
+				getComputedStyle(container.querySelector(`.ca-auth__panel ${tag}:not([class])`)!).color
+		);
+		unmount();
+		sheet.remove();
+		expect(colors).toEqual(Array(3).fill("rgb(255, 255, 255)"));
 	});
 });

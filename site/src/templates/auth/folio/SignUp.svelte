@@ -18,7 +18,8 @@
     {/snippet}
 
     {#snippet panel()}
-      <div class="folio-stage"><PublicPage {draft} /></div>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="folio-stage" role="region" aria-label="Your page, as visitors will see it" tabindex="0"><PublicPage {draft} /></div>
     {/snippet}
 
     {#if published}

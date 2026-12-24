@@ -518,12 +518,41 @@ describe("--ca-state-indicator: selected markers (#24)", () => {
 			["Switch/switch.css", /\.ca-switch\[data-state='checked'\]\s*\{[^}]*\}/],
 			["Slider/Slider.svelte", /:global\(\.ca-slider__range\)\s*\{[^}]*\}/],
 			// One colour for every control that is on: in dark the action fill is another orange (#2414).
-			["Checkbox/Checkbox.svelte", /\.ca-checkbox\[data-state="indeterminate"\]\)\s*\{[^}]*\}/],
-			["RadioGroup/RadioCard.svelte", /\[data-state='checked'\] \.ca-radio-input\)\s*\{[^}]*\}/],
+			["choice-mark.css", /\.ca-x-choice\[data-state='indeterminate'\]\s*\{[^}]*\}/],
 			["ToggleGroup/SegmentedControl.svelte", /\.ca-seg__thumb\)\s*\{[^}]*\}/],
 		] as const) {
 			const src = readFileSync(new URL(`components/${file}`, LIB), "utf8");
 			expect(src.match(sel)?.[0], file).toContain("--ca-state-indicator");
+		}
+	});
+});
+
+// The boundary of a choice control (#2414, WCAG 1.4.11): the token is measured above on every surface; these
+// controls have to be drawn with it, and keep a line in forced colors, where fills and shadows are gone.
+describe("an unchecked box and an off switch are found by their edge", () => {
+	const css = (file: string) => readFileSync(new URL(`components/${file}`, LIB), "utf8");
+	for (const [file, rest] of [
+		["choice-mark.css", /\n {2}\.ca-x-choice \{[^}]*\}/],
+		["Switch/switch.css", /\n {4}\.ca-switch \{[^}]*\}/],
+		["Kanban/kanban.css", /\n {2}\.ca-kanban__check \{[^}]*\}/],
+	] as const)
+		it(`${file}: a line in --ca-edge-boundary at rest`, () => {
+			const rule = css(file).match(rest)?.[0] ?? "";
+			expect(rule).toMatch(/border(-color)?: [^;]*--ca-edge-boundary/);
+		});
+
+	it("forced colors draws the box, the track and what says they are on", () => {
+		for (const file of ["choice-mark.css", "Switch/switch.css"]) {
+			const forced = css(file).split("@media (forced-colors: active)")[1] ?? "";
+			expect(forced, file).toContain("CanvasText");
+			expect(forced, file).toContain("Highlight");
+		}
+	});
+
+	it("forced colors marks the selected segment and toggle", () => {
+		for (const file of ["ToggleGroup/segmented-layout.css", "ToggleGroup/toggle-group.css"]) {
+			const forced = css(file).split("@media (forced-colors: active)")[1] ?? "";
+			expect(forced, file).toMatch(/\[data-state='on'\][^}]*background: Highlight/);
 		}
 	});
 });

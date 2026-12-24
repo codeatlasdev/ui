@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getContext, onMount } from 'svelte';
+  import { getContext, onMount, untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
@@ -31,7 +31,8 @@
 
   const ctx = getContext<SplitterContext>(SPLITTER_KEY);
   const domId = $props.id();
-  const size = $derived(ctx.size(id));
+  const start = ctx.start(untrack(() => defaultSize));
+  const laidOut = $derived(ctx.size(id));
 
   const px = (v: number | string) => (typeof v === 'string' ? Number.parseFloat(v) : undefined);
   onMount(() =>
@@ -53,7 +54,8 @@
   id={`${domId}-${id}`}
   data-panel-id={id}
   class="ca-resizable__panel {className}"
-  style:--ca-panel-size={size}
+  data-start={laidOut !== undefined ? undefined : start === undefined ? 'share' : 'size'}
+  style:--ca-panel-size={laidOut ?? start}
   {@attach scrollFocusable()}
 >
   {@render children?.()}

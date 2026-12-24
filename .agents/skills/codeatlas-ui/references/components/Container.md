@@ -23,7 +23,11 @@ Forwards other attributes to its root element.
 
 Parts: `ca-container`
 
-Variables: `--ca-container-max` `--ca-content-max-full` `--ca-content-max-wide`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-container-max`: `var(--ca-content-max)`, max-width of `.ca-container`
+- `--ca-content-max-full`: `120rem`, --ca-container-max of `.ca-container[data-size="full"]`
+- `--ca-content-max-wide`: `90rem`, --ca-container-max of `.ca-container[data-size="xl"]`
 
 Data attributes: `data-lg-px`, `data-md-px`, `data-px`, `data-size` (`default` `full` `lg` `md` `sm` `wide` `xl`), `data-sm-px`, `data-xl-px`
 

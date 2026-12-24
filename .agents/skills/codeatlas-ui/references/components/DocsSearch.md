@@ -18,10 +18,26 @@ Also accepts: `Omit<HTMLDialogAttributes, 'open' \| 'onselect' \| 'placeholder' 
 
 Forwards other attributes to `<dialog>`.
 
-Parts: `ca-docs-search` `ca-docs-search__bar` `ca-docs-search__body` `ca-docs-search__cancel` `ca-docs-search__context` `ca-docs-search__empty` `ca-docs-search__enter` `ca-docs-search__esc` `ca-docs-search__icon` `ca-docs-search__input` `ca-docs-search__result` `ca-docs-search__result--on` `ca-docs-search__results` `ca-docs-search__text` `ca-docs-search__title` `ca-overlay`
+Parts: `ca-docs-search` `ca-docs-search__bar` `ca-docs-search__body` `ca-docs-search__cancel` `ca-docs-search__empty` `ca-docs-search__esc` `ca-docs-search__input` `ca-docs-search__results` `ca-overlay`
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-docs-search-in` `ca-docs-search-out` `ca-docs-search-pop-in` `ca-docs-search-pop-out` `ca-overlay-in` `ca-overlay-out`
 
-Variables: `--ca-app-top` `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width` `--ca-inset-top` `--ca-overlay-inline-width` `--ca-viewport-gap`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog[data-fullscreen-below='sm']`
+- `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
+- `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
+- `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
+- `--ca-dialog-split-width`: `min(1100px, calc(100vw - 2 * var(--ca-space-4)))`, width of `dialog.ca-dialog--split`
+- `--ca-dialog-top-offset`: `var(--ca-space-24, 6rem)`, margin-block of `dialog.ca-dialog[data-placement='top']`
+- `--ca-dialog-width`: `var(--dialog-max-w, 480px)`, max-width of `dialog.ca-dialog`
+- `--ca-docs-search-max-height`: `32rem`, max-height of `dialog.ca-docs-search`
+- `--ca-docs-search-top`: `14vh`, top of `dialog.ca-docs-search`
+- `--ca-docs-search-width`: `40rem`, width of `dialog.ca-docs-search`
+- `--ca-inset-top`: `0px`, max-height of `dialog.ca-dialog[data-mobile='sheet']`
+- `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
+- `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-state` (`closed` `open`)
+
+Tokens: `--ca-docs-search-max-height` `--ca-docs-search-top` `--ca-docs-search-width`

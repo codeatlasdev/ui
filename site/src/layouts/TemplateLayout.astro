@@ -2,7 +2,9 @@
 // Full-screen template pages: Base head/SEO, no docs chrome, one island fills the viewport.
 import type { ThemeOptions } from "@codeatlasdev/ui/astro";
 import StageTheme from "~/components/gallery/StageTheme.svelte";
+import TemplateBar from "~/components/gallery/TemplateBar.svelte";
 import { productCSS, productId } from "~/lib/style-island";
+import { templateCode } from "~/lib/template-code";
 import Base from "~/layouts/Base.astro";
 import { theme as site } from "~/theme";
 
@@ -15,16 +17,39 @@ interface Props {
 }
 const { title, description, noindex = false, theme } = Astro.props;
 const style = theme?.defaultStyle ?? "solid";
+const code = templateCode(Astro.url.pathname);
 const look = theme && {
 	css: productCSS(theme, site),
 	// `data-ca-style` is the default the colour scheme store starts from: without it, hydration put the site's material back.
-	boot: `Object.assign(document.documentElement.dataset,${JSON.stringify({ look: productId(theme), brand: "", style, caStyle: style })})`,
+	boot: `Object.assign(document.documentElement.dataset,${JSON.stringify({ look: productId(theme), brand: "", style, caStyle: style, caLook: theme.look ? "on" : "off" })})`,
 };
+// Before the first paint: the site's bar is for a person who has the screen to themselves. The gallery's frame and the
+// build's pictures ask for a scheme, a demo frames the screen without one, and a visit can hide the bar.
+const bare = `try{if(window!==top||new URLSearchParams(location.search).has("scheme")||sessionStorage.getItem("ca-template-bar"))document.documentElement.dataset.tbar="off"}catch{}`;
 ---
-<Base title={title} description={description} noindex={noindex} skipLink={false}>
+<Base title={title} description={description} noindex={noindex} skipLink={false} whole ownFont={!!theme}>
 	{look && <style is:inline slot="head" set:html={look.css}></style>}
 	{look && <script is:inline slot="head" set:html={look.boot}></script>}
 	<!-- Inside the gallery viewer (?scheme=...) the page shows the stage's scheme and preset; on its own it renders nothing. -->
 	<StageTheme client:load />
-	<slot />
+	{code && <script is:inline slot="head" set:html={bare}></script>}
+	{code && <TemplateBar client:load landing={code.landing} install={code.command} prompt={code.prompt} />}
+	<div class={code ? "tbar-product" : "tbar-product tbar-product--alone"}><slot /></div>
 </Base>
+
+<style is:global>
+	.tbar-product {
+		display: contents;
+	}
+	/* Under the phone's bar the product's full height is what is left of the screen, and the notch is the bar's. */
+	@media (max-width: 899.98px) {
+		/* Taken on the root: a property cannot be computed from itself on the element that sets it. */
+		html {
+			--tbar-room: calc(var(--ca-vh) - var(--ca-touch-target) - var(--ca-border-width) - env(safe-area-inset-top, 0px));
+		}
+		html:not([data-tbar="off"]) .tbar-product:not(.tbar-product--alone) {
+			--ca-vh: var(--tbar-room);
+			--ca-safe-top: 0px;
+		}
+	}
+</style>

@@ -1,27 +1,30 @@
 <script lang="ts">
-  import { SimpleTable, Card } from '@codeatlasdev/ui';
+  import { SimpleTable, Card, StatusChip } from '@codeatlasdev/ui';
 
   const rows = [
-    { name: 'Ana Souza', email: 'ana@example.com', role: 'Admin', status: 'Active' },
-    { name: 'Bruno Lima', email: 'bruno@example.com', role: 'Editor', status: 'Invited' },
-    { name: 'Carla Dias', email: 'carla@example.com', role: 'Viewer', status: 'Active' },
+    { name: 'Priya Raman', total: '$89.00', status: 'success' as const, label: 'Paid' },
+    { name: 'Marcus Bell', total: '$145.00', status: 'warning' as const, label: 'Due' },
+    { name: 'Inês Duarte', total: '$212.50', status: 'error' as const, label: 'Overdue' },
   ];
 </script>
 
 <Card flush full>
   <SimpleTable>
     <thead>
-      <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
+      <tr><th>Customer</th><th>Status</th><th class="num">Total</th></tr>
     </thead>
     <tbody>
-      {#each rows as r}
+      {#each rows as r (r.name)}
         <tr>
           <td class="primary">{r.name}</td>
-          <td>{r.email}</td>
-          <td>{r.role}</td>
-          <td>{r.status}</td>
+          <td><StatusChip status={r.status} label={r.label} role="none" /></td>
+          <td class="num">{r.total}</td>
         </tr>
       {/each}
     </tbody>
   </SimpleTable>
 </Card>
+
+<style>
+  .num { text-align: end; font-variant-numeric: tabular-nums; }
+</style>

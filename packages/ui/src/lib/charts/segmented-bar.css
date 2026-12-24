@@ -94,5 +94,5 @@
       font-variant-numeric: tabular-nums;
     }
     .ca-segmented-bar__value { font-weight: var(--ca-font-weight-semibold); }
-    .ca-segmented-bar__pct { color: var(--ca-text-secondary); min-width: 4ch; }
+    .ca-segmented-bar__pct { color: var(--ca-text-secondary); min-width: var(--ca-segmented-bar-pct-min-width, 4ch); }
 }

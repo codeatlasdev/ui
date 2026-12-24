@@ -176,18 +176,18 @@
       user-select: none;
     }
 
-    .ca-chip-group__req {
-      color: var(--ca-semantic-error);
-    }
+    .ca-chip-group__req { color: var(--ca-semantic-error); }
 
-    /* Narrow screens: three equal columns that may shrink, so five short options are two rows and
-       never push past the container. From `sm` the chips take their own width and wrap freely. */
+
+    /* Phones: three columns, fewer at large text (never under 5.5em) so no word breaks. From `sm` chips wrap. */
     .ca-chip-group__list {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(5.5em, (100% - 2 * var(--ca-space-2)) / 3)), 1fr));
       gap: var(--ca-space-2);
       min-width: 0;
     }
+    /* Less padding in a third of a 360 px phone, so a short word fits beside its check. */
+    @media (max-width: 599.98px) { .ca-chip-group__list :global(.ca-chip-group__chip) { padding: 0 var(--ca-space-2); } }
 
     @media (min-width: 600px) {
       .ca-chip-group__list {

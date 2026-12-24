@@ -44,6 +44,9 @@
     /* Lighter than a live field, never a slab beside it. */
     background: color-mix(in oklab, var(--ca-action-disabled-bg) 45%, transparent);
     box-shadow: none;
+  }
+  /* The attribute twice: the class of a field sets its colour in the same layer, and may load after this file. */
+  [data-ca-field-ring][data-ca-field-ring='disabled'] {
     color: var(--ca-text-disabled);
     cursor: not-allowed;
   }

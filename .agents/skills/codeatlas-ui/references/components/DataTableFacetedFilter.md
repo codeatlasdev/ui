@@ -15,4 +15,8 @@ The installed package outranks this file: `get_component("DataTableFacetedFilter
 
 Parts: `ca-facet__badge` `ca-facet__check` `ca-facet__clear` `ca-facet__content` `ca-facet__count` `ca-facet__empty` `ca-facet__footer` `ca-facet__item` `ca-facet__item--active` `ca-facet__item-label` `ca-facet__list` `ca-facet__sep` `ca-facet__trigger`
 
-Variables: `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-datatable-control-bg`: `transparent`, background of `.ca-col-toggle__trigger`
+- `--ca-datatable-control-h`: `var(--ca-control-height-sm)`, height of `.ca-col-toggle__trigger`
+- `--ca-datatable-control-radius`: `var(--ca-radius-control)`, border-radius of `.ca-col-toggle__trigger`

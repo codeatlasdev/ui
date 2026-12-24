@@ -9,6 +9,7 @@ The installed package outranks this file: `get_component("ErrorPage")` (MCP) ans
 |---|---|---|---|
 | `status?` | `number \| null` | `500` | HTTP status shown as the large number. `null` hides it (an error with no status, like a failed query). |
 | `message?` | `string` |  |  |
+| `errorId?` | `string` |  | The id your logs have for this error, shown small and selectable so a person can send it to support. |
 | `title?` | `string` |  | Override the title shown above the message |
 | `hideActions?` | `boolean` | `false` | Hide the back/home action buttons |
 | `onretry?` | `() => void` |  | Shows a primary retry button that calls this. |
@@ -24,10 +25,19 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'role'
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-error-page` `ca-error-page__actions` `ca-error-page__bubble` `ca-error-page__hint` `ca-error-page__inner` `ca-error-page__status` `ca-error-page__title`
+Parts: `ca-error-page` `ca-error-page__actions` `ca-error-page__bubble` `ca-error-page__hint` `ca-error-page__id` `ca-error-page__inner` `ca-error-page__status` `ca-error-page__title`
 
-Variables: `--ca-error-page-min`
+Internal (may change in any release): `ca-x-back`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-error-page-bubble-size`: `calc(var(--ca-space-unit) * 18)`, width of `.ca-error-page__bubble`
+- `--ca-error-page-hint-max-width`: `calc(var(--ca-space-unit) * 90)`, max-width of `.ca-error-page__hint`
+- `--ca-error-page-inner-max-width`: `calc(var(--ca-space-unit) * 120)`, max-width of `.ca-error-page__inner`
+- `--ca-error-page-min`: `var(--ca-vh)`, min-height of `.ca-error-page`
+- `--ca-error-page-title-font-size`: `clamp(var(--ca-font-size-h3), 4vw, var(--ca-font-size-h1))`, font-size of `.ca-error-page__title`
+- `--ca-error-page-title-leading`: `1.15`, line-height of `.ca-error-page__title`
 
 Data attributes: `data-inline`
 
-Tokens: `--ca-error-page-min`
+Tokens: `--ca-error-page-bubble-size` `--ca-error-page-hint-max-width` `--ca-error-page-inner-max-width` `--ca-error-page-min` `--ca-error-page-title-font-size` `--ca-error-page-title-leading`

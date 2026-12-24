@@ -34,7 +34,7 @@ export interface ThemeToneTokens {
 		tone?: "neutral" | "brand";
 	};
 	shell?: {
-		/** `'brand'` marks the current place (rail, panel, bottom and top bar) in the brand (`--ca-nav-brand`). @default follows `look` */
+		/** `'brand'` marks the current place (rail, panel, bottom and top bar, docs navigation) in the brand (`--ca-nav-brand`). @default follows `look` */
 		tone?: "neutral" | "brand";
 	};
 }

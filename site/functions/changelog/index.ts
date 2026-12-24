@@ -3,7 +3,7 @@
 // static build's own body is served untouched (the offline fallback), so the page is never empty.
 import { renderRelease } from "../_lib/changelog";
 import { type ChangelogEnv, edgeHeaders, loadReleases } from "../_lib/edge";
-import { changelogBody } from "../_lib/page";
+import { changelogBody, versionPages } from "../_lib/page";
 
 const OPEN = "<!--CHANGELOG-->";
 const CLOSE = "<!--/CHANGELOG-->";
@@ -24,7 +24,7 @@ export const onRequestGet: PagesFunction<ChangelogEnv> = async ({ request, next,
 		// The build copy (between the markers) only matters when GitHub fails, so it is not parsed again here.
 		const body = changelogBody(
 			releases.map((r) => renderRelease(r)),
-			{ stale }
+			{ stale, pages: versionPages(html) }
 		);
 		return new Response(`${html.slice(0, a)}${body}${html.slice(b + CLOSE.length)}`, {
 			headers: edgeHeaders({ ...HTML, "x-changelog-latest": releases[0]?.version ?? "" }, stale),

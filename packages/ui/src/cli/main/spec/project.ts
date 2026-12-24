@@ -16,6 +16,17 @@ export const PROJECT_SPECS = {
 			"dir <path>": DIR,
 		},
 	},
+	template: {
+		about:
+			"List the whole screens of the library, or write one into a SvelteKit or Astro app. Without --write it only reports. Exit 1 on an unknown name, or when --write leaves a file of yours as it is.",
+		args: "[name]",
+		options: {
+			write: "create the files",
+			force: "with --write: also replace your files that differ",
+			"dir <path>": DIR,
+			json: "{ templates }, or { files, skipped, packages, next } with a name",
+		},
+	},
 	doctor: {
 		about:
 			"Check peers, theme wiring, viewport meta, root font size and markers, with a one-line fix for each. Exit 1 on an error.",

@@ -240,7 +240,7 @@
     .ca-media-grid {
       display: block;
       inline-size: 100%;
-      max-inline-size: 20rem;
+      max-inline-size: var(--ca-media-grid-max-width, 20rem);
       min-inline-size: 0;
     }
 
@@ -320,8 +320,8 @@
       transform: translate(-50%, -50%);
       display: grid;
       place-items: center;
-      inline-size: 2.5rem;
-      block-size: 2.5rem;
+      inline-size: var(--ca-media-grid-play-size, 2.5rem);
+      block-size: var(--ca-media-grid-play-size, 2.5rem);
       border-radius: 50%;
       background: var(--ca-surface-raised);
       color: var(--ca-text-primary);
@@ -349,7 +349,7 @@
       color: var(--ca-text-primary);
       font-size: var(--ca-font-size-body1);
       font-weight: var(--ca-font-weight-semibold);
-      opacity: 0.92;
+      opacity: var(--ca-media-grid-more-opacity, 0.92);
     }
 
     @media (forced-colors: active) {

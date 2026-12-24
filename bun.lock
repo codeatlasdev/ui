@@ -162,7 +162,7 @@
         "@deck.gl/layers": "catalog:",
         "@deck.gl/mapbox": "catalog:",
         "@deck.gl/maplibre": "catalog:",
-        "@fontsource-variable/inter": "catalog:",
+        "@fontsource-variable/host-grotesk": "catalog:",
         "@fontsource-variable/jetbrains-mono": "catalog:",
         "@lucide/svelte": "catalog:",
         "@luma.gl/core": "catalog:",
@@ -198,6 +198,7 @@
     "@deck.gl/layers": "9.4.3",
     "@deck.gl/mapbox": "9.4.3",
     "@deck.gl/maplibre": "9.4.3",
+    "@fontsource-variable/host-grotesk": "5.3.1",
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@lucide/svelte": "1.94.0",
@@ -469,6 +470,8 @@
     "@floating-ui/dom": ["@floating-ui/dom@1.8.1", "", { "dependencies": { "@floating-ui/core": "^1.8.1", "@floating-ui/utils": "^0.2.13" } }, "sha512-KNnegGZCJPfvsRRI8EdkX2iV2VLeUgpRg2H7kN4a7YlYLHP1bT3KtN9PDMVdHRbKVSNiZTtyo+fLuVWFJ+RvxQ=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.13", "", {}, "sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg=="],
+
+    "@fontsource-variable/host-grotesk": ["@fontsource-variable/host-grotesk@5.3.1", "", {}, "sha512-tIMo3xWZ8VIZTXdnD7RGBTb4AuiyGOeoyaMLAbPu1bH1hM4mH9HZTHRv3rvg6HsJ3TTHTpKqdKafV+tmN74GAg=="],
 
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.2", "", {}, "sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A=="],
 

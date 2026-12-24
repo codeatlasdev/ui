@@ -67,7 +67,7 @@
       display: flex;
       align-items: center;
       gap: var(--ca-space-2);
-      max-inline-size: 14rem;
+      max-inline-size: var(--ca-attach-max-width, 14rem);
       min-inline-size: 0;
       padding: var(--ca-space-1) var(--ca-space-1) var(--ca-space-1) var(--ca-space-1);
       border-radius: var(--ca-radius-md);
@@ -81,8 +81,8 @@
       flex: none;
       display: grid;
       place-items: center;
-      inline-size: 2rem;
-      block-size: 2rem;
+      inline-size: var(--ca-attach-thumb-size, 2rem);
+      block-size: var(--ca-attach-thumb-size, 2rem);
       border-radius: var(--ca-radius-sm);
       background: var(--ca-action-hover);
       color: var(--ca-text-secondary);
@@ -91,7 +91,7 @@
     .ca-attach__thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; }
     .ca-attach__meta { flex: 1; display: flex; flex-direction: column; min-inline-size: 0; }
     .ca-attach__name, .ca-attach__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ca-attach__name { font-weight: 600; }
+    .ca-attach__name { font-weight: var(--ca-font-weight-semibold); }
     .ca-attach__sub { display: inline-flex; align-items: center; gap: var(--ca-space-1); color: var(--ca-text-secondary); }
     .ca-attach__sub--error { color: var(--ca-semantic-error); }
     .ca-attach__bar {
@@ -107,8 +107,8 @@
       flex: none;
       display: grid;
       place-items: center;
-      inline-size: 1.5rem;
-      block-size: 1.5rem;
+      inline-size: var(--ca-attach-remove-size, 1.5rem);
+      block-size: var(--ca-attach-remove-size, 1.5rem);
       margin: 0;
       padding: 0;
       border: 0;

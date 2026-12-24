@@ -12,6 +12,7 @@ import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
+import { slugOf } from "../../../../site/src/lib/heading-ids.ts";
 import { buildManifest, type ManifestComponent } from "../../scripts/build-manifest.ts";
 
 const DOCS = join(import.meta.dir, "../../../../site/src/content/docs");
@@ -37,7 +38,7 @@ interface PropsBlock {
 	title: string;
 	/** Components the table describes: `for="A, B"`, else the component named by the title, else the page. */
 	targets: string[];
-	rows: { name: string; default?: string }[];
+	rows: { name: string; type?: string; default?: string }[];
 }
 
 /** Native attributes a component forwards through `...rest`, which the manifest lists only as `extends`. */
@@ -56,8 +57,13 @@ function propsBlocks(): PropsBlock[] {
 			// A row may name several props at once ("p, px, py", "leading / trailing"): one entry per prop.
 			const rows = [...m[2].matchAll(/\{\s*name:\s*"((?:[^"\\]|\\.)*)"([^}]*)\}/g)].flatMap((r) => {
 				const dflt = r[2].match(/default:\s*"((?:[^"\\]|\\.)*)"/)?.[1]?.replace(/\\"/g, '"');
+				const type = r[2].match(/type:\s*"((?:[^"\\]|\\.)*)"/)?.[1];
 				const names = r[1].split(/\s*[,/]\s*/).filter(Boolean);
-				return names.map((name) => ({ name, default: names.length === 1 ? dflt : undefined }));
+				return names.map((name) => ({
+					name,
+					type,
+					default: names.length === 1 ? dflt : undefined,
+				}));
 			});
 			const pageName = p.rel
 				.replace(/^.*\//, "")
@@ -81,8 +87,11 @@ function propsBlocks(): PropsBlock[] {
 const blocks = propsBlocks();
 
 /** Props a component owns plus the ones its `extends` clause adds from a known type (`Pick<LayoutProps, …>`, another component). */
-function owned(c: ManifestComponent, seen = new Set<string>()): Map<string, { default?: string }> {
-	const out = new Map<string, { default?: string }>(
+function owned(
+	c: ManifestComponent,
+	seen = new Set<string>()
+): Map<string, { type?: string; default?: string }> {
+	const out = new Map<string, { type?: string; default?: string }>(
 		[...c.props, ...c.snippets].map((prop) => [prop.name, prop])
 	);
 	for (const n of INHERITED[c.name] ?? []) out.set(n, {});
@@ -139,6 +148,28 @@ describe("docs <Props> tables", () => {
 				const scope = only ? comps.filter((c) => c.name === only) : comps;
 				if (!scope.some((c) => owned(c).has(prop)))
 					bad.push(`${b.page} [${b.title}] ${targets.join("/")}: ${row.name}`);
+			}
+		}
+		expect(bad).toEqual([]);
+	});
+
+	it("lists every value a prop takes, and none it does not", () => {
+		const values = (type = "") => [...type.matchAll(/'([^']+)'/g)].map((v) => v[1]);
+		const bad: string[] = [];
+		for (const b of blocks) {
+			const c = b.targets.length === 1 ? components.get(b.targets[0]) : undefined;
+			if (!c) continue;
+			for (const row of b.rows) {
+				const real = values(owned(c).get(row.name)?.type);
+				const said = values(row.type);
+				// A type the manifest or the page names (`ButtonVariant`, `Tone`) has no values to compare.
+				if (!real.length || !said.length || /\b[A-Z]\w+/.test(owned(c).get(row.name)?.type ?? ""))
+					continue;
+				const wrong = [
+					...real.filter((v) => !said.includes(v)).map((v) => `lacks '${v}'`),
+					...said.filter((v) => !real.includes(v)).map((v) => `has no '${v}'`),
+				];
+				if (wrong.length) bad.push(`${b.page} ${c.name}.${row.name}: ${wrong.join(", ")}`);
 			}
 		}
 		expect(bad).toEqual([]);
@@ -400,9 +431,11 @@ describe("docs links", () => {
 				.replace("//", "/");
 			const body = p.src.replace(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, "");
 			const heads = [...body.matchAll(/^#{2,4}\s+(.+)$/gm)].map((m) => slug(m[1]));
-			// <Demo title="…"> renders an <h2 id="slug">.
+			// <Demo title="…"> renders an <h2 id="slugOf(title)">.
 			for (const d of body.matchAll(/<(?:Demo|Props)\b[^>]*?title="([^"]+)"/g))
-				heads.push(slug(d[1]));
+				heads.push(slugOf(d[1]));
+			// The one-line pointers a moved section leaves behind.
+			for (const d of body.matchAll(/<span id="([^"]+)"/g)) heads.push(d[1]);
 			return [path, new Set(heads)];
 		})
 	);

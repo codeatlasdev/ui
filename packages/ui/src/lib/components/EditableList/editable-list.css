@@ -9,8 +9,8 @@
     gap: var(--ca-space-2);
     padding-block-end: var(--ca-space-2);
   }
-  .ca-editable-list__title { margin: 0; margin-inline-end: auto; font-size: var(--ca-font-size-body1); font-weight: 600; color: var(--ca-text-primary); }
-  .ca-editable-list__search { display: flex; align-items: center; gap: var(--ca-space-2); flex: 1 1 12rem; max-width: 20rem; }
+  .ca-editable-list__title { margin: 0; margin-inline-end: auto; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }
+  .ca-editable-list__search { display: flex; align-items: center; gap: var(--ca-space-2); flex: 1 1 var(--ca-editable-list-search-basis, 12rem); max-width: var(--ca-editable-list-search-max-width, 20rem); }
   .ca-editable-list__count { flex: none; font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; color: var(--ca-text-secondary); }
 
   /* `list`: the rows are their own scroll region, so the header (and Add) stays in the window. `page`: the page

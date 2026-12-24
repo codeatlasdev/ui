@@ -1,5 +1,5 @@
 {
-	"summary": "Two alert dialogs, a plain sign out confirmation and a destructive project delete, with an event log below.",
+	"summary": "An account card with Sign out and Delete project, each confirmed in an alert dialog, and an event log below.",
 	"use": "Asking the user to confirm an interrupting action such as signing out or deleting a project.",
 	"spec": [
 		"Sign out dialog: `bind:open={signOutOpen}`, `confirmLabel=\"Sign out\"`, `onconfirm` and `oncancel` handlers",
@@ -22,7 +22,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["AlertDialog", "Button"],
+		"components": ["AlertDialog", "Button", "Card", "Flex"],
 		"aliases": ["confirm dialog", "destructive confirm"],
 		"related": ["080", "084", "462"],
 		"a11y": {

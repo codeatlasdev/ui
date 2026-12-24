@@ -18,7 +18,12 @@ Forwards other attributes to `<span>`.
 
 Parts: `ca-presence`
 
-Variables: `--ca-bg-body` `--ca-presence-color` `--ca-presence-size`
+Variables: `--ca-bg-body`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-presence-color`: `transparent`, box-shadow of `.ca-presence`
+- `--ca-presence-size`: `0.625rem`, inline-size of `.ca-presence`
 
 Data attributes: `data-overlay`, `data-state` (`idle` `offline` `online`)
 

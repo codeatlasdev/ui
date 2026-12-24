@@ -83,7 +83,7 @@
     gap: var(--ca-space-2) var(--ca-space-4);
     min-width: 0;
   }
-  .ca-record-header__main { flex: 1 1 16rem; min-width: 0; }
+  .ca-record-header__main { flex: 1 1 var(--ca-record-header-main-basis, 16rem); min-width: 0; }
   .ca-record-header__heading {
     display: flex;
     flex-wrap: wrap;

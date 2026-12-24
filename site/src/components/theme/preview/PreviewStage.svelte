@@ -1,16 +1,13 @@
 <script lang="ts">
+  import { onMount, tick } from 'svelte';
   import { ChartScope } from '@codeatlasdev/ui/charts';
   import { ISLAND, islandCSS } from '../studio-output';
   import { familyOf, loadFont } from '../fonts';
-  import type { StudioState } from '../studio-state';
+  import { toThemeOptions, type StudioState } from '../studio-state';
   import type { ScreenId } from './screens';
-  import Auth from './screens/Auth.svelte';
   import Dashboard from './screens/Dashboard.svelte';
-  import Form from './screens/Form.svelte';
   import Landing from './screens/Landing.svelte';
   import List from './screens/List.svelte';
-  import Overlays from './screens/Overlays.svelte';
-  import Pricing from './screens/Pricing.svelte';
   import Settings from './screens/Settings.svelte';
 
   interface Props {
@@ -22,16 +19,11 @@
   let { theme, screen, width, compare }: Props = $props();
 
   const SCREEN = {
-    dashboard: Dashboard,
     settings: Settings,
     list: List,
-    auth: Auth,
     landing: Landing,
-    pricing: Pricing,
-    form: Form,
-    overlays: Overlays,
   } as const;
-  const Current = $derived(SCREEN[screen]);
+  const Current = $derived(screen === 'dashboard' ? null : SCREEN[screen]);
 
   // Side by side: one island per scheme. Otherwise one island with no scope of its own, which follows
   // the page's scheme (the header toggle) from the first paint: the site has one scheme, everywhere.
@@ -39,6 +31,21 @@
 
   // A single text change per token write: the screens are never re-mounted by it.
   const css = $derived(islandCSS(theme));
+
+  // Hydration keeps the server's text of an `{@html}` block, here the default theme on a shared link;
+  // rendering the block again after mount puts the real one in.
+  let mounted = $state(false);
+  onMount(() => {
+    mounted = true;
+  });
+
+  // What a chart's colours come from. Set once the DOM is up to date, so the theme CSS is already on the
+  // page when the charts it re-keys read it.
+  let paint = $state('');
+  $effect(() => {
+    const next = JSON.stringify([toThemeOptions(theme).presets, theme.preset, theme.base]);
+    if (mounted) void tick().then(() => (paint = next));
+  });
 
   // Fonts picked from the curated list load live from Google Fonts (once each).
   $effect(() => {
@@ -51,7 +58,9 @@
 
 <!-- In the stage, not in `svelte:head`: Astro's island SSR drops head content, which left the
      server-rendered preview with no theme CSS at all until hydration. -->
-{@html `<style data-te-island>${css}</style>`}
+{#key mounted}
+  {@html `<style data-te-island>${css}</style>`}
+{/key}
 
 <div class="ts-stage" data-compare={compare ? '' : undefined}>
   <div class="ts-grid">
@@ -65,16 +74,21 @@
             data-theme-scope={scheme === 'page' ? undefined : scheme}
             data-preset={theme.preset}
             data-style={theme.surface}
+            data-ca-look={theme.look ? 'on' : 'off'}
             data-testid="te-island"
           >
             <!-- Charts are canvas: they read tokens from this island, not from <html>. -->
-            <ChartScope><Current /></ChartScope>
+            <ChartScope>
+              {#if screen === 'dashboard'}<Dashboard {paint} />{:else if Current}<Current />{/if}
+            </ChartScope>
           </div>
         </div>
-        <figcaption class="ts-caption">
-          {#if compare}<span class="ts-caption__scheme">{scheme === 'light' ? 'Light' : 'Dark'}</span>{/if}
-          <span>{width === 'fit' ? 'Fit' : `${width} px`}</span>
-        </figcaption>
+        {#if compare || width !== 'fit'}
+          <figcaption class="ts-caption">
+            {#if compare}<span class="ts-caption__scheme">{scheme === 'light' ? 'Light' : 'Dark'}</span>{/if}
+            <span>{width === 'fit' ? 'Fit' : `${width} px`}</span>
+          </figcaption>
+        {/if}
       </figure>
     {/each}
   </div>
@@ -135,7 +149,13 @@
     overflow: clip;
   }
 
+  /* On a phone the preview is the screen: no frame around it. */
+  @media (max-width: 899.98px) {
+    .ts-frame, .ts-island { border-radius: 0; box-shadow: none; }
+  }
+
   .ts-caption {
+    margin: 0;
     display: flex;
     justify-content: center;
     gap: var(--ca-space-2);

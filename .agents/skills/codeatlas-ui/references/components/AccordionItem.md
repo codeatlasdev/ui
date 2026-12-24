@@ -23,4 +23,4 @@ Internal (may change in any release): `ca-accordion-down` `ca-accordion-up`
 
 Variables: `--ca-accordion-height`
 
-Data attributes: `data-divided`, `data-state` (`closed` `open`), `data-variant` (`flush`)
+Data attributes: `data-divided`, `data-moved`, `data-state` (`closed` `open`), `data-variant` (`flush`)

@@ -19,10 +19,7 @@ import {
 	themeCSS,
 } from "../../../packages/ui/src/lib/theme/define.ts";
 import { type DesignStyleId, designStyle } from "../../../packages/ui/src/lib/theme/styles.ts";
-
-/** Class that scopes the CSS of the "after" island. The "before" island uses `BEFORE`. */
-export const AFTER = "sx-after";
-export const BEFORE = "sx-before";
+import { AFTER, BEFORE } from "./style-scope.ts";
 
 /**
  * Declarations of the package defaults on `selector`. The "before" island sits inside the page's own
@@ -81,14 +78,11 @@ const rootTokens = (theme: ThemeOptions) =>
 	);
 
 /**
- * A recipe for a whole document that already carries the theme `page`, chosen at run time by `<html data-look="<id>">`.
- * `page` is on the root and again on every `[data-theme-scope]` in it (a `ThemeIsland`), so the look is written on both.
+ * A theme for a whole document that already carries the theme `page`, on `<html data-look="<id>">`.
+ * `page` is on the root and again on every `[data-theme-scope]` in it (a `ThemeIsland`), so this one is written on both.
  * What `page` sets and the package has no default knob for (its shadows) goes back to the package's own stylesheet:
  * the theme is unlayered and the stylesheet is layered. The doubled attribute outweighs the page's `:root.dark` block.
  */
-export const rootLookCSS = (id: DesignStyleId, page: ThemeOptions): string =>
-	documentCSS(id, designStyle(id), page);
-
 function documentCSS(id: string, theme: ThemeOptions, page: ThemeOptions): string {
 	const root = `html[data-look="${id}"][data-look]`;
 	const both = `${root}, ${root} [data-theme-scope]`;

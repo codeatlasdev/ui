@@ -14,7 +14,7 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 ## CheckboxGroup
 
-`.ca-checkbox-group__reason`
+`.ca-checkbox-group` `.ca-checkbox-group__reason` `.ca-radio-group--list`
 
 ## AuthForm
 
@@ -369,7 +369,7 @@ Tokens: `--ca-display-options-width` (default `300px`).
 
 ## Docs
 
-`.ca-alert__content` `.ca-callout` `.ca-card-grid` `.ca-code` `.ca-codetab` `.ca-codetabs` `.ca-codetabs__bar` `.ca-codetabs__copy` `.ca-codetabs__label` `.ca-codetabs__panels` `.ca-codetabs__tab` `.ca-codetabs__tabs` `.ca-docs` `.ca-docs--bare` `.ca-docs-actions` `.ca-docs-brand` `.ca-docs-header` `.ca-docs-header__inner` `.ca-docs-icon` `.ca-docs-main` `.ca-docs-menu` `.ca-docs-nav` `.ca-docs-nav__group` `.ca-docs-nav__label` `.ca-docs-nav__link` `.ca-docs-nav__title` `.ca-docs-pager` `.ca-docs-pager--bar` `.ca-docs-pager__link` `.ca-docs-pager__link--next` `.ca-docs-pager__text` `.ca-docs-pager__title` `.ca-docs-search` `.ca-docs-search-btn` `.ca-docs-search-btn__label` `.ca-docs-search-icon` `.ca-docs-search-in` `.ca-docs-search-out` `.ca-docs-search-pop-in` `.ca-docs-search-pop-out` `.ca-docs-search-results` `.ca-docs-search__bar` `.ca-docs-search__body` `.ca-docs-search__cancel` `.ca-docs-search__context` `.ca-docs-search__empty` `.ca-docs-search__enter` `.ca-docs-search__esc` `.ca-docs-search__icon` `.ca-docs-search__input` `.ca-docs-search__overlay` `.ca-docs-search__result` `.ca-docs-search__result--on` `.ca-docs-search__results` `.ca-docs-search__text` `.ca-docs-search__title` `.ca-docs-section` `.ca-docs-sections` `.ca-docs-sheet-sections` `.ca-docs-sidebar` `.ca-docs-skip` `.ca-docs-spacer` `.ca-docs-theme` `.ca-docs-toc` `.ca-docs-toc-inline` `.ca-kbd` `.ca-link-card` `.ca-link-card__desc` `.ca-link-card__title` `.ca-method` `.ca-method--pill` `.ca-method--plain` `.ca-overlay` `.ca-prose` `.ca-rail-btn` `.ca-step` `.ca-steps` `.ca-toc` `.ca-toc--inline` `.ca-toc--rail` `.ca-toc__current` `.ca-toc__label` `.ca-toc__list` `.ca-toc__sub` `.ca-toc__summary-label` `.ca-release` `.ca-release-jump` `.ca-release-thanks` `.ca-release__meta`
+`.ca-alert__content` `.ca-callout` `.ca-card-grid` `.ca-code` `.ca-codetab` `.ca-codetabs` `.ca-codetabs__bar` `.ca-codetabs__copy` `.ca-codetabs__label` `.ca-codetabs__panels` `.ca-codetabs__tab` `.ca-codetabs__tabs` `.ca-docs` `.ca-docs--bare` `.ca-docs-actions` `.ca-docs-brand` `.ca-docs-header` `.ca-docs-header__inner` `.ca-docs-icon` `.ca-docs-main` `.ca-docs-menu` `.ca-docs-nav` `.ca-docs-nav--folding` `.ca-docs-nav__group` `.ca-docs-nav__label` `.ca-docs-nav__link` `.ca-docs-nav__title` `.ca-docs-pager` `.ca-docs-pager--bar` `.ca-docs-pager__link` `.ca-docs-pager__link--next` `.ca-docs-pager__text` `.ca-docs-pager__title` `.ca-docs-search` `.ca-docs-search-btn` `.ca-docs-search-btn__label` `.ca-docs-search-icon` `.ca-docs-search-in` `.ca-docs-search-out` `.ca-docs-search-pop-in` `.ca-docs-search-pop-out` `.ca-docs-search-results` `.ca-docs-search__bar` `.ca-docs-search__body` `.ca-docs-search__cancel` `.ca-docs-search__context` `.ca-docs-search__empty` `.ca-docs-search__enter` `.ca-docs-search__esc` `.ca-docs-search__icon` `.ca-docs-search__input` `.ca-docs-search__overlay` `.ca-docs-search__result` `.ca-docs-search__result--on` `.ca-docs-search__results` `.ca-docs-search__text` `.ca-docs-search__title` `.ca-docs-section` `.ca-docs-sections` `.ca-docs-sheet-sections` `.ca-docs-sidebar` `.ca-docs-skip` `.ca-docs-spacer` `.ca-docs-theme` `.ca-docs-toc` `.ca-docs-toc-inline` `.ca-kbd` `.ca-link-card` `.ca-link-card__desc` `.ca-link-card__title` `.ca-method` `.ca-method--pill` `.ca-method--plain` `.ca-overlay` `.ca-prose` `.ca-rail-btn` `.ca-step` `.ca-steps` `.ca-toc` `.ca-toc--inline` `.ca-toc--rail` `.ca-toc__current` `.ca-toc__label` `.ca-toc__list` `.ca-toc__sub` `.ca-toc__summary-label` `.ca-release` `.ca-release-jump` `.ca-release-thanks` `.ca-release__meta`
 
 DocsShell content gutter: tokens `--ca-docs-main-pt` `--ca-docs-main-pb` `--ca-docs-main-px` (set on `:root` or an ancestor); prop `padding="none|x|y"` adds `.ca-docs-main--flush`, `.ca-docs-main--flush-x`, `.ca-docs-main--flush-y`; `data-ca-bleed` on a child of the content spans it edge to edge (cancels the horizontal gutter).
 
@@ -507,7 +507,7 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 ## ErrorPage
 
-`.ca-error-page` `.ca-error-page__actions` `.ca-error-page__bubble` `.ca-error-page__hint` `.ca-error-page__inner` `.ca-error-page__status` `.ca-error-page__title`
+`.ca-error-page` `.ca-error-page__actions` `.ca-error-page__bubble` `.ca-error-page__hint` `.ca-error-page__id` `.ca-error-page__inner` `.ca-error-page__status` `.ca-error-page__title`
 
 `data-status` (the HTTP status) and `data-inline` on `.ca-error-page`. Token: `--ca-error-page-min` (height kept, set from `minHeight`).
 
@@ -696,7 +696,7 @@ Tokens, set on `.ca-annot`: `--ca-annot-ink` (the cursor ring and the text box b
 
 ## InstallPrompt
 
-`.ca-install` `.ca-install-dismissed` `.ca-install-title` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
+`.ca-install` `.ca-install-dismissed` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
 
 `InstallDialog` (#1829): a `Dialog` (its classes) with `.ca-install-dialog__media` above the guide.
 
@@ -956,7 +956,7 @@ Header: the title and the tile carry `.ca-sr-only--shell` while the shell's mobi
 
 ## RadioGroup
 
-`.ca-radio-card__desc` `.ca-radio-card__head` `.ca-radio-card__input` `.ca-radio-card__label` `.ca-radio-group--horizontal` `.ca-radio-group--vertical` `.ca-radio-group` `.ca-radio-indicator` `.ca-radio-input__native` `.ca-radio-input` `.ca-radio-item` `.ca-radio-label__reason` `.ca-radio-label--disabled` `.ca-radio-label`
+`.ca-radio-card__desc` `.ca-radio-card__head` `.ca-radio-card__input` `.ca-radio-card__label` `.ca-radio-group--horizontal` `.ca-radio-group--list` `.ca-radio-group--vertical` `.ca-radio-group` `.ca-radio-indicator` `.ca-radio-input__native` `.ca-radio-input` `.ca-radio-item` `.ca-radio-label__reason` `.ca-radio-label--disabled` `.ca-radio-label`
 
 `variant="cards"`: `.ca-radio-group--cards` holds `.ca-radio-card` items; `data-columns="1|2|3"` (the `columns` prop) caps the cards per row, and `"fill"` marks a minimum width given as `columns`. `data-drawn` marks a card drawn by the `item` snippet. Scoped variable: `--ca-radio-card-min` (default `min(100%, 168px)`), the narrowest a card gets before the grid drops a column.
 
@@ -1464,7 +1464,9 @@ A component token is a custom property a component reads before its default: `--
 - **Field box** `[data-ca-field-ring]`, one rule for every field: its value is the state (empty, `error`, `readonly`, `disabled`). Tokens `--ca-field-bg` `--ca-field-border-color` `--ca-field-border-hover` `--ca-field-shadow` `--ca-field-edge` (the firm lower edge, 3:1) `--ca-field-radius`
 - **Field variant** `data-ca-field="outlined|filled|underline"` on a field root or on `<html>` (prop `variant`, theme key `components.field.variant`) re-declares `--ca-field-bg`, `--ca-field-border-color`, `--ca-field-shadow` and `--ca-radius-control`; `--ca-field-border-width` (theme `components.field.borderWidth`) is read by every field border; theme `components.field.height|radius` emit `--ca-control-height` and `--ca-radius-control`
 - **TextField** `--ca-tf-addon-bg` `--ca-tf-reveal-size` `--ca-tf-reveal-radius` `--ca-tf-reveal-icon-size` `--ca-tf-error-ring` (`none` keeps the border colour only); `--ca-ta-min-height` on TextArea (the visible box, border included); `--ca-radius-control-multiline` (TextArea corner, default the control radius capped at `--ca-radius-lg`, so `controlRadius: pill` never makes it a stadium)
-- **Switch** `--ca-switch-track-width` (44px) `--ca-switch-track-height` (24px) `--ca-switch-padding` `--ca-switch-border-width` (0px, `sm` 1px) `--ca-switch-border-color` (transparent) `--ca-switch-thumb-size` `--ca-switch-thumb-bg` `--ca-switch-thumb-shadow` `--ca-switch-on-bg`; `--ca-switch-sm-{track-width,track-height,padding,thumb-size}` for `size="sm"` (`data-size="sm"` on `.ca-switch`, default 32 x 20, 14px thumb); the thumb travels `track - thumb - 2 * (padding + border)`; theme key `components.switch`. Typography: `typography.displaySizes` writes `--ca-font-size-display-1/2/3`
+- **Checkbox and radio marks** (`Checkbox`, `RadioGroup`, `CheckboxGroup`, cards too) `--ca-choice-size` (20px, 22px on a touch screen) `--ca-choice-radius` (follows the size) `--ca-choice-bg` (`--ca-field-bg`) `--ca-choice-border-color` (`--ca-edge-boundary`, keep 3:1)
+- **Chip** `--ca-chip-delete-opacity` (0.7): the remove button at rest
+- **Switch** `--ca-switch-track-width` (44px) `--ca-switch-track-height` (24px) `--ca-switch-padding` `--ca-switch-border-width` (`--ca-border-width`) `--ca-switch-border-color` (off `--ca-edge-boundary`, on none) `--ca-switch-thumb-size` `--ca-switch-thumb-bg` `--ca-switch-thumb-shadow` `--ca-switch-on-bg`; `--ca-switch-sm-{track-width,track-height,padding,thumb-size}` for `size="sm"` (`data-size="sm"` on `.ca-switch`, default 32 x 20, 14px thumb); the thumb travels `track - thumb - 2 * (padding + border)`; theme key `components.switch`. Typography: `typography.displaySizes` writes `--ca-font-size-display-1/2/3`
 - **Progress** `--ca-progress-track` `--ca-progress-bar` (theme key `components.progress`)
 - **NotificationBell** `--ca-notif-width` (default 340px, capped at the viewport; the `width` prop sets it) `--ca-notif-body-lines` (default 4: lines of a row's body before it is cut)
 - **Popover** `--ca-popover-padding` (default `--ca-space-4`; `--ca-space-2` with `density="compact"`, which adds the class `ca-popover-content--compact`) `--ca-popover-radius` (default `--ca-radius-lg`) `--ca-popover-max-width` (default 320px) `--ca-popover-bg` (default `--ca-overlay-bg`); theme key `components.popover` (`padding`, `radius`, `maxWidth`, `bg`)

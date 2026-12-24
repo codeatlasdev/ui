@@ -28,7 +28,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-slider` `ca-slider--sm` `ca-slider__range` `ca-slider__thumb` `ca-slider__track`
 
-Variables: `--ca-slider-height` `--ca-slider-thumb-size` `--ca-slider-track-height`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-slider-height`: `var(--ca-space-5)`, height of `.ca-slider`
+- `--ca-slider-thumb-size`: `var(--ca-space-5)`, width of `.ca-slider__thumb`
+- `--ca-slider-track-height`: `var(--ca-space-1)`, height of `.ca-slider__track`
 
 Data attributes: `data-disabled`
 

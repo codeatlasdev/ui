@@ -1,0 +1,12 @@
+Use @codeatlasdev/ui demo #5099 "A conversation" (display/ai-chat).
+What it shows: A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word. When to use: A chat with a model that acts for the person and has to show what it did and ask first.
+Spec:
+- `ApprovalCard` holds the refund: Approve runs it, Deny leaves everything as it was
+- `Reasoning`, `ToolTrace` and `Sources` fold what the person does not need to read
+- `PromptSuggestions` and `MessageComposer` ask; `streaming` turns Send into Stop
+Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
+Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
+  variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
+  replace sample data/copy with the project's; keep the first comment line.
+Report: #5099 A conversation → file, what changed, https://ui.codeatlas.com.br/docs/display/ai-chat#a-conversation; what you could not check (light/dark, 375px, keyboard, reduced motion).
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/5099.txt   Components API: ca-ui-mcp get_component(ApprovalCard)

@@ -9,23 +9,30 @@ import { findRecipes, recipePages } from "../recipe-match.ts";
 const componentNames = manifest.components.map((c) => c.name);
 const pages = recipePages(recipes, demos);
 const line = (p: (typeof pages)[number]) => `- ${p.id}: ${p.use ?? p.title}`;
+const TEMPLATES =
+	"Whole screens, ready to write into the app: `bunx @codeatlasdev/ui template` lists them, `bunx @codeatlasdev/ui template <name> --write` writes one.";
 
 export function registerCatalogTools(server: McpServer): void {
 	server.registerTool(
 		"get_recipe",
 		{
 			description:
-				'Complete copy-pasteable page for a screen type: app shell, list, record, form, wizard, board, inbox, settings, auth pages, dashboard, landing page, theming. Call it first when asked to build a screen, then change only data, copy and theme. `name` is a recipe id or a few plain words in English or Portuguese ("record detail with edit", "tela de pedidos com filtros"). Without `name`, lists the recipes.',
+				'Complete copy-pasteable page for a screen type: app shell, list, record, form, wizard, board, inbox, settings, auth pages, dashboard, landing page, theming. Call it first when asked to build a screen, then change only data, copy and theme. `name` is a recipe id or a few plain words in English or Portuguese ("record detail with edit", "tela de pedidos com filtros"); when two fit as well it lists them to pick from. Without `name`, lists the recipes.',
 			inputSchema: args({ name: z.string().optional() }),
 		},
 		({ name }) => {
 			if (!recipes.length) return fail("No recipes in this build (dist/recipes.json is missing).");
-			if (!name) return text(pages.map(line).join("\n"));
-			const [hit, ...others] = findRecipes(name, pages);
+			if (!name) return text(`${pages.map(line).join("\n")}\n\n${TEMPLATES}`);
+			const { hits, clear } = findRecipes(name, pages);
+			const [hit, ...others] = hits;
 			if (!hit) return fail(`No recipe "${name}". Recipes:\n${pages.map(line).join("\n")}`);
+			if (!clear)
+				return text(
+					`More than one recipe fits "${name}". Call get_recipe with one id:\n${hits.slice(0, 5).map(line).join("\n")}`
+				);
 			const also = others.slice(0, 3).map(line).join("\n");
 			return text(
-				`# ${hit.title}\n\n${hit.markdown}${also ? `\n\nAlso close to "${name}":\n${also}` : ""}`
+				`# ${hit.title}\n\n${hit.markdown}${also ? `\n\nAlso close to "${name}":\n${also}` : ""}\n\n${TEMPLATES}`
 			);
 		}
 	);

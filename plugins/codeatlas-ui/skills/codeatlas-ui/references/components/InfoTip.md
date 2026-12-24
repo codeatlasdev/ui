@@ -25,6 +25,11 @@ Parts: `ca-info-tip` `ca-info-tip-content` `ca-info-tip__rich`
 
 Internal (may change in any release): `ca-info-tip-in` `ca-info-tip-out`
 
-Variables: `--ca-info-tip-max-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-info-tip-max-width`: `240px`, set on `.ca-info-tip-content`
+- `--ca-info-tip-rich-max-width`: `16rem`, max-width of `.ca-info-tip__rich`
 
 Data attributes: `data-state` (`closed` `open`)
+
+Tokens: `--ca-info-tip-rich-max-width`

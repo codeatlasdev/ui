@@ -43,4 +43,11 @@ Internal (may change in any release): `ca-virtual-list-flash` `ca-x-vlist-foot` 
 
 Variables: `--ca-virtual-list-h`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-virtual-list-item-duration`: `1.6s`, animation of `.ca-virtual-list__item[data-ca-flash]`
+- `--ca-virtual-list-item-ease`: `ease-out`, animation of `.ca-virtual-list__item[data-ca-flash]`
+
 Data attributes: `data-ca-flash`
+
+Tokens: `--ca-virtual-list-item-duration` `--ca-virtual-list-item-ease`

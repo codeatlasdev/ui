@@ -6,7 +6,7 @@
 </script>
 
 <AsideSplit asideKind="properties" asideLabel="Deal summary">
-  <Card>
+  <Card flush>
     <FormSection title="Company">
       <TextField label="Name" bind:value={company} />
       <TextField label="Contact" bind:value={contact} />
@@ -16,9 +16,9 @@
     <Card title={company}>
       {#snippet headerActions()}<Badge tone="success" subtle dot>Negotiation</Badge>{/snippet}
       <PropertyList label="Deal">
-        <PropertyRow label="Value">$12,400</PropertyRow>
-        <PropertyRow label="Contact">{contact}</PropertyRow>
-        <PropertyRow label="Closes">Jan 30</PropertyRow>
+        <PropertyRow label="Value" value="$12,400" />
+        <PropertyRow label="Contact" value={contact} />
+        <PropertyRow label="Closes" value="Jan 30" />
       </PropertyList>
     </Card>
   {/snippet}

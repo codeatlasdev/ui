@@ -11,6 +11,10 @@ import BasicSrc from "~/demos/feedback/lightbox/Basic.svelte?raw";
 import Gallery from "~/demos/feedback/lightbox/Gallery.svelte";
 import GallerySrc from "~/demos/feedback/lightbox/Gallery.svelte?raw";
 
+<Demo title="Open from a button" src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Lightbox } from "@codeatlasdev/ui";
@@ -35,7 +39,6 @@ With more than one item the viewer shows previous and next buttons, a counter, a
 
 The media is contained in the viewport and respects the device safe areas. Escape, the close button and a click on the backdrop close it. Because it is a native modal `<dialog>`, the page behind is inert, focus returns to the trigger and scrolling is locked while it is open. `alt` is required.
 
-<Demo title="Open from a button" src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="Gallery with video, caption and download" description="Arrow keys, buttons and swipe move through the items." src={GallerySrc}><Gallery client:visible /></Demo>
 
 <Props rows={[

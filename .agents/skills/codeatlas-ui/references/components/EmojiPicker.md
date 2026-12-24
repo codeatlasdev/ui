@@ -22,4 +22,16 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-emoji` `ca-emoji__btn` `ca-emoji__cat` `ca-emoji__cats` `ca-emoji__cell` `ca-emoji__foot` `ca-emoji__glyph` `ca-emoji__grid` `ca-emoji__head` `ca-emoji__head--pinned` `ca-emoji__hint` `ca-emoji__img` `ca-emoji__input` `ca-emoji__note` `ca-emoji__pin` `ca-emoji__probe` `ca-emoji__probe--cell` `ca-emoji__probe--head` `ca-emoji__row` `ca-emoji__row--head` `ca-emoji__search` `ca-emoji__space` `ca-emoji__tone` `ca-emoji__tones`
 
-Variables: `--ca-emoji-cell` `--ca-emoji-head`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-emoji-cat-height`: `2rem`, block-size of `.ca-emoji__cat`
+- `--ca-emoji-cell`: `2.25rem`, set on `.ca-emoji`
+- `--ca-emoji-foot-min-height`: `2.5rem`, min-block-size of `.ca-emoji__foot`
+- `--ca-emoji-glyph-font-size`: `1.4rem`, font-size of `.ca-emoji__glyph`
+- `--ca-emoji-head`: `1.75rem`, set on `.ca-emoji`
+- `--ca-emoji-img-size`: `1.5rem`, inline-size of `.ca-emoji__img`
+- `--ca-emoji-input-min-height`: `2.25rem`, min-block-size of `.ca-emoji__input`
+- `--ca-emoji-scrollbar-room`: `0.75rem`, inline-size of `.ca-emoji`
+- `--ca-emoji-tone-size`: `1.75rem`, inline-size of `.ca-emoji__tone`
+
+Tokens: `--ca-emoji-cat-height` `--ca-emoji-foot-min-height` `--ca-emoji-glyph-font-size` `--ca-emoji-img-size` `--ca-emoji-input-min-height` `--ca-emoji-scrollbar-room` `--ca-emoji-tone-size`

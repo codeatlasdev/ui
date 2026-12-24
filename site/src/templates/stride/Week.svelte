@@ -54,7 +54,8 @@
 		--stride-chart: 10rem;
 		--stride-bar: var(--ca-space-5);
 		display: grid;
-		grid-template-columns: repeat(7, minmax(0, 1fr));
+		/* Seven days in a row; at large text the week takes two rows rather than printing one day over the next. */
+		grid-template-columns: repeat(auto-fit, minmax(2.6em, 1fr));
 		gap: var(--ca-space-2);
 		margin: var(--ca-space-4) 0;
 		padding: 0;

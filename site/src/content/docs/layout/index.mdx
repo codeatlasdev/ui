@@ -1,0 +1,45 @@
+---
+title: Layout overview
+description: "App shells, page layouts, grids, KPI cards and empty states for Svelte 5: the frame of a screen."
+group: Layout
+order: 0
+---
+
+## Recipes
+
+- [Screen recipes](/docs/layout/screen-recipes/): The ten kinds of Screen: what each decides from the width it is given (panes, navigation, order, scroll, skeleton, states) and which one to pick.
+
+## Layout
+
+- [AppForm](/docs/layout/form-page/): A page-level form layout with a fixed header, a scrollable body and a sticky footer.
+- [AppShell](/docs/layout/app-shell/): Application layout with a module rail, a navigation panel, a mobile header and a bottom navigation, independent of any router.
+- [AsideSplit](/docs/layout/aside-split/): A block of a page split into its content and a sticky companion column that stacks below it on a narrow page.
+- [AuthLayout](/docs/layout/auth-layout/): A two-column page for sign in, sign up and password reset, with AuthCard for the form.
+- [CenteredPage](/docs/layout/centered-page/): A transactional page outside the app shell (invite, OAuth consent, notices): one narrow column centred both ways, with the landmark, skip link, viewport height and safe areas done.
+- [CollectionGroup](/docs/layout/collection-group/): Side-by-side collections where the empty ones never take a card: a card for each collection with items and one line, Nothing pending in A, B, and C, for all the empty ones.
+- [EditableList](/docs/layout/editable-list/): A settings list for 100 rows: Add, search, move, delete flow.
+- [EmptyState](/docs/layout/empty-state/): A placeholder for empty views with an icon, a title, a description and actions.
+- [ErrorPage](/docs/layout/error-page/): A full-page error state for 404, 403, 500 and 503 with localized copy and home and back actions.
+- [KpiCard](/docs/layout/kpi-card/): A metric card with a title, a value, an optional unit, a trend, an icon and a chart under the number.
+- [KpiGrid](/docs/layout/kpi-grid/): A responsive row of KpiCards that never leaves an empty cell, whatever the count.
+- [Layout primitives](/docs/layout/layout-primitives/): Box, Flex, Stack, Grid, Container and Section: spacing and alignment as token props, rendered as data attributes with no inline style.
+- [Marketing site blocks](/docs/layout/marketing-site/): Zero-JavaScript blocks for a brochure site: hero, cards, gallery, timeline, carousel, FAQ, footer, a header with menus that work with scripts off, and more. In @codeatlasdev/ui/static.
+- [MasterDetail](/docs/layout/master-detail/): A list, the detail of the selected row and an optional context panel. Fixed-width columns that never move with the selection; a drawer and then a full-screen pane as the container narrows, from one mount.
+- [MobilePane](/docs/layout/mobile-pane/): A full-screen pane above the shell for mobile drill-down such as chat threads, history and detail views.
+- [Page layouts](/docs/layout/list-page/): Ready-made page layouts for lists, forms, settings and dashboards, built from AppList, AppForm, AppSettings and PageShell.
+- [PageFrame](/docs/layout/page-frame/): The page container for map-first apps. A panel, split or full page over a live stage, with a non-modal bottom sheet on phones and a stageInsets store that reports what it covers.
+- [PageShell](/docs/layout/page-shell/): The standard page container with a title, a description and an actions slot.
+- [PreviewStage](/docs/layout/preview-stage/): A resizable device frame for showing a component or a whole page at 390, 768, 1280 or any width, themed in its own light or dark island.
+- [PullToRefresh](/docs/layout/pull-to-refresh/): A scrolling list that refreshes when a finger pulls it down from the top, with a Refresh button for every other pointer.
+- [RecordList](/docs/layout/record-list/): Records as dense rows (identity, a few columns, a row menu) that re-flow to a compact two-line row on a phone.
+- [ResizablePanels](/docs/layout/resizable-panels/): Panels split by draggable window splitters with keyboard resize, min and max sizes and an optional saved layout.
+- [Screen](/docs/layout/screen/): A screen declared by what it is: its kind, its entity and its actions. One primary, secondaries by width, destructive behind a confirmation, status as chips.
+- [SkipLink](/docs/layout/skip-link/): A "Skip to content" link that appears on keyboard focus and moves focus to the main landmark. Built into the page shells.
+- [SortableList and EditableRow](/docs/layout/sortable-list/): An ordered list the user reorders by grip, keyboard or menu, and a row that collapses to a summary on a narrow screen: the building blocks of a settings editor.
+- [Stat](/docs/layout/stat/): A card-less statistic with a label, a big number, a unit, a trend and a hint, sharing KpiCard typography.
+- [Stepped form](/docs/layout/wizard-form/): A form in steps with progress, one step at a time in one grid cell, focus on the step title and a no-JavaScript state written in CSS. A recipe built from Stepper, Button and your fields.
+- [StickyActions](/docs/layout/sticky-actions/): A form action bar pinned to the bottom of a scrolling container, with safe-area and virtual keyboard support.
+- [SummaryLine](/docs/layout/summary-line/): One line of linked facts above a list or on a dashboard.
+- [ThemeIsland](/docs/layout/theme-island/): A block or a whole page that uses another preset and scheme than the app, with the same first paint on the server. Mirrors them to html while mounted.
+- [Window chrome](/docs/layout/window-chrome/): One title row on every OS for a desktop app: TitleRow with a drag region, CaptionButtons, AppMenu and a platform probe, so no window stacks a native bar, a menubar band and the page's own row.
+- [WorkspaceFrame](/docs/layout/workspace-frame/): The whole page as one work area for editors: a thin bar, a rail, a side panel, floating controls and notices as chips. No page padding, no card edge, no page scroll.

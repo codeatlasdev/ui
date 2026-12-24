@@ -32,6 +32,8 @@ export const collections = {
 			title: z.string(),
 			description: z.string(),
 			group: z.enum(GROUPS),
+			/** What a reader types for this page and it does not say itself: the site search ranks them like the title. */
+			keywords: z.array(z.string()).optional(),
 			/** Position inside the group; pages without it sort by title after ordered ones. */
 			order: z.number().optional(),
 		}),

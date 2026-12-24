@@ -1,6 +1,9 @@
 ---
 import { SimpleTable } from "@codeatlasdev/ui";
-import { headingId } from "../../lib/heading-ids";
+import { headingId, propsTitle } from "../../lib/heading-ids";
+import { inlineMd, inlineValue } from "../../lib/inline-md";
+import { wrapLongCode } from "../../lib/wrap-long-code";
+import Fold from "./Fold.astro";
 import { describedBy, restHtml } from "../../lib/rest-targets";
 import { RESTS } from "../../lib/rests";
 
@@ -18,6 +21,7 @@ interface Props {
 }
 const { rows, title = "Props", for: forNames } = Astro.props;
 const id = headingId(Astro.url.pathname, title);
+const summary = rows.length > 15 && `${rows.length} props: ${rows.map((r) => r.name).join(", ")}`;
 // The line under the table: where the attributes of the component(s) it describes go (#1066).
 const forwards = describedBy(`${forNames ? `for="${forNames}"` : ""} title="${title}"`, Astro.url.pathname, RESTS).flatMap((n) => {
 	const targets = RESTS.get(n);
@@ -25,19 +29,21 @@ const forwards = describedBy(`${forNames ? `for="${forNames}"` : ""} title="${ti
 });
 ---
 <section class="demo" aria-labelledby={id}>
-	<h2 id={id}>{title}</h2>
+	<h2 id={id}>{propsTitle(Astro.props.title, forNames)}</h2>
+	<Fold summary={summary}>
 	<SimpleTable responsive="cards">
 		<thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
 		<tbody>
 			{rows.map((r) => (
 				<tr>
-					<td data-label="Prop"><code>{r.name}</code></td>
-					<td data-label="Type"><code>{r.type}</code></td>
-					<td data-label="Default">{r.default ? <code>{r.default}</code> : "–"}</td>
-					<td data-label="Description">{r.description}</td>
+					<td data-label="Prop" set:html={wrapLongCode(`<code>${r.name.replace(/</g, "&lt;")}</code>`)} />
+					<td data-label="Type" set:html={wrapLongCode(inlineValue(r.type))} />
+					<td data-label="Default" set:html={r.default ? wrapLongCode(inlineValue(r.default)) : "–"} />
+					<td data-label="Description" data-cell="flow" set:html={wrapLongCode(inlineMd(r.description))} />
 				</tr>
 			))}
 		</tbody>
 	</SimpleTable>
+	</Fold>
 	{forwards.map((f) => <p class="demo__desc" data-rest-target>{forwards.length > 1 && <><code>{f.name}</code>: </>}<Fragment set:html={f.html} /></p>)}
 </section>

@@ -15,7 +15,10 @@ Use it for a community, chat or team app where the left edge is a column of pict
 4. **Toasts.** `Toaster` once, `toast.show` with `avatar`, `onclick` and `actions` for a new message, `toast.show(..., { sticky: true })` for a call that rings, a stable `id` for the connection state.
 5. **Keys.** `registerHotkey` for the quick switcher (`mod+k`), mute (`ctrl+shift+m`), leave editing (`escape` in a `composer` scope) and channel switching (`alt+arrowup`, `alt+arrowdown`); `ShortcutsDialog` lists them. The [command palette](/docs/navigation/command-palette/) registers its own Mod+K: do not bind it twice.
 
+Files: one route with its own `<main>`, outside the app shell. Install the icons: `bun add @lucide/svelte`.
+
 ```svelte
+<!-- src/routes/community/+page.svelte -->
 <script lang="ts">
   import { Hash, Plus } from "@lucide/svelte";
   import {
@@ -49,6 +52,13 @@ Use it for a community, chat or team app where the left edge is a column of pict
     communities = next;
   }
 
+  // Kept in the page. With a server, add it after the answer is ok.
+  function addServer() {
+    const id = `server-${communities.length + 1}`;
+    communities.push({ id, name: `Server ${communities.length + 1}`, unread: false, mentions: 0 });
+    toast.success("Server created");
+  }
+
   function incoming(from: string, text: string) {
     toast.show(`${from}: ${text}`, {
       onclick: () => (current = "dev"),
@@ -73,13 +83,16 @@ Use it for a community, chat or team app where the left edge is a column of pict
       {/each}
     </RailList>
     <ul class="ca-rail-list">
-      <RailIcon label="Add a server" shape="circle" indicator="none" onclick={() => toast.success("Server created")}>
+      <RailIcon label="Add a server" shape="circle" indicator="none" onclick={addServer}>
         <Plus size={20} aria-hidden="true" />
       </RailIcon>
     </ul>
   </nav>
   <main class="stage">
-    <header><NotificationCenter notifications={inbox} sound onmarkall={() => inbox.forEach((n) => (n.read = true))} /></header>
+    <header>
+      <h1>{communities.find((c) => c.id === current)?.name}</h1>
+      <NotificationCenter notifications={inbox} sound onmarkall={() => inbox.forEach((n) => (n.read = true))} />
+    </header>
     <FeedList items={posts} getKey={(p) => p.id} label="Feed" height="100%">
       {#snippet item(post)}<p>{post.text}</p>{/snippet}
     </FeedList>
@@ -93,6 +106,8 @@ Use it for a community, chat or team app where the left edge is a column of pict
   .shell { display: grid; grid-template-columns: var(--ca-rail-width) 1fr; height: var(--ca-app-h); }
   .rail { display: flex; flex-direction: column; gap: var(--ca-space-2); padding-block: var(--ca-space-2); }
   .stage { min-width: 0; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; justify-content: space-between; padding-inline: var(--ca-space-4); }
+  h1 { margin: 0; font-size: var(--ca-font-size-h6); }
 </style>
 ```
 

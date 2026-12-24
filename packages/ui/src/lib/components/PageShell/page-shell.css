@@ -55,7 +55,7 @@
     .ca-page-shell__leading { flex-shrink: 0; }
 
     /* Row layout (900px and up): the title column never gets narrower than 12rem; the actions give way. */
-    .ca-page-shell__meta { flex: 1; min-width: min(12rem, 100%); }
+    .ca-page-shell__meta { flex: 1; min-width: min(var(--ca-page-shell-meta-min-width, 12rem), 100%); }
 
     /* Only a title beside the tile or the actions: all on one centre line (#2263, #2222). */
     .ca-page-shell__icon + .ca-page-shell__meta:not(:has(> :not(.ca-page-shell__heading))) { align-self: center; }
@@ -94,7 +94,8 @@
     /* `titleMenu`: a quiet chevron glued to the title, pulled into the heading's gap. */
     .ca-page-shell__title-menu { display: inline-flex; align-items: center; flex-shrink: 0; margin-inline-start: calc(var(--ca-space-1) * -1); }
 
-    .ca-page-shell__title--display {
+    /* Both classes: page-title.css sets the size of the title in the same layer, and the order of two files is not ours. */
+    .ca-page-shell__title.ca-page-shell__title--display {
       font-size: var(--ca-font-size-display-3);
       letter-spacing: var(--ca-display-tracking);
       line-height: var(--ca-display-leading);
@@ -150,7 +151,7 @@
     /* While the actions can fold into More (a primary one, `data-collapse`), the title keeps the row layout's floor:
        the overflow measure then moves actions into the menu instead of crushing the title (#1830). Without a
        primary action nothing folds, so the title gives way as before. */
-    [data-density='compact'] .ca-page-shell__header:has(> .ca-page-shell__actions[data-collapse]) > .ca-page-shell__meta { min-width: min(12rem, 100%); }
+    [data-density='compact'] .ca-page-shell__header:has(> .ca-page-shell__actions[data-collapse]) > .ca-page-shell__meta { min-width: min(var(--ca-page-shell-meta-min-width, 12rem), 100%); }
     /* Compact with a subtitle: the title over it in the first column, the status chips beside both. */
     [data-density='compact'] .ca-page-shell__meta:has(> .ca-page-shell__subtitle) {
       display: grid;

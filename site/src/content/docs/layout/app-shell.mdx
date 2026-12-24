@@ -23,6 +23,14 @@ import RailLabelsSrc from "~/demos/layout/app-shell/RailLabels.svelte?raw";
 import Stage from "~/demos/layout/app-shell/Stage.svelte";
 import StageSrc from "~/demos/layout/app-shell/Stage.svelte?raw";
 
+<Demo title="Live shell" description="The real component inside a fixed-height frame. The pathname lives in local state; click the rail and panel to navigate." src={ShellSrc} stage><Shell client:visible /></Demo>
+
+## Usage
+
+The app shell is the frame of an app: a rail of modules and a panel of links. On phones it is a header and a bottom bar.
+
+Use it when an app has several sections. For one screen use [PageShell](/docs/layout/page-shell/). For sign in use [AuthLayout](/docs/layout/auth-layout/). For a public site use [MarketingSite](/docs/layout/marketing-site/).
+
 ```svelte
 <script lang="ts">
   import { AppShellLayout, SiteHeader, type NavModule } from "@codeatlasdev/ui";
@@ -40,20 +48,36 @@ import StageSrc from "~/demos/layout/app-shell/Stage.svelte?raw";
 </AppShellLayout>
 ```
 
-The shell never imports a router. You pass the current `pathname` and handle `onNavigate`, so it works with SvelteKit, Astro, or plain state. Every internal link the shell draws goes to `onNavigate(path, via)` on a plain click, so a single-page app keeps its state: `via` is `"tab"` for a switch of module (rail, top bar, bottom navigation) and `"link"` for a link inside one (a panel or sidebar item, the brand, a row of the More sheet). A modified or middle click, a `target`, a `download` or another origin stays the browser's. Without `onNavigate` every link is a plain `<a href>` that SvelteKit or a multi-page site follows itself. Put it only on application routes, never on marketing pages. The panel is skipped for a module with fewer than two destinations, since it would only repeat the rail icon and the page title. Below 900px the rail and panel disappear and the mobile header plus bottom navigation take over. See the [templates](/templates/) for complete applications built on it.
+## Rules
 
-`mobileBreakpoint` moves that switch: with `mobileBreakpoint={768}` a portrait tablet keeps the rail from 768px up, and the bottom navigation shows only below it. Without the prop the switch is a static media query, so a server-rendered page paints the right layout before any JS. With it the page title hides only while the mobile header shows it, and the shell matches the width in the browser and marks its root `data-ca-shell="mobile"` or `"desktop"` (the `Toaster` reads it to stay above the bottom navigation); until the page hydrates, the 900px default applies.
-
-`SiteHeader` is also the top bar of a public page (outside the shell, with no panel toggle). Its `trailing` snippet holds the actions at the end of the bar and keeps the bar to one row. Below 600px a `NavigationMenu` placed directly in `trailing` is hidden, because three links never fit beside a locale switcher and a call to action at 390px; the `LocaleSwitcher` already shows its short code there. Give phones the same links in a menu of your own (an `IconButton` that opens a `Drawer`), shown only below 600px.
-
-The rail magnifies the module icon under the pointer, like a dock. Only the glyph grows, never the button, so the hover background cannot cover the active neighbour. The effect follows the motion scale: it is off with `motion: { scale: 0 }` in the theme and under `prefers-reduced-motion`.
+- Use it on app routes, never on marketing pages.
+- Pass `pathname` and `onNavigate`. The shell imports no router.
+- Give each module a stable `id`.
+- The shell is the page's `<main>`. Do not add another.
+- Restyle with props and tokens, not `.ca-*` selectors.
 
 <Demo title="Anatomy" description="Rail (52px), panel (200px by default) and the main content area." src={AnatomySrc}><Anatomy /></Demo>
-<Demo title="Live shell" description="The real component inside a fixed-height frame. The pathname lives in local state; click the rail and panel to navigate." src={ShellSrc} stage><Shell client:visible /></Demo>
 
 <Demo title="Panel width" description="panelWidth={280} with resizablePanel: drag the edge or focus it and use the arrow keys." src={ResizablePanelSrc} stage><ResizablePanel client:visible /></Demo>
 
 <Demo title="Short panel" description="collapseShortPanel: a module with two destinations shows only the rail." src={ShortPanelSrc} stage><ShortPanel client:visible /></Demo>
+
+## Routing, breakpoint and header behaviour
+
+The shell never imports a router. You pass the current `pathname` and handle `onNavigate`, so it works with SvelteKit, Astro, or plain state.
+
+A plain click on any internal link of the shell calls `onNavigate(path, via)`, so a single-page app keeps its state. `via` is:
+
+- `"tab"` for a switch of module (rail, top bar, bottom navigation);
+- `"link"` for a link inside one (a panel or sidebar item, the brand, a row of the More sheet).
+
+ A modified or middle click, a `target`, a `download` or another origin stays the browser's. Without `onNavigate` every link is a plain `<a href>` that SvelteKit or a multi-page site follows itself. Put it only on application routes, never on marketing pages. The panel is skipped for a module with fewer than two destinations, since it would only repeat the rail icon and the page title. Below 900px the rail and panel disappear and the mobile header plus bottom navigation take over. See the [templates](/templates/) for complete applications built on it.
+
+`mobileBreakpoint` moves that switch: with `mobileBreakpoint={768}` a portrait tablet keeps the rail from 768px up, and the bottom navigation shows only below it. Without the prop the switch is a static media query, so a server-rendered page paints the right layout before any JS. With it, the shell matches the width in the browser and marks its root `data-ca-shell="mobile"` or `"desktop"`. The `Toaster` reads that to stay above the bottom navigation. Until the page hydrates, the 900px default applies. The page title hides only while the mobile header shows it.
+
+`SiteHeader` is also the top bar of a public page (outside the shell, with no panel toggle). Its `trailing` snippet holds the actions at the end of the bar and keeps the bar to one row. Below 600px a `NavigationMenu` placed directly in `trailing` is hidden. Three links never fit beside a locale switcher and a call to action at 390px. The `LocaleSwitcher` already shows its short code there. Give phones the same links in a menu of your own (an `IconButton` that opens a `Drawer`), shown only below 600px.
+
+The rail magnifies the module icon under the pointer, like a dock. Only the glyph grows, never the button, so the hover background cannot cover the active neighbour. The effect follows the motion scale: it is off with `motion: { scale: 0 }` in the theme and under `prefers-reduced-motion`.
 
 <Props for="AppShellLayout" rows={[
   { name: "modules", type: "NavModule[]", description: "Navigation modules. Each has id, label, icon, basePath, optional pathPrefixes and items (NavItem or NavSection). Prefixes match whole path segments and the longest one wins, so a module at `basePath: \"/\"` only gets the pages no other module claims." },
@@ -62,7 +86,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
   { name: "defaultModule", type: "number", default: "0", description: "Module whose panel the rail shows when the URL matches no module and none was stored. Such a route lights no tab and no sidebar item." },
   { name: "persistPanel", type: "boolean", default: "true", description: "Keeps the shell across page loads: panel open or closed, selected module and expanded sections (localStorage), panel scroll (sessionStorage). Restored before the first paint. Turn it off for demos and embeds that must always start from the defaults." },
   { name: "panelWidth", type: "number", default: "200", description: "Width of the navigation panel in px, for lists with long labels. Held between 160 and 480. The content offset and the open and close animation follow it, so nothing misaligns. Prefer it to overriding `--ca-panel-width`, which the layout does not read." },
-  { name: "resizablePanel", type: "boolean", default: "false", description: "Adds a drag handle on the panel's trailing edge. It is a keyboard-operable separator: Arrow keys move it by 8px, Shift by 32px, Home and End jump to the bounds. With `persistPanel` the chosen width is kept like the open state and restored before the first paint; `panelWidth` is the width used until the user picks one." },
+  { name: "resizablePanel", type: "boolean", default: "false", description: "Adds a drag handle on the panel's trailing edge. It is a keyboard-operable separator: Arrow keys move it by 8px, Shift by 32px, Home and End jump to the bounds. With `persistPanel` the chosen width is kept like the open state and restored before paint. `panelWidth` is the width used until the user picks one." },
   { name: "collapseShortPanel", type: "boolean", default: "false", description: "Collapses the panel to the rail for a module with 2 destinations or fewer, so a short list does not reserve a 200px column. A module with a single destination never shows a panel either way; with three or more it stays open." },
   { name: "sectionsDefaultOpen", type: "boolean", default: "true", description: "Open state of a panel section that sets no `defaultOpen` of its own. `false` starts those sections closed, for a long panel that should show only its section titles. The section holding the current page still opens, and so does a closed one when the user navigates to a page inside it. A section's own `defaultOpen` and the user's stored choice win over it." },
   { name: "railOverflow", type: "Component", description: "What a rail too short for every module does. Unset, the dock scrolls with an edge fade, a chevron button where more lies beyond and the active module kept in view. Pass the exported `RailMore` and the modules that fit stay while the rest go to a trailing More menu (label, badge, shortcut), so none is unreachable. Opt-in so the measuring and the menu are only bundled by apps that use them. Either way the dock is one tab stop with ArrowUp, ArrowDown, Home and End." },
@@ -112,7 +136,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
 
 ## One declared navigation
 
-`defineNav` takes the list of screens once and `.for({ can, badges })` gives what this viewer sees: `modules` for the shell and the command palette, `title(pathname)`, `crumbs(pathname)` for `Breadcrumb` and `tabs` for `phone={phoneTabs({ tabs: view.tabs })}`.
+`defineNav` takes the list of screens once and `.for({ can, badges })` gives what this viewer sees. That is `modules` for the shell and the command palette, `title(pathname)`, `crumbs(pathname)` for `Breadcrumb` and `tabs` for `phone={phoneTabs({ tabs: view.tabs })}`.
 
 ```ts
 import { defineNav } from "@codeatlasdev/ui";
@@ -133,7 +157,7 @@ const view = $derived(nav.for({ can, badges: { "/orders": open } }));
 
 ## Header breadcrumb
 
-Inside the shell, `SiteHeader` builds its breadcrumb from the shell's `pathname`: one crumb per segment, each a link to its own path, the last one the current page. A segment is shown capitalised with `-` read as a space (`contas-a-receber` reads "Contas a receber"), which is wrong for screen names and for ids. `labels` names a crumb by its full path from the root, without a trailing slash, so the same segment under two parents can read differently. `resolveSegment` names the crumbs a map cannot list, such as a numeric id: it gets the raw segment, its index and every segment of the path, and returns `undefined` to keep the default. A crumb in `labels` is never passed to `resolveSegment`. Only the text changes: the links stay the same paths.
+Inside the shell, `SiteHeader` builds its breadcrumb from the shell's `pathname`. There is one crumb per segment, each a link to its own path. The last one is the current page. A segment is shown capitalised with `-` read as a space (`contas-a-receber` reads "Contas a receber"), which is wrong for screen names and for ids. `labels` names a crumb by its full path from the root, without a trailing slash. So the same segment under two parents can read differently. `resolveSegment` names the crumbs a map cannot list, such as a numeric id. It gets the raw segment, its index and every segment of the path. It returns `undefined` to keep the default. A crumb in `labels` is never passed to `resolveSegment`. Only the text changes: the links stay the same paths.
 
 ```svelte
 <SiteHeader
@@ -143,7 +167,7 @@ Inside the shell, `SiteHeader` builds its breadcrumb from the shell's `pathname`
 />
 ```
 
-`/propostas/123` reads "Propostas / Proposta". A trail too long for the bar stays on one row: every crumb shrinks in proportion to its length and ends in an ellipsis before the `trailing` actions, which keep their size.
+`/propostas/123` reads "Propostas / Proposta". A trail too long for the bar stays on one row. Every crumb shrinks in proportion to its length and ends in an ellipsis. The `trailing` actions keep their size.
 
 <Props for="SiteHeader" title="SiteHeader props" rows={[
   { name: "labels", type: "Record<string, string>", description: "Crumb text by full path from the root, without a trailing slash (`\"/propostas\"`, `\"/propostas/novo\"`). A bare segment key does not match. It wins over `resolveSegment`." },
@@ -154,11 +178,11 @@ Inside the shell, `SiteHeader` builds its breadcrumb from the shell's `pathname`
 
 ## Rail labels, search slot, badges and More
 
-`railLabels` adds a caption under each rail icon. `railTop` is a slot above the modules for a search trigger: render a `Button` that opens your `CommandPalette` (see [CommandPalette](/docs/navigation/command-palette/)). Below 900px the bottom navigation holds up to `bottomNavPrimary` tabs (5 by default). With more modules it keeps `bottomNavPrimary - 1` and adds a More tab that opens a dialog with the rest plus whatever `bottomNavOverflow` renders (an account row, sign out): no module is hidden. The built-in dialog is a native `<dialog>` (focus trap, Escape and focus restore come from the browser) and adds about 1 kB gzip. For swipe to dismiss and an exit animation pass `moreSheet={NavMoreSheet}`, which swaps in a full `Sheet` (opt-in like `reorder` and `itemMenu`, because `Sheet` adds about 10 kB gzip).
+`railLabels` adds a caption under each rail icon. `railTop` is a slot above the modules for a search trigger: render a `Button` that opens your `CommandPalette` (see [CommandPalette](/docs/navigation/command-palette/)). Below 900px the bottom navigation holds up to `bottomNavPrimary` tabs (5 by default). With more modules it keeps `bottomNavPrimary - 1` and adds a More tab, so no module is hidden. More opens a dialog with the rest, plus whatever `bottomNavOverflow` renders (an account row, sign out). The built-in dialog is a native `<dialog>` (focus trap, Escape and focus restore come from the browser) and adds about 1 kB gzip. For swipe to dismiss and an exit animation pass `moreSheet={NavMoreSheet}`, which swaps in a full `Sheet`. It is opt-in like `reorder` and `itemMenu`, because `Sheet` adds about 10 kB gzip.
 
-A module whose visible `label` is an abbreviation sets `fullLabel` (`label: "CRM"`, `fullLabel: "Customer relationships"`). The rail tooltip, the panel title and the mobile header show it, and the rail button, the bottom-nav tab and the "More" sheet card keep the visible `label` (and the badge) as their accessible name, so voice control users say what they read (WCAG 2.5.3), and carry the full label as their description (`title`), which a screen reader reads after the name. It defaults to `label`.
+A module whose visible `label` is an abbreviation sets `fullLabel` (`label: "CRM"`, `fullLabel: "Customer relationships"`). The rail tooltip, the panel title and the mobile header show it. The rail button, the bottom-nav tab and the "More" sheet card keep the visible `label` (and the badge) as their accessible name. So voice control users say what they read (WCAG 2.5.3). The full label is their description (`title`), which a screen reader reads after the name. It defaults to `label`.
 
-A tab of the bottom bar is a fifth of a phone, so a long `label` ("Configurações", 74px at 11px) wraps onto a second line and makes the bar taller. Set `shortLabel` for the bar alone (`label: "Configurações"`, `shortLabel: "Ajustes"`): the tab shows and is named by it, the full name (`fullLabel`, else `label`) is its description, and the rail, panel and "More" sheet keep `label`.
+A tab of the bottom bar is a fifth of a phone, so a long `label` ("Configurações", 74px at 11px) wraps and grows the bar. Set `shortLabel` for the bar alone (`label: "Configurações"`, `shortLabel: "Ajustes"`). The tab shows it and is named by it. The full name (`fullLabel`, else `label`) is its description. The rail, panel and "More" sheet keep `label`.
 
 A module can carry a marker on its rail icon and tab:
 
@@ -170,17 +194,17 @@ A module can carry a marker on its rail icon and tab:
 
 The marker itself is decorative; the count is never announced separately from the button. When any module inside the More sheet has a badge, the More tab shows a dot in the tone of the first of them.
 
-`filterModules` is for role-based navigation: keep one module list and filter it. Because the shell resolves the active module, the panel and the bottom navigation against the filtered list, hiding an earlier module cannot make the wrong rail icon active. When the URL belongs to a hidden module, the first visible module is selected.
+`filterModules` is for role-based navigation: keep one module list and filter it. The shell resolves the active module, panel and bottom navigation against the filtered list. So hiding an earlier module cannot make the wrong rail icon active. When the URL belongs to a hidden module, the first visible module is selected.
 
 <Demo title="Labels, search slot, badges and More" description="railLabels, railTop, module badges, bottomNavOverflow and filterModules. Narrow the viewport below 900px to see the More sheet." src={RailLabelsSrc} stage><RailLabels client:visible /></Demo>
 
 ## Rail overflow, groups and panel modes
 
-A rail that is too short for its modules (ten of them in a 600px window) never hides one without a sign. By default the dock scrolls: an edge fade and a chevron button appear on the side where more lies beyond, and the active module is scrolled into view. With `railOverflow={RailMore}` (the exported component, opt-in like `NavMoreSheet`) the modules that fit stay and the rest go to a trailing More menu that opens beside the rail with each module's label, badge and `shortcut` (display only: the shell registers no key). The More button is current when the active module is inside it. The dock is one tab stop: Tab enters it once, ArrowUp and ArrowDown move focus, Home and End jump to the ends.
+A rail that is too short for its modules (ten of them in a 600px window) never hides one without a sign. By default the dock scrolls. An edge fade and a chevron button appear on the side where more lies beyond, and the active module is scrolled into view. With `railOverflow={RailMore}` (opt-in, like `NavMoreSheet`) the modules that fit stay. The rest go to a More menu beside the rail, with each module's label, badge and `shortcut`. The shortcut is display only: the shell registers no key. The More button is current when the active module is inside it. The dock is one tab stop: Tab enters it once, ArrowUp and ArrowDown move focus, Home and End jump to the ends.
 
 `NavModule.group` draws a hairline between runs of modules with a different `group`, in the rail and in the More lists of the bottom navigation. Set it on every module of a group; the order of `modules` is the order of the groups.
 
-The panel takes a `panelHeader` and a `panelFooter` snippet, each given the module the panel shows. The footer stays at the end of the panel while the list above it scrolls. `panelOverride` swaps the whole panel for your content, for an account panel opened from the avatar in `railBottom`, with no route change: bind it, set it to open and the shell clears it on the close button, Escape or a click on a module in the rail.
+The panel takes a `panelHeader` and a `panelFooter` snippet, each given the module the panel shows. The footer stays at the end of the panel while the list above it scrolls. `panelOverride` swaps the whole panel for your content with no route change, such as an account panel opened from the avatar in `railBottom`. Bind it and set it to open. The shell clears it on the close button, Escape or a click on a module in the rail.
 
 `navigateOnSelect={false}` makes a click on a module in the rail select it only (the panel lists its items; `onNavigate` waits for an item). `panelForSingleItem` opens the panel for a module with one destination. `autoCollapseBelow={1280}` starts a narrower session with the panel closed without writing the storage: the stored preference stays, so a wider window opens it again.
 
@@ -228,9 +252,9 @@ The panel takes a `panelHeader` and a `panelFooter` snippet, each given the modu
 
 `bottomNavTabs={["home", "orders", "inbox", "reports"]}` picks which modules are tabs, in that order; every other module goes to More. `moreSheet` (`NavMoreSheet`) receives the complete list and a `close` function, so a custom sheet can show every module (`modules`, `rest`, `activeIndex`, `close`, `onPick`).
 
-For an app with more than about ten routes, `bottomNavGroups` turns More into a map: titled groups of 56px rows with an icon, a label, a badge and a chevron. The current route's row has `aria-current="page"` (longest matching `href`), a click on an internal row goes to `onNavigate` and closes the sheet, and an `external` row opens in a new tab and says so in its name. Put the account in `bottomNavOverflow`.
+For an app with more than about ten routes, `bottomNavGroups` turns More into a map. It has titled groups of 56px rows with an icon, a label, a badge and a chevron. The current route's row has `aria-current="page"` (longest matching `href`). A click on an internal row goes to `onNavigate` and closes the sheet. An `external` row opens in a new tab and says so in its name. Put the account in `bottomNavOverflow`.
 
-`BottomNav` also works on its own with route destinations: `destinations` are links (`href`), active by route prefix (`activeHref`, so `/proposals/12` marks `/proposals`), a badge above 99 reads `99+`, `onPreload(href)` runs on `pointerdown` so the next route can load before the click lands, and a modified click still opens its own tab.
+`BottomNav` also works on its own with route destinations: `destinations` are links (`href`), active by route prefix (`activeHref`, so `/proposals/12` marks `/proposals`). A badge above 99 reads `99+`. `onPreload(href)` runs on `pointerdown`, so the next route can load before the click lands. A modified click still opens its own tab.
 
 `indicator="pill"` draws a filled shape behind the current tab that slides between tabs, with no `slideMarkers()` call. Set `--ca-bottom-nav-indicator-bg` to change its fill.
 
@@ -238,7 +262,7 @@ For an app with more than about ten routes, `bottomNavGroups` turns More into a 
 <AppShellLayout {modules} {pathname} bottomNavIndicator="pill">
 ```
 
-`AccountMenu` is the avatar menu: name and email, your `items`, a Light / Dark / System picker for the theme store (System follows `prefers-color-scheme`), and a destructive Sign out. It is a dropdown from 900px and a bottom sheet below. `confirmSignOut` asks first; `onSignOut` runs only when it is confirmed.
+`AccountMenu` is the avatar menu: name and email, your `items`, a theme picker and a destructive Sign out. The picker offers Light, Dark and System, which follows `prefers-color-scheme`. It is a dropdown from 900px and a bottom sheet below. `confirmSignOut` asks first; `onSignOut` runs only when it is confirmed.
 
 ```svelte
 <script lang="ts">
@@ -300,11 +324,17 @@ export const routes = defineRoutes({
 
 A literal key wins over a `:param` key, query and hash are ignored, and a path with no entry warns once in development. `routes.title`, `parent`, `mode`, `create`, `tabs`, `tabRoot`, `showsBack`, `trail` and `commands` answer from the table. `create` is returned only while `can` is true, and `can` as a function is read on every call, so it can read `$state`.
 
-`RouteHeader` is the mobile header driven by the table: the route title, a 44px Back button in place of the brand on a route that has a `parent` and is not a `tab` root, and a "+" link for `create`. Pass it as the `mobileHeader` snippet. `useBreadcrumbs(routes)` returns the ancestors by their registered title, and `routes.commands(go)` turns every static route into a `CommandPalette` command.
+`RouteHeader` is the mobile header driven by the table: the route title and a "+" link for `create`. A route with a `parent` that is not a `tab` root gets a 44px Back button in place of the brand. Pass it as the `mobileHeader` snippet. `useBreadcrumbs(routes)` returns the ancestors by their registered title, and `routes.commands(go)` turns every static route into a `CommandPalette` command.
 
-`useAppBack(routes)` from `@codeatlasdev/ui/kit` makes Back one decision: an open overlay closes first and the URL does not change, else the app steps back through its own history (`history.back()`), else a deep link goes to the declared `parent`, else nothing. Mount `OverlayHistory` once so the overlay and the in-app depth are tracked.
+`useAppBack(routes)` from `@codeatlasdev/ui/kit` makes Back one decision, in this order:
 
-`createTabMemory({ roots: routes })` gives each bottom-nav tab a memory kept in `sessionStorage`: switching tabs returns to the screen and the scroll where the tab was left, tapping the active tab goes to its root, and tapping it at the root scrolls to the top. Wrap the router: `onNavigate={tabs.navigate(goto, () => page.url.pathname)}`. With a registry, a screen belongs to the tab its `parent` chain leads to (`/invoices/:id` with `parent: "/sales"` is remembered under Sales), else to the tab whose path it is under. A list that loads after the navigation still gets its scroll back: the restore is retried for 3 seconds, until the user scrolls or presses. While an on-screen keyboard is open the bottom navigation hides and `--ca-bottom-nav-h` is `0px`. The memory applies to tab switches only: a link inside a tab (a sidebar item, a More row) goes exactly where it points.
+1. An open overlay closes and the URL does not change.
+2. The app steps back through its own history (`history.back()`).
+3. A deep link goes to the declared `parent`.
+
+With none of these, nothing happens. Mount `OverlayHistory` once so the overlay and the in-app depth are tracked.
+
+`createTabMemory({ roots: routes })` gives each bottom-nav tab a memory kept in `sessionStorage`: switching tabs returns to the screen and scroll where the tab was left. Tapping the active tab goes to its root. Tapping it at the root scrolls to the top. Wrap the router: `onNavigate={tabs.navigate(goto, () => page.url.pathname)}`. With a registry, a screen belongs to the tab its `parent` chain leads to. So `/invoices/:id` with `parent: "/sales"` is remembered under Sales. Otherwise it belongs to the tab whose path it is under. A list that loads after the navigation still gets its scroll back: the restore is retried for 3 seconds, until the user scrolls or presses. While an on-screen keyboard is open the bottom navigation hides and `--ca-bottom-nav-h` is `0px`. The memory applies to tab switches only: a link inside a tab (a sidebar item, a More row) goes exactly where it points.
 
 ```svelte
 <script lang="ts">
@@ -345,7 +375,7 @@ Everything here is opt-in: the shell's own bundle does not grow, `RouteHeader`, 
 
 ### Detail screens on a phone
 
-A pushed screen (a record, a thread, an editor) shows no tabs: its header leads back. Decide the chrome from the route, with the same table, and pass it as props: the shell switches the bars in the render that receives the new `pathname`, together with the page, so no frame shows the tabs under a detail header or a detail under the tab header.
+A pushed screen (a record, a thread, an editor) shows no tabs: its header leads back. Decide the chrome from the route, with the same table, and pass it as props. The shell switches the bars in the same render that receives the new `pathname`. So no frame shows the tabs under a detail header or a detail under the tab header.
 
 ```svelte
 <AppShellLayout
@@ -358,13 +388,13 @@ A pushed screen (a record, a thread, an editor) shows no tabs: its header leads 
 </AppShellLayout>
 ```
 
-`titleAlign="center"` on `MobileHeader`, `RouteHeader` or `LargeTitleHeader` centres the title on the header, whatever the leading and trailing slots measure; a title that needs their room takes it and wraps, without running under them. The default is `start`.
+`titleAlign="center"` on `MobileHeader`, `RouteHeader` or `LargeTitleHeader` centres the title on the header, whatever the leading and trailing slots measure. A title that needs their room takes it and wraps, without running under them. The default is `start`.
 
 ```svelte
 <RouteHeader {routes} onBack={nav.back} titleAlign="center" />
 ```
 
-With `RouteHeader` as `mobileHeader`, the same route change puts Back and the detail's title in the bar. A detail that draws its own header inside the page (a photo cover, a header with actions) drops the shell's instead: `mobileHeader={routes.showsBack(page.url.pathname) ? false : header}`, and the top inset goes to 0 in the same render. Desktop is unchanged by both.
+With `RouteHeader` as `mobileHeader`, the same route change puts Back and the detail's title in the bar. A detail that draws its own header inside the page (a photo cover, actions) drops the shell's instead: `mobileHeader={routes.showsBack(page.url.pathname) ? false : header}`. The top inset goes to 0 in the same render. Desktop is unchanged by both.
 
 ## Three layouts, one list of modules
 
@@ -376,7 +406,7 @@ With `RouteHeader` as `mobileHeader`, the same route change puts Back and the de
 | `SidebarNav` | One column with every module as a group and its pages under it; folds to the rail | A map of the whole app at a glance; up to ~8 modules |
 | `"top"` | A horizontal bar (`TopNav` in `header`) | Few sections and a wide content area |
 
-The sidebar is a component you pass, `navigation={SidebarNav}` from `@codeatlasdev/ui/shell/sidebar`, so an app on the rail or the top bar never bundles it. In it a module with one page is a plain link, a module with more is a group you can fold, and its `NavSection`s keep their headings inside it. The button at the top and the `[` key fold it to the rail and back (kept with `persistPanel`). `railTop` (a search field) sits under the brand and `railBottom` (the account) at the foot. `sidebarWidth` (264 by default) sets its width and `sidebarSurface` how the content sits beside it:
+The sidebar is a component you pass, `navigation={SidebarNav}` from `@codeatlasdev/ui/shell/sidebar`, so an app on the rail or the top bar never bundles it. In it a module with one page is a plain link. A module with more is a group you can fold, and its `NavSection`s keep their headings. The button at the top and the `[` key fold it to the rail and back (kept with `persistPanel`). `railTop` (a search field) sits under the brand and `railBottom` (the account) at the foot. `sidebarWidth` (264 by default) sets its width and `sidebarSurface` how the content sits beside it:
 
 - `"inset"` (default): the window takes the sidebar's colour and the content is its own raised sheet, one step in from the window.
 - `"flush"`: one plane, a hairline between the sidebar and the content.
@@ -420,7 +450,7 @@ A page needs no wrapper: the content region scrolls. With `components: { page: {
 
 ## Top navigation
 
-A CRM with nine sections and a cluster of tools wants a bar, not a rail. `navigation="top"` drops the rail and the panel; the exported `TopNav` goes in `header` and shares the modules, the active matching (`basePath` and `pathPrefixes`) and the bottom-navigation handoff with the rest of the shell. Below 900px the bar is hidden and the mobile header and the bottom navigation show, so the same `modules` serve both.
+A CRM with nine sections and a cluster of tools wants a bar, not a rail. `navigation="top"` drops the rail and the panel. The exported `TopNav` goes in `header`. It shares the modules, the active matching (`basePath` and `pathPrefixes`) and the bottom-navigation handoff with the rest of the shell. Below 900px the bar is hidden and the mobile header and the bottom navigation show, so the same `modules` serve both.
 
 ```svelte
 <script lang="ts">
@@ -453,13 +483,13 @@ A CRM with nine sections and a cluster of tools wants a bar, not a rail. `naviga
 </AppShellLayout>
 ```
 
-A bar that is too short for its modules sends the rest to a trailing More menu. The split is measured on a hidden copy of every link, so it depends on the room only: the same window gives the same bar after any number of resizes, and before the first measurement every module is on the bar. Items leave from the end, the ones that are not `primary` first, then the `primary` ones; a `moreOnly` module starts in the menu and stands on the bar only while it is the current one; the current module never leaves. When modules inside the menu carry a badge, More shows a dot and its name carries the sum ("More, 99+ unread"). The menu is a native popover: Escape and an outside press close it, and the arrow keys move between rows.
+A bar that is too short for its modules sends the rest to a trailing More menu. The split is measured on a hidden copy of every link, so it depends on the room only. The same window gives the same bar after any number of resizes. Before the first measurement every module is on the bar. Items leave from the end: first the ones that are not `primary`, then the `primary` ones. A `moreOnly` module starts in the menu and stands on the bar only while it is current. The current module never leaves. When modules inside the menu carry a badge, More shows a dot and its name carries the sum ("More, 99+ unread"). The menu is a native popover: Escape and an outside press close it, and the arrow keys move between rows.
 
-`--ca-shell-inset-top` is the header's height, measured, so `PageFrame`, a stage and a sticky page header offset below it with no code of yours: your own `header` or `mobileHeader` snippet of any height, and a title that wraps at 200% text. Before the first measure it is the token's value (52px for the bar, 48px plus the safe area for the mobile header), and it is 0 with `mobileHeader={false}`.
+`--ca-shell-inset-top` is the header's measured height. So `PageFrame`, a stage and a sticky page header offset below it with no code of yours. This holds for your own `header` or `mobileHeader` snippet and for a title that wraps at 200% text. Before the first measure it is the token's value (52px for the bar, 48px plus the safe area for the mobile header). It is 0 with `mobileHeader={false}`.
 
 ### Grouped pills in the bar
 
-A bar of groups that open sectioned panels (Sales: Pipeline and Reports) is a `NavigationMenu variant="pill"`. Give it to `TopNav` as its children: it takes the place of the module links and their More menu, between `brand` and `actions`, the pill centres itself in that room and its panels open over the page. The bar keeps its height and chrome, so the shell's insets still match it. `modules` is not read then; the shell's `modules` still drive the mobile header and the bottom navigation below 900px.
+A bar of groups that open sectioned panels (Sales: Pipeline and Reports) is a `NavigationMenu variant="pill"`. Give it to `TopNav` as its children. It takes the place of the module links and their More menu, between `brand` and `actions`. The pill centres itself there and its panels open over the page. The bar keeps its height and chrome, so the shell's insets still match it. `modules` is not read then; the shell's `modules` still drive the mobile header and the bottom navigation below 900px.
 
 ```svelte
 <AppShellLayout {modules} pathname={page.url.pathname} onNavigate={(p) => goto(p)} navigation="top">
@@ -485,7 +515,7 @@ A bar of groups that open sectioned panels (Sales: Pipeline and Reports) is a `N
 
 ### Scrolling the document
 
-By default the shell is the viewport's height and its content region scrolls, which is what `AppList`, `AppForm` and `AppSettings` need to keep their header and footer in place. An app whose screens scroll the document (window scroll restoration, `scroll-padding-top`, sticky heads offset by the bar) passes `scroll="document"`: the page grows the document, the bar (or the mobile header) sticks to the top, and the shell sets `--ca-sticky-top` to its top inset, so every sticky head that reads it rests under the bar: yours (`top: var(--ca-sticky-top, 0px)`), `EditableList scroll="page"`, a grouped table row and `MasterDetail layout="stack"`. The bottom navigation stays fixed and the content keeps its space at the end, a `stage` stays behind the visible area, and a `LargeTitleHeader` follows the document's scroll. Use it with `PageShell` pages; the full-height layouts above belong to the default `scroll="shell"`.
+By default the shell is the viewport's height and its content region scrolls. `AppList`, `AppForm` and `AppSettings` need that to keep their header and footer in place. An app whose screens scroll the document (window scroll restoration, `scroll-padding-top`, sticky heads offset by the bar) passes `scroll="document"`. The page then grows the document and the bar (or the mobile header) sticks to the top. The shell sets `--ca-sticky-top` to its top inset. Every sticky head that reads it rests under the bar, including yours (`top: var(--ca-sticky-top, 0px)`), `EditableList scroll="page"`, a grouped table row and `MasterDetail layout="stack"`. The bottom navigation stays fixed and the content keeps its space at the end. A `stage` stays behind the visible area, and a `LargeTitleHeader` follows the document's scroll. Use it with `PageShell` pages; the full-height layouts above belong to the default `scroll="shell"`.
 
 ```svelte
 <AppShellLayout {modules} pathname={page.url.pathname} onNavigate={(p) => goto(p)} navigation="top" scroll="document">
@@ -496,11 +526,11 @@ By default the shell is the viewport's height and its content region scrolls, wh
 
 ### A route outside every module
 
-An account page reached from the avatar menu belongs to no tab. When no `basePath` or `pathPrefixes` matches the `pathname`, the bottom navigation, the sidebar and `TopNav` light nothing, and on a phone the bar has no title: the page's own title (`PageShell`, `AppForm`, `AppList`, `AppSettings`) stays visible in the page. To light a tab on such a route, add its path to that module's `pathPrefixes`.
+An account page reached from the avatar menu belongs to no tab. When no `basePath` or `pathPrefixes` matches the `pathname`, the bottom navigation, the sidebar and `TopNav` light nothing. On a phone the bar has no title: the page's own title (`PageShell`, `AppForm`, `AppList`, `AppSettings`) stays visible in the page. To light a tab on such a route, add its path to that module's `pathPrefixes`.
 
 ## Actions that fit the mobile bar
 
-Six tools do not fit 390px beside a brand and a title. `ActionBar` takes the same actions once and fits them to its room: as many icon buttons as fit, the rest in one "More actions" menu, with `pinned` actions leaving last. Put it in `mobileHeaderActions`; the header gives it the width the title leaves. `fixed` holds controls that never collapse (an avatar, the account menu). The same component works in `TopNav`'s `actions`.
+Six tools do not fit 390px beside a brand and a title. `ActionBar` takes the same actions once and fits them to its room. It shows as many icon buttons as fit and puts the rest in one "More actions" menu, with `pinned` actions leaving last. Put it in `mobileHeaderActions`; the header gives it the width the title leaves. `fixed` holds controls that never collapse (an avatar, the account menu). The same component works in `TopNav`'s `actions`.
 
 ```svelte
 <script lang="ts">
@@ -528,7 +558,7 @@ Six tools do not fit 390px beside a brand and a title. `ActionBar` takes the sam
 
 ## Rail tooltips
 
-The rail icon carries the browser's `title` by default: no styling, nothing on keyboard focus, nothing on touch. `railTooltip={RailTooltip}` replaces it. The tooltip shows the module's full label and, when set, its `shortcut` as a keycap and its one-line `description` (192px wide at most). It listens on the dock, opens after 400ms of real pointer movement (not on `pointerenter`, which a moving layout fires by itself), opens at once when you move from one icon to the next or Tab onto one, closes on Escape, blur and a press, and never opens for touch. While it is open it is the icon's description; the name stays the `aria-label`.
+The rail icon carries the browser's `title` by default: no styling, nothing on keyboard focus, nothing on touch. `railTooltip={RailTooltip}` replaces it. The tooltip shows the module's full label and, when set, its `shortcut` as a keycap and its one-line `description` (192px wide at most). It listens on the dock, opens after 400ms of real pointer movement (not on `pointerenter`, which a moving layout fires by itself). It opens at once when you move from one icon to the next or Tab onto one. Escape, blur and a press close it. It never opens for touch. While it is open it is the icon's description; the name stays the `aria-label`.
 
 ```svelte
 <script lang="ts">
@@ -546,9 +576,9 @@ The rail icon carries the browser's `title` by default: no styling, nothing on k
 
 ## Context and administrative mode
 
-`context` is the workspace, the account or the tenant the person is acting in. One snippet stands in two places: at the top of the panel or the sidebar on desktop (a collapsed sidebar shows its mark, or its chevron when it has no `leading`), and at the end of the mobile header as a compact control, before `mobileHeaderActions`. The page stays the title of the mobile header: the page's `<h1>` is hidden there because the header shows it. Pass the exported `ShellContext`: a button named by `label`, with an optional `caption`, a `leading` mark and every button attribute (`aria-haspopup`, `aria-expanded`, `onclick`) for whatever switches it. In `railTop` it shows its mark only.
+`context` is the workspace, the account or the tenant the person is acting in. One snippet stands in two places. It sits at the top of the desktop panel or sidebar, and at the end of the mobile header as a compact control, before `mobileHeaderActions`. A collapsed sidebar shows its mark, or its chevron when it has no `leading`. The page stays the title of the mobile header: the page's `<h1>` is hidden there because the header shows it. Pass the exported `ShellContext`. It is a button named by `label`, with an optional `caption` and `leading` mark. It takes every button attribute (`aria-haspopup`, `aria-expanded`, `onclick`) for whatever switches it. In `railTop` it shows its mark only.
 
-While the context is elevated (an administrator acting as another tenant) set `elevated` and an `elevatedLabel`: a band in the warning colour with the words in it ("Admin mode") sits under the control, in the panel and in the mobile header, so it is never missed and never colour alone. Translate the label yourself: the shell cannot.
+While the context is elevated (an administrator acting as another tenant) set `elevated` and an `elevatedLabel`. A band in the warning colour with those words ("Admin mode") then sits under the control, in the panel and in the mobile header. It is never colour alone. Translate the label yourself: the shell cannot.
 
 ```svelte
 <script lang="ts">
@@ -575,7 +605,7 @@ While the context is elevated (an administrator acting as another tenant) set `e
 
 ## A large title that gives way to the bar
 
-A mobile page that carries its own large title (its `<h1>`) does not need the same words in the bar at the top. `LargeTitleHeader`, passed as the `mobileHeader` snippet, leaves the bar without a title and without a hairline at scroll 0; as the page scrolls, the bar gains a hairline and the chrome blur, and once the `<h1>` has left the screen its title arrives in the bar. `--ca-title-progress` (0 to 1) is set on the bar for your own styling. The blur is the `data-ca-blur-layer="chrome"` role (so `data-style="solid"`, `prefers-reduced-transparency` and the performance mode decide whether it blurs); the component CSS never declares a `backdrop-filter`. A page without an `<h1>` keeps the title in the bar, as the default header does.
+A mobile page that carries its own large title (its `<h1>`) does not need the same words in the bar at the top. `LargeTitleHeader`, passed as the `mobileHeader` snippet, leaves the bar without a title or hairline at scroll 0. As the page scrolls, the bar gains a hairline and the chrome blur. Once the `<h1>` has left the screen, its title arrives in the bar. `--ca-title-progress` (0 to 1) is set on the bar for your own styling. The blur is the `data-ca-blur-layer="chrome"` role (so `data-style="solid"`, `prefers-reduced-transparency` and the performance mode decide whether it blurs). The component CSS never declares a `backdrop-filter`. A page without an `<h1>` keeps the title in the bar, as the default header does.
 
 ```svelte
 <script lang="ts">
@@ -607,13 +637,13 @@ The rail width, its item metrics and the mobile header are props or tokens: no s
 }
 ```
 
-`railWidth` and `--ca-rail-width` are the same knob: the content offset, `--ca-shell-inset-left` and the stage inset read the token, so a value set in CSS, also after mount, moves them. `mobileHeader={false}` drops the 48px header (and its safe-area top) and sets `--ca-shell-inset-top` to 0: keep the title in the page and the account entry in `bottomNavOverflow`.
+`railWidth` and `--ca-rail-width` are the same knob. The content offset, `--ca-shell-inset-left` and the stage inset read the token. A value set in CSS, also after mount, moves them. `mobileHeader={false}` drops the 48px header (and its safe-area top) and sets `--ca-shell-inset-top` to 0. Keep the title in the page and the account entry in `bottomNavOverflow`.
 
 With `data-style="solid"` (the default) or `"flat"` the rail, the panel and `PageFrame` are opaque from the style alone: never re-declare `--ca-glass-bg`, `--ca-glass-tint-thick` or `--ca-mat-thick-fill`.
 
 ## First run
 
-A first-run flow (welcome, pairing, a permission request) belongs to the shell, not to a tab: inside a tab, the bottom navigation covers Continue and Skip and offers destinations that have nothing to show yet. `fullscreen` removes the rail, the panel, both headers and the bottom navigation and lets the page fill the viewport (the insets and the content offset go to 0). The page snippet stays mounted, so the real screen is already loading when the flow ends.
+A first-run flow (welcome, pairing, a permission request) belongs to the shell, not to a tab. Inside a tab, the bottom navigation covers Continue and Skip and offers destinations that have nothing to show yet. `fullscreen` removes the rail, the panel, both headers and the bottom navigation and lets the page fill the viewport. The insets and the content offset go to 0. The page snippet stays mounted, so the real screen is already loading when the flow ends.
 
 ```svelte
 <script lang="ts">
@@ -631,7 +661,7 @@ A first-run flow (welcome, pairing, a permission request) belongs to the shell, 
 </AppShellLayout>
 ```
 
-The onboarding is the route the page renders while `firstRun` is true (a `+layout.svelte` branch or a redirect in `load`), with its own Continue and Skip buttons.
+The onboarding is the route the page renders while `firstRun` is true. Use a `+layout.svelte` branch or a redirect in `load`, with its own Continue and Skip buttons.
 
 ## A stage behind the pages
 
@@ -659,11 +689,11 @@ Map-first products keep one live map behind every screen: the camera, the WebGL 
 
 ### Matching the page background to a nested preset
 
-`<html>` paints the page preset's surface, so a public screen wrapped in its own preset would leave the overscroll area and the mobile toolbar in the wrong color. Use `<ThemeIsland preset scheme document>` (`ThemeIsland`, from the theme work in #352): it mirrors the island's preset and scheme onto `<html>` while it is mounted, so the root background follows with no copied color.
+`<html>` paints the page preset's surface, so a screen with its own preset leaves the overscroll area and the mobile toolbar in the wrong color. Use `<ThemeIsland preset scheme document>` (from `@codeatlasdev/ui`): it mirrors the island's preset and scheme onto `<html>` while mounted. The root background then follows with no copied color.
 
 ## Resizing the panel
 
-The panel is 200px by default. For lists with long names pass `panelWidth` (px, held between 160 and 480): the content offset and the open and close animation follow it, so the page never misaligns. Add `resizablePanel` to let people choose: a handle sits on the panel's trailing edge and is a keyboard-operable separator (`role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`). Arrow keys move it by 8px, Shift by 32px, Home and End jump to the bounds. While the pointer holds the edge the panel follows it with no spring in between. With `persistPanel` the width is stored with the open state and restored before the first paint; `panelWidth` is the width used until the user picks one. A stored width is ignored when `resizablePanel` is off, so the prop stays the contract.
+The panel is 200px by default. For lists with long names pass `panelWidth` (px, held between 160 and 480). The content offset and the open and close animation follow it, so the page never misaligns. Add `resizablePanel` to let people choose. A handle on the panel's trailing edge is a keyboard-operable separator (`role="separator"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`). Arrow keys move it by 8px, Shift by 32px, Home and End jump to the bounds. While the pointer holds the edge the panel follows it with no spring in between. With `persistPanel` the width is stored with the open state and restored before paint. `panelWidth` is the width used until the user picks one. A stored width is ignored when `resizablePanel` is off, so the prop stays the contract.
 
 ## Rich panel items
 
@@ -679,9 +709,9 @@ A `NavItem` takes more than an icon and a label:
 | `badgeLabel` | Replaces "N unread" in the link's name: `Returns 3 awaiting review`. Translate it yourself. |
 | `actions` | A snippet of `DropdownMenuItem`s. The row gets a "…" button named `Actions for <label>`, a sibling of the link, shown on hover and focus. Needs `itemMenu={NavItemMenu}` on the shell. |
 
-Reordering is per list: set `onReorder` on a `NavSection` (or on the `NavModule` for the items that sit outside any section) and pass `reorder={NavReorder}` to `AppShellLayout`. Each row gets a grip that works with the mouse, touch (press and hold) and the keyboard (Space lifts, arrows move, Enter drops, Escape cancels), and every step is announced. It is the same `useDnd` engine as [drag and drop](/docs/foundation/drag-and-drop/). The shell never reorders `items` for you: commit the move in your state and the new order flows back in. `onReorder` is not called when the drop lands where it started.
+Reordering is per list. Set `onReorder` on a `NavSection`, or on the `NavModule` for items outside any section. Then pass `reorder={NavReorder}` to `AppShellLayout`. Each row gets a grip that works with the mouse, touch (press and hold) and the keyboard. Space lifts, arrows move, Enter drops and Escape cancels. Every step is announced. It is the same `useDnd` engine as [drag and drop](/docs/foundation/drag-and-drop/). The shell never reorders `items` for you: commit the move in your state and the new order flows back in. `onReorder` is not called when the drop lands where it started.
 
-`NavReorder` and `NavItemMenu` are opt-in on purpose: the drag engine and the dropdown menu are only bundled by apps that import them, so a shell without per-item menus or reordering stays small.
+`NavReorder` and `NavItemMenu` are opt-in on purpose. The drag engine and dropdown menu are only bundled by apps that import them, so other shells stay small.
 
 ```svelte
 <script lang="ts">
@@ -710,20 +740,20 @@ Reordering is per list: set `onReorder` on a `NavSection` (or on the `NavModule`
 
 ## State across page loads
 
-On a multi-page site (Astro, a full reload) every link loads a new document, so a shell that only keeps state in memory reopens at its defaults: the panel, the module, the expanded groups and the panel scroll are all lost. With `persistPanel` (the default) the shell keeps them and puts them back before the first paint, the same way the theme script does.
+On a multi-page site (Astro) every link loads a new document. So a shell that keeps state in memory reopens at its defaults. The panel, module, expanded groups and panel scroll are all lost. With `persistPanel` (the default) the shell keeps them and puts them back before the first paint, the same way the theme script does.
 
 | What | Where | Key |
 |---|---|---|
 | Panel open or closed, selected module, dragged panel width, section open map | `localStorage` | `ca-shell` |
 | Panel scroll, per module | `sessionStorage` | `ca-shell-scroll` |
 
-An inline script emitted right after the sidebar reads those keys and sets `data-ca-panel="open|closed"` and `data-ca-module="<id>"` on `<html>` before anything paints, so a panel the user closed is laid out closed from the first frame instead of flashing open. Stored values are validated and discarded when malformed. A section's last open or closed choice wins over `defaultOpen` and `sectionsDefaultOpen`, but the section that holds the current page always opens, on load and when the user navigates to a page inside it. A section is kept under its module `id` and its `label` (`crm/Cadastros`), so a `Cadastros` section in two modules opens and closes on its own in each. A choice stored by an earlier version under the label alone is still read, for every module that has that label, until the user toggles the section again. The module comes from the URL when `modules` matches it, and from the stored choice otherwise.
+An inline script emitted right after the sidebar reads those keys and sets `data-ca-panel="open|closed"` and `data-ca-module="<id>"` on `<html>` before anything paints. A panel the user closed is closed from the first frame and never flashes open. Malformed stored values are discarded. A section's last open or closed choice wins over `defaultOpen` and `sectionsDefaultOpen`, but the section that holds the current page always opens. A section is kept under its module `id` and its `label` (`crm/Cadastros`). So a `Cadastros` section in two modules opens and closes on its own in each. A choice stored by an earlier version under the label alone is still read until the user toggles the section. It applies to every module with that label. The module comes from the URL when `modules` matches it, and from the stored choice otherwise.
 
-Render the shell on the server so the first paint is not blank: the inline script and the markup travel together. A client-only mount gets the same restore on hydration, and a page whose CSP blocks inline scripts too. Keep `id` stable on each `NavModule` (it is the stored module key, and half of each section key) and each section `label` unique within a module (the other half of the section key).
+Render the shell on the server so the first paint is not blank: the inline script and the markup travel together. A client-only mount gets the same restore on hydration, and a page whose CSP blocks inline scripts too. Keep `id` stable on each `NavModule` and each section `label` unique within a module. Together they form the stored section key, and the `id` is also the module key.
 
 ## Building blocks for a custom panel
 
-`AppShellLayout` renders the panel for you. `Rail`, `Panel`, `BottomNav` and `MobileHeader` are exported too, and two of them are the pieces to reuse when you lay out your own navigation: `PanelNavItem` is the row the panel draws for one `NavItem` (icon or `leading`, `color` dot, label, `count`, unread badge, new dot, the `actions` menu and the active pip), and `SectionGroup` is a titled group of items that collapses.
+`AppShellLayout` renders the panel for you. `Rail`, `Panel`, `BottomNav` and `MobileHeader` are exported too, and two of them are the pieces to reuse in your own navigation. `PanelNavItem` is the row the panel draws for one `NavItem`: icon or `leading`, `color` dot, label, `count`, badges, `actions` menu and active pip. `SectionGroup` is a titled group of items that collapses.
 
 ```svelte
 <script lang="ts">
@@ -736,7 +766,7 @@ Render the shell on the server so the first paint is not blank: the inline scrip
 <PanelNavItem item={items[0]} isActive={pathname === items[0].path} href={items[0].path} />
 ```
 
-`PanelNavItem` renders a row with a plain `<a>` inside it (`aria-current="page"` when active); the actions button and the grip are siblings of the link, because a link cannot contain controls. `SectionGroup` opens itself when it holds the current page, also when the page changes to one inside it, and inside an `AppShellLayout` with `persistPanel` it stores its open state under `moduleId` and the section `label`; a bare `SectionGroup` keeps nothing.
+`PanelNavItem` renders a row with a plain `<a>` inside it (`aria-current="page"` when active). The actions button and the grip are siblings of the link, because a link cannot contain controls. `SectionGroup` opens itself when it holds the current page, also after a page change. Inside an `AppShellLayout` with `persistPanel` it stores its open state under `moduleId` and the section `label`. A bare `SectionGroup` keeps nothing.
 
 <Props for="PanelNavItem" title="PanelNavItem props" rows={[
   { name: "item", type: "NavItem", description: "The destination: `id`, `label`, `icon`, `path`, and optional `badge`, `badgeTone`, `badgeLabel`, `count`, `color`, `leading`, `actions`, `isNew`, `shortcut`, `description`. Required." },

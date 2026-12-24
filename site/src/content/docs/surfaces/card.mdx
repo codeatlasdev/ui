@@ -19,6 +19,10 @@ import StackedSrc from "~/demos/surfaces/card/Stacked.svelte?raw";
 import Link from "~/demos/surfaces/card/Link.svelte";
 import LinkSrc from "~/demos/surfaces/card/Link.svelte?raw";
 
+<Demo title="Content card" description={"Text-heavy card with eyebrow, title, body and a link."} src={ContentCardSrc}><ContentCard /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { Card } from "@codeatlasdev/ui";
@@ -39,7 +43,6 @@ The header sits inside the card's padding, so the title shares the content's lef
 
 With `href` the card is a single `<a>` and is interactive. The link name comes from the content, so give the card a `title`.
 
-<Demo title="Content card" description={"Text-heavy card with eyebrow, title, body and a link."} src={ContentCardSrc}><ContentCard /></Demo>
 <Demo title="Stat cards" description={"Compact metric display."} src={StatsSrc}><Stats /></Demo>
 <Demo title="Tone and glow" description={"`tone=\"brand\"` tints the fill. `glow` adds a halo that only shows under styles that keep one (`glass`, `frosted`, `chrome`)."} src={AccentsSrc}><Accents /></Demo>
 <Demo title="Header and actions" description={"`title` and `headerActions` render a built-in header row."} src={HeaderActionsSrc}><HeaderActions /></Demo>

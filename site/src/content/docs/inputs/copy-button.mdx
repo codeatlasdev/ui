@@ -14,6 +14,10 @@ import InlineValueSrc from "~/demos/inputs/copy-button/InlineValue.svelte?raw";
 import IconToast from "~/demos/inputs/copy-button/IconToast.svelte";
 import IconToastSrc from "~/demos/inputs/copy-button/IconToast.svelte?raw";
 
+<Demo title="Default" src={DefaultSrc}><Default client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { CopyButton } from "@codeatlasdev/ui";
@@ -24,7 +28,6 @@ import IconToastSrc from "~/demos/inputs/copy-button/IconToast.svelte?raw";
 
 The result is announced through a polite live region (`Copied`), and a failed copy raises an error toast. For a success toast, pass `toast` and mount a `<Toaster />` once in your layout. An icon-only button (`label=""`) is named from the localized `Copy` label by default. In a list or table every row would then announce the same name, so pass a distinct `aria-label` per row (`aria-label="Copy client_id of Acme"`). Other attributes (`id`, `data-*`, `aria-describedby`) go to the underlying button. Default labels come from the active i18n catalog.
 
-<Demo title="Default" src={DefaultSrc}><Default client:visible /></Demo>
 <Demo title="Variants and sizes" src={VariantsSrc}><Variants client:visible /></Demo>
 <Demo title="Icon only and toast" description="label=&quot;&quot; renders an icon-only button. toast shows a success message after copying." src={IconToastSrc}><IconToast client:visible /></Demo>
 

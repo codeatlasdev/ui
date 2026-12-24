@@ -45,7 +45,16 @@ Parts: `ca-file-upload` `ca-file-upload--disabled` `ca-file-upload__alt` `ca-fil
 
 Internal (may change in any release): `ca-x-bare-button`
 
-Variables: `--ca-field-border-width` `--ca-field-ring` `--ca-file-upload-preview-size` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-ring`: `var(--ca-edge-error)`, set on `[data-ca-field-ring='error']`
+- `--ca-file-upload-preview-size`: `5rem`, width of `.ca-file-upload__thumb--large`
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-error)`, box-shadow of `[data-ca-field-ring='error']`
+- `--ca-x-field-focus-shadow`: `var(--ca-x-field-halo)`, box-shadow of `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `var(--ca-edge-error)`, border-color of `[data-ca-field-ring='error']`
 
 Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-state` (`error` `open`)
 

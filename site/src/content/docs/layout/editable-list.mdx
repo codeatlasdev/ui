@@ -9,6 +9,10 @@ import Props from "~/components/docs/Props.astro";
 import Stages from "~/demos/layout/editable-list/Stages.svelte";
 import StagesSrc from "~/demos/layout/editable-list/Stages.svelte?raw";
 
+<Demo title="Pipeline stages, 24 rows" description="Search shows from 16 rows. Open the menu of a row for Edit, Add below, Move to position and Delete. Deleting a row with deals asks where they go." src={StagesSrc}><Stages client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { EditableList } from "@codeatlasdev/ui";
@@ -21,8 +25,6 @@ import StagesSrc from "~/demos/layout/editable-list/Stages.svelte?raw";
 ```
 
 [SortableList and EditableRow](/docs/layout/sortable-list/) are the low-level parts. `EditableList` is the whole screen pattern, built so it still works with 100 items and on a phone.
-
-<Demo title="Pipeline stages, 24 rows" description="Search shows from 16 rows. Open the menu of a row for Edit, Add below, Move to position and Delete. Deleting a row with deals asks where they go." src={StagesSrc}><Stages client:visible /></Demo>
 
 - **Add is always reachable.** The primary button is in the header, outside the scrolling list, so it is on screen with 100 rows. A row's menu has "Add below". `onadd(afterId?)` creates the item and returns its id; the list opens it in the panel with the first field focused.
 - **Add as a draft.** When the server requires fields (a name and a code, a colour, price tiers), the item cannot exist before they are filled. Pass `draft(afterId?)`, which returns a new item that is not in `items`, and `oncreate(item, afterId?)`. Add opens the draft in the panel with Cancel and Save. Save awaits `oncreate`: put the item in your data, or reject (or resolve `false`) and the panel stays open with an error. Cancel drops the draft.

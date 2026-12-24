@@ -21,6 +21,12 @@ Snippets: `settings`: Your own controls under the list (a sound switch, desktop 
 
 Parts: `ca-notif-center` `ca-notif-center__archive` `ca-notif-center__body` `ca-notif-center__dot` `ca-notif-center__dot--on` `ca-notif-center__empty` `ca-notif-center__header` `ca-notif-center__item` `ca-notif-center__item--unread` `ca-notif-center__list` `ca-notif-center__row` `ca-notif-center__settings` `ca-notif-center__text` `ca-notif-center__time` `ca-notif-center__title` `ca-notif-center__trigger` `ca-popover-content`
 
-Variables: `--ca-available-height` `--ca-notif-center-max-height` `--ca-notif-center-width` `--ca-popover-max-width` `--ca-popover-padding`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-available-height`: `var(--ca-notif-center-max-height)`, max-height of `.ca-popover-content.ca-notif-center`
+- `--ca-notif-center-max-height`: `520px`, set on `.ca-popover-content.ca-notif-center`
+- `--ca-notif-center-width`: `380px`, --ca-popover-max-width of `.ca-popover-content.ca-notif-center`
+- `--ca-popover-max-width`: `var(--ca-notif-center-width, 380px)`, set on `.ca-popover-content.ca-notif-center`
+- `--ca-popover-padding`: `0`, set on `.ca-popover-content.ca-notif-center`
 
 Tokens: `--ca-notif-center-width`

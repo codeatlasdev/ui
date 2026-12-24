@@ -21,14 +21,15 @@
   .folio-strip {
     --folio-strip-art: var(--ca-space-20);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ca-space-3);
     padding: var(--ca-space-3);
     border-radius: var(--ca-radius-xl);
     background: color-mix(in oklab, var(--folio-accent) 14%, var(--ca-surface-raised));
   }
-  .folio-strip__who { flex: 1; min-width: 0; }
-  p { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .folio-strip__who { flex: 1 1 8em; min-width: 0; }
+  p { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); overflow-wrap: anywhere; }
   .folio-strip__name { font-family: var(--ca-font-display); font-size: var(--ca-font-size-lg); font-weight: var(--ca-font-weight-heading); color: var(--ca-text-primary); }
   .folio-strip__url { font-family: var(--ca-font-mono); color: var(--ca-text-primary); }
   .folio-strip__art { overflow: hidden; border-radius: var(--ca-radius-md); width: var(--folio-strip-art); height: var(--folio-strip-art); flex: none; }

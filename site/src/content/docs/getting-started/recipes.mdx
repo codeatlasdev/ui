@@ -11,12 +11,13 @@ Pick the recipe that matches the screen you are building and copy it whole. Chan
 Every example is a SvelteKit route file with its imports, its data shape and its state in view. Spacing props on `Flex`, `Stack` and `Grid` take steps of the spacing scale as strings (`gap="4"`), never pixels.
 
 <Callout type="note" title="Written for SvelteKit 3">
-  The recipes run on SvelteKit 2 and 3. Their app imports read `#lib/messages.ts`: a Node subpath import, through the `"imports": { "#lib/*": "./src/lib/*" }` map in `package.json`, written with the extension. Kit 3 has no `$lib`, and Kit 2 resolves `#lib` the same way, so one spelling works on both; `codeatlas-ui init --write` adds the map on either (add it yourself if you scaffolded by hand). Nothing else in the recipes changes between the two majors, except that Kit 2 keeps its options in `svelte.config.js` instead of `sveltekit({ ... })`. See [Installation](/docs/getting-started/installation/#sveltekit-3).
+  The recipes run on SvelteKit 2 and 3. They import `#lib/messages.ts` through the `#lib/*` map that `init --write` adds to `package.json` ([SvelteKit 3](/docs/getting-started/sveltekit-setup/#sveltekit-3)).
 </Callout>
 
 | I am building | Recipe | Main components |
 |---|---|---|
 | The frame around every signed-in page | [App shell](#app-shell) | `AppShellLayout` (`railLabels`, `railTop`, `stage`, `moreSheet`), `NavModule`, `CommandPalette`, `PageShell` (`aside`, `width`) |
+| Customers you search, sort, select, delete and add | [Customers page](/docs/getting-started/customers-page-recipe/#customers-page) | `DataTable`, `Boundary`, `Dialog`, `useForm`, `toast`, `createResource` |
 | A searchable, filterable list of records | [List page](#list-page) | `AppList`, `SimpleTable` (`density`, `stickyColumns`), `TableRow`, `TableGroupRow`, `TableSortHeader`, `UserCell`, `StatusChip`, `FilterGroup` |
 | A create or edit form | [Form page](#form-page) | `AppForm`, `FormSection`, `TextField`, `ChipGroup`, `Switch`, `useForm`, `toast` |
 | Workspace or account settings | [Settings page](#settings-page) | `AppSettings`, `FormSection`, `SettingItem`, `Switch` |
@@ -29,16 +30,40 @@ Every example is a SvelteKit route file with its imports, its data shape and its
 | A public marketing page | [Landing page](/docs/getting-started/landing-page-recipe/#landing-page) | `SiteHeader`, `NavigationMenu`, `Drawer`, `LocaleSwitcher`, `I18nProvider`, `Heading`, `Highlight`, `ThemeIsland`, `Container`, `Section`, `Grid`, `Seo` |
 | A brand color, fonts and radius | [Theming](#theming) | `ThemeOptions`, `caThemePlugin`, `caThemeHandle`, `setRouteTheme`, `ThemeIsland` |
 
+## Shared files
+
+Start from an app where `init --write` ran ([Installation](/docs/getting-started/installation/)).
+
+`init` writes `src/lib/messages.ts`, the visible text of the app ([App copy](/docs/getting-started/app-copy/)):
+
+```ts
+// src/lib/messages.ts
+export const m = {
+  appTitle: "My app",
+} as const;
+```
+
+Keep it. A block headed `add inside m` goes inside those braces, after `appTitle`.
+
+Code of yours that imports `@internationalized/date` (the values of `DatePicker` and `Calendar`) needs `bun add @internationalized/date`.
+
+Create `src/lib/tones.ts`, one colour per kind of thing (new kinds go at the end):
+
+```ts
+// src/lib/tones.ts
+import { catTones } from "@codeatlasdev/ui";
+
+export const tone = catTones(["dashboard", "users", "billing", "settings", "admin", "editor", "viewer"]);
+```
+
 ## App shell
 
 Use it once, in the layout of a route group that holds every authenticated page, so the rail, the panel and the mobile navigation wrap them all.
 
-Every recipe reads its visible text from `src/lib/messages.ts` (see [App copy](/docs/getting-started/app-copy/)): `codeatlas-ui lint` reports literal text in a template as `i18n-literal`. The module below is shared by the App shell, List page, Form page, Settings page and Auth recipes. Each recipe shows the keys it reads; put them all in the one file.
+Files: `src/routes/(app)/+layout.svelte`, the [shared files](#shared-files) and these keys. Install the icons once, for every recipe that imports `@lucide/svelte`: `bun add @lucide/svelte`.
 
 ```ts
-// src/lib/messages.ts (the keys the app shell reads)
-export const m = {
-  brand: "Acme",
+// src/lib/messages.ts: add inside m
   nav: {
     dashboard: "Dashboard",
     users: "Users",
@@ -52,14 +77,6 @@ export const m = {
     { title: "New user signed up", body: "Hana Park joined the Pro plan.", time: "2 min ago" },
     { title: "Monthly report ready", body: "September revenue is available.", time: "1 hr ago" },
   ],
-} as const;
-```
-
-```ts
-// src/lib/tones.ts: a colour per kind of thing, one list for the whole app (new kinds go at the end)
-import { catTones } from "@codeatlasdev/ui";
-
-export const tone = catTones(["dashboard", "users", "billing", "settings", "admin", "editor", "viewer"]);
 ```
 
 ```svelte
@@ -144,7 +161,7 @@ export const tone = catTones(["dashboard", "users", "billing", "settings", "admi
   moreSheet={NavMoreSheet}
 >
   {#snippet brand()}
-    <strong>{m.brand}</strong>
+    <strong>{m.appTitle}</strong>
   {/snippet}
 
   {#snippet railTop()}
@@ -181,7 +198,7 @@ Rules:
 - Below 900px the bottom navigation holds `bottomNavPrimary` tabs (5 by default). With more modules the last tab is More, a dialog with the rest plus the `bottomNavOverflow` snippet (account, sign out), so no module is unreachable. `moreSheet={NavMoreSheet}` swaps that dialog for a swipe-to-dismiss `Sheet`; it is opt-in because it adds about 10 kB gzip.
 - A persistent background (a map, a canvas, a video) is the `stage` snippet: [Map page](/docs/getting-started/map-page-recipe/#a-stage-that-is-not-a-map).
 - `Toaster` is mounted here once, so pages in this group can call `toast.success(...)`. A route outside the group (the auth pages) that toasts needs its own `<Toaster />`; mount it in the root layout instead when both groups toast.
-- Copy comes from `src/lib/messages.ts`, never from literals in the template. Copy the `ts` block above next to the route and edit the text there; see [App copy](/docs/getting-started/app-copy/).
+- `/settings/profile` is a page you add yourself, or remove its two links.
 
 See also: [AppShell](/docs/layout/app-shell/), [ThemeToggle](/docs/inputs/theme-toggle/), [NotificationBell](/docs/display/notification-bell/), [Avatar](/docs/display/avatar/), [Mobile](/docs/getting-started/mobile/), [App copy](/docs/getting-started/app-copy/).
 
@@ -189,9 +206,10 @@ See also: [AppShell](/docs/layout/app-shell/), [ThemeToggle](/docs/inputs/theme-
 
 Use it for any collection that needs search, filters and pages: users, orders, invoices. Pass the whole dataset and `AppList` runs search, filters, selection and pagination.
 
+Files: `src/routes/(app)/users/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. To search, sort, select and delete, use the [Customers page](/docs/getting-started/customers-page-recipe/#customers-page).
+
 ```ts
-// src/lib/messages.ts (the keys the list pages read)
-export const m = {
+// src/lib/messages.ts: add inside m
   users: {
     title: "Users",
     summary: (total: number, waiting: number) => `${total} people, ${waiting} waiting to accept the invite`,
@@ -206,7 +224,6 @@ export const m = {
     empty: { title: "Nobody here", description: "Try another name, or clear the filter." },
     next: { title: "Who else works with you?", description: "Editors can change content, viewers only read it. You choose when you invite.", action: "Invite a person" },
   },
-} as const;
 ```
 
 ```svelte
@@ -344,9 +361,9 @@ Rules:
 - `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: `{#snippet children(list: UseListStateReturn<User>)}` (`UseListStateReturn` is exported from `@codeatlasdev/ui`).
 - `FilterGroup` adds an "all" option itself. Read its value with `list.filters[key] ?? "all"`.
 - `AppList` fills its parent: inside the app shell it needs no wrapper.
-- Server-side pagination is the manual mode: omit `data`, render your own `toolbar` and `footer` snippets, and drive the rows from the `load` function. For a heavy grid (sorting, column sizing, thousands of rows) use `DataTable` from `@codeatlasdev/ui/table`, which needs `@tanstack/svelte-table`.
+- Server-side pagination is the manual mode: omit `data`, render your own `toolbar` and `footer` snippets, and drive the rows from the `load` function. For a heavy grid (sorting, column sizing, thousands of rows) use `DataTable` from `@codeatlasdev/ui/table` (`bun add @tanstack/svelte-table`).
 - Use `SimpleTable` for plain rows. Pass `responsive="cards"` to turn rows into cards on a phone. `density="compact"` keeps rows to 40px, `stickyColumns={2}` pins the checkbox and the name while the table scrolls sideways, `headerCase="sentence"` drops the uppercase labels, and `frame={false}` removes its border inside an already framed panel (`scroll="none"` when you own the scroller).
-- An export is a client-side download: `downloadFile(name, toCsv(rows), "text/csv")` (both from `@codeatlasdev/ui`, `toJson` for JSON) from a `Button onclick`. Never a link to a route you have not written (`/users/export`): a prerendered page that links to a missing route fails the build.
+- An export is a client-side download: `downloadFile(name, toCsv(rows), "text/csv")` (`toJson` for JSON) from a `Button onclick`, never a link to a route you have not written.
 - Put the toolbar actions in the `actions` snippet: the brand action is `filled`, a secondary one is `variant="outlined" tone="neutral"` (or `ghost`), so it carries no brand color beside the primary.
 - Data values that people read (a role, a status, a stage) are copy too: map them through `messages.ts` (`m.users.roles[user.role]`) and keep the raw value for filtering and keys. Names, emails and numbers from your data are not copy.
 
@@ -356,9 +373,10 @@ See also: [Page layouts (AppList)](/docs/layout/list-page/), [Table](/docs/displ
 
 Use it for a create or edit screen: a header with a back button, a scrolling body of sections and a footer that stays in view.
 
+Files: `src/routes/(app)/users/new/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. `/api/users` is your server.
+
 ```ts
-// src/lib/messages.ts (the keys the form page reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   userForm: {
     title: "New user",
     description: "Fill in the details to invite a user.",
@@ -377,7 +395,9 @@ export const m = {
     submit: "Create user",
     errors: { name: "Enter a name.", email: "Enter a valid email." },
     created: "User created",
+    failed: "User not created. Try again.",
     undo: "Undo",
+    undoFailed: "Not undone. The user is still there.",
     preview: "Preview",
     unnamed: "New person",
     can: {
@@ -386,7 +406,6 @@ export const m = {
       viewer: ["Read everything", "Comment"],
     },
   },
-} as const;
 ```
 
 ```svelte
@@ -407,6 +426,7 @@ export const m = {
     useForm,
     UserCell,
   } from "@codeatlasdev/ui";
+  import { UnsavedGuard } from "@codeatlasdev/ui/kit";
   import { Check, UserPlus } from "@lucide/svelte";
   import { m } from "#lib/messages.ts";
   import { tone } from "#lib/tones.ts";
@@ -435,8 +455,9 @@ export const m = {
 
   async function save() {
     if (!form.validate()) return;
-    saving = true;
+    saving = true; // a loading button ignores a second click
     try {
+      // `undefined` means no answer at all: the network is down.
       const response = await fetch("/api/users", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -447,18 +468,28 @@ export const m = {
           message,
           copyMe,
         }),
-      });
+      }).catch(() => undefined);
+      // The page and what was typed stay, so the button tries again.
+      if (!response?.ok) return void toast.error(f.failed);
       const { id } = await response.json();
       toast.success(f.created, {
         description: form.fields.email.value,
-        action: { label: f.undo, onClick: () => fetch(`/api/users/${id}`, { method: "DELETE" }) },
+        action: { label: f.undo, onClick: () => undo(id) },
       });
       await goto("/users");
     } finally {
       saving = false;
     }
   }
+
+  async function undo(id: string) {
+    const response = await fetch(`/api/users/${id}`, { method: "DELETE" }).catch(() => undefined);
+    if (!response?.ok) toast.error(f.undoFailed);
+  }
 </script>
+
+<!-- Asks before edits are lost. Off while saving, so the save's own navigation passes. -->
+<UnsavedGuard when={!saving && (form.dirty || message !== f.hello || !copyMe)} />
 
 <AppForm title={f.title} description={f.description} icon={UserPlus} tone={tone.users} backHref="/users" asideKind="preview" asideLabel={f.preview}>
   <FormSection title={f.account.title} description={f.account.description}>
@@ -524,12 +555,14 @@ Rules:
 - `useForm` holds every value as a string and shows an error only after a field is touched. Wire each field with `value`, `error`, `oninput` and `onblur`, and call `form.validate()` before submitting: it touches every field and returns whether they all pass.
 - The back button comes from `backHref`. Do not build a header, a back link or a sticky bar by hand: `title`, `description`, `backHref` and the `footer` snippet are the header and the footer.
 - Lay fields out with `FormSection`, not a wrapper `Stack`. `layout` is `grid` (default), `list` (rows of switches) or `stack`.
+- Unsaved edits are `<UnsavedGuard when={dirty} />` from `@codeatlasdev/ui/kit`, nothing else to wire (SvelteKit). By hand, outside SvelteKit: `createDirtyGuard` and `DirtyGuardDialog`.
 - Show progress with `loading` on the submit `Button`, not by swapping its label. Keep Cancel as a `ghost` button and the primary action as `filled`, last.
 - A `Switch` or `Checkbox` is a boolean, so keep it in `$state` and `bind:checked`. Do not put it in `useForm`, which is strings only.
 - A single choice among a few options is `ChipGroup` (a radiogroup of chips that wraps on a phone), not a `Select`: `items` are `{ value, label }`, `label` is the group name, `error` shows under it and `required` blocks a plain submit until one is picked. Use `Select` for a long list.
 - Confirm a save with `toast.success(message, { description, action })`, not a custom banner. `action: { label, onClick }` adds one inline button (an Undo). Pass `{ id }` to replace a toast in place, as a "Saving..." that becomes "Saved". Identical messages stack as a count and at most 3 show at once.
-- `toast` renders nothing until a `<Toaster />` is mounted. Inside the [app shell](#app-shell) recipe it already is, in `(app)/+layout.svelte`. A form outside it (a standalone page) mounts `<Toaster />` once in its layout, never per page.
-- Validation messages and toast text are copy: they live in `messages.ts` like labels (`f.errors.name`), not as literals in `schema` or `toast`. Only `.svelte` templates are linted, but the same module keeps every language in one place.
+- `toast` renders nothing without a `<Toaster />`: the [app shell](#app-shell) has one. Outside it, mount one in the layout.
+- Validation messages and toast text are copy too: they live in `messages.ts`.
+- A request checks its answer: with `.catch(() => undefined)`, `!response?.ok` covers an error status and no network.
 
 See also: [AppForm](/docs/layout/form-page/), [useForm](/docs/inputs/use-form/), [TextField](/docs/inputs/text-field/), [ChipGroup](/docs/inputs/chip-group/), [Toast](/docs/feedback/toast/), [Switch](/docs/inputs/switch/), [App copy](/docs/getting-started/app-copy/).
 
@@ -537,14 +570,16 @@ See also: [AppForm](/docs/layout/form-page/), [useForm](/docs/inputs/use-form/),
 
 Use it for workspace, account or notification settings that split into a few tabs, each with two or three sections of fields and toggles. A profile of two fields alone leaves half the screen empty.
 
+Files: `src/routes/(app)/settings/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. `/api/settings` is your server.
+
 ```ts
-// src/lib/messages.ts (the keys the settings page reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   settings: {
     title: "Settings",
     description: "Manage your workspace.",
     save: "Save changes",
     saved: "Settings saved",
+    failed: "Settings not saved. Try again.",
     tabs: { general: "General", notifications: "Notifications" },
     workspace: {
       title: "Workspace",
@@ -568,7 +603,6 @@ export const m = {
       digest: { label: "Weekly digest", description: "A summary of key metrics every Monday." },
     },
   },
-} as const;
 ```
 
 ```svelte
@@ -589,6 +623,7 @@ export const m = {
     TextField,
     toast,
   } from "@codeatlasdev/ui";
+  import { UnsavedGuard } from "@codeatlasdev/ui/kit";
   import { m } from "#lib/messages.ts";
   import { tone } from "#lib/tones.ts";
   import { Bell, CreditCard, Mail, Settings, UserPlus } from "@lucide/svelte";
@@ -619,20 +654,31 @@ export const m = {
   let weeklyDigest = $state(false);
   let saving = $state(false);
 
+  const body = $derived(
+    JSON.stringify({ workspaceName, workspaceSlug, language, timeZone, emailOnSignup, emailOnPayment, weeklyDigest }),
+  );
+  let savedBody = $state<string>();
+  $effect.pre(() => {
+    savedBody ??= body;
+  });
+
   async function save() {
     saving = true;
-    try {
-      await fetch("/api/settings", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ workspaceName, workspaceSlug, language, timeZone, emailOnSignup, emailOnPayment, weeklyDigest }),
-      });
-      toast.success(s.saved);
-    } finally {
-      saving = false;
-    }
+    const sent = body;
+    const response = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: sent,
+    }).catch(() => undefined);
+    saving = false;
+    // The fields keep what was typed, and Save tries again.
+    if (!response?.ok) return void toast.error(s.failed);
+    savedBody = sent;
+    toast.success(s.saved);
   }
 </script>
+
+<UnsavedGuard when={savedBody !== undefined && body !== savedBody} />
 
 <AppSettings title={s.title} description={s.description} icon={Settings} tone={tone.settings} {tabs}>
   {#snippet actions()}
@@ -690,7 +736,7 @@ Rules:
 - `tabs` is data: `{ value, label, icon?, badge?, danger? }`. The `children` snippet receives the active `value`, so branch on it with `{#if tab === "..."}`. Do not build a tab bar yourself.
 - A toggle row is `SettingItem` (label and description on the left) with a `Switch` as its child, not a hand-made flex row. Put a `Divider` between rows.
 - One Save button for the whole page goes in the `actions` snippet. A tab-local save belongs in that tab's content.
-- A `Switch` inside a `SettingItem` needs no `aria-label`: the row is a `<label>`, so its text names the switch and clicking the text toggles it. Add an `aria-label` only to a `Switch` that sits outside a `SettingItem` or a `label` prop.
+- A `Switch` inside a `SettingItem` needs no `aria-label`: the row is a `<label>` that names it.
 - To control the tab from the outside, `bind:activeTab` or listen with `onTabChange`.
 - The save confirmation is `toast.success(...)`, which needs a mounted `<Toaster />`: inside the [app shell](#app-shell) it is already there. `AppSettings` fills its parent, so a page outside the shell needs a parent with a height and its own `<Toaster />` in the layout.
 - A value built from data (`description={s.workspace.url(workspaceSlug)}`) is a function in `messages.ts`, so no template concatenates words around it.
@@ -701,19 +747,21 @@ See also: [Page layouts (AppSettings)](/docs/layout/list-page/), [SettingItem](/
 
 Use it for sign in, sign up and password reset: a brand panel on one side and a card with the form on the other. For a single narrow card with no panel (a sign in that is just the card, an invite, an OAuth consent screen, a notice) use [`CenteredPage`](/docs/layout/centered-page/); see [Invite or consent page](/docs/getting-started/invite-page-recipe/#invite-or-consent-page).
 
+Files: the routes below, outside `(app)`, `src/lib/messages.ts` ([shared files](#shared-files)) and these keys. `/api/sign-in` is your server: answer 401 for a wrong email or password.
+
 ```ts
-// src/lib/messages.ts (the keys the auth pages read)
-export const m = {
-  brand: "Acme",
+// src/lib/messages.ts: add inside m
   auth: {
     email: "Email",
     password: "Password",
     quote: "Ship the boring parts in a day.",
     quoteBy: "The Acme team",
+    failed: "That did not work. Check your connection and try again.",
     signIn: {
       title: "Welcome back",
       subtitle: "Sign in to your account to continue",
       submit: "Sign in",
+      missing: "Enter your email and password.",
       wrong: "Wrong email or password.",
       forgot: "Forgot password?",
       noAccount: "No account yet?",
@@ -723,52 +771,52 @@ export const m = {
       title: "Create your account",
       subtitle: "Start free, no card needed",
       submit: "Create account",
+      invalid: "Enter a valid email and a password of 8 characters or more.",
     },
     mapLabel: "Where our customers are",
     waitlist: {
       title: "Join the waitlist",
       subtitle: "We open new regions every month",
       submit: "Join",
+      invalid: "Enter a valid email.",
+      done: "You are on the list. We will write to you.",
     },
   },
-} as const;
 ```
 
 ```svelte
 <!-- src/routes/(auth)/sign-in/+page.svelte -->
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { AuthCard, AuthLayout, Button, Stack, TextField } from "@codeatlasdev/ui";
+  import { Alert, AuthCard, AuthLayout, Button, Stack, TextField } from "@codeatlasdev/ui";
   import { m } from "#lib/messages.ts";
 
   const a = m.auth;
   let email = $state("");
   let password = $state("");
   let error = $state<string | undefined>();
+  let failed = $state(false);
   let loading = $state(false);
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    failed = false;
+    error = email.includes("@") && password ? undefined : a.signIn.missing;
+    if (error) return;
     loading = true;
-    error = undefined;
-    try {
-      const response = await fetch("/api/sign-in", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (!response.ok) {
-        error = a.signIn.wrong;
-        return;
-      }
-      await goto("/dashboard");
-    } finally {
-      loading = false;
-    }
+    const response = await fetch("/api/sign-in", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).catch(() => undefined);
+    if (response?.status === 401) error = a.signIn.wrong;
+    else if (!response?.ok) failed = true;
+    else await goto("/dashboard");
+    loading = false;
   }
 </script>
 
-<AuthLayout logoMark="AC" logoName={m.brand} logoHref="/">
+<AuthLayout logoMark="AC" logoName={m.appTitle} logoHref="/">
   {#snippet panel()}
     <blockquote>
       <p>{a.quote}</p>
@@ -779,6 +827,7 @@ export const m = {
   <AuthCard title={a.signIn.title} subtitle={a.signIn.subtitle}>
     <form onsubmit={submit} novalidate>
       <Stack gap="4">
+        {#if failed}<Alert severity="error">{a.failed}</Alert>{/if}
         <TextField
           label={a.email}
           type="email"
@@ -797,7 +846,7 @@ export const m = {
         >
           {#snippet below()}
             <!-- Optional: delete this snippet when the app has no password reset page. -->
-            <a href="/forgot-password">{a.signIn.forgot}</a>
+            <Button variant="ghost" tone="neutral" size="sm" href="/forgot-password">{a.signIn.forgot}</Button>
           {/snippet}
         </TextField>
         <Button type="submit" variant="filled" fullWidth {loading}>{a.signIn.submit}</Button>
@@ -811,12 +860,20 @@ export const m = {
 </AuthLayout>
 ```
 
-A form-first variant: the panel on the right edge to edge (a map, image or video), a bar above the form with the logo and a language switcher, and the form flush to the start with `AuthCard variant="plain"`.
+A form-first variant: the panel on the right edge to edge (a map, image or video), a bar above the form with the logo and a language switcher, and the form flush to the start with `AuthCard variant="plain"`. The panel is a gradient until you put your picture there. The route posts to `/api/sign-up`; the file below is a stand-in.
+
+```ts
+// src/routes/api/sign-up/+server.ts: a stand-in. Create the account here.
+import type { RequestHandler } from "./$types";
+
+export const POST: RequestHandler = () => new Response(null, { status: 201 });
+```
 
 ```svelte
 <!-- src/routes/(auth)/sign-up/+page.svelte -->
 <script lang="ts">
-  import { AuthCard, AuthLayout, Button, LocaleSwitcher, Stack, TextField } from "@codeatlasdev/ui";
+  import { Alert, AuthCard, AuthLayout, Button, LocaleSwitcher, Stack, TextField } from "@codeatlasdev/ui";
+  import { goto } from "$app/navigation";
   import { m } from "#lib/messages.ts";
 
   const a = m.auth;
@@ -827,49 +884,111 @@ A form-first variant: the panel on the right edge to edge (a map, image or video
   let locale = $state("en");
   let email = $state("");
   let password = $state("");
+  let error = $state<string | undefined>();
+  let failed = $state(false);
+  let loading = $state(false);
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    failed = false;
+    error = email.includes("@") && password.length >= 8 ? undefined : a.signUp.invalid;
+    if (error) return;
+    loading = true;
+    const response = await fetch("/api/sign-up", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).catch(() => undefined);
+    if (!response?.ok) failed = true;
+    else await goto("/dashboard");
+    loading = false;
+  }
 </script>
 
 <AuthLayout panelSide="right" panelBleed panelHidden="lg" align="start">
   {#snippet header()}
-    <a href="/">{m.brand}</a>
+    <Button variant="ghost" tone="neutral" size="sm" href="/">{m.appTitle}</Button>
     <LocaleSwitcher options={locales} bind:value={locale} compact />
   {/snippet}
 
   {#snippet panel()}
-    <img src="/sign-up-cover.jpg" alt="" />
+    <!-- Your picture goes here: <img class="cover" src="/cover.jpg" alt="" /> -->
+    <div class="cover"></div>
   {/snippet}
 
   <AuthCard variant="plain" title={a.signUp.title} subtitle={a.signUp.subtitle}>
-    <form method="post">
+    <form onsubmit={submit} novalidate>
       <Stack gap="4">
-        <TextField label={a.email} type="email" name="email" autocomplete="email" required bind:value={email} />
+        {#if failed}<Alert severity="error">{a.failed}</Alert>{/if}
+        <TextField label={a.email} type="email" autocomplete="email" required bind:value={email} />
         <TextField
           label={a.password}
           type="password"
-          name="password"
           revealable
           autocomplete="new-password"
           required
           bind:value={password}
+          {error}
         />
-        <Button type="submit" variant="filled" fullWidth>{a.signUp.submit}</Button>
+        <Button type="submit" variant="filled" fullWidth {loading}>{a.signUp.submit}</Button>
       </Stack>
     </form>
   </AuthCard>
 </AuthLayout>
+
+<style>
+  .cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--ca-brand-fill), var(--ca-surface-raised));
+  }
+</style>
 ```
 
-A map in the `panelBleed` panel needs no wrapper: the panel slot is the full viewport height, and `MapStage` fills its parent. Install the map peers as in the [Map page](/docs/getting-started/map-page-recipe/#map-page) recipe.
+A map in the `panelBleed` panel needs no wrapper: the panel slot is the full viewport height, and `MapStage` fills its parent. Install the map engine with `bun add maplibre-gl` (6.4.1 or later). The route posts to `/api/waitlist`; the file below is a stand-in.
+
+```ts
+// src/routes/api/waitlist/+server.ts: a stand-in. Keep the address here.
+import type { RequestHandler } from "./$types";
+
+export const POST: RequestHandler = () => new Response(null, { status: 201 });
+```
 
 ```svelte
 <!-- src/routes/(auth)/waitlist/+page.svelte -->
 <script lang="ts">
-  import { AuthCard, AuthLayout, Button, Stack, TextField } from "@codeatlasdev/ui";
+  import { Alert, AuthCard, AuthLayout, Button, Stack, TextField } from "@codeatlasdev/ui";
   import { MapStage } from "@codeatlasdev/ui/map";
+  import { setWorkerUrl } from "maplibre-gl";
+  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
   import { m } from "#lib/messages.ts";
+
+  // maplibre-gl 6 cannot find its own worker in a bundled app: without this line the map stays blank.
+  setWorkerUrl(workerUrl);
 
   const a = m.auth;
   let email = $state("");
+  let error = $state<string | undefined>();
+  let failed = $state(false);
+  let loading = $state(false);
+  let done = $state(false);
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    failed = false;
+    error = email.includes("@") ? undefined : a.waitlist.invalid;
+    if (error) return;
+    loading = true;
+    const response = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).catch(() => undefined);
+    done = response?.ok === true;
+    failed = !done;
+    loading = false;
+  }
 </script>
 
 <AuthLayout panelSide="right" panelBleed panelHidden="lg" align="start">
@@ -882,17 +1001,22 @@ A map in the `panelBleed` panel needs no wrapper: the panel slot is the full vie
   {/snippet}
 
   <AuthCard variant="plain" title={a.waitlist.title} subtitle={a.waitlist.subtitle}>
-    <form method="post" novalidate>
-      <Stack gap="4">
-        <TextField label={a.email} type="email" name="email" autocomplete="email" required bind:value={email} />
-        <Button type="submit" variant="filled" fullWidth>{a.waitlist.submit}</Button>
-      </Stack>
-    </form>
+    {#if done}
+      <Alert severity="success">{a.waitlist.done}</Alert>
+    {:else}
+      <form onsubmit={submit} novalidate>
+        <Stack gap="4">
+          {#if failed}<Alert severity="error">{a.failed}</Alert>{/if}
+          <TextField label={a.email} type="email" autocomplete="email" required bind:value={email} {error} />
+          <Button type="submit" variant="filled" fullWidth {loading}>{a.waitlist.submit}</Button>
+        </Stack>
+      </form>
+    {/if}
   </AuthCard>
 </AuthLayout>
 ```
 
-Add `mapLabel` and `waitlist: { title, subtitle, submit }` to the `auth` keys above. The panel is hidden below the `panelHidden` width, so the map is decoration there: keep the form usable without it.
+The panel is hidden below the `panelHidden` width, so the map is decoration there: keep the form usable without it.
 
 Rules:
 
@@ -900,8 +1024,9 @@ Rules:
 - The logo comes from `logoMark` and `logoName`. The mark is the initials of the name unless you pass one. The `brand` snippet replaces the mark: pass `logoName` too for an SVG mark plus a name, and leave it out for a full wordmark.
 - The form column holds an `AuthCard` with `title`, `subtitle`, the form as its child and links in the `footer` snippet. Do not render your own heading or card inside it.
 - `novalidate` on the `<form>` is what lets the library's `error` message show. Without it a `type="email"` or `required` field fails the browser's own validation first: the native bubble appears on submit, `onsubmit` never runs and the `error` you set is never seen. Keep `type`, `required` and `autocomplete` (they still drive the keyboard, the autofill and the screen reader) and do the checking yourself. For field-level messages (an invalid email, a password too short) wire [`useForm`](/docs/inputs/use-form/): `error={form.fields.email.error}`, `oninput={(v) => form.set("email", v)}` and `onblur={() => form.touch("email")}`.
-- Build the form with `Stack` and `TextField`, and a `Button type="submit"` with `fullWidth` and `loading`. Set `autocomplete` (`email`, `current-password`, `new-password`) so password managers work. A password field is `type="password"` with `revealable` (an eye toggle inside the field), never a hand-made button; a "Forgot password?" link goes in its `below` snippet.
-- The "Forgot password?" link is optional: it points at a `/forgot-password` route you build yourself (the same `AuthLayout` and `AuthCard` with one email field). An app with no password reset deletes the whole `below` snippet instead of linking to a page that does not exist.
+- Build the form with `Stack` and `TextField`, and a `Button type="submit"` with `fullWidth` and `loading`. Set `autocomplete` (`email`, `current-password`, `new-password`) so password managers work. A password field is `type="password"` with `revealable` (an eye toggle inside the field), never a hand-made button; a "Forgot password?" link goes in its `below` snippet, as a `Button` with `href` so it is big enough to tap.
+- A request with no answer (the network is down) throws: `.catch` it, say so and keep what was typed.
+- "Forgot password?" is optional: build the `/forgot-password` route, or delete the `below` snippet.
 - `panelSide` (`left` or `right`), `panelBleed` (the panel fills edge to edge: no padding, logo or blobs, and the `brand` and `logoName` are not drawn there), `panelHidden` (`md` 900px or `lg` 1200px, from which the panel shows) and `align="start"` with `AuthCard variant="plain"` give a form-first page. The `header` snippet is a sticky bar over the form column and replaces the mobile brand strip.
 - Below the `panelHidden` width the panel is hidden and `mobileBrand` (on by default) shows a compact brand strip, so put nothing essential in `panel`. `AuthCard display` sets its title in the display role.
 - The language names in `LocaleSwitcher` options (`English`, `Português`) are the one exception to the copy rule: they are `label` keys of a data array, not template attributes, and each language is written in itself on purpose. Everything else, including the error and the footer links, comes from `messages.ts`.
@@ -912,9 +1037,10 @@ See also: [AuthLayout](/docs/layout/auth-layout/), [TextField](/docs/inputs/text
 
 Use it for an overview page: a row of key numbers (one with a sparkline), then charts and a table in cards.
 
+Files: `src/routes/(app)/dashboard/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte` and the charts library: `bun add echarts`.
+
 ```ts
-// src/lib/messages.ts (the keys the dashboard reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   dashboard: {
     title: "Dashboard",
     description: "January to June",
@@ -944,7 +1070,6 @@ export const m = {
     plans: { team: "Team", pro: "Pro" },
     mrr: "MRR",
   },
-} as const;
 ```
 
 ```svelte
@@ -1054,7 +1179,7 @@ export const m = {
 
 Rules:
 
-- Charts come from `@codeatlasdev/ui/charts` and need the `echarts` peer (`bun add echarts`). Pass data only (`series`, `categories`, `data`): there are no ECharts options, colors or styles to set, and the chart follows the theme. `PieChart` takes `donut` and a `centerLabel` for a total in the ring.
+- Charts come from `@codeatlasdev/ui/charts` and need the `echarts` peer. Pass data only (`series`, `categories`, `data`): there are no ECharts options, colors or styles to set, and the chart follows the theme. `PieChart` takes `donut` and a `centerLabel` for a total in the ring.
 - A number tile is `KpiCard` inside a `KpiGrid`, with `trend` as a percentage and `icon` as a `@lucide/svelte` component. The arrow follows the sign of `trend` and the colour by default says up is good; for a metric where down is good (churn, latency, cost) pass `trendTone="positive-down"` (`"neutral"` to not judge it) instead of dropping `trend`. A number that sits inside a card, a panel or a row without its own surface is `Stat` (`label`, `value`, `unit`, `hint`, `trend`, `trendTone`, `size`, `align`, `skeleton`): it has no border or padding and takes its color from the container.
 - A tile with a sparkline is a `KpiCard` with a `chart` snippet holding a `Sparkline` (`data`, `trend="up" | "down" | "neutral"`, `variant="line" | "bar"`), with its `icon` and `hint` as on any tile. Do not compose `Card` + `Stat` + `Sparkline`. The sparkline color comes from `trend` (success, error or neutral text): do not pass a hex `color`. It is independent of the `trendTone` of the card: for churn going down, give the `Sparkline` `trend="up"` (green) yourself.
 - Side-by-side cards are `Grid columns={{ base: 1, lg: 2 }} gap="4"` with one `Card` per cell. "Needs you" with one item goes above the numbers, full width. To size a grid use `columns`, never `:global(.grid-auto-...)`; a template such as `repeat(auto-fill, minmax(...))` is a class in your own `<style>`.
@@ -1066,11 +1191,12 @@ See also: [PageShell](/docs/layout/page-shell/), [KpiGrid](/docs/layout/kpi-grid
 
 ## Dashboard with little data
 
-A dashboard built for a full account looks dead while the numbers are small: four tiles, a strip of chart and a wide screen with nothing below (63% of the first screen empty at 1280px in a measured case, 73% at 1920px). This recipe keeps the same screen alive (#1003): the page is a composed screen (`PageShell fit`), so the work area takes the rest of the screen and the chart grows into it; beside it goes what to do next while there is little to show; empty queues are one line, not a card each; every number has its context in the hint. It passes `auditAlive` at 360, 1280 and 1920px (the library's own test renders this recipe).
+A dashboard built for a full account looks dead while the numbers are small. This one stays alive: `PageShell fit` lets the chart take the rest of the screen, the next steps sit beside it, empty queues are one line and every number has its context in the hint.
+
+Files: `src/routes/(app)/+page.svelte` (delete `src/routes/+page.svelte`: both are `/`), `src/lib/messages.ts` and these keys. Needs `@lucide/svelte` and `echarts`.
 
 ```ts
-// src/lib/messages.ts (the keys this page reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   overview: {
     title: "Overview",
     openInbox: "Open inbox",
@@ -1094,7 +1220,6 @@ export const m = {
       { label: "Turn on the assistant", description: "It answers outside office hours" },
     ],
   },
-} as const;
 ```
 
 ```svelte
@@ -1146,7 +1271,7 @@ export const m = {
 </style>
 ```
 
-What each choice answers: without `fit` the chart keeps its fixed height and 48% of a 1920px screen stays empty below it; a fixed-height chart does the same; an empty card per queue is two empty states saying the same thing (`repeated-empty`); a "0" whose hint repeats it ("nobody waits") is a lone number, while "longest wait today: 2 min" gives it a reference. When the data grows, swap the setup card for the work it was teaching (a queue, the latest conversations) and keep the composition.
+Without `fit` the chart keeps a fixed height and the screen stays empty below it. A "0" needs a hint that gives it a reference ("longest wait today: 2 min"), not one that repeats it. When the data grows, swap the setup card for the work it was teaching.
 
 ## Map page
 
@@ -1160,15 +1285,15 @@ The landing page recipe has its own page: [Landing page recipe](/docs/getting-st
 
 Use it when the whole app is one screen (a single dashboard, a board, a map tool) and there is no rail or bottom navigation to host. For a narrow centred card (invite, OAuth consent, magic-link landing, a notice) use [`CenteredPage`](/docs/layout/centered-page/) instead. Do not mount `AppShellLayout` for it: with one module it still draws a one-icon rail, a mobile header and a bottom bar. The page owns its landmark instead.
 
+Files: `src/routes/+page.svelte` (replaces the starter page), `src/lib/messages.ts` and these keys.
+
 ```ts
-// src/lib/messages.ts (the keys the standalone page reads)
-export const m = {
+// src/lib/messages.ts: add inside m
   standalone: {
     title: "Pipeline",
     description: "Open deals by stage",
     newDeal: "New deal",
   },
-} as const;
 ```
 
 ```svelte
@@ -1207,7 +1332,7 @@ The invite or consent page recipe has its own page: [Invite page recipe](/docs/g
 
 ## Theming
 
-Use it to set the brand color, fonts, radius and surface style for the whole app from one object, with no per-component styling.
+Use it to set the brand color, fonts, radius and surface style for the whole app from one object, with no per-component styling. `init --write` already passes `theme` to `vite.config.ts` and `src/hooks.server.ts`, so replace only `src/lib/theme.ts`:
 
 ```ts
 // src/lib/theme.ts
@@ -1228,32 +1353,11 @@ export const theme: ThemeOptions = {
   defaultPreset: "acme",
   defaultScheme: "system",
   defaultStyle: "solid",
-  fonts: { body: "Geist, system-ui, sans-serif", display: "Fraunces, serif" },
+  // Load the fonts you name (a stylesheet or `@font-face`): without them the system sans is used.
+  fonts: { body: "Geist, system-ui, sans-serif", display: "Outfit, system-ui, sans-serif" },
   typography: { displayTracking: "-0.03em" },
   radius: 0.8,
 };
-```
-
-```ts
-// vite.config.ts
-import { sveltekit } from "@sveltejs/kit/vite";
-import { caErrorPlugin, caThemePlugin } from "@codeatlasdev/ui/vite";
-import { defineConfig } from "vite";
-import { theme } from "./src/lib/theme.ts";
-
-export default defineConfig({
-  plugins: [sveltekit(), caThemePlugin(theme), caErrorPlugin({ scaffold: true, theme })],
-});
-```
-
-```ts
-// src/hooks.server.ts
-import { sequence } from "@sveltejs/kit/hooks";
-import { caThemeHandle, createErrorHandler } from "@codeatlasdev/ui/kit";
-import { theme } from "#lib/theme.ts";
-
-export const handle = sequence(caThemeHandle(theme));
-export const handleError = createErrorHandler();
 ```
 
 ```css
@@ -1267,20 +1371,22 @@ export const handleError = createErrorHandler();
 ```ts
 // src/routes/(marketing)/+layout.server.ts: a light route inside a dark app, themed on the first paint
 import { setRouteTheme } from "@codeatlasdev/ui/kit";
+import type { LayoutServerLoad } from "./$types";
 
-export const load = (event) => {
+export const load: LayoutServerLoad = (event) => {
   setRouteTheme(event, { preset: "acme", scheme: "light" });
 };
 ```
 
 ```ts
 // src/hooks.server.ts: or declare a whole route group once
-import { caThemeHandle, type RouteThemes } from "@codeatlasdev/ui/kit";
+import { caThemeHandle, createErrorHandler, type RouteThemes } from "@codeatlasdev/ui/kit";
 import { theme } from "#lib/theme.ts";
 
 const routes: RouteThemes = { "/(marketing)": { preset: "acme", scheme: "light" } };
 
 export const handle = caThemeHandle(theme, { routes });
+export const handleError = createErrorHandler();
 ```
 
 Rules:

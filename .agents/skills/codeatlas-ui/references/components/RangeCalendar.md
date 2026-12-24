@@ -9,13 +9,13 @@ The installed package outranks this file: `get_component("RangeCalendar")` (MCP)
 |---|---|---|---|
 | `minValue?` | `DateValue` |  |  |
 | `maxValue?` | `DateValue` |  |  |
-| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `1` | 0 = Sunday … 6 = Saturday. Default 1 (Monday). |
+| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` |  | 0 = Sunday … 6 = Saturday. Default: the locale's (Sunday for `en-US`, Monday for `en-GB`). |
 | `numberOfMonths?` | `number` | `2` |  |
 | `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
 | `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
 | `disabled?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
-| `locale?` | `string` | `'pt-BR'` |  |
+| `locale?` | `string` |  | Default: the active locale (`I18nProvider`, else `setLocale`), English until one is chosen. |
 | `fixedWeeks?` | `boolean` | `false` |  |
 | `fill?` | `boolean` | `false` | Take the full width of the container instead of sizing to the content: the seven columns (and the months) share it, and a day keeps its square size, centred in its column. Adds `.ca-cal--fill`. |
 | `label?` | `string` |  | Screen-reader label; the visible month/year is appended automatically. |
@@ -32,6 +32,25 @@ Parts: `ca-cal` `ca-cal--fill` `ca-cal--standalone` `ca-cal__cell` `ca-cal__day`
 
 Internal (may change in any release): `ca-date-in` `ca-date-out`
 
-Variables: `--ca-anchor-width` `--ca-date-gap` `--ca-date-hint-leading` `--ca-date-hint-tracking` `--ca-date-label-line-height` `--ca-date-label-tracking` `--ca-date-letter-spacing` `--ca-date-pad-y` `--ca-field-hint-color` `--ca-field-hint-leading` `--ca-field-hint-tracking` `--ca-field-label-leading` `--ca-field-label-tracking` `--ca-field-min-width` `--ca-field-required-color` `--ca-field-width` `--ca-input-letter-spacing` `--ca-tp-max-height`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-anchor-width`: `0`, min-width of `.ca-date__content[role='listbox']`
+- `--ca-date-gap`: `var(--ca-field-gap, var(--ca-space-1))`, gap of `.ca-date`
+- `--ca-date-hint-leading`: `var(--ca-field-hint-leading, var(--ca-line-height-snug))`, line-height of `.ca-date__hint`
+- `--ca-date-hint-tracking`: `var(--ca-field-hint-tracking, inherit)`, letter-spacing of `.ca-date__hint`
+- `--ca-date-label-line-height`: `var(--ca-field-label-leading, var(--ca-line-height-snug))`, line-height of `.ca-date__label`
+- `--ca-date-label-tracking`: `var(--ca-field-label-tracking, inherit)`, letter-spacing of `.ca-date__label`
+- `--ca-date-letter-spacing`: `var(--ca-input-letter-spacing, inherit)`, letter-spacing of `.ca-date__wrap`
+- `--ca-date-pad-y`: `max(0px, calc((var(--ca-control-height-sm) - var(--ca-space-6)) / 2 - var(--ca-border-width)))`, set on `.ca-date__wrap`
+- `--ca-field-hint-color`: `var(--ca-text-secondary)`, color of `.ca-date__hint`
+- `--ca-field-hint-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-date__hint`
+- `--ca-field-hint-tracking`: `inherit`, letter-spacing of `.ca-date__hint`
+- `--ca-field-label-leading`: `var(--ca-line-height-snug)`, line-height of `.ca-date__label`
+- `--ca-field-label-tracking`: `inherit`, letter-spacing of `.ca-date__label`
+- `--ca-field-min-width`: `0`, min-width of `.ca-date`
+- `--ca-field-required-color`: `var(--ca-semantic-error)`, color of `.ca-date__req`
+- `--ca-field-width`: `100%`, width of `.ca-date`
+- `--ca-input-letter-spacing`: `inherit`, letter-spacing of `.ca-date__wrap`
+- `--ca-tp-max-height`: `280px`, max-height of `.ca-date__content[role='listbox']`
 
 Data attributes: `data-current`, `data-disabled`, `data-highlighted`, `data-outside-month`, `data-placeholder`, `data-segment` (`literal`), `data-selected`, `data-selection-end`, `data-selection-start`, `data-state` (`closed`), `data-today`, `data-unavailable`

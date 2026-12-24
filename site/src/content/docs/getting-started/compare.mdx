@@ -1,0 +1,62 @@
+---
+title: Compare
+description: CodeAtlas UI beside shadcn-svelte, Bits UI, Skeleton and Flowbite Svelte.
+group: Getting started
+order: 12
+---
+
+Four other Svelte libraries, what each one is, and when to pick it over this one. We make CodeAtlas UI, so check the sources yourself.
+
+## What each one is
+
+- [shadcn-svelte](https://www.shadcn-svelte.com/docs): a command that copies component code into your project. It is built on Bits UI and Tailwind CSS.
+- [Bits UI](https://bits-ui.com/llms.txt): headless components. You get the behaviour and write all the styles.
+- [Skeleton](https://www.skeleton.dev/docs/svelte/get-started/installation): a design system on Tailwind CSS, with Svelte components built on Zag.js.
+- [Flowbite Svelte](https://github.com/themesberg/flowbite-svelte): Svelte components on Tailwind CSS, following the Flowbite design.
+- [CodeAtlas UI](https://github.com/codeatlasdev/ui): styled components and whole screens in one package, with its own CSS and a command that checks a rendered page.
+
+## Facts
+
+Read on 23 December 2026. Downloads are npm downloads from 16 to 22 December.
+
+| | CodeAtlas UI | shadcn-svelte | Bits UI | Skeleton | Flowbite Svelte |
+|---|---|---|---|---|---|
+| You get | A package | The source code | A package | A package | A package |
+| Tailwind CSS | Not needed | Required | Not needed | Required | Required |
+| For AI agents | Text docs, [skills](/docs/getting-started/agent-skills/), an MCP server and a [page audit](/docs/getting-started/audit/) | Text docs and a [skill](https://www.shadcn-svelte.com/docs/skills) | [Text docs](https://bits-ui.com/llms.txt), and [tools an agent can use in the page](https://bits-ui.com/docs/agents/overview/llms.txt) | [Text docs](https://www.skeleton.dev/llms.txt) | [Text docs](https://flowbite-svelte.com/llms.txt) and an [MCP server](https://github.com/themesberg/flowbite-svelte/tree/main/src/routes/docs/mcp) |
+| Latest version | 5.2.0 | 1.8.2 | 2.24.3 | 5.0.7 | 1.33.1 |
+| Released | 23 Dec 2026 | 25 Nov 2026 | 19 Dec 2026 | 1 Dec 2026 | 7 Apr 2026 |
+| On npm since | Sep 2026 | May 2023 | Aug 2023 | Nov 2022 | Feb 2022 |
+| Weekly downloads | 1,027 | 298,564 | 1,911,046 | 63,254 | 111,053 |
+| GitHub stars | 7 | 9,295 | 3,723 | 6,103 | 2,785 |
+| Licence | MIT | MIT | MIT | MIT | MIT |
+
+Sources:
+
+- npm registry: [codeatlasdev/ui](https://www.npmjs.com/package/@codeatlasdev/ui), [shadcn-svelte](https://www.npmjs.com/package/shadcn-svelte), [bits-ui](https://www.npmjs.com/package/bits-ui), [skeleton-svelte](https://www.npmjs.com/package/@skeletonlabs/skeleton-svelte), [flowbite-svelte](https://www.npmjs.com/package/flowbite-svelte).
+- Skeleton's figures are for `skeleton-svelte`, except "On npm since", which is for [its design system package](https://www.npmjs.com/package/@skeletonlabs/skeleton).
+- Download counts: the npm API, for example [shadcn-svelte](https://api.npmjs.org/downloads/point/last-week/shadcn-svelte). shadcn-svelte's count is its command line tool.
+- Stars: the GitHub repositories of [shadcn-svelte](https://github.com/huntabyte/shadcn-svelte), [Bits UI](https://github.com/huntabyte/bits-ui), [Skeleton](https://github.com/skeletonlabs/skeleton) and [Flowbite Svelte](https://github.com/themesberg/flowbite-svelte).
+
+## Choose another one when
+
+- shadcn-svelte: you want to own and edit the component code, and you use Tailwind. It also has far more users.
+- Bits UI: you have your own design and want only accessible behaviour.
+- Skeleton: your app is built with Tailwind and you want a design system made for it.
+- Flowbite Svelte: you use Tailwind and already like the Flowbite design.
+
+## Choose CodeAtlas UI when
+
+- You do not want Tailwind.
+- You want app screens ready: [templates](/templates/), an app shell, forms, data tables, charts and chat.
+- You want to restyle the whole app from one theme object.
+- You build with an AI agent and want a command that opens the page and lists what is broken. See [Audit](/docs/getting-started/audit/).
+
+## Where we lose
+
+- Community: 7 stars against thousands. You will find few answers or examples outside our own site.
+- Track record: the first version on npm is from September 2026, and there were five major versions by December. See [Upgrade between majors](/docs/getting-started/upgrading/).
+- Code you own: the components live in the package. You change them with props and CSS variables, not by editing their source.
+- People: most commits come from one person.
+
+More questions are answered in [Before you choose](/docs/getting-started/before-you-choose/).

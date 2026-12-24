@@ -20,7 +20,7 @@
   }
   .ca-table .ca-table-sort:hover { background: var(--ca-action-hover); color: var(--ca-text-primary); }
   .ca-table th[aria-sort] .ca-table-sort { color: var(--ca-text-primary); }
-  .ca-table .ca-table-sort__icon { flex: none; opacity: 0.4; }
+  .ca-table .ca-table-sort__icon { flex: none; opacity: var(--ca-table-sort-icon-opacity, 0.4); }
   .ca-table th[aria-sort] .ca-table-sort__icon { opacity: 1; }
   /* Numeric columns (#683): the label and its arrow at the end, aligned with the values. */
   /* Twice the class: the header's own `text-align: left` loads later with the same weight. */

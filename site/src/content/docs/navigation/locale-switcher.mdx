@@ -11,6 +11,10 @@ import BasicSrc from "~/demos/navigation/locale-switcher/Basic.svelte?raw";
 import InHeader from "~/demos/navigation/locale-switcher/InHeader.svelte";
 import InHeaderSrc from "~/demos/navigation/locale-switcher/InHeader.svelte?raw";
 
+<Demo title="Basic" description="Native names, a short code on narrow screens and an async onselect that keeps the switcher busy." src={BasicSrc}><Basic client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { LocaleSwitcher } from "@codeatlasdev/ui";
@@ -59,7 +63,6 @@ export const theme = {
 
 To put it in a header, use the `trailing` slot of [`SiteHeader`](/docs/layout/app-shell/) (the end of the bar), next to the primary call to action.
 
-<Demo title="Basic" description="Native names, a short code on narrow screens and an async onselect that keeps the switcher busy." src={BasicSrc}><Basic client:visible /></Demo>
 <Demo title="In header" description="The SiteHeader trailing slot holds the switcher and a Sign up button." src={InHeaderSrc}><InHeader client:visible /></Demo>
 
 <Props rows={[

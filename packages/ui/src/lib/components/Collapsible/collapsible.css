@@ -68,7 +68,7 @@
       transform: rotate(180deg);
     }
 
-    .ca-collapsible__content[data-state="open"] {
+    .ca-collapsible__content:where([data-moved])[data-state="open"] {
       animation: ca-slide-down calc(var(--ca-duration-base) * var(--ca-paint-scale, 1)) var(--ca-ease-decelerate);
     }
 

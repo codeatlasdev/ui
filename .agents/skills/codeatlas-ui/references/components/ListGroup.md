@@ -19,6 +19,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-list-group` `ca-list-group__label` `ca-list-group__rows`
 
-Variables: `--ca-list-item-px`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-list-item-px`: `var(--ca-space-3)`, padding of `.ca-list-group__label`
 
 Data attributes: `data-variant` (`cards` `inset`)

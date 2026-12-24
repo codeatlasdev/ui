@@ -12,7 +12,7 @@
 .ca-product-card:hover { border-color: var(--ca-outline-default); }
 .ca-product-card__media { position: relative; }
 .ca-product-card__media img { display: block; inline-size: 100%; }
-.ca-product-card[data-unavailable] .ca-product-card__media { opacity: 0.55; }
+.ca-product-card[data-unavailable] .ca-product-card__media { opacity: var(--ca-product-card-media-opacity, 0.55); }
 .ca-product-card__badge {
 	position: absolute;
 	inset-block-start: var(--ca-space-2);

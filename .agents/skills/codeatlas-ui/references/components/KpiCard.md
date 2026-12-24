@@ -38,8 +38,16 @@ Parts: `ca-kpi` `ca-kpi__chart` `ca-kpi__icon` `ca-kpi__inner` `ca-stat__value`
 
 Internal (may change in any release): `ca-x-stat-label-end`
 
-Variables: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-kpi-tile-tone` `--ca-stat-value-size`
+Variables: `--ca-stat-value-size`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-kpi-tile-bg`: `color-mix(in oklab, var(--ca-kpi-tile-tone) 14%, transparent)`, background of `.ca-kpi__inner[data-icon-style='tile'] .ca-kpi__icon`
+- `--ca-kpi-tile-fg`: `var(--ca-kpi-tile-tone)`, color of `.ca-kpi__inner[data-icon-style='tile'] .ca-kpi__icon`
+- `--ca-kpi-tile-size`: `var(--ca-space-10)`, width of `.ca-kpi__inner[data-icon-style='tile'] .ca-kpi__icon`
+- `--ca-kpi-tile-tone`: `var(--ca-brand-main)`, set on `.ca-kpi__inner[data-tone] .ca-kpi__icon`
+- `--ca-stat-value-font-size`: `min(var(--ca-stat-value-size), 12cqi)`, font-size of `.ca-kpi__inner .ca-stat:not([data-compact]) .ca-stat__value:not([data-error])`
 
 Data attributes: `data-compact`, `data-error`, `data-icon-style` (`tile`), `data-linked`, `data-tone` (`cat-` `error` `success` `warning`)
 
-Tokens: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size`
+Tokens: `--ca-kpi-tile-bg` `--ca-kpi-tile-fg` `--ca-kpi-tile-size` `--ca-stat-value-font-size`

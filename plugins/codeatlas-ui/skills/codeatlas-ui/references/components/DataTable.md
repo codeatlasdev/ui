@@ -62,8 +62,35 @@ Parts: `ca-checkbox-wrapper` `ca-col-header` `ca-datatable` `ca-datatable__bulk-
 
 Internal (may change in any release): `ca-x-datatable-late`
 
-Variables: `--ca-col-w` `--ca-datatable-busy-delay` `--ca-datatable-cell-p` `--ca-datatable-compact-cell-py` `--ca-datatable-compact-head-h` `--ca-datatable-empty-bg` `--ca-datatable-empty-min-h` `--ca-datatable-font-size` `--ca-datatable-gap` `--ca-datatable-grip-w` `--ca-datatable-head-bg` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-h` `--ca-datatable-head-p` `--ca-datatable-max-h` `--ca-datatable-select-w` `--ca-datatable-spacer` `--ca-datatable-w` `--ca-field-border-width` `--ca-field-ring` `--ca-x-field-error-shadow` `--ca-x-field-focus-shadow` `--ca-x-field-halo` `--ca-x-field-line` `--ca-x-field-state-border`
+Variables: `--ca-col-w` `--ca-datatable-spacer` `--ca-datatable-w`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-datatable-busy-delay`: `400ms`, animation of `.ca-datatable__busy`
+- `--ca-datatable-busy-opacity`: `0.5`, opacity of `.ca-datatable__busy::after`
+- `--ca-datatable-cell-p`: `var(--ca-space-2-5) var(--ca-space-3)`, padding of `.ca-datatable__tbody td`
+- `--ca-datatable-compact-cell-py`: `var(--ca-space-1)`, padding-block of `.ca-datatable__table--compact .ca-datatable__tbody td`
+- `--ca-datatable-compact-head-h`: `var(--ca-control-height-sm)`, height of `.ca-datatable__table--compact .ca-datatable__thead th`
+- `--ca-datatable-empty-bg`: `var(--ca-surface-raised)`, background of `.ca-datatable__empty-panel`
+- `--ca-datatable-empty-min-h`: `calc(var(--ca-space-24) * 3 - var(--ca-space-2))`, min-height of `.ca-datatable__empty-panel`
+- `--ca-datatable-font-size`: `var(--ca-font-size-body2)`, font-size of `.ca-datatable__table`
+- `--ca-datatable-gap`: `var(--ca-space-3)`, gap of `.ca-datatable`
+- `--ca-datatable-grip-w`: `0`, inset-inline-start of `.ca-datatable__table--pinned .ca-datatable__pin-start`
+- `--ca-datatable-head-bg`: `var(--ca-surface-raised)`, background of `.ca-datatable__table--sticky .ca-datatable__thead th`
+- `--ca-datatable-head-color`: `inherit`, color of `.ca-datatable__thead th`
+- `--ca-datatable-head-font-size`: `inherit`, font-size of `.ca-datatable__thead th`
+- `--ca-datatable-head-h`: `var(--ca-control-height)`, height of `.ca-datatable__thead th`
+- `--ca-datatable-head-p`: `0 var(--ca-space-3)`, padding of `.ca-datatable__thead th`
+- `--ca-datatable-max-h`: `none`, max-height of `.ca-datatable__scroll`
+- `--ca-datatable-select-w`: `var(--ca-touch-target)`, set on `.ca-datatable__table--select`
+- `--ca-field-border-width`: `var(--ca-border-width)`, border of `[data-ca-field-ring]`
+- `--ca-field-ring`: `var(--ca-edge-error)`, set on `[data-ca-field-ring='error']`
+- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width) * -1) 0 var(--ca-edge-error)`, box-shadow of `[data-ca-field-ring='error']`
+- `--ca-x-field-focus-shadow`: `var(--ca-x-field-halo)`, box-shadow of `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-state-border`: `var(--ca-edge-error)`, border-color of `[data-ca-field-ring='error']`
 
 Data attributes: `data-active`, `data-ca-field-ring` (`disabled` `error` `readonly`), `data-selected`, `data-state` (`open`)
 
-Tokens: `--ca-datatable-busy-delay` `--ca-datatable-cell-p` `--ca-datatable-compact-cell-py` `--ca-datatable-compact-head-h` `--ca-datatable-empty-bg` `--ca-datatable-empty-min-h` `--ca-datatable-font-size` `--ca-datatable-gap` `--ca-datatable-grip-w` `--ca-datatable-head-bg` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-h` `--ca-datatable-head-p` `--ca-datatable-max-h`
+Tokens: `--ca-datatable-busy-delay` `--ca-datatable-busy-opacity` `--ca-datatable-cell-p` `--ca-datatable-compact-cell-py` `--ca-datatable-compact-head-h` `--ca-datatable-empty-bg` `--ca-datatable-empty-min-h` `--ca-datatable-font-size` `--ca-datatable-gap` `--ca-datatable-grip-w` `--ca-datatable-head-bg` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-h` `--ca-datatable-head-p` `--ca-datatable-max-h`

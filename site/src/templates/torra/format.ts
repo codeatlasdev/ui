@@ -1,5 +1,5 @@
 /** Torra's clock and its number formats. Fixed day and locale, so the server and the browser write the same words. */
-export const TODAY = "2026-09-22";
+export const TODAY = "2026-12-23";
 
 const DAY_MS = 86_400_000;
 const money = new Intl.NumberFormat("en-US", {

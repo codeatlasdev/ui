@@ -30,9 +30,9 @@
   content: "";
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: -0.4rem;
-  inline-size: 2.6rem;
-  block-size: 2.2rem;
+  inset-block-start: var(--ca-mark-note-top, -0.4rem);
+  inline-size: var(--ca-mark-note-width, 2.6rem);
+  block-size: var(--ca-mark-note-height, 2.2rem);
   background: var(--ca-mark-color);
   mask: var(--ca-mark-arrow) center / contain no-repeat;
 }

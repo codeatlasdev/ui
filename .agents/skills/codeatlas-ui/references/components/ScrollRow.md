@@ -22,6 +22,11 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-scroll-row` `ca-scroll-row__track`
 
-Variables: `--ca-scroll-row-fade` `--ca-scroll-row-h` `--ca-scroll-row-ring` `--ca-scroll-row-room`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-scroll-row-fade`: `var(--ca-space-6)`, set on `.ca-scroll-row`
+- `--ca-scroll-row-h`: `var(--ca-space-7)`, set on `.ca-scroll-row`
+- `--ca-scroll-row-ring`: `calc(var(--ca-border-width-focus) + var(--ca-focus-ring-offset))`, set on `.ca-scroll-row`
+- `--ca-scroll-row-room`: `var(--ca-scroll-row-ring)`, set on `.ca-scroll-row`
 
 Data attributes: `data-fade` (`both` `end` `start`), `data-gutter`, `data-size` (`sm`)

@@ -12,17 +12,17 @@ export const orders: Order[] = [
 	{
 		no: 1048,
 		cafe: "juniper",
-		ships: "2026-09-22",
+		ships: "2026-12-23",
 		lines: [
 			["serra", 10],
 			["yirga", 8],
 		],
 	},
-	{ no: 1049, cafe: "press", ships: "2026-09-24", lines: [["huila", 12]] },
+	{ no: 1049, cafe: "press", ships: "2026-12-24", lines: [["huila", 12]] },
 	{
 		no: 1050,
 		cafe: "lantern",
-		ships: "2026-09-24",
+		ships: "2026-12-24",
 		lines: [
 			["serra", 8],
 			["huila", 6],
@@ -31,17 +31,17 @@ export const orders: Order[] = [
 	{
 		no: 1051,
 		cafe: "northbound",
-		ships: "2026-09-25",
+		ships: "2026-12-28",
 		lines: [
 			["yirga", 8],
 			["kirinyaga", 6],
 		],
 	},
-	{ no: 1052, cafe: "millrace", ships: "2026-09-25", lines: [["espresso", 12]] },
+	{ no: 1052, cafe: "millrace", ships: "2026-12-28", lines: [["espresso", 12]] },
 	{
 		no: 1053,
 		cafe: "tidal",
-		ships: "2026-09-25",
+		ships: "2026-12-28",
 		lines: [
 			["antigua", 8],
 			["sumatra", 6],

@@ -24,6 +24,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-tabs`
 
-Variables: `--ca-tabs-gap`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-tabs-gap`: `var(--ca-space-3)`, gap of `.ca-tabs`
 
 Tokens: `--ca-tabs-gap`

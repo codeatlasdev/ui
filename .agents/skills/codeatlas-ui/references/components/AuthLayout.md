@@ -25,8 +25,31 @@ Parts: `ca-auth` `ca-auth--right` `ca-auth__blob` `ca-auth__blob--a` `ca-auth__b
 
 Internal (may change in any release): `ca-auth-float`
 
-Variables: `--ca-auth-blob-tint` `--ca-auth-panel-bg` `--ca-auth-panel-fg` `--ca-auth-panel-shade-bottom` `--ca-auth-panel-shade-top` `--ca-auth-panel-width`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-auth-blob-a-duration`: `9s`, animation of `.ca-auth__blob--a`
+- `--ca-auth-blob-a-ease`: `ease-in-out`, animation of `.ca-auth__blob--a`
+- `--ca-auth-blob-a-size`: `calc(var(--ca-space-unit) * 80)`, width of `.ca-auth__blob--a`
+- `--ca-auth-blob-b-bottom`: `calc(var(--ca-space-unit) * 15)`, bottom of `.ca-auth__blob--b`
+- `--ca-auth-blob-b-duration`: `12s`, animation of `.ca-auth__blob--b`
+- `--ca-auth-blob-b-ease`: `ease-in-out`, animation of `.ca-auth__blob--b`
+- `--ca-auth-blob-b-left`: `calc(var(--ca-space-unit) * -15)`, left of `.ca-auth__blob--b`
+- `--ca-auth-blob-b-size`: `calc(var(--ca-space-unit) * 60)`, width of `.ca-auth__blob--b`
+- `--ca-auth-blob-c-delay`: `3s`, animation of `.ca-auth__blob--c`
+- `--ca-auth-blob-c-duration`: `15s`, animation of `.ca-auth__blob--c`
+- `--ca-auth-blob-c-ease`: `ease-in-out`, animation of `.ca-auth__blob--c`
+- `--ca-auth-blob-c-right`: `calc(var(--ca-space-unit) * 15)`, right of `.ca-auth__blob--c`
+- `--ca-auth-blob-c-size`: `calc(var(--ca-space-unit) * 45)`, width of `.ca-auth__blob--c`
+- `--ca-auth-blob-opacity`: `0.18`, opacity of `.ca-auth__blob`
+- `--ca-auth-blob-tint`: `oklch(0.90 0 0)`, set on `.ca-auth__blob--a`
+- `--ca-auth-panel-bg`: `linear-gradient( 145deg, color-mix(in oklab, var(--ca-brand-main) 60%, var(--ca-auth-panel-shade-top)) 0%, color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-auth-panel-shade-bottom)) 100% )`, background of `.ca-auth__panel`
+- `--ca-auth-panel-fg`: `oklch(1 0 0)`, set on `.ca-auth__panel`
+- `--ca-auth-panel-inner-max-width`: `calc(var(--ca-space-unit) * 105)`, max-width of `.ca-auth__panel-inner`
+- `--ca-auth-panel-shade-bottom`: `oklch(0.08 0 0)`, set on `.ca-auth__panel`
+- `--ca-auth-panel-shade-top`: `oklch(0.10 0 0)`, set on `.ca-auth__panel`
+- `--ca-auth-panel-width`: `44%`, flex of `.ca-auth__panel`
+- `--ca-auth-quote-max-width`: `calc(var(--ca-space-unit) * 95)`, max-width of `.auth-quote`
 
 Data attributes: `data-panel-hidden` (`expanded` `lg`), `data-panel-tone` (`auto` `flat` `none`), `data-style` (`flat` `outlined`)
 
-Tokens: `--ca-auth-panel-bg` `--ca-auth-panel-width`
+Tokens: `--ca-auth-blob-a-duration` `--ca-auth-blob-a-ease` `--ca-auth-blob-a-size` `--ca-auth-blob-b-bottom` `--ca-auth-blob-b-duration` `--ca-auth-blob-b-ease` `--ca-auth-blob-b-left` `--ca-auth-blob-b-size` `--ca-auth-blob-c-delay` `--ca-auth-blob-c-duration` `--ca-auth-blob-c-ease` `--ca-auth-blob-c-right` `--ca-auth-blob-c-size` `--ca-auth-blob-opacity` `--ca-auth-panel-bg` `--ca-auth-panel-inner-max-width` `--ca-auth-panel-width` `--ca-auth-quote-max-width`

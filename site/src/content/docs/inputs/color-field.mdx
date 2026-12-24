@@ -10,6 +10,10 @@ import BrandSrc from "~/demos/inputs/color-field/Brand.svelte?raw";
 import TextContrast from "~/demos/inputs/color-field/TextContrast.svelte";
 import TextContrastSrc from "~/demos/inputs/color-field/TextContrast.svelte?raw";
 
+<Demo title="Brand color" description="Contrast of white on the color, as a UI part (3:1)." src={BrandSrc}><Brand client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { ColorField } from "@codeatlasdev/ui";
@@ -27,7 +31,6 @@ Pass `picker` to open a [`ColorPicker`](/docs/inputs/color-picker/) (OKLCH area,
 
 The color helpers behind it are public: `parseColorInput`, `contrast`, `wcagLevel`, `toHex`, `toOklch`, `formatOklch`, `formatColor`, `maxChroma` (the sRGB chroma limit at a lightness and hue), and `extractPalette` with `pickBrand` for deriving a brand from the pixels of a logo.
 
-<Demo title="Brand color" description="Contrast of white on the color, as a UI part (3:1)." src={BrandSrc}><Brand client:visible /></Demo>
 <Demo title="Text color" description="Text on a white page, oklch output from the picker, 4.5:1." src={TextContrastSrc}><TextContrast client:visible /></Demo>
 
 <Props for="ColorField" rows={[

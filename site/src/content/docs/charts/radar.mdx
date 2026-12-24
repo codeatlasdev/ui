@@ -13,6 +13,10 @@ import CompareSrc from "~/demos/charts/radar/Compare.svelte?raw";
 import Interactive from "~/demos/charts/radar/Interactive.svelte";
 import InteractiveSrc from "~/demos/charts/radar/Interactive.svelte?raw";
 
+<Demo title="Simple radar" src={SimpleSrc}><Simple client:visible /></Demo>
+
+## Usage
+
 ```svelte
 <script>
   import { RadarChart } from "@codeatlasdev/ui/charts";
@@ -26,7 +30,6 @@ import InteractiveSrc from "~/demos/charts/radar/Interactive.svelte?raw";
 
 `values` must follow the order of `indicators`. A legend appears automatically when there is more than one series.
 
-<Demo title="Simple radar" src={SimpleSrc}><Simple client:visible /></Demo>
 <Demo title="Comparison" description="Two series with a legend and focus on hover." src={CompareSrc}><Compare client:visible /></Demo>
 <Demo title="Interactive team builder" description="Drag the sliders and the radar updates live." src={InteractiveSrc}><Interactive client:visible /></Demo>
 

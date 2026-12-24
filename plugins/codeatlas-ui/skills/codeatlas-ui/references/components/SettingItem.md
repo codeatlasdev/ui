@@ -23,6 +23,10 @@ Forwards other attributes to `<a>` or `<button>` or `<div>` or `<label>`.
 
 Parts: `ca-setting-item` `ca-setting-item--icon` `ca-setting-item--press` `ca-setting-item__chevron` `ca-setting-item__control` `ca-setting-item__desc` `ca-setting-item__icon` `ca-setting-item__label` `ca-setting-item__rule` `ca-setting-item__text`
 
-Variables: `--ca-setting-item-gap` `--ca-setting-item-icon` `--ca-setting-item-px`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-setting-item-gap`: `var(--ca-space-4)`, set on `.ca-setting-item`
+- `--ca-setting-item-icon`: `var(--ca-space-7)`, set on `.ca-setting-item`
+- `--ca-setting-item-px`: `0`, padding of `.ca-setting-item`
 
 Tokens: `--ca-setting-item-px`

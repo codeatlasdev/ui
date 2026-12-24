@@ -22,6 +22,12 @@ Parts: `ca-empty-scene`
 
 Internal (may change in any release): `ca-empty-scene-float`
 
-Variables: `--ca-scene-accent`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-empty-scene-duration`: `5s`, animation of `.ca-empty-scene .float`
+- `--ca-empty-scene-ease`: `ease-in-out`, animation of `.ca-empty-scene .float`
+- `--ca-scene-accent`: `var(--ca-brand-main)`, set on `.ca-empty-scene`
 
 Data attributes: `data-scene` (`error`), `data-still`
+
+Tokens: `--ca-empty-scene-duration` `--ca-empty-scene-ease`

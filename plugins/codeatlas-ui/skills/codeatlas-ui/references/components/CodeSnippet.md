@@ -17,4 +17,6 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-code-snippet` `ca-code-snippet__copy` `ca-code-snippet__lang` `ca-code-snippet__pre` `ca-code-snippet__pre--raw` `ca-code-snippet__toolbar`
 
-Variables: `--ca-code-snippet-comment-light`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-code-snippet-comment-light`: `rgb(90 99 109)`, set on `.ca-code-snippet`

@@ -42,7 +42,7 @@ colors: {
 
 ## Importing an existing design system
 
-`bunx @codeatlasdev/ui tokens import src/app.css --out src/lib/theme.ts` reads the custom properties of a CSS file (one rule per theme: `:root`, `.dark`, `[data-theme="paper"]`) or a `{ theme: { token: color } }` JSON, in hex, `rgb()`, `hsl()` or `oklch()` with or without alpha, and writes a `theme.ts` with one preset per theme. Presets take opaque `#rrggbb`, so a translucent token is composited over its theme's background, listed as flattened, and every text pair under 4.5:1 and outline under 3:1 is reported:
+`tokens import` reads the custom properties of a CSS file (one rule per theme: `:root`, `.dark`, `[data-theme="paper"]`) or a `{ theme: { token: color } }` JSON, in hex, `rgb()`, `hsl()` or `oklch()` with or without alpha, and writes a `theme.ts` with one preset per theme. Presets take opaque `#rrggbb`, so a translucent token is composited over its theme's background, listed as flattened, and every text pair under 4.5:1 and outline under 3:1 is reported:
 
 ```txt
 flattened app textSecondary: alpha 0.35 over background -> #5e6064
@@ -53,7 +53,14 @@ app textSecondary on background: 2.98:1, below 4.5:1
 
 ## Exporting the theme to Flutter
 
-An app that stays in Flutter should not copy the theme by hand: `bunx @codeatlasdev/ui tokens export --format dart --theme src/lib/theme.ts --brand src/lib/integrations/brand.ts --out lib/ca_theme.dart` writes the colours the web reads, resolved to 8-bit sRGB (`Color(0xAARRGGBB)`, alpha kept for translucent tokens), light and dark. The file has `CaColors`, a `ThemeExtension` with `copyWith` and `lerp` (`Theme.of(context).extension<CaColors>()`), `caThemeData(Brightness)` and, with `--brand` (a module exporting `brand`, the input of `defineBrand`), `CaBrand` with the viewBox, the colours of the mark and the canvas, and the paths of every glyph with role, order and tone, equal to the ones `defineBrand` has. Only the default preset of the theme is exported, and `--theme` defaults to `src/lib/theme.ts` (the default theme when that file does not exist). The output is deterministic; `--check` writes nothing and exits 1 when the file is missing or out of date, so a CI step catches a theme change that was not exported.
+An app that stays in Flutter should not copy the theme by hand:
+
+```sh
+bunx @codeatlasdev/ui tokens export --format dart --theme src/lib/theme.ts \
+  --brand src/lib/integrations/brand.ts --out lib/ca_theme.dart
+```
+
+It writes the colours the web reads, resolved to 8-bit sRGB (`Color(0xAARRGGBB)`, alpha kept for translucent tokens), light and dark. The file has `CaColors`, a `ThemeExtension` with `copyWith` and `lerp` (`Theme.of(context).extension<CaColors>()`), `caThemeData(Brightness)` and, with `--brand` (a module exporting `brand`, the input of `defineBrand`), `CaBrand` with the viewBox, the colours of the mark and the canvas, and the paths of every glyph with role, order and tone, equal to the ones `defineBrand` has. Only the default preset of the theme is exported, and `--theme` defaults to `src/lib/theme.ts` (the default theme when that file does not exist). The output is deterministic; `--check` writes nothing and exits 1 when the file is missing or out of date, so a CI step catches a theme change that was not exported.
 
 ## Theming from an existing design system
 
@@ -161,7 +168,15 @@ presets: [{
 }],
 ```
 
-`tokens.status.new` emits `--ca-token-status-new` plus two derived tokens per scheme: `--ca-token-status-new-subtle` (a 16% tint, for a badge or row background) and `--ca-token-status-new-contrast` (white or ink, whichever reads at 4.5:1 on the token). Group and name match `[a-z][a-z0-9-]*`; anything else throws. To type the names, augment the registry once: `declare module "@codeatlasdev/ui" { interface CaTokenRegistry { "status.new": true } }`.
+`tokens.status.new` emits `--ca-token-status-new` plus two derived tokens per scheme: `--ca-token-status-new-subtle` (a 16% tint, for a badge or row background) and `--ca-token-status-new-contrast` (white or ink, whichever reads at 4.5:1 on the token). Group and name match `[a-z][a-z0-9-]*`; anything else throws. To type the names, augment the registry once:
+
+```ts
+declare module "@codeatlasdev/ui" {
+	interface CaTokenRegistry {
+		"status.new": true;
+	}
+}
+```
 
 Canvas, WebGL and map code cannot read `oklch()`. `tokenRgba("status.new")` (from `@codeatlasdev/ui` or `@codeatlasdev/ui/tokens`) returns `[r, g, b, a]` for a domain token, any `--ca-*` custom property or a CSS color, within 1/255 of what CSS paints. Read it inside a `$derived` or `$effect` together with `colorScheme.resolved`, or call `onTokensChange(fn)` outside Svelte; both re-run on scheme and preset changes. It replaces the 1×1-canvas helper an app would write.
 

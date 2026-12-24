@@ -197,8 +197,8 @@
     .ca-empty--hero .ca-empty__icon {
       position: relative;
       isolation: isolate;
-      width: calc(var(--ca-space-unit) * 18);
-      height: calc(var(--ca-space-unit) * 18);
+      width: var(--ca-empty-hero-icon-size, calc(var(--ca-space-unit) * 18));
+      height: var(--ca-empty-hero-icon-size, calc(var(--ca-space-unit) * 18));
       margin-bottom: var(--ca-space-3);
       border-radius: var(--ca-radius-xl);
       background: color-mix(in oklab, var(--ca-brand-main) 14%, var(--ca-surface-raised));
@@ -300,7 +300,7 @@
     }
 
     .ca-empty--hero .ca-empty__description {
-      max-width: calc(var(--ca-space-unit) * 90);
+      max-width: var(--ca-empty-hero-text-width, calc(var(--ca-space-unit) * 90));
     }
 
     .ca-empty--hero .ca-empty__actions {
@@ -317,7 +317,7 @@
         flex-direction: column;
         align-items: stretch;
         width: 100%;
-        max-width: calc(var(--ca-space-unit) * 90);
+        max-width: var(--ca-empty-hero-actions-width, calc(var(--ca-space-unit) * 90));
       }
       .ca-empty--hero .ca-empty__actions > :global(*) {
         width: 100%;

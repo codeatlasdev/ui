@@ -5,7 +5,8 @@
 		"`<Drawer bind:open={leftOpen} side=\"left\" title=\"Navigation\">` holds a `<nav class=\"nav\" aria-label=\"Demo navigation\">` with 4 links: Home, Components, Foundation, About",
 		"Left links close it with `onclick={() => (leftOpen = false)}`",
 		"`<Drawer bind:open={rightOpen} side=\"right\" title=\"Settings\">` lists 3 label and value rows: Theme Amber, Language English, Notifications Enabled",
-		"Triggers are `Button` with `variant=\"outlined\"`, the second with `{#snippet leading()}<Settings size={16} stroke-width={2} />{/snippet}`"
+		"Triggers are `Button` with `variant=\"outlined\"`, the second with `{#snippet leading()}<Settings size={16} stroke-width={2} />{/snippet}`",
+		"The two triggers sit in a `Card`"
 	],
 	"tags": ["drawer", "side-panel", "navigation", "settings", "overlay", "left", "right"],
 	"shape": "wide",
@@ -21,7 +22,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Drawer", "Button"],
+		"components": ["Drawer", "Button", "Card", "Flex"],
 		"aliases": ["off canvas menu", "side nav", "hamburger menu"],
 		"related": ["090", "089", "088"],
 		"a11y": {

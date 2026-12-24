@@ -3,9 +3,9 @@
 	"use": "Chat messages with several attachments: thumbnails that open a lightbox, with documents as download links.",
 	"spec": [
 		"`<MediaGrid {items} maxVisible={4} />`",
-		"`{ type: 'video', src: '', thumb: art(130, '▶'), alt: 'Clip', duration: '0:12' }`",
+		"`{ type: 'video', src: '', thumb: art(140, 110), alt: 'Clip', duration: '0:12' }`",
 		"`{ type: 'document', src: '#', title: 'invoice-0412.pdf', size: '84 KB' }`",
-		"`const art = (hue: number, label: string)` builds inline SVG images"
+		"`const art = (hue: number, sun: number)` draws inline SVG landscapes"
 	],
 	"tags": ["media-grid", "gallery", "chat", "lightbox", "attachments"],
 	"shape": "wide",

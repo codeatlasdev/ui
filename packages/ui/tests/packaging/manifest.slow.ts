@@ -37,7 +37,7 @@ describe("components manifest", () => {
 		const range = byName("DateRangePicker");
 		const label = range?.props.find((p) => p.name === "label");
 		expect(label).toMatchObject({ type: "string", optional: true });
-		expect(range?.props.find((p) => p.name === "locale")?.default).toBe("'pt-BR'");
+		expect(range?.props.find((p) => p.name === "numberOfMonths")?.default).toBe("2");
 		expect(range?.props.find((p) => p.name === "size")?.type).toBe("'sm' | 'md'");
 		expect(range?.props.some((p) => p.name === "name")).toBe(false);
 		expect(range?.extends).toContain("HTMLAttributes<HTMLElement>");

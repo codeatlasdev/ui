@@ -269,7 +269,7 @@ const fullName = $derived(`${first} ${last}`);
 | Rule | Correct | Fix |
 |---|---|---|
 | `unreachable-content` | Clipped content can be scrolled to | Let the box grow (`flex-shrink: 0` or `min-block-size: auto` on a flex child of a scroll column) or let it scroll (`overflow-y: auto`). For rounded corners, `overflow: clip` on a box that does not shrink. |
-| `painted-over` | Nothing paints over a fixed bar | Move the bar out of the ancestor making a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or put the decorative box under it (a lower `z-index`, or inside the bar). |
+| `painted-over` | Nothing covers text | Move the bar out of the ancestor making a stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`), or lower the decorative box. In the flow, let text wrap (`min-width: 0`). |
 
 ### Text and reading
 
@@ -286,7 +286,7 @@ const fullName = $derived(`${first} ${last}`);
 | `label-measure` | A wrapping label has room | Stack the label above its field (`Field`) or give its column `min-width: 20ch`. |
 | `control-wrap` | A control in a row keeps its label on one line | Give the labels `white-space: nowrap` and the row a way out: `Tabs` scroll, a `Toolbar` sends the rest to an overflow menu. |
 | `raw-text` | Visible text is words, not an identifier | Map the value to a label from your messages (`useMessages`, i18n groups) and show it with `StatusChip` or `Badge`. |
-| `i18n-literal` | Visible text comes from the messages | Read the text from your messages (`useMessages`, en and pt-BR groups). |
+| `i18n-literal` | Visible text comes from the messages | Read the text from your app's own messages (`m` in `src/lib/messages.ts`, which `init` writes). |
 | `forbidden-term` | The words the app bans are not used | Write the word named in the message's `use`; add or remove terms in `forbiddenTerms`. |
 
 ### Color and contrast
@@ -414,3 +414,4 @@ const fullName = $derived(`${first} ${last}`);
 | `internal-import` | The package is imported through its entry points | Import the name from its entry point (`get_export` gives it), e.g. `import { Button } from "@codeatlasdev/ui"`. |
 | `optional-peer` | An entry point's optional peer is installed | Install the peer the finding names (`bun add echarts`); when it is already listed, run the project's install (`bun install`). |
 | `sheet-import` | A class from an opt-in style sheet comes with its import | Import the sheet the finding names once, next to `global.css`. |
+| `global-stylesheet` | The global stylesheet is on the page | Add `import "@codeatlasdev/ui/styles/global.css"` to `+layout.svelte` (SvelteKit), or to the Astro layout or page. |

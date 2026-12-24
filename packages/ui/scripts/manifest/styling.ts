@@ -6,6 +6,7 @@ import { importedCssPaths } from "../css-imports.ts";
 import { type AppliedIndex, appliedIndex, isApplied, reachableSources } from "./applied.ts";
 import { extractClasses, INTERNAL_CLASS } from "./classes.ts";
 import { LIB } from "./paths.ts";
+import { describeVariables } from "./variable-docs.ts";
 
 export interface ManifestPart {
 	/** Class name without the dot, or a `@keyframes` name. */
@@ -24,6 +25,8 @@ export interface ManifestStyling {
 	parts: ManifestPart[];
 	/** Component-scoped `--ca-*` custom properties (not global tokens): set on the element to restyle one axis. */
 	variables: string[];
+	/** Default and use of each variable that has a default. */
+	about?: Record<string, string>;
 	/** `data-*` attributes the component CSS selects on. */
 	data: ManifestDataAttribute[];
 }
@@ -119,7 +122,8 @@ export function extractStyling(
 			].filter((v) => !tokens.has(v))
 		),
 	].sort();
-	return { parts, variables, data: extractDataAttributes(css) };
+	const about = describeVariables(bare, markup, variables);
+	return { parts, variables, about, data: extractDataAttributes(css) };
 }
 
 /**

@@ -20,3 +20,13 @@ Forwards other attributes to `<div>`.
 Parts: `ca-typing` `ca-typing--reserve` `ca-typing__dots` `ca-typing__text`
 
 Internal (may change in any release): `ca-typing-bounce`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-typing-dots-delay`: `0.15s`, animation-delay of `.ca-typing__dots i:nth-child(2)`
+- `--ca-typing-dots-duration`: `1.2s`, animation of `.ca-typing__dots i`
+- `--ca-typing-dots-ease`: `ease-in-out`, animation of `.ca-typing__dots i`
+- `--ca-typing-dots-last-delay`: `0.3s`, animation-delay of `.ca-typing__dots i:nth-child(3)`
+- `--ca-typing-reserve-min-height`: `1.5rem`, min-block-size of `.ca-typing--reserve`
+
+Tokens: `--ca-typing-dots-delay` `--ca-typing-dots-duration` `--ca-typing-dots-ease` `--ca-typing-dots-last-delay` `--ca-typing-reserve-min-height`

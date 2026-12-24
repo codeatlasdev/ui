@@ -1,6 +1,6 @@
 // ─── SvelteKit handleError helper ────────────────────────────────────────────
 // Provides a typed handleError hook factory that enriches errors with
-// optional code + id, and optionally reports to a callback.
+// code + id, logs unexpected ones and optionally reports to a callback.
 //
 // Usage in src/hooks.server.ts:
 //
@@ -12,7 +12,7 @@
 //
 //   // With reporting:
 //   export const handleError = createErrorHandler({
-//     report: (error, event) => console.error(error, event.url.pathname),
+//     report: (error, event, original) => Sentry.captureException(original, { tags: { id: error.id } }),
 //   });
 
 import { getGroup, type Locale } from "../i18n/catalog.js";
@@ -27,16 +27,19 @@ export interface CaError {
 export interface ErrorEvent {
 	url: URL;
 	route: { id: string | null };
+	/** Server events only: a client `NavigationEvent` has no request. */
+	request?: { method: string };
 	// oxlint-disable-next-line typescript/no-explicit-any -- SvelteKit's App.Locals is an interface: only an `any` index signature accepts it
 	locals?: Record<string, any>;
 }
 
 export interface CreateErrorHandlerOptions {
 	/**
-	 * Called for every unexpected error. Use to send to Sentry, LogRocket, etc.
-	 * The error has already been sanitized — stack traces are not included.
+	 * Called for every unexpected error (and, on SvelteKit 2, its own 4xx such as an unmatched route). Use to send to
+	 * Sentry, LogRocket, etc. `error` is the sanitized object the user gets; `original` is what was thrown, stack and
+	 * all: keep it on the server or in your tracker. It adds to the default log, it does not replace it.
 	 */
-	report?: (error: CaError, event: ErrorEvent) => void;
+	report?: (error: CaError, event: ErrorEvent, original: unknown) => void;
 
 	/**
 	 * Override the default "Internal Error" message shown to users.
@@ -73,22 +76,26 @@ export type ErrorInputKit3 = { event: ErrorEvent } & (
 
 /**
  * Builds the SvelteKit `handleError` hook (SvelteKit 2 and 3): returns a sanitized `CaError` (`message`, `code`,
- * random `id`), hides the real message of an unexpected error behind a localized fallback, and calls `report` with
- * the sanitized error. On SvelteKit 3 an `app` error (`error(404, …)`) returns nothing, so its body is kept, and
- * only `unknown` errors are reported.
+ * random `id`) and hides the real message of an unexpected error behind a localized fallback. Every unexpected error
+ * (SvelteKit 2: status 500 or above; SvelteKit 3: kind `unknown`) is always written to `console.error` with that `id`,
+ * the method and path, and the original error; `report` is called as well. 4xx errors are not logged. On SvelteKit 3
+ * an `app` error (`error(404, …)`) returns nothing, so its body is kept, and only `unknown` errors are reported.
  */
 export function createErrorHandler(options: CreateErrorHandlerOptions = {}) {
 	const { report, defaultMessage, locale } = options;
 	const fallbackFor = (event: ErrorEvent) =>
 		defaultMessage ??
 		getGroup(kit, (typeof locale === "function" ? locale(event) : locale) ?? "en").defaultError;
-	const internal = (event: ErrorEvent): CaError => {
+	const internal = (error: unknown, event: ErrorEvent): CaError => {
 		const enriched = {
 			message: fallbackFor(event),
 			code: "INTERNAL_ERROR",
 			id: crypto.randomUUID(),
 		};
-		report?.(enriched, event);
+		// Path only: a query string can carry tokens.
+		const method = event.request ? `${event.request.method} ` : "";
+		console.error(`[error ${enriched.id}] ${method}${event.url.pathname}`, error);
+		report?.(enriched, event, error);
 		return enriched;
 	};
 
@@ -98,11 +105,11 @@ export function createErrorHandler(options: CreateErrorHandlerOptions = {}) {
 		const { error, event } = input;
 		// SvelteKit 3: decide on `kind` and never touch `status` (#2133).
 		if ("kind" in input) {
-			if (input.kind === "unknown") return internal(event);
+			if (input.kind === "unknown") return internal(error, event);
 			if (input.kind === "app") return undefined;
 			return { message: input.error.message, code: "CLIENT_ERROR", id: crypto.randomUUID() };
 		}
-		if (input.status >= 500) return internal(event);
+		if (input.status >= 500) return internal(error, event);
 		const message =
 			error instanceof Error
 				? error.message
@@ -110,7 +117,7 @@ export function createErrorHandler(options: CreateErrorHandlerOptions = {}) {
 					? error
 					: fallbackFor(event);
 		const enriched: CaError = { message, code: "CLIENT_ERROR", id: crypto.randomUUID() };
-		report?.(enriched, event);
+		report?.(enriched, event, error);
 		return enriched;
 	}
 	return handleError;

@@ -21,6 +21,7 @@
 		--stride-easy: var(--ca-space-3);
 		--stride-fast: var(--ca-space-7);
 		display: flex;
+		flex-wrap: wrap;
 		align-items: flex-end;
 		gap: var(--ca-space-1);
 		margin: 0;
@@ -31,7 +32,8 @@
 		display: flex;
 		flex: var(--stride-km) 1 0;
 		flex-direction: column;
-		min-width: 0;
+		/* Never narrower than its pace: at large text the parts wrap instead of running into each other. */
+		min-width: min-content;
 		font-size: var(--ca-font-size-caption);
 		color: var(--ca-text-secondary);
 	}

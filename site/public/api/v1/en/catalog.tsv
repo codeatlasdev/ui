@@ -10,7 +10,7 @@ id	group	page	title	names	tags	summary
 009	inputs	checkbox	Without label		checkbox,aria-label,accessibility,unlabelled,indeterminate	Three checkboxes with no visible label, named only through aria-label: bound, checked and indeterminate.
 010	inputs	combobox	Basic		combobox,search,autocomplete,options,select,form	A searchable Combobox over eight frameworks that prints the selected value below the field.
 011	inputs	combobox	States		combobox,error,disabled,required,description,empty-state	Three Combobox states: with description and custom search and empty texts, with error and required, and disabled.
-012	inputs	copy-button	Default		copy-button,clipboard,copy,install,command	A default CopyButton that copies an npm install command.
+012	inputs	copy-button	Default		copy-button,clipboard,copy,install,command	A default CopyButton beside the npm install command it copies.
 013	inputs	copy-button	Icon only and toast		copy-button,toast,toaster,icon-only,clipboard,label	An icon-only CopyButton and a labelled one that shows a toast after copying, with a Toaster mounted.
 014	inputs	copy-button	Variants and sizes		copy-button,variant,size,filled,glass,outlined	CopyButton in three variants and two extra sizes, side by side.
 015	inputs	date-picker	Calendar and RangeCalendar		calendar,range-calendar,date,date-range,inline,locale	An inline single-date Calendar and a RangeCalendar, each printing its selected value below.
@@ -35,7 +35,7 @@ id	group	page	title	names	tags	summary
 034	inputs	radio	Cards		radio-group,radio,cards,plan,disabled,description	Radio group in `cards` variant with three plans, one disabled, bound to a selected plan.
 035	inputs	radio	Disabled		radio-group,radio,disabled,horizontal,form	Two radio groups: one with a single disabled item and one fully disabled group.
 036	inputs	radio	Horizontal		radio-group,radio,horizontal,orientation,size	Radio group laid out in a row with Small, Medium and Large options.
-037	inputs	radio	Vertical		radio-group,radio,vertical,single-choice,bind-value	Default vertical radio group of three fruits with the selected value printed below.
+037	inputs	radio	Vertical		radio-group,radio,vertical,single-choice,bind-value	Default vertical radio group of three delivery options with the selected value printed below.
 038	inputs	segmented-control	Default		segmented-control,tabs,icon,view-switch,period	Two segmented controls: a text-only Week/Month/Year period and a List/Grid view switch with icons.
 039	inputs	segmented-control	Small, full width, disabled item		segmented-control,size,sm,full-width,disabled	Small full-width segmented control with four items, one disabled.
 040	inputs	select	Basic		select,dropdown,options,label,bind-value	Select with five framework options and the chosen value printed below.
@@ -57,7 +57,7 @@ id	group	page	title	names	tags	summary
 056	inputs	text-field	Default		text-field,input,label,placeholder,email	Two basic text fields: a full name and an email with type email.
 057	inputs	text-field	With icons		text-field,icon,leading,trailing,password,search,snippet	Search field with a leading icon and a revealable password field.
 058	inputs	text-field	States		text-field,error,required,readonly,disabled,size,description	Six text fields showing description, error, required, read-only, disabled and small size.
-059	inputs	theme-toggle	Basic		theme-toggle,dark-mode,theme,appearance,rail	Theme toggle button rendered inside a rail container.
+059	inputs	theme-toggle	Basic		theme-toggle,dark-mode,theme,appearance,rail	A theme toggle at the end of an Appearance settings row.
 060	inputs	toggle-group	Single and multiple		toggle-group,single,required,multiple,icon,toolbar,aria-label	Single-select alignment group, a required text filter and a multi-select formatting group.
 061	inputs	toggle-group	Variants and orientation		toggle-group,variant,outlined,ghost,vertical,size	Three toggle groups sharing one value: outlined, ghost and vertical.
 062	inputs	use-form	No schema		use-form,form,validation,text-field,dirty,reset	Form built with useForm and a hand-written validate function, with Validate and Reset buttons.
@@ -79,22 +79,22 @@ id	group	page	title	names	tags	summary
 078	surfaces	surface	Materials		surface,material,glass,frosted,liquid,solid	Five Surface tiles, one per material, over a brand to info to success gradient so the translucency is visible.
 079	surfaces	surface	Tone and variant		surface,tone,variant,filled,outlined,ghost	An 18 tile grid of solid Surfaces crossing six tones with three variants.
 080	feedback	alert-dialog	Async onconfirm		alert-dialog,destructive,async,confirm,delete,dialog	A destructive alert dialog whose async confirm handler waits 1.5 seconds before an Item removed note appears.
-081	feedback	alert-dialog	Basic and destructive		alert-dialog,confirm,destructive,sign-out,delete,dialog	Two alert dialogs, a plain sign out confirmation and a destructive project delete, with an event log below.
+081	feedback	alert-dialog	Basic and destructive		alert-dialog,confirm,destructive,sign-out,delete,dialog	An account card with Sign out and Delete project, each confirmed in an alert dialog, and an event log below.
 082	feedback	alert-dialog	Controlled pending		alert-dialog,controlled,pending,async,publish	An alert dialog driven by parent state: the pending prop is set for 1.5 seconds before the dialog closes itself.
 083	feedback	dialog	Chromeless		dialog,chromeless,modal,preview,media	A medium dialog with the chromeless prop, so the content fills the panel edge to edge with no header or padding.
-084	feedback	dialog	Confirmation		dialog,confirmation,destructive,delete,actions	A small dialog asking to delete an item, with Cancel and Delete buttons in the actions snippet.
+084	feedback	dialog	Confirmation		dialog,confirmation,destructive,delete,actions	A card for a draft email whose Delete draft button asks for confirmation in a small dialog.
 085	feedback	dialog	Form		dialog,form,text-field,select,invite,modal	A medium dialog containing an invite form with name, email and role fields and a Send invite button disabled until name and email are filled.
 086	feedback	dialog	Info		dialog,info,modal,help,rich-text	An informational dialog with rich text about how Dialog works and a single Got it action.
 087	feedback	dialog	Split		dialog,split,chromeless,form,text-field,modal	A split dialog with a media panel beside a lead form containing name, email and a Save button.
 088	feedback	drawer	Notification panel		drawer,notifications,side-panel,unread,list	A right drawer, 400px wide, listing four notifications with unread dots and timestamps.
-089	feedback	drawer	Right (default)		drawer,filters,filter-group,switch,side-panel	A default drawer titled Filters with status and role filter groups, two switches and Reset and Apply actions.
+089	feedback	drawer	Right (default)		drawer,filters,filter-group,switch,side-panel	A team card whose Filters button opens a drawer with status and role filter groups, two switches and Reset and Apply actions.
 090	feedback	drawer	Left and bottom		drawer,left,bottom,navigation,sort,side-panel	Two drawers opened from separate buttons: a 280px left navigation drawer and a bottom sort drawer.
-091	feedback	lightbox	Open from a button		lightbox,image,preview,modal,alt-text	A lightbox opened from a button to show a single generated SVG image.
+091	feedback	lightbox	Open from a button		lightbox,image,preview,modal,alt-text	A thumbnail that opens its picture in a lightbox.
 092	feedback	progress	Animated		progress,animated,upload,determinate,button	A progress bar that fills from 0 to 100 percent in steps of 5 every 100 ms when Start upload is clicked.
 093	feedback	progress	Determinate		progress,determinate,value,percent,label	Determinate progress bars at 25, 50, 75 and 100 percent, and one over its limit with an error tone and a target tick.
 094	feedback	progress	Indeterminate		progress,indeterminate,loading,sync,label	Two indeterminate progress bars labelled Loading and Syncing for work of unknown length.
 095	feedback	sheet	Footer and swipeToDismiss		sheet,footer,swipe-to-dismiss,bottom-sheet,mobile	A bottom sheet titled Sessions with a footer button, opened with swipe to dismiss on or off.
-096	feedback	sheet	Swipe to dismiss		sheet,swipe,bottom-sheet,account-switcher,list,mobile	A sheet titled Switch session with a description and a list of eight accounts that close it on click.
+096	feedback	sheet	Swipe to dismiss		sheet,swipe,bottom-sheet,account-switcher,list,mobile	A card with the current account and a Switch account button that opens a sheet of eight accounts.
 097	feedback	skeleton	Card layout		skeleton,card,loading,avatar,placeholder	A card skeleton with a circular avatar placeholder beside three text lines of different widths.
 098	feedback	skeleton	Image placeholder		skeleton,image,card,flush,loading,placeholder	A flush card skeleton with a 180px rectangular image placeholder above two caption lines.
 099	feedback	skeleton	Text lines		skeleton,text,rows,card,loading	A card skeleton with a 60% wide heading line above a block of three text lines.
@@ -121,11 +121,11 @@ id	group	page	title	names	tags	summary
 120	display	chip	Variants and size		chip,variant,brand,size,sm,color	Chip color variants (default, brand, success, warning, error, info) plus a small size chip.
 121	display	code-snippet	Languages		code-snippet,code,syntax-highlighting,svelte,typescript,css	Three CodeSnippet blocks highlighting Svelte, TypeScript and CSS sources.
 122	display	data-table	Controlled mode		data-table,controlled,pagination,sorting,global-filter,server-side,tanstack	A DataTable driven from outside: filter, sort and pagination state live in the page, which slices 12 users into pages of 5.
-123	display	data-table	Simple mode		data-table,columns,column-helper,tanstack,table,basic	A DataTable with five columns and 12 user rows, passing only `columns` and `data`.
+123	display	data-table	Simple mode		data-table,columns,column-helper,tanstack,table,basic	A DataTable of six invoices with a customer avatar, a status chip and amounts aligned to the end.
 124	display	divider	Horizontal		divider,horizontal,separator,card,stack	Three stacked text sections inside a card separated by horizontal dividers.
 125	display	divider	Vertical		divider,vertical,orientation,separator,flex	Three text items in a row inside a card separated by vertical dividers.
 126	display	external-link	In a results table		external-link,link,table,simple-table,responsive-cards,outbound	A table of three domains where each row ends with an ExternalLink to a registrar URL.
-127	display	image	Fixed ratio		image,alt,width,height,aspect-ratio,placeholder	An Image with an inline 4:3 gradient SVG, constrained to a 360px wrapper.
+127	display	image	Fixed ratio		image,alt,width,height,aspect-ratio,placeholder	An Image with an inline 4:3 picture, constrained to a 360px wrapper.
 128	display	image	srcset and sizes		image,srcset,sizes,responsive,alt,width	An Image with a two-rendition `srcset` (400w and 800w) and a `sizes` hint, in a 420px wrapper.
 129	display	kbd	Shortcuts in text		kbd,keyboard,shortcut,key,command-palette,hint	Keyboard key caps inline in a sentence describing the Ctrl+K shortcut to open the command palette and Esc to close it.
 130	display	live-list	Streaming rows		live-list,stream,progress,chip,bulk,status,real-time	A LiveList that streams in 40 simulated domain availability checks, one every 150ms, after a Start bulk check button is pressed.
@@ -135,9 +135,9 @@ id	group	page	title	names	tags	summary
 134	display	pagination	Few items		pagination,few-pages,count,per-page,uncontrolled	Pagination with 30 items at 10 per page and no bound state.
 135	display	pagination	More siblings		pagination,siblings,sibling-count,many-pages,navigation	Pagination for 200 items at 10 per page with two sibling pages shown on each side of the current page.
 136	display	scroll-area	Horizontal scroll		scroll-area,horizontal,scrollbar,chip,card,overflow	A horizontal ScrollArea with an always visible scrollbar holding a row of 24 Tag chips inside a card.
-137	display	scroll-area	Vertical scroll		scroll-area,vertical,max-height,scrollbar,card,list	A vertical ScrollArea capped at 220px tall containing 20 Lorem ipsum rows inside a card.
+137	display	scroll-area	Vertical scroll		scroll-area,vertical,max-height,scrollbar,card,list	A vertical ScrollArea capped at 220px tall with 20 repair orders inside a card.
 138	display	table	Cards on narrow containers		table,simple-table,responsive,cards,mobile,data-label	A SimpleTable that turns each row into a stacked card on narrow screens, listing three users in a flush card.
-139	display	table	Default (scroll)		table,simple-table,scroll,overflow,card,users	A default SimpleTable listing three users with name, email, role and status in a flush card.
+139	display	table	Default (scroll)		table,simple-table,scroll,overflow,card,users	A default SimpleTable of three invoices with a status chip and the total aligned to the end, in a flush card.
 140	display	timeline	Simple		timeline,milestones,roadmap,history,dates	A basic Timeline of four project milestones, each with a label and a date.
 141	display	timeline	With variants		timeline,variant,success,info,order-tracking,status	A Timeline of an order's five tracking events, coloured by variant, with descriptions and timestamps.
 142	display	tooltip	Text trigger		tooltip,children,inline,text-trigger,hover,focus	A Tooltip wrapping plain inline text, which becomes the hover and focus trigger.
@@ -158,7 +158,7 @@ id	group	page	title	names	tags	summary
 157	navigation	drawer	Left and right		drawer,side-panel,navigation,settings,overlay,left,right	Two buttons that open a left navigation drawer and a right settings drawer.
 158	navigation	menu	Default		dropdown-menu,menu,actions,destructive,separator,icon,trigger	A dropdown menu of file actions with icons, a separator and a destructive Delete item, reporting the last action.
 159	navigation	menu	Icon trigger		dropdown-menu,menu,icon-button,overflow,more-options,align,a11y	A dropdown menu opened by a three-dot icon button, with Share and Copy link items aligned to the end.
-160	navigation	popover	Basic		popover,trigger,overlay,confirm,stack,contextual	A popover opened from a button, containing a sentence of text and a Confirm button.
+160	navigation	popover	Basic		popover,trigger,overlay,confirm,stack,contextual	A popover opened from a button in an order row, asking to send a pickup message.
 161	navigation	popover	Form		popover,form,text-field,inline-edit,side,align,overlay	A popover anchored below-start of a button that holds a text field with Cancel and Save buttons.
 162	navigation	stepper	Horizontal stepper		stepper,wizard,steps,progress,onboarding,back-next,card	A four-step horizontal stepper inside a card with Back and Next buttons that advance the step.
 163	navigation	tabs	Controlled		tabs,controlled,bind-value,state,tabs-list,tabs-content	Tabs bound to a state variable with a line below showing the active tab value.
@@ -180,13 +180,13 @@ id	group	page	title	names	tags	summary
 179	layout	kpi-grid	Three cards		kpi-grid,kpi-card,odd,three-columns,dashboard,grid	A KpiGrid holding three KPI cards to show how the grid lays out an odd number of items.
 180	layout	layout-primitives	Container and Section		container,section,stack,card,layout,page,heading-level	A Container and Section holding a Stack of two plan cards, showing the page-level layout primitives.
 181	layout	layout-primitives	Responsive Grid		grid,responsive,columns,gap,breakpoints,box,layout	A Grid with responsive column counts and gaps holding eight numbered cells.
-182	layout	layout-primitives	Flex, Stack and Box		stack,flex,box,spacing,gap,layout,primitives	A Stack with a wrapping Flex row of three chips above a single padded Box.
+182	layout	layout-primitives	Flex, Stack and Box		stack,flex,box,spacing,gap,layout,primitives	An order summary: a Stack with a wrapping Flex row (order number and status) above a padded Box.
 183	layout	list-page	AppList		app-list,list-page,search,filter-group,simple-table,status-chip,user-cell	A searchable, filterable users list with a New user action, a role filter and a table with user cell and status chip.
 184	layout	list-page	AppSettings		app-settings,settings,tabs,form-section,switch,text-field,list-page	A settings page with General and Security tabs, a Save action and form sections with text fields and switches.
 185	layout	list-page	PageShell		page-shell,dashboard,kpi-grid,kpi-card,card,list-page	A dashboard page shell with four KPI cards and a placeholder card for a chart or table.
 186	layout	mobile-pane	Chat		mobile-pane,chat,mobile,icon-button,text-field,conversation	A button that opens a full-screen mobile pane titled Maria Souza with a message list, a header action and a composer.
-187	layout	page-shell	Dashboard page		page-shell,dashboard,kpi-grid,card,actions,header	A page shell inside a flush card with a title, description, New report action, four KPI cards and a placeholder card.
-188	layout	sticky-actions	End aligned		sticky-actions,dirty,form,save-bar,scroll,text-field	A scrolling form whose sticky Cancel and Save bar only appears once the Name field has text.
+187	layout	page-shell	Dashboard page		page-shell,dashboard,kpi-grid,card,actions,header	A page shell inside a flush card with a title, description, New report action, four KPI cards and a card of recent orders.
+188	layout	sticky-actions	End aligned		sticky-actions,dirty,form,save-bar,scroll,text-field	A scrolling shop form whose Cancel and Save bar only appears once a field differs from what is saved.
 189	layout	sticky-actions	Stretch		sticky-actions,stretch,wizard,action-bar,scroll,align	A scrolling area with a sticky bar whose Back and Continue buttons stretch across the width.
 190	charts	bar	Horizontal bars		bar-chart,horizontal,ranking,categories,value-formatter,card	A horizontal bar chart ranking eight products by a single Sales series, with values formatted as thousands.
 191	charts	bar	Stacked bars		bar-chart,stacked,series,categories,revenue,card	A stacked bar chart splitting six months of revenue into four acquisition channels.
@@ -362,10 +362,10 @@ id	group	page	title	names	tags	summary
 946	navigation	navigation-menu	Marketing header		navigation-menu,header,disclosure,marketing,links,keyboard	A marketing header nav with Products and Resources disclosure buttons that open panels of links (Products links carry a description), followed by Pricing (the current page) and Contact links.
 947	navigation	navigation-menu	Delays and alignment		navigation-menu,delay,hover,align,docs,disclosure	A two-item docs nav (Guides, Reference) that opens on hover at once and stays open 400 ms after the pointer leaves.
 960	display	image	ratio and fit		image,ratio,aspect-ratio,crop,object-fit,cover,contain	One 4:3 gradient file rendered in three boxes: ratio 16/9 (cropped), ratio 1 (cropped) and ratio 1 with fit contain (letterboxed).
-961	display	aspect-ratio	Embed		aspect-ratio,embed,video,iframe,ratio	An AspectRatio of 16/9 inside a 28rem frame holding a centred caption, standing in for a video or iframe.
-962	layout	resizable-panels	Two panels		resizable-panels,splitter,separator,keyboard,layout,onlayout	A two-panel horizontal group (Files 25%, Editor 75%) in a bordered frame with a caption showing the live percentages.
+961	display	aspect-ratio	Embed		aspect-ratio,embed,video,iframe,ratio	An AspectRatio of 16/9 inside a 28rem frame holding a picture, standing in for a video or iframe.
+962	layout	resizable-panels	Two panels		resizable-panels,splitter,separator,keyboard,layout,onlayout	A two-panel horizontal group (files 30%, editor 70%) in a bordered frame with a caption showing the live percentages.
 963	layout	resizable-panels	Nested and saved		resizable-panels,nested,vertical,persist,three-pane	A persisted horizontal group (Folders, Main) whose Main panel holds a vertical group (Messages over Reader).
-964	display	carousel	Highlights		carousel,scroll-snap,slides,dots,arrows,bind-index	A four-slide carousel (Plan, Build, Ship, Learn) with arrows and dots, bound to an index shown in a caption.
+964	display	carousel	Highlights		carousel,scroll-snap,slides,dots,arrows,bind-index	A four-slide carousel about a repair shop's booking flow, with arrows and dots, bound to an index shown in a caption.
 965	display	carousel	Several per view		carousel,per-view,loop,cards,scroll-snap	Five plan cards shown three at a time in a looping carousel.
 966	display	carousel	Autoplay		carousel,autoplay,pause,testimonials,reduced-motion	A looping three-quote carousel that advances every 4 seconds, with a Pause button and no arrows.
 980	inputs	button-group	Text, icon and filled groups		button-group,attached,toolbar,icon-button,segmented,role-group	Three ButtonGroups: text buttons (Day, Week, Month), icon buttons (Bold, Italic, Underline) and a filled plus destructive pair.
@@ -479,3 +479,4 @@ id	group	page	title	names	tags	summary
 5096	inputs	combobox	On the page		combobox,listbox,inline list,searchable list	A searchable list kept on the page, with 200 virtualised options.
 5097	navigation	stepper	Stages of a record, dots and bar		stepper,stages,status bar,progress	The stages of a record as dots, a refused one, and a thin bar for a list card.
 5098	inputs	text-field	Large, for public forms		text-field,large fields,public form,size lg	Large fields at the height of a large button.
+5099	display	ai-chat	A conversation		assistant,chat,approval,streaming,ai	A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word.

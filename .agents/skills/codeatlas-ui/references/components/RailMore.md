@@ -7,8 +7,14 @@ The installed package outranks this file: `get_component("RailMore")` (MCP) answ
 
 Parts: `ca-rail__menu` `ca-rail__menu-item` `ca-rail__menu-item--active` `ca-rail__menu-label`
 
-Variables: `--ca-calm` `--ca-nav-brand` `--ca-rail-menu-b` `--ca-rail-menu-x`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-calm`: `0%`, color of `.ca-rail__menu-item--active`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, color of `.ca-rail__menu-item--active`
+- `--ca-rail-menu-b`: `0px`, inset-block-end of `.ca-rail__menu`
+- `--ca-rail-menu-min-width`: `calc(var(--ca-space-unit) * 40)`, min-width of `.ca-rail__menu`
+- `--ca-rail-menu-x`: `var(--ca-rail-width)`, inset-inline-start of `.ca-rail__menu`
 
 Data attributes: `data-shortcut`
 
-Tokens: `--ca-rail-menu-b` `--ca-rail-menu-x`
+Tokens: `--ca-rail-menu-b` `--ca-rail-menu-min-width` `--ca-rail-menu-x`

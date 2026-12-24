@@ -17,4 +17,15 @@ Forwards other attributes to `<span>` or `<button>`.
 
 Parts: `ca-col-header` `ca-col-header__idle`
 
-Variables: `--ca-datatable-head-case` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-font-weight` `--ca-datatable-head-tracking` `--ca-datatable-sort-gap` `--ca-datatable-sort-h` `--ca-datatable-sort-idle-opacity` `--ca-datatable-sort-p` `--ca-datatable-sort-radius`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-datatable-head-case`: `uppercase`, text-transform of `.ca-col-header`
+- `--ca-datatable-head-color`: `var(--ca-text-secondary)`, color of `.ca-col-header`
+- `--ca-datatable-head-font-size`: `var(--ca-font-size-caption)`, font-size of `.ca-col-header`
+- `--ca-datatable-head-font-weight`: `var(--ca-font-weight-semibold)`, font-weight of `.ca-col-header`
+- `--ca-datatable-head-tracking`: `var(--ca-overline-tracking)`, letter-spacing of `.ca-col-header`
+- `--ca-datatable-sort-gap`: `var(--ca-space-1)`, gap of `.ca-col-header`
+- `--ca-datatable-sort-h`: `var(--ca-space-7)`, height of `.ca-col-header`
+- `--ca-datatable-sort-idle-opacity`: `0.4`, opacity of `.ca-col-header__idle`
+- `--ca-datatable-sort-p`: `0 var(--ca-space-1-5)`, padding of `.ca-col-header`
+- `--ca-datatable-sort-radius`: `var(--ca-radius-sm)`, border-radius of `.ca-col-header`

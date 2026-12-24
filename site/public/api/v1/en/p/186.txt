@@ -6,6 +6,7 @@ Spec:
 - `{#snippet actions()}` holds `<IconButton variant="ghost" aria-label="More options">` with `<MoreVertical size={20} aria-hidden="true" />`
 - `const messages` has 5 strings rendered with `{#each messages as m}<li>{m}</li>{/each}`
 - Composer is `<TextField label="Message" placeholder="Write something…" />`
+- The trigger sits in a `Card` with the last message
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

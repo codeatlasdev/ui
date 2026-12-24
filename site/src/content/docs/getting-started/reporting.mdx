@@ -2,7 +2,7 @@
 title: Reporting problems
 description: How an AI agent that hits a library problem writes a documented workaround and opens a sanitized issue, and what it must never include.
 group: Getting started
-order: 9
+order: 17
 ---
 import { Callout } from "@codeatlasdev/ui";
 
@@ -33,7 +33,7 @@ When an agent building with CodeAtlas UI hits a problem (a bug, a missing prop o
    bunx @codeatlasdev/ui workarounds --closed-in 5.2.0 --json   # the markers that version makes unnecessary
    ```
 
-   Each line is `file:line  #issue  state  reason`. `closed, in 5.1.0` means the version you have holds the fix, and `closed, fixed in 5.1.0, you have 5.0.0` that an update does; under the list are the lines of the release notes that cite each issue, with the prop or class that replaces the workaround. Use it, then remove the marker. `closed, in no release note yet` is a fix that is merged and not published (`@next` may have it, see [Release channels](/docs/getting-started/installation/#release-channels)), or an issue closed without a change. `open` still holds. `not found` means the number is wrong (the API answered 404), `unknown` that the state could not be read (offline or rate limited), `invalid` a `#0`, which is never asked. Pending markers follow in their own section; `--pending` prints only those, offline, so you can file the issues and replace them. The command only reads, asks the public GitHub API without a token (and this site, for releases newer than yours), and exits 0 even offline. `--strict` exits 1 when a selector targets a non-stable part or a marker is still pending, so a change does not ship with a workaround nobody filed.
+   Each line is `file:line  #issue  state  reason`. `closed, in 5.1.0` means the version you have holds the fix, and `closed, fixed in 5.1.0, you have 5.0.0` that an update does; under the list are the lines of the release notes that cite each issue, with the prop or class that replaces the workaround. Use it, then remove the marker. `closed, in no release note yet` is a fix that is merged and not published (`@next` may have it, see [Release channels](/docs/getting-started/release-channels/)), or an issue closed without a change. `open` still holds. `not found` means the number is wrong (the API answered 404), `unknown` that the state could not be read (offline or rate limited), `invalid` a `#0`, which is never asked. Pending markers follow in their own section; `--pending` prints only those, offline, so you can file the issues and replace them. The command only reads, asks the public GitHub API without a token (and this site, for releases newer than yours), and exits 0 even offline. `--strict` exits 1 when a selector targets a non-stable part or a marker is still pending, so a change does not ship with a workaround nobody filed.
 
 ## What is never reported
 

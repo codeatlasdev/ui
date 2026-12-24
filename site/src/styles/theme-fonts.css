@@ -1,0 +1,127 @@
+/* The families the theme studio's generated themes use, served by this site. A browser fetches a file only when a
+ * theme draws with it. Licences (SIL OFL 1.1) are in fonts/LICENSES.txt. Each fallback is Arial cut to the
+ * measures of the family, so the swap moves no line. */
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("./fonts/bricolage-grotesque.woff2") format("woff2");
+	font-weight: 200 800;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Bricolage Grotesque Fallback";
+	src: local("Arial");
+	size-adjust: 105.43%;
+	ascent-override: 88.21%;
+	descent-override: 25.61%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Space Grotesk";
+	src: url("./fonts/space-grotesk.woff2") format("woff2");
+	font-weight: 300 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Space Grotesk Fallback";
+	src: local("Arial");
+	size-adjust: 109.69%;
+	ascent-override: 89.71%;
+	descent-override: 26.62%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Nunito";
+	src: url("./fonts/nunito.woff2") format("woff2");
+	font-weight: 200 1000;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Nunito Fallback";
+	src: local("Arial");
+	size-adjust: 101.39%;
+	ascent-override: 99.71%;
+	descent-override: 34.82%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Unbounded";
+	src: url("./fonts/unbounded.woff2") format("woff2");
+	font-weight: 200 900;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Unbounded Fallback";
+	src: local("Arial");
+	size-adjust: 134.59%;
+	ascent-override: 73.93%;
+	descent-override: 18.20%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Instrument Sans";
+	src: url("./fonts/instrument-sans.woff2") format("woff2");
+	font-weight: 400 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Instrument Sans Fallback";
+	src: local("Arial");
+	size-adjust: 102.74%;
+	ascent-override: 94.42%;
+	descent-override: 24.33%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Onest";
+	src: url("./fonts/onest.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Onest Fallback";
+	src: local("Arial");
+	size-adjust: 105.20%;
+	ascent-override: 92.20%;
+	descent-override: 28.99%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Familjen Grotesk";
+	src: url("./fonts/familjen-grotesk.woff2") format("woff2");
+	font-weight: 400 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Familjen Grotesk Fallback";
+	src: local("Arial");
+	size-adjust: 94.59%;
+	ascent-override: 108.37%;
+	descent-override: 23.79%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Big Shoulders";
+	src: url("./fonts/big-shoulders.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Big Shoulders Fallback";
+	src: local("Arial");
+	size-adjust: 72.83%;
+	ascent-override: 135.12%;
+	descent-override: 29.25%;
+	line-gap-override: 0.00%;
+}
+@font-face {
+	font-family: "Host Grotesk";
+	src: url("@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2") format("woff2");
+	font-weight: 300 800;
+	font-display: swap;
+}
+@font-face {
+	font-family: "JetBrains Mono";
+	src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+	font-weight: 100 800;
+	font-display: swap;
+}

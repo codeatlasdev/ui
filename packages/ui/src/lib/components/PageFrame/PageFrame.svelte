@@ -386,7 +386,7 @@
       --ca-focus-offset: -2px;
     }
     .ca-page-frame__grip {
-      width: calc(var(--ca-space-unit) * 9);
+      width: var(--ca-page-frame-grip-size, calc(var(--ca-space-unit) * 9));
       height: var(--ca-space-1);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-outline-default);

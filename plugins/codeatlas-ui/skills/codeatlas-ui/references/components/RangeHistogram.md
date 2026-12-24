@@ -27,6 +27,17 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-range-histogram` `ca-range-histogram__bar` `ca-range-histogram__bar--played` `ca-range-histogram__bars` `ca-range-histogram__playhead`
 
-Variables: `--ca-rh-at` `--ca-rh-count` `--ca-rh-h` `--ca-rh-height` `--ca-rh-slot` `--ca-rh-thumb` `--ca-slider-thumb-size` `--ca-slider-track-height`
+Variables: `--ca-rh-at` `--ca-rh-count` `--ca-rh-h`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-range-histogram-bar-opacity`: `0.35`, opacity of `.ca-range-histogram__bar`
+- `--ca-rh-height`: `var(--ca-space-16)`, height of `.ca-range-histogram`
+- `--ca-rh-slot`: `calc((100% - var(--ca-rh-thumb)) / max(1, var(--ca-rh-count) - 1))`, set on `.ca-range-histogram`
+- `--ca-rh-thumb`: `var(--ca-slider-thumb-size, var(--ca-space-5))`, set on `.ca-range-histogram`
+- `--ca-slider-thumb-size`: `var(--ca-space-5)`, --ca-rh-thumb of `.ca-range-histogram`
+- `--ca-slider-track-height`: `var(--ca-space-1)`, margin-block-end of `.ca-range-histogram .ca-slider__track`
 
 Data attributes: `data-selected`
+
+Tokens: `--ca-range-histogram-bar-opacity`

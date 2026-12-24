@@ -20,3 +20,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'ro
 Forwards other attributes to `<div>`.
 
 Parts: `ca-motion-stage` `ca-motion-stage__bar` `ca-motion-stage__canvas`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-motion-stage-canvas-min-height`: `10rem`, min-block-size of `.ca-motion-stage__canvas`
+- `--ca-motion-stage-min-height`: `14rem`, min-block-size of `.ca-motion-stage`
+
+Tokens: `--ca-motion-stage-canvas-min-height` `--ca-motion-stage-min-height`

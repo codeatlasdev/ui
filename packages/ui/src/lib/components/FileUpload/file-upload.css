@@ -18,7 +18,7 @@
       gap: var(--ca-space-2);
       padding: var(--ca-space-8) var(--ca-space-6);
       border-radius: var(--ca-radius-lg);
-      border: var(--ca-border-width-strong) dashed var(--ca-outline-subtle);
+      border: var(--ca-border-width) dashed var(--ca-outline-subtle);
       --x-upload-tint: color-mix(in oklab, var(--ca-brand-main) 5%, transparent);
       cursor: pointer;
       text-align: center;

@@ -57,7 +57,7 @@
       color: var(--ca-text-secondary);
       font-size: var(--ca-font-size-caption);
     }
-    .ca-typing--reserve { min-block-size: 1.5rem; }
+    .ca-typing--reserve { min-block-size: var(--ca-typing-reserve-min-height, 1.5rem); }
     .ca-typing__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ca-typing__dots { display: inline-flex; gap: calc(var(--ca-space-1) * 0.75); flex: none; }
     .ca-typing__dots i {
@@ -65,10 +65,10 @@
       block-size: calc(var(--ca-space-1) * 1.25);
       border-radius: var(--ca-radius-pill);
       background: currentColor;
-      animation: ca-typing-bounce calc(1.2s * var(--ca-motion-scale, 1)) ease-in-out infinite;
+      animation: ca-typing-bounce calc(var(--ca-typing-dots-duration, 1.2s) * var(--ca-motion-scale, 1)) var(--ca-typing-dots-ease, ease-in-out) infinite;
     }
-    .ca-typing__dots i:nth-child(2) { animation-delay: 0.15s; }
-    .ca-typing__dots i:nth-child(3) { animation-delay: 0.3s; }
+    .ca-typing__dots i:nth-child(2) { animation-delay: var(--ca-typing-dots-delay, 0.15s); }
+    .ca-typing__dots i:nth-child(3) { animation-delay: var(--ca-typing-dots-last-delay, 0.3s); }
     @keyframes ca-typing-bounce {
       0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
       30% { transform: translateY(-3px); opacity: 1; }

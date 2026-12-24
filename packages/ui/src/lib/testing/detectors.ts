@@ -4,8 +4,9 @@ import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
 import { rawTextInPage } from "./detectors/raw-text.js";
 import { askedDetectors, finish, pageOf, runnerAtTop, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
-import type { ShiftLog } from "./detectors/shifts.js";
+import { shiftFindings } from "./detectors/shift-findings.js";
 import { sidewaysInPage } from "./detectors/sideways.js";
+import { installVisible, type PageHelpers } from "./detectors/visible.js";
 import type { PlaywrightPageLike } from "./page-like.js";
 
 export { observeShifts } from "./detectors/shifts.js";
@@ -77,27 +78,11 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 	const sy = window.scrollY;
 	type El = Element;
 
-	// One selector for every finding, installed by `detect` first (detectors/selector.ts, #1757).
-	const sel = (el: El): string => (window as unknown as { __caSel: (e: El) => string }).__caSel(el);
+	// One selector and one `visible` for every detector, installed by `detect` first (detectors/selector.ts, #1757, and visible.ts).
+	const { __caSel: sel, __caVisible: visible } = window as unknown as PageHelpers;
 	const box = (el: El): DOMRectInit => {
 		const r = el.getBoundingClientRect();
 		return { x: r.left + sx, y: r.top + sy, width: r.width, height: r.height };
-	};
-	const visible = (el: El): boolean => {
-		const cs = getComputedStyle(el);
-		if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse")
-			return false;
-		if (parseFloat(cs.opacity) === 0) return false;
-		if (el.closest("[hidden],[aria-hidden='true'],[inert]")) return false;
-		const r = el.getBoundingClientRect();
-		// A 1x1 box that is clipped is visually hidden on purpose (`ca-sr-only`, the live region of `announce()`).
-		if (
-			r.width <= 1 &&
-			r.height <= 1 &&
-			(cs.clipPath !== "none" || cs.clip !== "auto" || cs.overflow !== "visible")
-		)
-			return false;
-		return r.width > 0 && r.height > 0;
 	};
 	/** A control the person cannot use: native `disabled` or `aria-disabled="true"`. */
 	const disabled = (el: El): boolean =>
@@ -229,7 +214,7 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 			add(
 				"empty-band",
 				"error",
-				`${num(len)}px of the page (from y=${num(best.from)} to y=${num(best.to)}) hold no content; the limit is ${limit}px at ${vw}px wide`,
+				`${num(len)}px of the page (from y=${num(best.from)} to y=${num(best.to)}) hold no content (at most ${limit}px at ${vw}px wide)`,
 				null,
 				{ x: 0, y: best.from, width: vw, height: len }
 			);
@@ -327,10 +312,13 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 					let w = 0;
 					let h = 0;
 					let at = { x: 0, y: 0 };
+					const inline = getComputedStyle(kids[j]).display === "inline";
 					for (const ra of fa)
 						for (const rb of fb) {
 							const fw = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
 							const fh = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+							// The chips of two lines of a paragraph share their padding: that is not one over another.
+							if (inline && fh <= Math.min(ra.height, rb.height) / 3) continue;
 							if (fw > 0 && fh > 0 && fw * fh > w * h) {
 								w = fw;
 								h = fh;
@@ -457,7 +445,7 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 						add(
 							"stretched-card",
 							"error",
-							`${sel(a.k)} is ${num(a.m.height)}px tall and its content fills ${num(a.m.fill * 100)}% of it: ${sel(full.k)} beside it sets the height`,
+							`${sel(a.k)} is ${num(a.m.height)}px tall, ${num(a.m.fill * 100)}% filled: ${sel(full.k)} beside it sets the height`,
 							a.k
 						);
 				}
@@ -492,6 +480,8 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 			if (!other || other.contains(leaf) || leaf.contains(other)) continue;
 			const label = ownText(other);
 			if (digits(label) > 0 || label.length > 40) continue;
+			// The parts of a clock are not measures: nothing to compare them with.
+			if (tile.closest("[class*=countdown]")) continue;
 			if (
 				tile.querySelector(
 					"svg,canvas,img,picture,progress,meter,button,a[href],input,select,textarea,[role=progressbar],[role=img]"
@@ -751,6 +741,8 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 			if (!node) continue;
 			const lines = [...rangeOf(node).getClientRects()].filter((x) => x.width > 0);
 			if (lines.length !== 1) continue;
+			// A word of a sentence that opens something is a button no taller than its line: no box to be in the middle of.
+			if (!paints(c as El) && r.height <= lines[0].height + 4) continue;
 			// An icon or image above or below the label (a bottom-bar tab, a tile) makes the pair the unit to centre:
 			// the box from the top of the upper part to the bottom of the lower one, within `opticalMaxPx` of the middle.
 			const line = lines[0];
@@ -842,7 +834,10 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 				const rb = b.getBoundingClientRect();
 				const where =
 					rb.top >= ra.bottom - 2 ? "below" : rb.left >= ra.right - 2 ? "beside" : "over";
-				return [{ b, left: rb.left, where, cls: b.className }];
+				// In a table, where the cell starts, not the bold word or the code that fills it.
+				return [
+					{ b, left: (b.closest("td") ?? b).getBoundingClientRect().left, where, cls: b.className },
+				];
 			});
 			if (rows.length < o.rowMinRows || new Set(rows.map((r) => r.cls)).size !== 1) continue;
 			const places = new Set(rows.map((r) => r.where));
@@ -882,7 +877,9 @@ function staticInPage([only, o]: [readonly string[] | null, DetectorThresholds])
 			if (
 				!NUMBER.test(t) ||
 				digits(t) < 2 ||
-				el.closest("a,button,[role=button],[role=tab],input,nav")
+				el.closest("a,button,[role=button],[role=tab],input,nav,pre,code,.ca-sr-only") ||
+				// A number inside a sentence, or one nobody sees, is in no column.
+				(getComputedStyle(el).display.startsWith("inline") && ownText(el.parentElement as El))
 			)
 				continue;
 			const cs = getComputedStyle(el);
@@ -1128,36 +1125,14 @@ export async function detect(
 
 	await run(() => window.scrollTo(0, 0));
 	await run(installSelector);
+	await run(installVisible);
 	const findings = await run(staticInPage, [only, o] as [typeof only, typeof o]);
 	const late = want("label-overflow") ? await run(labelOverflowInPage) : [];
 	const raw = want("raw-text") ? await run(rawTextInPage, RAW_TEXT) : [];
 	const side = want("sideways-scroll") ? await run(sidewaysInPage) : [];
 	const out = [...side, ...findings, ...raw, ...late];
 
-	if (want("cls")) {
-		const s = await run(() => {
-			// Set by `observeShifts`, which runs in the page: the log is not a typed global. Elements do not leave the
-			// page, so each is named here, with the selector `detect` installed.
-			const w = window as unknown as { __caShifts?: ShiftLog; __caSel: (e: Element) => string };
-			const log = w.__caShifts;
-			if (!log) return null;
-			const entries = log.entries.map(({ el, ...e }) => ({
-				...e,
-				selector: el ? w.__caSel(el) : null,
-			}));
-			return { ...log, entries };
-		});
-		if (s && s.total >= o.clsWarn) {
-			const worst = [...s.entries].sort((a, b) => b.value - a.value)[0];
-			out.push({
-				detector: "cls",
-				severity: s.total >= o.clsError ? "error" : "warn",
-				message: `layout shifted ${s.total.toFixed(3)} (limit ${o.clsError}); the biggest shift came from ${worst?.selector ?? "an element the browser did not name"}`,
-				...(worst?.rect ? { rect: worst.rect } : {}),
-				...(worst?.selector ? { selector: worst.selector } : {}),
-			});
-		}
-	}
+	if (want("cls")) out.push(...(await shiftFindings(run, o)));
 
 	if (want("focus-after-tap")) {
 		// The dev overlay never presses a control, so it never loads this.

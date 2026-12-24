@@ -830,7 +830,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `FieldState` | `interface FieldState { value: string; error: string \| undefined; touched: boolean; }` |  |
 | `FormatOptions` | `interface FormatOptions { locale?: string; empty?: string; }` | Options every formatter below takes. |
 | `FormattedShortcut` | `interface FormattedShortcut { text: string; spoken: string; aria: string; }` |  |
-| `FormState` | `interface FormState<K extends string, A extends Record<string, unknown> = Record<never, never>> { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; reset(): void; }` |  |
+| `FormState` | `interface FormState<K extends string, A extends Record<string, unknown> = Record<never, never>> { fields: Record<K, FieldState>; arrays: { [N in keyof A]: FieldArrayState<A[N]> }; dirty: boolean; valid: boolean; submitting: boolean; touch(field: K): void; set(field: K, value: string): void; validate(): boolean; setErrors(errors: Partial<Record<K, string>>, root?: ParentNode): void; reset(): void; }` |  |
 | `HapticKind` | `type HapticKind = "tap" \| "success" \| "error";` | What happened: a light tap, a completed action, a failed one. |
 | `ImageFormat` | `type ImageFormat = "avif" \| "webp";` | Formats `Image` can offer as `<source>`s, most efficient first. |
 | `ImageVariantUrl` | `type ImageVariantUrl = (src: string, width: number, format?: ImageFormat) => string;` | Builds the URL of one resized file: `(source, width, format?)`. Without a format the source's own format stays. |
@@ -955,6 +955,7 @@ function writeUrlState<S extends UrlSchema>(schema: S, params: URLSearchParams, 
 | `touch` | `(field: K) => void` | Mark a field as touched and run validation. |
 | `set` | `(field: K, value: string) => void` | Set field value and re-validate if touched. |
 | `validate` | `() => boolean` | Run full validation; returns true if all fields pass. |
+| `setErrors` | `(errors: Partial<Record<K, string>>, root?: ParentNode) => void` | Show the errors an API answered with, then focus the first invalid control inside `root` (default: the document). Keys that are no field are ignored. Editing a field clears its error; `validate()` forgets them all, so the next submit asks the server again. Enable the fields first: a disabled one takes no focus. |
 | `reset` | `() => void` | Reset to initial values and clear all errors/touched state. |
 
 ### NameOptions

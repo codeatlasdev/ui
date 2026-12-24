@@ -20,6 +20,11 @@ Parts: `ca-applink` `ca-applink__dot` `ca-applink__line`
 
 Internal (may change in any release): `ca-applink-run`
 
-Variables: `--ca-applink-run`
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-applink-dot-duration`: `1.6s`, animation of `.ca-applink__dot`
+- `--ca-applink-run`: `calc(var(--ca-space-12) - var(--ca-space-2))`, set on `.ca-applink`
 
 Data attributes: `data-settled`
+
+Tokens: `--ca-applink-dot-duration`

@@ -229,3 +229,33 @@ describe("auditLayout composition: a declared blank surface (#1797)", () => {
 		}
 	});
 });
+
+describe("auditLayout: line boxes of wrapped text", () => {
+	// Text at a tight line height paints 85px boxes on lines 77px apart.
+	const overlaps = (secondTop: number) => {
+		const link = (id: string) =>
+			`<a id="${id}" style="opacity:1;display:inline;line-height:76.8px;background-color:transparent">${id}</a>`;
+		document.body.innerHTML = `<main>${link("Tables")}${link("forms")}</main>`;
+		const top = new Map([
+			["Tables", 100],
+			["forms", secondTop],
+		]);
+		spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+			return this.tagName === "MAIN"
+				? new DOMRect(0, 0, 390, 844)
+				: new DOMRect(20, top.get(this.id) ?? 0, 160, 85);
+		});
+		spyOn(Element.prototype, "getClientRects").mockImplementation(function (this: Element) {
+			return [this.getBoundingClientRect()] as unknown as DOMRectList;
+		});
+		return auditLayout({ scope: "main" }).filter((i) => i.startsWith("overlap"));
+	};
+
+	it("passes two lines that only share their leading", () => {
+		expect(overlaps(177)).toEqual([]);
+	});
+
+	it("still reports a line drawn over another", () => {
+		expect(overlaps(140)).toEqual(["overlap a«Tables» × a«forms»"]);
+	});
+});

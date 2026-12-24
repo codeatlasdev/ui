@@ -17,9 +17,8 @@
    *
    * Desktop (≥1200px): sticky opaque header (`DocsHeader`: brand, section tabs, search, theme) over a
    * 3-column grid: sidebar | content | "On this page" rail (≥1280px).
-   * Below 1200px: ONE compact header (menu, brand, search, theme) with safe-area insets;
-   * the menu opens a bottom Sheet holding the section switcher and the sidebar tree; the
-   * page index becomes an inline disclosure above the content. Search opens full-height.
+   * Below 1200px: ONE compact header (menu, brand, search, theme) with safe-area insets; the menu opens a
+   * bottom Sheet with the sections and the sidebar tree; the page index sits above the content.
    *
    * ⌘K / Ctrl+K / "/" open search. Navigation is the consumer's: pass `onnavigate` (SvelteKit `goto`).
    *
@@ -29,7 +28,6 @@
    *     {#snippet brand()}<Logo /> Acme API <span>Docs</span>{/snippet}
    *     <article class="ca-prose">…</article>
    *   </DocsShell>
-   *
    * With `groups` empty (e.g. the docs home) the sidebar and TOC collapse and content spans full width.
    */
   interface Props {
@@ -40,8 +38,12 @@
     groups?: DocsNavGroup[];
     /** Current pathname, to mark the current page in the sidebar. */
     pathname: string;
+    /** Folds the sidebar groups, all but the current page's, in the sidebar and in the phone menu. */
+    collapsibleNav?: boolean;
     /** Headings of the current page for the "On this page" index. */
     headings?: DocsHeading[];
+    /** Words of the search box and of its empty state, about what your pages hold. */
+    searchText?: { placeholder?: string; hint?: string };
     searchIndex: DocsSearchEntry[] | (() => Promise<DocsSearchEntry[]>);
     onnavigate: (href: string) => void;
     /** Link target of the brand (default "/"). */
@@ -83,10 +85,10 @@
     sections,
     active,
     groups = [],
-    pathname,
+    pathname, collapsibleNav = false,
     headings = [],
     searchIndex,
-    onnavigate,
+    onnavigate, searchText,
     brandHref = '/',
     brandLabel,
     brand,
@@ -102,16 +104,14 @@
   const hasSidebar = $derived(groups.some((g) => g.items.length));
   const activeSection = $derived(sections.find((s) => s.id === active));
 
-  // Sidebar position per section, kept across full page loads (static docs sites). The inline
-  // script after the sidebar restores it before the first paint; this effect covers client-only
-  // mounts (or a CSP without inline scripts) and keeps the current page in view on navigation.
+  // Sidebar position per section, kept across full page loads (static docs sites). The inline script after the sidebar
+  // restores it before the first paint; this effect covers client-only mounts and navigation.
   let sidebar = $state<HTMLElement>();
   const sidebarKey = $derived(`ca-docs-sidebar:${active ?? ''}`);
   const save = () => sidebar && saveSidebar(sidebar, sidebarKey);
 
-  // The mesh is a fixed `body::before` layer of <html> (`background: var(--ca-page-mesh)`), so the
-  // shell flags <html> and blanks the token there while mounted (inline: global.css has no spare bytes
-  // for a rule, and an inline value beats the `html[data-style]` selectors that define the mesh).
+  // The mesh is a fixed `body::before` layer of <html> (`background: var(--ca-page-mesh)`), so the shell flags <html> and
+  // blanks the token there while mounted (inline: it beats the `html[data-style]` selectors, at no CSS bytes).
   $effect(() => {
     if (surface !== 'flat') return;
     const root = document.documentElement;
@@ -133,7 +133,7 @@
 
 <SkipLink class="ca-docs-skip">{t().docs.skipToContent}</SkipLink>
 
-<DocsHeader {sections} {active} {groups} {pathname} {searchIndex} {onnavigate} {brandHref} {brandLabel} {brand} {actions} {menuFooter} />
+<DocsHeader {sections} {active} {groups} {collapsibleNav} {pathname} {searchIndex} {onnavigate} {searchText} {brandHref} {brandLabel} {brand} {actions} {menuFooter} />
 
 <div class={['ca-docs', { 'ca-docs--bare': !hasSidebar }]}>
   {#if hasSidebar}
@@ -143,7 +143,7 @@
       bind:this={sidebar}
       onclickcapture={save}
     >
-      <DocsNav {groups} {pathname} label={activeSection?.label ?? t().docs.nav} />
+      <DocsNav {groups} {pathname} collapsible={collapsibleNav} label={activeSection?.label ?? t().docs.nav} />
     </aside>
     <!-- svelte-ignore hydration_html_changed -->{@html sidebarScript(sidebarKey)}
   {/if}
@@ -229,7 +229,7 @@
     .ca-docs-pager__link:hover { border-color: var(--ca-outline-default); background: var(--ca-action-hover); }
     .ca-docs-pager__text { display: grid; gap: var(--ca-space-0-5); min-width: 0; }
     .ca-docs-pager small { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
-    .ca-docs-pager__title { font-weight: var(--ca-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ca-docs-pager__title { font-weight: var(--ca-font-weight-semibold); overflow-wrap: anywhere; }
     .ca-docs-pager :global(svg) { flex-shrink: 0; color: var(--ca-text-secondary); }
 
     /* ── Layout ─────────────────────────────────────────────────────────── */
