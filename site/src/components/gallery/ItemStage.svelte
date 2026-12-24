@@ -16,8 +16,10 @@
 		width: number | "fill";
 		/** A new number mounts the demo again. */
 		cycle: number;
+		/** Height of the demo on a phone and on a desktop: what the stage keeps free while it loads. */
+		room?: number[];
 	}
-	let { demo, path, label, failed, scheme, preset, width, cycle }: Props = $props();
+	let { demo, path, label, failed, scheme, preset, width, cycle, room = [] }: Props = $props();
 	const box = "iv-stage demo__preview demo__preview--stage";
 </script>
 
@@ -35,7 +37,10 @@
 	class="iv-frame"
 	role="group"
 	aria-label={label}
-	style={width === "fill" ? undefined : `--iv-stage-w:${width}px`}
+	data-waiting={demo || failed ? undefined : ""}
+	style:--iv-stage-w={width === "fill" ? undefined : `${width}px`}
+	style:--iv-room-phone={room[0] ? `${room[0]}px` : undefined}
+	style:--iv-room={room[1] ? `${room[1]}px` : undefined}
 	{@attach subordinate}
 >
 	{#if scheme}
@@ -69,6 +74,9 @@
 		background: var(--ca-surface-sunken);
 		overflow: auto;
 	}
+	.iv-frame[data-waiting] > :global(.iv-stage) {
+		min-height: max(var(--iv-stage-min-h), var(--iv-room-phone, 0px));
+	}
 	.iv-stage__note {
 		margin: 0;
 		color: var(--ca-text-secondary);
@@ -92,6 +100,9 @@
 		}
 		.iv-frame > :global(.iv-stage) {
 			padding: var(--ca-space-8);
+		}
+		.iv-frame[data-waiting] > :global(.iv-stage) {
+			min-height: max(var(--iv-stage-min-h), var(--iv-room, 0px));
 		}
 	}
 </style>
