@@ -3,15 +3,15 @@
   import { sheet } from '../../i18n/groups/sheet.js';
 	import { X } from "@lucide/svelte";
 	import { createIds, createPresence } from "../../primitives/index.js";
-	import { commits, createVelocity } from "../../primitives/gesture.js";
+	import { createVelocity } from "../../primitives/gesture.js";
 	import { modalLayer } from "../Dialog/modal-layer.svelte.js";
-	import type { Snippet } from "svelte";
+	import { type Snippet, tick } from "svelte";
 	import type { HTMLDialogAttributes } from "svelte/elements";
 	import { Spring } from "svelte/motion";
 	import { scrollFocusable } from "../../actions/scroll-focusable.js";
 	import { reducedMotion } from "../../stores/reduced-motion.svelte";
 	import "../Dialog/dialog.css";
-	import { bodyDrag, nearestPoint } from "./drag.js";
+	import { bodyDrag, leaves, nearestPoint } from "./drag.js";
 	import { mediaBelow } from "../Layout/breakpoints.js";
 	import "./sheet.css";
   const t = useMessages(sheet);
@@ -82,8 +82,6 @@
 		...rest
 	}: Props = $props();
 
-	const DISMISS_RATIO = 0.3;
-	const DISMISS_VELOCITY = 0.5; // px/ms
 	/** How far, in ms, a release keeps moving at its speed when it picks a snap point. */
 	const PROJECT_MS = 200;
 
@@ -112,6 +110,9 @@
 		placed = true;
 	});
 
+	// Opened again after a drag took it away.
+	$effect(() => void (open && offset.set(0, { instant: true })));
+
 	const canSwipe = $derived(swipeToDismiss && !reducedMotion.value);
 	/** Single close path (Escape, scrim, close button, swipe): flips `open` and fires `onclose`. */
 	function dismiss() {
@@ -119,6 +120,9 @@
 		open = false;
 		onclose?.();
 	}
+
+	/** The exit starts where the finger let go; a page that keeps the sheet open gets it back at rest. */
+	const leave = () => (dismiss(), void tick().then(() => open && (offset.target = 0)));
 
 	function onDragStart(e: PointerEvent) {
 		// Swipe only applies to the bottom-sheet layout (handle is display:none on desktop).
@@ -159,17 +163,13 @@
 		// Distance comes from the pointer, not `offset.current`: the Spring only advances on the next frame.
 		if (!points) {
 			const h = panel?.getBoundingClientRect().height ?? 0;
-			if (commits(lastY - startY, h * DISMISS_RATIO, velocity.y, DISMISS_VELOCITY)) dismiss();
+			if (leaves(lastY - startY, h, velocity.y)) return leave();
 			offset.target = 0;
 			return;
 		}
 		const want = startH - (lastY - startY);
 		const low = snapAt(0);
-		if (want < low && commits(low - want, low * DISMISS_RATIO, velocity.y, DISMISS_VELOCITY)) {
-			dismiss();
-			offset.target = 0;
-			return;
-		}
+		if (want < low && leaves(low - want, low, velocity.y)) return leave();
 		// Where the release would carry the sheet, then the nearest point to that.
 		snap = nearestPoint(points.map((_, i) => snapAt(i)), want - velocity.y * PROJECT_MS);
 		height.target = snapAt(snap);

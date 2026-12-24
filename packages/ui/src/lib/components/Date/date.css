@@ -403,7 +403,7 @@
     user-select: none;
   }
 
-  .ca-tp__item:hover:not([data-disabled]),
+  .ca-tp__item:hover:not([data-disabled], [data-selected]),
   .ca-tp__item:focus-visible { background: var(--ca-action-hover); }
   .ca-tp__item { --ca-focus-offset: calc(-1 * var(--ca-border-width-focus)); }
   .ca-tp__item[data-disabled] { color: var(--ca-text-disabled); cursor: not-allowed; }

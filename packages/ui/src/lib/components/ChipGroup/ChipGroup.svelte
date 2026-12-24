@@ -228,7 +228,7 @@
       font-size: var(--ca-font-size-caption);
     }
 
-    :global(.ca-chip-group__chip:hover:not([data-disabled])) {
+    :global(.ca-chip-group__chip:hover:not([data-disabled], [data-state='checked'])) {
       border-color: var(--ca-outline-default);
     }
 

@@ -10,6 +10,15 @@ import {
 import { contrast } from "../../src/lib/utils/color.ts";
 import { evalColor } from "../../src/lib/utils/css-color-mix.ts";
 
+const hexOf = (rgb: readonly number[]) =>
+	`#${rgb
+		.map((v) =>
+			Math.round(v * 255)
+				.toString(16)
+				.padStart(2, "0")
+		)
+		.join("")}`;
+
 describe("look: calm", () => {
 	it("is one switch, off unless asked", () => {
 		expect(themeCSS(defineTheme({ look: "calm" }))).toContain("--ca-calm: 100%");
@@ -133,12 +142,6 @@ describe("look: soft, one step per action", () => {
 		}
 	});
 
-	it("focuses a field with a 2px ink line and no halo", () => {
-		const field = rule("[data-ca-field-ring] {");
-		expect(field).toContain("--ca-edge-focus: var(--ca-text-primary)");
-		expect(field).not.toContain("color-mix");
-	});
-
 	it("asks the charts for the brand ramp, and no other look does", () => {
 		expect(soft).toContain("--ca-chart-ramp: brand");
 		expect(themeCSS(defineTheme({ look: "calm" }))).not.toContain("--ca-chart-ramp: brand");
@@ -169,16 +172,31 @@ describe("look: soft, label contrast on its button fills", () => {
 					`color-mix(in oklab, ${text} ${share}%, ${t["--ca-surface-raised"]})`
 				);
 				if (!fill) throw new Error("unreadable fill");
-				const hex = `#${fill.rgb
-					.map((v) =>
-						Math.round(v * 255)
-							.toString(16)
-							.padStart(2, "0")
-					)
-					.join("")}`;
-				expect(contrast(text, hex)).toBeGreaterThanOrEqual(4.5);
+				expect(contrast(text, hexOf(fill.rgb))).toBeGreaterThanOrEqual(4.5);
 			}
 		});
+});
+
+// #2861: the line of a focused field is softer than ink, inside its halo; alone it still marks the focus (WCAG 1.4.11).
+describe("look: soft, the line of a focused field", () => {
+	const share = Number(
+		themeCSS(defineTheme({ look: "soft" })).match(
+			/\[data-ca-field-ring\] \{ --ca-edge-focus: color-mix\(in oklab, var\(--ca-text-primary\) (\d+)%/
+		)?.[1]
+	);
+
+	for (const preset of BUILTIN_PRESETS)
+		for (const scheme of ["light", "dark"] as const)
+			it(`${preset.id} ${scheme}: 3:1 on every surface`, () => {
+				const t = presetTokens(preset)[scheme] as Record<string, string>;
+				for (const surface of ["base", "raised", "overlay"].map((s) => t[`--ca-surface-${s}`])) {
+					const line = evalColor(
+						`color-mix(in oklab, ${t["--ca-text-primary"]} ${share}%, ${surface})`
+					);
+					if (!line) throw new Error("unreadable line");
+					expect(contrast(hexOf(line.rgb), surface)).toBeGreaterThanOrEqual(3);
+				}
+			});
 });
 
 // #2828: an app can already say it wants brand colour on position, which the next major stops assuming.

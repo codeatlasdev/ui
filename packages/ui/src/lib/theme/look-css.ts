@@ -88,7 +88,7 @@ ${OFF}:is(.ca-btn--filled, .ca-btn--destructive, .ca-icon-btn--filled) { backgro
 ${OFF}:is(.ca-btn--glass, .ca-btn--outlined, .ca-icon-btn--glass, .ca-icon-btn--outlined) { background: var(--ca-btn-disabled-bg, color-mix(in oklab, var(--ca-action-disabled-bg) 55%, transparent)); border-color: var(--ca-btn-disabled-border-color, transparent); box-shadow: none; }
 ${OPAQUE} .ca-surface[data-material="auto"]:is([data-elevation="1"], [data-elevation="2"]):not(:is([data-style="flat"] *)) { --ca-surface-shadow: inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 0.07)), 0 1px 2px oklch(0 0 0 / 0.07), 0 10px 28px -12px oklch(0 0 0 / 0.22); }
 :scope { --ca-sheet-shadow: inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 0.1)), 0 32px 80px -16px oklch(0 0 0 / 0.45); }
-[data-ca-field-ring] { --ca-edge-focus: var(--ca-text-primary); --ca-x-field-halo: 0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line); }
+[data-ca-field-ring] { --ca-edge-focus: color-mix(in oklab, var(--ca-text-primary) 70%, transparent); }
 .ca-date__segment:focus, .ca-date__segment[data-placeholder]:focus { background: var(--ca-soft-fill-hover); color: var(--ca-text-primary); box-shadow: inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-text-primary); }
 .ca-seg { background: var(--ca-soft-tone); border-color: transparent; }
 .ca-seg__thumb, .ca-seg[data-stacked] .ca-seg__item[data-state="on"] { background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-seg-brand, 0%), var(--ca-text-primary)); box-shadow: none; }

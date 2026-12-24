@@ -175,7 +175,7 @@
       color: inherit;
       font: inherit;
     }
-    .ca-video__btn:hover:not(:disabled) {
+    .ca-video__btn:hover:not(:disabled, [aria-pressed='true']) {
       background: color-mix(in oklab, var(--ca-video-fg) 18%, transparent);
     }
     .ca-video__btn[aria-pressed='true'] {

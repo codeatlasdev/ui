@@ -33,7 +33,7 @@
     /* The chip and its X take `.ca-hit` (utilities.css): an invisible 24px hit area on a fine pointer (a sm
        chip is drawn 20px, #1056; the X 16px, #1086) and the touch target under a coarse one (#1842, #1817). */
 
-    .ca-chip--interactive:hover {
+    .ca-chip--interactive:hover:not(.ca-chip--selected) {
       background: var(--ca-action-hover);
       color: var(--ca-text-primary);
     }

@@ -26,7 +26,7 @@
 
     .ca-tabs-trigger:active:not([disabled]) { scale: var(--ca-press-scale, 0.96); }
 
-    .ca-tabs-trigger:hover:not([disabled]) {
+    .ca-tabs-trigger:hover:not([disabled], [data-state='active']) {
       color: var(--ca-text-primary);
       background: var(--ca-action-hover);
     }

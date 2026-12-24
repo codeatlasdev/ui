@@ -22,6 +22,12 @@ function areaFor(side: Side, align: Align) {
 	return align === "center" ? side : `${side} ${align === "start" ? span[0] : span[1]}`;
 }
 
+/**
+ * What the browser tries when the layer does not fit: the other side, the other alignment, both. The first one that fits
+ * whole wins, so one list serves every side; with the side alone, a corner of the screen had no try that fits.
+ */
+const TRIES = "flip-block, flip-inline, flip-block flip-inline";
+
 export const OPPOSITE: Record<Side, Side> = {
 	top: "bottom",
 	bottom: "top",
@@ -70,10 +76,7 @@ export function anchorWithCss(node: HTMLElement, anchor: HTMLElement, o: LayerOp
 	node.style.setProperty("position-area", areaFor(side, align));
 	node.style.setProperty("inset", "auto");
 	node.style.setProperty(`margin-${OPPOSITE[side]}`, `${sideOffset}px`);
-	node.style.setProperty(
-		"position-try-fallbacks",
-		flip ? (side === "top" || side === "bottom" ? "flip-block" : "flip-inline") : "none"
-	);
+	node.style.setProperty("position-try-fallbacks", flip ? TRIES : "none");
 	node.style.setProperty("--ca-anchor-width", `${anchor.getBoundingClientRect().width}px`);
 	if (sameWidth) node.style.setProperty("width", "var(--ca-anchor-width)");
 
@@ -95,8 +98,8 @@ export function anchorWithCss(node: HTMLElement, anchor: HTMLElement, o: LayerOp
 		stop() {
 			cancelAnimationFrame(frame);
 			unfollow();
-			if (prevAnchorName) anchor.style.setProperty("anchor-name", prevAnchorName);
-			else anchor.style.removeProperty("anchor-name");
+			// An empty value removes it.
+			anchor.style.setProperty("anchor-name", prevAnchorName);
 			for (const p of [
 				"position-anchor",
 				"position-area",

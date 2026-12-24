@@ -275,7 +275,7 @@
     cursor: pointer;
   }
   .ca-display-options__flip[aria-pressed='true'] { background: var(--ca-action-selected); color: var(--ca-text-primary); }
-  .ca-display-options__flip:hover { background: var(--ca-action-hover); }
+  .ca-display-options__flip:hover:not([aria-pressed='true']) { background: var(--ca-action-hover); }
   .ca-display-options__chips { display: flex; flex-direction: column; gap: var(--ca-space-2); }
   .ca-display-options__chiplist { display: flex; flex-wrap: wrap; gap: var(--ca-space-1); }
   .ca-display-options__chip {

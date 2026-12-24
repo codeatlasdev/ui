@@ -1,5 +1,6 @@
 // The Sheet drag's parts that are not its state: the gesture that starts on the body (#2342) and the snap
 // point a release settles on.
+import { commits } from "../../primitives/gesture.js";
 
 /** Index of the snap height (px) closest to `height`. */
 export function nearestPoint(heights: readonly number[], height: number): number {
@@ -8,6 +9,10 @@ export function nearestPoint(heights: readonly number[], height: number): number
 		if (Math.abs(heights[i] - height) < Math.abs(heights[best] - height)) best = i;
 	return best;
 }
+
+/** Whether a release at `velocity` (px/ms) after `distance` closes a sheet of this height: 30% of it, or a flick. */
+export const leaves = (distance: number, height: number, velocity: number) =>
+	commits(distance, height * 0.3, velocity, 0.5);
 
 export interface BodyDrag {
 	/** Read at each touch: `swipeToDismiss`, reduced motion, the bottom-sheet layout. */

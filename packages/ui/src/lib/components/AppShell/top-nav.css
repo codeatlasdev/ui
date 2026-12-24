@@ -78,7 +78,7 @@
         background var(--ca-paint-fast) var(--ca-ease-standard),
         color      var(--ca-paint-fast) var(--ca-ease-standard);
     }
-    .ca-top-nav__link:hover {
+    .ca-top-nav__link:hover:not(.ca-top-nav__link--active) {
       background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
       color: var(--ca-text-primary);
     }

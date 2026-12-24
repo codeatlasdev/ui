@@ -356,7 +356,7 @@
       transform: scale(calc(1 + (var(--rail-scale, 1) - 1) * min(1, var(--ca-motion-scale, 1))));
     }
 
-    .ca-rail__icon:hover {
+    .ca-rail__icon:hover:not(.ca-rail__icon--active) {
       background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
       color: var(--ca-text-primary);
     }
