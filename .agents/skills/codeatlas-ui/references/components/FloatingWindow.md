@@ -11,6 +11,9 @@ The installed package outranks this file: `get_component("FloatingWindow")` (MCP
 | `title` | `string` |  | Heading of the header and accessible name of the window. |
 | `rect?` | `FloatingRect` |  | `bind:` Position and size in viewport px (bindable). Unset: the bottom-right corner. |
 | `mode?` | `'window' \| 'expanded' \| 'minimized'` | `'window'` | `bind:` |
+| `dock?` | `'snap' \| 'push'` | `'snap'` | `push`: a side dock reserves page space instead of covering it. Default `snap`. |
+| `docked?` | `'left' \| 'right' \| null` | `null` | `bind:` The side it is docked to with `dock="push"` (bindable). |
+| `phone?` | `'window' \| 'sheet'` | `'window'` | `sheet`: on a narrow screen a full screen modal sheet. Default `window`. |
 | `minWidth?` | `number` | `280` | Smallest size a resize reaches, in px. Default 280 by 200. |
 | `minHeight?` | `number` | `200` |  |
 | `onrectchange?` | `(rect: FloatingRect, final: boolean) => void` |  | Every change of `rect`; `final` once a gesture or a key press settles. |
@@ -23,10 +26,16 @@ Also accepts: `Omit<HTMLDialogAttributes, 'children' \| 'open' \| 'title' \| 'cl
 
 Forwards other attributes to `<dialog>`.
 
-Parts: `ca-floating` `ca-floating__body` `ca-floating__header` `ca-floating__preview` `ca-floating__title`
+Parts: `ca-floating` `ca-floating__body` `ca-floating__grab` `ca-floating__header` `ca-floating__preview` `ca-floating__title`
 
 Internal (may change in any release): `ca-x-floating-edge`
 
 Variables: `--ca-floating-h` `--ca-floating-w` `--ca-floating-x` `--ca-floating-y`
 
-Data attributes: `data-edge` (`e` `n` `ne` `nw` `s` `se` `sw` `w`), `data-mode` (`expanded` `minimized`)
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-app-top`: `0px`, top of `dialog.ca-floating[data-mode="sheet"]`
+- `--ca-dock-left`: `0px`, padding-inline of `:root`
+- `--ca-dock-right`: `0px`, padding-inline of `:root`
+
+Data attributes: `data-docked`, `data-edge` (`e` `n` `ne` `nw` `s` `se` `sw` `w`), `data-mode` (`expanded` `minimized` `sheet`)

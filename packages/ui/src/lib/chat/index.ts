@@ -1,9 +1,6 @@
 // `@codeatlasdev/ui/chat`: a chat on the AG-UI protocol. The runtime is headless and safe on the server; the
-// views only read it and call it. The building blocks of the root entry are re-exported here.
-export { default as ApprovalCard } from "../components/Chat/ApprovalCard.svelte";
-export { default as ChatError } from "../components/Chat/ChatError.svelte";
+// views only read it and call it. Their building blocks (`MessageComposer`, `ApprovalCard`, `ChatError`) come from the root.
 export type { PromptSuggestion } from "../components/Chat/chat.js";
-export { default as MessageComposer } from "../components/Chat/MessageComposer.svelte";
 export { default as AgentChat } from "./AgentChat.svelte";
 export { default as AgentWindow } from "./AgentWindow.svelte";
 export { default as AskAgent } from "./AskAgent.svelte";

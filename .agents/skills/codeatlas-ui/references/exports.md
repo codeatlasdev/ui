@@ -28,6 +28,8 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [canvas-layout](./exports/canvas-layout.md) | `@codeatlasdev/ui/canvas/layout` | `countCrossings` `dagreLayout` `elkLayout` `layeredLayout` `runLayout` `serveLayout` `workerLayout` | 9 |
 | [canvas-yjs](./exports/canvas-yjs.md) | `@codeatlasdev/ui/canvas/yjs` | `presence` `yCanvas` | 3 |
 | [charts](./exports/charts.md) | `@codeatlasdev/ui/charts` | `assignChartColors` `chartPalette` `chartScale` `moneyAxis` | 21 |
+| [chat](./exports/chat.md) | `@codeatlasdev/ui/chat` | `askContext` `createAgentChat` `defineChatTool` `failureFrom` `localChatHistory` `openAgent` `stateField` `toolTitle` `toTurns` | 40 |
+| [chat-testing](./exports/chat-testing.md) | `@codeatlasdev/ui/chat/testing` | `activity` `callTool` `custom` `drop` `emit` `fail` `hold` `interrupt` `mockAgent` `reason` `say` `state` `stepsFor` `wait` | 3 |
 | [commerce](./exports/commerce.md) | `@codeatlasdev/ui/commerce` | `currentTier` `shippingProgress` `snapQty` `stepQty` `tierRanges` | 3 |
 | [consent](./exports/consent.md) | `@codeatlasdev/ui/consent` | `highestRisk` `hostOf` | 2 |
 | [content](./exports/content.md) | `@codeatlasdev/ui/content` | `BlockConflictError` `blockText` `contentBlocks` `createBlockDraft` `defineBlocks` `diffBlocks` `duplicateBlock` `emptyValue` `inlineText` `insertBlock` `moveBlock` `newBlockId` `removeBlock` `renderBlocksToPdf` | 15 |

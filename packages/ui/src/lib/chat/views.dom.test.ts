@@ -4,6 +4,7 @@ import {
 	byRole,
 	checkA11y,
 	click,
+	queryByRole,
 	render,
 } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
 import AgentChat from "./AgentChat.svelte";
@@ -75,7 +76,8 @@ describe("AgentChat", () => {
 		expect(await checkA11y(container)).toHaveNoViolations();
 		await click(byRole(container, "button", { name: "Approve", exact: true }));
 		await until(() => container.textContent?.includes("Refunded."));
-		expect(byRole(container, "button", { name: "Undo: Refund" })).toBeDefined();
+		// The offer is a part loaded on first use.
+		await until(() => queryByRole(container, "button", { name: "Undo: Refund" }));
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 

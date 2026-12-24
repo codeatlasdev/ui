@@ -1,5 +1,5 @@
 Use @codeatlasdev/ui demo #5099 "A conversation" (display/ai-chat).
-What it shows: A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word. When to use: A chat with a model that acts for the person and has to show what it did and ask first.
+What it shows: A support assistant at work: it shows its reasoning and the tools it ran, cites its source, asks before it refunds, and answers the next question word by word. When to use: The parts by hand. A whole AI chat: AgentChat of @codeatlasdev/ui/chat, recipe ai-assistant-chat.
 Spec:
 - `ApprovalCard` holds the refund: Approve runs it, Deny leaves everything as it was
 - `Reasoning`, `ToolTrace` and `Sources` fold what the person does not need to read
