@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { readFileSync } from "node:fs";
 import { House } from "@lucide/svelte";
 import { render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
@@ -93,6 +93,27 @@ describe("BottomNav and the on-screen keyboard (#2316)", () => {
 		await resize({ visual: 500 });
 		await until(keyboard);
 		expect(hidden(nav)).toBe(true);
+	});
+
+	it("puts the page back where the tap found it, not where the browser had moved it (Android)", async () => {
+		const { input, nav } = setup();
+		await frame();
+		const at = (y: number) =>
+			Object.defineProperty(window, "scrollY", { value: y, configurable: true });
+		const scroll = spyOn(window, "scrollTo").mockImplementation(() => {});
+		at(548);
+		input.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+		input.focus();
+		at(468);
+		await resize({ layout: 500, visual: 500 });
+		await until(() => hidden(nav));
+		await import("../../actions/page-return.js");
+		await frame();
+		await resize({ layout: 800, visual: 800 });
+		const tops = scroll.mock.calls.map(([o]) => (o as ScrollToOptions).top);
+		scroll.mockRestore();
+		at(0);
+		expect(tops[0]).toBe(548);
 	});
 
 	it("ignores a height drop with no field focused", async () => {

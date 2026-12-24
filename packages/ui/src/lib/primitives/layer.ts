@@ -264,7 +264,7 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 	let acquireModal: (() => void) | undefined;
 	let releaseModal: (() => void) | undefined;
 
-	/** A press that dismisses starts on the scrim too: a drag from the panel onto it does not. */
+	/** A press that dismisses starts on the scrim too: a drag from the panel does not, nor a double tap on the opener (#2877). */
 	let downOnScrim = false;
 	const entry: Entry = {
 		node: el,
@@ -351,9 +351,9 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 		// close() the element and skip the exit animation, and reporting it too would dismiss twice.
 		const onCancel = (e: Event) => e.preventDefault();
 		const onClick = (e: MouseEvent) => {
-			const hit = downOnScrim && onScrim(dialog, e);
+			if (downOnScrim && e.detail < 2 && options.outside !== false && onScrim(dialog, e))
+				options.onDismiss?.("outside");
 			downOnScrim = false;
-			if (hit && options.outside !== false) options.onDismiss?.("outside");
 		};
 		dialog.addEventListener("cancel", onCancel);
 		dialog.addEventListener("click", onClick);

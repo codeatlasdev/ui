@@ -53,9 +53,9 @@ describe("Escape while a modal is open", () => {
 
 // A list closed by the press was off the stack by the click, which then closed the sheet under it (#2872).
 describe("a press on the scrim", () => {
-	const press = (el: HTMLElement) => {
+	const press = (el: HTMLElement, detail = 1) => {
 		for (const type of ["pointerdown", "click"])
-			el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5 }));
+			el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5, detail }));
 	};
 	const sheet = () => {
 		const dialog = document.createElement("dialog");
@@ -78,5 +78,15 @@ describe("a press on the scrim", () => {
 		expect([closed, modal()]).toEqual([1, 0]);
 		press(dialog);
 		expect([closed, modal()]).toEqual([1, 1]);
+	});
+
+	// The second tap on the button that opened it lands on the scrim (#2877). The browser counts it: `detail` is 2.
+	it("does not close the layer when it is the second half of a double tap", () => {
+		const dialog = sheet();
+		const modal = layer(dialog, "modal");
+		press(dialog, 2);
+		expect(modal()).toBe(0);
+		press(dialog);
+		expect(modal()).toBe(1);
 	});
 });

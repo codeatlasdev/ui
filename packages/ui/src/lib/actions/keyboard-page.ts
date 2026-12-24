@@ -47,7 +47,7 @@ const inside = () => {
  * Brings the focused field of the page over an iPhone's keyboard (#2872). The page gets the height the keyboard covers as
  * room to scroll into, until it closes. A field inside a modal layer is the layer's.
  */
-export function raise(): void {
+export function follow(_from?: number): void {
 	const vv = window.visualViewport;
 	const field = document.activeElement;
 	// Android shortens the page itself.
