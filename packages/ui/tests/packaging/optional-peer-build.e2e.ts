@@ -55,7 +55,6 @@ describe.skipIf(!built)("an entry whose optional peer is not installed", () => {
 		["charts", `import { LineChart } from "@codeatlasdev/ui/charts";`, "echarts"],
 		["table", `import { DataTable } from "@codeatlasdev/ui/table";`, "@tanstack/svelte-table"],
 		["code", `import { CodeSnippet } from "@codeatlasdev/ui/code";`, "shiki"],
-		["markdown", `import { Markdown } from "@codeatlasdev/ui/markdown";`, "shiki"],
 		["testing", `import { expectNoA11yViolations } from "@codeatlasdev/ui/testing";`, "axe-core"],
 	] as const;
 

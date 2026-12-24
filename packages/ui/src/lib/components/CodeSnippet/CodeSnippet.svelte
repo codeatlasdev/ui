@@ -7,6 +7,7 @@
   import { copyToClipboard } from '../../utils/index.js';
   import { announce } from '../../utils/announce.js';
   import { highlight } from '../../utils/highlighter.js';
+  import { devWarn } from '../../utils/dev-warn.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   const t = useMessages(codeSnippet);
 
@@ -35,9 +36,13 @@
   $effect(() => {
     const lang = language;
     const src = code;
-    highlight(src, lang).then((html) => {
-      // A newer `code` or `language` may have started while this one loaded: keep the last request's result.
+    // A newer `code` or `language` may have started while this one loaded: keep the last request's result.
+    const done = (html: string | null) => {
       if (src === code && lang === language) highlightedHtml = html;
+    };
+    highlight(src, lang).then(done, () => {
+      devWarn('code-snippet-shiki', 'Code shows as plain text: `shiki` did not load. Install it: bun add shiki');
+      done(null);
     });
   });
 

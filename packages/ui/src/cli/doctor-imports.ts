@@ -11,6 +11,7 @@ export function optionalPeerFindings(files: string[], root: string): Finding[] {
 	const out: Finding[] = [];
 	const has = peerChecker(root);
 	const icons = has("@lucide/svelte");
+	const shiki = has("shiki");
 	for (const file of files.filter((f) => /\.(svelte|ts|js|astro)$/.test(f))) {
 		const src = readFileSync(file, "utf8");
 		const icon = icons && /from\s+["']@lucide\/svelte[/"']/.exec(src);
@@ -22,6 +23,16 @@ export function optionalPeerFindings(files: string[], root: string): Finding[] {
 				fix: icons.fix,
 				file: relPosix(root, file),
 				line: lineOf(src, icon.index),
+			});
+		const md = shiki && /from\s+["']@codeatlasdev\/ui\/(markdown|chat)["']/.exec(src);
+		if (md)
+			out.push({
+				id: "optional-peer",
+				level: "warn",
+				message: `/${md[1]} shows code blocks as plain text: highlighting needs shiki`,
+				fix: shiki.fix,
+				file: relPosix(root, file),
+				line: lineOf(src, md.index),
 			});
 		for (const need of OPTIONAL_PEERS) {
 			const lacks = has(need.peer);

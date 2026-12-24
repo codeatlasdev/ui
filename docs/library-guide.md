@@ -398,7 +398,6 @@ Charts, DataTable and CodeSnippet are NOT in the root import. Each subpath requi
 | `@codeatlasdev/ui/charts` | `echarts` |
 | `@codeatlasdev/ui/table` | `@tanstack/svelte-table` |
 | `@codeatlasdev/ui/code` | `shiki` |
-| `@codeatlasdev/ui/markdown` | `shiki` (code blocks) |
 | `@codeatlasdev/ui/forms` | none (Brazilian masks, `MoneyInput`, ready-made fields) |
 | `@codeatlasdev/ui/canvas` | none (`Canvas`, `Background`, `Controls`, `Minimap`, `CanvasPanel`, camera, R-tree, history, routing, JSON Canvas) |
 | `@codeatlasdev/ui/canvas/flow` | none (`FlowEditor`, `defineBlocks`) |

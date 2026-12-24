@@ -131,6 +131,11 @@ describe("doctor", () => {
 			"src/a.svelte:2 bun add shiki",
 			"src/b.ts:1 bun add axe-core",
 		]);
+		// `/markdown` builds without shiki (#2428): a note, not an error.
+		expect(peers.find((f) => f.line === 2)).toMatchObject({
+			level: "warn",
+			message: expect.stringContaining("plain text"),
+		});
 	});
 
 	it("asks for the install when the peer is listed in package.json but not in node_modules (#1633)", () => {
