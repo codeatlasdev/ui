@@ -5,8 +5,7 @@
    * Internal: `BlockRenderer` uses it.
    */
   import { useOrigin } from '../markdown/origin.svelte.js';
-  import { parseInline } from '../markdown/parse.js';
-  import type { Inline } from '../markdown/parse.js';
+  import { type Inline, parseInline } from '../markdown/inline.js';
   import { isExternalHref } from '../markdown/safe.js';
 
   interface Props {

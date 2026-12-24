@@ -143,3 +143,23 @@ describe("CI budget forgives a stalled install, not a slow one (#1570)", () => {
 		expect(steps[at + 1]?.run).toContain("CI_INSTALL_S=");
 	});
 });
+
+// The publish job holds the publish token: nothing it runs may move under the repository.
+describe("workflows run only pinned code", () => {
+	const github = join(import.meta.dir, "../../../../.github");
+	const files = [...new Bun.Glob("{workflows,actions}/**/*.{yml,yaml}").scanSync(github)];
+	const text = files.map((f) => readFileSync(join(github, f), "utf8")).join("\n");
+
+	it("pins every action to a commit, with its version in a comment", () => {
+		const loose = [...text.matchAll(/^\s*(?:- )?uses:\s*(.+)$/gm)]
+			.map((m) => m[1] as string)
+			.filter((u) => !u.startsWith("./") && !/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(u));
+		expect(files.length).toBeGreaterThan(3);
+		expect(loose).toEqual([]);
+	});
+
+	it("installs global npm packages at an exact version", () => {
+		const installs = [...text.matchAll(/npm (?:i|install) (?:-g|--global) (\S+)/g)];
+		expect(installs.map((m) => m[1]).filter((p) => !/@\d+\.\d+\.\d+$/.test(p ?? ""))).toEqual([]);
+	});
+});

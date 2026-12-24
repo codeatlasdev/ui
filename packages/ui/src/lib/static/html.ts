@@ -1,4 +1,5 @@
 import { escapeHtml } from "../utils/html.js";
+import { linkUrl } from "../utils/safe-url.js";
 
 // ─── Helpers of the static blocks: escaping, URLs, images, links ──────────────────────────────────────────
 // Every block returns an HTML string. Text is escaped; markup is opt-in with `raw()`.
@@ -13,11 +14,8 @@ export const raw = (html: string): { html: string } => ({ html });
 export const rich = (v: Rich | undefined): string =>
 	v === undefined ? "" : typeof v === "string" ? escapeHtml(v) : v.html;
 
-/** An `href` or `src`: relative, `#`, `http(s)`, `mailto` and `tel` pass; `javascript:` and the rest become `#`. */
-export function safeUrl(url: string): string {
-	const u = url.trim();
-	return /^(?:[a-z][a-z0-9+.-]*:)/i.test(u) && !/^(?:https?|mailto|tel):/i.test(u) ? "#" : u;
-}
+/** An `href`, `src` or `action`: written as given (trimmed), except one that runs script, which becomes `#`. */
+export const safeUrl = (url: string): string => linkUrl(url.trim()) ?? "#";
 
 type AttrValue = string | number | boolean | undefined;
 
@@ -25,7 +23,8 @@ type AttrValue = string | number | boolean | undefined;
 export function attrs(o: Record<string, AttrValue>): string {
 	let out = "";
 	for (const [k, v] of Object.entries(o)) {
-		if (v === undefined || v === false) continue;
+		// A name that is not one attribute name (a key of `attrs` built from data) is left out.
+		if (v === undefined || v === false || /[\s"'<>/=]/.test(k)) continue;
 		out += v === true ? ` ${k}` : ` ${k}="${escapeHtml(String(v))}"`;
 	}
 	return out;
@@ -33,10 +32,11 @@ export function attrs(o: Record<string, AttrValue>): string {
 
 /** `<tag class="…" …>inner</tag>`; `inner` is HTML already. */
 export const el = (tag: string, cls: string, a: Record<string, AttrValue>, inner = ""): string =>
-	`<${tag} class="${cls}"${attrs(a)}>${inner}</${tag}>`;
+	`<${tag} class="${escapeHtml(cls)}"${attrs(a)}>${inner}</${tag}>`;
 
 export interface StaticLink {
 	label: string;
+	/** Written as given, except a URL that runs script (`javascript:`, `vbscript:`, `data:text/html`): it becomes `#`. */
 	href: string;
 	/** Opens in a new tab with `rel="noopener noreferrer"`, and says so to a screen reader. */
 	external?: boolean;
@@ -88,7 +88,7 @@ export const linkInner = (l: StaticLink, iconOnly = false): string =>
 
 /** `<a>` of a link; `cls` is its class, `newTab` the words added for an external one. */
 export function anchor(l: StaticLink, cls: string, newTab: string, inner?: string): string {
-	return `<a class="${cls}"${attrs({
+	return `<a class="${escapeHtml(cls)}"${attrs({
 		href: safeUrl(l.href),
 		"aria-current": l.current ? "page" : undefined,
 		hreflang: l.hreflang,

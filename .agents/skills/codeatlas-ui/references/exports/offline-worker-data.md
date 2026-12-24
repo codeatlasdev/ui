@@ -7,7 +7,7 @@ Functions, stores, constants and types this import path exports besides componen
 
 `import { createDataCache } from "@codeatlasdev/ui/offline/worker-data"`
 
-Serves same-origin GET requests whose path matches `match` from the network first, and the last good answer when the network fails, so an installed app shows what it last saw while offline. Error answers are never kept. The cache is the user's: a sign-out (`CLEAR_USER_CACHES`) deletes it. Call it after `createAppServiceWorker`.
+Serves same-origin GET requests whose path matches `match` from the network first, and the last good answer when the network fails, so an installed app shows what it last saw while offline. Only a plain 200 is kept, never one with `Vary: *` or a redirect to another origin; `private` and `no-store` answers of the paths you list are kept, since that is what user data carries. The cache has no per-person key: send `CLEAR_USER_CACHES` on sign-out and on sign-in, or the next person reads it offline. A worker cannot see `Set-Cookie`: keep the paths that set one out of `match`. Call it after `createAppServiceWorker`.
 
 ```ts
 function createDataCache(options: DataCacheOptions): void
@@ -17,7 +17,7 @@ function createDataCache(options: DataCacheOptions): void
 
 `import { DATA_CACHE } from "@codeatlasdev/ui/offline/worker-data"`
 
-Cache of the answers: no `ca-` prefix, so `CLEAR_USER_CACHES` deletes it with the user's other caches.
+Cache of the answers: `CLEAR_USER_CACHES` deletes it with the user's other caches.
 
 ```ts
 const DATA_CACHE: "app-data"

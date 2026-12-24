@@ -1,3 +1,4 @@
+import { trimEndRun } from "../utils/trim.js";
 // ─── AEO: per-section llms.txt, Markdown twins and their discovery link ──────
 // `@codeatlasdev/ui/seo/aeo`. Pure and framework-free: `caAeo()` (`@codeatlasdev/ui/astro`) wires it
 // into an Astro site; any server can call `aeoHandle`. Built on `llmsTxt` and `markdownNegotiation`.
@@ -29,7 +30,7 @@ const SLUG = /^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$/;
 
 /** `{ "/llms.txt": site index, "/<slug>/llms.txt": one file per section }`. The site file links to the sections' files. */
 export function llmsFiles(i: AeoLlmsInput): Record<string, string> {
-	const site = (i.site ?? "").replace(/\/+$/, "");
+	const site = trimEndRun(i.site ?? "", /\//);
 	const files: Record<string, string> = {};
 	for (const s of i.sections) {
 		if (!SLUG.test(s.slug) || s.slug.split("/").some((p) => p === "." || p === ".."))
@@ -64,7 +65,7 @@ export function llmsFiles(i: AeoLlmsInput): Record<string, string> {
 
 /** Where a page's Markdown twin lives: `/` is `/index.md`, `/a/b/` is `/a/b.md`. */
 export function markdownTwinHref(pathname: string): string {
-	const p = pathname.replace(/\/+$/, "");
+	const p = trimEndRun(pathname, /\//);
 	return `${p || "/index"}.md`;
 }
 
@@ -95,7 +96,7 @@ export function aeoHandle(
 ): (ctx: Ctx, next: () => Promise<Response>) => Promise<Response> {
 	const files = o.llms ? llmsFiles(o.llms) : {};
 	const twins = o.twins ?? {};
-	const key = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
+	const key = (pathname: string) => trimEndRun(pathname, /\//) || "/";
 	const negotiate = markdownNegotiation({ markdown: (p) => twins[key(p)] }) as unknown as (a: {
 		event: Ctx;
 		resolve: () => Promise<Response>;

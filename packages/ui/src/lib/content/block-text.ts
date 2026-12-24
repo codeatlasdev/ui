@@ -1,6 +1,6 @@
 // ─── The text a reader gets from blocks ────────────────────────────────────────
 
-import { type Inline, parseInline } from "../markdown/parse.js";
+import { type Inline, parseInline } from "../markdown/inline.js";
 import { type Block, type BlockDef, type BlockSet, type Field, MAX_DEPTH } from "./blocks.js";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -66,7 +66,9 @@ function fieldText(
 		case "blocks":
 			if (depth < MAX_DEPTH)
 				for (const b of each(value) as Block[])
-					for (const [name, f] of Object.entries(schema[b?.type]?.fields ?? {}))
+					for (const [name, f] of Object.entries(
+						(b && Object.hasOwn(schema, b.type) && schema[b.type]?.fields) || {}
+					))
 						fieldText(f, b[name], out, schema, depth + 1);
 	}
 }
@@ -80,11 +82,12 @@ export function blockText(
 	set: Pick<BlockSet<Readonly<Record<string, BlockDef>>>, "schema">,
 	labels?: BlockLabels
 ): string[] {
-	const def = set.schema[block.type];
+	const def = Object.hasOwn(set.schema, block.type) ? set.schema[block.type] : undefined;
 	if (!def) return [];
 	const out: string[] = [];
 	if (block.type === "callout" && labels) {
-		const label = labels.callout[str(block.tone)];
+		const tone = str(block.tone);
+		const label = Object.hasOwn(labels.callout, tone) ? labels.callout[tone] : "";
 		if (label) out.push(label);
 	}
 	for (const [name, f] of Object.entries(def.fields)) fieldText(f, block[name], out, set.schema, 0);

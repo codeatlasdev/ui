@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import './notification-status.css';
   import NotificationStatus from './NotificationStatus.svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -21,7 +22,7 @@
     time?: string;
     read?: boolean;
     variant?: 'default' | 'info' | 'success' | 'warning' | 'error';
-    /** Link target. The row becomes an `<a>`; a separate "mark as read" button replaces the row-as-action. */
+    /** Link target (a URL that runs script is dropped). The row becomes an `<a>`; a separate "mark as read" button replaces the row-as-action. */
     href?: string;
     /** Leading icon (a lucide component) shown in place of the unread dot, tinted by `variant`. */
     icon?: Component<{ size?: number; 'stroke-width'?: number; 'aria-hidden'?: 'true' }>;
@@ -136,7 +137,6 @@
   const triggerAttrs = $derived(
     makeTrigger({ id: `${id}-trigger`, popup: 'dialog', open, controls: `${id}-panel`, onToggle: () => setOpen(!open), onKeydown: (e) => open && tabIntoPopup(e, panel) })
   );
-
   function close(restoreFocus: boolean) {
     setOpen(false);
     if (restoreFocus) anchor?.focus({ preventScroll: true });
@@ -224,7 +224,7 @@
                   </div>
                 {/snippet}
                 {#if n.href}
-                  <a class="ca-notif-item__btn" href={n.href}>{@render content()}</a>
+                  <a class="ca-notif-item__btn" href={linkUrl(n.href)}>{@render content()}</a>
                   {#if !n.read && onRead}
                     <button
                       type="button"

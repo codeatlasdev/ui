@@ -58,7 +58,7 @@ export function useReferenceLines() {
 					[key(l)]: l.value,
 					lineStyle: {
 						type: l.dashed ? "dashed" : "solid",
-						...(l.tone ? { color: tones[l.tone] } : {}),
+						...(l.tone && Object.hasOwn(tones, l.tone) ? { color: tones[l.tone] } : {}),
 					},
 					label: {
 						position: "insideEndTop",

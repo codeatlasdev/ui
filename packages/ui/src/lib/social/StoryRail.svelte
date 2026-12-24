@@ -65,8 +65,9 @@
         <span class="ca-story-rail__name">{item.name}</span>
         {#if item.badge}<span class="ca-story-rail__badge">{item.badge}</span>{/if}
         {#if !item.ring}
+          {@const words = t().stories}
           <span class="ca-sr-only">
-            {#if item.tone && !item.badge}{t().stories[item.tone]}{' '}{/if}{item.seen ? t().stories.seen : t().stories.unseen}
+            {!item.badge && Object.hasOwn(words, item.tone!) ? `${words[item.tone!]} ` : ''}{item.seen ? words.seen : words.unseen}
           </span>
         {/if}
       </svelte:element>

@@ -90,10 +90,10 @@
   const depth = getContext<number>('ca-block-editor') ?? 0; // over 0: a `blocks` field, this component again, with no problem list
   const inner = depth > 0;
   setContext('ca-block-editor', depth + 1);
-
   const humanize = (key: string) => key.replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const defOf = (type: string) => (Object.hasOwn(set.schema, type) ? set.schema[type] : undefined);
   const typeName = (type: string) =>
-    typeLabel?.(type) ?? (t().content.types as Record<string, string>)[type] ?? set.schema[type]?.label ?? humanize(type);
+    typeLabel?.(type) ?? (Object.hasOwn(t().content.types, type) ? (t().content.types as Record<string, string>)[type] : undefined) ?? defOf(type)?.label ?? humanize(type);
   const fieldName = (name: string, field: Field) =>
     fieldLabel?.(name, field) ?? field.label ?? (t().content.fields as Record<string, string>)[name] ?? humanize(name);
   const optionName = (name: string, option: string) =>
@@ -130,7 +130,7 @@
   function update(b: Block, key: string, value: unknown) {
     const next: Block = { ...b, [key]: value };
     // A grid keeps the column count of the strings field it follows (a table's header).
-    for (const [k, f] of Object.entries(set.schema[b.type]?.fields ?? {})) {
+    for (const [k, f] of Object.entries(defOf(b.type)?.fields ?? {})) {
       if (f.kind === 'grid' && f.columnsFrom === key && Array.isArray(value)) {
         const cols = value.length;
         next[k] = (Array.isArray(b[k]) ? (b[k] as unknown[]) : []).map((r) =>
@@ -252,7 +252,7 @@
       {#if !inner}<p class="ca-block-editor__hint">{t().content.moveHint}</p>{/if}
       <SortableList items={blocks} getId={(b) => b.id} getLabel={nameOfBlock} onreorder={reorder} label={t().content.blocks}>
         {#snippet item(b, state)}
-          {@const def = set.schema[b.type]}
+          {@const def = defOf(b.type)}
           {@const errors = errorsOf(b.id)}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="ca-block-editor__block" data-block-id={b.id} data-block-type={b.type} onkeydown={(e) => onkeydown(e, b, state.index)}>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { safeColor } from '../../utils/safe-color.js';
   import { Pipette } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import TextField from '../TextField/TextField.svelte';
@@ -121,7 +122,6 @@
   $effect(() => {
     eyeDropper = (window as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper ?? null;
   });
-
   async function sample() {
     if (!eyeDropper) return;
     try {
@@ -135,7 +135,7 @@
 </script>
 
 {#snippet swatch()}
-  <span class="ca-color-field__swatch" style="--ca-color-field-fill:{parsed?.css ?? value}"></span>
+  <span class="ca-color-field__swatch" style="--ca-color-field-fill:{parsed?.css ?? safeColor(value, 'ColorField')}"></span>
 {/snippet}
 
 {#snippet sampler()}

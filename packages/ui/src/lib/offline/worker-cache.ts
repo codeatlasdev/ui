@@ -36,23 +36,41 @@ export interface WorkerScope {
 	addEventListener(type: string, listener: (event: never) => void): void;
 }
 
-/** Keeps a good `response` in the cache `name`, which never holds more than `max` entries (the oldest go first). */
+/** Sign-outs so far: an answer asked for before one is not kept after it, which would fill the cache again. */
+let signOuts = 0;
+export const signOut = (): void => void signOuts++;
+
+/** An answer meant for one person, or that the server says never to store. A static file is neither. */
+const isPersonal = (response: Response) =>
+	/(?:^|,)\s*(?:private|no-store)\b/i.test(response.headers.get("cache-control") ?? "") ||
+	/cookie|authorization/i.test(response.headers.get("vary") ?? "");
+
+/**
+ * Keeps a `response` in the cache `name`, which never holds more than `max` entries (the oldest go first). Only
+ * a plain 200 of this origin is kept: never `Vary: *`, or an answer a sign-out overtook (`asked`). A worker
+ * cannot see `Set-Cookie`: the server says `private` or `no-store` with such an answer.
+ */
 async function keep(
 	worker: WorkerScope,
 	name: string,
 	max: number,
 	request: WorkerRequest,
-	response: Response
+	response: Response,
+	asked: number
 ): Promise<void> {
-	if (!response.ok) return;
+	const { status, headers, redirected } = response;
+	if (status !== 200 || headers.get("vary")?.includes("*")) return;
+	if (redirected && new URL(response.url).origin !== worker.location.origin) return;
 	const cache = await worker.caches.open(name);
+	// Checked after the last wait: a sign-out from here on deletes the cache with the entry in it.
+	if (asked !== signOuts) return;
 	await cache.put(request, response.clone());
 	const keys = await cache.keys();
 	// `keys()` is in insertion order: the front is the oldest.
 	for (const key of keys.slice(0, Math.max(0, keys.length - max))) await cache.delete(key);
 }
 
-/** Static files: any cache first, else the network, kept in `name`. */
+/** Static files: any cache first, else the network, kept in `name` unless it is one person's. */
 export async function cacheFirst(
 	worker: WorkerScope,
 	name: string,
@@ -61,8 +79,9 @@ export async function cacheFirst(
 ): Promise<Response> {
 	const hit = await worker.caches.match(request);
 	if (hit) return hit;
+	const asked = signOuts;
 	const response = await worker.fetch(request);
-	await keep(worker, name, max, request, response);
+	if (!isPersonal(response)) await keep(worker, name, max, request, response, asked);
 	return response;
 }
 
@@ -73,9 +92,10 @@ export async function networkFirst(
 	max: number,
 	request: WorkerRequest
 ): Promise<Response> {
+	const asked = signOuts;
 	try {
 		const response = await worker.fetch(request);
-		await keep(worker, name, max, request, response);
+		await keep(worker, name, max, request, response, asked);
 		return response;
 	} catch {
 		return (await worker.caches.match(request, { cacheName: name })) ?? Response.error();

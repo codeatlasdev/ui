@@ -56,6 +56,8 @@ const HEAD_CHECKS = [
 	},
 ];
 const warned = new Set<number>();
+/** The init script already in the page: the tag, not the text (a comment or an article can mention its id). */
+const INJECTED = new RegExp(`<script\\b[^>]*\\sid=["']${CA_THEME_MARKER}["']`);
 const SCRIPT_NONCE = /<script\b[^>]*?\snonce="([A-Za-z0-9+/_=-]+)"/;
 
 /**
@@ -99,7 +101,7 @@ export function caThemeHandle(
 					page = page.replace(SHELL_SCRIPT_TAG, `<script nonce="${nonce}" data-ca-shell-script`);
 
 				const finish = (page: string) =>
-					page.includes(CA_THEME_MARKER)
+					INJECTED.test(page)
 						? page
 						: headFirst(
 								page,

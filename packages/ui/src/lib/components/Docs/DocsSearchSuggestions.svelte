@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   /** The places a search with no result offers. A modified click stays the browser's. */
   interface Props {
     suggestions: { label: string; href: string }[];
@@ -16,7 +17,7 @@
 {#if suggestions.length}
   <ul>
     {#each suggestions as s (s.href)}
-      <li><a href={s.href} onclick={(e) => pick(e, s.href)}>{s.label}</a></li>
+      <li><a href={linkUrl(s.href)} onclick={(e) => pick(e, s.href)}>{s.label}</a></li>
     {/each}
   </ul>
 {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import { getContext } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
@@ -52,7 +53,7 @@
 {#snippet anchor()}
   <a
     {...rest}
-    {href}
+    href={linkUrl(href)}
     class="ca-navmenu__link {className}"
     aria-current={current ? 'page' : undefined}
     data-ca-navmenu-item={inPanel ? undefined : ''}

@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import { linkUrl } from "../../utils/safe-url.js";
   import { chain } from '../../utils/chain.js';
 	import type { HTMLDialogAttributes } from 'svelte/elements';
 	import { ChevronLeft, ChevronRight, Download, X } from "@lucide/svelte";
@@ -112,7 +113,6 @@
 		const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === "rtl";
 		go(at + (dx < 0 ? 1 : -1) * (rtl ? -1 : 1));
 	}
-
 	const uid = $props.id();
 	const ids = createIds(uid);
 	const presence = createPresence(() => open);
@@ -207,7 +207,7 @@
 				{:else}
 					<a
 						class="ca-lightbox__action"
-						href={item.download ?? item.src}
+						href={linkUrl(item.download ?? item.src)}
 						download
 						aria-label={t().lightbox.download}
 					>

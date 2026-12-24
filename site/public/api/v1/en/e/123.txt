@@ -9,7 +9,7 @@ Spec:
 - `<DataTable {columns} {data} />` has no other props
 - `--ca-datatable-font-size` on `.wrap` sets the body text size
 Tags: data-table, columns, column-helper, tanstack, table, basic
-Needs: @codeatlasdev/ui@5.2.0 + @tanstack/svelte-table
+Needs: @codeatlasdev/ui@5.2.1 + @tanstack/svelte-table
 Components: StatusChip, UserCell, DataTable
 Live demo: https://ui.codeatlas.com.br/docs/display/data-table#simple-mode
 

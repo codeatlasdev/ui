@@ -52,15 +52,17 @@ describe("audit --setup (#2664)", () => {
 		expect(log).toContain("auditing / [settings]");
 	});
 
-	it("is the same field in audit_screen", async () => {
+	// It imports a module, and an agent that read a hostile page can be told to ask for one.
+	it("is refused by audit_screen, before anything is imported or opened", async () => {
 		const cwd = project();
 		const calls: string[] = [];
 		const r = await auditScreen(
 			{ url: "http://x.test/", setup: "audit.setup.mjs", viewports: [390], schemes: ["light"] },
 			{ cwd, launch: fake(calls), out: join(cwd, "out") }
 		);
-		expect(r.text).toContain("settings");
-		expect(calls[0]).toBe("init");
+		expect(r.isError).toBe(true);
+		expect(r.text).toContain("codeatlas-ui audit --setup");
+		expect(calls).toEqual([]);
 	});
 
 	it("names the shape a setup file must have", async () => {

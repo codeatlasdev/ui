@@ -360,7 +360,7 @@
   /** A row's actions without the `hidden` ones. */
   const actionsOf = (row: TData) => (rowActions?.(row) ?? []).filter((a) => !a.hidden);
   const actionsW = $derived(
-    ACTIONS_W + 48 * Math.max(0, ...rows.map((r) => actionsOf(r.original).filter((a) => a.primary).length))
+    ACTIONS_W + 48 * rows.reduce((n, r) => Math.max(n, actionsOf(r.original).filter((a) => a.primary).length), 0)
   );
   const colCount = $derived(table.getVisibleLeafColumns().length + (onReorder ? 1 : 0) + (selectable ? 1 : 0) + (hasActionsCol ? 1 : 0));
   // A fixed layout is exactly as wide as its columns; `width: 100%` would stretch them past their size.

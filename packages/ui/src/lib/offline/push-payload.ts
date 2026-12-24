@@ -42,7 +42,10 @@ export function resolveClickUrl(
 		try {
 			// `new URL` resolves `/a/../b`, so the allowlist sees the path the browser would request.
 			const { origin: from, pathname, search, hash } = new URL(url, origin);
-			if (from === origin && (!allow || matches(allow, pathname))) return pathname + search + hash;
+			const path = pathname + search + hash;
+			// `/.//host` resolves to the path `//host`, which read again is another site: the result is checked too.
+			if (from === origin && new URL(path, origin).origin === origin)
+				if (!allow || matches(allow, pathname)) return path;
 		} catch {}
 	return root;
 }

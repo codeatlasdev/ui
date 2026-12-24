@@ -24,6 +24,6 @@ export function chartColors(keys: () => string[], series: () => boolean) {
 			return brand;
 		},
 		/** The colour `assignChartColors` gives `key` (series mode only). */
-		of: (key: string) => byKey[key],
+		of: (key: string) => (Object.hasOwn(byKey, key) ? byKey[key] : undefined),
 	};
 }

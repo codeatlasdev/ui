@@ -56,7 +56,7 @@
   let loading = $state<Record<string, boolean>>({});
   let focusId = $state<string | undefined>();
 
-  const kids = (n: N) => (n.children as N[] | undefined) ?? loaded[n.id];
+  const kids = (n: N) => (n.children as N[] | undefined) ?? loaded[`#${n.id}`];
   const branch = (n: N) => !!(n.children?.length || n.hasChildren);
   const isOpen = (n: N) => expanded.includes(n.id);
 
@@ -79,11 +79,11 @@
     if (!branch(n) || isOpen(n)) return;
     expanded = [...expanded, n.id];
     if (!kids(n) && loadChildren) {
-      loading[n.id] = true;
+      loading[`#${n.id}`] = true;
       try {
-        loaded[n.id] = await loadChildren(n);
+        loaded[`#${n.id}`] = await loadChildren(n);
       } finally {
-        loading[n.id] = false;
+        loading[`#${n.id}`] = false;
       }
     }
   }
@@ -154,7 +154,7 @@
       aria-expanded={isBranch ? isExpanded : undefined}
       aria-selected={selected === node.id}
       aria-disabled={node.disabled ? 'true' : undefined}
-      aria-busy={loading[node.id] ? 'true' : undefined}
+      aria-busy={loading[`#${node.id}`] ? 'true' : undefined}
       aria-label={item ? node.label : undefined}
       aria-describedby={item ? `${uid}-${node.id}` : undefined}
       tabindex={tabId === node.id ? 0 : -1}
@@ -164,7 +164,7 @@
     >
       <span class="ca-tree__row" style="--ca-tree-depth:{depth - 1}">
         <span class="ca-tree__toggle" aria-hidden="true">
-          {#if loading[node.id]}<Spinner size={14} />{:else if isBranch}<ChevronRight size={16} />{/if}
+          {#if loading[`#${node.id}`]}<Spinner size={14} />{:else if isBranch}<ChevronRight size={16} />{/if}
         </span>
         {#if item}
           <span class="ca-tree__content" id="{uid}-{node.id}">{@render item(node)}</span>

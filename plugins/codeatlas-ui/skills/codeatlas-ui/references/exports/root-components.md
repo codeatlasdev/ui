@@ -55,7 +55,7 @@ function clearDraft(key: string): void
 
 `import { clearDrafts } from "@codeatlasdev/ui"`
 
-Removes every saved draft (a sign-out): drafts belong to the person who wrote them.
+Removes every saved draft (a sign-out; `endSession()` calls it). A composer still open does not save again.
 
 ```ts
 function clearDrafts(): void
@@ -447,7 +447,7 @@ function writeDraft(key: string, text: string): void
 | `ChecklistStep` | `interface ChecklistStep { id: string; title: string; description?: string; done?: boolean; roles?: string[]; href?: string; actionLabel?: string; }` |  |
 | `CheckoutStepItem` | `interface CheckoutStepItem { id: string; title: string; summary?: string; done?: boolean; }` |  |
 | `ChipGroupItem` | `interface ChipGroupItem { value: string; label: string; disabled?: boolean; }` |  |
-| `CodeTabItem` | `interface CodeTabItem { label: string; code?: string; html?: string; }` | A tab given as data: plain `code`, or pre-highlighted `html` (e.g. shiki output at build time). |
+| `CodeTabItem` | `interface CodeTabItem { label: string; code?: string; html?: string; }` | A tab given as data: plain `code`, or pre-highlighted `html` (e.g. shiki output at build time).  `html` is trusted markup, written as is: never put user input in it. |
 | `Columns` | `type Columns = (typeof COLUMNS)[number] \| `${(typeof COLUMNS)[number]}`;` |  |
 | `ComboboxOption` | `interface ComboboxOption { value: string; label: string; description?: string; disabled?: boolean; group?: string; }` |  |
 | `CommandResult` | `interface CommandResult { id: string; label: string; group?: string; path: string; icon?: IconComponent; description?: string; }` | A result returned by the `search` callback (server-side / async results). |
@@ -1358,7 +1358,7 @@ function writeDraft(key: string, text: string): void
 | `time?` | `string` |  |
 | `read?` | `boolean` |  |
 | `variant?` | `'default' \| 'info' \| 'success' \| 'warning' \| 'error'` |  |
-| `href?` | `string` | Link target. The row becomes an `<a>`; a separate "mark as read" button replaces the row-as-action. |
+| `href?` | `string` | Link target (a URL that runs script is dropped). The row becomes an `<a>`; a separate "mark as read" button replaces the row-as-action. |
 | `icon?` | `Component<{ size?: number; 'stroke-width'?: number; 'aria-hidden'?: 'true' }>` | Leading icon (a lucide component) shown in place of the unread dot, tinted by `variant`. |
 
 ### PaletteCommand

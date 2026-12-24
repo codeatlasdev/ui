@@ -8,8 +8,9 @@
  * first of a new turn: the count restarts. An agent that sends neither field is judged by the clock instead:
  * a stop within ten minutes of the last one continues it.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { writeInside } from "../paths.ts";
 import { STOP_ROUNDS } from "./emit.ts";
 
 export const STOP_STATE_FILE = ".codeatlas/check-stop.json";
@@ -52,9 +53,7 @@ export function readStop(cwd: string): StopState | null {
 
 export function writeStop(cwd: string, state: StopState): void {
 	try {
-		const file = join(cwd, STOP_STATE_FILE);
-		mkdirSync(dirname(file), { recursive: true });
-		writeFileSync(file, `${JSON.stringify(state)}\n`);
+		writeInside(cwd, STOP_STATE_FILE, `${JSON.stringify(state)}\n`);
 	} catch {
 		// A directory the hook cannot write to: the agent's own loop guard is the cap.
 	}

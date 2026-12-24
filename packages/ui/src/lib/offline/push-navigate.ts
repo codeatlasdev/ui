@@ -1,5 +1,7 @@
 // ─── Push, page half: a notification click handed to the app's router ──
 
+import { localPath } from "../utils/local-path.js";
+
 /**
  * Takes the notification clicks of `createPushWorker({ click: "message" })`: `navigate` gets the path the worker
  * resolved (query and hash included) and the page is not reloaded, so what the user was doing stays. It answers the
@@ -13,7 +15,7 @@ export function followPushClicks(navigate: (url: string) => unknown): () => void
 		if (event.data?.type !== "navigate") return;
 		event.ports[0]?.postMessage("ok");
 		const url = new URL(event.data.url, location.origin);
-		void navigate(url.pathname + url.search + url.hash);
+		void navigate(localPath(url));
 	};
 	container.addEventListener("message", onMessage);
 	// Messages are queued until the page asks for them (or finishes loading).

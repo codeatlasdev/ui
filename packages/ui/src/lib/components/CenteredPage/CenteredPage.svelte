@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import SkipLink from '../SkipLink/SkipLink.svelte';
@@ -48,7 +49,7 @@
 
 {#snippet content()}
   {#if brand}
-    <a class="ca-centered__brand" href={brandHref} aria-label={brandLabel}>{@render brand()}</a>
+    <a class="ca-centered__brand" href={linkUrl(brandHref)} aria-label={brandLabel}>{@render brand()}</a>
   {/if}
   <div class="ca-centered__column" style:--ca-centered-width={width}>{@render children?.()}</div>
 {/snippet}

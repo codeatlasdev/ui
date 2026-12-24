@@ -76,6 +76,8 @@
 </script>
 
 <script lang="ts" generics="T">
+  import { safeColor } from '../../utils/safe-color.js';
+  import { linkUrl } from '../../utils/safe-url.js';
   import './kanban.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { Check, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
@@ -343,10 +345,10 @@
   const cellLabel = (c: KanbanColumn<T>, row?: KanbanRow) => (row ? `${c.label} · ${row.label}` : c.label);
   const rowCount = (r: KanbanRow) => r.total ?? columns.reduce((n, c) => n + itemsIn(c, r).length, 0);
   let rowToggled = $state<Record<string, boolean>>({});
-  const rowFolded = (r: KanbanRow) => r.collapsed ?? rowToggled[r.id] ?? (emptyRows === 'collapse' && rowCount(r) === 0);
+  const rowFolded = (r: KanbanRow) => r.collapsed ?? rowToggled[`#${r.id}`] ?? (emptyRows === 'collapse' && rowCount(r) === 0);
   const visibleRows = $derived((rows ?? []).filter((r) => emptyRows !== 'hide' || rowCount(r) > 0));
   function setRowCollapsed(r: KanbanRow, next: boolean) {
-    rowToggled[r.id] = next;
+    rowToggled[`#${r.id}`] = next;
     onrowcollapse?.(r.id, next);
     announce(next ? t().kanban.collapsedNow(r.label) : t().kanban.expandedNow(r.label));
   }
@@ -377,9 +379,9 @@
   let summaryOn = $state<Record<string, boolean>>({});
   // Empty and left to the `emptyColumns` rule (a loading first page is not empty).
   const autoEmpty = (c: KanbanColumn<T>) =>
-    c.collapsed === undefined && toggled[c.id] === undefined && !c.loading && total(c) === 0;
+    c.collapsed === undefined && toggled[`#${c.id}`] === undefined && !c.loading && total(c) === 0;
   const isCollapsed = (c: KanbanColumn<T>) =>
-    !mobile && (c.collapsed ?? toggled[c.id] ?? (emptyColumns === 'collapse' && autoEmpty(c)));
+    !mobile && (c.collapsed ?? toggled[`#${c.id}`] ?? (emptyColumns === 'collapse' && autoEmpty(c)));
   const isOffBoard = (c: KanbanColumn<T>) => !mobile && emptyColumns === 'hide' && autoEmpty(c);
   const shown = $derived.by(() => {
     if (!mobile) return columns;
@@ -402,7 +404,7 @@
   const visible = $derived(propertyVisible(properties));
 
   async function setCollapsed(c: KanbanColumn<T>, next: boolean) {
-    toggled[c.id] = next;
+    toggled[`#${c.id}`] = next;
     oncollapsechange?.(c.id, next);
     announce(next ? t().kanban.collapsedNow(c.label) : t().kanban.expandedNow(c.label));
     // The control that was pressed leaves with the change: hand the focus to its successor.
@@ -417,8 +419,8 @@
     for (const c of boardColumns) if (isCollapsed(c) !== next) setCollapsed(c, next);
   }
   function toggleSummary(c: KanbanColumn<T>) {
-    summaryOn[c.id] = !summaryOn[c.id];
-    onsummarychange?.(c.id, summaryOn[c.id]);
+    summaryOn[`#${c.id}`] = !summaryOn[`#${c.id}`];
+    onsummarychange?.(c.id, summaryOn[`#${c.id}`]);
   }
   // No stage chosen: open on the first one with cards, not on an empty first stage (#1064).
   const current = $derived(
@@ -757,7 +759,6 @@
     e.stopPropagation();
     next?.focus();
   }
-
   // ── Tab strip (mobile) ────────────────────────────────────────────────────
   function tabsRoving(node: HTMLElement) {
     return rovingFocus(node, { selector: '[role="tab"]', orientation: 'horizontal' });
@@ -772,7 +773,6 @@
     }
   }
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   // Swipe track: the column that fills the board is the selected stage.
   let syncing = false;
   function trackSync(node: HTMLElement) {
@@ -831,7 +831,7 @@
           onclick={() => selectTab(c.id)}
           onfocus={() => selectTab(c.id)}
         >
-          <span class="ca-kanban__dot" style:--ca-kanban-color={c.color} aria-hidden="true"></span>
+          <span class="ca-kanban__dot" style:--ca-kanban-color={safeColor(c.color, 'Kanban')} aria-hidden="true"></span>
           <span class="ca-kanban__tab-label">{c.label}</span>
           <span class="ca-kanban__count">{number(total(c))}</span>
         </button>
@@ -876,7 +876,7 @@
           {:else}
             {#each cards as item (getId(item))}
               {@const id = getId(item)}
-              {@const href = cardHref?.(item)}
+              {@const href = linkUrl(cardHref?.(item))}
               {@const isChosen = chosen.has(id)}
               {@const describedby = isChosen ? `${dnd.instructionsId} ${uid}-sel` : dnd.instructionsId}
               <li class="ca-kanban__card" data-dnd-item={id} data-card-id={id} data-selected={isChosen ? '' : undefined}>
@@ -1018,8 +1018,8 @@
               {/if}
               <svelte:element this={`h${level}`} class="ca-kanban__title" id="{uid}-h-{c.id}">{c.label}</svelte:element>
               {#if summary && onsummarychange}
-                <button type="button" class="ca-kanban__count ca-kanban__count--toggle ca-x-bare-button" aria-pressed={!!summaryOn[c.id]} onclick={() => toggleSummary(c)}>
-                  {#if summaryOn[c.id]}{@render summary(c)}{:else}{number(total(c))}{/if}
+                <button type="button" class="ca-kanban__count ca-kanban__count--toggle ca-x-bare-button" aria-pressed={!!summaryOn[`#${c.id}`]} onclick={() => toggleSummary(c)}>
+                  {#if summaryOn[`#${c.id}`]}{@render summary(c)}{:else}{number(total(c))}{/if}
                 </button>
               {:else}
                 <span class="ca-kanban__count" data-over-limit={over ? '' : undefined}>
@@ -1065,7 +1065,7 @@
     onclick={() => setRowCollapsed(r, !folded)}
   >
     <ChevronDown class="ca-kanban__chev" size={14} aria-hidden="true" />
-    {#if r.status}<span class="ca-kanban__dot" style:--ca-kanban-color={r.status} aria-hidden="true"></span>{/if}
+    {#if r.status}<span class="ca-kanban__dot" style:--ca-kanban-color={safeColor(r.status, 'Kanban')} aria-hidden="true"></span>{/if}
     <span class="ca-kanban__rowname">{#if rowHeader}{@render rowHeader(r)}{:else}{r.label}{/if}</span>
     <span class="ca-kanban__count">{number(rowCount(r))}</span>
   </button>
@@ -1074,7 +1074,7 @@
     <span class="ca-kanban__minibar" aria-hidden="true">
       {#each boardColumns as c (c.id)}
         {@const n = itemsIn(c, r).length}
-        {#if n}<span class="ca-kanban__minicount" style:--ca-kanban-color={c.color}>{c.label} {number(n)}</span>{/if}
+        {#if n}<span class="ca-kanban__minicount" style:--ca-kanban-color={safeColor(c.color, 'Kanban')}>{c.label} {number(n)}</span>{/if}
       {/each}
     </span>
   {/if}
@@ -1112,7 +1112,7 @@
         <div class="ca-kanban__colheads" role="row">
           {#each boardColumns as c (c.id)}
             {@const folded = isCollapsed(c)}
-            <div class="ca-kanban__colhead" role="columnheader" data-kanban-column={c.id} data-collapsed={folded ? '' : undefined} style:--ca-kanban-color={c.color}>
+            <div class="ca-kanban__colhead" role="columnheader" data-kanban-column={c.id} data-collapsed={folded ? '' : undefined} style:--ca-kanban-color={safeColor(c.color, 'Kanban')}>
               {@render head(c, folded)}
             </div>
           {/each}
@@ -1121,14 +1121,14 @@
           {@const rfolded = rowFolded(r)}
           <div class="ca-kanban__row" role="rowgroup" data-kanban-row={r.id} data-folded={rfolded ? '' : undefined}>
             <div class="ca-kanban__rowhead" role="row">
-              <div class="ca-kanban__rowhead-in" role="rowheader" style:--ca-kanban-color={r.status}>
+              <div class="ca-kanban__rowhead-in" role="rowheader" style:--ca-kanban-color={safeColor(r.status, 'Kanban')}>
                 {@render rowhead(r, rfolded)}
               </div>
             </div>
             <div class="ca-kanban__cells" role="row" hidden={rfolded}>
               {#each boardColumns as c (c.id)}
                 {@const folded = isCollapsed(c)}
-                <div class="ca-kanban__cell" role="cell" data-collapsed={folded ? '' : undefined} data-label={folded ? c.label : undefined} style:--ca-kanban-color={c.color}>
+                <div class="ca-kanban__cell" role="cell" data-collapsed={folded ? '' : undefined} data-label={folded ? c.label : undefined} style:--ca-kanban-color={safeColor(c.color, 'Kanban')}>
                   {@render list(c, r, folded)}
                 </div>
               {/each}
@@ -1148,7 +1148,7 @@
         aria-labelledby={mobile ? `${uid}-tab-${c.id}` : folded ? `${uid}-strip-${c.id}` : `${uid}-h-${c.id}`}
         aria-busy={c.loading || c.loadingMore ? 'true' : undefined}
         hidden={mobile && !swipeStages && c.id !== current?.id}
-        style:--ca-kanban-color={c.color}
+        style:--ca-kanban-color={safeColor(c.color, 'Kanban')}
       >
         {#if !mobile}
           {@render head(c, folded)}
@@ -1192,7 +1192,7 @@
             class="ca-kanban__hidden-row"
             data-kanban-hidden={c.id}
             data-refused={refused(c)}
-            style:--ca-kanban-color={c.color}
+            style:--ca-kanban-color={safeColor(c.color, 'Kanban')}
             {@attach dnd.sortable(() => ({
               id: c.id,
               group: 'kanban',

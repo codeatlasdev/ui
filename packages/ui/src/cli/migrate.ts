@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 // `typescript` is an optional peer: only its types are imported here and the runtime module is
@@ -10,7 +10,7 @@ import { readAck, writeAck } from "./migrate-ack.ts";
 import { reportLines } from "./migrate-report.ts";
 import { type Leftover, scanLeftovers } from "./migrate-scan.ts";
 import { type MigrationFile, migrationsBetween, ofMajors } from "./migrations.ts";
-import { lineOf, relPosix } from "./paths.ts";
+import { lineOf, relPosix, writeInside } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT, type TypeScript } from "./typescript.ts";
 
 let ts: TypeScript;
@@ -781,7 +781,7 @@ export function migrate(
 		for (const id of CODEMOD_IDS) if (active.has(id)) applied.add(id);
 		const rel = relPosix(cwd, file);
 		if (write) {
-			writeFileSync(file, next);
+			writeInside(cwd, file, next);
 			if (!report) log(`  migrate ${rel}`);
 		} else if (!report) log(`${unifiedDiff(rel, src, next)}\n`);
 	}

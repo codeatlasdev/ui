@@ -1,5 +1,6 @@
 // What changed between two versions of a document: block by block, by id.
 import type { Block } from "./blocks.js";
+import { commonOrder } from "./common-order.js";
 
 export type BlockChange = "same" | "added" | "removed" | "changed" | "moved";
 
@@ -20,15 +21,6 @@ const same = (a: Block, b: Block) => JSON.stringify(a) === JSON.stringify(b);
 export function diffBlocks(before: readonly Block[], after: readonly Block[]): BlockDiffEntry[] {
 	const n = before.length;
 	const m = after.length;
-	// Longest common subsequence of ids.
-	const lcs = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
-	for (let i = n - 1; i >= 0; i--)
-		for (let j = m - 1; j >= 0; j--)
-			lcs[i][j] =
-				before[i].id === after[j].id
-					? lcs[i + 1][j + 1] + 1
-					: Math.max(lcs[i + 1][j], lcs[i][j + 1]);
-
 	const prior = new Map(before.map((b) => [b.id, b]));
 	const kept = new Set(after.map((b) => b.id));
 	const out: BlockDiffEntry[] = [];
@@ -36,14 +28,26 @@ export function diffBlocks(before: readonly Block[], after: readonly Block[]): B
 		const was = prior.get(b.id) as Block;
 		return same(was, b) ? { status, block: b } : { status: "changed", block: b, before: was };
 	};
-	let i = 0;
-	let j = 0;
-	while (i < n || j < m) {
-		if (i < n && j < m && before[i].id === after[j].id) {
+	// The ends both versions share need no search.
+	let head = 0;
+	while (head < n && head < m && before[head].id === after[head].id) head++;
+	let tail = 0;
+	while (tail < n - head && tail < m - head && before[n - 1 - tail].id === after[m - 1 - tail].id)
+		tail++;
+	const ids = (blocks: readonly Block[]) =>
+		blocks.slice(head, blocks.length - tail).map((b) => b.id);
+	const pairs = commonOrder(ids(before), ids(after));
+	const keptBefore = new Set(pairs.map(([i]) => head + i));
+	const keptAfter = new Set(pairs.map(([, j]) => head + j));
+	for (let i = 0; i < head; i++) out.push(edited(after[i], "same"));
+	let i = head;
+	let j = head;
+	while (i < n - tail || j < m - tail) {
+		if (keptBefore.has(i) && keptAfter.has(j)) {
 			out.push(edited(after[j], "same"));
 			i++;
 			j++;
-		} else if (i < n && (j >= m || lcs[i + 1][j] >= lcs[i][j + 1])) {
+		} else if (i < n - tail && !keptBefore.has(i)) {
 			// Only in the old order: gone, or it reappears elsewhere as `moved`.
 			if (!kept.has(before[i].id)) out.push({ status: "removed", block: before[i] });
 			i++;
@@ -54,5 +58,6 @@ export function diffBlocks(before: readonly Block[], after: readonly Block[]): B
 			j++;
 		}
 	}
+	for (let k = m - tail; k < m; k++) out.push(edited(after[k], "same"));
 	return out;
 }

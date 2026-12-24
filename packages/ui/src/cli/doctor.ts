@@ -3,7 +3,7 @@
  * file:line when it has one and a one-line fix. `--fix` applies only the safe ones (a marker rename);
  * everything else is a hint, never a guess. Exit 1 when a finding is an error.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { astroStyleFindings } from "./doctor-astro.ts";
 import { guardCommands, lintGuardFinding, selectorFinding } from "./doctor-guard.ts";
@@ -19,7 +19,7 @@ import {
 	wiringFindings,
 } from "./doctor-wiring.ts";
 import { detectFramework } from "./init.ts";
-import { isHiddenOrVendor, lineOf, relPosix, walkFiles } from "./paths.ts";
+import { isHiddenOrVendor, lineOf, relPosix, walkFiles, writeInside } from "./paths.ts";
 import { loadGuardConfig } from "./ui-guard-config.ts";
 
 export interface Finding {
@@ -94,11 +94,7 @@ function markerFindings(files: string[], root: string, fix: boolean): Finding[] 
 				file: relPosix(root, file),
 				line: lineOf(src, h.index ?? 0),
 			});
-		if (fix && hits.length)
-			writeFileSync(
-				file,
-				src.replace(TODO, (_, __, n) => `ca-ui-workaround(#${n}):`)
-			);
+		if (fix && hits.length) writeInside(root, file, src.replace(TODO, "ca-ui-workaround(#$2):"));
 	}
 	return fix ? [] : out;
 }

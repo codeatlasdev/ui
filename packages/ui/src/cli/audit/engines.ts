@@ -1,14 +1,25 @@
 /** The browser engines of one run (`--browser`, #2662): opening them, and one finding where both see the same. */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { assertWritable } from "../paths.ts";
 import type { AuditBrowser } from "./browser.ts";
 import type { AuditOptions } from "./engine.ts";
 import { openAuditBrowser } from "./open-browser.ts";
-import type { AuditFinding, Engine } from "./types.ts";
+import { type AuditFinding, AuditSetupError, type Engine } from "./types.ts";
 
-export async function openEngines(o: AuditOptions, out: string, log: (line: string) => void) {
+export async function openEngines(
+	o: AuditOptions,
+	out: string,
+	log: (line: string) => void,
+	cwd: string
+) {
 	const names: Engine[] = o.browser === "both" ? ["chromium", "webkit"] : [o.browser ?? "chromium"];
 	const list: { name: Engine; browser: AuditBrowser; out: string }[] = [];
+	assertWritable(cwd, out);
+	if (o.session?.headers && names.includes("webkit"))
+		throw new AuditSetupError(
+			"--header works in Chromium only: WebKit would send it to every origin the page loads from"
+		);
 	const close = () => Promise.all(list.map((e) => e.browser.close()));
 	try {
 		for (const name of names) {
@@ -20,7 +31,10 @@ export async function openEngines(o: AuditOptions, out: string, log: (line: stri
 		await close();
 		throw e;
 	}
-	for (const e of list) mkdirSync(e.out, { recursive: true });
+	for (const e of list) {
+		assertWritable(cwd, e.out);
+		mkdirSync(e.out, { recursive: true });
+	}
 	return {
 		list,
 		close,

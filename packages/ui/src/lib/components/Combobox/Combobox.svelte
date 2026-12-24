@@ -301,7 +301,7 @@
       if (o.group === undefined) out.push(o);
       else if (!placed.has(o.group)) {
         placed.add(o.group);
-        out.push(...filtered.filter(x => x.group === o.group));
+        for (const x of filtered) if (x.group === o.group) out.push(x);
       }
     }
     return out;

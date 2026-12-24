@@ -1,3 +1,5 @@
+import { safeColor } from "../../utils/safe-color.js";
+import { readEdge, readNode } from "./read.js";
 import type { CanvasDoc, CanvasEdge, CanvasNode } from "./types.js";
 
 // JSON Canvas 1.0 (jsoncanvas.org/spec/1.0): nodes are text, file, link or group with integer
@@ -16,9 +18,13 @@ const PRESETS: Record<string, string> = {
 	"6": "var(--ca-semantic-secondary)",
 };
 
-/** A node or edge color as a CSS value: a preset becomes a theme token, a hex color stays. */
+/** A node or edge color as a CSS value: a preset becomes a theme token, another single CSS color stays. */
 export function canvasColor(color: string | undefined): string | undefined {
-	return color === undefined ? undefined : (PRESETS[color] ?? color);
+	return color === undefined
+		? undefined
+		: Object.hasOwn(PRESETS, color)
+			? PRESETS[color]
+			: safeColor(color, "canvasColor");
 }
 
 export function toJSONCanvas(doc: CanvasDoc): Record<string, unknown> {
@@ -40,8 +46,6 @@ export function toJSONCanvas(doc: CanvasDoc): Record<string, unknown> {
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
-const num = (v: unknown, fallback: number) =>
-	typeof v === "number" && Number.isFinite(v) ? v : fallback;
 
 /** Reads a JSON Canvas document (or our superset); anything malformed is skipped, never thrown. */
 export function fromJSONCanvas(json: unknown): CanvasDoc {
@@ -50,25 +54,17 @@ export function fromJSONCanvas(json: unknown): CanvasDoc {
 	if (!isRecord(json)) return { nodes, edges };
 	if (Array.isArray(json.nodes))
 		for (const n of json.nodes) {
-			if (!isRecord(n) || typeof n.id !== "string") continue;
+			if (!isRecord(n)) continue;
 			const { caType, type, ...rest } = n;
 			const real =
 				typeof caType === "string" ? caType : typeof type === "string" ? type : undefined;
-			nodes.push({
-				...rest,
-				id: n.id,
-				...(real !== undefined ? { type: real } : {}),
-				x: num(n.x, 0),
-				y: num(n.y, 0),
-				width: num(n.width, 250),
-				height: num(n.height, 60),
-			});
+			const node = readNode(real === undefined ? rest : { ...rest, type: real });
+			if (node) nodes.push(node);
 		}
 	if (Array.isArray(json.edges))
 		for (const e of json.edges) {
-			if (!isRecord(e) || typeof e.id !== "string") continue;
-			if (typeof e.fromNode !== "string" || typeof e.toNode !== "string") continue;
-			edges.push({ ...e, id: e.id, fromNode: e.fromNode, toNode: e.toNode });
+			const edge = isRecord(e) ? readEdge({ ...e }) : undefined;
+			if (edge) edges.push(edge);
 		}
 	return { nodes, edges };
 }

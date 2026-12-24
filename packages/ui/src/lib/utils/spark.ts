@@ -59,8 +59,8 @@ export function trendShape(
 ): TrendShape {
 	const { values, isolated } = sparkGaps(data);
 	const present = values.filter((v): v is number => v !== null);
-	const lo = min ?? Math.min(0, ...present);
-	const top = max ?? Math.max(0, ...present);
+	const lo = min ?? present.reduce((a, b) => Math.min(a, b), 0);
+	const top = max ?? present.reduce((a, b) => Math.max(a, b), 0);
 	const hi = top > lo ? top : lo + 1;
 	const y = (v: number) =>
 		round(TOP + (1 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * (BOTTOM - TOP));

@@ -15,6 +15,7 @@
    *
    *   <RankedBar label="Leads by source" items={[{ label: 'Instagram', value: 120 }, { label: 'Google', value: 40 }]} />
    */
+  import { safeColor } from '../utils/safe-color.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import Progress from '../components/Progress/Progress.svelte';
   import { useLocale } from '../i18n/state.svelte.js';
@@ -41,9 +42,9 @@
 
   const locale = useLocale();
   const write = $derived(format ?? numberWriter(locale));
-  const scale = $derived(Math.max(floor, ...items.map((i) => i.value), 0) || 1);
+  const scale = $derived(items.reduce((n, i) => Math.max(n, i.value), Math.max(floor, 0)) || 1);
   const palette = chartColors(() => items.map((i) => i.label), () => colors === 'series');
-  const paint = (item: RankedBarItem) => item.color ?? (colors === 'series' ? palette.of(item.label) : palette.brand);
+  const paint = (item: RankedBarItem) => safeColor(item.color, 'RankedBar') ?? (colors === 'series' ? palette.of(item.label) : palette.brand);
 </script>
 
 <ol {...rest} class="ca-ranked-bar {className}" aria-label={label} role="list">

@@ -7,7 +7,7 @@ Spec:
 - `empty` is said with no parts
 - `loading` keeps one line of height
 Tags: summary-line, since-your-last-visit, facts, status
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Card, Stack, SummaryLine
 Live demo: https://ui.codeatlas.com.br/docs/layout/summary-line#today
 

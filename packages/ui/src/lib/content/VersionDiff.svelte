@@ -33,7 +33,7 @@
     moved: t().content.diffMoved,
     same: t().content.diffSame,
   });
-  const typeName = (type: string) => (t().content.types as Record<string, string>)[type] ?? type;
+  const typeName = (type: string) => Object.hasOwn(t().content.types, type) ? (t().content.types as Record<string, string>)[type] : type;
   const lines = (b: Block) => blockText(b, set, { callout: t().content.callout });
 </script>
 

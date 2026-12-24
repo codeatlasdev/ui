@@ -20,6 +20,7 @@
 </script>
 
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { tick } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -123,15 +124,15 @@
         <TextField label={t().authForm.confirmPassword} name="repeat" type="password" revealable autocomplete="new-password" required requiredIndicator={false} error={errorFor('repeat')} bind:value={repeat} />
       {/if}
       {#if mode === 'sign-in' && forgotHref}
-        <a class="ca-link ca-auth-form__forgot" href={forgotHref} onclick={routed()}>{t().authForm.forgotLink}</a>
+        <a class="ca-link ca-auth-form__forgot" href={linkUrl(forgotHref)} onclick={routed()}>{t().authForm.forgotLink}</a>
       {/if}
       <Button type="submit" fullWidth loading={pending === 'submit'}>{submitLabel}</Button>
     </form>
   {/if}
   {#if mode === 'sign-in' && signUpHref}
-    <a class="ca-link ca-auth-form__switch" href={signUpHref} onclick={routed()}>{t().authForm.signUpLink}</a>
+    <a class="ca-link ca-auth-form__switch" href={linkUrl(signUpHref)} onclick={routed()}>{t().authForm.signUpLink}</a>
   {:else if mode !== 'sign-in' && signInHref}
-    <a class="ca-link ca-auth-form__switch" href={signInHref} onclick={routed()}>{t().authForm.signInLink}</a>
+    <a class="ca-link ca-auth-form__switch" href={linkUrl(signInHref)} onclick={routed()}>{t().authForm.signInLink}</a>
   {/if}
 </div>
 

@@ -1,3 +1,5 @@
+import { safeColor } from "./safe-color.js";
+
 /** Formats `Image` can offer as `<source>`s, most efficient first. */
 export type ImageFormat = "avif" | "webp";
 
@@ -41,10 +43,11 @@ export function imageSrcset(
 }
 
 /**
- * The `background` shorthand for an `Image` placeholder: a CSS colour stays as it is and an image URL
- * (`data:`, `blob:`, `http(s):`, or a path) covers the box.
+ * The `background` shorthand for an `Image` placeholder: a CSS colour stays as it is (anything that is not one
+ * value is dropped) and an image URL (`data:`, `blob:`, `http(s):`, or a path) covers the box.
  */
-export function placeholderBackground(placeholder: string): string {
-	if (!/^(data:|blob:|https?:|\/|\.{1,2}\/)/.test(placeholder)) return placeholder;
-	return `url("${placeholder.replace(/["\\\n]/g, (c) => encodeURIComponent(c))}") center / cover no-repeat`;
+export function placeholderBackground(placeholder: string): string | undefined {
+	if (!/^(data:|blob:|https?:|\.{0,2}\/)/.test(placeholder))
+		return safeColor(placeholder, "Image placeholder");
+	return `url("${placeholder.replace(/["\\\n\r\f]/g, (c) => encodeURIComponent(c))}") center / cover no-repeat`;
 }

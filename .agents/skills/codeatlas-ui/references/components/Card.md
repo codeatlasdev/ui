@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("Card")` (MCP) answers for the version the project compiles against.
 
-Card — a Surface with a header (`title`, `headerActions`), padding and an optional link. Every Surface prop (`elevation`, `material`, `tone`, `variant`, `radius`, `glow`) passes through; `material` defaults to `auto`, which follows the theme.
+Card — a Surface with a header (`title`, `headerActions`), padding and an optional link. Every Surface prop (`elevation`, `material`, `tone`, ...) passes through; `material` is `auto` (the theme's).
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

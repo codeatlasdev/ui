@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { linkUrl } from "../../utils/safe-url.js";
 	import type { HTMLAttributes } from "svelte/elements";
 	import { Check, X } from "@lucide/svelte";
 	import { untrack } from "svelte";
@@ -78,7 +79,7 @@
 					</span>
 					<span class="ca-onboarding__text">
 						{#if step.href && !step.done}
-							<a class="ca-onboarding__name" href={step.href}>{step.title}</a>
+							<a class="ca-onboarding__name" href={linkUrl(step.href)}>{step.title}</a>
 						{:else}
 							<span class="ca-onboarding__name">{step.title}</span>
 						{/if}

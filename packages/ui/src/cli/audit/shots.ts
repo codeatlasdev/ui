@@ -1,6 +1,7 @@
 // The two screenshots of one visit, and the sizes it is made at.
 import { join } from "node:path";
 import { VIEWPORTS } from "../../lib/testing/viewports.ts";
+import { assertWritable } from "../paths.ts";
 import { type AuditBrowserPage, type AuditState, firstLine } from "./browser.ts";
 import { scrollTo } from "./in-page.ts";
 
@@ -18,6 +19,7 @@ const slug = (s: string) =>
 /** The end, then the top. A string is why they could not be taken. */
 export async function takeShots(
 	page: AuditBrowserPage,
+	cwd: string,
 	out: string,
 	v: { index: number; route: string; state?: AuditState; width: number; scheme: string }
 ): Promise<{ top: string; end: string } | string> {
@@ -25,6 +27,8 @@ export async function takeShots(
 	const top = join(out, `${base}-top.png`);
 	const end = join(out, `${base}-end.png`);
 	try {
+		assertWritable(cwd, top);
+		assertWritable(cwd, end);
 		await page.evaluate(scrollTo, "end");
 		await page.screenshot({ path: end, animations: "disabled", caret: "hide" });
 		await page.evaluate(scrollTo, "top");

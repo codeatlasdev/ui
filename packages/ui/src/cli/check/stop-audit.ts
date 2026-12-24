@@ -4,11 +4,12 @@
 // What blocks: an error finding or a route that does not render. No dev server, no Playwright or a slow run never
 // block: the hook says why it skipped. A set of changes that passed is not audited again at the next stop
 // (`.codeatlas/stop-audit.json`). Opt-in: it runs only with `"stopAudit": true` in ui-guard.config.json (#2122).
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AuditOptions } from "../audit/engine.ts";
 import type { AuditReport } from "../audit/types.ts";
 import { type DevUrl, findDevUrl } from "../dev-url.ts";
+import { writeInside } from "../paths.ts";
 import { appRoutes } from "../routes-command.ts";
 import { SOURCE } from "../routes.ts";
 import { changedFiles, type Git } from "./run.ts";
@@ -99,8 +100,7 @@ export async function stopAudit(cwd: string, deps: StopAuditDeps = {}): Promise<
 	const errors = report.findings.filter((f) => f.severity === "error");
 	if (!failed.length && !errors.length) {
 		try {
-			mkdirSync(join(cwd, ".codeatlas"), { recursive: true });
-			writeFileSync(join(cwd, PASSED), `${JSON.stringify({ passed: print })}\n`);
+			writeInside(cwd, PASSED, `${JSON.stringify({ passed: print })}\n`);
 		} catch {
 			// a folder the hook cannot write to: the next stop audits again
 		}

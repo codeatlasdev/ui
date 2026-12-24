@@ -6,7 +6,7 @@ Spec:
 - `<ToolTrace {parts}` with four calls, three done with `durationMs` and one `cancelled`
 - `label={(part) => names[part.name]}` gives each call its human name
 Tags: assistant, tool call, trace, steps, chat
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: ToolTrace
 Live demo: https://ui.codeatlas.com.br/docs/display/ai-chat#tool-trace
 

@@ -10,7 +10,7 @@ import {
 } from "../../theme/define.js";
 import { PAGE_DARK_ATTR, PAGE_LIGHT_ATTR } from "../../theme/page-theme-color.js";
 import { lowPerformance, PERF_PREFERENCES } from "../../utils/perf.js";
-import { type Prepaint, prepaintScript } from "./prepaint.js";
+import { lit, type Prepaint, prepaintScript } from "./prepaint.js";
 
 export type { Prepaint };
 
@@ -69,34 +69,34 @@ export function themeScript(
 	);
 	// Only a non-default theme variant costs bytes: the default theme's script is unchanged.
 	const fv = t.components.field?.variant;
-	const fieldAttr = fv ? `h.setAttribute('data-ca-field',${JSON.stringify(fv)});\n` : "";
+	const fieldAttr = fv ? `h.setAttribute('data-ca-field',${lit(fv)});\n` : "";
 	// Performance mode (#665): only a theme that sets `performance` pays for it. The stored choice wins;
 	// `auto` runs the same verdict as the `perf` store (the function's own source).
 	const perfAttr = t.performance
-		? `var pf=g('ca-perf',${JSON.stringify(PERF_PREFERENCES)},${JSON.stringify(t.performance)});
+		? `var pf=g('ca-perf',${lit(PERF_PREFERENCES)},${lit(t.performance)});
 if(pf==='auto'){h.setAttribute('data-ca-perf-auto','');pf=(${lowPerformance.toString()})(navigator,function(q){return w.matchMedia(q).matches})||g('ca-perf-probe',['low','high'],'')==='low'?'low':'high'}
 else h.removeAttribute('data-ca-perf-auto');
 h.setAttribute('data-ca-perf',pf);
 `
 		: "";
 	return oneLine`(function(){try{
-var w=window,h=document.documentElement,ls,C=${JSON.stringify(colors)},R={known:Object.keys(C),colors:C};
+var w=window,h=document.documentElement,ls,C=${lit(colors)},R={known:Object.keys(C),colors:C};
 try{ls=w.localStorage}catch(e){}
 w.__caTheme=R;
 function rd(k){try{return ls.getItem(k)}catch(e){}}
 function g(k,ok,d){var r=rd(k),v;try{v=JSON.parse(r)}catch(e){}
   if(ok.indexOf(v)<0){if(r)try{ls.removeItem(k)}catch(e){}return d}return v}
-var scheme=g('ca-scheme',${JSON.stringify(["light", "dark", "system"])},${JSON.stringify(t.defaultScheme)});
-var preset=g('ca-preset',R.known,${JSON.stringify(t.defaultPreset)});
-var style=g('ca-style',${JSON.stringify(STYLES)},${JSON.stringify(t.defaultStyle)});
+var scheme=g('ca-scheme',${lit(["light", "dark", "system"])},${lit(t.defaultScheme)});
+var preset=g('ca-preset',R.known,${lit(t.defaultPreset)});
+var style=g('ca-style',${lit(STYLES)},${lit(t.defaultStyle)});
 var tr=g('ca-transparency',['reduced','full'],'');if(tr)h.setAttribute('data-ca-transparency',tr);
 h.classList.add('ca-init');
 var isl=h.hasAttribute('data-ca-island');
 if(isl){h.setAttribute('data-ca-app-preset',preset);preset=h.getAttribute('data-preset')||preset}
 h.setAttribute('data-preset',preset);
 h.setAttribute('data-style',style);
-h.setAttribute('data-ca-scheme',${JSON.stringify(t.defaultScheme)});
-h.setAttribute('data-ca-style',${JSON.stringify(t.defaultStyle)});
+h.setAttribute('data-ca-scheme',${lit(t.defaultScheme)});
+h.setAttribute('data-ca-style',${lit(t.defaultStyle)});
 ${fieldAttr}${perfAttr}var m=w.matchMedia('(prefers-color-scheme: dark)');
 function a(){var d=scheme==='system'?m.matches:scheme==='dark';
   if(isl){h.setAttribute('data-ca-app-dark',d?'1':'0');d=h.classList.contains('dark')}

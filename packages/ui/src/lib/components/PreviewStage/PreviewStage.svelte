@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
@@ -137,7 +138,6 @@
     ro.observe(canvas);
     return () => ro.disconnect();
   });
-
   const frameHeight = $derived(height);
   const scaled = $derived(scale < 1);
 </script>
@@ -170,7 +170,7 @@
           <iframe
             class="ca-pstage__iframe"
             title={label}
-            {src}
+            src={linkUrl(src)}
             loading="lazy"
             data-loaded={loaded ? '' : undefined}
             onload={() => (loaded = true)}

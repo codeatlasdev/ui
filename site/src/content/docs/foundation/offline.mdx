@@ -23,7 +23,14 @@ createAppServiceWorker({
 });
 ```
 
-You may want the last trips or orders while offline. Add `createDataCache` from its own entry, `offline/worker-data`, after the app worker. A same-origin GET whose path matches `match` goes to the network first; when the network fails, the last good answer comes back. Error answers are never kept, at most `max` (50) are, and the cache (`app-data`) is the user's: a sign-out (`CLEAR_USER_CACHES`) deletes it, so the next user never sees it. Leave those paths out of `bypass`.
+You may want the last trips or orders while offline. Add `createDataCache` from its own entry, `offline/worker-data`, after the app worker. A same-origin GET whose path matches `match` goes to the network first; when the network fails, the last good answer comes back. Only a plain `200` is kept (never `Vary: *` or a redirect to another origin; a worker cannot see `Set-Cookie`, so keep paths that set a cookie out of `match`), at most `max` (50) answers. `private` and `no-store` answers of the paths you list **are** kept, because user data carries those headers. Leave those paths out of `bypass`.
+
+**The data cache has no per-person key. Clear it on sign-in as well as on sign-out**: a session can expire and another person sign in on the same device without anyone signing out, and they would read the last person's data offline.
+
+```ts
+// on sign-in and on sign-out
+(await navigator.serviceWorker.ready).active?.postMessage({ type: "CLEAR_USER_CACHES" });
+```
 
 ```ts
 import { createDataCache } from "@codeatlasdev/ui/offline/worker-data";
@@ -39,14 +46,22 @@ The `init` command with `--with pwa` writes this file without `shell` and `bypas
 | Update | Installs and **waits**. It takes over when the page sends `SKIP_WAITING` (`releaseWatch().apply()`), so a deploy never replaces the code of a tab that is open. |
 | Activate | Deletes the shell cache of every other build, so only the boot assets of the newest build remain, and turns on navigation preload where the browser has it. |
 | Navigation | Network first: with navigation preload the request leaves while the worker boots, and is the only one. Offline it answers with the `shell` (status 200, so a client-rendered app paints from the JS it already has) or the offline page, never the browser's error page, `/login` included. |
-| Static file | Cache first, cached on use, never more than `maxAssets` (150) entries: the oldest go first. |
+| Static file | Cache first, cached on use, never more than `maxAssets` (150) entries: the oldest go first. An answer with `Cache-Control: private` or `no-store`, `Vary: Cookie`, `Authorization` or `*`, a redirect to another origin or a status other than `200` is never stored. A worker cannot see `Set-Cookie`: send `private` or `no-store` with such an answer. |
 | API, other methods, other origins, `bypass` | Not touched: the browser goes straight to the network. A navigation to a `bypass` path is answered with its preloaded response (no cache, no offline page), so the server is asked once. |
-| `CLEAR_USER_CACHES` message | Deletes every cache the worker does not own. The shell and assets caches hold only static files, so signing out never costs the offline page. |
+| `CLEAR_USER_CACHES` message | Deletes every cache except the app shell (the offline page, `shell` and `precache`), including your own caches and the assets cached on use, which may be one person's pictures. |
+
+### What to do at sign-out
 
 ```ts
-// on sign-out
-(await navigator.serviceWorker.ready).active?.postMessage({ type: "CLEAR_USER_CACHES" });
+import { endSession } from "@codeatlasdev/ui/state";
+
+endSession(); // cached data, chat and step-form drafts, queued outbox actions, defineStore stores
+(await navigator.serviceWorker.ready).active?.postMessage({ type: "CLEAR_USER_CACHES" }); // the worker's caches
 ```
+
+At sign-in, call `startSession(userId)` and send the same message. An app without `startSession`/`endSession` must also call `outbox.clear()`, `outbox.destroy()` and `clearDrafts()` itself.
+
+Do not put anything about one person in `shell` or `precache`: sign-out keeps them.
 
 <Props for="none" title="createAppServiceWorker options" rows={[
   { name: "version", type: "string", description: "The build id (`version` from `$app/env`). The shell cache is named after it." },
@@ -107,6 +122,7 @@ The `init` command with `--with pwa` writes this file without `shell` and `bypas
   let posts = $state([]);
   const outbox = createOutbox({
     storageKey: "posts-outbox",
+    scope: session.userId, // one queue per person
     send: (draft) => fetch("/api/posts", { method: "POST", body: JSON.stringify(draft) }).then((r) => {
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
@@ -128,16 +144,18 @@ The `init` command with `--with pwa` writes this file without `shell` and `bypas
 
 - **Sent in order.** An action added offline goes out when the network returns, oldest first, one at a time.
 - **A failure stops the queue behind it.** The failed item stays with `status: "failed"` and its card shows *Not sent. Try again*; a later action never overtakes it. `retry(id)` sends it again and then the rest; `discard(id)` gives it up.
+- **One person's actions are never sent as another.** Pass `scope` (the user id): the queue is stored under it. Without `scope`, an app that calls `startSession` and `endSession` is covered: each action remembers who queued it, `endSession()` empties the queue and another person's sign-in drops it. An app that calls neither **must** run `outbox.clear()` and `outbox.destroy()` at sign-out, or the next person sends the queue with their own session.
 - **Kept across a reload** with `storageKey` (the payloads must be JSON). A send cut off mid-flight goes again, so make `send` idempotent on the server.
 
 <Props for="none" title="createOutbox options and result" rows={[
   { name: "send", type: "(payload, item) => Promise<unknown>", description: "Sends one action. Reject when it did not get through." },
   { name: "storageKey", type: "string", description: "`localStorage` key that keeps the queue across reloads." },
+  { name: "scope", type: "string", description: "The signed-in user's id: the queue is stored under it." },
   { name: "online", type: "() => boolean", default: "navigator.onLine", description: "Whether the network is up." },
   { name: "onSent", type: "(item, result) => void", description: "An action went through; `result` is what `send` resolved to." },
   { name: "onFailed", type: "(item, error) => void", description: "An action failed and the queue stopped on it." },
   { name: "items, pending, syncing", type: "reactive", description: "The queue, its length and whether it is emptying." },
-  { name: "add, flush, retry, discard, destroy", type: "methods", description: "Queue an action, send now, retry a failed one, drop one, remove the listener." },
+  { name: "add, flush, retry, discard, clear, destroy", type: "methods", description: "Queue an action, send now, retry a failed one, drop one, drop all, stop for good." },
 ]} />
 
 <Props for="none" title="ConnectionStatus and SendState props" rows={[

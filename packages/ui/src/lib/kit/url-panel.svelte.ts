@@ -1,5 +1,6 @@
 import { afterNavigate, goto } from "$app/navigation";
 import { page } from "$app/state";
+import { localPath } from "../utils/local-path.js";
 import { gotoOptions } from "./goto-options.js";
 
 /**
@@ -29,7 +30,7 @@ export function useUrlPanel(param: string) {
 		const url = new URL(page.url.href);
 		if (value === null) url.searchParams.delete(param);
 		else url.searchParams.set(param, value);
-		return url.pathname + url.search + url.hash;
+		return localPath(url);
 	};
 	/** Opens `value`; while the panel is open it swaps the record without another entry. */
 	const show = (value: string) =>

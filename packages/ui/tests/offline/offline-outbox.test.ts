@@ -253,3 +253,158 @@ describe("createOutbox (#1117)", () => {
 		expect(sent).toEqual([]);
 	});
 });
+
+const { endSession, startSession } = await import("../../src/lib/state/seed.svelte.js");
+const { userKey } = await import("../../src/lib/state/storage.js");
+
+describe("createOutbox and the next person", () => {
+	const make = (sent: string[], extra: { scope?: string } = {}) =>
+		track(
+			createOutbox<string>({
+				storageKey: "out",
+				online: () => online,
+				send: async (p) => void sent.push(p),
+				...extra,
+			})
+		);
+
+	it("drops what Ana queued when Bia signs in, with no code change", async () => {
+		const sent: string[] = [];
+		online = false;
+		startSession("ana");
+		make(sent).add("ana's order");
+		for (const box of boxes) box.destroy();
+		endSession();
+		startSession("bia");
+		online = true;
+		make(sent);
+		await settle();
+		expect(sent).toEqual([]);
+		expect(localStorage.getItem("out")).toBe("[]");
+	});
+
+	it("drops them when Ana's session expired and Bia signs in", async () => {
+		const sent: string[] = [];
+		online = false;
+		startSession("ana");
+		const box = make(sent);
+		box.add("ana's order");
+		startSession("bia");
+		goOnline();
+		await settle();
+		expect([sent, box.items]).toEqual([[], []]);
+	});
+
+	it("endSession empties a live queue, even without startSession", async () => {
+		const sent: string[] = [];
+		online = false;
+		const box = make(sent);
+		box.add("x");
+		endSession();
+		goOnline();
+		await settle();
+		expect([sent, box.items]).toEqual([[], []]);
+	});
+
+	it("keeps each scope under its own user key", async () => {
+		online = false;
+		make([], { scope: "ana" }).add("a");
+		expect(localStorage.getItem(userKey("out", "ana"))).toContain('"a"');
+		expect(make([], { scope: "bia" }).items).toEqual([]);
+	});
+
+	it("clear() forgets the queue", async () => {
+		online = false;
+		const box = make([]);
+		box.add("a");
+		box.clear();
+		expect([box.items, localStorage.getItem("out")]).toEqual([[], null]);
+	});
+
+	it("a send ending after destroy() does not write a dropped queue back", async () => {
+		const gate = deferred();
+		const box = track(
+			createOutbox<string>({ storageKey: "out", online: () => true, send: () => gate.promise })
+		);
+		box.add("a");
+		box.add("b");
+		box.destroy();
+		localStorage.removeItem("out");
+		gate.resolve();
+		await settle();
+		expect(localStorage.getItem("out")).toBe("[]");
+	});
+
+	it("sends nothing after destroy()", async () => {
+		const sent: string[] = [];
+		const gate = deferred();
+		const box = track(
+			createOutbox<string>({
+				online: () => true,
+				send: (p) => {
+					sent.push(p);
+					return gate.promise;
+				},
+			})
+		);
+		box.add("a");
+		box.add("b");
+		box.destroy();
+		gate.resolve();
+		await settle();
+		expect(sent).toEqual(["a"]);
+	});
+});
+
+describe("createOutbox in a tab another tab signed out", () => {
+	const KEY = "queue";
+	const stored = () => JSON.parse(localStorage.getItem(KEY) ?? "[]") as { payload: string }[];
+	/** What `startSession` / `endSession` of another tab leave behind: no listener of this one runs. */
+	const elsewhere = (user?: string) =>
+		user
+			? localStorage.setItem("ca:session", JSON.stringify({ u: user, at: Date.now() }))
+			: localStorage.removeItem("ca:session");
+	const stale = (sent: string[]) =>
+		track(
+			createOutbox<string>({
+				storageKey: KEY,
+				online: () => online,
+				send: async (p) => void sent.push(p),
+			})
+		);
+
+	it("does not leave an action without an owner for the next person to send", async () => {
+		startSession("ana");
+		const sent: string[] = [];
+		const box = stale(sent);
+		elsewhere();
+		box.add("ana's");
+		await settle();
+		elsewhere("bia");
+		stale(sent);
+		await settle();
+		expect(sent).toEqual([]);
+	});
+
+	it.each(["an add", "the network returning"])(
+		"keeps the next person's queue on %s",
+		async (how) => {
+			startSession("ana");
+			online = false;
+			const sent: string[] = [];
+			const box = stale(sent);
+			if (how !== "an add") box.add("ana's");
+			await settle();
+			elsewhere("bia");
+			localStorage.setItem(
+				KEY,
+				JSON.stringify([{ id: "1", payload: "bia's", status: "queued", attempts: 0, owner: "bia" }])
+			);
+			if (how === "an add") box.add("late");
+			else goOnline();
+			await settle();
+			expect(stored().map((i) => i.payload)).toContain("bia's");
+			if (how !== "an add") expect(sent).toEqual([]);
+		}
+	);
+});

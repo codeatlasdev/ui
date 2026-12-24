@@ -1,9 +1,9 @@
 // The draft of a step form in `localStorage`: one per form and person, dropped when old.
 
+import { STEP_DRAFT_PREFIX as PREFIX } from "../state/seed-keys.js";
 import { storageGet, storageRemove, storageSet } from "../utils/local-storage.js";
 import type { StepDef, StepPersist } from "./step-form.svelte.js";
 
-const PREFIX = "ca-step-form";
 const DAY = 86_400_000;
 const draftKey = (p: StepPersist) =>
 	`${PREFIX}:${encodeURIComponent(p.scope ?? "")}:${encodeURIComponent(p.key)}`;

@@ -98,6 +98,8 @@ Every agent gets every skill the package ships (`codeatlas-ui`, the two commands
 
 When the package is installed in `node_modules` (the app's own, or a workspace root's above it), each skill is a symlink to its folder in the package (`skills/`, under `node_modules`) (a junction on Windows), and `init` lists the links in `.gitignore`. A package update then updates the skills with no new `init`, and no skill file is committed. Without the package installed, each skill is a copy stamped with the version that wrote it; `codeatlas-ui doctor --agents` reports a stale copy and `init --agents <agent> --write` refreshes it. A skill directory of your own under the same name is never touched.
 
+The CLI will not write through a link that leaves the repository, because a repository can commit one that points at your shell profile. The MCP tools will not run a program or a module you name, and read files of the project only.
+
 | Agent | Files | Hooks |
 |---|---|---|
 | Claude Code | `.mcp.json`, `.claude/settings.json`, `.claude/skills/` | `SessionStart`, `PostToolUse` (`Edit`, `Write`, `MultiEdit`), `Stop` |

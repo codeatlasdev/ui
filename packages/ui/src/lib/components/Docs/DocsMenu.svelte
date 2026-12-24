@@ -3,6 +3,7 @@
    * DocsMenu: the phone menu of `DocsHeader`. With a sidebar tree, the sections are pills over it. With none (a landing
    * page, a gallery) the sections are the menu: a full-width row each, with the section's `icon` and `description`.
    */
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import { docs } from '../../i18n/groups/docs.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -39,7 +40,7 @@
   {#if sections.length > 1}
     <nav class="ca-docs-sheet-sections" data-rows={tree ? undefined : ''} aria-label={t().docs.sections}>
       {#each sections as s (s.id)}
-        <a href={s.href} aria-current={s.id === active ? 'page' : undefined} onclick={close}>
+        <a href={linkUrl(s.href)} aria-current={s.id === active ? 'page' : undefined} onclick={close}>
           {#if tree}{s.label}{:else}
             {#if s.icon}<IconTile icon={s.icon} />{/if}
             <span class="ca-x-docs-row">

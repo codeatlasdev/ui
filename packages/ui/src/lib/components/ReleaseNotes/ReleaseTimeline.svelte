@@ -56,7 +56,7 @@
                   <ul class="ca-releases__changes">
                     {#each r.changes as c}
                       <li class="ca-releases__change">
-                        {#if c.type}<span class="ca-releases__type" data-type={c.type}>{t().releaseNotes[c.type]}</span>{/if}
+                        {#if c.type && Object.hasOwn(t().releaseNotes, c.type)}<span class="ca-releases__type" data-type={c.type}>{t().releaseNotes[c.type]}</span>{/if}
                         <span>{c.text}</span>
                       </li>
                     {/each}

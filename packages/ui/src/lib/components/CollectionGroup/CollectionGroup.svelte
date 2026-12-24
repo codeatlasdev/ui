@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import { CircleCheck } from '@lucide/svelte';
   import { collectionGroup } from '../../i18n/groups/collectionGroup.js';
@@ -71,7 +72,7 @@
         {#if seg.named}
           {@const item = seg.item}
           {#if href?.(item)}
-            <a class="ca-collection-group__name" href={href(item)} onclick={() => onselect?.(item)}>{seg.text}</a>
+            <a class="ca-collection-group__name" href={linkUrl(href(item))} onclick={() => onselect?.(item)}>{seg.text}</a>
           {:else if onselect}
             <button type="button" class="ca-collection-group__name" onclick={() => onselect(item)}>{seg.text}</button>
           {:else}

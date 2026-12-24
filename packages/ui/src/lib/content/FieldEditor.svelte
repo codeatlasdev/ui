@@ -59,7 +59,7 @@
   $effect(() => {
     if (field.kind === 'image') imageField.load();
   });
-  const cols = $derived(columns ?? Math.max(1, ...items.map((r) => (Array.isArray(r) ? r.length : 0))));
+  const cols = $derived(columns ?? items.reduce<number>((n, r) => Math.max(n, Array.isArray(r) ? r.length : 0), 1));
   const row = (r: unknown): string[] => Array.from({ length: cols }, (_, c) => (Array.isArray(r) && typeof r[c] === 'string' ? (r[c] as string) : ''));
 </script>
 

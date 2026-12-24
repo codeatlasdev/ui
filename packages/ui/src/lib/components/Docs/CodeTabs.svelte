@@ -1,5 +1,6 @@
 <script lang="ts" module>
-  /** A tab given as data: plain `code`, or pre-highlighted `html` (e.g. shiki output at build time). */
+  /** A tab given as data: plain `code`, or pre-highlighted `html` (e.g. shiki output at build time).
+   *  `html` is trusted markup, written as is: never put user input in it. */
   export interface CodeTabItem {
     label: string;
     code?: string;
@@ -110,7 +111,6 @@
     select(next);
     root?.querySelector<HTMLElement>(`#${uid}-tab-${next}`)?.focus();
   }
-
   async function copy() {
     const code = root?.querySelector<HTMLElement>(`#${uid}-panel-${current} pre`)?.textContent;
     if (code == null) return;

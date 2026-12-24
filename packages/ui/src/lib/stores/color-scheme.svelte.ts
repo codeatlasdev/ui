@@ -6,7 +6,7 @@ import { type ColorScheme, SCHEMES, STYLES, type SurfaceStyle } from "../theme/d
 import { writeThemeColor } from "../theme/page-theme-color.js";
 import type { PresetId } from "../tokens/presets.js";
 import { scheduleChromeSync, startChromeSync } from "./chrome-sync.js";
-import { command } from "./command.js";
+import { clientCommand, command } from "./command.js";
 import { setRuntimeTokens } from "./runtime-tokens.js";
 import { writeScheme } from "./scheme-class.js";
 import { themeDefaults } from "./theme-defaults.js";
@@ -123,10 +123,10 @@ function createColorSchemeStore() {
 		get presets() {
 			return known;
 		},
-		setPreference: command(setPreference),
-		toggle: command(() => setPreference(resolved === "dark" ? "light" : "dark")),
-		setPreset: command(setPreset),
-		setStyle: command(setStyle),
+		setPreference: clientCommand(setPreference),
+		toggle: clientCommand(() => setPreference(resolved === "dark" ? "light" : "dark")),
+		setPreset: clientCommand(setPreset),
+		setStyle: clientCommand(setStyle),
 		setTokens: command(setRuntimeTokens),
 		init: command(init),
 	};

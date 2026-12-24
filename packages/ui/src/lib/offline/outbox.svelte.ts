@@ -1,48 +1,10 @@
 // ─── Outbox: actions taken offline, sent in order when the network is back ───────────────────────
 
-import { storageGet, storageSet } from "../utils/local-storage.js";
+import { sessionListeners, userKey } from "../state/storage.js";
+import { storageGet, storageRemove, storageSet } from "../utils/local-storage.js";
 import { uid } from "../utils/uid.js";
-
-export interface OutboxItem<T> {
-	id: string;
-	payload: T;
-	/** `queued` waits its turn, `sending` is on the wire, `failed` stopped the queue until `retry` or `discard`. */
-	status: "queued" | "sending" | "failed";
-	/** Sends tried so far. */
-	attempts: number;
-}
-
-export interface OutboxOptions<T> {
-	/** Sends one action. Reject (or throw) when it did not get through; resolve when the server has it. */
-	send: (payload: T, item: OutboxItem<T>) => unknown | Promise<unknown>;
-	/** `localStorage` key that keeps the queue across reloads (payloads must be JSON). Omit to keep it in memory only. */
-	storageKey?: string;
-	/** Whether the network is up. @default `navigator.onLine` */
-	online?: () => boolean;
-	/** An action went through. `result` is what `send` resolved to: swap the pending card for the real one here. */
-	onSent?: (item: OutboxItem<T>, result: unknown) => void;
-	/** An action failed and the queue stopped on it: keep its card with a "try again". */
-	onFailed?: (item: OutboxItem<T>, error: unknown) => void;
-}
-
-export interface Outbox<T> {
-	/** The queue, oldest first. Reactive. */
-	readonly items: readonly OutboxItem<T>[];
-	/** Actions not yet delivered (queued, sending or failed). */
-	readonly pending: number;
-	/** The queue is emptying right now. */
-	readonly syncing: boolean;
-	/** Queues an action and starts sending it when the network is up. */
-	add(payload: T): OutboxItem<T>;
-	/** Sends the queue in order, stopping at the first failure. Runs by itself when the network returns. */
-	flush(): Promise<void>;
-	/** Tries a failed action again, then the ones behind it. */
-	retry(id: string): Promise<void>;
-	/** Drops an action (the user gave up on it); the queue moves on. */
-	discard(id: string): void;
-	/** Removes the `online` listener. */
-	destroy(): void;
-}
+import { adopt, loadQueue, mine, prune, signedIn } from "./outbox-owner.js";
+import type { Outbox, OutboxItem, OutboxOptions } from "./outbox-types.js";
 
 /**
  * A queue of actions that must reach the server even when the user is offline or the call fails. `add()`
@@ -53,28 +15,36 @@ export interface Outbox<T> {
  */
 export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 	const isOnline = options.online ?? (() => typeof navigator === "undefined" || navigator.onLine);
-	const { storageKey } = options;
-	// A send that was on the wire when the page closed may or may not have landed: it goes again, as `queued`.
-	let items = $state.raw<OutboxItem<T>[]>(
-		(storageKey ? storageGet<OutboxItem<T>[]>(storageKey, []) : []).map((i) => ({
-			...i,
-			status: i.status === "sending" ? ("queued" as const) : i.status,
-		}))
-	);
+	const { scope } = options;
+	const storageKey =
+		options.storageKey && scope !== undefined
+			? userKey(options.storageKey, scope)
+			: options.storageKey;
+	let items = $state.raw<OutboxItem<T>[]>(loadQueue<T>(storageKey));
 	let syncing = $state(false);
 	let running: Promise<void> | undefined;
 	let again = false;
 	let destroyed = false;
+	let owner = scope === undefined ? signedIn() : undefined; // last seen: this page stays theirs
 
 	const commit = (next: OutboxItem<T>[]) => {
 		items = next;
 		if (storageKey) storageSet(storageKey, next);
 	};
+	const stored = () => (storageKey ? storageGet<OutboxItem<T>[]>(storageKey, []) : items);
+	// After `destroy()`, or a sign-in or out in another tab, what is stored is newer than what is held.
+	const latest = () => (destroyed || (!scope && signedIn() !== owner) ? stored() : items);
 	const patch = (id: string, change: Partial<OutboxItem<T>>) =>
-		commit(items.map((i) => (i.id === id ? { ...i, ...change } : i)));
+		commit(latest().map((i) => (i.id === id ? { ...i, ...change } : i)));
 
-	/** Whether the head of the queue can go now: the network is up and it has not already failed. */
-	const ready = () => isOnline() && items.length > 0 && items[0].status !== "failed";
+	/** Drops what another person queued, then says whether the head can go now. */
+	const ready = () => {
+		if (destroyed) return false;
+		if (scope === undefined) {
+			items = prune(storageKey, items);
+		} else if ((signedIn() ?? scope) !== scope) return false;
+		return isOnline() && items.length > 0 && items[0].status !== "failed";
+	};
 
 	async function drain() {
 		syncing = true;
@@ -85,7 +55,7 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 				const sending = items[0];
 				try {
 					const result = await options.send(sending.payload, sending);
-					commit(items.filter((i) => i.id !== sending.id));
+					commit(latest().filter((i) => i.id !== sending.id));
 					options.onSent?.(sending, result);
 				} catch (error) {
 					patch(sending.id, { status: "failed" });
@@ -98,7 +68,7 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 		}
 	}
 
-	/** One drain at a time: a call made while it runs joins it, and runs once more when it ends in case it came too late. */
+	/** One drain at a time: a call made meanwhile joins it, and runs once more when it ends if it came too late. */
 	function flush(): Promise<void> {
 		if (running) {
 			again = true;
@@ -106,14 +76,26 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 		}
 		running = drain().finally(() => {
 			running = undefined;
-			if (again && !destroyed && ready()) void flush();
+			if (again && ready()) void flush();
 			again = false;
 		});
 		return running;
 	}
 
 	const onOnline = () => void flush();
-	if (typeof window !== "undefined") addEventListener("online", onOnline);
+	// `endSession()` (`null`) empties the queue; a scoped one only forgets it in memory when the person changes.
+	const onSession = (user: string | null) => {
+		owner = user ?? undefined;
+		if (scope !== undefined) {
+			if (user !== scope) items = [];
+		} else commit(user === null ? [] : items.filter(mine));
+	};
+	if (typeof window !== "undefined") {
+		addEventListener("online", onOnline);
+		sessionListeners.add(onSession);
+	}
+	// Another person's actions leave the storage too.
+	if (scope === undefined && items.length) commit(adopt(items));
 	if (items.length) void flush();
 
 	return {
@@ -128,7 +110,10 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 		},
 		add(payload) {
 			const item: OutboxItem<T> = { id: uid("outbox"), payload, status: "queued", attempts: 0 };
-			commit([...items, item]);
+			const held = latest();
+			if (scope === undefined) owner = signedIn() ?? owner;
+			if (owner !== undefined) item.owner = owner;
+			commit([...held, item]);
 			void flush();
 			return item;
 		},
@@ -142,8 +127,13 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 			commit(items.filter((i) => i.id !== id));
 			void flush();
 		},
+		clear() {
+			items = [];
+			if (storageKey) storageRemove(storageKey);
+		},
 		destroy() {
 			destroyed = true;
+			sessionListeners.delete(onSession);
 			if (typeof window !== "undefined") removeEventListener("online", onOnline);
 		},
 	};

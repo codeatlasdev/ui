@@ -7,7 +7,7 @@ Spec:
 - `class="stack"`
 - `steps={stages}`
 Tags: stepper, stages, status bar, progress
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Stepper
 Live demo: https://ui.codeatlas.com.br/docs/navigation/stepper#stages-of-a-record-dots-and-bar
 

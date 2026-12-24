@@ -68,7 +68,7 @@
 		palette: string[],
 	): EChartsOption {
 		const rampColor = color ?? palette[0];
-		const dataMax = max ?? Math.max(0, ...data.map((d) => d[1]));
+		const dataMax = max ?? data.reduce((n, d) => Math.max(n, d[1]), 0);
 		return withChartTheme({
 			tooltip: {
 				trigger: "item",
@@ -116,7 +116,7 @@
 		const rampColor = color ?? palette[0];
 		// Theme tokens are oklch; a visualMap stop has to be rgb (canvasColor).
 		const empty = canvasColor(emptyColor ?? t.surfaceSunken);
-		const dataMax = max ?? Math.max(0, ...matrixData.map((d) => d[2]));
+		const dataMax = max ?? matrixData.reduce((n, d) => Math.max(n, d[2]), 0);
 		return withChartTheme({
 			// The labels are measured (theme.ts): the cells get the rest, and the band of the scale when there is none.
 			grid: { top: 4, right: 4, bottom: legend ? 40 : 4, left: 4 },

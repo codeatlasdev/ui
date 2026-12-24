@@ -133,8 +133,7 @@ export function layoutLanes(segments: readonly Segment[]): Placed[] {
 	let laneEnds: number[] = [];
 	let clusterEnd = -1;
 	const flush = () => {
-		for (const p of cluster) p.lanes = laneEnds.length;
-		out.push(...cluster);
+		for (const p of cluster) out.push(Object.assign(p, { lanes: laneEnds.length }));
 		cluster = [];
 		laneEnds = [];
 	};

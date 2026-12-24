@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import '../NotificationBell/notification-status.css';
   import type { Snippet } from 'svelte';
   import { Archive, Bell } from '@lucide/svelte';
@@ -28,10 +29,9 @@
   }
 
   /**
-   * NotificationCenter: the inbox behind a bell. Tabs (all, unread, archived), "mark all read", archive per row,
-   * a `settings` slot for your own toggles (sound, desktop alerts), and a cue when a new notification lands, played
-   * only after the user has made a gesture. A popover from 900px, a bottom sheet below it. It owns no data: change
-   * `notifications` in `onread`, `onmarkall` and `onarchive`, and the counter follows.
+   * NotificationCenter: the inbox behind a bell. Tabs (all, unread, archived), "mark all read", archive per row, a
+   * `settings` slot for your own toggles, and a cue when a new notification lands, once the user has made a gesture.
+   * A popover from 900px, a bottom sheet below it. It owns no data: change `notifications` in the callbacks.
    */
   interface Props {
     notifications?: NotificationCenterItem[];
@@ -110,7 +110,7 @@
             </span>
           {/snippet}
           {#if n.href}
-            <a class="ca-notif-center__row" href={n.href} onclick={() => { if (!n.read) onread?.(n.id); close(); }}>{@render content()}</a>
+            <a class="ca-notif-center__row" href={linkUrl(n.href)} onclick={() => { if (!n.read) onread?.(n.id); close(); }}>{@render content()}</a>
           {:else}
             <button type="button" class="ca-notif-center__row" onclick={() => { if (!n.read) onread?.(n.id); }}>{@render content()}</button>
           {/if}

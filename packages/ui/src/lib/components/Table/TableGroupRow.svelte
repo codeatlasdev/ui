@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { safeColor } from '../../utils/safe-color.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { ChevronDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
@@ -30,7 +31,7 @@
   {#if count !== undefined}<span class="ca-table-group__count">{count}</span>{/if}
 {/snippet}
 
-<tr {...rest} class="ca-table-group {className}" data-accent={accent ? '' : undefined} style:--ca-table-group-accent={accent}>
+<tr {...rest} class="ca-table-group {className}" data-accent={accent ? '' : undefined} style:--ca-table-group-accent={safeColor(accent, 'TableGroupRow')}>
   <th scope="rowgroup" {colspan}>
     {#if collapsible}
       <button type="button" class="ca-table-group__toggle" aria-expanded={open} onclick={() => (open = !open)}>

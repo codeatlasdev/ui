@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { CACHE_CONTROL, loadPosts, loadReleases, TTL } from "./edge";
+import { CACHE_CONTROL, edgeHeaders, loadPosts, loadReleases, renderedReleases, TTL } from "./edge";
 
 // In-memory Cache API + scripted GitHub, so the freshness and outage rules are tested without a network.
 const store = new Map<string, Response>();
@@ -57,11 +57,13 @@ describe("loadReleases", () => {
 		await loadReleases();
 		expect(calls).toBe(before);
 	});
-	test("?fresh skips the cache: a new release shows immediately", async () => {
-		await loadReleases();
-		payload = [rel("3.1.0"), ...payload];
-		expect((await loadReleases()).releases[0].version).toBe("3.0.0");
-		expect((await loadReleases({ fresh: true })).releases[0].version).toBe("3.1.0");
+	test("?fresh=1 does not spend the GitHub quota", async () => {
+		const ask = () =>
+			renderedReleases(new Request("https://ui.codeatlas.com.br/changelog.json?fresh=1"), {});
+		await ask();
+		await ask();
+		await ask();
+		expect(calls).toBe(1);
 	});
 	test("GitHub down: serves the last good copy, flagged stale", async () => {
 		await loadReleases();
@@ -100,6 +102,19 @@ describe("CACHE_CONTROL", () => {
 		expect(TTL).toBe(60);
 		expect(CACHE_CONTROL).toContain("s-maxage=60");
 		expect(CACHE_CONTROL).toContain("stale-while-revalidate");
+	});
+});
+
+describe("edgeHeaders", () => {
+	test("carry what _headers gives static files (Pages does not apply it to functions)", async () => {
+		const file = await Bun.file(new URL("../../public/_headers", import.meta.url)).text();
+		const h = edgeHeaders();
+		for (const line of (file.split("\n\n")[0] as string).split("\n").slice(1)) {
+			const at = line.indexOf(":");
+			expect(h.get(line.slice(0, at).trim())).toBe(line.slice(at + 1).trim());
+		}
+		expect(h.get("content-security-policy")).toContain("default-src 'self'");
+		expect(h.get("x-content-type-options")).toBe("nosniff");
 	});
 });
 

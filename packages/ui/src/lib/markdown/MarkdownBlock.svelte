@@ -6,8 +6,9 @@
   import type { Snippet } from 'svelte';
   import CodeSnippet from '../components/CodeSnippet/CodeSnippet.svelte';
   import { scrollFocusable } from '../actions/scroll-focusable.js';
-  import { type Block, type Inline, parseBlocks } from './parse.js';
+  import { parseBlocks } from './parse.js';
   import { isExternalHref, type MarkdownLink } from './safe.js';
+  import type { Block, Inline } from './tree.js';
 
   interface Props {
     source: string;
@@ -15,12 +16,14 @@
     heal?: boolean;
     /** Level of a `#` heading; deeper ones follow (`#` → this, `##` → this + 1), capped at 6. */
     headingStart?: number;
+    /** Code without colours and copy button. */
+    plainCode?: boolean;
     /** `location.origin` once mounted: a link to it is not external. */
     origin?: string;
     link?: Snippet<[MarkdownLink]>;
   }
 
-  let { source, heal = false, headingStart = 2, origin, link }: Props = $props();
+  let { source, heal = false, headingStart = 2, plainCode = false, origin, link }: Props = $props();
 
   const blocks = $derived(parseBlocks(source, heal));
   const level = (depth: number) => Math.min(6, headingStart + depth - 1);
@@ -48,7 +51,7 @@
     {:else if b.t === 'heading'}
       <svelte:element this={`h${level(b.depth)}`}>{@render inline(b.c)}</svelte:element>
     {:else if b.t === 'code'}
-      <CodeSnippet code={b.v} language={b.lang || 'text'} class="ca-markdown__code" />
+      {#if plainCode}<pre class="ca-markdown__code"><code>{b.v}</code></pre>{:else}<CodeSnippet code={b.v} language={b.lang || 'text'} class="ca-markdown__code" />{/if}
     {:else if b.t === 'quote'}
       <blockquote>{@render render(b.c, false)}</blockquote>
     {:else if b.t === 'hr'}

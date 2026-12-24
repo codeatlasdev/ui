@@ -8,7 +8,7 @@ Spec:
 - Three `TextField`s: Shop name, Contact email, Street
 - Scroller uses `max-height: var(--scroller-max-height)` (240px) and `overflow-y: auto`
 Tags: sticky-actions, dirty, form, save-bar, scroll, text-field
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: SaveBar, TextField, Stack
 Live demo: https://ui.codeatlas.com.br/docs/layout/sticky-actions#unsaved-changes
 

@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string">
+  import { safeColor } from '../../utils/safe-color.js';
   import type { Snippet } from 'svelte';
   import type { ToggleGroupItem } from './ToggleGroup.svelte';
   import '../option-swatch.css';
@@ -17,7 +18,7 @@
 {#if content}
   {@render content({ item, selected })}
 {:else}
-  {#if item.color}<i class="ca-option-swatch" style:--_swatch-color={item.color} aria-hidden="true"></i>{/if}
+  {#if item.color}<i class="ca-option-swatch" style:--_swatch-color={safeColor(item.color, 'ToggleGroup')} aria-hidden="true"></i>{/if}
   {#if item.icon}
     {@const Icon = item.icon}
     <Icon size={size === 'sm' ? 14 : 16} stroke-width={2} />

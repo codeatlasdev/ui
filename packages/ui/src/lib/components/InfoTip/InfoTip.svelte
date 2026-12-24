@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import Popover from '../Popover/Popover.svelte';
   /**
@@ -77,7 +78,7 @@
       <div class="ca-info-tip__rich">
         {#if content}<p>{content}</p>{/if}
         {@render body?.()}
-        {#if link}<a class="ca-link" href={link.href} onclick={routed()}>{link.label}</a>{/if}
+        {#if link}<a class="ca-link" href={linkUrl(link.href)} onclick={routed()}>{link.label}</a>{/if}
       </div>
     {/snippet}
   </Popover>

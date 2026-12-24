@@ -18,7 +18,7 @@ export type {
 	EventStreamState,
 } from "./event-stream.js";
 export { createEventStream } from "./event-stream.js";
-export type { Outbox, OutboxItem, OutboxOptions } from "./outbox.svelte.js";
+export type { Outbox, OutboxItem, OutboxOptions } from "./outbox-types.js";
 export { createOutbox } from "./outbox.svelte.js";
 export { default as PushPrompt } from "./PushPrompt.svelte";
 export { followPushClicks } from "./push-navigate.js";

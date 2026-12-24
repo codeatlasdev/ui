@@ -15,6 +15,7 @@ import {
 	type RenderedRelease,
 	renderRelease,
 } from "./changelog";
+import { SECURITY_HEADERS } from "./security-headers";
 
 export const TTL = 60;
 const KEEP = 86400 * 7;
@@ -28,8 +29,6 @@ export interface Loaded {
 }
 
 interface Options {
-	/** Skip the short-TTL copy and ask GitHub right now (`?fresh=1`). */
-	fresh?: boolean;
 	/** GitHub token; optional, only raises the API rate limit. */
 	token?: string;
 }
@@ -59,11 +58,12 @@ async function fetchReleases(token?: string): Promise<Release[]> {
 }
 
 /** Releases of the package, newest first: a fresh-enough cached copy, else GitHub, else the last good copy. */
-export async function loadReleases({ fresh = false, token }: Options = {}): Promise<Loaded> {
+export async function loadReleases({ token }: Options = {}): Promise<Loaded> {
 	const cache = await caches.open(CACHE);
 	const key = new Request("https://cache.invalid/releases");
 	const lastKey = new Request("https://cache.invalid/releases/last");
-	const hit = fresh ? undefined : await cache.match(key);
+	// No way past the copy: the quota is 60 requests an hour, and a release shows within TTL anyway.
+	const hit = await cache.match(key);
 	if (hit) return { releases: await readCached(hit), stale: false };
 	try {
 		const releases = await fetchReleases(token);
@@ -89,7 +89,7 @@ export const CACHE_CONTROL = `public, max-age=${TTL}, s-maxage=${TTL}, stale-whi
 
 /** Headers for every edge answer. A `stale` answer is short-lived so the next request retries GitHub. */
 export function edgeHeaders(extra: Record<string, string> = {}, stale = false): Headers {
-	const h = new Headers(extra);
+	const h = new Headers({ ...SECURITY_HEADERS, ...extra });
 	h.set("cache-control", stale ? "public, max-age=15, stale-while-revalidate=60" : CACHE_CONTROL);
 	h.set("x-changelog-source", stale ? "stale-last-good" : "github-releases");
 	return h;
@@ -133,15 +133,12 @@ export interface ChangelogEnv {
 	ASSETS?: { fetch(input: Request | string): Promise<Response> };
 }
 
-/** Every release rendered with its post, as `/changelog.json` and the Atom feed serve them; `?fresh=1` skips the cache. */
+/** Every release rendered with its post, as `/changelog.json` and the Atom feed serve them. */
 export async function renderedReleases(
 	request: Request,
 	env: ChangelogEnv
 ): Promise<{ releases: RenderedRelease[]; stale: boolean }> {
-	const { releases, stale } = await loadReleases({
-		fresh: new URL(request.url).searchParams.get("fresh") === "1",
-		token: env.GITHUB_TOKEN,
-	});
+	const { releases, stale } = await loadReleases({ token: env.GITHUB_TOKEN });
 	const posts = await loadPosts(request, env.ASSETS);
 	return { releases: releases.map((r) => renderRelease(r, posts[r.version])), stale };
 }

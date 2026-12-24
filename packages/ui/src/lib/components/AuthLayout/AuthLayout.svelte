@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import SkipLink from '../SkipLink/SkipLink.svelte';
   import { getInitials } from '../../utils/format.js';
@@ -7,10 +8,8 @@
   /**
    * AuthLayout: two-column layout for authentication pages.
    *
-   * Left column: dark background with a brand gradient, animated blobs,
-   * logo and a `panel` slot for decorative content (quote, steps, etc.).
-   *
-   * Right column: light background, centers `children` (the form).
+   * Left column: dark background with a brand gradient, animated blobs, logo and a `panel` slot for decorative
+   * content (quote, steps, etc.). Right column: light background, centers `children` (the form).
    * Panel tone: `panelTone="flat"` (or a `flat`/`outlined` surface style, with the default
    * `auto`) paints a solid `--ca-auth-panel-bg` and drops the blobs. `--ca-auth-panel-bg`
    * overrides the background in any tone. `--ca-auth-panel-width` (44%) sizes the panel.
@@ -127,7 +126,7 @@
     {:else}
       <div class="ca-auth__panel-inner">
         {#if branded}
-          <a href={logoHref} class="ca-auth__logo" onclick={routed()}>
+          <a href={linkUrl(logoHref)} class="ca-auth__logo" onclick={routed()}>
             {@render logo('ca-auth__mark', 'ca-auth__name')}
           </a>
         {/if}
@@ -157,7 +156,7 @@
   {:else}
     <main class={['ca-auth__col', { 'ca-auth__col--start': align === 'start' }]} id="main" tabindex="-1">
       {#if mobileBrand && branded}
-        <a href={logoHref} class="ca-auth__mobile-brand" onclick={routed()}>
+        <a href={linkUrl(logoHref)} class="ca-auth__mobile-brand" onclick={routed()}>
           {@render logo('ca-auth__mobile-mark', 'ca-auth__mobile-name')}
         </a>
       {/if}

@@ -94,7 +94,7 @@ export function assignColors(keys: readonly string[], o: AssignOptions): Record<
 	for (const [k, c] of Object.entries(o.fixed ?? {}))
 		if (keys.includes(k)) taken.add(c.toLowerCase());
 	for (const key of [...keys].sort()) {
-		if (o.fixed?.[key]) {
+		if (o.fixed && Object.hasOwn(o.fixed, key) && o.fixed[key]) {
 			out[key] = o.fixed[key];
 			continue;
 		}

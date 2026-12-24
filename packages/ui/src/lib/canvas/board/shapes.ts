@@ -117,6 +117,7 @@ const PAD = 12;
 export const STICKY_SIZE = 160;
 
 const f = (n: number) => +n.toFixed(2);
+const num = (v: unknown, fallback: number) => (Number.isFinite(v) ? (v as number) : fallback);
 
 /** A smooth path through `points` (flat x, y pairs): quadratic curves through the midpoints. */
 export function smoothPath(points: readonly number[]): string {
@@ -162,15 +163,15 @@ export function penNode(
 	const xs = points.map((p) => p.x);
 	const ys = points.map((p) => p.y);
 	// Whole units: the box of a stroke is not worth a fraction, and a document with `x: 97.0625` is noise in a diff.
-	const x = Math.floor(Math.min(...xs) - width);
-	const y = Math.floor(Math.min(...ys) - width);
+	const x = Math.floor(xs.reduce((a, b) => Math.min(a, b), Infinity) - width);
+	const y = Math.floor(ys.reduce((a, b) => Math.min(a, b), Infinity) - width);
 	return {
 		id,
 		type: "pen",
 		x,
 		y,
-		width: Math.ceil(Math.max(...xs) + width) - x,
-		height: Math.ceil(Math.max(...ys) + width) - y,
+		width: Math.ceil(xs.reduce((a, b) => Math.max(a, b), -Infinity) + width) - x,
+		height: Math.ceil(ys.reduce((a, b) => Math.max(a, b), -Infinity) + width) - y,
 		...(o.color ? { color: o.color } : {}),
 		data: { points: points.flatMap((p) => [f(p.x - x), f(p.y - y)]), width },
 	};
@@ -252,7 +253,7 @@ export function boardOps(node: CanvasNode, p: Palette, measure: Measure = estima
 			];
 		}
 		case "text": {
-			const size = typeof node.data?.size === "number" ? node.data.size : 20;
+			const size = num(node.data?.size, 20);
 			return [
 				{
 					op: "text",
@@ -269,14 +270,13 @@ export function boardOps(node: CanvasNode, p: Palette, measure: Measure = estima
 		case "pen": {
 			const pts = node.data?.points;
 			if (!Array.isArray(pts)) return [];
-			const moved = (pts as number[]).map((v, i) => v + (i % 2 === 0 ? x : y));
-			const w = typeof node.data?.width === "number" ? node.data.width : 3;
+			const moved = pts.map((v, i) => num(v, 0) + (i % 2 === 0 ? x : y));
 			return [
 				{
 					op: "path",
 					d: smoothPath(moved),
 					stroke: paletteColor(node.color, p, p.text),
-					strokeWidth: w,
+					strokeWidth: num(node.data?.width, 3),
 				},
 			];
 		}

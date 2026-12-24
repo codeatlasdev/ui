@@ -7,7 +7,7 @@ Spec:
 - `parseInputToCents(pasted)` and `centsToDisplay(cents)` are listed under it and follow the field
 - Both helpers are imported from `@codeatlasdev/ui/forms`
 Tags: money-input, helpers, cents, parse, format, currency
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Card, Stack, TextField
 Live demo: https://ui.codeatlas.com.br/docs/inputs/money-input#helpers
 

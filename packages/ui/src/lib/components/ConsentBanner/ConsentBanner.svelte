@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onMount, untrack } from 'svelte';
   import type { Consent, ConsentChoices } from '../../analytics/consent.js';
@@ -90,7 +91,7 @@
     <p class="ca-consent__title" id="ca-consent-title">{t().consentBanner.title}</p>
     <p class="ca-consent__text" id="ca-consent-text">
       {t().consentBanner.description}
-      {#if privacyHref}<a class="ca-consent__link" href={privacyHref}>{t().consentBanner.policy}</a>{/if}
+      {#if privacyHref}<a class="ca-consent__link" href={linkUrl(privacyHref)}>{t().consentBanner.policy}</a>{/if}
     </p>
 
     <!-- A visitor who already chose can leave without changing anything. -->

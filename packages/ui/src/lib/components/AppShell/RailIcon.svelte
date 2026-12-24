@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -55,7 +56,6 @@
     class: className = '',
     ...rest
   }: Props = $props();
-
   const list = getRailListContext();
   const mentions = $derived(badge && badge > 0 ? badge : 0);
   const showDot = $derived(unread && !muted);
@@ -89,7 +89,7 @@
         <a
           {...rest}
           {...props}
-          {href}
+          href={linkUrl(href)}
           class="ca-rail-icon__tile"
           aria-label={name}
           aria-current={selected ? 'page' : undefined}

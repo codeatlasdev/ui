@@ -102,7 +102,8 @@ function formatChord(spec: string, apple: boolean, names: ShortcutNames): Format
 	const keyPart = parts.pop() ?? "";
 	const mods = new Set<Modifier>();
 	for (const p of parts) {
-		const m = ALIASES[p.toLowerCase()];
+		const name = p.toLowerCase();
+		const m = Object.hasOwn(ALIASES, name) ? ALIASES[name] : undefined;
 		if (m) mods.add(m);
 	}
 	// On a PC `Mod` is Control, so `Mod+Ctrl` is one key.
@@ -111,7 +112,8 @@ function formatChord(spec: string, apple: boolean, names: ShortcutNames): Format
 		mods.add("ctrl");
 	}
 	const ordered = ORDER.filter((m) => mods.has(m));
-	const special = KEYS[keyPart.toLowerCase()];
+	const lower = keyPart.toLowerCase();
+	const special = Object.hasOwn(KEYS, lower) ? KEYS[lower] : undefined;
 	const key = special
 		? special[apple ? 0 : 1]
 		: keyPart.length === 1

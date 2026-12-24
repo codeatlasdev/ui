@@ -1,8 +1,7 @@
-import { writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
 import { REFLOW_WIDTH, widthsOf } from "../../lib/testing/viewports.ts";
-import { applyBaseline, readBaseline } from "./baseline.ts";
+import { readBaseline } from "./baseline.ts";
 import { type AuditBrowser, type AuditBrowserPage, type AuditState } from "./browser.ts";
 import { unopenedNote } from "./closed.ts";
 import { mergeFindings, openEngines } from "./engines.ts";
@@ -10,6 +9,7 @@ import { addIgnored } from "./ignored.ts";
 import { settle } from "./in-page.ts";
 import { type AuditDetectorName } from "./judge.ts";
 import { oneUnmeasured, sameLook } from "./notes.ts";
+import { byRank, writeReport } from "./report.ts";
 import { type AuditSession, sessionContext } from "./session.ts";
 import { resolveTargets } from "./targets.ts";
 import {
@@ -63,6 +63,7 @@ export interface AuditOptions extends Pick<AuditReport, "skipped"> {
 	log?: (line: string) => void;
 	/** The address of a running browser to attach to (`http://127.0.0.1:9222`), in a context of its own (#2216). */
 	cdp?: string;
+	cdpLocalOnly?: boolean;
 	/** The Chrome, Edge or Chromium to start. Without either: the project's Playwright, else an installed one. */
 	chrome?: string;
 	/** The engine to run in (#2662); `webkit` and `both` need Playwright's WebKit. Default `chromium`. */
@@ -95,7 +96,8 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 
 	const { url, base, targets } = resolveTargets(options.url, options.routes);
 
-	const engines = await openEngines(options, out, log);
+	const cwd = options.cwd ?? process.cwd();
+	const engines = await openEngines(options, out, log, cwd);
 	const { named } = engines;
 	const routes: RouteReport[] = [];
 	try {
@@ -120,6 +122,8 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 			detectors: options.detectors,
 			session,
 			init: options.init,
+			to: { headers: options.session?.headers, audited: base.origin },
+			cwd,
 		};
 		let index = 0;
 		for (const t of targets) {
@@ -183,10 +187,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		await engines.close();
 	}
 
-	const rank = { error: 0, warn: 1 };
-	const findings = routes
-		.flatMap((r) => r.findings)
-		.sort((a, b) => rank[a.severity] - rank[b.severity]);
+	const findings = byRank(routes);
 	const report: AuditReport = {
 		url,
 		viewports,
@@ -198,7 +199,5 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		findings,
 		browsers: named,
 	};
-	if (baselineFile) applyBaseline(report, baselineFile, baseline);
-	writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
-	return report;
+	return writeReport(report, cwd, baselineFile, baseline);
 }

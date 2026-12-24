@@ -7,7 +7,7 @@ Spec:
 - `class="stack"`
 - `label="Balance"`
 Tags: money-input, autosave, inline edit, onsave
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: NumberField, MoneyInput
 Live demo: https://ui.codeatlas.com.br/docs/inputs/money-input#saving-in-place
 

@@ -60,7 +60,7 @@ quoteBlocks.validate(blocks); // [{ id, index, type, path: "text", code: "requir
 
 ## The same text on the page and in the PDF
 
-`renderBlocksToPdf` takes the blocks, `locale` and `title`. It returns the bytes of an A4 PDF with standard fonts, wrapped text, page breaks and links. It says the same words in the same order as `BlockRenderer` and `blockText(block, set)`, which is what the tests compare. Bullets, numbers and boxes are marked as decoration, so a reader extracts only the content. A picture is told by its alt text and caption: the PDF holds no images.
+`renderBlocksToPdf` takes the blocks, `locale` and `title`. It returns the bytes of an A4 PDF with standard fonts, wrapped text, page breaks and links. It says the same words in the same order as `BlockRenderer` and `blockText(block, set)`, which is what the tests compare. Bullets, numbers and boxes are marked as decoration, so a reader extracts only the content. A picture is told by its alt text and caption: the PDF holds no images. A table shows 25 columns at most, and a line under it gives the full count.
 
 ```ts
 import { renderBlocksToPdf } from "@codeatlasdev/ui/content";

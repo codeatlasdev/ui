@@ -38,7 +38,7 @@
     }
     return [...byScope].map(([scope, rows]) => ({
       scope,
-      label: scopeLabels[scope] ?? (scope === 'global' ? t().hotkeys.global : scope),
+      label: (Object.hasOwn(scopeLabels, scope) ? scopeLabels[scope] : undefined) ?? (scope === 'global' ? t().hotkeys.global : scope),
       rows: rows.map((r) => ({ ...r, fmt: formatShortcut(r.keys, apple, names().shortcut) })),
     }));
   });

@@ -3,273 +3,52 @@
 // construction, and a link carries an `href` only when `markdownHref` accepted it. Streaming: `heal` closes
 // what an unfinished source leaves open (an unclosed fence, `**abc`, `[text](ur`) so the page shows the
 // finished shape from the first chunk on.
-import { isExternalHref, markdownHref } from "./safe.js";
+//
+// People and models write what this reads, often on a server, so no text may cost more than its length: an
+// expression here never lets two repeated parts share a character, and nesting stops at `MAX_DEPTH`.
+import { parseInline } from "./inline.js";
+import { type Align, type Block, MAX_DEPTH } from "./tree.js";
 
-export type Inline =
-	| { t: "text"; v: string }
-	| { t: "code"; v: string }
-	| { t: "strong" | "em" | "del"; c: Inline[] }
-	| { t: "link"; href: string; external: boolean; c: Inline[] }
-	| { t: "br" };
-
-export type Align = "left" | "center" | "right" | null;
-
-export type Block =
-	| { t: "heading"; depth: 1 | 2 | 3 | 4 | 5 | 6; c: Inline[] }
-	| { t: "p"; c: Inline[] }
-	| { t: "code"; lang: string; v: string; open: boolean }
-	| { t: "quote"; c: Block[] }
-	| { t: "list"; ordered: boolean; start: number; items: Block[][] }
-	| { t: "table"; align: Align[]; head: Inline[][]; rows: Inline[][][] }
-	| { t: "hr" };
-
-const ESCAPABLE = /[\\`*_{}[\]()#+\-.!~|<>]/;
-const WS = /\s/;
-const ALNUM = /[\p{L}\p{N}]/u;
-
-// ── Inline ─────────────────────────────────────────────────────────────────────────────────────────
-
-/** Index of the `]` that closes the `[` at `open`, or -1. */
-function closeBracket(src: string, open: number): number {
-	let depth = 0;
-	for (let j = open; j < src.length; j++) {
-		const c = src[j];
-		if (c === "\\") j++;
-		else if (c === "[") depth++;
-		else if (c === "]" && --depth === 0) return j;
-	}
-	return -1;
-}
-
-/** Index of the `)` that closes the `(` at `open`, or -1. */
-function closeParen(src: string, open: number): number {
-	let depth = 0;
-	for (let j = open; j < src.length; j++) {
-		const c = src[j];
-		if (c === "\\") j++;
-		else if (c === "(") depth++;
-		else if (c === ")" && --depth === 0) return j;
-		else if (c === "\n") return -1;
-	}
-	return -1;
-}
-
-/** The destination of `(url "title")`: the url, without `<>` and the title. */
-function destination(raw: string): string {
-	const s = raw.trim();
-	if (s.startsWith("<")) {
-		const end = s.indexOf(">");
-		if (end > 0) return s.slice(1, end);
-	}
-	return s.split(/\s+/)[0] ?? "";
-}
-
-/** Index of the closer of an emphasis run opened at `from - len`, or -1. Skips code spans and escapes. */
-function findCloser(src: string, from: number, ch: string, len: number): number {
-	const marker = ch.repeat(len);
-	for (let j = from; j < src.length; j++) {
-		const c = src[j];
-		if (c === "\\") {
-			j++;
-			continue;
-		}
-		if (c === "`") {
-			let n = 1;
-			while (src[j + n] === "`") n++;
-			const end = src.indexOf("`".repeat(n), j + n);
-			if (end > 0) j = end + n - 1;
-			else j += n - 1;
-			continue;
-		}
-		if (!src.startsWith(marker, j) || j === from || WS.test(src[j - 1])) continue;
-		const next = src[j + len];
-		if (len === 1 && (next === ch || src[j - 1] === ch)) continue;
-		if (ch === "_" && next !== undefined && ALNUM.test(next)) continue;
-		return j;
-	}
-	return -1;
-}
-
-const wrap = (t: "strong" | "em" | "del", c: Inline[]): Inline => ({ t, c });
-
-/** Trailing punctuation a bare URL does not own; a `)` stays when the URL opened a `(`. */
-function trimUrl(url: string): string {
-	let u = url;
-	for (;;) {
-		const last = u[u.length - 1];
-		if (!last || !/[.,;:!?'"*_~)\]]/.test(last)) return u;
-		if (last === ")" && (u.match(/\(/g)?.length ?? 0) >= (u.match(/\)/g)?.length ?? 0)) return u;
-		u = u.slice(0, -1);
-	}
-}
-
-export function parseInline(src: string, heal = false): Inline[] {
-	const out: Inline[] = [];
-	let text = "";
-	const flush = () => {
-		if (text) out.push({ t: "text", v: text });
-		text = "";
-	};
-	let i = 0;
-	while (i < src.length) {
-		const ch = src[i];
-
-		if (ch === "\\" && i + 1 < src.length) {
-			const next = src[i + 1];
-			if (next === "\n") {
-				flush();
-				out.push({ t: "br" });
-				i += 2;
-				continue;
-			}
-			if (ESCAPABLE.test(next)) {
-				text += next;
-				i += 2;
-				continue;
-			}
-		}
-
-		if (ch === "`") {
-			let n = 1;
-			while (src[i + n] === "`") n++;
-			const end = src.indexOf("`".repeat(n), i + n);
-			if (end > 0 || (heal && i + n < src.length)) {
-				const stop = end > 0 ? end : src.length;
-				let v = src.slice(i + n, stop).replace(/\n/g, " ");
-				if (v.length > 2 && v.startsWith(" ") && v.endsWith(" ")) v = v.slice(1, -1);
-				flush();
-				if (v) out.push({ t: "code", v });
-				i = end > 0 ? end + n : src.length;
-				continue;
-			}
-			if (heal && i + n >= src.length) {
-				i += n;
-				continue;
-			}
-			text += "`".repeat(n);
-			i += n;
-			continue;
-		}
-
-		if (ch === "*" || ch === "_" || ch === "~") {
-			let run = 1;
-			while (src[i + run] === ch) run++;
-			const len = ch === "~" ? (run >= 2 ? 2 : 0) : Math.min(run, 3);
-			const after = src[i + len];
-			const intraword = ch === "_" && i > 0 && ALNUM.test(src[i - 1]);
-			if (len && !intraword && !(after !== undefined && WS.test(after))) {
-				const end = findCloser(src, i + len, ch, len);
-				if (end > 0 || heal) {
-					const inner = src.slice(i + len, end > 0 ? end : src.length);
-					if (end > 0 || inner.trim()) {
-						flush();
-						const kids = parseInline(inner, heal && end < 0);
-						out.push(
-							ch === "~"
-								? wrap("del", kids)
-								: len === 3
-									? wrap("strong", [wrap("em", kids)])
-									: wrap(len === 2 ? "strong" : "em", kids)
-						);
-					}
-					i = end > 0 ? end + len : src.length;
-					continue;
-				}
-			}
-			text += ch.repeat(run);
-			i += run;
-			continue;
-		}
-
-		if (ch === "[" || (ch === "!" && src[i + 1] === "[")) {
-			const image = ch === "!";
-			const open = image ? i + 1 : i;
-			const close = closeBracket(src, open);
-			if (close > 0) {
-				if (src[close + 1] === "(") {
-					const end = closeParen(src, close + 1);
-					if (end > 0 || heal) {
-						// An unfinished destination while streaming: show the label, no link yet.
-						const inner = src.slice(open + 1, close);
-						const href =
-							end > 0 && !image ? markdownHref(destination(src.slice(close + 2, end))) : undefined;
-						flush();
-						// An image is not drawn: its alt text stays, as text.
-						const kids = parseInline(inner, false);
-						if (href) out.push({ t: "link", href, external: isExternalHref(href), c: kids });
-						else out.push(...kids);
-						i = end > 0 ? end + 1 : src.length;
-						continue;
-					}
-				}
-				text += src.slice(i, open + 1);
-				i = open + 1;
-				continue;
-			}
-			if (heal) {
-				i = open + 1;
-				continue;
-			}
-		}
-
-		if (ch === "<") {
-			const m = /^<((?:https?:\/\/|mailto:)[^\s<>]+)>/i.exec(src.slice(i));
-			const href = m && markdownHref(m[1]);
-			if (m && href) {
-				flush();
-				out.push({ t: "link", href, external: isExternalHref(href), c: [{ t: "text", v: m[1] }] });
-				i += m[0].length;
-				continue;
-			}
-		}
-
-		if ((ch === "h" || ch === "H") && (i === 0 || !ALNUM.test(src[i - 1]))) {
-			const m = /^https?:\/\/[^\s<]+/i.exec(src.slice(i));
-			if (m) {
-				const url = trimUrl(m[0]);
-				const href = markdownHref(url);
-				if (href && url.length > 8) {
-					flush();
-					out.push({ t: "link", href, external: true, c: [{ t: "text", v: url }] });
-					i += url.length;
-					continue;
-				}
-			}
-		}
-
-		if (ch === "\n") {
-			if (/ {2,}$/.test(text)) {
-				text = text.replace(/ +$/, "");
-				flush();
-				out.push({ t: "br" });
-			} else text += "\n";
-			i++;
-			continue;
-		}
-
-		text += ch;
-		i++;
-	}
-	flush();
-	return out;
-}
-
-// ── Blocks ─────────────────────────────────────────────────────────────────────────────────────────
-
-const FENCE = /^( {0,3})(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/;
-const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+const FENCE = /^( {0,3})(`{3,}(?!`)|~{3,}(?!~))([^`]*)$/;
+const HEADING = /^ {0,3}(#{1,6})(?:[ \t](.*))?$/;
 const HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const QUOTE = /^ {0,3}>/;
-const BULLET = /^( {0,3})([-*+])([ \t]+)(.*)$/;
-const ORDERED = /^( {0,3})(\d{1,9})([.)])([ \t]+)(.*)$/;
+const BULLET = /^( {0,3})([-*+])([ \t]+)(?![ \t])(.*)$/;
+const ORDERED = /^( {0,3})(\d{1,9})([.)])([ \t]+)(?![ \t])(.*)$/;
 const DELIM_CELL = /^\s*:?-{1,}:?\s*$/;
 
 function fenceOf(line: string): { ch: string; len: number; indent: number; lang: string } | null {
 	const m = FENCE.exec(line);
-	return m ? { ch: m[2][0], len: m[2].length, indent: m[1].length, lang: m[3] } : null;
+	if (!m) return null;
+	const lang = /^[ \t]*(\S*)/.exec(m[3])?.[1] ?? "";
+	return { ch: m[2][0], len: m[2].length, indent: m[1].length, lang };
 }
-const closesFence = (line: string, f: { ch: string; len: number }) =>
-	new RegExp(`^ {0,3}\\${f.ch}{${f.len},}[ \\t]*$`).test(line);
+
+/** Where the blanks that end at `end` start. A loop: `/[ \t]+$/` reads every run of blanks in the line again. */
+function beforeBlanks(line: string, end: number): number {
+	let at = end;
+	while (at > 0 && (line[at - 1] === " " || line[at - 1] === "\t")) at--;
+	return at;
+}
+
+function closesFence(line: string, f: { ch: string; len: number }): boolean {
+	let start = 0;
+	while (start < 3 && line[start] === " ") start++;
+	let end = start;
+	while (line[end] === f.ch) end++;
+	return end - start >= f.len && beforeBlanks(line, line.length) === end;
+}
+
+/** The text of a heading, from what follows its `#`s: without the blanks around it and a closing run of `#`. */
+function headingText(rest: string): string {
+	const start = rest.search(/[^ \t]/);
+	if (start < 0) return "";
+	const end = beforeBlanks(rest, rest.length);
+	let hashes = end;
+	while (rest[hashes - 1] === "#") hashes--;
+	const cut = beforeBlanks(rest, hashes);
+	return rest.slice(start, hashes < end && hashes > start && cut < hashes ? cut : end);
+}
 
 const startsBlock = (line: string) =>
 	!!fenceOf(line) ||
@@ -316,7 +95,7 @@ function tableAt(lines: string[], i: number): number {
 	return end - i;
 }
 
-function parseList(lines: string[], start: number, heal: boolean): [Block, number] {
+function parseList(lines: string[], start: number, heal: boolean, depth: number): [Block, number] {
 	const numbered = ORDERED.exec(lines[start]);
 	const ordered = !!numbered;
 	const begin = numbered ? Number(numbered[2]) : 1;
@@ -356,13 +135,14 @@ function parseList(lines: string[], start: number, heal: boolean): [Block, numbe
 			t: "list",
 			ordered,
 			start: begin,
-			items: items.map((it, n) => parseBlocks(it.join("\n"), heal && n === last)),
+			items: items.map((it, n) => parseBlocks(it.join("\n"), heal && n === last, depth + 1)),
 		},
 		i,
 	];
 }
 
-export function parseBlocks(src: string, heal = false): Block[] {
+export function parseBlocks(src: string, heal = false, depth = 0): Block[] {
+	if (depth > MAX_DEPTH) return src.trim() ? [{ t: "p", c: [{ t: "text", v: src }] }] : [];
 	const lines = src.replace(/\r\n?/g, "\n").split("\n");
 	const blocks: Block[] = [];
 	let i = 0;
@@ -376,9 +156,10 @@ export function parseBlocks(src: string, heal = false): Block[] {
 		const fence = fenceOf(line);
 		if (fence) {
 			const body: string[] = [];
+			const indent = new RegExp(`^ {0,${fence.indent}}`);
 			let j = i + 1;
 			while (j < lines.length && !closesFence(lines[j], fence)) {
-				body.push(lines[j].replace(new RegExp(`^ {0,${fence.indent}}`), ""));
+				body.push(lines[j].replace(indent, ""));
 				j++;
 			}
 			const open = j >= lines.length;
@@ -391,7 +172,7 @@ export function parseBlocks(src: string, heal = false): Block[] {
 
 		const heading = HEADING.exec(line);
 		if (heading) {
-			const c = parseInline(heading[2] ?? "", heal);
+			const c = parseInline(headingText(heading[2] ?? ""), heal);
 			if (c.length) blocks.push({ t: "heading", depth: heading[1].length as 1, c });
 			i++;
 			continue;
@@ -407,12 +188,12 @@ export function parseBlocks(src: string, heal = false): Block[] {
 			const inner: string[] = [];
 			while (i < lines.length && QUOTE.test(lines[i]))
 				inner.push(lines[i++].replace(/^ {0,3}> ?/, ""));
-			blocks.push({ t: "quote", c: parseBlocks(inner.join("\n"), heal) });
+			blocks.push({ t: "quote", c: parseBlocks(inner.join("\n"), heal, depth + 1) });
 			continue;
 		}
 
 		if (BULLET.test(line) || ORDERED.test(line)) {
-			const [list, next] = parseList(lines, i, heal);
+			const [list, next] = parseList(lines, i, heal, depth);
 			blocks.push(list);
 			i = next;
 			continue;
@@ -426,9 +207,12 @@ export function parseBlocks(src: string, heal = false): Block[] {
 				return l && r ? "center" : r ? "right" : l ? "left" : null;
 			});
 			const width = align.length;
+			// One for each character of the table: without a limit a few kilobytes draw millions of cells.
+			let empty = 0;
+			for (let k = i; k < i + rows; k++) empty += lines[k].length;
 			const row = (l: string) => {
 				const cs = cells(l).slice(0, width);
-				while (cs.length < width) cs.push("");
+				while (cs.length < width && empty-- > 0) cs.push("");
 				return cs.map((c) => parseInline(c, false));
 			};
 			blocks.push({

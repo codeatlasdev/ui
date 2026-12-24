@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { breadcrumb } from '../../i18n/groups/breadcrumb.js';
@@ -32,9 +33,9 @@
 				{/if}
 				{#if item.href && i < items.length - 1}
 					{#if link}
-						{@render link(item)}
+						{@render link({ ...item, href: linkUrl(item.href) })}
 					{:else}
-						<a href={item.href} class="ca-breadcrumb__link" onclick={routed()}>{item.label}</a>
+						<a href={linkUrl(item.href)} class="ca-breadcrumb__link" onclick={routed()}>{item.label}</a>
 					{/if}
 				{:else}
 					<span class="ca-breadcrumb__current" aria-current={i === items.length - 1 ? 'page' : undefined}>{item.label}</span>

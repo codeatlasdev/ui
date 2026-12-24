@@ -5,16 +5,17 @@ import { observeShifts } from "../../lib/testing/detectors.ts";
 import { holdScheme } from "../../lib/testing/scheme.ts";
 import { type AuditBrowser, type AuditState, firstLine } from "./browser.ts";
 import { closedInPage } from "./closed.ts";
-import { describeInPage } from "./describe.ts";
 import type { AuditOptions } from "./engine.ts";
 import { type IgnoredFinding, ignoredInPage } from "./ignored.ts";
 import { isBlank, scrollThrough, settle } from "./in-page.ts";
-import { explained, judgeVisit } from "./judge.ts";
+import { judgeVisit } from "./judge.ts";
 import { observeRepeats, unfinished } from "./loading.ts";
 import { observeScheme, schemeFlash } from "./scheme-flash.ts";
+import { onlyForOrigin } from "./scoped-headers.ts";
 import type { SessionContext } from "./session.ts";
 import { heightFor, takeShots } from "./shots.ts";
-import type { AuditFinding, Closed, Scheme, VisitResult } from "./types.ts";
+import type { Closed, Scheme, VisitResult } from "./types.ts";
+import { described } from "./visit-findings.ts";
 
 /** A dev server that reloads mid-run destroys the page under the detectors: that visit is run again once. */
 export const RELOADED = /Execution context was destroyed/;
@@ -34,7 +35,13 @@ export async function visit(
 	browser: AuditBrowser,
 	v: Visit,
 	o: Required<Pick<AuditOptions, "out" | "timeoutMs" | "settleMs" | "tap">> &
-		Judged & { session: SessionContext; init?: AuditOptions["init"] }
+		Judged & {
+			session: SessionContext;
+			init?: AuditOptions["init"];
+			/** Extra headers, for the requests to `audited` only. */
+			to: { headers?: Record<string, string>; audited: string };
+			cwd: string;
+		}
 ): Promise<VisitResult> {
 	const viewport = { width: v.width, height: heightFor(v.width) };
 	// Up to a tablet width the page is a touch screen: `hasTouch` makes `(pointer: coarse)` and `(hover: none)` match
@@ -48,6 +55,7 @@ export async function visit(
 	});
 	try {
 		const page = await ctx.newPage();
+		await onlyForOrigin(page, o.to.headers, o.to.audited);
 		let crashed = false;
 		page.on("crash", () => {
 			crashed = true;
@@ -103,7 +111,7 @@ export async function visit(
 		}
 
 		// 2. screenshots, before the detectors touch focus or scroll
-		const shot = await takeShots(page, o.out, v);
+		const shot = await takeShots(page, o.cwd, o.out, v);
 		if (typeof shot === "string")
 			return crashed
 				? { ok: false, reason: "the page crashed", kind: "render" }
@@ -114,21 +122,7 @@ export async function visit(
 			const detected = await judgeVisit(page, { ...o, reflowOnly: v.reflowOnly }, notes, runtime);
 			if (repeats) detected.push(...(await unfinished(page, repeats)));
 			if (flashes) detected.push(...(await schemeFlash(page)));
-			const on = await page.evaluate(
-				describeInPage,
-				detected.map((d) => d.selector ?? "")
-			);
-			const findings = detected.map((d, i): AuditFinding => {
-				const f = explained(d);
-				return {
-					...f,
-					...(on[i] ? { element: on[i] } : {}),
-					route: v.route,
-					...(v.state ? { state: v.state.name } : {}),
-					scheme: v.scheme,
-					viewport: f.viewport ?? viewport,
-				};
-			});
+			const findings = await described(page, detected, v, viewport);
 			return {
 				ok: true,
 				findings,

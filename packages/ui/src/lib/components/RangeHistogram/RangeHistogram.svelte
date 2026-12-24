@@ -63,7 +63,7 @@
 
   const n = $derived(values.length);
   const last = $derived(Math.max(0, n - 1));
-  const peak = $derived(Math.max(...values, 0) || 1);
+  const peak = $derived(values.reduce((n, v) => Math.max(n, v), 0) || 1);
   // The selection as the handles see it: whole bars inside the histogram, start never past end.
   const to = $derived(Math.min(last, Math.max(0, Math.round(end ?? last))));
   const from = $derived(Math.min(to, Math.max(0, Math.round(start ?? 0))));

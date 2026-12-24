@@ -14,7 +14,7 @@ Motion:
 - transform: scale (badge bump): 360ms var(--ca-ease-spring)
 Names: Add to cart fly | Fly to cart | Adicionar ao carrinho | Ajout au panier
 Tags: motion, cart, fly, badge, ecommerce, feedback
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/micro-interactions#add-to-cart-fly
 

@@ -7,7 +7,7 @@ Spec:
 - Sleep: a `format` that writes it out of ten, a description and `max={10}`
 - Wrapper `.col` uses `max-width: 480px`
 Tags: slider, single, volume, brightness, bind-value
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Slider
 Live demo: https://ui.codeatlas.com.br/docs/inputs/slider#single-value
 

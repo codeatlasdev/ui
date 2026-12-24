@@ -2,8 +2,7 @@
   import './card-press.css';
   /**
    * Card — a Surface with a header (`title`, `headerActions`), padding and an optional link.
-   * Every Surface prop (`elevation`, `material`, `tone`, `variant`, `radius`, `glow`) passes through;
-   * `material` defaults to `auto`, which follows the theme.
+   * Every Surface prop (`elevation`, `material`, `tone`, ...) passes through; `material` is `auto` (the theme's).
    *
    *   <Card title="Revenue" headingLevel={2} elevation={2}>…</Card>
    *   <Card href="/docs" title="Docs" interactive>…</Card>
@@ -11,6 +10,7 @@
    * The content is already padded (`--ca-card-padding`, 20px). Do not wrap it in a padded `<div>`:
    * the two add up to 40px. Use `padding` for another density, `flush` when you bring your own.
    */
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { ComponentProps, Snippet } from 'svelte';
   import type { HeadingLevel } from '../../types.js';
   import Surface from '../Surface/Surface.svelte';
@@ -107,7 +107,7 @@
   // An internal link goes to the app's router (`setRouter`) after the caller's onclick.
   const link = $derived(
     href
-      ? { href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(onclick) }
+      ? { href: linkUrl(href), target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(onclick) }
       : press
         ? { type: 'button' as const, onclick, disabled, 'aria-labelledby': title ? `${uid}-title` : undefined }
         : { onclick }

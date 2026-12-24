@@ -1,6 +1,6 @@
 // The inline Markdown of an email field, and the row every block sits in.
 import type { Block } from "../content/blocks.js";
-import { type Inline, parseInline } from "../markdown/parse.js";
+import { type Inline, parseInline } from "../markdown/inline.js";
 import { escapeHtml } from "../utils/html.js";
 import { href, mix, px, str } from "./email-style.js";
 

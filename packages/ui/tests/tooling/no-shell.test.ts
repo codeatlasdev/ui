@@ -18,7 +18,7 @@ const ALLOWED: Record<string, string> = {
 	"package.json: node scripts/release/smoke.js":
 		"the release smoke test installs the tarball with npm and builds it under Node, as a consumer does",
 	".github/workflows/release.yml: node scripts/release/smoke.js --smoke": "the same smoke test",
-	".github/workflows/release.yml: npm i -g npm@latest":
+	".github/workflows/release.yml: npm i -g npm@11.21.3":
 		"npm Trusted Publishing (provenance) is npm's own; bun publish has no OIDC",
 	'.github/workflows/release.yml: if npm view "@codeatlasdev/ui@$V" version >/dev/null 2>&1; then':
 		"the publish job has no checkout, only npm and the tarball",

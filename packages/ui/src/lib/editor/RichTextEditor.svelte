@@ -113,7 +113,6 @@
     const rect = r.width === 0 && r.height === 0 && r.top === 0 ? (host as HTMLElement).getBoundingClientRect() : r;
     return { x: Math.max(0, rect.left - wrap.left), y: rect.bottom - wrap.top };
   }
-
   /** Inserts the token for `v`, replacing the `{{query` just typed (or at the caret). */
   function insert(v: Variable, replaceTrigger: boolean) {
     const e = eng;
@@ -145,13 +144,11 @@
     announce(t().editor.richText.inserted(v.label));
     ed.focus();
   }
-
   function format(kind: Mark) {
     if (!ed || !eng) return;
     ed.dispatchCommand(eng.lexical.FORMAT_TEXT_COMMAND, FORMATS[kind]);
     ed.focus();
   }
-
   $effect(() => {
     if (!host) return;
     const el = host;
@@ -176,6 +173,10 @@
         ed = editor;
         editor.setRootElement(el);
         off.push(e.richText.registerRichText(editor), e.history.registerHistory(editor, e.history.createEmptyHistoryState(), 300));
+        // Marks are formats: a style only arrives on a paste (the editor's own clipboard format carries one), and a
+        // page that wrote the clipboard would draw over the app or call another site with it.
+        for (const kind of [L.TextNode, L.TabNode, e.Variable as unknown as typeof L.TextNode])
+          off.push(editor.registerNodeTransform(kind, (node) => void (node.getStyle() && node.setStyle(''))));
         editor.update(() => fill(e, value), { discrete: true, tag: 'history-merge' });
         last = value;
         empty = !value;
@@ -245,7 +246,6 @@
       eng = undefined;
     };
   });
-
   // A value set from outside (data that loaded, a reset) replaces the content; our own emissions are skipped.
   $effect(() => {
     const v = value;

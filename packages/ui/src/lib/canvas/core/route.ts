@@ -1,3 +1,5 @@
+import { DEV } from "esm-env";
+import { devWarn } from "../../utils/dev-warn.js";
 import type { Point } from "./types.js";
 
 export interface LaneEdge {
@@ -16,6 +18,8 @@ const STEPS = 13;
 const NEAR = 6;
 const CROSSING_COST = 10;
 const OVERLAP_COST_PER_100PX = 6;
+/** The search compares each edge with all before it; past this many edges none is searched. */
+const MAX_EDGES = 1000;
 
 /** The x of the vertical leg when nothing places it: the middle, or a stub past the source for a target that is behind. */
 export function defaultLeg(from: Point, to: Point, offset = OFFSET): number {
@@ -61,8 +65,11 @@ function cost(c: Placed, placed: readonly Placed[]): number {
  * cross when a free x exists. Greedy, in source-column order: each edge takes the cheapest of 13 positions
  * between its ends (10 per crossing, 6 per 100 px of shared leg), the middle winning ties; edges into the
  * same target share one lane. Nested spans cannot all be solved by lanes: that takes reordering nodes.
+ * Past 1,000 edges every edge takes `defaultLeg`, with a development warning.
  */
 export function assignLanes(edges: readonly LaneEdge[]): Map<string, number> {
+	const many = edges.length > MAX_EDGES;
+	if (DEV && many) devWarn("canvas-lanes", "assignLanes: too many edges, no lane is searched.");
 	const lanes = new Map<string, number>();
 	const placed: Placed[] = [];
 	const byTarget = new Map<string, number>();
@@ -74,7 +81,7 @@ export function assignLanes(edges: readonly LaneEdge[]): Map<string, number> {
 		const room = e.to.x - e.from.x;
 		let x: number;
 		const shared = byTarget.get(e.toKey);
-		if (room < 2 * OFFSET) x = defaultLeg(e.from, e.to);
+		if (many || room < 2 * OFFSET) x = defaultLeg(e.from, e.to);
 		else if (shared !== undefined && shared > e.from.x + OFFSET && shared < e.to.x - OFFSET)
 			x = shared;
 		else {

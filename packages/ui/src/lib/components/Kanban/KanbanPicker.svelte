@@ -3,6 +3,7 @@
    * The stage sheet of the compact Kanban: "Move to" for a card (`current` is the stage it is in, disabled), or the
    * stages tucked behind "+N". Styled by `kanban.css`, which Kanban imports; the bare reset of both comes in here.
    */
+  import { safeColor } from '../../utils/safe-color.js';
   import '../bare-button.css';
   import Sheet from '../Sheet/Sheet.svelte';
 
@@ -25,7 +26,7 @@
       {@const reason = why?.(o)}
       <li>
         <button type="button" class="ca-kanban__pick ca-x-bare-button" disabled={o.id === current || !!reason} aria-current={o.id === current ? 'true' : undefined} onclick={() => onpick(o)}>
-          <span class="ca-kanban__dot" style:--ca-kanban-color={o.color} aria-hidden="true"></span>
+          <span class="ca-kanban__dot" style:--ca-kanban-color={safeColor(o.color, 'Kanban')} aria-hidden="true"></span>
           <span class="ca-kanban__tab-label">{o.label}</span>
           {#if reason}<span class="ca-x-why">{reason}</span>{/if}
           <span class="ca-kanban__count">{count(o)}</span>

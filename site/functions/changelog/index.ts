@@ -17,10 +17,7 @@ export const onRequestGet: PagesFunction<ChangelogEnv> = async ({ request, next,
 	const b = html.indexOf(CLOSE);
 	if (a < 0 || b < a) return new Response(html, { headers: edgeHeaders(HTML, true) });
 	try {
-		const { releases, stale } = await loadReleases({
-			fresh: new URL(request.url).searchParams.get("fresh") === "1",
-			token: env.GITHUB_TOKEN,
-		});
+		const { releases, stale } = await loadReleases({ token: env.GITHUB_TOKEN });
 		// The build copy (between the markers) only matters when GitHub fails, so it is not parsed again here.
 		const body = changelogBody(
 			releases.map((r) => renderRelease(r)),

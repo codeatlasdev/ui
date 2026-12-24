@@ -8,7 +8,7 @@ Spec:
 - `Array.from({ length: 20 }, (_, i) =>` builds rows such as an order number and its job
 - Each row is a `<div class="item">` rendered with `{#each items as item}`
 Tags: scroll-area, vertical, max-height, scrollbar, card, list
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: ScrollArea, Card
 Live demo: https://ui.codeatlas.com.br/docs/display/scroll-area#vertical-scroll
 

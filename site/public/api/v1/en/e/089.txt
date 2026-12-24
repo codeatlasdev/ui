@@ -10,7 +10,7 @@ Spec:
 - `{#snippet actions()}` holds ghost Reset and filled Apply buttons
 - The trigger sits in a `Card` with two `UserCell` rows
 Tags: drawer, filters, filter-group, switch, side-panel
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Drawer, Button, Switch, Stack, FilterGroup, Card, UserCell
 Live demo: https://ui.codeatlas.com.br/docs/feedback/drawer#right-default
 

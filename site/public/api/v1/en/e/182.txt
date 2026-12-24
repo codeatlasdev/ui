@@ -7,7 +7,7 @@ Spec:
 - `<Flex gap="3" align="center" justify="between" wrap>` holds the order number and a `<Box class="chip" px="3" py="1">`
 - A last `<Box class="chip" p="4">` holds the item and what each primitive does
 Tags: stack, flex, box, spacing, gap, layout, primitives
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Stack, Flex, Box
 Live demo: https://ui.codeatlas.com.br/docs/layout/layout-primitives#flex-stack-and-box
 

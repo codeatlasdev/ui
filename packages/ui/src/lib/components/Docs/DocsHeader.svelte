@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import './docs-press.css';
   import { primeKeyboard } from '../../actions/autofocus.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
-  import type { Snippet } from 'svelte';
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { Menu, Search } from '@lucide/svelte';
   import Kbd from '../Kbd/Kbd.svelte';
   import ThemeToggle from '../ThemeToggle/ThemeToggle.svelte';
@@ -101,11 +101,11 @@
       <Menu size={20} />
     </button>
 
-    <a href={brandHref} class="ca-docs-brand" aria-label={brandLabel}>{@render brand()}</a>
+    <a href={linkUrl(brandHref)} class="ca-docs-brand" aria-label={brandLabel}>{@render brand()}</a>
 
     <nav class="ca-docs-sections" aria-label={t().docs.sections} bind:this={navEl}>
       {#each sections as s (s.id)}
-        <a href={s.href} class="ca-docs-section" aria-current={s.id === active ? 'page' : undefined}>{s.label}</a>
+        <a href={linkUrl(s.href)} class="ca-docs-section" aria-current={s.id === active ? 'page' : undefined}>{s.label}</a>
       {/each}
     </nav>
 

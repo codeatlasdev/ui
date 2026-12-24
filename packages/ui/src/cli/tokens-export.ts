@@ -7,13 +7,14 @@
  * Output: `CaColors` (a `ThemeExtension` with `light` and `dark`), `caThemeData(Brightness)` and, with a
  * brand, `CaBrand` with the mark's path data, as `defineBrand` has it.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { type BrandDefinition, type BrandInput, defineBrand } from "../lib/brand-model.js";
 import { defaultPresetTokens, defineTheme, type ResolvedTheme } from "../lib/theme/define.js";
 import { evalColor } from "../lib/utils/css-color-mix.js";
 import { relPosix } from "./paths.js";
+import { writeInside } from "./paths.ts";
 
 /** Roles `caThemeData` reads: a theme without one of them cannot make a `ColorScheme`. */
 const REQUIRED = [
@@ -309,8 +310,7 @@ export async function runTokensExport(root: string, o: TokensExportOptions = {})
 		log(`tokens export: ${shown} is up to date.`);
 		return 0;
 	}
-	mkdirSync(dirname(out), { recursive: true });
-	writeFileSync(out, text);
+	writeInside(root, out, text);
 	log(`tokens export: wrote ${shown}`);
 	return 0;
 }

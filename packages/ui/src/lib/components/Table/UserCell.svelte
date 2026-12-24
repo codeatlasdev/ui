@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { HTMLAttributes } from 'svelte/elements';
   import { routed } from '../../utils/route-link.js';
   import Avatar from '../Avatar/Avatar.svelte';
@@ -20,7 +21,7 @@
 <div {...rest} class="ca-user-cell {className}">
   <Avatar alt={name} {src} {size} decorative />
   <div class="ca-user-cell__info">
-    {#if href}<a class="ca-user-cell__name" {href} onclick={routed()}>{name}</a>{:else}<span class="ca-user-cell__name">{name}</span>{/if}
+    {#if href}<a class="ca-user-cell__name" href={linkUrl(href)} onclick={routed()}>{name}</a>{:else}<span class="ca-user-cell__name">{name}</span>{/if}
     {#if note ?? email}<span class="ca-user-cell__email">{note ?? email}</span>{/if}
   </div>
 </div>

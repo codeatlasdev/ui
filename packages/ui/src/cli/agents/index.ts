@@ -3,14 +3,15 @@
  * plan (`plan.ts`) run two ways. `init` writes it (or, without `--write`, reports the diff), `doctor` compares it with
  * the disk and says what is installed, at which version, and what is stale. Run twice, `init` changes nothing.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { unifiedDiff } from "../diff.ts";
+import { writeInside } from "../paths.ts";
 import { currentEnvironment, detectAgents, type Environment } from "./detect.ts";
 import { PACKAGE } from "./hooks.ts";
 import { notes } from "./notes.ts";
 import { AGENT_IDS, type AgentId, type FileOp, type Op, type PlanContext, plan } from "./plan.ts";
-import { skillState, writeSkill } from "./skill-state.ts";
+import { skillDir, skillState, writeSkill } from "./skill-state.ts";
 import { installedSkillsDir, packagedSkillsDir, packageVersion } from "./skills.ts";
 
 export { AGENT_IDS, type AgentId } from "./plan.ts";
@@ -142,8 +143,7 @@ function applyFile(root: string, op: FileOp, write: boolean, log: (l: string) =>
 		);
 		return { ok: true, pending: 1 };
 	}
-	mkdirSync(dirname(abs), { recursive: true });
-	writeFileSync(abs, edit.text);
+	writeInside(root, abs, edit.text);
 	log(`  ${current === null ? "create" : "patch "}  ${op.path}`);
 	return { ok: true, pending: 0 };
 }
@@ -180,7 +180,7 @@ export function initAgents(root: string, o: AgentsOptions): boolean {
 		else if (!o.write) {
 			pending++;
 			log(op.link ? `  would link  ${op.path} -> ${op.link}` : `  would ${verb}  ${copy()}`);
-		} else if (writeSkill(join(root, op.path), op.files, op.link) === "link")
+		} else if (writeSkill(skillDir(root, op.path), op.files, op.link) === "link")
 			log(`  link    ${op.path}`);
 		else log(`  ${op.link ? "copy  " : verb}  ${copy()}`);
 	}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { safeColor } from '../../utils/safe-color.js';
   import './badge.css';
   import { devContrast } from '../../utils/dev-contrast.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -73,7 +74,7 @@
     class={['ca-badge ca-badge--inline', `ca-badge--${tone}`, `ca-badge--${size}`, className, {
       'ca-badge--subtle': subtle,
     }]}
-    style={tone === 'custom' ? `--ca-badge-custom: ${color};${style ?? ''}` : style}
+    style={tone === 'custom' ? `--ca-badge-custom: ${safeColor(color, 'Badge')};${style ?? ''}` : style}
     data-tone={tone}
     data-skeleton={skeleton || undefined}
     aria-busy={skeleton || undefined}

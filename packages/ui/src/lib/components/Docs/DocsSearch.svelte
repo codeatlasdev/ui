@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { untrack } from 'svelte';
   import { focusTextField } from '../../actions/autofocus.js';
@@ -78,7 +79,8 @@
   function go(r: DocsSearchResult | undefined) {
     if (!r) return;
     open = false;
-    onselect(r.href);
+    const to = linkUrl(r.href);
+    if (to) onselect(to);
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -94,11 +96,9 @@
       go(results[selected]);
     }
   }
-
   const uid = $props.id();
   const ids = createIds(uid);
   const presence = createPresence(() => open);
-
   // Keep the highlighted row in view while arrowing through a long list.
   $effect(() => {
     document.getElementById(`ca-docs-search-opt-${selected}`)?.scrollIntoView({ block: 'nearest' });

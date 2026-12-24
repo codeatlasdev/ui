@@ -1,6 +1,6 @@
 {
 	"name": "@codeatlasdev/ui",
-	"version": "5.2.0",
+	"version": "5.2.1",
 	"description": "Svelte 5 UI component library for SvelteKit and Astro: 400 components, whole screens, one theme file for your own look, and a command that finds what is broken on the page. With an MCP server for coding agents.",
 	"license": "MIT",
 	"author": "codeatlasdev",

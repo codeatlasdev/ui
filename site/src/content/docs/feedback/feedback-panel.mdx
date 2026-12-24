@@ -26,14 +26,14 @@ It lives in `@codeatlasdev/ui/feedback`. `transport` receives one `FeedbackRepor
 `html-to-image` draws the page, and it is an **optional peer**. Install it (`bun add html-to-image`) to get screenshots. Or pass your own import with an `htmlToImage` function. Without it the panel says a screenshot is not available and the report goes without one, with no error.
 
 - **The panel is not in the picture.** Anything inside an element with `data-ca-feedback-exclude` is left out (the panel and `HelpOffer` carry it); `exclude` changes the selector.
-- **Fields are pixelated.** Passwords and every text-like `input`, `textarea`, `select` and editable region, plus any element with `data-ca-mask` or matching `maskSelector`. Text in the page that holds PII (an e-mail, a CPF, a card number) is pixelated line by line.
+- **Fields are pixelated.** Passwords and every text-like `input`, `textarea`, `select`, editable region and `iframe` (a frame's content is not drawn), open shadow roots and scrolled containers included, plus any element with `data-ca-mask` or matching `maskSelector`. Text in the page that holds PII (an e-mail, a CPF, a card number even when split across elements, a `password:` or `?token=` value) is pixelated line by line. A closed shadow root, a canvas, an image and a CSS `::before` text are not read: mark those with `data-ca-mask`.
 - **The live page is not touched.** The boxes are measured, the picture is drawn, and the blocks are painted on the canvas afterwards: no class, style or node is added to the page, so nothing flickers and nothing can be left behind.
 
 The person sees the picture before sending, can leave it out, and can draw on it.
 
 ## Console and requests
 
-`capture.start()` keeps the newest 50 console lines and 30 `fetch` calls (`ring: { console, network }` change the sizes) and `capture.stop()` puts `console` and `fetch` back. Text goes through `redactPii` first: `email@x.com` becomes `[email]`, a CPF `[cpf]`, a card number (checksum-valid) `[card]`, a bearer token or JWT `[token]`. A request keeps its method, status and time and its address through `redactUrl`: query values and credentials are dropped, the parameter names stay. The person can leave this activity out with a checkbox.
+`capture.start()` keeps the newest 50 console lines and 30 `fetch` calls (`ring: { console, network }` change the sizes) and `capture.stop()` puts `console` and `fetch` back. Text goes through `redactPii` first: `email@x.com` becomes `[email]`, a CPF `[cpf]`, a card number (checksum-valid) `[card]`, a bearer token or JWT `[token]`, a query value or the value of `password`, `token`, `apiKey` and the like `[hidden]`. A request keeps its method, status and time and its address through `redactUrl`: query values and credentials are dropped, the parameter names stay. The person can leave this activity out with a checkbox.
 
 ## The annotation editor
 

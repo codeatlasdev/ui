@@ -399,7 +399,7 @@ function videoFacade(o: VideoFacadeOptions): string
 | Field | Type | Notes |
 |---|---|---|
 | `label` | `string` |  |
-| `href` | `string` |  |
+| `href` | `string` | Written as given, except a URL that runs script (`javascript:`, `vbscript:`, `data:text/html`): it becomes `#`. |
 | `external?` | `boolean` | Opens in a new tab with `rel="noopener noreferrer"`, and says so to a screen reader. |
 | `current?` | `boolean` | The link to the current page: `aria-current="page"`. |
 | `variant?` | `"primary" \| "secondary"` | For a call to action: `primary` (default) or `secondary`. |

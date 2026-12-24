@@ -9,6 +9,7 @@
    *   {#snippet header()}<RouteHeader {routes} onBack={nav.back} leading={brand} />{/snippet}
    *   <AppShellLayout mobileHeader={header} … />
    */
+  import { linkUrl } from '../../utils/safe-url.js';
   import { ChevronLeft, Plus } from '@lucide/svelte';
   import { getContext, type Snippet } from 'svelte';
   import type { ComponentProps } from 'svelte';
@@ -62,7 +63,7 @@
     {@const to = route.create}
     <a
       class="ca-route-header__create"
-      href={to.href}
+      href={linkUrl(to.href)}
       aria-label={to.label}
       onclick={(e) => routeLink(e, go, 'link')}
     ><Plus size={22} aria-hidden="true" /></a>

@@ -9,6 +9,7 @@
    *
    * Semantics are a description list: the label is the `<dt>`, the value the `<dd>`.
    */
+  import { linkUrl } from '../../utils/safe-url.js';
   import { getContext, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { KPI_CONTEXT, type KpiContext } from './context.js';
@@ -99,7 +100,6 @@
   const error = $derived(skeleton ? undefined : card?.error || undefined);
   const linked = $derived(!!(card?.href || card?.onclick));
   const valueId = $props.id();
-
   const isUp   = $derived(trend !== undefined && trend > 0);
   const isDown = $derived(trend !== undefined && trend < 0);
   const trendLabel = $derived(trend !== undefined ? formatTrend(trend, locale()) : null);
@@ -128,7 +128,7 @@
   data-compact={v.short === null ? undefined : ''}
   aria-busy={skeleton ? 'true' : undefined}
 >
-  <dt class="ca-stat__label{k('title')}">{#if card?.href}<a class="ca-x-stat-link" href={card.href} target={card.target} rel={card.target === '_blank' ? 'noopener noreferrer' : undefined} aria-label={card.linkLabel} aria-describedby={valueId} onclick={routed(card.onclick)}>{label}</a>{:else if card?.onclick}<button type="button" class="ca-x-stat-link" aria-label={card.linkLabel} aria-describedby={valueId} onclick={card.onclick}>{label}</button>{:else}{label}{/if}{#if labelEnd}<span class="ca-x-stat-label-end">{@render labelEnd()}</span>{/if}</dt>
+  <dt class="ca-stat__label{k('title')}">{#if card?.href}<a class="ca-x-stat-link" href={linkUrl(card.href)} target={card.target} rel={card.target === '_blank' ? 'noopener noreferrer' : undefined} aria-label={card.linkLabel} aria-describedby={valueId} onclick={routed(card.onclick)}>{label}</a>{:else if card?.onclick}<button type="button" class="ca-x-stat-link" aria-label={card.linkLabel} aria-describedby={valueId} onclick={card.onclick}>{label}</button>{:else}{label}{/if}{#if labelEnd}<span class="ca-x-stat-label-end">{@render labelEnd()}</span>{/if}</dt>
   <dd class="ca-stat__value{k('value')}" id={linked ? valueId : undefined} data-empty={!error && value === null ? '' : undefined} data-error={error ? '' : undefined}>
     {#if error}{typeof error === 'string' ? error : t().kpiCard.error}{#if card?.onretry}<button type="button" class="ca-x-stat-retry" onclick={card.onretry}>{t().kpiCard.retry}</button>{/if}{:else}
     {#if v.counting !== null || v.short !== null}<span aria-hidden="true">{#if v.short !== null}<span class="ca-x-stat-full">{v.counting ?? v.shown}</span><span class="ca-x-stat-compact">{v.short}</span>{:else}{v.counting}{/if}</span><span class="ca-sr-only">{v.shown}</span>{:else}{v.shown}{/if}{#if unit && value !== null}<span class="ca-stat__unit{k('unit')}">{unit}</span>{/if}{/if}

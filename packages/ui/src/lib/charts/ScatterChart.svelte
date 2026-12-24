@@ -37,7 +37,7 @@
 		// Auto-detect bubble mode from any point with a 3rd dimension
 		const allPoints = series.flatMap((s) => s.data);
 		const isBubble = allPoints.some((p) => p.length === 3);
-		const maxSize = isBubble ? Math.max(...allPoints.map((p) => (p[2] as number | undefined) ?? 0)) : 0;
+		const maxSize = isBubble ? allPoints.reduce((n, p) => Math.max(n, (p[2] as number | undefined) ?? 0), -Infinity) : 0;
 		const write = numberWriter(locale);
 		const fmtX = xFormatter ?? valueFormatter ?? write;
 		const fmtY = yFormatter ?? valueFormatter ?? write;

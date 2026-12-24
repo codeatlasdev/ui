@@ -1,6 +1,8 @@
 // Plumbing of `persisted()`: the storage areas, the `{ v, data }` envelope and the user-scoped key names.
 // No runes, no DOM at import time: the server imports it.
 
+import { CHAT_DRAFT_PREFIX, SESSION_KEY, STEP_DRAFT_PREFIX } from "./seed-keys.js";
+
 export type StorageKind = "local" | "session";
 
 /** Joins a key and the user it belongs to. `clearScope` finds user data by this suffix. */
@@ -61,3 +63,55 @@ export function unwrap(
 
 export const wrap = (version: number, data: unknown): string =>
 	JSON.stringify({ v: version, data: data ?? null });
+
+export interface SessionPointer {
+	u: string;
+	at: number;
+}
+
+/** Who `startSession` last said is signed in on this device; `null` after `endSession` or without sessions. */
+export function readPointer(): SessionPointer | null {
+	try {
+		const p = JSON.parse(area("local")?.getItem(SESSION_KEY) ?? "null") as SessionPointer | null;
+		return p && typeof p.u === "string" && typeof p.at === "number" ? p : null;
+	} catch {
+		return null;
+	}
+}
+
+/** Told who is signed in after `startSession` and `endSession` (`null`): for queues that live in memory. */
+export const sessionListeners = new Set<(user: string | null) => void>();
+
+/** Removes every `localStorage` key that starts with `prefix`. */
+function removeKeys(prefix: string): void {
+	try {
+		// Blocked storage is `null`: reading it throws, and there is nothing to remove.
+		const store = area("local") as Storage;
+		for (const key of Array.from({ length: store.length }, (_, i) => store.key(i) as string))
+			if (key.startsWith(prefix)) store.removeItem(key);
+	} catch {}
+}
+
+let draftClears = 0;
+/**
+ * Changes when the chat drafts are cleared and when another person, or nobody, is signed in (in another tab
+ * too): an open composer writes only what was typed since.
+ */
+export const draftStamp = (): string => `${draftClears}:${readPointer()?.u}`;
+
+export function removeChatDrafts(): void {
+	draftClears++;
+	removeKeys(CHAT_DRAFT_PREFIX);
+}
+
+/** Chat drafts are not per person; step-form drafts are per `scope`, of which `user`'s and unscoped go. */
+export function dropDrafts(user: string | undefined): void {
+	removeChatDrafts();
+	if (user === undefined) return removeKeys(`${STEP_DRAFT_PREFIX}:`);
+	removeKeys(`${STEP_DRAFT_PREFIX}::`);
+	removeKeys(`${STEP_DRAFT_PREFIX}:${encodeURIComponent(user)}:`);
+}
+
+export const tellSession = (user: string | null): void => {
+	for (const listener of sessionListeners) listener(user);
+};

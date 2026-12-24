@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { CornerDownLeft, FileText, Hash } from '@lucide/svelte';
   import type { DocsSearchResult } from './search.js';
 
@@ -22,7 +23,7 @@
      and would steal the keyboard selection. -->
 <li role="none">
   <a
-    href={r.href}
+    href={linkUrl(r.href)}
     role="option"
     tabindex="-1"
     {id}

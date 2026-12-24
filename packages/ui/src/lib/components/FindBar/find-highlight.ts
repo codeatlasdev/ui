@@ -54,7 +54,7 @@ export function paintMatches(
 			now = found[current.nth];
 			if (now) found.splice(current.nth, 1);
 		}
-		all.push(...found);
+		for (const range of found) all.push(range);
 	}
 	// A browser without the API still counts and jumps; only the paint is missing.
 	const registry = typeof Highlight === "undefined" ? undefined : CSS.highlights;

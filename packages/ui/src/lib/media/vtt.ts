@@ -27,7 +27,9 @@ const seconds = (h: string | undefined, m: string, s: string, ms: string) =>
 
 /** Cue text as plain text: tags (`<v Ana>`, `<b>`, `<c.x>`, timestamps) go, the five entities WebVTT defines are decoded. */
 const plain = (s: string) =>
-	s.replace(/<[^>]*>/g, "").replace(/&(?:amp|lt|gt|nbsp|lrm|rlm);/g, (e) => ENTITIES[e] ?? e);
+	s
+		.replace(/<[^>]*(>?)/g, (tag, closed) => (closed ? "" : tag))
+		.replace(/&(?:amp|lt|gt|nbsp|lrm|rlm);/g, (e) => ENTITIES[e] ?? e);
 
 /**
  * Parses a WebVTT file into cues. Anything that is not WebVTT (no `WEBVTT` header, such as the HTML of a 404)

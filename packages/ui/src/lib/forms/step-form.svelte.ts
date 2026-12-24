@@ -4,11 +4,12 @@
 
 import { stepWizard } from "../i18n/groups/stepWizard.js";
 import { useMessages } from "../i18n/state.svelte.js";
+import { readPointer } from "../state/storage.js";
 import { isValidDateBR } from "./masks.js";
 import { readDraft, removeDraft, writeDraft } from "./step-draft.js";
 import type { StepChoice, StepListField, StepListHooks, StepListItem } from "./step-list-types.js";
 import { isEmptyAnswer, isValidTime, parseDecimalBR, type SearchSuggestion } from "./step-logic.js";
-import { addedStep, emptyFor, resolveSteps, stepAt } from "./step-when.js";
+import { addedStep, initialValues, resolveSteps, stepAt } from "./step-when.js";
 
 export type { StepChoice, StepListField, StepListHooks, StepListItem } from "./step-list-types.js";
 
@@ -104,6 +105,7 @@ export class StepForm {
 
 	readonly #initial: Record<string, unknown>;
 	readonly #persist: StepPersist | undefined;
+	#user = readPointer()?.u; // at the last answer: after a sign-out (any tab's), no draft
 	readonly #onsubmit: StepFormOptions["onsubmit"];
 	readonly #t = useMessages(stepWizard);
 	/** Where Continue goes after a step opened from a chip or the review (`to: null`), and the steps there were then. */
@@ -113,11 +115,7 @@ export class StepForm {
 		this.#all = options.steps;
 		this.#persist = options.persist;
 		this.#onsubmit = options.onsubmit;
-		const initial: Record<string, unknown> = {};
-		for (const s of this.#all) {
-			const given = options.initialValues?.[s.id];
-			initial[s.id] = given !== undefined ? given : emptyFor(s);
-		}
+		const initial = initialValues(this.#all, options.initialValues);
 		this.#initial = structuredClone(initial);
 		this.values = structuredClone(initial);
 		this.#restore();
@@ -162,7 +160,7 @@ export class StepForm {
 	}
 
 	#save() {
-		if (!this.#persist) return;
+		if (!this.#persist || readPointer()?.u !== this.#user) return;
 		const step = this.isReviewing ? null : (this.current?.id ?? null);
 		writeDraft(this.#persist, step, $state.snapshot(this.values));
 	}
@@ -179,6 +177,7 @@ export class StepForm {
 			typeof update === "function" ? (update as (p: unknown) => unknown)(this.values[id]) : update;
 		this.values[id] = next;
 		if (this.error?.stepId === id) this.error = null;
+		this.#user = readPointer()?.u;
 		this.#save();
 	}
 

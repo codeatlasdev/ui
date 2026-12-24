@@ -3,6 +3,7 @@ import { pageThemeColorAttrs } from "../theme/page-theme-color.js";
 // `Seo.svelte` renders the result with <svelte:head>; `seoHead()` renders it to a string for layouts
 // that cannot (Astro: @astrojs/svelte drops <svelte:head>, so `<Seo>` in an .astro page emits nothing).
 import { escapeHtml } from "../utils/html.js";
+import { trimEndRun } from "../utils/trim.js";
 import { serializeJsonLd } from "./jsonld.js";
 import type { SeoProps } from "./props.js";
 
@@ -34,7 +35,8 @@ const link = (attrs: Record<string, string>): SeoTag => ({ tag: "link", attrs })
  * template says around `%s` (`"%s · Acme"` names the site "Acme"), so a home page reads "Acme", not "Acme · Acme".
  */
 function templated(title: string, template = "%s", siteName?: string): string {
-	const site = siteName ?? template.replace("%s", "").replace(/^[\s|·•:–—-]+|[\s|·•:–—-]+$/g, "");
+	const around = template.replace("%s", "").replace(/^[\s|·•:–—-]+/, "");
+	const site = siteName ?? trimEndRun(around, /[\s|·•:–—-]/);
 	return site && title.trim() === site.trim() ? title : template.replace("%s", title);
 }
 

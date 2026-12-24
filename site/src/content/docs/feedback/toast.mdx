@@ -107,6 +107,8 @@ toast.success("Back online", { id: "link", duration: 3000 });
 
 `toast.promise` takes `loading`, `success` and `error` texts. It shows a persistent toast with a spinner, then replaces it in place with the result. `success` and `error` are text or a function of the value or reason. It returns the promise itself, so your own `await` and `catch` keep working.
 
+**Toasts are client only.** A call during server rendering (a universal `load`, component setup) is ignored with a development warning, because the server keeps one queue for every visitor. Call it in `onMount`, an event handler or `use:enhance`.
+
 ```ts
 import { toast } from "@codeatlasdev/ui";
 

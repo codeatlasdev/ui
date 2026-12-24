@@ -2,11 +2,14 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PartsData } from "../../lib/testing/parts.ts";
+import { isLocalAddress } from "../cdp/browser.ts";
 import { findDevUrl } from "../dev-url.ts";
+import { isInProject } from "../paths.ts";
 import { type AuditOptions, AuditSetupError, auditScreens } from "./engine.ts";
 import { exitCodeOf, formatAction } from "./format.ts";
 import type { AuditDetectorName } from "./judge.ts";
-import { loadSetup, resolveSession } from "./session.ts";
+import { resolveSession } from "./session.ts";
+import { resolveTargets } from "./targets.ts";
 import type { Scheme } from "./types.ts";
 
 /** The most characters of findings `audit_screen` returns; the rest is in `report.json`. */
@@ -45,6 +48,36 @@ export interface AuditScreenResult {
 	isError: boolean;
 }
 
+/** An address the engine cannot read is left to it: it says what is wrong. */
+function onlyWeb(url: string, routes?: readonly string[]): boolean {
+	try {
+		const { base, targets } = resolveTargets(url, routes);
+		return [base.href, ...targets.map((t) => t.url)].every((u) => /^https?:/.test(u));
+	} catch {
+		return true;
+	}
+}
+
+/**
+ * What a model that read a hostile page could be told to ask for, and what to do instead. The CLI takes all of it:
+ * there a person writes the command.
+ */
+function refused(input: AuditScreenInput, url: string, cwd: string): string | null {
+	if (input.login !== undefined)
+		return "`login`, which imports a module: run `codeatlas-ui audit --login <file>` in a terminal, or save the signed-in session once and pass `storageState`";
+	if (input.setup !== undefined)
+		return "`setup`, which imports a module: run `codeatlas-ui audit --setup <file>` in a terminal";
+	if (input.chrome !== undefined)
+		return "`chrome`, which starts a program: run `codeatlas-ui audit --chrome <path>` in a terminal, set CHROME_PATH where the MCP server starts, or pass a local `cdp`";
+	if (input.cdp !== undefined && !isLocalAddress(input.cdp))
+		return "a `cdp` that is not on this machine (127.0.0.1, localhost, ::1): for a remote browser run `codeatlas-ui audit --cdp <address>` in a terminal";
+	if (input.storageState !== undefined && !isInProject(cwd, input.storageState))
+		return "a `storageState` outside the project: save it inside the project (and ignore it in git)";
+	if (!onlyWeb(url, input.routes))
+		return "a target that is not http or https: pass the URL of the running app";
+	return null;
+}
+
 /** The MCP tool `audit_screen`: the engine of `codeatlas-ui audit` with the findings in action language and the screenshot paths. */
 export async function auditScreen(
 	input: AuditScreenInput,
@@ -64,11 +97,11 @@ export async function auditScreen(
 			text: `audit_screen: no url given, and no dev server found: ${dev.reason}`,
 			isError: true,
 		};
+	const no = refused(input, dev.url, cwd);
+	if (no) return { text: `audit_screen refuses ${no}.`, isError: true };
 	try {
 		const session = await resolveSession(input, cwd);
-		const setup = input.setup ? await loadSetup(input.setup, cwd) : {};
 		const report = await auditScreens({
-			...setup,
 			launch: io.launch,
 			url: dev.url,
 			routes: input.routes,
@@ -82,7 +115,7 @@ export async function auditScreen(
 			detectors: input.detectors,
 			tap: input.tap,
 			cdp: input.cdp,
-			chrome: input.chrome,
+			cdpLocalOnly: true,
 			cwd: io.cwd,
 		});
 		const paths = report.routes.flatMap((r) => r.captures.flatMap((c) => [c.top, c.end]));

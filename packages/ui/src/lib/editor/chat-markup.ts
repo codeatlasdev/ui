@@ -15,21 +15,39 @@ function atomAt(src: string, i: number): RegExpExecArray | null {
 	return ATOM.exec(src);
 }
 
-/** Index of the marker that closes the one at `open`, or -1. */
-function closer(src: string, open: number): number {
-	const c = src[open];
-	for (let j = open + 1; j < src.length; j++) {
-		const atom = atomAt(src, j);
-		if (atom) j += atom[0].length - 1;
-		else if (src[j] === c && j > open + 1 && !SPACE.test(src[j - 1])) {
+/**
+ * `(open)`: the index of the marker that closes the one at `open`, or -1. Every position is answered once, so
+ * a line of openers that never close is not walked to its end for each of them.
+ */
+function closers(src: string): (open: number) => number {
+	/** By marker, then by position: the closer from there on, plus 2; 0 is "not asked yet". */
+	const known = new Map<string, Int32Array>();
+	const after = (j: number) => j + (atomAt(src, j)?.[0].length ?? 1);
+	return (open) => {
+		const c = src[open];
+		const closes = (j: number) => {
+			if (src[j] !== c || SPACE.test(src[j - 1])) return false;
 			const next = src[j + 1] ?? "";
-			if (next !== c && !WORD.test(next)) return j;
+			return next !== c && !WORD.test(next);
+		};
+		let answers = known.get(c);
+		if (!answers) {
+			answers = new Int32Array(src.length);
+			known.set(c, answers);
 		}
-	}
-	return -1;
+		// Right after the opener nothing closes: a mark holds at least one character.
+		const start = after(open + 1);
+		let stop = start;
+		while (stop < src.length && !answers[stop] && !closes(stop)) stop = after(stop);
+		let closer = -1;
+		if (stop < src.length) closer = answers[stop] ? answers[stop] - 2 : stop;
+		for (let j = start; j < stop; j = after(j)) answers[j] = closer + 2;
+		return closer;
+	};
 }
 
 export function parseChat(src: string, marks: Marks = {}, out: RichSeg[] = []): RichSeg[] {
+	const closer = closers(src);
 	let text = "";
 	const flush = () => {
 		if (text) out.push({ t: "text", v: text, ...marks });
@@ -56,7 +74,7 @@ export function parseChat(src: string, marks: Marks = {}, out: RichSeg[] = []): 
 			!WORD.test(before) &&
 			!SPACE.test(src[i + 1] ?? " ")
 		) {
-			const end = closer(src, i);
+			const end = closer(i);
 			if (end > 0) {
 				flush();
 				parseChat(src.slice(i + 1, end), { ...marks, [key]: true }, out);

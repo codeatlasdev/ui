@@ -551,10 +551,10 @@ function pickBrand(palette: PaletteColor[]): PaletteColor | null
 
 `import { placeholderBackground } from "@codeatlasdev/ui"`
 
-The `background` shorthand for an `Image` placeholder: a CSS colour stays as it is and an image URL (`data:`, `blob:`, `http(s):`, or a path) covers the box.
+The `background` shorthand for an `Image` placeholder: a CSS colour stays as it is (anything that is not one value is dropped) and an image URL (`data:`, `blob:`, `http(s):`, or a path) covers the box.
 
 ```ts
-function placeholderBackground(placeholder: string): string
+function placeholderBackground(placeholder: string): string | undefined
 ```
 
 ## plural
@@ -601,7 +601,7 @@ function searchItems<T>(items: readonly T[], query: string, options?: SearchItem
 
 `import { searchScore } from "@codeatlasdev/ui"`
 
-Relevance of `query` in `text` (one field, or several, most important first), ignoring accents and case; 0 when it does not match. Every word of the query must appear in some field. A higher score is a better match: compare scores, never rely on their values. `searchScore("Pão de açúcar", "acucar") > 0`.
+Relevance of `query` in `text` (one field, or several, most important first), ignoring accents and case; 0 when it does not match. Every word of the query must appear in some field. A higher score is a better match: compare scores, never rely on their values. `searchScore("Pão de açúcar", "acucar") > 0`. Only the first 64 words of a query are matched.
 
 ```ts
 function searchScore(text: string | readonly (string | null | undefined)[], query: string): number

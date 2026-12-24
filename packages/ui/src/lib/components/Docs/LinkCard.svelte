@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import { ArrowRight } from '@lucide/svelte';
   import { routed } from '../../utils/route-link.js';
@@ -14,7 +15,7 @@
   let { class: className = '', title, description, href, onclick, ...rest }: Props = $props();
 </script>
 
-<a {...rest} class="ca-link-card {className}" {href} data-ca-edge onclick={routed(onclick)}>
+<a {...rest} class="ca-link-card {className}" href={linkUrl(href)} data-ca-edge onclick={routed(onclick)}>
   <span class="ca-link-card__title">{title}<ArrowRight size={16} aria-hidden="true" /></span>
   {#if description}<span class="ca-link-card__desc">{description}</span>{/if}
 </a>

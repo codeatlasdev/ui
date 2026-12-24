@@ -56,7 +56,7 @@
     onchange?.(design);
   };
 
-  const typeLabel = (type: string) => (t().editor.email.types as Record<string, string>)[type] ?? type;
+  const typeLabel = (type: string) => Object.hasOwn(t().editor.email.types, type) ? (t().editor.email.types as Record<string, string>)[type] : type;
   const fieldLabel = (name: string, field: Field) => (t().editor.email.fields as Record<string, string>)[name] ?? field.label ?? name;
   const optionLabel = (name: string, option: string) => (name === 'align' ? (t().editor.email.aligns as Record<string, string>)[option] : undefined) ?? option;
 

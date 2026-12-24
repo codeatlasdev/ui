@@ -124,7 +124,11 @@ export function createFeedbackCapture(options: FeedbackCaptureOptions = {}): Fee
 				const boxes = findMaskBoxes(root, exclude, options.maskSelector);
 				const canvas = await engine.toCanvas(root, {
 					cacheBust: true,
-					filter: (node) => !(node instanceof Element && node.closest(exclude)),
+					// A node of another document is inside a same-origin frame, which is drawn empty: no box of
+					// ours can say where the engine puts what is in it.
+					filter: (node) =>
+						node.ownerDocument === root.ownerDocument &&
+						!(node instanceof Element && node.closest(exclude)),
 				});
 				pixelate(canvas, boxes, { x: at.left, y: at.top }, at.width ? canvas.width / at.width : 1);
 				return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));

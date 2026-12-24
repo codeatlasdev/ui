@@ -7,7 +7,7 @@ Spec:
 - `<Section title="Pending invites" count={2} py="0">` with `{#snippet actions()}` and a Resend `Button`
 - Each block's text is a `<Text role="caption" tone="muted">`
 Tags: card, header-actions, title, snippet, button
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Card, Button, Section, Text
 Live demo: https://ui.codeatlas.com.br/docs/surfaces/card#header-and-actions
 

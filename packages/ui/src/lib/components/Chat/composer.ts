@@ -1,3 +1,5 @@
+import { CHAT_DRAFT_PREFIX as DRAFT_PREFIX } from "../../state/seed-keys.js";
+import { removeChatDrafts } from "../../state/storage.js";
 import { storageGet, storageRemove, storageSet } from "../../utils/local-storage.js";
 
 /** What a trigger's `items` returns and the list shows: an id, the text to show and insert, anything else you carry. */
@@ -79,7 +81,6 @@ export function sendsOn(
 
 // ─── Drafts ──────────────────────────────────────────────────────────────────
 
-const DRAFT_PREFIX = "ca-ui.draft.";
 const DRAFT_VERSION = 1;
 
 /** The saved draft for `key`, or `""`. A value written by another version of the format is ignored. */
@@ -98,14 +99,9 @@ export function clearDraft(key: string): void {
 	storageRemove(DRAFT_PREFIX + key);
 }
 
-/** Removes every saved draft (a sign-out): drafts belong to the person who wrote them. */
+/** Removes every saved draft (a sign-out; `endSession()` calls it). A composer still open does not save again. */
 export function clearDrafts(): void {
-	try {
-		for (const k of Object.keys(localStorage))
-			if (k.startsWith(DRAFT_PREFIX)) localStorage.removeItem(k);
-	} catch {
-		// Storage is blocked: nothing was saved.
-	}
+	removeChatDrafts();
 }
 
 // ─── Typing throttle ─────────────────────────────────────────────────────────

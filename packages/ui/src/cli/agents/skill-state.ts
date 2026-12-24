@@ -15,6 +15,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { assertWritable } from "../paths.ts";
 import { filesUnder, STAMP } from "./skills.ts";
 
 export type SkillState =
@@ -73,6 +74,12 @@ export function skillState(
 			);
 		});
 	return { state: "managed", version, same };
+}
+
+/** The folder of a skill, refused when its parent leaves the project: writing a skill removes what was there. */
+export function skillDir(root: string, path: string): string {
+	assertWritable(root, dirname(path));
+	return join(root, path);
 }
 
 /**

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import { ExternalLink as ExternalIcon } from '@lucide/svelte';
@@ -28,7 +29,7 @@
   let { href, children, showIcon = true, class: className = '', ...rest }: Props = $props();
 </script>
 
-<a {...rest} {href} target="_blank" rel="noopener noreferrer" class="ca-external-link {className}">
+<a {...rest} href={linkUrl(href)} target="_blank" rel="noopener noreferrer" class="ca-external-link {className}">
   {@render children()}
   <span class="ca-sr-only"> ({t().externalLink.newTab})</span>
   {#if showIcon}<ExternalIcon class="ca-external-link__icon" size={14} stroke-width={2} aria-hidden="true" />{/if}

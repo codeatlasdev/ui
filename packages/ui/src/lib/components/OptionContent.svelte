@@ -1,4 +1,5 @@
 <script lang="ts" generics="O extends { label: string; description?: string; color?: string }">
+  import { safeColor } from '../utils/safe-color.js';
   import type { Snippet } from 'svelte';
   import './option-swatch.css';
 
@@ -24,7 +25,7 @@
 
 {#snippet label()}<span class={c.label}>{#if children}{@render children()}{:else}{item.label}{/if}</span>{/snippet}
 
-{#if block === 'ca-sel' && item.color && !content}<i class="ca-option-swatch" style:--_swatch-color={item.color} aria-hidden="true"></i>{/if}
+{#if block === 'ca-sel' && item.color && !content}<i class="ca-option-swatch" style:--_swatch-color={safeColor(item.color, 'Select')} aria-hidden="true"></i>{/if}
 {#if content}
   <span class={c.text}>{@render content({ option: item, selected })}</span>
 {:else if item.description}

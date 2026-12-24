@@ -9,7 +9,7 @@ Spec:
 - A caption shows `Splash screens shown: {seen}`
 - The trigger sits in a `Card`
 Tags: splash-screen, boot, loading, min-duration, reduced-motion, status
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Button, Card, SplashScreen
 Live demo: https://ui.codeatlas.com.br/docs/feedback/splash-screen#boot
 

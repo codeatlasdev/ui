@@ -138,9 +138,9 @@ function useEventStream(options: () => UseEventStreamOptions): { readonly state:
 | `EventStreamMessage` | `interface EventStreamMessage { event: string; data: string; id?: string; }` |  |
 | `EventStreamOptions` | `interface EventStreamOptions { url: string \| URL; cursor?: string; cursorParam?: string; headers?: HeadersInit \| (() => HeadersInit \| Promise<HeadersInit>); onEvent: (message: EventStreamMessage) => void; onState?: (state: EventStreamState) => void; onError?: (error: EventStreamError) => void; poll?: () => unknown \| Promise<unknown>; pollMs?: number; baseDelayMs?: number; maxDelayMs?: number; jitterMs?: number; idleMs?: number; stopOn?: readonly number[]; credentials?: RequestCredentials; fetch?: (input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>; random?: () => number; }` |  |
 | `EventStreamState` | `type EventStreamState = \| "connecting" \| "live" \| "reconnecting" \| "polling" \| "offline" \| "closed";` |  |
-| `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; destroy(): void; }` |  |
-| `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; }` |  |
-| `OutboxOptions` | `interface OutboxOptions<T> { send: (payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>; storageKey?: string; online?: () => boolean; onSent?: (item: OutboxItem<T>, result: unknown) => void; onFailed?: (item: OutboxItem<T>, error: unknown) => void; }` |  |
+| `Outbox` | `interface Outbox<T> { readonly items: readonly OutboxItem<T>[]; readonly pending: number; readonly syncing: boolean; add(payload: T): OutboxItem<T>; flush(): Promise<void>; retry(id: string): Promise<void>; discard(id: string): void; clear(): void; destroy(): void; }` |  |
+| `OutboxItem` | `interface OutboxItem<T> { id: string; payload: T; status: "queued" \| "sending" \| "failed"; attempts: number; owner?: string; }` |  |
+| `OutboxOptions` | `interface OutboxOptions<T> { send: (payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>; storageKey?: string; scope?: string; online?: () => boolean; onSent?: (item: OutboxItem<T>, result: unknown) => void; onFailed?: (item: OutboxItem<T>, error: unknown) => void; }` |  |
 | `PushApi` | `interface PushApi { publicKey(): string \| Promise<string>; save(subscription: Record<string, unknown>): unknown \| Promise<unknown>; remove?(endpoint: string): unknown \| Promise<unknown>; }` |  |
 | `PushFlow` | `interface PushFlow { readonly state: PushState; readonly error: unknown; readonly ready: Promise<void>; enable(): Promise<boolean>; disable(): Promise<void>; refresh(): Promise<void>; destroy(): void; }` |  |
 | `PushFlowOptions` | `interface PushFlowOptions { api: PushApi; registration?: () => Promise<PushRegistration \| undefined>; permission?: { get(): NotificationPermission; request(): Promise<NotificationPermission> }; }` |  |
@@ -247,7 +247,8 @@ function useEventStream(options: () => UseEventStreamOptions): { readonly state:
 | `flush` | `() => Promise<void>` | Sends the queue in order, stopping at the first failure. Runs by itself when the network returns. |
 | `retry` | `(id: string) => Promise<void>` | Tries a failed action again, then the ones behind it. |
 | `discard` | `(id: string) => void` | Drops an action (the user gave up on it); the queue moves on. |
-| `destroy` | `() => void` | Removes the `online` listener. |
+| `clear` | `() => void` | Drops every action and the stored queue: sign-out. |
+| `destroy` | `() => void` | Removes the listeners; nothing is sent afterwards. |
 
 ### OutboxItem
 
@@ -257,6 +258,7 @@ function useEventStream(options: () => UseEventStreamOptions): { readonly state:
 | `payload` | `T` |  |
 | `status` | `"queued" \| "sending" \| "failed"` | `queued` waits its turn, `sending` is on the wire, `failed` stopped the queue until `retry` or `discard`. |
 | `attempts` | `number` | Sends tried so far. |
+| `owner?` | `string` | Who was signed in (`startSession`) when it was queued, without `scope`: it is never sent for another. |
 
 ### OutboxOptions
 
@@ -264,6 +266,7 @@ function useEventStream(options: () => UseEventStreamOptions): { readonly state:
 |---|---|---|
 | `send` | `(payload: T, item: OutboxItem<T>) => unknown \| Promise<unknown>` | Sends one action. Reject (or throw) when it did not get through; resolve when the server has it. |
 | `storageKey?` | `string` | `localStorage` key that keeps the queue across reloads (payloads must be JSON). Omit to keep it in memory only. |
+| `scope?` | `string` | The signed-in user's id: the queue is stored under it, so another person never reads or sends it. Without it, actions are dropped by `endSession()` and `startSession()` of another person; an app that calls neither must `clear()` and `destroy()` on sign-out. |
 | `online?` | `() => boolean` | Whether the network is up. @default `navigator.onLine` |
 | `onSent?` | `(item: OutboxItem<T>, result: unknown) => void` | An action went through. `result` is what `send` resolved to: swap the pending card for the real one here. |
 | `onFailed?` | `(item: OutboxItem<T>, error: unknown) => void` | An action failed and the queue stopped on it: keep its card with a "try again". |

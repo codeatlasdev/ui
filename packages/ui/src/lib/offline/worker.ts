@@ -4,7 +4,7 @@
 // import nothing else.
 
 import { matches } from "./push-payload.js";
-import { cacheFirst, type WorkerRequest, type WorkerScope } from "./worker-cache.js";
+import { cacheFirst, signOut, type WorkerRequest, type WorkerScope } from "./worker-cache.js";
 import { fromNetwork, type NavigationEvent, offlineAnswer } from "./worker-navigation.js";
 
 export { type PushPayload, resolveClickUrl } from "./push-payload.js";
@@ -23,7 +23,7 @@ export const WORKER_CACHE_PREFIX = "ca-";
 /** The page asks the waiting worker to take over (`registration.waiting.postMessage`). */
 export const SKIP_WAITING = "SKIP_WAITING";
 
-/** The page signs the user out: every cache the worker does not own goes. */
+/** Sign-out or sign-in: every cache but the app shell goes. */
 export const CLEAR_USER_CACHES = "CLEAR_USER_CACHES";
 
 export interface AppServiceWorkerOptions {
@@ -75,11 +75,12 @@ const isImmutableAsset = (url: URL, request: WorkerRequest) =>
  * - **Activate** deletes the shell cache of every other build, turns navigation preload on and claims the open pages.
  * - **Navigations** go to the network first (the preloaded response where the browser has one). Offline they get the shell (200) or the offline page, never the
  *   browser error page, `/login` included.
- * - **Assets** are served cache first and cached on use, up to `maxAssets` entries.
+ * - **Assets** are served cache first and cached on use, up to `maxAssets` entries, never an answer that is
+ *   `private`, `no-store`, `Vary: Cookie | Authorization | *`, not a 200 or left the origin (nor `Set-Cookie`: unseen).
  * - **Everything else** (API calls, other methods, other origins, `bypass`) is not touched; `createDataCache` from
  *   `@codeatlasdev/ui/offline/worker-data` serves user data offline.
- * - **`CLEAR_USER_CACHES`** deletes every cache the worker does not own. The shell and assets caches hold only
- *   static files, so a sign-out never costs the offline page.
+ * - **`CLEAR_USER_CACHES`** (sign-out and sign-in) deletes every cache but the app shell (offline page, `shell`,
+ *   `precache`): an asset cached on use may be one person's picture.
  */
 export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 	const worker = options.worker ?? (self as unknown as WorkerScope);
@@ -89,7 +90,9 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 	const isAsset = options.isAsset ?? isImmutableAsset;
 	const bypass = options.bypass ?? [];
 	const shellCache = `${WORKER_CACHE_PREFIX}shell-${options.version}`;
-	const assetsCache = `${WORKER_CACHE_PREFIX}assets`;
+	const oldAssets = `${WORKER_CACHE_PREFIX}assets`; // 5.2.0 kept private answers there
+	const assetsCache = `${oldAssets}-2`;
+	const isShell = (name: string) => name.startsWith(`${WORKER_CACHE_PREFIX}shell-`);
 
 	let precache = options.precache ?? [];
 	if (precache.length > maxPrecache) {
@@ -121,9 +124,7 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 	worker.addEventListener("activate", (event: Waitable) => {
 		event.waitUntil(
 			(async () => {
-				await drop(
-					(name) => name.startsWith(`${WORKER_CACHE_PREFIX}shell-`) && name !== shellCache
-				);
+				await drop((name) => name === oldAssets || (isShell(name) && name !== shellCache));
 				// Best effort: without it a navigation is fetched after the worker boots.
 				await worker.registration.navigationPreload?.enable().catch(() => {});
 				await worker.clients.claim();
@@ -134,8 +135,7 @@ export function createAppServiceWorker(options: AppServiceWorkerOptions): void {
 	worker.addEventListener("message", (event: Waitable & { data?: { type?: string } }) => {
 		const type = event.data?.type;
 		if (type === SKIP_WAITING) event.waitUntil(worker.skipWaiting());
-		else if (type === CLEAR_USER_CACHES)
-			event.waitUntil(drop((name) => !name.startsWith(WORKER_CACHE_PREFIX)));
+		else if (type === CLEAR_USER_CACHES) event.waitUntil((signOut(), drop((n) => !isShell(n))));
 	});
 
 	worker.addEventListener("fetch", (event: NavigationEvent) => {

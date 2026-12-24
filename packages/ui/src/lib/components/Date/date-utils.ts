@@ -221,7 +221,6 @@ export function toTime(v: Time | CalendarDateTime | ZonedDateTime): Time {
 /* ── segment placeholders ──────────────────────────────────────── */
 
 type Ph = { year: string; month: string; day: string };
-
 const PLACEHOLDERS: Record<string, Ph> = {
 	en: { year: "yyyy", month: "mm", day: "dd" },
 	pt: { year: "aaaa", month: "mm", day: "dd" },
@@ -268,7 +267,8 @@ function language(locale: string): string {
 /** Placeholder text of an empty date/time segment (`dd`, `mm`, `aaaa`, `––`). */
 export function placeholderFor(part: string, locale: string): string {
 	if (part === "year" || part === "month" || part === "day") {
-		const table = PLACEHOLDERS[locale] ?? PLACEHOLDERS[language(locale)] ?? PLACEHOLDERS.en;
+		const by = new Map(Object.entries(PLACEHOLDERS));
+		const table = by.get(locale) ?? by.get(language(locale)) ?? PLACEHOLDERS.en;
 		return table[part];
 	}
 	if (part === "hour" || part === "minute" || part === "second") return "––";

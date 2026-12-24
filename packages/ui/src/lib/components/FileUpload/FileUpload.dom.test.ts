@@ -43,3 +43,19 @@ describe("FileUpload variant=trigger", () => {
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 });
+
+describe("FileUpload: an uploaded url from an API", () => {
+	const link = (url: string) =>
+		render(FileUpload, {
+			multiple: true,
+			upload: async () => ({}),
+			value: [{ name: "a.pdf", url }],
+			itemLabel: (r: unknown) => r,
+		} as never).container.querySelector("a.ca-file-upload__file-name");
+
+	it("links only what is safe to open", () => {
+		expect(link("javascript:alert(1)")).toBeNull();
+		expect(link("https://app.test/a.pdf")?.getAttribute("href")).toBe("https://app.test/a.pdf");
+		expect(link("blob:https://app.test/1")?.getAttribute("href")).toBe("blob:https://app.test/1");
+	});
+});

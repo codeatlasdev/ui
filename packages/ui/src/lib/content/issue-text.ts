@@ -11,7 +11,9 @@ function fieldAt(
 	type: string,
 	path: string
 ): { name: string; field: Field } | undefined {
-	let fields: Readonly<Record<string, Field>> | undefined = schema[type]?.fields;
+	let fields: Readonly<Record<string, Field>> | undefined = Object.hasOwn(schema, type)
+		? schema[type]?.fields
+		: undefined;
 	let found: { name: string; field: Field } | undefined;
 	for (const seg of path.split(".")) {
 		if (/^\d+$/.test(seg)) continue;

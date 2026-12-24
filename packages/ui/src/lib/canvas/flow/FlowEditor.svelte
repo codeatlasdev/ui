@@ -20,7 +20,7 @@
   import { History } from '../core/history.js';
   import { layeredLayout } from '../core/layout.js';
   import type { CanvasDoc, CanvasNode, Rect } from '../core/types.js';
-  import { type Blocks, type Endpoint, type IsValidConnection, checkConnection, portsOf } from './blocks.js';
+  import { type Blocks, type Endpoint, type IsValidConnection, blockOf, checkConnection, portsOf } from './blocks.js';
   import FlowList from './FlowList.svelte';
   import Palette from './Palette.svelte';
   import { flowStart, placeFree } from './start.js';
@@ -123,7 +123,7 @@
 
   function blockLabel(n: CanvasNode): string {
     const title = n.data?.title;
-    return typeof title === 'string' && title ? title : (blocks[n.type ?? '']?.label ?? n.id);
+    return typeof title === 'string' && title ? title : (blockOf(blocks, n.type)?.label ?? n.id);
   }
   const ports = (n: CanvasNode) => portsOf(blocks, n);
   const canConnect = (from: Endpoint, to: Endpoint) => checkConnection(blocks, flow, from, to, isValidConnection);
@@ -150,7 +150,7 @@
 
   /** Adds a block of `type`: at `at`, else the centre of what is visible (the way for keyboard and touch). */
   async function add(type: string, at?: { x: number; y: number }) {
-    const spec = blocks[type];
+    const spec = blockOf(blocks, type);
     if (!spec || readonly) return;
     const size = { width: spec.width ?? 240, height: spec.height ?? 80 };
     const api = shown === 'map' ? canvasRef?.api() : undefined;
@@ -222,7 +222,7 @@
     const api = canvasRef?.api();
     if (!type || !api || mapReadonly) return;
     e.preventDefault();
-    const spec = blocks[type];
+    const spec = blockOf(blocks, type);
     const w = api.clientToWorld(e.clientX, e.clientY);
     void add(type, spec ? w : undefined);
   }
@@ -253,7 +253,7 @@
 {/snippet}
 
 {#snippet defaultCard(n: CanvasNode, info: NodeInfo)}
-  {@const spec = blocks[n.type ?? '']}
+  {@const spec = blockOf(blocks, n.type)}
   {@const Icon = spec?.icon}
   <div class="ca-flow__card" data-type={n.type}>
     {#if Icon}<span class="ca-flow__card-icon"><Icon size={18} /></span>{/if}

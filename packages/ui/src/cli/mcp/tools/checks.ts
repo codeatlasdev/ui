@@ -90,7 +90,8 @@ export function registerChecksTools(server: McpServer): void {
 					`Title: ${r.title}`,
 					`## Body\n\n${r.body}`,
 					`## Open prefilled form\n\n${r.url}`,
-					`## Or with the GitHub CLI\n\n${r.command}`,
+					`## Or with the GitHub CLI${r.powershell ? " (bash)" : ""}\n\n${r.command}`,
+					...(r.powershell ? [`## In PowerShell\n\n${r.powershell}`] : []),
 				].join("\n\n")
 			);
 		}

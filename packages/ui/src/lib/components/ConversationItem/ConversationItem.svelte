@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import './conversation-item.css';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -121,7 +122,7 @@
 {:else if href}
   <a
     {...rest}
-    {href}
+    href={linkUrl(href)}
     class={['ca-conversation', className, { 'ca-conversation--unread': hasUnread, 'ca-conversation--active': active }]}
     aria-current={active ? 'true' : undefined}
     aria-disabled={disabled || undefined}

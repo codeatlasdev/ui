@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { CircleAlert, CircleCheck, Info, TriangleAlert } from '@lucide/svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import '../bare-button.css';
@@ -42,11 +43,11 @@
     {:else}
       {#if lead}<span class="ca-summary-line__lead">{lead}<span class="ca-sr-only">: </span></span>{/if}
       {#each parts as part, i (i)}
-        {@const Icon = part.tone && ICONS[part.tone]}
+        {@const Icon = part.tone && Object.hasOwn(ICONS, part.tone) ? ICONS[part.tone] : undefined}
         <span class="ca-summary-line__part" data-tone={part.tone}>
           {#if Icon}<Icon size={14} aria-hidden="true" />{/if}
           {#if part.href !== undefined}
-            <a class="ca-summary-line__link" href={part.href} onclick={routed(part.onclick)}>{part.text}</a>
+            <a class="ca-summary-line__link" href={linkUrl(part.href)} onclick={routed(part.onclick)}>{part.text}</a>
           {:else if part.onclick}
             <button type="button" class="ca-summary-line__link ca-x-bare-button" onclick={part.onclick}>{part.text}</button>
           {:else}

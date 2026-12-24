@@ -8,7 +8,7 @@ Spec:
 - Initial value is `$state('pickup')`
 - Selected value is shown in `<code>{delivery}</code>` under the group
 Tags: radio-group, radio, vertical, single-choice, bind-value
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: RadioGroup
 Live demo: https://ui.codeatlas.com.br/docs/inputs/radio#vertical
 

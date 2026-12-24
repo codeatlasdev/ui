@@ -27,7 +27,7 @@
     },
     "packages/ui": {
       "name": "@codeatlasdev/ui",
-      "version": "5.2.0",
+      "version": "5.2.1",
       "bin": {
         "ui": "./dist/bin/codeatlas-ui.js",
         "codeatlas-ui": "./dist/bin/codeatlas-ui.js",

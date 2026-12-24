@@ -9,7 +9,8 @@
    * an `href` only for http(s), `mailto:` or a relative path (`javascript:` and `data:` never reach the
    * DOM). A link to another origin opens in a new tab with `rel="noopener noreferrer nofollow"`; the `link`
    * snippet draws each link yourself. Code blocks are
-   * `CodeSnippet`s (highlighted when the optional peer `shiki` is installed, with a copy button).
+   * `CodeSnippet`s (highlighted when the optional peer `shiki` is installed, with a copy button); in a source with
+   * more than 500 of them they are plain `<pre>`s.
    *
    * `streaming` closes what the reply has left open (a code fence, `**bold`, a half-written link), so the
    * page shows the finished shape from the first chunk, and a new chunk redraws only the last block.
@@ -37,13 +38,17 @@
 
   let { source, streaming = false, headingStart = 2, size, link, class: className = '', ...rest }: Props = $props();
 
+  /** Marks that open or close a code block. A copy button and colours for each of thousands is megabytes of HTML. */
+  const MAX_FENCES = 1_000;
+
   const chunks = $derived(splitBlocks(source));
+  const plainCode = $derived((source.match(/`{3}|~{3}/g)?.length ?? 0) > MAX_FENCES);
   const origin = useOrigin();
 </script>
 
 <div {...rest} class="ca-prose ca-markdown {className}" data-size={size} aria-busy={streaming || undefined}>
   {#each chunks as chunk, i (i)}
-    <MarkdownBlock source={chunk} heal={streaming && i === chunks.length - 1} {headingStart} origin={origin()} {link} />
+    <MarkdownBlock source={chunk} heal={streaming && i === chunks.length - 1} {headingStart} {plainCode} origin={origin()} {link} />
   {/each}
 </div>
 

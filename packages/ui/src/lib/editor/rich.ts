@@ -4,7 +4,7 @@
 // reads one back, and the saved string is what `parseRich` and `serializeRich` agree on. The Markdown parser
 // is the one `Markdown` uses (#1513), so a mark means the same thing in both. No HTML, no links: a link or a tag in
 // a source is text.
-import { type Inline, parseInline } from "../markdown/parse.js";
+import { type Inline, parseInline } from "../markdown/inline.js";
 import { foldText } from "../utils/search.js";
 import { parseChat } from "./chat-markup.js";
 import { writeLine } from "./rich-write.js";
@@ -117,5 +117,7 @@ export function variablesIn(source: string): string[] {
 
 /** A saved text with each variable replaced by its value; one without a value stays as written. */
 export function renderRich(source: string, values: Readonly<Record<string, string>>): string {
-	return source.replace(VAR, (whole, key: string) => (key in values ? values[key] : whole));
+	return source.replace(VAR, (whole, key: string) =>
+		Object.hasOwn(values, key) ? values[key] : whole
+	);
 }

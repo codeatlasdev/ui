@@ -44,12 +44,16 @@ const net = {
 	calls: [] as string[],
 	files: new Map<string, string>(),
 	online: true,
+	headers: new Map<string, Record<string, string>>(),
+	status: new Map<string, number>(),
 	async fetch(input: string | { url: string }) {
 		net.calls.push(typeof input === "string" ? input : input.url);
 		const url = new URL(typeof input === "string" ? input : input.url, ORIGIN);
 		if (!net.online) throw new TypeError("Failed to fetch");
 		const body = net.files.get(url.pathname);
-		return body === undefined ? new Response("nope", { status: 404 }) : new Response(body);
+		if (body === undefined) return new Response("nope", { status: 404 });
+		const headers = net.headers.get(url.pathname);
+		return new Response(body, { status: net.status.get(url.pathname) ?? 200, headers });
 	},
 };
 
@@ -140,6 +144,8 @@ async function fetchEvent(
 function reset() {
 	net.online = true;
 	net.calls = [];
+	net.headers = new Map();
+	net.status = new Map();
 	net.files = new Map([
 		["/offline", "OFFLINE PAGE"],
 		["/app-shell", "APP SHELL"],
@@ -359,7 +365,7 @@ describe("createAppServiceWorker: other requests (#1110)", () => {
 		net.files.set("/b.js", "B");
 		const res = await fetchEvent(handlers, "/b.js", { destination: "script" });
 		expect(await res?.text()).toBe("B");
-		expect(stores.get("ca-assets")?.paths()).toEqual(["/b.js"]);
+		expect(stores.get("ca-assets-2")?.paths()).toEqual(["/b.js"]);
 	});
 
 	it("caches an asset on first use and serves it offline afterwards", async () => {
@@ -369,7 +375,7 @@ describe("createAppServiceWorker: other requests (#1110)", () => {
 		await lifecycle(handlers, "install");
 		const first = await fetchEvent(handlers, "/b.js", { destination: "script" });
 		expect(await first?.text()).toBe("B");
-		expect(stores.get("ca-assets")?.paths()).toEqual(["/b.js"]);
+		expect(stores.get("ca-assets-2")?.paths()).toEqual(["/b.js"]);
 		net.online = false;
 		const again = await fetchEvent(handlers, "/b.js", { destination: "script" });
 		expect(await again?.text()).toBe("B");
@@ -383,7 +389,7 @@ describe("createAppServiceWorker: other requests (#1110)", () => {
 		await lifecycle(handlers, "install");
 		for (let i = 0; i < 200; i++)
 			await fetchEvent(handlers, `/chunk-${i}.js`, { destination: "script" });
-		const kept = stores.get("ca-assets")?.paths() ?? [];
+		const kept = stores.get("ca-assets-2")?.paths() ?? [];
 		expect(kept.length).toBe(150);
 		expect(kept).toContain("/chunk-199.js");
 		expect(kept).not.toContain("/chunk-0.js");
@@ -397,7 +403,11 @@ describe("createAppServiceWorker: other requests (#1110)", () => {
 		await lifecycle(handlers, "install");
 		for (let i = 0; i < 10; i++)
 			await fetchEvent(handlers, `/chunk-${i}.js`, { destination: "script" });
-		expect(stores.get("ca-assets")?.paths()).toEqual(["/chunk-7.js", "/chunk-8.js", "/chunk-9.js"]);
+		expect(stores.get("ca-assets-2")?.paths()).toEqual([
+			"/chunk-7.js",
+			"/chunk-8.js",
+			"/chunk-9.js",
+		]);
 	});
 
 	it("a bypassed route never reaches the cache, even when its path looks like an asset", async () => {
@@ -407,7 +417,7 @@ describe("createAppServiceWorker: other requests (#1110)", () => {
 		createAppServiceWorker({ version: "1", bypass: ["/api/"], worker: scope as never });
 		await lifecycle(handlers, "install");
 		expect(await fetchEvent(handlers, "/api/data.js", { destination: "script" })).toBeUndefined();
-		expect(stores.get("ca-assets")).toBeUndefined();
+		expect(stores.get("ca-assets-2")).toBeUndefined();
 	});
 
 	it("drops a precache list over maxPrecache with a warning", async () => {
@@ -477,4 +487,111 @@ describe("createAppServiceWorker: navigation preload (#2398)", () => {
 		await lifecycle(handlers, "activate");
 		expect(await nav(handlers, "/auth/callback")).toBeUndefined();
 	});
+});
+
+/** A worker with the app assets and a data cache over `/api/`, as `sign out` sees it. */
+function signedIn() {
+	reset();
+	const fake = fakeScope({ active: true });
+	createAppServiceWorker({ version: "1", worker: fake.scope as never });
+	createDataCache({ match: ["/api/"], worker: fake.scope as never });
+	return fake;
+}
+const clearCaches = (handlers: Handlers) => message(handlers, { type: "CLEAR_USER_CACHES" });
+const image = async (handlers: Handlers, path: string) =>
+	(await fetchEvent(handlers, path, { destination: "image" }))?.text();
+const read = async (handlers: Handlers, path: string) => {
+	const answer = await fetchEvent(handlers, path);
+	return answer?.type === "error" ? null : answer?.text();
+};
+
+describe("what the worker keeps of one person", () => {
+	it("a sign-out keeps only the app shell: the next person gets no picture of the last", async () => {
+		const { handlers } = signedIn();
+		await lifecycle(handlers, "install");
+		net.files.set("/me/photo.png", "ANA");
+		expect(await image(handlers, "/me/photo.png")).toBe("ANA");
+		await clearCaches(handlers);
+		net.files.set("/me/photo.png", "BIA");
+		expect(await image(handlers, "/me/photo.png")).toBe("BIA");
+		net.online = false;
+		expect(await (await fetchEvent(handlers, "/x", { mode: "navigate" }))?.text()).toBe(
+			"OFFLINE PAGE"
+		);
+	});
+
+	it.each<[string, string]>([
+		["cache-control", "private, max-age=600"],
+		["cache-control", "no-store"],
+		["vary", "Cookie"],
+		["vary", "Accept-Encoding, Authorization"],
+		["vary", "*"],
+	])("never keeps an asset answered with %s: %s", async (name, value) => {
+		const { handlers } = signedIn();
+		net.files.set("/me/photo.png", "ANA");
+		net.headers.set("/me/photo.png", { [name]: value });
+		await image(handlers, "/me/photo.png");
+		net.files.set("/me/photo.png", "BIA");
+		expect(await image(handlers, "/me/photo.png")).toBe("BIA");
+	});
+
+	it("purges the assets an older worker kept", async () => {
+		const { handlers, stores } = signedIn();
+		stores.set("ca-assets", new FakeCache());
+		await lifecycle(handlers, "activate");
+		expect(stores.has("ca-assets")).toBe(false);
+	});
+
+	it.each(["/me/photo.png", "/api/me"])("never keeps a non-200 at %s", async (path) => {
+		const { handlers } = signedIn();
+		net.files.set(path, "ANA");
+		net.status.set(path, 203);
+		const init = { destination: path.endsWith(".png") ? "image" : "" };
+		await fetchEvent(handlers, path, init).then((a) => a);
+		net.online = false;
+		const again = await fetchEvent(handlers, path, init).catch(() => null);
+		expect(again === null || again?.type === "error").toBe(true);
+	});
+
+	it("never keeps an answer redirected to another origin", async () => {
+		const { scope, handlers } = signedIn();
+		scope.fetch = async () =>
+			Object.defineProperties(new Response("EVIL"), {
+				redirected: { value: true },
+				url: { value: "https://evil.test/x" },
+				clone: { value: () => new Response("EVIL") },
+			});
+		await read(handlers, "/api/me");
+		scope.fetch = async () => Promise.reject(new TypeError("offline"));
+		expect(await read(handlers, "/api/me")).toBeNull();
+	});
+
+	it("an expired session, then another sign-in that clears: nothing of the first is read", async () => {
+		const { handlers } = signedIn();
+		net.files.set("/api/me", "ANA");
+		net.headers.set("/api/me", { "cache-control": "private, no-store" });
+		expect(await read(handlers, "/api/me")).toBe("ANA");
+		net.online = false;
+		expect(await read(handlers, "/api/me")).toBe("ANA");
+		// The session expires: no sign-out runs. Bia signs in and the app clears.
+		await clearCaches(handlers);
+		expect(await read(handlers, "/api/me")).toBeNull();
+	});
+
+	it.each(["/me/photo.png", "/api/me"])(
+		"an answer in flight at sign-out is not kept: %s",
+		async (path) => {
+			const { scope, handlers, stores } = signedIn();
+			let land = (_: Response) => {};
+			scope.fetch = () => new Promise<Response>((r) => (land = r));
+			const asked = fetchEvent(handlers, path, {
+				destination: path.endsWith(".png") ? "image" : "",
+			});
+			await new Promise((r) => setTimeout(r, 0));
+			await clearCaches(handlers);
+			land(new Response("ANA"));
+			await asked;
+			expect([...stores.values()].flatMap((c) => c.paths())).toEqual([]);
+		}
+	);
 });

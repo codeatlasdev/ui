@@ -23,7 +23,7 @@ describe("search_issues (#942)", () => {
 			},
 		]);
 		expect(out).toContain(
-			"- #720 Combobox: search input UX [enhancement, area:components] https://github.com/codeatlasdev/ui/issues/720"
+			'- #720 "Combobox: search input UX" [enhancement, area:components] https://github.com/codeatlasdev/ui/issues/720'
 		);
 		expect(out).toContain("comment there");
 	});

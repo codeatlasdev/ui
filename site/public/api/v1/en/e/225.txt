@@ -8,7 +8,7 @@ Spec:
 - `<button type="button" class="glass-btn-clear">` labelled glass-btn-clear
 - Backdrop is a 135deg `linear-gradient` of `var(--ca-brand-main) 30%` and `var(--ca-semantic-info) 30%`, each mixed with `var(--ca-surface-base)`
 Tags: materials, glass, button, glass-btn, backdrop
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: none
 Live demo: https://ui.codeatlas.com.br/docs/foundation/materials#button-glass-variants
 

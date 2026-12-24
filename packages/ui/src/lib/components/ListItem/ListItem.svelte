@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { linkUrl } from '../../utils/safe-url.js';
   import { ChevronRight } from '@lucide/svelte';
   import { getContext, type Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
@@ -62,7 +63,6 @@
     class: className = '',
     ...rest
   }: Props = $props();
-
   const tag = getContext(LIST_GROUP) ? 'li' : 'div';
   const pressable = $derived(!skeleton && (href !== undefined || !!onclick));
   const facts = $derived(meta?.filter((m): m is string => !!m) ?? []);
@@ -90,7 +90,7 @@
       <span class="ca-list-item__text">
         <span class="ca-list-item__title">
           {#if href !== undefined}
-            <a class="ca-list-item__target" {href} onclick={routed(onclick)} aria-current={current ? 'true' : undefined}>{@render name()}</a>
+            <a class="ca-list-item__target" href={linkUrl(href)} onclick={routed(onclick)} aria-current={current ? 'true' : undefined}>{@render name()}</a>
           {:else if onclick}
             <button type="button" class="ca-list-item__target ca-x-bare-button" {onclick} aria-current={current ? 'true' : undefined}>{@render name()}</button>
           {:else}

@@ -1,7 +1,7 @@
 // ─── Toast store ──────────────────────────────────────────────────────────────
 import { errorMessage } from "../utils/error-message.js";
 import { uid } from "../utils/index.js";
-import { command } from "./command.js";
+import { command, ignoredOnServer } from "./command.js";
 import type {
 	ToastVariant,
 	ToastItem,
@@ -30,8 +30,7 @@ function createToastStore() {
 	let items = $state<ToastItem[]>([]);
 	let max = TOAST_MAX;
 	let hosts = $state.raw<ToastHost[]>([]);
-	// Auto-dismiss timers by toast id. Replacing/removing a toast always clears its timer, so a
-	// dropped toast can never remove a later one that reused its id.
+	// Auto-dismiss timers by id, cleared on replace or remove: a dropped toast never removes a later one.
 	const timers = new Map<string, number>();
 	// Pointer/focus pause (WCAG 2.2.1): the time left per paused toast, and the deadline of running ones.
 	const paused = new Map<string, number>();
@@ -149,6 +148,7 @@ function createToastStore() {
 		variant: ToastVariant,
 		opts: ToastOptions & { loading?: boolean } = {}
 	): string {
+		if (ignoredOnServer("toast")) return opts.id ?? uid("toast");
 		const {
 			description,
 			action,

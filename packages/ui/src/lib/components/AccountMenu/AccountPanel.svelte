@@ -13,18 +13,16 @@
   import AccountPickers from './AccountPickers.svelte';
   import { moveRow } from './panel-keys.js';
   import type { AccountMenuItem, AccountPanelProps } from './types.js';
+  import { linkUrl } from '../../utils/safe-url.js';
   const t = useMessages(accountMenu);
 
   let {
     name, email, role, src, presence = $bindable(), headerHref, items = [], context, theme = true, density = false,
     onSignOut, confirmSignOut = false, onNavigate, children, close, onconfirm, focusHeader = false,
   }: AccountPanelProps & {
-    /** Closes the popover or sheet. */
-    close: () => void;
-    /** `confirmSignOut={true}`: the owner asks in a dialog. */
-    onconfirm: () => void;
-    /** Opened by the keyboard: the header takes the focus. */
-    focusHeader?: boolean;
+    close: () => void; // the popover or sheet
+    onconfirm: () => void; // `confirmSignOut={true}`: the owner asks in a dialog
+    focusHeader?: boolean; // opened by the keyboard: the header takes the focus
   } = $props();
 
   // 5.2.0 apps pass `DropdownMenuItem`s as `children`: picking one closes the panel as it closed the menu.
@@ -42,16 +40,18 @@
 
   function pick(item: AccountMenuItem) {
     close();
+    const href = linkUrl(item.href);
     if (item.onclick) item.onclick();
-    else if (item.href) (onNavigate ?? ((href) => location.assign(href)))(item.href);
+    else if (href) (onNavigate ?? ((to: string) => location.assign(to)))(href);
   }
   /** A plain click on a link goes to the router; a modified one opens the browser's tab. */
   function link(e: MouseEvent, item?: AccountMenuItem) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = linkUrl(item?.href ?? headerHref);
     if (item?.onclick || onNavigate) e.preventDefault();
     close();
     if (item?.onclick) item.onclick();
-    else onNavigate?.(item?.href ?? headerHref!);
+    else if (href) onNavigate?.(href);
   }
 
   async function finish(message: string, undo: () => void) {
@@ -142,7 +142,7 @@
     style="--ca-account-menu-mark-y:{mark?.top ?? 0}px;--ca-account-menu-mark-h:{mark?.height ?? 0}px"
   ></div>
   {#if headerHref}
-    <a class="ca-account-menu__identity ca-account-menu__head" href={headerHref} data-row="" onclick={link} {@attach header}>{@render identity()}</a>
+    <a class="ca-account-menu__identity ca-account-menu__head" href={linkUrl(headerHref)} data-row="" onclick={link} {@attach header}>{@render identity()}</a>
   {:else}
     <div class="ca-account-menu__identity ca-account-menu__head" tabindex="-1" {@attach header}>{@render identity()}</div>
   {/if}
@@ -167,7 +167,7 @@
       {#each items as item}
         <li>
           {#if item.href && !item.onclick}
-            <a class="ca-account-menu__row" data-row="" href={item.href} aria-keyshortcuts={item.shortcut} onclick={(e) => link(e, item)}>{@render row(item)}</a>
+            <a class="ca-account-menu__row" data-row="" href={linkUrl(item.href)} aria-keyshortcuts={item.shortcut} onclick={(e) => link(e, item)}>{@render row(item)}</a>
           {:else}
             <button type="button" class="ca-account-menu__row" data-row="" aria-keyshortcuts={item.shortcut} onclick={() => pick(item)}>{@render row(item)}</button>
           {/if}
