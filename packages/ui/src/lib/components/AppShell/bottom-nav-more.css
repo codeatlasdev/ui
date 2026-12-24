@@ -1,0 +1,114 @@
+/*
+ * BottomNav's built-in "More": a bottom sheet on a native modal <dialog> (#2853). `NavMoreSheet` is the one with
+ * drag to close. Public `ca-bottom-nav__dialog*` and `ca-bottom-nav__more*` classes.
+ */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  dialog.ca-bottom-nav__dialog {
+    --ca-bottom-nav-more-min: 5rem;
+    position: fixed;
+    inset: auto 0 var(--ca-viewport-gap, 0px) 0;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    max-height: calc(var(--ca-app-h, var(--ca-vh)) * 0.88);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--ca-space-4) calc(var(--ca-space-4) + var(--ca-safe-right))
+      calc(var(--ca-space-4) + var(--ca-safe-bottom)) calc(var(--ca-space-4) + var(--ca-safe-left));
+    color: var(--ca-text-primary);
+    font-family: var(--ca-font-sans);
+    background: var(--ca-sheet-bg);
+    border: var(--ca-border-width) solid var(--ca-sheet-border);
+    border-bottom: 0;
+    border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
+    box-shadow: var(--ca-sheet-shadow);
+    animation: ca-bottom-nav-more-in var(--ca-enter-slow) var(--ca-ease-decelerate) both;
+  }
+  dialog.ca-bottom-nav__dialog::backdrop {
+    background: var(--ca-scrim-color);
+  }
+
+  .ca-bottom-nav__dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ca-space-3);
+  }
+  .ca-bottom-nav__dialog-title {
+    margin: 0;
+    font-size: var(--ca-font-size-h6);
+    font-family: var(--ca-font-display);
+    font-weight: var(--ca-font-weight-heading);
+    line-height: var(--ca-line-height-tight);
+  }
+  .ca-bottom-nav__dialog-close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ca-touch-target);
+    min-height: var(--ca-touch-target);
+    border: 0;
+    border-radius: var(--ca-radius-sm);
+    background: transparent;
+    color: var(--ca-text-secondary);
+  }
+
+  .ca-bottom-nav__more {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--ca-bottom-nav-more-min), 1fr));
+    gap: var(--ca-space-2);
+    margin: var(--ca-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* A group of the "More" list starts on its own row, under a hairline. */
+  .ca-bottom-nav__more-li--group-start {
+    grid-column-start: 1;
+    padding-top: var(--ca-space-2);
+    box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
+  }
+  .ca-bottom-nav__more-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ca-space-1);
+    width: 100%;
+    min-height: var(--ca-touch-target);
+    padding: var(--ca-space-2) var(--ca-space-1);
+    border: 0;
+    border-radius: var(--ca-radius-md);
+    background: transparent;
+    color: var(--ca-text-primary);
+    font: var(--ca-font-weight-medium) var(--ca-font-size-caption) / var(--ca-line-height-tight) var(--ca-font-sans);
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .ca-bottom-nav__more-btn--active {
+    background: var(--ca-action-selected);
+  }
+  .ca-bottom-nav__more-icon {
+    position: relative;
+    display: flex;
+  }
+  .ca-bottom-nav__more-extra {
+    margin-top: var(--ca-space-3);
+    padding-top: var(--ca-space-3);
+    border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
+  }
+
+  @keyframes ca-bottom-nav-more-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog.ca-bottom-nav__dialog {
+      animation: none;
+    }
+  }
+}

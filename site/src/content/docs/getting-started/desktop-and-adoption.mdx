@@ -48,3 +48,12 @@ A big-bang theme switch is rarely possible. Adopt one component at a time:
 4. **Delete the alias layer** when the last old component is gone.
 
 `bunx @codeatlasdev/ui lint src` shows what is left: raw colours, raw sizes and selectors against the kit's classes.
+
+## Rest loaders in a window nobody looks at
+
+```ts
+import { restWhenAway } from "@codeatlasdev/ui";
+onMount(() => restWhenAway({ graceMs: 5000 }));
+```
+
+While hidden or out of focus, `<html data-ca-resting>` is set and the kit's endless animations pause.

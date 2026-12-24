@@ -8,7 +8,7 @@
     --ca-nav-i: 0;
     --ca-nav-dir: 1;
   }
-  .ca-bottom-nav:dir(rtl) {
+  [dir="rtl"] .ca-bottom-nav {
     --ca-nav-dir: -1;
   }
   .ca-bottom-nav:has(> :nth-child(2).ca-bottom-nav__btn--active) { --ca-nav-i: 1; }

@@ -1,13 +1,14 @@
 <script lang="ts">
-  // PageShell's actions row. A `data-priority="primary"` child never leaves the row; the others move into a More menu
-  // when the row is too narrow (same mechanics as `Toolbar overflow="menu"`). With no primary action nothing is
-  // prioritised: nothing collapses and the actions wrap onto more lines. Internal to PageShell; its classes are
+  // PageShell's actions row (#2824). The primary action (`data-priority="primary"`, else the first filled button, else
+  // the first one) never leaves the row; beside it stay two others at most (one on a phone) and the rest, or what does
+  // not fit, move into a More menu (same mechanics as `Toolbar overflow="menu"`). Internal to PageShell; its classes are
   // PageShell's (page-shell.css).
   import { untrack, type Snippet } from 'svelte';
   import { Ellipsis, PanelRight } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { pageShell } from '../../i18n/groups/pageShell.js';
   import { devWarn } from '../../utils/dev-warn.js';
+  import { mediaBelow } from '../Layout/breakpoints.js';
   import { layoutOverflow, observeOverflow, overflowItems, type MovedItem } from '../../utils/overflow.js';
   import Button from '../Button/Button.svelte';
   import IconButton from '../Button/IconButton.svelte';
@@ -29,18 +30,26 @@
   let collapses = $state(false);
   let moved = $state.raw<MovedItem[]>([]);
 
-  const isPrimary = (el: HTMLElement) => el.dataset.priority === 'primary' || el.querySelector('[data-priority="primary"]') !== null;
+  const has = (el: HTMLElement, selector: string) => el.matches(selector) || el.querySelector(selector) !== null;
+  /** The one that stays when the others fold. */
+  function primaryOf(items: HTMLElement[]) {
+    return items.find((el) => has(el, '[data-priority="primary"]')) ?? items.find((el) => has(el, '.ca-btn--filled')) ?? items[0];
+  }
+  const others = () => (matchMedia(mediaBelow('sm')).matches ? 1 : 2);
 
   $effect(() => {
     if (compact && row && row.querySelectorAll('.ca-btn--filled').length > 1)
       devWarn('page-shell-compact-filled', '<PageShell density="compact"> has more than one filled action: keep one filled action per header, the others ghost or in the More menu.');
   });
 
-  // Whether the actions hold a primary one is read from the DOM, since the snippet is opaque.
+  // Whether there is something to fold is read from the DOM, since the snippet is opaque.
   $effect(() => {
     const el = row;
     if (!el) return;
-    const sync = () => (collapses = overflowItems(el).some(isPrimary));
+    const sync = () => {
+      const items = overflowItems(el);
+      collapses = items.some((i) => has(i, '[data-priority="primary"]')) || items.length > others() + 1;
+    };
     sync();
     const mo = new MutationObserver(sync);
     mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-priority'] });
@@ -54,8 +63,11 @@
       return;
     }
     const layout = () => {
+      const primary = primaryOf(overflowItems(el));
       const next = layoutOverflow(el, {
         trigger: el.querySelector<HTMLElement>(':scope > .ca-page-shell__more'),
+        pinned: (i) => i === primary,
+        max: others(),
         previous: untrack(() => moved),
       });
       if (next) moved = next;

@@ -16,6 +16,7 @@
 
 import type { sequence } from "@sveltejs/kit/hooks";
 import { DEV } from "esm-env";
+import { SHELL_SCRIPT_TAG } from "../components/AppShell/shell-script.js";
 import { headFirst } from "../integrations/head/head-first.js";
 import {
 	CA_THEME_MARKER,
@@ -61,7 +62,7 @@ const SCRIPT_NONCE = /<script\b[^>]*?\snonce="([A-Za-z0-9+/_=-]+)"/;
  * already has the right preset and scheme.
  *
  * Idempotent: skips pages that already contain the init script. With SvelteKit's `csp` in `nonce` mode the
- * script takes the response's nonce; no option.
+ * script takes the response's nonce, and so does `AppShellLayout`'s stored-layout script; no option.
  *
  * A full-page theme island (a light landing inside a dark app) reaches the browser with its preset,
  * `data-theme-scope` and `dark` class already on `<html>`: declare it with `setRouteTheme(event, …)` in a
@@ -87,10 +88,13 @@ export function caThemeHandle(
 				if (!done) return html;
 				// Full-page theme island: the preset and scheme go on <html> in the response itself.
 				const route = resolveRouteTheme(event, routes);
-				const page = route ? applyRouteTheme(html, route, known) : html;
-				if (page.includes(CA_THEME_MARKER)) return page;
-				// Under a nonce CSP SvelteKit stamps its own scripts; ours takes the same nonce or the policy blocks it (#2665).
+				let page = route ? applyRouteTheme(html, route, known) : html;
+				// Under a nonce CSP SvelteKit stamps its own scripts; ours take the same nonce or the policy blocks them
+				// (#2665, and the shell's stored-layout script, #2852).
 				const nonce = SCRIPT_NONCE.exec(page)?.[1];
+				if (nonce)
+					page = page.replace(SHELL_SCRIPT_TAG, `<script nonce="${nonce}" data-ca-shell-script`);
+				if (page.includes(CA_THEME_MARKER)) return page;
 				return headFirst(
 					page,
 					nonce ? head.replace(/<(script|style)\b/g, `<$1 nonce="${nonce}"`) : head

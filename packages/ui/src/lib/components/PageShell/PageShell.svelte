@@ -99,6 +99,8 @@
     density?: 'comfortable' | 'compact';
     /** Renders the standard back link before the title. */
     backHref?: string;
+    /** Where the back link goes: beside the title, on its own line above it, or under the description. @default 'leading' */
+    backPlacement?: 'leading' | 'above' | 'below';
     /** Accessible name of the back link. Default: 'Back' (localized). */
     backLabel?: string;
     /** Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over. */
@@ -117,7 +119,7 @@
     children?: Snippet;
   }
 
-  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, mobileHeading = 'auto', subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
+  let { scroll = true, title, icon, tone, count, titleExtra, titleMenu, titleMenuLabel, display = false, description, mobileHeading = 'auto', subtitle, status, statusSkeleton = 0, gap, maxWidth, contentMaxWidth, width = 'wide', layout, fit = false, density = 'comfortable', filters, onclearfilters, activeFilters = [], view, actions, barActions, backHref, backPlacement = 'leading', backLabel, onback, header, aside, asideLabel, asideWidth, asideKind, stickyOffset, contentReady = true, asideStacked = 'below', class: className = '', children, style, ...rest }: Props = $props();
   const titleId = $props.id();
   const titleClass = pageTitleClass();
   // What the shell hides on a phone while its bar shows the same words: the title and its tile.
@@ -157,12 +159,13 @@
 >
   {#if title || description || actions || backHref || icon || count !== undefined || status || statusSkeleton || filters || view || stacked}
     <div class="ca-page-shell__header">
-      {#if backHref}<div class="ca-page-shell__leading"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
+      {#if backHref && backPlacement !== 'below'}<div class={backPlacement === 'above' ? 'ca-page-shell__back' : 'ca-page-shell__leading'}><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
       {#if icon}
         <span class={['ca-page-shell__icon', headingClass]} data-tone={tone} aria-hidden="true"><IconSlot {icon} size={compact ? 16 : 22} stroke-width={1.75} /></span>
       {/if}
       <div class="ca-page-shell__meta">
         <PageTitle id={titleId} {title} {count} {titleExtra} {titleMenu} menuLabel={titleMenuLabel} {display} {subtitle} {description} {compact} {headingClass} />
+        {#if backHref && backPlacement === 'below'}<div class="ca-page-shell__back"><PageBack href={backHref} label={backLabel} {onback} /></div>{/if}
         {#if status || statusSkeleton}<PageStatus {status} skeleton={statusSkeleton} />{/if}
       </div>
       {#if (actions && !inBar) || (stacked && !bar.current)}<PageActions actions={inBar ? undefined : actions} {compact} toBar={!!barActions && !bar.settled} asideLabel={stacked && !bar.current ? asideName : undefined} bind:asideOpen />{/if}

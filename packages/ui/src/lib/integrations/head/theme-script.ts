@@ -1,3 +1,4 @@
+import { DENSITY_KEY, DENSITY_VALUES } from "../../stores/density-values.js";
 import {
 	defineTheme,
 	fontPreloads,
@@ -112,6 +113,7 @@ try{var x=JSON.parse(rd('ca-runtime-tokens')),c='';
   for(var k in x)if(/^--ca-[\\w-]+$/.test(k)&&!/[{}<;]/.test(x[k]))c+=k+':'+x[k]+';';
   if(c){var s=document.createElement('style');s.id='ca-runtime-tokens';s.textContent=':root:root:root{'+c+'}';document.head.appendChild(s)}
 }catch(e){}
+var dn=rd('${DENSITY_KEY}');if(dn==='${DENSITY_VALUES.compact}'||dn==='${DENSITY_VALUES.comfortable}')h.style.setProperty('--ca-density',dn);
 function fm(v){h.setAttribute('data-ca-focus',v)}
 w.addEventListener('pointerdown',function(){fm('pointer')},!0);
 w.addEventListener('keydown',function(e){e.metaKey||e.ctrlKey||e.altKey||fm('keyboard')},!0);

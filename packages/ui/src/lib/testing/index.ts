@@ -16,6 +16,7 @@ export { ALIVE_DETECTORS, type AliveOptions, auditAlive } from "./alive.js";
 export type * from "./audit-setup.js";
 export { type CvdType, simulateCvd } from "./cvd.js";
 export { auditLayout, type LayoutAuditOptions, REFERENCE_VIEWPORTS } from "./layout-audit.js";
+export { type CheckedNav, type CheckNavRoutesOptions, checkNavRoutes } from "./nav-routes.js";
 export { colorAlpha, OPAQUE_SURFACE_MIN, surfaceAlpha } from "./opaque.js";
 export {
 	REFLOW_WIDTH,

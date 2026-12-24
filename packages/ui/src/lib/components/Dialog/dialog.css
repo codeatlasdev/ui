@@ -255,6 +255,42 @@
     }
   }
 
+  /* The handle of a sheet that drags (`data-swipe`, set once the drag is loaded). */
+  @media (max-width: 899.98px) {
+    dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before {
+      content: "";
+      flex-shrink: 0;
+      --ca-dialog-handle-width: 36px;
+      width: var(--ca-dialog-handle-width);
+      height: var(--ca-space-1);
+      margin: var(--ca-space-2) auto 0;
+      border-radius: var(--ca-radius-pill);
+      background: var(--ca-outline-default);
+    }
+  }
+  /* A drag to close: the scrim follows the finger (`Sheet/dismiss-drag.ts`). */
+  dialog.ca-overlay[data-moving]::backdrop {
+    background: color-mix(in oklab, var(--ca-scrim-color) calc(var(--ca-sheet-scrim, 1) * 100%), transparent);
+  }
+
+  /* ── size="full": the visual viewport at every width. The body takes what the header and actions leave. */
+  dialog.ca-dialog.ca-dialog--full {
+    inset: var(--ca-app-top, 0px) 0 auto 0;
+    margin: 0;
+    width: 100vw;
+    max-width: none;
+    height: var(--ca-app-h, var(--ca-vh));
+    max-height: var(--ca-app-h, var(--ca-vh));
+    border: 0;
+    border-radius: 0;
+    padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
+    box-sizing: border-box;
+  }
+  .ca-dialog--full > .ca-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
   /* ── fullscreenBelow: any size, edge to edge under the breakpoint; the box is the visual viewport ─ */
   @media (max-width: 599.98px) {
     dialog.ca-dialog[data-fullscreen-below='sm'] {

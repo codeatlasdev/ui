@@ -162,7 +162,7 @@
       display: inline-flex;
       color: var(--ca-text-secondary);
     }
-    :global(:dir(rtl)) .ca-setting-item__chevron { scale: -1 1; }
+    :global([dir='rtl']) .ca-setting-item__chevron { scale: -1 1; }
     /* The separator above the row, drawn only inside a SettingGroup (see there). It starts where the
        text starts: after the padding, and after the icon when the row has one. */
     .ca-setting-item__rule {

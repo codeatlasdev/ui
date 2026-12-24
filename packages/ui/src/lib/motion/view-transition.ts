@@ -34,7 +34,8 @@ let latest = 0;
  * `prefers-reduced-motion: reduce`, with `skip`, and where the browser has no View Transitions API. A
  * rejection of `update` rejects the promise either way.
  *
- *   onNavigate((nav) => viewTransition(() => nav.complete, { types: [nav.type === "popstate" ? "pop" : "push"] }))
+ * In SvelteKit's `onNavigate` use `navigationTransition` (`@codeatlasdev/ui/kit`): the router waits for what the hook returns before it swaps the
+ * page, and this promise settles after the swap, so returning it freezes the navigation.
  */
 export async function viewTransition(
 	update: () => void | Promise<void>,

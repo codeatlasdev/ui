@@ -28,19 +28,12 @@ export const GET: RequestHandler = ({ url }) =>
 	});
 `;
 
-export const offlinePage = (messagesSpec: string) => `<script lang="ts">
-	import { ErrorPage } from "@codeatlasdev/ui";
-	import { m } from "${messagesSpec}";
+/** `OfflinePage` tells "no network" from "server down" itself, so the app writes neither sentence (#2618). */
+export const offlinePage = () => `<script lang="ts">
+	import { OfflinePage } from "@codeatlasdev/ui";
 </script>
 
-<ErrorPage
-	status={null}
-	title={m.offline.title}
-	message={m.offline.body}
-	retryLabel={m.offline.retry}
-	onretry={() => location.reload()}
-	hideActions
-/>
+<OfflinePage />
 `;
 
 export const OFFLINE_PAGE_TS = `export const prerender = true;\n`;

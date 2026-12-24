@@ -3,55 +3,9 @@
  * (`Toolbar overflow="menu"`; `PageShell` actions reuse it). DOM only, no framework state.
  */
 
-export interface OverflowOptions {
-	/** Items that may move, in order. */
-	items: readonly HTMLElement[];
-	/** The row they sit in. Its `clientWidth` is the room available. */
-	container: HTMLElement;
-	/** Width the "More" trigger takes, reserved while at least one item has moved. */
-	reserve: number;
-	/** Gap between items in px. */
-	gap: number;
-	/** An item that never moves (a primary action). It still takes room. */
-	pinned?: (el: HTMLElement) => boolean;
-	/** The "More" trigger is shown even when nothing moves: its width and one gap are taken off the room before anything fits. */
-	reserveAlways?: boolean;
-}
+import { measureOverflow, type OverflowOptions } from "./overflow-measure.js";
 
-/**
- * Indexes of the items that do not fit, measured on the items' natural widths (`items` must be laid
- * out, not hidden). Pinned items are kept first; the rest keep their order and the first one that
- * does not fit moves with everything after it, so the menu order matches the row order.
- */
-export function measureOverflow({
-	items,
-	container,
-	reserve,
-	gap,
-	pinned,
-	reserveAlways,
-}: OverflowOptions): Set<number> {
-	const widths = items.map((el) => el.getBoundingClientRect().width);
-	const room = container.clientWidth;
-	const total = (idx: number[]) =>
-		idx.reduce((sum, i) => sum + widths[i], 0) + gap * Math.max(0, idx.length - 1);
-	const all = items.map((_, i) => i);
-	if (total(all) + (reserveAlways ? reserve + gap : 0) <= room + 0.5) return new Set();
-
-	const keep = all.filter((i) => pinned?.(items[i]));
-	const budget = room - reserve - gap;
-	const moved = new Set<number>();
-	let fits = true;
-	for (const i of all) {
-		if (pinned?.(items[i])) continue;
-		if (fits && total([...keep, i]) <= budget) keep.push(i);
-		else {
-			fits = false;
-			moved.add(i);
-		}
-	}
-	return moved;
-}
+export { measureOverflow, type OverflowOptions };
 
 /** One item moved into the "More" menu. */
 export interface MovedItem {
@@ -69,6 +23,8 @@ export interface LayoutOverflowOptions {
 	pinned?: (el: HTMLElement) => boolean;
 	/** The trigger stays visible with nothing moved (a menu that also holds items of its own): see {@link OverflowOptions.reserveAlways}. */
 	reserveAlways?: boolean;
+	/** Most unpinned items that stay: see {@link OverflowOptions.max}. */
+	max?: number;
 	/** The currently listed items; the result is `null` when nothing changed, so a caller can skip a state write. */
 	previous?: readonly MovedItem[];
 }
@@ -102,7 +58,7 @@ export function overflowItems(row: HTMLElement): HTMLElement[] {
  */
 export function layoutOverflow(
 	row: HTMLElement,
-	{ trigger, pinned, reserveAlways, previous = [] }: LayoutOverflowOptions = {}
+	{ trigger, pinned, reserveAlways, max, previous = [] }: LayoutOverflowOptions = {}
 ): MovedItem[] | null {
 	const items = overflowItems(row);
 	for (const el of items) el.removeAttribute("data-overflowed");
@@ -118,6 +74,7 @@ export function layoutOverflow(
 		reserve,
 		gap,
 		reserveAlways,
+		max,
 		pinned: (el) =>
 			el.classList.contains("ca-toolbar-spacer") ||
 			el.dataset.priority === "primary" ||

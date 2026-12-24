@@ -1,0 +1,157 @@
+/* AccountMenu: the avatar button and the panel it opens (popover from 900px, sheet below). */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-account-menu__trigger {
+    --ca-focus-offset: var(--ca-space-0-5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ca-touch-target);
+    min-height: var(--ca-touch-target);
+    padding: 0;
+    border: none;
+    border-radius: var(--ca-radius-round);
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ca-account-menu__initials::after {
+    content: attr(data-initials);
+  }
+
+  .ca-account-menu__panel {
+    --ca-account-menu-width: 18rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-3);
+    width: var(--ca-account-menu-width);
+    max-width: 100%;
+  }
+  .ca-sheet__body .ca-account-menu__panel {
+    width: auto;
+  }
+  /* One highlight follows the pointer and the keyboard. */
+  .ca-account-menu__highlight {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: var(--ca-account-menu-mark-h);
+    translate: 0 var(--ca-account-menu-mark-y);
+    border-radius: var(--ca-radius-md);
+    background: var(--ca-action-hover);
+    pointer-events: none;
+    transition:
+      translate var(--ca-duration-fast) var(--ca-ease-standard),
+      height var(--ca-paint-fast) var(--ca-ease-standard);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ca-account-menu__highlight {
+      transition: none;
+    }
+  }
+  [data-ca-perf="low"] .ca-account-menu__highlight {
+    transition: none;
+  }
+
+  .ca-account-menu__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-3);
+    min-width: 0;
+    padding: var(--ca-space-2) var(--ca-space-3);
+    border-radius: var(--ca-radius-md);
+    color: var(--ca-text-primary);
+    text-decoration: none;
+  }
+  .ca-account-menu__who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .ca-account-menu__name,
+  .ca-account-menu__role,
+  .ca-account-menu__email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ca-account-menu__name {
+    font-size: var(--ca-font-size-body2);
+    font-weight: var(--ca-font-weight-semibold);
+  }
+  .ca-account-menu__role,
+  .ca-account-menu__email {
+    font-size: var(--ca-font-size-caption);
+    color: var(--ca-text-secondary);
+  }
+
+  .ca-account-menu__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ca-account-menu__row {
+    --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--ca-touch-target);
+    display: flex;
+    align-items: center;
+    gap: var(--ca-space-3);
+    padding: 0 var(--ca-space-3);
+    border: none;
+    border-radius: var(--ca-radius-md);
+    background: transparent;
+    color: var(--ca-text-primary);
+    font: inherit;
+    font-size: var(--ca-font-size-body2);
+    font-weight: var(--ca-font-weight-medium);
+    text-align: start;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ca-account-menu__label {
+    flex: 1;
+    min-width: 0;
+  }
+  @media (pointer: coarse) {
+    .ca-account-menu__shortcut {
+      display: none;
+    }
+  }
+
+  .ca-account-menu__done,
+  .ca-account-menu__ask {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ca-space-2);
+    margin: 0;
+    padding: 0 var(--ca-space-3);
+    min-height: var(--ca-touch-target);
+    font-size: var(--ca-font-size-body2);
+  }
+  .ca-account-menu__done > span,
+  .ca-account-menu__ask > span {
+    flex: 1;
+  }
+
+  .ca-account-menu__picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ca-space-2);
+  }
+  .ca-account-menu__picker-title {
+    font-size: var(--ca-font-size-caption);
+    font-weight: var(--ca-font-weight-semibold);
+    color: var(--ca-text-hint);
+    text-transform: uppercase;
+    letter-spacing: var(--ca-overline-tracking);
+  }
+  .ca-account-menu__end {
+    border-top: var(--ca-border-width) solid var(--ca-outline-subtle);
+    padding-top: var(--ca-space-2);
+  }
+}

@@ -1,0 +1,76 @@
+/* Drawer on a phone: full bleed (`fullBleedBelow`) and the bottom sheet (`mobile="sheet"`). Imported by Drawer.svelte. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* Full bleed on small viewports: the panel is the viewport (width, --ca-vh), no radius or
+       border, content kept clear of the notch and home indicator. Breakpoints are the package
+       scale (sm 600, md 900, lg 1200; max = N - 0.02). */
+    @media (max-width: 599.98px) {
+      dialog.ca-drawer[data-full-bleed='sm']:is(.ca-drawer--left, .ca-drawer--right) {
+        width: 100%;
+        max-width: none;
+        top: var(--ca-app-top, 0px);
+        bottom: auto;
+        height: var(--ca-app-h);
+        border-radius: 0;
+        border: none;
+        padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
+        box-sizing: border-box;
+      }
+    }
+    @media (max-width: 899.98px) {
+      dialog.ca-drawer[data-full-bleed='md']:is(.ca-drawer--left, .ca-drawer--right) {
+        width: 100%;
+        max-width: none;
+        top: var(--ca-app-top, 0px);
+        bottom: auto;
+        height: var(--ca-app-h);
+        border-radius: 0;
+        border: none;
+        padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
+        box-sizing: border-box;
+      }
+    }
+    @media (max-width: 1199.98px) {
+      dialog.ca-drawer[data-full-bleed='lg']:is(.ca-drawer--left, .ca-drawer--right) {
+        width: 100%;
+        max-width: none;
+        top: var(--ca-app-top, 0px);
+        bottom: auto;
+        height: var(--ca-app-h);
+        border-radius: 0;
+        border: none;
+        padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
+        box-sizing: border-box;
+      }
+    }
+
+    /* mobile="sheet": the bottom edge of the visual viewport below 900px, whatever the side. */
+    @media (max-width: 899.98px) {
+      dialog.ca-drawer[data-mobile='sheet'] {
+        inset: auto 0 var(--ca-viewport-gap, 0px) 0;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        max-height: min(calc(var(--ca-app-h) * 0.88), calc(var(--ca-app-h) - var(--ca-inset-top, 0px)));
+        border: var(--ca-border-width) solid var(--ca-sheet-border);
+        border-bottom: 0;
+        border-radius: var(--ca-radius-xl) var(--ca-radius-xl) 0 0;
+        padding-bottom: var(--ca-safe-bottom);
+        box-sizing: border-box;
+      }
+      dialog.ca-drawer[data-mobile='sheet'][data-swipe]::before {
+        content: '';
+        flex-shrink: 0;
+        --ca-drawer-handle-width: 36px;
+        width: var(--ca-drawer-handle-width);
+        height: var(--ca-space-1);
+        margin: var(--ca-space-2) auto 0;
+        border-radius: var(--ca-radius-pill);
+        background: var(--ca-outline-default);
+      }
+      dialog.ca-drawer[data-mobile='sheet'] .ca-drawer__resize {
+        display: none;
+      }
+    }
+}

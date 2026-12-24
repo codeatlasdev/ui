@@ -347,7 +347,7 @@ An editable cell (`meta.editable`) is `button.ca-datatable__edit`, which an inpu
 
 ## Dialog
 
-`.ca-dialog` `.ca-dialog--chromeless` `.ca-dialog--split` `.ca-dialog-in` `.ca-dialog-out` `.ca-dialog__actions` `.ca-dialog__body` `.ca-dialog__description` `.ca-dialog__header` `.ca-dialog__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay-in` `.ca-overlay-out`
+`.ca-dialog` `.ca-dialog--chromeless` `.ca-dialog--full` `.ca-dialog--split` `.ca-dialog-in` `.ca-dialog-out` `.ca-dialog__actions` `.ca-dialog__body` `.ca-dialog__description` `.ca-dialog__header` `.ca-dialog__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay-in` `.ca-overlay-out`
 
 Dialog panel: `--ca-dialog-width` (overrides the size's max width), `--ca-dialog-radius`, `--ca-dialog-top-offset` (with `placement="top"`, which adds `data-placement="top"` to `dialog.ca-dialog`).
 
@@ -387,7 +387,7 @@ DocsHeader: `[data-compact]` on `.ca-docs-header` while its sections do not fit 
 
 `.ca-drawer` `.ca-drawer--bottom` `.ca-drawer--left` `.ca-drawer--right` `.ca-drawer-bottom-in` `.ca-drawer-bottom-out` `.ca-drawer-left-in` `.ca-drawer-left-out` `.ca-drawer-right-in` `.ca-drawer-right-out` `.ca-drawer__actions` `.ca-drawer__body` `.ca-drawer__header` `.ca-drawer__header--bare` `.ca-drawer__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay--drawer`
 
-State attributes on `dialog.ca-drawer`: `data-chromeless` (body padding 0, no header), `data-full-bleed="sm|md|lg"` (full viewport below the breakpoint). `.ca-drawer__body` is a flex column with `min-height: 0`.
+State attributes on `dialog.ca-drawer`: `data-mobile="sheet"`, `data-swipe` (the drag is loaded; the handle is drawn), `data-chromeless` (body padding 0, no header), `data-full-bleed="sm|md|lg"` (full viewport below the breakpoint). `.ca-drawer__body` is a flex column with `min-height: 0`.
 
 ## DropdownMenu
 
@@ -425,7 +425,7 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 ## EnvBanner
 
-`.ca-env-banner`, tone on `data-tone` (`info`, `success`, `warning`, `danger`). A fixed pill at the bottom-start corner of the viewport (`z-index: var(--ca-z-snackbar)`), `pointer-events: none`, hidden when printing; drawn only after mount, so it is not in the server HTML. Tokens: `--ca-env-banner-fill`, `--ca-env-banner-on`. `TestAccountBanner` renders the same element.
+`.ca-env-banner`, tone on `data-tone` (`info`, `success`, `warning`, `danger`); `data-variant="line"` is a top line (`--ca-env-banner-line`). A fixed pill at the bottom-start corner of the viewport (`z-index: var(--ca-z-snackbar)`), `pointer-events: none`, hidden when printing; drawn only after mount, so it is not in the server HTML. Tokens: `--ca-env-banner-fill`, `--ca-env-banner-on`. `TestAccountBanner` renders the same element.
 
 ## CountdownRing
 
@@ -934,7 +934,7 @@ Tokens: `--ca-notif-max-height` (tallest the panel grows, default `480px`, cappe
 
 ## PageShell
 
-`.ca-page-shell` `.ca-page-shell--flow` `.ca-page-shell__actions` `.ca-page-shell__bar` (the `barActions`, drawn in the shell's mobile header) `.ca-page-shell__aside` `.ca-page-shell__body` `.ca-page-shell__description` `.ca-page-shell__subtitle` `.ca-page-shell__title-menu` (the `titleMenu` chevron) `.ca-page-shell__count` `.ca-page-shell__extra` `.ca-page-shell__frame` `.ca-page-shell__header` `.ca-page-shell__heading` `.ca-page-shell__icon` `.ca-page-shell__layout` `.ca-page-shell__layout--aside` `.ca-page-shell__layout--reading` `.ca-page-shell__leading` `.ca-page-shell__main` `.ca-page-shell__meta` `.ca-page-shell__more` `.ca-page-shell__status` `.ca-page-shell__title` `.ca-page-shell__title--display` `.ca-page-shell__top` `.ca-shell__content`
+`.ca-page-shell` `.ca-page-shell--flow` `.ca-page-shell__actions` `.ca-page-shell__bar` (the `barActions`, drawn in the shell's mobile header) `.ca-page-shell__aside` `.ca-page-shell__body` `.ca-page-shell__description` `.ca-page-shell__subtitle` `.ca-page-shell__title-menu` (the `titleMenu` chevron) `.ca-page-shell__count` `.ca-page-shell__extra` `.ca-page-shell__frame` `.ca-page-shell__header` `.ca-page-shell__heading` `.ca-page-shell__icon` `.ca-page-shell__layout` `.ca-page-shell__layout--aside` `.ca-page-shell__layout--reading` `.ca-page-shell__leading` `.ca-page-shell__back` (`backPlacement`) `.ca-page-shell__main` `.ca-page-shell__meta` `.ca-page-shell__more` `.ca-page-shell__status` `.ca-page-shell__title` `.ca-page-shell__title--display` `.ca-page-shell__top` `.ca-shell__content`
 
 `.ca-page-shell__actions` is a right-aligned wrapping flex row (`flex: 0 1 auto`, `min-width: 0`), so many actions wrap instead of being clipped; the title column keeps `min-width: min(12rem, 100%)`. With a `data-priority="primary"` action in it the row gets `data-collapse` (one line, children `flex: none`): `.ca-page-shell__more` wraps the "More" `IconButton` (`ca-icon-btn`) and is shown (`data-shown`) only while an action is hidden; a hidden action carries `data-overflowed` and `display: none` (it stays in the DOM, and its menu entry clicks it). `data-overflow="Label"` names an action's menu entry. The same mechanics as `.ca-toolbar__more`.
 
@@ -1627,3 +1627,9 @@ Variables the global sheets read, each declared once on its rule and overridable
 ## PeriodStepper
 
 `.ca-period` `.ca-period__step` `.ca-period__label` `.ca-period__year`; `data-granularity="day|week|month|year"`; `--ca-period-label-width`.
+
+## AccountMenu panel and CrashBoundary
+
+`.ca-account-menu__trigger` `.ca-account-menu__popover` `.ca-account-menu__panel` `.ca-account-menu__highlight` `.ca-account-menu__identity` `.ca-account-menu__name` `.ca-account-menu__role` `.ca-account-menu__email` `.ca-account-menu__context` `.ca-account-menu__list` `.ca-account-menu__row` `.ca-account-menu__picker` `.ca-account-menu__end`. Variable: `--ca-account-menu-width`.
+
+`.ca-crash` `.ca-crash__message` `.ca-crash__retry`: the fallback of `CrashBoundary` before the error page loads.

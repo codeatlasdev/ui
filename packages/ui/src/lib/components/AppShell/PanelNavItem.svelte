@@ -1,7 +1,7 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
-  import { GripVertical } from '@lucide/svelte';
   import { DEV } from 'esm-env';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
@@ -19,14 +19,14 @@
     item:     NavItem;
     isActive: boolean;
     href:     string;
-    /** Adds the drag grip (the list this row sits in is reorderable). Set by `SectionGroup`/`Panel`. */
-    grip?:    boolean;
+    /** The icon of the drag grip (the list this row sits in is reorderable): `NavReorder` passes it. */
+    grip?:    Snippet;
     /** `id` of the node that describes the keyboard drag (`dnd.instructionsId`). */
     describedby?: string;
     class?:   string;
   }
 
-  let { item, isActive, href, grip = false, describedby, class: className = '', ...rest }: Props = $props();
+  let { item, isActive, href, grip, describedby, class: className = '', ...rest }: Props = $props();
 
   const uid = $props.id();
 
@@ -39,7 +39,7 @@
   so those are siblings of the <a>. The <a> fills the row and carries the name and aria-current.
 -->
 <div {...rest}
-  class={['ca-nav-item', className, { 'ca-nav-item--active': isActive, 'ca-nav-item--grip': grip }]}
+  class={['ca-nav-item', className, { 'ca-nav-item--active': isActive, 'ca-nav-item--grip': !!grip }]}
   data-dnd-item={grip ? item.id : undefined}
 >
   {#if isActive}
@@ -52,7 +52,7 @@
       aria-label={t().appShell.moveItem(item.label)}
       aria-describedby={describedby}
     >
-      <GripVertical size={14} aria-hidden="true" />
+      {@render grip()}
     </button>
   {/if}
   <a
@@ -102,6 +102,7 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    :global([dir='rtl']) .ca-nav-item { --ca-nav-nudge: -1; }
     .ca-nav-item {
       position: relative;
       display: flex;
@@ -124,7 +125,7 @@
     .ca-nav-item:hover:not(.ca-nav-item--active) {
       background: var(--ca-action-hover);
       color: var(--ca-text-primary);
-      transform: translateX(var(--ca-border-width));
+      transform: translateX(calc(var(--ca-border-width) * var(--ca-nav-nudge, 1)));
     }
     .ca-nav-item--active {
       background: var(--ca-action-selected);
@@ -148,7 +149,7 @@
       text-decoration: none;
     }
     .ca-nav-item--grip .ca-nav-item__link {
-      padding-left: var(--ca-space-1);
+      padding-inline-start: var(--ca-space-1);
     }
     .ca-nav-item__link, .ca-nav-item__grip { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
 
@@ -191,7 +192,7 @@
     /* Left pip, only on active */
     .ca-nav-item__pip {
       position: absolute;
-      left: var(--ca-space-0-5);
+      inset-inline-start: var(--ca-space-0-5);
       top: 50%;
       transform: translateY(-50%);
       width: var(--ca-space-1);
@@ -214,7 +215,6 @@
       flex: 1;
       min-width: 0;
     }
-
     .ca-nav-item__badge {
       flex-shrink: 0;
       min-width: var(--ca-space-4);

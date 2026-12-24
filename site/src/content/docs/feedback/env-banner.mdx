@@ -30,3 +30,11 @@ You decide when they show: wrap them in an `{#if}` for the environment or the se
   { name: "tone", type: "'info' | 'success' | 'warning' | 'danger'", default: "'warning'", description: "Fill colour, with the paired text colour." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />
+
+## A line instead of the pill
+
+`variant="line"` draws a thin line on the top edge and keeps the label for screen readers, so nothing covers a sidebar footer or a bottom bar.
+
+```svelte
+<EnvBanner label="Development" variant="line" />
+```

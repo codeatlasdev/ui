@@ -1,11 +1,10 @@
-// ─── @codeatlasdev/ui — barrel export ────────────────────────────────────────
 // CSS — import ONCE in your root layout: '@codeatlasdev/ui/styles/global.css' (materials, themes, utilities).
-//   AppList → list/CRUD fullscreen (table + pagination footer); AppForm → create/edit form (sticky footer)
-//   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll); PageFrame → map-first apps (a panel over a map)
+// WHICH LAYOUT: AppList → CRUD; AppForm → form; AppSettings → side nav; PageShell → free content; PageFrame → map-first.
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
 export { default as AccordionItem } from "./components/Accordion/AccordionItem.svelte";
-export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelte";
 export { default as AccountMenu } from "./components/AccountMenu/AccountMenu.svelte";
+export type * from "./components/AccountMenu/types.js";
+export { type DensityPreference, density } from "./stores/density.svelte.js";
 export type { ActivityStripItem } from "./components/ActivityStrip/ActivityStrip.svelte";
 export { default as ActivityStrip } from "./components/ActivityStrip/ActivityStrip.svelte";
 export { default as DiffBars, type DiffBarsItem } from "./components/ActivityStrip/DiffBars.svelte";
@@ -16,6 +15,8 @@ export { default as AppList } from "./components/AppList/AppList.svelte";
 export { default as AppSettings } from "./components/AppSettings/AppSettings.svelte";
 export { default as ActionBar, type ActionBarItem } from "./components/AppShell/ActionBar.svelte";
 export { default as AppShellLayout } from "./components/AppShell/AppShellLayout.svelte";
+export { type RestOptions, restWhenAway } from "./stores/rest.js";
+export { default as CrashBoundary } from "./components/CrashBoundary/CrashBoundary.svelte";
 export { default as BottomNav } from "./components/AppShell/BottomNav.svelte";
 export { default as LargeTitleHeader } from "./components/AppShell/LargeTitleHeader.svelte";
 export { default as MobileHeader } from "./components/AppShell/MobileHeader.svelte";
@@ -239,7 +240,10 @@ export { default as EmptyState } from "./components/EmptyState/EmptyState.svelte
 export { default as EnvBanner } from "./components/EnvBanner/EnvBanner.svelte";
 export { default as TestAccountBanner } from "./components/EnvBanner/TestAccountBanner.svelte";
 export { default as AccessDenied } from "./components/ErrorPage/AccessDenied.svelte";
+export { default as ErrorActions } from "./components/ErrorPage/ErrorActions.svelte";
+export type { ErrorActionsContext } from "./components/ErrorPage/error-actions.js";
 export { default as ErrorPage } from "./components/ErrorPage/ErrorPage.svelte";
+export { default as OfflinePage } from "./components/ErrorPage/OfflinePage.svelte";
 export { default as QueryError } from "./components/ErrorPage/QueryError.svelte";
 export { default as RequirePermission } from "./components/ErrorPage/RequirePermission.svelte";
 export { default as RouteError } from "./components/ErrorPage/RouteError.svelte";
@@ -447,7 +451,6 @@ export { default as Tooltip } from "./components/Tooltip/Tooltip.svelte";
 export { default as Tour, type TourStep } from "./components/Tour/Tour.svelte";
 export { default as TreeView, type TreeNode } from "./components/TreeView/TreeView.svelte";
 export { default as TrendBadge } from "./components/TrendBadge/TrendBadge.svelte";
-// Form sections and items
 export { default as FormSection } from "./components/templates/FormSection.svelte";
 export type { KeyboardLayout } from "./components/VirtualKeyboard/keyboard.js";
 export { default as VirtualKeyboard } from "./components/VirtualKeyboard/VirtualKeyboard.svelte";

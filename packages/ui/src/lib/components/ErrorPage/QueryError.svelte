@@ -56,6 +56,7 @@
 </script>
 
 <ErrorPage {...rest}
+  {error}
   status={null}
   inline
   hideActions

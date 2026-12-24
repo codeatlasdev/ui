@@ -5,9 +5,11 @@
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { createIds, createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
+  import { swipeSheet } from '../Sheet/drag-load.js';
   import { fitActions } from '../Dialog/fit-actions.js';
   import '../Dialog/actions.css';
   import './drawer-motion.css';
+  import './drawer-phone.css';
   import DrawerResizeHandle from './DrawerResizeHandle.svelte';
   import { X } from '@lucide/svelte';
   import '../Dialog/dialog.css';
@@ -39,6 +41,13 @@
     hideTitle?:    boolean;
     /** Omits the header (and its close button) and the body padding: the content brings its own header, close button and scroll area. Name the panel with `title` (screen readers only), `aria-label` or `aria-labelledby`. */
     chromeless?:   boolean;
+    /**
+     * `'sheet'`: below 900px a left/right panel is a bottom sheet (full width, a drag down closes it). CSS only, so a
+     * rotation never remounts the content. @default 'drawer'
+     */
+    mobile?: 'drawer' | 'sheet';
+    /** `mobile="sheet"` only: a downward drag closes it, as on `Sheet`. @default true */
+    swipeToDismiss?: boolean;
     /** Width (left/right). Default: 360px */
     width?:        string;
     /** Below this breakpoint (`sm` 600px, `md` 900px, `lg` 1200px) a left/right panel is exactly the viewport width and height (`--ca-vh`), without radius, border or the page strip; safe-area padding is kept. */
@@ -70,6 +79,8 @@
     hideTitle = false,
     chromeless = false,
     width     = '360px',
+    mobile,
+    swipeToDismiss = true,
     fullBleedBelow,
     resizable = false,
     minWidth  = 280,
@@ -114,10 +125,12 @@
     data-state={open ? 'open' : 'closed'}
     data-chromeless={chromeless ? '' : undefined}
     data-full-bleed={fullBleedBelow}
+    data-mobile={mobile}
     data-inline={inline ? '' : undefined}
     style="--drawer-w:{resizable && resized !== null ? `${resized}px` : width};{style ?? ''}"
     {@attach presence.ref}
-    {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history }))}
+    {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history}))}
+    {@attach swipeSheet(() => mobile === 'sheet' && swipeToDismiss, () => change(false))}
   >
     {#if chromeless}
       {#if title}
@@ -246,49 +259,6 @@
     /* Chromeless: edge-to-edge body; a child (own header + scroll area) fills it. */
     :global(dialog.ca-drawer[data-chromeless] .ca-drawer__body) {
       padding: 0;
-    }
-
-    /* Full bleed on small viewports: the panel is the viewport (width, --ca-vh), no radius or
-       border, content kept clear of the notch and home indicator. Breakpoints are the package
-       scale (sm 600, md 900, lg 1200; max = N - 0.02). */
-    @media (max-width: 599.98px) {
-      :global(dialog.ca-drawer[data-full-bleed='sm']:is(.ca-drawer--left, .ca-drawer--right)) {
-        width: 100%;
-        max-width: none;
-        top: var(--ca-app-top, 0px);
-        bottom: auto;
-        height: var(--ca-app-h);
-        border-radius: 0;
-        border: none;
-        padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
-        box-sizing: border-box;
-      }
-    }
-    @media (max-width: 899.98px) {
-      :global(dialog.ca-drawer[data-full-bleed='md']:is(.ca-drawer--left, .ca-drawer--right)) {
-        width: 100%;
-        max-width: none;
-        top: var(--ca-app-top, 0px);
-        bottom: auto;
-        height: var(--ca-app-h);
-        border-radius: 0;
-        border: none;
-        padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
-        box-sizing: border-box;
-      }
-    }
-    @media (max-width: 1199.98px) {
-      :global(dialog.ca-drawer[data-full-bleed='lg']:is(.ca-drawer--left, .ca-drawer--right)) {
-        width: 100%;
-        max-width: none;
-        top: var(--ca-app-top, 0px);
-        bottom: auto;
-        height: var(--ca-app-h);
-        border-radius: 0;
-        border: none;
-        padding: var(--ca-safe-top) var(--ca-safe-right) var(--ca-safe-bottom) var(--ca-safe-left);
-        box-sizing: border-box;
-      }
     }
 
     /* ── Footer actions ─────────────────────────────────────────── */

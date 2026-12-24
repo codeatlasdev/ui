@@ -184,3 +184,12 @@ const stop = onLayerChange((change: LayerChange) => {
 ```
 
 The same signal is a `layerchange` `CustomEvent` on `document`, with the detail as `event.detail`. `LayerChange` is `{ layers: LayerInfo[]; count: number; modal: boolean }`, where `modal` is true while at least one modal layer is open. `LayerKind` is `"modal"` for Dialog, AlertDialog, Drawer and Sheet, `"popover"` for menus and popovers, and `"hint"` for tooltips. All three types are exported from `@codeatlasdev/ui`.
+
+## Sheet on a phone, and full screen
+
+With `mobile="sheet"` the dialog closes with a drag down from anywhere nothing can scroll up, as `Sheet` does. `swipeToDismiss={false}` turns that off. `size="full"` covers the viewport at every width, for an editor with its own header.
+
+```svelte
+<Dialog bind:open title="New contact" mobile="sheet">…</Dialog>
+<Dialog bind:open title="Editor" size="full" chromeless>…</Dialog>
+```

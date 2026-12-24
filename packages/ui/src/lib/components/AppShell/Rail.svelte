@@ -398,10 +398,10 @@
       flex-shrink: 0;
     }
 
-    /* Active left-side pip */
+    /* Active pip, at the start edge */
     .ca-rail__pip {
       position: absolute;
-      left: var(--ca-border-width);
+      inset-inline-start: var(--ca-border-width);
       top: 50%;
       transform: translateY(-50%);
       width: var(--ca-rail-pip-w, var(--ca-space-1));

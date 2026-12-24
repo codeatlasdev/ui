@@ -53,6 +53,12 @@
     }
 
     .ca-page-shell__leading { flex-shrink: 0; }
+    /* `backPlacement` above / below: a line of its own, the arrow on the text's edge. */
+    .ca-page-shell__back {
+      flex-basis: 100%;
+      margin-inline-start: calc(var(--ca-space-3) * -1);
+    }
+    .ca-page-shell__header:has(> .ca-page-shell__back) { flex-wrap: wrap; row-gap: var(--ca-space-1); }
 
     /* Row layout (900px and up): the title column never gets narrower than 12rem; the actions give way. */
     .ca-page-shell__meta { flex: 1; min-width: min(var(--ca-page-shell-meta-min-width, 12rem), 100%); }

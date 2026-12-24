@@ -1,0 +1,13 @@
+/* SidebarNav right to left: the hairlines sit on the other side and the closed chevron points back. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  [dir="rtl"] .ca-sidenav {
+    box-shadow: inset var(--ca-border-width) 0 0 var(--ca-sidenav-edge, var(--ca-outline-subtle));
+  }
+  [dir="rtl"] .ca-sidenav__group-body {
+    box-shadow: inset calc(var(--ca-border-width) * -1) 0 0 var(--ca-outline-subtle);
+  }
+  [dir="rtl"] .ca-sidenav__chevron:not(.ca-sidenav__chevron--open) {
+    transform: scaleX(-1);
+  }
+}

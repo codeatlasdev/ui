@@ -5,6 +5,7 @@
  */
 import { CRAFT_DETECTORS } from "../src/lib/testing/detectors/craft-defaults.ts";
 import { CHAT_ENTRIES, peers } from "./size-chat.ts";
+import { LAZY_CHUNKS, withLazy } from "./size-lazy.ts";
 import { type Entry, subpath } from "./size-lib.js";
 import { STATIC_ENTRIES } from "./size-static.ts";
 
@@ -28,9 +29,11 @@ export const RUNTIME: Entry = {
 	name: "svelte runtime (Divider)",
 	js: `export { Divider } from "./index.js";`,
 	svelte: "bundled",
+	// A consumer's build splits them: bundled in here they would count the runtime they use (see `size-lazy.ts`).
+	external: LAZY_CHUNKS,
 };
 
-export const ENTRIES: Entry[] = [
+const EAGER: Entry[] = [
 	RUNTIME,
 	root("Button"),
 	root("AppShellLayout"),
@@ -148,3 +151,5 @@ export const ENTRIES: Entry[] = [
 	{ name: "styles/tv.css", css: "styles/tv.css" },
 	{ name: "styles/transparency.css", css: "styles/transparency.css" },
 ];
+
+export const ENTRIES: Entry[] = withLazy(EAGER);

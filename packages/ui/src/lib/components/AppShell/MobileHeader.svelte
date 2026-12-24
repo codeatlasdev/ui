@@ -123,7 +123,7 @@
       flex: 0 0 auto;
       /* Keep the title readable: the actions take at most ~60% of the row. */
       max-width: 60%;
-      margin-left: auto;
+      margin-inline-start: auto;
     }
 }
 </style>

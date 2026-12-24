@@ -15,6 +15,7 @@ export type { CaError, CreateErrorHandlerOptions } from "./create-error-handler.
 export { createErrorHandler } from "./create-error-handler.js";
 export { type NativeFeelOptions, nativeFeel } from "./native-feel.js";
 export { back } from "./navigation-depth.js";
+export { navigationTransition } from "./navigation-transition.js";
 export { default as NavigationProgress } from "./navigation-progress.svelte";
 export { default as OverlayHistory } from "./overlay-history.svelte";
 export { closeThenGoto } from "./overlay-navigation.js";

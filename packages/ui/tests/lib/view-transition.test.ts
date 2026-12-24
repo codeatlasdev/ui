@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { navigationTransition } from "../../src/lib/kit/navigation-transition.js";
 import { viewTransition, vtName } from "../../src/lib/motion/view-transition.js";
 
 // #1015: one place that starts a view transition: off under reduced motion, off where the browser has
@@ -187,5 +188,26 @@ describe("a browser with only the callback form (#2654)", () => {
 		});
 		await expect(p).rejects.toThrow("no page");
 		expect(ran).toBe(1);
+	});
+});
+
+describe("navigationTransition (#2854)", () => {
+	it("lets the router swap the page before the navigation completes", async () => {
+		for (const [supported, less] of [
+			[true, false],
+			[true, true],
+			[false, false],
+		]) {
+			install(supported);
+			reduced = less;
+			let swapped = () => {};
+			const complete = new Promise<void>((r) => (swapped = r));
+			// SvelteKit: await the hook's promise, then swap the page, which resolves `complete`.
+			await navigationTransition({ complete });
+			swapped();
+			await complete;
+		}
+		// Only the browser with the API and no reduced motion started a transition.
+		expect(started).toHaveLength(1);
 	});
 });

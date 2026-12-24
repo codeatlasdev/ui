@@ -172,7 +172,7 @@
       .ca-list-item__actions { flex-basis: 100%; justify-content: flex-end; }
     }
     .ca-list-item__chevron { display: inline-flex; flex: none; color: var(--ca-text-secondary); }
-    :global(:dir(rtl)) .ca-list-item__chevron { scale: -1 1; }
+    :global([dir='rtl']) .ca-list-item__chevron { scale: -1 1; }
 
     /* The title's link or button is stretched over the row; other controls sit above it. */
     .ca-list-item__target { display: inline; padding: 0; color: inherit; font: inherit; text-align: start; text-decoration: none; }

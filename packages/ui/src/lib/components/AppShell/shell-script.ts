@@ -55,6 +55,9 @@ export function restoreShell(
 	} catch {}
 }
 
+/** The script's opening tag: `caThemeHandle` finds it to give it the response's CSP nonce (#2852). */
+export const SHELL_SCRIPT_TAG = "<script data-ca-shell-script";
+
 /**
  * Inline `<script>` placed right after the sidebar in the server markup. Built here, not in the
  * component's markup: Vite's dependency scan would read a `<script>` there as a script block
@@ -64,5 +67,5 @@ export function shellScript(resizable = false, collapseBelow?: number, open?: bo
 	const keys = [SHELL_KEY, SHELL_SCROLL_KEY];
 	const resize = resizable ? [PANEL_MIN_WIDTH, PANEL_MAX_WIDTH] : null;
 	const nav = `document.currentScript.previousElementSibling.querySelector(".ca-panel__nav")`;
-	return `<script>(${restoreShell})(${readStored},${parseShellState},${JSON.stringify(keys)},${nav},${JSON.stringify(resize)},${JSON.stringify(collapseBelow ?? null)},${JSON.stringify(open ?? null)})</script>`;
+	return `${SHELL_SCRIPT_TAG}>(${restoreShell})(${readStored},${parseShellState},${JSON.stringify(keys)},${nav},${JSON.stringify(resize)},${JSON.stringify(collapseBelow ?? null)},${JSON.stringify(open ?? null)})</script>`;
 }
