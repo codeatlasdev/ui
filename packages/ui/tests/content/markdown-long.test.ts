@@ -74,9 +74,14 @@ describe("a text costs its length", () => {
 	for (const [name, source] of LONG)
 		for (const heal of [false, true])
 			it(`${name}${heal ? ", while it streams" : ""}`, () => {
-				const start = performance.now();
-				for (const piece of splitBlocks(source)) parseBlocks(piece, heal);
-				// Milliseconds when the cost is linear; the margin is for a loaded machine.
-				expect(performance.now() - start).toBeLessThan(1_000);
+				// The best of three: a busy machine slows one reading down, a slow parser slows them all.
+				let best = Number.POSITIVE_INFINITY;
+				for (let i = 0; i < 3 && best >= 1_000; i++) {
+					const start = performance.now();
+					for (const piece of splitBlocks(source)) parseBlocks(piece, heal);
+					// Milliseconds when the cost is linear; the margin is for a loaded machine.
+					best = Math.min(best, performance.now() - start);
+				}
+				expect(best).toBeLessThan(1_000);
 			});
 });
