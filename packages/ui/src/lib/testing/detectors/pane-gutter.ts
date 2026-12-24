@@ -17,7 +17,10 @@ export function craftInPage(): Finding[] {
 	const main = document.querySelector("main");
 	// Phones are `gutter`'s.
 	if (!main || innerWidth <= 768) return out;
-	const pane = main.getBoundingClientRect();
+	// A `main` with no box (`display: contents`) fills the one around it.
+	let box: Element = main;
+	while (!box.getBoundingClientRect().width && box.parentElement) box = box.parentElement;
+	const pane = box.getBoundingClientRect();
 	/** An edge of `main` is an edge one sees when the window ends there or something else is painted past it. */
 	const boundary = (x: number, window: boolean) => {
 		if (window) return true;

@@ -174,10 +174,11 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
       </p>
       <Button size="sm" variant="outlined" loading={running} onclick={check}>Run the check again</Button>
     </div>
-    {#if findings !== null}
-      <p class="cr__meta">19 detectors, measured in the frame in {ms} ms. Hover a finding to outline it.</p>
-    {/if}
-    {#if findings?.length}
+    <!-- Its line and the list keep their place while the check runs: the page around them does not move. -->
+    <p class="cr__meta">{findings === null ? '19 detectors, on the screen beside.' : `19 detectors, measured in the frame in ${ms} ms. Hover a finding to outline it.`}</p>
+    {#if findings === null}
+      <div class="cr__list" aria-hidden="true"></div>
+    {:else if findings.length}
       <ol class="cr__list">
         {#each findings as f, i (f.rule + i)}
           <li
@@ -262,9 +263,12 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
     font-size: var(--ca-font-size-body2);
     font-variant-numeric: tabular-nums;
   }
-  /* As tall as the screen beside it on a wide layout; the findings scroll inside, the page does not grow. */
+  /* One height for every result: the findings scroll inside, the page does not grow. */
   .cr__list {
     display: grid;
+    block-size: var(--cr-list, 26rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     align-content: start;
     gap: 0;
     margin: 0;
@@ -272,22 +276,11 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
     list-style: none;
     border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
   }
-  @media (min-width: 900px) {
-    .cr__list {
-      max-block-size: 26rem;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-  }
   .cr__item {
     display: grid;
     gap: var(--ca-space-1);
-    padding: var(--ca-space-3) 0 var(--ca-space-3) var(--ca-space-3);
+    padding-block: var(--ca-space-3);
     border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle);
-    border-inline-start: 3px solid var(--ca-semantic-error);
-  }
-  .cr__item[data-sev='warn'] {
-    border-inline-start-color: var(--ca-semantic-warning);
   }
   .cr__hit {
     display: inline-flex;
@@ -306,7 +299,10 @@ li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2
     font-weight: var(--ca-font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: var(--ca-overline-tracking);
-    color: var(--ca-text-secondary);
+    color: var(--ca-semantic-error);
+  }
+  .cr__item[data-sev='warn'] .cr__sev {
+    color: var(--ca-semantic-warning);
   }
   .cr__hit code {
     font-family: var(--ca-font-mono);
