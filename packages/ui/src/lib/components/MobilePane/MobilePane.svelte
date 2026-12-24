@@ -166,6 +166,8 @@
 
     /* The body has made the room for the home indicator: a composer or a bar inside does not make it again (#2868). */
     .ca-mobile-pane__body > :global(*) { --ca-safe-bottom: 0px; }
+    /* Scrolled into view whole, with its box and its ring. */
+    .ca-mobile-pane :global(:where(input, textarea)) { scroll-margin-block: var(--ca-space-6); }
     .ca-mobile-pane__body {
       flex: 1;
       min-height: 0;

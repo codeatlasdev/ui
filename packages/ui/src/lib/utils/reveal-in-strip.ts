@@ -3,7 +3,8 @@
  * `scroll-padding-inline` (the fade gutter) clear on that side. Moves only the strip, never an ancestor or
  * the window (unlike `scrollIntoView`), and never moves focus. Shared by `TabsList` and `ScrollRow`.
  */
-export function revealInStrip(strip: HTMLElement, el: HTMLElement): void {
+export function revealInStrip(strip?: HTMLElement | null, el?: HTMLElement | null): void {
+	if (!strip || !el) return;
 	const box = strip.getBoundingClientRect();
 	const rect = el.getBoundingClientRect();
 	const pad = parseFloat(getComputedStyle(strip).scrollPaddingInline) || 0;

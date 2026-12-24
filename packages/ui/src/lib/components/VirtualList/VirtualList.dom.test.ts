@@ -71,12 +71,12 @@ describe("VirtualList opening at the end (#1833)", () => {
 	 * list) lands after the rows at the end were measured taller than their estimates.
 	 */
 	async function scroller(
-		run: (el: HTMLElement, content: { px: number }, screen: Rendered) => Promise<void>
+		run: (el: HTMLElement, content: { px: number; view: number }, screen: Rendered) => Promise<void>
 	) {
-		const content = { px: 3000 };
+		const content = { px: 3000, view: 600 };
 		const top = new WeakMap<Element, number>();
 		const own = (el: Element) => el.classList.contains("ca-virtual-list__scroller");
-		const clamp = (v: number) => Math.max(0, Math.min(v, content.px - 600));
+		const clamp = (v: number) => Math.max(0, Math.min(v, content.px - content.view));
 		const props = ["scrollHeight", "clientHeight", "scrollTop"] as const;
 		const saved = props.map(
 			(p) => [p, Object.getOwnPropertyDescriptor(Element.prototype, p)] as const
@@ -91,7 +91,7 @@ describe("VirtualList opening at the end (#1833)", () => {
 			clientHeight: {
 				configurable: true,
 				get(this: Element) {
-					return own(this) ? 600 : 0;
+					return own(this) ? content.view : 0;
 				},
 			},
 			scrollTop: {
@@ -131,6 +131,34 @@ describe("VirtualList opening at the end (#1833)", () => {
 			expect(el.scrollTop).toBe(2400);
 			await grow(el, content, 3400);
 			expect(el.scrollTop).toBe(2800);
+		}));
+
+	// Chromium on Android: the keyboard closes over the browser's own bar, so the box grows and shrinks in two frames, and
+	// the scroll event of the first clamp lands in the second height (#2870).
+	it("stays on the last row while a keyboard opens and closes", () =>
+		scroller(async (el, content) => {
+			const box = async (view: number, late = false) => {
+				content.view = view;
+				// Layout clamps the offset at once.
+				const { scrollTop } = el;
+				el.scrollTop = scrollTop;
+				if (late) return;
+				deliver();
+				await frame();
+				await frame();
+			};
+			await box(300);
+			expect(el.scrollTop).toBe(2700);
+			await box(660, true);
+			await box(580, true);
+			el.dispatchEvent(new Event("scroll"));
+			await box(580);
+			expect(el.scrollTop).toBe(2420);
+			// The reader still leaves the end by a scroll of their own.
+			el.scrollTop = 1000;
+			el.dispatchEvent(new Event("scroll"));
+			await box(300);
+			expect(el.scrollTop).toBe(1000);
 		}));
 
 	it("opens a shorter list swapped in at its newest row", () =>

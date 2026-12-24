@@ -376,22 +376,24 @@
     return !!scroller && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= STICK;
   }
 
-  /** Where WE last put the scroll position; `pin()` compares against it to spot a scroll since. */
-  let pinnedAt = -1;
+  /** Where WE last put the scroll position, and the box's height then; `pin()` compares against it to spot a scroll since. */
+  let pinnedAt = -1, pinnedIn = 0;
+  const atEnd = (el: HTMLElement) => ((pinnedAt = el.scrollTop), (pinnedIn = el.clientHeight));
+  /** The box changed height since the pin (a keyboard): the browser clamped the offset, not the reader; a pin follows (#2870). */
+  const clamped = (el: HTMLElement) => pinnedIn !== el.clientHeight && el.scrollTop <= pinnedAt && el.scrollTop > pinnedAt - innerHeight;
   /** Set by `pin()` around its own write; consumed by the scroll event that write fires. */
   let selfScroll = false;
 
   function onscroll() {
     if (!scroller) return;
     scrollTop = scroller.scrollTop;
-    // `pin()`'s own write echoes one scroll event: ignore it while it lands where the pin put it, even when the last
-    // rows grew in between (#1833). Any other event is the user, wherever it lands (even on that offset, #1033).
+    // `pin()`'s own write echoes one event: ignored where the pin put it, rows grown since or not (#1833). Others are the user's (#1033).
     const echo = selfScroll && (nearBottom() || Math.abs(scroller.scrollTop - pinnedAt) <= 1);
     selfScroll = false;
-    if (!echo) atBottom = nearBottom();
-    // At the end by the user's own scroll: that is the pinned position now, so a later resize of the viewport
-    // re-pins instead of reading the gap it opened as the user scrolling away (#1833).
-    if (atBottom) pinnedAt = scroller.scrollTop;
+    const held = atBottom && clamped(scroller);
+    if (!echo && !held) atBottom = nearBottom();
+    // At the end by the user's own scroll: that is the pinned position now, for a later resize to re-pin (#1833).
+    if (atBottom && !held) atEnd(scroller);
     maybeLoad();
     warm.schedule();
     scheduleReport();
@@ -415,23 +417,21 @@
   function pin() {
     if (!scroller || !atBottom || !following) return;
     // The user may have scrolled since `atBottom` was last computed: trust the DOM.
-    if (pinnedAt >= 0 && Math.abs(scroller.scrollTop - pinnedAt) > 1 && !nearBottom()) {
+    if (pinnedAt >= 0 && !clamped(scroller) && Math.abs(scroller.scrollTop - pinnedAt) > 1 && !nearBottom()) {
       atBottom = false;
       return;
     }
     scroller.scrollTop = scroller.scrollHeight;
-    // Its event, or that of a clamp that put it there already (a shorter list swapped in), is told from the user's by
-    // where it lands (`onscroll`): a flag no event consumed is spent by the user's next one, which lands elsewhere.
+    // Its event is told from the user's by where it lands (`onscroll`): a flag no event consumed is spent by the next one.
     selfScroll = true;
-    pinnedAt = scroller.scrollTop;
+    atEnd(scroller);
     scrollTop = pinnedAt;
   }
 
   // ── Reports: at-bottom and in-view range, once per frame ────────────────────
   let reportQueued = false;
   let lastBottom = true;
-  let lastFirst = -1;
-  let lastLast = -1;
+  let lastFirst = -1, lastLast = -1;
   /** Following the tail counts as at the bottom while a new row waits for its pin. */
   const bottomNow = () => (following && atBottom) || nearBottom();
   function scheduleReport() {

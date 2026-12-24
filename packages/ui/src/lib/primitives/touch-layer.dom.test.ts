@@ -117,13 +117,13 @@ describe("Android's Back", () => {
 		while (layers.length) layers.pop()?.close();
 		Reflect.deleteProperty(window, "CloseWatcher");
 	});
-	async function layer(kind: "modal" | "popover") {
+	async function layer(kind: "modal" | "popover", history = true) {
 		touchScreen();
 		const el = document.createElement(kind === "modal" ? "dialog" : "div");
 		Object.assign(el, { showPopover() {}, hidePopover() {} });
 		document.body.append(el);
 		const onDismiss = mock();
-		layers.push(openLayer(el, { kind, onDismiss }));
+		layers.push(openLayer(el, { kind, onDismiss, history }));
 		await loaded();
 		return { el, onDismiss };
 	}
@@ -140,6 +140,16 @@ describe("Android's Back", () => {
 		escape(el);
 		el.dispatchEvent(new Event("cancel", { cancelable: true }));
 		expect(onDismiss).toHaveBeenCalledTimes(2);
+	});
+
+	// The selection is in the URL: a dismissal called the app's `goto`, and Back went round between the two (#2870).
+	it("is the app's navigation for a layer that keeps no history", async () => {
+		const { el, onDismiss } = await layer("modal", false);
+		expect(el.getAttribute("closedby")).toBe("none");
+		el.dispatchEvent(new Event("cancel", { cancelable: true }));
+		expect(onDismiss).not.toHaveBeenCalled();
+		escape(el);
+		expect(onDismiss).toHaveBeenCalledTimes(1);
 	});
 
 	it("closes a menu, again after a refusal, and lets go when it closes", async () => {
