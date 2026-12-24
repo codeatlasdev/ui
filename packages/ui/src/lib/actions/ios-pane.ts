@@ -30,7 +30,7 @@ export function keepPane(node: HTMLElement, signal: AbortSignal): void {
 		if (!keyboardOpen()) return node.removeEventListener("touchmove", hold);
 		if (node.matches("dialog"))
 			node.addEventListener("touchmove", hold, { passive: false, signal });
-		void import("./keyboard-page.js").then((m) => m.raise());
+		void import("./keyboard-page.js").then((m) => m.follow());
 	};
 	window.visualViewport?.addEventListener("resize", sync, { signal });
 }
