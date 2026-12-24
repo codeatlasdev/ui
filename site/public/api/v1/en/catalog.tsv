@@ -68,7 +68,7 @@ id	group	page	title	names	tags	summary
 067	surfaces	accordion	Single		accordion,accordion-item,single,faq,disclosure	A single-open Accordion with three FAQ questions about theming, where opening one closes the others.
 068	surfaces	card	Tone and glow		card,tone,brand,glow,accent	Two Cards side by side: one with a brand tint and one with a brand glow, each with a title and one line of text.
 069	surfaces	card	Content card		card,content-card,featured,link,promo	A single Card with a Featured eyebrow, a heading, a description and an Explore materials link.
-070	surfaces	card	Header and actions		card,header-actions,title,snippet,button	A Card with a built-in Team members header and an Invite button supplied through a headerActions snippet.
+070	surfaces	card	Header and actions		card,header-actions,title,snippet,button	A section header twice: a Card with title, description and headerActions, and a Section with title, count and actions.
 071	surfaces	card	Link card		card,link,href,heading-level,elevation,solid	A solid Card that is a link as a whole, with a Surface heading and a one line description.
 072	surfaces	card	Stat cards		card,stats,kpi,dashboard,metrics	Three stat Cards in a flex row, each with a label, a large value and a delta line.
 073	surfaces	collapsible	Default (closed)		collapsible,faq,stack,disclosure,expand,title	Three independent Collapsible FAQ panels stacked with a small gap, all closed initially.

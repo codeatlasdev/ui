@@ -74,7 +74,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 067 | Single | surfaces/accordion | Accordion, AccordionItem |
 | 068 | Tone and glow | surfaces/card | Card |
 | 069 | Content card | surfaces/card | Card |
-| 070 | Header and actions | surfaces/card | Card, Button |
+| 070 | Header and actions | surfaces/card | Card, Button, Section, Text |
 | 071 | Link card | surfaces/card | Card |
 | 072 | Stat cards | surfaces/card | Card |
 | 073 | Default (closed) | surfaces/collapsible | Collapsible, Stack |

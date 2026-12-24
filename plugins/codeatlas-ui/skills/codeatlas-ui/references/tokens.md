@@ -207,7 +207,7 @@ Every public `--ca-*` token: light value, dark value when it differs, and what i
 | `--ca-mat-thick-shadow` | `0 12px 32px -8px oklch(0 0 0 / 0.16)` |  |  |
 | `--ca-mat-thin-shadow` | `0 4px 12px oklch(0 0 0 / 0.08)` |  |  |
 | `--ca-mat-ultra-thin-shadow` | `0 2px 8px oklch(0 0 0 / 0.06)` |  |  |
-| `--ca-page-mesh` | `none` | `radial-gradient(ellipse 80% 60% at 0% 0%, color-mix(in oklab, v…` |  |
+| `--ca-page-mesh` | `none` | `radial-gradient(80% 60% at 0 0, color-mix(in oklab, var(--ca-br…` |  |
 | `--ca-vibrancy-fill` | `oklch(0.18 0.010 55 / 0.10)` | `oklch(0.93 0.005 55 / 0.10)` |  |
 | `--ca-vibrancy-label` | `oklch(0.18 0.010 55 / 0.85)` | `oklch(0.93 0.005 55 / 0.85)` |  |
 | `--ca-vibrancy-secondary` | `oklch(0.18 0.010 55 / 0.50)` | `oklch(0.93 0.005 55 / 0.50)` |  |

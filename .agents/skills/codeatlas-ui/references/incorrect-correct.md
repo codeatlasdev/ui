@@ -420,6 +420,7 @@ const fullName = $derived(`${first} ${last}`);
 | `unknown-component` | Imports name only what the package exports | Import the name the finding gives (`get_export` finds its entry point). |
 | `unknown-prop` | A component receives only props it declares | Use the prop the finding names (`get_component` lists them). |
 | `missing-prop` | A component receives every prop it requires | Pass the props the finding names. |
+| `menu-item-goto` | A component receives a link | Use the prop the finding names (`get_component` lists them). |
 | `unknown-token` | Every `var(--ca-*)` exists | Use the token the finding names (`search_tokens`), or declare the variable first. |
 | `token-kind` | A token goes in a property that takes its kind | Use a token of the kind the finding names. |
 | `formatter-locale` | Values are written in the app's language | Write it with `useFormat()`. |

@@ -17,7 +17,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'child
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-accordion` `ca-accordion-item` `ca-accordion-item__body` `ca-accordion-item__chevron` `ca-accordion-item__content` `ca-accordion-item__header` `ca-accordion-item__title` `ca-accordion-item__trailing` `ca-accordion-item__trigger`
+Parts: `ca-accordion` `ca-accordion-item` `ca-accordion-item__body` `ca-accordion-item__chevron` `ca-accordion-item__content` `ca-accordion-item__header` `ca-accordion-item__text` `ca-accordion-item__title` `ca-accordion-item__trailing` `ca-accordion-item__trigger`
 
 Internal (may change in any release): `ca-accordion-down` `ca-accordion-up`
 

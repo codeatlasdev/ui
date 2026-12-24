@@ -40,7 +40,8 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-badge-gap`: `var(--ca-space-1-5)`, gap of `.ca-badge--inline`
 - `--ca-badge-h`: `calc(var(--ca-space-5) + var(--ca-space-0-5))`, min-height of `.ca-badge--inline`
 - `--ca-badge-indicator-font-size`: `var(--ca-font-size-caption)`, font-size of `.ca-badge`
-- `--ca-badge-indicator-offset`: `25%`, transform of `.ca-badge`
+- `--ca-badge-indicator-offset`: `25%`, --_off of `.ca-badge`
+- `--ca-badge-indicator-offset-phone`: `var(--ca-badge-indicator-offset, 25%)`, --_off of `.ca-badge`
 - `--ca-badge-indicator-size`: `calc(var(--ca-space-4) + var(--ca-space-0-5))`, --_size of `.ca-badge`
 - `--ca-badge-indicator-weight`: `var(--ca-font-weight-bold)`, font-weight of `.ca-badge`
 - `--ca-badge-muted`: `color-mix(in oklab, var(--ca-badge-tone) 14%, transparent)`, set on `:is(.ca-badge--inline, .ca-badge--subtle).ca-badge--brand:not(.ca-badge--count)`
@@ -49,6 +50,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-badge-tone`: `var(--ca-brand-text)`, set on `:is(.ca-badge--inline, .ca-badge--subtle).ca-badge--brand:not(.ca-badge--count)`
 - `--ca-badge-weight`: `var(--ca-font-weight-medium)`, font-weight of `.ca-badge--inline`
 - `--ca-calm`: `0%`, background of `.ca-badge--count`
+- `--ca-scroll-row-room`: `var(--ca-space-1-5)`, set on `.ca-scroll-row.ca-scroll-row:has([data-ca-indicator])`
 - `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, --ca-badge-fg of `:is(.ca-badge--inline, .ca-badge--subtle).ca-badge--danger`
 - `--ca-semantic-error-muted`: `color-mix(in oklab, var(--ca-semantic-error) 14%, transparent)`, --ca-badge-muted of `:is(.ca-badge--inline, .ca-badge--subtle).ca-badge--danger`
 - `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))`, --ca-badge-fg of `.ca-badge--inline.ca-badge--info`
@@ -62,7 +64,8 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))`, --ca-badge-fg of `:is(.ca-badge--inline, .ca-badge--subtle).ca-badge--warning`
 - `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, background of `.ca-badge--warning`
 - `--ca-semantic-warning-muted`: `color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)`, --ca-badge-muted of `:is(.ca-badge--inline, .ca-badge--subtle).ca-badge--warning`
+- `--ca-toolbar-ring`: `var(--ca-space-1-5)`, set on `.ca-toolbar.ca-toolbar[data-overflow="scroll"]:has([data-ca-indicator])`
 
-Data attributes: `data-new`, `data-skeleton`, `data-tone` (`cat-`)
+Data attributes: `data-ca-indicator`, `data-new`, `data-overflow` (`scroll`), `data-skeleton`, `data-tone` (`cat-`)
 
-Tokens: `--ca-badge-border` `--ca-badge-count-brand` `--ca-badge-count-from` `--ca-badge-font-size` `--ca-badge-gap` `--ca-badge-h` `--ca-badge-indicator-font-size` `--ca-badge-indicator-offset` `--ca-badge-indicator-size` `--ca-badge-indicator-weight` `--ca-badge-padding-x` `--ca-badge-weight`
+Tokens: `--ca-badge-border` `--ca-badge-count-brand` `--ca-badge-count-from` `--ca-badge-font-size` `--ca-badge-gap` `--ca-badge-h` `--ca-badge-indicator-font-size` `--ca-badge-indicator-offset` `--ca-badge-indicator-offset-phone` `--ca-badge-indicator-size` `--ca-badge-indicator-weight` `--ca-badge-padding-x` `--ca-badge-weight`

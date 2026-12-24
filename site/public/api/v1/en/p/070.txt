@@ -1,9 +1,9 @@
 Use @codeatlasdev/ui demo #070 "Header and actions" (surfaces/card).
-What it shows: A Card with a built-in Team members header and an Invite button supplied through a headerActions snippet. When to use: Panels whose header needs a title and an action, such as team, billing or settings sections.
+What it shows: A section header twice: a Card with title, description and headerActions, and a Section with title, count and actions. When to use: Any titled block with a button: team, billing or settings sections, inside a card or on the page.
 Spec:
-- `<Card title="Team members" class="titled">` with `max-width: 420px`
-- `{#snippet headerActions()}` renders `<Button size="sm" variant="outlined">Invite</Button>`
-- Body is one paragraph explaining `title` and `headerActions`
+- `<Card title="Team members" description="Who has access">` with `{#snippet headerActions()}` and an Invite `Button`
+- `<Section title="Pending invites" count={2} py="0">` with `{#snippet actions()}` and a Resend `Button`
+- Each block's text is a `<Text role="caption" tone="muted">`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);

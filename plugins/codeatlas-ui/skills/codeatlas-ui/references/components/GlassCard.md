@@ -28,4 +28,6 @@ Also accepts: `Omit<ComponentProps<typeof Card>, 'thickness' \| 'tinted' \| 'glo
 
 Forwards other attributes to its root element.
 
-Parts: `ca-glass-card` `ca-glass-card--flush` `ca-glass-card--full` `ca-glass-card__header` `ca-glass-card__header-actions` `ca-glass-card__title`
+Parts: `ca-glass-card` `ca-glass-card--flush` `ca-glass-card--full` `ca-glass-card__header` `ca-glass-card__header-actions`
+
+Internal (may change in any release): `ca-x-block-title`
