@@ -32,6 +32,12 @@ const giveBack = () =>
 		);
 	});
 
+/** iOS leaves the page scrolled past its end when the room goes, and sometimes moves it there a moment later. */
+const inside = () => {
+	const end = html().scrollHeight - html().clientHeight;
+	if (!open() && window.scrollY > end) window.scrollTo({ top: end, behavior: "instant" });
+};
+
 /**
  * Brings the focused field of the page over an iPhone's keyboard (#2872). The page gets the height the keyboard covers as
  * room to scroll into, until it closes. A field inside a modal layer is the layer's.
@@ -42,23 +48,29 @@ export function raise(): void {
 	// Android shortens the page itself.
 	if (!vv || html().clientHeight - vv.height < 1) return;
 	document.addEventListener("focusout", giveBack);
-	if (raised || field?.closest(":modal,[popover]")) return;
+	if (raised || !field || !takesKeys(field) || field.closest(":modal,[popover]")) return;
 	raised = true;
 	const { style } = document.body;
 	const { paddingBottom } = style;
+	/** How far this moved the page: iOS may move it too, and then as much is taken back. */
+	let moved = 0;
 	for (const at of LOOKS)
 		setTimeout(() => {
 			// iOS gives a box from the top of what is seen, others from the top of the layout: in page pixels they agree.
-			const { bottom = 0 } = field?.getBoundingClientRect() ?? {};
+			const { bottom } = field.getBoundingClientRect();
 			const hidden = bottom + window.scrollY - vv.pageTop - vv.height;
-			if (hidden <= 0 || !open()) return;
+			const by = Math.max(hidden + GAP, -moved);
+			if ((hidden <= 0 && by >= 0) || !open() || field !== document.activeElement) return;
 			style.paddingBottom = `${html().clientHeight - vv.height}px`;
-			window.scrollBy({ top: hidden + GAP, behavior: "instant" });
+			window.scrollBy({ top: by, behavior: "instant" });
+			moved += by;
 		}, at);
 	const back = () => {
 		if (open()) return;
 		raised = false;
 		style.paddingBottom = paddingBottom;
+		inside();
+		setTimeout(inside, 300);
 		vv.removeEventListener("resize", back);
 	};
 	vv.addEventListener("resize", back);
