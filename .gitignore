@@ -27,8 +27,10 @@ __traces__/
 # Fixture apps a test builds inside the repo (they resolve its node_modules). Listed here so a lint or format check
 # running beside the test does not read a half-written file.
 .astro-order-*/
-.astro-fixture-*/
 .testing-bun-*/
+.*-fixture-*/
+# Scratch files of a session: a `git add -A` committed one.
+zz-*
 site/test-results/
 site/playwright-report/
 site/.astro/

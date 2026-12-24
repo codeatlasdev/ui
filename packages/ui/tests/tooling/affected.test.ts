@@ -27,6 +27,26 @@ describe("atlas_affected plugin", () => {
 		expect(p.builds).toEqual(["site (bun run --cwd site build)"]);
 	});
 
+	it("a script reaches the tests that import it", () => {
+		const p = plan(["scripts/workflow/land-rebase.ts"]);
+		expect(p.tests).toEqual(["packages/ui/tests/tooling/land-queue.test.ts"]);
+		expect(p.tasks).toContain(TASKS.unit);
+	});
+
+	it("a site page names its route", () => {
+		expect(
+			plan(["site/src/content/docs/inputs/button.mdx", "site/src/pages/index.astro"]).routes
+		).toEqual(["/", "/docs/inputs/button/"]);
+	});
+
+	// CSS has no test beside it: the theme tests, the token lint in `check` and the size budget read it.
+	it("a style reaches the theme tests and the size budget, and rebuilds both", () => {
+		const p = plan(["packages/ui/src/lib/styles/base.css"]);
+		expect(p.tests).toEqual(["packages/ui/tests/theme"]);
+		expect(p.tasks).toEqual([TASKS.check, TASKS.unit, TASKS.size]);
+		expect(p.builds).toHaveLength(1);
+	});
+
 	it("no change, no work", () => {
 		expect(plan(["", "  "])).toEqual({ tasks: [], tests: [], routes: [], builds: [] });
 	});

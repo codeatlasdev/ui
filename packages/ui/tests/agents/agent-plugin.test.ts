@@ -1,15 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
-import {
-	chmodSync,
-	cpSync,
-	existsSync,
-	lstatSync,
-	readdirSync,
-	readFileSync,
-	realpathSync,
-	statSync,
-} from "node:fs";
+import { cpSync, existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { command } from "../../../../plugins/codeatlas-ui/hooks/check.ts";
 import { versionSteps } from "../../../../scripts/release/release-meta.ts";
 import { syncPlugin } from "../../scripts/sync-plugin.ts";
 import { filesUnder } from "../../src/cli/agents/skills.ts";
@@ -35,15 +27,12 @@ describe("Claude Code plugin: pinned to the package", () => {
 		expect(json(join(PLUGIN, ".claude-plugin/plugin.json")).version).toBe(version);
 	});
 
-	it("starts the MCP server and the hook fallback from the same pinned version, naming the package", () => {
+	it("starts the MCP server from the pinned version, naming the package", () => {
 		const mcp = json(join(PLUGIN, ".mcp.json")).mcpServers["codeatlas-ui"];
 		expect(mcp).toEqual({
 			command: "npx",
 			args: ["-y", "-p", `@codeatlasdev/ui@${version}`, "ca-ui-mcp"],
 		});
-		const script = readFileSync(join(PLUGIN, "hooks/check.sh"), "utf8");
-		expect(script).toContain(`npx -y -p @codeatlasdev/ui@${version} codeatlas-ui check`);
-		expect(script).not.toContain("bunx codeatlas-ui");
 	});
 
 	it("the sync rewrites a stale plugin and marketplace to a new version and is a no-op the second time", () => {
@@ -54,15 +43,15 @@ describe("Claude Code plugin: pinned to the package", () => {
 			".claude-plugin/marketplace.json",
 			"plugins/codeatlas-ui/.claude-plugin/plugin.json",
 			"plugins/codeatlas-ui/.mcp.json",
-			"plugins/codeatlas-ui/hooks/check.sh",
+			"plugins/codeatlas-ui/hooks/check.ts",
 		]);
 		const plugin = join(copy, "plugins/codeatlas-ui");
 		expect(json(join(plugin, ".claude-plugin/plugin.json")).version).toBe("77.0.0");
 		expect(json(join(plugin, ".mcp.json")).mcpServers["codeatlas-ui"].args[2]).toBe(
 			"@codeatlasdev/ui@77.0.0"
 		);
-		expect(readFileSync(join(plugin, "hooks/check.sh"), "utf8")).toContain(
-			"@codeatlasdev/ui@77.0.0 codeatlas-ui"
+		expect(readFileSync(join(plugin, "hooks/check.ts"), "utf8")).toContain(
+			'"@codeatlasdev/ui@77.0.0"'
 		);
 		expect(json(join(copy, ".claude-plugin/marketplace.json")).plugins[0].source.ref).toBe(
 			"@codeatlasdev/ui@77.0.0"
@@ -131,22 +120,16 @@ describe("Claude Code plugin: what it ships", () => {
 			expect(lstatSync(join(PLUGIN, f)).isSymbolicLink(), f).toBe(false);
 	});
 
-	it("hooks: session start, after an edit and before the stop, each one command of check.sh with its --emit", () => {
+	it("hooks: session start, after an edit and before the stop, each runs check.ts with its --emit", () => {
 		const { hooks } = json(join(PLUGIN, "hooks/hooks.json"));
 		const command = (event: string) =>
 			hooks[event].flatMap((g: { hooks: { command: string }[] }) => g.hooks.map((h) => h.command));
-		expect(command("SessionStart")).toEqual([
-			'"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh" --emit claude-start',
-		]);
-		expect(command("PostToolUse")).toEqual([
-			'"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh" --changed --emit claude',
-		]);
-		expect(command("Stop")).toEqual([
-			'"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh" --changed --emit claude-stop',
-		]);
+		const run = 'bun "${CLAUDE_PLUGIN_ROOT}/hooks/check.ts"';
+		expect(command("SessionStart")[0]).toStartWith(`${run} --emit claude-start || `);
+		expect(command("PostToolUse")).toEqual([`${run} --changed --emit claude`]);
+		expect(command("Stop")).toEqual([`${run} --changed --emit claude-stop`]);
 		expect(hooks.PostToolUse[0].matcher).toBe("Edit|Write|MultiEdit");
 		expect(hooks.SessionStart[0].matcher).toBe("startup");
-		expect(statSync(join(PLUGIN, "hooks/check.sh")).mode & 0o111).not.toBe(0);
 	});
 
 	it("the reviewer subagent runs check_svelte and audit_screen and reports with the critique playbook, read-only", () => {
@@ -168,48 +151,56 @@ describe("Claude Code plugin: what it ships", () => {
 });
 
 describe("plugin hook script", () => {
-	const stub = (root: string, installed: string) => {
-		write(root, "node_modules/.bin/codeatlas-ui", `#!/bin/sh\necho "$@" > "${root}/args.txt"\n`);
-		chmodSync(join(root, "node_modules/.bin/codeatlas-ui"), 0o755);
+	/** A project with `@codeatlasdev/ui` installed, whose CLI records what it was started with. */
+	const install = (root: string, installed: string) => {
+		write(
+			root,
+			"node_modules/@codeatlasdev/ui/cli.js",
+			`require("node:fs").writeFileSync(${JSON.stringify(join(root, "args.txt"))}, process.argv.slice(2).join(" "))`
+		);
 		write(
 			root,
 			"node_modules/@codeatlasdev/ui/package.json",
-			JSON.stringify({ name: "@codeatlasdev/ui", version: installed }, null, "\t")
+			JSON.stringify({ version: installed, bin: { "codeatlas-ui": "cli.js" } })
 		);
 	};
-	/** Runs check.sh with an `npx` on PATH that records its arguments instead of downloading anything. */
-	const hook = (root: string) => {
-		const bin = tmpDir("ca-fake-npx-");
-		write(bin, "npx", `#!/bin/sh\necho "$@" > "${root}/npx.txt"\n`);
-		chmodSync(join(bin, "npx"), 0o755);
-		return Bun.spawnSync(["sh", join(PLUGIN, "hooks/check.sh"), "--changed", "--emit", "claude"], {
-			env: { ...process.env, CLAUDE_PROJECT_DIR: root, PATH: `${bin}:${process.env.PATH}` },
+	const HOOK = join(PLUGIN, "hooks/check.ts");
+	const args = ["--changed", "--emit", "claude"];
+
+	it("runs the project's own CLI, in the project, with --dir and the hook's arguments", () => {
+		const root = agentProject();
+		install(root, "5.0.0");
+		const p = Bun.spawnSync([process.execPath, HOOK, ...args], {
+			env: { ...process.env, CLAUDE_PROJECT_DIR: root },
 		});
-	};
-
-	it("runs the project's own binary, in the project, with --dir and the hook's arguments", () => {
-		const root = agentProject();
-		stub(root, "5.0.0");
-		expect(hook(root).exitCode).toBe(0);
-		expect(read(root, "args.txt").trim()).toBe(`check --dir ${root} --changed --emit claude`);
-		expect(existsSync(join(root, "npx.txt"))).toBe(false);
+		expect(p.exitCode).toBe(0);
+		expect(read(root, "args.txt")).toBe(`check --dir ${root} --changed --emit claude`);
 	}, 15000);
 
-	it("skips a project install older than 5.0 (no check: it would print its help into the agent's context)", () => {
-		const root = agentProject();
-		stub(root, "4.6.0");
-		expect(hook(root).exitCode).toBe(0);
-		expect(existsSync(join(root, "args.txt"))).toBe(false);
-		expect(read(root, "npx.txt").trim()).toBe(
-			`-y -p @codeatlasdev/ui@${version} codeatlas-ui check --dir ${root} --changed --emit claude`
-		);
-	}, 15000);
+	// An install older than 5.0 has no `check`: it would print its help into the agent's context (#1615).
+	it("falls back to the pinned package, named, for an old install and for none", () => {
+		const old = agentProject();
+		install(old, "4.6.0");
+		for (const root of [old, agentProject()])
+			expect(command(root, args, "/bin/node", "bun")).toEqual([
+				"bun",
+				"x",
+				"-p",
+				`@codeatlasdev/ui@${version}`,
+				"codeatlas-ui",
+				"check",
+				"--dir",
+				root,
+				...args,
+			]);
+	});
 
-	it("falls back to the pinned package through npx when the project has no binary", () => {
-		const root = agentProject();
-		expect(hook(root).exitCode).toBe(0);
-		expect(read(root, "npx.txt").trim()).toBe(
-			`-y -p @codeatlasdev/ui@${version} codeatlas-ui check --dir ${root} --changed --emit claude`
-		);
-	}, 15000);
+	it.skipIf(process.platform === "win32")("tells the user when Bun is missing", () => {
+		const { hooks } = json(join(PLUGIN, "hooks/hooks.json"));
+		const p = Bun.spawnSync(["/bin/sh", "-c", hooks.SessionStart[0].hooks[0].command], {
+			env: { PATH: "/nowhere", CLAUDE_PLUGIN_ROOT: PLUGIN },
+		});
+		expect(p.exitCode).toBe(0);
+		expect(JSON.parse(p.stdout.toString()).systemMessage).toContain("Bun");
+	});
 });

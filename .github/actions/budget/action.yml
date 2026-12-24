@@ -1,17 +1,11 @@
 name: CI job budget
-description: Fails the job when its work (everything after checkout, minus the bun binary download timed by the setup action, #1521, and minus the part of `bun install` beyond 10 s, a stall of the runner's disk, #1570) took more than 30 s (#1354). Last step of every CI job.
+description: Fails the job when its work after checkout took more than 30 s (scripts/ci/budget.ts, #1354). Last step of every CI job.
 runs:
   using: composite
   steps:
+    # A no-op when the job already set Bun up; the secrets job does not.
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version-file: package.json
     - shell: bash
-      run: |
-        t=${CI_TOOLCHAIN_S:-0}
-        # The install counts up to 10 s (3-8 s with the cache): a slower install everywhere still fails; one runner's
-        # stalled disk (47-50 s on the same lockfile, #1570) does not.
-        i=$(( ${CI_INSTALL_S:-0} > 10 ? ${CI_INSTALL_S:-0} - 10 : 0 ))
-        e=$(( $(date +%s) - ${CI_JOB_START:?the first step after checkout must set CI_JOB_START} - t - i ))
-        echo "job work: ${e}s of 30s (toolchain download ${t}s, install stall ${i}s not counted)"
-        if [ "$e" -gt 30 ]; then
-          echo "::error::this job took ${e}s, over the 30 s CI budget (#1354). Make it faster or move the check to validate; never raise the limit."
-          exit 1
-        fi
+      run: bun scripts/ci/budget.ts

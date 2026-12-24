@@ -39,9 +39,8 @@ const watch = async (): Promise<number> => {
 	}
 };
 // --ignore-lock keeps Astro in the foreground (it auto-backgrounds under AI agents) so this
-// script owns its lifetime. --port: 4321 (atlas.yaml `services.site.port`) plus the offset atlas gives each
-// worktree (ATLAS_PORT_OFFSET: 100, 200, ...), where atlas probes it. Not the generic PORT: atlas passes the
-// shell's environment through, and a PORT exported for another project would move the site off the probe.
+// script owns its lifetime. --port: SITE_PORT, the port atlas leased to this checkout (atlas.yaml), so worktrees
+// never collide; without atlas, 4321. Not the generic PORT: a PORT exported for another project would move the site.
 // --host 127.0.0.1: on macOS `localhost` resolves to ::1 first and Astro listened there only, while atlas probes
 // 127.0.0.1, so the service sat in `starting` with the site up. Browsers reach `localhost` on either.
 const site = Bun.spawn(
@@ -53,7 +52,7 @@ const site = Bun.spawn(
 		"dev",
 		"--ignore-lock",
 		"--port",
-		String(4321 + Number(process.env.ATLAS_PORT_OFFSET ?? 0)),
+		process.env.SITE_PORT ?? "4321",
 		"--host",
 		"127.0.0.1",
 	],

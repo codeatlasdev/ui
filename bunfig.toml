@@ -12,6 +12,8 @@ minimumReleaseAge = "3d"
 # test runners or dev servers after an interrupted run).
 [run]
 noOrphans = true
+# package.json scripts run in Bun's own shell, the same `rm`, `&&` and globs on every OS (#2855).
+shell = "bun"
 
 # Unit tests run on `bun test` (no browser). The DOM layer (`*.dom.test.ts`, happy-dom) lives under src/ and runs
 # on its own (`bun run test:dom`); these roots do not match it. 5.x runs no browser test (#1769).

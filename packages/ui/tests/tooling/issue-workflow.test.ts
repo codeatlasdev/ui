@@ -20,6 +20,7 @@ import {
 	type PrRef,
 	prTitle,
 	removeWorktree,
+	worktreeSlug,
 	worktrees,
 } from "../../../../scripts/workflow/issue-lib.ts";
 import { pushTarget } from "../../../../scripts/workflow/issue-start.ts";
@@ -75,6 +76,14 @@ describe("prTitle", () => {
 });
 
 describe("issue:start", () => {
+	// A unix socket path holds 103 characters on macOS: atlas keeps its control socket in <worktree>/.logs.
+	it("keeps the worktree name short enough for atlas to control it", () => {
+		const slug = worktreeSlug("tooling: no shell scripts, everything on Bun, atlas end to end");
+		expect(slug).toBe("tooling-no-shell");
+		expect(`12345-${slug}`.length).toBeLessThanOrEqual(24);
+		expect(worktreeSlug("`Sheet`: x")).toBe("sheet-x");
+	});
+
 	it("never adopts a fork PR that happens to use the same branch name (#90)", () => {
 		const branch = "fix/87-theme-islands-a-scope-inside-a";
 		expect(ownPr([fork(90, branch)], branch)).toBeUndefined();
@@ -243,7 +252,7 @@ function landing(answers: string[], moved: boolean[] = []) {
 				return { ok: err === "", err };
 			},
 			mainMoved: () => moved[log.filter((l) => l === "merge").length - 1] ?? false,
-			regate: () => log.push("regate"),
+			regate: () => void log.push("regate"),
 			wait: async () => {},
 		},
 	};
@@ -255,6 +264,16 @@ describe("issue-land merge (#1878)", () => {
 	it("re-runs the gate before merging again when main moved", async () => {
 		const { log, steps } = landing([moved, ""], [true]);
 		await mergeGated(steps);
+		expect(log).toEqual(["merge", "regate", "merge"]);
+	});
+
+	it("merges again only after the new gate ended", async () => {
+		const { log, steps } = landing([moved, ""], [true]);
+		const regate = async () => {
+			await Bun.sleep(0);
+			log.push("regate");
+		};
+		await mergeGated({ ...steps, regate });
 		expect(log).toEqual(["merge", "regate", "merge"]);
 	});
 
@@ -297,7 +316,7 @@ describe("issue-land preflight (#2159)", () => {
 	});
 });
 
-describe("issue-land.ts", () => {
+describe("issue:land", () => {
 	// Run from a worktree's copy of the script, the land must still clean up from the main checkout: from inside the
 	// worktree it removes, `issue.ts done` fails with `getcwd ENOENT` (#1326).
 	it("resolves the main checkout from inside a worktree (#1326)", async () => {
@@ -311,7 +330,7 @@ describe("issue-land.ts", () => {
 	// and `issue.ts done` never runs (#103).
 	it("merges without gh's local branch cleanup (#103)", () => {
 		const src = readFileSync(
-			join(import.meta.dir, "../../../../scripts/workflow/issue-land.ts"),
+			join(import.meta.dir, "../../../../scripts/workflow/land-merge.ts"),
 			"utf8"
 		);
 		const merges = src.split("\n").filter((l) => l.includes('"pr", "merge"'));

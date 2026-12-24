@@ -36,28 +36,25 @@ git clone https://github.com/codeatlasdev/ui.git
 cd ui
 bun install
 
-# Install, build the package, then run the package watcher and the docs site at http://localhost:4321
+# Install, build the package, then run the package watcher and the docs site at http://127.0.0.1:4321
 bun dev
 ```
 
-`bun dev` runs `bun install` and the package build first (both under a second when nothing changed), then `svelte-package --watch --preserve-output` and Astro. The site consumes `@codeatlasdev/ui` from `packages/ui/dist`, so library edits reach the running site. The site listens on 4321, plus the port offset Atlas gives a worktree (`ATLAS_PORT_OFFSET`).
+`bun dev` runs `bun install` and the package build first (both under a second when nothing changed), then `svelte-package --watch --preserve-output` and Astro. The site consumes `@codeatlasdev/ui` from `packages/ui/dist`, so library edits reach the running site. The site listens on 4321; under Atlas, on the port Atlas leases to the checkout (`atlas url site`).
 
 ### Dev environment with Atlas
 
-[Atlas](https://atlas.codeatlas.com.br/) runs the same thing from `atlas.yaml`, adds health and memory watching, and gives agents the running project over MCP. Run `atlas dev` in a terminal (agents never start or stop it themselves):
+[Atlas](https://atlas.codeatlas.com.br/) runs the same thing from `atlas.yaml`, watches health and memory, queues heavy jobs of all worktrees, caches deterministic ones and gives agents the running project over MCP. `atlas dev` in a terminal (agents use `atlas_up`):
 
 | Key | Does |
 |---|---|
-| `w` | Opens the site in the browser. |
-| `c` | `bun run check`: package build check, `bun --check`, `svelte-check`, `astro check`. |
-| `u` | `bun run test`. |
-| `a` | `bun run test:dom`: component tests on happy-dom (`*.dom.test.ts`). |
-| `b` / `B` | Build the package / the site. |
-| `l` | `bun run validate`: themes, token lint, oxlint + oxfmt, unit tests, types, build and size (part of the land gate). |
-| `x` | `codeatlas-ui audit` on the running site: the library's own detectors at 320 to 1280 px, light and dark. |
-| `d` | `codeatlas-ui doctor --agents`: which coding agents are wired, and what is stale. |
+| `w` / `p` | Opens the site / the built site (`preview`: run Build site, then start it). |
+| `c` `u` `a` `o` | Check, unit tests, DOM tests, slow tests. |
+| `b` `B` `y` | Build the package, build the site, size budget. |
+| `h` / `l` / `A` | `regenerate` / `validate` / land this worktree's PR (asks first; agents may not). |
+| `x` / `d` | `codeatlas-ui audit` on the running site / `doctor --agents`. |
 
-Every action that builds or tests goes through Atlas's machine-wide heavy queue, so two worktrees never run two suites at once. A worktree that Atlas creates installs and builds on its own (`worktree.setup`) and gets its own port (4421, 4521, ...): `scripts/workflow/dev.ts` adds `ATLAS_PORT_OFFSET` to 4321, the same port Atlas probes. The `atlas_affected` MCP tool answers "what does this change affect?" with `scripts/workflow/affected.ts`, so an agent runs those tests and routes instead of the whole suite. Changes to `atlas.yaml` need a restart of `atlas dev` (`q`, then `atlas dev`).
+Check, DOM tests, Build package and Size are cached by their inputs: unchanged files answer at once, in any worktree. `atlas_affected` uses `scripts/workflow/affected.ts`. Atlas controls a stack through a socket in `.logs/`, whose path holds 103 characters on macOS, so `issue:start` keeps folder names short.
 
 ## Project structure
 
@@ -96,7 +93,7 @@ Then, in the worktree (use paths inside it; your editor or agent must not edit t
 1. **Understand and reproduce.** Write the regression test first and run it: it must fail on the current code. Paste that output in the PR.
 2. **Fix** the root cause until the test passes. No workarounds for a symptom. Run every test you added or changed.
 3. **Before review:** `bun run test` (every unit, DOM and SSR test, ~6 s), a changeset if the package changes, docs if behavior changed. A component test (props, state, roles, names, keyboard handlers, axe) goes in `<Name>.dom.test.ts` and runs with `bun run test:dom` (~1 s). There are no browser tests in 5.x (#1769): a layout, overlay, pointer or visual change is checked by hand in a real browser on the running site, with a screenshot in the PR. You do not need to run `bun run validate` locally: CI checks the PR in at most 30 s, and the maintainer's land gate runs `validate` on the rebased tree. Never bypass the pre-push hook (`--no-verify`, `LEFTHOOK=0`): it takes under a second; a gate that fails only under load is a bug; open an issue for it.
-4. **Landing (maintainers):** `bun run issue:land 47` waits until the machine is free (load under 3/4 of the cores, at most 15 minutes: timing tests fail under load), rebases on `main`, rebuilds generated files (lockfile, the skill's references, components.json), runs `bun run validate` (a failure ends with the command that reruns each failed step), pushes and squash-merges. GitHub closes the issue through `Closes #47`; the script then runs `issue:done` (worktree, branch and `in progress` label cleanup). Every workflow command runs on Bun: the same on Windows, macOS and Linux (the release smoke test alone runs under Node, as a consumer would).
+4. **Landing (maintainers):** `bun run issue:land 47 52` (or `--here` in the worktree; `--dry-run` first). For each PR in order: rebase on `main` (or on the PR before), `bun run regenerate`, `bun run validate` once the machine is calm, push, squash-merge, then comment on and close every issue it closes, close the PRs named by an `Includes #n` line and remove the worktrees. Tests that only ran out of time are run alone, then the whole gate again; network faults are retried; anything else stops the row and prints the next command. GitHub closes nothing you did not name.
 
 ### From a fork
 
@@ -120,7 +117,7 @@ bun run issue:start 47
 | Checks ordered by feedback time: diff-only on push, a 30-second CI without a browser on the PR, `validate` at land, browser suites at release | the same source names fast feedback as the reason small batches work; a 10-minute local `validate` on every push (Windows with Defender, #1324) was paid again at land, and a land gate with every component test in Chromium took up to 4 minutes (#1354) |
 | `AGENTS.md` starts with instructions and keeps contracts, not a tour | context files: instructions are followed, overviews raise cost by over 20% without raising success ([Gloaguen et al., 2026](https://arxiv.org/abs/2602.11988)); a context file was associated with 28.6% lower median agent runtime at comparable completion ([Lulla et al., 2026](https://arxiv.org/abs/2601.20404)) |
 | Parallel work only on disjoint files | two PRs editing the same file conflict at rebase and re-run the gate; `issue:triage` links related issues so they go in one queue |
-| No `sh` in the tooling | 12 issues titled "Windows" between 2026-10-14 and 2026-11-15, mostly tooling portability bugs (path separators, `PATH` joined with `:`, `sh`-only scripts, cold-start timeouts) |
+| No `sh`, `node` or `npx` in the tooling | 12 issues titled "Windows" between 2026-10-14 and 2026-11-15, mostly tooling portability bugs (path separators, `PATH` joined with `:`, `sh`-only scripts, cold-start timeouts) |
 
 Issues filed by an AI agent through the `report_issue` MCP tool use the **AI report** form (`ai-report` label) and are sanitized before posting (no project names, paths, URLs, env, secrets or data). Treat them like any bug report; when you close one, `bunx @codeatlasdev/ui workarounds` is how its reporter finds the workaround to remove. See [Reporting problems](https://ui.codeatlas.com.br/docs/getting-started/reporting/).
 
@@ -156,6 +153,7 @@ bun run test Dialog   # only the tests whose path has "Dialog" (or a file, or a 
 bun run test:dom      # component tests on happy-dom, no browser (`*.dom.test.ts`, ~1 s)
 bun run test:full     # what a release runs: cold package and site builds, unit, DOM, SSR and fixture tests
 bun run validate      # generated themes, bun --check + svelte-check + astro check, oxlint + oxfmt, unit tests, build, size budget
+bun run regenerate    # rewrite generated files and lower ratchet ceilings
 ```
 
 Unit tests run on `bun test` (`bunfig.toml` points it at `packages/ui/tests`); component tests run on happy-dom (`bun run test:dom`) and server-render tests on `bun test` with a server-side Svelte loader (`bun run test --layer=ssr`). Type checking is split by who understands the files: `bun --check` (the native checker, config in the root `tsconfig.json`) covers scripts and unit tests, `svelte-check` covers `packages/ui` and `astro check` covers `site`. Bun >= 1.5.0 and Node >= 22.17 are required.

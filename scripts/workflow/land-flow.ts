@@ -1,8 +1,41 @@
 /** Decisions of scripts/workflow/issue-land.ts, without git or gh (tests: tooling/issue-workflow.test.ts). */
 import { isGenerated } from "../lib/generated-paths.ts";
+import type { FailedStep } from "./validate-report.ts";
 
-/** Conflicted paths a land may not resolve itself: every one that is not generated (generated ones are rebuilt). */
+/** Dirty paths that are work: every one that is not generated (generated ones are rebuilt). */
 export const manualConflicts = (paths: string[]): string[] => paths.filter((p) => !isGenerated(p));
+
+/** The issue of a worktree's branch, `fix/<n>-…` or `feat/<n>-…`. */
+export const issueOfBranch = (branch: string): string | undefined =>
+	/^(?:fix|feat)\/(\d+)-/.exec(branch)?.[1];
+
+/** A fault of the network, not a refusal: the same command again can pass. */
+export const isNetworkFault = (text: string): boolean =>
+	/Could not connect|Could not resolve|i\/o timeout|operation timed out|connection reset|TLS handshake timeout/i.test(
+		text
+	);
+
+/**
+ * The test files to run again when every failure of a red `validate` is a test that ran out of time, which a loaded
+ * machine does to correct code. Undefined for anything else: an assertion, an unhandled error, a lint, a type.
+ */
+export function timeoutOnly(
+	failed: Pick<FailedStep & { rerun: string }, "name" | "rerun" | "output">[]
+) {
+	const files: string[] = [];
+	for (const step of failed) {
+		const run = /^bun run test (.+\.(?:test|slow)\.ts)$/.exec(step.rerun);
+		if (!run || !/^(tests \(unit, DOM, SSR\)|slow unit tests)$/.test(step.name)) return;
+		const lines = Bun.stripANSI(step.output).split("\n");
+		if (lines.some((l) => /^error: expect\(|^\s*(Expected|Received)[: ]|Unhandled error/.test(l)))
+			return;
+		const red = lines.flatMap((l, i) => (/^(✗|\(fail\)) .+ > /.test(l) ? [i] : []));
+		if (!red.length || red.some((i) => !/this test timed out after \d+ms/.test(lines[i + 1] ?? "")))
+			return;
+		files.push(...run[1].split(" "));
+	}
+	if (files.length) return [...new Set(files)];
+}
 
 /**
  * Why this branch cannot land yet, asked before the wait for a free machine (#2159). A commit the `commit-msg` hook
@@ -67,7 +100,7 @@ export interface MergeSteps {
 	/** Fetch main; true when it is no longer an ancestor of the gated head. */
 	mainMoved(): boolean;
 	/** Rebase onto main, regenerate, run the gate and push: the next merge is of a validated tree again. */
-	regate(): void;
+	regate(): void | Promise<void>;
 	wait(): Promise<void>;
 }
 
@@ -84,6 +117,6 @@ export async function mergeGated(steps: MergeSteps, attempts = 4): Promise<void>
 		if (!RETRYABLE.test(why)) throw new Error(`merge refused: ${why}`);
 		if (attempt === attempts) throw new Error(`merge refused ${attempts} times: ${why}`);
 		await steps.wait();
-		if (steps.mainMoved()) steps.regate();
+		if (steps.mainMoved()) await steps.regate();
 	}
 }
