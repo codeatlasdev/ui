@@ -10,8 +10,9 @@ Card — a Surface with a header (`title`, `headerActions`), padding and an opti
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `description?` | `string \| Snippet` |  | A muted line under the title. |
-| `onclick?` | `(event: MouseEvent) => void` |  | With `onclick` and no `href` the card is a button: named by `title`, so keep controls out of it. |
-| `disabled?` | `boolean` | `false` | With `onclick`: the button cannot be pressed. |
+| `onclick?` | `(event: MouseEvent) => void` |  |  |
+| `pressable?` | `boolean` | `false` | With `onclick` and no `href`: a `<button>` named by `title`, so keep controls out of it. |
+| `disabled?` | `boolean` | `false` |  |
 | `href?` | `string` |  | Renders the card as a link (an `<a>`, interactive). |
 | `target?` | `string` |  | Link target. `_blank` also sets `rel="noopener noreferrer"`. |
 | `title?` | `string` |  | Header title. |

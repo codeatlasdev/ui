@@ -16,6 +16,7 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 | `tone?` | `CatTone` |  | Colour of the tile: the module's own (`cat-1` to `cat-8`), the same as its `NavModule.tone`. Default: the brand. |
 | `onclearfilters?` | `() => void` |  | Clears every filter: the Clear filters button of the `filters` panel, shown while `activeFilters` has one. |
 | `activeFilters?` | `{ id: string; label: string; onremove: () => void }[]` | `[]` | The filters in force: one removable chip each, in a row under the header that exists only while one is set. |
+| `maxActions?` | `number` |  | Most actions kept beside the primary one (one on a phone); the rest move into More. Unset: actions fold only when one is `data-priority="primary"` and only what does not fit. |
 | `scroll?` | `boolean` | `true` | `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. |
 | `title?` | `string` |  |  |
 | `count?` | `number \| string` |  | A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice. |

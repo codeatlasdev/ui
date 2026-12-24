@@ -28,7 +28,11 @@
  * The dev overlay, `codeatlas-ui audit` and the MCP `audit_screen` run all of them.
  */
 import type { Finding, PlaywrightPageLike } from "../detectors.js";
-import { CRAFT_DETECTORS, type CraftDetectorName } from "./craft-defaults.js";
+import {
+	CRAFT_DETECTORS,
+	type CraftDetectorName,
+	LATER_CRAFT_DETECTORS,
+} from "./craft-defaults.js";
 import { askedDetectors, finish, pageOf, runnerFor } from "./runner.js";
 
 export { CRAFT_DETECTORS, type CraftDetectorName };
@@ -64,7 +68,8 @@ export async function detectCraft(
 	options: CraftOptions = {}
 ): Promise<Finding[]> {
 	const known: readonly string[] = CRAFT_DETECTORS;
-	const only = askedDetectors(options.only, known) ?? known;
+	const only =
+		askedDetectors(options.only, known) ?? known.filter((d) => !LATER_CRAFT_DETECTORS.includes(d));
 	const run = runnerFor(pageOf(target));
 	// Loaded with the first run, a chunk of its own as `ignore.js` is.
 	await run((await import("./selector.js")).installSelector);

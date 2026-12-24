@@ -47,6 +47,7 @@ describe("Card (#2443, #2549)", () => {
 		const { container } = render(Card, {
 			title: "Blank",
 			onclick: () => runs++,
+			pressable: true,
 			children: snip("<span>Start from empty</span>"),
 		});
 		const button = byRole(container, "button", { name: "Blank" });
@@ -57,8 +58,8 @@ describe("Card (#2443, #2549)", () => {
 		expect(await checkA11y(container)).toHaveNoViolations();
 	});
 
-	it("stays a div without onclick", () => {
-		const { container } = render(Card, { title: "T", description: "D" });
+	it("stays a div with an onclick and no pressable, as in 5.2", () => {
+		const { container } = render(Card, { title: "T", description: "D", onclick: () => {} });
 		expect(container.querySelector(".ca-card")?.tagName).toBe("DIV");
 		expect(container.querySelector(".ca-card__description")?.textContent).toBe("D");
 	});

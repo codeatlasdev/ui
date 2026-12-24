@@ -9,13 +9,13 @@ The installed package outranks this file: `get_component("RangeCalendar")` (MCP)
 |---|---|---|---|
 | `minValue?` | `DateValue` |  |  |
 | `maxValue?` | `DateValue` |  |  |
-| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` |  | 0 = Sunday … 6 = Saturday. Default: the locale's (Sunday for `en-US`, Monday for `en-GB`). |
+| `weekStartsOn?` | `WeekStart \| "locale"` |  | 0 = Sunday … 6 = Saturday, or `"locale"` for the locale's own (Sunday for `en-US`, Monday for `en-GB`). |
 | `numberOfMonths?` | `number` | `2` |  |
 | `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
 | `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |
 | `disabled?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
-| `locale?` | `string` |  | Default: the active locale (`I18nProvider`, else `setLocale`), English until one is chosen. |
+| `locale?` | `string` |  | Default: the app's locale (`I18nProvider`, else `setLocale`); `pt-BR` while none was chosen. |
 | `fixedWeeks?` | `boolean` | `false` |  |
 | `fill?` | `boolean` | `false` | Take the full width of the container instead of sizing to the content: the seven columns (and the months) share it, and a day keeps its square size, centred in its column. Adds `.ca-cal--fill`. |
 | `label?` | `string` |  | Screen-reader label; the visible month/year is appended automatically. |

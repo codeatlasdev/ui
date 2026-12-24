@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { useDateLocale } from '../../i18n/date-locale.svelte.js';
+  import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import type { DateValue } from '@internationalized/date';
   import CalendarFrame from './CalendarFrame.svelte';
@@ -37,8 +38,8 @@
     ...rest
   }: Props = $props();
 
-  const activeLocale = useLocale();
-  const locale = $derived(localeProp ?? activeLocale());
+  const dateLocale = useDateLocale(() => localeProp);
+  const locale = $derived(dateLocale());
 
   const cal = new CalendarState(calendarOptions(
     () => ({ minValue, maxValue, disabled, readonly, locale, weekStartsOn, numberOfMonths, fixedWeeks, isDateDisabled, isDateUnavailable }),

@@ -41,14 +41,14 @@ describe("useForm schemas (#2844)", () => {
 		expect(form.error).toBe("Number required");
 	});
 
-	it("throws on a schema it cannot read, and on an async one", () => {
+	it("lets a schema it cannot read, or an async one, submit as before", () => {
 		const unknown = useForm({ a: "" }, { schema: { validate: () => true } as never });
-		expect(() => unknown.validate()).toThrow(/schema/);
+		expect(unknown.validate()).toBe(true);
 		const slow = useForm(
 			{ a: "" },
 			{ schema: z.object({ a: z.string().refine(async () => false) }) }
 		);
-		expect(() => slow.validate()).toThrow(/async/i);
+		expect(slow.validate()).toBe(true);
 	});
 });
 

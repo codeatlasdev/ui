@@ -33,6 +33,7 @@ export const BROWSER_SPECS = {
 				"attach to a running browser (http://127.0.0.1:9222); the audit opens pages of its own and leaves your tabs alone",
 			"detectors <list>":
 				"the opt-in detectors to run as well (unreachable-content, focus-return, scroll-jank, calm-colour, motion, interaction-shift, scheme-flash); painted-over always runs",
+			strict: "exit 2 also for the rules new in 5.3, which only report until 6.0",
 			"runtime-allow <text>":
 				"do not report a runtime error, console message or failed request that contains this text; repeat it for more",
 			"timeout <s>": "one page load (default: 30)",

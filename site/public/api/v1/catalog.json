@@ -3850,7 +3850,7 @@
 			"summary": "Two single-value sliders, Volume and Brightness, each with a live readout.",
 			"use": "Adjusting a continuous setting such as volume or brightness.",
 			"spec": [
-				"Volume: `<Slider label=\"Volume\" showValue bind:value={volume} />` with initial `$state(60)`",
+				"Volume: `<Slider label=\"Volume\" hideLabel={false} showValue bind:value={volume} />` with initial `$state(60)`",
 				"Sleep: a `format` that writes it out of ten, a description and `max={10}`",
 				"Wrapper `.col` uses `max-width: 480px`"
 			],

@@ -55,7 +55,7 @@
   let avatar: HTMLElement | undefined;
 </script>
 
-<!-- The initials are drawn by CSS, not text: text inside the button joins its visible label, which the name ("Account of Ana Lima") cannot contain (axe label-content-name-mismatch). -->
+<!-- The initials are drawn by CSS, not text: text inside the button joins its visible label, which the name ("Account menu, Ana Lima") cannot contain (axe label-content-name-mismatch). -->
 {#snippet initialsMark()}<span class="ca-account-menu__initials" data-initials={initials}></span>{/snippet}
 
 {#snippet trigger(props: Record<string, unknown>)}

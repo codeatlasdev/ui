@@ -2,11 +2,11 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { CODEMOD_IDS, migrate } from "../../src/cli/migrate.ts";
+import { checkChangelog, checkChangeset } from "../../src/cli/migration-policy.ts";
 import {
-	checkChangelog,
-	checkChangeset,
 	loadMigrations,
 	migrationMarkdown,
+	minorBehaviour,
 	migrationsBetween,
 } from "../../src/cli/migrations.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
@@ -386,5 +386,96 @@ describe("dev deprecation warnings cite a migration id (#382)", () => {
 		walk(LIB);
 		expect(cited.length).toBeGreaterThanOrEqual(warns.length);
 		for (const id of cited) expect(ids.has(id), id).toBe(true);
+	});
+});
+
+const SAMPLES: [string, string][] = [
+	["v5-date-fields-chosen-locale", '<DateField label="Due" />'],
+	["v5-month-heading-case", "<Calendar />"],
+	["v5-datepicker-time-value", '<DatePicker label="At" granularity="minute" />'],
+	["v5-number-locale-parse", '<NumberField locale="pt-BR" />'],
+	["v5-table-cell-numbers", "<SpreadsheetGrid {rows} />"],
+	["v5-kanban-height", "<Kanban {columns} />"],
+	["v5-choice-controls-lighter", "<Switch bind:checked />"],
+	["v5-checkbox-group-rows", "<CheckboxGroup {options} />"],
+	["v5-account-menu-panel", '<AccountMenu name="Ana" />'],
+	["v5-crash-boundary", "<AppShellLayout {modules}>"],
+	["v5-more-sheet-search", "<NavMoreSheet />"],
+	["v5-pane-headings", "<Drawer open>"],
+	["v5-paragraph-inherits", "<p>Text</p>"],
+	["v5-code-font", "<kbd>K</kbd>"],
+	["v5-progress-fill", "<Progress value={1} />"],
+	["v5-section-title", '<Section title="Members">'],
+	["v5-calm-look-neutral", 'const theme = { look: "calm" };'],
+	["v5-contrast-preference", '<Surface material="glass">'],
+	["v5-server-errors-logged", "export const handleError = createErrorHandler();"],
+	["v5-error-id-shown", "<ErrorPage status={500} />"],
+	["v5-toast-look", 'toast.success("Saved");'],
+	["v5-toaster-second", "<Toaster />"],
+	["v5-chat-thread-list", "<ChatThreadList {threads} />"],
+	["v5-press-motion", '<Tabs value="a">'],
+	["v5-layout-at-load", "<ResizablePanels sizes={[30, 70]}>"],
+	["v5-phone-layout", '<PageShell title="A">'],
+	["v5-overlay-fade-out", "<Dialog open>"],
+	["v5-status-contrast", 'colors: { success: "#0a0" }'],
+	["v5-docs-search", "<DocsShell {nav}>"],
+	["v5-no-borrowed-brand", "<AuthLayout>"],
+	["v5-chart-without-name", "<LineChart {data} />"],
+	["v5-list-retry", "<VirtualList {items} />"],
+	["v5-form-schemas", "const form = useForm({ schema });"],
+	["v5-email-blocks", "<EmailBuilder bind:blocks />"],
+	["v5-release-required-update", "releaseWatch({ url });"],
+	["v5-date-separators", "<TimeField />"],
+	["v5-sparkline-height", "<Sparkline data={[1]} />"],
+];
+
+// A minor's behaviour changes are the entries with `since`: a changeset that announces one cannot ship without it.
+describe("behaviour changes of a minor", () => {
+	const minor = entries.filter((e) => e.since);
+	const ids = new Set(entries.map((e) => e.id));
+	const changeset = (body: string) => `---\n"@codeatlasdev/ui": minor\n---\n\n${body}`;
+
+	it("a changeset that says Behaviour change must cite an entry", () => {
+		for (const line of [
+			"Behaviour change: x.",
+			"Behaviour: x.",
+			"Behavior change: x.",
+			"**Behaviour change**: x.",
+		])
+			expect(checkChangeset(changeset(line), ids)).toContain("Migration:");
+		expect(checkChangeset(changeset("Behaviour change: x.\n\nMigration: v5-nope"), ids)).toContain(
+			"v5-nope"
+		);
+		expect(
+			checkChangeset(changeset(`Behaviour change: x.\n\nMigration: ${minor[0]?.id}`), ids)
+		).toBeUndefined();
+	});
+
+	it("puts the date fields first", () => {
+		expect(minor[0]?.id).toBe("v5-date-fields-chosen-locale");
+	});
+
+	it("finds the code each entry is about", () => {
+		for (const [id, code] of SAMPLES) {
+			const entry = minor.find((e) => e.id === id);
+			expect([id, new RegExp(entry?.detect ?? "$^").test(code)]).toEqual([id, true]);
+		}
+		expect(
+			minor
+				.filter((e) => e.detect)
+				.map((e) => e.id)
+				.sort()
+		).toEqual(SAMPLES.map(([id]) => id).sort());
+	});
+
+	it("get_migration and migrate list them for the minor, not twice for the major", () => {
+		const release = minorBehaviour(all, "5.2.0");
+		expect(release.newest).toBe("5.3.0");
+		expect(release.behaviour["5.3.0"]?.[0]?.title).toStartWith("v5-date-fields-chosen-locale");
+		expect(
+			migrationsBetween(4, 5, all)
+				.flatMap((m) => m.entries)
+				.filter((e) => e.since)
+		).toEqual([]);
 	});
 });

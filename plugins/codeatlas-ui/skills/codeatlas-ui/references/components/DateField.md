@@ -15,7 +15,7 @@ The installed package outranks this file: `get_component("DateField")` (MCP) ans
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
-| `locale?` | `string` |  | Default: the active locale (`I18nProvider`, else `setLocale`), English until one is chosen. |
+| `locale?` | `string` |  | Default: the app's locale (`I18nProvider`, else `setLocale`); `pt-BR` while none was chosen. |
 | `size?` | `'sm' \| 'md'` | `'md'` |  |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
 | `class?` | `string` | `''` |  |

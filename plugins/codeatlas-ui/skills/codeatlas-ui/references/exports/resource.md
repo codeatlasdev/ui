@@ -7,7 +7,7 @@ Functions, stores, constants and types this import path exports besides componen
 
 `import { createResource } from "@codeatlasdev/ui/resource"`
 
-One async load as state. `load` receives an `AbortSignal` (pass it to `fetch`).
+One async load as state. `load` receives an `AbortSignal` (pass it to `fetch`).   const invoices = createResource((signal) => fetch("/api/invoices", { signal }).then((r) => r.json()));   <Boundary resource={invoices} shape="list:5">…</Boundary>
 
 ```ts
 function createResource<T>(load: (signal: AbortSignal) => Promise<T>, options?: ResourceOptions<T>): Resource<T>
@@ -35,4 +35,4 @@ class Resource<T>
 |---|---|---|
 | `isEmpty?` | `boolean \| ((data: T) => boolean)` | What counts as empty. Default: an empty array, `Set` or `Map`. A function decides for any shape (`(page) => page.items.length === 0`); `false` never reports `empty`. |
 | `immediate?` | `boolean` | Start loading when the resource is created (in the browser only). `false` waits for `reload()`. @default true |
-| `refresh?` | `Refresh<T>` | Loads again on a timer: `every(5000)` from `@codeatlasdev/ui/resource/refresh`. |
+| `refresh?` | `Refresh<T>` | Loads again on a timer: `every(5000)` from `@codeatlasdev/ui/resource/refresh`. With it, a failed load keeps the data on screen (`stale`) instead of `state: "error"`. |

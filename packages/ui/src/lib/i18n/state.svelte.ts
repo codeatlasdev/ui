@@ -1,16 +1,7 @@
 // ─── i18n — built-in UI strings (reactive layer) ─────────────────────────────
 //
-// Two ways to pick the language, one lookup shape (`t().<group>.<key>`):
-//
-//   // SSR-safe: request-scoped, set once in the root layout.
-//   <I18nProvider locale={data.locale}>…</I18nProvider>
-//
-//   // Client-only apps (SPA, islands): one module-level locale shared by every island.
-//   setLocale('pt-BR');
-//
-// Locales are open (`Locale = string`). `en` and `pt-BR` are built in; register any other with
-// `registerLocale('es', { … })`. Only the keys you translate are required, the rest fall back to
-// English. Explicit component props always win over the catalog.
+// `<I18nProvider locale={…}>` (SSR-safe) or `setLocale("pt-BR")` (client only), one lookup shape: `t().<group>.<key>`.
+// `en` and `pt-BR` are built in; register any other with `registerLocale`. Component props win over the catalog.
 
 import { getContext, hasContext, setContext } from "svelte";
 import { devWarn } from "../utils/dev-warn.js";
@@ -28,7 +19,8 @@ export { defineGroup, getGroup, getLocales, registerLocale } from "./catalog.js"
 
 // ─── Client-global locale (SPA / islands) ────────────────────────────────────
 
-let current = $state<Locale>("en");
+/** `""` until `setLocale`: English words, and the date fields keep `pt-BR` (`useChosenLocale`). */
+let current = $state<Locale>("");
 let overrides = $state.raw<MessagesOverride | undefined>(undefined);
 
 const isServer = typeof window === "undefined";
@@ -55,7 +47,7 @@ export function setLocale(next: Locale, override?: MessagesOverride): void {
 /** Reactive client locale (see `setLocale`). Inside an `I18nProvider` use `useLocale()`. */
 export const locale = {
 	get value(): Locale {
-		return current;
+		return current ? current : "en";
 	},
 };
 
@@ -82,6 +74,12 @@ export function provideI18n(get: () => { locale: Locale; messages?: MessagesOver
 
 /** Active locale for the component being initialised (provider first, client-global otherwise). */
 export function useLocale(): () => Locale {
+	const scope = hasContext(KEY) ? getContext<I18nScope>(KEY) : undefined;
+	return () => (scope ? scope.locale : current || "en");
+}
+
+/** The locale the app chose (`I18nProvider`, `setLocale`); `""` while it chose none. */
+export function useChosenLocale(): () => Locale {
 	const scope = hasContext(KEY) ? getContext<I18nScope>(KEY) : undefined;
 	return () => (scope ? scope.locale : current);
 }

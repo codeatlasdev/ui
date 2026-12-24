@@ -21,9 +21,9 @@
   interface Props extends Omit<ComponentProps<typeof Surface>, 'as' | 'children'> {
     /** A muted line under the title. */
     description?: string | Snippet;
-    /** With `onclick` and no `href` the card is a button: named by `title`, so keep controls out of it. */
     onclick?: (event: MouseEvent) => void;
-    /** With `onclick`: the button cannot be pressed. */
+    /** With `onclick` and no `href`: a `<button>` named by `title`, so keep controls out of it. */
+    pressable?: boolean;
     disabled?: boolean;
     /** Renders the card as a link (an `<a>`, interactive). */
     href?: string;
@@ -65,6 +65,7 @@
     title,
     description,
     onclick,
+    pressable = false,
     disabled = false,
     headingLevel,
     headerActions,
@@ -97,13 +98,13 @@
   );
 
   const uid = $props.id();
-  const press = $derived(!href && !!onclick);
+  const press = $derived(!href && pressable && !!onclick);
   const cls = $derived(
     ['ca-card', flush ? 'ca-card--flush' : '', full ? 'ca-card--full' : '', className]
       .filter(Boolean)
       .join(' ')
   );
-  // A plain click on an internal card link goes to the app's router (`setRouter`), after the caller's own onclick.
+  // An internal link goes to the app's router (`setRouter`) after the caller's onclick.
   const link = $derived(
     href
       ? { href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(onclick) }
@@ -142,7 +143,6 @@
       actions={headerActions}
     />
   {/if}
-  <!-- A button's content is not read on its own: without a description, the body describes it. -->
   {#if press && title && !description}
     <span class="ca-x-card-body" id="{uid}-body">{@render children?.()}</span>
   {:else}

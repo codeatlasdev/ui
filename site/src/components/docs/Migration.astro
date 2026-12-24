@@ -12,17 +12,20 @@ interface Entry {
 	replacement: string;
 	codemod: "yes" | "partial" | "no";
 	note: string;
+	since?: string;
 }
 interface Props {
 	major: number;
+	/** A minor of that major: only its entries. Absent: the major itself. */
+	since?: string;
 }
-const { major } = Astro.props;
+const { major, since } = Astro.props;
 const files = import.meta.glob<{ default: { entries: Entry[] } }>("../../../../packages/ui/migrations/*.json", {
 	eager: true,
 });
 const file = files[`../../../../packages/ui/migrations/${major}.json`];
 if (!file) throw new Error(`Migration: no packages/ui/migrations/${major}.json`);
-const entries = file.default.entries;
+const entries = file.default.entries.filter((e) => e.since === since);
 const CODEMOD = { yes: "rewritten", partial: "partly rewritten", no: "by hand" } as const;
 ---
 <SimpleTable responsive="cards">

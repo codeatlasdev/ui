@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { CalendarDate, Time } from "@internationalized/date";
 import { flushSync } from "svelte";
 import { click, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
@@ -58,11 +58,40 @@ const cases = [
 	],
 ] as const;
 
+// Upgrade safety: an app that never chose a language keeps what 5.2 wrote, pt-BR dates and Monday, and English words.
+describe("an app that chose no locale", () => {
+	afterEach(() => setLocale(""));
+	beforeEach(() => setLocale(""));
+
+	for (const [name, component, props, read, , pt] of cases) {
+		it(`${name}: pt-BR`, () => {
+			expect(read(render(component as never, props as never).container)).toMatch(pt);
+		});
+	}
+
+	it("keeps the English names of the segments and starts the week on Monday", () => {
+		const { container } = render(DateField, { label: "D", value: march });
+		expect(
+			[...container.querySelectorAll('[role="spinbutton"]')].map((s) =>
+				s.getAttribute("aria-label")
+			)
+		).toEqual(["day, ", "month, ", "year, "]);
+		const cal = render(Calendar, { value: march } as never).container;
+		expect(cal.querySelector(".ca-cal__head-cell")?.textContent).toStartWith("seg");
+	});
+
+	it('follows the locale\'s week with weekStartsOn="locale"', () => {
+		const { container } = render(Calendar, { value: march, weekStartsOn: "locale" } as never);
+		expect(container.querySelector(".ca-cal__head-cell")?.textContent).toStartWith("dom");
+	});
+});
+
 describe("date components follow the active locale", () => {
 	afterEach(() => setLocale("en"));
 
 	for (const [name, component, props, read, en, pt] of cases) {
-		it(`${name}: English by default, follows setLocale, the prop wins`, () => {
+		it(`${name}: follows setLocale, the prop wins`, () => {
+			setLocale("en");
 			const { container } = render(component as never, props as never);
 			expect(read(container)).toMatch(en);
 			setLocale("pt-BR");
@@ -74,6 +103,7 @@ describe("date components follow the active locale", () => {
 	}
 
 	it("an empty field orders its placeholders like the locale", () => {
+		setLocale("en");
 		const { container } = render(DateField, { label: "D" } as never);
 		expect(segments(container)).toBe("mm dd yyyy");
 		setLocale("pt-BR");
@@ -112,13 +142,14 @@ describe("the first day of the week", () => {
 		["de", "Mo"],
 		["fr", "lun."],
 	] as const) {
-		it(`is the one of ${locale}`, () => {
-			expect(first(render(Calendar, { locale, value: march }).container)).toStartWith(day);
+		it(`is the one of ${locale} with "locale"`, () => {
+			const props = { locale, value: march, weekStartsOn: "locale" } as never;
+			expect(first(render(Calendar, props).container)).toStartWith(day);
 		});
 	}
 
-	it("is the prop's when given", () => {
-		const { container } = render(Calendar, { locale: "en-US", value: march, weekStartsOn: 1 });
+	it("is Monday without weekStartsOn, whatever the locale", () => {
+		const { container } = render(Calendar, { locale: "en-US", value: march });
 		expect(first(container)).toBe("Mon");
 	});
 
@@ -128,7 +159,8 @@ describe("the first day of the week", () => {
 		["DateRangePicker", DateRangePicker, { label: "D", value: { start: march, end: march } }],
 	] as const) {
 		it(`follows the locale in ${name}`, async () => {
-			const screen = render(component as never, props as never);
+			const screen = render(component as never, { ...props, weekStartsOn: "locale" } as never);
+			setLocale("en");
 			const open = screen.container.querySelector<HTMLElement>("button");
 			if (name !== "RangeCalendar" && open) await click(open);
 			const cell = await until(() => document.querySelector(".ca-cal__head-cell"));
@@ -142,7 +174,7 @@ describe("segment names", () => {
 	const names = (root: ParentNode) =>
 		[...root.querySelectorAll('[role="spinbutton"]')].map((s) => s.getAttribute("aria-label"));
 
-	it("are in the language of the field", () => {
+	it("are in the language of the app", () => {
 		setLocale("pt-BR");
 		const date = render(DateField, { label: "D", value: march });
 		expect(names(date.container)).toEqual(["dia, ", "mês, ", "ano, "]);

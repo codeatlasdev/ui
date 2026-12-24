@@ -77,10 +77,10 @@ Material, elevation, tone and variant still decide the paint; these replace one 
 
 ```svelte
 <Card title="Notifications" description="Who is told, and when" headingLevel={2}>…</Card>
-<Card title="Blank" onclick={create}>Start from an empty page</Card>
+<Card title="Blank" pressable onclick={create}>Start from an empty page</Card>
 ```
 
-`description` is a muted line under the title. With `onclick` and no `href` the card is a `<button>` named by its title (`disabled` works); keep other controls out of it. ## The same header without a card
+`description` is a muted line under the title. With `pressable`, `onclick` and no `href` the card is a `<button>` named by its title (`disabled` works); keep other controls out of it. ## The same header without a card
 
 ```svelte
 <Section title="Members" description="People with access" count={members.length}>

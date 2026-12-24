@@ -18,6 +18,7 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 	mkdirSync(join(cli, "bin"), { recursive: true });
 	cpSync(join(pkgRoot, "src/cli"), join(cli, "src/cli"), { recursive: true });
 	// `doctor` and `tokens import` read the i18n catalog and the palette math; the bundle inlines them.
+	cpSync(join(pkgRoot, "migrations"), join(cli, "migrations"), { recursive: true });
 	cpSync(join(pkgRoot, "src/lib/i18n"), join(cli, "src/lib/i18n"), { recursive: true });
 	cpSync(join(pkgRoot, "src/lib/utils"), join(cli, "src/lib/utils"), { recursive: true });
 	// `lint` reads the breakpoint scale from the same file the components do.

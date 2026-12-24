@@ -2,4 +2,4 @@
 "@codeatlasdev/ui": minor
 ---
 
-`Dialog mobile="sheet"` closes with a drag down, and `Drawer` has `mobile="sheet"`. `swipeToDismiss={false}` turns the drag off. `Dialog` also has `size="full"`.
+`Dialog` and `Drawer` with `mobile="sheet"` close with a drag down when you pass `swipeToDismiss` (`Drawer`: on by default with the new `mobile="sheet"`). `Dialog` also has `size="full"`.

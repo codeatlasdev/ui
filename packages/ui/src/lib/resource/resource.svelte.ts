@@ -1,5 +1,4 @@
-// `createResource`: one async load as state. A reload in flight is aborted and its answer dropped, even if the
-// loader ignored the signal, so the latest call always wins. Pair it with `<Boundary>`, which draws every state.
+// `createResource`: one async load as state; the latest call always wins. `<Boundary>` draws every state.
 
 import { untrack } from "svelte";
 import { emptyCollection, isCollection, type ResourceOptions } from "./resource-options.js";
@@ -16,16 +15,18 @@ export class Resource<T> {
 	#controller: AbortController | undefined;
 	readonly #load: (signal: AbortSignal) => Promise<T>;
 	readonly #isEmpty: ResourceOptions<T>["isEmpty"];
+	readonly #keep: ResourceOptions<T>["refresh"];
 
 	constructor(load: (signal: AbortSignal) => Promise<T>, options: ResourceOptions<T> = {}) {
 		this.#load = load;
 		this.#isEmpty = options.isEmpty;
+		this.#keep = options.refresh;
 		if (options.immediate ?? true) {
 			// The server paints the loading state; the load starts in the browser.
 			this.#state = "loading";
 			if (typeof window !== "undefined") void this.reload();
 		}
-		options.refresh?.(this);
+		this.#keep?.(this);
 	}
 
 	/** `idle` before the first `reload()`; `loading` while a load is in flight; then `ready`, `empty` or `error`. */
@@ -33,12 +34,12 @@ export class Resource<T> {
 		return this.#state;
 	}
 
-	/** The last successful answer. It stays while a reload is in flight, and when one fails (`stale`). */
+	/** The last successful answer. It stays while a reload is in flight; a failure drops it unless `refresh`. */
 	get data(): T | undefined {
 		return this.#data;
 	}
 
-	/** Why the last load failed, until one succeeds (a reload does not clear it). With `data`, `state` stays `ready` or `empty`. */
+	/** Why the last load failed. With `refresh` it stays until a load succeeds, and `data` with it. */
 	get error(): unknown {
 		return this.#error;
 	}
@@ -61,9 +62,8 @@ export class Resource<T> {
 	/** The data counts as empty (`isEmpty`). */
 	get empty(): boolean {
 		const d = this.#data;
-		if (d === undefined) return false;
 		const f = this.#isEmpty;
-		return f === false ? false : typeof f === "function" ? f(d) : emptyCollection(d);
+		return d !== undefined && f !== false && (typeof f === "function" ? f(d) : emptyCollection(d));
 	}
 
 	/** The resource holds a collection (an array, `Set`, `Map`, or `isEmpty` was given): it needs an `empty` state. */
@@ -83,9 +83,8 @@ export class Resource<T> {
 			const controller = new AbortController();
 			this.#controller = controller;
 			const run = ++this.#run;
-			// The last error stays until an answer: the "not updated" note does not blink.
+			if (!this.#keep) this.#error = undefined; // kept: the "not updated" note does not blink
 			if (!quiet) this.#state = "loading";
-			// The executor turns a loader that throws into a rejection.
 			return new Promise<T>((resolve) => resolve(this.#load(controller.signal))).then(
 				(data) => {
 					if (run !== this.#run) return;
@@ -97,7 +96,8 @@ export class Resource<T> {
 				(error: unknown) => {
 					if (run !== this.#run) return;
 					this.#error = error;
-					this.#state = this.#data === undefined ? "error" : this.empty ? "empty" : "ready";
+					this.#keep || (this.#data = undefined);
+					this.#state = !this.loaded ? "error" : this.empty ? "empty" : "ready";
 				}
 			);
 		});
@@ -106,7 +106,6 @@ export class Resource<T> {
 
 /**
  * One async load as state. `load` receives an `AbortSignal` (pass it to `fetch`).
- *
  *   const invoices = createResource((signal) => fetch("/api/invoices", { signal }).then((r) => r.json()));
  *   <Boundary resource={invoices} shape="list:5">…</Boundary>
  */

@@ -3,7 +3,7 @@ import { defineGroup } from "../catalog.js";
 export const accountMenu = defineGroup("accountMenu", {
 	en: {
 		/** Name of the avatar button that opens the account menu; `name` is the person. */
-		trigger: (name: string) => `Account of ${name}`,
+		trigger: (name: string) => `Account menu, ${name}`,
 		status: "Status",
 		online: "Online",
 		away: "Away",
@@ -26,7 +26,7 @@ export const accountMenu = defineGroup("accountMenu", {
 		confirmDescription: "You will need to sign in again to use the app.",
 	},
 	"pt-BR": {
-		trigger: (name) => `Conta de ${name}`,
+		trigger: (name) => `Menu da conta, ${name}`,
 		status: "Status",
 		online: "Disponível",
 		away: "Ausente",

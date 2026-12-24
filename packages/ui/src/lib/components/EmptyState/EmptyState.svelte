@@ -17,7 +17,7 @@
      * A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`,
      * `chat`, `chart`, `file`, `error`, `offline`, `permission`) or a snippet of your own. It is
      * decorative (the title and description carry the message) unless `sceneLabel` is set. A `size="row"`
-     * has no room for it and keeps the icon. Left unset, a theme with `look: "soft"` or `"calm"` draws the
+     * has no room for it and keeps the icon. Left unset, a theme with `look: "soft"` draws the
      * generic `inbox` scene at the default size (not with `bare`); `scene={false}` keeps the icon.
      */
     scene?:       EmptySceneName | Snippet | false;

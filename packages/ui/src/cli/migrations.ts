@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { BehaviourEntry } from "./behaviour-changes.ts";
 
 export type MigrationKind = "rename" | "removed" | "behavior";
 /** `yes`: `migrate` rewrites it. `partial`: it rewrites what it can and reports the rest. `no`: a person does it. */
@@ -16,6 +17,8 @@ export interface MigrationEntry {
 	/** `v<major>-<slug>`, the handle used in dev warnings, changesets and reports. */
 	id: string;
 	kind: MigrationKind;
+	/** The minor of this major that changed it, e.g. `5.3.0`. Absent: the major itself. */
+	since?: string;
 	/** Changeset hashes (as printed in CHANGELOG.md) this entry documents. */
 	changesets: string[];
 	/** What to look for in your code (before). */
@@ -63,13 +66,44 @@ export function loadMigrations(): MigrationFile[] {
 	throw new Error("migrations not found (migrations/*.json or dist/migrations.json)");
 }
 
+/** The registry without the entries of minors (`since`): those are answered with the behaviour changes. */
+export const ofMajors = (files: MigrationFile[] = loadMigrations()): MigrationFile[] =>
+	files.map((m) => ({ ...m, entries: m.entries.filter((e) => !e.since) }));
+
 /** The majors a project crosses going from major `from` to major `to`: (from, to]. */
 export function migrationsBetween(
 	from: number,
 	to: number,
 	files: MigrationFile[] = loadMigrations()
 ): MigrationFile[] {
-	return files.filter((m) => m.major > from && m.major <= to);
+	return files
+		.filter((m) => m.major > from && m.major <= to)
+		.map((m) => ({ ...m, entries: m.entries.filter((e) => !e.since) }));
+}
+
+/**
+ * The entries with `since`, in the shape of the release pages' `behaviour`, which `migrate` and `get_migration` answer
+ * a minor from; `newest` is the latest version they and `released` name.
+ */
+export function minorBehaviour(
+	files: readonly MigrationFile[],
+	released: string | undefined,
+	behaviour: Readonly<Record<string, readonly BehaviourEntry[]>> = {}
+) {
+	const out: Record<string, BehaviourEntry[]> = {};
+	for (const e of files.flatMap((m) => m.entries)) {
+		if (!e.since) continue;
+		out[e.since] ??= [...(behaviour[e.since] ?? [])];
+		out[e.since]?.push({
+			title: `${e.id}: ${e.note.replace(/\.$/, "")}`,
+			fix: e.replacement,
+			...(e.detect && { detect: e.detect }),
+		});
+	}
+	const newest = [released ?? "0", ...Object.keys(out)].sort((a, b) =>
+		b.localeCompare(a, undefined, { numeric: true })
+	)[0] as string;
+	return { behaviour: { ...behaviour, ...out }, newest };
 }
 
 const KIND_LABEL: Record<MigrationKind, string> = {
@@ -95,74 +129,11 @@ export function migrationMarkdown(files: MigrationFile[]): string {
 				"",
 				`- **Before** (${KIND_LABEL[e.kind]}): ${e.selector}`,
 				`- **After**: ${e.replacement}`,
+				...(e.since ? [`- **Since**: ${e.since}`] : []),
 				`- **migrate**: ${e.codemod}${e.codemodId ? ` (\`${e.codemodId}\`)` : ""}`,
 				`- **Why / notes**: ${e.note}`,
 				""
 			);
 	}
 	return `${out.join("\n").trimEnd()}\n`;
-}
-
-/** A whole line `Migration: v3-grid-columns[, v3-row-to-flex]`: prose that merely starts with "Migration:" is not a citation. */
-const MARKER = /^\s*Migration:\s*(v\d+-[a-z0-9-]+(?:\s*,\s*v\d+-[a-z0-9-]+)*)\s*$/gm;
-
-/** Migration ids a text cites with `Migration: id[, id]` lines. */
-function cited(text: string): string[] {
-	return [...text.matchAll(MARKER)].flatMap((m) => m[1].split(/\s*,\s*/));
-}
-
-/** A `major` changeset must cite existing migration ids; returns the problem, or undefined. */
-export function checkChangeset(source: string, ids: Set<string>): string | undefined {
-	const front = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
-	if (!/@codeatlasdev\/ui"?:\s*major/.test(front)) return undefined;
-	const used = cited(source);
-	if (!used.length)
-		return "a major changeset needs a `Migration: <id>` line naming an entry of migrations/<major>.json";
-	const unknown = used.filter((id) => !ids.has(id));
-	return unknown.length ? `unknown migration id: ${unknown.join(", ")}` : undefined;
-}
-
-/**
- * Every bullet under a `### Major Changes` heading of CHANGELOG.md is covered, either by a registry
- * entry listing its changeset hash or by a `Migration: id` line. Returns one message per gap.
- */
-export function checkChangelog(changelog: string, files: MigrationFile[]): string[] {
-	const ids = new Set(files.flatMap((m) => m.entries.map((e) => e.id)));
-	const known = new Set(files.flatMap((m) => m.entries.flatMap((e) => e.changesets)));
-	const problems: string[] = [];
-	let version = "";
-	let major = false;
-	let bullet: { hash: string; text: string } | undefined;
-	const flush = () => {
-		if (!bullet) return;
-		const used = cited(bullet.text);
-		const unknown = used.filter((id) => !ids.has(id));
-		if (unknown.length) problems.push(`${version}: unknown migration id ${unknown.join(", ")}`);
-		else if (!used.length && !known.has(bullet.hash))
-			problems.push(`${version}: major change without a Migration id (${bullet.hash})`);
-		bullet = undefined;
-	};
-	for (const line of changelog.split("\n")) {
-		const v = line.match(/^## (\S+)/);
-		if (v) {
-			flush();
-			version = v[1];
-			major = false;
-			continue;
-		}
-		const h = line.match(/^### (.+)/);
-		if (h) {
-			flush();
-			major = h[1] === "Major Changes";
-			continue;
-		}
-		if (!major) continue;
-		const b = line.match(/^- ([0-9a-f]{7}): /);
-		if (b) {
-			flush();
-			bullet = { hash: b[1], text: line };
-		} else if (bullet) bullet.text += `\n${line}`;
-	}
-	flush();
-	return problems;
 }

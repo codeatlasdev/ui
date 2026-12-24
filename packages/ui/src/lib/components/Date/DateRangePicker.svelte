@@ -1,5 +1,6 @@
 <script lang="ts" generics="V extends DateInput = DateValue">
-  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { useDateLocale } from '../../i18n/date-locale.svelte.js';
+  import { useMessages } from '../../i18n/state.svelte.js';
   import { calendar } from '../../i18n/groups/calendar.js';
   import { dateRangePicker } from '../../i18n/groups/dateRangePicker.js';
   import { CalendarRange } from '@lucide/svelte';
@@ -82,9 +83,8 @@
     class: className = '',
     ...rest
   }: Props = $props();
-  const activeLocale = useLocale();
-  const locale = $derived(localeProp ?? activeLocale());
-
+  const dateLocale = useDateLocale(() => localeProp);
+  const locale = $derived(dateLocale());
   const id = uid('drp');
   let wrap = $state<HTMLElement | null>(null);
   let triggerEl = $state<HTMLElement | null>(null);

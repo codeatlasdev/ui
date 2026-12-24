@@ -1,5 +1,7 @@
 // What `useForm` accepts as a `schema`, and how each kind is asked for its errors (split from use-form.svelte.ts).
 
+import { devWarn } from "./dev-warn.js";
+
 type Key = PropertyKey | { key: PropertyKey };
 
 interface Issue {
@@ -28,7 +30,13 @@ export interface SchemaErrors<K extends string> {
 	form?: string;
 }
 
-/** The issues of a schema object; it throws rather than validate nothing (#2844). */
+/** A schema that validates nothing is said out loud; 6.0 throws. A throw here would break a form that submits. */
+function unvalidated(why: string): readonly Issue[] {
+	devWarn("form-schema", `useForm: ${why} Nothing is validated.`);
+	return [];
+}
+
+/** The issues of a schema object. */
 function issuesOf(schema: object, data: unknown): readonly Issue[] {
 	if ("~standard" in schema) {
 		const result = (schema as StandardSchema)["~standard"].validate(data) as {
@@ -38,7 +46,7 @@ function issuesOf(schema: object, data: unknown): readonly Issue[] {
 		if (typeof result.then === "function") {
 			// The answer is dropped; its rejection must not surface as unhandled.
 			void (result as unknown as Promise<unknown>).catch(() => {});
-			throw new Error("useForm: the schema is async, which `validate()` cannot wait for.");
+			return unvalidated("the schema is async, which `validate()` cannot wait for.");
 		}
 		return result.issues ?? [];
 	}
@@ -46,8 +54,8 @@ function issuesOf(schema: object, data: unknown): readonly Issue[] {
 		const result = (schema as SafeParseSchema).safeParse(data);
 		return result.success ? [] : (result.error?.issues ?? [{ message: "Invalid" }]);
 	}
-	throw new Error(
-		"useForm: unknown schema. Pass a function, or a Standard Schema (Zod 3.24+, Valibot 1, ArkType)."
+	return unvalidated(
+		"unknown schema. Pass a function, or a Standard Schema (Zod 3.24+, Valibot 1, ArkType)."
 	);
 }
 

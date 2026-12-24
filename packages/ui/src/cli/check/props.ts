@@ -129,7 +129,8 @@ export function checkProps(
 				"unknown-prop",
 				a.start,
 				`\`${component.name}\` \`${a.name}\` does not take ${bad.what}`,
-				bad.fix
+				bad.fix,
+				true
 			);
 	}
 	for (const child of node.fragment?.nodes ?? []) {

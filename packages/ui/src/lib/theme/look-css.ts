@@ -14,11 +14,10 @@ const LAYERS =
 	"@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components, ca.look;";
 
 /** The menu row under the keyboard: the selected fill and a 3:1 edge instead of a solid block in the ring colour. */
-/** A page-size `EmptyState` draws its scene in place of the icon (#2826). */
+/** A page-size `EmptyState` draws its scene in place of the icon (#2826); `calm` existed before and keeps the icon. */
 const SCENE = { "--ca-empty-auto-scene": "block", "--ca-empty-auto-icon": "none" };
 
 const CALM = {
-	...SCENE,
 	"--ca-calm": "100%",
 	"--ca-highlight-bg": "var(--ca-action-selected)",
 	"--ca-highlight-fg": "var(--ca-text-primary)",

@@ -6,7 +6,14 @@ import { nearest } from "./nearest.ts";
 import { useAt } from "./token-kinds.ts";
 
 /** A finding at an offset of the file: the rule id, what was measured and the fix. */
-export type Report = (rule: string, offset: number, measured: string, fix: string) => void;
+/** `later`: a finding this minor added to a rule that already failed: it reports and does not (`later-rules.ts`). */
+export type Report = (
+	rule: string,
+	offset: number,
+	measured: string,
+	fix: string,
+	later?: true
+) => void;
 
 /**
  * `--ca-x:` (CSS, a `style` attribute), `"--ca-x":` (a token map) or Svelte's `style:--ca-x={…}`: a name the app

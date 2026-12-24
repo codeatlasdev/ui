@@ -2,6 +2,8 @@
 "@codeatlasdev/ui": minor
 ---
 
-`Calendar`, `RangeCalendar`, `DatePicker`, `DateRangePicker`, `DateField`, `MonthPicker`, `TimeField` and `TimePicker` now use the active locale, like their labels. The default is English (month/day/year, 12-hour clock), no longer `pt-BR`.
+`Calendar`, `RangeCalendar`, `DatePicker`, `DateRangePicker`, `DateField`, `MonthPicker`, `TimeField` and `TimePicker` follow the locale the app chose (`setLocale`, `I18nProvider`), like their labels. An app that chose none keeps `pt-BR` dates; 6.0 reads the active locale. A `locale` prop on a component still wins.
 
-**If your app showed Portuguese dates without choosing a locale, choose one now:** `setLocale("pt-BR")` in a client-only app, or `<I18nProvider locale="pt-BR">` around the app when it renders on the server. A `locale` prop on a component still wins.
+Behaviour change: an app whose chosen language is not `pt-BR` now reads its dates and times in that language.
+
+Migration: v5-date-fields-chosen-locale

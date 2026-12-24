@@ -56,7 +56,8 @@ export function astroStyleFindings(root: string, files: string[]): Finding[] {
 		if (components && !styled && !unknown)
 			out.push({
 				id: "astro-global-css",
-				level: "error",
+				// An error in 6.0: a `doctor` that passed must not fail on a minor.
+				level: "warn",
 				message: `this page renders library components without ${GLOBAL}, so it has no style`,
 				fix: `add import "${GLOBAL}" to the frontmatter of the layout this page uses, or of the page`,
 				file,

@@ -21,7 +21,7 @@ export function reporter(file: string, src: string, off: readonly string[] = [])
 	};
 	const lines = src.split("\n");
 	const out: CheckFinding[] = [];
-	const report: Report = (rule, offset, measured, fix) => {
+	const report: Report = (rule, offset, measured, fix, later) => {
 		const r = getRule(rule);
 		if (!r || off.includes(rule)) return;
 		const source = where(offset);
@@ -29,7 +29,7 @@ export function reporter(file: string, src: string, off: readonly string[] = [])
 			[lines[source.line - 1], lines[source.line - 2]].some((l) => l && WORKAROUND_MARKER.test(l))
 		)
 			return;
-		out.push({ ...findingFrom(r, measured, { fix }), source });
+		out.push({ ...findingFrom(r, measured, { fix }), source, ...(later && { later }) });
 	};
 	return { out, report, starts };
 }

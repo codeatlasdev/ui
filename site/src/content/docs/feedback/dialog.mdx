@@ -187,7 +187,7 @@ The same signal is a `layerchange` `CustomEvent` on `document`, with the detail 
 
 ## Sheet on a phone, and full screen
 
-With `mobile="sheet"` the dialog closes with a drag down from anywhere nothing can scroll up, as `Sheet` does. `swipeToDismiss={false}` turns that off. `size="full"` covers the viewport at every width, for an editor with its own header.
+With `mobile="sheet"` and `swipeToDismiss`, the dialog closes with a drag down from anywhere nothing can scroll up, as `Sheet` does. `size="full"` covers the viewport at every width, for an editor with its own header.
 
 ```svelte
 <Dialog bind:open title="New contact" mobile="sheet">…</Dialog>

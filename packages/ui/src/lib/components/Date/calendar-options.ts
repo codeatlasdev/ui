@@ -18,8 +18,8 @@ export interface CalendarProps {
 	disabled: boolean;
 	readonly: boolean;
 	locale: string;
-	/** Unset: the locale's. */
-	weekStartsOn: WeekStart | undefined;
+	/** Unset: Monday, as before 5.3. */
+	weekStartsOn: WeekStart | "locale" | undefined;
 	numberOfMonths: number;
 	/** A popover calendar never fixes the weeks. */
 	fixedWeeks?: boolean;
@@ -52,7 +52,10 @@ export function calendarOptions(props: () => CalendarProps, own: OwnOptions): Ca
 		getDisabled: () => props().disabled,
 		getReadonly: () => props().readonly,
 		getLocale: () => props().locale,
-		getWeekStartsOn: () => props().weekStartsOn ?? weekStartOf(props().locale),
+		getWeekStartsOn: () => {
+			const { weekStartsOn = 1, locale } = props();
+			return weekStartsOn === "locale" ? weekStartOf(locale) : weekStartsOn;
+		},
 		getNumberOfMonths: () => props().numberOfMonths,
 		getFixedWeeks: () => props().fixedWeeks ?? false,
 		getIsDateDisabled: () => props().isDateDisabled,
