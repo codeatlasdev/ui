@@ -80,6 +80,19 @@ describe("a press on the scrim", () => {
 		expect([closed, modal()]).toEqual([1, 1]);
 	});
 
+	// With the keyboard open the press takes the focus from the field before the click: the tap was ignored (#2882).
+	it("closes the layer when the press moves the focus out of a field in it", () => {
+		const dialog = sheet();
+		const field = dialog.appendChild(document.createElement("input"));
+		const modal = layer(dialog, "modal");
+		field.focus();
+		const at = { bubbles: true, clientX: 5, clientY: 5, detail: 1 };
+		dialog.dispatchEvent(new MouseEvent("pointerdown", at));
+		dialog.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+		dialog.dispatchEvent(new MouseEvent("click", at));
+		expect(modal()).toBe(1);
+	});
+
 	// The second tap on the button that opened it lands on the scrim (#2877). The browser counts it: `detail` is 2.
 	it("does not close the layer when it is the second half of a double tap", () => {
 		const dialog = sheet();
