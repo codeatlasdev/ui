@@ -9,7 +9,6 @@
 	"packages/ui/src/lib/components/Date/date.css": 2,
 	"packages/ui/src/lib/components/Date/RangeCalendar.svelte": 1,
 	"packages/ui/src/lib/components/Dialog/dialog.css": 2,
-	"packages/ui/src/lib/components/Drawer/Drawer.svelte": 4,
 	"packages/ui/src/lib/components/DropdownMenu/DropdownMenu.svelte": 1,
 	"packages/ui/src/lib/components/DropdownMenu/DropdownMenuLabel.svelte": 1,
 	"packages/ui/src/lib/components/DropdownMenu/DropdownMenuSub.svelte": 1,

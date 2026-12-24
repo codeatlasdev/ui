@@ -252,6 +252,7 @@ describe("publishing gate", () => {
 				expect(publishedFacets(d.index)).not.toHaveProperty(f);
 			}
 		}
+		expect(index.pending).toEqual([...PENDING_FACETS]);
 		for (const e of index.entries) for (const f of PENDING_FACETS) expect(e).not.toHaveProperty(f);
 		for (const f of PENDING_FACETS) {
 			expect(index.facets).not.toHaveProperty(f);

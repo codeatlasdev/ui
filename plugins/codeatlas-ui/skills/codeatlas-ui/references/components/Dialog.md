@@ -12,12 +12,13 @@ Dialog: second-layer modal.
 | `open?` | `boolean` | `false` | `bind:` |
 | `title?` | `string` |  |  |
 | `description?` | `string` |  |  |
-| `size?` | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'split'` | `'md'` | 'sm' = 400px \| 'md' = 480px (default) \| 'lg' = 600px \| 'xl' = 820px \| 'split' = 1100×720 two-column |
+| `size?` | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'split' \| 'full'` | `'md'` | 'sm' = 400px \| 'md' = 480px (default) \| 'lg' = 600px \| 'xl' = 820px \| 'split' = 1100×720 two-column \| 'full' = the whole viewport (an editor) |
 | `chromeless?` | `boolean` | `false` | Omits header, description and actions; body has no padding. Pass `title` for the accessible name (visually hidden). |
 | `splitColumns?` | `string` |  | Column template of the `size="split"` body (CSS `grid-template-columns`), e.g. `'2fr 3fr'`. Default `'1fr 1fr'`. Sets `--ca-dialog-split-columns`. |
 | `splitSize?` | `{ width?: string; height?: string }` |  | Panel box of `size="split"`, any CSS length: `{ width: 'min(66vw, 80rem)', height: 'min(88svh, 56rem)' }`. Default 1100×720, capped to the viewport. Sets `--ca-dialog-split-width` / `--ca-dialog-split-height`. |
 | `fullscreenBelow?` | `'sm' \| 'md'` |  | Full screen below this breakpoint (`'sm'` = 600px, `'md'` = 900px), any `size`: exactly the viewport (`--ca-vh`), square corners, safe-area padding kept. Focus trap and Escape are unchanged. |
 | `mobile?` | `'dialog' \| 'sheet'` |  | `'sheet'`: below 900px the dialog is drawn as a bottom sheet (full width, `actions` at the end); wider, as usual. CSS only, so a rotation never remounts the form. `size` and `placement` do not apply to the sheet; `fullscreenBelow` wins under its breakpoint. |
+| `swipeToDismiss?` | `boolean` | `true` | `mobile="sheet"` only: a downward drag on the sheet (from anywhere nothing can scroll up) closes it, as on `Sheet`. |
 | `placement?` | `'center' \| 'top'` | `'center'` | `'top'` anchors the panel `--ca-dialog-top-offset` (default `--ca-space-24`) below the top edge, for a palette or quick switcher whose results change height. |
 | `inline?` | `boolean` | `false` | Render inside its container instead of the top layer: `position: absolute` over the nearest positioned ancestor, no scrim over the page, no scroll lock, no focus trap, and Escape closes it only from inside. It takes the tokens of its container, so it follows a `data-preset` or `data-theme-scope` island (a preview frame, an embedded editor). Default false. |
 | `history?` | `boolean` | `true` | Give the layer a browser-history entry under the overlay-history bridge, so Back closes it. Default true. |
@@ -31,13 +32,14 @@ Also accepts: `Omit<HTMLDialogAttributes, 'children' \| 'open' \| 'title' \| 'cl
 
 Forwards other attributes to `<dialog>`.
 
-Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-layer-close` `ca-overlay` `ca-overlay--inline`
+Parts: `ca-dialog` `ca-dialog--chromeless` `ca-dialog--full` `ca-dialog--split` `ca-dialog__actions` `ca-dialog__body` `ca-dialog__description` `ca-dialog__header` `ca-dialog__title` `ca-layer-close` `ca-overlay` `ca-overlay--inline`
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-overlay-in` `ca-overlay-out`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog[data-fullscreen-below='sm']`
+- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog.ca-dialog--full`
+- `--ca-dialog-handle-width`: `36px`, set on `dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before`
 - `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
 - `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
 - `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
@@ -46,12 +48,13 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-dialog-width`: `var(--dialog-max-w, 480px)`, max-width of `dialog.ca-dialog`
 - `--ca-inset-top`: `0px`, max-height of `dialog.ca-dialog[data-mobile='sheet']`
 - `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
+- `--ca-sheet-scrim`: `1`, background of `dialog.ca-overlay[data-moving]::backdrop`
 - `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
 - `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 - `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 - `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 - `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 
-Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
+Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`), `data-swipe`
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`

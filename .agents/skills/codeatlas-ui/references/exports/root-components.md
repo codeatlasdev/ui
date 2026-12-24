@@ -421,7 +421,10 @@ function writeDraft(key: string, text: string): void
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `AccountMenuItem` | `interface AccountMenuItem { label: string; icon?: IconComponent; href?: string; onclick?: () => void; }` | An entry of the account menu (settings, notifications, help). |
+| `AccountMenuContext` | `interface AccountMenuContext { done: (message: string, undo: () => void) => void; }` | What the `context` slot gets: `done` swaps the slot for `message` with an Undo button. |
+| `AccountMenuItem` | `interface AccountMenuItem { label: string; icon?: IconComponent; href?: string; onclick?: () => void; shortcut?: string; }` | An entry of the account menu (settings, notifications, help). |
+| `AccountPanelProps` | `interface AccountPanelProps { name: string; email?: string; role?: string; src?: string; presence?: AccountPresence; headerHref?: string; items?: AccountMenuItem[]; context?: Snippet<[AccountMenuContext]>; theme?: boolean; density?: boolean; onSignOut?: () => void \| Promise<void>; confirmSignOut?: boolean \| "inline"; onNavigate?: (href: string) => void; children?: Snippet; }` |  |
+| `AccountPresence` | `type AccountPresence = "online" \| "away" \| "busy";` |  |
 | `ActionBarItem` | `interface ActionBarItem { id: string; label: string; icon: IconComponent; onclick: () => void; pinned?: boolean; }` | One action of an `ActionBar`: an icon button on the bar, a labelled row in the "More actions" menu. |
 | `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `ActivityStripItem` | `interface ActivityStripItem { label: string; a: number; b?: number; target?: number; future?: boolean; }` |  |
@@ -477,6 +480,7 @@ function writeDraft(key: string, text: string): void
 | `EditableSectionField` | `interface EditableSectionField { key: string; label: string; format?: (value: unknown) => string; }` |  |
 | `ElementTag` | `type ElementTag = keyof SvelteHTMLElements;` | Tags `as` can render: the HTML and SVG elements Svelte knows (`svelte:element`). |
 | `EmptySceneName` | `type EmptySceneName = (typeof EMPTY_SCENES)[number];` |  |
+| `ErrorActionsContext` | `interface ErrorActionsContext { error: unknown; message: string; }` | What a shared error action gets: the error when there is one, and the text the person was shown. |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FieldControlProps` | `interface FieldControlProps { id: string; 'aria-describedby': string \| undefined; 'aria-invalid': 'true' \| undefined; 'aria-required': 'true' \| undefined; }` | What `Field` passes to its control: spread it onto the element that takes the value. |
 | `FileRejection` | `interface Rejected { file: File; reason: RejectReason; limit?: number; }` |  |
@@ -580,6 +584,12 @@ function writeDraft(key: string, text: string): void
 | `VirtualListAlign` | `type VirtualListAlign = "start" \| "center" \| "end" \| "nearest";` | Where `scrollToKey` puts the row: the top edge, the middle, the bottom edge, or the least movement that shows it. |
 | `VirtualListHandle` | `interface VirtualListHandle { scrollToKey( key: string \| number, options?: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean } ): Promise<boolean>; scrollToBottom(options?: { smooth?: boolean }): Promise<void>; isAtBottom(): boolean; }` |  |
 
+### AccountMenuContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `done` | `(message: string, undo: () => void) => void` |  |
+
 ### AccountMenuItem
 
 | Field | Type | Notes |
@@ -588,6 +598,26 @@ function writeDraft(key: string, text: string): void
 | `icon?` | `IconComponent` |  |
 | `href?` | `string` | Where the entry goes. Without `onclick`, a plain click calls `onNavigate(href)`, or the browser navigates when there is no `onNavigate`. |
 | `onclick?` | `() => void` | Runs on pick, instead of navigating. |
+| `shortcut?` | `string` | One key that picks the entry while the panel is open, shown at the end of the row (hidden on touch). |
+
+### AccountPanelProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` |  |
+| `email?` | `string` |  |
+| `role?` | `string` | A line under the name ("Admin"). |
+| `src?` | `string` | Avatar image; the initials of `name` show without it. |
+| `presence?` | `AccountPresence` | Shown on the trigger's name and, in the panel, picked by the person. Bindable. |
+| `headerHref?` | `string` | Makes the identity header a link to the profile. |
+| `items?` | `AccountMenuItem[]` |  |
+| `context?` | `Snippet<[AccountMenuContext]>` | One slot under the header: a one tap action of the app's. |
+| `theme?` | `boolean` | A Light / Dark / System picker bound to the theme store (`colorScheme`). Default true. |
+| `density?` | `boolean` | A Comfortable / Compact picker bound to `density`. |
+| `onSignOut?` | `() => void \| Promise<void>` | Adds a "Sign out" entry that calls this. Without it there is none. |
+| `confirmSignOut?` | `boolean \| "inline"` | Asks before signing out: `true` in a dialog, `'inline'` in the row itself. Default false. |
+| `onNavigate?` | `(href: string) => void` | Routes `href` entries; without it the browser navigates. |
+| `children?` | `Snippet` | Extra rows of the panel, above the theme picker. |
 
 ### ActionBarItem
 
@@ -929,6 +959,13 @@ function writeDraft(key: string, text: string): void
 | `key` | `string` | Key in `values` (and in the patch). |
 | `label` | `string` | Label of the read-only `<dt>`. |
 | `format?` | `(value: unknown) => string` | Text for the read view. Default: the value as a string; arrays join with a comma. |
+
+### ErrorActionsContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `error` | `unknown` |  |
+| `message` | `string` |  |
 
 ### FieldControlProps
 

@@ -53,9 +53,9 @@ const COUNTED: Record<string, (e: IndexEntry) => string[] | undefined> = {
 	component: (e) => e.components,
 };
 
-/** The facets of a demo without the ones still pending review (see `PENDING_FACETS`). */
+/** The facets of a demo without the ones still pending review: `index.json` names those once, at the top (`pending`). */
 export function publishedFacets(index: IndexFacets): Partial<IndexFacets> {
-	const out: Partial<IndexFacets> = { ...index };
+	const { review: _, ...out }: Partial<IndexFacets> = index;
 	for (const f of PENDING_FACETS) delete out[f as keyof IndexFacets];
 	return out;
 }
@@ -144,6 +144,7 @@ function indexJson(entries: readonly IndexEntry[], version: string): string {
 				markdown: `${SITE}/gallery/{id}.md`,
 				reference: apiUrl(API_PATHS.demoSource("{id}")),
 			},
+			pending: PENDING_FACETS,
 			facets: facetCounts(entries),
 		},
 		null,

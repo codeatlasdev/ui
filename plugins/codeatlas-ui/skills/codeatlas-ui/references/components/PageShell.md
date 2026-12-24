@@ -33,6 +33,7 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 | `fit?` | `boolean` | `false` | A composed screen (#1347: home, wizard step, consent): the body fills the visible height, so a child with `flex: 1` takes what is left and the screen fits without scrolling. Content that does not fit grows and scrolls, never clipped. With `scroll={false}` the floor is `--ca-screen-h`. |
 | `density?` | `'comfortable' \| 'compact'` | `'comfortable'` | `compact` (#1044): one header line of at most 48px. The icon is 16px inline (no tile), the title is smaller, the count is plain secondary text, and `description` becomes the title's tooltip and accessible description instead of a visible line. Keep one filled action. |
 | `backHref?` | `string` |  | Renders the standard back link before the title. |
+| `backPlacement?` | `'leading' \| 'above' \| 'below'` | `'leading'` | Where the back link goes: beside the title, on its own line above it, or under the description. |
 | `backLabel?` | `string` |  | Accessible name of the back link. Default: 'Back' (localized). |
 | `onback?` | `(e: MouseEvent) => void` |  | Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over. |
 | `asideStacked?` | `'below' \| 'sheet'` | `'below'` | Where the `aside` goes while there is no room beside the content: under it, or behind a header button, named by `asideLabel`, that opens it in a `Sheet` (a live preview is no use at the end of a form, #2244). |
@@ -44,7 +45,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class' \| 'child
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-mobile-header__trailing` `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__bar` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__filter-count` `ca-page-shell__filters` `ca-page-shell__filters-foot` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__main` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__subtitle` `ca-page-shell__title` `ca-page-shell__title--display` `ca-page-shell__title-menu` `ca-page-shell__tools` `ca-page-shell__top` `ca-shell` `ca-sr-only--shell`
+Parts: `ca-mobile-header__trailing` `ca-page-shell` `ca-page-shell--fit` `ca-page-shell--flow` `ca-page-shell__actions` `ca-page-shell__aside` `ca-page-shell__back` `ca-page-shell__bar` `ca-page-shell__body` `ca-page-shell__count` `ca-page-shell__description` `ca-page-shell__extra` `ca-page-shell__filter-count` `ca-page-shell__filters` `ca-page-shell__filters-foot` `ca-page-shell__frame` `ca-page-shell__header` `ca-page-shell__heading` `ca-page-shell__icon` `ca-page-shell__layout` `ca-page-shell__layout--aside` `ca-page-shell__layout--reading` `ca-page-shell__leading` `ca-page-shell__main` `ca-page-shell__meta` `ca-page-shell__more` `ca-page-shell__status` `ca-page-shell__subtitle` `ca-page-shell__title` `ca-page-shell__title--display` `ca-page-shell__title-menu` `ca-page-shell__tools` `ca-page-shell__top` `ca-shell` `ca-sr-only--shell`
 
 Internal (may change in any release): `ca-x-aside-sheet`
 

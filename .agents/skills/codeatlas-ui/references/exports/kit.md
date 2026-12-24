@@ -129,6 +129,16 @@ Make an app shell behave like a native app instead of a web page: - no browser c
 function nativeFeel(options?: NativeFeelOptions): () => void
 ```
 
+## navigationTransition
+
+`import { navigationTransition } from "@codeatlasdev/ui/kit"`
+
+A view transition for SvelteKit's `onNavigate`, which swaps the page only after its hook resolves: returns that promise, which resolves once the old page is captured, and ends the transition when the navigation completes (#2854).
+
+```ts
+function navigationTransition(nav: { complete: Promise<void> }, options?: ViewTransitionOptions): Promise<void>
+```
+
 ## pendingLink
 
 `import { pendingLink } from "@codeatlasdev/ui/kit"`

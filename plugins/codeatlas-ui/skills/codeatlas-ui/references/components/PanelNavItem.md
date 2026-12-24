@@ -10,9 +10,11 @@ The installed package outranks this file: `get_component("PanelNavItem")` (MCP) 
 | `item` | `NavItem` |  |  |
 | `isActive` | `boolean` |  |  |
 | `href` | `string` |  |  |
-| `grip?` | `boolean` | `false` | Adds the drag grip (the list this row sits in is reorderable). Set by `SectionGroup`/`Panel`. |
+| `grip?` | `boolean` |  | Adds the drag grip (a reorderable list); `gripIcon` draws it, else dots. |
 | `describedby?` | `string` |  | `id` of the node that describes the keyboard drag (`dnd.instructionsId`). |
 | `class?` | `string` | `''` |  |
+
+Snippets: `gripIcon`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 
@@ -27,6 +29,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-calm`: `0%`, box-shadow of `.ca-nav-item--active`
 - `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, box-shadow of `.ca-nav-item--active`
 - `--ca-nav-item-icon-opacity`: `0.65`, opacity of `.ca-nav-item__icon`
+- `--ca-nav-nudge`: `-1`, set on `[dir='rtl'] .ca-nav-item`
 - `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, background of `.ca-nav-item__badge[data-tone='warning']`
 
 Data attributes: `data-tone` (`error` `neutral` `warning`)

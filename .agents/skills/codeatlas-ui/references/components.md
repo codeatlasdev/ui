@@ -107,6 +107,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [CopyText](./components/CopyText.md) | `@codeatlasdev/ui` | CopyText: a value read in a line of text or a table cell, copied with one click: a short link, an id, a key p… |
 | [CornerAssistant](./components/CornerAssistant.md) | `@codeatlasdev/ui` |  |
 | [CountdownRing](./components/CountdownRing.md) | `@codeatlasdev/ui` |  |
+| [CrashBoundary](./components/CrashBoundary.md) | `@codeatlasdev/ui` |  |
 | [DataTable](./components/DataTable.md) | `@codeatlasdev/ui/table` |  |
 | [DataTableColumnHeader](./components/DataTableColumnHeader.md) | `@codeatlasdev/ui/table` |  |
 | [DataTableColumnResize](./components/DataTableColumnResize.md) | `@codeatlasdev/ui/table` |  |
@@ -150,6 +151,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [EmptyScene](./components/EmptyScene.md) | `@codeatlasdev/ui` | EmptyScene: a small line drawing for an empty state, by subject, drawn only with theme tokens (light, dark an… |
 | [EmptyState](./components/EmptyState.md) | `@codeatlasdev/ui` |  |
 | [EnvBanner](./components/EnvBanner.md) | `@codeatlasdev/ui` |  |
+| [ErrorActions](./components/ErrorActions.md) | `@codeatlasdev/ui` | ErrorActions: one place for the extra action of every error screen ("Report problem"). |
 | [ErrorPage](./components/ErrorPage.md) | `@codeatlasdev/ui` |  |
 | [EventCalendar](./components/EventCalendar.md) | `@codeatlasdev/ui/calendar` |  |
 | [ExportMenu](./components/ExportMenu.md) | `@codeatlasdev/ui` |  |
@@ -247,6 +249,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [NotificationBell](./components/NotificationBell.md) | `@codeatlasdev/ui` |  |
 | [NotificationCenter](./components/NotificationCenter.md) | `@codeatlasdev/ui` |  |
 | [NumberField](./components/NumberField.md) | `@codeatlasdev/ui` |  |
+| [OfflinePage](./components/OfflinePage.md) | `@codeatlasdev/ui` | OfflinePage: what the service worker answers with when a navigation fails. |
 | [OnboardingChecklist](./components/OnboardingChecklist.md) | `@codeatlasdev/ui` |  |
 | [OrgChart](./components/OrgChart.md) | `@codeatlasdev/ui` | OrgChart: a hierarchy from a flat list. |
 | [OverlayHistory](./components/OverlayHistory.md) | `@codeatlasdev/ui/kit` |  |

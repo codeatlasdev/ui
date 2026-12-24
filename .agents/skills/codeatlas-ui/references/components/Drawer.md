@@ -14,6 +14,8 @@ Drawer: side panel, second layer.
 | `title?` | `string` |  | Heading of the default header, and the accessible name of the panel. |
 | `hideTitle?` | `boolean` | `false` | Keeps `title` as the accessible name but hides the heading visually; the header shrinks to the close button. |
 | `chromeless?` | `boolean` | `false` | Omits the header (and its close button) and the body padding: the content brings its own header, close button and scroll area. Name the panel with `title` (screen readers only), `aria-label` or `aria-labelledby`. |
+| `mobile?` | `'drawer' \| 'sheet'` |  | `'sheet'`: below 900px a left/right panel is a bottom sheet (full width, a drag down closes it). CSS only, so a rotation never remounts the content. |
+| `swipeToDismiss?` | `boolean` | `true` | `mobile="sheet"` only: a downward drag closes it, as on `Sheet`. |
 | `width?` | `string` | `'360px'` | Width (left/right). Default: 360px |
 | `fullBleedBelow?` | `'sm' \| 'md' \| 'lg'` |  | Below this breakpoint (`sm` 600px, `md` 900px, `lg` 1200px) a left/right panel is exactly the viewport width and height (`--ca-vh`), without radius, border or the page strip; safe-area padding is kept. |
 | `resizable?` | `boolean` | `false` | The user resizes a left/right panel by its inner edge (pointer and arrow keys). No handle while full bleed. |
@@ -31,25 +33,28 @@ Also accepts: `Omit<HTMLDialogAttributes, 'children' \| 'open' \| 'title' \| 'cl
 
 Forwards other attributes to `<dialog>`.
 
-Parts: `ca-drawer` `ca-drawer--bottom` `ca-drawer--left` `ca-drawer--right` `ca-drawer__actions` `ca-drawer__body` `ca-drawer__header` `ca-drawer__header--bare` `ca-drawer__title` `ca-layer-close` `ca-overlay` `ca-overlay--inline`
+Parts: `ca-drawer` `ca-drawer--bottom` `ca-drawer--left` `ca-drawer--right` `ca-drawer__actions` `ca-drawer__body` `ca-drawer__header` `ca-drawer__header--bare` `ca-drawer__resize` `ca-drawer__title` `ca-layer-close` `ca-overlay` `ca-overlay--inline`
 
 Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-drawer-bottom-in` `ca-drawer-bottom-out` `ca-drawer-left-in` `ca-drawer-left-out` `ca-drawer-right-in` `ca-drawer-right-out` `ca-overlay-in` `ca-overlay-out`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-app-top`: `0px`, top of `dialog.ca-drawer[data-full-bleed='sm']:is(.ca-drawer--left, .ca-drawer--right)`
+- `--ca-dialog-handle-width`: `36px`, set on `dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before`
 - `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
 - `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
 - `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
 - `--ca-dialog-split-width`: `min(1100px, calc(100vw - 2 * var(--ca-space-4)))`, width of `dialog.ca-dialog--split`
 - `--ca-dialog-top-offset`: `var(--ca-space-24, 6rem)`, margin-block of `dialog.ca-dialog[data-placement='top']`
 - `--ca-dialog-width`: `var(--dialog-max-w, 480px)`, max-width of `dialog.ca-dialog`
-- `--ca-inset-top`: `0px`, max-height of `dialog.ca-dialog[data-mobile='sheet']`
+- `--ca-drawer-handle-width`: `36px`, set on `dialog.ca-drawer[data-mobile='sheet'][data-swipe]::before`
+- `--ca-inset-top`: `0px`, max-height of `dialog.ca-drawer[data-mobile='sheet']`
 - `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
+- `--ca-sheet-scrim`: `1`, background of `dialog.ca-overlay[data-moving]::backdrop`
 - `--ca-viewport-gap`: `0px`, bottom of `dialog.ca-drawer--bottom`
 - `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 - `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 - `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 - `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 
-Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-chromeless`, `data-full-bleed` (`lg` `md` `sm`), `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
+Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-chromeless`, `data-full-bleed` (`lg` `md` `sm`), `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`), `data-swipe`

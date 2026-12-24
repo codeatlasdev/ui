@@ -41,6 +41,16 @@ const colorScheme: {
 }
 ```
 
+## density
+
+`import { density } from "@codeatlasdev/ui"`
+
+The spacing density the person chose; set it from your own settings screen too.
+
+```ts
+const density: { readonly preference: DensityPreference; setPreference(next: DensityPreference): void; }
+```
+
 ## fabSlots
 
 `import { fabSlots } from "@codeatlasdev/ui"`
@@ -165,6 +175,16 @@ const responsive: {
 }
 ```
 
+## restWhenAway
+
+`import { restWhenAway } from "@codeatlasdev/ui"`
+
+Pauses the kit's endless animations (spinners, skeletons, indeterminate progress) while the page is hidden, or has been out of focus for `graceMs`, and marks `<html data-ca-resting>` for your own. For a webview app, where a stuck loader keeps the GPU busy behind other windows. Returns what stops it.
+
+```ts
+function restWhenAway(options?: RestOptions): () => void
+```
+
 ## stageInsets
 
 `import { stageInsets } from "@codeatlasdev/ui"`
@@ -265,9 +285,11 @@ const viewport: {
 | `BarEdge` | `type BarEdge = "top" \| "bottom";` |  |
 | `BarOptions` | `interface BarOptions { reserve?: boolean; }` |  |
 | `Breakpoint` | `type Breakpoint = "xs" \| keyof typeof SCALE;` |  |
+| `DensityPreference` | `type DensityPreference = keyof typeof DENSITY_VALUES;` |  |
 | `FabSide` | `type FabSide = "left" \| "right";` |  |
 | `HotkeyInfo` | `interface HotkeyInfo { keys: string; scope: string; description?: string; }` |  |
 | `HotkeyOptions` | `interface HotkeyOptions { keys: string; handler: (event: KeyboardEvent) => void; scope?: string; description?: string; allowInInput?: boolean; allowInModal?: boolean; preventDefault?: boolean; }` |  |
+| `RestOptions` | `interface RestOptions { graceMs?: number; }` |  |
 | `StageInsets` | `interface StageInsets { top: number; right: number; bottom: number; left: number; }` |  |
 | `ToastAction` | `interface ToastAction { label: string; onClick: () => void; }` |  |
 | `ToastIcon` | `type ToastIcon = Component<{ size?: number; class?: string; "aria-hidden"?: "true" }>;` | A lucide-style icon component. |
@@ -303,6 +325,12 @@ const viewport: {
 | `allowInInput?` | `boolean` | Also fires while the focus is in a text field, a select or an editable region. @default false |
 | `allowInModal?` | `boolean` | A global hotkey that still fires while a modal is open. Scoped hotkeys always do. @default false |
 | `preventDefault?` | `boolean` | Calls `preventDefault()` on the event it handled. @default true |
+
+### RestOptions
+
+| Field | Type | Notes |
+|---|---|---|
+| `graceMs?` | `number` | How long a window may be out of focus before the loops pause. A hidden page pauses at once. @default 5000 |
 
 ### StageInsets
 
