@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from "bun:test";
-import { mount, tick } from "svelte";
+import { mount, tick, unmount } from "svelte";
+import { track } from "../../../../tests/_helpers/dom-layer/mounted.ts";
 import { press, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import NavTooltip from "./NavTooltip.svelte";
 import PanelNavItem from "./PanelNavItem.svelte";
@@ -20,7 +21,8 @@ const props = { item, isActive: false, href: "/cash" };
 /** A row and, beside it as in the shell, the hint that listens on their parent. */
 const rowWithHint = (hint = {}) => {
 	const { container } = render(PanelNavItem, props, withTooltip);
-	mount(NavTooltip, { target: container, props: hint });
+	const tooltip = mount(NavTooltip, { target: container, props: hint });
+	track(() => void unmount(tooltip));
 	return container;
 };
 
