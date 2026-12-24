@@ -9,6 +9,7 @@ import { renderRich } from "../../src/lib/editor/rich.js";
 import { emojiLocale } from "../../src/lib/emoji/emoji.js";
 import { getGroup } from "../../src/lib/i18n/catalog.js";
 import { content } from "../../src/lib/i18n/groups/content.js";
+import { shortcut } from "../../src/lib/i18n/groups/shortcut.js";
 import { profileFor } from "../../src/lib/sound/profiles.js";
 import { searchItems } from "../../src/lib/utils/search.js";
 import { formatShortcut } from "../../src/lib/utils/shortcut.js";
@@ -42,7 +43,7 @@ describe("a data value from Object.prototype is an unknown value", () => {
 	});
 
 	test("a shortcut key called constructor keeps its name", () => {
-		expect(formatShortcut("Constructor", { apple: false }).aria).toBe("Constructor");
+		expect(formatShortcut("Constructor", false, shortcut.en).aria).toBe("Constructor");
 	});
 });
 
