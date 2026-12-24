@@ -35,8 +35,10 @@ function excess(fit: HTMLElement, scale: number, room: number) {
 		const style = getComputedStyle(el);
 		if (style.overflowX === "visible" || style.textOverflow === "ellipsis") continue;
 		// A carousel, a marquee or a long row of chips: shrinking the demo would not end it.
+		// Tabs are choices, not a track: every one of them has to be there.
 		const track =
-			style.scrollSnapType !== "none" || (style.maskImage || style.webkitMaskImage) !== "none";
+			!el.matches('[role="tablist"], :has(> [role="tablist"])') &&
+			(style.scrollSnapType !== "none" || (style.maskImage || style.webkitMaskImage) !== "none");
 		if (track && el.scrollWidth > el.clientWidth * RUNS_ON) continue;
 		over = Math.max(over, el.scrollWidth / el.clientWidth);
 	}
