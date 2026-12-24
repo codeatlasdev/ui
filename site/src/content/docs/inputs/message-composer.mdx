@@ -38,6 +38,14 @@ One row: `[leading] [attach] [field] [trailing] [send]`. The field grows to `max
 
 `TypingIndicator` is three dots and a polite live sentence: `names=["Ana", "Bruno"]` reads "Ana and Bruno are typing…" (one, two, three, or two names and a count); with `active` and no names it shows `label` ("Typing…", "Thinking…"). The live region is in the page before it has text. Under `prefers-reduced-motion` the dots disappear and the sentence carries the state. It keeps one line of height while empty so the list above does not jump.
 
+## Sending while a reply streams
+
+`streaming` alone turns Send into Stop. With `allowSendWhileStreaming`, Enter still calls `onsend` (queue the message there) and a filled field shows Send beside Stop.
+
+```svelte
+<MessageComposer streaming allowSendWhileStreaming onstop={stop} onsend={queue} />
+```
+
 ## A send that can fail
 
 Return a promise (or `false`) from `onsend` and the composer keeps the text, the files and the draft until the send is accepted. A rejection or `false` keeps everything and is announced; while the promise is pending no second send starts, and what the person types after the sent text stays. A handler that returns nothing clears at once. Resolve when the message is accepted, not when a long reply ends.

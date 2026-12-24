@@ -1,0 +1,70 @@
+// The person's answer to a pending decision, and Undo.
+import { parsePartial } from "../json.js";
+import { resultOf } from "../reducer.js";
+import { validate } from "../tools.js";
+import type { Decision, PendingDecision, ResumeEntry } from "../types.js";
+import { activeThread, callIn, lastRun, plain, type Runtime, type Thread } from "./context.js";
+import { drive } from "./drive.js";
+import { pendingOf } from "./pending.js";
+import { save } from "./persist.js";
+
+function resumeEntries(rt: Runtime, t: Thread): ResumeEntry[] {
+	return pendingOf(rt, t).map((p) => {
+		const answer = t.decisions[p.id] as Decision;
+		if (p.expired || p.source !== "interrupt") return { interruptId: p.id, status: "cancelled" };
+		const payload = rt.options.resumePayload
+			? rt.options.resumePayload(answer, p.interrupt)
+			: { approved: answer.approved, input: answer.input };
+		return { interruptId: p.id, status: "resolved", payload };
+	});
+}
+
+/** Edited arguments of a frontend tool are checked before the yes is taken. */
+function refused(rt: Runtime, t: Thread, target: PendingDecision, decision: Decision) {
+	if (!decision.approved) return false;
+	if (target.expired) return true;
+	if (decision.input === undefined || target.source !== "tool") return false;
+	const name = callIn(t, target.id)?.function.name ?? "";
+	const checked = validate(rt.tools.get(name)?.inputSchema, decision.input);
+	return !("then" in checked) && "error" in checked;
+}
+
+export function decide(rt: Runtime, id: string, decision: Decision): boolean {
+	const t = activeThread(rt);
+	const open = pendingOf(rt, t);
+	const target = open.find((p) => p.id === id);
+	const run = lastRun(t);
+	if (!target || !run || t.busy || target.decision || refused(rt, t, target, decision))
+		return false;
+	t.decisions[id] = decision;
+	if (open.some((p) => p.id !== id && !p.decision)) return true;
+	if (target.source === "tool") {
+		void drive(rt, t, run.questionId, { settle: run });
+		return true;
+	}
+	const resume = plain(resumeEntries(rt, t));
+	t.interrupts = [];
+	run.status = "done";
+	void drive(rt, t, run.questionId, { resume, context: run.context });
+	return true;
+}
+
+export async function undo(rt: Runtime, toolCallId: string) {
+	const t = activeThread(rt);
+	const at = t.undoable.findIndex((u) => u.toolCallId === toolCallId);
+	const call = callIn(t, toolCallId);
+	const tool = rt.tools.get(call?.function.name ?? "");
+	const output = resultOf(t.messages, toolCallId);
+	if (at < 0 || !call || !tool?.undo || !output) return;
+	if ((t.undoable[at]?.until ?? 0) <= Date.now()) return;
+	const [entry] = t.undoable.splice(at, 1);
+	try {
+		await tool.undo(parsePartial(call.function.arguments), parsePartial(output.content));
+		output.content = '{"undone":true}';
+	} catch (error) {
+		// Still undoable: the person can try again.
+		if (entry) t.undoable.push({ ...entry, until: Date.now() + (tool.undoFor ?? 10_000) });
+		throw error;
+	}
+	void save(rt, t);
+}

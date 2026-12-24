@@ -1,8 +1,7 @@
-// Every catalog group, one line each: the registry behind `all.ts` (the `groups` object, `Messages`,
-// `getMessages`, `useT()`). A new group is a new file next to this one plus its line here.
-
+// Every catalog group, one line each (the registry behind `all.ts`): a new file here plus its line.
 export { accountMenu } from "./accountMenu.js";
 export { activityStrip } from "./activityStrip.js";
+export { agentChat } from "./agentChat.js";
 export { aiChat } from "./aiChat.js";
 export { alert } from "./alert.js";
 export { alertDialog } from "./alertDialog.js";
@@ -148,3 +147,4 @@ export { virtualList } from "./virtualList.js";
 export { whiteboard } from "./whiteboard.js";
 export { windowChrome } from "./windowChrome.js";
 export { workspaceFrame } from "./workspaceFrame.js";
+export { chatExtra } from "./chatExtra.js";

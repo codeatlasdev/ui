@@ -4,6 +4,8 @@
 	"root: AppShellLayout only": 20033,
 	"./shell/sidebar": 13788,
 	"./calendar": 26186,
+	"./chat": 103980,
+	"./chat/testing": 1431,
 	"./commerce": 10172,
 	"./consent": 14673,
 	"./content": 74260,

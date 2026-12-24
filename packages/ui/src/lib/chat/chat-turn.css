@@ -1,0 +1,43 @@
+/* ChatTurn and its parts. Imported by ChatTurn.svelte. */
+
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-turn { display: flex; flex-direction: column; gap: var(--ca-space-3); min-inline-size: 0; }
+    .ca-turn__question { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--ca-space-1); min-inline-size: 0; }
+    .ca-turn__bubble {
+      max-inline-size: var(--ca-turn-bubble-max-width, 85%);
+      padding: var(--ca-space-2) var(--ca-space-3);
+      border-radius: var(--ca-radius-lg);
+      background: var(--ca-chat-user-bg, var(--ca-action-selected));
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .ca-turn__files { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); margin: 0 0 var(--ca-space-1); padding: 0; list-style: none; }
+    .ca-turn__image { display: block; max-inline-size: var(--ca-turn-image-max-width, 12rem); max-block-size: var(--ca-turn-image-max-height, 12rem); border-radius: var(--ca-radius-md); }
+    .ca-turn__editor { display: flex; flex: 1; flex-direction: column; gap: var(--ca-space-2); }
+    .ca-turn__field {
+      box-sizing: border-box;
+      inline-size: 100%;
+      padding: var(--ca-space-2) var(--ca-space-3);
+      border: var(--ca-border-width) solid var(--ca-outline-default);
+      border-radius: var(--ca-radius-md);
+      background: var(--ca-surface-raised);
+      color: var(--ca-text-primary);
+      font: inherit;
+      font-size: var(--ca-input-font-size);
+    }
+    .ca-turn__remove { min-block-size: var(--ca-touch-target); color: inherit; font: inherit; text-decoration: underline; }
+    .ca-turn__answer { display: flex; flex-direction: column; gap: var(--ca-space-2); min-inline-size: 0; }
+    .ca-turn__row, .ca-turn__actions, .ca-turn__versions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-1); }
+    .ca-turn__wait, .ca-turn__note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-2); margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
+    .ca-turn__versions, .ca-turn__time { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); font-variant-numeric: tabular-nums; }
+    /* On a pointer that hovers, older turns keep their actions out of the way until asked for. */
+    @media (hover: hover) {
+      .ca-turn:not([data-last]) .ca-turn__actions, .ca-turn:not([data-last]) .ca-turn__edit { opacity: 0; }
+      .ca-turn:hover .ca-turn__actions, .ca-turn:hover .ca-turn__edit,
+      .ca-turn:focus-within .ca-turn__actions, .ca-turn:focus-within .ca-turn__edit { opacity: 1; }
+    }
+    @media (forced-colors: active) {
+      .ca-turn__bubble { border: var(--ca-border-width) solid CanvasText; }
+    }
+}

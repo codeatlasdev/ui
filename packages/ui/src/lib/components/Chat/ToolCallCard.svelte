@@ -104,7 +104,7 @@
         {@render result()}
       {:else}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <pre class="ca-toolcall__output" role="region" tabindex="0" aria-label={t().aiChat.toolCall.result}>{json}</pre>
+        <pre class="ca-toolcall__output" role="region" tabindex="0" aria-label={`${name}: ${t().aiChat.toolCall.result}`}>{json}</pre>
       {/if}
     </div>
   {/if}

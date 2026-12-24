@@ -455,11 +455,37 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 `.ca-price-tiers` `.ca-price-tiers__price` `.ca-price-tiers__range` `.ca-price-tiers__row` `.ca-price-tiers__unit`. `data-current` and `aria-current="true"` on the row of the current quantity.
 
+## AgentChat
+
+`.ca-agent-chat` `.ca-agent-chat__column` `.ca-agent-chat__frame` `.ca-agent-chat__greeting` `.ca-agent-chat__header` `.ca-agent-chat__loading` `.ca-agent-chat__log` `.ca-agent-chat__main` `.ca-agent-chat__narrow` `.ca-agent-chat__note` `.ca-agent-chat__side` `.ca-agent-chat__title` `.ca-agent-chat__turn--fresh` `.ca-agent-chat__welcome`
+
+From `@codeatlasdev/ui/chat`. Variables: `--ca-chat-width` (reading column, 46rem), `--ca-agent-chat-side-width`.
+
+## AgentWindow
+
+`.ca-agent-launcher` `.ca-agent-launcher__badge` `.ca-agent-window`
+
+The corner button (`--ca-agent-launcher-size`) and the class on its window.
+
+## AskAgent
+
+`.ca-ask-agent`
+
+## ChatTrace
+
+`.ca-trace` `.ca-trace__agent` `.ca-trace__agent-name` `.ca-trace__chevron` `.ca-trace__icon` `.ca-trace__reasoning` `.ca-trace__spin` `.ca-trace__steps` `.ca-trace__summary` `.ca-trace__text`
+
+## ChatTurnView
+
+`.ca-turn` `.ca-turn__actions` `.ca-turn__answer` `.ca-turn__bubble` `.ca-turn__edit` `.ca-turn__editor` `.ca-turn__field` `.ca-turn__files` `.ca-turn__image` `.ca-turn__note` `.ca-turn__question` `.ca-turn__remove` `.ca-turn__row` `.ca-turn__time` `.ca-turn__versions` `.ca-turn__wait`
+
+`--ca-chat-user-bg` is the background of the person's bubble.
+
 ## FloatingWindow
 
 `.ca-floating` `.ca-floating__body` `.ca-floating__header` `.ca-floating__preview` `.ca-floating__title`
 
-`.ca-floating` is the `<dialog>` (inside an `<aside>`), with `data-mode="window" | "expanded" | "minimized"`. `.ca-floating__preview` is the dock preview while dragging.
+`.ca-floating` is the `<dialog>` (inside an `<aside>`), with `data-mode="window" | "expanded" | "minimized" | "sheet"` and, pushing a side, `data-docked="left" | "right"` (the root then has `--ca-dock-left` / `--ca-dock-right`). `.ca-floating__preview` is the dock preview while dragging.
 
 ## FreeShippingBar
 

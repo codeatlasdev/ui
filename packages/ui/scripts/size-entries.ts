@@ -41,6 +41,8 @@ export const ENTRIES: Entry[] = [
 	subpath("./shell/sidebar", "shell/sidebar.js"),
 	// Svelte features, each a subpath of its own: a page that uses none pays nothing.
 	subpath("./calendar", "calendar/index.js"),
+	peers("./chat", "chat/index.js", ["shiki"]),
+	subpath("./chat/testing", "chat/testing/index.js"),
 	subpath("./commerce", "commerce/index.js"),
 	subpath("./consent", "consent/index.js"),
 	subpath("./content", "content/index.js"),

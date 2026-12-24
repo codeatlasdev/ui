@@ -38,6 +38,28 @@
   dialog.ca-floating::backdrop {
     background: var(--ca-scrim-color);
   }
+  :root {
+    padding-inline: var(--ca-dock-left, 0px) var(--ca-dock-right, 0px);
+  }
+  dialog.ca-floating[data-docked] {
+    border-radius: 0;
+    border-block: 0;
+  }
+  /* The visual viewport, so the content's composer stays above the keyboard. */
+  dialog.ca-floating[data-mode="sheet"] {
+    inset: auto;
+    left: 0;
+    top: var(--ca-app-top, 0px);
+    width: 100%;
+    height: var(--ca-app-h, var(--ca-vh));
+    border: 0;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .ca-floating[data-mode="sheet"] .ca-floating__header {
+    cursor: auto;
+  }
 
   .ca-floating__header {
     display: flex;

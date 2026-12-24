@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Maximize2, Minimize2, Minus, SquareArrowOutUpRight, X } from '@lucide/svelte';
+  import { X } from '@lucide/svelte';
   import { innerWidth, innerHeight } from 'svelte/reactivity/window';
   import type { Snippet } from 'svelte';
   import type { HTMLDialogAttributes } from 'svelte/elements';
@@ -7,9 +7,11 @@
   import { floatingWindow } from '../../i18n/groups/floatingWindow.js';
   import { isTypingTarget } from '../../primitives/typing.js';
   import { chain } from '../../utils/chain.js';
-  import { clampRect, defaultRect, type DockZone, type FloatingRect, resizeRect, zoneAt, zoneRect } from './rect.js';
+  import { arrowRect, clampRect, defaultRect, type DockZone, type FloatingRect, resizeRect, zoneAt, zoneRect } from './rect.js';
   import { follow } from './pointer.js';
   import { expand } from './expanded.js';
+  import { asSheet, columnRect, dockColumn, isSheet, reserve } from './dock.js';
+  import WindowControls from './WindowControls.svelte';
   import './floating-window.css';
   const t = useMessages(floatingWindow);
 
@@ -22,6 +24,11 @@
    *
    *   <FloatingWindow bind:open bind:rect title="Assistant" onrectchange={(r, final) => final && save(r)}>…</FloatingWindow>
    *
+   * With `dock="push"` a side snap (or the header's dock button) makes a full height column that reserves page
+   * space: `--ca-dock-left` / `--ca-dock-right` are set on the root, which pads the page. Fixed bars of your own
+   * read the same variables. Where less than 480px would be left for the page, it floats. With `phone="sheet"`
+   * a narrow screen (under 600px) shows a full screen modal sheet above the keyboard; Back and Escape close it.
+   *
    * Other attributes reach the `<dialog>`.
    */
   interface Props extends Omit<HTMLDialogAttributes, 'children' | 'open' | 'title' | 'class' | 'role' | 'aria-label' | 'onclose'> {
@@ -31,6 +38,12 @@
     /** Position and size in viewport px (bindable). Unset: the bottom-right corner. */
     rect?: FloatingRect;
     mode?: 'window' | 'expanded' | 'minimized';
+    /** `push`: a side dock reserves page space instead of covering it. Default `snap`. */
+    dock?: 'snap' | 'push';
+    /** The side it is docked to with `dock="push"` (bindable). */
+    docked?: 'left' | 'right' | null;
+    /** `sheet`: on a narrow screen a full screen modal sheet. Default `window`. */
+    phone?: 'window' | 'sheet';
     /** Smallest size a resize reaches, in px. Default 280 by 200. */
     minWidth?: number;
     minHeight?: number;
@@ -48,6 +61,9 @@
     title,
     rect = $bindable(),
     mode = $bindable('window'),
+    dock: docking = 'snap',
+    docked = $bindable(null),
+    phone = 'window',
     minWidth = 280,
     minHeight = 200,
     onrectchange,
@@ -69,8 +85,11 @@
 
   const screen = $derived({ width: innerWidth.current ?? 0, height: innerHeight.current ?? 0 });
   const min = $derived({ width: minWidth, height: minHeight });
-  const box = $derived(rect ? clampRect(rect, screen, min) : defaultRect(screen));
-  const windowed = $derived(mode === 'window');
+  const floating = $derived(rect ? clampRect(rect, screen, min) : defaultRect(screen));
+  const sheet = $derived(isSheet(phone, screen.width));
+  const column = $derived(mode === 'window' && !sheet ? dockColumn(docking, docked, screen.width, floating.width) : null);
+  const box = $derived(column ? columnRect(column, screen, floating.width) : floating);
+  const windowed = $derived(mode === 'window' && !sheet);
 
   function change(next: FloatingRect, final: boolean) {
     rect = next;
@@ -79,31 +98,39 @@
 
   // A viewport that shrank (or a saved rect from a larger one) moves the window back in.
   $effect(() => {
-    if (!mounted || !open || !rect || !screen.width) return;
+    if (!mounted || !open || !rect || !screen.width || column || sheet) return;
     if (box.x !== rect.x || box.y !== rect.y || box.width !== rect.width || box.height !== rect.height) change(box, true);
   });
 
   $effect(() => {
     if (!dialog) return;
+    if (sheet) return asSheet(dialog, close);
     if (mode === 'expanded') return expand(dialog, () => (mode = 'window'));
     dialog.open = true;
   });
 
+  $effect(() => (mounted && open && column ? reserve(column, box.width) : undefined));
+
   function drag(e: PointerEvent) {
-    if (mode === 'expanded' || e.button > 0 || (e.target as Element).closest('button, a, input, select, textarea')) return;
+    if (sheet || mode === 'expanded' || e.button > 0 || (e.target as Element).closest('button, a, input, select, textarea')) return;
     const from = box;
+    const height = floating.height;
+    docked = null;
     let next: FloatingRect | null = null;
     follow(
       e,
       (dx, dy, m) => {
-        next = clampRect({ ...from, x: from.x + dx, y: from.y + dy }, screen, min);
+        next = clampRect({ ...from, height, x: from.x + dx, y: from.y + dy }, screen, min);
         dock = windowed ? zoneAt(m.clientX, m.clientY, screen) : null;
         change(next, false);
       },
       (u) => {
         const zone = u.type === 'pointerup' ? dock : null;
         dock = null;
-        if (next) change(zone ? zoneRect(zone, screen) : next, true);
+        if (next && docking === 'push' && (zone === 'e' || zone === 'w')) {
+          docked = zone === 'e' ? 'right' : 'left';
+          change(next, true);
+        } else if (next) change(zone ? zoneRect(zone, screen) : next, true);
       }
     );
   }
@@ -120,26 +147,22 @@
   }
 
   function key(e: KeyboardEvent) {
-    if (!e.altKey || e.ctrlKey || e.metaKey || mode === 'expanded' || isTypingTarget(e.target)) return;
-    const dx = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
-    const dy = e.key === 'ArrowUp' ? -16 : e.key === 'ArrowDown' ? 16 : 0;
-    if ((!dx && !dy) || (e.shiftKey && !windowed)) return;
+    if (!e.altKey || e.ctrlKey || e.metaKey || sheet || column || mode === 'expanded' || isTypingTarget(e.target)) return;
+    const next = arrowRect(e, box, windowed);
+    if (!next) return;
     e.preventDefault();
-    const next = e.shiftKey
-      ? { ...box, width: box.width + dx, height: box.height + dy }
-      : { ...box, x: box.x + dx, y: box.y + dy };
     change(clampRect(next, screen, min), true);
   }
 
   function close() {
-    open = false;
+    open = false; // Then `onclose`.
     onclose?.();
   }
 </script>
 
 {#if mounted && open}
   {#if dock}
-    {@const to = zoneRect(dock, screen)}
+    {@const to = docking === 'push' && (dock === 'e' || dock === 'w') ? columnRect(dock === 'w' ? 'left' : 'right', screen, floating.width) : zoneRect(dock, screen)}
     <div class="ca-floating__preview" aria-hidden="true" style="--ca-floating-x:{to.x}px;--ca-floating-y:{to.y}px;--ca-floating-w:{to.width}px;--ca-floating-h:{to.height}px"></div>
   {/if}
   <!-- The landmark is the wrapper: a <dialog> may not take another role. It has no box, its child is fixed. -->
@@ -150,8 +173,9 @@
     bind:this={dialog}
     class="ca-floating {className}"
     aria-labelledby="{uid}-title"
-    aria-describedby={mode === 'expanded' ? undefined : `${uid}-keys`}
-    data-mode={mode}
+    aria-describedby={mode === 'expanded' || sheet ? undefined : `${uid}-keys`}
+    data-mode={sheet ? 'sheet' : mode}
+    data-docked={column}
     style="--ca-floating-x:{box.x}px;--ca-floating-y:{box.y}px;--ca-floating-w:{box.width}px;--ca-floating-h:{box.height}px;{style ?? ''}"
     onkeydown={chain(onkeydown, key)}
   >
@@ -160,12 +184,7 @@
       <h2 id="{uid}-title" class="ca-floating__title">{title}</h2>
       <span id="{uid}-keys" class="ca-sr-only">{t().floatingWindow.keys}</span>
       {#if actions}{@render actions()}{/if}
-      <button type="button" class="ca-layer-close" aria-label={mode === 'minimized' ? t().floatingWindow.restore : t().floatingWindow.minimize} onclick={() => (mode = mode === 'minimized' ? 'window' : 'minimized')}>
-        {#if mode === 'minimized'}<SquareArrowOutUpRight size={16} aria-hidden="true" />{:else}<Minus size={16} aria-hidden="true" />{/if}
-      </button>
-      <button type="button" class="ca-layer-close" aria-label={mode === 'expanded' ? t().floatingWindow.collapse : t().floatingWindow.expand} onclick={() => (mode = mode === 'expanded' ? 'window' : 'expanded')}>
-        {#if mode === 'expanded'}<Minimize2 size={16} aria-hidden="true" />{:else}<Maximize2 size={16} aria-hidden="true" />{/if}
-      </button>
+      {#if !sheet}<WindowControls pushable={docking === 'push'} bind:mode bind:docked />{/if}
       <button type="button" class="ca-layer-close" aria-label={t().floatingWindow.close} onclick={close}>
         <X size={16} aria-hidden="true" />
       </button>

@@ -43,3 +43,11 @@ Drag the header to move it. Within 24px of a side or a corner a preview shows wh
   { name: "children", type: "Snippet", description: "Window body." },
   { name: "class", type: "string", default: "''", description: "Extra classes on the window." },
 ]} />
+
+## Dock and phone
+
+`dock="push"` turns a side snap, or the header button, into a full height column that reserves page space: the root gets `--ca-dock-left` or `--ca-dock-right` and is padded by it; fixed bars of your own read the same variables. `phone="sheet"` shows a full screen sheet above the keyboard under 600px.
+
+```svelte
+<FloatingWindow bind:open bind:rect title="Assistant" dock="push" phone="sheet">…</FloatingWindow>
+```
