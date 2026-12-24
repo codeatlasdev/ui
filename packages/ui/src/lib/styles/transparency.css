@@ -1,0 +1,77 @@
+/*
+ * CodeAtlas UI: the saved "reduce transparency" choice (`transparency.set`, #2588). Opt in:
+ * `import "@codeatlasdev/ui/styles/transparency.css";` after global.css. The OS preferences need no sheet.
+ */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.materials {
+:root { --ca-x-transparency-sheet: 1; }
+:root[data-ca-transparency="reduced"],
+:root[data-ca-transparency="reduced"] :is([data-style], [data-theme-scope], [data-preset], [data-ca-tokens]) {
+  --ca-blur-ultra-thin: none !important;
+  --ca-blur-thin: none !important;
+  --ca-blur-regular: none !important;
+  --ca-blur-thick: none !important;
+  --ca-blur-chrome: none !important;
+  --ca-overlay-blur: none !important;
+  --ca-panel-blur: none !important;
+  --ca-chrome-blur: none !important;
+  --ca-upload-blur: none !important;
+  --ca-tooltip-blur: none !important;
+  --ca-sheet-blur: none !important;
+  --ca-scrim-blur: none !important;
+  --ca-surface-glass-blur-1: none !important;
+  --ca-surface-glass-blur-2: none !important;
+  --ca-surface-glass-blur-3: none !important;
+  --ca-surface-glass-blur-4: none !important;
+  --ca-surface-glass-blur-5: none !important;
+  --ca-surface-frost-blur-1: none !important;
+  --ca-surface-frost-blur-2: none !important;
+  --ca-surface-frost-blur-3: none !important;
+  --ca-surface-frost-blur-4: none !important;
+  --ca-surface-frost-blur-5: none !important;
+  --x-opaque: 100% !important;
+  --ca-glass-tint-ultra-thin: var(--ca-surface-raised) !important;
+  --ca-glass-tint-thin: var(--ca-surface-raised) !important;
+  --ca-glass-tint: var(--ca-surface-raised) !important;
+  --ca-glass-tint-thick: var(--ca-surface-overlay) !important;
+  --ca-glass-tint-chrome: var(--ca-surface-overlay) !important;
+  --ca-glass-bg: var(--ca-surface-overlay) !important;
+  --ca-overlay-bg: var(--ca-surface-floating, var(--ca-surface-overlay)) !important;
+  --ca-panel-bg: var(--ca-surface-overlay) !important;
+  --ca-chrome-bg: var(--ca-surface-raised) !important;
+  --ca-upload-bg: var(--ca-surface-raised) !important;
+}
+/* Glass buttons draw a gradient or nothing over their fill: give them a solid one. */
+:root[data-ca-transparency="reduced"] :is(.glass-btn, .glass-btn-prominent, .glass-btn-clear) {
+  background-color: var(--ca-glass-tint-thick) !important;
+}
+:root[data-ca-transparency="reduced"] .ca-surface:is([data-material="frosted"], [data-material="glass"], [data-material="liquid"])[data-elevation]:not([data-variant="ghost"], [data-variant="outlined"]) {
+  --ca-surface-fill: var(--ca-glass-tint-solid);
+}
+:root[data-ca-transparency="reduced"] [data-ca-blur="sheet"] { --ca-sheet-bg: var(--ca-glass-tint-solid); }
+}
+
+@layer ca.tokens {
+/* ── Reduced transparency: a surface that was glass keeps an edge (#2588) ─────
+ * Here, in the tokens layer, so every focus ring of the later layers still draws over it. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-ca-transparency="full"]) :is(:where([data-style="glass"], [data-style="frosted"], [data-style="chrome"]), :where([data-style="glass"], [data-style="frosted"], [data-style="chrome"]) *):is(
+    [data-ca-blur], [data-ca-blur-layer], .ca-btn--glass, .ca-icon-btn--glass, .glass, .glass-ultra-thin, .glass-thin,
+    .glass-regular, .glass-thick, .glass-chrome, .glass-overlay, .glass-panel, .glass-chrome-layer, .glass-upload-zone,
+    .glass-btn, .glass-btn-prominent, .glass-btn-clear, .ca-surface[data-material="auto"]
+  ),
+  :root:not([data-ca-transparency="full"]) .ca-surface:is([data-material="frosted"], [data-material="glass"], [data-material="liquid"]):not([data-variant="ghost"]) {
+    outline: var(--ca-border-width-thin, 1px) solid var(--ca-outline-control);
+    outline-offset: calc(-1 * var(--ca-border-width-thin, 1px));
+  }
+}
+:root[data-ca-transparency="reduced"] :is(:where([data-style="glass"], [data-style="frosted"], [data-style="chrome"]), :where([data-style="glass"], [data-style="frosted"], [data-style="chrome"]) *):is(
+  [data-ca-blur], [data-ca-blur-layer], .ca-btn--glass, .ca-icon-btn--glass, .glass, .glass-ultra-thin, .glass-thin,
+  .glass-regular, .glass-thick, .glass-chrome, .glass-overlay, .glass-panel, .glass-chrome-layer, .glass-upload-zone,
+  .glass-btn, .glass-btn-prominent, .glass-btn-clear, .ca-surface[data-material="auto"]
+),
+:root[data-ca-transparency="reduced"] .ca-surface:is([data-material="frosted"], [data-material="glass"], [data-material="liquid"]):not([data-variant="ghost"]) {
+  outline: var(--ca-border-width-thin, 1px) solid var(--ca-outline-control);
+  outline-offset: calc(-1 * var(--ca-border-width-thin, 1px));
+}
+}

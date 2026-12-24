@@ -75,12 +75,15 @@ createDataCache({ match: ["/app/"] });
 
 - **A new version waiting** sets `release.ready` and the notice appears. Nothing is announced for the very first install, when no worker controls the page yet.
 - **A dirty form never reloads.** `apply()` resolves `"blocked"` while the user has typed into a form and not submitted it (or an element carries `data-ca-dirty`, for a rich text editor the browser cannot see). `UpdateNotice` then asks, and only *Reload anyway* forces it.
+- **Nobody presses the button?** `releaseWatch({ autoApply: ["hidden", "navigation"] })` takes a waiting version by itself: while the tab is `hidden`, on a `navigation` to another path, or after five `idle` minutes. It waits while anything typed is unsent, an element carries `data-ca-dirty`, a dialog is open or media plays, and reloads at most once per version. Where the browser has no Navigation API, `navigation` sees only back and forward.
 - **No worker?** Pass `poll`, a function that resolves `true` when a newer build is out (SvelteKit's `updated.check()`, a version file).
 - **A missing chunk reloads once.** A tab opened before a deploy asks for a file the new build no longer has. `releaseWatch` listens for `vite:preloadError`, rejected dynamic imports and script errors and reloads the page once per session (`claimChunkReload`); a second chunk error does not reload, so a file that is gone for good cannot loop. For a tab that lives across several deploys, `claimWindowMs: 600_000` lets an error 10 minutes after the last reload reload again. With unsaved edits it shows the notice instead. `recoverFromChunkErrors()` does the same without a watcher.
 
 <Props for="none" title="releaseWatch options" rows={[
   { name: "intervalMinutes", type: "number", default: "30", description: "Minutes between checks while the tab stays open." },
-  { name: "poll", type: "() => boolean | Promise<boolean>", description: "For an app with no service worker: resolves `true` when a newer build is out." },
+  { name: "poll", type: "() => boolean | 'required' | Promise<boolean | 'required'>", description: "For an app with no service worker: resolves `true` when a newer build is out, `'required'` when this one is too old." },
+  { name: "autoApply", type: "('hidden' | 'navigation' | 'idle')[]", description: "When a waiting version may be applied without a click. Never a required one." },
+  { name: "graceMs", type: "number", default: "30000", description: "How long a required update is only offered before the dialog blocks." },
   { name: "recoverChunks", type: "boolean", default: "true", description: "Reload once on a chunk error." },
   { name: "claimWindowMs", type: "number", description: "How long that one reload holds before another is allowed. Default: the whole session. `recoverFromChunkErrors` takes it too." },
   { name: "registration", type: "ServiceWorkerRegistration", description: "The registration to watch. Default: the one the browser returns." },
@@ -147,7 +150,7 @@ createDataCache({ match: ["/app/"] });
   { name: "onretry, ondiscard (SendState)", type: "() => void", description: "The buttons shown on `failed`." },
 ]} />
 
-A release that breaks old tabs: make `poll` answer `"required"`. The notice is offered for `graceMs` (30 s), then `release.required` turns on and `UpdateNotice` blocks with a dialog that cannot be dismissed; unsaved edits are still confirmed first.
+A release that breaks old tabs: make `poll` answer `"required"`. The notice is offered for `graceMs` (30 s), then `release.required` turns on and `UpdateNotice` blocks with a dialog that says why and cannot be dismissed. With unsaved edits, pressing *Reload* reloads nothing: the dialog leaves so the work can be saved, the notice warns and offers *Reload anyway*, and the next submit brings the dialog back.
 
 ```ts
 const release = releaseWatch({

@@ -588,6 +588,7 @@ colorScheme.init()          // in the root layout (onMount); returns cleanup
 colorScheme.toggle()        // switch dark/light
 colorScheme.setPreset(id)   // change the color preset (colorScheme.presets lists the valid ones)
 colorScheme.isDark          // reactive boolean
+transparency.set(true)      // opaque surfaces, saved, before first paint; needs import "@codeatlasdev/ui/styles/transparency.css"
 
 responsive.init()           // measures and starts following resize; returns cleanup
 responsive.current          // 'xs' | 'sm' | 'md' | 'lg' | 'xl'; before init it is desktop

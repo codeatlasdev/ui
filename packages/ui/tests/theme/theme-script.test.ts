@@ -321,3 +321,20 @@ describe("prepaint (#1795)", () => {
 		);
 	});
 });
+
+// #2588: the saved transparency choice is on <html> before the first paint; following the OS needs no script.
+describe("theme init script: transparency", () => {
+	it("applies a stored choice and leaves `system` to the stylesheet", () => {
+		for (const choice of ["reduced", "full"]) {
+			localStorage.setItem("ca-transparency", JSON.stringify(choice));
+			run();
+			expect(html.getAttribute("data-ca-transparency")).toBe(choice);
+			html.removeAttribute("data-ca-transparency");
+		}
+		for (const stored of ['"system"', '"nope"', "{broken"]) {
+			localStorage.setItem("ca-transparency", stored);
+			run();
+			expect(html.hasAttribute("data-ca-transparency")).toBe(false);
+		}
+	});
+});

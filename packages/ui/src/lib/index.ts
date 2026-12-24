@@ -493,9 +493,9 @@ export { hotkeys, registerHotkey } from "./stores/hotkeys.svelte.js";
 export { layers } from "./stores/layers.svelte.js";
 export { perf } from "./stores/perf.svelte.js";
 export { reducedMotion, reducedTransparency } from "./stores/reduced-motion.svelte.js";
+export { type TransparencyPreference, transparency } from "./stores/transparency.svelte.js";
 export { type Breakpoint, responsive } from "./stores/responsive.svelte.js";
-export type { StageInsets } from "./stores/stage-insets.svelte.js";
-export { stageInsets } from "./stores/stage-insets.svelte.js";
+export { type StageInsets, stageInsets } from "./stores/stage-insets.svelte.js";
 export type {
 	ToastAction,
 	ToastIcon,

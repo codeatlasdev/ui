@@ -57,7 +57,7 @@ function oneLine(parts: TemplateStringsArray, ...values: unknown[]): string {
  * (0,2,0), so a plain `:root{…}` lost to it whatever the source order, and the tokens silently did
  * nothing in dark mode. Keep this in step with `RUNTIME_TOKENS_SELECTOR` in stores/runtime-tokens.ts.
  *
- * Storage keys must stay in sync with color-scheme.svelte.ts.
+ * Storage keys must stay in sync with color-scheme.svelte.ts and transparency.svelte.ts.
  */
 export function themeScript(
 	options: ThemeOptions | (ResolvedTheme & Pick<ThemeOptions, "prepaint">) = {}
@@ -91,6 +91,7 @@ function g(k,ok,d){var r=rd(k),v;try{v=JSON.parse(r)}catch(e){}
 var scheme=g('ca-scheme',${JSON.stringify(["light", "dark", "system"])},${JSON.stringify(t.defaultScheme)});
 var preset=g('ca-preset',R.known,${JSON.stringify(t.defaultPreset)});
 var style=g('ca-style',${JSON.stringify(STYLES)},${JSON.stringify(t.defaultStyle)});
+var tr=g('ca-transparency',['reduced','full'],'');if(tr)h.setAttribute('data-ca-transparency',tr);
 h.classList.add('ca-init');
 var isl=h.hasAttribute('data-ca-island');
 if(isl){h.setAttribute('data-ca-app-preset',preset);preset=h.getAttribute('data-preset')||preset}

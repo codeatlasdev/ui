@@ -294,6 +294,7 @@
 		"./styles/static-reveal.css": "./dist/styles/static-reveal.css",
 		"./styles/breakpoints.css": "./dist/styles/breakpoints.css",
 		"./styles/text.css": "./dist/styles/text.css",
+		"./styles/transparency.css": "./dist/styles/transparency.css",
 		"./styles/tv.css": "./dist/styles/tv.css",
 		"./styles/springs.css": "./dist/styles/springs.css",
 		"./styles/view-transitions.css": "./dist/styles/view-transitions.css",

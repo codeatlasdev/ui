@@ -427,3 +427,38 @@ describe("doctor: an Astro page with components and no stylesheet", () => {
 		).toEqual([]);
 	});
 });
+
+// #2828: the next major reads an unset `look` as calm, so `doctor` says which theme relies on it.
+describe("doctor: a theme with no look", () => {
+	const theme = (body: string) => ({
+		...HEALTHY,
+		"src/lib/theme.ts": `import type { ThemeOptions } from "@codeatlasdev/ui/vite";\nexport const theme: ThemeOptions = ${body};\n`,
+	});
+
+	it("warns at the theme, naming the line to add, without failing", () => {
+		const r = run(theme('{ defaultPreset: "amber" }'));
+		expect(r.findings.filter((f) => f.id === "theme-look")).toMatchObject([
+			{ level: "warn", file: "src/lib/theme.ts", line: 2 },
+		]);
+		expect(r.out).toContain('look: "calm"');
+		expect(r.out).toContain('look: "brand"');
+		expect(r.code).toBe(0);
+	});
+
+	it("warns for a plugin with no theme at all", () => {
+		const bare = {
+			...HEALTHY,
+			"vite.config.ts": HEALTHY["vite.config.ts"].replace(
+				"caThemePlugin(theme)",
+				"caThemePlugin()"
+			),
+		};
+		expect(run(bare).ids).toContain("theme-look");
+	});
+
+	it("is quiet when a look is set, or the theme is declared elsewhere", () => {
+		expect(run(theme('{ look: "brand" }')).ids).not.toContain("theme-look");
+		expect(run(theme("{ ...shared, look }")).ids).not.toContain("theme-look");
+		expect(run(HEALTHY).ids).not.toContain("theme-look");
+	});
+});

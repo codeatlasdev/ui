@@ -75,3 +75,29 @@ describe("reduced transparency (#2401)", () => {
 		expect(forced.get("--x-opaque")).toBe("100%");
 	});
 });
+
+// #2588: the same fills for the saved choice and `prefers-contrast: more`, and a full choice opts out.
+describe("the transparency choice in the stylesheet (#2588)", () => {
+	const chosen = decls.filter((d) => d.at.includes('[data-ca-transparency="reduced"]'));
+	const tokens = (list: Decl[]) =>
+		new Map(list.filter((d) => d.prop.startsWith("--")).map((d) => [d.prop, d.value]));
+
+	it("forces for `reduced` every token the OS preference forces", () => {
+		const own = tokens(chosen.filter((d) => d.file === "styles/transparency.css"));
+		for (const [name, value] of forced) expect(own.get(name)).toBe(`${value} !important`);
+	});
+
+	it("answers the OS or increased contrast only where the choice is not `full`", () => {
+		const os = decls.filter(
+			(d) => asked(d) && d.prop.startsWith("--") && /styles\/(materials|surface)/.test(d.file)
+		);
+		expect(os.length).toBeGreaterThan(20);
+		// A fill that loses to the elevation tiers is no fill: the selector must outrank them.
+		for (const d of os.filter((d) => d.prop === "--ca-surface-fill"))
+			expect(d.at).toContain("[data-elevation]");
+		for (const d of os) {
+			expect(d.at).toContain("(prefers-contrast: more)");
+			expect(d.at).toContain(':not([data-ca-transparency="full"])');
+		}
+	});
+});

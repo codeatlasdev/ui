@@ -180,3 +180,10 @@ describe("look: soft, label contrast on its button fills", () => {
 			}
 		});
 });
+
+// #2828: an app can already say it wants brand colour on position, which the next major stops assuming.
+describe('look: "brand" (#2828)', () => {
+	it("is today's style: the same CSS as no look", () => {
+		expect(themeCSS(defineTheme({ look: "brand" }))).toBe(themeCSS(defineTheme()));
+	});
+});

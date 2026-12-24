@@ -607,12 +607,14 @@
   }
 }
 
-/* ── Reduced transparency: no blur, opaque fills ────────────────────────────
+/* ── Reduced transparency: no blur, opaque fills, an edge ───────────────────
  * By token, not by class, so every surface that reads one follows (#2401). Layered `!important` beats the unlayered
- * theme and brand preset CSS, `defineTheme({ glass })` included. */
-@media (prefers-reduced-transparency: reduce) {
-  :root,
-  :root :is([data-style], [data-theme-scope], [data-preset], [data-ca-tokens]) {
+ * theme and brand preset CSS, `defineTheme({ glass })` included. The OS asks (reduced
+ * transparency or more contrast) and the person did not choose `full`; a saved `reduced` choice is in
+ * styles/transparency.css (#2588). */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-ca-transparency="full"]),
+  :root:not([data-ca-transparency="full"]) :is([data-style], [data-theme-scope], [data-preset], [data-ca-tokens]) {
     --ca-blur-ultra-thin: none !important;
     --ca-blur-thin: none !important;
     --ca-blur-regular: none !important;
@@ -652,7 +654,6 @@
     background-color: var(--ca-glass-tint-thick) !important;
   }
 }
-
 /* ── Forced colors (Windows High Contrast, contrast themes) ─────────────────
  * The UA already swaps color / background / border-color for system colors and
  * drops box-shadow, but glass tints, blur and `border: none` still leave surfaces

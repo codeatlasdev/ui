@@ -4,7 +4,6 @@
   import { offline } from '../i18n/groups/offline.js';
   import Alert from '../components/Alert/Alert.svelte';
   import Button from '../components/Button/Button.svelte';
-  import '../components/Dialog/dialog.css';
   import { releaseWatch, type ReleaseWatch } from './release.svelte.js';
 
   /** Other attributes go to the notice's root `<Alert>`, which forwards them to its element. */
@@ -25,8 +24,14 @@
   /** The user pressed Reload with unsaved edits: ask once before losing them. */
   let confirming = $state(false);
   let dismissed = $state(false);
+  /** A required update stepped aside so the form can be saved; the next submit blocks again. */
+  let saving = $state(false);
+
+  let Required = $state.raw<typeof import('./RequiredUpdate.svelte').default>();
 
   onMount(() => {
+    // Fetched now, from the running build: after the deploy that requires it, the file may be gone.
+    void import('./RequiredUpdate.svelte').then((m) => (Required = m.default));
     if (given) return;
     own = releaseWatch();
     return () => own?.stop();
@@ -35,6 +40,7 @@
   async function reload(force = false) {
     if (!release) return;
     confirming = (await release.apply({ force })) === 'blocked';
+    saving ||= confirming && release.required;
   }
 </script>
 
@@ -42,26 +48,11 @@
   <Button {size} fullWidth={!size} tone={confirming ? 'danger' : undefined} onclick={() => reload(confirming)}>{confirming ? t().offline.reloadAnyway : t().offline.reload}</Button>
 {/snippet}
 
-{#if release?.required}
-  <!-- Too old to keep using: no close button, and Escape does nothing. The platform's own modal: `Dialog` would bring the
-       layer code, 16 kB, to every app that shows the notice. A browser closes it on a second Escape whatever `cancel`
-       says (#2189), so it opens again. -->
-  <dialog
-    class="ca-overlay ca-dialog ca-update-notice__required"
-    role="alertdialog"
-    aria-labelledby="{uid}-title"
-    aria-describedby="{uid}-text"
-    data-state="open"
-    data-ca-blur="sheet"
-    {@attach (node) => node.showModal()}
-    oncancel={(e) => e.preventDefault()}
-    onclose={(e) => e.currentTarget.isConnected && e.currentTarget.showModal()}
-  >
-    <h2 id="{uid}-title" class="ca-dialog__title">{t().offline.requiredTitle}</h2>
-    <p id="{uid}-text" class="ca-update-notice__text">{confirming ? t().offline.unsaved : t().offline.requiredBody}</p>
-    {@render reloadButton()}
-  </dialog>
-{:else if release?.ready && !dismissed}
+<svelte:document onsubmitcapture={() => (saving = confirming = false)} />
+
+{#if Required && release?.required && !saving}
+  <Required onreload={() => reload()} />
+{:else if release?.ready && (saving || release.required || !dismissed)}
   <Alert {...rest} severity="info" {variant} role="status" title={t().offline.updateTitle} class="ca-update-notice {className}">
     <p class="ca-update-notice__text">{confirming ? t().offline.unsaved : t().offline.updateBody}</p>
     <div class="ca-update-notice__actions">
@@ -77,9 +68,6 @@
     .ca-update-notice__text {
       margin: 0;
     }
-
-    /* Over `dialog.ca-dialog`, whose parts pad themselves. */
-    dialog.ca-update-notice__required[open] { display: grid; gap: var(--ca-space-3); padding: var(--ca-space-5); }
 
     .ca-update-notice__actions {
       display: flex;

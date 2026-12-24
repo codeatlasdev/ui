@@ -46,6 +46,33 @@ reducedMotion.value;        // boolean, reactive
 reducedTransparency.value;  // prefers-reduced-transparency
 ```
 
+### Reduce transparency, as a setting
+
+Several platforms have no transparency switch a page can read, so offer one in your appearance settings. `transparency` saves the choice on the device, the theme init script applies it before the first paint (under your CSP nonce too) and kit surfaces turn opaque. Surfaces of a `glass`, `frosted` or `chrome` style also get a 1px edge. Import its sheet once, after `global.css` (without it the switch changes nothing, and a `[ca-ui]` warning says so):
+
+```ts
+import "@codeatlasdev/ui/styles/transparency.css";
+```
+
+```svelte
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { Switch, transparency } from "@codeatlasdev/ui";
+
+  onMount(() => transparency.init()); // follows the OS while nothing is chosen
+</script>
+
+<Switch checked={transparency.reduced} onchange={transparency.set} label="Reduce transparency" />
+```
+
+| Member | What it is |
+|---|---|
+| `preference` | `"system"` (default), `"reduced"` or `"full"`. |
+| `reduced` | Whether surfaces are opaque now. `false` on the server. |
+| `set(v)` | `true`, `false` or a preference. An explicit choice wins over the OS. |
+
+`system` follows `prefers-reduced-transparency` and `prefers-contrast: more`, in CSS, with or without the store (the sheet adds the glass edge to them). The choice is `<html data-ca-transparency>` for your own translucent CSS. `reducedTransparency` stays the raw, read-only OS query: it does not know the choice.
+
 Use the duration tokens in your own CSS and your animations respect the setting for free:
 
 ```css

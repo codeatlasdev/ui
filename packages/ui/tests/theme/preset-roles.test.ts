@@ -459,3 +459,45 @@ describe("status muted / fg are preset roles (#675)", () => {
 		expect(lone[0]?.message).toContain("successMuted");
 	});
 });
+
+// #2506: success, warning and info take the colour of the label on their solid fill, like error.
+describe("status contrast roles (#2506)", () => {
+	const tones = ["success", "warning", "info"] as const;
+	const colors = {
+		successContrast: "#ffffff",
+		warningContrast: "#111111",
+		infoContrast: "#fefefe",
+	};
+
+	it("emits each label token in the scheme that sets it, over the tone's own fill", () => {
+		const t = presetTokens({
+			id: "x",
+			color: "#f27636",
+			colors: { light: { success: "#137333", ...colors }, dark: colors },
+		});
+		for (const tone of tones)
+			for (const scheme of [t.light, t.dark])
+				expect(scheme[`--ca-semantic-${tone}-contrast`]).toBe(colors[`${tone}Contrast`]);
+		expect(t.light["--ca-semantic-success-fill"]).toBe("#137333");
+		expect(t.dark["--ca-semantic-success-fill"]).toBeUndefined();
+	});
+
+	it("reports a label under 4.5:1 on the hand-set or the shipped fill, per scheme", () => {
+		const own = presetContrastIssues(
+			preset({ colors: { light: { success: "#137333", successContrast: "#333333" } } })
+		);
+		expect(own.map((i) => i.pair)).toEqual(["night/light/successContrast"]);
+		// The shipped fills are dark in light and light in dark: white fails on the dark scheme's only.
+		for (const tone of tones) {
+			const issues = presetContrastIssues(
+				preset({
+					colors: {
+						light: { [`${tone}Contrast`]: "#ffffff" },
+						dark: { [`${tone}Contrast`]: "#ffffff" },
+					},
+				})
+			);
+			expect(issues.map((i) => i.pair)).toEqual([`night/dark/${tone}Contrast`]);
+		}
+	});
+});

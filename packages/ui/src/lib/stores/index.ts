@@ -18,4 +18,6 @@ export { reducedMotion, reducedTransparency } from "./reduced-motion.svelte.js";
 export type { Breakpoint } from "./responsive.svelte.js";
 export { responsive } from "./responsive.svelte.js";
 export { viewport } from "./viewport.svelte.js";
+export type { TransparencyPreference } from "./transparency.svelte.js";
+export { transparency } from "./transparency.svelte.js";
 export { pageVisibility } from "./visibility.svelte.js";

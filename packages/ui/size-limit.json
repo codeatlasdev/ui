@@ -25,6 +25,8 @@
 	"./media": 28363,
 	"./motion": 4954,
 	"./offline": 15828,
+	"offline: autoApply": 1025,
+	"offline: required update": 4816,
 	"./qr": 5394,
 	"./resource": 615,
 	"./resource/refresh": 399,
@@ -101,5 +103,6 @@
 	"styles/core.css": 15996,
 	"styles/global.css": 19049,
 	"styles/tv.css": 280,
+	"styles/transparency.css": 784,
 	"inline: theme init script (default theme)": 1098
 }

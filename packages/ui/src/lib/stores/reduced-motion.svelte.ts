@@ -5,7 +5,7 @@
  * the media query as soon as the module loads, so a page that never calls `init()` still has the real value,
  * and hydration repairs any attribute the server snapshot wrote (#1102).
  */
-function createMediaStore(query: string, serverValue: boolean) {
+export function createMediaStore(query: string, serverValue: boolean) {
 	let matches = $state(
 		typeof window === "undefined"
 			? serverValue

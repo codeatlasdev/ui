@@ -47,3 +47,28 @@ describe("releaseWatch: a required update (#2600)", () => {
 		release.stop();
 	});
 });
+
+describe("releaseWatch: a required update over unsaved work (#2594)", () => {
+	it("steps aside so the form can be saved, and blocks again once it is", async () => {
+		let reloads = 0;
+		const form = document.body.appendChild(document.createElement("form"));
+		form.innerHTML = `<input name="a">`;
+		const release = releaseWatch({
+			poll: () => "required" as const,
+			graceMs: 0,
+			reload: () => reloads++,
+			recoverChunks: false,
+		});
+		form.firstElementChild!.dispatchEvent(new Event("input", { bubbles: true }));
+		render(UpdateNotice, { release });
+		await until(dialog);
+		await click(dialog()!.querySelector("button")!);
+		await until(() => !dialog());
+		expect(reloads).toBe(0);
+		expect(document.body.textContent).toContain("You have unsaved changes");
+		form.dispatchEvent(new Event("submit", { bubbles: true }));
+		await until(dialog);
+		release.stop();
+		form.remove();
+	});
+});

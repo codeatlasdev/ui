@@ -48,7 +48,13 @@ export const ENTRIES: Entry[] = [
 	subpath("./media", "media/index.js"),
 	// Its confetti engine is a dynamic import: a separate chunk in a consumer's build, counted here.
 	subpath("./motion", "motion/index.js"),
-	subpath("./offline", "offline/index.js"),
+	peers("./offline", "offline/index.js", ["./auto-apply.svelte.js", "./RequiredUpdate.svelte"]),
+	subpath("offline: autoApply", "offline/auto-apply.svelte.js"),
+	{
+		name: "offline: required update",
+		js: 'export { default } from "./offline/RequiredUpdate.svelte";',
+		requires: "offline/RequiredUpdate.svelte",
+	},
 	subpath("./qr", "qr/index.js"),
 	subpath("./resource", "resource/index.js"),
 	subpath("./resource/refresh", "resource/refresh.svelte.js"),
@@ -138,4 +144,5 @@ export const ENTRIES: Entry[] = [
 	{ name: "styles/core.css", css: "styles/core.css" },
 	{ name: "styles/global.css", css: "styles/global.css" },
 	{ name: "styles/tv.css", css: "styles/tv.css" },
+	{ name: "styles/transparency.css", css: "styles/transparency.css" },
 ];
