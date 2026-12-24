@@ -62,6 +62,12 @@
 	font-size: var(--ca-font-size-body2);
 }
 
+/* ── Inline code of a page ────────────────────────────────────────────── */
+/* An inline box, not the atomic one of the package: a line may break beside an atomic box, so `)` or `,` started the
+   next line. A short token stays on one line. */
+.doc :not(pre) > code:not(.demo__preview *) { display: inline; box-decoration-break: clone; }
+.doc :not(pre) > code[data-short]:not(.demo__preview *) { white-space: nowrap; }
+
 /* ── Tables of a page ─────────────────────────────────────────────────── */
 /* A column of text is narrow: cells sit closer, headers wrap and long code breaks, so a table scrolls sideways
    only when its columns cannot fit. Not the tables a demo shows: those look like the library's. */
@@ -69,6 +75,8 @@
 .doc :is(.ca-table, .ca-table-wrap table):not(.demo__preview *) :is(th, td) { padding-inline: var(--ca-space-3); }
 .doc :is(.ca-table, .ca-table-wrap table):not(.demo__preview *) th { white-space: normal; }
 .doc :is(.ca-table, .ca-table-wrap table):not(.demo__preview *) td code[data-wrap] { overflow-wrap: anywhere; word-break: normal; white-space: normal; }
+/* An amount never breaks in the middle: a column too narrow for it scrolls instead. */
+.doc .ca-table td:not(:has(code)) { overflow-wrap: normal; word-break: normal; }
 .rules-table td p { margin: var(--ca-space-2) 0 0; }
 @media (min-width: 600px) {
 	.rules-table :is(th, td) { inline-size: 33%; }
@@ -113,7 +121,8 @@
 .demo-window { --demo-window-h: 34rem; --ca-vh: var(--demo-window-h); --ca-vh-min: var(--demo-window-h); inline-size: 100%; block-size: var(--demo-window-h); overflow: auto; }
 .demo-window dialog { --ca-vh: var(--ca-app-h); }
 .demo__code { margin-top: var(--ca-space-2); }
-.demo__code pre {
+.demo__code pre,
+.doc .demo__code pre {
 	margin: 0;
 	padding: var(--ca-space-4);
 	overflow-x: auto;
@@ -141,6 +150,15 @@
 	border: var(--ca-border-width) solid var(--ca-outline-subtle);
 	border-bottom: none;
 	border-radius: var(--ca-radius-lg) var(--ca-radius-lg) 0 0;
+}
+/* A listing in a list item gets the frame the package gives a top-level one. */
+.doc li > pre {
+	padding: var(--ca-space-3-5) var(--ca-space-4);
+	overflow-x: auto;
+	border: var(--ca-border-width) solid var(--ca-outline-subtle);
+	border-radius: var(--ca-radius-lg);
+	background: var(--ca-surface-raised) !important;
+	font-size: var(--ca-font-size-body2);
 }
 .code-block__bar + pre { margin-top: 0; border-start-start-radius: 0; border-start-end-radius: 0; }
 .code-block__lang { font-family: var(--ca-font-mono); font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
@@ -193,6 +211,7 @@ code, kbd, samp, pre { font-family: var(--ca-font-mono); }
 .refs__list { padding-inline-start: 0; list-style: none; display: grid; gap: var(--ca-space-4); }
 .refs__item { padding-bottom: var(--ca-space-4); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
 .refs__item p { margin: 0 0 var(--ca-space-1); max-inline-size: var(--ca-measure); }
+.ov, .refs__line { overflow-wrap: anywhere; }
 .refs__line { font-size: var(--ca-font-size-body2); color: var(--ca-text-body); }
 .refs__verified { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); }
 .limits {

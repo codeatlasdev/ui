@@ -1,5 +1,5 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
-import { DEFAULTS, DETECTORS } from "./detectors/defaults.js";
+import { BY_DEFAULT, DEFAULTS, DETECTORS } from "./detectors/defaults.js";
 import { rawTextInPage } from "./detectors/raw-text.js";
 import { askedDetectors, finish, pageOf, runnerAtTop, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
@@ -1116,7 +1116,7 @@ export async function detect(
 	opts: DetectOptions = {}
 ): Promise<Finding[]> {
 	const { only: asked, ...thresholds } = opts;
-	const only = askedDetectors(asked, DETECTORS);
+	const only = askedDetectors(asked, DETECTORS) ?? BY_DEFAULT;
 	const o = { ...DEFAULTS, ...thresholds };
 	const want = (name: DetectorName) => !only || only.includes(name);
 	const page = pageOf(target);

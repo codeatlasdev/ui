@@ -9,7 +9,8 @@ export interface ResourceOptions<T> {
 	/** Start loading when the resource is created (in the browser only). `false` waits for `reload()`. @default true */
 	immediate?: boolean;
 	/**
-	 * Loads again on a timer: `every(5000)` from `@codeatlasdev/ui/resource/refresh`.
+	 * Loads again on a timer: `every(5000)` from `@codeatlasdev/ui/resource/refresh`. With it, a failed load keeps
+	 * the data on screen (`stale`) instead of `state: "error"`.
 	 */
 	refresh?: Refresh<T>;
 }

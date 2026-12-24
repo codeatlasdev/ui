@@ -15,6 +15,11 @@ export interface PageToolsProps {
 	view?: Snippet;
 	/** Buttons beside the title. */
 	actions?: Snippet;
+	/**
+	 * Most actions kept beside the primary one (one on a phone); the rest move into More. Unset: actions fold only
+	 * when one is `data-priority="primary"` and only what does not fit.
+	 */
+	maxActions?: number;
 	/** What `actions` become on a phone inside `AppShellLayout`: icon buttons in the shell's bar, two at most (or a More menu). Drawn in place of `actions` while there is such a bar. */
 	barActions?: Snippet;
 }

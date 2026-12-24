@@ -276,7 +276,7 @@
       line-height: var(--ca-seg-md-item-line-height, var(--ca-seg-item-line-height, inherit));
     }
 
-    :global(.ca-seg__item:hover:not([disabled])) {
+    :global(.ca-seg__item:hover:not([disabled], [data-state='on'])) {
       color: var(--ca-text-primary);
     }
 

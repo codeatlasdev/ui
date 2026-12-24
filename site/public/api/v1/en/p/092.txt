@@ -1,15 +1,13 @@
 Use @codeatlasdev/ui demo #092 "Animated" (feedback/progress).
-What it shows: A progress bar that fills from 0 to 100 percent in steps of 5 every 100 ms when Start upload is clicked. When to use: Showing upload or export progress that the app updates as work completes.
+What it shows: A list of three uploads; Upload again runs the first bar from 0 to 100 percent. When to use: Showing upload or export progress that the app updates as work completes.
 Spec:
-- `<Progress {value} label="Upload progress" />` with `let value = $state(0)`
-- `setInterval` runs every `100` ms with `value = Math.min(100, value + 5)` and clears at 100
-- Percent text `{value}%` shown beside the bar
-- Button `<Button variant="outlined" size="sm" disabled={running} onclick={start}>` switches label with `{running ? 'Uploading…' : 'Start upload'}`
-- `onDestroy(() => clearInterval(timer))` cleans the timer
-- Column wrapper has `max-width: 480px`
+- `<Progress {value} label="spring-brochure.pdf" />` with `let value = $state(40)`
+- `setInterval` adds 5 every `100` ms and clears at 100; `onDestroy` clears it too
+- The other two files show `value={100}`
+- The button is disabled while it runs
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #092 Animated → file, what changed, https://ui.codeatlas.com.br/docs/feedback/progress#animated; what you could not check (light/dark, 375px, keyboard, reduced motion).
-Reference: https://ui.codeatlas.com.br/api/v1/en/e/092.txt   Components API: ca-ui-mcp get_component(Progress)
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/092.txt   Components API: ca-ui-mcp get_component(Button)

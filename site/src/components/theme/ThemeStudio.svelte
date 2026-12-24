@@ -38,10 +38,20 @@
   let screen = $state<ScreenId>('dashboard');
   let width = $state<'390' | '768' | '1280' | 'fit'>('fit');
   let compare = $state(false);
+  // The phone's dock: one row while the preview is read.
+  let folded = $state(false);
+  let read = 0;
+  function onscroll(e: Event) {
+    const at = (e.currentTarget as HTMLElement).scrollTop;
+    if (at > read + 8) folded = true;
+    read = at;
+  }
 
   const title = $derived(sheet === 'take' ? 'Get your theme' : TOOLS.find((t) => t.id === sheet)?.title);
 
   onMount(() => {
+    // A phone held sideways has no room for two rows over the preview.
+    folded = innerHeight < 512;
     const mq = matchMedia(mediaUp('md'));
     const measure = () => {
       if (studioEl) top = Math.max(0, Math.round(studioEl.getBoundingClientRect().top + scrollY));
@@ -76,12 +86,12 @@
 
   <section class="ts-main" aria-label="Preview">
     <StageBar bind:screen bind:width bind:compare ontake={() => (sheet = 'take')} />
-    <div class="ts-main__screen">
+    <div class="ts-main__screen" {onscroll}>
       <PreviewStage theme={editor.theme} {screen} width={!wide || width === 'fit' ? 'fit' : (Number(width) as 390 | 768 | 1280)} compare={wide && compare} />
     </div>
   </section>
 
-  <Dock {editor} open={sheet === 'take' ? null : sheet} onopen={(id) => (sheet = id)} />
+  <Dock {editor} bind:folded open={sheet === 'take' ? null : sheet} onopen={(id) => (sheet = id)} />
 
   {#if editor.ready}
     <Sheet bind:open={() => sheet !== null, (open) => { if (!open) sheet = null; }} {title} class="ts-sheet ts-sheet--{sheet === 'take' ? 'take' : 'tool'}">

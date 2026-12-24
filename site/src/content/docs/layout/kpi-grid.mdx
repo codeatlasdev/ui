@@ -27,7 +27,7 @@ import FourSrc from "~/demos/layout/kpi-grid/Four.svelte?raw";
 </KpiGrid>
 ```
 
-`Grid cols="repeat(auto-fill, minmax(160px, 1fr))"` does not know how many cards it holds, so three cards on a 390px phone become two plus one with an empty cell. `KpiGrid` counts its children in CSS and only picks a column count that divides that number: three cards are three across when they fit and a single column when they do not, four cards are four across, then 2 x 2, then one column. It reacts to its own width, not the viewport, so it behaves the same in a sidebar layout or a narrow card, and it needs no JavaScript, so server-rendered pages are correct from the first paint.
+A `Grid` with `auto-fill` columns does not know how many cards it holds. So three cards on a 390px phone become two plus one, with an empty cell. `KpiGrid` counts its children in CSS and only picks a column count that divides that number: three cards are three across when they fit and a single column when they do not, four cards are four across, then 2 x 2, then one column. It reacts to its own width, not the viewport, so it behaves the same in a sidebar layout or a narrow card, and it needs no JavaScript, so server-rendered pages are correct from the first paint.
 
 | Cards | 344px | 528px | 712px | 896px | 1080px |
 |---|---|---|---|---|---|
@@ -64,7 +64,7 @@ Tiles are at least 10rem wide. Above 12 children there is no useful even split, 
 </KpiGrid>
 ```
 
-**Loading: `KpiSkeleton`.** `<KpiSkeleton count={4} variant="strip" />` renders real `KpiCard`s in `skeleton`, so each placeholder is as tall as the loaded card and nothing moves when the numbers arrive. Props: `count` (default 4), `variant` (`cards` | `strip`), `hint` (reserve the context line, default true) and `gridClassName`.
+**Loading: `KpiSkeleton`.** It takes `count` and `variant` and renders real `KpiCard`s in `skeleton`. Each placeholder is as tall as the loaded card, so nothing moves. Props: `count` (default 4), `variant` (`cards` | `strip`), `hint` (reserve the context line, default true) and `gridClassName`.
 
 <Demo title="Four cards" description="Four across, then 2 x 2, then one column." src={FourSrc}><Four /></Demo>
 

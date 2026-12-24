@@ -75,7 +75,7 @@ caBrandPlugin({
 defineBrand({ name, mark, canvas, tile: { background: "#111827", ink: "#ffffff", spark: "#f59e0b" } });
 ```
 
-`pwa` adds, each only when asked for: `startupImages`, one portrait iOS image per device (`IOS_STARTUP_SIZES`: 22 sizes, in light and dark, so 44 files) with the `media` that picks it (`assets.startup`; `iconLinks({ …brand, startup: brand.startup })` writes the `<link rel="apple-touch-startup-image">` tags); `monochrome`, a `purpose: "monochrome"` icon in the manifest; `rootAliases`, `/apple-touch-icon.png` and `/apple-touch-icon-precomposed.png` in the public directory, the paths iOS asks for when a page has no link (ignore them in git).
+`pwa` adds these, each only when asked for. `startupImages` makes one portrait iOS image per device (`IOS_STARTUP_SIZES`). That is 22 sizes in light and dark, so 44 files. `assets.startup` has the `media` that picks each one. `iconLinks` with `brand.startup` writes the `apple-touch-startup-image` tags. `monochrome` adds a `purpose: "monochrome"` icon to the manifest. `rootAliases` adds `/apple-touch-icon.png` and `/apple-touch-icon-precomposed.png` to the public directory. iOS asks for those paths when a page has no link, so ignore them in git.
 
 <Props for="BrandMark" rows={[
   { name: "brand", type: "BrandDefinition", default: "required", description: "The brand from `defineBrand`." },

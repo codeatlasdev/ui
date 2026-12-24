@@ -30,7 +30,7 @@
 
 <div class="pair">
   <DocsNav {groups} pathname="/docs/docs-kit/docs/" onNavigate={() => {}} />
-  <TableOfContents {headings} variant="inline" />
+  <TableOfContents {headings} />
 </div>
 
 <style>

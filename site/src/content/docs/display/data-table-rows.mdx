@@ -10,7 +10,7 @@ Part of [DataTable](/docs/display/data-table/).
 
 ## Row actions
 
-`rowActions={(row) => actions}` returns `{ label, icon?, primary?, destructive?, hidden?, confirm?, onSelect }` per row. Every visible action is in a menu button that is always shown (the menu scrolls inside its panel when it is long); `primary` ones are also shortcuts that appear on row hover and keyboard focus, and are always visible on touch screens and cards. `hidden` leaves an action out of both, so you can decide per row. An action with `confirm: { title, description, confirmLabel? }` opens one confirmation dialog shared by the whole table; cancelling runs nothing. `rowActionsCell` renders your own content in the same column, before the menu.
+`rowActions={(row) => actions}` returns a list of actions. Each has `label` and `onSelect`; `icon`, `primary`, `destructive`, `hidden` and `confirm` are optional, per row. Every visible action is in a menu button that is always shown (the menu scrolls inside its panel when it is long); `primary` ones are also shortcuts that appear on row hover and keyboard focus, and are always visible on touch screens and cards. `hidden` leaves an action out of both, so you can decide per row. An action with `confirm` (`title`, `description`, optional `confirmLabel`) opens one confirmation dialog shared by the whole table; cancelling runs nothing. `rowActionsCell` renders your own content in the same column, before the menu.
 
 ```svelte
 <script lang="ts">

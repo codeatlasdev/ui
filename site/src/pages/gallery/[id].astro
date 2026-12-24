@@ -18,6 +18,7 @@ import { relatedEntries } from "../../../../packages/ui/scripts/index-search";
 import { buildAnatomy, type ItemRecord } from "~/lib/item-tabs";
 import catalog from "../../../public/api/v1/catalog.json";
 import index from "../../../public/api/v1/index.json";
+import stageHeights from "~/data/stage-heights.json";
 
 const sources = import.meta.glob<string>("/src/demos/**/*.svelte", { query: "?raw", import: "default", eager: true });
 
@@ -48,6 +49,7 @@ const docsHref = (name: string) => {
 	return slug && `/docs/${slug}/`;
 };
 const source = sources[`/src/demos/${item.path}.svelte`]?.trim() ?? "";
+const room = (stageHeights as Record<string, number[]>)[item.id];
 const code = item.route ? templateCode(item.route) : undefined;
 const words = code && templatePage(item.id.replace(/^page-/, ""));
 const shownOn = docs.find((d) => item.docs.startsWith(`/docs/${d.id}/#`))?.data.title ?? item.components[0] ?? "Demo";
@@ -65,7 +67,7 @@ const description = words ? words.intro : `${item.summary} ${shownOn} for Svelte
 	)}
 	{record && (
 		<SiteDocsShell client:load sections={SECTIONS} active="gallery" pathname={Astro.url.pathname}>
-			<GalleryViewer client:load {item} {order} {known} {presets} record={record} {entry} {anatomy} {related} {source}>
+			<GalleryViewer client:load {item} {order} {known} {presets} record={record} {entry} {anatomy} {related} {source} {room}>
 				<Code slot="listing" code={source} lang="svelte" themes={{ light: "github-light-high-contrast", dark: "github-dark-high-contrast" }} defaultColor={false} />
 			</GalleryViewer>
 		</SiteDocsShell>

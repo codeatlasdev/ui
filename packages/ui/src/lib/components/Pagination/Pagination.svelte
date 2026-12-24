@@ -5,6 +5,7 @@
   import { pagination } from '../../i18n/groups/pagination.js';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { clamp } from '../../utils/math.js';
+  import { pageItems } from './page-items.js';
   const t = useMessages(pagination);
 
   /** Other attributes go to the root `<div>`. */
@@ -17,8 +18,6 @@
     class?: string;
   }
 
-  type PageItem = { type: 'page'; value: number } | { type: 'ellipsis'; key: string };
-
   let {
     count,
     perPage = 10,
@@ -30,31 +29,7 @@
   }: Props = $props();
 
   const totalPages = $derived(count === 0 ? 1 : Math.ceil(count / perPage));
-
-  // First and last page always show; the window around the current page grows near the edges
-  // so the number of slots stays constant; gaps collapse to an ellipsis.
-  const pages = $derived.by<PageItem[]>(() => {
-    const show = new Set([1, totalPages]);
-    const firstWithSiblings = 3 + siblingCount;
-    const lastWithSiblings = totalPages - 2 - siblingCount;
-    if (firstWithSiblings > lastWithSiblings) {
-      for (let i = 2; i <= totalPages - 1; i++) show.add(i);
-    } else if (page < firstWithSiblings) {
-      for (let i = 2; i <= Math.min(firstWithSiblings, totalPages); i++) show.add(i);
-    } else if (page > lastWithSiblings) {
-      for (let i = totalPages - 1; i >= Math.max(lastWithSiblings, 2); i--) show.add(i);
-    } else {
-      for (let i = Math.max(page - siblingCount, 2); i <= Math.min(page + siblingCount, totalPages); i++) show.add(i);
-    }
-    const items: PageItem[] = [];
-    let last = 0;
-    for (const value of [...show].sort((a, b) => a - b)) {
-      if (value - last > 1) items.push({ type: 'ellipsis', key: `ellipsis-${value}` });
-      items.push({ type: 'page', value });
-      last = value;
-    }
-    return items;
-  });
+  const pages = $derived(pageItems(page, totalPages, siblingCount));
 
   function go(next: number) {
     const clamped = clamp(next, 1, totalPages);
@@ -91,7 +66,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- Keydown only coordinates focus between the real <button> children. -->
-<div {...rest} class="ca-pagination {className}" data-orientation="horizontal" onkeydown={chain(rest.onkeydown, onkeydown)}>
+<div {...rest} class="ca-pagination {className}" style:--ca-pagination-slots={pages.length + 2} data-orientation="horizontal" onkeydown={chain(rest.onkeydown, onkeydown)}>
   <button
     type="button"
     class="ca-pagination__nav"
@@ -146,24 +121,41 @@
       align-items: center;
       gap: var(--ca-space-1);
       max-width: 100%;
+      /* One row on a phone: a slot narrows to its share of the row, down to three digits, before the row breaks. */
+      --ca-pagination-slot-min: 3ch;
+      --ca-pagination-slot-max: calc((100% - (var(--ca-pagination-slots) - 1) * var(--ca-space-1)) / var(--ca-pagination-slots));
     }
 
     :global(.ca-pagination__nav),
-    :global(.ca-pagination__page) {
+    :global(.ca-pagination__page),
+    .ca-pagination__ellipsis {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: var(--ca-control-height);
+      min-width: var(--ca-pagination-slot-min);
+      max-width: var(--ca-pagination-slot-max);
       height: var(--ca-control-height);
+      padding: 0;
+      font-size: var(--ca-font-size-body2);
+    }
+
+    :global(.ca-pagination__nav),
+    :global(.ca-pagination__page) {
       border-radius: var(--ca-radius-control);
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
       background: var(--ca-glass-bg);
       cursor: pointer;
-      font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
         border-color var(--ca-paint-fast) var(--ca-ease-standard);
+    }
+
+    /* The 44px touch area of a narrowed slot stops at its neighbour. */
+    :global(.ca-pagination__nav)::after,
+    :global(.ca-pagination__page)::after {
+      max-width: calc(100% + var(--ca-space-1));
     }
 
     :global(.ca-pagination__nav:hover),
@@ -188,12 +180,6 @@
     }
 
     .ca-pagination__ellipsis {
-      width: var(--ca-control-height);
-      height: var(--ca-control-height);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: var(--ca-font-size-body2);
       color: var(--ca-text-hint);
       user-select: none;
     }

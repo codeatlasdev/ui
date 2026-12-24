@@ -6,6 +6,7 @@ import type { RuleFinding } from "../../lib/rules/types.ts";
  */
 export interface CheckFinding extends RuleFinding {
 	source: { file: string; line: number; column: number };
+	later?: true;
 }
 
 /** A file the check could not read or parse: it is not a pass. */

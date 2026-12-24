@@ -45,7 +45,19 @@ const style = $derived({
 
 deck.gl sizes a `ScatterplotLayer` dot in meters by default (`radiusUnits: "meters"`), so `getRadius: () => 500` is a speck on a country-wide map. For markers set `radiusUnits: "pixels"` and give `getRadius` pixel values (or keep meters and add `radiusMinPixels` so the dot never shrinks below a visible size). Use meters only when the circle is a real geographic area.
 
-The map lives in the `@codeatlasdev/ui/map` subpath and every engine is an optional peer, so install only what you use: `maplibre-gl` (default, no token, `^5` or `^6`) or `mapbox-gl` (`engine="mapbox"`, an `accessToken` and `engineModule={() => import("mapbox-gl")}`, so your bundler includes it), and for data layers `@deck.gl/core` plus the overlay of your engine: `@deck.gl/maplibre` for `maplibre-gl`, `@deck.gl/mapbox` for `mapbox-gl`. Pin all `@deck.gl/*` packages to the same minor (`~9.4`): mixing `@luma.gl/core` 9.3 and 9.4 breaks the overlay at install time.
+## Install
+
+The map is in `@codeatlasdev/ui/map`. Every engine is an optional peer, so install only what you use.
+
+| You want | Install |
+|---|---|
+| MapLibre (default, no token) | `maplibre-gl` `^5` or `^6` |
+| Mapbox (`engine="mapbox"`, needs `accessToken`) | `mapbox-gl` |
+| Data layers | `@deck.gl/core` and `@deck.gl/layers` |
+| Data layers on MapLibre | `@deck.gl/maplibre` |
+| Data layers on Mapbox | `@deck.gl/mapbox` |
+
+For Mapbox, also pass `engineModule`, a function that imports `mapbox-gl`. Your bundler then includes it. Pin all `@deck.gl/*` packages to the same minor (`~9.4`). Mixing `@luma.gl/core` 9.3 and 9.4 breaks the overlay at install time.
 
 ```sh
 bun add maplibre-gl @deck.gl/core@~9.4 @deck.gl/maplibre@~9.4 @deck.gl/layers@~9.4
@@ -70,103 +82,6 @@ Without it every map logs `Worker failed to load` and stays blank. `maplibre-gl`
 
 The tokens are `oklch()` and `color-mix()`, which WebGL cannot read. `mapColors()` returns the semantic set as `[r, g, b, a]` with `a` in 0-1, and reading it inside `$derived` or `$effect` subscribes to the scheme, preset and surface style; `tokenColor(token, alpha?)` does the same for one token or CSS color. Pass a result through `deckColor(color)` for a deck.gl layer (its alpha is 0-255: without it the layer is invisible) or `rgbaCss(color)` for a paint property.
 
-## Tooltip and picking
-
-`MapStage` itself stays small: picking and drawing live in `@codeatlasdev/ui/map/interact`, which only the pages that use them import. Put `MapPick` inside the stage and mark a deck.gl layer `pickable: true`: `tooltip` is a snippet drawn next to the pointer while it is over an object (placed beside it, flipped away from the stage edge, never under it), `onhover` gets the picked object or `null`, and `onclick` a click on one. A click that hits an object is not a map click and adds no vertex; every other click is `onmapclick({ lng, lat })`, also when you are not drawing. A pan is never a click.
-
-```svelte
-<script>
-  import { MapStage } from "@codeatlasdev/ui/map";
-  import { MapPick } from "@codeatlasdev/ui/map/interact";
-</script>
-
-<MapStage {styles} {layers}>
-  <MapPick onmapclick={({ lng, lat }) => addPin(lng, lat)}>
-    {#snippet tooltip(info)}
-      <strong>{info.object.name}</strong> {info.object.sales}
-    {/snippet}
-  </MapPick>
-</MapStage>
-```
-
-`MapStage` forwards every other attribute (`data-*`, `aria-*`, `id`, event handlers) to the stage element, so a `data-testid` or `data-center` e2e hook needs no wrapper. The engine draws into its own box inside `.ca-map__canvas`: the engine's stylesheet is unlayered and sets `position: relative` on the element it draws into, which used to beat the stage's rule and shrink the canvas to 300 px. No selector against `.ca-map__canvas` is needed. `MapControls` takes `position` (`top-right`, `bottom-right`, `bottom-left`, `top-left`) and `size` (`sm`, `md`, `lg`).
-
-## Draw a polygon
-
-`MapDraw`, inside the stage, turns clicks into vertices of `draft`, a `[lng, lat][]` you bind. While it is `active` the cursor is a crosshair, double-click zoom is off (a double click is two vertices) and the shape is previewed: a line under three vertices, a polygon from three, a handle on each vertex, following the pointer. The keys work with the map focused: Enter adds a vertex at the map center (drawing without a pointer), Backspace removes the last vertex, Escape cancels and clears `draft`, Shift+Enter finishes once there are `minVertices` (3 or more); so does a click on the first vertex. Each step is announced to screen readers. The preview reads `--ca-map-draft-stroke`, `--ca-map-draft-fill` and `--ca-map-draft-handle` from the stage; it needs `@deck.gl/layers`.
-
-```svelte
-<script>
-  import { MapStage } from "@codeatlasdev/ui/map";
-  import { MapDraw } from "@codeatlasdev/ui/map/interact";
-  let drawing = $state(false);
-  let vertices = $state([]);
-  function save(polygon) {
-    territories.push({ name: "New territory", ring: polygon });
-    vertices = [];
-    drawing = false;
-  }
-</script>
-
-<Button onclick={() => (drawing = true)}>Draw territory</Button>
-<MapStage {styles} {layers}>
-  {#if drawing}
-    <MapDraw bind:draft={vertices} minVertices={3} ondrawfinish={save} ondrawcancel={() => (drawing = false)} />
-  {/if}
-</MapStage>
-```
-
-Mount it only while the user draws, or set `active={false}` to keep showing `draft`.
-
-### Edit a saved polygon
-
-`mode="edit"` edits the vertices already in `draft` (set it to the ring of the territory, an open ring: the first point is not repeated at the end). Drag a vertex to move it; drag the small dot at the middle of an edge to insert a vertex there; double click a vertex to remove it (never below 3, and the user is told). With one finger it works the same, and the map does not pan while a handle is held. `onedit({ type, index, lng, lat })` reports each change when it is done, with `type` `move`, `insert` or `remove`.
-
-The keyboard does all of it, with the map focused: PageDown and PageUp select the next and previous vertex (the selected one is ringed), the arrow keys move it by 10 pixels (Shift: 1 pixel) and the map does not pan while one is selected, Enter inserts a vertex at the middle of the edge after it, Delete or Backspace removes it, Shift+Enter finishes and keeps the polygon, Escape puts the polygon back as it was and calls `ondrawcancel`. Selecting, moving, inserting and removing are announced to screen readers.
-
-```svelte
-<MapStage {styles} {layers}>
-  {#if editing}
-    <MapDraw
-      mode="edit"
-      bind:draft={ring}
-      onedit={(e) => console.log(e.type, e.index)}
-      ondrawfinish={(ring) => save(ring)}
-      ondrawcancel={() => (editing = false)}
-    />
-  {/if}
-</MapStage>
-```
-
-
-## Ready-made layers
-
-`@codeatlasdev/ui/map/layers` builds common deck.gl layers (`hexLayer`, `voronoiLayer`, `heatLayer`, `tripsLayer`, `arcLayer`, `columnLayer`) colored from the theme tokens. Each function returns a promise of a layer, or of `null` after a console error that names the missing optional peer, and `MapStage` waits for the promises in `layers` and drops the nulls: the map keeps working without that layer. Rebuild them where you read `mapColors()` or the theme, as above; layer ids stay the same, so deck.gl updates the layer in place.
-
-```svelte
-<script>
-  import { MapStage } from "@codeatlasdev/ui/map";
-  import { hexLayer, tripsLayer, voronoiLayer } from "@codeatlasdev/ui/map/layers";
-
-  const layers = $derived([
-    hexLayer({ data: sales, position: (d) => d.xy, value: (d) => d.amount, resolution: 7 }),
-    voronoiLayer({ data: stores, position: (d) => d.xy, clip: brazilOutline }),
-    tripsLayer({ data: routes, path: (d) => d.points, currentTime: t }),
-  ]);
-</script>
-
-<MapStage {styles} {layers} />
-```
-
-- `hexLayer({ data, position | cell, value?, resolution?, token? })` groups points into H3 cells (`h3-js`) and fills each with the mean of `value`, faint at the lowest mean and solid at the highest. Pass `cell` when the data already has H3 indexes. The picked object is `{ cell, value, count, polygon }`.
-- `voronoiLayer({ data, position, clip? })` draws the area nearest to each site, cut to `clip` (a ring of `[lng, lat]`, for example the outline of a country): no cell leaves it. It works in the plane of lng/lat, which suits a country or a city.
-- `arcLayer({ data, from, to, width? })` draws an arc from `from` to `to`, faint at the start and solid at the end, `width` in pixels (a number or a function). The picked object is the datum.
-- `columnLayer({ data, position, value, elevationScale?, radius? })` stands an extruded column on each point, as tall as `value` times `elevationScale`, faint at the lowest value and solid at the highest; `radius` is in meters (default 2000) and the map needs a pitch to show them.
-- `heatLayer({ data, position, weight?, radius?, intensity? })` is a kernel-density heatmap in the token color (`@deck.gl/aggregation-layers`).
-- `tripsLayer({ data, path, currentTime? })` draws each route only as far as `currentTime` (0 to 1 of its length). Under reduced motion, or with `reducedMotion: true`, the whole route shows whatever `currentTime` says.
-
-All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what you use: `h3-js` for `hexLayer`, `@deck.gl/layers` for the others (not `heatLayer`), `@deck.gl/aggregation-layers` for `heatLayer`.
-
 <Demo title="Themed map" description="An offline basemap per scheme, deck.gl circles in the brand color and themed controls. Toggle the theme: the basemap and the circles change, the map is not recreated." src={ThemedMapSrc}><ThemedMap client:visible /></Demo>
 
 <Props for="MapStage" rows={[
@@ -186,24 +101,6 @@ All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what 
   { name: "children", type: "Snippet", description: "Overlay content: MapControls, a legend." },
 ]} />
 
-<Props for="MapPick" rows={[
-  { name: "tooltip", type: "Snippet<[info]>", description: "Shown next to the pointer while it is over an object of a `pickable` layer. `info` is `{ x, y, object, index, layerId, coordinate }`." },
-  { name: "onhover", type: "(info | null) => void", description: "The pointer entered an object of a `pickable` layer (the info) or left it (null)." },
-  { name: "onclick", type: "(info) => void", description: "A click on an object of a `pickable` layer." },
-  { name: "onmapclick", type: "({ lng, lat }) => void", description: "A click on the map that did not hit a pickable object. Also while drawing." },
-]} />
-
-<Props for="MapDraw" rows={[
-  { name: "mode", type: "'draw' | 'edit'", default: "'draw'", description: "`draw`: clicks add vertices. `edit`: the vertices of `draft` are dragged, inserted at a midpoint (drag it) and removed (double click); PageDown/PageUp select, arrows move, Enter inserts, Delete removes." },
-  { name: "onedit", type: "({ type, index, lng, lat }) => void", description: "A vertex was moved, inserted or removed (`mode='edit'`); `type` is `move`, `insert` or `remove`." },
-  { name: "active", type: "boolean", default: "true", description: "Whether clicks and keys add vertices. Off, the draft is still drawn." },
-  { name: "minVertices", type: "number", default: "3", description: "Vertices needed before the polygon can be finished. Never below 3." },
-  { name: "draft", type: "[lng, lat][]", default: "[]", description: "The vertices drawn so far. Bind it to read, edit or clear them; it is drawn as a preview." },
-  { name: "onvertexadd", type: "({ lng, lat, index }) => void", description: "A vertex was added by a click or by Enter." },
-  { name: "ondrawcancel", type: "() => void", description: "Escape was pressed; `draft` is cleared." },
-  { name: "ondrawfinish", type: "(vertices) => void", description: "The polygon was finished with at least `minVertices` vertices. `draft` is kept." },
-]} />
-
 <Props for="MapControls" rows={[
   { name: "locate", type: "boolean", default: "false", description: "Adds a geolocate button (asks for the location permission on click)." },
   { name: "position", type: "'top-right' | 'bottom-right' | 'bottom-left' | 'top-left'", default: "'top-right'", description: "Corner of the map the controls sit in." },
@@ -219,11 +116,7 @@ All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what 
   { name: "rgbaCss(color)", type: "(color: Rgba) => string", description: "An RGBA array as a CSS rgba() string." },
 ]} />
 
-## Points
+## More on maps
 
-`pointLayer` from `@codeatlasdev/ui/map/points` draws places as pins that follow light and dark. The hovered and selected ones are bigger with a thicker edge. With `label`, MapStage shows the name under the pointer and lists the points for the keyboard (Tab into the map).
-
-```svelte
-<MapStage {styles} layers={[pointLayer({ data: venues, position: (v) => [v.lng, v.lat],
-  selected: (v) => v.id === active, label: (v) => v.name, onselect: (v) => (active = v.id) })]} />
-```
+- <span id="tooltip-and-picking" /><span id="draw-a-polygon" /><span id="edit-a-saved-polygon" />[Pick and draw on a map](/docs/map/draw/): tooltips, clicks, draw and edit a polygon.
+- <span id="ready-made-layers" /><span id="points" />[Map layers](/docs/map/layers/): hexagons, areas, heat, trips, arcs, columns and pins.

@@ -34,7 +34,7 @@ A record with thirty fields is a wall of boxes when every field is always open. 
 
 ## Leaving with unsaved changes
 
-`createDirtyGuard(() => dirty, { onstay })` is for a tab switch, an in-app navigation or a closing panel. `guard.leave(go)` runs `go` at once when nothing is unsaved; otherwise it opens "Discard unsaved changes?" (render `<DirtyGuardDialog {guard} />` once) and runs `go` only on Discard. Keep editing closes it and calls `onstay`, for example `section.focus()`. While dirty the browser's own `beforeunload` prompt is on too.
+`createDirtyGuard` (a dirty check, then `onstay`) is for a tab switch, an in-app navigation or a closing panel. `guard.leave(go)` runs `go` at once when nothing is unsaved; otherwise it opens "Discard unsaved changes?" (render `<DirtyGuardDialog {guard} />` once) and runs `go` only on Discard. Keep editing closes it and calls `onstay`, for example `section.focus()`. While dirty the browser's own `beforeunload` prompt is on too.
 
 ## A whole page in SvelteKit
 

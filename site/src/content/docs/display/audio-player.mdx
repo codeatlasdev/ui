@@ -50,4 +50,4 @@ Set on the player or an ancestor; the bar count follows the live values and resi
 - `--ca-audio-min-w`: smallest player width, default `0px`.
 - `--ca-audio-surface`: surface behind a `voice` glyph; `MessageBubble` sets it.
 
-WhatsApp peaks (base64, bytes 0 to 100): `Array.from(atob(b64), (c) => c.charCodeAt(0) / 100)`.
+WhatsApp peaks (base64, bytes 0 to 100): decode with `atob`, then divide each character code by 100.

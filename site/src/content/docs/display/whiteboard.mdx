@@ -74,7 +74,7 @@ $effect(() => shared.observe((d) => (doc = d)));
 </Canvas>
 ```
 
-`observe` reports changes from other people and from undo, never your own writes, and a node that did not change keeps its object. `shared.history` is the undo of the canvas backed by the Yjs undo manager: it takes back your last step and leaves what others did after it. Draw order is creation order. For cursors, pass the `Awareness` your provider already has to `presence(awareness, { name, color })`, call `publish(worldPoint)` as the pointer moves (throttled to 30 ms) and give `observe` the cursors to `<RemoteCursors {cursors} />` inside the canvas. What another client sends is validated: bad numbers are dropped and colors are plain hex or fall back to the brand color.
+`observe` reports changes from other people and from undo, never your own writes, and a node that did not change keeps its object. `shared.history` is the undo of the canvas backed by the Yjs undo manager: it takes back your last step and leaves what others did after it. Draw order is creation order. For cursors, pass your provider's `Awareness` to `presence`, with a `name` and `color`. Call `publish(worldPoint)` as the pointer moves (throttled to 30 ms). Pass the cursors from `observe` to `<RemoteCursors {cursors} />` inside the canvas. What another client sends is validated: bad numbers are dropped and colors are plain hex or fall back to the brand color.
 
 <Props for="Whiteboard" rows={[
   { name: "doc", type: "{ nodes, edges }", description: "Bindable. The board." },

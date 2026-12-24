@@ -33,7 +33,7 @@ Import from the `@codeatlasdev/ui/forms` subpath. The value is always an integer
 
 `entry="typed"` reads the text the way people write an amount instead: the locale's decimal separator starts the cents (`12,5` is R$ 12,50) and its thousands separator is ignored (`1.234` is R$ 1.234,00, `1.234,56` is R$ 1.234,56). The text stays as typed while the field has focus and is formatted on blur; `min` and `max` apply to the bound value at once and to the text on blur. A typed field opens the decimal keypad (`inputmode="decimal"`, which shows the comma in pt-BR), a fill field the numeric one.
 
-A paste is always read as an amount, in both modes, so pasting `12,5` gives R$ 12,50 and not R$ 1,25; a paste without any digit is ignored and the value does not change. `parseAmountToCents(text, { currency, locale })` is the same parser, for amounts you read outside the field (a CSV import, a query string).
+A paste is always read as an amount, in both modes, so pasting `12,5` gives R$ 12,50 and not R$ 1,25; a paste without any digit is ignored and the value does not change. `parseAmountToCents` (text, `currency`, `locale`) is the same parser. Use it for amounts you read outside the field, such as a CSV import.
 
 With `allowNegative`, a sign button follows the input (`aria-pressed` while the amount is negative), because a phone's numeric keypad has no minus key. It is reached with Tab and named "Negative" ("Negativo" in pt-BR). Pass `signToggle={false}` to hide it and keep the typed `-` only.
 
@@ -47,9 +47,9 @@ With `allowNegative`, a sign button follows the input (`aria-pressed` while the 
 <MoneyInput label="Discount" bind:value={discount} nullable />
 ```
 
-`centsToDisplay(cents, { currency, locale })` formats a stored amount outside the field with the same rules: `currency` is an ISO 4217 code (default `"BRL"`) and `locale` a BCP 47 tag (default `"pt-BR"`), so `centsToDisplay(123456, { currency: "USD", locale: "en-US" })` is `$1,234.56`. The helper does not read the app's i18n locale: pass the same `currency` and `locale` you give `MoneyInput`, or the list shows a different format than the field.
+`centsToDisplay` (cents, `currency`, `locale`) formats a stored amount outside the field with the same rules. `currency` is an ISO 4217 code (default `"BRL"`) and `locale` a BCP 47 tag (default `"pt-BR"`). So 123456 cents in USD with `en-US` is `$1,234.56`. The helper does not read the app's i18n locale: pass the same `currency` and `locale` you give `MoneyInput`, or the list shows a different format than the field.
 
-`centsToDisplay` returns the text exactly as `Intl` formats it, including the no-break space (U+00A0) between the symbol and the number, so a price in a narrow slot never wraps between `R$` and the amount. The input's own text uses a plain space instead, which is what `parseInputToCents` and the user type, so compare with `centsToDisplay(v).replace(/\u00a0/g, " ")` when you need that form.
+`centsToDisplay` returns the text exactly as `Intl` formats it, including the no-break space (U+00A0) between the symbol and the number, so a price in a narrow slot never wraps between `R$` and the amount. The input's own text uses a plain space, which is what `parseInputToCents` and the user type. When you need that form, compare with the output with `\u00a0` replaced by a space.
 
 <Demo title="Min, max, negative, error and disabled" description="Deposit is clamped between R$ 10,00 and R$ 100,00. Include a minus sign to toggle the sign when allowNegative is set." src={ConstraintsSrc}><Constraints client:visible /></Demo>
 <Demo title="Currency and locale" description="currency picks the minor unit (USD 2 decimals, JPY none); locale picks separators and symbol placement." src={CurrencySrc}><Currency client:visible /></Demo>
@@ -111,7 +111,7 @@ assertCents(1.5); // throws a RangeError
 
 - `allocateByWeights(total, weights)` rounds each share toward zero, then gives the cents left over, one each, to the shares with the largest remainders. A tie goes to the earlier share, so the same input always splits the same way. A negative total splits like its absolute value. Weights are non-negative decimals (percentages work), at least one above zero; a zero weight gets 0.
 - `multiplyCents(amount, rate, mode)` and `applyBasisPoints(amount, bps, mode)` read a decimal rate as written (`1.005` is exactly 1005/1000; a string such as `"0.0725"` takes any number of digits) and round once, at the end. `applyBasisPoints` returns the share (1 bp is 0.01%), not the amount plus the share.
-- `mode` takes the names of `Intl.NumberFormat`'s `roundingMode`. The default, `"halfExpand"`, sends a tie away from zero (`divRound(-5, 2)` is -3); `"halfEven"` is banker's rounding; `"trunc"`, `"floor"`, `"ceil"`, `"expand"`, `"halfTrunc"`, `"halfFloor"` and `"halfCeil"` are accepted too. `divRound(numerator, denominator, mode)` is the division behind all of them, and `divRoundHalfUp` is its `"halfExpand"` form.
+- `mode` takes the names of `Intl.NumberFormat`'s `roundingMode`. The default, `"halfExpand"`, sends a tie away from zero (`divRound(-5, 2)` is -3); `"halfEven"` is banker's rounding; `"trunc"`, `"floor"`, `"ceil"`, `"expand"`, `"halfTrunc"`, `"halfFloor"` and `"halfCeil"` are accepted too. `divRound` (numerator, denominator, mode) is the division behind all of them, and `divRoundHalfUp` is its `"halfExpand"` form.
 - `assertCents(value)` throws unless the value is a safe-integer `number` or a `bigint`: a `RangeError` for `1.5`, `NaN` or `2 ** 53`, a `TypeError` for a string.
 
 Formatting and parsing stay in `@codeatlasdev/ui/forms` (`centsToDisplay`, `parseAmountToCents`).

@@ -3,6 +3,7 @@
    * Internal: renders the editable segments of a FieldState (role="spinbutton" per APG).
    * Not exported from the package.
    */
+  import { useLocale } from '../../i18n/state.svelte.js';
   import type { FieldState } from './field-state.svelte.js';
 
   interface Props {
@@ -37,7 +38,9 @@
     base,
   }: Props = $props();
 
-  const names = $derived(new Intl.DisplayNames(field.locale, { type: 'dateTimeField' }));
+  // Names are words, like every other label: the UI language, not the format's.
+  const appLocale = useLocale();
+  const names = $derived(new Intl.DisplayNames(appLocale(), { type: 'dateTimeField' }));
   const flag = (v: boolean) => (v ? '' : undefined);
   const firstEditable = $derived(field.segments.findIndex((s) => s.editable));
 </script>

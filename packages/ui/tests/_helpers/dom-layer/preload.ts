@@ -8,7 +8,8 @@
  *  1. the Svelte loader: `.svelte` with `css: "injected"` (no virtual CSS modules) and `.svelte.[jt]s` through `compileModule`;
  *  2. the happy-dom window (`GlobalRegistrator`), unregistered after the last test (a registered window keeps the process open);
  *  3. `Element.prototype.animate(...).finished` gets an empty `.catch`: cancelling an outro on unmount rejects it (happy-dom#2412);
- *  4. after each test, every component `render` mounted is unmounted (`mounted.ts`), then `<body>` is emptied.
+ *  4. after each test, every component `render` mounted is unmounted (`mounted.ts`), `<body>` is emptied and the
+ *     locale goes back to none chosen.
  */
 import { afterAll, afterEach, expect } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
@@ -20,6 +21,7 @@ registerSvelteLoader("client");
 GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 720 });
 
 const { openLayers } = await import("../../../src/lib/primitives/layer.ts");
+const { setLocale } = await import("../../../src/lib/i18n/state.svelte.ts");
 
 const animate = Element.prototype.animate;
 Element.prototype.animate = function (...args: Parameters<typeof animate>) {
@@ -33,6 +35,8 @@ Element.prototype.animate = function (...args: Parameters<typeof animate>) {
 afterEach(() => {
 	unmountAll();
 	document.body.replaceChildren();
+	// No language chosen, as in a new app: a file that left one behind decided what the next file read.
+	setLocale("");
 	// A layer left open counts in every later file, and the order of the files is not the same on every machine.
 	if (openLayers().count)
 		throw new Error("this test left a layer open: mount through `render`, or `track` the unmount");

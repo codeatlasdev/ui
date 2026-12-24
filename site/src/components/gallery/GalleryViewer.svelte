@@ -11,6 +11,7 @@
 	import ItemHead from "./ItemHead.svelte";
 	import ItemOptions from "./ItemOptions.svelte";
 	import ItemStage from "./ItemStage.svelte";
+	import ShareButton from "./ShareButton.svelte";
 	import { Trail } from "./item-trail.svelte";
 	import { copyText, parsePicks } from "./picks";
 	import type { StageScheme } from "./stage-protocol";
@@ -30,8 +31,10 @@
 		source: string;
 		/** The source, highlighted when the site is built. */
 		listing: Snippet;
+		/** Height of the demo on a phone and on a desktop, when it is taller than the stage: kept free while it loads. */
+		room?: number[];
 	}
-	let { item, order, known, presets, record, entry, anatomy = [], related = [], source, listing }: Props = $props();
+	let { item, order, known, presets, record, entry, anatomy = [], related = [], source, listing, room }: Props = $props();
 
 	/** `?tab=` named a tab of the old page; its content is a section of this one. */
 	const SECTIONS: Record<string, string> = { code: "code", prompt: "ai", anatomy: "built-with" };
@@ -117,11 +120,12 @@
 			<span data-testid="viewer-prompt" data-value={prompt}>
 				<CopyButton value={prompt} label="Copy AI prompt" variant="outlined" toast="Prompt copied" />
 			</span>
+			<ShareButton title={item.title} />
 		{/snippet}
 	</ItemHead>
 
 	<div class="iv__demo">
-		<ItemStage demo={Demo} path={item.path} {label} {failed} {scheme} {preset} {width} {cycle} />
+		<ItemStage demo={Demo} path={item.path} {label} {failed} {scheme} {preset} {width} {cycle} {room} />
 		<ItemOptions bind:scheme bind:preset bind:width {presets} motion={item.motion} onreplay={replay} />
 	</div>
 	<p class="iv__summary">{item.summary}</p>
@@ -130,6 +134,7 @@
 	<ItemAbout parts={anatomy} spec={record.spec} docs={item.docs} {related} />
 
 	<StickyActions align="stretch" class="iv__bar">
+		<ShareButton title={item.title} />
 		<CopyButton value={source} label="Copy code" variant="filled" />
 		<CopyButton value={prompt} label="Copy AI prompt" variant="outlined" toast="Prompt copied" />
 	</StickyActions>

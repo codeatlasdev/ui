@@ -30,7 +30,7 @@
     </li>
   {/each}
 </ul>
-<p class="out">{selected.filter(Boolean).length} selected. Shift+click extends the range.</p>
+<p class="out">{selected.filter(Boolean).length} selected. <span class="keys">Shift+click extends the range.</span></p>
 
 <style>
   .list {
@@ -46,5 +46,9 @@
     margin: var(--ca-space-3) 0 0;
     font-size: var(--ca-font-size-body2);
     color: var(--ca-text-secondary);
+  }
+
+  @media (pointer: coarse) {
+    .keys { display: none; }
   }
 </style>

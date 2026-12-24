@@ -20,7 +20,7 @@ A plain `init` does not write a service worker, manifest, offline page, `robots.
 bunx @codeatlasdev/ui init --write --with pwa
 ```
 
-`--with pwa` writes the set below and links the manifest from `<Seo manifest="/manifest.webmanifest">`. It can be added to an app `init` already set up: the missing files are created and `init`'s own `<Seo>` gains the link (a `<Seo>` you wrote is left alone). `--with` takes a comma separated list: `--with lint,e2e,pwa`.
+`--with pwa` writes the set below and links the manifest from `<Seo>`, in its `manifest` prop. It can be added to an app `init` already set up: the missing files are created and `init`'s own `<Seo>` gains the link (a `<Seo>` you wrote is left alone). `--with` takes a comma separated list: `--with lint,e2e,pwa`.
 
 | File | What `init --with pwa` puts there |
 |---|---|
@@ -32,8 +32,8 @@ bunx @codeatlasdev/ui init --write --with pwa
 
 After creating them `init` prints what the app still has to provide:
 
-- **The public origin.** While prerendering Kit uses a placeholder origin, and it would end up in `sitemap.xml`, `robots.txt` and every canonical URL. On **Kit 3** it is `sveltekit({ paths: { origin: "https://example.com" } })` in `vite.config.ts`. On **Kit 2** there is no `paths.origin` (Kit 2.70 rejects it with `Unexpected option config.kit.paths.origin`): the option is `kit: { prerender: { origin: "https://example.com" } }` in `svelte.config.js`.
-- **`prerender.handleUnseenRoutes: "ignore"`** when the config already existed without it (Kit 2: under `kit` in `svelte.config.js`).
+- **The public origin.** While prerendering Kit uses a placeholder origin, and it would end up in `sitemap.xml`, `robots.txt` and every canonical URL. On **Kit 3** it is `paths.origin` in the `sveltekit()` options in `vite.config.ts`. On **Kit 2** there is no `paths.origin` (Kit 2.70 rejects it with `Unexpected option`): the option is `kit.prerender.origin` in `svelte.config.js`.
+- **`prerender.handleUnseenRoutes`** when the config already existed without it (Kit 2: under `kit` in `svelte.config.js`).
 - **The manifest icons** (`static/icons/192.png`, `512.png`, `maskable-512.png`), or generate them from one SVG with `caBrandPlugin` (`@codeatlasdev/ui/vite`).
 
 See also [SEO](/docs/getting-started/seo/).
@@ -75,7 +75,7 @@ Defaults are `display: "standalone"`, `start_url: "/"`, `scope: "/"` and `short_
   Android crops other icons into a white tile. Keep the artwork of the `maskable` icon inside the central 80% of the canvas. `manifest()` logs a warning when no icon has `purpose: "maskable"`.
 </Callout>
 
-Link it from the page head with `<Seo manifest="/manifest.webmanifest" ... />`.
+Link it from the page head with the `manifest` prop of `<Seo>`.
 
 ## iOS home screen
 
@@ -102,7 +102,7 @@ A site that is not an installable app (a marketing site, docs) passes `standalon
 
 ## Service worker
 
-SvelteKit builds the worker when `src/service-worker.ts` (Kit 2) or `src/service-worker/index.ts` (Kit 3) exists and registers it for you. `bunx @codeatlasdev/ui init --write --with pwa` creates the right one for your Kit major, plus the manifest route, `robots.txt`, `sitemap.xml` and the prerendered `/offline` page; a plain `init` writes none of them (see [Installation](/docs/getting-started/sveltekit-setup/#pwa-and-seo---with-pwa)). The build lists give the hashed build files, static files and the app version, so the cache never serves stale assets after a deploy.
+SvelteKit builds the worker when `src/service-worker.ts` (Kit 2) or `src/service-worker/index.ts` (Kit 3) exists and registers it for you. `init --write --with pwa` creates the right one for your Kit major. It also adds the manifest route, `robots.txt`, `sitemap.xml` and the prerendered `/offline` page. A plain `init` writes none of them (see [Installation](/docs/getting-started/sveltekit-setup/#pwa-and-seo---with-pwa)). The build lists give the hashed build files, static files and the app version, so the cache never serves stale assets after a deploy.
 
 Kit 3 removed `$service-worker`: `self` comes from `$app/service-worker`, the file lists from `$app/manifest` (`immutable`, `assets`) and `version` from `$app/env`. `$app/forms`, `$app/navigation` and `$app/state` cannot be imported into a worker (the build fails with `service_worker_invalid_import`), and `tsconfig.json` must list `src/service-worker` in `exclude` (the worker has its own `$app/tsconfig/service-worker`).
 

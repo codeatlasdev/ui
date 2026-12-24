@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("DocsShell")` (MCP) ans
 | `pathname` | `string` |  | Current pathname, to mark the current page in the sidebar. |
 | `collapsibleNav?` | `boolean` | `false` | Folds the sidebar groups, all but the current page's, in the sidebar and in the phone menu. |
 | `headings?` | `DocsHeading[]` | `[]` | Headings of the current page for the "On this page" index. |
-| `searchText?` | `{ placeholder?: string; hint?: string }` |  | Words of the search box and of its empty state, about what your pages hold. |
+| `searchText?` | `{ placeholder?: string; hint?: string; suggestions?: { label: string; href: string }[] }` |  | Words of the search box and of its empty state, about what your pages hold. |
 | `searchIndex` | `DocsSearchEntry[] \| (() => Promise<DocsSearchEntry[]>)` |  |  |
 | `onnavigate` | `(href: string) => void` |  |  |
 | `brandHref?` | `string` | `'/'` | Link target of the brand (default "/"). |
@@ -34,6 +34,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-docs-main-pb`: `var(--ca-space-16)`, --x-docs-pb of `.ca-docs-main`
 - `--ca-docs-main-pt`: `var(--ca-space-8)`, padding of `.ca-docs-sidebar`
 - `--ca-docs-main-px`: `var(--ca-gutter)`, --x-docs-px of `.ca-docs-main`
+- `--ca-docs-pager-column`: `9rem`, set on `.ca-docs-pager`
 - `--ca-docs-sidebar-w`: `272px`, set on `:root`
 - `--ca-docs-toc-w`: `232px`, set on `:root`
 - `--ca-press-scale`: `0.96`, scale of `.ca-docs-header :is(a, button):active`

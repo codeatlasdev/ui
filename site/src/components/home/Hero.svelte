@@ -13,8 +13,9 @@
 		products: HomeProduct[];
 		/** The theme file of each product, highlighted at build time. */
 		files: Record<string, string>;
+		components: number;
 	}
-	let { products, files }: Props = $props();
+	let { products, files, components }: Props = $props();
 
 	let id = $state<WorldId>(untrack(() => products[0].id));
 	const product = $derived(products.find((p) => p.id === id) ?? products[0]);
@@ -33,6 +34,7 @@
 				<CopyButton size="lg" variant="ghost" value={AGENT_PROMPT} label="Copy AI setup prompt" toast="Prompt copied. Paste it into your coding agent." />
 			</div>
 		</div>
+		<p class="hero__facts">{components} components · MIT</p>
 		<Place {products} bind:id />
 	</section>
 	<Behind {product} file={files[product.id]} />
@@ -85,6 +87,11 @@
 	}
 	h1 > span {
 		display: block;
+	}
+	.hero__facts {
+		margin: calc(-1 * var(--ca-space-5)) 0 var(--ca-space-5);
+		color: var(--ca-text-secondary);
+		font-size: var(--ca-font-size-body2);
 	}
 	@media (max-width: 599.98px) {
 		.home {

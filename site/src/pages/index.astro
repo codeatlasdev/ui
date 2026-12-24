@@ -58,7 +58,7 @@ const jsonLd = graph(
 <Base title="Svelte 5 UI component library for SvelteKit and Astro" description={description} jsonLd={jsonLd}>
 	<SiteHeader client:load sections={SECTIONS} pathname={Astro.url.pathname} />
 	<main id="main" tabindex="-1" class="home-page">
-		<Hero client:load {products} {files} />
+		<Hero client:load {products} {files} {components} />
 		<Examples examples={homeExamples({ folio, rove, torra })} {pages} />
 		<Range {components} />
 		<Check />

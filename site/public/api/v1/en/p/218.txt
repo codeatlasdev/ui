@@ -1,8 +1,8 @@
 Use @codeatlasdev/ui demo #218 "Live streaming micro charts" (charts/sparklines).
-What it shows: Three live sparklines for CPU, Memory and Network that shift in a new value every 600 ms. When to use: Real-time system or traffic monitors showing the current value beside a rolling mini chart.
+What it shows: Three live sparklines for CPU, Memory and Network that shift in a new value every 2000 ms. When to use: Real-time system or traffic monitors showing the current value beside a rolling mini chart.
 Spec:
 - `let live = $state({` with `cpu`, `mem` and `net` arrays of 10 values
-- `setInterval` in `onMount` every `600` ms replaces each array through `next(`
+- `setInterval` in `onMount` every `2000` ms replaces each array through `next(`
 - `const metrics = $derived([` maps to labels CPU, Memory, Network
 - `{m.data[m.data.length - 1].toFixed(0)}%` shows the latest value
 - `<Sparkline data={m.data} height="40px" />` in a `<Card>`

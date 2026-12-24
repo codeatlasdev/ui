@@ -1,23 +1,35 @@
 <!-- @codeatlasdev/ui demo #102 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/feedback/spinner#sizes -->
 Element: #102 Sizes (feedback/spinner)
-What it shows: Three spinners side by side at 16, 24 and 40 pixels.
+What it shows: The three spinner sizes where each belongs: beside a line of text, in a loading list and in a button.
 When to use: Choosing a spinner size: small for inline text and buttons, large for page or section loaders.
 Spec:
-- `<Spinner size="sm" />`
-- `<Spinner size="md" />`
-- `<Spinner size="lg" />`
-- Wrapped in `<Flex gap="6" align="center">`
+- `<Spinner size="sm" />` beside "Saving your changes"
+- `<Spinner size="lg" label="Loading orders" />` centred over its caption
+- `<Spinner size="md" />` as the `leading` of a disabled full width `Button`
 Tags: spinner, size, loading, flex
 Needs: @codeatlasdev/ui@5.2.0
-Components: Spinner, Flex
+Components: Button, Card, Spinner, Stack
 Live demo: https://ui.codeatlas.com.br/docs/feedback/spinner#sizes
 
 <script lang="ts">
-  import { Spinner, Flex } from '@codeatlasdev/ui';
+  import { Button, Card, Spinner, Stack } from '@codeatlasdev/ui';
 </script>
 
-<Flex gap="6" align="center">
-  <Spinner size="sm" />
-  <Spinner size="md" />
-  <Spinner size="lg" />
-</Flex>
+<Card title="Friday's orders" headingLevel={3} full>
+  <Stack gap="4">
+    <p><Spinner size="sm" /> Saving your changes</p>
+    <div class="list">
+      <Spinner size="lg" label="Loading orders" />
+      <span>Loading 38 orders</span>
+    </div>
+    <Button disabled fullWidth>
+      {#snippet leading()}<Spinner size="md" />{/snippet}
+      Sending receipts
+    </Button>
+  </Stack>
+</Card>
+
+<style>
+  p { display: flex; align-items: center; gap: var(--ca-space-2); margin: 0; }
+  .list { display: grid; justify-items: center; gap: var(--ca-space-3); padding-block: var(--ca-space-6); color: var(--ca-text-secondary); }
+</style>

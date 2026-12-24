@@ -15,6 +15,7 @@ import type { StopAuditResult } from "./stop-audit.ts";
 import { clearStop } from "./stop.ts";
 import { addTypeErrors, type SvelteCheck, typesTimeout } from "./type-check.ts";
 import type { CheckResult } from "./types.ts";
+import { verdict } from "./verdict.ts";
 
 /** What the `check` subcommand reads from the command line. */
 export interface CheckArgs {
@@ -29,6 +30,8 @@ export interface CheckArgs {
 	profile?: string;
 	/** `--types`: the project's `svelte-check` too, for the checked files (on for a `-stop` hook). */
 	types?: boolean;
+	/** `--strict`: the rules new in 5.3 fail the run too (`later-rules.ts`). */
+	strict?: boolean;
 }
 
 /** Everything the command touches outside its arguments, so a test runs it in process. */
@@ -139,6 +142,7 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 				? agentReport(result) || "✓ pass"
 				: textReport(result)
 	);
-	// An advisory finding is listed and never fails the run.
-	return result.errors.length ? 1 : result.findings.some((f) => !getRule(f.rule)?.advisory) ? 2 : 0;
+	const { code, notes } = verdict(result, args);
+	for (const note of notes) err(note);
+	return code;
 }

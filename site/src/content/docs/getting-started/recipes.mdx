@@ -5,6 +5,7 @@ group: Getting started
 order: 2
 ---
 import { Callout } from "@codeatlasdev/ui";
+import Fold from "~/components/docs/Fold.astro";
 
 Pick the recipe that matches the screen you are building and copy it whole. Change only the data, the copy and the theme: the structure, the components and the slots are the part that is already right. When you are unsure about a prop, look it up with the `get_component` tool of the `ca-ui-mcp` server or in the skill's `references/components/<Name>.md` instead of guessing.
 
@@ -63,6 +64,8 @@ Use it once, in the layout of a route group that holds every authenticated page,
 
 Files: `src/routes/(app)/+layout.svelte`, the [shared files](#shared-files) and these keys. Install the icons once, for every recipe that imports `@lucide/svelte`: `bun add @lucide/svelte`.
 
+<Fold summary="App shell: code and notes">
+
 ```ts
 // src/lib/messages.ts: add inside m
   nav: {
@@ -73,7 +76,7 @@ Files: `src/routes/(app)/+layout.svelte`, the [shared files](#shared-files) and 
     profile: "My profile",
     search: "Search",
   },
-  account: { name: "Ana Lima" },
+  account: { name: "Ana Lima", email: "ana@example.com" },
   notifications: [
     { title: "New user signed up", body: "Hana Park joined the Pro plan.", time: "2 min ago" },
     { title: "Monthly report ready", body: "September revenue is available.", time: "1 hr ago" },
@@ -84,9 +87,8 @@ Files: `src/routes/(app)/+layout.svelte`, the [shared files](#shared-files) and 
 <!-- src/routes/(app)/+layout.svelte -->
 <script lang="ts">
   import {
+    AccountMenu,
     AppShellLayout,
-    Avatar,
-    Button,
     CommandPalette,
     CommandPaletteTrigger,
     NavMoreSheet,
@@ -172,15 +174,26 @@ Files: `src/routes/(app)/+layout.svelte`, the [shared files](#shared-files) and 
   {#snippet railBottom()}
     <ThemeToggle />
     <NotificationBell {notifications} onRead={markRead} onReadAll={markAllRead} onClear={clear} />
-    <Avatar alt={m.account.name} size="sm" />
+    {@render account()}
   {/snippet}
 
-  {#snippet bottomNavOverflow()}
-    <Button variant="outlined" tone="neutral" fullWidth href="/settings/profile">{m.nav.profile}</Button>
+  {#snippet mobileHeaderActions()}
+    {@render account()}
   {/snippet}
 
   {@render children()}
 </AppShellLayout>
+
+{#snippet account()}
+  <AccountMenu
+    name={m.account.name}
+    email={m.account.email}
+    items={[{ label: m.nav.profile, icon: Users, href: "/settings/profile" }]}
+    onNavigate={(path) => goto(path)}
+    onSignOut={() => goto("/logout")}
+    confirmSignOut
+  />
+{/snippet}
 
 <CommandPalette {modules} bind:open={searchOpen} onNavigate={(path) => goto(path)} />
 
@@ -194,20 +207,24 @@ Rules:
 - The shell imports no router. Pass `pathname={page.url.pathname}` from `$app/state` (never the `$app/stores` store) and `onNavigate={(path) => goto(path)}`. Panel items are plain links; `onNavigate` only fires when the rail or the bottom navigation switches module.
 - `NavModule.basePath` is where the rail icon goes, `items` fill the panel, and `pathPrefixes` claims pages that belong to the module but sit outside its `basePath`. Icons are `@lucide/svelte` components, not strings.
 - Pages inside the shell render the content area only. They must not add their own `<main>`: the shell is the page landmark. Page layouts such as `AppList` and `AppForm` fill the area and scroll on their own.
-- The `brand` snippet is the logo at the top of the rail and in the mobile header. To link it home, set `brandHref` and `brandLabel` on `AppShellLayout` instead of putting an `<a>` in the snippet: the shell owns the 44px hit area. An interactive element you put in `brand` yourself must be at least 44px on a coarse pointer. Anything that must stay reachable on a phone (an avatar) goes in `railBottom`, with `mobileHeaderActions` for the mobile header.
+- The `brand` snippet is the logo at the top of the rail and in the mobile header. To link it home, set `brandHref` and `brandLabel` on `AppShellLayout` instead of putting an `<a>` in the snippet: the shell owns the 44px hit area. An interactive element you put in `brand` yourself must be at least 44px on a coarse pointer. The account menu must stay reachable on a phone. So it is in `railBottom` and in `mobileHeaderActions`.
 - `railLabels` writes each module's label under its rail icon. `railTop` is the slot between the brand and the modules for `CommandPaletteTrigger`, which opens a `CommandPalette` (which also opens on Cmd+K). `collapseShortPanel` shows only the rail for a module with 2 destinations or fewer, so a short list does not reserve a column of empty panel.
-- Below 900px the bottom navigation holds `bottomNavPrimary` tabs (5 by default). With more modules the last tab is More, a dialog with the rest plus the `bottomNavOverflow` snippet (account, sign out), so no module is unreachable. `moreSheet={NavMoreSheet}` swaps that dialog for a swipe-to-dismiss `Sheet`; it is opt-in because it adds about 10 kB gzip.
+- Below 900px the bottom navigation holds `bottomNavPrimary` tabs (5 by default). With more modules the last tab is More, a dialog with the rest plus the optional `bottomNavOverflow` snippet, so no module is unreachable. `moreSheet={NavMoreSheet}` swaps that dialog for a swipe-to-dismiss `Sheet`; it is opt-in because it adds about 10 kB gzip.
 - A persistent background (a map, a canvas, a video) is the `stage` snippet: [Map page](/docs/getting-started/map-page-recipe/#a-stage-that-is-not-a-map).
 - `Toaster` is mounted here once, so pages in this group can call `toast.success(...)`. A route outside the group (the auth pages) that toasts needs its own `<Toaster />`; mount it in the root layout instead when both groups toast.
-- `/settings/profile` is a page you add yourself, or remove its two links.
+- `/settings/profile` and `/logout` are pages you add yourself.
 
-See also: [AppShell](/docs/layout/app-shell/), [ThemeToggle](/docs/inputs/theme-toggle/), [NotificationBell](/docs/display/notification-bell/), [Avatar](/docs/display/avatar/), [Mobile](/docs/getting-started/mobile/), [App copy](/docs/getting-started/app-copy/).
+See also: [AppShell](/docs/layout/app-shell/), [ThemeToggle](/docs/inputs/theme-toggle/), [NotificationBell](/docs/display/notification-bell/), [AccountMenu](/docs/layout/account-menu/), [Mobile](/docs/getting-started/mobile/), [App copy](/docs/getting-started/app-copy/).
+
+</Fold>
 
 ## List page
 
 Use it for any collection that needs search, filters and pages: users, orders, invoices. Pass the whole dataset and `AppList` runs search, filters, selection and pagination.
 
 Files: `src/routes/(app)/users/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. To search, sort, select and delete, use the [Customers page](/docs/getting-started/customers-page-recipe/#customers-page).
+
+<Fold summary="List page: code and notes">
 
 ```ts
 // src/lib/messages.ts: add inside m
@@ -357,24 +374,28 @@ A dense, spreadsheet-like grid (pinned name, groups, sort, a selected row) is [D
 
 Rules:
 
-- A row that opens a record is `<TableRow href={href}>` with `<UserCell name={order.customer} note={`#${order.id}`} href={href} />` in its first cell: the whole row follows the click and the name is the real link. The person or the thing comes first and the number under it, whatever order the columns were asked for in. Never a `Button` in a cell, which starts off its header.
+- A row that opens a record is `<TableRow href={href}>`. Put a `UserCell` with `name`, `note` and the same `href` in its first cell. The whole row follows the click and the name is the real link. The person or the thing comes first and the number under it, whatever order the columns were asked for in. Never a `Button` in a cell, which starts off its header.
 - Render rows from `list.rows` (the current page after search and filters), not from your own array. `list.filters`, `list.setFilter(key, value)`, `list.selected` and `list.toggleRow(id)` are on the same `list` object each snippet receives.
-- `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: `{#snippet children(list: UseListStateReturn<User>)}` (`UseListStateReturn` is exported from `@codeatlasdev/ui`).
+- `list` is typed from `data`: `T` is inferred, so `list.rows` are `User[]` and `user.email` is checked. To name the type yourself, annotate the parameter: the `list` of `{#snippet children}` as `UseListStateReturn` (`UseListStateReturn` is exported from `@codeatlasdev/ui`).
 - `FilterGroup` adds an "all" option itself. Read its value with `list.filters[key] ?? "all"`.
 - `AppList` fills its parent: inside the app shell it needs no wrapper.
 - Server-side pagination is the manual mode: omit `data`, render your own `toolbar` and `footer` snippets, and drive the rows from the `load` function. For a heavy grid (sorting, column sizing, thousands of rows) use `DataTable` from `@codeatlasdev/ui/table` (`bun add @tanstack/svelte-table`).
 - Use `SimpleTable` for plain rows. Pass `responsive="cards"` to turn rows into cards on a phone. `density="compact"` keeps rows to 40px, `stickyColumns={2}` pins the checkbox and the name while the table scrolls sideways, `headerCase="sentence"` drops the uppercase labels, and `frame={false}` removes its border inside an already framed panel (`scroll="none"` when you own the scroller).
-- An export is a client-side download: `downloadFile(name, toCsv(rows), "text/csv")` (`toJson` for JSON) from a `Button onclick`, never a link to a route you have not written.
+- An export is a client-side download from a `Button onclick`: `downloadFile` with `toCsv(rows)` (`toJson` for JSON). Never link to a route you have not written.
 - Put the toolbar actions in the `actions` snippet: the brand action is `filled`, a secondary one is `variant="outlined" tone="neutral"` (or `ghost`), so it carries no brand color beside the primary.
 - Data values that people read (a role, a status, a stage) are copy too: map them through `messages.ts` (`m.users.roles[user.role]`) and keep the raw value for filtering and keys. Names, emails and numbers from your data are not copy.
 
 See also: [Page layouts (AppList)](/docs/layout/list-page/), [Table](/docs/display/table/), [DataTable](/docs/display/data-table/), [Chip](/docs/display/chip/), [FilterGroup](/docs/inputs/filter-group/), [App copy](/docs/getting-started/app-copy/).
 
+</Fold>
+
 ## Form page
 
 Use it for a create or edit screen: a header with a back button, a scrolling body of sections and a footer that stays in view.
 
-Files: `src/routes/(app)/users/new/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. `/api/users` is your server.
+Files: `users/new/+page.svelte` in `src/routes/(app)`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. `/api/users` is your server.
+
+<Fold summary="Form page: code and notes">
 
 ```ts
 // src/lib/messages.ts: add inside m
@@ -560,18 +581,22 @@ Rules:
 - Show progress with `loading` on the submit `Button`, not by swapping its label. Keep Cancel as a `ghost` button and the primary action as `filled`, last.
 - A `Switch` or `Checkbox` is a boolean, so keep it in `$state` and `bind:checked`. Do not put it in `useForm`, which is strings only.
 - A single choice among a few options is `ChipGroup` (a radiogroup of chips that wraps on a phone), not a `Select`: `items` are `{ value, label }`, `label` is the group name, `error` shows under it and `required` blocks a plain submit until one is picked. Use `Select` for a long list.
-- Confirm a save with `toast.success(message, { description, action })`, not a custom banner. `action: { label, onClick }` adds one inline button (an Undo). Pass `{ id }` to replace a toast in place, as a "Saving..." that becomes "Saved". Identical messages stack as a count and at most 3 show at once.
+- Confirm a save with `toast.success`, with `description` and `action`, not a custom banner. `action: { label, onClick }` adds one inline button (an Undo). Pass `{ id }` to replace a toast in place, as a "Saving..." that becomes "Saved". Identical messages stack as a count and at most 3 show at once.
 - `toast` renders nothing without a `<Toaster />`: the [app shell](#app-shell) has one. Outside it, mount one in the layout.
 - Validation messages and toast text are copy too: they live in `messages.ts`.
 - A request checks its answer: with `.catch(() => undefined)`, `!response?.ok` covers an error status and no network.
 
 See also: [AppForm](/docs/layout/form-page/), [useForm](/docs/inputs/use-form/), [TextField](/docs/inputs/text-field/), [ChipGroup](/docs/inputs/chip-group/), [Toast](/docs/feedback/toast/), [Switch](/docs/inputs/switch/), [App copy](/docs/getting-started/app-copy/).
 
+</Fold>
+
 ## Settings page
 
 Use it for workspace, account or notification settings that split into a few tabs, each with two or three sections of fields and toggles. A profile of two fields alone leaves half the screen empty.
 
-Files: `src/routes/(app)/settings/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. `/api/settings` is your server.
+Files: `settings/+page.svelte` in `src/routes/(app)`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte`. `/api/settings` is your server.
+
+<Fold summary="Settings page: code and notes">
 
 ```ts
 // src/lib/messages.ts: add inside m
@@ -734,21 +759,25 @@ Files: `src/routes/(app)/settings/+page.svelte`, the [shared files](#shared-file
 Rules:
 
 - A tab that edits an ordered list is [Settings editor](/docs/getting-started/admin-list-recipe/#settings-editor); a long page with a section index is [Reading page](/docs/getting-started/admin-list-recipe/#reading-page).
-- `tabs` is data: `{ value, label, icon?, badge?, danger? }`. The `children` snippet receives the active `value`, so branch on it with `{#if tab === "..."}`. Do not build a tab bar yourself.
+- `tabs` is data: `value` and `label`, plus optional `icon`, `badge` and `danger`. The `children` snippet receives the active `value`, so branch on it with `{#if tab === "..."}`. Do not build a tab bar yourself.
 - A toggle row is `SettingItem` (label and description on the left) with a `Switch` as its child, not a hand-made flex row. Put a `Divider` between rows.
 - One Save button for the whole page goes in the `actions` snippet. A tab-local save belongs in that tab's content.
 - A `Switch` inside a `SettingItem` needs no `aria-label`: the row is a `<label>` that names it.
 - To control the tab from the outside, `bind:activeTab` or listen with `onTabChange`.
 - The save confirmation is `toast.success(...)`, which needs a mounted `<Toaster />`: inside the [app shell](#app-shell) it is already there. `AppSettings` fills its parent, so a page outside the shell needs a parent with a height and its own `<Toaster />` in the layout.
-- A value built from data (`description={s.workspace.url(workspaceSlug)}`) is a function in `messages.ts`, so no template concatenates words around it.
+- A value built from data, such as a `description` with a slug, is a function in `messages.ts`. No template concatenates words around it.
 
 See also: [Page layouts (AppSettings)](/docs/layout/list-page/), [SettingItem](/docs/inputs/setting-item/), [Switch](/docs/inputs/switch/), [App copy](/docs/getting-started/app-copy/).
+
+</Fold>
 
 ## Auth pages
 
 Use it for sign in, sign up and password reset: a brand panel on one side and a card with the form on the other. For a single narrow card with no panel (a sign in that is just the card, an invite, an OAuth consent screen, a notice) use [`CenteredPage`](/docs/layout/centered-page/); see [Invite or consent page](/docs/getting-started/invite-page-recipe/#invite-or-consent-page).
 
 Files: the routes below, outside `(app)`, `src/lib/messages.ts` ([shared files](#shared-files)) and these keys. `/api/sign-in` is your server: answer 401 for a wrong email or password.
+
+<Fold summary="Auth pages: code and notes">
 
 ```ts
 // src/lib/messages.ts: add inside m
@@ -854,7 +883,7 @@ Rules:
 - `AuthLayout` renders the page `<main id="main">`. Do not wrap it in another `<main>`, and do not put the app shell around it: auth routes live in their own group, outside `(app)`.
 - The logo comes from `logoMark` and `logoName`. The mark is the initials of the name unless you pass one. The `brand` snippet replaces the mark: pass `logoName` too for an SVG mark plus a name, and leave it out for a full wordmark.
 - The form column holds an `AuthCard` with `title`, `subtitle`, the form as its child and links in the `footer` snippet. Do not render your own heading or card inside it.
-- `novalidate` on the `<form>` is what lets the library's `error` message show. Without it a `type="email"` or `required` field fails the browser's own validation first: the native bubble appears on submit, `onsubmit` never runs and the `error` you set is never seen. Keep `type`, `required` and `autocomplete` (they still drive the keyboard, the autofill and the screen reader) and do the checking yourself. For field-level messages (an invalid email, a password too short) wire [`useForm`](/docs/inputs/use-form/): `error={form.fields.email.error}`, `oninput={(v) => form.set("email", v)}` and `onblur={() => form.touch("email")}`.
+- `novalidate` on the `<form>` is what lets the library's `error` message show. Without it a `type="email"` or `required` field fails the browser's own validation first: the native bubble appears on submit, `onsubmit` never runs and the `error` you set is never seen. Keep `type`, `required` and `autocomplete` (they still drive the keyboard, the autofill and the screen reader) and do the checking yourself. For field-level messages (an invalid email, a password too short) wire [`useForm`](/docs/inputs/use-form/): `error={form.fields.email.error}`, `oninput` calls `form.set` and `onblur={() => form.touch("email")}`.
 - Build the form with `Stack` and `TextField`, and a `Button type="submit"` with `fullWidth` and `loading`. Set `autocomplete` (`email`, `current-password`, `new-password`) so password managers work. A password field is `type="password"` with `revealable` (an eye toggle inside the field), never a hand-made button; a "Forgot password?" link goes in its `below` snippet, as a `Button` with `href` so it is big enough to tap.
 - A request with no answer (the network is down) throws: `.catch` it, say so and keep what was typed.
 - "Forgot password?" is optional: build the `/forgot-password` route, or delete the `below` snippet.
@@ -864,11 +893,15 @@ Rules:
 
 See also: [AuthLayout](/docs/layout/auth-layout/), [TextField](/docs/inputs/text-field/), [Button](/docs/inputs/button/), [useForm](/docs/inputs/use-form/), [Map](/docs/map/), [App copy](/docs/getting-started/app-copy/).
 
+</Fold>
+
 ## Dashboard
 
 Use it for an overview page: a row of key numbers (one with a sparkline), then charts and a table in cards.
 
-Files: `src/routes/(app)/dashboard/+page.svelte`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte` and the charts library: `bun add echarts`.
+Files: `dashboard/+page.svelte` in `src/routes/(app)`, the [shared files](#shared-files) and these keys. Needs `@lucide/svelte` and the charts library: `bun add echarts`.
+
+<Fold summary="Dashboard: code and notes">
 
 ```ts
 // src/lib/messages.ts: add inside m
@@ -1013,18 +1046,22 @@ Rules:
 - Charts come from `@codeatlasdev/ui/charts` and need the `echarts` peer. Pass data only (`series`, `categories`, `data`): there are no ECharts options, colors or styles to set, and the chart follows the theme. `PieChart` takes `donut` and a `centerLabel` for a total in the ring.
 - A number tile is `KpiCard` inside a `KpiGrid`, with `trend` as a percentage and `icon` as a `@lucide/svelte` component. The arrow follows the sign of `trend` and the colour by default says up is good; for a metric where down is good (churn, latency, cost) pass `trendTone="positive-down"` (`"neutral"` to not judge it) instead of dropping `trend`. A number that sits inside a card, a panel or a row without its own surface is `Stat` (`label`, `value`, `unit`, `hint`, `trend`, `trendTone`, `size`, `align`, `skeleton`): it has no border or padding and takes its color from the container.
 - A tile with a sparkline is a `KpiCard` with a `chart` snippet holding a `Sparkline` (`data`, `trend="up" | "down" | "neutral"`, `variant="line" | "bar"`), with its `icon` and `hint` as on any tile. Do not compose `Card` + `Stat` + `Sparkline`. The sparkline color comes from `trend` (success, error or neutral text): do not pass a hex `color`. It is independent of the `trendTone` of the card: for churn going down, give the `Sparkline` `trend="up"` (green) yourself.
-- Side-by-side cards are `Grid columns={{ base: 1, lg: 2 }} gap="4"` with one `Card` per cell. "Needs you" with one item goes above the numbers, full width. To size a grid use `columns`, never `:global(.grid-auto-...)`; a template such as `repeat(auto-fill, minmax(...))` is a class in your own `<style>`.
+- Side-by-side cards are a `Grid` with one column, two from `lg`. Put one `Card` per cell. "Needs you" with one item goes above the numbers, full width. To size a grid use `columns`, never `:global(.grid-auto-...)`; a template such as `repeat(auto-fill, minmax(...))` is a class in your own `<style>`.
 - Each chart or table goes in a `Card` with a `title`. A table that should touch the card edges is `Card padding="none"` around a `SimpleTable`; give it a `<caption class="ca-sr-only">`. A card that holds several blocks (a `Stat`, a `Progress`, a `TextField`) takes `gap="md"` so they stack with space between them.
 - `PageShell` is the page container: `title`, `description`, the `actions` snippet and the spacing between blocks. Its `gap` is a number in px, unlike `Flex`, `Stack` and `Grid`, which take spacing steps. A thin bar is `Progress size="sm"`; `Surface grain` adds the paper-grain overlay to a panel that is not a `Card`.
 - Inside the app shell this page needs no extra wrapper. Without a shell, follow [Standalone page](#standalone-page). Charts render on the client, so SSR shows the card and the chart fills in after hydration.
 
 See also: [PageShell](/docs/layout/page-shell/), [KpiGrid](/docs/layout/kpi-grid/), [KpiCard](/docs/layout/kpi-card/), [Card](/docs/surfaces/card/), [Charts](/docs/charts/), [Sparklines](/docs/charts/sparklines/), [Pie](/docs/charts/pie/).
 
+</Fold>
+
 ## Dashboard with little data
 
 A dashboard built for a full account looks dead while the numbers are small. This one stays alive: `PageShell fit` lets the chart take the rest of the screen, the next steps sit beside it, empty queues are one line and every number has its context in the hint.
 
 Files: `src/routes/(app)/+page.svelte` (delete `src/routes/+page.svelte`: both are `/`), `src/lib/messages.ts` and these keys. Needs `@lucide/svelte` and `echarts`.
+
+<Fold summary="Dashboard with little data: code and notes">
 
 ```ts
 // src/lib/messages.ts: add inside m
@@ -1104,6 +1141,8 @@ Files: `src/routes/(app)/+page.svelte` (delete `src/routes/+page.svelte`: both a
 
 Without `fit` the chart keeps a fixed height and the screen stays empty below it. A "0" needs a hint that gives it a reference ("longest wait today: 2 min"), not one that repeats it. When the data grows, swap the setup card for the work it was teaching.
 
+</Fold>
+
 ## Map page
 
 The map page recipe has its own page: [Map page recipe](/docs/getting-started/map-page-recipe/#map-page), with the variant without a shell ([Map page without a shell](/docs/getting-started/map-page-recipe/#map-page-without-a-shell)).
@@ -1117,6 +1156,8 @@ The landing page recipe has its own page: [Landing page recipe](/docs/getting-st
 Use it when the whole app is one screen (a single dashboard, a board, a map tool) and there is no rail or bottom navigation to host. For a narrow centred card (invite, OAuth consent, magic-link landing, a notice) use [`CenteredPage`](/docs/layout/centered-page/) instead. Do not mount `AppShellLayout` for it: with one module it still draws a one-icon rail, a mobile header and a bottom bar. The page owns its landmark instead.
 
 Files: `src/routes/+page.svelte` (replaces the starter page), `src/lib/messages.ts` and these keys.
+
+<Fold summary="Standalone page: code and notes">
 
 ```ts
 // src/lib/messages.ts: add inside m
@@ -1155,7 +1196,9 @@ Rules:
 - Add `<RouteAnnouncer />` (`@codeatlasdev/ui/kit`) once in the root layout if the app has more than one route, and `<Seo>` with a `canonical` (or `noindex`) on the page.
 - A map-first one-page screen is the same idea with a stage behind it: see [Map page without a shell](/docs/getting-started/map-page-recipe/#map-page-without-a-shell).
 
-See also: [PageShell](/docs/layout/page-shell/), [SkipLink](/docs/layout/skip-link/), [Accessibility](/docs/getting-started/accessibility/#skip-link-and-landmarks).
+See also: [PageShell](/docs/layout/page-shell/), [SkipLink](/docs/layout/skip-link/), [Accessibility](/docs/getting-started/accessibility-structure/#skip-link-and-landmarks).
+
+</Fold>
 
 ## Invite or consent page
 
@@ -1164,6 +1207,8 @@ The invite or consent page recipe has its own page: [Invite page recipe](/docs/g
 ## Theming
 
 Use it to set the brand color, fonts, radius and surface style for the whole app from one object, with no per-component styling. `init --write` already passes `theme` to `vite.config.ts` and `src/hooks.server.ts`, so replace only `src/lib/theme.ts`:
+
+<Fold summary="Theming: code and notes">
 
 ```ts
 // src/lib/theme.ts
@@ -1233,6 +1278,8 @@ Rules:
 - `bunx @codeatlasdev/ui init --write` creates and patches all of these files, and is a dry run without `--write`.
 
 See also: [Theming](/docs/getting-started/theming/), [Installation](/docs/getting-started/installation/).
+
+</Fold>
 
 ## CRM screens
 

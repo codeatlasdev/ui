@@ -32,11 +32,11 @@ import LongpressSrc from "~/demos/navigation/actions/Longpress.svelte?raw";
 Each export is a function you call inside `{@attach …}`. They come from `@codeatlasdev/ui/actions`, which keeps them out of the main bundle. Dialog, Sheet, Drawer and Popover already handle focus, Escape and outside presses through the layer engine, so reach for these on your own elements.
 
 - **Always call it**, also without options: `{@attach scrollFocusable()}`.
-- **On a component too**: `<Button {@attach longpress({ onlongpress: open })}>` works on every component that spreads its attributes on one element.
+- **On a component too**: `{@attach longpress()}` on a `Button` works on every component that spreads its attributes on one element.
 - **Handlers are options** (`onlongpress`, `onswipeaction`, `oncopy`), typed with the event they receive.
 - **Options can read state**: when it changes, the behavior is detached and attached again with the new options.
 
-`use:name={options}` from earlier versions still works on elements, with the events as attributes (`onlongpress={…}`). Svelte 5.62 and later warn about `use:`, so write new code with `{@attach}`. To give an action of your own both spellings, wrap it: `attachable((node, options) => ({ destroy() {} }))`.
+`use:name={options}` from earlier versions still works on elements, with the events as attributes (`onlongpress={…}`). Svelte 5.62 and later warn about `use:`, so write new code with `{@attach}`. To give an action of your own both spellings, wrap it: `attachable()`.
 
 <Demo title="focusTrap" description="Keeps Tab and Shift+Tab inside the element while enabled." src={FocusTrapSrc}><FocusTrap client:visible /></Demo>
 <Demo title="autofocus" description="Focuses the element when it mounts." src={AutofocusSrc}><Autofocus client:visible /></Demo>

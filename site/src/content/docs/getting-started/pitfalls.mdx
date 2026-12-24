@@ -88,7 +88,7 @@ A decorative WebGL scene (a globe in a card) on a **work screen** sits in the vi
 
 ## 11. Tabs: you cannot veto a change, and focus selects the tab
 
-`Tabs` writes the new value before it calls `onchange`, so `onchange` cannot protect unsaved changes. Use a function binding that receives the write and applies it only when it is safe: `bind:value={() => tab, (next) => guard(next)}`. Also, focus selects a tab (automatic activation): when a confirmation dialog closes, the browser gives focus back to the tab that opened it, the library selects it again, and the dialog reopens. The moment that focus arrives differs by engine: Chromium at once, WebKit (iPhone) one macrotask later, so `setTimeout(0)` passes in Chromium and fails on the device. Ignore the restored focus **until the next user action** (`pointerdown` or `keydown` in capture), not for a fixed time, and send "keep editing" focus to the field, not to the tab.
+`Tabs` writes the new value before it calls `onchange`, so `onchange` cannot protect unsaved changes. Use a function binding that applies the write only when it is safe. That is `bind:value` with a getter and a `guard` setter. Also, focus selects a tab (automatic activation): when a confirmation dialog closes, the browser gives focus back to the tab that opened it, the library selects it again, and the dialog reopens. The moment that focus arrives differs by engine: Chromium at once, WebKit (iPhone) one macrotask later, so `setTimeout(0)` passes in Chromium and fails on the device. Ignore the restored focus **until the next user action** (`pointerdown` or `keydown` in capture), not for a fixed time, and send "keep editing" focus to the field, not to the tab.
 
 ## 12. A scrolling tab strip hides the focused tab
 
@@ -131,7 +131,7 @@ When you write a workaround before the issue exists, do not invent an issue numb
 
 ## 19. A screen that changes with the way you reached it
 
-A no-JavaScript fallback written as `<noscript><style>…</style></noscript>` through `{@html}` works on a full page load and breaks on client navigation. On a load the browser parses `<noscript>` with scripting on and ignores the style. On a client navigation Svelte mounts `{@html}` through a `<template>`, whose content is parsed with scripting off: the `<noscript>` becomes real elements and the style applies with JavaScript running (every step of a stepped form shows, the page grows two screens). Write the no-JS state in the component's CSS instead, the one path that behaves the same on both:
+A no-JavaScript fallback can be a `<style>` in `<noscript>`, written through `{@html}`. It works on a full page load and breaks on client navigation. On a load the browser parses `<noscript>` with scripting on and ignores the style. On a client navigation Svelte mounts `{@html}` through a `<template>`, whose content is parsed with scripting off: the `<noscript>` becomes real elements and the style applies with JavaScript running (every step of a stepped form shows, the page grows two screens). Write the no-JS state in the component's CSS instead, the one path that behaves the same on both:
 
 ```css
 @media (scripting: none) {

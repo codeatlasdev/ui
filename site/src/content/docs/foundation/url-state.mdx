@@ -61,7 +61,7 @@ What it guarantees:
   { name: "adapter", type: "UrlAdapter", default: "historyUrl", description: "`historyUrl` uses the History API; `kitUrl` (`@codeatlasdev/ui/kit`) reads `page.url` and navigates with `goto`, so `load` sees the params, keeping focus and scroll." },
 ]} />
 
-`readUrlState(schema, params)` and `writeUrlState(schema, params, patch)` are the same rules as pure functions, for a server `load` or a test: `writeUrlState` returns the next params, whether anything `changed`, and whether the change should `replace` the history entry.
+`readUrlState(schema, params)` and `writeUrlState` are the same rules as pure functions, for a server `load` or a test. `writeUrlState` takes the schema, params and patch. It returns the next params, whether anything `changed`, and whether the change should `replace` the history entry.
 
 ## A panel in the URL
 

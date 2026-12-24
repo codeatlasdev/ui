@@ -206,7 +206,7 @@
 		inline-size: 1.25em;
 		block-size: 1.25em;
 	}
-	:global(.ca-vkb__key:hover:not(:disabled)) { background: var(--ca-action-hover); }
+	:global(.ca-vkb__key:hover:not(:disabled, [aria-pressed="true"])) { background: var(--ca-action-hover); }
 	:global(.ca-vkb__key:active:not(:disabled)) { background: var(--ca-action-selected); }
 	:global(.ca-vkb__key[aria-pressed="true"]) {
 		background: var(--ca-brand-fill);

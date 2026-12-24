@@ -38,7 +38,7 @@ Every concept uses the same nine parts in the same order.
 
 ## Writing a concept
 
-Add `site/src/content/docs/concepts/<id>.mdx` with `group: Concepts`. Wrap each claim about users in `<Claim strength="…" refs="…" scope="…">`, close with `<Limits reviewed="YYYY-MM-DD">` and `<Refs ids="…">`, and add any new source to `site/src/data/evidence/references.json` only after opening it and recording the wording you relied on. The rules are on [How we use evidence](/docs/concepts/evidence/); `bun test packages/ui/tests/site/evidence-rules.test.ts` checks them.
+Add `<id>.mdx` to `site/src/content/docs/concepts/`, with `group: Concepts`. Wrap each claim about users in a `<Claim>`, with `strength`, `refs` and `scope`. Close with `<Limits reviewed="YYYY-MM-DD">` and `<Refs ids="…">`. Add a new source to `references.json` in `site/src/data/evidence/` only after you open it. Record the wording you relied on. The rules are on [How we use evidence](/docs/concepts/evidence/); `bun run test evidence-rules` checks them.
 
 <Callout type="note" title="For AI agents">
   Each page is also plain markdown at `/llms/concepts/<id>.txt`, with its claims, scope, limits and references intact. The `ca-ui-mcp` server returns it with `get_guide`.

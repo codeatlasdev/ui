@@ -7,7 +7,7 @@
 
 <Card p="4" full>
   <Stack gap="4">
-    <Stepper {steps} bind:current={step} />
+    <Stepper {steps} bind:current={step} orientation="horizontal" />
     <div class="body">
       <p>Step {step + 1}: {steps[step].label}</p>
     </div>

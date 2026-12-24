@@ -60,7 +60,7 @@ export async function axe(page: Page) {
 }
 ```
 
-**Skip `axe-core` 4.14.1.** It does not see an open modal dialog when `<body>` is `position: fixed`, which is how `Sheet`, `Dialog` and other scroll locks hold the page still on iOS. It then reports `target-size` on a button in the sheet because of the bar behind it ([issue](https://github.com/codeatlasdev/ui/issues/2125)). The fix is merged ([axe-core#5621](https://github.com/dequelabs/axe-core/pull/5621)) and comes with the next release. Until then, `@axe-core/playwright` 4.14.1 brings the version with the bug, so pin it in `package.json` with `"overrides": { "axe-core": "4.14.0" }`, which npm and Bun both read.
+**Skip `axe-core` 4.14.1.** It does not see an open modal dialog when `<body>` is `position: fixed`, which is how `Sheet`, `Dialog` and other scroll locks hold the page still on iOS. It then reports `target-size` on a button in the sheet because of the bar behind it ([issue](https://github.com/codeatlasdev/ui/issues/2125)). The fix is merged ([axe-core#5621](https://github.com/dequelabs/axe-core/pull/5621)) and comes with the next release. Until then, `@axe-core/playwright` 4.14.1 brings the version with the bug. Pin it in `package.json` with an `overrides` entry that sets `axe-core` to `4.14.0`. npm and Bun both read it.
 
 Run it in both schemes: `color-contrast` often fails in only one. Treat `serious` and `critical` as failures; track `moderate` as a number that must not grow.
 
@@ -363,7 +363,7 @@ console.log(await Bun.file("audit-results/report.md").text());
 process.exit(verdict.ok ? 0 : 1); // a Playwright run that crashed leaves visits missing, and the verdict says so
 ```
 
-A detector returns `{ rule, severity, selector?, message? }[]`, with `severity` one of `serious`, `moderate` or `minor` (map axe's `critical` impact to `serious`). `fromMessages` turns the strings the snippets above return into findings; `fromDetect` does the same for `detect()` and `auditAlive`. The spec writes a file and never asserts: the verdict is decided once, over all the files, by the step that runs after the matrix. A test that asserts per visit cannot tell a visit that passed from a visit that never ran.
+A detector returns a list of findings. Each has `rule`, `severity`, and optionally `selector` and `message`, with `severity` one of `serious`, `moderate` or `minor` (map axe's `critical` impact to `serious`). `fromMessages` turns the strings the snippets above return into findings; `fromDetect` does the same for `detect()` and `auditAlive`. The spec writes a file and never asserts: the verdict is decided once, over all the files, by the step that runs after the matrix. A test that asserts per visit cannot tell a visit that passed from a visit that never ran.
 
 Environment, all read by `defineAudit`:
 

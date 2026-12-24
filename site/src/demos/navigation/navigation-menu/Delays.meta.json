@@ -20,7 +20,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["NavigationMenu", "NavigationMenuItem", "NavigationMenuLink"],
+		"components": ["Card", "NavigationMenu", "NavigationMenuItem", "NavigationMenuLink"],
 		"aliases": ["hover delay", "top nav", "site header"],
 		"related": ["946", "944"],
 		"a11y": {

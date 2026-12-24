@@ -385,7 +385,7 @@
     box-shadow: var(--ca-kanban-card-ring, var(--ca-ring-hairline));
     transition: background-color var(--ca-paint-fast) var(--ca-ease-standard);
   }
-  .ca-kanban--quiet .ca-kanban__card:hover {
+  .ca-kanban--quiet .ca-kanban__card:hover:not([data-selected]) {
     background: var(--ca-kanban-card-bg-hover, color-mix(in oklab, var(--ca-kanban-card-bg, var(--ca-surface-raised)), var(--ca-text-primary) 5%));
   }
   .ca-kanban--quiet .ca-kanban__card[data-selected] { background: var(--ca-action-selected); box-shadow: inset 0 0 0 var(--ca-border-width-strong) var(--ca-brand-fill); }

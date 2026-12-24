@@ -15,11 +15,11 @@ The installed package outranks this file: `get_component("DatePicker")` (MCP) an
 | `disabled?` | `boolean` | `false` |  |
 | `required?` | `boolean` | `false` |  |
 | `readonly?` | `boolean` | `false` |  |
-| `locale?` | `string` |  | Default: the active locale (`I18nProvider`, else `setLocale`), English until one is chosen. |
+| `locale?` | `string` |  | Default: the app's locale (`I18nProvider`, else `setLocale`); `pt-BR` while none was chosen. |
 | `size?` | `'sm' \| 'md'` | `'md'` |  |
 | `variant?` | `"outlined" \| "filled" \| "underline"` |  | How the field is drawn: `outlined` (the whole outline), `filled` (a tint) or `underline` (one line). Default: the theme's (`components.field.variant`), else the surface style's own. |
 | `class?` | `string` | `''` |  |
-| `weekStartsOn?` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` |  | 0 = Sunday … 6 = Saturday. Default: the locale's (Sunday for `en-US`, Monday for `en-GB`). |
+| `weekStartsOn?` | `WeekStart \| "locale"` |  | 0 = Sunday … 6 = Saturday, or `"locale"` for the locale's own (Sunday for `en-US`, Monday for `en-GB`). |
 | `numberOfMonths?` | `number` | `1` |  |
 | `isDateDisabled?` | `(date: DateValue) => boolean` |  |  |
 | `isDateUnavailable?` | `(date: DateValue) => boolean` |  |  |

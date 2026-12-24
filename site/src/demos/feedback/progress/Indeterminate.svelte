@@ -1,28 +1,25 @@
 <script lang="ts">
-  import { Progress } from '@codeatlasdev/ui';
+  import { Card, Progress, Stack } from '@codeatlasdev/ui';
+
+  const jobs = [
+    { name: 'Products', detail: 'Reading your catalog' },
+    { name: 'Orders', detail: 'Waiting for the payment provider' },
+    { name: 'Customers', detail: 'Matching 214 contacts' },
+  ];
 </script>
 
-<div class="col">
-  <div class="row">
-    <span class="label">Loading</span>
-    <Progress indeterminate label="Loading content" />
-  </div>
-  <div class="row">
-    <span class="label">Syncing</span>
-    <Progress indeterminate label="Syncing data" />
-  </div>
-</div>
+<Card title="Syncing your shop" headingLevel={3} full>
+  <Stack gap="4">
+    {#each jobs as job (job.name)}
+      <div>
+        <p><strong>{job.name}</strong> <span>{job.detail}</span></p>
+        <Progress indeterminate label={job.detail} />
+      </div>
+    {/each}
+  </Stack>
+</Card>
 
 <style>
-  .col { --col-max-width: 480px; display: flex; flex-direction: column; gap: var(--ca-space-4); width: 100%; max-width: var(--col-max-width); }
-  .row { display: flex; align-items: center; gap: var(--ca-space-3-5); }
-  .label {
-    --label-min-width: 64px;
-    font-size: var(--ca-font-size-caption);
-    font-family: var(--ca-font-mono);
-    color: var(--ca-text-secondary);
-    min-width: var(--label-min-width);
-    flex-shrink: 0;
-    text-align: right;
-  }
+  p { margin: 0 0 var(--ca-space-1-5); font-size: var(--ca-font-size-body2); }
+  span { color: var(--ca-text-secondary); }
 </style>

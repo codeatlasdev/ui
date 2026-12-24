@@ -68,7 +68,7 @@
      * `fullscreenBelow` wins under its breakpoint. @default 'dialog'
      */
     mobile?: 'dialog' | 'sheet';
-    /** `mobile="sheet"` only: a downward drag on the sheet (from anywhere nothing can scroll up) closes it, as on `Sheet`. @default true */
+    /** `mobile="sheet"` only: a downward drag on the sheet (from anywhere nothing can scroll up) closes it, as on `Sheet`. @default false */
     swipeToDismiss?: boolean;
     /** `'top'` anchors the panel `--ca-dialog-top-offset` (default `--ca-space-24`) below the top edge, for a palette or quick switcher whose results change height. @default 'center' */
     placement?: 'center' | 'top';
@@ -99,7 +99,7 @@
     splitSize,
     fullscreenBelow,
     mobile,
-    swipeToDismiss = true,
+    swipeToDismiss = false,
     placement = 'center',
     inline      = false,
     history     = true,

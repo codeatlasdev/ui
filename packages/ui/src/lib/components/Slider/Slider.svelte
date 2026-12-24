@@ -35,9 +35,9 @@
     step?:     number;
     disabled?: boolean;
     class?:    string;
-    /** Visible label above the track and the name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". */
+    /** Name of the thumb(s), drawn above the track with `hideLabel={false}`. Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". */
     label?:    string;
-    /** Keeps `label` for assistive technology only, where the screen already names the slider. */
+    /** `false` draws `label` above the track; by default it only names the thumb(s). @default true */
     hideLabel?: boolean;
     /** Writes the current value at the end of the label line (a range: "10 – 40"). */
     showValue?: boolean;
@@ -63,7 +63,7 @@
     disabled = false,
     class: className = '',
     label,
-    hideLabel = false,
+    hideLabel = true,
     showValue = false,
     format,
     description,

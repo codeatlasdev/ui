@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, mock } from "bun:test";
 import { createRawSnippet, tick } from "svelte";
+import { holdExit } from "../../../../tests/_helpers/dom-layer/exit.ts";
 import { render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Sheet from "./Sheet.svelte";
 
@@ -24,10 +25,13 @@ async function open(props: { swipeToDismiss?: boolean } = {}) {
 
 /** A finger going down (or `by` < 0, up) from `el`; returns whether the first move was taken from the browser. */
 async function swipe(el: HTMLElement, by = 400) {
+	let at = 0;
 	const fire = (type: string, y: number) => {
 		const e = new Event(type, { bubbles: true, cancelable: true });
 		const touches = type === "touchend" ? [] : [{ identifier: 1, clientX: 10, clientY: y }];
 		Object.defineProperty(e, "touches", { value: touches });
+		// 200 ms a step: a slow finger, so only the distance counts.
+		Object.defineProperty(e, "timeStamp", { value: (at += 200) });
 		el.dispatchEvent(e);
 		return e.defaultPrevented;
 	};
@@ -41,6 +45,38 @@ async function swipe(el: HTMLElement, by = 400) {
 }
 
 describe("Sheet swipe from the body", () => {
+	const frames = async () => {
+		for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+	};
+
+	it("leaves from where the finger let go, and opens again at rest", async () => {
+		const exit = holdExit();
+		const page = render(Sheet, { open: true, title: "Sessions", children });
+		await tick();
+		const sheet = () => document.querySelector("dialog") as HTMLElement;
+		await swipe(sheet().querySelector(".text") as HTMLElement);
+		expect(sheet().dataset.state).toBe("closed");
+		await frames();
+		expect(sheet().style.translate).toBe("0 400px");
+		await page.rerender({ open: false });
+		await page.rerender({ open: true });
+		await tick();
+		expect(sheet().style.translate).toBe("");
+		exit.restore();
+	});
+
+	it("springs back after a drag too short to close", async () => {
+		const { find } = await open();
+		const sheet = find("dialog");
+		sheet.getBoundingClientRect = () => ({ height: 1000 }) as DOMRect;
+		await swipe(find(".text"), 60);
+		await frames();
+		expect(sheet.dataset.state).toBe("open");
+		const by = Number.parseFloat(sheet.style.translate.split(" ")[1] ?? "0");
+		expect(by).toBeGreaterThan(0);
+		expect(by).toBeLessThan(60);
+	});
+
 	it("dismisses when nothing under the finger is scrolled", async () => {
 		const { onclose, find } = await open();
 		expect(await swipe(find(".text"))).toBe(true);

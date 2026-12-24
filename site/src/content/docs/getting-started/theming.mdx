@@ -49,7 +49,7 @@ Pass the same object to `caThemeHandle` and `caThemePlugin` (SvelteKit), `caUI` 
 | `noise` | `0` | Film-grain over the page background, from `0` to `0.12`. |
 | `glass` | unset | Liquid Glass values in one object (`blur`, `saturate`, `fill`, `overlayFill`, `edge`), applied under `data-style="glass"` only. See [Materials](/docs/foundation/materials/#glass-values-from-one-object). |
 | `components` | `{}` | [Component tokens](#component-tokens) of `button`, `iconButton`, `kbd`, `avatar`, `field`, `textArea`, `card`, `segmented`, `emptyState`, `passwordStrength`, `localeSwitcher` and `badge`. |
-| `contrast` | `"warn"` | What `caThemePlugin` and `caUI` do with a hand-set colour role under WCAG AA: `"warn"` prints it, `"error"` fails the build with every pair and its measured ratio. See [Guaranteed pairs](/docs/getting-started/accessibility/#guaranteed-pairs). |
+| `contrast` | `"warn"` | What `caThemePlugin` and `caUI` do with a hand-set colour role under WCAG AA: `"warn"` prints it, `"error"` fails the build with every pair and its measured ratio. See [Guaranteed pairs](/docs/getting-started/accessibility-contrast/#guaranteed-pairs). |
 | `aliases` | `{}` | Map an existing design system onto the kit: `{ "--ca-brand-main": "var(--acme-primary)" }`. See [Theming from an existing design system](/docs/getting-started/preset-roles/#theming-from-an-existing-design-system). |
 | `overrides` | `{}` | Raw `--ca-*` token overrides, per scheme (`light`, `dark`). Prefer preset role colors (below) for palettes. |
 
@@ -139,9 +139,9 @@ export const theme = designStyle("liquid", { defaultScheme: "dark" });
 
 ### Other design styles
 
-`DESIGN_STYLES` maps each id to `{ id, label, description, taxonomy, theme }`. `designStyle(id, overrides)` returns that recipe's `theme` with your overrides merged on top, and `mergeTheme(a, b)` merges two partial themes (`b` wins). The ids are `default`, `liquid`, `swiss`, `brutalism`, `neumorphism`, `glassmorphism`, `material`, `fluent`, `apple`, `bento`, `claymorphism`, `y2k`, `editorial`, `terminal` and `sketchbook`. Each recipe only sets the design knobs from the options table (material, radius, border, elevation, typography, motion, icon stroke, paper).
+`DESIGN_STYLES` maps each id to an entry with `label`, `description`, `taxonomy` and `theme`. `designStyle(id, overrides)` returns that recipe's `theme` with your overrides merged on top, and `mergeTheme(a, b)` merges two partial themes (`b` wins). The ids are `default`, `liquid`, `swiss`, `brutalism`, `neumorphism`, `glassmorphism`, `material`, `fluent`, `apple`, `bento`, `claymorphism`, `y2k`, `editorial`, `terminal` and `sketchbook`. Each recipe only sets the design knobs from the options table (material, radius, border, elevation, typography, motion, icon stroke, paper).
 
-Users on `prefers-reduced-transparency: reduce` get opaque surfaces regardless of the style.
+Users on reduced transparency on get opaque surfaces regardless of the style.
 
 ## The colorScheme store
 
@@ -213,7 +213,7 @@ Every component stylesheet is wrapped in `@layer ca.components`, the last kit la
 .ca-dialog__body { padding: 0; }
 ```
 
-`ca.reset` is the first layer and holds three rules. Native controls use the page font instead of the browser's (Arial on Chromium/Windows): `button, input, select, textarea { font: inherit }`. Every interactive shape gets a pointer cursor: `button`, `a[href]`, `label[for]`, `summary`, `[role=button]`, `[role=tab]`, `[role=option]` and `[role=menuitem*]`, so a custom clickable tile never shows the arrow. `:disabled` and `[aria-disabled=true]` get `not-allowed`. Every component and every app rule outranks all three, so `.tile { cursor: grab }` just works:
+`ca.reset` is the first layer and holds three rules. Native controls use the page font instead of the browser's (Arial on Chromium/Windows): `font: inherit` on buttons and fields. Every interactive shape gets a pointer cursor: `button`, `a[href]`, `label[for]`, `summary`, `[role=button]`, `[role=tab]`, `[role=option]` and `[role=menuitem*]`, so a custom clickable tile never shows the arrow. `:disabled` and `[aria-disabled=true]` get `not-allowed`. Every component and every app rule outranks all three, so `.tile { cursor: grab }` just works:
 
 ```css
 /* app.css: a tile that is not a button */
@@ -222,7 +222,7 @@ Every component stylesheet is wrapped in `@layer ca.components`, the last kit la
 
 Give a clickable tile `role="button"` (or make it a `<button>`) rather than a bare `div` with `onclick`: it gets the pointer, the keyboard contract and the right role at once.
 
-`font` is a shorthand: it resets `line-height`, `font-size`, `font-weight` and the other font longhands written before it in the same rule. In a compact row of fixed-height items that mixes a `<button>` and a `<span>` (an editor status bar), write `font: inherit` first and `line-height` after. Otherwise both items fall back to the row's line-height, the button centres its text in its box while the span puts it at the top, and the two labels sit 3.25px apart at 18px and 11.5px. Centring each item with `display: inline-flex; align-items: center` also makes the order harmless:
+`font` is a shorthand: it resets `line-height`, `font-size`, `font-weight` and the other font longhands written before it in the same rule. In a compact row of fixed-height items that mixes a `<button>` and a `<span>` (an editor status bar), write `font: inherit` first and `line-height` after. Otherwise both items fall back to the row's line-height, the button centres its text in its box while the span puts it at the top, and the two labels sit 3.25px apart at 18px and 11.5px. Centring each item with flex alignment (`align-items: center`) also makes the order harmless:
 
 ```css
 .status-item {
@@ -247,7 +247,7 @@ If your own CSS lives in a layer (for example Tailwind's `@layer components`), d
 For per-scheme overrides prefer `overrides` in the theme object, which is emitted for both `:root` and theme islands.
 
 <Callout type="note">
-  The `ca-*` BEM classes (`.ca-btn`, `.ca-dialog__body`, ...) are public API. Targeting them from app CSS is supported, and renaming one is a breaking change. Which ones, per component, along with its scoped variables and `data-*` hooks, is generated: `list_parts("Button")` in the MCP server, the `Parts` / `Variables` / `Data attributes` lines of the skill's `references/components/<Name>.md`, or `dist/parts.json`. A `ca-x-*` class and every `@keyframes` name is internal. `bunx @codeatlasdev/ui workarounds --strict` exits 1 when your CSS selects a `.ca-*` name that is not a stable part.
+  The `ca-*` BEM classes (`.ca-btn`, `.ca-dialog__body`, ...) are public API. Targeting them from app CSS is supported, and renaming one is a breaking change. Which ones, per component, along with its scoped variables and `data-*` hooks, is generated: `list_parts("Button")` in the MCP server, the `Parts` / `Variables` / `Data attributes` lines of the skill's `references/components/<Name>.md`, or `dist/parts.json`. A `ca-x-*` class and every `@keyframes` name is internal. The `workarounds --strict` command exits 1 when your CSS selects a `.ca-*` name that is not a stable part.
 </Callout>
 
 ## The look: calm or soft
@@ -274,7 +274,7 @@ The scrim and the sheet tokens (`--ca-scrim-color`, `--ca-sheet-bg`): [Component
 
 ## Glass and frosted styles: blur rules
 
-Only the `glass` and `frosted` styles (and `material="glass" | "frosted" | "liquid"` surfaces) blur. When you do blur, two CSS properties silently kill `backdrop-filter`:
+Only the `glass` and `frosted` styles (and the `material` prop surfaces) blur. When you do blur, two CSS properties silently kill `backdrop-filter`:
 
 - `will-change: transform` on the same element or an ancestor.
 - `position: absolute` children inside an `isolation: isolate` parent.

@@ -2,6 +2,8 @@
  * Inline Markdown of the strings a docs component receives as props (#2801): prop types and descriptions, demo titles
  * and captions, rule texts. Code, links and bold only. Everything else, HTML included, comes out escaped.
  */
+import { chipMark } from "./wrap-long-code.ts";
+
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (c) => ENTITIES[c] as string);
 
@@ -15,7 +17,7 @@ export function inlineMd(text: string): string {
 	for (const m of text.matchAll(INLINE)) {
 		html += escapeHtml(text.slice(at, m.index));
 		const [all, , code, label, href, bold] = m;
-		if (code !== undefined) html += `<code>${escapeHtml(code)}</code>`;
+		if (code !== undefined) html += `<code${chipMark(code)}>${escapeHtml(code)}</code>`;
 		else if (label !== undefined)
 			html += `<a href="${escapeHtml(href as string)}">${inlineMd(label)}</a>`;
 		else html += `<strong>${inlineMd(bold as string)}</strong>`;
@@ -26,4 +28,4 @@ export function inlineMd(text: string): string {
 
 /** A type or a default value: all of it is code, unless it is a sentence that marks its own code. */
 export const inlineValue = (value: string): string =>
-	/`|\]\(/.test(value) ? inlineMd(value) : `<code>${escapeHtml(value)}</code>`;
+	/`|\]\(/.test(value) ? inlineMd(value) : `<code${chipMark(value)}>${escapeHtml(value)}</code>`;

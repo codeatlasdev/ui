@@ -3,7 +3,7 @@ Element: #162 Horizontal stepper (navigation/stepper)
 What it shows: A four-step horizontal stepper inside a card with Back and Next buttons that advance the step.
 When to use: Multi-step flows such as onboarding or checkout where the user moves through ordered stages.
 Spec:
-- `<Stepper {steps} bind:current={step} />` with `let step = $state(0)`
+- `<Stepper {steps} bind:current={step} orientation="horizontal" />` with `let step = $state(0)`
 - `const steps` has 4 entries with a `label` field: Account, Profile, Billing, Review
 - Wrapper is `<Card p="4" full>` with `<Stack gap="4">`
 - Body shows `Step {step + 1}: {steps[step].label}`
@@ -23,7 +23,7 @@ Live demo: https://ui.codeatlas.com.br/docs/navigation/stepper#horizontal-steppe
 
 <Card p="4" full>
   <Stack gap="4">
-    <Stepper {steps} bind:current={step} />
+    <Stepper {steps} bind:current={step} orientation="horizontal" />
     <div class="body">
       <p>Step {step + 1}: {steps[step].label}</p>
     </div>

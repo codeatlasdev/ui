@@ -3,7 +3,7 @@
 	import { onMount } from "svelte";
 	import { loadDemo } from "./demo-loader";
 	import DemoMount from "./DemoMount.svelte";
-	import { fadeCuts } from "./preview-fade";
+	import { trimCuts } from "./preview-cut";
 	import "./preview-screens.css";
 
 	interface Props {
@@ -17,9 +17,14 @@
 	/** Under these shares of the width a demo is centred, and counts as a lone control. */
 	const NARROW = 0.7;
 	const LONE = 0.45;
+	/** A tall demo is drawn smaller to show whole, down to this: under it the words stop being words. */
+	const FLOOR = 0.6;
+	/** One that does not fit even then, and a whole screen, which scrolls: smaller by this, so more of it shows. */
+	const TALL = 0.75;
+	/** Parts of an app: the card is their window. */
+	const SCREEN = ".ca-shell, .demo-window, :has(> .ca-shell)";
 	let host = $state<HTMLElement>();
 	let fit = $state<HTMLElement>();
-	let cut = $state(false);
 	let Demo = $state<Component | null>(null);
 	let failed = $state(false);
 
@@ -46,15 +51,37 @@
 		return () => io.disconnect();
 	});
 
-	// The demo is laid out at the width of the card, as in an app, so its text keeps its size. What is wider than the
-	// card is drawn smaller, what is taller is cut and faded, a narrow one is centred, and a lone control is drawn closer.
+	// Set on the element, not through state: the measures below must see it at once.
+	function draw(scale: number) {
+		fit!.style.zoom = String(scale);
+		fit!.style.setProperty("--gx-zoom", String(scale));
+	}
+	/** How many times too big the demo is for its card at this scale, in height or in the width of what it scrolls. */
+	function excess(scale: number, room: number) {
+		draw(scale);
+		let over = Math.max((fit!.scrollHeight * scale) / room, fit!.scrollWidth / fit!.clientWidth);
+		for (const el of fit!.querySelectorAll<HTMLElement>("*")) {
+			if (el.scrollWidth <= el.clientWidth + 2 || el.clientWidth < 40) continue;
+			const style = getComputedStyle(el);
+			if (style.overflowX === "visible" || style.textOverflow === "ellipsis") continue;
+			over = Math.max(over, el.scrollWidth / el.clientWidth);
+		}
+		return over;
+	}
+
+	// The demo is laid out at the width of the card, as in an app. One that is too tall or too wide is drawn smaller
+	// until it shows whole, a narrow one is centred, a lone control is drawn closer, and nothing is cut half way.
 	function frame() {
 		if (!host || !fit?.firstElementChild) return;
-		// Set on the element, not through state: the measures below must see it at once.
-		fit.style.zoom = "1";
+		draw(1);
 		fit.classList.remove("preview__fit--narrow");
 		const pad = parseFloat(getComputedStyle(host).paddingBlockStart);
 		const room = host.clientHeight - 2 * pad;
+		if (fit.firstElementChild.matches(SCREEN)) {
+			draw(TALL);
+			trimCuts(fit, host);
+			return;
+		}
 		let left = Infinity;
 		let right = -Infinity;
 		for (const el of fit.querySelectorAll("*")) {
@@ -71,17 +98,28 @@
 			fit.classList.add("preview__fit--narrow");
 			if (fit.scrollHeight > tall) fit.classList.remove("preview__fit--narrow");
 		}
-		const closer = share < LONE && fit.scrollHeight * CLOSER <= room;
-		const scale = closer ? CLOSER : Math.min(1, fit.clientWidth / fit.scrollWidth);
-		fit.style.zoom = String(scale);
-		// A pinned action bar that shows whole is the end of such a screen: it is not faded away.
-		const bar = fit.querySelector(".ca-sticky-actions");
-		const end = host.getBoundingClientRect().bottom;
-		const at = bar?.getBoundingClientRect();
-		const whole = !!at?.height && at.bottom <= end + 1 && at.bottom >= end - pad - 1;
-		// Too tall, or a fixed-height screen whose parts spill past the picture.
-		cut = !whole && (fit.scrollHeight * scale > room + 1 || host.scrollHeight > host.clientHeight + 1);
-		fadeCuts(fit);
+		const over = excess(1, room);
+		if (over <= 1.005) {
+			if (share < LONE && fit.scrollHeight * CLOSER <= room) draw(CLOSER);
+		} else {
+			// Drawn smaller, it is laid out wider and gets shorter: look for the largest scale that fits.
+			let low = Math.max(FLOOR, 1 / over);
+			let high = 1;
+			while (low > FLOOR && excess(low, room) > 1.005) {
+				high = low;
+				low = Math.max(FLOOR, low - 0.08);
+			}
+			if (excess(low, room) > 1.005) draw(TALL);
+			else {
+				for (let i = 0; i < 3; i++) {
+					const mid = (low + high) / 2;
+					if (excess(mid, room) > 1.005) high = mid;
+					else low = mid;
+				}
+				draw(low);
+			}
+		}
+		trimCuts(fit, host);
 	}
 	// A demo settles after it mounts: fonts, pictures and charts that measure their box arrive later.
 	$effect(() => {
@@ -89,6 +127,8 @@
 		const timers = [50, 400, 1500].map((ms) => setTimeout(frame, ms));
 		const ro = new ResizeObserver(frame);
 		ro.observe(host);
+		// A picture that loads late, or rows that arrive, make the demo taller after the last timer.
+		if (fit) ro.observe(fit);
 		return () => {
 			timers.forEach(clearTimeout);
 			ro.disconnect();
@@ -97,7 +137,7 @@
 </script>
 
 <!-- A picture of the demo: the card's link lies over it, so nothing in it takes focus. -->
-<div class={["preview", { "preview--cut": cut }]} bind:this={host} inert>
+<div class="preview" bind:this={host} inert>
 	{#if Demo}
 		<div class="preview__fit" bind:this={fit}>
 			<DemoMount demo={Demo} {path} />
@@ -133,9 +173,6 @@
 		block-size: var(--ca-space-10);
 		border-radius: var(--ca-radius-md);
 		background: var(--ca-outline-subtle);
-	}
-	.preview--cut {
-		mask-image: linear-gradient(to bottom, currentColor calc(100% - var(--ca-space-12)), transparent);
 	}
 	.preview__fit {
 		display: flex;

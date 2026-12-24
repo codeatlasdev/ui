@@ -9,7 +9,7 @@ import { buttonTextToGhost, renameSelectable } from "./markup-rewrites.ts";
 import { readAck, writeAck } from "./migrate-ack.ts";
 import { reportLines } from "./migrate-report.ts";
 import { type Leftover, scanLeftovers } from "./migrate-scan.ts";
-import { loadMigrations, type MigrationFile, migrationsBetween } from "./migrations.ts";
+import { type MigrationFile, migrationsBetween, ofMajors } from "./migrations.ts";
 import { lineOf, relPosix } from "./paths.ts";
 import { loadTypescript, MISSING_TYPESCRIPT, type TypeScript } from "./typescript.ts";
 
@@ -723,7 +723,7 @@ export function migrate(
 		return false;
 	}
 	ts = loaded;
-	const registry = migrations ?? loadMigrations();
+	const registry = ofMajors(migrations);
 	// Before any rewrite: a bad id or ack file stops the run with nothing written.
 	let acked: Set<string>;
 	try {

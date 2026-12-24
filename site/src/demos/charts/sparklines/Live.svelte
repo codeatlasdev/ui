@@ -15,7 +15,7 @@
   onMount(() => {
     const id = setInterval(() => {
       live = { cpu: next(live.cpu, 20, 95, 8), mem: next(live.mem, 40, 95, 5), net: next(live.net, 5, 80, 12) };
-    }, 600);
+    }, 2000);
     return () => clearInterval(id);
   });
 

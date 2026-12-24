@@ -88,4 +88,4 @@ Pass the query behind the rows as `query` to get placeholder rows, a busy bar an
 
 ## A page past the end
 
-When rows are deleted or filtered away, or a link names a page that no longer exists, the table moves to the last page. A server table does this only with `total` set and no load in flight: it calls `onPaginationChange(page, { replace: true })`, and `useTableState` replaces the history entry.
+When rows are deleted or filtered away, or a link names a page that no longer exists, the table moves to the last page. A server table does this only with `total` set and no load in flight. It calls `onPaginationChange` with `replace: true`, and `useTableState` replaces the history entry.

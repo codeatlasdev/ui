@@ -352,4 +352,20 @@ describe("not-provided.json (#941)", () => {
 			{ number: 820, title: "AppShellLayout Rail overflow" },
 		]);
 	});
+
+	it("keeps only part requests and never lists a shipped part as missing", async () => {
+		const { groupRequests } = await import("../../../../scripts/release/not-provided.ts");
+		const of = (title: string, number: number) => ({ number, title });
+		const { missing, additions } = groupRequests(
+			[
+				of("SpeedDial: a floating action button", 1),
+				of("Combobox multiple: a chips trigger", 2),
+				of("Epic: a people kit", 3),
+				of("rows cut to the same text pass", 4),
+			],
+			["Combobox", "Button"]
+		);
+		expect(missing.map((r) => r.number)).toEqual([1]);
+		expect(additions.map((r) => r.number)).toEqual([2]);
+	});
 });

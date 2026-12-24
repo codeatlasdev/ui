@@ -1,13 +1,12 @@
 Use @codeatlasdev/ui demo #029 "Helpers" (inputs/money-input).
-What it shows: Two money helper functions evaluated inline: centsToDisplay and parseInputToCents. When to use: Formatting stored cents for display or parsing user-typed currency strings outside a MoneyInput.
+What it shows: A pasted bank amount turned into cents and back to text with parseInputToCents and centsToDisplay. When to use: Formatting stored cents for display or parsing user-typed currency strings outside a MoneyInput.
 Spec:
-- `centsToDisplay(123456)` is printed with its result
-- `parseInputToCents('R$ 1.234,56')` is printed with its result
+- A `TextField` holds the pasted text, `R$ 1.234,56` at first
+- `parseInputToCents(pasted)` and `centsToDisplay(cents)` are listed under it and follow the field
 - Both helpers are imported from `@codeatlasdev/ui/forms`
-- No input component is rendered
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and
   variants of the reference as they are; no layout CSS, --ca-* tokens only (SKILL.md rules);
   replace sample data/copy with the project's; keep the first comment line.
 Report: #029 Helpers → file, what changed, https://ui.codeatlas.com.br/docs/inputs/money-input#helpers; what you could not check (light/dark, 375px, keyboard, reduced motion).
-Reference: https://ui.codeatlas.com.br/api/v1/en/e/029.txt   Components API: ca-ui-mcp get_component(…)
+Reference: https://ui.codeatlas.com.br/api/v1/en/e/029.txt   Components API: ca-ui-mcp get_component(Card)

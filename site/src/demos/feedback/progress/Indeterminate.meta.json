@@ -1,11 +1,9 @@
 {
-	"summary": "Two indeterminate progress bars labelled Loading and Syncing for work of unknown length.",
+	"summary": "Three indeterminate bars for the jobs of a shop sync, each with a line saying what it does.",
 	"use": "Background loading or syncing where no percentage is available.",
 	"spec": [
-		"`<Progress indeterminate label=\"Loading content\" />`",
-		"`<Progress indeterminate label=\"Syncing data\" />`",
-		"Each bar sits in a row next to a text label, Loading and Syncing",
-		"Column has `max-width: 480px`"
+		"`<Progress indeterminate label={job.detail} />` once per job in `jobs`",
+		"Name and detail sit above each bar, inside one `Card`"
 	],
 	"tags": ["progress", "indeterminate", "loading", "sync", "label"],
 	"shape": "wide",
@@ -21,7 +19,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Progress"],
+		"components": ["Card", "Progress", "Stack"],
 		"aliases": ["loading bar", "busy"],
 		"related": ["093", "092", "641"],
 		"a11y": {

@@ -93,7 +93,7 @@
   			scale var(--ca-duration-press) var(--ca-ease-standard);
   	}
   	:global(.ca-radio-card:active:not([data-disabled])) { scale: 0.98; }
-  	:global(.ca-radio-card:hover:not([data-disabled])) { border-color: var(--ca-outline-default); }
+  	:global(.ca-radio-card:hover:not([data-disabled], [data-state='checked'])) { border-color: var(--ca-outline-default); }
   	:global(.ca-radio-card[data-state='checked']) {
   		border-color: var(--ca-state-indicator);
   		background: color-mix(in oklab, var(--ca-state-indicator) 8%, var(--ca-field-bg));

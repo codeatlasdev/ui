@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { OPT_IN_DETECTORS as OPT_IN } from "../../lib/testing/detectors/opt-in.ts";
 import { findDevUrl, toUrl } from "../dev-url.ts";
+import { LATER_RULES, laterNote } from "../later-rules.ts";
 import { auditHint } from "../unreachable.ts";
 import type { AuditArgs, AuditCommandIO } from "./command-types.ts";
 import {
@@ -108,7 +109,13 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		);
 		const hint = auditHint(report.routes, cwd);
 		if (hint) stderr(hint);
-		return exitCodeOf(report);
+		// `painted-over` ran only when named before 5.3, so only then does it fail the run.
+		const later = new Set(LATER_RULES);
+		if (!detectors?.includes("painted-over")) later.add("painted-over");
+		if (a.strict) return exitCodeOf(report);
+		const spared = report.findings.filter((f) => later.has(f.rule)).length;
+		if (spared) stderr(laterNote(spared));
+		return exitCodeOf(report, later);
 	} catch (e) {
 		if (e instanceof AuditSetupError) return fail(e.message);
 		throw e;

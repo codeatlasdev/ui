@@ -165,11 +165,11 @@ Tokens, on the board or an ancestor: `--ca-kanban-card-bg`, `--ca-kanban-card-bg
 
 `density="compact"` (`comfortable` by default) tightens the card padding from 8/12 to 6/10, the gap between cards and the chips (18px), which fits at least a fifth more cards in the same height; under a coarse pointer and in the phone layout the card keeps its 44px target. A product can pick it from a [display options](/docs/display/kanban/) popover.
 
-`moveVisibility="hover"` takes the "Move to…" button out of the row for a fine pointer: it sits in the card corner (28px), shows on hover, on focus inside the card and while its menu is open, and stays in the tab order. Its room is always reserved: the card body pads by `--ca-kanban-move-gutter` (also published on each card, so a card snippet can pad its own title row with `padding-inline-end: var(--ca-kanban-move-gutter)`), so no text is covered, nothing moves when it appears and the card height is the same at rest, on hover and on focus. Touch and the phone layout keep the button in the row at 44px.
+`moveVisibility="hover"` takes the "Move to…" button out of the row for a fine pointer: it sits in the card corner (28px), shows on hover, on focus inside the card and while its menu is open, and stays in the tab order. Its room is always reserved: the card body pads by `--ca-kanban-move-gutter`. Each card also publishes that variable, so your title row can use it as `padding-inline-end`. No text is covered and nothing moves. The card height is the same at rest, on hover and on focus. Touch and the phone layout keep the button in the row at 44px.
 
 ## Opening a card
 
-`onopen={(card) => (openId = card.id)}` makes the card body a button that opens it: a click or Enter calls it, Space lifts the card, and a drag never calls it, even when the card is dropped back where it was. With `canMove={false}` the body stays a button and Space opens too. With `peek`, Space peeks and Enter opens. A press on a control of your own inside the card (a link, a button) is that control's. A card with a `cardHref` follows its link instead.
+An `onopen` handler makes the card body a button. A click or Enter calls it, and Space lifts the card. A drag never calls it, even when the card drops back where it was. With `canMove={false}` the body stays a button and Space opens too. With `peek`, Space peeks and Enter opens. A press on a control of your own inside the card (a link, a button) is that control's. A card with a `cardHref` follows its link instead.
 
 ```svelte
 <Kanban {columns} getId={(c) => c.id} {onmove} onopen={(card) => (openId = card.id)} {card} />
@@ -177,7 +177,7 @@ Tokens, on the board or an ancestor: `--ca-kanban-card-bg`, `--ca-kanban-card-bg
 
 ## Cards that are links
 
-``cardHref={(card) => `/leads/${card.id}`}`` renders the card body as an `<a href>` instead of `div[role=button]`, so a card that navigates has no nested interactive control (axe `nested-interactive`). Enter follows the link and Space lifts the card; the "Move to…" menu stays.
+A `cardHref` function returns the URL of a card. It renders the card body as an `<a href>` instead of `div[role=button]`, so a card that navigates has no nested interactive control (axe `nested-interactive`). Enter follows the link and Space lifts the card; the "Move to…" menu stays.
 
 ## Hooks for tests and automation
 

@@ -33,7 +33,7 @@ import LinkSrc from "~/demos/surfaces/card/Link.svelte?raw";
 
 Card is a [Surface](/docs/surfaces/surface/) with a header (`title`, `headerActions`), padding from `--ca-card-padding` and an optional link. Every Surface prop passes through (`elevation`, `material`, `tone`, `variant`, `radius`, `glow`, `interactive`), and `material="auto"` (the default) follows the theme: opaque under the default solid style, and whatever `defaultStyle` says under any other (`outlined`, `tonal`, `frosted`, `glass`, ...). Leave `material` unset; set it only to pin one card to `solid`, `frosted`, `glass` or `liquid`. Use `flush` for content that touches the edges, such as tables, images and code.
 
-**The content is already padded.** Card pads its children with `--ca-card-padding` (20px). A wrapper that adds its own padding (`<Card><div class="box">…</div></Card>` with `.box { padding: 1.25rem }`) doubles it to 40px, the usual cause of an oversized card. Remove the wrapper padding, pick a density with `padding` (`'none'`, `'sm'`, `'md'`, `'lg'`, a CSS length or a number of pixels), or use `flush` when you bring your own layout. In development a `[ca-ui]` warning names the mistake when the first child is padded. To change the default for the whole app, override `--ca-card-padding` on `:root`.
+**The content is already padded.** Card pads its children with `--ca-card-padding` (20px). A wrapper with its own padding doubles the padding to 40px. An example is a `.box` with `padding: 1.25rem` inside `Card`. It is the usual cause of an oversized card. Remove the wrapper padding, pick a density with `padding` (`'none'`, `'sm'`, `'md'`, `'lg'`, a CSS length or a number of pixels), or use `flush` when you bring your own layout. In development a `[ca-ui]` warning names the mistake when the first child is padded. To change the default for the whole app, override `--ca-card-padding` on `:root`.
 
 `title` is a paragraph unless you pass `headingLevel`, so adding a Card never changes a page outline by accident. Pass `headingLevel` to make the card a section under the page heading (a `PageShell` title is the `<h1>`, so cards start at `2`). Only the tag changes, never the look.
 
@@ -77,10 +77,10 @@ Material, elevation, tone and variant still decide the paint; these replace one 
 
 ```svelte
 <Card title="Notifications" description="Who is told, and when" headingLevel={2}>…</Card>
-<Card title="Blank" onclick={create}>Start from an empty page</Card>
+<Card title="Blank" pressable onclick={create}>Start from an empty page</Card>
 ```
 
-`description` is a muted line under the title. With `onclick` and no `href` the card is a `<button>` named by its title (`disabled` works); keep other controls out of it. ## The same header without a card
+`description` is a muted line under the title. With `pressable`, `onclick` and no `href` the card is a `<button>` named by its title (`disabled` works); keep other controls out of it. ## The same header without a card
 
 ```svelte
 <Section title="Members" description="People with access" count={members.length}>

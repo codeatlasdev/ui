@@ -20,20 +20,24 @@ CodeAtlas UI needs Svelte 5 (runes mode). Install the package, then follow one p
 ```sh
 bun add @codeatlasdev/ui
 bunx @codeatlasdev/ui init --write
-bun install
+bun install # adds @lucide/svelte
 ```
 
-With npm, use `npm install` and `npx`. The last line installs what `init` added to `package.json` (`@lucide/svelte`, for the icons). `init` wires the theme, the stylesheet, the server hook and the viewport meta ([what it writes](/docs/getting-started/sveltekit-setup/#what-init-writes), or [by hand](/docs/getting-started/sveltekit-setup/#full-setup)). Then [verify](#verify). On Kit 3, read [SvelteKit 3](/docs/getting-started/sveltekit-setup/#sveltekit-3) if you edit the config yourself.
+With npm, use `npm install` and `npx`. The last line installs the icons that `init` added to `package.json`.
+
+`init` wires the theme, the stylesheet, the server hook and the viewport meta. See [what it writes](/docs/getting-started/sveltekit-setup/#what-init-writes), or [by hand](/docs/getting-started/sveltekit-setup/#full-setup). Then [verify](#verify).
+
+On Kit 3 and editing the config yourself? Read [SvelteKit 3](/docs/getting-started/sveltekit-setup/#sveltekit-3).
 
 ## Astro
 
 ```sh
 bun add @codeatlasdev/ui @astrojs/svelte svelte
 bunx @codeatlasdev/ui init --write
-bun install
+bun install # adds @lucide/svelte
 ```
 
-The last line installs what `init` added to `package.json` (`@lucide/svelte`, for the icons). `init` writes the two files below and a layout that loads the stylesheet ([what it writes](/docs/getting-started/astro-setup/)). Then [verify](#verify).
+`init` writes the two files below and a layout that loads the stylesheet ([what it writes](/docs/getting-started/astro-setup/)). Then [verify](#verify).
 
 ```js
 // astro.config.mjs
@@ -76,7 +80,7 @@ colorScheme.init();
 mount(App, { target: document.getElementById("app")! });
 ```
 
-**The first `vite` run is slower, once.** Vite compiles the library into `node_modules/.vite` before the first page: 2 to 3 seconds on a fast laptop, tens of seconds on a slow or busy machine. It is not stuck. Do not set `optimizeDeps.exclude: ["@codeatlasdev/ui"]`: the first run costs the same, and every later one compiles again instead of reading the cache.
+**The first `vite` run is slower, once.** Vite compiles the library into `node_modules/.vite` before the first page: 2 to 3 seconds on a fast laptop, tens of seconds on a slow or busy machine. It is not stuck. Do not add the library to `optimizeDeps.exclude`. The first run costs the same, and every later one compiles again instead of reading the cache.
 
 ## Verify
 
@@ -119,7 +123,7 @@ Reload with the toggle on dark and check that there is no white flash. Continue 
 
 - **Start from a finished screen**: `bunx @codeatlasdev/ui template` lists the [templates](/templates/) and brings one into your project. See [the command](/docs/getting-started/command-line/#whole-screens-template).
 - **Build the first screen** from a [recipe](/docs/getting-started/recipes/), or [choose a component](/docs/getting-started/choosing/) for one part of it.
-- **Let your coding agent build with it**: `bunx @codeatlasdev/ui init --agents auto --write` sets up the skills, the MCP server and a check after every edit. See [Set up your AI agent](/docs/getting-started/agents/).
+- **Let your coding agent build with it**: `init --agents auto --write` sets up the skills and the MCP server. It also adds a check after every edit. See [Set up your AI agent](/docs/getting-started/agents/).
 - **Coming from 4.x**: [Upgrade between majors](/docs/getting-started/upgrading/#4x-to-50) has every 5.0 change and what to do about it.
 
 ## More setup

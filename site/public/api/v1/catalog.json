@@ -2444,13 +2444,12 @@
 			"slug": "helpers",
 			"title": "Helpers",
 			"description": "Pure functions exported from @codeatlasdev/ui/forms.",
-			"summary": "Two money helper functions evaluated inline: centsToDisplay and parseInputToCents.",
+			"summary": "A pasted bank amount turned into cents and back to text with parseInputToCents and centsToDisplay.",
 			"use": "Formatting stored cents for display or parsing user-typed currency strings outside a MoneyInput.",
 			"spec": [
-				"`centsToDisplay(123456)` is printed with its result",
-				"`parseInputToCents('R$ 1.234,56')` is printed with its result",
-				"Both helpers are imported from `@codeatlasdev/ui/forms`",
-				"No input component is rendered"
+				"A `TextField` holds the pasted text, `R$ 1.234,56` at first",
+				"`parseInputToCents(pasted)` and `centsToDisplay(cents)` are listed under it and follow the field",
+				"Both helpers are imported from `@codeatlasdev/ui/forms`"
 			],
 			"tags": [
 				"money-input",
@@ -2481,7 +2480,11 @@
 					"css"
 				],
 				"cost": "css",
-				"components": [],
+				"components": [
+					"Card",
+					"Stack",
+					"TextField"
+				],
 				"aliases": [
 					"format",
 					"parse",
@@ -2501,8 +2504,20 @@
 					"industry": "pending"
 				}
 			},
-			"components": [],
+			"components": [
+				"Card",
+				"Stack",
+				"TextField"
+			],
 			"imports": [
+				{
+					"from": "@codeatlasdev/ui",
+					"names": [
+						"Card",
+						"Stack",
+						"TextField"
+					]
+				},
 				{
 					"from": "@codeatlasdev/ui/forms",
 					"names": [
@@ -3850,7 +3865,7 @@
 			"summary": "Two single-value sliders, Volume and Brightness, each with a live readout.",
 			"use": "Adjusting a continuous setting such as volume or brightness.",
 			"spec": [
-				"Volume: `<Slider label=\"Volume\" showValue bind:value={volume} />` with initial `$state(60)`",
+				"Volume: `<Slider label=\"Volume\" hideLabel={false} showValue bind:value={volume} />` with initial `$state(60)`",
 				"Sleep: a `format` that writes it out of ten, a description and `max={10}`",
 				"Wrapper `.col` uses `max-width: 480px`"
 			],
@@ -6273,13 +6288,12 @@
 			"slug": "refraction-layer",
 			"title": "Refraction layer",
 			"description": "",
-			"summary": "A LiquidGlass refraction layer using the regular optics preset behind a line of text in a padded frame.",
+			"summary": "A glass panel with the regular LiquidGlass optics lying over a chart, which bends through it.",
 			"use": "Adding a real refraction effect to a hero or overlay frame, using a preset from GLASS_OPTICS.",
 			"spec": [
-				"`<LiquidGlass optics={GLASS_OPTICS.regular} />`",
-				"Imports `LiquidGlass` and `GLASS_OPTICS` from `@codeatlasdev/ui`",
-				"Sits in `<div class=\"frame\">` with `position: relative` and `overflow: hidden`",
-				"Foreground text: Refraction layer behind this text."
+				"`<LiquidGlass optics={GLASS_OPTICS.regular} />` inside `<div class=\"pane\">`, which has `position: relative` and `overflow: hidden`",
+				"Behind it, a gradient scene with a headline and a `Sparkline` with `variant=\"bar\"`",
+				"The pane overlaps the chart so there is something to refract"
 			],
 			"tags": [
 				"liquid-glass",
@@ -6308,11 +6322,13 @@
 				"colorMode": "both",
 				"density": "airy",
 				"tech": [
-					"css"
+					"css",
+					"svelte-motion"
 				],
-				"cost": "css",
+				"cost": "js-light",
 				"components": [
-					"LiquidGlass"
+					"LiquidGlass",
+					"Sparkline"
 				],
 				"aliases": [
 					"refraction",
@@ -6325,7 +6341,7 @@
 					"076"
 				],
 				"a11y": {
-					"reducedMotion": true,
+					"reducedMotion": false,
 					"keyboard": false
 				},
 				"added": "2026-10-16",
@@ -6334,7 +6350,8 @@
 				}
 			},
 			"components": [
-				"LiquidGlass"
+				"LiquidGlass",
+				"Sparkline"
 			],
 			"imports": [
 				{
@@ -6343,11 +6360,17 @@
 						"LiquidGlass",
 						"GLASS_OPTICS"
 					]
+				},
+				{
+					"from": "@codeatlasdev/ui/charts",
+					"names": [
+						"Sparkline"
+					]
 				}
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/liquid-glass#refraction-layer",
-			"needs": "@codeatlasdev/ui@5.2.0"
+			"needs": "@codeatlasdev/ui@5.2.0 + echarts"
 		},
 		{
 			"id": "076",
@@ -6818,7 +6841,8 @@
 					"AlertDialog",
 					"Button",
 					"Card",
-					"Flex"
+					"Flex",
+					"Stack"
 				],
 				"aliases": [
 					"confirm dialog",
@@ -6842,7 +6866,8 @@
 				"AlertDialog",
 				"Button",
 				"Card",
-				"Flex"
+				"Flex",
+				"Stack"
 			],
 			"imports": [
 				{
@@ -6851,7 +6876,8 @@
 						"AlertDialog",
 						"Button",
 						"Card",
-						"Flex"
+						"Flex",
+						"Stack"
 					]
 				}
 			],
@@ -7071,13 +7097,15 @@
 				"colorMode": "both",
 				"density": "regular",
 				"tech": [
-					"css"
+					"css",
+					"svelte-motion"
 				],
-				"cost": "css",
+				"cost": "js-light",
 				"components": [
 					"Dialog",
 					"Button",
-					"Card"
+					"Card",
+					"Stack"
 				],
 				"aliases": [
 					"delete confirm",
@@ -7089,7 +7117,7 @@
 					"085"
 				],
 				"a11y": {
-					"reducedMotion": true,
+					"reducedMotion": false,
 					"keyboard": true
 				},
 				"added": "2026-10-16",
@@ -7100,7 +7128,8 @@
 			"components": [
 				"Dialog",
 				"Button",
-				"Card"
+				"Card",
+				"Stack"
 			],
 			"imports": [
 				{
@@ -7108,7 +7137,8 @@
 					"names": [
 						"Dialog",
 						"Button",
-						"Card"
+						"Card",
+						"Stack"
 					]
 				}
 			],
@@ -7753,15 +7783,13 @@
 			"slug": "animated",
 			"title": "Animated",
 			"description": "Start a simulated upload.",
-			"summary": "A progress bar that fills from 0 to 100 percent in steps of 5 every 100 ms when Start upload is clicked.",
+			"summary": "A list of three uploads; Upload again runs the first bar from 0 to 100 percent.",
 			"use": "Showing upload or export progress that the app updates as work completes.",
 			"spec": [
-				"`<Progress {value} label=\"Upload progress\" />` with `let value = $state(0)`",
-				"`setInterval` runs every `100` ms with `value = Math.min(100, value + 5)` and clears at 100",
-				"Percent text `{value}%` shown beside the bar",
-				"Button `<Button variant=\"outlined\" size=\"sm\" disabled={running} onclick={start}>` switches label with `{running ? 'Uploading…' : 'Start upload'}`",
-				"`onDestroy(() => clearInterval(timer))` cleans the timer",
-				"Column wrapper has `max-width: 480px`"
+				"`<Progress {value} label=\"spring-brochure.pdf\" />` with `let value = $state(40)`",
+				"`setInterval` adds 5 every `100` ms and clears at 100; `onDestroy` clears it too",
+				"The other two files show `value={100}`",
+				"The button is disabled while it runs"
 			],
 			"tags": [
 				"progress",
@@ -7788,12 +7816,15 @@
 				"colorMode": "both",
 				"density": "regular",
 				"tech": [
-					"css"
+					"css",
+					"svelte-motion"
 				],
-				"cost": "css",
+				"cost": "js-light",
 				"components": [
+					"Button",
+					"Card",
 					"Progress",
-					"Button"
+					"Stack"
 				],
 				"aliases": [
 					"upload progress",
@@ -7805,7 +7836,7 @@
 					"641"
 				],
 				"a11y": {
-					"reducedMotion": true,
+					"reducedMotion": false,
 					"keyboard": true
 				},
 				"added": "2026-10-16",
@@ -7814,15 +7845,19 @@
 				}
 			},
 			"components": [
+				"Button",
+				"Card",
 				"Progress",
-				"Button"
+				"Stack"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Button",
+						"Card",
 						"Progress",
-						"Button"
+						"Stack"
 					]
 				}
 			],
@@ -7919,13 +7954,11 @@
 			"slug": "indeterminate",
 			"title": "Indeterminate",
 			"description": "Use when progress cannot be determined.",
-			"summary": "Two indeterminate progress bars labelled Loading and Syncing for work of unknown length.",
+			"summary": "Three indeterminate bars for the jobs of a shop sync, each with a line saying what it does.",
 			"use": "Background loading or syncing where no percentage is available.",
 			"spec": [
-				"`<Progress indeterminate label=\"Loading content\" />`",
-				"`<Progress indeterminate label=\"Syncing data\" />`",
-				"Each bar sits in a row next to a text label, Loading and Syncing",
-				"Column has `max-width: 480px`"
+				"`<Progress indeterminate label={job.detail} />` once per job in `jobs`",
+				"Name and detail sit above each bar, inside one `Card`"
 			],
 			"tags": [
 				"progress",
@@ -7956,7 +7989,9 @@
 				],
 				"cost": "css",
 				"components": [
-					"Progress"
+					"Card",
+					"Progress",
+					"Stack"
 				],
 				"aliases": [
 					"loading bar",
@@ -7977,13 +8012,17 @@
 				}
 			},
 			"components": [
-				"Progress"
+				"Card",
+				"Progress",
+				"Stack"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Progress"
+						"Card",
+						"Progress",
+						"Stack"
 					]
 				}
 			],
@@ -8179,12 +8218,12 @@
 			"slug": "card-layout",
 			"title": "Card layout",
 			"description": "",
-			"summary": "A card skeleton with a circular avatar placeholder beside three text lines of different widths.",
+			"summary": "Three card skeletons, each a circular avatar placeholder beside three text lines.",
 			"use": "Loading placeholder for a profile or list card so layout does not jump when data arrives.",
 			"spec": [
-				"`<Card p=\"5\" full>`",
-				"`<Skeleton variant=\"circular\" width=\"48px\" height=\"48px\" />` inside `<Flex gap=\"4\" align=\"start\">`",
-				"Three lines in `<Stack gap=\"2\">`: `height=\"16px\" width=\"40%\"`, `height=\"13px\" width=\"70%\"`, `height=\"13px\" width=\"55%\"`"
+				"Each row is a `<Card p=\"4\" full>` with `<Flex gap=\"4\" align=\"start\">`",
+				"`<Skeleton variant=\"circular\" width=\"48px\" height=\"48px\" />`",
+				"Three lines of `height` 16px and 13px and `width` 40%, 90% and 65%"
 			],
 			"tags": [
 				"skeleton",
@@ -8215,10 +8254,10 @@
 				],
 				"cost": "css",
 				"components": [
-					"Skeleton",
 					"Card",
-					"Stack",
-					"Flex"
+					"Flex",
+					"Skeleton",
+					"Stack"
 				],
 				"aliases": [
 					"placeholder",
@@ -8240,19 +8279,19 @@
 				}
 			},
 			"components": [
-				"Skeleton",
 				"Card",
-				"Stack",
-				"Flex"
+				"Flex",
+				"Skeleton",
+				"Stack"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Skeleton",
 						"Card",
-						"Stack",
-						"Flex"
+						"Flex",
+						"Skeleton",
+						"Stack"
 					]
 				}
 			],
@@ -8608,13 +8647,12 @@
 			"slug": "sizes",
 			"title": "Sizes",
 			"description": "sm, md and lg are 16, 24 and 40 pixels. A number of pixels or a CSS length works too.",
-			"summary": "Three spinners side by side at 16, 24 and 40 pixels.",
+			"summary": "The three spinner sizes where each belongs: beside a line of text, in a loading list and in a button.",
 			"use": "Choosing a spinner size: small for inline text and buttons, large for page or section loaders.",
 			"spec": [
-				"`<Spinner size=\"sm\" />`",
-				"`<Spinner size=\"md\" />`",
-				"`<Spinner size=\"lg\" />`",
-				"Wrapped in `<Flex gap=\"6\" align=\"center\">`"
+				"`<Spinner size=\"sm\" />` beside \"Saving your changes\"",
+				"`<Spinner size=\"lg\" label=\"Loading orders\" />` centred over its caption",
+				"`<Spinner size=\"md\" />` as the `leading` of a disabled full width `Button`"
 			],
 			"tags": [
 				"spinner",
@@ -8644,8 +8682,10 @@
 				],
 				"cost": "css",
 				"components": [
+					"Button",
+					"Card",
 					"Spinner",
-					"Flex"
+					"Stack"
 				],
 				"aliases": [
 					"loading",
@@ -8667,15 +8707,19 @@
 				}
 			},
 			"components": [
+				"Button",
+				"Card",
 				"Spinner",
-				"Flex"
+				"Stack"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Button",
+						"Card",
 						"Spinner",
-						"Flex"
+						"Stack"
 					]
 				}
 			],
@@ -9701,12 +9745,10 @@
 			"slug": "basic",
 			"title": "Basic",
 			"description": "",
-			"summary": "Three plain chips with text labels.",
+			"summary": "Three order cards, each tagged with plain chips.",
 			"use": "Static tags or keywords attached to a record.",
 			"spec": [
-				"`<Chip label=\"Design System\" />`",
-				"`<Chip label=\"Svelte 5\" />`",
-				"`<Chip label=\"Headless\" />`",
+				"Each order is a `Card` with its total and a wrapping `Flex` of `<Chip label={tag} />`",
 				"No variant, size or handlers are set"
 			],
 			"tags": [
@@ -9737,7 +9779,10 @@
 				],
 				"cost": "css",
 				"components": [
-					"Chip"
+					"Card",
+					"Chip",
+					"Flex",
+					"Stack"
 				],
 				"aliases": [
 					"tag",
@@ -9759,13 +9804,19 @@
 				}
 			},
 			"components": [
-				"Chip"
+				"Card",
+				"Chip",
+				"Flex",
+				"Stack"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Chip"
+						"Card",
+						"Chip",
+						"Flex",
+						"Stack"
 					]
 				}
 			],
@@ -10808,7 +10859,7 @@
 				"`sizes=\"(min-width: 768px) 420px, 100vw\"`",
 				"`src={large}` with `width={800}` and `height={450}`",
 				"`alt=\"Two renditions of the same 16 by 9 picture\"`",
-				"Wrapper is `<div class=\"frame\">`"
+				"Wrapper is `<figure class=\"frame\">`"
 			],
 			"tags": [
 				"image",
@@ -11098,6 +11149,8 @@
 				],
 				"cost": "css",
 				"components": [
+					"Card",
+					"Flex",
 					"NotificationBell"
 				],
 				"aliases": [
@@ -11120,12 +11173,16 @@
 				}
 			},
 			"components": [
+				"Card",
+				"Flex",
 				"NotificationBell"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Card",
+						"Flex",
 						"NotificationBell"
 					]
 				}
@@ -11228,10 +11285,10 @@
 			"slug": "basic",
 			"title": "Basic",
 			"description": "",
-			"summary": "Pagination for 100 items at 10 per page, with the current page bound to state and printed below.",
+			"summary": "Pagination for 48 items at 12 per page, with the current page bound to state and printed below.",
 			"use": "Paged lists and tables where the app needs to know the active page to fetch or slice data.",
 			"spec": [
-				"`<Pagination count={100} perPage={10} bind:page />`",
+				"`<Pagination count={48} perPage={12} bind:page />`",
 				"State: `let page = $state(1)` starts on page 1",
 				"A paragraph renders `Current page: {page}` below the control"
 			],
@@ -12239,10 +12296,10 @@
 			"summary": "Four outlined buttons whose tooltips open on the top, right, bottom and left side.",
 			"use": "Choosing the tooltip side so it does not cover neighbouring controls or run off the screen.",
 			"spec": [
-				"`side=\"top\"` with `content=\"Tooltip on top\"`",
-				"`side=\"right\"` with `content=\"Tooltip on right\"`",
-				"`side=\"bottom\"` with `content=\"Tooltip on bottom\"`",
-				"`side=\"left\"` with `content=\"Tooltip on left\"`",
+				"`side=\"top\"` with `content=\"Send a link to the team\"`",
+				"`side=\"right\"` with `content=\"Download as PDF\"`",
+				"`side=\"bottom\"` with `content=\"Print 4 pages\"`",
+				"`side=\"left\"` with `content=\"Hide it from the list\"`",
 				"Each trigger uses `{#snippet triggerChild(props)}` with `<Button variant=\"outlined\" {...props}>`"
 			],
 			"tags": [
@@ -12276,8 +12333,9 @@
 				],
 				"cost": "css",
 				"components": [
-					"Tooltip",
-					"Button"
+					"Button",
+					"Card",
+					"Tooltip"
 				],
 				"aliases": [
 					"placement",
@@ -12299,15 +12357,17 @@
 				}
 			},
 			"components": [
-				"Tooltip",
-				"Button"
+				"Button",
+				"Card",
+				"Tooltip"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
-						"Tooltip",
-						"Button"
+						"Button",
+						"Card",
+						"Tooltip"
 					]
 				}
 			],
@@ -13716,7 +13776,7 @@
 			"summary": "A four-step horizontal stepper inside a card with Back and Next buttons that advance the step.",
 			"use": "Multi-step flows such as onboarding or checkout where the user moves through ordered stages.",
 			"spec": [
-				"`<Stepper {steps} bind:current={step} />` with `let step = $state(0)`",
+				"`<Stepper {steps} bind:current={step} orientation=\"horizontal\" />` with `let step = $state(0)`",
 				"`const steps` has 4 entries with a `label` field: Account, Profile, Billing, Review",
 				"Wrapper is `<Card p=\"4\" full>` with `<Stack gap=\"4\">`",
 				"Body shows `Step {step + 1}: {steps[step].label}`",
@@ -14000,7 +14060,7 @@
 				"Rail label `Rail<br />52px` over 4 icon blocks, the second marked `'rail-icon--active': i === 1`",
 				"Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `'panel-item--active': i === 0`",
 				"Main area labelled Main content with a top bar and 3 content blocks, one `content-block--short`",
-				"Diagram size is `height: 280px` and `width: 100%`"
+				"Diagram size is `height: 22rem` and `width: 100%`"
 			],
 			"tags": [
 				"app-shell",
@@ -18689,13 +18749,12 @@
 			"slug": "bar-sparklines",
 			"title": "Bar sparklines",
 			"description": "variant bar draws narrow columns instead of a line.",
-			"summary": "Three labelled bar sparklines with up, down and neutral trends in a wrapping row.",
+			"summary": "Three metric cards, each with its value and a bar sparkline with an up, down or neutral trend.",
 			"use": "Showing compact weekly metrics inline where a full chart would be too heavy.",
 			"spec": [
-				"`items` has 3 entries: Weekly sessions, Bounce rate, Avg pages, each with 7 `data` values",
-				"`<Sparkline data={s.data} variant=\"bar\" trend={s.trend} height=\"40px\" />`",
-				"`trend` values are `'up' as const`, `'down' as const` and `'neutral' as const`",
-				"`<Flex gap=\"6\" wrap align=\"center\">` lays out the items, each in a `<Stack gap=\"1.5\">` with a label"
+				"`items` has 3 entries with `label`, `value`, 7 `data` values and a `trend`",
+				"`<Sparkline data={s.data} variant=\"bar\" trend={s.trend} label={s.label} height=\"48px\" />`",
+				"The cards are stacked full width"
 			],
 			"tags": [
 				"sparkline",
@@ -18727,6 +18786,7 @@
 				],
 				"cost": "css",
 				"components": [
+					"Card",
 					"Flex",
 					"Stack",
 					"Sparkline"
@@ -18751,6 +18811,7 @@
 				}
 			},
 			"components": [
+				"Card",
 				"Flex",
 				"Stack",
 				"Sparkline"
@@ -18759,6 +18820,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Card",
 						"Flex",
 						"Stack"
 					]
@@ -18883,11 +18945,11 @@
 			"slug": "live-streaming-micro-charts",
 			"title": "Live streaming micro charts",
 			"description": "",
-			"summary": "Three live sparklines for CPU, Memory and Network that shift in a new value every 600 ms.",
+			"summary": "Three live sparklines for CPU, Memory and Network that shift in a new value every 2000 ms.",
 			"use": "Real-time system or traffic monitors showing the current value beside a rolling mini chart.",
 			"spec": [
 				"`let live = $state({` with `cpu`, `mem` and `net` arrays of 10 values",
-				"`setInterval` in `onMount` every `600` ms replaces each array through `next(`",
+				"`setInterval` in `onMount` every `2000` ms replaces each array through `next(`",
 				"`const metrics = $derived([` maps to labels CPU, Memory, Network",
 				"`{m.data[m.data.length - 1].toFixed(0)}%` shows the latest value",
 				"`<Sparkline data={m.data} height=\"40px\" />` in a `<Card>`",
@@ -20130,7 +20192,7 @@
 				"`<DocsNav {groups} pathname=\"/docs/docs-kit/docs/\" onNavigate={() => {}} />`",
 				"`groups` typed `DocsNavGroup[]` has 2 groups: Get started with 2 items and Messages with 4 items",
 				"Messages items carry a `badge`: `badge: 'POST'`, `badge: 'GET'`, `badge: 'PUT'`, `badge: 'DELETE'`",
-				"`<TableOfContents {headings} variant=\"inline\" />`",
+				"`<TableOfContents {headings} />`",
 				"`headings` typed `DocsHeading[]` has 4 entries with `id`, `text` and `depth` of 2 or 3"
 			],
 			"tags": [
@@ -26687,12 +26749,13 @@
 			"slug": "context-menu",
 			"title": "Context menu",
 			"description": "Right-click opens the menu at the pointer and a second right-click moves it. Shift+F10 or the ContextMenu key opens it from the keyboard.",
-			"summary": "A dashed button area that opens a Rename, Duplicate, Delete menu at the pointer on right-click, or from the keyboard with Shift+F10 or the ContextMenu key.",
+			"summary": "A dashed button area that opens a Rename, Duplicate, Delete menu at the pointer on right-click or press and hold, or from the keyboard with Shift+F10 or the ContextMenu key.",
 			"use": "Context menus on rows, files or canvases: the menu opens where the user pointed and moves when they right-click again.",
 			"spec": [
 				"`let open = $state(false)` and `let point = $state<{ x: number; y: number } | null>(null)`",
-				"The area is a native `<button type=\"button\" class=\"area\" {oncontextmenu} {onkeydown}>` so it is focusable and named by its visible text",
+				"The area is a native `<button` with `type=\"button\"` and `class=\"area\"`, so it is focusable and named by its visible text",
 				"`oncontextmenu` calls `e.preventDefault()`, sets `point = { x: e.clientX, y: e.clientY }` and `open = true`",
+				"A `longpress` attachment from `@codeatlasdev/ui/actions` opens it under a finger",
 				"`onkeydown` handles `ContextMenu` and Shift+F10 and anchors the menu to the area's top-left",
 				"`<DropdownMenu bind:open anchor={point}>` has no trigger; items Rename, Duplicate and a destructive Delete after `<DropdownMenuSeparator />`",
 				"Each item calls `function pick(action: string)`, which sets `last = action` and calls `announce`; `Last action: {last}` is shown below"
@@ -26764,6 +26827,12 @@
 						"DropdownMenu",
 						"DropdownMenuItem",
 						"DropdownMenuSeparator"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/actions",
+					"names": [
+						"longpress"
 					]
 				}
 			],
@@ -30282,9 +30351,9 @@
 			"summary": "A map stage with an offline light and dark basemap, four deck.gl store circles in the brand color and zoom and compass controls.",
 			"use": "A map-first screen whose basemap and data layers must follow the app's light and dark theme.",
 			"spec": [
-				"`<MapStage` with `{styles}`, `{layers}`, `label=\"Store map\"`, `padding={{ top: 24, right: 24, bottom: 24, left: 24 }}` and a `fit` of the southeast Brazil bounds",
-				"`styles` is a `$derived.by` whose `light` and `dark` entries are one inline style with a single `background` layer painted with `rgbaCss(mapColors().surface)`, so the demo needs no tiles, token or hex color",
-				"`layers` is a `$derived.by` that calls `mapColors()` and returns a deck.gl `ScatterplotLayer` with `getFillColor: deckColor(c.brandMuted)` and `getLineColor: deckColor(c.brand)`, so it re-themes on scheme or preset change",
+				"`<MapStage` with `{styles}`, `{layers}`, `label=\"Store map\"`, `padding` of 24 and a `fit` of the southeast Brazil bounds",
+				"`styles` is a `$derived.by` of one inline style (no tiles, token or hex): a sea `background`, a `fill` for a rough coast and `line` layers for the roads, painted with `mapColors()`",
+				"`layers` returns a deck.gl `ScatterplotLayer` with `getFillColor: deckColor(c.brandMuted)` and `getLineColor: deckColor(c.brand)`",
 				"`<MapControls />` as the child of `MapStage`",
 				"The stage box is `360px` high with `var(--ca-radius-lg)` corners"
 			],
@@ -32117,10 +32186,12 @@
 				"colorMode": "both",
 				"density": "compact",
 				"tech": [
-					"css"
+					"css",
+					"svelte-motion"
 				],
-				"cost": "css",
+				"cost": "js-light",
 				"components": [
+					"Card",
 					"DropdownMenuItem",
 					"Menubar",
 					"MenubarMenu"
@@ -32134,7 +32205,7 @@
 					"946"
 				],
 				"a11y": {
-					"reducedMotion": true,
+					"reducedMotion": false,
 					"keyboard": true
 				},
 				"added": "2026-10-23",
@@ -32143,6 +32214,7 @@
 				}
 			},
 			"components": [
+				"Card",
 				"DropdownMenuItem",
 				"Menubar",
 				"MenubarMenu"
@@ -32151,6 +32223,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Card",
 						"DropdownMenuItem",
 						"Menubar",
 						"MenubarMenu"
@@ -32209,6 +32282,7 @@
 				],
 				"cost": "css",
 				"components": [
+					"Card",
 					"NavigationMenu",
 					"NavigationMenuItem",
 					"NavigationMenuLink"
@@ -32233,6 +32307,7 @@
 				}
 			},
 			"components": [
+				"Card",
 				"NavigationMenu",
 				"NavigationMenuItem",
 				"NavigationMenuLink"
@@ -32241,6 +32316,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Card",
 						"NavigationMenu",
 						"NavigationMenuItem",
 						"NavigationMenuLink"
@@ -32298,6 +32374,7 @@
 				],
 				"cost": "css",
 				"components": [
+					"Card",
 					"NavigationMenu",
 					"NavigationMenuItem",
 					"NavigationMenuLink"
@@ -32321,6 +32398,7 @@
 				}
 			},
 			"components": [
+				"Card",
 				"NavigationMenu",
 				"NavigationMenuItem",
 				"NavigationMenuLink"
@@ -32329,6 +32407,7 @@
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Card",
 						"NavigationMenu",
 						"NavigationMenuItem",
 						"NavigationMenuLink"
@@ -32607,9 +32686,9 @@
 			"use": "Three-pane layouts (mail, issue trackers) where the layout survives a reload.",
 			"spec": [
 				"`<ResizablePanels label=\"Mail\" persist=\"ca-demo-mail-layout\">`",
-				"`<ResizablePanel id=\"folders\" defaultSize={20} minSize={12}>` and `<ResizablePanel id=\"main\" defaultSize={80}>`",
-				"`<ResizablePanels direction=\"vertical\" label=\"Message list and reader\">` inside `main` with `list` (40) and `reader` (60)",
-				"`<ResizableHandle label=\"Resize folders\" />` and `<ResizableHandle label=\"Resize message list\" />`"
+				"`folders` (`defaultSize={28}`, `minSize={20}`) beside `main` (72)",
+				"`main` holds a vertical group, \"Message list and reader\", with `list` (45) and `reader` (55)",
+				"Each panel shows mail content, so the split reads without outlines"
 			],
 			"tags": [
 				"resizable-panels",
@@ -38823,7 +38902,7 @@
 			"slug": "journey",
 			"title": "Journey",
 			"description": "Drag a node, drag from a handle to connect, pinch or scroll to zoom, hold Space and drag to pan. Tab once, then use the arrows.",
-			"summary": "An infinite canvas with three nodes, edges, a dotted background, a minimap and zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.",
+			"summary": "An infinite canvas with three nodes, edges, a dotted background, zoom controls: drag a node, connect two with a handle, pinch or scroll to zoom.",
 			"use": "Journey and automation maps, org charts, any surface you pan and zoom with nodes and arrows on it.",
 			"spec": [
 				"`.cv-demo { width: 100%; height: 22rem; }` is the height the canvas fills, a scoped class",
@@ -38833,7 +38912,6 @@
 				"`grid={8}`",
 				"`onconnect=`",
 				"`<Background variant=\"dots\" />`",
-				"`<Minimap />`",
 				"`<Controls />`"
 			],
 			"tags": [
@@ -38878,8 +38956,7 @@
 					"Background",
 					"Canvas",
 					"CanvasPanel",
-					"Controls",
-					"Minimap"
+					"Controls"
 				],
 				"aliases": [],
 				"related": [],
@@ -38896,8 +38973,7 @@
 				"Background",
 				"Canvas",
 				"CanvasPanel",
-				"Controls",
-				"Minimap"
+				"Controls"
 			],
 			"imports": [
 				{
@@ -38908,7 +38984,6 @@
 						"Canvas",
 						"CanvasPanel",
 						"Controls",
-						"Minimap",
 						"CanvasDoc"
 					]
 				}
@@ -41528,7 +41603,7 @@
 			"shape": "wide",
 			"index": {
 				"kind": "component",
-				"subtype": "display",
+				"subtype": "layout",
 				"industry": [
 					"saas"
 				],
@@ -41548,6 +41623,8 @@
 				],
 				"cost": "css",
 				"components": [
+					"Card",
+					"Stack",
 					"SummaryLine"
 				],
 				"aliases": [
@@ -41566,12 +41643,16 @@
 				}
 			},
 			"components": [
+				"Card",
+				"Stack",
 				"SummaryLine"
 			],
 			"imports": [
 				{
 					"from": "@codeatlasdev/ui",
 					"names": [
+						"Card",
+						"Stack",
 						"SummaryLine"
 					]
 				}

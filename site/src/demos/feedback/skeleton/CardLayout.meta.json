@@ -1,10 +1,10 @@
 {
-	"summary": "A card skeleton with a circular avatar placeholder beside three text lines of different widths.",
+	"summary": "Three card skeletons, each a circular avatar placeholder beside three text lines.",
 	"use": "Loading placeholder for a profile or list card so layout does not jump when data arrives.",
 	"spec": [
-		"`<Card p=\"5\" full>`",
-		"`<Skeleton variant=\"circular\" width=\"48px\" height=\"48px\" />` inside `<Flex gap=\"4\" align=\"start\">`",
-		"Three lines in `<Stack gap=\"2\">`: `height=\"16px\" width=\"40%\"`, `height=\"13px\" width=\"70%\"`, `height=\"13px\" width=\"55%\"`"
+		"Each row is a `<Card p=\"4\" full>` with `<Flex gap=\"4\" align=\"start\">`",
+		"`<Skeleton variant=\"circular\" width=\"48px\" height=\"48px\" />`",
+		"Three lines of `height` 16px and 13px and `width` 40%, 90% and 65%"
 	],
 	"tags": ["skeleton", "card", "loading", "avatar", "placeholder"],
 	"shape": "wide",
@@ -20,7 +20,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Skeleton", "Card", "Stack", "Flex"],
+		"components": ["Card", "Flex", "Skeleton", "Stack"],
 		"aliases": ["placeholder", "shimmer", "profile card loading"],
 		"related": ["098", "099", "241"],
 		"a11y": {

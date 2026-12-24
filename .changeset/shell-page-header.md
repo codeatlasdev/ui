@@ -2,4 +2,4 @@
 "@codeatlasdev/ui": minor
 ---
 
-`PageShell` keeps its main action and at most two others (one on a phone) beside the title; the rest move into More. To keep more visible, put them in `header`. New `backPlacement`, and a `scroll={false}` page inside the shell keeps its own height.
+`PageShell` takes `maxActions`: the main action and at most that many others (one on a phone) stay beside the title and the rest move into More. Unset, actions fold as before, only beside a `data-priority="primary"` one. New `backPlacement`, and a `scroll={false}` page inside the shell keeps its own height.

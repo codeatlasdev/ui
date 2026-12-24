@@ -1,11 +1,10 @@
 {
-	"summary": "Three labelled bar sparklines with up, down and neutral trends in a wrapping row.",
+	"summary": "Three metric cards, each with its value and a bar sparkline with an up, down or neutral trend.",
 	"use": "Showing compact weekly metrics inline where a full chart would be too heavy.",
 	"spec": [
-		"`items` has 3 entries: Weekly sessions, Bounce rate, Avg pages, each with 7 `data` values",
-		"`<Sparkline data={s.data} variant=\"bar\" trend={s.trend} height=\"40px\" />`",
-		"`trend` values are `'up' as const`, `'down' as const` and `'neutral' as const`",
-		"`<Flex gap=\"6\" wrap align=\"center\">` lays out the items, each in a `<Stack gap=\"1.5\">` with a label"
+		"`items` has 3 entries with `label`, `value`, 7 `data` values and a `trend`",
+		"`<Sparkline data={s.data} variant=\"bar\" trend={s.trend} label={s.label} height=\"48px\" />`",
+		"The cards are stacked full width"
 	],
 	"tags": ["sparkline", "bar", "trend", "inline-metrics", "flex", "stack"],
 	"shape": "wide",
@@ -21,7 +20,7 @@
 		"density": "compact",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Flex", "Stack", "Sparkline"],
+		"components": ["Card", "Flex", "Stack", "Sparkline"],
 		"aliases": ["mini bars", "inline chart", "tiny columns"],
 		"related": ["217", "219", "218"],
 		"a11y": {

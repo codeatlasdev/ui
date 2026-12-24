@@ -136,7 +136,7 @@ The rail magnifies the module icon under the pointer, like a dock. Only the glyp
 
 ## One declared navigation
 
-`defineNav` takes the list of screens once and `.for({ can, badges })` gives what this viewer sees. That is `modules` for the shell and the command palette, `title(pathname)`, `crumbs(pathname)` for `Breadcrumb` and `tabs` for `phone={phoneTabs({ tabs: view.tabs })}`.
+`defineNav` takes the list of screens once and `.for({ can, badges })` gives what this viewer sees. That is `modules` for the shell and the command palette, `title(pathname)`, `crumbs(pathname)` for `Breadcrumb` and `tabs` for `phoneTabs()`.
 
 ```ts
 import { defineNav } from "@codeatlasdev/ui";
@@ -250,7 +250,7 @@ The panel takes a `panelHeader` and a `panelFooter` snippet, each given the modu
 
 ## Mobile tabs, a More map and the account menu
 
-`bottomNavTabs={["home", "orders", "inbox", "reports"]}` picks which modules are tabs, in that order; every other module goes to More. `moreSheet` (`NavMoreSheet`) receives the complete list and a `close` function, so a custom sheet can show every module (`modules`, `rest`, `activeIndex`, `close`, `onPick`).
+`bottomNavTabs`, a list of module ids, picks which modules are tabs, in that order; every other module goes to More. `moreSheet` (`NavMoreSheet`) receives the complete list and a `close` function, so a custom sheet can show every module (`modules`, `rest`, `activeIndex`, `close`, `onPick`).
 
 For an app with more than about ten routes, `bottomNavGroups` turns More into a map. It has titled groups of 56px rows with an icon, a label, a badge and a chevron. The current route's row has `aria-current="page"` (longest matching `href`). A click on an internal row goes to `onNavigate` and closes the sheet. An `external` row opens in a new tab and says so in its name. Put the account in `bottomNavOverflow`.
 
@@ -262,46 +262,7 @@ For an app with more than about ten routes, `bottomNavGroups` turns More into a 
 <AppShellLayout {modules} {pathname} bottomNavIndicator="pill">
 ```
 
-`AccountMenu` is the avatar menu: name and email, your `items`, a theme picker and a destructive Sign out. The picker offers Light, Dark and System, which follows `prefers-color-scheme`. It is a dropdown from 900px and a bottom sheet below. `confirmSignOut` asks first; `onSignOut` runs only when it is confirmed.
-
-```svelte
-<script lang="ts">
-  import { AccountMenu, AppShellLayout, NavMoreSheet, type NavModule, type NavMoreGroup } from "@codeatlasdev/ui";
-  import { BookOpen, Home, Inbox, LifeBuoy, Settings } from "@lucide/svelte";
-
-  let { pathname, navigate }: { pathname: string; navigate: (path: string) => void } = $props();
-
-  const modules: NavModule[] = [
-    { id: "home", label: "Home", icon: Home, basePath: "/home", items: [{ id: "start", label: "Start", icon: Home, path: "/home/start" }] },
-    { id: "inbox", label: "Inbox", icon: Inbox, basePath: "/inbox", items: [{ id: "all", label: "All", icon: Inbox, path: "/inbox/all" }] },
-    { id: "docs", label: "Docs", icon: BookOpen, basePath: "/docs", items: [{ id: "guide", label: "Guide", icon: BookOpen, path: "/docs/guide" }] },
-  ];
-  const groups: NavMoreGroup[] = [
-    { title: "Help", rows: [{ label: "Documentation", href: "https://example.com/docs", icon: LifeBuoy, external: true }] },
-  ];
-</script>
-
-<AppShellLayout
-  {modules}
-  {pathname}
-  onNavigate={navigate}
-  bottomNavTabs={["home", "inbox"]}
-  bottomNavGroups={groups}
-  moreSheet={NavMoreSheet}
->
-  {#snippet bottomNavOverflow()}
-    <AccountMenu
-      name="Ana Lima"
-      email="ana@example.com"
-      items={[{ label: "Settings", icon: Settings, href: "/settings" }]}
-      onNavigate={navigate}
-      onSignOut={() => navigate("/logout")}
-      confirmSignOut
-    />
-  {/snippet}
-  <p>Page</p>
-</AppShellLayout>
-```
+`AccountMenu` is the avatar menu, with your links, a theme picker and Sign out. It has [its own page](/docs/layout/account-menu/).
 
 ## Routes, Back and tab memory
 
@@ -334,7 +295,7 @@ A literal key wins over a `:param` key, query and hash are ignored, and a path w
 
 With none of these, nothing happens. Mount `OverlayHistory` once so the overlay and the in-app depth are tracked.
 
-`createTabMemory({ roots: routes })` gives each bottom-nav tab a memory kept in `sessionStorage`: switching tabs returns to the screen and scroll where the tab was left. Tapping the active tab goes to its root. Tapping it at the root scrolls to the top. Wrap the router: `onNavigate={tabs.navigate(goto, () => page.url.pathname)}`. With a registry, a screen belongs to the tab its `parent` chain leads to. So `/invoices/:id` with `parent: "/sales"` is remembered under Sales. Otherwise it belongs to the tab whose path it is under. A list that loads after the navigation still gets its scroll back: the restore is retried for 3 seconds, until the user scrolls or presses. While an on-screen keyboard is open the bottom navigation hides and `--ca-bottom-nav-h` is `0px`. The memory applies to tab switches only: a link inside a tab (a sidebar item, a More row) goes exactly where it points.
+`createTabMemory({ roots: routes })` gives each bottom-nav tab a memory kept in `sessionStorage`: switching tabs returns to the screen and scroll where the tab was left. Tapping the active tab goes to its root. Tapping it at the root scrolls to the top. Wrap the router: `onNavigate={tabs.navigate(…)}`. With a registry, a screen belongs to the tab its `parent` chain leads to. So `/invoices/:id` with `parent: "/sales"` is remembered under Sales. Otherwise it belongs to the tab whose path it is under. A list that loads after the navigation still gets its scroll back: the restore is retried for 3 seconds, until the user scrolls or presses. While an on-screen keyboard is open the bottom navigation hides and `--ca-bottom-nav-h` is `0px`. The memory applies to tab switches only: a link inside a tab (a sidebar item, a More row) goes exactly where it points.
 
 ```svelte
 <script lang="ts">
@@ -394,7 +355,7 @@ A pushed screen (a record, a thread, an editor) shows no tabs: its header leads 
 <RouteHeader {routes} onBack={nav.back} titleAlign="center" />
 ```
 
-With `RouteHeader` as `mobileHeader`, the same route change puts Back and the detail's title in the bar. A detail that draws its own header inside the page (a photo cover, actions) drops the shell's instead: `mobileHeader={routes.showsBack(page.url.pathname) ? false : header}`. The top inset goes to 0 in the same render. Desktop is unchanged by both.
+With `RouteHeader` as `mobileHeader`, the same route change puts Back and the detail's title in the bar. A detail may draw its own header inside the page (a photo cover, actions). Drop the shell's there: set `mobileHeader` to `false` on that route. The top inset goes to 0 in the same render. Desktop is unchanged by both.
 
 ## Three layouts, one list of modules
 
@@ -438,7 +399,7 @@ The same `brand` is drawn in the open sidebar, in the 52px rail and in the mobil
 
 ## Page scroll and gutter
 
-A page needs no wrapper: the content region scrolls. With `components: { page: { gutter: true } }` in the theme (`init` writes it) it also takes the page gutter (`--ca-page-pt`, `--ca-page-px`, `--ca-page-px-sm` under 600px).
+A page needs no wrapper: the content region scrolls. With `page.gutter` set in `components` in the theme (`init` writes it), it also takes the page gutter. The tokens are `--ca-page-pt`, `--ca-page-px` and, under 600px, `--ca-page-px-sm`.
 
 ```svelte
 <AppShellLayout {modules} {pathname}>
@@ -689,7 +650,7 @@ Map-first products keep one live map behind every screen: the camera, the WebGL 
 
 ### Matching the page background to a nested preset
 
-`<html>` paints the page preset's surface, so a screen with its own preset leaves the overscroll area and the mobile toolbar in the wrong color. Use `<ThemeIsland preset scheme document>` (from `@codeatlasdev/ui`): it mirrors the island's preset and scheme onto `<html>` while mounted. The root background then follows with no copied color.
+`<html>` paints the page preset's surface, so a screen with its own preset leaves the overscroll area and the mobile toolbar in the wrong color. Use `<ThemeIsland>` with `document` (from `@codeatlasdev/ui`): it mirrors the island's preset and scheme onto `<html>` while mounted. The root background then follows with no copied color.
 
 ## Resizing the panel
 
@@ -787,12 +748,7 @@ Render the shell on the server so the first paint is not blank: the inline scrip
 
 ## The account menu
 
-```svelte
-<AccountMenu name={user.name} role={user.role} bind:presence theme density confirmSignOut="inline" {onSignOut}
-  items={[{ label: "Help", href: "/help", shortcut: "?" }]}>
-  {#snippet context({ done })}<Button onclick={() => done("Checked in", undo)}>Check in</Button>{/snippet}
-</AccountMenu>
-```
+See [AccountMenu](/docs/layout/account-menu/).
 
 ## Keep the menu and the routes in step
 

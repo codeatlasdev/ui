@@ -59,7 +59,7 @@ Use it for short free text. For several lines use [TextArea](/docs/inputs/text-a
 
 ## Autosave
 
-`onsave` turns the field into one that saves itself: on blur and on Enter, and also `autosaveDelay` ms after the last keystroke when that is set. While it runs a polite status reads "Saving…", then "Saved" for two seconds; the root carries `data-autosave="idle | saving | saved | error"`.
+`onsave` turns the field into one that saves itself: on blur and on Enter, and also `autosaveDelay` ms after the last keystroke when that is set. While it runs, a polite status reads "Saving…", then "Saved" for two seconds. The root carries `data-autosave` (`idle`, `saving`, `saved` or `error`).
 
 ```svelte
 <script>

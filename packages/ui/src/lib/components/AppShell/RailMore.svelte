@@ -141,7 +141,7 @@
       cursor: pointer;
       --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
     }
-    .ca-rail__menu-item:hover,
+    .ca-rail__menu-item:hover:not(.ca-rail__menu-item--active),
     .ca-rail__menu-item:focus-visible { background: var(--ca-action-hover); }
     .ca-rail__menu-item--active { color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary)); background: color-mix(in oklab, transparent var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected)); }
     .ca-rail__menu-label {

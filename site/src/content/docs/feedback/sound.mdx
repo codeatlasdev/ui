@@ -68,7 +68,7 @@ Every component takes the same prop. `sound` is `true` for the component's own c
   { name: "Slider", type: "boolean | CueName", default: "false", description: "`tick` per step the user crosses." },
 ]} />
 
-For any other element attach it: `<div {@attach sound({ on: "pointerenter", cue: "hover" })}>`. `hover` only plays in profiles that opt in (`glass`).
+For any other element attach it: the `{@attach sound()}` behavior, with `on` and `cue`. `hover` only plays in profiles that opt in (`glass`).
 
 Sound does not read `prefers-reduced-motion`. That setting is about what moves on screen, and the user already chose sound with `SoundToggle`; only that choice silences it.
 

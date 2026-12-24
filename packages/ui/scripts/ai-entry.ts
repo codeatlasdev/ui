@@ -1,7 +1,8 @@
+import { llmsTxt } from "../src/lib/seo/llms.ts";
 // The one canonical AI entry point (#384): builds the `llms.txt` of the docs site and the stub that
 // sits at the repo root, plus the recipe list the MCP `get_recipe` tool serves. Pure functions: the
 // site endpoint, the manifest build and the tests all feed them data, so the three can never drift.
-import { llmsTxt } from "../src/lib/seo/llms.ts";
+import { requested } from "./llms-requests.ts";
 import { mdxToMarkdown } from "./mdx-to-markdown.ts";
 import type { Recipe } from "./recipes.ts";
 
@@ -33,6 +34,8 @@ export function buildLlmsIndex(i: {
 	counts?: { demos: number };
 	/** Open feature requests (`site/src/data/not-provided.json`, from `scripts/release/not-provided.ts`), #941. */
 	notProvided?: { number: number; title: string }[];
+	/** Requests that add to a part that ships: said apart, so none reads as missing. */
+	additions?: { number: number; title: string }[];
 }): string {
 	const html = i.href ?? ((slug: string) => `${SITE}/docs/${slug}/`);
 	// Every page is listed by its agent-readable file; the HTML form follows in the description.
@@ -190,18 +193,15 @@ export function buildLlmsIndex(i: {
 				})),
 		},
 		// What an agent would otherwise search the whole catalog for: comment on the issue instead of rebuilding it.
-		...(i.notProvided?.length
-			? [
-					{
-						// The request is said once, in the heading: 140 times it was 7,000 characters of every read.
-						heading: "Not provided yet (open requests: comment there with your use case)",
-						links: i.notProvided.map((r) => ({
-							title: r.title,
-							href: `${REPO_URL}/issues/${r.number}`,
-						})),
-					},
-				]
-			: []),
+		// The request is said once, in the heading: 140 times it was 7,000 characters of every read.
+		...requested(
+			"Not provided yet (open requests: comment there with your use case)",
+			i.notProvided
+		),
+		...requested(
+			"Requested additions to parts that ship (the part exists, the addition does not)",
+			i.additions
+		),
 		{
 			heading: "Optional",
 			links: [

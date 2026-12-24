@@ -79,9 +79,9 @@ Server interrupts need no code: the screen shows them and resumes the run once a
 
 ## Context, state and files
 
-- `chat.useContext(() => ({ id: "page", label: "Order 42", value: "order://42" }))` in a component sends what is on screen, as a removable chip.
-- `chat.state` is the shared AG-UI state; `chat.setState` sends it with the next run; `stateSchema` rejects values the app does not accept. `<textarea {@attach stateField(chat, "draft")}></textarea>` edits one key and keeps the caret when the agent changes it.
-- `attachments: { accept: "image/*,.pdf", maxSize: 10_000_000 }` turns on attach, paste and drop. Photos over 1 MB are shrunk to 1600 px.
+- `chat.useContext` sends what is on screen, as a removable chip. In a component, give it a function that returns `id`, `label` and `value`.
+- `chat.state` is the shared AG-UI state; `chat.setState` sends it with the next run; `stateSchema` rejects values the app does not accept. A `<textarea>` with `{@attach stateField(chat, "draft")}` edits one key and keeps the caret when the agent changes it.
+- The `attachments` option (`accept` for types, `maxSize` in bytes) turns on attach, paste and drop. Photos over 1 MB are shrunk to 1600 px.
 - `AskAgent` puts "Explain" beside a number and answers in a popover.
 
 ## In the page
@@ -97,7 +97,7 @@ With the window open, `F6` moves between page and window, `Alt+Shift+M` expands 
 ## Sources, waits and history
 
 - A tool's `sources(output)` (or a `CUSTOM` event named `sources`) fills the list under the answer; `[#key]` or `[n]` in the text become numbered chips. `onsource` takes a plain click.
-- `preview(input, { signal })` on a tool says what approving would change, again after each edit. `approval` can give `fields: { amount: { currency: "BRL" } }`; labels come from the schema `title`.
+- `preview(input, { signal })` on a tool says what approving would change, again after each edit. `approval` can give `fields` with a `currency` for the amount; labels come from the schema `title`.
 - Offline, messages wait and go when the network returns. A busy thread (`409`) is tried again, up to three times.
 - `resumeUrl: (threadId, runId) => url` reads a running answer again after a reload. A history with `branch` and `switchVersion` keeps versions on the server, and `key` reopens the last thread.
 - `sound` on the screen plays a cue on an answer (off by default). Find in the conversation is `Mod+F` with focus inside.

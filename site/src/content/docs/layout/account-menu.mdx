@@ -1,0 +1,79 @@
+---
+title: AccountMenu
+description: The avatar menu with name and email, your links, a theme picker and Sign out. A dropdown on desktop, a bottom sheet on a phone.
+keywords: ["account menu", "user menu", "avatar menu", "profile menu", "logout", "log out", "sign out", "menu do usuário", "sair"]
+group: Layout
+order: 2
+---
+import Props from "~/components/docs/Props.astro";
+
+## Usage
+
+`AccountMenu` shows name and email, your `items`, a theme picker and a red Sign out. The picker offers Light, Dark and System. System follows `prefers-color-scheme`. It is a dropdown from 900px and a bottom sheet below. `confirmSignOut` asks first. `onSignOut` runs only after the person confirms.
+
+In an app shell, render it in `railBottom` and `mobileHeaderActions`, as the [app shell recipe](/docs/getting-started/recipes/#app-shell) does. This example puts it in the More sheet.
+
+```svelte
+<script lang="ts">
+  import { AccountMenu, AppShellLayout, NavMoreSheet, type NavModule, type NavMoreGroup } from "@codeatlasdev/ui";
+  import { BookOpen, Home, Inbox, LifeBuoy, Settings } from "@lucide/svelte";
+
+  let { pathname, navigate }: { pathname: string; navigate: (path: string) => void } = $props();
+
+  const modules: NavModule[] = [
+    { id: "home", label: "Home", icon: Home, basePath: "/home", items: [{ id: "start", label: "Start", icon: Home, path: "/home/start" }] },
+    { id: "inbox", label: "Inbox", icon: Inbox, basePath: "/inbox", items: [{ id: "all", label: "All", icon: Inbox, path: "/inbox/all" }] },
+    { id: "docs", label: "Docs", icon: BookOpen, basePath: "/docs", items: [{ id: "guide", label: "Guide", icon: BookOpen, path: "/docs/guide" }] },
+  ];
+  const groups: NavMoreGroup[] = [
+    { title: "Help", rows: [{ label: "Documentation", href: "https://example.com/docs", icon: LifeBuoy, external: true }] },
+  ];
+</script>
+
+<AppShellLayout
+  {modules}
+  {pathname}
+  onNavigate={navigate}
+  bottomNavTabs={["home", "inbox"]}
+  bottomNavGroups={groups}
+  moreSheet={NavMoreSheet}
+>
+  {#snippet bottomNavOverflow()}
+    <AccountMenu
+      name="Ana Lima"
+      email="ana@example.com"
+      items={[{ label: "Settings", icon: Settings, href: "/settings" }]}
+      onNavigate={navigate}
+      onSignOut={() => navigate("/logout")}
+      confirmSignOut
+    />
+  {/snippet}
+  <p>Page</p>
+</AppShellLayout>
+```
+
+## Presence, density and a quick action
+
+```svelte
+<AccountMenu name={user.name} role={user.role} bind:presence theme density confirmSignOut="inline" {onSignOut}
+  items={[{ label: "Help", href: "/help", shortcut: "?" }]}>
+  {#snippet context({ done })}<Button onclick={() => done("Checked in", undo)}>Check in</Button>{/snippet}
+</AccountMenu>
+```
+
+<Props for="AccountMenu" rows={[
+  { name: "name", type: "string", description: "The person's name. Its initials are the avatar without `src`. Required." },
+  { name: "email", type: "string", description: "Shown under the name." },
+  { name: "role", type: "string", description: "A line under the name, such as \"Admin\"." },
+  { name: "src", type: "string", description: "Avatar image." },
+  { name: "presence", type: "'online' | 'away' | 'busy'", description: "Shown on the avatar and picked in the panel. Bindable." },
+  { name: "headerHref", type: "string", description: "Makes the header a link to the profile." },
+  { name: "items", type: "AccountMenuItem[]", description: "Entries: `label`, optional `icon`, `href`, `onclick` and `shortcut`." },
+  { name: "context", type: "Snippet", description: "One quick action under the header." },
+  { name: "theme", type: "boolean", default: "true", description: "Light, Dark and System picker." },
+  { name: "density", type: "boolean", default: "false", description: "Comfortable and Compact picker." },
+  { name: "onSignOut", type: "() => void | Promise<void>", description: "Adds Sign out and calls this." },
+  { name: "confirmSignOut", type: "boolean | 'inline'", default: "false", description: "Asks first, in a dialog or in the row." },
+  { name: "onNavigate", type: "(href: string) => void", description: "Routes `href` entries. Without it the browser navigates." },
+  { name: "children", type: "Snippet", description: "Extra rows above the theme picker." },
+]} />

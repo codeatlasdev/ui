@@ -12,7 +12,8 @@
     CalendarDate, endOfMonth, endOfWeek, endOfYear, startOfMonth, startOfWeek, startOfYear, type DateValue,
   } from '@internationalized/date';
   import { periodStepper } from '../../i18n/groups/periodStepper.js';
-  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { useDateLocale } from '../../i18n/date-locale.svelte.js';
+  import { useMessages } from '../../i18n/state.svelte.js';
   import { announce } from '../../utils/announce.js';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuRadioGroup from '../DropdownMenu/DropdownMenuRadioGroup.svelte';
@@ -34,7 +35,7 @@
     minValue?: DateValue;
     /** No step or pick to a period that starts after this day. */
     maxValue?: DateValue;
-    /** Language of the label and the first day of the week. Default: the app's. */
+    /** Language of the label and the first day of the week. Default: the app's, `pt-BR` while it chose none. */
     locale?: string;
     onchange?: (value: CalendarDate) => void;
     class?: string;
@@ -46,7 +47,7 @@
   }: Props = $props();
 
   const t = useMessages(periodStepper);
-  const appLocale = useLocale();
+  const appLocale = useDateLocale(() => undefined);
   const locale = $derived(localeProp ?? appLocale());
   const uid = $props.id();
 

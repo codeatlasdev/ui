@@ -6,7 +6,7 @@ Spec:
 - `<DocsNav {groups} pathname="/docs/docs-kit/docs/" onNavigate={() => {}} />`
 - `groups` typed `DocsNavGroup[]` has 2 groups: Get started with 2 items and Messages with 4 items
 - Messages items carry a `badge`: `badge: 'POST'`, `badge: 'GET'`, `badge: 'PUT'`, `badge: 'DELETE'`
-- `<TableOfContents {headings} variant="inline" />`
+- `<TableOfContents {headings} />`
 - `headings` typed `DocsHeading[]` has 4 entries with `id`, `text` and `depth` of 2 or 3
 Tags: docs-nav, table-of-contents, docs-kit, sidebar, navigation, headings
 Needs: @codeatlasdev/ui@5.2.0
@@ -45,7 +45,7 @@ Live demo: https://ui.codeatlas.com.br/docs/docs-kit/docs#docsnav-and-tableofcon
 
 <div class="pair">
   <DocsNav {groups} pathname="/docs/docs-kit/docs/" onNavigate={() => {}} />
-  <TableOfContents {headings} variant="inline" />
+  <TableOfContents {headings} />
 </div>
 
 <style>

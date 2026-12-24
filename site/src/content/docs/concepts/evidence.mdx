@@ -53,7 +53,7 @@ A rule of thumb we use, with no source behind it. Test it with your own users be
 
 These are binding on every page in this section and on every entry in the [design atlas](/atlas/). Tests enforce the ones a machine can check.
 
-1. **No branding as science.** This section is called Evidence, and the atlas is a design atlas. We do not write "scientifically proven", "studies show" or "research says": they tell you to stop checking. The banned phrases are listed in `site/src/data/evidence/references.ts` and a test fails the build if one appears.
+1. **No branding as science.** This section is called Evidence, and the atlas is a design atlas. We do not write "scientifically proven", "studies show" or "research says": they tell you to stop checking. The banned phrases are listed in `references.ts` in `site/src/data/evidence/` and a test fails the build if one appears.
 2. **Every empirical claim is claim-level.** It sits next to its source and carries one of the labels above. A claim with no verified source is labelled *our judgement*, or it is cut.
 3. **The scope travels with the claim.** Who was studied, on which task, in which context. "Brief exposures in a lab; it does not show a preference for any style." We never generalize beyond it.
 4. **Standards are not evidence of preference.** WCAG and specifications say what is required. We cite them as standards.

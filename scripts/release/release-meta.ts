@@ -3,6 +3,7 @@
 //   bun scripts/release/release-meta.ts next       stamps the pending changesets as X.Y.Z-next.<time>, prints the same two
 //   bun scripts/release/release-meta.ts notes <version> prints the GitHub Release body (CHANGELOG section + install)
 import { readFileSync } from "node:fs";
+import { loadMigrations } from "../../packages/ui/src/cli/migrations.ts";
 
 export const PREFIX = "@codeatlasdev/ui@";
 
@@ -56,6 +57,15 @@ export function changelogSection(changelog: string, version: string): string {
 	return (end === -1 ? rest : rest.slice(0, end)).join("\n").trim();
 }
 
+/** What a minor changes for an app that did nothing (the registry entries with `since`), in the registry's order. */
+export function behaviourSection(version: string): string {
+	const lines = loadMigrations()
+		.flatMap((m) => m.entries)
+		.filter((e) => e.since === version)
+		.map((e) => `- \`${e.id}\` ${e.note} What to do: ${e.replacement}`);
+	return lines.length ? `## Behaviour changes\n\n${lines.join("\n")}` : "";
+}
+
 /** Closes every GitHub Release body. */
 export const THANKS =
 	"## Special thanks\n\nTo our main supporters and special contributors, Fábio Henrique Araújo (@FabioHAraujo) and Richardson Douglas (@Richards0nd). 💛";
@@ -96,7 +106,7 @@ if (import.meta.main) {
 			console.log(`version=${version}\nchannel=${channel}`);
 		} else if (cmd === "notes") {
 			const section = changelogSection(readFileSync("packages/ui/CHANGELOG.md", "utf8"), arg);
-			console.log(releaseNotes(section, arg));
+			console.log(releaseNotes([behaviourSection(arg), section].filter(Boolean).join("\n\n"), arg));
 		} else {
 			throw new Error("usage: release-meta.ts check <tag> | next | notes <version>");
 		}

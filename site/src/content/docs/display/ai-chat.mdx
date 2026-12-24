@@ -223,7 +223,7 @@ A thread may carry a `preview` line. An app whose replies continue in the backgr
 
 `StreamControls` shows the one button the stream needs: Stop while it is `submitted` or `streaming`, Try again after an `error`, Regenerate when `ready`. A button shows only when its handler is given. `ChatError` takes a code (`run_in_progress`, `rate_limited`, `network`, `timeout`, `unknown`), not free text, so the wording is localized and stays the same: a 409 reads "A response is already in progress in this conversation." It is one `role="alert"`, spoken once, and focus goes to Try again. `message` replaces the text of the code (a quota with the real number).
 
-A retry must not ask the question twice. `retryTurn(messages, failedId, text?)` drops the failed answer and everything after it, keeps the question it answered once and, with `text`, collapses a question an earlier retry already repeated. It returns the trimmed `messages` and the `question` to resend: the thread has the same number of user messages before and after. `trimFailedTurn(messages)` is the lower-level cut (everything up to the last user message).
+A retry must not ask the question twice. `retryTurn` takes the messages, the failed id and optional new text. It drops the failed answer and everything after it, and keeps the question once. With `text`, it also collapses a question an earlier retry repeated. It returns the trimmed `messages` and the `question` to resend: the thread has the same number of user messages before and after. `trimFailedTurn(messages)` is the lower-level cut (everything up to the last user message).
 
 ```svelte
 <script>

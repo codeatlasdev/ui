@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
+	behaviourSection,
 	changelogSection,
 	checkTag,
 	GITHUB_BODY_MAX,
@@ -85,5 +86,13 @@ describe("version steps", () => {
 		const manifest = steps.findIndex((c) => c.includes("manifest -- --skill"));
 		expect(bump).toBeGreaterThanOrEqual(0);
 		expect(manifest).toBeGreaterThan(bump);
+	});
+});
+
+describe("release notes of a minor", () => {
+	it("lists the behaviour changes first, the date fields at the top", () => {
+		const body = behaviourSection("5.3.0");
+		expect(body).toStartWith("## Behaviour changes\n\n- `v5-date-fields-chosen-locale`");
+		expect(behaviourSection("5.2.0")).toBe("");
 	});
 });

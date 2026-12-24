@@ -51,7 +51,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/hero-ambient#grid-ripple
     {@const o = origins[m.cycle % origins.length]}
     {@const src = click ?? { c: o[0], r: o[1], n: m.cycle }}
     <div class="rip" role="presentation" onpointerdown={at}>
-      <p class="rip__hint">Click anywhere on the grid</p>
+      <p class="rip__hint">Tap or click anywhere on the grid</p>
       <!-- Keyed: a new click (or cycle) remounts the dots so every delay restarts from the new origin. -->
       {#key src.n}
         <div class="rip__grid" style="--cols:{COLS}" aria-hidden="true">
@@ -85,8 +85,8 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/hero-ambient#grid-ripple
   }
   .rip__grid {
     display: grid;
-    grid-template-columns: repeat(var(--cols), 1fr);
-    gap: var(--ca-space-3);
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: min(var(--ca-space-3), 2.5%);
     justify-items: center;
   }
   .rip__dot {

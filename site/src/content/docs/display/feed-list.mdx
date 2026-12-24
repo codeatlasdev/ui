@@ -125,4 +125,4 @@ The pill is its own component: a button reading "N new items" that renders nothi
 
 ## Your own items, and the keys
 
-`holds` says which arrivals wait behind the pill: `holds={(p) => p.author.id !== me.id}` shows what the reader has just published at once and holds the rest. Arrivals are counted even under a pinned item. In the feed, Page Down and Page Up move between articles, Ctrl+End leaves after the feed and Ctrl+Home before it; inside a field the keys stay the field's.
+`holds` says which arrivals wait behind the pill. Make it true only for posts by others. Then readers see their own post at once, and the rest wait. Arrivals are counted even under a pinned item. In the feed, Page Down and Page Up move between articles, Ctrl+End leaves after the feed and Ctrl+Home before it; inside a field the keys stay the field's.

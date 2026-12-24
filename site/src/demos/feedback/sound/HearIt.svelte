@@ -34,7 +34,7 @@
 </div>
 
 <style>
-  .hear { display: grid; gap: var(--ca-space-4); }
+  .hear { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-4); }
   .hear__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ca-space-3); }
   .hear__board { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
 </style>

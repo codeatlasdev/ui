@@ -34,6 +34,8 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    /* As wide as its icon in a column that stretches its children. No specificity: a bar that sizes it wins. */
+    :where(.ca-theme-toggle) { width: fit-content; }
     .ca-theme-toggle__icon {
       display: flex;
     }

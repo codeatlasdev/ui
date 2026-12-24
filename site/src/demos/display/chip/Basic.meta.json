@@ -1,10 +1,8 @@
 {
-	"summary": "Three plain chips with text labels.",
+	"summary": "Three order cards, each tagged with plain chips.",
 	"use": "Static tags or keywords attached to a record.",
 	"spec": [
-		"`<Chip label=\"Design System\" />`",
-		"`<Chip label=\"Svelte 5\" />`",
-		"`<Chip label=\"Headless\" />`",
+		"Each order is a `Card` with its total and a wrapping `Flex` of `<Chip label={tag} />`",
 		"No variant, size or handlers are set"
 	],
 	"tags": ["chip", "label", "tag", "basic"],
@@ -21,7 +19,7 @@
 		"density": "compact",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Chip"],
+		"components": ["Card", "Chip", "Flex", "Stack"],
 		"aliases": ["tag", "label", "pill"],
 		"related": ["120", "117", "119"],
 		"a11y": {

@@ -34,7 +34,7 @@ describe("AccountMenu panel (#2585)", () => {
 			role: "Admin",
 			onSignOut: mock(),
 		});
-		expect(trigger.getAttribute("aria-label")).toBe("Account of Ana Lima, Away");
+		expect(trigger.getAttribute("aria-label")).toBe("Account menu, Ana Lima, Away");
 		expect(await checkA11y(document.body)).toHaveNoViolations();
 		row("Billing").focus();
 		await press(row("Billing"), "ArrowDown");

@@ -37,7 +37,8 @@ describe('mobile="sheet" drags down to close (#2839, #2840)', () => {
 	for (const [name, component, title] of cases) {
 		it(`${name}: closes past the threshold, stays on a short drag`, async () => {
 			const onOpenChange = mock();
-			render(component, { open: true, title: "New", mobile: "sheet", onOpenChange, children });
+			const props = { open: true, title: "New", mobile: "sheet", swipeToDismiss: true };
+			render(component, { ...props, onOpenChange, children } as never);
 			const dialog = document.querySelector("dialog")!;
 			// dialog.css: the panel itself takes no touch scrolling; only its children do.
 			dialog.style.touchAction = "none";
@@ -56,7 +57,14 @@ describe('mobile="sheet" drags down to close (#2839, #2840)', () => {
 		const load = sheetDrag.load;
 		sheetDrag.load = () => Promise.reject(new Error("offline"));
 		const onOpenChange = mock();
-		render(Dialog, { open: true, title: "New", mobile: "sheet", onOpenChange, children });
+		render(Dialog, {
+			open: true,
+			title: "New",
+			mobile: "sheet",
+			swipeToDismiss: true,
+			onOpenChange,
+			children,
+		});
 		await tick();
 		sheetDrag.load = load;
 		expect(document.querySelector("dialog")!.hasAttribute("data-swipe")).toBe(false);

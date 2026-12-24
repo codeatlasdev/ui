@@ -53,7 +53,7 @@
     /** Content below the sidebar tree inside the mobile Sheet (e.g. external links). */
     menuFooter?: Snippet;
     /** Words of the search box and of its empty state, about what your pages hold. */
-    searchText?: { placeholder?: string; hint?: string };
+    searchText?: { placeholder?: string; hint?: string; suggestions?: { label: string; href: string }[] };
   }
 
   let {

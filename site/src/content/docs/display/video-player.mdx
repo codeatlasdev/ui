@@ -105,6 +105,6 @@ A vertical video on a phone (a coarse pointer under 600 px wide) opens immersive
 
 ## In an app with another design system
 
-The player reads the library's tokens (radius, space, colour, motion, type). `import "@codeatlasdev/ui/styles/core.css"` declares them all; it also carries the reset and base styles, so where that is too much, set on a wrapper the ones `requires` lists in `get_component("VideoPlayer")` (and in `components.json`).
+The player reads the library's tokens (radius, space, colour, motion, type). Importing `styles/core.css` declares them all. It also carries the reset and base styles. If that is too much, set only the ones you need on a wrapper. `get_component("VideoPlayer")` and `components.json` list them under `requires`.
 
 `play()` and `pause()` are methods of the instance: `bind:this={player}`, then `player.play()`.

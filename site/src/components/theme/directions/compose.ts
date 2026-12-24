@@ -22,9 +22,6 @@ export interface Palette {
 	/** Text of each scheme as `"C H"`: a second ink colour. Unset: a tint of the page. */
 	ink?: string;
 	nightInk?: string;
-	/** A drawn line around things, in place of the quiet tone steps. */
-	line?: Lch;
-	nightLine?: Lch;
 	/** The other chart colours. */
 	accents: Lch[];
 }
@@ -44,6 +41,9 @@ export interface Direction {
 	shapes: Shape[];
 	density: StudioState["density"];
 	set: Partial<StudioState>;
+	/** How the preview's first screen is composed: where the headline number stands, and how the chart draws. */
+	hero: "block" | "type" | "chart";
+	chart: "bar" | "line" | "area";
 }
 
 const parse = (v: Lch) => v.split(" ").map(Number) as [number, number, number];
@@ -64,11 +64,11 @@ function ink(own: string | undefined, page: Lch, [text, secondary, hint]: number
 	};
 }
 
-function edges(line: Lch | undefined, card: Lch, step: 1 | -1, subtle: number): RoleColors {
+/** Quiet tone steps of the card: no theme draws a dark frame around things. */
+function edges(card: Lch, step: 1 | -1, subtle: number): RoleColors {
 	const [l, c, h] = parse(card);
 	const tone = (k: number) => hex(l + step * k * subtle, c + 0.008, h);
-	if (!line) return { borderSubtle: tone(1), border: tone(1.9), borderStrong: tone(4) };
-	return { borderSubtle: tone(1.4), border: lchHex(line), borderStrong: lchHex(line) };
+	return { borderSubtle: tone(1), border: tone(1.9), borderStrong: tone(4) };
 }
 
 function lightRoles(p: Palette): RoleColors {
@@ -79,7 +79,7 @@ function lightRoles(p: Palette): RoleColors {
 		sunken: hex(Math.max(Math.min(l, 0.905), Math.min(l, sl) - 0.02), c, h),
 		surface: hex(sl, sc, sh),
 		overlay: hex(Math.min(0.995, sl + 0.02), sc * 0.5, sh),
-		...edges(p.line, p.card, -1, 0.055),
+		...edges(p.card, -1, 0.055),
 		textDisabled: hex(0.53, Math.min(c, 0.02), h),
 		...ink(p.ink, p.page, [0.23, 0.4, 0.43]),
 	};
@@ -93,7 +93,7 @@ function darkRoles(p: Palette): RoleColors {
 		sunken: hex(Math.max(0, l - 0.03), c, h),
 		surface: hex(sl, sc, sh),
 		overlay: hex(sl + 0.008, sc, sh),
-		...edges(p.nightLine, p.nightCard, 1, 0.075),
+		...edges(p.nightCard, 1, 0.075),
 		textDisabled: hex(0.63, Math.min(c, 0.02), h),
 		...ink(p.nightInk, p.night, [0.96, 0.85, 0.82]),
 	};

@@ -68,15 +68,15 @@ This site publishes its documentation in plain text for tools that cannot render
 
 An app gets its own rules file: `bunx @codeatlasdev/ui init --write` creates `AGENTS.md` (or adds a block between `<!-- codeatlas-ui:start -->` and `<!-- codeatlas-ui:end -->` to the one you have, leaving the rest alone) with the rules above and the link to `/llms.txt`. Run it again after an upgrade and only that block is replaced.
 
-Every docs page names its own text file in `<link rel="alternate" type="text/plain">`, and the other pages name `/llms.txt`.
+Every docs page names its text file in an alternate `<link>` of type `text/plain`. The other pages name `/llms.txt`.
 
 ## Pick a demo by number
 
 Every docs demo has a stable id `#NNN` (index: [`/api/v1/catalog.json`](/api/v1/catalog.json), gallery: [`/gallery/`](/gallery/)). An id, a `?pick=012,045` link and pasted "I picked these N from the @codeatlasdev/ui gallery" text are the same selection.
 
-1. Unknown id: `search_demos({ query })` (MCP `ca-ui-mcp`). Known ids: `get_demo({ ids })`, at most 8 per call. Without MCP, fetch `https://ui.codeatlas.com.br/api/v1/en/e/NNN.txt`.
+1. Unknown id: `search_demos({ query })` (MCP `ca-ui-mcp`). Known ids: `get_demo({ ids })`, at most 8 per call. Without MCP, fetch the demo's text file, `/api/v1/en/e/NNN.txt`.
 2. Port: keep component names, props, variants and motion tokens as in the reference; change only data, copy and theme. Keep the first comment line (license) of the reference in the file you write.
-3. Report one line per demo: `#NNN title → file, what changed, demo link`.
+3. Report one line per demo: the demo number and title, the file, what changed and a link.
 
 `get_demo` takes ids as `12`, `012`, `#012` or a docs URL ending in `#<slug>`.
 

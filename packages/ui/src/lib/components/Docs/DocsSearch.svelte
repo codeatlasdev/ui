@@ -9,20 +9,16 @@
   import { Search } from '@lucide/svelte';
   import Kbd from '../Kbd/Kbd.svelte';
   import DocsSearchRow from './DocsSearchRow.svelte';
+  import DocsSearchSuggestions from './DocsSearchSuggestions.svelte';
   import '../Dialog/dialog.css';
   import { searchDocs, type DocsSearchResult } from './search.js';
   import type { DocsSearchEntry } from './types.js';
   const t = useMessages(docs);
 
   /**
-   * DocsSearch: full-text search dialog for docs.
-   *
-   * Desktop: command-palette style dialog near the top. Phones: full-height sheet with the
-   * input pinned at the top (16px, no iOS zoom), 48px result rows and safe-area padding.
-   *
-   * `index` is either the entries or a loader called once on first open (fetch a static
-   * search.json). `onselect` receives the href to navigate to (use SvelteKit's `goto`).
-   * Opening via ⌘K / Ctrl+K / "/" is the consumer's job (see DocsShell, which wires it).
+   * DocsSearch: full-text search dialog for docs, a command palette on desktop and a full-height sheet with
+   * 48px rows on phones. `index` is the entries or a loader called once on first open. `onselect` gets the href
+   * to navigate to. Opening with ⌘K / Ctrl+K / "/" is the consumer's job (DocsShell wires it).
    */
   interface Props extends Omit<HTMLDialogAttributes, 'open' | 'onselect' | 'placeholder' | 'class' | 'role' | 'aria-labelledby'> {
     open?: boolean;
@@ -30,6 +26,8 @@
     onselect: (href: string) => void;
     placeholder?: string;
     hint?: string;
+    /** Links shown when nothing matches: a few likely places and the list of everything. */
+    suggestions?: { label: string; href: string }[];
     class?: string;
   }
 
@@ -40,6 +38,7 @@
     onselect,
     placeholder,
     hint,
+    suggestions = [],
     ...rest
   }: Props = $props();
 
@@ -152,6 +151,7 @@
             </ul>
           {:else}
             <p class="ca-docs-search__empty" role="status">{t().docs.search.empty(query)}</p>
+            <DocsSearchSuggestions {suggestions} onpick={(href) => { open = false; onselect(href); }} />
           {/if}
         {:else if failed}
           <p class="ca-docs-search__empty" role="status">{t().docs.search.failed}</p>
@@ -254,7 +254,7 @@
       list-style: none;
     }
 
-    .ca-docs-search__empty {
+.ca-docs-search__empty {
       margin: 0;
       padding: var(--ca-space-8) var(--ca-space-4);
       text-align: center;

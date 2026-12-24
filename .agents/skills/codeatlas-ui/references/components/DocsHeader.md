@@ -16,7 +16,7 @@ The installed package outranks this file: `get_component("DocsHeader")` (MCP) an
 | `onnavigate` | `(href: string) => void` |  |  |
 | `brandHref?` | `string` | `'/'` | Link target of the brand (default "/"). |
 | `brandLabel?` | `string` |  |  |
-| `searchText?` | `{ placeholder?: string; hint?: string }` |  | Words of the search box and of its empty state, about what your pages hold. |
+| `searchText?` | `{ placeholder?: string; hint?: string; suggestions?: { label: string; href: string }[] }` |  | Words of the search box and of its empty state, about what your pages hold. |
 
 Snippets: `brand`: Brand mark + name inside the header link.; `actions`: Extra header actions on the right (e.g. a GitHub link). Keep to 1–2 icon buttons.; `menuFooter`: Content below the sidebar tree inside the mobile Sheet (e.g. external links).
 

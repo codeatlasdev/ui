@@ -1,0 +1,218 @@
+---
+title: Accessibility testing
+description: The axe helper, the opaque overlay check, the UI detectors and the dev overlay.
+keywords: ["axe", "a11y test", "accessibility audit", "detectors", "dev overlay"]
+group: Guides
+order: 93
+---
+## Run axe on a component
+
+`@codeatlasdev/ui/testing` is the helper the library uses on its own components. It runs axe-core after animations settle, with the library's known exceptions. It also has:
+
+- `withTheme`, `coarsePointer` and `measure` for the theme matrix, touch devices and fidelity checks;
+- `expectOpaqueSurface` for the opaque-overlay contract.
+
+It takes any `Element` or `Document`, so it works in Vitest browser mode, Playwright component tests or any DOM test environment. `axe-core` is an optional peer dependency: install it where you import the helper.
+
+```bash
+bun add -d axe-core@4.14.0
+```
+
+Not 4.14.1: it misses an open modal over the iOS scroll lock and fails `target-size` for controls behind it ([details](/docs/concepts/release-audit/#1-accessibility-axe)).
+
+```ts
+import { render } from "vitest-browser-svelte";
+import { expectNoA11yViolations } from "@codeatlasdev/ui/testing";
+
+it("has no axe violations", async () => {
+  const screen = await render(MyComponent);
+  await expectNoA11yViolations(screen.container);
+});
+```
+
+A violation rejects with the rule id, impact, help URL and every offending node. Run it in each state worth testing: open, error, empty, light and dark.
+
+A theme and viewport matrix is a loop around the same assertion: `withTheme({ scheme, preset })` per scheme. Set the width with the runner's own `page.viewport(390, 844)` or `setViewportSize`, because a page cannot resize itself.
+
+| Export | Returns | Description |
+|---|---|---|
+| `expectNoA11yViolations(target?, options?)` | `Promise<void>` | Rejects with a formatted report when axe finds violations. `target` defaults to `document`. |
+| `checkA11y(target?, options?)` | `Promise<AxeResults>` | Runs axe and returns the raw results (violations only), for custom assertions. |
+| `formatViolations(violations)` | `string` | The readable report used by `expectNoA11yViolations`. |
+| `settled(timeout?)` | `Promise<void>` | Resolves once no finite CSS animation or transition is running. |
+| `A11Y_EXCEPTIONS` | `RunOptions["rules"]` | The exceptions applied to every run: `region` is off, because a component rendered into an empty body is not a page. |
+| `withTheme({ scheme, preset, style })` | `() => void` | Applies a scheme, preset and surface style to `<html>` as the theme script does (`.dark`, `data-preset`, `data-style`); the returned function restores the page. Options left out stay as they are. The locale is not a page attribute: wrap the tree in `I18nProvider`. |
+| `coarsePointer()` | `() => void` | Makes `matchMedia` answer as a touch device (`(pointer: coarse)`, `(hover: none)`) for code that reads it from JavaScript; the returned function restores it. CSS media queries cannot be changed from a page, use the runner's emulation for those. |
+| `measure(el, props)` | `{ rect, styles }` | `getBoundingClientRect` plus the computed style properties you name. Measure the same element in two renderings and diff the results to find the exact property that differs. |
+| `auditLayout({ mobile?, intentional? })` | `string[]` | The layout audit that gates every page of this site: no sideways scroll, no overlapping text or controls in `main` and `header`, no clipped text (an ellipsis or a scroll region is fine) and, with `mobile`, every control in `main` at least `--ca-touch-target` square. Empty when clean. Self-contained, so Playwright can run it in the page. |
+| `expectOpaqueSurface(el, { min? })` | `Promise<number>` | Waits for animations to settle, then rejects when the element's fill (background-color alpha times its own `opacity`) is below `min` (default `OPAQUE_SURFACE_MIN`, 0.9); resolves with the alpha. The message names the element, the computed color and the alpha. |
+| `surfaceAlpha(el)` | `number` | That alpha, read now: the computed `background-color` alpha times the element's `opacity`. A `background-image` is not measured. |
+| `colorAlpha(color)` | `number` | The alpha (0 to 1) of a computed color: `rgb()`/`rgba()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()`, hex and keywords, which is every form Chromium returns, `color-mix()` and relative colors included. Throws a `TypeError` on what it cannot resolve (`currentcolor`, `var()`, an unresolved `color-mix()`) instead of guessing opaque. |
+
+`options` is the axe `RunOptions`, and its `rules` are merged over the exceptions. A `rules` entry with `enabled: true` for `region` turns it back on. `axe.run` is not reentrant: never run two checks concurrently. Contrast needs real layout and styles, so run in a browser rather than jsdom.
+
+### Opaque overlays
+
+A panel that carries text keeps a fill of alpha 0.9 or more, so the page behind cannot lower its contrast. This holds for `Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover` and `DropdownMenu`, in both schemes and every style, `glass` and `frosted` included. The library tests this on its own panels. Run the same check after you override `--ca-sheet-bg`, `--ca-overlay-bg` or `--ca-popover-bg`:
+
+```ts
+import { render } from "vitest-browser-svelte";
+import { page } from "vitest/browser";
+import { expectOpaqueSurface, withTheme } from "@codeatlasdev/ui/testing";
+
+let restore = () => {};
+afterEach(() => restore());
+
+for (const scheme of ["light", "dark"] as const)
+  it(`the edit dialog stays opaque in ${scheme}`, async () => {
+    restore = withTheme({ scheme, style: "glass" });
+    await render(EditDialog);
+    await page.getByRole("button", { name: "Edit" }).click();
+    await expectOpaqueSurface(page.getByRole("dialog").element());
+  });
+```
+
+A fill at alpha 0.8 rejects with the element, its computed color and the alpha. Pass `{ min: 0.94 }` for a stricter floor. The check reads `background-color`: a panel painted by a gradient (`background-image`) is reported as such, not measured.
+
+Check a page's layout at a phone width with the same audit:
+
+```ts
+import { auditLayout } from "@codeatlasdev/ui/testing";
+
+test("the home page holds at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  expect(await page.evaluate(auditLayout, { mobile: true })).toEqual([]);
+});
+```
+
+To test whole pages (landmarks, heading order, `region`), run axe on your routes in light, dark and `forcedColors: "active"` with Playwright and `@axe-core/playwright`. Also test with a keyboard only and with a screen reader on at least one platform.
+
+### UI detectors
+
+`@codeatlasdev/ui/testing/detectors` runs eighteen layout and behaviour checks on any page, in Chromium and WebKit (the engine of Safari and the iPhone). Nothing in it reads the kit's DOM, so it also runs on a customer's app. Every detector is a heuristic that prefers a missed finding to a false one. The source says so next to each. Each has a failing and a fixed fixture in the library's tests. A page of kit components and a marketing page must stay clean.
+
+```ts
+import { expect, test } from "@playwright/test";
+import { detect, observeShifts } from "@codeatlasdev/ui/testing/detectors";
+
+test("the home page has no detector findings on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(observeShifts); // before navigation: `cls` reads what it records
+  await page.goto("/");
+  expect(await detect(page)).toEqual([]);
+});
+```
+
+`detect` takes the target, then optional `only` and thresholds. It returns `Finding[]`, errors first. Each has `detector`, `severity`, `message` and optionally `rect` and `selector`. `rect` is in document coordinates. `target` is a Playwright `Page` (anything with `evaluate` and a `keyboard`) or a `Window`, for Vitest browser mode. `only` takes names from the table and an unknown name throws. Run it after the screenshot: it scrolls to the top and `focus-after-tap` focuses and activates up to `tapMax` controls. Register `observeShifts` before `goto`, with `page.addInitScript`; `page.setContent` replaces the document and loses it.
+
+| Detector | Finds | Default threshold (option) |
+|---|---|---|
+| `empty-band` | A stretch of the page with no text, media or control; not a screen without scroll that ends on its bottom edge (a new chat), which `dead-area` judges | 490px on a phone, 60% of the screen above 500px (`emptyBandPx`, `emptyBandScreens`) |
+| `gutter` | Text, a control or media closer to the screen side than the gutter, on a phone; inside a horizontal scroll strip (`overflow-x: auto` or `scroll`) the strip is measured, not the items past it | 12px, phones up to 500px (`gutterPx`, `mobileMaxWidth`) |
+| `sibling-overlap` | Two in-flow siblings that cover each other (not an overlay or a positioned box; an inline element that wraps is measured by its lines) | 16px² and 15% of the smaller (`overlapMinPx2`, `overlapMinShare`) |
+| `raw-text` | A heading, button, label, tab or table head that reads `snake_case`, a UUID or a hex id; `kebab-case` is a `warn`. A name the user gave (a project, a branch) is not judged when it is marked: `<h1 translate="no">docs-site</h1>`, `<code>`, `<bdi>` or an editable title | none |
+| `action-hierarchy` | More than one primary action (`data-variant="primary"`, a `primary` or `cta` class, or a submit button) in one form, toolbar, dialog, footer or section | none |
+| `cls` | Layout shift without input, with the element that moved; `error` from the limit, `warn` from the other | 0.1 and 0.02 (`clsError`, `clsWarn`) |
+| `focus-after-tap` | Focus on the `body` after activating a control with Enter | 6 controls (`tapMax`) |
+| `stretched-card` | A painted card in a grid or flex row whose content fills under 40% of its box, beside a full one | 40%, 160px (`stretchFill`, `stretchMinPx`) |
+| `lonely-kpi` (`warn`) | A big number and its label with no delta, period, target or trend | 20px number (`kpiMinFontPx`) |
+| `repeated-empty` (`warn`) | Two or more empty states in one grid or list, or one filling a whole card (the label of a button, link or tab is never one) | none |
+| `label-measure` | A step or field label in a column under 20 characters, over three lines, or cut by an edge (not one past the box of a horizontal scroll strip, reached by scrolling; a paragraph inside a step is running text, not a label) | 20ch, 3 lines (`labelMinCh`, `labelMaxLines`) |
+| `long-connector` | A line between steps longer than four labels or a quarter of its row | 4x, 25% (`connectorMaxRatio`, `connectorMaxShare`) |
+| `row-alignment` | In a list, a description beside its title in some rows and below in others, or at another left | 2px (`alignTolerancePx`), 3 rows (`rowMinRows`) |
+| `proportional-digits` (`warn`) | A number of two digits or more without `font-variant-numeric: tabular-nums` | none |
+| `truncated-with-room` | A text cut with an ellipsis, or a field value cut, with room free beside it | 24px (`truncRoomPx`) |
+| `covered-control` | A fixed or sticky box covers the centre of a button or link | none |
+| `edge-mismatch` | The stacked fields of one form that do not share a left and right edge | 2px (`alignTolerancePx`), 3 fields (`edgeMinFields`) |
+| `tight-stack` | Stacked fields of one form (each with its label) less than the gap apart | 8px (`stackMinPx`) |
+| `status-as-action` | A painted status (`role=status`, or a `badge`, `chip`, `pill`, `tag` or `status` class) at least 90% as tall as a painted button within 64px of it | 90%, 64px (`statusActionShare`, `statusActionNearPx`) |
+
+`cls` works in both engines. Chromium reports `layout-shift` entries. WebKit has none, so `observeShifts` measures the moved boxes itself once per frame, in document coordinates, scored like the spec. Scrolling shifts nothing. A clean page does not move. A late image without `width` and `height` pushes the block below it and scores about 0.28 on both.
+
+`focus-after-tap` activates with the keyboard, not a pointer press. Safari and WebKit blur the active element on a press and never focus a `button`. So it judges what the page does on activation. In Vitest browser mode (Chromium), call `detect(window)` after `render`.
+
+### Detectors of standards and of components
+
+`testing/detectors/page` adds checks that need a rendered page. Most come from standards. Three are ones only the library can make, because it owns the markup. It is a separate subpath so the light one stays small. Same contract: `detectPage` (target, then optional `only`, `parts`, `coarse` and thresholds) returns the findings, errors first. `explain()` of `@codeatlasdev/ui/rules` adds the check, the reason and the fix of the rule a finding names.
+
+```ts
+import { detectPage, observeNativeDialogs } from "@codeatlasdev/ui/testing/detectors/page";
+import parts from "@codeatlasdev/ui/parts.json" with { type: "json" };
+
+test("the settings screen meets the standards and uses the components", async ({ page }) => {
+  await page.addInitScript(observeNativeDialogs); // before navigation: records alert, confirm and prompt
+  await page.goto("/settings");
+  expect(await detectPage(page, { parts })).toEqual([]);
+});
+```
+
+| Detector | Rules it reports | Finds | What it needs |
+|---|---|---|---|
+| `target-size` | `target-size`, `target-size-coarse` | A target under 24 by 24 px whose 24 px circle meets another target or the circle of another undersized one (WCAG 2.5.8, the algorithm of its Understanding document: a link in a sentence and a control the browser draws are exempt, a label counts with its control); a warning under 44 px on a coarse pointer (`targetMinPx`, `targetCoarsePx`, `coarse`) | A page or a Window |
+| `reflow` | `reflow-320` | The page scrolls sideways at 320 px, with the widest element that causes it (`reflowWidth`) | A Playwright page: it resizes the viewport and puts it back |
+| `text-spacing` | `text-spacing` | Text cut or overlapping once the spacing of WCAG 1.4.12 is set (line height 1.5, paragraphs 2em, letters 0.12em, words 0.16em) | A page or a Window: it adds a probe stylesheet and removes it |
+| `text-zoom` | `text-zoom` | Text cut or overlapping with the root font size at 200% (`zoom`) | A page or a Window: it sets the root font size and puts it back |
+| `focus-obscured` | `focus-obscured` | A focused control entirely under a fixed or sticky layer (WCAG 2.4.11), found by sampling `elementsFromPoint` over its box while walking the Tab order (`focusMax`) | A page walks it with the Tab key; a Window focuses each stop in turn |
+| `reduced-motion` | `reduced-motion-opacity-only` | An animation or transition of `transform`, `translate`, `rotate`, `scale` or `filter` still running under `prefers-reduced-motion: reduce` | A Playwright page: it emulates the media feature and puts it back |
+| `modal-stack` | `modal-stack`, `modal-stack-popover` | More than one modal or one alert open, more than one popover, a popover covering its anchor (`popoverCoverShare`) | A page or a Window |
+| `button-hierarchy` | `button-hierarchy`, `button-hierarchy-destructive`, `button-hierarchy-order` | More than two prominent buttons in a region, a primary button that deletes, a dialog whose default button is not trailing or whose Cancel is the default (`prominentMax`) | A page or a Window |
+| `line-length` | `line-length`, `line-length-max` | A paragraph whose rendered lines hold more than 75 characters (warning) or 80 (error), or under 45 over three lines, counted per rendered line with a `Range` (`lineMin`, `lineMax`, `lineError`) | A page or a Window |
+| `off-scale` | `off-scale-type`, `off-scale-radius`, `off-scale-shadow`, `off-scale-duration` | A `font-size`, `line-height`, `border-radius`, `box-shadow` or duration that the app sets and that is not a step of the theme's own `--ca-*` scale, read from the page at run time (`scaleTolerance`) | A page or a Window |
+| `reimplemented-component` | `reimplemented-component` | A clickable element with no role, a hand-made backdrop over the page, a hand-made tab list or segmented control, a native `alert`, `confirm` or `prompt`, a `target=_blank` link that is not an `ExternalLink`, each with the component that replaces it | A page or a Window (`observeNativeDialogs` for the native calls) |
+| `contract` | `contract` | A `Dialog` with no title, a control with only an icon and no name, a collection with neither item nor empty state, an app `z-index` among the `--ca-z-*` layers | A page or a Window |
+| `part-override` | `part-override` | App CSS that sets styles on a `ca-*` class that `dist/parts.json` does not list as stable, with the variables and data attributes the component documents | A page or a Window, and `parts` (the library's `dist/parts.json`) |
+
+Without `only`, `detectPage` runs every detector the target can drive. A `Window` skips `reflow` and `reduced-motion`, and naming one throws. `part-override` runs only with `parts`. The page is put back as it was: viewport, media emulation, root font size, probe stylesheet, focus and scroll. Still, run it after the screenshot.
+
+#### Craft detectors
+
+`detectCraft` (target, optional `only`) of `testing/detectors/craft` finds what a person sees at once and no standard names. The dev overlay and the audit run it. Examples:
+
+- a word cut in two in a status pill (`mid-word-break`);
+- a control in the browser's gray bevel (`ua-appearance`);
+- a bar the page shows through as it scrolls (`see-through-bar`);
+- text under its contrast ratio (`contrast-text`);
+- a control with no name (`accessible-name`);
+- a phone row that holds one button (`lone-action`).
+
+#### Opt-in detectors
+
+`testing/detectors/opt-in` holds four checks that press keys, time frames or probe hit tests. They run only when named, so a test that never imports them does not ship them. `detectOptIn` (target, `only`, thresholds) takes at least one name (`OPT_IN_DETECTORS`) and throws on any other. It returns findings in the same shape. `codeatlas-ui audit --detectors` and `audit_screen`'s `detectors` run them through this entry.
+
+```ts
+import { detectOptIn } from "@codeatlasdev/ui/testing/detectors/opt-in";
+
+expect(await detectOptIn(page, { only: ["focus-return", "painted-over"] })).toEqual([]);
+```
+
+| Detector | Rules it reports | Finds | What it needs |
+|---|---|---|---|
+| `unreachable-content` | `unreachable-content` | Text or a control past the bottom of a box with `overflow-y: hidden` or `clip`, which no gesture scrolls (a flex child shrunk inside a scroll column); a line clamp, a carousel, a canvas, a box the app scrolls itself and a box shorter than `unreachableMinPx` are crops on purpose | A page or a Window |
+| `focus-return` | `focus-return` | A popup trigger (a button with `aria-haspopup`, or `aria-expanded` and `aria-controls`) whose popup, opened with Enter and closed with Escape, leaves focus anywhere but the trigger (WCAG 2.4.3; at most `focusReturnMax` triggers). What Escape does not close is closed again and skipped | A page presses the real keys; a Window clicks and sends a `keydown` of Escape |
+| `scroll-jank` | `scroll-jank` | A scroll that stutters: for the page and each scroll box much taller than its window (`jankMaxBoxes`), a 30-frame fling and four PageDown jumps, reporting the longest frame over `jankFrameMs`, the long tasks (Chromium only) and a content height that moved more than `jankDriftPx` while it scrolled. Warnings only, and the timing depends on the machine | A page or a Window; each scroll box gets its position back |
+| `painted-over` | `painted-over` | The labels of a fixed or sticky bar under an opaque box with `pointer-events: none`, which every hit test misses (a stacking context keeps the bar's `z-index` low), found with `elementsFromPoint` while a probe stylesheet gives every box pointer events; skipped while a modal is open | A page or a Window; it adds a probe stylesheet and removes it |
+
+Each finding adds where the defect lives. `owner` is:
+
+- `library` for a `ca-*` element that no app rule (outside the `ca.*` layers) or style attribute touches;
+- `app` for your own markup, or a `ca-*` element you restyled;
+- `unknown` when there is no element.
+
+`source` is `{ file, line, column }`, read from `__svelte_meta`. Svelte 5 sets it on every element of a development build (`compilerOptions.dev`). For a library element it is where your app wrote the component, not the library's template. A production build has no `__svelte_meta`, so there is no `source` and the `selector` locates it.
+
+### The dev overlay
+
+In `vite dev` the audit runs by itself, with no Playwright and no test. `caThemePlugin` (and `caUI` for Astro) adds a small pill at the bottom right with a count of findings. It runs the detectors of `@codeatlasdev/ui/testing/detectors` that only read the page, so not `focus-after-tap` or `cls`. It runs after load and again about 0.8 s after the last DOM change. The pill opens a panel. It shows each finding with the rule's check, why and fix, `file:line` from `__svelte_meta`, and the element outlined while the finding is hovered or focused. "Copy for the agent" puts a compact block (route, rule, where, what was measured, fix) on the clipboard. The panel lives in a shadow root of a `ca-x-audit` element under `<html>`. So the detectors never see it and its styles never reach the app. It works by keyboard (Escape closes it). It animates only without `prefers-reduced-motion: reduce`.
+
+An agent reads the same findings without a browser: the page POSTs them to the dev server. `GET /__ca/audit` gives the latest of every route and `GET /__ca/audit?route=/settings` one of them (404 until a tab has loaded that route).
+
+```ts
+// In the page (console, or `page.evaluate`)
+await window.__caAudit.run(); // { rule, severity, check, why, fix, measured, selector, source }[]
+window.__caAudit.findings();
+const stop = window.__caAudit.subscribe((findings) => {});
+await window.__caAudit.copy(); // the text block, also on the clipboard
+```
+
+Nothing of it exists outside `vite dev` and `astro dev`: a build, `vite preview` and SSR have neither the script nor the endpoint. A test builds an app and searches the output for the overlay. Turn it off with `audit: false` in `caThemePlugin` or in `caUI`.

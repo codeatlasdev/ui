@@ -26,7 +26,7 @@ Use @codeatlasdev/ui motion "Fade rise" on the invoice cards.
 Use @codeatlasdev/ui demo #256 on the invoice cards.
 ```
 
-With the MCP server, `search_demos({ query: "fade rise" })` matches names and aliases first, and `get_demo({ ids: ["#256"] })` returns the source, the `Motion:` lines and the instruction to reproduce the values exactly. Without MCP, fetch `/api/v1/en/p/256.txt`: it is the prompt, ready to paste.
+With the MCP server, a `search_demos` query such as "fade rise" matches names and aliases first. `get_demo({ ids: ["#256"] })` returns the source and the `Motion:` lines. It also tells the agent to reproduce the values exactly. Without MCP, fetch `/api/v1/en/p/256.txt`: it is the prompt, ready to paste.
 
 ## The contract every motion demo follows
 

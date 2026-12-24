@@ -15,4 +15,4 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'type' \| 'aria-label' \| '
 
 Forwards other attributes to `<button>`.
 
-Parts: `ca-theme-toggle__icon` `ca-theme-toggle__icon--dark` `ca-theme-toggle__icon--light`
+Parts: `ca-theme-toggle` `ca-theme-toggle__icon` `ca-theme-toggle__icon--dark` `ca-theme-toggle__icon--light`

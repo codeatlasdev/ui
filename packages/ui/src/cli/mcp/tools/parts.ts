@@ -4,7 +4,7 @@ import { z } from "zod";
 import { aliasOf } from "../../aliases.ts";
 import { behaviourBetween, behaviourText, parseVersion } from "../../behaviour-changes.ts";
 import { findEquivalent } from "../../equivalents.ts";
-import { migrationMarkdown } from "../../migrations.ts";
+import { migrationMarkdown, migrationsBetween, minorBehaviour } from "../../migrations.ts";
 import { didYouMean, squash } from "../../names.ts";
 import { partsFile, migrations, releases, equivalents, text, fail } from "../data.ts";
 import { args } from "../input.ts";
@@ -82,14 +82,13 @@ export function registerPartsTools(server: McpServer): void {
 			// Equal majors are fine: `5 -> 5` has the minors in between.
 			if (low[0] > target)
 				return fail(`Nothing between ${from} and ${to}: \`from\` must be lower than \`to\`.`);
-			const range = migrations.filter((m) => m.major > low[0] && m.major <= target);
-			const range2 = { from: String(from), to: String(to ?? releases?.versions[0] ?? newest) };
-			const changes = releases
-				? behaviourBetween(releases.behaviour ?? {}, {
-						from: range2.from,
-						to: to === undefined ? undefined : range2.to,
-					})
-				: [];
+			const range = migrationsBetween(low[0] as number, target, migrations);
+			const minors = minorBehaviour(migrations, releases?.versions[0], releases?.behaviour);
+			const range2 = { from: String(from), to: String(to ?? minors.newest) };
+			const changes = behaviourBetween(minors.behaviour, {
+				from: range2.from,
+				to: to === undefined ? undefined : range2.to,
+			});
 			const parts = [
 				...(range.length ? [migrationMarkdown(range)] : []),
 				...(changes.length || !range.length ? [behaviourText(changes, range2)] : []),

@@ -29,6 +29,8 @@ export interface AuditArgs {
 	runtimeAllow?: string[];
 	/** `--detectors a,b`: opt-in detectors to run as well (#2122). */
 	detectors?: string;
+	/** `--strict`: the rules new in 5.3 fail the run too (`later-rules.ts`). */
+	strict?: boolean;
 }
 
 export interface AuditCommandIO {

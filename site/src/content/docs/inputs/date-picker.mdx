@@ -42,7 +42,7 @@ Use them for one day or a range. For a month and year use [MonthPicker](/docs/in
 
 - Give each field a `label`.
 - Values are date objects. Pass ISO strings and you get strings back.
-- Dates and times use the active language (English unless you [set another](/docs/getting-started/i18n/)). Weeks start on Monday. Set `locale` and `weekStartsOn` to change one field.
+- Dates and times use the language you [set](/docs/getting-started/i18n/), and `pt-BR` while you set none (6.0: English). Weeks start on Monday (`weekStartsOn="locale"` for the locale's). Set `locale` and `weekStartsOn` to change one field.
 - Limit the choice with `minValue` and `maxValue`.
 - `DateField native` opens the phone's own date picker.
 
@@ -55,7 +55,7 @@ Use them for one day or a range. For a month and year use [MonthPicker](/docs/in
 
 Values are `@internationalized/date` objects. `CalendarDate`, `Time`, `today`, `getLocalTimeZone` and the `DateValue`, `DateRange` and `TimeValue` types are re-exported from `@codeatlasdev/ui`, so you do not need that package as a direct dependency.
 
-`locale` defaults to the active language, from `I18nProvider` or `setLocale`: English writes month/day/year and a 12-hour clock, `pt-BR` day/month/year and a 24-hour clock. Weeks start on Monday in every language; `weekStartsOn={0}` starts them on Sunday.
+`locale` defaults to the language from `I18nProvider` or `setLocale`, and to `pt-BR` while you set neither: English writes month/day/year and a 12-hour clock, `pt-BR` day/month/year and a 24-hour clock. Weeks start on Monday in every language; `weekStartsOn={0}` starts them on Sunday.
 
 **Keyboard.** In field segments, type digits or use the up and down arrows to change a value, and the left and right arrows or Tab to move between segments. In a calendar, left and right move by day, up and down by week, PageUp and PageDown by month, Shift with PageUp or PageDown by year, Home and End to the week edges, Enter or Space selects, and Escape closes the popover.
 
@@ -106,7 +106,7 @@ An app with a JSON API keeps `"2026-03-10"`. Give the field that and it answers 
   { name: "value", type: "DateValue | DateRange | Time", description: "Bindable. DateValue for DatePicker, DateField and Calendar, DateRange for the range components, Time for TimeField." },
   { name: "placeholder", type: "DateValue | TimeValue", description: "Bindable. Controls the visible month, or the starting point of an empty field." },
   { name: "locale", type: "string", default: "the active locale", description: "Intl locale for segments, month and weekday names." },
-  { name: "weekStartsOn", type: "0 | 1 | 2 | 3 | 4 | 5 | 6", default: "1", description: "First day of the week (0 is Sunday). Calendars and pickers." },
+  { name: "weekStartsOn", type: '0 | 1 | 2 | 3 | 4 | 5 | 6 | "locale"', default: "1", description: "First day of the week (0 is Sunday). Calendars and pickers." },
   { name: "minValue", type: "DateValue", description: "Lower bound. Out-of-range days are disabled and typed values become invalid." },
   { name: "maxValue", type: "DateValue", description: "Upper bound." },
   { name: "defaultTime", type: "string", default: "'00:00'", description: "DatePicker with a granularity finer than a day: the time (\"09:00\") of a day picked in the calendar, so the value is never date-only." },

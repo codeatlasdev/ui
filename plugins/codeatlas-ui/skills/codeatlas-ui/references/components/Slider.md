@@ -17,8 +17,8 @@ Slider — single or range value input.
 | `step?` | `number` | `1` |  |
 | `disabled?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
-| `label?` | `string` |  | Visible label above the track and the name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". |
-| `hideLabel?` | `boolean` | `false` | Keeps `label` for assistive technology only, where the screen already names the slider. |
+| `label?` | `string` |  | Name of the thumb(s), drawn above the track with `hideLabel={false}`. Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". |
+| `hideLabel?` | `boolean` | `true` | `false` draws `label` above the track; by default it only names the thumb(s). |
 | `showValue?` | `boolean` | `false` | Writes the current value at the end of the label line (a range: "10 – 40"). |
 | `format?` | `(value: number) => string` |  | How a value is written, on screen and as `aria-valuetext`. Default: the locale's number. |
 | `description?` | `string` |  | Help text under the track, read with the thumb(s). |

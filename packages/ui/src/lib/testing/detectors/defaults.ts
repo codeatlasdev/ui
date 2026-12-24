@@ -1,6 +1,9 @@
 // The detectors and thresholds of `detect` (@codeatlasdev/ui/testing/detectors): data only, passed to the page as an argument.
 
-/** Every detector, in the order `detect` runs them. */
+/** New in 5.3: they run when `only` names them, so a suite that passed does not fail on a minor. All run by default in 6.0. */
+export const LATER_DETECTORS: readonly string[] = ["covered-control"];
+
+/** Every detector `only` takes, in the order `detect` runs them. */
 export const DETECTORS = [
 	"sideways-scroll", // #1736: first, the cause of what the others measure on a page too wide
 	"empty-band", // #1290
@@ -28,6 +31,9 @@ export const DETECTORS = [
 	"status-as-action",
 	"covered-control", // #2613
 ] as const;
+
+/** What `detect` runs with no `only`. */
+export const BY_DEFAULT: readonly string[] = DETECTORS.filter((d) => !LATER_DETECTORS.includes(d));
 
 /** Thresholds. Every one can be overridden through `detect(page, { … })`. */
 export const DEFAULTS = {

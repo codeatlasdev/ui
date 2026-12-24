@@ -1,7 +1,7 @@
 <script lang="ts">
-  // PageShell's actions row (#2824). The primary action (`data-priority="primary"`, else the first filled button, else
-  // the first one) never leaves the row; beside it stay two others at most (one on a phone) and the rest, or what does
-  // not fit, move into a More menu (same mechanics as `Toolbar overflow="menu"`). Internal to PageShell; its classes are
+  // PageShell's actions row. With a `data-priority="primary"` action, or `maxActions` (#2824), the primary one (else the
+  // first filled button, else the first one) never leaves the row and what does not fit, or passes `maxActions`, moves
+  // into a More menu (same mechanics as `Toolbar overflow="menu"`). Internal to PageShell; its classes are
   // PageShell's (page-shell.css).
   import { untrack, type Snippet } from 'svelte';
   import { Ellipsis, PanelRight } from '@lucide/svelte';
@@ -16,7 +16,8 @@
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
   const t = useMessages(pageShell);
 
-  let { actions, compact, toBar, asideLabel, asideOpen = $bindable() }: {
+  let { actions, maxActions, compact, toBar, asideLabel, asideOpen = $bindable() }: {
+    maxActions?: number;
     actions?: Snippet;
     compact: boolean;
     /** A phone may take them to the shell's bar: not known yet (the server render). */
@@ -35,7 +36,8 @@
   function primaryOf(items: HTMLElement[]) {
     return items.find((el) => has(el, '[data-priority="primary"]')) ?? items.find((el) => has(el, '.ca-btn--filled')) ?? items[0];
   }
-  const others = () => (matchMedia(mediaBelow('sm')).matches ? 1 : 2);
+  /** Actions that stay beside the primary one: one less on a phone. */
+  const others = () => (maxActions === undefined ? undefined : matchMedia(mediaBelow('sm')).matches ? Math.min(1, maxActions) : maxActions);
 
   $effect(() => {
     if (compact && row && row.querySelectorAll('.ca-btn--filled').length > 1)
@@ -48,7 +50,8 @@
     if (!el) return;
     const sync = () => {
       const items = overflowItems(el);
-      collapses = items.some((i) => has(i, '[data-priority="primary"]')) || items.length > others() + 1;
+      const max = others();
+      collapses = items.some((i) => has(i, '[data-priority="primary"]')) || (max !== undefined && items.length > max + 1);
     };
     sync();
     const mo = new MutationObserver(sync);

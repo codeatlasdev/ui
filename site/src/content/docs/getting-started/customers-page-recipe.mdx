@@ -9,7 +9,7 @@ order: 70
 
 Use it for the list you also change: customers, products, members. It goes inside the [app shell](/docs/getting-started/recipes/#app-shell), which holds the `<Toaster />`.
 
-Files: the route and the API below, plus the [shared files](/docs/getting-started/recipes/#shared-files) (`src/lib/messages.ts` and `src/lib/tones.ts`). Install the icons and the table: `bun add @lucide/svelte @tanstack/svelte-table`. To open it from the menu, add it to the shell's `modules`:
+Files: the route and the API below, plus the [shared files](/docs/getting-started/recipes/#shared-files) (`src/lib/messages.ts` and `src/lib/tones.ts`). Install the icons and the table: add `@lucide/svelte` and `@tanstack/svelte-table`. To open it from the menu, add it to the shell's `modules`:
 
 ```ts
 { id: "customers", label: "Customers", icon: Users, basePath: "/customers", items: [] }

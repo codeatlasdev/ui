@@ -95,15 +95,27 @@ function mulberry32(seed: number): () => number {
 	};
 }
 
+/** A theme does not come back within this many draws, the refill of the bag included. */
+const RECENT = 10;
+
 /**
- * A designed theme: one direction with small variations. Same seed, same state.
- * Pass the theme on screen as `after` and the next one comes from another family.
+ * A designed theme: one direction with small variations. Same arguments, same state.
+ * `drawn` holds the ids drawn so far, oldest first: every direction comes once before any returns.
+ * Pass the theme on screen as `after` and the next one comes from another family where the bag still has one.
  */
-export function randomLook(seed: number, after?: Partial<StudioState>): StudioState {
+export function randomLook(
+	seed: number,
+	after?: Partial<StudioState>,
+	drawn: readonly string[] = []
+): StudioState {
 	const rnd = mulberry32(Math.floor(seed) | 0);
 	const int = (n: number) => Math.floor(rnd() * n);
+	const bag = drawn.slice(drawn.length - (drawn.length % DIRECTIONS.length));
+	const recent = drawn.slice(-RECENT);
+	const fresh = DIRECTIONS.filter((d) => !bag.includes(d.id) && !recent.includes(d.id));
 	const avoid = after && directionOf(after)?.family;
-	const pool = avoid ? DIRECTIONS.filter((d) => d.family !== avoid) : DIRECTIONS;
+	const other = fresh.filter((d) => d.family !== avoid);
+	const pool = other.length ? other : fresh;
 	const direction = pool[int(pool.length)] as Direction;
 	return compose(direction, {
 		shape: int(direction.shapes.length),

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { useDateLocale } from '../../i18n/date-locale.svelte.js';
+  import { useMessages } from '../../i18n/state.svelte.js';
   import { monthPicker } from '../../i18n/groups/monthPicker.js';
   import { CalendarDays } from '@lucide/svelte';
   import { CalendarDate, DateFormatter, type DateValue } from '@internationalized/date';
@@ -57,8 +58,8 @@
     class: className = '',
     ...rest
   }: Props = $props();
-  const activeLocale = useLocale();
-  const locale = $derived(localeProp ?? activeLocale());
+  const dateLocale = useDateLocale(() => localeProp);
+  const locale = $derived(dateLocale());
 
   const id = uid('mp');
   let wrap = $state<HTMLElement | null>(null);

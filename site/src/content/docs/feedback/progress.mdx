@@ -52,7 +52,7 @@ Renders `role="progressbar"` with `aria-valuenow`, `aria-valuemin` (always 0) an
 <Demo title="Sizes" description={"`size` sets the bar height: `sm` 4px, `md` 6px, `lg` 8px (default). Both determinate and indeterminate bars honour it."} src={SizesSrc}><Sizes /></Demo>
 <Demo title="Animated" description="Start a simulated upload." src={AnimatedSrc}><Animated client:visible /></Demo>
 
-Use `size="sm"` or `"md"` for compact bars in cards and headers. For a height outside the three steps set the `--ca-progress-height` custom property on the bar or an ancestor (`.goal { --ca-progress-height: 10px }`); the ends stay fully rounded. Never override `.ca-progress__track` from the app.
+Use `size="sm"` or `"md"` for compact bars in cards and headers. For a height outside the three steps, set `--ca-progress-height` on the bar or an ancestor, such as `10px` on your class. The ends stay fully rounded. Never override `.ca-progress__track` from the app.
 
 ## Against a pace
 
@@ -60,7 +60,7 @@ Use `size="sm"` or `"md"` for compact bars in cards and headers. For a height ou
 <Progress shape="ring" value={sold} max={goal} expected={goalSoFar} label="Sales" />
 ```
 
-Success once the goal is reached, warning under `expected * paceFloor`, neutral on pace, and said in the value text. The rule alone is `targetStanding(value, target, expected?, paceFloor = 1)`.
+Success once the goal is reached, warning under `expected * paceFloor`, neutral on pace, and said in the value text. The rule alone is `targetStanding` (value, target, expected, pace floor).
 
 <Props for="Progress" rows={[
   { name: "value", type: "number", default: "0", description: "Current progress value." },

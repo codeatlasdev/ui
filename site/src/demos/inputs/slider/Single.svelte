@@ -6,8 +6,8 @@
 </script>
 
 <div class="col">
-  <Slider label="Volume" showValue bind:value={volume} />
-  <Slider label="Sleep last night" showValue format={(v) => `${v} of 10`} description="0 is none at all." bind:value={sleep} max={10} />
+  <Slider label="Volume" hideLabel={false} showValue bind:value={volume} />
+  <Slider label="Sleep last night" hideLabel={false} showValue format={(v) => `${v} of 10`} description="0 is none at all." bind:value={sleep} max={10} />
 </div>
 
 <style>

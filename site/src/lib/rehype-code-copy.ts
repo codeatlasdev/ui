@@ -10,10 +10,13 @@ interface Node {
 	value?: string;
 	properties?: Record<string, unknown>;
 	children?: Node[];
+	/** The tag name of an element written in MDX. */
+	name?: string;
 }
 interface Ctx {
 	fileURL?: URL;
 	textContent(node: Node): string;
+	parent(node: Node): Node | undefined;
 	replaceNode(node: Node, replacement: Node): void;
 	insertBefore(node: Node, sibling: Node): void;
 }
@@ -53,7 +56,9 @@ export const caCodeCopy = () => ({
 			]);
 			const code = ctx.textContent(node).trimEnd();
 			const lines = code.split("\n").length;
-			if (lines <= FOLD_OVER_LINES) return ctx.insertBefore(node, bar);
+			// `<OpenCode>` around a listing keeps it open: the listing is what the page is for.
+			const open = ctx.parent(node)?.name === "OpenCode";
+			if (lines <= FOLD_OVER_LINES || open) return ctx.insertBefore(node, bar);
 			const file = FILE_COMMENT.exec(code)?.[1];
 			const summary = element("summary", {}, [
 				text(`${file ? `${file}, ` : ""}${lines} lines of ${name}`),

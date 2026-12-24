@@ -40,7 +40,7 @@ import SubmitSrc from "~/demos/inputs/use-form/Submit.svelte?raw";
 
 An issue that belongs to no field (a `refine` without a `path`) makes `validate()` false and is in `form.error`: show it above the submit button. A schema `useForm` cannot read, or an async one, throws.
 
-Pass `arrays` for repeatable row groups, for example `useForm({ name: "" }, { arrays: { phones: [{ number: "" }] } })`, and use `form.arrays.phones.add`, `remove` and `move`.
+Pass `arrays` for repeatable row groups, for example `arrays: { phones: [...] }`, and use `form.arrays.phones.add`, `remove` and `move`.
 
 <Demo title="With schema" description="A plain-function schema runs on every keystroke once a field is touched." src={WithSchemaSrc}><WithSchema client:visible /></Demo>
 <Demo title="Submit state" description="validate() gates submission, submitting drives the button loading state, and reset() clears everything after success." src={SubmitSrc}><Submit client:visible /></Demo>

@@ -1,9 +1,9 @@
 Use @codeatlasdev/ui demo #800 "Themed map" (map/stage).
 What it shows: A map stage with an offline light and dark basemap, four deck.gl store circles in the brand color and zoom and compass controls. When to use: A map-first screen whose basemap and data layers must follow the app's light and dark theme.
 Spec:
-- `<MapStage` with `{styles}`, `{layers}`, `label="Store map"`, `padding={{ top: 24, right: 24, bottom: 24, left: 24 }}` and a `fit` of the southeast Brazil bounds
-- `styles` is a `$derived.by` whose `light` and `dark` entries are one inline style with a single `background` layer painted with `rgbaCss(mapColors().surface)`, so the demo needs no tiles, token or hex color
-- `layers` is a `$derived.by` that calls `mapColors()` and returns a deck.gl `ScatterplotLayer` with `getFillColor: deckColor(c.brandMuted)` and `getLineColor: deckColor(c.brand)`, so it re-themes on scheme or preset change
+- `<MapStage` with `{styles}`, `{layers}`, `label="Store map"`, `padding` of 24 and a `fit` of the southeast Brazil bounds
+- `styles` is a `$derived.by` of one inline style (no tiles, token or hex): a sea `background`, a `fill` for a rough coast and `line` layers for the roads, painted with `mapColors()`
+- `layers` returns a deck.gl `ScatterplotLayer` with `getFillColor: deckColor(c.brandMuted)` and `getLineColor: deckColor(c.brand)`
 - `<MapControls />` as the child of `MapStage`
 - The stage box is `360px` high with `var(--ca-radius-lg)` corners
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { flushSync } from "svelte";
 import {
 	byRole,
@@ -6,10 +6,12 @@ import {
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { setLocale } from "../../i18n/state.svelte.ts";
 import Harness from "./PeriodStepperUrl.test.svelte";
 
 // #2511: the period lives in the URL, so a link opens the same month and Back returns to the one before.
 describe("PeriodStepper bound to the URL", () => {
+	beforeEach(() => setLocale("en"));
 	afterEach(() => history.replaceState(null, "", "/"));
 
 	it("reads it, writes it on a step and follows Back", async () => {

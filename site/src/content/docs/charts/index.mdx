@@ -82,7 +82,7 @@ Series take the active preset's palette, brand colour first. Set `--ca-chart-1` 
 
 - **One colour per category, in every chart.** `assignChartColors(keys, { fixed })` gives each key the same colour wherever it appears, whatever the other categories are; `fixed` pins a key. Keys meaning "everything else" (`Other`, `Outros`…) share `--ca-chart-other`, and no other category gets that gray.
 - **Meanings.** `--ca-chart-positive`, `--ca-chart-negative`, `--ca-chart-neutral`, `--ca-chart-accent` and `--ca-chart-other` name what a series is, so an app never hand-picks one.
-- **Scales.** `chartScale("sequential" | "diverging", steps)` returns hex steps for a heatmap or ranked fill: sequential in the brand hue, diverging blue against orange around a neutral middle (it reads with red-green colour blindness, unlike red against green). Adjacent steps differ clearly in lightness, and the order follows the scheme.
+- **Scales.** `chartScale` takes `"sequential"` or `"diverging"`, then the steps. It returns hex steps for a heatmap or ranked fill. Sequential stays in the brand hue. Diverging runs blue to orange around a neutral middle, which reads with red-green colour blindness. Adjacent steps differ clearly in lightness, and the order follows the scheme.
 
 ```ts
 import { assignChartColors, chartScale } from "@codeatlasdev/ui/charts";

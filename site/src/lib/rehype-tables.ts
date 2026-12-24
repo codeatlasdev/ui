@@ -13,7 +13,7 @@
  * Tables already inside a `.ca-table-wrap` (written by hand) are left as they are. The entry is a factory, so
  * Sätteri builds the plugin once per document and the heading and the names start afresh on every page.
  */
-import { LONG_CODE } from "./wrap-long-code.ts";
+import { LONG_CODE, SHORT_CHIP } from "./wrap-long-code.ts";
 
 interface Node {
 	type: string;
@@ -54,7 +54,9 @@ export const caTables = () => {
 			visit(node: Node, ctx: Ctx) {
 				if (node.tagName === "code") {
 					// Fenced blocks have a `pre` around them and are not marked: the CSS only reads cells.
-					if (ctx.textContent(node).length > LONG_CODE) ctx.setProperty(node, "dataWrap", "");
+					const { length } = ctx.textContent(node);
+					if (length > LONG_CODE) ctx.setProperty(node, "dataWrap", "");
+					if (length <= SHORT_CHIP) ctx.setProperty(node, "dataShort", "");
 					return;
 				}
 				if (node.tagName !== "table") {

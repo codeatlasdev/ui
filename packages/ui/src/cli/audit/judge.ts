@@ -5,6 +5,7 @@ import { explain, findingFrom, getRule, type Rule } from "../../lib/rules/index.
 import { measureEmptiness } from "../../lib/testing/alive.ts";
 import type { RuntimeObserver } from "../../lib/testing/audit-runtime.ts";
 import { DETECTORS, detect, type Finding } from "../../lib/testing/detectors.ts";
+import { CRAFT_DETECTORS } from "../../lib/testing/detectors/craft-defaults.ts";
 import { detectCraft } from "../../lib/testing/detectors/craft.ts";
 import { detectOptIn, type OptInDetectorName } from "../../lib/testing/detectors/opt-in.ts";
 import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
@@ -47,7 +48,7 @@ async function judgePage(
 ): Promise<Finding[]> {
 	const found = [
 		...(await detect(page, { only: NO_TAP })),
-		...(await detectCraft(page)),
+		...(await detectCraft(page, { only: [...CRAFT_DETECTORS] })),
 		...(await measureEmptiness(page)),
 		...(await detectPage(page, { only: visitPageDetectors(o), parts: o.parts })),
 		// `painted-over` runs on every visit: text drawn over text or a button is broken on any page (#2803).

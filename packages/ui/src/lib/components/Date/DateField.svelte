@@ -11,7 +11,7 @@
   import { FieldState } from './field-state.svelte.js';
   import type { DateFieldNamedProps } from './types.js';
   import './date.css';
-  import { useLocale } from '../../i18n/state.svelte.js';
+  import { useDateLocale } from '../../i18n/date-locale.svelte.js';
 
   interface Props extends DateFieldNamedProps {
     /** Selected date. Bindable. A string is ISO text in and out (`""` is empty). */
@@ -56,8 +56,8 @@
     ...rest
   }: Props = $props();
 
-  const activeLocale = useLocale();
-  const locale = $derived(localeProp ?? activeLocale());
+  const dateLocale = useDateLocale(() => localeProp);
+  const locale = $derived(dateLocale());
 
   const text = dateText(() => [value], () => granularity);
   const date = $derived(toDateValue(value));

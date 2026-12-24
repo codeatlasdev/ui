@@ -21,13 +21,13 @@
 		"layout": "overlay",
 		"colorMode": "both",
 		"density": "regular",
-		"tech": ["css"],
-		"cost": "css",
-		"components": ["Dialog", "Button", "Card"],
+		"tech": ["css", "svelte-motion"],
+		"cost": "js-light",
+		"components": ["Dialog", "Button", "Card", "Stack"],
 		"aliases": ["delete confirm", "modal"],
 		"related": ["081", "086", "085"],
 		"a11y": {
-			"reducedMotion": true,
+			"reducedMotion": false,
 			"keyboard": true
 		},
 		"added": "2026-10-16",

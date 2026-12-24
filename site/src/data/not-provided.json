@@ -4,80 +4,12 @@
 		"title": "move to @sveltejs/package 4 (dist/src and dist/types) in 6.0"
 	},
 	{
-		"number": 2421,
-		"title": "`codeatlas-ui component <Name>`, so reading one component's API needs no MCP server and no script"
-	},
-	{
-		"number": 2422,
-		"title": "mcp, check: a name from another kit (`Input`, `SearchInput`, `PageHeader`, `CardHeader`) should answer with the real component"
-	},
-	{
-		"number": 2424,
-		"title": "preset contrast warnings print again for every plugin instance and cannot be acknowledged, burying real errors"
-	},
-	{
-		"number": 2426,
-		"title": "a literal prop value outside the prop's type (`size=\"full\"`, `counter={4000}`) passes"
-	},
-	{
 		"number": 2428,
 		"title": "Markdown: require `shiki` only to highlight; without it render code blocks as plain text"
 	},
 	{
-		"number": 2430,
-		"title": "VideoPlayer: no way to hide the idle controls or put a cover over them"
-	},
-	{
-		"number": 2433,
-		"title": "Dialog: no full-viewport size for an editor with its own header and body"
-	},
-	{
-		"number": 2434,
-		"title": "re-export `RowData`, needed to write a generic wrapper around `DataTable`"
-	},
-	{
-		"number": 2435,
-		"title": "export the chart host so a custom ECharts option keeps resize, theme and states"
-	},
-	{
-		"number": 2437,
-		"title": "MessageComposer: a message cannot be sent or queued while a reply streams"
-	},
-	{
-		"number": 2439,
-		"title": "search_ui and list_components: searching by capability finds nothing that exists"
-	},
-	{
-		"number": 2440,
-		"title": "CountdownRing: format the text inside the ring"
-	},
-	{
-		"number": 2441,
-		"title": "A progress ring with a target mark, without ECharts"
-	},
-	{
-		"number": 2442,
-		"title": "Tabs fill: triggers stay content width"
-	},
-	{
-		"number": 2443,
-		"title": "Card: a description line under the title"
-	},
-	{
 		"number": 2444,
 		"title": "Form fields: a slot at the end of the label (help tip, action)"
-	},
-	{
-		"number": 2445,
-		"title": "Chip: a count after the label"
-	},
-	{
-		"number": 2446,
-		"title": "Badge: the anchored count has no size, offset or muted tokens"
-	},
-	{
-		"number": 2447,
-		"title": "VideoPlayer: pause when another player starts or when scrolled away, and show the keyboard shortcuts"
 	},
 	{
 		"number": 2448,
@@ -92,224 +24,32 @@
 		"title": "Combobox multiple: a chips plus Add button trigger"
 	},
 	{
-		"number": 2452,
-		"title": "Manifest: instance methods are absent and key snippets have no description"
-	},
-	{
-		"number": 2453,
-		"title": "PullToRefresh: the Refresh button cannot be hidden on desktop without losing keyboard access"
-	},
-	{
-		"number": 2454,
-		"title": "PageShell: the back link can only sit beside the title"
-	},
-	{
-		"number": 2457,
-		"title": "Epic: a complete agent chat on the AG-UI protocol"
-	},
-	{
-		"number": 2458,
-		"title": "chat/testing: mockAgent, a scripted AG-UI agent for tests, demos and prototypes"
-	},
-	{
-		"number": 2459,
-		"title": "createAgentChat: a headless Svelte runtime for AG-UI agents"
-	},
-	{
-		"number": 2460,
-		"title": "defineChatTool: typed frontend tools, tool views and activity views"
-	},
-	{
-		"number": 2461,
-		"title": "approvals and interrupts wired to AG-UI resume (edit, expiry, undo)"
-	},
-	{
-		"number": 2462,
-		"title": "ChatTurn view (user and assistant messages, trace, waits, versions, actions)"
-	},
-	{
-		"number": 2463,
-		"title": "thread history adapter (list, load, resume after reload) with a local default"
-	},
-	{
-		"number": 2464,
-		"title": "AgentChat: the ready chat screen (log, welcome, composer, threads, errors)"
-	},
-	{
-		"number": 2465,
-		"title": "an agent chat recipe that AI agents find from a plain request"
-	},
-	{
 		"number": 2466,
 		"title": "ax-eval: nine screen archetypes, scored on what was built and what had to be written by hand"
-	},
-	{
-		"number": 2469,
-		"title": "send images and files as AG-UI content parts"
-	},
-	{
-		"number": 2470,
-		"title": "shared state, page context and removable context chips"
-	},
-	{
-		"number": 2471,
-		"title": "FloatingWindow: dock that reserves page space, and a full screen sheet on phones"
-	},
-	{
-		"number": 2472,
-		"title": "AgentWindow: launcher, floating or docked chat, shortcut and unread badge"
-	},
-	{
-		"number": 2473,
-		"title": "a screen with type errors is reported clean although the skill calls check_svelte the compile gate"
-	},
-	{
-		"number": 2475,
-		"title": "createResource: periodic refresh that pauses when hidden and keeps the last data on failure"
 	},
 	{
 		"number": 2478,
 		"title": "public token page with payment state, and TV wallboard"
 	},
 	{
-		"number": 2479,
-		"title": "sources of a turn from tool results, linked to inline citation markers"
-	},
-	{
-		"number": 2480,
-		"title": "AgentChat: a side panel for large tool results"
-	},
-	{
-		"number": 2481,
-		"title": "ask about an element on screen, with a short answer in a popover"
-	},
-	{
-		"number": 2483,
-		"title": "Text and Heading: tone, truncate/clamp and tabular digits, so typography needs no CSS"
-	},
-	{
-		"number": 2484,
-		"title": "Section: title, description, count and actions as a header, outside and inside cards"
-	},
-	{
 		"number": 2486,
 		"title": "check and recipes: hand-written flex and typography CSS should be answered with Stack, Flex, Grid, Text and Section"
-	},
-	{
-		"number": 2488,
-		"title": "DataTable: URL-synced table state, row links and an error state"
-	},
-	{
-		"number": 2490,
-		"title": "SaveBar: the unsaved-changes bar with save, discard and Mod+S"
-	},
-	{
-		"number": 2491,
-		"title": "Unsaved changes: a SvelteKit leave guard for createDirtyGuard"
 	},
 	{
 		"number": 2493,
 		"title": "AppShell theme keys: rail, panel, nav item, bottom nav and phone header metrics"
 	},
 	{
-		"number": 2495,
-		"title": "A textarea with @ and / suggestions outside the chat composer"
-	},
-	{
 		"number": 2499,
 		"title": "AutoPager: show only whole items and rotate pages, for wall boards"
-	},
-	{
-		"number": 2500,
-		"title": "OrgChart: a people hierarchy with expand/collapse and a phone list"
 	},
 	{
 		"number": 2502,
 		"title": "SpeedDial: a floating action button that opens labelled actions"
 	},
 	{
-		"number": 2504,
-		"title": "A screen that throws blanks the whole app: a crash boundary in the shell, with retry"
-	},
-	{
-		"number": 2505,
-		"title": "warn about {#each} keyed by a display text, which throws and removes the screen when it repeats"
-	},
-	{
-		"number": 2506,
-		"title": "success, warning and info have no contrast key for text on a solid fill"
-	},
-	{
-		"number": 2507,
-		"title": "CheckboxGroup: option rows or cards with description, and a locked option that says why"
-	},
-	{
-		"number": 2511,
-		"title": "PeriodStepper: previous and next around a month, week or day"
-	},
-	{
-		"number": 2514,
-		"title": "TreeView: custom row content, for a value or bar per node"
-	},
-	{
 		"number": 2519,
 		"title": "SpreadsheetGrid: per-cell read-only, group rows, a cell caption and saving per change"
-	},
-	{
-		"number": 2522,
-		"title": "MediaGrid: per-tile actions and a visible caption"
-	},
-	{
-		"number": 2524,
-		"title": "AccordionItem: trailing content in the header"
-	},
-	{
-		"number": 2525,
-		"title": "Date fields: accept and emit ISO `YYYY-MM-DD` strings"
-	},
-	{
-		"number": 2527,
-		"title": "DataTableColumnHeader: an explanation tip beside the title"
-	},
-	{
-		"number": 2528,
-		"title": "KpiCard: `skeleton` still requires `value`, and passed children disappear silently"
-	},
-	{
-		"number": 2529,
-		"title": "NavMoreSheet: search for long module directories"
-	},
-	{
-		"number": 2530,
-		"title": "a loading toast that is updated by id"
-	},
-	{
-		"number": 2534,
-		"title": "an `i18n-literal` finding does not say how to turn the rule off in a single-language app"
-	},
-	{
-		"number": 2535,
-		"title": "BlockEditor: object, image-upload and id-reference fields, so an existing block format can be edited"
-	},
-	{
-		"number": 2536,
-		"title": "StepSearch: suggestions before typing, and a hook when one is chosen"
-	},
-	{
-		"number": 2540,
-		"title": "Chip: a custom colour, as Badge has"
-	},
-	{
-		"number": 2542,
-		"title": "Slider: a visible label and current value"
-	},
-	{
-		"number": 2543,
-		"title": "an icon written as a child of Button sits glued to the label"
-	},
-	{
-		"number": 2544,
-		"title": "EmailBuilder: columns, containers, html blocks and variables"
 	},
 	{
 		"number": 2545,
@@ -328,20 +68,12 @@
 		"title": "canvas export: custom node content is not rasterised"
 	},
 	{
-		"number": 2549,
-		"title": "Card: a clickable card that is a button"
-	},
-	{
 		"number": 2550,
 		"title": "MapDraw: rectangle selection by drag"
 	},
 	{
 		"number": 2551,
 		"title": "MapStage: per-scheme basemap configuration"
-	},
-	{
-		"number": 2552,
-		"title": "Timeline player: play through a date range with a volume scrubber"
 	},
 	{
 		"number": 2553,
@@ -354,10 +86,6 @@
 	{
 		"number": 2555,
 		"title": "social/client: a SocialSource adapter, an optimistic realtime store and mockSocial"
-	},
-	{
-		"number": 2556,
-		"title": "FeedList: never hold the reader's own items, and add the APG feed keys"
 	},
 	{
 		"number": 2558,
@@ -404,20 +132,8 @@
 		"title": "PollCard: a poll to create and vote in a post"
 	},
 	{
-		"number": 2569,
-		"title": "MoodCheckin and TeamPulse: a one tap check-in with an anonymous team view"
-	},
-	{
 		"number": 2570,
 		"title": "ReleaseNotes: media, area filter, deep link and server side seen"
-	},
-	{
-		"number": 2571,
-		"title": "InstallPrompt: a permanent \"Install app\" row with steps for every browser"
-	},
-	{
-		"number": 2572,
-		"title": "ChatTrace: one line for reasoning, steps, tool calls and subagents of a turn"
 	},
 	{
 		"number": 2573,
@@ -448,104 +164,32 @@
 		"title": "chat/testing: replay a conversation and run chat cases as tests"
 	},
 	{
-		"number": 2584,
-		"title": "flag colour that carries no meaning"
-	},
-	{
-		"number": 2585,
-		"title": "AccountMenu: identity header, context slot, compact theme and density, one moving highlight, calm sign out"
-	},
-	{
 		"number": 2586,
 		"title": "Epic: living UI by default, motion and continuity across the components seen on every screen"
-	},
-	{
-		"number": 2587,
-		"title": "DropdownMenuItem: an href prop, so a menu entry is a real link"
-	},
-	{
-		"number": 2588,
-		"title": "reducedTransparency: a user preference that is saved, follows the OS and applies before first paint"
-	},
-	{
-		"number": 2593,
-		"title": "measure the living UI rules (trigger origin, exit shorter than enter, endless loops, reduced motion, counts)"
-	},
-	{
-		"number": 2594,
-		"title": "releaseWatch: apply a waiting version when it is safe, and a required update mode"
-	},
-	{
-		"number": 2595,
-		"title": "Timeline: limit with a show more toggle"
-	},
-	{
-		"number": 2596,
-		"title": "Tooltip: snippet content for two line hints and keyboard keys"
-	},
-	{
-		"number": 2597,
-		"title": "CodeSnippet: a title and a named copy button"
 	},
 	{
 		"number": 2598,
 		"title": "VideoPlayer: buffered range, double tap seek and hold for faster playback"
 	},
 	{
-		"number": 2599,
-		"title": "Navigation: a check that every route has a screen entry and every entry has a route"
-	},
-	{
-		"number": 2607,
-		"title": "content with no gutter to its pane, or cut by the viewport on a wide screen"
-	},
-	{
 		"number": 2611,
 		"title": "one command checks every route of an app, with the layout, history and loading rules on by default, and JSON for agents"
-	},
-	{
-		"number": 2613,
-		"title": "Phone: a placeholder is never cut in half, and no floating element covers a send or jump button"
-	},
-	{
-		"number": 2614,
-		"title": "Headings scale to their container: no page sized title inside a pane, drawer or chat"
 	},
 	{
 		"number": 2615,
 		"title": "A public torture page per component and recipe, used by the tests"
 	},
 	{
-		"number": 2616,
-		"title": "Kanban: one full column must not stretch the empty ones to thousands of pixels"
-	},
-	{
 		"number": 2617,
 		"title": "Numbers in counts and table cells: thousands separator and tabular digits without formatting by hand"
-	},
-	{
-		"number": 2618,
-		"title": "Offline fallback: tell 'server down' from 'no internet', never on a dev server, and fit the screen"
 	},
 	{
 		"number": 2621,
 		"title": "Epic: Day 0 quality, an app built with the library cannot ship these defects"
 	},
 	{
-		"number": 2655,
-		"title": "Loading loops: nothing rests them in a window nobody is looking at"
-	},
-	{
 		"number": 2659,
 		"title": "nothing clicks a control and checks that something visible happened"
-	},
-	{
-		"number": 2660,
-		"title": "one defect repeated on every row is one finding per element, and hides every other route from the agent"
-	},
-	{
-		"number": 2662,
-		"title": "the CLI and `audit_screen` run only Chromium, so WebKit-only defects cannot be gated"
 	},
 	{
 		"number": 2666,
@@ -560,19 +204,19 @@
 		"title": "Overlays: every Dialog, menu and tooltip ships @floating-ui, about 7 KiB gzip"
 	},
 	{
-		"number": 2686,
-		"title": "TreeView: no type-ahead"
-	},
-	{
-		"number": 2734,
-		"title": "Progress against a target: a pure \"ahead / on pace / behind\" rule for rings and bars"
-	},
-	{
-		"number": 2735,
-		"title": "errorMessage(error): show the schema messages of a validation failure instead of \"Input validation failed\""
-	},
-	{
 		"number": 2743,
 		"title": "a money column aligned to the start, an italic address and a glued total are not reported"
+	},
+	{
+		"number": 2813,
+		"title": "the package watcher holds about 1.2 GB; find why and halve it, on Node"
+	},
+	{
+		"number": 2828,
+		"title": "calm colour by default in the next major, and doctor warns when a theme sets no look"
+	},
+	{
+		"number": 2861,
+		"title": "Next minor: fix what independent judges find before the release"
 	}
 ]

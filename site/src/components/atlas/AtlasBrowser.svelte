@@ -1,17 +1,16 @@
 <script lang="ts">
-	import { announce, Button, EmptyState, Select, TextField } from "@codeatlasdev/ui";
+	import { announce, Button, EmptyState, Sheet, TextField } from "@codeatlasdev/ui";
+	import { SlidersHorizontal } from "@lucide/svelte";
 	import { onMount } from "svelte";
+	import AtlasFilters, { type Band, BANDS } from "./AtlasFilters.svelte";
 	import {
 		CATEGORIES,
 		type Category,
-		facetCounts,
-		filterTerms,
+			filterTerms,
 		type Filters,
-		SCORE_LABEL,
-		SCORE_NAMES,
+			SCORE_NAMES,
 		type ScoreName,
-		STANDARDIZATION_LABEL,
-		STANDARDIZATIONS,
+			STANDARDIZATIONS,
 		type Standardization,
 		type Status,
 		STATUS_LABEL,
@@ -23,22 +22,9 @@
 		TRENDS,
 	} from "~/data/atlas/atlas";
 
-	// The three scales are relative editorial judgements, so the filter is a coarse band, not a number.
-	const BANDS = {
-		any: undefined,
-		low: [1, 2],
-		mid: [3, 3],
-		high: [4, 5],
-	} as const;
-	type Band = keyof typeof BANDS;
-	const bandOptions = [
-		{ value: "any", label: "Any" },
-		{ value: "low", label: "Low (1 to 2)" },
-		{ value: "mid", label: "Medium (3)" },
-		{ value: "high", label: "High (4 to 5)" },
-	];
-
 	let query = $state("");
+	// A phone has the choices in a sheet, so the results start on the first screen.
+	let open = $state(false);
 	let category = $state("all");
 	let status = $state("all");
 	let trend = $state("all");
@@ -64,18 +50,8 @@
 		).length
 	);
 
-	const options = (labels: Record<string, string> | readonly string[], counts: Map<string, number>) => [
-		{ value: "all", label: "All" },
-		...(Array.isArray(labels) ? labels.map((l) => [l, l] as const) : Object.entries(labels)).map(
-			([value, label]) => ({ value, label: `${label} (${counts.get(value) ?? 0})` })
-		),
-	];
-	const categoryOptions = $derived(options(CATEGORIES, facetCounts(TERMS, "category")));
-	const statusOptions = $derived(options(STATUS_LABEL, facetCounts(TERMS, "status")));
-	const trendOptions = $derived(options(TREND_LABEL, facetCounts(TERMS, "trend")));
-	const standardizationOptions = $derived(
-		options(STANDARDIZATION_LABEL, facetCounts(TERMS, "standardization"))
-	);
+	/** The choices alone: the search box stays in sight and has its own clear. */
+	const chosen = $derived(active - (query.trim() ? 1 : 0));
 
 	function reset() {
 		query = "";
@@ -125,6 +101,10 @@
 	});
 </script>
 
+{#snippet choices()}
+	<AtlasFilters bind:category bind:status bind:trend bind:standardization bind:bands />
+{/snippet}
+
 <section class="atlas-browser" aria-label="Browse the atlas">
 	<form class="atlas-browser__filters" role="search" onsubmit={(e) => e.preventDefault()}>
 		<TextField
@@ -133,21 +113,12 @@
 			type="search"
 			bind:value={query}
 		/>
-		<div class="atlas-browser__grid">
-			<Select label="Category" options={categoryOptions} bind:value={category} />
-			<Select label="Status in 2026" options={statusOptions} bind:value={status} />
-			<Select label="Trend 2027 to 2030" options={trendOptions} bind:value={trend} />
-			<Select label="How standard is the term" options={standardizationOptions} bind:value={standardization} />
-			{#each SCORE_NAMES as name (name)}
-				<Select
-					label={`${SCORE_LABEL[name]} (heuristic)`}
-					options={bandOptions}
-					value={bands[name]}
-					onchange={(v) => (bands[name] = v as Band)}
-				/>
-			{/each}
-		</div>
+		<div class="atlas-browser__wide">{@render choices()}</div>
 		<p class="atlas-browser__bar">
+			<Button variant="outlined" size="sm" type="button" class="atlas-browser__open" onclick={() => (open = true)}>
+				{#snippet leading()}<SlidersHorizontal size={16} aria-hidden="true" />{/snippet}
+				{chosen ? `Filters (${chosen})` : "Filters"}
+			</Button>
 			<span class="atlas-browser__count" data-testid="atlas-count">{visible.length} of {TERMS.length} terms</span>
 			{#if active}<Button variant="ghost" size="sm" type="button" onclick={reset}>Clear {active} filter{active === 1 ? "" : "s"}</Button>{/if}
 		</p>
@@ -173,6 +144,13 @@
 			{/each}
 		</ul>
 	{/if}
+
+	<Sheet bind:open title="Filters">
+		{@render choices()}
+		{#snippet footer()}
+			<Button fullWidth onclick={() => (open = false)}>Show {visible.length} {visible.length === 1 ? "term" : "terms"}</Button>
+		{/snippet}
+	</Sheet>
 </section>
 
 <style>
@@ -184,17 +162,23 @@
 		display: grid;
 		gap: var(--ca-space-4);
 	}
-	.atlas-browser__grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-		gap: var(--ca-space-3);
-	}
 	.atlas-browser__bar {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--ca-space-3);
 		margin: 0;
+	}
+	:global(.atlas-browser__open) {
+		display: none;
+	}
+	@media (max-width: 599.98px) {
+		.atlas-browser__wide {
+			display: none;
+		}
+		:global(.atlas-browser__open) {
+			display: inline-flex;
+		}
 	}
 	.atlas-browser__count {
 		color: var(--ca-text-secondary);

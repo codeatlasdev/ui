@@ -55,7 +55,7 @@ While `loading` is true, the panel shows loading text instead of the empty state
 
 ## Rows
 
-A notification can carry `href` and `icon`. With `href` the row is a link and a separate "mark as read" button (shown for unread items when `onRead` is set) marks it; without `href` the whole row is the action, as before. `icon` (a lucide component) replaces the unread dot and is tinted by `variant`. Long bodies wrap up to four lines (`--ca-notif-body-lines`). To own the row, pass an `item` snippet: `{#snippet item(n, { close, markRead })}`; it replaces the default row entirely.
+A notification can carry `href` and `icon`. With `href` the row is a link and a separate "mark as read" button (shown for unread items when `onRead` is set) marks it; without `href` the whole row is the action, as before. `icon` (a lucide component) replaces the unread dot and is tinted by `variant`. Long bodies wrap up to four lines (`--ca-notif-body-lines`). To own the row, pass an `item` snippet. It receives the notification, `close` and `markRead`, and replaces the default row.
 
 ## States and header
 

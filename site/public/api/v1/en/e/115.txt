@@ -1,21 +1,34 @@
 <!-- @codeatlasdev/ui demo #115 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/display/chip#basic -->
 Element: #115 Basic (display/chip)
-What it shows: Three plain chips with text labels.
+What it shows: Three order cards, each tagged with plain chips.
 When to use: Static tags or keywords attached to a record.
 Spec:
-- `<Chip label="Design System" />`
-- `<Chip label="Svelte 5" />`
-- `<Chip label="Headless" />`
+- Each order is a `Card` with its total and a wrapping `Flex` of `<Chip label={tag} />`
 - No variant, size or handlers are set
 Tags: chip, label, tag, basic
 Needs: @codeatlasdev/ui@5.2.0
-Components: Chip
+Components: Card, Chip, Flex, Stack
 Live demo: https://ui.codeatlas.com.br/docs/display/chip#basic
 
 <script lang="ts">
-  import { Chip } from '@codeatlasdev/ui';
+  import { Card, Chip, Flex, Stack } from '@codeatlasdev/ui';
+
+  const orders = [
+    { title: 'Order 1042, Harbour Cycles', total: '$318.00', tags: ['Paid', 'Pickup', 'Repeat customer'] },
+    { title: 'Order 1043, Fern Street Café', total: '$96.50', tags: ['Due Friday', 'Delivery'] },
+    { title: 'Order 1044, Torra', total: '$540.00', tags: ['Draft', 'Wholesale', 'Needs stock'] },
+  ];
 </script>
 
-<Chip label="Design System" />
-<Chip label="Svelte 5" />
-<Chip label="Headless" />
+<Stack gap="3">
+  {#each orders as order (order.title)}
+    <Card title={order.title} headingLevel={3} full>
+      <Stack gap="2">
+        <strong>{order.total}</strong>
+        <Flex gap="2" wrap>
+          {#each order.tags as tag (tag)}<Chip label={tag} />{/each}
+        </Flex>
+      </Stack>
+    </Card>
+  {/each}
+</Stack>

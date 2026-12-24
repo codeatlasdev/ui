@@ -105,7 +105,7 @@ toast.success("Back online", { id: "link", duration: 3000 });
 
 ## toast.promise
 
-`toast.promise(promise, { loading, success, error })` shows a persistent toast with a spinner, then replaces it in place with the result: `success` and `error` are text or a function of the value or the reason. It returns the promise itself, so your own `await` and `catch` keep working.
+`toast.promise` takes `loading`, `success` and `error` texts. It shows a persistent toast with a spinner, then replaces it in place with the result. `success` and `error` are text or a function of the value or reason. It returns the promise itself, so your own `await` and `catch` keep working.
 
 ```ts
 import { toast } from "@codeatlasdev/ui";
@@ -128,7 +128,7 @@ save().catch((e) => toast.error(errorMessage(e)));
 
 ## Position and limit
 
-`<Toaster position="top-center" max={5} />` moves the default stack to one of six places (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) and sets how many toasts show at once. A toast with its own `position` opens a second stack there, a separate named live region that disappears with its last toast. Stacks at the top sit below the safe area (`--ca-toaster-top` moves them) and enter from above.
+`position` on `Toaster` moves the default stack to one of six places: `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` or `bottom-right`. `max` sets how many toasts show at once. A toast with its own `position` opens a second stack there, a separate named live region that disappears with its last toast. Stacks at the top sit below the safe area (`--ca-toaster-top` moves them) and enter from above.
 
 ## Swipe, loading and more than one Toaster
 

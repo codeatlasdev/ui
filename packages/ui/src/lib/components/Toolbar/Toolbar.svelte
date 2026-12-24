@@ -39,6 +39,7 @@
 
   let root = $state<HTMLElement | null>(null);
   let moved = $state.raw<MovedItem[]>([]);
+  let measured = $state(false);
 
   $effect(() => {
     if (overflow !== 'menu' || !root) {
@@ -54,11 +55,12 @@
       if (next) moved = next;
     };
     layout();
+    measured = true;
     return observeOverflow(bar, () => overflowItems(bar), layout);
   });
 </script>
 
-<div bind:this={root} {...rest} role="toolbar" class="ca-toolbar {className}" data-overflow={overflow}>
+<div bind:this={root} {...rest} role="toolbar" class="ca-toolbar {className}" data-overflow={overflow} data-measured={measured ? '' : undefined}>
   {@render children?.()}
   {#if overflow === 'menu'}
     <span class="ca-toolbar__more">
@@ -116,6 +118,10 @@
     /* `menu`: one line; what does not fit is hidden here and listed in the More menu. */
     .ca-toolbar[data-overflow='menu'] {
       flex-wrap: nowrap;
+    }
+    /* Until the script moves what does not fit, the row must not widen the page. */
+    .ca-toolbar[data-overflow='menu']:not([data-measured]) {
+      overflow-x: clip;
     }
     .ca-toolbar[data-overflow='menu'] > :global(*:not(.ca-toolbar-spacer)) {
       flex: none;

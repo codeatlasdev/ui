@@ -8,8 +8,9 @@
  * real input lies over all of them.
  *
  * At rest the outline is soft and the lower edge carries the 3:1 of WCAG 1.4.11. Focus (#1464, #1349) is drawn on
- * the box, never as the page ring around it: a 2px line in the ring colour (`--ca-field-ring`: the error colour for
- * a field in error) and a soft halo, which nothing else draws. It follows the real focus (:has), not a JS class:
+ * the box, never as the page ring around it: its own hairline in the ring colour (`--ca-field-ring`: the error colour
+ * for a field in error), which keeps 3:1, inside a soft halo. No second stroke: a dark ring colour made it a black
+ * frame. `prefers-contrast: more` draws the 2px line. It follows the real focus (:has), not a JS class:
  * WebKit keeps focus in the input after an Enter submit while a class drops. An open Select, Combobox or date picker
  * keeps the same look.
  */
@@ -53,11 +54,12 @@
 
   [data-ca-field-ring]:is(:focus-visible, :has(:is(input, textarea, [role="spinbutton"], [role="textbox"]):focus-visible), [data-state="open"], [data-active]) {
     --ca-x-field-line: var(--ca-field-ring, var(--ca-edge-focus));
-    --ca-x-field-halo:
-      0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line),
-      0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent);
+    --ca-x-field-halo: 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 18%, transparent);
     border-color: var(--ca-x-field-state-border, var(--ca-x-field-line));
     box-shadow: var(--ca-x-field-focus-shadow, var(--ca-x-field-halo));
+  }
+  @media (prefers-contrast: more) {
+    [data-ca-field-ring] { --ca-x-field-focus-shadow: 0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line); }
   }
   /* The box carries the focus: no second stroke of the page ring on the control inside it, or on the trigger. */
   [data-ca-field-ring]:focus-visible,

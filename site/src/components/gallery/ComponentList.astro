@@ -7,7 +7,7 @@ const docs = await getCollection("docs");
 const groups = componentList(docs.map((d) => ({ id: d.id, title: d.data.title, group: d.data.group })));
 ---
 <section class="cl" aria-labelledby="component-list">
-	<h2 id="component-list" class="cl__h2">By group, A to Z</h2>
+	<h2 id="component-list" class="cl__h2">All components, A to Z</h2>
 	<nav class="cl__jump" aria-label="Component groups">
 		{groups.map((g) => <a href={`#list-${g.slug}`}>{g.label}</a>)}
 	</nav>

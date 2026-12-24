@@ -5,6 +5,7 @@ import { behaviourBetween, behaviourText, parseVersion, placesOf } from "../beha
 import { installedVersion } from "../issue-fixes.ts";
 import { migrateSources } from "../migrate-scan.ts";
 import { migrate as runMigrate } from "../migrate.ts";
+import { loadMigrations, minorBehaviour } from "../migrations.ts";
 import type { Command } from "./argv.ts";
 import { pathsOf } from "./paths-arg.ts";
 
@@ -48,10 +49,9 @@ export const migrate: Command = (a, { dist }) => {
 		?.split(",")
 		.map((s) => s.trim())
 		.filter(Boolean);
-	const to = versions.to ?? releases?.versions[0];
-	const changes =
-		releases &&
-		behaviourBetween(releases.behaviour ?? {}, { from: versions.from, to: versions.to });
+	const minors = minorBehaviour(loadMigrations(), releases?.versions[0], releases?.behaviour);
+	const to = versions.to ?? minors.newest;
+	const changes = behaviourBetween(minors.behaviour, { from: versions.from, to: versions.to });
 	const ok = runMigrate(files, {
 		write: a.has("write"),
 		strict: a.has("strict"),
@@ -60,14 +60,11 @@ export const migrate: Command = (a, { dist }) => {
 		report,
 		from: parseVersion(versions.from)?.[0],
 		to: versions.to === undefined ? undefined : parseVersion(versions.to)?.[0],
-		behaviour:
-			changes && to
-				? behaviourText(
-						changes,
-						{ from: versions.from, to },
-						placesOf(changes, files, process.cwd())
-					)
-				: undefined,
+		behaviour: behaviourText(
+			changes,
+			{ from: versions.from, to },
+			placesOf(changes, files, process.cwd())
+		),
 	});
 	return ok ? 0 : 1;
 };

@@ -36,7 +36,7 @@ Each finding carries the rule's id, the measured value, its Check, Why and Fix f
 
 A page with library components and without `@codeatlasdev/ui/styles/global.css` has no sizes, spaces or colors, so every other layout finding would only follow from that. The audit reports `global-stylesheet` alone for such a page, with the errors of its code. Add the line, then run it again:
 
-- SvelteKit: `import "@codeatlasdev/ui/styles/global.css"` in `src/routes/+layout.svelte`.
+- SvelteKit: import `styles/global.css` in `src/routes/+layout.svelte`.
 - Astro: the same line in the frontmatter of the layout the page uses, or of the page.
 
 ## Contrast and names
@@ -138,7 +138,7 @@ bunx @codeatlasdev/ui audit http://localhost:5173 --runtime-allow "[vite]" --run
 
 ## Loading, gutters and movement
 
-- `stuck-loading`: a skeleton, spinner or `aria-busy` region still there 5 s after the load. One meant to run for ever takes `data-ca-audit-ignore="stuck-loading: reason"`.
+- `stuck-loading`: a skeleton, spinner or `aria-busy` region still there 5 s after the load. One meant to run for ever takes `data-ca-audit-ignore` with `stuck-loading:` and the reason.
 - `request-loop`: one method and URL asked more than 5 times in 5 s. Allow intended polling with `--runtime-allow <url>`.
 - `pane-gutter`: above 768 px, text, a control or a card of `<main>` under 12 px from the window, a sidebar or a panel, or past the window. Mark a deliberate full bleed `data-ca-bleed`.
 - `frame-needless-scroll`: a page or pane scrolls although its words, pictures and controls would fit without its screen-high `min-height` and padding.
@@ -169,7 +169,7 @@ audit_screen({ url?, routes?, viewports?, schemes?, storageState?, headers?, log
 
 `url` may be left out in an Atlas project, as on the command line.
 
-Returns each defect as a block (`[error] rule on route at width scheme`, then `Where`, `Found`, `Fix`), the routes that passed, the paths of the screenshots and of `report.json`. Output over 6,000 characters is cut between findings, with the count that is left; the rest is in the file. A route that did not render is the first line of the answer and the call is flagged as an error. The loop is the one in the skill: `check_svelte`, `audit_screen`, fix only what a finding names, again, at most 3 rounds, keeping a revision only when it has fewer findings and none new.
+Returns each defect as a block: severity, rule, route, width and scheme, then `Where`, `Found` and `Fix`. It also returns the routes that passed and the paths of the screenshots and `report.json`. Output over 6,000 characters is cut between findings, with the count that is left; the rest is in the file. A route that did not render is the first line of the answer and the call is flagged as an error. The loop is the one in the skill: `check_svelte`, `audit_screen`, fix only what a finding names, again, at most 3 rounds, keeping a revision only when it has fewer findings and none new.
 
 ## Options
 

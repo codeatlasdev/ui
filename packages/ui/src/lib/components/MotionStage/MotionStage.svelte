@@ -129,6 +129,8 @@
     .ca-motion-stage__canvas {
       display: grid;
       flex: 1;
+      /* The column is the box, not its widest word: large text wraps instead of widening the page. */
+      grid-template-columns: minmax(0, 1fr);
       place-items: center;
       min-block-size: var(--ca-motion-stage-canvas-min-height, 10rem);
     }

@@ -84,7 +84,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-tf-reveal-size`: `var(--ca-space-7)`, width of `.ca-x-field-button`
 - `--ca-x-field-error-shadow`: `var(--ca-tf-error-ring)`, set on `.ca-tf__wrap--error`
 - `--ca-x-field-focus-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-field-ring, var(--ca-edge-focus))`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
-- `--ca-x-field-halo`: `0 0 0 calc(var(--ca-border-width-focus) - var(--ca-border-width)) var(--ca-x-field-line), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 20%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
+- `--ca-x-field-halo`: `0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 18%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
 - `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
 - `--ca-x-field-state-border`: `transparent`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
 

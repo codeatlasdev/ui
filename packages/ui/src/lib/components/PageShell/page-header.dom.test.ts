@@ -67,8 +67,14 @@ describe("PageShell compact actions (#1830)", () => {
 });
 
 describe("PageShell folded actions (#2824)", () => {
+	it("folds nothing by the number of actions unless maxActions asks: the 5.2 header", async () => {
+		const { container } = render(CompactActions, { primary: false, menus: true });
+		await Promise.resolve();
+		expect(container.querySelector(".ca-page-shell__more")).toBeNull();
+	});
+
 	it("never folds a button that opens a popup: its menu would have nothing to anchor to", async () => {
-		const { container } = render(CompactActions, { menus: true });
+		const { container } = render(CompactActions, { menus: true, maxActions: 2 });
 		await until(() => container.querySelector(".ca-page-shell__actions [data-overflowed]"));
 		const columns = container.querySelector('[aria-haspopup="menu"]')!;
 		expect(columns.hasAttribute("data-overflowed")).toBe(false);

@@ -252,6 +252,350 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: `useDisplayOptions` stores each key as `{ v, value }` (with your `version`) and ignores any other shape, so a value your app saved under the same key in its own format is not read and users start from the defaults. Pass `migrate(old, from)`: it receives that value (parsed JSON, or the text) with `from` 0, its result is checked like any stored value and written back once in the hook's format (#1857).
 
+### `v5-date-fields-chosen-locale`
+
+- **Before** (behavior): date and time fields in an app that calls setLocale or has an I18nProvider
+- **After**: pass locale="pt-BR" to a field that must stay Brazilian in an app set to another language
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The date and time fields follow the locale the app chose: `en` writes month/day/year and a 12-hour clock. An app that chose none, or chose `pt-BR`, sees what it saw: `pt-BR` dates. A segment's accessible name is now in the app's language (`dia, ` under `pt-BR`, was `day, `). 6.0 will read the active locale, English by default (#2815).
+
+### `v5-month-heading-case`
+
+- **Before** (behavior): Calendar, date pickers and MonthPicker month headings
+- **After**: update a test or screenshot that read "Março De 2026"
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A month heading raises only its first letter ("Março de 2026", was "Março De 2026") (#2815).
+
+### `v5-datepicker-time-value`
+
+- **Before** (behavior): <DatePicker granularity="minute">
+- **After**: pass defaultTime="09:00" to choose the time of a picked day
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: With a `granularity` finer than a day, picking a day in the calendar of an empty field gives a date and time (00:00), not a date alone (#2830).
+
+### `v5-number-locale-parse`
+
+- **Before** (behavior): <NumberField locale> / <SliderField locale>
+- **After**: handle value === null for text that is not one number
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: With `locale`, group and decimal marks are read as the locale writes them (`1.234,56` is 1234.56 in pt-BR, was 1.234), and text that is not one number stays with an error and gives `null` (#2803).
+
+### `v5-table-cell-numbers`
+
+- **Before** (behavior): editable DataTable cells and SpreadsheetGrid
+- **After**: check a stored value that was typed with a thousands mark
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Editable cells read numbers with the locale's separators (`1.500` is 1500 in pt-BR, was 1.5) and copy them with its decimal mark (#2803).
+
+### `v5-kanban-height`
+
+- **Before** (behavior): <Kanban> with no sized parent
+- **After**: pass height="content" to grow with the cards as before
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The board stops at a viewport under the app shell and each column scrolls, instead of growing to its fullest column (#2616).
+
+### `v5-choice-controls-lighter`
+
+- **Before** (behavior): <Checkbox>, <Radio>, <Switch>
+- **After**: set in your CSS: :root { --ca-choice-bg: transparent; --ca-choice-border-color: var(--ca-outline-control); --ca-choice-radius: var(--ca-radius-xs); --ca-switch-border-width: 0px; --ca-switch-thumb-bg: white } .ca-checkbox, .ca-radio-input { border-width: var(--ca-border-width-strong) }
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Checkboxes, radios and switches have a filled well with a 1px edge instead of a 2px one, the off switch is outlined with a grey thumb, rows with a label are taller (44px on touch, so a stack of them grows) and controls answer a press (#2842).
+
+### `v5-checkbox-group-rows`
+
+- **Before** (behavior): <CheckboxGroup> list rows
+- **After**: a test that pressed a description and expected no change now finds the box toggled
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A press anywhere on a row toggles it, and each option's `description`, not drawn in the list before, is shown and linked to its box (#2507).
+
+### `v5-account-menu-panel`
+
+- **Before** (behavior): <AccountMenu>
+- **After**: find the panel by role="dialog" and its rows as buttons and links; DropdownMenuItem children keep working, move them to items
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The menu is a panel (`dialog`), not a `menu` of `menuitem`s: a test with getByRole('menuitem') finds none, and Sign out is no longer red. The avatar button keeps its name (#2822).
+
+### `v5-crash-boundary`
+
+- **Before** (behavior): <AppShellLayout> content
+- **After**: pass onerror to report the error; it reaches reportError without it
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A screen that throws while rendering shows "Try again" in place of a blank app, so a test that waited for the error to escape no longer sees it (#2504).
+
+### `v5-more-sheet-search`
+
+- **Before** (behavior): <AppShellLayout> "More" sheet, <NavMoreSheet>
+- **After**: search={false} on NavMoreSheet; with the shell, .ca-nav-more__search { display: none }
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: From 12 destinations the More sheet shows a search box (#2529).
+
+### `v5-pane-headings`
+
+- **Before** (behavior): plain headings in <Drawer>, <Dialog>, <Sheet>, side panels and chat messages
+- **After**: give a Heading a size (size="h1"), or set the font-size of your own h1-h4
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Headings without a size inside a pane are sized for it (`h1` at most 24px) (#2614).
+
+### `v5-paragraph-inherits`
+
+- **Before** (behavior): a bare <p>
+- **After**: size it with <Text as="p">, or p { line-height: 1.6 } for the old line height
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A bare `p` takes the size and line height of what holds it; in a page the line height is 1.55 (was 1.6) (#2456).
+
+### `v5-code-font`
+
+- **Before** (behavior): bare <code>, <kbd>, <samp>, <pre>
+- **After**: :where(code, kbd, samp, pre) { font-family: monospace }
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: They use the theme's `--ca-font-mono` instead of the browser's monospace (#2775).
+
+### `v5-progress-fill`
+
+- **Before** (behavior): Progress indicator
+- **After**: read --ca-x-progress or aria-valuenow in a test; move a width override of .ca-progress__indicator to the track
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The fill of `Progress` is moved with `translate` instead of `width`, so `style.width` on the indicator is empty (#2842).
+
+### `v5-section-title`
+
+- **Before** (behavior): <Section title={...}>
+- **After**: rename to aria-label or data-title if it was meant as a tooltip
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: `Section` draws `title` as a visible header and is labelled by it; it was the HTML tooltip attribute (#2484).
+
+### `v5-calm-look-neutral`
+
+- **Before** (behavior): look: "calm"
+- **After**: tone="brand" on a CopyButton; components.shell.tone: "brand" for the docs navigation
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: With `look: "calm"` CopyButton and the docs navigation are neutral, like the buttons and the shell (#2775).
+
+### `v5-contrast-preference`
+
+- **Before** (behavior): prefers-contrast: more on glass, frosted or liquid surfaces
+- **After**: transparency.set(false) keeps them translucent for one person
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The system setting "more contrast" now also makes surfaces opaque (#2588).
+
+### `v5-server-errors-logged`
+
+- **Before** (behavior): createErrorHandler()
+- **After**: remove a console.error of your own from report
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Every unexpected error is logged with console.error (id, method, path, stack), and report gets the original error as a third argument (#2510).
+
+### `v5-error-id-shown`
+
+- **Before** (behavior): <ErrorPage> / <RouteError>
+- **After**: pass errorId={undefined} on ErrorPage to hide it
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The error page shows the id of a server error (#2510).
+
+### `v5-toast-look`
+
+- **Before** (behavior): toast() / <Toaster>
+- **After**: nothing to change; update screenshots and a CSS rule that painted the side stripe
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The status colour of a toast is on its icon instead of a side stripe, and a toast is swiped away on touch (#2842).
+
+### `v5-toaster-second`
+
+- **Before** (behavior): two <Toaster> without id
+- **After**: give the second one an id and send to it with toast(…, { toaster: id })
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A second `Toaster` without an `id` stays empty (it showed every toast twice) (#2509).
+
+### `v5-chat-thread-list`
+
+- **Before** (behavior): <ChatThreadList>, <ToolCallCard>
+- **After**: a test that read "Earlier" or the card's side bar needs updating
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: "Earlier" starts after 7 days, the list groups them, and `ToolCallCard` has no coloured side bar (#2845).
+
+### `v5-press-motion`
+
+- **Before** (behavior): tabs, bottom navigation, accordion headers, menu items, MobilePane, LiveList
+- **After**: set --ca-press-scale: 1 to turn the press movement off
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: They react when pressed, `MobilePane` slides and a new `Badge` count pops in (#2839).
+
+### `v5-layout-at-load`
+
+- **Before** (behavior): <ResizablePanels sizes>, open <AccordionItem> / <Collapsible>
+- **After**: pass the sizes you want at the start
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: `ResizablePanels` keeps the `sizes` you pass instead of replacing them with the defaults, and renders them on the server; what starts open no longer animates open (#2803).
+
+### `v5-phone-layout`
+
+- **Before** (behavior): DataTable cards, PageShell titles, composers and toasts on a phone
+- **After**: nothing to change; update phone screenshots
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Card rows are shorter (label beside value), a title with nothing under it shares its line with the actions, a long placeholder stays on one line and toasts start above a docked composer (#2842).
+
+### `v5-overlay-fade-out`
+
+- **Before** (behavior): <Dialog>, <Sheet>, <Drawer>, <Lightbox>, <CommandPalette>
+- **After**: a test that asserts the scrim is gone at once waits for it
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Closing fades the dimmed background out; the page answers at once (#2779).
+
+### `v5-status-contrast`
+
+- **Before** (behavior): success, warning or info colours you set by hand
+- **After**: set successContrast / warningContrast / infoContrast: "#ffffff" to keep white text
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The text on a solid fill of a colour you set is white or ink, whichever reads better (#2506).
+
+### `v5-focus-ring-shade`
+
+- **Before** (behavior): focus ring and highlighted menu row of a custom brand
+- **After**: set --ca-focus-ring in your CSS to pin a shade
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The focus ring of a brand colour is a shade that white or dark text reads on (#2803).
+
+### `v5-named-variables-type`
+
+- **Before** (behavior): component text that had a fixed size, weight or line height
+- **After**: set the named variable the component reference lists
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Such text and the corner transition of glass surfaces follow the theme's tokens (#2803).
+
+### `v5-docs-search`
+
+- **Before** (behavior): <DocsShell>, <DocsHeader>, <DocsSearch>
+- **After**: pass searchText for your own placeholder and hint
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The default placeholder and hint of the docs search name no product, results show a line and the page's sections, and ranking changed (#2800).
+
+### `v5-no-borrowed-brand`
+
+- **Before** (behavior): <AuthLayout>, <Rail> or <AppShellLayout> with no brand
+- **After**: logoMark="CA" logoName="CodeAtlas UI" for the old look
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: They no longer show the library's "CA" mark or name; `logoName` alone draws your initials (#2787).
+
+### `v5-chart-without-name`
+
+- **Before** (behavior): a chart with no title or aria-label
+- **After**: give it an accessible name
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Charts give their data as a table to assistive technology, and one with no name warns in development (#2435).
+
+### `v5-list-retry`
+
+- **Before** (behavior): <FeedList> / <VirtualList> onloadmore
+- **After**: pass loadError to show Retry; reject or set it on failure
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A failed page is asked for once, not in a loop, and a call that brings no new rows waits for the reader (#2813).
+
+### `v5-form-schemas`
+
+- **Before** (behavior): useForm({ schema })
+- **After**: fix a schema the development warning names; validate async outside the schema
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Valibot 1 schemas and Zod refinements without a path are enforced (invalid data got through before). An unreadable or async schema still validates nothing and now warns in development (#2803).
+
+### `v5-email-blocks`
+
+- **Before** (behavior): <EmailBuilder> / emailBlocks.types
+- **After**: handle the columns, container and html types; a test that reads the block list waits for it
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: There are three more block types and the list mounts after the builder (#2546).
+
+### `v5-release-required-update`
+
+- **Before** (behavior): releaseWatch() required update
+- **After**: nothing to change
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A required update over unsaved work steps aside so it can be saved (#2594).
+
+### `v5-new-rules-report-only`
+
+- **Before** (behavior): codeatlas-ui check, lint and audit
+- **After**: pass --strict to fail on the new rules now; turn one off in ui-guard.config.json
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: New rules report findings and never fail a run until 6.0; in tests, `detect` and `detectCraft` run `covered-control`, `pane-gutter` and `frame` only when `only` names them (#2858).
+
+### `v5-check-true-errors`
+
+- **Before** (behavior): codeatlas-ui check
+- **After**: fix the value or the name it points at; pass --strict to fail on a wrong value now
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: `check` now reports a value a prop does not take (`<Button variant="primary">`) and a literal of the wrong kind, without failing the run until 6.0; literal text is no longer reported in an app with no translations (#2797).
+
+### `v5-migrate-needs-from`
+
+- **Before** (behavior): codeatlas-ui migrate without --from
+- **After**: add --from <the version your code was written for>
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: `migrate` stops without `--from`: bare, it rewrote a valid 5.x `gap={2}` (#2833).
+
+### `v5-plugin-hooks-bun`
+
+- **Before** (behavior): the Claude Code plugin
+- **After**: install Bun to keep its hooks
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The plugin's hooks run on Bun instead of a shell script (#2803).
+
+### `v5-date-separators`
+
+- **Before** (behavior): date and time fields
+- **After**: set the gap in your CSS on .ca-date__input if you want the wider one
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: The separators of a date or time field are as narrow as their marks (#2842).
+
+### `v5-sparkline-height`
+
+- **Before** (behavior): <Sparkline>
+- **After**: set a smaller height if the chart now reads too tall
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: A `Sparkline` fills its own height; it kept room for axis labels it never shows (#2803).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

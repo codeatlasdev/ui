@@ -61,7 +61,7 @@ Text you pass is escaped; the only way to write markup is `raw("<em>…</em>")`,
 
 Every image is lazy except the hero's, carries `width` and `height` when you give them (the box is reserved before it loads) and an empty `alt` unless you set one.
 
-Breadcrumbs, timeline, facts, section bands and the floating link live in their own entry, `@codeatlasdev/ui/static/sections`, so a landing page that needs none of them ships none. Pass breadcrumbs to a `hero` as markup: `hero({ title, image, breadcrumbs: raw(breadcrumbs({ items })) })`; over a `cover` image they read light unless you set a `tone`.
+Breadcrumbs, timeline, facts, section bands and the floating link live in their own entry, `@codeatlasdev/ui/static/sections`, so a landing page that needs none of them ships none. Pass breadcrumbs to a `hero` as markup, in its `breadcrumbs`, wrapped in `raw()`. Over a `cover` image they read light unless you set a `tone`.
 
 ```ts
 import { raw } from "@codeatlasdev/ui/static";
@@ -99,7 +99,7 @@ Put the text beside a picture with `.ca-mk-split`: a `<figure class="ca-mk-split
 
 ## Carousel
 
-`carousel({ label, slides: [{ id, label, body }], interval? })` writes every slide with the first visible and the rest `hidden`: with no script that is the whole feature. Both live in their own entry, `@codeatlasdev/ui/static/carousel`, so a site without a carousel does not ship its script. `enhanceCarousel()` makes it a WAI-ARIA carousel with tabs: a tablist of the slide names (Arrow, Home and End keys), inactive slides `inert`, swipe, and, when `interval` is set, a Pause/Play button that is the first control. It rotates only when `prefers-reduced-motion` is not `reduce`; hover or focus inside holds it, and once the user presses Pause it never restarts by itself. The words of the controls come from `pause`, `play` and `slideOf` (`"Slide {n} of {total}"`), in English by default.
+`carousel` takes `label`, `slides` and optional `interval`. It writes every slide, the first visible and the rest `hidden`. With no script that is the whole feature. Both live in their own entry, `@codeatlasdev/ui/static/carousel`, so a site without a carousel does not ship its script. `enhanceCarousel()` makes it a WAI-ARIA carousel with tabs: a tablist of the slide names (Arrow, Home and End keys), inactive slides `inert`, swipe, and, when `interval` is set, a Pause/Play button that is the first control. It rotates only when `prefers-reduced-motion` is not `reduce`; hover or focus inside holds it, and once the user presses Pause it never restarts by itself. The words of the controls come from `pause`, `play` and `slideOf` (`"Slide {n} of {total}"`), in English by default.
 
 ```ts
 import { carousel, enhanceCarousel } from "@codeatlasdev/ui/static/carousel";
@@ -114,7 +114,7 @@ carousel({
 });
 ```
 
-`variant: "hero"` makes it a full-width hero slider: put a `hero({ variant: "cover", image, … })` in each slide. The slides share one cell, so the carousel keeps the height of the tallest one and nothing below it moves when a slide changes; the next slide fades in over the last (`--ca-mk-carousel-fade`) and its cover image zooms in slowly (`--ca-mk-carousel-zoom`, 1.06). The Pause/Play button and the tabs sit over the slide's foot, and below 600px the tabs are dots that keep the slide name as their accessible name. With no script the first slide shows; under reduced motion it neither fades nor zooms, and it never rotates.
+`variant: "hero"` makes it a full-width hero slider: put a `cover` hero in each slide. The slides share one cell, so the carousel keeps the height of the tallest one and nothing below it moves when a slide changes; the next slide fades in over the last (`--ca-mk-carousel-fade`) and its cover image zooms in slowly (`--ca-mk-carousel-zoom`, 1.06). The Pause/Play button and the tabs sit over the slide's foot, and below 600px the tabs are dots that keep the slide name as their accessible name. With no script the first slide shows; under reduced motion it neither fades nor zooms, and it never rotates.
 
 ```ts
 carousel({
@@ -125,7 +125,7 @@ carousel({
 });
 ```
 
-`enhanceCarouselControls(root?, { previous?, next? })`, from its own entry `@codeatlasdev/ui/static/carousel-controls`, adds a Previous and a Next button around the tabs and an `n / total` counter after them. Call it after `enhanceCarousel()`: each button chooses the neighbouring tab, so the carousel's own rules hold (inactive slides `inert`, the live region, the pause), and the counter follows the rotation. The counter is hidden from assistive tech, since the tabs and the slide names already say it. The button names default to "Previous slide" and "Next slide". A carousel whose script never ran is left alone.
+`enhanceCarouselControls` comes from its own entry, `static/carousel-controls`. It adds Previous and Next around the tabs, and an `n / total` counter. Call it after `enhanceCarousel()`: each button chooses the neighbouring tab, so the carousel's own rules hold (inactive slides `inert`, the live region, the pause), and the counter follows the rotation. The counter is hidden from assistive tech, since the tabs and the slide names already say it. The button names default to "Previous slide" and "Next slide". A carousel whose script never ran is left alone.
 
 ```ts
 import { enhanceCarousel } from "@codeatlasdev/ui/static/carousel";
@@ -139,8 +139,8 @@ enhanceCarouselControls(document, { previous: "Anterior", next: "Próximo" });
 
 `siteHeader` writes a sticky header whose dropdowns and phone menu are native `<details>`. A group in `nav` (`{ label, items }`) is a dropdown; the items can carry a `description`.
 
-- **Phone.** One `<details>` wraps the `<nav>`: its `<summary>` is the menu button. Closed, the nav is `display: none` through `::details-content`, because `content-visibility: hidden` leaves the nested summaries in the layout tree. Open, it is a full-width panel under the bar, `max-height: calc(var(--ca-vh) - bar)` with `overflow-y: auto` and `overscroll-behavior: contain`, so nine links still scroll on a short landscape screen. Rows are `--ca-touch-target` (44px) tall and the panel keeps the bottom safe area.
-- **Desktop (900px and up).** The same element is always-visible navigation (`::details-content { display: contents }`, the button hidden), so a browser with scripts off shows it. A group is a dropdown panel.
+- **Phone.** One `<details>` wraps the `<nav>`: its `<summary>` is the menu button. Closed, the nav is `display: none` through `::details-content`, because `content-visibility: hidden` leaves the nested summaries in the layout tree. Open, it is a full-width panel under the bar, as tall as the rest of the screen. It has `overflow-y: auto` and `overscroll-behavior: contain`. So nine links still scroll on a short landscape screen. Rows are `--ca-touch-target` (44px) tall and the panel keeps the bottom safe area.
+- **Desktop (900px and up).** The same element is always-visible navigation: the CSS opens `::details-content` and hides the button. So a browser with scripts off shows it. A group is a dropdown panel.
 - **`menu: "fullscreen"`.** On a phone the open menu covers the screen under the bar in a dark ink, with the bar itself dark while it is open, and its rows are 64px tall in a larger type; the current page is underlined. Desktop is unchanged.
 - **Groups** share one `name` (`id`, default `ca-mk-nav`), so opening one closes the other. Give each header on a page its own `id`.
 
@@ -169,7 +169,7 @@ The video player URL is `youtube-nocookie.com` (or `player.vimeo.com` with `dnt=
 
 Classes are `ca-mk-*`; see `docs/css-api.md`. They are the stable parts of `styles/static.css` in `parts.json`, with its variables and `data-*` hooks (`data-variant`, `data-tone`, …): `list_parts static` (MCP) lists them, and `codeatlas-ui workarounds` accepts a rule on any of them. Tokens the blocks read: `--ca-mk-max` (content width, 72rem), `--ca-mk-gap` (grid gap), `--ca-mk-hero-min-h`, `--ca-mk-nav-h` (header bar) and `--ca-mk-video-ratio` (set by `videoFacade({ ratio })`), over the usual surface, text, outline and brand tokens, so a preset re-themes everything. Under reduced motion nothing here moves.
 
-Add `ca-mk-reveal` to the `class` of any block (`cardGrid({ items, class: "ca-mk-reveal" })`) and it fades and rises as it scrolls into view. It is CSS only (`animation-timeline: view()`): in a browser without scroll-driven animations, under reduced motion and in print the block simply shows, and a block already on screen when the page loads is not hidden. `--ca-mk-reveal-shift` (24px) sets how far it rises and `--ca-mk-reveal-range` (60%) how much of its entry the animation takes. A page without the blocks imports `styles/static-reveal.css` alone. Forms are in [Static forms](/docs/inputs/static-form/).
+Add `ca-mk-reveal` to the `class` of any block, such as the `class` option of `cardGrid`. It then fades and rises as it scrolls into view. It is CSS only (`animation-timeline: view()`): in a browser without scroll-driven animations, under reduced motion and in print the block simply shows, and a block already on screen when the page loads is not hidden. `--ca-mk-reveal-shift` (24px) sets how far it rises and `--ca-mk-reveal-range` (60%) how much of its entry the animation takes. A page without the blocks imports `styles/static-reveal.css` alone. Forms are in [Static forms](/docs/inputs/static-form/).
 
 <Props for="none" title="Header options" rows={[
   { name: "brand", type: "{ name, href?, logo? }", description: "The mark. A logo is an image named after the brand, or an inline SVG through `raw()` (your own trusted markup): it follows the text colour with `fill=\"currentColor\"` (the inverse of an overlay header, the dark of a fullscreen menu) and the link takes the brand name." },

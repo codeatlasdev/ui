@@ -11,10 +11,15 @@ export const stopped = (r: RouteReport) =>
 			: `could not be audited: ${r.incomplete}`
 		: `could not render: ${r.reason ?? "unknown"}`;
 
-/** 0 clean, 2 findings, 1 a route did not render or could not be audited (the audit is incomplete, whatever else it found). Against a baseline only the new findings count. */
-export function exitCodeOf(report: AuditReport): 0 | 1 | 2 {
+/**
+ * 0 clean, 2 findings, 1 a route did not render or could not be audited (the audit is incomplete, whatever else it
+ * found). Against a baseline only the new findings count. A rule of `later` is reported and never fails the run.
+ */
+export function exitCodeOf(report: AuditReport, later?: ReadonlySet<string>): 0 | 1 | 2 {
 	if (report.routes.some((r) => stopped(r))) return 1;
-	return report.findings.some((f) => (report.baseline ? f.new === true : true)) ? 2 : 0;
+	return report.findings.some((f) => !later?.has(f.rule) && (!report.baseline || f.new === true))
+		? 2
+		: 0;
 }
 
 export const label = (r: { route: string; state?: string }) =>

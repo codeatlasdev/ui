@@ -30,7 +30,7 @@
           Ship the quarter, not the spreadsheet
         </button>
       </h3>
-      <p class="shine__hint">Move the pointer, or focus the heading and use the arrow keys.</p>
+      <p class="shine__hint">Drag or hover across the heading. Arrow keys work too.</p>
     </div>
   {/snippet}
 </MotionStage>
@@ -42,6 +42,7 @@
     all: unset;
     display: block;
     cursor: pointer;
+    touch-action: pan-y;
     font-family: var(--ca-font-display);
     font-size: var(--ca-font-size-h2);
     font-weight: var(--ca-font-weight-heading);

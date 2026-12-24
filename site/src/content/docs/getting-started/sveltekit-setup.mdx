@@ -24,13 +24,13 @@ For each file below, `init` creates it when it is missing, or patches it when it
 | `src/routes/+layout.svelte` | the stylesheet import, `colorScheme.init()` in `onMount`, a default `<Seo>` (title from `m.appTitle`, canonical from `page.url`), and `<OverlayHistory />` only when the app already imports a `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `MobilePane`, `CommandPalette`, `Lightbox` or `MasterDetail` (otherwise a note says how to add it later) | adds only what is missing; an existing `<Seo>` is kept |
 
 That layout `<Seo>` is a placeholder, not a default a page overrides. Each `<Seo>` writes its own tags into `<head>`; only the `<title>` is replaced by the page's (the last one rendered wins). The `description`, `canonical`, `og:*` and `twitter:*` tags of the layout and of a page that has its own `<Seo>` would both be in the document. Delete the layout `<Seo>` as soon as the pages carry theirs, or keep it and give the pages no `<Seo>` of their own (see [SEO](/docs/getting-started/seo/#the-seo-component)).
-| `src/app.html` | the viewport meta with `viewport-fit=cover, interactive-widget=resizes-content` | rewrites only the viewport meta; reports `manual` when there is none |
+| `src/app.html` | the viewport meta with `viewport-fit=cover` and `interactive-widget=resizes-content` | rewrites only the viewport meta; reports `manual` when there is none |
 | `tsconfig.json` | see [a bare app](#a-bare-app-files-init-creates); with `@sveltejs/adapter-static`, the adapter output folder in `exclude` | adds only what is missing |
 | `src/routes/+layout.ts` | only with `@sveltejs/adapter-static`: `export const prerender = true;` | adds the line when missing |
 
 The service worker, manifest, `robots.txt`, `sitemap.xml` and offline page are [opt-in (`--with pwa`)](#pwa-and-seo---with-pwa). With `@sveltejs/adapter-static`, see [static deploys](#static-deploys-with-sveltejsadapter-static).
 
-`caErrorPlugin({ scaffold: true, theme })` then creates `src/routes/+error.svelte` and `src/error.html` the first time Vite runs (dev or build), and never overwrites them. `src/error.html` takes its colors, default scheme and preset from the `theme` you pass (the same object as `caThemePlugin`), carries the theme init script in `<head>`, and has no inline handler or `javascript:` URL, so it works under a strict CSP. Its copy and `lang` follow `locale` (`caErrorPlugin({ scaffold: true, theme, locale: "pt-BR" })`; default `en`, with a build warning until you set it). The result is the setup below, which you can also write by hand.
+`caErrorPlugin` with `scaffold: true` then creates `src/routes/+error.svelte` and `src/error.html` the first time Vite runs (dev or build), and never overwrites them. `src/error.html` takes its colors, default scheme and preset from the `theme` you pass (the same object as `caThemePlugin`), carries the theme init script in `<head>`, and has no inline handler or `javascript:` URL, so it works under a strict CSP. Its copy and `lang` follow `locale` (set `locale: "pt-BR"`; default `en`, with a build warning until you set it). The result is the setup below, which you can also write by hand.
 
 ## Full setup
 
@@ -170,8 +170,8 @@ If the files exist, `init` patches them as before (a diff without `--write`). Fo
 | 3 | `4` | `^6` |
 | 2 (`^2.12`) | `3` | `^5.3.3 \|\| ^6` |
 
-Links to routes that do not exist yet (a landing page's `/sign-in`) make the prerender fail with a 404 `linked from /`. Create the routes, or set `prerender: { handleHttpError: "warn" }` (in `sveltekit({ ... })` on Kit 3, under `kit` in `svelte.config.js` on Kit 2).
+Links to routes that do not exist yet (a landing page's `/sign-in`) make the prerender fail with a 404 `linked from /`. Create the routes, or set `handleHttpError: "warn"` under `prerender` (in `sveltekit({ ... })` on Kit 3, under `kit` in `svelte.config.js` on Kit 2).
 
 ## PWA and SEO: `--with pwa`
 
-`bunx @codeatlasdev/ui init --write --with pwa` adds the manifest, the service worker, the offline page, `robots.txt` and the sitemap, on a new app or one `init` already set up. What it writes and what the app still provides (icons, a public origin): [PWA](/docs/getting-started/pwa/#set-up-with-init).
+`init --write --with pwa` adds the manifest, service worker, offline page, `robots.txt` and sitemap. It works on a new or existing app. What it writes and what the app still provides (icons, a public origin): [PWA](/docs/getting-started/pwa/#set-up-with-init).

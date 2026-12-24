@@ -33,7 +33,7 @@ Without a visible `label`, always pass `aria-label` (or `aria-labelledby`) so th
 
 ## Geometry and colours from the theme
 
-Set the look once in the theme, no selector against `.ca-switch*` needed. The thumb travels `track-width - thumb - 2 * (padding + border)`, so it stays flush at both ends in both states for any size:
+Set the look once in the theme, no selector against `.ca-switch*` needed. The thumb travels the track width minus the thumb, padding and border. So it stays flush at both ends, in both states, at any size:
 
 ```ts
 defineTheme({

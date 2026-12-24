@@ -35,6 +35,8 @@
 	}
 	.meta {
 		flex: 0 0 11rem;
+		max-inline-size: 100%;
+		overflow-wrap: anywhere;
 		font-family: var(--ca-font-mono);
 		font-size: var(--ca-font-size-micro);
 		color: var(--ca-text-hint);

@@ -1,0 +1,97 @@
+---
+title: Landmarks, announcements and hit areas
+description: Hidden text, hit areas, the skip link, one main landmark and spoken messages.
+keywords: ["skip link", "landmark", "screen reader only", "sr-only", "announce", "hit area", "target size"]
+group: Guides
+order: 91
+---
+## Visually hidden text
+
+`.ca-sr-only` hides an element visually and keeps it in the accessibility tree: a 1px clipped box, absolutely positioned so it never affects layout. Use it for text only assistive tech needs: a table `<caption>`, a label for a control the design leaves unlabeled, an extra "(required)" cue.
+
+```svelte
+<table>
+  <caption class="ca-sr-only">Invoices, newest first</caption>
+  …
+</table>
+```
+
+Do not use `display: none`, `visibility: hidden`, `hidden` or `aria-hidden` for this: they remove the element from the accessibility tree.
+
+`.ca-sr-only--focusable` is for elements that must appear on focus: skip links, or a "jump to results" shortcut. It stays hidden until it, or something inside it, is focused. Then it returns to normal flow and your own styles decide how it looks.
+
+```svelte
+<a class="ca-sr-only ca-sr-only--focusable" href="#results">Skip to results</a>
+```
+
+Both live in the `ca.utilities` layer, so they are available wherever `global.css` or `core.css` is imported. The kit itself uses the class for the dialog and search titles, the required cue on `Select` and the month heading of the date pickers.
+
+## Hit area for your own links and buttons
+
+The kit's controls already meet the target sizes. For a small link or button of your own, add `.ca-hit`. Examples are an inline "Edit", a count that opens a list, or a link in a table cell.
+
+`.ca-hit` adds an invisible hit area centred on the element:
+
+- at least 24 by 24 px with a mouse (`--ca-target-min`, WCAG 2.5.8);
+- 44 by 44 px on touch (`--ca-touch-target`).
+
+The element keeps its size and the layout does not move. The `target-size` audit counts the larger area.
+
+```svelte
+<a class="ca-hit" href="/orders/42">Edit</a>
+```
+
+The class draws on `::after` and sets `position: relative`, so do not use it on an element that already draws its own `::after`. Keep 8 px or more between two such targets, so the areas do not overlap.
+
+## Skip link and landmarks
+
+`SkipLink` is the first tab stop of every page shell. It is hidden until focused, then jumps to `#main` and moves focus there (`tabindex="-1"`, no focus ring on the container).
+
+| Shell | Who owns `#main` |
+|---|---|
+| `DocsShell`, `AuthLayout` | The shell: its own `<main id="main" tabindex="-1">`. |
+| `AppShellLayout` | `<main id="main" tabindex="-1" class="ca-shell__content">`, the page landmark, so there is nothing to add. Pass `mainId={null}` when your page renders `<main id="main" tabindex="-1">` yourself: the content region becomes a plain `div`, never a second landmark. |
+| `PageShell`, `PageFrame` | Nobody: they never render `<main>`, so on their own axe reports `landmark-one-main`. Inside `AppShellLayout` the shell supplies it; on a standalone page wrap them in your own `<main id="main" tabindex="-1">` with a `SkipLink` before it. |
+
+In development, `PageShell` and `PageFrame` warn once in the console when they mount with no `<main>` or `[role=main]` around them or in the document. The warning starts `[ca-ui] <PageShell>`. It stays silent inside `AppShellLayout`, `AuthLayout`, `DocsShell` or your own `<main>`, and in production builds.
+
+Never put a second `id="main"` or a second `<main>` on a page. When a shell is embedded in a page that already has a skip link (a framed demo, a preview), pass `skipLink={false}` to `AppShellLayout`.
+
+```svelte
+<AppShellLayout {modules} {pathname}>
+  <!-- the shell renders <main id="main">; render your own <main> only with mainId={null} -->
+  <PageShell title="Users">…</PageShell>
+</AppShellLayout>
+```
+
+A single-page app has no shell to supply the landmark. Render it yourself, with the skip link first:
+
+```svelte
+<SkipLink />
+<main id="main" tabindex="-1">
+  <PageShell title="Pipeline">…</PageShell>
+</main>
+```
+
+Do not reach for `AppShellLayout` just to get a `<main>`: with one module it draws a one-icon rail, a mobile header and a bottom bar. See the [Standalone page](/docs/getting-started/recipes/#standalone-page) recipe.
+
+## Announcements
+
+`announce(message, politeness)` speaks a message through one shared, lazily created live region (a polite `role="status"` and an assertive `role="alert"` pair appended to `<body>`). Several components talking through separate regions step on each other; one region keeps messages ordered.
+
+```ts
+import { announce } from "@codeatlasdev/ui";
+
+announce("3 results");                 // polite (default)
+announce("Payment failed", "assertive");
+```
+
+In SvelteKit, mount `RouteAnnouncer` once in the root layout to announce client-side navigations (the new `document.title`, or the page `<h1>`):
+
+```svelte
+<script>
+  import { RouteAnnouncer } from "@codeatlasdev/ui/kit";
+</script>
+
+<RouteAnnouncer />
+```

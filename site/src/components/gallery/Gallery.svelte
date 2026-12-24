@@ -77,7 +77,8 @@
 	$effect(() => {
 		if (!end || !byItself) return;
 		void g.cards.length;
-		const io = new IntersectionObserver(([e]) => e?.isIntersecting && g.more(), { rootMargin: "600px" });
+		// Not one already above the window: a jump to the list of components would put cards in front of it.
+		const io = new IntersectionObserver(([e]) => e?.isIntersecting && e.boundingClientRect.bottom > 0 && g.more(), { rootMargin: "600px" });
 		io.observe(end);
 		return () => io.disconnect();
 	});
@@ -90,13 +91,7 @@
 <!-- Closing the filter sheet goes back one history entry, and that entry has the address from before the filter. -->
 <svelte:window onpopstate={syncUrl} />
 <div class="gx" data-density={density}>
-	<header class="gx__head">
-		<h2 class="gx__h1">Demos and whole screens</h2>
-		<p class="gx__lead">
-			{start.total - start.pages} demos and {start.pages} whole screens. Open one to resize it and copy its code, or
-			add several to a list for your AI.
-		</p>
-	</header>
+	<h2 class="ca-sr-only">Demos and whole screens</h2>
 
 	<div class="gx__bar">
 		<div class="gx__search">
@@ -201,23 +196,6 @@
 		--gx-stage-h: 15rem;
 		--gx-chart-h: 11rem;
 	}
-	.gx__head {
-		display: grid;
-		gap: var(--ca-space-2);
-	}
-	.gx__head > * { max-width: 52rem; }
-	.gx__h1 {
-		margin: 0;
-		font-size: var(--ca-font-size-h4);
-		line-height: var(--ca-line-height-tight);
-		text-wrap: balance;
-	}
-	.gx__lead {
-		margin: 0;
-		color: var(--ca-text-secondary);
-		text-wrap: pretty;
-	}
-
 	/* One bar: search grows, the rest keeps its size. Sticks under the site header while the grid scrolls. */
 	.gx__bar {
 		position: sticky;

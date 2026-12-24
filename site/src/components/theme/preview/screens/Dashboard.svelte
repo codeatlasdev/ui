@@ -2,14 +2,17 @@
   import {
     Button, Card, Heading, KpiCard, KpiGrid, SegmentedControl, SimpleTable, StatusChip, UserCell,
   } from '@codeatlasdev/ui';
-  import { BarChart, PieChart } from '@codeatlasdev/ui/charts';
+  import { BarChart, LineChart, PieChart, Sparkline } from '@codeatlasdev/ui/charts';
   import { Activity, Plus, TrendingUp, UserPlus, Users } from '@lucide/svelte';
 
   interface Props {
     /** Changes when the theme's colours do: a chart is a canvas and only reads them when drawn. */
     paint: string;
+    /** Of the direction the theme came from. */
+    hero?: 'block' | 'type' | 'chart';
+    chart?: 'bar' | 'line' | 'area';
   }
-  let { paint }: Props = $props();
+  let { paint, hero = 'block', chart = 'bar' }: Props = $props();
 
   const months = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const revenue = [42, 51, 58, 63, 72, 80, 88, 95, 112];
@@ -45,10 +48,13 @@
     </Button>
   </header>
 
-  <div class="ts-dash__hero">
+  <div class={['ts-dash__hero', `ts-dash__hero--${hero}`]}>
     <p class="ts-dash__label">Revenue in December</p>
     <p class="ts-dash__value">$112,400</p>
     <p class="ts-dash__label">Up 18.4% on November</p>
+    {#if hero === 'chart'}
+      {#key paint}<Sparkline label="Revenue since April" data={revenue} height="3rem" />{/key}
+    {/if}
   </div>
 
   <div class="ts-dash__bars">
@@ -57,12 +63,17 @@
         <SegmentedControl aria-label="Months shown" size="sm" items={ranges} bind:value={range} />
       {/snippet}
       {#key paint}
-        <BarChart label="Orders by month"
-          series={[{ name: 'Revenue', data: revenue.slice(-range) }, { name: 'Expenses', data: expenses.slice(-range) }]}
-          categories={months.slice(-range)}
-          valueFormatter={fmt}
-          height="clamp(8.5rem, 30cqi, 15rem)"
-        />
+        {@const data = {
+          series: [{ name: 'Revenue', data: revenue.slice(-range) }, { name: 'Expenses', data: expenses.slice(-range) }],
+          categories: months.slice(-range),
+          valueFormatter: fmt,
+          height: 'clamp(8.5rem, 30cqi, 15rem)',
+        }}
+        {#if chart === 'bar'}
+          <BarChart label="Cash flow by month" {...data} />
+        {:else}
+          <LineChart label="Cash flow by month" area={chart === 'area'} {...data} />
+        {/if}
       {/key}
     </Card>
   </div>
@@ -126,6 +137,11 @@
     background: var(--ca-brand-fill);
     color: var(--ca-brand-contrast);
   }
+  /* The number as the headline, on the page itself. */
+  .ts-dash__hero--type { padding-inline: 0; background: none; color: var(--ca-text-primary); }
+  .ts-dash__hero--type .ts-dash__value { color: var(--ca-brand-text); font-size: calc(var(--ca-font-size-h1) * 1.5); }
+  /* The number over its own curve, on a card. */
+  .ts-dash__hero--chart { background: var(--ca-surface-raised); color: var(--ca-text-primary); box-shadow: var(--ca-shadow-sm); }
   .ts-dash__label { margin: 0; font-size: var(--ca-font-size-body2); }
   .ts-dash__value {
     margin: 0;

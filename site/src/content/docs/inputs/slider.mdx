@@ -29,7 +29,7 @@ import FieldSrc from "~/demos/inputs/slider/Field.svelte?raw";
 <Slider bind:values={range} />
 ```
 
-`value` and `values` are independent: bind one or the other. `label` draws a name above the track (`hideLabel` keeps it for assistive tech only), `showValue` writes the value, `format` words it on screen and as `aria-valuetext`, and `description` adds a help line. Use [SliderField](/docs/inputs/slider/#sliderfield) when you want an editable number. Arrow keys move by `step`, Home and End jump to the bounds.
+`value` and `values` are independent: bind one or the other. `label` names the thumb, and `hideLabel={false}` also draws it above the track, `showValue` writes the value, `format` words it on screen and as `aria-valuetext`, and `description` adds a help line. Use [SliderField](/docs/inputs/slider/#sliderfield) when you want an editable number. Arrow keys move by `step`, Home and End jump to the bounds.
 
 <Demo title="Range" description="Bind a [min, max] tuple to values for two thumbs." src={RangeSrc}><Range client:visible /></Demo>
 <Demo title="Step and disabled" description="step={10} snaps to increments of 10." src={StepDisabledSrc}><StepDisabled client:visible /></Demo>
@@ -41,7 +41,7 @@ import FieldSrc from "~/demos/inputs/slider/Field.svelte?raw";
   { name: "max", type: "number", default: "100", description: "Maximum value." },
   { name: "step", type: "number", default: "1", description: "Step increment." },
   { name: "label", type: "string", description: "Visible label and name of the thumb. Without it a thumb is announced as \"Value 40\". A range appends \"minimum\" and \"maximum\"." },
-  { name: "hideLabel", type: "boolean", default: "false", description: "Keeps label for assistive technology only." },
+  { name: "hideLabel", type: "boolean", default: "true", description: "Keeps label for assistive technology only." },
   { name: "showValue", type: "boolean", default: "false", description: "Writes the value beside the label." },
   { name: "format", type: "(value: number) => string", description: "Words a value, on screen and as aria-valuetext." },
   { name: "description", type: "string", description: "Help line under the track." },

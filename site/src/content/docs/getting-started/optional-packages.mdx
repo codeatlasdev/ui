@@ -21,6 +21,6 @@ The core bundle stays small. Heavy features are separate entry points with optio
 | Brand icons (`caBrandPlugin`) | `@codeatlasdev/ui/vite` | `@resvg/resvg-js` and `png-to-ico` |
 | `migrate` command | `bunx @codeatlasdev/ui migrate --from <major> --to <major>` | `typescript` (resolved from the project; without it the command prints the install hint and exits 1) |
 
-An import of one of these entries without its peer stops the build at the import, with the peer's name and `bun add <peer>` (`caThemePlugin`, and `caUI` in Astro, check it when Vite resolves the import), instead of `MISSING_EXPORT ... __vite-optional-peer-dep`. `codeatlas-ui doctor` and `codeatlas-ui check` report the same import, with `file:line`, before you build.
+Importing one of these entries without its peer stops the build, with the peer's name and `bun add <peer>`. `caThemePlugin` (`caUI` in Astro) checks it when Vite resolves the import. You do not get a `MISSING_EXPORT` error. `codeatlas-ui doctor` and `codeatlas-ui check` report the same import, with `file:line`, before you build.
 
-`@sveltejs/kit` and `astro` are optional peers too: install the one your app uses. Icons are `@lucide/svelte` components. The package depends on it for its own icons, but Bun's isolated linker (and pnpm) do not expose a dependency's dependency to your app, so `import { ArrowRight } from "@lucide/svelte"` fails until you run `bun add @lucide/svelte` yourself.
+`@sveltejs/kit` and `astro` are optional peers too: install the one your app uses. Icons are `@lucide/svelte` components. The package depends on it for its own icons. Bun's isolated linker and pnpm do not expose that to your app. So importing from `@lucide/svelte` fails until you run `bun add @lucide/svelte`.

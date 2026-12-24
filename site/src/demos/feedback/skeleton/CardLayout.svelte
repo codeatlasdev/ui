@@ -1,14 +1,22 @@
 <script lang="ts">
-  import { Skeleton, Card, Stack, Flex } from '@codeatlasdev/ui';
+  import { Card, Flex, Skeleton, Stack } from '@codeatlasdev/ui';
 </script>
 
-<Card p="5" full>
-  <Flex gap="4" align="start">
-    <Skeleton variant="circular" width="48px" height="48px" />
-    <Stack gap="2">
-      <Skeleton height="16px" width="40%" />
-      <Skeleton height="13px" width="70%" />
-      <Skeleton height="13px" width="55%" />
-    </Stack>
-  </Flex>
-</Card>
+<Stack gap="3">
+  {#each [0, 1, 2] as row (row)}
+    <Card p="4" full>
+      <Flex gap="4" align="start">
+        <Skeleton variant="circular" width="48px" height="48px" />
+        <div class="lines">
+          <Skeleton height="16px" width="40%" />
+          <Skeleton height="13px" width="90%" />
+          <Skeleton height="13px" width="65%" />
+        </div>
+      </Flex>
+    </Card>
+  {/each}
+</Stack>
+
+<style>
+  .lines { display: grid; flex: 1; gap: var(--ca-space-2); }
+</style>

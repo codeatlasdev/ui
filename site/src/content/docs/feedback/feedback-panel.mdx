@@ -23,7 +23,7 @@ It lives in `@codeatlasdev/ui/feedback`. `transport` receives one `FeedbackRepor
 
 ## The screenshot
 
-`html-to-image` draws the page, and it is an **optional peer**: install it (`bun add html-to-image`) to get screenshots, or pass your own import with `htmlToImage: () => import("html-to-image")`. Without it the panel says a screenshot is not available and the report goes without one, with no error.
+`html-to-image` draws the page, and it is an **optional peer**. Install it (`bun add html-to-image`) to get screenshots. Or pass your own import with an `htmlToImage` function. Without it the panel says a screenshot is not available and the report goes without one, with no error.
 
 - **The panel is not in the picture.** Anything inside an element with `data-ca-feedback-exclude` is left out (the panel and `HelpOffer` carry it); `exclude` changes the selector.
 - **Fields are pixelated.** Passwords and every text-like `input`, `textarea`, `select` and editable region, plus any element with `data-ca-mask` or matching `maskSelector`. Text in the page that holds PII (an e-mail, a CPF, a card number) is pixelated line by line.

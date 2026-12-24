@@ -7,7 +7,7 @@ Spec:
 - Rail label `Rail<br />52px` over 4 icon blocks, the second marked `'rail-icon--active': i === 1`
 - Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `'panel-item--active': i === 0`
 - Main area labelled Main content with a top bar and 3 content blocks, one `content-block--short`
-- Diagram size is `height: 280px` and `width: 100%`
+- Diagram size is `height: 22rem` and `width: 100%`
 Tags: app-shell, anatomy, rail, panel, layout, diagram
 Needs: @codeatlasdev/ui@5.2.0
 Components: none
@@ -41,7 +41,7 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy
 
 <style>
   .shell-diagram {
-    --shell-diagram-height: 280px;
+    --shell-diagram-height: 22rem;
     display: flex;
     width: 100%;
     height: var(--shell-diagram-height);
@@ -104,6 +104,6 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy
   .content-block--short { --content-block-short-height: 32px; height: var(--content-block-short-height); width: 60%; }
 
   @media (max-width: 599.98px) {
-    .shell-panel { display: none; }
+    .shell-panel { --shell-panel-width: 7.5rem; }
   }
 </style>

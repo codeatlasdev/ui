@@ -44,7 +44,7 @@ Without `src`, or when the image fails to load, the avatar shows initials derive
 
 ## Tokens
 
-`tone="neutral"` suits a dense list where coloured discs compete with the content. Otherwise set `--ca-avatar-fallback-{bg,color,size,weight}` (default: the name palette, 36% of the size, semibold) or, for one named size, `--ca-avatar-{xs,sm,md,lg,xl}-fallback-{size,weight}`, which wins.
+`tone="neutral"` suits a dense list where coloured discs compete with the content. Otherwise set the `--ca-avatar-fallback-*` variables: `bg`, `color`, `size` and `weight`. The defaults are the name palette, 36% of the size and semibold. For one named size, `--ca-avatar-<size>-fallback-*` wins (`size` and `weight`).
 
 <Props rows={[
   { name: "src", type: "string", default: "undefined", description: "Image URL, rendered as a real `<img>`. The fallback shows beneath it while it loads and when it fails." },

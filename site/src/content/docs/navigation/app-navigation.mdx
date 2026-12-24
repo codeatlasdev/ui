@@ -69,7 +69,7 @@ Override per link or per region. The nearest ancestor wins, so the AppShell rail
 {@render children()}
 ```
 
-- `NavigationProgress` draws a thin bar while `navigating.to` is set. It appears after `delay` ms (120 by default), so a navigation that finishes first, including every preloaded one, shows nothing. While visible it sets `data-ca-navigating` on `<html>`, so you can dim or disable UI during the wait: `html[data-ca-navigating] main { opacity: .7 }`.
+- `NavigationProgress` draws a thin bar while `navigating.to` is set. It appears after `delay` ms (120 by default), so a navigation that finishes first, including every preloaded one, shows nothing. While visible it sets `data-ca-navigating` on `<html>`. Use it to dim or disable UI during the wait, for example to fade `main`.
 - `RouteAnnouncer` announces the new `document.title` (or the page `<h1>`) to screen readers after each client-side navigation. See [Accessibility](/docs/getting-started/accessibility/).
 - Keep the AppShell on application routes only, in a route group such as `src/routes/(app)/+layout.svelte`. Marketing routes keep the root layout and the progress bar, without the shell.
 

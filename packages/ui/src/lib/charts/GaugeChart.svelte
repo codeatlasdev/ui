@@ -3,6 +3,7 @@
 	import type { ComponentProps } from "svelte";
 	import type { EChartsOption } from "echarts";
 	import ChartCanvas from "./ChartCanvas.svelte";
+	import { gaugeLayout } from "./gauge-layout.js";
 	import { chartPalette } from "./palette.js";
 	import { withChartTheme } from "./theme.js";
 	import { useChartScope } from "./tokens.js";
@@ -48,9 +49,28 @@
 	// Tokens come from the theme island this chart sits in (the page when there is none).
 	const scope = useChartScope();
 
+	// The box decides the sizes. Before it is measured (the server, a test) a box of the given height stands for it.
+	let box = $state.raw<{ width: number; height: number } | null>(null);
+	function measure(node: HTMLElement) {
+		const read = () => {
+			const { clientWidth: width, clientHeight: tall } = node;
+			if (width && tall && (width !== box?.width || tall !== box.height)) box = { width, height: tall };
+		};
+		read();
+		const observer = new ResizeObserver(read);
+		observer.observe(node);
+		return () => observer.disconnect();
+	}
+
 	const option = $derived.by<EChartsOption>(() => {
 		const t = chartTokens(scope.el);
 		const fmt = formatter ?? ((v: number) => `${v}%`);
+		const tall = box?.height ?? (Number.parseFloat(height) || 280);
+		const at = gaugeLayout(box?.width ?? tall * 1.3, tall, {
+			ring: variant === "ring",
+			chars: Math.max(fmt(value).length, fmt(max).length),
+			label: !!label,
+		});
 
 		const seriesBase = {
 			type: "gauge" as const,
@@ -59,6 +79,8 @@
 			data: [{ value, name: label ?? "" }],
 			animationDuration: 1200,
 			animationEasing: "cubicOut" as const,
+			center: ["50%", at.cy],
+			radius: at.radius,
 			axisTick: { show: false },
 			splitLine: { show: false },
 			axisLabel: { show: false },
@@ -69,10 +91,21 @@
 			formatter: (v: number) => fmt(v),
 			fontFamily: t.fontSans,
 			color: t.textPrimary,
+			fontSize: at.valueSize,
+			fontWeight: "bold" as const,
+			offsetCenter: [0, at.valueY],
 		};
 
 		// Under the value, never over the needle or its hub.
-		const title = { show: !!label, fontFamily: t.fontSans, color: t.textSecondary, fontSize: 12 };
+		const title = {
+			show: !!label,
+			fontFamily: t.fontSans,
+			color: t.textSecondary,
+			fontSize: at.labelSize,
+			width: at.labelWidth,
+			overflow: "truncate" as const,
+			offsetCenter: [0, at.labelY],
+		};
 
 		if (variant === "ring") {
 			const share = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
@@ -83,19 +116,18 @@
 						...seriesBase,
 						startAngle: 90,
 						endAngle: -270,
-						radius: "80%",
 						pointer: { show: false },
 						axisLine: {
 							lineStyle: {
-								width: 8,
+								width: at.track,
 								color: [
 									[share, chartPalette(scope.el)[0]],
 									[1, t.outlineSubtle],
 								],
 							},
 						},
-						detail: { ...detail, fontSize: 36, fontWeight: "bold", offsetCenter: [0, label ? "-8%" : 0] },
-						title: { ...title, offsetCenter: [0, "26%"] },
+						detail,
+						title,
 					},
 				],
 			}, scope.el);
@@ -108,20 +140,20 @@
 					...seriesBase,
 					startAngle: 200,
 					endAngle: -20,
-					pointer: { width: 5, length: "58%", itemStyle: { color: t.textPrimary } },
-					anchor: { show: true, size: 12, itemStyle: { color: t.textPrimary, borderWidth: 0 } },
+					pointer: { show: at.needle, width: 5, length: "58%", itemStyle: { color: t.textPrimary } },
+					anchor: { show: at.needle, size: 12, itemStyle: { color: t.textPrimary, borderWidth: 0 } },
 					axisLine: {
 						lineStyle: {
-							width: 18,
+							width: at.track,
 							color: zones.map((z) => [z.until, resolveZoneColor(z.color, t)]),
 						},
 					},
-					detail: { ...detail, fontSize: 28, fontWeight: "bold", offsetCenter: [0, "60%"] },
-					title: { ...title, offsetCenter: [0, "92%"] },
+					detail,
+					title,
 				},
 			],
 		}, scope.el);
 	});
 </script>
 
-<ChartCanvas readable {...rest} {label} animate={animate && animated} {option} {height} class={className} />
+<ChartCanvas readable {...rest} {label} animate={animate && animated} {option} {height} class={className} {@attach measure} />

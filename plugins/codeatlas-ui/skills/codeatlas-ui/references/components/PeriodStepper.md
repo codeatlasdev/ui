@@ -13,7 +13,7 @@ PeriodStepper: previous, the period, next. One day, week, month or year at a tim
 | `value?` | `CalendarDate` |  | `bind:` A day in the shown period (its first day after a step). Today when empty. Bindable. |
 | `minValue?` | `DateValue` |  | No step or pick to a period that ends before this day. |
 | `maxValue?` | `DateValue` |  | No step or pick to a period that starts after this day. |
-| `locale?` | `string` |  | Language of the label and the first day of the week. Default: the app's. |
+| `locale?` | `string` |  | Language of the label and the first day of the week. Default: the app's, `pt-BR` while it chose none. |
 | `onchange?` | `(value: CalendarDate) => void` |  |  |
 | `class?` | `string` | `''` |  |
 

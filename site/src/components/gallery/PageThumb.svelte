@@ -12,9 +12,11 @@
 	// The build takes the pictures (scripts/page-shots.ts). They were live pages in iframes: each one loaded and ran a
 	// whole app to fill a thumbnail, and a phone ran out of memory (#2769). `astro dev` has no pictures and keeps those.
 	const live = import.meta.env.DEV;
+	// Their words stand in the middle of the screen: a card that keeps only the top of the picture showed none.
+	const CENTRED = /\/error\/(404|500)\//;
 </script>
 
-<div class="thumb" aria-hidden={alt ? undefined : "true"} style="--thumb-desk-width:{box.width}px;--thumb-desk-height:{box.height}px{phone ? `;--thumb-phone-width:${phone.width}px;--thumb-phone-height:${phone.height}px` : ''}" data-auto={phone ? "" : undefined}>
+<div class="thumb" aria-hidden={alt ? undefined : "true"} style="--thumb-desk-width:{box.width}px;--thumb-desk-height:{box.height}px{phone ? `;--thumb-phone-width:${phone.width}px;--thumb-phone-height:${phone.height}px` : ''}" data-auto={phone ? "" : undefined} data-centred={CENTRED.test(route) ? "" : undefined}>
 	{#each SCHEMES as scheme (scheme)}
 		{#if live}
 			<iframe class="thumb__page thumb__page--{scheme}" src={stageUrl(route, { scheme })} title={alt} loading="lazy" tabindex="-1" inert></iframe>
@@ -47,6 +49,9 @@
 		height: 100%;
 		object-fit: cover;
 		object-position: top left;
+	}
+	.thumb[data-centred] .thumb__shot {
+		object-position: center;
 	}
 	/* The one that is not shown is not downloaded: a lazy image or frame with no box never loads. */
 	:global(:root.dark) .thumb__shot--light,

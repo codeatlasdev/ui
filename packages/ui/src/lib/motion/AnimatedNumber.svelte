@@ -56,7 +56,7 @@
 </script>
 
 <span {...rest} class="ca-animated-number {className}" {@attach liveFlash(() => flash ? value : undefined)}>
-  {#if tween !== null}<span aria-hidden="true">{write(tween, false)}</span><span class="ca-sr-only">{shown}</span>{:else}{shown}{/if}
+  {#if tween != null}<span aria-hidden="true">{write(tween, false)}</span><span class="ca-sr-only">{shown}</span>{:else}{shown}{/if}
 </span>
 
 <style>

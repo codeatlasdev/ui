@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertDialog, Button, Card, Flex } from '@codeatlasdev/ui';
+  import { AlertDialog, Button, Card, Flex, Stack } from '@codeatlasdev/ui';
   import { Trash2, LogOut } from '@lucide/svelte';
 
   let signOutOpen = $state(false);
@@ -10,6 +10,7 @@
 
 <div class="account">
   <Card title="Harbour Cycles" headingLevel={3}>
+    <Stack gap="4">
     <p>Signed in as priya@harbourcycles.shop. 3 projects, 214 customers.</p>
     <Flex gap="2" wrap>
       <Button variant="outlined" onclick={() => (signOutOpen = true)}>
@@ -21,6 +22,7 @@
         Delete project
       </Button>
     </Flex>
+    </Stack>
   </Card>
 </div>
 
@@ -50,6 +52,7 @@
 
 <style>
   .account { max-inline-size: 28rem; margin-inline: auto; }
+  .account p { margin: 0; }
   .log {
     flex-basis: 100%;
     list-style: none;

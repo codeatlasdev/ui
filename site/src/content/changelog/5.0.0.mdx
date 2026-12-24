@@ -116,7 +116,7 @@ codeatlas-ui check src/routes                       # the code, no browser
 codeatlas-ui audit "$DEV_URL" /orders /settings     # the rendered screen, on your running dev server
 ```
 
-In development you do not have to run anything: `caThemePlugin` puts an overlay in the corner of every page with the same detectors, and `window.__caAudit` gives an agent with a browser the findings as data. It is on by default; `caThemePlugin(theme, { audit: false })` turns it off, and it never reaches a build.
+In development you do not have to run anything: `caThemePlugin` puts an overlay in the corner of every page with the same detectors, and `window.__caAudit` gives an agent with a browser the findings as data. It is on by default; `audit: false` in `caThemePlugin` turns it off. It it never reaches a build.
 
 The skill was rewritten as a process: a short router, five playbooks (build a screen, critique, polish, states, and one for pages that look generated) and references generated from the code, so a prop in the skill is a prop in the package. A task ends the same way every time: **Made**, **Decisions**, **Checked**, **Left open**.
 
@@ -148,7 +148,7 @@ getRule("target-size-coarse");            // { check, why, fix, strength: "guide
 (await detect(page)).map(explain);         // each finding with the rule's check, why and fix
 ```
 
-22 detectors measure a page in Chromium and WebKit through `@codeatlasdev/ui/testing/detectors`, and 13 more drive the page through `@codeatlasdev/ui/testing/detectors/page`: they zoom the text to 200%, apply the WCAG text spacing, reflow at 320 px, measure targets under a coarse pointer and look for focus hidden under a bar. New in 5.0, among others: `sideways-scroll` (a page wider than its window, with the box that causes it), `text-zoom` and `text-spacing` (WCAG 1.4.4 and 1.4.12), `reflow` (reported as `reflow-320`), `focus-obscured`, `optical-center`, `control-wrap` (a nav item that breaks into two lines while its siblings fit on one), `glued-panel` (a tab panel stuck to its tabs), `status-as-action` (a status as loud as the button beside it) and `truncated-with-room` (a text cut while the row has space).
+22 detectors measure a page in Chromium and WebKit through `@codeatlasdev/ui/testing/detectors`, and 13 more drive the page through `testing/detectors/page`: they zoom the text to 200%, apply the WCAG text spacing, reflow at 320 px, measure targets under a coarse pointer and look for focus hidden under a bar. New in 5.0, among others: `sideways-scroll` (a page wider than its window, with the box that causes it), `text-zoom` and `text-spacing` (WCAG 1.4.4 and 1.4.12), `reflow` (reported as `reflow-320`), `focus-obscured`, `optical-center`, `control-wrap` (a nav item that breaks into two lines while its siblings fit on one), `glued-panel` (a tab panel stuck to its tabs), `status-as-action` (a status as loud as the button beside it) and `truncated-with-room` (a text cut while the row has space).
 
 The linter grew the same way: `codeatlas-ui lint` now knows the mobile rules (a raw `100vh`, a magic fixed bottom, a bar without the safe area, a nested surface), navigation (a hard reload where a client navigation belongs), banned terms you configure, and `mixed-pair`, a text colour and a background taken from two different token pairs. A workaround in your code is marked `ca-ui-workaround(#issue)` or `(pending)` and `codeatlas-ui workarounds` lists them, so the day a fix ships you know what to delete.
 
@@ -352,7 +352,7 @@ The suite doubled, from 456 test files to 967, and got faster to run: a change r
 What it cost, stated plainly:
 
 - **Size.** The gzip ceiling for an app that imports only `Button` went from 25.7 kB to 30.2 kB, and `styles/global.css` from 17.3 kB to 19.2 kB (gzip, `size-limit.json` at the 4.6.0 tag and now; 1 kB is 1000 bytes). Defaults that fix contrast, text and focus for everyone are paid by everyone. The new entries cost nothing until imported.
-- **32 changes you can observe** after upgrading, listed below with what to do; `bunx @codeatlasdev/ui migrate --from 4 --to 5` and the MCP tool `get_migration` give an agent the same list.
+- **32 changes you can observe** after upgrading, listed below with what to do; `migrate --from 4 --to 5` and the MCP tool `get_migration` give an agent the same list.
 - **Not done.** One test flake (#1035) is still open because it has not been reproduced in a short run.
 
 </Section>

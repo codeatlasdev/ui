@@ -119,7 +119,7 @@ The registry ignores typing in fields, so `?` and `[` never fire while someone w
 
 ## Toasts: what they are for
 
-A toast is for something that happened while the user was looking elsewhere and can be acted on once: a new direct message (`avatar` in the snippet, `onclick` to open it, `actions` to reply or mute). A state that lasts is `sticky`: an incoming call, "Reconnecting…". Give it an `id` and replace it in place when it ends (`toast.success("Back online", { id })`) rather than stacking a second toast. `toast.promise` covers the request you started yourself.
+A toast is for something that happened while the user was looking elsewhere and can be acted on once: a new direct message (`avatar` in the snippet, `onclick` to open it, `actions` to reply or mute). A state that lasts is `sticky`: an incoming call, "Reconnecting…". Give it an `id`. When it ends, call `toast.success` with the same `id` to replace it in place, so no second toast stacks. `toast.promise` covers the request you started yourself.
 
 ## The feed while someone reads it
 

@@ -10,7 +10,7 @@ Colors and surfaces are in [Theming](/docs/getting-started/theming/); this page 
 A component token is a custom property a component reads before its own default. **One naming convention for every component**, so nobody writes a selector against a `ca-*` class:
 
 - `--ca-<component>-<property>`: the component, every size and part (`--ca-btn-font-weight`).
-- `--ca-<component>-<size or part>-<property>`: one size or part; it wins over the form above (`--ca-btn-lg-font-weight`, `--ca-icon-btn-size-sm`).
+- `--ca-<component>-<part>-<property>`: one size or part; it wins over the form above (`--ca-btn-lg-font-weight`, `--ca-icon-btn-size-sm`).
 - `<component>` is the class stem (`btn`, `icon-btn`, `kbd`, `avatar`, `tf`, `ta`, `card`, `seg`, `empty`, `pwstrength`, `locale`); a token shared by a family uses its name (`--ca-field-gap` for every field: `TextField`, `TextArea`, `Select`, `Combobox`, `NumberField` and the date fields). `<property>` is spelled like the CSS it drives: `font-weight`, `line-height`, `gap`, `padding-x`, `size`.
 
 Values are plain CSS. **Unset, a component draws what it always drew.** Set them on `:root`, on a wrapper (no `:global(.ca-*)`) or in the theme, where `mergeTheme` merges per block and size:
@@ -69,7 +69,7 @@ Every field (`TextField`, `TextArea`, `Select`, `Combobox`, `NumberField`, `Date
 
 ## Field variant and shape
 
-`variant?: "outlined" | "filled" | "underline"` on every field (TextField, Select, Combobox, NumberField, ColorField and the date fields) sets `data-ca-field` on its root; `components.field.variant` sets it on `<html>` for the whole theme (the init script writes it), and a field's own prop wins. With none, a field is the surface style's own: a soft outline and a firm lower edge, which is the 3:1 that marks an empty field. `outlined` is the whole outline at 3:1; `filled` is a tinted fill over that lower edge; `underline` is one line and square corners. `prefers-contrast: more` and forced colors draw the whole outline in every style.
+Every field takes `variant`: `outlined`, `filled` or `underline`. That covers TextField, Select, Combobox, NumberField, ColorField and the date fields. It sets `data-ca-field` on the root of the field. `components.field.variant` sets it on `<html>` for the whole theme, and a field's own prop wins. With none, a field is the surface style's own: a soft outline and a firm lower edge, which is the 3:1 that marks an empty field. `outlined` is the whole outline at 3:1; `filled` is a tinted fill over that lower edge; `underline` is one line and square corners. `prefers-contrast: more` and forced colors draw the whole outline in every style.
 
 The box is drawn in one place from these tokens, so set them on `:root` or on a wrapper to restyle every field: `--ca-field-bg`, `--ca-field-border-color`, `--ca-field-border-hover`, `--ca-field-shadow` (the lower edge is `--ca-field-edge`), `--ca-field-radius`. `components.field` also takes `height` (`--ca-control-height`), `radius` (`--ca-radius-control`) and `borderWidth` (`--ca-field-border-width`, read by the field border and the underline). `fontSize` and `fontSizeSm` set the text typed in every field (`--ca-input-font-size`, `--ca-input-font-size-sm`; `body2` and `caption` by default): a desktop app whose UI text is 13px passes `fontSize: "13px"`, `fontSizeSm: "12px"`, so `size="sm"` fields stop reading at 9.75px. A coarse pointer still raises both to 16px, because iOS zooms into a field under 16px.
 

@@ -2,12 +2,9 @@
 // #2839 #2840): the gesture of `Sheet` (from anywhere nothing can scroll up, 30% of the panel or a flick), moving the
 // panel itself. A touch only: a mouse drag selects text.
 import { tick } from "svelte";
-import { commits, createVelocity } from "../../primitives/gesture.js";
+import { createVelocity } from "../../primitives/gesture.js";
 import { mediaBelow } from "../Layout/breakpoints.js";
-import { bodyDrag } from "./drag.js";
-
-const DISMISS_RATIO = 0.3;
-const DISMISS_VELOCITY = 0.5; // px/ms
+import { bodyDrag, leaves } from "./drag.js";
 
 /**
  * Puts the drag on `panel` and marks it `data-swipe`, which draws the handle. `enabled` is read at each touch.
@@ -46,8 +43,7 @@ export function dismissDrag(panel: HTMLElement, enabled: () => boolean, dismiss:
 			panel.style.setProperty("--ca-sheet-scrim", `${Math.max(0, 1 - dy / height)}`);
 		},
 		end(cancelled) {
-			const height = panel.getBoundingClientRect().height;
-			if (cancelled || !commits(last - from, height * DISMISS_RATIO, velocity.y, DISMISS_VELOCITY))
+			if (cancelled || !leaves(last - from, panel.getBoundingClientRect().height, velocity.y))
 				return rest();
 			dismiss();
 			// The exit starts where the finger left it; a panel that stayed open goes back.

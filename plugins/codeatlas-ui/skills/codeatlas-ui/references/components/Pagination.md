@@ -19,3 +19,10 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 Forwards other attributes to `<div>`.
 
 Parts: `ca-pagination` `ca-pagination__ellipsis` `ca-pagination__nav` `ca-pagination__page`
+
+Variables: `--ca-pagination-slots`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-pagination-slot-max`: `calc((100% - (var(--ca-pagination-slots) - 1) * var(--ca-space-1)) / var(--ca-pagination-slots))`, set on `.ca-pagination`
+- `--ca-pagination-slot-min`: `3ch`, set on `.ca-pagination`

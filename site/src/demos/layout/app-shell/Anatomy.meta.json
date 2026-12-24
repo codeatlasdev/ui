@@ -6,7 +6,7 @@
 		"Rail label `Rail<br />52px` over 4 icon blocks, the second marked `'rail-icon--active': i === 1`",
 		"Panel label `Panel<br />200px` over items Dashboard, Users, Reports, Settings, the first marked `'panel-item--active': i === 0`",
 		"Main area labelled Main content with a top bar and 3 content blocks, one `content-block--short`",
-		"Diagram size is `height: 280px` and `width: 100%`"
+		"Diagram size is `height: 22rem` and `width: 100%`"
 	],
 	"tags": ["app-shell", "anatomy", "rail", "panel", "layout", "diagram"],
 	"shape": "wide",

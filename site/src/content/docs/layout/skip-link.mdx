@@ -20,7 +20,7 @@ import Props from "~/components/docs/Props.astro";
 
 The link scrolls to the target and moves focus to it, so the next Tab continues inside the content. The target needs `tabindex="-1"`; the package hides the focus ring on `main[tabindex="-1"]` because that focus is only programmatic.
 
-Keep exactly one `id="main"` and one `<main>` per page. See [Skip link and landmarks](/docs/getting-started/accessibility/#skip-link-and-landmarks) for who owns `#main` in each shell.
+Keep exactly one `id="main"` and one `<main>` per page. See [Skip link and landmarks](/docs/getting-started/accessibility-structure/#skip-link-and-landmarks) for who owns `#main` in each shell.
 
 <Props rows={[
   { name: "href", type: "string", default: "'#main'", description: "Fragment of the target landmark. It must match the `id` of the element." },
