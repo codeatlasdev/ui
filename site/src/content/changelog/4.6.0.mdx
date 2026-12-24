@@ -322,7 +322,7 @@ Three dev-tooling targets were not met in this release. A shared-change land (ev
 
 `maplibre-gl` 6.4.0 and earlier carry a critical XSS in the attribution sanitizer (GHSA-jrc7-96c5-q579), fixed in 6.4.1. `MapStage` now works on `maplibre-gl` 6, so the peer range is `^5.0.0 || ^6.0.0` again and you can take the fix.
 
-With `engine="maplibre"` the deck.gl `layers` go through `MapLibreOverlay` from the new optional peer `@deck.gl/maplibre` (`~9.4.0`, which supports `maplibre-gl` 4.5.1, 5 and 6), because `MapboxOverlay` throws `Cannot read properties of undefined (reading 'height')` on every frame there. `engine="mapbox"` keeps `@deck.gl/mapbox`. Fitting clear of a wide `PageFrame` no longer throws `Invalid LngLat object`: the padding was subtracted twice.
+With `engine="maplibre"` the deck.gl `layers` go through `MapLibreOverlay` from the new optional peer `@deck.gl/maplibre` (`~9.4.0`, which supports `maplibre-gl` 4.5.1, 5 and 6), because `MapboxOverlay` throws a `TypeError` about `height` on every frame there. `engine="mapbox"` keeps `@deck.gl/mapbox`. Fitting clear of a wide `PageFrame` no longer throws `Invalid LngLat object`: the padding was subtracted twice.
 
 ```bash
 bun add maplibre-gl@^6.4.1 @deck.gl/maplibre@~9.4.0

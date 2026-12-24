@@ -16,7 +16,7 @@ When an agent building with CodeAtlas UI hits a problem (a bug, a missing prop o
    // ca-ui-workaround(#227): Select closes when the list scrolls inside a dialog
    ```
 
-   In markup: `<!-- ca-ui-workaround(#227): why -->`. The number is the issue it filed (or found).
+   In markup: the same text in an HTML comment. The number is the issue it filed (or found).
 
    The workaround usually comes before the issue (you find the defect, unblock yourself, then file it with the measurement). Until the issue exists, mark it pending, with the reason inside the parentheses:
 
@@ -33,7 +33,7 @@ When an agent building with CodeAtlas UI hits a problem (a bug, a missing prop o
    bunx @codeatlasdev/ui workarounds --closed-in 5.2.0 --json   # the markers that version makes unnecessary
    ```
 
-   Each line is `file:line  #issue  state  reason`. `closed, in 5.1.0` means the version you have holds the fix, and `closed, fixed in 5.1.0, you have 5.0.0` that an update does; under the list are the lines of the release notes that cite each issue, with the prop or class that replaces the workaround. Use it, then remove the marker. `closed, in no release note yet` is a fix that is merged and not published (`@next` may have it, see [Release channels](/docs/getting-started/release-channels/)), or an issue closed without a change. `open` still holds. `not found` means the number is wrong (the API answered 404), `unknown` that the state could not be read (offline or rate limited), `invalid` a `#0`, which is never asked. Pending markers follow in their own section; `--pending` prints only those, offline, so you can file the issues and replace them. The command only reads, asks the public GitHub API without a token (and this site, for releases newer than yours), and exits 0 even offline. `--strict` exits 1 when a selector targets a non-stable part or a marker is still pending, so a change does not ship with a workaround nobody filed.
+   Each line is `file:line  #issue  state  reason`. `closed, in 5.1.0` means your version holds the fix. `closed, fixed in 5.1.0`, with your version, means an update holds it. Under the list are the release note lines that cite each issue. They name the prop or class that replaces the workaround. Use it, then remove the marker. `closed, in no release note yet` is a fix that is merged and not published (`@next` may have it, see [Release channels](/docs/getting-started/release-channels/)), or an issue closed without a change. `open` still holds. `not found` means the number is wrong (the API answered 404), `unknown` that the state could not be read (offline or rate limited), `invalid` a `#0`, which is never asked. Pending markers follow in their own section; `--pending` prints only those, offline, so you can file the issues and replace them. The command only reads, asks the public GitHub API without a token (and this site, for releases newer than yours), and exits 0 even offline. `--strict` exits 1 when a selector targets a non-stable part or a marker is still pending, so a change does not ship with a workaround nobody filed.
 
 ## What is never reported
 
@@ -55,7 +55,7 @@ When an agent building with CodeAtlas UI hits a problem (a bug, a missing prop o
 
 The result lists which categories matched, so the agent (and you) can see that something was removed. Redaction is a safety net, not a substitute for writing the report with neutral names in the first place: it can only recognize patterns, not that a word is your client's name.
 
-The body carries the library version (from the installed package unless the agent passes one), the kind, the component and the sections above, and ends with `Reported by an AI agent via ca-ui-mcp; reviewed for private details`. The form has a required checkbox, "No private project details".
+The body carries the library version (from the installed package unless the agent passes one), the kind and the component. Then come the sections above, and a last line that says an AI agent wrote it. The form has a required checkbox, "No private project details".
 
 ## Set it up
 

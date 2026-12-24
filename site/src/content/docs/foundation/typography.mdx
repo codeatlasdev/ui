@@ -14,8 +14,8 @@ import BodySrc from "~/demos/foundation/typography/Body.svelte?raw";
 import Roles from "~/demos/foundation/typography/Roles.svelte";
 import RolesSrc from "~/demos/foundation/typography/Roles.svelte?raw";
 
-Type sizes are `rem` tokens multiplied by `--ca-font-scale`, so they follow the user's browser font size. `html` sets the kit's rem base, 15px at the default scale (`calc(0.9375rem * var(--ca-font-scale))`), independently of `--ca-font-size-body1`: body1 only sizes the text on `body`, so a denser body (`--ca-font-size-body1: 0.875rem`, 13.125px on that base; use `14px` for an exact size) does not rescale labels, inputs or buttons. Fonts are stacks: the defaults name Inter and JetBrains Mono but the kit does not load them, so load them yourself (for example with `@fontsource-variable`) or replace them in your theme. `--ca-font-display` defaults to `--ca-font-sans`.
-The fluid `--ca-font-size-display-hero` (`clamp(3.75rem, min(15vw, 21dvh), 13.5rem)`) is the size of a one-screen editorial headline. `--ca-font-mono` starts with `ui-monospace` (SF Mono, Menlo, Consolas) and does not name a font the kit does not load.
+Type sizes are `rem` tokens multiplied by `--ca-font-scale`, so they follow the user's browser font size. `html` sets the kit's rem base: 0.9375rem times `--ca-font-scale`, or 15px by default. It ignores `--ca-font-size-body1`, which only sizes the text on `body`. So a denser body (`0.875rem`, 13.125px there) does not rescale labels, inputs or buttons. Use `14px` for an exact size. Fonts are stacks: the defaults name Inter and JetBrains Mono but the kit does not load them, so load them yourself (for example with `@fontsource-variable`) or replace them in your theme. `--ca-font-display` defaults to `--ca-font-sans`.
+The fluid `--ca-font-size-display-hero` (3.75 to 13.5rem, by screen size) is the size of a one-screen editorial headline. `--ca-font-mono` starts with `ui-monospace` (SF Mono, Menlo, Consolas) and does not name a font the kit does not load.
 
 
 ```ts
@@ -32,14 +32,14 @@ A screen needs the same few text roles everywhere. Each role is a bundle of size
 
 | Role | Size | Leading | Tracking | Weight | Use |
 |---|---|---|---|---|---|
-| `title` | 24px (`--ca-font-size-h3`) | `1.2` | `--ca-heading-tracking` | `--ca-font-weight-heading` | Page and section titles. |
-| `heading` | 17px (`--ca-font-size-h5`) | `1.2` | `--ca-heading-tracking` | `--ca-font-weight-heading` | Card and group headings. |
-| `body` | 15px (`--ca-font-size-body1`) | `1.55` | `normal` | `400` | Reading text. |
-| `label` | 13px (`--ca-font-size-label`) | `1.4` | `0.01em` | `500` | Field labels, buttons, nav items. |
-| `caption` | 12px (`--ca-font-size-caption`) | `1.4` | `normal` | `400` | Hints, timestamps, helper text. |
+| `title` | 24px, `--ca-font-size-h3` | `1.2` | `--ca-heading-tracking` | `--ca-font-weight-heading` | Page and section titles. |
+| `heading` | 17px, `--ca-font-size-h5` | `1.2` | `--ca-heading-tracking` | `--ca-font-weight-heading` | Card and group headings. |
+| `body` | 15px, `--ca-font-size-body1` | `1.55` | `normal` | `400` | Reading text. |
+| `label` | 13px, `--ca-font-size-label` | `1.4` | `0.01em` | `500` | Field labels, buttons, nav items. |
+| `caption` | 12px, `--ca-font-size-caption` | `1.4` | `normal` | `400` | Hints, timestamps, helper text. |
 | `num` | 13px | `1.2` | `normal` | `500` | A count, a clock, a price: `font-variant-numeric: tabular-nums`, so a ticking value never shifts its neighbours. |
 
-Sizes are `rem` tokens times `--ca-font-scale`, like the rest of the scale. Apply a role with the `Text` component, with a class (import `@codeatlasdev/ui/styles/type-roles.css` once; `Text` does not need it), or with the tokens:
+Sizes are `rem` tokens times `--ca-font-scale`, like the rest of the scale. Apply a role with the `Text` component, with a class or with the tokens. For the class, import `styles/type-roles.css` once; `Text` does not need it.
 
 ```svelte
 <Text role="label">Email</Text>
@@ -51,7 +51,7 @@ Sizes are `rem` tokens times `--ca-font-scale`, like the rest of the scale. Appl
 .row-count { font: var(--ca-text-num); letter-spacing: var(--ca-text-num-tracking); }
 ```
 
-The tokens are `--ca-text-<role>-leading`, `-weight`, `-tracking` and the size, where `body`, `label` and `caption` keep the tokens components already read (`--ca-font-size-body1`, `-label`, `-caption`, and `--ca-label-tracking`) and the others are `--ca-text-<role>-size`, and `--ca-text-<role>` is the `font` shorthand (weight, size, leading, family; `--ca-text-body-font` for `body`, because `--ca-text-body` is the colour of long text) and `.ca-text-<role>` sets it with the tracking; both ship in the opt-in `@codeatlasdev/ui/styles/type-roles.css`.
+The tokens are `--ca-text-<role>-leading`, `-weight`, `-tracking` and the size. For `body`, `label` and `caption` the size keeps the tokens components already read (`--ca-font-size-body1`, `-label`, `-caption`, and `--ca-label-tracking`). For the others it is `--ca-text-<role>-size`. `--ca-text-<role>` is the `font` shorthand: weight, size, leading and family. For `body` it is `--ca-text-body-font`, because `--ca-text-body` is the colour of long text. `.ca-text-<role>` sets it with the tracking. Both ship in the opt-in `styles/type-roles.css`.
 
 Override a role for the whole app with `type` in the theme. Only the parts you set change:
 
@@ -76,7 +76,7 @@ export const theme: ThemeOptions = { type: { body: { tracking: "-0.011em" } } };
 
 ## Display text role
 
-Editorial and marketing headlines use the display role: `--ca-font-display` (the body font until `fonts.display` is set), `--ca-display-tracking` (defaults to `--ca-heading-tracking`), `--ca-display-leading` (`1.05`) and the fluid sizes `--ca-font-size-display-1`, `-2` and `-3`. Render it with [`<Heading size="display">`](/docs/display/heading/), or the `display` prop of `AuthCard`, `PageShell`, `EmptyState` and `SiteHeader`. Set it in the theme with `typography.displayTracking`, `typography.displayLeading` and `typography.displaySizes` (`{ 3: "clamp(36px, 22.4px + 3.6vw, 56px)" }`, any CSS length per step).
+Editorial and marketing headlines use the display role: `--ca-font-display` (the body font until `fonts.display` is set), `--ca-display-tracking` (defaults to `--ca-heading-tracking`), `--ca-display-leading` (`1.05`) and the fluid sizes `--ca-font-size-display-1`, `-2` and `-3`. Render it with [`<Heading size="display">`](/docs/display/heading/), or the `display` prop of `AuthCard`, `PageShell`, `EmptyState` and `SiteHeader`. Set it in the theme with `typography.displayTracking`, `typography.displayLeading` and `typography.displaySizes`. Each size is a step number and any CSS length.
 
 `fonts.body`, `fonts.mono` and `fonts.display` set `--ca-font-sans`, `--ca-font-mono` and `--ca-font-display`. See [Theming](/docs/getting-started/theming/).
 

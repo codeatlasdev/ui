@@ -36,7 +36,9 @@ Use it when a click does something. For an on or off setting use [Switch](/docs/
 
 ```svelte
 <script>
-  import { Button } from "@codeatlasdev/ui";
+  import { Button, toast } from "@codeatlasdev/ui";
+
+  const save = () => toast.success("Saved");
 </script>
 
 <Button variant="filled" onclick={save}>Save</Button>

@@ -197,7 +197,7 @@ A style with no blur has opaque bars whatever your preset says, so the page no l
 
 On a phone, a screen no longer spends a row on one button. An Export with an icon becomes an icon in the bar, beside the title, and the primary action stays at the bottom, under the thumb. The bar names the module, and the title of a record or a form stays on the page instead of being hidden by it.
 
-One list of screens is enough. `defineNav(tree).for({ can, badges })` gives the modules of the shell and of the command palette, the page titles, the breadcrumbs and the phone tabs, and `phoneTabs({ tabs })` builds the bottom bar and a grouped More from the same modules. `bind:panelOpen` opens and closes the panel from your code, and `panelItemTooltip={NavTooltip}` shows what a screen is for.
+One list of screens is enough. `defineNav(tree).for()` gives the modules of the shell and of the command palette, the page titles, the breadcrumbs and the phone tabs, and `phoneTabs({ tabs })` builds the bottom bar and a grouped More from the same modules. `bind:panelOpen` opens and closes the panel from your code, and `panelItemTooltip={NavTooltip}` shows what a screen is for.
 
 Back is right after a dialog. A dialog opened by the handler that closes another one stays open, and `open = false` followed by `goto()` ends on the target page with one entry to go back to.
 
@@ -215,7 +215,7 @@ A conversation list is `FeedList selectable` with `ConversationItem` rows: one l
 
 A server-paged table keeps its page, sort, search and filters in the URL with `useTableState`, and `query={orders}` tells it a first load from a background refresh, so rows on screen are never dimmed. String headers sort with `sortableHeaders`, and a column `footer` draws the totals row. `SpreadsheetGrid` adds, removes and reorders rows and columns.
 
-`FileUpload` runs the upload: give it `upload(file, { onprogress, signal })` and it shows progress, retries, cancels, sends three at a time and keeps the order the person picked. `AuthForm` is sign in, sign up, forgot and reset password in one component.
+`FileUpload` runs the upload: give it an `upload` function and it shows progress, retries, cancels, sends three at a time and keeps the order the person picked. `AuthForm` is sign in, sign up, forgot and reset password in one component.
 
 - `ListItem` in a `ListGroup` is a row with a title, facts, a value and its own actions, and `SummaryLine` is one line of linked facts above a list.
 - `Dialog mobile="sheet"` is a bottom sheet on a phone and the same dialog on a desktop.
@@ -281,7 +281,7 @@ Outlined and ghost buttons, alerts, avatars without a photo, counts, tabs, the c
 - `useUrlPanel("order")` drives a Drawer from the URL with one history entry per open, and `closeThenGoto` changes the URL while a dialog is open.
 - `releaseWatch` can hear `"required"` from your server, and `UpdateNotice` then asks for the reload in a dialog that stays.
 - `useEventStream` ties server-sent events to a component, with a reactive `connected`.
-- `preload = ["@codeatlasdev/ui/testing/bun"]` in `bunfig.toml` is all `bun test` needs to render a Svelte component.
+- A `preload` of `@codeatlasdev/ui/testing/bun` in `bunfig.toml` is all `bun test` needs to render a Svelte component.
 - `caThemeHandle` gives its script the nonce of SvelteKit, so a strict content security policy no longer blocks it.
 
 </Section>

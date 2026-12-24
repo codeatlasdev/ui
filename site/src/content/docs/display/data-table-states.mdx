@@ -10,7 +10,7 @@ Part of [DataTable](/docs/display/data-table/).
 
 ## Sticky header and pinned columns
 
-The header row sticks to the top of the table's own scroll region (`stickyHeader`, on by default; `false` lets it scroll away). `pinFirstColumn` keeps the first column (after the drag grip) at the left edge while the table scrolls sideways, and [`rowActions`](/docs/display/data-table-rows/#row-actions) adds a last column, pinned to the right, whose cells never reach `onRowClick`. Pinned cells are opaque, so scrolled content passes under them. The region scrolls on its own only when something bounds its height: `maxHeight="max(24rem, 100dvh - 17rem)"` (any CSS length), or a parent of fixed height. Without either the table grows with its rows and adds no inner scroll.
+The header row sticks to the top of the table's own scroll region (`stickyHeader`, on by default; `false` lets it scroll away). `pinFirstColumn` keeps the first column (after the drag grip) at the left edge while the table scrolls sideways, and [`rowActions`](/docs/display/data-table-rows/#row-actions) adds a last column, pinned to the right, whose cells never reach `onRowClick`. Pinned cells are opaque, so scrolled content passes under them. The region scrolls on its own only when something bounds its height. Set a `maxHeight` such as `24rem`, or give the parent a fixed height. Without either the table grows with its rows and adds no inner scroll.
 
 ## Phones
 

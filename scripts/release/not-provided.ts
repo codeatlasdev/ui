@@ -10,9 +10,12 @@
  */
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-export const NOT_PROVIDED_FILE = join(import.meta.dir, "../../site/src/data/not-provided.json");
+// Not `import.meta.dir`: the site build imports this module too.
+export const NOT_PROVIDED_FILE = fileURLToPath(
+	new URL("../../site/src/data/not-provided.json", import.meta.url)
+);
 
 export interface Request {
 	number: number;
@@ -27,6 +30,21 @@ export function toRequests(issues: { number: number; title: string }[]): Request
 			title: title.replace(/^[a-z+]+(\([^)]*\))?:\s*/, "").trim(),
 		}))
 		.sort((a, b) => a.number - b.number);
+}
+
+/**
+ * The requests an app author cares about, those titled `Part: what`, split by whether the part ships already.
+ * Titles that are plain sentences or epics are work on the library itself and stay out of llms.txt.
+ */
+export function groupRequests(requests: Request[], components: string[]) {
+	const missing: Request[] = [];
+	const additions: Request[] = [];
+	for (const r of requests) {
+		const part = /^([A-Z][A-Za-z]+)(?: [a-z]+){0,2}:/.exec(r.title)?.[1];
+		if (!part || part === "Epic" || part === "Umbrella") continue;
+		(components.some((name) => name.startsWith(part)) ? additions : missing).push(r);
+	}
+	return { missing, additions };
 }
 
 if (import.meta.main && process.argv.includes("--write")) {

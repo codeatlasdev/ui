@@ -43,7 +43,7 @@ A block can override the design. A button takes `backgroundColor` and `textColor
 
 `html` takes your own markup and rewrites it from an allowlist (text, tables, lists, links, images, inline styles). Scripts, styles, frames, event handlers, `url()` and `javascript:` addresses are left out.
 
-`variables={[{ key: "customer.name", label: "Customer" }]}` offers them after `{{` in every text field. The HTML keeps `{{customer.name}}` for your app to fill when it sends; escape the value you put in. A link may start with a variable (`{{unsubscribe_url}}`), and your app must then check that value is an `https` address.
+`variables` (each has `key` and `label`) offers them after `{{` in every text field. The HTML keeps `{{customer.name}}` for your app to fill when it sends; escape the value you put in. A link may start with a variable (`{{unsubscribe_url}}`), and your app must then check that value is an `https` address.
 
 To move from another format, map each of its blocks to one of these types (raw markup to `html`, side by side rows to `columns`) and pass the result to `parseEmailDesign`. A type you cannot map can stay: it is kept in the JSON and not drawn.
 

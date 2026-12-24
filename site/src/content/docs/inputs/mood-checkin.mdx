@@ -8,7 +8,7 @@ import Props from "~/components/docs/Props.astro";
 import MoodExample from "~/components/examples/MoodExample.svelte";
 import MoodExampleSrc from "~/components/examples/MoodExample.svelte?raw";
 
-**Your server must withhold the counts too**: send `{ "answered": 6, "total": 9 }` with no `counts` when fewer than 5 answered, or when one step holds every shared answer or every one except one. Otherwise send `{ "answered": 6, "total": 9, "counts": { "good": 4, "bad": 2 } }`.
+**Your server must withhold the counts too**: send `{ "answered": 6, "total": 9 }` with no `counts` when fewer than 5 answered, or when one step holds every shared answer or every one except one. Otherwise send `answered`, `total` and the `counts` per mood.
 
 <Demo title="Check in and team view" description="One tap saves; a small team shows only how many answered." src={MoodExampleSrc}><MoodExample client:visible /></Demo>
 

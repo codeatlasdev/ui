@@ -74,14 +74,14 @@ With `video={false}` the tile shows its `fallback` snippet or, by default, the p
 
 ## StageGrid
 
-Give the box a height: `StageGrid` fills it. It measures with a `ResizeObserver` and picks the column count that makes the tiles as large as the box allows at `aspect` (`"16/9"` by default, or `"1/1"`, `"4/3"`, a number), by trying each column count once, with whole-pixel tile sizes and no scroll. The tiles are plain cells: your `tile` snippet receives the participant and `{ size, focused, width, height, index }`, so the avatar can scale with the cell (`size` is `grid`, `main` or `strip`).
+Give the box a height: `StageGrid` fills it. It measures with a `ResizeObserver` and picks the column count that makes the tiles as large as the box allows at `aspect` (`"16/9"` by default, or `"1/1"`, `"4/3"`, a number), by trying each column count once, with whole-pixel tile sizes and no scroll. The tiles are plain cells. Your `tile` snippet receives the participant and `size`, `focused`, `width`, `height` and `index`. So the avatar can scale with the cell. `size` is `grid`, `main` or `strip`.
 
 - **Layouts.** `gallery` gives every tile the same size; `spotlight` shows the focused tile large with the rest in a strip below; `sidebar` puts the strip at the end. The focused tile is `focusKey` (bindable), or the first one.
 - **Overflow.** A tile that would be narrower than `minTileWidth` (160 px), or beyond `maxTiles`, becomes a `+N` tile named "N more participants" for assistive technology.
 - **Stable order.** With `stable` (default) a tile keeps the place where it first appeared; a newcomer goes last, so a list sorted by who is speaking does not reshuffle the stage. Turn it off to follow the list order.
 - **Keyboard.** One tab stop on the stage. Arrow keys move between tiles (Up and Down move a row in the gallery), Home and End jump to the ends, Enter focuses a tile and Enter again clears it, `f` toggles full screen for the tile and `p` picture-in-picture for its video. Change the keys with `fullscreenKey` and `pipKey`, or pass `null` to turn one off. The focus ring is the kit's own.
 
-The fit is also a pure function, `bestFit(count, { width, height }, { aspect, gap })`, with `visibleCount`, `stableOrder`, `spotlightLayout` and `parseAspect`, for a canvas renderer or a server layout.
+The fit is also a pure function, `bestFit`, which takes the count, box size, `aspect` and `gap`. With `visibleCount`, `stableOrder`, `spotlightLayout` and `parseAspect`, it serves a canvas renderer or a server layout.
 
 ## StageTile
 

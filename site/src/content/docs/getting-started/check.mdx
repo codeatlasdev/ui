@@ -11,7 +11,7 @@ order: 43
 npx -y -p @codeatlasdev/ui codeatlas-ui check src
 ```
 
-In a project that has the package installed, `./node_modules/.bin/codeatlas-ui check` is the same command. Without it, name the package in the command (`-p @codeatlasdev/ui`): there is no package called `codeatlas-ui`.
+In a project that has the package installed, `codeatlas-ui check` from `node_modules/.bin` is the same command. Without it, name the package in the command (`-p @codeatlasdev/ui`): there is no package called `codeatlas-ui`.
 
 ## What it checks
 
@@ -29,9 +29,9 @@ A component that forwards its remaining props to an element accepts that element
 
 The lint rules of [`codeatlas-ui lint`](/docs/getting-started/pitfalls/) run too, under their registry ids: `literal-color`, `literal-size`, `inline-style`, `global-ca`, `i18n-literal`, the layout and mobile rules and the others. `ui-guard.config.json` in the working directory applies (`allow`, `forbiddenTerms`, `reloadRoutes`, `rules`, `scale`, `breakpoints`, `motion`), and a `ca-ui-workaround(#n)` marker excuses a line as it does for `lint`. A `.css` or `.astro` file is read for the selector and lint rules only; the component checks need a `.svelte` file.
 
-A rule that does not fit the app is turned off once, for `lint`, `check` and the MCP `check_svelte`: a single-language app with no message catalog writes `"rules": { "i18n-literal": "off" }`. The ids are the lint rule names (`codeatlas-ui lint --rules` lists them), `"off"` is the only value, and a typo stops the run with the key it could not read. Both commands print `off: i18n-literal (rules in ui-guard.config.json)`, so a gate never hides a rule silently. Unlike a list of rules passed with `--rules`, a rule added by a later release runs by default.
+A rule that does not fit the app is turned off once, for `lint`, `check` and the MCP `check_svelte`: a single-language app with no message catalog writes `"rules": { "i18n-literal": "off" }`. The ids are the lint rule names (`codeatlas-ui lint --rules` lists them), `"off"` is the only value, and a typo stops the run with the key it could not read. Both commands print an `off:` line that names `i18n-literal` and `ui-guard.config.json`, so a gate never hides a rule silently. Unlike a list of rules passed with `--rules`, a rule added by a later release runs by default.
 
-A desktop or embedded window (Tauri, Electron) is not a phone browser: it has no browser bar, notch or virtual keyboard, and it sets its type on a desktop scale. `"profile": "native"` in `ui-guard.config.json` (or `--profile native` on `lint`, `check` and `doctor`) turns off the rules that only hold in a phone browser: `literal-size` (raw px), `viewport-unit`, `vh-offset`, `screen-floor`, `clip-to-screen`, `fixed-bottom-offset`, `safe-area-top` and `safe-area-bottom`, plus the `viewport-fit` and `root-font-size` checks of `doctor`. Contrast, focus, literal colors, text and the rest still run. The `off` line names the profile: `off: px, viewport-unit, … (rules in ui-guard.config.json and the native profile)`. `--profile` wins over the file; the default is `web`.
+A desktop or embedded window (Tauri, Electron) is not a phone browser: it has no browser bar, notch or virtual keyboard, and it sets its type on a desktop scale. `"profile": "native"` in `ui-guard.config.json` (or `--profile native` on `lint`, `check` and `doctor`) turns off the rules that only hold in a phone browser: `literal-size` (raw px), `viewport-unit`, `vh-offset`, `screen-floor`, `clip-to-screen`, `fixed-bottom-offset`, `safe-area-top` and `safe-area-bottom`, plus the `viewport-fit` and `root-font-size` checks of `doctor`. Contrast, focus, literal colors, text and the rest still run. The `off` line names the profile: it lists the rules and says `native` profile. `--profile` wins over the file; the default is `web`.
 
 An app with a type and size scale of its own declares it instead. `scale` lists, per CSS property, the px values it may write:
 

@@ -43,7 +43,7 @@
     /** Headings of the current page for the "On this page" index. */
     headings?: DocsHeading[];
     /** Words of the search box and of its empty state, about what your pages hold. */
-    searchText?: { placeholder?: string; hint?: string };
+    searchText?: { placeholder?: string; hint?: string; suggestions?: { label: string; href: string }[] };
     searchIndex: DocsSearchEntry[] | (() => Promise<DocsSearchEntry[]>);
     onnavigate: (href: string) => void;
     /** Link target of the brand (default "/"). */
@@ -207,7 +207,8 @@
     /* ── Pager ─────────────────────────────────────────────────────────── */
     .ca-docs-pager {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      --ca-docs-pager-column: 9rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--ca-docs-pager-column), 50% - var(--ca-space-3))), 1fr));
       gap: var(--ca-space-3);
       margin-top: var(--ca-space-12);
       padding-top: var(--ca-space-6);
@@ -225,7 +226,7 @@
       text-decoration: none;
       transition: border-color var(--ca-paint-fast) var(--ca-ease-standard), background var(--ca-paint-fast) var(--ca-ease-standard);
     }
-    .ca-docs-pager__link--next { grid-column: 2; justify-content: flex-end; text-align: right; }
+    .ca-docs-pager__link--next { grid-column: -2; justify-content: flex-end; text-align: right; }
     .ca-docs-pager__link:hover { border-color: var(--ca-outline-default); background: var(--ca-action-hover); }
     .ca-docs-pager__text { display: grid; gap: var(--ca-space-0-5); min-width: 0; }
     .ca-docs-pager small { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
@@ -233,7 +234,6 @@
     .ca-docs-pager :global(svg) { flex-shrink: 0; color: var(--ca-text-secondary); }
 
     /* ── Layout ─────────────────────────────────────────────────────────── */
-
     .ca-docs {
       display: grid;
       grid-template-columns: var(--ca-docs-sidebar-w) minmax(0, 1fr) var(--ca-docs-toc-w);

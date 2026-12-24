@@ -32,7 +32,7 @@ A hand-made scroller of pills fails in one way: its child is as wide as the scro
 - **Layout contract.** The inner track is `width: max-content` and nothing inside it shrinks: the track's children and every `ScrollRowGroup` have `flex-shrink: 0`. Items never overlap and never leave their group.
 - **Fade.** The edge fades only where more content is hidden (`fade`, on by default), and `scroll-padding-inline` is the fade width, so a revealed item never sits under the mask. No scroll snapping.
 - **Active item.** The item with `aria-pressed="true"` or `aria-current` is scrolled into view on mount and whenever one becomes active, and a focused item is scrolled into view too. Only the strip scrolls, never the page, and focus does not move.
-- **Touch.** Any interactive child keeps its whole 44px area on a coarse pointer, not just `Chip`: the strip pads itself by `(--ca-touch-target - item height) / 2` and cancels it with a negative margin, so the layout height is the items'. Its focus ring is not clipped either.
+- **Touch.** Every interactive child keeps its 44px area on a coarse pointer, not only `Chip`. The strip pads itself and cancels that with a negative margin. The padding is half of `--ca-touch-target` minus the item height. So the layout height is the items'. Its focus ring is not clipped either.
 - **No scrollbar**, `overscroll-behavior-x: contain`, `role="group"` with your `label`.
 
 `ChipRow` stays the simple row for chips only; reach for `ScrollRow` when you need groups, a divider, other controls or the active-item reveal.

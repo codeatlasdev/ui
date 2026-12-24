@@ -23,7 +23,7 @@ createAppServiceWorker({
 });
 ```
 
-To show the last user data while offline (the last trips, the last orders), add `createDataCache` from its own entry, `@codeatlasdev/ui/offline/worker-data`, after the app worker. A same-origin GET whose path matches `match` goes to the network first; when the network fails, the last good answer comes back. Error answers are never kept, at most `max` (50) are, and the cache (`app-data`) is the user's: a sign-out (`CLEAR_USER_CACHES`) deletes it, so the next user never sees it. Leave those paths out of `bypass`.
+You may want the last trips or orders while offline. Add `createDataCache` from its own entry, `offline/worker-data`, after the app worker. A same-origin GET whose path matches `match` goes to the network first; when the network fails, the last good answer comes back. Error answers are never kept, at most `max` (50) are, and the cache (`app-data`) is the user's: a sign-out (`CLEAR_USER_CACHES`) deletes it, so the next user never sees it. Leave those paths out of `bypass`.
 
 ```ts
 import { createDataCache } from "@codeatlasdev/ui/offline/worker-data";
@@ -31,7 +31,7 @@ import { createDataCache } from "@codeatlasdev/ui/offline/worker-data";
 createDataCache({ match: ["/app/"] });
 ```
 
-`bunx @codeatlasdev/ui init --write --with pwa` writes this file without `shell` and `bypass`. Add `caServiceWorkerPlugin()` from `@codeatlasdev/ui/vite` to `vite.config`: the build warns when a worker calls `skipWaiting()` itself.
+The `init` command with `--with pwa` writes this file without `shell` and `bypass`. Add `caServiceWorkerPlugin()` from `@codeatlasdev/ui/vite` to `vite.config`: the build warns when a worker calls `skipWaiting()` itself.
 
 | Moment | What the worker does |
 |---|---|
@@ -75,7 +75,7 @@ createDataCache({ match: ["/app/"] });
 
 - **A new version waiting** sets `release.ready` and the notice appears. Nothing is announced for the very first install, when no worker controls the page yet.
 - **A dirty form never reloads.** `apply()` resolves `"blocked"` while the user has typed into a form and not submitted it (or an element carries `data-ca-dirty`, for a rich text editor the browser cannot see). `UpdateNotice` then asks, and only *Reload anyway* forces it.
-- **Nobody presses the button?** `releaseWatch({ autoApply: ["hidden", "navigation"] })` takes a waiting version by itself: while the tab is `hidden`, on a `navigation` to another path, or after five `idle` minutes. It waits while anything typed is unsent, an element carries `data-ca-dirty`, a dialog is open or media plays, and reloads at most once per version. Where the browser has no Navigation API, `navigation` sees only back and forward.
+- **Nobody presses the button?** `releaseWatch` with `autoApply` set to `"hidden"` and `"navigation"` takes a waiting version by itself. It does so while the tab is `hidden`, on a `navigation` to another path, or after five `idle` minutes. It waits while anything typed is unsent, an element carries `data-ca-dirty`, a dialog is open or media plays, and reloads at most once per version. Where the browser has no Navigation API, `navigation` sees only back and forward.
 - **No worker?** Pass `poll`, a function that resolves `true` when a newer build is out (SvelteKit's `updated.check()`, a version file).
 - **A missing chunk reloads once.** A tab opened before a deploy asks for a file the new build no longer has. `releaseWatch` listens for `vite:preloadError`, rejected dynamic imports and script errors and reloads the page once per session (`claimChunkReload`); a second chunk error does not reload, so a file that is gone for good cannot loop. For a tab that lives across several deploys, `claimWindowMs: 600_000` lets an error 10 minutes after the last reload reload again. With unsaved edits it shows the notice instead. `recoverFromChunkErrors()` does the same without a watcher.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { wrapLongCode } from "../../../../site/src/lib/wrap-long-code.ts";
+import { chipMark, wrapLongCode } from "../../../../site/src/lib/wrap-long-code.ts";
 
 // In a table only a long token may break mid-word: a short one split in two cannot be read.
 describe("wrapLongCode", () => {
@@ -11,5 +11,13 @@ describe("wrapLongCode", () => {
 
 	it("counts an escaped character as one", () => {
 		expect(wrapLongCode("<code>&lt;TabsList&gt;</code>")).toBe("<code>&lt;TabsList&gt;</code>");
+	});
+});
+
+// In a sentence a short token stays on one line; a long one must wrap, or a phone scrolls sideways.
+describe("chipMark", () => {
+	it("marks only a token short enough to stay whole", () => {
+		expect(chipMark("useForm()")).toBe(" data-short");
+		expect(chipMark("bunx @codeatlasdev/ui migrate --from 4 --to 5")).toBe("");
 	});
 });

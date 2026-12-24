@@ -260,8 +260,10 @@
   overflow: hidden;
 }
 
-/* Bare Markdown fences (Astro/mdsvex emit a lone <pre>) get the same frame as .ca-code. */
-.ca-prose > pre {
+/* Bare Markdown fences (Astro/mdsvex emit a lone <pre>) get the same frame as .ca-code, also inside a
+ * fold (`<details>`). */
+.ca-prose > pre,
+.ca-prose details > pre {
   margin: var(--ca-space-5) 0;
   padding: var(--ca-space-4) var(--ca-space-5);
   overflow-x: auto;
@@ -278,6 +280,7 @@
 }
 
 .ca-prose > pre,
+.ca-prose details > pre,
 .ca-code pre {
   font: 0.8125rem / var(--ca-code-line-height) var(--ca-font-mono);
   tab-size: 2;

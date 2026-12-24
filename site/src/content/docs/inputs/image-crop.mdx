@@ -37,7 +37,7 @@ const { crop, output } = cropPlan({ src: { width: 3000, height: 1500 }, aspect: 
 // output: { width: 3840, height: 2160 }
 ```
 
-`focal` is the frame position on each axis, `0` to `1` (`0.5` centers): the same mapping as CSS `object-position` with `object-fit: cover`, so a saved point can crop at display time: `object-position: ${x * 100}% ${y * 100}%`. `focalFromCrop` is its inverse, `moveFocal(focal, dx, dy)` moves it by steps of `FOCAL_STEP` (0.02), and `renderCrop(img, plan, mime, quality)` is the canvas step.
+`focal` is the frame position on each axis, `0` to `1` (`0.5` centers). It maps like CSS `object-position` with `object-fit: cover`. So to crop a saved point at display time, set `object-position` to it, in percent. `focalFromCrop` is its inverse. `moveFocal(focal, dx, dy)` moves it by steps of `FOCAL_STEP` (0.02). `renderCrop` (image, plan, mime, quality) is the canvas step.
 
 ## Keyboard and screen readers
 

@@ -47,7 +47,7 @@ The strip never edits `tabs`: each callback hands you the change, so you can per
 
 ## Tab groups and splits
 
-Strips that share one drag engine and a `group` exchange tabs. Create the engine in the parent with `useDnd()` and render `DndLayer` once; the receiving strip calls `onmove({ id, from: { strip, index }, to: { strip, index } })`. A split target is a `dnd.dropzone(() => ({ id: "split-right", group: "editors", onDrop }))` of the same engine on the pane's edge: its `onDrop` gets the tab's `id` and the strip it came from.
+Strips that share one drag engine and a `group` exchange tabs. Create the engine in the parent with `useDnd()` and render `DndLayer` once. The receiving strip calls `onmove` with `id`, `from` and `to`. A split target is a `dnd.dropzone` of the same engine on the pane's edge. Give it an `id`, a `group` and `onDrop`, which gets the tab's `id` and strip.
 
 ```svelte
 <script lang="ts">

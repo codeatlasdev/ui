@@ -34,10 +34,10 @@ import InvoicesSrc from "~/demos/feedback/boundary/Invoices.svelte?raw";
 `createResource(load, options)` from `@codeatlasdev/ui/resource` calls `load(signal)` at once in the browser (`immediate: false` waits for the first `reload()`). Pass `signal` to `fetch`. It returns `state`, `data`, `error`, `stale`, `updatedAt` and `reload()`.
 
 - **Latest wins.** `reload()` aborts the load in flight and drops its answer even when the loader ignores the signal, so two quick reloads or a changing filter never show the older result.
-- **Empty.** An empty array, `Set` or `Map` is `empty`. For another shape give `isEmpty: (page) => page.items.length === 0`; `isEmpty: false` says the data can never be empty.
+- **Empty.** An empty array, `Set` or `Map` is `empty`. For another shape, give an `isEmpty` function, for example one that checks `items.length`. `isEmpty: false` says the data can never be empty.
 - **Error.** A rejected or throwing loader with no `data` yet is `error`. With `data` on screen it stays, `state` stays `ready` or `empty`, `stale` is true and `Boundary` says "Not updated since" with a Retry. `reload()` never rejects.
 - **Reload with data.** While a reload runs the previous `data` stays, and `Boundary` keeps showing it (busy, no skeleton), so refreshing moves nothing.
-- Reload when an input changes with `$effect(() => { id; invoices.reload(); })`.
+- Reload when an input changes with an `$effect` that reads the input and calls `reload()`.
 
 ## Live data
 
@@ -86,7 +86,7 @@ While the first load runs the region is `role="group"` with `aria-busy="true"` a
 |`record:4`|four label and value rows|
 |`cards:3`|three cards in a responsive grid|
 
-Never size the placeholder in `vh`: it is wrong on every screen but one. Rows are `--ca-boundary-row` (3rem) high with `--ca-boundary-gap` between them and cards `--ca-boundary-card` (10rem); give your content the same variables (`block-size: var(--ca-boundary-row, 3rem)`) or set them on the boundary with `class`. A `loading` snippet replaces the skeleton, still hidden until `delay`.
+Never size the placeholder in `vh`: it is wrong on every screen but one. Rows are `--ca-boundary-row` (3rem) high, with `--ca-boundary-gap` between them. Cards are `--ca-boundary-card` (10rem). Give your content the same variables, such as `block-size` from `--ca-boundary-row`. Or set them on the boundary with `class`. A `loading` snippet replaces the skeleton, still hidden until `delay`.
 
 ## Empty and error
 

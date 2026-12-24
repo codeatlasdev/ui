@@ -41,13 +41,13 @@ Give it a parent with a height. The flow is the canvas document, so it round-tri
 
 ## Blocks and ports
 
-A block declares its ports. A `source` leaves from the right, a `target` enters on the left; each output has its own handle, centred on its label. A target takes the `type`s listed in `accepts`; a source can limit its edges with `max`, and `tone: "success" | "warning" | "error"` colours an output and its label (an approved and a rejected branch read at a glance). A connection is refused with a reason (unknown, self, direction, type, duplicate, full, custom), spoken to screen readers and used to dim the targets that do not fit; `isValidConnection(from, to, flow)` refuses more. `checkConnection` and `validTargets` are exported for your own forms.
+A block declares its ports. A `source` leaves from the right, a `target` enters on the left; each output has its own handle, centred on its label. A target takes the `type`s listed in `accepts`. A source can limit its edges with `max`. `tone` (`success`, `warning` or `error`) colours an output and its label, so approved and rejected read at a glance. A connection is refused with a reason (unknown, self, direction, type, duplicate, full, custom), spoken to screen readers and used to dim the targets that do not fit; `isValidConnection(from, to, flow)` refuses more. `checkConnection` and `validTargets` are exported for your own forms.
 
 ## Palette
 
 A 48px rail of icons, each with a tooltip (label and `description`); the button at the top opens it to names, and the choice is remembered. A click adds the block at the centre of what is visible, on a free spot, selected and announced: that is the way from a keyboard or a finger, and dragging a block onto the map is only an extra for a pointer.
 
-An editor built on `Canvas` directly (its own document, history and save) uses the same rail: `Palette` is exported from `@codeatlasdev/ui/canvas/flow`. It takes `items: { id, label, icon?, description? }[]` and calls `onadd(id)` on a click, Enter or Space; a pointer drag carries the id as `dragType` data (default `application/x-ca-block`), so your drop handler reads it and places the item with `api().clientToWorld`. `bind:expanded` holds the names-open state (unbound, it is remembered); `label` names the rail.
+An editor built on `Canvas` directly (its own document, history and save) uses the same rail: `Palette` is exported from `@codeatlasdev/ui/canvas/flow`. It takes `items`, each with `id`, `label` and optional `icon` and `description`. A click, Enter or Space calls `onadd(id)`. A pointer drag carries the id as `dragType` data (default `application/x-ca-block`). Your drop handler reads it and places the item with `api().clientToWorld`. `bind:expanded` holds the names-open state (unbound, it is remembered); `label` names the rail.
 
 ```svelte
 <script lang="ts">
@@ -99,7 +99,7 @@ const inWorker = workerLayout(
 );
 ```
 
-Pass either as `layout`: `<FlowEditor {blocks} layout={inWorker} label="Pipeline" />`.
+Pass either as `layout`: `layout={inWorker}` on `FlowEditor`.
 
 The worker file calls `serveLayout` once with the imports of the engines it serves:
 
@@ -109,7 +109,7 @@ import { serveLayout } from "@codeatlasdev/ui/canvas/layout";
 serveLayout({ dagre: () => import("@dagrejs/dagre"), elk: () => import("elkjs/lib/elk.bundled.js") });
 ```
 
-`elkLayout({ load: () => import("elkjs/lib/elk.bundled.js") })` is the elk equivalent; both take `gapX` and `gapY`. `workerLayout` starts its worker on the first layout and has `terminate()`. A missing peer fails with an error that names the package to install. `layeredLayout` and `countCrossings` (the measure used to choose a column order) are exported from the same subpath.
+`elkLayout`, with a `load` that imports the elk bundle, is the elk equivalent; both take `gapX` and `gapY`. `workerLayout` starts its worker on the first layout and has `terminate()`. A missing peer fails with an error that names the package to install. `layeredLayout` and `countCrossings` (the measure used to choose a column order) are exported from the same subpath.
 
 ## Problems
 

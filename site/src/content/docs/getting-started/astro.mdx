@@ -147,6 +147,6 @@ const restore = `document.documentElement.dataset.nav = sessionStorage.getItem("
 
 ## Lint and tests
 
-`bunx @codeatlasdev/ui lint src` checks `.svelte`, `.astro` and `.css` files for hex colours, raw px values, inline styles and `:global(.ca-*)`; the literal-text rule runs on `.svelte` templates only. A site that reproduces an existing brand will trip the colour and px rules in its brand sheet by design: keep those values in one file and lint the other paths (`lint src/components src/layouts src/pages`), or mark a single line with `ca-ui-workaround(#<issue>)`.
+`bunx @codeatlasdev/ui lint src` checks `.svelte`, `.astro` and `.css` files for hex colours, raw px values, inline styles and `:global(.ca-*)`; the literal-text rule runs on `.svelte` templates only. A site that copies an existing brand will trip the colour and px rules in its brand sheet, by design. Keep those values in one file and lint only `src/components`, `src/layouts` and `src/pages`. Or mark one line with `ca-ui-workaround(#<issue>)`.
 
 For end-to-end tests against the built site, start the server with `astro preview --ignore-lock`: Astro refuses a second preview while another one holds its lock, which a test runner's `webServer` will hit.

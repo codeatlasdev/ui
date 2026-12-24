@@ -125,7 +125,7 @@ The catalog is grouped by component, for example `docs.search.placeholder`, `dia
 
 `createErrorHandler` never reads global locale state. Give it the language of the fallback message, fixed or per request.
 
-It always logs an unexpected error with `console.error`: the `id` the user sees, the method and path, and the original error. 4xx errors are not logged. For a tracker, add `report: (sent, event, original) => …`; the log still happens.
+It always logs an unexpected error with `console.error`: the `id` the user sees, the method and path, and the original error. 4xx errors are not logged. For a tracker, add a `report` function; the log still happens.
 
 ```ts
 // src/hooks.server.ts

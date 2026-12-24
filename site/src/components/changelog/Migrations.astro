@@ -1,4 +1,5 @@
 ---
+import { CodeSnippet } from "@codeatlasdev/ui/code";
 // The upgrade list of a major, read from `packages/ui/migrations/<major>.json`: the same data `codeatlas-ui migrate
 // --from <n-1> --to <n>` and the MCP tool `get_migration` answer from, so the page, the CLI and an agent never disagree.
 // One row per entry: what changed, what to do, and the code the CLI looks for. Grouped by area so a reader finds the
@@ -44,9 +45,10 @@ const sentence = (s: string) => {
 <div class="mig">
 	<p class="mig__lead">
 		{file.entries.length} changes you can observe in an app that did nothing, in {ordered.length} areas. Each one has its
-		<code>id</code>: <code>bunx @codeatlasdev/ui migrate --from {major - 1} --to {major}</code> lists the ones your code
-		touches, file by file, and the MCP tool <code>get_migration</code> gives an agent the same list.
+		<code>id</code>. This command lists the ones your code touches, file by file. The MCP tool
+		<code>get_migration</code> gives an agent the same list.
 	</p>
+	<CodeSnippet client:visible code={`bunx @codeatlasdev/ui migrate --from ${major - 1} --to ${major}`} language="bash" />
 	<nav class="mig__toc" aria-label="Areas">
 		{ordered.map((a) => <a href={`#mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{a} <span>{groups.get(a)?.length}</span></a>)}
 	</nav>
@@ -60,7 +62,7 @@ const sentence = (s: string) => {
 					<li class="mig__row" id={e.id}>
 						<div class="mig__what">
 							<p set:html={inline(e.note)} />
-							<p class="mig__meta"><code>{e.selector}</code> <a href={`#${e.id}`} class="mig__id">{e.id}</a></p>
+							<p class="mig__meta">{e.selector.split(/, | \/ /).map((part) => <><code>{part}</code>{" "}</>)} <a href={`#${e.id}`} class="mig__id">{e.id}</a></p>
 						</div>
 						<p class="mig__do"><span class="mig__do-label">{e.kind === "rename" ? "Rename" : "To keep the old behaviour"}</span> <span set:html={inline(sentence(e.replacement))} /></p>
 					</li>
@@ -73,6 +75,7 @@ const sentence = (s: string) => {
 
 <style is:global>
 	.mig {
+		grid-template-columns: minmax(0, 1fr);
 		display: grid;
 		gap: var(--ca-space-6);
 	}

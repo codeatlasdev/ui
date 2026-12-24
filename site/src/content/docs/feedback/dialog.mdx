@@ -148,7 +148,7 @@ Setting `open = false` is safe in the same tick as changing the screen the opene
 <style>.stage { position: relative; overflow: hidden; }</style>
 ```
 
-`openLayer(el, { kind, inline: true })` is the same switch for your own layers.
+`openLayer` with `inline: true` is the same switch for your own layers.
 
 Dialogs, sheets, drawers, menus, popovers and tooltips share one layer stack. Modals are native `<dialog>` elements opened with `showModal()`; menus, popovers and tooltips are `popover` elements. Both live in the browser's top layer, so a layer opened later is always on top: there is no `z-index` to manage, and a menu inside a dialog just works. Anchored layers use CSS anchor positioning where the browser supports it and fall back to Floating UI elsewhere.
 
@@ -183,7 +183,7 @@ const stop = onLayerChange((change: LayerChange) => {
 });
 ```
 
-The same signal is a `layerchange` `CustomEvent` on `document`, with the detail as `event.detail`. `LayerChange` is `{ layers: LayerInfo[]; count: number; modal: boolean }`, where `modal` is true while at least one modal layer is open. `LayerKind` is `"modal"` for Dialog, AlertDialog, Drawer and Sheet, `"popover"` for menus and popovers, and `"hint"` for tooltips. All three types are exported from `@codeatlasdev/ui`.
+The same signal is a `layerchange` `CustomEvent` on `document`, with the detail as `event.detail`. `LayerChange` is made of `layers`, `count` and `modal`, where `modal` is true while at least one modal layer is open. `LayerKind` is `"modal"` for Dialog, AlertDialog, Drawer and Sheet, `"popover"` for menus and popovers, and `"hint"` for tooltips. All three types are exported from `@codeatlasdev/ui`.
 
 ## Sheet on a phone, and full screen
 

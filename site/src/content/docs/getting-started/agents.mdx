@@ -96,7 +96,7 @@ With `"stopAudit": true` in `ui-guard.config.json` (it is off by default), a tre
 
 Every agent gets every skill the package ships (`codeatlas-ui`, the two commands `ca-build-screen` and `ca-audit`, `codeatlas-dx` and `codeatlas-writing`) and the routing block in `AGENTS.md` with the definition of done. Skills go in `.agents/skills`, which Codex, Cursor, Gemini CLI, Copilot, OpenCode and omp read; Claude Code reads `.claude/skills` instead. The hooks write the session baseline to `.codeatlas/`, which `init` adds to `.gitignore`.
 
-When the package is installed in `node_modules` (the app's own, or a workspace root's above it), each skill is a symlink to `node_modules/@codeatlasdev/ui/skills/<name>` (a junction on Windows), and `init` lists the links in `.gitignore`. A package update then updates the skills with no new `init`, and no skill file is committed. Without the package installed, each skill is a copy stamped with the version that wrote it; `codeatlas-ui doctor --agents` reports a stale copy and `init --agents <agent> --write` refreshes it. A skill directory of your own under the same name is never touched.
+When the package is installed in `node_modules` (the app's own, or a workspace root's above it), each skill is a symlink to its folder in the package (`skills/`, under `node_modules`) (a junction on Windows), and `init` lists the links in `.gitignore`. A package update then updates the skills with no new `init`, and no skill file is committed. Without the package installed, each skill is a copy stamped with the version that wrote it; `codeatlas-ui doctor --agents` reports a stale copy and `init --agents <agent> --write` refreshes it. A skill directory of your own under the same name is never touched.
 
 | Agent | Files | Hooks |
 |---|---|---|
@@ -108,7 +108,7 @@ When the package is installed in `node_modules` (the app's own, or a workspace r
 | Copilot | `.github/mcp.json`, `.github/hooks/codeatlas-ui.json`, `.agents/skills/` | `sessionStart`, `postToolUse` (`edit`, `create`, `apply_patch`), `agentStop` |
 | OpenCode | `opencode.json` (or `opencode.jsonc` when that is the file you have), `.agents/skills/` | none |
 
-Every hook is one command, `codeatlas-ui check --changed --emit` followed by the agent and the moment (`claude`, `claude-stop`, `claude-start`). It is `node_modules/.bin/codeatlas-ui` when your app depends on the package, and `npx -y -p @codeatlasdev/ui@version` pinned to the version that wrote it when it does not (slower: it starts `npx` on every edit). The MCP server is always the pinned `npx -y -p @codeatlasdev/ui@version ca-ui-mcp`.
+Every hook is one command, `codeatlas-ui check --changed --emit` followed by the agent and the moment (`claude`, `claude-stop`, `claude-start`). It is `node_modules/.bin/codeatlas-ui` when your app depends on the package, and `npx -y -p @codeatlasdev/ui@version` pinned to the version that wrote it when it does not (slower: it starts `npx` on every edit). The MCP server is always the pinned `ca-ui-mcp`, started with `npx` at a pinned version.
 
 ## How findings reach the model
 

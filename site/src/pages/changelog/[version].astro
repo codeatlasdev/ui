@@ -7,6 +7,7 @@ import ChangeList from "~/components/changelog/ChangeList.astro";
 import Migrations from "~/components/changelog/Migrations.astro";
 import IssueLedger from "~/components/changelog/IssueLedger.astro";
 import type { ReleaseIssues } from "~/lib/changelog/issues";
+import { CodeSnippet } from "@codeatlasdev/ui/code";
 import Install from "~/components/changelog/Install.astro";
 import Numbers from "~/components/changelog/Numbers.astro";
 import { SCENES, isScene } from "~/components/changelog/scenes";
@@ -112,11 +113,11 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 			<section aria-labelledby="upgrade" class="post__upgrade">
 				<h2 id="upgrade">Upgrade</h2>
 				<Install version={page.version} />
-				<p>
-					Then run your checks. Moving between majors? <code>bunx @codeatlasdev/ui migrate --from &lt;major&gt; --to &lt;major&gt;</code> lists
+				<p>Then run your checks. Moving between majors? Run this first.</p>
+				<CodeSnippet client:visible code="bunx @codeatlasdev/ui migrate --from <major> --to <major>" language="bash" />
+				<p>It lists
 					what to change, and agents get the same data from the MCP tool <code>get_migration</code>. The migration notes per major are in
-					<a href="/docs/getting-started/upgrading/">Upgrading</a>.
-				</p>
+					<a href="/docs/getting-started/upgrading/">Upgrading</a>.</p>
 			</section>
 
 			{major !== null && (
@@ -158,7 +159,7 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 					<h2 id="issues">{issues.issues.length} issues closed</h2>
 					<p class="caption">
 						Every issue closed as done since <code>{issues.from.replace("@codeatlasdev/ui@", "")}</code>, by the week it closed and by area.
-						Open a group for the titles, kept as they were filed (some in Portuguese); each number links to the issue. Generated from GitHub: <code>bun site/scripts/changelog-issues.ts {page.version}</code>.
+						Open a group for the titles, kept as they were filed (some in Portuguese); each number links to the issue. Generated from GitHub by <code>changelog-issues.ts</code>.
 					</p>
 					<IssueLedger data={issues} />
 				</section>
@@ -169,7 +170,7 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 					<h2 id="all-changes">All changes</h2>
 					<p class="caption">
 						{page.counts.changes} merged pull requests between <code>{page.data.from.replace("@codeatlasdev/ui@", "")}</code> and <code>{page.data.to}</code>,
-						grouped by area. Generated from git: <code>bun site/scripts/changelog-data.ts {page.version}</code>.
+						grouped by area. Generated from git by <code>changelog-data.ts</code>.
 					</p>
 					<ChangeList changes={page.data.changes} open={!page.hasPost} />
 				</section>

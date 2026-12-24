@@ -102,7 +102,7 @@ export const theme: ThemeOptions = {
 | `fallback`, `fallbackMetrics` | Declares `"<family> Fallback"` from a local system font with `size-adjust`, `ascent-override`, `descent-override` and `line-gap-override`, and puts it in the stack right after the web font. Text then takes the same space before and after the swap: no layout shift. |
 | `generic` | The generic family at the end of the stack. Default `sans-serif`; use `monospace` or `serif` as needed. |
 
-The resulting stack is `"Inter", "Inter Fallback", sans-serif`, assigned to `--ca-font-sans` (`body`), `--ca-font-mono` (`mono`) or `--ca-font-display` (`display`).
+The resulting stack is Inter, its fallback, then `sans-serif`, assigned to `--ca-font-sans` (`body`), `--ca-font-mono` (`mono`) or `--ca-font-display` (`display`).
 
 Get the metrics from the font's own tables. [Capsize](https://seek-oss.github.io/capsize/) and `fontaine` compute `sizeAdjust`, `ascent`, `descent` and `lineGap` for a font and a fallback.
 
@@ -140,7 +140,7 @@ const io = new IntersectionObserver((entries) => {
 document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
 ```
 
-Always gate non-essential motion on `reducedMotion` from the package (or `@media (prefers-reduced-motion: reduce)`). The package's own components already do.
+Always gate non-essential motion on `reducedMotion` from the package (or the `prefers-reduced-motion` media query). The package's own components already do.
 
 ## First paint: scroll position and animations
 
@@ -151,7 +151,7 @@ Two string helpers for `<head>`, like `themeHead` and `seoHead`. Both are inline
 | `scrollRestoreHead({ end? })` | A reload or back/forward navigation opens at the scroll position it left, before the first paint. A fresh navigation (a link, the address bar) always opens at the top. |
 | `firstPaintGuardHead()` | `<html data-ca-loading>` until two animation frames have run, with transitions and entrance animations off while it is set. A theme or preference applied after the first frame, or a component entering on mount, no longer animates from its default state. |
 
-`scrollRestoreHead` sets `history.scrollRestoration = "manual"`, saves `scrollY` on `pagehide` per `pathname + search` in `sessionStorage`, and restores it when parsing ends (once more on `load` if late content made the page shorter than the saved position). It only runs on a full document load: in-app navigation stays with the router. Chromium holds the first paint with `<link rel="expect" blocking="render">` until then, so no frame shows the top. Engines without `rel=expect` (WebKit) hide the page with `html[data-ca-restoring] { visibility: hidden }`, and only when there is a position to restore. Put `<span id="ca-scroll-end"></span>` (or any id, passed as `end`) at the end of `<body>` to release the first paint as soon as it is parsed; without it the browser waits for the end of the document.
+`scrollRestoreHead` sets manual scroll restoration and saves `scrollY` on `pagehide`, per `pathname + search`, in `sessionStorage`. It restores it when parsing ends. It tries once more on `load` if late content made the page too short. It only runs on a full document load: in-app navigation stays with the router. Chromium holds the first paint with a `rel="expect"` link until then, so no frame shows the top. Engines without `rel=expect` (WebKit) hide the page with `data-ca-restoring` on `<html>`, and only when there is a position to restore. Put `<span id="ca-scroll-end"></span>` (or any id, passed as `end`) at the end of `<body>` to release the first paint as soon as it is parsed; without it the browser waits for the end of the document.
 
 `firstPaintGuardHead` gives animations a zero duration instead of `animation: none`: they finish at once and do not start again when the class goes away.
 
@@ -265,11 +265,11 @@ export const theme: ThemeOptions = {
 };
 ```
 
-- **`auto`** decides per device with `lowPerformance`: low on reduced transparency or reduced data asked for, data saver or a 2G connection, 2 CPU cores or fewer, 2 GB of memory or less, or a WebKitGTK user agent. A signal the browser does not expose (Safari has no `deviceMemory`) counts as no signal. In `auto` the blur also goes while the page holds an element marked `data-ca-live-media`: put it on a video tile or a canvas that animates, and remove it when the media stops.
+- **`auto`** decides per device with `lowPerformance`. It is low when the device asks for reduced transparency or data. It is also low on data saver or 2G, 2 CPU cores or fewer, 2 GB of memory or less, or WebKitGTK. A signal the browser does not expose (Safari has no `deviceMemory`) counts as no signal. In `auto` the blur also goes while the page holds an element marked `data-ca-live-media`: put it on a video tile or a canvas that animates, and remove it when the media stops.
 - **`auto` also measures.** After the page loads, the `perf` store (started by `perf.init()`) samples about 60 frames with `requestAnimationFrame`, skips the first 8 (hydration and first layout are slow everywhere) and takes the median frame time. Above 40 ms (under 25 fps) the mode turns `low` without a reload; at or under it stays `high`. The median ignores one long frame; 40 ms is far from a 60 Hz frame (16.7 ms) and from a 30 Hz power-saving cap (33.3 ms), so a throttled laptop is not mistaken for a weak GPU. The probe never counts a frame while the page is hidden (it uses `pageVisibility`, so the window restarts when the tab returns), treats a gap over one second as a pause, and decides once: the verdict is stored (`localStorage` key `ca-perf-probe`, read by the init script before the next first paint) and the mode never flips back. It does not run when the device already says `low`, nor under a forced `high` or `low`. `perf.measured` is the verdict (`"low"`, `"high"`, or `undefined` before it decides); `perf.set("auto")` forgets it and measures again.
 - **The user's choice wins.** `perf.set("low")` (from `@codeatlasdev/ui`) stores it and writes the attribute at once; `perf.mode` is the resolved `high` or `low`; call `perf.init()` in the root layout to follow changes while the page is open (a connection that switches to data saver, say).
 - **`data-ca-perf-safe`** on an element keeps it and its subtree unblurred in every mode, for a surface over live content that must never blur.
-- **Same verdict for scripts.** A WebGL scene or a decorative canvas reads `perf.allowHeavyEffects` (below), or `perf.mode`, or calls `lowPerformance(navigator, (q) => matchMedia(q).matches)`, and shows a static fallback instead of loading its chunk.
+- **Same verdict for scripts.** A WebGL scene or decorative canvas reads `perf.allowHeavyEffects` (below) or `perf.mode`, or calls `lowPerformance`. It shows a static fallback instead of loading its chunk.
 
 Without `performance` in the theme nothing changes and the init script carries no code for it. In `low` the kit's own transitions and animations keep `opacity` and `transform` and drop the rest (the animated grain and the navigation bar's slide included): a kit rule that animates another property takes its duration from `--ca-paint-fast` (or multiplies it by `--ca-paint-scale`), and the mode sets that scale to 0. Do the same in your own CSS to follow the mode:
 

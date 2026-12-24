@@ -41,9 +41,16 @@ Every primitive renders any element (`as`) and forwards `class` and other attrib
 | `Container` | centered, width-capped, fluid gutter | `size` (`sm` `md` `default` `wide` `full`; `lg` and `xl` are aliases of `default` and `wide`), `px`, `py` |
 | `Section` | a `<section>` with the page rhythm | `size` (`1` `2` `3`), `px`, `py`, `lazy` |
 
-Spacing values are steps of the spacing scale as strings (`"4"` is `--ca-space-4`, 16px at the default density; `"0.5"` is 2px). The scale is `0 0.5 1 1.5 2 2.5 3 3.5 4 4.5 5 6 7 8 10 11 12 16 20 24`. A value off the scale logs a `[ca-ui]` warning in development and renders unstyled: for a one-off value add a class.
+Spacing values are steps of the spacing scale as strings (`"4"` is `--ca-space-4`, 16px at the default density; `"0.5"` is 2px). The scale is 0 to 5 in half steps, then 6, 7, 8, 10, 11, 12, 16, 20 and 24. A value off the scale logs a `[ca-ui]` warning in development and renders unstyled: for a one-off value add a class.
 
-`align` is `start | center | end | stretch | baseline`, `justify` is `start | center | end | between | around | evenly`, `direction` is `row | column | row-reverse | column-reverse`, and `columns` is 1 to 12 equal tracks. For a template like `2fr 1fr` or `repeat(auto-fill, minmax(200px, 1fr))` write `grid-template-columns` in a class.
+the values are:
+
+- `align`: `start`, `center`, `end`, `stretch`, `baseline`
+- `justify`: `start`, `center`, `end`, `between`, `around`, `evenly`
+- `direction`: `row`, `column`, `row-reverse`, `column-reverse`
+- `columns`: 1 to 12 equal tracks
+
+ For a template like `2fr 1fr` or `auto-fill` columns write `grid-template-columns` in a class.
 
 ## Long pages: `lazy`
 

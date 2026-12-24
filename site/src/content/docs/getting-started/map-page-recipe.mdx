@@ -290,7 +290,7 @@ Rules:
 
 - The host takes `height: var(--ca-vh)` (never `100vh`). `PageFrame` is already `pointer-events: none` outside its panel; the wrapper keeps that so the map stays draggable around it.
 - Here the panel carries the page `<h1>` (there is no `PageShell`), and `<main>` is yours.
-- `styles` is the offline background from the shell recipe, so the screen works with no network. For real tiles pass a style URL instead, for example `"https://demotiles.maplibre.org/style.json"` for both schemes: it is fetched at runtime, so it needs network.
+- `styles` is the offline background from the shell recipe, so the screen works with no network. For real tiles, pass a style URL for both schemes, such as MapLibre's demo style at `demotiles.maplibre.org`. It is fetched at runtime, so it needs network.
 
 See also: [PageFrame](/docs/layout/page-frame/), [Map](/docs/map/), [AppShell](/docs/layout/app-shell/).
 

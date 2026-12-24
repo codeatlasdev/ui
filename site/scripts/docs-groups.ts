@@ -33,6 +33,24 @@ const pages = (): DocMeta[] =>
 		};
 	});
 
+const REDIRECTS = new URL("../public/_redirects", import.meta.url).pathname;
+const BEGIN = "# Component addresses, written by site/scripts/docs-groups.ts. Do not edit below.";
+
+/** `/docs/components/<name>` to the page of that name; of two with one name, the first in the menu. */
+function componentRedirects(flat: DocMeta[], current: string): string {
+	const names = new Map<string, string>();
+	for (const { slug } of flat) {
+		const [group, name] = slug.split("/");
+		if (name && !["getting-started", "concepts"].includes(group ?? "") && !names.has(name))
+			names.set(name, docHref(slug));
+	}
+	const lines = [...names].flatMap(([name, href]) =>
+		["", "/"].map((end) => `/docs/components/${name}${end} ${href} 301`)
+	);
+	const [own = ""] = current.split(BEGIN);
+	return `${own}${BEGIN}\n${lines.join("\n")}\n`;
+}
+
 /** The files as they should be: path to text. */
 export function groupPages(): Map<string, string> {
 	const { flat } = buildNav(pages());
@@ -50,6 +68,7 @@ export function groupPages(): Map<string, string> {
 		});
 		files.set(path, `---\n${front(readFileSync(path, "utf8"))}\n---\n\n${list.join("\n\n")}\n`);
 	}
+	files.set(REDIRECTS, componentRedirects(flat, readFileSync(REDIRECTS, "utf8")));
 	return files;
 }
 

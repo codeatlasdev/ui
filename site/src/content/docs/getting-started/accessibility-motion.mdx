@@ -1,0 +1,73 @@
+---
+title: Reduced motion and contrast modes
+description: What happens under reduced motion, reduced transparency, forced colors and increased contrast.
+keywords: ["reduce motion", "reduced motion", "reduce transparency", "high contrast", "forced colors"]
+group: Guides
+order: 90
+---
+import Demo from "~/components/docs/Demo.astro";
+import ReduceTransparency from "~/components/docs/ReduceTransparency.svelte";
+import ReduceTransparencySrc from "~/components/docs/ReduceTransparency.svelte?raw";
+
+## Motion
+
+When the user prefers reduced motion, `--ca-motion-scale` becomes `0`. Every duration token (`--ca-duration-fast`, `--ca-duration-base`, `--ca-duration-slow`, `--ca-duration-press`, and the [named springs](/docs/motion/transitions/#named-springs) `--ca-spring-*-duration`) is multiplied by it. So every token-driven transition is instant. `springCurve` and `springTween` return `duration: 0` under the same preference. Components with JavaScript-driven motion check the `reducedMotion` store: `Sheet` disables its swipe, `AppShellLayout` skips the panel spring and `SegmentedControl` turns off its indicator animation.
+
+```ts
+import { reducedMotion, reducedTransparency } from "@codeatlasdev/ui";
+
+reducedMotion.init();       // start following the media query (returns cleanup)
+reducedMotion.value;        // boolean, reactive
+reducedTransparency.value;  // prefers-reduced-transparency
+```
+
+### Reduce transparency, as a setting
+
+Several platforms have no transparency switch a page can read, so offer one in your appearance settings. `transparency` saves the choice on the device, the theme init script applies it before the first paint (under your CSP nonce too) and kit surfaces turn opaque. Surfaces of a `glass`, `frosted` or `chrome` style also get a 1px edge. Import its sheet once, after `global.css` (without it the switch changes nothing, and a `[ca-ui]` warning says so). The sheet is separate so that an app with no such switch does not download it.
+
+```ts
+import "@codeatlasdev/ui/styles/transparency.css";
+```
+
+```svelte
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { Switch, transparency } from "@codeatlasdev/ui";
+
+  onMount(() => transparency.init()); // follows the OS while nothing is chosen
+</script>
+
+<Switch checked={transparency.reduced} onchange={transparency.set} label="Reduce transparency" />
+```
+
+<Demo title="Reduce transparency" description="The choice is real: it applies to this whole site and is saved in this browser." src={ReduceTransparencySrc}><ReduceTransparency client:visible /></Demo>
+
+| Member | What it is |
+|---|---|
+| `preference` | `"system"` (default), `"reduced"` or `"full"`. |
+| `reduced` | Whether surfaces are opaque now. `false` on the server. |
+| `set(v)` | `true`, `false` or a preference. An explicit choice wins over the OS. |
+
+`system` follows `prefers-reduced-transparency` and `prefers-contrast: more`, in CSS, with or without the store (the sheet adds the glass edge to them). The choice is `<html data-ca-transparency>` for your own translucent CSS. `reducedTransparency` stays the raw, read-only OS query: it does not know the choice.
+
+Use the duration tokens in your own CSS and your animations respect the setting for free:
+
+```css
+.panel {
+  transition: transform var(--ca-duration-base) var(--ca-ease-standard);
+}
+```
+
+## Forced colors and increased contrast
+
+Windows High Contrast and other forced-color modes replace author colors with system colors. Nothing there depends on a blur to be visible. The package:
+
+- removes `backdrop-filter`, translucent tints and shadows;
+- draws surfaces with a 1px `CanvasText` border;
+- uses `Highlight` for the focus ring.
+
+`prefers-contrast: more` raises the neutral tokens instead. Text-secondary and text-hint reach at least 7:1, outlines at least 3:1 on every surface, and the focus ring is thicker. The values are generated per preset (built-in and brand presets from `defineTheme`), tinted with the preset hue.
+
+## Reduced transparency
+
+With reduced transparency on, every blurred material drops `backdrop-filter` and renders on an opaque tint. That covers the `glass-*` classes, overlays, panels, sheets (Dialog, AlertDialog, Drawer), upload zones and glass buttons. Browsers without `backdrop-filter` get the same near-opaque fallback, so text never sits on raw page content.

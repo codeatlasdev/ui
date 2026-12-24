@@ -16,7 +16,7 @@ import Props from "~/components/docs/Props.astro";
 
 Reads "Add R$ 23,10 more for free shipping" and switches to "You get free shipping" at the threshold. Amounts are minor units from the server; `remaining` is the server's own figure when it sends one, and without it the bar shows `threshold - subtotal` (never below zero), for display only. The bar is a `progressbar` whose `aria-valuetext` is the sentence. Crossing the threshold while the cart changes is announced once; a page that opens already past it stays silent.
 
-`shippingProgress(subtotal, threshold, remaining?)` returns `{ remaining, ratio, reached }` for your own markup, with the same type in and out (`bigint` in, `bigint` out).
+`shippingProgress` takes the subtotal, threshold and optional remaining. It returns `{ remaining, ratio, reached }` for your own markup, with the same type in and out (`bigint` in, `bigint` out).
 
 <Props rows={[
   { name: "subtotal", type: "number | bigint", description: "The cart subtotal, minor units. Required." },

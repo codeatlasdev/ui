@@ -63,7 +63,14 @@ const id = rules.length || styled.length ? headingId(path, "Contract") : "";
 				{s.data.length > 0 && (
 					<p>
 						Data attributes:{" "}
-						{s.data.map((d, i) => <>{i > 0 && " "}<code>{d.name}{d.values.length > 0 && `="${d.values.join("|")}"`}</code></>)}
+						{s.data.map((d, i) => (
+							<>
+								{i > 0 && "; "}
+								<code>{d.name}</code>
+								{d.values.length > 0 && ": "}
+								{d.values.map((v, j) => <>{j > 0 && ", "}<code>{v}</code></>)}
+							</>
+						))}
 					</p>
 				)}
 			</>

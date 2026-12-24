@@ -42,11 +42,11 @@ The engine measures the item boxes once when a drag starts and finds the target 
 | Mouse and pen | Press and move 4px. A press that does not move stays a click. |
 | Touch | Press and hold for 350ms, then drag. Moving before the hold ends is a scroll, so lists inside a scrolling page keep scrolling. |
 | Keyboard | Focus the item (or its handle) and press Space to lift. Arrows move it, Home and End jump to the ends, Enter drops, Escape cancels. Left and right (up and down in a horizontal list) move it to the next list or zone. |
-| Screen reader | Every step is spoken through [`announce()`](/docs/getting-started/accessibility/): "Lifted Write the release notes, position 2 of 4", "…position 3 of 4", "Dropped…", "Cancelled…". The text follows the active locale (English and Portuguese built in); pass `useDnd({ messages })` for another language. |
+| Screen reader | Every step is spoken through [`announce()`](/docs/getting-started/accessibility-structure/#announcements): "Lifted Write the release notes, position 2 of 4", "…position 3 of 4", "Dropped…", "Cancelled…". The text follows the active locale (English and Portuguese built in); pass `useDnd({ messages })` for another language. |
 | Edges | Holding the pointer near the edge of a scrolling container scrolls it, faster the closer you are. |
 | Reduced motion | The cancel animation and the press scale are removed. |
 
-Put `aria-describedby={dnd.instructionsId}` on the focusable handle so a screen reader tells people how to lift it. Pass `handle: ".grip"` when only a grip may start a drag (a row that also holds links or inputs).
+Put `dnd.instructionsId` in `aria-describedby` on the focusable handle so a screen reader tells people how to lift it. Pass `handle: ".grip"` when only a grip may start a drag (a row that also holds links or inputs).
 
 ## Sort a list
 
@@ -66,7 +66,7 @@ A drop zone is a target that is not a sortable list: a calendar day, a folder, a
 
 ## API
 
-`useDnd(options?)` returns `{ sortable, draggable, dropzone, instructionsId, instructions, active, cancel }`. `<DndLayer dnd={dnd} />` renders `instructions` under `instructionsId` and carries the styles. `sortable`, `draggable` and `dropzone` take a getter that returns the options and return an attachment (`{@attach …}`), so reactive state flows in without recreating anything.
+`useDnd(options?)` returns the behaviors `sortable`, `draggable` and `dropzone`, plus `instructionsId`, `instructions`, `active` and `cancel`. `<DndLayer dnd={dnd} />` renders `instructions` under `instructionsId` and carries the styles. `sortable`, `draggable` and `dropzone` take a getter that returns the options and return an attachment (`{@attach …}`), so reactive state flows in without recreating anything.
 
 | Option | Applies to | Description |
 |---|---|---|
@@ -83,9 +83,9 @@ A drop zone is a target that is not a sortable list: a calendar day, a folder, a
 | `data` | `draggable` | Anything you want back in `onDrop`. |
 | `onDrop(e)` | `sortable`, `dropzone` | `{ id, data, from, to }`. The only place to change state. |
 
-`dnd.scroller(() => ({ axis, edge, speed, disabled }))` marks a board as a scroll region: while a drag holds the pointer near its edge it scrolls the board, faster the closer the pointer is (`speed` is the top speed in px per second, default 900, so the frame rate does not change it). A pointer pushed past the edge (into the page gutter, to the screen edge) keeps the top speed, as long as it stays within the board's span across the axis. For a ready-made board see [Kanban](/docs/display/kanban/).
+`dnd.scroller` marks a board as a scroll region. Give it a function that returns `axis`, `edge`, `speed` and `disabled`. A drag near the edge scrolls the board, faster when closer. `speed` is the top speed in px per second (default 900), at any frame rate. A pointer pushed past the edge (into the page gutter, to the screen edge) keeps the top speed, as long as it stays within the board's span across the axis. For a ready-made board see [Kanban](/docs/display/kanban/).
 
-`useDnd` also takes `{ messages, threshold, holdMs, edge }` to override the screen reader strings and the timings.
+`useDnd` also takes `messages`, `threshold`, `holdMs` and `edge` to override the screen reader strings and the timings.
 
 ### Styling hooks
 

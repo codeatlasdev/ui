@@ -75,7 +75,7 @@ Place one `Seo` per page, in the route or layout that knows the page's data.
 
 ## Seo in Astro
 
-`<Seo>` writes through `<svelte:head>`, and `@astrojs/svelte` renders a component to its body only: in an `.astro` page the head tags are dropped, with no error. Use `seoHead` there. With `caUI` in `astro.config`, a `<Seo>` that renders in an Astro page prints `[ca-ui] <Seo> "…" rendered in an Astro page, where <svelte:head> is dropped` in the `astro dev` terminal (once per title; nothing in `astro build`, nothing in production output), so the drop is no longer silent while you work. `seoHead` takes the same props as `Seo`, is built by the same function (`seoTags`), and returns the head as a string, so the two cannot drift.
+`<Seo>` writes through `<svelte:head>`, and `@astrojs/svelte` renders a component to its body only: in an `.astro` page the head tags are dropped, with no error. Use `seoHead` there. With `caUI` in `astro.config`, a `<Seo>` in an Astro page prints a `[ca-ui] <Seo>` warning in the `astro dev` terminal. It prints once per title, and nothing in `astro build` or production. So the drop is not silent while you work. `seoHead` takes the same props as `Seo`, is built by the same function (`seoTags`), and returns the head as a string, so the two cannot drift.
 
 ```astro
 ---
@@ -104,7 +104,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 </html>
 ```
 
-`seoHead` returns `<title>`, the meta and link tags and the JSON-LD script, with every attribute escaped and `<` escaped inside the JSON. `seoTags(props)` returns the same thing as data (`{ title, tags: [{ tag, attrs }], jsonLd, indexable }`) for a framework that builds its head from objects. Neither warns about a missing `canonical`: pass it, or `noindex`.
+`seoHead` returns `<title>`, the meta and link tags and the JSON-LD script, with every attribute escaped and `<` escaped inside the JSON. `seoTags(props)` returns the same thing as data: `title`, `tags`, `jsonLd` and `indexable`. Use it when a framework builds its head from objects. Neither warns about a missing `canonical`: pass it, or `noindex`.
 
 ### Per-page social cards on a static site
 
@@ -211,7 +211,7 @@ export const handle = sequence(
 );
 ```
 
-Responses carry `Vary: Accept, Accept-Encoding, User-Agent`, so a CDN keeps the HTML and Markdown variants apart.
+Responses carry a `Vary` header on `Accept`, encoding and `User-Agent`, so a CDN keeps the HTML and Markdown variants apart.
 
 ## Social images
 
@@ -339,7 +339,7 @@ bunx @codeatlasdev/ui brand --theme src/lib/theme.ts --name Acme
 bunx svelte-check
 ```
 
-`--theme` is a module exporting `theme` (or a default export); a `.ts` file needs Bun or Node 22.18+. The other flags are `--mark`, `--out`, `--base`, `--manifest`, `--short-name` and `--dir`, with the plugin's defaults. It exits 1 when the mark file is missing. A `package.json` script such as `"prepare:brand": "codeatlas-ui brand --theme src/lib/theme.ts"` run before `check-types` keeps the order explicit.
+`--theme` is a module exporting `theme` (or a default export); a `.ts` file needs Bun or Node 22.18+. The other flags are `--mark`, `--out`, `--base`, `--manifest`, `--short-name` and `--dir`, with the plugin's defaults. It exits 1 when the mark file is missing. A `package.json` script such as `prepare:brand`, which calls `codeatlas-ui brand`, run before `check-types` keeps the order explicit.
 
 ### From your own script
 
@@ -362,9 +362,9 @@ const urls = brandUrls({ mark, theme: brand.theme ?? {}, base: brand.base }); //
 
 `designStyle`, `mergeTheme`, `DESIGN_STYLES` and `ThemeOptions` are safe to import from `@codeatlasdev/ui/vite` in a `theme.ts` that `src/hooks.server.ts` also imports. The two native packages are loaded at run time, by name, only when you render icons, so the SSR build never bundles `resvgjs.*.node`. `caBrandPlugin` also marks both as `ssr.external`.
 
-Outside Vite (an Astro prebuild script, a CI step), call `generateBrand({ mark, theme, outDir })`, which the plugin wraps. It returns the same URLs.
+Outside Vite (an Astro prebuild script, a CI step), call `generateBrand` (with `mark`, `theme` and `outDir`), which the plugin wraps. It returns the same URLs.
 
-The hash covers the inputs (mark, resolved colors, sizes), not the rendered bytes, so it is the same on every machine. A changed color renames every file, which makes `/brand/*` safe to serve with `Cache-Control: public, max-age=31536000, immutable`; no `?v=` query is needed and scrapers see a new URL.
+The hash covers the inputs (mark, resolved colors, sizes), not the rendered bytes, so it is the same on every machine. A changed color renames every file. So `/brand/*` is safe to serve with a one-year `immutable` cache header. No `?v=` query is needed, and scrapers see a new URL.
 
 Link the icons with `iconLinks`, and keep the logo in the page on the same file by importing it with `?raw` and replacing the placeholders with `var(--ca-text-primary)` and `var(--ca-brand-main)`:
 
@@ -420,7 +420,12 @@ const files = [
 export const GET = () => new Response(sitemapIndex(files), { headers: { "content-type": "application/xml" } });
 ```
 
-`merchantFeed(products, { title, link, description })` builds a Google Merchant Center product feed (RSS 2.0, `g:` namespace) and validates every product against the product data specification before it writes anything: `id` (up to 50 characters), `title` (150), `description` (5,000), absolute `link` and `imageLink`, `availability` and `condition` from their enums, the `79.90 BRL` price format with an ISO 4217 currency, a `salePrice` that does not exceed `price`, a GTIN of 8, 12, 13 or 14 digits with a valid check digit, and up to ten additional images. A bad row throws an error that names the product, so the build fails and not the Merchant Center upload. A product with neither `gtin` nor `mpn` gets `identifier_exists` = `no`; duplicate ids are rejected.
+`merchantFeed` builds a Google Merchant Center product feed (RSS 2.0, `g:` namespace). It takes the products, then `title`, `link` and `description`. It validates every product before it writes anything:
+
+- `id` up to 50 characters, `title` up to 150, `description` up to 5,000.
+- Absolute `link` and `imageLink`, and `availability` and `condition` from their enums.
+- The `79.90 BRL` price format with an ISO 4217 currency, and a `salePrice` not above `price`.
+- A GTIN of 8, 12, 13 or 14 digits with a valid check digit, and up to ten more images. A bad row throws an error that names the product, so the build fails and not the Merchant Center upload. A product with neither `gtin` nor `mpn` gets `identifier_exists` = `no`; duplicate ids are rejected.
 
 `indexNow({ host, key }, urls)` tells IndexNow search engines about changed URLs. Serve the key as `/<key>.txt` (its text is the key). It checks the key and that every URL is absolute and on `host` before it sends, in batches of at most 10,000, and returns `{ submitted, requests, ok, status }`.
 
@@ -448,9 +453,9 @@ export default defineConfig({
 - `/llms.txt` indexes the sections; each section has its own `/<slug>/llms.txt` (a slug may be a path, `blog/guias`). Written to the build output and served in `astro dev`.
 - Each page in `twins` gets `/<path>.md` (`/` is `/index.md`) in the build output.
 - Where a server runs the middleware (SSR, `astro dev`), `Accept: text/markdown` and known AI crawlers get the twin, with `Vary: Accept, User-Agent`.
-- Every HTML page that has a twin carries `<link rel="alternate" type="text/markdown" href="/produtos.md">`, in prerendered pages too.
+- Every HTML page that has a twin carries an alternate `<link>` to its `.md` file, in prerendered pages too.
 
-Outside Astro, `aeoHandle(options)` and `llmsFiles(llms)` from `@codeatlasdev/ui/seo/aeo` are the same pieces. In a layout that renders its own head, `seoHead({ title, markdown: "/produtos.md" })` (and `<Seo markdown=...>`) emits the link.
+Outside Astro, `aeoHandle(options)` and `llmsFiles(llms)` from `@codeatlasdev/ui/seo/aeo` are the same pieces. In a layout that renders its own head, `seoHead` with a `markdown` path (and `<Seo markdown=...>`) emits the link.
 
 ## Social cards without a browser
 
@@ -470,7 +475,7 @@ const png = await renderOgCard({
 
 ## Consent and analytics
 
-`@codeatlasdev/ui/analytics` (no Svelte). `createConsent()` is denied for every category until the visitor chooses, persists the choice in `localStorage` (`storageKey`, and `version`: bump it and everyone is asked again) and tells subscribers about each change. `createAnalytics({ consent, events })` takes a fixed contract of events and their params and sends only while analytics is allowed:
+`@codeatlasdev/ui/analytics` (no Svelte). `createConsent()` is denied for every category until the visitor chooses, persists the choice in `localStorage` (`storageKey`, and `version`: bump it and everyone is asked again) and tells subscribers about each change. `createAnalytics` takes `consent` and `events`, a fixed contract of events and params. It sends only while analytics is allowed:
 
 ```ts
 import { createAnalytics, createConsent, consentBootstrap } from "@codeatlasdev/ui/analytics";

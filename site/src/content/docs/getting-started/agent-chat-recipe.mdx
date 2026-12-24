@@ -4,10 +4,22 @@ description: "A working AI assistant to copy: it answers with no server, then ta
 group: Recipes
 order: 79
 ---
+import OpenCode from "~/components/docs/OpenCode.astro";
+
 
 ## AI assistant chat
 
-Use it for a chatbot, copilot or AI assistant on the AG-UI protocol. It runs with no server: `mockAgent` answers until you have an endpoint, then `agent` becomes its URL.
+Use it for a chatbot, copilot or AI assistant on the AG-UI protocol. It runs with no server: `mockAgent` answers until you have an endpoint. Then `agent` becomes its URL.
+
+Install it. No `@ag-ui/*` package is needed.
+
+```sh
+bun add @codeatlasdev/ui
+```
+
+Then add the page:
+
+<OpenCode>
 
 ```svelte
 <script lang="ts">
@@ -47,4 +59,19 @@ Use it for a chatbot, copilot or AI assistant on the AG-UI protocol. It runs wit
 </style>
 ```
 
-A floating assistant on every screen is one component, in the root layout: `<AgentWindow {chat} label="Assistant" shortcut="mod+j" />`. Tools, views, context, files and the server contract: [Agent chat](/docs/display/agent-chat/).
+</OpenCode>
+
+A floating assistant on every screen is one component, `<AgentWindow>`, in the root layout. Tools, views, context and files: [Agent chat](/docs/display/agent-chat/).
+
+## Server contract
+
+Your endpoint takes one `POST` of a `RunAgentInput`. It answers with server-sent AG-UI events ([specification](https://docs.ag-ui.com/spec/1.0)). Start with `RUN_STARTED`. Always end with `RUN_FINISHED` or `RUN_ERROR`, or the screen shows a dropped connection.
+
+| Situation | Send |
+|---|---|
+| A tool of the browser was called | `outcome: { type: "success", pendingToolCallIds }` |
+| Waiting for the person | `outcome: { type: "interrupt", interrupts }`, never success |
+| Busy | HTTP `429` with `Retry-After`, or `RUN_ERROR` code `rate_limited` |
+| A run is already active in the thread | HTTP `409` |
+
+Enforce permissions on the server. Approval in the screen protects the person, not the server. [Security](/docs/display/agent-chat/#security) has the rest.

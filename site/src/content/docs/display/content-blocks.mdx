@@ -60,7 +60,7 @@ quoteBlocks.validate(blocks); // [{ id, index, type, path: "text", code: "requir
 
 ## The same text on the page and in the PDF
 
-`renderBlocksToPdf(blocks, { locale, title })` returns the bytes of an A4 PDF with the standard fonts, wrapped text, page breaks and links. It says the same words in the same order as `BlockRenderer` and `blockText(block, set)`, which is what the tests compare. Bullets, numbers and boxes are marked as decoration, so a reader extracts only the content. A picture is told by its alt text and caption: the PDF holds no images.
+`renderBlocksToPdf` takes the blocks, `locale` and `title`. It returns the bytes of an A4 PDF with standard fonts, wrapped text, page breaks and links. It says the same words in the same order as `BlockRenderer` and `blockText(block, set)`, which is what the tests compare. Bullets, numbers and boxes are marked as decoration, so a reader extracts only the content. A picture is told by its alt text and caption: the PDF holds no images.
 
 ```ts
 import { renderBlocksToPdf } from "@codeatlasdev/ui/content";
@@ -73,7 +73,7 @@ return new Response(bytes, { headers: { "content-type": "application/pdf" } });
 
 `<VersionDiff before after />` lists what changed between two versions: added, removed, changed (the earlier text is struck through) and moved blocks, each with its status in words. `diffBlocks(before, after)` is the data behind it.
 
-`createBlockDraft({ scope: [userId, postId] })` keeps a draft in `localStorage`. The scope is required and every part must be non-empty, so two users on one device never share a draft. `save` returns `false` when the storage refuses (full, private mode) instead of throwing, and `load` ignores anything that is not a block list. Give it to [BlockEditor](/docs/inputs/block-editor/) and a reload offers to restore it. `BlockConflictError` is what `onpublish` throws when the server holds a newer version.
+`createBlockDraft` with a `scope` such as user and post ids keeps a draft in `localStorage`. The scope is required and every part must be non-empty, so two users on one device never share a draft. `save` returns `false` when the storage refuses (full, private mode) instead of throwing, and `load` ignores anything that is not a block list. Give it to [BlockEditor](/docs/inputs/block-editor/) and a reload offers to restore it. `BlockConflictError` is what `onpublish` throws when the server holds a newer version.
 
 <Props for="BlockRenderer" title="BlockRenderer props" rows={[
   { name: "blocks", type: "readonly Block[]", description: "The document. Required." },

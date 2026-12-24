@@ -1,7 +1,23 @@
+import { SEARCH_WORDS_PT } from "./search-words-pt.ts";
+
 // The words people type that a page does not use, and the place that answers them. To add one, add it
 // to its row. A key is a docs page (`group/page`), a section of it (`group/page#anchor`, when the
 // answer is further down) or, for what is not written in MDX, a gallery id or a header destination.
-export const SEARCH_WORDS: Record<string, string[]> = {
+const ENGLISH: Record<string, string[]> = {
+	"foundation/typography": ["font", "fonts", "font family", "change font"],
+	"getting-started/theming#cascade-and-overriding-tokens": [
+		"theme not working",
+		"theme not applied",
+		"styles not applied",
+		"override css",
+	],
+	"feedback/toast#position-and-limit": ["toast position"],
+	"inputs/use-form": ["validate form", "form validation"],
+	"display/data-table-url": ["table filter", "filter a table"],
+	"navigation/app-bar": ["navbar", "nav bar", "top bar", "topbar", "app bar"],
+	"navigation/drawer": ["hamburger", "hamburger menu", "burger menu"],
+	"inputs/pin-input": ["otp", "input otp", "verification code", "one time code", "2fa"],
+	"navigation/tree-view": ["tree"],
 	"getting-started/theming#options": [
 		"radius",
 		"border radius",
@@ -10,12 +26,6 @@ export const SEARCH_WORDS: Record<string, string[]> = {
 		"remove rounded corners",
 	],
 	"getting-started/sveltekit-setup": ["ssr", "server side rendering", "server rendering"],
-	"layout/app-shell#mobile-tabs-a-more-map-and-the-account-menu": [
-		"logout",
-		"log out",
-		"sign out",
-		"account menu",
-	],
 	"getting-started/theming#schemes": ["dark mode", "night mode", "light mode", "dark theme"],
 	"inputs/theme-toggle": ["dark mode switch", "dark mode toggle", "theme switcher"],
 	"getting-started/before-you-choose#what-does-it-weigh": [
@@ -44,6 +54,12 @@ export const SEARCH_WORDS: Record<string, string[]> = {
 		"safari",
 		"firefox",
 		"chrome",
+	],
+	"getting-started/before-you-choose#does-it-work-with-a-content-security-policy": [
+		"csp",
+		"content security policy",
+		"prerender_nonce",
+		"nonce",
 	],
 	"getting-started/before-you-choose#do-i-need-tailwind-does-it-work-with-it": ["tailwind"],
 	"getting-started/before-you-choose#which-frameworks-and-versions": ["frameworks", "versions"],
@@ -89,3 +105,7 @@ export const SEARCH_WORDS: Record<string, string[]> = {
 	atlas: ["design glossary", "design terms"],
 	changelog: ["release notes", "what is new"],
 };
+
+export const SEARCH_WORDS: Record<string, string[]> = { ...ENGLISH };
+for (const [key, words] of Object.entries(SEARCH_WORDS_PT))
+	SEARCH_WORDS[key] = [...(ENGLISH[key] ?? []), ...words];

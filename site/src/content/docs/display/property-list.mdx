@@ -31,7 +31,7 @@ A side panel or drawer that shows a record is a list of properties, not a form. 
 
 ## Facts
 
-A list of facts needs no snippets: `<PropertyRow label="Plate" value={plate} />`. `tone` colors a value that needs a look and `labelEnd` puts a tip beside the label, outside the row's name. In a card that already has a title, leave `label` out of `PropertyList` and name it with `aria-label` or `aria-labelledby`.
+A list of facts needs no snippets: a `PropertyRow` with `label` and `value`. `tone` colors a value that needs a look and `labelEnd` puts a tip beside the label, outside the row's name. In a card that already has a title, leave `label` out of `PropertyList` and name it with `aria-label` or `aria-labelledby`.
 
 ```svelte
 <script lang="ts">

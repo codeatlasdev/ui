@@ -32,9 +32,9 @@ Badge wraps its child and positions the indicator on the corner. Pass `count` fo
 <Demo title="On avatars" description={"Status dots on avatars."} src={OnAvatarsSrc}><OnAvatars /></Demo>
 <Demo title="Colors" description={"brand, success, warning and error."} src={ColorsSrc}><Colors /></Demo>
 
-**Status pill in a text row: `tone`.** `<Badge tone="danger" subtle dot size="md">Overdue</Badge>` renders an inline pill in text flow (its children are the label) instead of a corner indicator: 24px high at `md` (20px at `sm`), a 6px dot with `dot`, and with `subtle` a translucent tinted background whose label clears 4.5:1 in light and dark. Tones: `brand`, `success`, `danger`, `warning`, `info`, `neutral`. The dot is decorative: the label carries the meaning, so never rely on colour alone. Do not write a `.overdue` class with `color-mix` and a `.dot` span. For a status with a fixed vocabulary and no dot, `StatusChip` is still fine.
+**Status pill in a text row: `tone`.** With `tone="danger"`, `subtle` and `dot`, `Badge` renders an inline pill in text flow. Its children are the label, so it is not a corner indicator. It is 24px high at `md` and 20px at `sm`. `dot` adds a 6px dot. `subtle` adds a tinted background whose label clears 4.5:1 in light and dark. Tones: `brand`, `success`, `danger`, `warning`, `info`, `neutral`. The dot is decorative: the label carries the meaning, so never rely on colour alone. Do not write a `.overdue` class with `color-mix` and a `.dot` span. For a status with a fixed vocabulary and no dot, `StatusChip` is still fine.
 
-**A domain colour: `tone="custom"`.** Funnel status, score tier or contact channel come from your own tokens, not from the six semantic tones. `<Badge tone="custom" color="var(--ca-token-status-won)" subtle dot>Won</Badge>` takes any CSS colour (`#7c3aed`, `oklch(...)`, a `var(...)`) and derives the rest from it: the solid fill is the colour with a black or white label chosen for 4.5:1, `subtle` is a 14% tint with the colour pulled toward the primary text colour for the label (so it clears 4.5:1 in light and dark), and the dot keeps the hue. Pick colours with enough weight to read as a fill; a pale colour works as `subtle`, which never depends on the raw hue for the label.
+**A domain colour: `tone="custom"`.** Funnel status, score tier or contact channel come from your own tokens, not from the six semantic tones. `tone="custom"` with a `color` takes any CSS colour (`#7c3aed`, `oklch(...)`, a `var(...)`). The solid fill is that colour, with a black or white label chosen for 4.5:1. `subtle` is a 14% tint, with the label pulled toward the primary text colour. It clears 4.5:1 in light and dark. The dot keeps the hue. Pick colours with enough weight to read as a fill; a pale colour works as `subtle`, which never depends on the raw hue for the label.
 
 The inline pill is tunable without a selector: `--ca-badge-h` (height), `--ca-badge-padding-x`, `--ca-badge-gap`, `--ca-badge-font-size`, `--ca-badge-weight` and `--ca-badge-border` (a shorthand such as `1px solid transparent`) default to today's values (20/24px by `size`, 10px, 6px, medium weight, no border). Set them on the pill or an ancestor, or for the whole app in the theme:
 
@@ -57,7 +57,7 @@ defineTheme({ components: { badge: { height: "20px", paddingX: "6px", gap: "4px"
 
 ## A soft count over an icon
 
-`subtle` tints the anchored count too: `<Badge count={3} color="error" subtle>`. A count of three characters or more grows away from the icon instead of over it.
+`subtle` tints the anchored count too: `subtle` with `count` and `color="error"`. A count of three characters or more grows away from the icon instead of over it.
 
 <Props for="TrendBadge" title="TrendBadge props" rows={[
   { name: "value", type: "number", description: "The change in percent points: `-5` is \"-5%\"." },

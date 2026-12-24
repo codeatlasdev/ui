@@ -51,7 +51,7 @@ Add `creatable` to offer a `Create "text"` row when the query matches no option 
 
 ## Options from a server
 
-For a list too long to ship (cities, addresses, people), pass `loadOptions(query, { signal, offset })` instead of `options`. It is called when the list opens and, after `debounce` ms (default 200), when the text changes; the list is then the server's answer, not filtered again here. A request that is replaced is aborted through `signal` and its answer is never shown. Return the options, or `{ options, total }` to page.
+Some lists are too long to ship (cities, addresses, people). There, pass `loadOptions` instead of `options`. It gets the query, then `signal` and `offset`. It is called when the list opens and, after `debounce` ms (default 200), when the text changes; the list is then the server's answer, not filtered again here. A request that is replaced is aborted through `signal` and its answer is never shown. Return the options, or `{ options, total }` to page.
 
 ```svelte
 <Combobox
@@ -147,6 +147,6 @@ foldText("Açúcar"); // "acucar"
 slugify("Etiqueta Térmica 10×5"); // "etiqueta-termica-10x5"
 ```
 
-`searchItems(items, query, { keys?, limit? })` keeps the items that contain every word of the query, in any order and in any of the `keys` (property names or getters; without `keys` each item is read as text), and sorts them best first: a field equal to the query, then a field starting with it, then the query at the start of a word, then inside a word, then the words found apart. A tie goes to the earlier key, then to the original order, and an empty query returns every item. It matches text, not typos: `acuar` finds nothing.
+`searchItems` takes the items, the query and optional `keys` and `limit`. It keeps items that contain every word of the query, in any order and any of the `keys`. Keys are property names or getters; without them each item is read as text. Results sort best first: equal to the query, then starting with it, then at the start of a word, inside a word, and words apart. A tie goes to the earlier key, then to the original order, and an empty query returns every item. It matches text, not typos: `acuar` finds nothing.
 
 `searchScore(text, query)` is that score for one string or an array of fields, most important first: 0 when it does not match, higher for a better match (compare scores, do not rely on their values). `foldText` lowercases and drops accents for your own comparisons. `slugify` returns a lowercase ASCII slug for a URL or an id: accents dropped, `ß`, `æ`, `ø`, `ł` and `×` spelled out, apostrophes removed (`Joana's` gives `joanas`), every other run of characters a single `-`. Text in a non-Latin script is dropped, so an all-Cyrillic title gives `""`: check for an empty slug.

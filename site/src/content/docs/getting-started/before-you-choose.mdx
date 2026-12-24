@@ -15,7 +15,16 @@ To use both, order your cascade layers after the library's. [The cascade part of
 
 ## What does it weigh?
 
-The build fails when an entry grows past its limit. These are the limits, minified and gzipped, not measurements of your app.
+A whole page, with Svelte and `styles/global.css`, gzipped:
+
+| Page | JavaScript | CSS |
+|---|---|---|
+| One `Button` | 20.8 kB | 21.3 kB |
+| One `DataTable` | 90.5 kB | 31.1 kB |
+
+Measured on 24 December 2026 with Vite 8.4.6 and Svelte 5.63. We built an app with the package packed from `main` (`bun pm pack`). Then we added the gzip size of the JavaScript and CSS each page loads.
+
+The build of the library also fails when an entry grows past its limit. These limits are not measurements of your app.
 
 | What you import | Limit |
 |---|---|
@@ -37,6 +46,37 @@ JavaScript limits leave out the Svelte runtime, which every Svelte app ships any
 We read these from the features in the package's code, using MDN's compatibility data. Menus and tooltips need the Popover API (Chrome 114, Firefox 125, Safari 17). Some overlay code needs `Promise.withResolvers` (Chrome 119, Safari 17.4). Code blocks switch colours with `light-dark()`, which needs Chrome 123 or Safari 17.5.
 
 These versions are derived, not tested. Our automated tests run without a browser. We check pages by hand in current Chromium and WebKit, the engine of Safari.
+
+## Does it work with a Content Security Policy?
+
+Yes. We tested a page with `DataTable`, `Dialog`, `Toaster`, a chart and a map in Chrome. This policy gave no violations:
+
+```text
+default-src 'none';
+script-src 'self' 'sha256-…';
+style-src 'self';
+style-src-attr 'unsafe-inline';
+img-src 'self' data:;
+font-src 'self';
+connect-src 'self';
+worker-src 'self'
+```
+
+| Directive | Why |
+|---|---|
+| `script-src` hash | The theme script in the page is inline. Hash it, or give it a nonce. |
+| `style-src-attr` | Charts (ECharts) set `style` attributes. |
+| `img-src data:` | Some icons are `data:` images. |
+| `worker-src` | The MapLibre worker, served from your own files with `setWorkerUrl`. |
+
+A hosted map style also needs its host in `connect-src` and `img-src`.
+
+In SvelteKit, use `csp: { mode: "auto" }`. It uses a nonce for rendered pages and a hash for prerendered ones. With `mode: "nonce"`, a prerendered page stops the build. `init --with pwa` writes one (`/offline`). Kit prints:
+
+```text
+SvelteKit error: prerender_nonce
+Cannot use prerendering if `config.csp.mode === 'nonce'`
+```
 
 ## Which frameworks and versions?
 
@@ -71,3 +111,9 @@ Major versions have been frequent: 1.0 came out on 13 October 2026 and 5.0 on 4 
 ## Who makes it?
 
 [CodeAtlas](https://codeatlas.com.br), a software company in Brazil. The code is public on [GitHub](https://github.com/codeatlasdev/ui), and most commits come from one person.
+
+What is promised today:
+
+- Only 5.x gets security fixes. A report is acknowledged within 48 hours, and a confirmed one has a 30 day fix target ([security policy](https://github.com/codeatlasdev/ui/blob/main/SECURITY.md)).
+- Breaking changes come only in major versions, each with its replacement.
+- There is no promise on response time for other bugs, and none for majors before 5.

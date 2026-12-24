@@ -85,6 +85,27 @@ const QUERIES: [string, string][] = [
 	["sidebar", doc("layout/app-shell")],
 ];
 
+/** What people type, and the page that must be first. */
+const FIRST: [string, string][] = [
+	["font", doc("foundation/typography")],
+	["theme not working", `${THEMING}#cascade-and-overriding-tokens`],
+	["toast position", `${doc("feedback/toast")}#position-and-limit`],
+	["change color", THEMING],
+	["dark mode", `${THEMING}#schemes`],
+	["validate form", doc("inputs/use-form")],
+	["table filter", doc("display/data-table-url")],
+	["botao", doc("inputs/button")],
+	["formulario", doc("layout/form-page")],
+	["tabela", doc("display/data-table")],
+	["navbar", doc("navigation/app-bar")],
+	["top bar", doc("navigation/app-bar")],
+	["hamburger", doc("navigation/drawer")],
+	["verification code", doc("inputs/pin-input")],
+	["otp", doc("inputs/pin-input")],
+	["input otp", doc("inputs/pin-input")],
+	["tree", doc("navigation/tree-view")],
+];
+
 describe("site search in the words people use (#2800)", () => {
 	it.each(QUERIES)("%s", (query, place) => {
 		const top = searchDocs(index, query)
@@ -99,7 +120,8 @@ describe("site search in the words people use (#2800)", () => {
 		["send a notification", doc("feedback/toast")],
 		["server side rendering", doc("getting-started/sveltekit-setup")],
 		["right to left", doc("getting-started/i18n")],
-		["logout", `${doc("layout/app-shell")}#mobile-tabs-a-more-map-and-the-account-menu`],
+		["logout", doc("layout/account-menu")],
+		...FIRST,
 	])("opens with %s on the right place", (query, place) => {
 		expect(searchDocs(index, query)[0]?.href).toBe(place);
 	});

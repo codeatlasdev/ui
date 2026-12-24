@@ -24,7 +24,7 @@ A transition is the motion between two states of the same screen. Each demo belo
 
 ## How to ask for one
 
-Say the name, or the number. `Use #360 for the plan cards` and `Use a shared element transition from the plan list to its detail` resolve to the same reference, with the exact values.
+Say the name, or the number. `Use #360 for the plan cards` resolves to a reference with exact values. So does the same request in words, "Use a shared element transition".
 
 <Demo title="Shared element" description={"A shared element transition (also called hero or container transform): the plan cover in the list and in the detail view carry the same view-transition-name, so the browser morphs its position and size in 420ms. Browsers without the View Transitions API get a 240ms crossfade. Use it to open an item from a list without a jump cut. Ask: \"Use #360\" or \"a shared element transition\"."} src={SharedElementSrc}><SharedElement client:visible /></Demo>
 
@@ -42,7 +42,7 @@ Say the name, or the number. `Use #360 for the plan cards` and `Use a shared ele
 
 ## Starting a view transition
 
-`viewTransition(update, { types, skip })` and `vtName(name)` from `@codeatlasdev/ui/motion` are the one place a page starts a transition. `viewTransition` runs `update` (the change that swaps the page) inside `document.startViewTransition`, and resolves when it finishes. It only runs `update`, with no transition, **under `prefers-reduced-motion: reduce`**, with `skip` (a wide screen, a change that only moves the search or the hash) and in a browser without the View Transitions API. `types` (`push` forward, `pop` back, `tab` sideways, or your own) reach the CSS as `:active-view-transition-type(push)` and as `<html data-ca-vt="push">` while it runs, so a direction works in every browser.
+`viewTransition` (update, then `types` and `skip`) and `vtName(name)` from `@codeatlasdev/ui/motion` are the one place a page starts a transition. `viewTransition` runs `update` (the change that swaps the page) inside `document.startViewTransition`, and resolves when it finishes. It only runs `update`, with no transition, **under `prefers-reduced-motion: reduce`**, with `skip` (a wide screen, a change that only moves the search or the hash) and in a browser without the View Transitions API. `types` (`push` forward, `pop` back, `tab` sideways, or your own) reach the CSS as `:active-view-transition-type(push)` and as `<html data-ca-vt="push">` while it runs, so a direction works in every browser.
 
 ```ts
 import { navigationTransition } from "@codeatlasdev/ui/kit";
@@ -122,7 +122,7 @@ Svelte's `Spring` counts in frames, with `stiffness` and `damping` between 0 and
 
 ### Mapping a spring you already have
 
-`nearestSpring({ damping, stiffness, mass })` returns the preset whose curve is closest and the largest gap between the two curves, as a fraction of the travel. A gap of 0.05 or less (the curves never differ by more than 5% of the distance) counts as that preset: use its name. A larger gap means none of the eight fits: add a named preset to the package instead of keeping the numbers in the app.
+`nearestSpring` takes `damping`, `stiffness` and `mass`. It returns the preset with the closest curve, and the largest gap between the two, as a fraction of the travel. A gap of 0.05 or less (the curves never differ by more than 5% of the distance) counts as that preset: use its name. A larger gap means none of the eight fits: add a named preset to the package instead of keeping the numbers in the app.
 
 - 12 / 200 / 0.1 (damping / stiffness / mass): nearest `snappy`, largest gap 0. Use `snappy`.
 - 13 / 210 / 0.1: nearest `snappy`, gap 0.013. Use `snappy`.

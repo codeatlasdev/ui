@@ -98,7 +98,7 @@ export const [getEditor, setEditor] = defineStore(() => new EditorState(), { nam
 
 `getEditor()` outside its provider throws an error that names the store and the setter to call. `setEditor(instance)` provides an instance you made (a test, a value from `load`). `resetAllStores()` puts every live store back to a fresh instance from its factory; components keep the object they hold and now read the new state. Call it on logout, so what the last person saw does not survive in a single-page app. A class may have a `dispose()`; it runs when its tree goes away.
 
-`Debounced` and `Throttled` follow a value later: `new Debounced(() => text, 300).current` is `text` once it has not changed for 300 ms, `new Throttled(() => y, 100).current` at most once per 100 ms with the last change always landing. Create them while a component initialises; `set(value)` sets now and `cancel()` drops the change that is waiting.
+`Debounced` and `Throttled` follow a value later. A `Debounced` with a 300 ms wait gives `text` as `current` after 300 ms without change. `new Throttled(() => y, 100).current` changes at most once per 100 ms, and the last change always lands. Create them while a component initialises; `set(value)` sets now and `cancel()` drops the change that is waiting.
 
 ## Instant reopen
 
