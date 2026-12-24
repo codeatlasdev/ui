@@ -1,4 +1,4 @@
-import { getRule } from "../../lib/rules/index.ts";
+import { getRule } from "../../lib/rules/all.ts";
 import { LATER_RULES, laterNote } from "../later-rules.ts";
 import type { CheckResult } from "./types.ts";
 

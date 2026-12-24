@@ -5,6 +5,7 @@ import { declarations } from "./declarations.ts";
 import { checkEffects } from "./effects.ts";
 import { checkHandFormat } from "./hand-format.ts";
 import { checkAuthoredMarkup } from "./markup.ts";
+import { checkMoneyColumns } from "./money-column.ts";
 import type { ComponentOf, Node } from "./tree.ts";
 
 const HAND_FORMAT = /toLocale|Intl\.|toFixed/;
@@ -22,5 +23,6 @@ export function checkWritten(
 		checkAuthoredMarkup(fragment, src, componentOf, declared.icons, declared.fixed, report);
 		if (effects) checkEffects(scripts, declared, report);
 	}
+	if (imports && src.includes("SimpleTable")) checkMoneyColumns(fragment, src, componentOf, report);
 	if (HAND_FORMAT.test(src)) checkHandFormat([...scripts, fragment], src, report);
 }
