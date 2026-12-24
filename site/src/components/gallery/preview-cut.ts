@@ -85,7 +85,7 @@ export function trimCuts(root: HTMLElement, host: HTMLElement) {
 	// A card left with its title over nothing says nothing: a small icon beside the missing words does not count.
 	const says = (el: Element): boolean =>
 		!gone.has(el as HTMLElement) &&
-		(el.matches(`${WHOLE}, img, iframe, video`) ||
+		(el.matches(`${WHOLE}, img, iframe, video, .ca-skeleton, [data-skeleton]`) ||
 			(el.matches("svg") && el.getBoundingClientRect().height > SURFACE / 2) ||
 			[...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) ||
 			[...el.children].some(says));
