@@ -8,7 +8,7 @@ Three building blocks cover all layout: `Flex`, `Stack`, `Grid`. `Box`, `Contain
 </script>
 ```
 
-`Row` is deprecated (use `Flex`). Run `bunx @codeatlasdev/ui migrate --write src` to convert old `Row`, `Stack gap={16}` and `Grid cols=` usages.
+`Row` is deprecated (use `Flex`). Run `bunx @codeatlasdev/ui migrate --from 2 --write src` to convert old `Row`, `Stack gap={16}` and `Grid cols=` usages.
 
 ## Token props, not raw CSS
 

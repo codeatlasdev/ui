@@ -85,3 +85,7 @@ Charts, DataTable and CodeSnippet are NOT in the root import. Each needs its own
 `SimpleTable` and `UserCell` stay in the root import and need nothing extra.
 
 Icons passed to components (`icon: Settings`) are `@lucide/svelte` components. The package uses it internally, but Bun's isolated linker does not expose it to the app: run `bun add @lucide/svelte` in the app before importing icons.
+
+## Rules that do not fit the app
+
+`check` and `lint` read `ui-guard.config.json`. An app written in one language: `{ "rules": { "i18n-literal": "off" } }` (the rule is already quiet until the app shows that it translates). Any rule a finding names is turned off the same way.

@@ -26,6 +26,8 @@ const CLEAN = [
 	"Settings editor",
 	"Reading page",
 	"Map page",
+	"Registration page",
+	"Waitlist with a map",
 	"Landing page",
 	"Standalone page",
 	"Invite or consent page",
@@ -40,6 +42,7 @@ const RECIPE_FILES = [
 	join(DOCS, "customers-page-recipe.mdx"),
 	join(DOCS, "admin-list-recipe.mdx"),
 	join(DOCS, "map-page-recipe.mdx"),
+	join(DOCS, "sign-up-recipe.mdx"),
 	LANDING,
 ];
 

@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("GlassSurface")` (MCP) answers for the version the project compiles against.
 
-**Deprecated. Use `<Surface>`. `thickness` is `elevation` (ultra-thin 1, thin 2, regular 3, thick 4, chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`, `refraction` is `material="liquid"`. Removed in the next major; `bunx @codeatlasdev/ui migrate --write` rewrites usages.**
+**Deprecated. Use `<Surface>`. `thickness` is `elevation` (ultra-thin 1, thin 2, regular 3, thick 4, chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`, `refraction` is `material="liquid"`. Removed in the next major; `bunx @codeatlasdev/ui migrate --from 2 --write` rewrites usages.**
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

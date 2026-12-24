@@ -2,48 +2,23 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { auditScreen } from "../../src/cli/audit/agent.ts";
-import type { AuditBrowser, AuditBrowserPage } from "../../src/cli/audit/browser.ts";
 import { runAuditCommand } from "../../src/cli/audit/command.ts";
+import { fakeAuditBrowser } from "../_helpers/audit-browser.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
 afterAll(cleanTmp);
 
 /** A browser that records what happens, in order; every detector finds nothing. */
-function fake(calls: string[]): () => Promise<AuditBrowser> {
-	const page = {
+const fake = (calls: string[]) => async () =>
+	fakeAuditBrowser(() => [], {
 		goto: async () => {
 			calls.push("goto");
 			return { status: () => 200 };
 		},
-		waitForLoadState: async () => {},
 		addInitScript: async (fn: { name: string }) => {
 			if (fn.name === "mockNative") calls.push("init");
 		},
-		screenshot: async () => {},
-		on: () => {},
-		url: () => "http://x.test/",
-		keyboard: { press: async () => {} },
-		setViewportSize: async () => {},
-		emulateMedia: async () => {},
-		mainFrame: () => page,
-		route: async () => {},
-		unroute: async () => {},
-		evaluate: async (fn: { name: string }) => {
-			if (fn.name === "scrollThrough") return { capped: false };
-			if (fn.name === "isBlank") return false;
-			if (fn.name === "scrollTo") return undefined;
-			return [];
-		},
-	} as unknown as AuditBrowserPage;
-	return async () => ({
-		newContext: async () => ({
-			newPage: async () => page,
-			storageState: async () => ({ cookies: [], origins: [] }),
-			close: async () => {},
-		}),
-		close: async () => {},
 	});
-}
 
 const project = () => {
 	const cwd = tmpDir("ca-setup-");

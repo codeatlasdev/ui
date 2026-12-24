@@ -1127,10 +1127,10 @@ export async function detect(
 	await run(installSelector);
 	await run(installVisible);
 	const findings = await run(staticInPage, [only, o] as [typeof only, typeof o]);
-	const late = want("label-overflow") ? await run(labelOverflowInPage) : [];
-	const raw = want("raw-text") ? await run(rawTextInPage, RAW_TEXT) : [];
-	const side = want("sideways-scroll") ? await run(sidewaysInPage) : [];
-	const out = [...side, ...findings, ...raw, ...late];
+	const out = want("sideways-scroll") ? await run(sidewaysInPage) : [];
+	out.push(...findings);
+	if (want("raw-text")) out.push(...(await run(rawTextInPage, RAW_TEXT)));
+	if (want("label-overflow")) out.push(...(await run(labelOverflowInPage)));
 
 	if (want("cls")) out.push(...(await shiftFindings(run, o)));
 

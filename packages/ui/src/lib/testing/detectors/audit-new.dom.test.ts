@@ -5,6 +5,8 @@ import { detectCraft } from "./craft.ts";
 import { detectOptIn } from "./opt-in.ts";
 
 const real = Element.prototype.getBoundingClientRect;
+const happy = (window as unknown as { happyDOM: { setViewport(v: { width: number }): void } })
+	.happyDOM;
 const width = window.innerWidth;
 const boxes = (of: (el: Element) => DOMRect) => {
 	Element.prototype.getBoundingClientRect = function () {
@@ -14,11 +16,11 @@ const boxes = (of: (el: Element) => DOMRect) => {
 beforeEach(() => boxes(() => new DOMRect(100, 100, 200, 40)));
 afterEach(() => {
 	Element.prototype.getBoundingClientRect = real;
-	Object.assign(window, { innerWidth: width });
+	happy.setViewport({ width });
 	document.body.replaceChildren();
 });
 const page = (html: string, w = 1440) => {
-	Object.assign(window, { innerWidth: w });
+	happy.setViewport({ width: w });
 	document.body.innerHTML = html;
 };
 
@@ -143,15 +145,15 @@ describe("interaction-shift (#2827)", () => {
 	});
 
 	it("fails a client side navigation that moves the header", async () => {
-		page('<header>h</header><nav><a href="/next">Next</a></nav><main>m</main>');
+		page('<header>h</header><nav><a href="/after-shift">Next</a></nav><main>m</main>');
 		const before = location.pathname;
 		document.querySelector("a")!.onclick = (e) => {
 			e.preventDefault();
-			history.pushState({}, "", "/next");
+			history.pushState({}, "", "/after-shift");
 		};
 		boxes(
 			(el) =>
-				new DOMRect(0, el.tagName === "HEADER" && location.pathname === "/next" ? 20 : 0, 300, 40)
+				new DOMRect(0, el.tagName === "HEADER" && location.pathname !== before ? 20 : 0, 300, 40)
 		);
 		expect(await run()).toEqual(['<header> moved 20px after pressing "Next"']);
 		history.replaceState({}, "", before);
@@ -170,9 +172,12 @@ describe("interaction-shift (#2827)", () => {
 });
 
 describe("motion (#2593)", () => {
-	const real = document.getAnimations;
+	const own = Object.getOwnPropertyDescriptor(document, "getAnimations");
+	const running = (list: () => Animation[]) =>
+		Object.defineProperty(document, "getAnimations", { configurable: true, value: list });
 	afterEach(() => {
-		document.getAnimations = real;
+		if (own) Object.defineProperty(document, "getAnimations", own);
+		else Reflect.deleteProperty(document, "getAnimations");
 	});
 	const anim = (target: Element, endTime: number, iterations = 1, keys = ["opacity"]) =>
 		({
@@ -188,10 +193,10 @@ describe("motion (#2593)", () => {
 
 	it("reports an endless loop, and passes the one of a spinner", async () => {
 		page('<i id="a"></i><span class="ca-spinner"><i id="b"></i></span>');
-		document.getAnimations = () => [
+		running(() => [
 			anim(document.getElementById("a")!, Infinity, Infinity),
 			anim(document.getElementById("b")!, Infinity, Infinity),
-		];
+		]);
 		expect(await run()).toEqual(["motion-endless"]);
 	});
 
@@ -207,7 +212,7 @@ describe("motion (#2593)", () => {
 			};
 			document.addEventListener("keydown", () => (open = false), { once: true });
 			boxes((el) => ((el as HTMLElement).hidden ? new DOMRect() : new DOMRect(0, 0, 100, 40)));
-			document.getAnimations = () => (layer.hidden ? [] : [anim(layer, open ? 100 : exit)]);
+			running(() => (layer.hidden ? [] : [anim(layer, open ? 100 : exit)]));
 		};
 		menu(100);
 		expect(await run()).toEqual(["motion-exit"]);
