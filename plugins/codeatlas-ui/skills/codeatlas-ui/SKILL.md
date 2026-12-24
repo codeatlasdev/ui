@@ -51,6 +51,7 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | A surface that groups content | [`Card`](./references/components/Card.md) [`Surface`](./references/components/Surface.md) | `@codeatlasdev/ui` |
 | A button, a button with only an icon | [`Button`](./references/components/Button.md) [`IconButton`](./references/components/IconButton.md) | `@codeatlasdev/ui` |
 | Text, number, password, money, date fields | [`TextField`](./references/components/TextField.md) [`NumberField`](./references/components/NumberField.md) [`MoneyInput`](./references/components/MoneyInput.md) [`DatePicker`](./references/components/DatePicker.md) | `@codeatlasdev/ui` `@codeatlasdev/ui/forms` |
+| A comment box or note with @mentions | [`MentionField`](./references/components/MentionField.md) | `@codeatlasdev/ui` |
 | Choose one or several from a list | [`Select`](./references/components/Select.md) [`Combobox`](./references/components/Combobox.md) [`ChipGroup`](./references/components/ChipGroup.md) [`RadioGroup`](./references/components/RadioGroup.md) | `@codeatlasdev/ui` |
 | Choose one theme, cover or picture by sight | [`RadioGroup`](./references/components/RadioGroup.md) | `@codeatlasdev/ui` |
 | Ask before something destructive | [`AlertDialog`](./references/components/AlertDialog.md) | `@codeatlasdev/ui` |

@@ -16,6 +16,7 @@ RangeHistogram: a histogram with a two-handle range over it, to pick a stretch o
 | `playing?` | `boolean` | `false` | The playhead is moving: bars up to it take the played colour. |
 | `label?` | `string` |  | Accessible name of the range; the handles add "minimum" and "maximum". Default: "Range". |
 | `format?` | `(value: number) => string` |  | How a total is written in the summary. Default: the locale's number format. |
+| `valueText?` | `(index: number) => string` |  | What a handle says for bar `index` (a date and its count), in place of the number. |
 | `height?` | `string` |  | Height of the bars. Default `var(--ca-space-16)`. |
 | `disabled?` | `boolean` | `false` |  |
 | `onchange?` | `(range: { start: number; end: number }) => void` |  | Called when the selection changes (by key or by pointer). |

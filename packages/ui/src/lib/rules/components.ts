@@ -36,9 +36,9 @@ export const components: RuleTopic = {
 			id: "native-control",
 			title: "A form control is the kit's, not the browser's",
 			check:
-				"No app template holds a native `<select>`, an `<input>` of type `time`, `date`, `datetime-local`, `month`, `week`, `number`, `range`, `checkbox`, `radio` or `color`, or an unstyled `<button>`.",
+				"No app template holds a native `<select>`, an `<input>` of a type a component covers (dates, `number`, `range`, `checkbox`, `radio`, `color`), or an unstyled `<button>`.",
 			why: "A native control ignores the theme, the focus ring and the sizes, and each platform draws its own.",
-			fix: "`Select`, `Combobox`, `TimeField`, `DateField`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox`, `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; your own tile is a classed `<button>`; excuse the rest with `ca-ui-workaround(#n)`.",
+			fix: "`Select`, `Combobox`, `TimeField`, `DateField`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox`, `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; excuse the rest with `ca-ui-workaround(#n)`.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

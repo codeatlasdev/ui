@@ -6,7 +6,7 @@
 </script>
 
 <Card full>
-  <RadarChart
+  <RadarChart label="Plan comparison"
     {indicators}
     series={[
       { name: 'Team A', values: [88, 92, 76, 85, 94, 79] },

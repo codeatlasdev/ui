@@ -9,7 +9,7 @@
   ];
 </script>
 
-<div class="wrap"><Timeline {items} /></div>
+<div class="wrap"><Timeline {items} limit={3} /></div>
 
 <style>
   .wrap { --wrap-max-width: 440px; max-width: var(--wrap-max-width); width: 100%; }

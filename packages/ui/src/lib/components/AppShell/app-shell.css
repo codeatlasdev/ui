@@ -7,6 +7,8 @@
       /* The measured header (inline style, shell-header.svelte.ts). Reset here so an inner shell never inherits it. */
       --ca-shell-header-h: initial;
       --ca-shell-inset-top: var(--ca-shell-header-h, 0px);
+      /* The rail and panel sit at the start edge: `--ca-shell-inset-start` (inline style) on that side of the pair. */
+      --ca-shell-inset-left: var(--ca-shell-inset-start, 0px);
       --ca-shell-inset-right: 0px;
       --ca-shell-inset-bottom: 0px;
       display: block;
@@ -19,7 +21,7 @@
       position: fixed;
       top: 0;
       bottom: 0;
-      left: 0;
+      inset-inline-start: 0;
       z-index: var(--ca-z-nav);
       display: flex;
       flex-direction: row;
@@ -30,7 +32,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      margin-left: var(--ca-main-ml, 0);
+      margin-inline-start: var(--ca-main-ml, 0);
     }
 
     /*
@@ -40,14 +42,14 @@
      * to the spring.
      */
     html[data-ca-panel='closed']:not([data-ca-hydrated]) .ca-main {
-      margin-left: var(--ca-rail-width) !important;
+      margin-inline-start: var(--ca-rail-width) !important;
     }
     /*
      * A resized panel: the server renders the `panelWidth` default and `shellScript` puts the stored
      * width in --ca-panel-w-stored on <html>, so the panel and the offset paint at it from the first frame.
      */
     html[style*='--ca-panel-w-stored']:not([data-ca-panel='closed']):not([data-ca-hydrated]) .ca-main {
-      margin-left: calc(var(--ca-rail-width) + var(--ca-panel-w-stored)) !important;
+      margin-inline-start: calc(var(--ca-rail-width) + var(--ca-panel-w-stored)) !important;
     }
 
     .ca-shell__desktop-header {
@@ -58,11 +60,11 @@
        the top inset on desktop. Before the media blocks and as specific as their `.ca-shell:where(…)`, so the mobile
        layout's insets (its header, or none) win below the breakpoint. `html` raises it above the pre-hydration panel rules. */
     .ca-shell:where([data-ca-nav='top']) {
-      --ca-shell-inset-left: 0px !important;
+      --ca-shell-inset-start: 0px !important;
       --ca-shell-inset-top: var(--ca-shell-header-h, var(--ca-header-height));
     }
     html .ca-shell[data-ca-nav='top'] .ca-main {
-      margin-left: 0 !important;
+      margin-inline-start: 0 !important;
     }
     .ca-shell[data-ca-nav='top'] .ca-sidebar {
       display: none;
@@ -81,7 +83,8 @@
       }
       .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset'] .ca-main {
         box-sizing: border-box;
-        padding: var(--ca-space-2) var(--ca-space-2) var(--ca-space-2) 0;
+        padding-block: var(--ca-space-2);
+        padding-inline: 0 var(--ca-space-2);
       }
       .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset'] .ca-shell__body {
         overflow: hidden;
@@ -92,7 +95,8 @@
           var(--ca-shadow-sm);
       }
       .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='floating'] .ca-sidebar {
-        inset: var(--ca-space-2) auto var(--ca-space-2) var(--ca-space-2);
+        inset-block: var(--ca-space-2);
+        inset-inline: var(--ca-space-2) auto;
         overflow: hidden;
         border-radius: var(--ca-radius-lg);
         box-shadow:
@@ -103,7 +107,18 @@
         --ca-sidenav-edge: transparent;
       }
       .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='floating'] .ca-main {
-        margin-left: calc(var(--ca-main-ml, 0px) + var(--ca-space-2) * 2);
+        margin-inline-start: calc(var(--ca-main-ml, 0px) + var(--ca-space-2) * 2);
+      }
+    }
+
+    /* Right to left, the rail and panel are on the right, and so is what they take. */
+    [dir='rtl'] .ca-shell {
+      --ca-shell-inset-left: 0px;
+      --ca-shell-inset-right: var(--ca-shell-inset-start, 0px);
+    }
+    @media (min-width: 900px) {
+      [dir='rtl'] .ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset'] {
+        --ca-shell-inset-left: var(--ca-space-2);
       }
     }
 
@@ -216,7 +231,7 @@
      */
     @media (max-width: 899.98px) {
       .ca-shell:where(:not([data-ca-shell])) {
-        --ca-shell-inset-left: 0px !important;
+        --ca-shell-inset-start: 0px !important;
         --ca-shell-inset-top: var(--ca-shell-header-h, calc(var(--ca-space-12) + var(--ca-safe-top)));
         --ca-shell-inset-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
       }
@@ -230,7 +245,7 @@
       }
 
       .ca-shell:where(:not([data-ca-shell])) .ca-main {
-        margin-left: 0 !important;
+        margin-inline-start: 0 !important;
         /* Bottom nav is fixed: reserve what it covers (its measured size, home-indicator inset included). */
         padding-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
       }
@@ -246,7 +261,7 @@
 
     /* `mobileBreakpoint` set: the same layout, keyed on the width the shell measured (#1172). */
     .ca-shell[data-ca-shell='mobile'] {
-      --ca-shell-inset-left: 0px !important;
+      --ca-shell-inset-start: 0px !important;
       --ca-shell-inset-top: var(--ca-shell-header-h, calc(var(--ca-space-12) + var(--ca-safe-top)));
       --ca-shell-inset-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
     }
@@ -260,7 +275,7 @@
     }
 
     .ca-shell[data-ca-shell='mobile'] .ca-main {
-      margin-left: 0 !important;
+      margin-inline-start: 0 !important;
       padding-bottom: var(--ca-inset-bottom, calc(var(--ca-bottom-nav-h) + var(--ca-safe-bottom)));
     }
 
@@ -277,14 +292,14 @@
     }
 
     /* First run (#1330): the chrome is not rendered, so nothing reserves its space. Last in the sheet so it
-       beats the desktop and mobile shell rules by order; only margin-left needs !important, against the
+       beats the desktop and mobile shell rules by order; only the margin needs !important, against the
        pre-hydration panel rules above. */
     .ca-shell.ca-shell--fullscreen {
       --ca-shell-inset-top: 0px;
       --ca-shell-inset-bottom: 0px;
     }
     .ca-shell.ca-shell--fullscreen .ca-main {
-      margin-left: 0 !important;
+      margin-inline-start: 0 !important;
       padding-bottom: 0;
     }
 
@@ -316,4 +331,22 @@
       position: fixed;
       inset: var(--ca-shell-inset-top) var(--ca-shell-inset-right) var(--ca-shell-inset-bottom) var(--ca-shell-inset-left);
     }
+
+    /*
+     * An error or "not found" screen fills what the chrome leaves free, not the whole viewport (#2823): alone in the
+     * content region it stretches to it; beside other content it is as tall as its own.
+     */
+    .ca-shell .ca-shell__content .ca-error-page {
+      min-height: var(--ca-error-page-min, 0);
+    }
+    .ca-shell .ca-shell__content > .ca-error-page {
+      flex: 1 0 auto;
+    }
+    .ca-shell[data-ca-scroll='document'] .ca-shell__content > .ca-error-page {
+      min-height: var(--ca-error-page-min, calc(var(--ca-vh) - var(--ca-shell-inset-top) - var(--ca-shell-inset-bottom)));
+    }
+
+    .ca-shell__content > .ca-page-shell { flex: 1 0 auto; overflow: visible; }
+    /* `scroll={false}` keeps its own height, so what follows it follows it (#2454); `fit` still fills. */
+    .ca-shell__content > .ca-page-shell--flow:not(.ca-page-shell--fit) { flex: none; }
 }

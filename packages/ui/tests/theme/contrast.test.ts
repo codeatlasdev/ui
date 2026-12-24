@@ -10,7 +10,7 @@ import {
 import { DECORATIVE_TOKENS } from "../../src/lib/theme/decorative-tokens.js";
 import { presetCSS, ROLE_TOKENS } from "../../src/lib/theme/define.js";
 import { hexToRgb, type Rgb, wcagRatio } from "../../src/lib/utils/color-space.js";
-import { evalColor } from "../../src/lib/utils/css-color-mix.js";
+import { compositeOver, evalColor } from "../../src/lib/utils/css-color-mix.js";
 import { oklchToHex } from "../../src/lib/utils/palette-generator.js";
 
 // WCAG 2 contrast on gamut-clipped sRGB, same conversion the package uses for chrome.
@@ -516,7 +516,7 @@ describe("--ca-state-indicator: selected markers (#24)", () => {
 	it("every control that is on draws its marker with the token", () => {
 		for (const [file, sel] of [
 			["Switch/switch.css", /\.ca-switch\[data-state='checked'\]\s*\{[^}]*\}/],
-			["Slider/Slider.svelte", /:global\(\.ca-slider__range\)\s*\{[^}]*\}/],
+			["Slider/slider.css", /^\s*\.ca-slider__range\s*\{[^}]*\}/m],
 			// One colour for every control that is on: in dark the action fill is another orange (#2414).
 			["choice-mark.css", /\.ca-x-choice\[data-state='indeterminate'\]\s*\{[^}]*\}/],
 			["ToggleGroup/SegmentedControl.svelte", /\.ca-seg__thumb\)\s*\{[^}]*\}/],
@@ -875,4 +875,36 @@ describe("contrast pair registry (#829)", () => {
 		const mdx = readFileSync(ACCESSIBILITY_MDX, "utf8");
 		expect(mdx).toBe(withContrastPairs(mdx));
 	});
+});
+
+// Text and Heading `tone` (#2483): the colour each tone paints (components/Text/typography.css) on the page and a card.
+describe("Text tones (#2483)", () => {
+	const mix = (t: Record<string, string>, hue: string) =>
+		`color-mix(in oklab, ${resolve(t, hue)} 65%, ${resolve(t, "--ca-text-primary")})`;
+	for (const src of sources)
+		for (const scheme of ["light", "dark"] as const)
+			it(`${src.id} ${scheme}: every tone >= 4.5:1 on base and raised`, () => {
+				const t = resolved(src, scheme);
+				const tones = {
+					default: resolve(t, "--ca-text-primary"),
+					muted: resolve(t, "--ca-text-secondary"),
+					hint: resolve(t, "--ca-text-hint"),
+					brand: resolve(t, "--ca-brand-text"),
+					success: mix(t, "--ca-semantic-success"),
+					warning: mix(t, "--ca-semantic-warning"),
+					danger: mix(t, "--ca-semantic-error"),
+					info: mix(t, "--ca-semantic-info"),
+				};
+				for (const surface of ["--ca-surface-base", "--ca-surface-raised"]) {
+					const bg = surfaceRgb(t, surface);
+					for (const [tone, colour] of Object.entries(tones)) {
+						const painted = evalColor(colour);
+						expect(painted, `${tone}: ${colour}`).not.toBeNull();
+						expect(
+							ratio(compositeOver(painted!, bg), bg),
+							`${tone} on ${surface}`
+						).toBeGreaterThanOrEqual(4.5);
+					}
+				}
+			});
 });

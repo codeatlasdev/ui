@@ -1,3 +1,5 @@
+import { isVariableUrl } from "../content/blocks.js";
+
 // ─── What a design may put in a style or an address: checked values only ───────
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -27,6 +29,7 @@ export const str = (v: unknown) => (typeof v === "string" ? v : "");
 /** An absolute http(s) or `mailto:` address, else nothing: a client has no page to resolve a relative one against. */
 export function href(v: unknown): string | undefined {
 	const s = str(v).trim();
+	if (isVariableUrl(s)) return s;
 	try {
 		const p = new URL(s).protocol;
 		return p === "http:" || p === "https:" || p === "mailto:" ? s : undefined;

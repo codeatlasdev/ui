@@ -30,18 +30,18 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-activity-strip` `ca-activity-strip__bar` `ca-activity-strip__bar--a` `ca-activity-strip__bar--b` `ca-activity-strip__caption` `ca-activity-strip__col` `ca-activity-strip__empty` `ca-activity-strip__empty-label` `ca-activity-strip__ghost` `ca-activity-strip__loading` `ca-activity-strip__mark` `ca-activity-strip__plot` `ca-activity-strip__tick` `ca-activity-strip__ticks`
 
-Internal (may change in any release): `ca-strip-grow` `ca-x-strip-future` `ca-x-strip-target`
+Internal (may change in any release): `ca-strip-grow` `ca-x-strip-future` `ca-x-strip-target` `ca-x-strip-total`
 
 Variables: `--ca-strip-at` `--ca-strip-cols` `--ca-strip-h`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-activity-strip-bar-duration`: `400ms`, animation of `.ca-activity-strip__bar`
-- `--ca-strip-a`: `var(--ca-brand-text)`, background of `.ca-activity-strip__bar--a`
+- `--ca-strip-a`: `var(--ca-brand-text)`, background of `.ca-x-strip-total::before`
 - `--ca-strip-axis`: `50`, inset of `.ca-activity-strip__plot::before`
-- `--ca-strip-b`: `var(--ca-brand-text)`, background of `.ca-activity-strip__bar--b`
-- `--ca-strip-b-opacity`: `0.5`, opacity of `.ca-activity-strip__bar--b`
+- `--ca-strip-b`: `var(--ca-brand-text)`, background of `.ca-x-strip-total[data-side="b"]::before`
+- `--ca-strip-b-opacity`: `0.5`, opacity of `.ca-x-strip-total[data-side="b"]::before`
 
-Data attributes: `data-active`, `data-before`
+Data attributes: `data-active`, `data-before`, `data-marks`, `data-side` (`b`)
 
 Tokens: `--ca-activity-strip-bar-duration`

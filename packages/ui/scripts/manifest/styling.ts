@@ -126,6 +126,13 @@ export function extractStyling(
 	return { parts, variables, about, data: extractDataAttributes(css) };
 }
 
+/** Every global token the CSS reads with no fallback (what a markup `style:` or a parent sets is not one). */
+export function requiredTokens(css: string): string[] {
+	const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+	const read = [...bare.matchAll(/var\(\s*(--ca-[\w-]+)\s*\)/g)].map((m) => m[1]);
+	return [...new Set(read)].filter((v) => globalTokens().has(v)).sort();
+}
+
 /**
  * Component tokens of a component's own CSS: `var(--ca-<stem>-…, fallback)` reads, where `<stem>` is
  * the stem of one of its classes (`ca-icon-btn--sm` → `icon-btn`). The fallback marks an override

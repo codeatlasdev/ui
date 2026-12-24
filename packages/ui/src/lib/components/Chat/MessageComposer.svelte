@@ -1,7 +1,7 @@
 <script lang="ts">
   import { chain } from '../../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { tick, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import { ArrowUp, Paperclip, Square } from '@lucide/svelte';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
@@ -10,15 +10,15 @@
   import { uid } from '../../utils/index.js';
   import { keyboardAware as padForKeyboard } from '../../actions/keyboard-aware.svelte.js';
   import { viewport } from '../../stores/viewport.svelte.js';
-  import FloatingLayer from '../Popover/FloatingLayer.svelte';
+  import SuggestionList from '../Suggest/SuggestionList.svelte';
   import ComposerAttachment from './ComposerAttachment.svelte';
-  import { caretRect } from './caret.js';
   import { formatBytes } from '../../utils/format.js';
   import Spinner from '../Spinner/Spinner.svelte';
   import { useComposerDrop } from './composer-drop.svelte.js';
   import { useComposerSend } from './composer-send.svelte.js';
   import { filePreviews } from '../../utils/file-previews.svelte.js';
-  import { ComposerSuggestions } from './composer-suggestions.svelte.js';
+  import { FieldSuggestions } from '../Suggest/suggestions.js';
+  import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import { admitFiles } from '../FileUpload/files.js';
   import {
     createTypingThrottle,
@@ -169,7 +169,6 @@
   let root = $state<HTMLElement | null>(null);
   let field = $state<HTMLTextAreaElement | null>(null);
   let picker = $state<HTMLInputElement | null>(null);
-  let caretEl = $state<HTMLElement | null>(null);
 
   // ── Send mode ───────────────────────────────────────────────────────────────
   const mode = (): 'enter' | 'mod-enter' => (sendOn === 'auto' ? (softKeyboard(viewport.keyboardOpen) ? 'mod-enter' : 'enter') : sendOn);
@@ -253,57 +252,19 @@
 
   const drop = useComposerDrop(() => disabled, addFiles);
 
-  // ── Suggestions: the list model is ComposerSuggestions; here, the caret marker, announcements and the text ──
-  const list = new ComposerSuggestions(() => field, () => value);
-  const listId = `${id}-list`;
-  const optId = (i: number) => `${id}-opt-${i}`;
-
-  async function refresh() {
-    const hit = await list.refresh(triggers);
-    if (!hit || !field) return;
-    if (list.options.length > 0 && caretEl) {
-      const r = caretRect(field, hit.start);
-      caretEl.style.setProperty('--ca-caret-x', `${r.left}px`);
-      caretEl.style.setProperty('--ca-caret-y', `${r.top}px`);
-      caretEl.style.setProperty('--ca-caret-h', `${r.height}px`);
-      announce(t().composer.suggestionsFound(list.options.length));
-    } else if (list.options.length === 0 && hit.query.length > 0) {
-      announce(t().composer.noSuggestions);
-    }
-  }
-
-  async function choose(item: ComposerSuggestion) {
-    const next = list.pick(item);
-    if (!next || !field) return;
-    const { trig } = next;
-    value = next.text;
-    await tick();
-    field.focus();
-    field.setSelectionRange(next.caret, next.caret);
-    trig.onselect?.(item);
-    typing.ping();
-  }
+  // ── Suggestions: FieldSuggestions, shared with MentionField ──
+  const list = new FieldSuggestions(id, {
+    field: () => field,
+    value: () => value,
+    triggers: () => triggers,
+    write: (text) => {
+      value = text;
+      typing.ping();
+    },
+  });
 
   function onkeydown(e: KeyboardEvent) {
-    if (list.open) {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        list.hi = (list.hi + (e.key === 'ArrowDown' ? 1 : -1) + list.options.length) % list.options.length;
-        document.getElementById(optId(list.hi))?.scrollIntoView({ block: 'nearest' });
-        return;
-      }
-      if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
-        e.preventDefault();
-        void choose(list.options[list.hi]);
-        return;
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        list.close(true);
-        return;
-      }
-    }
+    if (list.keydown(e)) return;
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       onescape?.();
@@ -325,7 +286,7 @@
     value = field.value;
     if (value.trim()) typing.ping();
     else typing.reset();
-    void refresh();
+    void list.refresh();
   }
 
   const remaining = $derived(maxLength === undefined ? undefined : maxLength - value.length);
@@ -343,6 +304,7 @@
 <div {...rest}
   bind:this={root}
   {@attach keyboardAware && padForKeyboard()}
+  {@attach fixedBar('bottom', { reserve: false })}
   class="ca-composer {className}"
   data-tone={tone === 'note' ? 'note' : undefined}
   data-dragging={drop.dragging ? '' : undefined}
@@ -426,8 +388,8 @@
         aria-keyshortcuts={shown === 'enter' ? 'Enter' : 'Control+Enter Meta+Enter'}
         aria-describedby={describedBy}
         aria-autocomplete={triggers.length > 0 ? 'list' : undefined}
-        aria-controls={list.open ? listId : undefined}
-        aria-activedescendant={list.open ? optId(list.hi) : undefined}
+        aria-controls={list.open ? list.listId : undefined}
+        aria-activedescendant={list.open ? list.optionId(list.hi) : undefined}
         readonly={disabled}
         aria-disabled={disabled ? 'true' : undefined}
         autocomplete="off"
@@ -438,14 +400,11 @@
           list.focused();
           syncMode();
         }}
-        onclick={refresh}
-        onkeyup={(e) => {
-          // The caret moved without typing: the word it is in may be a trigger now, or no longer.
-          if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || (!list.open && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) void refresh();
-        }}
+        onclick={list.refresh}
+        onkeyup={list.keyup}
         onblur={list.blurred}
       ></textarea>
-      <span bind:this={caretEl} class="ca-composer__caret" aria-hidden="true"></span>
+      <SuggestionList {list} block="ca-composer" field={() => field} {option} />
     </div>
     {#if !footer}{@render end()}{/if}
   </div>
@@ -464,48 +423,14 @@
       {value.length}/{maxLength}<span class="ca-sr-only"> {t().composer.charsLeft(remaining ?? 0)}</span>
     </p>
   {/if}
-
-  <FloatingLayer
-    anchor={caretEl}
-    open={list.open}
-    side="top"
-    align="start"
-    sideOffset={6}
-    class="ca-composer__list glass-overlay"
-    role="listbox"
-    id={listId}
-    aria-label={list.active?.label ?? t().composer.suggestions}
-    exclude={() => (field ? [field] : [])}
-    onDismiss={(reason) => {
-      if (reason !== 'focus-outside') list.close(true);
-    }}
-  >
-    {#each list.options as item, i (item.id)}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
-      <div
-        id={optId(i)}
-        class="ca-composer__opt"
-        role="option"
-        aria-selected={i === list.hi}
-        data-highlighted={i === list.hi ? '' : undefined}
-        onpointerdown={list.press}
-        onmousedown={(e) => e.preventDefault()}
-        onmouseenter={() => (list.hi = i)}
-        onclick={() => void choose(item)}
-      >
-        {#if option}{@render option(item)}{:else}
-          <span class="ca-composer__opt-label">{item.label}</span>
-          {#if item.hint}<span class="ca-composer__opt-hint">{item.hint}</span>{/if}
-        {/if}
-      </div>
-    {/each}
-  </FloatingLayer>
 </div>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-composer {
+      /* Positioned, so the bar registry counts it while it rests on the bottom edge (#2613). */
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-2);
@@ -563,7 +488,9 @@
     @supports not (field-sizing: content) {
       .ca-composer__input { block-size: var(--ca-composer-h, auto); }
     }
-    .ca-composer__input::placeholder { color: var(--ca-text-secondary); }
+    .ca-composer__input::placeholder { color: var(--ca-text-secondary); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* A placeholder is never cut in half (#2613): one line with an ellipsis; only the value grows the field. */
+    .ca-composer__input:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ca-composer__input[readonly] { color: var(--ca-text-secondary); }
 
     .ca-composer__btn {
@@ -603,43 +530,9 @@
     }
     .ca-composer__count--low { color: var(--ca-semantic-error); }
 
-    /* A zero-size marker at the typed trigger character: the list is positioned against it. */
-    .ca-composer__caret {
-      position: absolute;
-      inset-inline-start: var(--ca-caret-x, 0);
-      inset-block-start: var(--ca-caret-y, 0);
-      inline-size: 0;
-      block-size: var(--ca-caret-h, 1lh);
-      pointer-events: none;
-    }
-
-    :global(.ca-composer__list) {
-      min-inline-size: var(--ca-composer-list-min-width, 12rem);
-      max-inline-size: min(var(--ca-composer-list-max-width, 22rem), var(--ca-composer-list-max-screen-width, 90vw));
-      max-block-size: var(--ca-composer-list-max-height, 14rem);
-      overflow-y: auto;
-      padding: var(--ca-space-1);
-      border-radius: var(--ca-radius-lg);
-    }
-    :global(.ca-composer__opt) {
-      display: flex;
-      align-items: baseline;
-      gap: var(--ca-space-2);
-      min-block-size: var(--ca-composer-opt-min-height, 2.25rem);
-      padding: var(--ca-space-1) var(--ca-space-2);
-      border-radius: var(--ca-radius-md);
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body2);
-      cursor: pointer;
-    }
-    :global(.ca-composer__opt[data-highlighted]) { background: var(--ca-action-hover); }
-    :global(.ca-composer__opt-label) { font-weight: var(--ca-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    :global(.ca-composer__opt-hint) { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
     @media (forced-colors: active) {
       .ca-composer__input { border: 1px solid CanvasText; }
       .ca-composer[data-tone='note'] { border: 1px dashed CanvasText; }
-      :global(.ca-composer__opt[data-highlighted]) { outline: var(--ca-border-width-strong) solid Highlight; }
     }
 }
 </style>

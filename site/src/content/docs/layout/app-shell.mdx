@@ -784,3 +784,21 @@ Render the shell on the server so the first paint is not blank: the inline scrip
   { name: "defaultOpen", type: "boolean", default: "true", description: "Open state when `section.defaultOpen` is not set (`AppShellLayout` passes `sectionsDefaultOpen`)." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />
+
+## The account menu
+
+```svelte
+<AccountMenu name={user.name} role={user.role} bind:presence theme density confirmSignOut="inline" {onSignOut}
+  items={[{ label: "Help", href: "/help", shortcut: "?" }]}>
+  {#snippet context({ done })}<Button onclick={() => done("Checked in", undo)}>Check in</Button>{/snippet}
+</AccountMenu>
+```
+
+## Keep the menu and the routes in step
+
+```ts
+import { checkNavRoutes } from "@codeatlasdev/ui/testing";
+expect(checkNavRoutes(modules, "src/routes", { ignore: ["/p/[id]"] })).toEqual([]);
+```
+
+`NavMoreSheet` gets a search box from 12 destinations.

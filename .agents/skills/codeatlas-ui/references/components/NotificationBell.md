@@ -24,7 +24,7 @@ The installed package outranks this file: `get_component("NotificationBell")` (M
 | `class?` | `string` | `''` |  |
 | `labels?` | `{ title?: string; markAll?: string; clear?: string; empty?: string; loading?: string; error?: string; retry?: string; /** `(title) => string`: name of the per-row mark-as-read button. */ markRead?: (title: string) => string; }` | `{}` | Label overrides for i18n. Defaults to English strings. |
 
-Snippets: `emptyContent`: Replaces the `empty` string when there are no notifications.; `item` (`Snippet<[NotificationItem, NotificationItemControls]>`): Owns one row: `(notification, { close, markRead })`. Replaces the default row, `href` and `icon` included.; `children`
+Snippets: `emptyContent`: Replaces the `empty` string when there are no notifications.; `item` (`Snippet<[NotificationItem, NotificationItemControls]>`): Owns one row: `(notification, { close, markRead })`. Replaces the default row, `href` and `icon` included.; `children`: The content of the panel the bell opens.
 
 Parts: `ca-notif-actions` `ca-notif-bell` `ca-notif-empty` `ca-notif-error` `ca-notif-header` `ca-notif-item` `ca-notif-item--unread` `ca-notif-item__body` `ca-notif-item__btn` `ca-notif-item__dot` `ca-notif-item__dot--default` `ca-notif-item__dot--error` `ca-notif-item__dot--info` `ca-notif-item__dot--success` `ca-notif-item__dot--warning` `ca-notif-item__icon` `ca-notif-item__read` `ca-notif-item__text` `ca-notif-item__time` `ca-notif-item__title` `ca-notif-list` `ca-notif-panel` `ca-notif-title` `ca-notif-trigger`
 

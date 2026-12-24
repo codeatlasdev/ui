@@ -130,6 +130,18 @@
     /* A tint under the small digits of the filled pill fails 4.5:1 in several presets. */
     .ca-tabs-trigger[data-state='active']:not([data-variant='line']) .ca-tabs-trigger__count { background: transparent; }
 
+    /* Vertical: labels start at the edge and wrap; the active tab is filled, no line down a side. */
+    .ca-tabs-trigger[data-orientation='vertical'] {
+      justify-content: flex-start;
+      text-align: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      border-radius: var(--ca-tabs-trigger-radius, var(--ca-radius-md));
+    }
+    .ca-tabs-trigger[data-orientation='vertical'] .ca-tabs-trigger__count { margin-inline-start: auto; }
+    .ca-tabs-trigger[data-orientation='vertical'][data-variant='line']::after { content: none; }
+    .ca-tabs-trigger[data-orientation='vertical'][data-variant='line'][data-state='active']:not([disabled]) { background: var(--ca-action-selected); }
+
     .ca-tabs-trigger { --ca-focus-offset: var(--ca-border-width-focus); }
     /* The line strip has no padding and scrolls sideways (overflow-y hidden), so an outer ring would be
        cut to two side bars: the ring goes inside the tab (#1229). */

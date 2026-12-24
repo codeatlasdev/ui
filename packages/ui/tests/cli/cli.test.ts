@@ -314,11 +314,11 @@ describe("init scaffolds SEO and PWA on SvelteKit (#205)", () => {
 		const root = scaffold(KIT_PKG);
 		const sw = read(root, "src/service-worker.ts");
 		expect(sw).toContain('from "$service-worker"');
-		expect(sw).toContain("createAppServiceWorker");
+		expect(sw).toContain("if (!import.meta.env.DEV) createAppServiceWorker(");
 		// #1110: an update waits for the app; the worker takes over without being asked only on the first install.
 		expect(sw).not.toContain("skipWaiting");
 		expect(existsSync(join(root, "src/service-worker"))).toBe(false);
-		expect(read(root, "src/routes/offline/+page.svelte")).toContain("<ErrorPage");
+		expect(read(root, "src/routes/offline/+page.svelte")).toContain("<OfflinePage />");
 		expect(read(root, "src/routes/offline/+page.ts")).toContain("export const prerender = true;");
 	});
 
@@ -1040,7 +1040,7 @@ describe("init scaffolds an app that builds and lints out of the box (#475)", ()
 			expect(messages).toContain("appTitle");
 			expect(read(root, "src/routes/+layout.svelte")).toContain("m.appTitle");
 			expect(read(root, "src/routes/+layout.svelte")).toContain('from "#lib/messages.ts"');
-			expect(read(root, "src/routes/offline/+page.svelte")).toContain("m.offline.title");
+			expect(read(root, "src/routes/offline/+page.svelte")).toContain("<OfflinePage />");
 		});
 
 		it("Kit 2 imports the messages through #lib (#515)", () => {
@@ -1056,28 +1056,6 @@ describe("init scaffolds an app that builds and lints out of the box (#475)", ()
 			});
 			run(root);
 			expect(read(root, "src/lib/messages.ts")).toStartWith("// mine");
-		});
-	});
-
-	describe("messages.ts only carries the keys the setup uses (#491)", () => {
-		it("writes no offline keys without --with pwa, and adds them with it", () => {
-			const plain = project({ "package.json": pkg(KIT3) });
-			run(plain);
-			const messages = read(plain, "src/lib/messages.ts");
-			expect(messages).toContain("appTitle");
-			expect(messages).not.toContain("offline");
-			const pwa = project({ "package.json": pkg(KIT3) });
-			run(pwa, { with: ["pwa"] });
-			expect(read(pwa, "src/lib/messages.ts")).toContain("offline");
-		});
-
-		it("adding pwa to an app init already set up adds the offline keys the page reads", () => {
-			const root = project({ "package.json": pkg(KIT3) });
-			run(root);
-			run(root, { with: ["pwa"] });
-			const messages = read(root, "src/lib/messages.ts");
-			expect(messages).toContain("offline");
-			expect(messages).toContain("appTitle");
 		});
 	});
 

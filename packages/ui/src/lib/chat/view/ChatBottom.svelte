@@ -11,6 +11,7 @@
   import type { ComposerTrigger } from '../../components/Chat/composer.js';
   import Button from '../../components/Button/Button.svelte';
   import { agentChat } from '../../i18n/groups/agentChat.js';
+  import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import type { AgentChatController } from '../types.js';
 
@@ -61,7 +62,8 @@
   const pick = (prompt: string) => (prompt.endsWith('…') ? (draft = prompt.slice(0, -1)) : onsend(prompt));
 </script>
 
-<div class="ca-agent-chat__bottom">
+<!-- The jump button and the composer are one bottom bar: nothing floats over either (#2613). -->
+<div class="ca-agent-chat__bottom" {@attach fixedBar('bottom', { reserve: false })}>
   {#if chat.turns.length && (!place.following || place.pastStart)}
     <span class="ca-agent-chat__jump">
       {#if place.pastStart}

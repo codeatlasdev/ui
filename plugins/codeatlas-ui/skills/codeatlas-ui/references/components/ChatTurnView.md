@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("ChatTurnView")` (MCP) 
 | `restoreFocus?` | `() => HTMLElement \| null \| undefined` |  | Where focus goes after a decision: the composer. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `question` (`Snippet<[ChatTurn, Snippet]>`); `answer` (`Snippet<[ChatTurn, Snippet]>`); `actions` (`Snippet<[ChatTurn]>`): Extra buttons beside copy and rating.
+Snippets: `question` (`Snippet<[ChatTurn, Snippet]>`): What the person asked.; `answer` (`Snippet<[ChatTurn, Snippet]>`): What the agent answered.; `actions` (`Snippet<[ChatTurn]>`): Extra buttons beside copy and rating.
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class'>`
 

@@ -42,8 +42,8 @@
     requiredIndicator?: boolean;
     readonly?:     boolean;
     autocomplete?: HTMLInputAttributes["autocomplete"];
-    leading?:      Snippet;
-    trailing?:     Snippet;
+    /** Inside the field, before the value. */ leading?:      Snippet;
+    /** Inside the field, after the value. */ trailing?:     Snippet;
     /**
      * Addon before the input, inside the field border, set apart by a divider. A string is static text
      * (`https://`, `$`): it is read after the label, as part of the field's description, and a click on

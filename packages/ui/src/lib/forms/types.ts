@@ -36,6 +36,8 @@ export interface FormFieldProps {
 
 /** A `FormFieldProps` field with content before and after the input. */
 export interface FormFieldAdornProps extends FormFieldProps {
+	/** Inside the field, before the value. */
 	leading?: Snippet;
+	/** Inside the field, after the value. */
 	trailing?: Snippet;
 }

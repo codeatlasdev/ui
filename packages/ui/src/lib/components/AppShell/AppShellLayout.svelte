@@ -20,6 +20,7 @@
   import type { ShellMobileProps } from './mobile-props.js';
   import MobileHeader from './MobileHeader.svelte';
   import BottomNav from './BottomNav.svelte';
+  import CrashBoundary from '../CrashBoundary/CrashBoundary.svelte';
   import SkipLink from '../SkipLink/SkipLink.svelte';
 
   interface Props extends ShellMobileProps {
@@ -178,7 +179,7 @@
      * `data-ca-stage="hidden"` on `<html>` (what `PageFrame mode="page"` does).
      */
     stageVisible?:  boolean;
-    header?:        Snippet;
+    /** The bar above the page content. */ header?:        Snippet;
     /** Logo at the top of the rail or the sidebar and in the mobile header. It gets `{ collapsed }`, true in the 52px rail and beside the page title on a phone: draw the mark only there. */
     brand?:         Snippet<[ShellSlot]>;
     /**
@@ -210,7 +211,7 @@
   }
 
   let {
-    modules: allModules,
+    modules: allModules, onerror,
     filterModules,
     pathname,
     onNavigate,
@@ -390,7 +391,6 @@
 
   const pageStage = new PageStage(() => !!stage);
   let stageHidden = $derived(!stageVisible || pageStage.hidden);
-
   setContext<NavExtras>('appshell-nav-extras', { get reorder() { return reorder; }, get itemMenu() { return itemMenu; }, get itemTooltip() { return RowHint; } });
 
   setContext('appshell', {
@@ -424,7 +424,7 @@
 {#snippet sideBottom(slot: ShellSlot = ownSlot)}{@render railBottom?.(slot)}{/snippet}
 
 <!--
-  Sidebar is fixed-position; main content shifts right via margin-left.
+  Sidebar is fixed-position; main content shifts over via margin-inline-start.
   Panel spring drives both the panel width and the main margin so they
   stay in sync without layout shifts.
 -->
@@ -440,7 +440,7 @@
   data-ca-surface={navMode === 'sidebar' ? sidebarSurface : undefined}
   data-ca-shell={shellMode.current}
   data-ca-scroll={scroll === 'document' ? 'document' : undefined}
-  style="--ca-shell-inset-left: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}{Sidebar ? `; --ca-sidenav-width: ${sidebarWidth}px` : ''}{shellHeader.height !== undefined ? `; --ca-shell-header-h: ${shellHeader.height}px` : ''}"
+  style="--ca-shell-inset-start: {insetLeft}{railWidth !== undefined ? `; --ca-rail-width: ${railWidth}px` : ''}{Sidebar ? `; --ca-sidenav-width: ${sidebarWidth}px` : ''}{shellHeader.height !== undefined ? `; --ca-shell-header-h: ${shellHeader.height}px` : ''}"
 >
   {#if !fullscreen}
   <!-- Desktop only sidebar -->
@@ -539,7 +539,7 @@
          mainId={null}: a plain div, the page owns <main>. -->
     {#snippet content()}
       {#if banner}<div class="ca-shell__banner">{@render banner()}</div>{/if}
-      {@render children?.()}
+      <CrashBoundary resetKey={pathname} {onerror}>{@render children?.()}</CrashBoundary>
     {/snippet}
     {#if mainId}
       <main class="ca-shell__content" id={mainId} tabindex="-1">
@@ -590,6 +590,5 @@
     .ca-shell--stage :global(.ca-stage-panel) {
       pointer-events: auto;
     }
-    .ca-shell__content > :global(.ca-page-shell) { flex: 1 0 auto; overflow: visible; }
 }
 </style>

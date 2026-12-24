@@ -124,4 +124,4 @@
 	});
 </script>
 
-<ChartCanvas {...rest} animate={animate && animated} {option} {height} class={className} />
+<ChartCanvas readable {...rest} {label} animate={animate && animated} {option} {height} class={className} />

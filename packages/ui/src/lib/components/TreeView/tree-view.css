@@ -1,0 +1,26 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-tree, .ca-tree__group { list-style: none; margin: 0; padding: 0; }
+    .ca-tree__item { outline: none; }
+    .ca-tree__row {
+      display: flex;
+      align-items: center;
+      gap: var(--ca-space-1);
+      min-height: var(--ca-tree-row-h, var(--ca-control-height-sm));
+      padding-inline: calc(var(--ca-space-2) + var(--ca-tree-depth) * var(--ca-tree-indent, var(--ca-space-4))) var(--ca-space-2);
+      border-radius: var(--ca-radius-sm);
+      color: var(--ca-text-primary);
+      font-size: var(--ca-font-size-body2);
+      cursor: default;
+    }
+    .ca-tree__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ca-tree__content { flex: 1; min-width: 0; padding-block: var(--ca-space-1-5); }
+    .ca-tree__toggle { display: inline-flex; flex: none; inline-size: var(--ca-space-4); justify-content: center; color: var(--ca-text-secondary); transition: transform var(--ca-duration-fast) var(--ca-ease-standard); }
+    .ca-tree__item[aria-expanded='true'] > .ca-tree__row > .ca-tree__toggle { transform: rotate(90deg); }
+    .ca-tree__item > .ca-tree__row:hover { background: var(--ca-action-hover); }
+    .ca-tree__item[aria-selected='true'] > .ca-tree__row { background: var(--ca-action-selected); }
+    .ca-tree__item:focus-visible > .ca-tree__row { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: calc(var(--ca-border-width-focus) * -1); }
+    .ca-tree__item[aria-disabled='true'] > .ca-tree__row { color: var(--ca-text-disabled); }
+    @media (pointer: coarse) { .ca-tree__row { min-height: var(--ca-touch-target); } }
+    @media (prefers-reduced-motion: reduce) { .ca-tree__toggle { transition: none; } }
+}

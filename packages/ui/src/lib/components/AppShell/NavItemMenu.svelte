@@ -6,7 +6,10 @@
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import IconButton from '../Button/IconButton.svelte';
 
-  let { label, actions }: { label: string; actions: Snippet } = $props();
+  let { label, actions }: {
+    label: string;
+    /** The menu items of the navigation entry. */ actions: Snippet;
+  } = $props();
 </script>
 
 <DropdownMenu align="end" side="bottom">

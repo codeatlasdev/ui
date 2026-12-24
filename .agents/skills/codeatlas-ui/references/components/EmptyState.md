@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("EmptyState")` (MCP) an
 |---|---|---|---|
 | `icon?` | `IconSource` |  | Lucide icon component |
 | `title` | `string` |  |  |
-| `scene?` | `EmptySceneName \| Snippet` |  | A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`, `chat`, `chart`, `file`, `error`, `offline`, `permission`) or a snippet of your own. It is decorative (the title and description carry the message) unless `sceneLabel` is set. A `size="row"` has no room for it and keeps the icon. Without `scene` or `art` nothing changes. |
+| `scene?` | `EmptySceneName \| Snippet \| false` |  | A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`, `chat`, `chart`, `file`, `error`, `offline`, `permission`) or a snippet of your own. It is decorative (the title and description carry the message) unless `sceneLabel` is set. A `size="row"` has no room for it and keeps the icon. Left unset, a theme with `look: "soft"` or `"calm"` draws the generic `inbox` scene at the default size (not with `bare`); `scene={false}` keeps the icon. |
 | `sceneSize?` | `'sm' \| 'md' \| 'lg'` | `'md'` | `sm` 64px (inside a card or a table, with `bare`), `md` 120px (a page), `lg` 180px (a whole screen). One step smaller below 600px. Override with `--ca-empty-scene-size`. |
 | `sceneLabel?` | `string` |  | Names the drawing (`role="img"`) when it carries meaning of its own. Default: hidden from assistive tech. |
 | `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Heading level of the title (2–6). Only the tag changes, never the look. Defaults to 2 inside a `PageShell` (under its `<h1>`), 5 elsewhere. |
@@ -22,7 +22,7 @@ The installed package outranks this file: `get_component("EmptyState")` (MCP) an
 | `guide?` | `{ label: string; href: string }` |  | A help link under the actions, for a feature that is not set up yet ("How to install a crew server"). It opens in a new tab, so the action stays the one thing to do on the screen. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `art`: Your own drawing, same slot and rules as a `scene` snippet; wins over `scene`.; `actions`; `children`
+Snippets: `art`: Your own drawing, same slot and rules as a `scene` snippet; wins over `scene`.; `actions`: The buttons under the message.; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'title'>`
 
@@ -33,6 +33,8 @@ Parts: `ca-empty` `ca-empty--bare` `ca-empty--fill` `ca-empty--hero` `ca-empty--
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-empty-actions-margin`: `var(--ca-space-1)`, margin-top of `.ca-empty__actions`
+- `--ca-empty-auto-icon`: `flex`, display of `.ca-empty__icon[data-auto]`
+- `--ca-empty-auto-scene`: `none`, display of `.ca-empty__scene[data-auto]`
 - `--ca-empty-description-leading`: `var(--ca-line-height-body)`, line-height of `.ca-empty__description`
 - `--ca-empty-description-max-width`: `calc(var(--ca-space-unit) * 85)`, max-width of `.ca-empty__description`
 - `--ca-empty-description-size`: `var(--ca-font-size-body2)`, font-size of `.ca-empty__description`
@@ -45,13 +47,13 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-empty-padding`: `var(--ca-space-12) var(--ca-space-6)`, padding of `.ca-empty`
 - `--ca-empty-row-padding`: `var(--ca-space-2) var(--ca-space-3)`, padding of `.ca-empty--row`
 - `--ca-empty-scene-size`: `var(--ca-empty-scene-step)`, inline-size of `.ca-empty__scene`
-- `--ca-empty-scene-step`: `calc(var(--ca-space-unit) * 30)`, set on `.ca-empty__scene`
+- `--ca-empty-scene-step`: `calc(var(--ca-space-unit) * 24)`, set on `.ca-empty__scene[data-size="md"]`
 - `--ca-empty-title-gap`: `var(--ca-space-3)`, margin-top of `.ca-empty__title + .ca-empty__description`
 - `--ca-empty-title-leading`: `revert-layer`, line-height of `.ca-empty__title`
 - `--ca-empty-title-size`: `var(--ca-font-size-body1)`, font-size of `.ca-empty__title`
 - `--ca-empty-title-tracking`: `var(--ca-heading-tracking)`, letter-spacing of `.ca-empty__title`
 - `--ca-empty-title-weight`: `var(--ca-font-weight-semibold)`, font-weight of `.ca-empty__title`
 
-Data attributes: `data-size` (`lg` `md` `sm`)
+Data attributes: `data-auto`, `data-size` (`lg` `md` `sm`)
 
-Tokens: `--ca-empty-actions-margin` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-hero-actions-width` `--ca-empty-hero-icon-size` `--ca-empty-hero-text-width` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-scene-size` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`
+Tokens: `--ca-empty-actions-margin` `--ca-empty-auto-icon` `--ca-empty-auto-scene` `--ca-empty-description-leading` `--ca-empty-description-max-width` `--ca-empty-description-size` `--ca-empty-hero-actions-width` `--ca-empty-hero-icon-size` `--ca-empty-hero-text-width` `--ca-empty-icon-bg` `--ca-empty-icon-border` `--ca-empty-icon-radius` `--ca-empty-padding` `--ca-empty-row-padding` `--ca-empty-scene-size` `--ca-empty-title-gap` `--ca-empty-title-leading` `--ca-empty-title-size` `--ca-empty-title-tracking` `--ca-empty-title-weight`

@@ -23,7 +23,7 @@ The installed package outranks this file: `get_component("BottomNav")` (MCP) ans
 
 Snippets: `overflow`: Extra content in the "More" sheet under the modules (search, account, sign out).
 
-Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label` `ca-bottom-nav__more-li--group-start`
+Parts: `ca-bottom-nav` `ca-bottom-nav__btn` `ca-bottom-nav__btn--active` `ca-bottom-nav__icon` `ca-bottom-nav__label`
 
 Variables: `--ca-nav-n`
 

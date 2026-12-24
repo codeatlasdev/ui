@@ -11,6 +11,8 @@ export interface TabsContext {
 	readonly variant: TabsVariant;
 	/** The list stretches across its container. */
 	readonly fill: boolean;
+	readonly orientation: "horizontal" | "vertical";
+	readonly sizing: "content" | "equal";
 	/** `automatic`: focusing a tab selects it. `manual`: focus only moves; Enter, Space or a click selects (#1075). */
 	readonly activation: "automatic" | "manual";
 	select(value: string): void;
@@ -21,6 +23,7 @@ export interface TabsContext {
 }
 
 export type TabsVariant = "pill" | "line";
+export type TabsOrientation = "horizontal" | "vertical";
 
 const KEY = Symbol("ca-tabs");
 

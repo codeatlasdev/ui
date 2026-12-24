@@ -54,6 +54,16 @@ A chip becomes a keyboard-focusable toggle button when `onclick` is set: Enter a
 
 A chip is 28px tall and gets its 44px touch target from an invisible overhang. Any scroller clips that overhang (`overflow-x: auto` makes `overflow-y` clip too), so the taps just above and below a chip in a horizontally scrolling row miss. `ChipRow` is that row: `role="group"` with your `label`, children that never shrink, no scrollbar, `overscroll-behavior-x: contain`, and under `pointer: coarse` it pads the scroller by `(--ca-touch-target - chip height) / 2` and cancels it with a negative margin, so the hit area is whole and the layout height is the chips'. Use `size="sm"` for `sm` chips, `fade` for an edge fade, `wrap` to wrap instead of scroll. It suits any row of chip-sized controls, `ToggleGroup` items included.
 
+## Count, hint and any colour
+
+```svelte
+<Chip label="Open" count={12} selected onclick={pick} />
+<Chip label="Express" hint="2 days" />
+<Chip label={tag.name} variant="custom" color={tag.color} deletable ondelete={remove} />
+```
+
+`count` and `hint` are muted and part of the name. `custom` derives fill and text from any CSS colour, readable in light and dark.
+
 <Props for="ChipRow" title="ChipRow props" rows={[
   { name: "label", type: "string", description: "Accessible name of the group. Required." },
   { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Size of the chips in the row; sets the hit-area room, and with `lg` reserves 44px." },
@@ -65,7 +75,10 @@ A chip is 28px tall and gets its 44px touch target from an invisible overhang. A
 <Props for="Chip" title="Chip props" rows={[
   { name: "label", type: "string", description: "Text content of the chip. Required." },
   { name: "icon", type: "IconSource", default: "undefined", description: "Icon component rendered before the label, at 14px. A snippet (`{#snippet icon()}…{/snippet}`) is drawn as written." },
-  { name: "variant", type: "'default' | 'success' | 'error' | 'warning' | 'info' | 'brand'", default: "'default'", description: "Color variant." },
+  { name: "variant", type: "'default' | 'success' | 'error' | 'warning' | 'info' | 'brand' | 'custom'", default: "'default'", description: "Color variant." },
+  { name: "color", type: "string", description: "With `variant=\"custom\"`: any CSS colour." },
+  { name: "count", type: "number", description: "How many, muted, after the label. `0` shows." },
+  { name: "hint", type: "string", description: "A short muted note after the label." },
   { name: "size", type: "'sm' | 'md' | 'lg'", default: "'md'", description: "Chip size. `lg` is 44px tall on any pointer, with body text (a filter rail)." },
   { name: "selected", type: "boolean", default: "false", description: "Selected visual state, exposed as `aria-pressed` on interactive chips." },
   { name: "deletable", type: "boolean", default: "false", description: "Shows a \u00d7 remove button." },

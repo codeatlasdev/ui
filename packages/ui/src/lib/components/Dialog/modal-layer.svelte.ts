@@ -34,17 +34,21 @@ export function modalLayer(options: () => ModalLayerOptions) {
 		const { initial, onOpen, outside, inline, history } = untrack(options);
 		// Full-screen and bottom layers size from the visual viewport box (--ca-app-h, --ca-viewport-gap).
 		viewport.init();
-		const layer = openLayer(dialog, {
-			kind: "modal",
-			inline,
-			history,
-			initialFocus: initial,
-			onOpen: () => onOpen?.(dialog),
-			outside,
-			closing: () => untrack(options).closing === true,
-			onDismiss: (reason: LayerDismissReason) =>
-				options().onDismiss(reason === "escape" ? "escape" : "outside"),
-		});
+		// Untracked: moving focus runs other components' `blur` / `focus` handlers on the spot, and a state they read
+		// would re-run this attachment, closing the layer it just opened (a tooltip trigger and a dialog, #2849).
+		const layer = untrack(() =>
+			openLayer(dialog, {
+				kind: "modal",
+				inline,
+				history,
+				initialFocus: initial,
+				onOpen: () => onOpen?.(dialog),
+				outside,
+				closing: () => untrack(options).closing === true,
+				onDismiss: (reason: LayerDismissReason) =>
+					options().onDismiss(reason === "escape" ? "escape" : "outside"),
+			})
+		);
 		// The owner's `open` turned false: the exit animation plays, but the page must answer at once (#732).
 		// Turned true again before the exit ended (a fast second press): the same node is modal again (#1789).
 		$effect(() => {

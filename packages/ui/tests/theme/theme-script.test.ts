@@ -321,3 +321,49 @@ describe("prepaint (#1795)", () => {
 		);
 	});
 });
+
+// #2588: the saved transparency choice is on <html> before the first paint; following the OS needs no script.
+describe("theme init script: transparency", () => {
+	it("applies a stored choice and leaves `system` to the stylesheet", () => {
+		for (const choice of ["reduced", "full"]) {
+			localStorage.setItem("ca-transparency", JSON.stringify(choice));
+			run();
+			expect(html.getAttribute("data-ca-transparency")).toBe(choice);
+			html.removeAttribute("data-ca-transparency");
+		}
+		for (const stored of ['"system"', '"nope"', "{broken"]) {
+			localStorage.setItem("ca-transparency", stored);
+			run();
+			expect(html.hasAttribute("data-ca-transparency")).toBe(false);
+		}
+	});
+});
+
+describe("theme init script: density (#2585)", () => {
+	const sheet = () => document.getElementById("ca-runtime-tokens")?.textContent;
+
+	it("replays the choice beside the runtime tokens, and survives a broken one", () => {
+		localStorage.setItem("ca-density", '{"--ca-density":"0.75"}');
+		localStorage.setItem("ca-runtime-tokens", '{"--ca-radius-md":"4px"}');
+		run();
+		expect(sheet()).toBe(":root:root:root{--ca-density:0.75;--ca-radius-md:4px;}");
+		document.getElementById("ca-runtime-tokens")?.remove();
+		localStorage.setItem("ca-density", "{broken");
+		run();
+		expect(sheet()).toBe(":root:root:root{--ca-radius-md:4px;}");
+	});
+});
+
+describe("themeScript keeps an early install event (#2571)", () => {
+	it("hands it to code that loads after the event fired", async () => {
+		run();
+		const event = new Event("beforeinstallprompt");
+		window.dispatchEvent(event);
+		const late = await import(
+			"../../src/lib/pwa/install-event.ts?fresh=early" as "../../src/lib/pwa/install-event.ts"
+		);
+		expect(late.installState().deferred).toBe(event as never);
+		late.takeInstall();
+		expect(late.installState().deferred).toBeNull();
+	});
+});

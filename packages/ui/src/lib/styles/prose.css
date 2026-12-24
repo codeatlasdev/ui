@@ -100,6 +100,10 @@
 .ca-prose :where(a:not(.ca-prose-anchor)):hover {
   text-decoration-color: var(--ca-brand-main);
 }
+.ca-prose :where(p) {
+  font-size: var(--ca-font-size-body1);
+  line-height: var(--ca-line-height-prose);
+}
 
 /* Every `code` takes the pinned stack, fences included: the UA sheet's bare `monospace` is resolved through
    fontconfig per lookup and can change font (and line height) between two paints (#468). */

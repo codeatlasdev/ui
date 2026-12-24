@@ -37,7 +37,7 @@ export const finish: RuleTopic = {
 			title: "Rows of a list share one grammar",
 			check: "With 3 or more rows, every description sits in the same place and left edge.",
 			why: "Rows that lay out differently make the eye re-learn each one and the list look unfinished.",
-			fix: "Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each.",
+			fix: "Render every row with one component or snippet (as `AppList` does), so each part sits in the same place.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

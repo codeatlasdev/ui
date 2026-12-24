@@ -12,7 +12,7 @@ Markdown: renders a Markdown source safely, also while it is still streaming in.
 | `source` | `string` |  | The Markdown text. |
 | `streaming?` | `boolean` | `false` | The source is still growing: close open blocks and mark the region busy. |
 | `headingStart?` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | Level of a `#` heading (the page already has its `h1`); deeper ones follow, capped at 6. Default 2. |
-| `size?` | `'default' \| 'compact'` | `'default'` | `compact` for a chat bubble: smaller headings, tighter spacing. |
+| `size?` | `'default' \| 'compact'` |  | `compact`: smaller headings, tighter spacing. Unset, it is compact inside a chat message, drawer, dialog, sheet or side panel. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `link` (`Snippet<[MarkdownLink]>`): Draws every link instead of the default `<a>`. Its `href` is already safe.

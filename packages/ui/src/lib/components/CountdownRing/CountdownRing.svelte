@@ -30,6 +30,8 @@
 		label?: string;
 		/** Diameter in px. Default 56. */
 		size?: number;
+		/** Writes the time in the middle from the whole seconds left (`(s) => `${s}s``). Default `m:ss`. */
+		format?: (secondsLeft: number) => string;
 		/** What the ring shows once expired, instead of "Expired". */
 		expired?: Snippet;
 		class?: string;
@@ -42,6 +44,7 @@
 		announceAt = [10],
 		label,
 		size = 56,
+		format,
 		expired: expiredContent,
 		class: className = "",
 		...rest
@@ -59,7 +62,7 @@
 	const urgent = $derived(!done && ms <= Math.max(0, ...announceAt) * 1000);
 	const shown = $derived.by(() => {
 		const s = Math.ceil(ms / 1000);
-		return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+		return format ? format(s) : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 	});
 
 	let timer: ReturnType<typeof setInterval> | undefined;

@@ -95,3 +95,23 @@ Give `QueryError` and `AccessDenied` the `minHeight` of the content they replace
   { name: "denied", type: "Snippet", description: "Replaces the default AccessDenied." },
   { name: "minHeight", type: "string", description: "Height of the content the denial replaces." },
 ]} />
+
+## One action on every error screen
+
+```svelte
+<!-- root layout -->
+<ErrorActions>
+  {#snippet actions({ error, message })}<Button variant="ghost" onclick={() => report(error, message)}>Report problem</Button>{/snippet}
+  {@render children()}
+</ErrorActions>
+```
+
+A screen's own `actions` wins.
+
+## A screen that throws
+
+`AppShellLayout` wraps its content in `CrashBoundary`: a render error shows "Try again" inside the shell and the next route starts clean. Use `<CrashBoundary>` around a widget or a chart too.
+
+## Offline fallback
+
+`<OfflinePage />` is the route the service worker answers with. It says whether the network or the server is down, and reloads by itself.

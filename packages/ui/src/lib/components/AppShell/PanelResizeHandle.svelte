@@ -23,6 +23,8 @@
   let startX = 0;
   let startW = 0;
   let dragging = $state(false);
+  /** Right to left the panel grows leftwards. */
+  const toEnd = (e: Event) => ((e.currentTarget as Element).closest('[dir]')?.getAttribute('dir') === 'rtl' ? -1 : 1);
 
   function down(e: PointerEvent) {
     if (e.button !== 0) return;
@@ -35,22 +37,22 @@
   }
   function move(e: PointerEvent) {
     if (!dragging) return;
-    onResize(clampPanelWidth(startW + e.clientX - startX));
+    onResize(clampPanelWidth(startW + (e.clientX - startX) * toEnd(e)));
   }
   /** The drag is over: at the pointer, or back at the start when the browser took the pointer (`pointercancel`). */
   function end(e: PointerEvent) {
     if (!dragging) return;
     dragging = false;
     onDragChange?.(false);
-    if (e.type === 'pointerup') onCommit?.(clampPanelWidth(startW + e.clientX - startX));
+    if (e.type === 'pointerup') onCommit?.(clampPanelWidth(startW + (e.clientX - startX) * toEnd(e)));
     else onResize(startW);
   }
 
   function key(e: KeyboardEvent) {
     const step = e.shiftKey ? BIG_STEP : STEP;
     let next: number;
-    if (e.key === 'ArrowRight') next = width + step;
-    else if (e.key === 'ArrowLeft') next = width - step;
+    if (e.key === 'ArrowRight') next = width + step * toEnd(e);
+    else if (e.key === 'ArrowLeft') next = width - step * toEnd(e);
     else if (e.key === 'Home') next = PANEL_MIN_WIDTH;
     else if (e.key === 'End') next = PANEL_MAX_WIDTH;
     else return;
@@ -87,7 +89,7 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      right: 0;
+      inset-inline-end: 0;
       width: var(--ca-space-2);
       z-index: 1;
       cursor: col-resize;
@@ -99,7 +101,7 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      right: 0;
+      inset-inline-end: 0;
       width: var(--ca-border-width-strong);
       background: transparent;
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);

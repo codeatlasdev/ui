@@ -1,0 +1,30 @@
+/* `tone`, `lines`, `numeric` and `align` of Text and Heading (#2483). The class written twice outranks the
+   role and heading rules of the same layer, whichever sheet loads last. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="default"] { color: var(--ca-text-primary); }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="muted"] { color: var(--ca-text-secondary); }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="hint"] { color: var(--ca-text-hint); }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="brand"] { color: var(--ca-brand-text); }
+    /* The status hue pulled toward the text colour: the hue itself misses 4.5:1 for warning and error. */
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="success"] { color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))); }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="warning"] { color: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))); }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="danger"] { color: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))); }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="info"] { color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))); }
+
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-numeric] { font-variant-numeric: tabular-nums; }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-align] { display: block; }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-align="start"] { text-align: start; }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-align="center"] { text-align: center; }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-align="end"] { text-align: end; }
+
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-lines] { min-width: 0; max-width: 100%; overflow: hidden; }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-lines="one"] { display: block; white-space: nowrap; text-overflow: ellipsis; }
+    :is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-lines="many"] {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: var(--ca-x-lines);
+        line-clamp: var(--ca-x-lines);
+        overflow-wrap: anywhere;
+    }
+}

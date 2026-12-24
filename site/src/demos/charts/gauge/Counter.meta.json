@@ -3,7 +3,7 @@
 	"use": "Animating a score or health metric on load and pairing it with a verdict label.",
 	"spec": [
 		"`let value = $state(0)` incremented in `onMount` by `Math.min(value + 2, 94)` every 40 ms via `setInterval`",
-		"`<GaugeChart {value} variant=\"ring\"` with `height=\"200px\"`",
+		"`<GaugeChart label=\"Goal progress\" {value} variant=\"ring\"` with `height=\"200px\"`",
 		"`formatter={(v) => String(Math.round(v))}` rounds the displayed number",
 		"`const label = $derived(value < 40 ? 'Needs work' : value <= 70 ? 'Good' : 'Excellent')`",
 		"`<Stack gap=\"3\">` stacks the gauge above `<p class=\"label\">{label}</p>`",

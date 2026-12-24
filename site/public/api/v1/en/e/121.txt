@@ -4,9 +4,9 @@ What it shows: Three CodeSnippet blocks highlighting Svelte, TypeScript and CSS 
 When to use: Documentation or settings pages that display code samples with syntax highlighting.
 Spec:
 - `import { CodeSnippet } from '@codeatlasdev/ui/code'` is the entry point
-- `<CodeSnippet code={svelte} language="svelte" />` shows an `AppList` markup sample
-- `<CodeSnippet code={ts} language="typescript" />` shows a `useListState` call
-- `<CodeSnippet code={css} language="css" />` shows rules using design tokens
+- `<CodeSnippet title="Users screen" code={svelte} language="svelte" />` shows an `AppList` markup sample
+- `<CodeSnippet title="List state" code={ts} language="typescript" />` shows a `useListState` call
+- `<CodeSnippet title="Stylesheet" code={css} language="css" />` shows rules using design tokens
 - Wrapper `.col` has `width: 100%`
 Tags: code-snippet, code, syntax-highlighting, svelte, typescript, css
 Needs: @codeatlasdev/ui@5.2.0 + shiki
@@ -39,9 +39,9 @@ Live demo: https://ui.codeatlas.com.br/docs/display/code-snippet#languages
 </script>
 
 <div class="col">
-  <CodeSnippet code={svelte} language="svelte" />
-  <CodeSnippet code={ts} language="typescript" />
-  <CodeSnippet code={css} language="css" />
+  <CodeSnippet title="Users screen" code={svelte} language="svelte" />
+  <CodeSnippet title="List state" code={ts} language="typescript" />
+  <CodeSnippet title="Stylesheet" code={css} language="css" />
 </div>
 
 <style>

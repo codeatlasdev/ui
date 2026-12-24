@@ -204,6 +204,8 @@
     onrowcollapse?: (rowId: string, collapsed: boolean) => void;
     /** Replaces the label of a row head (the dot, the name and the count stay around it). */
     rowHeader?: Snippet<[KanbanRow]>;
+    /** `fill` (default): the parent's height, at most a viewport under the shell; `content` grows with the cards. */
+    height?: 'fill' | 'content';
     /** `box` (default): the board draws the card's border and background. `none`: the `card` snippet owns its chrome. */
     cardChrome?: 'box' | 'none';
     /**
@@ -280,7 +282,7 @@
     emptyRows = 'hide',
     onrowcollapse,
     rowHeader,
-    density = 'comfortable',
+    density = 'comfortable', height,
     moveVisibility = 'always',
     cardChrome = 'box',
     cardHref,
@@ -650,11 +652,8 @@
     if (dnd.active !== null) peekId = undefined;
   });
 
-  // ── Arrow navigation between cards (nothing lifted) ───────────────────────
-  // Once a card is lifted the drag engine owns the arrows (they move the card); before that, Up and Down
-  // move focus inside a column and Left and Right to the same index of the neighbouring column.
-  // The shortcuts of a focused card (the board's help, also in the docs): X, Shift+X, Ctrl/Cmd+A, Escape
-  // (selection), Space (peek), Alt+Shift+Up/Down (top, bottom), Home, End, PageUp, PageDown, Shift+Left/Right.
+  // Arrow navigation between cards, nothing lifted (a lifted card's arrows are the drag engine's). The keys of a
+  // focused card are in the board's help and the docs.
   /** The card lists on screen, in document order (a folded column or row has none to land on). */
   const lists = () => [...(root?.querySelectorAll<HTMLElement>('.ca-kanban__list[data-kanban-list-col]') ?? [])].filter((l) => !l.closest('[hidden], [data-collapsed]'));
   function onBoardKeydown(e: KeyboardEvent) {
@@ -811,7 +810,7 @@
   }]}
   role="region"
   aria-label={label ?? t().kanban.board}
-  data-fade={fade}
+  data-fade={fade} data-height={height === 'content' ? height : undefined}
 >
   <DndLayer {dnd} />
   {#if selection === 'multiple'}

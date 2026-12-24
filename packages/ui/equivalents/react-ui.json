@@ -90,7 +90,7 @@
 			"shadcn": "Card",
 			"to": ["Card"],
 			"mui": "Card",
-			"notes": "`CardHeader`/`CardTitle`/`CardContent`/`CardFooter` become `title`, children and `headerActions`."
+			"notes": "`CardHeader`/`CardTitle`/`CardDescription`/`CardContent`/`CardFooter` become `title`, `description`, children and `headerActions`."
 		},
 		{
 			"shadcn": "Carousel",

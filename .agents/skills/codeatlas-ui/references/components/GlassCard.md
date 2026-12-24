@@ -22,10 +22,12 @@ The installed package outranks this file: `get_component("GlassCard")` (MCP) ans
 | `headingLevel?` | `2 \| 3 \| 4 \| 5 \| 6` |  | Renders `title` as an `<h2>`–`<h6>` so the card is a section in the page outline. Omit for a plain paragraph. Only the tag changes, never the look. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `headerActions`; `children`
+Snippets: `headerActions`: Buttons at the end of the header.; `children`
 
 Also accepts: `Omit<ComponentProps<typeof Card>, 'thickness' \| 'tinted' \| 'glowing' \| 'href' \| 'target' \| 'padding' \| 'flush' \| 'full' \| 'skeleton' \| 'title' \| 'headingLevel' \| 'headerActions' \| 'class' \| 'children' \| 'elevation' \| 'style'>`
 
 Forwards other attributes to its root element.
 
-Parts: `ca-glass-card` `ca-glass-card--flush` `ca-glass-card--full` `ca-glass-card__header` `ca-glass-card__header-actions` `ca-glass-card__title`
+Parts: `ca-glass-card` `ca-glass-card--flush` `ca-glass-card--full` `ca-glass-card__header` `ca-glass-card__header-actions`
+
+Internal (may change in any release): `ca-x-block-title`

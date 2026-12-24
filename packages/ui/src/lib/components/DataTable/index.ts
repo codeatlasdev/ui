@@ -1,5 +1,5 @@
 // @codeatlasdev/ui/table: needs the optional peer `@tanstack/svelte-table`.
-export type { PaginationState, SortingState, Updater } from "@tanstack/svelte-table";
+export type { PaginationState, RowData, SortingState, Updater } from "@tanstack/svelte-table";
 export { default as DataTable } from "./DataTable.svelte";
 export { default as DataTableColumnHeader } from "./DataTableColumnHeader.svelte";
 export { default as DataTableColumnResize } from "./DataTableColumnResize.svelte";
@@ -32,3 +32,4 @@ export type {
 } from "./table-hook.svelte.js";
 export { caTableFeatures, createCaColumnHelper, createCaTable } from "./table-hook.svelte.js";
 export type { DataTableDensity } from "./table-persist.js";
+export type { DataTableQuery } from "./table-loading.svelte.js";

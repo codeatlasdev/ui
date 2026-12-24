@@ -46,25 +46,10 @@
 		background: color-mix(in oklab, var(--ca-brand-main) 10%, var(--ca-surface-raised));
 	}
 
-	/* A card with a checkbox: it takes a column of its own beside everything else. */
-	.ca-datatable .ca-datatable__card--selectable {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: var(--ca-space-3);
-	}
-
-	.ca-datatable__card--selectable > * {
-		grid-column: 2;
-	}
-
-	.ca-datatable__card--selectable > .ca-datatable__card-select {
-		grid-column: 1;
-		grid-row: 1;
-		align-self: start;
-	}
-
+	/* The checkbox's own touch height is the line: no air of a row around it. */
 	.ca-datatable__select-page {
-		padding: var(--ca-space-2) var(--ca-space-3);
+		display: flex;
+		padding: 0 var(--ca-space-3);
 		border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
 	}
 

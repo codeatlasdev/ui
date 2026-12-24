@@ -10,6 +10,7 @@ The installed package outranks this file: `get_component("Tour")` (MCP) answers 
 | `steps` | `TourStep[]` |  |  |
 | `open?` | `boolean` | `false` | `bind:` Bindable: the tour is showing. |
 | `step?` | `number` | `0` | `bind:` Bindable: index of the current step. |
+| `timeout?` | `number` | `5000` | How long a step waits for its target before it shows centred, in ms. |
 | `onclose?` | `(reason: 'done' \| 'skip') => void` |  | Called when the last step is done or the tour is skipped / dismissed. |
 
 Parts: `ca-tour` `ca-tour__actions` `ca-tour__body` `ca-tour__foot` `ca-tour__head` `ca-tour__progress` `ca-tour__title`

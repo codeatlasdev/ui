@@ -9,13 +9,15 @@ The installed package outranks this file: `get_component("DataTableColumnHeader"
 |---|---|---|---|
 | `column` | `CaColumn<TData, TValue>` |  |  |
 | `title` | `string` |  |  |
+| `tip?` | `string` |  | Explains the column, behind an (i) button of its own. Default: the column's `meta.tip`. |
+| `tipHref?` | `string` |  | A "Learn more" link in the tip. Default: the column's `meta.tipHref`. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'type'>`
 
 Forwards other attributes to `<span>` or `<button>`.
 
-Parts: `ca-col-header` `ca-col-header__idle`
+Parts: `ca-col-header` `ca-col-header-tip` `ca-col-header__idle`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

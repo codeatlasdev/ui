@@ -25,6 +25,8 @@
   import { ChevronDown } from '@lucide/svelte';
   import { createIds } from '../../primitives/index.js';
   import './timeline.css';
+  import { useMessages } from '../../i18n/state.svelte.js';
+  import { timeline } from '../../i18n/groups/timeline.js';
 
   /** Other attributes go to the root `<ol>`. */
   interface Props extends Omit<HTMLOlAttributes, 'class'> {
@@ -40,10 +42,25 @@
     label?: Snippet<[T, number]>;
     /** Draws the meta of every item in place of the string pill. */
     meta?: Snippet<[T, number]>;
+    /** Show this many entries and a button for the rest. */
+    limit?: number;
+    /** Every entry is shown. Bindable. */
+    expanded?: boolean;
+    /** Text of that button; a function gets how many are hidden. Default "Show 12 more". */
+    moreLabel?: string | ((hidden: number) => string);
+    /** Its text once expanded. Default "Show less". */
+    lessLabel?: string;
     class?: string;
   }
 
-  let { items, detail, collapsible = true, label, meta, class: className = '', ...rest }: Props = $props();
+  let {
+    items, detail, collapsible = true, label, meta, limit, expanded = $bindable(false), moreLabel, lessLabel,
+    class: className = '', ...rest
+  }: Props = $props();
+
+  const t = useMessages(timeline);
+  const hidden = $derived(limit === undefined ? 0 : Math.max(0, items.length - limit));
+  const shown = $derived(hidden && !expanded ? items.slice(0, limit) : items);
 
   const uid = $props.id();
   const ids = createIds(uid);
@@ -56,10 +73,10 @@
   <span class="ca-timeline__label">{#if label}{@render label(item, i)}{:else}{item.label}{/if}</span>
 {/snippet}
 
-<ol {...rest} class="ca-timeline {className}">
-  {#each items as item, i}
+<ol {...rest} id={rest.id ?? uid} class="ca-timeline {className}">
+  {#each shown as item, i}
     {@const Icon = item.icon}
-    {@const expanded = isOpen(item, i)}
+    {@const unfolded = isOpen(item, i)}
     {@const body = !!(item.children || detail)}
     {@const toggles = body && (item.collapsible ?? collapsible)}
     <li class="ca-timeline__item">
@@ -71,7 +88,7 @@
         {:else}
           <div class="ca-timeline__dot ca-timeline__dot--{item.variant ?? 'default'}"></div>
         {/if}
-        {#if i < items.length - 1}
+        {#if i < shown.length - 1}
           <div class="ca-timeline__connector"></div>
         {/if}
       </div>
@@ -81,9 +98,9 @@
             <button
               type="button"
               class="ca-timeline__toggle"
-              aria-expanded={expanded}
+              aria-expanded={unfolded}
               aria-controls={ids.item('detail', i)}
-              onclick={() => (toggled[i] = !expanded)}
+              onclick={() => (toggled[i] = !unfolded)}
             >
               {@render name(item, i)}
               <ChevronDown size={14} class="ca-timeline__chevron" aria-hidden="true" />
@@ -104,7 +121,7 @@
           <p class="ca-timeline__desc">{item.description}</p>
         {/if}
         {#if body}
-          <div id={ids.item('detail', i)} class="ca-timeline__detail" hidden={toggles && !expanded}>
+          <div id={ids.item('detail', i)} class="ca-timeline__detail" hidden={toggles && !unfolded}>
             {#if item.children}{@render item.children()}{:else}{@render detail?.(item, i)}{/if}
           </div>
         {/if}
@@ -112,3 +129,13 @@
     </li>
   {/each}
 </ol>
+{#if hidden}
+  <!-- One button that stays: focus is still on it after it changes the list. -->
+  <button type="button" class="ca-timeline__more" aria-expanded={expanded} aria-controls={rest.id ?? uid} onclick={() => (expanded = !expanded)}>
+    {expanded
+      ? (lessLabel ?? t().timeline.less)
+      : typeof moreLabel === 'function'
+        ? moreLabel(hidden)
+        : (moreLabel ?? t().timeline.more(hidden))}
+  </button>
+{/if}

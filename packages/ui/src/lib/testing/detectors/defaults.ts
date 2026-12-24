@@ -26,6 +26,7 @@ export const DETECTORS = [
 	"edge-mismatch",
 	"tight-stack",
 	"status-as-action",
+	"covered-control", // #2613
 ] as const;
 
 /** Thresholds. Every one can be overridden through `detect(page, { … })`. */

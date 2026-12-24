@@ -3,6 +3,8 @@ title: CheckboxGroup
 description: Multiple choice as a list or as option cards with title, description, price and a reason when one cannot be chosen.
 group: Inputs
 ---
+import CheckboxRowsExampleSrc from "~/components/examples/CheckboxRowsExample.svelte?raw";
+import CheckboxRowsExample from "~/components/examples/CheckboxRowsExample.svelte";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Cards from "~/demos/inputs/checkbox-group/Cards.svelte";
@@ -13,6 +15,10 @@ import CardsSrc from "~/demos/inputs/checkbox-group/Cards.svelte?raw";
 ## Usage
 
 Option cards for several choices: a plan's extras, the formats to buy on a screen, the days to deliver. For one choice use `RadioGroup variant="cards"` with the same items. Do not put a price or a reason inside `label`: they have `meta` and `disabledReason`.
+
+<Demo title="Permissions" description="Descriptions, a locked option that says why, and a read only view." src={CheckboxRowsExampleSrc}><CheckboxRowsExample client:visible /></Demo>
+
+In a list the whole row toggles and the description is read with its box. `label` draws the name of the group. `readonly` shows what is on and off without checkboxes and still submits the values under `name`.
 
 <Props rows={[
   { name: "items", type: "{ value, label, description?, meta?, disabled?, disabledReason? }[]", description: "The options." },

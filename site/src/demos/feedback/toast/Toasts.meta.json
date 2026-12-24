@@ -6,7 +6,8 @@
 		"Variants: `toast.show(`, `toast.success(`, `toast.error(`, `toast.warning(` and `toast.info(` with a message string",
 		"Persistent: `{ variant: 'info', duration: 0 }` passed as second argument of `toast.show(`",
 		"Timed: `toast.success('Gone in 1 second.', 1000)` and `toast.info('Stays for 8 seconds.', 8000)`",
-		"All triggers are `<Button variant=\"outlined\"` in two labelled groups, Variants and Duration"
+		"All triggers are `<Button variant=\"outlined\"` in three labelled groups, Variants, Loading and Duration",
+		"Loading: `toast.loading('Sending 1 of 2')`, then `toast.success` with the same `id`"
 	],
 	"tags": ["toast", "toaster", "notification", "success", "error", "duration"],
 	"shape": "wide",

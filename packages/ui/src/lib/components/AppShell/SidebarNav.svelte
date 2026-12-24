@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './sidebar-rtl.css';
   // `AppShellLayout navigation={SidebarNav}` (`@codeatlasdev/ui/shell/sidebar`): one column that lists every module as a
   // group, its sections nested under it. Expanded it is the whole map of the app; collapsed it is the Rail (icons,
   // tooltips, badges) with a button to open it again. The shell owns the width (one spring with the content offset) and
@@ -234,9 +235,6 @@
     }
     .ca-sidenav__chevron--open {
       transform: rotate(90deg);
-    }
-    :global(:dir(rtl)) .ca-sidenav__chevron:not(.ca-sidenav__chevron--open) {
-      transform: scaleX(-1);
     }
     .ca-sidenav__group-body {
       position: relative;

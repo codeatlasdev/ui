@@ -36,4 +36,15 @@ export const api: RuleTopic["rules"] = [
 		severity: "error",
 		checkable: "static",
 	},
+	{
+		id: "menu-item-goto",
+		title: "A component receives a link",
+		check: "A menu item has an `href`, not `goto`.",
+		why: "A `goto` is ignored by the browser without an error.",
+		fix: "Use the prop the finding names (`get_component` lists them).",
+		strength: "heuristic",
+		sources: [],
+		severity: "warn",
+		checkable: "static",
+	},
 ];

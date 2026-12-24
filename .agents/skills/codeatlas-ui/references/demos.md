@@ -74,7 +74,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 067 | Single | surfaces/accordion | Accordion, AccordionItem |
 | 068 | Tone and glow | surfaces/card | Card |
 | 069 | Content card | surfaces/card | Card |
-| 070 | Header and actions | surfaces/card | Card, Button |
+| 070 | Header and actions | surfaces/card | Card, Button, Section, Text |
 | 071 | Link card | surfaces/card | Card |
 | 072 | Stat cards | surfaces/card | Card |
 | 073 | Default (closed) | surfaces/collapsible | Collapsible, Stack |
@@ -415,7 +415,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5026 | Settings page | layout/sortable-list | AppSettings, Button, Divider, EditableRow, FormSection, SettingItem, SortableList, Switch, TextField |
 | 5027 | Record page | layout/record-list | Avatar, Button, Card, DropdownMenu, DropdownMenuItem, IconButton, PageShell, RecordCell, RecordList, RecordRow |
 | 5028 | TimePicker | inputs/time-picker | TimePicker |
-| 5029 | MonthPicker | inputs/month-picker | MonthPicker |
+| 5029 | MonthPicker | inputs/month-picker | MonthPicker, PeriodStepper |
 | 5030 | Counter and warning tone | inputs/text-field | TextField |
 | 5031 | Soft limit and threshold | inputs/text-area | TextArea |
 | 5032 | Calendar that fills its container | inputs/date-picker | Calendar, RangeCalendar |
@@ -444,8 +444,8 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5055 | One full queue, four empty | layout/collection-group | Card, CollectionGroup |
 | 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Flex, Stack |
 | 5057 | A deal | layout/screen | Card, Screen |
-| 5058 | A deal | layout/screen-recipes | Avatar, Button, Card, EmptyState, Flex, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell |
-| 5059 | Deals | layout/screen-recipes | Badge, Button, Card, EmptyState, Screen, UserCell |
+| 5058 | A deal | layout/screen-recipes | Avatar, Button, Card, EditableSection, EmptyState, Flex, IconTile, PropertyList, PropertyRow, Screen, TextField, Timeline, UserCell |
+| 5059 | Deals | layout/screen-recipes | Badge, Button, Card, EmptyState, Screen, Toaster, UserCell, DataTable |
 | 5060 | Pipeline | layout/screen-recipes | Avatar, EmptyState, Kanban, Screen |
 | 5061 | This month | layout/screen-recipes | Card, EmptyState, IconTile, KpiCard, KpiGrid, Screen, Timeline, TrendLine, UserCell |
 | 5062 | Notifications | layout/screen-recipes | Card, EmptyState, Flex, IconTile, Screen, SettingGroup, SettingItem, Switch |

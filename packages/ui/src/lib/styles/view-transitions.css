@@ -23,7 +23,7 @@
   :root {
     --ca-vt-forward: 1;
   }
-  :root:dir(rtl) {
+  :root[dir="rtl"] {
     --ca-vt-forward: -1;
   }
 

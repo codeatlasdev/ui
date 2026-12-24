@@ -20,8 +20,8 @@ The email block types. An image needs its alt text and an absolute address, a bu
 ```ts
 const emailBlocks: {
   readonly schema: { readonly heading: { readonly fields: { readonly level: { readonly kind: "enum"; readonly options:…;
-  readonly types: readonly ("heading" | "text" | "image" | "button" | "divider" | "spacer")[];
-  create: <T extends "heading" | "text" | "image" | "button" | "divider" | "spacer">(type: T, id?: string) =>…;
+  readonly types: readonly ("columns" | "heading" | "text" | "image" | "button" | "divider" | "spacer" | "html" | "co…;
+  create: <T extends "columns" | "heading" | "text" | "image" | "button" | "divider" | "spacer" | "html" | "c…;
   validate: (blocks: readonly Block[]) => BlockIssue[];
 }
 ```

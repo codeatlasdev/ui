@@ -95,6 +95,9 @@
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
+      /* The containing block of what it scrolls: a visually hidden label past the edge is clipped, not left to widen
+         the page (#2819). */
+      position: relative;
     }
     .ca-toolbar[data-overflow='scroll']::-webkit-scrollbar {
       display: none;

@@ -5,91 +5,22 @@
 // them can drift from the others. Text fields hold a small inline Markdown (bold, italic, code, link) and
 // never HTML.
 
-import { markdownHref } from "../markdown/safe.js";
+import { check } from "./block-check.js";
+import type { Block, BlockDef, BlockIssue, BlockOf, BlockSet, Field } from "./block-types.js";
 
-export type Field =
-	| { kind: "text"; max?: number; required?: boolean; label?: string }
-	| { kind: "short"; max?: number; required?: boolean; label?: string }
-	/** `silent`: metadata the reader never sees (a code language), so it is not part of the text. */
-	| { kind: "plain"; max?: number; required?: boolean; silent?: boolean; label?: string }
-	| { kind: "code"; max?: number; required?: boolean; label?: string }
-	| { kind: "url"; required?: boolean; absolute?: boolean; label?: string }
-	/** `optional`: empty is allowed (the default colour then applies). */
-	| { kind: "color"; optional?: boolean; label?: string }
-	/** A whole number from `min` to `max`, kept as its digits; empty is allowed. */
-	| { kind: "number"; min: number; max: number; default?: number; label?: string }
-	| { kind: "enum"; options: readonly string[]; label?: string }
-	| { kind: "bool"; label?: string }
-	| { kind: "strings"; min?: number; max?: number; label?: string }
-	/** `columnsFrom`: name of a `strings` field whose length is the number of columns (a table header). */
-	| { kind: "grid"; columnsFrom?: string; label?: string }
-	| {
-			kind: "list";
-			item: Readonly<Record<string, Field>>;
-			min?: number;
-			max?: number;
-			label?: string;
-	  };
+export { isVariableUrl } from "./block-check.js";
+export type {
+	Block,
+	BlockDef,
+	BlockIssue,
+	BlockOf,
+	BlockSet,
+	Field,
+	FieldValue,
+} from "./block-types.js";
 
-export interface BlockDef {
-	label?: string;
-	fields: Readonly<Record<string, Field>>;
-}
-
-export type FieldValue<F> = F extends {
-	kind: "text" | "short" | "plain" | "code" | "url" | "color" | "number";
-}
-	? string
-	: F extends { kind: "enum"; options: readonly (infer O)[] }
-		? O
-		: F extends { kind: "bool" }
-			? boolean
-			: F extends { kind: "strings" }
-				? string[]
-				: F extends { kind: "grid" }
-					? string[][]
-					: F extends { kind: "list"; item: infer I extends Readonly<Record<string, Field>> }
-						? { [K in keyof I]: FieldValue<I[K]> }[]
-						: never;
-
-export type BlockOf<S extends Readonly<Record<string, BlockDef>>> = {
-	[T in keyof S & string]: { id: string; type: T } & {
-		[K in keyof S[T]["fields"]]: FieldValue<S[T]["fields"][K]>;
-	};
-}[keyof S & string];
-
-/** Any block of any schema. */
-export type Block = { id: string; type: string; [field: string]: unknown };
-
-export interface BlockIssue {
-	/** Id of the block. */
-	id: string;
-	/** Position of the block in the document. */
-	index: number;
-	type: string;
-	/** Dotted path of the field: `alt`, `items.2.text`. Empty for the block itself. */
-	path: string;
-	code:
-		| "required"
-		| "too-long"
-		| "too-few"
-		| "too-many"
-		| "invalid-url"
-		| "invalid-option"
-		| "invalid-color"
-		| "unknown-type";
-	max?: number;
-	min?: number;
-}
-
-export interface BlockSet<S extends Readonly<Record<string, BlockDef>>> {
-	readonly schema: S;
-	readonly types: readonly (keyof S & string)[];
-	create<T extends keyof S & string>(type: T, id?: string): Extract<BlockOf<S>, { type: T }>;
-	validate(blocks: readonly Block[]): BlockIssue[];
-}
-
-const MAX = { text: 4000, short: 300, plain: 300, code: 20000 } as const;
+/** How deep `blocks` fields are read: a saved document is untrusted. */
+export const MAX_DEPTH = 8;
 
 /** A new id for a block. */
 export function newBlockId(): string {
@@ -107,98 +38,22 @@ export function emptyValue(field: Field): unknown {
 			return String(field.default ?? "");
 		case "strings":
 		case "grid":
-		case "list":
+		case "blocks":
 			return [];
+		case "list":
+			return Array.from({ length: field.start ?? 0 }, () => emptyFields(field.item));
+		case "object":
+			return emptyFields(field.fields);
+		case "select":
+			return field.options[0]?.value ?? "";
 		default:
 			return "";
 	}
 }
 
-const str = (v: unknown) => (typeof v === "string" ? v : "");
-const isAbsolute = (v: string) => {
-	try {
-		return /^https?:$/.test(new URL(v).protocol);
-	} catch {
-		return false;
-	}
-};
-
-type Report = (
-	path: string,
-	code: BlockIssue["code"],
-	limit?: { max?: number; min?: number }
-) => void;
-
-function check(field: Field, value: unknown, path: string, report: Report): void {
-	switch (field.kind) {
-		case "text":
-		case "short":
-		case "plain":
-		case "code": {
-			const v = str(value);
-			if (field.required && !v.trim()) report(path, "required");
-			else if (v.length > (field.max ?? MAX[field.kind]))
-				report(path, "too-long", { max: field.max ?? MAX[field.kind] });
-			return;
-		}
-		case "url": {
-			const v = str(value).trim();
-			if (!v) {
-				if (field.required) report(path, "required");
-			} else if (field.absolute ? !isAbsolute(v) : markdownHref(v) === undefined) {
-				report(path, "invalid-url");
-			}
-			return;
-		}
-		case "color":
-			if (field.optional && !str(value)) return;
-			if (!/^#[0-9a-f]{6}$/i.test(str(value))) report(path, "invalid-color");
-			return;
-		case "number": {
-			const v = String(value ?? "");
-			if (v && !(/^\d+$/.test(v) && Number(v) >= field.min && Number(v) <= field.max))
-				report(path, "invalid-option");
-			return;
-		}
-		case "enum":
-			if (typeof value !== "string" || !field.options.includes(value))
-				report(path, "invalid-option");
-			return;
-		case "bool":
-			return;
-		case "strings": {
-			const items = Array.isArray(value) ? value : [];
-			if (field.min !== undefined && items.length < field.min)
-				report(path, "too-few", { min: field.min });
-			if (field.max !== undefined && items.length > field.max)
-				report(path, "too-many", { max: field.max });
-			items.forEach((it, i) => {
-				check({ kind: "short", required: true }, it, `${path}.${i}`, report);
-			});
-			return;
-		}
-		case "grid": {
-			const rows = Array.isArray(value) ? value : [];
-			rows.forEach((row, r) => {
-				(Array.isArray(row) ? row : []).forEach((cell, c) => {
-					check({ kind: "short" }, cell, `${path}.${r}.${c}`, report);
-				});
-			});
-			return;
-		}
-		case "list": {
-			const items = Array.isArray(value) ? value : [];
-			if (field.min !== undefined && items.length < field.min)
-				report(path, "too-few", { min: field.min });
-			if (field.max !== undefined && items.length > field.max)
-				report(path, "too-many", { max: field.max });
-			items.forEach((it, i) => {
-				for (const [name, f] of Object.entries(field.item))
-					check(f, (it as Record<string, unknown>)?.[name], `${path}.${i}.${name}`, report);
-			});
-		}
-	}
-}
+/** The empty value of every field of `fields`. */
+export const emptyFields = (fields: Readonly<Record<string, Field>>): Record<string, unknown> =>
+	Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, emptyValue(f)]));
 
 export function defineBlocks<const S extends Readonly<Record<string, BlockDef>>>(
 	schema: S
@@ -207,28 +62,32 @@ export function defineBlocks<const S extends Readonly<Record<string, BlockDef>>>
 		schema,
 		types: Object.keys(schema) as (keyof S & string)[],
 		create(type, id = newBlockId()) {
-			const fields = Object.fromEntries(
-				Object.entries(schema[type].fields).map(([k, f]) => [k, emptyValue(f)])
-			);
-			return { id, type, ...fields } as never;
+			return { id, type, ...emptyFields(schema[type].fields) } as never;
 		},
 		validate(blocks) {
 			const issues: BlockIssue[] = [];
-			blocks.forEach((b, index) => {
-				const def = schema[b.type];
-				const at = (
-					path: string,
-					code: BlockIssue["code"],
-					limit?: { max?: number; min?: number }
-				) => {
-					issues.push({ id: b.id, index, type: b.type, path, code, ...limit });
-				};
-				if (!def) {
-					at("", "unknown-type");
-					return;
-				}
-				for (const [name, f] of Object.entries(def.fields)) check(f, b[name], name, at);
-			});
+			const walk = (list: unknown, outer: number | undefined, depth: number) => {
+				if (!Array.isArray(list) || depth > MAX_DEPTH) return;
+				list.forEach((b: Block, i) => {
+					if (!b) return;
+					const index = outer ?? i;
+					const def = schema[b.type];
+					const at = (
+						path: string,
+						code: BlockIssue["code"],
+						limit?: { max?: number; min?: number }
+					) => {
+						issues.push({ id: b.id, index, type: b.type, path, code, ...limit });
+					};
+					if (!def) {
+						at("", "unknown-type");
+						return;
+					}
+					for (const [name, f] of Object.entries(def.fields))
+						check(f, b[name], name, at, (inner) => walk(inner, index, depth + 1));
+				});
+			};
+			walk(blocks, undefined, 0);
 			return issues;
 		},
 	};

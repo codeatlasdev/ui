@@ -1,6 +1,8 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     /* #2508: the status fills; `--ca-progress-bar` set by the app still wins. */
+    /* On pace against `expected` (#2734): no colour until there is something to say. */
+    .ca-progress[data-tone='neutral'] { --_tone: var(--ca-text-secondary); }
     .ca-progress[data-tone='success'] { --_tone: var(--ca-semantic-success); }
     .ca-progress[data-tone='warning'] { --_tone: var(--ca-semantic-warning); }
     .ca-progress[data-tone='error'] { --_tone: var(--ca-semantic-error-fill); }

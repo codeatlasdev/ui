@@ -29,7 +29,7 @@ import FieldSrc from "~/demos/inputs/slider/Field.svelte?raw";
 <Slider bind:values={range} />
 ```
 
-`value` and `values` are independent: bind one or the other. The bare slider has no visible label or value readout: pass `label` so assistive tech hears "Radius" instead of "Value 40", and use [SliderField](/docs/inputs/slider/#sliderfield) when you want the label and an editable number built in. Arrow keys move by `step`, Home and End jump to the bounds.
+`value` and `values` are independent: bind one or the other. `label` draws a name above the track (`hideLabel` keeps it for assistive tech only), `showValue` writes the value, `format` words it on screen and as `aria-valuetext`, and `description` adds a help line. Use [SliderField](/docs/inputs/slider/#sliderfield) when you want an editable number. Arrow keys move by `step`, Home and End jump to the bounds.
 
 <Demo title="Range" description="Bind a [min, max] tuple to values for two thumbs." src={RangeSrc}><Range client:visible /></Demo>
 <Demo title="Step and disabled" description="step={10} snaps to increments of 10." src={StepDisabledSrc}><StepDisabled client:visible /></Demo>
@@ -40,7 +40,11 @@ import FieldSrc from "~/demos/inputs/slider/Field.svelte?raw";
   { name: "min", type: "number", default: "0", description: "Minimum value." },
   { name: "max", type: "number", default: "100", description: "Maximum value." },
   { name: "step", type: "number", default: "1", description: "Step increment." },
-  { name: "label", type: "string", description: "Accessible name of the thumb. Without it a thumb is announced as \"Value 40\". A range appends \"minimum\" and \"maximum\"." },
+  { name: "label", type: "string", description: "Visible label and name of the thumb. Without it a thumb is announced as \"Value 40\". A range appends \"minimum\" and \"maximum\"." },
+  { name: "hideLabel", type: "boolean", default: "false", description: "Keeps label for assistive technology only." },
+  { name: "showValue", type: "boolean", default: "false", description: "Writes the value beside the label." },
+  { name: "format", type: "(value: number) => string", description: "Words a value, on screen and as aria-valuetext." },
+  { name: "description", type: "string", description: "Help line under the track." },
   { name: "crossing", type: "'swap' | 'stop'", default: "'swap'", description: "Range mode, a thumb dragged onto the other: swap hands the drag to the other thumb; stop holds it against the other, so the range never flips. A press on two thumbs at the same spot takes the later one." },
   { name: "disabled", type: "boolean", default: "false", description: "Disables the slider." },
   { name: "class", type: "string", description: "Extra classes on the root." },

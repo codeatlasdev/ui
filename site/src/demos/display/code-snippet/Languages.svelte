@@ -24,9 +24,9 @@
 </script>
 
 <div class="col">
-  <CodeSnippet code={svelte} language="svelte" />
-  <CodeSnippet code={ts} language="typescript" />
-  <CodeSnippet code={css} language="css" />
+  <CodeSnippet title="Users screen" code={svelte} language="svelte" />
+  <CodeSnippet title="List state" code={ts} language="typescript" />
+  <CodeSnippet title="Stylesheet" code={css} language="css" />
 </div>
 
 <style>

@@ -22,6 +22,11 @@ export const TASKS: Task[] = [
 		cmd: ["bun", "packages/ui/scripts/breakpoints.ts", "--write"],
 		needs: "themes",
 	},
+	{
+		name: "transparency sheet",
+		cmd: ["bun", "packages/ui/scripts/build-transparency.ts"],
+		needs: "format",
+	},
 	{ name: "manifest and skill", cmd: [...UI, "manifest", "--", "--skill"], needs: "breakpoints" },
 	{ name: "build package", cmd: ["bun", "run", "build:pkg"], needs: "manifest and skill" },
 	{

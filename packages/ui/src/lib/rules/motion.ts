@@ -11,7 +11,7 @@ export const motion: RuleTopic = {
 			title: "Durations and easings come from tokens",
 			check:
 				"Every animation and transition duration and easing is a `--ca-duration-*` or `--ca-ease-*` token, not a literal.",
-			why: "One set of timings makes every motion feel like the same product, and a theme can retune them all at once.",
+			why: "One set of timings feels like one product, and a theme can retune it.",
 			fix: "`transition: opacity var(--ca-duration-base) var(--ca-ease-standard)`; `decelerate` to enter, `accelerate` to exit.",
 			strength: "guideline",
 			sources: ["G12"],
@@ -166,7 +166,7 @@ export const states: RuleTopic = {
 			check:
 				"A message that appears without focus moving (saved, error, loaded) is exposed through a status or alert role.",
 			why: "A screen reader user hears nothing when the page changes silently.",
-			fix: "Call `announce(message, politeness)` (one shared live region) or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once.",
+			fix: "Call `announce()` or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once.",
 			strength: "standard",
 			sources: ["W10"],
 			severity: "warn",

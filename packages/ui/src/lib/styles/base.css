@@ -37,27 +37,27 @@ html {
 }
 html[data-style="glass"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 80% 60% at 0% 0%,
+    radial-gradient(80% 60% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 22%, transparent) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 100% 100%, oklch(0.68 0.14 235 / 0.18) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, oklch(0.60 0.13 150 / 0.12) 0%, transparent 50%);
+    radial-gradient(60% 50% at 100% 100%, oklch(0.68 0.14 235 / 0.18) 0%, transparent 55%),
+    radial-gradient(50% 40% at 50% 50%, oklch(0.60 0.13 150 / 0.12) 0%, transparent 50%);
 }
 html.dark[data-style="glass"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 80% 60% at 0% 0%,
+    radial-gradient(80% 60% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 42%, transparent) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 100% 100%, oklch(0.40 0.14 235 / 0.30) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, oklch(0.35 0.10 150 / 0.20) 0%, transparent 50%);
+    radial-gradient(60% 50% at 100% 100%, oklch(0.40 0.14 235 / 0.30) 0%, transparent 55%),
+    radial-gradient(50% 40% at 50% 50%, oklch(0.35 0.10 150 / 0.20) 0%, transparent 50%);
 }
 html[data-style="frosted"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 60% 40% at 0% 0%,
+    radial-gradient(60% 40% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 12%, transparent) 0%, transparent 55%),
-    radial-gradient(ellipse 40% 35% at 100% 100%, oklch(0.68 0.10 235 / 0.10) 0%, transparent 50%);
+    radial-gradient(40% 35% at 100% 100%, oklch(0.68 0.10 235 / 0.10) 0%, transparent 50%);
 }
 html.dark[data-style="frosted"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 60% 40% at 0% 0%,
+    radial-gradient(60% 40% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 25%, transparent) 0%, transparent 55%);
 }
 /* Transparent windows (Tauri/Electron vibrancy): nothing at all. */
@@ -141,10 +141,9 @@ h3 { font-size: var(--ca-font-size-h3); }
 h4 { font-size: var(--ca-font-size-h4); font-weight: var(--ca-font-weight-semibold); }
 h5 { font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-medium); line-height: 1.3; }
 h6 { font-size: var(--ca-font-size-h6); font-weight: var(--ca-font-weight-medium); line-height: 1.4; }
+/* No size or leading: a paragraph takes those of what holds it (#2456). `.ca-prose` sets its own. */
 p {
-  font-size: var(--ca-font-size-body1);
-  line-height: var(--ca-line-height-prose);
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 /* ── Focus ───────────────────────────────────────────────────────────────── */
@@ -307,9 +306,6 @@ html[data-ca-native] .ca-selectable * {
   :focus-visible,
   [data-ca-ring]:has(:focus-visible) {
     outline-color: Highlight;
-  }
-  :focus-visible {
-    outline-width: var(--ca-border-width-focus);
   }
   ::selection {
     background: Highlight;

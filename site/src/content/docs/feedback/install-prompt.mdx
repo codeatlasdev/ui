@@ -4,6 +4,8 @@ description: A dismissible banner that offers to install the app, with the nativ
 group: Feedback
 order: 10
 ---
+import InstallEntryExampleSrc from "~/components/examples/InstallEntryExample.svelte?raw";
+import InstallEntryExample from "~/components/examples/InstallEntryExample.svelte";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import NativePrompt from "~/demos/feedback/install-prompt/NativePrompt.svelte";
@@ -113,6 +115,10 @@ If the browser rejects the install call (the `beforeinstallprompt` event can be 
 
 <Demo title="Native prompt" description="The Chromium flow: Install opens the browser's install dialog. This demo fires a stand-in event so the banner shows in any browser." src={NativePromptSrc}><NativePrompt client:visible /></Demo>
 <Demo title="iOS instructions" description="What Safari on iPhone and iPad gets: the steps as a carousel, no button." src={IosInstructionsSrc}><IosInstructions client:visible /></Demo>
+
+<Demo title="A permanent row" description="InstallEntry stays after the banner was dismissed." src={InstallEntryExampleSrc}><InstallEntryExample client:visible /></Demo>
+
+`InstallEntry` calls the browser's own prompt where it offered one, opens the steps of this browser elsewhere, copies the link (Android: opens Chrome) from an in-app browser, says so where nothing can install, and renders nothing in an installed app.
 
 <Props for="InstallPrompt" rows={[
   { name: "mode", type: "'auto' | 'native' | 'ios'", default: "'auto'", description: "`auto` picks from the browser. Force `native` or `ios` to document or test one flow." },

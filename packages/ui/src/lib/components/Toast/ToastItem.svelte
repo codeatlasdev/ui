@@ -1,10 +1,12 @@
 <script lang="ts">
+  import './toast-extra.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { toast } from '../../i18n/groups/toast.js';
   import type { ToastItem as ToastItemType } from '../../stores/toast.svelte.js';
   import { cueFor, soundBus } from '../../utils/sound-bus.js';
   import { X, CheckCircle, XCircle, AlertTriangle, Info } from '@lucide/svelte';
   import Spinner from '../Spinner/Spinner.svelte';
+  import { swipeAway } from './swipe-away.js';
   const t = useMessages(toast);
 
   interface Props {
@@ -21,11 +23,12 @@
   // inside the same element, so it is read as one announcement.
   let role = $derived(item.variant === 'error' || item.variant === 'warning' ? 'alert' : 'status');
 
-  // Pause while the pointer is over the toast or focus is inside it; resume once neither holds.
+  // Pause while the pointer is over the toast, a finger holds it or focus is inside it; resume once none holds.
   let hovered = false;
   let focused = false;
+  let held = false;
   function sync() {
-    if (hovered || focused) onpause?.();
+    if (hovered || focused || held) onpause?.();
     else onresume?.();
   }
 
@@ -68,6 +71,7 @@
   {role}
   class={['ca-toast', `ca-toast--${item.variant}`, { 'ca-toast--visible': visible }]}
   data-ca-blur="thick"
+  {@attach swipeAway(dismissible, onclose, (on) => { held = on; sync(); })}
   onmouseenter={() => { hovered = true; sync(); }}
   onmouseleave={() => { hovered = false; sync(); }}
   onfocusin={() => { focused = true; sync(); }}
@@ -84,7 +88,7 @@
   {/if}
   <div class="ca-toast__body">
     {#snippet text()}
-      <span class="ca-toast__message">{item.message}</span>
+      {#if item.variant !== 'default' && !item.loading}<span class="ca-sr-only">{t().toast.kind[item.variant]}: </span>{/if} <span class="ca-toast__message">{item.message}</span>
       {#if item.description}
         <span class="ca-toast__description">{item.description}</span>
       {/if}
@@ -155,15 +159,10 @@
       transform: translateY(calc(var(--ca-space-2) * -1));
     }
 
-    /* Accent left border by variant */
-    .ca-toast--success  { border-left: var(--ca-border-width-strong) solid var(--ca-semantic-success); }
-    .ca-toast--error    { border-left: var(--ca-border-width-strong) solid var(--ca-semantic-error); }
-    .ca-toast--warning  { border-left: var(--ca-border-width-strong) solid var(--ca-semantic-warning); }
-    .ca-toast--info     { border-left: var(--ca-border-width-strong) solid var(--ca-semantic-info); }
-
     .ca-toast__body {
       flex: 1;
       min-width: 0;
+      overflow-wrap: anywhere;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -247,7 +246,8 @@
     .ca-toast__close:hover { color: var(--ca-text-primary); }
 
     @media (prefers-reduced-motion: reduce) {
-      .ca-toast {
+      .ca-toast,
+      .ca-toast--visible {
         transition: opacity var(--ca-enter-fast) var(--ca-ease-standard);
         transform: none;
       }

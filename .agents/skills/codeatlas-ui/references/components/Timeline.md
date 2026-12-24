@@ -9,6 +9,10 @@ The installed package outranks this file: `get_component("Timeline")` (MCP) answ
 |---|---|---|---|
 | `items` | `T[]` |  |  |
 | `collapsible?` | `boolean` | `true` | `false` always shows every detail, with no disclosure button. Default true. |
+| `limit?` | `number` |  | Show this many entries and a button for the rest. |
+| `expanded?` | `boolean` | `false` | `bind:` Every entry is shown. Bindable. |
+| `moreLabel?` | `string \| ((hidden: number) => string)` |  | Text of that button; a function gets how many are hidden. Default "Show 12 more". |
+| `lessLabel?` | `string` |  | Its text once expanded. Default "Show less". |
 | `class?` | `string` | `''` |  |
 
 Snippets: `detail` (`Snippet<[T, number]>`): The detail of every item, from the item and its index: a timeline built from data (a run log) needs no snippet per item. Collapsible like `children`, which wins for an item that has its own.; `label` (`Snippet<[T, number]>`): Draws the label of every item in place of the string (a badge beside it). In a collapsible entry it is inside the button: no links or controls.; `meta` (`Snippet<[T, number]>`): Draws the meta of every item in place of the string pill.
@@ -17,6 +21,6 @@ Also accepts: `Omit<HTMLOlAttributes, 'class'>`
 
 Forwards other attributes to `<ol>`.
 
-Parts: `ca-timeline` `ca-timeline__chevron` `ca-timeline__connector` `ca-timeline__content` `ca-timeline__date` `ca-timeline__desc` `ca-timeline__detail` `ca-timeline__dot` `ca-timeline__dot--default` `ca-timeline__dot--error` `ca-timeline__dot--info` `ca-timeline__dot--success` `ca-timeline__dot--warning` `ca-timeline__header` `ca-timeline__icon` `ca-timeline__icon--error` `ca-timeline__icon--info` `ca-timeline__icon--success` `ca-timeline__icon--warning` `ca-timeline__item` `ca-timeline__label` `ca-timeline__meta` `ca-timeline__toggle` `ca-timeline__track`
+Parts: `ca-timeline` `ca-timeline__chevron` `ca-timeline__connector` `ca-timeline__content` `ca-timeline__date` `ca-timeline__desc` `ca-timeline__detail` `ca-timeline__dot` `ca-timeline__dot--default` `ca-timeline__dot--error` `ca-timeline__dot--info` `ca-timeline__dot--success` `ca-timeline__dot--warning` `ca-timeline__header` `ca-timeline__icon` `ca-timeline__icon--error` `ca-timeline__icon--info` `ca-timeline__icon--success` `ca-timeline__icon--warning` `ca-timeline__item` `ca-timeline__label` `ca-timeline__meta` `ca-timeline__more` `ca-timeline__toggle` `ca-timeline__track`
 
 Data attributes: `data-custom`

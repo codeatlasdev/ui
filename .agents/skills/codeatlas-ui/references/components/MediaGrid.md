@@ -10,12 +10,15 @@ The installed package outranks this file: `get_component("MediaGrid")` (MCP) ans
 | `items` | `MediaGridItem[]` |  | Tiles, in order. |
 | `maxVisible?` | `number` | `4` | Tiles shown before the "+N more" overlay takes over the last one. |
 | `columns?` | `1 \| 2 \| 3` |  | Column count. Default: by item count (1, 2, or 2 with a wide first tile for exactly 3). |
+| `caption?` | `'lightbox' \| 'below'` | `'lightbox'` | `lightbox` (default): `caption` and `meta` are read in the gallery. `below`: also under each tile. |
 | `label?` | `string` |  | Accessible name of the group. Defaults to the localised "Media". |
 | `onopen?` | `(index: number, item: MediaGridItem) => void` |  | Called when a tile is activated (before the gallery opens). |
 | `ondownload?` | `(item: LightboxItem, index: number) => void` |  | Called instead of the default `<a download>` when the user taps Download in the gallery. |
 | `class?` | `string` | `''` |  |
 
-Parts: `ca-media-grid` `ca-media-grid__doc` `ca-media-grid__doc-title` `ca-media-grid__duration` `ca-media-grid__failed` `ca-media-grid__grid` `ca-media-grid__grid--single` `ca-media-grid__grid--wide` `ca-media-grid__img` `ca-media-grid__img--hidden` `ca-media-grid__more` `ca-media-grid__play` `ca-media-grid__tile`
+Snippets: `actions` (`Snippet<[MediaGridItem, number]>`): Buttons under each tile (remove, download). Outside the button that opens it, so always there on touch.
+
+Parts: `ca-media-grid` `ca-media-grid__actions` `ca-media-grid__caption` `ca-media-grid__cell` `ca-media-grid__doc` `ca-media-grid__doc-title` `ca-media-grid__duration` `ca-media-grid__failed` `ca-media-grid__foot` `ca-media-grid__grid` `ca-media-grid__grid--single` `ca-media-grid__grid--wide` `ca-media-grid__img` `ca-media-grid__img--hidden` `ca-media-grid__meta` `ca-media-grid__more` `ca-media-grid__play` `ca-media-grid__skeleton` `ca-media-grid__text` `ca-media-grid__tile`
 
 Variables: `--ca-media-grid-cols`
 

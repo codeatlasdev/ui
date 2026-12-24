@@ -5,7 +5,13 @@
 
 The installed package outranks this file: `get_component("NavMoreSheet")` (MCP) answers for the version the project compiles against.
 
-Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label` `ca-bottom-nav__more-li--group-start` `ca-nav-more` `ca-nav-more__badge` `ca-nav-more__chevron` `ca-nav-more__desc` `ca-nav-more__end` `ca-nav-more__icon` `ca-nav-more__label` `ca-nav-more__list` `ca-nav-more__row` `ca-nav-more__section` `ca-nav-more__subtitle` `ca-nav-more__text` `ca-nav-more__title`
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `search?` | `boolean \| { placeholder?: string }` |  | A box that filters by label, without accents. On by itself from 12 destinations. |
+
+Also accepts: `NavMoreSheetProps`
+
+Parts: `ca-bottom-nav__more` `ca-bottom-nav__more-btn` `ca-bottom-nav__more-btn--active` `ca-bottom-nav__more-extra` `ca-bottom-nav__more-icon` `ca-bottom-nav__more-label` `ca-bottom-nav__more-li--group-start` `ca-nav-more` `ca-nav-more__badge` `ca-nav-more__chevron` `ca-nav-more__desc` `ca-nav-more__empty` `ca-nav-more__end` `ca-nav-more__icon` `ca-nav-more__label` `ca-nav-more__list` `ca-nav-more__row` `ca-nav-more__search` `ca-nav-more__section` `ca-nav-more__subtitle` `ca-nav-more__text` `ca-nav-more__title`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

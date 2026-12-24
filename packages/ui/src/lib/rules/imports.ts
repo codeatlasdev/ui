@@ -22,8 +22,8 @@ export const imports: RuleTopic = {
 			title: "An entry point's optional peer is installed",
 			check:
 				"An app importing `/charts`, `/table`, `/code`, `/markdown` or `/testing` has that peer (`echarts`, `@tanstack/svelte-table`, `shiki`, `axe-core`) installed.",
-			why: "The package does not install the peer, and the build then fails on a placeholder module that does not name it.",
-			fix: "Install the peer the finding names (`bun add echarts`); when it is already listed, run the project's install (`bun install`).",
+			why: "Without the peer the build fails on a module that does not name it.",
+			fix: "Install the peer the finding names (`bun add echarts`), or run `bun install` when it is listed.",
 			strength: "heuristic",
 			sources: [],
 			severity: "error",

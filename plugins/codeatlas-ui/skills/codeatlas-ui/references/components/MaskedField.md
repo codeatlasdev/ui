@@ -32,7 +32,7 @@ The installed package outranks this file: `get_component("MaskedField")` (MCP) a
 | `onchange?` | `(value: string) => void` |  |  |
 | `onsave?` | `OnSave<string>` |  | Saves the masked value on blur and Enter, as `TextField` does; Escape restores the saved one. |
 
-Snippets: `leading`; `trailing`
+Snippets: `leading`: Inside the field, before the value.; `trailing`: Inside the field, after the value.
 
 Forwards other attributes to `<input>`.
 

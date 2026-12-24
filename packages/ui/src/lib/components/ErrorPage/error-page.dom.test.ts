@@ -6,7 +6,7 @@ import ErrorPage from "./ErrorPage.svelte";
 describe("the full error page", () => {
 	let remove: () => void;
 	beforeAll(() => {
-		remove = applySheet(new URL("./ErrorPage.svelte", import.meta.url));
+		remove = applySheet(new URL("./error-page.css", import.meta.url));
 	});
 	afterAll(() => remove());
 

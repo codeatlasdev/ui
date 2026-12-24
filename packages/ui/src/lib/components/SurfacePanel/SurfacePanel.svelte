@@ -7,6 +7,7 @@
    *
    * Not the AppShell sidebar `Panel`: that one is the navigation drawer of the shell.
    */
+  import '../pane-headings.css';
   import type { ComponentProps } from 'svelte';
   import Surface from '../Surface/Surface.svelte';
 

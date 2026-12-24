@@ -12,4 +12,4 @@
   ];
 </script>
 
-<Card full><PieChart data={roseData} rose height="340px" /></Card>
+<Card full><PieChart label="Sales by region" data={roseData} rose height="340px" /></Card>

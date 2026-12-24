@@ -16,6 +16,7 @@
 
 import type { sequence } from "@sveltejs/kit/hooks";
 import { DEV } from "esm-env";
+import { SHELL_SCRIPT_TAG } from "../components/AppShell/shell-script.js";
 import { headFirst } from "../integrations/head/head-first.js";
 import {
 	CA_THEME_MARKER,
@@ -24,6 +25,8 @@ import {
 } from "../integrations/head/theme-script.js";
 import { setThemeDefaults } from "../stores/theme-defaults.js";
 import { defineTheme } from "../theme/define.js";
+import { allowHash, allowInMeta, inlineHash } from "./csp-hash.js";
+import { DEV_STYLES_SCRIPT } from "./dev-styles.js";
 import { applyRouteTheme, resolveRouteTheme, type ThemeHandleOptions } from "./theme-route.js";
 
 // `Handle` lives in "@sveltejs/kit" on Kit 2 and in "@sveltejs/kit/hooks" on Kit 3;
@@ -61,7 +64,7 @@ const SCRIPT_NONCE = /<script\b[^>]*?\snonce="([A-Za-z0-9+/_=-]+)"/;
  * already has the right preset and scheme.
  *
  * Idempotent: skips pages that already contain the init script. With SvelteKit's `csp` in `nonce` mode the
- * script takes the response's nonce; no option.
+ * script takes the response's nonce, and so does `AppShellLayout`'s stored-layout script; no option.
  *
  * A full-page theme island (a light landing inside a dark app) reaches the browser with its preset,
  * `data-theme-scope` and `dark` class already on `<html>`: declare it with `setRouteTheme(event, …)` in a
@@ -71,12 +74,13 @@ export function caThemeHandle(
 	options: ThemeOptions = {},
 	{ routes }: ThemeHandleOptions = {}
 ): Handle {
-	const head = themeHead(options);
+	const head = themeHead(options) + (DEV ? DEV_STYLES_SCRIPT : "");
 	// The server-side `colorScheme` starts from this theme (#729).
 	setThemeDefaults(options);
 	const known = defineTheme(options).known;
-	return ({ event, resolve }) =>
-		resolve(event, {
+	return async ({ event, resolve }) => {
+		let hash: string | undefined;
+		const response = await resolve(event, {
 			transformPageChunk: ({ html, done }) => {
 				if (done && DEV)
 					HEAD_CHECKS.forEach((check, i) => {
@@ -87,14 +91,30 @@ export function caThemeHandle(
 				if (!done) return html;
 				// Full-page theme island: the preset and scheme go on <html> in the response itself.
 				const route = resolveRouteTheme(event, routes);
-				const page = route ? applyRouteTheme(html, route, known) : html;
-				if (page.includes(CA_THEME_MARKER)) return page;
-				// Under a nonce CSP SvelteKit stamps its own scripts; ours takes the same nonce or the policy blocks it (#2665).
+				let page = route ? applyRouteTheme(html, route, known) : html;
+				// Under a nonce CSP SvelteKit stamps its own scripts; ours take the same nonce or the policy blocks them
+				// (#2665, and the shell's stored-layout script, #2852).
 				const nonce = SCRIPT_NONCE.exec(page)?.[1];
-				return headFirst(
-					page,
-					nonce ? head.replace(/<(script|style)\b/g, `<$1 nonce="${nonce}"`) : head
-				);
+				if (nonce)
+					page = page.replace(SHELL_SCRIPT_TAG, `<script nonce="${nonce}" data-ca-shell-script`);
+
+				const finish = (page: string) =>
+					page.includes(CA_THEME_MARKER)
+						? page
+						: headFirst(
+								page,
+								nonce ? head.replace(/<(script|style)\b/g, `<$1 nonce="${nonce}"`) : head
+							);
+				if (nonce || !page.includes(SHELL_SCRIPT_TAG)) return finish(page);
+				// Only a page with the shell's script and no nonce waits for its hash (a promise Kit accepts).
+				return inlineHash(page, SHELL_SCRIPT_TAG).then((found) => {
+					hash = found;
+					return finish(found ? allowInMeta(page, found) : page);
+				});
 			},
 		});
+		const policy = hash && response.headers.get("content-security-policy");
+		if (policy) response.headers.set("content-security-policy", allowHash(policy, hash as string));
+		return response;
+	};
 }

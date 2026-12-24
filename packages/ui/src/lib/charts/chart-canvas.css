@@ -1,0 +1,72 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  	/* Chart roles (#1129), declared where charts live so the core stylesheet does not carry them. On
+  	 * every element that re-resolves theme tokens, so a dark island gets its own values. "Other" is the
+  	 * one gray of a chart; the rest name meanings. All >= 3:1 on the card. */
+  	:root, [data-ca-tokens], [data-theme-scope], [data-preset] {
+  		--ca-chart-other: var(--ca-text-secondary);
+  		--ca-chart-positive: var(--ca-semantic-success);
+  		--ca-chart-negative: var(--ca-semantic-error);
+  		--ca-chart-neutral: var(--ca-text-hint);
+  		--ca-chart-accent: var(--ca-brand-text);
+  	}
+  	.ca-chart-wrap {
+  		position: relative;
+  		height: var(--chart-h, 300px);
+  		border-radius: var(--ca-radius-lg);
+  		overflow: hidden;
+  	}
+
+  	.ca-chart-container {
+  		width: 100%;
+  		height: 100%;
+  	}
+  	.ca-x-chart-hidden {
+  		visibility: hidden;
+  	}
+  	/* The canvas keeps its theme colours under forced colors, so it keeps the theme surface behind it. */
+  	@media (forced-colors: active) {
+  		.ca-chart-container {
+  			forced-color-adjust: none;
+  			background: var(--ca-surface-fill, var(--ca-bg-body));
+  		}
+  	}
+  	.ca-chart-state {
+  		position: absolute;
+  		inset: 0;
+  		display: flex;
+  		flex-direction: column;
+  		align-items: center;
+  		justify-content: center;
+  		gap: var(--ca-space-1);
+  	}
+  	.ca-chart-skeleton {
+  		background: var(--ca-skeleton-bg, var(--ca-action-hover));
+  		border-radius: inherit;
+  	}
+  	.ca-chart-wrap[data-own-empty] {
+  		display: grid;
+  		height: auto;
+  		min-height: var(--chart-h, 300px);
+  	}
+  	[data-own-empty] > .ca-chart-container {
+  		position: absolute;
+  		inset: 0;
+  	}
+  	[data-own-empty] > .ca-chart-state { position: static; }
+  	.ca-chart-wrap[data-footer] {
+  		display: grid;
+  		grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  		row-gap: var(--ca-space-3);
+  	}
+  	/* Out of flow, and still measured by the plot's row. */
+  	[data-footer] > .ca-chart-overlay { grid-row: 1 / 2; }
+  	.ca-chart-overlay {
+  		position: absolute;
+  		inset: 0;
+  		pointer-events: none;
+  		display: flex;
+  		align-items: center;
+  		justify-content: center;
+  	}
+}

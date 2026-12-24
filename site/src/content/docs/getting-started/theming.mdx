@@ -155,7 +155,7 @@ Call `colorScheme.init()` once in the root layout (inside `onMount`). It re-appl
 | `setTokens(vars)` | Runtime token overrides, see below. |
 | `init()` | Start listeners. Returns cleanup. |
 
-All choices persist in `localStorage` (`ca-scheme`, `ca-preset`, `ca-style`). Storage errors in private mode are ignored, and the values are validated against the theme before use.
+All choices persist in `localStorage` (`ca-scheme`, `ca-preset`, `ca-style`, `ca-transparency`). Storage errors in private mode are ignored, and the values are validated against the theme before use.
 
 ### Runtime tokens
 
@@ -258,11 +258,11 @@ export const theme = { look: "soft" } satisfies ThemeOptions;
 
 | `look` | What it does |
 |---|---|
-| unset | The brand marks position too: active tab, outlined buttons, current place in the shell. |
+| unset, `"brand"` | The brand marks position too: active tab, outlined buttons, current place in the shell. |
 | `"calm"` | No brand on position, only on the main action and real states. |
 | `"soft"` | Calm, and tone instead of lines: no border on secondary buttons, tabs, segments, toggles, chips, alerts and cards. Ink marks what is selected, buttons are pills, a field has one even edge at 3:1. |
 
-`init` writes `soft`; an existing app keeps its look until it adds the line. To pin one component, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius`, `components.field.variant` and any `--ca-*` token you set win over `soft`. A preview of another theme turns the look off with `data-ca-look="off"` next to `data-ca-tokens`, and `"on"` starts it again inside.
+`init` writes `soft`. The [next major](/docs/getting-started/upgrading/) reads unset as `calm`. To pin one component, set its key: [Calm or brand, per component](/docs/getting-started/component-tokens/#calm-or-brand-per-component). `controlRadius`, `components.field.variant` and any `--ca-*` token you set win over `soft`. A preview of another theme turns the look off with `data-ca-look="off"` next to `data-ca-tokens`, and `"on"` starts it again inside.
 
 ## Component tokens
 

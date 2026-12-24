@@ -26,4 +26,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onchange' \| 'autofocus' \|
 
 Forwards other attributes to `<div>`.
 
+Methods (`bind:this`): `settle()`: Call before leaving the list: adds or saves a touched item. `false` when it is incomplete, with the field's message on screen; `true` otherwise, also for an untouched form.
+
 Parts: `ca-step-list` `ca-step-list__btn` `ca-step-list__btn--add` `ca-step-list__btn--danger` `ca-step-list__btn--primary` `ca-step-list__control` `ca-step-list__count` `ca-step-list__error` `ca-step-list__field` `ca-step-list__form` `ca-step-list__hint` `ca-step-list__item` `ca-step-list__item-extra` `ca-step-list__item-text` `ca-step-list__items` `ca-step-list__label`

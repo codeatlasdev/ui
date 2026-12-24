@@ -1,0 +1,152 @@
+---
+title: Wizard with draft and settings with permissions recipe
+description: "A multi-step form that keeps its draft through a reload, and settings where a role may read a section but not change it, or may not open it."
+group: Recipes
+order: 81
+---
+
+## Multi-step form with a saved draft
+
+Use it for a long form a person fills in one question at a time, on a phone or between interruptions: an assistant, onboarding, a new order. `createStepForm` with `persist` keeps the answers and the step through a reload; `StepWizard` draws the steps, the progress, the validation and the review. Put it on a page of its own, not inside `Screen kind="wizard"`, which would draw a second stepper.
+
+Files: the route below and `POST /api/orders`.
+
+```svelte
+<!-- src/routes/(app)/orders/new/+page.svelte -->
+<script lang="ts">
+  import { Button, CenteredPage, toast } from "@codeatlasdev/ui";
+  import { createStepForm, StepWizard } from "@codeatlasdev/ui/forms";
+  import { goto } from "$app/navigation";
+
+  const m = {
+    company: "Who is the order for?",
+    size: "How many people work there?",
+    small: "Up to 10",
+    large: "More than 10",
+    day: "When should it start?",
+    send: "Create order",
+    failed: "That did not work. Your answers are kept: try again.",
+    created: "Order created",
+    resumed: "Continue where you stopped",
+    discard: "Discard draft",
+  };
+
+  const form = createStepForm({
+    steps: [
+      { id: "company", label: m.company, kind: "text" },
+      { id: "size", label: m.size, kind: "choice", options: [{ value: "s", label: m.small }, { value: "l", label: m.large }] },
+      { id: "day", label: m.day, kind: "date" },
+    ],
+    persist: { key: "new-order", ttlDays: 7 },
+    async onsubmit(values) {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(values),
+      }).catch(() => undefined);
+      // The message shows on the review and the answers stay.
+      if (!response?.ok) throw new Error(m.failed);
+      toast.success(m.created);
+      await goto("/orders");
+    },
+  });
+  // A draft restored past the first question.
+  let resumed = $state(form.index > 0 || form.isReviewing);
+</script>
+
+<CenteredPage>
+  <StepWizard {form} submitLabel={m.send} autofocus>
+    {#snippet headerExtra()}
+      {#if resumed}
+        <span>{m.resumed}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onclick={() => {
+            form.reset();
+            resumed = false;
+          }}>{m.discard}</Button
+        >
+      {/if}
+    {/snippet}
+  </StepWizard>
+</CenteredPage>
+```
+
+Rules:
+
+- `persist.scope` takes the user id on a shared device; `clearDrafts({ scope })` on sign-out.
+- A step of your own is `kind: "custom"` with the `customInput` snippet of `StepWizard`.
+
+## Settings with permissions
+
+Use it when roles differ: everyone reads the workspace, only an admin changes it, and billing is closed to the others. The server decides and checks again on every write; this only draws what the role may do.
+
+Files: the route below, its `load` returning `{ workspace, role }`, and `PUT /api/workspace`.
+
+```svelte
+<!-- src/routes/(app)/settings/workspace/+page.svelte -->
+<script lang="ts">
+  import { Alert, AppSettings, Button, FormSection, RequirePermission, TextField, toast } from "@codeatlasdev/ui";
+  import { UnsavedGuard } from "@codeatlasdev/ui/kit";
+  import { untrack } from "svelte";
+
+  let { data }: { data: { workspace: { name: string; invoiceEmail: string }; role: "admin" | "member" } } = $props();
+
+  const m = {
+    title: "Settings",
+    general: "General",
+    billing: "Billing",
+    name: "Workspace name",
+    email: "Invoice email",
+    readOnly: "Only an admin can change this.",
+    save: "Save",
+    saved: "Saved",
+    failed: "That did not work. Try again.",
+  };
+
+  const admin = $derived(data.role === "admin");
+  let name = $state(untrack(() => data.workspace.name));
+  let savedName = $state(untrack(() => data.workspace.name));
+  let saving = $state(false);
+
+  async function save() {
+    saving = true;
+    const sent = name;
+    const response = await fetch("/api/workspace", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: sent }),
+    }).catch(() => undefined);
+    saving = false;
+    if (!response?.ok) return void toast.error(m.failed);
+    savedName = sent;
+    toast.success(m.saved);
+  }
+</script>
+
+<UnsavedGuard when={name !== savedName} />
+
+<AppSettings title={m.title} tabs={[{ value: "general", label: m.general }, { value: "billing", label: m.billing }]}>
+  {#snippet children(tab)}
+    {#if tab === "general"}
+      {#if !admin}<Alert severity="info">{m.readOnly}</Alert>{/if}
+      <FormSection title={m.general}>
+        <TextField label={m.name} readonly={!admin} bind:value={name} />
+      </FormSection>
+      {#if admin}<Button variant="filled" loading={saving} onclick={save}>{m.save}</Button>{/if}
+    {:else}
+      <RequirePermission allowed={admin}>
+        <FormSection title={m.billing}>
+          <TextField label={m.email} readonly value={data.workspace.invoiceEmail} />
+        </FormSection>
+      </RequirePermission>
+    {/if}
+  {/snippet}
+</AppSettings>
+```
+
+Rules:
+
+- A field a role may only read is `readonly`, so it can still be selected and copied; its Save button is not drawn.
+- A section a role may not open is `RequirePermission`, which shows `AccessDenied` (a 403, not a 404).

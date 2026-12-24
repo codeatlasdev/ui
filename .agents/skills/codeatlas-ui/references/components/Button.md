@@ -25,7 +25,7 @@ The installed package outranks this file: `get_component("Button")` (MCP) answer
 | `type?` | `string \| 'button' \| 'submit' \| 'reset' \| (string & {})` |  | With `href`: MIME type hint of the linked resource. Without `href`: Button type, default `'button'`. A submit button outside its `<form>` (a Dialog `actions` footer) names it with `form="<form id>"`. The `string & {}` keeps the three values as suggestions and still accepts the widened `string` that svelte-check emits for a static `type="submit"` when the app has no `strict`; without it that call fails with `form: never`. |
 | `form?` | `string` |  | `id` of the `<form>` this button submits, for a button outside it (a Dialog `actions` footer, a sticky action bar). A link rejects it. |
 
-Snippets: `children`; `leading`; `trailing`
+Snippets: `children`; `leading`: Before the label: an icon.; `trailing`: After the label: an icon or a count.
 
 Also accepts: `Shared & Pick<HTMLAnchorAttributes, AnchorOnly> & Partial<Record<ButtonOnly, never>> \| Pick<HTMLButtonAttributes, ButtonOnly> & Partial<Record<AnchorOnly, never>>`
 

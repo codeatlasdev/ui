@@ -13,6 +13,7 @@ export interface PageToolsProps {
 	activeFilters?: { id: string; label: string; onremove: () => void }[];
 	/** View controls (a segmented Board/List, display options) at the end of the header line. */
 	view?: Snippet;
+	/** Buttons beside the title. */
 	actions?: Snippet;
 	/** What `actions` become on a phone inside `AppShellLayout`: icon buttons in the shell's bar, two at most (or a More menu). Drawn in place of `actions` while there is such a bar. */
 	barActions?: Snippet;

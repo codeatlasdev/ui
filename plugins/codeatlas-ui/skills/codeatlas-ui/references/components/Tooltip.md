@@ -7,14 +7,14 @@ The installed package outranks this file: `get_component("Tooltip")` (MCP) answe
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `content` | `string` |  |  |
+| `content` | `string \| Snippet` |  | Text, or a snippet (a title, a second line, a `Kbd`) with nothing to press or focus. |
 | `side?` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` |  |
 | `delay?` | `number` | `500` |  |
 | `class?` | `string` | `''` |  |
 
 Snippets: `children`: Non-interactive content (text, icon). Wrapped in the tooltip's own button.; `triggerChild` (`Snippet<[Record<string, unknown>]>`): Interactive target (a Button/IconButton): receives the trigger `props` to spread onto it.
 
-Parts: `ca-tooltip-content` `ca-tooltip__trigger`
+Parts: `ca-kbd` `ca-tooltip-content` `ca-tooltip__trigger`
 
 Internal (may change in any release): `ca-tooltip-in` `ca-tooltip-out`
 

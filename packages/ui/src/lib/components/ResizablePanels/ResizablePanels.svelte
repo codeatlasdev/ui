@@ -179,7 +179,7 @@
   };
   setContext<SplitterContext>(SPLITTER_KEY, ctx);
 
-  // Only a styling hook: no text selection while a handle holds the pointer.
+  /** A styling hook the handles call: no text selection while one holds the pointer. */
   export function setDragging(v: boolean) {
     dragging = v;
   }

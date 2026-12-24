@@ -33,7 +33,7 @@
      * `cat-1` to `cat-8` colour a kind (a channel, a category), never a status: see `catTones`.
      */
     tone?: Tone;
-    /** Pill only: translucent tinted background with tone-coloured text, instead of a solid fill. */
+    /** Translucent tinted background with tone-coloured text, instead of a solid fill: the pill and the anchored count. */
     subtle?: boolean;
     /** Pill only: `sm` is 20px high, `md` 24px. */
     size?: 'sm' | 'md';
@@ -75,19 +75,19 @@
     }]}
     style={tone === 'custom' ? `--ca-badge-custom: ${color};${style ?? ''}` : style}
     data-tone={tone}
-    data-skeleton={skeleton ? '' : undefined}
-    aria-busy={skeleton ? 'true' : undefined}
+    data-skeleton={skeleton || undefined}
+    aria-busy={skeleton || undefined}
     {@attach devContrast('Badge')}
   >
     {#if dot}<span class="ca-badge__dot" aria-hidden="true"></span>{/if}
     {#if children}<span class="ca-badge__label">{@render children()}</span>{/if}
   </span>
 {:else}
-<span {...rest} class="ca-badge-wrapper {className}" {style}>
+<span {...rest} class={['ca-badge-wrapper', className]} {style}>
   {@render children?.()}
   {#if showBadge}
     <span
-      class={['ca-badge', `ca-badge--${color ?? 'brand'}`, { 'ca-badge--count': !color, 'ca-badge--dot': dot }]}
+      class={['ca-badge', `ca-badge--${color ?? 'brand'}`, { 'ca-badge--subtle': subtle, 'ca-badge--count': !color, 'ca-badge--dot': dot }]}
       aria-label={dot ? t().badge.new : t().badge.notifications(count!)}
       role="status"
       data-ca-indicator

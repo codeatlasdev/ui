@@ -1,9 +1,8 @@
 Use @codeatlasdev/ui demo #046 "Single value" (inputs/slider).
 What it shows: Two single-value sliders, Volume and Brightness, each with a live readout. When to use: Adjusting a continuous setting such as volume or brightness.
 Spec:
-- Volume: `<Slider bind:value={volume} min={0} max={100} />` with initial `$state(60)`
-- Brightness: `<Slider bind:value={brightness} min={0} max={100} />` with initial `$state(40)`
-- Readouts are `{volume}` and `{brightness}%`
+- Volume: `<Slider label="Volume" showValue bind:value={volume} />` with initial `$state(60)`
+- Sleep: a `format` that writes it out of ten, a description and `max={10}`
 - Wrapper `.col` uses `max-width: 480px`
 Check first: Svelte 5 + @codeatlasdev/ui installed? theme in src/lib/theme.ts? Kit 2 or 3?
 Apply: import only from "@codeatlasdev/ui[/charts|/map|/sound|/motion|/table|/code|/forms]"; keep component names, props and

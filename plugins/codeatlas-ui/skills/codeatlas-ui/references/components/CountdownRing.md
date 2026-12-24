@@ -13,6 +13,7 @@ The installed package outranks this file: `get_component("CountdownRing")` (MCP)
 | `announceAt?` | `number[]` | `[10]` | Seconds-left thresholds that are announced, once each. Default `[10]`; the smallest is also when the ring turns urgent. |
 | `label?` | `string` |  | Accessible name of the timer. Default "Time left". |
 | `size?` | `number` | `56` | Diameter in px. Default 56. |
+| `format?` | `(secondsLeft: number) => string` |  | Writes the time in the middle from the whole seconds left (`(s) => `${s}s``). Default `m:ss`. |
 | `class?` | `string` | `""` |  |
 
 Snippets: `expired`: What the ring shows once expired, instead of "Expired".

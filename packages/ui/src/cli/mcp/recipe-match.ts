@@ -55,9 +55,12 @@ const ALIASES: Record<string, string> = {
 	"app-shell": "layout sidebar navigation menu navegacao",
 	"auth-pages": "login log signin sign password entrar senha acesso",
 	"community-app-shell": "discord server servidor canais",
-	"customers-page": "crud add delete select dialog excluir",
+	"customers-page": "crud add delete select dialog excluir massa selecionar",
+	"multi-step-form-with-a-saved-draft": "onboarding assistente etapas passos rascunho",
+	"editable-sections": "edit editar ficha cadastro",
+	"settings-with-permissions": "permission role permissoes papeis preferences",
 	dashboard: "overview metrics kpi chart painel resumo indicadores metricas",
-	"form-page": "create fields formulario cadastro criar",
+	"form-page": "create fields formulario criar",
 	"invite-or-consent-page": "invitation accept oauth convite consentimento aceite",
 	"landing-page": "marketing hero pricing vendas",
 	"list-page":
@@ -67,10 +70,9 @@ const ALIASES: Record<string, string> = {
 	"screen-board": "kanban pipeline lanes quadro funil",
 	"screen-focus": "review approve confirm decision aprovar revisar decisao",
 	"screen-master-detail": "inbox messages chat tickets caixa mensagens",
-	"screen-record":
-		"detail details profile order edit history registro detalhe detalhes ficha perfil editar",
-	"screen-wizard": "multi step onboarding import draft assistente etapas passos rascunho",
-	"settings-page": "preferences account configuracoes preferencias conta",
+	"screen-record": "detail details profile order history registro detalhe detalhes perfil",
+	"screen-wizard": "import",
+	"settings-page": "account configuracoes preferencias conta",
 	"team-chat-timeline": "slack equipe",
 };
 

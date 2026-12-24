@@ -101,8 +101,8 @@
 .ca-surface[data-elevation="5"] { --ca-surface-shadow: var(--ca-elevation-5); }
 
 /* ── material="auto": the theme decides (data-style rewrites --ca-mat-*) ───── */
-.ca-surface[data-material="auto"][data-elevation="0"] { --ca-surface-filter: var(--ca-mat-ultra-thin-filter); --ca-surface-fill: var(--ca-mat-ultra-thin-fill); --ca-surface-shadow: 0 0 transparent; }
-.ca-surface[data-material="auto"][data-elevation="1"] { --ca-surface-filter: var(--ca-mat-ultra-thin-filter); --ca-surface-fill: var(--ca-mat-ultra-thin-fill); --ca-surface-shadow: var(--ca-mat-ultra-thin-shadow); }
+.ca-surface[data-material="auto"][data-elevation="0"] { --ca-surface-shadow: 0 0 transparent; }
+.ca-surface[data-material="auto"][data-elevation="1"] { --ca-surface-shadow: var(--ca-mat-ultra-thin-shadow); }
 .ca-surface[data-material="auto"][data-elevation="2"] { --ca-surface-filter: var(--ca-mat-thin-filter); --ca-surface-fill: var(--ca-mat-thin-fill); --ca-surface-shadow: var(--ca-mat-thin-shadow); }
 .ca-surface[data-material="auto"][data-elevation="3"] { --ca-surface-filter: var(--ca-mat-regular-filter); --ca-surface-fill: var(--ca-mat-regular-fill); --ca-surface-shadow: var(--ca-mat-regular-shadow); }
 .ca-surface[data-material="auto"][data-elevation="4"] { --ca-surface-filter: var(--ca-mat-thick-filter); --ca-surface-fill: var(--ca-mat-thick-fill); --ca-surface-shadow: var(--ca-mat-thick-shadow); }
@@ -131,18 +131,11 @@
 /* ── material="glass" / "liquid": the Liquid Glass tiers, whatever the theme ──── */
 .ca-surface[data-material="glass"],
 .ca-surface[data-material="liquid"] { --ca-surface-edge: var(--ca-surface-glass-edge); }
-.ca-surface[data-material="glass"][data-elevation="0"],
-.ca-surface[data-material="glass"][data-elevation="1"],
-.ca-surface[data-material="liquid"][data-elevation="0"],
-.ca-surface[data-material="liquid"][data-elevation="1"] { --ca-surface-filter: var(--ca-surface-glass-blur-1); --ca-surface-fill: var(--ca-surface-glass-fill-1); }
-.ca-surface[data-material="glass"][data-elevation="2"],
-.ca-surface[data-material="liquid"][data-elevation="2"] { --ca-surface-filter: var(--ca-surface-glass-blur-2); --ca-surface-fill: var(--ca-surface-glass-fill-2); }
-.ca-surface[data-material="glass"][data-elevation="3"],
-.ca-surface[data-material="liquid"][data-elevation="3"] { --ca-surface-filter: var(--ca-surface-glass-blur-3); --ca-surface-fill: var(--ca-surface-glass-fill-3); }
-.ca-surface[data-material="glass"][data-elevation="4"],
-.ca-surface[data-material="liquid"][data-elevation="4"] { --ca-surface-filter: var(--ca-surface-glass-blur-4); --ca-surface-fill: var(--ca-surface-glass-fill-4); }
-.ca-surface[data-material="glass"][data-elevation="5"],
-.ca-surface[data-material="liquid"][data-elevation="5"] { --ca-surface-filter: var(--ca-surface-glass-blur-5); --ca-surface-fill: var(--ca-surface-glass-fill-5); }
+.ca-surface:is([data-material="glass"], [data-material="liquid"]):is([data-elevation="0"], [data-elevation="1"]) { --ca-surface-filter: var(--ca-surface-glass-blur-1); --ca-surface-fill: var(--ca-surface-glass-fill-1); }
+.ca-surface:is([data-material="glass"], [data-material="liquid"])[data-elevation="2"] { --ca-surface-filter: var(--ca-surface-glass-blur-2); --ca-surface-fill: var(--ca-surface-glass-fill-2); }
+.ca-surface:is([data-material="glass"], [data-material="liquid"])[data-elevation="3"] { --ca-surface-filter: var(--ca-surface-glass-blur-3); --ca-surface-fill: var(--ca-surface-glass-fill-3); }
+.ca-surface:is([data-material="glass"], [data-material="liquid"])[data-elevation="4"] { --ca-surface-filter: var(--ca-surface-glass-blur-4); --ca-surface-fill: var(--ca-surface-glass-fill-4); }
+.ca-surface:is([data-material="glass"], [data-material="liquid"])[data-elevation="5"] { --ca-surface-filter: var(--ca-surface-glass-blur-5); --ca-surface-fill: var(--ca-surface-glass-fill-5); }
 
 /* ── tone: a semantic tint over the fill, plus the matching accent for outlines ── */
 .ca-surface[data-tone="brand"] { --ca-surface-tone: var(--ca-brand-main); }
@@ -153,6 +146,15 @@
 .ca-surface[data-tone]:not([data-tone="neutral"]) {
   --ca-surface-wash: color-mix(in oklab, var(--ca-surface-tone) 10%, transparent);
   --ca-surface-tint: linear-gradient(var(--ca-surface-wash), var(--ca-surface-wash));
+}
+
+/* ── Reduced transparency: translucent fills become opaque (see materials.css). Before `variant`, which wins. ── */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :where(:root:not([data-ca-transparency="full"])) .ca-surface:is([data-material="frosted"], [data-material="glass"], [data-material="liquid"])[data-elevation] {
+    --ca-surface-fill: var(--ca-glass-tint-solid);
+  }
+  /* A sheet (Dialog, AlertDialog, Drawer, Sheet) goes opaque: the solid tint under any --ca-sheet-bg. */
+  :where(:root:not([data-ca-transparency="full"])) [data-ca-blur="sheet"] { --ca-sheet-bg: var(--ca-glass-tint-solid); }
 }
 
 /* ── variant ─────────────────────────────────────────────────────────────────── */
@@ -355,19 +357,6 @@ dialog.ca-overlay::backdrop {
 [data-ca-perf-safe] *::before {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-
-/* ── Reduced transparency: translucent fills become opaque ────────────────────── */
-@media (prefers-reduced-transparency: reduce) {
-  .ca-surface[data-material="frosted"],
-  .ca-surface[data-material="glass"],
-  .ca-surface[data-material="liquid"],
-  .ca-surface[data-material="auto"] {
-    --ca-surface-filter: none;
-    --ca-surface-fill: var(--ca-glass-tint-solid);
-  }
-  /* A sheet (Dialog, AlertDialog, Drawer, Sheet) goes opaque: no blur, the solid tint under any --ca-sheet-bg. */
-  [data-ca-blur="sheet"] { --ca-sheet-bg: var(--ca-glass-tint-solid); }
 }
 
 /* ── Forced colors: no blur, no shadow, a real border ─────────────────────────── */

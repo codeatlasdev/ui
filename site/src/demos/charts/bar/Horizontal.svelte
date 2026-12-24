@@ -6,7 +6,7 @@
 </script>
 
 <Card full>
-  <BarChart
+  <BarChart label="Orders by channel"
     series={[{ name: 'Sales', data: [9840, 8720, 7650, 6430, 5980, 4810, 3920, 3140] }]}
     categories={products}
     valueFormatter={(v) => `${(v / 1000).toFixed(1)}k`}

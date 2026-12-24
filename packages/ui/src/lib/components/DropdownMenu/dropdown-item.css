@@ -18,6 +18,7 @@
     color: var(--ca-text-primary);
     cursor: pointer;
     user-select: none;
+    text-decoration: none;
   }
   .ca-dropdown-item[data-highlighted] {
     background: var(--ca-action-hover);

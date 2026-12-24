@@ -36,7 +36,7 @@ export const runtime: RuleTopic = {
 			title: "A scroll does not stutter",
 			check:
 				"A fling and PageDown jumps keep every frame under 34 ms, with no long task and a steady content height.",
-			why: "A frame that takes two frames' time reads as a stutter under the finger, and content that grows while it scrolls makes the page jump.",
+			why: "A two-frame frame stutters under the finger, and content that grows mid-scroll jumps.",
 			fix: "Read no layout per row while scrolling, estimate virtual rows closely, move heavy work out.",
 			strength: "heuristic",
 			sources: [],

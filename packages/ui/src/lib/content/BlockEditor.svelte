@@ -12,7 +12,7 @@
    * says so and keeps what you wrote.
    */
   import type { HTMLAttributes } from 'svelte/elements';
-  import { onMount, tick, type Snippet } from 'svelte';
+  import { getContext, onMount, setContext, tick, type Snippet } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { Plus } from '@lucide/svelte';
   import Alert from '../components/Alert/Alert.svelte';
@@ -24,13 +24,18 @@
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
   import { announce } from '../utils/announce.js';
   import BlockRenderer from './BlockRenderer.svelte';
-  import { type Block, type BlockDef, type BlockIssue, type BlockSet, type Field, blockText, contentBlocks } from './blocks.js';
+  import { type Block, type BlockDef, type BlockIssue, type BlockSet, type Field, blockText, contentBlocks, MAX_DEPTH, newBlockId } from './blocks.js';
   import { BlockConflictError, type BlockDraft, type Draft } from './draft.js';
   import FieldEditor from './FieldEditor.svelte';
+  import { issueList } from './parts.js';
+  import Nested from './BlockEditor.svelte';
+  import type { Variable } from '../editor/rich.js';
+  import { describeIssue } from './issue-text.js';
   import { duplicateBlock, insertBlock, moveBlock, removeBlock } from './state.js';
   import { dateFormatter } from '../utils/intl.js';
 
-  type AnySet = BlockSet<Readonly<Record<string, BlockDef>>>;
+  /** Any set of `defineBlocks`: its `create` is typed per block type, so a wider set type would not accept it. */
+  type AnySet = Omit<BlockSet<Readonly<Record<string, BlockDef>>>, 'create'> & { create(type: never, id?: string): unknown };
 
   /** Other attributes go to the root `<section>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange' | 'class' | 'aria-label'> {
@@ -56,6 +61,8 @@
     fieldLabel?: (name: string, field: Field) => string;
     /** Name of an option of an `enum` field. Default: the option itself (callout tones are translated). */
     optionLabel?: (name: string, option: string) => string;
+    /** Variables every text field offers after `{{`, inserted as `{{key}}`. */
+    variables?: readonly Variable[];
     class?: string;
   }
 
@@ -71,6 +78,7 @@
     typeLabel,
     fieldLabel,
     optionLabel,
+    variables,
     class: className = '',
     ...rest
   }: Props = $props();
@@ -79,6 +87,9 @@
   const locale = useLocale();
   const uid = $props.id();
   let root = $state<HTMLElement>();
+  const depth = getContext<number>('ca-block-editor') ?? 0; // over 0: a `blocks` field, this component again, with no problem list
+  const inner = depth > 0;
+  setContext('ca-block-editor', depth + 1);
 
   const humanize = (key: string) => key.replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
   const typeName = (type: string) =>
@@ -90,36 +101,12 @@
 
   // ── Problems ────────────────────────────────────────────────────────────────
   const issues = $derived(set.validate(blocks));
-  /** The field a path points at (`items.1.question` → the `question` field of the list's item). */
-  function fieldAt(type: string, path: string): { name: string; field: Field } | undefined {
-    let fields: Readonly<Record<string, Field>> | undefined = set.schema[type]?.fields;
-    let found: { name: string; field: Field } | undefined;
-    for (const seg of path.split('.')) {
-      if (/^\d+$/.test(seg)) continue;
-      const f: Field | undefined = fields?.[seg];
-      if (!f) return found;
-      found = { name: seg, field: f };
-      fields = f.kind === 'list' ? f.item : undefined;
-    }
-    return found;
-  }
-  function issueText(i: BlockIssue): string {
-    const c = t().content;
-    if (i.code === 'unknown-type') return c.issueUnknown(i.type);
-    const at = fieldAt(i.type, i.path);
-    const name = at ? fieldName(at.name, at.field) : i.path;
-    switch (i.code) {
-      case 'required': return c.issueRequired(name);
-      case 'too-long': return c.issueTooLong(name, i.max ?? 0);
-      case 'too-few': return c.issueTooFew(name, i.min ?? 1);
-      case 'too-many': return c.issueTooMany(name, i.max ?? 0);
-      case 'invalid-url': return c.issueUrl(name);
-      case 'invalid-color': return c.issueColor(name);
-      default: return c.issueOption(name);
-    }
-  }
+  $effect(() => {
+    if (issues.length && !inner) issueList.load();
+  });
   /** Blocks the person has edited: only those show their problems inside the fields (a new block does not start red). */
   const touched = new SvelteSet<string>();
+  const issueText = (i: BlockIssue) => describeIssue(i, set.schema, t().content, fieldName);
   const errorsOf = (id: string) =>
     new Map(touched.has(id) ? issues.filter((i) => i.id === id).map((i) => [i.path, issueText(i)] as const) : []);
   function focusBlock(id: string) {
@@ -156,14 +143,17 @@
   }
 
   async function add(type: string) {
-    const b = set.create(type) as Block;
+    const b = set.create(type as never) as Block;
     commit(insertBlock(blocks, b));
     announce(t().content.added(typeName(type), blocks.length, blocks.length));
     await tick();
     focusBlock(b.id);
   }
-  function duplicate(b: Block) {
+  async function duplicate(b: Block) {
+    // Loaded here: only a duplicate needs new ids for child blocks.
+    const { renew } = await import('./renew.js');
     const next = duplicateBlock(blocks, b.id);
+    renew(next[next.findIndex((x) => x.id === b.id) + 1], set.schema);
     commit(next);
     announce(t().content.duplicated(typeName(b.type), next.findIndex((x) => x.id === b.id) + 2, next.length));
   }
@@ -177,7 +167,8 @@
     commit(moveBlock(blocks, m.from, m.to));
   }
   async function onkeydown(e: KeyboardEvent, b: Block, index: number) {
-    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    // A child editor already moved its own block.
+    if (e.defaultPrevented || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
     const to = index + (e.key === 'ArrowUp' ? -1 : 1);
     if (to < 0 || to >= blocks.length) return;
@@ -229,7 +220,16 @@
   }
 </script>
 
-<section {...rest} bind:this={root} class="ca-block-editor {className}" aria-label={label} data-preview={preview ? '' : undefined}>
+{#snippet nested(value: unknown, onchange: (v: unknown) => void, types: readonly string[] | undefined, name: string)}
+  <!-- A saved document is untrusted: past the depth that is validated and rendered, nothing is drawn (and it is kept). -->
+  {#if depth <= MAX_DEPTH}<Nested
+    blocks={Array.isArray(value) ? (value as Block[]) : []}
+    set={types ? { ...set, types: set.types.filter((x) => types.includes(x)) } : set}
+    label={name} {typeLabel} {fieldLabel} {optionLabel} {variables} {onchange}
+  />{/if}
+{/snippet}
+
+<svelte:element this={inner ? 'div' : 'section'} {...rest} bind:this={root} class={['ca-block-editor', inner && 'ca-block-editor--nested', className]} role={inner ? 'group' : undefined} aria-label={label} data-preview={preview ? '' : undefined}>
   <div class="ca-block-editor__main">
     {#if recover}
       <Alert severity="info" role="status" aria-live="polite">
@@ -249,7 +249,7 @@
     {#if blocks.length === 0}
       <p class="ca-block-editor__empty">{t().content.empty}</p>
     {:else}
-      <p class="ca-block-editor__hint">{t().content.moveHint}</p>
+      {#if !inner}<p class="ca-block-editor__hint">{t().content.moveHint}</p>{/if}
       <SortableList items={blocks} getId={(b) => b.id} getLabel={nameOfBlock} onreorder={reorder} label={t().content.blocks}>
         {#snippet item(b, state)}
           {@const def = set.schema[b.type]}
@@ -267,6 +267,8 @@
                   labelOf={fieldName}
                   optionLabel={optionName}
                   errorOf={(p) => errors.get(p)}
+                  {variables}
+                  {nested}
                   columns={field.kind === 'grid' && field.columnsFrom && Array.isArray(b[field.columnsFrom]) ? (b[field.columnsFrom] as unknown[]).length : undefined}
                   onchange={(v) => update(b, name, v)}
                 />
@@ -286,7 +288,10 @@
     <div class="ca-block-editor__add">
       <DropdownMenu side="bottom" align="start">
         {#snippet triggerChild(props)}
-          <Button variant="outlined" {...props}><Plus size={16} aria-hidden="true" />{t().content.addBlock}</Button>
+          <Button variant="outlined" {...props}>
+            {#snippet leading()}<Plus size={16} aria-hidden="true" />{/snippet}
+            {t().content.addBlock}
+          </Button>
         {/snippet}
         {#each set.types as type (type)}
           <DropdownMenuItem onclick={() => add(type)}>{typeName(type)}</DropdownMenuItem>
@@ -294,15 +299,8 @@
       </DropdownMenu>
     </div>
 
-    {#if issues.length}
-      <div role="group" aria-label={t().content.issuesTitle(issues.length)} class="ca-block-editor__issues">
-        <p class="ca-block-editor__issues-title">{t().content.issuesTitle(issues.length)}</p>
-        <ul>
-          {#each issues as i (`${i.id}:${i.path}:${i.code}`)}
-            <li><button type="button" class="ca-block-editor__issue" onclick={() => focusBlock(i.id)}>{t().content.issueIn(typeName(i.type), i.index + 1, issueText(i))}</button></li>
-          {/each}
-        </ul>
-      </div>
+    {#if issues.length && !inner && issueList.current}
+      <issueList.current {issues} {typeName} {issueText} onpick={focusBlock} />
     {/if}
 
     {#if onpublish}
@@ -317,34 +315,25 @@
       {#if typeof preview === 'function'}{@render preview(blocks)}{:else}<BlockRenderer {blocks} />{/if}
     </section>
   {/if}
-</section>
+</svelte:element>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
-  .ca-block-editor { container-type: inline-size; display: grid; gap: var(--ca-space-6); min-width: 0; }
+  .ca-block-editor { container-type: inline-size; inline-size: 100%; display: grid; gap: var(--ca-space-6); min-width: 0; }
   .ca-block-editor__main { display: flex; flex-direction: column; gap: var(--ca-space-4); min-width: 0; }
+  /* A column is narrow on a phone: its blocks take the whole width, set apart by a surface, not a side rule. */
+  :global(.ca-block-editor--nested) { gap: var(--ca-space-3); padding: var(--ca-space-2); border-radius: var(--ca-radius-md); background: var(--ca-surface-sunken); }
   .ca-block-editor__block { display: flex; flex-direction: column; gap: var(--ca-space-3); }
   .ca-block-editor__type { margin: 0; font-size: var(--ca-font-size-caption); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-secondary); text-transform: uppercase; letter-spacing: var(--ca-block-editor-type-tracking, 0.04em); }
   .ca-block-editor__hint, .ca-block-editor__empty, .ca-block-editor__note { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
   .ca-block-editor__actions { display: flex; gap: var(--ca-space-2); flex-wrap: wrap; margin-top: var(--ca-space-2); }
-  .ca-block-editor__issues { padding: var(--ca-space-3) var(--ca-space-4); border-radius: var(--ca-radius-md); background: color-mix(in oklab, var(--ca-semantic-warning) 10%, var(--ca-surface-raised)); }
-  .ca-block-editor__issues-title { margin: 0 0 var(--ca-space-1); font-weight: var(--ca-font-weight-semibold); color: var(--ca-text-primary); }
-  .ca-block-editor__issues ul { margin: 0; padding-left: var(--ca-space-4); }
-  .ca-block-editor__issue {
-    box-sizing: border-box;
-    min-height: var(--ca-touch-target);
-    display: inline-flex;
-    align-items: center;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    text-align: start;
-    color: var(--ca-text-primary);
-    text-decoration: underline;
-    text-underline-offset: calc(var(--ca-space-1) * 0.75);
-  }
   .ca-block-editor__preview { min-width: 0; padding: var(--ca-space-4); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-md); background: var(--ca-surface-raised); }
+  /* On a phone the grip and the menu take a line of their own, so a block (and a column inside it) keeps the width. */
+  @container (max-width: 30rem) {
+    .ca-block-editor :global(.ca-sortable__row) { flex-wrap: wrap; justify-content: space-between; }
+    .ca-block-editor :global(.ca-sortable__content) { order: 1; flex-basis: 100%; }
+  }
   @container (min-width: 60rem) {
     .ca-block-editor[data-preview] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
     .ca-block-editor__preview { position: sticky; top: var(--ca-space-4); }

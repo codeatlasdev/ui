@@ -1,98 +1,25 @@
-import type { Component, Snippet } from "svelte";
 // ─── Toast store ──────────────────────────────────────────────────────────────
 import { errorMessage } from "../utils/error-message.js";
 import { uid } from "../utils/index.js";
-import type { SoundProp } from "../utils/sound-bus.js";
 import { command } from "./command.js";
-export type ToastVariant = "default" | "success" | "error" | "warning" | "info";
-
-/** Where a stack sits on the screen. */
-export type ToastPosition =
-	| "top-left"
-	| "top-center"
-	| "top-right"
-	| "bottom-left"
-	| "bottom-center"
-	| "bottom-right";
-
-/** A lucide-style icon component. */
-export type ToastIcon = Component<{ size?: number; class?: string; "aria-hidden"?: "true" }>;
-
-export interface ToastItem {
-	id: string;
-	message: string;
-	variant: ToastVariant;
-	duration: number; // ms; 0 = persistent
-	/** How many identical calls this toast stands for (`×3`). Absent or 1 for a fresh toast. */
-	count?: number;
-	/** Secondary line under the message. */
-	description?: string;
-	/** One inline action; clicking it runs `onClick` and dismisses the toast. */
-	action?: ToastAction;
-	/** Plays `success`, `error` or `warning` by variant (`notify` otherwise; a cue name replaces it) when `@codeatlasdev/ui/sound` is on. */
-	sound?: SoundProp;
-	/** Several inline buttons; each runs its `onClick` and dismisses the toast. */
-	actions?: ToastAction[];
-	/** Replaces the variant icon. */
-	icon?: ToastIcon;
-	/** Decorative leading content (an `Avatar`); replaces the icon. */
-	avatar?: Snippet;
-	/** Stack the toast belongs to; the Toaster's `position` when absent. */
-	position?: ToastPosition;
-	/** Makes the message a button: runs it and dismisses the toast. */
-	onclick?: () => void;
-	/** `false` removes the close button and the Escape key: the toast goes when you remove it. */
-	dismissible?: boolean;
-	/** Never auto-dismisses and is the last to be dropped when the stack is full. */
-	sticky?: boolean;
-	/** A `toast.promise` is pending: shows a spinner. */
-	loading?: boolean;
-}
-
-export interface ToastAction {
-	label: string;
-	onClick: () => void;
-}
-
-export interface ToastOptions {
-	variant?: ToastVariant;
-	/** Auto-dismiss delay in ms. 0 keeps the toast until dismissed. @default 4000 */
-	duration?: number;
-	/** Replaces the toast with this id in place (new text, variant and timer) instead of stacking a new one. */
-	id?: string;
-	/** Secondary, smaller line under the message. */
-	description?: string;
-	/** One inline button (label + handler). Clicking it runs `onClick` and dismisses the toast. An actionable toast lasts 8000 ms unless `duration` says otherwise. */
-	action?: ToastAction;
-	/** Plays the cue of the variant (`success`, `error`, `warning`, else `notify`) when the toast appears; a cue name replaces it. Needs `@codeatlasdev/ui/sound`. */
-	sound?: SoundProp;
-	/** Several inline buttons (label + handler), like `action`; each runs `onClick` and dismisses the toast. */
-	actions?: ToastAction[];
-	/** Icon component in place of the variant icon (`Bell`, `Phone`). */
-	icon?: ToastIcon;
-	/** Leading avatar, rendered decorative (say who in the message). Replaces `icon`. */
-	avatar?: Snippet;
-	/** Which stack the toast joins; the `<Toaster position>` when omitted. */
-	position?: ToastPosition;
-	/** Makes the message a button: runs it and dismisses the toast ("open the conversation"). */
-	onclick?: () => void;
-	/** `false` hides the close button and ignores Escape, for a state the app ends itself. @default true */
-	dismissible?: boolean;
-	/** No auto-dismiss, no hover timer, and the last to go when the stack is full (a call, a lost connection). */
-	sticky?: boolean;
-}
-
-/** What `toast.promise` shows: text or a function of the result. Without `error`, `errorMessage(reason)`; both branches leave `p` to its caller. */
-export interface ToastPromiseOptions<T> extends Omit<
+import type {
+	ToastVariant,
+	ToastItem,
+	ToastHost,
 	ToastOptions,
-	"variant" | "duration" | "sticky"
-> {
-	loading: string;
-	success: string | ((value: T) => string);
-	error?: string | ((reason: unknown) => string);
-	/** How long the result stays, in ms. @default 4000 */
-	duration?: number;
-}
+	ToastPromiseOptions,
+} from "./toast-types.js";
+
+export type {
+	ToastVariant,
+	ToastPosition,
+	ToastIcon,
+	ToastItem,
+	ToastHost,
+	ToastAction,
+	ToastOptions,
+	ToastPromiseOptions,
+} from "./toast-types.js";
 
 /** Most toasts on screen at once by default; the oldest is dropped past this. */
 export const TOAST_MAX = 3;
@@ -102,6 +29,7 @@ const ACTION_DURATION = 8000;
 function createToastStore() {
 	let items = $state<ToastItem[]>([]);
 	let max = TOAST_MAX;
+	let hosts = $state.raw<ToastHost[]>([]);
 	// Auto-dismiss timers by toast id. Replacing/removing a toast always clears its timer, so a
 	// dropped toast can never remove a later one that reused its id.
 	const timers = new Map<string, number>();
@@ -177,23 +105,43 @@ function createToastStore() {
 		arm(id, left);
 	}
 
-	/** Drops from the front, plain toasts before sticky ones, until `max` remain. */
+	/** The Toaster that shows `item` (#2509): the one it names, else the default (the viewport one without an id). */
+	function hostOf(item: { toaster?: string }): ToastHost | undefined {
+		return (
+			(item.toaster !== undefined && hosts.find((h) => h.id === item.toaster)) ||
+			hosts.find((h) => h.id === undefined && !h.inline) ||
+			hosts.find((h) => h.id === undefined) ||
+			hosts[0]
+		);
+	}
+
+	/** Drops from the front, plain toasts before sticky ones, until each Toaster holds at most its `max`. */
 	function trim(list: ToastItem[]): ToastItem[] {
 		const next = [...list];
-		while (next.length > max) {
-			// The newest toast is never the one dropped: plain ones go first, then the oldest sticky one.
-			const at = Math.max(
-				0,
-				next.slice(0, -1).findIndex((t) => !t.sticky)
-			);
-			const [dropped] = next.splice(at, 1);
-			if (dropped) {
+		for (const host of new Set(next.map(hostOf))) {
+			const own = next.filter((t) => hostOf(t) === host);
+			while (own.length > (host?.max ?? max)) {
+				// The newest toast is never the one dropped: plain ones go first, then the oldest sticky one.
+				const at = Math.max(
+					0,
+					own.slice(0, -1).findIndex((t) => !t.sticky)
+				);
+				const [dropped] = own.splice(at, 1);
+				next.splice(next.indexOf(dropped), 1);
 				disarm(dropped.id);
 				paused.delete(dropped.id);
 				held.delete(dropped.id);
 			}
 		}
 		return next;
+	}
+
+	function register(host: ToastHost): () => void {
+		hosts = [...hosts, host];
+		items = trim(items);
+		return () => {
+			hosts = hosts.filter((h) => h !== host);
+		};
 	}
 
 	function add(
@@ -212,6 +160,7 @@ function createToastStore() {
 			dismissible,
 			sticky,
 			sound,
+			toaster,
 		} = opts;
 		const hasAction = !!action || !!actions?.length;
 		const duration = sticky
@@ -228,6 +177,7 @@ function createToastStore() {
 						(t) =>
 							t.variant === variant &&
 							t.message === message &&
+							t.toaster === toaster &&
 							t.description === description &&
 							!t.action &&
 							!t.actions &&
@@ -253,6 +203,10 @@ function createToastStore() {
 			...(dismissible === false && { dismissible }),
 			...(sticky && { sticky }),
 			...(opts.loading && { loading: true }),
+			// A replacement by id that names no Toaster stays where it was.
+			...((toaster ?? existing?.toaster) !== undefined && {
+				toaster: toaster ?? existing?.toaster,
+			}),
 		});
 
 		if (existing) {
@@ -304,6 +258,14 @@ function createToastStore() {
 		promise: command(promise) as typeof promise,
 		/** Most toasts shown at once (default 3). `<Toaster max>` sets it. */
 		setMax: command(setMax),
+		/** Internal: a mounted Toaster announces itself; returns its removal. */
+		register: command(register),
+		/** Internal: the Toaster that shows an item. */
+		hostOf,
+		/** A spinner toast that stays until you replace it (`toast.success(text, { id })`) or remove it. Returns its id. */
+		loading: command((message: string, o?: Omit<ToastOptions, "duration">) =>
+			add(message, o?.variant ?? "default", { ...o, duration: 0, loading: true })
+		),
 		success: shortcut("success"),
 		error: shortcut("error"),
 		warning: shortcut("warning"),

@@ -8,7 +8,7 @@
   import { map as mapMessages } from '../i18n/groups/map.js';
   import { setMapContext } from './context.js';
   import { type DeckOverlay, type DeckPick, type EngineLoader, loadDeckOverlay, loadEngine } from './loader.js';
-  import type { Snippet } from 'svelte';
+  import type { Component, Snippet } from 'svelte';
   import type { MapBounds, MapInstance, MapPadding, MapStyles } from './types.js';
   const t = useMessages(mapMessages);
 
@@ -62,17 +62,14 @@
   let map = $state.raw<MapInstance | null>(null);
   let overlay: DeckOverlay | null = null;
   let appliedScheme: 'light' | 'dark' | null = null;
-  /** `layers` with the promises settled. */
   let resolved = $state.raw<unknown[] | undefined>();
   /** Layers other components add (the draft of `MapDraw`), by key. */
   let extra = $state.raw<Record<string, unknown[]>>({});
   const hoverListeners = new Set<(info: DeckPick) => void>();
 
-  // The area the active PageFrame covers, overridden side by side by an explicit `padding`.
   const pad = $derived<MapPadding>({ ...stageInsets.current, ...padding });
   const styleFor = (scheme: 'light' | 'dark') => styles[scheme];
 
-  // flyTo is an animation: under reduced motion the same camera change lands instantly.
   function move(options: Record<string, unknown>) {
     if (!map) return;
     if (reducedMotion.value || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
@@ -203,11 +200,14 @@
 </script>
 
 <div class="ca-map {className}" role="region" aria-label={label ?? t().map.region} {...rest}>
-  <!-- The engine gets its own box inside the canvas box: its stylesheet is unlayered and sets
-       `position: relative` on the element it draws into, which would beat the stage's layered rule. -->
+  <!-- The engine gets its own box: its unlayered stylesheet sets `position: relative` on what it draws into. -->
   <div class="ca-map__canvas">
     <div class="ca-map__engine" bind:this={container}></div>
   </div>
+  {#each (resolved ?? []) as { props?: { caOverlay?: Component<{ layer: unknown }> } }[] as layer}
+    {@const Over = layer?.props?.caOverlay}
+    {#if Over}<Over {layer} />{/if}
+  {/each}
   {#if children}
     <div class="ca-map__overlay">{@render children()}</div>
   {/if}

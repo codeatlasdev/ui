@@ -85,6 +85,14 @@ A brand logo (a multi-color or fixed-color SVG) must not be recolored: set `bran
 <Demo title="Submenus" description="Color and Move to open beside their item. ArrowRight opens, ArrowLeft or Escape closes one level, hover opens after a short delay." src={SubmenuSrc}><Submenu client:visible /></Demo>
 <Demo title="Icon trigger" description="An IconButton trigger. IconButton needs an aria-label." src={IconTriggerSrc}><IconTrigger client:visible /></Demo>
 
+## Entries that go somewhere
+
+```svelte
+<DropdownMenuItem href="/orders/42">Open order</DropdownMenuItem>
+```
+
+With `href` the entry is a real link (Cmd and middle click open a tab, the address can be copied) and still a menu item. Do not call `goto` from `onclick`.
+
 <Props for="DropdownMenu" title="DropdownMenu" rows={[
   { name: "triggerChild", type: "Snippet<[Record<string, unknown>]>", description: "Interactive trigger. Receives the trigger props to spread onto your Button or IconButton." },
   { name: "trigger", type: "Snippet", description: "Non-interactive trigger content (text, icon), wrapped in the menu's own button." },

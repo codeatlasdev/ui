@@ -18,5 +18,5 @@
 </script>
 
 <Card full>
-  <HeatmapChart variant="matrix" {matrixData} xCategories={hours} yCategories={days} tooltipFormatter={(v) => `${v} tasks`} height="320px" />
+  <HeatmapChart label="Traffic by day and hour" variant="matrix" {matrixData} xCategories={hours} yCategories={days} tooltipFormatter={(v) => `${v} tasks`} height="320px" />
 </Card>

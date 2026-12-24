@@ -8,5 +8,5 @@
 </script>
 
 <Card full>
-  <LineChart series={[{ name: 'Revenue', data: revenue }]} categories={months} valueFormatter={fmt} area height="360px" />
+  <LineChart label="Visits over time" series={[{ name: 'Revenue', data: revenue }]} categories={months} valueFormatter={fmt} area height="360px" />
 </Card>

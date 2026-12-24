@@ -20,7 +20,7 @@
   {#each metrics as m}
     <Card>
       <p class="label">{m.label}</p>
-      <GaugeChart value={m.value} {zones} height="96px" />
+      <GaugeChart label={m.label} value={m.value} {zones} height="96px" />
     </Card>
   {/each}
 </Grid>

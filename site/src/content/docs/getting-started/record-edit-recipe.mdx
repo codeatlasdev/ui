@@ -1,0 +1,93 @@
+---
+title: Record with editing recipe
+description: "A record page where each section is edited and saved on its own, with a save error that keeps the draft and a guard on leaving: the complete route file."
+group: Recipes
+order: 80
+---
+
+## Editable sections
+
+Use it for one thing that has a page: an order, a customer, a ficha or cadastro a person reads and corrects. Each section reads as text, turns into fields on Edit and saves on its own, so a failed save loses nothing. A list of them, with selection and bulk actions, is the [Customers page](/docs/getting-started/customers-page-recipe/#customers-page).
+
+Files: the route below, its `load` returning `{ order }`, and `PATCH /api/orders/[id]`.
+
+```svelte
+<!-- src/routes/(app)/orders/[id]/+page.svelte -->
+<script lang="ts">
+  import { EditableSection, PageShell, Stack, TextArea, TextField, toast } from "@codeatlasdev/ui";
+  import { UnsavedGuard } from "@codeatlasdev/ui/kit";
+  import { invalidateAll } from "$app/navigation";
+  import { untrack } from "svelte";
+
+  type Order = { id: string; customer: string; email: string; address: string; note: string };
+  let { data }: { data: { order: Order } } = $props();
+
+  const m = {
+    title: "Order",
+    contact: "Contact",
+    delivery: "Delivery",
+    customer: "Customer",
+    email: "Email",
+    address: "Address",
+    note: "Note",
+    saved: "Saved",
+    back: "Orders",
+  };
+
+  let contactDirty = $state(false);
+  let deliveryDirty = $state(false);
+  const id = untrack(() => data.order.id);
+
+  // A throw keeps the draft in the section and says the save failed.
+  async function save(patch: Record<string, unknown>) {
+    const response = await fetch(`/api/orders/${id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    if (!response.ok) throw new Error(response.statusText);
+    await invalidateAll();
+    toast.success(m.saved);
+    return true;
+  }
+</script>
+
+<UnsavedGuard when={contactDirty || deliveryDirty} />
+
+<PageShell title={`${m.title} ${data.order.id}`} backHref="/orders" backLabel={m.back} layout="record">
+  <Stack gap="4">
+    <EditableSection
+      title={m.contact}
+      level={2}
+      values={data.order}
+      fields={[{ key: "customer", label: m.customer }, { key: "email", label: m.email }]}
+      onsave={save}
+      bind:dirty={contactDirty}
+    >
+      {#snippet edit({ draft })}
+        <TextField label={m.customer} bind:value={draft.customer as string} />
+        <TextField label={m.email} type="email" bind:value={draft.email as string} />
+      {/snippet}
+    </EditableSection>
+    <EditableSection
+      title={m.delivery}
+      level={2}
+      values={data.order}
+      fields={[{ key: "address", label: m.address }, { key: "note", label: m.note }]}
+      onsave={save}
+      bind:dirty={deliveryDirty}
+    >
+      {#snippet edit({ draft })}
+        <TextField label={m.address} bind:value={draft.address as string} />
+        <TextArea label={m.note} bind:value={draft.note as string} />
+      {/snippet}
+    </EditableSection>
+  </Stack>
+</PageShell>
+```
+
+Rules:
+
+- One `EditableSection` per group that is saved together, never a page-wide edit mode.
+- `onsave` gets only the changed keys. Return `true` to close the section; throw or return `false` to keep the draft.
+- `UnsavedGuard` takes the `dirty` of every section, so leaving the page asks first.

@@ -26,6 +26,16 @@
       animation: ca-drawer-bottom-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
+    /* mobile="sheet": a left or right panel comes from the bottom below 900px. */
+    @media (max-width: 899.98px) {
+      dialog.ca-drawer[data-mobile='sheet'][data-state='open'] {
+        animation-name: ca-drawer-bottom-in;
+      }
+      dialog.ca-drawer[data-mobile='sheet'][data-state='closed'] {
+        animation-name: ca-drawer-bottom-out;
+      }
+    }
+
     /* ── Keyframes ──────────────────────────────────────────────── */
     @keyframes ca-drawer-right-in {
       from { transform: translateX(100%); opacity: 0.6; }

@@ -4,6 +4,7 @@
    * chrome 5), `tinted` is `tone="brand"`, `glowing` is `glow`. Removed in the next major;
    * `bunx @codeatlasdev/ui migrate --from 2 --write` rewrites usages.
    */
+  import '../Card/block-title.css';
   import type { ComponentProps, Snippet } from 'svelte';
   import type { Thickness } from '../../tokens/materials.js';
   import type { HeadingLevel } from '../../types.js';
@@ -36,7 +37,7 @@
      * Omit for a plain paragraph. Only the tag changes, never the look.
      */
     headingLevel?:  HeadingLevel;
-    headerActions?: Snippet;
+    /** Buttons at the end of the header. */ headerActions?: Snippet;
     class?:         string;
     children?:      Snippet;
   }
@@ -92,7 +93,7 @@
   {#if title || headerActions}
     <div class="ca-glass-card__header">
       {#if title}
-        <svelte:element this={headingLevel ? `h${headingLevel}` : 'p'} class="ca-glass-card__title">{title}</svelte:element>
+        <svelte:element this={headingLevel ? `h${headingLevel}` : 'p'} class="ca-glass-card__title ca-x-block-title">{title}</svelte:element>
       {/if}
       {#if headerActions}
         <div class="ca-glass-card__header-actions">{@render headerActions()}</div>
@@ -125,17 +126,6 @@
     }
     :global(.ca-glass-card--flush) .ca-glass-card__header {
       padding: var(--ca-space-4) var(--ca-space-5) 0;
-    }
-
-    .ca-glass-card__title {
-      margin: 0 0 var(--ca-space-4);
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-font-size-body1);
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      line-height: var(--ca-line-height-tight);
     }
 
     .ca-glass-card__header-actions {

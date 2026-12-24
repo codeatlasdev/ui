@@ -9,7 +9,6 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 |---|---|---|---|
 | `title` | `string` |  |  |
 | `compact?` | `'auto'` |  | `'auto'`: a narrow card writes the number in compact notation; screen readers get it whole. See Stat. |
-| `value` | `string \| number \| null` |  | The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. |
 | `format?` | `'number' \| 'currency' \| 'percent'` |  | `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. |
 | `currency?` | `string` |  | ISO 4217 code for `format="currency"`. Default `'BRL'`. |
 | `animate?` | `boolean` | `true` | A new number counts from the old one (350 ms), off under reduced motion. Default true. |
@@ -25,12 +24,12 @@ The installed package outranks this file: `get_component("KpiCard")` (MCP) answe
 | `linkLabel?` | `string` |  | Accessible name of that link or button. Default: `title`; keep the title inside it. |
 | `error?` | `boolean \| string` |  | The query failed: the text (yours, or "Could not load") takes the number's place, at the same height. |
 | `onretry?` | `() => void` |  | Shows a retry button beside the error. |
-| `skeleton?` | `boolean` | `false` | Loading placeholder: same size as the loaded card, announced as busy. |
 | `class?` | `string` | `''` |  |
+| `children?` | `never` |  | Not rendered: draw a chart in `chart` and anything else in `footer`. |
+| `skeleton?` | `true \| boolean` | `false` | Loading placeholder: same size as the loaded card, announced as busy. It needs no `value`. |
+| `value?` | `string \| number \| null` |  | The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. |
 
 Snippets: `labelEnd`: A help tip or small action right after the title, on its line: the card keeps its height.; `chart`: A chart under the number, usually `<TrendLine data={...} />` (one SVG, no chart library); the charts `Sparkline` when it needs a tooltip. A snippet, not a data prop: the charts subpath (and the `echarts` peer) stays out of the core entry. Give the chart its own accessible name when it carries information.; `footer`: Under the number and the chart: a target bar, a note.
-
-Also accepts: `Omit<ComponentProps<typeof Card>, 'title' \| 'value' \| 'format' \| 'currency' \| 'animate' \| 'unit' \| 'hint' \| 'trend' \| 'trendTone' \| 'icon' \| 'iconStyle' \| 'tone' \| 'chart' \| 'skeleton' \| 'onclick' \| 'href' \| 'class' \| 'elevation' \| 'gap' \| 'children'>`
 
 Forwards other attributes to its root element.
 

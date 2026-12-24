@@ -4,15 +4,26 @@
   import { ArrowUp, ArrowDown, ArrowUpDown } from '@lucide/svelte';
   import type { CaColumn } from './table-hook.svelte.js';
   import type { RowData } from '@tanstack/svelte-table';
+  import InfoTip from '../InfoTip/InfoTip.svelte';
+  import { useMessages } from '../../i18n/state.svelte.js';
+  import { dataTable } from '../../i18n/groups/dataTable.js';
+  const t = useMessages(dataTable);
 
   /** Other attributes go to the root `<span>` or `<button>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'class' | 'type'> {
     column: CaColumn<TData, TValue>;
     title: string;
+    /** Explains the column, behind an (i) button of its own. Default: the column's `meta.tip`. */
+    tip?: string;
+    /** A "Learn more" link in the tip. Default: the column's `meta.tipHref`. */
+    tipHref?: string;
     class?: string;
   }
 
-  let { column, title, class: className = '', ...rest }: Props = $props();
+  let { column, title, tip, tipHref, class: className = '', ...rest }: Props = $props();
+
+  const about = $derived(tip ?? column.columnDef.meta?.tip);
+  const href = $derived(tipHref ?? column.columnDef.meta?.tipHref);
 
   const sorted = $derived(column.getIsSorted());
 
@@ -21,6 +32,7 @@
   }
 </script>
 
+{#snippet header()}
 {#if !column.getCanSort()}
   <span {...rest} class={className}>{title}</span>
 {:else}
@@ -35,10 +47,27 @@
     {/if}
   </button>
 {/if}
+{/snippet}
+
+{#if about}
+  <span class="ca-col-header-tip">
+    {@render header()}
+    <InfoTip
+      content={about}
+      label={t().dataTable.about(title)}
+      link={href ? { href, label: t().dataTable.learnMore } : undefined}
+    />
+  </span>
+{:else}
+  {@render header()}
+{/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    .ca-col-header-tip { display: inline-flex; align-items: center; gap: var(--ca-space-1); }
+    .ca-col-header-tip :global(.ca-info-tip) { width: var(--ca-space-6); height: var(--ca-space-6); }
+
     .ca-col-header {
       display: inline-flex;
       align-items: center;

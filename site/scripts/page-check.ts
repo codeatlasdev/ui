@@ -9,7 +9,7 @@ import { DEMO_AREAS, leadsNowhere } from "../src/lib/demo-links.ts";
 import { TITLE_MAX } from "../src/lib/page-title.ts";
 import { isNoindex } from "./sitemap-rules.ts";
 
-const DESCRIPTION = { min: 50, max: 160 };
+export const DESCRIPTION = { min: 50, max: 160 };
 const text = (html: string) =>
 	html
 		.replace(/&(?:quot|#34);/g, '"')

@@ -1,0 +1,86 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-slider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: var(--ca-slider-height, var(--ca-space-5));
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* Disabled from tokens, not opacity: track, range and thumb keep a defined contrast. */
+    .ca-slider[data-disabled] {
+      cursor: not-allowed;
+    }
+    .ca-slider[data-disabled] .ca-slider__range {
+      background: var(--ca-text-disabled);
+    }
+    .ca-slider[data-disabled] .ca-slider__thumb {
+      border-color: var(--ca-text-disabled);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .ca-slider__track {
+      position: relative;
+      flex: 1;
+      height: var(--ca-slider-track-height, var(--ca-space-1));
+      background: var(--ca-outline-default);
+      border-radius: var(--ca-radius-pill);
+    }
+
+    .ca-slider__range {
+      position: absolute;
+      inset: 0 var(--_slider-end) 0 var(--_slider-start);
+      background: var(--ca-state-indicator);
+      border-radius: var(--ca-radius-pill);
+    }
+
+    .ca-slider__thumb {
+      position: absolute;
+      left: var(--_slider-pos);
+      translate: -50% 0;
+      width: var(--ca-slider-thumb-size, var(--ca-space-5));
+      height: var(--ca-slider-thumb-size, var(--ca-space-5));
+      border-radius: 50%;
+      background: var(--ca-surface-overlay);
+      border: var(--ca-border-width) solid var(--ca-state-indicator);
+      box-shadow: var(--ca-shadow-sm);
+      cursor: grab;
+      --ca-focus-offset: var(--ca-space-0-5);
+      transition:
+        box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
+        transform  var(--ca-duration-fast) var(--ca-ease-standard);
+    }
+
+    /* Compact (#704): a 6px control and track, a 16px thumb. */
+    .ca-slider--sm {
+      --ca-slider-height: calc(var(--ca-space-1) + var(--ca-space-0-5));
+      --ca-slider-track-height: calc(var(--ca-space-1) + var(--ca-space-0-5));
+      --ca-slider-thumb-size: var(--ca-space-4);
+    }
+    /* A touch target never shrinks with the visual: the thumb's hit area is at least --ca-touch-target. */
+    @media (pointer: coarse) {
+      .ca-slider__thumb::after {
+        content: "";
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: max(100%, var(--ca-touch-target));
+        height: max(100%, var(--ca-touch-target));
+        translate: -50% -50%;
+      }
+    }
+
+    .ca-slider__thumb:hover {
+      box-shadow: var(--ca-shadow-md), 0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-brand-main) 16%, transparent);
+      transform: scale(1.1);
+    }
+
+    .ca-slider__thumb:active {
+      cursor: grabbing;
+      transform: scale(1.15);
+    }
+}

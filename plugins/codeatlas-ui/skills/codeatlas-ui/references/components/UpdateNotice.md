@@ -15,23 +15,4 @@ Also accepts: `Omit<ComponentProps<typeof Alert>, 'severity' \| 'variant' \| 'ro
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-dialog` `ca-dialog__title` `ca-overlay` `ca-update-notice__actions` `ca-update-notice__required` `ca-update-notice__text`
-
-Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-sheet-in` `ca-dialog-sheet-out` `ca-overlay-in` `ca-overlay-out`
-
-Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
-
-- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog[data-fullscreen-below='sm']`
-- `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
-- `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
-- `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
-- `--ca-dialog-split-width`: `min(1100px, calc(100vw - 2 * var(--ca-space-4)))`, width of `dialog.ca-dialog--split`
-- `--ca-dialog-top-offset`: `var(--ca-space-24, 6rem)`, margin-block of `dialog.ca-dialog[data-placement='top']`
-- `--ca-dialog-width`: `var(--dialog-max-w, 480px)`, max-width of `dialog.ca-dialog`
-- `--ca-inset-top`: `0px`, max-height of `dialog.ca-dialog[data-mobile='sheet']`
-- `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
-- `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
-
-Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-state` (`closed` `open`)
-
-Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`
+Parts: `ca-update-notice__actions` `ca-update-notice__text`

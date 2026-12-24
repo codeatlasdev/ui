@@ -10,6 +10,7 @@ describe.skipIf(!mcpBuilt())("ca-ui-mcp audit_screen, schema", () => {
 		const tool = (await client.listTools()).tools.find((t) => t.name === "audit_screen");
 		expect(tool).toBeDefined();
 		expect(Object.keys(tool?.inputSchema.properties ?? {}).sort()).toEqual([
+			"browser",
 			"cdp",
 			"chrome",
 			"detectors",

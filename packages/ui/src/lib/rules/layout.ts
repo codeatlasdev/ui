@@ -73,7 +73,7 @@ export const layout: RuleTopic = {
 			title: "Page margins are 16 px at compact and 24 px from medium",
 			check:
 				"The page's inline padding is 16 CSS px in a compact window and 24 CSS px in medium and larger ones, with 24 px between panes.",
-			why: "Margins keep content off the edge and give panes room to breathe; one scale makes every screen line up.",
+			why: "One scale of margins makes every screen line up.",
 			fix: "Let `PageShell` own the page gutter (`--ca-space-4` then `--ca-space-6`) and never add padding to a page inside it.",
 			strength: "guideline",
 			sources: ["G04", "G05"],
@@ -85,7 +85,7 @@ export const layout: RuleTopic = {
 			title: "The most important item is top and leading",
 			check:
 				"The page's primary heading or action sits in the top-leading part of the window, and alignment shows the hierarchy.",
-			why: "People read from the top and the leading edge first, so the first thing they meet should be the thing they came for.",
+			why: "People read from the top and the leading edge first.",
 			fix: "Put the title and the one primary action in the `PageShell` header, first in the source order and aligned to the leading edge.",
 			strength: "guideline",
 			sources: ["H11"],
@@ -98,7 +98,7 @@ export const layout: RuleTopic = {
 			check:
 				"At a viewport 320 CSS px wide the document does not scroll sideways and loses no content or function.",
 			why: "At 400% zoom people read in one column; scrolling sideways loses the place on every line.",
-			fix: "Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container.",
+			fix: "Let rows wrap with `Stack` and `Grid`; scroll wide tables in `.ca-table-wrap`; no px widths on containers.",
 			strength: "standard",
 			sources: ["W01", "E07"],
 			severity: "error",
@@ -164,7 +164,7 @@ export const layout: RuleTopic = {
 			check:
 				"From 900 px wide, the largest empty rectangle of the first screen is at most a third (a form: half); `data-ca-surface` marks a blank region.",
 			why: "A large void can look unfinished.",
-			fix: "A preview or help in `aside`, one tab for two thin ones, a next step, an `EmptyState` with a `scene`, or `MasterDetail`. Never centre or stretch.",
+			fix: "A preview or help in `aside`, a next step, an `EmptyState` or `MasterDetail`. Never stretch.",
 			strength: "heuristic",
 			sources: [],
 			severity: "warn",
@@ -175,7 +175,7 @@ export const layout: RuleTopic = {
 			id: "long-page",
 			title: "An app screen is at most 2.5 screens tall",
 			check:
-				"The page is no taller than 2.5 screens. A page made to be read (an `article`, `.ca-prose`, a page with a site footer) may be longer.",
+				"The page is at most 2.5 screens tall, unless made to be read (`article`, `.ca-prose`, a site footer).",
 			why: "People give up scrolling before they find what matters.",
 			fix: "Put secondary sections in `Tabs` or `Collapsible`, and cap long lists.",
 			strength: "heuristic",

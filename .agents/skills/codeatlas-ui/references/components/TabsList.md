@@ -23,7 +23,8 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-tabs-list-bg`: `var(--ca-glass-tint-ultra-thin)`, background of `.ca-tabs-list`
 - `--ca-tabs-list-border-color`: `var(--ca-glass-border)`, border of `.ca-tabs-list`
 - `--ca-tabs-scroll-gutter`: `var(--ca-space-8)`, scroll-padding-inline of `.ca-tabs-list[data-fade]`
+- `--ca-tabs-side-width`: `calc(var(--ca-space-unit) * 56)`, width of `.ca-tabs-list[data-orientation='vertical']`
 
-Data attributes: `data-fade` (`both` `end` `start`), `data-fill`, `data-variant` (`line`)
+Data attributes: `data-fade` (`both` `end` `start`), `data-fill`, `data-orientation` (`vertical`), `data-sizing` (`equal`), `data-variant` (`line`)
 
 Tokens: `--ca-tabs-list-bg` `--ca-tabs-list-border-color`

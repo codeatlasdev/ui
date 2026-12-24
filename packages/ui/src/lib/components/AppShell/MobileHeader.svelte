@@ -16,7 +16,7 @@
     titleAlign?: 'start' | 'center';
     /** The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title. */
     context?:  Snippet<[ShellSlot]>;
-    trailing?: Snippet;
+    /** Actions at the end of the bar. */ trailing?: Snippet;
     class?:    string;
   }
 
@@ -123,7 +123,7 @@
       flex: 0 0 auto;
       /* Keep the title readable: the actions take at most ~60% of the row. */
       max-width: 60%;
-      margin-left: auto;
+      margin-inline-start: auto;
     }
 }
 </style>

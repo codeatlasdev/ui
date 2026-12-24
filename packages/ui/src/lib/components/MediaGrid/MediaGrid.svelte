@@ -27,6 +27,8 @@
 
 <script lang="ts">
   import { FileText, ImageOff, Play } from '@lucide/svelte';
+  import type { Snippet } from 'svelte';
+  import './media-grid.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { mediaGrid } from '../../i18n/groups/mediaGrid.js';
   import Lightbox, { type LightboxItem } from '../Lightbox/Lightbox.svelte';
@@ -53,6 +55,10 @@
     maxVisible?: number;
     /** Column count. Default: by item count (1, 2, or 2 with a wide first tile for exactly 3). */
     columns?: 1 | 2 | 3;
+    /** `lightbox` (default): `caption` and `meta` are read in the gallery. `below`: also under each tile. */
+    caption?: 'lightbox' | 'below';
+    /** Buttons under each tile (remove, download). Outside the button that opens it, so always there on touch. */
+    actions?: Snippet<[MediaGridItem, number]>;
     /** Accessible name of the group. Defaults to the localised "Media". */
     label?: string;
     /** Called when a tile is activated (before the gallery opens). */
@@ -66,6 +72,8 @@
     items,
     maxVisible = 4,
     columns,
+    caption = 'lightbox',
+    actions,
     label,
     onopen,
     ondownload,
@@ -78,6 +86,7 @@
   const rest = $derived(items.length - visible.length);
   const cols = $derived(columns ?? (visible.length === 1 ? 1 : 2));
   const wideFirst = $derived(columns === undefined && visible.length === 3);
+  const under = $derived(caption === 'below' || !!actions);
 
   /** Gallery entries: everything except documents, with each item's original index. */
   const gallery = $derived(
@@ -203,28 +212,46 @@
           {/if}
         {/if}
       {/snippet}
-      {#if type === 'document'}
-        <a
-          class="ca-media-grid__tile ca-media-grid__tile--document"
-          href={item.download ?? item.src}
-          download
-          aria-label={t().mediaGrid.open(nameOf(item), i + 1, items.length)}
-          onclick={() => onopen?.(i, item)}
-        >
-          {@render body()}
-        </a>
+      {#snippet tile()}
+        {#if type === 'document'}
+          <a
+            class="ca-media-grid__tile ca-media-grid__tile--document"
+            href={item.download ?? item.src}
+            download
+            aria-label={t().mediaGrid.open(nameOf(item), i + 1, items.length)}
+            onclick={() => onopen?.(i, item)}
+          >
+            {@render body()}
+          </a>
+        {:else}
+          <button
+            type="button"
+            class="ca-media-grid__tile ca-media-grid__tile--{type}"
+            data-loaded={state === 'loaded' || stillless}
+            data-state={state ?? (stillless ? 'loaded' : 'loading')}
+            aria-label={labelOf(item, i, overflow)}
+            disabled={type === 'image' && (state === 'failed' || !thumb)}
+            onclick={() => activate(i, item)}
+          >
+            {@render body()}
+          </button>
+        {/if}
+      {/snippet}
+      {#if under}
+        <div class="ca-media-grid__cell">
+          {@render tile()}
+          <div class="ca-media-grid__foot">
+            {#if caption === 'below' && (item.caption || item.meta)}
+              <span class="ca-media-grid__text">
+                {#if item.caption}<span class="ca-media-grid__caption">{item.caption}</span>{/if}
+                {#if item.meta}<span class="ca-media-grid__meta">{item.meta}</span>{/if}
+              </span>
+            {/if}
+            {#if actions}<span class="ca-media-grid__actions">{@render actions(item, i)}</span>{/if}
+          </div>
+        </div>
       {:else}
-        <button
-          type="button"
-          class="ca-media-grid__tile ca-media-grid__tile--{type}"
-          data-loaded={state === 'loaded' || stillless}
-          data-state={state ?? (stillless ? 'loaded' : 'loading')}
-          aria-label={labelOf(item, i, overflow)}
-          disabled={type === 'image' && (state === 'failed' || !thumb)}
-          onclick={() => activate(i, item)}
-        >
-          {@render body()}
-        </button>
+        {@render tile()}
       {/if}
     {/each}
   </div>
@@ -233,134 +260,3 @@
 {#if lightboxItems.length}
   <Lightbox bind:open bind:index items={lightboxItems} {ondownload} />
 {/if}
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    .ca-media-grid {
-      display: block;
-      inline-size: 100%;
-      max-inline-size: var(--ca-media-grid-max-width, 20rem);
-      min-inline-size: 0;
-    }
-
-    .ca-media-grid__grid {
-      display: grid;
-      grid-template-columns: repeat(var(--ca-media-grid-cols), minmax(0, 1fr));
-      gap: var(--ca-space-1);
-    }
-
-    .ca-media-grid__tile {
-      position: relative;
-      display: block;
-      min-inline-size: var(--ca-touch-target);
-      min-block-size: var(--ca-touch-target);
-      aspect-ratio: 1;
-      padding: 0;
-      overflow: hidden;
-      border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      border-radius: var(--ca-radius-md);
-      background: var(--ca-surface-sunken);
-      color: var(--ca-text-primary);
-      font: inherit;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .ca-media-grid__grid--single .ca-media-grid__tile { aspect-ratio: 4 / 3; }
-    .ca-media-grid__grid--wide .ca-media-grid__tile:first-child {
-      grid-column: 1 / -1;
-      aspect-ratio: 2 / 1;
-    }
-    .ca-media-grid__tile:disabled { cursor: default; }
-
-    .ca-media-grid__img {
-      position: absolute;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: cover;
-      transition: opacity var(--ca-duration-base) var(--ca-ease-standard);
-    }
-    .ca-media-grid__img--hidden { opacity: 0; }
-
-    .ca-media-grid__tile :global(.ca-media-grid__skeleton) {
-      position: absolute;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-    }
-
-    .ca-media-grid__failed,
-    .ca-media-grid__doc {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--ca-space-1);
-      padding: var(--ca-space-2);
-      text-align: center;
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-media-grid__doc-title {
-      max-inline-size: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body2);
-    }
-
-    .ca-media-grid__play {
-      position: absolute;
-      inset-block-start: 50%;
-      inset-inline-start: 50%;
-      transform: translate(-50%, -50%);
-      display: grid;
-      place-items: center;
-      inline-size: var(--ca-media-grid-play-size, 2.5rem);
-      block-size: var(--ca-media-grid-play-size, 2.5rem);
-      border-radius: 50%;
-      background: var(--ca-surface-raised);
-      color: var(--ca-text-primary);
-      box-shadow: var(--ca-shadow-md);
-    }
-
-    .ca-media-grid__duration {
-      position: absolute;
-      inset-block-end: var(--ca-space-1);
-      inset-inline-end: var(--ca-space-1);
-      padding: 0 var(--ca-space-1-5);
-      border-radius: var(--ca-radius-sm);
-      background: var(--ca-surface-raised);
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-caption);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ca-media-grid__more {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: var(--ca-surface-raised);
-      color: var(--ca-text-primary);
-      font-size: var(--ca-font-size-body1);
-      font-weight: var(--ca-font-weight-semibold);
-      opacity: var(--ca-media-grid-more-opacity, 0.92);
-    }
-
-    @media (forced-colors: active) {
-      .ca-media-grid__tile { border: 1px solid CanvasText; }
-      .ca-media-grid__play,
-      .ca-media-grid__duration,
-      .ca-media-grid__more { border: 1px solid CanvasText; background: Canvas; color: CanvasText; opacity: 1; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .ca-media-grid__img { transition: none; }
-    }
-}
-</style>

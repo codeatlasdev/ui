@@ -13,7 +13,8 @@
   import FloatingLayer from '../Popover/FloatingLayer.svelte';
 
   interface Props {
-    content: string;
+    /** Text, or a snippet (a title, a second line, a `Kbd`) with nothing to press or focus. */
+    content: string | Snippet;
     side?: 'top' | 'bottom' | 'left' | 'right';
     delay?: number;
     class?: string;
@@ -112,6 +113,14 @@
       );
   }
 
+  function warnContent(node: HTMLElement) {
+    if (node.querySelector('a[href], button, input, select, textarea, [tabindex]'))
+      devWarn(
+        'tooltip-interactive-content',
+        'Tooltip: its content holds a focusable control, which nobody can reach (it closes when focus leaves the trigger). Use InfoTip, Popover or HoverCard.'
+      );
+  }
+
   const triggerAttrs = $derived({
     'aria-describedby': open ? id : undefined,
     'data-state': open ? 'open' : 'closed',
@@ -142,7 +151,7 @@
   onpointerenter={() => cancel()}
   onpointerleave={closeIntent}
 >
-  {content}
+  {#if typeof content === 'string'}{content}{:else}<div {@attach warnContent}>{@render content()}</div>{/if}
 </FloatingLayer>
 
 <style>
@@ -175,14 +184,13 @@
       animation: ca-tooltip-out var(--ca-enter-fast) var(--ca-ease-standard) both;
     }
 
-    @keyframes ca-tooltip-in {
-      from { opacity: 0; transform: scale(0.94); }
-      to { opacity: 1; transform: scale(1); }
+    /* A key cap on the inverse surface takes its ink, not the page's. */
+    :global(.ca-tooltip-content .ca-kbd) {
+      background: transparent; color: inherit; border-color: color-mix(in oklab, currentColor 45%, transparent);
     }
 
-    @keyframes ca-tooltip-out {
-      from { opacity: 1; transform: scale(1); }
-      to { opacity: 0; transform: scale(0.94); }
-    }
+    @keyframes ca-tooltip-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
+    @keyframes ca-tooltip-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.94); } }
 }
 </style>

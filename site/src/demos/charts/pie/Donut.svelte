@@ -11,4 +11,4 @@
   ];
 </script>
 
-<Card full><PieChart data={marketData} donut height="300px" /></Card>
+<Card full><PieChart label="Share by category" data={marketData} donut height="300px" /></Card>

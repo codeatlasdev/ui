@@ -51,6 +51,7 @@
 
 {#snippet inner()}
   {#if icon}<span class="ca-setting-item__icon" aria-hidden="true">{@render icon()}</span>{/if}
+  <span class="ca-x-setting-item-main">
   <span class="ca-setting-item__text">
     <span class="ca-setting-item__label">{#if typeof label === 'string'}{label}{:else}{@render label()}{/if}</span>
     {#if description}
@@ -62,6 +63,7 @@
       {@render children()}
     </span>
   {/if}
+  </span>
   {#if showChevron}
     <span class="ca-setting-item__chevron" aria-hidden="true"><ChevronRight size={16} /></span>
   {/if}
@@ -116,12 +118,23 @@
       block-size: var(--ca-setting-item-icon);
       color: var(--ca-text-secondary);
     }
+    /* Text and control: the control goes under the text when the text would get narrower than its floor (#2817).
+       Sized by the row itself, so it also works in a narrow drawer. */
+    .ca-x-setting-item-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ca-space-2) var(--ca-setting-item-gap);
+    }
     .ca-setting-item__text {
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-1);
-      flex: 1;
+      flex: 1 1 var(--ca-setting-item-text-min, 10rem);
       min-width: 0;
+      overflow-wrap: anywhere;
     }
     .ca-setting-item__label {
       font-size: var(--ca-font-size-body2);
@@ -134,9 +147,11 @@
       line-height: var(--ca-line-height-snug);
     }
     .ca-setting-item__control {
-      flex-shrink: 0;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      gap: var(--ca-space-2);
+      max-width: 100%;
     }
     .ca-setting-item--press .ca-setting-item__control {
       color: var(--ca-text-secondary);
@@ -147,7 +162,7 @@
       display: inline-flex;
       color: var(--ca-text-secondary);
     }
-    :global(:dir(rtl)) .ca-setting-item__chevron { scale: -1 1; }
+    :global([dir='rtl']) .ca-setting-item__chevron { scale: -1 1; }
     /* The separator above the row, drawn only inside a SettingGroup (see there). It starts where the
        text starts: after the padding, and after the icon when the row has one. */
     .ca-setting-item__rule {

@@ -22,6 +22,14 @@ export interface OverlayBridge {
 	unwind(): Promise<void>;
 }
 
+/*
+ * The rules of the machine (`primitives/layer.ts` and `overlay-history.ts`):
+ * - one entry per open modal layer with `history` on; popovers, menus and hints have none;
+ * - however a layer closes (button, Escape, scrim, drag), its entry is given back: history length is unchanged;
+ * - Back dismisses the topmost layer only when the bridge holds an entry for it, so a refused close can ask again;
+ * - focus returns to the opener and the page to its scroll position whichever way it closed.
+ */
+
 /** What the bridge has to do to bring the history entries in line with the open layers. */
 export function overlayStep(open: number, entries: number): "push" | "pop" | "idle" {
 	return open > entries ? "push" : open < entries ? "pop" : "idle";

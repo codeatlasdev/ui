@@ -5,7 +5,11 @@
   import { DEV } from 'esm-env';
   import type { Snippet } from 'svelte';
   import { ChevronRight, ExternalLink } from '@lucide/svelte';
+  import './nav-more-sheet.css';
   import Sheet from '../Sheet/Sheet.svelte';
+  import SearchField from '../SearchField/SearchField.svelte';
+  import { common } from '../../i18n/groups/common.js';
+  import { filterGroups, filterModules, SEARCH_FROM } from './more-search.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
@@ -13,6 +17,7 @@
   import { capCount } from './count.js';
   import { findActiveHrefIndex, moduleName, startsGroup, warnToneLabel, type NavMoreGroup, type NavMoreRow, type NavMoreSheetProps } from './types.js';
   const t = useMessages(appShell);
+  const words = useMessages(common);
   const uid = $props.id();
 
   let {
@@ -28,13 +33,33 @@
     activeHref,
     onNavigate,
     onPick,
-  }: NavMoreSheetProps = $props();
+    search,
+  }: NavMoreSheetProps & {
+    /** A box that filters by label, without accents. On by itself from 12 destinations. */
+    search?: boolean | { placeholder?: string };
+  } = $props();
+
+  let query = $state('');
+  $effect(() => {
+    if (!open) query = '';
+  });
+  /** Escape empties the box first. Heard at the window: the layer stack listens on the document, after it. */
+  function clear(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || !query || !(e.target instanceof HTMLInputElement) || e.target.type !== 'search') return;
+    e.preventDefault();
+    query = '';
+  }
   const name = (mod: NavMoreSheetProps['rest'][number]) => moduleName(mod, { unread: t().appShell.unread, fresh: t().appShell.new });
   // A bar of destinations: the entries are links (`href`), like the rows.
   const hrefOf = (mod: NavMoreSheetProps['rest'][number]) => (mod as { href?: string }).href;
 
   /** Every row of every group and section, in reading order. */
   let allRows = $derived((groups ?? []).flatMap((g) => [...g.rows, ...(g.sections ?? []).flatMap((s) => s.rows)]));
+  let count = $derived(groups ? allRows.length : rest.length);
+  let searchable = $derived(search ?? count >= SEARCH_FROM);
+  let shownGroups = $derived(groups && filterGroups(groups, query));
+  let shown = $derived(filterModules(rest, query));
+  let empty = $derived(!!query && (shownGroups ?? shown).length === 0);
   /** The row that is current: the longest route among every row. */
   let activeRow = $derived(allRows[findActiveHrefIndex(allRows.map((r) => (r.external ? '' : r.href)), activeHref ?? '')]);
   /** A group that is one destination of the same name: its title stays the list's name, but shown it only repeats the row (#1819). */
@@ -93,10 +118,19 @@
   </ul>
 {/snippet}
 
+<svelte:window onkeydowncapture={clear} />
+
 <Sheet bind:open {title}>
-  {#if groups}
+  {#if searchable}
+    <!-- No autofocus: on a phone it would open the keyboard over the list. -->
+    <div class="ca-nav-more__search">
+      <SearchField bind:value={query} debounce={0} placeholder={typeof search === 'object' ? search.placeholder : undefined} />
+    </div>
+  {/if}
+  {#if empty}<p class="ca-nav-more__empty" role="status">{words().common.noResults}</p>{/if}
+  {#if shownGroups}
     <div class="ca-nav-more">
-      {#each groups as group, g}
+      {#each shownGroups as group, g}
         {@const headingId = group.title ? `${uid}-${g}` : undefined}
         <section class="ca-nav-more__group" aria-labelledby={headingId}>
           {#if group.title}<h3 id={headingId} class={['ca-nav-more__title', { 'ca-sr-only': titleRepeats(group) }]}>{group.title}</h3>{/if}
@@ -112,10 +146,10 @@
     </div>
   {:else}
     <ul class="ca-bottom-nav__more" role="list">
-      {#each rest as mod, j}
+      {#each shown as mod, j}
         {@const i = modules.indexOf(mod)}
         {@const href = hrefOf(mod)}
-        <li class={{ 'ca-bottom-nav__more-li--group-start': startsGroup(rest, j) }}>
+        <li class={{ 'ca-bottom-nav__more-li--group-start': startsGroup(shown, j) }}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <svelte:element
             this={href === undefined ? 'button' : 'a'}
@@ -135,166 +169,3 @@
     <div class="ca-bottom-nav__more-extra">{@render overflow()}</div>
   {/if}
 </Sheet>
-
-<style>
-@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
-@layer ca.components {
-    /* "More" sheet: modules that did not fit on the bar, in a 3-column grid. */
-    .ca-bottom-nav__more {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--ca-space-2);
-    }
-
-    /* A group of the "More" list starts on its own row, under a hairline. */
-    .ca-bottom-nav__more-li--group-start {
-      grid-column-start: 1;
-      padding-top: var(--ca-space-2);
-      box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
-    }
-
-    .ca-bottom-nav__more-btn {
-      width: 100%;
-      min-height: var(--ca-touch-target);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--ca-space-1);
-      padding: var(--ca-space-3) var(--ca-space-1);
-      border: none;
-      border-radius: var(--ca-radius-md);
-      background: transparent;
-      color: var(--ca-text-secondary);
-      cursor: pointer;
-      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-    }
-
-    .ca-bottom-nav__more-btn--active {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
-    }
-
-    .ca-bottom-nav__more-label {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-medium);
-    }
-
-    .ca-bottom-nav__more-extra {
-      margin-top: var(--ca-space-4);
-    }
-
-    .ca-bottom-nav__more-icon {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ca-bottom-nav__more-btn { text-decoration: none; box-sizing: border-box; }
-
-    /* Grouped list variant (`groups`): rows of 56px under a title, a badge and a chevron at the end. */
-    .ca-nav-more {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ca-space-4);
-    }
-    .ca-nav-more__title {
-      margin: 0;
-      padding: 0 var(--ca-space-3) var(--ca-space-1);
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-semibold);
-      color: var(--ca-text-hint);
-      text-transform: uppercase;
-      letter-spacing: var(--ca-overline-tracking);
-    }
-    .ca-nav-more__list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .ca-nav-more__row {
-      --ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
-      box-sizing: border-box;
-      min-height: calc(var(--ca-touch-target) + var(--ca-space-3));
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-3);
-      padding: 0 var(--ca-space-3);
-      border-radius: var(--ca-radius-md);
-      color: var(--ca-text-primary);
-      text-decoration: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .ca-nav-more__row[aria-current='page'] {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 14%, transparent) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-selected));
-      color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
-    }
-    .ca-nav-more__icon {
-      display: flex;
-      color: var(--ca-text-secondary);
-    }
-    .ca-nav-more__row[data-tone='brand'] .ca-nav-more__icon { color: var(--ca-brand-text); }
-    .ca-nav-more__row[data-tone='success'] .ca-nav-more__icon { color: var(--ca-semantic-success); }
-    .ca-nav-more__row[data-tone='warning'] .ca-nav-more__icon { color: var(--ca-semantic-warning); }
-    .ca-nav-more__row[data-tone='error'] .ca-nav-more__icon { color: var(--ca-semantic-error); }
-    .ca-nav-more__row[data-tone='info'] .ca-nav-more__icon { color: var(--ca-semantic-info); }
-    .ca-nav-more__text {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      padding-block: var(--ca-space-2);
-    }
-    .ca-nav-more__label {
-      font-size: var(--ca-font-size-body2);
-      font-weight: var(--ca-font-weight-medium);
-    }
-    .ca-nav-more__desc {
-      font-size: var(--ca-font-size-caption);
-      color: var(--ca-text-secondary);
-    }
-    .ca-nav-more__row[aria-current='page'] .ca-nav-more__desc {
-      color: inherit;
-    }
-    .ca-nav-more__section + .ca-nav-more__section,
-    .ca-nav-more__list + .ca-nav-more__section {
-      margin-top: var(--ca-space-2);
-    }
-    .ca-nav-more__subtitle {
-      margin: 0;
-      padding: var(--ca-space-1) var(--ca-space-3);
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-medium);
-      color: var(--ca-text-secondary);
-    }
-    .ca-nav-more__badge {
-      flex: none;
-      min-width: var(--ca-space-5);
-      box-sizing: border-box;
-      padding: 0 var(--ca-space-1-5);
-      border-radius: var(--ca-radius-round);
-      background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
-      color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
-      font-size: var(--ca-font-size-caption);
-      font-weight: var(--ca-font-weight-semibold);
-      line-height: var(--ca-space-5);
-      text-align: center;
-    }
-    .ca-nav-more__badge[data-tone='error'] { background: var(--ca-semantic-error-fill); color: var(--ca-semantic-error-contrast); }
-    .ca-nav-more__badge[data-tone='warning'] { background: var(--ca-semantic-warning-fill, var(--ca-semantic-warning)); color: var(--ca-semantic-warning-contrast); }
-    .ca-nav-more__badge[data-tone='neutral'] { background: var(--ca-text-secondary); color: var(--ca-surface-base); }
-    :global(.ca-nav-more__end) {
-      flex: none;
-      color: var(--ca-text-hint);
-    }
-    :global(:dir(rtl) .ca-nav-more__chevron) { transform: scaleX(-1); }
-}
-</style>

@@ -27,7 +27,9 @@ function free(from: Element, root: HTMLElement): boolean {
 	if (getSelection()?.isCollapsed === false) return false;
 	for (let el: Element | null = from; el && root.contains(el); el = el.parentElement) {
 		const style = getComputedStyle(el);
-		if (style.touchAction === "none" || style.touchAction === "pan-x") return false;
+		// The root's own is not the finger's: a modal `<dialog>` takes none, so the page behind stays put.
+		if (el !== root && (style.touchAction === "none" || style.touchAction === "pan-x"))
+			return false;
 		if (el.scrollTop > 0) return false;
 		// A `column-reverse` scroller (a chat log) rests at 0 at its bottom: its top is negative.
 		if (
@@ -60,7 +62,9 @@ export function bodyDrag(drag: BodyDrag) {
 		function onStart(e: TouchEvent) {
 			stop(true);
 			const t = e.touches[0];
-			if (e.touches.length === 1 && drag.enabled())
+			// A touch on a dialog's scrim is targeted at the dialog, above its box.
+			const scrim = e.target === node && t.clientY < node.getBoundingClientRect().top;
+			if (e.touches.length === 1 && !scrim && drag.enabled())
 				from = { target: e.target as Element, x: t.clientX, y: t.clientY };
 		}
 

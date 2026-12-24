@@ -38,13 +38,10 @@
   $effect(() => {
     if (!video) return;
     const on = (e: Event) => (floating = e.type === 'enterpictureinpicture');
-    const el = video;
-    el.addEventListener('enterpictureinpicture', on);
-    el.addEventListener('leavepictureinpicture', on);
-    return () => {
-      el.removeEventListener('enterpictureinpicture', on);
-      el.removeEventListener('leavepictureinpicture', on);
-    };
+    const stop = new AbortController();
+    for (const name of ['enterpictureinpicture', 'leavepictureinpicture'])
+      video.addEventListener(name, on, stop);
+    return () => stop.abort();
   });
 
   async function toggle() {

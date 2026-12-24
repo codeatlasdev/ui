@@ -5,6 +5,7 @@ export const toast = defineGroup("toast", {
 		region: "Notifications",
 		regionAt: (position: string) => `Notifications, ${position.replace("-", " ")}`,
 		dismiss: "Dismiss",
+		kind: { success: "Success", error: "Error", warning: "Warning", info: "Information" },
 		repeated: (n: number) => `Repeated ${n} times`,
 	},
 	"pt-BR": {
@@ -21,6 +22,7 @@ export const toast = defineGroup("toast", {
 				}[position] ?? position
 			}`,
 		dismiss: "Dispensar",
+		kind: { success: "Sucesso", error: "Erro", warning: "Aviso", info: "Informação" },
 		repeated: (n: number) => `Repetida ${n} vezes`,
 	},
 });

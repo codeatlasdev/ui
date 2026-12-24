@@ -42,6 +42,10 @@ defineTheme({
 
 Title-bearing components take the same role with a `display` prop: `AuthCard`, `PageShell`, `EmptyState` (title at `--ca-font-size-display-3`) and `SiteHeader` (the current crumb). Without it their titles keep the compact heading look.
 
+## In a pane
+
+Inside a `Drawer`, `Dialog`, `Sheet`, `SurfacePanel` or chat message, a plain `h1` to `h4` (and a `Heading` without `size`) is sized for a pane: `h1` at most 24px. A `size`, and the display sizes, stay as written.
+
 <Props rows={[
   { name: "level", type: "1 | 2 | 3 | 4 | 5 | 6", default: "2", description: "The heading element. Only the tag changes, never the look." },
   { name: "size", type: "'display' | 'display-2' | 'display-3' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'", description: "The look. Defaults to the size of `level`. `display` is `--ca-font-size-display-1`." },

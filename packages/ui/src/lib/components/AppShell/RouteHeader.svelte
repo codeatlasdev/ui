@@ -36,8 +36,8 @@
     media?: Snippet;
     /** Shown when the path has no entry in `routes`. */
     title?: string;
-    titleSlot?: Snippet;
-    trailing?: Snippet;
+    /** Your own title markup, in place of `title`. */ titleSlot?: Snippet;
+    /** Actions at the end of the bar. */ trailing?: Snippet;
   }
 
   let { routes, pathname, onBack, backLabel, onNavigate, leading, media, title, titleSlot, trailing, ...rest }: Props = $props();

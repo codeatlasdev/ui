@@ -5,6 +5,7 @@
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { numberWriter } from '../../utils/format.js';
   import ProgressBar from './ProgressBar.svelte';
+  import { targetStanding } from '../../utils/target-standing.js';
   import './progress-extra.css';
 
   /** Other attributes go to the element with the role (`aria-valuetext`, `aria-labelledby`, `data-testid`); the role and values stay owned. */
@@ -29,9 +30,16 @@
     meter?: boolean;
     /** A status colour for the bar (over budget, behind, done). Colour is not the only signal: keep the number beside it. */
     tone?: 'brand' | 'success' | 'warning' | 'error' | 'info';
+    /**
+     * What `value` should be by now, against the goal `max`: success once the goal is reached, warning below the
+     * pace, neutral otherwise, and said in the value text. See `targetStanding`. An explicit `tone` wins.
+     */
+    expected?: number;
+    /** Share of `expected` under which it is behind. Default 1; `0.9` allows 10% short. */
+    paceFloor?: number;
   }
 
-  let { shape = 'bar', children, tone = 'brand', marker, ...rest }: Props = $props();
+  let { shape = 'bar', children, tone, marker, expected, paceFloor, ...rest }: Props = $props();
 
   const msg = useMessages(progress);
   const locale = useLocale();
@@ -39,11 +47,22 @@
   const target = $derived(rest.indeterminate ? undefined : marker);
   const at = $derived(target === undefined ? undefined : Math.min(1, Math.max(0, target / (rest.max ?? 100))));
   // A `marker` is said with the value, and past the end the value is said with its limit.
+  const standing = $derived(
+    expected === undefined || rest.indeterminate
+      ? undefined
+      : targetStanding(rest.value ?? 0, rest.max ?? 100, expected, paceFloor)
+  );
+  const colour = $derived(tone ?? (standing === 'ahead' ? 'success' : standing === 'behind' ? 'warning' : standing ? 'neutral' : 'brand'));
   const said = $derived.by(() => {
     const { value = 0, max = 100, indeterminate } = rest;
-    if (target !== undefined) return { 'aria-valuetext': msg().progress.target(write(value), write(max), write(target)) };
-    if (indeterminate || value <= max) return {};
-    return { 'aria-valuetext': msg().progress.over(write(value), write(max)) };
+    const amount =
+      target !== undefined
+        ? msg().progress.target(write(value), write(max), write(target))
+        : indeterminate || (value <= max && !standing)
+          ? undefined
+          : msg().progress.over(write(value), write(max));
+    if (amount === undefined) return {};
+    return { 'aria-valuetext': standing ? `${amount}, ${msg().progress[standing]}` : amount };
   });
 </script>
 
@@ -61,4 +80,4 @@
   {#if children}<span class="ca-x-progress-middle" aria-hidden="true">{@render children()}</span>{/if}
 {/snippet}
 
-<ProgressBar {...said} {...rest} {mark} data-tone={tone === 'brand' ? undefined : tone} data-shape={shape === 'ring' ? shape : undefined} body={shape === 'ring' ? ring : undefined} />
+<ProgressBar {...said} {...rest} {mark} data-tone={colour === 'brand' ? undefined : colour} data-shape={shape === 'ring' ? shape : undefined} body={shape === 'ring' ? ring : undefined} />

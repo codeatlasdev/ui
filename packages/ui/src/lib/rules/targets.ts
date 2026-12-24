@@ -26,7 +26,7 @@ export const targets: RuleTopic = {
 			title: "A target is at least 44 px on a coarse pointer",
 			check:
 				"Under `(pointer: coarse)` every control has a hit region of at least 44 by 44 CSS px.",
-			why: "A fingertip is wider than a cursor: 44 pt (Apple) and 48 dp (Material) are the sizes the platform guides ask for, above the 24 px floor.",
+			why: "A fingertip is wider than a cursor: platform guides ask 44 pt and 48 dp, above the 24 px floor.",
 			fix: "Keep the global 44 px coarse target; grow with padding, never override it.",
 			strength: "guideline",
 			sources: ["H04", "G13"],
@@ -103,7 +103,7 @@ export const targets: RuleTopic = {
 			title: "Escape gives focus back to the trigger",
 			check:
 				"A popover, menu, sheet or dialog opened from a button and closed with Escape leaves keyboard focus on that button, not on the page body.",
-			why: "Focus dropped on the body sends a keyboard or screen reader user back to the top of the page, and they have to find their place again.",
+			why: "Focus dropped on the body sends a keyboard or screen reader user to the top of the page.",
 			fix: "Use the kit's overlays and `OverlayHistory`; your own calls `trigger.focus()` on close.",
 			strength: "guideline",
 			sources: ["W08"],

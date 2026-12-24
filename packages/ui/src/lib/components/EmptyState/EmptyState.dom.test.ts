@@ -75,13 +75,13 @@ describe("EmptyState", () => {
 			actions: snip(`<button type="button">Get started</button>`),
 		});
 		expect(screen.getByRole("status").classList.contains("ca-empty--hero")).toBe(true);
-		expect(q(screen.container, "svg").getAttribute("width")).toBe("32");
+		expect(q(screen.container, ".ca-empty__icon svg").getAttribute("width")).toBe("32");
 		expect(await checkA11y(screen.container)).toHaveNoViolations();
 	});
 
 	it("default variant uses a 24px icon", () => {
 		const screen = render(EmptyState, { title: "x", icon: Inbox });
-		expect(q(screen.container, "svg").getAttribute("width")).toBe("24");
+		expect(q(screen.container, ".ca-empty__icon svg").getAttribute("width")).toBe("24");
 	});
 
 	describe("heading level", () => {

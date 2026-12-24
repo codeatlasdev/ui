@@ -14,7 +14,7 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 ## CheckboxGroup
 
-`.ca-checkbox-group` `.ca-checkbox-group__reason` `.ca-radio-group--list`
+`.ca-checkbox-group` `.ca-checkbox-group__reason` `.ca-radio-group--list` `.ca-checkbox-group-box` `.ca-checkbox-group__label` `.ca-checkbox-group__row` `.ca-checkbox-group__desc` `.ca-checkbox-group__facts` `.ca-checkbox-group__facts--cards` `.ca-checkbox-group__fact` `.ca-checkbox-group__name` `.ca-checkbox-group__about`
 
 ## AuthForm
 
@@ -36,7 +36,7 @@ The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trig
 
 ## Accordion
 
-`.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__title` `.ca-accordion-item__trigger` `.ca-accordion-up`
+`.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__text` `.ca-accordion-item__title` `.ca-accordion-item__trailing` `.ca-accordion-item__trigger` `.ca-accordion-up`
 
 Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-accordion`.
 
@@ -70,7 +70,7 @@ Side by side from 64rem of `.ca-aside-split`. The aside is sticky at `--ca-stick
 
 ## AppShell
 
-`.ca-bottom-nav__btn--active` `.ca-bottom-nav__btn` `.ca-shell__banner` `.ca-bottom-nav__dialog-close` `.ca-bottom-nav__dialog-head` `.ca-bottom-nav__dialog-title` `.ca-bottom-nav__dialog` `.ca-bottom-nav__icon` `.ca-bottom-nav__label` `.ca-bottom-nav__more-btn--active` `.ca-bottom-nav__more-btn` `.ca-bottom-nav__more-extra` `.ca-bottom-nav__more-icon` `.ca-bottom-nav__more-label` `.ca-bottom-nav__more` `.ca-bottom-nav` `.ca-main` `.ca-mobile-header--center` `.ca-mobile-header__inner` `.ca-mobile-header__leading` `.ca-mobile-header__title--custom` `.ca-mobile-header__title` `.ca-mobile-header__trailing` `.ca-mobile-header` `.ca-nav-item--active` `.ca-nav-item--grip` `.ca-nav-item__actions` `.ca-nav-item__badge` `.ca-nav-item__color` `.ca-nav-item__count` `.ca-nav-item__dot` `.ca-nav-item__grip` `.ca-nav-item__icon` `.ca-nav-item__label` `.ca-nav-item__leading` `.ca-nav-item__link` `.ca-nav-item__pip` `.ca-nav-item` `.ca-nav-list` `.ca-nav-module-badge--dot` `.ca-nav-module-badge` `.ca-panel__header` `.ca-panel__nav` `.ca-panel__resize--active` `.ca-panel__resize` `.ca-panel__title` `.ca-panel` `.ca-rail__bottom-sep` `.ca-rail__bottom` `.ca-rail__dock` `.ca-rail__icon--active` `.ca-rail__icon--labeled` `.ca-rail__icon` `.ca-rail__label` `.ca-rail__logo-mark` `.ca-rail__logo` `.ca-rail__pip` `.ca-rail__sep` `.ca-rail__top` `.ca-rail` `.ca-section__chevron--open` `.ca-section__chevron` `.ca-section__header` `.ca-section__label` `.ca-section__trigger` `.ca-section` `.ca-shell--fullscreen` `.ca-shell--no-bottom-nav` `.ca-shell--no-mobile-header` `.ca-shell--stage` `.ca-shell-brand` `.ca-shell__body` `.ca-shell__content` `.ca-shell__desktop-header` `.ca-shell__mobile-header` `.ca-shell__stage--hidden` `.ca-shell__stage` `.ca-shell` `.ca-sidebar` `.ca-stage-panel` `.ca-bottom-nav__more-li--group-start` `.ca-panel__close` `.ca-panel__footer` `.ca-panel__override` `.ca-rail__dock--down` `.ca-rail__dock--up` `.ca-rail__dock-wrap` `.ca-rail__li--group-start` `.ca-rail__menu` `.ca-rail__menu-item` `.ca-rail__menu-item--active` `.ca-rail__menu-label` `.ca-rail__scroll` `.ca-rail__scroll--down` `.ca-rail__scroll--up` `.ca-nav-more` `.ca-nav-more__title` `.ca-nav-more__text` `.ca-nav-more__desc` `.ca-nav-more__section` `.ca-nav-more__subtitle` `.ca-nav-more__list` `.ca-nav-more__row` `.ca-nav-more__icon` `.ca-nav-more__label` `.ca-nav-more__badge` `.ca-nav-more__end` `.ca-nav-more__chevron` `.ca-route-header__back` `.ca-route-header__media` `.ca-route-header__create` `.ca-sidenav` `.ca-sidenav__head` `.ca-sidenav__brand` `.ca-sidenav__toggle` `.ca-sidenav__toggle--rail` `.ca-sidenav__top` `.ca-sidenav__nav` `.ca-sidenav__group` `.ca-sidenav__group-trigger` `.ca-sidenav__group-icon` `.ca-sidenav__group-label` `.ca-sidenav__chevron` `.ca-sidenav__chevron--open` `.ca-sidenav__group-body` `.ca-sidenav__direct` `.ca-sidenav__foot` (`.ca-shell[data-ca-nav="sidebar"][data-ca-surface="inset|flush|floating"]`; `--ca-sidenav-bg`, `--ca-sidenav-edge`, `--ca-sidenav-width`)
+`.ca-bottom-nav__btn--active` `.ca-bottom-nav__btn` `.ca-nav-more__empty` `.ca-nav-more__search` `.ca-shell__banner` `.ca-bottom-nav__dialog-close` `.ca-bottom-nav__dialog-head` `.ca-bottom-nav__dialog-title` `.ca-bottom-nav__dialog` `.ca-bottom-nav__icon` `.ca-bottom-nav__label` `.ca-bottom-nav__more-btn--active` `.ca-bottom-nav__more-btn` `.ca-bottom-nav__more-extra` `.ca-bottom-nav__more-icon` `.ca-bottom-nav__more-label` `.ca-bottom-nav__more` `.ca-bottom-nav` `.ca-main` `.ca-mobile-header--center` `.ca-mobile-header__inner` `.ca-mobile-header__leading` `.ca-mobile-header__title--custom` `.ca-mobile-header__title` `.ca-mobile-header__trailing` `.ca-mobile-header` `.ca-nav-item--active` `.ca-nav-item--grip` `.ca-nav-item__actions` `.ca-nav-item__badge` `.ca-nav-item__color` `.ca-nav-item__count` `.ca-nav-item__dot` `.ca-nav-item__grip` `.ca-nav-item__icon` `.ca-nav-item__label` `.ca-nav-item__leading` `.ca-nav-item__link` `.ca-nav-item__pip` `.ca-nav-item` `.ca-nav-list` `.ca-nav-module-badge--dot` `.ca-nav-module-badge` `.ca-panel__header` `.ca-panel__nav` `.ca-panel__resize--active` `.ca-panel__resize` `.ca-panel__title` `.ca-panel` `.ca-rail__bottom-sep` `.ca-rail__bottom` `.ca-rail__dock` `.ca-rail__icon--active` `.ca-rail__icon--labeled` `.ca-rail__icon` `.ca-rail__label` `.ca-rail__logo-mark` `.ca-rail__logo` `.ca-rail__pip` `.ca-rail__sep` `.ca-rail__top` `.ca-rail` `.ca-section__chevron--open` `.ca-section__chevron` `.ca-section__header` `.ca-section__label` `.ca-section__trigger` `.ca-section` `.ca-shell--fullscreen` `.ca-shell--no-bottom-nav` `.ca-shell--no-mobile-header` `.ca-shell--stage` `.ca-shell-brand` `.ca-shell__body` `.ca-shell__content` `.ca-shell__desktop-header` `.ca-shell__mobile-header` `.ca-shell__stage--hidden` `.ca-shell__stage` `.ca-shell` `.ca-sidebar` `.ca-stage-panel` `.ca-bottom-nav__more-li--group-start` `.ca-panel__close` `.ca-panel__footer` `.ca-panel__override` `.ca-rail__dock--down` `.ca-rail__dock--up` `.ca-rail__dock-wrap` `.ca-rail__li--group-start` `.ca-rail__menu` `.ca-rail__menu-item` `.ca-rail__menu-item--active` `.ca-rail__menu-label` `.ca-rail__scroll` `.ca-rail__scroll--down` `.ca-rail__scroll--up` `.ca-nav-more` `.ca-nav-more__title` `.ca-nav-more__text` `.ca-nav-more__desc` `.ca-nav-more__section` `.ca-nav-more__subtitle` `.ca-nav-more__list` `.ca-nav-more__row` `.ca-nav-more__icon` `.ca-nav-more__label` `.ca-nav-more__badge` `.ca-nav-more__end` `.ca-nav-more__chevron` `.ca-route-header__back` `.ca-route-header__media` `.ca-route-header__create` `.ca-sidenav` `.ca-sidenav__head` `.ca-sidenav__brand` `.ca-sidenav__toggle` `.ca-sidenav__toggle--rail` `.ca-sidenav__top` `.ca-sidenav__nav` `.ca-sidenav__group` `.ca-sidenav__group-trigger` `.ca-sidenav__group-icon` `.ca-sidenav__group-label` `.ca-sidenav__chevron` `.ca-sidenav__chevron--open` `.ca-sidenav__group-body` `.ca-sidenav__direct` `.ca-sidenav__foot` (`.ca-shell[data-ca-nav="sidebar"][data-ca-surface="inset|flush|floating"]`; `--ca-sidenav-bg`, `--ca-sidenav-edge`, `--ca-sidenav-width`)
 
 `.ca-rail-group` `.ca-rail-group__list` `.ca-rail-icon` `.ca-rail-icon__badge` `.ca-rail-icon__pill` `.ca-rail-icon__tile` `.ca-rail-list`
 
@@ -191,7 +191,11 @@ Tokens: `--ca-btn-shade` (the dark the destructive hover and the pressed inset s
 ## Card
 
 
-`.ca-card` `.ca-card--flush` `.ca-card--full` `.ca-card__header` `.ca-card__header-actions` `.ca-card__title`
+`.ca-card` `.ca-card--flush` `.ca-card--full` `.ca-card__header` `.ca-card__header-actions` `.ca-card__title` `.ca-card__heading` `.ca-card__description` (title and description)
+
+Tokens: `--ca-card-disabled-opacity` (a card with `onclick`, disabled), `--ca-block-title-min` (the width a title with a description keeps before the actions drop, also `Section`).
+
+`.ca-section__header` `.ca-section__heading` `.ca-section__title` `.ca-section__description` `.ca-section__header-actions`: the header of `Section`; `--ca-section-title-size`, `--ca-section-header-gap`
 
 ## CornerAssistant
 
@@ -219,7 +223,7 @@ The body carries `[data-status="ready|loading|empty|error"]`. Tokens: `--ca-char
 
 ## Chip
 
-`.ca-chip` `.ca-chip--brand` `.ca-chip--error` `.ca-chip--info` `.ca-chip--interactive` `.ca-chip--lg` `.ca-chip--selected` `.ca-chip--sm` `.ca-chip--success` `.ca-chip--warning` `.ca-chip__delete` `.ca-chip__icon` `.ca-chip__label`
+`.ca-chip` `.ca-chip--brand` `.ca-chip--custom` `.ca-chip__count` `.ca-chip__hint` `.ca-chip--error` `.ca-chip--info` `.ca-chip--interactive` `.ca-chip--lg` `.ca-chip--selected` `.ca-chip--sm` `.ca-chip--success` `.ca-chip--warning` `.ca-chip__delete` `.ca-chip__icon` `.ca-chip__label`
 
 Tokens: `--ca-chip-shade` (the dark the status text colours mix with when the theme has no `--ca-semantic-*-fg`, default black).
 
@@ -243,7 +247,7 @@ State attributes on `.ca-chip-group__chip`: `data-state="checked|unchecked"`, `d
 
 ## CodeSnippet
 
-`.ca-code-snippet` `.ca-code-snippet__copy` `.ca-code-snippet__lang` `.ca-code-snippet__pre` `.ca-code-snippet__pre--raw` `.ca-code-snippet__toolbar`
+`.ca-code-snippet` `.ca-code-snippet__copy` `.ca-code-snippet__lang` `.ca-code-snippet__title` `.ca-code-snippet__pre` `.ca-code-snippet__pre--raw` `.ca-code-snippet__toolbar`
 
 Tokens: `--ca-code-snippet-comment-light` (the comment colour in light mode where the theme's own comment colour is below 4.5:1).
 
@@ -328,9 +332,9 @@ Token: `--ca-cf-gap` (falls back to `--ca-field-gap`). The value box is `user-se
 
 ## DataTable
 
-`.ca-col-header__idle` `.ca-col-header` `.ca-col-toggle__check` `.ca-col-toggle__content` `.ca-col-toggle__item` `.ca-col-toggle__trigger` `.ca-datatable__busy` `.ca-datatable__clear` `.ca-datatable__empty-value` `.ca-datatable__end` `.ca-datatable__tfoot` `.ca-datatable__totals` `.ca-datatable__empty-panel` `.ca-datatable__glass` `.ca-datatable__grip-cell` `.ca-datatable__grip-col` `.ca-datatable__grip` `.ca-datatable__group-count` `.ca-datatable__group-row` `.ca-datatable__group-toggle` `.ca-datatable__group` `.ca-datatable__no-results-icon` `.ca-datatable__no-results-inner` `.ca-datatable__no-results-sub` `.ca-datatable__no-results-title` `.ca-datatable__no-results` `.ca-datatable__pin-end` `.ca-datatable__pin-start` `.ca-datatable__resize--active` `.ca-datatable__resize` `.ca-datatable__row--clickable` `.ca-datatable__scroll--busy` `.ca-datatable__scroll` `.ca-datatable__skeleton` `.ca-datatable__table--fixed` `.ca-datatable__table--grip` `.ca-datatable__table--pinned` `.ca-datatable__table--sticky` `.ca-datatable__table` `.ca-datatable__tbody` `.ca-datatable__th--resizable` `.ca-datatable__thead` `.ca-datatable` `.ca-dt-pagination__btn` `.ca-dt-pagination__count` `.ca-dt-pagination__label` `.ca-dt-pagination__nav` `.ca-dt-pagination__select` `.ca-dt-pagination__size` `.ca-dt-pagination` `.ca-dt-toolbar__count` `.ca-dt-toolbar__export` `.ca-dt-toolbar__input` `.ca-dt-toolbar__left` `.ca-dt-toolbar__right` `.ca-dt-toolbar__search-icon` `.ca-dt-toolbar__search` `.ca-dt-toolbar__spinner` `.ca-dt-toolbar` `.ca-facet__badge` `.ca-facet__check` `.ca-facet__clear` `.ca-facet__content` `.ca-facet__count` `.ca-facet__empty` `.ca-facet__footer` `.ca-facet__item--active` `.ca-facet__item-label` `.ca-facet__item` `.ca-facet__list` `.ca-facet__sep` `.ca-facet__trigger` `.ca-spin` `.ca-table-container` `.ca-table-wrap` `.ca-table` `.ca-datatable__card-list` `.ca-datatable__card-skeleton` `.ca-datatable__cards` `.ca-datatable__cards--busy` `.ca-datatable__group-bar` `.ca-datatable__sheet` `.ca-datatable__sort` `.ca-datatable__table--compact` `.ca-dt-toolbar__density`
+`.ca-col-header__idle` `.ca-col-header-tip` `.ca-col-header` `.ca-col-toggle__check` `.ca-col-toggle__content` `.ca-col-toggle__item` `.ca-col-toggle__trigger` `.ca-datatable__busy` `.ca-datatable__clear` `.ca-datatable__empty-value` `.ca-datatable__end` `.ca-datatable__tfoot` `.ca-datatable__totals` `.ca-datatable__empty-panel` `.ca-datatable__glass` `.ca-datatable__grip-cell` `.ca-datatable__grip-col` `.ca-datatable__grip` `.ca-datatable__group-count` `.ca-datatable__group-row` `.ca-datatable__group-toggle` `.ca-datatable__group` `.ca-datatable__no-results-icon` `.ca-datatable__no-results-inner` `.ca-datatable__no-results-sub` `.ca-datatable__no-results-title` `.ca-datatable__no-results` `.ca-datatable__pin-end` `.ca-datatable__pin-start` `.ca-datatable__resize--active` `.ca-datatable__resize` `.ca-datatable__row--clickable` `.ca-datatable__scroll--busy` `.ca-datatable__scroll` `.ca-datatable__skeleton` `.ca-datatable__table--fixed` `.ca-datatable__table--grip` `.ca-datatable__table--pinned` `.ca-datatable__table--sticky` `.ca-datatable__table` `.ca-datatable__tbody` `.ca-datatable__th--resizable` `.ca-datatable__thead` `.ca-datatable` `.ca-dt-pagination__btn` `.ca-dt-pagination__count` `.ca-dt-pagination__label` `.ca-dt-pagination__nav` `.ca-dt-pagination__select` `.ca-dt-pagination__size` `.ca-dt-pagination` `.ca-dt-toolbar__count` `.ca-dt-toolbar__export` `.ca-dt-toolbar__input` `.ca-dt-toolbar__left` `.ca-dt-toolbar__right` `.ca-dt-toolbar__search-icon` `.ca-dt-toolbar__search` `.ca-dt-toolbar__spinner` `.ca-dt-toolbar` `.ca-facet__badge` `.ca-facet__check` `.ca-facet__clear` `.ca-facet__content` `.ca-facet__count` `.ca-facet__empty` `.ca-facet__footer` `.ca-facet__item--active` `.ca-facet__item-label` `.ca-facet__item` `.ca-facet__list` `.ca-facet__sep` `.ca-facet__trigger` `.ca-spin` `.ca-table-container` `.ca-table-wrap` `.ca-table` `.ca-datatable__card-list` `.ca-datatable__card-skeleton` `.ca-datatable__cards` `.ca-datatable__cards--busy` `.ca-datatable__group-bar` `.ca-datatable__sheet` `.ca-datatable__sort` `.ca-datatable__table--compact` `.ca-dt-toolbar__density`
 
-Below `md` a row is `li.ca-datatable__card` (`.ca-datatable__card-title`, `-subtitle`, `-meta`, `-field`, `-more`, `-actions`; `--pressable` when a long press opens the action sheet) inside `.ca-datatable__cards`. Row actions are `.ca-datatable__actions[data-reveal="hover" | "always"]` with `.ca-datatable__shortcuts` inside; `[data-row]` marks a table row or a card. `.ca-datatable__table--compact` is the compact density. With selection (`selected` or `bulkActions`), `.ca-datatable__table--select` has a `.ca-datatable__select-cell` per row, a card is `.ca-datatable__card--selectable` with `.ca-datatable__card-select`, `.ca-datatable__select-page` holds the cards' select-all, `[data-selected]` marks a selected row or card, and `.ca-datatable__bulk` (`.ca-datatable__bulk-count`) is the bar.
+Below `md` a row is `li.ca-datatable__card` (`.ca-datatable__card-title`, `-subtitle`, `-meta`, `-field`, `-more`, `-actions`; `--pressable` when a long press opens the action sheet) inside `.ca-datatable__cards`. Row actions are `.ca-datatable__actions[data-reveal="hover" | "always"]` with `.ca-datatable__shortcuts` inside; `.ca-datatable__card-actions` stands on the title's line, or last with two shortcuts or more (`--below`). `[data-row]` marks a table row or a card. With `rowHref` the first cell (a card's title) holds `a.ca-datatable__row-link`. `.ca-datatable__table--compact` is the compact density. With selection (`selected` or `bulkActions`), `.ca-datatable__table--select` has a `.ca-datatable__select-cell` per row, a card is `.ca-datatable__card--selectable` with `.ca-datatable__card-select`, `.ca-datatable__select-page` holds the cards' select-all, `[data-selected]` marks a selected row or card, and `.ca-datatable__bulk` (`.ca-datatable__bulk-count`) is the bar.
 
 Look variables of `DataTable`, set on `:root` or on the table's own `class`: `--ca-datatable-card-gap` `--ca-datatable-card-label-size` `--ca-datatable-card-p` `--ca-datatable-card-title-size` `--ca-datatable-card-title-weight` `--ca-datatable-card-value-size` `--ca-datatable-cell-p` `--ca-datatable-compact-cell-py` `--ca-datatable-compact-head-h` `--ca-datatable-control-bg` `--ca-datatable-control-h` `--ca-datatable-control-radius` `--ca-datatable-count-display` `--ca-datatable-empty-bg` `--ca-datatable-empty-min-h` `--ca-datatable-font-size` `--ca-datatable-gap` `--ca-datatable-head-bg` `--ca-datatable-head-case` `--ca-datatable-head-color` `--ca-datatable-head-font-size` `--ca-datatable-head-font-weight` `--ca-datatable-head-h` `--ca-datatable-head-p` `--ca-datatable-head-tracking` `--ca-datatable-no-results-gap` `--ca-datatable-no-results-icon` `--ca-datatable-no-results-icon-bg` `--ca-datatable-no-results-icon-radius` `--ca-datatable-no-results-p` `--ca-datatable-no-results-sub-size` `--ca-datatable-no-results-title-size` `--ca-datatable-page-btn-bg` `--ca-datatable-page-btn-size` `--ca-datatable-page-radius` `--ca-datatable-page-size-bg` `--ca-datatable-page-size-h` `--ca-datatable-page-size-w` `--ca-datatable-search-bg` `--ca-datatable-search-font-size` `--ca-datatable-search-h` `--ca-datatable-search-w` `--ca-datatable-sort-gap` `--ca-datatable-sort-h` `--ca-datatable-sort-idle-opacity` `--ca-datatable-sort-p` `--ca-datatable-sort-radius` `--ca-datatable-tools-display` `--ca-datatable-tools-gap`.
 
@@ -343,7 +347,7 @@ An editable cell (`meta.editable`) is `button.ca-datatable__edit`, which an inpu
 
 ## Dialog
 
-`.ca-dialog` `.ca-dialog--chromeless` `.ca-dialog--split` `.ca-dialog-in` `.ca-dialog-out` `.ca-dialog__actions` `.ca-dialog__body` `.ca-dialog__description` `.ca-dialog__header` `.ca-dialog__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay-in` `.ca-overlay-out`
+`.ca-dialog` `.ca-dialog--chromeless` `.ca-dialog--full` `.ca-dialog--split` `.ca-dialog-in` `.ca-dialog-out` `.ca-dialog__actions` `.ca-dialog__body` `.ca-dialog__description` `.ca-dialog__header` `.ca-dialog__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay-in` `.ca-overlay-out`
 
 Dialog panel: `--ca-dialog-width` (overrides the size's max width), `--ca-dialog-radius`, `--ca-dialog-top-offset` (with `placement="top"`, which adds `data-placement="top"` to `dialog.ca-dialog`).
 
@@ -381,9 +385,9 @@ DocsHeader: `[data-compact]` on `.ca-docs-header` while its sections do not fit 
 
 ## Drawer
 
-`.ca-drawer` `.ca-drawer--bottom` `.ca-drawer--left` `.ca-drawer--right` `.ca-drawer-bottom-in` `.ca-drawer-bottom-out` `.ca-drawer-left-in` `.ca-drawer-left-out` `.ca-drawer-right-in` `.ca-drawer-right-out` `.ca-drawer__actions` `.ca-drawer__body` `.ca-drawer__header` `.ca-drawer__header--bare` `.ca-drawer__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay--drawer`
+`.ca-drawer` `.ca-drawer--bottom` `.ca-drawer--left` `.ca-drawer--right` `.ca-drawer-bottom-in` `.ca-drawer-bottom-out` `.ca-drawer-left-in` `.ca-drawer-left-out` `.ca-drawer-right-in` `.ca-drawer-right-out` `.ca-drawer__actions` `.ca-drawer__body` `.ca-drawer__header` `.ca-drawer__header--bare` `.ca-drawer__resize` `.ca-drawer__title` `.ca-layer-close` `.ca-overlay` `.ca-overlay--drawer`
 
-State attributes on `dialog.ca-drawer`: `data-chromeless` (body padding 0, no header), `data-full-bleed="sm|md|lg"` (full viewport below the breakpoint). `.ca-drawer__body` is a flex column with `min-height: 0`.
+State attributes on `dialog.ca-drawer`: `data-mobile="sheet"`, `data-swipe` (the drag is loaded; the handle is drawn), `data-chromeless` (body padding 0, no header), `data-full-bleed="sm|md|lg"` (full viewport below the breakpoint). `.ca-drawer__body` is a flex column with `min-height: 0`.
 
 ## DropdownMenu
 
@@ -421,7 +425,7 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 ## EnvBanner
 
-`.ca-env-banner`, tone on `data-tone` (`info`, `success`, `warning`, `danger`). A fixed pill at the bottom-start corner of the viewport (`z-index: var(--ca-z-snackbar)`), `pointer-events: none`, hidden when printing; drawn only after mount, so it is not in the server HTML. Tokens: `--ca-env-banner-fill`, `--ca-env-banner-on`. `TestAccountBanner` renders the same element.
+`.ca-env-banner`, tone on `data-tone` (`info`, `success`, `warning`, `danger`); `data-variant="line"` is a top line (`--ca-env-banner-line`). A fixed pill at the bottom-start corner of the viewport (`z-index: var(--ca-z-snackbar)`), `pointer-events: none`, hidden when printing; drawn only after mount, so it is not in the server HTML. Tokens: `--ca-env-banner-fill`, `--ca-env-banner-on`. `TestAccountBanner` renders the same element.
 
 ## CountdownRing
 
@@ -640,7 +644,7 @@ Tokens: `--ca-crop-shade` (the dark the dimmed picture around the frame mixes wi
 
 ## VideoPlayer
 
-`.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track` `.ca-video__volume`
+`.ca-video` `.ca-video--playing` `.ca-video__bar` `.ca-video__btn` `.ca-video__chapter` `.ca-video__chapter-title` `.ca-video__close` `.ca-video__cue` `.ca-video__error` `.ca-video__fill` `.ca-video__frame` `.ca-video__lang` `.ca-video__media` `.ca-video__overlay` `.ca-video__play` `.ca-video__play-icon` `.ca-video__row` `.ca-video__scrub` `.ca-video__spacer` `.ca-video__track` `.ca-video__volume` (`data-controls` on `.ca-video`, `data-seen` after the first play)
 
 Tokens, set on the player or an ancestor: `--ca-video-max-h` (tallest the picture grows, default 80 of the viewport height), `--ca-video-cue-bg`, `--ca-video-cue-fg` and `--ca-video-cue-size` (the caption box). `--ca-video-aspect` is set from the `aspect` prop. `data-immersive` is on `.ca-video` while a vertical video fills the phone screen; `.ca-video__frame` is then `position: fixed`. `.ca-video__play` is the big button over the picture; the small controls are `.ca-video__btn` and carry `ca-video__rate`, `ca-video__cc`, `ca-video__mute`, `ca-video__pip` and `ca-video__full`.
 
@@ -728,7 +732,7 @@ Tokens, set on `.ca-annot`: `--ca-annot-ink` (the cursor ring and the text box b
 
 ## InstallPrompt
 
-`.ca-install` `.ca-install-dismissed` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title`
+`.ca-install` `.ca-install-dismissed` `.ca-install__actions` `.ca-install__body` `.ca-install__close` `.ca-install__error` `.ca-install__glyph` `.ca-install__icon` `.ca-install__steps` `.ca-install__text` `.ca-install__title` `.ca-install-entry` (`InstallEntry`, a `SettingItem`).
 
 `InstallDialog` (#1829): a `Dialog` (its classes) with `.ca-install-dialog__media` above the guide.
 
@@ -800,7 +804,7 @@ Tokens: `--ca-notif-center-max-height` (tallest the panel grows, default `520px`
 
 `.ca-kanban` `.ca-kanban--bare` `.ca-kanban--fade` `.ca-kanban--flat` `.ca-kanban--mobile` `.ca-kanban--move-hover` `.ca-kanban--quiet` `.ca-kanban--rows` `.ca-kanban--tight` `.ca-kanban--snap` `.ca-kanban--swipe` `.ca-kanban__board` `.ca-kanban__body` `.ca-kanban__overview` `.ca-kanban__card` `.ca-kanban__col` `.ca-kanban__cell` `.ca-kanban__cells` `.ca-kanban__chev` `.ca-kanban__colhead` `.ca-kanban__colheads` `.ca-kanban__count` `.ca-kanban__count--toggle` `.ca-kanban__dot` `.ca-kanban__empty` `.ca-kanban__fold` `.ca-kanban__fold-name` `.ca-kanban__fold-drop` `.ca-kanban__grid` `.ca-kanban__grip` `.ca-kanban__group` `.ca-kanban__grouphead` `.ca-kanban__hbtn` `.ca-kanban__head` `.ca-kanban__hidden` `.ca-kanban__hidden-btn` `.ca-kanban__hidden-name` `.ca-kanban__hidden-row` `.ca-kanban__hidden-title` `.ca-kanban__list` `.ca-kanban__minibar` `.ca-kanban__minicount` `.ca-kanban__more` `.ca-kanban__move` `.ca-kanban__nav` `.ca-kanban__nav--next` `.ca-kanban__nav--prev` `.ca-kanban__pick` `.ca-kanban__picker` `.ca-kanban__peek` `.ca-kanban__rail` `.ca-kanban__row` `.ca-kanban__rowbtn` `.ca-kanban__rowhead` `.ca-kanban__rowhead-in` `.ca-kanban__rowname` `.ca-kanban__select` `.ca-kanban__check` `.ca-kanban__selbar` `.ca-kanban__selcount` `.ca-kanban__selclear` `.ca-kanban__skeleton` `.ca-kanban__status` `.ca-kanban__stages-more` `.ca-kanban__strip` `.ca-kanban__summary` `.ca-kanban__summary--row` `.ca-kanban__tab` `.ca-kanban__tab-label` `.ca-kanban__tabs` `.ca-kanban__title`
 
-Tokens: `--ca-kanban-col-width` (column width, default `clamp(15rem, 22vw, 20rem)`), `--ca-kanban-gap` (gap between columns, default `var(--ca-space-3)`), `--ca-kanban-peek` (compact swipe track: how much of the next stage shows at the right edge, default `var(--ca-space-4)`). Desktop board: `.ca-kanban__nav` (`--prev` / `--next`) wraps the previous/next stage `IconButton` over the fade of an edge with hidden columns. Compact layout: `.ca-kanban__strip` wraps the tablist and the `.ca-kanban__stages-more` "+N" button when stages are `hidden`; the "Move to…" and "+N" sheet lists `.ca-kanban__pick` buttons in a `.ca-kanban__picker`. Stable hooks: `data-kanban-column="<column id>"` on each column, `data-card-id="<card id>"` on each card (`li`). With `cardHref` the `.ca-kanban__body` is an `<a>`. Collapsed columns (#1039): a column that is collapsed or empty (`emptyColumns="collapse"`, the default) is `[data-kanban-column][data-collapsed]`, a strip of `--ca-kanban-strip-width` (default `var(--ca-space-8)`, `--ca-touch-target` under a coarse pointer) that opens to `--ca-kanban-strip-open` (default `10rem`) while a card is dragged (`.ca-kanban__board[data-dragging]`); its `.ca-kanban__fold` button is the column's name, count and `aria-expanded`, its list (`aria-hidden`) only takes the drop. `emptyColumns="hide"` renders `.ca-kanban__hidden` (`--ca-kanban-hidden-width`, default `14rem`) with one `.ca-kanban__hidden-row[data-kanban-hidden="<column id>"]` per empty column, each a drop target. Header extras: `.ca-kanban__status`, `.ca-kanban__hbtn` (the "+" and "…" buttons, 24px, 44px under a coarse pointer), `.ca-kanban__count--toggle` (count button with `onsummarychange`) and `data-over-limit` on the count of a column over its `limit`. Selection and peek (#1043): `.ca-kanban--fade` is `edgeFade`; a selected card is `[data-card-id][data-selected]`; `.ca-kanban__select` is the touch checkbox (`aria-pressed`, 44px) with its `.ca-kanban__check`; `.ca-kanban__selbar` is the action bar with `.ca-kanban__selcount` and `.ca-kanban__selclear`; `.ca-kanban__peek` is the fixed, non-modal preview dialog. While a card is dragged its clone is `.ca-kanban__card.ca-dnd-overlay` (fixed, full opacity, a 1px ring). Quiet look (#1042): `.ca-kanban--quiet` (also `--flat`), `.ca-kanban--tight` (`density="compact"`) and `.ca-kanban--move-hover` (`moveVisibility="hover"`, not in the phone layout). Tokens `--ca-kanban-card-bg`, `--ca-kanban-card-bg-hover`, `--ca-kanban-card-ring` (default `--ca-ring-hairline`), `--ca-kanban-head-h`, `--ca-kanban-col-pad`, `--ca-kanban-text-weight`, `--ca-kanban-strip-width`, `--ca-kanban-strip-open`, `--ca-kanban-hidden-width`; `--ca-kanban-chip-h` (24px, 18px compact) is published by the board for `CardChip`, and `--ca-kanban-move-size` and `--ca-kanban-move-gutter` on every card. Also `## CardChip` and `## CardMeta` below. Rows (#1040): with `rows` the desktop board is `.ca-kanban__grid` (`role="table"`, tracks in `--ca-kanban-tracks`, a folded column's track is `--ca-kanban-fold-track`): `.ca-kanban__colheads` (sticky top, one `.ca-kanban__colhead` per column, `data-kanban-column`) and one `.ca-kanban__row[data-kanban-row]` (`role="rowgroup"`, `data-folded` while collapsed) per row with a sticky `.ca-kanban__rowhead` (`.ca-kanban__rowhead-in` sticks to the left, `.ca-kanban__rowbtn[aria-expanded]`, `.ca-kanban__minibar` when folded) and `.ca-kanban__cells` of `.ca-kanban__cell`. Each cell's list is `.ca-kanban__list[data-kanban-list-col][data-kanban-list-row]`. On a phone a row is `.ca-kanban__group` with a `.ca-kanban__grouphead` button. `--ca-kanban-sticky-bg` (default `var(--ca-surface-base)`) paints the sticky heads.
+Tokens: `--ca-kanban-col-width` (column width, default `clamp(15rem, 22vw, 20rem)`), `--ca-kanban-gap` (gap between columns, default `var(--ca-space-3)`), `--ca-kanban-peek` (compact swipe track: how much of the next stage shows at the right edge, default `var(--ca-space-4)`). Desktop board: `.ca-kanban__nav` (`--prev` / `--next`) wraps the previous/next stage `IconButton` over the fade of an edge with hidden columns. Compact layout: `.ca-kanban__strip` wraps the tablist and the `.ca-kanban__stages-more` "+N" button when stages are `hidden`; the "Move to…" and "+N" sheet lists `.ca-kanban__pick` buttons in a `.ca-kanban__picker`. Stable hooks: `data-kanban-column="<column id>"` on each column, `data-card-id="<card id>"` on each card (`li`). With `cardHref` the `.ca-kanban__body` is an `<a>`. Collapsed columns (#1039): a column that is collapsed or empty (`emptyColumns="collapse"`, the default) is `[data-kanban-column][data-collapsed]`, a strip of `--ca-kanban-strip-width` (default `var(--ca-space-8)`, `--ca-touch-target` under a coarse pointer) that opens to `--ca-kanban-strip-open` (default `10rem`) while a card is dragged (`.ca-kanban__board[data-dragging]`); its `.ca-kanban__fold` button is the column's name, count and `aria-expanded`, its list (`aria-hidden`) only takes the drop. `emptyColumns="hide"` renders `.ca-kanban__hidden` (`--ca-kanban-hidden-width`, default `14rem`) with one `.ca-kanban__hidden-row[data-kanban-hidden="<column id>"]` per empty column, each a drop target. Header extras: `.ca-kanban__status`, `.ca-kanban__hbtn` (the "+" and "…" buttons, 24px, 44px under a coarse pointer), `.ca-kanban__count--toggle` (count button with `onsummarychange`) and `data-over-limit` on the count of a column over its `limit`. Selection and peek (#1043): `.ca-kanban--fade` is `edgeFade`; a selected card is `[data-card-id][data-selected]`; `.ca-kanban__select` is the touch checkbox (`aria-pressed`, 44px) with its `.ca-kanban__check`; `.ca-kanban__selbar` is the action bar with `.ca-kanban__selcount` and `.ca-kanban__selclear`; `.ca-kanban__peek` is the fixed, non-modal preview dialog. While a card is dragged its clone is `.ca-kanban__card.ca-dnd-overlay` (fixed, full opacity, a 1px ring). Quiet look (#1042): `.ca-kanban--quiet` (also `--flat`), `.ca-kanban--tight` (`density="compact"`) and `.ca-kanban--move-hover` (`moveVisibility="hover"`, not in the phone layout). Tokens `--ca-kanban-card-bg`, `--ca-kanban-card-bg-hover`, `--ca-kanban-card-ring` (default `--ca-ring-hairline`), `--ca-kanban-head-h`, `--ca-kanban-col-pad`, `--ca-kanban-text-weight`, `--ca-kanban-strip-width`, `--ca-kanban-strip-open`, `--ca-kanban-hidden-width`; `--ca-kanban-chip-h` (24px, 18px compact) is published by the board for `CardChip`, and `--ca-kanban-move-size` and `--ca-kanban-move-gutter` on every card. Also `## CardChip` and `## CardMeta` below. Rows (#1040): with `rows` the desktop board is `.ca-kanban__grid` (`role="table"`, tracks in `--ca-kanban-tracks`, a folded column's track is `--ca-kanban-fold-track`): `.ca-kanban__colheads` (sticky top, one `.ca-kanban__colhead` per column, `data-kanban-column`) and one `.ca-kanban__row[data-kanban-row]` (`role="rowgroup"`, `data-folded` while collapsed) per row with a sticky `.ca-kanban__rowhead` (`.ca-kanban__rowhead-in` sticks to the left, `.ca-kanban__rowbtn[aria-expanded]`, `.ca-kanban__minibar` when folded) and `.ca-kanban__cells` of `.ca-kanban__cell`. Each cell's list is `.ca-kanban__list[data-kanban-list-col][data-kanban-list-row]`. On a phone a row is `.ca-kanban__group` with a `.ca-kanban__grouphead` button. `--ca-kanban-sticky-bg` (default `var(--ca-surface-base)`) paints the sticky heads. `--ca-kanban-max-height` bounds a board with no sized parent (`data-height="content"` lifts it).
 
 ## CardChip
 
@@ -874,7 +878,11 @@ Tokens: `--ca-md-gap` (with `layout="stack"`, the space between the list, the de
 
 ## MediaGrid
 
-`.ca-media-grid` `.ca-media-grid__doc` `.ca-media-grid__doc-title` `.ca-media-grid__duration` `.ca-media-grid__failed` `.ca-media-grid__grid` `.ca-media-grid__grid--single` `.ca-media-grid__grid--wide` `.ca-media-grid__img` `.ca-media-grid__img--hidden` `.ca-media-grid__more` `.ca-media-grid__play` `.ca-media-grid__skeleton` `.ca-media-grid__tile`
+`.ca-media-grid` `.ca-media-grid__doc` `.ca-media-grid__doc-title` `.ca-media-grid__duration` `.ca-media-grid__failed` `.ca-media-grid__grid` `.ca-media-grid__grid--single` `.ca-media-grid__grid--wide` `.ca-media-grid__img` `.ca-media-grid__img--hidden` `.ca-media-grid__more` `.ca-media-grid__play` `.ca-media-grid__skeleton` `.ca-media-grid__tile` `.ca-media-grid__cell` `.ca-media-grid__foot` `.ca-media-grid__text` `.ca-media-grid__caption` `.ca-media-grid__meta` `.ca-media-grid__actions`
+
+## MentionField
+
+`.ca-mention` `.ca-mention__caret` `.ca-mention__list` `.ca-mention__opt` (`[data-highlighted]` on the active one) `.ca-mention__opt-hint` `.ca-mention__opt-label`
 
 ## Menubar
 
@@ -930,7 +938,7 @@ Tokens: `--ca-notif-max-height` (tallest the panel grows, default `480px`, cappe
 
 ## PageShell
 
-`.ca-page-shell` `.ca-page-shell--flow` `.ca-page-shell__actions` `.ca-page-shell__bar` (the `barActions`, drawn in the shell's mobile header) `.ca-page-shell__aside` `.ca-page-shell__body` `.ca-page-shell__description` `.ca-page-shell__subtitle` `.ca-page-shell__title-menu` (the `titleMenu` chevron) `.ca-page-shell__count` `.ca-page-shell__extra` `.ca-page-shell__frame` `.ca-page-shell__header` `.ca-page-shell__heading` `.ca-page-shell__icon` `.ca-page-shell__layout` `.ca-page-shell__layout--aside` `.ca-page-shell__layout--reading` `.ca-page-shell__leading` `.ca-page-shell__main` `.ca-page-shell__meta` `.ca-page-shell__more` `.ca-page-shell__status` `.ca-page-shell__title` `.ca-page-shell__title--display` `.ca-page-shell__top` `.ca-shell__content`
+`.ca-page-shell` `.ca-page-shell--flow` `.ca-page-shell__actions` `.ca-page-shell__bar` (the `barActions`, drawn in the shell's mobile header) `.ca-page-shell__aside` `.ca-page-shell__body` `.ca-page-shell__description` `.ca-page-shell__subtitle` `.ca-page-shell__title-menu` (the `titleMenu` chevron) `.ca-page-shell__count` `.ca-page-shell__extra` `.ca-page-shell__frame` `.ca-page-shell__header` `.ca-page-shell__heading` `.ca-page-shell__icon` `.ca-page-shell__layout` `.ca-page-shell__layout--aside` `.ca-page-shell__layout--reading` `.ca-page-shell__leading` `.ca-page-shell__back` (`backPlacement`) `.ca-page-shell__main` `.ca-page-shell__meta` `.ca-page-shell__more` `.ca-page-shell__status` `.ca-page-shell__title` `.ca-page-shell__title--display` `.ca-page-shell__top` `.ca-shell__content`
 
 `.ca-page-shell__actions` is a right-aligned wrapping flex row (`flex: 0 1 auto`, `min-width: 0`), so many actions wrap instead of being clipped; the title column keeps `min-width: min(12rem, 100%)`. With a `data-priority="primary"` action in it the row gets `data-collapse` (one line, children `flex: none`): `.ca-page-shell__more` wraps the "More" `IconButton` (`ca-icon-btn`) and is shown (`data-shown`) only while an action is hidden; a hidden action carries `data-overflowed` and `display: none` (it stays in the DOM, and its menu entry clicks it). `data-overflow="Label"` names an action's menu entry. The same mechanics as `.ca-toolbar__more`.
 
@@ -1052,7 +1060,7 @@ State attributes on `.ca-scroll-row`: `[data-fade="start|end|both"]` (the edge(s
 
 ## BlockEditor (`@codeatlasdev/ui/content`)
 
-`.ca-block-editor` `.ca-block-editor__main` `.ca-block-editor__block` `.ca-block-editor__type` `.ca-block-editor__hint` `.ca-block-editor__empty` `.ca-block-editor__note` `.ca-block-editor__actions` `.ca-block-editor__add` `.ca-block-editor__issues` `.ca-block-editor__issues-title` `.ca-block-editor__issue` `.ca-block-editor__preview`
+`.ca-block-editor` `.ca-block-editor__main` `.ca-block-editor__block` `.ca-block-editor__type` `.ca-block-editor__hint` `.ca-block-editor__empty` `.ca-block-editor__note` `.ca-block-editor__actions` `.ca-block-editor__add` `.ca-block-editor__issues` `.ca-block-editor__issues-title` `.ca-block-editor__issue` `.ca-block-editor__preview` `.ca-block-editor--nested`
 
 The field editors inside a block: `.ca-field-editor__row` `.ca-field-editor__item` `.ca-field-editor__fields` `.ca-field-editor__grid` `.ca-field-editor__gridrow` `.ca-field-editor__mono`. `[data-preview]` on the root (the preview sits beside the editor from 60rem of container width); `[data-block-id]` and `[data-block-type]` on each block's editor. Tokens: `--ca-grid-cols` (columns of a table's cell grid, set from the header length).
 
@@ -1076,7 +1084,7 @@ The field editors inside a block: `.ca-field-editor__row` `.ca-field-editor__ite
 
 ## EmailBuilder (`@codeatlasdev/ui/editor`)
 
-`.ca-email-builder` `.ca-email-builder__edit` `.ca-email-builder__colors` `.ca-email-builder__view` `.ca-email-builder__bar` `.ca-email-builder__title` `.ca-email-builder__scroll` `.ca-email-builder__frame`
+`.ca-email-builder` `.ca-email-builder__edit` `.ca-email-builder__colors` `.ca-email-builder__view` `.ca-email-builder__bar` `.ca-email-builder__title` `.ca-email-builder__scroll` `.ca-email-builder__frame` `.ca-email-builder__hint` `.ca-email-builder__pending`
 
 The preview frame is always 600px wide (the box scrolls when the window is narrower). Tokens: `--ca-email-h` (the frame's height, measured from the email it shows).
 
@@ -1107,7 +1115,7 @@ Tokens: `--ca-sel-max-height` (the list scrolls past it, default `280px`).
 
 ## SettingItem
 
-`.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
+`.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. `--ca-setting-item-text-min` (default 10rem) is the width the text keeps before the control goes under it. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
 
 ## SaveBar
 
@@ -1139,7 +1147,7 @@ Tokens: `--ca-skeleton-text-gap` (block margin of a text line, default `0.25em`)
 
 ## Slider
 
-`.ca-slider` `.ca-slider--sm` `.ca-slider__range` `.ca-slider__thumb` `.ca-slider__track`
+`.ca-slider` `.ca-slider--sm` `.ca-slider__range` `.ca-slider__thumb` `.ca-slider__track` `.ca-slider-box` `.ca-slider-box__head` `.ca-slider-box__label` `.ca-slider-box__value` `.ca-slider-box__desc`
 
 ## SliderField
 
@@ -1278,7 +1286,7 @@ On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `da
 
 ## Tabs
 
-`.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger__count` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker` `.ca-tabs-trigger` `.ca-tabs`
+`.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger__count` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker` `.ca-tabs-trigger` `.ca-tabs`; `data-orientation="horizontal|vertical"`, `data-sizing="equal"` on the list; `--ca-tabs-side-width`
 
 `.ca-tabs-trigger__marker` is the active tab's marker, drawn only while `slideMarkers()` (`@codeatlasdev/ui/motion`) is on (`data-ca-markers` on `<html>`): it then paints the pill fill or the line underline and slides to the next tab, and the trigger itself stops painting them.
 
@@ -1292,7 +1300,7 @@ On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `da
 
 ## Text
 
-`.ca-text` `.ca-text-body` `.ca-text-caption` `.ca-text-heading` `.ca-text-label` `.ca-text-num` `.ca-text-title`
+`.ca-text` `.ca-text-body` `.ca-text-caption` `.ca-text-heading` `.ca-text-label` `.ca-text-num` `.ca-text-title`; `data-tone`, `data-lines`, `data-truncate` (`Heading` too)
 
 The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-roles.css`, `ca.utilities` layer) for any element: `.ca-text-<role>` sets `font: var(--ca-text-<role>)` (`--ca-text-body-font` for `body`) and the role's tracking; `.ca-text-num` adds `font-variant-numeric: tabular-nums`. Override the role with `ThemeOptions.type` or `--ca-text-<role>-{size,leading,tracking,weight}` (`body`, `label` and `caption` sizes are `--ca-font-size-body1`, `-label`, `-caption`, and the label tracking is `--ca-label-tracking`).
 
@@ -1320,7 +1328,7 @@ Tokens: `--ca-tf-autofill-flood` (how far the autofill overrides paint the field
 
 ## AccountMenu
 
-`.ca-account-menu__trigger` (the avatar button) `.ca-account-menu__initials` `.ca-account-menu__identity` `.ca-account-menu__head` `.ca-account-menu__who` `.ca-account-menu__name` `.ca-account-menu__email` `.ca-account-menu__sheet` `.ca-account-menu__list` `.ca-account-menu__row` `.ca-account-menu__theme` `.ca-account-menu__theme-title`. A row of the grouped "More" sheet (`.ca-nav-more__row`) carries `[data-tone]` (icon tint) and `[aria-current="page"]`; its badge carries `[data-tone]`.
+`.ca-account-menu__trigger` (the avatar button) `.ca-account-menu__initials` `.ca-account-menu__identity` `.ca-account-menu__head` `.ca-account-menu__who` `.ca-account-menu__name` `.ca-account-menu__email` `.ca-account-menu__sheet` `.ca-account-menu__list` `.ca-account-menu__row` `.ca-account-menu__theme` `.ca-account-menu__theme-title` (`__head` sits on the identity, `__sheet` on the panel when it is a sheet, `__theme` on the theme picker). A row of the grouped "More" sheet (`.ca-nav-more__row`) carries `[data-tone]` (icon tint) and `[aria-current="page"]`; its badge carries `[data-tone]`.
 
 ## ThemeToggle
 
@@ -1350,11 +1358,11 @@ Tokens: `--ca-canvas-edge-width` (edge stroke, default `var(--ca-border-width-st
 
 ## Timeline
 
-`.ca-timeline` `.ca-timeline__connector` `.ca-timeline__content` `.ca-timeline__chevron` `.ca-timeline__date` `.ca-timeline__desc` `.ca-timeline__detail` `.ca-timeline__dot` `.ca-timeline__dot--default` `.ca-timeline__dot--error` `.ca-timeline__dot--info` `.ca-timeline__dot--success` `.ca-timeline__dot--warning` `.ca-timeline__header` `.ca-timeline__icon` `.ca-timeline__icon--default` `.ca-timeline__icon--error` `.ca-timeline__icon--info` `.ca-timeline__icon--success` `.ca-timeline__icon--warning` `.ca-timeline__item` `.ca-timeline__label` `.ca-timeline__meta` `.ca-timeline__toggle` `.ca-timeline__track`
+`.ca-timeline` `.ca-timeline__connector` `.ca-timeline__content` `.ca-timeline__chevron` `.ca-timeline__date` `.ca-timeline__desc` `.ca-timeline__detail` `.ca-timeline__dot` `.ca-timeline__dot--default` `.ca-timeline__dot--error` `.ca-timeline__dot--info` `.ca-timeline__dot--success` `.ca-timeline__dot--warning` `.ca-timeline__header` `.ca-timeline__icon` `.ca-timeline__icon--default` `.ca-timeline__icon--error` `.ca-timeline__icon--info` `.ca-timeline__icon--success` `.ca-timeline__icon--warning` `.ca-timeline__item` `.ca-timeline__label` `.ca-timeline__meta` `.ca-timeline__more` `.ca-timeline__toggle` `.ca-timeline__track`
 
 ## Toast
 
-`.ca-toast` `.ca-toast--error` `.ca-toast--info` `.ca-toast--success` `.ca-toast--visible` `.ca-toast--warning` `.ca-toast__action` `.ca-toast__body` `.ca-toast__close` `.ca-toast__count` `.ca-toast__description` `.ca-toast__icon` `.ca-toast__message` `.ca-toaster` `.ca-toaster--inline` `.ca-toast__actions` `.ca-toast__avatar` `.ca-toast__open` `.ca-toaster--bottom-center` `.ca-toaster--bottom-left` `.ca-toaster--top` `.ca-toaster--top-center` `.ca-toaster--top-left`
+`.ca-toast` `.ca-toast--error` `.ca-toast--info` `.ca-toast--success` `.ca-toast--visible` `.ca-toast--warning` `.ca-toast__action` `.ca-toast__body` `.ca-toast__close` `.ca-toast__count` `.ca-toast__description` `.ca-toast__icon` `.ca-toast__message` `.ca-toaster` `.ca-toaster--inline` `.ca-toast__actions` `.ca-toast__avatar` `.ca-toast__open` `.ca-toaster--bottom-center` `.ca-toaster--bottom-left` `.ca-toaster--top` `.ca-toaster--top-center` `.ca-toaster--top-left`; `[data-dragging]` while a finger holds a toast
 
 Tokens: `--ca-toaster-max-width` (default `380px`).
 
@@ -1529,7 +1537,7 @@ A component token is a custom property a component reads before its default: `--
 
 ## TreeView
 
-`.ca-tree` `.ca-tree__group` `.ca-tree__item` `.ca-tree__row` `.ca-tree__toggle` `.ca-tree__label`; tokens `--ca-tree-row-h` `--ca-tree-indent`; state from `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-busy` on `.ca-tree__item`.
+`.ca-tree` `.ca-tree__group` `.ca-tree__item` `.ca-tree__row` `.ca-tree__toggle` `.ca-tree__label`; tokens `--ca-tree-row-h` `--ca-tree-indent`; state from `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-busy` on `.ca-tree__item`. `.ca-tree__content` (with `item`)
 
 ## Tour
 
@@ -1595,3 +1603,37 @@ Classes the sheets add, listed with their sheet in `parts.json` (`stylesheets`) 
 - `utilities.css`: `.ca-sr-only--shell` (the page `<h1>` of `PageShell`, `AppForm`, `AppList` and `AppSettings` inside the app shell, visually hidden below 900px where the mobile header shows the title).
 
 Variables the global sheets read, each declared once on its rule and overridable from an app rule: `--ca-glow-blur` (`.glass-glow` halo blur, `16px`), `--ca-surface-flood` (how far the hover and press tint of an interactive surface paints, `999px`), `--ca-grain-jitter` (the step of the animated grain, `5px`), `--ca-mark-underline-gap` (gap above a hand-drawn underline, `0.06em`), `--ca-search-field-min` and `--ca-search-field-max` (width range of `.ca-search-field`, `180px` to `320px`), `--ca-zoom-floor` (`16px`, the font size below which iOS Safari zooms into a focused field; set on text inputs, `DocsSearch`, `PinInput`, the flow select, the pagination select and the static form control).
+
+## TimePlayer
+
+`.ca-time-player` `.ca-time-player__head` `.ca-time-player__label` `.ca-time-player__now` `.ca-time-player__controls` `.ca-time-player__speed`
+
+## MoodCheckin
+
+`.ca-mood` `.ca-mood__question` `.ca-mood__scale` `.ca-mood__step` (`data-tone`) `.ca-mood__word` `.ca-mood__status` `.ca-mood__status--error`; `.ca-pulse` `.ca-pulse__head` `.ca-pulse__title` `.ca-pulse__answered` `.ca-pulse__note` `.ca-pulse__steps` `.ca-pulse__step` `.ca-pulse__word` `.ca-pulse__bar` `.ca-pulse__fill` `.ca-pulse__count`
+
+## OrgChart
+
+`.ca-org` (`data-layout`) `.ca-org__tools` `.ca-org__percent` `.ca-org__view` `.ca-org__tree` `.ca-org__group` `.ca-org__item` `.ca-org__card` `.ca-org__body` `.ca-org__toggle` `.ca-org__empty` `.ca-org__skeleton` `.ca-org__search` `.ca-org__result` `.ca-org__grip` `.ca-org__top` `.ca-org__ghost` `.ca-org__why` `.ca-org__targets` `.ca-org__target`; tokens `--ca-org-card-width` `--ca-org-height`
+
+## MapStage points (`@codeatlasdev/ui/map/points`)
+
+`.ca-map-points` `.ca-map-points__name`
+
+## VideoCover (`@codeatlasdev/ui/media/extras`)
+
+`.ca-video__cover` `.ca-video__cover--default` `.ca-video__cover-title`
+
+## VideoShortcuts
+
+`.ca-video__keys` `.ca-video__keys-head` `.ca-video__keys-title` `.ca-video__keys-list`
+
+## PeriodStepper
+
+`.ca-period` `.ca-period__step` `.ca-period__label` `.ca-period__year`; `data-granularity="day|week|month|year"`; `--ca-period-label-width`.
+
+## AccountMenu panel and CrashBoundary
+
+`.ca-account-menu__trigger` `.ca-account-menu__popover` `.ca-account-menu__panel` `.ca-account-menu__highlight` `.ca-account-menu__identity` `.ca-account-menu__name` `.ca-account-menu__role` `.ca-account-menu__email` `.ca-account-menu__context` `.ca-account-menu__list` `.ca-account-menu__row` `.ca-account-menu__label` `.ca-account-menu__shortcut` `.ca-account-menu__picker` `.ca-account-menu__picker-title` `.ca-account-menu__ask` `.ca-account-menu__done` `.ca-account-menu__end`. Variable: `--ca-account-menu-width`.
+
+`.ca-crash` `.ca-crash__message` `.ca-crash__retry`: the fallback of `CrashBoundary` before the error page loads.

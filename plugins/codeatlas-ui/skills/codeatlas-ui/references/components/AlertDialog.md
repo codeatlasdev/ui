@@ -38,7 +38,8 @@ Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog[data-fullscreen-below='sm']`
+- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog.ca-dialog--full`
+- `--ca-dialog-handle-width`: `36px`, set on `dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before`
 - `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
 - `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
 - `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
@@ -47,8 +48,13 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-dialog-width`: `var(--dialog-max-w, 480px)`, max-width of `dialog.ca-dialog`
 - `--ca-inset-top`: `0px`, max-height of `dialog.ca-dialog[data-mobile='sheet']`
 - `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
+- `--ca-sheet-scrim`: `1`, background of `dialog.ca-overlay[data-moving]::backdrop`
 - `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
+- `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
+- `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
+- `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
+- `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 
-Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`)
+Data attributes: `data-ca-action` (`destructive`), `data-ca-actions`, `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-stacked`, `data-state` (`closed` `open`), `data-swipe`
 
 Tokens: `--ca-dialog-radius` `--ca-dialog-split-columns` `--ca-dialog-split-height` `--ca-dialog-split-width` `--ca-dialog-top-offset` `--ca-dialog-width`

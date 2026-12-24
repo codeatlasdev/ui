@@ -28,12 +28,19 @@ export function columnText(d: ActivityStripItem, marks: string[], n: StripNames)
 	return `${d.label}: ${parts.join(", ")}${marks.length ? ` (${marks.join(", ")})` : ""}`;
 }
 
-export function stripSummary(data: ActivityStripItem[], n: StripNames): string {
+/** The totals of what already happened; `b` only for a strip with a second side. */
+export function stripTotals(data: ActivityStripItem[]): { a: number; b?: number } {
 	const past = data.filter((d) => !d.future);
 	const sum = (pick: (d: ActivityStripItem) => number) => past.reduce((t, d) => t + pick(d), 0);
-	const lines = [n.words.total(n.a, n.write(sum((d) => d.a)))];
-	if (data.some((d) => d.b !== undefined))
-		lines.push(n.words.total(n.b, n.write(sum((d) => d.b ?? 0))));
+	const a = sum((d) => d.a);
+	return data.some((d) => d.b !== undefined) ? { a, b: sum((d) => d.b ?? 0) } : { a };
+}
+
+export function stripSummary(data: ActivityStripItem[], n: StripNames): string {
+	const past = data.filter((d) => !d.future);
+	const { a, b } = stripTotals(data);
+	const lines = [n.words.total(n.a, n.write(a))];
+	if (b !== undefined) lines.push(n.words.total(n.b, n.write(b)));
 	const of = (d: ActivityStripItem) => d.a + (d.b ?? 0);
 	const top = past.reduce((best, d) => (of(d) > of(best) ? d : best), past[0]);
 	if (top) lines.push(n.words.peak(top.label, n.write(of(top))));

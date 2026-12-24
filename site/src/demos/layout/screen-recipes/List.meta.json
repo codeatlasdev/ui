@@ -20,7 +20,16 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Badge", "Button", "Card", "EmptyState", "Screen", "UserCell"],
+		"components": [
+			"Badge",
+			"Button",
+			"Card",
+			"DataTable",
+			"EmptyState",
+			"Screen",
+			"Toaster",
+			"UserCell"
+		],
 		"aliases": ["list page", "collection page", "table page"],
 		"related": ["5057"],
 		"a11y": {

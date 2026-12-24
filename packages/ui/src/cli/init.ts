@@ -161,28 +161,10 @@ const seoTag = (pwa: boolean) => `<Seo
  * \`codeatlas-ui lint\` (i18n-literal) stays clean. Replace the object with your locale catalog when
  * the app is translated.
  */
-const messagesNew = (pwa: boolean) => `export const m = {
-	appTitle: "My app",${
-		pwa
-			? `
-	offline: {
-		title: "You are offline",
-		body: "This page needs a connection. Check the network and try again.",
-		retry: "Try again",
-	},`
-			: ""
-	}
+const MESSAGES_NEW = `export const m = {
+	appTitle: "My app",
 } as const;
 `;
-
-/** `--with pwa` after a plain init: the offline page reads \`m.offline\`, so the keys are added to init's own catalog. */
-function messagesPatch(pwa: boolean) {
-	return (src: string): string | null => {
-		if (!pwa || /\boffline\s*:/.test(src)) return src;
-		if (!/^export const m = \{\n\tappTitle: "My app",\n\} as const;\n$/.test(src)) return src;
-		return messagesNew(true);
-	};
-}
 
 const LAYOUT_TS = `export const prerender = true;\n`;
 
@@ -242,7 +224,7 @@ const SW_HEAD = `/// <reference types="@sveltejs/kit" />
  */
 const SW_BODY = `import { createAppServiceWorker } from "@codeatlasdev/ui/offline/worker";
 
-createAppServiceWorker({ version, precache: [...BUILD, ...FILES] });
+if (!import.meta.env.DEV) createAppServiceWorker({ version, precache: [...BUILD, ...FILES] });
 `;
 
 /** Kit 2: \`$service-worker\` exports \`build\`, \`files\` and \`version\`. */
@@ -540,7 +522,7 @@ function sveltekitSteps(root: string, pwa: boolean, history: boolean): Step[] {
 	const steps: Step[] = [
 		packageStep(root, true),
 		themeStep("src/lib/theme.ts", THEME_TS, existing),
-		{ path: "src/lib/messages.ts", create: messagesNew(pwa), patch: messagesPatch(pwa) },
+		{ path: "src/lib/messages.ts", create: MESSAGES_NEW },
 		{
 			path: "src/hooks.server.ts",
 			create: hooksNew(themeSpec),
@@ -604,7 +586,7 @@ function sveltekitSteps(root: string, pwa: boolean, history: boolean): Step[] {
 		},
 		{ path: "src/routes/robots.txt/+server.ts", create: ROBOTS_ROUTE },
 		{ path: "src/routes/sitemap.xml/+server.ts", create: SITEMAP_ROUTE },
-		{ path: "src/routes/offline/+page.svelte", create: offlinePage(messagesSpec) },
+		{ path: "src/routes/offline/+page.svelte", create: offlinePage() },
 		{ path: "src/routes/offline/+page.ts", create: OFFLINE_PAGE_TS },
 		// Kit 3 reads `src/service-worker/index.ts`, Kit 2 `src/service-worker.ts`: never both.
 		kit3

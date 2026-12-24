@@ -73,7 +73,7 @@ export const actions: RuleTopic = {
 			title: "The default button is trailing, Cancel is leading",
 			check:
 				"In a dialog footer the default button is on the trailing side (top of a stack) and Cancel on the leading side; Cancel is never the default.",
-			why: "People expect the way forward at the trailing edge and the way out at the leading one; swapping them causes slips.",
+			why: "People expect the way forward at the trailing edge; swapping the two causes slips.",
 			fix: "Put the default action last in `actions` of `Dialog` and `AlertDialog`; never reverse the footer with CSS.",
 			strength: "guideline",
 			sources: ["H05"],
@@ -86,7 +86,7 @@ export const actions: RuleTopic = {
 			title: "No alert at start or for an undoable action",
 			check:
 				"No `alertdialog` is open at first paint, and none confirms a common action that can be undone.",
-			why: "An alert on launch interrupts before the person has done anything, and one for an undoable action teaches them to dismiss alerts unread.",
+			why: "An alert on launch or for an undoable action teaches people to dismiss alerts unread.",
 			fix: "Offer undo with a `Toaster` toast; keep `AlertDialog` for an action that cannot be undone.",
 			strength: "guideline",
 			sources: ["H05"],
@@ -191,7 +191,7 @@ export const surfaces: RuleTopic = {
 			title: "Blur belongs to the control layer, sparingly",
 			check:
 				"`backdrop-filter` is used on controls and navigation that float above the content, and not on content inside `main`.",
-			why: "Blur on content makes text harder to read; as a layer for controls it separates them from what they float over.",
+			why: "Blur on content makes text harder to read.",
 			fix: 'Set `data-ca-blur="<role>"` on chrome only (`SiteHeader`, `GlassAppBar`, overlays); keep content on the default `solid` style.',
 			strength: "guideline",
 			sources: ["E12"],

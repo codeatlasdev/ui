@@ -86,4 +86,5 @@
 	});
 </script>
 
-<ChartCanvas {...rest} {option} {height} class={className} {status} ghost="none" {emptyLabel} />
+<!-- Data as text once it has a name: an unnamed sparkline beside its own number is decoration. -->
+<ChartCanvas readable={!!(rest.label ?? rest["aria-label"])} {...rest} {option} {height} class={className} {status} ghost="none" {emptyLabel} />

@@ -1,33 +1,27 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { observeRuntime } from "../../lib/testing/audit-runtime.ts";
-import { type Finding, observeShifts } from "../../lib/testing/detectors.ts";
 import type { PartsData } from "../../lib/testing/parts.ts";
-import { holdScheme } from "../../lib/testing/scheme.ts";
-import { REFLOW_WIDTH, VIEWPORTS, widthsOf } from "../../lib/testing/viewports.ts";
+import { REFLOW_WIDTH, widthsOf } from "../../lib/testing/viewports.ts";
 import { applyBaseline, readBaseline } from "./baseline.ts";
-import { type AuditBrowser, type AuditBrowserPage, type AuditState, firstLine } from "./browser.ts";
-import { closedInPage, unopenedNote } from "./closed.ts";
-import { describeInPage } from "./describe.ts";
-import { addIgnored, type IgnoredFinding, ignoredInPage } from "./ignored.ts";
-import { isBlank, scrollThrough, settle } from "./in-page.ts";
-import { type AuditDetectorName, explained, judgeVisit } from "./judge.ts";
-import { observeRepeats, unfinished } from "./loading.ts";
+import { type AuditBrowser, type AuditBrowserPage, type AuditState } from "./browser.ts";
+import { unopenedNote } from "./closed.ts";
+import { mergeFindings, openEngines } from "./engines.ts";
+import { addIgnored } from "./ignored.ts";
+import { settle } from "./in-page.ts";
+import { type AuditDetectorName } from "./judge.ts";
 import { oneUnmeasured, sameLook } from "./notes.ts";
-import { openAuditBrowser } from "./open-browser.ts";
-import { observeScheme, schemeFlash } from "./scheme-flash.ts";
-import { type AuditSession, type SessionContext, sessionContext } from "./session.ts";
-import { heightFor, takeShots } from "./shots.ts";
+import { type AuditSession, sessionContext } from "./session.ts";
 import { resolveTargets } from "./targets.ts";
 import {
 	type AuditFinding,
 	type AuditReport,
 	AuditSetupError,
 	type Closed,
+	type Engine,
 	type RouteReport,
 	type Scheme,
-	type VisitResult,
 } from "./types.ts";
+import { RELOADED, type Visit, visit } from "./visit.ts";
 
 export { AuditSetupError };
 
@@ -71,146 +65,11 @@ export interface AuditOptions {
 	cdp?: string;
 	/** The Chrome, Edge or Chromium to start. Without either: the project's Playwright, else an installed one. */
 	chrome?: string;
+	/** The engine to run in (#2662); `webkit` and `both` need Playwright's WebKit. Default `chromium`. */
+	browser?: Engine | "both";
 	/** Replaces the browser lookup and launch (tests). */
-	launch?: () => Promise<AuditBrowser>;
+	launch?: (engine: Engine) => Promise<AuditBrowser>;
 }
-
-// ---- one visit -------------------------------------------------------------------------------------------
-
-/** A dev server that reloads mid-run destroys the page under the detectors: that visit is run again once. */
-const RELOADED = /Execution context was destroyed/;
-
-interface Visit {
-	route: string;
-	url: string;
-	state?: AuditState;
-	index: number;
-	width: number;
-	/** The reflow visit: only the 320 px check. */
-	reflowOnly: boolean;
-	scheme: Scheme;
-}
-
-async function visit(
-	browser: AuditBrowser,
-	v: Visit,
-	o: Required<Pick<AuditOptions, "out" | "timeoutMs" | "settleMs" | "tap">> &
-		Judged & { session: SessionContext; init?: AuditOptions["init"] }
-): Promise<VisitResult> {
-	const viewport = { width: v.width, height: heightFor(v.width) };
-	// Up to a tablet width the page is a touch screen: `hasTouch` makes `(pointer: coarse)` and `(hover: none)` match
-	// in the page itself, so the library's 44 px rule (CSS) and the target-size detector judge the same layout.
-	const ctx = await browser.newContext({
-		...o.session,
-		viewport,
-		colorScheme: v.scheme,
-		deviceScaleFactor: 1,
-		hasTouch: v.width <= COARSE_MAX_WIDTH,
-	});
-	try {
-		const page = await ctx.newPage();
-		let crashed = false;
-		page.on("crash", () => {
-			crashed = true;
-		});
-		// Before the load: an error thrown while the page hydrates is the one this exists for (#1851).
-		const origin = new URL(v.url).origin;
-		const runtime = v.reflowOnly ? null : observeRuntime(page, { origin, allow: o.runtimeAllow });
-		const repeats = runtime && observeRepeats(page, { origin, allow: o.runtimeAllow });
-		await page.addInitScript(observeShifts);
-		const flashes = v.scheme === "dark" && o.detectors?.includes("scheme-flash");
-		if (flashes) await page.addInitScript(observeScheme);
-		await page.addInitScript(holdScheme[v.scheme]);
-		const failed = await o.init?.(page).then(() => undefined, firstLine);
-		if (failed)
-			return { ok: false, reason: `the setup file's init failed: ${failed}`, kind: "audit" };
-		const notes: string[] = [];
-
-		// 1. render: a failure here is "could not render", never a critique
-		try {
-			const res = await page.goto(v.url, { waitUntil: "load", timeout: o.timeoutMs });
-			if (res && res.status() >= 400)
-				return { ok: false, reason: `HTTP ${res.status()}`, kind: "render" };
-			try {
-				await page.waitForLoadState("networkidle", { timeout: Math.min(o.settleMs, 5000) });
-			} catch {
-				notes.push(`the network was not idle after ${Math.min(o.settleMs, 5000)} ms`);
-			}
-			const walked = (await page.evaluate(scrollThrough, {
-				maxSteps: 60,
-				deadline: o.settleMs,
-			})) as {
-				capped: boolean;
-			};
-			if (walked.capped) notes.push("the page kept growing: scrolled 60 screens, not to its end");
-			const pending = (await page.evaluate(settle, { deadline: o.settleMs })) as string[];
-			if (pending.length) notes.push(`still pending after ${o.settleMs} ms: ${pending.join(", ")}`);
-			if ((await page.evaluate(isBlank)) as boolean)
-				return { ok: false, reason: "the page rendered nothing", kind: "render" };
-			if (v.state) {
-				try {
-					await v.state.setup(page);
-				} catch (e) {
-					return {
-						ok: false,
-						reason: `state "${v.state.name}" could not be reached: ${firstLine(e)}`,
-						kind: "render",
-					};
-				}
-				await page.evaluate(settle, { deadline: o.settleMs });
-			}
-		} catch (e) {
-			return { ok: false, reason: crashed ? "the page crashed" : firstLine(e), kind: "render" };
-		}
-
-		// 2. screenshots, before the detectors touch focus or scroll
-		const shot = await takeShots(page, o.out, v);
-		if (typeof shot === "string")
-			return crashed
-				? { ok: false, reason: "the page crashed", kind: "render" }
-				: { ok: false, reason: `the screenshots failed: ${shot}`, kind: "audit" };
-		const { top, end } = shot;
-		// 3. judge
-		try {
-			const detected = await judgeVisit(page, { ...o, reflowOnly: v.reflowOnly }, notes, runtime);
-			if (repeats) detected.push(...(await unfinished(page, repeats)));
-			if (flashes) detected.push(...(await schemeFlash(page)));
-			const on = await page.evaluate(
-				describeInPage,
-				detected.map((d) => d.selector ?? "")
-			);
-			const findings = detected.map((d, i): AuditFinding => {
-				const f = explained(d);
-				return {
-					...f,
-					...(on[i] ? { element: on[i] } : {}),
-					route: v.route,
-					...(v.state ? { state: v.state.name } : {}),
-					scheme: v.scheme,
-					viewport: f.viewport ?? viewport,
-				};
-			});
-			return {
-				ok: true,
-				findings,
-				ignored: (await page.evaluate(ignoredInPage)) as IgnoredFinding[],
-				...(v.reflowOnly ? {} : { closed: (await page.evaluate(closedInPage)) as Closed }),
-				capture: { viewport: v.width, scheme: v.scheme, top, end },
-				notes,
-			};
-		} catch (e) {
-			return crashed
-				? { ok: false, reason: "the page crashed", kind: "render" }
-				: { ok: false, reason: firstLine(e), kind: "audit" };
-		}
-	} finally {
-		await ctx.close().catch(() => {});
-	}
-}
-
-const COARSE_MAX_WIDTH = 768;
-
-type Judged = Pick<AuditOptions, "parts" | "reflow" | "runtimeAllow" | "detectors">;
 
 // ---- the audit -------------------------------------------------------------------------------------------
 
@@ -238,13 +97,13 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 
 	const { url, base, targets } = resolveTargets(options.url, options.routes);
 
-	const browser = await openAuditBrowser(options, log);
-	mkdirSync(out, { recursive: true });
+	const engines = await openEngines(options, out, log);
+	const { named } = engines;
 	const routes: RouteReport[] = [];
 	try {
 		const login = { width: 1280, height: 800 };
 		const session = await sessionContext(options.session, base.href, (extra) =>
-			browser.newContext({
+			engines.list[0].browser.newContext({
 				...extra,
 				viewport: login,
 				colorScheme: "light",
@@ -281,16 +140,23 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 					notes: [],
 				};
 				const closed: Closed[] = [];
+				const same = new Map<string, AuditFinding>();
+				if (named?.includes("webkit"))
+					r.notes.push("webkit: layout shift is estimated (no layout-shift entry)");
 				const plan: Pick<Visit, "width" | "reflowOnly">[] = [
 					...(reflow ? [{ width: reflow, reflowOnly: true }] : []),
 					...viewports.map((width) => ({ width, reflowOnly: false })),
 				];
 				log(`auditing ${t.route}${state ? ` [${state.name}]` : ""}`);
 				visits: for (const p of plan) {
-					for (const scheme of schemes) {
+					for (const [scheme, e] of schemes.flatMap((s) =>
+						engines.list.map((e) => [s, e] as const)
+					)) {
 						const at = { ...t, state, index, scheme, ...p };
-						let res = await visit(browser, at, vopts);
-						if (!res.ok && RELOADED.test(res.reason)) res = await visit(browser, at, vopts);
+						const opts = { ...vopts, out: e.out };
+						let res = await visit(e.browser, at, opts);
+						if (!res.ok && RELOADED.test(res.reason)) res = await visit(e.browser, at, opts);
+						if (!res.ok && named) res = { ...res, reason: `${e.name}: ${res.reason}` };
 						if (!res.ok) {
 							if (res.kind === "render") {
 								r.rendered = false;
@@ -300,7 +166,8 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 							r.captures = [];
 							break visits;
 						}
-						r.findings.push(...res.findings);
+						if (named) mergeFindings(r.findings, res.findings, e.name, same);
+						else r.findings.push(...res.findings);
 						r.captures.push(res.capture);
 						if (res.closed) closed.push(res.closed);
 						for (const i of res.ignored) addIgnored((r.ignored ??= []), i);
@@ -315,7 +182,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 			}
 		}
 	} finally {
-		await browser.close();
+		await engines.close();
 	}
 
 	const rank = { error: 0, warn: 1 };
@@ -330,6 +197,7 @@ export async function auditScreens(options: AuditOptions): Promise<AuditReport> 
 		out,
 		routes,
 		findings,
+		browsers: named,
 	};
 	if (baselineFile) applyBaseline(report, baselineFile, baseline);
 	writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));

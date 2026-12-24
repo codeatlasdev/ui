@@ -1,6 +1,5 @@
 import { RAW_TEXT } from "../utils/raw-text.js";
 import { DEFAULTS, DETECTORS } from "./detectors/defaults.js";
-import { labelOverflowInPage } from "./detectors/label-overflow.js"; // #1783
 import { rawTextInPage } from "./detectors/raw-text.js";
 import { askedDetectors, finish, pageOf, runnerAtTop, runnerFor } from "./detectors/runner.js";
 import { installSelector } from "./detectors/selector.js";
@@ -1130,7 +1129,7 @@ export async function detect(
 	const out = want("sideways-scroll") ? await run(sidewaysInPage) : [];
 	out.push(...findings);
 	if (want("raw-text")) out.push(...(await run(rawTextInPage, RAW_TEXT)));
-	if (want("label-overflow")) out.push(...(await run(labelOverflowInPage)));
+	out.push(...(await (await import("./detectors/deferred.js")).deferredFindings(run, want)));
 
 	if (want("cls")) out.push(...(await shiftFindings(run, o)));
 

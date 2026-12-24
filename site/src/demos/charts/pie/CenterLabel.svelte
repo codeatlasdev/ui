@@ -12,5 +12,5 @@
 </script>
 
 <Card full>
-  <PieChart data={marketData} donut centerLabel={{ value: '$2.4M', label: 'Total Revenue' }} height="300px" />
+  <PieChart label="Share by category" data={marketData} donut centerLabel={{ value: '$2.4M', label: 'Total Revenue' }} height="300px" />
 </Card>

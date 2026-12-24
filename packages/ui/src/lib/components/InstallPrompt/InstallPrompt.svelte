@@ -11,12 +11,7 @@
   import Button from '../Button/Button.svelte';
   import InstallGuide from './InstallGuide.svelte';
   import '../dismiss-button.css';
-
-  /** The Chromium event: not in `lib.dom`, fired when the page meets the installability criteria. */
-  interface BeforeInstallPromptEvent extends Event {
-    prompt: () => Promise<void>;
-    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-  }
+  import { type BeforeInstallPromptEvent, installState, keepInstall, takeInstall } from '../../pwa/install-event.js';
 
   /** Other attributes go to the root `<section>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-labelledby'> {
@@ -124,6 +119,7 @@
     const onPrompt = (e: Event) => {
       e.preventDefault();
       deferred = e as BeforeInstallPromptEvent;
+      keepInstall(deferred);
       offered = true;
       reveal();
     };
@@ -135,6 +131,7 @@
     };
     addEventListener('beforeinstallprompt', onPrompt);
     addEventListener('appinstalled', onInstalled);
+    if (installState().deferred) onPrompt(installState().deferred!);
     schedule();
     const unsubscribe = rules?.subscribe(schedule);
     return () => {
@@ -150,6 +147,7 @@
     const event = deferred;
     // The event can be used once: drop it while the dialog is open, whatever the user answers.
     deferred = null;
+    takeInstall();
     failed = false;
     try {
       await event.prompt();
@@ -265,7 +263,6 @@
       gap: var(--ca-space-2);
       margin-top: var(--ca-space-2);
     }
-
 
 
     .ca-install__close { color: inherit; }

@@ -29,6 +29,8 @@ The label sits above the field. `description` is hidden while an `error` is show
 
 <Demo title="States" description="Helper text, error, required, read-only, disabled and resize=&quot;none&quot;." src={StatesSrc}><States client:visible /></Demo>
 
+A field with `rows={1}` shows a long placeholder on one line with an ellipsis. For `@mentions` use [MentionField](/docs/inputs/mention-field/).
+
 ## Character counter
 
 The same counter as [TextField](/docs/inputs/text-field/#character-counter). `counter` shows `n/max` under the field, at the end of the row the description or error sits on, and updates on every keystroke. With `counter` alone it counts against `maxlength`; the object form takes `max` (a soft limit when there is no `maxlength`: typing goes on past it and the count turns to the error tone, so block the submit yourself), `from` (no count below that many characters, for a limit that matters only near the end) and `warnAt` (the fraction of the limit where the warning tone starts, default `0.9`). The count is part of the field's accessible description ("120 of 280 characters", localized from the catalog), and crossing `warnAt` or the limit is announced once, politely, through the shared `announce()` region: never on every keystroke, and not when the value changes while the field is not focused. Classes: `.ca-field-foot` (the row), `.ca-field-counter`, `--warn`, `--over`.

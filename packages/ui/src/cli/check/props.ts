@@ -4,6 +4,7 @@
  */
 import { isAttributeOf } from "./attributes.ts";
 import type { Catalog, CatalogComponent } from "./catalog.ts";
+import { checkMenuLink } from "./menu-link.ts";
 import { nearest } from "./nearest.ts";
 import type { Report } from "./styling.ts";
 import { judgeValue } from "./value-kinds.ts";
@@ -116,6 +117,7 @@ export function checkProps(
 	for (const [i, a] of attributes.entries()) {
 		if (a.type !== "Attribute" && a.type !== "BindDirective") continue;
 		pass(a.name, a.start);
+		if (a.name === "onclick" && component.name === "DropdownMenuItem") checkMenuLink(a, report);
 		if (a.type !== "Attribute" || i < lastSpread) continue;
 		const type = component.props.find((p) => p.name === a.name);
 		const allowed = type?.type ? allowedValues(type.type, catalog.types) : null;
@@ -137,14 +139,10 @@ export function checkProps(
 			given.add("children");
 	}
 	if (spread) return;
-	const missing = [...component.props, ...component.snippets]
-		.filter((p) => p.optional === false && !given.has(p.name))
-		.map((p) => p.name);
-	if (missing.length)
-		report(
-			"missing-prop",
-			node.start,
-			`\`${component.name}\` needs ${names(missing)}`,
-			`Pass ${names(missing)}.`
-		);
+	const missing = [...component.props, ...component.snippets].filter(
+		(p) => p.optional === false && !given.has(p.name)
+	);
+	const list = names(missing.map((p) => p.name));
+	if (list)
+		report("missing-prop", node.start, `\`${component.name}\` needs ${list}`, `Pass ${list}.`);
 }

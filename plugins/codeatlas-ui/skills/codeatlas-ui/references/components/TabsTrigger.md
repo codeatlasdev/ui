@@ -35,6 +35,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-tabs-trigger-padding-x`: `var(--ca-space-3-5)`, padding of `.ca-tabs-trigger`
 - `--ca-tabs-trigger-radius`: `var(--ca-radius-pill)`, border-radius of `.ca-tabs-trigger`
 
-Data attributes: `data-brand`, `data-ca-markers`, `data-state` (`active`), `data-variant` (`line`)
+Data attributes: `data-brand`, `data-ca-markers`, `data-orientation` (`vertical`), `data-state` (`active`), `data-variant` (`line`)
 
 Tokens: `--ca-tabs-trigger-font-size` `--ca-tabs-trigger-height` `--ca-tabs-trigger-line-height` `--ca-tabs-trigger-padding-x` `--ca-tabs-trigger-radius`

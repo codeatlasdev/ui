@@ -4,7 +4,8 @@ import { join } from "node:path";
 import Ajv from "ajv-draft-04";
 import addFormats from "ajv-formats";
 import { fingerprint } from "../../src/cli/audit/baseline.ts";
-import { exitCodeOf, formatAction, formatJson, formatText } from "../../src/cli/audit/format.ts";
+import { exitCodeOf, formatAction, formatText } from "../../src/cli/audit/format.ts";
+import { formatJson } from "../../src/cli/audit/json.ts";
 import { formatSarif } from "../../src/cli/audit/sarif.ts";
 import type { AuditFinding, AuditReport, RouteReport } from "../../src/cli/audit/types.ts";
 
@@ -196,7 +197,9 @@ describe("action text (MCP)", () => {
 	});
 
 	it("is capped, cuts between findings and says where the rest is", () => {
-		const many = Array.from({ length: 200 }, (_, i) => finding({ selector: `li:nth-child(${i})` }));
+		const many = Array.from({ length: 200 }, (_, i) =>
+			finding({ rule: `rule-${i}`, selector: `li:nth-child(${i})` })
+		);
 		const text = formatAction(report([route({ findings: many })]), 3000);
 		expect(text.length).toBeLessThanOrEqual(3400);
 		expect(text).toMatch(/\d+ more findings? in the report file/);
@@ -227,5 +230,53 @@ describe("the summary counts problems, not the visits that saw them (#2797)", ()
 			{ baseline: { file: "b.json", mode: "compared", existing: 4, new: 1 } }
 		);
 		expect(formatText(r)).toContain("1 new, 1 in the baseline");
+	});
+});
+
+describe("one defect on every row is one finding (#2660)", () => {
+	const rows = Array.from({ length: 488 }, (_, i) =>
+		finding({
+			selector: `li:nth-of-type(${i + 1}) > button`,
+			measured: `button "Install ${i}" is ${16 + (i % 3)}x16 px`,
+		})
+	);
+	const two = report([
+		route({ findings: rows }),
+		route({ route: "/settings", findings: [finding({ rule: "contrast-text" })] }),
+	]);
+
+	it("prints one block with the count and a few selectors", () => {
+		const text = formatText(two);
+		expect(text).toContain("488 elements, first at li:nth-of-type(1) > button");
+		expect(text).toContain("li:nth-of-type(3) > button");
+		expect(text).not.toContain("li:nth-of-type(4) > button");
+		expect(text).toContain("2 findings (2 errors, 0 warnings)");
+	});
+
+	it("keeps the second route within the action cap", () => {
+		expect(formatAction(two, 6000)).toContain("contrast-text on /settings");
+	});
+
+	it("gives every route and rule a block before a second example", () => {
+		const kinds = Array.from({ length: 30 }, (_, i) =>
+			finding({ measured: `${"abcdefghij"[i % 10]}${"xyz"[Math.floor(i / 10)]} is small` })
+		);
+		const text = formatAction(
+			report([
+				route({ findings: kinds }),
+				route({ route: "/settings", findings: [finding({ rule: "contrast-text" })] }),
+			]),
+			1500
+		);
+		expect(text).toContain("contrast-text on /settings");
+	});
+
+	it("keeps every element in the JSON and counts each group once", () => {
+		const json = JSON.parse(formatJson(two));
+		expect(json.routes[0].findings).toHaveLength(488);
+		expect(json.groups).toMatchObject([
+			{ route: "/orders", rule: "target-size", count: 488 },
+			{ route: "/settings", rule: "contrast-text", count: 1 },
+		]);
 	});
 });

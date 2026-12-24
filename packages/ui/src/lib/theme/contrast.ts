@@ -16,7 +16,8 @@ import {
 	SURFACES,
 } from "./contrast-pairs.js";
 import { presetTokens, type ResolvedTheme, ROLE_TOKENS } from "./define.js";
-import { ERROR_FILL, oklchCss, SEMANTIC_TONES } from "./semantic-tones.js";
+import { FILL_PAIRS } from "./fill-pairs.js";
+import { oklchCss, SEMANTIC_TONES } from "./semantic-tones.js";
 
 export interface PresetContrastIssue {
 	preset: string;
@@ -31,13 +32,6 @@ export interface PresetContrastIssue {
 
 /** WCAG AA for normal text: the floor for a label on a brand fill. */
 const AA = WCAG.AA;
-
-/** Label roles on a solid fill, measured as a pair at 4.5:1. `fallback`: the stylesheet fill when the preset sets only the label. */
-const FILL_PAIRS = [
-	{ fill: "brandFill", label: "brandContrast", use: "button", fallback: "" },
-	{ fill: "errorFill", label: "errorContrast", use: "button", fallback: oklchCss(ERROR_FILL) },
-	{ fill: "highlight", label: "highlightContrast", use: "menu row", fallback: "" },
-] as const;
 
 /** The floor `CONTRAST_PAIRS` holds for this token on every surface step: the registry is the one list of floors. */
 function surfaceFloor(token: string): number {
@@ -139,8 +133,8 @@ function schemeIssues(
 ): PresetContrastIssue[] {
 	const issues: PresetContrastIssue[] = [];
 	for (const pair of FILL_PAIRS) {
-		if (!judged(pair.fill) && !judged(pair.label)) continue;
-		const fill = vars[ROLE_TOKENS[pair.fill]] ?? pair.fallback;
+		if (!judged(pair.label) && (pair.byLabel || !judged(pair.fill))) continue;
+		const fill = vars[ROLE_TOKENS[pair.fill]] ?? pair.fallback(scheme);
 		const text = vars[ROLE_TOKENS[pair.label]];
 		const ratio = fill && text ? contrastRatio(fill, text) : null;
 		if (ratio !== null && ratio < AA)

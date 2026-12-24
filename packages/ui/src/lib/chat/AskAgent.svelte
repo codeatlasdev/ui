@@ -27,7 +27,7 @@
     label?: string;
     /** Open the chat here, for example your `AgentWindow`. Shows "Continue in chat". */
     onexpand?: () => void;
-    trigger?: Snippet;
+    /** Your own button that opens the question, in place of the default. */ trigger?: Snippet;
   } = $props();
 
   const t = useMessages(agentChat);

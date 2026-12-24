@@ -18,10 +18,15 @@
 		label: string;
 		/** Colour of the label. Default `warning`. */
 		tone?: "info" | "success" | "warning" | "danger";
+		/**
+		 * `line`: a thin line on the top edge instead of the pill, so it never covers navigation; the label stays
+		 * for screen readers. Default `pill`.
+		 */
+		variant?: "pill" | "line";
 		class?: string;
 	}
 
-	let { label, tone = "warning", class: className = "", ...rest }: Props = $props();
+	let { label, tone = "warning", variant = "pill", class: className = "", ...rest }: Props = $props();
 
 	// Not in the server HTML and not in the first client paint (hydration matches the empty markup).
 	let mounted = $state(false);
@@ -31,7 +36,7 @@
 </script>
 
 {#if mounted}
-	<div {...rest} class="ca-env-banner {className}" data-tone={tone}>{label}</div>
+	<div {...rest} class="ca-env-banner {className}" data-tone={tone} data-variant={variant}><span class={{ "ca-sr-only": variant === "line" }}>{label}</span></div>
 {/if}
 
 <style>
@@ -40,7 +45,7 @@
 	:global(.ca-env-banner) {
 		position: fixed;
 		inset-inline-start: var(--ca-space-2);
-		inset-block-end: max(var(--ca-space-2), env(safe-area-inset-bottom));
+		inset-block-end: max(var(--ca-space-2), env(safe-area-inset-bottom), var(--ca-float-bottom, 0px));
 		z-index: var(--ca-z-snackbar);
 		box-sizing: border-box;
 		max-inline-size: calc(100% - 2 * var(--ca-space-2));
@@ -61,6 +66,17 @@
 	:global(.ca-env-banner[data-tone="info"]) { --ca-env-banner-fill: var(--ca-semantic-info-fill, var(--ca-semantic-info)); --ca-env-banner-on: var(--ca-semantic-info-contrast); }
 	:global(.ca-env-banner[data-tone="success"]) { --ca-env-banner-fill: var(--ca-semantic-success-fill, var(--ca-semantic-success)); --ca-env-banner-on: var(--ca-semantic-success-contrast); }
 	:global(.ca-env-banner[data-tone="danger"]) { --ca-env-banner-fill: var(--ca-semantic-error-fill); --ca-env-banner-on: var(--ca-semantic-error-contrast); }
+	:global(.ca-env-banner[data-variant="line"]) {
+		inset: env(safe-area-inset-top) 0 auto 0;
+		max-inline-size: none;
+		block-size: var(--ca-env-banner-line, var(--ca-border-width-focus));
+		padding: 0;
+		border-width: 0;
+		border-radius: 0;
+	}
+	@media (forced-colors: active) {
+		:global(.ca-env-banner[data-variant="line"]) { border-block-start: var(--ca-env-banner-line, var(--ca-border-width-focus)) solid CanvasText; }
+	}
 	@media print {
 		:global(.ca-env-banner) { display: none; }
 	}

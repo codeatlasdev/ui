@@ -421,7 +421,10 @@ function writeDraft(key: string, text: string): void
 
 | Type | Declaration | Notes |
 |---|---|---|
-| `AccountMenuItem` | `interface AccountMenuItem { label: string; icon?: IconComponent; href?: string; onclick?: () => void; }` | An entry of the account menu (settings, notifications, help). |
+| `AccountMenuContext` | `interface AccountMenuContext { done: (message: string, undo: () => void) => void; }` | What the `context` slot gets: `done` swaps the slot for `message` with an Undo button. |
+| `AccountMenuItem` | `interface AccountMenuItem { label: string; icon?: IconComponent; href?: string; onclick?: () => void; shortcut?: string; }` | An entry of the account menu (settings, notifications, help). |
+| `AccountPanelProps` | `interface AccountPanelProps { name: string; email?: string; role?: string; src?: string; presence?: AccountPresence; headerHref?: string; items?: AccountMenuItem[]; context?: Snippet<[AccountMenuContext]>; theme?: boolean; density?: boolean; onSignOut?: () => void \| Promise<void>; confirmSignOut?: boolean \| "inline"; onNavigate?: (href: string) => void; children?: Snippet; }` |  |
+| `AccountPresence` | `type AccountPresence = "online" \| "away" \| "busy";` |  |
 | `ActionBarItem` | `interface ActionBarItem { id: string; label: string; icon: IconComponent; onclick: () => void; pinned?: boolean; }` | One action of an `ActionBar`: an icon button on the bar, a labelled row in the "More actions" menu. |
 | `ActiveFilter` | `interface ActiveFilter { id: string; label: string; onremove: () => void; }` | A filter in force, in the shape `PageShell activeFilters` takes. |
 | `ActivityStripItem` | `interface ActivityStripItem { label: string; a: number; b?: number; target?: number; future?: boolean; }` |  |
@@ -477,6 +480,7 @@ function writeDraft(key: string, text: string): void
 | `EditableSectionField` | `interface EditableSectionField { key: string; label: string; format?: (value: unknown) => string; }` |  |
 | `ElementTag` | `type ElementTag = keyof SvelteHTMLElements;` | Tags `as` can render: the HTML and SVG elements Svelte knows (`svelte:element`). |
 | `EmptySceneName` | `type EmptySceneName = (typeof EMPTY_SCENES)[number];` |  |
+| `ErrorActionsContext` | `interface ErrorActionsContext { error: unknown; message: string; }` | What a shared error action gets: the error when there is one, and the text the person was shown. |
 | `Feedback` | `type Feedback = "up" \| "down";` |  |
 | `FieldControlProps` | `interface FieldControlProps { id: string; 'aria-describedby': string \| undefined; 'aria-invalid': 'true' \| undefined; 'aria-required': 'true' \| undefined; }` | What `Field` passes to its control: spread it onto the element that takes the value. |
 | `FileRejection` | `interface Rejected { file: File; reason: RejectReason; limit?: number; }` |  |
@@ -495,6 +499,7 @@ function writeDraft(key: string, text: string): void
 | `LayoutProps` | `interface LayoutProps { gap?: Responsive<Space>; p?: Responsive<Space>; px?: Responsive<Space>; py?: Responsive<Space>; align?: Responsive<Align>; justify?: Responsive<Justify>; direction?: Responsive<Direction>; columns?: Responsive<Columns>; wrap?: Responsive<boolean>; }` | Props shared by every layout primitive. Each one also takes a responsive object. |
 | `LightboxItem` | `interface LightboxItem { type?: "image" \| "video"; src: string; alt?: string; caption?: string; meta?: string; poster?: string; download?: string; }` |  |
 | `MediaGridItem` | `interface MediaGridItem { type?: 'image' \| 'video' \| 'document'; src: string; thumb?: string; alt?: string; title?: string; caption?: string; meta?: string; duration?: string; poster?: string; download?: string; size?: string; }` |  |
+| `Mention` | `interface Mention { id: string \| number; label: string; trigger: string; start: number; end: number; }` | A suggestion chosen in a `MentionField`, at `value.slice(start, end)`. |
 | `Menu` | `interface Menu { readonly isOpen: boolean; readonly items: readonly MenuEntry[]; readonly point: { x: number; y: number } \| null; readonly anchor: HTMLElement \| null; open(target: MenuTarget, items: readonly MenuEntry[]): void; close(): void; }` |  |
 | `MenuEntry` | `type MenuEntry = MenuItemSpec \| MenuSeparatorSpec;` |  |
 | `MenuItemSpec` | `interface MenuItemSpec { label: string; icon?: IconComponent; shortcut?: string; variant?: "default" \| "destructive"; disabled?: boolean; checked?: boolean; children?: MenuEntry[]; onselect?: (checked?: boolean) => void; }` | One row of a data-driven menu. |
@@ -502,6 +507,8 @@ function writeDraft(key: string, text: string): void
 | `MenuTarget` | `type MenuTarget = MouseEvent \| HTMLElement \| { x: number; y: number };` | Where a menu opens: from an event, anchored to an element, or at a viewport point (a long press `detail`). |
 | `MessageGroupOptions` | `interface MessageGroupOptions<T> { author: (item: T) => string \| number; time: (item: T) => Date \| number \| string; gap?: number; sameDay?: (a: Date, b: Date) => boolean; }` |  |
 | `MessageRun` | `type MessageRun = "single" \| "first" \| "middle" \| "last";` | Where a message sits in a run from one author (the bubble layout reads it as `grouped`). |
+| `MoodItem` | `interface MoodItem { value: string; label: string; icon: Component<{ size?: number }>; tone: MoodTone; }` |  |
+| `MoodTone` | `type MoodTone = "danger" \| "warning" \| "neutral" \| "info" \| "success";` |  |
 | `MotionCtx` | `interface MotionCtx { playing: boolean; reduced: boolean; takeover(): void; play(): void; pause(): void; cycle: number; }` | What a motion demo receives from `MotionStage`. Demos render from this and never run their own timers. |
 | `NavBadgeTone` | `type NavBadgeTone = "brand" \| "error" \| "warning" \| "neutral";` | Colour of a nav badge (`NavItem.badgeTone`, `NavModule.badgeTone`): `'brand'` (default) for something new or pending, `'error'` for something overdue or failed, `'warning'` for something that needs attention soon, `'neutral'` for a plain total. Each is a fill and label token pair. A tone other than `'brand'` needs a `badgeLabel`: colour is not the only signal. |
 | `NavDestination` | `interface NavDestination { label: string; href: string; icon: IconComponent; shortLabel?: string; badge?: number \| "dot"; badgeLabel?: string; badgeTone?: NavBadgeTone; }` | A destination of the bottom bar that is a route: a real link, active by route prefix (`BottomNav.destinations`). |
@@ -567,7 +574,7 @@ function writeDraft(key: string, text: string): void
 | `ToolPartState` | `type ToolPartState = \| ToolState \| "input-streaming" \| "input-available" \| "approval-requested" \| "output-available" \| "output-error";` |  |
 | `ToolRisk` | `type ToolRisk = "read" \| "write" \| "send" \| "delete";` | How much a tool call changes the world; drives the colour and icon of `RiskBadge`. |
 | `ToolState` | `type ToolState = \| "pending" \| "running" \| "awaiting_approval" \| "done" \| "error" \| "cancelled";` | What a tool call is doing. The AI SDK part states (`input-streaming`…) are accepted too and map onto these. |
-| `TourStep` | `interface TourStep { target: string \| (() => HTMLElement \| null); title: string; body: string; side?: Side; }` |  |
+| `TourStep` | `interface TourStep { target?: string \| (() => HTMLElement \| null); title: string; body: string; side?: Side; before?: () => void \| Promise<void>; }` |  |
 | `TreeNode` | `interface TreeNode { id: string; label: string; children?: TreeNode[]; hasChildren?: boolean; disabled?: boolean; }` |  |
 | `UploadContext` | `interface UploadContext { onprogress: (ratio: number) => void; signal: AbortSignal; }` |  |
 | `UploadedItem` | `interface UploadedItem { name: string; url?: string; type?: string; }` | How an uploaded result shows: its name, and a `url` to open it (and to preview an image). |
@@ -578,6 +585,12 @@ function writeDraft(key: string, text: string): void
 | `VirtualListAlign` | `type VirtualListAlign = "start" \| "center" \| "end" \| "nearest";` | Where `scrollToKey` puts the row: the top edge, the middle, the bottom edge, or the least movement that shows it. |
 | `VirtualListHandle` | `interface VirtualListHandle { scrollToKey( key: string \| number, options?: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean } ): Promise<boolean>; scrollToBottom(options?: { smooth?: boolean }): Promise<void>; isAtBottom(): boolean; }` |  |
 
+### AccountMenuContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `done` | `(message: string, undo: () => void) => void` |  |
+
 ### AccountMenuItem
 
 | Field | Type | Notes |
@@ -586,6 +599,26 @@ function writeDraft(key: string, text: string): void
 | `icon?` | `IconComponent` |  |
 | `href?` | `string` | Where the entry goes. Without `onclick`, a plain click calls `onNavigate(href)`, or the browser navigates when there is no `onNavigate`. |
 | `onclick?` | `() => void` | Runs on pick, instead of navigating. |
+| `shortcut?` | `string` | One key that picks the entry while the panel is open, shown at the end of the row (hidden on touch). |
+
+### AccountPanelProps
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | `string` |  |
+| `email?` | `string` |  |
+| `role?` | `string` | A line under the name ("Admin"). |
+| `src?` | `string` | Avatar image; the initials of `name` show without it. |
+| `presence?` | `AccountPresence` | Shown on the trigger's name and, in the panel, picked by the person. Bindable. |
+| `headerHref?` | `string` | Makes the identity header a link to the profile. |
+| `items?` | `AccountMenuItem[]` |  |
+| `context?` | `Snippet<[AccountMenuContext]>` | One slot under the header: a one tap action of the app's. |
+| `theme?` | `boolean` | A Light / Dark / System picker bound to the theme store (`colorScheme`). Default true. |
+| `density?` | `boolean` | A Comfortable / Compact picker bound to `density`. |
+| `onSignOut?` | `() => void \| Promise<void>` | Adds a "Sign out" entry that calls this. Without it there is none. |
+| `confirmSignOut?` | `boolean \| "inline"` | Asks before signing out: `true` in a dialog, `'inline'` in the row itself. Default false. |
+| `onNavigate?` | `(href: string) => void` | Routes `href` entries; without it the browser navigates. |
+| `children?` | `Snippet` | Extra rows of the panel, above the theme picker. |
 
 ### ActionBarItem
 
@@ -761,7 +794,7 @@ function writeDraft(key: string, text: string): void
 
 | Field | Type | Notes |
 |---|---|---|
-| `char` | `string` | The character that opens the list, for example `@` or `:`. |
+| `char` | `string` | What opens the list, at the start of a word: `@`, `:`, `/`, or longer (`{{`). |
 | `items` | `(query: string) => readonly T[] \| Promise<readonly T[]>` | Suggestions for what was typed after `char` (empty string right after it). May be async: a late answer to an old query is dropped. |
 | `insert?` | `(item: T) => string` | The text that replaces `char` + query. Default: `char + item.label + " "`. |
 | `onselect?` | `(item: T) => void` | A suggestion was chosen, after it was inserted. |
@@ -928,6 +961,13 @@ function writeDraft(key: string, text: string): void
 | `label` | `string` | Label of the read-only `<dt>`. |
 | `format?` | `(value: unknown) => string` | Text for the read view. Default: the value as a string; arrays join with a comma. |
 
+### ErrorActionsContext
+
+| Field | Type | Notes |
+|---|---|---|
+| `error` | `unknown` |  |
+| `message` | `string` |  |
+
 ### FieldControlProps
 
 | Field | Type | Notes |
@@ -1072,6 +1112,16 @@ function writeDraft(key: string, text: string): void
 | `download?` | `string` | Original file to download when it differs from `src`. |
 | `size?` | `string` | File size shown on a document tile, already formatted (e.g. `2 MB`). |
 
+### Mention
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string \| number` |  |
+| `label` | `string` |  |
+| `trigger` | `string` | The character that opened the list (`@`, `#`, `{{`). |
+| `start` | `number` |  |
+| `end` | `number` |  |
+
 ### Menu
 
 | Field | Type | Notes |
@@ -1110,6 +1160,15 @@ function writeDraft(key: string, text: string): void
 | `time` | `(item: T) => Date \| number \| string` | When it was sent: a `Date`, epoch milliseconds or anything `new Date()` accepts. |
 | `gap?` | `number` | Longest silence inside a run, in milliseconds. Default 7 minutes. |
 | `sameDay?` | `(a: Date, b: Date) => boolean` | Whether two instants are the same day. Default: the same local calendar date. |
+
+### MoodItem
+
+| Field | Type | Notes |
+|---|---|---|
+| `value` | `string` |  |
+| `label` | `string` |  |
+| `icon` | `Component<{ size?: number }>` |  |
+| `tone` | `MoodTone` |  |
 
 ### MotionCtx
 
@@ -1554,10 +1613,11 @@ function writeDraft(key: string, text: string): void
 
 | Field | Type | Notes |
 |---|---|---|
-| `target` | `string \| (() => HTMLElement \| null)` | The element the step points at: a CSS selector or a function returning it. |
+| `target?` | `string \| (() => HTMLElement \| null)` | The element the step points at: a CSS selector or a function returning it. Without one the step is a centred dialog. |
 | `title` | `string` |  |
 | `body` | `string` |  |
 | `side?` | `Side` |  |
+| `before?` | `() => void \| Promise<void>` | Runs before the step shows (go to another route, open a panel). The target is then waited for. |
 
 ### TreeNode
 

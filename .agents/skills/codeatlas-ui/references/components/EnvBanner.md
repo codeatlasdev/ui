@@ -9,6 +9,7 @@ The installed package outranks this file: `get_component("EnvBanner")` (MCP) ans
 |---|---|---|---|
 | `label` | `string` |  | The text: "Staging", "Development", "Sandbox". |
 | `tone?` | `"info" \| "success" \| "warning" \| "danger"` | `"warning"` | Colour of the label. Default `warning`. |
+| `variant?` | `"pill" \| "line"` | `"pill"` | `line`: a thin line on the top edge instead of the pill, so it never covers navigation; the label stays for screen readers. Default `pill`. |
 | `class?` | `string` | `""` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "class" \| "children">`
@@ -20,11 +21,13 @@ Parts: `ca-env-banner`
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-env-banner-fill`: `var(--ca-semantic-warning-fill, var(--ca-semantic-warning))`, border of `.ca-env-banner`
+- `--ca-env-banner-line`: `var(--ca-border-width-focus)`, block-size of `.ca-env-banner[data-variant="line"]`
 - `--ca-env-banner-on`: `var(--ca-semantic-warning-contrast)`, color of `.ca-env-banner`
+- `--ca-float-bottom`: `0px`, inset-block-end of `.ca-env-banner`
 - `--ca-semantic-info-fill`: `var(--ca-semantic-info)`, --ca-env-banner-fill of `.ca-env-banner[data-tone="info"]`
 - `--ca-semantic-success-fill`: `var(--ca-semantic-success)`, --ca-env-banner-fill of `.ca-env-banner[data-tone="success"]`
 - `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, border of `.ca-env-banner`
 
-Data attributes: `data-tone` (`danger` `info` `success`)
+Data attributes: `data-tone` (`danger` `info` `success`), `data-variant` (`line`)
 
-Tokens: `--ca-env-banner-fill` `--ca-env-banner-on`
+Tokens: `--ca-env-banner-fill` `--ca-env-banner-line` `--ca-env-banner-on`

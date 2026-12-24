@@ -24,7 +24,7 @@
   // Arrow keys / Home / End move focus among enabled tabs; focus selects (automatic activation,
   // handled by each trigger's onfocus).
   function roving(node: HTMLElement) {
-    return rovingFocus(node, { selector: '.ca-tabs-trigger', orientation: 'horizontal' });
+    return rovingFocus(node, { selector: '.ca-tabs-trigger', orientation: tabs.orientation });
   }
 
   function measure() {
@@ -67,8 +67,9 @@
   bind:this={list}
   role="tablist"
   id={tabs.ids.part('list')}
-  aria-orientation="horizontal"
-  data-orientation="horizontal"
+  aria-orientation={tabs.orientation}
+  data-orientation={tabs.orientation}
+  data-sizing={tabs.sizing === 'equal' ? 'equal' : undefined}
   data-variant={tabs.variant}
   data-fill={tabs.fill ? '' : undefined}
   data-fade={fade ? hidden : undefined}
@@ -127,6 +128,24 @@
     /* fill: the list spans the container; the hairline (a box-shadow on the list) spans with it. */
     :global(.ca-tabs-list[data-fill]) {
       align-self: stretch;
+    }
+
+    /* Equal widths while every label fits its share; a longer one keeps its width and the row scrolls. */
+    :global(.ca-tabs-list[data-sizing='equal'] > *) {
+      flex: 1 0 0;
+      min-width: max-content;
+    }
+
+    :global(.ca-tabs-list[data-orientation='vertical']) {
+      flex: none;
+      flex-direction: column;
+      align-items: stretch;
+      align-self: flex-start;
+      width: var(--ca-tabs-side-width, calc(var(--ca-space-unit) * 56));
+      max-width: 40%;
+      overflow: visible;
+      border-radius: var(--ca-radius-lg);
+      box-shadow: none;
     }
 
     :global(.ca-tabs-list::-webkit-scrollbar) {

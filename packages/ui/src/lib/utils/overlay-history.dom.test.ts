@@ -114,6 +114,23 @@ describe("bridgeOverlaysToHistory after a reload", () => {
 });
 
 describe("bridgeOverlaysToHistory with the Navigation API", () => {
+	it("leaves a history={false} question open when a router undoes a cancelled Back (#2850)", async () => {
+		const nav = fakeNavigation();
+		nav.push();
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
+		const dismissed: string[] = [];
+		const dialog = document.createElement("dialog");
+		document.body.append(dialog);
+		// The guard's dialog opens in the router's hook; the router then goes forward again, a `popstate` too.
+		nav.back();
+		handles.push(
+			openLayer(dialog, { kind: "modal", history: false, onDismiss: () => dismissed.push("guard") })
+		);
+		nav.go(1);
+		await settle();
+		expect(dismissed).toEqual([]);
+	});
+
 	it("keeps a layer opened in the frame another closes (#1843)", async () => {
 		const nav = fakeNavigation();
 		bridge = bridgeOverlaysToHistory({ push: nav.push });

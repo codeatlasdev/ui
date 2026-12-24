@@ -1,10 +1,11 @@
 import type { Component, Snippet } from "svelte";
+import type { ShellCrashProps } from "./crash-types.js";
 import type { PhoneNav } from "./phone-nav.js";
 import type { ShellSlot } from "./shell-slot.js";
 import type { NavMoreGroup, NavMoreSheetProps } from "./types.js";
 
 /** `AppShellLayout`'s props for the phone layout: its breakpoint, header and bottom navigation. */
-export interface ShellMobileProps {
+export interface ShellMobileProps extends ShellCrashProps {
 	/**
 	 * Width in px from which the rail and panel show; below it the mobile header and the bottom
 	 * navigation take over. Unset, the switch is the static 900px media query, painted before any

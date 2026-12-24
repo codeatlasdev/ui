@@ -7,8 +7,9 @@ The installed package outranks this file: `get_component("Toaster")` (MCP) answe
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `id?` | `string` |  | Names this Toaster: `toast(…, { toaster: 'board' })` shows there. A toast that names none goes to the default one. |
 | `inline?` | `boolean` | `false` | Stack inside the nearest positioned ancestor (`position: absolute`) instead of the viewport, so it follows a `data-preset` island. Default false. |
-| `position?` | `\| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right"` | `'bottom-right'` | Corner or edge of the default stack. A toast with its own `position` opens a second stack there. |
+| `position?` | `ToastPosition` | `'bottom-right'` | Corner or edge of the default stack. A toast with its own `position` opens a second stack there. |
 | `max?` | `number` |  | Most toasts on screen at once, per Toaster (the oldest plain one is dropped past it). |
 
 Parts: `ca-bottom-nav` `ca-toaster` `ca-toaster--bottom-center` `ca-toaster--bottom-left` `ca-toaster--inline` `ca-toaster--top` `ca-toaster--top-center` `ca-toaster--top-left`

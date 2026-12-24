@@ -14,5 +14,5 @@
 </script>
 
 <Card full>
-  <HeatmapChart variant="calendar" {data} range={['2026-01-01', '2026-09-15']} tooltipFormatter={(v) => `${v} commits`} height="160px" />
+  <HeatmapChart label="Activity by day" variant="calendar" {data} range={['2026-01-01', '2026-09-15']} tooltipFormatter={(v) => `${v} commits`} height="160px" />
 </Card>

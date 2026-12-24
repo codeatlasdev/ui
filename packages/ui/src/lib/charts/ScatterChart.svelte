@@ -21,6 +21,8 @@
 		yFormatter?: (v: number) => string;
 		valueFormatter?: (v: number) => string;
 		height?: string;
+		/** Accessible name of the picture and caption of its table. */
+		label?: string;
 		class?: string;
 	}
 
@@ -81,4 +83,4 @@
 	});
 </script>
 
-<ChartCanvas {...rest} {option} {height} class={className} />
+<ChartCanvas readable {...rest} {option} {height} class={className} />

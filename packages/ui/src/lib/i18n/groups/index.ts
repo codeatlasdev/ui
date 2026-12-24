@@ -1,4 +1,5 @@
-// Every catalog group, one line each (the registry behind `all.ts`): a new file here plus its line.
+// Every catalog group: the registry behind `all.ts`. A new group is a new file plus its line here (or in `kits.ts`).
+export * from "./kits.js";
 export { accountMenu } from "./accountMenu.js";
 export { activityStrip } from "./activityStrip.js";
 export { aiChat } from "./aiChat.js";

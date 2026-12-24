@@ -11,6 +11,7 @@
   import '../field-ring.css';
   import './data-table-selection.css';
   import './data-table-loading.css';
+  import { routed } from '../../utils/route-link.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { numberWriter } from '../../utils/format.js';
@@ -32,6 +33,7 @@
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
   import { caTableFeatures, createCaTable, type DataTableCellEdit, type DataTableReorderEvent, type DataTableRowAction } from './table-hook.svelte.js';
   import DataTableColumnHeader from './DataTableColumnHeader.svelte';
+  import DataTableSortSelect from './DataTableSortSelect.svelte';
   import DataTableColumnResize from './DataTableColumnResize.svelte';
   import { createRowActions } from './table-actions.svelte.js';
   import DataTableFoot from './DataTableFoot.svelte';
@@ -76,6 +78,8 @@
     children?:             Snippet;
     /** Clicks on a link, button, input or other control inside a cell never reach this. */
     onRowClick?:           (row: TData) => void;
+    /** The page a row opens: a real link on the first cell (the card's title), which a click on the row follows. */
+    rowHref?:              (row: TData) => string;
     /** Called once each time the pointer enters a row (also on touch, before the tap): prefetch what the row opens. */
     onRowIntent?:          (row: TData) => void;
     /** Name of a row, such as `row.name`: of the clickable row, its actions menu and sheet, drag grip and selection checkbox. Without it the menu, grip and checkbox use the `mobile: 'title'` column, else the first cell with text. */
@@ -170,7 +174,7 @@
     onSortingChange,
     emptyState,
     children,
-    onRowClick,
+    onRowClick, rowHref,
     onRowIntent,
     rowLabel,
     stickyHeader = true,
@@ -393,7 +397,7 @@
   });
 
   // ── Row reorder ───────────────────────────────────────────────────────────
-  const dnd = useDnd();
+  const dnd = useDnd(), acts = createRowActions<TData>(actionsOf);
   const nameOf = (row: Row_) => rowLabel?.(row.original) || rowName(row.getVisibleCells()) || row.id;
   const labelOf = (id: string) => {
     const row = rows.find((r) => r.id === id);
@@ -407,7 +411,6 @@
     });
   }
 
-  const acts = createRowActions<TData>(actionsOf);
   const actionsLabelOf = (row: { id: string }) => t().dataTable.actionsFor(labelOf(row.id));
 
   // Cards have no header row to sort by: a select takes its place.
@@ -420,7 +423,7 @@
     handleSortingChange(at < 0 ? [] : [{ id: value.slice(0, at), desc: value.slice(at + 1) === 'desc' }]);
   }
 
-  const rowProps = rowPropsFor<TData>(() => ({ onRowClick, onRowIntent, rowLabel, selected: selection.has, rowAttributes }));
+  const rowProps = rowPropsFor<TData>(() => ({ onRowClick, rowHref, onRowIntent, rowLabel, selected: selection.has, rowAttributes }));
 
   // No rows yet: placeholder rows as tall as real ones (one page of them) instead of a flash of "no results".
   const skeletonRows  = $derived(Array.from({ length: resolvedPagination.pageSize }, (_, i) => i));
@@ -429,15 +432,8 @@
 
 
 {#snippet selectPage(label?: string)}
-  <Checkbox
-    class="ca-x-select-all"
-    checked={selection.full}
-    indeterminate={selection.partial}
-    disabled={isEmpty}
-    onchange={selection.togglePage}
-    {label}
-    aria-label={t().dataTable.selectPage}
-  />
+  <Checkbox class="ca-x-select-all" checked={selection.full} indeterminate={selection.partial}
+    disabled={isEmpty} onchange={selection.togglePage} {label} aria-label={t().dataTable.selectPage} />
 {/snippet}
 
 {#snippet selectRow(row: Row_)}
@@ -496,18 +492,7 @@
       {#if load.working}<div class="ca-datatable__busy" aria-hidden="true"></div>{/if}
       {#if cards}
         <div class={['ca-datatable__cards', { 'ca-datatable__cards--busy': load.working }]} aria-busy={load.busy}>
-          {#if mobileSort && sortable.length}
-            <label class="ca-datatable__sort">
-              <span>{t().dataTable.sortBy}</span>
-              <select data-ca-field-ring aria-label={t().dataTable.sortBy} value={sortValue} onchange={(e) => sortBy(e.currentTarget.value)}>
-                <option value="">{t().dataTable.sortDefault}</option>
-                {#each sortable as c (c.id)}
-                  <option value="{c.id}:asc">{t().dataTable.sortAscending(columnLabel(c))}</option>
-                  <option value="{c.id}:desc">{t().dataTable.sortDescending(columnLabel(c))}</option>
-                {/each}
-              </select>
-            </label>
-          {/if}
+          {#if mobileSort && sortable.length}<DataTableSortSelect columns={sortable} value={sortValue} onsort={sortBy} />{/if}
           {#if selectable && !isEmpty}
             <div class="ca-datatable__select-page">{@render selectPage(t().dataTable.selectPage)}</div>
           {/if}
@@ -537,7 +522,7 @@
                       actionsLabel={actionsLabelOf(row)}
                       onrun={acts.run}
                       onsheet={() => acts.openSheet(row)}
-                      select={selectable ? selectRow : undefined}
+                      select={selectable ? selectRow : undefined} href={rowHref?.(row.original)}
                     />
                   {/each}
                 </ul>
@@ -594,6 +579,7 @@
                       'ca-datatable__th--resizable': header.column.columnDef.meta?.resizable,
                       'ca-datatable__pin-start': pinFirstColumn && hi === 0,
                     }]}
+                    aria-label={header.column.columnDef.meta?.tip ? columnLabel(header.column) : undefined}
                     aria-sort={header.column.getIsSorted() === 'asc'
                       ? 'ascending'
                       : header.column.getIsSorted() === 'desc'
@@ -601,7 +587,7 @@
                         : undefined}
                   >
                     {#if !header.isPlaceholder}
-                      {#if sortableHeaders && typeof header.column.columnDef.header === 'string' && header.column.getCanSort()}
+                      {#if typeof header.column.columnDef.header === 'string' && (header.column.columnDef.meta?.tip || (sortableHeaders && header.column.getCanSort()))}
                         <DataTableColumnHeader column={header.column} title={header.column.columnDef.header} />
                       {:else}
                         <FlexRender {header} />
@@ -693,6 +679,8 @@
                               value={String(cell.getValue() ?? '')}
                               onsave={(value) => onCellEdit?.({ row: row.original, rowId: row.id, column: cell.column.id, value, previous: cell.getValue() })}
                             ><FlexRender {cell} /></CellEditor>
+                          {:else if rowHref && ci === 0}
+                            <a class="ca-datatable__row-link" href={rowHref(row.original)} onclick={routed()}><FlexRender {cell} /></a>
                           {:else}
                             <FlexRender {cell} />
                           {/if}
@@ -833,6 +821,7 @@
     .ca-datatable__tbody .ca-datatable__spacer td { padding: 0; height: inherit; }
 
     .ca-datatable__row--clickable { cursor: pointer; }
+    .ca-datatable__row-link { color: inherit; }
 
     /* ── Sticky header, pinned columns ────────────────────────────────────── */
     /* Every sticky cell is opaque and keeps its hairline as an inset shadow: collapsed borders
@@ -953,26 +942,8 @@
 
     /* ── Cards (below md) ─────────────────────────────────────────────────── */
     .ca-datatable__cards { display: flex; flex-direction: column; min-width: 0; }
-    .ca-datatable__card-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+    .ca-datatable__card-list { container-type: inline-size; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
     .ca-datatable__card-skeleton { padding: var(--ca-space-4) var(--ca-space-3); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); }
-    .ca-datatable__sort {
-      display: flex;
-      align-items: center;
-      gap: var(--ca-space-2);
-      padding: var(--ca-space-2) var(--ca-space-3);
-      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
-      font-size: var(--ca-font-size-body2);
-      color: var(--ca-text-secondary);
-    }
-    /* The floor is 16px under a touch pointer: iOS zooms the page into a smaller field. */
-    .ca-datatable__sort select {
-      flex: 1;
-      min-width: 0; min-height: var(--ca-touch-target);
-      padding: 0 var(--ca-space-2);
-      border-radius: var(--ca-field-radius, var(--ca-radius-control));
-      color: var(--ca-text-primary);
-      font: inherit; font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body2));
-    }
     .ca-datatable__group-bar { background: var(--ca-surface-sunken, var(--ca-action-hover)); border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle); font-weight: var(--ca-font-weight-semibold); font-size: var(--ca-font-size-label); color: var(--ca-text-secondary); }
 }
 </style>

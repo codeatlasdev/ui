@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Ellipsis, X } from '@lucide/svelte';
+  import { Ellipsis } from '@lucide/svelte';
   import type { Component, Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
@@ -8,8 +8,10 @@
   import { hideUnderKeyboard } from './bottom-nav-keyboard.js';
   import './bottom-nav-keyboard.css';
   import './bottom-nav-indicator.css';
+  import { morePanel } from './more-load.js';
+  import type More from './BottomNavMoreDialog.svelte';
   import { isPlainClick, routeLink } from '../../utils/route-link.js';
-  import { findActiveHrefIndex, firstModulePath, hasModuleBadge, moduleName, startsGroup, type Navigate, type NavDestination, type NavModule, type NavMoreGroup, type NavMoreSheetProps } from './types.js';
+  import { findActiveHrefIndex, firstModulePath, hasModuleBadge, moduleName, type Navigate, type NavDestination, type NavModule, type NavMoreGroup, type NavMoreSheetProps } from './types.js';
   const t = useMessages(appShell);
 
   interface Props {
@@ -97,7 +99,22 @@
     onPreload?.(mod.href ?? firstModulePath(mod));
   }
   let cap = $derived(Math.max(2, Math.floor(primary)));
+  /** The "More" panel could not load: every module gets a tab instead. */
+  let noPanel = $state(false);
+  let Panel = $state.raw<typeof More>();
+  const load = () => morePanel.load().then((m) => (Panel = m.default));
+  function openMore() {
+    moreOpen = true;
+    if (!Panel) load().catch(() => ((noPanel = true), (moreOpen = false)));
+  }
+  const preload = () => void (Panel || load().catch(() => {}));
+  $effect(() => {
+    if (!overflowing || moreSheet || Panel) return;
+    const idle = window.requestIdleCallback ?? setTimeout;
+    idle(preload);
+  });
   let visibleIdx = $derived.by(() => {
+    if (noPanel) return items.map((_, i) => i);
     if (tabs) return tabs.map((id) => items.findIndex((m) => m.id === id)).filter((i) => i >= 0);
     return Array.from({ length: items.length > cap ? cap - 1 : items.length }, (_, i) => i);
   });
@@ -110,24 +127,11 @@
   let moreMarker = $derived(rest.find((m) => hasModuleBadge(m)));
 
   let moreOpen = $state(false);
-  const uid = $props.id();
-  const moreTitleId = `${uid}-more`;
   const name = (mod: NavModule) => moduleName(mod, { unread: t().appShell.unread, fresh: t().appShell.new });
   /** The tab shows `shortLabel` (#1339): the name says what is visible, the title the full name. */
   const tab = (mod: NavModule): NavModule => (mod.shortLabel ? { ...mod, label: mod.shortLabel } : mod);
   const full = (mod: NavModule) => mod.fullLabel ?? mod.label;
   const hrefOf = (i: number): string | undefined => (items[i] as LinkModule).href;
-
-  /** showModal() on mount; the opener gets focus back when the dialog closes. */
-  function modal(dialog: HTMLElement) {
-    if (!(dialog instanceof HTMLDialogElement)) return;
-    const opener = document.activeElement as HTMLElement | null;
-    dialog.showModal();
-    return () => {
-      dialog.close();
-      opener?.focus();
-    };
-  }
 
   /** A module tab selects; a destination is a link: a plain click goes to the router, anything else is the browser's. */
   function act(e: MouseEvent | undefined, i: number, closing = false) {
@@ -180,7 +184,7 @@
       aria-current={moreActive ? 'page' : undefined}
       aria-haspopup="dialog"
       aria-label={moreMarker ? `${t().appShell.more}, ${t().appShell.new}` : undefined}
-      onclick={() => (moreOpen = true)}
+      onclick={openMore}
     >
       <span class="ca-bottom-nav__icon">
         <Ellipsis size={22} stroke-width={moreActive ? 2 : 1.5} />
@@ -207,46 +211,18 @@
     {overflow}
     onPick={(i, e) => act(e, i, true)}
   />
-{:else if overflowing && moreOpen}
-  <!-- Built-in "More": a plain native modal <dialog>. The browser supplies the top layer, the inert
-       page, the focus trap, Escape (`close`) and focus restore; a click on the backdrop lands on the
-       dialog itself. No exit animation, no swipe, and none of the layer engine in the shell's
-       bundle: that is what NavMoreSheet adds. -->
-  <dialog
-    class="ca-bottom-nav__dialog"
-    tabindex="-1" aria-labelledby={moreTitleId}
-    {@attach modal}
+{:else if overflowing && moreOpen && Panel}
+  <Panel
+    {rest}
+    {restIdx}
+    {hrefOf}
+    {name}
+    {current}
+    body={moreBody}
+    {overflow}
+    onpick={(e, i) => act(e, i, true)}
     onclose={() => (moreOpen = false)}
-    onclick={(e) => { if (e.target === e.currentTarget) moreOpen = false; }}
-  >
-    <div class="ca-bottom-nav__dialog-head">
-      <h2 id={moreTitleId} class="ca-bottom-nav__dialog-title">{t().appShell.more}</h2>
-      <button type="button" class="ca-bottom-nav__dialog-close" aria-label={t().appShell.closeMore} onclick={() => (moreOpen = false)}>
-        <X size={18} aria-hidden="true" />
-      </button>
-    </div>
-    <ul class="ca-bottom-nav__more" role="list">
-      {#each rest as mod, j}
-        {@const i = restIdx[j]}
-        {@const href = hrefOf(i)}
-        <li class={{ 'ca-bottom-nav__more-li--group-start': startsGroup(rest, j) }}>
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <svelte:element
-            this={href === undefined ? 'button' : 'a'}
-            class={['ca-bottom-nav__more-btn', { 'ca-bottom-nav__more-btn--active': i === current }]}
-            type={href === undefined ? 'button' : undefined}
-            {href}
-            aria-label={name(mod)}
-            aria-current={i === current ? 'page' : undefined}
-            onclick={(e: MouseEvent) => act(e, i, true)}
-          >{@render moreBody(mod, i)}</svelte:element>
-        </li>
-      {/each}
-    </ul>
-    {#if overflow}
-      <div class="ca-bottom-nav__more-extra">{@render overflow()}</div>
-    {/if}
-  </dialog>
+  />
 {/if}
 
 <style>
@@ -309,13 +285,6 @@
 
     .ca-bottom-nav__btn--active {
       color: color-mix(in oklab, var(--ca-brand-text) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
-    }
-
-    /* A group of the "More" list starts on its own row, under a hairline. */
-    .ca-bottom-nav__more-li--group-start {
-      grid-column-start: 1;
-      padding-top: var(--ca-space-2);
-      box-shadow: inset 0 var(--ca-border-width) 0 var(--ca-outline-subtle);
     }
 
     .ca-bottom-nav__btn { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }

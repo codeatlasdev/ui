@@ -54,6 +54,13 @@
     .ca-video--playing .ca-video__play:hover .ca-video__play-icon {
       opacity: 1;
     }
+    /* No bar with `controls="none"`, and before the first play of `on-play`. */
+    .ca-video[data-controls='none'] .ca-video__bar,
+    .ca-video[data-controls='on-play']:not([data-seen]) .ca-video__bar { display: none; }
+    /* `controls="none"`: nothing drawn and nothing taking presses; a keyboard still finds the button. */
+    .ca-video[data-controls='none'] .ca-video__play { pointer-events: none; }
+    .ca-video[data-controls='none'] .ca-video__play-icon { opacity: 0; }
+    .ca-video[data-controls='none'] .ca-video__play:focus-visible .ca-video__play-icon { opacity: 1; }
     .ca-video__play:disabled {
       opacity: var(--ca-video-play-opacity, 0.5);
     }

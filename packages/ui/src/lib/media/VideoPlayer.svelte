@@ -19,7 +19,7 @@
   import './video-player.css';
   import { chain } from '../utils/chain.js';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, untrack, type Snippet } from 'svelte';
   import { Captions, Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from '@lucide/svelte';
   import VideoExtraControls from './VideoExtraControls.svelte';
   import { useCaptions } from './video-captions.svelte.js';
@@ -32,6 +32,7 @@
   import { lockScroll } from '../primitives/scroll-lock.js';
   import { trapFocus } from '../primitives/focus.js';
   import { reducedMotion } from '../stores/reduced-motion.svelte.js';
+  import { DEV } from 'esm-env';
   import { devWarn } from '../utils/dev-warn.js';
   import { scrubTime, setMediaTime } from '../utils/media-seek.js';
   import { chapterAt, cueAt, formatTime, sortChapters } from './vtt.js';
@@ -39,26 +40,15 @@
   const t = useMessages(videoPlayer);
 
   /**
-   * VideoPlayer: a video player with its own controls (the native ones are unstyled, differ per browser and
-   * are poor on a phone), drawn from `--ca-*` tokens.
+   * VideoPlayer: a video player with its own controls (the native ones differ per browser and are poor on a phone),
+   * drawn from `--ca-*` tokens: play and pause, a progress bar with chapters, time, speed, captions, mute, full screen.
    *
-   * - Big play and pause button over the picture, a progress bar with chapter markers and the chapter name,
-   *   the time, speed (1x, 1.25x, 1.5x), captions on and off, mute and full screen.
-   * - Captions: pass `.vtt` files in `tracks`; the player fetches and draws them itself (styled by tokens, above the
-   *   controls), and shows a language list when there are several. The files must be same-origin or served with CORS.
-   * - The picture keeps its `aspect` (`16/9`, `9/16`, `4/3`…) before anything loads, so nothing shifts. `preload` is `none`:
-   *   no request until the first interaction (poster only). Always `playsinline`.
-   * - A vertical video on a phone opens immersive on play (the whole screen, like Stories); swipe down, Escape or
-   *   the close button leaves it and pauses. Turn it off with `immersive={false}`.
-   * - Keys (focus inside the player): Space play and pause, Left and Right seek 5 s, `c` captions, `f` full screen,
-   *   `m` mute. On the progress bar: Home, End, Page Up and Page Down (next and previous chapter, else 10 s).
-   * - `autoplay` only runs when `muted` is also set and the person has not asked for reduced motion (then the poster stays).
-   *   A looping video has the same pause button as any other (WCAG 2.2.2).
-   * - `bind:rate`, `bind:captions`, `bind:muted` and `bind:volume` keep what the person chose, `onpreferencechange`
-   *   reports it. Giving `volume` adds the volume slider; `pip` a picture-in-picture button where supported.
-   * - Media Session (lock screen and media keys): title, poster, play, pause and seek.
-   * - `onplay`, `onpause`, `onprogress(percent)` (each new whole percent, 0 to 100), `onended` and `onerror`
-   *   tell you who watched. On `onerror` the player shows its own message: hide the item if you prefer.
+   * - Captions: `.vtt` files in `tracks`, fetched and drawn by the player (same-origin or CORS); several get a list.
+   * - The picture keeps its `aspect` before anything loads. `preload` is `none`: only the poster until a press.
+   * - A vertical video on a phone opens immersive on play; swipe down, Escape or close leaves it (`immersive={false}`).
+   * - Keys: Space play and pause, Left and Right seek 5 s, `c` captions, `f` full screen, `m` mute; on the progress
+   *   bar Home, End, Page Up and Page Down (chapters, else 10 s). `VideoShortcuts` lists them on `?`.
+   * - `bind:rate`, `captions`, `muted`, `volume` keep the choice. Starting one player pauses the others.
    *
    * Usage:
    *   <VideoPlayer src="/help/invoice.mp4" poster="/help/invoice.jpg" aspect="9/16" title="Create an invoice"
@@ -98,6 +88,10 @@
     startAt?: number;
     /** The person changed the speed, captions, mute or volume. */
     onpreferencechange?: (preferences: { rate: number; captions: boolean; muted: boolean; volume: number | undefined }) => void;
+    /** `auto` (default); `on-play`: no bar until the first play; `none`: nothing drawn, the keyboard still plays. */
+    controls?: 'auto' | 'on-play' | 'none';
+    /** Layers over the picture, on top of the rest: `VideoCover`, `VideoShortcuts`, `VideoAutoPause` of `media/extras`. */
+    children?: Snippet;
     /** Starts over at the end. */
     loop?: boolean;
     /** Vertical video on a phone opens immersive on play. @default true */
@@ -135,6 +129,8 @@
     startAt,
     onpreferencechange,
     loop = false,
+    controls,
+    children,
     immersive: allowImmersive = true,
     label,
     title,
@@ -158,12 +154,12 @@
   });
 
   // Autoplay is a muted, motion-allowed start: anything else would be blocked by the browser or ignored by the person.
-  if (untrack(() => autoplay && !muted))
+  if (DEV && untrack(() => autoplay && !muted))
     devWarn('video-autoplay', '<VideoPlayer autoplay> needs `muted`: browsers block sound that starts by itself.');
   const autoplayOn = $derived(autoplay && muted && !reducedMotion.value);
 
   // Seeded once: these are initial choices; later plays attach the source anyway.
-  let started = $state(untrack(() => preload === 'metadata' || (autoplay && muted && !reducedMotion.value)));
+  let started = $state(untrack(() => preload === 'metadata' || autoplayOn));
   let playing = $state(false);
   let busy = $state(false);
   let failed = $state(false);
@@ -211,19 +207,19 @@
     realDuration = undefined;
     failed = false;
     playing = false;
+    delete root!.dataset.seen;
     lastPercent = -1;
     pendingStart = true;
   });
 
+  function tellPercent(pct: number) {
+    if (pct !== lastPercent) onprogress?.((lastPercent = pct));
+  }
   function sync() {
     if (!video) return;
     time = video.currentTime;
     if (total > 0) {
-      const pct = Math.min(100, Math.floor((time / total) * 100));
-      if (pct !== lastPercent) {
-        lastPercent = pct;
-        onprogress?.(pct);
-      }
+      tellPercent(Math.min(100, Math.floor((time / total) * 100)));
     }
   }
   function tick() {
@@ -233,7 +229,7 @@
 
   function readDuration() {
     const d = video?.duration;
-    if (d !== undefined && Number.isFinite(d)) realDuration = d;
+    if (Number.isFinite(d)) realDuration = d;
   }
 
   /** The first play starts at `startAt`, once the video knows its length. */
@@ -246,6 +242,7 @@
   function onPlay(e: Event) {
     if (current && current !== video) current.pause();
     current = video ?? null;
+    root!.dataset.seen = 'true';
     playing = true;
     if (!raf) raf = requestAnimationFrame(tick);
     if (video && video.readyState >= 1) applyStart();
@@ -261,10 +258,7 @@
     playing = false;
     busy = false;
     sync();
-    if (lastPercent !== 100) {
-      lastPercent = 100;
-      onprogress?.(100);
-    }
+    tellPercent(100);
     onended?.(e);
   }
   function onError(e: Event) {
@@ -276,21 +270,19 @@
     onerror?.(e);
   }
 
-  async function play() {
+  /** Starts or resumes; an unmuted start needs a gesture. */ async function play() {
     if (!video || failed) return;
     if (!started) {
       started = true;
       busy = true;
       await Promise.resolve(); // let the src attribute land before play()
     }
-    try {
-      await video.play();
-    } catch (err) {
-      // An aborted play (paused or src swapped meanwhile) is not an error; the `error` event reports real ones.
-      if (!(err instanceof DOMException && err.name === 'AbortError')) busy = false;
-    }
+    // An aborted play (paused or src swapped meanwhile) is not an error; the `error` event reports real ones.
+    await video.play().catch((err: Error) => {
+      if (err.name !== 'AbortError') busy = false;
+    });
   }
-  function pause() {
+  /** Pauses. */ function pause() {
     video?.pause();
   }
 
@@ -355,11 +347,6 @@
     if (frame.requestFullscreen) await frame.requestFullscreen().catch(() => {});
     else ios.webkitEnterFullscreen?.();
   }
-  $effect(() => {
-    const on = () => (isFullscreen = !!frame && document.fullscreenElement === frame);
-    document.addEventListener('fullscreenchange', on);
-    return () => document.removeEventListener('fullscreenchange', on);
-  });
 
   function leaveImmersive() {
     inImmersive = false;
@@ -372,34 +359,18 @@
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const el = e.target as HTMLElement;
     if (el.closest('select, input, textarea')) return;
-    const onButton = el.closest('button') !== null;
-    switch (e.key) {
-      case ' ':
-        if (onButton) return; // the button's own activation
-        e.preventDefault();
-        void toggle();
-        return;
-      case 'ArrowRight':
-      case 'ArrowLeft':
-        e.preventDefault();
-        void seekTo(time + (e.key === 'ArrowRight' ? 5 : -5));
-        return;
-      case 'c':
-      case 'C':
-        e.preventDefault();
-        toggleCaptions();
-        return;
-      case 'f':
-      case 'F':
-        if (inImmersive || !fullscreenOk) return;
-        e.preventDefault();
-        void toggleFullscreen();
-        return;
-      case 'm':
-      case 'M':
-        e.preventDefault();
-        toggleMute();
-    }
+    const key = e.key.toLowerCase();
+    // Space on a button is the button's own activation.
+    const act =
+      key === ' ' ? !el.closest('button') && toggle
+      : key === 'arrowright' ? () => seekTo(time + 5)
+      : key === 'arrowleft' ? () => seekTo(time - 5)
+      : key === 'c' ? toggleCaptions
+      : key === 'm' ? toggleMute
+      : key === 'f' && !inImmersive && fullscreenOk && toggleFullscreen;
+    if (!act) return;
+    e.preventDefault();
+    void act();
   }
 
   // The progress bar owns the arrows, Home, End and the Page keys.
@@ -457,6 +428,8 @@
   const ids = $props.id();
 </script>
 
+<svelte:document onfullscreenchange={() => (isFullscreen = !!frame && document.fullscreenElement === frame)} />
+
 <!-- The group takes the keys of everything inside it: a focused control inside the player is the keyboard context. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div {...rest}
@@ -465,6 +438,7 @@
   aria-label={title ?? label ?? t().videoPlayer.label}
   aria-busy={busy && !failed ? 'true' : undefined}
   class={['ca-video', className, { 'ca-video--playing': playing, 'ca-video--error': failed }]}
+  data-controls={controls}
   data-immersive={inImmersive ? '' : undefined}
   style:--ca-video-aspect={ratio}
   onkeydown={chain(rest.onkeydown, onRootKeydown)}
@@ -597,5 +571,6 @@
         </div>
       </div>
     </div>
+    {@render children?.()}
   </div>
 </div>

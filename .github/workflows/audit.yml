@@ -1,0 +1,29 @@
+name: Dependency audit
+# `bun audit` when the lockfile changes and once a week (#2814). A high or critical advisory fails unless
+# scripts/deps/accepted-advisories.json holds it with a reason and a date that has not passed.
+on:
+  pull_request:
+    paths: [bun.lock, scripts/deps/**, .github/workflows/audit.yml]
+  push:
+    branches: [main]
+    paths: [bun.lock, scripts/deps/**, .github/workflows/audit.yml]
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: bun audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+      - uses: ./.github/actions/setup
+        with:
+          bun-cache: "false"
+      - run: bun run audit:deps

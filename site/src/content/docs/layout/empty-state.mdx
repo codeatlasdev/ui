@@ -105,6 +105,10 @@ A drawing in place of the icon. `scene` takes a subject: `list`, `search`, `inbo
 
 `--ca-empty-scene-size` (the scene width, default per `sceneSize`), `--ca-empty-padding` (default `--ca-space-12 --ca-space-6`; `bare` wins), `--ca-empty-title-size` and `--ca-empty-title-weight`. A row reads only `--ca-empty-row-padding` (default `--ca-space-2 --ca-space-3`; `bare` wins): the stacked tokens size a heading and a tile it does not have.
 
+## A scene without asking
+
+In a theme with `look: "soft"` or `"calm"`, a page size `EmptyState` draws the `inbox` scene in place of its icon; `scene="search"` picks another and `scene={false}` keeps the icon. `size="row"`, `bare` and the default look keep the icon. A scene settles into place once and is still under reduced motion.
+
 <Props rows={[
   { name: "bare", type: "boolean", default: "false", description: "No padding: an empty state inside a Card, a table or a pane that already insets its content." },
   { name: "actionsFill", type: "boolean", default: "false", description: "Stacks `actions` full-width at every width (one wide button, an invite form). `variant=\"hero\"` already does it in a phone-wide slot (content under 400px)." },

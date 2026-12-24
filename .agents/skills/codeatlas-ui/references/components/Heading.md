@@ -7,6 +7,10 @@ The installed package outranks this file: `get_component("Heading")` (MCP) answe
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `tone?` | `\| "default" \| "muted" \| "hint" \| "brand" \| "success" \| "warning" \| "danger" \| "info"` |  | Colour by meaning, AA in light and dark. Pair a status with a word, a sign or an icon. Unset: inherited. |
+| `lines?` | `number` |  | `1` cuts with an ellipsis; `2` or more clamps to that many lines. The whole text stays in the accessible name. |
+| `numeric?` | `boolean` |  | Digits of one width, so amounts line up and do not move. |
+| `align?` | `"start" \| "center" \| "end"` |  |  |
 | `level?` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | Heading element, 1-6. Only the tag changes: never the look. |
 | `size?` | `'display' \| 'display-2' \| 'display-3' \| 'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'` |  | Visual size. `display` (alias of `display-1`), `display-2` and `display-3` are the fluid editorial tier. Defaults to the size of the level. |
 | `class?` | `string` | `''` |  |
@@ -18,3 +22,18 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
 Forwards other attributes to its root element.
 
 Parts: `ca-heading` `ca-heading--display` `ca-heading--display-2` `ca-heading--display-3` `ca-heading--h1` `ca-heading--h2` `ca-heading--h3` `ca-heading--h4` `ca-heading--h5` `ca-heading--h6`
+
+Variables: `--ca-x-lines`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="danger"]`
+- `--ca-semantic-info-fg`: `color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="info"]`
+- `--ca-semantic-success-fg`: `color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="success"]`
+- `--ca-semantic-warning-fg`: `color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="warning"]`
+- `--ca-x-pane-h1`: `var(--ca-font-size-h1)`, font-size of `.ca-heading--h1[data-auto]`
+- `--ca-x-pane-h2`: `var(--ca-font-size-h2)`, font-size of `.ca-heading--h2[data-auto]`
+- `--ca-x-pane-h3`: `var(--ca-font-size-h3)`, font-size of `.ca-heading--h3[data-auto]`
+- `--ca-x-pane-h4`: `var(--ca-font-size-h4)`, font-size of `.ca-heading--h4[data-auto]`
+
+Data attributes: `data-align` (`center` `end` `start`), `data-auto`, `data-lines` (`many` `one`), `data-numeric`, `data-tone` (`brand` `danger` `default` `hint` `info` `muted` `success` `warning`)

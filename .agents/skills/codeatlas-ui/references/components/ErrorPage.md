@@ -14,6 +14,7 @@ The installed package outranks this file: `get_component("ErrorPage")` (MCP) ans
 | `hideActions?` | `boolean` | `false` | Hide the back/home action buttons |
 | `onretry?` | `() => void` |  | Shows a primary retry button that calls this. |
 | `retryLabel?` | `string` |  | Label of the retry button. Defaults to a localised "Try again". |
+| `error?` | `unknown` |  | The failure behind the screen, handed to the shared actions of `ErrorActions`. |
 | `inline?` | `boolean` | `false` | Fill the space of the content it replaces instead of the viewport; the title becomes an `h2`. |
 | `minHeight?` | `string` |  | Height to keep, any CSS length (the content it replaces), so nothing shifts. |
 | `alert?` | `boolean` | `false` | `role="alert"`: only for an error that appears after the user did something. |

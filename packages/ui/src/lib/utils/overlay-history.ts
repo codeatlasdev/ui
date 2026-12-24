@@ -130,18 +130,18 @@ export function bridgeOverlaysToHistory(
 		// Dialog): the counts then agree and would read this as Back on the new layer (#1843). `traverseTo`
 		// syncs `entries` once it settles, and the loop pushes the new layer's entry.
 		if (traversing && currentKey() === traversing.key) return traversing.landed();
-		// Navigation API: where the browser is now says how many entries remain, whoever moved it, so our
-		// own traversal and a racing user Back both land on the same count.
+		// Navigation API: where the browser is now counts the entries left, whoever moved it (our traversal or a Back).
 		const depth = depthNow();
-		// The user pressed Back. When a layer was already closed and its entry not yet given back
-		// (`entries > open`), this Back is that close's traversal: it consumes the entry and the page
-		// stays (#858). Otherwise it consumed the entry of a layer that is still open: close it.
+		// The user's Back. With a layer closed and its entry not yet given back (`entries > open`) it is that close's
+		// traversal and the page stays (#858); otherwise it consumed an open layer's entry: close it.
 		if (entries > open) {
 			entries = depth ?? entries - 1;
 			return;
 		}
-		entries = depth ?? Math.max(entries - 1, 0);
-		dismissTopLayer();
+		// No entry held: the `popstate` is the page's (a router undoing a Back it cancelled, #2850).
+		if (entries === 0) return;
+		entries = depth ?? entries - 1;
+		if (!dismissTopLayer()) step(); // one that cannot be dismissed keeps its entry
 	};
 
 	const offLayers = onLayerChange(({ layers }) => {

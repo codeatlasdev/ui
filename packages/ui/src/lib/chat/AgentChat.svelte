@@ -46,10 +46,10 @@
     threads?: 'auto' | 'hidden';
     /** A cue when an answer arrives (needs `@codeatlasdev/ui/sound`). Off by default. */
     sound?: SoundProp;
-    welcome?: Snippet;
+    /** Shown before the first message, in place of the default greeting. */ welcome?: Snippet;
     /** After the title. */
     header?: Snippet;
-    turn?: Snippet<[ChatTurn, Snippet]>;
+    /** Draws one turn in place of the default. */ turn?: Snippet<[ChatTurn, Snippet]>;
     /** Before the composer field. */
     tools?: Snippet;
     /** Under the composer: a disclaimer. */

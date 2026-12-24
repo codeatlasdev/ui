@@ -9,4 +9,4 @@ The installed package outranks this file: `get_component("NavItemMenu")` (MCP) a
 |---|---|---|---|
 | `label` | `string` |  |  |
 
-Snippets: `actions`
+Snippets: `actions`: The menu items of the navigation entry.

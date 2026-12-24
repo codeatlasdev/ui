@@ -57,11 +57,12 @@ function useTableState<const F extends string = never>(options?: TableStateOptio
 |---|---|---|
 | `CaColumn` | `type CaColumn<TData extends RowData, TValue = unknown> = Column<CaTableFeatures, TData, TValue>;` | Use in column-header components. |
 | `CaColumnDef` | `type CaColumnDef<TData extends RowData, TValue = unknown> = ColumnDef<CaTableFeatures, TData, TValue>;` | Use instead of raw `ColumnDef` in every `-columns.ts` file. |
-| `CaColumnMeta` | `interface CaColumnMeta { label?: string; class?: string; align?: "end"; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
+| `CaColumnMeta` | `interface CaColumnMeta { label?: string; tip?: string; tipHref?: string; class?: string; align?: "end"; resizable?: boolean; mobile?: "title" \| "subtitle" \| "meta" \| "hidden"; editable?: "text" \| "number"; }` |  |
 | `CaTable` | `type CaTable<TData extends RowData> = SvelteTable<CaTableFeatures, TData>;` | Use when a component receives a table instance. |
 | `CaTableFeatures` | `type CaTableFeatures = typeof caTableFeatures;` |  |
 | `DataTableCellEdit` | `interface DataTableCellEdit<TData> { row: TData; rowId: string; column: string; value: string \| number \| null; previous: unknown; }` | A cell edit reported by `DataTable`'s `onCellEdit`: apply it to `data` yourself. |
 | `DataTableDensity` | `type DataTableDensity = "default" \| "compact";` |  |
+| `DataTableQuery` | `interface DataTableQuery { isPending: boolean; isFetching: boolean; isPlaceholderData?: boolean; isError?: boolean; refetch?: () => unknown; }` | The flags of a query library's result (TanStack Query and the like). |
 | `DataTableReorderEvent` | `interface DataTableReorderEvent { id: string; from: { group?: string; index: number }; to: { group?: string; index: number }; }` | A row move reported by `DataTable`'s `onReorder`: `from` and `to` are positions inside a group (`group` is undefined without `groupBy`). |
 | `DataTableRowAction` | `interface DataTableRowAction { label: string; icon?: IconComponent; primary?: boolean; destructive?: boolean; hidden?: boolean; confirm?: { title: string; description: string; confirmLabel?: string }; onSelect: () => void \| Promise<void>; }` | One action of a row, from `DataTable`'s `rowActions`. |
 | `SpreadsheetBounds` | `interface Bounds { r0: number; r1: number; c0: number; c1: number; }` |  |
@@ -71,7 +72,7 @@ function useTableState<const F extends string = never>(options?: TableStateOptio
 | `SpreadsheetRow` | `type SpreadsheetRow = Record<string, CellValue \| undefined>;` | A row: values by column id. |
 | `SpreadsheetRowMarker` | `interface SpreadsheetRowMarker { label: string; key: string; }` | A flag per row (highlight, favorite): `row[key]` is 1 or null. |
 | `SpreadsheetStructureChange` | `interface SpreadsheetStructureChange { kind: \| "header" \| "add-row" \| "add-column" \| "remove-row" \| "remove-column" \| "move-row" \| "mark" \| "paste"; columns: SpreadsheetColumn[]; rows: SpreadsheetRow[]; }` | A change of the table's shape. `columns` and `rows` are the whole next table: assign both. |
-| `TableStateOptions` | `interface TableStateOptions<F extends string> { sort?: string; desc?: boolean; pageSize?: number; filters?: readonly F[]; adapter?: UrlAdapter; legacy?: { params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> }; }` |  |
+| `TableStateOptions` | `interface TableStateOptions<F extends string> { sort?: string; desc?: boolean; pageSize?: number; filters?: readonly F[]; params?: Partial<Record<"page" \| "pageSize" \| "sortBy" \| "sortDesc" \| "search", string>>; adapter?: UrlAdapter; legacy?: { params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> }; }` |  |
 | `TableUrlValues` | `interface TableUrlValues<F extends string> { page?: number; pageSize?: number; sortBy?: string; sortDesc?: boolean; search?: string; filters?: Partial<Record<F, string[]>>; }` | What an older URL said, in the table's terms. |
 
 ### CaColumnMeta
@@ -79,6 +80,8 @@ function useTableState<const F extends string = never>(options?: TableStateOptio
 | Field | Type | Notes |
 |---|---|---|
 | `label?` | `string` | Human-readable label shown in the column-visibility toggle. |
+| `tip?` | `string` | An explanation behind an (i) button beside a string `header`; `tipHref` adds "Learn more". |
+| `tipHref?` | `string` |  |
 | `class?` | `string` | Class added to the column's header cell, body cells and card field. |
 | `align?` | `"end"` | `end` puts the column's header, cells, footer and card value at the end (numbers, amounts). |
 | `resizable?` | `boolean` | Shows a resize handle on the header (pointer, touch and keyboard). Uses the column's `size`, `minSize` and `maxSize`. |
@@ -94,6 +97,16 @@ function useTableState<const F extends string = never>(options?: TableStateOptio
 | `column` | `string` | Id of the column. |
 | `value` | `string \| number \| null` | What was typed: text as it is; a number, or null when a number cell was emptied. |
 | `previous` | `unknown` | What the cell held. |
+
+### DataTableQuery
+
+| Field | Type | Notes |
+|---|---|---|
+| `isPending` | `boolean` |  |
+| `isFetching` | `boolean` |  |
+| `isPlaceholderData?` | `boolean` |  |
+| `isError?` | `boolean` |  |
+| `refetch?` | `() => unknown` |  |
 
 ### DataTableReorderEvent
 
@@ -174,6 +187,7 @@ function useTableState<const F extends string = never>(options?: TableStateOptio
 | `desc?` | `boolean` | Direction of that default (false: ascending). |
 | `pageSize?` | `number` |  |
 | `filters?` | `readonly F[]` | Keys of the facet filters; each is a URL param of its own. |
+| `params?` | `Partial<Record<"page" \| "pageSize" \| "sortBy" \| "sortDesc" \| "search", string>>` | Your own URL names: `{ search: "q" }`. A filter's param is its key. |
 | `adapter?` | `UrlAdapter` | `kitUrl` in SvelteKit, so `load` sees the params. |
 | `legacy?` | `{ params: readonly string[]; read: (params: URLSearchParams) => TableUrlValues<F> }` | Links saved before this screen used `useTableState`: when the URL has one of `params`, `read` says what they meant. They are dropped on the next change; a URL the table wrote is never read this way. |
 

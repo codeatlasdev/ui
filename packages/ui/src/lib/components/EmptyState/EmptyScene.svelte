@@ -19,7 +19,7 @@
   /**
    * EmptyScene: a small line drawing for an empty state, by subject, drawn only with theme tokens (light,
    * dark and every preset, no file). Decorative by default; `label` makes it an image. It fills the width of
-   * its parent as a square (`EmptyState` sizes it); one slow float on the accent, off when `still`
+   * its parent as a square (`EmptyState` sizes it); the accent settles into place once, not when `still`
    * and under `prefers-reduced-motion`.
    *
    *   <EmptyScene name="search" />
@@ -124,15 +124,15 @@
     .ca-empty-scene .d { stroke-dasharray: 3 5; }
     .ca-empty-scene .f { fill: var(--ca-surface-raised); }
     .ca-empty-scene .a { fill: color-mix(in oklab, var(--ca-scene-accent) 38%, transparent); }
-    /* One slow loop, transform only: the accent drifts a few units. */
+    /* Once, then still: the accent settles a few units into place. Transform only. */
     .ca-empty-scene .float {
       transform-box: fill-box;
       transform-origin: center;
-      animation: ca-empty-scene-float var(--ca-empty-scene-duration, 5s) var(--ca-empty-scene-ease, ease-in-out) infinite alternate;
+      animation: ca-empty-scene-float var(--ca-empty-scene-duration, 1.2s) var(--ca-empty-scene-ease, ease-out) both;
     }
     .ca-empty-scene[data-still] .float { animation: none; }
     @keyframes ca-empty-scene-float {
-      to { transform: translateY(-4px); }
+      from { transform: translateY(-4px); }
     }
     @media (prefers-reduced-motion: reduce) {
       .ca-empty-scene .float { animation: none; }

@@ -30,7 +30,12 @@ export type {
 	PushState,
 } from "./push.svelte.js";
 export { createPushFlow } from "./push.svelte.js";
-export type { ChunkRecoveryOptions, ReleaseWatch, ReleaseWatchOptions } from "./release.svelte.js";
+export type {
+	AutoApply,
+	ChunkRecoveryOptions,
+	ReleaseWatch,
+	ReleaseWatchOptions,
+} from "./release.svelte.js";
 export {
 	claimChunkReload,
 	clearFormDirty,

@@ -14,6 +14,31 @@
       font-variant-numeric: tabular-nums;
       color: var(--ca-text-secondary);
     }
+    .ca-x-strip-total {
+      display: inline-block;
+      margin-inline-end: var(--ca-space-3);
+    }
+    .ca-x-strip-total::before {
+      content: "";
+      display: inline-block;
+      width: var(--ca-space-2);
+      height: var(--ca-space-2);
+      margin-inline-end: var(--ca-space-1);
+      border-radius: var(--ca-radius-xs);
+      background: var(--ca-strip-a, var(--ca-brand-text));
+    }
+    .ca-x-strip-total[data-side="b"]::before {
+      background: var(--ca-strip-b, var(--ca-brand-text));
+      opacity: var(--ca-strip-b-opacity, 0.5);
+    }
+    @media (forced-colors: active) {
+      .ca-x-strip-total::before { forced-color-adjust: none; background: CanvasText; }
+    }
+    /* Marks write their labels in a row of their own above the columns, never over a bar (#2517). */
+    .ca-activity-strip__plot[data-marks] {
+      --_mark-row: calc(var(--ca-font-size-caption) + var(--ca-space-1));
+      margin-block-start: var(--_mark-row);
+    }
     .ca-activity-strip__plot {
       position: relative;
       flex: 1;
@@ -85,7 +110,8 @@
     /* The box runs from its line to the far edge of the plot: a long label ends in an ellipsis there, never outside. */
     .ca-activity-strip__mark {
       position: absolute;
-      inset-block: 0;
+      top: calc(-1 * var(--_mark-row));
+      bottom: 0;
       inset-inline: calc((var(--ca-strip-at) + 0.5) / var(--ca-strip-cols) * 100%) 0;
       border-inline-start: var(--ca-border-width) dashed var(--ca-text-secondary);
       padding-inline-start: var(--ca-space-1);

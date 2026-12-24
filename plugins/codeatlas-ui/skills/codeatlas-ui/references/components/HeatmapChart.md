@@ -20,6 +20,7 @@ The installed package outranks this file: `get_component("HeatmapChart")` (MCP) 
 | `max?` | `number` |  |  |
 | `tooltipFormatter?` | `(value: number) => string` |  |  |
 | `height?` | `string` | `"240px"` |  |
+| `label?` | `string` |  | Accessible name of the picture and caption of its table. |
 | `class?` | `string` | `""` |  |
 
 Also accepts: `Omit<ComponentProps<typeof ChartCanvas>, 'variant' \| 'data' \| 'range' \| 'matrixData' \| 'xCategories' \| 'yCategories' \| 'bands' \| 'legend' \| 'emptyColor' \| 'color' \| 'max' \| 'tooltipFormatter' \| 'height' \| 'class' \| 'option' \| 'children'>`

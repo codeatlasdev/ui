@@ -16,6 +16,16 @@
 </div>
 
 <div class="group">
+  <p class="label">Loading</p>
+  <div class="row">
+    <Button variant="outlined" onclick={() => {
+      const id = toast.loading('Sending 1 of 2');
+      setTimeout(() => toast.success('Sent', { id }), 1500);
+    }}>Send</Button>
+  </div>
+</div>
+
+<div class="group">
   <p class="label">Duration</p>
   <div class="row">
     <Button variant="outlined" onclick={() => toast.show('This will not auto-dismiss.', { variant: 'info', duration: 0 })}>

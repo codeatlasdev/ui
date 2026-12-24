@@ -3,7 +3,7 @@ Element: #140 Simple (display/timeline)
 What it shows: A basic Timeline of four project milestones, each with a label and a date.
 When to use: Roadmaps, changelogs or release histories that need a short vertical sequence of dated events.
 Spec:
-- `<Timeline {items} />`
+- `<Timeline {items} limit={3} />` shows three entries and a 'Show 1 more' button
 - 4 items with `label` and `date` only: Project started Jan 2025, Alpha released Mar 2025, Public beta Jun 2025, v1.0 stable Sep 2025
 - Wrapped in `.wrap` with `max-width: 440px`
 Tags: timeline, milestones, roadmap, history, dates
@@ -22,7 +22,7 @@ Live demo: https://ui.codeatlas.com.br/docs/display/timeline#simple
   ];
 </script>
 
-<div class="wrap"><Timeline {items} /></div>
+<div class="wrap"><Timeline {items} limit={3} /></div>
 
 <style>
   .wrap { --wrap-max-width: 440px; max-width: var(--wrap-max-width); width: 100%; }

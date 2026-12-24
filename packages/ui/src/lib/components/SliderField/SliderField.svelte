@@ -93,7 +93,7 @@
       />
     </span>
   </div>
-  <Slider {label} {min} {max} {step} {disabled} {value} onchange={(v) => set(v[0] ?? value)} />
+  <Slider {label} hideLabel {min} {max} {step} {disabled} {value} onchange={(v) => set(v[0] ?? value)} />
   {#if description}<p class="ca-slider-field__hint">{description}</p>{/if}
 </div>
 

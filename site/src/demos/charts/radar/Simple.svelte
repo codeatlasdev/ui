@@ -6,5 +6,5 @@
 </script>
 
 <Card full>
-  <RadarChart {indicators} series={[{ name: 'Team Alpha', values: [88, 92, 76, 85, 94, 79] }]} height="340px" />
+  <RadarChart label="Product scores" {indicators} series={[{ name: 'Team Alpha', values: [88, 92, 76, 85, 94, 79] }]} height="340px" />
 </Card>

@@ -29,6 +29,7 @@ export const composer = defineGroup("composer", {
 		suggestions: "Suggestions",
 		suggestionsFound: (n: number) => `${n} ${n === 1 ? "suggestion" : "suggestions"}`,
 		noSuggestions: "No suggestions",
+		mentionLimit: (max: number) => `You can mention up to ${max}.`,
 		/** TypingIndicator. */
 		typing: {
 			one: (a: string) => `${a} is typing…`,
@@ -64,6 +65,7 @@ export const composer = defineGroup("composer", {
 		suggestions: "Sugestões",
 		suggestionsFound: (n: number) => `${n} ${n === 1 ? "sugestão" : "sugestões"}`,
 		noSuggestions: "Sem sugestões",
+		mentionLimit: (max: number) => `Você pode mencionar até ${max}.`,
 		typing: {
 			one: (a: string) => `${a} está digitando…`,
 			two: (a: string, b: string) => `${a} e ${b} estão digitando…`,

@@ -1,15 +1,14 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { getContext } from 'svelte';
-  import { GripVertical } from '@lucide/svelte';
   import { DEV } from 'esm-env';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import './nav-item-marks.css';
   import { capCount, compactCount } from './count.js';
   import { routeLink } from '../../utils/route-link.js';
-  import type { NavExtras, NavItem, SidebarState } from './types.js';
-  import { warnToneLabel } from './types.js';
+  import { type NavExtras, type NavItem, type SidebarState, warnToneLabel } from './types.js';
   const shell = getContext<SidebarState | undefined>('appshell');
   const t = useMessages(appShell);
   const extras = getContext<NavExtras | undefined>('appshell-nav-extras');
@@ -19,14 +18,16 @@
     item:     NavItem;
     isActive: boolean;
     href:     string;
-    /** Adds the drag grip (the list this row sits in is reorderable). Set by `SectionGroup`/`Panel`. */
+    /** Adds the drag grip (a reorderable list). */
     grip?:    boolean;
+    /** Draws the grip; dots without it. */
+    gripIcon?: Snippet;
     /** `id` of the node that describes the keyboard drag (`dnd.instructionsId`). */
     describedby?: string;
     class?:   string;
   }
 
-  let { item, isActive, href, grip = false, describedby, class: className = '', ...rest }: Props = $props();
+  let { item, isActive, href, grip, gripIcon, describedby, class: className = '', ...rest }: Props = $props();
 
   const uid = $props.id();
 
@@ -52,7 +53,7 @@
       aria-label={t().appShell.moveItem(item.label)}
       aria-describedby={describedby}
     >
-      <GripVertical size={14} aria-hidden="true" />
+      {@render gripIcon?.()}
     </button>
   {/if}
   <a
@@ -102,6 +103,7 @@
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    :global([dir='rtl']) .ca-nav-item { --ca-nav-nudge: -1; }
     .ca-nav-item {
       position: relative;
       display: flex;
@@ -124,7 +126,7 @@
     .ca-nav-item:hover:not(.ca-nav-item--active) {
       background: var(--ca-action-hover);
       color: var(--ca-text-primary);
-      transform: translateX(var(--ca-border-width));
+      transform: translateX(calc(var(--ca-border-width) * var(--ca-nav-nudge, 1)));
     }
     .ca-nav-item--active {
       background: var(--ca-action-selected);
@@ -148,11 +150,11 @@
       text-decoration: none;
     }
     .ca-nav-item--grip .ca-nav-item__link {
-      padding-left: var(--ca-space-1);
+      padding-inline-start: var(--ca-space-1);
     }
     .ca-nav-item__link, .ca-nav-item__grip { --ca-focus-offset: calc(var(--ca-border-width-focus) * -1); }
-
     /* Grip (reorderable list) and the "…" actions button: revealed on hover/focus, always on touch */
+    .ca-nav-item__grip:empty::before { content: '⠿'; }
     .ca-nav-item__grip {
       flex-shrink: 0;
       display: inline-flex;
@@ -187,11 +189,10 @@
       .ca-nav-item__grip,
       .ca-nav-item__actions { opacity: 1; }
     }
-
     /* Left pip, only on active */
     .ca-nav-item__pip {
       position: absolute;
-      left: var(--ca-space-0-5);
+      inset-inline-start: var(--ca-space-0-5);
       top: 50%;
       transform: translateY(-50%);
       width: var(--ca-space-1);
@@ -214,7 +215,6 @@
       flex: 1;
       min-width: 0;
     }
-
     .ca-nav-item__badge {
       flex-shrink: 0;
       min-width: var(--ca-space-4);

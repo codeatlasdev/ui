@@ -18,7 +18,7 @@ The installed package outranks this file: `get_component("Sheet")` (MCP) answers
 | `snapPoints?` | `number[]` |  | Resting heights of the bottom sheet, as fractions of its max height (e.g. `[0.5, 1]`). A drag settles on the nearest one. Unset, the sheet is as tall as its content. The centered desktop dialog ignores them. |
 | `snap?` | `number` | `0` | `bind:` Index in `snapPoints` the sheet rests at. Bindable: a drag writes it. Default 0. |
 
-Snippets: `children`; `footer`
+Snippets: `children`; `footer`: The bar under the content.
 
 Also accepts: `Omit<HTMLDialogAttributes, "children" \| "open" \| "title" \| "class" \| "role" \| "onclose" \| "oncancel">`
 
@@ -32,7 +32,8 @@ Variables: `--ca-sheet-h`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog[data-fullscreen-below='sm']`
+- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog.ca-dialog--full`
+- `--ca-dialog-handle-width`: `36px`, set on `dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before`
 - `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
 - `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`
 - `--ca-dialog-split-height`: `min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4)))`, height of `dialog.ca-dialog--split`
@@ -43,11 +44,15 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-overlay-inline-width`: `480px`, set on `dialog.ca-sheet.ca-overlay--inline`
 - `--ca-sheet-handle-width`: `36px`, set on `.ca-sheet__handle`
 - `--ca-sheet-max-height`: `720px`, set on `dialog.ca-sheet`
-- `--ca-sheet-scrim`: `1`, background of `dialog.ca-sheet[data-moving]::backdrop`
+- `--ca-sheet-scrim`: `1`, background of `dialog.ca-overlay[data-moving]::backdrop`
 - `--ca-sheet-title-line`: `calc(var(--ca-font-size-h6) * var(--ca-line-height-tight))`, set on `.ca-sheet__header`
 - `--ca-sheet-width`: `480px`, set on `dialog.ca-sheet`
 - `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
+- `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
+- `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
+- `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
+- `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 
-Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-state` (`closed` `open`)
+Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-state` (`closed` `open`), `data-swipe`
 
 Tokens: `--ca-sheet-scrim`

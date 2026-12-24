@@ -15,6 +15,7 @@ import {
 import type { PerfPreference } from "../utils/perf.js";
 import { BUILTIN_PRESETS, type BuiltinPresetSource } from "./builtins.js";
 import { type ComponentTokens, componentTokens } from "./components.js";
+import { contrastTokens } from "./contrast-tokens.js";
 import { SHARED_NEUTRALS, styledFills } from "./glass-fills.js";
 import { CSS_LENGTH, checkGlass, glassCSS } from "./glass-options-css.js";
 import { lookCSS } from "./look-css.js";
@@ -137,6 +138,12 @@ export interface SchemeColors extends SeriesColors {
 	errorFill?: ColorValue;
 	/** Label on `errorFill` (--ca-semantic-error-contrast). Unset: white or ink, whichever reads better on the fill. The build warns when the pair is under 4.5:1. */
 	errorContrast?: ColorValue;
+	/** Label on a solid success fill (--ca-semantic-success-contrast). Unset: white or ink, whichever reads better. The build warns under 4.5:1. */
+	successContrast?: ColorValue;
+	/** Label on a solid warning fill (--ca-semantic-warning-contrast); see `successContrast`. */
+	warningContrast?: ColorValue;
+	/** Label on a solid info fill (--ca-semantic-info-contrast); see `successContrast`. */
+	infoContrast?: ColorValue;
 	/** Muted background of a subtle status surface (--ca-semantic-success-muted: `Badge subtle`, `Alert`, `Callout`, `Chip`, `StatusChip`), with its text in `successFg`. Unset keeps the tint derived from `success`. */
 	successMuted?: ColorValue;
 	/** Text on `successMuted` (--ca-semantic-success-fg). The build measures the pair at 4.5:1. */
@@ -188,6 +195,9 @@ export const ROLE_TOKENS: Record<Exclude<keyof SchemeColors, "brand" | "series">
 	error: "--ca-semantic-error",
 	errorFill: "--ca-semantic-error-fill",
 	errorContrast: "--ca-semantic-error-contrast",
+	successContrast: "--ca-semantic-success-contrast",
+	warningContrast: "--ca-semantic-warning-contrast",
+	infoContrast: "--ca-semantic-info-contrast",
 	successMuted: "--ca-semantic-success-muted",
 	successFg: "--ca-semantic-success-fg",
 	warningMuted: "--ca-semantic-warning-muted",
@@ -363,9 +373,10 @@ export interface ThemeDefinition {
 	/**
 	 * `'calm'`: no brand colour on position: secondary buttons, tabs, segments, the current place in the shell, counts, avatars,
 	 * alerts and the menu highlight are neutral (`--ca-calm`). `'soft'`: calm, and told apart by tone instead of lines, with ink on
-	 * what is selected. `components.<name>.tone` pins one component either way. @default unset
+	 * what is selected. `'brand'`: today's brand colour on position, said out loud: the next major reads an unset `look` as calm.
+	 * `components.<name>.tone` pins one component either way. @default unset
 	 */
-	look?: "calm" | "soft";
+	look?: "calm" | "soft" | "brand";
 	/** Fonts for --ca-font-sans (body), --ca-font-mono and --ca-font-display. A string is a plain stack. */
 	fonts: { display?: FontSpec; body?: FontSpec; mono?: FontSpec };
 	/** Radius multiplier (0 = square corners, 2 = very round). 0.8 makes `--ca-radius-md` 8px. Also scales `--ca-radius-round` (swatches, pips, dots, chips), so 0 squares those too. @default 0.8 */
@@ -537,36 +548,6 @@ function roleTokens(src: PresetDefinition, scheme: "light" | "dark"): TokenMap {
 		out[token] = roleColor(src.id, `colors.${scheme}.${role}`, raw);
 	}
 	return out;
-}
-
-/**
- * Neutral tokens for `prefers-contrast: more`, tinted with the preset hue like the
- * base set. Text L is picked so text-secondary/hint reach >= 7:1 (WCAG AAA) on the
- * darkest light surface (L .930) and the lightest dark surface (L .235) at any hue;
- * outlines are opaque enough to clear 3:1 (strong >= 7:1) against those surfaces.
- * tests/theme-script.test.ts measures both.
- */
-function contrastTokens(src: BuiltinPresetSource | PresetDefinition, scheme: "light" | "dark") {
-	const h = "hue" in src ? src.hue : hexToOklch(src.color).h;
-	return scheme === "light"
-		? {
-				"--ca-text-secondary": `oklch(0.340 0.010 ${h})`,
-				"--ca-text-hint": `oklch(0.340 0.010 ${h})`,
-				"--ca-outline-subtle": `oklch(0.200 0.010 ${h} / 0.60)`,
-				"--ca-outline-default": `oklch(0.200 0.010 ${h} / 0.70)`,
-				"--ca-outline-strong": `oklch(0.200 0.010 ${h} / 0.85)`,
-				"--ca-outline-control": `oklch(0.200 0.010 ${h} / 0.85)`,
-				"--ca-text-disabled": `oklch(0.420 0.010 ${h})`,
-			}
-		: {
-				"--ca-text-secondary": `oklch(0.820 0.007 ${h})`,
-				"--ca-text-hint": `oklch(0.820 0.007 ${h})`,
-				"--ca-outline-subtle": "oklch(1 0 0 / 0.45)",
-				"--ca-outline-default": "oklch(1 0 0 / 0.60)",
-				"--ca-outline-strong": "oklch(1 0 0 / 0.75)",
-				"--ca-outline-control": "oklch(1 0 0 / 0.75)",
-				"--ca-text-disabled": `oklch(0.700 0.008 ${h})`,
-			};
 }
 
 /**

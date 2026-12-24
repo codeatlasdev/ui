@@ -12,18 +12,20 @@ EmailBuilder: builds an email from blocks (heading, text, button, image, divider
 | `design?` | `EmailDesign` | `defaultEmailDesign()` | `bind:` Bindable. The email: `{ settings, blocks }`. |
 | `label` | `string` |  | Accessible name of the builder. |
 | `onchange?` | `(design: EmailDesign) => void` |  | Every change of the design. |
+| `variables?` | `readonly Variable[]` |  | Variables every text field offers after `{{`, inserted as `{{key}}` for your app to fill when it sends. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class' \| 'aria-label'>`
 
 Forwards other attributes to `<section>`.
 
-Parts: `ca-email-builder` `ca-email-builder__bar` `ca-email-builder__colors` `ca-email-builder__edit` `ca-email-builder__frame` `ca-email-builder__scroll` `ca-email-builder__title` `ca-email-builder__view`
+Parts: `ca-email-builder` `ca-email-builder__bar` `ca-email-builder__colors` `ca-email-builder__edit` `ca-email-builder__frame` `ca-email-builder__hint` `ca-email-builder__pending` `ca-email-builder__scroll` `ca-email-builder__title` `ca-email-builder__view`
 
-Variables: `--ca-email-h`
+Variables: `--ca-email-blocks` `--ca-email-h`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
+- `--ca-email-builder-block-height`: `16rem`, set on `.ca-email-builder__pending`
 - `--ca-email-builder-colors-column-min`: `10rem`, grid-template-columns of `.ca-email-builder__colors`
 - `--ca-email-paper`: `rgb(255 255 255)`, set on `.ca-email-builder__frame`
 - `--ca-email-width`: `600px`, set on `.ca-email-builder__frame`

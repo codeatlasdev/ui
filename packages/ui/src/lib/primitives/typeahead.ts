@@ -11,7 +11,9 @@ export interface TypeaheadItem<T = HTMLElement> {
 export function createTypeahead<T = HTMLElement>(
 	items: () => TypeaheadItem<T>[],
 	onMatch: (el: T) => void,
-	timeout = 500
+	timeout = 500,
+	/** Where the reader is, when something besides typing moves them: a longer word keeps it while it matches. */
+	current?: () => T | undefined
 ) {
 	let buffer = "";
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -30,10 +32,13 @@ export function createTypeahead<T = HTMLElement>(
 		const repeated = buffer.length > 1 && [...buffer].every((c) => c === buffer[0]);
 		const needle = repeated ? buffer[0] : buffer;
 		let pool = list;
-		if (repeated || buffer.length === 1) {
-			// Cycle through items sharing the same first letter.
-			const at = last === undefined ? -1 : list.findIndex((i) => i.el === last);
-			pool = [...list.slice(at + 1), ...list.slice(0, at + 1)];
+		// One letter (or the same one again) cycles from the next item on; a longer word starts where the reader is.
+		const next = repeated || buffer.length === 1;
+		if (next || current) {
+			const here = current ? current() : last;
+			const at = here === undefined ? -1 : list.findIndex((i) => i.el === here);
+			const from = next ? at + 1 : Math.max(at, 0);
+			pool = [...list.slice(from), ...list.slice(0, from)];
 		}
 		const hit = pool.find((i) => i.text.trim().toLowerCase().startsWith(needle));
 		if (hit) {

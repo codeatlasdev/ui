@@ -8,8 +8,14 @@
     .ca-badge {
       position: absolute;
       top: 0;
-      right: 0;
-      transform: translate(var(--ca-badge-indicator-offset, 25%), calc(-1 * var(--ca-badge-indicator-offset, 25%)));
+      /* Placed by its start: one or two characters sit on the corner, a longer count grows away from the icon
+         instead of over it (#2446). */
+      --_size: var(--ca-badge-indicator-size, calc(var(--ca-space-4) + var(--ca-space-0-5)));
+      left: calc(100% - var(--_size));
+      width: max-content;
+      white-space: nowrap;
+      --_off: var(--ca-badge-indicator-offset, 25%);
+      transform: translate(var(--_off), calc(-1 * var(--_off)));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -18,9 +24,13 @@
       font-weight: var(--ca-badge-indicator-weight, var(--ca-font-weight-bold));
       line-height: 1;
       padding: 0 var(--ca-space-1);
-      min-width: var(--ca-badge-indicator-size, calc(var(--ca-space-4) + var(--ca-space-0-5)));
-      height: var(--ca-badge-indicator-size, calc(var(--ca-space-4) + var(--ca-space-0-5)));
+      min-width: var(--_size);
+      height: var(--_size);
       border: var(--ca-border-width-strong) solid var(--ca-surface-base);
+    }
+
+    @media (max-width: 599.98px) {
+      .ca-badge { --_off: var(--ca-badge-indicator-offset-phone, var(--ca-badge-indicator-offset, 25%)); }
     }
 
     .ca-badge__label[data-new] {
@@ -34,6 +44,7 @@
     }
 
     .ca-badge--dot {
+      --_size: var(--ca-space-2);
       width: var(--ca-space-2);
       min-width: var(--ca-space-2);
       height: var(--ca-space-2);
@@ -79,6 +90,7 @@
        the subtle form, the fill in the solid one); `danger` is the error semantic. */
     .ca-badge--inline {
       position: static;
+      white-space: normal;
       transform: none;
       display: inline-flex;
       gap: var(--ca-badge-gap, var(--ca-space-1-5));
@@ -105,12 +117,14 @@
       min-height: var(--ca-badge-h, calc(var(--ca-space-6)));
       font-size: var(--ca-badge-font-size, var(--ca-font-size-body2));
     }
-    .ca-badge--inline.ca-badge--brand { --ca-badge-tone: var(--ca-brand-text); --ca-badge-muted: color-mix(in oklab, var(--ca-badge-tone) 14%, transparent); --ca-badge-fg: color-mix(in oklab, var(--ca-badge-tone) 65%, var(--ca-text-primary)); --ca-badge-fill: var(--ca-brand-fill); --ca-badge-on: var(--ca-brand-contrast); }
-    .ca-badge--inline.ca-badge--success { --ca-badge-tone: var(--ca-semantic-success); --ca-badge-muted: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)); --ca-badge-fg: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-semantic-success-fill, var(--ca-semantic-success)); --ca-badge-on: var(--ca-semantic-success-contrast); }
-    .ca-badge--inline.ca-badge--danger { --ca-badge-tone: var(--ca-semantic-error); --ca-badge-muted: var(--ca-semantic-error-muted, color-mix(in oklab, var(--ca-semantic-error) 14%, transparent)); --ca-badge-fg: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-semantic-error-fill); --ca-badge-on: var(--ca-semantic-error-contrast); }
-    .ca-badge--inline.ca-badge--warning { --ca-badge-tone: var(--ca-semantic-warning); --ca-badge-muted: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)); --ca-badge-fg: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-semantic-warning-fill, var(--ca-semantic-warning)); --ca-badge-on: var(--ca-semantic-warning-contrast); }
+    :is(.ca-badge--inline, .ca-badge--subtle).ca-badge--brand:not(.ca-badge--count) { --ca-badge-tone: var(--ca-brand-text); --ca-badge-muted: color-mix(in oklab, var(--ca-badge-tone) 14%, transparent); --ca-badge-fg: color-mix(in oklab, var(--ca-badge-tone) 65%, var(--ca-text-primary)); --ca-badge-fill: var(--ca-brand-fill); --ca-badge-on: var(--ca-brand-contrast); }
+    :is(.ca-badge--inline, .ca-badge--subtle).ca-badge--success { --ca-badge-tone: var(--ca-semantic-success); --ca-badge-muted: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)); --ca-badge-fg: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-semantic-success-fill, var(--ca-semantic-success)); --ca-badge-on: var(--ca-semantic-success-contrast); }
+    :is(.ca-badge--inline, .ca-badge--subtle).ca-badge--danger, .ca-badge--subtle.ca-badge--error { --ca-badge-tone: var(--ca-semantic-error); --ca-badge-muted: var(--ca-semantic-error-muted, color-mix(in oklab, var(--ca-semantic-error) 14%, transparent)); --ca-badge-fg: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-semantic-error-fill); --ca-badge-on: var(--ca-semantic-error-contrast); }
+    :is(.ca-badge--inline, .ca-badge--subtle).ca-badge--warning { --ca-badge-tone: var(--ca-semantic-warning); --ca-badge-muted: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)); --ca-badge-fg: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-semantic-warning-fill, var(--ca-semantic-warning)); --ca-badge-on: var(--ca-semantic-warning-contrast); }
     .ca-badge--inline.ca-badge--info { --ca-badge-tone: var(--ca-semantic-info); --ca-badge-muted: var(--ca-semantic-info-muted, color-mix(in oklab, var(--ca-semantic-info) 14%, transparent)); --ca-badge-fg: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-semantic-info-fill, var(--ca-semantic-info)); --ca-badge-on: var(--ca-semantic-info-contrast); }
-    .ca-badge--inline.ca-badge--neutral { --ca-badge-tone: var(--ca-text-secondary); --ca-badge-muted: var(--ca-semantic-neutral-muted, var(--ca-action-hover)); --ca-badge-fg: var(--ca-semantic-neutral-fg, color-mix(in oklab, var(--ca-text-secondary) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-text-secondary); --ca-badge-on: var(--ca-surface-base); }
+    :is(.ca-badge--inline, .ca-badge--subtle).ca-badge--neutral { --ca-badge-tone: var(--ca-text-secondary); --ca-badge-muted: var(--ca-semantic-neutral-muted, var(--ca-action-hover)); --ca-badge-fg: var(--ca-semantic-neutral-fg, color-mix(in oklab, var(--ca-text-secondary) 65%, var(--ca-text-primary))); --ca-badge-fill: var(--ca-text-secondary); --ca-badge-on: var(--ca-surface-base); }
+    /* A bare count follows the theme: brand, or neutral with `look: "calm"`. */
+    .ca-badge--subtle.ca-badge--count { --ca-badge-tone: color-mix(in oklab, var(--ca-brand-text) var(--ca-badge-count-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-secondary)); --ca-badge-muted: color-mix(in oklab, var(--ca-badge-tone) 14%, transparent); --ca-badge-fg: color-mix(in oklab, var(--ca-badge-tone) 55%, var(--ca-text-primary)); }
     /* A kind of thing (#2237): the categorical pair tokens.css resolves for `data-tone="cat-n"`. */
     .ca-badge--inline[data-tone^='cat-'] { --ca-badge-tone: var(--ca-cat); --ca-badge-muted: var(--ca-cat-subtle); --ca-badge-fg: var(--ca-cat-text); --ca-badge-fill: var(--ca-cat); --ca-badge-on: var(--ca-cat-contrast); }
     /* Custom: every colour derives from one input, --ca-badge-custom (the `color` prop). The solid label is
@@ -142,5 +156,22 @@
       height: var(--ca-space-1-5);
       border-radius: 50%;
       background: currentcolor;
+    }
+
+    /* The anchored count, subtle (#2446): the tint over the page colour, so the icon never shows through. */
+    .ca-badge--subtle:not(.ca-badge--inline, .ca-badge--dot) {
+      background: linear-gradient(var(--ca-badge-muted), var(--ca-badge-muted)), var(--ca-surface-base);
+      color: var(--ca-badge-fg);
+    }
+
+    /* A count sits past the corner of its button, and a scroller clips at its padding box: the library's scrollers
+       make that room when they hold one, and take it back from the layout (#2446). */
+    .ca-scroll-row.ca-scroll-row:has([data-ca-indicator]) { --ca-scroll-row-room: var(--ca-space-1-5); }
+    .ca-toolbar.ca-toolbar[data-overflow="scroll"]:has([data-ca-indicator]) { --ca-toolbar-ring: var(--ca-space-1-5); }
+    @media (pointer: fine) {
+      .ca-chip-row:not(.ca-chip-row--wrap):has([data-ca-indicator]) {
+        padding-block: var(--ca-space-1-5);
+        margin-block: calc(-1 * var(--ca-space-1-5));
+      }
     }
 }

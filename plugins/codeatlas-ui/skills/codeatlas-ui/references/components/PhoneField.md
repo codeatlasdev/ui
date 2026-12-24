@@ -26,6 +26,6 @@ The installed package outranks this file: `get_component("PhoneField")` (MCP) an
 | `value?` | `string` | `''` | `bind:` E.164 value, e.g. `+5511987654321`. Empty string when incomplete or empty. |
 | `country?` | `'BR'` | `'BR'` | Only `BR` is supported today. |
 
-Snippets: `leading`; `trailing`
+Snippets: `leading`: Inside the field, before the value.; `trailing`: Inside the field, after the value.
 
 Forwards other attributes to `<input>`.

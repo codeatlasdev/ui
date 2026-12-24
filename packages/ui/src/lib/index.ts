@@ -1,11 +1,10 @@
-// ─── @codeatlasdev/ui — barrel export ────────────────────────────────────────
 // CSS — import ONCE in your root layout: '@codeatlasdev/ui/styles/global.css' (materials, themes, utilities).
-//   AppList → list/CRUD fullscreen (table + pagination footer); AppForm → create/edit form (sticky footer)
-//   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll); PageFrame → map-first apps (a panel over a map)
+// WHICH LAYOUT: AppList → CRUD; AppForm → form; AppSettings → side nav; PageShell → free content; PageFrame → map-first.
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
 export { default as AccordionItem } from "./components/Accordion/AccordionItem.svelte";
-export type { AccountMenuItem } from "./components/AccountMenu/AccountMenu.svelte";
 export { default as AccountMenu } from "./components/AccountMenu/AccountMenu.svelte";
+export type * from "./components/AccountMenu/types.js";
+export { type DensityPreference, density } from "./stores/density.svelte.js";
 export type { ActivityStripItem } from "./components/ActivityStrip/ActivityStrip.svelte";
 export { default as ActivityStrip } from "./components/ActivityStrip/ActivityStrip.svelte";
 export { default as DiffBars, type DiffBarsItem } from "./components/ActivityStrip/DiffBars.svelte";
@@ -16,6 +15,8 @@ export { default as AppList } from "./components/AppList/AppList.svelte";
 export { default as AppSettings } from "./components/AppSettings/AppSettings.svelte";
 export { default as ActionBar, type ActionBarItem } from "./components/AppShell/ActionBar.svelte";
 export { default as AppShellLayout } from "./components/AppShell/AppShellLayout.svelte";
+export { type RestOptions, restWhenAway } from "./stores/rest.js";
+export { default as CrashBoundary } from "./components/CrashBoundary/CrashBoundary.svelte";
 export { default as BottomNav } from "./components/AppShell/BottomNav.svelte";
 export { default as LargeTitleHeader } from "./components/AppShell/LargeTitleHeader.svelte";
 export { default as MobileHeader } from "./components/AppShell/MobileHeader.svelte";
@@ -64,43 +65,13 @@ export { default as CenteredPage } from "./components/CenteredPage/CenteredPage.
 export type { Channel } from "./components/ChannelLevels/ChannelLevels.svelte";
 export { default as ChannelLevels } from "./components/ChannelLevels/ChannelLevels.svelte";
 export { default as ApprovalCard } from "./components/Chat/ApprovalCard.svelte";
-export type { ApprovalGate, ToolApproved } from "./components/Chat/approval-gate.js";
-export { createApprovalGate } from "./components/Chat/approval-gate.js";
 export { default as ChatError } from "./components/Chat/ChatError.svelte";
 export { default as ChatThreadList } from "./components/Chat/ChatThreadList.svelte";
 export { default as ComposerAttachment } from "./components/Chat/ComposerAttachment.svelte";
 export { default as ComposerReply } from "./components/Chat/ComposerReply.svelte";
-export type {
-	ChatErrorCode,
-	ChatSource,
-	ChatThread,
-	Feedback,
-	PromptSuggestion,
-	Reaction,
-	StreamStatus,
-	ToolDenied,
-	ToolPart,
-	ToolPartState,
-	ToolRisk,
-	ToolState,
-} from "./components/Chat/chat.js";
-export { hostOf, retryTurn, safeHref, trimFailedTurn } from "./components/Chat/chat.js";
-export type {
-	ComposerSuggestion,
-	ComposerTrigger,
-	FileRejection,
-	FoundTrigger,
-} from "./components/Chat/composer.js";
-export {
-	applyTrigger,
-	clearDraft,
-	clearDrafts,
-	createTypingThrottle,
-	findTrigger,
-	readDraft,
-	writeDraft,
-} from "./components/Chat/composer.js";
 export { default as InlineCitation } from "./components/Chat/InlineCitation.svelte";
+export * from "./components/Chat/index.js";
+export { default as MentionField, type Mention } from "./components/Mention/MentionField.svelte";
 export { default as MessageComposer } from "./components/Chat/MessageComposer.svelte";
 export { default as MessageFeedback } from "./components/Chat/MessageFeedback.svelte";
 export { default as MessageRow } from "./components/Chat/MessageRow.svelte";
@@ -168,6 +139,7 @@ export {
 	DateRangePicker,
 	getLocalTimeZone,
 	MonthPicker,
+	PeriodStepper,
 	now,
 	parseDate,
 	parseDateTime,
@@ -237,11 +209,8 @@ export { default as EmptyScene, EMPTY_SCENES } from "./components/EmptyState/Emp
 export { default as EmptyState } from "./components/EmptyState/EmptyState.svelte";
 export { default as EnvBanner } from "./components/EnvBanner/EnvBanner.svelte";
 export { default as TestAccountBanner } from "./components/EnvBanner/TestAccountBanner.svelte";
-export { default as AccessDenied } from "./components/ErrorPage/AccessDenied.svelte";
-export { default as ErrorPage } from "./components/ErrorPage/ErrorPage.svelte";
-export { default as QueryError } from "./components/ErrorPage/QueryError.svelte";
-export { default as RequirePermission } from "./components/ErrorPage/RequirePermission.svelte";
-export { default as RouteError } from "./components/ErrorPage/RouteError.svelte";
+// oxfmt-ignore
+export { AccessDenied, ErrorActions, type ErrorActionsContext, ErrorPage, OfflinePage, QueryError, RequirePermission, RouteError } from "./components/ErrorPage/index.js";
 export { default as ExportMenu } from "./components/ExportMenu/ExportMenu.svelte";
 export { default as ExternalLink } from "./components/ExternalLink/ExternalLink.svelte";
 export { default as FloatingWindow } from "./components/FloatingWindow/FloatingWindow.svelte";
@@ -270,10 +239,10 @@ export { default as IconTile } from "./components/IconTile/IconTile.svelte";
 export { default as Image } from "./components/Image/Image.svelte";
 export { default as InfoTip } from "./components/InfoTip/InfoTip.svelte";
 export { default as InputGroup } from "./components/InputGroup/InputGroup.svelte";
-export { default as InstalledWelcome } from "./components/InstallPrompt/InstalledWelcome.svelte";
-export { default as InstallDialog } from "./components/InstallPrompt/InstallDialog.svelte";
-export { default as InstallGuide } from "./components/InstallPrompt/InstallGuide.svelte";
-export { default as InstallPrompt } from "./components/InstallPrompt/InstallPrompt.svelte";
+// oxfmt-ignore
+export { InstalledWelcome, InstallEntry, InstallDialog, InstallGuide, InstallPrompt } from "./components/InstallPrompt/index.js";
+// oxfmt-ignore
+export { TimePlayer, MoodCheckin, TeamPulse, OrgChart, type MoodItem, type MoodTone } from "./components/people/index.js";
 export { default as CardChip } from "./components/Kanban/CardChip.svelte";
 export { default as CardMeta } from "./components/Kanban/CardMeta.svelte";
 export type {
@@ -446,7 +415,6 @@ export { default as Tooltip } from "./components/Tooltip/Tooltip.svelte";
 export { default as Tour, type TourStep } from "./components/Tour/Tour.svelte";
 export { default as TreeView, type TreeNode } from "./components/TreeView/TreeView.svelte";
 export { default as TrendBadge } from "./components/TrendBadge/TrendBadge.svelte";
-// Form sections and items
 export { default as FormSection } from "./components/templates/FormSection.svelte";
 export type { KeyboardLayout } from "./components/VirtualKeyboard/keyboard.js";
 export { default as VirtualKeyboard } from "./components/VirtualKeyboard/VirtualKeyboard.svelte";
@@ -493,9 +461,9 @@ export { hotkeys, registerHotkey } from "./stores/hotkeys.svelte.js";
 export { layers } from "./stores/layers.svelte.js";
 export { perf } from "./stores/perf.svelte.js";
 export { reducedMotion, reducedTransparency } from "./stores/reduced-motion.svelte.js";
+export { type TransparencyPreference, transparency } from "./stores/transparency.svelte.js";
 export { type Breakpoint, responsive } from "./stores/responsive.svelte.js";
-export type { StageInsets } from "./stores/stage-insets.svelte.js";
-export { stageInsets } from "./stores/stage-insets.svelte.js";
+export { type StageInsets, stageInsets } from "./stores/stage-insets.svelte.js";
 export type {
 	ToastAction,
 	ToastIcon,
@@ -510,10 +478,10 @@ export { viewport } from "./stores/viewport.svelte.js";
 export { pageVisibility } from "./stores/visibility.svelte.js";
 export * from "./theme/root-exports.js";
 export * from "./tokens/index.js";
-export type { BuiltinPresetId, PresetId } from "./tokens/presets.js";
-export { THEME_PRESETS } from "./tokens/presets.js";
+export { type BuiltinPresetId, type PresetId, THEME_PRESETS } from "./tokens/presets.js";
 export type { GlyphSize, HeadingLevel, IconComponent, IconProps, IconSource } from "./types.js";
 export { announce, type Politeness } from "./utils/announce.js";
+export { type TargetStanding, targetStanding } from "./utils/target-standing.js";
 export { interceptLinks, type Router, setRouter } from "./utils/route-link.js";
 export type { Oklch, PaletteColor, WcagLevel } from "./utils/color.js";
 export {
@@ -528,8 +496,7 @@ export {
 	toOklch,
 	wcagLevel,
 } from "./utils/color.js";
-export type { HapticKind } from "./utils/haptic.js";
-export { haptic } from "./utils/haptic.js";
+export { haptic, type HapticKind } from "./utils/haptic.js";
 export type { ImageFormat, ImageVariantUrl } from "./utils/image.js";
 export {
 	IMAGE_WIDTHS,

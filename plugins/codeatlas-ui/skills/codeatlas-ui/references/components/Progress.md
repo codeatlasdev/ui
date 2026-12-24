@@ -16,7 +16,9 @@ The installed package outranks this file: `get_component("Progress")` (MCP) answ
 | `size?` | `'sm' \| 'md' \| 'lg'` |  | Bar height: `'sm'` (4px), `'md'` (6px) or `'lg'` (8px, the default). For another height set `--ca-progress-height` on the element or an ancestor; the ends stay pill-shaped. |
 | `marker?` | `number` |  | A target on the same scale as `value`: a tick on the track, also said in the value text. |
 | `meter?` | `boolean` |  | A measurement against a range (`role="meter"`), not the progress of a task. Ignored while `indeterminate`. |
-| `tone?` | `'brand' \| 'success' \| 'warning' \| 'error' \| 'info'` | `'brand'` | A status colour for the bar (over budget, behind, done). Colour is not the only signal: keep the number beside it. |
+| `tone?` | `'brand' \| 'success' \| 'warning' \| 'error' \| 'info'` |  | A status colour for the bar (over budget, behind, done). Colour is not the only signal: keep the number beside it. |
+| `expected?` | `number` |  | What `value` should be by now, against the goal `max`: success once the goal is reached, warning below the pace, neutral otherwise, and said in the value text. See `targetStanding`. An explicit `tone` wins. |
+| `paceFloor?` | `number` |  | Share of `expected` under which it is behind. Default 1; `0.9` allows 10% short. |
 
 Snippets: `children`: Ring only: what its middle says (the percent, an icon). The number for assistive technology is on the ring.
 
@@ -35,6 +37,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-progress-bar`: `var(--_tone, var(--ca-brand-main))`, stroke of `.ca-x-progress-arc`
 - `--ca-progress-track`: `var(--ca-outline-default)`, stroke of `.ca-x-progress-rail`
 
-Data attributes: `data-indeterminate`, `data-shape` (`ring`), `data-size` (`lg` `md` `sm`), `data-tone` (`error` `info` `success` `warning`)
+Data attributes: `data-indeterminate`, `data-shape` (`ring`), `data-size` (`lg` `md` `sm`), `data-tone` (`error` `info` `neutral` `success` `warning`)
 
 Tokens: `--ca-progress-bar` `--ca-progress-track`

@@ -34,7 +34,7 @@
 		"outlineNone": 1,
 		"why": "The real input is an invisible overlay stretched over the cells; the cells draw the focus (the active cell), so the overlay must not draw a second one."
 	},
-	"components/TreeView/TreeView.svelte": {
+	"components/TreeView/tree-view.css": {
 		"focus": 1,
 		"outlineNone": 1,
 		"why": "The focus target is the `li` (roving tabindex) but the ring belongs on its row, a child that carries the indent and the selection fill: the base ring cannot be drawn on a descendant of the focused element."

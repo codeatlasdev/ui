@@ -9,6 +9,10 @@ import Migration from "~/components/docs/Migration.astro";
 
 Every breaking change since 1.0.0 is recorded once, in `migrations/<major>.json`: what to look for, what to write instead, why, and whether `migrate` rewrites it. That file generates [`MIGRATION.md`](https://github.com/codeatlasdev/ui/blob/main/packages/ui/MIGRATION.md), `dist/migrations.json` and the MCP tool `get_migration`, so the three never disagree.
 
+## A bare `p` inherits its size
+
+The global sheet no longer sets a size or line height on `p`: a paragraph takes those of what holds it. Directly in a page it keeps the body size, with the body line height (1.55, was 1.6). A paragraph inside a smaller container is now that size; to keep it large, size it (`<Text as="p">`) or wrap the text in `.ca-prose`, which is unchanged. A `p { font-size: inherit; … }` reset can be removed.
+
 ## Upgrade in four steps
 
 1. Read what changed between your major and the one you are moving to. In MCP: `get_migration({ from: 4, to: 5 })`. Without MCP: `node_modules/@codeatlasdev/ui/dist/MIGRATION.md`, or the table for [4.x to 5.0](#4x-to-50) below.
@@ -91,6 +95,15 @@ dialog.ca-overlay::backdrop { background: rgb(0 0 0 / .3); }
 ```
 
 `--ca-scrim-color` is set per preset and scheme; `--ca-scrim-blur: none` drops the blur on every modal at once. Search your app CSS for `.ca-overlay` when upgrading from 1.x and move each rule to `::backdrop` (scrim) or to the panel class (`.ca-dialog`, `.ca-drawer`) if it was meant for the surface.
+
+## Coming in 6.0: a calm look by default
+
+A theme with no `look` will read as `look: "calm"`: no brand colour on navigation, secondary buttons, tabs, segments, counts, avatars, alerts or the menu highlight. The main action and real states keep it. `codeatlas-ui doctor` warns about such a theme today. Choose now and the upgrade changes nothing:
+
+```ts
+export const theme = { look: "brand" } satisfies ThemeOptions; // as it looks today
+export const theme = { look: "calm" } satisfies ThemeOptions;  // as 6.0 will look without a line
+```
 
 ## Deprecation warnings
 

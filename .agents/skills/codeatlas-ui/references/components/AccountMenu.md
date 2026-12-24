@@ -7,19 +7,36 @@ The installed package outranks this file: `get_component("AccountMenu")` (MCP) a
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `name` | `string` |  | The person: shown in the menu header and as the name of the avatar button. |
+| `name` | `string` |  |  |
 | `email?` | `string` |  |  |
+| `role?` | `string` |  | A line under the name ("Admin"). |
 | `src?` | `string` |  | Avatar image; the initials of `name` show without it. |
-| `items?` | `AccountMenuItem[]` | `[]` |  |
-| `theme?` | `boolean` | `true` | A Light / Dark / System picker bound to the theme store (`colorScheme`). Default true. |
-| `onSignOut?` | `() => void \| Promise<void>` |  | Adds a destructive "Sign out" entry that calls this. Without it there is none. |
-| `confirmSignOut?` | `boolean` | `false` | Asks before signing out: a dialog opens, and `onSignOut` runs only when it is confirmed. Default false. |
+| `presence?` | `"online" \| "away" \| "busy"` |  | `bind:` Shown on the trigger's name and, in the panel, picked by the person. Bindable. |
+| `headerHref?` | `string` |  | Makes the identity header a link to the profile. |
+| `items?` | `AccountMenuItem[]` |  |  |
+| `theme?` | `boolean` |  | A Light / Dark / System picker bound to the theme store (`colorScheme`). Default true. |
+| `density?` | `boolean` |  | A Comfortable / Compact picker bound to `density`. |
+| `onSignOut?` | `() => void \| Promise<void>` |  | Adds a "Sign out" entry that calls this. Without it there is none. |
+| `confirmSignOut?` | `boolean \| "inline"` |  | Asks before signing out: `true` in a dialog, `'inline'` in the row itself. Default false. |
 | `onNavigate?` | `(href: string) => void` |  | Routes `href` entries; without it the browser navigates. |
-| `layout?` | `'auto' \| 'menu' \| 'sheet'` | `'auto'` | `menu`: a dropdown under the avatar. `sheet`: a bottom sheet. `auto` (default): the sheet below 900px, the dropdown from there up, like the shell's own switch. |
-| `side?` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Where the dropdown opens relative to the avatar. Default `bottom` / `end`. |
+| `layout?` | `'auto' \| 'menu' \| 'sheet'` | `'auto'` | `menu`: a panel under the avatar. `sheet`: a bottom sheet. `auto` (default): the sheet below 900px, the panel from there up, like the shell's own switch. |
+| `side?` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Where the panel opens relative to the avatar. Default `bottom` / `end`. |
 | `align?` | `'start' \| 'center' \| 'end'` | `'end'` |  |
 | `class?` | `string` | `''` |  |
 
-Snippets: `children`: Extra rows of the menu or sheet, above the theme picker.
+Snippets: `context` (`Snippet<[AccountMenuContext]>`): One slot under the header: a one tap action of the app's.; `children`: Extra rows of the panel, above the theme picker.
 
-Parts: `ca-account-menu__email` `ca-account-menu__head` `ca-account-menu__identity` `ca-account-menu__initials` `ca-account-menu__list` `ca-account-menu__name` `ca-account-menu__row` `ca-account-menu__sheet` `ca-account-menu__theme` `ca-account-menu__theme-title` `ca-account-menu__trigger` `ca-account-menu__who`
+Forwards other attributes to `<AccountPanel>`.
+
+Parts: `ca-account-menu__ask` `ca-account-menu__done` `ca-account-menu__email` `ca-account-menu__end` `ca-account-menu__highlight` `ca-account-menu__identity` `ca-account-menu__initials` `ca-account-menu__label` `ca-account-menu__list` `ca-account-menu__name` `ca-account-menu__panel` `ca-account-menu__picker` `ca-account-menu__picker-title` `ca-account-menu__popover` `ca-account-menu__role` `ca-account-menu__row` `ca-account-menu__shortcut` `ca-account-menu__trigger` `ca-account-menu__who` `ca-popover-content` `ca-sheet__body`
+
+Internal (may change in any release): `ca-account-menu-fade` `ca-account-menu-fade-out` `ca-account-menu-grow` `ca-account-menu-leave`
+
+Variables: `--ca-account-menu-mark-h` `--ca-account-menu-mark-y`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-account-menu-exit`: `110ms`, set on `.ca-popover-content.ca-account-menu__popover`
+- `--ca-account-menu-width`: `18rem`, set on `.ca-account-menu__panel`
+
+Data attributes: `data-ca-perf` (`low`), `data-shown`, `data-state` (`closed` `open`)

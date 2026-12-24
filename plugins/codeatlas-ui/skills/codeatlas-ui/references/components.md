@@ -67,6 +67,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [CenteredPage](./components/CenteredPage.md) | `@codeatlasdev/ui` |  |
 | [CepField](./components/CepField.md) | `@codeatlasdev/ui/forms` |  |
 | [ChannelLevels](./components/ChannelLevels.md) | `@codeatlasdev/ui` |  |
+| [ChartCanvas](./components/ChartCanvas.md) | `@codeatlasdev/ui/charts` |  |
 | [ChartCard](./components/ChartCard.md) | `@codeatlasdev/ui/charts` |  |
 | [ChartScope](./components/ChartScope.md) | `@codeatlasdev/ui/charts` |  |
 | [ChatError](./components/ChatError.md) | `@codeatlasdev/ui` |  |
@@ -106,6 +107,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [CopyText](./components/CopyText.md) | `@codeatlasdev/ui` | CopyText: a value read in a line of text or a table cell, copied with one click: a short link, an id, a key p… |
 | [CornerAssistant](./components/CornerAssistant.md) | `@codeatlasdev/ui` |  |
 | [CountdownRing](./components/CountdownRing.md) | `@codeatlasdev/ui` |  |
+| [CrashBoundary](./components/CrashBoundary.md) | `@codeatlasdev/ui` |  |
 | [DataTable](./components/DataTable.md) | `@codeatlasdev/ui/table` |  |
 | [DataTableColumnHeader](./components/DataTableColumnHeader.md) | `@codeatlasdev/ui/table` |  |
 | [DataTableColumnResize](./components/DataTableColumnResize.md) | `@codeatlasdev/ui/table` |  |
@@ -149,6 +151,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [EmptyScene](./components/EmptyScene.md) | `@codeatlasdev/ui` | EmptyScene: a small line drawing for an empty state, by subject, drawn only with theme tokens (light, dark an… |
 | [EmptyState](./components/EmptyState.md) | `@codeatlasdev/ui` |  |
 | [EnvBanner](./components/EnvBanner.md) | `@codeatlasdev/ui` |  |
+| [ErrorActions](./components/ErrorActions.md) | `@codeatlasdev/ui` | ErrorActions: one place for the extra action of every error screen ("Report problem"). |
 | [ErrorPage](./components/ErrorPage.md) | `@codeatlasdev/ui` |  |
 | [EventCalendar](./components/EventCalendar.md) | `@codeatlasdev/ui/calendar` |  |
 | [ExportMenu](./components/ExportMenu.md) | `@codeatlasdev/ui` |  |
@@ -189,6 +192,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [InputGroup](./components/InputGroup.md) | `@codeatlasdev/ui` |  |
 | [InstallDialog](./components/InstallDialog.md) | `@codeatlasdev/ui` | InstallDialog: how to install the app, in a dialog the app opens itself (a menu item, a help page), where `In… |
 | [InstalledWelcome](./components/InstalledWelcome.md) | `@codeatlasdev/ui` | InstalledWelcome: a one-time card for the first time the installed app is opened (from the home screen or the… |
+| [InstallEntry](./components/InstallEntry.md) | `@codeatlasdev/ui` | InstallEntry: a permanent "Install app" row for a settings or help screen. |
 | [InstallGuide](./components/InstallGuide.md) | `@codeatlasdev/ui` | InstallGuide: the steps that install the app in the browser and system this page runs in, one slide each with… |
 | [InstallPrompt](./components/InstallPrompt.md) | `@codeatlasdev/ui` |  |
 | [Kanban](./components/Kanban.md) | `@codeatlasdev/ui` |  |
@@ -217,6 +221,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [MasterDetail](./components/MasterDetail.md) | `@codeatlasdev/ui` |  |
 | [MatrixGrid](./components/MatrixGrid.md) | `@codeatlasdev/ui/charts` | MatrixGrid: rows by columns of values or states, such as a goal per person per day or a retention cohort. |
 | [MediaGrid](./components/MediaGrid.md) | `@codeatlasdev/ui` |  |
+| [MentionField](./components/MentionField.md) | `@codeatlasdev/ui` | MentionField: a form field with `@mentions` and other suggestions, for a comment box, a post or a note. |
 | [Menubar](./components/Menubar.md) | `@codeatlasdev/ui` |  |
 | [MenubarMenu](./components/MenubarMenu.md) | `@codeatlasdev/ui` |  |
 | [MenuHost](./components/MenuHost.md) | `@codeatlasdev/ui` |  |
@@ -230,6 +235,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [MobilePane](./components/MobilePane.md) | `@codeatlasdev/ui` |  |
 | [MoneyInput](./components/MoneyInput.md) | `@codeatlasdev/ui/forms` |  |
 | [MonthPicker](./components/MonthPicker.md) | `@codeatlasdev/ui` |  |
+| [MoodCheckin](./components/MoodCheckin.md) | `@codeatlasdev/ui` | MoodCheckin: how are you, in one tap. |
 | [MotionStage](./components/MotionStage.md) | `@codeatlasdev/ui` |  |
 | [NavigationMenu](./components/NavigationMenu.md) | `@codeatlasdev/ui` |  |
 | [NavigationMenuItem](./components/NavigationMenuItem.md) | `@codeatlasdev/ui` |  |
@@ -244,7 +250,9 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [NotificationBell](./components/NotificationBell.md) | `@codeatlasdev/ui` |  |
 | [NotificationCenter](./components/NotificationCenter.md) | `@codeatlasdev/ui` |  |
 | [NumberField](./components/NumberField.md) | `@codeatlasdev/ui` |  |
+| [OfflinePage](./components/OfflinePage.md) | `@codeatlasdev/ui` | OfflinePage: what the service worker answers with when a navigation fails. |
 | [OnboardingChecklist](./components/OnboardingChecklist.md) | `@codeatlasdev/ui` |  |
+| [OrgChart](./components/OrgChart.md) | `@codeatlasdev/ui` | OrgChart: a hierarchy from a flat list. |
 | [OverlayHistory](./components/OverlayHistory.md) | `@codeatlasdev/ui/kit` |  |
 | [PageFrame](./components/PageFrame.md) | `@codeatlasdev/ui` |  |
 | [PageShell](./components/PageShell.md) | `@codeatlasdev/ui` |  |
@@ -253,6 +261,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [Panel](./components/Panel.md) | `@codeatlasdev/ui` |  |
 | [PanelNavItem](./components/PanelNavItem.md) | `@codeatlasdev/ui` |  |
 | [PasswordStrength](./components/PasswordStrength.md) | `@codeatlasdev/ui` |  |
+| [PeriodStepper](./components/PeriodStepper.md) | `@codeatlasdev/ui` | PeriodStepper: previous, the period, next. |
 | [PermissionList](./components/PermissionList.md) | `@codeatlasdev/ui/consent` |  |
 | [PhoneField](./components/PhoneField.md) | `@codeatlasdev/ui/forms` |  |
 | [PieChart](./components/PieChart.md) | `@codeatlasdev/ui/charts` |  |
@@ -378,6 +387,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [TabsContent](./components/TabsContent.md) | `@codeatlasdev/ui` |  |
 | [TabsList](./components/TabsList.md) | `@codeatlasdev/ui` |  |
 | [TabsTrigger](./components/TabsTrigger.md) | `@codeatlasdev/ui` |  |
+| [TeamPulse](./components/TeamPulse.md) | `@codeatlasdev/ui` | TeamPulse: the anonymous team view of a mood check-in. |
 | [TestAccountBanner](./components/TestAccountBanner.md) | `@codeatlasdev/ui` |  |
 | [Text](./components/Text.md) | `@codeatlasdev/ui` |  |
 | [TextArea](./components/TextArea.md) | `@codeatlasdev/ui` |  |
@@ -387,6 +397,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [TimeField](./components/TimeField.md) | `@codeatlasdev/ui` |  |
 | [Timeline](./components/Timeline.md) | `@codeatlasdev/ui` |  |
 | [TimePicker](./components/TimePicker.md) | `@codeatlasdev/ui` |  |
+| [TimePlayer](./components/TimePlayer.md) | `@codeatlasdev/ui` | TimePlayer: plays a selection of days through a date range, over a histogram of the volume per day that is al… |
 | [Tip](./components/Tip.md) | `@codeatlasdev/ui` |  |
 | [TitleRow](./components/TitleRow.md) | `@codeatlasdev/ui/window` |  |
 | [Toaster](./components/Toaster.md) | `@codeatlasdev/ui` |  |
@@ -410,8 +421,11 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [UpdateNotice](./components/UpdateNotice.md) | `@codeatlasdev/ui/offline` |  |
 | [UserCell](./components/UserCell.md) | `@codeatlasdev/ui` |  |
 | [VersionDiff](./components/VersionDiff.md) | `@codeatlasdev/ui/content` | VersionDiff: what changed between two versions of a block document, block by block. |
+| [VideoAutoPause](./components/VideoAutoPause.md) | `@codeatlasdev/ui/media/extras` |  |
 | [VideoCard](./components/VideoCard.md) | `@codeatlasdev/ui/media` |  |
+| [VideoCover](./components/VideoCover.md) | `@codeatlasdev/ui/media/extras` | VideoCover: a scrim with a play button and the video's title until the first play, with the player's controls… |
 | [VideoPlayer](./components/VideoPlayer.md) | `@codeatlasdev/ui/media` |  |
+| [VideoShortcuts](./components/VideoShortcuts.md) | `@codeatlasdev/ui/media/extras` |  |
 | [VirtualKeyboard](./components/VirtualKeyboard.md) | `@codeatlasdev/ui` |  |
 | [VirtualList](./components/VirtualList.md) | `@codeatlasdev/ui` |  |
 | [WhatsNewModal](./components/WhatsNewModal.md) | `@codeatlasdev/ui` |  |

@@ -33,7 +33,7 @@ Part of [DataTable](/docs/display/data-table/).
 
 ## A server list in the URL
 
-`useTableState` keeps page, page size, sort, search and filters of a server-paged table in the URL. Spread `table.props` on `DataTable` and send `table.input` to the query; a new sort, search or filter returns to the first page, and `search` follows the field 300 ms after typing stops. In SvelteKit pass `adapter: kitUrl`.
+`useTableState` keeps page, page size, sort, search and filters of a server-paged table in the URL. Spread `table.props` on `DataTable` and send `table.input` to the query; a new sort, search or filter returns to the first page, and `search` follows the field 300 ms after typing stops. In SvelteKit pass `adapter: kitUrl`. `params` renames the URL names (`{ search: "q", page: "p" }`); a filter's name is its key.
 
 Links saved before the screen used it keep working with `legacy`: name the old params and say what they meant. The next change writes the new ones and drops them.
 
@@ -56,6 +56,41 @@ Links saved before the screen used it keep working with `legacy`: name the old p
     },
   });
 </script>
+```
+
+## Rows that open a page, and a failed load
+
+`rowHref` makes the first cell (a card's title on a phone) a real link, and a click on the rest of the row follows it: middle click, Ctrl and ⌘ open a tab, and the router preloads it as any link. Keep that cell's content free of links and buttons. `query` is the error state: a failed first load shows a retry, and rows already on screen stay during a refetch.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper, useTableState, type DataTableQuery } from "@codeatlasdev/ui/table";
+  type User = { id: string; name: string };
+  let { users, query }: { users: User[]; query: DataTableQuery } = $props();
+  const table = useTableState({ sort: "name" });
+  const col = createCaColumnHelper<User>();
+  const columns = col.columns([col.accessor("name", { header: "Name" })]);
+</script>
+
+<DataTable {...table.props} {columns} data={users} total={users.length} {query} rowHref={(u) => `/people/${u.id}`} />
+```
+
+## A column that needs explaining
+
+`meta.tip` puts an (i) button of its own beside a string header: pressing it does not sort, and the column keeps its name for a screen reader. `meta.tipHref` adds "Learn more". Phone cards show the title alone. `DataTableColumnHeader` takes the same as `tip` and `tipHref`.
+
+```svelte
+<script lang="ts">
+  import { DataTable, createCaColumnHelper } from "@codeatlasdev/ui/table";
+  type Account = { risk: string };
+  let { accounts }: { accounts: Account[] } = $props();
+  const col = createCaColumnHelper<Account>();
+  const columns = col.columns([
+    col.accessor("risk", { header: "Risk", meta: { tip: "Chance of no next purchase", tipHref: "/help/risk" } }),
+  ]);
+</script>
+
+<DataTable {columns} data={accounts} sortableHeaders />
 ```
 
 ## List details

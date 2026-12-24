@@ -70,6 +70,7 @@
 		"version": "changeset version && bun install --lockfile-only",
 		"release": "bun scripts/release/release.ts",
 		"release:check": "node scripts/release/smoke.js",
+		"audit:deps": "bun scripts/deps/audit.ts",
 		"audit:site": "bun scripts/release/audit-site.ts",
 		"lighthouse": "bun scripts/test/test-run.ts bun scripts/test/lighthouse.ts",
 		"clean": "rm -rf packages/ui/dist site/dist site/.astro",

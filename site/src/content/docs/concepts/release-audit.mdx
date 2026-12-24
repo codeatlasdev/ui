@@ -528,6 +528,7 @@ Use retries: 0, wait for a per-screen ready element instead of a timeout, put ev
 <Limits reviewed="2026-11-12">
 - The snippets are starting points written to be read: they use heuristics (an element that is 4px past the viewport, a font under 16px) and will need selectors and allow-lists for your markup. They have not been run against every component in this library.
 - axe finds part of the WCAG criteria. Keyboard order, meaningful labels, reading order and whether a screen reader announces a change need a person with the real tools.
+- `codeatlas-ui audit --browser both` runs the library's own audit in Chromium and WebKit, with no harness of your own.
 - Playwright's WebKit does not simulate the iOS on-screen keyboard. Keyboard-covers-field and safe-area faults need a real device or the simulator.
 - Layout shift measured in a lab run is a single page load on a fast machine. The 0.1 threshold is defined on the 75th percentile of field page loads, so a lab number approximates it and does not replace a field measure.
 - The pairwise text-overlap and nested-scroller detectors are quadratic or heuristic; on a very large page limit them to the main region.

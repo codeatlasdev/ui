@@ -17,7 +17,7 @@ The installed package outranks this file: `get_component("AgentChat")` (MCP) ans
 | `sound?` | `SoundProp` |  | A cue when an answer arrives (needs `@codeatlasdev/ui/sound`). Off by default. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `welcome`; `header`: After the title.; `turn` (`Snippet<[ChatTurn, Snippet]>`); `tools`: Before the composer field.; `footer`: Under the composer: a disclaimer.
+Snippets: `welcome`: Shown before the first message, in place of the default greeting.; `header`: After the title.; `turn` (`Snippet<[ChatTurn, Snippet]>`): Draws one turn in place of the default.; `tools`: Before the composer field.; `footer`: Under the composer: a disclaimer.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'title'>`
 

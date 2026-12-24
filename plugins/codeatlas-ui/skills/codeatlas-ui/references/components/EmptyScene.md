@@ -5,7 +5,7 @@
 
 The installed package outranks this file: `get_component("EmptyScene")` (MCP) answers for the version the project compiles against.
 
-EmptyScene: a small line drawing for an empty state, by subject, drawn only with theme tokens (light, dark and every preset, no file). Decorative by default; `label` makes it an image. It fills the width of its parent as a square (`EmptyState` sizes it); one slow float on the accent, off when `still` and under `prefers-reduced-motion`.
+EmptyScene: a small line drawing for an empty state, by subject, drawn only with theme tokens (light, dark and every preset, no file). Decorative by default; `label` makes it an image. It fills the width of its parent as a square (`EmptyState` sizes it); the accent settles into place once, not when `still` and under `prefers-reduced-motion`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -24,8 +24,8 @@ Internal (may change in any release): `ca-empty-scene-float`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-empty-scene-duration`: `5s`, animation of `.ca-empty-scene .float`
-- `--ca-empty-scene-ease`: `ease-in-out`, animation of `.ca-empty-scene .float`
+- `--ca-empty-scene-duration`: `1.2s`, animation of `.ca-empty-scene .float`
+- `--ca-empty-scene-ease`: `ease-out`, animation of `.ca-empty-scene .float`
 - `--ca-scene-accent`: `var(--ca-brand-main)`, set on `.ca-empty-scene`
 
 Data attributes: `data-scene` (`error`), `data-still`

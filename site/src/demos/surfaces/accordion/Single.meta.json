@@ -3,6 +3,7 @@
 	"use": "FAQ sections where only one answer should be visible at a time.",
 	"spec": [
 		"`<Accordion type=\"single\">`",
+		"The first header ends with a `trailing` snippet",
 		"3 items: `<AccordionItem value=\"a1\" title=\"What is a surface style?\">`, `value=\"a2\"` and `value=\"a3\"`",
 		"Item titles: What is a surface style?, Do I need to change components to restyle the app?, Can I nest a Surface inside a Card?",
 		"The accordion is uncontrolled, nothing is bound",

@@ -29,6 +29,20 @@ A month is disabled when it lies wholly outside `minValue` and `maxValue`: with 
 
 **Keyboard.** Enter or Space on the button opens the grid with the focus on the chosen month (else the current one). Left and Right move by month, Up and Down by three months (a row), Home and End jump to January and December, PageUp and PageDown change the year, Enter or Space picks and closes, Escape closes and returns the focus to the button. Under a coarse pointer every month is at least `--ca-touch-target` square.
 
+## One period at a time
+
+```svelte
+<PeriodStepper granularity="month" bind:value={month} maxValue={today(getLocalTimeZone())} />
+```
+
+`PeriodStepper` is previous, the period, next, for `day`, `week`, `month` or `year`. The buttons stop at `minValue` and `maxValue`, the label keeps one width and opens the matching picker, and a change is announced. To keep it in the URL:
+
+```svelte
+const url = useUrlState({ month: urlParam.date("month") });
+
+<PeriodStepper bind:value={() => (url.values.month ? parseDate(url.values.month) : undefined), (d) => url.set({ month: d?.toString() })} />
+```
+
 <Props for="MonthPicker" rows={[
   { name: "label", type: "string", description: "Field label and the accessible name of the popover." },
   { name: "hideLabel", type: "boolean", default: "false", description: "Renders the label with `.ca-sr-only`." },

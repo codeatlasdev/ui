@@ -24,6 +24,7 @@
 
 <!-- A 4xx is not logged: its id would lead support nowhere. -->
 <ErrorPage errorId={code >= 500 ? error?.id : undefined} {...rest}
+  {error}
   status={code}
   message={error?.message}
   {onretry}

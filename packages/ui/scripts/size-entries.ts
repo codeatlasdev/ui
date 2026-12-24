@@ -4,7 +4,10 @@
  * yjs) is external too: the app installs it.
  */
 import { CRAFT_DETECTORS } from "../src/lib/testing/detectors/craft-defaults.ts";
+import { DEV_AUDIT, IGNORE } from "./size-audit.ts";
 import { CHAT_ENTRIES, peers } from "./size-chat.ts";
+import { EDITOR_ENTRIES } from "./size-editors.ts";
+import { LAZY_CHUNKS, withLazy } from "./size-lazy.ts";
 import { type Entry, subpath } from "./size-lib.js";
 import { STATIC_ENTRIES } from "./size-static.ts";
 
@@ -17,10 +20,7 @@ const kit = (name: string, dir: string): Entry => ({
 	...subpath(`${name} (own code only)`, `${dir}/index.js`),
 	own: dir,
 });
-
-/** The chunk of `data-ca-audit-ignore`. */
-const IGNORE = ["*/ignore.js"];
-/** `installSelector`: the page code that names elements, loaded by a run of the craft or opt-in detectors. */
+/** `installSelector`: names elements, loaded by a run of the craft or opt-in detectors. */
 const SELECTOR = ["*/selector.js"];
 
 /** Divider is ~350 B of ours: with Svelte bundled it is the floor any component costs. A Svelte bump moves only this. */
@@ -28,9 +28,11 @@ export const RUNTIME: Entry = {
 	name: "svelte runtime (Divider)",
 	js: `export { Divider } from "./index.js";`,
 	svelte: "bundled",
+	// A consumer's build splits them: bundled in here they would count the runtime they use (see `size-lazy.ts`).
+	external: LAZY_CHUNKS,
 };
 
-export const ENTRIES: Entry[] = [
+const EAGER: Entry[] = [
 	RUNTIME,
 	root("Button"),
 	root("AppShellLayout"),
@@ -41,14 +43,20 @@ export const ENTRIES: Entry[] = [
 	...CHAT_ENTRIES,
 	subpath("./commerce", "commerce/index.js"),
 	subpath("./consent", "consent/index.js"),
-	subpath("./content", "content/index.js"),
 	// What burns the annotations into the picture loads when a person saves it.
 	peers("./feedback", "feedback/index.js", ["*/annotate-paint.js"]),
 	subpath("feedback: annotated picture", "feedback/annotate-paint.js"),
 	subpath("./media", "media/index.js"),
+	subpath("./media/extras", "media/extras/index.js"),
 	// Its confetti engine is a dynamic import: a separate chunk in a consumer's build, counted here.
 	subpath("./motion", "motion/index.js"),
-	subpath("./offline", "offline/index.js"),
+	peers("./offline", "offline/index.js", ["./auto-apply.svelte.js", "./RequiredUpdate.svelte"]),
+	subpath("offline: autoApply", "offline/auto-apply.svelte.js"),
+	{
+		name: "offline: required update",
+		js: 'export { default } from "./offline/RequiredUpdate.svelte";',
+		requires: "offline/RequiredUpdate.svelte",
+	},
 	subpath("./qr", "qr/index.js"),
 	subpath("./resource", "resource/index.js"),
 	subpath("./resource/refresh", "resource/refresh.svelte.js"),
@@ -59,7 +67,7 @@ export const ENTRIES: Entry[] = [
 	subpath("./sound", "sound/index.js"),
 	subpath("./state", "state/index.js"),
 	subpath("./window", "window/index.js"),
-	peers("./editor", "editor/index.js", ["lexical", "@lexical/rich-text", "@lexical/history"]),
+	...EDITOR_ENTRIES,
 	peers("./map", "map/index.js", [
 		"maplibre-gl",
 		"mapbox-gl",
@@ -73,6 +81,7 @@ export const ENTRIES: Entry[] = [
 		"@deck.gl/layers",
 		"@deck.gl/aggregation-layers",
 	]),
+	peers("./map/points", "map/points/index.js", ["@deck.gl/layers"]),
 	subpath("./canvas", "canvas/index.js"),
 	subpath("./canvas/board", "canvas/board/index.js"),
 	kit("./canvas/board", "canvas/board"),
@@ -101,7 +110,11 @@ export const ENTRIES: Entry[] = [
 	peers("./testing/audit/node", "testing/audit-node.js", ["node:fs", "node:path"]),
 	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
 	// Each loads `ignore.js` only when it has a finding (#2191): counted once, on its own.
-	peers("./testing/detectors", "testing/detectors.js", ["*/focus-after-tap.js", ...IGNORE]),
+	peers("./testing/detectors", "testing/detectors.js", [
+		"*/focus-after-tap.js",
+		"*/deferred.js",
+		...IGNORE,
+	]),
 	peers("./testing/detectors/craft", "testing/detectors/craft.js", [
 		...CRAFT_DETECTORS.map((name) => `*/${name}.js`),
 		...IGNORE,
@@ -127,15 +140,11 @@ export const ENTRIES: Entry[] = [
 	subpath("detectors: data-ca-audit-ignore", "testing/detectors/ignore.js"),
 	subpath("./utils/format", "utils/format.js"),
 	subpath("./utils/money", "utils/money.js"),
-	// Never built into an app: measured so what it pulls in (detectors, rules) is seen (#1584).
-	// Its lazy chunks are counted by their own entries: the craft detectors above, emptiness in `./testing`.
-	peers("dev audit client (dev server only)", "dev/audit-client.js", [
-		"*/detectors/craft.js",
-		"*/detectors/emptiness.js",
-		"*/focus-after-tap.js",
-		...IGNORE,
-	]),
-	{ name: "styles/core.css", css: "styles/core.css" },
-	{ name: "styles/global.css", css: "styles/global.css" },
-	{ name: "styles/tv.css", css: "styles/tv.css" },
+	DEV_AUDIT,
+	...["core", "global", "tv", "transparency"].map((sheet): Entry => ({
+		name: `styles/${sheet}.css`,
+		css: `styles/${sheet}.css`,
+	})),
 ];
+
+export const ENTRIES: Entry[] = withLazy(EAGER);

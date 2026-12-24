@@ -1,10 +1,10 @@
 {
-	"summary": "A Card with a built-in Team members header and an Invite button supplied through a headerActions snippet.",
-	"use": "Panels whose header needs a title and an action, such as team, billing or settings sections.",
+	"summary": "A section header twice: a Card with title, description and headerActions, and a Section with title, count and actions.",
+	"use": "Any titled block with a button: team, billing or settings sections, inside a card or on the page.",
 	"spec": [
-		"`<Card title=\"Team members\" class=\"titled\">` with `max-width: 420px`",
-		"`{#snippet headerActions()}` renders `<Button size=\"sm\" variant=\"outlined\">Invite</Button>`",
-		"Body is one paragraph explaining `title` and `headerActions`"
+		"`<Card title=\"Team members\" description=\"Who has access\">` with `{#snippet headerActions()}` and an Invite `Button`",
+		"`<Section title=\"Pending invites\" count={2} py=\"0\">` with `{#snippet actions()}` and a Resend `Button`",
+		"Each block's text is a `<Text role=\"caption\" tone=\"muted\">`"
 	],
 	"tags": ["card", "header-actions", "title", "snippet", "button"],
 	"shape": "wide",
@@ -20,8 +20,8 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["Card", "Button"],
-		"aliases": ["panel header", "card toolbar", "titled panel"],
+		"components": ["Button", "Card", "Section", "Text"],
+		"aliases": ["section header", "card header", "title with button", "panel header"],
 		"related": ["069", "482", "072"],
 		"a11y": {
 			"reducedMotion": true,

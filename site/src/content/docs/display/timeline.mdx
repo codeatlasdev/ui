@@ -64,6 +64,14 @@ A timeline built from data (a run log: one step per tool call, its output, its e
 </Timeline>
 ```
 
+## Long histories
+
+```svelte
+<Timeline items={events} limit={5} moreLabel={(hidden) => `Show ${hidden} older`} />
+```
+
+`limit` draws the first entries and one button for the rest (`aria-expanded`, focus stays on it). `bind:expanded` holds the state; `moreLabel` and `lessLabel` default to "Show 12 more" and "Show less" in the app's language. A long URL or id in a label, meta or description wraps.
+
 <Props rows={[
   { name: "items", type: "T[] (T extends TimelineItem)", description: "Events: `{ label, description?, date?, variant?, icon?, meta?, children?, open?, collapsible? }` plus any field of your own. `variant` is `'default' | 'success' | 'error' | 'warning' | 'info'`. Required." },
   { name: "detail", type: "Snippet<[T, number]>", default: "undefined", description: "The collapsible detail of every item, from the item and its index. An item's own `children` wins." },

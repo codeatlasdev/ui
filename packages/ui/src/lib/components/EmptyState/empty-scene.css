@@ -1,0 +1,16 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* A drawing in place of the icon (#1060). The size is a token, one step down in a slot under 600px. */
+    .ca-empty__scene {
+      --ca-empty-scene-step: calc(var(--ca-space-unit) * 30);
+      inline-size: var(--ca-empty-scene-size, var(--ca-empty-scene-step));
+      max-inline-size: 100%;
+      flex-shrink: 0;
+    }
+    .ca-empty__scene[data-size="sm"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 16); }
+    .ca-empty__scene[data-size="lg"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 45); }
+    .ca-empty__scene[data-auto] { display: var(--ca-empty-auto-scene, none); }
+    .ca-empty__icon[data-auto] { display: var(--ca-empty-auto-icon, flex); }
+    /* A snippet's own drawing sits centred in the slot, with the scene's box. */
+    .ca-empty__scene > svg { display: block; inline-size: 100%; block-size: auto; }
+}

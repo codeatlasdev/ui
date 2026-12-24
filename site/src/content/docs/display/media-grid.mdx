@@ -4,6 +4,8 @@ description: Image, video and document tiles for a chat message that open a Ligh
 group: Display
 order: 21
 ---
+import MediaActionsExampleSrc from "~/components/examples/MediaActionsExample.svelte?raw";
+import MediaActionsExample from "~/components/examples/MediaActionsExample.svelte";
 import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
 import Gallery from "~/demos/display/media-grid/Gallery.svelte";
@@ -22,6 +24,8 @@ import GallerySrc from "~/demos/display/media-grid/Gallery.svelte?raw";
 ```
 
 Tiles keep their box while the thumbnail loads (a skeleton shows meanwhile) and show an error state if it fails. Past `maxVisible` the last tile reads "+N more" and opens the gallery at that index. Images and videos open a [Lightbox](/docs/feedback/lightbox/) with previous and next; documents are plain download links and stay out of the gallery.
+
+<Demo title="Captions and actions" description="A caption under each tile and a remove button outside the one that opens it." src={MediaActionsExampleSrc}><MediaActionsExample client:visible /></Demo>
 
 <Props for="MediaGrid" rows={[
   { name: "items", type: "MediaGridItem[]", description: "{ type?, src, thumb?, alt?, title?, caption?, meta?, duration?, poster?, download?, size? }." },

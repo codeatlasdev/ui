@@ -483,7 +483,7 @@
   }
   const settled = () => !flushing && !restoring;
 
-  export async function scrollToKey(
+  /** Scrolls to the item of that key; `false` when there is none. */ export async function scrollToKey(
     key: string | number,
     { align = 'start', highlight = false, smooth = false }: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean } = {}
   ): Promise<boolean> {
@@ -516,7 +516,7 @@
     return true;
   }
 
-  export async function scrollToBottom({ smooth = false }: { smooth?: boolean } = {}): Promise<void> {
+  /** Scrolls to the end, `smooth` or at once. */ export async function scrollToBottom({ smooth = false }: { smooth?: boolean } = {}): Promise<void> {
     if (!scroller) return;
     const token = ++jumpToken;
     const end = () => Math.max(0, (scroller?.scrollHeight ?? 0) - (scroller?.clientHeight ?? 0));
@@ -534,7 +534,7 @@
     scheduleReport();
   }
 
-  export function isAtBottom() {
+  /** Whether the list is at its end. */ export function isAtBottom() {
     return bottomNow();
   }
 

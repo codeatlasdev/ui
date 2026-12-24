@@ -10,6 +10,7 @@
   import { createPresence } from '../../primitives/index.js';
   import { createIds } from '../../primitives/index.js';
   import { modalLayer } from './modal-layer.svelte.js';
+  import { swipeSheet } from '../Sheet/drag-load.js';
   import { fitActions } from './fit-actions.js';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
   const t = useMessages(dialog);
@@ -42,8 +43,8 @@
     open?:         boolean;
     title?:        string;
     description?:  string;
-    /** 'sm' = 400px | 'md' = 480px (default) | 'lg' = 600px | 'xl' = 820px | 'split' = 1100×720 two-column */
-    size?:         'sm' | 'md' | 'lg' | 'xl' | 'split';
+    /** 'sm' = 400px | 'md' = 480px (default) | 'lg' = 600px | 'xl' = 820px | 'split' = 1100×720 two-column | 'full' = the whole viewport (an editor) */
+    size?:         'sm' | 'md' | 'lg' | 'xl' | 'split' | 'full';
     /** Omits header, description and actions; body has no padding. Pass `title` for the accessible name (visually hidden). */
     chromeless?:   boolean;
     /**
@@ -67,6 +68,8 @@
      * `fullscreenBelow` wins under its breakpoint. @default 'dialog'
      */
     mobile?: 'dialog' | 'sheet';
+    /** `mobile="sheet"` only: a downward drag on the sheet (from anywhere nothing can scroll up) closes it, as on `Sheet`. @default true */
+    swipeToDismiss?: boolean;
     /** `'top'` anchors the panel `--ca-dialog-top-offset` (default `--ca-space-24`) below the top edge, for a palette or quick switcher whose results change height. @default 'center' */
     placement?: 'center' | 'top';
     /**
@@ -80,7 +83,7 @@
     history?:      boolean;
     class?:        string;
     children?:     Snippet;
-    actions?:      Snippet;
+    /** The footer buttons. */ actions?:      Snippet;
     onOpenChange?: (open: boolean) => void;
     /** Plays `open` and `close` as the dialog opens and closes (a cue name replaces both) when `@codeatlasdev/ui/sound` is on. */
     sound?:        SoundProp;
@@ -96,6 +99,7 @@
     splitSize,
     fullscreenBelow,
     mobile,
+    swipeToDismiss = true,
     placement = 'center',
     inline      = false,
     history     = true,
@@ -126,12 +130,13 @@
       devWarn('dialog-title', '<Dialog> has no `title`, so the dialog has no accessible name. Pass title (use chromeless to hide the header and keep the label).');
   });
 
-  const maxW = { sm: '400px', md: '480px', lg: '600px', xl: '820px', split: 'none' } as const;
+  const maxW = { sm: '400px', md: '480px', lg: '600px', xl: '820px', split: 'none', full: 'none' } as const;
 
   const uid = $props.id();
   const ids = createIds(uid);
   const presence = createPresence(() => open);
 
+  const close = () => change(false);
   function change(next: boolean) {
     if (next === open) return;
     open = next;
@@ -160,14 +165,15 @@
     style:--ca-dialog-split-width={splitSize?.width}
     style:--ca-dialog-split-height={splitSize?.height}
     {@attach presence.ref}
-    {@attach modalLayer(() => ({ onDismiss: () => change(false), initial: 'container', closing: !open, inline, history }))}
+    {@attach modalLayer(() => ({ onDismiss: close, initial: 'container', closing: !open, inline, history}))}
+    {@attach swipeSheet(() => mobile === 'sheet' && swipeToDismiss, close)}
   >
     {#if !chromeless}
       <div class="ca-dialog__header">
         {#if title}
           <h2 id={ids.part('title')} class="ca-dialog__title">{title}</h2>
         {/if}
-        <button type="button" class="ca-layer-close" aria-label={t().dialog.close} onclick={() => change(false)}>
+        <button type="button" class="ca-layer-close" aria-label={t().dialog.close} onclick={close}>
           <X size={16} stroke-width={2} />
         </button>
       </div>

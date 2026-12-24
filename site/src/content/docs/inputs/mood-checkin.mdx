@@ -1,0 +1,33 @@
+---
+title: MoodCheckin
+description: "One tap mood check-in with an anonymous TeamPulse. Use it to ask a team how they are."
+group: Inputs
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import MoodExample from "~/components/examples/MoodExample.svelte";
+import MoodExampleSrc from "~/components/examples/MoodExample.svelte?raw";
+
+**Your server must withhold the counts too**: send `{ "answered": 6, "total": 9 }` with no `counts` when fewer than 5 answered, or when one step holds every shared answer or every one except one. Otherwise send `{ "answered": 6, "total": 9, "counts": { "good": 4, "bad": 2 } }`.
+
+<Demo title="Check in and team view" description="One tap saves; a small team shows only how many answered." src={MoodExampleSrc}><MoodExample client:visible /></Demo>
+
+Five tiles form a radio group: arrows move and select, and a second tap clears. Sharing is off until the person turns it on. Return a promise from `onchange` to show the save; a rejection puts the saved answer back.
+
+`TeamPulse` shows the distribution only from `minAnswers` shared answers (5, never under 3), and never when one step holds all of them or every one except one. Never send who answered.
+
+<Props for="MoodCheckin" rows={[
+  { name: "value", type: "string", description: "The saved step." },
+  { name: "onchange", type: "(value: string | undefined, share: boolean) => void | Promise<unknown>", description: "One call per tap." },
+  { name: "items", type: "MoodItem[]", description: "{ value, label, icon, tone }, worst first." },
+  { name: "share", type: "boolean", default: "false", description: "Starting position of the share switch." },
+  { name: "label", type: "string", description: "The question." },
+  { name: "disabled", type: "boolean", default: "false", description: "Turns it off." },
+]} />
+
+<Props for="TeamPulse" title="TeamPulse props" rows={[
+  { name: "data", type: "{ answered: number; total: number; counts?: Record<string, number> }", description: "Absent while loading." },
+  { name: "minAnswers", type: "number", default: "5", description: "Fewest answers before the distribution shows." },
+  { name: "error", type: "unknown", description: "The load failed." },
+  { name: "onretry", type: "() => void", description: "Shows Try again with error." },
+]} />

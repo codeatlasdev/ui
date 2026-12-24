@@ -85,3 +85,17 @@ Text-entry controls use `--ca-input-font-size`, which is raised to at least 16px
 <Demo title="Font families" src={FamiliesSrc}><Families /></Demo>
 <Demo title="Heading scale" description="--ca-font-size-h1 to h6." src={HeadingsSrc}><Headings /></Demo>
 <Demo title="Body and UI scale" description="Body, caption, label and button sizes, plus the micro and nano steps used by badges." src={BodySrc}><Body /></Demo>
+
+## Text without CSS
+
+```svelte
+<Heading level={3} size="h5">Invoices</Heading>
+<Text role="caption" tone="muted">Due this week</Text>
+<Text role="num" tone="danger">-$1,240.00</Text>
+<Text lines={1}>A very long customer name</Text>
+<Text as="p" lines={3} tone="muted">{note}</Text>
+<Text truncate="middle">quarterly-report-final-version.pdf</Text>
+<Text as="p" preserveLines>{comment}</Text>
+```
+
+`Text` and `Heading` take `tone` (`default`, `muted`, `hint`, `brand`, `success`, `warning`, `danger`, `info`), `lines` (1 is an ellipsis, more clamps), `numeric` and `align`. `Text` also cuts at the `start` or `middle` (`truncate`) and keeps typed line breaks (`preserveLines`). A status colour is never the only signal: keep the sign or the word.

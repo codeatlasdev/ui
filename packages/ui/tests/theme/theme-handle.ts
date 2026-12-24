@@ -11,13 +11,13 @@ export async function transformPage(
 		event: unknown;
 		resolve: (
 			e: unknown,
-			o: { transformPageChunk: (c: { html: string; done: boolean }) => string }
+			o: { transformPageChunk: (c: { html: string; done: boolean }) => string | Promise<string> }
 		) => unknown;
 	}) => unknown;
 	await handle({
 		event: {},
-		resolve: (_e, o) => {
-			out = o.transformPageChunk({ html, done });
+		resolve: async (_e, o) => {
+			out = await o.transformPageChunk({ html, done });
 			return new Response();
 		},
 	});

@@ -83,7 +83,7 @@ For most cases use the `keyboardAware` action, which starts the store for you. W
 Toasts, a floating action button, a "new items" pill and bottom bars share three rules so they never cover each other:
 
 1. **One z-index scale.** A layer over the page takes `--ca-z-nav`, `--ca-z-sticky`, `--ca-z-fixed`, `--ca-z-drawer`, `--ca-z-modal`, `--ca-z-snackbar` or `--ca-z-tooltip`, never a literal (a unit test keeps the kit's own stylesheets on it).
-2. **Clear every bar on the edge.** `BottomNav`, `MobileHeader`, `StickyActions`, `ConsentBanner` and the app bars register their size. `<html>` then has `--ca-inset-top` and `--ca-inset-bottom` (what fixed bars cover: pad the page with them) and `--ca-float-top` and `--ca-float-bottom` (plus sticky bars: where floating layers start). The `Toaster` and `CornerAssistant` already read them, and `AppShellLayout` pads its content with the inset. A fixed element of your own uses `bottom: calc(var(--ca-float-bottom, 0px) + var(--ca-space-3))`, and a bar of your own registers with `{@attach fixedBar("bottom")}` (`reserve: false` for a sticky or dismissible one).
+2. **Clear every bar on the edge.** `BottomNav`, `MobileHeader`, `StickyActions`, `ConsentBanner` and the app bars register their size. `<html>` then has `--ca-inset-top` and `--ca-inset-bottom` (what fixed bars cover: pad the page with them) and `--ca-float-top` and `--ca-float-bottom` (plus sticky bars: where floating layers start). The `Toaster` and `CornerAssistant` already read them, and `AppShellLayout` pads with the inset. A fixed element of your own uses `bottom: calc(var(--ca-float-bottom, 0px) + var(--ca-space-3))`, and a bar of your own registers with `{@attach fixedBar("bottom")}` (`reserve: false` for a sticky or dismissible one).
 3. **Yield to the keyboard.** While a keyboard is open, `<html>` carries `data-ca-keyboard` and `--ca-viewport-gap` is what it covers. The `Toaster` stacks above it. A FAB or a pill that only adds clutter while typing hides:
 
 ```css
@@ -190,12 +190,14 @@ Do not branch layout on `responsive.width` or `responsive.down("md")`: it is `un
 | `AsideSplit` |  | 64rem |
 | `AuthCard` | 600px |  |
 | `AuthLayout` | 900px, 1200px | 840px |
+| `Badge` | 600px |  |
 | `BottomNav` | 900px |  |
 | `Button` | 900px |  |
 | `ChipGroup` | 600px |  |
 | `CodeTabs` |  | 600px |
 | `ConversationItem` |  | 13rem, 7rem |
 | `CopyField` |  | 24rem |
+| `DataTable` |  | 17rem |
 | `DataTablePagination` | 900px |  |
 | `DataTableToolbar` |  | 600px |
 | `Date (shared CSS)` | 600px |  |
@@ -204,7 +206,7 @@ Do not branch layout on `responsive.width` or `responsive.down("md")`: it is `un
 | `DocsHeader` | 1200px, 600px |  |
 | `DocsSearch` | 900px |  |
 | `DocsShell` | 1200px, 900px |  |
-| `Drawer` | 600px, 900px, 1200px |  |
+| `Drawer` | 900px, 600px, 1200px |  |
 | `EditableList` |  | 480px |
 | `EditableRow` |  | 36rem |
 | `EmptyState` |  | 600px, 400px |

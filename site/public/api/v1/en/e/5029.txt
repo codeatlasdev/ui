@@ -9,17 +9,20 @@ Spec:
 - Wrapper `.col` has `max-width: 400px`
 Tags: month-picker, month, year, popover, grid, billing
 Needs: @codeatlasdev/ui@5.2.0
-Components: MonthPicker
+Components: MonthPicker, PeriodStepper
 Live demo: https://ui.codeatlas.com.br/docs/inputs/month-picker#monthpicker
 
 <script lang="ts">
-  import { CalendarDate, MonthPicker } from '@codeatlasdev/ui';
+  import { CalendarDate, MonthPicker, PeriodStepper } from '@codeatlasdev/ui';
 
   let billing = $state<CalendarDate | undefined>(new CalendarDate(2026, 3, 1));
   let report = $state<CalendarDate | undefined>();
+  let shown = $state(new CalendarDate(2026, 3, 1));
 </script>
 
 <div class="col">
+  <PeriodStepper bind:value={shown} locale="en-US" />
+
   <MonthPicker label="Billing month" locale="en-US" bind:value={billing} />
   <p class="out">value: <code>{billing ? billing.toString() : '–'}</code></p>
 

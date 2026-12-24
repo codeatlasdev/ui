@@ -9,9 +9,10 @@
   import { findActiveItem, navRuns } from './nav-tree.js';
   import NavList from './NavList.svelte';
   import SectionGroup from './SectionGroup.svelte';
-  import PanelResizeHandle from './PanelResizeHandle.svelte';
+  import { loadResizeHandle } from './resize-load.js';
   import { readShellScroll, saveShellScroll } from './shell-state.js';
   const t = useMessages(appShell);
+  let Handle = $state.raw<typeof import('./PanelResizeHandle.svelte').default>();
 
   /** Other attributes go to the root `<aside>`. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'aria-label'> {
@@ -43,6 +44,7 @@
 
   let { modules, activeModuleIndex, pathname, show, panelW, resizable = false, width = panelW, onResize, onCommit, onResizing, sectionsDefaultOpen = true, context, header, footer, override = null, onCloseOverride, class: className = '', ...rest }: Props = $props();
 
+  $effect(() => { if (resizable) loadResizeHandle((h) => (Handle = h)); });
   // Sections the user opened or closed while this panel is mounted, by `sectionKey`. The list below
   // is keyed by module, so a module switch remounts its sections: this keeps their choices without
   // `persistPanel`, and never hands one module's state to another module's section (#1173).
@@ -133,7 +135,7 @@
     {/if}
     {/if}
     {#if resizable}
-      <PanelResizeHandle {width} onResize={(w) => onResize?.(w)} onCommit={(w) => onCommit?.(w)} onDragChange={(v) => onResizing?.(v)} />
+      {#if Handle}<Handle {width} onResize={(w) => onResize?.(w)} onCommit={(w) => onCommit?.(w)} onDragChange={(v) => onResizing?.(v)} />{/if}
     {/if}
   </aside>
 {/if}
@@ -153,13 +155,11 @@
       background: var(--ca-glass-bg);
       box-shadow: var(--ca-glass-separator);
     }
-
     /* `AppShellLayout.context`: above the module header, with the same gutter. */
     .ca-panel__context {
       flex-shrink: 0;
       padding: var(--ca-space-2) var(--ca-space-3) 0;
     }
-
     .ca-panel__header {
       min-height: var(--ca-header-height);
       flex-shrink: 0;

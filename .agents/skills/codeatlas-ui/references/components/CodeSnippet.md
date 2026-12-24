@@ -9,13 +9,15 @@ The installed package outranks this file: `get_component("CodeSnippet")` (MCP) a
 |---|---|---|---|
 | `code` | `string` |  |  |
 | `language?` | `string` | `'svelte'` |  |
+| `title?` | `string` |  | Shown in the toolbar; it names the block and, by default, its copy button ("Copy <title>"). |
+| `copyLabel?` | `string` |  | Accessible name of the copy button. Keep the visible word ("Copy") in it. |
 | `class?` | `string` | `''` |  |
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'title'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-code-snippet` `ca-code-snippet__copy` `ca-code-snippet__lang` `ca-code-snippet__pre` `ca-code-snippet__pre--raw` `ca-code-snippet__toolbar`
+Parts: `ca-code-snippet` `ca-code-snippet__copy` `ca-code-snippet__lang` `ca-code-snippet__pre` `ca-code-snippet__pre--raw` `ca-code-snippet__title` `ca-code-snippet__toolbar`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

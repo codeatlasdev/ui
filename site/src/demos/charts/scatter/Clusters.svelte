@@ -17,5 +17,5 @@
 </script>
 
 <Card full>
-  <ScatterChart {series} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="340px" />
+  <ScatterChart label="Customer clusters" {series} yName="Conversion %" yFormatter={(v) => `${v.toFixed(1)}%`} height="340px" />
 </Card>

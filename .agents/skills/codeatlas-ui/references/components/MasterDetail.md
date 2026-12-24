@@ -27,7 +27,7 @@ The installed package outranks this file: `get_component("MasterDetail")` (MCP) 
 | `onmodechange?` | `(mode: 'three' \| 'two' \| 'one') => void` |  | Called when `mode` changes (and once on mount with the measured mode). |
 | `class?` | `string` | `''` |  |
 
-Snippets: `detailHeader`: The detail's own header (avatar, name, status, actions): one row at the top of the detail in every layout, replacing `detailTitle` in the narrow pane, where the back button stays first. `detailTitle` still names the pane.; `aside`: A context panel to the right of the detail, rendered while a row is selected.; `asideEmpty`: With `aside`: what its column (or drawer) shows while no row is selected (a "Today" panel). Without it the aside is closed then.; `master`; `detail`; `empty`: Wide only: shown in the detail column while nothing is selected.
+Snippets: `detailHeader`: The detail's own header (avatar, name, status, actions): one row at the top of the detail in every layout, replacing `detailTitle` in the narrow pane, where the back button stays first. `detailTitle` still names the pane.; `aside`: A context panel to the right of the detail, rendered while a row is selected.; `asideEmpty`: With `aside`: what its column (or drawer) shows while no row is selected (a "Today" panel). Without it the aside is closed then.; `master`: The list pane.; `detail`: The pane of the selected record.; `empty`: Wide only: shown in the detail column while nothing is selected.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'onresize' \| 'class'>`
 

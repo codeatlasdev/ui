@@ -82,3 +82,11 @@ The panel needs a name. Pass `title` (add `hideTitle` to keep it for screen read
   { name: "onOpenChange", type: "(open: boolean) => void", description: "Called whenever the open state changes." },
   { name: "class", type: "string", default: "''", description: "Extra classes on the panel." },
 ]} />
+
+## Bottom sheet on a phone
+
+`mobile="sheet"` makes a side panel a bottom sheet below 900px, closed by a drag down, without remounting its content.
+
+```svelte
+<Drawer {...order.props} title="Order" mobile="sheet">…</Drawer>
+```

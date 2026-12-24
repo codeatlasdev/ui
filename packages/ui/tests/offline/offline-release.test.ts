@@ -1,7 +1,7 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, jest } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
-GlobalRegistrator.register();
+GlobalRegistrator.register({ url: "https://app.test/a" });
 afterAll(() => GlobalRegistrator.unregister());
 
 const {
@@ -392,6 +392,143 @@ describe("the chunk reload claim expires (#2344)", () => {
 		fail();
 		watch.stop();
 		sessionStorage.clear();
+		expect(reloads).toBe(1);
+	});
+});
+
+describe("releaseWatch autoApply (#2594)", () => {
+	let visibility: DocumentVisibilityState = "visible";
+	beforeAll(() => {
+		Object.defineProperty(document, "visibilityState", {
+			configurable: true,
+			get: () => visibility,
+		});
+	});
+	afterAll(() => delete (document as { visibilityState?: unknown }).visibilityState);
+
+	/** Lets the lazy chunk load and the pending promises run, whatever the fake clock says. */
+	const settle = async () => {
+		for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+	};
+	const hide = async (state: DocumentVisibilityState = "hidden") => {
+		visibility = state;
+		document.dispatchEvent(new Event("visibilitychange"));
+		await settle();
+	};
+
+	let reloads = 0;
+	let answer: boolean | "required" = true;
+	const stops: (() => void)[] = [];
+	const watch = async (options: Parameters<typeof releaseWatch>[0] = {}) => {
+		const release = releaseWatch({
+			poll: () => answer,
+			reload: () => reloads++,
+			recoverChunks: false,
+			...options,
+		});
+		stops.push(release.stop);
+		await settle();
+		return release;
+	};
+
+	// The lazy chunk, loaded once so that `settle` only waits for promises.
+	beforeAll(() => import("../../src/lib/offline/auto-apply.svelte.js"));
+
+	beforeEach(() => {
+		visibility = "visible";
+		reloads = 0;
+		answer = true;
+		document.body.innerHTML = "";
+		sessionStorage.clear();
+		clearFormDirty();
+	});
+	afterEach(() => {
+		for (const stop of stops.splice(0)) stop();
+		jest.useRealTimers();
+	});
+
+	it("changes nothing without the option", async () => {
+		await watch();
+		await hide();
+		expect(reloads).toBe(0);
+	});
+
+	it("reloads a hidden tab exactly once, and again only for a later version", async () => {
+		await watch({ autoApply: ["hidden"] });
+		expect(reloads).toBe(0);
+		await hide();
+		await hide("visible");
+		await hide();
+		expect(reloads).toBe(1);
+		// The reloaded page still hears "newer" (a stale cache): no loop.
+		stops.splice(0).forEach((stop) => stop());
+		await watch({ autoApply: ["hidden"] });
+		await hide();
+		expect(reloads).toBe(1);
+		// A check that finds this build current frees the claim: the next version is taken too.
+		stops.splice(0).forEach((stop) => stop());
+		answer = false;
+		await watch({ autoApply: ["hidden"] });
+		stops.splice(0).forEach((stop) => stop());
+		answer = true;
+		visibility = "visible";
+		await watch({ autoApply: ["hidden"] });
+		await hide();
+		expect(reloads).toBe(2);
+	});
+
+	it("never reloads over typed input, unsaved state, an open dialog or a playing video", async () => {
+		const blockers = [
+			`<form><input name="a"></form>`,
+			`<div data-ca-dirty></div>`,
+			`<dialog open></dialog>`,
+			`<div role="dialog" aria-modal="true"></div>`,
+			`<video></video>`,
+		];
+		for (const html of blockers) {
+			document.body.innerHTML = html;
+			const video = document.querySelector("video");
+			if (video) Object.defineProperty(video, "paused", { get: () => false });
+			await watch({ autoApply: ["hidden"] });
+			document.querySelector("input")?.dispatchEvent(new Event("input", { bubbles: true }));
+			await hide();
+			expect(reloads, html).toBe(0);
+			await hide("visible");
+			stops.splice(0).forEach((stop) => stop());
+			clearFormDirty();
+		}
+	});
+
+	it("leaves a required update to its dialog", async () => {
+		answer = "required";
+		await watch({ autoApply: ["hidden", "idle"], graceMs: 60_000 });
+		await hide();
+		expect(reloads).toBe(0);
+	});
+
+	it("reloads on a navigation to another path, not on a query change", async () => {
+		await watch({ autoApply: ["navigation"] });
+		history.pushState(null, "", "/a?tab=2");
+		dispatchEvent(new PopStateEvent("popstate"));
+		await settle();
+		expect(reloads).toBe(0);
+		history.pushState(null, "", "/b");
+		dispatchEvent(new PopStateEvent("popstate"));
+		await settle();
+		expect(reloads).toBe(1);
+		history.pushState(null, "", "/a");
+	});
+
+	it("reloads when idle for five minutes, and input starts the wait again", async () => {
+		jest.useFakeTimers();
+		await watch({ autoApply: ["idle"] });
+		jest.advanceTimersByTime(4 * 60_000);
+		dispatchEvent(new Event("pointerdown"));
+		jest.advanceTimersByTime(4 * 60_000);
+		await settle();
+		expect(reloads).toBe(0);
+		jest.advanceTimersByTime(60_000);
+		await settle();
 		expect(reloads).toBe(1);
 	});
 });

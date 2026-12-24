@@ -187,7 +187,7 @@ The browser cross-fades screenshots, so there is no per-element code. To animate
 
 ### Direction from the route registry
 
-With `defineRoutes`, `transitionType(routes, from, to)` says which way a navigation goes: `tab` between two tabs, `push` to a descendant, `pop` to an ancestor. The opt-in stylesheet slides (push, pop) or fades (tab) only the shell's content region, so the header, rail and bottom bar stay still and keep no `view-transition-name`. It acts only on a transition typed by `viewTransition`, which does nothing under reduced motion.
+With `defineRoutes`, `transitionType(routes, from, to)` says which way a navigation goes: `tab` between two tabs, `push` to a descendant, `pop` to an ancestor. The opt-in stylesheet slides (push, pop) or fades (tab) only the shell's content region, so the header, rail and bottom bar stay still and keep no `view-transition-name`. It acts only on a transition typed by `navigationTransition` or `viewTransition`, which does nothing under reduced motion.
 
 ```ts
 // src/lib/routes.ts
@@ -203,19 +203,16 @@ export const routes = defineRoutes({
 ```svelte
 <script lang="ts">
   import { onNavigate } from "$app/navigation";
-  import { transitionType, viewTransition } from "@codeatlasdev/ui/motion";
+  import { navigationTransition } from "@codeatlasdev/ui/kit";
+  import { transitionType } from "@codeatlasdev/ui/motion";
   import "@codeatlasdev/ui/styles/view-transitions.css";
   import { routes } from "$lib/routes";
 
-  onNavigate(({ from, to, complete }) => {
+  onNavigate((nav) => {
+    const { from, to } = nav;
     if (!from || !to || from.url.pathname === to.url.pathname) return;
     // The persistent bars are outside the named region, so this is safe inside the shell.
-    return new Promise((resolve) => {
-      viewTransition(async () => {
-        resolve();
-        await complete;
-      }, { types: [transitionType(routes, from.url.pathname, to.url.pathname)] });
-    });
+    return navigationTransition(nav, { types: [transitionType(routes, from.url.pathname, to.url.pathname)] });
   });
 </script>
 ```

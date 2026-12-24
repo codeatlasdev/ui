@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { dirname } from "node:path";
 import type { Capture, RouteReport } from "./types.ts";
 
 /** What the reader must know about a route beside its findings, one line each, in every format. */
@@ -26,11 +27,13 @@ export function oneUnmeasured(notes: readonly string[], more?: string): string[]
 export function sameLook(captures: readonly Capture[]): string | undefined {
 	const schemes = [...new Set(captures.map((c) => c.scheme))];
 	if (schemes.length < 2) return undefined;
-	const first = new Map<number, Buffer>();
+	const first = new Map<string, Buffer>();
 	for (const c of captures) {
 		const shot = readFileSync(c.top);
-		const other = first.get(c.viewport);
-		if (!other) first.set(c.viewport, shot);
+		// The folder is the engine when two run: each is compared with itself.
+		const at = `${dirname(c.top)} ${c.viewport}`;
+		const other = first.get(at);
+		if (!other) first.set(at, shot);
 		else if (!other.equals(shot)) return undefined;
 	}
 	return `${schemes.join(" and ")} look the same: the page did not change scheme, so only one was judged. If it has one scheme, name it with --schemes; if not, audit the other as a state`;

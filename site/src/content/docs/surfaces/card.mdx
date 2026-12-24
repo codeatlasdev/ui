@@ -73,6 +73,24 @@ A card inside a card takes a concentric radius, the outer radius minus the outer
 
 Material, elevation, tone and variant still decide the paint; these replace one part of it: `--ca-card-bg` (a solid fill), `--ca-card-radius`, `--ca-card-border` (a shorthand, default none), `--ca-card-shadow` (`none` for flat), plus `--ca-card-padding` and `--ca-card-gap`.
 
+## Description and a card that is a button
+
+```svelte
+<Card title="Notifications" description="Who is told, and when" headingLevel={2}>…</Card>
+<Card title="Blank" onclick={create}>Start from an empty page</Card>
+```
+
+`description` is a muted line under the title. With `onclick` and no `href` the card is a `<button>` named by its title (`disabled` works); keep other controls out of it. ## The same header without a card
+
+```svelte
+<Section title="Members" description="People with access" count={members.length}>
+  {#snippet actions()}<Button size="sm" onclick={invite}>Invite</Button>{/snippet}
+  <MemberList {members} />
+</Section>
+```
+
+`Section` draws this header and is labelled by its heading (`h2` inside a `PageShell`, else `h5`; `headingLevel` changes it), with `icon`, `count` and `skeleton`. Actions drop under the title in a narrow block. Theme it with `--ca-section-title-size` and `--ca-section-header-gap`.
+
 <Props rows={[
   { name: "title", type: "string", default: "undefined", description: "Header title." },
   { name: "headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "undefined", description: "Renders `title` as `<h2>`–`<h6>` so the card is a section in the page outline. Omit for a plain paragraph." },

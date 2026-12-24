@@ -10,3 +10,12 @@ SurfacePanel — a raised `<section>` (elevation 2; with an accessible name it i
 Also accepts: `Omit<ComponentProps<typeof Surface>, 'as'>`
 
 Forwards other attributes to its root element.
+
+Parts: `ca-surface-panel`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`
+- `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body)`

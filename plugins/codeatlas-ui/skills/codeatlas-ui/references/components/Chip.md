@@ -13,7 +13,10 @@ The installed package outranks this file: `get_component("Chip")` (MCP) answers 
 | `ondelete?` | `() => void` |  |  |
 | `selected?` | `boolean` | `false` |  |
 | `onclick?` | `() => void` |  |  |
-| `variant?` | `'default' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'brand'` | `'default'` |  |
+| `variant?` | `'default' \| 'success' \| 'error' \| 'warning' \| 'info' \| 'brand' \| 'custom'` | `'default'` |  |
+| `color?` | `string` |  | With `variant="custom"`: any CSS colour (a tag the user picked). Fill and text derive from it, as on `Badge`. |
+| `count?` | `number` |  | How many, after the label, muted and part of the name. `0` shows. |
+| `hint?` | `string` |  | A short muted note after the label (`2 days`). |
 | `size?` | `'sm' \| 'md' \| 'lg'` | `'md'` | `lg` is drawn at the touch target (44px) on any pointer, with body text. |
 | `class?` | `string` | `''` |  |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: the chip keeps its loaded box (pass the label you expect), hidden, busy and inert (#1068). |
@@ -22,11 +25,13 @@ Also accepts: `Omit<HTMLAttributes<HTMLSpanElement>, 'class' \| 'children' \| 'o
 
 Forwards other attributes to `<span>`.
 
-Parts: `ca-chip` `ca-chip--brand` `ca-chip--error` `ca-chip--info` `ca-chip--interactive` `ca-chip--lg` `ca-chip--selected` `ca-chip--sm` `ca-chip--success` `ca-chip--warning` `ca-chip__delete` `ca-chip__icon` `ca-chip__label`
+Parts: `ca-chip` `ca-chip--brand` `ca-chip--custom` `ca-chip--error` `ca-chip--info` `ca-chip--interactive` `ca-chip--lg` `ca-chip--selected` `ca-chip--sm` `ca-chip--success` `ca-chip--warning` `ca-chip__count` `ca-chip__delete` `ca-chip__hint` `ca-chip__icon` `ca-chip__label`
+
+Variables: `--ca-chip-custom`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-chip-delete-opacity`: `0.7`, opacity of `.ca-chip__delete`
+- `--ca-chip-delete-opacity`: `var(--_x-opacity, 0.7)`, opacity of `.ca-chip__delete`
 - `--ca-chip-shade`: `oklch(0 0 0)`, set on `.ca-chip`
 - `--ca-press-scale`: `0.96`, scale of `.ca-chip--interactive:active`
 - `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-chip-shade))`, color of `.ca-chip--error`

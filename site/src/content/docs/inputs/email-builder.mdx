@@ -4,7 +4,10 @@ description: "Build an email from blocks, preview it at 600px and get HTML that 
 group: Inputs
 order: 73
 ---
+import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
+import Columns from "~/components/docs/EmailColumnsExample.svelte";
+import ColumnsSrc from "~/components/docs/EmailColumnsExample.svelte?raw";
 
 `EmailBuilder` is in `@codeatlasdev/ui/editor`. It edits a JSON design, shows the email at the width mail clients draw, and `renderEmailHtml` writes the HTML to send. It needs no optional package.
 
@@ -19,9 +22,11 @@ import Props from "~/components/docs/Props.astro";
 <EmailBuilder bind:design label="Welcome email" />
 ```
 
+<Demo title="Columns, html and variables" description="Type {{ in a text field to insert a variable." src={ColumnsSrc}><Columns client:visible /></Demo>
+
 ## The design
 
-`design` is `{ settings, blocks }`. Settings: `subject` (the `<title>`), `preheader` (the text some clients show beside the subject), four colours (`backgroundColor`, `canvasColor`, `textColor`, `accentColor`, as `#rrggbb`) and `font` (`sans`, `serif` or `mono`). The blocks are heading, text (inline Markdown: bold, italic, code and links), button, image, divider and spacer, edited with the same [BlockEditor](/docs/inputs/block-editor/) as content blocks: add, drag, Alt + arrows, duplicate, remove.
+`design` is `{ settings, blocks }`. Settings: `subject` (the `<title>`), `preheader` (the text some clients show beside the subject), four colours (`backgroundColor`, `canvasColor`, `textColor`, `accentColor`, as `#rrggbb`) and `font` (`sans`, `serif` or `mono`). The blocks are heading, text (inline Markdown: bold, italic, code and links), button, image, divider, spacer, columns, container and html, edited with the same [BlockEditor](/docs/inputs/block-editor/) as content blocks: add, drag, Alt + arrows, duplicate, remove.
 
 It is plain JSON. `serializeEmailDesign(design)` and `parseEmailDesign(text)` go to text and back without loss, and `parseEmailDesign` keeps what the editor does not know (an extra field, a block type of a newer version) instead of dropping it. A missing setting takes its default; a shape that is not a design throws.
 
@@ -31,6 +36,16 @@ A block can override the design. A button takes `backgroundColor` and `textColor
 { "id": "1", "type": "button", "label": "Item A", "url": "https://example.com", "backgroundColor": "#1d4ed8", "textColor": "#ffffff", "padding": "8" }
 { "id": "2", "type": "spacer", "height": "40" }
 ```
+
+## Columns, containers, html and variables
+
+`columns` holds `columns: [{ blocks: [] }]` (1 to 4) and `container` holds `blocks` with a background and padding; neither nests another layout. In the HTML the columns sit side by side at 600px and stack on a phone, without a `<style>` block; Outlook on Windows gets its own table in conditional comments.
+
+`html` takes your own markup and rewrites it from an allowlist (text, tables, lists, links, images, inline styles). Scripts, styles, frames, event handlers, `url()` and `javascript:` addresses are left out.
+
+`variables={[{ key: "customer.name", label: "Customer" }]}` offers them after `{{` in every text field. The HTML keeps `{{customer.name}}` for your app to fill when it sends; escape the value you put in. A link may start with a variable (`{{unsubscribe_url}}`), and your app must then check that value is an `https` address.
+
+To move from another format, map each of its blocks to one of these types (raw markup to `html`, side by side rows to `columns`) and pass the result to `parseEmailDesign`. A type you cannot map can stay: it is kept in the JSON and not drawn.
 
 ## The HTML
 
@@ -45,6 +60,10 @@ Nothing in a field can add markup. Text is escaped, a link is written only when 
 
 An image block needs an absolute address and alt text, and a button needs an absolute link: `emailBlocks.validate(design.blocks)` lists the problems, and the editor shows them.
 
+## Loading
+
+The settings and the preview are there at once; the block list loads just after, into a reserved space. If it fails to load, a **Try again** button appears and the design is untouched.
+
 ## The preview
 
 The preview is that same HTML in a sandboxed frame (`sandbox="allow-same-origin"`, so no script can run) that is always 600px wide. On a narrower screen the frame keeps its width and its box scrolls sideways, so what you see is what the client draws. **Copy HTML** copies what `renderEmailHtml` returns.
@@ -53,5 +72,6 @@ The preview is that same HTML in a sandboxed frame (`sandbox="allow-same-origin"
   { name: "design", type: "EmailDesign", description: "Bindable. The email: `{ settings, blocks }`." },
   { name: "label", type: "string", description: "Accessible name of the builder. Required." },
   { name: "onchange", type: "(design: EmailDesign) => void", description: "Every change of the design." },
+  { name: "variables", type: "Variable[]", description: "Variables every text field offers after `{{`." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

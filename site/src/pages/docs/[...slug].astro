@@ -41,7 +41,7 @@ const described = [...new Set([...(entry.body ?? "").matchAll(/<Props\b([\s\S]*?
 ---
 <Base title={title} description={entry.data.description} skipLink={false} twin={llmsPagePath(entry.id)}>
 	<SiteDocsShell client:load sections={SECTIONS} active={entry.data.group === "Agents" ? "agents" : "docs"} {groups} pathname={Astro.url.pathname} headings={toc} pager={{ prev: prev && { href: docHref(prev.slug), title: prev.title }, next: next && { href: docHref(next.slug), title: next.title } }}>
-		<article class="ca-prose doc" data-wide={overview ? "" : undefined} data-section={entry.id.split("/")[0]}>
+		<article class="ca-prose doc" data-wide={overview || entry.data.wide ? "" : undefined} data-section={entry.id.split("/")[0]}>
 			<p class="doc__eyebrow eyebrow">{entry.id === "index" ? entry.data.group : <a href={`/docs/${entry.id.split("/")[0]}/`}>{entry.data.group}</a>}</p>
 			<h1 id="page-title">{entry.data.title}</h1>
 			<p class="doc__lead" set:html={inlineMd(entry.data.description)} />

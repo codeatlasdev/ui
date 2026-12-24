@@ -33,6 +33,8 @@
 		threshold?: number;
 		/** Turns the gesture and the button off. Default false. */
 		disabled?: boolean;
+		/** `auto` (default) draws the Refresh button except on touch; `focus`: keyboard and screen reader only. */
+		button?: "auto" | "focus";
 		/** Name of the Refresh button. Default from the active locale. */
 		label?: string;
 		class?: string;
@@ -44,6 +46,7 @@
 		threshold = 80,
 		disabled = false,
 		label,
+		button = "auto",
 		class: className = "",
 		children,
 		...rest
@@ -115,11 +118,7 @@
 				if (commits(d.dy, threshold)) refresh();
 				else move(0);
 			},
-			onCancel() {
-				pulling = false;
-				ready = false;
-				move(0);
-			},
+			onCancel: () => ((pulling = false), (ready = false), move(0)),
 		}));
 	});
 </script>
@@ -141,7 +140,7 @@
 			{/if}
 		</div>
 		<!-- Not in `ca-ptr__action`'s own box: the sr-only utility must size the wrapper, so the layout lives one level down. -->
-		<div class={coarse ? "ca-sr-only ca-sr-only--focusable" : undefined}>
+		<div class={coarse || button === "focus" ? "ca-sr-only ca-sr-only--focusable" : undefined}>
 			<div class="ca-ptr__action">
 				<Button variant="ghost" size="sm" loading={refreshing} {disabled} onclick={refresh}>
 					{label ?? t().gestures.refresh}

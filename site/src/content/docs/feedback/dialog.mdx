@@ -100,7 +100,7 @@ The dialog renders a native modal `<dialog>` opened with `showModal()`: the page
   { name: "open", type: "boolean", default: "false", description: "Bindable open state." },
   { name: "title", type: "string", description: "Header title. With chromeless it is the hidden accessible name." },
   { name: "description", type: "string", description: "Subtitle below the title." },
-  { name: "size", type: "'sm' | 'md' | 'lg' | 'xl' | 'split'", default: "'md'", description: "Width: 400, 480, 600 or 820px. split is 1100 by 720 in two columns from 900px." },
+  { name: "size", type: "'sm' | 'md' | 'lg' | 'xl' | 'split' | 'full'", default: "'md'", description: "Width: 400, 480, 600 or 820px. split is 1100 by 720 in two columns from 900px. full is the whole viewport." },
   { name: "splitSize", type: "{ width?: string; height?: string }", description: "size=\"split\" panel box, any CSS length. Default 1100 by 720 capped to the viewport. Sets --ca-dialog-split-width and --ca-dialog-split-height." },
   { name: "splitColumns", type: "string", default: "'1fr 1fr'", description: "size=\"split\" body grid-template-columns from 900px, for example '2fr 3fr'. Sets --ca-dialog-split-columns." },
   { name: "fullscreenBelow", type: "'sm' | 'md'", description: "Any size: below 600px (sm) or 900px (md) the dialog is exactly the viewport, square corners, safe-area padding kept. Focus trap and Escape unchanged." },
@@ -184,3 +184,12 @@ const stop = onLayerChange((change: LayerChange) => {
 ```
 
 The same signal is a `layerchange` `CustomEvent` on `document`, with the detail as `event.detail`. `LayerChange` is `{ layers: LayerInfo[]; count: number; modal: boolean }`, where `modal` is true while at least one modal layer is open. `LayerKind` is `"modal"` for Dialog, AlertDialog, Drawer and Sheet, `"popover"` for menus and popovers, and `"hint"` for tooltips. All three types are exported from `@codeatlasdev/ui`.
+
+## Sheet on a phone, and full screen
+
+With `mobile="sheet"` the dialog closes with a drag down from anywhere nothing can scroll up, as `Sheet` does. `swipeToDismiss={false}` turns that off. `size="full"` covers the viewport at every width, for an editor with its own header.
+
+```svelte
+<Dialog bind:open title="New contact" mobile="sheet">…</Dialog>
+<Dialog bind:open title="Editor" size="full" chromeless>…</Dialog>
+```

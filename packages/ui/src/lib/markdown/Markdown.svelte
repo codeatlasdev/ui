@@ -28,14 +28,14 @@
     streaming?: boolean;
     /** Level of a `#` heading (the page already has its `h1`); deeper ones follow, capped at 6. Default 2. */
     headingStart?: 1 | 2 | 3 | 4 | 5 | 6;
-    /** `compact` for a chat bubble: smaller headings, tighter spacing. */
+    /** `compact`: smaller headings, tighter spacing. Unset, it is compact inside a chat message, drawer, dialog, sheet or side panel. */
     size?: 'default' | 'compact';
     /** Draws every link instead of the default `<a>`. Its `href` is already safe. */
     link?: Snippet<[MarkdownLink]>;
     class?: string;
   }
 
-  let { source, streaming = false, headingStart = 2, size = 'default', link, class: className = '', ...rest }: Props = $props();
+  let { source, streaming = false, headingStart = 2, size, link, class: className = '', ...rest }: Props = $props();
 
   const chunks = $derived(splitBlocks(source));
   const origin = useOrigin();
@@ -56,12 +56,12 @@
     .ca-markdown :global(th[data-align='right']), .ca-markdown :global(td[data-align='right']) { text-align: end; }
     .ca-markdown :global(th[data-align='left']), .ca-markdown :global(td[data-align='left']) { text-align: start; }
 
-    .ca-markdown[data-size='compact'] { font-size: var(--ca-font-size-body2); line-height: var(--ca-line-height-prose); }
-    .ca-markdown[data-size='compact'] :global(:where(h1, h2, h3, h4, h5, h6)) {
+    .ca-markdown:is([data-size='compact'], :not([data-size]):global(:where(.ca-bubble, .ca-msg-row__body, .ca-drawer, .ca-dialog, .ca-sheet, .ca-surface-panel) *)) { font-size: var(--ca-font-size-body2); line-height: var(--ca-line-height-prose); }
+    .ca-markdown:is([data-size='compact'], :not([data-size]):global(:where(.ca-bubble, .ca-msg-row__body, .ca-drawer, .ca-dialog, .ca-sheet, .ca-surface-panel) *)) :global(:where(h1, h2, h3, h4, h5, h6)) {
       margin: var(--ca-space-4) 0 var(--ca-space-2);
       padding-top: 0;
       font-size: var(--ca-font-size-body1);
     }
-    .ca-markdown[data-size='compact'] :global(:where(p, ul, ol, blockquote, .ca-table-wrap)) { margin-block: var(--ca-space-2); }
+    .ca-markdown:is([data-size='compact'], :not([data-size]):global(:where(.ca-bubble, .ca-msg-row__body, .ca-drawer, .ca-dialog, .ca-sheet, .ca-surface-panel) *)) :global(:where(p, ul, ol, blockquote, .ca-table-wrap)) { margin-block: var(--ca-space-2); font-size: inherit; }
 }
 </style>

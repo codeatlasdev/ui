@@ -17,7 +17,11 @@ Slider — single or range value input.
 | `step?` | `number` | `1` |  |
 | `disabled?` | `boolean` | `false` |  |
 | `class?` | `string` | `''` |  |
-| `label?` | `string` |  | Accessible name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". |
+| `label?` | `string` |  | Visible label above the track and the name of the thumb(s). Without it a thumb is announced as "Value 40". A range appends "minimum"/"maximum". |
+| `hideLabel?` | `boolean` | `false` | Keeps `label` for assistive technology only, where the screen already names the slider. |
+| `showValue?` | `boolean` | `false` | Writes the current value at the end of the label line (a range: "10 – 40"). |
+| `format?` | `(value: number) => string` |  | How a value is written, on screen and as `aria-valuetext`. Default: the locale's number. |
+| `description?` | `string` |  | Help text under the track, read with the thumb(s). |
 | `crossing?` | `'swap' \| 'stop'` | `'swap'` | Range mode, a thumb dragged onto the other: `'swap'` (default) hands the drag to the other thumb, `'stop'` holds it against the other, so the range never flips. |
 | `onchange?` | `(value: number[]) => void` |  | Called on change. Always receives array regardless of single/range mode. |
 | `sound?` | `SoundProp` |  | Plays `tick` for each step the user crosses (a cue name replaces it). Needs `@codeatlasdev/ui/sound`. |

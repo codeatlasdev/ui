@@ -2,7 +2,10 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { type Snippet, untrack } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
-  import { createIds, setTabsContext, type TabsVariant } from './tabs-context.js';
+  import { MediaQuery } from 'svelte/reactivity';
+  import { BREAKPOINTS, mediaUp, type Breakpoint } from '../Layout/breakpoints.js';
+  import type { Responsive } from '../Layout/layout.js';
+  import { createIds, setTabsContext, type TabsOrientation, type TabsVariant } from './tabs-context.js';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
 
   /** Other attributes go to the root `<div>`. */
@@ -24,13 +27,36 @@
     variant?:  TabsVariant;
     /** The list stretches across its container and its hairline spans it (default: it hugs its tabs). */
     fill?:     boolean;
+    /**
+     * `vertical`: the tabs are a column beside the panel (sections of a record), arrows go up and down. On a phone
+     * it stays a scrolling row. A value per breakpoint says when: `{ base: 'horizontal', lg: 'vertical' }`.
+     * The server renders the `base` value.
+     */
+    orientation?: Responsive<TabsOrientation>;
+    /** `equal`: tabs share the width of the list, which fills its container; long labels make it scroll. */
+    sizing?:   'content' | 'equal';
     class?:    string;
     children?: Snippet;
     /** Plays `tab` when the user selects another tab (a cue name replaces it) when `@codeatlasdev/ui/sound` is on. */
     sound?:    SoundProp;
   }
 
-  let { value = $bindable(), onchange, onbeforechange, activation = 'automatic', variant = 'pill', fill = false, class: className = '', children, sound, ...rest }: Props = $props();
+  let { value = $bindable(), onchange, onbeforechange, activation = 'automatic', variant = 'pill', fill = false, orientation = 'horizontal', sizing = 'content', class: className = '', children, sound, ...rest }: Props = $props();
+
+  const steps = $derived(
+    typeof orientation === 'string'
+      ? orientation === 'vertical'
+        ? { base: 'horizontal' as const, sm: orientation }
+        : { base: orientation }
+      : orientation
+  );
+  const queries = $derived(
+    (Object.keys(BREAKPOINTS) as Breakpoint[])
+      .filter((bp) => steps[bp])
+      .map((bp) => ({ value: steps[bp]!, query: new MediaQuery(mediaUp(bp)) }))
+  );
+  // Widest last: the last matching step wins, as in the layout props.
+  const direction = $derived(queries.reduce((now, q) => (q.query.current ? q.value : now), steps.base ?? 'horizontal'));
 
   const base = $props.id();
   const ids = createIds(base);
@@ -57,7 +83,13 @@
       return variant;
     },
     get fill() {
-      return fill;
+      return fill || sizing === 'equal';
+    },
+    get orientation() {
+      return direction;
+    },
+    get sizing() {
+      return sizing;
     },
     get activation() {
       return activation;
@@ -91,7 +123,7 @@
   });
 </script>
 
-<div {...rest} class="ca-tabs {className}" data-orientation="horizontal" data-variant={variant}>
+<div {...rest} class="ca-tabs {className}" data-orientation={direction} data-variant={variant}>
   {@render children?.()}
 </div>
 
@@ -105,5 +137,8 @@
       gap: var(--ca-tabs-gap, var(--ca-space-3));
       width: 100%;
     }
+    /* Vertical: a column of tabs beside the panel. */
+    :global(.ca-tabs[data-orientation='vertical']) { flex-direction: row; align-items: flex-start; gap: var(--ca-tabs-gap, var(--ca-space-4)); }
+    :global(.ca-tabs[data-orientation='vertical'] > .ca-tabs-content) { min-width: 0; }
 }
 </style>

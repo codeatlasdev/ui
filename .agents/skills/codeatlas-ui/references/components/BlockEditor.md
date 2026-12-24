@@ -20,13 +20,14 @@ BlockEditor: edits a document of blocks (`{ id, type, ...fields }`) described by
 | `typeLabel?` | `(type: string) => string` |  | Name of a block type. Default: the built-in names, then the set's `label`, then the type. |
 | `fieldLabel?` | `(name: string, field: Field) => string` |  | Name of a field. Default: the field's `label`, the built-in names, then the field's key. |
 | `optionLabel?` | `(name: string, option: string) => string` |  | Name of an option of an `enum` field. Default: the option itself (callout tones are translated). |
+| `variables?` | `readonly Variable[]` |  | Variables every text field offers after `{{`, inserted as `{{key}}`. |
 | `class?` | `string` | `''` |  |
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'onchange' \| 'class' \| 'aria-label'>`
 
-Forwards other attributes to `<section>`.
+Forwards other attributes to its root element.
 
-Parts: `ca-block-editor` `ca-block-editor__actions` `ca-block-editor__block` `ca-block-editor__empty` `ca-block-editor__hint` `ca-block-editor__issue` `ca-block-editor__issues` `ca-block-editor__issues-title` `ca-block-editor__main` `ca-block-editor__note` `ca-block-editor__preview` `ca-block-editor__type`
+Parts: `ca-block-editor` `ca-block-editor--nested` `ca-block-editor__actions` `ca-block-editor__block` `ca-block-editor__empty` `ca-block-editor__hint` `ca-block-editor__main` `ca-block-editor__note` `ca-block-editor__preview` `ca-block-editor__type`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

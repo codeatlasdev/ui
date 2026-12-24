@@ -10,7 +10,7 @@
 </script>
 
 <Card full>
-  <LineChart
+  <LineChart label="Revenue by plan"
     series={[
       { name: 'Revenue', data: revenue },
       { name: 'Expenses', data: expenses },

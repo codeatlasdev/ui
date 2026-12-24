@@ -218,3 +218,12 @@ All take `token` (default `--ca-brand-main`), `id` and `pickable`. Install what 
   { name: "deckColor(color)", type: "(color: Rgba) => Rgba", description: "The color for a deck.gl layer: alpha in 0-255." },
   { name: "rgbaCss(color)", type: "(color: Rgba) => string", description: "An RGBA array as a CSS rgba() string." },
 ]} />
+
+## Points
+
+`pointLayer` from `@codeatlasdev/ui/map/points` draws places as pins that follow light and dark. The hovered and selected ones are bigger with a thicker edge. With `label`, MapStage shows the name under the pointer and lists the points for the keyboard (Tab into the map).
+
+```svelte
+<MapStage {styles} layers={[pointLayer({ data: venues, position: (v) => [v.lng, v.lat],
+  selected: (v) => v.id === active, label: (v) => v.name, onselect: (v) => (active = v.id) })]} />
+```

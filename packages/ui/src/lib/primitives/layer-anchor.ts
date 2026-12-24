@@ -69,7 +69,6 @@ export function anchorWithCss(node: HTMLElement, anchor: HTMLElement, o: LayerOp
 	node.style.setProperty("position-anchor", name);
 	node.style.setProperty("position-area", areaFor(side, align));
 	node.style.setProperty("inset", "auto");
-	node.style.setProperty("margin", "0");
 	node.style.setProperty(`margin-${OPPOSITE[side]}`, `${sideOffset}px`);
 	node.style.setProperty(
 		"position-try-fallbacks",
