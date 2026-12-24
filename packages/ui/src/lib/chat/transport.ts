@@ -39,18 +39,19 @@ async function* frames(body: ReadableStream<Uint8Array>): AsyncGenerator<string>
 
 async function* http(
 	url: string,
-	input: RunAgentInput,
+	input: RunAgentInput | null,
 	options: AgentChatOptions,
 	signal: AbortSignal
 ): AsyncGenerator<AgentEvent> {
+	const headers = {
+		accept: "text/event-stream",
+		...(input && { "content-type": "application/json" }),
+		...(await options.headers?.()),
+	};
 	const response = await (options.fetch ?? fetch)(url, {
-		method: "POST",
-		headers: {
-			accept: "text/event-stream",
-			"content-type": "application/json",
-			...(await options.headers?.()),
-		},
-		body: JSON.stringify(input),
+		method: input ? "POST" : "GET",
+		headers,
+		body: input ? JSON.stringify(input) : undefined,
 		signal,
 	});
 	if (!response.ok || !response.body) {
@@ -109,9 +110,12 @@ async function* observed(
 export function runEvents(
 	input: RunAgentInput,
 	options: AgentChatOptions,
-	signal: AbortSignal
+	signal: AbortSignal,
+	/** Reads a running answer again instead of starting one. */
+	replay?: string
 ): AsyncIterable<AgentEvent> {
 	const { agent } = options;
+	if (replay) return http(replay, null, options, signal);
 	if (typeof agent === "string" || agent instanceof URL)
 		return http(String(agent), input, options, signal);
 	// An `HttpAgent` keeps one AbortController: two threads need a clone each.

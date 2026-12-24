@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { ArrowDown, X } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, Pin, X } from '@lucide/svelte';
+  import { admitFiles } from '../../components/FileUpload/files.js';
+  import type { FileRejection } from '../../components/Chat/composer.js';
+  import { agentExtra } from '../../i18n/groups/agentExtra.js';
+  import { announce } from '../../utils/announce.js';
   import MessageComposer from '../../components/Chat/MessageComposer.svelte';
   import PromptSuggestions from '../../components/Chat/PromptSuggestions.svelte';
   import type { PromptSuggestion } from '../../components/Chat/chat.js';
@@ -13,7 +17,7 @@
   /** Under the log: jump to latest, follow-ups, context chips and the composer. */
   interface Props {
     chat: AgentChatController;
-    place: { following: boolean; unseen: number; toEnd: () => void };
+    place: { following: boolean; unseen: number; pastStart: boolean; toEnd: () => void; toStart: () => void };
     chips: PromptSuggestion[];
     commands: { name: string; description: string; expand: (rest: string) => string | Promise<string> }[];
     placeholder?: string;
@@ -24,6 +28,22 @@
   let { chat, place, chips, commands, placeholder, onsend, tools, footer }: Props = $props();
 
   const t = useMessages(agentChat);
+  const x = useMessages(agentExtra);
+  let refused = $state<string[]>([]);
+
+  function reject(list: FileRejection[]) {
+    const m = x().agentExtra;
+    const why = { type: m.refusedType, size: m.refusedSize, check: m.refusedType, count: m.refusedCount };
+    refused = list.map((r) => why[r.reason](r.file.name));
+  }
+  /** Files dropped on the chat, under the same limits as the composer's. */
+  export function add(list: File[]) {
+    const count = attachments?.maxFiles;
+    const { accepted, rejected } = admitFiles(list, { accept: attachments?.accept, maxSize: attachments?.maxSize, limits: count === undefined ? undefined : { count }, taken: files.length });
+    files = [...files, ...accepted];
+    reject(rejected);
+    if (refused.length) announce(refused.join(' '), 'assertive');
+  }
   let draft = $state('');
   let files = $state<File[]>([]);
   const busy = $derived(chat.status === 'submitted' || chat.status === 'streaming');
@@ -42,14 +62,23 @@
 </script>
 
 <div class="ca-agent-chat__bottom">
-  {#if !place.following && chat.turns.length}
+  {#if chat.turns.length && (!place.following || place.pastStart)}
     <span class="ca-agent-chat__jump">
+      {#if place.pastStart}
+        <Button size="sm" variant="outlined" tone="neutral" onclick={place.toStart}>
+          {#snippet leading()}<ArrowUp size={16} aria-hidden="true" />{/snippet}
+          {x().agentExtra.jumpStart}
+        </Button>
+      {/if}
+      {#if !place.following}
       <Button size="sm" variant="outlined" tone="neutral" onclick={place.toEnd}>
         {#snippet leading()}<ArrowDown size={16} aria-hidden="true" />{/snippet}
         {t().agentChat.jump}{place.unseen ? ` (${place.unseen})` : ''}
       </Button>
+      {/if}
     </span>
   {/if}
+  {#each refused as line (line)}<p class="ca-agent-chat__note">{line}</p>{/each}
   {#if chat.historyError === 'save'}<p class="ca-agent-chat__note">{t().agentChat.saveFailed}</p>{/if}
   {#if chips.length}<PromptSuggestions items={chips} onpick={pick} />{/if}
   {#if chat.contextItems.length}
@@ -57,6 +86,9 @@
       {#each chat.contextItems as item (item.id)}
         <li class="ca-agent-chat__chip">
           <span>{item.label}</span>
+          {#if item.page}
+            <button type="button" class="ca-layer-close" aria-label={x().agentExtra.pin(item.label)} onclick={() => chat.attach({ id: `pinned:${item.value}`, label: item.label, value: item.value })}><Pin size={14} aria-hidden="true" /></button>
+          {/if}
           <button type="button" class="ca-layer-close" aria-label={t().agentChat.removeContext(item.label)} onclick={() => chat.detach(item.id)}><X size={14} aria-hidden="true" /></button>
         </li>
       {/each}
@@ -70,7 +102,11 @@
     streaming={busy}
     allowSendWhileStreaming
     onstop={() => chat.stop()}
-    {onsend}
+    onsend={(text, sent) => {
+      refused = [];
+      return onsend(text, sent);
+    }}
+    onfilesrejected={reject}
     {triggers}
     attach={!!attachments}
     accept={attachments?.accept}

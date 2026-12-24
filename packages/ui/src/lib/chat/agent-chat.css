@@ -10,7 +10,7 @@
     .ca-agent-chat__title { flex: 1; min-inline-size: 0; margin: 0; overflow: hidden; font-size: var(--ca-font-size-body1); font-weight: var(--ca-font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
     .ca-agent-chat__note { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); text-align: center; }
     .ca-agent-chat__log { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
-    .ca-agent-chat__column { display: flex; flex-direction: column; gap: var(--ca-space-6); box-sizing: border-box; inline-size: 100%; max-inline-size: var(--ca-chat-width, 46rem); margin-inline: auto; padding: var(--ca-space-4) var(--ca-space-3); }
+    .ca-agent-chat__column { display: flex; flex-direction: column; gap: var(--ca-space-6); box-sizing: border-box; inline-size: 100%; max-inline-size: var(--ca-chat-width, 46rem); margin-inline: auto; padding-block: var(--ca-space-4); }
     .ca-agent-chat__turn--fresh { min-block-size: calc(var(--ca-agent-chat-log-height) - var(--ca-space-8)); }
     .ca-agent-chat__welcome, .ca-agent-chat__loading { display: flex; flex-direction: column; align-items: center; gap: var(--ca-space-4); padding-block: var(--ca-space-8); text-align: center; }
     .ca-agent-chat__greeting { margin: 0; font-size: var(--ca-font-size-h4); font-weight: var(--ca-font-weight-semibold); }
@@ -23,4 +23,17 @@
       .ca-agent-chat[data-artifact] .ca-agent-chat__side { display: none; }
       .ca-agent-chat[data-artifact] .ca-agent-chat__narrow { display: inline; }
     }
+
+  /* A turn carries the inline room, so containment never clips its focus rings. */
+  .ca-agent-chat__turn { padding-inline: var(--ca-space-3); }
+  .ca-agent-chat__welcome, .ca-agent-chat__loading { padding-inline: var(--ca-space-3); }
+  .ca-agent-chat__loading { padding-block: var(--ca-space-4); }
+  .ca-agent-chat__jump { gap: var(--ca-space-2); }
+  /* A new conversation on a wide screen: greeting, suggestions and composer together. */
+  @container (min-width: 48rem) {
+    /* The header stays at the top; the rest sits in the middle of what is left. */
+    .ca-agent-chat__main[data-empty] .ca-agent-chat__header { margin-block-end: auto; }
+    .ca-agent-chat__main[data-empty] .ca-agent-chat__bottom { margin-block-end: auto; }
+    .ca-agent-chat__main[data-empty] .ca-agent-chat__log { flex: 0 1 auto; }
+  }
 }

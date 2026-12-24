@@ -19,5 +19,6 @@ export function cardPart(part: ToolTurnPart): ToolPart {
 		input: part.input,
 		output: part.output,
 		errorText: part.errorText,
+		durationMs: (part.durationMs ?? 0) > 2000 ? part.durationMs : undefined,
 	};
 }

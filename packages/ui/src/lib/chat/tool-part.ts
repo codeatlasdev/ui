@@ -24,7 +24,8 @@ export function toolPart(
 	call: ToolCall,
 	result: Message | undefined,
 	status: TurnStatus,
-	waiting: boolean
+	waiting: boolean,
+	durationMs?: number
 ): ToolTurnPart {
 	const state: ToolState = result
 		? result.error === "denied" || result.error === "cancelled"
@@ -49,5 +50,6 @@ export function toolPart(
 		output: result && !result.error ? outputOf(result.content) : undefined,
 		errorText: result?.error,
 		state,
+		durationMs,
 	};
 }

@@ -4,6 +4,8 @@
   import { safeHref } from '../../components/Chat/chat.js';
   import Button from '../../components/Button/Button.svelte';
   import IconButton from '../../components/Button/IconButton.svelte';
+  import Lightbox from '../../components/Lightbox/Lightbox.svelte';
+  import { agentExtra } from '../../i18n/groups/agentExtra.js';
   import { agentChat } from '../../i18n/groups/agentChat.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { textOf } from '../reducer.js';
@@ -17,6 +19,8 @@
   } = $props();
 
   const t = useMessages(agentChat);
+  const x = useMessages(agentExtra);
+  let shown = $state<{ src: string; alt: string }>();
 
   const files = $derived(Array.isArray(turn.question?.content) ? (turn.question.content as ContentPart[]).filter((p) => p.type !== 'text') : []);
   const srcOf = (p: ContentPart) => {
@@ -47,7 +51,10 @@
       {#each files as file, i (i)}
         {@const src = srcOf(file)}
         <li>
-          {#if file.type === 'image' && src}<img class="ca-turn__image" {src} alt={file.metadata?.name ?? ''} />
+          {#if file.type === 'image' && src}
+            <button type="button" class="ca-turn__open" aria-label={x().agentExtra.openImage(file.metadata?.name ?? '')} onclick={() => (shown = { src, alt: file.metadata?.name ?? '' })}>
+              <img class="ca-turn__image" {src} alt="" />
+            </button>
           {:else}<FileText size={16} aria-hidden="true" /> {file.metadata?.name ?? file.type}{/if}
         </li>
       {/each}
@@ -91,3 +98,7 @@
     </div>
   {/if}
 
+
+{#if shown}
+  <Lightbox open src={shown.src} alt={shown.alt} onclose={() => (shown = undefined)} />
+{/if}

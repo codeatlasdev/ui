@@ -1,0 +1,50 @@
+---
+title: AI assistant recipe
+description: "An AI chatbot."
+group: Recipes
+order: 78
+---
+
+## AI assistant chat
+
+Use it for a chatbot, copilot or AI assistant on the AG-UI protocol. It runs with no server: `mockAgent` answers until you have an endpoint, then `agent` becomes its URL.
+
+```svelte
+<script lang="ts">
+  import { AgentChat, createAgentChat, defineChatTool, localChatHistory } from "@codeatlasdev/ui/chat";
+  import { callTool, mockAgent, say } from "@codeatlasdev/ui/chat/testing";
+
+  const refund = defineChatTool({
+    name: "refund",
+    label: { running: "Refunding", done: "Refunded" },
+    inputSchema: {
+      type: "object",
+      properties: { order: { type: "string" }, amount: { type: "number", title: "Amount" } },
+    },
+    approval: ({ order, amount }) => ({
+      summary: `Refund ${amount} on order ${order}`,
+      risk: "write",
+      editable: ["amount"],
+      fields: { amount: { currency: "USD" } },
+    }),
+    execute: ({ amount }) => ({ refunded: amount }),
+  });
+
+  const chat = createAgentChat({
+    // Your endpoint goes here: agent: "/api/agent"
+    agent: mockAgent({ refund: [callTool("refund", { order: "1042", amount: 40 }), say("Done.")], "*": [say("Hello.")] }),
+    tools: [refund],
+    history: localChatHistory("support"),
+  });
+</script>
+
+<main>
+  <AgentChat {chat} title="Support" suggestions={[{ label: "Refund an order", prompt: "Refund order 1042" }]} />
+</main>
+
+<style>
+  main { height: var(--ca-app-h, var(--ca-vh)); }
+</style>
+```
+
+A floating assistant on every screen is one component, in the root layout: `<AgentWindow {chat} label="Assistant" shortcut="mod+j" />`. Tools, views, context, files and the server contract: [Agent chat](/docs/display/agent-chat/).

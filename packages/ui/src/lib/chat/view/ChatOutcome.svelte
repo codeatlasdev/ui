@@ -7,9 +7,11 @@
   import Button from '../../components/Button/Button.svelte';
   import IconButton from '../../components/Button/IconButton.svelte';
   import { agentChat } from '../../i18n/groups/agentChat.js';
+  import { agentExtra } from '../../i18n/groups/agentExtra.js';
+  import { citeSources } from '../sources.js';
+  import UndoOffer from './UndoOffer.svelte';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { toolLabel } from '../tools.js';
-  import { useUndo } from './undo.svelte.js';
   import type { AgentChatController, ChatTurn, ToolTurnPart } from '../types.js';
 
   /** What comes after an answer: Undo, how it ended and the actions on it. */
@@ -22,24 +24,15 @@
   } = $props();
 
   const t = useMessages(agentChat);
+  const x = useMessages(agentExtra);
   const locale = useLocale();
   const find = (name: string) => chat.options.tools?.find((tool) => tool.name === name);
-  const text = $derived(turn.parts.flatMap((p) => (p.kind === 'text' ? [p.text] : [])).join('\n\n'));
+  const text = $derived(citeSources(turn.parts.flatMap((p) => (p.kind === 'text' ? [p.text] : [])).join('\n\n'), turn.sources, { link: false }));
   const editable = $derived(!!turn.question && chat.canRegenerate(turn.id));
-  const undo = useUndo(() => chat, () => calls);
   const retryAfter = $derived(turn.error?.retryAt ? Math.max(0, (turn.error.retryAt - Date.now()) / 1000) : undefined);
 </script>
 
-      {#each calls as call (call.id)}
-        {#if undo.outcome[call.id] === 'done'}
-          <p class="ca-turn__note">{t().agentChat.undone}</p>
-        {:else if undo.open(call.id)}
-          <p class="ca-turn__note">
-            <Button size="sm" variant="outlined" tone="neutral" onclick={() => undo.run(call.id)}>{t().agentChat.undo}: {toolLabel(find(call.name), call.name, true)}</Button>
-            {#if undo.outcome[call.id] === 'failed'}<span role="alert">{t().agentChat.undoFailed}</span>{/if}
-          </p>
-        {/if}
-      {/each}
+      <UndoOffer {chat} {calls} />
 
       {#if turn.status === 'stopped'}
         <p class="ca-turn__note">{t().agentChat.stopped}</p>
@@ -47,7 +40,7 @@
       {#if turn.status === 'failed' && turn.error}
         <ChatError
           code={turn.error.code}
-          message={turn.error.message}
+          message={turn.error.status === 413 ? x().agentExtra.tooLarge : turn.error.message}
           id="{turn.id}-{turn.error.code}"
           onretry={last ? () => chat.retry() : undefined}
           {retryAfter}
@@ -66,7 +59,7 @@
             </span>
           {/if}
           {#if text && turn.status !== 'waiting'}
-            <MessageFeedback value={turn.rating ?? null} copy={text} onchange={(value) => chat.rate(turn.id, value)} />
+            <MessageFeedback value={turn.rating ?? null} copy={text} reasons={x().agentExtra.reasons} onchange={(value) => chat.rate(turn.id, value)} onreason={(reason) => chat.rate(turn.id, 'down', reason)} />
           {/if}
           {#if editable && turn.status === 'done'}
             <IconButton size="sm" variant="ghost" tone="neutral" aria-label={t().agentChat.regenerate} onclick={() => chat.regenerate(turn.id)}><RotateCcw size={14} /></IconButton>

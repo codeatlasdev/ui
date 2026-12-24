@@ -1,3 +1,8 @@
+<script lang="ts" module>
+  /** Only one answer popover at a time. */
+  let closeOpen: (() => void) | undefined;
+</script>
+
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { Sparkles } from '@lucide/svelte';
@@ -31,11 +36,35 @@
   let thread = $state<string>();
   const turns = $derived(thread ? chat.turnsOf(thread) : []);
 
+  let anchor = $state<HTMLElement>();
+  const close = () => {
+    open = false;
+    toggled(false);
+  };
+  // The element asked about is marked until its answer starts, 90 s at most.
+  let marked = $state(false);
+  $effect(() => {
+    if (turns.some((turn) => turn.parts.length || turn.status === 'failed')) marked = false;
+  });
+  $effect(() => {
+    const target = anchor?.closest<HTMLElement>('[data-ca-context]');
+    if (!marked || !target) return;
+    target.setAttribute('data-ca-asking', '');
+    const timer = setTimeout(() => (marked = false), 90_000);
+    return () => {
+      clearTimeout(timer);
+      target.removeAttribute('data-ca-asking');
+    };
+  });
+
   function toggled(next: boolean) {
     if (!next) {
+      marked = false;
       if (thread) chat.stopThread(thread);
       return;
     }
+    if (closeOpen !== close) closeOpen?.();
+    closeOpen = close;
     const input = { text: prompt, context: context ? [context] : [] };
     if (chat.status === 'submitted' || chat.status === 'streaming') {
       chat.send(input);
@@ -44,7 +73,10 @@
       return;
     }
     // Asking the same thing again shows the answer already there.
-    if (!thread || !turns.some((turn) => turn.status === 'done' && turn.question?.content === prompt)) thread = chat.ask(input);
+    if (!thread || !turns.some((turn) => turn.status === 'done' && turn.question?.content === prompt)) {
+      thread = chat.ask(input);
+      marked = true;
+    }
   }
 
   async function expand() {
@@ -55,6 +87,7 @@
   }
 </script>
 
+<span bind:this={anchor} class="ca-ask-agent-anchor">
 <Popover bind:open onOpenChange={toggled} mobile="sheet" title={name} label={name}>
   {#snippet triggerChild(props)}
     <Button {...props} size="sm" variant="ghost" tone="neutral">
@@ -73,10 +106,13 @@
     </div>
   {/snippet}
 </Popover>
+</span>
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    .ca-ask-agent-anchor { display: contents; }
+    :global([data-ca-asking]) { outline: var(--ca-border-width-strong) dashed var(--ca-brand-main); outline-offset: var(--ca-space-0-5); }
     .ca-ask-agent {
       display: flex;
       flex-direction: column;

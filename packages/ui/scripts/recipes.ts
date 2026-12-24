@@ -26,6 +26,7 @@ export const RECIPE_PAGES: readonly string[] = [
 	"getting-started/invite-page-recipe",
 	"getting-started/spa-recipe",
 	"getting-started/team-chat-recipe",
+	"getting-started/agent-chat-recipe",
 	"getting-started/community-app-shell-recipe",
 ];
 

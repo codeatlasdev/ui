@@ -3,6 +3,7 @@ import type { AgentChatController, ChatSnapshot } from "../types.js";
 import { activeThread, newId, plain, type Runtime } from "./context.js";
 import { turnsFor } from "./pending.js";
 import { load, refreshList, settleRestored } from "./persist.js";
+import { forget, remember } from "./remember.js";
 import { sendTo, stopThread } from "./send.js";
 
 type Methods =
@@ -41,11 +42,13 @@ export function threadMethods(rt: Runtime): Pick<AgentChatController, Methods> {
 			const t = activeThread(rt);
 			if (!t.messages.length && !t.busy) return;
 			rt.ui.activeId = fresh().id;
+			forget(rt);
 		},
 		async openThread(id) {
 			rt.ui.artifact = null;
 			const t = rt.threads.get(id) ?? rt.blank(id);
 			rt.ui.activeId = id;
+			remember(rt, t);
 			if (!t.loaded && !t.loading) await load(rt, t);
 		},
 		async loadEarlier() {
@@ -63,14 +66,17 @@ export function threadMethods(rt: Runtime): Pick<AgentChatController, Methods> {
 			rt.controllers.delete(id);
 			clearTimeout(rt.timers.get(t?.id ?? id));
 			await rt.options.history?.remove?.(id);
-			if (id === rt.ui.activeId) rt.ui.activeId = fresh().id;
+			if (id === rt.ui.activeId) {
+				rt.ui.activeId = fresh().id;
+				forget(rt);
+			}
 			rt.threads.delete(id);
 			await refreshList(rt);
 		},
 		restore(snapshot: ChatSnapshot) {
 			const t = rt.blank(snapshot.threadId);
 			Object.assign(t, plain(snapshot), { loaded: true });
-			settleRestored(t);
+			settleRestored(rt, t);
 			rt.ui.activeId = t.id;
 		},
 	};

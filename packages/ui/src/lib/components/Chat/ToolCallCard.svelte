@@ -39,6 +39,8 @@
     result?: Snippet;
     /** Shown while the call waits for approval: an `ApprovalCard`. */
     approval?: Snippet;
+    /** `line`: a quiet line of a trace, with no box. @default 'card' */
+    variant?: 'card' | 'line';
     class?: string;
   }
   let {
@@ -49,6 +51,7 @@
     open = $bindable(false),
     result,
     approval,
+    variant = 'card',
     class: className = '',
     ...rest
   }: Props = $props();
@@ -71,7 +74,7 @@
   const Icon = $derived(TOOL_ICONS[phase]);
 </script>
 
-<div {...rest} class="ca-toolcall ca-toolcall--{phase} {className}" role="group" aria-label={t().aiChat.toolCall.changed(name, stateName)} data-state={phase}>
+<div {...rest} class={['ca-toolcall', `ca-toolcall--${phase}`, className, { 'ca-toolcall--line': variant === 'line' }]} role="group" aria-label={t().aiChat.toolCall.changed(name, stateName)} data-state={phase}>
   <div class="ca-toolcall__head">
     <span class="ca-toolcall__icon" aria-hidden="true">
       <span class={phase === 'running' ? 'ca-toolcall__spin' : 'ca-toolcall__still'}><Icon size={16} stroke-width={2} /></span>
@@ -120,11 +123,14 @@
       gap: var(--ca-space-2);
       padding: var(--ca-space-2-5) var(--ca-space-3);
       border: var(--ca-border-width) solid var(--ca-outline-subtle);
-      border-inline-start: calc(var(--ca-border-width-strong) * 1.5) solid var(--ca-toolcall-accent);
       border-radius: var(--ca-radius-md);
       font-size: var(--ca-font-size-body2);
       color: var(--ca-text-primary);
     }
+    /* One line of a trace: status is the icon and the word. */
+    .ca-toolcall--line { gap: var(--ca-space-1); padding: 0; border: 0; border-radius: 0; }
+    .ca-toolcall--line .ca-toolcall__label { font-weight: var(--ca-font-weight-regular); }
+    .ca-toolcall--line .ca-toolcall__tech { display: none; }
     .ca-toolcall--running { --ca-toolcall-accent: var(--ca-semantic-info); }
     .ca-toolcall--awaiting_approval { --ca-toolcall-accent: var(--ca-semantic-warning); }
     .ca-toolcall--done { --ca-toolcall-accent: var(--ca-semantic-success); }

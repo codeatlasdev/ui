@@ -7,10 +7,10 @@
   import { floatingWindow } from '../../i18n/groups/floatingWindow.js';
   import { isTypingTarget } from '../../primitives/typing.js';
   import { chain } from '../../utils/chain.js';
-  import { arrowRect, clampRect, defaultRect, type DockZone, type FloatingRect, resizeRect, zoneAt, zoneRect } from './rect.js';
-  import { follow } from './pointer.js';
+  import { arrowRect, clampRect, defaultRect, type DockZone, type FloatingRect, zoneAt, zoneRect } from './rect.js';
+  import { follow, resizeFrom } from './pointer.js';
   import { expand } from './expanded.js';
-  import { asSheet, columnRect, dockColumn, isSheet, reserve } from './dock.js';
+  import { asSheet, columnRect, dockColumn, isSheet, onControl, reserve, swipeDown } from './dock.js';
   import WindowControls from './WindowControls.svelte';
   import './floating-window.css';
   const t = useMessages(floatingWindow);
@@ -112,7 +112,8 @@
   $effect(() => (mounted && open && column ? reserve(column, box.width) : undefined));
 
   function drag(e: PointerEvent) {
-    if (sheet || mode === 'expanded' || e.button > 0 || (e.target as Element).closest('button, a, input, select, textarea')) return;
+    if (mode === 'expanded' || e.button > 0 || onControl(e)) return;
+    if (sheet) return swipeDown(e, dialog, close);
     const from = box;
     const height = floating.height;
     docked = null;
@@ -135,16 +136,8 @@
     );
   }
 
-  function resize(e: PointerEvent, edge: DockZone) {
-    if (e.button > 0) return;
-    const from = box;
-    let next: FloatingRect | null = null;
-    follow(
-      e,
-      (dx, dy) => change((next = resizeRect(from, edge, dx, dy, screen, min)), false),
-      () => next && change(next, true)
-    );
-  }
+  const maximize = (e: MouseEvent) => !sheet && !onControl(e) && (mode = mode === 'expanded' ? 'window' : 'expanded');
+  const resize = (e: PointerEvent, edge: DockZone) => resizeFrom(e, edge, box, screen, min, change);
 
   function key(e: KeyboardEvent) {
     if (!e.altKey || e.ctrlKey || e.metaKey || sheet || column || mode === 'expanded' || isTypingTarget(e.target)) return;
@@ -180,7 +173,8 @@
     onkeydown={chain(onkeydown, key)}
   >
     <!-- Pointer-only drag surface; the keyboard moves the window with Alt+arrows. -->
-    <div role="presentation" class="ca-floating__header" onpointerdown={drag}>
+    <div role="presentation" class="ca-floating__header" onpointerdown={drag} ondblclick={(e) => maximize(e)}>
+      {#if sheet}<span class="ca-floating__grab" aria-hidden="true"></span>{/if}
       <h2 id="{uid}-title" class="ca-floating__title">{title}</h2>
       <span id="{uid}-keys" class="ca-sr-only">{t().floatingWindow.keys}</span>
       {#if actions}{@render actions()}{/if}

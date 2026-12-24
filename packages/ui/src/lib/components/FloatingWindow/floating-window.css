@@ -58,7 +58,18 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
   .ca-floating[data-mode="sheet"] .ca-floating__header {
+    position: relative;
     cursor: auto;
+  }
+  .ca-floating__grab {
+    position: absolute;
+    top: var(--ca-space-1);
+    left: 50%;
+    width: var(--ca-space-8);
+    height: var(--ca-space-1);
+    translate: -50% 0;
+    border-radius: var(--ca-radius-pill);
+    background: var(--ca-outline-default);
   }
 
   .ca-floating__header {

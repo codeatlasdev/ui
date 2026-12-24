@@ -1,9 +1,26 @@
 // Pure: one event into the messages and the run record.
 import { applyMessageEvent, type Chunks } from "./apply-messages.js";
 import { failureFrom, type RunTarget } from "./reducer.js";
-import type { AgentEvent, RunRecord } from "./types.js";
+import type { AgentEvent, RunRecord, TurnSourceItem } from "./types.js";
 
 export type { Chunks };
+
+const isSource = (item: unknown): item is TurnSourceItem =>
+	typeof (item as TurnSourceItem | null)?.title === "string";
+
+/** When a tool call or a thought started and ended. */
+function track(run: RunRecord, event: AgentEvent) {
+	const start = event.type === "TOOL_CALL_START" || event.type === "REASONING_MESSAGE_START";
+	const id: unknown = event.toolCallId ?? event.messageId;
+	if (typeof id !== "string") return;
+	run.times ??= {};
+	if (start) run.times[id] = { at: Date.now() };
+	else if (event.type === "TOOL_CALL_RESULT" || event.type === "REASONING_MESSAGE_END") {
+		const id2: string = event.type === "TOOL_CALL_RESULT" ? event.toolCallId : id;
+		const time = Object.hasOwn(run.times, id2) ? run.times[id2] : undefined;
+		if (time) time.ms = Date.now() - time.at;
+	}
+}
 
 /** Applies one event. Returns `true` once it ended the run (`RUN_FINISHED` or `RUN_ERROR`). */
 export function applyEvent(
@@ -13,7 +30,15 @@ export function applyEvent(
 	chunks: Chunks = {}
 ): boolean {
 	run.received = true;
+	track(run, event);
 	switch (event.type) {
+		case "CUSTOM":
+			if (event.name === "sources" && Array.isArray(event.value)) {
+				// Two statements: `??=` would hand back the raw array, not the reactive one.
+				run.sources ??= [];
+				run.sources.push(...event.value.filter(isSource));
+			}
+			break;
 		case "STEP_STARTED":
 			run.steps.push({ name: event.stepName, done: false });
 			break;

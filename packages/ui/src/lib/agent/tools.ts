@@ -9,7 +9,8 @@ export interface AgentTool {
 	name: string;
 	description?: string;
 	inputSchema?: unknown;
-	execute?: (input: never, client?: unknown) => unknown;
+	/** Method syntax on purpose: a tool with a typed second argument (`defineChatTool`) is accepted too. */
+	execute?(input: never, client?: unknown): unknown;
 	annotations?: unknown;
 }
 

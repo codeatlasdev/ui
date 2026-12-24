@@ -6,6 +6,8 @@
 	"./calendar": 26186,
 	"./chat": 103980,
 	"./chat/testing": 1431,
+	"./chat: createAgentChat only": 12052,
+	"./chat: closed AgentWindow": 4067,
 	"./commerce": 10172,
 	"./consent": 14673,
 	"./content": 74260,

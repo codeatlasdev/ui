@@ -50,6 +50,10 @@ export interface AgentChatController {
 	canUndo(toolCallId: string): number | undefined;
 	undo(toolCallId: string): Promise<void>;
 	unqueue(id: string): void;
+	/** Sends a waiting message now (after Stop or a failure). */
+	sendQueued(id: string): void;
+	/** 0 to 1 while files of the newest message are uploading. */
+	readonly uploading: number | null;
 	setState(next: unknown): void;
 	rate(turnId: string, value: Feedback | null, reason?: string): void;
 	/** Asks in a new thread without leaving the open one. Returns its id, for `turnsOf`. */

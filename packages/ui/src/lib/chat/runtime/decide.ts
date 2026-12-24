@@ -29,8 +29,12 @@ function refused(rt: Runtime, t: Thread, target: PendingDecision, decision: Deci
 	return !("then" in checked) && "error" in checked;
 }
 
-export function decide(rt: Runtime, id: string, decision: Decision): boolean {
-	const t = activeThread(rt);
+export function decide(
+	rt: Runtime,
+	id: string,
+	decision: Decision,
+	t: Thread = activeThread(rt)
+): boolean {
 	const open = pendingOf(rt, t);
 	const target = open.find((p) => p.id === id);
 	const run = lastRun(t);

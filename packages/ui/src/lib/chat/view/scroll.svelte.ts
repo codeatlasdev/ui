@@ -1,7 +1,7 @@
 // The reader's place: the log follows the end only while they are there. Call at component init.
 import { tick, untrack } from "svelte";
 import type { AgentChatController } from "../types.js";
-import { atEnd, keepLine } from "./log-position.js";
+import { answerStart, atEnd, keepLine, onResize, placeMemory } from "./log-position.js";
 
 export function useReadingPlace(
 	chat: () => AgentChatController,
@@ -10,9 +10,9 @@ export function useReadingPlace(
 ) {
 	let following = $state(true);
 	let unseen = $state(0);
-	const places = new Map<string, number>();
-	/** Where the last `toEnd` left the log: that scroll is not the reader's. */
-	let own = -1;
+	let start = $state.raw<HTMLElement>();
+	const places = placeMemory();
+	let own = -1; // Where `toEnd` left the log: that scroll is not the reader's.
 	let shown: string | undefined;
 	let count = 0;
 
@@ -23,14 +23,9 @@ export function useReadingPlace(
 		own = el.scrollTop;
 		following = true;
 		unseen = 0;
+		start = answerStart(el);
 	}
-	$effect(() => {
-		const node = content();
-		if (!node || typeof ResizeObserver === "undefined") return;
-		const observer = new ResizeObserver(() => following && untrack(toEnd));
-		observer.observe(node);
-		return () => observer.disconnect();
-	});
+	$effect(() => onResize([content(), log()], () => following && untrack(toEnd)));
 	$effect(() => {
 		const id = chat().threadId;
 		const el = log();
@@ -39,18 +34,14 @@ export function useReadingPlace(
 		void untrack(async () => {
 			unseen = 0;
 			await tick();
-			const place = places.get(id);
-			if (place === undefined) return toEnd();
-			el.scrollTop = place;
+			if (!places.restore(id, el)) return toEnd();
 			following = atEnd(el);
 		});
 	});
 	$effect(() => {
 		const next = chat().turns.length;
-		untrack(() => {
-			if (next > count && !following) unseen += next - count;
-			count = next;
-		});
+		untrack(() => (unseen += next > count && !following ? next - count : 0));
+		count = next;
 	});
 
 	return {
@@ -60,21 +51,25 @@ export function useReadingPlace(
 		get unseen() {
 			return unseen;
 		},
-		toEnd,
-		follow() {
-			following = true;
-			void tick().then(toEnd);
+		get pastStart() {
+			return !!start;
 		},
+		toEnd,
+		toStart: () => ((following = false), start?.scrollIntoView({ block: "start" })),
+		follow: () => ((following = true), void tick().then(toEnd)),
 		onscroll() {
 			const el = log();
 			if (!el) return;
-			places.set(chat().threadId, el.scrollTop);
+			start = answerStart(el);
 			if (Math.abs(el.scrollTop - own) < 1) return;
-			if ((following = atEnd(el))) unseen = 0;
+			if ((following = atEnd(el))) {
+				unseen = 0;
+				places.forget(chat().threadId);
+				return;
+			}
+			places.keep(chat().threadId, el);
 		},
-		earlier() {
-			following = false;
-			return keepLine(log(), () => chat().loadEarlier());
-		},
+		earlier: () => ((following = false), keepLine(log(), () => chat().loadEarlier())),
+		above: (show: () => void) => ((following = false), keepLine(log(), async () => show())),
 	};
 }

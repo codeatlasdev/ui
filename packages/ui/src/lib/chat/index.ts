@@ -10,6 +10,7 @@ export { default as AgentWindow } from "./AgentWindow.svelte";
 export { default as AskAgent } from "./AskAgent.svelte";
 export { default as ChatTrace } from "./ChatTrace.svelte";
 export { default as ChatTurnView } from "./ChatTurn.svelte";
+export { type AgentRequest, askContext, openAgent } from "./ask.js";
 export { createAgentChat } from "./chat.svelte.js";
 export { type LocalChatHistory, localChatHistory } from "./history.js";
 export { failureFrom } from "./reducer.js";

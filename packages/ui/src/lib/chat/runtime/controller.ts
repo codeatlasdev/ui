@@ -6,13 +6,15 @@ import { decide, undo } from "./decide.js";
 import { retryThread } from "./drive.js";
 import { statusOf } from "./pending.js";
 import { save } from "./persist.js";
+import { sendQueued } from "./queue.js";
 import { sendTo, stopThread } from "./send.js";
 import { threadMethods } from "./threads.js";
-import { canRegenerate, edit, regenerate, setVersion } from "./versions.js";
+import { edit, idle, regenerate, setVersion } from "./versions.js";
 
 export interface Views {
 	turns(): ChatTurn[];
 	pending(): PendingDecision[];
+	repeatable(): Set<string>;
 }
 
 function reads(rt: Runtime, views: Views) {
@@ -34,6 +36,9 @@ function reads(rt: Runtime, views: Views) {
 		},
 		get pending() {
 			return views.pending();
+		},
+		get uploading() {
+			return t().uploading;
 		},
 		get queued() {
 			return t().queued.map(({ id, text }) => ({ id, text }));
@@ -68,16 +73,17 @@ function reads(rt: Runtime, views: Views) {
 	};
 }
 
-function actions(rt: Runtime) {
+function actions(rt: Runtime, views: Views) {
 	const t = () => activeThread(rt);
 	return {
 		send: (input) => sendTo(rt, t(), input),
 		stop: () => stopThread(rt, t()),
 		retry: () => retryThread(rt, t()),
-		canRegenerate: (id) => canRegenerate(rt, id),
+		canRegenerate: (id) => views.repeatable().has(id) && idle(t()),
 		regenerate: (id) => regenerate(rt, id),
 		edit: (id, text) => edit(rt, id, text),
-		setVersion: (id, n) => setVersion(rt, id, n),
+		setVersion: (id, n) => void setVersion(rt, id, n),
+		sendQueued: (id) => sendQueued(rt, t(), id),
 		decide: (id, decision) => decide(rt, id, decision),
 		undo: (id) => undo(rt, id),
 		canUndo(toolCallId) {
@@ -136,7 +142,7 @@ function actions(rt: Runtime) {
 export function controller(rt: Runtime, views: Views): AgentChatController {
 	// `defineProperties` keeps the getters live; a spread would read them once.
 	return Object.defineProperties(
-		{ ...actions(rt), ...threadMethods(rt) },
+		{ ...actions(rt, views), ...threadMethods(rt) },
 		Object.getOwnPropertyDescriptors(reads(rt, views))
 	) as unknown as AgentChatController;
 }

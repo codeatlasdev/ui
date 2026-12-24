@@ -5,6 +5,7 @@ import type { SendInput } from "../types.js";
 import { lastRun, newId, plain, type Queued, type Runtime, type Thread } from "./context.js";
 import { begin } from "./drive.js";
 import { save } from "./persist.js";
+import { offline } from "./queue.js";
 
 /** The same question ignoring case, accents, punctuation and spacing. */
 const fold = (text: string) =>
@@ -33,8 +34,8 @@ export function sendTo(rt: Runtime, t: Thread, input: SendInput): boolean {
 	if (!text && !files.length) return false;
 	const context = given.context ?? plain(rt.contextItems());
 	const item: Queued = { id: newId(), text, files, context };
-	if (t.busy) {
-		const running = textOf(t.messages.findLast((m) => m.role === "user"));
+	if (t.busy || offline()) {
+		const running = t.busy ? textOf(t.messages.findLast((m) => m.role === "user")) : "";
 		const same = [running, ...t.queued.map((q) => q.text)].some((q) => fold(q) === fold(text));
 		if (!files.length && same) return false;
 		t.queued.push(item);

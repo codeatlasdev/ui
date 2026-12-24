@@ -2,7 +2,6 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import ToolCallCard from '../components/Chat/ToolCallCard.svelte';
-  import Markdown from '../markdown/Markdown.svelte';
   import { agentChat } from '../i18n/groups/agentChat.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import ChatApproval from './ChatApproval.svelte';
@@ -13,7 +12,11 @@
   import './chat-turn.css';
   import ChatOutcome from './view/ChatOutcome.svelte';
   import ChatQuestion from './view/ChatQuestion.svelte';
+  import ChatQueued from './view/ChatQueued.svelte';
   import ChatWait from './view/ChatWait.svelte';
+  import AnswerText from './view/AnswerText.svelte';
+  import TurnSources from './view/TurnSources.svelte';
+  import { tick } from 'svelte';
   import type { AgentChatController, ChatTurn, ToolTurnPart, TurnPart } from './types.js';
 
   /**
@@ -48,10 +51,19 @@
   const calls = $derived(flat(turn.parts).filter((p): p is ToolTurnPart => p.kind === 'tool'));
   const hasView = (p: TurnPart) => p.kind === 'tool' && !!find(p.name)?.view;
   const traced = $derived(turn.parts.filter((p) => !hasView(p)));
-  const body = $derived(turn.parts.filter((p) => p.kind === 'text' || p.kind === 'activity' || hasView(p)));
+  const body = $derived(turn.parts.filter((p) => p.kind === 'text' || (p.kind === 'activity' && p.activityType !== 'sources') || hasView(p)));
   const pending = $derived(chat.pending.filter((p) => (p.toolCallId ? calls.some((c) => c.id === p.toolCallId) : last)));
   const thinking = $derived(running && !turn.parts.length && !turn.steps.length);
 
+  const idPrefix = $derived(`src-${turn.id}`);
+  let allSources = $state(false);
+  /** A chip beyond the third row opens the whole list, then goes to its row. */
+  async function cite(n: number) {
+    if (n <= 3 || allSources) return;
+    allSources = true;
+    await tick();
+    document.getElementById(`${idPrefix}-source-${n}`)?.scrollIntoView({ block: 'nearest' });
+  }
   const open = (artifact: Parameters<AgentChatController['openArtifact']>[0]) => chat.openArtifact(artifact);
 </script>
 
@@ -59,7 +71,7 @@
   {#if traced.length || turn.steps.length}<ChatTrace {turn} parts={traced} live={running} {tools} />{/if}
   {#each body as part, i (part.id)}
     {#if part.kind === 'text'}
-      <Markdown class="ca-turn__text" source={part.text} size="compact" headingStart={3} streaming={running && i === body.length - 1} />
+      <AnswerText text={part.text} live={running && i === body.length - 1} sources={turn.sources} {idPrefix} oncite={cite} />
     {:else if part.kind === 'activity'}
       {@const View = chat.options.activities && Object.hasOwn(chat.options.activities, part.activityType) ? chat.options.activities[part.activityType] : undefined}
       {#if View}<View content={part.content} />{/if}
@@ -73,6 +85,7 @@
       {/if}
     {/if}
   {/each}
+  {#if turn.sources && !running}<TurnSources {chat} sources={turn.sources} {idPrefix} bind:all={allSources} />{/if}
   {#each pending as request (request.id)}
     <ChatApproval {chat} {request} {restoreFocus} />
   {/each}
@@ -83,12 +96,12 @@
   <ChatQuestion {chat} {turn} custom={ask} />
 
   {#if turn.status === 'queued'}
-    <p class="ca-turn__note">{t().agentChat.queued} <button type="button" class="ca-turn__remove ca-x-bare-button" onclick={() => chat.unqueue(turn.id)}>{t().agentChat.remove}</button></p>
+    <ChatQueued {chat} id={turn.id} />
   {:else}
     <div class="ca-turn__answer">
       {#if reply}{@render reply(turn, answerBody)}{:else}{@render answerBody()}{/if}
 
-      {#if thinking}<ChatWait since={turn.startedAt} />{/if}
+      {#if thinking || (running && last && chat.uploading !== null)}<ChatWait since={turn.startedAt} uploading={chat.uploading} />{/if}
       <ChatOutcome {chat} {turn} {calls} {last} {actions} />
     </div>
   {/if}

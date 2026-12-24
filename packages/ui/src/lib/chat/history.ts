@@ -47,6 +47,7 @@ export function localChatHistory(key: string, { max = 100 } = {}): LocalChatHist
 		(await done((await store("readonly")).get(id))) as Row | undefined;
 
 	return {
+		key,
 		async list(query) {
 			const q = foldText(query?.trim() ?? "");
 			return (await rows())

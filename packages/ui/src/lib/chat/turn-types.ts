@@ -7,6 +7,8 @@ export type ChatErrorCode = "run_in_progress" | "rate_limited" | "network" | "ti
 export interface ChatFailure {
 	code: ChatErrorCode;
 	message?: string;
+	/** HTTP status, when the server answered with one. */
+	status?: number;
 	/** Epoch ms of the automatic retry. */
 	retryAt?: number;
 }
@@ -32,9 +34,22 @@ export interface RunRecord {
 	/** Frontend calls this run left to the app. */
 	pending?: string[];
 	context?: Context[];
+	/** Length of `messages` when the run began: a replay cuts back to it. */
+	from?: number;
+	/** When each tool call and thought of a live run started, and how long it took. */
+	times?: Record<string, { at: number; ms?: number }>;
+	/** Sources the agent named (a `CUSTOM` event `sources`). */
+	sources?: TurnSourceItem[];
 	/** The answers this run carried: a retry sends them again. */
 	resume?: ResumeEntry[];
 	error?: ChatFailure;
+}
+
+/** Something a turn read and can cite. `key` is what a `[#key]` marker names. */
+export interface TurnSourceItem {
+	title: string;
+	url?: string;
+	key?: string;
 }
 
 export type ToolState =
@@ -56,11 +71,13 @@ export interface ToolTurnPart {
 	output?: unknown;
 	errorText?: string;
 	state: ToolState;
+	/** Time it took, on a live run only. */
+	durationMs?: number;
 }
 
 export type TurnPart =
 	| { kind: "text"; id: string; text: string }
-	| { kind: "reasoning"; id: string; text: string }
+	| { kind: "reasoning"; id: string; text: string; durationMs?: number }
 	| ToolTurnPart
 	| { kind: "activity"; id: string; activityType: string; content: Record<string, unknown> }
 	| {
@@ -82,6 +99,8 @@ export interface ChatTurn {
 	startedAt?: number;
 	durationMs?: number;
 	error?: ChatFailure;
+	/** What the turn read, once each, in order: the numbers of its citation markers. */
+	sources?: TurnSourceItem[];
 	versions?: { current: number; total: number };
 	rating?: Feedback | null;
 }

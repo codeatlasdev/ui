@@ -547,7 +547,7 @@
       max-block-size: var(--ca-composer-max-h);
       margin: 0;
       padding-block: calc((var(--ca-touch-target) - 1lh) / 2);
-      padding-inline: var(--ca-space-3);
+      padding-inline: var(--ca-space-4);
       border: 0;
       border-radius: calc(var(--ca-touch-target) / 2);
       background: var(--ca-surface-raised);

@@ -7,6 +7,7 @@
   import ToolCallCard from '../components/Chat/ToolCallCard.svelte';
   import { toolDuration } from '../components/Chat/tool-phase.svelte.js';
   import { agentChat } from '../i18n/groups/agentChat.js';
+  import { agentExtra } from '../i18n/groups/agentExtra.js';
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
   import { toolLabel } from './tools.js';
   import { cardPart } from './view.js';
@@ -37,6 +38,7 @@
   let { turn, live = false, open = $bindable(false), tools = [], parts: given, step, class: className = '', ...rest }: Props = $props();
 
   const t = useMessages(agentChat);
+  const x = useMessages(agentExtra);
   const locale = useLocale();
   const uid = $props.id();
 
@@ -61,12 +63,18 @@
     const agent = all.findLast((p) => p.kind === 'subagent' && p.status === 'running');
     return agent?.kind === 'subagent' ? t().agentChat.subagent(agent.name) : undefined;
   });
+  function thought() {
+    const ms = all.reduce((sum, p) => sum + (p.kind === 'reasoning' ? (p.durationMs ?? 0) : 0), 0);
+    if (!all.some((p) => p.kind === 'reasoning')) return '';
+    return ms > 1000 ? x().agentExtra.thought(toolDuration(ms, locale())) : t().agentChat.thought;
+  }
   const summary = $derived(
     running
       ? t().agentChat.working(running)
       : [
-          all.some((p) => p.kind === 'reasoning') ? t().agentChat.thought : '',
+          thought(),
           t().agentChat.steps(all.filter((p) => p.kind !== 'reasoning').length + turn.steps.length),
+          turn.sources?.length ? x().agentExtra.consulted(turn.sources.length) : '',
           // Stored turns and quick ones show no time.
           !live && (turn.durationMs ?? 0) > 1000 ? toolDuration(turn.durationMs as number, locale()) : '',
         ].filter(Boolean).join(' · ')
@@ -82,9 +90,9 @@
     {#if step}
       {@render step(part)}
     {:else if part.kind === 'reasoning'}
-      <Reasoning streaming={live && part === parts.at(-1)}><p class="ca-trace__reasoning">{part.text}</p></Reasoning>
+      <Reasoning streaming={live && part === parts.at(-1)} durationMs={(part.durationMs ?? 0) > 1000 ? part.durationMs : undefined}><p class="ca-trace__reasoning">{part.text}</p></Reasoning>
     {:else if part.kind === 'tool'}
-      <ToolCallCard part={cardPart(part)} label={toolLabel(find(part.name), part.name, part.state === 'done')} timeoutMs={0} />
+      <ToolCallCard variant="line" part={cardPart(part)} label={toolLabel(find(part.name), part.name, part.state === 'done')} timeoutMs={0} />
     {:else if part.kind === 'subagent'}
       <div class="ca-trace__agent" role="group" aria-label={t().agentChat.subagent(part.name)}>
         <p class="ca-trace__agent-name">{t().agentChat.subagent(part.name)}</p>
@@ -146,8 +154,8 @@
     .ca-trace__steps[hidden] { display: none; }
     .ca-trace__agent { display: flex; flex-direction: column; gap: var(--ca-space-2); padding-inline-start: var(--ca-space-3); border-inline-start: var(--ca-border-width) solid var(--ca-outline-default); }
     .ca-trace__agent-name { margin: 0; font-weight: var(--ca-font-weight-semibold); }
-    /* People read labels, not identifiers. */
-    .ca-trace :global(.ca-toolcall__tech) { display: none; }
+    /* The thought reads like the steps around it. */
+    .ca-trace .ca-trace__steps :global(.ca-reasoning .ca-collapsible__trigger) { font-size: inherit; font-weight: var(--ca-font-weight-regular); }
     .ca-trace__reasoning { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ca-text-secondary); }
 }
 </style>

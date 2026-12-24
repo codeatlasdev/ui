@@ -82,6 +82,10 @@ export function toTurns(source: TurnSource): ChatTurn[] {
 		groups.set(id, parts);
 		return parts;
 	};
+	const took = (id: string) => {
+		const record = records.find((r) => r.times && Object.hasOwn(r.times, id));
+		return record?.times?.[id]?.ms;
+	};
 	for (let at = 0; at < messages.length; at++) {
 		const m = messages[at] as Message;
 		if (m.role === "user") {
@@ -92,7 +96,8 @@ export function toTurns(source: TurnSource): ChatTurn[] {
 		if (!turn) begin(null, at);
 		const parts = group(m.subagentRunId);
 		if (m.role === "reasoning") {
-			if (m.content) parts.push({ kind: "reasoning", id: m.id, text: m.content });
+			if (m.content)
+				parts.push({ kind: "reasoning", id: m.id, text: m.content, durationMs: took(m.id) });
 		} else if (m.role === "activity") {
 			parts.push({
 				kind: "activity",
@@ -105,7 +110,13 @@ export function toTurns(source: TurnSource): ChatTurn[] {
 			if (text) parts.push({ kind: "text", id: m.id, text });
 			for (const call of m.toolCalls ?? [])
 				parts.push(
-					toolPart(call, results.get(call.id), (turn as ChatTurn).status, waiting.has(call.id))
+					toolPart(
+						call,
+						results.get(call.id),
+						(turn as ChatTurn).status,
+						waiting.has(call.id),
+						took(call.id)
+					)
 				);
 		}
 	}

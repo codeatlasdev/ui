@@ -31,6 +31,9 @@ export interface Thread {
 	ratings: NonNullable<ChatSnapshot["ratings"]>;
 	undoable: NonNullable<ChatSnapshot["undoable"]>;
 	busy: boolean;
+	/** Files of a question not sent yet: kept until the upload worked. */
+	files: Record<string, File[]>;
+	uploading: number | null;
 	loading: boolean;
 	loaded: boolean;
 	historyError: "load" | "save" | null;
@@ -45,7 +48,8 @@ export interface Runtime {
 	timers: Map<string, ReturnType<typeof setTimeout>>;
 	/** Interrupts dropped by Stop: the next run of the thread cancels them. */
 	dangling: Map<string, string[]>;
-	autoRetried: Set<string>;
+	/** Automatic retries per question. */
+	autoRetried: Map<string, number>;
 	dismissed: Set<string>;
 	contexts: Set<() => ContextItem | ContextItem[] | null | undefined>;
 	ui: {

@@ -43,6 +43,18 @@ export const ENTRIES: Entry[] = [
 	subpath("./calendar", "calendar/index.js"),
 	peers("./chat", "chat/index.js", ["shiki"]),
 	subpath("./chat/testing", "chat/testing/index.js"),
+	// What a page pays before a view is on screen: the runtime alone, and the closed window's button.
+	{
+		name: "./chat: createAgentChat only",
+		js: 'export { createAgentChat } from "./chat/index.js";',
+		requires: "chat/index.js",
+	},
+	{
+		name: "./chat: closed AgentWindow",
+		js: 'export { default } from "./chat/AgentWindow.svelte";',
+		requires: "chat/AgentWindow.svelte",
+		external: ["*/view/WindowBody.svelte"],
+	},
 	subpath("./commerce", "commerce/index.js"),
 	subpath("./consent", "consent/index.js"),
 	subpath("./content", "content/index.js"),

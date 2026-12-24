@@ -1,6 +1,7 @@
 // Pending decisions are read from the run that waits, so they come back with the thread.
 import { parsePartial } from "../json.js";
 import { resultOf } from "../reducer.js";
+import { sourcesOf } from "../sources.js";
 import { approvalOf } from "../tools.js";
 import { toTurns } from "../turns.js";
 import type { ChatStatus, PendingDecision } from "../types.js";
@@ -66,7 +67,7 @@ export const turnsFor = (rt: Runtime, t: Thread) =>
 		queued: t.queued,
 		versions: t.versions,
 		ratings: t.ratings,
-	});
+	}).map((turn) => Object.assign(turn, { sources: sourcesOf(rt.tools, turn, t.runs) }));
 
 export function statusOf(t: Thread): ChatStatus {
 	const run = lastRun(t);

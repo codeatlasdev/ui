@@ -34,10 +34,16 @@ async function base64(file: File): Promise<string> {
 export async function contentParts(
 	files: readonly File[],
 	options: AttachmentOptions | undefined,
-	signal: AbortSignal
+	signal: AbortSignal,
+	onprogress: (fraction: number) => void = () => {}
 ): Promise<ContentPart[]> {
+	const sent = files.map(() => 0);
+	const report = (i: number, fraction: number) => {
+		sent[i] = fraction;
+		onprogress(sent.reduce((a, b) => a + b, 0) / files.length);
+	};
 	return Promise.all(
-		files.map(async (original): Promise<ContentPart> => {
+		files.map(async (original, i): Promise<ContentPart> => {
 			const file = await shrink(original, options?.maxImageSide ?? 1600);
 			const mimeType = file.type || "application/octet-stream";
 			const kind = /^(image|audio|video)\//.exec(mimeType)?.[1] as
@@ -53,7 +59,11 @@ export async function contentParts(
 					source: { type: "data", value: await base64(file), mimeType },
 					metadata,
 				};
-			const uploaded = await options.upload(file, { signal });
+			const uploaded = await options.upload(file, {
+				signal,
+				onprogress: (fraction) => report(i, fraction),
+			});
+			report(i, 1);
 			return {
 				type,
 				source: { type: "url", value: uploaded.url, mimeType: uploaded.mimeType ?? mimeType },

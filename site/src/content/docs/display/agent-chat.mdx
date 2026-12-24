@@ -1,6 +1,6 @@
 ---
 title: Agent chat
-description: "A complete AI assistant on the AG-UI protocol: chat screen, floating window, typed tools, approvals, history and a scripted agent. For a chatbot, copilot or AI assistant inside an app."
+description: "An AI chatbot on AG-UI."
 group: Display
 order: 20
 ---
@@ -9,6 +9,8 @@ import Screen from "~/components/docs/AgentChatScreen.svelte";
 import ScreenSrc from "~/components/docs/AgentChatScreen.svelte?raw";
 
 <Demo title="A chat screen" description="Ask for the latest order, then for a refund." src={ScreenSrc}><Screen client:visible /></Demo>
+
+For the whole screen to paste, see the [AI assistant recipe](/docs/getting-started/agent-chat-recipe/).
 
 ## A full page chat
 
@@ -77,6 +79,24 @@ Server interrupts need no code: the screen shows them and resumes the run once a
 - `chat.state` is the shared AG-UI state; `chat.setState` sends it with the next run; `stateSchema` rejects values the app does not accept.
 - `attachments: { accept: "image/*,.pdf", maxSize: 10_000_000 }` turns on attach, paste and drop. Photos over 1 MB are shrunk to 1600 px.
 - `AskAgent` puts "Explain" beside a number and answers in a popover.
+
+## In the page
+
+```svelte
+<tr tabindex="0" {@attach askContext({ id: "o42", label: "Order 42", value: "order://42" })}>
+```
+
+`askContext` makes an element something to ask about: it can be dragged onto the chat, and `Alt+Shift+J` asks about the selected text, the focused element or the ticked rows. `openAgent({ prompt, context })` opens the window from anywhere. `screen: true` sends headings, selected tabs, figures and table heads, never inputs or `[data-private]`, with e-mails and long numbers masked.
+
+With the window open, `F6` moves between page and window, `Alt+Shift+M` expands it and `Escape` closes it.
+
+## Sources, waits and history
+
+- A tool's `sources(output)` (or a `CUSTOM` event named `sources`) fills the list under the answer; `[#key]` or `[n]` in the text become numbered chips. `onsource` takes a plain click.
+- `preview(input, { signal })` on a tool says what approving would change, again after each edit. `approval` can give `fields: { amount: { currency: "BRL" } }`; labels come from the schema `title`.
+- Offline, messages wait and go when the network returns. A busy thread (`409`) is tried again, up to three times.
+- `resumeUrl: (threadId, runId) => url` reads a running answer again after a reload. A history with `branch` and `switchVersion` keeps versions on the server, and `key` reopens the last thread.
+- `sound` on the screen plays a cue on an answer (off by default). Find in the conversation is `Mod+F` with focus inside.
 
 ## Test without a server
 

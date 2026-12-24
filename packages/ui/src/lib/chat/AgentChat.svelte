@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { type Snippet, tick } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { History, Plus } from '@lucide/svelte';
   import { keyboardAware } from '../actions/keyboard-aware.svelte.js';
@@ -9,7 +9,9 @@
   import Button from '../components/Button/Button.svelte';
   import IconButton from '../components/Button/IconButton.svelte';
   import Sheet from '../components/Sheet/Sheet.svelte';
-  import Spinner from '../components/Spinner/Spinner.svelte';
+  import FindBar from '../components/FindBar/FindBar.svelte';
+  import Skeleton from '../components/Skeleton/Skeleton.svelte';
+  import type { SoundProp } from '../utils/sound-bus.js';
   import { agentChat } from '../i18n/groups/agentChat.js';
   import { useMessages } from '../i18n/state.svelte.js';
   import ChatTurnView from './ChatTurn.svelte';
@@ -17,6 +19,11 @@
   import ChatBottom from './view/ChatBottom.svelte';
   import ResultPanel from './view/ResultPanel.svelte';
   import { useStatusAnnouncements } from './view/announce.svelte.js';
+  import { usePageChat } from './view/presence.svelte.js';
+  import { useTurnWindow } from './view/window-of-turns.svelte.js';
+  import { dropTarget, useAnswerSound, useSlow } from './view/screen.svelte.js';
+  import { sender } from './view/send.js';
+  import { type ChatCommand, searchRows } from './view/text.js';
   import { useReadingPlace } from './view/scroll.svelte.js';
   import type { AgentChatController, ChatTurn } from './types.js';
 
@@ -36,9 +43,11 @@
     /** Chips after a finished answer, at most 3. */
     followups?: (turn: ChatTurn) => PromptSuggestion[];
     /** Slash commands: `/name rest` sends `expand(rest)`. */
-    commands?: { name: string; description: string; expand: (rest: string) => string | Promise<string> }[];
+    commands?: ChatCommand[];
     placeholder?: string;
     threads?: 'auto' | 'hidden';
+    /** A cue when an answer arrives (needs `@codeatlasdev/ui/sound`). Off by default. */
+    sound?: SoundProp;
     welcome?: Snippet;
     /** After the title. */
     header?: Snippet;
@@ -50,7 +59,7 @@
     class?: string;
   }
   let {
-    chat, title, suggestions = [], followups, commands = [], placeholder, threads = 'auto',
+    chat, title, suggestions = [], followups, commands = [], placeholder, threads = 'auto', sound,
     welcome, header, turn: custom, tools, footer, class: className = '', ...rest
   }: Props = $props();
 
@@ -74,23 +83,27 @@
     lastTurn?.status === 'done' && !chat.pending.length && followups ? followups(lastTurn).slice(0, 3) : []
   );
 
+  usePageChat();
+  const slow = useSlow(() => chat.loading && !turns.length);
+  useAnswerSound(() => chat, () => sound);
+  let bottom = $state<ReturnType<typeof ChatBottom>>();
+  const drop = dropTarget(() => chat, (files) => bottom?.add(files));
+  let main = $state<HTMLElement>();
+  const searchable = $derived(searchRows(turns));
+  const shown = useTurnWindow(() => chat.threadId, () => turns.length);
+  const visible = $derived(turns.slice(shown.hidden));
+  async function jump(key: string | number) {
+    shown.reach(turns.findIndex((item) => item.id === key));
+    await tick();
+    main?.querySelector(`[data-ca-find-key="${key}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
   const place = useReadingPlace(() => chat, () => log, () => content);
   useStatusAnnouncements(() => chat);
 
-  function send(text: string, attached: File[] = []) {
-    const match = /^\/(\S+)\s*([\s\S]*)$/.exec(text);
-    const command = match && commands.find((c) => c.name === match[1]);
-    const go = (value: string) => {
-      const taken = chat.send({ text: value, files: attached });
-      if (taken) {
-        fresh = chat.threadId;
-        place.follow();
-      }
-      return taken;
-    };
-    if (!command) return go(text);
-    return Promise.resolve(command.expand(match[2] ?? '')).then(go);
-  }
+  const send = sender(() => chat, () => commands, () => root, () => {
+    fresh = chat.threadId;
+    place.follow();
+  }, () => empty);
 
   /** After an answer the field takes focus again, except on touch, where the keyboard would cover it. */
   const restoreFocus = () =>
@@ -119,12 +132,14 @@
   />
 {/snippet}
 
-<div {...rest} bind:this={root} class={['ca-agent-chat', className]} data-artifact={chat.artifact ? '' : undefined}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div {...rest} {...drop} bind:this={root} class={['ca-agent-chat', className]} data-artifact={chat.artifact ? '' : undefined}>
   <div class="ca-agent-chat__frame">
     {#if hasHistory}
       <nav class="ca-agent-chat__side" aria-label={t().agentChat.conversations}>{@render list()}</nav>
     {/if}
-    <div class="ca-agent-chat__main" {@attach keyboardAware()}>
+    <div bind:this={main} class="ca-agent-chat__main" data-empty={empty ? '' : undefined} {@attach keyboardAware()}>
+      {#if !empty}<FindBar class="ca-agent-chat__find" texts={searchable} container={main} onjump={jump} />{/if}
       {#if title || header || hasHistory}
         <div class="ca-agent-chat__header">
           {#if hasHistory}
@@ -145,19 +160,19 @@
         <div bind:this={content} class="ca-agent-chat__column">
           {#if chat.historyError === 'load'}<p class="ca-agent-chat__note">{t().agentChat.loadFailed}</p>{/if}
           {#if chat.loading && !turns.length}
-            <div class="ca-agent-chat__loading"><Spinner /></div>
+            {#if slow.current}<div class="ca-agent-chat__loading"><Skeleton variant="rounded" height="3rem" rows={4} /></div>{/if}
           {:else if empty}
             <div class="ca-agent-chat__welcome">
               {#if welcome}{@render welcome()}{:else}<p class="ca-agent-chat__greeting">{t().agentChat.welcome}</p>{/if}
               {#if suggestions.length}<PromptSuggestions items={suggestions} onpick={(prompt) => send(prompt)} />{/if}
             </div>
           {:else}
-            {#if chat.hasEarlier}
-              <Button size="sm" variant="ghost" tone="neutral" onclick={place.earlier}>{t().agentChat.earlier}</Button>
+            {#if shown.hidden || chat.hasEarlier}
+              <Button size="sm" variant="ghost" tone="neutral" onclick={() => (shown.hidden ? place.above(shown.more) : place.earlier())}>{t().agentChat.earlier}</Button>
             {/if}
-            {#each turns as item (item.id)}
+            {#each visible as item (item.id)}
               {#snippet view()}<ChatTurnView {chat} turn={item} last={item === lastTurn} {restoreFocus} />{/snippet}
-              <div class={['ca-agent-chat__turn', { 'ca-agent-chat__turn--fresh': fresh === chat.threadId && item === lastTurn }]}>
+              <div data-ca-find-key={item.id} class={['ca-agent-chat__turn', { 'ca-agent-chat__turn--fresh': fresh === chat.threadId && item === lastTurn }]}>
                 {#if custom}{@render custom(item, view)}{:else}{@render view()}{/if}
               </div>
             {/each}
@@ -165,7 +180,7 @@
         </div>
       </div>
 
-      <ChatBottom {chat} {place} {chips} {commands} {placeholder} onsend={send} {tools} {footer} />
+      <ChatBottom bind:this={bottom} {chat} {place} {chips} {commands} {placeholder} onsend={send} {tools} {footer} />
     </div>
     <ResultPanel {chat} total={() => root?.clientWidth ?? 0} />
   </div>

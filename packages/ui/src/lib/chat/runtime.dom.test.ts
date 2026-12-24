@@ -136,6 +136,8 @@ describe("createAgentChat", () => {
 		chat.retry();
 		await settled(chat);
 		expect(ran).toBe(1);
+		// The agent is told the action happened, so it has no reason to ask for it again.
+		expect(agent.inputs[2]!.messages.some((m) => m.role === "tool" && !m.error)).toBe(true);
 		expect(answer(chat)).toBe("sent");
 	});
 
@@ -201,7 +203,11 @@ describe("createAgentChat", () => {
 		const chat = createAgentChat({ agent });
 		chat.send("q");
 		await until(() => chat.status === "waiting");
-		expect(chat.decide("b", { approved: false })).toBe(true);
+		// The expired one answers itself; the run waits for the other.
+		// Ordered after the runtime's own 0 ms expiry timer, armed before this one.
+		await new Promise((r) => setTimeout(r, 0));
+		await until(() => chat.pending.find((p) => p.id === "b")?.decision?.approved === false);
+		expect(chat.decide("b", { approved: true })).toBe(false);
 		expect(agent.inputs).toHaveLength(1);
 		chat.decide("a", { approved: true });
 		await until(() => chat.status === "ready");
@@ -229,6 +235,29 @@ describe("createAgentChat", () => {
 		expect(answer(chat)).toBe("slow");
 		chat.stop();
 		expect(chat.running).toBeUndefined();
+	});
+
+	it("gives events that arrive after a switch to the thread that asked", async () => {
+		const gate = Promise.withResolvers<void>();
+		const chat = createAgentChat({
+			agent: {
+				async *run() {
+					yield { type: "TEXT_MESSAGE_CHUNK", messageId: "m", delta: "first " };
+					await gate.promise;
+					yield { type: "TEXT_MESSAGE_CHUNK", messageId: "m", delta: "second" };
+					yield { type: "RUN_FINISHED" };
+				},
+			},
+		});
+		chat.send("q");
+		await until(() => chat.turns[0]?.parts.length === 1);
+		const asking = chat.threadId;
+		chat.newThread();
+		gate.resolve();
+		await until(() => chat.running === undefined);
+		expect(chat.messages).toHaveLength(0);
+		await chat.openThread(asking);
+		expect(answer(chat)).toBe("first second");
 	});
 
 	it("applies state, and keeps the old one when the schema refuses it", async () => {

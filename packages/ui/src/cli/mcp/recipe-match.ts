@@ -51,6 +51,7 @@ const SUBJECTS: Record<string, string> = {
 
 /** Other words people ask with, by recipe id. A word belongs to one id, or it stops telling them apart. */
 const ALIASES: Record<string, string> = {
+	"ai-assistant-chat": "chatbot copilot agent agentic llm agui robo assistente",
 	"app-shell": "layout sidebar navigation menu navegacao",
 	"auth-pages": "login log signin sign password entrar senha acesso",
 	"community-app-shell": "discord server servidor canais",

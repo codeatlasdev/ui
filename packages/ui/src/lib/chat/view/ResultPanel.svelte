@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ArrowLeft } from '@lucide/svelte';
+  import Button from '../../components/Button/Button.svelte';
   import IconButton from '../../components/Button/IconButton.svelte';
   import { agentChat } from '../../i18n/groups/agentChat.js';
   import { useMessages } from '../../i18n/state.svelte.js';
@@ -10,6 +11,7 @@
   let { chat, total }: { chat: AgentChatController; total: () => number } = $props();
 
   const t = useMessages(agentChat);
+  const panelProps = $derived(typeof chat.artifact?.props === 'function' ? chat.artifact.props() : chat.artifact?.props);
   const uid = $props.id();
   const panel = usePanelWidth(() => !!chat.artifact, () => total());
 </script>
@@ -36,10 +38,13 @@
     <div class="ca-agent-chat__header">
       <IconButton variant="ghost" tone="neutral" aria-label={t().agentChat.back} onclick={() => chat.closeArtifact()}><ArrowLeft size={20} /></IconButton>
       <h2 id="{uid}-panel" class="ca-agent-chat__title">{chat.artifact.title}</h2>
+      {#each chat.artifact.actions ?? [] as action (action.label)}
+        <Button size="sm" variant="outlined" tone="neutral" onclick={action.onclick}>{action.label}</Button>
+      {/each}
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="ca-agent-chat__panel-body" tabindex="0" role="group" aria-label={t().agentChat.panel}>
-      <Panel {...chat.artifact.props} />
+      <Panel {...panelProps} />
     </div>
   </section>
 {/if}
