@@ -6,6 +6,9 @@ group: Guides
 order: 55
 ---
 import { Callout } from "@codeatlasdev/ui";
+import Demo from "~/components/docs/Demo.astro";
+import ReduceTransparency from "~/components/docs/ReduceTransparency.svelte";
+import ReduceTransparencySrc from "~/components/docs/ReduceTransparency.svelte?raw";
 
 Interactive components run on a headless layer of our own that implements the WAI-ARIA Authoring Practices patterns: roles, keyboard, focus and dismissal. It uses native elements (`<dialog>`, `<input>`, `<details>`) wherever the platform provides the behavior. The package adds tokens, motion and touch rules on top. Third-party attributions are in `NOTICE`.
 
@@ -48,7 +51,7 @@ reducedTransparency.value;  // prefers-reduced-transparency
 
 ### Reduce transparency, as a setting
 
-Several platforms have no transparency switch a page can read, so offer one in your appearance settings. `transparency` saves the choice on the device, the theme init script applies it before the first paint (under your CSP nonce too) and kit surfaces turn opaque. Surfaces of a `glass`, `frosted` or `chrome` style also get a 1px edge. Import its sheet once, after `global.css` (without it the switch changes nothing, and a `[ca-ui]` warning says so):
+Several platforms have no transparency switch a page can read, so offer one in your appearance settings. `transparency` saves the choice on the device, the theme init script applies it before the first paint (under your CSP nonce too) and kit surfaces turn opaque. Surfaces of a `glass`, `frosted` or `chrome` style also get a 1px edge. Import its sheet once, after `global.css` (without it the switch changes nothing, and a `[ca-ui]` warning says so). The sheet is separate so that an app with no such switch does not download it.
 
 ```ts
 import "@codeatlasdev/ui/styles/transparency.css";
@@ -64,6 +67,8 @@ import "@codeatlasdev/ui/styles/transparency.css";
 
 <Switch checked={transparency.reduced} onchange={transparency.set} label="Reduce transparency" />
 ```
+
+<Demo title="Reduce transparency" description="The choice is real: it applies to this whole site and is saved in this browser." src={ReduceTransparencySrc}><ReduceTransparency client:visible /></Demo>
 
 | Member | What it is |
 |---|---|

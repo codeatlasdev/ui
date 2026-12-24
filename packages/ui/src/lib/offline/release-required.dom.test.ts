@@ -66,6 +66,8 @@ describe("releaseWatch: a required update over unsaved work (#2594)", () => {
 		await until(() => !dialog());
 		expect(reloads).toBe(0);
 		expect(document.body.textContent).toContain("You have unsaved changes");
+		// Still says why it is required, not just that a version exists.
+		expect(document.body.textContent).toContain("This version no longer works");
 		form.dispatchEvent(new Event("submit", { bubbles: true }));
 		await until(dialog);
 		release.stop();

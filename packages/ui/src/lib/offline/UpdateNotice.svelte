@@ -53,11 +53,13 @@
 {#if Required && release?.required && !saving}
   <Required onreload={() => reload()} />
 {:else if release?.ready && (saving || release.required || !dismissed)}
-  <Alert {...rest} severity="info" {variant} role="status" title={t().offline.updateTitle} class="ca-update-notice {className}">
-    <p class="ca-update-notice__text">{confirming ? t().offline.unsaved : t().offline.updateBody}</p>
+  <Alert {...rest} severity="info" {variant} role="status" title={t().offline[release.required ? 'requiredTitle' : 'updateTitle']} class="ca-update-notice {className}">
+    <p class="ca-update-notice__text">{release.required ? `${t().offline.requiredBody} ` : ''}{confirming ? t().offline.unsaved : release.required ? '' : t().offline.updateBody}</p>
     <div class="ca-update-notice__actions">
       {@render reloadButton('sm')}
-      <Button size="sm" variant="ghost" onclick={() => (confirming ? (confirming = false) : (dismissed = true))}>{t().offline.notNow}</Button>
+      {#if confirming || !release.required}
+        <Button size="sm" variant="ghost" onclick={() => (confirming ? (confirming = false) : (dismissed = true))}>{t().offline.notNow}</Button>
+      {/if}
     </div>
   </Alert>
 {/if}

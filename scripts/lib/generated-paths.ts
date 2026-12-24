@@ -16,6 +16,7 @@ export const isGenerated = (path: string): boolean =>
 	path === "bun.lock" ||
 	path === "packages/ui/MIGRATION.md" ||
 	path === "packages/ui/src/lib/theme/public-tokens.ts" ||
+	path === "packages/ui/src/lib/styles/transparency.css" ||
 	isGeneratedSkillReference(path) ||
 	// the Claude Code plugin's copy of .agents/skills (packages/ui/scripts/build-skills.ts)
 	path.startsWith("plugins/codeatlas-ui/skills/") ||
