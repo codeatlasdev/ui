@@ -7,10 +7,8 @@ import { typeAliases } from "./values.ts";
 /** The package name every check looks for in an import. */
 export const PACKAGE = "@codeatlasdev/ui";
 
-/**
- * The slice of a `components.json` component the check reads. The generated file is the contract; the build
- * scripts that write it are not imported here, so the package's own type check never reaches them.
- */
+/** The slice of a `components.json` component the check reads. The file is the contract: the build scripts that write
+ * it are not imported here, so the package's own type check never reaches them. */
 export interface CatalogComponent {
 	name: string;
 	import: string;
@@ -18,6 +16,7 @@ export interface CatalogComponent {
 	snippets: { name: string; optional?: boolean }[];
 	rest?: string[]; // the tags the remaining attributes go to (#1066); absent: none
 	extends?: string; // the type the props extend, as written
+	deprecated?: string; // the replacement to use
 }
 
 /** What the static check knows about the library: the manifest, the entry points and the stable parts. */

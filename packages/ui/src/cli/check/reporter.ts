@@ -2,6 +2,7 @@
 import { getRule } from "../../lib/rules/all.ts";
 import { findingFrom } from "../../lib/rules/index.ts";
 import { WORKAROUND_MARKER } from "../markers.ts";
+import { DEPRECATED } from "./deprecated.ts";
 import type { Report } from "./styling.ts";
 import type { CheckFinding } from "./types.ts";
 
@@ -22,7 +23,7 @@ export function reporter(file: string, src: string, off: readonly string[] = [])
 	const lines = src.split("\n");
 	const out: CheckFinding[] = [];
 	const report: Report = (rule, offset, measured, fix, later) => {
-		const r = getRule(rule);
+		const r = getRule(rule) ?? (rule === DEPRECATED.id ? DEPRECATED : undefined);
 		if (!r || off.includes(rule)) return;
 		const source = where(offset);
 		if (
