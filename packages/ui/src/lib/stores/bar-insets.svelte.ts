@@ -31,19 +31,18 @@ let frame = 0;
 function measure() {
 	if (typeof document === "undefined") return;
 	const root = document.documentElement;
-	const vh = root.clientHeight;
 	const count = { top: 0, bottom: 0 };
 	const sum = { top: 0, bottom: 0 };
 	const loose: { el: HTMLElement; edge: BarEdge; top: number; bottom: number }[] = [];
 	for (const [el, { edge, reserve }] of bars) {
 		count[edge]++;
 		const style = getComputedStyle(el);
-		if (style.display === "none" || style.position === "static") continue;
 		const r = el.getBoundingClientRect();
-		if (r.height === 0) continue;
+		// A bar that is not displayed has no height.
+		if (!r.height || style.position === "static") continue;
 		if (!reserve) loose.push({ el, edge, top: r.top, bottom: r.bottom });
 		else if (style.position === "fixed")
-			sum[edge] += Math.max(0, Math.ceil(edge === "top" ? r.bottom : vh - r.top));
+			sum[edge] += Math.max(0, Math.ceil(edge === "top" ? r.bottom : root.clientHeight - r.top));
 		else sum[edge] += Math.ceil(r.height);
 	}
 	const reach = { ...sum };
@@ -55,17 +54,19 @@ function measure() {
 		if (
 			bar.edge === "top"
 				? bar.top <= sum.top + 2 && bar.bottom > 0
-				: bar.bottom >= vh - sum.bottom - 2 && bar.top < vh
+				: bar.bottom >= root.clientHeight - sum.bottom - 2 && bar.top < root.clientHeight
 		)
 			reach[bar.edge] += h;
 	}
 	for (const side of SIDES) {
 		inset[side] = sum[side];
 		float[side] = reach[side];
-		const tokens = { inset: sum[side], float: reach[side] };
-		for (const [name, px] of Object.entries(tokens))
-			// An empty value removes the property.
-			root.style.setProperty(`--ca-${name}-${side}`, count[side] ? `${px}px` : "");
+		for (const [name, px] of Object.entries({ inset: sum[side], float: reach[side] })) {
+			const token = `--ca-${name}-${side}`;
+			// An empty value removes the property. The same one, written on every scroll, restyles the page each time.
+			const value = count[side] ? `${px}px` : "";
+			if (root.style.getPropertyValue(token) !== value) root.style.setProperty(token, value);
+		}
 	}
 }
 
@@ -86,7 +87,7 @@ function listen(on: boolean) {
 function register(el: HTMLElement, edge: BarEdge, options: BarOptions = {}): () => void {
 	if (bars.size === 0) {
 		listen(true);
-		if (typeof ResizeObserver !== "undefined") observer = new ResizeObserver(measure);
+		observer = new ResizeObserver(measure);
 	}
 	bars.set(el, { edge, reserve: options.reserve ?? true });
 	observer?.observe(el);
@@ -96,7 +97,6 @@ function register(el: HTMLElement, edge: BarEdge, options: BarOptions = {}): () 
 		observer?.unobserve(el);
 		if (bars.size === 0) {
 			observer?.disconnect();
-			observer = undefined;
 			listen(false);
 			cancelAnimationFrame(frame);
 			frame = 0;

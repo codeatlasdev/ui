@@ -29,7 +29,7 @@
     .ca-sel__content {
       min-width: var(--ca-anchor-width);
       --ca-sel-max-height: 280px;
-      max-height: var(--ca-sel-max-height);
+      max-height: min(var(--ca-sel-max-height), var(--ca-available-height, var(--ca-vh)));
       overflow-y: auto;
       background: var(--ca-surface-floating, var(--ca-surface-overlay));
       border: var(--ca-border-width) solid var(--ca-outline-subtle);

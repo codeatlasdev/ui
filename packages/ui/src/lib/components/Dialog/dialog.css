@@ -108,12 +108,21 @@
   }
 
   /* ── Dialog panel ───────────────────────────────────────────── */
+  /* A layer already ends on the keyboard: what is inside adds no room for it. */
+  dialog.ca-overlay > * {
+    --ca-kb-inset: 0px;
+  }
+  /* Scrolled into view whole, with its box and its ring, not up to the edge of the text. */
+  dialog.ca-overlay :where(input, textarea) {
+    scroll-margin-block: var(--ca-space-6);
+  }
+
   dialog.ca-dialog {
-    inset: 0;
+    inset: var(--ca-app-top, 0px) 0 var(--ca-kb-inset, 0px);
     margin: auto;
     width: calc(100vw - 2 * var(--ca-space-4));
     max-width: var(--ca-dialog-width, var(--dialog-max-w, 480px));
-    max-height: calc(var(--ca-vh) * 0.85);
+    max-height: min(calc(var(--ca-vh) * 0.85), calc(var(--ca-app-h) - 2 * var(--ca-space-4)));
     height: fit-content;
 
     /* Solid by default (the scrim already separates it from the page); the --ca-sheet-* tokens make it glass.
@@ -210,7 +219,7 @@
   dialog.ca-dialog--split {
     width: var(--ca-dialog-split-width, min(1100px, calc(100vw - 2 * var(--ca-space-4))));
     height: var(--ca-dialog-split-height, min(720px, calc(var(--ca-vh) - 2 * var(--ca-space-4))));
-    max-height: calc(var(--ca-vh) - 2 * var(--ca-space-4));
+    max-height: calc(var(--ca-app-h) - 2 * var(--ca-space-4));
   }
   /* Fixed height, so the body can safely fill the panel. */
   .ca-dialog--split .ca-dialog__body {
@@ -229,7 +238,7 @@
      Before fullscreenBelow, which wins under its breakpoint. */
   dialog.ca-dialog[data-placement='top'] {
     margin-block: var(--ca-dialog-top-offset, var(--ca-space-24, 6rem)) auto;
-    max-height: calc(var(--ca-vh) - var(--ca-dialog-top-offset, var(--ca-space-24, 6rem)) - var(--ca-space-4));
+    max-height: calc(var(--ca-app-h) - var(--ca-dialog-top-offset, var(--ca-space-24, 6rem)) - var(--ca-space-4));
   }
 
   /* ── mobile="sheet": the same panel on the bottom edge of the visual viewport below 900px. Before

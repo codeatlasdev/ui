@@ -3,11 +3,7 @@ import type { LayerOptions } from "./layer.js";
 /** A press / focus target belongs to the layer, its anchor, or an explicit exclusion. */
 export function isInside(node: HTMLElement, opts: LayerOptions, target: EventTarget | null) {
 	if (!(target instanceof Node)) return false;
-	return (
-		node.contains(target) ||
-		!!opts.anchor?.contains(target) ||
-		(opts.exclude?.() ?? []).some((x) => x.contains(target))
-	);
+	return [node, opts.anchor, ...(opts.exclude?.() ?? [])].some((x) => x?.contains(target));
 }
 
 /** Pointer coordinates outside the dialog box = a press on `::backdrop` (dispatched to the dialog itself). */

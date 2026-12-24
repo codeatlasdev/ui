@@ -32,7 +32,7 @@ Internal (may change in any release): `ca-cmd-slide-in` `ca-cmd-slide-out` `ca-c
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog.ca-dialog--full`
+- `--ca-app-top`: `0px`, top of `dialog.ca-cmd-dialog`
 - `--ca-cmd-search-spinner-duration`: `1s`, animation of `.ca-cmd-search__spinner`
 - `--ca-dialog-handle-width`: `36px`, set on `dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before`
 - `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`

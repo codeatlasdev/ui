@@ -1,14 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { scrollRestoreHead } from "../integrations/head/first-paint.js";
 import { inPlaceOnLeave, lockScroll, pageScrollY } from "./scroll-lock.js";
 
-const agent = navigator.userAgent;
 beforeEach(() => {
-	Object.defineProperty(navigator, "userAgent", { value: "iPhone", configurable: true });
+	// Only WebKit on an iPhone or iPad knows `-webkit-touch-callout`.
+	spyOn(Object.getPrototypeOf(CSS), "supports").mockReturnValue(true);
 	window.scrollTo(0, 1500);
 });
 afterEach(() => {
-	Object.defineProperty(navigator, "userAgent", { value: agent, configurable: true });
+	mock.restore();
 	window.scrollTo(0, 0);
 	sessionStorage.clear();
 	history.scrollRestoration = "auto";

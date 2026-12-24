@@ -112,6 +112,9 @@
   }, () => empty);
 
   /** After an answer the field takes focus again, except on touch, where the keyboard would cover it. */
+  /** A chat that fills the screen has no bar over it: its own header clears the status bar. */
+  const touchesTop = (el: HTMLElement) => void el.toggleAttribute('data-top', Math.abs(el.getBoundingClientRect().top) < 1);
+
   const restoreFocus = () =>
     typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
       ? null
@@ -127,7 +130,7 @@
     <div bind:this={main} onkeydown={findKey} class="ca-agent-chat__main" data-empty={empty ? '' : undefined} {@attach keyboardAware()}>
       {#if findPanel.current && !empty}<findPanel.current texts={searchable} container={main} onjump={jump} />{/if}
       {#if title || header || hasHistory}
-        <div class="ca-agent-chat__header">
+        <div class="ca-agent-chat__header" {@attach touchesTop}>
           {#if hasHistory}
             <span class="ca-agent-chat__narrow">
               <IconButton variant="ghost" tone="neutral" aria-label={t().agentChat.conversations} onpointerenter={threadPanel.load} onfocus={threadPanel.load} onclick={panel.show}><History size={20} /></IconButton>

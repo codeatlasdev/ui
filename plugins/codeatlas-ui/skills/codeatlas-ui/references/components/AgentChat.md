@@ -33,6 +33,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-agent-chat-side-width`: `16rem`, inline-size of `.ca-agent-chat__side`
 - `--ca-chat-width`: `46rem`, max-inline-size of `.ca-agent-chat__column`
 
-Data attributes: `data-artifact`, `data-empty`
+Data attributes: `data-artifact`, `data-empty`, `data-top`
 
 Tokens: `--ca-agent-chat-min-width` `--ca-agent-chat-side-width`

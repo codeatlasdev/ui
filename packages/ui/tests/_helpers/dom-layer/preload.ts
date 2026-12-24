@@ -4,11 +4,12 @@
  * Layout, top layer, popover, `:focus-visible`, computed styles and contrast stay in browser mode (AGENTS.md).
  *
  * Needs `bun test --conditions browser`: without it Svelte loads its server build (`lifecycle_function_unavailable`).
- * Four things, nothing else:
+ * Five things, nothing else:
  *  1. the Svelte loader: `.svelte` with `css: "injected"` (no virtual CSS modules) and `.svelte.[jt]s` through `compileModule`;
  *  2. the happy-dom window (`GlobalRegistrator`), unregistered after the last test (a registered window keeps the process open);
  *  3. `Element.prototype.animate(...).finished` gets an empty `.catch`: cancelling an outro on unmount rejects it (happy-dom#2412);
- *  4. after each test, every component `render` mounted is unmounted (`mounted.ts`), `<body>` is emptied and the
+ *  4. the window is not an iPhone: `CSS.supports` says no to `-webkit-touch-callout`;
+ *  5. after each test, every component `render` mounted is unmounted (`mounted.ts`), `<body>` is emptied and the
  *     locale goes back to none chosen.
  */
 import { afterAll, afterEach, expect } from "bun:test";
@@ -22,6 +23,12 @@ GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 720 
 
 const { openLayers } = await import("../../../src/lib/primitives/layer.ts");
 const { setLocale } = await import("../../../src/lib/i18n/state.svelte.ts");
+
+// happy-dom says yes to every property: no test runs on an iPhone unless it says so (`actions/hold-field.ts`).
+const supports = CSS.supports;
+Object.getPrototypeOf(CSS).supports = function (...args: Parameters<typeof supports>) {
+	return !args[0].includes("touch-callout") && supports.apply(this, args);
+};
 
 const animate = Element.prototype.animate;
 Element.prototype.animate = function (...args: Parameters<typeof animate>) {

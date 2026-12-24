@@ -48,7 +48,7 @@
     }
 
     /* An open keyboard releases `--ca-bottom-nav-h` under a BottomNav; the top bar keeps its height (#2316). */
-    :global(:root:has(.ca-bottom-nav[data-ca-keyboard])) .ca-app-bar {
+    :global(:root[data-ca-nav-away]) .ca-app-bar {
       height: var(--ca-app-bar-size, calc(var(--ca-space-unit) * 14));
     }
 

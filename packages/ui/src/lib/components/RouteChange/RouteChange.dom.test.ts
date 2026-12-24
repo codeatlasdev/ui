@@ -62,8 +62,7 @@ describe("RouteChange (#1885)", () => {
 	});
 
 	it("a menu of the layout, closed after the route changed, leaves the new page at its top (#2791)", async () => {
-		const agent = navigator.userAgent;
-		Object.defineProperty(navigator, "userAgent", { configurable: true, value: "iPhone" });
+		const ios = spyOn(Object.getPrototypeOf(CSS), "supports").mockReturnValue(true);
 		page("List");
 		const { rerender } = render(RouteChange, { pathname: "/list" });
 		window.scrollTo(0, 640);
@@ -73,14 +72,13 @@ describe("RouteChange (#1885)", () => {
 		await until(() => spoken() === "Item");
 		unlock();
 		expect(window.scrollY).toBe(0);
-		Object.defineProperty(navigator, "userAgent", { configurable: true, value: agent });
+		ios.mockRestore();
 	});
 
 	it("a menu open over the page does not lose its position on an iPhone (#2791)", async () => {
-		const agent = navigator.userAgent;
 		const at = (value: number) =>
 			Object.defineProperty(window, "scrollY", { configurable: true, value });
-		Object.defineProperty(navigator, "userAgent", { configurable: true, value: "iPhone" });
+		const ios = spyOn(Object.getPrototypeOf(CSS), "supports").mockReturnValue(true);
 		const scroll = spyOn(window, "scrollTo").mockImplementation(() => {});
 		page("List");
 		const { rerender } = render(RouteChange, { pathname: "/list" });
@@ -100,6 +98,6 @@ describe("RouteChange (#1885)", () => {
 		await until(() => spoken() === "List");
 		expect(scroll).toHaveBeenLastCalledWith({ top: 640, behavior: "instant" });
 		scroll.mockRestore();
-		Object.defineProperty(navigator, "userAgent", { configurable: true, value: agent });
+		ios.mockRestore();
 	});
 });

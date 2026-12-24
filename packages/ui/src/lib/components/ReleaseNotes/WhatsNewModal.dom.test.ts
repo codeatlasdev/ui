@@ -1,4 +1,4 @@
-import { describe, expect, it, mock, spyOn } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { click, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import WhatsNewModal from "./WhatsNewModal.svelte";
 
@@ -17,9 +17,9 @@ describe("WhatsNewModal seen (#2570)", () => {
 	});
 
 	it("lists what is newer than seen, and closing only calls onseen", async () => {
+		// The device says it saw everything: the version from the server wins, and the device's is left as it was.
 		localStorage.clear();
-		const read = spyOn(localStorage, "getItem");
-		const write = spyOn(localStorage, "setItem");
+		localStorage.setItem("ca-whats-new", "2.0");
 		const onseen = mock((_: string) => {});
 		render(WhatsNewModal, { releases, seen: "1.0", onseen });
 		await until(() => dialog() !== null);
@@ -31,9 +31,7 @@ describe("WhatsNewModal seen (#2570)", () => {
 		await click(ok as HTMLButtonElement);
 		await until(() => onseen.mock.calls.length > 0);
 		expect(onseen).toHaveBeenCalledWith("2.0");
-		expect(read).not.toHaveBeenCalled();
-		expect(write).not.toHaveBeenCalled();
-		read.mockRestore();
-		write.mockRestore();
+		expect([localStorage.length, localStorage.getItem("ca-whats-new")]).toEqual([1, "2.0"]);
+		localStorage.clear();
 	});
 });

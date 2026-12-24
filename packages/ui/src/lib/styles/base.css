@@ -268,6 +268,10 @@ html[data-ca-focus="pointer"] :is(:focus-visible:not(:is(input:not([type="button
    specificity at zero so an app can still opt a field out explicitly. Package controls use
    --ca-input-font-size. */
 @media (pointer: coarse) {
+  /* A long press on a control is a press, not a selection of its label (#2866). */
+  :is(button, nav a, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
+    -webkit-user-select: none;
+  }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"])) {
     --ca-zoom-floor: 16px;
     font-size: max(var(--ca-zoom-floor), 1em);
@@ -280,17 +284,14 @@ html[data-ca-native] {
 }
 html[data-ca-native] :is(button, a, nav, header, label, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
   -webkit-user-select: none;
-  user-select: none;
   -webkit-touch-callout: none;
 }
 html[data-ca-native] :is(a, img) {
   -webkit-user-drag: none;
 }
 /* Opt back into selection inside native chrome (log panes, code, messages). */
-html[data-ca-native] .ca-selectable,
-html[data-ca-native] .ca-selectable * {
+html[data-ca-native] :is(.ca-selectable, .ca-selectable *) {
   -webkit-user-select: text;
-  user-select: text;
   -webkit-touch-callout: default;
 }
 

@@ -1,14 +1,16 @@
 import { viewport } from "../stores/viewport.svelte.js";
 import { attachable } from "./attachable.js";
+import { revealField } from "./hold-field.js";
 
 /** The elements that pad for the keyboard now: one inside another leaves it to the outer one (#2224). */
 const aware = new WeakSet<Element>();
 
 /** Whether an ancestor in the same layer already pads. A `<dialog>` or a popover sits in a layer of its own. */
 function isNested(node: Element): boolean {
-	for (let el: Element | null = node; el; el = el.parentElement) {
-		if (el !== node && aware.has(el)) return true;
-		if (el.matches("dialog,[popover]")) return false;
+	let el: Element | null = node;
+	while (el && !el.matches("dialog,[popover]")) {
+		el = el.parentElement;
+		if (el && aware.has(el)) return true;
 	}
 	return false;
 }
@@ -39,19 +41,13 @@ export const padForKeyboard = /* @__PURE__ */ attachable<HTMLElement>((node) => 
 			};
 		});
 	});
-	const vv = window.visualViewport;
-	const reveal = () => {
-		const el = document.activeElement;
-		if (node.contains(el)) el?.scrollIntoView({ block: "nearest" });
-	};
-	vv?.addEventListener("resize", reveal);
-	node.addEventListener("focusin", reveal);
+	const events = new AbortController();
+	revealField(node, events.signal);
 	return {
 		destroy() {
 			stop();
 			aware.delete(node);
-			vv?.removeEventListener("resize", reveal);
-			node.removeEventListener("focusin", reveal);
+			events.abort();
 		},
 	};
 });

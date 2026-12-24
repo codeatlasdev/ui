@@ -3,6 +3,7 @@ import { opener, scriptFocusOnly, trapFocus } from "./focus.js";
 import { isInside, onScrim } from "./layer-hit.js";
 import { openInline, placeAnchored } from "./layer-inline.js";
 import { lockScroll } from "./scroll-lock.js";
+import type { Entry } from "./touch-layer.js";
 
 /**
  * The single layer stack. Every overlay (dialog, sheet, menu, popover, tooltip) goes through
@@ -113,15 +114,6 @@ export interface LayerChange {
 	modal: boolean;
 }
 
-interface Entry {
-	node: HTMLElement;
-	kind: LayerKind;
-	opts: LayerOptions;
-	/** Popover/hint only, while hosted in a modal: a comment left in the owner's range where the node was declared. */
-	home?: Comment;
-	dismiss(type: "escape" | "pointerdown" | "focusin", e: Event): void;
-}
-
 /**
  * Open layers, bottom → top. Only the last interactive, non-closing one reacts to dismiss events.
  * A popover hosted in a modal ranks above it (it paints above and answers first), whichever opened first.
@@ -144,7 +136,7 @@ export function modalBlocks(el?: Element | null): boolean {
 	return host !== undefined && !(el && host.contains(el));
 }
 
-const isClosing = (e: Entry) => e.opts.closing?.() === true;
+const isClosing = (e: Entry) => e.opts.closing?.();
 
 export function topModal(): HTMLElement | undefined {
 	return stack.findLast((e) => e.kind === "modal" && !isClosing(e))?.node;
@@ -310,8 +302,8 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 			});
 		}
 		// Lock, trap and modality: taken on open and again on `resume()`, given back by `releaseModal`.
-		let unlock = () => {};
-		let untrap = () => {};
+		let unlock: () => void;
+		let untrap: () => void;
 		acquireModal = () => {
 			unlock = lockScroll();
 			// Capture focus before showModal() moves it; restoration is ours, not the trap's.
@@ -403,6 +395,13 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 		announce();
 	}
 	enter();
+
+	// What only a touch screen needs, downloaded there: the keyboard and Android's Back.
+	if (matchMedia("(pointer: coarse)").matches)
+		import("./touch-layer.js").then(
+			(m) => closed || cleanups.push(m.touchLayer(entry)),
+			() => {}
+		);
 
 	/** Out of the stack (and out of the document listeners when it was the last layer). */
 	function leave() {

@@ -30,8 +30,8 @@ Parts: `ca-icon-btn` `ca-icon-btn--brand` `ca-icon-btn--danger` `ca-icon-btn--fi
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-btn-secondary-brand`: `calc(100% - var(--ca-calm, 0%))`, border of `.ca-icon-btn--outlined`
-- `--ca-calm`: `0%`, border of `.ca-icon-btn--outlined`
+- `--ca-btn-secondary-brand`: `calc(100% - var(--ca-calm, 0%))`, --_over of `.ca-icon-btn--outlined`
+- `--ca-calm`: `0%`, --_over of `.ca-icon-btn--outlined`
 - `--ca-icon-btn-disabled-border-color`: `var(--ca-outline-default)`, border of `.ca-icon-btn--glass:disabled:not(.ca-icon-btn--loading)`
 - `--ca-icon-btn-disabled-border-width`: `var(--ca-border-width)`, border of `.ca-icon-btn--glass:disabled:not(.ca-icon-btn--loading)`
 - `--ca-icon-btn-disabled-color`: `var(--ca-text-disabled)`, color of `.ca-icon-btn:disabled:not(.ca-icon-btn--loading)`

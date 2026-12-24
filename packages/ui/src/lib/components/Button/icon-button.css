@@ -45,32 +45,26 @@
 
     /* Glass */
     .ca-icon-btn--glass {
+      --_over: var(--ca-glass-tint-thick);
       background: var(--ca-glass-tint);
       border: var(--ca-border-width) solid var(--ca-glass-border);
       color: var(--ca-text-primary);
       box-shadow: var(--ca-glass-shadow);
     }
-    .ca-icon-btn--glass:hover:not(:disabled) {
-      background: var(--ca-glass-tint-thick);
-    }
 
     /* Filled */
     .ca-icon-btn--filled {
+      --_over: var(--ca-brand-fill-hover);
       background: var(--ca-brand-fill);
       color: var(--ca-brand-contrast);
-    }
-    .ca-icon-btn--filled:hover:not(:disabled) {
-      background: var(--ca-brand-fill-hover);
     }
 
     /* Outlined */
     .ca-icon-btn--outlined {
+      --_over: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
       background: transparent;
       border: var(--ca-border-width) solid color-mix(in oklab, var(--ca-brand-main) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control));
       color: color-mix(in oklab, var(--ca-brand-text) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
-    }
-    .ca-icon-btn--outlined:hover:not(:disabled) {
-      background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-action-hover));
     }
     .ca-icon-btn--brand { --ca-btn-secondary-brand: 100%; }
     /* Neutral tone: border, icon and fills from neutral tokens, never --ca-brand-*. */
@@ -78,29 +72,18 @@
       border-color: var(--ca-outline-control);
       color: var(--ca-text-primary);
     }
-    .ca-icon-btn--neutral:hover:not(:disabled) {
-      background: var(--ca-action-hover);
-    }
     @media (prefers-reduced-motion: no-preference) {
       .ca-icon-btn:active:not(:disabled, [aria-disabled='true']) { scale: var(--ca-press-scale, 0.92); }
     }
 
-    .ca-icon-btn--neutral:active:not(:disabled) {
-      background: var(--ca-action-selected);
-    }
 
     /* Danger tone (outlined, ghost): error border and icon, tints capped at 10% (#700). */
     .ca-icon-btn--danger.ca-icon-btn--outlined {
       border-color: var(--ca-semantic-error);
     }
+
     .ca-icon-btn--danger {
       color: var(--ca-semantic-error);
-    }
-    .ca-icon-btn--danger:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-semantic-error) 6%, transparent);
-    }
-    .ca-icon-btn--danger:active:not(:disabled) {
-      background: color-mix(in oklab, var(--ca-semantic-error) 10%, transparent);
     }
 
     /* Ghost (`variant="ghost"`, or the deprecated `"text"`): both render `.ca-icon-btn--text` */
@@ -108,10 +91,23 @@
       background: transparent;
       color: var(--ca-text-secondary);
     }
-    .ca-icon-btn--text:hover:not(:disabled) {
-      background: var(--ca-action-hover);
-      color: var(--ca-text-primary);
+    .ca-icon-btn--neutral {
+      --_over: var(--ca-action-hover);
     }
+    .ca-icon-btn--neutral:active { --_over: var(--ca-action-selected); }
+    .ca-icon-btn--danger {
+      --_over: color-mix(in oklab, var(--ca-semantic-error) 6%, transparent);
+    }
+    .ca-icon-btn--text { --_over: var(--ca-action-hover); }
+    .ca-icon-btn--danger:active { --_over: color-mix(in oklab, var(--ca-semantic-error) 10%, transparent); }
+
+    /* The fill under a pointer and under a press. A phone keeps `:hover` on what was tapped last, so a finger only
+       gets the pressed one. */
+    @media (hover: hover) {
+      .ca-icon-btn:hover:not(:disabled) { background: var(--_over); }
+      .ca-icon-btn--text:hover:not(:disabled) { color: var(--ca-text-primary); }
+    }
+    .ca-icon-btn:active:not(:disabled) { background: var(--_over); }
 
     /* `shape="round"`: a circle; a ghost one keeps its fill while what it opens is open. */
     .ca-icon-btn--round { border-radius: var(--ca-radius-pill); }

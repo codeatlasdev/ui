@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, spyOn } from "bun:test";
 import { tick } from "svelte";
 import {
 	allByRole,
@@ -30,6 +30,23 @@ const echo = () => mockAgent({ "*": [say("answer")] });
 afterEach(() => localStorage.clear());
 
 describe("the chat screen", () => {
+	// #2866: in an installed app the title sat under the clock.
+	it("its header clears the status bar only when the chat starts at the top of the screen", async () => {
+		const top = spyOn(HTMLElement.prototype, "getBoundingClientRect");
+		for (const [y, clears] of [
+			[0, true],
+			[56, false],
+		] as const) {
+			top.mockReturnValue(new DOMRect(0, y, 390, 48));
+			const page = render(AgentChat, { chat: createAgentChat({ agent: echo() }), title: "Help" });
+			await tick();
+			const header = document.querySelector(".ca-agent-chat__header");
+			expect(header?.hasAttribute("data-top")).toBe(clears);
+			page.unmount();
+		}
+		top.mockRestore();
+	});
+
 	it("expands a slash command before sending", async () => {
 		const agent = echo();
 		const chat = createAgentChat({ agent });

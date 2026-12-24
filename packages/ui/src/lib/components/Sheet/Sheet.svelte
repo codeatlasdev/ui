@@ -127,8 +127,7 @@
 	function onDragStart(e: PointerEvent) {
 		// Swipe only applies to the bottom-sheet layout (handle is display:none on desktop).
 		if (!canSwipe || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
-		const target = e.target as HTMLElement;
-		if (target.closest("button, a, input, textarea, select")) return;
+		if ((e.target as HTMLElement).closest("button, a, input, textarea, select")) return;
 		if (!(e.currentTarget as HTMLElement).offsetParent) return;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		start(e.clientX, e.clientY, e.timeStamp);
@@ -218,7 +217,7 @@
 		{@attach presence.ref}
 		{@attach modalLayer(() => ({ onDismiss: dismiss, initial: 'container', closing: !open, inline, history }))}
 	>
-		<!-- Pointer-only gesture surface; keyboard users dismiss with Escape or the close button. -->
+		<!-- Pointer only (Escape and the button are the keyboard's). A drag whose `touchmove` nobody takes eats Chrome's next tap (#2866). -->
 		<div
 			role="presentation"
 			class={['ca-sheet__grab', { 'ca-sheet__grab--active': canSwipe }]}
@@ -226,6 +225,7 @@
 			onpointermove={(e) => move(e.clientX, e.clientY, e.timeStamp)}
 			onpointerup={() => end()}
 			onpointercancel={() => end()}
+			{@attach (el) => el.addEventListener("touchmove", (e) => dragging && e.preventDefault(), { passive: false })}
 		>
 			<div class="ca-sheet__handle" aria-hidden="true"></div>
 			{#if title || description}

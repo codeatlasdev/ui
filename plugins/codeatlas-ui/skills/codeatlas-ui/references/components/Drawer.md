@@ -15,7 +15,7 @@ Drawer: side panel, second layer.
 | `hideTitle?` | `boolean` | `false` | Keeps `title` as the accessible name but hides the heading visually; the header shrinks to the close button. |
 | `chromeless?` | `boolean` | `false` | Omits the header (and its close button) and the body padding: the content brings its own header, close button and scroll area. Name the panel with `title` (screen readers only), `aria-label` or `aria-labelledby`. |
 | `mobile?` | `'drawer' \| 'sheet'` |  | `'sheet'`: below 900px a left/right panel is a bottom sheet (full width, a drag down closes it). CSS only, so a rotation never remounts the content. |
-| `swipeToDismiss?` | `boolean` | `true` | `mobile="sheet"` only: a downward drag closes it, as on `Sheet`. |
+| `swipeToDismiss?` | `boolean` | `true` | A finger drags the panel to its own edge (down for a bottom one or `mobile="sheet"`) to close it. |
 | `width?` | `string` | `'360px'` | Width (left/right). Default: 360px |
 | `fullBleedBelow?` | `'sm' \| 'md' \| 'lg'` |  | Below this breakpoint (`sm` 600px, `md` 900px, `lg` 1200px) a left/right panel is exactly the viewport width and height (`--ca-vh`), without radius, border or the page strip; safe-area padding is kept. |
 | `resizable?` | `boolean` | `false` | The user resizes a left/right panel by its inner edge (pointer and arrow keys). No handle while full bleed. |
@@ -39,7 +39,7 @@ Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-app-top`: `0px`, top of `dialog.ca-drawer[data-full-bleed='sm']:is(.ca-drawer--left, .ca-drawer--right)`
+- `--ca-app-top`: `0px`, top of `dialog.ca-drawer--right`
 - `--ca-dialog-handle-width`: `36px`, set on `dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before`
 - `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
 - `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`

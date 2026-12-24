@@ -25,7 +25,7 @@ Internal (may change in any release): `ca-dialog-in` `ca-dialog-out` `ca-dialog-
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-app-top`: `0px`, inset of `dialog.ca-dialog.ca-dialog--full`
+- `--ca-app-top`: `0px`, inset of `dialog.ca-docs-search`
 - `--ca-dialog-handle-width`: `36px`, set on `dialog.ca-dialog[data-mobile='sheet'][data-swipe]:not([data-fullscreen-below])::before`
 - `--ca-dialog-radius`: `var(--ca-radius-xl)`, border-radius of `dialog.ca-dialog`
 - `--ca-dialog-split-columns`: `1fr 1fr`, grid-template-columns of `.ca-dialog--split .ca-dialog__body`

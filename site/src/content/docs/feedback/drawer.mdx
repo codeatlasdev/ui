@@ -33,7 +33,7 @@ import NotificationsSrc from "~/demos/feedback/drawer/Notifications.svelte?raw";
 </Drawer>
 ```
 
-Same architecture as [Dialog](/docs/feedback/dialog/): the overlay blurs the page and the panel is a solid surface that slides in from an edge. For a mobile bottom panel with swipe to dismiss, use [Sheet](/docs/feedback/sheet/).
+Same architecture as [Dialog](/docs/feedback/dialog/): the overlay blurs the page and the panel is a solid surface that slides in from an edge. On a touch screen a drag toward the panel's own edge closes it (`swipeToDismiss={false}` turns that off). For a mobile bottom panel with resting heights, use [Sheet](/docs/feedback/sheet/).
 
 <Demo title="Left and bottom" description="Left suits mobile navigation. Bottom is a simple bottom panel without gestures." src={SidesSrc}><Sides client:visible /></Demo>
 <Demo title="Notification panel" description="A real-world use: a 400px wide panel on the right." src={NotificationsSrc}><Notifications client:visible /></Demo>

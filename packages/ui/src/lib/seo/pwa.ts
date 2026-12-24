@@ -88,8 +88,9 @@ export interface AppleMetaOptions {
 	/** Title under the icon. */
 	title?: string;
 	/**
-	 * `black-translucent` draws the page under the status bar (needs `viewport-fit=cover`
-	 * and `--ca-safe-top` padding). @default "black-translucent"
+	 * `default` keeps the page under the status bar, which takes the page's colour. `black-translucent` draws the page
+	 * behind it (needs `viewport-fit=cover` and `--ca-safe-top` padding), and iOS then ends every `fixed` or
+	 * `dvh`-tall element short of the bottom of the screen by the height of the bar. @default "default"
 	 */
 	statusBarStyle?: "default" | "black" | "black-translucent";
 	/**
@@ -109,7 +110,7 @@ export function appleMeta(o: AppleMetaOptions): string {
 		app ? '<meta name="mobile-web-app-capable" content="yes" />' : "",
 		app ? '<meta name="apple-mobile-web-app-capable" content="yes" />' : "",
 		app
-			? `<meta name="apple-mobile-web-app-status-bar-style" content="${o.statusBarStyle ?? "black-translucent"}" />`
+			? `<meta name="apple-mobile-web-app-status-bar-style" content="${o.statusBarStyle ?? "default"}" />`
 			: "",
 		o.title ? `<meta name="apple-mobile-web-app-title" content="${escapeHtml(o.title)}" />` : "",
 		`<link rel="apple-touch-icon" href="${escapeHtml(o.touchIcon)}" />`,

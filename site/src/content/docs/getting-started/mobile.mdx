@@ -139,9 +139,11 @@ Mobile browsers tint their status bar and toolbar from the page. The package fee
 
 ## Back button on mobile
 
-On a phone, Back (the Android button, the iOS edge swipe, an installed PWA's Back) should close the open Sheet or MobilePane, not leave the page with the draft and scroll position lost. The package does this with one history entry per open modal layer (Dialog, AlertDialog, Sheet, Drawer, MobilePane, CommandPalette, Lightbox). Popovers, menus and tooltips never take one.
+On a phone, Back (the Android button, the iOS edge swipe, an installed PWA's Back) should close the open Sheet or MobilePane, not leave the page and lose the draft.
 
-Opt in once, at app level:
+**Chrome 126 and later on Android needs no setup**: Back closes the layer on top, a menu or a list included.
+
+**The iOS edge swipe and older browsers** need one history entry per open modal layer (Dialog, AlertDialog, Sheet, Drawer, MobilePane, CommandPalette, Lightbox). Popovers, menus and tooltips take none. Opt in once:
 
 ```svelte
 <!-- SvelteKit: src/routes/+layout.svelte -->
