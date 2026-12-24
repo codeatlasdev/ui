@@ -162,7 +162,7 @@
 	"packages/ui/src/lib/offline/worker.ts": 161,
 	"packages/ui/src/lib/pdf/pdf.ts": 212,
 	"packages/ui/src/lib/primitives/dnd.svelte.ts": 103,
-	"packages/ui/src/lib/primitives/dnd.ts": 1165,
+	"packages/ui/src/lib/primitives/dnd.ts": 1164,
 	"packages/ui/src/lib/primitives/gesture.ts": 214,
 	"packages/ui/src/lib/primitives/layer.ts": 458,
 	"packages/ui/src/lib/primitives/listbox.svelte.ts": 161,
