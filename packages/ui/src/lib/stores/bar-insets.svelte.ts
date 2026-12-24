@@ -21,7 +21,6 @@ export interface BarOptions {
 	reserve?: boolean;
 }
 
-const SIDES = ["top", "bottom"] as const;
 const bars = new Map<HTMLElement, Required<BarOptions> & { edge: BarEdge }>();
 const inset = $state({ top: 0, bottom: 0 });
 const float = $state({ top: 0, bottom: 0 });
@@ -33,46 +32,47 @@ function measure() {
 	const root = document.documentElement;
 	const count = { top: 0, bottom: 0 };
 	const sum = { top: 0, bottom: 0 };
-	const loose: { el: HTMLElement; edge: BarEdge; top: number; bottom: number }[] = [];
+	const loose: { el: HTMLElement; edge: BarEdge; r: DOMRect }[] = [];
 	for (const [el, { edge, reserve }] of bars) {
 		count[edge]++;
 		const style = getComputedStyle(el);
 		const r = el.getBoundingClientRect();
 		// A bar that is not displayed has no height.
 		if (!r.height || style.position === "static") continue;
-		if (!reserve) loose.push({ el, edge, top: r.top, bottom: r.bottom });
-		else if (style.position === "fixed")
-			sum[edge] += Math.max(0, Math.ceil(edge === "top" ? r.bottom : root.clientHeight - r.top));
-		else sum[edge] += Math.ceil(r.height);
+		if (!reserve) loose.push({ el, edge, r });
+		else {
+			// Its own distance from the edge, not `r.top`: iOS counts the pan of the page in it under a keyboard (#2872).
+			const gap = style.position === "fixed" && parseFloat(style[edge]);
+			sum[edge] += Math.max(0, Math.ceil(r.height + (gap || 0)));
+		}
 	}
 	const reach = { ...sum };
-	for (const bar of loose) {
+	for (const { el, edge, r } of loose) {
 		// A bar inside another one (a mobile header in the shell's sticky header) is the same bar.
-		if (loose.some((outer) => outer !== bar && outer.el.contains(bar.el))) continue;
+		if (loose.some((outer) => outer.el !== el && outer.el.contains(el))) continue;
 		// A sticky bar counts only while it rests against the clearance line of its edge.
-		const h = Math.ceil(bar.bottom - bar.top);
+		const vh = root.clientHeight;
 		if (
-			bar.edge === "top"
-				? bar.top <= sum.top + 2 && bar.bottom > 0
-				: bar.bottom >= root.clientHeight - sum.bottom - 2 && bar.top < root.clientHeight
+			edge === "top"
+				? r.top <= sum.top + 2 && r.bottom > 0
+				: r.bottom >= vh - sum.bottom - 2 && r.top < vh
 		)
-			reach[bar.edge] += h;
+			reach[edge] += Math.ceil(r.height);
 	}
-	for (const side of SIDES) {
-		inset[side] = sum[side];
-		float[side] = reach[side];
-		for (const [name, px] of Object.entries({ inset: sum[side], float: reach[side] })) {
+	Object.assign(inset, sum);
+	Object.assign(float, reach);
+	for (const side of ["top", "bottom"] as const) {
+		for (const [name, of] of Object.entries({ inset: sum, float: reach })) {
 			const token = `--ca-${name}-${side}`;
 			// An empty value removes the property. The same one, written on every scroll, restyles the page each time.
-			const value = count[side] ? `${px}px` : "";
+			const value = count[side] ? `${of[side]}px` : "";
 			if (root.style.getPropertyValue(token) !== value) root.style.setProperty(token, value);
 		}
 	}
 }
 
 function schedule() {
-	if (frame) return;
-	frame = requestAnimationFrame(() => {
+	frame ||= requestAnimationFrame(() => {
 		frame = 0;
 		measure();
 	});
@@ -85,7 +85,7 @@ function listen(on: boolean) {
 }
 
 function register(el: HTMLElement, edge: BarEdge, options: BarOptions = {}): () => void {
-	if (bars.size === 0) {
+	if (!bars.size) {
 		listen(true);
 		observer = new ResizeObserver(measure);
 	}
@@ -95,7 +95,7 @@ function register(el: HTMLElement, edge: BarEdge, options: BarOptions = {}): () 
 	return () => {
 		if (!bars.delete(el)) return;
 		observer?.unobserve(el);
-		if (bars.size === 0) {
+		if (!bars.size) {
 			observer?.disconnect();
 			listen(false);
 			cancelAnimationFrame(frame);

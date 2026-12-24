@@ -9,17 +9,19 @@ export function hideUnderKeyboard(bar: HTMLElement): (() => void) | undefined {
 	if (!vv) return;
 	const html = document.documentElement;
 	const open = keyboardDetector(html);
-	const measure = () => {
-		// Pinch-zoom shrinks the visual viewport too: that is not a keyboard.
-		if (vv.scale > 1.01) return;
-		const away = open(html.clientHeight, vv.height);
+	const hide = (away: boolean) => {
 		bar.toggleAttribute("data-ca-keyboard", away);
 		html.toggleAttribute("data-ca-nav-away", away);
+		if (away) void import("../../actions/keyboard-page.js").then((m) => m.raise());
+	};
+	const measure = () => {
+		// Pinch-zoom shrinks the visual viewport too: that is not a keyboard.
+		if (vv.scale <= 1.01) hide(open(html.clientHeight, vv.height));
 	};
 	vv.addEventListener("resize", measure);
 	measure();
 	return () => {
 		vv.removeEventListener("resize", measure);
-		html.removeAttribute("data-ca-nav-away");
+		hide(false);
 	};
 }

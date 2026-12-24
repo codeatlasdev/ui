@@ -37,8 +37,10 @@ function fit(el: HTMLElement, anchor: Element, signal: AbortSignal): void {
 	const room = () => {
 		const a = anchor.getBoundingClientRect();
 		const own = el.getBoundingClientRect();
-		if (own.bottom <= a.top + 1) return a.top - vv.offsetTop;
-		return own.top >= a.bottom - 1 ? vv.offsetTop + vv.height - a.bottom : vv.height;
+		// In page pixels: iOS gives a box from the top of what is seen, others from the top of the layout (#2872).
+		const top = vv.pageTop - window.scrollY;
+		if (own.bottom <= a.top + 1) return a.top - top;
+		return own.top >= a.bottom - 1 ? top + vv.height - a.bottom : vv.height;
 	};
 	const measure = () => {
 		if (el.contains(document.activeElement) && takesKeys() && room() < ENOUGH)

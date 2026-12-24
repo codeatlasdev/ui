@@ -31,6 +31,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 
 - `--ca-agent-chat-min-width`: `22.5rem`, min-inline-size of `.ca-agent-chat[data-artifact] .ca-agent-chat__main`
 - `--ca-agent-chat-side-width`: `16rem`, inline-size of `.ca-agent-chat__side`
+- `--ca-app-top`: `0px`, padding-block-start of `:root[data-ca-keyboard] .ca-agent-chat__main[data-top]`
 - `--ca-chat-width`: `46rem`, max-inline-size of `.ca-agent-chat__column`
 
 Data attributes: `data-artifact`, `data-ca-keyboard`, `data-empty`, `data-top`

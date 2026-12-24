@@ -50,3 +50,33 @@ describe("Escape while a modal is open", () => {
 		expect(menu()).toBe(1);
 	});
 });
+
+// A list closed by the press was off the stack by the click, which then closed the sheet under it (#2872).
+describe("a press on the scrim", () => {
+	const press = (el: HTMLElement) => {
+		for (const type of ["pointerdown", "click"])
+			el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5 }));
+	};
+	const sheet = () => {
+		const dialog = document.createElement("dialog");
+		dialog.getBoundingClientRect = () => new DOMRect(0, 300, 390, 500);
+		return dialog;
+	};
+
+	it("closes the list on top, and the next one the layer under it", () => {
+		const dialog = sheet();
+		const modal = layer(dialog, "modal");
+		const list = document.createElement("div");
+		Object.assign(list, { showPopover() {}, hidePopover() {} });
+		document.body.append(list);
+		let closed = 0;
+		const handle = openLayer(list, {
+			kind: "popover",
+			onDismiss: () => (closed++, handle.close()),
+		});
+		press(dialog);
+		expect([closed, modal()]).toEqual([1, 0]);
+		press(dialog);
+		expect([closed, modal()]).toEqual([1, 1]);
+	});
+});

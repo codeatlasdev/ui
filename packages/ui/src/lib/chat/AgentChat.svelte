@@ -127,10 +127,10 @@
     {#if hasHistory}
       {#if panel.wide && threadPanel.current}<threadPanel.current {chat} wide bind:sheet={panel.sheet} />{:else if !threadPanel.failed}<div class="ca-agent-chat__side" aria-hidden="true"></div>{/if}
     {/if}
-    <div bind:this={main} onkeydown={findKey} class="ca-agent-chat__main" data-empty={empty ? '' : undefined} {@attach keyboardAware()}>
+    <div bind:this={main} onkeydown={findKey} class="ca-agent-chat__main" data-empty={empty ? '' : undefined} {@attach touchesTop} {@attach keyboardAware()}>
       {#if findPanel.current && !empty}<findPanel.current texts={searchable} container={main} onjump={jump} />{/if}
       {#if title || header || hasHistory}
-        <div class="ca-agent-chat__header" {@attach touchesTop}>
+        <div class="ca-agent-chat__header">
           {#if hasHistory}
             <span class="ca-agent-chat__narrow">
               <IconButton variant="ghost" tone="neutral" aria-label={t().agentChat.conversations} onpointerenter={threadPanel.load} onfocus={threadPanel.load} onclick={panel.show}><History size={20} /></IconButton>

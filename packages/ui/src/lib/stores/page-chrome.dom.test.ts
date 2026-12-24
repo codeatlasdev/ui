@@ -36,6 +36,23 @@ describe("what a scroll costs and what it colours (#2866)", () => {
 		expect(write).not.toHaveBeenCalled();
 	});
 
+	// iOS gives boxes from the top of what is seen while the keyboard leaves: the bar counted the pan too (#2872).
+	it("a bottom bar that returns while the keyboard leaves takes its own height", () => {
+		const bar = document.body.appendChild(document.createElement("div"));
+		bar.style.position = "fixed";
+		spyOn(bar, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 359, 390, 56));
+		Object.defineProperty(document.documentElement, "clientHeight", {
+			value: 714,
+			configurable: true,
+		});
+		Object.defineProperty(window, "visualViewport", { value: { height: 411 }, configurable: true });
+		stop = barInsets.register(bar, "bottom");
+		const inset = document.documentElement.style.getPropertyValue("--ca-inset-bottom");
+		Reflect.deleteProperty(document.documentElement, "clientHeight");
+		Reflect.deleteProperty(window, "visualViewport");
+		expect(inset).toBe("56px");
+	});
+
 	it("under the scrim of a layer the status bar is as dim as the page", async () => {
 		document.body.innerHTML = "<dialog></dialog>";
 		const dialog = document.querySelector("dialog") as HTMLDialogElement;

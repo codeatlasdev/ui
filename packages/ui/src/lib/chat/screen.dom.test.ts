@@ -40,7 +40,7 @@ describe("the chat screen", () => {
 			top.mockReturnValue(new DOMRect(0, y, 390, 48));
 			const page = render(AgentChat, { chat: createAgentChat({ agent: echo() }), title: "Help" });
 			await tick();
-			const header = document.querySelector(".ca-agent-chat__header");
+			const header = document.querySelector(".ca-agent-chat__main");
 			expect(header?.hasAttribute("data-top")).toBe(clears);
 			page.unmount();
 		}

@@ -108,6 +108,7 @@ describe("keyboardAware (#2224)", () => {
 		const arrives = async () => {
 			await import("./ios-keyboard.ts");
 			await import("./ios-pane.ts");
+			await import("./keyboard-page.ts");
 			await new Promise(requestAnimationFrame);
 		};
 		const tap = async (to = 10) => {
@@ -192,6 +193,7 @@ describe("keyboardAware (#2224)", () => {
 			const [a, b] = [...document.querySelectorAll("input")];
 			a?.focus();
 			await open(300);
+			await arrives();
 			b?.focus();
 			await frame();
 			await frame();
@@ -205,6 +207,23 @@ describe("keyboardAware (#2224)", () => {
 			// Tapped before the keyboard has left: it stays open, and the browser tells nothing new.
 			a?.focus();
 			expect(height()).toBe("500px");
+		});
+
+		it("lets iOS bring the field up on a phone on its side, but not over a modal pane (#2872)", async () => {
+			system(true);
+			const height = spyOn(window, "innerHeight", "get" as never).mockReturnValue(340 as never);
+			expect((await tap()).focus).not.toHaveBeenCalled();
+			document.body.innerHTML = '<dialog id="modal"><textarea></textarea></dialog>';
+			const pane = attach("modal");
+			// happy-dom has no `:modal`.
+			spyOn(pane, "matches").mockReturnValue(true);
+			await arrives();
+			const field = document.querySelector("textarea") as HTMLTextAreaElement;
+			const focus = spyOn(field, "focus");
+			touch(field, "touchstart", 10);
+			touch(field, "touchend", 10);
+			expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+			height.mockRestore();
 		});
 
 		it("leaves a drag that ends on it, and every other system, alone", async () => {
