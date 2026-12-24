@@ -5,7 +5,8 @@ let waiting = false;
 /**
  * Android shortens the page for the keyboard and moves the reader to the field. When it closes, Chromium leaves the page
  * higher than it was, and the bottom bar that returns makes it longer still: a reader at the end had the field behind the
- * bar (#2876). `from` is the scroll as the field was tapped. A reader who has moved on stays where they are.
+ * bar (#2876). `from` is the scroll as the field was tapped. A reader who has moved on stays there, or at the
+ * end when the shorter page went further (#2882).
  */
 export function follow(from: number): void {
 	const html = document.documentElement;
@@ -18,9 +19,9 @@ export function follow(from: number): void {
 	const { href } = location;
 	const heard = new AbortController();
 	const { signal } = heard;
-	const end = () => html.scrollHeight - html.clientHeight;
 	let moved = false;
-	let atEnd = false;
+	/** Where the page was last, with the keyboard open. */
+	let last = window.scrollY;
 	const theirs = () => {
 		moved = true;
 	};
@@ -28,12 +29,12 @@ export function follow(from: number): void {
 		if (open()) return;
 		vv.removeEventListener("resize", closed);
 		waiting = false;
-		if (moved && !atEnd) return heard.abort();
-		const to = moved ? end : () => from;
+		const to = moved ? last : from;
 		moved = false;
 		const go = () => {
 			if (moved || open() || !field?.isConnected || location.href !== href) return;
-			window.scrollTo({ top: to(), behavior: "instant" });
+			const end = html.scrollHeight - html.clientHeight;
+			window.scrollTo({ top: Math.min(to, end), behavior: "instant" });
 		};
 		go();
 		// The browser takes its toolbar back a frame later and undoes that, and the bar takes its room when it is drawn.
@@ -47,9 +48,9 @@ export function follow(from: number): void {
 	};
 	window.addEventListener("touchmove", theirs, { signal, passive: true });
 	document.addEventListener("focusin", theirs, { signal });
-	window.addEventListener("scroll", () => (atEnd = window.scrollY >= end() - 1), {
-		signal,
-		passive: true,
-	});
+	const scrolled = () => {
+		if (open()) last = window.scrollY;
+	};
+	window.addEventListener("scroll", scrolled, { signal, passive: true });
 	vv.addEventListener("resize", closed);
 }

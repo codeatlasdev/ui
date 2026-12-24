@@ -279,7 +279,7 @@ export function openLayer(el: HTMLElement, options: LayerOptions): LayerHandle {
 			}
 			// Only the layer on top is asked: a press that closes a list does not close the sheet under it too (#2872).
 			if (kind === "modal")
-				return void (downOnScrim = type === "pointerdown" && onScrim(el, e as MouseEvent));
+				return void (type === "pointerdown" && (downOnScrim = onScrim(el, e as MouseEvent)));
 			if (options.outside === false) return;
 			if (type === "focusin" && !options.focusOutside) return;
 			if (isInside(el, options, e.target)) return;

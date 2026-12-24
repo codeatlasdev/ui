@@ -88,11 +88,6 @@ describe("the page after Android's keyboard", () => {
 	});
 
 	for (const [who, act] of [
-		["scrolled", () => window.dispatchEvent(new Event("touchmove"))],
-		[
-			"went to another field",
-			() => document.body.appendChild(field.cloneNode() as HTMLElement).focus(),
-		],
 		["left the page", () => history.replaceState(null, "", "/other")],
 		["saw the field go", () => field.remove()],
 	] as const)
@@ -103,14 +98,28 @@ describe("the page after Android's keyboard", () => {
 			expect(tops()).toEqual([]);
 		});
 
-	it("is at its end when the reader scrolled there", () => {
-		follow(200);
-		window.dispatchEvent(new Event("touchmove"));
-		set(window, "scrollY", 749);
+	// Left alone, it stayed where Chromium had put it: 136 px above its end (#2882).
+	for (const [where, y, top] of [
+		["where the reader scrolled it", 98, 98],
+		["at its end when that place is gone", 718, 548],
+	] as const)
+		it(`is ${where}`, () => {
+			follow(300);
+			window.dispatchEvent(new Event("touchmove"));
+			set(window, "scrollY", y);
+			window.dispatchEvent(new Event("scroll"));
+			set(html, "clientHeight", 728);
+			set(html, "scrollHeight", 1276);
+			close();
+			expect(tops()).toEqual([top]);
+		});
+
+	it("is where another field was, not where the first one was tapped", () => {
+		follow(548);
+		(document.body.appendChild(field.cloneNode()) as HTMLElement).focus();
+		set(window, "scrollY", 120);
 		window.dispatchEvent(new Event("scroll"));
-		set(html, "clientHeight", 728);
-		set(html, "scrollHeight", 1276);
 		close();
-		expect(tops()).toEqual([548]);
+		expect(tops()).toEqual([120]);
 	});
 });

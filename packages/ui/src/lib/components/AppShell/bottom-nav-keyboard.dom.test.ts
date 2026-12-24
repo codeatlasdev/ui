@@ -101,6 +101,8 @@ describe("BottomNav and the on-screen keyboard (#2316)", () => {
 		const at = (y: number) =>
 			Object.defineProperty(window, "scrollY", { value: y, configurable: true });
 		const scroll = spyOn(window, "scrollTo").mockImplementation(() => {});
+		const html = document.documentElement;
+		Object.defineProperty(html, "scrollHeight", { value: 2000, configurable: true });
 		at(548);
 		input.dispatchEvent(new Event("pointerdown", { bubbles: true }));
 		input.focus();
@@ -113,6 +115,7 @@ describe("BottomNav and the on-screen keyboard (#2316)", () => {
 		await resize({ layout: 800, visual: 800 });
 		const tops = scroll.mock.calls.map(([o]) => (o as ScrollToOptions).top);
 		scroll.mockRestore();
+		Reflect.deleteProperty(html, "scrollHeight");
 		expect(tops[0]).toBe(548);
 	});
 
