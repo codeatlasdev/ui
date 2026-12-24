@@ -7,8 +7,15 @@ const PRESET_ID = /^[^"'\\<>{};\x00-\x1f\x7f]+$/;
 const PROPERTY = /^[\p{L}\p{N}_-]+$/u;
 
 /**
- * True when `value` stays one declaration value: strings, brackets and `url(` closed, no `;` or `{` outside them,
- * no comment or escape outside a string.
+ * What an unquoted `url(...)` may hold. A browser reads `url(` as one token up to its `)` and `#url(` or `aurl(` as a
+ * bracket with strings inside; with none of these characters both readings end at the same `)`.
+ */
+const BARE_URL = /^(?!.*\/\*)[^"'()[\]{}\\]*$/s;
+const QUOTED = /^[ \t\n\r\f]*["']/;
+
+/**
+ * True when `value` stays one declaration value: strings, comments, brackets and `url(` closed, no `;` or `{`
+ * outside them, no escape outside a string.
  */
 function oneValue(value: string): boolean {
 	const open: string[] = [];
@@ -20,15 +27,18 @@ function oneValue(value: string): boolean {
 			else if (c === quote) quote = "";
 			else if (c === "\n" || c === "\r" || c === "\f") return false;
 		} else if (c === '"' || c === "'") quote = c;
-		else if (c === "\\" || (c === "/" && value[i + 1] === "*")) return false;
-		else if (
+		else if (c === "\\" || value.startsWith("<!--", i)) return false;
+		else if (c === "/" && value[i + 1] === "*") {
+			i = value.indexOf("*/", i + 2) + 1;
+			if (!i) return false;
+		} else if (
 			c === "(" &&
 			/url$/i.test(value.slice(i - 3, i)) &&
-			!/^\s*["']/.test(value.slice(i + 1))
+			!QUOTED.test(value.slice(i + 1))
 		) {
-			// An unquoted url is one token up to the first `)`, whatever is inside.
-			i = value.indexOf(")", i);
-			if (i < 0) return false;
+			const end = value.indexOf(")", i);
+			if (end < 0 || !BARE_URL.test(value.slice(i + 1, end))) return false;
+			i = end;
 		} else if (c === "(") open.push(")");
 		else if (c === "[") open.push("]");
 		else if (c === "{") {
@@ -55,7 +65,7 @@ export function cssBlock(
 			.replace(/<\/(?=style)/gi, "<\\/");
 		if (!PROPERTY.test(name) || !oneValue(value))
 			throw new Error(
-				`[codeatlasdev/ui] theme: ${JSON.stringify(name)}: ${JSON.stringify(value)} is not one CSS declaration (no ";", "{", "}", comment or unclosed quote; one token or property per entry)`
+				`[codeatlasdev/ui] theme: ${JSON.stringify(name)}: ${JSON.stringify(value)} is not one CSS declaration (no ";", "{", "}" or unclosed quote; quote the address of a url(); one token or property per entry)`
 			);
 		safe[name] = value;
 	}

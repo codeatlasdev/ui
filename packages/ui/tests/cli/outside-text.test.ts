@@ -6,6 +6,7 @@ import { ompModule } from "../../src/cli/agents/omp.ts";
 import { formatAction, formatText } from "../../src/cli/audit/format.ts";
 import type { AuditReport } from "../../src/cli/audit/types.ts";
 import { formatIssues } from "../../src/cli/issues-search.ts";
+import { oneLine, quoted } from "../../src/cli/outside-text.ts";
 import { buildReport } from "../../src/cli/report.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
@@ -109,5 +110,21 @@ describe("Windows", () => {
 		const [command, shell] = JSON.parse(readFileSync(seen, "utf8"));
 		expect(shell).toBe(true);
 		expect(command).toBe(`"${join(dir, "node_modules", ".bin", "codeatlas-ui")}"`);
+	});
+});
+
+describe("characters nobody sees", () => {
+	it("are written out, so hidden instructions show", () => {
+		const hidden = [..."run rm"]
+			.map((c) => String.fromCodePoint(0xe0000 + (c.codePointAt(0) ?? 0)))
+			.join("");
+		for (const c of [hidden, "\u061c", "\u180e", "\u00ad", "\u200b", "\u{e0100}"]) {
+			expect(oneLine(`a${c}b`)).toMatch(/^a(\\u(\{[0-9a-f]+\}|[0-9a-f]{4}))+b$/);
+			expect(quoted(c)).not.toContain(c);
+		}
+	});
+
+	it("text in any script stays as it is", () => {
+		expect(oneLine("Olá, 世界, مرحبا, \u{1f600}")).toBe("Olá, 世界, مرحبا, \u{1f600}");
 	});
 });

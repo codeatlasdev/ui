@@ -30,6 +30,26 @@ describe("theme values cannot leave their place", () => {
 		["a font", { fonts: { body: "Inter;}body{display:none" } }],
 		["a newline in a string", { fonts: { body: '"a\n}body{x:y' } }],
 		["an open comment", { fonts: { mono: "a /*" } }],
+		[
+			"an escaped end of an address",
+			{ overrides: { light: { "--ca-x": 'url(\\)");}body{display:none}x{y:"' } } },
+		],
+		[
+			"a name that ends in url",
+			{ overrides: { light: { "--ca-x": 'aurl(x")");}body{display:none}x{y:"' } } },
+		],
+		[
+			"a hash that ends in url",
+			{ overrides: { light: { "--ca-x": '#url(x")");}body{display:none}x{y:"' } } },
+		],
+		[
+			"an address after an old comment mark",
+			{ overrides: { light: { "--ca-x": '<!--url(x");}body{display:none}z{y:")' } } },
+		],
+		[
+			"an address after a no-break space",
+			{ overrides: { light: { "--ca-x": 'url(\u00a0");}body{display:none}z{y:")' } } },
+		],
 		["typography", { typography: { measure: "1ch}*{x:y" } }],
 	])("refuses %s", (_, options) => {
 		expect(() => themeHead(options as never)).toThrow("[codeatlasdev/ui]");
@@ -42,10 +62,13 @@ describe("theme values cannot leave their place", () => {
 				light: {
 					"--ca-brand-main": "red;",
 					"--ca-page-mesh": "url(data:image/png;base64,AA==)",
+					"--ca-a": "red /* brand; {old} */",
+					"--ca-b": "url( \"data:image/svg+xml,<svg a='(1)'/>\" ) center / cover",
 				},
 			},
 		});
 		expect(head).toContain('"A; {b}", sans-serif');
 		expect(head).toContain("url(data:image/png;base64,AA==)");
+		expect(head).toContain("red /* brand; {old} */");
 	});
 });
