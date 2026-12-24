@@ -11,7 +11,7 @@ The installed package outranks this file: `get_component("TextArea")` (MCP) answ
 | `hideLabel?` | `boolean` | `false` | Keeps `label` for assistive tech only (`.ca-sr-only`). |
 | `placeholder?` | `string` | `''` |  |
 | `value?` | `string` | `''` | `bind:` |
-| `rows?` | `number` | `4` |  |
+| `rows?` | `number` | `minRows ?? 4` |  |
 | `minRows?` | `number` |  |  |
 | `error?` | `string` |  |  |
 | `description?` | `string` |  |  |
