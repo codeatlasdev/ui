@@ -14,7 +14,7 @@ const dialog = () => document.querySelector<HTMLDialogElement>("dialog[open]");
 
 it("moves a row to the position someone types, and asks afresh for the next row", async () => {
 	const moves: unknown[] = [];
-	const { container } = render(SortableList<string>, {
+	const { container } = render(SortableList, {
 		items: ["a", "b", "c", "d"],
 		getId: (x: string) => x,
 		getLabel: (x: string) => x.toUpperCase(),
