@@ -28,15 +28,17 @@
       top: var(--ca-space-0-5);
       /* Sits on the icon's top-right corner, inside the button so overflow never clips it. */
       inset-inline-end: var(--ca-space-1);
-      min-width: var(--ca-space-4);
-      height: var(--ca-space-4);
+      /* The tokens of the anchored `Badge` (#2446); unset, the sizes and place of before. */
+      min-width: var(--ca-badge-indicator-size, var(--ca-space-4));
+      height: var(--ca-badge-indicator-size, var(--ca-space-4));
+      translate: var(--ca-badge-indicator-offset, 0%) calc(-1 * var(--ca-badge-indicator-offset, 0%));
       padding: 0 var(--ca-space-1);
       box-sizing: border-box;
       border-radius: var(--ca-radius-round);
       background: color-mix(in oklab, var(--ca-brand-fill) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary));
       color: color-mix(in oklab, var(--ca-brand-contrast) var(--ca-nav-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-base));
-      font-size: var(--ca-font-size-nano);
-      font-weight: var(--ca-font-weight-semibold);
+      font-size: var(--ca-badge-indicator-font-size, var(--ca-font-size-nano));
+      font-weight: var(--ca-badge-indicator-weight, var(--ca-font-weight-semibold));
       line-height: 1;
       display: flex;
       align-items: center;

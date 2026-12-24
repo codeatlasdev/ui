@@ -3,6 +3,7 @@
    * Internal: the header of a titled block, one look for `Card` and `Section` (#2484): title (with an icon and a
    * count), a muted line under it, actions at the end. The actions drop under the text before it is squeezed.
    */
+  import './block-title.css';
   import type { Snippet } from 'svelte';
   import { useLocale } from '../../i18n/state.svelte.js';
   import type { IconSource } from '../../types.js';
@@ -35,7 +36,7 @@
 </script>
 
 {#snippet name()}
-  <svelte:element this={tag} id="{id}-title" class={part.title}>
+  <svelte:element this={tag} id="{id}-title" class="{part.title} ca-x-block-title">
     {#if icon}<span class="ca-x-block-icon" aria-hidden="true"><IconSlot {icon} size={18} stroke-width={1.75} /></span>{/if}
     {title}
     {#if count !== undefined}<span class="ca-x-block-count">{formatNumber(count, locale())}</span>{/if}
@@ -74,14 +75,6 @@
       display: block;
       min-width: 0;
       overflow-wrap: anywhere;
-      margin: 0 0 var(--ca-space-4);
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-font-size-body1);
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      line-height: var(--ca-line-height-tight);
     }
     :global(.ca-section__title) { font-size: var(--ca-section-title-size, var(--ca-font-size-body1)); margin-bottom: var(--ca-section-header-gap, var(--ca-space-4)); }
     .ca-x-block-icon { display: inline-flex; vertical-align: middle; margin-inline-end: var(--ca-space-2); color: var(--ca-text-secondary); }

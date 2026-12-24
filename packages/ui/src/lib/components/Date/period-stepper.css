@@ -19,6 +19,7 @@
       font: inherit;
     }
     .ca-period__step { flex: none; min-width: var(--ca-touch-target); padding: 0; }
+    .ca-period__step:dir(rtl) > svg { scale: -1 1; }
     .ca-period__step:disabled { color: var(--ca-text-disabled); }
     .ca-period__step:hover:not(:disabled),
     .ca-period .ca-period__label:hover { background: var(--ca-action-hover); }

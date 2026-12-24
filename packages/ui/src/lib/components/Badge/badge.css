@@ -14,7 +14,8 @@
       left: calc(100% - var(--_size));
       width: max-content;
       white-space: nowrap;
-      transform: translate(var(--ca-badge-indicator-offset, 25%), calc(-1 * var(--ca-badge-indicator-offset, 25%)));
+      --_off: var(--ca-badge-indicator-offset, 25%);
+      transform: translate(var(--_off), calc(-1 * var(--_off)));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -26,6 +27,10 @@
       min-width: var(--_size);
       height: var(--_size);
       border: var(--ca-border-width-strong) solid var(--ca-surface-base);
+    }
+
+    @media (max-width: 599.98px) {
+      .ca-badge { --_off: var(--ca-badge-indicator-offset-phone, var(--ca-badge-indicator-offset, 25%)); }
     }
 
     .ca-badge__label[data-new] {
@@ -157,5 +162,16 @@
     .ca-badge--subtle:not(.ca-badge--inline, .ca-badge--dot) {
       background: linear-gradient(var(--ca-badge-muted), var(--ca-badge-muted)), var(--ca-surface-base);
       color: var(--ca-badge-fg);
+    }
+
+    /* A count sits past the corner of its button, and a scroller clips at its padding box: the library's scrollers
+       make that room when they hold one, and take it back from the layout (#2446). */
+    .ca-scroll-row.ca-scroll-row:has([data-ca-indicator]) { --ca-scroll-row-room: var(--ca-space-1-5); }
+    .ca-toolbar.ca-toolbar[data-overflow="scroll"]:has([data-ca-indicator]) { --ca-toolbar-ring: var(--ca-space-1-5); }
+    @media (pointer: fine) {
+      .ca-chip-row:not(.ca-chip-row--wrap):has([data-ca-indicator]) {
+        padding-block: var(--ca-space-1-5);
+        margin-block: calc(-1 * var(--ca-space-1-5));
+      }
     }
 }

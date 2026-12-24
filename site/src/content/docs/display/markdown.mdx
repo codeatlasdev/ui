@@ -66,7 +66,7 @@ Headings, paragraphs, bold, italic, strike, inline code, links and bare URLs, or
   { name: "source", type: "string", description: "The Markdown text. Required." },
   { name: "streaming", type: "boolean", default: "false", description: "The source is still growing: close open blocks and mark the region busy." },
   { name: "headingStart", type: "1 | 2 | 3 | 4 | 5 | 6", default: "2", description: "Level of a `#` heading; deeper ones follow, capped at 6." },
-  { name: "size", type: "'default' | 'compact'", default: "'default'", description: "`compact` for a chat bubble: smaller headings and tighter spacing." },
+  { name: "size", type: "'default' | 'compact'", description: "`compact`: smaller headings and tighter spacing. Unset, it is compact inside a chat message, drawer, dialog, sheet or side panel, and default elsewhere." },
   { name: "link", type: "Snippet<[{ href, external, children }]>", description: "Draws every link instead of the default `<a>`." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

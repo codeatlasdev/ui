@@ -27,12 +27,12 @@
       height: var(--ca-space-3);
       border-radius: 50%;
       flex-shrink: 0;
-      border: var(--ca-border-width) solid var(--ca-outline-default);
-      background: var(--ca-surface-base);
+      /* 3:1 on every surface, and hollow: a pending step shows on a dark card and stays quieter than a done one. */
+      border: var(--ca-border-width) solid var(--ca-outline-control);
       margin-top: var(--ca-space-1);
     }
 
-    .ca-timeline__dot--default { border-color: var(--ca-outline-default); }
+    .ca-timeline__dot--default { border-color: var(--ca-outline-control); }
     .ca-timeline__dot--success { border-color: var(--ca-semantic-success); background: var(--ca-semantic-success); }
     .ca-timeline__dot--error   { border-color: var(--ca-semantic-error);   background: var(--ca-semantic-error); }
     .ca-timeline__dot--warning { border-color: var(--ca-semantic-warning); background: var(--ca-semantic-warning); }
@@ -47,8 +47,7 @@
       height: var(--ca-space-5);
       border-radius: 50%;
       color: var(--ca-text-secondary);
-      background: var(--ca-surface-base);
-      border: var(--ca-border-width) solid var(--ca-outline-default);
+      border: var(--ca-border-width) solid var(--ca-outline-control);
     }
 
     .ca-timeline__icon--success { color: var(--ca-semantic-success); border-color: var(--ca-semantic-success); }
@@ -61,6 +60,12 @@
       width: var(--ca-border-width-strong);
       background: var(--ca-outline-subtle);
       margin-block: var(--ca-space-1);
+    }
+
+    /* Forced colours drop backgrounds: a done step would look like a pending one, and the line would go. */
+    @media (forced-colors: active) {
+      .ca-timeline__dot:not(.ca-timeline__dot--default),
+      .ca-timeline__connector { background: CanvasText; }
     }
 
     .ca-timeline__content {

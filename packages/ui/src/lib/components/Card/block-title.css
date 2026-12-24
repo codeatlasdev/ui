@@ -1,0 +1,14 @@
+/* The title of a titled block (`Card`, `Section`, `GlassCard`). `:where` so each owner's own rule wins. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    :where(.ca-x-block-title) {
+        margin: 0 0 var(--ca-space-4);
+        font-family: var(--ca-font-display);
+        font-size: var(--ca-font-size-body1);
+        font-weight: var(--ca-font-weight-heading);
+        letter-spacing: var(--ca-heading-tracking);
+        text-transform: var(--ca-heading-case);
+        color: var(--ca-text-primary);
+        line-height: var(--ca-line-height-tight);
+    }
+}

@@ -36,7 +36,7 @@ The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trig
 
 ## Accordion
 
-`.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__title` `.ca-accordion-item__trailing` `.ca-accordion-item__trigger` `.ca-accordion-up`
+`.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__text` `.ca-accordion-item__title` `.ca-accordion-item__trailing` `.ca-accordion-item__trigger` `.ca-accordion-up`
 
 Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-accordion`.
 

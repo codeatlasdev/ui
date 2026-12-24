@@ -37,27 +37,27 @@ html {
 }
 html[data-style="glass"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 80% 60% at 0% 0%,
+    radial-gradient(80% 60% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 22%, transparent) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 100% 100%, oklch(0.68 0.14 235 / 0.18) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, oklch(0.60 0.13 150 / 0.12) 0%, transparent 50%);
+    radial-gradient(60% 50% at 100% 100%, oklch(0.68 0.14 235 / 0.18) 0%, transparent 55%),
+    radial-gradient(50% 40% at 50% 50%, oklch(0.60 0.13 150 / 0.12) 0%, transparent 50%);
 }
 html.dark[data-style="glass"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 80% 60% at 0% 0%,
+    radial-gradient(80% 60% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 42%, transparent) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 100% 100%, oklch(0.40 0.14 235 / 0.30) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, oklch(0.35 0.10 150 / 0.20) 0%, transparent 50%);
+    radial-gradient(60% 50% at 100% 100%, oklch(0.40 0.14 235 / 0.30) 0%, transparent 55%),
+    radial-gradient(50% 40% at 50% 50%, oklch(0.35 0.10 150 / 0.20) 0%, transparent 50%);
 }
 html[data-style="frosted"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 60% 40% at 0% 0%,
+    radial-gradient(60% 40% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 12%, transparent) 0%, transparent 55%),
-    radial-gradient(ellipse 40% 35% at 100% 100%, oklch(0.68 0.10 235 / 0.10) 0%, transparent 50%);
+    radial-gradient(40% 35% at 100% 100%, oklch(0.68 0.10 235 / 0.10) 0%, transparent 50%);
 }
 html.dark[data-style="frosted"] {
   --ca-page-mesh:
-    radial-gradient(ellipse 60% 40% at 0% 0%,
+    radial-gradient(60% 40% at 0 0,
       color-mix(in oklab, var(--ca-brand-main) 25%, transparent) 0%, transparent 55%);
 }
 /* Transparent windows (Tauri/Electron vibrancy): nothing at all. */

@@ -22,3 +22,16 @@ describe("Timeline long text (#2847)", () => {
 		expect([content.minWidth, content.overflowWrap]).toEqual(["0", "anywhere"]);
 	});
 });
+
+// A step still to come was a dark dot on a dark card.
+describe("Timeline pending marker", () => {
+	it("draws its edge with the 3:1 control outline, hollow", () => {
+		sheet.textContent = css;
+		document.head.append(sheet);
+		document.documentElement.style.setProperty("--ca-outline-control", "rgb(1, 2, 3)");
+		const { container } = render(Timeline, { items: [{ label: "Next" }] });
+		const dot = getComputedStyle(container.querySelector(".ca-timeline__dot")!);
+		expect([dot.borderColor, dot.background]).toEqual(["rgb(1, 2, 3)", ""]);
+		document.documentElement.removeAttribute("style");
+	});
+});

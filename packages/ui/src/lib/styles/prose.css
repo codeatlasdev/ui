@@ -18,11 +18,6 @@
   min-width: 0;
 }
 
-.ca-prose :where(p) {
-  font-size: var(--ca-font-size-body1);
-  line-height: var(--ca-line-height-prose);
-}
-
 .ca-prose > :first-child { margin-top: 0; }
 .ca-prose > :last-child { margin-bottom: 0; }
 
@@ -104,6 +99,10 @@
 
 .ca-prose :where(a:not(.ca-prose-anchor)):hover {
   text-decoration-color: var(--ca-brand-main);
+}
+.ca-prose :where(p) {
+  font-size: var(--ca-font-size-body1);
+  line-height: var(--ca-line-height-prose);
 }
 
 /* Every `code` takes the pinned stack, fences included: the UA sheet's bare `monospace` is resolved through

@@ -88,7 +88,7 @@
   {/if}
   <div class="ca-toast__body">
     {#snippet text()}
-      <span class="ca-toast__message">{item.message}</span>
+      {#if item.variant !== 'default' && !item.loading}<span class="ca-sr-only">{t().toast.kind[item.variant]}: </span>{/if} <span class="ca-toast__message">{item.message}</span>
       {#if item.description}
         <span class="ca-toast__description">{item.description}</span>
       {/if}

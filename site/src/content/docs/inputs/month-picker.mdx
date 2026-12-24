@@ -35,7 +35,13 @@ A month is disabled when it lies wholly outside `minValue` and `maxValue`: with 
 <PeriodStepper granularity="month" bind:value={month} maxValue={today(getLocalTimeZone())} />
 ```
 
-`PeriodStepper` is previous, the period, next, for `day`, `week`, `month` or `year`. The buttons stop at `minValue` and `maxValue`, the label keeps one width and opens the matching picker, and a change is announced. To keep it in the URL, bind `value` to URL state as an ISO date (`parseDate`).
+`PeriodStepper` is previous, the period, next, for `day`, `week`, `month` or `year`. The buttons stop at `minValue` and `maxValue`, the label keeps one width and opens the matching picker, and a change is announced. To keep it in the URL:
+
+```svelte
+const url = useUrlState({ month: urlParam.date("month") });
+
+<PeriodStepper bind:value={() => (url.values.month ? parseDate(url.values.month) : undefined), (d) => url.set({ month: d?.toString() })} />
+```
 
 <Props for="MonthPicker" rows={[
   { name: "label", type: "string", description: "Field label and the accessible name of the popover." },

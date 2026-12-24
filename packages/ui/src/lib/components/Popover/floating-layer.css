@@ -9,10 +9,20 @@
 @layer ca.components {
   .ca-floating {
     width: max-content;
+    /* Over the UA's `auto`; the engine sets the side that holds the offset from the anchor. */
+    margin: 0;
     max-width: calc(100vw - 2 * var(--ca-space-2));
     border: 0;
     color: inherit;
     overflow: visible;
+  }
+  /* `position-area` keeps a layer on screen but flush with the edge of a phone: the room the floating-ui path keeps,
+     on the sides it can run into. Not on the aligned side, which would move it off its anchor. */
+  .ca-floating:not(.ca-floating--inline):is([data-side="top"], [data-side="bottom"]):not([data-align="end"]) {
+    margin-right: var(--ca-space-2);
+  }
+  .ca-floating:not(.ca-floating--inline):is([data-side="top"], [data-side="bottom"]):not([data-align="start"]) {
+    margin-left: var(--ca-space-2);
   }
   /* `inline`: in place, absolute in the nearest positioned ancestor; the engine writes `translate`. */
   .ca-floating--inline {
