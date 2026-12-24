@@ -15,7 +15,8 @@
   ];
 </script>
 
-<Grid columns={{ base: 1, sm: 3 }} gap="4">
+<!-- Columns follow the room the grid has, not the window: a gauge is never drawn narrower than its value. -->
+<Grid class="gauges" gap="4">
   {#each metrics as m}
     <Card>
       <p class="label">{m.label}</p>
@@ -25,6 +26,9 @@
 </Grid>
 
 <style>
+  :global(.gauges) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ca-space-unit) * 45)), 1fr));
+  }
   .label {
     text-align: center;
     font-size: var(--ca-font-size-caption);

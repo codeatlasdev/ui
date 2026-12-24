@@ -28,7 +28,9 @@
 			tooltip: { trigger: "item" },
 			legend: series.length > 1 ? { data: series.map((s) => s.name) } : undefined,
 			radar: {
-				radius: "65%",
+				// Raised and a little smaller: the legend sits at the bottom, under the lowest axis name.
+				center: ["50%", "46%"],
+				radius: "62%",
 				indicator: indicators,
 				splitArea: { areaStyle: { opacity: 0.03 } },
 				splitLine: { lineStyle: { color: t.outlineSubtle } },

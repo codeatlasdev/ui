@@ -229,7 +229,7 @@
 	"site/scripts/changelog-data.ts": 154,
 	"site/src/components/atlas/AtlasBrowser.svelte": 257,
 	"site/src/components/changelog/IssueLedger.astro": 240,
-	"site/src/components/gallery/Gallery.svelte": 362,
+	"site/src/components/gallery/Gallery.svelte": 353,
 	"site/src/components/theme/panels/GeneratePanel.svelte": 208,
 	"site/src/components/theme/studio-output.ts": 211,
 	"site/src/components/theme/studio-state.ts": 430,

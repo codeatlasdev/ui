@@ -23,12 +23,12 @@ export function shotsToTake(routes: string[], html: Iterable<string>) {
 	for (const size of Object.keys(SHOTS) as ShotSize[])
 		for (const shot of shots(routes, size))
 			known.set(pageShot(shot.route, shot.scheme, size), shot);
+	const listed = ITEMS.flatMap(({ route }) => route ?? []);
 	const wanted = new Set(
 		[
-			...shots(
-				ITEMS.flatMap(({ route }) => route ?? []),
-				"desk"
-			),
+			...shots(listed, "desk"),
+			// The gallery's cards on a phone, most of which no built page names: they are drawn by script.
+			...shots(listed, "phone"),
 			...shots(HOME_ROUTES, "phone"),
 		].map((s) => pageShot(s.route, s.scheme, s.size))
 	);

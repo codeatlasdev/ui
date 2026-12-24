@@ -3,8 +3,10 @@
 	import { stageUrl } from "./stage-protocol";
 
 	/** A full page drawn small: `/templates/app/dashboard/`. Without `alt`, a picture only: the link around it names it. */
-	let { route, size = "desk", alt = "" }: { route: string; size?: ShotSize; alt?: string } = $props();
-	const box = $derived(SHOTS[size]);
+	/** `auto` is the phone's picture under 600px and the desktop one from there. */
+	let { route, size = "desk", alt = "" }: { route: string; size?: ShotSize | "auto"; alt?: string } = $props();
+	const box = $derived(SHOTS[size === "auto" ? "desk" : size]);
+	const phone = $derived(size === "auto" ? SHOTS.phone : null);
 
 	const SCHEMES = ["light", "dark"] as const;
 	// The build takes the pictures (scripts/page-shots.ts). They were live pages in iframes: each one loaded and ran a
@@ -12,24 +14,32 @@
 	const live = import.meta.env.DEV;
 </script>
 
-<div class="thumb" aria-hidden={alt ? undefined : "true"} style="--thumb-page-width:{box.width}px;--thumb-page-height:{box.height}px">
+<div class="thumb" aria-hidden={alt ? undefined : "true"} style="--thumb-desk-width:{box.width}px;--thumb-desk-height:{box.height}px{phone ? `;--thumb-phone-width:${phone.width}px;--thumb-phone-height:${phone.height}px` : ''}" data-auto={phone ? "" : undefined}>
 	{#each SCHEMES as scheme (scheme)}
 		{#if live}
 			<iframe class="thumb__page thumb__page--{scheme}" src={stageUrl(route, { scheme })} title={alt} loading="lazy" tabindex="-1" inert></iframe>
 		{:else}
-			<img class="thumb__shot thumb__shot--{scheme}" src={pageShot(route, scheme, size)} {alt} loading="lazy" decoding="async" width={box.width} height={box.height} />
+			<picture>
+				{#if phone}<source media="(max-width: 599.98px)" srcset={pageShot(route, scheme, "phone")} />{/if}
+				<img class="thumb__shot thumb__shot--{scheme}" src={pageShot(route, scheme, size === "auto" ? "desk" : size)} {alt} loading="lazy" decoding="async" width={box.width} height={box.height} />
+			</picture>
 		{/if}
 	{/each}
 </div>
 
 <style>
 	.thumb {
+		--thumb-page-width: var(--thumb-desk-width);
+		--thumb-page-height: var(--thumb-desk-height);
 		container-type: size;
 		position: relative;
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
 		background: var(--ca-surface-sunken, var(--ca-surface-raised));
+	}
+	.thumb picture {
+		display: contents;
 	}
 	.thumb__shot {
 		display: block;
@@ -56,5 +66,11 @@
 		transform: scale(max(tan(atan2(100cqw, var(--thumb-page-width))), tan(atan2(100cqh, var(--thumb-page-height)))));
 		transform-origin: top left;
 		pointer-events: none;
+	}
+	@media (max-width: 599.98px) {
+		.thumb[data-auto] {
+			--thumb-page-width: var(--thumb-phone-width);
+			--thumb-page-height: var(--thumb-phone-height);
+		}
 	}
 </style>

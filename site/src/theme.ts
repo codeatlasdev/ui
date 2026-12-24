@@ -13,6 +13,14 @@ export const theme: ThemeOptions = {
 			id: "atlas",
 			label: "CodeAtlas",
 			color: "#d8430b",
+			// The domain colours the token demos read.
+			tokens: {
+				status: {
+					new: { light: "#1d5fa8", dark: "#8fc0f5" },
+					won: { light: "#1c7a4a", dark: "#7fd6a6" },
+					lost: { light: "#b3362b", dark: "#f59d93" },
+				},
+			},
 			colors: {
 				light: {
 					brandFill: "#17171a",

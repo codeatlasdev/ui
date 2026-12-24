@@ -13704,7 +13704,7 @@
 			"spec": [
 				"`<Stepper {steps} bind:current={step} />` with `let step = $state(0)`",
 				"`const steps` has 4 entries with a `label` field: Account, Profile, Billing, Review",
-				"Wrapper is `<Card p=\"6\" full>` with `<Stack gap=\"6\">`",
+				"Wrapper is `<Card p=\"4\" full>` with `<Stack gap=\"4\">`",
 				"Body shows `Step {step + 1}: {steps[step].label}`",
 				"Back is `<Button variant=\"ghost\" disabled={step <= 0} onclick={() => step--}>`",
 				"Next is `<Button variant=\"filled\" disabled={step >= steps.length - 1} onclick={() => step++}>` and reads Finish on the last step"
@@ -16133,8 +16133,8 @@
 			"use": "Wizard and checkout steps where a full-width action bar stays visible while the content scrolls.",
 			"spec": [
 				"`<StickyActions align=\"stretch\">` holds `<Button variant=\"ghost\">Back</Button>` and `<Button variant=\"filled\">Continue</Button>`",
-				"Content is a single `<div class=\"filler\">Long content…</div>` taller than the scroller",
-				"Scroller uses `max-height: 280px` and `overflow-y: auto`"
+				"Content is an order list (`<ul class=\"order\" aria-label=\"Your order\">`) taller than the scroller",
+				"Scroller uses `max-height: 240px` and `overflow-y: auto`"
 			],
 			"tags": [
 				"sticky-actions",
@@ -16877,7 +16877,7 @@
 				"`const zones: GaugeZone[]` with 3 entries: `{ until: 0.5, color: 'success' }`, `{ until: 0.8, color: 'warning' }`, `{ until: 1, color: 'error' }`",
 				"`const metrics` with 3 items: CPU `67`, Memory `82`, Disk `45`, fields `label` and `value`",
 				"`{#each metrics as m}` renders `<GaugeChart value={m.value} {zones} height=\"200px\" />`",
-				"Each gauge sits in its own `<Card>` inside `<Grid columns={{ base: 1, sm: 3 }} gap=\"4\">`"
+				"Each gauge sits in its own `<Card>` inside a `<Grid class=\"gauges\" gap=\"4\">` whose columns follow its own width"
 			],
 			"tags": [
 				"gauge-chart",
@@ -18208,7 +18208,7 @@
 			"spec": [
 				"`let dims = $state([88, 92, 76, 85, 94, 79])` holds the six scores",
 				"`const series = $derived([{ name: 'My team', values: [...dims] }])`",
-				"`<RadarChart {indicators} {series} height=\"320px\" />`",
+				"`<RadarChart {indicators} {series} height=\"220px\" />`",
 				"`{#each DIMS as dim, i}` renders one `<Slider value={dims[i]} min={0} max={100} step={1}`",
 				"`onchange={(v) => { dims[i] = v[0]; }}` writes back the first slider value",
 				"Each row shows the dimension name and `{dims[i]}` in a `<Flex justify=\"between\">`"

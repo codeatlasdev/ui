@@ -75,7 +75,8 @@
 
 		return withChartTheme({
 			// Sparklines: suppress all chrome; override withChartTheme cartesian defaults.
-			grid: { top: 4, right: 2, bottom: 4, left: 2 },
+			// `containLabel` off: the theme's default keeps room for labels these hidden axes never draw.
+			grid: { top: 4, right: 2, bottom: 4, left: 2, containLabel: false },
 			xAxis: { type: "category", show: false, data: data.map((_, i) => i) },
 			yAxis: { type: "value", show: false },
 			tooltip: { show: false },

@@ -5,7 +5,7 @@ When to use: Multi-step flows such as onboarding or checkout where the user move
 Spec:
 - `<Stepper {steps} bind:current={step} />` with `let step = $state(0)`
 - `const steps` has 4 entries with a `label` field: Account, Profile, Billing, Review
-- Wrapper is `<Card p="6" full>` with `<Stack gap="6">`
+- Wrapper is `<Card p="4" full>` with `<Stack gap="4">`
 - Body shows `Step {step + 1}: {steps[step].label}`
 - Back is `<Button variant="ghost" disabled={step <= 0} onclick={() => step--}>`
 - Next is `<Button variant="filled" disabled={step >= steps.length - 1} onclick={() => step++}>` and reads Finish on the last step
@@ -21,8 +21,8 @@ Live demo: https://ui.codeatlas.com.br/docs/navigation/stepper#horizontal-steppe
   const steps = [{ label: 'Account' }, { label: 'Profile' }, { label: 'Billing' }, { label: 'Review' }];
 </script>
 
-<Card p="6" full>
-  <Stack gap="6">
+<Card p="4" full>
+  <Stack gap="4">
     <Stepper {steps} bind:current={step} />
     <div class="body">
       <p>Step {step + 1}: {steps[step].label}</p>
