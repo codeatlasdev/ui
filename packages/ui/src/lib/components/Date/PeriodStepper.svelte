@@ -35,7 +35,7 @@
     minValue?: DateValue;
     /** No step or pick to a period that starts after this day. */
     maxValue?: DateValue;
-    /** Language of the label and the first day of the week. Default: the app's. */
+    /** Language of the label and the first day of the week. Default: the app's, `pt-BR` while it chose none. */
     locale?: string;
     onchange?: (value: CalendarDate) => void;
     class?: string;

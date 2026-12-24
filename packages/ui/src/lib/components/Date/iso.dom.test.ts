@@ -1,7 +1,8 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { CalendarDate } from "@internationalized/date";
 import { flushSync, mount, unmount } from "svelte";
 import { click, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { setLocale } from "../../i18n/state.svelte.ts";
 import DateField from "./DateField.svelte";
 import DatePicker from "./DatePicker.svelte";
 import DateRangePicker from "./DateRangePicker.svelte";
@@ -12,6 +13,8 @@ const segments = (root: ParentNode) =>
 	[...root.querySelectorAll('[role="spinbutton"]')].map((s) => s.textContent?.trim()).join("/");
 
 describe("ISO strings in the date fields (#2717)", () => {
+	beforeEach(() => setLocale("en"));
+
 	it("DatePicker shows a string and answers a string, from the calendar and from Clear", async () => {
 		const onchange = mock();
 		const screen = render(DatePicker, {

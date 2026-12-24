@@ -131,6 +131,7 @@ describe("date components follow the active locale", () => {
 });
 
 describe("the first day of the week", () => {
+	beforeEach(() => setLocale("en"));
 	afterEach(() => setLocale("en"));
 	const first = (root: ParentNode) => root.querySelector(".ca-cal__head-cell")?.textContent?.trim();
 
