@@ -29,7 +29,7 @@ Parts: `ca-segmented-bar` `ca-segmented-bar__bar` `ca-segmented-bar__item` `ca-s
 
 Internal (may change in any release): `ca-x-seg-label` `ca-x-seg-mark` `ca-x-seg-rest` `ca-x-seg-row` `ca-x-seg-scale` `ca-x-seg-tick` `ca-x-seg-value`
 
-Variables: `--ca-bg-body` `--ca-seg-grow` `--ca-x-at`
+Variables: `--ca-bg-body` `--ca-seg-grow`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

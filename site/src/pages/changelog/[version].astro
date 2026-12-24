@@ -178,4 +178,9 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 		</article>
 	</SiteDocsShell>
 	<SiteFooter />
+	<script>
+		// The code blocks of a post are HTML with no island: one that scrolls has to take the keyboard too.
+		import { scrollFocusable } from "@codeatlasdev/ui/actions";
+		for (const block of document.querySelectorAll<HTMLElement>("pre.ca-code-snippet__pre")) scrollFocusable()(block);
+	</script>
 </Base>

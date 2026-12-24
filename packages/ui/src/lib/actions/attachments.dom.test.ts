@@ -18,6 +18,8 @@ const hold = (el: Element, ms: number) => {
 
 describe("actions as attachments (#1914)", () => {
 	it("runs from {@attach}, with the event as an option, and still from use:", async () => {
+		// happy-dom says yes to every property, `-webkit-touch-callout` of iOS too.
+		spyOn(Object.getPrototypeOf(CSS), "supports").mockReturnValue(false);
 		const log: string[] = [];
 		const { container } = render(Harness, { log: (what: string) => log.push(what) });
 		const at = (id: string) => container.querySelector(`[data-id="${id}"]`) as HTMLElement;

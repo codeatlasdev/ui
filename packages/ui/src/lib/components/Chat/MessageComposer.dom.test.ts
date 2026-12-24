@@ -150,3 +150,14 @@ describe("MessageComposer suggestions", () => {
 		expect(field.getAttribute("aria-controls")).toBeNull();
 	});
 });
+
+// Chrome lays a growing field out twice, and the smaller size in between scrolled the messages above it by a line.
+it("keeps its height from the key press until the text is in", () => {
+	const { container } = render(MessageComposer, { label: "Message" } as never);
+	const field = container.querySelector("textarea") as HTMLTextAreaElement;
+	Object.defineProperty(field, "offsetHeight", { value: 82 });
+	field.dispatchEvent(new Event("beforeinput", { bubbles: true }));
+	expect(field.style.minBlockSize || field.style.getPropertyValue("min-block-size")).toBe("82px");
+	field.dispatchEvent(new Event("input", { bubbles: true }));
+	expect(field.style.minBlockSize || field.style.getPropertyValue("min-block-size")).toBe("");
+});

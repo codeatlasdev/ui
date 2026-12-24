@@ -77,10 +77,16 @@
 	.iv-frame[data-waiting] > :global(.iv-stage) {
 		min-height: max(var(--iv-stage-min-h), var(--iv-room-phone, 0px));
 	}
+	/* A demo that is there in a moment shows no note: two texts in a row are a flash. */
 	.iv-stage__note {
+		--iv-note-delay: 400ms;
+		animation: iv-note var(--ca-duration-base) var(--ca-ease-standard) var(--iv-note-delay) backwards;
 		margin: 0;
 		color: var(--ca-text-secondary);
 		font-size: var(--ca-font-size-body2);
+	}
+	@keyframes iv-note {
+		from { opacity: 0; }
 	}
 	/* Edge to edge on a phone only: where a scrollbar takes width, 100vw would scroll the page sideways. */
 	@media (max-width: 599.98px) and (pointer: coarse) {

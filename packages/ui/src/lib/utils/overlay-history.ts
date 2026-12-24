@@ -7,6 +7,7 @@ import {
 	type OverlayBridge,
 	type OverlayHistoryAdapter,
 	overlayStep,
+	stepOffLoaded,
 	traverse,
 } from "./overlay-history-entry.js";
 import { watchLeaving } from "./overlay-history-leaving.js";
@@ -53,11 +54,8 @@ export function bridgeOverlaysToHistory(
 	};
 
 	// A reload (or a restored tab) can leave an overlay entry under the current page with no layer
-	// open: it must not reopen anything, and Back must not need two presses. Step out of it once.
-	if (adapter.isStaleEntry?.() || isOverlayEntry()) {
-		ownPops++;
-		history.back();
-	}
+	// open: it must not reopen anything, and Back must not need two presses. Cross it, or step out of it.
+	if (adapter.isStaleEntry?.() || isOverlayEntry()) ownPops += stepOffLoaded();
 
 	/** Brings the browser to `target` and `entries` in line with where it ended up; a no-op when the user's Back already got there. */
 	async function traverseTo(target: string) {
@@ -81,7 +79,7 @@ export function bridgeOverlaysToHistory(
 	function step() {
 		if (!running) work = settle();
 	}
-	const leaving = watchLeaving(step);
+	const leaving = watchLeaving(step, () => !open && !entries && !waitPop);
 
 	async function settle() {
 		running = true;

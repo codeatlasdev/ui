@@ -64,3 +64,95 @@
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 }
+/* Two lists side by side and three columns of a board are the point: they stay beside each other on a narrow card. */
+.preview__fit div.pair {
+	--pair-min-width: calc(var(--ca-space-16) * 2);
+}
+.preview__fit div.bd {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* The viewport simulator is its phone and its table; the switches are for the page of the demo. */
+.preview__fit div.sim__controls,
+.preview__fit p.sim__note {
+	display: none;
+}
+/* A loading shape is a quiet tint on a page; in a small picture it has to be seen. */
+.preview__fit .ca-skeleton,
+.preview__fit [data-skeleton]::before {
+	background-color: var(--ca-outline-default);
+}
+.preview__fit :is(.ca-skeleton, [data-skeleton]) {
+	opacity: 1;
+}
+/* The phone and its table side by side, so both are in the picture. */
+.preview__fit div.sim__stage {
+	flex-wrap: nowrap;
+	gap: var(--ca-space-3);
+}
+.preview__fit .sim__stage .sim__table :is(th, td) {
+	padding-inline: var(--ca-space-1);
+	overflow-wrap: normal;
+}
+/* The board is drawn at full size, its own height the card's: a canvas misplaces its shapes under `zoom`. */
+.preview__fit div.wb-demo {
+	height: calc(var(--gx-stage-h) - var(--ca-space-8));
+}
+/* The zoom buttons lay over the last shape of a small board, and a picture is not zoomed. */
+.preview__fit .wb-demo .ca-canvas__controls {
+	display: none;
+}
+/* A shell's smallest captions would hold the whole demo at full size: here they are the next size up. */
+.preview__fit .ca-shell {
+	--ca-font-size-micro: var(--ca-font-size-caption);
+	--ca-font-size-nano: var(--ca-font-size-caption);
+}
+/* A card is a narrow window in a wide one: an open panel is capped and the page drops its desktop margins, so what
+   stands beside the panel still reads. */
+@media (min-width: 900px) {
+	.preview__fit .ca-shell {
+		--gx-panel-max: calc(var(--ca-space-16) * 2.75);
+	}
+	.preview__fit .ca-shell .ca-panel {
+		width: min(var(--panel-w), var(--gx-panel-max)) !important;
+	}
+	.preview__fit .ca-shell .ca-main {
+		margin-inline-start: min(var(--ca-main-ml), calc(var(--ca-rail-width) + var(--gx-panel-max))) !important;
+	}
+	.preview__fit .ca-shell .ca-sidenav {
+		width: var(--gx-panel-max);
+	}
+	.preview__fit .ca-shell .ca-sidenav > * {
+		min-width: var(--gx-panel-max);
+	}
+	.preview__fit .ca-shell[data-ca-nav="sidebar"] .ca-main {
+		margin-inline-start: var(--gx-panel-max) !important;
+	}
+	.preview__fit .ca-shell .ca-page-shell {
+		padding-inline: var(--ca-space-3);
+	}
+	/* A row's handles and menu wait for a pointer; in a picture they only squeeze its name into single letters. */
+	.preview__fit .ca-shell :is(.ca-nav-item__grip, .ca-nav-item__actions) {
+		display: none;
+	}
+	/* A paragraph with a button under it is taller than the column beside an open panel: it was left an empty box. */
+	.preview__fit .ca-shell .ca-card:has(p.hint):has(button) {
+		display: none;
+	}
+}
+/* A figure sized by its card's width came out under 9px in a shell's narrow columns. */
+.preview__fit .ca-shell .ca-kpi {
+	--ca-stat-value-font-size: var(--ca-font-size-h5);
+	--ca-card-padding: var(--ca-space-3);
+}
+/* A sheet and the page it covers, short enough to show whole. */
+.preview__fit div.sh {
+	--sh-block-size: calc(var(--ca-space-16) * 3.5);
+}
+/* The composer is the demo: the height a chat would fill above it is empty in a picture. */
+.preview__fit div.chat-demo {
+	min-block-size: 0;
+}
+/* A small avatar's initials would hold the whole demo at full size: here they are caption size. */
+.preview__fit .ca-avatar:is([data-size='xs'], [data-size='sm']) .ca-avatar__fallback {
+	font-size: var(--ca-font-size-caption);
+}

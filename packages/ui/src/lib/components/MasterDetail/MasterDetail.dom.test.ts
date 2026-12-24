@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { flushSync } from "svelte";
 import {
 	byRole,
 	checkA11y,
@@ -7,6 +8,7 @@ import {
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { focusFirst } from "../../primitives/focus.js";
+import { colorScheme } from "../../stores/color-scheme.svelte.ts";
 import { layers } from "../../stores/layers.svelte.ts";
 import Basic from "./MasterDetail.test.svelte";
 import Harness from "./MasterDetailAside.test.svelte";
@@ -53,6 +55,22 @@ describe("MasterDetail narrow", () => {
 		expect(document.activeElement).toBe(pane("aside"));
 		// One open pane header is not a page banner: two would be duplicate landmarks.
 		expect(await checkA11y(container)).toHaveNoViolations();
+	});
+
+	it("stays open, with the reader in the field, when a state someone read on focus changes", async () => {
+		const read = () => void colorScheme.preference;
+		document.addEventListener("focusin", read);
+		const { container } = render(Harness, { width: "390px" });
+		await click(byRole(container, "button", { name: "Open maria" }));
+		await until(() => layers.modalOpen || null);
+		const field = pane("detail").querySelector("input") as HTMLInputElement;
+		field.focus();
+		const was = colorScheme.preference;
+		colorScheme.setPreference(was === "dark" ? "light" : "dark");
+		flushSync();
+		expect(document.activeElement).toBe(field);
+		document.removeEventListener("focusin", read);
+		colorScheme.setPreference(was);
 	});
 
 	// #1869: WebKit makes a modal <dialog> with no tabindex a Tab stop when focus is on the page, with no ring.

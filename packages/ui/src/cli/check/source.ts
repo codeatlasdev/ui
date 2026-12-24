@@ -7,6 +7,7 @@
  *   missing-prop       a required prop or snippet the tag does not pass
  *   internal-import    an import that reaches into the package's files
  *   optional-peer      an entry point imported while the peer it needs is not installed
+ *   deprecated-component   a component of the library the manifest marks deprecated
  *   part-override      app CSS on a `.ca-*` class that is not a stable part
  *   unknown-token, token-kind   a `var(--ca-*)` nobody defines, or in a property of another kind
  *   touching-blocks    two fields straight in a `Card` with no `gap`
@@ -31,13 +32,12 @@ import { checkStyling, type Report } from "./styling.ts";
 import { checkTouching } from "./touching.ts";
 import type { CheckFinding } from "./types.ts";
 import { checkWritten } from "./written/index.ts";
-import type { Node as Authored } from "./written/tree.ts";
+import { type Node as Authored, walk } from "./written/tree.ts";
 
 /** A Svelte AST node, read loosely: only the fields the check needs are typed. */
 interface Node {
 	type: string;
 	start: number;
-	end: number;
 	name?: string;
 	attributes?: Node[];
 	fragment?: { nodes: Node[] };
@@ -127,7 +127,7 @@ function checkMarkup(
 		}
 	const componentOf = componentsOf(catalog, named, spaces);
 	if (named.size || spaces.size)
-		walk(root.fragment as unknown as Node, (n) => checkUse(n, catalog, report, componentOf));
+		walk(root.fragment as unknown as Authored, (n) => checkUse(n, catalog, report, componentOf));
 	const scripts = [root.module, root.instance].flatMap((s) =>
 		s ? [s.content as unknown as Authored] : []
 	);
@@ -190,18 +190,6 @@ function checkImport(
 	}
 }
 
-/** Calls `visit` on every node of the template with a `type`, depth first. */
-function walk(node: Node, visit: (n: Node) => void) {
-	visit(node);
-	for (const [k, v] of Object.entries(node)) {
-		if (k === "type" || k === "metadata" || k === "parent") continue;
-		if (Array.isArray(v)) {
-			for (const c of v) if (c && typeof c === "object" && "type" in c) walk(c as Node, visit);
-		} else if (v && typeof v === "object" && "type" in v) walk(v as Node, visit);
-		else if (v && typeof v === "object" && "nodes" in v) walk(v as unknown as Node, visit);
-	}
-}
-
 /** The library component a tag renders, through its import. */
 const componentsOf =
 	(
@@ -224,6 +212,13 @@ function checkUse(
 	const component = componentOf(node);
 	if (!component) return;
 	checkTouching(node, componentOf, report);
+	if (component.deprecated)
+		report(
+			"deprecated-component",
+			node.start,
+			`\`<${node.name}>\` is deprecated`,
+			component.deprecated
+		);
 
 	checkProps(node, component, catalog, report);
 }

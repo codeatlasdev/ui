@@ -50,6 +50,13 @@
 		object-fit: cover;
 		object-position: top left;
 	}
+	/* A card is squarer than a desktop screen: filling it sliced a form or a panel at the side. The whole page shows. */
+	@media (min-width: 600px) {
+		.thumb[data-auto] .thumb__shot {
+			object-fit: contain;
+			object-position: center;
+		}
+	}
 	.thumb[data-centred] .thumb__shot {
 		object-position: center;
 	}

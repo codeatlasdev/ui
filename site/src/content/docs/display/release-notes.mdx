@@ -35,6 +35,7 @@ import Props from "~/components/docs/Props.astro";
 <Props title="WhatsNewModal props" for="WhatsNewModal" rows={[
   { name: "releases", type: "ReleaseNote[]", description: "All the releases, in any order." },
   { name: "storageKey", type: "string", default: "'ca-whats-new'", description: "Where the last seen version is kept." },
+  { name: "seen", type: "string | null", description: "Last seen version from your server (`null`: never), instead of `localStorage`. Render it once loaded." },
   { name: "open", type: "boolean", default: "false", description: "Bindable. Open it by hand." },
   { name: "auto", type: "boolean", default: "true", description: "Open on mount when a release is unseen." },
   { name: "max", type: "number", default: "3", description: "Most releases listed at once." },

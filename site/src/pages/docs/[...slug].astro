@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import OverviewItem from "~/components/docs/OverviewItem.astro";
+import Fold from "~/components/docs/Fold.astro";
 import Contract from "~/components/docs/Contract.astro";
 import SiteDocsShell from "~/components/docs/SiteDocsShell.svelte";
 import SiteFooter from "~/components/site/SiteFooter.astro";
@@ -49,9 +50,11 @@ const described = [...new Set([...(entry.body ?? "").matchAll(/<Props\b([\s\S]*?
 			{forwarded.length > 0 && (
 				<section class="demo" aria-labelledby="forwarded-attributes">
 					<h2 id="forwarded-attributes">Other attributes</h2>
+					<Fold summary={forwarded.length > 6 && `Where ${forwarded.length} components send them`}>
 					<ul>
 						{forwarded.map((f) => <li data-rest-target><code>{f.name}</code>: <Fragment set:html={f.html} /></li>)}
 					</ul>
+					</Fold>
 				</section>
 			)}
 			<Contract names={described} />

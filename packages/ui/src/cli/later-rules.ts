@@ -16,6 +16,7 @@ export const LATER_RULES: ReadonlySet<string> = new Set([
 	"frame-runaway-height",
 	"stuck-loading",
 	"request-loop",
+	"deprecated-component",
 ]);
 
 export const laterNote = (count: number) =>

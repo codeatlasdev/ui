@@ -18,6 +18,7 @@ const LAZY: [name: string, file: string, pattern: string][] = [
 		"components/SortableList/MoveToPosition.svelte",
 		"*/MoveToPosition.svelte",
 	],
+	["lazy: iOS keyboard", "actions/ios-keyboard.js", "*/ios-keyboard.js"],
 	["lazy: crash page", "components/CrashBoundary/CrashPage.svelte", "*/CrashPage.svelte"],
 ];
 

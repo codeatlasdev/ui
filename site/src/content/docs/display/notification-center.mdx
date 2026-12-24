@@ -48,6 +48,8 @@ import Props from "~/components/docs/Props.astro";
   { name: "notifications", type: "NotificationCenterItem[]", default: "[]", description: "The inbox. Same fields as `NotificationBell`, plus `archived`." },
   { name: "filter", type: "'all' | 'unread' | 'archived'", default: "'all'", description: "Bindable. The tab." },
   { name: "open", type: "boolean", default: "false", description: "Bindable. Whether the panel is open." },
+  { name: "loading", type: "boolean", default: "false", description: "Loading text; loaded rows stay." },
+  { name: "error", type: "{ onRetry?: () => void; message?: string }", description: "Failed load: an alert, with retry when `onRetry` is set." },
   { name: "onread", type: "(id: string) => void", description: "An unread row was pressed." },
   { name: "onmarkall", type: "() => void", description: "Mark all read was pressed." },
   { name: "onarchive", type: "(id: string) => void", description: "A row's archive button was pressed." },

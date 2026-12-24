@@ -292,6 +292,14 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: Editable cells read numbers with the locale's separators (`1.500` is 1500 in pt-BR, was 1.5) and copy them with its decimal mark (#2803).
 
+### `v5-counts-in-locale`
+
+- **Before** (behavior): <Kanban> totals and limits, <PageShell count={number}>
+- **After**: pass count as a string to keep it as written; update a test that read an ungrouped number
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Counts of 1,000 and more are written with the app's locale separators, as `Chip` and `Tabs` write them (#2617).
+
 ### `v5-kanban-height`
 
 - **Before** (behavior): <Kanban> with no sized parent
@@ -303,7 +311,7 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 ### `v5-choice-controls-lighter`
 
 - **Before** (behavior): <Checkbox>, <Radio>, <Switch>
-- **After**: set in your CSS: :root { --ca-choice-bg: transparent; --ca-choice-border-color: var(--ca-outline-control); --ca-choice-radius: var(--ca-radius-xs); --ca-switch-border-width: 0px; --ca-switch-thumb-bg: white } .ca-checkbox, .ca-radio-input { border-width: var(--ca-border-width-strong) }
+- **After**: set in your CSS: :root { --ca-choice-bg: transparent; --ca-choice-border-color: var(--ca-outline-control); --ca-choice-radius: var(--ca-radius-xs); --ca-switch-border-width: 0px; --ca-switch-thumb-bg: white } .ca-checkbox, .ca-radio-input { border-width: var(--ca-border-width-strong) } .ca-checkbox-wrapper, .ca-radio-item, .ca-switch-wrapper { min-height: 0 }
 - **Since**: 5.3.0
 - **migrate**: no
 - **Why / notes**: Checkboxes, radios and switches have a filled well with a 1px edge instead of a 2px one, the off switch is outlined with a grey thumb, rows with a label are taller (44px on touch, so a stack of them grows) and controls answer a press (#2842).

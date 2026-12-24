@@ -9,7 +9,7 @@
    * an `href` only for http(s), `mailto:` or a relative path (`javascript:` and `data:` never reach the
    * DOM). A link to another origin opens in a new tab with `rel="noopener noreferrer nofollow"`; the `link`
    * snippet draws each link yourself. Code blocks are
-   * `CodeSnippet`s (syntax highlighting needs the optional peer `shiki`, a copy button comes with it).
+   * `CodeSnippet`s (highlighted when the optional peer `shiki` is installed, with a copy button).
    *
    * `streaming` closes what the reply has left open (a code fence, `**bold`, a half-written link), so the
    * page shows the finished shape from the first chunk, and a new chunk redraws only the last block.

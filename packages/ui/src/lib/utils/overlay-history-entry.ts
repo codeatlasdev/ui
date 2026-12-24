@@ -94,3 +94,48 @@ export function isOverlayEntry(): boolean {
 export const historyAdapter: OverlayHistoryAdapter = {
 	push: () => history.pushState(history.state, ""),
 };
+
+/** On a stale overlay entry reached from `from`, whether the visitor was going forward and can still (#2863). */
+export function goingForward(from: NavigationHistoryEntry | null | undefined): boolean {
+	const nav = window.navigation;
+	const at = nav?.currentEntry?.index ?? -1;
+	const was = from?.index ?? -1;
+	return was >= 0 && was < at && nav.canGoForward;
+}
+
+/** Leaves the stale entry the document loaded on; returns how many `popstate`s of its own to expect. */
+export function stepOffLoaded(): 0 | 1 {
+	const { navigationType, from } = window.navigation?.activation ?? {};
+	if (navigationType === "traverse" && goingForward(from)) {
+		history.forward(); // to another document: no `popstate` here
+		return 0;
+	}
+	history.back();
+	return 1;
+}
+
+/**
+ * A stale overlay entry reached while the document lives (Back or Forward inside it, or a return from the
+ * back/forward cache) is crossed the way the visitor was going. `idle`: the bridge holds no entry and no layer is open.
+ */
+export function watchStale(idle: () => boolean): () => void {
+	const nav = window.navigation;
+	if (!nav) return () => {};
+	const cross = (from: NavigationHistoryEntry | null | undefined) => {
+		if (!idle() || !isOverlayEntry()) return;
+		if (goingForward(from)) history.forward();
+		else if ((from?.index ?? -1) > (nav.currentEntry?.index ?? -1)) history.back();
+	};
+	const onEntry = (e: NavigationCurrentEntryChangeEvent) => {
+		if (e.navigationType === "traverse") cross(e.from);
+	};
+	const onShow = (e: PageTransitionEvent) => {
+		if (e.persisted) cross(nav.activation?.from);
+	};
+	nav.addEventListener("currententrychange", onEntry);
+	window.addEventListener("pageshow", onShow);
+	return () => {
+		nav.removeEventListener("currententrychange", onEntry);
+		window.removeEventListener("pageshow", onShow);
+	};
+}

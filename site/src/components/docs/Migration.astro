@@ -28,7 +28,7 @@ if (!file) throw new Error(`Migration: no packages/ui/migrations/${major}.json`)
 const entries = file.default.entries.filter((e) => e.since === since);
 const CODEMOD = { yes: "rewritten", partial: "partly rewritten", no: "by hand" } as const;
 ---
-<SimpleTable responsive="cards">
+<SimpleTable responsive="cards" aria-label={`Changes in ${since ?? `${major}.0`}`}>
 	<thead><tr><th>Change</th><th>What changed</th><th>What to do</th><th>migrate</th></tr></thead>
 	<tbody>
 		{entries.map((e) => (

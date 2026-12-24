@@ -83,6 +83,8 @@ const ENGLISH: Record<string, string[]> = {
 		"right to left",
 	],
 	"feedback/dialog": ["modal", "popup"],
+	"navigation/popover": ["popup", "floating panel"],
+	"inputs/text-field": ["autosave", "onsave", "save on blur"],
 	"feedback/toast": ["snackbar", "notification", "send a notification", "toaster"],
 	"feedback/spinner": ["loading", "loader", "loading indicator"],
 	"feedback/skeleton": ["loading placeholder", "loading state"],

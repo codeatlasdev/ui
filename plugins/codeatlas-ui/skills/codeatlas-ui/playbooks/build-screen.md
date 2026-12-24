@@ -111,11 +111,11 @@ Format with the library (`formatCurrency`, `formatDate` and the rest of `@codeat
 
 ## 8. check_svelte and the type check
 
-Run `check_svelte` on the files you wrote (CLI: `codeatlas-ui check`). It answers in milliseconds and names the nearest real component, prop or snippet for every unknown. It does not compile: a call to a method that does not exist passes it. So run the type check too: `codeatlas-ui check --types <files>` (MCP `check_svelte` with `path` and `types: true`) lists the app's `svelte-check` errors of those files. Fix every finding of both and run again until clean; do not go on with a screen that fails either.
+Run `check_svelte` on the files you wrote (CLI: `codeatlas-ui check`). It answers in milliseconds and names the nearest real component, prop or snippet for every unknown. It does not compile: a call to a method that does not exist passes it. So run the type check too: `codeatlas-ui check --types <files>` (MCP `check_svelte` with `path` and `types: true`) lists the app's `svelte-check` errors of those files. A deprecated component is named with its replacement (`deprecated-component`), and a money column of `SimpleTable` wants `class="num"`. Fix every finding of both and run again until clean; do not go on with a screen that fails either.
 
 ## 9. audit_screen
 
-Run `audit_screen` on the route (CLI: `codeatlas-ui audit`). It renders the page at 320, 360, 390, 768, 1280 and 1920 px, in light and dark, scrolled to the end, and reports findings: the rule id, Check, Why, Fix with the measured value, the selector and, in a dev build, the file and line.
+Run `audit_screen` on the route (CLI: `codeatlas-ui audit`). It renders the page at 320, 360, 390, 768, 1280 and 1920 px, in light and dark, scrolled to the end, and reports findings: the rule id, Check, Why, Fix with the measured value, the selector and, in a dev build, the file and line. `codeatlas-ui audit --all` covers every static route.
 
 - The page did not render: say so, fix the render error, run it again. Nothing is critiqued before it renders.
 - No browser found: it uses the project's Playwright or an installed Chrome, Edge or Chromium; attach to a running one with `cdp: "http://127.0.0.1:9222"`. Still none: open the page and read the dev overlay's findings at `GET /__ca/audit`, else say so under **Left open**; run `check_svelte`, `svelte-check` and `codeatlas-ui lint`; look at 360 and 1280 px yourself.

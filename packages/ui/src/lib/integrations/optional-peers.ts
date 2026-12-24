@@ -4,7 +4,7 @@
  * `codeatlas-ui check`. Plain data, no Node, so every one of them can load it. The table of `AGENTS.md` ("Subpaths
  * with an optional peer") is the same list in prose; `tests/optional-peers.test.ts` keeps them equal.
  *
- * Not here: `canvas/layout` and `canvas/yjs` take the app's own `import()` of their engine, and `testing/detectors`
+ * Not here: `markdown` and `chat` show plain code without `shiki`; `canvas/layout` and `canvas/yjs` take the app's own `import()` of their engine, and `testing/detectors`
  * has no peer (only `testing` loads `axe-core`).
  */
 export interface OptionalPeer {
@@ -20,7 +20,6 @@ export const OPTIONAL_PEERS: readonly OptionalPeer[] = [
 	{ entry: "@codeatlasdev/ui/table", peer: "@tanstack/svelte-table", feature: "DataTable" },
 	{ entry: "@codeatlasdev/ui/charts", peer: "echarts", feature: "charts" },
 	{ entry: "@codeatlasdev/ui/code", peer: "shiki", feature: "CodeSnippet" },
-	{ entry: "@codeatlasdev/ui/markdown", peer: "shiki", feature: "Markdown code blocks" },
 	{ entry: "@codeatlasdev/ui/testing", peer: "axe-core", feature: "the testing helpers" },
 ];
 

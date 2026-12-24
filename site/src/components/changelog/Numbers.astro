@@ -24,7 +24,7 @@ const { items } = Astro.props;
 	/* The numbers sit on one ruled band, value first: each is read as a figure with its fine print, not as a card. */
 	.nums {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 		margin: var(--ca-space-8) 0;
 		border-block: var(--ca-border-width) solid var(--ca-outline-strong);
 	}

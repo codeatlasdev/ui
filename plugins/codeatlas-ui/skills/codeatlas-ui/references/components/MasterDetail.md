@@ -39,6 +39,7 @@ Variables: `--ca-md-aside` `--ca-md-detail-min` `--ca-md-list`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
+- `--ca-app-top`: `0px`, inset-block of `.ca-md__aside[data-state='drawer'][open]`
 - `--ca-md-gap`: `var(--ca-space-4)`, --x-md-gap of `.ca-md--stack > .ca-md__grid`
 - `--ca-shell-inset-bottom`: `0px`, --x-md-wide of `.ca-md--stack > .ca-md__grid`
 - `--ca-sticky-top`: `0px`, --x-md-wide of `.ca-md--stack > .ca-md__grid`

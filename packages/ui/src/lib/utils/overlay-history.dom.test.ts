@@ -10,13 +10,25 @@ import { type OverlayBridge, bridgeOverlaysToHistory } from "./overlay-history.j
 function fakeNavigation() {
 	const keys = ["page"];
 	let index = 0;
+	/** As the browsers fire them: the entry changes, then `popstate`. */
 	const move = (to: number) => {
+		const from = { index };
 		index = to;
+		navigation.dispatchEvent(
+			Object.assign(new Event("currententrychange"), { navigationType: "traverse", from })
+		);
 		window.dispatchEvent(new PopStateEvent("popstate"));
 	};
+	let activation: { navigationType: string; from: { index: number } } | undefined;
 	const api = {
 		get currentEntry() {
-			return { key: keys[index] };
+			return { key: keys[index], index };
+		},
+		get canGoForward() {
+			return index < keys.length - 1;
+		},
+		get activation() {
+			return activation;
 		},
 		traverseTo(key: string) {
 			const finished = new Promise<void>((resolve) =>
@@ -42,6 +54,11 @@ function fakeNavigation() {
 		back: () => move(index - 1),
 		go: (delta: number) => setTimeout(() => move(index + delta)),
 		index: () => index,
+		/** A new document on the entry `at`, reached from the entry `from`. */
+		land(at: number, from: number, navigationType = "traverse") {
+			index = at;
+			activation = { navigationType, from: { index: from } };
+		},
 		/** A link to another page was followed; returns what cancels it. */
 		leave() {
 			const cancel = new AbortController();
@@ -223,5 +240,64 @@ describe("bridgeOverlaysToHistory with the Navigation API", () => {
 		window.removeEventListener("popstate", restore);
 		window.scrollTo(0, 0);
 		Object.defineProperty(navigator, "userAgent", { value: agent, configurable: true });
+	});
+});
+
+describe("Forward after leaving from an open menu (#2863)", () => {
+	/** `page, overlay entry, next page`: what a link in an open menu leaves behind. */
+	async function left(entries = ["page", "overlay", "next"]) {
+		const nav = fakeNavigation();
+		while (entries.length > 1 && nav.index() < entries.length - 1) nav.push();
+		sessionStorage.setItem("ca-overlay-entries", JSON.stringify(["entry-1"]));
+		const back = spyOn(history, "back").mockImplementation(() => void nav.go(-1));
+		const forward = spyOn(history, "forward").mockImplementation(() => void nav.go(1));
+		return { nav, restore: () => (back.mockRestore(), forward.mockRestore()) };
+	}
+
+	const loads: [string, number, string, number][] = [
+		["a Forward onto it goes on", 0, "traverse", 2],
+		["a Back onto it goes on back", 2, "traverse", 0],
+		["a reload on it steps back once", 1, "reload", 0],
+	];
+	it.each(loads)("on load: %s", async (_, from, type, ends) => {
+		const { nav, restore } = await left();
+		nav.land(1, from, type);
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
+		await settle();
+		expect(nav.index()).toBe(ends);
+		restore();
+	});
+
+	it("on load: with nothing ahead a Forward steps back", async () => {
+		const { nav, restore } = await left(["page", "overlay"]);
+		nav.land(1, 0);
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
+		await settle();
+		expect(nav.index()).toBe(0);
+		restore();
+	});
+
+	it("inside a document, one Forward and one Back cross it", async () => {
+		const { nav, restore } = await left();
+		nav.land(0, 2);
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
+		nav.go(1);
+		await settle();
+		expect(nav.index()).toBe(2);
+		nav.go(-1);
+		await settle();
+		expect(nav.index()).toBe(0);
+		restore();
+	});
+
+	it("a page restored from the back/forward cache on it steps on", async () => {
+		const { nav, restore } = await left();
+		nav.land(0, 2);
+		bridge = bridgeOverlaysToHistory({ push: nav.push });
+		nav.land(1, 2);
+		window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+		await settle();
+		expect(nav.index()).toBe(0);
+		restore();
 	});
 });

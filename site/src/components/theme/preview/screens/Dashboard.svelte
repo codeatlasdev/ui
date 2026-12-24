@@ -146,7 +146,8 @@
   .ts-dash__value {
     margin: 0;
     font-family: var(--ca-font-display);
-    font-size: var(--ca-font-size-h1);
+    /* Large browser text: the amount stays on one line of a phone. */
+    font-size: min(var(--ca-font-size-h1), 13cqi);
     font-weight: var(--ca-font-weight-bold);
     font-variant-numeric: tabular-nums;
     line-height: 1.1;

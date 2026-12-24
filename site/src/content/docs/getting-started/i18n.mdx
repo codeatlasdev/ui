@@ -7,7 +7,13 @@ order: 56
 ---
 import { Callout } from "@codeatlasdev/ui";
 
-Every visible string the package generates (aria-labels, placeholders, empty states, "Copy", "On this page", toast and dialog buttons) comes from a message catalog. The default language is **English**; Brazilian Portuguese ships built in and any other language can be registered. There are two ways to choose the language.
+Every visible string the package generates (aria-labels, placeholders, empty states, "Copy", "On this page", toast and dialog buttons) comes from a message catalog. The default language is **English**. Brazilian Portuguese ships built in, and you can register any other language.
+
+<Callout type="warning">
+  Choose a language even when it is English. Until you do, the date and time fields write `pt-BR`, as they did before 5.3. In 6.0 they start in English too. A new SvelteKit app made by `init` already has `<I18nProvider locale="en">`.
+</Callout>
+
+There are two ways to choose the language.
 
 The catalog holds the **library's** strings only. The text your app writes (page titles, button labels, form copy) belongs in a typed `src/lib/messages.ts`, not in templates: see [App copy](/docs/getting-started/app-copy/), which also covers the `i18n-literal` rule of `codeatlas-ui lint`.
 

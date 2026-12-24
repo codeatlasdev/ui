@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { until } from "../../../tests/_helpers/dom-layer/render.svelte.ts";
 import { viewport } from "../stores/viewport.svelte.ts";
-import { keyboardAware } from "./keyboard-aware.svelte.ts";
+import { keyboardAware } from "./keyboard-aware.ts";
 
 /** A visual viewport the test opens a keyboard in: 800px tall, less the keyboard. */
 class Visual extends EventTarget {
@@ -78,5 +78,112 @@ describe("keyboardAware (#2224)", () => {
 		const bar = attach("bar");
 		await until(() => bar.style.paddingBottom.includes("--ca-kb-inset"));
 		expect(bar.style.getPropertyValue("--ca-safe-bottom")).toBe("");
+	});
+
+	it("shows the field only after the pane took the size the keyboard left it", async () => {
+		document.body.innerHTML = '<div id="pane"><input /></div>';
+		const pane = attach("pane");
+		const field = pane.querySelector("input") as HTMLInputElement;
+		field.focus();
+		const heights: string[] = [];
+		const app = () => document.documentElement.style.getPropertyValue("--ca-app-h");
+		spyOn(field, "scrollIntoView").mockImplementation(() => void heights.push(app()));
+		visual.keyboard(300);
+		expect(heights).toEqual(["500px"]);
+	});
+
+	// iOS pans the whole page to a field it focuses itself: the header of a chat left the screen and came back.
+	describe("a tap on a field", () => {
+		/** Only WebKit on an iPhone or iPad knows `-webkit-touch-callout`. */
+		const system = (ios: boolean) =>
+			spyOn(Object.getPrototypeOf(CSS), "supports").mockReturnValue(ios);
+		afterEach(() => mock.restore());
+		const touch = (el: Element, type: string, y: number) =>
+			el.dispatchEvent(
+				Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+					changedTouches: [{ clientX: 10, clientY: y }],
+				})
+			);
+		/** The part of the action only iOS downloads. */
+		const arrives = async () => {
+			await import("./ios-keyboard.ts");
+			await Promise.resolve();
+		};
+		const tap = async (to = 10) => {
+			document.body.innerHTML = '<div id="pane"><textarea></textarea><button>Send</button></div>';
+			attach("pane");
+			await arrives();
+			const field = document.querySelector("textarea") as HTMLTextAreaElement;
+			const focus = spyOn(field, "focus");
+			touch(field, "touchstart", 10);
+			const kept = touch(field, "touchend", to);
+			return { field, focus, kept };
+		};
+
+		it("focuses it without scrolling the page, and leaves the tap to place the caret", async () => {
+			system(true);
+			const { focus, kept } = await tap();
+			expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+			expect(kept).toBe(true);
+		});
+
+		it("holds the page still under a drag with nothing to scroll, only while the keyboard is open", async () => {
+			system(true);
+			document.body.innerHTML =
+				'<dialog id="pane"><header></header><div style="overflow-y: auto"><p></p></div></dialog>';
+			const pane = attach("pane");
+			await arrives();
+			const list = pane.querySelector("div") as HTMLElement;
+			Object.defineProperty(list, "scrollHeight", { value: 900 });
+			const drag = (el: Element) =>
+				el.dispatchEvent(
+					Object.assign(new Event("touchmove", { bubbles: true, cancelable: true }), {
+						touches: [{}],
+					})
+				);
+			const header = pane.querySelector("header") as HTMLElement;
+			expect(drag(header)).toBe(true);
+			await open(300);
+			await until(() => !drag(header));
+			expect(drag(pane.querySelector("p") as HTMLElement)).toBe(true);
+			visual.keyboard(0);
+			await until(() => drag(header));
+		});
+
+		it("makes iOS wait for the end of the touch: a passive listener runs after iOS focused the field", async () => {
+			system(true);
+			document.body.innerHTML = '<div id="pane"></div>';
+			const listen = spyOn(document.getElementById("pane") as HTMLElement, "addEventListener");
+			attach("pane");
+			await arrives();
+			const end = listen.mock.calls.find(([type]) => type === "touchend");
+			expect(end?.[2]).toMatchObject({ passive: false });
+		});
+
+		it("a focus it did not give itself hides the field while iOS decides whether to move the page", async () => {
+			system(true);
+			expect((await tap()).field.style.opacity).toBe("");
+			const { field } = await tap(60);
+			field.focus();
+			expect(field.style.opacity).toBe("0");
+			await until(() => field.style.opacity === "");
+		});
+
+		it("shows the next field when focus moves with the keyboard open", async () => {
+			system(true);
+			const { field } = await tap(60);
+			await open(300);
+			const show = spyOn(field, "scrollIntoView").mockReturnValue(undefined);
+			field.focus();
+			expect(show).toHaveBeenCalledWith({ block: "nearest" });
+			expect(field.style.opacity).toBe("");
+		});
+
+		it("leaves a drag that ends on it, and every other system, alone", async () => {
+			system(true);
+			expect((await tap(60)).focus).not.toHaveBeenCalled();
+			system(false);
+			expect((await tap()).focus).not.toHaveBeenCalled();
+		});
 	});
 });

@@ -7,6 +7,7 @@ import { iconLinks, serializeJsonLd } from "@codeatlasdev/ui/seo";
 import "@codeatlasdev/ui/styles/global.css";
 import "@codeatlasdev/ui/styles/marks.css";
 import { brand } from "~/generated/brand";
+import { earlyPressScript } from "~/lib/early-press";
 import { breadcrumbs, metaDescription, robots } from "~/lib/page-meta";
 import { fullTitle } from "~/lib/page-title";
 import "~/styles/font.css";
@@ -72,6 +73,7 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 		<script is:inline>
 			if (/^#[\w-]+$/.test(location.hash) || performance.getEntriesByType("navigation")[0]?.type !== "navigate") document.head.append(Object.assign(document.createElement("link"), { rel: "expect", href: "#page-end", blocking: "render" }));
 		</script>
+		<script is:inline set:html={earlyPressScript}></script>
 		<Fragment set:html={iconLinks(brand)} />
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="alternate" type="text/plain" href={twin ?? "/llms.txt"} title={twin ? "This page as text" : "Every page as text"} />

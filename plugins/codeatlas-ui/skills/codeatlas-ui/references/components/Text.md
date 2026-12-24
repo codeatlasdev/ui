@@ -27,8 +27,6 @@ Parts: `ca-text` `ca-text-body` `ca-text-caption` `ca-text-heading` `ca-text-lab
 
 Internal (may change in any release): `ca-x-text-head`
 
-Variables: `--ca-x-lines`
-
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-semantic-error-fg`: `color-mix(in oklab, var(--ca-semantic-error) 65%, var(--ca-text-primary))`, color of `:is(.ca-text, .ca-heading):is(.ca-text, .ca-heading)[data-tone="danger"]`

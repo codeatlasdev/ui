@@ -31,7 +31,7 @@
           <th scope="col">Company</th>
           <th scope="col">Owner</th>
           <th scope="col">Stage</th>
-          <th scope="col">Value</th>
+          <th scope="col" class="num">Value</th>
         </tr>
       </thead>
       {#each stages as stage (stage)}
@@ -47,7 +47,7 @@
                 <td>{l.company}</td>
                 <td>{l.owner}</td>
                 <td>{l.stage}</td>
-                <td>{formatCurrency(l.value)}</td>
+                <td class="num">{formatCurrency(l.value)}</td>
               </TableRow>
             {/each}
           {/if}

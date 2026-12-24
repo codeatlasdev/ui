@@ -8,8 +8,8 @@
 //   --ca-viewport-gap   layout viewport height below the visual viewport (keyboard, floating bar)
 //   --ca-kb-inset       that gap while a keyboard is open, 0px otherwise
 // and `data-ca-keyboard` while a keyboard is open. Heights come from
-// documentElement.clientHeight, never window.innerHeight: on iOS innerHeight changes with the
-// URL bar, which would read as a phantom keyboard.
+// documentElement.clientHeight, never window.innerHeight: on iOS that one changes with the URL bar.
+import { untrack } from "svelte";
 import { keyboardDetector } from "./keyboard-detector.js";
 
 function createViewportStore() {
@@ -25,31 +25,27 @@ function createViewportStore() {
 		if (!vv) return () => {};
 		if (teardown) return teardown;
 		const html = document.documentElement;
-		const set = (name: string, px: number) => html.style.setProperty(name, `${px}px`);
 		const keyboard = keyboardDetector(html);
-		let frame = 0;
+		const set = (name: string, px: number) => html.style.setProperty(name, `${px}px`);
+		// Not in a frame of its own: a frame later the pane trails the keyboard.
 		const measure = () => {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				// Pinch-zoom shrinks the visual viewport too: that is not a keyboard.
-				if (vv.scale > 1.01) return;
-				const layout = html.clientHeight;
-				height = Math.round(vv.height);
-				offsetTop = Math.round(vv.offsetTop);
-				gap = Math.max(0, layout - height - offsetTop);
-				keyboardOpen = keyboard(layout, height);
-				set("--ca-app-h", height);
-				set("--ca-app-top", offsetTop);
-				set("--ca-viewport-gap", gap);
-				set("--ca-kb-inset", keyboardOpen ? gap : 0);
-				html.toggleAttribute("data-ca-keyboard", keyboardOpen);
-			});
+			if (vv.scale > 1.01) return; // pinch-zoom shrinks the visual viewport too
+			const layout = html.clientHeight;
+			height = Math.round(vv.height);
+			offsetTop = Math.round(vv.offsetTop);
+			gap = Math.max(0, layout - height - offsetTop);
+			keyboardOpen = keyboard(layout, height);
+			set("--ca-app-h", height);
+			set("--ca-app-top", offsetTop);
+			set("--ca-viewport-gap", gap);
+			set("--ca-kb-inset", keyboardOpen ? gap : 0);
+			html.toggleAttribute("data-ca-keyboard", keyboardOpen);
 		};
 		vv.addEventListener("resize", measure);
 		vv.addEventListener("scroll", measure);
-		measure();
+		// Untracked: `init` runs in the effect that opens a layer, which would open it again on every resize.
+		untrack(measure);
 		teardown = () => {
-			cancelAnimationFrame(frame);
 			vv.removeEventListener("resize", measure);
 			vv.removeEventListener("scroll", measure);
 			for (const name of ["--ca-app-h", "--ca-app-top", "--ca-viewport-gap", "--ca-kb-inset"])

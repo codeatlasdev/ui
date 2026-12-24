@@ -1,5 +1,6 @@
 <script lang="ts">
   // Undo, the name of the theme (swipe it or use the arrows to walk the looks) and Surprise me.
+  import type { Snippet } from 'svelte';
   import { announce, Button, IconButton } from '@codeatlasdev/ui';
   import { ChevronLeft, ChevronRight, Dices, Redo2, Undo2 } from '@lucide/svelte';
   import type { Editor } from '../studio-editor.svelte';
@@ -11,10 +12,18 @@
     onthemes: () => void;
     /** Surprise me was pressed. */
     onsurprise?: () => void;
-    /** One row: the name and the main button, without undo and redo. */
-    folded?: boolean;
+    /**
+     * In the phone's dock. Folded is one row, without undo and redo. The last row ends the same way in both, so Surprise
+     * me stays under the thumb.
+     */
+    dock?: 'open' | 'folded';
+    /** Over the last row of an open dock. */
+    tools?: Snippet;
+    /** The end of the last row. */
+    toggle?: Snippet;
   }
-  let { editor, onthemes, onsurprise, folded = false }: Props = $props();
+  let { editor, onthemes, onsurprise, dock, tools, toggle }: Props = $props();
+  const folded = $derived(dock === 'folded');
 
   const name = $derived(themeName(editor.theme));
   const SWIPE = 32;
@@ -36,7 +45,7 @@
 </script>
 
 <div class="ts-surprise">
-  <div class={['ts-surprise__row', { 'ts-surprise__row--folded': folded }]}>
+  <div class="ts-surprise__row" data-dock={dock}>
     <div class="ts-name">
       {#if !folded}
         <IconButton aria-label="Previous look" variant="ghost" size="sm" tone="neutral" onclick={() => step(-1)}>
@@ -60,6 +69,7 @@
         </IconButton>
       {/if}
     </div>
+    {#if !folded}{@render tools?.()}{/if}
     <div class="ts-actions">
       {#if !folded}
         <IconButton aria-label="Undo" variant="ghost" disabled={!editor.canUndo} onclick={editor.undo}>
@@ -75,6 +85,7 @@
           Surprise me
         </Button>
       </span>
+      {@render toggle?.()}
     </div>
   </div>
 </div>
@@ -97,8 +108,11 @@
     .ts-actions__main :global(.ca-btn) { padding-inline: var(--ca-space-2); }
     .ts-actions__main :global(svg) { display: none; }
   }
-  .ts-surprise__row--folded { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .ts-surprise__row--folded .ts-actions__main { flex: none; }
+  /* One width for every theme's font, against the end of the row: the button never moves between two presses. */
+  .ts-surprise__row[data-dock] { --ts-surprise-width: min(10.5rem, 52cqi); grid-template-columns: minmax(0, 1fr); }
+  .ts-surprise__row[data-dock='folded'] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  [data-dock] .ts-actions { flex-wrap: nowrap; }
+  [data-dock] .ts-actions__main { flex: none; inline-size: var(--ts-surprise-width); margin-inline-start: auto; }
   .ts-name__button {
     flex: 1;
     min-width: 0;

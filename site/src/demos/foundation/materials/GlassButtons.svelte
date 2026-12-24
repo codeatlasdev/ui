@@ -13,7 +13,7 @@
 		width: 100%;
 		padding: var(--ca-space-8) var(--ca-space-6);
 		border-radius: var(--ca-radius-lg);
-		background: linear-gradient(135deg, var(--ca-brand-main), var(--ca-semantic-info));
+		background: linear-gradient(135deg, color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-surface-base)), color-mix(in oklab, var(--ca-semantic-info) 30%, var(--ca-surface-base)));
 	}
 	.backdrop button {
 		padding: var(--ca-space-2-5) var(--ca-space-6);

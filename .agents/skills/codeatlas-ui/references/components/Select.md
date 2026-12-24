@@ -62,11 +62,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-sel-line-height`: `var(--ca-input-line-height, inherit)`, line-height of `.ca-sel__trigger`
 - `--ca-sel-max-height`: `280px`, set on `.ca-sel__content`
 - `--ca-surface-floating`: `var(--ca-surface-overlay)`, background of `.ca-sel__content`
-- `--ca-x-field-error-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-edge-error)`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
-- `--ca-x-field-focus-shadow`: `inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-field-ring, var(--ca-edge-focus))`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
-- `--ca-x-field-halo`: `0 0 0 var(--ca-space-1) color-mix(in oklab, var(--ca-x-field-line) 18%, transparent)`, set on `[data-ca-field-ring]:is(:focus-visible`
-- `--ca-x-field-line`: `var(--ca-field-ring, var(--ca-edge-focus))`, set on `[data-ca-field-ring]:is(:focus-visible`
-- `--ca-x-field-state-border`: `transparent`, set on `:is(.ca-tf, .ca-sel, .ca-combobox, .ca-nf, .ca-date)[data-ca-field="underline"] [data-ca-field-ring]`
 
 Data attributes: `data-active`, `data-ca-field` (`underline`), `data-ca-field-ring` (`disabled` `error` `readonly`), `data-disabled`, `data-highlighted`, `data-selected`, `data-state` (`open`)
 

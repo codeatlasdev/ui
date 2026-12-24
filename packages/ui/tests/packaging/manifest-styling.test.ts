@@ -86,4 +86,10 @@ describe("what a component variable is", () => {
 			"--ca-g-sm-width": "`24rem`, set from a prop",
 		});
 	});
+
+	it("does not offer a `--ca-x-*` variable: the prefix means internal, as in a class", () => {
+		const css =
+			".ca-a { --ca-x-a-line: 1px; border-width: var(--ca-x-a-line); padding: var(--ca-a-pad, 0) }";
+		expect(extractStyling(css, "").variables).toEqual(["--ca-a-pad"]);
+	});
 });

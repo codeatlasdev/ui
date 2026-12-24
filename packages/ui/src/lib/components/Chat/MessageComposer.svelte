@@ -8,7 +8,8 @@
   import { composer as composerMessages } from '../../i18n/groups/composer.js';
   import { announce } from '../../utils/announce.js';
   import { uid } from '../../utils/index.js';
-  import { keyboardAware as padForKeyboard } from '../../actions/keyboard-aware.svelte.js';
+  import { steadyHeight } from './steady-height.js';
+  import { keyboardAware as padForKeyboard } from '../../actions/keyboard-aware.js';
   import { viewport } from '../../stores/viewport.svelte.js';
   import SuggestionList from '../Suggest/SuggestionList.svelte';
   import ComposerAttachment from './ComposerAttachment.svelte';
@@ -393,13 +394,11 @@
         readonly={disabled}
         aria-disabled={disabled ? 'true' : undefined}
         autocomplete="off"
+        {@attach steadyHeight}
         {oninput}
         {onkeydown}
         onpaste={drop.onpaste}
-        onfocus={() => {
-          list.focused();
-          syncMode();
-        }}
+        onfocus={() => (list.focused(), syncMode())}
         onclick={list.refresh}
         onkeyup={list.keyup}
         onblur={list.blurred}

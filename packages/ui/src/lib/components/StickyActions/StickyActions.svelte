@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { getContext, type Snippet } from 'svelte';
-  import { keyboardAware } from '../../actions/keyboard-aware.svelte.js';
+  import { padForKeyboard } from '../../actions/pad-for-keyboard.svelte.js';
   import { barInsets, fixedBar } from '../../stores/bar-insets.svelte.js';
   import './sticky-actions-layout.css';
 
@@ -10,7 +10,7 @@
    *
    * Sticks to the bottom of the scrolling container (`position: sticky; bottom: 0`) with
    * glass chrome, honoring `--ca-safe-bottom` and the virtual keyboard
-   * (`keyboardAware`). It registers on the bottom edge (`fixedBar`): a toast or a corner character stacks above it,
+   * (as `keyboardAware`). It registers on the bottom edge (`fixedBar`): a toast or a corner character stacks above it,
    * and it rests above a fixed `BottomNav` when its scroller reaches under it (`--ca-sticky-clear`, written from the
    * bar insets). On a desktop layout (from 900px, or what the
    * shell's `mobileBreakpoint` says) it becomes an inline row with no chrome.
@@ -52,9 +52,9 @@
     const reserved = barInsets.bottom;
     let scroller: HTMLElement | null = null;
     const update = () => {
-      let host = el.parentElement;
-      while (host && host !== document.body && !/auto|scroll|hidden|overlay/.test(getComputedStyle(host).overflowY)) host = host.parentElement;
-      const box = host && host !== document.body ? host : null;
+      let box = el.parentElement;
+      while (box && box !== document.body && !/auto|scroll|hidden|overlay/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+      if (box === document.body) box = null;
       const page = document.documentElement;
       const vh = page.clientHeight;
       // A box that holds all its content while the window scrolls is not the scroller: it grew with the page (#2293).
@@ -72,11 +72,11 @@
       return box;
     };
     const box = update();
-    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update);
-    if (box) observer?.observe(box);
+    const observer = new ResizeObserver(update);
+    if (box) observer.observe(box);
     window.addEventListener('resize', update);
     return () => {
-      observer?.disconnect();
+      observer.disconnect();
       window.removeEventListener('resize', update);
       el.style.removeProperty('--ca-sticky-clear');
       if (scroller) scroller.style.scrollPaddingBottom = '';
@@ -85,7 +85,7 @@
 </script>
 
 {#if show}
-  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off data-layout={shell?.layout} {@attach keyboardAware()} {@attach fixedBar('bottom', { reserve: false })} {@attach clear}>
+  <div {...rest} class="ca-sticky-actions ca-sticky-actions--{align} {className}" data-ca-blur="regular" data-ca-blur-wide-off data-layout={shell?.layout} {@attach padForKeyboard()} {@attach fixedBar('bottom', { reserve: false })} {@attach clear}>
     <div class="ca-sticky-actions__inner">{@render children()}</div>
   </div>
 {/if}

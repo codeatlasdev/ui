@@ -86,6 +86,8 @@ export interface AuditReport {
 	reflow: number;
 	schemes: Scheme[];
 	out: string;
+	/** With `--all`: the pages with no address of their own, not audited (#2611). */
+	skipped?: string[];
 	routes: RouteReport[];
 	/** Every finding of every rendered route, errors first. */
 	findings: AuditFinding[];

@@ -30,7 +30,7 @@ Parts: `ca-progress`
 
 Internal (may change in any release): `ca-progress-spin` `ca-x-progress-arc` `ca-x-progress-marker` `ca-x-progress-middle` `ca-x-progress-rail` `ca-x-progress-ring` `ca-x-progress-tick`
 
-Variables: `--ca-bg-body` `--ca-x-at`
+Variables: `--ca-bg-body`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

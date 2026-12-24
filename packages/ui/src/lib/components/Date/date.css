@@ -277,9 +277,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(7 * var(--ca-control-height))), 1fr));
   }
 
-  .ca-cal--fill .ca-cal__grid { width: 100%; min-width: 0; table-layout: fixed; }
-  .ca-cal--fill .ca-cal__head-cell { width: auto; }
-  .ca-cal--fill .ca-cal__day { max-width: 100%; }
+  .ca-cal--fill .ca-cal__grid { width: 100%; }
 
   .ca-cal__header {
     display: flex;
@@ -313,10 +311,14 @@
 
   .ca-cal__months { display: flex; gap: var(--ca-space-4); flex-wrap: wrap; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 
-  .ca-cal__grid { border-collapse: collapse; }
+  /* Seven columns of one control each; in a narrower box they share its width, so no day is out of sight. */
+  .ca-cal__grid {
+    width: min(100%, calc(7 * var(--ca-control-height)));
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
 
   .ca-cal__head-cell {
-    width: var(--ca-control-height);
     padding-bottom: var(--ca-space-1);
     font-size: var(--ca-font-size-caption);
     font-weight: var(--ca-font-weight-medium);
@@ -332,6 +334,7 @@
     align-items: center;
     justify-content: center;
     width: calc(var(--ca-control-height) - 2 * var(--ca-border-width));
+    max-width: 100%;
     height: calc(var(--ca-control-height) - 2 * var(--ca-border-width));
     border-radius: var(--ca-radius-md);
     font-size: var(--ca-font-size-body2);
@@ -341,11 +344,10 @@
     transition: background var(--ca-paint-fast) var(--ca-ease-standard);
   }
 
-  /* Touch: day cells never shrink below the 44px target. When seven do not fit the
-     available width, the month grid scrolls inside the calendar; the page never does. */
+  /* Touch: a day is the 44px target. Where seven do not fit it keeps the height and gives up a few px of width. */
   @media (pointer: coarse) {
     .ca-cal__day { width: var(--ca-touch-target); height: var(--ca-touch-target); }
-    .ca-cal__head-cell { width: var(--ca-touch-target); }
+    .ca-cal:not(.ca-cal--fill) .ca-cal__grid { width: min(100%, calc(7 * (var(--ca-touch-target) + 2 * var(--ca-border-width)))); }
   }
 
 

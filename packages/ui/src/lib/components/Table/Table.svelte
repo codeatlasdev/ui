@@ -15,7 +15,9 @@
    * `th` and its cells aligns numbers to the end. For sorting, paging or selection use `DataTable`.
    * Other attributes go to the root `<div>`.
    */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'role' | 'aria-label' | 'tabindex'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class' | 'aria-busy' | 'role' | 'tabindex'> {
+    /** Names the scroll region. Give each table its own name when a page has several. Default: "Scrollable table". */
+    'aria-label'?: string;
     children?:   Snippet;
     class?:      string;
     /**
@@ -65,8 +67,10 @@
     hover = true,
     empty,
     stickyFooter = false,
+    'aria-label': name,
     ...rest
   }: Props = $props();
+  const cards = $derived(responsive === 'cards' && 'ca-table-root--cards ca-table-wrap--cards');
 
 </script>
 
@@ -76,10 +80,7 @@
      scroll="none": the caller owns scrolling, so the root is a plain wrapper (no region, no tab stop). -->
 {#if scroll === 'none'}
   <div {...rest}
-    class={['ca-table-root ca-table-root--static', className, {
-      'ca-table-root--cards': responsive === 'cards',
-      'ca-table-wrap--cards': responsive === 'cards',
-    }]}
+    class={['ca-table-root ca-table-root--static', cards, className]}
     aria-busy={skeleton ? 'true' : undefined}
   >
     {@render grid()}
@@ -87,12 +88,9 @@
 {:else}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div {...rest}
-    class={['ca-table-root', className, {
-      'ca-table-root--cards': responsive === 'cards',
-      'ca-table-wrap--cards': responsive === 'cards',
-    }]}
+    class={['ca-table-root', cards, className]}
     role="region"
-    aria-label={t().table.scrollRegion}
+    aria-label={name ?? t().table.scrollRegion}
     tabindex="0"
     aria-busy={skeleton ? 'true' : undefined}
     {@attach scrollFocusable()}

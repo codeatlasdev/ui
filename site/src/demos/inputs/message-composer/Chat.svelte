@@ -24,7 +24,7 @@
   let streaming = $state(false);
 </script>
 
-<div class="wrap">
+<div class="wrap chat-demo">
   <ul class="log" aria-label="Sent">
     {#each sent as s}<li>{s}</li>{/each}
   </ul>

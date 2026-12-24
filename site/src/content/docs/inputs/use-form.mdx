@@ -97,6 +97,7 @@ A submit that fails must say so where the person is looking: a required field fa
     ...(d.city ? {} : { city: "Enter the city" }),
   }) });
   let summary;
+  let saved = $state(false);
   const errors = $derived(
     Object.entries(form.fields).flatMap(([id, f]) => (f.error ? [{ for: id, message: f.error }] : [])),
   );
@@ -104,7 +105,7 @@ A submit that fails must say so where the person is looking: a required field fa
   function submit(e) {
     e.preventDefault();
     if (!form.validate()) return summary.focus(); // or: focusInvalid(e.currentTarget)
-    save();
+    saved = true; // call your API here
   }
 </script>
 

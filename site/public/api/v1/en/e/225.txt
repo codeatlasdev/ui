@@ -6,7 +6,7 @@ Spec:
 - `<button type="button" class="glass-btn">` labelled glass-btn
 - `<button type="button" class="glass-btn-prominent">` labelled glass-btn-prominent
 - `<button type="button" class="glass-btn-clear">` labelled glass-btn-clear
-- Backdrop is `linear-gradient(135deg, var(--ca-brand-main), var(--ca-semantic-info))`
+- Backdrop is a 135deg `linear-gradient` of `var(--ca-brand-main) 30%` and `var(--ca-semantic-info) 30%`, each mixed with `var(--ca-surface-base)`
 Tags: materials, glass, button, glass-btn, backdrop
 Needs: @codeatlasdev/ui@5.2.0
 Components: none
@@ -27,7 +27,7 @@ Live demo: https://ui.codeatlas.com.br/docs/foundation/materials#button-glass-va
 		width: 100%;
 		padding: var(--ca-space-8) var(--ca-space-6);
 		border-radius: var(--ca-radius-lg);
-		background: linear-gradient(135deg, var(--ca-brand-main), var(--ca-semantic-info));
+		background: linear-gradient(135deg, color-mix(in oklab, var(--ca-brand-main) 30%, var(--ca-surface-base)), color-mix(in oklab, var(--ca-semantic-info) 30%, var(--ca-surface-base)));
 	}
 	.backdrop button {
 		padding: var(--ca-space-2-5) var(--ca-space-6);

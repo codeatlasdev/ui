@@ -1,0 +1,20 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+	.ca-notif-error {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ca-space-3);
+		padding: var(--ca-space-3) var(--ca-space-4);
+		font-size: var(--ca-font-size-body2);
+		color: var(--ca-semantic-error-text, var(--ca-semantic-error));
+		border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+	}
+
+	.ca-notif-empty {
+		padding: var(--ca-space-8) var(--ca-space-4);
+		text-align: center;
+		font-size: var(--ca-font-size-body2);
+		color: var(--ca-text-hint);
+	}
+}

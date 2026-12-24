@@ -80,7 +80,8 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { Check, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, EllipsisVertical, GripVertical, Plus } from '@lucide/svelte';
   import { onMount, tick, untrack } from 'svelte';
-  import { useMessages } from '../../i18n/state.svelte.js';
+  import { useLocale, useMessages } from '../../i18n/state.svelte.js';
+  import { numberWriter } from '../../utils/format.js';
   import { kanban } from '../../i18n/groups/kanban.js';
   import { rovingFocus } from '../../primitives/index.js';
   import { useDnd } from '../../primitives/dnd.svelte.js';
@@ -317,9 +318,8 @@
     ...rest
   }: Props = $props();
 
-  const t = useMessages(kanban);
-  const dnd = useDnd({ threshold: 5, holdMs: 250 });
-  const uid = $props.id();
+  const t = useMessages(kanban), number = numberWriter(useLocale());
+  const dnd = useDnd({ threshold: 5, holdMs: 250 }), uid = $props.id();
   // Read once at init: context lookups are only valid during component initialisation.
   const inheritedLevel = sectionHeadingLevel(2);
   const level = $derived(headingLevel ?? inheritedLevel);
@@ -509,7 +509,7 @@
     const count = chosen.has(cardId) ? chosen.size : 1;
     commit(cardId, column.id, 0, row?.id);
     const where = cellLabel(column, row);
-    announce(count > 1 ? t().kanban.movedMany(count, where) : t().kanban.moved(name, where));
+    announce(count > 1 ? t().kanban.movedMany(count, where, number(count)) : t().kanban.moved(name, where));
   }
 
   // Compact: "Move to…" and the "+N" stage list are one bottom sheet (#1064), not a menu by the button.
@@ -833,7 +833,7 @@
         >
           <span class="ca-kanban__dot" style:--ca-kanban-color={c.color} aria-hidden="true"></span>
           <span class="ca-kanban__tab-label">{c.label}</span>
-          <span class="ca-kanban__count">{total(c)}</span>
+          <span class="ca-kanban__count">{number(total(c))}</span>
         </button>
       {/each}
     </div>
@@ -842,7 +842,7 @@
   {@const cards = itemsIn(c, row)}
         <ul
           class="ca-kanban__list"
-          aria-label={row ? t().kanban.cell(c.label, row.label, cards.length) : t().kanban.column(c.label, total(c))}
+          aria-label={row ? t().kanban.cell(c.label, row.label, cards.length, number(cards.length)) : t().kanban.column(c.label, total(c), number(total(c)))}
           aria-hidden={folded ? 'true' : undefined}
           data-kanban-list-col={c.id}
           data-kanban-list-row={row?.id}
@@ -987,7 +987,7 @@
             id="{uid}-strip-{c.id}"
             class="ca-kanban__fold ca-x-bare-button"
             aria-expanded="false"
-            aria-label={t().kanban.collapsedColumn(c.label, total(c))}
+            aria-label={t().kanban.collapsedColumn(c.label, total(c), number(total(c)))}
             aria-describedby={canMove ? dnd.instructionsId : undefined}
             onclick={() => setCollapsed(c, false)}
             onkeydown={(e) => {
@@ -998,7 +998,7 @@
             }}
           >
             <span class="ca-kanban__fold-name">{c.label}</span>
-            <span class="ca-kanban__count">{total(c)}</span>
+            <span class="ca-kanban__count">{number(total(c))}</span>
             {#if dragging}
               <span class="ca-kanban__fold-drop">{t().kanban.dropIn(c.label)}</span>
             {/if}
@@ -1019,15 +1019,15 @@
               <svelte:element this={`h${level}`} class="ca-kanban__title" id="{uid}-h-{c.id}">{c.label}</svelte:element>
               {#if summary && onsummarychange}
                 <button type="button" class="ca-kanban__count ca-kanban__count--toggle ca-x-bare-button" aria-pressed={!!summaryOn[c.id]} onclick={() => toggleSummary(c)}>
-                  {#if summaryOn[c.id]}{@render summary(c)}{:else}{total(c)}{/if}
+                  {#if summaryOn[c.id]}{@render summary(c)}{:else}{number(total(c))}{/if}
                 </button>
               {:else}
                 <span class="ca-kanban__count" data-over-limit={over ? '' : undefined}>
                   {#if c.limit !== undefined}
-                    <span aria-hidden="true">{total(c)}/{c.limit}</span>
-                    <span class="ca-sr-only">{over ? t().kanban.overLimit(total(c), c.limit) : t().kanban.limit(total(c), c.limit)}</span>
+                    <span aria-hidden="true">{number(total(c))}/{number(c.limit)}</span>
+                    <span class="ca-sr-only">{(over ? t().kanban.overLimit : t().kanban.limit)(total(c), c.limit, number(total(c)), number(c.limit))}</span>
                   {:else}
-                    {total(c)}
+                    {number(total(c))}
                   {/if}
                 </span>
                 {#if summary}
@@ -1061,20 +1061,20 @@
     type="button"
     class="ca-kanban__rowbtn"
     aria-expanded={!folded}
-    aria-label={t().kanban.row(r.label, rowCount(r), folded)}
+    aria-label={t().kanban.row(r.label, rowCount(r), folded, number(rowCount(r)))}
     onclick={() => setRowCollapsed(r, !folded)}
   >
     <ChevronDown class="ca-kanban__chev" size={14} aria-hidden="true" />
     {#if r.status}<span class="ca-kanban__dot" style:--ca-kanban-color={r.status} aria-hidden="true"></span>{/if}
     <span class="ca-kanban__rowname">{#if rowHeader}{@render rowHeader(r)}{:else}{r.label}{/if}</span>
-    <span class="ca-kanban__count">{rowCount(r)}</span>
+    <span class="ca-kanban__count">{number(rowCount(r))}</span>
   </button>
   {#if folded}
     <!-- The row folds its body, not the picture of it: how many cards sit in each column. -->
     <span class="ca-kanban__minibar" aria-hidden="true">
       {#each boardColumns as c (c.id)}
         {@const n = itemsIn(c, r).length}
-        {#if n}<span class="ca-kanban__minicount" style:--ca-kanban-color={c.color}>{c.label} {n}</span>{/if}
+        {#if n}<span class="ca-kanban__minicount" style:--ca-kanban-color={c.color}>{c.label} {number(n)}</span>{/if}
       {/each}
     </span>
   {/if}
@@ -1085,15 +1085,15 @@
       <button
         type="button"
         class="ca-kanban__tab ca-kanban__stages-more ca-x-bare-button"
-        aria-label={t().kanban.moreStages(tucked.length)}
+        aria-label={t().kanban.moreStages(tucked.length, number(tucked.length))}
         aria-haspopup="dialog"
         onclick={() => openSheet()}
-      >+{tucked.length}</button>
+      >+{number(tucked.length)}</button>
     </div>
   {:else if mobile}
     {@render tablist()}
   {:else if overview}
-    <KanbanOverview {board} columns={shown} count={total} label={t().kanban.columns} />
+    <KanbanOverview {board} columns={shown} count={(c) => number(total(c))} label={t().kanban.columns} />
   {/if}
 
   {#if arrowPrev}
@@ -1163,10 +1163,10 @@
           {#each visibleRows as r (r.id)}
             {@const rfolded = rowFolded(r)}
             <div class="ca-kanban__group" role="group" aria-label={r.label}>
-              <button type="button" class="ca-kanban__grouphead ca-x-bare-button" aria-expanded={!rfolded} aria-label={t().kanban.row(r.label, itemsIn(c, r).length, rfolded)} onclick={() => setRowCollapsed(r, !rfolded)}>
+              <button type="button" class="ca-kanban__grouphead ca-x-bare-button" aria-expanded={!rfolded} aria-label={t().kanban.row(r.label, itemsIn(c, r).length, rfolded, number(itemsIn(c, r).length))} onclick={() => setRowCollapsed(r, !rfolded)}>
                 <ChevronDown class="ca-kanban__chev" size={14} aria-hidden="true" />
                 <span class="ca-kanban__rowname">{r.label}</span>
-                <span class="ca-kanban__count">{itemsIn(c, r).length}</span>
+                <span class="ca-kanban__count">{number(itemsIn(c, r).length)}</span>
               </button>
               {#if !rfolded}{@render list(c, r, false)}{/if}
             </div>
@@ -1177,7 +1177,7 @@
 
         {#if c.hasMore && !c.loading && !folded}
           <button type="button" class="ca-kanban__more ca-x-bare-button" disabled={c.loadingMore} onclick={() => loadMore(c)}>
-            {c.loadingMore ? t().kanban.loadingMore : t().kanban.loadMore(Math.max(0, total(c) - itemsIn(c).length))}
+            {c.loadingMore ? t().kanban.loadingMore : t().kanban.loadMore(Math.max(0, total(c) - itemsIn(c).length), number(Math.max(0, total(c) - itemsIn(c).length)))}
           </button>
         {/if}
       </section>
@@ -1205,10 +1205,10 @@
               onDrop: ondrop,
             }))}
           >
-            <button type="button" class="ca-kanban__hidden-btn ca-x-bare-button" aria-label={t().kanban.showColumn(c.label, total(c))} onclick={() => setCollapsed(c, false)}>
+            <button type="button" class="ca-kanban__hidden-btn ca-x-bare-button" aria-label={t().kanban.showColumn(c.label, total(c), number(total(c)))} onclick={() => setCollapsed(c, false)}>
               <span class="ca-kanban__dot" aria-hidden="true"></span>
               <span class="ca-kanban__hidden-name">{c.label}</span>
-              <span class="ca-kanban__count">{total(c)}</span>
+              <span class="ca-kanban__count">{number(total(c))}</span>
             </button>
           </div>
         {/each}
@@ -1226,7 +1226,7 @@
 
   {#if chosen.size}
     <div class="ca-kanban__selbar">
-      <span class="ca-kanban__selcount">{t().kanban.selected(chosen.size)}</span>
+      <span class="ca-kanban__selcount">{t().kanban.selected(chosen.size, number(chosen.size))}</span>
       <button type="button" class="ca-kanban__selclear ca-x-bare-button" onclick={() => select(new Set())}>{t().kanban.clearSelection}</button>
     </div>
   {/if}
@@ -1248,7 +1248,7 @@
 
   {#if mobile}
     {@const moving = sheetCard !== undefined ? byId(sheetCard) : undefined}
-    <KanbanPicker bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages} stages={sheetCard !== undefined ? columns : tucked} current={moving?.column.id} count={total} why={sheetCard !== undefined ? (o) => whyNot(sheetCard!, o, moving?.row) : undefined} onpick={pick} />
+    <KanbanPicker bind:open={sheetOpen} title={sheetCard !== undefined ? t().kanban.moveToLabel : t().kanban.stages} stages={sheetCard !== undefined ? columns : tucked} current={moving?.column.id} count={(c) => number(total(c))} why={sheetCard !== undefined ? (o) => whyNot(sheetCard!, o, moving?.row) : undefined} onpick={pick} />
   {/if}
 </div>
 

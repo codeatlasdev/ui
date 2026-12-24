@@ -2,7 +2,7 @@
   import { type Snippet, tick } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { History, Plus } from '@lucide/svelte';
-  import { keyboardAware } from '../actions/keyboard-aware.svelte.js';
+  import { keyboardAware } from '../actions/keyboard-aware.js';
   import PromptSuggestions from '../components/Chat/PromptSuggestions.svelte';
   import type { PromptSuggestion } from '../components/Chat/chat.js';
   import Button from '../components/Button/Button.svelte';

@@ -1,4 +1,5 @@
 import { inPlaceOnLeave } from "../primitives/index.js";
+import { watchStale } from "./overlay-history-entry.js";
 
 /**
  * Knows when a link is taking the browser to another document. A link in a menu closes the menu too, and giving the
@@ -6,9 +7,9 @@ import { inPlaceOnLeave } from "../primitives/index.js";
  * The entry stays instead; the page steps out of it when the visitor comes back.
  *
  * `onStay` runs when the page is not left after all: the navigation was cancelled or handled in place by a router, or
- * the page came back from the back/forward cache.
+ * the page came back from the back/forward cache. `idle` is `watchStale`'s.
  */
-export function watchLeaving(onStay: () => void) {
+export function watchLeaving(onStay: () => void, idle: () => boolean) {
 	// Left with a layer open, the page is recorded where the reader is, not at the 0 of a pinned body (#2791).
 	const offPlace = inPlaceOnLeave();
 	let leaving = false;
@@ -26,6 +27,7 @@ export function watchLeaving(onStay: () => void) {
 	nav?.addEventListener("navigate", onNavigate);
 	nav?.addEventListener("currententrychange", stay);
 	window.addEventListener("pageshow", stay);
+	const offStale = watchStale(idle);
 	return {
 		/** Asked from a click handler, the answer needs one task: the link is followed after the handlers ran. */
 		async soon(): Promise<boolean> {
@@ -34,6 +36,7 @@ export function watchLeaving(onStay: () => void) {
 		},
 		stop() {
 			offPlace();
+			offStale();
 			nav?.removeEventListener("navigate", onNavigate);
 			nav?.removeEventListener("currententrychange", stay);
 			window.removeEventListener("pageshow", stay);
