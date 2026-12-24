@@ -3,6 +3,8 @@ const CLIPS = /hidden|clip|auto|scroll/;
 /** Taller than this and it is a surface, which may run off the card: only what it holds is left out. */
 const SURFACE = 96;
 const WHOLE = "button, input, textarea, select, label, canvas, .ca-chart-wrap";
+/** A block of the demo's own stack with less than this share of it on the card is a stump. */
+const SHOWN = 0.6;
 
 export function trimCuts(root: HTMLElement, host: HTMLElement) {
 	const all = [...root.querySelectorAll<HTMLElement>("*")];
@@ -27,6 +29,8 @@ export function trimCuts(root: HTMLElement, host: HTMLElement) {
 			box.bottom > top + 4
 		)
 			return true;
+		// A track wider than a frame scrolls in it: no frame around that one cuts its side.
+		let runs = false;
 		for (let p = el.parentElement; p && p !== host.parentElement; p = p.parentElement) {
 			const style = getComputedStyle(p);
 			const x = CLIPS.test(style.overflowX);
@@ -36,9 +40,10 @@ export function trimCuts(root: HTMLElement, host: HTMLElement) {
 			if (style.textOverflow === "ellipsis") return false;
 			const frame = p.getBoundingClientRect();
 			// A track wider than its frame runs on by design: what it holds is judged, not the track.
+			if (x && surface && box.width > frame.width) runs = true;
 			if (
 				x &&
-				!(surface && box.width > frame.width) &&
+				!runs &&
 				((box.left < frame.right && box.right > frame.right + 3) ||
 					(box.right > frame.left && box.left < frame.left - 3))
 			)
@@ -54,15 +59,39 @@ export function trimCuts(root: HTMLElement, host: HTMLElement) {
 	});
 	// A surface running off the card with nothing left in it would be an empty box: it goes too.
 	const gone = new Set(cut);
-	const end = host.getBoundingClientRect().bottom;
+	const { top: start, bottom: end, height } = host.getBoundingClientRect();
 	const shows = (el: Element): boolean =>
 		!gone.has(el as HTMLElement) &&
-		(el.matches(`${WHOLE}, img, svg`) ||
+		(el.matches(`${WHOLE}, img, svg, iframe, video`) ||
 			[...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) ||
 			[...el.children].some(shows));
 	for (const el of all) {
 		const box = el.getBoundingClientRect();
 		if (box.height > SURFACE / 2 && box.bottom > end + 4 && !shows(el)) cut.push(el);
+	}
+	// The second calendar or code block of a demo, of which the card only has the start.
+	const stack = root.childElementCount > 1 ? root : root.firstElementChild;
+	for (const el of [...(stack?.children ?? [])].slice(1) as HTMLElement[]) {
+		const box = el.getBoundingClientRect();
+		const before = el.previousElementSibling!.getBoundingClientRect();
+		const stacked = before.bottom <= box.top + 1;
+		// A code block whose code is left out would be a header over nothing.
+		const emptied = [...el.querySelectorAll<HTMLElement>("pre, pre *")].some((n) => gone.has(n));
+		// Only under a picture that is already half full: a shell under its own switch is the demo.
+		const late = box.top - start > height / 2;
+		if (stacked && late && box.height > SURFACE && (emptied || end - box.top < box.height * SHOWN))
+			cut.push(el);
+	}
+	// A card left with its title over nothing says nothing: a small icon beside the missing words does not count.
+	const says = (el: Element): boolean =>
+		!gone.has(el as HTMLElement) &&
+		(el.matches(`${WHOLE}, img, iframe, video`) ||
+			(el.matches("svg") && el.getBoundingClientRect().height > SURFACE / 2) ||
+			[...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) ||
+			[...el.children].some(says));
+	for (const card of root.querySelectorAll<HTMLElement>(".ca-card")) {
+		const body = [...card.children].filter((c) => !c.matches(".ca-card__header"));
+		if (body.length && body.length < card.childElementCount && !body.some(says)) cut.push(card);
 	}
 	// A label whose field was left out names nothing.
 	for (const el of all)
