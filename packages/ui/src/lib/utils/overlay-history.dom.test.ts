@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, spyOn } from "bun:test";
-import { until } from "../../../tests/_helpers/dom-layer/render.svelte.js";
 import { type LayerHandle, openLayer } from "../primitives/layer.js";
 import { type OverlayBridge, bridgeOverlaysToHistory } from "./overlay-history.js";
 
@@ -184,34 +183,26 @@ describe("bridgeOverlaysToHistory with the Navigation API", () => {
 
 	it("leaves the reader where they were on an iPhone, however the layer closes (#2791)", async () => {
 		// The body is pinned while a layer is open, so the page reads 0. A browser stores the position of an entry when the
-		// next one is pushed and puts it back on a traversal, unless the entry says "manual"; a router keeps its own copy.
+		// next one is pushed and puts it back on a traversal; a router keeps a copy of its own.
 		const agent = navigator.userAgent;
 		Object.defineProperty(navigator, "userAgent", { value: "iPhone", configurable: true });
 		const nav = fakeNavigation();
 		let stored = -1;
-		let router = false;
-		const restore = () => {
-			if (router || history.scrollRestoration === "auto") window.scrollTo(0, stored);
-		};
+		const restore = () => window.scrollTo(0, stored);
 		window.addEventListener("popstate", restore);
-		for (const byRouter of [false, true]) {
-			router = byRouter;
-			bridge = bridgeOverlaysToHistory({
-				push() {
-					stored = document.body.style.position === "fixed" ? 0 : window.scrollY;
-					nav.push();
-				},
-			});
-			window.scrollTo(0, 1500);
-			const menu = modal("menu", []);
-			await settle();
-			menu.close();
-			await settle();
-			expect(window.scrollY, byRouter ? "router" : "browser").toBe(1500);
-			bridge();
-		}
-		// A page the reader comes back to is restored by the browser again.
-		await until(() => history.scrollRestoration === "auto");
+		bridge = bridgeOverlaysToHistory({
+			push() {
+				stored = document.body.style.position === "fixed" ? 0 : window.scrollY;
+				nav.push();
+			},
+		});
+		window.scrollTo(0, 1500);
+		const menu = modal("menu", []);
+		await settle();
+		menu.close();
+		await settle();
+		expect(stored).toBe(1500);
+		expect(window.scrollY).toBe(1500);
 		window.removeEventListener("popstate", restore);
 		window.scrollTo(0, 0);
 		Object.defineProperty(navigator, "userAgent", { value: agent, configurable: true });

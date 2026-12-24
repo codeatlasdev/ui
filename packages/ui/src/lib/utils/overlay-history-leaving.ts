@@ -1,3 +1,5 @@
+import { inPlaceOnLeave } from "../primitives/index.js";
+
 /**
  * Knows when a link is taking the browser to another document. A link in a menu closes the menu too, and giving the
  * menu's entry back at that moment races the link: WebKit aborts one of the two and Back then skips the page (#2779).
@@ -7,6 +9,8 @@
  * the page came back from the back/forward cache.
  */
 export function watchLeaving(onStay: () => void) {
+	// Left with a layer open, the page is recorded where the reader is, not at the 0 of a pinned body (#2791).
+	const offPlace = inPlaceOnLeave();
 	let leaving = false;
 	const stay = () => {
 		if (!leaving) return;
@@ -29,6 +33,7 @@ export function watchLeaving(onStay: () => void) {
 			return leaving;
 		},
 		stop() {
+			offPlace();
 			nav?.removeEventListener("navigate", onNavigate);
 			nav?.removeEventListener("currententrychange", stay);
 			window.removeEventListener("pageshow", stay);

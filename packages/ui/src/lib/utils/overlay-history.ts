@@ -1,9 +1,4 @@
-import {
-	dismissTopLayer,
-	inPlaceOnLeave,
-	onLayerChange,
-	withPageInPlace,
-} from "../primitives/index.js";
+import { dismissTopLayer, onLayerChange, withPageInPlace } from "../primitives/index.js";
 import {
 	atMostASecond,
 	historyAdapter,
@@ -154,13 +149,11 @@ export function bridgeOverlaysToHistory(
 		step();
 	});
 	window.addEventListener("popstate", onPop);
-	const offLeave = inPlaceOnLeave();
 
 	const stop = () => {
 		stopped = true;
 		leaving.stop();
 		offLayers();
-		offLeave();
 		window.removeEventListener("popstate", onPop);
 	};
 	return Object.assign(stop, {

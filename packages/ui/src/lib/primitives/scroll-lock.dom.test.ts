@@ -11,6 +11,7 @@ afterEach(() => {
 	Object.defineProperty(navigator, "userAgent", { value: agent, configurable: true });
 	window.scrollTo(0, 0);
 	sessionStorage.clear();
+	history.scrollRestoration = "auto";
 });
 /** iOS: a pinned body leaves the document nothing to scroll. */
 const pinned = () => window.scrollTo(0, 0);
@@ -48,5 +49,6 @@ describe("the position of a page locked on an iPhone (#2791)", () => {
 		window.dispatchEvent(new Event("pageshow"));
 		expect(document.body.style.position).toBe("");
 		expect(window.scrollY).toBe(1500);
+		stop();
 	});
 });
