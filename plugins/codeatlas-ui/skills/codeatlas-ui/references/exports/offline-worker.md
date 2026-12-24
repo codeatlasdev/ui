@@ -7,7 +7,7 @@ Functions, stores, constants and types this import path exports besides componen
 
 `import { CLEAR_USER_CACHES } from "@codeatlasdev/ui/offline/worker"`
 
-The page signs the user out: every cache the worker does not own goes.
+Sign-out or sign-in: every cache but the app shell goes.
 
 ```ts
 const CLEAR_USER_CACHES: "CLEAR_USER_CACHES"

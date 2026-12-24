@@ -8,7 +8,7 @@ Spec:
 - `<Spinner size="lg" />`
 - Wrapped in `<Flex gap="6" align="center">`
 Tags: spinner, size, loading, flex
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Spinner, Flex
 Live demo: https://ui.codeatlas.com.br/docs/feedback/spinner#sizes
 

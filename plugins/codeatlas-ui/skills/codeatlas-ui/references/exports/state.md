@@ -47,7 +47,7 @@ function defineStore<T extends object>(create: () => T, options?: DefineStoreOpt
 
 `import { endSession } from "@codeatlasdev/ui/state"`
 
-Logout: removes this person's cache and drafts, forgets the device's session, puts every `defineStore` store back to its initial state. Device-scoped preferences stay.
+Logout: removes this person's cache and drafts (chat and step-form ones too) and queued `createOutbox` actions, forgets the device's session, puts every `defineStore` store back to its initial state. Device-scoped preferences stay. The service worker's caches are separate: post `CLEAR_USER_CACHES` to it.
 
 ```ts
 function endSession(): void

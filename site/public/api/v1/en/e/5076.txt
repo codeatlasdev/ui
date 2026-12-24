@@ -8,7 +8,7 @@ Spec:
 - The document is a heading and two lines, `Item A` and `Item B`, each with a price
 - Trigger is `<Button variant="outlined" onclick={() => (open = true)}>` labelled Preview order
 Tags: print, preview, document, modal, options
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Button, Switch, PrintViewer
 Live demo: https://ui.codeatlas.com.br/docs/feedback/print-viewer#order-preview
 

@@ -1,5 +1,47 @@
 # Changelog
 
+## 5.2.1
+
+### Patch Changes
+
+- fbaa817: Security: a text or a list written by someone else can no longer keep a function busy or make it throw.
+  
+  - `renderBlocksToPdf` ends for any table and cuts a long word in one pass. A table shows its first 25 columns and says under it how many it has when it has more.
+  - `parseChat`, `parseVtt`, `diffBlocks`, `encodeQr`, `layeredLayout`, the colour parsers, `seoTags`, `sitemap` and the rich text writer take time in proportion to their input.
+  - `searchItems` and `searchScore` match the first 64 words of a query.
+  - `assignLanes` gives every edge the middle leg past 1,000 edges, with a development warning.
+  - A value from data called `constructor` (a block type, a tone, a locale, a status, an id) is treated as unknown instead of throwing or printing code.
+  - Charts, calendars, availability bars and sparklines take lists of any length.
+- 5b26e52: Security: `Markdown` could keep a server busy for seconds on one crafted line of a few thousand characters (CWE-1333, versions 5.0.0 to 5.2.0). Reading a text now costs time in proportion to its length. Update if you render Markdown that people or a model wrote, above all on a server. There is nothing to change in your code, and ordinary documents render the same.
+  
+  Three limits are new. Quotes, lists and marks nest up to 32 levels, and what lies deeper shows as it was written (thousands of levels used to throw a `RangeError`). A table fills its short rows with at most as many empty cells as it has characters. In a text with more than 500 code blocks they show without colours and copy button.
+  
+  Reported by F1Security Team HLML (@HLMLSAMDO).
+- fbaa817: Security: values from data can no longer run script or break out of a style.
+  
+  - A link, frame source or form action with `javascript:`, `vbscript:` or `data:text/html` (also disguised with tabs, newlines or control characters) is not written. Every other URL, custom app schemes included, is written as before.
+  - A colour with `;`, unbalanced brackets, comments, quotes or `url()` is dropped, with a development warning.
+  - Static blocks escape `formField` / `formCheckbox` names and class options.
+  - A malformed node in a shared or imported canvas is mended instead of throwing while painting: a size or place that is no number takes the default, a bad colour is dropped. Only a node without an id is left out.
+  - `RichTextEditor` removes styles from pasted content.
+- fbaa817: Security: data of one person no longer reaches the next one, or another site. No code change is needed, but check these:
+  
+  - **Service worker.** `CLEAR_USER_CACHES` now keeps only the app shell (offline page, `shell`, `precache`): assets cached on use are deleted too. The assets cache never stores `private`, `no-store`, `Vary: Cookie | Authorization | *` or non-200 answers, so such files are no longer available offline. `createDataCache` still stores `private`/`no-store` answers and has no per-person key: **send `CLEAR_USER_CACHES` on sign-in as well as on sign-out**.
+  - **`createOutbox`.** New `scope` option and `clear()`. Nothing is sent after `destroy()`. Apps that call `startSession`/`endSession` are covered as they are; a queue left by 5.2.0 names nobody, so the first person who signs in after the update sends it. **An app that calls neither must `clear()` and `destroy()` the outbox at sign-out** (or pass `scope`).
+  - **`endSession()`** also removes chat drafts and step-form drafts. A composer or a form still on screen, in this tab or in another one, no longer writes the previous person's draft back, and an outbox left open in another tab neither sends nor erases for the next one.
+  - **`toast`, `hotkeys`, `colorScheme` setters and `perf.set`** do nothing during server rendering, where one store serves every visitor. A toast from a universal `load` no longer shows after hydration: call it on the client.
+  - **Feedback screenshots** also cover scrolled containers, open shadow roots, `contenteditable="plaintext-only"` and split card numbers; iframes are drawn empty. Card numbers split by spaces of any kind, tabs or dots count too. More text is masked and redacted (secrets by key name, query values, lower-case `bearer`, `%40` e-mails), so a label such as `Password: required` can be hidden too.
+  - **Analytics** also blocks events that carry a card number, a token or a password.
+  - **Links.** Push click URLs and `useUrlPanel().link()` can no longer point at another site through a `//` path; `FileUpload` links only safe `url`s.
+- fbaa817: Security: the CLI, the MCP tools and the theme output no longer trust what they are handed.
+  
+  - MCP `audit_screen` refuses `login`, `chrome`, a `cdp` off this machine, a `storageState` outside the project and a target that is not http(s). Use `codeatlas-ui audit` in a terminal for `--login`, `--chrome` or a remote `--cdp`, or save the signed-in session in the project and pass `storageState`. `check_svelte` reads a `path` only inside the project: pass `source` for other text.
+  - `--header` / `headers` go only to the origin of the audited URL.
+  - The CLI never writes through a link that leaves the project.
+  - A theme value cannot close the inline `<style>` or `<script>`, a preset id has no quotes, brackets or braces, and an override is one CSS value. The address of a `url()` that holds quotes or brackets must be quoted.
+  - Page text, console messages and issue titles are quoted on one line and marked as data.
+  - `caThemeHandle` is no longer switched off by a page that only mentions the init script's id.
+
 ## 5.2.0
 
 ### Minor Changes

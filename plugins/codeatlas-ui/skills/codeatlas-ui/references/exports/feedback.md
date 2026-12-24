@@ -33,7 +33,7 @@ function createStruggleDetector(options: StruggleOptions): StruggleDetector
 
 `import { redactPii } from "@codeatlasdev/ui/feedback"`
 
-Replaces what identifies a person with a label: a bearer token or JWT becomes `[token]`, an e-mail `[email]`, a card number (Luhn-valid, 13 to 19 digits) `[card]` and a CPF `[cpf]`.
+Replaces what identifies a person or opens an account with a label: a bearer token or JWT becomes `[token]`, a query value or the value of a secret key (`password`, `token`, `apiKey`…) `[hidden]`, an e-mail `[email]`, a card number (Luhn-valid, 13 to 19 digits) `[card]` and a CPF `[cpf]`.
 
 ```ts
 function redactPii(text: string): string

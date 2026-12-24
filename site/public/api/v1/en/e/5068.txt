@@ -9,7 +9,7 @@ Spec:
 - `railTop` holds a `CommandPaletteTrigger`; `brand` and `railBottom` drop their words while `collapsed`
 - Stage height is `height: 520px`
 Tags: app-shell, app-shell-layout, navigation, sidebar, inset, rail, collapsible
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: AppShellLayout, Avatar, PageShell, KpiCard, KpiGrid, Card, CommandPaletteTrigger, SegmentedControl, SidebarNav
 Live demo: https://ui.codeatlas.com.br/docs/layout/app-shell#sidebar
 

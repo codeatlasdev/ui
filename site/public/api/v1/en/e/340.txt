@@ -14,7 +14,7 @@ Motion:
 - transform: translate3d (fake cursor, autoplay only): 520ms var(--ca-ease-emphasized)
 Names: Magnetic button | Botão magnético | Bouton magnétique
 Tags: motion, magnetic, button, hover, spring, pointer
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: MotionStage
 Live demo: https://ui.codeatlas.com.br/docs/motion/micro-interactions#magnetic-button
 

@@ -37,7 +37,7 @@ function elkLayout(o: EngineOptions & { load: () => Promise<unknown> }): FlowLay
 
 `import { layeredLayout } from "@codeatlasdev/ui/canvas/layout"`
 
-A left-to-right layered layout without a dependency: a node sits one column after its furthest source, and the nodes of a column keep the order their edges reach them (a block's outputs stay in the order of its handles), then reordered to cross fewer edges (`crossings`: nested spans cannot be solved by the lanes of `assignLanes`, only by moving the nodes). Columns are centred on y = 0. Cycles are cut where the walk meets them. For ports or a layout engine of your own use the `layout` hook with dagre or elk.
+A left-to-right layered layout without a dependency: a node sits one column after its furthest source, and the nodes of a column keep the order their edges reach them (a block's outputs stay in the order of its handles), then reordered to cross fewer edges (`crossings`: only moving nodes solves nested spans). Columns are centred on y = 0, cycles are cut where met. For ports, or an engine of your own, use the `layout` hook with dagre or elk.
 
 ```ts
 function layeredLayout(nodes: readonly LayoutNode[], edges: readonly { from: string; to: string }[], options?: LayoutOptions): Map<string, { x: number; y: number }>

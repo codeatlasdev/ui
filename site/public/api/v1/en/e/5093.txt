@@ -6,7 +6,7 @@ Spec:
 - `<ListItem title={s.name} current={open === s.id}` marks the selected row
 - `<SortableList {items} label="Sections" variant="rows"` owns the grip and the menu
 Tags: sortable-list, list, selected-row
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: ListItem, SortableList
 Live demo: https://ui.codeatlas.com.br/docs/display/list-item#reorderable
 

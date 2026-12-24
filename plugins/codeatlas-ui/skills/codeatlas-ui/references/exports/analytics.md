@@ -57,7 +57,7 @@ function dataLayerTransport(win?: DataLayerWindow): AnalyticsTransport
 
 `import { findPii } from "@codeatlasdev/ui/analytics"`
 
-Path of the first personal datum in `value` (`"items.1.note"`), or `undefined`. Strings are matched for emails, phone numbers, CPF and CNPJ; a key named `email`, `phone`, `telefone`, `cpf`... is flagged whatever its value. Numbers and booleans are never matched by value (prices, quantities, ids).
+Path of the first personal datum in `value` (`"items.1.note"`), or `undefined`. Strings are matched for emails, phone numbers, CPF, CNPJ, card numbers, bearer tokens, JWTs and secrets in a query; a key named `email`, `phone`, `telefone`, `cpf`, `password`... is flagged whatever its value. Numbers and booleans are never matched by value (prices, quantities, ids).
 
 ```ts
 function findPii(value: unknown, path?: string): string | undefined

@@ -33,7 +33,7 @@ function anchorOf(node: Rect, ports: readonly PortDef[], id: string | undefined,
 
 `import { assignLanes } from "@codeatlasdev/ui/canvas"`
 
-A lane (the x of the vertical leg) for each edge, so the legs of different edges neither overlap nor cross when a free x exists. Greedy, in source-column order: each edge takes the cheapest of 13 positions between its ends (10 per crossing, 6 per 100 px of shared leg), the middle winning ties; edges into the same target share one lane. Nested spans cannot all be solved by lanes: that takes reordering nodes.
+A lane (the x of the vertical leg) for each edge, so the legs of different edges neither overlap nor cross when a free x exists. Greedy, in source-column order: each edge takes the cheapest of 13 positions between its ends (10 per crossing, 6 per 100 px of shared leg), the middle winning ties; edges into the same target share one lane. Nested spans cannot all be solved by lanes: that takes reordering nodes. Past 1,000 edges every edge takes `defaultLeg`, with a development warning.
 
 ```ts
 function assignLanes(edges: readonly LaneEdge[]): Map<string, number>
@@ -53,7 +53,7 @@ function buildIndex(items: { id: string; rect: Rect }[]): SpatialIndex
 
 `import { canvasColor } from "@codeatlasdev/ui/canvas"`
 
-A node or edge color as a CSS value: a preset becomes a theme token, a hex color stays.
+A node or edge color as a CSS value: a preset becomes a theme token, another single CSS color stays.
 
 ```ts
 function canvasColor(color: string | undefined): string | undefined

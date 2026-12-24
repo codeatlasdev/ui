@@ -8,7 +8,7 @@ Spec:
 - `leading`, `badge` and `actions` snippets stay separate from the row's own target
 - `<ListItem title="Loading" skeleton />` keeps the row height
 Tags: list, list-row, transaction-list, inbox, grouped-list, activity
-Needs: @codeatlasdev/ui@5.2.0
+Needs: @codeatlasdev/ui@5.2.1
 Components: Badge, Button, ListGroup, ListItem, PulseDot
 Live demo: https://ui.codeatlas.com.br/docs/display/list-item#payments
 
