@@ -105,14 +105,14 @@ describe("BottomNav and the on-screen keyboard (#2316)", () => {
 		input.dispatchEvent(new Event("pointerdown", { bubbles: true }));
 		input.focus();
 		at(468);
+		const listens = spyOn(visual, "addEventListener");
 		await resize({ layout: 500, visual: 500 });
-		await until(() => hidden(nav));
-		await import("../../actions/page-return.js");
-		await frame();
+		expect(hidden(nav)).toBe(true);
+		// The part that puts it back is downloaded as the keyboard opens.
+		await until(() => listens.mock.calls.length > 0);
 		await resize({ layout: 800, visual: 800 });
 		const tops = scroll.mock.calls.map(([o]) => (o as ScrollToOptions).top);
 		scroll.mockRestore();
-		at(0);
 		expect(tops[0]).toBe(548);
 	});
 

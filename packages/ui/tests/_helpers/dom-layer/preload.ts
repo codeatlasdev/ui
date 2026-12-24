@@ -9,8 +9,8 @@
  *  2. the happy-dom window (`GlobalRegistrator`), unregistered after the last test (a registered window keeps the process open);
  *  3. `Element.prototype.animate(...).finished` gets an empty `.catch`: cancelling an outro on unmount rejects it (happy-dom#2412);
  *  4. the window is not an iPhone: `CSS.supports` says no to `-webkit-touch-callout`;
- *  5. after each test, every component `render` mounted is unmounted (`mounted.ts`), `<body>` is emptied and the
- *     locale goes back to none chosen.
+ *  5. after each test, every component `render` mounted is unmounted (`mounted.ts`), `<body>` is emptied the
+ *     locale goes back to none chosen and the page is at its top.
  */
 import { afterAll, afterEach, expect } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
@@ -30,6 +30,8 @@ Object.getPrototypeOf(CSS).supports = function (...args: Parameters<typeof suppo
 	return !args[0].includes("touch-callout") && supports.apply(this, args);
 };
 
+const scrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
+
 const animate = Element.prototype.animate;
 Element.prototype.animate = function (...args: Parameters<typeof animate>) {
 	const animation = animate.apply(this, args);
@@ -44,6 +46,10 @@ afterEach(() => {
 	document.body.replaceChildren();
 	// No language chosen, as in a new app: a file that left one behind decided what the next file read.
 	setLocale("");
+	// A test that says where the page is replaces it: left behind, every later file read that number.
+	Reflect.deleteProperty(window, "scrollY");
+	if (scrollY) Object.defineProperty(window, "scrollY", scrollY);
+	if (window.scrollY) window.scrollTo(0, 0);
 	// A layer left open counts in every later file, and the order of the files is not the same on every machine.
 	if (openLayers().count)
 		throw new Error("this test left a layer open: mount through `render`, or `track` the unmount");

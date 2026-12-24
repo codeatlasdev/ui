@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, jest, spyOn } from "bun:test";
-import { follow } from "./page-return.js";
+
+// Of its own: another file may have left a keyboard open in the shared one.
+const fresh = "./page-return.ts?fresh=1";
+const { follow } = (await import(fresh)) as typeof import("./page-return.ts");
 
 // Android's browser leaves the page 80 px higher when the keyboard closes, and the bottom bar comes back under it (#2876).
 const html = document.documentElement;
@@ -46,7 +49,6 @@ afterEach(() => {
 	history.replaceState(null, "", "/");
 	for (const name of ["clientHeight", "scrollHeight"]) Reflect.deleteProperty(html, name);
 	Reflect.deleteProperty(window, "visualViewport");
-	set(window, "scrollY", 0);
 });
 
 describe("the page after Android's keyboard", () => {

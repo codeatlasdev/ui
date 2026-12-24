@@ -22,6 +22,8 @@ afterEach(() => {
 	visual.dispatchEvent(new Event("resize"));
 	jest.useRealTimers();
 	mock.restore();
+	// No layout here: the end of the page is above its start, and that is where it was put.
+	window.scrollTo(0, 0);
 	Reflect.deleteProperty(window, "visualViewport");
 	Reflect.deleteProperty(document.documentElement, "clientHeight");
 	document.body.style.paddingBottom = "";
