@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from "bun:test";
-import { createRawSnippet } from "svelte";
+import { afterEach, describe, expect, it, spyOn } from "bun:test";
+import { createRawSnippet, flushSync } from "svelte";
 import { frame } from "../../../../tests/_helpers/dom-layer/exit.ts";
 import { checkA11y, render, until } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { viewport } from "../../stores/viewport.svelte.ts";
 import MobilePane from "./MobilePane.svelte";
 
 const real = HTMLElement.prototype.getAnimations;
@@ -45,4 +46,24 @@ describe("MobilePane exit", () => {
 		await until(() => document.activeElement === opener || null);
 		opener.remove();
 	});
+});
+
+// The viewport store starts in the effect that opens the layer: a state it read there closed the pane on every resize.
+it("is not opened again when the screen changes size: a keyboard, a browser bar", async () => {
+	const visual = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 });
+	Object.defineProperty(window, "visualViewport", { value: visual, configurable: true });
+	viewport.init()();
+	const show = spyOn(HTMLDialogElement.prototype, "showModal");
+	const { unmount } = render(MobilePane, { open: true, title: "Maria", children } as never);
+	const first = await until(pane);
+	visual.height = 500;
+	visual.dispatchEvent(new Event("resize"));
+	flushSync();
+	expect(document.documentElement.style.getPropertyValue("--ca-app-h")).toBe("500px");
+	expect(pane()).toBe(first);
+	expect(show).toHaveBeenCalledTimes(1);
+	unmount();
+	show.mockRestore();
+	viewport.init()();
+	Reflect.deleteProperty(window, "visualViewport");
 });
