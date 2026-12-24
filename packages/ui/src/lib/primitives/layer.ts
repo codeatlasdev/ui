@@ -128,7 +128,6 @@ interface Entry {
  * A popover hosted in a modal ranks above it (it paints above and answers first), whichever opened first.
  */
 const stack: Entry[] = [];
-let listening = false;
 /** Set by `layers.svelte.ts`: how the reactive store learns the stack changed. */
 let onStack: (() => void) | undefined;
 export function watchStack(fn: () => void) {
@@ -221,9 +220,8 @@ const onKeydownLeft = (e: KeyboardEvent) => {
 const onPointerdown = (e: PointerEvent) => topInteractive()?.dismiss("pointerdown", e);
 const onFocusin = (e: FocusEvent) => topInteractive()?.dismiss("focusin", e);
 
+/** Adding a listener that is already there, or removing one that is not, does nothing. */
 function listen(on: boolean) {
-	if (on === listening) return;
-	listening = on;
 	const method = on ? "addEventListener" : "removeEventListener";
 	document[method]("keydown", onKeydown as EventListener, true);
 	window[method]("keydown", onKeydownLeft as EventListener);

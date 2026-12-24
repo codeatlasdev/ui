@@ -180,4 +180,31 @@ describe("bridgeOverlaysToHistory with the Navigation API", () => {
 		expect(nav.index()).toBe(0);
 		expect(bridge.entries()).toBe(0);
 	});
+
+	it("leaves the reader where they were on an iPhone, however the layer closes (#2791)", async () => {
+		// The body is pinned while a layer is open, so the page reads 0. A browser stores the position of an entry when the
+		// next one is pushed and puts it back on a traversal; a router keeps a copy of its own.
+		const agent = navigator.userAgent;
+		Object.defineProperty(navigator, "userAgent", { value: "iPhone", configurable: true });
+		const nav = fakeNavigation();
+		let stored = -1;
+		const restore = () => window.scrollTo(0, stored);
+		window.addEventListener("popstate", restore);
+		bridge = bridgeOverlaysToHistory({
+			push() {
+				stored = document.body.style.position === "fixed" ? 0 : window.scrollY;
+				nav.push();
+			},
+		});
+		window.scrollTo(0, 1500);
+		const menu = modal("menu", []);
+		await settle();
+		menu.close();
+		await settle();
+		expect(stored).toBe(1500);
+		expect(window.scrollY).toBe(1500);
+		window.removeEventListener("popstate", restore);
+		window.scrollTo(0, 0);
+		Object.defineProperty(navigator, "userAgent", { value: agent, configurable: true });
+	});
 });

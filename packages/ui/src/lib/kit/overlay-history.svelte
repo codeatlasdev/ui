@@ -14,6 +14,7 @@
   import { page } from '$app/state';
   import { onMount } from 'svelte';
   import { type OverlayBridge, bridgeOverlaysToHistory } from '../utils/overlay-history.js';
+  import { withPageInPlace } from '../primitives/scroll-lock.js';
   import { trackNavigation } from './navigation-depth.js';
   import { onOverlayUnwind } from './overlay-navigation.js';
   import { devWarn } from '../utils/dev-warn.js';
@@ -62,8 +63,13 @@
 
   // A navigation started while layers are open (a link inside a dialog, `goto`) would leave the
   // overlay entries under the new page. Cancel it, unwind them in one traversal, then re-issue it.
-  beforeNavigate(({ cancel, to, type, willUnload }) => {
-    if (type === 'popstate' || willUnload || !to || !bridge || bridge.entries() === 0) return;
+  beforeNavigate(({ cancel, to, type, willUnload, complete }) => {
+    if (type === 'popstate' || willUnload || !to || !bridge || bridge.entries() === 0) {
+      // Kit stores the position of the page it leaves and scrolls the next one: with a layer open on iOS both would
+      // meet a pinned body (#2791).
+      if (!willUnload) void withPageInPlace(() => complete.catch(() => {}));
+      return;
+    }
     // A same-URL state update is not a page change.
     if (to.url.href === location.href) return;
     cancel();

@@ -4,6 +4,7 @@
   // left on Back/Forward), moves focus to the main region and announces the new title. Renders nothing: there is no
   // root element to forward attributes to. In SvelteKit mount `RouteAnnouncer` from `/kit` instead (Kit scrolls
   // and moves focus itself).
+  import { pageScrollY, withPageInPlace } from '../../primitives/scroll-lock.js';
   import { announcePage } from '../../utils/announce.js';
 
   interface Props {
@@ -25,7 +26,7 @@
     const restoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
     const onPop = () => (popped = true);
-    const onScroll = () => shown !== undefined && saved.set(shown, scrollY);
+    const onScroll = () => shown !== undefined && saved.set(shown, pageScrollY());
     addEventListener('popstate', onPop);
     addEventListener('scroll', onScroll, { passive: true });
     return () => {
@@ -47,8 +48,11 @@
     // Wait a frame so the new route has rendered, set its <title> and laid out its height.
     requestAnimationFrame(() => {
       const anchor = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (anchor) anchor.scrollIntoView();
-      else scrollTo({ top: back ? (saved.get(path) ?? 0) : 0, behavior: 'instant' });
+      // A menu of the layout may still be open over the new route: on iOS its lock would put the old position back.
+      void withPageInPlace(() => {
+        if (anchor) anchor.scrollIntoView();
+        else scrollTo({ top: back ? (saved.get(path) ?? 0) : 0, behavior: 'instant' });
+      });
       const main = document.getElementById(mainId);
       if (main && !main.hasAttribute('tabindex')) main.tabIndex = -1;
       main?.focus({ preventScroll: true });
