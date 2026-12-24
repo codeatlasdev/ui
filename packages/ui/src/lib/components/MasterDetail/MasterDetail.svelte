@@ -4,7 +4,7 @@
   import { untrack, type Snippet } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { masterDetail } from '../../i18n/groups/masterDetail.js';
-  import { keyboardAware } from '../../actions/keyboard-aware.svelte.js';
+  import { keyboardAware } from '../../actions/keyboard-aware.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
   import { openLayer, type LayerOptions } from '../../primitives/index.js';
   import IconButton from '../Button/IconButton.svelte';
@@ -206,9 +206,9 @@
       return;
     }
     if (el.open) el.close();
-    // The node is the grid's own: it must stay where it is declared (one mount, no move to <body>).
-    const handle = openLayer(el, { kind: 'modal', inPlace: true, initialFocus: 'container', history, ...layer });
-    return () => handle.close();
+    // In place: the node is the grid's own (one mount). Untracked, as in `modalLayer`: a state a focus handler read reopened it.
+    const options: LayerOptions = { kind: 'modal', inPlace: true, initialFocus: 'container', history, ...layer };
+    return untrack(() => openLayer(el, options)).close;
   }
 
   // Narrow and a row selected: a modal layer (`stack`: in place). Wide: in place. Narrow with no row: closed.

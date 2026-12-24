@@ -27,29 +27,25 @@ function createViewportStore() {
 		const html = document.documentElement;
 		const set = (name: string, px: number) => html.style.setProperty(name, `${px}px`);
 		const keyboard = keyboardDetector(html);
-		let frame = 0;
+		// In the event, which the browser sends once a frame before it paints: a frame later the pane trails the keyboard.
 		const measure = () => {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				// Pinch-zoom shrinks the visual viewport too: that is not a keyboard.
-				if (vv.scale > 1.01) return;
-				const layout = html.clientHeight;
-				height = Math.round(vv.height);
-				offsetTop = Math.round(vv.offsetTop);
-				gap = Math.max(0, layout - height - offsetTop);
-				keyboardOpen = keyboard(layout, height);
-				set("--ca-app-h", height);
-				set("--ca-app-top", offsetTop);
-				set("--ca-viewport-gap", gap);
-				set("--ca-kb-inset", keyboardOpen ? gap : 0);
-				html.toggleAttribute("data-ca-keyboard", keyboardOpen);
-			});
+			// Pinch-zoom shrinks the visual viewport too: that is not a keyboard.
+			if (vv.scale > 1.01) return;
+			const layout = html.clientHeight;
+			height = Math.round(vv.height);
+			offsetTop = Math.round(vv.offsetTop);
+			gap = Math.max(0, layout - height - offsetTop);
+			keyboardOpen = keyboard(layout, height);
+			set("--ca-app-h", height);
+			set("--ca-app-top", offsetTop);
+			set("--ca-viewport-gap", gap);
+			set("--ca-kb-inset", keyboardOpen ? gap : 0);
+			html.toggleAttribute("data-ca-keyboard", keyboardOpen);
 		};
 		vv.addEventListener("resize", measure);
 		vv.addEventListener("scroll", measure);
 		measure();
 		teardown = () => {
-			cancelAnimationFrame(frame);
 			vv.removeEventListener("resize", measure);
 			vv.removeEventListener("scroll", measure);
 			for (const name of ["--ca-app-h", "--ca-app-top", "--ca-viewport-gap", "--ca-kb-inset"])

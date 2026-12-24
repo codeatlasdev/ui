@@ -11,7 +11,7 @@ export { edgeSwipeBack } from "./edge-swipe-back.js";
 export { focusTrap } from "./focus-trap.js";
 export type { HeartbeatOptions } from "./heartbeat.js";
 export { heartbeat } from "./heartbeat.js";
-export { keyboardAware } from "./keyboard-aware.svelte.js";
+export { keyboardAware } from "./keyboard-aware.js";
 export type { LongpressDetail, LongpressOptions } from "./longpress.js";
 export { longpress } from "./longpress.js";
 export { pressable } from "./pressable.js";

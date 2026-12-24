@@ -58,10 +58,10 @@
 
     .ca-md__aside[data-state='drawer'][open] {
       position: fixed;
-      inset-block: 0;
+      inset-block: var(--ca-app-top, 0px) auto;
       inset-inline: auto 0;
       width: min(var(--ca-md-aside), 100%);
-      height: var(--ca-vh);
+      height: var(--ca-app-h);
       display: flex;
       flex-direction: column;
       background: var(--ca-sheet-bg);
@@ -100,12 +100,16 @@
     /* Nothing selected: `empty` stands in the middle of the pane, from the top when it does not fit. */
     .ca-md__body[data-empty] { justify-content: safe center; }
 
-    /* Narrow, row selected: the modal layer covers the viewport. */
+    /* Narrow, row selected: the modal layer is the visual viewport box, as in MobilePane. iOS pans the page under an
+       open keyboard: a layer as tall as the layout viewport left the screen with its header. The box already ends on
+       the keyboard, so keyboardAware adds nothing. */
     .ca-md__detail[data-state='modal'][open] {
+      --ca-kb-inset: 0px;
       position: fixed;
-      inset: 0;
+      inset: var(--ca-app-top, 0px) 0 auto 0;
       width: 100%;
-      height: var(--ca-vh);
+      height: var(--ca-app-h);
+      overflow: clip;
       display: flex;
       flex-direction: column;
       background: var(--ca-surface-base);

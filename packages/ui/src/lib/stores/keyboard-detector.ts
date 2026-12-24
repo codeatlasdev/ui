@@ -4,8 +4,8 @@ const KEYBOARD_MIN = 120;
 /** Input types that never open a keyboard. */
 const NO_KEYS = /^(button|checkbox|color|file|hidden|image|radio|range|reset|submit)$/;
 
-function typing(): boolean {
-	const el = document.activeElement;
+/** Whether focus on it opens a keyboard. */
+export function takesKeys(el = document.activeElement as Element | null): boolean {
 	if (el instanceof HTMLInputElement) return !el.readOnly && !NO_KEYS.test(el.type);
 	if (el instanceof HTMLTextAreaElement) return !el.readOnly;
 	return el instanceof HTMLElement && el.isContentEditable;
@@ -28,6 +28,8 @@ export function keyboardDetector(html: HTMLElement): (layout: number, visual: nu
 		// The shrink, not the gap: once iOS pans to the keyboard edge the gap is 0.
 		if (layout - visual >= KEYBOARD_MIN) return true;
 		// A desktop window made shorter while typing is not a keyboard.
-		return tallest - layout >= KEYBOARD_MIN && typing() && matchMedia("(pointer: coarse)").matches;
+		return (
+			tallest - layout >= KEYBOARD_MIN && takesKeys() && matchMedia("(pointer: coarse)").matches
+		);
 	};
 }
