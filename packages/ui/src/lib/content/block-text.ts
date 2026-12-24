@@ -1,7 +1,7 @@
 // ─── The text a reader gets from blocks ────────────────────────────────────────
 
 import { type Inline, parseInline } from "../markdown/parse.js";
-import type { Block, BlockDef, BlockSet, Field } from "./blocks.js";
+import { type Block, type BlockDef, type BlockSet, type Field, MAX_DEPTH } from "./blocks.js";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -18,7 +18,15 @@ export interface BlockLabels {
 	callout: Readonly<Record<string, string>>;
 }
 
-function fieldText(field: Field, value: unknown, out: string[]): void {
+type Schema = Readonly<Record<string, BlockDef>>;
+
+function fieldText(
+	field: Field,
+	value: unknown,
+	out: string[],
+	schema: Schema,
+	depth: number
+): void {
 	const push = (s: string) => {
 		if (s) out.push(s);
 	};
@@ -43,7 +51,23 @@ function fieldText(field: Field, value: unknown, out: string[]): void {
 		case "list":
 			for (const it of each(value))
 				for (const [name, f] of Object.entries(field.item))
-					fieldText(f, (it as Record<string, unknown>)?.[name], out);
+					fieldText(f, (it as Record<string, unknown>)?.[name], out, schema, depth);
+			break;
+		case "object":
+			for (const [name, f] of Object.entries(field.fields))
+				fieldText(f, (value as Record<string, unknown>)?.[name], out, schema, depth);
+			break;
+		case "image":
+			push(str(value));
+			break;
+		case "select":
+			push(field.options.find((o) => o.value === value)?.label ?? "");
+			break;
+		case "blocks":
+			if (depth < MAX_DEPTH)
+				for (const b of each(value) as Block[])
+					for (const [name, f] of Object.entries(schema[b?.type]?.fields ?? {}))
+						fieldText(f, b[name], out, schema, depth + 1);
 	}
 }
 
@@ -63,6 +87,6 @@ export function blockText(
 		const label = labels.callout[str(block.tone)];
 		if (label) out.push(label);
 	}
-	for (const [name, f] of Object.entries(def.fields)) fieldText(f, block[name], out);
+	for (const [name, f] of Object.entries(def.fields)) fieldText(f, block[name], out, set.schema, 0);
 	return out;
 }

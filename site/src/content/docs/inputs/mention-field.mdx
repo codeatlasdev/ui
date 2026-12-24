@@ -1,0 +1,43 @@
+---
+title: MentionField
+description: "A comment box or note with @mentions and other suggestions: a TextArea with the triggers of MessageComposer, and the chosen ids with their offsets."
+group: Inputs
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Example from "~/components/docs/MentionFieldExample.svelte";
+import ExampleSrc from "~/components/docs/MentionFieldExample.svelte?raw";
+
+`MentionField` is for a comment box, a post or a note: a form field where `@` opens a list of people. For a chat, with its send button, use [MessageComposer](/docs/inputs/message-composer/); both use the same suggestion engine.
+
+<Demo title="Mentions and variables" description="Type @ or {{ in the field." src={ExampleSrc}><Example client:visible /></Demo>
+
+## Usage
+
+```svelte
+<script>
+  import { MentionField } from "@codeatlasdev/ui";
+  let value = $state("");
+  let mentions = $state([]);
+</script>
+
+<MentionField label="Comment" bind:value bind:mentions
+  triggers={[{ char: "@", items: (q) => searchPeople(q) }]} />
+```
+
+It takes every [TextArea](/docs/inputs/text-area/) prop (label, description, error, `counter`, `name`). `triggers` are those of `MessageComposer`: `items(query)` may be async and a late answer is dropped; `insert(item)` changes what is written; a trigger may be longer than one character (`{{` for template variables). Match accents and case in your search.
+
+`mentions` holds `{ id, label, trigger, start, end }` for each chosen suggestion, with offsets into `value`. An edit before a mention moves it; editing its text drops it. `maxMentions` stops the list at that count and says why under the field.
+
+## Keyboard and phone
+
+Up and Down move in the list, Enter or Tab choose, Escape closes only the list (a dialog around it stays open), and an IME composition is never interrupted. The field keeps focus and names the highlighted row with `aria-activedescendant`. The list opens above the caret, so the on-screen keyboard does not cover it.
+
+<Props for="MentionField" title="MentionField props" rows={[
+  { name: "triggers", type: "ComposerTrigger[]", description: "Required. The autocomplete lists." },
+  { name: "value", type: "string", default: "''", description: "Bindable. The text." },
+  { name: "mentions", type: "Mention[]", default: "[]", description: "Bindable. The chosen suggestions and their offsets." },
+  { name: "maxMentions", type: "number", description: "No list opens once this many are chosen." },
+  { name: "option", type: "Snippet<[ComposerSuggestion]>", description: "The suggestion row (an avatar, a count)." },
+  { name: "class", type: "string", default: "''", description: "Extra class names." },
+]} />

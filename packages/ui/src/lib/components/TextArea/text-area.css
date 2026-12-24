@@ -9,6 +9,10 @@
       line-height: var(--ca-line-height-snug);
     }
 
+    /* A one-line field never shows half a placeholder (#2613): one line with an ellipsis. */
+    .ca-ta__input[rows='1']:placeholder-shown { white-space: nowrap; overflow: hidden; }
+    .ca-ta__input[rows='1']::placeholder { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .ca-ta__hint--error {
       color: var(--ca-semantic-error);
     }

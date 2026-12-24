@@ -24,7 +24,7 @@ function reasonsInPage(found: Named[]): (string | null)[] {
 		__caSel: (e: Element) => string;
 		__caIgnored?: IgnoredFinding[];
 	};
-	const OVERLAP = /overlap|painted-over|obscured/;
+	const OVERLAP = /overlap|painted-over|obscured|covered/;
 	const marks = [...document.querySelectorAll("[data-ca-audit-ignore]")].map((el) => {
 		const text = el.getAttribute("data-ca-audit-ignore") ?? "";
 		const at = text.indexOf(":");

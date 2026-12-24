@@ -4,7 +4,10 @@ description: "Edit a document of content blocks: add, drag or press Alt and an a
 group: Inputs
 order: 71
 ---
+import Demo from "~/components/docs/Demo.astro";
 import Props from "~/components/docs/Props.astro";
+import Fields from "~/components/docs/BlockFieldsExample.svelte";
+import FieldsSrc from "~/components/docs/BlockFieldsExample.svelte?raw";
 
 `BlockEditor` edits the block documents of [Content blocks](/docs/display/content-blocks/). It is built on [SortableList](/docs/foundation/drag-and-drop/), so a block moves by dragging its grip, by the keyboard and from a menu.
 
@@ -19,6 +22,19 @@ import Props from "~/components/docs/Props.astro";
 
 <BlockEditor bind:blocks label="Post" {draft} version={post.version} onpublish={save} preview />
 ```
+
+## A format you already have
+
+Describe the stored JSON with field kinds and the editor saves it back at the same paths. Loading changes nothing, and keys or block types the set does not name are kept.
+
+| Kind | Saved value |
+|---|---|
+| `object` with `fields` | A nested object |
+| `image` with `upload(file, onProgress)` | The URL `upload` resolves to (progress, error and retry are built in) |
+| `select` with `options: [{ value, label }]` | The option's `value`; a number stays a number |
+| `blocks` with optional `types` | Child blocks of the same set |
+
+<Demo title="Nested, uploaded and referenced values" description="An existing shape, edited as it is." src={FieldsSrc}><Fields client:visible /></Demo>
 
 ## Moving blocks
 
@@ -57,5 +73,6 @@ With a `draft` every edit is kept on the device, and a page loaded with a differ
   { name: "typeLabel", type: "(type: string) => string", description: "Name of a block type. Default: the built-in names, then the set's label." },
   { name: "fieldLabel", type: "(name: string, field: Field) => string", description: "Name of a field. Default: the field's label, then the built-in names." },
   { name: "optionLabel", type: "(name: string, option: string) => string", description: "Name of an option of an `enum` field." },
+  { name: "variables", type: "Variable[]", description: "Variables every text field offers after `{{`." },
   { name: "class", type: "string", default: "''", description: "Extra class names." },
 ]} />

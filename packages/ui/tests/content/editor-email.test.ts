@@ -92,6 +92,9 @@ describe("email design JSON (#1135)", () => {
 			"image",
 			"divider",
 			"spacer",
+			"columns",
+			"container",
+			"html",
 		]);
 		expect((emailBlocks.create("spacer") as Block).height).toBe("24");
 	});

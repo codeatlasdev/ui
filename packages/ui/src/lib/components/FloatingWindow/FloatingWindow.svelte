@@ -7,6 +7,7 @@
   import { floatingWindow } from '../../i18n/groups/floatingWindow.js';
   import { isTypingTarget } from '../../primitives/typing.js';
   import { chain } from '../../utils/chain.js';
+  import { barInsets } from '../../stores/bar-insets.svelte.js';
   import { arrowRect, clampRect, defaultRect, type DockZone, type FloatingRect, zoneAt, zoneRect } from './rect.js';
   import { follow, resizeFrom } from './pointer.js';
   import { expand } from './expanded.js';
@@ -85,7 +86,8 @@
 
   const screen = $derived({ width: innerWidth.current ?? 0, height: innerHeight.current ?? 0 });
   const min = $derived({ width: minWidth, height: minHeight });
-  const floating = $derived(rect ? clampRect(rect, screen, min) : defaultRect(screen));
+  // Where it opens, it stays clear of a docked bar: a composer's send button, a bottom navigation (#2613).
+  const floating = $derived(rect ? clampRect(rect, screen, min) : defaultRect({ width: screen.width, height: screen.height - barInsets.floatBottom }));
   const sheet = $derived(isSheet(phone, screen.width));
   const column = $derived(mode === 'window' && !sheet ? dockColumn(docking, docked, screen.width, floating.width) : null);
   const box = $derived(column ? columnRect(column, screen, floating.width) : floating);

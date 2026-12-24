@@ -14,7 +14,7 @@ export interface ComposerSuggestion {
  * serialize instead (`<@42> `): the field then holds the token, and the app renders it when it shows the message.
  */
 export interface ComposerTrigger<T extends ComposerSuggestion = ComposerSuggestion> {
-	/** The character that opens the list, for example `@` or `:`. */
+	/** What opens the list, at the start of a word: `@`, `:`, `/`, or longer (`{{`). */
 	char: string;
 	/** Suggestions for what was typed after `char` (empty string right after it). May be async: a late answer to an old query is dropped. */
 	items(query: string): readonly T[] | Promise<readonly T[]>;
@@ -46,11 +46,10 @@ export function findTrigger(
 	chars: readonly string[]
 ): FoundTrigger | null {
 	for (let i = caret - 1; i >= 0; i--) {
-		const c = text[i];
-		if (/\s/.test(c)) return null;
-		if (chars.includes(c) && (i === 0 || /\s/.test(text[i - 1]))) {
-			return { char: c, query: text.slice(i + 1, caret), start: i };
-		}
+		if (/\s/.test(text[i])) return null;
+		if (i > 0 && !/\s/.test(text[i - 1])) continue;
+		const c = chars.find((x) => i + x.length <= caret && text.startsWith(x, i));
+		if (c) return { char: c, query: text.slice(i + c.length, caret), start: i };
 	}
 	return null;
 }

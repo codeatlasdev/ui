@@ -82,5 +82,17 @@ export const viewport: RuleTopic = {
 			lint: "tokens/input-font-size",
 			scope: "`(pointer: coarse)`.",
 		},
+		{
+			id: "covered-control",
+			title: "Nothing floats over a button",
+			check: "No fixed or sticky box covers the centre of a button or link.",
+			why: "A button under a floating element cannot be pressed.",
+			fix: "Register the docked bar with `fixedBar` and start the floating element at `var(--ca-float-bottom)`.",
+			strength: "heuristic",
+			sources: [],
+			severity: "error",
+			checkable: "dom",
+			detector: "covered-control",
+		},
 	],
 };

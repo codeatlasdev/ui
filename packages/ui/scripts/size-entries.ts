@@ -6,6 +6,7 @@
 import { CRAFT_DETECTORS } from "../src/lib/testing/detectors/craft-defaults.ts";
 import { DEV_AUDIT, IGNORE } from "./size-audit.ts";
 import { CHAT_ENTRIES, peers } from "./size-chat.ts";
+import { EDITOR_ENTRIES } from "./size-editors.ts";
 import { LAZY_CHUNKS, withLazy } from "./size-lazy.ts";
 import { type Entry, subpath } from "./size-lib.js";
 import { STATIC_ENTRIES } from "./size-static.ts";
@@ -43,7 +44,6 @@ const EAGER: Entry[] = [
 	...CHAT_ENTRIES,
 	subpath("./commerce", "commerce/index.js"),
 	subpath("./consent", "consent/index.js"),
-	subpath("./content", "content/index.js"),
 	// What burns the annotations into the picture loads when a person saves it.
 	peers("./feedback", "feedback/index.js", ["*/annotate-paint.js"]),
 	subpath("feedback: annotated picture", "feedback/annotate-paint.js"),
@@ -68,7 +68,7 @@ const EAGER: Entry[] = [
 	subpath("./sound", "sound/index.js"),
 	subpath("./state", "state/index.js"),
 	subpath("./window", "window/index.js"),
-	peers("./editor", "editor/index.js", ["lexical", "@lexical/rich-text", "@lexical/history"]),
+	...EDITOR_ENTRIES,
 	peers("./map", "map/index.js", [
 		"maplibre-gl",
 		"mapbox-gl",
@@ -111,7 +111,11 @@ const EAGER: Entry[] = [
 	peers("./testing/audit/node", "testing/audit-node.js", ["node:fs", "node:path"]),
 	subpath("./testing/audit/runtime", "testing/audit-runtime.js"),
 	// Each loads `ignore.js` only when it has a finding (#2191): counted once, on its own.
-	peers("./testing/detectors", "testing/detectors.js", ["*/focus-after-tap.js", ...IGNORE]),
+	peers("./testing/detectors", "testing/detectors.js", [
+		"*/focus-after-tap.js",
+		"*/deferred.js",
+		...IGNORE,
+	]),
 	peers("./testing/detectors/craft", "testing/detectors/craft.js", [
 		...CRAFT_DETECTORS.map((name) => `*/${name}.js`),
 		...IGNORE,

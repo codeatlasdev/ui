@@ -102,6 +102,7 @@ export {
 	writeDraft,
 } from "./components/Chat/composer.js";
 export { default as InlineCitation } from "./components/Chat/InlineCitation.svelte";
+export { default as MentionField, type Mention } from "./components/Mention/MentionField.svelte";
 export { default as MessageComposer } from "./components/Chat/MessageComposer.svelte";
 export { default as MessageFeedback } from "./components/Chat/MessageFeedback.svelte";
 export { default as MessageRow } from "./components/Chat/MessageRow.svelte";

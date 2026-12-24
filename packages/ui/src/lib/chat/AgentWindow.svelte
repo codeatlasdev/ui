@@ -148,7 +148,7 @@
     .ca-agent-launcher {
       position: fixed;
       z-index: var(--ca-z-drawer);
-      inset-block-end: calc(var(--ca-shell-inset-bottom, var(--ca-safe-bottom, env(safe-area-inset-bottom))) + var(--ca-space-4));
+      inset-block-end: calc(max(var(--ca-float-bottom, 0px), var(--ca-shell-inset-bottom, var(--ca-safe-bottom, env(safe-area-inset-bottom)))) + var(--ca-space-4));
       display: grid;
       place-items: center;
       inline-size: var(--ca-agent-launcher-size, 3.5rem);

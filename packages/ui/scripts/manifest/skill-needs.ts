@@ -18,6 +18,7 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 		need: "Text, number, password, money, date fields",
 		use: ["TextField", "NumberField", "MoneyInput", "DatePicker"],
 	},
+	{ need: "A comment box or note with @mentions", use: ["MentionField"] },
 	{
 		need: "Choose one or several from a list",
 		use: ["Select", "Combobox", "ChipGroup", "RadioGroup"],

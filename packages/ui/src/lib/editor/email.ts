@@ -5,10 +5,9 @@
 // absolute http(s) or `mailto:`, a colour only when it is `#rrggbb`. A field can never add markup or run script.
 
 import { type Block, defineBlocks } from "../content/blocks.js";
-import { type Inline, parseInline } from "../markdown/parse.js";
-import { readableOn } from "../utils/css-color.js";
-import { escapeHtml } from "../utils/html.js";
-import { color, href, mix, px, str } from "./email-style.js";
+import { esc, FONTS, type Ctx } from "./email-inline.js";
+import { blocksHtml } from "./email-layout.js";
+import { color, str } from "./email-style.js";
 
 export interface EmailSettings {
 	/** The `<title>`; mail apps show their own subject line. */
@@ -34,6 +33,12 @@ const align = { kind: "enum", options: ["left", "center", "right"] } as const;
 /** Pixels around the block; empty keeps 16 below it. */
 const padding = { kind: "number", min: 0, max: 64 } as const;
 const paint = { kind: "color", optional: true } as const;
+
+/** What a column or a container holds: no layout inside a layout. */
+const children = {
+	kind: "blocks",
+	types: ["heading", "text", "button", "image", "divider", "spacer", "html"],
+} as const;
 
 /** The email block types. An image needs its alt text and an absolute address, a button an absolute link. */
 export const emailBlocks = defineBlocks({
@@ -67,6 +72,14 @@ export const emailBlocks = defineBlocks({
 	},
 	divider: { fields: { padding } },
 	spacer: { fields: { height: { kind: "number", min: 1, max: 400, default: 24 } } },
+	columns: {
+		fields: {
+			columns: { kind: "list", min: 1, max: 4, start: 2, item: { blocks: children } },
+		},
+	},
+	container: { fields: { backgroundColor: paint, padding, blocks: children } },
+	/** Markup of your own, rewritten from an allowlist when the email is made (`email-html.ts`). */
+	html: { fields: { html: { kind: "code", required: true } } },
 });
 
 const DEFAULTS: EmailSettings = {
@@ -106,121 +119,6 @@ export function parseEmailDesign(input: unknown): EmailDesign {
 export const serializeEmailDesign = (d: EmailDesign): string => JSON.stringify(d);
 
 // ── HTML ────────────────────────────────────────────────────────────────────────────────────────────
-const esc = (s: unknown) => escapeHtml(String(s ?? ""));
-const FONTS = {
-	sans: "Helvetica,Arial,sans-serif",
-	serif: "Georgia,'Times New Roman',serif",
-	mono: "'Courier New',Courier,monospace",
-} as const;
-
-interface Ctx {
-	text: string;
-	accent: string;
-	canvas: string;
-	font: string;
-}
-
-function inline(nodes: Inline[], c: Ctx): string {
-	return nodes
-		.map((n) => {
-			if (n.t === "text") return esc(n.v);
-			if (n.t === "code")
-				return `<code style="font-family:${FONTS.mono};background-color:${mix(c.canvas, c.text, 0.08)};padding:0 4px;">${esc(n.v)}</code>`;
-			if (n.t === "br") return "<br>";
-			if (n.t === "strong") return `<strong>${inline(n.c, c)}</strong>`;
-			if (n.t === "em") return `<em>${inline(n.c, c)}</em>`;
-			if (n.t === "link") {
-				const h = href(n.href);
-				return h
-					? `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer" style="color:${c.accent};text-decoration:underline;">${inline(n.c, c)}</a>`
-					: inline(n.c, c);
-			}
-			return inline(n.c, c);
-		})
-		.join("");
-}
-
-/** A field with inline Markdown; each line is parsed on its own and a line break is a `<br>`. */
-const lines = (src: string, c: Ctx) =>
-	src
-		.split("\n")
-		.map((l) => inline(parseInline(l), c))
-		.join("<br>\n");
-const textAlign = (b: Block) =>
-	["left", "center", "right"].includes(str(b.align)) ? str(b.align) : "left";
-
-/** Every block sits in its own table row so clients that ignore margins still space them. */
-const row = (b: Block, inner: string, align = "left") => {
-	const pad = px(b.padding, 0, 64);
-	return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="${align}" style="padding:${pad === undefined ? "0 0 16px 0" : `${pad}px`};">${inner}</td></tr></table>`;
-};
-
-function blockHtml(b: Block, c: Ctx): string {
-	const a = textAlign(b);
-	switch (b.type) {
-		case "heading": {
-			const level = (["1", "2", "3"].includes(str(b.level)) ? str(b.level) : "2") as
-				| "1"
-				| "2"
-				| "3";
-			const size = { "1": 28, "2": 22, "3": 18 }[level];
-			return row(
-				b,
-				`<h${level} style="margin:0;font-size:${size}px;line-height:1.25;font-weight:700;text-align:${a};color:${c.text};">${lines(str(b.text), c)}</h${level}>`
-			);
-		}
-		case "text": {
-			const paras = str(b.text)
-				.split(/\n{2,}/)
-				.filter((p) => p.trim());
-			return row(
-				b,
-				paras
-					.map(
-						(p, i) =>
-							`<p style="margin:0 0 ${i === paras.length - 1 ? 0 : 12}px 0;text-align:${a};">${lines(p, c)}</p>`
-					)
-					.join("\n")
-			);
-		}
-		case "button": {
-			const h = href(b.url);
-			if (!h) return "";
-			const bg = color(b.backgroundColor, c.accent);
-			const fg = color(b.textColor, readableOn(bg));
-			return row(
-				b,
-				`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;"><a href="${esc(h)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;font-size:16px;font-weight:700;color:${fg};text-decoration:none;border-radius:6px;">${lines(str(b.label), c)}</a></td></tr></table>`,
-				a
-			);
-		}
-		case "image": {
-			const src = href(b.src);
-			if (!src || src.startsWith("mailto:")) return "";
-			const img = `<img src="${esc(src)}" alt="${esc(b.alt)}" width="552" style="display:block;border:0;outline:none;text-decoration:none;max-width:100%;height:auto;">`;
-			const link = href(b.href);
-			return row(
-				b,
-				link && !link.startsWith("mailto:")
-					? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${img}</a>`
-					: img,
-				a
-			);
-		}
-		case "divider":
-			return row(
-				b,
-				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" style="height:1px;font-size:0;line-height:0;border-top:1px solid ${mix(c.canvas, c.text, 0.2)};">&nbsp;</td></tr></table>`
-			);
-		case "spacer": {
-			const h = px(b.height, 1, 400) ?? 24;
-			return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="${h}" style="height:${h}px;font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
-		}
-		default:
-			return "";
-	}
-}
-
 /** The email as a complete HTML document: table layout, every style inline. */
 export function renderEmailHtml(
 	design: EmailDesign,
@@ -232,12 +130,10 @@ export function renderEmailHtml(
 		accent: color(s.accentColor, DEFAULTS.accentColor),
 		canvas: color(s.canvasColor, DEFAULTS.canvasColor),
 		font: FONTS[s.font] ?? FONTS.sans,
+		width: 552,
 	};
 	const bg = color(s.backgroundColor, DEFAULTS.backgroundColor);
-	const body = design.blocks
-		.map((b) => blockHtml(b, c))
-		.filter(Boolean)
-		.join("\n");
+	const body = blocksHtml(design.blocks, c, 0);
 	const pre = str(s.preheader).trim();
 	return [
 		"<!DOCTYPE html>",

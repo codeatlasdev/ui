@@ -45,7 +45,7 @@
 	:global(.ca-env-banner) {
 		position: fixed;
 		inset-inline-start: var(--ca-space-2);
-		inset-block-end: max(var(--ca-space-2), env(safe-area-inset-bottom));
+		inset-block-end: max(var(--ca-space-2), env(safe-area-inset-bottom), var(--ca-float-bottom, 0px));
 		z-index: var(--ca-z-snackbar);
 		box-sizing: border-box;
 		max-inline-size: calc(100% - 2 * var(--ca-space-2));

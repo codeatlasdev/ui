@@ -1,0 +1,43 @@
+/* The suggestion list of MessageComposer and MentionField. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  .ca-composer__caret, .ca-mention__caret {
+    position: absolute;
+    inset-inline-start: var(--ca-caret-x, 0);
+    inset-block-start: var(--ca-caret-y, 0);
+    inline-size: 0;
+    block-size: var(--ca-caret-h, 1lh);
+    pointer-events: none;
+  }
+
+  .ca-composer__list, .ca-mention__list {
+    min-inline-size: var(--ca-composer-list-min-width, var(--ca-mention-list-min-width, 12rem));
+    max-inline-size: min(var(--ca-composer-list-max-width, var(--ca-mention-list-max-width, 22rem)), var(--ca-composer-list-max-screen-width, 90vw));
+    max-block-size: var(--ca-composer-list-max-height, var(--ca-mention-list-max-height, 14rem));
+    overflow-y: auto;
+    padding: var(--ca-space-1);
+    border-radius: var(--ca-radius-lg);
+  }
+  .ca-composer__opt, .ca-mention__opt {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ca-space-2);
+    min-block-size: var(--ca-composer-opt-min-height, var(--ca-mention-opt-min-height, 2.25rem));
+    padding: var(--ca-space-1) var(--ca-space-2);
+    border-radius: var(--ca-radius-md);
+    color: var(--ca-text-primary);
+    font-size: var(--ca-font-size-body2);
+    cursor: pointer;
+  }
+  .ca-composer__opt[data-highlighted], .ca-mention__opt[data-highlighted] { background: var(--ca-action-hover); }
+  .ca-composer__opt-label, .ca-mention__opt-label { font-weight: var(--ca-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ca-composer__opt-hint, .ca-mention__opt-hint { color: var(--ca-text-secondary); font-size: var(--ca-font-size-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* A finger needs the full target. */
+  @media (pointer: coarse) {
+    .ca-composer__opt, .ca-mention__opt { align-items: center; min-block-size: var(--ca-touch-target); }
+  }
+  @media (forced-colors: active) {
+    .ca-composer__opt[data-highlighted], .ca-mention__opt[data-highlighted] { outline: var(--ca-border-width-strong) solid Highlight; }
+  }
+}
