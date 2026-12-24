@@ -63,7 +63,7 @@ Variables: `--ca-kanban-tracks`
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-kanban-card-bg`: `var(--ca-surface-raised)`, background of `.ca-kanban--quiet .ca-kanban__card`
-- `--ca-kanban-card-bg-hover`: `color-mix(in oklab, var(--ca-kanban-card-bg, var(--ca-surface-raised)), var(--ca-text-primary) 5%)`, background of `.ca-kanban--quiet .ca-kanban__card:hover`
+- `--ca-kanban-card-bg-hover`: `color-mix(in oklab, var(--ca-kanban-card-bg, var(--ca-surface-raised)), var(--ca-text-primary) 5%)`, background of `.ca-kanban--quiet .ca-kanban__card:hover:not([data-selected])`
 - `--ca-kanban-card-ring`: `var(--ca-ring-hairline)`, box-shadow of `.ca-kanban--quiet .ca-kanban__card`
 - `--ca-kanban-chip-h`: `var(--ca-space-6)`, set on `.ca-kanban`
 - `--ca-kanban-col-pad`: `var(--ca-space-2)`, padding-inline of `.ca-kanban--quiet .ca-kanban__col`

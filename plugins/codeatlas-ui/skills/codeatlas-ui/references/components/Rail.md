@@ -26,8 +26,8 @@ Parts: `ca-rail` `ca-rail__bottom` `ca-rail__bottom-sep` `ca-rail__dock` `ca-rai
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
-- `--ca-calm`: `0%`, background of `.ca-rail__icon:hover`
-- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-rail__icon:hover`
+- `--ca-calm`: `0%`, background of `.ca-rail__icon:hover:not(.ca-rail__icon--active)`
+- `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-rail__icon:hover:not(.ca-rail__icon--active)`
 - `--ca-rail-icon`: `18px`, width of `.ca-rail__icon > svg`
 - `--ca-rail-item-h`: `var(--ca-space-10)`, height of `.ca-rail__icon`
 - `--ca-rail-pip-h`: `var(--ca-space-4)`, height of `.ca-rail__pip`
