@@ -69,7 +69,7 @@ export function findMaskBoxes(root: HTMLElement, exclude: string, extra?: string
 		if (node.nodeType === 3) {
 			const value = node.nodeValue ?? "";
 			if (!value.trim()) return;
-			if (/^[\d\s-]+$/.test(value))
+			if (/^[\d\s.-]+$/.test(value))
 				run.push({ node: node as Text, dx, dy, digits: value.replace(/\D/g, "") });
 			else endRun();
 			if (masked || redactPii(value) !== value) maskText(node as Text, dx, dy);

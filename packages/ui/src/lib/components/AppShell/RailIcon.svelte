@@ -89,7 +89,7 @@
         <a
           {...rest}
           {...props}
-          href={linkUrl(href, 'RailIcon')}
+          href={linkUrl(href)}
           class="ca-rail-icon__tile"
           aria-label={name}
           aria-current={selected ? 'page' : undefined}

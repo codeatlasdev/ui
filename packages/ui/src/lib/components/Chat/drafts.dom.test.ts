@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { fill, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import type { StepForm } from "../../forms/step-form.svelte.ts";
+import Harness from "../../forms/step-list-hooks.test.svelte";
+import { SESSION_KEY } from "../../state/seed-keys.ts";
 import { endSession, startSession } from "../../state/seed.svelte.ts";
 import MessageComposer from "./MessageComposer.svelte";
 import { clearDrafts, readDraft, writeDraft } from "./composer.js";
@@ -24,6 +27,42 @@ describe("drafts at sign-out", () => {
 		signOut();
 		s.unmount();
 		expect(readDraft("room")).toBe("");
+	});
+
+	/** `endSession()` run by another tab: this one only sees the storage change. */
+	const signOutElsewhere = () => {
+		localStorage.removeItem(SESSION_KEY);
+		localStorage.removeItem("ca-ui.draft.room");
+		localStorage.removeItem("ca-step-form::signup");
+	};
+
+	it("does not write the draft back after a sign-out in another tab", async () => {
+		startSession("ana");
+		const s = open();
+		await fill(s.field, "ana's words");
+		signOutElsewhere();
+		s.unmount();
+		expect(readDraft("room")).toBe("");
+	});
+
+	it("does not write a step-form draft back after a sign-out in another tab", () => {
+		startSession("ana");
+		const { exports } = render(Harness, {
+			options: {
+				persist: { key: "signup" },
+				steps: [
+					{ id: "name", kind: "text", label: "Name" },
+					{ id: "city", kind: "text", label: "City" },
+				],
+				onsubmit: () => {},
+			},
+		} as never);
+		const form = exports.form as StepForm;
+		form.setValue("name", "Ana");
+		expect(localStorage.getItem("ca-step-form::signup")).toContain("Ana");
+		signOutElsewhere();
+		form.goTo(1);
+		expect(localStorage.getItem("ca-step-form::signup")).toBeNull();
 	});
 
 	it("keeps what is typed after a clear", async () => {

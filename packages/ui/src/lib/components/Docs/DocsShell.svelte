@@ -167,7 +167,7 @@
         aria-label={t().docs.pager}
       >
         {#if pager.prev}
-          <a class="ca-docs-pager__link" href={linkUrl(pager.prev.href, 'DocsShell')} rel="prev">
+          <a class="ca-docs-pager__link" href={linkUrl(pager.prev.href)} rel="prev">
             <ChevronLeft size={18} aria-hidden="true" />
             <span class="ca-docs-pager__text">
               <small>{t().docs.previous}</small>
@@ -176,7 +176,7 @@
           </a>
         {/if}
         {#if pager.next}
-          <a class="ca-docs-pager__link ca-docs-pager__link--next" href={linkUrl(pager.next.href, 'DocsShell')} rel="next">
+          <a class="ca-docs-pager__link ca-docs-pager__link--next" href={linkUrl(pager.next.href)} rel="next">
             <span class="ca-docs-pager__text">
               <small>{t().docs.next}</small>
               <span class="ca-docs-pager__title">{pager.next.title}</span>

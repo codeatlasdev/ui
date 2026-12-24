@@ -6,6 +6,13 @@ import type { StepDef } from "./step-form.svelte.js";
 export const emptyFor = (step: StepDef): unknown =>
 	step.kind === "list" ? [] : step.kind === "search" ? null : "";
 
+/** One answer per step: the one given, else the empty one of its kind. */
+export function initialValues(steps: readonly StepDef[], given?: Record<string, unknown>) {
+	const values: Record<string, unknown> = {};
+	for (const s of steps) values[s.id] = given?.[s.id] !== undefined ? given[s.id] : emptyFor(s);
+	return values;
+}
+
 /**
  * The steps shown, and the answers that count. A hidden step keeps its answer in `values`, but here (and so in
  * the next step's `when`, in `validate` and on send) it reads as empty. Without any `when`, both are the input.

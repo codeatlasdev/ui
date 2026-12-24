@@ -879,7 +879,7 @@
           {:else}
             {#each cards as item (getId(item))}
               {@const id = getId(item)}
-              {@const href = linkUrl(cardHref?.(item), 'Kanban')}
+              {@const href = linkUrl(cardHref?.(item))}
               {@const isChosen = chosen.has(id)}
               {@const describedby = isChosen ? `${dnd.instructionsId} ${uid}-sel` : dnd.instructionsId}
               <li class="ca-kanban__card" data-dnd-item={id} data-card-id={id} data-selected={isChosen ? '' : undefined}>

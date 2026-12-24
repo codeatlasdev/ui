@@ -31,7 +31,7 @@
   {#if sections.length > 1}
     <nav class="ca-docs-sheet-sections" data-rows={tree ? undefined : ''} aria-label={t().docs.sections}>
       {#each sections as s (s.id)}
-        <a href={linkUrl(s.href, 'DocsMenu')} aria-current={s.id === active ? 'page' : undefined} onclick={close}>
+        <a href={linkUrl(s.href)} aria-current={s.id === active ? 'page' : undefined} onclick={close}>
           {#if tree}{s.label}{:else}
             {#if s.icon}<IconTile icon={s.icon} />{/if}
             <span class="ca-x-docs-row">

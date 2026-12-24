@@ -542,22 +542,16 @@ describe("what the worker keeps of one person", () => {
 		expect(stores.has("ca-assets")).toBe(false);
 	});
 
-	it.each(["/me/photo.png", "/api/me"])(
-		"never keeps Set-Cookie or a non-200 at %s",
-		async (path) => {
-			for (const bad of ["cookie", "status"]) {
-				const { handlers } = signedIn();
-				net.files.set(path, "ANA");
-				if (bad === "cookie") net.headers.set(path, { "set-cookie": "s=1" });
-				else net.status.set(path, 203);
-				const init = { destination: path.endsWith(".png") ? "image" : "" };
-				await fetchEvent(handlers, path, init).then((a) => a);
-				net.online = false;
-				const again = await fetchEvent(handlers, path, init).catch(() => null);
-				expect(again === null || again?.type === "error", bad).toBe(true);
-			}
-		}
-	);
+	it.each(["/me/photo.png", "/api/me"])("never keeps a non-200 at %s", async (path) => {
+		const { handlers } = signedIn();
+		net.files.set(path, "ANA");
+		net.status.set(path, 203);
+		const init = { destination: path.endsWith(".png") ? "image" : "" };
+		await fetchEvent(handlers, path, init).then((a) => a);
+		net.online = false;
+		const again = await fetchEvent(handlers, path, init).catch(() => null);
+		expect(again === null || again?.type === "error").toBe(true);
+	});
 
 	it("never keeps an answer redirected to another origin", async () => {
 		const { scope, handlers } = signedIn();

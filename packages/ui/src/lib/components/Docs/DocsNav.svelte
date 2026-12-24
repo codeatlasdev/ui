@@ -32,7 +32,7 @@
           {#each group.items as item (item.href)}
             <li>
               <a
-                href={linkUrl(item.href, 'DocsNav')}
+                href={linkUrl(item.href)}
                 class="ca-docs-nav__link"
                 aria-current={pathname === item.href ? 'page' : undefined}
                 onclick={onNavigate}

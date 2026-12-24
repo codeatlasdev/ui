@@ -63,7 +63,7 @@
     {@const to = route.create}
     <a
       class="ca-route-header__create"
-      href={linkUrl(to.href, 'RouteHeader')}
+      href={linkUrl(to.href)}
       aria-label={to.label}
       onclick={(e) => routeLink(e, go, 'link')}
     ><Plus size={22} aria-hidden="true" /></a>

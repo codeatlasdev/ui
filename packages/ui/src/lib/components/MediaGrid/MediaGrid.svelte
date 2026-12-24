@@ -206,7 +206,7 @@
       {#if type === 'document'}
         <a
           class="ca-media-grid__tile ca-media-grid__tile--document"
-          href={linkUrl(item.download ?? item.src, 'MediaGrid')}
+          href={linkUrl(item.download ?? item.src)}
           download
           aria-label={t().mediaGrid.open(nameOf(item), i + 1, items.length)}
           onclick={() => onopen?.(i, item)}

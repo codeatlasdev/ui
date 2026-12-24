@@ -233,7 +233,7 @@
                   </div>
                 {/snippet}
                 {#if n.href}
-                  <a class="ca-notif-item__btn" href={linkUrl(n.href, 'NotificationBell')}>{@render content()}</a>
+                  <a class="ca-notif-item__btn" href={linkUrl(n.href)}>{@render content()}</a>
                   {#if !n.read && onRead}
                     <button
                       type="button"

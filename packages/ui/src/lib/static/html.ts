@@ -15,7 +15,7 @@ export const rich = (v: Rich | undefined): string =>
 	v === undefined ? "" : typeof v === "string" ? escapeHtml(v) : v.html;
 
 /** An `href`, `src` or `action`: written as given (trimmed), except one that runs script, which becomes `#`. */
-export const safeUrl = (url: string): string => linkUrl(url.trim(), "static block") ?? "#";
+export const safeUrl = (url: string): string => linkUrl(url.trim()) ?? "#";
 
 type AttrValue = string | number | boolean | undefined;
 

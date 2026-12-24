@@ -170,7 +170,7 @@
           <iframe
             class="ca-pstage__iframe"
             title={label}
-            src={linkUrl(src, 'PreviewStage')}
+            src={linkUrl(src)}
             loading="lazy"
             data-loaded={loaded ? '' : undefined}
             onload={() => (loaded = true)}

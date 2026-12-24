@@ -116,7 +116,7 @@
 	{/if}
 	<div class="ca-product-card__body">
 		<svelte:element this={`h${headingLevel}`} class="ca-product-card__title">
-			{#if href}<a class="ca-product-card__link" href={linkUrl(href, 'ProductCard')}>{title}</a>{:else}{title}{/if}
+			{#if href}<a class="ca-product-card__link" href={linkUrl(href)}>{title}</a>{:else}{title}{/if}
 		</svelte:element>
 		<p class="ca-product-card__price">
 			{#if from && !priceText}<span class="ca-product-card__from">{t().commerce.from}</span>{/if}

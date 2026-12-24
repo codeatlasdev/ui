@@ -72,7 +72,7 @@
         {#if seg.named}
           {@const item = seg.item}
           {#if href?.(item)}
-            <a class="ca-collection-group__name" href={linkUrl(href(item), 'CollectionGroup')} onclick={() => onselect?.(item)}>{seg.text}</a>
+            <a class="ca-collection-group__name" href={linkUrl(href(item))} onclick={() => onselect?.(item)}>{seg.text}</a>
           {:else if onselect}
             <button type="button" class="ca-collection-group__name" onclick={() => onselect(item)}>{seg.text}</button>
           {:else}

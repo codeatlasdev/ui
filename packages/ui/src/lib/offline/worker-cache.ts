@@ -47,7 +47,8 @@ const isPersonal = (response: Response) =>
 
 /**
  * Keeps a `response` in the cache `name`, which never holds more than `max` entries (the oldest go first). Only
- * a plain 200 of this origin is kept: never `Set-Cookie`, `Vary: *`, or an answer a sign-out overtook (`asked`).
+ * a plain 200 of this origin is kept: never `Vary: *`, or an answer a sign-out overtook (`asked`). A worker
+ * cannot see `Set-Cookie`: the server says `private` or `no-store` with such an answer.
  */
 async function keep(
 	worker: WorkerScope,
@@ -58,7 +59,7 @@ async function keep(
 	asked: number
 ): Promise<void> {
 	const { status, headers, redirected } = response;
-	if (status !== 200 || headers.has("set-cookie") || headers.get("vary")?.includes("*")) return;
+	if (status !== 200 || headers.get("vary")?.includes("*")) return;
 	if (redirected && new URL(response.url).origin !== worker.location.origin) return;
 	const cache = await worker.caches.open(name);
 	// Checked after the last wait: a sign-out from here on deletes the cache with the entry in it.

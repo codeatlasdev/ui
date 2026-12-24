@@ -21,9 +21,9 @@ function same(a: unknown, b: unknown): boolean {
 
 /** Makes `map` hold exactly `list`: deletes what is gone, writes only the properties that differ, appends new records. */
 export function write(map: Records, list: readonly Rec[], unread: ReadonlySet<string>): void {
-	const ids = new Set(list.map((r) => r.id));
+	const kept = new Set([...unread, ...list.map((r) => r.id)]);
 	// A record `read` left out was never in the caller's document: it is not a deletion.
-	for (const id of [...map.keys()]) if (!ids.has(id) && !unread.has(id)) map.delete(id);
+	for (const id of [...map.keys()]) if (!kept.has(id)) map.delete(id);
 	let top = 0;
 	for (const rec of map.values()) top = Math.max(top, (rec.get(Z) as number | undefined) ?? 0);
 	for (const item of list) {
@@ -37,7 +37,6 @@ export function write(map: Records, list: readonly Rec[], unread: ReadonlySet<st
 			if (key === "id" || value === undefined) continue;
 			if (!same(rec.get(key), value)) rec.set(key, value);
 		}
-		for (const key of [...rec.keys()])
-			if (key !== Z && (item[key] === undefined || !(key in item))) rec.delete(key);
+		for (const key of [...rec.keys()]) if (key !== Z && item[key] === undefined) rec.delete(key);
 	}
 }

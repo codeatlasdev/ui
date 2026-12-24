@@ -79,7 +79,7 @@
 					</span>
 					<span class="ca-onboarding__text">
 						{#if step.href && !step.done}
-							<a class="ca-onboarding__name" href={linkUrl(step.href, 'OnboardingChecklist')}>{step.title}</a>
+							<a class="ca-onboarding__name" href={linkUrl(step.href)}>{step.title}</a>
 						{:else}
 							<span class="ca-onboarding__name">{step.title}</span>
 						{/if}

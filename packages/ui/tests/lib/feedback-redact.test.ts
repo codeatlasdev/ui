@@ -15,6 +15,10 @@ describe("redactPii", () => {
 		expect(redactPii("4111 1111 1111 1111")).toBe("[card]");
 		expect(redactPii("pay 4111-1111-1111-1111.")).toBe("pay [card].");
 	});
+	it.each(["\u00a0", "\t", "."])("finds a card split by %j", (gap) => {
+		expect(redactPii(["4111", "1111", "1111", "1111"].join(gap))).toBe("[card]");
+	});
+
 	it("turns a bearer token and a JWT into [token]", () => {
 		expect(redactPii("Authorization: Bearer abc.DEF-123_x")).toBe("Authorization: [token]");
 		expect(redactPii("t=eyJhbGciOi.eyJzdWIiOi.SflKxwRJSM")).toBe("t=[token]");

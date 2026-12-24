@@ -20,9 +20,10 @@ export interface DataCacheOptions {
 /**
  * Serves same-origin GET requests whose path matches `match` from the network first, and the last good answer when
  * the network fails, so an installed app shows what it last saw while offline. Only a plain 200 is kept, never one
- * with `Set-Cookie`, `Vary: *` or a redirect to another origin; `private` and `no-store` answers of the paths you
+ * with `Vary: *` or a redirect to another origin; `private` and `no-store` answers of the paths you
  * list are kept, since that is what user data carries. The cache has no per-person key: send `CLEAR_USER_CACHES`
- * on sign-out and on sign-in, or the next person reads it offline. Call it after `createAppServiceWorker`.
+ * on sign-out and on sign-in, or the next person reads it offline. A worker cannot see `Set-Cookie`: keep the
+ * paths that set one out of `match`. Call it after `createAppServiceWorker`.
  */
 export function createDataCache(options: DataCacheOptions): void {
 	const worker = options.worker ?? (self as unknown as WorkerScope);

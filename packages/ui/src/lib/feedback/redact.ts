@@ -22,8 +22,8 @@ const QUERY = /([?&#][^=&?#\s"'<>/]+=)[^&#\s"'<>]+/g;
 const SECRET =
 	/(?<![\w-])(?=[\w-]*?(?:password|passwd|passphrase|pwd|senha|secret|token|api[-_]?key|authorization|cookie|credential|session[-_]?id))([\w-]+(?:\\?["'])?\s*[:=]\s*)(?!["']?\[)(\\"[^"\\]*\\"|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|(?:(?:basic|bearer|token|apikey)\s+)?[^\s,;&"'}\][]+)/gi;
 const EMAIL = /(?<![\w.+-])[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)+/g;
-/** Digit groups with one space, dash or `%20` between them: a card number and whatever numbers follow it. */
-const DIGITS = /(?<![A-Za-z_\d])\d+(?:(?:[ -]|%20)\d+)*/g;
+/** Digit groups with one space (a no-break one too), tab, dot, dash or `%20` between them: a card number and whatever numbers follow it. */
+const DIGITS = /(?<![A-Za-z_\d])\d+(?:(?:[ \t\xa0.-]|%20)\d+)*/g;
 const CPF = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g;
 
 /**
@@ -50,7 +50,7 @@ export function cardSpans(groups: readonly string[]): [number, number][] {
 
 function redactCards(run: string): string {
 	// Even entries are the digit groups, odd ones the separators.
-	const parts = run.split(/([ -]|%20)/);
+	const parts = run.split(/(%20|\D)/);
 	const spans = cardSpans(parts.filter((_, i) => i % 2 === 0));
 	for (const [from, to] of spans.reverse()) parts.splice(from * 2, (to - from) * 2 + 1, "[card]");
 	return parts.join("");
@@ -76,7 +76,9 @@ const SECRET_PARAM = /[?&#][\w-]*(?:password|passwd|secret|token|api[-_]?key)=[^
 /** A bearer token, a JWT, a secret in a query or a card number: what an analytics event must never carry. */
 export function holdsCredential(text: string): boolean {
 	return (
-		text.search(TOKEN) >= 0 || SECRET_PARAM.test(text) || text.replace(DIGITS, redactCards) !== text
+		text.search(TOKEN) >= 0 ||
+		SECRET_PARAM.test(text) ||
+		!!text.match(DIGITS)?.some((run) => cardSpans(run.split(/%20|\D/)).length)
 	);
 }
 

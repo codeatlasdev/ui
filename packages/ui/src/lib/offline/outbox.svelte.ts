@@ -3,7 +3,7 @@
 import { sessionListeners, userKey } from "../state/storage.js";
 import { storageGet, storageRemove, storageSet } from "../utils/local-storage.js";
 import { uid } from "../utils/uid.js";
-import { adopt, mine, signedIn } from "./outbox-owner.js";
+import { adopt, loadQueue, mine, prune, signedIn } from "./outbox-owner.js";
 import type { Outbox, OutboxItem, OutboxOptions } from "./outbox-types.js";
 
 /**
@@ -20,25 +20,20 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 		options.storageKey && scope !== undefined
 			? userKey(options.storageKey, scope)
 			: options.storageKey;
-	// A send that was on the wire when the page closed may or may not have landed: it goes again, as `queued`.
-	let items = $state.raw<OutboxItem<T>[]>(
-		(storageKey ? storageGet<OutboxItem<T>[]>(storageKey, []) : []).map((i) => ({
-			...i,
-			status: i.status === "sending" ? ("queued" as const) : i.status,
-		}))
-	);
+	let items = $state.raw<OutboxItem<T>[]>(loadQueue<T>(storageKey));
 	let syncing = $state(false);
 	let running: Promise<void> | undefined;
 	let again = false;
 	let destroyed = false;
+	let owner = scope === undefined ? signedIn() : undefined; // last seen: this page stays theirs
 
 	const commit = (next: OutboxItem<T>[]) => {
 		items = next;
 		if (storageKey) storageSet(storageKey, next);
 	};
-	// A send that ends after `destroy()` edits what is stored now: a queue dropped since stays dropped.
-	const latest = () =>
-		destroyed && storageKey ? storageGet<OutboxItem<T>[]>(storageKey, []) : items;
+	const stored = () => (storageKey ? storageGet<OutboxItem<T>[]>(storageKey, []) : items);
+	// After `destroy()`, or a sign-in or out in another tab, what is stored is newer than what is held.
+	const latest = () => (destroyed || (!scope && signedIn() !== owner) ? stored() : items);
 	const patch = (id: string, change: Partial<OutboxItem<T>>) =>
 		commit(latest().map((i) => (i.id === id ? { ...i, ...change } : i)));
 
@@ -46,7 +41,7 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 	const ready = () => {
 		if (destroyed) return false;
 		if (scope === undefined) {
-			if (!items.every(mine)) commit(items.filter(mine));
+			items = prune(storageKey, items);
 		} else if ((signedIn() ?? scope) !== scope) return false;
 		return isOnline() && items.length > 0 && items[0].status !== "failed";
 	};
@@ -90,6 +85,7 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 	const onOnline = () => void flush();
 	// `endSession()` (`null`) empties the queue; a scoped one only forgets it in memory when the person changes.
 	const onSession = (user: string | null) => {
+		owner = user ?? undefined;
 		if (scope !== undefined) {
 			if (user !== scope) items = [];
 		} else commit(user === null ? [] : items.filter(mine));
@@ -114,9 +110,10 @@ export function createOutbox<T>(options: OutboxOptions<T>): Outbox<T> {
 		},
 		add(payload) {
 			const item: OutboxItem<T> = { id: uid("outbox"), payload, status: "queued", attempts: 0 };
-			const owner = scope === undefined ? signedIn() : undefined;
+			const held = latest();
+			if (scope === undefined) owner = signedIn() ?? owner;
 			if (owner !== undefined) item.owner = owner;
-			commit([...items, item]);
+			commit([...held, item]);
 			void flush();
 			return item;
 		},

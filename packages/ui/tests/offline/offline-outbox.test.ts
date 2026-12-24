@@ -355,3 +355,56 @@ describe("createOutbox and the next person", () => {
 		expect(sent).toEqual(["a"]);
 	});
 });
+
+describe("createOutbox in a tab another tab signed out", () => {
+	const KEY = "queue";
+	const stored = () => JSON.parse(localStorage.getItem(KEY) ?? "[]") as { payload: string }[];
+	/** What `startSession` / `endSession` of another tab leave behind: no listener of this one runs. */
+	const elsewhere = (user?: string) =>
+		user
+			? localStorage.setItem("ca:session", JSON.stringify({ u: user, at: Date.now() }))
+			: localStorage.removeItem("ca:session");
+	const stale = (sent: string[]) =>
+		track(
+			createOutbox<string>({
+				storageKey: KEY,
+				online: () => online,
+				send: async (p) => void sent.push(p),
+			})
+		);
+
+	it("does not leave an action without an owner for the next person to send", async () => {
+		startSession("ana");
+		const sent: string[] = [];
+		const box = stale(sent);
+		elsewhere();
+		box.add("ana's");
+		await settle();
+		elsewhere("bia");
+		stale(sent);
+		await settle();
+		expect(sent).toEqual([]);
+	});
+
+	it.each(["an add", "the network returning"])(
+		"keeps the next person's queue on %s",
+		async (how) => {
+			startSession("ana");
+			online = false;
+			const sent: string[] = [];
+			const box = stale(sent);
+			if (how !== "an add") box.add("ana's");
+			await settle();
+			elsewhere("bia");
+			localStorage.setItem(
+				KEY,
+				JSON.stringify([{ id: "1", payload: "bia's", status: "queued", attempts: 0, owner: "bia" }])
+			);
+			if (how === "an add") box.add("late");
+			else goOnline();
+			await settle();
+			expect(stored().map((i) => i.payload)).toContain("bia's");
+			if (how !== "an add") expect(sent).toEqual([]);
+		}
+	);
+});

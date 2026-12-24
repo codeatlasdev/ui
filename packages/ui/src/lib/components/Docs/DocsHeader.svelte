@@ -124,11 +124,11 @@
       <Menu size={20} />
     </button>
 
-    <a href={linkUrl(brandHref, 'DocsHeader')} class="ca-docs-brand" aria-label={brandLabel}>{@render brand()}</a>
+    <a href={linkUrl(brandHref)} class="ca-docs-brand" aria-label={brandLabel}>{@render brand()}</a>
 
     <nav class="ca-docs-sections" aria-label={t().docs.sections} bind:this={navEl}>
       {#each sections as s (s.id)}
-        <a href={linkUrl(s.href, 'DocsHeader')} class="ca-docs-section" aria-current={s.id === active ? 'page' : undefined}>{s.label}</a>
+        <a href={linkUrl(s.href)} class="ca-docs-section" aria-current={s.id === active ? 'page' : undefined}>{s.label}</a>
       {/each}
     </nav>
 

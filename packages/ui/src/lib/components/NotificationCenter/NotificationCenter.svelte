@@ -116,7 +116,7 @@
             </span>
           {/snippet}
           {#if n.href}
-            <a class="ca-notif-center__row" href={linkUrl(n.href, 'NotificationCenter')} onclick={() => { if (!n.read) onread?.(n.id); close(); }}>{@render content()}</a>
+            <a class="ca-notif-center__row" href={linkUrl(n.href)} onclick={() => { if (!n.read) onread?.(n.id); close(); }}>{@render content()}</a>
           {:else}
             <button type="button" class="ca-notif-center__row" onclick={() => { if (!n.read) onread?.(n.id); }}>{@render content()}</button>
           {/if}

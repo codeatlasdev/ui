@@ -93,7 +93,7 @@
   );
   // A plain click on an internal card link goes to the app's router (`setRouter`), after the caller's own onclick.
   const link = $derived(
-    href ? { href: linkUrl(href, 'Card'), target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(rest.onclick) } : {}
+    href ? { href: linkUrl(href), target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(rest.onclick) } : {}
   );
 </script>
 

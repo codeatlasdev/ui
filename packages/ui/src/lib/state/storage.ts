@@ -93,8 +93,11 @@ function removeKeys(prefix: string): void {
 }
 
 let draftClears = 0;
-/** How many times the chat drafts were cleared: an open composer writes only what was typed since. */
-export const chatDraftClears = (): number => draftClears;
+/**
+ * Changes when the chat drafts are cleared and when another person, or nobody, is signed in (in another tab
+ * too): an open composer writes only what was typed since.
+ */
+export const draftStamp = (): string => `${draftClears}:${readPointer()?.u}`;
 
 export function removeChatDrafts(): void {
 	draftClears++;

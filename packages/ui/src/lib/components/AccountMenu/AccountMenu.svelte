@@ -104,7 +104,7 @@
   function pick(item: AccountMenuItem) {
     if (item.onclick) item.onclick();
     else if (item.href) {
-      const href = linkUrl(item.href, 'AccountMenu');
+      const href = linkUrl(item.href);
       if (href) (onNavigate ?? ((to: string) => location.assign(to)))(href);
     }
   }
@@ -150,7 +150,7 @@
           {#each items as item}
             <li>
               {#if item.href && !item.onclick}
-                <a class="ca-account-menu__row" href={linkUrl(item.href, 'AccountMenu')} onclick={(e) => link(e, item)}>
+                <a class="ca-account-menu__row" href={linkUrl(item.href)} onclick={(e) => link(e, item)}>
                   {#if item.icon}<item.icon size={22} />{/if}
                   <span>{item.label}</span>
                 </a>

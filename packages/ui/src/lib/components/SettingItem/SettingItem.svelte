@@ -70,7 +70,7 @@
 {/snippet}
 
 {#if kind === 'a'}
-  <a {...rest} class={[cls, className]} href={linkUrl(href, 'SettingItem')}>{@render inner()}</a>
+  <a {...rest} class={[cls, className]} href={linkUrl(href)}>{@render inner()}</a>
 {:else if kind === 'button'}
   <button {...rest} class={[cls, className]} type="button" {onclick}>{@render inner()}</button>
 {:else if kind === 'div'}

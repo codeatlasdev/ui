@@ -79,7 +79,7 @@
   function go(r: DocsSearchResult | undefined) {
     if (!r) return;
     open = false;
-    const to = linkUrl(r.href, 'DocsSearch');
+    const to = linkUrl(r.href);
     if (to) onselect(to);
   }
 
@@ -153,7 +153,7 @@
                      and would steal the keyboard selection. -->
                 <li role="none">
                   <a
-                    href={linkUrl(r.href, 'DocsSearch')}
+                    href={linkUrl(r.href)}
                     role="option"
                     tabindex="-1"
                     id="ca-docs-search-opt-{i}"

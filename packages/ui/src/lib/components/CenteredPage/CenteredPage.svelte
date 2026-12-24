@@ -49,7 +49,7 @@
 
 {#snippet content()}
   {#if brand}
-    <a class="ca-centered__brand" href={linkUrl(brandHref, 'CenteredPage')} aria-label={brandLabel}>{@render brand()}</a>
+    <a class="ca-centered__brand" href={linkUrl(brandHref)} aria-label={brandLabel}>{@render brand()}</a>
   {/if}
   <div class="ca-centered__column" style:--ca-centered-width={width}>{@render children?.()}</div>
 {/snippet}

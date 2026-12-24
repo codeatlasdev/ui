@@ -207,7 +207,7 @@
 				{:else}
 					<a
 						class="ca-lightbox__action"
-						href={linkUrl(item.download ?? item.src, 'Lightbox')}
+						href={linkUrl(item.download ?? item.src)}
 						download
 						aria-label={t().lightbox.download}
 					>

@@ -120,7 +120,7 @@
       {#if panelShown}{@render panel?.()}{/if}
     {:else}
       <div class="ca-auth__panel-inner">
-        <a href={linkUrl(logoHref, 'AuthLayout')} class="ca-auth__logo" onclick={routed()}>
+        <a href={linkUrl(logoHref)} class="ca-auth__logo" onclick={routed()}>
           {#if brand}
             {@render brand()}
           {:else}
@@ -154,7 +154,7 @@
   {:else}
     <main class={['ca-auth__col', { 'ca-auth__col--start': align === 'start' }]} id="main" tabindex="-1">
       {#if mobileBrand}
-        <a href={linkUrl(logoHref, 'AuthLayout')} class="ca-auth__mobile-brand" onclick={routed()}>
+        <a href={linkUrl(logoHref)} class="ca-auth__mobile-brand" onclick={routed()}>
           {#if brand}
             {@render brand()}
           {:else}

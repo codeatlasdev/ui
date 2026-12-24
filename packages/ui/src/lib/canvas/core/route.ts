@@ -1,3 +1,4 @@
+import { DEV } from "esm-env";
 import { devWarn } from "../../utils/dev-warn.js";
 import type { Point } from "./types.js";
 
@@ -67,12 +68,9 @@ function cost(c: Placed, placed: readonly Placed[]): number {
  * Past 1,000 edges every edge takes `defaultLeg`, with a development warning.
  */
 export function assignLanes(edges: readonly LaneEdge[]): Map<string, number> {
+	const many = edges.length > MAX_EDGES;
+	if (DEV && many) devWarn("canvas-lanes", "assignLanes: too many edges, no lane is searched.");
 	const lanes = new Map<string, number>();
-	if (edges.length > MAX_EDGES) {
-		devWarn("canvas-lanes", `assignLanes: past ${MAX_EDGES} edges no lane is searched.`);
-		for (const e of edges) lanes.set(e.id, defaultLeg(e.from, e.to));
-		return lanes;
-	}
 	const placed: Placed[] = [];
 	const byTarget = new Map<string, number>();
 	const ordered = [...edges].sort((a, b) => a.from.x - b.from.x || a.from.y - b.from.y);
@@ -83,7 +81,7 @@ export function assignLanes(edges: readonly LaneEdge[]): Map<string, number> {
 		const room = e.to.x - e.from.x;
 		let x: number;
 		const shared = byTarget.get(e.toKey);
-		if (room < 2 * OFFSET) x = defaultLeg(e.from, e.to);
+		if (many || room < 2 * OFFSET) x = defaultLeg(e.from, e.to);
 		else if (shared !== undefined && shared > e.from.x + OFFSET && shared < e.to.x - OFFSET)
 			x = shared;
 		else {

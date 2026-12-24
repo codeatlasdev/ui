@@ -59,12 +59,12 @@ export function fromJSONCanvas(json: unknown): CanvasDoc {
 			const real =
 				typeof caType === "string" ? caType : typeof type === "string" ? type : undefined;
 			const node = readNode(real === undefined ? rest : { ...rest, type: real });
-			if (node) nodes.push({ ...node });
+			if (node) nodes.push(node);
 		}
 	if (Array.isArray(json.edges))
 		for (const e of json.edges) {
-			const edge = isRecord(e) ? readEdge(e) : undefined;
-			if (edge) edges.push({ ...edge });
+			const edge = isRecord(e) ? readEdge({ ...e }) : undefined;
+			if (edge) edges.push(edge);
 		}
 	return { nodes, edges };
 }

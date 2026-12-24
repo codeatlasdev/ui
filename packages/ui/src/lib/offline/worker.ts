@@ -76,7 +76,7 @@ const isImmutableAsset = (url: URL, request: WorkerRequest) =>
  * - **Navigations** go to the network first (the preloaded response where the browser has one). Offline they get the shell (200) or the offline page, never the
  *   browser error page, `/login` included.
  * - **Assets** are served cache first and cached on use, up to `maxAssets` entries, never an answer that is
- *   `private`, `no-store`, `Vary: Cookie | Authorization | *`, sets a cookie, is not a 200 or left the origin.
+ *   `private`, `no-store`, `Vary: Cookie | Authorization | *`, not a 200 or left the origin (nor `Set-Cookie`: unseen).
  * - **Everything else** (API calls, other methods, other origins, `bypass`) is not touched; `createDataCache` from
  *   `@codeatlasdev/ui/offline/worker-data` serves user data offline.
  * - **`CLEAR_USER_CACHES`** (sign-out and sign-in) deletes every cache but the app shell (offline page, `shell`,

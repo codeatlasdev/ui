@@ -90,7 +90,7 @@
       <span class="ca-list-item__text">
         <span class="ca-list-item__title">
           {#if href !== undefined}
-            <a class="ca-list-item__target" href={linkUrl(href, 'ListItem')} onclick={routed(onclick)} aria-current={current ? 'true' : undefined}>{@render name()}</a>
+            <a class="ca-list-item__target" href={linkUrl(href)} onclick={routed(onclick)} aria-current={current ? 'true' : undefined}>{@render name()}</a>
           {:else if onclick}
             <button type="button" class="ca-list-item__target ca-x-bare-button" {onclick} aria-current={current ? 'true' : undefined}>{@render name()}</button>
           {:else}

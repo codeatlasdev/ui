@@ -23,7 +23,7 @@ createAppServiceWorker({
 });
 ```
 
-To show the last user data while offline (the last trips, the last orders), add `createDataCache` from its own entry, `@codeatlasdev/ui/offline/worker-data`, after the app worker. A same-origin GET whose path matches `match` goes to the network first; when the network fails, the last good answer comes back. Only a plain `200` is kept (never `Set-Cookie`, `Vary: *` or a redirect to another origin), at most `max` (50) answers. `private` and `no-store` answers of the paths you list **are** kept, because user data carries those headers. Leave those paths out of `bypass`.
+To show the last user data while offline (the last trips, the last orders), add `createDataCache` from its own entry, `@codeatlasdev/ui/offline/worker-data`, after the app worker. A same-origin GET whose path matches `match` goes to the network first; when the network fails, the last good answer comes back. Only a plain `200` is kept (never `Vary: *` or a redirect to another origin; a worker cannot see `Set-Cookie`, so keep paths that set a cookie out of `match`), at most `max` (50) answers. `private` and `no-store` answers of the paths you list **are** kept, because user data carries those headers. Leave those paths out of `bypass`.
 
 **The data cache has no per-person key. Clear it on sign-in as well as on sign-out**: a session can expire and another person sign in on the same device without anyone signing out, and they would read the last person's data offline.
 
@@ -46,7 +46,7 @@ createDataCache({ match: ["/app/"] });
 | Update | Installs and **waits**. It takes over when the page sends `SKIP_WAITING` (`releaseWatch().apply()`), so a deploy never replaces the code of a tab that is open. |
 | Activate | Deletes the shell cache of every other build, so only the boot assets of the newest build remain, and turns on navigation preload where the browser has it. |
 | Navigation | Network first: with navigation preload the request leaves while the worker boots, and is the only one. Offline it answers with the `shell` (status 200, so a client-rendered app paints from the JS it already has) or the offline page, never the browser's error page, `/login` included. |
-| Static file | Cache first, cached on use, never more than `maxAssets` (150) entries: the oldest go first. An answer with `Cache-Control: private` or `no-store`, `Vary: Cookie`, `Authorization` or `*`, `Set-Cookie`, a redirect to another origin or a status other than `200` is never stored. |
+| Static file | Cache first, cached on use, never more than `maxAssets` (150) entries: the oldest go first. An answer with `Cache-Control: private` or `no-store`, `Vary: Cookie`, `Authorization` or `*`, a redirect to another origin or a status other than `200` is never stored. A worker cannot see `Set-Cookie`: send `private` or `no-store` with such an answer. |
 | API, other methods, other origins, `bypass` | Not touched: the browser goes straight to the network. A navigation to a `bypass` path is answered with its preloaded response (no cache, no offline page), so the server is asked once. |
 | `CLEAR_USER_CACHES` message | Deletes every cache except the app shell (the offline page, `shell` and `precache`), including your own caches and the assets cached on use, which may be one person's pictures. |
 

@@ -153,7 +153,7 @@
           <Tooltip content={chip.description}>
             {#snippet triggerChild(props)}
               {#if chip.href}
-                <a {...props} class="ca-wsf__chip" data-tone={chip.tone ?? 'neutral'} href={linkUrl(chip.href, 'WorkspaceFrame')}>{@render face()}</a>
+                <a {...props} class="ca-wsf__chip" data-tone={chip.tone ?? 'neutral'} href={linkUrl(chip.href)}>{@render face()}</a>
               {:else if chip.onclick}
                 <button {...props} type="button" class="ca-wsf__chip" data-tone={chip.tone ?? 'neutral'} onclick={chip.onclick}>{@render face()}</button>
               {:else}
@@ -162,7 +162,7 @@
             {/snippet}
           </Tooltip>
         {:else if chip.href}
-          <a class="ca-wsf__chip" data-tone={chip.tone ?? 'neutral'} href={linkUrl(chip.href, 'WorkspaceFrame')}>{@render face()}</a>
+          <a class="ca-wsf__chip" data-tone={chip.tone ?? 'neutral'} href={linkUrl(chip.href)}>{@render face()}</a>
         {:else if chip.onclick}
           <button type="button" class="ca-wsf__chip" data-tone={chip.tone ?? 'neutral'} onclick={chip.onclick}>{@render face()}</button>
         {:else}

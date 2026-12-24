@@ -53,7 +53,7 @@
 {#snippet anchor()}
   <a
     {...rest}
-    href={linkUrl(href, 'NavigationMenuLink')}
+    href={linkUrl(href)}
     class="ca-navmenu__link {className}"
     aria-current={current ? 'page' : undefined}
     data-ca-navmenu-item={inPanel ? undefined : ''}

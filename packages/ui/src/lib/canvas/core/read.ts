@@ -2,11 +2,8 @@ import { DEV } from "esm-env";
 import { devWarn } from "../../utils/dev-warn.js";
 import type { CanvasEdge, CanvasNode } from "./types.js";
 
-// What every reader of a document from outside (`fromJSONCanvas`, `yCanvas`) lets through: a record that
-// would throw while being painted is left out, so one bad node never takes the board down for everyone.
-
-const finite = (v: unknown) => v === undefined || Number.isFinite(v);
-const color = (v: unknown) => v === undefined || typeof v === "string";
+// What every reader of a document from outside (`fromJSONCanvas`, `yCanvas`) does to a record that would
+// throw while being painted: it mends it, and leaves out only one that nothing can refer to.
 
 function drop(kind: string, id: unknown): undefined {
 	if (DEV)
@@ -17,28 +14,23 @@ function drop(kind: string, id: unknown): undefined {
 	return undefined;
 }
 
-/** `n` with the geometry it lacks filled in, or `undefined` when a value in it cannot be drawn. */
+/** A colour that is not text is no colour. */
+const plain = (r: Record<string, unknown>) => {
+	if (typeof r.color !== "string") delete r.color;
+	return r;
+};
+
+const GEOMETRY = Object.entries({ x: 0, y: 0, width: 250, height: 60 });
+
+/** `n`, changed in place, with its bad colour gone and the default for geometry that is not a number. */
 export function readNode(n: Record<string, unknown>): CanvasNode | undefined {
-	const data = n.data as Record<string, unknown> | null | undefined;
-	const points = data?.points;
-	if (
-		typeof n.id !== "string" ||
-		![n.x, n.y, n.width, n.height, data?.width, data?.size].every(finite) ||
-		!color(n.color) ||
-		(points !== undefined &&
-			!(Array.isArray(points) && points.length % 2 === 0 && points.every(Number.isFinite)))
-	)
-		return drop("node", n.id);
-	if (n.x !== undefined && n.y !== undefined && n.width !== undefined && n.height !== undefined)
-		return n as unknown as CanvasNode;
-	return { x: 0, y: 0, width: 250, height: 60, ...n } as unknown as CanvasNode;
+	if (typeof n.id !== "string") return drop("node", n.id);
+	for (const [key, value] of GEOMETRY) if (!Number.isFinite(n[key])) n[key] = value;
+	return plain(n) as unknown as CanvasNode;
 }
 
 export function readEdge(e: Record<string, unknown>): CanvasEdge | undefined {
-	return typeof e.id === "string" &&
-		typeof e.fromNode === "string" &&
-		typeof e.toNode === "string" &&
-		color(e.color)
-		? (e as unknown as CanvasEdge)
+	return typeof e.id === "string" && typeof e.fromNode === "string" && typeof e.toNode === "string"
+		? (plain(e) as unknown as CanvasEdge)
 		: drop("edge", e.id);
 }

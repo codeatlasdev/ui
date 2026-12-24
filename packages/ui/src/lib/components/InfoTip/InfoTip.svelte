@@ -78,7 +78,7 @@
       <div class="ca-info-tip__rich">
         {#if content}<p>{content}</p>{/if}
         {@render body?.()}
-        {#if link}<a class="ca-link" href={linkUrl(link.href, 'InfoTip')} onclick={routed()}>{link.label}</a>{/if}
+        {#if link}<a class="ca-link" href={linkUrl(link.href)} onclick={routed()}>{link.label}</a>{/if}
       </div>
     {/snippet}
   </Popover>

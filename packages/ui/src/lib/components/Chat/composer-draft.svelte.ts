@@ -1,6 +1,6 @@
 // ─── MessageComposer: the text kept per conversation (`draftKey`) ──────────────────────────────────
 import { onDestroy, untrack } from "svelte";
-import { chatDraftClears } from "../../state/storage.js";
+import { draftStamp } from "../../state/storage.js";
 import { readDraft, writeDraft } from "./composer.js";
 
 export interface DraftState {
@@ -14,10 +14,10 @@ export function useComposerDraft(state: DraftState) {
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 	let prevKey: string | undefined;
 	let mounted = false;
-	// Text typed before a clear is never written back, by the timer, a key change or the unmount.
-	let typedAt = chatDraftClears();
+	// Text typed before a clear or a sign-out is never written back, by the timer, a key change or the unmount.
+	let typedAt = draftStamp();
 	const save = (key: string, text: string) => {
-		if (typedAt === chatDraftClears()) writeDraft(key, text);
+		if (typedAt === draftStamp()) writeDraft(key, text);
 	};
 	$effect(() => {
 		const key = state.key();
@@ -35,7 +35,7 @@ export function useComposerDraft(state: DraftState) {
 	});
 	$effect(() => {
 		const text = state.value();
-		typedAt = chatDraftClears();
+		typedAt = draftStamp();
 		const key = untrack(() => state.key());
 		if (key === undefined) return;
 		clearTimeout(saveTimer);

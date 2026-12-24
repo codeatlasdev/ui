@@ -47,7 +47,7 @@ export function imageSrcset(
  * value is dropped) and an image URL (`data:`, `blob:`, `http(s):`, or a path) covers the box.
  */
 export function placeholderBackground(placeholder: string): string | undefined {
-	if (!/^(data:|blob:|https?:|\/|\.{1,2}\/)/.test(placeholder))
+	if (!/^(data:|blob:|https?:|\.{0,2}\/)/.test(placeholder))
 		return safeColor(placeholder, "Image placeholder");
 	return `url("${placeholder.replace(/["\\\n\r\f]/g, (c) => encodeURIComponent(c))}") center / cover no-repeat`;
 }

@@ -122,7 +122,7 @@
 {:else if href}
   <a
     {...rest}
-    href={linkUrl(href, 'ConversationItem')}
+    href={linkUrl(href)}
     class={['ca-conversation', className, { 'ca-conversation--unread': hasUnread, 'ca-conversation--active': active }]}
     aria-current={active ? 'true' : undefined}
     aria-disabled={disabled || undefined}
