@@ -12,7 +12,7 @@
     stages: C[];
     /** The id of the stage the card being moved is in. */
     current?: string;
-    count: (stage: C) => number;
+    count: (stage: C) => string;
     /** Why the card being moved cannot go to a stage. */
     why?: (stage: C) => string | undefined;
     onpick: (stage: C) => void;

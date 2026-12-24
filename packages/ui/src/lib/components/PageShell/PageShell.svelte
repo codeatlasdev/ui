@@ -30,7 +30,7 @@
     scroll?: boolean;
     title?: string;
     /**
-     * A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and
+     * A count after the title ("Deals, 128"); a number is written in the app's locale. The number is part of the heading's accessible name (and
      * so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice.
      */
     count?: number | string;

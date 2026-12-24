@@ -395,6 +395,7 @@ const SAMPLES: [string, string][] = [
 	["v5-datepicker-time-value", '<DatePicker label="At" granularity="minute" />'],
 	["v5-number-locale-parse", '<NumberField locale="pt-BR" />'],
 	["v5-table-cell-numbers", "<SpreadsheetGrid {rows} />"],
+	["v5-counts-in-locale", "<PageShell count={12873}>"],
 	["v5-kanban-height", "<Kanban {columns} />"],
 	["v5-choice-controls-lighter", "<Switch bind:checked />"],
 	["v5-checkbox-group-rows", "<CheckboxGroup {options} />"],

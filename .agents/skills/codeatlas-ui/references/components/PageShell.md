@@ -19,7 +19,7 @@ The installed package outranks this file: `get_component("PageShell")` (MCP) ans
 | `maxActions?` | `number` |  | Most actions kept beside the primary one (one on a phone); the rest move into More. Unset: actions fold only when one is `data-priority="primary"` and only what does not fit. |
 | `scroll?` | `boolean` | `true` | `false`: the page does not scroll itself (the window or an outer shell does): no nested scroller, no tab stop, and the bottom clears `--ca-shell-inset-bottom`. |
 | `title?` | `string` |  |  |
-| `count?` | `number \| string` |  | A count after the title ("Deals, 128"). The number is part of the heading's accessible name (and so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice. |
+| `count?` | `number \| string` |  | A count after the title ("Deals, 128"); a number is written in the app's locale. The number is part of the heading's accessible name (and so of the region's), through its `aria-label` (it starts with the visible title); the visible badge is not announced twice. |
 | `titleMenuLabel?` | `string` |  | Accessible name of the `titleMenu` chevron. Default: "{title} options" (localized). |
 | `display?` | `boolean` | `false` | Display text role for the title: `--ca-display-tracking`, `--ca-display-leading` and the fluid `--ca-font-size-display-3`. |
 | `description?` | `string` |  |  |

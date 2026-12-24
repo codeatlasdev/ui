@@ -9,7 +9,7 @@
   let { board, columns, count, label }: {
     board?: HTMLElement;
     columns: C[];
-    count: (column: C) => number;
+    count: (column: C) => string;
     label: string;
   } = $props();
 

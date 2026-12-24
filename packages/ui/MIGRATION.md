@@ -292,6 +292,14 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: Editable cells read numbers with the locale's separators (`1.500` is 1500 in pt-BR, was 1.5) and copy them with its decimal mark (#2803).
 
+### `v5-counts-in-locale`
+
+- **Before** (behavior): <Kanban> totals and limits, <PageShell count={number}>
+- **After**: pass count as a string to keep it as written; update a test that read an ungrouped number
+- **Since**: 5.3.0
+- **migrate**: no
+- **Why / notes**: Counts of 1,000 and more are written with the app's locale separators, as `Chip` and `Tabs` write them (#2617).
+
 ### `v5-kanban-height`
 
 - **Before** (behavior): <Kanban> with no sized parent
