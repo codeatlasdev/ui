@@ -145,7 +145,7 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 ## Boundary
 
-`.ca-boundary` `.ca-boundary__cards` `.ca-boundary__list` `.ca-boundary__loading` `.ca-boundary__record-row`
+`.ca-boundary` `.ca-boundary__cards` `.ca-boundary__list` `.ca-boundary__loading` `.ca-boundary__record-row` `.ca-boundary__stale`
 
 `.ca-boundary` (#1590) is the region of a `createResource`: `data-state` is `loading`, `ready`, `empty`, `error` or `idle` and `aria-busy` is set while a load runs. `.ca-boundary__loading` holds the skeleton from the first frame and is `visibility: hidden` until `delay` (`data-shown`). Scoped variables read from any ancestor, with these fallbacks: `--ca-boundary-row` (`3rem`, height of a list or record row), `--ca-boundary-gap` (`--ca-space-2`), `--ca-boundary-card` (`10rem`); give the content the same variables so the swap shifts nothing.
 
@@ -734,7 +734,7 @@ The list is a container (`ca-editable-list`): the tag hides under 480px of its o
 
 ## FeedList
 
-`.ca-feed-list` `.ca-feed-list__empty` `.ca-feed-list__end` `.ca-feed-list__frame` `.ca-feed-list__item` `.ca-feed-list__pill` `.ca-feed-list__scroller`
+`.ca-feed-list` `.ca-feed-list__empty` `.ca-feed-list__end` `.ca-feed-list__more` `.ca-feed-list__frame` `.ca-feed-list__item` `.ca-feed-list__pill` `.ca-feed-list__scroller`
 
 Scoped variable: `--ca-feed-list-h` (height of the scrolling area, set by the `height` prop). The scrolling element is `role="feed"`; each `.ca-feed-list__item` is an `<article>`. With `selectable` it is `role="listbox"` and each item a `role="option"` with `aria-selected`; the active row carries `data-highlighted`. `data-frame="none"` (`frame={false}`) on the scroller drops its border.
 
@@ -1075,6 +1075,12 @@ Tokens: `--ca-sel-max-height` (the list scrolls past it, default `280px`).
 
 `.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
 
+## SaveBar
+
+`.ca-save-bar` `.ca-save-bar__actions` `.ca-save-bar__body` `.ca-save-bar__error` `.ca-save-bar__kbd` `.ca-save-bar__label` `.ca-save-bar__text`
+
+A `StickyActions` (it carries `.ca-sticky-actions` too) that stays stuck on a desktop layout. `--ca-save-bar-text-min` (`10rem`) is the width the message keeps before the buttons wrap under it.
+
 ## Sheet
 
 `.ca-layer-close` `.ca-overlay` `.ca-sheet` `.ca-sheet-fade-in` `.ca-sheet-fade-out` `.ca-sheet-in` `.ca-sheet-out` `.ca-sheet__body` `.ca-sheet__close` `.ca-sheet__description` `.ca-sheet__footer` `.ca-sheet__grab` `.ca-sheet__grab--active` `.ca-sheet__handle` `.ca-sheet__header` `.ca-sheet__meta` `.ca-sheet__overlay` `.ca-sheet__title`
@@ -1392,7 +1398,7 @@ Segments take their colour from `--ca-seg-color` (the chart palette per label, o
 
 ## VirtualList
 
-`.ca-virtual-list` `.ca-virtual-list__empty` `.ca-virtual-list__head` `.ca-virtual-list__item` `.ca-virtual-list__list` `.ca-virtual-list__loading` `.ca-virtual-list__older` `.ca-virtual-list__pin` `.ca-virtual-list__scroller` `.ca-virtual-list__sticky` `.ca-virtual-list--bordered`
+`.ca-virtual-list` `.ca-virtual-list__empty` `.ca-virtual-list__head` `.ca-virtual-list__item` `.ca-virtual-list__list` `.ca-virtual-list__loading` `.ca-virtual-list__older` `.ca-virtual-list__failed` `.ca-virtual-list__pin` `.ca-virtual-list__scroller` `.ca-virtual-list__sticky` `.ca-virtual-list--bordered`
 
 `variant="plain"`: `.ca-virtual-list__list` and `.ca-virtual-list__item` are `<div>`s instead of `<ul>`/`<li>`; the `header` snippet renders inside `.ca-virtual-list__head` (above the "load older" button when both show), the `footer` snippet after the list, inside the scroller.
 

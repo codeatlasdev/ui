@@ -5,6 +5,8 @@
   import { feedList } from '../../i18n/groups/feedList.js';
   import { announce } from '../../utils/announce.js';
   import { scrollFocusable } from '../../actions/scroll-focusable.js';
+  import { pageGate } from '../../utils/page-gate.svelte.js';
+  import FeedListFoot from './FeedListFoot.svelte';
   import NewItemsPill from '../NewItemsPill/NewItemsPill.svelte';
   import Spinner from '../Spinner/Spinner.svelte';
   import './feed-list.css';
@@ -17,18 +19,12 @@
   /**
    * FeedList: a newest-first feed (`role="feed"`) that never moves under the reader.
    *
-   * - Items that arrive while the reader is scrolled away from the top wait in a buffer. Nothing shifts; a
-   *   `NewItemsPill` counts them, and pressing it inserts them and scrolls to the top. At the top (or with
-   *   `buffer={false}`) they are inserted at once. Scrolling back to the top lets the buffer in.
-   * - Each item is an `<article>` with `aria-posinset` and `aria-setsize` (`total`, else the loaded count, `-1`
-   *   while `hasMore`). A batch of arrivals is announced once, politely.
-   * - The next page is requested only when the end of the feed reaches the viewport (`onloadmore`), never while
-   *   `loadingMore`.
-   * - `selectable`: a selection control (a conversation list) instead of a feed: `role="listbox"` of `option`s, the
-   *   arrows, Home and End move the active row (`aria-activedescendant`), Enter or a click selects it
-   *   (`bind:selected`, `onselect`). The active row follows its item when arrivals are let in above it.
-   * - `scroll="page"`: no scroller or frame of its own, the feed grows with the page. The end is watched against
-   *   what scrolls the page, and "away from the top" means its top passed under `--ca-sticky-top`.
+   * - Items that arrive while the reader is away from the top wait behind a `NewItemsPill` (`buffer`).
+   * - Each item is an `<article>` with `aria-posinset` / `aria-setsize`; arrivals are announced once per batch.
+   * - `onloadmore` runs when the end comes into view, once per page: a call that brings nothing new is not repeated
+   *   until the reader comes back to the end or presses "Load more"; `loadError` (or a rejected promise) stops it
+   *   until "Retry".
+   * - `selectable`: a `listbox` to pick one item from. `scroll="page"`: the feed grows with the page.
    *
    *   <FeedList items={posts} getKey={(p) => p.id} label="Team feed" hasMore={next} onloadmore={fetchMore}>
    *     {#snippet item(post)}<PostCard {post} />{/snippet}
@@ -49,8 +45,10 @@
     hasMore?: boolean;
     /** A page is loading: shows a spinner and holds `onloadmore`. */
     loadingMore?: boolean;
-    /** The end of the feed is in view and `hasMore`: fetch the next page. */
-    onloadmore?: () => void;
+    /** The end of the feed is in view and `hasMore`: fetch the next page. A returned promise that rejects counts as `loadError`. */
+    onloadmore?: () => void | Promise<unknown>;
+    /** The last page failed: while set the list does not call `onloadmore` by itself and offers "Retry". */
+    loadError?: unknown;
     /** Hold arrivals while the reader is away from the top. `false` inserts them at once. @default true */
     buffer?: boolean;
     /**
@@ -86,6 +84,7 @@
     hasMore = false,
     loadingMore = false,
     onloadmore,
+    loadError,
     buffer = true,
     scroll = 'list',
     rootMargin = '0px',
@@ -129,9 +128,10 @@
     },
   });
 
-  function onscroll() {
-    if (scroller) atTop = !away(scroller, page);
-  }
+  const edge = () => (items.length ? getKey(items[items.length - 1]) : undefined);
+  const next = pageGate('FeedList', () => ({ edge: edge(), hasMore, loadingMore, loadError, onloadmore }));
+
+  const onscroll = () => void (scroller && (atTop = !away(scroller, page)));
 
   function toTop() {
     arrivals.release();
@@ -141,19 +141,17 @@
     if (scroller) toStart(scroller, page);
   }
 
-  // Back at the top (or buffering turned off): let the buffer in.
+  // Back at the top, or buffering off: the buffer comes in.
   $effect(() => {
     if (atTop || !buffer) untrack(arrivals.release);
   });
 
-  // The end of the feed in view asks for the next page; re-armed whenever what could change the answer does, so a
-  // page that leaves the end still in view asks again.
+  // The end in view asks for the next page (`pageGate`); watched again whenever the answer could change.
   $effect(() => {
-    void [shown.length, hasMore, loadingMore];
+    void [shown.length, hasMore, loadingMore, next.pending];
+    if (!hasMore) next.auto();
     if (!scroller || !sentinel || !hasMore) return;
-    return watchEnd(scroller, sentinel, page, rootMargin, () => {
-      if (!loadingMore) onloadmore?.();
-    });
+    return watchEnd(scroller, sentinel, page, rootMargin, next.auto, next.rearm);
   });
 </script>
 
@@ -167,7 +165,7 @@
       data-frame={frame && !page ? undefined : 'none'}
       role={selectable ? 'listbox' : 'feed'}
       aria-label={label}
-      aria-busy={loadingMore}
+      aria-busy={loadingMore || next.pending}
       {onscroll}
       {...selectable ? select.box() : {}}
       {@attach (node) => (selectable ? undefined : scrollFocusable()(node))}
@@ -198,9 +196,10 @@
         </div>
       {/if}
       <div bind:this={sentinel} class="ca-feed-list__end" aria-hidden="true">
-        {#if loadingMore}<Spinner size={20} role="presentation" aria-hidden="true" />{/if}
+        {#if loadingMore || next.pending}<Spinner size={20} role="presentation" aria-hidden="true" />{/if}
       </div>
     </div>
     <NewItemsPill class="ca-feed-list__pill" count={arrivals.held.size} onclick={toTop} />
+    {#if next.failed || next.stalled}<FeedListFoot failed={next.failed} onload={next.load} />{/if}
   </div>
 </div>

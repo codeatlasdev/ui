@@ -85,3 +85,7 @@ Pass the query behind the rows as `query` to get placeholder rows, a busy bar an
 - <span id="scrolling-keyboard-loading-and-empty-states" />[Phones, loading and empty](/docs/display/data-table-states/): cards, pinned columns, density.
 - <span id="matching-a-design" /><span id="styling-columns-and-rows" />[Styling](/docs/display/data-table-styling/): variables and classes.
 - <span id="building-blocks" /><span id="datatabletoolbar-props" /><span id="datatablepagination-props" /><span id="datatablecolumnheader-props" /><span id="datatablecolumnresize-props" /><span id="datatablecolumntoggle-props" /><span id="datatablefacetedfilter-props" />[Your own table](/docs/display/data-table-parts/): toolbar, pagination and filters as parts.
+
+## A page past the end
+
+When rows are deleted or filtered away, or a link names a page that no longer exists, the table moves to the last page. A server table does this only with `total` set and no load in flight: it calls `onPaginationChange(page, { replace: true })`, and `useTableState` replaces the history entry.

@@ -47,9 +47,10 @@ export const NEEDS: readonly { need: string; use: readonly string[] }[] = [
 	{ need: "Rows that arrive over time", use: ["LiveList", "VirtualList"] },
 	{ need: "A file upload", use: ["FileUpload"] },
 	{
-		need: "A full-screen view on a phone, a sticky save bar",
+		need: "A full-screen view on a phone, a sticky action bar",
 		use: ["MobilePane", "StickyActions"],
 	},
+	{ need: "An unsaved changes bar with save and discard", use: ["SaveBar"] },
 	{ need: "Sign in, sign up, reset", use: ["AuthLayout", "AuthCard"] },
 	{ need: "Leave with unsaved changes", use: ["UnsavedGuard", "DirtyGuardDialog"] },
 	{ need: "A command palette, a search field", use: ["CommandPalette", "SearchField"] },

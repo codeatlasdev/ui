@@ -25,7 +25,9 @@ import StatesSrc from "~/demos/inputs/number-field/States.svelte?raw";
 <NumberField label="Quantity" bind:value={qty} min={0} max={99} />
 ```
 
-The plus and minus buttons stop at `min` and `max`. Typing a value does not clamp it, so validate on your side if a typed value can leave the range.
+The plus and minus buttons stop at `min` and `max`, and a typed value outside them is clamped when the field is left. Holding a button repeats after 400 ms; `onsave` runs once, after the release. Shift with a button or an arrow, and Page Up / Page Down, step by `largeStep`.
+
+With `locale` the text is read with that locale's marks: `1.234,56` is 1234.56 in `pt-BR`, typed or pasted. Text that is not one number stays on screen with an error, and `value` is `null` (with `nullable={false}`, the number before the edit), never a shorter prefix of the text.
 
 Spacing, label and hint typography and the typed text come from the shared field tokens (`--ca-field-gap`, `--ca-field-label-leading`, `--ca-field-label-tracking`, `--ca-field-hint-leading`, `--ca-field-hint-tracking`, `--ca-input-letter-spacing`, `--ca-input-line-height`); `--ca-nf-*` (and `components.numberField`) set this component only and win. See [Field tokens](/docs/getting-started/component-tokens/#field-tokens).
 
@@ -54,6 +56,7 @@ A `suffix` snippet renders a companion control, typically a unit `Select`, insid
   { name: "min", type: "number", description: "Minimum value. The decrement button disables at this value." },
   { name: "max", type: "number", description: "Maximum value. The increment button disables at this value." },
   { name: "step", type: "number", default: "1", description: "Increment applied by the plus and minus buttons." },
+  { name: "largeStep", type: "number", default: "step * 10", description: "The step of Shift with a button or arrow, and of Page Up / Page Down." },
   { name: "label", type: "string", description: "Label text." },
   { name: "hideLabel", type: "boolean", default: "false", description: "Renders the label with `.ca-sr-only`: read by screen readers, not shown. For a field in a toolbar, table or grid that already shows its name." },
   { name: "width", type: "'full' | 'auto' | 'fit' | string", default: "'full'", description: "`auto` and `fit` size to the content, a CSS length sets the width (`--ca-field-width`). A `Toolbar` sets `auto` for every field inside." },

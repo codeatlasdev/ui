@@ -1,9 +1,9 @@
 {
-	"summary": "A scrolling shop form whose Cancel and Save bar only appears once a field differs from what is saved.",
-	"use": "Edit forms that reveal a save bar only after the user changes something.",
+	"summary": "A shop form whose save bar appears once a field changes.",
+	"use": "Forms saved as a whole.",
 	"spec": [
-		"`const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(SAVED))`",
-		"`<StickyActions show={dirty}>` holds a ghost Cancel that restores `SAVED` and `<Button variant=\"filled\">Save</Button>`",
+		"`const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(saved))`",
+		"`<SaveBar {dirty}` with `onsave` and `ondiscard`",
 		"Three `TextField`s: Shop name, Contact email, Street",
 		"Scroller uses `max-height: var(--scroller-max-height)` (240px) and `overflow-y: auto`"
 	],
@@ -21,7 +21,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["StickyActions", "Button", "TextField", "Stack"],
+		"components": ["SaveBar", "TextField", "Stack"],
 		"aliases": ["unsaved changes", "save bar", "floating footer"],
 		"related": ["189", "173", "174"],
 		"a11y": {

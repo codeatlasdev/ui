@@ -15,6 +15,7 @@
   import { devWarn } from '../../utils/dev-warn.js';
   import type { Resource } from '../../resource/resource.svelte.js';
   import BoundarySkeleton from './BoundarySkeleton.svelte';
+  import BoundaryStale from './BoundaryStale.svelte';
   import './boundary.css';
   import { boundarySource, type BoundaryQuery } from './boundary-source.js';
   import EmptyState from '../EmptyState/EmptyState.svelte';
@@ -108,6 +109,9 @@
   );
   const busy = $derived(phase === 'loading');
 
+  // A failed refresh keeps the data: a quiet line says how old it is.
+  const stale = $derived(source.stale && (view === 'ready' || view === 'empty'));
+
   // Entering `empty` (and a custom `error`, whose snippet may not speak) is spoken once. The default
   // QueryError announces itself.
   $effect(() => {
@@ -149,4 +153,5 @@
   {:else if view === 'ready'}
     {@render children(source.data as T)}
   {/if}
+  {#if stale}<BoundaryStale since={source.updatedAt} onretry={retry} />{/if}
 </div>

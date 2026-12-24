@@ -32,6 +32,12 @@
       align-items: center;
       justify-content: center;
       block-size: calc(var(--ca-touch-target) + var(--ca-space-2) * 2);
+      gap: var(--ca-space-2);
+    }
+
+    .ca-virtual-list__failed {
+      font-size: var(--ca-font-size-caption);
+      color: var(--ca-text-secondary);
     }
 
     .ca-virtual-list__older {

@@ -1,8 +1,5 @@
 // ─── @codeatlasdev/ui — barrel export ────────────────────────────────────────
 // CSS — import ONCE in your root layout: '@codeatlasdev/ui/styles/global.css' (materials, themes, utilities).
-// WHICH LAYOUT: AppList → list/CRUD fullscreen (table + pagination); AppForm → create/edit form; AppSettings → side nav;
-// PageShell → dashboard, reports, free content; PageFrame → map-first apps (a panel over a live map or canvas).
-// WHICH LAYOUT TO USE:
 //   AppList → list/CRUD fullscreen (table + pagination footer); AppForm → create/edit form (sticky footer)
 //   AppSettings → settings with side nav; PageShell → dashboard, reports, free content (normal scroll); PageFrame → map-first apps (a panel over a map)
 export { default as Accordion } from "./components/Accordion/Accordion.svelte";
@@ -411,6 +408,7 @@ export { default as Stack } from "./components/Stack/Stack.svelte";
 export { default as Stat } from "./components/Stat/Stat.svelte";
 export { default as StatusChip } from "./components/StatusChip/StatusChip.svelte";
 export { default as Stepper, type StepItem } from "./components/Stepper/Stepper.svelte";
+export { default as SaveBar } from "./components/SaveBar/SaveBar.svelte";
 export { default as StickyActions } from "./components/StickyActions/StickyActions.svelte";
 export { default as StrikeThrough } from "./components/StrikeThrough/StrikeThrough.svelte";
 export { default as Surface } from "./components/Surface/Surface.svelte";
@@ -568,6 +566,7 @@ export type {
 export {
 	cn,
 	copyToClipboard,
+	errorMessage,
 	debounce,
 	downloadFile,
 	focusField,

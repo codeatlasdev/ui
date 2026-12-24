@@ -11,6 +11,7 @@
     nextCell,
     parseTsv,
     parseValue,
+    writeValue,
     toTsv,
     type Bounds,
     type Edit,
@@ -66,8 +67,7 @@
   const tm = $derived(tableMessages(locale()));
   const uid = $props.id();
 
-  /** Rows a PageUp or PageDown moves. */
-  const PAGE = 10;
+  const PAGE = 10; // Rows a PageUp or PageDown moves.
 
   let active = $state<Pos>({ row: 0, col: 0 });
   let anchor = $state<Pos>({ row: 0, col: 0 });
@@ -78,7 +78,7 @@
   const sel = $derived(boundsOf(anchor, active));
   const inSel = (r: number, c: number) => r >= sel.r0 && r <= sel.r1 && c >= sel.c0 && c <= sel.c1;
   const editable = (c: number) => !readonly && !columns[c]?.readonly;
-  const raw = (r: number, c: number): string => String(rows[r]?.[columns[c].id] ?? '');
+  const raw = (r: number, c: number): string => writeValue(rows[r]?.[columns[c].id], locale());
   const shown = (r: number, c: number): string => {
     const col = columns[c];
     const v = rows[r]?.[col.id] ?? null;
@@ -156,7 +156,7 @@
   /** Saves the open edit. `move` is where the active cell goes next; false when the value was refused. */
   function commit(move?: Pos): boolean {
     if (!editing) return true;
-    const parsed = parseValue(editing.draft, columns[active.col].type ?? 'text');
+    const parsed = parseValue(editing.draft, columns[active.col].type ?? 'text', locale());
     if (!parsed.ok) {
       editing.error = tm.numberRequired;
       return false;
@@ -176,7 +176,7 @@
   /** Enter on the last row saves and adds the next one. */
   function enterNewRow() {
     const { row, col } = active;
-    const parsed = parseValue(editing!.draft, columns[col].type ?? 'text');
+    const parsed = parseValue(editing!.draft, columns[col].type ?? 'text', locale());
     if (!commit()) return;
     const next = parsed.ok ? shape.setRow(table(), row, { [columns[col].id]: parsed.value }) : table();
     void reshape('add-row', shape.addRow(next), `[data-cell="${row + 1}:${col}"]`);
@@ -287,9 +287,9 @@
     e.preventDefault();
     const matrix = parseTsv(text);
     if (!matrix.length) return;
-    const plan = planPaste(specs(), rows.length, sel, matrix);
+    const plan = planPaste(specs(), rows.length, sel, matrix, locale());
     const n = emit(plan.edits);
-    const grown = shape.grow(table(), plan.edits, plan.overflow, { rows: growRows, columns: growCols });
+    const grown = shape.grow(table(), plan.edits, plan.overflow, { rows: growRows, columns: growCols, locale: locale() });
     if (grown.left.length) onpasteoverflow?.(grown.left);
     if (grown.grew) void reshape('paste', grown);
     announce(tm.pasted(n + plan.overflow.length - grown.left.length - grown.skipped, plan.skipped + grown.skipped, grown.left.length));

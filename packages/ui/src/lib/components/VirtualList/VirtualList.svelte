@@ -27,6 +27,8 @@
   import { onDestroy, tick, untrack } from 'svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { virtualList } from '../../i18n/groups/virtualList.js';
+  import { pageLoad } from '../../i18n/groups/pageLoad.js';
+  import { pageGate } from '../../utils/page-gate.svelte.js';
   import { announce } from '../../utils/announce.js';
   import { observedBlockSize } from '../../utils/observed-size.js';
   import { alignTop, indexAt, layoutOffsets, pinnedGroup } from './geometry.js';
@@ -36,6 +38,7 @@
   import { ms } from '../../motion/time.js';
   import { reducedMotion } from '../../stores/reduced-motion.svelte.js';
   const t = useMessages(virtualList);
+  const ts = useMessages(pageLoad);
 
   /**
    * VirtualList: a windowed list for long histories, with infinite "load older" at the TOP.
@@ -51,10 +54,8 @@
    *   carries `aria-setsize` / `aria-posinset`. Appended rows are announced politely as one
    *   batched count, never per row; prepended history is silent.
    *
-   * Usage:
-   *   <VirtualList items={messages} getKey={(m) => m.id} label="Messages" {hasMore} {loadingMore} onloadmore={loadOlder}>
-   *     {#snippet item(m)}<Bubble {...m} />{/snippet}
-   *   </VirtualList>
+   * - A page that brings nothing new is not asked for again until the reader comes back to the top or presses the
+   *   button; `loadError` (or a rejected promise from `onloadmore`) stops it until "Retry".
    *
    * `variant="plain"`: the same engine for any long list (a log, a diff, a file tree, search results): rows are
    * `<div>`s, no list semantics and no announcements (the app gives its own roles), `label` optional, `follow` off by
@@ -114,8 +115,10 @@
     loadingMore?: boolean;
     /** Distance from the top, in px, that triggers `onloadmore`. */
     loadThreshold?: number;
-    /** Fetch older rows. */
-    onloadmore?: () => void | Promise<void>;
+    /** Fetch older rows. A returned promise that rejects counts as `loadError`. */
+    onloadmore?: () => void | Promise<unknown>;
+    /** The last page failed: while set the list does not call `onloadmore` by itself and offers "Retry". */
+    loadError?: unknown;
     /** Shown while there are no rows. */
     empty?: Snippet;
     /**
@@ -161,6 +164,7 @@
     loadingMore = false,
     loadThreshold = 120,
     onloadmore,
+    loadError,
     empty,
     separated,
     separator,
@@ -393,17 +397,18 @@
     scheduleReport();
   }
 
-  function maybeLoad() {
-    if (!scroller || !hasMore || loadingMore || !onloadmore) return;
-    if (scroller.scrollTop <= loadThreshold) requestMore();
-  }
+  const older = pageGate('VirtualList', () => ({
+    edge: items.length ? getKey(items[0], 0) : undefined, hasMore, loadingMore, loadError, onloadmore,
+  }));
+  const busy = $derived(loadingMore || older.pending);
+  $effect(() => {
+    if (older.failed) announce(ts().pageLoad.failed);
+  });
 
-  /** One call per page: re-armed when `loadingMore` ends or the items change. */
-  let requested = false;
-  function requestMore() {
-    if (requested || !onloadmore) return;
-    requested = true;
-    void onloadmore();
+  function maybeLoad() {
+    if (!scroller) return;
+    if (scroller.scrollTop <= loadThreshold) older.auto();
+    else older.rearm();
   }
 
   /** Pin to the tail, unless the user has scrolled away since the pin was queued. */
@@ -627,21 +632,13 @@
     });
   });
 
-  // A page finished (loadingMore ended, or rows arrived): re-arm, and ask again if the user is
-  // still at the top. Skipped on mount so nothing loads before the user gets near the top.
-  let rearmed = false;
+  // A page finished or rows arrived: ask for the next if the reader is still at the top. Skipped on mount so
+  // nothing loads before the user gets near the top.
+  let mounted = false;
   $effect(() => {
-    const busy = loadingMore;
-    items.length;
-    if (busy) return;
-    untrack(() => {
-      requested = false;
-      if (!rearmed) {
-        rearmed = true;
-        return;
-      }
-      requestAnimationFrame(() => maybeLoad());
-    });
+    void [busy, items.length];
+    if (mounted && !busy) requestAnimationFrame(maybeLoad);
+    mounted = true;
   });
 
   // Keep the pinned tail pinned when a measured size changes at the bottom, or the viewport resizes.
@@ -662,11 +659,6 @@
     keys.length;
     untrack(scheduleReport);
   });
-
-  function loadOlder() {
-    requested = false;
-    requestMore();
-  }
 
   onDestroy(() => {
     clearTimeout(timer);
@@ -695,17 +687,18 @@
       <div class="ca-virtual-list__head" {@attach measureHead}>
         {@render header?.()}
         {#if hasMore || loadingMore}
-        <!-- One node for both states (#1067): the threshold starts a load while a pointer or a test is on its way
+        {#if older.failed}<span class="ca-virtual-list__failed">{ts().pageLoad.failed}</span>{/if}
+        <!-- One node for every state (#1067): the threshold starts a load while a pointer or a test is on its way
              here, and swapping the button for a text detached the click target and dropped focus. `aria-disabled`,
              not `disabled`: a disabled button loses focus. -->
         <button
           type="button"
-          class={['ca-virtual-list__older', { 'ca-virtual-list__loading': loadingMore }]}
-          aria-busy={loadingMore ? 'true' : undefined}
-          aria-disabled={loadingMore ? 'true' : undefined}
-          onclick={() => { if (!loadingMore) loadOlder(); }}
+          class={['ca-virtual-list__older', { 'ca-virtual-list__loading': busy }]}
+          aria-busy={busy ? 'true' : undefined}
+          aria-disabled={busy ? 'true' : undefined}
+          onclick={older.load}
         >
-          {loadingMore ? t().virtualList.loadingOlder : t().virtualList.loadOlder}
+          {busy ? t().virtualList.loadingOlder : older.failed ? ts().pageLoad.retry : t().virtualList.loadOlder}
         </button>
         {/if}
       </div>

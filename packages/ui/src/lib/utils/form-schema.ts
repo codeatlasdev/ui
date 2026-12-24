@@ -1,54 +1,76 @@
 // What `useForm` accepts as a `schema`, and how each kind is asked for its errors (split from use-form.svelte.ts).
 
-// Generic schema duck-type — works with Zod, Valibot, or a plain object.
+type Key = PropertyKey | { key: PropertyKey };
+
+interface Issue {
+	message: string;
+	path?: readonly Key[];
+}
+
+/** A Standard Schema (standardschema.dev): Zod 3.24+, Valibot 1, ArkType. */
+interface StandardSchema {
+	"~standard": { validate(value: unknown): unknown };
+}
+
+/** An older Zod. */
+interface SafeParseSchema {
+	safeParse(data: unknown): { success: boolean; error?: { issues: readonly Issue[] } };
+}
+
 export type ValidationSchema<K extends string> =
-	| {
-			parse?: (data: Record<K, string>) => unknown;
-			safeParse?: (data: Record<K, string>) => {
-				success: boolean;
-				error?: { flatten?: () => { fieldErrors: Partial<Record<K, string[]>> } };
-			};
-			_run?: (
-				data: Record<K, string>,
-				config: unknown
-			) => {
-				output: unknown;
-				issues?: Array<{ path: (string | number)[]; message: string }>;
-			};
-	  }
+	| StandardSchema
+	| SafeParseSchema
 	| ((data: Record<K, string>) => Partial<Record<K, string>>);
+
+export interface SchemaErrors<K extends string> {
+	fields: Partial<Record<K, string>>;
+	/** The first issue that belongs to no field: a refinement without a path, or a key the form has no field for. */
+	form?: string;
+}
+
+/** The issues of a schema object; it throws rather than validate nothing (#2844). */
+function issuesOf(schema: object, data: unknown): readonly Issue[] {
+	if ("~standard" in schema) {
+		const result = (schema as StandardSchema)["~standard"].validate(data) as {
+			issues?: readonly Issue[];
+			then?: unknown;
+		};
+		if (typeof result.then === "function") {
+			// The answer is dropped; its rejection must not surface as unhandled.
+			void (result as unknown as Promise<unknown>).catch(() => {});
+			throw new Error("useForm: the schema is async, which `validate()` cannot wait for.");
+		}
+		return result.issues ?? [];
+	}
+	if ("safeParse" in schema) {
+		const result = (schema as SafeParseSchema).safeParse(data);
+		return result.success ? [] : (result.error?.issues ?? [{ message: "Invalid" }]);
+	}
+	throw new Error(
+		"useForm: unknown schema. Pass a function, or a Standard Schema (Zod 3.24+, Valibot 1, ArkType)."
+	);
+}
 
 export function runSchema<K extends string>(
 	schema: ValidationSchema<K>,
-	data: Record<K, string>
-): Partial<Record<K, string>> {
-	if (typeof schema === "function") return schema(data);
-
-	// Zod safeParse
-	if ("safeParse" in schema && schema.safeParse) {
-		const result = schema.safeParse(data);
-		if (result.success) return {};
-		const flat = result.error?.flatten?.();
-		const errs: Partial<Record<K, string>> = {};
-		if (flat) {
-			for (const [k, v] of Object.entries(flat.fieldErrors)) {
-				errs[k as K] = (v as string[])[0];
-			}
-		}
-		return errs;
+	data: Record<string, unknown>,
+	names: object
+): SchemaErrors<K> {
+	// ArkType's schemas are functions too: the standard property wins.
+	const issues =
+		typeof schema === "function" && !("~standard" in schema)
+			? Object.entries(schema(data as Record<K, string>)).map(([k, message]) => ({
+					message: message as string | undefined,
+					path: [k],
+				}))
+			: issuesOf(schema, data);
+	const found: SchemaErrors<K> = { fields: {} };
+	for (const { message, path } of issues) {
+		if (!message) continue;
+		const head = path?.[0];
+		const key = typeof head === "object" ? head.key : head;
+		if (key !== undefined && Object.hasOwn(names, key)) found.fields[key as K] ??= message;
+		else found.form ??= message;
 	}
-
-	// Valibot _run
-	if ("_run" in schema && schema._run) {
-		const result = schema._run(data, {});
-		if (!result.issues?.length) return {};
-		const errs: Partial<Record<K, string>> = {};
-		for (const issue of result.issues) {
-			const key = String(issue.path?.[0]) as K;
-			if (key && !errs[key]) errs[key] = issue.message;
-		}
-		return errs;
-	}
-
-	return {};
+	return found;
 }

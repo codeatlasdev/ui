@@ -590,12 +590,10 @@
       const c = getColumn();
       if (!c.hasMore || c.loading || c.loadingMore) return;
       const left = node.scrollHeight - node.scrollTop - node.clientHeight;
-      // One request per page: wait until the item count changes before asking again.
+      // One request per page: again when the item count changes, or after leaving the end and coming back.
       const n = itemsIn(c).length;
-      if (left <= nearEnd && asked !== n) {
-        asked = n;
-        onloadmore?.(c.id);
-      }
+      if (left > nearEnd) asked = -1;
+      else if (asked !== n) onloadmore?.((asked = n, c.id));
     };
     node.addEventListener('scroll', check, { passive: true });
     return () => node.removeEventListener('scroll', check);

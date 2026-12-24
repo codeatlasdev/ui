@@ -1,0 +1,39 @@
+---
+title: SaveBar
+description: The unsaved changes bar of a form that saves the whole record, with save, discard and Ctrl/⌘+S.
+keywords: ["unsaved changes bar", "save bar", "discard changes"]
+group: Layout
+order: 11
+---
+import Demo from "~/components/docs/Demo.astro";
+import Props from "~/components/docs/Props.astro";
+import Dirty from "~/demos/layout/sticky-actions/Dirty.svelte";
+import DirtySrc from "~/demos/layout/sticky-actions/Dirty.svelte?raw";
+
+<Demo title="Settings form" description="Change a field: the bar appears. Ctrl+S or ⌘S saves it." src={DirtySrc}><Dirty client:visible /></Demo>
+
+## Usage
+
+```svelte
+<script>
+  import { SaveBar } from "@codeatlasdev/ui";
+  import { UnsavedGuard } from "@codeatlasdev/ui/kit";
+</script>
+
+<!-- last inside what scrolls -->
+<SaveBar {dirty} {saving} {error} onsave={save} ondiscard={reset} />
+<UnsavedGuard when={dirty} />
+```
+
+The bar is there only while `dirty`, sticks to the bottom at every width (above a `BottomNav` and the virtual keyboard) and takes its own room, so it never ends up over the last field. `saving` holds both buttons; `error` is announced. When it leaves with the focus inside, the focus returns to where it was. It saves and discards only: warn before leaving with [`UnsavedGuard`](/docs/inputs/editable-section/), and for saving as the person types use `onsave` on the fields.
+
+<Props rows={[
+  { name: "dirty", type: "boolean", description: "There are unsaved edits: the bar shows." },
+  { name: "saving", type: "boolean", default: "false", description: "A save is in flight: both buttons wait." },
+  { name: "error", type: "string", description: "Why the last save failed." },
+  { name: "onsave", type: "() => void", description: "Save button and Ctrl/⌘+S." },
+  { name: "ondiscard", type: "() => void", description: "Without it there is no Discard button." },
+  { name: "label", type: "string", default: "'Unsaved changes'", description: "What the bar says." },
+  { name: "shortcut", type: "boolean", default: "true", description: "Ctrl/⌘+S saves while dirty, instead of the browser's Save page." },
+  { name: "class", type: "string", description: "Extra classes on the bar." },
+]} />

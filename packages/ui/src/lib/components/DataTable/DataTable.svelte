@@ -39,7 +39,7 @@
   import { valueCell } from './table-empty-cell.js';
   import './data-table-list.css';
   import DataTableToolbar from './DataTableToolbar.svelte';
-  import { knownTotal } from './known-total.svelte.js';
+  import { keepInRange, knownTotal } from './known-total.svelte.js';
   import DataTablePagination from './DataTablePagination.svelte';
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
   import DataTableActionSheet from './DataTableActionSheet.svelte';
@@ -65,7 +65,7 @@
     globalFilter?:         string;
     onGlobalFilterChange?: (v: string) => void;
     pagination?:           PaginationState;
-    onPaginationChange?:   (v: Updater<PaginationState>) => void;
+    onPaginationChange?:   (v: Updater<PaginationState>, meta?: { replace: true }) => void;
     sorting?:              SortingState;
     onSortingChange?:      (v: Updater<SortingState>) => void;
 
@@ -214,13 +214,11 @@
   // Simple mode: none of the controlled props were passed in.
   const isSimple = $derived(globalFilter === undefined);
 
-  // Internal state for simple mode
   let _filter     = $state('');
   // svelte-ignore state_referenced_locally
   let _pagination = $state<PaginationState>({ pageIndex: 0, pageSize });
   let _sorting    = $state<SortingState>([]);
 
-  // Resolved values: use internal or external
   const resolvedFilter     = $derived(isSimple ? _filter     : (globalFilter ?? ''));
   const resolvedPagination = $derived(isSimple ? _pagination : (pagination ?? { pageIndex: 0, pageSize: 10 }));
   const resolvedSorting    = $derived(isSimple ? _sorting    : (sorting ?? []));
@@ -278,7 +276,6 @@
   const cards = $derived(narrow && mobileLayout === 'cards');
   const windowed = $derived(virtualize && !cards && !groupBy && !onReorder);
 
-  // Page slice for simple mode
   const resolvedPageData = $derived(
     isSimple && windowed ? resolvedData
     : isSimple
@@ -289,7 +286,6 @@
       : data
   );
 
-  // ── Table instance ────────────────────────────────────────────────────────
   const table = createCaTable({
     defaultColumn: { cell: valueCell(() => ({ text: emptyCell, label: tm.noValue })) },
     get columns()            { return columns; },
@@ -318,6 +314,8 @@
   const rows         = $derived(table.getRowModel().rows);
 
   const load = createLoading<TData>(() => ({ query, loading, refreshing, isLoading, shown: rows.length }));
+  // A server table is only known to be past the end when it says its `total`.
+  keepInRange(() => ({ ...resolvedPagination, total: isSimple || total !== undefined ? shownTotal() : undefined, busy: load.waiting || load.stale }), (page) => (isSimple ? (_pagination = page) : onPaginationChange?.(page, { replace: true })));
   warnReorder<TData>(() => ({ data, server: !isSimple && !onReorder, rowId, sorting: resolvedSorting, pagination: resolvedPagination, filter: resolvedFilter, stale: load.stale }));
 
   // ── Selection ─────────────────────────────────────────────────────────────

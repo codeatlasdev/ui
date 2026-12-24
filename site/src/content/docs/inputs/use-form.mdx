@@ -36,7 +36,9 @@ import SubmitSrc from "~/demos/inputs/use-form/Submit.svelte?raw";
 />
 ```
 
-`useForm` has no dependencies. The `schema` option accepts a plain function that returns an object of field errors, a Zod schema (`safeParse`) or a Valibot schema. Every field value is a string. Errors only appear after a field is touched (on blur) or after `validate()`, and then update on each keystroke.
+`useForm` has no dependencies. The `schema` option accepts a plain function that returns an object of field errors, or a [Standard Schema](https://standardschema.dev) object: Zod (3.24 or later), Valibot 1, ArkType. Every field value is a string, and the schema also gets the field arrays. Errors only appear after a field is touched (on blur) or after `validate()`; every change then re-checks all touched fields, so a cross-field rule clears as soon as it holds.
+
+An issue that belongs to no field (a `refine` without a `path`) makes `validate()` false and is in `form.error`: show it above the submit button. A schema `useForm` cannot read, or an async one, throws.
 
 Pass `arrays` for repeatable row groups, for example `useForm({ name: "" }, { arrays: { phones: [{ number: "" }] } })`, and use `form.arrays.phones.add`, `remove` and `move`.
 
@@ -54,9 +56,10 @@ Pass `arrays` for repeatable row groups, for example `useForm({ name: "" }, { ar
   { name: "arrays", type: "{ [name]: { items; add(item); remove(index); move(from, to) } }", description: "Repeatable row groups declared with options.arrays." },
   { name: "dirty", type: "boolean", description: "True when any value differs from its initial value." },
   { name: "valid", type: "boolean", description: "True when the schema reports no errors, regardless of touched state." },
+  { name: "error", type: "string | undefined", description: "The message of an issue that belongs to no field. Set by validate(), then kept current." },
   { name: "submitting", type: "boolean", description: "Writable flag for in-flight submits." },
   { name: "touch", type: "(field: K) => void", description: "Marks a field as touched and validates it." },
-  { name: "set", type: "(field: K, value: string) => void", description: "Sets a value, and re-validates the field if it was touched." },
+  { name: "set", type: "(field: K, value: string) => void", description: "Sets a value, and re-validates every touched field." },
   { name: "validate", type: "() => boolean", description: "Validates all fields, marks them touched and returns true when all pass." },
   { name: "setErrors", type: "(errors: Partial<Record<K, string>>, root?: ParentNode) => void", description: "Shows the errors an API answered with and focuses the first invalid control." },
   { name: "reset", type: "() => void", description: "Restores initial values and clears errors, touched state and submitting." },

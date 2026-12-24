@@ -108,6 +108,11 @@
 			"svelte": "./dist/resource/index.js",
 			"default": "./dist/resource/index.js"
 		},
+		"./resource/refresh": {
+			"types": "./dist/resource/refresh.svelte.d.ts",
+			"svelte": "./dist/resource/refresh.svelte.js",
+			"default": "./dist/resource/refresh.svelte.js"
+		},
 		"./table": {
 			"types": "./dist/components/DataTable/index.d.ts",
 			"svelte": "./dist/components/DataTable/index.js",
@@ -477,6 +482,7 @@
 		"svelte-check": "4.8.2",
 		"svelte2tsx": "0.7.68",
 		"typescript": "catalog:",
+		"valibot": "1.6.0",
 		"vite": "8.4.5",
 		"yjs": "13.6.33",
 		"zod": "4.6.7"

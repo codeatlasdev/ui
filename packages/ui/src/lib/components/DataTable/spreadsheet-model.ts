@@ -1,3 +1,4 @@
+import { decimalOf, parseNumber } from "../NumberField/number-text.js";
 // The pure part of SpreadsheetGrid: where a key moves the active cell, how clipboard text (TSV) becomes cell values.
 
 export type CellValue = string | number | null;
@@ -117,17 +118,26 @@ export function toTsv(rows: string[][]): string {
 	return rows.map((r) => r.map(q).join("\t")).join("\n");
 }
 
-/** Typed text into a cell value: text as is; a number with a dot or a decimal comma (empty clears); `ok: false` when it does not fit. */
+/**
+ * Typed text into a cell value: text as is; a number read with the separators of `locale`, so `1.500` is 1500 in
+ * `pt-BR` (#2845). Empty clears; `ok: false` when it does not fit.
+ */
 export function parseValue(
 	raw: string,
-	type: CellType
+	type: CellType,
+	locale?: string
 ): { ok: true; value: CellValue } | { ok: false } {
 	if (type === "text") return { ok: true, value: raw };
 	const t = raw.trim();
-	if (t === "") return { ok: true, value: null };
-	const n = Number(/^[+-]?\d+,\d+$/.test(t) ? t.replace(",", ".") : t);
-	return Number.isFinite(n) ? { ok: true, value: n } : { ok: false };
+	const n = /^[+-]?\d+(\.\d+)?e[+-]?\d+$/i.test(t) ? Number(t) : parseNumber(t, locale);
+	return n === undefined || (n !== null && !Number.isFinite(n))
+		? { ok: false }
+		: { ok: true, value: n };
 }
+
+/** A cell value as the text to edit or copy: a number with the decimal mark `parseValue` reads back. */
+export const writeValue = (value: CellValue | undefined, locale?: string): string =>
+	typeof value === "number" ? String(value).replace(".", decimalOf(locale)) : String(value ?? "");
 
 /** The cell of `grid` that `target` is in, from its `data-cell="row:col"`. */
 export function cellAt(grid: Element | null, target: EventTarget | null): Pos | null {

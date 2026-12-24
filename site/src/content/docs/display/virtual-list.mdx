@@ -29,6 +29,10 @@ Only the rows in view (plus `overscan`) are in the DOM; row heights are measured
 
 Passing a different list (the previous first row is gone, for example switching conversation) resets the scroll state and measured heights, and the new list opens at its end like a fresh mount; no `{#key}` is needed.
 
+## When a page fails
+
+The same rule as [`FeedList`](/docs/display/feed-list/#when-a-page-fails): one call per page, repeated after a call that brought nothing only when the reader comes back to the top or presses the button. With `loadError` set, or a rejected promise from `onloadmore`, the list shows "Couldn't load more" and Retry.
+
 ## Scrolling to a row
 
 Bind the component to get a handle: `bind:this={list}`, typed `VirtualListHandle`.
@@ -101,7 +105,8 @@ In an assistant chat, set `anchorKey` to the question just sent. It moves to the
   { name: "hasMore", type: "boolean", default: "false", description: "More older rows exist." },
   { name: "loadingMore", type: "boolean", default: "false", description: "A page is loading." },
   { name: "loadThreshold", type: "number", default: "120", description: "Distance from the top in px that triggers onloadmore." },
-  { name: "onloadmore", type: "() => void | Promise<void>", description: "Load the next older page." },
+  { name: "onloadmore", type: "() => void | Promise<unknown>", description: "Load the next older page. A rejected promise counts as `loadError`." },
+  { name: "loadError", type: "unknown", description: "The last page failed: the list does not ask by itself and offers Retry." },
   { name: "empty", type: "Snippet", description: "Shown when there are no rows." },
   { name: "separated", type: "(prev: T | undefined, next: T) => boolean", description: "Draw a divider before `next` (a day, an unread line). Needs `separator`. Counted in the row's height; `aria-setsize` and `aria-posinset` count rows only. Never put day headers in `items`: loading older rows would then change the first key, which reads as another list and jumps to the end." },
   { name: "separator", type: "Snippet<[prev: T | undefined, next: T]>", description: "Content of a divider." },

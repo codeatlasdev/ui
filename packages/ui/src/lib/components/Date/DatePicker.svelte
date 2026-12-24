@@ -10,7 +10,8 @@
   import { calendarOptions } from './calendar-options.js';
   import { fieldWidth } from '../../utils/field-width.js';
   import DateFieldShell from './DateFieldShell.svelte';
-  import { defaultDate, focusOwnDay } from './date-utils.js';
+  import { defaultDate, focusOwnDay, hasTime } from './date-utils.js';
+  import { withTime } from './with-time.js';
   import { fieldOptions } from './field-options.js';
   import { FieldState } from './field-state.svelte.js';
   import PickerPopover from './PickerPopover.svelte';
@@ -27,6 +28,8 @@
     name?:         string;
     /** Adds hour/minute segments to the field. Default 'day'. */
     granularity?:  'day' | 'hour' | 'minute' | 'second';
+    /** With a `granularity` finer than a day: the time (`"09:00"`) of a day picked in the calendar. @default "00:00" */
+    defaultTime?:  string;
     closeOnDateSelect?: boolean;
     /** A "Clear date" button while there is a value: back to no date, `onchange(undefined)` (#1210). */
     clearable?:    boolean;
@@ -50,6 +53,7 @@
     locale: localeProp,
     weekStartsOn,
     granularity  = 'day',
+    defaultTime,
     numberOfMonths = 1,
     isDateDisabled,
     isDateUnavailable,
@@ -106,7 +110,8 @@
       getValue: () => date,
       getPlaceholder: () => placeholder ?? date,
       setPlaceholder: (d) => (placeholder = d),
-      commit,
+      // A pick on a field without a time yet gets one: the value is never date-only here (#2830).
+      commit: (v) => commit(granularity === 'day' || (date && hasTime(date)) ? v : withTime(v, defaultTime)),
       onSelect: () => {
         if (closeOnDateSelect) close(true);
       },

@@ -2,7 +2,7 @@
   import { tick, type Snippet } from 'svelte';
   import { useLocale } from '../../i18n/state.svelte.js';
   import { tableMessages } from './table-messages.js';
-  import { parseValue, type CellValue } from './spreadsheet-model.js';
+  import { parseValue, writeValue, type CellValue } from './spreadsheet-model.js';
 
   interface Props {
     /** Column label, for the accessible names. */
@@ -26,11 +26,14 @@
   let error = $state('');
   let busy = $state(false);
   let button = $state<HTMLButtonElement | null>(null);
+  // The text the edit opened with: leaving it as it was saves nothing.
+  let opened = '';
   // Set when Escape or a save ends the edit, so the blur the unmount causes does not save again.
   let done = false;
 
   function start() {
-    draft = value;
+    const stored = type === 'number' && value !== '' ? Number(value) : value;
+    draft = opened = writeValue(Number.isNaN(stored) ? value : stored, locale());
     error = '';
     done = false;
     editing = true;
@@ -47,12 +50,12 @@
 
   async function save(refocus: boolean) {
     if (busy || done) return;
-    const parsed = parseValue(draft, type);
+    const parsed = parseValue(draft, type, locale());
     if (!parsed.ok) {
       error = tm.numberRequired;
       return;
     }
-    if (draft === value) return close(refocus);
+    if (draft === opened) return close(refocus);
     busy = true;
     try {
       const problem = await onsave(parsed.value);

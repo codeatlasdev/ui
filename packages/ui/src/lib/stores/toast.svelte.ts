@@ -1,5 +1,6 @@
-// ─── Toast store ──────────────────────────────────────────────────────────────
 import type { Component, Snippet } from "svelte";
+// ─── Toast store ──────────────────────────────────────────────────────────────
+import { errorMessage } from "../utils/error-message.js";
 import { uid } from "../utils/index.js";
 import type { SoundProp } from "../utils/sound-bus.js";
 import { command } from "./command.js";
@@ -81,14 +82,14 @@ export interface ToastOptions {
 	sticky?: boolean;
 }
 
-/** What `toast.promise` shows: `success` and `error` are text or a function of the result. */
+/** What `toast.promise` shows: text or a function of the result. Without `error`, `errorMessage(reason)`; both branches leave `p` to its caller. */
 export interface ToastPromiseOptions<T> extends Omit<
 	ToastOptions,
 	"variant" | "duration" | "sticky"
 > {
 	loading: string;
 	success: string | ((value: T) => string);
-	error: string | ((reason: unknown) => string);
+	error?: string | ((reason: unknown) => string);
 	/** How long the result stays, in ms. @default 4000 */
 	duration?: number;
 }
@@ -273,11 +274,10 @@ function createToastStore() {
 	}
 
 	function promise<T>(p: Promise<T>, o: ToastPromiseOptions<T>): Promise<T> {
-		const { loading, success, error, duration, ...rest } = o;
+		const { loading, success, error = errorMessage, duration, ...rest } = o;
 		const id = o.id ?? uid("toast");
 		add(loading, "default", { ...rest, id, duration: 0, loading: true });
 		const settled = { ...rest, id, duration };
-		// Two branches on the same promise: the caller keeps its own `await`, and a rejection reaches it too.
 		p.then(
 			(value) => add(typeof success === "function" ? success(value) : success, "success", settled),
 			(reason) => add(typeof error === "function" ? error(reason) : error, "error", settled)

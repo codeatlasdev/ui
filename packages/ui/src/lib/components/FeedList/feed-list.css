@@ -51,6 +51,23 @@
       padding: var(--ca-space-2) 0;
     }
 
+    /* The failed or empty page: over the end of the feed, which keeps that room free. */
+    .ca-feed-list__more {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: var(--ca-space-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ca-space-2);
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-text-secondary);
+    }
+    .ca-feed-list__frame:has(> .ca-feed-list__more) .ca-feed-list__end {
+      min-height: calc(var(--ca-touch-target) + var(--ca-space-4));
+    }
+
     .ca-feed-list .ca-feed-list__frame > .ca-feed-list__pill {
       position: absolute;
       inset-block-start: var(--ca-space-3);
@@ -68,6 +85,7 @@
       overflow: visible;
       scroll-margin-block-start: var(--ca-sticky-top, 0px);
     }
+    .ca-feed-list[data-scroll='page'] .ca-feed-list__more { position: static; align-self: end; padding-block-end: var(--ca-space-2); }
     .ca-feed-list[data-scroll='page'] .ca-feed-list__item { scroll-margin-block-start: var(--ca-sticky-top, 0px); }
     .ca-feed-list[data-scroll='page'] .ca-feed-list__frame > .ca-feed-list__pill {
       position: sticky;

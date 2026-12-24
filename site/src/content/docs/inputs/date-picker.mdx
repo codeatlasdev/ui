@@ -109,6 +109,7 @@ An app with a JSON API keeps `"2026-03-10"`. Give the field that and it answers 
   { name: "weekStartsOn", type: "0 | 1 | 2 | 3 | 4 | 5 | 6", default: "1", description: "First day of the week (0 is Sunday). Calendars and pickers." },
   { name: "minValue", type: "DateValue", description: "Lower bound. Out-of-range days are disabled and typed values become invalid." },
   { name: "maxValue", type: "DateValue", description: "Upper bound." },
+  { name: "defaultTime", type: "string", default: "'00:00'", description: "DatePicker with a granularity finer than a day: the time (\"09:00\") of a day picked in the calendar, so the value is never date-only." },
   { name: "granularity", type: "'day' | 'hour' | 'minute' | 'second'", default: "'day' (TimeField: 'minute')", description: "Which segments are shown. TimeField accepts hour, minute and second." },
   { name: "hourCycle", type: "12 | 24", description: "DateField and TimeField. Defaults to the locale (`en` is 12h, `pt-BR` 24h)." },
   { name: "open", type: "boolean", default: "false", description: "Bindable popover state. DatePicker and DateRangePicker." },
