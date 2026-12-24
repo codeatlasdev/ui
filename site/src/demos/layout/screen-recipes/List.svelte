@@ -57,6 +57,7 @@
       bind:selected
       bulkActions={(ids) => [{ label: 'Archive', icon: Archive, confirm: { title: `Archive ${ids.length} deals?`, description: 'They leave this list.' }, onSelect: () => archive(ids) }]}
     />
+    <Toaster />
   {/snippet}
   {#snippet aside()}
     <Card title={m.today} gap="md">
@@ -67,4 +68,3 @@
 
 {#snippet who(d: Deal)}<UserCell size="md" name={d.company} note={d.contact} href="#deal" />{/snippet}
 {#snippet stage(value: Stage)}<Badge tone={tone[value]} subtle size="md">{value}</Badge>{/snippet}
-<Toaster />

@@ -68,7 +68,10 @@ describe("demo catalog", () => {
 		const screens = demos.filter((d) => d.page === "screen-recipes");
 		expect(screens.length).toBeGreaterThan(8);
 		for (const d of screens) {
-			const markup = d.source.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").trim();
+			// Cell snippets sit beside the page: they draw nothing on their own.
+			const markup = d.source
+				.replace(/<(script|style)[\s\S]*?<\/\1>|^\{#snippet .*\{\/snippet\}$/gm, "")
+				.trim();
 			expect(markup, d.demo).toMatch(/^<Screen\b[\s\S]*<\/Screen>$/);
 		}
 	});

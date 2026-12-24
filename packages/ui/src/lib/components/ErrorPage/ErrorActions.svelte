@@ -7,7 +7,13 @@
   import type { Snippet } from 'svelte';
   import { type ErrorActionsContext, setErrorActions } from './error-actions.js';
 
-  let { actions, children }: { actions: Snippet<[ErrorActionsContext]>; children?: Snippet } = $props();
+  interface Props {
+    /** The extra action, given the `error` and the `message` the screen shows. */
+    actions: Snippet<[ErrorActionsContext]>;
+    children?: Snippet;
+  }
+
+  let { actions, children }: Props = $props();
 
   setErrorActions(() => actions);
 </script>

@@ -19,8 +19,9 @@
     item:     NavItem;
     isActive: boolean;
     href:     string;
-    /** Adds the drag grip (a reorderable list); `gripIcon` draws it, else dots. */
+    /** Adds the drag grip (a reorderable list). */
     grip?:    boolean;
+    /** Draws the grip; dots without it. */
     gripIcon?: Snippet;
     /** `id` of the node that describes the keyboard drag (`dnd.instructionsId`). */
     describedby?: string;

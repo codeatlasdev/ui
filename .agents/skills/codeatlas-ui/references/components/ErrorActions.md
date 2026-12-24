@@ -7,4 +7,4 @@ The installed package outranks this file: `get_component("ErrorActions")` (MCP) 
 
 ErrorActions: one place for the extra action of every error screen ("Report problem"). Put it in the root layout; `ErrorPage`, `QueryError`, `RouteError` and a failed `Boundary` or `CrashBoundary` under it show the snippet in their row of buttons, also where retry is hidden. A screen's own `actions` wins. It renders no element.
 
-Snippets: `actions` (`Snippet<[ErrorActionsContext]>`); `children`
+Snippets: `actions` (`Snippet<[ErrorActionsContext]>`): The extra action, given the `error` and the `message` the screen shows.; `children`

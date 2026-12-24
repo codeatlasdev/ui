@@ -55,7 +55,7 @@ const COUNTED: Record<string, (e: IndexEntry) => string[] | undefined> = {
 /** The facets of a demo without the ones still pending review: `index.json` names those once, at the top (`pending`). */
 export function publishedFacets(index: IndexFacets): Partial<IndexFacets> {
 	const { review: _, ...out }: Partial<IndexFacets> = index;
-	for (const f of PENDING_FACETS) delete out[f as keyof IndexFacets];
+	for (const f of PENDING_FACETS) delete out[f as keyof typeof out];
 	return out;
 }
 

@@ -36,6 +36,10 @@ function runCli(args: string[], project: Record<string, string> = {}) {
 	mkdirSync(join(cli, "src/lib/testing"), { recursive: true });
 	cpSync(join(pkgRoot, "src/lib/testing/viewports.ts"), join(cli, "src/lib/testing/viewports.ts"));
 	cpSync(join(pkgRoot, "src/lib/testing/parts.ts"), join(cli, "src/lib/testing/parts.ts"));
+	cpSync(
+		join(pkgRoot, "src/lib/testing/nav-routes.ts"),
+		join(cli, "src/lib/testing/nav-routes.ts")
+	);
 	// `tokens import` derives presets with the palette math, which reads the shipped tones (plain data).
 	cpSync(
 		join(pkgRoot, "src/lib/theme/semantic-tones.ts"),

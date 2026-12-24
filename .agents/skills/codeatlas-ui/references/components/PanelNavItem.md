@@ -10,11 +10,11 @@ The installed package outranks this file: `get_component("PanelNavItem")` (MCP) 
 | `item` | `NavItem` |  |  |
 | `isActive` | `boolean` |  |  |
 | `href` | `string` |  |  |
-| `grip?` | `boolean` |  | Adds the drag grip (a reorderable list); `gripIcon` draws it, else dots. |
+| `grip?` | `boolean` |  | Adds the drag grip (a reorderable list). |
 | `describedby?` | `string` |  | `id` of the node that describes the keyboard drag (`dnd.instructionsId`). |
 | `class?` | `string` | `''` |  |
 
-Snippets: `gripIcon`
+Snippets: `gripIcon`: Draws the grip; dots without it.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 
