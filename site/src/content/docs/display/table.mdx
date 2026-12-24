@@ -95,6 +95,7 @@ For a CRM-style list (thousands of rows, ~10 columns) set `density="compact"` (r
   { name: "density", type: "'default' | 'compact'", default: "'default'", description: "`compact` renders rows of at most 40px." },
   { name: "frame", type: "boolean", default: "true", description: "`false` drops the table's own border and radius, for a table inside a framed panel." },
   { name: "scroll", type: "'x' | 'none'", default: "'x'", description: "`x`: the root is a focusable horizontal scroller. `none`: the root is `overflow: visible` and the caller owns scrolling, so the sticky header sticks to the page or panel." },
+  { name: "aria-label", type: "string", default: "\"Scrollable table\"", description: "Names the scroll region. Give each table its own name when a page has several." },
   { name: "stickyColumns", type: "number", default: "0", description: "Pins the first N columns (up to 6) to the left, with an opaque background in every row state." },
   { name: "headerCase", type: "'upper' | 'sentence'", default: "'upper'", description: "`sentence` renders header labels in regular size and their own case." },
   { name: "hover", type: "boolean", default: "true", description: "`false`: no hover tint or pointer on plain rows; `TableRow onactivate` keeps its pointer." },

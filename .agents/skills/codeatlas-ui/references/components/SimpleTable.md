@@ -7,6 +7,7 @@ The installed package outranks this file: `get_component("SimpleTable")` (MCP) a
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
+| `aria-label?` | `string` |  | Names the scroll region. Give each table its own name when a page has several. Default: "Scrollable table". |
 | `class?` | `string` | `''` |  |
 | `responsive?` | `'scroll' \| 'cards'` | `'scroll'` | `scroll` (default): regular table. `cards`: when its own width is below the `sm` breakpoint (600px) each row becomes a card and the header row is hidden visually (it stays for screen readers). Each cell's caption is its column header, filled in the browser after hydration; in a server-rendered page write `data-label` on every `<td>`, so the first paint already has its final layout (a caption that arrives later narrows the value and shifts the rows below). `data-cell="multi"` on a `<td>` (chips, tags) puts the value under its caption at the card's full width; `data-cell="flow"` (set for you after hydration) does so for a sentence with inline markup; `data-cell="actions"` moves the cell into the card header, without a caption. A column whose header is visually hidden (`.ca-sr-only`) is an actions column. |
 | `skeleton?` | `boolean` | `false` | Loading placeholder: the table keeps its exact box (rows stay laid out, hidden) and is announced as busy. Pass the same rows you will show, or placeholder rows, so the height matches. |
@@ -20,7 +21,7 @@ The installed package outranks this file: `get_component("SimpleTable")` (MCP) a
 
 Snippets: `children`; `empty`: Shown across all columns when there is no body row.
 
-Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'aria-busy' \| 'role' \| 'aria-label' \| 'tabindex'>`
+Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 'aria-busy' \| 'role' \| 'tabindex'>`
 
 Forwards other attributes to `<div>`.
 
