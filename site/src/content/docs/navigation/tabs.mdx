@@ -58,6 +58,19 @@ A panel unmounts when its tab is left, so a draft in it is lost. `onbeforechange
 <Tabs bind:value={tab} activation="manual" onbeforechange={(next) => (dirty ? confirmDiscard() : true)}>
 ```
 
+## A side column
+
+```svelte
+<Tabs orientation={{ base: "horizontal", lg: "vertical" }} bind:value>
+  <TabsList aria-label="Sections">…</TabsList>
+  <TabsContent value="general">…</TabsContent>
+</Tabs>
+```
+
+`vertical` puts the list beside the panel, sets `aria-orientation` and moves with the up and down arrows. On a phone it stays a scrolling row. `--ca-tabs-side-width` sizes the column.
+
+`sizing="equal"` shares the width of the list between the tabs; labels that do not fit make it scroll, never cut.
+
 <Props for="Tabs" title="Tabs" rows={[
   { name: "value", type: "string", description: "Bindable active tab value." },
   { name: "onchange", type: "(v: string) => void", description: "Fires when the active tab changes by click or keyboard." },

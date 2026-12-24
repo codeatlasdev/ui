@@ -3,7 +3,8 @@
   import { Info, Star, Heart, Zap } from '@lucide/svelte';
 </script>
 
-<Tooltip content="Info">
+<Tooltip>
+  {#snippet content()}<strong>Sync now</strong><br />Last run 2 min ago{/snippet}
   {#snippet triggerChild(props)}<IconButton aria-label="Info" {...props}><Info size={20} /></IconButton>{/snippet}
 </Tooltip>
 <Tooltip content="Add to favourites">

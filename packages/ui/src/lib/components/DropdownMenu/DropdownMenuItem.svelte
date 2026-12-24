@@ -6,11 +6,17 @@
   import DropdownMenuRow from './DropdownMenuRow.svelte';
   import DropdownMenuShortcut from './DropdownMenuShortcut.svelte';
   import { MENU_CONTEXT, type MenuContext } from './menu-context.js';
+  import { routed } from '../../utils/route-link.js';
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onclick' | 'role' | 'tabindex'> {
     class?: string;
     onclick?: () => void;
     disabled?: boolean;
+    /** Makes the entry a real link (`<a role="menuitem">`): Cmd and middle click open a tab, the address can be copied. */
+    href?: string;
+    /** Link target. `_blank` also sets `rel="noopener noreferrer"`. */
+    target?: string;
+    rel?: string;
     variant?: 'default' | 'destructive';
     /** Leading icon in a fixed box (`aria-hidden`, so the label stays the accessible name). */
     icon?: Snippet;
@@ -31,6 +37,9 @@
     class: className = '',
     onclick,
     disabled = false,
+    href,
+    target,
+    rel,
     variant = 'default',
     icon,
     brandIcon = false,
@@ -41,8 +50,10 @@
 
   const menu = getContext<MenuContext | undefined>(MENU_CONTEXT);
 
-  function select() {
-    onclick?.();
+  function select(event: MouseEvent) {
+    // A link goes to the app's router after the caller's own handler (`setRouter`).
+    if (href !== undefined) routed(onclick)(event);
+    else onclick?.();
     menu?.close();
   }
 </script>
@@ -52,6 +63,7 @@
   role="menuitem"
   class="ca-dropdown-item ca-dropdown-item--{variant} {className}"
   {disabled}
+  link={href === undefined ? undefined : { href, target, rel: rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined) }}
   onselect={select}
 >
   {#if icon}

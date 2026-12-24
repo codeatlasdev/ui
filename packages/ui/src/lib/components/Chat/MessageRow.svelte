@@ -3,7 +3,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { Clock, TriangleAlert } from '@lucide/svelte';
-  import '../retry-link.css';
+  import '../retry-link.css';import '../pane-headings.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chat } from '../../i18n/groups/chat.js';
   import { revealActions } from './message-actions.js';

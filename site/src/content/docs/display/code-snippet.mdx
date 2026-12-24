@@ -51,6 +51,10 @@ CodeSnippet is read-only: it ships no editor and no active-line highlight. If yo
 
 `CodeSnippet`, `.ca-code pre` and a bare Markdown fence inside `.ca-prose` already use both. Override the token on `:root` (or on one editor) to change the density, and keep it an integer px value: `--ca-code-line-height: 24px`.
 
+## Several snippets on a screen
+
+`title` shows a heading in the toolbar, labels the block and names its button `Copy <title>`; `copyLabel` writes another name.
+
 <Props rows={[
   { name: "code", type: "string", description: "Source code to display. Required." },
   { name: "language", type: "string", default: "'svelte'", description: "Shiki language identifier." },

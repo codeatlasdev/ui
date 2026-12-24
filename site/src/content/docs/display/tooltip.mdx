@@ -39,6 +39,10 @@ The blur behind the tooltip is `--ca-tooltip-blur` (default `var(--ca-blur-ultra
 <Demo title="Custom delay" description={"`delay={0}` opens immediately. The default is 500ms."} src={DelaySrc}><Delay client:visible /></Demo>
 <Demo title="Text trigger" description={"`children` for non-interactive content."} src={ChildrenSrc}><Children client:visible /></Demo>
 
+## A title and a shortcut
+
+`content` also takes a snippet, for two lines or a `Kbd`. It only describes: nothing to press or focus. A hint people must read on touch is an `InfoTip`; content with links is a `HoverCard` or `Popover`.
+
 <Props rows={[
   { name: "content", type: "string", description: "Text shown in the tooltip. Required." },
   { name: "side", type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", description: "Preferred placement side." },

@@ -168,6 +168,7 @@ export {
 	DateRangePicker,
 	getLocalTimeZone,
 	MonthPicker,
+	PeriodStepper,
 	now,
 	parseDate,
 	parseDateTime,
@@ -510,10 +511,10 @@ export { viewport } from "./stores/viewport.svelte.js";
 export { pageVisibility } from "./stores/visibility.svelte.js";
 export * from "./theme/root-exports.js";
 export * from "./tokens/index.js";
-export type { BuiltinPresetId, PresetId } from "./tokens/presets.js";
-export { THEME_PRESETS } from "./tokens/presets.js";
+export { type BuiltinPresetId, type PresetId, THEME_PRESETS } from "./tokens/presets.js";
 export type { GlyphSize, HeadingLevel, IconComponent, IconProps, IconSource } from "./types.js";
 export { announce, type Politeness } from "./utils/announce.js";
+export { type TargetStanding, targetStanding } from "./utils/target-standing.js";
 export { interceptLinks, type Router, setRouter } from "./utils/route-link.js";
 export type { Oklch, PaletteColor, WcagLevel } from "./utils/color.js";
 export {
@@ -528,8 +529,7 @@ export {
 	toOklch,
 	wcagLevel,
 } from "./utils/color.js";
-export type { HapticKind } from "./utils/haptic.js";
-export { haptic } from "./utils/haptic.js";
+export { haptic, type HapticKind } from "./utils/haptic.js";
 export type { ImageFormat, ImageVariantUrl } from "./utils/image.js";
 export {
 	IMAGE_WIDTHS,

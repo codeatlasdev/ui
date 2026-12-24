@@ -65,6 +65,9 @@
 
     .ca-timeline__content {
       flex: 1;
+      /* A link or an id in a label, meta or description breaks instead of widening the page (#2847). */
+      min-width: 0;
+      overflow-wrap: anywhere;
       padding-bottom: var(--ca-space-6);
     }
 
@@ -97,7 +100,7 @@
       padding-inline: var(--ca-space-2);
       border-radius: var(--ca-radius-pill);
       background: var(--ca-action-hover);
-      flex-shrink: 0;
+      min-width: 0;
     }
 
     /* A `meta` snippet brings its own look (a badge): no pill around it. */
@@ -137,6 +140,24 @@
       font-size: var(--ca-font-size-caption);
       color: var(--ca-text-hint);
       flex-shrink: 0;
+    }
+
+    /* The button follows the last entry shown, without that entry's own space under it. */
+    .ca-timeline:has(+ .ca-timeline__more) .ca-timeline__item:last-child { min-height: 0; }
+    .ca-timeline:has(+ .ca-timeline__more) .ca-timeline__item:last-child .ca-timeline__content { padding-bottom: 0; }
+
+    .ca-timeline__more {
+      align-self: flex-start;
+      text-align: start;
+      min-height: var(--ca-touch-target);
+      margin-inline-start: calc(var(--ca-space-5) + var(--ca-space-4));
+      padding: 0;
+      background: none;
+      border: 0;
+      font: inherit;
+      font-size: var(--ca-font-size-body2);
+      font-weight: var(--ca-font-weight-medium);
+      color: var(--ca-brand-text);
     }
 
     .ca-timeline__desc {

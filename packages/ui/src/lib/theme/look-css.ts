@@ -14,7 +14,11 @@ const LAYERS =
 	"@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components, ca.look;";
 
 /** The menu row under the keyboard: the selected fill and a 3:1 edge instead of a solid block in the ring colour. */
+/** A page-size `EmptyState` draws its scene in place of the icon (#2826). */
+const SCENE = { "--ca-empty-auto-scene": "block", "--ca-empty-auto-icon": "none" };
+
 const CALM = {
+	...SCENE,
 	"--ca-calm": "100%",
 	"--ca-highlight-bg": "var(--ca-action-selected)",
 	"--ca-highlight-fg": "var(--ca-text-primary)",
@@ -24,6 +28,7 @@ const CALM = {
 
 /** `soft`: told apart by tone, not by lines. One mark for what is selected: ink on that tone. */
 const SOFT = {
+	...SCENE,
 	"--ca-calm": "100%",
 	"--ca-soft-tone": "color-mix(in oklab, var(--ca-text-primary) 7%, transparent)",
 	"--ca-soft-tone-hover": "color-mix(in oklab, var(--ca-text-primary) 12%, transparent)",

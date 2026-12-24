@@ -27,7 +27,7 @@
   hidden={!active}
   data-state={active ? 'active' : 'inactive'}
   data-value={value}
-  data-orientation="horizontal"
+  data-orientation={tabs.orientation}
   class="ca-tabs-content {className}"
 >
   {@render children?.()}

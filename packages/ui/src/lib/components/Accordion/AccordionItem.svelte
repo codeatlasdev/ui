@@ -11,11 +11,13 @@
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class' | 'children'> {
     value: string;
     title: string;
+    /** At the end of the header, before the chevron: a total, a count, a badge. Read after the title; nothing to press. */
+    trailing?: Snippet;
     class?: string;
     children?: Snippet;
   }
 
-  let { value, title, class: className = '', children, ...rest }: Props = $props();
+  let { value, title, trailing, class: className = '', children, ...rest }: Props = $props();
 
   const accordion = getContext<AccordionContext | undefined>(ACCORDION_KEY);
   if (!accordion) throw new Error('AccordionItem must be used inside <Accordion>');
@@ -50,6 +52,7 @@
       onclick={() => accordion.toggle(value)}
     >
       <span class="ca-accordion-item__title">{title}</span>
+      {#if trailing}<span class="ca-accordion-item__trailing">{@render trailing()}</span>{/if}
       <span class="ca-accordion-item__chevron" aria-hidden="true">
         <ChevronDown size={16} stroke-width={2} />
       </span>
@@ -145,6 +148,11 @@
       flex: 1;
       min-width: 0;
       overflow-wrap: anywhere;
+    }
+
+    :global(.ca-accordion-item__trailing) {
+      flex-shrink: 0; max-width: 50%; text-align: end; font-variant-numeric: tabular-nums;
+      font-weight: var(--ca-font-weight-regular); color: var(--ca-text-secondary);
     }
 
     :global(.ca-accordion-item__chevron) {

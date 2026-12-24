@@ -1,7 +1,7 @@
 <script lang="ts">
   import { useMessages } from '../../i18n/state.svelte.js';
   import { toast as toastMessages } from '../../i18n/groups/toast.js';
-  import { TOAST_MAX, toast, type ToastPosition } from '../../stores/toast.svelte.js';
+  import { toast, type ToastHost, type ToastPosition } from '../../stores/toast.svelte.js';
   import { pageVisibility } from '../../stores/visibility.svelte.js';
   import { overModal } from '../../primitives/over-modal.js';
   import { glide, leave } from './toast-motion.js';
@@ -9,6 +9,8 @@
   const t = useMessages(toastMessages);
 
   interface Props {
+    /** Names this Toaster: `toast(…, { toaster: 'board' })` shows there. A toast that names none goes to the default one. */
+    id?: string;
     /** Stack inside the nearest positioned ancestor (`position: absolute`) instead of the viewport, so it follows a `data-preset` island. Default false. */
     inline?: boolean;
     /** Corner or edge of the default stack. A toast with its own `position` opens a second stack there. @default 'bottom-right' */
@@ -16,21 +18,24 @@
     /** Most toasts on screen at once, per Toaster (the oldest plain one is dropped past it). @default 3 */
     max?: number;
   }
-  let { inline = false, position = 'bottom-right', max }: Props = $props();
+  let { id, inline = false, position = 'bottom-right', max }: Props = $props();
   // A toast does not run out while the page is in the background (#662).
   $effect(() => pageVisibility.init());
   $effect(() => toast.setPageHidden(!pageVisibility.visible));
+  // Each toast is shown by one Toaster (#2509), and `max` counts per Toaster.
+  let host = $state.raw<ToastHost>();
   $effect(() => {
-    if (max === undefined) return;
-    toast.setMax(max);
-    return () => toast.setMax(TOAST_MAX);
+    const own: ToastHost = { id, inline, max };
+    host = own;
+    return toast.register(own);
   });
+  const mine = $derived(host ? toast.items.filter((i) => toast.hostOf(i) === host) : []);
 
   // One stack per position in use: the default one always, the others only while they hold a toast.
   const stacks = $derived.by(() => {
     const of = (p: ToastPosition | undefined) => p ?? position;
-    const used = [position, ...toast.items.map((i) => of(i.position))];
-    return [...new Set(used)].map((pos) => ({ pos, items: toast.items.filter((i) => of(i.position) === pos) }));
+    const used = [position, ...mine.map((i) => of(i.position))];
+    return [...new Set(used)].map((pos) => ({ pos, items: mine.filter((i) => of(i.position) === pos) }));
   });
 </script>
 

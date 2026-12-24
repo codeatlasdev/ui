@@ -130,6 +130,26 @@ save().catch((e) => toast.error(errorMessage(e)));
 
 `<Toaster position="top-center" max={5} />` moves the default stack to one of six places (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) and sets how many toasts show at once. A toast with its own `position` opens a second stack there, a separate named live region that disappears with its last toast. Stacks at the top sit below the safe area (`--ca-toaster-top` moves them) and enter from above.
 
+## Swipe, loading and more than one Toaster
+
+On a touch screen a finger flicks a toast away, towards the edge it came from or sideways. It is built in: do not write a gesture around a toast. A toast with `dismissible: false` stays.
+
+```ts
+const id = toast.loading("Sending 1 of 3");
+await step();
+toast.success("Sent", { id }); // same place, spinner gone
+```
+
+```svelte
+<Toaster />
+<ThemeIsland scheme="dark">
+  <Toaster id="board" inline position="top-right" />
+</ThemeIsland>
+<!-- toast.success("New order", { toaster: "board" }) -->
+```
+
+Each toast is shown once. One that names no Toaster, or one that is not mounted, goes to the default one (the viewport Toaster without an `id`). `max` counts per Toaster.
+
 <Props for="none" title="API" rows={[
   { name: "toast.show(message, opts?)", type: "(message: string, opts?: ToastOptions) => string", description: "Shows a toast and returns its id. Variant defaults to 'default'. An identical message and variant bumps the existing toast's count instead of adding one." },
   { name: "toast.success(message, durationOrOpts?)", type: "(message: string, duration?: number | Omit<ToastOptions, 'variant'>) => string", description: "Success toast." },

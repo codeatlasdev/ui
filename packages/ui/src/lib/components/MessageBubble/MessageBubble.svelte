@@ -6,7 +6,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { chat } from '../../i18n/groups/chat.js';
   import { revealActions } from '../Chat/message-actions.js';
-  import '../retry-link.css';
+  import '../retry-link.css';import '../pane-headings.css';
   const t = useMessages(chat);
 
   type Direction = 'in' | 'out';

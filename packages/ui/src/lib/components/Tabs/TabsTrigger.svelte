@@ -51,7 +51,7 @@
   {disabled}
   data-state={active ? 'active' : 'inactive'}
   data-value={value}
-  data-orientation="horizontal"
+  data-orientation={tabs.orientation}
   data-disabled={disabled ? '' : undefined}
   class="ca-tabs-trigger {className}"
   data-variant={tabs.variant}

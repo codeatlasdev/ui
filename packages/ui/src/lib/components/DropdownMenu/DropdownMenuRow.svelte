@@ -7,27 +7,31 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onclick' | 'role' | 'tabindex'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onclick' | 'onselect' | 'role' | 'tabindex'> {
     role: 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
     /** The whole class list of the row. */
     class: string;
     disabled: boolean;
     /** `menuitemcheckbox` / `menuitemradio`: sets `aria-checked` and `data-state`. */
     checked?: boolean;
+    /** The row is an `<a>`; a disabled one has no `href`. */
+    link?: { href: string; target?: string; rel?: string };
     /** The row was clicked while enabled (Enter and Space click it, see below). */
-    onselect: () => void;
+    onselect: (event: MouseEvent) => void;
     children: Snippet;
   }
 
-  let { role, class: className, disabled, checked, onselect, children, ...rest }: Props = $props();
+  let { role, class: className, disabled, checked, link, onselect, children, ...rest }: Props = $props();
 
   let highlighted = $state(false);
 </script>
 
 <!-- Enter/Space are handled by the menu's keydown (roving focus), which clicks the focused item. -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
-<div
+<svelte:element
+  this={link ? 'a' : 'div'}
   {...rest}
+  {...disabled ? {} : link}
   {role}
   tabindex="-1"
   class={className}
@@ -36,14 +40,15 @@
   data-state={checked === undefined ? undefined : checked ? 'checked' : 'unchecked'}
   data-disabled={disabled ? '' : undefined}
   data-highlighted={highlighted ? '' : undefined}
-  onclick={() => {
-    if (!disabled) onselect();
+  onclick={(e: MouseEvent) => {
+    if (!disabled) onselect(e);
   }}
   onfocus={() => (highlighted = true)}
   onblur={() => (highlighted = false)}
-  onpointermove={(e) => {
-    if (!disabled && e.currentTarget !== document.activeElement) e.currentTarget.focus({ preventScroll: true });
+  onpointermove={(e: PointerEvent) => {
+    const row = e.currentTarget as HTMLElement;
+    if (!disabled && row !== document.activeElement) row.focus({ preventScroll: true });
   }}
 >
   {@render children()}
-</div>
+</svelte:element>

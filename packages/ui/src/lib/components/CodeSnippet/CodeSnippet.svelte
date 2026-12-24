@@ -11,13 +11,19 @@
   const t = useMessages(codeSnippet);
 
   /** Other attributes go to the root `<div>`. */
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'title'> {
     code: string;
     language?: string;
+    /** Shown in the toolbar; it names the block and, by default, its copy button ("Copy <title>"). */
+    title?: string;
+    /** Accessible name of the copy button. Keep the visible word ("Copy") in it. */
+    copyLabel?: string;
     class?: string;
   }
 
-  let { code, language = 'svelte', class: className = '', ...rest }: Props = $props();
+  let { code, language = 'svelte', title, copyLabel, class: className = '', ...rest }: Props = $props();
+  const uid = $props.id();
+  const copyName = $derived(copyLabel ?? (title ? t().codeSnippet.copyNamed(title) : t().codeSnippet.copyCode));
 
   let copied = $state(false);
   let failed = $state(false);
@@ -47,13 +53,19 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<div {...rest} class="ca-code-snippet glass-overlay {className}">
+<div
+  role={title ? 'region' : undefined}
+  aria-labelledby={title ? `${uid}-title` : undefined}
+  {...rest}
+  class="ca-code-snippet glass-overlay {className}"
+>
   <div class="ca-code-snippet__toolbar">
+    {#if title}<span class="ca-code-snippet__title" id="{uid}-title">{title}</span>{/if}
     <span class="ca-code-snippet__lang">{language}</span>
     <button
       class="ca-code-snippet__copy"
       type="button"
-      aria-label={copied ? t().codeSnippet.copied : failed ? t().codeSnippet.failed : t().codeSnippet.copyCode}
+      aria-label={copied ? t().codeSnippet.copied : failed ? t().codeSnippet.failed : copyName}
       onclick={handleCopy}
     >
       {#if copied}
@@ -94,6 +106,15 @@
       padding: var(--ca-space-2) var(--ca-space-4);
       border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
     }
+
+    .ca-code-snippet__title {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: var(--ca-font-size-body2);
+      font-weight: var(--ca-font-weight-medium);
+      color: var(--ca-text-primary);
+    }
+    .ca-code-snippet__title + .ca-code-snippet__lang { margin-inline: var(--ca-space-2) auto; }
 
     .ca-code-snippet__lang {
       font-size: var(--ca-font-size-caption);

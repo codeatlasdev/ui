@@ -54,6 +54,14 @@ Renders `role="progressbar"` with `aria-valuenow`, `aria-valuemin` (always 0) an
 
 Use `size="sm"` or `"md"` for compact bars in cards and headers. For a height outside the three steps set the `--ca-progress-height` custom property on the bar or an ancestor (`.goal { --ca-progress-height: 10px }`); the ends stay fully rounded. Never override `.ca-progress__track` from the app.
 
+## Against a pace
+
+```svelte
+<Progress shape="ring" value={sold} max={goal} expected={goalSoFar} label="Sales" />
+```
+
+Success once the goal is reached, warning under `expected * paceFloor`, neutral on pace, and said in the value text. The rule alone is `targetStanding(value, target, expected?, paceFloor = 1)`.
+
 <Props for="Progress" rows={[
   { name: "value", type: "number", default: "0", description: "Current progress value." },
   { name: "max", type: "number", default: "100", description: "Maximum value, also exposed as `aria-valuemax`. The fill width is clamped between 0 and 100%." },

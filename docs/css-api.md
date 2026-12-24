@@ -36,7 +36,7 @@ The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trig
 
 ## Accordion
 
-`.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__title` `.ca-accordion-item__trigger` `.ca-accordion-up`
+`.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__title` `.ca-accordion-item__trailing` `.ca-accordion-item__trigger` `.ca-accordion-up`
 
 Variants are `[data-variant="boxed" | "flush"]` and `[data-divided]` on `.ca-accordion`.
 
@@ -191,7 +191,11 @@ Tokens: `--ca-btn-shade` (the dark the destructive hover and the pressed inset s
 ## Card
 
 
-`.ca-card` `.ca-card--flush` `.ca-card--full` `.ca-card__header` `.ca-card__header-actions` `.ca-card__title`
+`.ca-card` `.ca-card--flush` `.ca-card--full` `.ca-card__header` `.ca-card__header-actions` `.ca-card__title` `.ca-card__heading` `.ca-card__description` (title and description)
+
+Tokens: `--ca-card-disabled-opacity` (a card with `onclick`, disabled), `--ca-block-title-min` (the width a title with a description keeps before the actions drop, also `Section`).
+
+`.ca-section__header` `.ca-section__heading` `.ca-section__title` `.ca-section__description` `.ca-section__header-actions`: the header of `Section`; `--ca-section-title-size`, `--ca-section-header-gap`
 
 ## CornerAssistant
 
@@ -219,7 +223,7 @@ The body carries `[data-status="ready|loading|empty|error"]`. Tokens: `--ca-char
 
 ## Chip
 
-`.ca-chip` `.ca-chip--brand` `.ca-chip--error` `.ca-chip--info` `.ca-chip--interactive` `.ca-chip--lg` `.ca-chip--selected` `.ca-chip--sm` `.ca-chip--success` `.ca-chip--warning` `.ca-chip__delete` `.ca-chip__icon` `.ca-chip__label`
+`.ca-chip` `.ca-chip--brand` `.ca-chip--custom` `.ca-chip__count` `.ca-chip__hint` `.ca-chip--error` `.ca-chip--info` `.ca-chip--interactive` `.ca-chip--lg` `.ca-chip--selected` `.ca-chip--sm` `.ca-chip--success` `.ca-chip--warning` `.ca-chip__delete` `.ca-chip__icon` `.ca-chip__label`
 
 Tokens: `--ca-chip-shade` (the dark the status text colours mix with when the theme has no `--ca-semantic-*-fg`, default black).
 
@@ -243,7 +247,7 @@ State attributes on `.ca-chip-group__chip`: `data-state="checked|unchecked"`, `d
 
 ## CodeSnippet
 
-`.ca-code-snippet` `.ca-code-snippet__copy` `.ca-code-snippet__lang` `.ca-code-snippet__pre` `.ca-code-snippet__pre--raw` `.ca-code-snippet__toolbar`
+`.ca-code-snippet` `.ca-code-snippet__copy` `.ca-code-snippet__lang` `.ca-code-snippet__title` `.ca-code-snippet__pre` `.ca-code-snippet__pre--raw` `.ca-code-snippet__toolbar`
 
 Tokens: `--ca-code-snippet-comment-light` (the comment colour in light mode where the theme's own comment colour is below 4.5:1).
 
@@ -1107,7 +1111,7 @@ Tokens: `--ca-sel-max-height` (the list scrolls past it, default `280px`).
 
 ## SettingItem
 
-`.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
+`.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. `--ca-setting-item-text-min` (default 10rem) is the width the text keeps before the control goes under it. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
 
 ## SaveBar
 
@@ -1278,7 +1282,7 @@ On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `da
 
 ## Tabs
 
-`.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger__count` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker` `.ca-tabs-trigger` `.ca-tabs`
+`.ca-tabs-content` `.ca-tabs-list` `.ca-tabs-trigger__count` `.ca-tabs-trigger__icon` `.ca-tabs-trigger__label` `.ca-tabs-trigger__marker` `.ca-tabs-trigger` `.ca-tabs`; `data-orientation="horizontal|vertical"`, `data-sizing="equal"` on the list; `--ca-tabs-side-width`
 
 `.ca-tabs-trigger__marker` is the active tab's marker, drawn only while `slideMarkers()` (`@codeatlasdev/ui/motion`) is on (`data-ca-markers` on `<html>`): it then paints the pill fill or the line underline and slides to the next tab, and the trigger itself stops painting them.
 
@@ -1292,7 +1296,7 @@ On `.ca-doctab`: `data-state="active|inactive"`, `data-status="dirty|busy"`, `da
 
 ## Text
 
-`.ca-text` `.ca-text-body` `.ca-text-caption` `.ca-text-heading` `.ca-text-label` `.ca-text-num` `.ca-text-title`
+`.ca-text` `.ca-text-body` `.ca-text-caption` `.ca-text-heading` `.ca-text-label` `.ca-text-num` `.ca-text-title`; `data-tone`, `data-lines`, `data-truncate` (`Heading` too)
 
 The role classes are also an opt-in stylesheet (`@codeatlasdev/ui/styles/type-roles.css`, `ca.utilities` layer) for any element: `.ca-text-<role>` sets `font: var(--ca-text-<role>)` (`--ca-text-body-font` for `body`) and the role's tracking; `.ca-text-num` adds `font-variant-numeric: tabular-nums`. Override the role with `ThemeOptions.type` or `--ca-text-<role>-{size,leading,tracking,weight}` (`body`, `label` and `caption` sizes are `--ca-font-size-body1`, `-label`, `-caption`, and the label tracking is `--ca-label-tracking`).
 
@@ -1350,11 +1354,11 @@ Tokens: `--ca-canvas-edge-width` (edge stroke, default `var(--ca-border-width-st
 
 ## Timeline
 
-`.ca-timeline` `.ca-timeline__connector` `.ca-timeline__content` `.ca-timeline__chevron` `.ca-timeline__date` `.ca-timeline__desc` `.ca-timeline__detail` `.ca-timeline__dot` `.ca-timeline__dot--default` `.ca-timeline__dot--error` `.ca-timeline__dot--info` `.ca-timeline__dot--success` `.ca-timeline__dot--warning` `.ca-timeline__header` `.ca-timeline__icon` `.ca-timeline__icon--default` `.ca-timeline__icon--error` `.ca-timeline__icon--info` `.ca-timeline__icon--success` `.ca-timeline__icon--warning` `.ca-timeline__item` `.ca-timeline__label` `.ca-timeline__meta` `.ca-timeline__toggle` `.ca-timeline__track`
+`.ca-timeline` `.ca-timeline__connector` `.ca-timeline__content` `.ca-timeline__chevron` `.ca-timeline__date` `.ca-timeline__desc` `.ca-timeline__detail` `.ca-timeline__dot` `.ca-timeline__dot--default` `.ca-timeline__dot--error` `.ca-timeline__dot--info` `.ca-timeline__dot--success` `.ca-timeline__dot--warning` `.ca-timeline__header` `.ca-timeline__icon` `.ca-timeline__icon--default` `.ca-timeline__icon--error` `.ca-timeline__icon--info` `.ca-timeline__icon--success` `.ca-timeline__icon--warning` `.ca-timeline__item` `.ca-timeline__label` `.ca-timeline__meta` `.ca-timeline__more` `.ca-timeline__toggle` `.ca-timeline__track`
 
 ## Toast
 
-`.ca-toast` `.ca-toast--error` `.ca-toast--info` `.ca-toast--success` `.ca-toast--visible` `.ca-toast--warning` `.ca-toast__action` `.ca-toast__body` `.ca-toast__close` `.ca-toast__count` `.ca-toast__description` `.ca-toast__icon` `.ca-toast__message` `.ca-toaster` `.ca-toaster--inline` `.ca-toast__actions` `.ca-toast__avatar` `.ca-toast__open` `.ca-toaster--bottom-center` `.ca-toaster--bottom-left` `.ca-toaster--top` `.ca-toaster--top-center` `.ca-toaster--top-left`
+`.ca-toast` `.ca-toast--error` `.ca-toast--info` `.ca-toast--success` `.ca-toast--visible` `.ca-toast--warning` `.ca-toast__action` `.ca-toast__body` `.ca-toast__close` `.ca-toast__count` `.ca-toast__description` `.ca-toast__icon` `.ca-toast__message` `.ca-toaster` `.ca-toaster--inline` `.ca-toast__actions` `.ca-toast__avatar` `.ca-toast__open` `.ca-toaster--bottom-center` `.ca-toaster--bottom-left` `.ca-toaster--top` `.ca-toaster--top-center` `.ca-toaster--top-left`; `[data-dragging]` while a finger holds a toast
 
 Tokens: `--ca-toaster-max-width` (default `380px`).
 
@@ -1619,3 +1623,7 @@ Variables the global sheets read, each declared once on its rule and overridable
 ## VideoShortcuts
 
 `.ca-video__keys` `.ca-video__keys-head` `.ca-video__keys-title` `.ca-video__keys-list`
+
+## PeriodStepper
+
+`.ca-period` `.ca-period__step` `.ca-period__label` `.ca-period__year`; `data-granularity="day|week|month|year"`; `--ca-period-label-width`.

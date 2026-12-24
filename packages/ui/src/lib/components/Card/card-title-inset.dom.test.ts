@@ -8,17 +8,18 @@ afterEach(() => {
 	root.removeAttribute("style");
 });
 
-/** happy-dom does not apply rules inside `@layer`: the card's own sheet, without it. */
+/** happy-dom does not apply rules inside `@layer`: the card's sheets (its own and its header's), without it. */
 function applyCardCss() {
-	const sheet = [...document.querySelectorAll("style")].find((s) =>
-		s.textContent?.includes(".ca-card__header")
+	const sheets = [...document.querySelectorAll("style")].filter((s) =>
+		s.textContent?.includes(".ca-card")
 	);
 	const style = document.head.appendChild(document.createElement("style"));
 	style.dataset.test = "";
-	style.textContent = (sheet?.textContent ?? "").replace(
-		/@layer[^;{]*;|@layer[^{]*\{|\}\s*(\/\*#[\s\S]*)?$/g,
-		""
-	);
+	style.textContent = sheets
+		.map((s) =>
+			(s.textContent ?? "").replace(/@layer[^;{]*;|@layer[^{]*\{|\}\s*(\/\*#[\s\S]*)?$/g, "")
+		)
+		.join("\n");
 }
 
 /** Where the title starts: the card's padding plus the header's own. */

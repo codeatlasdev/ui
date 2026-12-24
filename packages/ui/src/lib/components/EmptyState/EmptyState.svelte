@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './empty-scene.css';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import type { HeadingLevel, IconSource } from '../../types.js';
@@ -16,9 +17,10 @@
      * A drawing in place of the icon (#1060): a scene by subject (`list`, `search`, `inbox`, `calendar`,
      * `chat`, `chart`, `file`, `error`, `offline`, `permission`) or a snippet of your own. It is
      * decorative (the title and description carry the message) unless `sceneLabel` is set. A `size="row"`
-     * has no room for it and keeps the icon. Without `scene` or `art` nothing changes.
+     * has no room for it and keeps the icon. Left unset, a theme with `look: "soft"` or `"calm"` draws the
+     * generic `inbox` scene at the default size (not with `bare`); `scene={false}` keeps the icon.
      */
-    scene?:       EmptySceneName | Snippet;
+    scene?:       EmptySceneName | Snippet | false;
     /** Your own drawing, same slot and rules as a `scene` snippet; wins over `scene`. */
     art?:         Snippet;
     /** `sm` 64px (inside a card or a table, with `bare`), `md` 120px (a page), `lg` 180px (a whole screen). One step smaller below 600px. Override with `--ca-empty-scene-size`. @default "md" */
@@ -71,6 +73,8 @@
   const modifier = $derived(row ? 'row' : variant);
   // A row is one line: it keeps its icon. Otherwise a scene or art takes the place of the icon.
   const picture = $derived(!row && Boolean(art || scene));
+  // Which of the icon and this scene shows is the theme's `look`, in CSS: nothing to read in script, no shift (#2826).
+  const auto = $derived(!row && !bare && !art && scene === undefined);
   const iconSize = $derived(row ? 16 : variant === 'hero' ? 32 : 24);
 </script>
 
@@ -85,8 +89,13 @@
         <EmptyScene name={scene} label={sceneLabel} still={sceneSize === 'sm'} />
       {/if}
     </div>
-  {:else if icon}
-    <div class="ca-empty__icon" aria-hidden="true"><IconSlot {icon} size={iconSize} stroke-width={row ? 2 : 1.5} /></div>
+  {:else}
+    {#if auto}
+      <div class="ca-empty__scene" data-size={sceneSize} data-auto><EmptyScene name="inbox" still={sceneSize === 'sm'} /></div>
+    {/if}
+    {#if icon}
+      <div class="ca-empty__icon" data-auto={auto ? '' : undefined} aria-hidden="true"><IconSlot {icon} size={iconSize} stroke-width={row ? 2 : 1.5} /></div>
+    {/if}
   {/if}
   <svelte:element this={row ? 'p' : `h${level}`} class={['ca-empty__title', { 'ca-empty__title--display': display && !row }]}>{title}</svelte:element>
   {#if description}
@@ -115,6 +124,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      overflow-wrap: anywhere;
       gap: var(--ca-space-3);
       padding: var(--ca-empty-padding, var(--ca-space-12) var(--ca-space-6));
     }
@@ -132,22 +142,10 @@
       flex-shrink: 0;
     }
 
-    /* A drawing in place of the icon (#1060). The size is a token, one step down in a slot under 600px. */
-    .ca-empty__scene {
-      --ca-empty-scene-step: calc(var(--ca-space-unit) * 30);
-      inline-size: var(--ca-empty-scene-size, var(--ca-empty-scene-step));
-      max-inline-size: 100%;
-      flex-shrink: 0;
-    }
-    .ca-empty__scene[data-size="sm"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 16); }
-    .ca-empty__scene[data-size="lg"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 45); }
     @container (max-width: 599.98px) {
       .ca-empty__scene[data-size="md"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 24); }
       .ca-empty__scene[data-size="lg"] { --ca-empty-scene-step: calc(var(--ca-space-unit) * 30); }
     }
-    /* A snippet's own drawing sits centred in the slot, with the scene's box. */
-    .ca-empty__scene > :global(svg) { display: block; inline-size: 100%; block-size: auto; }
-
     .ca-empty__title {
       font-family: var(--ca-font-display);
       font-size: var(--ca-empty-title-size, var(--ca-font-size-body1));

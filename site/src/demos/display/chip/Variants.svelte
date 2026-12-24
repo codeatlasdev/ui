@@ -9,3 +9,6 @@
 <Chip label="Error" variant="error" />
 <Chip label="Info" variant="info" />
 <Chip label="Small" size="sm" />
+<Chip label="Open" count={12} />
+<Chip label="Express" hint="2 days" />
+<Chip label="Design" variant="custom" color="#7c3aed" />

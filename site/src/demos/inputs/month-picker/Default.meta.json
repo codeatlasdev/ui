@@ -21,7 +21,7 @@
 		"density": "regular",
 		"tech": ["css"],
 		"cost": "css",
-		"components": ["MonthPicker"],
+		"components": ["MonthPicker", "PeriodStepper"],
 		"aliases": ["month year picker", "billing month", "period month"],
 		"related": ["018", "015", "5028"],
 		"a11y": {

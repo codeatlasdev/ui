@@ -14,10 +14,17 @@
   import type { ComponentProps, Snippet } from 'svelte';
   import type { HeadingLevel } from '../../types.js';
   import Surface from '../Surface/Surface.svelte';
-  import { checkDoublePadding, checkNested } from './card-dev.js';
+  import { checkButtonCard, checkDoublePadding, checkNested } from './card-dev.js';
+  import BlockHeader from './BlockHeader.svelte';
   import { routed } from '../../utils/route-link.js';
 
   interface Props extends Omit<ComponentProps<typeof Surface>, 'as' | 'children'> {
+    /** A muted line under the title. */
+    description?: string | Snippet;
+    /** With `onclick` and no `href` the card is a button: named by `title`, so keep controls out of it. */
+    onclick?: (event: MouseEvent) => void;
+    /** With `onclick`: the button cannot be pressed. */
+    disabled?: boolean;
     /** Renders the card as a link (an `<a>`, interactive). */
     href?: string;
     /** Link target. `_blank` also sets `rel="noopener noreferrer"`. */
@@ -56,6 +63,9 @@
   let {
     href, target,
     title,
+    description,
+    onclick,
+    disabled = false,
     headingLevel,
     headerActions,
     padding,
@@ -86,6 +96,8 @@
       .join(';') || undefined
   );
 
+  const uid = $props.id();
+  const press = $derived(!href && !!onclick);
   const cls = $derived(
     ['ca-card', flush ? 'ca-card--flush' : '', full ? 'ca-card--full' : '', className]
       .filter(Boolean)
@@ -93,13 +105,21 @@
   );
   // A plain click on an internal card link goes to the app's router (`setRouter`), after the caller's own onclick.
   const link = $derived(
-    href ? { href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(rest.onclick) } : {}
+    href
+      ? { href, target, rel: target === '_blank' ? 'noopener noreferrer' : undefined, onclick: routed(onclick) }
+      : press
+        ? { type: 'button' as const, onclick, disabled, 'aria-labelledby': title ? `${uid}-title` : undefined }
+        : { onclick }
+  );
+  const describedBy = $derived(
+    description && (href || press || rest.role === 'region') ? `${uid}-desc` : press && title ? `${uid}-body` : undefined
   );
 </script>
 
 <Surface
-  as={href ? 'a' : 'div'}
-  interactive={href ? true : undefined}
+  as={href ? 'a' : press ? 'button' : 'div'}
+  interactive={href || press ? true : undefined}
+  aria-describedby={describedBy}
   {...rest}
   {...link}
   class={cls}
@@ -108,20 +128,26 @@
   data-gap={gap === undefined ? undefined : (gapStep ?? 'custom')}
   {@attach (el) => checkDoublePadding(el, flush || step === 'none')}
   {@attach checkNested}
+  {@attach press ? checkButtonCard : undefined}
   data-skeleton={skeleton ? '' : undefined}
   aria-busy={skeleton ? 'true' : undefined}
 >
-  {#if title || headerActions}
-    <div class="ca-card__header">
-      {#if title}
-        <svelte:element this={headingLevel ? `h${headingLevel}` : 'p'} class="ca-card__title">{title}</svelte:element>
-      {/if}
-      {#if headerActions}
-        <div class="ca-card__header-actions">{@render headerActions()}</div>
-      {/if}
-    </div>
+  {#if title || description || headerActions}
+    <BlockHeader
+      block="ca-card"
+      tag={press ? 'span' : headingLevel ? `h${headingLevel}` : 'p'}
+      id={uid}
+      {title}
+      {description}
+      actions={headerActions}
+    />
   {/if}
-  {@render children?.()}
+  <!-- A button's content is not read on its own: without a description, the body describes it. -->
+  {#if press && title && !description}
+    <span class="ca-x-card-body" id="{uid}-body">{@render children?.()}</span>
+  {:else}
+    {@render children?.()}
+  {/if}
 </Surface>
 
 <style>
@@ -162,49 +188,23 @@
     :global(.ca-card[data-gap='sm']) { gap: var(--ca-space-2); }
     :global(.ca-card[data-gap='md']) { gap: var(--ca-space-4); }
     :global(.ca-card[data-gap='lg']) { gap: var(--ca-space-6); }
+    /* A card with `onclick` is a button: the box of a card, not of a control. */
+    :global(button.ca-card) { display: block; inline-size: 100%; font: inherit; color: inherit; text-align: start; }
+    :global(button.ca-card[data-gap]) { display: flex; }
+    :global(button.ca-card:disabled) { opacity: var(--ca-card-disabled-opacity, 0.6); }
+    .ca-x-card-body { display: contents; }
+
     /* The stack's gap replaces the header's own bottom margin. */
-    :global(.ca-card[data-gap]) .ca-card__title,
-    :global(.ca-card[data-gap]) .ca-card__header-actions { margin-bottom: 0; }
+    :global(.ca-card[data-gap] .ca-card__header :is(.ca-card__title, .ca-card__heading, .ca-card__header-actions)) { margin-bottom: 0; }
+    :global(.ca-card[data-gap] .ca-card__heading > .ca-card__title) { margin-bottom: var(--ca-space-1); }
 
     /* A card with no padding gives its header the default card's top, so two titles in a row line up (#2601; the token
-       may hold two values), and the sides of a table cell. A header whose title and actions do not fit one line wraps:
-       the actions drop under the title, which is never squeezed or cut under a larger text size (#1657). */
-    .ca-card__header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0 var(--ca-space-3);
-    }
-    :global(.ca-card[data-gap]) .ca-card__header { row-gap: var(--ca-space-2); }
-    :global(.ca-card:is(.ca-card--flush, [data-padding='none'])) .ca-card__header {
+       may hold two values), and the sides of a table cell. */
+    :global(.ca-card[data-gap] .ca-card__header) { row-gap: var(--ca-space-2); }
+    :global(.ca-card:is(.ca-card--flush, [data-padding='none']) .ca-card__header) {
       padding: var(--ca-card-padding);
       padding-inline: var(--ca-space-5);
       padding-bottom: 0;
-    }
-
-    .ca-card__title {
-      min-width: 0;
-      overflow-wrap: anywhere;
-      margin: 0 0 var(--ca-space-4);
-      font-family: var(--ca-font-display);
-      font-size: var(--ca-font-size-body1);
-      font-weight: var(--ca-font-weight-heading);
-      letter-spacing: var(--ca-heading-tracking);
-      text-transform: var(--ca-heading-case);
-      color: var(--ca-text-primary);
-      line-height: var(--ca-line-height-tight);
-    }
-
-    .ca-card__header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--ca-space-2);
-      flex-shrink: 0;
-      max-width: 100%;
-      margin-inline-start: auto;
-      margin-bottom: var(--ca-space-4);
     }
 }
 </style>

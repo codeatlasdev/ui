@@ -20,7 +20,7 @@
   import { numberWriter } from '../../utils/format.js';
   import './activity-strip.css';
   import { type StripAxis, type StripScale, stripGeometry } from './strip-scale.js';
-  import { columnText, stripSummary } from './strip-text.js';
+  import { columnText, stripSummary, stripTotals } from './strip-text.js';
   import type { ActivityStripItem, ActivityStripMark } from './types.js';
 
   /** Other attributes go to the root `<div>`. */
@@ -90,6 +90,7 @@
   const textOf = (i: number) =>
     data[i] ? columnText(data[i], marks.filter((m) => m.at === i).map((m) => m.label), names) : '';
   const summary = $derived(stripSummary(data, names));
+  const totals = $derived(stripTotals(data));
 
   // The column in focus: under the pointer or finger, or reached by keys. null = none.
   let active = $state<number | null>(null);
@@ -142,11 +143,18 @@
       {#if emptyLabel}<span class="ca-activity-strip__empty-label" aria-hidden="true">{emptyLabel}</span>{/if}
     </div>
   {:else}
-    <div class="ca-activity-strip__caption" aria-hidden="true">{active === null ? '' : textOf(active)}</div>
+    <!-- With no column in focus, the legend: which side is which and its total (#2517). -->
+    <div class="ca-activity-strip__caption" aria-hidden="true">
+      {#if active !== null}{textOf(active)}{:else}
+        <span class="ca-x-strip-total" data-side="a">{names.a} {write(totals.a)}</span>
+        {#if totals.b !== undefined}<span class="ca-x-strip-total" data-side="b">{names.b} {write(totals.b)}</span>{/if}
+      {/if}
+    </div>
     <div
       bind:this={plot}
       class="ca-activity-strip__plot"
       style="--ca-strip-axis:{geo.axis}"
+      data-marks={marks.length ? '' : undefined}
       role="slider"
       tabindex="0"
       aria-label={label ?? msg().activityStrip.name}

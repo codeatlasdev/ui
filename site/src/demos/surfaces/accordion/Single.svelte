@@ -5,6 +5,7 @@
 <div class="wrap">
   <Accordion type="single">
     <AccordionItem value="a1" title="What is a surface style?">
+      {#snippet trailing()}Theme{/snippet}
       A surface style is one knob of the theme: solid (the default), flat, outlined, tonal, frosted,
       glass and more. Every component follows it.
     </AccordionItem>

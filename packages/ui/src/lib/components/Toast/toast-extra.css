@@ -1,0 +1,26 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    /* A finger may drag it (swipe to dismiss): the page does not scroll under it. */
+    @media (pointer: coarse) {
+      .ca-toast { touch-action: none; }
+    }
+    .ca-toast {
+      translate: var(--ca-x-toast-x, 0) var(--ca-x-toast-y, 0);
+    }
+    /* Back to its place with a glide; the class twice outranks the toast's own transition, whichever sheet loads last. */
+    @media (prefers-reduced-motion: no-preference) {
+      .ca-toast.ca-toast.ca-toast--visible {
+        transition:
+          opacity var(--ca-enter-base) var(--ca-ease-decelerate),
+          transform var(--ca-enter-base) var(--ca-ease-decelerate),
+          translate var(--ca-paint-fast) var(--ca-ease-standard);
+      }
+    }
+    .ca-toast.ca-toast.ca-toast[data-dragging] { transition: none; }
+
+    /* The status colour is on its icon, never a stripe down one side. */
+    .ca-toast--success .ca-toast__icon { color: var(--ca-semantic-success); }
+    .ca-toast--error .ca-toast__icon   { color: var(--ca-semantic-error); }
+    .ca-toast--warning .ca-toast__icon { color: var(--ca-semantic-warning); }
+    .ca-toast--info .ca-toast__icon    { color: var(--ca-semantic-info); }
+}

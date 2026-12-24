@@ -55,6 +55,10 @@ defineTheme({ components: { badge: { height: "20px", paddingX: "6px", gap: "4px"
 <h2>Reports <BetaBadge /></h2>
 ```
 
+## A soft count over an icon
+
+`subtle` tints the anchored count too: `<Badge count={3} color="error" subtle>`. A count of three characters or more grows away from the icon instead of over it.
+
 <Props for="TrendBadge" title="TrendBadge props" rows={[
   { name: "value", type: "number", description: "The change in percent points: `-5` is \"-5%\"." },
   { name: "goodWhen", type: "'up' | 'down' | 'neutral'", default: "'up'", description: "Which direction is good news. `up` colours a rise green, `down` a fall; `neutral` and zero are neutral." },

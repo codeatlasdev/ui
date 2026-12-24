@@ -6,6 +6,18 @@
 
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    /* A page sized title inside a pane reads like a landing page (#2614): a plain `h1` there is at most 24px and the
+       levels below follow. A `Heading` with a `size`, and the display sizes, stay. */
+    :where(.ca-drawer, .ca-dialog, .ca-sheet) {
+        --ca-x-pane-h1: var(--ca-font-size-h3);
+        --ca-x-pane-h2: var(--ca-font-size-h4);
+        --ca-x-pane-h3: var(--ca-font-size-h5);
+        --ca-x-pane-h4: var(--ca-font-size-h6);
+    }
+    :where(.ca-drawer, .ca-dialog, .ca-sheet) h1 { font-size: var(--ca-font-size-h3); }
+    :where(.ca-drawer, .ca-dialog, .ca-sheet) h2 { font-size: var(--ca-font-size-h4); }
+    :where(.ca-drawer, .ca-dialog, .ca-sheet) h3 { font-size: var(--ca-font-size-h5); }
+    :where(.ca-drawer, .ca-dialog, .ca-sheet) h4 { font-size: var(--ca-font-size-h6); }
 
   /* ── Modal panel = native <dialog> (top layer, inert page, Esc via `cancel`) ──
      `.ca-overlay` marks every modal <dialog> (Dialog, AlertDialog, Drawer, Sheet, DocsSearch,

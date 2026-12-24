@@ -11,14 +11,12 @@
   import KpiNested from './KpiNested.svelte';
 
   /** Other attributes go to the root `<Card>`, which forwards them to its element. */
-  interface Props extends Omit<ComponentProps<typeof Card>, 'title' | 'value' | 'format' | 'currency' | 'animate' | 'unit' | 'hint' | 'trend' | 'trendTone' | 'icon' | 'iconStyle' | 'tone' | 'chart' | 'skeleton' | 'onclick' | 'href' | 'class' | 'elevation' | 'gap' | 'children'> {
+  interface BaseProps extends Omit<ComponentProps<typeof Card>, 'title' | 'value' | 'format' | 'currency' | 'animate' | 'unit' | 'hint' | 'trend' | 'trendTone' | 'icon' | 'iconStyle' | 'tone' | 'chart' | 'skeleton' | 'onclick' | 'href' | 'class' | 'elevation' | 'gap' | 'children'> {
     title:   string;
     /** A help tip or small action right after the title, on its line: the card keeps its height. */
     labelEnd?: Snippet;
     /** `'auto'`: a narrow card writes the number in compact notation; screen readers get it whole. See Stat. */
     compact?: 'auto';
-    /** The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. */
-    value:   string | number | null;
     /** `'number'`, `'currency'` or `'percent'` (percent points), written in the app's locale. See Stat. */
     format?: 'number' | 'currency' | 'percent';
     /** ISO 4217 code for `format="currency"`. Default `'BRL'`. */
@@ -62,12 +60,24 @@
     onretry?: () => void;
     /** Under the number and the chart: a target bar, a note. */
     footer?: Snippet;
-    /** Loading placeholder: same size as the loaded card, announced as busy. */
-    skeleton?: boolean;
     class?:  string;
+    /** Not rendered: draw a chart in `chart` and anything else in `footer`. */
+    children?: never;
   }
 
-  let { title, labelEnd, compact, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone, chart, skeleton = false, href, onclick, linkLabel, error, onretry, footer, target, class: className = '', ...rest }: Props = $props();
+  type Props = BaseProps &
+    (
+      | {
+          /** Loading placeholder: same size as the loaded card, announced as busy. It needs no `value`. */
+          skeleton: true; value?: string | number | null;
+        }
+      | { skeleton?: boolean;
+          /** The number. `null` is "no data yet": "No data" in the box a number fills. See Stat. */
+          value: string | number | null;
+        }
+    );
+
+  let { title, labelEnd, compact, value, format, currency, animate = true, unit, hint, trend, trendTone, icon, iconStyle = 'corner', tone, chart, skeleton = false, href, onclick, linkLabel, error, onretry, footer, target, class: className = '', children, ...rest }: Props = $props();
 
   // Stat renders the `.ca-kpi__*` classes apps target while it sits inside a KpiCard.
   setContext(KPI_CONTEXT, {
@@ -81,6 +91,11 @@
 
   const tile = $derived(iconStyle === 'tile');
 
+  $effect(() => {
+    if (children) devWarn(
+        'kpi-children',
+      `<KpiCard title="${title}"> does not render its children: put a chart in the \`chart\` snippet and anything else in \`footer\`.`);
+  });
   $effect(() => {
     if (!skeleton && !error && trend === undefined && hint === undefined)
       devWarn(
@@ -98,7 +113,7 @@
         <IconSlot {icon} size={20} stroke-width={1.75} />
       </span>
     {/if}
-    <Stat label={title} {labelEnd} {compact} {value} {format} {currency} {animate} {unit} {hint} {trend} {trendTone} size={tile ? 'lg' : undefined} />
+    <Stat label={title} {labelEnd} {compact} value={value ?? null} {format} {currency} {animate} {unit} {hint} {trend} {trendTone} size={tile ? 'lg' : undefined} />
     {#if icon && !tile}
       <span class="ca-kpi__icon" aria-hidden="true">
         <IconSlot {icon} size={16} stroke-width={1.75} />

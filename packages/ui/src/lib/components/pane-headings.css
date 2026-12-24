@@ -1,0 +1,15 @@
+/* A page sized title inside a pane reads like a landing page (#2614): a plain `h1` there is at most 24px and the
+   levels below follow. A `Heading` with a `size`, and the display sizes, stay. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    :where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body) {
+        --ca-x-pane-h1: var(--ca-font-size-h3);
+        --ca-x-pane-h2: var(--ca-font-size-h4);
+        --ca-x-pane-h3: var(--ca-font-size-h5);
+        --ca-x-pane-h4: var(--ca-font-size-h6);
+    }
+    :where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body) h1 { font-size: var(--ca-font-size-h3); }
+    :where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body) h2 { font-size: var(--ca-font-size-h4); }
+    :where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body) h3 { font-size: var(--ca-font-size-h5); }
+    :where(.ca-surface-panel, .ca-bubble, .ca-msg-row__body) h4 { font-size: var(--ca-font-size-h6); }
+}

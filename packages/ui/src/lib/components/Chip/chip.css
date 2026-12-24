@@ -1,0 +1,131 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-chip {
+      --ca-chip-shade: oklch(0 0 0);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ca-space-1);
+      min-height: var(--ca-space-7);
+      border-radius: var(--ca-radius-chip);
+      padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-3);
+      font-size: var(--ca-font-size-caption);
+      font-weight: var(--ca-font-weight-medium);
+      color: var(--ca-text-secondary);
+      background: var(--ca-chip-bg);
+      border: var(--ca-border-width) solid var(--ca-chip-border-color);
+      box-shadow: var(--ca-chip-shadow);
+      transition:
+        background var(--ca-paint-fast) var(--ca-ease-standard),
+        color var(--ca-paint-fast) var(--ca-ease-standard),
+        scale var(--ca-duration-press) var(--ca-ease-standard);
+      user-select: none;
+      /* One line when it fits. In a cell narrower than the label, or under a larger text size or the spacing of
+         WCAG 1.4.12, the label wraps and the chip grows: it never cuts its text (#1232, #1340, #1619). */
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .ca-chip--interactive {
+      cursor: pointer;
+    }
+    .ca-chip--interactive:active { scale: var(--ca-press-scale, 0.96); }
+
+    /* The chip and its X take `.ca-hit` (utilities.css): an invisible 24px hit area on a fine pointer (a sm
+       chip is drawn 20px, #1056; the X 16px, #1086) and the touch target under a coarse one (#1842, #1817). */
+
+    .ca-chip--interactive:hover {
+      background: var(--ca-action-hover);
+      color: var(--ca-text-primary);
+    }
+
+    .ca-chip--selected {
+      background: color-mix(in oklab, var(--ca-brand-main) 15%, var(--ca-glass-tint));
+      border-color: color-mix(in oklab, var(--ca-brand-main) 40%, transparent);
+      color: var(--ca-brand-text);
+    }
+
+    .ca-chip__icon {
+      display: flex;
+      align-items: center;
+      margin-left: calc(-1 * var(--ca-space-1));
+    }
+
+    .ca-chip__label {
+      line-height: var(--ca-line-height-snug);
+      min-width: 0;
+      overflow-wrap: break-word; /* #2241 */
+    }
+
+    .ca-chip__delete {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--ca-space-4);
+      height: var(--ca-space-4);
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      opacity: var(--ca-chip-delete-opacity, var(--_x-opacity, 0.7));
+      margin-right: calc(-1 * var(--ca-space-1-5));
+      padding: 0;
+      transition: opacity var(--ca-duration-fast) var(--ca-ease-standard),
+                  background var(--ca-paint-fast) var(--ca-ease-standard);
+    }
+
+    /* The circle stays 16px (hit area above). It sits over the chip's own hit area (`::after`), so a press on the
+       X removes instead of selecting. */
+    .ca-chip__delete { position: relative; z-index: 1; }
+
+    .ca-chip__delete:hover {
+      opacity: 1;
+      background: var(--ca-action-hover);
+    }
+
+    .ca-chip__delete { --ca-focus-offset: var(--ca-border-width); }
+
+    /* Variant colours */
+    .ca-chip--success { background: var(--ca-semantic-success-muted, color-mix(in oklab, var(--ca-semantic-success) 14%, transparent)); color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-success) 30%, transparent); }
+    .ca-chip--error   { background: var(--ca-semantic-error-muted, color-mix(in oklab, var(--ca-semantic-error)   14%, transparent)); color: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error)   65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-error)   30%, transparent); }
+    .ca-chip--warning { background: var(--ca-semantic-warning-muted, color-mix(in oklab, var(--ca-semantic-warning) 14%, transparent)); color: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-warning) 30%, transparent); }
+    .ca-chip--info    { background: var(--ca-semantic-info-muted, color-mix(in oklab, var(--ca-semantic-info)    14%, transparent)); color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info)    65%, var(--ca-chip-shade))); border-color: color-mix(in oklab, var(--ca-semantic-info)    30%, transparent); }
+    .ca-chip--brand   { background: color-mix(in oklab, var(--ca-brand-main) 14%, transparent); color: var(--ca-brand-text);  border-color: color-mix(in oklab, var(--ca-brand-main) 30%, transparent); }
+
+    /* Dark mode variants: raise L for legibility */
+    .dark .ca-chip--success,
+    [data-theme-scope='dark'] .ca-chip--success { color: var(--ca-semantic-success-fg, var(--ca-semantic-success)); border-color: color-mix(in oklab, var(--ca-semantic-success) 35%, transparent); }
+    .dark .ca-chip--error,
+    [data-theme-scope='dark'] .ca-chip--error { color: var(--ca-semantic-error-fg, var(--ca-semantic-error)); border-color: color-mix(in oklab, var(--ca-semantic-error)   35%, transparent); }
+    .dark .ca-chip--warning,
+    [data-theme-scope='dark'] .ca-chip--warning { color: var(--ca-semantic-warning-fg, var(--ca-semantic-warning)); border-color: color-mix(in oklab, var(--ca-semantic-warning) 35%, transparent); }
+    .dark .ca-chip--info,
+    [data-theme-scope='dark'] .ca-chip--info { color: var(--ca-semantic-info-fg, var(--ca-semantic-info)); border-color: color-mix(in oklab, var(--ca-semantic-info)    35%, transparent); }
+
+    /* A light island inside a dark page: back to the light-mode text of the variants above. */
+    [data-theme-scope='light'] .ca-chip--success { color: var(--ca-semantic-success-fg, color-mix(in oklab, var(--ca-semantic-success) 65%, var(--ca-chip-shade))); }
+    [data-theme-scope='light'] .ca-chip--error   { color: var(--ca-semantic-error-fg, color-mix(in oklab, var(--ca-semantic-error)   65%, var(--ca-chip-shade))); }
+    [data-theme-scope='light'] .ca-chip--warning { color: var(--ca-semantic-warning-fg, color-mix(in oklab, var(--ca-semantic-warning) 65%, var(--ca-chip-shade))); }
+    [data-theme-scope='light'] .ca-chip--info    { color: var(--ca-semantic-info-fg, color-mix(in oklab, var(--ca-semantic-info)    65%, var(--ca-chip-shade))); }
+
+    .ca-chip__hint,
+    .ca-chip__count {
+      font-weight: var(--ca-font-weight-regular);
+      font-variant-numeric: tabular-nums;
+      color: color-mix(in oklab, currentColor 94%, transparent);
+    }
+
+    /* Any colour: the label is pulled toward the text colour until it reads on its own tint, in both schemes. */
+    .ca-chip--custom {
+      /* A colour of the user's: the X is as strong as the label, or it fades out on white or black. */
+      --_x-opacity: 1;
+      background: color-mix(in oklab, var(--ca-chip-custom) 14%, transparent);
+      color: color-mix(in oklab, var(--ca-chip-custom) 35%, var(--ca-text-primary));
+      border-color: color-mix(in oklab, var(--ca-chip-custom) 30%, transparent);
+    }
+    .ca-chip--custom.ca-chip--selected { border-color: var(--ca-chip-custom); }
+
+    /* Size */
+    .ca-chip--sm { font-size: var(--ca-font-size-micro); min-height: var(--ca-space-5); padding: calc(var(--ca-space-0-5) / 2) var(--ca-space-2); }
+    .ca-chip--lg { font-size: var(--ca-font-size-body1); min-height: var(--ca-touch-target); padding-inline: var(--ca-space-4); }
+}

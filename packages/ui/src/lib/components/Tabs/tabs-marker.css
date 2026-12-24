@@ -34,6 +34,13 @@
     :root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled])::after {
       background: transparent;
     }
+    :root[data-ca-markers] .ca-tabs-trigger[data-orientation='vertical'][data-variant='line']:not([disabled]) .ca-tabs-trigger__marker {
+      inset: 0;
+      height: auto;
+      border-radius: inherit;
+      background: var(--ca-action-selected);
+    }
+    :root[data-ca-markers] .ca-tabs-trigger[data-orientation='vertical'][data-variant='line'][data-state='active']:not([disabled]) { background: transparent; }
     @media (forced-colors: active) {
       :root[data-ca-markers] .ca-tabs-trigger[data-variant='line']:not([disabled]) .ca-tabs-trigger__marker {
         background: Highlight;

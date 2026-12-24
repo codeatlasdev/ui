@@ -1,0 +1,40 @@
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-period {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ca-space-1);
+      max-width: 100%;
+    }
+    .ca-period__step,
+    .ca-period .ca-period__label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--ca-touch-target);
+      border: var(--ca-border-width) solid transparent;
+      border-radius: var(--ca-radius-control, var(--ca-radius-md));
+      background: transparent;
+      color: var(--ca-text-primary);
+      font: inherit;
+    }
+    .ca-period__step { flex: none; min-width: var(--ca-touch-target); padding: 0; }
+    .ca-period__step:disabled { color: var(--ca-text-disabled); }
+    .ca-period__step:hover:not(:disabled),
+    .ca-period .ca-period__label:hover { background: var(--ca-action-hover); }
+    /* One width for every period of a granularity, so the buttons stay under the finger. */
+    .ca-period .ca-period__label {
+      min-width: 0;
+      width: var(--ca-period-label-width, var(--_w));
+      padding: 0 var(--ca-space-2);
+      font-size: var(--ca-font-size-body2);
+      font-weight: var(--ca-font-weight-medium);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .ca-period[data-granularity="day"] { --_w: 19ch; }
+    .ca-period[data-granularity="week"] { --_w: 24ch; }
+    .ca-period[data-granularity="month"] { --_w: 18ch; }
+    .ca-period[data-granularity="year"] { --_w: 8ch; }
+    .ca-period__year { font-variant-numeric: tabular-nums; }
+}

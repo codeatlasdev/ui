@@ -289,6 +289,7 @@
   }
 
   .ca-cal__heading {
+    font-variant-numeric: tabular-nums;
     font-size: var(--ca-font-size-body2);
     font-weight: var(--ca-font-weight-semibold);
   }

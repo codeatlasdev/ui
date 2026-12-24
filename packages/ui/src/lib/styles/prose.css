@@ -18,6 +18,11 @@
   min-width: 0;
 }
 
+.ca-prose :where(p) {
+  font-size: var(--ca-font-size-body1);
+  line-height: var(--ca-line-height-prose);
+}
+
 .ca-prose > :first-child { margin-top: 0; }
 .ca-prose > :last-child { margin-bottom: 0; }
 
