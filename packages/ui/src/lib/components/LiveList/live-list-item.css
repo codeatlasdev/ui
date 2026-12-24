@@ -1,0 +1,22 @@
+/* A row of `LiveList`, and how one that arrives comes in. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    .ca-live-list__item {
+      display: flex;
+      align-items: center;
+      gap: var(--ca-space-3);
+      padding: var(--ca-space-2) var(--ca-space-4);
+      border-bottom: var(--ca-border-width) solid var(--ca-outline-subtle);
+      font-size: var(--ca-font-size-body2);
+      color: var(--ca-text-primary);
+    }
+    .ca-live-list__item[data-new] {
+      animation: ca-live-list-in var(--ca-enter-base) var(--ca-ease-decelerate) backwards;
+    }
+    @keyframes ca-live-list-in {
+      from { opacity: 0; translate: calc(var(--ca-space-4) * -1) 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ca-live-list__item[data-new] { animation: none; }
+    }
+}

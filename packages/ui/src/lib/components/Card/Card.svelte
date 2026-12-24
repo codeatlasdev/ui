@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './card-press.css';
   /**
    * Card — a Surface with a header (`title`, `headerActions`), padding and an optional link.
    * Every Surface prop (`elevation`, `material`, `tone`, `variant`, `radius`, `glow`) passes through;
@@ -10,10 +11,9 @@
    * The content is already padded (`--ca-card-padding`, 20px). Do not wrap it in a padded `<div>`:
    * the two add up to 40px. Use `padding` for another density, `flush` when you bring your own.
    */
-  import type { Snippet } from 'svelte';
+  import type { ComponentProps, Snippet } from 'svelte';
   import type { HeadingLevel } from '../../types.js';
   import Surface from '../Surface/Surface.svelte';
-  import type { ComponentProps } from 'svelte';
   import { checkDoublePadding, checkNested } from './card-dev.js';
   import { routed } from '../../utils/route-link.js';
 

@@ -20,8 +20,11 @@
       white-space: nowrap;
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
-        color var(--ca-paint-fast) var(--ca-ease-standard);
+        color var(--ca-paint-fast) var(--ca-ease-standard),
+        scale var(--ca-duration-press) var(--ca-ease-standard);
     }
+
+    .ca-tabs-trigger:active:not([disabled]) { scale: var(--ca-press-scale, 0.96); }
 
     .ca-tabs-trigger:hover:not([disabled]) {
       color: var(--ca-text-primary);

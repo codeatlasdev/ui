@@ -1,6 +1,57 @@
 /* NumberField: the step buttons, the input, the unit companion and the hint. */
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
+    /* ── Root ──────────────────────────────────────────────────── */
+    .ca-nf {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ca-nf-gap, var(--ca-field-gap, var(--ca-space-1)));
+      width: var(--ca-field-width, auto);
+      min-width: var(--ca-field-min-width, 0);
+    }
+
+    /* ── Label ─────────────────────────────────────────────────── */
+    .ca-nf__label {
+      font-size: var(--ca-font-size-label);
+      font-weight: var(--ca-font-weight-medium);
+      color: var(--ca-text-primary);
+      line-height: var(--ca-nf-label-line-height, var(--ca-field-label-leading, var(--ca-line-height-snug)));
+      letter-spacing: var(--ca-nf-label-tracking, var(--ca-field-label-tracking, inherit));
+      user-select: none;
+    }
+
+    .ca-nf__req {
+      color: var(--ca-field-required-color, var(--ca-semantic-error));
+    }
+
+    /* ── Wrap ──────────────────────────────────────────────────── */
+    .ca-nf__wrap {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: var(--ca-field-radius, var(--ca-radius-control));
+      overflow: hidden;
+      height: var(--ca-control-height);
+    }
+
+    .ca-nf--disabled .ca-nf__wrap { pointer-events: none; }
+
+    /* ── Size: sm ──────────────────────────────────────────────── */
+    .ca-nf--sm .ca-nf__wrap {
+      height: var(--ca-control-height-sm);
+    }
+
+    .ca-nf--sm .ca-nf__btn {
+      width: var(--ca-space-7);
+    }
+
+    .ca-nf--sm .ca-nf__input {
+      font-size: var(--ca-input-font-size-sm);
+    }
+
+    /* ── Size: lg (public forms; the height of a Button lg) ──── */
+    .ca-nf--lg .ca-nf__wrap { height: var(--ca-field-height-lg, var(--ca-control-height-lg)); }
+    .ca-nf--lg .ca-nf__input { font-size: max(var(--ca-input-font-floor), var(--ca-font-size-body1)); }
+
     /* ── Suffix: the unit companion shares the control row ─────── */
     .ca-nf__row {
       display: flex;
@@ -31,6 +82,11 @@
       border: none;
       cursor: pointer;
       color: var(--ca-text-secondary);
+      /* A held button repeats: no text selection, callout or double-tap zoom. */
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       transition:
         background var(--ca-paint-fast) var(--ca-ease-standard),
         color      var(--ca-paint-fast) var(--ca-ease-standard);

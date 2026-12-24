@@ -16,6 +16,7 @@ void mock.module("$app/navigation", () => ({
 	goto,
 }));
 const { default: UnsavedGuard } = await import("./unsaved-guard.svelte");
+const { default: Exit } = await import("./UnsavedExit.test.svelte");
 
 function go(extra: Partial<Navigation> = {}) {
 	const cancel = mock();
@@ -85,5 +86,14 @@ describe("UnsavedGuard (#2718)", () => {
 	it("lets the page's own path through", () => {
 		render(UnsavedGuard, { when: true, stayOnPath: "/list" });
 		expect(go()).not.toHaveBeenCalled();
+	});
+
+	it("guards an exit inside the page with the same dialog (#2491)", async () => {
+		const onclose = mock();
+		const view = render(Exit, { onclose });
+		await click(view.getByRole("button", { name: "Close panel" }));
+		expect(onclose).not.toHaveBeenCalled();
+		await click(await button("Discard"));
+		expect(onclose).toHaveBeenCalledTimes(1);
 	});
 });

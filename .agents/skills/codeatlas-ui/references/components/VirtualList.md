@@ -24,7 +24,8 @@ The installed package outranks this file: `get_component("VirtualList")` (MCP) a
 | `hasMore?` | `boolean` | `false` | Older rows exist. Shows the "Load older" button and enables scroll-triggered loading. |
 | `loadingMore?` | `boolean` | `false` | Older rows are being fetched. Suppresses further `onloadmore` calls. |
 | `loadThreshold?` | `number` | `120` | Distance from the top, in px, that triggers `onloadmore`. |
-| `onloadmore?` | `() => void \| Promise<void>` |  | Fetch older rows. |
+| `onloadmore?` | `() => void \| Promise<unknown>` |  | Fetch older rows. A returned promise that rejects counts as `loadError`. |
+| `loadError?` | `unknown` |  | The last page failed: while set the list does not call `onloadmore` by itself and offers "Retry". |
 | `separated?` | `(prev: T \| undefined, next: T) => boolean` |  | A divider before a row (a day, "New messages"), drawn by `separator`. Called with the previous row (`undefined` before the first) and this one; return `true` to draw one. It lives inside the row it precedes, so it is part of that row's measured height and of every offset, and `aria-setsize` / `aria-posinset` count rows only. Give such rows a taller `estimateSize` to avoid a correction. |
 | `stickySeparators?` | `boolean` | `false` | Pins the separator of the group in view at the top while its rows scroll (a sticky day header). The copy is `aria-hidden`, the real one stays in its row; the next group's separator pushes it away. |
 | `onatbottomchange?` | `(atBottom: boolean) => void` |  | The reader reached or left the end of the list. At most once per frame; starts as `true`. |
@@ -37,7 +38,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-virtual-list` `ca-virtual-list--bordered` `ca-virtual-list__empty` `ca-virtual-list__head` `ca-virtual-list__item` `ca-virtual-list__list` `ca-virtual-list__loading` `ca-virtual-list__older` `ca-virtual-list__pin` `ca-virtual-list__scroller` `ca-virtual-list__sticky`
+Parts: `ca-virtual-list` `ca-virtual-list--bordered` `ca-virtual-list__empty` `ca-virtual-list__failed` `ca-virtual-list__head` `ca-virtual-list__item` `ca-virtual-list__list` `ca-virtual-list__loading` `ca-virtual-list__older` `ca-virtual-list__pin` `ca-virtual-list__scroller` `ca-virtual-list__sticky`
 
 Internal (may change in any release): `ca-virtual-list-flash` `ca-x-vlist-foot` `ca-x-vlist-tail`
 

@@ -22,6 +22,13 @@ Forwards other attributes to `<dialog>`.
 
 Parts: `ca-mobile-pane` `ca-mobile-pane__body` `ca-mobile-pane__body--fixed`
 
+Internal (may change in any release): `ca-mobile-pane-in` `ca-mobile-pane-out`
+
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-app-top`: `0px`, inset of `.ca-mobile-pane`
+- `--ca-mobile-pane-offset`: `-100%`, set on `.ca-mobile-pane:dir(rtl)`
+
+Data attributes: `data-state` (`closed` `open`)
+
+Tokens: `--ca-mobile-pane-offset`

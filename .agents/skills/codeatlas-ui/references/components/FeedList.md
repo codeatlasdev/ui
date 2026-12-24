@@ -13,7 +13,8 @@ The installed package outranks this file: `get_component("FeedList")` (MCP) answ
 | `total?` | `number` |  | Size of the whole feed when the server knows it (`aria-setsize`). |
 | `hasMore?` | `boolean` | `false` | More pages exist after the last item. |
 | `loadingMore?` | `boolean` | `false` | A page is loading: shows a spinner and holds `onloadmore`. |
-| `onloadmore?` | `() => void` |  | The end of the feed is in view and `hasMore`: fetch the next page. |
+| `onloadmore?` | `() => void \| Promise<unknown>` |  | The end of the feed is in view and `hasMore`: fetch the next page. A returned promise that rejects counts as `loadError`. |
+| `loadError?` | `unknown` |  | The last page failed: while set the list does not call `onloadmore` by itself and offers "Retry". |
 | `buffer?` | `boolean` | `true` | Hold arrivals while the reader is away from the top. `false` inserts them at once. |
 | `scroll?` | `'list' \| 'page'` | `'list'` | What scrolls. `list`: the feed scrolls inside its `height`. `page`: it grows with the page, with no scroller or frame of its own (`height` and `frame` do nothing). |
 | `rootMargin?` | `string` | `'0px'` | How far ahead of the end `onloadmore` fires, as `IntersectionObserver` takes it (`'400px'`). |
@@ -31,7 +32,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'onselect'>`
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__pill` `ca-feed-list__scroller`
+Parts: `ca-feed-list` `ca-feed-list__empty` `ca-feed-list__end` `ca-feed-list__frame` `ca-feed-list__item` `ca-feed-list__more` `ca-feed-list__pill` `ca-feed-list__scroller`
 
 Variables: `--ca-feed-list-h`
 

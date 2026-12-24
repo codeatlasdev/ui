@@ -186,7 +186,7 @@ id	group	page	title	names	tags	summary
 185	layout	list-page	PageShell		page-shell,dashboard,kpi-grid,kpi-card,card,list-page	A dashboard page shell with four KPI cards and a placeholder card for a chart or table.
 186	layout	mobile-pane	Chat		mobile-pane,chat,mobile,icon-button,text-field,conversation	A button that opens a full-screen mobile pane titled Maria Souza with a message list, a header action and a composer.
 187	layout	page-shell	Dashboard page		page-shell,dashboard,kpi-grid,card,actions,header	A page shell inside a flush card with a title, description, New report action, four KPI cards and a card of recent orders.
-188	layout	sticky-actions	End aligned		sticky-actions,dirty,form,save-bar,scroll,text-field	A scrolling shop form whose Cancel and Save bar only appears once a field differs from what is saved.
+188	layout	sticky-actions	Unsaved changes		sticky-actions,dirty,form,save-bar,scroll,text-field	A shop form whose save bar appears once a field changes.
 189	layout	sticky-actions	Stretch		sticky-actions,stretch,wizard,action-bar,scroll,align	A scrolling area with a sticky bar whose Back and Continue buttons stretch across the width.
 190	charts	bar	Horizontal bars		bar-chart,horizontal,ranking,categories,value-formatter,card	A horizontal bar chart ranking eight products by a single Sales series, with values formatted as thousands.
 191	charts	bar	Stacked bars		bar-chart,stacked,series,categories,revenue,card	A stacked bar chart splitting six months of revenue into four acquisition channels.

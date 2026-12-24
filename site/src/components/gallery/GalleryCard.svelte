@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Checkbox } from "@codeatlasdev/ui";
-	import { ArrowUpRight } from "@lucide/svelte";
+	import { Button } from "@codeatlasdev/ui";
+	import { Check, Plus } from "@lucide/svelte";
 	import { type GalleryCard, viewerHref } from "~/lib/gallery-card";
 	import GalleryCardText from "./GalleryCardText.svelte";
 	import GalleryPreview from "./GalleryPreview.svelte";
@@ -22,24 +22,28 @@
 	<article class={['gx-card', { 'gx-card--picked': picked }]} id={card.id} bind:this={article}>
 		<div class="gx-card__stage">
 			{#if card.route}
-				<PageThumb route={card.route} />
+				<PageThumb route={card.route} size="auto" />
 			{:else if card.path}
-				<div class="gx-card__live"><GalleryPreview path={card.path} title={card.title} /></div>
+				<GalleryPreview path={card.path} />
 			{/if}
-			<!-- The stretched link: the whole stage opens the viewer; one real link per card for the keyboard. -->
-			<a class="gx-card__open" href={viewerHref(card.id)} aria-label={`Open ${card.title}`} onclick={() => article && onopen(article)}>
-				<span class="gx-card__open-label" aria-hidden="true">Open <ArrowUpRight size={14} /></span>
-			</a>
-			<span class="gx-card__pick">
-				<Checkbox
-					label="Pick for AI"
-					aria-label={`Pick for AI: ${card.title}`}
-					checked={picked}
-					onchange={(on) => onpick(card.id, on)}
-				/>
-			</span>
 		</div>
+		<!-- The stretched link: a tap anywhere on the card opens the viewer. -->
+		<a class="gx-card__open" href={viewerHref(card.id)} aria-label={`Open ${card.title}`} onclick={() => article && onopen(article)}></a>
 		<GalleryCardText {card} />
+		<span class="gx-card__pick">
+			<Button
+				size="sm"
+				variant={picked ? "outlined" : "ghost"}
+				aria-pressed={picked}
+				aria-label={`${picked ? "In AI list" : "Add to AI list"}: ${card.title}`}
+				onclick={() => onpick(card.id, !picked)}
+			>
+				{#snippet leading()}
+					{#if picked}<Check size={14} aria-hidden="true" />{:else}<Plus size={14} aria-hidden="true" />{/if}
+				{/snippet}
+				{picked ? "In AI list" : "Add to AI list"}
+			</Button>
+		</span>
 	</article>
 </li>
 
@@ -50,7 +54,8 @@
 	}
 	.gx-card {
 		display: grid;
-		grid-template-rows: auto auto 1fr;
+		position: relative;
+		grid-template-rows: auto auto 1fr auto;
 		gap: var(--ca-space-2);
 		min-width: 0;
 		scroll-margin-block: calc(var(--ca-space-16) * 2);
@@ -68,13 +73,6 @@
 			box-shadow var(--ca-paint-fast) var(--ca-ease-standard),
 			translate var(--ca-duration-fast) var(--ca-ease-standard);
 	}
-	.gx-card__live {
-		display: grid;
-		place-items: center;
-		height: 100%;
-		padding: var(--ca-space-5);
-		box-sizing: border-box;
-	}
 	.gx-card:hover .gx-card__stage,
 	.gx-card:focus-within .gx-card__stage {
 		box-shadow:
@@ -90,68 +88,21 @@
 	.gx-card__open {
 		position: absolute;
 		inset: 0;
-		display: flex;
-		align-items: flex-end;
-		justify-content: flex-end;
-		padding: var(--ca-space-3);
-		color: var(--ca-text-primary);
-		text-decoration: none;
-		border-radius: inherit;
-		--ca-focus-offset: calc(var(--ca-border-width-focus) * -1);
+		border-radius: var(--ca-radius-lg);
 	}
-	.gx-card__open-label {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--ca-space-1);
-		min-height: var(--ca-space-8);
-		padding-inline: var(--ca-space-3);
-		border-radius: var(--ca-radius-pill);
-		background: var(--ca-surface-raised);
-		box-shadow:
-			inset 0 0 0 var(--ca-border-width) var(--ca-outline-default),
-			var(--ca-shadow-sm);
-		font-size: var(--ca-font-size-body2);
-		font-weight: var(--ca-font-weight-medium);
-		opacity: 0;
-		translate: 0 var(--ca-space-1);
-		transition:
-			opacity var(--ca-duration-fast) var(--ca-ease-standard),
-			translate var(--ca-duration-fast) var(--ca-ease-standard);
-	}
+	/* Above the link: its own action, under the demo and never on it. */
 	.gx-card__pick {
-		position: absolute;
-		inset-block-start: var(--ca-space-2);
-		inset-inline-start: var(--ca-space-2);
-		display: grid;
-		place-items: center;
-		padding: var(--ca-space-1);
-		border-radius: var(--ca-radius-md);
-		background: var(--ca-surface-raised);
-		box-shadow: var(--ca-shadow-sm);
-		opacity: 0;
-		transition: opacity var(--ca-duration-fast) var(--ca-ease-standard);
+		position: relative;
+		justify-self: start;
+		margin-inline-start: calc(var(--ca-space-3) * -1);
 	}
-	.gx-card:hover .gx-card__open-label,
-	.gx-card__open:focus-visible .gx-card__open-label {
-		opacity: 1;
+	/* A press answers at once. */
+	.gx-card:has(.gx-card__open:active) .gx-card__stage {
 		translate: 0;
-	}
-	.gx-card:hover .gx-card__pick,
-	.gx-card__pick:focus-within,
-	.gx-card--picked .gx-card__pick {
-		opacity: 1;
-	}
-	/* Touch has no hover: both controls are always there. */
-	@media (hover: none) {
-		.gx-card__open-label,
-		.gx-card__pick {
-			opacity: 1;
-			translate: 0;
-		}
+		box-shadow: inset 0 0 0 var(--ca-border-width) var(--ca-outline-strong);
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.gx-card__stage,
-		.gx-card__open-label {
+		.gx-card__stage {
 			transition: none;
 			translate: none;
 		}
@@ -162,7 +113,7 @@
 	/* A phone lays out only the cards near the screen. Not where a pointer hovers: it would clip the raised shadow. */
 	@media (hover: none) {
 		.gx-cell {
-			--gx-cell-h: 24rem;
+			--gx-cell-h: 31rem;
 			content-visibility: auto;
 			contain-intrinsic-size: auto var(--gx-cell-h);
 		}

@@ -11,7 +11,9 @@ import DirtySrc from "~/demos/layout/sticky-actions/Dirty.svelte?raw";
 import Stretch from "~/demos/layout/sticky-actions/Stretch.svelte";
 import StretchSrc from "~/demos/layout/sticky-actions/Stretch.svelte?raw";
 
-<Demo title="End aligned" description="Buttons sit on the right. The bar only renders while the form is dirty (show)." src={DirtySrc}><Dirty client:visible /></Demo>
+<Demo title="Unsaved changes" description="A SaveBar, built on StickyActions: the bar renders only while the form is dirty." src={DirtySrc}><Dirty client:visible /></Demo>
+
+For a whole record with "unsaved changes", save, discard and Ctrl/⌘+S, use [`SaveBar`](/docs/layout/save-bar/).
 
 ## Usage
 

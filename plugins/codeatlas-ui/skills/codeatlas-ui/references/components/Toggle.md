@@ -24,4 +24,8 @@ Forwards other attributes to `<button>`.
 
 Parts: `ca-toggle-group` `ca-toggle-group--md` `ca-toggle-group--outlined` `ca-toggle-group--sm` `ca-toggle-group__item`
 
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-press-scale`: `0.96`, scale of `.ca-toggle-group__item:active:not([disabled])`
+
 Data attributes: `data-orientation` (`vertical`), `data-state` (`on`)

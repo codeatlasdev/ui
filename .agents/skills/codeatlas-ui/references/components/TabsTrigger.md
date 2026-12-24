@@ -24,6 +24,7 @@ Parts: `ca-tabs-trigger` `ca-tabs-trigger__count` `ca-tabs-trigger__icon` `ca-ta
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-calm`: `0%`, background of `.ca-tabs-trigger[data-state='active']`
+- `--ca-press-scale`: `0.96`, scale of `.ca-tabs-trigger:active:not([disabled])`
 - `--ca-tabs-active-bg`: `color-mix(in oklab, var(--ca-brand-fill) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-surface-overlay))`, background of `.ca-tabs-trigger[data-state='active']`
 - `--ca-tabs-active-fg`: `color-mix(in oklab, var(--ca-brand-contrast) var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-text-primary))`, color of `.ca-tabs-trigger[data-state='active']`
 - `--ca-tabs-active-shadow`: `inset 0 0 0 var(--ca-border-width) color-mix(in oklab, transparent var(--ca-tabs-brand, calc(100% - var(--ca-calm, 0%))), var(--ca-outline-control))`, box-shadow of `.ca-tabs-trigger[data-state='active']`

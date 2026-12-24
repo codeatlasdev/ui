@@ -5,9 +5,9 @@ import SiteHeader from "~/components/site/SiteHeader.svelte";
 import PageThumb from "~/components/gallery/PageThumb.svelte";
 import { screens, starters } from "~/data/templates";
 import { ITEMS } from "~/lib/gallery-items";
+import { lightOf } from "~/lib/template-light";
 import Base from "~/layouts/Base.astro";
 import { SECTIONS } from "~/lib/nav";
-
 /** The landing page with the code of a screen. */
 const codeOf = (route: string) => `/gallery/${ITEMS.find((i) => i.route === route)?.id}/`;
 ---
@@ -33,7 +33,7 @@ const codeOf = (route: string) => `/gallery/${ITEMS.find((i) => i.route === rout
 			<div class="tpl__starters">
 				{starters.map((s) => (
 					<article class="tpl__starter" aria-labelledby={`s-${s.id}`}>
-						<a class="tpl__shot" href={s.open} aria-label={`Open ${s.title}`}><PageThumb route={s.open} /></a>
+						<a class="tpl__shot product-tint" style={lightOf(s.open)} href={s.open} aria-label={`Open ${s.title}`}><PageThumb route={s.open} /></a>
 						<div class="tpl__starter-head">
 							<h3 id={`s-${s.id}`}>{s.title}</h3>
 							<p>{s.lead}</p>
@@ -73,7 +73,7 @@ const codeOf = (route: string) => `/gallery/${ITEMS.find((i) => i.route === rout
 							{g.pages.map((p) => (
 								<li>
 									<a href={p.href}>
-										<span class="tpl__shot"><PageThumb route={p.href} /></span>
+										<span class="tpl__shot product-tint" style={lightOf(p.href)}><PageThumb route={p.href} /></span>
 										<span>{p.title}</span>
 									</a>
 									<a class="tpl__code" href={codeOf(p.href)}>Get the code<span class="ca-sr-only"> of {p.title}</span></a>
@@ -101,7 +101,7 @@ const codeOf = (route: string) => `/gallery/${ITEMS.find((i) => i.route === rout
 		gap: var(--ca-space-12);
 		outline: none;
 	}
-	.tpl__head { display: grid; gap: var(--ca-space-4); }
+	.tpl__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-4); overflow-wrap: anywhere; }
 	.tpl__head h1 {
 		margin: 0;
 		font-size: var(--ca-font-size-h1);
@@ -129,17 +129,23 @@ const codeOf = (route: string) => `/gallery/${ITEMS.find((i) => i.route === rout
 		.tpl__starter { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--ca-space-8); }
 		.tpl__pages { grid-column: 1 / -1; }
 	}
-	/* A window on the real page: the width of the card, the proportions of a laptop. */
+	/* A window on the real page, standing on its product's colour. */
 	.tpl__shot {
 		display: block;
 		aspect-ratio: 16 / 10;
 		overflow: hidden;
-		border: var(--ca-border-width) solid var(--ca-outline-default);
+		padding: var(--ca-space-4) var(--ca-space-4) 0;
 		border-radius: var(--ca-radius-lg);
-		transition: border-color var(--ca-paint-fast) var(--ca-ease-standard);
 	}
-	a.tpl__shot:hover,
-	a:hover > .tpl__shot { border-color: var(--ca-brand-main); }
+	.tpl__shot :global(.thumb) {
+		border-radius: var(--ca-radius-md) var(--ca-radius-md) 0 0;
+		box-shadow: var(--ca-shadow-md);
+		transition: translate var(--ca-duration-base) var(--ca-ease-decelerate);
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		a.tpl__shot:hover :global(.thumb),
+		a:hover > .tpl__shot :global(.thumb) { translate: 0 calc(var(--ca-space-1) * -1); }
+	}
 	.tpl__starter-head { display: grid; align-content: center; gap: var(--ca-space-3); }
 	.tpl__starter-head h3 { margin: 0; font-size: var(--ca-font-size-h5); color: var(--ca-text-primary); }
 	.tpl__starter-head p { margin: 0; color: var(--ca-text-secondary); max-inline-size: 48ch; }

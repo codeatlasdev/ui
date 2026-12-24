@@ -81,6 +81,10 @@
     .ca-icon-btn--neutral:hover:not(:disabled) {
       background: var(--ca-action-hover);
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .ca-icon-btn:active:not(:disabled, [aria-disabled='true']) { scale: var(--ca-press-scale, 0.92); }
+    }
+
     .ca-icon-btn--neutral:active:not(:disabled) {
       background: var(--ca-action-selected);
     }

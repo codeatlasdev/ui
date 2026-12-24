@@ -81,15 +81,10 @@ describe("CI workflow stays the 30-second gate (#1354)", () => {
 });
 
 const ACTIONS = join(import.meta.dir, "../../../../.github/actions");
-const budget = Bun.YAML.parse(readFileSync(join(ACTIONS, "budget/action.yml"), "utf8")) as {
-	runs: { steps: Step[] };
-};
-const budgetScript = budget.runs.steps.map((s) => s.run ?? "").join("\n");
-/** Runs the budget action's script with `env` (CI_JOB_START, CI_TOOLCHAIN_S, CI_INSTALL_S): exit code and output. */
+const BUDGET = join(import.meta.dir, "../../../../scripts/ci/budget.ts");
+/** Runs the budget script with `env` (CI_JOB_START, CI_TOOLCHAIN_S, CI_INSTALL_S): exit code and output. */
 const run = (env: Record<string, string>) => {
-	const p = Bun.spawnSync(["bash", "-c", budgetScript], {
-		env: { PATH: process.env.PATH ?? "", ...env },
-	});
+	const p = Bun.spawnSync([process.execPath, BUDGET], { env });
 	return { code: p.exitCode, out: p.stdout.toString() };
 };
 const now = () => Math.floor(Date.now() / 1000);

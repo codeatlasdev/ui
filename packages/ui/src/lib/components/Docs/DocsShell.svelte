@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './docs-press.css';
   import './docs-toc-inline.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { docs } from '../../i18n/groups/docs.js';
@@ -11,7 +12,6 @@
   import { restoreSidebar, saveSidebar, sidebarScript } from './sidebar-scroll.js';
   import type { DocsHeading, DocsNavGroup, DocsPagerLink, DocsSearchEntry, DocsSection } from './types.js';
   const t = useMessages(docs);
-
   /**
    * DocsShell: page frame for developer docs.
    *

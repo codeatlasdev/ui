@@ -56,7 +56,7 @@ export function grow(
 	table: Table,
 	edits: Edit[],
 	overflow: SpreadsheetOverflowCell[],
-	allow: { rows: boolean; columns: boolean }
+	allow: { rows: boolean; columns: boolean; locale?: string }
 ): Table & { left: SpreadsheetOverflowCell[]; skipped: number; grew: boolean } {
 	const columns = [...table.columns];
 	const rows = table.rows.map((r) => ({ ...r }));
@@ -76,7 +76,7 @@ export function grow(
 		const col = columns[cell.column]!;
 		const value = col.readonly
 			? { ok: false as const }
-			: parseValue(cell.value, col.type ?? "text");
+			: parseValue(cell.value, col.type ?? "text", allow.locale);
 		if (value.ok) rows[cell.row]![col.id] = value.value;
 		else skipped++;
 	}

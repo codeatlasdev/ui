@@ -26,5 +26,6 @@ Parts: `ca-ranked-bar` `ca-ranked-bar__label` `ca-ranked-bar__row` `ca-ranked-ba
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
 - `--ca-progress-bar`: `var(--ca-brand-text)`, set on `.ca-ranked-bar__row`
+- `--ca-x-progress-min`: `3%`, set on `.ca-ranked-bar__row:not([data-empty]) .ca-progress__indicator`
 
 Data attributes: `data-empty`

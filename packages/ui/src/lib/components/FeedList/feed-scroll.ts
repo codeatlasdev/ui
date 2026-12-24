@@ -55,17 +55,19 @@ export function followPage(onscroll: () => void): () => void {
 	};
 }
 
-/** Calls `onend` when `sentinel` comes within `rootMargin` of what scrolls; returns the stop. */
+/** Calls `onend` when `sentinel` comes within `rootMargin` of what scrolls and `onaway` when it is not; returns the stop. */
 export function watchEnd(
 	list: HTMLElement,
 	sentinel: Element,
 	page: boolean,
 	rootMargin: string,
-	onend: () => void
+	onend: () => void,
+	onaway: () => void
 ): () => void {
 	const io = new IntersectionObserver(
 		(entries) => {
-			if (entries.some((e) => e.isIntersecting)) onend();
+			if (entries.at(-1)?.isIntersecting) onend();
+			else onaway();
 		},
 		{ root: page ? pageScroller(list) : list, rootMargin }
 	);

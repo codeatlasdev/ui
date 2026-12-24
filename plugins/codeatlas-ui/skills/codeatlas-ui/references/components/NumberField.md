@@ -17,6 +17,7 @@ The installed package outranks this file: `get_component("NumberField")` (MCP) a
 | `min?` | `number` |  |  |
 | `max?` | `number` |  |  |
 | `step?` | `number` | `1` |  |
+| `largeStep?` | `number` |  | The step of Shift with a step button or arrow, and of Page Up / Page Down. |
 | `label?` | `string` |  |  |
 | `hideLabel?` | `boolean` | `false` | Keeps `label` for assistive tech only (`.ca-sr-only`), for a field in a toolbar, table or grid that already shows its name. |
 | `width?` | `FieldWidth` |  | `full` (default) fills the row; `auto` and `fit` size to the content; any CSS length sets the width. Written to `--ca-field-width`, so a `Toolbar` sets it for every field inside. |

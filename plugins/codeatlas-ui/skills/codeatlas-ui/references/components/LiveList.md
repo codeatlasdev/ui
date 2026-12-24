@@ -25,4 +25,8 @@ Forwards other attributes to `<div>`.
 
 Parts: `ca-live-list` `ca-live-list__count` `ca-live-list__empty` `ca-live-list__frame` `ca-live-list__head` `ca-live-list__item` `ca-live-list__jump` `ca-live-list__list` `ca-live-list__scroller`
 
+Internal (may change in any release): `ca-live-list-in`
+
 Variables: `--ca-live-list-h`
+
+Data attributes: `data-new`

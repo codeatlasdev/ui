@@ -1,141 +1,93 @@
-#!/usr/bin/env bun
-// Land an issue PR: rebase its worktree on origin/main, regenerate generated files, run the local gate (validate),
-// push and squash-merge exactly the validated head (#859, #1878), then clean up. One land at a time. TypeScript, not
-// `sh`, so a maintainer lands the same way on Windows, macOS and Linux (#1324).
-import { availableParallelism, loadavg } from "node:os";
-import { cli } from "../lib/cli.ts";
-import { isGenerated } from "../lib/generated-paths.ts";
-import { die, run } from "../lib/proc.ts";
+// `bun run issue:land <issue>...`: land the PRs of a row of issues, one after the other. Each is rebased on the one
+// before, regenerated, gated (validate), pushed and squash-merged, exactly the validated head (#859, #1878). The first
+// red one stops the row and prints the command that goes on. TypeScript, so a maintainer lands the same way on
+// Windows, macOS and Linux (#1324).
+import { cli, refuse } from "../lib/cli.ts";
+import { die, git } from "../lib/proc.ts";
 import { ciRuns } from "./issue-gh.ts";
 import { issueArg, mainCheckout } from "./issue-lib.ts";
-import { ciBlocker, landBlocker, manualConflicts, mergeGated, waitForIdle } from "./land-flow.ts";
+import { ciBlocker, issueOfBranch, landBlocker } from "./land-flow.ts";
+import { gate, statusPaths } from "./land-gate.ts";
+import { mainCi, must } from "./land-gh.ts";
+import { merge } from "./land-merge.ts";
+import { type LandPr, landPr } from "./land-pr.ts";
+import { runQueue } from "./land-queue.ts";
 import { holdLock } from "./lock.ts";
 
 // The main checkout, also when this copy of the script lives in a worktree: the cleanup must not run inside the
 // worktree it removes (#1326).
 const ROOT = mainCheckout(import.meta.dir);
-const { args } = cli({
-	usage:
-		"usage: bun run issue:land <issue>   rebase on main, validate, push, squash-merge, remove the worktree",
-	args: [1, 1],
+const { args, flags } = cli({
+	usage: `usage: bun run issue:land <issue>...      rebase, regenerate, validate, push, squash-merge, clean up
+       bun run issue:land --here          the issue of the worktree you are in
+       bun run issue:land --dry-run ...   what would be landed, closed and removed; changes nothing
+       bun run issue:land --json ...      the result on stdout as JSON
+A PR that closes several issues cleans up all of them; a body line "Includes #12, #13" closes those PRs.
+Exit 0: all landed. Exit 1: stopped, with the command that goes on.`,
+	options: { "dry-run": { type: "boolean" }, json: { type: "boolean" }, here: { type: "boolean" } },
+	args: [0, 50],
 });
-const N = issueArg("issue:land", args[0]);
+if (flags.here) {
+	const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+	const n = issueOfBranch(branch);
+	if (!n)
+		refuse(
+			`issue:land --here: "${branch}" is not an issue branch; name the issue: bun run issue:land <issue>`
+		);
+	args.push(n);
+}
+if (!args.length)
+	refuse("issue:land needs an issue number: bun run issue:land 123, or --here in its worktree");
+const issues = [...new Set(args.map((a) => issueArg("issue:land", a)))];
+
+/** The PR of an issue, when nothing keeps it from landing; asked before the wait for a free machine (#2159). */
+async function ready(n: string): Promise<LandPr> {
+	const pr = await landPr(ROOT, n);
+	const changed = must("git", ["diff", "--name-only", "origin/main...HEAD"], pr.worktree);
+	const why =
+		landBlocker({
+			dirty: statusPaths(pr.worktree, "--untracked-files=no"),
+			changed: changed.split("\n").filter(Boolean),
+		}) ?? ciBlocker(ciRuns(pr.worktree));
+	if (why) throw new Error(`${why}\n  in ${pr.worktree}`);
+	return pr;
+}
+
+if (flags["dry-run"]) {
+	const plan = [];
+	for (const n of issues)
+		plan.push(await ready(n).catch((e: Error) => ({ issue: n, blocked: e.message })));
+	if (flags.json) console.log(JSON.stringify(plan, null, "\t"));
+	else
+		for (const p of plan)
+			console.log(
+				"blocked" in p
+					? `#${p.issue} blocked: ${p.blocked}`
+					: `#${p.issue} PR #${p.pr} ${p.branch}\n  closes ${p.closes.join(" ")}; includes ${p.includes.join(" ") || "no PR"}\n  ${p.worktree}`
+			);
+	process.exit(plan.some((p) => "blocked" in p) ? 1 : 0);
+}
+
 // Two lands at once rebase onto a main the other is about to move, and race each other's validate (#1878).
 try {
 	holdLock(ROOT, "issue-land");
 } catch (e) {
 	die(`issue:land: ${(e as Error).message}`);
 }
-// The worktree of this issue: the one whose branch is fix/<n>-… or feat/<n>-….
-let WT = "";
-let path = "";
-for (const line of run("git", ["worktree", "list", "--porcelain"], { cwd: ROOT }).out.split("\n")) {
-	if (line.startsWith("worktree ")) path = line.slice(9);
-	if (new RegExp(`^branch refs/heads/(fix|feat)/${N}-`).test(line)) WT = path;
-}
-if (!WT) die(`no worktree for #${N}`);
-const git = (...args: string[]) => run("git", args, { cwd: WT });
-const lines = (s: string) => s.split("\n").filter(Boolean);
-// `git status --porcelain` paths start at column 3 (a rename prints "old -> new": the new path is what exists).
-const statusPaths = (...flags: string[]) =>
-	lines(git("status", "--porcelain", ...flags).out).map(
-		(l) => l.slice(3).split(" -> ").at(-1) as string
-	);
-
-const BRANCH = git("rev-parse", "--abbrev-ref", "HEAD").out;
-const PR = run("gh", ["pr", "list", "--head", BRANCH, "--json", "number", "-q", ".[0].number"], {
-	cwd: WT,
-}).out;
-if (!PR) die(`no PR for ${BRANCH}`);
-console.log(`== #${N}  PR #${PR}  ${BRANCH}`);
-
-git("fetch", "-q", "origin", "main");
-const blocker =
-	landBlocker({
-		dirty: statusPaths("--untracked-files=no"),
-		changed: lines(git("diff", "--name-only", "origin/main...HEAD").out),
-	}) ?? ciBlocker(ciRuns(WT));
-if (blocker) die(`#${N}: ${blocker}\n  in ${WT}`);
-
-/** Rebase on the latest main, rebuild generated files, run `validate` and push: HEAD is then a validated tree. */
-function gate() {
-	git("fetch", "-q", "origin", "main");
-	// Leftovers from an earlier attempt: generated files are rebuilt below, anything else stops here.
-	for (const f of statusPaths("--untracked-files=no")) if (isGenerated(f)) git("checkout", "--", f);
-	if (statusPaths("--untracked-files=no").length)
-		die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
-
-	if (!run("git", ["rebase", "-q", "origin/main"], { cwd: WT, check: false }).ok) {
-		const conflicted = lines(git("diff", "--name-only", "--diff-filter=U").out);
-		const manual = manualConflicts(conflicted);
-		if (manual.length) {
-			git("rebase", "--abort");
-			die(
-				`manual conflicts with main, rebase aborted in ${WT}:\n  ${manual.join("\n  ")}\nresolve them there (git rebase origin/main), then rerun`
-			);
-		}
-		// Generated files only: keep any side (in a rebase --theirs is the PR's commit, --ours is main; --ours when the
-		// PR deleted the file), the manifest step below rebuilds them from the merged sources.
-		for (const f of conflicted) {
-			if (!run("git", ["checkout", "--theirs", "--", f], { cwd: WT, check: false }).ok)
-				git("checkout", "--ours", "--", f);
-			git("add", "--", f);
-		}
-		run("git", ["rebase", "--continue"], { cwd: WT, env: { GIT_EDITOR: "true" } });
-	}
-
-	// A rebase can change bun.lock: plain install (not frozen).
-	run("bun", ["install"], { cwd: WT });
-	// Only generated files: never sweep stray worktree files into the commit. Untracked ones count: a new demo makes
-	// the manifest create its site/public/api/v1 files for the first time (#589).
-	run("bun", ["run", "--cwd", "packages/ui", "manifest", "--", "--skill"], { cwd: WT });
-	for (const f of statusPaths("--untracked-files=all")) if (isGenerated(f)) git("add", "--", f);
-	if (!run("git", ["diff", "--cached", "--quiet"], { cwd: WT, check: false }).ok)
-		git("commit", "-qm", "chore: regenerate lockfile and manifest after rebase");
-	if (statusPaths("--untracked-files=no").length)
-		die(`uncommitted changes in ${WT}\n${git("status", "--short").out}`);
-
-	// `validate` only (it marks the tree, so the pre-push hook skips it). 5.x runs no browser test (#1769).
-	run("bun", ["run", "validate"], { cwd: WT, inherit: true });
-	git("push", "-q", "--force-with-lease");
-}
-
-await waitForIdle({
-	load: () => loadavg()[0],
-	cores: availableParallelism(),
-	sleep: (ms) => Bun.sleep(ms),
-	log: (line) => console.log(`#${N}: ${line}`),
-});
-gate();
-run("gh", ["pr", "ready", PR], { cwd: WT, check: false });
-// No --delete-branch: gh would switch this worktree to main (checked out in ROOT) and delete the local branch
-// (checked out here), failing after the merge (#103). `issue.ts done` removes both.
-// GitHub can answer "Base branch was modified" for a few seconds after the push, and main can really have moved
-// (#881): `mergeGated` retries, gating again first when main moved, and stops on any other refusal.
-await mergeGated({
-	merge: () => {
-		const err = ciBlocker(ciRuns(WT));
-		if (err) return { ok: false, err };
-		return run(
-			"gh",
-			["pr", "merge", PR, "--squash", "--match-head-commit", git("rev-parse", "HEAD").out],
-			{ cwd: WT, check: false }
-		);
+const prs = new Map<string, LandPr>();
+const result = await runQueue(issues, {
+	prepare: async (n, previous) => {
+		must("git", ["fetch", "-q", "origin", "main"], ROOT);
+		const pr = await ready(n);
+		prs.set(n, pr);
+		console.error(`== #${n}  PR #${pr.pr}  ${pr.branch}`);
+		await gate(n, pr.worktree, previous);
 	},
-	mainMoved: () => {
-		git("fetch", "-q", "origin", "main");
-		return !run("git", ["merge-base", "--is-ancestor", "origin/main", "HEAD"], {
-			cwd: WT,
-			check: false,
-		}).ok;
-	},
-	regate: gate,
-	wait: () => Bun.sleep(10_000),
-}).catch((e: Error) => die(`#${N}: ${e.message}`));
-run("gh", ["api", "-X", "DELETE", `repos/{owner}/{repo}/git/refs/heads/${BRANCH}`], {
-	cwd: WT,
-	check: false,
+	merge: (n) => merge(ROOT, prs.get(n) as LandPr),
+	ci: (sha) => mainCi(ROOT, sha),
 });
-run("git", ["fetch", "-q", "origin", "main"], { cwd: ROOT });
-run("bun", ["scripts/workflow/issue.ts", "done", N], { cwd: ROOT, inherit: true });
-console.log(`#${N} landed`);
+if (flags.json) console.log(JSON.stringify(result));
+else if (result.landed.length)
+	console.log(`landed: ${result.landed.map((n) => `#${n}`).join(" ")}`);
+if (result.failed)
+	die(`#${result.failed.issue}: ${result.failed.why}\nnext: ${result.failed.next}`);

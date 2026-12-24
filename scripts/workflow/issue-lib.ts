@@ -49,6 +49,25 @@ export function prTitle(type: string, issueTitle: string): string {
 	return `${type}: ${issueTitle.charAt(0).toLowerCase()}${issueTitle.slice(1)}`.slice(0, 120);
 }
 
+/**
+ * The words of a title for the branch and the worktree folder: whole words, at most 18 characters. A longer folder
+ * puts atlas's control socket (`<worktree>/.logs/atlas.sock`) past the 103 characters macOS allows.
+ */
+export function worktreeSlug(title: string): string {
+	const words = title
+		.toLowerCase()
+		.replace(/`[^`]*`/g, (m) => m.slice(1, -1))
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "")
+		.split("-");
+	let slug = words[0].slice(0, 18);
+	for (const word of words.slice(1)) {
+		if (slug.length + word.length + 1 > 18) break;
+		slug += `-${word}`;
+	}
+	return slug;
+}
+
 export interface Worktree {
 	path: string;
 	branch?: string;

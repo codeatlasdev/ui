@@ -29,6 +29,7 @@ Variables: `--ca-rating-fill`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 
+- `--ca-press-scale`: `0.9`, scale of `.ca-rating:not([data-disabled]) .ca-rating__option:not(.ca-rating__option--half):active`
 - `--ca-rating-color`: `var(--ca-semantic-warning)`, color of `.ca-rating__option[data-on]`
 - `--ca-rating-empty`: `var(--ca-outline-control)`, color of `.ca-rating__option`
 - `--ca-rating-size`: `var(--ca-space-6)`, --x-star of `.ca-rating--md`

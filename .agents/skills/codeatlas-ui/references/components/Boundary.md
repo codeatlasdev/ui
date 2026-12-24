@@ -23,7 +23,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'children' \| 'class' \| 're
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-boundary` `ca-boundary__cards` `ca-boundary__list` `ca-boundary__loading` `ca-boundary__record-row`
+Parts: `ca-boundary` `ca-boundary__cards` `ca-boundary__list` `ca-boundary__loading` `ca-boundary__record-row` `ca-boundary__stale`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

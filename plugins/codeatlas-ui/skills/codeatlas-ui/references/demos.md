@@ -192,7 +192,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 185 | PageShell | layout/list-page | PageShell, KpiCard, KpiGrid, Card |
 | 186 | Chat | layout/mobile-pane | MobilePane, Button, Card, IconButton, TextField |
 | 187 | Dashboard page | layout/page-shell | PageShell, KpiCard, KpiGrid, Card, Stack, Button |
-| 188 | End aligned | layout/sticky-actions | StickyActions, Button, TextField, Stack |
+| 188 | Unsaved changes | layout/sticky-actions | SaveBar, TextField, Stack |
 | 189 | Stretch | layout/sticky-actions | StickyActions, Button |
 | 190 | Horizontal bars | charts/bar | Card, BarChart |
 | 191 | Stacked bars | charts/bar | Card, BarChart |

@@ -25,7 +25,15 @@
 	}
 	/** The first product is there with the page; one that was picked comes in. */
 	let picked = $state(false);
-	function pick(world: WorldId) {
+	function pick(world: WorldId, button: HTMLElement) {
+		// Where the ground of the picked name is now: it travels from there (`pill-travel`).
+		const from = button.parentElement?.querySelector("[aria-pressed='true']")?.getBoundingClientRect();
+		const to = button.getBoundingClientRect();
+		if (from) {
+			button.style.setProperty("--from-x", `${from.x - to.x}px`);
+			button.style.setProperty("--from-y", `${from.y - to.y}px`);
+			button.style.setProperty("--from-w", `${from.width / to.width}`);
+		}
 		picked = true;
 		id = world;
 		bring(world);
@@ -43,7 +51,7 @@
 	{/each}
 	<div class="pick" role="group" aria-label="Products">
 		{#each products as p (p.id)}
-			<button type="button" aria-pressed={p.id === id} onclick={() => pick(p.id)} onpointerenter={() => bring(p.id)} onfocus={() => bring(p.id)}>
+			<button type="button" aria-pressed={p.id === id} onclick={(e) => pick(p.id, e.currentTarget)} onpointerenter={() => bring(p.id)} onfocus={() => bring(p.id)}>
 				<i style="--product:{p.color}"></i>{p.name}<small>{p.noun}</small>
 			</button>
 		{/each}
@@ -103,14 +111,32 @@
 		color: var(--ca-text-secondary);
 		font: inherit;
 		font-weight: var(--ca-font-weight-medium);
-		transition: background-color var(--ca-paint-fast) var(--ca-ease-standard), color var(--ca-paint-fast) var(--ca-ease-standard);
+		position: relative;
+		transition: scale var(--ca-duration-fast) var(--ca-ease-standard), opacity var(--ca-duration-fast) var(--ca-ease-standard);
 	}
 	.pick button:hover {
 		color: var(--ca-text-primary);
 	}
 	.pick button[aria-pressed="true"] {
-		background: var(--ca-text-primary);
 		color: var(--ca-surface-base);
+		/* Only the picked name fades, late: the one left behind would be light on light. */
+		transition: color var(--ca-duration-base) var(--ca-ease-accelerate), scale var(--ca-duration-fast) var(--ca-ease-standard), opacity var(--ca-duration-fast) var(--ca-ease-standard);
+	}
+	/* The ground of the picked name, under every name so it can pass the ones between. */
+	.pick button[aria-pressed="true"]::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--ca-text-primary);
+		transform-origin: left;
+		animation: pill-travel var(--ca-duration-base) var(--ca-ease-standard);
+	}
+	@keyframes pill-travel {
+		from {
+			transform: translate(var(--from-x, 0), var(--from-y, 0)) scaleX(var(--from-w, 1));
+		}
 	}
 	/* What each one is, where five of them fit. */
 	.pick small {

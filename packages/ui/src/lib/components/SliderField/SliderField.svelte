@@ -67,8 +67,10 @@
 
   function commit() {
     editing = false;
-    const n = Number.parseFloat(text.replace(',', '.'));
-    if (Number.isFinite(n)) set(snap(n));
+    // The whole text or nothing: `parseFloat` would take "1.234,5" as 1.234.
+    const raw = text.trim().replace(',', '.');
+    const n = Number(raw);
+    if (raw && Number.isFinite(n)) set(snap(n));
     text = value.toFixed(decimals);
   }
 </script>

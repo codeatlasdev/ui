@@ -29,7 +29,7 @@ Never add `maximum-scale` or `user-scalable=no`. Zoom is an accessibility featur
 |---|---|
 | `--ca-safe-top`, `--ca-safe-right`, `--ca-safe-bottom`, `--ca-safe-left` | `env(safe-area-inset-*, 0px)` |
 | `--ca-vh` | `100vh`, upgraded to `100dvh` where supported. Use it instead of a literal `100vh` or `100dvh`. |
-| `--ca-app-h`, `--ca-app-top` | The visual viewport: its height and its offset from the top of the layout viewport. `--ca-app-h` is `var(--ca-vh)` until the viewport store runs, so the first paint does not jump; read `var(--ca-app-top, 0px)`. |
+| `--ca-app-h`, `--ca-app-top` | The visual viewport: its height and its offset from the top of the layout viewport. `--ca-app-h` is `var(--ca-vh)` until the viewport store runs; read `var(--ca-app-top, 0px)`. |
 | `--ca-viewport-gap` | Layout viewport height below the visual viewport: an open keyboard or a floating browser bar. `bottom: var(--ca-viewport-gap, 0px)` keeps a fixed bar in sight. |
 | `--ca-kb-inset` | `--ca-viewport-gap` while a keyboard is open, `0px` otherwise. Written by the viewport store. |
 | `--ca-touch-target` | `44px`, applied to controls under `(pointer: coarse)`. |
@@ -44,7 +44,7 @@ Never add `maximum-scale` or `user-scalable=no`. Zoom is an accessibility featur
 }
 ```
 
-`codeatlas-ui lint` finds three usual misses: a literal `100vh` (`viewport-unit`), a fixed `bottom: 64px` (`fixed-bottom-offset`) and a bottom bar without `--ca-safe-bottom` (`safe-area-bottom`). See [layout principles](/docs/getting-started/layout-principles/#lint-rules).
+`codeatlas-ui lint` finds: a literal `100vh` (`viewport-unit`), a fixed `bottom: 64px` (`fixed-bottom-offset`) and a bottom bar without `--ca-safe-bottom` (`safe-area-bottom`). See [layout principles](/docs/getting-started/layout-principles/#lint-rules).
 
 ## The on-screen keyboard
 
@@ -218,6 +218,7 @@ Do not branch layout on `responsive.width` or `responsive.down("md")`: it is `un
 | `RecordCell` |  | 35.99rem |
 | `RecordList` |  | 35.99rem |
 | `RecordRow` |  | 35.99rem |
+| `SaveBar` | 900px |  |
 | `Screen` | 600px, 900px | 840px, 1600px |
 | `Sheet` | 900px |  |
 | `SiteHeader` | 600px |  |

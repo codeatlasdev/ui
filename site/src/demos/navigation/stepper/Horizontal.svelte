@@ -5,8 +5,8 @@
   const steps = [{ label: 'Account' }, { label: 'Profile' }, { label: 'Billing' }, { label: 'Review' }];
 </script>
 
-<Card p="6" full>
-  <Stack gap="6">
+<Card p="4" full>
+  <Stack gap="4">
     <Stepper {steps} bind:current={step} />
     <div class="body">
       <p>Step {step + 1}: {steps[step].label}</p>

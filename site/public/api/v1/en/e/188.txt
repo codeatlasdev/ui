@@ -1,23 +1,24 @@
-<!-- @codeatlasdev/ui demo #188 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/sticky-actions#end-aligned -->
-Element: #188 End aligned (layout/sticky-actions)
-What it shows: A scrolling shop form whose Cancel and Save bar only appears once a field differs from what is saved.
-When to use: Edit forms that reveal a save bar only after the user changes something.
+<!-- @codeatlasdev/ui demo #188 · MIT License (c) CodeAtlas · https://ui.codeatlas.com.br/docs/layout/sticky-actions#unsaved-changes -->
+Element: #188 Unsaved changes (layout/sticky-actions)
+What it shows: A shop form whose save bar appears once a field changes.
+When to use: Forms saved as a whole.
 Spec:
-- `const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(SAVED))`
-- `<StickyActions show={dirty}>` holds a ghost Cancel that restores `SAVED` and `<Button variant="filled">Save</Button>`
+- `const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(saved))`
+- `<SaveBar {dirty}` with `onsave` and `ondiscard`
 - Three `TextField`s: Shop name, Contact email, Street
 - Scroller uses `max-height: var(--scroller-max-height)` (240px) and `overflow-y: auto`
 Tags: sticky-actions, dirty, form, save-bar, scroll, text-field
 Needs: @codeatlasdev/ui@5.2.0
-Components: StickyActions, Button, TextField, Stack
-Live demo: https://ui.codeatlas.com.br/docs/layout/sticky-actions#end-aligned
+Components: SaveBar, TextField, Stack
+Live demo: https://ui.codeatlas.com.br/docs/layout/sticky-actions#unsaved-changes
 
 <script lang="ts">
-  import { StickyActions, Button, TextField, Stack } from '@codeatlasdev/ui';
+  import { SaveBar, TextField, Stack } from '@codeatlasdev/ui';
 
   const SAVED = { name: 'Harbour Cycles', email: 'hello@harbourcycles.shop', street: '14 Quay Street' };
+  let saved = $state({ ...SAVED });
   let shop = $state({ ...SAVED });
-  const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(SAVED));
+  const dirty = $derived(JSON.stringify(shop) !== JSON.stringify(saved));
 </script>
 
 <div class="scroller">
@@ -26,10 +27,7 @@ Live demo: https://ui.codeatlas.com.br/docs/layout/sticky-actions#end-aligned
     <TextField label="Contact email" bind:value={shop.email} />
     <TextField label="Street" bind:value={shop.street} />
   </Stack>
-  <StickyActions show={dirty}>
-    <Button variant="ghost" onclick={() => (shop = { ...SAVED })}>Cancel</Button>
-    <Button variant="filled">Save</Button>
-  </StickyActions>
+  <SaveBar {dirty} onsave={() => (saved = { ...shop })} ondiscard={() => (shop = { ...saved })} />
 </div>
 
 <style>

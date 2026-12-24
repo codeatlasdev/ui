@@ -31,12 +31,19 @@ export function boundarySource<T>(
 					: isPending
 						? "loading"
 						: "idle";
-		return { state, data, error, empty: state === "empty", collection: Array.isArray(data) };
+		return {
+			state,
+			data,
+			error,
+			empty: state === "empty",
+			collection: Array.isArray(data),
+			stale: false,
+		};
 	}
 	if (!resource)
 		throw new Error(
 			"Boundary: pass `resource={createResource(...)}` or `query={yourQueryResult}`."
 		);
-	const { state, data, error, empty, collection } = resource;
-	return { state, data, error, empty, collection };
+	const { state, data, error, empty, collection, stale, updatedAt } = resource;
+	return { state, data, error, empty, collection, stale, updatedAt };
 }

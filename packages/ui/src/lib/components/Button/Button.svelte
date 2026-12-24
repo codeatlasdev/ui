@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './button-forced.css';
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
   import Spinner from '../Spinner/Spinner.svelte';
@@ -8,7 +9,6 @@
   import { routed } from '../../utils/route-link.js';
   import { cueFor, soundBus, type SoundProp } from '../../utils/sound-bus.js';
   const t = useMessages(button);
-
   import type { ButtonVariant } from './variants.js';
 
   type Size = 'sm' | 'md' | 'lg';
@@ -300,7 +300,7 @@
     /* Native-feeling press on touch devices. */
     @media (hover: none) and (prefers-reduced-motion: no-preference) {
       .ca-btn { transition-property: background, color, border-color, box-shadow, opacity, scale; }
-      .ca-btn:active:not(:disabled, [aria-disabled='true']) { scale: 0.97; transition-duration: var(--ca-duration-press); }
+      .ca-btn:active:not(:disabled, [aria-disabled='true']) { scale: var(--ca-press-scale, 0.97); transition-duration: var(--ca-duration-press); }
     }
 
     /* Filled */

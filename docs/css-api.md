@@ -30,6 +30,10 @@ First generated from `grep -o 'ca-[a-z0-9_-]*'` over `packages/ui/src/lib/compon
 
 The one-line label of `Button` (`.ca-btn__label`), `TabsTrigger` (`.ca-tabs-trigger__label`), `SegmentedControl`, `ToggleGroup`, `CodeTabs` (`.ca-codetabs__label`) and `Badge` (`.ca-badge__label`) trims its line box to the cap height and the baseline (`text-box: trim-both cap alphabetic`), then gives the same leading back on both sides: the label keeps one line of height and its capitals sit in the middle, in every font.
 
+## Press answer
+
+`--ca-press-scale` is how far a pressed control shrinks (`Button`, `Chip`, `ToggleGroup`, `TabsTrigger`, `BottomNav` icons, `IconButton`, the `DocsHeader` controls, `Checkbox`, `RadioGroup`, `Rating`). Unset, each keeps its own amount; `--ca-press-scale: 1` on `:root` turns the movement off.
+
 ## Accordion
 
 `.ca-accordion` `.ca-accordion-down` `.ca-accordion-item` `.ca-accordion-item__body` `.ca-accordion-item__chevron` `.ca-accordion-item__content` `.ca-accordion-item__header` `.ca-accordion-item__title` `.ca-accordion-item__trigger` `.ca-accordion-up`
@@ -136,7 +140,7 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 `tone="custom"` sets `--ca-badge-custom` (the `color` prop) on `.ca-badge--custom`; fill, label and subtle tint derive from it. Inline pill tokens (set on the pill or an ancestor): `--ca-badge-h` (height; default 20px `sm`, 24px `md`), `--ca-badge-font-size`, `--ca-badge-weight` (default medium), `--ca-badge-border` (a `border` shorthand; default none). The anchored count (`count`, on a `.ca-badge-wrapper`) carries `data-ca-indicator` (it marks the control, it is not its label: the `optical-center` check skips it) and its digits sit in `.ca-badge__label`, trimmed to the cap height like every control label (#1841).
 
-`.ca-badge--count`: the anchored count with no `color` (it also keeps `.ca-badge--brand`). `--ca-badge-count-brand` (`0%` to `100%`, theme `components.badge.countTone`), `--ca-badge-indicator-size`, `--ca-badge-indicator-offset`, `--ca-badge-indicator-font-size`, `--ca-badge-indicator-weight`.
+`.ca-badge--count`: the anchored count with no `color` (it also keeps `.ca-badge--brand`). `--ca-badge-count-brand` (`0%` to `100%`, theme `components.badge.countTone`), `--ca-badge-indicator-size`, `--ca-badge-indicator-offset`, `--ca-badge-indicator-font-size`, `--ca-badge-indicator-weight`. A new count pops in from `--ca-badge-count-from` (a scale, default `0.6`; `1` turns it off).
 
 ## Box
 
@@ -145,7 +149,7 @@ While it counts, the root holds an `aria-hidden` span with the running number an
 
 ## Boundary
 
-`.ca-boundary` `.ca-boundary__cards` `.ca-boundary__list` `.ca-boundary__loading` `.ca-boundary__record-row`
+`.ca-boundary` `.ca-boundary__cards` `.ca-boundary__list` `.ca-boundary__loading` `.ca-boundary__record-row` `.ca-boundary__stale`
 
 `.ca-boundary` (#1590) is the region of a `createResource`: `data-state` is `loading`, `ready`, `empty`, `error` or `idle` and `aria-busy` is set while a load runs. `.ca-boundary__loading` holds the skeleton from the first frame and is `visibility: hidden` until `delay` (`data-shown`). Scoped variables read from any ancestor, with these fallbacks: `--ca-boundary-row` (`3rem`, height of a list or record row), `--ca-boundary-gap` (`--ca-space-2`), `--ca-boundary-card` (`10rem`); give the content the same variables so the swap shifts nothing.
 
@@ -734,7 +738,7 @@ The list is a container (`ca-editable-list`): the tag hides under 480px of its o
 
 ## FeedList
 
-`.ca-feed-list` `.ca-feed-list__empty` `.ca-feed-list__end` `.ca-feed-list__frame` `.ca-feed-list__item` `.ca-feed-list__pill` `.ca-feed-list__scroller`
+`.ca-feed-list` `.ca-feed-list__empty` `.ca-feed-list__end` `.ca-feed-list__more` `.ca-feed-list__frame` `.ca-feed-list__item` `.ca-feed-list__pill` `.ca-feed-list__scroller`
 
 Scoped variable: `--ca-feed-list-h` (height of the scrolling area, set by the `height` prop). The scrolling element is `role="feed"`; each `.ca-feed-list__item` is an `<article>`. With `selectable` it is `role="listbox"` and each item a `role="option"` with `aria-selected`; the active row carries `data-highlighted`. `data-frame="none"` (`frame={false}`) on the scroller drops its border.
 
@@ -857,6 +861,8 @@ Tokens: `--ca-bubble-shade` (the dark a solid outgoing bubble draws its quote an
 ## MobilePane
 
 `.ca-mobile-pane` `.ca-mobile-pane__body` `.ca-mobile-pane__body--fixed` `.ca-mobile-pane__header`
+
+The pane slides in from the end side and back out on `--ca-enter-slow` / `--ca-enter-base` (`--ca-enter-scale: 0` turns it off). `--ca-mobile-pane-offset` is where it comes from (default `100%`, `-100%` in right-to-left).
 
 ## MoneyInput
 
@@ -1074,6 +1080,12 @@ Tokens: `--ca-sel-max-height` (the list scrolls past it, default `280px`).
 ## SettingItem
 
 `.ca-setting-item` `.ca-setting-item--icon` `.ca-setting-item--press` `.ca-setting-item__chevron` `.ca-setting-item__control` `.ca-setting-item__desc` `.ca-setting-item__icon` `.ca-setting-item__label` `.ca-setting-item__rule` `.ca-setting-item__text`. A row with `href` is an `<a>`, with `onclick` a `<button>` (`--press`): the whole row is the target, 44px tall at least, filled with `--ca-action-selected` while pressed on a coarse pointer. `--ca-setting-item-px` (inline padding, set by the group) and `--ca-setting-item-icon` (icon box) size the row; the separator `.ca-setting-item__rule` starts after the icon. `SettingGroup`: `.ca-setting-group` (a flush `Card`, `role="group"`).
+
+## SaveBar
+
+`.ca-save-bar` `.ca-save-bar__actions` `.ca-save-bar__body` `.ca-save-bar__error` `.ca-save-bar__kbd` `.ca-save-bar__label` `.ca-save-bar__text`
+
+A `StickyActions` (it carries `.ca-sticky-actions` too) that stays stuck on a desktop layout. `--ca-save-bar-text-min` (`10rem`) is the width the message keeps before the buttons wrap under it.
 
 ## Sheet
 
@@ -1392,7 +1404,7 @@ Segments take their colour from `--ca-seg-color` (the chart palette per label, o
 
 ## VirtualList
 
-`.ca-virtual-list` `.ca-virtual-list__empty` `.ca-virtual-list__head` `.ca-virtual-list__item` `.ca-virtual-list__list` `.ca-virtual-list__loading` `.ca-virtual-list__older` `.ca-virtual-list__pin` `.ca-virtual-list__scroller` `.ca-virtual-list__sticky` `.ca-virtual-list--bordered`
+`.ca-virtual-list` `.ca-virtual-list__empty` `.ca-virtual-list__head` `.ca-virtual-list__item` `.ca-virtual-list__list` `.ca-virtual-list__loading` `.ca-virtual-list__older` `.ca-virtual-list__failed` `.ca-virtual-list__pin` `.ca-virtual-list__scroller` `.ca-virtual-list__sticky` `.ca-virtual-list--bordered`
 
 `variant="plain"`: `.ca-virtual-list__list` and `.ca-virtual-list__item` are `<div>`s instead of `<ul>`/`<li>`; the `header` snippet renders inside `.ca-virtual-list__head` (above the "load older" button when both show), the `footer` snippet after the list, inside the scroller.
 

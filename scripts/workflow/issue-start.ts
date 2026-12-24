@@ -53,16 +53,6 @@ export async function addWorktree(root: string, dir: string, branch: string, ori
 	await $`bun install --frozen-lockfile`.cwd(dir);
 }
 
-export const slug = (title: string) =>
-	title
-		.toLowerCase()
-		.replace(/`[^`]*`/g, (m) => m.slice(1, -1))
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-|-$/g, "")
-		.split("-")
-		.slice(0, 6)
-		.join("-");
-
 export const prBody = (n: string) =>
 	[
 		`Closes #${n}`,

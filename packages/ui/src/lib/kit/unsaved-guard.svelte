@@ -3,21 +3,27 @@
    * `<UnsavedGuard when={dirty} />`: keeps a person from losing edits. While `when` is true a navigation inside the
    * app is held and asked about ("Discard unsaved changes?"), and closing or reloading the tab gets the browser's own
    * prompt. Put it anywhere on the page with the form; there is nothing else to wire.
+   *
+   * `bind:guard` hands out its `DirtyGuard`, so an exit that is no navigation (closing a drawer, switching a tab) asks
+   * with the same dialog: `guard.leave(close)`.
    */
   import { beforeNavigate, goto } from '$app/navigation';
   import DirtyGuardDialog from '../components/EditableSection/DirtyGuardDialog.svelte';
-  import { createDirtyGuard } from '../components/EditableSection/dirty-guard.svelte.js';
+  import { createDirtyGuard, type DirtyGuard } from '../components/EditableSection/dirty-guard.svelte.js';
 
   interface Props {
     /** There are unsaved edits. */
     when: boolean;
     /** A pathname whose own navigations pass: tabs and filters in the query of the page being edited. */
     stayOnPath?: string;
+    /** The guard behind the component, for exits inside the page. Bindable, read-only. */
+    guard?: DirtyGuard;
   }
 
-  let { when, stayOnPath }: Props = $props();
+  let { when, stayOnPath, guard = $bindable() }: Props = $props();
 
-  const guard = createDirtyGuard(() => when);
+  const own = createDirtyGuard(() => when);
+  guard = own;
   /** The navigation being replayed after "Discard" passes. */
   let passing = false;
 
@@ -32,7 +38,7 @@
     navigation.cancel();
     const { url } = navigation.to;
     const delta = navigation.type === 'popstate' ? navigation.delta : undefined;
-    guard.leave(() => {
+    own.leave(() => {
       passing = true;
       if (delta) {
         // Back or Forward: the same step through history, not a new entry. Kit settles it on popstate.
@@ -44,4 +50,4 @@
 </script>
 
 <!-- No history entry of its own: Discard replays a step through history, and would land on it. -->
-<DirtyGuardDialog {guard} history={false} />
+<DirtyGuardDialog guard={own} history={false} />

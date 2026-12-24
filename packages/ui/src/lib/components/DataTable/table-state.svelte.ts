@@ -36,9 +36,9 @@ export function useTableState<const F extends string = never>(options: TableStat
 		search.value = value;
 		if (untrack(() => url.values.page)) url.set({ page: 0 });
 	};
-	const onPagination = (updater: Updater<PaginationState>) => {
+	const onPagination = (updater: Updater<PaginationState>, meta?: { replace: true }) => {
 		const to = next(updater, pagination);
-		url.set({ page: to.pageIndex, pageSize: to.pageSize });
+		url.set({ page: to.pageIndex, pageSize: to.pageSize }, meta);
 	};
 	const onSorting = (updater: Updater<SortingState>) => {
 		const [to = { id: sort, desc }] = next(updater, sorting);

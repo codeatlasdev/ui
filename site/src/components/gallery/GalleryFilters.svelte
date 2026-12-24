@@ -113,6 +113,7 @@
 	}
 	.gx-facet__list {
 		display: grid;
+		gap: var(--ca-space-2);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -123,6 +124,10 @@
 		justify-content: space-between;
 		gap: var(--ca-space-2);
 		min-width: 0;
+	}
+	/* The whole row takes the thumb, not the box and its words alone. */
+	.gx-opt > :global(:first-child) {
+		flex: 1;
 	}
 	.gx-opt__n {
 		flex: none;

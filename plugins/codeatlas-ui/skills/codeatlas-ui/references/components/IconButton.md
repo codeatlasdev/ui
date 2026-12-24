@@ -42,5 +42,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-icon-btn-size-md`: `var(--ca-space-10)`, width of `.ca-icon-btn--md`
 - `--ca-icon-btn-size-sm`: `var(--ca-space-8)`, width of `.ca-icon-btn--sm`
 - `--ca-icon-btn-touch-size`: `var(--ca-touch-target)`, min-width of `.ca-icon-btn`
+- `--ca-press-scale`: `0.92`, scale of `.ca-icon-btn:active:not(:disabled, [aria-disabled='true'])`
 
 Tokens: `--ca-icon-btn-disabled-border-color` `--ca-icon-btn-disabled-border-width` `--ca-icon-btn-disabled-color` `--ca-icon-btn-disabled-opacity` `--ca-icon-btn-font-weight` `--ca-icon-btn-letter-spacing` `--ca-icon-btn-size-lg` `--ca-icon-btn-size-md` `--ca-icon-btn-size-sm` `--ca-icon-btn-touch-size`

@@ -307,6 +307,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [RouteProgress](./components/RouteProgress.md) | `@codeatlasdev/ui` |  |
 | [Row](./components/Row.md) | `@codeatlasdev/ui` | Deprecated. Use `<Flex>`: `<Row gap={8} align="center">` is `<Flex gap="2" align="center">`… |
 | [SankeyChart](./components/SankeyChart.md) | `@codeatlasdev/ui/charts` |  |
+| [SaveBar](./components/SaveBar.md) | `@codeatlasdev/ui` |  |
 | [ScatterChart](./components/ScatterChart.md) | `@codeatlasdev/ui/charts` |  |
 | [SceneHost](./components/SceneHost.md) | `@codeatlasdev/ui/scene` |  |
 | [SchemeAsset](./components/SchemeAsset.md) | `@codeatlasdev/ui` |  |

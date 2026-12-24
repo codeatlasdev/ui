@@ -256,7 +256,7 @@ const viewport: {
 | `ToastItem` | `interface ToastItem { id: string; message: string; variant: ToastVariant; duration: number; count?: number; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; loading?: boolean; }` |  |
 | `ToastOptions` | `interface ToastOptions { variant?: ToastVariant; duration?: number; id?: string; description?: string; action?: ToastAction; sound?: SoundProp; actions?: ToastAction[]; icon?: ToastIcon; avatar?: Snippet; position?: ToastPosition; onclick?: () => void; dismissible?: boolean; sticky?: boolean; }` |  |
 | `ToastPosition` | `type ToastPosition = \| "top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right";` | Where a stack sits on the screen. |
-| `ToastPromiseOptions` | `interface ToastPromiseOptions<T> extends Omit<ToastOptions, "variant" \| "duration" \| "sticky"> { loading: string; success: string \| ((value: T) => string); error: string \| ((reason: unknown) => string); duration?: number; }` | What `toast.promise` shows: `success` and `error` are text or a function of the result. |
+| `ToastPromiseOptions` | `interface ToastPromiseOptions<T> extends Omit<ToastOptions, "variant" \| "duration" \| "sticky"> { loading: string; success: string \| ((value: T) => string); error?: string \| ((reason: unknown) => string); duration?: number; }` | What `toast.promise` shows: text or a function of the result. Without `error`, `errorMessage(reason)`; both branches leave `p` to its caller. |
 | `ToastVariant` | `type ToastVariant = "default" \| "success" \| "error" \| "warning" \| "info";` |  |
 
 ### BarOptions
@@ -346,5 +346,5 @@ const viewport: {
 |---|---|---|
 | `loading` | `string` |  |
 | `success` | `string \| ((value: T) => string)` |  |
-| `error` | `string \| ((reason: unknown) => string)` |  |
+| `error?` | `string \| ((reason: unknown) => string)` |  |
 | `duration?` | `number` | How long the result stays, in ms. @default 4000 |

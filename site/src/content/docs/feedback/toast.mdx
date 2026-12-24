@@ -119,6 +119,13 @@ function upload(file: File): Promise<string> { throw new Error("not implemented"
 declare const file: File;
 ```
 
+`error` is optional: without it the toast shows `errorMessage(reason)`. Use the same in your own `catch`: it shows the schema messages of a validation failure (`data.issues`) instead of the generic "Input validation failed", else the error's `message`.
+
+```ts
+import { errorMessage, toast } from "@codeatlasdev/ui";
+save().catch((e) => toast.error(errorMessage(e)));
+```
+
 ## Position and limit
 
 `<Toaster position="top-center" max={5} />` moves the default stack to one of six places (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) and sets how many toasts show at once. A toast with its own `position` opens a second stack there, a separate named live region that disappears with its last toast. Stacks at the top sit below the safe area (`--ca-toaster-top` moves them) and enter from above.

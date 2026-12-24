@@ -23,6 +23,16 @@
       border: var(--ca-border-width-strong) solid var(--ca-surface-base);
     }
 
+    .ca-badge__label[data-new] {
+      animation: ca-badge-count var(--ca-enter-base) var(--ca-ease-spring);
+    }
+    @keyframes ca-badge-count {
+      from { transform: scale(var(--ca-badge-count-from, 0.6)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ca-badge__label[data-new] { animation: none; }
+    }
+
     .ca-badge--dot {
       width: var(--ca-space-2);
       min-width: var(--ca-space-2);

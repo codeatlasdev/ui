@@ -31,13 +31,26 @@ import InvoicesSrc from "~/demos/feedback/boundary/Invoices.svelte?raw";
 
 ## createResource
 
-`createResource(load, options)` from `@codeatlasdev/ui/resource` calls `load(signal)` at once in the browser (`immediate: false` waits for the first `reload()`). Pass `signal` to `fetch`. It returns `state`, `data`, `error` and `reload()`.
+`createResource(load, options)` from `@codeatlasdev/ui/resource` calls `load(signal)` at once in the browser (`immediate: false` waits for the first `reload()`). Pass `signal` to `fetch`. It returns `state`, `data`, `error`, `stale`, `updatedAt` and `reload()`.
 
 - **Latest wins.** `reload()` aborts the load in flight and drops its answer even when the loader ignores the signal, so two quick reloads or a changing filter never show the older result.
 - **Empty.** An empty array, `Set` or `Map` is `empty`. For another shape give `isEmpty: (page) => page.items.length === 0`; `isEmpty: false` says the data can never be empty.
-- **Error.** A rejected or throwing loader is `error`; `error` holds the reason and `data` is cleared. `reload()` never rejects.
+- **Error.** A rejected or throwing loader with no `data` yet is `error`. With `data` on screen it stays, `state` stays `ready` or `empty`, `stale` is true and `Boundary` says "Not updated since" with a Retry. `reload()` never rejects.
 - **Reload with data.** While a reload runs the previous `data` stays, and `Boundary` keeps showing it (busy, no skeleton), so refreshing moves nothing.
 - Reload when an input changes with `$effect(() => { id; invoices.reload(); })`.
+
+## Live data
+
+```ts
+import { createResource } from "@codeatlasdev/ui/resource";
+import { every } from "@codeatlasdev/ui/resource/refresh";
+
+const charge = createResource((signal) => getCharge(token, signal), {
+  refresh: every(5000, { while: (c) => c.status === "pending" }),
+});
+```
+
+A refresh sets no `loading` and never clears `data`. It pauses while the page is hidden and loads on return, skips a turn while one is in flight and waits longer after each failure (up to 5 minutes). It stops with the component, so create the resource during component setup.
 
 ## A query library
 

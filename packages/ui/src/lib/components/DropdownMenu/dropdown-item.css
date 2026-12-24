@@ -23,6 +23,9 @@
     background: var(--ca-action-hover);
     color: var(--ca-text-primary);
   }
+  .ca-dropdown-item:not(.ca-dropdown-item--destructive, [data-disabled]):active {
+    background: var(--ca-action-selected);
+  }
   .ca-dropdown-item[data-disabled] {
     color: var(--ca-text-disabled);
     cursor: default;
@@ -74,6 +77,8 @@
     --ca-highlight-fg: var(--ca-highlight-danger);
   }
   @media (forced-colors: active) {
+    /* The panel's shadow is forced away: a border keeps its edge. */
+    .ca-dropdown-content { border: var(--ca-border-width) solid CanvasText; }
     .ca-dropdown-item--destructive {
       --ca-highlight-danger: HighlightText;
     }

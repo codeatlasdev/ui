@@ -98,6 +98,6 @@
       color: var(--ca-text-primary);
     }
     /* A value above zero is always visible: the bar is never thinner than 3% of the track. */
-    .ca-ranked-bar__row:not([data-empty]) :global(.ca-progress__indicator) { min-width: 3%; }
+    .ca-ranked-bar__row:not([data-empty]) :global(.ca-progress__indicator) { --ca-x-progress-min: 3%; }
 }
 </style>

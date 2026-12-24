@@ -31,6 +31,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-docs-search-btn-min-width`: `18rem`, min-width of `.ca-docs-search-btn`
 - `--ca-docs-section-px`: `var(--ca-space-2)`, padding of `.ca-docs-section`
 - `--ca-nav-brand`: `calc(100% - var(--ca-calm, 0%))`, background of `.ca-docs-section::after`
+- `--ca-press-scale`: `0.96`, scale of `.ca-docs-header :is(a, button):active`
 
 Data attributes: `data-compact`
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { announce, Button, Chip, CopyButton, ScrollRow, SearchField, SegmentedControl, Sheet, StickyActions } from "@codeatlasdev/ui";
+	import { announce, Button, Chip, ScrollRow, SearchField, SegmentedControl, Sheet } from "@codeatlasdev/ui";
 	import { LayoutGrid, Rows3, SlidersHorizontal, X } from "@lucide/svelte";
 	import { onMount, untrack } from "svelte";
 	import { FILTER_FACETS, type FilterFacet, writeFilters } from "../../../../packages/ui/scripts/index-search";
@@ -9,6 +9,7 @@
 	import { GalleryState } from "./gallery-state.svelte";
 	import GalleryCard from "./GalleryCard.svelte";
 	import GalleryFilters from "./GalleryFilters.svelte";
+	import GalleryPicks from "./GalleryPicks.svelte";
 	import { FACET_TITLES, groupLabel, valueLabel } from "./labels";
 	import { copyText, safeCallback } from "./picks";
 
@@ -33,7 +34,7 @@
 
 	function toggle(id: string, on: boolean) {
 		picks = on ? [...picks.filter((p) => p !== id), id] : picks.filter((p) => p !== id);
-		announce(`${picks.length} picked`);
+		announce(`${picks.length} in the AI list`);
 		syncUrl();
 	}
 
@@ -58,9 +59,6 @@
 	function clearAll() {
 		query = "";
 		search({ query: "", filters: {}, group: "all" });
-	}
-	function sendToAi() {
-		if (callback) location.href = `${callback}${callback.includes("?") ? "&" : "?"}ids=${sorted.join(",")}`;
 	}
 	function setDensity(v: "comfortable" | "compact") {
 		density = v;
@@ -96,7 +94,7 @@
 		<h2 class="gx__h1">Demos and whole screens</h2>
 		<p class="gx__lead">
 			{start.total - start.pages} demos and {start.pages} whole screens. Open one to resize it and copy its code, or
-			tick several and hand the list to your AI.
+			add several to a list for your AI.
 		</p>
 	</header>
 
@@ -179,27 +177,19 @@
 		{#snippet footer()}
 			<div class="gx__sheet-foot">
 				{#if anything}<Button variant="ghost" onclick={clearAll}>Clear all</Button>{/if}
-				<Button onclick={() => (sheetOpen = false)}>Show {g.total}</Button>
+				<Button class="gx__show" onclick={() => (sheetOpen = false)}>Show {g.total} {g.total === 1 ? "result" : "results"}</Button>
 			</div>
 		{/snippet}
 	</Sheet>
 
-	<StickyActions show={picks.length > 0} align="end">
-		<span class="gx__picks"><strong>{picks.length}</strong> picked</span>
-		<Button variant="ghost" onclick={() => { picks = []; syncUrl(); }}>Clear</Button>
-		<span data-testid="gallery-picks" data-value={text}>
-			<CopyButton value={text} label="Copy picks" variant="outlined" toast="Picks copied" />
-		</span>
-		{#if callback}
-			<Button onclick={sendToAi}>Send to AI</Button>
-		{/if}
-	</StickyActions>
+	<GalleryPicks ids={sorted} {text} {callback} onclear={() => { picks = []; syncUrl(); }} />
 </div>
 
 <style>
 	.gx {
 		--gx-cell: 22rem;
-		--gx-stage-h: 17rem;
+		--gx-stage-h: 20rem;
+		--gx-chart-h: 15rem;
 		--gx-side: 15rem;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -208,7 +198,8 @@
 	}
 	.gx[data-density="compact"] {
 		--gx-cell: 17rem;
-		--gx-stage-h: 13rem;
+		--gx-stage-h: 15rem;
+		--gx-chart-h: 11rem;
 	}
 	.gx__head {
 		display: grid;
@@ -334,17 +325,17 @@
 	}
 	.gx__sheet-foot {
 		display: flex;
-		justify-content: flex-end;
 		gap: var(--ca-space-2);
+		inline-size: 100%;
 	}
-	.gx__picks {
-		margin-inline-end: auto;
-		font-size: var(--ca-font-size-body2);
-		color: var(--ca-text-secondary);
+	.gx__sheet-foot > :global(.gx__show) {
+		flex: 1;
 	}
-	.gx__picks strong {
-		color: var(--ca-text-primary);
-		font-variant-numeric: tabular-nums;
+	@media (max-width: 599.98px) {
+		.gx {
+			--gx-stage-h: 22rem;
+			--gx-chart-h: 16rem;
+		}
 	}
 	.gx__more {
 		display: grid;

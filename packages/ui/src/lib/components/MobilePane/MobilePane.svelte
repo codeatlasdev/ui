@@ -132,6 +132,31 @@
       flex-direction: column;
     }
 
+    /* In from the side the next screen lives on, and back out to it. The fill mode leaves no transform
+       behind once open: it would become the containing block of fixed content inside the pane. */
+    .ca-mobile-pane[data-state='open'] {
+      animation: ca-mobile-pane-in var(--ca-enter-slow) var(--ca-ease-decelerate) backwards;
+    }
+    .ca-mobile-pane[data-state='closed'] {
+      animation: ca-mobile-pane-out var(--ca-enter-base) var(--ca-ease-standard) forwards;
+    }
+    .ca-mobile-pane:dir(rtl) {
+      --ca-mobile-pane-offset: -100%;
+    }
+    /* The pane covers the screen: a dimmed page beside it while it slides would only flash. */
+    .ca-mobile-pane::backdrop {
+      background: transparent;
+    }
+    @keyframes ca-mobile-pane-in {
+      from { transform: translateX(var(--ca-mobile-pane-offset, 100%)); }
+    }
+    @keyframes ca-mobile-pane-out {
+      to { transform: translateX(var(--ca-mobile-pane-offset, 100%)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ca-mobile-pane[data-state] { animation: none; }
+    }
+
     /* The header already adds --ca-safe-top/left/right. Inside a flex column it must not grow. */
     .ca-mobile-pane :global(.ca-mobile-pane__header) {
       flex: 0 0 auto;

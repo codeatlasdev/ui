@@ -11,7 +11,7 @@ const found = [
 	{ rule: "target-size-coarse", says: "A button is 22 px wide. A thumb needs 44." },
 ];
 ---
-<section class="check" aria-labelledby="check-h">
+<section class="check lit" aria-labelledby="check-h">
 	<div class="check__head">
 		<h2 id="check-h">Your AI says it is done. This opens the screen and looks.</h2>
 		<p>One command opens your page on phones and desktops, in light and dark, and lists what a person would trip over, with the fix for each. Your agent can run it before it answers you.</p>
@@ -20,18 +20,28 @@ const found = [
 		<img src={flawed.src} width={flawed.width} height={flawed.height} loading="lazy" decoding="async" alt="An order card on a phone: pale grey text, two tiny icon buttons and a total that runs off the screen." />
 		<div>
 			<p class="check__cmd"><code>codeatlas-ui audit localhost:5173/orders</code></p>
-			<ol>{found.map((f) => <li><span>{f.says}</span> <code>{f.rule}</code></li>)}</ol>
+			<ol>{found.map((f) => <li class="ca-mk-reveal"><span>{f.says}</span> <code>{f.rule}</code></li>)}</ol>
 		</div>
 		<figcaption>A page we wrote with common mistakes. The findings are from a real run, shortened.</figcaption>
 	</figure>
 	<div class="check__proof">
-		<p><b>235</b> problems were left after agents said they were done. With the setup, <b>14</b>.</p>
+		<div>
+			<p><b>235</b> problems were left after agents said they were done. With the setup, <b>14</b>.</p>
+			<div class="check__bars" aria-hidden="true">
+				<span>Without</span><i class="check__bar site-grow"></i><span>235</span>
+				<span>With setup</span><i class="check__bar check__bar--with site-grow"></i><span>14</span>
+			</div>
+		</div>
 		<p class="check__how">140 runs of 7 tasks with two models, on version 4.6. Both groups had the library installed. Of the 235, 92 were small touch targets. In 43 of the 70 runs without the setup the agent could not open its own page, which explains a small part of the gap. We ran it ourselves, our own checks kept the score, and the sample is small. <a href={`${REPO_URL}/blob/main/docs/ax-eval/2026-12-02-baseline.md`}>Method and every number</a></p>
 	</div>
 </section>
 
 <style>
-	.check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-12); }
+	.check { --site-light: var(--ca-semantic-error, var(--ca-brand-main)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-12); }
+	.check__bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: var(--ca-space-3); align-items: center; margin-block-start: var(--ca-space-6); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); font-variant-numeric: tabular-nums; }
+	.check__bar { --check-bar-h: var(--ca-space-4); display: block; block-size: var(--check-bar-h); border-radius: var(--ca-radius-pill); background: var(--ca-semantic-error, var(--ca-brand-main)); }
+	/* 14 of 235. */
+	.check__bar--with { inline-size: 6%; background: var(--ca-semantic-success); }
 	.check__head { display: grid; gap: var(--ca-space-5) var(--ca-space-16); align-items: end; }
 	h2 { margin: 0; font-size: var(--ca-font-size-h1); line-height: var(--ca-line-height-tight); text-wrap: balance; }
 	.check__head p { max-inline-size: var(--ca-measure); margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-lg); text-wrap: pretty; }

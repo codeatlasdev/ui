@@ -51,6 +51,7 @@ export const ENTRIES: Entry[] = [
 	subpath("./offline", "offline/index.js"),
 	subpath("./qr", "qr/index.js"),
 	subpath("./resource", "resource/index.js"),
+	subpath("./resource/refresh", "resource/refresh.svelte.js"),
 	subpath("./room", "room/index.js"),
 	subpath("./scene", "scene/index.js"),
 	subpath("./seo", "seo/index.js"),

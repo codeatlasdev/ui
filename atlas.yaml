@@ -6,8 +6,10 @@ services:
   site:
     # Installs, builds the package (content-hashed, 0.1 s when current), then runs the package watcher and Astro.
     command: bun scripts/workflow/dev.ts
-    # Astro's port. Each atlas worktree adds its offset (4421, 4521, ...); dev.ts adds the same ATLAS_PORT_OFFSET.
-    port: 4321
+    # A port of its own for every checkout, leased once and kept: worktrees never collide (`atlas url site`).
+    port: auto
+    env:
+      SITE_PORT: "${site.port}"
     open_key: w
     # The first start after a branch switch builds the package from cold (15 s) before Astro opens the port.
     start_timeout: 180
@@ -24,11 +26,25 @@ services:
     critical: true
     critical_help: "Read .logs/site.log. The package build must pass first: bun install, then bun run build:pkg."
 
+  # The built site, as it is deployed (without the Pages Functions). Run the "Build site" action first, then start it.
+  preview:
+    command: bun run --cwd site astro preview --port ${preview.port} --host 127.0.0.1
+    port: auto
+    autostart: false
+    open_key: p
+    ready:
+      http: /robots.txt
+
+# Every action that builds or tests is `heavy`: the machine runs a few at once, whatever the number of worktrees.
+# `cache` only where the result depends on the files listed and nothing else (no git history, no clock).
 actions:
   - key: c
     label: Check
     command: bun run check
     heavy: true
+    cache:
+      outputs: [packages/ui/dist, site/public/api/v1]
+      tools: [bun]
   - key: u
     label: Unit tests
     command: bun run test
@@ -37,30 +53,86 @@ actions:
     label: DOM tests
     command: bun run test:dom
     heavy: true
+    cache:
+      inputs: [packages/ui/src/**, packages/ui/tests/_helpers/**, packages/ui/package.json, scripts/test/**, scripts/lib/**, bunfig.toml, bun.lock]
+      tools: [bun]
+  - key: o
+    label: Slow tests
+    command: bun run test packages/ui/tests/*/*.slow.ts
+    heavy: true
   - key: b
     label: Build package
     command: bun run build:pkg
     heavy: true
+    cache:
+      # The inputs of the package build (packages/ui/scripts/build-inputs.ts).
+      inputs:
+        - packages/ui/src/**
+        - packages/ui/scripts/**
+        - packages/ui/bin/**
+        - packages/ui/equivalents/**
+        - packages/ui/migrations/**
+        - packages/ui/MIGRATION.md
+        - packages/ui/package.json
+        - packages/ui/svelte.config.js
+        - packages/ui/tsconfig.json
+        - .agents/skills/**
+        - scripts/lib/cli.ts
+        - site/src/demos/**
+        - site/src/data/**
+        - site/src/lib/changelog/**
+        - site/src/lib/heading-ids.ts
+        - site/src/content/docs/**
+        - site/functions/_lib/**
+        - site/public/api/v1/**
+        - bun.lock
+      outputs: [packages/ui/dist, site/public/api/v1]
+      tools: [bun]
+  - key: y
+    label: Size
+    command: bun run build:pkg && bun run --cwd packages/ui size
+    heavy: true
+    cache:
+      # The build's inputs and the limits (the script that reads them is under packages/ui/scripts).
+      inputs: [packages/ui/src/**, packages/ui/scripts/**, packages/ui/bin/**, packages/ui/equivalents/**, packages/ui/migrations/**, packages/ui/MIGRATION.md, packages/ui/package.json, packages/ui/size-limit.json, packages/ui/svelte.config.js, packages/ui/tsconfig.json, .agents/skills/**, scripts/lib/cli.ts, site/src/demos/**, site/src/data/**, site/src/lib/**, site/src/content/docs/**, site/functions/_lib/**, site/public/api/v1/**, bun.lock]
+      outputs: [packages/ui/dist, site/public/api/v1]
+      tools: [bun]
   - key: B
     label: Build site
     command: bun run --cwd site build
+    heavy: true
+  - key: h
+    label: Regenerate
+    # Rewrites generated files and lowers ratchet ceilings.
+    command: bun run regenerate
     heavy: true
   - key: l
     label: Validate
     command: bun run validate
     heavy: true
+  - key: A
+    label: Land
+    # The issue of the worktree atlas runs in. A row of issues: bun run issue:land <n> <n> in a terminal.
+    command: bun run issue:land --here
+    confirm: "Rebase, validate, push and squash-merge this worktree's PR into main, then remove the worktree?"
   - key: x
     label: Audit the site
     # The library's own audit on the running site: every detector at 320 to 1280 px, light and dark.
-    command: ./node_modules/.bin/codeatlas-ui audit http://localhost:4321/ / /docs/ /docs/getting-started/agents/
+    command: bun packages/ui/dist/bin/codeatlas-ui.js audit http://localhost:${site.port}/ / /docs/ /docs/getting-started/ai-agents/
     heavy: true
   - key: d
     label: Agents doctor
-    command: ./node_modules/.bin/codeatlas-ui doctor --agents
+    command: bun packages/ui/dist/bin/codeatlas-ui.js doctor --agents
 
-# atlas_affected: the component tests, routes and builds a change reaches, from the gate's own selection.
+# Agents may start, stop and restart services and run every action but the one that merges into main. No public URL.
+agents:
+  run_action:
+    deny: [Land]
+  share: deny
+
+# atlas_affected: the tests, routes and builds a change reaches.
 affected:
   command: bun scripts/workflow/affected.ts
 
 worktree:
-  setup: "bun install && bun run build:pkg"
+  setup: "bun install && {{action: Build package}}"

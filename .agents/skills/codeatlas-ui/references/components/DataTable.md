@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("DataTable")` (MCP) ans
 | `globalFilter?` | `string` |  |  |
 | `onGlobalFilterChange?` | `(v: string) => void` |  |  |
 | `pagination?` | `PaginationState` |  |  |
-| `onPaginationChange?` | `(v: Updater<PaginationState>) => void` |  |  |
+| `onPaginationChange?` | `(v: Updater<PaginationState>, meta?: { replace: true }) => void` |  |  |
 | `sorting?` | `SortingState` |  |  |
 | `onSortingChange?` | `(v: Updater<SortingState>) => void` |  |  |
 | `onRowClick?` | `(row: TData) => void` |  | Clicks on a link, button, input or other control inside a cell never reach this. |

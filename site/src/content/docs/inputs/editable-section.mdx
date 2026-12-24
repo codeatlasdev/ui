@@ -51,9 +51,17 @@ For a page or a dialog with unsaved edits, one tag does it: it holds navigations
 <UnsavedGuard when={dirty} stayOnPath="/products/42" />
 ```
 
+An exit that is no navigation (closing a drawer, switching a tab) asks with the same dialog through `bind:guard`:
+
+```svelte
+<UnsavedGuard when={dirty} bind:guard />
+<Button onclick={() => guard?.leave(close)}>Close</Button>
+```
+
 <Props for="UnsavedGuard" rows={[
   { name: "when", type: "boolean", description: "There are unsaved edits." },
   { name: "stayOnPath", type: "string", description: "A pathname whose own navigations pass." },
+  { name: "guard", type: "DirtyGuard", description: "Bindable, read-only: `guard.leave(go)` for exits inside the page." },
 ]} />
 
 <Props for="EditableSection" rows={[

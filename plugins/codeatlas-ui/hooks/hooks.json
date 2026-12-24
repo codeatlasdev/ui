@@ -6,7 +6,8 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh\" --emit claude-start",
+						"command": "bun \"${CLAUDE_PLUGIN_ROOT}/hooks/check.ts\" --emit claude-start || echo '{\"systemMessage\":\"codeatlas-ui plugin: its checks did not run. They need Bun on PATH: install it from https://bun.sh/docs/installation and start a new session.\"}'",
+						"shell": "bash",
 						"timeout": 60
 					}
 				]
@@ -18,7 +19,7 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh\" --changed --emit claude",
+						"command": "bun \"${CLAUDE_PLUGIN_ROOT}/hooks/check.ts\" --changed --emit claude",
 						"timeout": 60
 					}
 				]
@@ -29,7 +30,7 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh\" --changed --emit claude-stop",
+						"command": "bun \"${CLAUDE_PLUGIN_ROOT}/hooks/check.ts\" --changed --emit claude-stop",
 						"timeout": 60
 					}
 				]

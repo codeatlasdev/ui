@@ -1,0 +1,115 @@
+/* What answers a person on the site: a press, a light of its own for each part, and content that arrives with the scroll.
+   Only transform and opacity move. Template screens load this file too, so every selector names a site page. */
+
+:root {
+	--site-press: 0.96;
+	--site-press-card: 0.98;
+	--site-press-tone: 0.7;
+	--site-light-mix: 9%;
+}
+:root.dark {
+	--site-light-mix: 11%;
+}
+
+/* ── Press ────────────────────────────────────────────────────────────── */
+:where(.home-page, .tpl, .doc, .doc__footer, .foot) :where(a[href]:not(.ca-btn), summary),
+:where(.pick button, .code-block__copy, .rc) {
+	transition: scale var(--ca-duration-fast) var(--ca-ease-standard), opacity var(--ca-duration-fast) var(--ca-ease-standard);
+}
+:is(.home-page, .tpl, .doc, .doc__footer, .foot) :is(a[href]:not(.ca-btn), summary):active,
+:is(.pick button, .code-block__copy):active {
+	opacity: var(--site-press-tone);
+	transition-duration: var(--ca-duration-press);
+}
+@media (prefers-reduced-motion: no-preference) {
+	:is(.foot a, .tpl__pages a, .tpl__code, .more__all, .pick button, .code-block__copy, .fold > summary):active {
+		scale: var(--site-press);
+		transition-duration: var(--ca-duration-press);
+	}
+	:is(.more__item, .range li a, .product, .tpl__screen li > a, a.tpl__shot, .ov):active,
+	.rc:has(.rc__link:active) {
+		scale: var(--site-press-card);
+		transition-duration: var(--ca-duration-press);
+	}
+}
+
+/* ── Light ────────────────────────────────────────────────────────────── */
+/* A band as wide as the screen that fades out above and below. Drawn outside the box: it takes no room and adds no scroll. */
+.lit {
+	--site-glow: color-mix(in oklab, var(--site-light) var(--site-light-mix), transparent);
+	border-image: linear-gradient(transparent, var(--site-glow) 18%, var(--site-glow) 60%, transparent) fill 0 / 0 / var(--ca-space-12) 100vmax;
+}
+/* A docs page is lit from the top, by the part of the docs it belongs to. Not the docs template, a product of its own. */
+.ca-docs-main:has(.doc.ca-prose) {
+	--site-light: var(--ca-brand-main);
+	--site-light-h: 28rem;
+	background: radial-gradient(120% var(--site-light-h) at 50% 0, color-mix(in oklab, var(--site-light) var(--site-light-mix), transparent), transparent) no-repeat;
+}
+.ca-docs-main:has(.doc:is([data-section="charts"], [data-section="map"], [data-section="motion"], [data-section="display"])) {
+	--site-light: var(--ca-semantic-info);
+}
+.ca-docs-main:has(.doc:is([data-section="agents"], [data-section="guides"], [data-section="recipes"], [data-section="concepts"])) {
+	--site-light: var(--ca-semantic-success);
+}
+.ca-docs-main:has(.doc:is([data-section="layout"], [data-section="navigation"], [data-section="surfaces"], [data-section="feedback"])) {
+	--site-light: var(--ca-semantic-warning);
+}
+
+/* ── Arrivals ─────────────────────────────────────────────────────────── */
+/* Tied to the scroll, so nothing plays while a person reads. Where the browser cannot, the end state is what shows. */
+@supports (animation-timeline: view()) {
+	@media screen and (prefers-reduced-motion: no-preference) {
+		/* Longhands, with no duration: the build's minifier folds a timeline into `animation`, which no browser reads. */
+		.site-rise {
+			animation-name: site-rise;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 45%;
+		}
+		.site-grow {
+			transform-origin: left;
+			animation-name: site-grow;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 100% cover 45%;
+		}
+		/* On a phone the reading starts low on the screen: the bars are full by then. */
+		@keyframes site-rise {
+			from {
+				transform: translateY(var(--ca-space-12));
+			}
+		}
+		@keyframes site-grow {
+			from {
+				transform: scaleX(0);
+			}
+		}
+	}
+}
+
+/* ── A change of state ────────────────────────────────────────────────── */
+/* "Copied" lands on the button that was pressed. */
+.code-block__copy[aria-label="Copied"] {
+	color: var(--ca-text-primary);
+	animation: site-land var(--ca-duration-base) var(--ca-ease-spring);
+}
+@keyframes site-land {
+	from {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+}
+/* A fold opens from its line. Only on a change, so one that is open at load is simply there. */
+@supports selector(::details-content) {
+	:is(.fold, .demo__code)::details-content {
+		opacity: 0;
+		translate: 0 calc(var(--ca-space-3) * -1);
+	}
+	:is(.fold, .demo__code)[open]::details-content {
+		opacity: 1;
+		translate: 0 0;
+		transition: opacity var(--ca-duration-base) var(--ca-ease-decelerate), translate var(--ca-duration-base) var(--ca-ease-decelerate);
+	}
+}

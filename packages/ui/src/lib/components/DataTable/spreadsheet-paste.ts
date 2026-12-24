@@ -17,7 +17,8 @@ export function planPaste(
 	cols: { type: CellType; readonly?: boolean }[],
 	rowCount: number,
 	sel: Bounds,
-	matrix: string[][]
+	matrix: string[][],
+	locale?: string
 ): { edits: Edit[]; skipped: number; overflow: SpreadsheetOverflowCell[] } {
 	const edits: Edit[] = [];
 	let skipped = 0;
@@ -28,7 +29,7 @@ export function planPaste(
 			overflow.push({ row, column: col, value: raw });
 			return;
 		}
-		const v = c.readonly ? { ok: false as const } : parseValue(raw, c.type);
+		const v = c.readonly ? { ok: false as const } : parseValue(raw, c.type, locale);
 		if (v.ok) edits.push({ row, col, value: v.value });
 		else skipped++;
 	};

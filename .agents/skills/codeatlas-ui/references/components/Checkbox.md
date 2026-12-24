@@ -34,5 +34,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-choice-border-color`: `var(--ca-edge-boundary)`, border of `.ca-x-choice`
 - `--ca-choice-radius`: `min(var(--ca-radius-md), var(--_size) * 0.3)`, border-radius of `.ca-x-choice`
 - `--ca-choice-size`: `var(--ca-space-5)`, --_size of `.ca-x-choice`
+- `--ca-press-scale`: `0.88`, scale of `:where(.ca-checkbox-wrapper, .ca-radio-item, .ca-radio-card):active .ca-x-choice`
 
 Data attributes: `data-disabled`, `data-state` (`checked` `indeterminate` `unchecked`)

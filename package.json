@@ -64,6 +64,7 @@
 		"issue:triage": "bun scripts/workflow/issue-triage.ts",
 		"issue:done": "bun scripts/workflow/issue.ts done",
 		"issue:land": "bun scripts/workflow/issue-land.ts",
+		"regenerate": "bun scripts/workflow/regenerate.ts",
 		"deps": "bun scripts/deps/deps.ts",
 		"changeset": "changeset",
 		"version": "changeset version && bun install --lockfile-only",

@@ -25,7 +25,7 @@ The installed package outranks this file: `get_component("DocsShell")` (MCP) ans
 
 Snippets: `brand`: Brand mark + name inside the header link.; `actions`: Extra header actions on the right (e.g. a GitHub link). Keep to 1–2 icon buttons.; `menuFooter`: Content below the sidebar tree inside the mobile Sheet (e.g. external links).; `children`
 
-Parts: `ca-docs` `ca-docs--bare` `ca-docs-main` `ca-docs-main--flush` `ca-docs-main--flush-x` `ca-docs-main--flush-y` `ca-docs-pager` `ca-docs-pager--bar` `ca-docs-pager__link` `ca-docs-pager__link--next` `ca-docs-pager__text` `ca-docs-pager__title` `ca-docs-sidebar` `ca-docs-toc` `ca-docs-toc-inline`
+Parts: `ca-docs` `ca-docs--bare` `ca-docs-header` `ca-docs-main` `ca-docs-main--flush` `ca-docs-main--flush-x` `ca-docs-main--flush-y` `ca-docs-pager` `ca-docs-pager--bar` `ca-docs-pager__link` `ca-docs-pager__link--next` `ca-docs-pager__text` `ca-docs-pager__title` `ca-docs-sidebar` `ca-docs-toc` `ca-docs-toc-inline`
 
 Variables: `--ca-docs-header-h` `--ca-docs-max-w`
 
@@ -36,6 +36,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-docs-main-px`: `var(--ca-gutter)`, --x-docs-px of `.ca-docs-main`
 - `--ca-docs-sidebar-w`: `272px`, set on `:root`
 - `--ca-docs-toc-w`: `232px`, set on `:root`
+- `--ca-press-scale`: `0.96`, scale of `.ca-docs-header :is(a, button):active`
 
 Data attributes: `data-ca-bleed`
 

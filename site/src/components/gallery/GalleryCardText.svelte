@@ -44,6 +44,8 @@
 		color: var(--ca-text-secondary);
 	}
 	.gx-card__group {
+		/* Above the card's own link. */
+		position: relative;
 		flex: none;
 		margin-inline-start: auto;
 		font-size: var(--ca-font-size-caption);

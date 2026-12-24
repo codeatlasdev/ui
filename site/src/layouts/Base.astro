@@ -12,6 +12,7 @@ import { fullTitle } from "~/lib/page-title";
 import "~/styles/font.css";
 import "~/styles/site.css";
 import "~/styles/frame.css";
+import "~/styles/life.css";
 
 interface Props {
 	title: string;
@@ -84,6 +85,8 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 			import { openTarget } from "~/components/docs/open-target";
 			openTarget(document, location.hash);
 			addEventListener("hashchange", () => openTarget(document, location.hash));
+			// Safari on iOS applies `:active` only on a page that listens for touches.
+			document.addEventListener("touchstart", () => {}, { passive: true });
 		</script>
 		<script>
 			// One store instance for every island on the page: theme switches, OS scheme changes
