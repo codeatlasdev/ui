@@ -82,6 +82,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import { useLocale, useMessages } from '../../i18n/state.svelte.js';
   import { numberWriter } from '../../utils/format.js';
+  import { revealInStrip } from '../../utils/reveal-in-strip.js';
   import { kanban } from '../../i18n/groups/kanban.js';
   import { rovingFocus } from '../../primitives/index.js';
   import { useDnd } from '../../primitives/dnd.svelte.js';
@@ -423,11 +424,12 @@
   const current = $derived(
     columns.find((c) => c.id === selected) ?? shown.find((c) => total(c) > 0) ?? shown[0],
   );
-  // The active tab is always inside the strip, after a tap, a swipe or a controlled `value`.
+  // The active tab stays inside the strip. Never `scrollIntoView`: it moves the page to a board below the fold (#2870).
   $effect(() => {
     const id = current?.id;
     if (!mobile || id === undefined) return;
-    document.getElementById(`${uid}-tab-${id}`)?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    const tab = document.getElementById(`${uid}-tab-${id}`);
+    revealInStrip(tab?.parentElement, tab);
   });
   let fade = $state<'start' | 'end' | 'both' | undefined>();
 
@@ -787,12 +789,10 @@
       },
       { root: node, threshold: 0.6 },
     );
-    // Open on the current stage (the first with cards, or `value`), not on the track's first column.
-    // Read once, untracked: a tracked read re-ran this attachment on every stage change, recreating the
-    // observer mid-scroll, which reported the previous column and undid the change.
+    // Open on the current stage, not on the first column. Untracked: a tracked read recreated the observer mid-scroll.
     const start = untrack(() => current?.id);
     if (start !== undefined && start !== untrack(() => shown[0]?.id))
-      node.querySelector<HTMLElement>(`[data-kanban-column="${CSS.escape(start)}"]`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' });
+      revealInStrip(node, node.querySelector<HTMLElement>(`[data-kanban-column="${CSS.escape(start)}"]`));
     for (const col of node.querySelectorAll('[data-kanban-column]')) io.observe(col);
     return () => io.disconnect();
   }

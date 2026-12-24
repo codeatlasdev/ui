@@ -8,9 +8,12 @@ import { attachable } from "./attachable.js";
  * @example `<div class="wrap" {@attach scrollFocusable()}>…</div>`
  */
 export const scrollFocusable = /* @__PURE__ */ attachable<HTMLElement>((node) => {
+	let was: boolean | undefined;
 	const update = () => {
 		const overflows =
 			node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
+		if (overflows === was) return;
+		was = overflows;
 		if (overflows) {
 			node.tabIndex = 0;
 			node.setAttribute("data-ca-scroller", "");
@@ -27,8 +30,10 @@ export const scrollFocusable = /* @__PURE__ */ attachable<HTMLElement>((node) =>
 	// Content rendered after mount (hydration, async data, a lazily loaded demo) changes the
 	// overflow too, at any depth: a fixed-height wrapper never resizes when what it holds grows.
 	const mo = new MutationObserver(() => {
+		// Observed again, it reports after this frame's layout. Measured here, a virtual list that swaps rows on a scroll
+		// laid the page out once more for each one (#2870).
+		ro.unobserve(node);
 		watch();
-		update();
 	});
 	mo.observe(node, { childList: true, subtree: true });
 	watch();

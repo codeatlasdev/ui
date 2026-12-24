@@ -39,6 +39,35 @@ describe("touch states", () => {
 		expect(found).toEqual([]);
 	});
 
+	it("the rows of a list are as tall as a finger needs (#2868)", async () => {
+		for (const [file, row] of [
+			["Select/select.css", ".ca-sel__item"],
+			["Combobox/combobox.css", ".ca-combobox__item"],
+		] as const)
+			expect((await read(`components/${file}`)).replace(/\s+/g, " ")).toContain(
+				`@media (pointer: coarse) { ${row} { min-height: var(--ca-touch-target);`
+			);
+	});
+
+	// iOS draws its keyboard translucent, and tells its new height when the animation ends (#2868).
+	it("a pane that ends on the keyboard is painted under it", async () => {
+		for (const file of [
+			"MasterDetail/master-detail.css",
+			"MobilePane/MobilePane.svelte",
+			"Dialog/dialog.css",
+		])
+			expect(await read(`components/${file}`)).toMatch(/0 var\(--ca-viewport-gap, 0px\) 0 0 var/);
+		for (const file of ["Sheet/sheet.css", "Drawer/Drawer.svelte"])
+			expect(await read(`components/${file}`)).toMatch(/box-shadow: [^;]*--ca-x-under/);
+	});
+
+	it("the room for the home indicator is made once in a pane (#2868)", async () => {
+		const md = await read("components/MasterDetail/master-detail.css");
+		expect(md).toMatch(/\[data-state='modal'\]\[open\] > \* \{ --ca-safe-bottom: 0px/);
+		const pane = await read("components/MobilePane/MobilePane.svelte");
+		expect(pane).toMatch(/__body > :global\(\*\) \{ --ca-safe-bottom: 0px/);
+	});
+
 	it("a long press does not select the label of a control", async () => {
 		const [held = ""] =
 			(await read("styles/base.css")).match(

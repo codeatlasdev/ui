@@ -47,7 +47,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-sheet-scrim`: `1`, background of `dialog.ca-overlay[data-moving]::backdrop`
 - `--ca-sheet-title-line`: `calc(var(--ca-font-size-h6) * var(--ca-line-height-tight))`, set on `.ca-sheet__header`
 - `--ca-sheet-width`: `480px`, set on `dialog.ca-sheet`
-- `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
+- `--ca-viewport-gap`: `0px`, --ca-x-under of `dialog.ca-overlay:not(.ca-overlay--inline)`
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-snap`, `data-state` (`closed` `open`), `data-swipe`
 

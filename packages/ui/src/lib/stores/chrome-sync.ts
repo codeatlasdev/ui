@@ -12,18 +12,21 @@ import { writeThemeColor } from "../theme/page-theme-color.js";
 let canvas: CanvasRenderingContext2D | null = null;
 const hexCache = new Map<string, string>();
 
-/** Any CSS color (oklch, color-mix results, rgb) → `#rrggbb`, via a 1px canvas. */
-function toHex(color: string): string {
-	const hit = hexCache.get(color);
+/** Any CSS color (oklch, color-mix results, rgb), with `over` on top of it → `#rrggbb`, via a 1px canvas. */
+function toHex(color: string, over = ""): string {
+	const key = color + over;
+	const hit = hexCache.get(key);
 	if (hit) return hit;
 	canvas ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 	if (!canvas) return color;
 	canvas.clearRect(0, 0, 1, 1);
-	canvas.fillStyle = color;
-	canvas.fillRect(0, 0, 1, 1);
+	for (const fill of over ? [color, over] : [color]) {
+		canvas.fillStyle = fill;
+		canvas.fillRect(0, 0, 1, 1);
+	}
 	const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
 	const hex = `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
-	hexCache.set(color, hex);
+	hexCache.set(key, hex);
 	return hex;
 }
 
@@ -59,7 +62,12 @@ function sync() {
 	fallback = undefined;
 	const top = document.elementFromPoint(window.innerWidth / 2, 1);
 	const html = document.documentElement;
-	writeThemeColor(toHex(opaqueBackground(top)), html.classList.contains("dark"));
+	// Over a layer's box is its scrim, and the page under it: the element there is the layer all the same.
+	const dimmed = top instanceof HTMLDialogElement && top.getBoundingClientRect().top > 1;
+	const color = dimmed
+		? toHex(opaqueBackground(null), getComputedStyle(top, "::backdrop").backgroundColor)
+		: toHex(opaqueBackground(top));
+	writeThemeColor(color, html.classList.contains("dark"));
 }
 
 /**

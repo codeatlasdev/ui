@@ -118,6 +118,8 @@
       height: var(--ca-app-h);
       color: inherit;
       background: var(--ca-surface-base);
+      /* Goes on under the keyboard, which is translucent on iOS: the page behind never shows there (#2868). */
+      box-shadow: 0 calc(var(--ca-viewport-gap, 0px) / 2) 0 0 var(--ca-surface-base), 0 var(--ca-viewport-gap, 0px) 0 0 var(--ca-surface-base);
       outline: none;
       /* The UA gives <dialog> overflow:auto. The body has its own scroller; if the
          dialog itself scrolls (focus reveal, keyboard resize) the header leaves
@@ -162,6 +164,10 @@
       flex: 0 0 auto;
     }
 
+    /* The body has made the room for the home indicator: a composer or a bar inside does not make it again (#2868). */
+    .ca-mobile-pane__body > :global(*) { --ca-safe-bottom: 0px; }
+    /* Scrolled into view whole, with its box and its ring. */
+    .ca-mobile-pane :global(:where(input, textarea)) { scroll-margin-block: var(--ca-space-6); }
     .ca-mobile-pane__body {
       flex: 1;
       min-height: 0;

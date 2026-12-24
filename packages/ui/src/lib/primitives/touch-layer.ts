@@ -60,7 +60,7 @@ export function touchLayer({ node: el, kind, opts, dismiss }: Entry): () => void
 	const { signal } = events;
 	const stop = () => events.abort();
 	if (kind === "hint") return stop;
-	let key = Number.NEGATIVE_INFINITY;
+	let key = -SAME_PRESS;
 	document.addEventListener(
 		"keydown",
 		(e) => {
@@ -75,26 +75,29 @@ export function touchLayer({ node: el, kind, opts, dismiss }: Entry): () => void
 	if (el instanceof HTMLDialogElement) {
 		revealField(el, signal);
 		holdPage(el, signal);
-		el.addEventListener("cancel", request, { signal });
-		// A second Back in a row cannot be refused: the browser closed the element by itself.
-		el.addEventListener("close", (e) => !el.open && el.dataset.state !== "closed" && request(e), {
-			signal,
-		});
+		// What is open is in the URL: Back is the app's navigation, and a dismissal would add an entry to it (#2870).
+		if (opts.history === false) el.setAttribute("closedby", "none");
+		else {
+			el.addEventListener("cancel", request, { signal });
+			// A second Back in a row cannot be refused: the browser closed the element by itself.
+			el.addEventListener("close", (e) => el.open || el.dataset.state === "closed" || request(e), {
+				signal,
+			});
+		}
 		return stop;
 	}
 	if (opts.anchor) fit(el, opts.anchor, signal);
 	const { CloseWatcher } = window as { CloseWatcher?: new () => CloseWatcher };
-	if (!CloseWatcher) return stop;
-	let watcher: CloseWatcher;
 	const watch = () => {
-		watcher = new CloseWatcher();
+		if (!CloseWatcher || signal.aborted) return;
+		const watcher = new CloseWatcher();
 		watcher.onclose = (e) => {
 			request(e);
 			// It serves once; the layer may have refused (a list that clears its search first).
-			if (!signal.aborted) watch();
+			watch();
 		};
+		signal.addEventListener("abort", () => watcher.destroy());
 	};
 	watch();
-	signal.addEventListener("abort", () => watcher.destroy());
 	return stop;
 }

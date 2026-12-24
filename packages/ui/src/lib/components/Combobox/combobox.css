@@ -145,6 +145,13 @@
       transition: background var(--ca-paint-fast) var(--ca-ease-standard);
     }
 
+    @media (pointer: coarse) {
+      .ca-combobox__item {
+        min-height: var(--ca-touch-target);
+        box-sizing: border-box;
+      }
+    }
+
     .ca-combobox__item[data-highlighted] {
       background: var(--ca-action-hover);
     }

@@ -76,6 +76,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-sidenav-edge`: `transparent`, set on `.ca-shell:where(:not([data-ca-shell='mobile']))[data-ca-surface='inset']`
 - `--ca-sticky-top`: `var(--ca-shell-header-h, var(--ca-shell-inset-top))`, set on `.ca-shell[data-ca-scroll='document']`
 
-Data attributes: `data-ca-hydrated`, `data-ca-nav` (`top`), `data-ca-page`, `data-ca-panel` (`closed`), `data-ca-scroll` (`document`), `data-ca-shell` (`mobile`), `data-ca-surface` (`floating` `inset`)
+Data attributes: `data-ca-hydrated`, `data-ca-keyboard`, `data-ca-nav` (`top`), `data-ca-nav-away`, `data-ca-page`, `data-ca-panel` (`closed`), `data-ca-scroll` (`document`), `data-ca-shell` (`mobile`), `data-ca-surface` (`floating` `inset`)
 
 Tokens: `--ca-error-page-min` `--ca-main-ml` `--ca-shell-gutter` `--ca-shell-header-h` `--ca-shell-inset-start`
