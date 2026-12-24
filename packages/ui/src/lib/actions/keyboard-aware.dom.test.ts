@@ -7,6 +7,7 @@ import { keyboardAware } from "./keyboard-aware.ts";
 class Visual extends EventTarget {
 	height = 800;
 	offsetTop = 0;
+	pageTop = 0;
 	scale = 1;
 	keyboard(px: number) {
 		this.height = 800 - px;
@@ -17,6 +18,8 @@ let visual: Visual;
 const cleanups: (() => void)[] = [];
 beforeEach(() => {
 	visual = new Visual();
+	// happy-dom has no layout: an element ends at the bottom of the screen unless a test says otherwise.
+	HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 740, 390, 60);
 	Object.defineProperty(window, "visualViewport", { value: visual, configurable: true });
 	Object.defineProperty(document.documentElement, "clientHeight", {
 		value: 800,
@@ -29,6 +32,7 @@ afterEach(() => {
 	Reflect.deleteProperty(window, "visualViewport");
 	Reflect.deleteProperty(document.documentElement, "clientHeight");
 	document.body.replaceChildren();
+	Reflect.deleteProperty(HTMLElement.prototype, "getBoundingClientRect");
 });
 const attach = (id: string) => {
 	const el = document.getElementById(id) as HTMLElement;
@@ -52,6 +56,21 @@ describe("keyboardAware (#2224)", () => {
 		await until(() => !viewport.keyboardOpen);
 		expect(bar.style.paddingBottom).toBe("8px");
 	});
+
+	// A reply box in the middle of a page left an empty band between itself and the keyboard (#2879).
+	for (const [where, bottom, position, pad] of [
+		["in full view", 290, "static", "calc(8px + max(0px, var(--ca-kb-inset, 0px) - 510px))"],
+		["half covered", 700, "static", "calc(8px + max(0px, var(--ca-kb-inset, 0px) - 100px))"],
+		["longer than the screen", 1400, "static", "calc(8px + var(--ca-kb-inset, 0px))"],
+		["that sticks to the bottom", 290, "sticky", "calc(8px + var(--ca-kb-inset, 0px))"],
+	] as const)
+		it(`gives an element ${where} the part the keyboard covers`, async () => {
+			document.body.innerHTML = `<div id="bar" style="padding-bottom: 8px; position: ${position}"></div>`;
+			const bar = attach("bar");
+			bar.getBoundingClientRect = () => new DOMRect(0, bottom - 60, 390, 60);
+			await open(300);
+			expect(bar.style.paddingBottom).toBe(pad);
+		});
 
 	it("pads once: the outer one, whichever was attached first", async () => {
 		document.body.innerHTML =
