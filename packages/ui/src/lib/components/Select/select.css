@@ -61,6 +61,13 @@
       user-select: none;
     }
 
+    @media (pointer: coarse) {
+      .ca-sel__item {
+        min-height: var(--ca-touch-target);
+        box-sizing: border-box;
+      }
+    }
+
     .ca-sel__item[data-highlighted] {
       background: var(--ca-action-hover);
     }

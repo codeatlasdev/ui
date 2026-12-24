@@ -20,6 +20,7 @@ const LAZY: [name: string, file: string, pattern: string][] = [
 	],
 	["lazy: side drag", "components/Sheet/side-drag.js", "*/side-drag.js"],
 	["lazy: touch layer", "primitives/touch-layer.js", "*/touch-layer.js"],
+	["lazy: iOS pane", "actions/ios-pane.js", "*/ios-pane.js"],
 	["lazy: iOS keyboard", "actions/ios-keyboard.js", "*/ios-keyboard.js"],
 	["lazy: crash page", "components/CrashBoundary/CrashPage.svelte", "*/CrashPage.svelte"],
 ];

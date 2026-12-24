@@ -113,10 +113,15 @@
       display: flex;
       flex-direction: column;
       background: var(--ca-surface-base);
+      /* Goes on under the keyboard, which is translucent on iOS: the page behind never shows there (#2868). */
+      box-shadow: 0 calc(var(--ca-viewport-gap, 0px) / 2) 0 0 var(--ca-surface-base), 0 var(--ca-viewport-gap, 0px) 0 0 var(--ca-surface-base);
       padding-bottom: var(--ca-safe-bottom);
       padding-left: var(--ca-safe-left);
       padding-right: var(--ca-safe-right);
     }
+
+    /* The pane has made the room for the home indicator: a composer or a bar inside does not make it again (#2868). */
+    .ca-md__detail[data-state='modal'][open] > * { --ca-safe-bottom: 0px; }
 
     .ca-md__header {
       flex: 0 0 auto;

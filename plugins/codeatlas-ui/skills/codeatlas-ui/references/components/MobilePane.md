@@ -28,6 +28,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 
 - `--ca-app-top`: `0px`, inset of `.ca-mobile-pane`
 - `--ca-mobile-pane-offset`: `-100%`, set on `.ca-mobile-pane:dir(rtl)`
+- `--ca-viewport-gap`: `0px`, box-shadow of `.ca-mobile-pane`
 
 Data attributes: `data-state` (`closed` `open`)
 

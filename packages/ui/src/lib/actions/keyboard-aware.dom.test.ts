@@ -107,6 +107,7 @@ describe("keyboardAware (#2224)", () => {
 		/** The part of the action only iOS downloads. */
 		const arrives = async () => {
 			await import("./ios-keyboard.ts");
+			await import("./ios-pane.ts");
 			await new Promise(requestAnimationFrame);
 		};
 		const tap = async (to = 10) => {
@@ -177,6 +178,31 @@ describe("keyboardAware (#2224)", () => {
 			field.focus();
 			expect(show).toHaveBeenCalledWith({ block: "nearest" });
 			expect(field.style.opacity).toBe("");
+		});
+
+		// iOS tells the new height when the keyboard has left: the pane stood short over a blank band until then (#2868).
+		it("gives the screen back as soon as no field has the focus, not when focus moves to another one", async () => {
+			system(true);
+			document.body.innerHTML = '<div id="pane"><input id="a" /><input id="b" /></div>';
+			attach("pane");
+			await arrives();
+			const frame = () => new Promise(requestAnimationFrame);
+			const height = () => document.documentElement.style.getPropertyValue("--ca-app-h");
+			const [a, b] = [...document.querySelectorAll("input")];
+			a?.focus();
+			await open(300);
+			b?.focus();
+			await frame();
+			await frame();
+			expect(height()).toBe("500px");
+			b?.blur();
+			await frame();
+			await frame();
+			expect(height()).toBe("800px");
+			expect(document.documentElement.style.getPropertyValue("--ca-kb-inset")).toBe("0px");
+			// Tapped before the keyboard has left: it stays open, and the browser tells nothing new.
+			a?.focus();
+			expect(height()).toBe("500px");
 		});
 
 		it("leaves a drag that ends on it, and every other system, alone", async () => {

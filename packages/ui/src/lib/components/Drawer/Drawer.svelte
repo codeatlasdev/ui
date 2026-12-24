@@ -178,7 +178,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: var(--ca-sheet-shadow);
+      box-shadow: var(--ca-sheet-shadow), var(--ca-x-under, 0 0 transparent);
     }
     :global(dialog.ca-drawer:not([open])) {
       display: none;
