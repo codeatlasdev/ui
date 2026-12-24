@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---------|-----------|
-| 0.x     | ✅ Yes    |
+| 5.x     | ✅ Yes    |
+| older   | No: upgrade with `npx @codeatlasdev/ui migrate` |
 
 ## Reporting a Vulnerability
 

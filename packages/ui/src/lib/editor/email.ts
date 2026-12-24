@@ -5,7 +5,8 @@
 // absolute http(s) or `mailto:`, a colour only when it is `#rrggbb`. A field can never add markup or run script.
 
 import { type Block, defineBlocks } from "../content/blocks.js";
-import { type Inline, parseInline } from "../markdown/parse.js";
+import { parseInline } from "../markdown/inline.js";
+import type { Inline } from "../markdown/tree.js";
 import { readableOn } from "../utils/css-color.js";
 import { escapeHtml } from "../utils/html.js";
 import { color, href, mix, px, str } from "./email-style.js";

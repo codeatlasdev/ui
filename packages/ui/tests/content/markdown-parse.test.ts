@@ -1,12 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import {
-	type Block,
-	type Inline,
-	parseBlocks,
-	parseInline,
-	splitBlocks,
-} from "../../src/lib/markdown/parse.js";
+import { parseInline } from "../../src/lib/markdown/inline.js";
+import { parseBlocks, splitBlocks } from "../../src/lib/markdown/parse.js";
 import { markdownHref } from "../../src/lib/markdown/safe.js";
+import type { Block, Inline } from "../../src/lib/markdown/tree.js";
 
 // #1126: Markdown becomes a tree, never HTML. These are the rules the renderer relies on.
 const text = (nodes: Inline[]): string =>

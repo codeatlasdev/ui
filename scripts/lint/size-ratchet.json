@@ -153,7 +153,7 @@
 	"packages/ui/src/lib/map/interact/MapDraw.svelte": 360,
 	"packages/ui/src/lib/map/layers/index.ts": 310,
 	"packages/ui/src/lib/map/MapStage.svelte": 249,
-	"packages/ui/src/lib/markdown/parse.ts": 480,
+	"packages/ui/src/lib/markdown/parse.ts": 265,
 	"packages/ui/src/lib/media/screen-capture.svelte.ts": 251,
 	"packages/ui/src/lib/media/TrackPreview.svelte": 203,
 	"packages/ui/src/lib/media/VideoPlayer.svelte": 601,

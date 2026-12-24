@@ -6,8 +6,9 @@
   import type { Snippet } from 'svelte';
   import CodeSnippet from '../components/CodeSnippet/CodeSnippet.svelte';
   import { scrollFocusable } from '../actions/scroll-focusable.js';
-  import { type Block, type Inline, parseBlocks } from './parse.js';
+  import { parseBlocks } from './parse.js';
   import { isExternalHref, type MarkdownLink } from './safe.js';
+  import type { Block, Inline } from './tree.js';
 
   interface Props {
     source: string;

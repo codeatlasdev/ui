@@ -1,6 +1,7 @@
 // ─── The text a reader gets from blocks ────────────────────────────────────────
 
-import { type Inline, parseInline } from "../markdown/parse.js";
+import { parseInline } from "../markdown/inline.js";
+import type { Inline } from "../markdown/tree.js";
 import type { Block, BlockDef, BlockSet, Field } from "./blocks.js";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
