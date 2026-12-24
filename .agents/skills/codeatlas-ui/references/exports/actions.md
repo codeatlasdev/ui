@@ -156,7 +156,7 @@ Example:
 
 `import { keyboardAware } from "@codeatlasdev/ui/actions"`
 
-Keeps an element (composer, form, full-screen pane) above the on-screen keyboard: while it is open, adds `--ca-kb-inset` to the element's own bottom padding, and scrolls the focused field inside it back into view. Inside another element that does it, it adds nothing. On iOS a field that takes focus does not move the page. Starts the viewport store if nobody did.
+Keeps an element (composer, form, full-screen pane) above the on-screen keyboard: while it is open, adds the part of `--ca-kb-inset` that covers the element to its own bottom padding, and scrolls the focused field inside it back into view. Inside another element that does it, it adds nothing. On iOS a field that takes focus does not move the page. Starts the viewport store if nobody did.
 
 ```ts
 const keyboardAware: Attachable<HTMLElement, undefined>
