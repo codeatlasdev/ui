@@ -45,6 +45,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, "onchange" \| "oncontextmenu
 
 Forwards other attributes to `<div>`.
 
+Methods (`bind:this`): `api()`: The canvas state: zoom, fit, commit and focus for a toolbar or a kit built on it.
+
 Parts: `ca-canvas` `ca-canvas__edge` `ca-canvas__edge-hit` `ca-canvas__edge-label` `ca-canvas__edge-line` `ca-canvas__edges` `ca-canvas__guide` `ca-canvas__marquee` `ca-canvas__node` `ca-canvas__port` `ca-canvas__port-label` `ca-canvas__stage` `ca-canvas__world`
 
 Variables: `--ca-bg-step` `--ca-bg-x` `--ca-bg-y` `--ca-canvas-x` `--ca-canvas-y` `--ca-canvas-z` `--ca-cursor-color` `--ca-cursor-x` `--ca-cursor-y` `--ca-m-h` `--ca-m-w` `--ca-m-x` `--ca-m-y` `--ca-node-h` `--ca-node-w` `--ca-node-x` `--ca-node-y` `--ca-port-t` `--ca-stage-h` `--ca-stage-w` `--ca-stage-x` `--ca-stage-y`

@@ -25,7 +25,7 @@ Dialog: second-layer modal.
 | `onOpenChange?` | `(open: boolean) => void` |  |  |
 | `sound?` | `SoundProp` |  | Plays `open` and `close` as the dialog opens and closes (a cue name replaces both) when `@codeatlasdev/ui/sound` is on. |
 
-Snippets: `children`; `actions`
+Snippets: `children`; `actions`: The footer buttons.
 
 Also accepts: `Omit<HTMLDialogAttributes, 'children' \| 'open' \| 'title' \| 'class' \| 'role' \| 'onclose' \| 'oncancel'>`
 

@@ -22,7 +22,7 @@ The installed package outranks this file: `get_component("EmptyState")` (MCP) an
 | `guide?` | `{ label: string; href: string }` |  | A help link under the actions, for a feature that is not set up yet ("How to install a crew server"). It opens in a new tab, so the action stays the one thing to do on the screen. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `art`: Your own drawing, same slot and rules as a `scene` snippet; wins over `scene`.; `actions`; `children`
+Snippets: `art`: Your own drawing, same slot and rules as a `scene` snippet; wins over `scene`.; `actions`: The buttons under the message.; `children`
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'title'>`
 

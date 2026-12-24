@@ -13,7 +13,7 @@ The installed package outranks this file: `get_component("AskAgent")` (MCP) answ
 | `label?` | `string` |  |  |
 | `onexpand?` | `() => void` |  | Open the chat here, for example your `AgentWindow`. Shows "Continue in chat". |
 
-Snippets: `trigger`
+Snippets: `trigger`: Your own button that opens the question, in place of the default.
 
 Parts: `ca-ask-agent` `ca-ask-agent-anchor`
 

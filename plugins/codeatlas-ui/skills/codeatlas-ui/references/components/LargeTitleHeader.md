@@ -12,7 +12,7 @@ The installed package outranks this file: `get_component("LargeTitleHeader")` (M
 | `titleAlign?` | `'start' \| 'center'` |  | The bar's `titleAlign` (`MobileHeader`). |
 | `pathname?` | `string` |  | Current path, to look for the new page's `<h1>`; defaults to the one of the enclosing `AppShellLayout`. |
 
-Snippets: `titleSlot`; `leading`: Brand mark before the title.; `trailing`
+Snippets: `titleSlot`: Your own title markup, in place of `title`.; `leading`: Brand mark before the title.; `trailing`: Actions at the end of the bar.
 
 Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class'>`
 

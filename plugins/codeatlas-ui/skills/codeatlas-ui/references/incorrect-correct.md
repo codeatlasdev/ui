@@ -222,6 +222,11 @@ const fullName = $derived(`${first} ${last}`);
 | `lone-action` | A phone's first row is not one button | `icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar. |
 | `stacked-fields` | Filters sit in a row | `Toolbar`, `FilterBar` or `filters` of `PageShell`. |
 | `pane-gutter` | Content keeps a gutter from its pane on a wide screen | Use `PageShell` content or `--ca-page-px`; `data-ca-bleed` marks a full bleed. |
+| `frame-needless-scroll` | One scrollbar | Drop the screen-high `min-height`. |
+| `frame-phantom-scroll` | One scrollbar | `box-sizing: border-box`. |
+| `frame-double-scrollbar` | One scrollbar | Let one of them grow with it. |
+| `frame-crowded-header` | A short header | Move the rest to a More menu. |
+| `frame-runaway-height` | Columns end on time | Cap it and scroll each column. |
 | `interaction-shift` | Nothing moves when you navigate or open something | Reserve the space (`scrollbar-gutter: stable`). |
 | `calm-colour-tinted-surfaces` | At most two large tinted blocks | Use a `Card` with a `PropertyList`. |
 | `calm-colour-triple-signal` | One state is said once in colour | Colour with an icon and words. |
@@ -244,12 +249,12 @@ const fullName = $derived(`${first} ${last}`);
 | `navigation-by-width` | Navigation switches with width | `AppShellLayout` switches `BottomNav` and `Rail` for you; do not draw your own navigation or hide it with CSS. |
 | `window-margins` | Page margins are 16 px at compact and 24 px from medium | Let `PageShell` own the page gutter (`--ca-space-4` then `--ca-space-6`) and never add padding to a page inside it. |
 | `top-leading-importance` | The most important item is top and leading | Put the title and the one primary action in the `PageShell` header, first in the source order and aligned to the leading edge. |
-| `reflow-320` | No two-dimensional scrolling at 320 px | Let rows wrap with `Stack` and `Grid`; wide tables go in their own scroll area (`.ca-table-wrap`); never fix a width in px on a container. |
+| `reflow-320` | No two-dimensional scrolling at 320 px | Let rows wrap with `Stack` and `Grid`; scroll wide tables in `.ca-table-wrap`; no px widths on containers. |
 | `text-zoom` | The layout survives text at 200% | Size with `rem` and `--ca-space-*`, wrap rows, and use `ClampedText` or `.ca-clamp` (`styles/text.css`), not a fixed height. |
 | `text-spacing` | Text spacing can be raised without loss | Do not give a text container a fixed `height`; let it grow (`min-height`) and keep spacing in `--ca-line-height-*` tokens. |
 | `overlap-surface-roles` | Overlapping surfaces use different roles | Give the upper surface a different tier (`--ca-surface-floating` for an overlay) or separate it with `--ca-edge-surface`. |
 | `empty-band` | No empty stretch of page | Remove the spacer or `min-height`; let `PageShell` size to content and show an `EmptyState`. |
-| `dead-area` | The first desktop screen has no large empty rectangle | A preview or help in `aside`, one tab for two thin ones, a next step, an `EmptyState` with a `scene`, or `MasterDetail`. Never centre or stretch. |
+| `dead-area` | The first desktop screen has no large empty rectangle | A preview or help in `aside`, a next step, an `EmptyState` or `MasterDetail`. Never stretch. |
 | `long-page` | An app screen is at most 2.5 screens tall | Put secondary sections in `Tabs` or `Collapsible`, and cap long lists. |
 | `gutter` | Content is 12 px from the phone's edge | Put the page in `PageShell`, which owns the gutter, or pad with `--ca-space-3`; only full-bleed media goes edge to edge. |
 | `sideways-scroll` | The page never scrolls sideways | Give the grid track `minmax(0, 1fr)` or the child `min-width: 0`, let rows wrap, and put wide tables in `.ca-table-wrap`. |
@@ -279,8 +284,8 @@ const fullName = $derived(`${first} ${last}`);
 
 | Rule | Correct | Fix |
 |---|---|---|
-| `unreachable-content` | Clipped content can be scrolled to | Let the box grow (`flex-shrink: 0`, `min-block-size: auto`) or scroll (`overflow-y: auto`); rounded corners take `overflow: clip`. |
-| `painted-over` | Nothing covers text | Move the bar out of the stacking context (`view-transition-name`, `transform`, `filter`, `contain: paint`) or lower the box; in flow, wrap text (`min-width: 0`). |
+| `unreachable-content` | Clipped content can be scrolled to | Let the box grow or scroll (`overflow-y: auto`); rounded corners take `overflow: clip`. |
+| `painted-over` | Nothing covers text | Move the bar out of the stacking context (`transform`, `filter`, `view-transition-name`) or wrap text (`min-width: 0`). |
 
 ### Text and reading
 
@@ -334,7 +339,7 @@ const fullName = $derived(`${first} ${last}`);
 | `cls` | The layout does not shift while loading | Reserve space: a `Skeleton` of the final shape, `AspectRatio` or image sizes, `LoadingBoundary` around async. |
 | `skeleton-final-shape` | A skeleton has the shape of what replaces it | Use `ListSkeleton`, `CardListSkeleton` or `KpiSkeleton`, or pass `skeleton` to `Stat` and `KpiCard`, which keep their own size. |
 | `empty-state-present` | A collection with no items shows an empty state | Use `EmptyState` (or `EmptyResults` for a search with no hits) with a title and the one action that adds the first item. |
-| `status-announced` | A status change is announced | Call `announce(message, politeness)` (one shared live region) or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once. |
+| `status-announced` | A status change is announced | Call `announce()` or show a `Toaster` toast; in SvelteKit mount `RouteAnnouncer` once. |
 | `repeated-empty` | An empty state is said once | Say it once in one line (`EmptyState` for the group) and give the room to the cards that have content. |
 
 ### Runtime
@@ -387,7 +392,7 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `lonely-kpi` | A big number has its context | Pass `hint` and `trend` to `KpiCard` or `Stat` ("vs last week", +4%). |
 | `long-connector` | A connector does not outgrow what it connects | Cap it with `flex: 0 1 var(--ca-space-8)`. |
-| `row-alignment` | Rows of a list share one grammar | Render every row with one component or one row snippet (`AppList` rows share one layout) so the description sits in the same place in each. |
+| `row-alignment` | Rows of a list share one grammar | Render every row with one component or snippet (as `AppList` does), so each part sits in the same place. |
 | `edge-mismatch` | Stacked fields share an edge | Put them in `FormSection layout="stack"` and let each `Field` take the full column; do not give a field its own width. |
 | `optical-center` | A control's label sits on its optical center | `base.css` trims labels to their caps (`text-box`): never nudge one with one-sided padding or `translateY`. Mark a corner count `data-ca-indicator`. |
 | `glued-panel` | A tab panel starts apart from its tabs | Leave the room to `Tabs` (`--ca-tabs-gap`, 12 px by default); never zero it, and do not pull the panel up with a negative margin. |
@@ -399,7 +404,7 @@ const fullName = $derived(`${first} ${last}`);
 |---|---|---|
 | `reimplemented-component` | Markup that copies a component is replaced by the component | `Button`, `Card`, `Dialog`, `Sheet`, `Drawer`, `Tabs`, `SegmentedControl`, `AlertDialog` or `ExternalLink`. |
 | `contract` | A component is used within its contract | `title` on `Dialog`, `aria-label` on icon buttons, an `EmptyState` for the collection, `--ca-z-*` for layers. |
-| `native-control` | A form control is the kit's, not the browser's | `Select`, `Combobox`, `TimeField`, `DateField`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox`, `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; your own tile is a classed `<button>`; excuse the rest with `ca-ui-workaround(#n)`. |
+| `native-control` | A form control is the kit's, not the browser's | `Select`, `Combobox`, `TimeField`, `DateField`, `MonthPicker`, `NumberField`, `SliderField`, `Checkbox`, `Switch`, `RadioGroup`, `ColorField`, `Button`, `IconButton`; excuse the rest with `ca-ui-workaround(#n)`. |
 | `part-override` | App CSS restyles a part only through the public API | Use its variables, data attributes (`list_parts`), `variant`, `size` or a `--ca-*` token; mark a missing hook `ca-ui-workaround(#n)`. |
 
 ### Code and tokens

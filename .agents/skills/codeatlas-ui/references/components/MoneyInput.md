@@ -35,6 +35,6 @@ The installed package outranks this file: `get_component("MoneyInput")` (MCP) an
 | `onchange?` | `(cents: T) => void` |  |  |
 | `onsave?` | `OnSave<T>` |  | Saves on blur and Enter, with "Saving…", "Saved" or an error with "Try again" under the field; Escape restores the saved amount. Resolve `false` (or throw) to refuse it: the typed text stays. |
 
-Snippets: `leading`; `trailing`
+Snippets: `leading`: Inside the field, before the value.; `trailing`: Inside the field, after the value.
 
 Forwards other attributes to `<input>`.

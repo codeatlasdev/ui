@@ -25,7 +25,7 @@ Drawer: side panel, second layer.
 | `class?` | `string` | `''` |  |
 | `onOpenChange?` | `(open: boolean) => void` |  |  |
 
-Snippets: `children`; `actions`
+Snippets: `children`; `actions`: The footer buttons.
 
 Also accepts: `Omit<HTMLDialogAttributes, 'children' \| 'open' \| 'title' \| 'class' \| 'role' \| 'onclose' \| 'oncancel'>`
 

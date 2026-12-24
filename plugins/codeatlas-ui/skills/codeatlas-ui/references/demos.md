@@ -444,8 +444,8 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5055 | One full queue, four empty | layout/collection-group | Card, CollectionGroup |
 | 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Flex, Stack |
 | 5057 | A deal | layout/screen | Card, Screen |
-| 5058 | A deal | layout/screen-recipes | Avatar, Button, Card, EmptyState, Flex, IconTile, PropertyList, PropertyRow, Screen, Timeline, UserCell |
-| 5059 | Deals | layout/screen-recipes | Badge, Button, Card, EmptyState, Screen, UserCell |
+| 5058 | A deal | layout/screen-recipes | Avatar, Button, Card, EditableSection, EmptyState, Flex, IconTile, PropertyList, PropertyRow, Screen, TextField, Timeline, UserCell |
+| 5059 | Deals | layout/screen-recipes | Badge, Button, Card, EmptyState, Screen, Toaster, UserCell, DataTable |
 | 5060 | Pipeline | layout/screen-recipes | Avatar, EmptyState, Kanban, Screen |
 | 5061 | This month | layout/screen-recipes | Card, EmptyState, IconTile, KpiCard, KpiGrid, Screen, Timeline, TrendLine, UserCell |
 | 5062 | Notifications | layout/screen-recipes | Card, EmptyState, Flex, IconTile, Screen, SettingGroup, SettingItem, Switch |

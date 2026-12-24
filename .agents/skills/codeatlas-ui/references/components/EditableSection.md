@@ -23,6 +23,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class' \| 'aria-lab
 
 Forwards other attributes to `<section>`.
 
+Methods (`bind:this`): `focus()`: Focus the first field of the form (to give the focus back after "Keep editing").
+
 Parts: `ca-editable-section` `ca-editable-section__actions` `ca-editable-section__empty` `ca-editable-section__error` `ca-editable-section__fields` `ca-editable-section__form` `ca-editable-section__header` `ca-editable-section__item` `ca-editable-section__mode` `ca-editable-section__read` `ca-editable-section__title`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):

@@ -38,6 +38,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class'>`
 
 Forwards other attributes to `<div>`.
 
+Methods (`bind:this`): `scrollToKey(key: string | number, { align = 'start', highlight = false, smooth = false }: { align?: VirtualListAlign; highlight?: boolean; smooth?: boolean } = {})`: Scrolls to the item of that key; `false` when there is none.; `scrollToBottom({ smooth = false }: { smooth?: boolean } = {})`: Scrolls to the end, `smooth` or at once.; `isAtBottom()`: Whether the list is at its end.
+
 Parts: `ca-virtual-list` `ca-virtual-list--bordered` `ca-virtual-list__empty` `ca-virtual-list__failed` `ca-virtual-list__head` `ca-virtual-list__item` `ca-virtual-list__list` `ca-virtual-list__loading` `ca-virtual-list__older` `ca-virtual-list__pin` `ca-virtual-list__scroller` `ca-virtual-list__sticky`
 
 Internal (may change in any release): `ca-virtual-list-flash` `ca-x-vlist-foot` `ca-x-vlist-tail`

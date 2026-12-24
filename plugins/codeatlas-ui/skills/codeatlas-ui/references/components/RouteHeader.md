@@ -16,7 +16,7 @@ The mobile header driven by a route registry (`defineRoutes`): the route's `titl
 | `onNavigate?` | `Navigate` |  | A plain click on the "+" goes here; defaults to the `onNavigate` of the enclosing `AppShellLayout`. |
 | `title?` | `string` |  | Shown when the path has no entry in `routes`. |
 
-Snippets: `leading`: Brand mark, shown where there is no Back button (give the one you give the shell's `brand`).; `media`: Drawn between Back and the title (a photo, an avatar, an icon). Unlike `leading` it stays when Back shows.; `titleSlot`; `trailing`
+Snippets: `leading`: Brand mark, shown where there is no Back button (give the one you give the shell's `brand`).; `media`: Drawn between Back and the title (a photo, an avatar, an icon). Unlike `leading` it stays when Back shows.; `titleSlot`: Your own title markup, in place of `title`.; `trailing`: Actions at the end of the bar.
 
 Also accepts: `Omit<ComponentProps<typeof MobileHeader>, 'routes' \| 'pathname' \| 'onBack' \| 'backLabel' \| 'onNavigate' \| 'leading' \| 'title' \| 'titleSlot' \| 'trailing' \| 'children' \| 'class'>`
 

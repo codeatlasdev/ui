@@ -41,6 +41,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'onplay' \| 'onpa
 
 Forwards other attributes to `<div>`.
 
+Methods (`bind:this`): `play()`: Starts or resumes; an unmuted start needs a gesture.; `pause()`: Pauses.
+
 Parts: `ca-video` `ca-video--playing` `ca-video__bar` `ca-video__btn` `ca-video__chapter` `ca-video__chapter-title` `ca-video__close` `ca-video__cue` `ca-video__error` `ca-video__fill` `ca-video__frame` `ca-video__lang` `ca-video__media` `ca-video__overlay` `ca-video__play` `ca-video__play-icon` `ca-video__row` `ca-video__scrub` `ca-video__spacer` `ca-video__track` `ca-video__volume`
 
 Variables: `--ca-video-aspect`

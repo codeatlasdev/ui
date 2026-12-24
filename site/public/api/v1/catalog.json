@@ -39311,12 +39311,14 @@
 					"Avatar",
 					"Button",
 					"Card",
+					"EditableSection",
 					"EmptyState",
 					"Flex",
 					"IconTile",
 					"PropertyList",
 					"PropertyRow",
 					"Screen",
+					"TextField",
 					"Timeline",
 					"UserCell"
 				],
@@ -39341,12 +39343,14 @@
 				"Avatar",
 				"Button",
 				"Card",
+				"EditableSection",
 				"EmptyState",
 				"Flex",
 				"IconTile",
 				"PropertyList",
 				"PropertyRow",
 				"Screen",
+				"TextField",
 				"Timeline",
 				"UserCell"
 			],
@@ -39357,12 +39361,14 @@
 						"Avatar",
 						"Button",
 						"Card",
+						"EditableSection",
 						"EmptyState",
 						"Flex",
 						"IconTile",
 						"PropertyList",
 						"PropertyRow",
 						"Screen",
+						"TextField",
 						"Timeline",
 						"UserCell"
 					]
@@ -39426,8 +39432,10 @@
 					"Badge",
 					"Button",
 					"Card",
+					"DataTable",
 					"EmptyState",
 					"Screen",
+					"Toaster",
 					"UserCell"
 				],
 				"aliases": [
@@ -39453,7 +39461,9 @@
 				"Card",
 				"EmptyState",
 				"Screen",
-				"UserCell"
+				"Toaster",
+				"UserCell",
+				"DataTable"
 			],
 			"imports": [
 				{
@@ -39464,8 +39474,17 @@
 						"Card",
 						"EmptyState",
 						"Screen",
+						"toast",
+						"Toaster",
 						"UserCell",
 						"CatTone"
+					]
+				},
+				{
+					"from": "@codeatlasdev/ui/table",
+					"names": [
+						"createCaColumnHelper",
+						"DataTable"
 					]
 				},
 				{
@@ -39477,7 +39496,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals",
-			"needs": "@codeatlasdev/ui@5.2.0"
+			"needs": "@codeatlasdev/ui@5.2.0 + @tanstack/svelte-table"
 		},
 		{
 			"id": "5060",

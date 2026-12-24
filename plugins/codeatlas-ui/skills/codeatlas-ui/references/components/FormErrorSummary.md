@@ -15,4 +15,6 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'title' \| 'class'>`
 
 Forwards other attributes to `<div>`.
 
+Methods (`bind:this`): `focus()`: Moves focus to the summary (after the list has rendered). Call it when a submit fails.
+
 Parts: `ca-form-errors__link` `ca-form-errors__list`

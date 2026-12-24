@@ -18,7 +18,7 @@ The installed package outranks this file: `get_component("Sheet")` (MCP) answers
 | `snapPoints?` | `number[]` |  | Resting heights of the bottom sheet, as fractions of its max height (e.g. `[0.5, 1]`). A drag settles on the nearest one. Unset, the sheet is as tall as its content. The centered desktop dialog ignores them. |
 | `snap?` | `number` | `0` | `bind:` Index in `snapPoints` the sheet rests at. Bindable: a drag writes it. Default 0. |
 
-Snippets: `children`; `footer`
+Snippets: `children`; `footer`: The bar under the content.
 
 Also accepts: `Omit<HTMLDialogAttributes, "children" \| "open" \| "title" \| "class" \| "role" \| "onclose" \| "oncancel">`
 

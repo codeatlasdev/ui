@@ -41,11 +41,13 @@ The installed package outranks this file: `get_component("TextField")` (MCP) ans
 | `onfocus?` | `(e: FocusEvent) => void` |  |  |
 | `onblur?` | `(e: FocusEvent) => void` |  |  |
 
-Snippets: `leading`; `trailing`; `below`: Content under the field and its hint, such as a "Forgot password?" link or a strength meter.
+Snippets: `leading`: Inside the field, before the value.; `trailing`: Inside the field, after the value.; `below`: Content under the field and its hint, such as a "Forgot password?" link or a strength meter.
 
 Also accepts: `Omit<HTMLInputAttributes, 'value' \| 'class' \| 'children' \| 'size' \| 'prefix' \| 'oninput' \| 'onchange' \| 'onfocus' \| 'onblur'>`
 
 Forwards other attributes to `<input>`.
+
+Methods (`bind:this`): `save()`: For a wrapper that changes the text with no blur or Enter after it (`MoneyInput`'s sign button).
 
 Parts: `ca-field-counter` `ca-field-counter--over` `ca-field-counter--warn` `ca-field-foot` `ca-field-optional` `ca-tf` `ca-tf--disabled` `ca-tf--lg` `ca-tf--sm` `ca-tf__addon` `ca-tf__addon--prefix` `ca-tf__addon--suffix` `ca-tf__addon--text` `ca-tf__adorn` `ca-tf__adorn--trail` `ca-tf__below` `ca-tf__hint` `ca-tf__hint--error` `ca-tf__input` `ca-tf__label` `ca-tf__req` `ca-tf__reveal` `ca-tf__wrap` `ca-tf__wrap--addons` `ca-tf__wrap--error`
 

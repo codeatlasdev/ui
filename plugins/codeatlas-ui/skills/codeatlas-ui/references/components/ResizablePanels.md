@@ -22,6 +22,8 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'class' \| 'children' \| 'ar
 
 Forwards other attributes to `<div>`.
 
+Methods (`bind:this`): `setDragging(v: boolean)`: A styling hook the handles call: no text selection while one holds the pointer.
+
 Parts: `ca-resizable`
 
 Variables: `--ca-panel-size`

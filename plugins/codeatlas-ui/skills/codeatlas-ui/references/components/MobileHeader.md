@@ -11,7 +11,7 @@ The installed package outranks this file: `get_component("MobileHeader")` (MCP) 
 | `titleAlign?` | `'start' \| 'center'` |  | `center`: the title is centred on the header, between `leading` and `trailing`. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `leading` (`Snippet<[ShellSlot]>`): Brand before the title. It gets `{ collapsed }`, true beside a title: the mark only, the page is the title.; `titleSlot`: Replaces the plain title text (e.g. a tappable session title).; `context` (`Snippet<[ShellSlot]>`): The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title.; `trailing`
+Snippets: `leading` (`Snippet<[ShellSlot]>`): Brand before the title. It gets `{ collapsed }`, true beside a title: the mark only, the page is the title.; `titleSlot`: Replaces the plain title text (e.g. a tappable session title).; `context` (`Snippet<[ShellSlot]>`): The app's context (a `ShellContext`), compact at the trailing edge before `trailing`: the page stays the title.; `trailing`: Actions at the end of the bar.
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'title' \| 'class'>`
 

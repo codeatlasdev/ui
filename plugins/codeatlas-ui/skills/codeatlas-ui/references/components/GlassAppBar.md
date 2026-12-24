@@ -9,7 +9,7 @@ The installed package outranks this file: `get_component("GlassAppBar")` (MCP) a
 |---|---|---|---|
 | `class?` | `string` | `''` |  |
 
-Snippets: `children`; `leading`; `trailing`
+Snippets: `children`; `leading`: At the start of the bar: back or menu.; `trailing`: At the end of the bar: actions.
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children'>`
 

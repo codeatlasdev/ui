@@ -20,7 +20,7 @@ The installed package outranks this file: `get_component("ListItem")` (MCP) answ
 | `skeleton?` | `boolean` | `false` | A placeholder as tall as a two line row. |
 | `class?` | `string` | `''` |  |
 
-Snippets: `leading`: Icon, avatar or status dot.; `badge`; `actions`: Buttons of this row; on a narrow row they take their own line.; `children`: Anything else under the meta line.
+Snippets: `leading`: Icon, avatar or status dot.; `badge`: A badge after the title.; `actions`: Buttons of this row; on a narrow row they take their own line.; `children`: Anything else under the meta line.
 
 Also accepts: `Omit<HTMLAttributes<HTMLElement>, 'class' \| 'children' \| 'title' \| 'onclick' \| 'aria-busy'>`
 
