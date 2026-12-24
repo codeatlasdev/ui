@@ -20,6 +20,7 @@ import {
 } from "./init-shared.ts";
 import { viteConfigPatch } from "./init-vite-config.ts";
 import { isViteSpa, VITE_SPA_NOTES, viteSpaSteps } from "./init-vite-spa.ts";
+import { SW_KIT2, SW_KIT3 } from "./init-worker.ts";
 import { noProjectMessage } from "./init-workspace.ts";
 import { relPosix } from "./paths.ts";
 
@@ -211,38 +212,6 @@ export const GET = () =>
 	);
 `;
 
-const SW_HEAD = `/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-`;
-
-/**
- * Both Kit majors hand the worker the build id and the file lists; \`createAppServiceWorker\` holds the cache
- * rules: it waits to take over on an update (\`skipWaiting\` only on the first install), keeps the offline page
- * through a sign-out and never touches API calls.
- */
-const SW_BODY = `import { createAppServiceWorker } from "@codeatlasdev/ui/offline/worker";
-
-if (!import.meta.env.DEV) createAppServiceWorker({ version, precache: [...BUILD, ...FILES] });
-`;
-
-/** Kit 2: \`$service-worker\` exports \`build\`, \`files\` and \`version\`. */
-const SW_KIT2 = `${SW_HEAD}import { build as BUILD, files as FILES, version } from "$service-worker";
-${SW_BODY}`;
-
-/**
- * Kit 3 removed \`$service-worker\`: the file lists live in \`$app/manifest\` and \`version\` in \`$app/env\`.
- * \`$app/forms\`, \`/navigation\` and \`/state\` cannot be imported into a worker (the build fails with
- * \`service_worker_invalid_import\`).
- */
-const SW_KIT3 = `${SW_HEAD}import { assets, immutable } from "$app/manifest";
-import { version } from "$app/env";
-
-const BUILD = immutable.map((f) => f.path);
-const FILES = assets.map((f) => f.path);
-${SW_BODY}`;
-
 /** What the root layout depends on: where the app copy lives and whether the manifest route exists. */
 interface LayoutOpts {
 	messagesSpec: string;
@@ -253,7 +222,7 @@ interface LayoutOpts {
 
 const layoutNew = ({ messagesSpec, pwa, history }: LayoutOpts) => `<script lang="ts">
 	import "@codeatlasdev/ui/styles/global.css";
-	import { colorScheme } from "@codeatlasdev/ui";
+	import { colorScheme, I18nProvider } from "@codeatlasdev/ui";
 ${history ? '\timport { OverlayHistory } from "@codeatlasdev/ui/kit";\n' : ""}	import { Seo } from "@codeatlasdev/ui/seo";
 	import { page } from "$app/state";
 	import { onMount } from "svelte";
@@ -266,7 +235,9 @@ ${history ? '\timport { OverlayHistory } from "@codeatlasdev/ui/kit";\n' : ""}	i
 
 ${seoTag(pwa)}
 ${history ? "\n<OverlayHistory />\n" : ""}
-{@render children()}
+<I18nProvider locale="en">
+	{@render children()}
+</I18nProvider>
 `;
 
 /**

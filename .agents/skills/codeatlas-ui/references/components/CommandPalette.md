@@ -46,10 +46,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-palette-width`: `560px`, set on `dialog.ca-cmd-dialog`
 - `--ca-sheet-scrim`: `1`, background of `dialog.ca-overlay[data-moving]::backdrop`
 - `--ca-viewport-gap`: `0px`, inset of `dialog.ca-dialog[data-mobile='sheet']`
-- `--ca-x-pane-h1`: `var(--ca-font-size-h3)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
-- `--ca-x-pane-h2`: `var(--ca-font-size-h4)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
-- `--ca-x-pane-h3`: `var(--ca-font-size-h5)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
-- `--ca-x-pane-h4`: `var(--ca-font-size-h6)`, set on `:where(.ca-drawer, .ca-dialog, .ca-sheet)`
 
 Data attributes: `data-fullscreen-below` (`md` `sm`), `data-mobile` (`sheet`), `data-moving`, `data-placement` (`top`), `data-state` (`closed` `open`), `data-swipe`
 

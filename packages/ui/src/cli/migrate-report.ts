@@ -52,13 +52,15 @@ function grouped(left: Leftover[]): string[] {
 export function reportText(s: RunSummary): string[] {
 	const out: string[] = [];
 	const range = s.ranged ? ` --from ${s.from ?? 0} --to ${s.to}` : "";
-	if (!s.changed.length)
+	// Within one major there is no codemod to speak of: the changes are the answer.
+	const minorOnly = s.ranged && !s.checked.length && s.behaviour;
+	if (!s.changed.length && !minorOnly)
 		out.push(
 			s.ranged
 				? `Nothing to rewrite for ${rangeLabel(s.from, s.to)}: checked ${s.checked.join(", ") || "no codemods"}.`
 				: `Nothing to rewrite: checked ${s.checked.join(", ")}. Run with --from <major> --to <major> for the per-major report.`
 		);
-	else if (!s.write)
+	else if (s.changed.length && !s.write)
 		out.push(`${s.changed.length} file(s) would change. Re-run with --write to apply.`);
 	if (s.left.length) {
 		out.push(`\nleft ${s.left.length} usage${s.left.length === 1 ? "" : "s"}:`, ...grouped(s.left));

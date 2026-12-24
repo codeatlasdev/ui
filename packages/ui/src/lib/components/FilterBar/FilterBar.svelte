@@ -60,8 +60,9 @@
     if (n !== undefined) announce(t().filterBar.results(n));
   });
 
-  const optionsOf = (s: FilterSpec) => [
-    { value: s.defaultValue ?? '', label: t().filterBar.all, triggerLabel: s.label },
+  // In the row the closed trigger is the filter's only name; in the sheet the label stands above it.
+  const optionsOf = (s: FilterSpec, row: boolean) => [
+    { value: s.defaultValue ?? '', label: t().filterBar.all, triggerLabel: row ? s.label : undefined },
     ...s.options,
   ];
 
@@ -96,7 +97,7 @@
           width="auto"
           label={f.label}
           hideLabel
-          options={optionsOf(f)}
+          options={optionsOf(f, true)}
           value={current[f.id]}
           onchange={(v) => setOne(f.id, v)}
         />
@@ -112,7 +113,7 @@
         {#each filters as f (f.id)}
           <Select
             label={f.label}
-            options={optionsOf(f)}
+            options={optionsOf(f, false)}
             value={draft[f.id]}
             onchange={(v) => (draft = { ...draft, [f.id]: v })}
           />

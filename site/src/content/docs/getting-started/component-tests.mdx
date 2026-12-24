@@ -6,7 +6,13 @@ group: Getting started
 order: 8
 ---
 
-One preload line gives a DOM from `@happy-dom/global-registrator`. It compiles `.svelte` and `.svelte.ts` for the client and empties the page after each test. Bun's own `fetch` and `Request` stay in place.
+Install the DOM the tests run in, then add one preload line:
+
+```bash
+bun add -d @happy-dom/global-registrator
+```
+
+The preload compiles `.svelte` and `.svelte.ts` for the client and empties the page after each test. Bun's own `fetch` and `Request` stay in place.
 
 ```toml
 # bunfig.toml

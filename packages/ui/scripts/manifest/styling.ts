@@ -86,7 +86,7 @@ export function extractDataAttributes(css: string): ManifestDataAttribute[] {
 
 /**
  * The override surface of a component: classes (stable unless `ca-x-` or a `@keyframes` name), the
- * component-scoped custom properties it declares or reads (`tokens` are excluded: they live in tokens.json)
+ * component-scoped custom properties it declares or reads (not `--ca-x-*`, nor `tokens`: they live in tokens.json)
  * and the `data-*` attributes its CSS selects on.
  */
 export function extractStyling(
@@ -119,7 +119,7 @@ export function extractStyling(
 			[
 				...[...bare.matchAll(/(--ca-[\w-]+)\s*:|var\(\s*(--ca-[\w-]+)/g)].map((m) => m[1] ?? m[2]),
 				...[...markup.matchAll(/var\(\s*(--ca-[\w-]+)/g)].map((m) => m[1]),
-			].filter((v) => !tokens.has(v))
+			].filter((v) => !tokens.has(v) && !v.startsWith("--ca-x-"))
 		),
 	].sort();
 	const about = describeVariables(bare, markup, variables);

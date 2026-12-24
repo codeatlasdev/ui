@@ -154,14 +154,13 @@
 </section>
 
 <style>
-	.atlas-browser {
-		display: grid;
-		gap: var(--ca-space-5);
-	}
+	.atlas-browser,
 	.atlas-browser__filters {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--ca-space-4);
 	}
+	.atlas-browser { gap: var(--ca-space-5); }
 	.atlas-browser__bar {
 		display: flex;
 		flex-wrap: wrap;
@@ -186,7 +185,7 @@
 	}
 	.atlas-browser__list {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 		gap: var(--ca-space-4);
 		margin: 0;
 		padding: 0;

@@ -5,17 +5,20 @@ group: Getting started
 order: 16
 ---
 import { Callout } from "@codeatlasdev/ui";
+import Fold from "~/components/docs/Fold.astro";
 import Migration from "~/components/docs/Migration.astro";
 
-Every breaking change since 1.0.0 is recorded once, in `migrations/<major>.json`: what to look for, what to write instead, why, and whether `migrate` rewrites it. That file generates [`MIGRATION.md`](https://github.com/codeatlasdev/ui/blob/main/packages/ui/MIGRATION.md), `dist/migrations.json` and the MCP tool `get_migration`, so the three never disagree.
+Every breaking change since 1.0.0 is recorded once, in `migrations/<major>.json`. Each entry says what to look for, what to write instead, and why. It also says whether `migrate` rewrites it. That file generates [`MIGRATION.md`](https://github.com/codeatlasdev/ui/blob/main/packages/ui/MIGRATION.md), `dist/migrations.json` and the MCP tool `get_migration`. So the three never disagree.
 
 ## A bare `p` inherits its size
 
-The global sheet no longer sets a size or line height on `p`: a paragraph takes those of what holds it. Directly in a page it keeps the body size, with the body line height (1.55, was 1.6). A paragraph inside a smaller container is now that size; to keep it large, size it (`<Text as="p">`) or wrap the text in `.ca-prose`, which is unchanged. A `p { font-size: inherit; … }` reset can be removed.
+The global sheet no longer sets a size or line height on `p`. A paragraph takes those of what holds it. Directly in a page it keeps the body size, with a line height of 1.55 (was 1.6).
 
-## Upgrade in four steps
+Inside a smaller container it is now that size. To keep it large, use `<Text as="p">` or wrap the text in `.ca-prose`, which is unchanged. You can remove a `p { font-size: inherit; … }` reset.
 
-1. Read what changed between your major and the one you are moving to. In MCP: `get_migration({ from: 4, to: 5 })`. Without MCP: `node_modules/@codeatlasdev/ui/dist/MIGRATION.md`, or the table for [4.x to 5.0](#4x-to-50) below.
+## Upgrade in five steps
+
+1. Read what changed between your major and the next one. In MCP, call `get_migration({ from: 4, to: 5 })`. Without MCP, read `dist/MIGRATION.md` inside the package, or [4.x to 5.0](#4x-to-50) below.
 2. Dry run. It prints a diff and a report, and changes nothing:
 
    ```bash
@@ -40,49 +43,65 @@ The global sheet no longer sets a size or line height on `p`: a paragraph takes 
    bunx @codeatlasdev/ui migrate --from 4 --to 5 --strict src
    ```
 
-`--from` is the major your project is on, `--to` the one it moves to (default: the newest). Only the changes of the majors in `(from, to]` run and are reported, so a project already on 3 never gets the 3.0 rewrites. Without both flags every codemod runs, as before.
+`--from` is the major your project is on. `--to` is the one it moves to (default: the newest). Only the majors in `(from, to]` run and are reported. A project already on 3 never gets the 3.0 rewrites. `migrate` does not run without `--from`.
 
 ## Minor releases
 
-A minor breaks no API and can change what an app sees. `migrate --from 5.0.0 --to 5.2.0 src` and the MCP `get_migration` with full versions list each change with what to do.
+A minor breaks no API and can change what an app sees. Pass full versions, as in `migrate --from 5.0.0 --to 5.2.0 src`. The MCP tool `get_migration` takes them too. Both list each change with what to do.
 
 ## 5.2 to 5.3
 
-An app that did nothing keeps its dates: the date and time fields write `pt-BR` until the app chooses a locale with `setLocale` or `I18nProvider`, and then follow it. The new `check` and `audit` rules report and do not fail a run until 6.0 (`--strict` fails now). `bunx @codeatlasdev/ui migrate --from 5.2 --to 5.3 src` lists what applies to your code.
+Expect a few more kB. On a page with an app shell, forms and a data table, 5.3 adds about 9 kB of JavaScript and 4 kB of CSS (gzip).
 
-<Migration major={5} since="5.3.0" />
+An app that did nothing keeps its dates. The date and time fields write `pt-BR` until the app chooses a locale. Choose one with `setLocale` or `I18nProvider`, and the fields follow it.
+
+The new `check` and `audit` rules report and do not fail a run until 6.0. Pass `--strict` to fail now. To list what applies to your code, run:
+
+```bash
+bunx @codeatlasdev/ui migrate --from 5.2 --to 5.3 src
+```
+
+<Fold summary="Every change in 5.3, with what to do">
+  <Migration major={5} since="5.3.0" />
+</Fold>
 
 ## 4.x to 5.0
 
-5.0 renames almost nothing: its entries are behaviour changes (a default, a measure, a focus rule, a new lint rule), so most are yours to review, and `migrate` lists them under `Review by hand` (the last column says which ones it rewrites). Read them by where they show up in your app: the new `codeatlas-ui lint` rules can fail a project that passed on 4.x, and the visual defaults (text wraps instead of clipping, the 52ch measure, tonal bubbles, the dark success and error colours) change screenshots.
+5.0 renames almost nothing. Its entries are behaviour changes: a default, a measure, a focus rule, a new lint rule. Most are yours to review, and `migrate` lists them under `Review by hand`. The last column says which ones it rewrites.
 
-<Migration major={5} />
+The new `codeatlas-ui lint` rules can fail a project that passed on 4.x. The visual defaults change screenshots: text wraps, the measure is 52ch, bubbles are tonal. The dark success and error colours changed too.
+
+<Fold summary="Every change in 5.0, with what to do">
+  <Migration major={5} />
+</Fold>
 
 ## What the report says
 
 | Section | Meaning |
 |---|---|
 | `Rewritten` | Files the codemods changed (or would change without `--write`). |
-| `Left for you` | Usages the codemod could not rewrite, per entry: `id (count): what to do` and the first three `file:line`. A `Grid cols="2fr 1fr"`, a `setLocale` call, a `.ca-overlay` selector, a `bits-ui` import. |
-| `Review by hand` | Changes with no greppable old usage (a default that changed, a landmark added). Read the entry, then check your pages. |
+| `Left for you` | Usages the codemod could not rewrite. Each entry shows `id (count): what to do` and three `file:line`. |
+| `Review by hand` | Changes a search cannot find, such as a new default. Read the entry, then check your pages. |
 
-`--report json` prints the same run as one document for a script or an agent, `--report md` as markdown for a PR description. A line may carry `ca-ui-migrated(...)` to be skipped by the scan once you have handled it.
+`--report json` prints the run as one document for a script or an agent. `--report md` prints markdown for a PR description. Mark a handled line with `ca-ui-migrated(...)` and the scan skips it.
 
 ## What `migrate` covers
 
 Each entry has one of three verdicts in `MIGRATION.md`:
 
 - `yes`: rewritten. `GlassCard`, `GlassSurface`, `Row`, `BrandPreset`, the `.selectable` class.
-- `partial`: rewritten where the value is static, reported where it is not. `Grid` (`cols` to `columns`, pixel `gap` to a step), `Stack`, and `setLocale`, which is only flagged because the layout markup has to be wrapped in `<I18nProvider>` by hand.
-- `no`: yours to do, with the entry saying how. The modal DOM of 2.0.0, the sober default theme of 3.0.0, the `<main>` of `AppShellLayout` in 4.0.0.
+- `partial`: rewritten where the value is static, reported where it is not. Examples are `Grid` and `Stack`. `setLocale` is only flagged: you wrap the layout in `<I18nProvider>` yourself.
+- `no`: yours to do, and the entry says how. Examples are the modal DOM of 2.0.0 and the sober theme of 3.0.0.
 
 <Callout type="note">
-  `NavModule` has always been `basePath` and `items`. A `path` / `sections` shape in an old snippet never shipped, so there is no codemod for it: rename the fields by hand.
+  `NavModule` has always been `basePath` and `items`. A `path` / `sections` shape in an old snippet never shipped. There is no codemod for it: rename the fields by hand.
 </Callout>
 
 ### The modal DOM of 2.0.0
 
-Since 2.0.0 (the release that dropped bits-ui) `.ca-overlay` is the modal `<dialog>` itself, not a separate backdrop element. Dialog, AlertDialog, Drawer, Sheet, CommandPalette and DocsSearch all render `dialog.ca-overlay`, the panel classes (`.ca-dialog`, `.ca-drawer`, ...) place it, and the scrim is its `::backdrop`. A rule written for the old overlay element now paints the panel:
+Since 2.0.0, which dropped bits-ui, `.ca-overlay` is the modal `<dialog>` itself. It is no longer a separate backdrop element.
+
+Every modal renders `dialog.ca-overlay`. The panel class (`.ca-dialog`, `.ca-drawer`) places it, and the scrim is its `::backdrop`. A rule written for the old overlay element now paints the panel:
 
 ```css
 /* before: darkened the scrim element. now: makes every dialog and drawer see-through */
@@ -100,11 +119,15 @@ Style the scrim through its two tokens, or target the pseudo-element:
 dialog.ca-overlay::backdrop { background: rgb(0 0 0 / .3); }
 ```
 
-`--ca-scrim-color` is set per preset and scheme; `--ca-scrim-blur: none` drops the blur on every modal at once. Search your app CSS for `.ca-overlay` when upgrading from 1.x and move each rule to `::backdrop` (scrim) or to the panel class (`.ca-dialog`, `.ca-drawer`) if it was meant for the surface.
+`--ca-scrim-color` is set per preset and scheme. `--ca-scrim-blur: none` drops the blur on every modal at once.
+
+Upgrading from 1.x, search your CSS for `.ca-overlay`. Move each scrim rule to `::backdrop`, and each surface rule to the panel class.
 
 ## Coming in 6.0: a calm look by default
 
-A theme with no `look` will read as `look: "calm"`: no brand colour on navigation, secondary buttons, tabs, segments, counts, avatars, alerts or the menu highlight. The main action and real states keep it. `codeatlas-ui doctor` warns about such a theme today. Choose now and the upgrade changes nothing:
+A theme with no `look` will read as `look: "calm"`. Calm takes the brand colour off navigation, secondary buttons, tabs, counts and alerts. The main action and real states keep it.
+
+`codeatlas-ui doctor` warns about such a theme today. Choose now and the upgrade changes nothing:
 
 ```ts
 export const theme = { look: "brand" } satisfies ThemeOptions; // as it looks today
@@ -113,11 +136,12 @@ export const theme = { look: "calm" } satisfies ThemeOptions;  // as 6.0 will lo
 
 ## Deprecation warnings
 
-A renamed or replaced API keeps working for one major and logs a `[ca-ui]` warning in development (never in production builds) that names the migration id, for example `migration v3-glasscard-to-card`. Look the id up in `MIGRATION.md` or `get_migration`.
+A renamed or replaced API keeps working for one major. It logs a `[ca-ui]` warning in development, never in production builds. The warning names the migration id, such as `v3-glasscard-to-card`. Look it up in `MIGRATION.md` or `get_migration`.
 
 ## For maintainers: the release policy
 
-- A `major` changeset must contain a `Migration: <id>` line naming an entry of `migrations/<major>.json`. A test checks this before release.
-- Every bullet under a `### Major Changes` heading of `CHANGELOG.md` must be covered by an entry that lists its changeset hash, or carry a `Migration:` line.
-- An entry that claims `codemod: yes` or `partial` must name a `codemodId` that `migrate` implements. A test fails when the codemod does not exist.
-- `bun run --cwd packages/ui manifest -- --skill` regenerates `MIGRATION.md`.
+- A `major` changeset needs a `Migration: <id>` line naming an entry of `migrations/<major>.json`.
+- A changeset announcing a behaviour change needs the same line. A minor's entry also has `since`. A test checks both.
+- Cover every bullet under `### Major Changes` in `CHANGELOG.md`. List its changeset hash in an entry, or add a `Migration:` line.
+- An entry with `codemod: yes` or `partial` names a `codemodId` that `migrate` implements. A test checks it.
+- The manifest script of `packages/ui` regenerates `MIGRATION.md`, with `--skill`.

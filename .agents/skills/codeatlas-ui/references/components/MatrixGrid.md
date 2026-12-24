@@ -29,9 +29,4 @@ Internal (may change in any release): `ca-x-matrix-detail` `ca-x-matrix-legend` 
 
 Variables: `--ca-bg-body`
 
-Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
-
-- `--ca-x-level`: `1`, background of `.ca-matrix [data-tone]`
-- `--ca-x-tone`: `var(--ca-text-secondary)`, set on `.ca-matrix [data-tone]`
-
 Data attributes: `data-tone` (`brand` `error` `info` `success` `warning`)

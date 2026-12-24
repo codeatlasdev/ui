@@ -226,7 +226,7 @@ code, kbd, samp, pre { font-family: var(--ca-font-mono); }
 
 /* ── Atlas ────────────────────────────────────────────────────────────── */
 .atlas { display: grid; gap: var(--ca-space-6); }
-.atlas__head { display: grid; gap: var(--ca-space-3); }
+.atlas__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-3); }
 .atlas__head > * { margin: 0; max-inline-size: var(--ca-measure); }
 .atlas__how { color: var(--ca-text-body); max-inline-size: var(--ca-measure); }
 .atlas-term__facts { display: grid; gap: var(--ca-space-1); padding-inline-start: var(--ca-space-5); font-size: var(--ca-font-size-body2); }

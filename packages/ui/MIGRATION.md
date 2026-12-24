@@ -303,7 +303,7 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 ### `v5-choice-controls-lighter`
 
 - **Before** (behavior): <Checkbox>, <Radio>, <Switch>
-- **After**: set in your CSS: :root { --ca-choice-bg: transparent; --ca-choice-border-color: var(--ca-outline-control); --ca-choice-radius: var(--ca-radius-xs); --ca-switch-border-width: 0px; --ca-switch-thumb-bg: white } .ca-checkbox, .ca-radio-input { border-width: var(--ca-border-width-strong) }
+- **After**: set in your CSS: :root { --ca-choice-bg: transparent; --ca-choice-border-color: var(--ca-outline-control); --ca-choice-radius: var(--ca-radius-xs); --ca-switch-border-width: 0px; --ca-switch-thumb-bg: white } .ca-checkbox, .ca-radio-input { border-width: var(--ca-border-width-strong) } .ca-checkbox-wrapper, .ca-radio-item, .ca-switch-wrapper { min-height: 0 }
 - **Since**: 5.3.0
 - **migrate**: no
 - **Why / notes**: Checkboxes, radios and switches have a filled well with a 1px edge instead of a 2px one, the off switch is outlined with a grey thumb, rows with a label are taller (44px on touch, so a stack of them grows) and controls answer a press (#2842).

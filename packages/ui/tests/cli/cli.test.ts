@@ -27,7 +27,10 @@ describe("init on SvelteKit", () => {
 		expect(read(root, "src/lib/theme.ts")).toContain("export const theme: ThemeOptions");
 		expect(read(root, "src/hooks.server.ts")).toContain("caThemeHandle(theme)");
 		expect(read(root, "src/hooks.server.ts")).toContain('from "#lib/theme.ts"');
-		expect(read(root, "src/routes/+layout.svelte")).toContain("colorScheme.init()");
+		const layout = read(root, "src/routes/+layout.svelte");
+		expect(layout).toContain("colorScheme.init()");
+		// The language of `<html lang="en">`: with none chosen the date fields write pt-BR until 6.0.
+		expect(layout).toContain('<I18nProvider locale="en">\n\t{@render children()}\n</I18nProvider>');
 	});
 
 	// The bridge is runtime behaviour: only for an app that already opens a history layer (#725, #1855).
