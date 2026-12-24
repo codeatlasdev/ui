@@ -63,7 +63,7 @@ iOS keeps the layout viewport at full height when the keyboard opens or a browse
 {viewport.keyboardInset > 0 ? "keyboard open" : "keyboard closed"}
 ```
 
-For most cases use the `keyboardAware` action, which starts the store for you. While the keyboard is open it adds `--ca-kb-inset` to the element's own bottom padding, once when one such element is inside another, and scrolls the focused field back into view when the keyboard resizes the viewport:
+For most cases use the `keyboardAware` action, which starts the store for you. While the keyboard is open it adds the part of `--ca-kb-inset` that covers the element to its own bottom padding (nothing for a field in full view in the middle of a page), once when one such element is inside another, and scrolls the focused field back into view when the keyboard resizes the viewport:
 
 ```svelte
 <script>
