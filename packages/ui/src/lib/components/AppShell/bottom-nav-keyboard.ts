@@ -12,7 +12,7 @@ export function hideUnderKeyboard(bar: HTMLElement): (() => void) | undefined {
 	const hide = (away: boolean) => {
 		bar.toggleAttribute("data-ca-keyboard", away);
 		html.toggleAttribute("data-ca-nav-away", away);
-		if (away) void import("./field-over-keyboard.js").then((m) => m.raise());
+		if (away) void import("../../actions/keyboard-page.js").then((m) => m.raise());
 	};
 	const measure = () => {
 		// Pinch-zoom shrinks the visual viewport too: that is not a keyboard.

@@ -9,9 +9,9 @@ import { viewport } from "../stores/viewport.svelte.ts";
 import { type LayerHandle, openLayer } from "./layer.ts";
 
 // #2866: a layer got shorter with the keyboard and left the tapped field under its fold.
-let visual: EventTarget & { height: number; offsetTop: number; scale: number };
+let visual: EventTarget & { height: number; offsetTop: number; pageTop: number; scale: number };
 beforeEach(() => {
-	visual = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 });
+	visual = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, pageTop: 0, scale: 1 });
 	Object.defineProperty(window, "visualViewport", { value: visual, configurable: true });
 });
 afterEach(() => {

@@ -108,6 +108,7 @@ describe("keyboardAware (#2224)", () => {
 		const arrives = async () => {
 			await import("./ios-keyboard.ts");
 			await import("./ios-pane.ts");
+			await import("./keyboard-page.ts");
 			await new Promise(requestAnimationFrame);
 		};
 		const tap = async (to = 10) => {
@@ -192,6 +193,7 @@ describe("keyboardAware (#2224)", () => {
 			const [a, b] = [...document.querySelectorAll("input")];
 			a?.focus();
 			await open(300);
+			await arrives();
 			b?.focus();
 			await frame();
 			await frame();
