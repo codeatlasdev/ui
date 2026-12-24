@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import SkipLink from '../SkipLink/SkipLink.svelte';
+  import { getInitials } from '../../utils/format.js';
   import { routed } from '../../utils/route-link.js';
 
   /**
@@ -25,7 +26,7 @@
    *   --panel-border         → fg at 14%
    *
    * Usage:
-   *   <AuthLayout logoMark="CA" logoName="My App">   (or {#snippet brand()} for an SVG logo)
+   *   <AuthLayout logoName="My App">   (or {#snippet brand()} for an SVG logo)
    *     {#snippet panel()}
    *       <blockquote class="quote">…</blockquote>
    *     {/snippet}
@@ -34,13 +35,11 @@
    */
 
   interface Props {
-    /**
-     * Replaces the whole logo (mark and name), e.g. an SVG wordmark. Pass
-     * `logoName` as well to render a name next to it.
-     */
+    /** Replaces the mark, e.g. an SVG wordmark. Pass `logoName` as well to render a name next to it. */
     brand?:    Snippet;
+    /** Text inside the logo square. @default the initials of `logoName` */
     logoMark?: string;
-    /** Name beside the mark. Defaults to "CodeAtlas UI" unless `brand` is set. */
+    /** Name of the app beside the mark. With no name, mark or `brand` there is no logo. */
     logoName?: string;
     logoHref?: string;
     /**
@@ -80,7 +79,7 @@
 
   let {
     brand,
-    logoMark = 'CA',
+    logoMark,
     logoName,
     logoHref = '/',
     mobileBrand = true,
@@ -95,7 +94,8 @@
   }: Props = $props();
 
   const PANEL_FROM = { expanded: 840, md: 900, lg: 1200 } as const;
-  const name = $derived(logoName ?? (brand ? undefined : 'CodeAtlas UI'));
+  const mark = $derived(logoMark ?? getInitials(logoName, { empty: '' }));
+  const branded = $derived(!!brand || !!mark);
 
   // The panel is hidden with CSS from the first paint, then unmounted while hidden once measured on the client, so a
   // map, video or image in it is never fetched on mobile. Server and first render keep it mounted: no mismatch.
@@ -109,6 +109,13 @@
   });
 </script>
 
+{#snippet logo(markClass: string, nameClass: string)}
+  {#if brand}{@render brand()}{:else}
+    <div class={markClass} aria-hidden={logoName ? 'true' : undefined}>{mark}</div>
+  {/if}
+  {#if logoName}<span class={nameClass}>{logoName}</span>{/if}
+{/snippet}
+
 <SkipLink />
 <div
   class={['ca-auth', { 'ca-auth--right': panelSide === 'right' }]}
@@ -120,14 +127,11 @@
       {#if panelShown}{@render panel?.()}{/if}
     {:else}
       <div class="ca-auth__panel-inner">
-        <a href={logoHref} class="ca-auth__logo" onclick={routed()}>
-          {#if brand}
-            {@render brand()}
-          {:else}
-            <div class="ca-auth__mark" aria-hidden="true">{logoMark}</div>
-          {/if}
-          {#if name}<span class="ca-auth__name">{name}</span>{/if}
-        </a>
+        {#if branded}
+          <a href={logoHref} class="ca-auth__logo" onclick={routed()}>
+            {@render logo('ca-auth__mark', 'ca-auth__name')}
+          </a>
+        {/if}
 
         {#if panel && panelShown}
           <div class="ca-auth__slot">
@@ -153,14 +157,9 @@
     </div>
   {:else}
     <main class={['ca-auth__col', { 'ca-auth__col--start': align === 'start' }]} id="main" tabindex="-1">
-      {#if mobileBrand}
+      {#if mobileBrand && branded}
         <a href={logoHref} class="ca-auth__mobile-brand" onclick={routed()}>
-          {#if brand}
-            {@render brand()}
-          {:else}
-            <div class="ca-auth__mobile-mark" aria-hidden="true">{logoMark}</div>
-          {/if}
-          {#if name}<span class="ca-auth__mobile-name">{name}</span>{/if}
+          {@render logo('ca-auth__mobile-mark', 'ca-auth__mobile-name')}
         </a>
       {/if}
       {@render children?.()}

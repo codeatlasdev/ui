@@ -32,3 +32,29 @@ describe("AuthLayout panel width (#2394)", () => {
 		expect(basis(undefined, "left", false)).toBe("0 0 44%");
 	});
 });
+
+describe("AuthLayout brand (#2787)", () => {
+	const logo = (props: Record<string, unknown>) => {
+		const { container, unmount } = render(AuthLayout, props);
+		const out = [...container.querySelectorAll(".ca-auth__logo, .ca-auth__mobile-brand")].map((a) =>
+			a.textContent?.replace(/\s+/g, " ").trim()
+		);
+		unmount();
+		return out;
+	};
+
+	it("puts no brand on the page of an app that gave none", () => {
+		expect(logo({})).toEqual([]);
+	});
+
+	it("draws the initials of the name, unless the app gives a mark", () => {
+		expect(logo({ logoName: "My App" })).toEqual(["MA My App", "MA My App"]);
+		expect(logo({ logoName: "Folio", logoMark: "✦" })).toEqual(["✦ Folio", "✦ Folio"]);
+		expect(logo({ logoMark: "AC" })).toEqual(["AC", "AC"]);
+	});
+
+	it("gives a link that is only a mark a name", () => {
+		const { getAllByRole } = render(AuthLayout, { logoMark: "AC" });
+		expect(getAllByRole("link", { name: "AC" }).length).toBeGreaterThan(0);
+	});
+});
