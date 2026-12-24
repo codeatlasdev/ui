@@ -20,8 +20,7 @@ const kit = (name: string, dir: string): Entry => ({
 	...subpath(`${name} (own code only)`, `${dir}/index.js`),
 	own: dir,
 });
-
-/** `installSelector`: the page code that names elements, loaded by a run of the craft or opt-in detectors. */
+/** `installSelector`: names elements, loaded by a run of the craft or opt-in detectors. */
 const SELECTOR = ["*/selector.js"];
 
 /** Divider is ~350 B of ours: with Svelte bundled it is the floor any component costs. A Svelte bump moves only this. */
@@ -142,10 +141,10 @@ const EAGER: Entry[] = [
 	subpath("./utils/format", "utils/format.js"),
 	subpath("./utils/money", "utils/money.js"),
 	DEV_AUDIT,
-	{ name: "styles/core.css", css: "styles/core.css" },
-	{ name: "styles/global.css", css: "styles/global.css" },
-	{ name: "styles/tv.css", css: "styles/tv.css" },
-	{ name: "styles/transparency.css", css: "styles/transparency.css" },
+	...["core", "global", "tv", "transparency"].map((sheet): Entry => ({
+		name: `styles/${sheet}.css`,
+		css: `styles/${sheet}.css`,
+	})),
 ];
 
 export const ENTRIES: Entry[] = withLazy(EAGER);

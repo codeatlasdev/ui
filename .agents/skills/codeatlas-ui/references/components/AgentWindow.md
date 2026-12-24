@@ -28,6 +28,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-agent-launcher-size`: `3.5rem`, inline-size of `.ca-agent-launcher`
 - `--ca-dock-left`: `0px`, inset-inline-start of `.ca-agent-launcher[data-side='left']`
 - `--ca-dock-right`: `0px`, inset-inline-end of `.ca-agent-launcher[data-side='right']`
+- `--ca-float-bottom`: `0px`, inset-block-end of `.ca-agent-launcher`
 - `--ca-shell-inset-bottom`: `var(--ca-safe-bottom, env(safe-area-inset-bottom))`, inset-block-end of `.ca-agent-launcher`
 
 Data attributes: `data-side` (`left` `right`)

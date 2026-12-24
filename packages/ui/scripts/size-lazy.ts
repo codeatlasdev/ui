@@ -13,6 +13,11 @@ const LAZY: [name: string, file: string, pattern: string][] = [
 		"components/AppShell/PanelResizeHandle.svelte",
 		"*/PanelResizeHandle.svelte",
 	],
+	[
+		"lazy: move to position",
+		"components/SortableList/MoveToPosition.svelte",
+		"*/MoveToPosition.svelte",
+	],
 	["lazy: crash page", "components/CrashBoundary/CrashPage.svelte", "*/CrashPage.svelte"],
 ];
 

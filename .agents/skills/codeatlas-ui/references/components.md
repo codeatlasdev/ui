@@ -221,6 +221,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [MasterDetail](./components/MasterDetail.md) | `@codeatlasdev/ui` |  |
 | [MatrixGrid](./components/MatrixGrid.md) | `@codeatlasdev/ui/charts` | MatrixGrid: rows by columns of values or states, such as a goal per person per day or a retention cohort. |
 | [MediaGrid](./components/MediaGrid.md) | `@codeatlasdev/ui` |  |
+| [MentionField](./components/MentionField.md) | `@codeatlasdev/ui` | MentionField: a form field with `@mentions` and other suggestions, for a comment box, a post or a note. |
 | [Menubar](./components/Menubar.md) | `@codeatlasdev/ui` |  |
 | [MenubarMenu](./components/MenubarMenu.md) | `@codeatlasdev/ui` |  |
 | [MenuHost](./components/MenuHost.md) | `@codeatlasdev/ui` |  |

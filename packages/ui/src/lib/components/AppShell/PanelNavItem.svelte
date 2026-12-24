@@ -8,8 +8,7 @@
   import './nav-item-marks.css';
   import { capCount, compactCount } from './count.js';
   import { routeLink } from '../../utils/route-link.js';
-  import type { NavExtras, NavItem, SidebarState } from './types.js';
-  import { warnToneLabel } from './types.js';
+  import { type NavExtras, type NavItem, type SidebarState, warnToneLabel } from './types.js';
   const shell = getContext<SidebarState | undefined>('appshell');
   const t = useMessages(appShell);
   const extras = getContext<NavExtras | undefined>('appshell-nav-extras');

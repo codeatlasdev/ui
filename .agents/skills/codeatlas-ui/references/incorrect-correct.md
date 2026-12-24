@@ -279,6 +279,7 @@ const fullName = $derived(`${first} ${last}`);
 | `safe-area-top` | A fixed top bar clears the notch | Use the shell's top bar, which adds `--ca-safe-top`; for your own bar add it to `padding-top`. |
 | `fixed-bottom-offset` | A fixed bottom offset is built from tokens | Compose it from `--ca-shell-inset-bottom`, `--ca-safe-bottom` and `--ca-space-*`. |
 | `input-font-size` | A field is at least 16 px on a phone | Use the field components (`TextField`, `Field`), or `max(16px, ...)` under coarse pointers. |
+| `covered-control` | Nothing floats over a button | Register the docked bar with `fixedBar` and start the floating element at `var(--ca-float-bottom)`. |
 
 ### Hidden content
 
@@ -438,6 +439,6 @@ const fullName = $derived(`${first} ${last}`);
 | Rule | Correct | Fix |
 |---|---|---|
 | `internal-import` | The package is imported through its entry points | Import the name from its entry point (`get_export` gives it), e.g. `import { Button } from "@codeatlasdev/ui"`. |
-| `optional-peer` | An entry point's optional peer is installed | Install the peer the finding names (`bun add echarts`); when it is already listed, run the project's install (`bun install`). |
+| `optional-peer` | An entry point's optional peer is installed | Install the peer the finding names (`bun add echarts`), or run `bun install` when it is listed. |
 | `sheet-import` | A class from an opt-in style sheet comes with its import | Import the sheet the finding names once, next to `global.css`. |
 | `global-stylesheet` | The global stylesheet is on the page | Add `import "@codeatlasdev/ui/styles/global.css"` to `+layout.svelte` (SvelteKit), or to the Astro layout or page. |

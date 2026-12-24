@@ -19,7 +19,6 @@ export { avatar } from "./avatar.js";
 export { avatarGroup } from "./avatarGroup.js";
 export { badge } from "./badge.js";
 export { betaBadge } from "./betaBadge.js";
-export { blockFields } from "./blockFields.js";
 export { boundary } from "./boundary.js";
 export { breadcrumb } from "./breadcrumb.js";
 export { button } from "./button.js";

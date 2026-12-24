@@ -26,9 +26,6 @@
   import DndLayer from '../DragAndDrop/DndLayer.svelte';
   import DropdownMenu from '../DropdownMenu/DropdownMenu.svelte';
   import DropdownMenuItem from '../DropdownMenu/DropdownMenuItem.svelte';
-  import Button from '../Button/Button.svelte';
-  import Dialog from '../Dialog/Dialog.svelte';
-  import TextField from '../TextField/TextField.svelte';
 
   interface Props {
     items: T[];
@@ -114,20 +111,11 @@
     announce(t().sortableList.moved(nameOf(id), target + 1, size));
   }
 
-  // "Move to position…" (WCAG 2.5.7: a single-pointer alternative that scales to a long list).
-  let asking = $state<{ id: string; from: number } | undefined>();
-  let typed = $state('');
-  const wanted = $derived(Number(typed));
-  // A number input binds as a number: read it as text.
-  const valid = $derived(String(typed).trim() !== '' && Number.isInteger(wanted) && wanted >= 1 && wanted <= size);
-  function ask(id: string, from: number) {
-    typed = String(from + 1);
+  let asking = $state.raw<{ id: string; from: number }>();
+  let Ask = $state.raw<typeof import('./MoveToPosition.svelte').default>();
+  async function ask(id: string, from: number) {
+    Ask ??= (await import('./MoveToPosition.svelte')).default;
     asking = { id, from };
-  }
-  function confirmMove() {
-    if (!asking || !valid) return;
-    moveTo(asking.id, asking.from, wanted - 1);
-    asking = undefined;
   }
 </script>
 
@@ -210,34 +198,12 @@
   {/each}
 </ul>
 
-<Dialog
-  open={!!asking}
-  onOpenChange={(o) => !o && (asking = undefined)}
-  size="sm"
-  title={asking ? t().sortableList.moveToPositionTitle(nameOf(asking.id)) : ''}
->
-  <form
-    id="{uid}-position"
-    onsubmit={(e) => {
-      e.preventDefault();
-      confirmMove();
-    }}
-  >
-    <TextField
-      type="number"
-      min={1}
-      max={size}
-      inputmode="numeric"
-      label={t().sortableList.position}
-      description={t().sortableList.positionHint(size)}
-      bind:value={typed}
-    />
-  </form>
-  {#snippet actions()}
-    <Button variant="ghost" onclick={() => (asking = undefined)}>{t().sortableList.cancel}</Button>
-    <Button type="submit" form="{uid}-position" disabled={!valid}>{t().sortableList.moveConfirm}</Button>
-  {/snippet}
-</Dialog>
+{#if Ask && asking}
+  {@const { id, from } = asking}
+  {#key asking}
+    <Ask name={nameOf(id)} {from} {size} onmove={(to) => moveTo(id, from, to)} />
+  {/key}
+{/if}
 
 <style>
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;

@@ -23,6 +23,7 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-env-banner-fill`: `var(--ca-semantic-warning-fill, var(--ca-semantic-warning))`, border of `.ca-env-banner`
 - `--ca-env-banner-line`: `var(--ca-border-width-focus)`, block-size of `.ca-env-banner[data-variant="line"]`
 - `--ca-env-banner-on`: `var(--ca-semantic-warning-contrast)`, color of `.ca-env-banner`
+- `--ca-float-bottom`: `0px`, inset-block-end of `.ca-env-banner`
 - `--ca-semantic-info-fill`: `var(--ca-semantic-info)`, --ca-env-banner-fill of `.ca-env-banner[data-tone="info"]`
 - `--ca-semantic-success-fill`: `var(--ca-semantic-success)`, --ca-env-banner-fill of `.ca-env-banner[data-tone="success"]`
 - `--ca-semantic-warning-fill`: `var(--ca-semantic-warning)`, border of `.ca-env-banner`

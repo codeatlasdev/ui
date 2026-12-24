@@ -6,3 +6,4 @@ export { videoKeys } from "./videoKeys.js";
 export { mapPoints } from "./mapPoints.js";
 export { periodStepper } from "./periodStepper.js";
 export { timeline } from "./timeline.js";
+export { blockFields } from "./blockFields.js";

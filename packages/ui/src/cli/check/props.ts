@@ -139,14 +139,10 @@ export function checkProps(
 			given.add("children");
 	}
 	if (spread) return;
-	const missing = [...component.props, ...component.snippets]
-		.filter((p) => p.optional === false && !given.has(p.name))
-		.map((p) => p.name);
-	if (missing.length)
-		report(
-			"missing-prop",
-			node.start,
-			`\`${component.name}\` needs ${names(missing)}`,
-			`Pass ${names(missing)}.`
-		);
+	const missing = [...component.props, ...component.snippets].filter(
+		(p) => p.optional === false && !given.has(p.name)
+	);
+	const list = names(missing.map((p) => p.name));
+	if (list)
+		report("missing-prop", node.start, `\`${component.name}\` needs ${list}`, `Pass ${list}.`);
 }

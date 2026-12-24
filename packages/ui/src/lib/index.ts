@@ -65,43 +65,12 @@ export { default as CenteredPage } from "./components/CenteredPage/CenteredPage.
 export type { Channel } from "./components/ChannelLevels/ChannelLevels.svelte";
 export { default as ChannelLevels } from "./components/ChannelLevels/ChannelLevels.svelte";
 export { default as ApprovalCard } from "./components/Chat/ApprovalCard.svelte";
-export type { ApprovalGate, ToolApproved } from "./components/Chat/approval-gate.js";
-export { createApprovalGate } from "./components/Chat/approval-gate.js";
 export { default as ChatError } from "./components/Chat/ChatError.svelte";
 export { default as ChatThreadList } from "./components/Chat/ChatThreadList.svelte";
 export { default as ComposerAttachment } from "./components/Chat/ComposerAttachment.svelte";
 export { default as ComposerReply } from "./components/Chat/ComposerReply.svelte";
-export type {
-	ChatErrorCode,
-	ChatSource,
-	ChatThread,
-	Feedback,
-	PromptSuggestion,
-	Reaction,
-	StreamStatus,
-	ToolDenied,
-	ToolPart,
-	ToolPartState,
-	ToolRisk,
-	ToolState,
-} from "./components/Chat/chat.js";
-export { hostOf, retryTurn, safeHref, trimFailedTurn } from "./components/Chat/chat.js";
-export type {
-	ComposerSuggestion,
-	ComposerTrigger,
-	FileRejection,
-	FoundTrigger,
-} from "./components/Chat/composer.js";
-export {
-	applyTrigger,
-	clearDraft,
-	clearDrafts,
-	createTypingThrottle,
-	findTrigger,
-	readDraft,
-	writeDraft,
-} from "./components/Chat/composer.js";
 export { default as InlineCitation } from "./components/Chat/InlineCitation.svelte";
+export * from "./components/Chat/index.js";
 export { default as MentionField, type Mention } from "./components/Mention/MentionField.svelte";
 export { default as MessageComposer } from "./components/Chat/MessageComposer.svelte";
 export { default as MessageFeedback } from "./components/Chat/MessageFeedback.svelte";

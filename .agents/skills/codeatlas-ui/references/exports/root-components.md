@@ -499,6 +499,7 @@ function writeDraft(key: string, text: string): void
 | `LayoutProps` | `interface LayoutProps { gap?: Responsive<Space>; p?: Responsive<Space>; px?: Responsive<Space>; py?: Responsive<Space>; align?: Responsive<Align>; justify?: Responsive<Justify>; direction?: Responsive<Direction>; columns?: Responsive<Columns>; wrap?: Responsive<boolean>; }` | Props shared by every layout primitive. Each one also takes a responsive object. |
 | `LightboxItem` | `interface LightboxItem { type?: "image" \| "video"; src: string; alt?: string; caption?: string; meta?: string; poster?: string; download?: string; }` |  |
 | `MediaGridItem` | `interface MediaGridItem { type?: 'image' \| 'video' \| 'document'; src: string; thumb?: string; alt?: string; title?: string; caption?: string; meta?: string; duration?: string; poster?: string; download?: string; size?: string; }` |  |
+| `Mention` | `interface Mention { id: string \| number; label: string; trigger: string; start: number; end: number; }` | A suggestion chosen in a `MentionField`, at `value.slice(start, end)`. |
 | `Menu` | `interface Menu { readonly isOpen: boolean; readonly items: readonly MenuEntry[]; readonly point: { x: number; y: number } \| null; readonly anchor: HTMLElement \| null; open(target: MenuTarget, items: readonly MenuEntry[]): void; close(): void; }` |  |
 | `MenuEntry` | `type MenuEntry = MenuItemSpec \| MenuSeparatorSpec;` |  |
 | `MenuItemSpec` | `interface MenuItemSpec { label: string; icon?: IconComponent; shortcut?: string; variant?: "default" \| "destructive"; disabled?: boolean; checked?: boolean; children?: MenuEntry[]; onselect?: (checked?: boolean) => void; }` | One row of a data-driven menu. |
@@ -793,7 +794,7 @@ function writeDraft(key: string, text: string): void
 
 | Field | Type | Notes |
 |---|---|---|
-| `char` | `string` | The character that opens the list, for example `@` or `:`. |
+| `char` | `string` | What opens the list, at the start of a word: `@`, `:`, `/`, or longer (`{{`). |
 | `items` | `(query: string) => readonly T[] \| Promise<readonly T[]>` | Suggestions for what was typed after `char` (empty string right after it). May be async: a late answer to an old query is dropped. |
 | `insert?` | `(item: T) => string` | The text that replaces `char` + query. Default: `char + item.label + " "`. |
 | `onselect?` | `(item: T) => void` | A suggestion was chosen, after it was inserted. |
@@ -1110,6 +1111,16 @@ function writeDraft(key: string, text: string): void
 | `poster?` | `string` | Video poster, shown in the tile and the gallery. |
 | `download?` | `string` | Original file to download when it differs from `src`. |
 | `size?` | `string` | File size shown on a document tile, already formatted (e.g. `2 MB`). |
+
+### Mention
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string \| number` |  |
+| `label` | `string` |  |
+| `trigger` | `string` | The character that opened the list (`@`, `#`, `{{`). |
+| `start` | `number` |  |
+| `end` | `number` |  |
 
 ### Menu
 
