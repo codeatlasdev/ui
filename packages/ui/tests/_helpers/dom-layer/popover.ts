@@ -8,13 +8,17 @@ const API = ["showPopover", "hidePopover"] as const;
  * popovers start entering the layer stack. Placement and the top layer are browser facts, checked by hand.
  */
 export function stubPopoverApi(): void {
-	const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-	let added: string[] = [];
+	const proto = HTMLElement.prototype;
+	const own = API.map((name) => [name, Object.getOwnPropertyDescriptor(proto, name)] as const);
+	// Defined for every file that asks, whatever another file left: the order of the files is not fixed.
 	beforeAll(() => {
-		added = API.filter((name) => !(name in proto));
-		for (const name of added) proto[name] = () => {};
+		for (const name of API)
+			Object.defineProperty(proto, name, { configurable: true, writable: true, value: () => {} });
 	});
 	afterAll(() => {
-		for (const name of added) delete proto[name];
+		for (const [name, was] of own) {
+			if (was) Object.defineProperty(proto, name, was);
+			else Reflect.deleteProperty(proto, name);
+		}
 	});
 }

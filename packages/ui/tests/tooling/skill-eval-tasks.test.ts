@@ -16,13 +16,13 @@ const SEEDS = join(import.meta.dir, "../../../../tools/skill-eval/tasks/seeds");
 describe("tasks", () => {
 	const tasks = loadTasks();
 
-	it("has 5 build tasks (list, record, form, dashboard, settings) and 2 review tasks", () => {
+	it("has 6 build tasks (list, record, form, dashboard, settings, chat) and 2 review tasks", () => {
 		expect(
 			tasks
 				.filter((t) => t.kind === "build")
 				.map((t) => t.screen)
 				.sort()
-		).toEqual(["dashboard", "form", "list", "record", "settings"]);
+		).toEqual(["chat", "dashboard", "form", "list", "record", "settings"]);
 		expect(tasks.filter((t) => t.kind === "review")).toHaveLength(2);
 	});
 

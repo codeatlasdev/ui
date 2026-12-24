@@ -1,0 +1,133 @@
+---
+title: Agent chat
+description: "An AI chatbot on AG-UI."
+group: Display
+order: 20
+---
+import Demo from "~/components/docs/Demo.astro";
+import Screen from "~/components/docs/AgentChatScreen.svelte";
+import ScreenSrc from "~/components/docs/AgentChatScreen.svelte?raw";
+import States from "~/components/docs/AgentChatStates.svelte";
+import StatesSrc from "~/components/docs/AgentChatStates.svelte?raw";
+
+<Demo title="A chat screen" description="Ask for the latest order, then for a refund." src={ScreenSrc}><Screen client:visible /></Demo>
+
+For the whole screen to paste, see the [AI assistant recipe](/docs/getting-started/agent-chat-recipe/).
+
+<Demo title="States of an answer" description="Also: hover a question to edit it; an edit keeps the earlier answer as a version." src={StatesSrc}><States client:visible /></Demo>
+
+## A full page chat
+
+```svelte
+<script lang="ts">
+  import { AgentChat, createAgentChat, localChatHistory } from "@codeatlasdev/ui/chat";
+
+  let { userId } = $props();
+  const chat = createAgentChat({ agent: "/api/agent", history: localChatHistory(`support:${userId}`) });
+</script>
+
+<AgentChat {chat} title="Support" suggestions={[{ label: "Latest order", prompt: "Show my latest order" }]} />
+```
+
+`AgentChat` fills its parent: give the parent a height (`100dvh` for a whole page). No `@ag-ui/*` package is needed; an `HttpAgent` of `@ag-ui/client` also works as `agent`.
+
+## A floating assistant
+
+```svelte
+<script lang="ts">
+  import { AgentWindow, createAgentChat } from "@codeatlasdev/ui/chat";
+  const chat = createAgentChat({ agent: "/api/agent" });
+</script>
+
+<AgentWindow {chat} label="Assistant" shortcut="mod+j" storageKey="assistant" />
+```
+
+On a phone it is a full screen sheet. On a wide screen it floats, docks to a side and pushes the page (`--ca-dock-left`, `--ca-dock-right`; fixed bars of your own read them), or expands. A run goes on while it is closed, and the button says when an answer is ready. Mount one chat per screen: not the window over a full page chat.
+
+## Tools
+
+```ts
+import { defineChatTool } from "@codeatlasdev/ui/chat";
+import { z } from "zod";
+import OrderCard from "./OrderCard.svelte";
+
+export const findOrder = defineChatTool({
+  name: "find_order",
+  description: "Find an order by number",
+  inputSchema: z.object({ number: z.string() }),
+  execute: ({ number }, { signal }) => api.orders.get(number, { signal }),
+  label: { running: "Looking up the order", done: "Order found" },
+  view: OrderCard, // props: ViewPropsOf<typeof findOrder>
+});
+```
+
+Omit `execute` for a tool your server runs that only needs a label or a view. `open({ title, component, props })` in a view shows a large result beside the chat.
+
+## Ask before the agent changes something
+
+```ts
+const refund = defineChatTool({
+  name: "refund",
+  inputSchema: z.object({ order: z.string(), amount: z.number() }),
+  approval: ({ order, amount }) => ({ summary: `Refund ${amount} on order ${order}`, risk: "write", editable: ["amount"] }),
+  execute: (input) => api.refunds.create(input),
+  undo: (_input, refund) => api.refunds.cancel(refund.id),
+});
+```
+
+Server interrupts need no code: the screen shows them and resumes the run once all are answered. A new message declines what is open. Approval protects the person, not the server: enforce permissions on the server.
+
+## Context, state and files
+
+- `chat.useContext(() => ({ id: "page", label: "Order 42", value: "order://42" }))` in a component sends what is on screen, as a removable chip.
+- `chat.state` is the shared AG-UI state; `chat.setState` sends it with the next run; `stateSchema` rejects values the app does not accept. `<textarea {@attach stateField(chat, "draft")}></textarea>` edits one key and keeps the caret when the agent changes it.
+- `attachments: { accept: "image/*,.pdf", maxSize: 10_000_000 }` turns on attach, paste and drop. Photos over 1 MB are shrunk to 1600 px.
+- `AskAgent` puts "Explain" beside a number and answers in a popover.
+
+## In the page
+
+```svelte
+<tr tabindex="0" {@attach askContext({ id: "o42", label: "Order 42", value: "order://42" })}>
+```
+
+`askContext` makes an element something to ask about: it can be dragged onto the chat, and `Alt+Shift+J` asks about the selected text, the focused element or the ticked rows. `openAgent({ prompt, context })` opens the window from anywhere. `screen: true` sends headings, selected tabs, figures and table heads, never inputs or `[data-private]`, with e-mails and long numbers masked.
+
+With the window open, `F6` moves between page and window, `Alt+Shift+M` expands it and `Escape` closes it.
+
+## Sources, waits and history
+
+- A tool's `sources(output)` (or a `CUSTOM` event named `sources`) fills the list under the answer; `[#key]` or `[n]` in the text become numbered chips. `onsource` takes a plain click.
+- `preview(input, { signal })` on a tool says what approving would change, again after each edit. `approval` can give `fields: { amount: { currency: "BRL" } }`; labels come from the schema `title`.
+- Offline, messages wait and go when the network returns. A busy thread (`409`) is tried again, up to three times.
+- `resumeUrl: (threadId, runId) => url` reads a running answer again after a reload. A history with `branch` and `switchVersion` keeps versions on the server, and `key` reopens the last thread.
+- `sound` on the screen plays a cue on an answer (off by default). Find in the conversation is `Mod+F` with focus inside.
+
+## Test without a server
+
+```ts
+import { callTool, mockAgent, say } from "@codeatlasdev/ui/chat/testing";
+
+const chat = createAgentChat({ agent: mockAgent({ order: [callTool("find_order", { number: "42" }), say("Found it.")] }) });
+chat.send("latest order");
+```
+
+Steps: `say`, `reason`, `callTool`, `activity`, `state`, `interrupt`, `custom`, `emit`, `wait`, `hold`, `fail`, `drop`.
+
+## The server
+
+One `POST` of a `RunAgentInput`, answered with server-sent AG-UI events ([specification](https://docs.ag-ui.com/spec/1.0)). Start with `RUN_STARTED` and always end with `RUN_FINISHED` or `RUN_ERROR`; a stream that just ends is shown as a dropped connection.
+
+| Situation | Send |
+|---|---|
+| A tool of the browser was called | `outcome: { type: "success", pendingToolCallIds }` |
+| Waiting for the person | `outcome: { type: "interrupt", interrupts }`, never success |
+| Busy | HTTP `429` with `Retry-After`, or `RUN_ERROR` code `rate_limited` |
+| A run is already active in the thread | HTTP `409` |
+
+## Security
+
+Everything from the agent is untrusted. Text is Markdown without HTML; only http(s) links and relative ones are links; tool arguments reach `execute` only after `inputSchema` accepts them; a view receives them as data. A tool that changes something needs `approval`.
+
+## Headless
+
+`createAgentChat` alone gives `turns`, `status`, `pending`, `send`, `stop`, `retry`, `decide`; `ChatTurnView` and `ChatTrace` are the parts of the screen. It is safe to import and create on the server: nothing is fetched there.

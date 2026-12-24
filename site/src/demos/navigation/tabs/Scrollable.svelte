@@ -6,7 +6,7 @@
 </script>
 
 <div class="wrap">
-  <Tabs value="integrations">
+  <Tabs value="general">
     <TabsList fade>
       {#each sections as s (s)}
         <TabsTrigger value={key(s)}>{s}</TabsTrigger>

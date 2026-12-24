@@ -31,6 +31,8 @@ export const ENTRIES: Record<string, string> = {
 	[`${PKG}/media`]: "media/index.ts",
 	[`${PKG}/commerce`]: "commerce/index.ts",
 	[`${PKG}/qr`]: "qr/index.ts",
+	[`${PKG}/chat`]: "chat/index.ts",
+	[`${PKG}/chat/testing`]: "chat/testing/index.ts",
 	[`${PKG}/social`]: "social/index.ts",
 	[`${PKG}/consent`]: "consent/index.ts",
 	[`${PKG}/feedback`]: "feedback/index.ts",

@@ -10,7 +10,8 @@
   ];
 </script>
 
-<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap="4">
+<!-- Columns follow the room the grid has, not the window. -->
+<Grid class="kpis" gap="4">
   {#each kpis as k}
     <Card>
       <Stack gap="2">
@@ -26,6 +27,7 @@
 </Grid>
 
 <style>
+  :global(.kpis) { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ca-space-unit) * 33)), 1fr)); }
   .meta { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .value { font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-bold); color: var(--ca-text-primary); }
   .change { font-size: var(--ca-font-size-caption); }

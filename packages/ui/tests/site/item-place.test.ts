@@ -30,7 +30,6 @@ const record = (id: string, group: string, route?: string): GalleryRecord => ({
 	page: group,
 	title: `Item ${id}`,
 	summary: "",
-	docs: "/docs/",
 	beta: false,
 	route,
 	use: "",

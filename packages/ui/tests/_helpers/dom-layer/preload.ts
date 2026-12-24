@@ -19,6 +19,8 @@ registerSvelteLoader("client");
 
 GlobalRegistrator.register({ url: "http://localhost/", width: 1280, height: 720 });
 
+const { openLayers } = await import("../../../src/lib/primitives/layer.ts");
+
 const animate = Element.prototype.animate;
 Element.prototype.animate = function (...args: Parameters<typeof animate>) {
 	const animation = animate.apply(this, args);
@@ -31,6 +33,9 @@ Element.prototype.animate = function (...args: Parameters<typeof animate>) {
 afterEach(() => {
 	unmountAll();
 	document.body.replaceChildren();
+	// A layer left open counts in every later file, and the order of the files is not the same on every machine.
+	if (openLayers().count)
+		throw new Error("this test left a layer open: mount through `render`, or `track` the unmount");
 	expect.hasAssertions();
 });
 

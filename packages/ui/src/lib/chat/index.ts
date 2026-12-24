@@ -1,0 +1,16 @@
+// `@codeatlasdev/ui/chat`: a chat on the AG-UI protocol. The runtime is headless and safe on the server; the
+// views only read it and call it. Their building blocks (`MessageComposer`, `ApprovalCard`, `ChatError`) come from the root.
+export type { PromptSuggestion } from "../components/Chat/chat.js";
+export { default as AgentChat } from "./AgentChat.svelte";
+export { default as AgentWindow } from "./AgentWindow.svelte";
+export { default as AskAgent } from "./AskAgent.svelte";
+export { default as ChatTrace } from "./ChatTrace.svelte";
+export { default as ChatTurnView } from "./ChatTurn.svelte";
+export { type AgentRequest, askContext, openAgent } from "./ask.js";
+export { createAgentChat } from "./chat.svelte.js";
+export { type LocalChatHistory, localChatHistory } from "./history.js";
+export { failureFrom } from "./reducer.js";
+export { stateField } from "./state-field.svelte.js";
+export { defineChatTool, toolTitle, type ViewPropsOf } from "./tools.js";
+export { toTurns } from "./turns.js";
+export type * from "./types.js";

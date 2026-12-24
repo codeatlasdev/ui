@@ -131,6 +131,34 @@ describe("contrast-text (#2416)", () => {
 		).toHaveLength(1);
 	});
 
+	it("reads the fill a box paints with its own ::before, when it covers the box", async () => {
+		const real = window.getComputedStyle;
+		const pill = (width: string) => {
+			globalThis.getComputedStyle = ((el: Element, pseudo?: string) =>
+				pseudo === "::before" && el.tagName === "BUTTON"
+					? {
+							content: '""',
+							position: "absolute",
+							backgroundColor: "rgb(20, 20, 20)",
+							opacity: "1",
+							width,
+							height: "20px",
+						}
+					: real.call(window, el)) as typeof getComputedStyle;
+		};
+		try {
+			pill("100px");
+			expect(await run('<button style="color: rgb(255, 255, 255)">Stride</button>')).toEqual([]);
+			// A line or a dot is not the ground of the text.
+			pill("3px");
+			expect(await run('<button style="color: rgb(255, 255, 255)">Stride</button>')).toHaveLength(
+				1
+			);
+		} finally {
+			globalThis.getComputedStyle = real;
+		}
+	});
+
 	it("counts text over a mesh painted by body::before, unless a fill covers it", async () => {
 		const real = window.getComputedStyle;
 		// The glass styles paint their gradient on a fixed pseudo element; happy-dom does not resolve one.

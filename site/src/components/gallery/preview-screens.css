@@ -1,0 +1,69 @@
+/* What a card changes inside a demo, so that a component or a whole screen reads in a small box. */
+/* An app's shell or a whole screen gets the card as its window, so its bars stay in sight. */
+.preview__fit > :is(.ca-shell, .demo-window, div:has(> .ca-shell)) {
+	/* The shell and its bars measure the screen by --ca-vh: here the screen is the card. */
+	--ca-vh: calc(var(--gx-stage-h) - var(--ca-space-8));
+	block-size: var(--ca-vh);
+}
+@media (min-width: 900px) {
+	/* A page header stacks by the window's width, and a card is a narrow box in a wide window: its actions take the
+	   next line, not zero width. */
+	.preview__fit .ca-page-shell__header {
+		flex-wrap: wrap;
+	}
+	.preview__fit .ca-page-shell__actions {
+		min-width: min-content;
+		margin-inline-start: auto;
+	}
+	/* Actions that fold into More measure the room they have, so theirs is a whole line. */
+	.preview__fit .ca-page-shell__actions:is([data-collapse], :has(> .ca-screen__actions)) {
+		flex-basis: 100%;
+		min-width: 0;
+	}
+}
+/* A list's search and a settings page's sections also follow the window: here they take their narrow form. */
+.preview__fit .ca-app-list__toolbar > .ca-search-field {
+	flex: 1 1 100%;
+	max-width: none;
+}
+.preview__fit .ca-app-settings__body {
+	flex-direction: column;
+}
+.preview__fit .ca-app-settings__nav {
+	flex-direction: row;
+	width: 100%;
+	border-inline-end: none;
+}
+.preview__fit .ca-app-settings__nav-item {
+	width: auto;
+}
+/* A chart is drawn short enough to show whole, axis and legend with it. */
+.preview__fit .ca-chart-wrap {
+	min-height: 0;
+	max-height: var(--gx-chart-h);
+}
+/* The picture is not tapped: days drop the touch size, so a month shows all seven. */
+.preview__fit :is(.ca-cal__day, .ca-cal__head-cell) {
+	/* Seven of them fit the narrowest card. */
+	width: min(var(--ca-space-10), calc((100cqi - var(--ca-space-16)) / 7));
+	min-width: 0;
+	height: var(--ca-space-10);
+}
+/* Each side is its own mask layer, so a corner cut on two sides fades on both. */
+.preview__fit [class*="preview__fade-"] {
+	mask-image: var(--gx-fade-left, linear-gradient(currentColor, currentColor)), var(--gx-fade-right, linear-gradient(currentColor, currentColor)),
+		var(--gx-fade-top, linear-gradient(currentColor, currentColor)), var(--gx-fade-bottom, linear-gradient(currentColor, currentColor));
+	mask-composite: intersect;
+}
+.preview__fit .preview__fade-left {
+	--gx-fade-left: linear-gradient(to right, transparent, currentColor var(--ca-space-10));
+}
+.preview__fit .preview__fade-right {
+	--gx-fade-right: linear-gradient(to left, transparent, currentColor var(--ca-space-10));
+}
+.preview__fit .preview__fade-top {
+	--gx-fade-top: linear-gradient(to bottom, transparent, currentColor var(--ca-space-10));
+}
+.preview__fit .preview__fade-bottom {
+	--gx-fade-bottom: linear-gradient(to top, transparent, currentColor var(--ca-space-10));
+}

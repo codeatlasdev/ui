@@ -10,6 +10,7 @@ The installed package outranks this file: `get_component("ChatError")` (MCP) ans
 | `code` | `"run_in_progress" \| "rate_limited" \| "network" \| "timeout" \| "unknown"` |  |  |
 | `message?` | `string` |  |  |
 | `onretry?` | `() => void` |  |  |
+| `retryAfter?` | `number` |  | Seconds until `onretry` runs by itself. The ticking number is not announced. |
 | `id?` | `string` |  | Identity of this failure: throttles the sound. |
 | `sound?` | `SoundProp` |  | Play the `error` cue (needs `@codeatlasdev/ui/sound`), once per `id`. |
 | `class?` | `string` | `''` |  |

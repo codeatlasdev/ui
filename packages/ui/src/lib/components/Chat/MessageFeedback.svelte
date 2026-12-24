@@ -78,7 +78,7 @@
   {/if}
   {#if rating && value === 'down' && reasons.length > 0}
     <div class="ca-feedback__reasons" role="group" aria-label={t().aiChat.feedback.reasons}>
-      {#each reasons as r (r)}
+      {#each reasons as r, i (i)}
         <Chip label={r} size="sm" selected={reason === r} onclick={() => pick(r)} />
       {/each}
     </div>

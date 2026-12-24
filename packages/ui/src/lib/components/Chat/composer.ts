@@ -131,3 +131,10 @@ export function createTypingThrottle(fn: () => void, every = 8000, now: () => nu
 
 /** A file `MessageComposer` refused: the same rules as `FileUpload` (`admitFiles`), with the limit that was passed. */
 export type { Rejected as FileRejection } from "../FileUpload/files.js";
+
+/** A soft keyboard is open: the visual viewport shrank, or the VirtualKeyboard API reports one. */
+export function softKeyboard(viewportKeyboardOpen: boolean): boolean {
+	const vk = (navigator as Navigator & { virtualKeyboard?: { boundingRect: DOMRect } })
+		.virtualKeyboard;
+	return viewportKeyboardOpen || (vk?.boundingRect?.height ?? 0) > 0;
+}

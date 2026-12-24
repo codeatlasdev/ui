@@ -135,7 +135,7 @@
     </p>
     {#if partial}
       <ul class="ca-approval__failed">
-        {#each failed as item (item)}<li>{item}</li>{/each}
+        {#each failed as item, i (i)}<li>{item}</li>{/each}
       </ul>
     {/if}
   {/if}
@@ -145,6 +145,7 @@
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {
     .ca-approval {
+      container-type: inline-size;
       display: flex;
       flex-direction: column;
       gap: var(--ca-space-2-5);
@@ -162,6 +163,11 @@
     .ca-approval__details dt { color: var(--ca-text-secondary); min-inline-size: var(--ca-approval-details-min-width, 5rem); }
     .ca-approval__details dd { margin: 0; overflow-wrap: anywhere; }
     .ca-approval__actions { display: flex; flex-wrap: wrap; gap: var(--ca-space-2); }
+    /* In a narrow card each answer is a full width target, the main one first. */
+    @container (max-width: 26rem) {
+      .ca-approval__actions { flex-direction: column; align-items: stretch; }
+      .ca-approval__actions > :global(*) { min-block-size: var(--ca-touch-target); }
+    }
     .ca-approval__reason { margin: 0; color: var(--ca-text-secondary); }
     .ca-approval__outcome { display: flex; align-items: center; gap: var(--ca-space-1-5); margin: 0; color: var(--ca-text-secondary); }
     .ca-approval[data-outcome='partial'] .ca-approval__outcome { color: var(--ca-text-primary); }

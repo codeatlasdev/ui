@@ -9,11 +9,11 @@ Spec:
 - `fruits` has 3 items: Apple, Banana, Cherry
 Tags: radio-group, radio, disabled, horizontal, form
 Needs: @codeatlasdev/ui@5.2.0
-Components: RadioGroup
+Components: RadioGroup, Stack
 Live demo: https://ui.codeatlas.com.br/docs/inputs/radio#disabled
 
 <script lang="ts">
-  import { RadioGroup } from '@codeatlasdev/ui';
+  import { RadioGroup, Stack } from '@codeatlasdev/ui';
 
   let answer = $state('yes');
 
@@ -30,5 +30,7 @@ Live demo: https://ui.codeatlas.com.br/docs/inputs/radio#disabled
   ];
 </script>
 
-<RadioGroup items={yesNo} bind:value={answer} orientation="horizontal" />
-<RadioGroup items={fruits} value="banana" disabled />
+<Stack gap="4">
+  <RadioGroup items={yesNo} bind:value={answer} orientation="horizontal" />
+  <RadioGroup items={fruits} value="banana" disabled />
+</Stack>

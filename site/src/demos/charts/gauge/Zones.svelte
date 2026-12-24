@@ -20,14 +20,14 @@
   {#each metrics as m}
     <Card>
       <p class="label">{m.label}</p>
-      <GaugeChart value={m.value} {zones} height="200px" />
+      <GaugeChart value={m.value} {zones} height="96px" />
     </Card>
   {/each}
 </Grid>
 
 <style>
   :global(.gauges) {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ca-space-unit) * 45)), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ca-space-unit) * 30)), 1fr));
   }
   .label {
     text-align: center;

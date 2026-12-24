@@ -12,6 +12,7 @@ The installed package outranks this file: `get_component("ToolCallCard")` (MCP) 
 | `errorFrom?` | `(output: unknown) => string \| null \| undefined` |  | Reads a failure out of a finished output: the message, or `null` when the output is fine. |
 | `timeoutMs?` | `number` | `30_000` | Milliseconds a pending or running call may take before it fails. `0` never times out. Default 30000. |
 | `open?` | `boolean` | `false` | `bind:` The result is shown. Bindable. |
+| `variant?` | `'card' \| 'line'` | `'card'` | `line`: a quiet line of a trace, with no box. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `result`: Rich result (an image, a card) shown instead of the JSON of the output.; `approval`: Shown while the call waits for approval: an `ApprovalCard`.
@@ -20,7 +21,7 @@ Also accepts: `Omit<HTMLAttributes<HTMLDivElement>, 'part' \| 'class' \| 'role' 
 
 Forwards other attributes to `<div>`.
 
-Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-toolcall--error` `ca-toolcall--running` `ca-toolcall__error` `ca-toolcall__head` `ca-toolcall__icon` `ca-toolcall__label` `ca-toolcall__names` `ca-toolcall__output` `ca-toolcall__spin` `ca-toolcall__state` `ca-toolcall__still` `ca-toolcall__tech` `ca-toolcall__time` `ca-toolcall__toggle`
+Parts: `ca-toolcall` `ca-toolcall--awaiting_approval` `ca-toolcall--done` `ca-toolcall--error` `ca-toolcall--line` `ca-toolcall--running` `ca-toolcall__error` `ca-toolcall__head` `ca-toolcall__icon` `ca-toolcall__label` `ca-toolcall__names` `ca-toolcall__output` `ca-toolcall__spin` `ca-toolcall__state` `ca-toolcall__still` `ca-toolcall__tech` `ca-toolcall__time` `ca-toolcall__toggle`
 
 Internal (may change in any release): `ca-toolcall-spin`
 

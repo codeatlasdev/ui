@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { CalendarDate, CalendarDateTime } from "@internationalized/date";
 import { flushSync } from "svelte";
+import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
 import {
 	checkA11y,
 	click,
@@ -11,16 +12,7 @@ import DatePicker from "./DatePicker.svelte";
 import DateRangePicker from "./DateRangePicker.svelte";
 
 // happy-dom has no top layer: the popover opened by the prop asks for it.
-const proto = HTMLElement.prototype as { showPopover?: () => void; hidePopover?: () => void };
-const had = { show: proto.showPopover, hide: proto.hidePopover };
-beforeAll(() => {
-	proto.showPopover ??= () => {};
-	proto.hidePopover ??= () => {};
-});
-afterAll(() => {
-	proto.showPopover = had.show;
-	proto.hidePopover = had.hide;
-});
+stubPopoverApi();
 
 describe("DateRangePicker trigger=button (#2512)", () => {
 	it("names the button by label and range, and a preset changes it", async () => {

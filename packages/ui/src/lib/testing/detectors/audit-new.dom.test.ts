@@ -76,6 +76,24 @@ describe("pane-gutter (#2607)", () => {
 		page('<main><div class="ca-card">x</div></main>', 390);
 		expect(await run()).toEqual([]);
 	});
+
+	it("measures from the box around a main that has none of its own (display: contents)", async () => {
+		page(
+			'<div id="pane"><main style="overflow-x: visible"><div class="ca-card">x</div></main></div>'
+		);
+		const at = (left: number) =>
+			boxes((el) =>
+				el.tagName === "MAIN"
+					? new DOMRect()
+					: el.id === "pane"
+						? new DOMRect(0, 0, 1000, 800)
+						: new DOMRect(left, 50, 300, 40)
+			);
+		at(46);
+		expect(await run()).toEqual([]);
+		at(0);
+		expect(await run()).toHaveLength(1);
+	});
 });
 
 describe("calm-colour (#2584)", () => {

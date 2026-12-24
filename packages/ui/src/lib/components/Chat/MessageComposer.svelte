@@ -22,6 +22,7 @@
   import { admitFiles } from '../FileUpload/files.js';
   import {
     createTypingThrottle,
+    softKeyboard,
     sendsOn,
     type ComposerSuggestion,
     type ComposerTrigger,
@@ -43,7 +44,7 @@
    * (`@` mentions, `:` emoji, `/` templates) with listbox semantics and keyboard control. Files pasted, dropped or
    * attached land in the bindable `files`, checked against `accept`, `maxSize` and `maxFiles`. `banner` (a
    * `ComposerReply`) and the attachment strip grow open above the row, which stays where it is. While `streaming`
-   * the send button becomes a stop button (`onstop`). It keeps itself above the on-screen keyboard.
+   * Send becomes Stop (`onstop`); `allowSendWhileStreaming` keeps both. It stays above the on-screen keyboard.
    *
    * `onsend` may return a promise or `false`: text, files and draft stay until the send is accepted, and no
    * second send starts meanwhile. `footer` puts the tools and your own send button on a row under the field.
@@ -86,8 +87,9 @@
     disabledReason?: string;
     /** A reply is being written by someone else (an assistant): the send button becomes a stop button. */
     streaming?: boolean;
-    /** The stop button was pressed. Needs `streaming`. */
-    onstop?: () => void;
+    onstop?: () => void; // Stop was pressed. Needs `streaming`.
+    /** Keep `onsend` live while `streaming` (queue there): a filled field shows Send beside Stop. */
+    allowSendWhileStreaming?: boolean;
     /** Autocomplete lists. */
     triggers?: readonly ComposerTrigger[];
     /** Placeholder, and by default the accessible name. */
@@ -141,6 +143,7 @@
     disabledReason,
     streaming = false,
     onstop,
+    allowSendWhileStreaming = false,
     triggers = [],
     placeholder,
     label,
@@ -169,11 +172,7 @@
   let caretEl = $state<HTMLElement | null>(null);
 
   // ── Send mode ───────────────────────────────────────────────────────────────
-  const softKeyboard = () => {
-    const vk = (navigator as Navigator & { virtualKeyboard?: { boundingRect: DOMRect } }).virtualKeyboard;
-    return viewport.keyboardOpen || (vk?.boundingRect?.height ?? 0) > 0;
-  };
-  const mode = (): 'enter' | 'mod-enter' => (sendOn === 'auto' ? (softKeyboard() ? 'mod-enter' : 'enter') : sendOn);
+  const mode = (): 'enter' | 'mod-enter' => (sendOn === 'auto' ? (softKeyboard(viewport.keyboardOpen) ? 'mod-enter' : 'enter') : sendOn);
   /** What `aria-keyshortcuts` says; refreshed when the field takes focus, where the keyboard may just have opened. */
   let shown = $state<'enter' | 'mod-enter'>(untrack(() => (sendOn === 'auto' ? 'enter' : sendOn)));
   const syncMode = () => (shown = mode());
@@ -211,7 +210,7 @@
 
   // ── Send ────────────────────────────────────────────────────────────────────
   const hasContent = $derived(value.trim().length > 0 || files.length > 0);
-  const canSend = $derived(hasContent && !disabled && !streaming && !sending.pending);
+  const canSend = $derived(hasContent && !disabled && (!streaming || allowSendWhileStreaming) && !sending.pending);
   function send() {
     if (!canSend) return;
     sending.submit(
@@ -245,8 +244,8 @@
       onfilesrejected?.(rejected);
     }
   }
-  const removeFile = (f: File) => {
-    files = files.filter((x) => x !== f);
+  const removeFile = (at: number) => {
+    files = files.filter((_, i) => i !== at);
     field?.focus();
   };
 
@@ -360,8 +359,8 @@
     <div class="ca-composer__grow">
       <div class="ca-composer__grow-in">
         <div class="ca-composer__strip" role="group" aria-label={t().composer.attachments}>
-          {#each files as f (f)}
-            <ComposerAttachment name={f.name} size={f.size} preview={previewOf(f)} onremove={() => removeFile(f)} />
+          {#each files as f, i (i)}
+            <ComposerAttachment name={f.name} size={f.size} preview={previewOf(f)} onremove={() => removeFile(i)} />
           {/each}
           {#if attachments}{@render attachments()}{/if}
         </div>
@@ -395,9 +394,9 @@
       <button type="button" class="ca-composer__btn ca-composer__btn--send" aria-label={t().composer.stop} onclick={onstop}>
         <Square size={16} fill="currentColor" aria-hidden="true" />
       </button>
-    {:else if footer}
-      {@render footer({ canSend, send, pending: sending.pending })}
-    {:else}
+    {/if}{#if footer}
+      {#if !canStop || canSend}{@render footer({ canSend, send, pending: sending.pending })}{/if}
+    {:else if !canStop || (allowSendWhileStreaming && hasContent)}
       <button
         type="button"
         class="ca-composer__btn ca-composer__btn--send"
@@ -548,7 +547,7 @@
       max-block-size: var(--ca-composer-max-h);
       margin: 0;
       padding-block: calc((var(--ca-touch-target) - 1lh) / 2);
-      padding-inline: var(--ca-space-3);
+      padding-inline: var(--ca-space-4);
       border: 0;
       border-radius: calc(var(--ca-touch-target) / 2);
       background: var(--ca-surface-raised);

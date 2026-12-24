@@ -12,6 +12,8 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [ActionBar](./components/ActionBar.md) | `@codeatlasdev/ui` |  |
 | [ActiveFilterChips](./components/ActiveFilterChips.md) | `@codeatlasdev/ui` |  |
 | [ActivityStrip](./components/ActivityStrip.md) | `@codeatlasdev/ui` | ActivityStrip: a row of columns mirrored on an axis (received above, sent below), on one shared scale. |
+| [AgentChat](./components/AgentChat.md) | `@codeatlasdev/ui/chat` |  |
+| [AgentWindow](./components/AgentWindow.md) | `@codeatlasdev/ui/chat` |  |
 | [Alert](./components/Alert.md) | `@codeatlasdev/ui` |  |
 | [AlertDialog](./components/AlertDialog.md) | `@codeatlasdev/ui` | AlertDialog: confirmation that requires an explicit answer (role="alertdialog"). |
 | [AnimatedNumber](./components/AnimatedNumber.md) | `@codeatlasdev/ui/motion` |  |
@@ -24,6 +26,7 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [AppSettings](./components/AppSettings.md) | `@codeatlasdev/ui` | AppSettings: settings/preferences page layout. |
 | [AppShellLayout](./components/AppShellLayout.md) | `@codeatlasdev/ui` |  |
 | [AsideSplit](./components/AsideSplit.md) | `@codeatlasdev/ui` | A block of a page split into its content and a companion `<aside>`: beside it, and sticky, once the block is… |
+| [AskAgent](./components/AskAgent.md) | `@codeatlasdev/ui/chat` |  |
 | [AspectRatio](./components/AspectRatio.md) | `@codeatlasdev/ui` |  |
 | [AudioPlayer](./components/AudioPlayer.md) | `@codeatlasdev/ui` |  |
 | [AuthCard](./components/AuthCard.md) | `@codeatlasdev/ui` | AuthCard: authentication form card. |
@@ -68,6 +71,8 @@ One file per component, generated from the source types of @codeatlasdev/ui@5.2.
 | [ChartScope](./components/ChartScope.md) | `@codeatlasdev/ui/charts` |  |
 | [ChatError](./components/ChatError.md) | `@codeatlasdev/ui` |  |
 | [ChatThreadList](./components/ChatThreadList.md) | `@codeatlasdev/ui` |  |
+| [ChatTrace](./components/ChatTrace.md) | `@codeatlasdev/ui/chat` |  |
+| [ChatTurnView](./components/ChatTurnView.md) | `@codeatlasdev/ui/chat` |  |
 | [Checkbox](./components/Checkbox.md) | `@codeatlasdev/ui` |  |
 | [CheckboxGroup](./components/CheckboxGroup.md) | `@codeatlasdev/ui` |  |
 | [CheckoutSteps](./components/CheckoutSteps.md) | `@codeatlasdev/ui` |  |

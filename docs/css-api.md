@@ -300,7 +300,7 @@ Tokens: `--ca-palette-width` (widest the palette grows, default `560px`).
 
 ## Chat blocks (ToolCallCard, ApprovalCard, RiskBadge, Reasoning, Sources, InlineCitation, PromptSuggestions, ChatThreadList, StreamControls, ChatError, MessageFeedback, MessageRow, ReactionBar, MessageComposer, ComposerReply, ComposerAttachment, TypingIndicator)
 
-`.ca-approval` `.ca-approval__actions` `.ca-approval__details` `.ca-approval__failed` `.ca-approval__head` `.ca-approval__outcome` `.ca-approval__reason` `.ca-approval__summary` `.ca-chat-error` `.ca-chat-error__text` `.ca-citation` `.ca-feedback` `.ca-feedback__btn` `.ca-feedback__rate` `.ca-feedback__reasons` `.ca-reasoning` `.ca-reasoning__shimmer` `.ca-risk` `.ca-sources` `.ca-sources__body` `.ca-sources__host` `.ca-sources__item` `.ca-sources__list` `.ca-sources__n` `.ca-sources__text` `.ca-sources__title` `.ca-stream` `.ca-suggestion` `.ca-suggestions` `.ca-threads` `.ca-threads__actions` `.ca-threads__edit` `.ca-threads__group` `.ca-threads__input` `.ca-threads__list` `.ca-threads__none` `.ca-threads__row` `.ca-threads__spin` `.ca-toolcall` `.ca-toolcall--awaiting_approval` `.ca-toolcall--done` `.ca-toolcall--error` `.ca-toolcall--running` `.ca-toolcall__approval` `.ca-toolcall__error` `.ca-toolcall__head` `.ca-toolcall__icon` `.ca-toolcall__label` `.ca-toolcall__names` `.ca-toolcall__output` `.ca-toolcall__result` `.ca-toolcall__spin` `.ca-toolcall__state` `.ca-toolcall__time` `.ca-toolcall__still` `.ca-toolcall__tech` `.ca-toolcall__toggle` `.ca-tooltrace` `.ca-tooltrace__chevron` `.ca-tooltrace__current` `.ca-tooltrace__icon` `.ca-tooltrace__meta` `.ca-tooltrace__steps` `.ca-tooltrace__summary`
+`.ca-approval` `.ca-approval__actions` `.ca-approval__details` `.ca-approval__failed` `.ca-approval__head` `.ca-approval__outcome` `.ca-approval__reason` `.ca-approval__summary` `.ca-chat-error` `.ca-chat-error__text` `.ca-citation` `.ca-feedback` `.ca-feedback__btn` `.ca-feedback__rate` `.ca-feedback__reasons` `.ca-reasoning` `.ca-reasoning__shimmer` `.ca-risk` `.ca-sources` `.ca-sources__body` `.ca-sources__host` `.ca-sources__item` `.ca-sources__list` `.ca-sources__n` `.ca-sources__text` `.ca-sources__title` `.ca-stream` `.ca-suggestion` `.ca-suggestions` `.ca-threads` `.ca-threads__actions` `.ca-threads__edit` `.ca-threads__group` `.ca-threads__input` `.ca-threads__list` `.ca-threads__none` `.ca-threads__row` `.ca-threads__spin` `.ca-toolcall--line` `.ca-toolcall` `.ca-toolcall--awaiting_approval` `.ca-toolcall--done` `.ca-toolcall--error` `.ca-toolcall--running` `.ca-toolcall__approval` `.ca-toolcall__error` `.ca-toolcall__head` `.ca-toolcall__icon` `.ca-toolcall__label` `.ca-toolcall__names` `.ca-toolcall__output` `.ca-toolcall__result` `.ca-toolcall__spin` `.ca-toolcall__state` `.ca-toolcall__time` `.ca-toolcall__still` `.ca-toolcall__tech` `.ca-toolcall__toggle` `.ca-tooltrace` `.ca-tooltrace__chevron` `.ca-tooltrace__current` `.ca-tooltrace__icon` `.ca-tooltrace__meta` `.ca-tooltrace__steps` `.ca-tooltrace__summary`
 
 `ToolCallCard` carries `[data-state="pending" | "running" | "awaiting_approval" | "done" | "error" | "cancelled"]` (`ToolTrace` too); `ApprovalCard` carries `[data-outcome="pending" | "approved" | "denied" | "partial"]`.
 
@@ -455,11 +455,39 @@ Tokens: `--ca-dropdown-min-width` (default `160px`).
 
 `.ca-price-tiers` `.ca-price-tiers__price` `.ca-price-tiers__range` `.ca-price-tiers__row` `.ca-price-tiers__unit`. `data-current` and `aria-current="true"` on the row of the current quantity.
 
+## AgentChat
+
+`.ca-agent-chat__bottom` `.ca-agent-chat__jump` `.ca-agent-chat__turn` `.ca-agent-chat` `.ca-agent-chat__column` `.ca-agent-chat__frame` `.ca-agent-chat__greeting` `.ca-agent-chat__header` `.ca-agent-chat__loading` `.ca-agent-chat__log` `.ca-agent-chat__main` `.ca-agent-chat__narrow` `.ca-agent-chat__note` `.ca-agent-chat__side` `.ca-agent-chat__title` `.ca-agent-chat__turn--fresh` `.ca-agent-chat__welcome`
+
+From `@codeatlasdev/ui/chat`. Variables: `--ca-chat-width` (reading column, 46rem), `--ca-agent-chat-side-width`.
+
+## AgentWindow
+
+`.ca-agent-launcher__failed` `.ca-agent-launcher` `.ca-agent-launcher__badge` `.ca-agent-window`
+
+The corner button (`--ca-agent-launcher-size`) and the class on its window.
+
+## AskAgent
+
+`.ca-ask-agent` `.ca-ask-agent-anchor`
+
+The element being asked about carries `[data-ca-asking]`.
+
+## ChatTrace
+
+`.ca-trace` `.ca-trace__agent` `.ca-trace__agent-name` `.ca-trace__chevron` `.ca-trace__icon` `.ca-trace__reasoning` `.ca-trace__spin` `.ca-trace__steps` `.ca-trace__summary` `.ca-trace__text`
+
+## ChatTurnView
+
+`.ca-turn__open` `.ca-turn__undo` `.ca-turn` `.ca-turn__actions` `.ca-turn__answer` `.ca-turn__bubble` `.ca-turn__edit` `.ca-turn__editor` `.ca-turn__field` `.ca-turn__files` `.ca-turn__image` `.ca-turn__note` `.ca-turn__question` `.ca-turn__remove` `.ca-turn__row` `.ca-turn__time` `.ca-turn__versions` `.ca-turn__wait`
+
+`--ca-chat-user-bg` is the background of the person's bubble.
+
 ## FloatingWindow
 
-`.ca-floating` `.ca-floating__body` `.ca-floating__header` `.ca-floating__preview` `.ca-floating__title`
+`.ca-floating__grab` `.ca-floating` `.ca-floating__body` `.ca-floating__header` `.ca-floating__preview` `.ca-floating__title`
 
-`.ca-floating` is the `<dialog>` (inside an `<aside>`), with `data-mode="window" | "expanded" | "minimized"`. `.ca-floating__preview` is the dock preview while dragging.
+`.ca-floating` is the `<dialog>` (inside an `<aside>`), with `data-mode="window" | "expanded" | "minimized" | "sheet"` and, pushing a side, `data-docked="left" | "right"` (the root then has `--ca-dock-left` / `--ca-dock-right`). `.ca-floating__preview` is the dock preview while dragging.
 
 ## FreeShippingBar
 

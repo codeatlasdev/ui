@@ -9,13 +9,14 @@
 	<span class="gx-card__num">{card.route ? "page" : `#${card.id}`}</span>
 	<h2 class="gx-card__title">{card.title}</h2>
 	{#if card.beta}<span class="gx-card__beta">beta</span>{/if}
-	<a class="gx-card__group" href={card.docs}>{card.route ? card.page : groupLabel(card.group)}</a>
+	<span class="gx-card__group">{card.route ? card.page : groupLabel(card.group)}</span>
 </div>
 <p class="gx-card__summary">{card.summary}</p>
 
 <style>
 	.gx-card__meta {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: baseline;
 		gap: var(--ca-space-2);
 		min-width: 0;
@@ -28,14 +29,13 @@
 		color: var(--ca-text-hint);
 	}
 	.gx-card__title {
-		flex: 0 1 auto;
-		min-width: 0;
+		/* A long title wraps beside the number: a cut one has no way to be read. */
+		flex: 1 1 0;
+		min-width: calc(var(--ca-space-unit) * 30);
 		margin: 0;
-		overflow: hidden;
+		overflow-wrap: anywhere;
 		font-size: var(--ca-font-size-body1);
 		font-weight: var(--ca-font-weight-semibold);
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 	.gx-card__beta {
 		flex: none;
@@ -44,25 +44,13 @@
 		color: var(--ca-text-secondary);
 	}
 	.gx-card__group {
-		/* Above the card's own link. */
-		position: relative;
 		flex: none;
 		margin-inline-start: auto;
 		font-size: var(--ca-font-size-caption);
 		color: var(--ca-text-secondary);
-		text-decoration: none;
-	}
-	.gx-card__group:hover {
-		color: var(--ca-brand-text);
-		text-decoration: underline;
 	}
 	.gx-card__summary {
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		-webkit-box-orient: vertical;
 		margin: 0;
-		overflow: hidden;
 		font-size: var(--ca-font-size-body2);
 		color: var(--ca-text-secondary);
 	}

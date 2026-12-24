@@ -3,6 +3,7 @@
   import { Check, LoaderCircle, Pencil, Plus, Trash2 } from '@lucide/svelte';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { aiChat } from '../../i18n/groups/aiChat.js';
+  import { chatExtra } from '../../i18n/groups/chatExtra.js';
   import { announce } from '../../utils/announce.js';
   import AlertDialog from '../AlertDialog/AlertDialog.svelte';
   import Button from '../Button/Button.svelte';
@@ -11,8 +12,8 @@
   import SearchField from '../SearchField/SearchField.svelte';
   import VirtualList from '../VirtualList/VirtualList.svelte';
   import type { ChatThread } from './chat.js';
-  import { type ThreadEntry, threadEntries } from './thread-entries.js';
-  const t = useMessages(aiChat);
+  import { type ThreadEntry, threadEntries, moveThreadFocus } from './thread-entries.js';
+  const t = useMessages(aiChat), extra = useMessages(chatExtra);
 
   /**
    * ChatThreadList: the conversations of a chat, grouped under Today, Yesterday and Earlier (keep the
@@ -89,6 +90,7 @@
   }
 
   function commit(th: ChatThread) {
+    if (editing !== th.id) return; // Enter or Escape already closed it: ignore the blur.
     const next = draft.trim();
     editing = null;
     if (next && next !== th.title) onrename?.(th.id, next);
@@ -99,21 +101,11 @@
     node.select();
   }
 
-  function keydown(e: KeyboardEvent) {
-    if (!list || (e.target as HTMLElement).closest('input, [role="search"]')) return;
-    const rowsEls = [...list.querySelectorAll<HTMLElement>('.ca-conversation:not(:disabled):not([aria-disabled="true"])')];
-    const at = rowsEls.indexOf(document.activeElement as HTMLElement);
-    if (at < 0) return;
-    const next = e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? rowsEls.length - 1 : null;
-    if (next === null) return;
-    rowsEls[Math.max(0, Math.min(rowsEls.length - 1, next))]?.focus();
-    e.preventDefault();
-  }
 </script>
 
 {#snippet entry(e: ThreadEntry)}
   {#if e.kind === 'group'}
-    <h3 class="ca-threads__group">{t().aiChat.threads[e.group]}</h3>
+    <h3 class="ca-threads__group">{e.group === 'week' ? extra().chatExtra.week : t().aiChat.threads[e.group]}</h3>
   {:else}
     {@const th = e.thread}
     <div class="ca-threads__row">
@@ -124,6 +116,7 @@
             aria-label={t().aiChat.threads.renameField}
             bind:value={draft}
             {@attach focusOnMount}
+            onblur={() => commit(th)}
             onkeydown={(ev) => {
               if (ev.key === 'Enter') commit(th);
               else if (ev.key === 'Escape') { ev.stopPropagation(); editing = null; }
@@ -167,9 +160,9 @@
     <SearchField label={t().aiChat.threads.search} onsearch={(q) => (query = q)} count={query ? rows : undefined} />
   {/if}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div bind:this={list} class="ca-threads__body" role="presentation" onkeydown={keydown}>
+  <div bind:this={list} class="ca-threads__body" role="presentation" onkeydown={(e) => list && moveThreadFocus(e, list)}>
     {#if entries.length === 0}
-      <p class="ca-threads__none">{t().aiChat.threads.none}</p>
+      <p class="ca-threads__none">{query ? extra().chatExtra.noMatch : t().aiChat.threads.none}</p>
     {:else if rows > virtualizeAbove}
       <VirtualList items={entries} getKey={(e) => e.key} label={label ?? t().aiChat.threads.label} {height} estimateSize={(e) => (e.kind === 'group' ? 32 : 56)}>
         {#snippet item(e)}{@render entry(e)}{/snippet}

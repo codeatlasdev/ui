@@ -39,7 +39,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 032 | Default | inputs/pin-input | PinInput |
 | 033 | States | inputs/pin-input | PinInput |
 | 034 | Cards | inputs/radio | RadioGroup |
-| 035 | Disabled | inputs/radio | RadioGroup |
+| 035 | Disabled | inputs/radio | RadioGroup, Stack |
 | 036 | Horizontal | inputs/radio | RadioGroup |
 | 037 | Vertical | inputs/radio | RadioGroup |
 | 038 | Default | inputs/segmented-control | SegmentedControl |

@@ -71,6 +71,12 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6]
+        # The four shards with the most room also take a quarter of the DOM layer each.
+        include:
+          - { shard: 2, dom: 1 }
+          - { shard: 3, dom: 2 }
+          - { shard: 4, dom: 3 }
+          - { shard: 6, dom: 4 }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -90,11 +96,11 @@ jobs:
       - if: matrix.shard == 1
         run: bun run test:unit
         working-directory: site
-      # The DOM layer (component tests on happy-dom, ~4 s with startup): its preload registers a global window, so it
-      # is a run of its own beside the unit shards, not part of them (#1354). The files that take seconds (the manifest
+      # The DOM layer (component tests on happy-dom; 23 s in one piece at 1,385 tests): its preload registers a global
+      # window, so it is a run of its own beside the unit shards, not part of them (#1354). The files that take seconds (the manifest
       # builds, the CLI spawns) are `*.slow.ts`, run by `validate` only (#1654), so no shard's `bun test` is over ~1 s here.
-      - if: matrix.shard == 3
-        run: bun run test --layer=dom
+      - if: matrix.dom
+        run: bun run test --layer=dom --shard=${{ matrix.dom }}/4
       # Server renders (`*.ssr.test.ts`, ~1 s): only the release gate ran them before #2156.
       - if: matrix.shard == 5
         run: bun run test --layer=ssr

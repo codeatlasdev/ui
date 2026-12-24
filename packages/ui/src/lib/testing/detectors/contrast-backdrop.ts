@@ -42,9 +42,17 @@ export function installBackdrop(): void {
 	};
 	const layer = (el: Element): Layer => {
 		const s = style(el);
+		let fill = paint(s.backgroundColor);
+		// The ground of a sliding pill is often its `::before`: it counts when it is as large as the box (only a positioned one can be).
+		const own = getComputedStyle(el, "::before");
+		const r = el.getBoundingClientRect();
+		if (parseFloat(own.width) * parseFloat(own.height) > r.width * r.height * 0.9) {
+			const p = paint(own.backgroundColor);
+			fill = p.map((v, i) => v + fill[i] * (1 - p[3]));
+		}
 		const filter = s.getPropertyValue("backdrop-filter");
 		return {
-			fill: paint(s.backgroundColor),
+			fill,
 			opacity: Number(s.opacity || 1),
 			picture: pictured(s.backgroundImage),
 			blur: !!filter && filter !== "none",

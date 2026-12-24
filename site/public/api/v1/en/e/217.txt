@@ -6,7 +6,7 @@ Spec:
 - `kpis` has 4 items: Monthly Revenue `$112k`, Active Users `24.8k`, Churn Rate `2.3%`, Avg Session `4m 12s`
 - Each item has `label`, `value`, `change`, `trend` and 9 `data` values
 - `<Sparkline data={k.data} trend={k.trend} height="32px" />`
-- `<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap="4">` with each KPI in `<Card>`
+- `<Grid class="kpis" gap="4">` with each KPI in `<Card>`
 - `up: k.trend === 'up'` and `down: k.trend === 'down'` colour the change text
 Tags: sparkline, kpi, card, trend, dashboard, grid
 Needs: @codeatlasdev/ui@5.2.0 + echarts
@@ -25,7 +25,8 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/sparklines#kpi-cards-with-tre
   ];
 </script>
 
-<Grid columns={{ base: 1, sm: 2, lg: 4 }} gap="4">
+<!-- Columns follow the room the grid has, not the window. -->
+<Grid class="kpis" gap="4">
   {#each kpis as k}
     <Card>
       <Stack gap="2">
@@ -41,6 +42,7 @@ Live demo: https://ui.codeatlas.com.br/docs/charts/sparklines#kpi-cards-with-tre
 </Grid>
 
 <style>
+  :global(.kpis) { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ca-space-unit) * 33)), 1fr)); }
   .meta { font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
   .value { font-size: var(--ca-font-size-h5); font-weight: var(--ca-font-weight-bold); color: var(--ca-text-primary); }
   .change { font-size: var(--ca-font-size-caption); }

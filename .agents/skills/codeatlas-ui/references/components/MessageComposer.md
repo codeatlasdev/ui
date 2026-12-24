@@ -22,7 +22,8 @@ The installed package outranks this file: `get_component("MessageComposer")` (MC
 | `disabled?` | `boolean` | `false` | Cannot send now. The field is read-only and the reason (when given) is shown and linked to it. |
 | `disabledReason?` | `string` |  | Visible text saying why (`disabled`), for example "You cannot write here". |
 | `streaming?` | `boolean` | `false` | A reply is being written by someone else (an assistant): the send button becomes a stop button. |
-| `onstop?` | `() => void` |  | The stop button was pressed. Needs `streaming`. |
+| `onstop?` | `() => void` |  |  |
+| `allowSendWhileStreaming?` | `boolean` | `false` | Keep `onsend` live while `streaming` (queue there): a filled field shows Send beside Stop. |
 | `triggers?` | `readonly ComposerTrigger[]` | `[]` | Autocomplete lists. |
 | `placeholder?` | `string` |  | Placeholder, and by default the accessible name. |
 | `label?` | `string` |  | Accessible name of the field. Default a localized "Message". |

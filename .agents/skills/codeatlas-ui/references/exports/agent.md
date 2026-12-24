@@ -38,7 +38,7 @@ function registerAgentTools(tools: readonly AgentTool[], options?: RegisterAgent
 | Type | Declaration | Notes |
 |---|---|---|
 | `AgentEnv` | `interface AgentEnv { document?: { modelContext?: unknown }; navigator?: { modelContext?: unknown }; }` | Where to look: `document` first, then `navigator`. Injected for tests and non-window hosts. |
-| `AgentTool` | `interface AgentTool { name: string; description?: string; inputSchema?: unknown; execute?: (input: never, client?: unknown) => unknown; annotations?: unknown; }` | The part of a WebMCP tool this module reads. Everything else on the object goes to the browser untouched. |
+| `AgentTool` | `interface AgentTool { name: string; description?: string; inputSchema?: unknown; execute?(input: never, client?: unknown): unknown; annotations?: unknown; }` | The part of a WebMCP tool this module reads. Everything else on the object goes to the browser untouched. |
 | `AgentToolsHandle` | `interface AgentToolsHandle { supported: boolean; registered: string[]; failed: { name: string; error: unknown }[]; unregister(): void; }` |  |
 | `ModelContextLike` | `interface ModelContextLike { registerTool(tool: never): unknown; unregisterTool(name: string): unknown; }` | The two methods the registry calls on `modelContext`. |
 | `RegisterAgentToolsOptions` | `interface RegisterAgentToolsOptions { signal?: AbortSignal; env?: AgentEnv; }` |  |
@@ -57,7 +57,7 @@ function registerAgentTools(tools: readonly AgentTool[], options?: RegisterAgent
 | `name` | `string` |  |
 | `description?` | `string` |  |
 | `inputSchema?` | `unknown` |  |
-| `execute?` | `(input: never, client?: unknown) => unknown` |  |
+| `execute?` | `(input: never, client?: unknown) => unknown` | Method syntax on purpose: a tool with a typed second argument (`defineChatTool`) is accepted too. |
 | `annotations?` | `unknown` |  |
 
 ### AgentToolsHandle

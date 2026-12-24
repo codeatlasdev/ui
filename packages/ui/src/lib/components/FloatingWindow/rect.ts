@@ -94,3 +94,17 @@ export function resizeRect(
 	}
 	return clampRect({ x, y, width, height }, viewport, min);
 }
+
+/** `rect` after an arrow key: 16px of movement, or of size with Shift. `null`: the key does nothing. */
+export function arrowRect(
+	key: { key: string; shiftKey: boolean },
+	rect: FloatingRect,
+	resizable: boolean
+): FloatingRect | null {
+	const dx = key.key === "ArrowLeft" ? -16 : key.key === "ArrowRight" ? 16 : 0;
+	const dy = key.key === "ArrowUp" ? -16 : key.key === "ArrowDown" ? 16 : 0;
+	if ((!dx && !dy) || (key.shiftKey && !resizable)) return null;
+	return key.shiftKey
+		? { ...rect, width: rect.width + dx, height: rect.height + dy }
+		: { ...rect, x: rect.x + dx, y: rect.y + dy };
+}

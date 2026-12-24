@@ -1,12 +1,9 @@
-import { beforeAll, describe, expect, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
+import { stubPopoverApi } from "../../../../tests/_helpers/dom-layer/popover.ts";
 import { checkA11y, render } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
 import Combobox from "./Combobox.svelte";
 
-beforeAll(() => {
-	const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-	proto.showPopover ??= () => {};
-	proto.hidePopover ??= () => {};
-});
+stubPopoverApi();
 
 const cities = [
 	{ value: "sp", label: "São Paulo" },
