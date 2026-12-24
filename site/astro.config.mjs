@@ -8,6 +8,7 @@ import { cpuCap } from "../scripts/lib/cpu-cap.ts";
 import { changelogPosts } from "./scripts/changelog-integration.ts";
 import { demosAhead } from "./scripts/demos-ahead.ts";
 import { fsAllow } from "./scripts/fs-allow.ts";
+import { islandPreload } from "./scripts/island-preload.ts";
 import { ogCards } from "./scripts/og-integration.ts";
 import { pageCheck } from "./scripts/page-check.ts";
 import { pageShots } from "./scripts/page-shots.ts";
@@ -33,6 +34,7 @@ export default defineConfig({
 		pageShots(),
 		ogCards(),
 		changelogPosts(),
+		islandPreload(),
 		pageCheck(),
 	],
 	markdown: {

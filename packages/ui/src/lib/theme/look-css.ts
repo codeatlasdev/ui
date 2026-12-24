@@ -79,8 +79,8 @@ const SOFT_LAYER = `${LAYERS}
 @media not (forced-colors: active) {
 @layer ca.look {
 @scope (:root:not([data-ca-look="off"]), [data-ca-look="on"]) to ([data-ca-look="off"]) {
-:is(.ca-btn--outlined, .ca-icon-btn--outlined):not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 12%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-fill)); border-color: transparent; }
-:is(.ca-btn--outlined, .ca-icon-btn--outlined):hover:not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 20%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-fill-hover)); }
+:is(.ca-btn--outlined, .ca-icon-btn--outlined, .ca-col-toggle__trigger, .ca-dt-toolbar__export, .ca-dt-pagination__btn):not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 12%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-fill)); border-color: transparent; }
+:is(.ca-btn--outlined, .ca-icon-btn--outlined, .ca-col-toggle__trigger, .ca-dt-toolbar__export, .ca-dt-pagination__btn):hover:not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 20%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-fill-hover)); }
 ${OPAQUE} ${QUIET}:is(.ca-btn--glass, .ca-icon-btn--glass):not(:disabled) { background: ${raised("var(--ca-surface-raised)", 26)}; border-color: var(--ca-soft-tone); box-shadow: ${LIFT}; }
 ${OPAQUE} ${QUIET}:is(.ca-btn--glass, .ca-icon-btn--glass):hover:not(:disabled) { background: ${raised("color-mix(in oklab, var(--ca-text-primary) 4%, var(--ca-surface-raised))", 33)}; }
 :is(.ca-btn--ghost, .ca-icon-btn--text):hover:not(:disabled) { background: color-mix(in oklab, color-mix(in oklab, var(--ca-brand-main) 8%, transparent) var(--ca-btn-secondary-brand, 0%), var(--ca-soft-tone)); }
@@ -88,6 +88,8 @@ ${OFF}:is(.ca-btn--filled, .ca-btn--destructive, .ca-icon-btn--filled) { backgro
 ${OFF}:is(.ca-btn--glass, .ca-btn--outlined, .ca-icon-btn--glass, .ca-icon-btn--outlined) { background: var(--ca-btn-disabled-bg, color-mix(in oklab, var(--ca-action-disabled-bg) 55%, transparent)); border-color: var(--ca-btn-disabled-border-color, transparent); box-shadow: none; }
 ${OPAQUE} .ca-surface[data-material="auto"]:is([data-elevation="1"], [data-elevation="2"]):not(:is([data-style="flat"] *)) { --ca-surface-shadow: inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 0.07)), 0 1px 2px oklch(0 0 0 / 0.07), 0 10px 28px -12px oklch(0 0 0 / 0.22); }
 :scope { --ca-sheet-shadow: inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 0.1)), 0 32px 80px -16px oklch(0 0 0 / 0.45); }
+.ca-dt-pagination__btn:disabled { border-color: transparent; }
+.ca-dt-toolbar__input, .ca-dt-toolbar__input:not(:placeholder-shown) { border-color: var(--ca-datatable-search-active-border, var(--ca-edge-boundary)); }
 [data-ca-field-ring] { --ca-edge-focus: color-mix(in oklab, var(--ca-text-primary) 70%, transparent); }
 .ca-date__segment:focus, .ca-date__segment[data-placeholder]:focus { background: var(--ca-soft-fill-hover); color: var(--ca-text-primary); box-shadow: inset 0 calc(var(--ca-border-width-focus) * -1) 0 var(--ca-text-primary); }
 .ca-seg { background: var(--ca-soft-tone); border-color: transparent; }

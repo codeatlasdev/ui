@@ -142,6 +142,9 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 				? agentReport(result) || "✓ pass"
 				: textReport(result)
 	);
+	// A pass says what it did not look at: a type error is `svelte-check`'s, and an agent stopped at the pass.
+	if (format === "text" && !args.types && !result.findings.length && !result.errors.length)
+		err("types not checked: add --types");
 	// An advisory finding, and a rule newer than the last minor without `--strict`, is listed and never fails the run.
 	const counted = result.findings.filter((f) => !getRule(f.rule)?.advisory);
 	const spared = args.strict ? 0 : counted.filter((f) => f.later || LATER_RULES.has(f.rule)).length;

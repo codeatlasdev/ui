@@ -46,3 +46,24 @@ describe("colorScheme commands inside an $effect", () => {
 		});
 	}
 });
+
+// #2861: a filled button faded from one scheme to the other behind the page, and looked disabled halfway.
+describe("turning the scheme", () => {
+	const html = document.documentElement;
+	const frame = () => new Promise(requestAnimationFrame);
+
+	it("holds every transition until the new colours are painted, and only then", async () => {
+		colorScheme.setPreference("light");
+		await frame();
+		await frame();
+		colorScheme.setPreset("ocean");
+		expect(html.classList.contains("ca-init")).toBe(false);
+		colorScheme.setPreference("dark");
+		expect(html.classList.contains("ca-init")).toBe(true);
+		await frame();
+		await frame();
+		expect(html.classList.contains("ca-init")).toBe(false);
+		colorScheme.setPreference("light");
+		colorScheme.setPreset("amber");
+	});
+});

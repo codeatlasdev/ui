@@ -1,6 +1,5 @@
 // ─── Color scheme store (Svelte 5 runes) ─────────────────────────────────────
-// Persists to localStorage. Applies .dark class + data-preset + data-style to <html>.
-// Storage keys and validation must stay in sync with theme-script.ts.
+// Kept in localStorage and written to <html>; keys and validation stay in sync with theme-script.ts.
 
 import type { ThemeRuntime } from "../integrations/head/theme-script.js";
 import { type ColorScheme, SCHEMES, STYLES, type SurfaceStyle } from "../theme/define.js";
@@ -9,6 +8,7 @@ import type { PresetId } from "../tokens/presets.js";
 import { scheduleChromeSync, startChromeSync } from "./chrome-sync.js";
 import { command } from "./command.js";
 import { setRuntimeTokens } from "./runtime-tokens.js";
+import { writeScheme } from "./scheme-class.js";
 import { themeDefaults } from "./theme-defaults.js";
 import { readStorage, writeStorage } from "./theme-storage.js";
 
@@ -27,7 +27,7 @@ function resolveScheme(pref: ColorScheme): "light" | "dark" {
 function applyToDOM(resolved: "light" | "dark", preset: PresetId, style: SurfaceStyle): void {
 	if (!hasDOM) return;
 	const html = document.documentElement;
-	html.classList.toggle("dark", resolved === "dark");
+	writeScheme(resolved === "dark");
 	html.setAttribute("data-preset", preset);
 	html.setAttribute("data-style", style);
 	writeThemeColor(runtime()?.colors[preset]?.[resolved === "dark" ? 1 : 0], resolved === "dark");
