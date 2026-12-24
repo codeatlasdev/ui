@@ -33,7 +33,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 026 | Min, max, negative, error and disabled | inputs/money-input | MoneyInput |
 | 027 | Currency and locale | inputs/money-input | MoneyInput |
 | 028 | Default | inputs/money-input | MoneyInput |
-| 029 | Helpers | inputs/money-input |  |
+| 029 | Helpers | inputs/money-input | Card, Stack, TextField |
 | 030 | Basic | inputs/number-field | NumberField, Stack |
 | 031 | States | inputs/number-field | NumberField, Stack |
 | 032 | Default | inputs/pin-input | PinInput |
@@ -79,16 +79,16 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 072 | Stat cards | surfaces/card | Card |
 | 073 | Default (closed) | surfaces/collapsible | Collapsible, Stack |
 | 074 | Open by default | surfaces/collapsible | Collapsible |
-| 075 | Refraction layer | surfaces/liquid-glass | LiquidGlass |
+| 075 | Refraction layer | surfaces/liquid-glass | LiquidGlass, Sparkline |
 | 076 | Elevation | surfaces/surface | Surface |
 | 077 | Interactive | surfaces/surface | Surface |
 | 078 | Materials | surfaces/surface | Surface |
 | 079 | Tone and variant | surfaces/surface | Surface |
 | 080 | Async onconfirm | feedback/alert-dialog | AlertDialog, Button |
-| 081 | Basic and destructive | feedback/alert-dialog | AlertDialog, Button, Card, Flex |
+| 081 | Basic and destructive | feedback/alert-dialog | AlertDialog, Button, Card, Flex, Stack |
 | 082 | Controlled pending | feedback/alert-dialog | AlertDialog, Button |
 | 083 | Chromeless | feedback/dialog | Dialog, Button |
-| 084 | Confirmation | feedback/dialog | Dialog, Button, Card |
+| 084 | Confirmation | feedback/dialog | Dialog, Button, Card, Stack |
 | 085 | Form | feedback/dialog | Dialog, Button, TextField, Select, Stack |
 | 086 | Info | feedback/dialog | Dialog, Button |
 | 087 | Split | feedback/dialog | Dialog, Button, TextField, Stack |
@@ -96,17 +96,17 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 089 | Right (default) | feedback/drawer | Drawer, Button, Switch, Stack, FilterGroup, Card, UserCell |
 | 090 | Left and bottom | feedback/drawer | Drawer, Button, Stack |
 | 091 | Open from a button | feedback/lightbox | Lightbox |
-| 092 | Animated | feedback/progress | Progress, Button |
+| 092 | Animated | feedback/progress | Button, Card, Progress, Stack |
 | 093 | Determinate | feedback/progress | Progress |
-| 094 | Indeterminate | feedback/progress | Progress |
+| 094 | Indeterminate | feedback/progress | Card, Progress, Stack |
 | 095 | Footer and swipeToDismiss | feedback/sheet | Sheet, Button, Stack |
 | 096 | Swipe to dismiss | feedback/sheet | Sheet, Button, Stack, Card |
-| 097 | Card layout | feedback/skeleton | Skeleton, Card, Stack, Flex |
+| 097 | Card layout | feedback/skeleton | Card, Flex, Skeleton, Stack |
 | 098 | Image placeholder | feedback/skeleton | Skeleton, Card, Stack |
 | 099 | Text lines | feedback/skeleton | Skeleton, Card, Stack |
 | 100 | In a button | feedback/spinner | Button |
 | 101 | Section loader | feedback/spinner | Spinner, Card, Stack |
-| 102 | Sizes | feedback/spinner | Spinner, Flex |
+| 102 | Sizes | feedback/spinner | Button, Card, Spinner, Stack |
 | 103 | Variants and duration | feedback/toast | Button, Toaster |
 | 104 | Closable | display/alert | Alert |
 | 105 | Severities | display/alert | Alert |
@@ -119,7 +119,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 112 | Colors | display/badge | Badge, IconButton, Flex |
 | 113 | Dot and counts | display/badge | Badge, IconButton, Flex |
 | 114 | On avatars | display/badge | Badge, Avatar, Flex |
-| 115 | Basic | display/chip | Chip |
+| 115 | Basic | display/chip | Card, Chip, Flex, Stack |
 | 116 | Deletable | display/chip | Chip |
 | 117 | With icons | display/chip | Chip |
 | 118 | Selectable | display/chip | Chip |
@@ -135,7 +135,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 128 | srcset and sizes | display/image | Image |
 | 129 | Shortcuts in text | display/kbd | Kbd |
 | 130 | Streaming rows | display/live-list | LiveList, Button, Chip |
-| 131 | Controlled | display/notification-bell | NotificationBell |
+| 131 | Controlled | display/notification-bell | Card, Flex, NotificationBell |
 | 132 | Default | display/notification-bell | NotificationBell, Flex |
 | 133 | Basic | display/pagination | Pagination |
 | 134 | Few items | display/pagination | Pagination |
@@ -149,7 +149,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 142 | Text trigger | display/tooltip | Tooltip |
 | 143 | Custom delay | display/tooltip | Tooltip, Button |
 | 144 | On icon buttons | display/tooltip | Tooltip, IconButton |
-| 145 | All sides | display/tooltip | Tooltip, Button |
+| 145 | All sides | display/tooltip | Button, Card, Tooltip |
 | 146 | autofocus | navigation/actions | Button |
 | 147 | clickOutside | navigation/actions |  |
 | 148 | clipboard | navigation/actions |  |
@@ -220,7 +220,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 213 | Basic scatter | charts/scatter | Card, ScatterChart |
 | 214 | Bubble chart | charts/scatter | Card, ScatterChart |
 | 215 | Clustered by tier | charts/scatter | Card, ScatterChart |
-| 216 | Bar sparklines | charts/sparklines | Flex, Stack, Sparkline |
+| 216 | Bar sparklines | charts/sparklines | Card, Flex, Stack, Sparkline |
 | 217 | KPI cards with trend lines | charts/sparklines | Card, Grid, Stack, Flex, Sparkline |
 | 218 | Live streaming micro charts | charts/sparklines | Card, Grid, Stack, Flex, Sparkline |
 | 219 | Table row sparklines | charts/sparklines | Card, Sparkline |
@@ -364,9 +364,9 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 942 | File menu | navigation/context-menu | ContextMenu, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubTrigger |
 | 943 | One menu per row | navigation/context-menu | ContextMenu, DropdownMenuItem, DropdownMenuLabel |
 | 944 | Editor menu bar | navigation/menubar | DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubTrigger, Menubar, MenubarMenu |
-| 945 | Bar open state | navigation/menubar | DropdownMenuItem, Menubar, MenubarMenu |
-| 946 | Marketing header | navigation/navigation-menu | NavigationMenu, NavigationMenuItem, NavigationMenuLink |
-| 947 | Delays and alignment | navigation/navigation-menu | NavigationMenu, NavigationMenuItem, NavigationMenuLink |
+| 945 | Bar open state | navigation/menubar | Card, DropdownMenuItem, Menubar, MenubarMenu |
+| 946 | Marketing header | navigation/navigation-menu | Card, NavigationMenu, NavigationMenuItem, NavigationMenuLink |
+| 947 | Delays and alignment | navigation/navigation-menu | Card, NavigationMenu, NavigationMenuItem, NavigationMenuLink |
 | 960 | ratio and fit | display/image | Image |
 | 961 | Embed | display/aspect-ratio | AspectRatio |
 | 962 | Two panels | layout/resizable-panels | ResizableHandle, ResizablePanel, ResizablePanels |
@@ -439,7 +439,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5050 | All ten scenes | layout/empty-state | EmptyScene |
 | 5051 | Sizes | layout/empty-state | Button, Card, EmptyState |
 | 5052 | Steps by browser and system | feedback/install-prompt | InstallGuide |
-| 5053 | Journey | display/canvas | Background, Canvas, CanvasPanel, Controls, Minimap |
+| 5053 | Journey | display/canvas | Background, Canvas, CanvasPanel, Controls |
 | 5054 | Launch board | display/whiteboard | Whiteboard |
 | 5055 | One full queue, four empty | layout/collection-group | Card, CollectionGroup |
 | 5056 | Rows, nothing, failure | feedback/boundary | Boundary, Button, EmptyState, Flex, Stack |
@@ -467,7 +467,7 @@ Every demo has a stable number. Fetch one with `get_demo` (MCP) or https://ui.co
 | 5078 | Find in messages | display/find-bar | Button, FindBar, VirtualList |
 | 5079 | Dictate a message | inputs/dictation-button | DictationButton, MessageComposer |
 | 5080 | Upload, reorder and cover | inputs/file-upload | FileUpload |
-| 5081 | Today | layout/summary-line | SummaryLine |
+| 5081 | Today | layout/summary-line | Card, Stack, SummaryLine |
 | 5082 | Orders list | display/data-table | Badge, Button, Drawer, PropertyList, PropertyRow, DataTable, DataTableFacetedFilter |
 | 5083 | Editable shape | display/spreadsheet-grid | SpreadsheetGrid |
 | 5084 | Matrix of states | charts/heatmap | MatrixGrid |
