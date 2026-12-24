@@ -67,8 +67,8 @@
   }
   .rip__grid {
     display: grid;
-    grid-template-columns: repeat(var(--cols), 1fr);
-    gap: var(--ca-space-3);
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: min(var(--ca-space-3), 2.5%);
     justify-items: center;
   }
   .rip__dot {

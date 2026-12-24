@@ -81,7 +81,7 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#text-scramble
 </MotionStage>
 
 <style>
-  .scramble { display: grid; gap: var(--ca-space-3); justify-items: start; }
+  .scramble { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-3); justify-items: start; }
   .scramble__btn {
     all: unset;
     cursor: pointer;
@@ -93,9 +93,12 @@ Live demo: https://ui.codeatlas.com.br/docs/motion/text#text-scramble
     font-size: var(--ca-font-size-lg);
     font-weight: var(--ca-font-weight-semibold);
     letter-spacing: 0.04em;
-    white-space: pre;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .scramble__btn:focus-visible { outline: var(--ca-border-width-focus) solid var(--ca-focus-ring); outline-offset: var(--ca-focus-ring-offset); }
-  .scramble__text { display: inline-block; min-inline-size: 23ch; }
+  .scramble__text { display: inline-block; min-inline-size: min(100%, 23ch); }
   .scramble__hint { margin: 0; font-size: var(--ca-font-size-body2); color: var(--ca-text-secondary); }
 </style>

@@ -26,7 +26,7 @@
 <p class="queues__open" aria-live="polite">{opened ? `Opened: ${opened}` : 'Choose a queue in the line.'}</p>
 
 <style>
-  .queues { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--ca-space-3); }
+  .queues { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--ca-space-3); }
   .queues__people { margin: 0; padding-inline-start: var(--ca-space-4); }
   .queues__open { margin: var(--ca-space-3) 0 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); }
 </style>

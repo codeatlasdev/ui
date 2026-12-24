@@ -27,6 +27,6 @@ Variables with a default (set by name on the element or an ancestor; `set on` on
 - `--ca-toolbar-gap`: `var(--ca-space-2)`, gap of `.ca-toolbar`
 - `--ca-toolbar-ring`: `calc(var(--ca-border-width-focus) + var(--ca-focus-ring-offset))`, set on `.ca-toolbar[data-overflow='scroll']`
 
-Data attributes: `data-measuring`, `data-overflow` (`menu` `scroll`), `data-overflowed`, `data-shown`
+Data attributes: `data-measured`, `data-measuring`, `data-overflow` (`menu` `scroll`), `data-overflowed`, `data-shown`
 
 Tokens: `--ca-toolbar-gap`

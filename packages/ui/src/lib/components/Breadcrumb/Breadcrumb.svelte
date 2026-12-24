@@ -49,6 +49,7 @@
 @layer ca.components {
   	.ca-breadcrumb__list {
   		display: flex;
+  		flex-wrap: wrap;
   		align-items: center;
   		gap: var(--ca-space-1);
   		list-style: none;
@@ -104,6 +105,7 @@
   	}
 
   	.ca-breadcrumb__current {
+  		overflow-wrap: anywhere;
   		color: var(--ca-text-primary);
   	}
 }

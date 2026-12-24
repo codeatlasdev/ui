@@ -95,7 +95,7 @@ export function chartTable(
 	const series = all.filter((s) => !s.silent);
 	const title = axis.axisPointer?.label?.formatter;
 	return {
-		head: [name, ...series.map((s) => s.name)],
+		head: [name, ...series.map((s) => s.name || words.value)],
 		total: axis.data.length,
 		rows: axis.data
 			.slice(0, CAP)

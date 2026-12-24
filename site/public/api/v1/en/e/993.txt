@@ -106,7 +106,7 @@ Live demo: https://ui.codeatlas.com.br/docs/concepts/viewport#viewport-simulator
 </div>
 
 <style>
-  .sim { display: grid; gap: var(--ca-space-4); width: 100%; padding: var(--ca-space-4); }
+  .sim { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-4); width: 100%; padding: var(--ca-space-4); }
   .sim__controls { display: grid; gap: var(--ca-space-3); }
   .sim__slider { display: grid; gap: var(--ca-space-1); font-size: var(--ca-font-size-body2); }
   .sim__stage { display: flex; flex-wrap: wrap; gap: var(--ca-space-5); align-items: flex-start; }
@@ -133,7 +133,7 @@ Live demo: https://ui.codeatlas.com.br/docs/concepts/viewport#viewport-simulator
     font-size: var(--ca-font-size-caption);
   }
   .sim__table { border-collapse: collapse; font-size: var(--ca-font-size-body2); }
-  .sim__table th, .sim__table td { padding: var(--ca-space-1) var(--ca-space-3); text-align: start; }
+  .sim__table th, .sim__table td { padding: var(--ca-space-1) var(--ca-space-3); text-align: start; overflow-wrap: anywhere; }
   .sim__table tbody tr { border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle); }
   .sim__note { margin: 0; font-size: var(--ca-font-size-caption); color: var(--ca-text-secondary); }
 </style>

@@ -73,7 +73,7 @@
   .fi__total { margin: 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); font-variant-numeric: tabular-nums; }
   .fi__list { display: grid; gap: var(--ca-space-2); margin: 0; padding: 0; list-style: none; min-block-size: 15.5rem; align-content: start; }
   .fi__row {
-    display: grid; grid-template-columns: 1fr auto auto; gap: var(--ca-space-3); align-items: center;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--ca-space-3); align-items: center;
     padding: var(--ca-space-2) var(--ca-space-3);
     background: var(--ca-surface-raised); border: var(--ca-border-width) solid var(--ca-outline-subtle); border-radius: var(--ca-radius-md);
   }
