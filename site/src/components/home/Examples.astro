@@ -12,7 +12,7 @@ interface Props {
 }
 const { examples, pages } = Astro.props;
 ---
-<section class="more" aria-labelledby="more-h">
+<section class="more lit" aria-labelledby="more-h">
 	<div class="more__head">
 		<h2 id="more-h">Very different products. The same components.</h2>
 		<p>Each example is a whole product with its own look. Open one, use it, and copy the code.</p>
@@ -20,14 +20,14 @@ const { examples, pages } = Astro.props;
 	</div>
 	{examples.map((e) => (
 		<a class="more__item" href={e.route} style={`--product:${e.color}`}>
-			<span class="more__stage product-tint"><World id={e.id} sizes="(min-width: 900px) 660px, 94vw" /><span class="more__shot more__shot--desk"><PageThumb route={e.route} /></span><span class="more__shot more__shot--phone"><PageThumb route={e.route} size="phone" /></span></span>
+			<span class="more__stage product-tint"><World id={e.id} sizes="(min-width: 900px) 660px, 94vw" /><span class="more__shot more__shot--desk site-rise"><PageThumb route={e.route} /></span><span class="more__shot more__shot--phone site-rise"><PageThumb route={e.route} size="phone" /></span></span>
 			<span class="more__name"><b>{e.name}</b> {e.what}</span>
 		</a>
 	))}
 </section>
 
 <style>
-	.more { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-10); }
+	.more { --site-light: var(--ca-semantic-warning); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-10); overflow-wrap: anywhere; }
 	h2 { margin: 0; font-size: var(--ca-font-size-h1); line-height: var(--ca-line-height-tight); text-wrap: balance; }
 	p { max-inline-size: var(--ca-measure); margin: var(--ca-space-5) 0; color: var(--ca-text-secondary); font-size: var(--ca-font-size-lg); text-wrap: pretty; }
 	.more__all { display: inline-flex; align-items: center; gap: var(--ca-space-2); min-block-size: var(--ca-touch-target); color: var(--ca-text-primary); font-weight: var(--ca-font-weight-medium); text-underline-offset: var(--ca-space-1); }

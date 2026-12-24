@@ -9,8 +9,9 @@
 </script>
 
 <section class="start" aria-labelledby="start-h">
+	<!-- The three products come up one after the other as the box is scrolled to. -->
 	<div class="start__shots">
-		{#each SHOWN as route (route)}<div class="start__shot"><PageThumb {route} /></div>{/each}
+		{#each SHOWN as route (route)}<div class="start__shot site-rise"><PageThumb {route} /></div>{/each}
 	</div>
 	<div class="start__say">
 	<h2 id="start-h">Start in the project you have.</h2>
@@ -34,7 +35,7 @@
 		position: relative;
 		overflow: clip;
 		border-radius: calc(var(--ca-radius-xl) * 1.5);
-		background: var(--ca-surface-sunken);
+		background: linear-gradient(165deg, color-mix(in oklab, var(--ca-brand-main) 16%, var(--ca-surface-sunken)), var(--ca-surface-sunken) 70%);
 		color: var(--ca-text-primary);
 	}
 	/* Three products leave the edge of the box, one behind the other. */

@@ -16,8 +16,10 @@ const fmt = (iso: string) =>
 		? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
 		: "";
 const top = r.highlights.slice(0, 3);
+// Each release has a light of its own, so a list of them is told apart at a glance.
+const light = ["brand", "info", "success", "warning"][(Number(major) + Number(minor)) % 4];
 ---
-<article class:list={["rc", { "rc--feat": featured }]} data-version={r.version}>
+<article class:list={["rc", `rc--${light}`, { "rc--feat": featured }]} data-version={r.version}>
 	<div class="rc__hero" aria-hidden="true"><span>{major}<i>.</i>{minor}</span></div>
 	<div class="rc__body">
 		<p class="rc__meta eyebrow">
@@ -62,8 +64,12 @@ const top = r.highlights.slice(0, 3);
 		text-underline-offset: var(--ca-space-1);
 	}
 	/* The number is the picture, cropped by the box. */
+	.rc--brand { --rc-light: var(--ca-brand-main); }
+	.rc--info { --rc-light: var(--ca-semantic-info); }
+	.rc--success { --rc-light: var(--ca-semantic-success); }
+	.rc--warning { --rc-light: var(--ca-semantic-warning); }
 	.rc__hero {
-		--rc-tint: color-mix(in oklab, var(--ca-brand-main) 14%, var(--ca-surface-sunken));
+		--rc-tint: color-mix(in oklab, var(--rc-light) 24%, var(--ca-surface-sunken));
 		container-type: inline-size;
 		display: grid;
 		place-items: center;
@@ -79,7 +85,7 @@ const top = r.highlights.slice(0, 3);
 		letter-spacing: -0.07em;
 	}
 	.rc__hero i {
-		color: var(--ca-brand-main);
+		color: var(--rc-light);
 		font-style: normal;
 	}
 	.rc__body {

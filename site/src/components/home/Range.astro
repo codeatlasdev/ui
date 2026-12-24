@@ -17,7 +17,7 @@ const PARTS = [
 	{ name: "App layouts", says: "Side bar, tab bar and panes, on any screen", docs: "layout/app-shell", route: "/templates/app/dashboard/", at: "0% 0%" },
 ];
 ---
-<section class="range" aria-labelledby="range-h">
+<section class="range lit" aria-labelledby="range-h">
 	<div class="range__head">
 		<h2 id="range-h">{components} components. One package, no Tailwind to set up.</h2>
 		<p><a href="/docs/getting-started/compare/">How it compares with shadcn-svelte, Skeleton and others</a></p>
@@ -36,12 +36,12 @@ const PARTS = [
 </section>
 
 <style>
-	.range { display: grid; gap: var(--ca-space-10); }
+	.range { --site-light: var(--ca-semantic-info); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ca-space-10); overflow-wrap: anywhere; }
 	.range__head { display: grid; gap: var(--ca-space-4) var(--ca-space-16); align-items: end; }
 	h2 { margin: 0; font-size: var(--ca-font-size-h1); line-height: var(--ca-line-height-tight); text-wrap: balance; }
 	p { margin: 0; font-size: var(--ca-font-size-lg); }
 	p a { display: inline-flex; align-items: center; min-block-size: var(--ca-touch-target); color: var(--ca-text-secondary); text-underline-offset: var(--ca-space-1); }
-	ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ca-space-8) var(--ca-space-5); margin: 0; padding: 0; list-style: none; }
+	ul { --range-min: max(7.5rem, 40%); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--range-min)), 1fr)); gap: var(--ca-space-8) var(--ca-space-5); margin: 0; padding: 0; list-style: none; }
 	li a { display: grid; gap: var(--ca-space-1); color: var(--ca-text-secondary); font-size: var(--ca-font-size-body2); text-decoration: none; }
 	.range__shot { display: block; overflow: clip; aspect-ratio: 8 / 5; margin-block-end: var(--ca-space-2); border-radius: var(--ca-radius-xl); box-shadow: var(--ca-shadow-sm); transition: box-shadow var(--ca-paint-fast) var(--ca-ease-standard); }
 	.range__shot > span { --shot-zoom: 1.9; display: block; block-size: 100%; scale: var(--shot-zoom); transform-origin: var(--shot-at); }
