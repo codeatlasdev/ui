@@ -281,7 +281,7 @@ The other seven are the chat and the two pages above: `AgentChat`, `AgentWindow`
 
 One line in one page, `import { CopyButton } from "@codeatlasdev/ui"` with `client:load`, sent the whole library to the browser. To every page of the site, the 404 included. `caUI()` now sends the file of that component.
 
-<Bench title="JavaScript a page sends for one CopyButton" unit="KB" rows={[{ label: "5.2.0", value: 407, note: "the whole library" }, { label: "The component and what it needs", value: 26, good: true }]} conditions="Compressed with gzip, the files a page imports at load, Astro 7.5.3 (#2771). The second value is a page with one small component in an island of its own, which is what an island from the package root now matches." />
+<Bench title="JavaScript a page sends for one CopyButton" unit="KB" rows={[{ label: "5.2.0", value: 407, note: "the whole library" }, { label: "5.3.1", value: 29, note: "the component and what it needs", good: true }]} conditions="The same page built with each version from npm, Astro 7.5.3: every script it imports at load, compressed with gzip (#2771)." />
 
 Nothing changes in your code. If your Astro site also carries styles it does not use, `caUI(theme, { styles: "used" })` links only those of the components a page imports.
 
