@@ -13,7 +13,7 @@ One line before any edit: what the visitor is there to do on **this** page.
 | read | learn or look something up | the title and the text; no hero | `DocsShell`, `.ca-prose`, `TableOfContents` |
 | showcase | experience the work | the work, large | the gallery stage, `Screen` |
 
-Operate and read surfaces keep the kit and its layouts. A read surface needs only the copy and honesty rules, which hold everywhere. An **operate** surface looks generated in its own way:
+Operate and read surfaces keep the kit's components. That is the start, not the finish: an operate screen still needs one thing that makes it this product's ([design](./design.md)). A read surface needs only the copy and honesty rules, which hold everywhere. An **operate** surface looks generated in its own way:
 
 | Tell | Instead |
 |---|---|

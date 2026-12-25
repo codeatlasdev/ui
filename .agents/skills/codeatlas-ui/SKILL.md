@@ -14,7 +14,8 @@ Svelte 5 components that are prop-driven and compose like Lego. You build a scre
 
    | You are asked to | Read |
    |---|---|
-   | Build a screen, a page or a flow from a brief | [build-screen](./playbooks/build-screen.md) |
+   | Build a screen, a page or a flow from a brief | [design](./playbooks/design.md) for what it is, then [build-screen](./playbooks/build-screen.md) |
+   | Make it beautiful, alive or memorable, redesign it, or judge a screenshot | [design](./playbooks/design.md), with the [defect signatures](./references/signatures.md) and the [moves](./references/moves.md) |
    | Review a screen, or refine it from findings | [critique](./playbooks/critique.md) |
    | Make a working screen look finished | [polish](./playbooks/polish.md) |
    | Decide which states a screen has (empty, error, loading, long data) | [states](./playbooks/states.md) |
@@ -25,7 +26,7 @@ Svelte 5 components that are prop-driven and compose like Lego. You build a scre
    2. The app's own type check is clean: `svelte-check` (`bun run check` in a SvelteKit app).
    3. `check_svelte` (MCP; CLI `codeatlas-ui check`) is clean: no unknown component, prop or snippet. It does not compile, so it never replaces step 2.
    4. `audit_screen` (MCP; CLI `codeatlas-ui audit`) is clean, or every finding is answered: fixed, or kept with its rule id and a reason under **Left open**.
-   5. At most 3 rounds of check, fix, check again. Keep a revision only when it has fewer findings and none new; otherwise revert it. After round 3 report what is left.
+   5. At most 3 rounds of check, fix, check again. A fix is kept only when it has fewer findings and none new; otherwise revert it. A new composition from [design](./playbooks/design.md) is compared as a picture with the best version so far, then has to be as clean as it was. After round 3 report what is left.
    6. The closing summary has the fixed shape **Made / Decisions / Checked / Left open** ([build-screen](./playbooks/build-screen.md)).
 
    A project without those tools (an older package, no MCP): run `svelte-check` and `codeatlas-ui lint`, open the screen at 360 and 1280 px in light and dark, and write under **Left open** that `audit_screen` did not run.
@@ -89,14 +90,14 @@ Names come from the manifest. Props, defaults and parts of each are in its file;
 | "I know this prop." | A name that compiles by luck is not a contract. `get_component` before you write it, `check_svelte` after. |
 | "The empty state can wait." | A collection with no empty state fails `empty-state-present`. Load data through `Boundary`: it requires the empty and the error state. |
 | "It passes every check, so it is done." | A gray screen passes too. Three answers make it this app's screen: a colour per kind, the one thing it has that a table does not, how it looks with 0, 2 and 40 items ([build-screen](./playbooks/build-screen.md) step 4). |
-| "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768, 1280 and 1920, light and dark: read its findings, not your own eye. |
+| "It looks fine in Chromium at 1280." | Defects of generated pages show across widths. `audit_screen` renders 320, 360, 390, 768, 1280 and 1920, light and dark: for measures (cut, overlap, contrast, size), trust its findings over your eye. For what dominates, what is missing and what could be any product, open the picture ([design](./playbooks/design.md) step 5). |
 | "A little padding, one hex, a 20px icon box is harmless." | Rule 2: every value is a token. A literal fails `literal-color`, `literal-size` or `layout-css`. |
 | "`confirm()` is quicker." | `AlertDialog`, or `destructive` with `confirm` on a `Screen` action. |
 | "`100vh`, a `setTimeout` focus, a 44 px override." | `var(--ca-vh)`; `primeKeyboard()` then `{@attach autofocus()}`; nothing, the 44 px is global under `(pointer: coarse)` ([mobile-theme-seo.md](./references/mobile-theme-seo.md)). |
 | "The test data fits on one line." | It never does. Walk 40 rows, a 45-character name, `R$ 1.234.567,89`, empty and error ([states](./playbooks/states.md)). |
 | "The id is a fine title." | `entity.title` is the human name; the id goes in `entity.id` (rule `raw-text`). |
 | "That finding is wrong, I skip it." | Answer it: fix it, or keep it with the rule id and the reason under **Left open**. Silence is not an answer. |
-| "One more round will fix it." | Stop at 3. A revision with more findings than the last is reverted, not patched. |
+| "One more round will fix it." | Stop at 3 rounds of fixes. A fix with more findings than the last is reverted, not patched. If the main thing of the screen does not work, more fixes will not help: change direction. |
 | "I draw a look-alike so it matches the reference." | Use the library piece and change its props and the theme. A look-alike drifts and fails the checks the real one passes. |
 | "`material="glass"` makes it look finished." | The default style is the finished look; glass is an opt-in `defaultStyle` ([glass.md](./references/glass.md)). |
 

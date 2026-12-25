@@ -63,6 +63,8 @@ Declare the screen by what it is; the width, the header, where the actions go an
 
 ## 4. Give it life
 
+The direction comes from [design](./design.md) steps 1 to 3. This step finds the library pieces for it.
+
 A screen can pass every check and still be gray boxes with text. Answer these three in your reply, with the piece that draws each answer, before you write markup:
 
 1. **What are the kinds here, and which colour is each?** Modules, channels, roles, document types. One list for the whole app, in one file, and every screen reads it:
@@ -127,7 +129,7 @@ A finding the user wants as it is gets `data-ca-audit-ignore="<rule>: <reason>"`
 For each finding, in order of severity (`error` before `warn`):
 
 1. Find the rule: [rules.md](../references/rules.md) (Check, Why, Fix) or the row in [incorrect-correct.md](../references/incorrect-correct.md).
-2. Apply the fix it names, to the element it names. No new layout, no new sections, no restyling of what passed.
+2. Apply the fix it names, to the element it names. No new layout, no new sections, no restyling of what passed: this step is for findings. A change of composition is a separate decision, made in [design](./design.md).
 3. Run `check_svelte` and `audit_screen` again.
 
 Keep the revision only if it has **fewer findings and none new**; otherwise revert it and try the fix again another way. At most 3 rounds. A finding you will not fix stays visible: its rule id and the reason go under **Left open**. A rule that does not apply to this screen is answered the same way, with its scope (`applies:` line in [rules.md](../references/rules.md)).

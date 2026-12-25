@@ -193,9 +193,9 @@ describe("codeatlas-ui router", () => {
 			expect(doc, word).toContain(word);
 	});
 
-	it("links the five playbooks", () => {
+	it("links the six playbooks", () => {
 		const links = relativeLinks(doc);
-		for (const p of ["build-screen", "critique", "polish", "states", "originality"])
+		for (const p of ["design", "build-screen", "critique", "polish", "states", "originality"])
 			expect(links, p).toContain(`./playbooks/${p}.md`);
 	});
 
@@ -239,6 +239,16 @@ describe("codeatlas-ui references/tokens.md (#1710)", () => {
 		const router = readFileSync(join(SKILLS, "codeatlas-ui/SKILL.md"), "utf8");
 		expect(router.match(/\*\*Every value is a token\*\*/g)).toHaveLength(1);
 		expect(router).toContain("./references/tokens.md");
+	});
+});
+
+describe("codeatlas-ui references/moves.md (#3007)", () => {
+	it("names only components the package exports", () => {
+		const doc = readFileSync(join(SKILLS, "codeatlas-ui/references/moves.md"), "utf8");
+		const exportsList = readFileSync(join(SKILLS, "codeatlas-ui/references/components.md"), "utf8");
+		const named = [...doc.matchAll(/`([A-Z][A-Za-z]+)`/g)].map((m) => m[1]);
+		expect(named.length).toBeGreaterThan(10);
+		expect(named.filter((n) => !exportsList.includes(`components/${n}.md`))).toEqual([]);
 	});
 });
 
