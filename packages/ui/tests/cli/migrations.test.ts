@@ -428,6 +428,7 @@ const SAMPLES: [string, string][] = [
 	["v5-release-required-update", "releaseWatch({ url });"],
 	["v5-date-separators", "<TimeField />"],
 	["v5-sparkline-height", "<Sparkline data={[1]} />"],
+	["v5-table-sort-by-value", "<DataTable {columns} {data} sortableHeaders />"],
 ];
 
 // A minor's behaviour changes are the entries with `since`: a changeset that announces one cannot ship without it.
@@ -471,7 +472,7 @@ describe("behaviour changes of a minor", () => {
 
 	it("get_migration and migrate list them for the minor, not twice for the major", () => {
 		const release = minorBehaviour(all, "5.2.0");
-		expect(release.newest).toBe("5.3.0");
+		expect(release.newest).toBe("5.4.0");
 		expect(release.behaviour["5.3.0"]?.[0]?.title).toStartWith("v5-date-fields-chosen-locale");
 		expect(
 			migrationsBetween(4, 5, all)

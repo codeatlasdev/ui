@@ -54,6 +54,12 @@ There are two modes. In simple mode you pass `columns` and `data` and the table 
 
 <Demo title="Controlled mode" description={"Own the state to drive server-side filtering, sorting and pagination."} src={ControlledSrc}><Controlled client:visible /></Demo>
 
+In simple mode a column sorts by the value its accessor returns: numbers and dates by value, anything else as text, where case and accents do not count and "Item 9" comes before "Item 10". Empty values come first ascending and last descending. The search ignores case and accents too. `defaultSorting` is the sort the table starts with:
+
+```svelte
+<DataTable {columns} data={users} defaultSorting={[{ id: "name", desc: false }]} />
+```
+
 Pass the query behind the rows as `query` to get placeholder rows, a busy bar and a retry: see [loading and empty states](/docs/display/data-table-states/#loading-and-refreshing). To keep page, sort and filters in the URL, see [list screens](/docs/display/data-table-url/#a-server-list-in-the-url).
 
 <Props for="DataTable" rows={[
@@ -66,6 +72,7 @@ Pass the query behind the rows as `query` to get placeholder rows, a busy bar an
   { name: "onPaginationChange", type: "(v: Updater<PaginationState>) => void", default: "undefined", description: "Called when the page or page size changes." },
   { name: "sorting", type: "SortingState", default: "undefined", description: "Controlled sorting, `[{ id, desc }]`." },
   { name: "onSortingChange", type: "(v: Updater<SortingState>) => void", default: "undefined", description: "Called when the user clicks a column header." },
+  { name: "defaultSorting", type: "SortingState", default: "[]", description: "The sort simple mode starts with, `[{ id, desc }]` with one column, until the user picks another or none. Ignored in controlled mode." },
   { name: "searchPlaceholder", type: "string", default: "undefined", description: "Placeholder of the search input." },
   { name: "query", type: "{ isPending, isFetching, isPlaceholderData?, isError?, refetch? }", default: "undefined", description: "The query behind `data`: sets `loading` and `refreshing`." },
   { name: "loading", type: "boolean", default: "query.isPending", description: "The rows asked for are not here: placeholder rows, or `aria-busy` and a bar over the previous ones." },

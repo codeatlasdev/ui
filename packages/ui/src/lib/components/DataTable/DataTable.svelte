@@ -116,6 +116,8 @@
     virtualize?:           boolean;
     /** Columns with `meta.editable` become editable in place: a button on the cell (Enter, Space or click) turns it into an input; Enter or leaving the field saves, Escape cancels. Called with the new value; `DataTable` never changes `data`, so apply it. Return a string (or resolve one) to refuse it with that message: the field stays open. Rows of phone cards are read-only. */
     onCellEdit?:           (e: DataTableCellEdit<TData>) => void | string | Promise<void | string>;
+    /** The sort simple mode starts with, `[{ id, desc }]` (one column), until the user picks another or none. Ignored in controlled mode. */
+    defaultSorting?:       SortingState;
     /** Rows per page in simple mode (default 10). */
     pageSize?:             number;
     /** Choices of the rows-per-page select (default 10, 20, 50, 100); the current size is added when missing. */
@@ -166,12 +168,9 @@
     columns,
     data,
     total,
-    globalFilter,
-    onGlobalFilterChange,
-    pagination,
-    onPaginationChange,
-    sorting,
-    onSortingChange,
+    globalFilter, onGlobalFilterChange,
+    pagination, onPaginationChange,
+    sorting, onSortingChange, defaultSorting = [],
     emptyState,
     children,
     onRowClick, rowHref,
@@ -221,14 +220,15 @@
   let _filter     = $state('');
   // svelte-ignore state_referenced_locally
   let _pagination = $state<PaginationState>({ pageIndex: 0, pageSize });
-  let _sorting    = $state<SortingState>([]);
+  // svelte-ignore state_referenced_locally
+  let _sorting    = $state<SortingState>(defaultSorting);
 
   const resolvedFilter     = $derived(isSimple ? _filter     : (globalFilter ?? ''));
   const resolvedPagination = $derived(isSimple ? _pagination : (pagination ?? { pageIndex: 0, pageSize: 10 }));
   const resolvedSorting    = $derived(isSimple ? _sorting    : (sorting ?? []));
 
   // In simple mode, filter + sort + paginate data locally
-  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting, rowId) : data);
+  const resolvedData = $derived(isSimple ? searchAndSort(data, resolvedFilter, resolvedSorting, columns, rowId) : data);
   const shownTotal = knownTotal(() => (isSimple ? resolvedData.length : (total ?? data.length)), () => (loading ?? query?.isPending ?? isLoading) || (query?.isError && data.length === 0));
 
   // ── Callbacks ─────────────────────────────────────────────────────────────

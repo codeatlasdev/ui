@@ -6,7 +6,7 @@ export const MINOR_AREAS: [label: string, id: RegExp][] = [
 	],
 	[
 		"App shell, lists and boards",
-		/^v\d+-(kanban|account|crash|more-sheet|section|no-borrowed|list-retry|chat|release|layout)/,
+		/^v\d+-(kanban|table-sort|account|crash|more-sheet|section|no-borrowed|list-retry|chat|release|layout)/,
 	],
 	[
 		"How things look",

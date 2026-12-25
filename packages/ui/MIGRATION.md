@@ -604,6 +604,14 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: A `Sparkline` fills its own height; it kept room for axis labels it never shows (#2803).
 
+### `v5-table-sort-by-value`
+
+- **Before** (behavior): <DataTable> without controlled props, sorted by a column
+- **After**: update a test that read the old order; to order a column another way, return the value to sort by from its accessorFn and draw the text in cell
+- **Since**: 5.4.0
+- **migrate**: no
+- **Why / notes**: A column sorts by what its accessor returns, not by the row field named like its `id`: numbers and dates by value (9 before 10), text without case and accents and with its numbers counted (`Item 9` before `Item 10`). The search finds `João` for `joao` (#2904).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
