@@ -68,6 +68,20 @@ describe("DataTable sorting by itself", () => {
 		expect([ariaSort(container), cells(container)]).toEqual(["descending", ascending.toReversed()]);
 	});
 
+	it("keeps the order of `data` for names equal but for case and accents", async () => {
+		const names = ["Joao", "João", "joao"];
+		const { container } = render(DataTable, {
+			columns: [{ accessorKey: "name", header: "Name" }],
+			data: ["Rui", ...names, "Bia"].map((name) => ({ name })),
+			sortableHeaders: true,
+		});
+		const header = byRole(container, "button", { name: "Name", exact: true });
+		await click(header);
+		expect(cells(container)).toEqual(["Bia", ...names, "Rui"]);
+		await click(header);
+		expect(cells(container)).toEqual(["Rui", ...names, "Bia"]);
+	});
+
 	it.each(["joao", "João"])("finds João and joao by %s", async (query) => {
 		const { container } = render(DataTable, {
 			columns: [{ accessorKey: "name", header: "Name" }],

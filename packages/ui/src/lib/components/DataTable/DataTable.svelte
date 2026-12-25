@@ -116,7 +116,7 @@
     virtualize?:           boolean;
     /** Columns with `meta.editable` become editable in place: a button on the cell (Enter, Space or click) turns it into an input; Enter or leaving the field saves, Escape cancels. Called with the new value; `DataTable` never changes `data`, so apply it. Return a string (or resolve one) to refuse it with that message: the field stays open. Rows of phone cards are read-only. */
     onCellEdit?:           (e: DataTableCellEdit<TData>) => void | string | Promise<void | string>;
-    /** The sort simple mode starts with, `[{ id, desc }]` (one column), until the user picks another. Ignored in controlled mode. */
+    /** The sort simple mode starts with, `[{ id, desc }]` (one column), until the user picks another or none. Ignored in controlled mode. */
     defaultSorting?:       SortingState;
     /** Rows per page in simple mode (default 10). */
     pageSize?:             number;

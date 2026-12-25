@@ -72,7 +72,7 @@ Pass the query behind the rows as `query` to get placeholder rows, a busy bar an
   { name: "onPaginationChange", type: "(v: Updater<PaginationState>) => void", default: "undefined", description: "Called when the page or page size changes." },
   { name: "sorting", type: "SortingState", default: "undefined", description: "Controlled sorting, `[{ id, desc }]`." },
   { name: "onSortingChange", type: "(v: Updater<SortingState>) => void", default: "undefined", description: "Called when the user clicks a column header." },
-  { name: "defaultSorting", type: "SortingState", default: "[]", description: "The sort simple mode starts with, `[{ id, desc }]` with one column, until the user picks another. Ignored in controlled mode." },
+  { name: "defaultSorting", type: "SortingState", default: "[]", description: "The sort simple mode starts with, `[{ id, desc }]` with one column, until the user picks another or none. Ignored in controlled mode." },
   { name: "searchPlaceholder", type: "string", default: "undefined", description: "Placeholder of the search input." },
   { name: "query", type: "{ isPending, isFetching, isPlaceholderData?, isError?, refetch? }", default: "undefined", description: "The query behind `data`: sets `loading` and `refreshing`." },
   { name: "loading", type: "boolean", default: "query.isPending", description: "The rows asked for are not here: placeholder rows, or `aria-busy` and a bar over the previous ones." },
