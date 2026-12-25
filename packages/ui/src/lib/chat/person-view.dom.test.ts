@@ -28,6 +28,28 @@ describe("AgentChat when somebody else signs in", () => {
 		expect(JSON.stringify({ ...localStorage })).not.toContain("Ana");
 	});
 
+	it("drops it in the app's own thread too, when the next person arrives", async () => {
+		startSession("ana");
+		const slow = Promise.withResolvers<string>();
+		const chat = createAgentChat({
+			agent: mockAgent({ "*": [say("ok")] }),
+			threadId: "main",
+			history: { list: async () => [], load: async () => null },
+		});
+		const commands = [{ name: "debt", description: "d", expand: () => slow.promise }];
+		const { container } = render(AgentChat, { chat, commands });
+		const field = container.querySelector("textarea") as HTMLTextAreaElement;
+		await fill(field, "/debt Ana");
+		await press(field, "Enter", { ctrlKey: true });
+		endSession();
+		startSession("bia");
+		flushSync();
+		slow.resolve("Ana's debt");
+		await new Promise((r) => requestAnimationFrame(r));
+		flushSync();
+		expect([chat.turns.length, field.value]).toEqual([0, ""]);
+	});
+
 	it("drops the files that were picked", async () => {
 		startSession("ana");
 		const chat = createAgentChat({

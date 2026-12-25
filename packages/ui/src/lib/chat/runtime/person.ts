@@ -26,15 +26,16 @@ export function sync(rt: Runtime): Thread {
 	const { owner } = rt;
 	if (user !== owner) {
 		rt.owner = user;
-		const { threadId, history } = rt.options;
 		// What a visitor asked before signing in is theirs. In a thread the app chose they may already have a
 		// conversation: that one is read again.
-		if (owner ?? (threadId && history)) {
+		if (owner ?? (rt.first && rt.options.history)) {
 			cutAll(rt);
 			for (const kept of [rt.threads, rt.dangling, rt.dismissed]) kept.clear();
 			Object.assign(rt.ui, { attached: [], list: [], artifact: null });
-			openFirst(rt, owner === undefined ? threadId : undefined);
+			openFirst(rt, owner === undefined ? rt.first : undefined);
 		}
+		// Used once: two people in a row never share a thread id, which drafts and commands on their way go by.
+		rt.first = undefined;
 		// Forgets what the page remembered of a visitor.
 		lastThread(rt);
 		void refreshList(rt);

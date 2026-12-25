@@ -61,6 +61,8 @@ export interface Runtime {
 	};
 	/** Who the threads belong to: the person signed in (`person.ts`). */
 	owner: string | undefined;
+	/** The thread the app chose, until the person first changes. */
+	first?: string;
 	blank(id: string): Thread;
 	contextItems(): ContextItem[];
 }

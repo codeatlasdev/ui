@@ -10,6 +10,7 @@ export function createRuntime(options: AgentChatOptions): Runtime {
 	const rt: Runtime = {
 		options,
 		owner: signedIn(),
+		first: options.threadId,
 		tools: new Map((options.tools ?? []).map((t) => [t.name, t])),
 		threads: new SvelteMap<string, Thread>(),
 		controllers: new Map(),
