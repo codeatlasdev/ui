@@ -35,6 +35,12 @@ const loaded = async () => {
 	await new Promise(requestAnimationFrame);
 };
 
+/** The listener is there some frames after the layer: on a busy machine the event can come first. */
+async function shown(show: ReturnType<typeof spyOn>) {
+	for (let i = 0; i < 60 && !show.mock.calls.length; i++) await new Promise(requestAnimationFrame);
+	expect(show).toHaveBeenCalledWith({ block: "nearest" });
+}
+
 async function open(name: keyof typeof layers, ios = false) {
 	spyOn(Object.getPrototypeOf(CSS), "supports").mockReturnValue(ios);
 	touchScreen();
@@ -52,7 +58,7 @@ describe("a layer under the on-screen keyboard", () => {
 			const show = spyOn(field(), "scrollIntoView").mockReturnValue(undefined);
 			visual.height = 480;
 			visual.dispatchEvent(new Event("resize"));
-			expect(show).toHaveBeenCalledWith({ block: "nearest" });
+			await shown(show);
 		});
 
 		it(`${name}: a tap focuses the field without moving the page on an iPhone`, async () => {
@@ -69,6 +75,19 @@ describe("a layer under the on-screen keyboard", () => {
 			expect(focus).toHaveBeenCalledWith({ preventScroll: true });
 		});
 	}
+
+	// The module comes from the network when the first layer opens: the keyboard can be up before it (#2901).
+	it("a field the keyboard covered before the module loaded is shown when it loads", async () => {
+		spyOn(Object.getPrototypeOf(CSS), "supports").mockReturnValue(false);
+		touchScreen();
+		render(Sheet as never, { open: true, title: "New", children } as never);
+		field().focus();
+		const show = spyOn(field(), "scrollIntoView").mockReturnValue(undefined);
+		visual.height = 480;
+		visual.dispatchEvent(new Event("resize"));
+		expect(show).not.toHaveBeenCalled();
+		await shown(show);
+	});
 
 	// The pane and its layer both listen: the second one read the opacity the first had just written.
 	it("a field focused by a script is visible again two frames later", async () => {
