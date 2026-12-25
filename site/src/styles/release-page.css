@@ -17,6 +17,11 @@
 	align-items: center;
 	min-block-size: var(--ca-touch-target);
 }
+@media (pointer: coarse) {
+	.post__meta a {
+		min-inline-size: var(--ca-touch-target);
+	}
+}
 .post__hero {
 	margin: var(--ca-space-6) 0;
 	/* Reserve the scene's box before it paints: 640 x 360 */

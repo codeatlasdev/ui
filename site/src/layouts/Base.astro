@@ -81,6 +81,8 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 		<slot name="head" />
 	</head>
 	<body>
+		{/* Cloudflare takes `ui@5.3.1` for an email address and hides it from a reader with no JavaScript (#2922). */}
+		<Fragment set:html="<!--email_off-->" />
 		{skipLink && <SkipLink />}
 		<slot />
 		<script>
@@ -107,5 +109,6 @@ const ld = jsonLd && serializeJsonLd(jsonLd);
 				if (performance.getEntriesByType("navigation")[0]?.type === "navigate") target?.scrollIntoView();
 			}
 		</script>
+		<Fragment set:html="<!--/email_off-->" />
 	</body>
 </html>
