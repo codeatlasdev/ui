@@ -26,7 +26,7 @@
   <div class="stage">
     {#if shown === 'TeamPulse'}
       <div class="col">
-        <MoodCheckin value={mood} onchange={(value) => (mood = value)} />
+        <MoodCheckin value={mood} onchange={(value) => { mood = value; }} />
         <TeamPulse data={{ answered: 8, total: 11, counts: { bad: 1, okay: 2, good: 4, great: 1 } }} />
       </div>
     {:else if shown === 'TimePlayer'}

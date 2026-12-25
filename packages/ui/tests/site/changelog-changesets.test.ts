@@ -49,6 +49,7 @@ describe("a version that never reached npm (#2894)", () => {
 		version: "9.1.1",
 		date: "2026-01-02",
 		headline: "Real",
+		description: "",
 		lede: "",
 		hero: "generic",
 		highlights: [],
