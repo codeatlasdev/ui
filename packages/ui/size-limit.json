@@ -95,6 +95,7 @@
 	"detectors: stacked-fields": 636,
 	"detectors: pane-gutter": 1116,
 	"detectors: frame": 2405,
+	"detectors: button-fit": 1107,
 	"detectors: focus-after-tap": 1048,
 	"detectors: tap-guard": 404,
 	"./testing/detectors/opt-in": 3901,
