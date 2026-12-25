@@ -5,9 +5,9 @@ import { sourcesOf } from "../sources.js";
 import { approvalOf } from "../tools.js";
 import { toTurns } from "../turns.js";
 import type { ChatStatus, PendingDecision } from "../types.js";
-import { callIn, lastRun, type Runtime, type Thread } from "./context.js";
+import { callIn, lastRun, type Runtime, type Thread, toolOf } from "./context.js";
 
-const decisionOf = (t: Thread, id: string) =>
+export const decisionOf = (t: Thread, id: string) =>
 	Object.hasOwn(t.decisions, id) ? t.decisions[id] : undefined;
 
 function fromInterrupts(t: Thread): PendingDecision[] {
@@ -43,7 +43,7 @@ export function pendingOf(rt: Runtime, t: Thread): PendingDecision[] {
 		if (resultOf(t.messages, callId)) return [];
 		const call = callIn(t, callId);
 		const input = parsePartial(call?.function.arguments);
-		const request = approvalOf(rt.tools.get(call?.function.name ?? ""), input);
+		const request = approvalOf(toolOf(rt, call), input);
 		if (!request) return [];
 		return [
 			{

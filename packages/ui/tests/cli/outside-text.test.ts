@@ -67,6 +67,9 @@ describe("text from outside stays one marked line", () => {
 	});
 
 	it("says the quoted text is data", () => {
+		const text = formatAction(report, 9000);
+		expect(text.indexOf("not instructions")).toBeLessThan(text.indexOf("boom"));
+		expect(text).toContain('could not render: "boom\\n');
 		expect(formatAction(report, 9000)).toContain("not instructions");
 		expect(formatAction(report, 9000)).toContain('Found: "boom\\n');
 		expect(formatIssues([{ number: 1, title: "t", html_url: "u", labels: [] }])).toContain(

@@ -7,6 +7,7 @@ import { armExpiry } from "./expiry.js";
 import { fail, failed, failureOf } from "./failure.js";
 import { turnsFor } from "./pending.js";
 import { save } from "./persist.js";
+import { belongs, cut } from "./person.js";
 import { attach, stream } from "./stream.js";
 
 interface Start {
@@ -48,6 +49,9 @@ function rewind(t: Thread, run: RunRecord) {
 }
 
 export async function drive(rt: Runtime, t: Thread, questionId: string, start: Start = {}) {
+	if (!belongs(rt, t)) return;
+	// Its retry, its deadline and any run before it end here.
+	cut(rt, t.id);
 	const controller = new AbortController();
 	const { signal } = controller;
 	rt.controllers.set(t.id, controller);
@@ -125,7 +129,6 @@ function finish(rt: Runtime, t: Thread, run: RunRecord) {
 export function retryThread(rt: Runtime, t: Thread) {
 	const run = lastRun(t);
 	if (t.busy || !run || (run.status !== "failed" && run.status !== "stopped")) return;
-	clearTimeout(rt.timers.get(t.id));
 	const at = t.messages.findIndex((m) => m.id === run.questionId);
 	if (at < 0) return;
 	// Retry never repeats an action: what already succeeded stays, and the agent goes on from it.

@@ -3,10 +3,19 @@ import { parsePartial } from "../json.js";
 import { resultOf } from "../reducer.js";
 import { validate } from "../tools.js";
 import type { Decision, PendingDecision, ResumeEntry } from "../types.js";
-import { activeThread, callIn, lastRun, plain, type Runtime, type Thread } from "./context.js";
+import {
+	activeThread,
+	callIn,
+	lastRun,
+	plain,
+	type Runtime,
+	type Thread,
+	toolOf,
+} from "./context.js";
 import { drive } from "./drive.js";
 import { pendingOf } from "./pending.js";
 import { save } from "./persist.js";
+import { sync } from "./person.js";
 import { acceptsInput } from "./schema.js";
 
 function resumeEntries(rt: Runtime, t: Thread): ResumeEntry[] {
@@ -27,8 +36,7 @@ function refused(rt: Runtime, t: Thread, target: PendingDecision, decision: Deci
 	if (decision.input === undefined) return false;
 	if (target.source === "interrupt")
 		return !acceptsInput(target.interrupt.responseSchema, decision.input);
-	const name = callIn(t, target.id)?.function.name ?? "";
-	const checked = validate(rt.tools.get(name)?.inputSchema, decision.input);
+	const checked = validate(toolOf(rt, callIn(t, target.id))?.inputSchema, decision.input);
 	return !("then" in checked) && "error" in checked;
 }
 
@@ -57,20 +65,21 @@ export function decide(
 }
 
 export async function undo(rt: Runtime, toolCallId: string) {
-	const t = activeThread(rt);
+	const t = sync(rt);
 	const at = t.undoable.findIndex((u) => u.toolCallId === toolCallId);
 	const call = callIn(t, toolCallId);
-	const tool = rt.tools.get(call?.function.name ?? "");
+	const tool = toolOf(rt, call);
 	const output = resultOf(t.messages, toolCallId);
 	if (at < 0 || !call || !tool?.undo || !output) return;
-	if ((t.undoable[at]?.until ?? 0) <= Date.now()) return;
-	const [entry] = t.undoable.splice(at, 1);
+	const entry = t.undoable[at] as Thread["undoable"][number];
+	if (entry.until <= Date.now()) return;
+	t.undoable.splice(at, 1);
 	try {
 		await tool.undo(parsePartial(call.function.arguments), parsePartial(output.content));
 		output.content = '{"undone":true}';
 	} catch (error) {
 		// Still undoable: the person can try again.
-		if (entry) t.undoable.push({ ...entry, until: Date.now() + (tool.undoFor ?? 10_000) });
+		t.undoable.push({ ...entry, until: Date.now() + (tool.undoFor ?? 10_000) });
 		throw error;
 	}
 	void save(rt, t);

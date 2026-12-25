@@ -3,6 +3,7 @@ import type { AgentChatController, ChatSnapshot } from "../types.js";
 import { activeThread, newId, plain, type Runtime } from "./context.js";
 import { turnsFor } from "./pending.js";
 import { load, refreshList, settleRestored } from "./persist.js";
+import { cut } from "./person.js";
 import { forget, remember } from "./remember.js";
 import { sendTo, stopThread } from "./send.js";
 
@@ -60,11 +61,8 @@ export function threadMethods(rt: Runtime): Pick<AgentChatController, Methods> {
 			await refreshList(rt);
 		},
 		async removeThread(id) {
-			const t = rt.threads.get(id);
-			// Aborted, not stopped: stopping saves, and the save could land after the removal.
-			rt.controllers.get(id)?.abort();
-			rt.controllers.delete(id);
-			clearTimeout(rt.timers.get(t?.id ?? id));
+			// Cut, not stopped: stopping saves, and the save could land after the removal.
+			cut(rt, id);
 			await rt.options.history?.remove?.(id);
 			if (id === rt.ui.activeId) {
 				rt.ui.activeId = fresh().id;

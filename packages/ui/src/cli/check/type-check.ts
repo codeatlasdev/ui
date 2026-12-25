@@ -1,7 +1,7 @@
 // `check --types` (#2473): the project's own `svelte-check`, keeping the diagnostics of the checked files in the
 // shape of the other findings. No type checker of ours, no new dependency.
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { getRule } from "../../lib/rules/all.ts";
 import { findingFrom } from "../../lib/rules/index.ts";
@@ -19,6 +19,13 @@ export const typesTimeout = (args: { types?: boolean; emit?: string }): number =
 
 /** The output of `svelte-check --output machine-verbose` in `cwd`; `undefined` when it took more than `ms`. */
 export type SvelteCheck = (cwd: string, ms: number) => string | undefined;
+
+/** On a shared machine a program may be somebody else's: only this user's, the system's or the project owner's runs. */
+export const ours = (
+	bin: string,
+	cwd: string,
+	uidOf = (path: string) => statSync(path).uid
+): boolean => !process.getuid || [0, process.getuid(), uidOf(cwd)].includes(uidOf(bin));
 
 /** The entry script of the `svelte-check` `cwd` installs, in its own `node_modules` or a workspace root's. */
 function installed(cwd: string): string | undefined {
@@ -63,6 +70,8 @@ export function addTypeErrors(
 ): { notes: string[] } {
 	if (!result.files.length) return { notes: [] };
 	const bin = svelteCheck ? undefined : installed(cwd);
+	if (bin && !ours(bin, cwd))
+		return { notes: ["types not checked: svelte-check belongs to another user of this machine"] };
 	const check = svelteCheck ?? (bin && run(bin));
 	if (!check) return { notes: ["types not checked: svelte-check is not installed"] };
 	const output = check(cwd, ms);

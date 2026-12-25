@@ -10,15 +10,17 @@ export function sender(
 	sent: () => void,
 	empty: () => boolean
 ) {
-	return (text: string, files: File[] = []) =>
-		expanding(commands(), text, (value) => {
+	return (text: string, files: File[] = []) => {
+		const id = chat().threadId;
+		return expanding(commands(), text, (value) => {
 			const composer = empty()
 				? root()?.querySelector<HTMLElement>(".ca-agent-chat__bottom")
 				: null;
-			const taken = chat().send({ text: value, files });
-			if (!taken) return false;
+			// Not when the command took its time and this is another conversation, or another person's.
+			if (chat().threadId !== id || !chat().send({ text: value, files })) return false;
 			sent();
 			void glide(composer);
 			return true;
 		});
+	};
 }

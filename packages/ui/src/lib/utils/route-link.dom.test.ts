@@ -115,4 +115,12 @@ describe("interceptLinks (#1885)", () => {
 		expect(navigate).toHaveBeenCalledTimes(1);
 		stop();
 	});
+
+	it("leaves an anchor without href alone", () => {
+		const a = document.body.appendChild(document.createElement("a"));
+		const stop = interceptLinks(document.body);
+		press(a);
+		expect(navigate).not.toHaveBeenCalled();
+		if (typeof stop === "function") stop();
+	});
 });

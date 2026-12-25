@@ -6,6 +6,7 @@ import { decide, undo } from "./decide.js";
 import { retryThread } from "./drive.js";
 import { statusOf } from "./pending.js";
 import { save } from "./persist.js";
+import { followPage, sync } from "./person.js";
 import { sendQueued } from "./queue.js";
 import { sendTo, stopThread } from "./send.js";
 import { threadMethods } from "./threads.js";
@@ -76,7 +77,7 @@ function reads(rt: Runtime, views: Views) {
 function actions(rt: Runtime, views: Views) {
 	const t = () => activeThread(rt);
 	return {
-		send: (input) => sendTo(rt, t(), input),
+		send: (input) => sendTo(rt, sync(rt), input),
 		stop: () => stopThread(rt, t()),
 		retry: () => retryThread(rt, t()),
 		canRegenerate: (id) => views.repeatable().has(id) && idle(t()),
@@ -98,7 +99,7 @@ function actions(rt: Runtime, views: Views) {
 			t().state = next;
 		},
 		rate(turnId, value, reason) {
-			const thread = t();
+			const thread = sync(rt);
 			if (value) thread.ratings[turnId] = value;
 			else delete thread.ratings[turnId];
 			const sent = rt.options.history?.feedback?.(turnId, value, reason);
@@ -130,12 +131,7 @@ function actions(rt: Runtime, views: Views) {
 			rt.ui.artifact = null;
 		},
 		snapshot: () => snapshotOf(t()),
-		destroy() {
-			for (const controller of rt.controllers.values()) controller.abort();
-			rt.controllers.clear();
-			for (const timer of rt.timers.values()) clearTimeout(timer);
-			rt.timers.clear();
-		},
+		destroy: followPage(rt),
 	} satisfies Partial<AgentChatController> & ThisType<AgentChatController>;
 }
 

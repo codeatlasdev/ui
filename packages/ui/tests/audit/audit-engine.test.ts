@@ -57,7 +57,9 @@ describe("a route the audit could not judge", () => {
 		expect(r.incomplete).toBe("page.evaluate: a detector broke");
 		// Still an incomplete answer: exit 1, in every format, and never a ✓ pass.
 		expect(exitCodeOf(report)).toBe(1);
-		expect(formatText(report)).toContain("✗ could not be audited: page.evaluate: a detector broke");
+		expect(formatText(report)).toContain(
+			'✗ could not be audited: "page.evaluate: a detector broke"'
+		);
 		expect(formatText(report)).not.toContain("could not render");
 		expect(formatText(report)).not.toContain("✓ pass");
 		expect(formatAction(report, 6000)).toContain("could not be audited");

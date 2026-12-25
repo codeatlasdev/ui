@@ -39,14 +39,19 @@
   }
   /** Files dropped on the chat, under the same limits as the composer's. */
   export function add(list: File[]) {
-    const count = attachments?.maxFiles;
-    const { accepted, rejected } = admitFiles(list, { accept: attachments?.accept, maxSize: attachments?.maxSize, limits: count === undefined ? undefined : { count }, taken: files.length });
+    const { accepted, rejected } = admitFiles(list, { accept: attachments?.accept, maxSize: attachments?.maxSize, limits: { count: attachments?.maxFiles }, taken: files.length });
     files = [...files, ...accepted];
     reject(rejected);
     if (refused.length) announce(refused.join(' '), 'assertive');
   }
   let draft = $state('');
   let files = $state<File[]>([]);
+  // Files stay out of any other conversation: the next person has another one.
+  $effect.pre(() => {
+    void chat.threadId;
+    files = [];
+    refused = [];
+  });
   const busy = $derived(chat.status === 'submitted' || chat.status === 'streaming');
   const attachments = $derived(chat.options.attachments);
   const triggers = $derived<ComposerTrigger[]>(

@@ -72,9 +72,10 @@ function follow(
 ): boolean {
 	if ((!navigate && !router) || !(a instanceof HTMLAnchorElement) || !isPlainClick(e)) return false;
 	if ((a.target && a.target !== "_self") || a.hasAttribute("download")) return false;
-	if (new URL(a.href, location.href).origin !== location.origin) return false;
+	// An anchor without `href`, or with one that is no address, has no origin.
+	if (a.origin !== location.origin) return false;
 	e.preventDefault();
-	const href = a.getAttribute("href") ?? a.href;
+	const href = a.getAttribute("href") as string;
 	if (navigate) navigate(href, via);
 	else router?.navigate(href);
 	return true;

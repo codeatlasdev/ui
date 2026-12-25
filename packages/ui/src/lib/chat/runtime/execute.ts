@@ -3,9 +3,10 @@ import { parsePartial } from "../json.js";
 import { resultOf } from "../reducer.js";
 import { validate } from "../tools.js";
 import type { ChatTool, RunRecord } from "../types.js";
-import { callIn, newId, plain, type Runtime, type Thread } from "./context.js";
-import { pendingOf } from "./pending.js";
+import { callIn, newId, plain, type Runtime, type Thread, toolOf } from "./context.js";
+import { decisionOf, pendingOf } from "./pending.js";
 import { save } from "./persist.js";
+import { belongs } from "./person.js";
 
 function result(t: Thread, callId: string, content: string, error?: string) {
 	const message = { id: newId(), role: "tool" as const, toolCallId: callId, content };
@@ -35,13 +36,14 @@ async function limited(tool: ChatTool, input: unknown, toolCallId: string, signa
 
 async function execute(rt: Runtime, t: Thread, callId: string, signal: AbortSignal) {
 	const call = callIn(t, callId);
-	const tool = rt.tools.get(call?.function.name ?? "");
+	const tool = toolOf(rt, call);
 	if (!call || !tool?.execute) return result(t, callId, "Unknown tool", "Unknown tool");
-	const decision = Object.hasOwn(t.decisions, callId) ? t.decisions[callId] : undefined;
+	const decision = decisionOf(t, callId);
 	if (decision && !decision.approved) return result(t, callId, '{"denied":true}', "denied");
 	const raw = decision?.input ?? parsePartial(call.function.arguments);
 	const checked = await validate(tool.inputSchema, plain(raw));
-	if (signal.aborted) return;
+	// Nothing runs for a person who left meanwhile.
+	if (!belongs(rt, t) || signal.aborted) return;
 	if ("error" in checked) return result(t, callId, checked.error, checked.error);
 	if (decision?.input !== undefined) call.function.arguments = JSON.stringify(decision.input);
 	// Recorded before it runs: after a reload this call reads "interrupted", it never runs twice.
