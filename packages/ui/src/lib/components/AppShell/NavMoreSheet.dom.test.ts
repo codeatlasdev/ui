@@ -72,7 +72,7 @@ describe("NavMoreSheet search (#2529)", () => {
 
 // The sheet's <dialog> is moved to <body>, outside the app's mount target, so a row's handler runs on `document`: after a
 // router that listens on <html>, as SvelteKit does. That click arrives already prevented.
-describe("NavMoreSheet rows under a router outside the component (#2899)", () => {
+describe("NavMoreSheet rows (#2899)", () => {
 	const html = document.documentElement;
 	const routedByKit = mock();
 	/** SvelteKit's link listener: takes an unmodified primary click on a link without a foreign `target`. */
@@ -120,7 +120,7 @@ describe("NavMoreSheet rows under a router outside the component (#2899)", () =>
 	}
 
 	it.each(["onNavigate", "setRouter"])(
-		"a click SvelteKit already took closes the sheet once and %s is not called",
+		"a click Kit took closes once, %s not called",
 		async (router) => {
 			html.addEventListener("click", kit);
 			const onNavigate = router === "onNavigate" ? mock() : undefined;
@@ -132,19 +132,19 @@ describe("NavMoreSheet rows under a router outside the component (#2899)", () =>
 		}
 	);
 
-	it("a click nothing took is routed once, then the sheet closes once", async () => {
+	it("a click nothing took is routed once and closes once", async () => {
 		const onNavigate = mock();
 		expect(await clickRow("Leads", {}, onNavigate)).toHaveBeenCalledTimes(1);
 		expect(onNavigate.mock.calls).toEqual([["/leads", "link"]]);
 		expect(navigate).not.toHaveBeenCalled();
 	});
 
-	it("a click nothing took goes to setRouter's router without onNavigate", async () => {
+	it("without onNavigate a click goes to setRouter's router", async () => {
 		expect(await clickRow("Leads")).toHaveBeenCalledTimes(1);
 		expect(navigate.mock.calls).toEqual([["/leads"]]);
 	});
 
-	describe.each([false, true])("already prevented: %p", (prevented) => {
+	describe.each([false, true])("prevented: %p", (prevented) => {
 		beforeEach(() => {
 			if (prevented) html.addEventListener("click", prevent);
 		});
@@ -155,14 +155,14 @@ describe("NavMoreSheet rows under a router outside the component (#2899)", () =>
 			["shift", { shiftKey: true }],
 			["alt", { altKey: true }],
 			["middle button", { button: 1 }],
-		])("a %s click leaves the sheet open and calls nothing", async (_name, init) => {
+		])("%s click: open, no calls", async (_name, init) => {
 			const onNavigate = mock();
 			expect(await clickRow("Leads", init, onNavigate)).not.toHaveBeenCalled();
 			expect(onNavigate).not.toHaveBeenCalled();
 			expect(navigate).not.toHaveBeenCalled();
 		});
 
-		it("an external row leaves the sheet open and calls nothing", async () => {
+		it("external row: open, no calls", async () => {
 			const onNavigate = mock();
 			expect(await clickRow("Status", {}, onNavigate)).not.toHaveBeenCalled();
 			expect(onNavigate).not.toHaveBeenCalled();
