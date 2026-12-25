@@ -29,6 +29,12 @@ const { id, n, title } = Astro.props;
 		color: inherit;
 		text-decoration: none;
 	}
+	@media (pointer: coarse) {
+		.post-sec__anchor {
+			display: inline-block;
+			min-block-size: var(--ca-touch-target);
+		}
+	}
 	.post-sec__anchor:hover {
 		text-decoration: underline;
 	}
