@@ -7,7 +7,7 @@ Spec:
 - `primary` and the other actions are data: the same set at every width, only where they sit changes
 - Resize the frame: the panes follow the width of the room the screen is given, never the device
 Tags: screen, recipe, list, panes, states
-Needs: @codeatlasdev/ui@5.2.1 + @tanstack/svelte-table
+Needs: @codeatlasdev/ui@5.3.0 + @tanstack/svelte-table
 Components: Badge, Button, Card, EmptyState, Screen, Toaster, UserCell, DataTable
 Live demo: https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals
 

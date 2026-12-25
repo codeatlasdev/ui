@@ -7,7 +7,7 @@ Spec:
 - `<IconTile icon={method.icon} tone={methodTone[method.id]} />` draws the 40px tile
 - `<Badge tone={methodTone[method.id]} subtle>` repeats the colour of the kind
 Tags: icon, tile, category, color, row
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: IconTile, Badge, Flex, Stack
 Live demo: https://ui.codeatlas.com.br/docs/display/icon-tile#one-colour-per-kind
 

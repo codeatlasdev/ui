@@ -7,7 +7,7 @@ Spec:
 - `label="Day"`
 - `value={day}`
 Tags: date-picker, iso string, date range, json api
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: DatePicker, DateRangePicker
 Live demo: https://ui.codeatlas.com.br/docs/inputs/date-picker#bound-to-text
 

@@ -7,7 +7,7 @@ Spec:
 - `trigger="button"`
 - `size="sm"`
 Tags: date-picker, date filter button, date range, toolbar
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: DateRangePicker
 Live demo: https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button
 

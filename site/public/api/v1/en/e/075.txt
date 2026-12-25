@@ -7,7 +7,7 @@ Spec:
 - Behind it, a gradient scene with a headline and a `Sparkline` with `variant="bar"`
 - The pane overlaps the chart so there is something to refract
 Tags: liquid-glass, glass-optics, refraction, glass, material, preset
-Needs: @codeatlasdev/ui@5.2.1 + echarts
+Needs: @codeatlasdev/ui@5.3.0 + echarts
 Components: LiquidGlass, Sparkline
 Live demo: https://ui.codeatlas.com.br/docs/surfaces/liquid-glass#refraction-layer
 

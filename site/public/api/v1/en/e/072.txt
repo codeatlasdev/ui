@@ -8,7 +8,7 @@ Spec:
 - Each card has three paragraphs: `{s.label}`, `{s.value}` and `{s.delta}`
 - `.stat` uses `min-width: 140px` inside a wrapping flex `.grid`
 Tags: card, stats, kpi, dashboard, metrics
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Card
 Live demo: https://ui.codeatlas.com.br/docs/surfaces/card#stat-cards
 

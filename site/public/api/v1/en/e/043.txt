@@ -9,7 +9,7 @@ Spec:
 - Size select has `disabled` with `bind:value={size}`
 - 3 selects stacked in `.col` with `max-width: 320px`
 Tags: select, error, disabled, description, validation
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Select
 Live demo: https://ui.codeatlas.com.br/docs/inputs/select#states
 

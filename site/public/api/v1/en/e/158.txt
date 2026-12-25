@@ -10,7 +10,7 @@ Spec:
 - `let last = $state('')` is set per item and shown as `Last action: {last}` with `aria-live="polite"`
 - The trigger sits in a `.file` row that names the file
 Tags: dropdown-menu, menu, actions, destructive, separator, icon, trigger
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, Button
 Live demo: https://ui.codeatlas.com.br/docs/navigation/menu#default
 

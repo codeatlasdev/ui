@@ -7,7 +7,7 @@ Spec:
 - Only the `value` prop is set, no other props
 - The command is shown in a `<code>` before the button
 Tags: copy-button, clipboard, copy, install, command
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: CopyButton
 Live demo: https://ui.codeatlas.com.br/docs/inputs/copy-button#default
 

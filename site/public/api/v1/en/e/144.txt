@@ -8,7 +8,7 @@ Spec:
 - Tooltip content: a `{#snippet content()}` with a title and a second line, then Add to favourites, Boost performance, Rate this component
 - Other `aria-label` values: `aria-label="Favourite"`, `aria-label="Boost"`, `aria-label="Rate"`
 Tags: tooltip, icon-button, icons, aria-label, toolbar, lucide
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Tooltip, IconButton
 Live demo: https://ui.codeatlas.com.br/docs/display/tooltip#on-icon-buttons
 

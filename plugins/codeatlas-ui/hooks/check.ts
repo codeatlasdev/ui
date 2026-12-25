@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const PINNED = "@codeatlasdev/ui@5.2.1";
+const PINNED = "@codeatlasdev/ui@5.3.0";
 
 /** The command for the project in `dir`; `node` is the path of Node, or null to run the CLI on Bun. */
 export function command(dir: string, args: string[], node: string | null, bun = process.execPath) {

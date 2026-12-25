@@ -9,7 +9,7 @@ Spec:
 - Triggers are `Button` with `variant="outlined"`, the second with `{#snippet leading()}<Settings size={16} stroke-width={2} />{/snippet}`
 - The two triggers sit in a `Card`
 Tags: drawer, side-panel, navigation, settings, overlay, left, right
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Drawer, Button, Card, Flex
 Live demo: https://ui.codeatlas.com.br/docs/navigation/drawer#left-and-right
 

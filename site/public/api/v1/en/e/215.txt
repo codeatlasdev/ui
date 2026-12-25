@@ -9,7 +9,7 @@ Spec:
 - `<ScatterChart label="Customer clusters" {series} yName="Conversion %"` with `yFormatter={(v) => `${v.toFixed(1)}%`}`
 - `height="340px"` inside `<Card full>`
 Tags: scatter-chart, clusters, segments, multi-series, palette, card
-Needs: @codeatlasdev/ui@5.2.1 + echarts
+Needs: @codeatlasdev/ui@5.3.0 + echarts
 Components: Card, ScatterChart
 Live demo: https://ui.codeatlas.com.br/docs/charts/scatter#clustered-by-tier
 

@@ -4,20 +4,16 @@
 		"title": "move to @sveltejs/package 4 (dist/src and dist/types) in 6.0"
 	},
 	{
-		"number": 2428,
-		"title": "Markdown: require `shiki` only to highlight; without it render code blocks as plain text"
-	},
-	{
 		"number": 2444,
 		"title": "Form fields: a slot at the end of the label (help tip, action)"
 	},
 	{
 		"number": 2448,
-		"title": "Markdown: citation renderer and paced streaming reveal with a caret"
+		"title": "Markdown: export the chat's citation and paced-reveal helpers"
 	},
 	{
 		"number": 2449,
-		"title": "Chat: edit a sent user message, and a plan/step trace for an agent turn"
+		"title": "Chat: a PlanSteps list for the plan of an agent turn"
 	},
 	{
 		"number": 2450,
@@ -33,7 +29,7 @@
 	},
 	{
 		"number": 2486,
-		"title": "check and recipes: hand-written flex and typography CSS should be answered with Stack, Flex, Grid, Text and Section"
+		"title": "advise Stack, Flex, Grid and Text when a `<style>` block only lays out or styles text"
 	},
 	{
 		"number": 2493,
@@ -74,10 +70,6 @@
 	{
 		"number": 2551,
 		"title": "MapStage: per-scheme basemap configuration"
-	},
-	{
-		"number": 2553,
-		"title": "Umbrella: everything the library needs so an app gets finished products from one prompt"
 	},
 	{
 		"number": 2554,
@@ -121,7 +113,7 @@
 	},
 	{
 		"number": 2566,
-		"title": "NotificationCenter: full page mode, reason filters, groups, paging and undo"
+		"title": "NotificationCenter: inline page mode, groups, paging and undo"
 	},
 	{
 		"number": 2567,
@@ -133,7 +125,7 @@
 	},
 	{
 		"number": 2570,
-		"title": "ReleaseNotes: media, area filter, deep link and server side seen"
+		"title": "ReleaseNotes: media, area filter and deep link"
 	},
 	{
 		"number": 2573,
@@ -173,7 +165,7 @@
 	},
 	{
 		"number": 2611,
-		"title": "one command checks every route of an app, with the layout, history and loading rules on by default, and JSON for agents"
+		"title": "the interaction pass and the layout rules on by default"
 	},
 	{
 		"number": 2615,
@@ -181,11 +173,7 @@
 	},
 	{
 		"number": 2617,
-		"title": "Numbers in counts and table cells: thousands separator and tabular digits without formatting by hand"
-	},
-	{
-		"number": 2621,
-		"title": "Epic: Day 0 quality, an app built with the library cannot ship these defects"
+		"title": "DataTable: numeric column type (locale format, tabular, end aligned)"
 	},
 	{
 		"number": 2659,
@@ -204,19 +192,11 @@
 		"title": "Overlays: every Dialog, menu and tooltip ships @floating-ui, about 7 KiB gzip"
 	},
 	{
-		"number": 2743,
-		"title": "a money column aligned to the start, an italic address and a glued total are not reported"
-	},
-	{
 		"number": 2813,
 		"title": "the package watcher holds about 1.2 GB; find why and halve it, on Node"
 	},
 	{
 		"number": 2828,
 		"title": "calm colour by default in the next major, and doctor warns when a theme sets no look"
-	},
-	{
-		"number": 2861,
-		"title": "Next minor: fix what independent judges find before the release"
 	}
 ]

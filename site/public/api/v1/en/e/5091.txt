@@ -7,7 +7,7 @@ Spec:
 - `label="Formats"`
 - `variant="cards"`
 Tags: checkbox-group, option cards, multiple choice, price cards
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: CheckboxGroup
 Live demo: https://ui.codeatlas.com.br/docs/inputs/checkbox-group#cards
 

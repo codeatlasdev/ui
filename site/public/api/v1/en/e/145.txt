@@ -9,7 +9,7 @@ Spec:
 - `side="left"` with `content="Hide it from the list"`
 - Each trigger uses `{#snippet triggerChild(props)}` with `<Button variant="outlined" {...props}>`
 Tags: tooltip, side, placement, top, bottom, button
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Button, Card, Tooltip
 Live demo: https://ui.codeatlas.com.br/docs/display/tooltip#all-sides
 

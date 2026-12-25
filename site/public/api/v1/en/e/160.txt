@@ -7,7 +7,7 @@ Spec:
 - Content is `<Stack gap="3">` with a paragraph and `<Button size="sm" variant="filled">Send message</Button>`
 - The trigger sits in an `.order` row
 Tags: popover, trigger, overlay, confirm, stack, contextual
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Popover, Button, Stack
 Live demo: https://ui.codeatlas.com.br/docs/navigation/popover#basic
 

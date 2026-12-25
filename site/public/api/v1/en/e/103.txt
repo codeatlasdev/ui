@@ -10,7 +10,7 @@ Spec:
 - All triggers are `<Button variant="outlined"` in three labelled groups, Variants, Loading and Duration
 - Loading: `toast.loading('Sending 1 of 2')`, then `toast.success` with the same `id`
 Tags: toast, toaster, notification, success, error, duration
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Button, Toaster
 Live demo: https://ui.codeatlas.com.br/docs/feedback/toast#variants-and-duration
 

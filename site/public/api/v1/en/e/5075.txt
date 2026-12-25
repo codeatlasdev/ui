@@ -8,7 +8,7 @@ Spec:
 - Body is two `<Text>` lines: how to drag and dock it, and the Alt plus arrows keys
 - The trigger sits in a `Card` that lists three questions
 Tags: floating-window, assistant, drag, resize, dock, non-modal
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Button, Card, FloatingWindow, Text
 Live demo: https://ui.codeatlas.com.br/docs/feedback/floating-window#assistant-window
 

@@ -9,7 +9,7 @@ Spec:
 - `tooltipFormatter={(v) => `${v} commits`}`
 - `height="160px"` inside `<Card full>`
 Tags: heatmap-chart, calendar, activity, range, tooltip-formatter, card
-Needs: @codeatlasdev/ui@5.2.1 + echarts
+Needs: @codeatlasdev/ui@5.3.0 + echarts
 Components: Card, HeatmapChart
 Live demo: https://ui.codeatlas.com.br/docs/charts/heatmap#calendar-heatmap
 

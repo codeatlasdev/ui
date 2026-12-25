@@ -8,7 +8,7 @@ Spec:
 - The other two files show `value={100}`
 - The button is disabled while it runs
 Tags: progress, animated, upload, determinate, button
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Button, Card, Progress, Stack
 Live demo: https://ui.codeatlas.com.br/docs/feedback/progress#animated
 

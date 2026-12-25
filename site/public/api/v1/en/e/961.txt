@@ -7,7 +7,7 @@ Spec:
 - Wrapper `.frame` is `max-width: 28rem` with `--ca-radius-md` and `overflow: hidden`
 - `.slot` fills the box with `block-size: 100%`
 Tags: aspect-ratio, embed, video, iframe, ratio
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: AspectRatio
 Live demo: https://ui.codeatlas.com.br/docs/display/aspect-ratio#embed
 

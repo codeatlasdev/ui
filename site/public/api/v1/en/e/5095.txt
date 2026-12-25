@@ -7,7 +7,7 @@ Spec:
 - `onsubmit={signIn}` waits 600 ms and refuses the `password` field unless it is `demo`
 - `forgotHref="#forgot"` and `signUpHref="#register"`
 Tags: auth, sign-in, login, form, password
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: AuthCard, AuthForm
 Live demo: https://ui.codeatlas.com.br/docs/layout/auth-layout#sign-in
 

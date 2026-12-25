@@ -6,7 +6,7 @@ Spec:
 - `<FindBar` with `texts` for every message, `container={scroller}`, `onjump` calling `scrollToKey` and `bind:open`
 - Each row carries `data-ca-find-key={m.id}`, which draws the current match apart
 Tags: find, search, highlight, chat, virtual list
-Needs: @codeatlasdev/ui@5.2.1
+Needs: @codeatlasdev/ui@5.3.0
 Components: Button, FindBar, VirtualList
 Live demo: https://ui.codeatlas.com.br/docs/display/find-bar#find-in-messages
 
